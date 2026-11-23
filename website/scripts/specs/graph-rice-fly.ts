@@ -641,6 +641,9 @@ interface ThreadsLocus {
   sortAt: number
   // assemblies with a thread and a callset row, dm6 aside
   assemblies: string[]
+  // an assembly's contig where it is not named for the dm6 arm, as GUM_HiFi's
+  // unsplit chr3
+  contigs?: Record<string, string>
   annotations: Annotation[]
   graphHeight?: number
 }
@@ -665,6 +668,7 @@ function threadsSpec({
   loc,
   sortAt,
   assemblies,
+  contigs = {},
   annotations,
   graphHeight = 520,
 }: ThreadsLocus): ScreenshotSpec {
@@ -691,7 +695,9 @@ function threadsSpec({
               layoutMode: 'force',
               walks: [
                 { walk: `dm6#0#${refName}` },
-                ...assemblies.map(a => ({ walk: `${a}#1#${refName}` })),
+                ...assemblies.map(a => ({
+                  walk: `${a}#1#${contigs[a] ?? refName}`,
+                })),
               ],
               heightMode: 'fit',
               paneHeight: graphHeight,
@@ -721,9 +727,9 @@ export const flyThreadsSpecs: ScreenshotSpec[] = [
     sortAt: 5_210_500,
     assemblies: ['Canton-S_A1', 'RVC3_B4', 'BOG1_A2'],
     annotations: [
-      loopCallout('488265', 'extra copy: A1 and B4', 160, -60),
-      loopCallout('488893', 'A1 alone: 4.7 kb inside Cyp28d1', 160, 40),
-      loopCallout('488877', "A2's 15 kb copy", -160, 60),
+      loopCallout('488265', "B4's 6 kb duplication, which A1 shares", 170, 70),
+      loopCallout('488893', '4.7 kb inside Cyp28d1, A1 alone', 230, -90),
+      loopCallout('488877', "A2's 15 kb second copy", -200, 60),
     ],
   }),
   // BDSC_156 leaves dm6 at chr2R:15,953,908 for 7.5 kb (3227588) and returns
@@ -738,7 +744,9 @@ export const flyThreadsSpecs: ScreenshotSpec[] = [
     ],
   }),
   // dm6's Doc is 7944842-7944849 at chr3R:25,324,411-25,328,923; the
-  // assemblies without it jump from one end to the other.
+  // assemblies without it jump from 7944831's end to the other side.
+  // SAM_HiFi lacks it in the callset, but the build binned its unsplit chr3
+  // as ambiguous, so it has no walk here.
   threadsSpec({
     name: 'pangenome/fly_chkov1_threads',
     loc: 'chr3R:25,320,001-25,335,000',
@@ -751,9 +759,25 @@ export const flyThreadsSpecs: ScreenshotSpec[] = [
       'BDSC_554',
       'BDSC_6027',
       'GUM_HiFi',
+      'SAM_HiFi',
     ],
+    contigs: { GUM_HiFi: 'chr3', SAM_HiFi: 'chr3' },
     annotations: [
       loopCallout('7944846', "dm6's Doc, which Canton-S_A1 shares", 160, -60),
+      loopCallout('7944831', 'six strains walk straight past it', -120, 110),
+      {
+        type: 'text',
+        text: 'no thread: its chr3 is not in the graph',
+        fontSize: 18,
+        leader: true,
+        anchor: {
+          trackId: fly.vcf,
+          loc: 'chr3R:25,330,000',
+          row: 'SAM_HiFi',
+        },
+        dx: 220,
+        dy: 0,
+      },
     ],
   }),
 ]
