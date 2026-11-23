@@ -629,3 +629,131 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     'QX1211#1#CAWUEN010000003.1',
   ]),
 ]
+
+// The Minigraph-Cactus build's walk file, hosted beside this config on ada
+// until it goes up to jbrowse.org; not yet a tutorial figure.
+const WALKS_CONFIG = 'extra_test_data/flywalks/fly_walks.json'
+const WALKS_TRACK = 'fly_mc_walks'
+
+interface ThreadsLocus {
+  name: string
+  loc: string
+  sortAt: number
+  // assemblies with a thread and a callset row, dm6 aside
+  assemblies: string[]
+  annotations: Annotation[]
+  graphHeight?: number
+}
+
+const loopCallout = (
+  node: string,
+  text: string,
+  dx: number,
+  dy: number,
+): Annotation => ({
+  type: 'text',
+  text,
+  fontSize: 18,
+  leader: true,
+  anchor: { trackId: WALKS_TRACK, graphNode: node },
+  dx,
+  dy,
+})
+
+function threadsSpec({
+  name,
+  loc,
+  sortAt,
+  assemblies,
+  annotations,
+  graphHeight = 520,
+}: ThreadsLocus): ScreenshotSpec {
+  const refName = loc.split(':')[0]!
+  const vcfHeight = 40 + 22 * assemblies.length
+  return {
+    mode: 'url',
+    name,
+    url: sessionSpec(WALKS_CONFIG, {
+      views: [
+        {
+          type: 'LinearGenomeView',
+          assembly: 'dm6',
+          loc,
+          tracks: [
+            { trackId: fly.genes, height: 70 },
+            {
+              trackId: fly.vcf,
+              height: vcfHeight,
+              rows: { field: 'haplotype', kept: assemblies, sort: assemblies },
+              sortRowsBy: { refName, pos: sortAt },
+            },
+            graphTrack(WALKS_TRACK, {
+              layoutMode: 'force',
+              walks: [
+                { walk: `dm6#0#${refName}` },
+                ...assemblies.map(a => ({ walk: `${a}#1#${refName}` })),
+              ],
+              heightMode: 'fit',
+              paneHeight: graphHeight,
+            }),
+          ],
+        },
+      ],
+    }),
+    readySelector: GRAPH_DRAWN,
+    readyTimeout: 300000,
+    viewportWidth: 1400,
+    viewportHeight: 420 + vcfHeight + graphHeight,
+    tooltip: 'hide',
+    actions: [{ type: 'waitForAppSettled', timeout: 180000 }, PARK_CURSOR],
+    annotations,
+  }
+}
+
+// From the walk file: A1 and B4 leave dm6 at chr2L:5,202,524 for 11.3 kb of
+// their own (node 488265 at its middle) and rejoin at 5,207,788; A1 alone
+// adds 4.7 kb inside Cyp28d1 at 5,211,418 (488893); A2 adds 15.3 kb there
+// (488877).
+export const flyThreadsSpecs: ScreenshotSpec[] = [
+  threadsSpec({
+    name: 'pangenome/fly_cyp28d1_threads',
+    loc: 'chr2L:5,200,001-5,220,000',
+    sortAt: 5_210_500,
+    assemblies: ['Canton-S_A1', 'RVC3_B4', 'BOG1_A2'],
+    annotations: [
+      loopCallout('488265', 'extra copy: A1 and B4', 160, -60),
+      loopCallout('488893', 'A1 alone: 4.7 kb inside Cyp28d1', 160, 40),
+      loopCallout('488877', "A2's 15 kb copy", -160, 60),
+    ],
+  }),
+  // BDSC_156 leaves dm6 at chr2R:15,953,908 for 7.5 kb (3227588) and returns
+  // to the same base.
+  threadsSpec({
+    name: 'pangenome/fly_strn_mlck_threads',
+    loc: 'chr2R:15,948,001-15,960,000',
+    sortAt: 15_953_908,
+    assemblies: ['BDSC_156', 'BDSC_1282'],
+    annotations: [
+      loopCallout('3227588', "BDSC_156's 7.5 kb DM412 insertion", 180, 40),
+    ],
+  }),
+  // dm6's Doc is 7944842-7944849 at chr3R:25,324,411-25,328,923; the
+  // assemblies without it jump from one end to the other.
+  threadsSpec({
+    name: 'pangenome/fly_chkov1_threads',
+    loc: 'chr3R:25,320,001-25,335,000',
+    sortAt: 25_326_000,
+    assemblies: [
+      'Canton-S_A1',
+      'OreR',
+      'BOG1_A2',
+      'BDSC_1349',
+      'BDSC_554',
+      'BDSC_6027',
+      'GUM_HiFi',
+    ],
+    annotations: [
+      loopCallout('7944846', "dm6's Doc, which Canton-S_A1 shares", 160, -60),
+    ],
+  }),
+]
