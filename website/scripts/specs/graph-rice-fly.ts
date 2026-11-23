@@ -762,6 +762,8 @@ export const flyThreadsSpecs: ScreenshotSpec[] = [
       'SAM_HiFi',
     ],
     contigs: { GUM_HiFi: 'chr3', SAM_HiFi: 'chr3' },
+    // the key lists nine walks
+    graphHeight: 660,
     annotations: [
       loopCallout('7944846', "dm6's Doc, which Canton-S_A1 shares", 160, -60),
       loopCallout('7944831', 'six strains walk straight past it', -120, 110),
