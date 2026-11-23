@@ -717,9 +717,12 @@ function threadsSpec({
 }
 
 // From the walk file: A1 and B4 leave dm6 at chr2L:5,202,524 for 11.3 kb of
-// their own (node 488265 at its middle) and rejoin at 5,207,788; A1 alone
-// adds 4.7 kb inside Cyp28d1 at 5,211,418 (488893); A2 adds 15.3 kb there
-// (488877).
+// their own and rejoin at 5,207,788; A1 alone adds 4.7 kb inside Cyp28d1 at
+// 5,211,418; A2 adds 15.3 kb there. The graph track folds each run of
+// unbranched segments into one node, named first~last for a reference run
+// and ins:<segment before>:<bp>[:<segment after>] for a walk's own.
+const DOC_NODE = '7944835~7944849+'
+
 export const flyThreadsSpecs: ScreenshotSpec[] = [
   threadsSpec({
     name: 'pangenome/fly_cyp28d1_threads',
@@ -727,23 +730,38 @@ export const flyThreadsSpecs: ScreenshotSpec[] = [
     sortAt: 5_210_500,
     assemblies: ['Canton-S_A1', 'RVC3_B4', 'BOG1_A2'],
     annotations: [
-      loopCallout('488265', "B4's 6 kb duplication, which A1 shares", 0, 110),
-      loopCallout('488893', '4.7 kb inside Cyp28d1, A1 alone', -100, -120),
-      loopCallout('488877', "A2's 15 kb second copy", 240, 30),
+      loopCallout(
+        'ins:488222:11322:488558+',
+        "B4's 6 kb duplication, which A1 shares",
+        0,
+        110,
+      ),
+      loopCallout(
+        'ins:488843:4704+',
+        "4.7 kb inside Cyp28d1, A1's thread alone",
+        120,
+        110,
+      ),
+      loopCallout('ins:488843:15263+', "A2's 15 kb second copy", 110, -70),
     ],
   }),
-  // BDSC_156 leaves dm6 at chr2R:15,953,908 for 7.5 kb (3227588) and returns
-  // to the same base.
+  // BDSC_156 leaves dm6 at chr2R:15,953,908 for 7.5 kb and returns to the
+  // same base.
   threadsSpec({
     name: 'pangenome/fly_strn_mlck_threads',
     loc: 'chr2R:15,948,001-15,960,000',
     sortAt: 15_953_908,
     assemblies: ['BDSC_156', 'BDSC_1282'],
     annotations: [
-      loopCallout('3227588', "BDSC_156's 7.5 kb DM412 insertion", 180, 40),
+      loopCallout(
+        'ins:3227581:7504+',
+        "BDSC_156's 7.5 kb DM412 insertion",
+        180,
+        40,
+      ),
     ],
   }),
-  // dm6's Doc is 7944842-7944849 at chr3R:25,324,411-25,328,923; the
+  // dm6's Doc is 7944835-7944849 at chr3R:25,324,411-25,328,923; the
   // assemblies without it jump from 7944831's end to the other side.
   // SAM_HiFi lacks it in the callset, but the build binned its unsplit chr3
   // as ambiguous, so it has no walk here.
@@ -762,11 +780,18 @@ export const flyThreadsSpecs: ScreenshotSpec[] = [
       'SAM_HiFi',
     ],
     contigs: { GUM_HiFi: 'chr3', SAM_HiFi: 'chr3' },
-    // the key lists nine walks
-    graphHeight: 660,
     annotations: [
-      loopCallout('7944846', "dm6's Doc, which Canton-S_A1 shares", 160, -60),
-      loopCallout('7944831', 'six strains walk straight past it', -120, 110),
+      loopCallout(DOC_NODE, "dm6's Doc, which Canton-S_A1 shares", 140, 100),
+      {
+        type: 'text',
+        text: 'six strains walk straight past it',
+        fontSize: 18,
+        leader: true,
+        // the arc over the Doc is an edge, so it is reached from the Doc node
+        anchor: { trackId: WALKS_TRACK, graphNode: DOC_NODE, dy: -60 },
+        dx: 0,
+        dy: -90,
+      },
       {
         type: 'text',
         text: 'no thread: its chr3 is not in the graph',
