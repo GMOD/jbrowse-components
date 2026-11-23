@@ -727,9 +727,9 @@ export const flyThreadsSpecs: ScreenshotSpec[] = [
     sortAt: 5_210_500,
     assemblies: ['Canton-S_A1', 'RVC3_B4', 'BOG1_A2'],
     annotations: [
-      loopCallout('488265', "B4's 6 kb duplication, which A1 shares", 170, 70),
-      loopCallout('488893', '4.7 kb inside Cyp28d1, A1 alone', 230, -90),
-      loopCallout('488877', "A2's 15 kb second copy", -200, 60),
+      loopCallout('488265', "B4's 6 kb duplication, which A1 shares", 0, 110),
+      loopCallout('488893', '4.7 kb inside Cyp28d1, A1 alone', -100, -120),
+      loopCallout('488877', "A2's 15 kb second copy", 240, 30),
     ],
   }),
   // BDSC_156 leaves dm6 at chr2R:15,953,908 for 7.5 kb (3227588) and returns
@@ -772,10 +772,10 @@ export const flyThreadsSpecs: ScreenshotSpec[] = [
         leader: true,
         anchor: {
           trackId: fly.vcf,
-          loc: 'chr3R:25,330,000',
+          loc: 'chr3R:25,327,000',
           row: 'SAM_HiFi',
         },
-        dx: 220,
+        dx: 300,
         dy: 0,
       },
     ],
