@@ -91,8 +91,6 @@ export interface ContinuousRef {
    * extremes, 0.99 clips the outermost 1% at each end, each sign on its own.
    */
   domainQuantile?: number
-  /** What a key calls the domain's low end and its high end, in place of their numbers. */
-  names?: string[]
   /** The color of a feature with no value, Vega-Lite's `invalid`; unset, the no-value grey. */
   invalid?: string
 }

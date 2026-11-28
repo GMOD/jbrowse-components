@@ -983,12 +983,13 @@ each reported under its id:
 | `domain-quantile` | warning | A color ramp's `domainQuantile` or the y axis's `fenceQuantile` outside 0.5 to 1, a percent among them. |
 | `log-floor` | warning | A log scale's `domainMin` at or below 0, which a log scale cannot represent, so the end floors above it. |
 | `field-spells-constant` | warning | A color's or a shape's `field` spelling a CSS color or a shape name, which is a constant written `{ value }`. |
-| `names-domain` | warning | A color's or a shape's `scale.names` naming values its `scale.domain` does not list, or no ordinal scale's. |
+| `names-domain` | warning | A color's or a shape's `scale.names` naming values its `scale.domain` does not list, more than a ramp's two ends, or no scale's. |
 | `unknown-domain` | warning | An ordinal color's `scale.unknown` with no `scale.domain`, so it paints every value. |
 | `scheme-domain` | warning | An ordinal color's `scale.scheme` with no `scale.domain` or `scale.range`, so the default palette paints. |
 | `domain-levels` | warning | An ordinal color's `scale.domain` naming a value outside a closed field's levels, such as `+` on `strand`, whose levels are `1`, `-1` and `0`. |
 | `unknown-scale` | warning | A `scale.unknown` on a color painting through no ordinal scale, so nothing reads it. |
-| `invalid-scale` | warning | A `scale.invalid` on a color painting through no ordinal scale, so nothing reads it. |
+| `invalid-scale` | warning | A `scale.invalid` on a color mapping no field, or under an identity scale, which no painter reads it under. |
+| `invalid-color` | warning | A `scale.invalid` spelling a `scale.range` color or the not-a-number grey, so the key cannot tell no value from a value. |
 | `window-frame` | warning | A `window`'s `frame` other than two whole row offsets or `null`, the first not past the second, so the step reads its default. |
 | `step-pair` | warning | A `bin`'s `as` or `fields`, or a `pileup`'s `fields`, naming other than two fields, so the step reads its defaults. |
 | `bin-field-and-fields` | warning | A `bin` naming a `field` beside the `fields` it cuts at the bin edges, which leaves the `field` unread. |

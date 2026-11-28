@@ -381,7 +381,7 @@ export const colorInvalidSlot = {
   invalid: {
     type: 'maybeColor',
     description:
-      "color for a feature with no value under the field, on every scale it paints through, shown on the key's no-value row; unset, the display's no-value color",
+      "color for a feature with no value under the field, through an ordinal, ramp or threshold scale, shown on the key's no-value row; unset, the display's no-value color",
   },
 } as const
 
@@ -759,7 +759,6 @@ export function colorEncodingOf<V extends string | undefined>(
         scheme: s.scheme,
         reverse: s.reverse ?? false,
         domainQuantile: s.domainQuantile,
-        names: listed(s.names ?? []),
         invalid: s.invalid,
       }
   }

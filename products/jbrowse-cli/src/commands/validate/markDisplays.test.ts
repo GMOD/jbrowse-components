@@ -583,13 +583,21 @@ describe('a marks list in a config file', () => {
       found(
         colored('bar', {
           field: 'type',
-          scale: { type: 'linear', invalid: 'grey' },
+          scale: { type: 'linear', invalid: 'gold' },
         }),
       ),
     ).toEqual([])
     expect(
       found(colored('bar', { value: 'red', scale: { invalid: 'grey' } })),
     ).toEqual([`warning invalid-scale ${color}.invalid`])
+    expect(
+      found(
+        colored('bar', {
+          field: 'type',
+          scale: { type: 'threshold', domain: ['1'], invalid: 'grey' },
+        }),
+      ),
+    ).toEqual([`warning invalid-color ${color}.invalid`])
     expect(found(colored('rect', { value: 'red' }))).toEqual([])
     expect(
       found([{ mark: 'rect', encoding: { color: { value: 'red' } } }]),

@@ -18,6 +18,8 @@ export interface MafColorScaleInputs {
   plan: RowPlan
   colorEncoding: FieldColorEncoding | string | undefined
   colorKeyTitle: string
+  /** `encoding.color.scale.names`, the identity ramp's end names */
+  colorNames?: readonly string[]
   oneBaseCells: boolean
   maxRefNameRank: number
   showsFrames: boolean
@@ -42,6 +44,7 @@ function fillScales({
   plan,
   colorEncoding,
   colorKeyTitle,
+  colorNames,
   oneBaseCells,
   maxRefNameRank,
 }: MafColorScaleInputs): ColorScale[] {
@@ -52,6 +55,7 @@ function fillScales({
           plan.mark === 'rect' && oneBaseCells,
           colorKeyTitle,
           fill?.scale === 'linear' ? fill : undefined,
+          colorNames,
         ),
       ]
     : plan.color === 'refNameRank'

@@ -24,10 +24,9 @@ test("the key calls a ramp's ends by its names", () => {
       field: 'hydropathy',
       scale: 'linear',
       reverse: true,
-      names: ['Hydrophilic', 'Hydrophobic'],
     },
     ['-4.5', '4.5'],
-  ).keyScales('k', 'Hydropathy')
+  ).keyScales('k', 'Hydropathy', ['Hydrophilic', 'Hydrophobic'])
   expect(bar?.kind === 'ramp' && rampLabels(bar)).toEqual({
     minLabel: 'Hydrophilic',
     maxLabel: 'Hydrophobic',

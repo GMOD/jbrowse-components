@@ -125,15 +125,16 @@ export const XYPLOT_BAR_COLOR = identityRgb(1)
 /**
  * The identity fill's key: the ramp, or its two ends where each cell is one
  * base, which matches or not, so the ramp's middle is never drawn. Either way
- * `ramp.names` calls the low end and the high end.
+ * `names` calls the low end and the high end.
  */
 export function identityColorScale(
   oneBaseCells = false,
   title = 'Per-base identity to reference',
   ramp = DEFAULT_IDENTITY_RAMP,
+  names?: readonly string[],
 ): ColorScale {
   const scale = identityScaleOf(ramp)
-  const [lowName, highName] = ramp.names ?? []
+  const [lowName, highName] = names ?? []
   return oneBaseCells
     ? {
         kind: 'categorical',
@@ -162,7 +163,7 @@ export function identityColorScale(
           color: rgbOf(scale.atFraction(offset)),
         })),
         format: v => `${Math.round(v * 100)}%`,
-        names: ramp.names,
+        names,
       }
 }
 

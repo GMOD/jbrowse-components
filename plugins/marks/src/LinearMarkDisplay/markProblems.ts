@@ -96,8 +96,10 @@ export const MARK_RULES = {
   'domain-levels': 'warning',
   /** A `scale.unknown` on a color painting through no ordinal scale, so nothing reads it. */
   'unknown-scale': 'warning',
-  /** A `scale.invalid` on a color mapping no field, so no feature lacks a value for it to paint. */
+  /** A `scale.invalid` on a color mapping no field, or under an identity scale, which no painter reads it under. */
   'invalid-scale': 'warning',
+  /** A `scale.invalid` spelling a `scale.range` color or the not-a-number grey, so the key cannot tell no value from a value. */
+  'invalid-color': 'warning',
   /** A `minBpPerPx` not below the mark's `maxBpPerPx`, so the mark never draws. */
   'empty-zoom-range': 'error',
   /** A `filter` or `formula` whose `expr` is not a `jexl:` expression. */

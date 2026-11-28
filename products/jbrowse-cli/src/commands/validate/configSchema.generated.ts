@@ -5082,7 +5082,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "invalid": {
-          "description": "color for a feature with no value under an ordinal scale's field; unset, the display's no-value color.",
+          "description": "color for a feature with no value under the field, through an ordinal, ramp or threshold scale, shown on the key's no-value row; unset, the display's no-value color.",
           "if": {
             "type": "null"
           },
@@ -5091,7 +5091,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "names": {
-          "description": "key name for each domain value, one each in order, or under threshold for each interval from the lowest; a value past the end of the list shows its own.",
+          "description": "key name for each domain value, one each in order; under threshold for each interval from the lowest; under a linear, log or symlog ramp for its low end then its high end, in place of the number, whichever way reverse turns the colors; a value past the end of the list shows its own.",
           "if": {
             "type": "null"
           },
@@ -6231,7 +6231,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "invalid": {
-          "description": "CSS color of a read with no value under the field; unset, the theme color.",
+          "description": "CSS color of a read with no value under the field, under any scale; unset, the theme color.",
           "if": {
             "type": "null"
           },
@@ -6249,7 +6249,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "names": {
-          "description": "key name for each value domain lists, in order, or with no domain for each of a preset field's levels in level order, a threshold scale's bins from the lowest; an empty or missing entry shows the value's name.",
+          "description": "key name for each value domain lists, in order, or with no domain for each of a preset field's levels in level order, a threshold scale's bins from the lowest, or a linear scale's low end then high end; an empty or missing entry shows the value's name.",
           "if": {
             "type": "null"
           },
@@ -8082,7 +8082,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "invalid": {
-          "description": "color for a feature with no value under an ordinal scale's field; unset, the display's no-value color.",
+          "description": "color for a feature with no value under the field, through an ordinal, ramp or threshold scale, shown on the key's no-value row; unset, the display's no-value color.",
           "if": {
             "type": "null"
           },
@@ -8091,7 +8091,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "names": {
-          "description": "key name for each domain value, one each in order, or under threshold for each interval from the lowest; a value past the end of the list shows its own.",
+          "description": "key name for each domain value, one each in order; under threshold for each interval from the lowest; under a linear, log or symlog ramp for its low end then its high end, in place of the number, whichever way reverse turns the colors; a value past the end of the list shows its own.",
           "if": {
             "type": "null"
           },
@@ -9203,7 +9203,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "invalid": {
-          "description": "color for a feature with no value under an ordinal scale's field; unset, the display's no-value color.",
+          "description": "color for a feature with no value under the field, through an ordinal, ramp or threshold scale, shown on the key's no-value row; unset, the display's no-value color.",
           "if": {
             "type": "null"
           },
@@ -9212,7 +9212,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "names": {
-          "description": "key name for each domain value, one each in order, or under threshold for each interval from the lowest; a value past the end of the list shows its own.",
+          "description": "key name for each domain value, one each in order; under threshold for each interval from the lowest; under a linear, log or symlog ramp for its low end then its high end, in place of the number, whichever way reverse turns the colors; a value past the end of the list shows its own.",
           "if": {
             "type": "null"
           },
@@ -9669,7 +9669,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "names": {
-          "description": "key name for each domain value, one each in order, or under threshold for each interval from the lowest; a value past the end of the list shows its own.",
+          "description": "key name for each domain value, one each in order; under threshold for each interval from the lowest; under a linear, log or symlog ramp for its low end then its high end, in place of the number, whichever way reverse turns the colors; a value past the end of the list shows its own.",
           "if": {
             "type": "null"
           },
@@ -9701,7 +9701,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "invalid": {
-          "description": "color for a feature with no value under an ordinal scale's field; unset, the display's no-value color.",
+          "description": "color for a feature with no value under the field, through an ordinal, ramp or threshold scale, shown on the key's no-value row; unset, the display's no-value color.",
           "if": {
             "type": "null"
           },
@@ -10369,7 +10369,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "invalid": {
-          "description": "color for a feature with no value under an ordinal scale's field; unset, the display's no-value color.",
+          "description": "color for a feature with no value under the field, through an ordinal, ramp or threshold scale, shown on the key's no-value row; unset, the display's no-value color.",
           "if": {
             "type": "null"
           },
@@ -10378,7 +10378,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "names": {
-          "description": "key name for each domain value, one each in order, or under threshold for each interval from the lowest; a value past the end of the list shows its own.",
+          "description": "key name for each domain value, one each in order; under threshold for each interval from the lowest; under a linear, log or symlog ramp for its low end then its high end, in place of the number, whichever way reverse turns the colors; a value past the end of the list shows its own.",
           "if": {
             "type": "null"
           },
@@ -12964,7 +12964,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "invalid": {
-          "description": "color for a feature with no value under an ordinal scale's field; unset, the display's no-value color.",
+          "description": "color for a feature with no value under the field, through an ordinal, ramp or threshold scale, shown on the key's no-value row; unset, the display's no-value color.",
           "if": {
             "type": "null"
           },
@@ -12973,7 +12973,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "names": {
-          "description": "key name for each domain value, one each in order, or under threshold for each interval from the lowest; a value past the end of the list shows its own.",
+          "description": "key name for each domain value, one each in order; under threshold for each interval from the lowest; under a linear, log or symlog ramp for its low end then its high end, in place of the number, whichever way reverse turns the colors; a value past the end of the list shows its own.",
           "if": {
             "type": "null"
           },
@@ -14589,7 +14589,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "names": {
-          "description": "key name for each domain value, one each in order, or under threshold for each interval from the lowest; a value past the end of the list shows its own.",
+          "description": "key name for each domain value, one each in order; under threshold for each interval from the lowest; under a linear, log or symlog ramp for its low end then its high end, in place of the number, whichever way reverse turns the colors; a value past the end of the list shows its own.",
           "if": {
             "type": "null"
           },
@@ -15174,7 +15174,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "names": {
-          "description": "key name for each domain value, one each in order, or under threshold for each interval from the lowest; a value past the end of the list shows its own.",
+          "description": "key name for each domain value, one each in order; under threshold for each interval from the lowest; under a linear, log or symlog ramp for its low end then its high end, in place of the number, whichever way reverse turns the colors; a value past the end of the list shows its own.",
           "if": {
             "type": "null"
           },
@@ -28761,7 +28761,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "names": {
-          "description": "key name for each domain value, one each in order, or under threshold for each interval from the lowest; a value past the end of the list shows its own.",
+          "description": "key name for each domain value, one each in order; under threshold for each interval from the lowest; under a linear, log or symlog ramp for its low end then its high end, in place of the number, whichever way reverse turns the colors; a value past the end of the list shows its own.",
           "if": {
             "type": "null"
           },
@@ -28793,7 +28793,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "invalid": {
-          "description": "color for a feature with no value under an ordinal scale's field; unset, the display's no-value color.",
+          "description": "color for a feature with no value under the field, through an ordinal, ramp or threshold scale, shown on the key's no-value row; unset, the display's no-value color.",
           "if": {
             "type": "null"
           },

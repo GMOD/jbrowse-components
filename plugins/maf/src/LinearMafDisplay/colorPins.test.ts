@@ -176,6 +176,7 @@ const HEATMAP_RAMP = {
     { offset: 0.5, color: 'rgb(140,140,140)' },
     { offset: 1, color: 'rgb(47,102,176)' },
   ],
+  names: [],
 }
 
 describe('each field keys as it did', () => {

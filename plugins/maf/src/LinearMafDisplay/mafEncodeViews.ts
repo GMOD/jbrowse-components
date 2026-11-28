@@ -180,7 +180,12 @@ export interface MafLegendHost
     IStateTreeNode,
     Pick<
       ConfigSlots,
-      'colorField' | 'yField' | 'basesField' | 'colorEncoding' | 'colorKeyTitle'
+      | 'colorField'
+      | 'yField'
+      | 'basesField'
+      | 'colorEncoding'
+      | 'colorKeyTitle'
+      | 'colorSetting'
     > {
   view: { initialized: boolean }
   topBands: MafTopBands
@@ -243,6 +248,7 @@ export function mafLegendViews(self: MafLegendHost) {
             plan: self.rowPlan,
             colorEncoding: self.colorEncoding,
             colorKeyTitle: self.colorKeyTitle,
+            colorNames: self.colorSetting.scale.names,
             oneBaseCells: self.encodeBinBp === 1,
             maxRefNameRank: self.refNameRanks.maxRank,
             showsFrames: self.framesOnScreen,

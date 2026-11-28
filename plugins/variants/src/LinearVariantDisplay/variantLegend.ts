@@ -77,6 +77,8 @@ export interface VariantLegendInputs {
   identityEntries?: readonly CategoricalEntry[]
   // The field an identity scale paints the CSS colors of (`identityFieldOf`).
   identityField?: string
+  // `encoding.color.scale.names`, a ramp's end names.
+  rampNames?: readonly string[]
 }
 
 function keyTitle({ colorTitle }: VariantLegendInputs, own: string) {
@@ -331,7 +333,11 @@ export function getVariantColorScales({
         ? [{ kind: 'categorical', id: 'recordFieldAbsent', entries: absent }]
         : []
     return [
-      ...ramp.keyScales('recordField', keyTitle(inputs, field)),
+      ...ramp.keyScales(
+        'recordField',
+        keyTitle(inputs, field),
+        inputs.rampNames,
+      ),
       ...absentScale,
     ]
   }
@@ -370,7 +376,11 @@ export function variantDataColorScales({
   colorSetting: ColorSetting
   cells: () => Omit<
     Parameters<typeof getVariantColorScales>[0],
-    'recordsAlone' | 'colorTitle' | 'identityEntries' | 'identityField'
+    | 'recordsAlone'
+    | 'colorTitle'
+    | 'identityEntries'
+    | 'identityField'
+    | 'rampNames'
   >
 }): ColorScale[] {
   return [
@@ -383,6 +393,7 @@ export function variantDataColorScales({
             .title,
           identityEntries: identityKeyEntries(colorSetting),
           identityField: identityFieldOf(colorSetting),
+          rampNames: colorSetting.scale.names,
         })
       : []),
   ]

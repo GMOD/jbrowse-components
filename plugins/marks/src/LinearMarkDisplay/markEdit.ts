@@ -69,11 +69,9 @@ const KEY_MEMBERS = ['title', 'descending', 'missingLabel'] as const
  * The single-valued members a control shows beside a channel's field: under
  * `scale`, for an ordinal, ramp or threshold color the one a feature with no
  * value paints, for an ordinal color the one its left-out values paint, for a
- * ramp the ends that
- * pin it, its middle, the
- * quantile an open end follows, the named stops it samples and their
- * direction; under `legend`, for any scale the key's title, row order and
- * name for no value.
+ * ramp the ends that pin it, its middle, the quantile an open end follows,
+ * the named stops it samples and their direction; under `legend`, for any
+ * scale the key's title, row order and name for no value.
  */
 export const SCALE_MEMBERS = [
   'unknown',
@@ -109,10 +107,7 @@ function partOf(member: string): 'scale' | 'legend' {
 /** The ends a ramp is pinned by, which a width ramp shares with a color one. */
 export const RAMP_ENDS = ['domainMin', 'domainMax'] as const
 
-/**
- * The members a ramp of this channel paints: a color's stops, its ends and
- * the color of a feature with no value; a width's ends.
- */
+/** The members a ramp of this channel paints: a color's stops and ends, a width's ends. */
 function rampMembers(channel: EditChannel): readonly ScaleMember[] {
   return channel === 'color'
     ? SCALE_MEMBERS.filter(
@@ -332,10 +327,9 @@ function pick(part: Record<string, unknown>, members: readonly string[]) {
  * The mark with a channel read through another scale. A field is required
  * except under identity — a constant reads through no scale — and the members the
  * new kind does not paint are dropped, which the rule list would otherwise
- * report as unread. One ramp becoming the other keeps its `range`, the stops
- * or widths both read alike, and an identity key, listing only its `domain`,
- * drops the name for no value. An ordinal, ramp or threshold color keeps the
- * color of a feature with no value.
+ * report as unread. One ramp becoming the other keeps its `range` and its end
+ * `names`, which both read alike, and an identity key, listing only its
+ * `domain`, drops the name for no value.
  */
 export function withChannelScale(
   mark: DraftMark,
@@ -345,7 +339,7 @@ export function withChannelScale(
   const keptScale = [
     ...(isRampScale(scale) ? rampMembers(channel) : []),
     ...(isRampScale(scale) && isRampScale(channelScale(mark, channel))
-      ? ['range']
+      ? ['range', 'names']
       : []),
     ...(scale === 'ordinal' ? ['unknown', 'invalid'] : []),
     ...(scale === 'threshold' ? ['invalid'] : []),
@@ -414,8 +408,9 @@ export function listMember(
 
 /**
  * The mark with one list member written from comma-separated text, blanks
- * dropped; text naming nothing clears it. A width's `scale.range` is two px
- * numbers.
+ * dropped, except that a ramp's `names` keeps a blank before a name, so
+ * ", High" names the high end alone; text naming nothing clears it. A
+ * width's `scale.range` is two px numbers.
  */
 export function withListMember(
   mark: DraftMark,
@@ -423,10 +418,11 @@ export function withListMember(
   member: ListMember,
   text: string,
 ): DraftMark {
-  const items = text
-    .split(',')
-    .map(item => item.trim())
-    .filter(Boolean)
+  const trimmed = text.split(',').map(item => item.trim())
+  const items =
+    member === 'names' && isRampScale(channelScale(mark, channel))
+      ? trimmed.slice(0, trimmed.findLastIndex(Boolean) + 1)
+      : trimmed.filter(Boolean)
   const held =
     items.length === 0
       ? undefined

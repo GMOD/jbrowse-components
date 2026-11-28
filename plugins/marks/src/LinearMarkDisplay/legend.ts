@@ -276,6 +276,7 @@ function sectionKey(markIndex: number, scale: ScaleTable, key: MarkKeySetting) {
             scale.domainMid ?? null,
             scale.range ?? scale.scheme ?? DEFAULT_COLOR_SCHEME,
             scale.reverse ?? false,
+            scale.invalid ?? null,
           ])
         : JSON.stringify(['ramp', markIndex])
     case 'categorical':
@@ -293,6 +294,7 @@ function sectionKey(markIndex: number, scale: ScaleTable, key: MarkKeySetting) {
         title,
         scale.domain,
         thresholdPalette(scale.domain.length + 1, scale.range),
+        scale.invalid ?? null,
       ])
     case 'identity':
       return JSON.stringify(['identity', title, scale.domain])

@@ -401,6 +401,7 @@ export interface ScaleProblem {
     | 'domain-levels'
     | 'unknown-scale'
     | 'invalid-scale'
+    | 'invalid-color'
   /** the slot to look at, relative to the object that holds the scale */
   slot: string
   message: string
@@ -530,6 +531,10 @@ export function colorSlotsOf(
   }
 }
 
+// The misconfiguration grey, #808080, as a config may spell it; compared as
+// written, since this module parses no color.
+const MISCONFIGURED_SPELLINGS = ['#808080', 'grey', 'gray', 'rgb(128,128,128)']
+
 function pinned(entry: unknown) {
   return entry !== '' && Number.isFinite(Number(entry))
 }
@@ -649,12 +654,28 @@ export function colorProblems(
       message: `${written.field} takes only the values ${levels.join(', ')}, and domain names ${outside.map(value => `"${value}"`).join(', ')}, which no feature carries`,
     })
   }
-  if (invalid !== undefined && scale === 'none') {
+  if (invalid !== undefined && (scale === 'none' || scale === IDENTITY_SCALE)) {
     problems.push({
       rule: 'invalid-scale',
       slot: 'scale.invalid',
       message:
-        'invalid paints a feature whose field holds no value, and this color maps no field, so every feature paints value',
+        scale === 'none'
+          ? 'invalid paints a feature whose field holds no value, and this color maps no field, so every feature paints value'
+          : "invalid paints a feature whose field holds no value, and under an identity scale such a feature paints its file's color, else the display's default, so nothing reads it",
+    })
+  }
+  const spelling = (color: unknown) => String(color).trim().toLowerCase()
+  if (
+    invalid &&
+    (isRampScale(scale) || scale === 'threshold') &&
+    [...range, ...MISCONFIGURED_SPELLINGS]
+      .map(spelling)
+      .includes(spelling(invalid))
+  ) {
+    problems.push({
+      rule: 'invalid-color',
+      slot: 'scale.invalid',
+      message: `invalid paints ${invalid}, which range or the not-a-number grey already paints, so the key cannot tell a feature with no value from one with a value; pick a color of its own`,
     })
   }
   const named =

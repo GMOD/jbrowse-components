@@ -2493,10 +2493,17 @@ export function stateModelFactory(
         )
         const onScreen: Span = [0, self.canvasWidthPx]
         const encoding = self.geneColorEncoding
-        const { title } = self.geneColorSettings.color.legend
+        const {
+          legend: { title },
+          scale,
+        } = self.geneColorSettings.color
         const ramp = self.geneColorRamp
         if (ramp) {
-          return ramp.keyScales('genes', title ?? self.geneColorField)
+          return ramp.keyScales(
+            'genes',
+            title ?? self.geneColorField,
+            scale.names,
+          )
         }
         const field = colorFieldOf(encoding, self.geneColorSlots)
         const keyOf = (hits: GlyphHit[]): ColorScale[] => {

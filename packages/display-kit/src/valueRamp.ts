@@ -49,9 +49,8 @@ export function rampTextColor(
 
 /**
  * The key a ramp draws under `id`: the bar over its domain, its ends called
- * by the encoding's `names` or marked where `extremes`, the loaded values',
- * run past them, and a row apiece for the values it has no color for, the
- * no-value row in the encoding's `invalid`.
+ * by `names` or marked where `extremes`, the loaded values', run past them,
+ * and a row apiece for the values it has no color for.
  */
 export function rampKeyScales(
   id: string,
@@ -59,7 +58,7 @@ export function rampKeyScales(
   ramp: ContinuousColorScale,
   extremes: readonly [number, number],
   gaps: { missing: boolean; notNumber: boolean },
-  { names, invalid }: Pick<ContinuousRef, 'names' | 'invalid'> = {},
+  { names, invalid }: { names?: readonly string[]; invalid?: string } = {},
 ): ColorScale[] {
   return [
     {
@@ -78,7 +77,12 @@ export function rampKeyScales(
 /** A ramp over the values a display loaded, each weighed once. */
 export interface ValueRamp {
   colorOf: (text: string) => string
-  keyScales: (id: string, title: string | undefined) => ColorScale[]
+  /** `names` is the channel's `scale.names`, read apart so a renamed end repaints nothing. */
+  keyScales: (
+    id: string,
+    title: string | undefined,
+    names?: readonly string[],
+  ) => ColorScale[]
 }
 
 /**
@@ -115,14 +119,14 @@ export function valueRampOf(
   const ramp = continuousColorScale(encoding, extent)
   return {
     colorOf: text => rampTextColor(ramp, text, encoding.invalid),
-    keyScales: (id, title) =>
+    keyScales: (id, title, names) =>
       rampKeyScales(
         id,
         title,
         ramp,
         [min, max],
         { missing, notNumber },
-        encoding,
+        { names, invalid: encoding.invalid },
       ),
   }
 }

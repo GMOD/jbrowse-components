@@ -412,6 +412,15 @@ test('two threshold marks over one field and cuts keep a key each when their ran
   )
 })
 
+test('marks differing only in invalid keep a key each, pinned ramp or threshold', () => {
+  const gold: ColorScaleTable = { ...thresholdTable(), invalid: 'gold' }
+  expect(buildMarkLegend([region(thresholdTable(), gold)])).toHaveLength(2)
+  const pinned = { domainMin: 0, domainMax: 10 }
+  const [plain] = rampRegion([1, 2], pinned).layers
+  const [golden] = rampRegion([1, 2], { ...pinned, invalid: 'gold' }).layers
+  expect(buildMarkLegend([region(plain!.scale, golden!.scale)])).toHaveLength(2)
+})
+
 // A ramp with an open end follows each mark's own loaded values, so it stays
 // that mark's; pinned at both ends there is nothing left to follow, and the
 // declaration is the key, as a categorical one's is.

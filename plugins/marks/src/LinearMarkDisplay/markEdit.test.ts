@@ -436,6 +436,24 @@ describe('the scale beside a field', () => {
     )
   })
 
+  it("keeps a blank before a ramp's high-end name, and the names across ramps", () => {
+    const high = withListMember(ramp, 'color', 'names', ', Pathogenic, ')
+    expect(high.encoding!.color).toMatchObject({
+      scale: { names: ['', 'Pathogenic'] },
+    })
+    expect(listMember(high, 'color', 'names')).toBe(', Pathogenic')
+    expect(
+      withChannelScale(high, 'color', 'log').encoding!.color,
+    ).toMatchObject({ scale: { names: ['', 'Pathogenic'] } })
+    expect(
+      withListMember(ramp, 'color', 'names', ' , ').encoding!.color,
+    ).not.toHaveProperty('scale.names')
+    const other = { encoding: { color: { field: 'type' } } }
+    expect(
+      withListMember(other, 'color', 'names', ', b').encoding!.color,
+    ).toMatchObject({ scale: { names: ['b'] } })
+  })
+
   it('writes an end as a number and a reverse as a boolean', () => {
     expect(
       withScaleMember(ramp, 'color', 'domainMin', '0').encoding!.color,

@@ -3797,6 +3797,7 @@
         "encodedChannelTransferables",
         "featureIndexAt",
         "hitIndexOf",
+        "noValueAbgr",
         "rampOverExtent",
         "withHitIndex"
       ],

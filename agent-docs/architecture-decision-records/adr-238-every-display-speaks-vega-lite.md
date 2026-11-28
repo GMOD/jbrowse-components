@@ -170,28 +170,35 @@ turned it off, on the alignments mismatch fade, drew the picture a wider
   them and not the names. A third name is a `names-domain` problem. Before
   this, any `names` on a ramp was one, and a key could not say "Likely benign"
   to "Likely pathogenic" or "Hydrophilic" to "Hydrophobic". A plugin adopting
-  `encoding.color` verbatim (protein3d) needed it.
+  `encoding.color` verbatim (protein3d) needed it. `names` is a house member,
+  not Vega-Lite's, which relabels a legend through `labelExpr`. Since names
+  paint nothing, the key reads them from the setting apart from the encoding
+  its painters read, so renaming an end redraws only the key. The mark editor
+  keeps a blank before a name, so ", Pathogenic" names the high end alone.
 - Amended 2026-10-23: on an ordinal scale `unknown` paints the values
   `domain` leaves out, and `invalid`, Vega-Lite's word, paints a feature with
   no value. Unset, a feature with no value keeps the display's no-value color
   and its own key row; writing `invalid` as the `unknown` color files it under
   Other. Alignments had split the two first (ADR-240).
-- Amended 2026-11-28: `invalid` is not an ordinal member. Vega-Lite's
-  invalid handling is not tied to a scale type, and ordinal was only where it
-  was first needed. It paints a feature whose field has no value under an
-  ordinal scale, a linear, log or symlog ramp, a threshold or an identity
-  scale, and the key's no-value row shows it. `invalid-scale` now names only
-  an `invalid` on a color that maps no field, where no feature can lack a
-  value. A threshold's text that is no number keeps the misconfiguration grey
+- Amended 2026-11-28: `invalid` is not an ordinal member. Vega-Lite spells
+  invalid handling per channel (`config.scale.invalid`), not per scale type,
+  and ordinal was only where it was first needed. It paints a feature whose
+  field has no value under an ordinal scale, a linear, log or symlog ramp or
+  a threshold, and the key's no-value row shows it. `invalid-scale` names an
+  `invalid` on a color that maps no field, where no feature can lack a value,
+  or under an identity scale, where a feature with no color of its own falls
+  back to its file's color, then the display's default, so nothing reads it.
+  The mark display finds the no-value row by its packed color on screen, so
+  `invalid-color` names an `invalid` spelled as a `range` color or the
+  not-a-number grey, which would raise the row for a feature with a value. A threshold's text that is no number keeps the misconfiguration grey
   and its own `(not a number)` row, apart from `invalid`. Every display that
   paints a ramp or threshold from `encoding.color` honours it: the feature,
   variant, multi-way gene and ribbon displays, the synteny views and the
   chord display through core's `thresholdField` and display-kit's
   `valueRampOf`; the mark display's GPU and Canvas2D painters through a
   `noValueColor` uniform in `markColor.slang`; alignments, whose `noTagValue`
-  bucket already took it under any scale. An identity scale accepts it, but
-  no identity painter reads it yet: a feature with no color of its own still
-  falls back to its file's color, then the display's default.
+  bucket already took it under any scale. A mark key section is keyed by
+  `invalid` too, so two marks differing only there keep a key each.
 - `scale.share` shares a domain across tracks as the union of member domains,
   as `autoscaleGroup` does.
 - A threshold takes at most eight cuts, which is the shader's cap.

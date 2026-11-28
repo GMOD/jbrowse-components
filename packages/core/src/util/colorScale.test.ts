@@ -281,14 +281,16 @@ test("a domain naming a value outside a closed preset's levels is named, with th
   expect(rules(scaled({ domain: ['a', 'b'] }, 'type'))).toEqual([])
 })
 
-test('invalid paints the no-value features of every scale, and a constant has none', () => {
-  expect(rules(scaled({ domain: ['a'], invalid: 'grey' }, 'type'))).toEqual([])
-  expect(rules(scaled({ invalid: 'grey' }, 'score'), 'linear')).toEqual([])
-  expect(rules(scaled({ type: 'symlog', invalid: 'grey' }))).toEqual([])
+test('invalid paints the no-value features of an ordinal, ramp or threshold scale, and no constant or identity color', () => {
+  expect(rules(scaled({ domain: ['a'], invalid: 'gold' }, 'type'))).toEqual([])
+  expect(rules(scaled({ invalid: 'gold' }, 'score'), 'linear')).toEqual([])
+  expect(rules(scaled({ type: 'symlog', invalid: 'gold' }))).toEqual([])
   expect(
-    rules(scaled({ type: 'threshold', domain: [1], invalid: 'grey' })),
+    rules(scaled({ type: 'threshold', domain: [1], invalid: 'gold' })),
   ).toEqual([])
-  expect(rules({ scale: { type: 'identity', invalid: 'grey' } })).toEqual([])
+  expect(rules({ scale: { type: 'identity', invalid: 'gold' } })).toEqual([
+    'invalid-scale',
+  ])
   expect(rules({ value: 'red', scale: { invalid: 'grey' } })).toEqual([
     'invalid-scale',
   ])
@@ -297,6 +299,19 @@ test('invalid paints the no-value features of every scale, and a constant has no
   ).toMatch(
     /^encoding\.color\.scale\.invalid: invalid paints a feature whose field holds no value, and this color maps no field/,
   )
+})
+
+test('invalid spelling a color the ramp or bins already paint is named, the not-a-number grey among them', () => {
+  expect(
+    rules(scaled({ type: 'linear', range: ['white', 'Red'], invalid: 'red' })),
+  ).toEqual(['invalid-color'])
+  expect(
+    rules(scaled({ type: 'threshold', domain: [1], invalid: '#808080' })),
+  ).toEqual(['invalid-color'])
+  expect(rules(scaled({ type: 'linear', invalid: 'gold' }))).toEqual([])
+  expect(
+    rules(scaled({ domain: ['a'], range: ['red'], invalid: 'red' }, 'type')),
+  ).toEqual([])
 })
 
 test('unknown with no domain paints every value, and outside an ordinal scale nothing', () => {

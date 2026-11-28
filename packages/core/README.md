@@ -834,6 +834,7 @@ type ColorScaleTable =
       range?: string[]
       missing?: boolean
       notNumber?: boolean
+      invalid?: string
     }
   | {
       kind: 'ramp'
@@ -851,6 +852,7 @@ type ColorScaleTable =
       lut: Uint8Array
       missing?: boolean
       notNumber?: boolean
+      invalid?: string
     }
 ```
 
@@ -990,6 +992,7 @@ interface ContinuousRef {
   scheme?: ColorSchemeName
   reverse?: boolean
   domainQuantile?: number
+  invalid?: string
 }
 ```
 
@@ -2466,6 +2469,19 @@ const NOT_A_NUMBER_LABEL: '(not a number)'
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/thresholdScale.ts)
 
+### noValueAbgr
+
+What a feature with no value paints, packed: a scale's `invalid` where it names
+a color, else the no-value grey.
+
+```ts
+import { noValueAbgr } from '@jbrowse/core/util/markEncoding'
+
+function noValueAbgr(invalid: string | undefined): number
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/markEncoding.ts)
+
 ### NumberLane
 
 A typed lane a step wrote, one number per row.
@@ -2868,8 +2884,8 @@ function rampDomain(
 ### rampGapScales
 
 The rows a ramp's key lists beside its bar once a feature painted one: the
-not-a-number and no-value rows a threshold's key ends with. Empty while neither
-painted.
+not-a-number and no-value rows a threshold's key ends with, the no-value row in
+`invalid` where the scale names it. Empty while neither painted.
 
 ```ts
 import { rampGapScales } from '@jbrowse/core/util/thresholdScale'
@@ -2877,6 +2893,7 @@ import { rampGapScales } from '@jbrowse/core/util/thresholdScale'
 function rampGapScales(
   id: string,
   met: { missing?: boolean; notNumber?: boolean },
+  invalid?: string,
 ): CategoricalScale[]
 ```
 
@@ -3637,7 +3654,8 @@ under `''`, and text that is no number under NOT_A_NUMBER_LABEL. The bins are
 the whole domain, so a key lists each one. `labels` names the bins in a key, one
 each from the lowest, where a config spells them for a reader; a bin's key stays
 its interval. `descending` orders the domain from the highest bin, the no-value
-and not-a-number rows staying last.
+and not-a-number rows staying last. `invalid` paints the no-value key in place
+of the grey.
 
 ```ts
 import { thresholdField } from '@jbrowse/core/util/thresholdScale'
@@ -3649,6 +3667,7 @@ function thresholdField(
     range?: readonly string[]
     labels?: readonly string[]
     descending?: boolean
+    invalid?: string
   },
 ): CategoricalField
 ```
@@ -3675,7 +3694,9 @@ function thresholdIndex(value: unknown, domain: readonly number[]): number
 
 A threshold key's rows: every interval, painted or not, since the bins are the
 whole domain, then the not-a-number and no-value rows where a feature took one,
-in the order `thresholdField` sorts them.
+in the order `thresholdField` sorts them. The no-value row takes the scale's
+`invalid` color, else the no-value grey; the not-a-number row keeps the
+misconfiguration grey either way.
 
 ```ts
 import { thresholdKeyEntries } from '@jbrowse/core/util/thresholdScale'
@@ -3685,6 +3706,7 @@ function thresholdKeyEntries(
   range: readonly string[] | undefined,
   met: { missing?: boolean; notNumber?: boolean },
   names?: readonly string[],
+  invalid?: string,
 ): { value: string; label: string; color: string; missing?: true }[]
 ```
 
@@ -3733,6 +3755,7 @@ interface ThresholdRef {
   range?: string[]
   names?: string[]
   descending?: boolean
+  invalid?: string
 }
 ```
 

@@ -308,7 +308,10 @@ export function featureColorViews(self: FeatureColorHost) {
             ramp,
             loaded.get().extremes,
             this.colorValueGaps,
-            rampEncodingOf(this.colorEncoding),
+            {
+              names: this.colorSetting.scale.names,
+              invalid: rampEncodingOf(this.colorEncoding)?.invalid,
+            },
           )
         : []
     },
