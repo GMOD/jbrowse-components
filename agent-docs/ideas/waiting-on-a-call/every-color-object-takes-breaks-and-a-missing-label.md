@@ -15,6 +15,12 @@ config spelling them there is refused as an undeclared key.
 Adding them is additive: no slot path moves, so it can land after the 5.0.0
 freeze (ADR-120). The call is which displays' keys want them.
 
+A consumer outside this repo: jbrowse-plugin-protein3d 2.0 speaks
+`encoding.color` and declares `legend.missingLabel` on its own channel, so a
+residue highlighter names its background row ("KRAS") rather than "(no
+value)". That is a reason to lift both members into `ColorLegendSlots` when
+the call is made, not a reason to make it now.
+
 `unknown`, d3's color for every value a `domain` leaves out, follows the same
 rule and is declared wherever a key names its row Other. The synteny and MAF
 color objects paint their categories through code of their own and join when
