@@ -152,8 +152,8 @@ over that alignment, so the overlay dips it (`crossesOwnAlignment`).
 The most expensive rule here, because the per-region answer is never *wrong* —
 it is correctly about the wrong subject.
 
-Each chain carries a mark: does it have a supplementary segment, and which way
-does its primary point. **A chain crossing a region boundary is exactly the
+Each chain carries a mark: does it have a supplementary segment, and how did
+each mate split from its own primary. **A chain crossing a region boundary is exactly the
 case where no region holds the whole chain**, and an interchromosomal fusion —
 one window on chr22, one on chr9 — is the shape chain mode exists for. When the
 worker marked chains, one call per region, it classified one molecule twice,
@@ -165,23 +165,17 @@ from the union of every region and lane, keyed by name per rule 1, and the
 worker no longer knows chains at all
 ([ADR-188](../architecture-decision-records/adr-188-the-worker-knows-no-chains.md)).
 
-`consensusChainStrandFrames`
-(`plugins/alignments/src/LinearAlignmentsDisplay/chainStrandConsensus.ts`) is the
-harder version of the same thing: **which segment of a read is flagged primary
-is arbitrary on a foldback**, so the answer does not exist inside any one chain
-and no amount of per-chain care produces it. It is settled on the main thread by
-a vote across every chain on screen, and the pass sweeps until nothing flips.
+A harder version of the same thing was the molecule's strand frame: **which
+segment of a read is flagged primary is arbitrary on a foldback**, so no chain
+held the answer, and a vote across every chain on screen settled it. The read
+fill no longer asks it: a split segment paints its own mapping strand
+([ADR-289](../architecture-decision-records/adr-289-an-unpaired-split-segment-paints-its-own-strand.md)).
 
-Two mechanics that make a re-answer possible at all, both worth copying:
-
-- **The encoding has to leave room to replace half an answer.** These bits were
-  an 0–4 enum where a split marker occupied the same value space as the frame,
-  so a split read's frame could not be re-answered at all. As a bit field, the
-  consensus rewrites the frame bit alone (`withChainFrame`).
-- **One producer, answering from the union.** A per-region answer that a
-  reconciler then corrects has to be encoded the same way twice, and was.
-  `attachChainFields` memoizes each region's lone answer and re-answers only the
-  reads of chains another region shares, so the correction is the answer.
+The mechanic that makes a re-answer possible at all is worth copying: **one
+producer, answering from the union.** A per-region answer that a reconciler then
+corrects has to be encoded the same way twice, and was. `attachChainFields`
+memoizes each region's lone answer and re-answers only the reads of chains
+another region shares, so the correction is the answer.
 
 ## 7. Two features that point at each other need a key that sorts
 

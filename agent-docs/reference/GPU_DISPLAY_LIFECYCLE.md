@@ -100,4 +100,4 @@ Alignments keeps its own per-region skip memo (`GpuAlignmentsRenderer.syncRegion
   the read pass alone, and the linked-read lines and band feeds have their own
   checks. An empty upload is the per-pass delete. Color must be baked in the
   model's own computed downstream of layout (`laidOutByGroupUncolored` →
-  `laidOutByGroupFramed` → `laidOutByGroup`).
+  `laidOutByGroup`).

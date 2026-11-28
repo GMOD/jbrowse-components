@@ -42,37 +42,29 @@ the display read it and must not recompute on the toggle.
   not be there. Hover and selection are the chrome's highlight guide
   (`hoverInk`, `selectionInk`), never `renderState`.
 
-## A split segment's color is framed by the chains on screen
+## A split segment paints its own strand
 
-`readChainHasSupp` is a **bitfield, not a 0-4 enum** — `CHAIN_SUPP_PRESENT` and
-`CHAIN_FRAME_REV` answer a chain-level question (which way does this molecule
-point), `CHAIN_SPLIT_*` a per-mate one (how did this mate leave its own
+`readChainHasSupp` is a **bitfield, not an enum** — `CHAIN_SUPP_PRESENT`
+answers a chain-level question (does this molecule carry a supplementary
+segment), `CHAIN_SPLIT_*` a per-mate one (how did this mate leave its own
 primary), and the two are independent. Read them through `chainHasSupp` /
-`chainFrame` / `chainSplitKind`, never by comparing the byte.
+`chainSplitKind`, never by comparing the byte.
 
-`CHAIN_FRAME_REV` is a **frame**. `attachChainFields` frames each chain on its
-primary's strand from every region at once, and `consensusChainStrandFrames`
-then re-answers it from the molecules about each other, because **on a foldback
-the primary flag is arbitrary**. Alternatives measured 58/52/61% agreement where
-the consensus reaches 100%.
+Under a color field whose `colorFieldDefs.ts` entry sets `orientation`, which
+today is `insertSizeAndOrientation` alone, chain mode adds levels to the field:
+a split mate's junction (`splitInverted`, `splitSameStrand`), an unpaired split
+segment's **own mapping strand** (`unpairedSplitForward`,
+`unpairedSplitReverse`, painted `fwdStrand` / `revStrand`), an unmapped mate
+and an interchromosomal mate. `encoding.color`'s `scale.domain`, `scale.range`
+and `scale.names` reach all of them. Under every other field, and under a
+constant, a read paints its field's value.
 
-- **Votes are purity-normalized, not length-weighted**, or one long arm — also
-  the primary — outvotes everything and the pass flips nothing.
-- **A chain seen at ONE locus is frozen**, since there its frame and its mapping
-  strand are the same statement. Frozen chains still vote.
-- The global sign is anchored separately, or the pileup swaps red for blue
-  between renders of identical data.
-
-Panning can change a frame, and that is accepted. **Don't re-derive a frame at a
-call site** — read `readChainHasSupp`. `framesUnpairedChainStrand` is the single
-statement of when framing is live: in a chain, under a color field whose
-`colorFieldDefs.ts` entry sets `orientation`, which today is
-`insertSizeAndOrientation` alone. There a framed segment, a split
-mate's junction, an unmapped mate and an interchromosomal mate are levels of the
-field (`unpairedSplitSameStrand`, `splitInverted`, `mateUnmapped`, ...), so
-`encoding.color`'s `scale.domain`, `scale.range` and `scale.names` reach them.
-Under every other field, and under a constant, a read paints its field's value:
-`strand` is the read's own, and a constant fill is one color in a chain too.
+An unpaired segment was framed against its molecule's orientation until
+[ADR-289](../architecture-decision-records/adr-289-an-unpaired-split-segment-paints-its-own-strand.md):
+red agreed with the molecule, blue was flipped. The color then contradicted the
+arrowhead on every molecule whose frame came out reverse, so the frame, its
+cross-molecule consensus and `CHAIN_FRAME_REV` went. Don't bring back a
+per-molecule sign for the read fill.
 [ALIGNMENTS_COLOR_PARITY.md](ALIGNMENTS_COLOR_PARITY.md) covers the color
 vocabularies.
 

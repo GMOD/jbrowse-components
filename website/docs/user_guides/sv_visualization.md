@@ -295,9 +295,12 @@ segments chain onto one row, and an arc joins each pair of segments across a
 junction:
 
 - **Deletion:** a gold arc.
-- **Inversion:** the read splits into three alignments, the inverted middle
-  painted in the reverse-strand color between two forward-strand segments. The
-  arc is green at the junction LL pairs span and navy at the one RR pairs span.
+- **Inversion:** the read splits into three alignments, and under **Color by →
+  Insert size and orientation** each paints its own mapping strand, red forward
+  and blue reverse. The inverted middle takes the other color from its flanks:
+  blue between red on a forward-mapped read, red between blue on a reverse one.
+  The arc is green at the junction LL pairs span and navy at the one RR pairs
+  span.
 - **Tandem duplication:** a teal arc, the color of the pairs that span it, and a
   teal loop under the row where the read maps back over itself.
 - **Insertion the aligner left out of the CIGAR:** a pink arc, the color of the
