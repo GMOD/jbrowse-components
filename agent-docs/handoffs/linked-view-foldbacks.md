@@ -14,8 +14,11 @@ said "do nothing" or a small adjustment is an acceptable outcome.
 
 **Nothing is landed.** Four questions wait on his picks at
 https://claude.ai/artifact/P2PuUioGHSfut3GkpqEtRd (private; today on the left,
-a prototype on the right, ten real examples). The earlier page
-(https://claude.ai/artifact/Q6s7EYm9uxAdnf1ed28ecW) is superseded.
+a prototype on the right, twenty real examples over two panels). The earlier
+page (https://claude.ai/artifact/Q6s7EYm9uxAdnf1ed28ecW) is superseded. The
+recommendations below are the ones left after a second panel, a breakpoint
+scatter measurement and an independent cold read overturned two of the first
+four.
 
 ## What kero's track is
 
@@ -57,7 +60,14 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
   measured to that seed only, and draws one arc at the seed's coordinates with
   the group total. Gap deletions and splices stay exact. It reverses the
   exact-coordinate line of ADR-288 and ARC_BAND.md, so it is Colin's call.
-  Recommended: take it. Open in the prototype: `tables.ts` also calls
+  Recommended: leave the counts exact. Measured on 222 truth junctions (COLO829
+  ONT R10 2024, HG008-T ONT R10, HG008-T HiFi), the largest exact junction
+  holds a median 95 to 98% of the reads within 100 bp, 3 fall under 80% and
+  none is hidden; on 2019 R9 reads the median is 50%, and at STK11 20%. Over
+  whole normal chromosomes 50 bp grouping folds about 10% of today's arcs into
+  a neighbour, mostly in satellites and segmental duplications. Worth fixing
+  either way: two junction kinds on the same coordinates hide one another and
+  their labels overprint ("33:54" at HG008-T chr7:361,636). Open in the prototype: `tables.ts` also calls
   `mergeJunctions`; with `above`/`below`/`auto` placement the seed can differ
   between layout and draw; hover and click were never tried in a browser. At
   the inversion the two junction kinds share coordinates and one hides the
@@ -68,31 +78,47 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
   make intuitive sense to me why blue is forward"). The frame is v4.3.0's
   `flipStrandLongReadChains: true` (#5194), which flipped the arrowhead too.
   Three variants:
+  - Recommended: leave the colours, and reword the legend and hover to say the
+    colour is relative to the molecule (unbuilt). Today's colours read best at
+    small inversions, split-read deletions, duplications and a dense cluster.
+    They mislead in a two-region view of a large inversion (HG008-T chr7
+    361,636 ↔ 35,959,031): every piece in one window is "inverted", the
+    reference-collinear flank included, and a piece changes colour with what
+    else is on screen.
   - `2f10b16d4f`: today's colours, arrowhead follows the frame as in v4.
-    Recommended. Its cost: a coloured piece's arrow is relative to its
-    molecule while a grey read's is the mapping strand.
+    Declined after review: its arrows disagree with the grey reads beside
+    them and the change is barely visible.
   - `d06f0d1be2`: each piece its own strand, frame and consensus deleted
     (about 1,000 lines), ADR-289 drafted as Proposed. Touched suites,
     typecheck, eslint and oxlint pass. At the inversion the pink–blue–pink
     band down the pile becomes two alternating patterns.
+    Never wrong, noisy everywhere; a duplication mapped reverse reads as
+    inverted. The alternative if strand honesty outranks a tidy pile.
   - `2d023298cb` (on the previous one): own strand only when the molecule
-    changes strand, grey otherwise.
+    changes strand, grey otherwise. Declined: it hides split reads and greyed
+    one flank misleadingly (HG008-T chr11:68,232,232).
 - **Sub-rows for overlapping pieces, `a7a737d29d`** (on own-strand colours).
   An overlapping piece steps down a row in a geometry-only walk order, steps
   join by an elbow, and a blank row follows each stacked molecule. Clear gain
   at the foldback, partial at STK11 (single-junction molecules keep today's
   loops), arguably worse at the tandem duplication, and 124 → 238 rows at the
-  foldback. Recommended: not as the default. An unbuilt third option is drawn
-  on the page from the real STK11 reads: the same lanes inside one row's
-  height, which costs no rows but touches every mark placed by row.
+  foldback. Clearly better at all three real foldbacks over both panels,
+  worse at both tandem duplications, the same elsewhere. Recommended: a
+  narrower form, unbuilt: step down only a piece overlapping one on the
+  opposite strand, and keep the yellow bar for a same-strand overlap. The
+  lanes-inside-one-row idea drawn on the page is declined: a lane is 3 to 5 px
+  at real row heights.
 - **Split joins drawn once, `67ef94bb53`** (spike). With Read arcs on, each
   long-read junction draws above and below coverage and closes into an
-  ellipse. Recommended: a narrower form, unbuilt, that leaves out only the
-  joins the junctions band is really drawing, so one-read joins and paired
-  data keep their arcs.
+  ellipse. Recommended: leave both. The spike loses one-read joins that have
+  no arc over coverage (STK11, a COLO829 duplication, HG008-T Illumina). The
+  form to build if the ellipse still matters leaves out only the joins the
+  junctions band is really drawing.
 
 ## After each pick
 
+- **Narrow sub-rows taken**: on `a7a737d29d`, change which chains stack to
+  opposite-strand overlaps, reshoot both panels' foldbacks and duplications.
 - **Counts taken**: rebase `e57b13b61b`, fix the three open items above, amend
   ADR-288 and ARC_BAND.md, reshoot figures with junction labels.
 - **Arrowhead variant taken**: rebase `2f10b16d4f`, add a hover test, check
@@ -121,8 +147,9 @@ once Colin has picked.
 - The panel's specs, the capture script and the page builder are in
   `~/.cache/jb-sv-panel-2026-11-28/` on the laptop (`specs/spec_<name>.json`,
   `shoot.sh <slug> <port> <outdir> <variant...>` with `SPECS=` and `SHA=`).
-  The pictures themselves are in the session scratchpad under `/tmp` and on
-  the page.
+  The second panel's specs are under `panel2/` and the scatter study's
+  scripts and result tables under `scatter/`. The pictures themselves are in
+  the session scratchpad under `/tmp` and on the page.
 - **ada port 3917 is a long-running beta.21 demo server**; a capture pointed
   there shoots the wrong build. `shoot.sh` refuses a busy port and checks
   `build-info.json`'s commit.
