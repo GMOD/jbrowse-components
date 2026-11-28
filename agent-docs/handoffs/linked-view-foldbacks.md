@@ -29,7 +29,7 @@ Confusing the two cost this session most of its time.
 
 ## Branches, in the order to pick them up
 
-- **`worktree-agent-acad3c8820d6fa730` (start here): own-strand colours.**
+- **Own-strand colours, head `1cb8b0954d` (start here).**
   Colin: "it doesnt make intuitive sense to me why blue is forward". In the
   linked view an unpaired split segment painted pink/blue against its
   molecule's voted frame (`chainStrandConsensus.ts`, since 216937f8d3 and
@@ -42,8 +42,8 @@ Confusing the two cost this session most of its time.
   `pnpm typecheck`, eslint on changed files, then capture STK11, the COLO829
   foldback and a short-read paired SV locus against main. Its cost, to show
   Colin: the flipped piece of an inversion is no longer blue in every row.
-- **`worktree-agent-a5efb71446e512276`: chain sub-rows** (`720c31a7e1`, head
-  of a prototype with two reverted TEMP commits). Pieces of one chain that
+- **Chain sub-rows** (`720c31a7e1`, head of a prototype with two reverted
+  TEMP commits). Pieces of one chain that
   overlap on the reference by `SV_INDEL_MIN_BP` or more stack on consecutive
   sub-rows instead of overlapping under the yellow overlap mark. Counts: STK11
   13/85 chains stack, 26 → 35 rows; COLO829 chr3:26,621,800-26,623,600 57/134,
