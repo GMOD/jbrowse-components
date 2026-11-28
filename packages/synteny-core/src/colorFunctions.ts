@@ -205,13 +205,14 @@ function lutFor(stops: readonly ColorRampStop[]) {
 export function makeContinuousColorFunction(
   mode: ContinuousMode,
   attributes: Record<string, Float32Array>,
+  missing = MISSING_VALUE_COLOR,
 ) {
   const values = attributes[mode.attribute]
   const lut = lutFor(mode.stops)
   return (index: number) => {
     const value = values?.[index]
     if (value === undefined || !Number.isFinite(value)) {
-      return MISSING_VALUE_COLOR
+      return missing
     }
     // Clamped on both ends before truncating, and against the float rather than
     // an already-`| 0`'d int: an index past the LUT, or a negative one, reads
@@ -231,6 +232,7 @@ export function makeContinuousColorFunction(
 export function makeThresholdColorFunction(
   mode: ThresholdMode,
   attributes: Record<string, Float32Array>,
+  missing = MISSING_VALUE_COLOR,
 ) {
   const values = attributes[mode.attribute]
   const lut = Uint32Array.from(mode.colors, cssColorToABGR)
@@ -238,19 +240,23 @@ export function makeThresholdColorFunction(
   return (index: number) => {
     const value = values?.[index]
     return value === undefined || !Number.isFinite(value)
-      ? MISSING_VALUE_COLOR
+      ? missing
       : lut[thresholdIndex(value, cuts)]!
   }
 }
 
-/** A number's color through whichever scale its mode names. */
+/**
+ * A number's color through whichever scale its mode names, a row with no
+ * number painting `missing`: the scale's `invalid` where written.
+ */
 export function makeNumericColorFunction(
   mode: NumericMode,
   attributes: Record<string, Float32Array>,
+  missing = MISSING_VALUE_COLOR,
 ) {
   return mode.scale === 'threshold'
-    ? makeThresholdColorFunction(mode, attributes)
-    : makeContinuousColorFunction(mode, attributes)
+    ? makeThresholdColorFunction(mode, attributes, missing)
+    : makeContinuousColorFunction(mode, attributes, missing)
 }
 
 const dealtScales = new WeakMap<
@@ -486,6 +492,7 @@ function paintFunction({
     return makeNumericColorFunction(
       numeric,
       numericLanes(numeric.attribute, data),
+      paint?.invalid ? cssColorToABGR(paint.invalid) : MISSING_VALUE_COLOR,
     )
   }
   const categorical = resolveCategoricalMode(field, attributeRanges, paint)

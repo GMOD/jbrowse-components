@@ -70,6 +70,7 @@ const NO_RAMP = {
     typeof zero4,
     typeof zero4,
   ],
+  noValueColor: zero4,
 }
 
 const PALETTE = [

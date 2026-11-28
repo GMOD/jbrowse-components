@@ -40,7 +40,8 @@ reads "has", and two entries on the field each need a member of their own.
 
 Amended 2026-11-28: on a linear, log or symlog ramp, `scale.names` names the
 ramp's two ends, and the key prints each name in place of its end's number
-(Channel, below).
+(Channel, below). Amended again the same day: `scale.invalid` reads on every
+scale a field paints through, not only ordinal (Channel, below).
 
 Colin's steer, on a review of the linear synteny view's settings: aim for
 ideal grammar-of-graphics terms rather than house ones ("things like
@@ -175,6 +176,22 @@ turned it off, on the alignments mismatch fade, drew the picture a wider
   no value. Unset, a feature with no value keeps the display's no-value color
   and its own key row; writing `invalid` as the `unknown` color files it under
   Other. Alignments had split the two first (ADR-240).
+- Amended 2026-11-28: `invalid` is not an ordinal member. Vega-Lite's
+  invalid handling is not tied to a scale type, and ordinal was only where it
+  was first needed. It paints a feature whose field has no value under an
+  ordinal scale, a linear, log or symlog ramp, a threshold or an identity
+  scale, and the key's no-value row shows it. `invalid-scale` now names only
+  an `invalid` on a color that maps no field, where no feature can lack a
+  value. A threshold's text that is no number keeps the misconfiguration grey
+  and its own `(not a number)` row, apart from `invalid`. Every display that
+  paints a ramp or threshold from `encoding.color` honours it: the feature,
+  variant, multi-way gene and ribbon displays, the synteny views and the
+  chord display through core's `thresholdField` and display-kit's
+  `valueRampOf`; the mark display's GPU and Canvas2D painters through a
+  `noValueColor` uniform in `markColor.slang`; alignments, whose `noTagValue`
+  bucket already took it under any scale. An identity scale accepts it, but
+  no identity painter reads it yet: a feature with no color of its own still
+  falls back to its file's color, then the display's default.
 - `scale.share` shares a domain across tracks as the union of member domains,
   as `autoscaleGroup` does.
 - A threshold takes at most eight cuts, which is the shader's cap.

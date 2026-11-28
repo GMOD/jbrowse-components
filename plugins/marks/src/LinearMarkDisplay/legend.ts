@@ -476,7 +476,13 @@ function thresholdRows(
   scale: Extract<ScaleTable, { kind: 'threshold' }>,
   { names, descending, missingLabel }: MarkKeySetting,
 ) {
-  const rows = thresholdKeyEntries(scale.domain, scale.range, scale, names)
+  const rows = thresholdKeyEntries(
+    scale.domain,
+    scale.range,
+    scale,
+    names,
+    scale.invalid,
+  )
   const intervals = scale.domain.length + 1
   return listedRows(
     descending
@@ -634,7 +640,7 @@ export function markColorScales(
             extent: scale.extremes ?? scale.extent,
             names: key.names,
           },
-          ...rampGapScales(`${id}-gaps`, scale).map(gaps => ({
+          ...rampGapScales(`${id}-gaps`, scale, scale.invalid).map(gaps => ({
             ...gaps,
             entries: listedRows(gaps.entries, {
               missingLabel: key.missingLabel,
@@ -656,7 +662,7 @@ export function colorSection(sections: MarkLegendSection[], markIndex: number) {
  * The scale a mark's shapes paint through, off its color key's table: a ramp
  * over the domain the key unioned across the regions, `domainMid` the value
  * its middle stop sits at, or a threshold's cuts and the packed color of each
- * interval.
+ * interval; either way, the declared `invalid` a feature with no value paints.
  */
 export function paintScaleOf(
   table: ScaleTable | undefined,
@@ -667,6 +673,7 @@ export function paintScaleOf(
       scale: table.scale,
       lut: table.lut,
       mid: table.domainMid,
+      ...(table.invalid ? { noValue: cssColorToABGR(table.invalid) } : {}),
     }
   }
   if (table?.kind === 'threshold') {
@@ -676,6 +683,7 @@ export function paintScaleOf(
         thresholdPalette(table.domain.length + 1, table.range),
         c => cssColorToABGR(c),
       ),
+      ...(table.invalid ? { noValue: cssColorToABGR(table.invalid) } : {}),
     }
   }
   return undefined
@@ -754,18 +762,25 @@ export function valueRow(
   }
   if (Number.isNaN(value)) {
     const gaps = listedRows(
-      thresholdKeyEntries([], undefined, {
-        missing: true,
-        notNumber: true,
-      }).slice(1),
+      thresholdKeyEntries(
+        [],
+        undefined,
+        { missing: true, notNumber: true },
+        [],
+        scale.invalid,
+      ).slice(1),
       { missingLabel: key.missingLabel },
     )
     return gaps.find(e => !!e.missing === missing)
   }
   return scale.kind === 'threshold'
-    ? thresholdKeyEntries(scale.domain, scale.range, scale, key.names)[
-        thresholdBandOf(value, scale.domain)
-      ]
+    ? thresholdKeyEntries(
+        scale.domain,
+        scale.range,
+        scale,
+        key.names,
+        scale.invalid,
+      )[thresholdBandOf(value, scale.domain)]
     : undefined
 }
 

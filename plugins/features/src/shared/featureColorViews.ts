@@ -260,13 +260,14 @@ export function featureColorViews(self: FeatureColorHost) {
     /**
      * #getter
      * The color a field value paints, while a field paints. A ramp paints a
-     * value-less feature the no-value grey, as the categorical and threshold
-     * scales do.
+     * value-less feature its `invalid`, else the no-value grey, as the
+     * categorical and threshold scales do.
      */
     get paintColorValue(): ((value: string) => string) | undefined {
       const ramp = this.colorRamp
       if (ramp) {
-        return text => rampTextColor(ramp, text)
+        const invalid = rampEncodingOf(this.colorEncoding)?.invalid
+        return text => rampTextColor(ramp, text, invalid)
       }
       const field = this.paintedColorField
       return field && (value => field.color(field.key(value)))

@@ -67,8 +67,10 @@ const KEY_MEMBERS = ['title', 'descending', 'missingLabel'] as const
 
 /**
  * The single-valued members a control shows beside a channel's field: under
- * `scale`, for an ordinal color the ones its left-out values and a feature
- * with no value paint, for a ramp the ends that pin it, its middle, the
+ * `scale`, for an ordinal, ramp or threshold color the one a feature with no
+ * value paints, for an ordinal color the one its left-out values paint, for a
+ * ramp the ends that
+ * pin it, its middle, the
  * quantile an open end follows, the named stops it samples and their
  * direction; under `legend`, for any scale the key's title, row order and
  * name for no value.
@@ -107,14 +109,14 @@ function partOf(member: string): 'scale' | 'legend' {
 /** The ends a ramp is pinned by, which a width ramp shares with a color one. */
 export const RAMP_ENDS = ['domainMin', 'domainMax'] as const
 
-/** The members a ramp of this channel paints: a color's stops, and the ends. */
+/**
+ * The members a ramp of this channel paints: a color's stops, its ends and
+ * the color of a feature with no value; a width's ends.
+ */
 function rampMembers(channel: EditChannel): readonly ScaleMember[] {
   return channel === 'color'
     ? SCALE_MEMBERS.filter(
-        member =>
-          member !== 'unknown' &&
-          member !== 'invalid' &&
-          partOf(member) === 'scale',
+        member => member !== 'unknown' && partOf(member) === 'scale',
       )
     : RAMP_ENDS
 }
@@ -332,7 +334,8 @@ function pick(part: Record<string, unknown>, members: readonly string[]) {
  * new kind does not paint are dropped, which the rule list would otherwise
  * report as unread. One ramp becoming the other keeps its `range`, the stops
  * or widths both read alike, and an identity key, listing only its `domain`,
- * drops the name for no value.
+ * drops the name for no value. An ordinal, ramp or threshold color keeps the
+ * color of a feature with no value.
  */
 export function withChannelScale(
   mark: DraftMark,
@@ -345,6 +348,7 @@ export function withChannelScale(
       ? ['range']
       : []),
     ...(scale === 'ordinal' ? ['unknown', 'invalid'] : []),
+    ...(scale === 'threshold' ? ['invalid'] : []),
   ]
   return writeChannel(mark, channel, {
     field: channelField(mark, channel) || undefined,

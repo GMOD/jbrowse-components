@@ -340,6 +340,11 @@ overlapping spans stay readable.
   more. The key lists a row per interval, and a grey one for features with no
   value.
 
+A feature with no value in the field paints the no-value grey under every scale,
+or the `scale.invalid` color where one is set, and the key's no-value row shows
+the same color. Text that is no number under a ramp or a threshold keeps a
+darker grey and its own `(not a number)` row.
+
 The display paints every color from the data it already loaded, so a change to a
 constant color, a palette, a domain, a threshold's cuts or a ramp's ends redraws
 without fetching again. A change to what is read from each feature does fetch

@@ -33,17 +33,25 @@ export function numericText(text: string) {
   return text.trim() === '' ? Number.NaN : Number(text)
 }
 
-/** The CSS color a value's text paints along `ramp`, no value the no-value grey. */
-export function rampTextColor(ramp: ContinuousColorScale, text: string) {
+/**
+ * The CSS color a value's text paints along `ramp`, no value the encoding's
+ * `invalid`, else the no-value grey.
+ */
+export function rampTextColor(
+  ramp: ContinuousColorScale,
+  text: string,
+  invalid?: string,
+) {
   return text === ''
-    ? NO_CATEGORY_COLOR
+    ? invalid || NO_CATEGORY_COLOR
     : abgrToCssRgba(ramp.colorOf(numericText(text)))
 }
 
 /**
  * The key a ramp draws under `id`: the bar over its domain, its ends called
  * by the encoding's `names` or marked where `extremes`, the loaded values',
- * run past them, and a row apiece for the values it has no color for.
+ * run past them, and a row apiece for the values it has no color for, the
+ * no-value row in the encoding's `invalid`.
  */
 export function rampKeyScales(
   id: string,
@@ -51,7 +59,7 @@ export function rampKeyScales(
   ramp: ContinuousColorScale,
   extremes: readonly [number, number],
   gaps: { missing: boolean; notNumber: boolean },
-  { names }: Pick<ContinuousRef, 'names'> = {},
+  { names, invalid }: Pick<ContinuousRef, 'names' | 'invalid'> = {},
 ): ColorScale[] {
   return [
     {
@@ -63,7 +71,7 @@ export function rampKeyScales(
       extent: extremes,
       names,
     },
-    ...rampGapScales(`${id}-gaps`, gaps),
+    ...rampGapScales(`${id}-gaps`, gaps, invalid),
   ]
 }
 
@@ -106,7 +114,7 @@ export function valueRampOf(
       : [min, max]
   const ramp = continuousColorScale(encoding, extent)
   return {
-    colorOf: text => rampTextColor(ramp, text),
+    colorOf: text => rampTextColor(ramp, text, encoding.invalid),
     keyScales: (id, title) =>
       rampKeyScales(
         id,

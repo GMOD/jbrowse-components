@@ -1,6 +1,6 @@
 import {
   MISCONFIGURED_ABGR,
-  NO_VALUE_ABGR,
+  noValueAbgr,
 } from '@jbrowse/core/util/markEncoding'
 import { SHAPE_CODES } from '@jbrowse/core/util/shapeNames'
 import { touchesAny, windowsByRegion } from '@jbrowse/display-kit/keyWindows'
@@ -116,7 +116,7 @@ function layerKeyOnScreen(
         ? scale.entries.filter(e => !e.hidden).map(e => e.color)
         : scale?.kind === 'threshold' || scale?.kind === 'ramp'
           ? [
-              ...(scale.missing ? [NO_VALUE_ABGR] : []),
+              ...(scale.missing ? [noValueAbgr(scale.invalid)] : []),
               ...(scale.notNumber ? [MISCONFIGURED_ABGR] : []),
             ]
           : [],
@@ -165,7 +165,8 @@ function layerKeyOnScreen(
           : scale?.kind === 'threshold' || scale?.kind === 'ramp'
             ? {
                 ...scale,
-                missing: scale.missing && colors.has(NO_VALUE_ABGR),
+                missing:
+                  scale.missing && colors.has(noValueAbgr(scale.invalid)),
                 notNumber: scale.notNumber && colors.has(MISCONFIGURED_ABGR),
               }
             : scale,

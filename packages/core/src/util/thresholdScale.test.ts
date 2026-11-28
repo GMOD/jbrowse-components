@@ -4,8 +4,10 @@ import { rampLutOf, stopsFromRampLut } from './colorRamp.ts'
 import {
   NOT_A_NUMBER_LABEL,
   numericDomain,
+  rampGapScales,
   thresholdField,
   thresholdIndex,
+  thresholdKeyEntries,
   thresholdLabels,
   thresholdPalette,
 } from './thresholdScale.ts'
@@ -117,4 +119,35 @@ describe('thresholdField', () => {
   test('its domain is closed, so a key lists every bin', () => {
     expect(field.closed).toBe(true)
   })
+
+  test('invalid paints no value, and text that is no number keeps its grey', () => {
+    const painted = thresholdField('dif', { domain: ['0'], invalid: 'gold' })
+    expect(painted.color('')).toBe('gold')
+    expect(painted.invalid).toBe('gold')
+    expect(painted.color(NOT_A_NUMBER_LABEL)).toBe(MISCONFIGURED_COLOR)
+  })
+})
+
+test("a key's no-value row takes invalid, its not-a-number row the grey", () => {
+  const gaps = { missing: true, notNumber: true }
+  expect(
+    thresholdKeyEntries([1], undefined, gaps, [], 'gold')
+      .slice(2)
+      .map(e => [e.label, e.color]),
+  ).toEqual([
+    [NOT_A_NUMBER_LABEL, MISCONFIGURED_COLOR],
+    [NO_VALUE_LABEL, 'gold'],
+  ])
+  expect(rampGapScales('k', { missing: true }, 'gold')).toEqual([
+    {
+      kind: 'categorical',
+      id: 'k',
+      entries: [
+        { value: '', label: NO_VALUE_LABEL, color: 'gold', missing: true },
+      ],
+    },
+  ])
+  expect(rampGapScales('k', { missing: true })[0]!.entries[0]!.color).toBe(
+    NO_CATEGORY_COLOR,
+  )
 })

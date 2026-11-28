@@ -367,17 +367,21 @@ export const colorUnknownSlot = {
 } as const
 
 /**
- * The color for a feature with no value under an ordinal scale's field,
- * Vega-Lite's `invalid`: unset, the display's no-value color, the grey on a
- * feature or mark and the alt hue on a variant cell, or a preset's own
- * missing level (strand's `0`). Written as the `unknown` color, it files those
- * features with the values `domain` leaves out, one row, Other.
+ * The color for a feature with no value under the field, Vega-Lite's
+ * `invalid`, whichever scale the field paints through: ordinal, a linear, log
+ * or symlog ramp, or threshold. The key's no-value row shows it. Unset, the
+ * display's no-value color: the grey on a feature or mark, the alt hue on a
+ * variant cell under an ordinal or threshold scale, or a preset's own missing
+ * level (strand's `0`). Under an ordinal scale, written as the `unknown`
+ * color, it files those features with the values `domain` leaves out, one
+ * row, Other. A threshold's text that is no number keeps the
+ * misconfiguration grey and its own row.
  */
 export const colorInvalidSlot = {
   invalid: {
     type: 'maybeColor',
     description:
-      "color for a feature with no value under an ordinal scale's field; unset, the display's no-value color",
+      "color for a feature with no value under the field, on every scale it paints through, shown on the key's no-value row; unset, the display's no-value color",
   },
 } as const
 
@@ -740,6 +744,7 @@ export function colorEncodingOf<V extends string | undefined>(
         range: schemeRange(s, s.domain.length + 1),
         names: listed(s.names ?? []),
         descending: color.legend.descending,
+        invalid: s.invalid,
       }
     case 'linear':
     case 'log':
@@ -755,6 +760,7 @@ export function colorEncodingOf<V extends string | undefined>(
         reverse: s.reverse ?? false,
         domainQuantile: s.domainQuantile,
         names: listed(s.names ?? []),
+        invalid: s.invalid,
       }
   }
 }
@@ -1000,6 +1006,7 @@ export function colorFieldOf(
         range: encoding.range,
         labels: encoding.names,
         descending: encoding.descending,
+        invalid: encoding.invalid,
       })
     : categoricalColorField(encoding, held)
 }

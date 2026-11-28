@@ -326,6 +326,17 @@ describe('value fills the reads no field colors, scale.invalid the reads with no
     expect(uniformColor(palette, 'plain')).toBe(uniformColor(DEFAULT, 'plain'))
   })
 
+  test('scale.invalid paints a read with no value under a ramp or a threshold too', () => {
+    for (const scale of [
+      { type: 'linear', invalid: 'steelblue' },
+      { type: 'threshold', domain: ['5'], invalid: 'steelblue' },
+    ]) {
+      expect(
+        everyPathPaints(paletteFor({ field: 'tags.NM', scale }), 'noTagValue'),
+      ).toEqual(new Array(3).fill(STEEL))
+    }
+  })
+
   test('the read connections and the other neutral buckets keep the theme', () => {
     const palette = paletteFor({ value: 'steelblue' })
     for (const category of ['normalInsert', 'mapqUnavailable'] as const) {

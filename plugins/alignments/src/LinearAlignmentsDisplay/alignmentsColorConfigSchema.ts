@@ -119,13 +119,14 @@ export const alignmentsColorConfigSchema = ConfigurationSchema(
          * #slot scale.invalid
          * The fill of a read with no value under the field, Vega-Lite's word
          * for a missing value's output: no tag, no
-         * attribute, or no mate under `mateRefName`. A `''` in `domain`
+         * attribute, or no mate under `mateRefName`, under an ordinal,
+         * linear or threshold scale alike. A `''` in an ordinal `domain`
          * colors it by its `range` entry instead.
          */
         invalid: {
           type: 'maybeColor',
           description:
-            'CSS color of a read with no value under the field; unset, the theme color',
+            'CSS color of a read with no value under the field, under any scale; unset, the theme color',
         },
         /**
          * #slot scale.unknown

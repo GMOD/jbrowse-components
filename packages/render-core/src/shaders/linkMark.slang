@@ -124,6 +124,8 @@ struct Uniforms {
   int    colorCutCount;
   float4 colorCuts[2];
   float4 colorBands[MAX_COLOR_BANDS];
+  // What a value lane's no-value bits paint: the scale's `invalid`, else the grey.
+  float4 noValueColor;
   // Whether the mark names a `y`: the apex is then the value's height.
   int    valued;
   int    linkShape;
@@ -448,7 +450,7 @@ VsOut vs_main(LinkInstance inst, uint vid : SV_VertexID) {
       o = drawnVertex(inst, vid, place.slot);
       o.color = place.color;
       if (!place.overridden) {
-        o.color = markScaleColor(colorRamp, inst.color, u.rampMode, u.rampMin, u.rampMax, u.rampMidNorm, u.colorCutCount, u.colorCuts[0], u.colorCuts[1], u.colorBands);
+        o.color = markScaleColor(colorRamp, inst.color, u.rampMode, u.rampMin, u.rampMax, u.rampMidNorm, u.colorCutCount, u.colorCuts[0], u.colorCuts[1], u.colorBands, u.noValueColor);
       }
     }
   }

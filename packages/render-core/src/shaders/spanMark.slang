@@ -42,6 +42,8 @@ struct SpanMarkUniforms {
   int    colorCutCount;
   float4 colorCuts[2];
   float4 colorBands[MAX_COLOR_BANDS];
+  // What a value lane's no-value bits paint: the scale's `invalid`, else the grey.
+  float4 noValueColor;
 };
 
 [[vk::binding(1, 0)]] ConstantBuffer<SpanMarkUniforms> u;
@@ -51,7 +53,7 @@ struct SpanMarkUniforms {
 [shader("vertex")]
 RowRectVsOut vs_main(RowRectInstance inst, uint vid : SV_VertexID) {
   RowPlacement p = rowTableLookup(rowTable, inst.row, u.rowTableKeys,
-    markScaleColor(colorRamp, inst.color, u.rampMode, u.rampMin, u.rampMax, u.rampMidNorm, u.colorCutCount, u.colorCuts[0], u.colorCuts[1], u.colorBands));
+    markScaleColor(colorRamp, inst.color, u.rampMode, u.rampMin, u.rampMax, u.rampMidNorm, u.colorCutCount, u.colorCuts[0], u.colorCuts[1], u.colorBands, u.noValueColor));
   RowRectVsOut o;
   if (p.hidden) {
     o.position = float4(2.0, 2.0, 0.0, 1.0);

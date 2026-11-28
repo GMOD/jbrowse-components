@@ -47,6 +47,8 @@ public struct Uniforms {
   public int    colorCutCount;
   public float4 colorCuts[2];
   public float4 colorBands[MAX_COLOR_BANDS];
+  // What a value lane's no-value bits paint: the scale's `invalid`, else the grey.
+  public float4 noValueColor;
   // 1 where the color field is the plotted `y`, so a threshold's cuts sit on
   // the y scale and the line changes color where it crosses one.
   public int    colorFromY;

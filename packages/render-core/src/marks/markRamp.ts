@@ -93,10 +93,16 @@ function quad(values: readonly number[], from: number): Rgba {
   ]
 }
 
+/** The packed ABGR a scale paints a value lane's no-value bits. */
+export function noValueColorOf(scale: MarkColorScale) {
+  return scale.noValue ?? RAMP_NO_VALUE_COLOR
+}
+
 /**
  * `markColor.slang`'s uniforms for a frame's color scale, or for none: the
- * mode, a ramp's domain and middle, and a threshold's cuts and band colors.
- * Every valued shape's uniform block carries the set.
+ * mode, a ramp's domain and middle, a threshold's cuts and band colors, and
+ * the color of a value lane's no-value bits. Every valued shape's uniform
+ * block carries the set.
  */
 export function rampUniforms(scale: MarkColorScale | undefined) {
   const none = {
@@ -107,6 +113,7 @@ export function rampUniforms(scale: MarkColorScale | undefined) {
     colorCutCount: 0,
     colorCuts: [quad([], 0), quad([], 0)] as [Rgba, Rgba],
     colorBands: bandsOf(() => NO_RGBA),
+    noValueColor: rgbaOf(scale ? noValueColorOf(scale) : RAMP_NO_VALUE_COLOR),
   }
   if (!scale) {
     return none
@@ -175,6 +182,9 @@ export function thresholdBandOf(value: number, cuts: readonly number[]) {
 }
 
 function sameScale(a: MarkColorScale, b: MarkColorScale) {
+  if (noValueColorOf(a) !== noValueColorOf(b)) {
+    return false
+  }
   if (isThreshold(a) || isThreshold(b)) {
     return (
       isThreshold(a) &&
@@ -226,11 +236,12 @@ export function paintColors(
   const colorOf = isThreshold(scale)
     ? thresholdColorOf(scale)
     : rampColorOf(scale)
+  const noValue = noValueColorOf(scale)
   for (let i = 0; i < count; i++) {
     const value = colorValue[i]!
     colors[i] =
       bits[i] === RAMP_NO_VALUE_BITS
-        ? RAMP_NO_VALUE_COLOR
+        ? noValue
         : Number.isNaN(value)
           ? RAMP_NOT_A_NUMBER_COLOR
           : colorOf(value)

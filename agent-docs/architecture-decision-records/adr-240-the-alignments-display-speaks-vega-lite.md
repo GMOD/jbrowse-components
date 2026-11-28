@@ -72,7 +72,9 @@ beta-only, so it goes with no lift.
 
 Amended 2026-11-28 with ADR-238: under a `linear` scale, `scale.names` names
 the ramp's low end and high end, which the read fill's color bar prints in
-place of the numbers.
+place of the numbers. Amended again the same day: `scale.invalid` is no
+longer an ordinal member. The `noTagValue` fill already took it under a
+linear or threshold scale, and the notice no longer calls that unread.
 
 Five reviews shaped it: an Opus design pass from ADR-238 and the schemas, two
 Opus arbiters on its calls (one on Vega-Lite fidelity, one on authors, writers

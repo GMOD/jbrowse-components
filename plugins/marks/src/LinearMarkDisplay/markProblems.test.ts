@@ -848,9 +848,24 @@ test('unknown with no domain paints every value of an ordinal color', () => {
     'warning unknown-scale mark 0 encoding.color.scale.unknown',
   ])
   expect(found(colored({ domain: ['a'], invalid: 'grey' }))).toEqual([])
-  expect(found(colored({ type: 'linear', invalid: 'grey' }))).toEqual([
-    'warning invalid-scale mark 0 encoding.color.scale.invalid',
-  ])
+  expect(found(colored({ type: 'linear', invalid: 'grey' }))).toEqual([])
+  expect(
+    found(colored({ type: 'threshold', domain: [1], invalid: 'grey' })),
+  ).toEqual([])
+})
+
+test('invalid on a constant color is named, since no feature lacks its value', () => {
+  expect(
+    found([
+      {
+        mark: 'bar',
+        encoding: {
+          y: 'score',
+          color: { value: 'red', scale: { invalid: 'grey' } },
+        },
+      },
+    ]),
+  ).toEqual(['warning invalid-scale mark 0 encoding.color.scale.invalid'])
 })
 
 test('a scheme on an ordinal color samples a listed domain, and warns with none', () => {

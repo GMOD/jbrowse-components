@@ -97,7 +97,7 @@ export const MARK_RULES = {
   'domain-levels': 'warning',
   /** A `scale.unknown` on a color painting through no ordinal scale, so nothing reads it. */
   'unknown-scale': 'warning',
-  /** A `scale.invalid` on a color painting through no ordinal scale, so nothing reads it. */
+  /** A `scale.invalid` on a color mapping no field, so no feature lacks a value for it to paint. */
   'invalid-scale': 'warning',
   /** A `minBpPerPx` not below the mark's `maxBpPerPx`, so the mark never draws. */
   'empty-zoom-range': 'error',

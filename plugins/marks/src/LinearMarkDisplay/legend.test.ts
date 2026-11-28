@@ -9,12 +9,18 @@ import {
 } from '@jbrowse/core/util/markEncoding'
 import SimpleFeature from '@jbrowse/core/util/simpleFeature'
 import { thresholdPalette } from '@jbrowse/core/util/thresholdScale'
+import {
+  RAMP_NO_VALUE_BITS,
+  rampUniforms,
+  rampValueBits,
+} from '@jbrowse/render-core/marks'
 
 import { paintColors } from '../../../../packages/render-core/src/marks/markRamp.ts'
 import {
   buildMarkLegend,
   categoryLabel,
   markColorScales,
+  paintScaleOf,
   shapeLabel,
   valueRow,
 } from './legend.ts'
@@ -333,6 +339,44 @@ test('a ramp key lists what it painted grey, across the regions', () => {
   expect(
     markColorScales(buildMarkLegend([rampRegion([1, 2])])).map(s => s.kind),
   ).toEqual(['ramp'])
+})
+
+test("a ramp's invalid paints its no-value instances and its key's no-value row", () => {
+  const sections = buildMarkLegend([
+    rampRegion([1, 2, null], { invalid: 'magenta' }),
+  ])
+  const [, gaps] = markColorScales(sections)
+  expect(gaps).toMatchObject({
+    entries: [{ label: '(no value)', color: 'magenta', missing: true }],
+  })
+  const scale = paintScaleOf(sections[0]!.scale)!
+  const colors = paintColors(
+    { colorValue: Float32Array.of(1, Number.NaN) },
+    2,
+    scale,
+  )
+  const noValue = Float32Array.of(1, 0)
+  rampValueBits(noValue)[1] = RAMP_NO_VALUE_BITS
+  expect(paintColors({ colorValue: noValue }, 2, scale)[1]).toBe(
+    cssColorToABGR('magenta'),
+  )
+  expect(colors[1]).toBe(MISCONFIGURED_ABGR)
+  expect(rampUniforms(scale).noValueColor).toEqual([1, 0, 1, 1])
+})
+
+test("a threshold's invalid colors its no-value row, which a hover reads back", () => {
+  const magenta = cssColorToABGR('magenta')
+  const [section] = buildMarkLegend([
+    region({ ...thresholdTable(), missing: true, invalid: 'magenta' }),
+  ])
+  const [key] = markColorScales([section!])
+  expect(key?.kind === 'categorical' && key.entries.at(-1)).toMatchObject({
+    label: '(no value)',
+    color: 'magenta',
+  })
+  expect(categoryLabel(section, magenta)).toBe('(no value)')
+  expect(categoryLabel(section, NO_VALUE_ABGR)).toBeUndefined()
+  expect(paintScaleOf(section!.scale)).toMatchObject({ noValue: magenta })
 })
 
 // A sparse region used to contribute [0, 1] to the union, so a ramp over

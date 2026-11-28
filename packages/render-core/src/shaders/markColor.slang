@@ -61,7 +61,8 @@ public static const int MAX_COLOR_BANDS = 9;
 // fast math.
 public static const uint RAMP_NO_VALUE_BITS = 0x7FC00001u;
 // The no-value grey and the misconfiguration grey, packed, as every other
-// scale paints the two.
+// scale paints the two. A scale's `invalid` replaces the no-value grey through
+// the `noValueColor` uniform.
 public static const uint RAMP_NO_VALUE_COLOR = 0xFFAFAFAFu;
 public static const uint RAMP_NOT_A_NUMBER_COLOR = 0xFF808080u;
 
@@ -119,12 +120,13 @@ public float4 markScaleColor(
   float4 cutsLo,
   float4 cutsHi,
   float4 bands[MAX_COLOR_BANDS],
+  float4 noValueColor,
 ) {
   if (rampMode == RAMP_NONE) {
     return unpackRGBA(packed);
   }
   if (packed == RAMP_NO_VALUE_BITS) {
-    return unpackRGBA(RAMP_NO_VALUE_COLOR);
+    return noValueColor;
   }
   if ((packed & 0x7F800000u) == 0x7F800000u) {
     if ((packed & 0x007FFFFFu) != 0u) {

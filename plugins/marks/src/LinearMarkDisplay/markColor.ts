@@ -257,6 +257,7 @@ function numberScaleTable(
     ...(read && 'notNumber' in read && read.notNumber
       ? { notNumber: true }
       : {}),
+    ...(color.invalid ? { invalid: color.invalid } : {}),
   }
   if (color.scale === 'threshold') {
     return {

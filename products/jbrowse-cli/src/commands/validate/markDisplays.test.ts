@@ -586,6 +586,9 @@ describe('a marks list in a config file', () => {
           scale: { type: 'linear', invalid: 'grey' },
         }),
       ),
+    ).toEqual([])
+    expect(
+      found(colored('bar', { value: 'red', scale: { invalid: 'grey' } })),
     ).toEqual([`warning invalid-scale ${color}.invalid`])
     expect(found(colored('rect', { value: 'red' }))).toEqual([])
     expect(

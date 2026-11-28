@@ -64,6 +64,8 @@ export interface ThresholdRef {
   names?: string[]
   /** The key lists the bins from the highest. */
   descending?: boolean
+  /** The color of a feature with no value, Vega-Lite's `invalid`; unset, the no-value grey. */
+  invalid?: string
 }
 
 /**
@@ -91,6 +93,8 @@ export interface ContinuousRef {
   domainQuantile?: number
   /** What a key calls the domain's low end and its high end, in place of their numbers. */
   names?: string[]
+  /** The color of a feature with no value, Vega-Lite's `invalid`; unset, the no-value grey. */
+  invalid?: string
 }
 
 /**
@@ -286,6 +290,8 @@ export type ColorScaleTable =
        * grey: the key's `(not a number)` row.
        */
       notNumber?: boolean
+      /** The declared `invalid`, painting a feature with no value in place of the grey. */
+      invalid?: string
     }
   | {
       kind: 'ramp'
@@ -336,6 +342,8 @@ export type ColorScaleTable =
       missing?: boolean
       /** Whether text that is no number painted here, in the misconfiguration grey. */
       notNumber?: boolean
+      /** The declared `invalid`, painting a feature with no value in place of the grey. */
+      invalid?: string
     }
 
 /**

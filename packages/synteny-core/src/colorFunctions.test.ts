@@ -20,7 +20,7 @@ import {
   paletteColorAt,
   refNamePositionFor,
 } from './colorFunctions.ts'
-import { getColorBySwatch } from './colorLegend.ts'
+import { colorKeyOptions, getColorBySwatch } from './colorLegend.ts'
 import { resolveCategoricalMode } from './colorRamps.ts'
 
 import type { ColorFunctionInputs, RefNamePosition } from './colorFunctions.ts'
@@ -224,6 +224,43 @@ describe('createComparativeColorFunction', () => {
     })
     expect(fn(0)).toBe(MISSING_VALUE_COLOR)
     expect(fn(1)).not.toBe(MISSING_VALUE_COLOR)
+  })
+
+  test('scale.invalid paints a missing value on a ramp or in bins, as the key names it', () => {
+    const data = inputs({
+      attributes: { identity: new Float32Array([Number.NaN, 0.5]) },
+      strands: new Int8Array([1, 1]),
+      refNameIds: new Uint32Array([0, 0]),
+      mateRefNameIds: new Uint32Array([0, 0]),
+    })
+    const attributeRanges = { identity: { min: 0, max: 1, missing: true } }
+    for (const paint of [
+      { invalid: 'orange' },
+      { type: 'threshold', domain: ['0.9'], invalid: 'orange' },
+    ] as const) {
+      const fn = createComparativeColorFunction({
+        field: 'identity',
+        data,
+        trackColor: '#123456',
+        defaultColor: 0xff000000,
+        attributeRanges,
+        paint,
+      })
+      expect(fn(0)).toBe(cssColorToABGR('orange'))
+      expect(fn(1)).not.toBe(cssColorToABGR('orange'))
+      const options = colorKeyOptions({
+        field: 'identity',
+        filter: [],
+        paint,
+        attributeRanges,
+      })
+      const swatch = getColorBySwatch('identity', options)
+      expect(
+        swatch?.kind === 'ramp'
+          ? swatch.missingColor
+          : swatch?.chips.find(c => c.missing)?.color,
+      ).toBe('orange')
+    }
   })
 
   // The domain a column's ramp scales to is the CALLER'S, which is

@@ -742,7 +742,7 @@ describe('the ribbons', () => {
     const alpha = Math.round(0.4 * 255)
     expect(abgrAlpha(data.colors[0]!)).toBe(alpha)
     expect(data.colors[1]).toBe(
-      withAbgrAlpha(cssColorToABGR(NO_CATEGORY_COLOR), alpha),
+      withAbgrAlpha(cssColorToABGR('rgb(130,130,130)'), alpha),
     )
     expect(data.colors[0]).not.toBe(data.colors[1])
   })
@@ -960,7 +960,10 @@ describe('the ribbons', () => {
       expect(colors[0]).not.toBe(colors[1])
       expect(abgrAlpha(colors[0]!)).toBe(Math.round(0.4 * 255))
       expect(colors[2]).toBe(
-        withAbgrAlpha(cssColorToABGR(NO_CATEGORY_COLOR), Math.round(0.4 * 255)),
+        withAbgrAlpha(
+          cssColorToABGR('rgb(130,130,130)'),
+          Math.round(0.4 * 255),
+        ),
       )
     }
   })

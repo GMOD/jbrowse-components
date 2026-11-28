@@ -1,6 +1,6 @@
 import {
   MISCONFIGURED_ABGR,
-  NO_VALUE_ABGR,
+  noValueAbgr,
   rampOverExtent,
 } from '@jbrowse/core/util/markEncoding'
 import { scaleExtent } from '@jbrowse/core/util/quantileExtent'
@@ -151,7 +151,7 @@ export function drawnScales(
       : scale?.kind === 'categorical' || scale?.kind === 'identity'
         ? scale.entries.map(e => e.color)
         : scale?.kind === 'threshold' || scale?.kind === 'ramp'
-          ? [NO_VALUE_ABGR, MISCONFIGURED_ABGR]
+          ? [noValueAbgr(scale.invalid), MISCONFIGURED_ABGR]
           : [],
   )
   const askedGlyphs = new Set(
@@ -225,7 +225,8 @@ export function drawnScales(
             : (scale?.kind === 'threshold' || scale?.kind === 'ramp') && color
               ? {
                   ...scale,
-                  missing: scale.missing && colors.has(NO_VALUE_ABGR),
+                  missing:
+                    scale.missing && colors.has(noValueAbgr(scale.invalid)),
                   notNumber: scale.notNumber && colors.has(MISCONFIGURED_ABGR),
                 }
               : scale,

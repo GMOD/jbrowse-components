@@ -114,6 +114,8 @@ export interface MarkRamp {
   lut: Uint8Array
   /** The value the ramp's middle stop sits at; the domain's middle when absent. */
   mid?: number
+  /** The packed ABGR a value with no value paints, the scale's `invalid`; the no-value grey when absent. */
+  noValue?: number
 }
 
 /**
@@ -125,6 +127,8 @@ export interface MarkRamp {
 export interface MarkThreshold {
   cuts: readonly number[]
   colors: Uint32Array
+  /** The packed ABGR a value with no value paints, the scale's `invalid`; the no-value grey when absent. */
+  noValue?: number
 }
 
 /** The scale a quantitative color channel resolves through: a ramp or a threshold. */

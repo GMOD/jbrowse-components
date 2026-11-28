@@ -67,6 +67,8 @@ struct Uniforms {
   int    colorCutCount;
   float4 colorCuts[2];
   float4 colorBands[MAX_COLOR_BANDS];
+  // What a value lane's no-value bits paint: the scale's `invalid`, else the grey.
+  float4 noValueColor;
   // The baseline, in CSS px below the band's top: `origin` through the same
   // scale `y` reads, resolved on the CPU because the whole draw shares it.
   float  originYPx;
@@ -129,7 +131,7 @@ VsOut vs_main(BarMarkInstance inst, uint vid : SV_VertexID) {
         topPx = min(valueY, originY);
         botPx = max(valueY, originY);
         if (!place.overridden) {
-          color = markScaleColor(colorRamp, inst.color, u.rampMode, u.rampMin, u.rampMax, u.rampMidNorm, u.colorCutCount, u.colorCuts[0], u.colorCuts[1], u.colorBands);
+          color = markScaleColor(colorRamp, inst.color, u.rampMode, u.rampMin, u.rampMax, u.rampMidNorm, u.colorCutCount, u.colorCuts[0], u.colorCuts[1], u.colorBands, u.noValueColor);
         }
       }
       float vy = slabVertexYPx(topPx, botPx, q.y, u.devicePixelRatio);

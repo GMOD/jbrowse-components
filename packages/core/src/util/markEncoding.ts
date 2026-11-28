@@ -124,6 +124,15 @@ export const MISCONFIGURED_ABGR = cssColorToABGR(MISCONFIGURED_COLOR)
  */
 export const NO_VALUE_ABGR = cssColorToABGR(NO_CATEGORY_COLOR)
 
+/**
+ * #api
+ * What a feature with no value paints, packed: a scale's `invalid` where it
+ * names a color, else the no-value grey.
+ */
+export function noValueAbgr(invalid: string | undefined) {
+  return invalid ? cssColorToABGR(invalid) : NO_VALUE_ABGR
+}
+
 const FALLBACK_COLOR = MISCONFIGURED_ABGR
 
 const DEFAULT_MARK_ABGR = cssColorToABGR(DEFAULT_MARK_COLOR)
@@ -1177,6 +1186,7 @@ function thresholdColors(
     // in float32 on both sides, as the shader and the key compare, so a
     // value off a float32 lane sits at a cut like 0.7 rather than under it
     const cuts32 = cuts.map(cut => Math.fround(cut))
+    const noValue = noValueAbgr(threshold.invalid)
     for (let k = 0; k < count; k++) {
       report?.(k)
       const v = read(rowAt(k))
@@ -1184,7 +1194,7 @@ function thresholdColors(
       if (bin >= 0) {
         color[k] = binColors[bin]!
       } else if (isMissing(v)) {
-        color[k] = NO_VALUE_ABGR
+        color[k] = noValue
         missingMet = true
       } else {
         color[k] = FALLBACK_COLOR
@@ -1199,6 +1209,7 @@ function thresholdColors(
     ...(threshold.range ? { range: [...threshold.range] } : {}),
     ...(missingMet ? { missing: true } : {}),
     ...(notNumberMet ? { notNumber: true } : {}),
+    ...(threshold.invalid ? { invalid: threshold.invalid } : {}),
   }
   return {
     ...(color ? { color } : undefined),
@@ -1350,13 +1361,14 @@ function rampScale(
     range,
     scheme,
     reverse,
+    invalid,
   } = rampEncoding
   const { domain, lut, colorOf } = continuousColorScale(rampEncoding, extent)
   if (color) {
     const bits = new Uint32Array(values.buffer, values.byteOffset, count)
+    const noValue = noValueAbgr(invalid)
     for (let k = 0; k < count; k++) {
-      color[k] =
-        bits[k] === RAMP_NO_VALUE_BITS ? NO_VALUE_ABGR : colorOf(values[k]!)
+      color[k] = bits[k] === RAMP_NO_VALUE_BITS ? noValue : colorOf(values[k]!)
     }
   }
   return {
@@ -1379,6 +1391,7 @@ function rampScale(
     lut,
     ...(met.missingMet ? { missing: true } : {}),
     ...(met.notNumberMet ? { notNumber: true } : {}),
+    ...(invalid ? { invalid } : {}),
   }
 }
 

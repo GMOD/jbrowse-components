@@ -264,20 +264,20 @@ const MarkScaleRow = observer(function MarkScaleRow({
         />
       ) : null}
       {channel === 'color' && scale === 'ordinal' ? (
-        <>
-          <MemberField
-            mark={mark}
-            channel={channel}
-            member="unknown"
-            onMember={onMember}
-          />
-          <MemberField
-            mark={mark}
-            channel={channel}
-            member="invalid"
-            onMember={onMember}
-          />
-        </>
+        <MemberField
+          mark={mark}
+          channel={channel}
+          member="unknown"
+          onMember={onMember}
+        />
+      ) : null}
+      {channel === 'color' && scale !== IDENTITY_SCALE ? (
+        <MemberField
+          mark={mark}
+          channel={channel}
+          member="invalid"
+          onMember={onMember}
+        />
       ) : null}
       {(channel === 'color' || channel === 'shape') &&
       (scale !== IDENTITY_SCALE ||

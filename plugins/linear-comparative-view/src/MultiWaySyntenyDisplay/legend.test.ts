@@ -286,7 +286,15 @@ test('a pair with no value is keyed in the color it paints', () => {
     { slotColor: slot },
   )
   expect(noValue).toMatchObject({
-    entries: [{ label: NO_VALUE_LABEL, color: NO_CATEGORY_COLOR }],
+    entries: [{ label: NO_VALUE_LABEL, color: slot }],
+  })
+  const [, invalid] = ribbonColorScales(
+    'identity',
+    { identity: { min: 0.5, max: 1, missing: true } },
+    { slotColor: slot, paint: { invalid: 'gold' } },
+  )
+  expect(invalid).toMatchObject({
+    entries: [{ label: NO_VALUE_LABEL, color: 'gold' }],
   })
   const rows = ribbonColorKey(
     'group',

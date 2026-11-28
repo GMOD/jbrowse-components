@@ -250,7 +250,7 @@ export function colorKeyOptions({
   return {
     attributeRanges,
     hideUnlabelled: hidesUnlabelled(filter, field),
-    missingColor: paint.invalid,
+    missingColor: paint.invalid || undefined,
     names,
     descending,
     paint,

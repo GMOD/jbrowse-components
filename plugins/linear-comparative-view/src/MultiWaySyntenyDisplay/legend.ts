@@ -211,6 +211,7 @@ export function ribbonColorScales(
       paint,
       names,
       descending,
+      missingColor: paint?.invalid ?? keyOptions.slotColor,
     })
     return [
       {

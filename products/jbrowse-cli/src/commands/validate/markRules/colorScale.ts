@@ -69,7 +69,10 @@ export interface ColorScaleSlots {
   domainQuantile?: number
   /** The output for a value outside `domain`, d3's `ordinal.unknown`. */
   unknown?: string
-  /** The output for a missing value, Vega-Lite's `invalid`. */
+  /**
+   * The output for a missing value, Vega-Lite's `invalid`, on every scale a
+   * field paints through.
+   */
   invalid?: string
 }
 
@@ -647,12 +650,12 @@ export function colorProblems(
       message: `${written.field} takes only the values ${levels.join(', ')}, and domain names ${outside.map(value => `"${value}"`).join(', ')}, which no feature carries`,
     })
   }
-  if (invalid !== undefined && scale !== 'ordinal') {
+  if (invalid !== undefined && scale === 'none') {
     problems.push({
       rule: 'invalid-scale',
       slot: 'scale.invalid',
       message:
-        'invalid paints a feature with no value under an ordinal scale, and this color paints through no ordinal scale',
+        'invalid paints a feature whose field holds no value, and this color maps no field, so every feature paints value',
     })
   }
   const named =

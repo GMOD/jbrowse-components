@@ -53,6 +53,8 @@ struct Uniforms {
   int    colorCutCount;
   float4 colorCuts[2];
   float4 colorBands[MAX_COLOR_BANDS];
+  // What a value lane's no-value bits paint: the scale's `invalid`, else the grey.
+  float4 noValueColor;
   float  zero;
   float  viewportWidth;
   float  radiusPx;
@@ -159,7 +161,7 @@ VsOut vs_main(PointMarkInstance inst, uint vid : SV_VertexID) {
 
   VsOut o;
   RowPlacement place = rowTableLookup(rowTable, inst.row, u.rowTableKeys,
-    markScaleColor(colorRamp, inst.color, u.rampMode, u.rampMin, u.rampMax, u.rampMidNorm, u.colorCutCount, u.colorCuts[0], u.colorCuts[1], u.colorBands));
+    markScaleColor(colorRamp, inst.color, u.rampMode, u.rampMin, u.rampMax, u.rampMidNorm, u.colorCutCount, u.colorCuts[0], u.colorCuts[1], u.colorBands, u.noValueColor));
   if (place.hidden) {
     o.position = float4(2.0, 2.0, 0.0, 1.0);
     o.color = float4(0.0);
