@@ -10,7 +10,6 @@ import {
 
 import { baseWorkerPileupData } from '../RenderAlignmentDataRPC/pileupData.fixture.ts'
 import {
-  CHAIN_FRAME_REV,
   CHAIN_SPLIT_SAME_STRAND,
   CHAIN_SPLIT_INVERTED,
   CHAIN_SUPP_NONE,
@@ -68,7 +67,6 @@ function fills(data: ChainPileupData) {
 }
 
 const PRIMARY_FWD = { flags: 0, strand: 1 }
-const PRIMARY_REV = { flags: SAM_FLAG_REVERSE, strand: -1 }
 const SUPP_FWD = { flags: SAM_FLAG_SUPPLEMENTARY, strand: 1 }
 const SUPP_REV = {
   flags: SAM_FLAG_SUPPLEMENTARY | SAM_FLAG_REVERSE,
@@ -107,20 +105,6 @@ describe('one region', () => {
     )
     expect(r!.chainNames).toEqual(['r1'])
     expect(fills(r!)).toEqual([CHAIN_SUPP_PRESENT, CHAIN_SUPP_PRESENT])
-  })
-
-  test('a reverse primary sets the frame bit alongside the present bit', () => {
-    // Both, not one or the other: the frame is only meaningful for a chain that
-    // HAS a supplementary, so CHAIN_FRAME_REV alone would say a chain points
-    // backwards without saying it splits.
-    const [r] = attached(
-      region([
-        { id: 'p', name: 'r1', ...PRIMARY_REV },
-        { id: 's', name: 'r1', start: 900, end: 950, ...SUPP_FWD },
-      ]),
-    )
-    const rev = CHAIN_SUPP_PRESENT | CHAIN_FRAME_REV
-    expect(fills(r!)).toEqual([rev, rev])
   })
 
   test('a supplementary takes its primary’s pair orientation, copy-on-write', () => {
@@ -272,16 +256,7 @@ describe('a chain split across two displayed regions', () => {
     const chr22 = region([{ id: 'p', name: 'mol', ...PRIMARY_FWD }])
     const [a, b] = attached(chr22, chr9)
     expect(fills(a!)).toEqual([CHAIN_SUPP_PRESENT])
-    // framed against the primary it actually has, not an invented one
     expect(fills(b!)).toEqual([CHAIN_SUPP_PRESENT])
-  })
-
-  test('a reverse primary frames the region that cannot see it', () => {
-    const chr22 = region([{ id: 'p', name: 'mol', ...PRIMARY_REV }])
-    const [a, b] = attached(chr22, chr9)
-    const rev = CHAIN_SUPP_PRESENT | CHAIN_FRAME_REV
-    expect(fills(a!)).toEqual([rev])
-    expect(fills(b!)).toEqual([rev])
   })
 
   test('a mate’s split kind is classified against its primary in the other region', () => {
@@ -297,7 +272,7 @@ describe('a chain split across two displayed regions', () => {
       { id: 'p', name: 'pair', flags: READ1 | SAM_FLAG_REVERSE, strand: -1 },
     ])
     const [a, b] = attached(suppSide, primarySide)
-    const split = CHAIN_SUPP_PRESENT | CHAIN_FRAME_REV | CHAIN_SPLIT_INVERTED
+    const split = CHAIN_SUPP_PRESENT | CHAIN_SPLIT_INVERTED
     expect(fills(a!)).toEqual([split])
     expect(fills(b!)).toEqual([split])
   })

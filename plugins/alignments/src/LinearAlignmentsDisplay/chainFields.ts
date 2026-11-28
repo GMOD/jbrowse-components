@@ -11,7 +11,6 @@ import {
 
 import { chainGroupingKey } from '../shared/chainGroupingKey.ts'
 import {
-  CHAIN_FRAME_REV,
   CHAIN_SPLIT_SAME_STRAND,
   CHAIN_SPLIT_INVERTED,
   CHAIN_SUPP_NONE,
@@ -35,9 +34,8 @@ import type { ReadKeys } from '@jbrowse/alignments-core'
  * chain mode exists for, so every answer about a chain is settled here, from
  * the union of what all the regions fetched:
  *
- * - `readChainHasSupp`: whether the chain carries a supplementary segment and
- *   which way its primary points, and for a paired chain how each mate left its
- *   own primary (`CHAIN_SPLIT_*`).
+ * - `readChainHasSupp`: whether the chain carries a supplementary segment, and
+ *   for a paired chain how each mate left its own primary (`CHAIN_SPLIT_*`).
  * - `readPairOrientations`: a supplementary segment's own record computes a
  *   divergent orientation (its strand flips at the split junction), so it takes
  *   its primary's, wherever that primary landed. Copy-on-write, so a region
@@ -79,12 +77,11 @@ const MATE1_SUPP_SHIFT = 4
 // Arrays rather than an object per chain, since at depth most chains are plain
 // pairs whose answer is zero, and the objects were the larger part of a
 // region's cost. `primaryRank` orders which primary answers for the chain's
-// frame and pair orientation: the first-in-pair primary, else any primary,
+// pair orientation: the first-in-pair primary, else any primary,
 // else none (0), so the answer does not depend on which region landed first.
 interface ChainSummaries {
   bits: Uint8Array
   primaryRank: Uint8Array
-  primaryStrand: Int8Array
   primaryPairOrientation: Uint8Array
   mate0Primary: Int8Array
   mate1Primary: Int8Array
@@ -96,7 +93,6 @@ interface ChainSummary {
   hasSupp: boolean
   paired: boolean
   primaryRank: number
-  primaryStrand: number
   primaryPairOrientation: number
   mate0Primary: number
   mate1Primary: number
@@ -167,7 +163,6 @@ function addRead(
   const rank = first ? 2 : 1
   if (rank > s.primaryRank[c]!) {
     s.primaryRank[c] = rank
-    s.primaryStrand[c] = strand
     s.primaryPairOrientation[c] = pairOrientation
   }
   if (first) {
@@ -183,7 +178,6 @@ function summaryAt(s: ChainSummaries, c: number): ChainSummary {
     hasSupp: (bits & HAS_SUPP) !== 0,
     paired: (bits & PAIRED) !== 0,
     primaryRank: s.primaryRank[c]!,
-    primaryStrand: s.primaryStrand[c]!,
     primaryPairOrientation: s.primaryPairOrientation[c]!,
     mate0Primary: s.mate0Primary[c]!,
     mate1Primary: s.mate1Primary[c]!,
@@ -197,7 +191,6 @@ function foldSummary(into: ChainSummary, from: ChainSummary) {
   into.paired ||= from.paired
   if (from.primaryRank > into.primaryRank) {
     into.primaryRank = from.primaryRank
-    into.primaryStrand = from.primaryStrand
     into.primaryPairOrientation = from.primaryPairOrientation
   }
   into.mate0Primary ||= from.mate0Primary
@@ -223,7 +216,6 @@ function buildRegionChains(data: WorkerPileupData): RegionChains {
   const summaries: ChainSummaries = {
     bits: new Uint8Array(numReads),
     primaryRank: new Uint8Array(numReads),
-    primaryStrand: new Int8Array(numReads),
     primaryPairOrientation: new Uint8Array(numReads),
     mate0Primary: new Int8Array(numReads),
     mate1Primary: new Int8Array(numReads),
@@ -281,18 +273,6 @@ function buildRegionChains(data: WorkerPileupData): RegionChains {
   }
 }
 
-// The has-supplementary and frame bits of `readChainHasSupp`: absent when the
-// chain carries no supplementary segment, otherwise present plus the frame
-// when the primary points reverse. A primary nobody fetched (strand 0) leaves
-// the frame clear, which reads as +1. What is written here is a starting point:
-// `consensusChainStrandFrames` re-answers the frame from the other chains on
-// screen, because on a foldback the primary flag is arbitrary.
-function chainSuppFill(hasSupp: boolean, primaryStrand: number) {
-  return hasSupp
-    ? CHAIN_SUPP_PRESENT | (primaryStrand === -1 ? CHAIN_FRAME_REV : 0)
-    : CHAIN_SUPP_NONE
-}
-
 const SPLIT_KIND_BIT = {
   inversion: CHAIN_SPLIT_INVERTED,
   deletion: CHAIN_SPLIT_SAME_STRAND,
@@ -317,7 +297,7 @@ function resolveUnion(s: ChainSummary): ChainUnion {
   const split = s.paired && s.hasSupp
   return {
     ...s,
-    fill: chainSuppFill(s.hasSupp, s.primaryStrand),
+    fill: s.hasSupp ? CHAIN_SUPP_PRESENT : CHAIN_SUPP_NONE,
     mate0SplitKind: split
       ? mateSplitKind(s.mate0Primary, s.mate0SuppStrands)
       : 0,

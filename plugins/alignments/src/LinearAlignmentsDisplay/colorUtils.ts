@@ -28,7 +28,6 @@ import {
   CHAIN_SPLIT_SAME_STRAND,
   CHAIN_SPLIT_INVERTED,
   CHAIN_SUPP_NONE,
-  chainFrame,
   chainHasSupp,
   chainSplitKind,
 } from '../shared/types.ts'
@@ -89,17 +88,6 @@ function strandCategory(strand: number): ReadColorCategory {
   return strand < 0 ? 'revStrand' : 'fwdStrand'
 }
 
-// Whether the unpaired chain-strand framing is live: an orientation field
-// paints a split segment's strand against its molecule's, and only a chain has
-// a molecule. The display asks once and hands the answer to the consensus
-// pass, the bake (`ReadColorOpts`) and the key.
-export function framesUnpairedChainStrand(
-  colorKind: ColorFieldKind,
-  unit: AlignmentsUnit,
-) {
-  return unit === 'chain' && COLOR_FIELD_DEFS[colorKind].orientation === true
-}
-
 // Category → the shader's RC_* index. Built from the generated constants, so
 // the GPU and this file cannot disagree on what an index means. Exhaustive by
 // type: adding a ReadColorCategory member without an index fails to compile.
@@ -155,7 +143,6 @@ export function buildReadColorCategories(
 
 export interface ReadColorOpts {
   unit?: AlignmentsUnit
-  framesChainStrand?: boolean
 }
 
 // Classify read `i` under the active color field: the cross-cutting override
@@ -180,13 +167,6 @@ export function readColorCategory(
 // another chromosome or none at all, and under an orientation field in a chain
 // the split levels. `undefined` hands the read on to `fillCategory`. Under
 // any other field, and under a constant, a read paints its field's value.
-//
-// A paired split mate is framed against its own mate's primary, which
-// `attachChainFields` resolved into CHAIN_SPLIT_*; an unpaired segment has no
-// mate, so its strand against the chain's frame is the whole story. The frame
-// is `consensusChainStrandFrames`'s, settled across the chains on screen
-// because on a foldback the primary flag is arbitrary: read the bit, never
-// re-derive it here.
 function overrideCategory(
   i: number,
   data: ReadColorData,
@@ -194,30 +174,44 @@ function overrideCategory(
   opts: ReadColorOpts,
 ): ReadColorCategory | undefined {
   const { mateAware, orientation } = COLOR_FIELD_DEFS[colorKind]
-  if (!mateAware) {
-    return undefined
-  }
-  const flags = data.readFlags[i]!
+  return mateAware
+    ? ((opts.unit === 'chain' && orientation
+        ? chainSplitCategory(i, data)
+        : undefined) ?? mateCategory(i, data))
+    : undefined
+}
+
+// tlen=0 would read as a short insert, and across chromosomes neither
+// orientation nor insert size means anything
+function mateCategory(
+  i: number,
+  data: ReadColorData,
+): ReadColorCategory | undefined {
+  return data.readFlags[i]! & SAM_FLAG_MATE_UNMAPPED
+    ? 'unmappedMate'
+    : data.readInterchrom[i] === 1
+      ? 'interchrom'
+      : undefined
+}
+
+// A paired split mate is classed against its own primary, which
+// `attachChainFields` resolved into CHAIN_SPLIT_*; an unpaired split segment
+// paints its own mapping strand.
+function chainSplitCategory(
+  i: number,
+  data: ReadColorData,
+): ReadColorCategory | undefined {
   const chainSupp = data.readChainHasSupp?.[i] ?? CHAIN_SUPP_NONE
-  const isPaired = (flags & SAM_FLAG_PAIRED) !== 0
-  if (opts.framesChainStrand && chainHasSupp(chainSupp) && !isPaired) {
-    return strandCategory(data.readStrands[i]! * chainFrame(chainSupp))
-  }
-  if (opts.unit === 'chain' && isPaired && orientation) {
-    const splitKind = chainSplitKind(chainSupp)
-    if (splitKind === CHAIN_SPLIT_INVERTED) {
-      return 'splitInverted'
-    }
-    if (splitKind === CHAIN_SPLIT_SAME_STRAND) {
-      return 'splitSameStrand'
-    }
-  }
-  // tlen=0 would read as a short insert, and across chromosomes neither
-  // orientation nor insert size means anything
-  if (flags & SAM_FLAG_MATE_UNMAPPED) {
-    return 'unmappedMate'
-  }
-  return data.readInterchrom[i] === 1 ? 'interchrom' : undefined
+  const splitKind = chainSplitKind(chainSupp)
+  return (data.readFlags[i]! & SAM_FLAG_PAIRED) === 0
+    ? chainHasSupp(chainSupp)
+      ? strandCategory(data.readStrands[i]!)
+      : undefined
+    : splitKind === CHAIN_SPLIT_INVERTED
+      ? 'splitInverted'
+      : splitKind === CHAIN_SPLIT_SAME_STRAND
+        ? 'splitSameStrand'
+        : undefined
 }
 
 // The field's own bucket, for a read no override claimed. Takes the body

@@ -13,13 +13,8 @@ import type { ReadColorOpts } from './colorUtils.ts'
 // classify before that and every tag-colored read lands in the wrong bucket.
 //
 // Main thread rather than the worker for the same reason tag colors are: the
-// chain frame it reads is joined on the main thread, and a color switch here is
-// tier-2, a recolor with no worker round trip.
-//
-// A PURE PER-READ BAKE, and nothing else. The frame pass that rewrites
-// `readChainHasSupp` reads neither the color field nor the tag map, so it runs
-// ahead of this in `applyChainStrandFrames` (groupLayout), memoized on what it
-// depends on.
+// chain fields it reads are joined on the main thread, and a color switch here
+// is tier-2, a recolor with no worker round trip.
 export function overlayReadColorCategories(
   map: Map<number, FillColoredPileupData>,
   colorKind: ColorFieldKind,

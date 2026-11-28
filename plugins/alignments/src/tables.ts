@@ -1063,7 +1063,7 @@ function laidOutTables(
   const sectionData = host.rawDataByGroup
   const dataFor = (key: string, idx: number) =>
     host.chainedByGroup.get(key)!.get(idx)!
-  const laidByGroup = host.laidOutByGroupFramed
+  const laidByGroup = host.laidOutByGroupUncolored
   if (
     [...laidByGroup.values()].some(map => groupClipSource(map) === 'ceiling')
   ) {

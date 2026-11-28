@@ -525,12 +525,9 @@ const CATEGORY_LEGEND: Record<SwatchCategory, string> = {
   // whole of what the classifier knows; the interpretation belongs to the reader
   // (and to the docs), not to a swatch.
   //
-  // "Paired-end" is what separates these from the identically-measured
-  // `SPLIT_STRAND_LABELS` below, and it is the honest separator because it names
-  // the CAUSE of there being two color pairs at all: the two branches are gated
-  // on `isPaired`, so a legend showing all four is showing a mixed BAM. Two rows
-  // saying "(same strand)" in different colors is then not a collision but the
-  // fact — one finding, two kinds of evidence.
+  // "Paired-end" separates these from `SPLIT_STRAND_LABELS` below, an unpaired
+  // split segment's own strand: the two branches are gated on `isPaired`, so a
+  // legend showing all four is showing a mixed BAM.
   //
   // A connection never paints these two: it knows more than strand and names
   // its junction class from `ARC_SPLIT_LABELS`.
@@ -581,12 +578,9 @@ const CATEGORY_LABELS: Partial<Record<ReadColorCategory, string>> =
 // swatch and therefore no single name.
 //
 // `overrides` is `readCategoryLabelOverrides` — the SAME per-field rewording
-// the legend box applies. Passing it is what keeps this honest under the chain
-// framing: the raw table says "Forward strand", and a framed swatch is not about
-// the read's own strand, so a consumer that skips the overrides tells the user
-// the one thing the legend was just fixed for saying. The read hover is the
-// caller that made this matter; the arc hover goes through
-// `arcColorCategoryLabel`, the arc key's wording.
+// the legend box applies, so the read hover and the swatch name a bucket the
+// same way. The arc hover goes through `arcColorCategoryLabel`, the arc key's
+// wording.
 export function readColorCategoryLabel(
   category: ReadColorCategory,
   overrides: Partial<Record<ReadColorCategory, string>> = {},
@@ -594,44 +588,13 @@ export function readColorCategoryLabel(
   return overrides[category] ?? CATEGORY_LABELS[category]
 }
 
-// Under any field that colors ordinary reads by something OTHER than their own
-// strand (normal, insertSizeAndOrientation, mapq, modifications, tag …), a
-// fwd/rev-strand bucket can only have been produced by the split-read
-// (chained-supplementary) branch of readColorCategory — the field's own
-// classifier yields a different category (plain/mapq/insert/pair/…) for a
-// non-split read. Naming these as split reads is what distinguishes the colored
-// split segments from the field's grey/base-colored non-split reads in
-// linked-reads (chain) mode, where only the splits pick up a color.
-//
-// "Forward"/"reverse" was the wrong axis to name: the branch frames each segment
-// against its chain's FRAME (`strand * chainFrame`), so red means agrees with
-// the frame and blue means flipped at the junction — the read's own mapping
-// strand is not what the color says. A reverse-mapped long read whose segments
-// all agree is entirely red.
-//
-// The frame is the orientation the chains on screen agree on
-// (`consensusChainStrandFrames`), not each chain's own primary, which is why the
-// labels say neither. On a foldback the primary is arbitrary — the same molecule
-// gets either color depending on which arm the aligner flagged — so a label
-// naming it would have been wrong on exactly the data this branch exists for.
-//
-// That makes this the same measurement as `splitInverted`/`splitSameStrand`
-// above, run on disjoint data (that branch is unpaired-only, those are
-// paired-only) and painted in a different pair of colors — so both wordings land
-// in one list on a mixed BAM. They share the parenthetical on purpose, because
-// the finding really is the same one; what separates them is the noun, and each
-// noun is chosen from what the color is actually painted ONTO.
-//
-// "Segment", not "read", and the difference is visible in the pileup: here only
-// the flipped segment turns blue, while the segments agreeing with the frame
-// stay red — every segment takes this branch (`readChainHasSupp` is a
-// chain-level value), so one long read shows both colors at once and neither row
-// can honestly be about the read. The paired markers
-// opposite paint every segment of the split mate one color, so there the row IS
-// about the read.
+// Under any field that colors ordinary reads by something other than their own
+// strand, a fwd/rev-strand bucket can only come from an unpaired split segment
+// in a chain, which paints its own mapping strand. Naming it a split segment is
+// what tells it apart from the field's own buckets.
 const SPLIT_STRAND_LABELS: Partial<Record<SwatchCategory, string>> = {
-  fwdStrand: 'Split segment (same strand)',
-  revStrand: 'Split segment (inverted)',
+  fwdStrand: 'Split segment (forward strand)',
+  revStrand: 'Split segment (reverse strand)',
 }
 
 const FIRST_OF_PAIR_LABELS: Partial<Record<SwatchCategory, string>> = {
@@ -640,8 +603,8 @@ const FIRST_OF_PAIR_LABELS: Partial<Record<SwatchCategory, string>> = {
 }
 
 // Per-field relabeling of the shared fwd/rev-strand swatches: the fragment
-// strand under `firstOfPairStrand`, a split segment against its molecule under
-// every other field, and the read's own strand under `strand`.
+// strand under `firstOfPairStrand`, a split segment under every other field,
+// and the read's own strand under `strand`.
 function strandLabelOverrides(colorField: string | undefined) {
   return colorField === 'firstOfPairStrand'
     ? FIRST_OF_PAIR_LABELS

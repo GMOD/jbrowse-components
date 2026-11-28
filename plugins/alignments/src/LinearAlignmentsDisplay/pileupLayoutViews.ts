@@ -8,12 +8,7 @@ import {
 } from '../features/linkedReads/computeOverlay.ts'
 import { facetForUnit, sectionOrder } from '../shared/groupFeatures.ts'
 import { attachChainFields } from './chainFields.ts'
-import { framesUnpairedChainStrand } from './colorUtils.ts'
-import {
-  applyChainStrandFrames,
-  laneLayoutOf,
-  layoutGroupsToViewport,
-} from './groupLayout.ts'
+import { laneLayoutOf, layoutGroupsToViewport } from './groupLayout.ts'
 import { buildRawDataByGroup, orderedGroups } from './groupedDataMaps.ts'
 import { knownSections, sectionsHeadingOf } from './knownSections.ts'
 
@@ -28,7 +23,6 @@ import type { CanonicalRefName, RegionInfo } from '../features/arcs/arcTypes.ts'
 import type { ArcsByGroupResult } from '../features/arcs/compute.ts'
 import type { InsertSizeBand } from '../shared/insertSizeStats.ts'
 import type {
-  ColorFieldKind,
   ConnectionFilter,
   Facet,
   LayoutOrder,
@@ -236,13 +230,11 @@ export interface PileupLayoutHost {
   fitCeilingRows: number
   fitDefaultCap: RowCap
   groupRowCaps: ReadonlyMap<string, RowCap>
-  bodyColorKind: ColorFieldKind
-  unit: AlignmentsUnit
 }
 
 /**
- * Every section's reads on their rows, with each chain's strand frame
- * settled: the one layout the display draws and a static export reports.
+ * Every section's reads on their rows: the one layout the display draws and a
+ * static export reports.
  */
 export function pileupLayoutViews(self: PileupLayoutHost) {
   return {
@@ -263,30 +255,6 @@ export function pileupLayoutViews(self: PileupLayoutHost) {
         defaultCap: self.fitDefaultCap,
         overrideCaps: self.groupRowCaps,
       })
-    },
-
-    /**
-     * #getter
-     * Whether the unpaired chain-strand framing is on: the one answer the
-     * consensus pass, the bake (`readColorOpts`) and the key read. A
-     * boolean in a separate computed, so a field switch that leaves the
-     * answer alone does not re-run the frame solve.
-     */
-    get framesChainStrand() {
-      return framesUnpairedChainStrand(self.bodyColorKind, self.unit)
-    },
-
-    /**
-     * #getter
-     * The laid-out data with every chain's strand frame settled — see
-     * `applyChainStrandFrames`.
-     */
-    get laidOutByGroupFramed(): LaidOutByGroup {
-      return applyChainStrandFrames(
-        this.laidOutByGroupUncolored,
-        self.unit,
-        this.framesChainStrand,
-      )
     },
   }
 }
@@ -380,7 +348,7 @@ export function arcViews(self: ArcHost) {
 
 /** What {@link connectorViews} reads. */
 export interface ConnectorHost {
-  laidOutByGroupFramed: LaidOutByGroup
+  laidOutByGroupUncolored: LaidOutByGroup
   groupLayoutContext: GroupLayoutContext
   groupRowCaps: ReadonlyMap<string, RowCap>
   collapsedGroups: ReadonlySet<string>
@@ -417,7 +385,7 @@ export function connectorViews(self: ConnectorHost) {
      */
     get connectorsByGroup() {
       return resolveConnectorsByGroup(
-        self.laidOutByGroupFramed,
+        self.laidOutByGroupUncolored,
         {
           draws: self.drawsConnectors,
           canonicalRefName: self.canonicalRefName,

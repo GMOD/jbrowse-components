@@ -70,8 +70,7 @@ export interface AlignmentsColorHost {
   featureHeight: number
   showLegend: boolean
   showMismatches: boolean
-  framesChainStrand: boolean
-  laidOutByGroupFramed: LaidOutByGroup
+  laidOutByGroupUncolored: LaidOutByGroup
   rowlessLaneKeys: ReadonlySet<string>
   keyWindows: readonly KeyWindow[]
   paintedRefNamePosition: RefNamePosition | undefined
@@ -144,15 +143,10 @@ export function alignmentsColorViews(self: AlignmentsColorHost) {
   return {
     /**
      * #getter
-     * The inputs to read classification beside the field, with the framing as
-     * `framesChainStrand` answered it, so the bake frames exactly where
-     * the consensus pass ran and the key words it.
+     * The inputs to read classification beside the field.
      */
     get readColorOpts() {
-      return {
-        unit: self.unit,
-        framesChainStrand: self.framesChainStrand,
-      }
+      return { unit: self.unit }
     },
 
     /**
@@ -167,7 +161,7 @@ export function alignmentsColorViews(self: AlignmentsColorHost) {
       return bakedColorExtent(
         self.colorEncoding,
         self.colorField,
-        self.laidOutByGroupFramed,
+        self.laidOutByGroupUncolored,
         () => this.linearFieldExtent,
       )
     },
@@ -181,7 +175,7 @@ export function alignmentsColorViews(self: AlignmentsColorHost) {
       return linearFieldExtent(
         self.colorEncoding,
         self.colorField,
-        self.laidOutByGroupFramed,
+        self.laidOutByGroupUncolored,
       )
     },
 
@@ -192,7 +186,7 @@ export function alignmentsColorViews(self: AlignmentsColorHost) {
      */
     get baseQualitySpan(): QualitySpan {
       return self.showLegend && self.baseLayer?.field === 'baseQuality'
-        ? baseQualitySpanAcrossGroups(self.laidOutByGroupFramed)
+        ? baseQualitySpanAcrossGroups(self.laidOutByGroupUncolored)
         : NO_QUALITY_SPAN
     },
 
@@ -240,7 +234,7 @@ export function alignmentsColorViews(self: AlignmentsColorHost) {
      */
     get laidOutByGroupColored() {
       return applyReadColorsByGroup(
-        self.laidOutByGroupFramed,
+        self.laidOutByGroupUncolored,
         this.readColorContext,
       )
     },
@@ -274,7 +268,7 @@ export function alignmentsColorViews(self: AlignmentsColorHost) {
      */
     get presentTagValues(): ReadonlySet<string> | undefined {
       const drawn = withoutLanes(
-        self.laidOutByGroupFramed,
+        self.laidOutByGroupUncolored,
         self.rowlessLaneKeys,
       )
       return !self.showLegend || !isBakedField(self.colorField)
@@ -294,7 +288,10 @@ export function alignmentsColorViews(self: AlignmentsColorHost) {
      */
     get presentModifications(): ReadonlySet<string> | undefined {
       return self.showLegend && paintsModifications(self.baseLayer)
-        ? modificationTypesInWindows(self.laidOutByGroupFramed, self.keyWindows)
+        ? modificationTypesInWindows(
+            self.laidOutByGroupUncolored,
+            self.keyWindows,
+          )
         : undefined
     },
 
@@ -309,7 +306,10 @@ export function alignmentsColorViews(self: AlignmentsColorHost) {
     get cigarMarkKinds(): ReadonlySet<CigarMarkKind> {
       return self.showLegend
         ? keyedCigarMarks(
-            cigarMarkKindsInWindows(self.laidOutByGroupFramed, self.keyWindows),
+            cigarMarkKindsInWindows(
+              self.laidOutByGroupUncolored,
+              self.keyWindows,
+            ),
             {
               showMismatches: self.showMismatches,
               drawsReadRows: this.drawsReadRows,
@@ -342,7 +342,7 @@ export function alignmentsColorViews(self: AlignmentsColorHost) {
           ...insertSizeBandLabels(
             self.showLegend
               ? insertSizeBandInWindows(
-                  self.laidOutByGroupFramed,
+                  self.laidOutByGroupUncolored,
                   self.keyWindows,
                 )
               : undefined,
@@ -372,7 +372,7 @@ export function alignmentsColorViews(self: AlignmentsColorHost) {
         ? overlapLegendRows(
             self.unit === 'chain',
             overlapKindsInWindows(
-              self.laidOutByGroupFramed,
+              self.laidOutByGroupUncolored,
               self.keyWindows,
               rows,
             ),
@@ -419,7 +419,7 @@ export function alignmentsColorViews(self: AlignmentsColorHost) {
     get drawsReadRows() {
       return (
         self.rowlessLaneKeys.size === 0 ||
-        [...self.laidOutByGroupFramed.keys()].some(
+        [...self.laidOutByGroupUncolored.keys()].some(
           key => !self.rowlessLaneKeys.has(key),
         )
       )

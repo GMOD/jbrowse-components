@@ -224,7 +224,7 @@ const NO_VALUE_LEVEL: ReadColorLevel = ['', 'noTagValue']
 
 // The levels a mate-aware field paints that no facet section shares: a mate
 // with no placement or on another chromosome, and in a chain a split mate's
-// junction and an unpaired segment's strand against its molecule's.
+// junction and an unpaired split segment's own strand.
 const MATE_LEVELS: readonly ReadColorLevel[] = [
   ['mateUnmapped', 'unmappedMate'],
   ['interchrom', 'interchrom'],
@@ -233,8 +233,8 @@ const MATE_LEVELS: readonly ReadColorLevel[] = [
 const CHAIN_LEVELS: readonly ReadColorLevel[] = [
   ['splitInverted', 'splitInverted'],
   ['splitSameStrand', 'splitSameStrand'],
-  ['unpairedSplitInverted', 'revStrand'],
-  ['unpairedSplitSameStrand', 'fwdStrand'],
+  ['unpairedSplitForward', 'fwdStrand'],
+  ['unpairedSplitReverse', 'revStrand'],
 ]
 
 /**
@@ -290,7 +290,7 @@ export function levelKeysOf(type: ColorFieldKind) {
 /**
  * Each read bucket a field paints, by the value `scale.domain` names it
  * with: under `insertSizeAndOrientation` `pairRL` is `RL` and `revStrand` a
- * chain's `unpairedSplitInverted`.
+ * chain's `unpairedSplitReverse`.
  */
 export function paintedLevelOf(type: ReadColorFieldKind) {
   return new Map(

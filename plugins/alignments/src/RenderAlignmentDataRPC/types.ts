@@ -478,7 +478,7 @@ export interface PileupLayoutArrays {
 // `chainNames` is what joins them across regions and lanes.
 export interface ChainFields {
   readChainIndices: Uint32Array
-  // CHAIN_SUPP_* / CHAIN_FRAME_REV / CHAIN_SPLIT_* bits — see shared/types.ts
+  // CHAIN_SUPP_* / CHAIN_SPLIT_* bits — see shared/types.ts
   readChainHasSupp: Uint8Array
   // One entry per chain, indexed by `readChainIndices`' values.
   chainAbsMinStarts: Uint32Array

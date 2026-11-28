@@ -342,13 +342,9 @@ export function otherAlignmentLines(sa: string | undefined) {
  * description already states the strand and the other side's contig that the
  * other color fields paint.
  *
- * Chain mode is the only mode where the fill cannot be derived from the read's
- * own record: `consensusChainStrandFrames` settles which way "same strand"
- * points from the OTHER chains on screen, so a reverse-mapped segment can
- * legitimately be painted "same strand" and a reader looking at the record has
- * no way to get there. `(-)` and "Split segment (same strand)" both being true
- * is the confusing case, and naming the bucket is what connects the color to the
- * legend row that explains it.
+ * In chain mode a split mate's color comes from its own primary's strand, which
+ * the hovered record does not carry, so naming the bucket connects the color to
+ * the legend row that explains it.
  *
  * `categoryLabel` arrives already carrying the field's rewording (the model's
  * `readCategoryLabel`), so this line and the swatch cannot disagree. Undefined

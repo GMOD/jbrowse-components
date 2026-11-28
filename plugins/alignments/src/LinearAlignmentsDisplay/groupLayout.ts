@@ -3,7 +3,6 @@ import {
   pileupLayoutMaxY,
   withoutLayout,
 } from '../RenderAlignmentDataRPC/sortLayout.ts'
-import { consensusChainStrandFrames } from './chainStrandConsensus.ts'
 import {
   buildCollapsedPileupMap,
   collapsedLayoutMaxY,
@@ -161,66 +160,6 @@ export interface ReadColorContext {
   // Required-but-nullable, so dropping it from the model's context is a compile
   // error instead of a silent fall back onto the plain fill.
   bakedScale: BakedColorScale | undefined
-}
-
-/**
- * Settle every unpaired split chain's `readChainHasSupp` frame bit by comparing
- * chains to each other (`consensusChainStrandFrames`), over an already laid-out
- * map and ahead of the color bake. `attachChainFields` has already made the
- * frame one answer per chain; this settles which way "same strand" points.
- *
- * ITS OWN STEP because its inputs are its own: it reads the layout, chain mode
- * and whether the framing is live, and nothing in `ReadColorContext`. Folded
- * into the color bake it re-ran on every field switch and every tag value
- * discovered mid-fetch, re-solving a relaxation over every chain on screen for a
- * bit-identical answer. Callers should memoize this on `framed` as a BOOLEAN, so
- * the fields that share an answer share the memo.
- *
- * Across every group, since the consensus is a comparison BETWEEN chains, and
- * confining it to a group let two sections of the same locus settle on opposite
- * signs — the red-for-blue swap its global sign anchor exists to prevent,
- * happening between sections instead of between renders.
- */
-export function applyChainStrandFrames(
-  byGroup: LaidOutByGroup,
-  unit: AlignmentsUnit,
-  framed: boolean,
-): LaidOutByGroup {
-  if (unit !== 'chain' || !framed) {
-    return byGroup
-  }
-  // The groups are flattened into a private key space and split back out again.
-  // The keys are this function's alone — nothing downstream sees them — so a
-  // running counter is enough to name them, but it is NOT what says which of
-  // them share a locus: the consensus buckets by overlap within one locus, and
-  // two lanes of one region are one locus. `locusOf` hands it back the region
-  // index, without which two lanes at the same breakpoint share no bucket,
-  // contribute nothing to each other's objective, and settle on opposite signs
-  // — the very thing this pass runs across all the groups to prevent.
-  const flat = new Map<number, LaidOutPileupData>()
-  const origin: { key: string; idx: number }[] = []
-  for (const [key, map] of byGroup) {
-    for (const [idx, data] of map) {
-      flat.set(origin.length, data)
-      origin.push({ key, idx })
-    }
-  }
-  const framedFlat = consensusChainStrandFrames(
-    flat,
-    flatKey => origin[flatKey]!.idx,
-  )
-  if (framedFlat === flat) {
-    return byGroup
-  }
-  const out: LaidOutByGroup = new Map()
-  for (const key of byGroup.keys()) {
-    out.set(key, new Map())
-  }
-  for (const [flatKey, data] of framedFlat) {
-    const { key, idx } = origin[flatKey]!
-    out.get(key)!.set(idx, data)
-  }
-  return out
 }
 
 // The straight-line pass's records spread onto their regions. After the color

@@ -223,30 +223,23 @@ describe('read tooltip location', () => {
   })
 })
 
-// Chain mode is the only mode where the fill cannot be derived from the read's
-// own record — `consensusChainStrandFrames` settles it from the other chains on
-// screen — so this row is what connects the color to the legend entry that
-// explains it.
+// This row connects the color to the legend entry that explains it.
 describe('formatReadTooltip names the color bucket', () => {
-  const framed = makeRpcData({
+  const segment = makeRpcData({
     readStrands: Int8Array.from([-1]),
-    readColorCategories: Uint8Array.from([READ_COLOR_CATEGORY.fwdStrand]),
+    readColorCategories: Uint8Array.from([READ_COLOR_CATEGORY.revStrand]),
   })
 
   it('reports the wording the legend uses, not the raw table', () => {
-    const tip = readTip(framed, 0, 'chr1', c =>
+    const tip = readTip(segment, 0, 'chr1', c =>
       readColorCategoryLabel(c, readCategoryLabelOverrides(undefined)),
     )
-    // the confusing pair, and the reason the row exists: a reverse-MAPPED
-    // segment painted "same strand", because "same" is against the chain's
-    // frame. Without the overrides this would read "Forward strand" over a
-    // read whose own strand is minus.
-    expect(tip).toContain('Split segment (same strand)')
-    expect(tip).not.toContain('Forward strand')
+    expect(tip).toContain('Split segment (reverse strand)')
+    expect(tip).not.toContain('Color: Reverse strand')
   })
 
   it('says nothing when no label resolver is supplied', () => {
-    expect(readTip(framed, 0, 'chr1')).not.toContain('Color:')
+    expect(readTip(segment, 0, 'chr1')).not.toContain('Color:')
   })
 
   // `readColorCategories` ships EMPTY from the worker and is baked on the main

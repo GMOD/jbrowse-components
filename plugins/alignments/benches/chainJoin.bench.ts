@@ -57,7 +57,6 @@ import {
 import { buildLaidOutChainMap } from '../src/LinearAlignmentsDisplay/computeChainLayout.ts'
 import { baseWorkerPileupData } from '../src/RenderAlignmentDataRPC/pileupData.fixture.ts'
 import {
-  CHAIN_FRAME_REV,
   CHAIN_SPLIT_MASK,
   CHAIN_SUPP_NONE,
   CHAIN_SUPP_PRESENT,
@@ -126,6 +125,8 @@ const shipped: ChainPileupData[] = raw.map((data, idx) =>
 )
 
 // ---- the removed code, verbatim but for its imports ----
+
+const CHAIN_FRAME_REV = 1 << 1
 
 function chainSuppFill(hasSupp: boolean, primaryStrand: number) {
   return hasSupp
@@ -239,9 +240,9 @@ function landAfter(round: WorkerPileupData[]) {
   return { land: t1 - t0, readIds: performance.now() - t1 }
 }
 
-// Identity: the union's has-supp and frame bits are what the reconcile
-// computed. The split bits differ by design — the union classifies a mate
-// against a primary in another region, which the reconcile left alone.
+// Identity: the union's has-supp bit is what the reconcile computed. The frame
+// bit is gone, and the split bits differ by design — the union classifies a
+// mate against a primary in another region, which the reconcile left alone.
 {
   const before = reconcileBefore(new Map(shipped.map((d, i) => [i, d])))
   const after = attachChainFields(
@@ -251,9 +252,9 @@ function landAfter(round: WorkerPileupData[]) {
     const b = before.get(idx)!.readChainHasSupp
     const a = after.get(idx)!.readChainHasSupp
     for (let i = 0; i < b.length; i++) {
-      if ((a[i]! & ~CHAIN_SPLIT_MASK) !== (b[i]! & ~CHAIN_SPLIT_MASK)) {
+      if ((a[i]! & CHAIN_SUPP_PRESENT) !== (b[i]! & CHAIN_SUPP_PRESENT)) {
         throw new Error(
-          `region ${idx} read ${i}: before ${b[i]} after ${a[i]} differ outside the split bits`,
+          `region ${idx} read ${i}: before ${b[i]} after ${a[i]} differ in the has-supp bit`,
         )
       }
     }

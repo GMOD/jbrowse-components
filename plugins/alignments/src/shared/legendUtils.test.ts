@@ -34,7 +34,7 @@ import {
   junctionLegendItems,
 } from './legendUtils.ts'
 import { splitFieldForTest } from './splitField.fixture.ts'
-import { CHAIN_FRAME_REV, CHAIN_SUPP_PRESENT } from './types.ts'
+import { CHAIN_SUPP_PRESENT } from './types.ts'
 
 import type { BakedColorScale } from '../LinearAlignmentsDisplay/bakedColorScale.ts'
 import type { RefNamePosition } from '../LinearAlignmentsDisplay/colorTagUtils.ts'
@@ -112,7 +112,7 @@ describe('getReadDisplayLegendItems', () => {
     ])
   })
 
-  test('insert size and orientation: split-read strand framing + the normal bucket', () => {
+  test('insert size and orientation: split segment strands + the normal bucket', () => {
     // fwd/rev come only from split segments here
     expect(
       labels('insertSizeAndOrientation', [
@@ -121,8 +121,8 @@ describe('getReadDisplayLegendItems', () => {
         'normalInsert',
       ]),
     ).toEqual([
-      'Split segment (same strand)',
-      'Split segment (inverted)',
+      'Split segment (forward strand)',
+      'Split segment (reverse strand)',
       'Normal',
     ])
   })
@@ -156,20 +156,19 @@ describe('getReadDisplayLegendItems', () => {
   test('chain-mode split reads read as split segments under any non-strand field', () => {
     // In linked-reads mode only the split segments pick up a fwd/rev color while
     // ordinary reads stay grey; a fwd/rev bucket here can only be a split, so it
-    // must not read as a plain "Forward strand" — and the color frames the
-    // segment against its chain primary, so it must not name a strand either.
+    // names the split segment beside its strand.
     expect(labels(undefined, ['plain', 'fwdStrand', 'revStrand'])).toEqual([
       'Reads',
-      'Split segment (same strand)',
-      'Split segment (inverted)',
+      'Split segment (forward strand)',
+      'Split segment (reverse strand)',
     ])
     // swatches follow CATEGORY_LEGEND order (strand buckets precede insert ones)
     expect(
       labels('insertSizeAndOrientation', ['normalInsert', 'fwdStrand']),
-    ).toEqual(['Split segment (same strand)', 'Normal'])
+    ).toEqual(['Split segment (forward strand)', 'Normal'])
   })
 
-  // The two per-base fields must never reach that reframing: a fwd/rev bucket
+  // The two per-base fields must never reach that relabeling: a fwd/rev bucket
   // beside their "Read" row keys colors the marks cover. Classified for real
   // rather than from a hand-written set, since the classifier is the half that
   // used to produce them.
@@ -183,7 +182,7 @@ describe('getReadDisplayLegendItems', () => {
         readInsertSizes: Float32Array.of(0),
         readPairOrientations: Uint8Array.of(0),
         readFillColors: Uint32Array.of(0),
-        readChainHasSupp: Uint8Array.of(CHAIN_SUPP_PRESENT | CHAIN_FRAME_REV),
+        readChainHasSupp: Uint8Array.of(CHAIN_SUPP_PRESENT),
         readInterchrom: Uint8Array.of(0),
       }
       const categories = Array.from(
@@ -210,12 +209,10 @@ describe('getReadDisplayLegendItems', () => {
     }
   })
 
-  // Both classifiers run the same strand-equality test, on disjoint data (one
-  // unpaired, one paired), in two pairs of colors — so a mixed BAM keys all four
-  // in one list. They read as one dimension unless the wording keeps them apart,
-  // and they used to share the frame "Split read (…)" while the parenthetical
-  // meant a strand in one and a junction kind in the other.
-  test('the segment framing and the junction kinds do not read as one vocabulary', () => {
+  // An unpaired segment's strand and a paired mate's junction kind are disjoint
+  // data in two pairs of colors, so a mixed BAM keys all four in one list, and
+  // the wording keeps them apart.
+  test('the segment strands and the junction kinds do not read as one vocabulary', () => {
     expect(
       labels('pairOrientation', [
         'fwdStrand',
@@ -223,7 +220,7 @@ describe('getReadDisplayLegendItems', () => {
         'splitSameStrand',
       ]),
     ).toEqual([
-      'Split segment (same strand)',
+      'Split segment (forward strand)',
       'Split paired-end read (inverted)',
       'Split paired-end read (same strand)',
     ])
@@ -260,7 +257,7 @@ describe('getReadDisplayLegendItems', () => {
   })
 
   // The read body, under the marks painted on top of it. No read reaches
-  // fwd/revStrand under this field: the chain-strand framing is the
+  // fwd/revStrand under this field: a split segment's strand is the
   // orientation fields' alone, so `fillCategory` decides every read here and
   // it answers modFwd/modRev.
   test('modifications view names the read body after the mod-type key', () => {
@@ -271,7 +268,7 @@ describe('getReadDisplayLegendItems', () => {
       'Read, reverse strand',
     ])
     expect(labels('modifications', ['modFwd', 'modRev'], mods)).not.toContain(
-      'Split segment (same strand)',
+      'Split segment (forward strand)',
     )
   })
 

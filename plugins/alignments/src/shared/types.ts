@@ -285,24 +285,18 @@ export function isLayoutOrder(type: string): type is LayoutOrder {
 }
 
 // Bit flags stored in the Uint8Array `readChainHasSupp`, describing how a read's
-// chain is split. Built by `attachChainFields` from every displayed region,
-// reframed by `consensusChainStrandFrames`, and consumed by exactly ONE reader:
-// `readColorCategory` (colorUtils), which bakes it into `readColorCategories`
-// once per recolor. Every fill path — GPU, Canvas2D, SVG export, legend — then
-// reads that baked category and never this.
+// chain is split. Built by `attachChainFields` from every displayed region, and
+// consumed by exactly ONE reader: `readColorCategory` (colorUtils), which bakes
+// it into `readColorCategories` once per recolor. Every fill path — GPU,
+// Canvas2D, SVG export, legend — then reads that baked category and never this.
 //
-// FLAGS, NOT A 0-4 ENUM: the byte answers two unrelated questions asked of
-// different units — which way does this CHAIN point (a sign, from the chain's
-// primary) and how did this MATE split away from its own primary (a category,
-// from the pair) — and as consecutive integers the second could only be written
-// by destroying the first.
+// FLAGS, NOT AN ENUM: the byte answers two questions asked of different units —
+// does this CHAIN carry a supplementary segment, and how did this MATE split
+// away from its own primary — and a mate's several segments fold by OR.
 export const CHAIN_SUPP_NONE = 0
 // The chain carries a supplementary segment at all. Every other bit here is
 // meaningless without it.
 export const CHAIN_SUPP_PRESENT = 1 << 0
-// The chain's frame is reverse. Absent means forward, which is also the answer
-// for "no primary in this chain, so we cannot tell" — see `chainSuppFill`.
-export const CHAIN_FRAME_REV = 1 << 1
 // How this read's MATE split from its own primary. Both may be set while a
 // chain's several supplementary segments disagree; `chainSplitKind` resolves the
 // precedence in the one place that reads it, so the accumulation stays a plain
@@ -313,21 +307,6 @@ export const CHAIN_SPLIT_MASK = CHAIN_SPLIT_INVERTED | CHAIN_SPLIT_SAME_STRAND
 
 export function chainHasSupp(bits: number) {
   return (bits & CHAIN_SUPP_PRESENT) !== 0
-}
-
-// The chain's frame as the sign it is: +1 keeps each segment's mapping strand,
-// -1 inverts it. Reading the bit rather than comparing against a code is what
-// makes an unexpected value fall to the unframed +1 — "we don't know" looking
-// like "not flipped" — instead of to whichever branch the comparison happened to
-// take.
-export function chainFrame(bits: number) {
-  return (bits & CHAIN_FRAME_REV) !== 0 ? -1 : 1
-}
-
-// Rewrite just the frame, leaving the split kind and the has-supp bit alone.
-// Both main-thread passes over this array want exactly this and nothing else.
-export function withChainFrame(bits: number, frame: number) {
-  return frame === -1 ? bits | CHAIN_FRAME_REV : bits & ~CHAIN_FRAME_REV
 }
 
 // Inversion is the stronger signal and wins over a plain deletion, which wins

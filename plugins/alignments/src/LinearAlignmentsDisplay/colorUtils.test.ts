@@ -2,13 +2,11 @@ import { SimpleFeature } from '@jbrowse/core/util'
 
 import { partitionFeatures } from '../shared/groupFeatures.ts'
 import {
-  CHAIN_FRAME_REV,
   CHAIN_SPLIT_SAME_STRAND,
   CHAIN_SPLIT_INVERTED,
   CHAIN_SUPP_PRESENT,
 } from '../shared/types.ts'
 import {
-  framesUnpairedChainStrand,
   getReadColor,
   readColorCategory,
   rgb255,
@@ -18,17 +16,11 @@ import {
 import { makeTestPalette } from './testUtils.ts'
 
 import type { RGBColor } from '../shaders/colors.ts'
-import type { ColorFieldKind } from '../shared/types.ts'
 import type { ReadColorOpts } from './colorUtils.ts'
 
 // The `readChainHasSupp` bit combinations these cases build, named for what they
-// mean rather than spelled as the byte. The frame and the split kind are
-// independent bits, so SUPP_REV_SPLIT_INV — a chain framed reverse whose mate
-// also split at an inversion — is a state the byte can hold; under the old 0-4
-// enum it could not, and the cases below that exercise it were written to pin
-// what happened instead.
-const SUPP_FWD = CHAIN_SUPP_PRESENT
-const SUPP_REV = CHAIN_SUPP_PRESENT | CHAIN_FRAME_REV
+// mean rather than spelled as the byte.
+const SUPP = CHAIN_SUPP_PRESENT
 const SPLIT_INV = CHAIN_SUPP_PRESENT | CHAIN_SPLIT_INVERTED
 const SPLIT_DEL = CHAIN_SUPP_PRESENT | CHAIN_SPLIT_SAME_STRAND
 
@@ -75,7 +67,6 @@ function makeData(
 
 const stats = { upper: 600, lower: 100 }
 const chainOpts: ReadColorOpts = { unit: 'chain' }
-const framedOpts: ReadColorOpts = { unit: 'chain', framesChainStrand: true }
 
 describe('readColorCategory', () => {
   test('strand field buckets by read strand', () => {
@@ -194,7 +185,7 @@ describe('readColorCategory', () => {
     expect(
       readColorCategory(
         0,
-        makeData({ chainHasSupp: SUPP_FWD, flags: 1, pairOrientation: 3 }),
+        makeData({ chainHasSupp: SUPP, flags: 1, pairOrientation: 3 }),
         'insertSizeAndOrientation',
         chainOpts,
       ),
@@ -203,7 +194,7 @@ describe('readColorCategory', () => {
     expect(
       readColorCategory(
         0,
-        makeData({ chainHasSupp: SUPP_FWD, flags: 1 }),
+        makeData({ chainHasSupp: SUPP, flags: 1 }),
         'strand',
         chainOpts,
       ),
@@ -282,74 +273,47 @@ describe('readColorCategory', () => {
     ).toBe('revStrand')
   })
 
-  test('long-read (unpaired) supplementary chains frame strand against primary', () => {
-    // unpaired (flags=0) supplementary with a reverse primary (chainHasSupp=2):
-    // a forward segment reads as reverse once flipped into the primary frame
-    expect(
-      readColorCategory(
-        0,
-        makeData({ chainHasSupp: SUPP_REV, flags: 0, strand: 1 }),
-        'insertSizeAndOrientation',
-        framedOpts,
-      ),
-    ).toBe('revStrand')
-    // `strand` is the segment's own, framed or not
-    expect(
-      readColorCategory(
-        0,
-        makeData({ chainHasSupp: SUPP_REV, flags: 0, strand: 1 }),
-        'strand',
-        framedOpts,
-      ),
-    ).toBe('fwdStrand')
+  test('an unpaired split segment paints its own mapping strand', () => {
+    for (const strand of [1, -1]) {
+      expect(
+        readColorCategory(
+          0,
+          makeData({ chainHasSupp: SUPP, flags: 0, strand }),
+          'insertSizeAndOrientation',
+          chainOpts,
+        ),
+      ).toBe(strand === 1 ? 'fwdStrand' : 'revStrand')
+    }
   })
 
-  // A split bit alongside the frame no longer says anything about the frame, so
-  // the framing reads the frame bit and ignores it. Such a read is reachable:
-  // `summarizeChain` writes the split bits when ANY read of the chain is paired
-  // while this branch asks whether THIS read is not, and two records sharing a
-  // QNAME across a paired and an unpaired run disagree about that.
-  //
-  // The old 0-4 enum could not represent the combination at all — a split code
-  // REPLACED the frame — so the question here used to be which way the framing
-  // should fail, and the answer was to name the reverse code so an unrecognized
-  // one fell to the unframed +1. With independent bits there is nothing to fail:
-  // both halves of the byte are still true and each is read on its own terms.
-  test('a split bit does not disturb the frame it now sits beside', () => {
+  // A paired chain's split bits sit beside the has-supp bit; on an unpaired
+  // record they say nothing, and the segment still paints its own strand.
+  test('a split bit on an unpaired segment leaves its own strand', () => {
     for (const split of [CHAIN_SPLIT_INVERTED, CHAIN_SPLIT_SAME_STRAND]) {
       expect(
         readColorCategory(
           0,
-          makeData({ chainHasSupp: SUPP_FWD | split, flags: 0, strand: 1 }),
+          makeData({ chainHasSupp: SUPP | split, flags: 0, strand: -1 }),
           'insertSizeAndOrientation',
-          framedOpts,
-        ),
-      ).toBe('fwdStrand')
-      // and the reverse frame still inverts, which under the enum was the
-      // unreachable case: the split code had overwritten the 2 that said so
-      expect(
-        readColorCategory(
-          0,
-          makeData({ chainHasSupp: SUPP_REV | split, flags: 0, strand: 1 }),
-          'insertSizeAndOrientation',
-          framedOpts,
+          chainOpts,
         ),
       ).toBe('revStrand')
     }
   })
 
-  // A constant is one color for every read, in a chain as anywhere: the chain
-  // levels are the orientation fields', and a mate-less read under a constant
-  // keeps the constant.
-  test('a constant fill paints every read plain, chain or not', () => {
-    const supp = makeData({ chainHasSupp: SUPP_REV, flags: 0, strand: 1 })
-    expect(readColorCategory(0, supp, 'normal', framedOpts)).toBe('plain')
+  // The strand levels belong to the orientation field in a chain: outside a
+  // chain the segment takes its insert class, and under any other field the
+  // field's own value.
+  test('only the orientation field in a chain paints a segment’s strand', () => {
+    const supp = makeData({ chainHasSupp: SUPP, flags: 0, strand: -1 })
+    expect(readColorCategory(0, supp, 'insertSizeAndOrientation')).toBe(
+      'normalInsert',
+    )
+    expect(readColorCategory(0, supp, 'normal', chainOpts)).toBe('plain')
+    expect(readColorCategory(0, supp, 'mapq', chainOpts)).toBe('mapq')
     expect(
       readColorCategory(0, makeData({ flags: 9 }), 'normal', chainOpts),
     ).toBe('plain')
-    expect(
-      readColorCategory(0, supp, 'insertSizeAndOrientation', chainOpts),
-    ).toBe('normalInsert')
   })
 
   test('unmapped mate and inter-chromosomal apply to orientation fields', () => {
@@ -403,7 +367,7 @@ describe('getReadColor maps each category to its palette color', () => {
     expect(
       getReadColor(
         0,
-        makeData({ chainHasSupp: SUPP_FWD, flags: 1, strand: -1 }),
+        makeData({ chainHasSupp: SUPP, flags: 1, strand: -1 }),
         'strand',
         palette,
         chainOpts,
@@ -470,30 +434,6 @@ describe('firstOfPairStrand: color and grouping agree', () => {
     })
     expect(groups[0]!.key).toBe(category === 'revStrand' ? '-1' : '1')
   })
-})
-
-// The framing is two levels of the orientation fields, so only they paint
-// it, and only in a chain: a constant stays one color and `strand` stays the
-// read's own strand.
-describe('framesUnpairedChainStrand', () => {
-  const cases: [ColorFieldKind, boolean, boolean][] = [
-    ['insertSizeAndOrientation', true, true],
-    ['insertSizeAndOrientation', false, false],
-    ['strand', true, false],
-    ['normal', true, false],
-    ['mapq', true, false],
-    ['tag', true, false],
-    ['modifications', true, false],
-    ['baseQuality', true, false],
-  ]
-  test.each(cases)(
-    '%s in chain mode %s frames: %s',
-    (field, chain, expected) => {
-      expect(framesUnpairedChainStrand(field, chain ? 'chain' : 'read')).toBe(
-        expected,
-      )
-    },
-  )
 })
 
 // `rgbaPrefix255` is `rgba255` split at the alpha so a painter resolving one per

@@ -31,7 +31,7 @@ import {
   mergeFilter,
 } from '../shared/alignmentsFilter.ts'
 import { layerForTest } from '../shared/splitField.fixture.ts'
-import { CHAIN_FRAME_REV, CHAIN_SUPP_PRESENT } from '../shared/types.ts'
+import { CHAIN_SUPP_PRESENT } from '../shared/types.ts'
 import { READ_COLOR_CATEGORY_BY_INDEX } from './colorUtils.ts'
 import { declaredLayerFilterState } from './dialogs/layerFilters.ts'
 import { applyReadColorsByGroup } from './groupLayout.ts'
@@ -907,12 +907,12 @@ describe('curved connectors', () => {
   test('a curved-connector toggle keeps the layout and the colors', () => {
     const display = connectorDisplay()
     const dispose = autorun(() => display.laidOutByGroup)
-    const layout = display.laidOutByGroupFramed
+    const layout = display.laidOutByGroupUncolored
     const colored = display.laidOutByGroupColored
     expect(display.laidOutByGroup.get('')?.get(0)?.numLinkedReadLines).toBe(1)
 
     display.setShowConnectors(false)
-    expect(display.laidOutByGroupFramed).toBe(layout)
+    expect(display.laidOutByGroupUncolored).toBe(layout)
     expect(display.laidOutByGroupColored).toBe(colored)
     expect(display.laidOutByGroup.get('')?.get(0)?.numLinkedReadLines).toBe(0)
     dispose()
@@ -2135,9 +2135,9 @@ describe('a selection is the chrome guide, not the canvas', () => {
   })
 })
 
-// A reverse segment under a reverse frame bakes `fwdStrand` only when the
-// framing runs, so it reads the bake's answer off the display's own context.
-describe('chain-strand framing: the gate, the bake and the key agree', () => {
+// A reverse unpaired split segment bakes `revStrand`, its own strand, under the
+// orientation field and under `strand`; every other field paints its own value.
+describe('an unpaired split segment in a chain, under each fill and layer', () => {
   const fills = ['', 'strand', 'mapq', 'insertSizeAndOrientation', 'tags.HP']
   const layers: (BaseLayer | undefined)[] = [
     undefined,
@@ -2147,7 +2147,7 @@ describe('chain-strand framing: the gate, the bake and the key agree', () => {
   ]
   const splitSegment = makePileupDataResult({
     readStrands: Int8Array.of(-1),
-    readChainHasSupp: Uint8Array.of(CHAIN_SUPP_PRESENT | CHAIN_FRAME_REV),
+    readChainHasSupp: Uint8Array.of(CHAIN_SUPP_PRESENT),
   })
 
   test.each(
@@ -2169,8 +2169,9 @@ describe('chain-strand framing: the gate, the bake and the key agree', () => {
       READ_COLOR_CATEGORY_BY_INDEX[
         baked.get('')!.get(0)!.readColorCategories[0]!
       ]
-    expect(category === 'fwdStrand').toBe(display.framesChainStrand)
-    expect(display.framesChainStrand).toBe(fill === 'insertSizeAndOrientation')
+    expect(category === 'revStrand').toBe(
+      fill === 'insertSizeAndOrientation' || fill === 'strand',
+    )
   })
 })
 
