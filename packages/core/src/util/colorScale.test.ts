@@ -308,6 +308,23 @@ test('invalid spelling a color the ramp or bins already paint is named, the not-
   expect(
     rules(scaled({ type: 'threshold', domain: [1], invalid: '#808080' })),
   ).toEqual(['invalid-color'])
+  expect(
+    rules(scaled({ type: 'linear', range: ['white', 'red'], invalid: '#FFF' })),
+  ).toEqual(['invalid-color'])
+  expect(
+    rules(
+      scaled({ type: 'log', range: ['#FF0000', 'blue'], invalid: ' Red ' }),
+    ),
+  ).toEqual(['invalid-color'])
+  expect(
+    rules(
+      scaled({
+        type: 'threshold',
+        domain: [1],
+        invalid: 'rgb(128, 128, 128)',
+      }),
+    ),
+  ).toEqual(['invalid-color'])
   expect(rules(scaled({ type: 'linear', invalid: 'gold' }))).toEqual([])
   expect(
     rules(scaled({ domain: ['a'], range: ['red'], invalid: 'red' }, 'type')),

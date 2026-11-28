@@ -55,7 +55,7 @@ function fillScales({
           plan.mark === 'rect' && oneBaseCells,
           colorKeyTitle,
           fill?.scale === 'linear' ? fill : undefined,
-          colorNames,
+          fill?.scale === 'linear' ? colorNames : undefined,
         ),
       ]
     : plan.color === 'refNameRank'

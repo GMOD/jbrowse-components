@@ -154,7 +154,7 @@ export function ribbonColorKey(
   const swatch = getColorBySwatch(field, {
     attributeRanges,
     hideUnlabelled,
-    missingColor: paint.invalid ?? slotColor,
+    missingColor: paint.invalid || slotColor,
     names,
   })
   return swatch?.kind === 'chips'
@@ -211,7 +211,7 @@ export function ribbonColorScales(
       paint,
       names,
       descending,
-      missingColor: paint?.invalid ?? keyOptions.slotColor,
+      missingColor: paint?.invalid || keyOptions.slotColor,
     })
     return [
       {

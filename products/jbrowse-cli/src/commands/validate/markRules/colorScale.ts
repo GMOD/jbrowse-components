@@ -532,9 +532,52 @@ export function colorSlotsOf(
   }
 }
 
-// The misconfiguration grey, #808080, as a config may spell it; compared as
-// written, since this module parses no color.
-const MISCONFIGURED_SPELLINGS = ['#808080', 'grey', 'gray', 'rgb(128,128,128)']
+// The CSS basic color names, enough to catch "red" against "#ff0000" in a
+// module that imports no color parser.
+const BASIC_COLORS: Record<string, string> = {
+  black: '#000000',
+  silver: '#c0c0c0',
+  gray: '#808080',
+  grey: '#808080',
+  white: '#ffffff',
+  maroon: '#800000',
+  red: '#ff0000',
+  purple: '#800080',
+  fuchsia: '#ff00ff',
+  magenta: '#ff00ff',
+  green: '#008000',
+  lime: '#00ff00',
+  olive: '#808000',
+  yellow: '#ffff00',
+  navy: '#000080',
+  blue: '#0000ff',
+  teal: '#008080',
+  aqua: '#00ffff',
+  cyan: '#00ffff',
+  orange: '#ffa500',
+}
+
+const MISCONFIGURED_HEX = '#808080'
+
+function hexOf(color: unknown) {
+  const text = String(color).replaceAll(/\s/g, '').toLowerCase()
+  const short = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/.exec(text)
+  const rgb = /^rgb\((\d+),(\d+),(\d+)\)$/.exec(text)
+  return (
+    BASIC_COLORS[text] ??
+    (short
+      ? `#${short
+          .slice(1)
+          .map(d => d + d)
+          .join('')}`
+      : rgb
+        ? `#${rgb
+            .slice(1)
+            .map(c => Number(c).toString(16).padStart(2, '0'))
+            .join('')}`
+        : text)
+  )
+}
 
 function pinned(entry: unknown) {
   return entry !== '' && Number.isFinite(Number(entry))
@@ -665,18 +708,15 @@ export function colorProblems(
           : "invalid paints a feature whose field holds no value, and under an identity scale such a feature paints its file's color, else the display's default, so nothing reads it",
     })
   }
-  const spelling = (color: unknown) => String(color).trim().toLowerCase()
   if (
     invalid &&
     (isRampScale(scale) || scale === 'threshold') &&
-    [...range, ...MISCONFIGURED_SPELLINGS]
-      .map(spelling)
-      .includes(spelling(invalid))
+    [...range.map(hexOf), MISCONFIGURED_HEX].includes(hexOf(invalid))
   ) {
     problems.push({
       rule: 'invalid-color',
       slot: 'scale.invalid',
-      message: `invalid paints ${invalid}, which range or the not-a-number grey already paints, so the key cannot tell a feature with no value from one with a value; pick a color of its own`,
+      message: `invalid paints ${invalid}, a color range or the not-a-number grey already paints, so the plot cannot tell a feature with no value from one with a value; pick a color of its own`,
     })
   }
   const named =

@@ -188,17 +188,19 @@ turned it off, on the alignments mismatch fade, drew the picture a wider
   `invalid` on a color that maps no field, where no feature can lack a value,
   or under an identity scale, where a feature with no color of its own falls
   back to its file's color, then the display's default, so nothing reads it.
-  The mark display finds the no-value row by its packed color on screen, so
-  `invalid-color` names an `invalid` spelled as a `range` color or the
-  not-a-number grey, which would raise the row for a feature with a value. A threshold's text that is no number keeps the misconfiguration grey
+  `invalid-color` names an `invalid` that matches a `range` color or the
+  not-a-number grey once basic names, `#rgb` and `rgb()` are read as hex,
+  since the plot then cannot tell a feature with no value from one with a
+  value. A threshold's text that is no number keeps the misconfiguration grey
   and its own `(not a number)` row, apart from `invalid`. Every display that
   paints a ramp or threshold from `encoding.color` honours it: the feature,
-  variant, multi-way gene and ribbon displays, the synteny views and the
-  chord display through core's `thresholdField` and display-kit's
-  `valueRampOf`; the mark display's GPU and Canvas2D painters through a
-  `noValueColor` uniform in `markColor.slang`; alignments, whose `noTagValue`
-  bucket already took it under any scale. A mark key section is keyed by
-  `invalid` too, so two marks differing only there keep a key each.
+  variant, multi-way gene and chord displays through core's `thresholdField`
+  and display-kit's `valueRampOf` and `rampTextColor`; the synteny views and the ribbon display
+  through synteny-core's `makeNumericColorFunction`; the mark display's GPU
+  and Canvas2D painters through a `noValueColor` uniform in
+  `markColor.slang`; alignments, whose `noTagValue` bucket already took it
+  under any scale. A mark key section is keyed by `invalid` too, so two marks
+  differing only there keep a key each.
 - `scale.share` shares a domain across tracks as the union of member domains,
   as `autoscaleGroup` does.
 - A threshold takes at most eight cuts, which is the shader's cap.
