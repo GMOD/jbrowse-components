@@ -70,6 +70,10 @@ Amended 2026-11-20: `pileup.softClips` is `pileup.softclips`, one word as
 the `softclip` sort field on the same display spells it. The key was
 beta-only, so it goes with no lift.
 
+Amended 2026-11-28 with ADR-238: under a `linear` scale, `scale.names` names
+the ramp's low end and high end, which the read fill's color bar prints in
+place of the numbers.
+
 Five reviews shaped it: an Opus design pass from ADR-238 and the schemas, two
 Opus arbiters on its calls (one on Vega-Lite fidelity, one on authors, writers
 and speed), a Fable cold read of the resulting surface with no rationale in

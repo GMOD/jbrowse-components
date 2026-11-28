@@ -328,7 +328,10 @@ overlapping spans stay readable.
   `scale.range`, and `scale.reverse` turns either round. An end left off spans
   every loaded region and moves as you pan, so pin both for a figure and one for
   a floor or a ceiling. `scale.domainMid` places the middle stop, which is how a
-  diverging ramp centres on zero inside an asymmetric domain.
+  diverging ramp centres on zero inside an asymmetric domain. `scale.names`
+  names the two ends, low then high, and the key prints
+  `["Likely benign", "Likely pathogenic"]` in place of the numbers; the names
+  stay on their values when `scale.reverse` turns the colors.
 
 - **threshold** —
   `{ "field": "signal", "scale": { "type": "threshold", "domain": [10, 50], "range": ["#eee", "#f90", "#c00"] } }`

@@ -38,6 +38,10 @@ Amended 2026-11-15: a predicate on a set-valued field holds when any member
 passes it, and an empty set is the missing value (a `sets` lane), so `equal`
 reads "has", and two entries on the field each need a member of their own.
 
+Amended 2026-11-28: on a linear, log or symlog ramp, `scale.names` names the
+ramp's two ends, and the key prints each name in place of its end's number
+(Channel, below).
+
 Colin's steer, on a review of the linear synteny view's settings: aim for
 ideal grammar-of-graphics terms rather than house ones ("things like
 'minLength' are exactly the types of things that concern me"), elegance over
@@ -157,6 +161,15 @@ turned it off, on the alignments mismatch fade, drew the picture a wider
   axis would clip what today draws whole. The fence's q, which "Clip extreme
   outliers" writes, needs a member of its own beside `domain`.
 - `reverse` defaults per preset.
+- Amended 2026-11-28: on a ramp, `names` names the two ends, `domainMin`'s
+  then `domainMax`'s, and no middle, so a ramp with `domainMid` still takes two.
+  The key prints a name in place of its end's number and of the `≤` or `≥`
+  that end would carry, since a name says what the end means, not where the
+  data stops. Names follow the values, so `reverse` turns the colors under
+  them and not the names. A third name is a `names-domain` problem. Before
+  this, any `names` on a ramp was one, and a key could not say "Likely benign"
+  to "Likely pathogenic" or "Hydrophilic" to "Hydrophobic". A plugin adopting
+  `encoding.color` verbatim (protein3d) needed it.
 - Amended 2026-10-23: on an ordinal scale `unknown` paints the values
   `domain` leaves out, and `invalid`, Vega-Lite's word, paints a feature with
   no value. Unset, a feature with no value keeps the display's no-value color

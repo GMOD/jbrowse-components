@@ -34,7 +34,11 @@ const MEMBER_LABELS: Partial<Record<ScaleMember, string>> = {
 // What each list is, in the words of the scale it belongs to.
 function listLabel(channel: EditChannel, scale: string, member: ListMember) {
   if (member === 'names') {
-    return scale === 'threshold' ? 'interval names' : 'key names'
+    return scale === 'threshold'
+      ? 'interval names'
+      : isRampScale(scale)
+        ? 'key names for low, high'
+        : 'key names'
   }
   if (member === 'values') {
     return 'values the key lists'
@@ -56,13 +60,14 @@ function listLabel(channel: EditChannel, scale: string, member: ListMember) {
 // Which lists a scale reads: an ordinal or threshold color its values or
 // cuts, their colors and their names; an identity color the colors its key
 // names and their names; a shape its values, shapes and names; an ordinal key
-// the values it lists; a width ramp its two px ends; a color ramp its stops.
+// the values it lists; a width ramp its two px ends; a color ramp its stops
+// and the names of its two ends.
 function listsOf(channel: EditChannel, scale: string): ListMember[] {
   if (channel === 'size' || channel === 'strokeWidth') {
     return ['range']
   }
   if (isRampScale(scale)) {
-    return channel === 'color' ? ['range'] : []
+    return channel === 'color' ? ['range', 'names'] : []
   }
   return scale === 'threshold'
     ? ['domain', 'range', 'names']

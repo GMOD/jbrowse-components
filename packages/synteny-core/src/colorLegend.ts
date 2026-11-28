@@ -292,7 +292,8 @@ export function getColorBySwatch(
     // both kinds of mode; by default a ramp's is the match red and a text
     // column's the no-category grey, as `colorFunctions` paints them
     missingColor?: string
-    // `scale.names`: what the key names each domain value or interval
+    // `scale.names`: what the key names each domain value or interval, or a
+    // ramp's low end and high end
     names?: readonly string[]
     // `legend.descending`: a threshold's key lists its highest interval first
     descending?: boolean
@@ -365,8 +366,8 @@ export function getColorBySwatch(
       kind: 'ramp',
       stops: rampStops(numeric.stops, numeric.midNorm),
       domain: [numeric.minValue ?? 0, numeric.maxValue],
-      minLabel: numeric.minLabel,
-      maxLabel: numeric.maxLabel,
+      minLabel: names?.[0] || numeric.minLabel,
+      maxLabel: names?.[1] || numeric.maxLabel,
       ...(missing ? { missingColor: missingColor ?? NO_CATEGORY_COLOR } : {}),
     }
   }

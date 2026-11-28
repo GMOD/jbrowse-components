@@ -381,13 +381,17 @@ export const colorInvalidSlot = {
   },
 } as const
 
-/** The key's name for each `domain` value, one each in order. */
+/**
+ * The key's name for each `domain` value, one each in order; under a
+ * threshold, each interval's from the lowest; under a linear, log or symlog
+ * ramp, its low end's then its high end's, printed in place of the number.
+ */
 export const colorNamesSlot = {
   names: {
     type: 'stringArray',
     defaultValue: [],
     description:
-      'key name for each domain value, one each in order, or under threshold for each interval from the lowest; a value past the end of the list shows its own',
+      'key name for each domain value, one each in order; under threshold for each interval from the lowest; under a linear, log or symlog ramp for its low end then its high end, in place of the number, whichever way reverse turns the colors; a value past the end of the list shows its own',
   },
 } as const
 
@@ -750,6 +754,7 @@ export function colorEncodingOf<V extends string | undefined>(
         scheme: s.scheme,
         reverse: s.reverse ?? false,
         domainQuantile: s.domainQuantile,
+        names: listed(s.names ?? []),
       }
   }
 }

@@ -41,9 +41,9 @@ export function rampTextColor(ramp: ContinuousColorScale, text: string) {
 }
 
 /**
- * The key a ramp draws under `id`: the bar over its domain, its ends marked
- * where `extremes`, the loaded values', run past them, and a row apiece for
- * the values it has no color for.
+ * The key a ramp draws under `id`: the bar over its domain, its ends called
+ * by the encoding's `names` or marked where `extremes`, the loaded values',
+ * run past them, and a row apiece for the values it has no color for.
  */
 export function rampKeyScales(
   id: string,
@@ -51,6 +51,7 @@ export function rampKeyScales(
   ramp: ContinuousColorScale,
   extremes: readonly [number, number],
   gaps: { missing: boolean; notNumber: boolean },
+  { names }: Pick<ContinuousRef, 'names'> = {},
 ): ColorScale[] {
   return [
     {
@@ -60,6 +61,7 @@ export function rampKeyScales(
       domain: ramp.domain,
       stops: stopsFromRampLut(ramp.lut, RAMP_KEY_STOPS, ramp.midNorm),
       extent: extremes,
+      names,
     },
     ...rampGapScales(`${id}-gaps`, gaps),
   ]
@@ -106,6 +108,13 @@ export function valueRampOf(
   return {
     colorOf: text => rampTextColor(ramp, text),
     keyScales: (id, title) =>
-      rampKeyScales(id, title, ramp, [min, max], { missing, notNumber }),
+      rampKeyScales(
+        id,
+        title,
+        ramp,
+        [min, max],
+        { missing, notNumber },
+        encoding,
+      ),
   }
 }

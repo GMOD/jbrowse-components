@@ -374,6 +374,10 @@ describe('getReadDisplayLegendItems', () => {
       legendSpecOf([bakedRampScale(NM, ramp, [0, 42])!]).sections[0]!.items[0]!
         .gradient,
     ).toMatchObject({ minLabel: '0', maxLabel: '≥10' })
+    expect(
+      legendSpecOf([bakedRampScale(NM, ramp, [0, 42], ['Exact', 'Divergent'])!])
+        .sections[0]!.items[0]!.gradient,
+    ).toMatchObject({ minLabel: 'Exact', maxLabel: 'Divergent' })
 
     const bins = bakedColorScale(
       NM,

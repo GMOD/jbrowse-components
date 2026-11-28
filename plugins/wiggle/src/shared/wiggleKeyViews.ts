@@ -1,4 +1,5 @@
 import { keyNames } from '@jbrowse/core/util/categoricalField'
+import { isRampScale } from '@jbrowse/core/util/colorScale'
 import { thresholdLabels } from '@jbrowse/core/util/thresholdScale'
 
 import { scoreRampScale } from './scoreRampScale.ts'
@@ -43,9 +44,11 @@ export function wiggleScoreKeyViews(self: WiggleScoreKeyHost) {
      * it, so the on-screen key and the export draw one bar. The bar is drawn
      * from the resolved color — the same cached LUT bytes both renderers
      * color through — so a declared ramp's key is what the track paints.
+     * A declared ramp's ends take `scale.names`.
      */
     get scoreColorScale(): RampScale | undefined {
       const { rampLut, rampMid } = self.wiggleColor
+      const encoding = self.colorEncoding
       return self.domain && rampLut
         ? scoreRampScale(
             self.domain,
@@ -53,6 +56,9 @@ export function wiggleScoreKeyViews(self: WiggleScoreKeyHost) {
             self.symlogConstant,
             { rampLut, rampMid },
             self.colorKeyTitle,
+            typeof encoding === 'object' && isRampScale(encoding.scale)
+              ? self.colorSetting.scale.names
+              : undefined,
           )
         : undefined
     },

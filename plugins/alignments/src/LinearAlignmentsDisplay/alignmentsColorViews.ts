@@ -406,6 +406,7 @@ export function alignmentsColorViews(self: AlignmentsColorHost) {
             bakedScale: this.bakedColorScale,
             linearFieldExtent: this.linearFieldExtent,
             baseQualityExtent: this.baseQualitySpan.extent,
+            names: self.colorLabels,
           })
         : []
     },

@@ -87,7 +87,7 @@ export const MARK_RULES = {
   'log-floor': 'warning',
   /** A color's or a shape's `field` spelling a CSS color or a shape name, which is a constant written `{ value }`. */
   'field-spells-constant': 'warning',
-  /** A color's or a shape's `scale.names` naming values its `scale.domain` does not list, or no ordinal scale's. */
+  /** A color's or a shape's `scale.names` naming values its `scale.domain` does not list, more than a ramp's two ends, or no scale's. */
   'names-domain': 'warning',
   /** An ordinal color's `scale.unknown` with no `scale.domain`, so it paints every value. */
   'unknown-domain': 'warning',

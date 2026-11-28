@@ -1,5 +1,6 @@
 import { colorScaleIsEmpty, legendSpecOf, summarizePast } from './colorScale.ts'
 import { legendEntries } from './legendSpec.ts'
+import { rampKeyOf } from './rampKey.ts'
 
 import type { CategoricalScale, RampScale } from './colorScale.ts'
 
@@ -141,6 +142,31 @@ test('an extent meeting a pinned end at float32 prints no bound', () => {
     },
   ]).sections[0]!.items
   expect(gradient!.gradient).toMatchObject({ minLabel: '0.1', maxLabel: '0.3' })
+})
+
+test('a named end prints its name in place of its number and bound', () => {
+  const gradient = (names: string[]) =>
+    legendSpecOf([{ ...contacts, domain: [0, 10], extent: [-2, 40], names }])
+      .sections[0]!.items[0]!.gradient
+  expect(gradient(['Likely benign', 'Likely pathogenic'])).toMatchObject({
+    minLabel: 'Likely benign',
+    maxLabel: 'Likely pathogenic',
+  })
+  expect(gradient(['', 'Hydrophobic'])).toMatchObject({
+    minLabel: '≤0',
+    maxLabel: 'Hydrophobic',
+  })
+  expect(gradient(['Hydrophilic'])).toMatchObject({
+    minLabel: 'Hydrophilic',
+    maxLabel: '≥10',
+  })
+})
+
+test('the host key carries the end names', () => {
+  expect(rampKeyOf({ ...contacts, names: ['None', 'Many'] })).toMatchObject({
+    minLabel: 'None',
+    maxLabel: 'Many',
+  })
 })
 
 test('a ramp prints its domain through its own format', () => {

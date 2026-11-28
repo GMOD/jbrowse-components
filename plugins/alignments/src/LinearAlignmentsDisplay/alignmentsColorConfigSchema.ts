@@ -145,13 +145,15 @@ export const alignmentsColorConfigSchema = ConfigurationSchema(
          * #slot scale.names
          * Names for each level or value `range` colors, in the same order, in
          * the key, the hovers and the arc key: `names: ["Maternal",
-         * "Paternal"]` beside `domain: ["1", "2"]` on `tags.HP`.
+         * "Paternal"]` beside `domain: ["1", "2"]` on `tags.HP`. Under a
+         * linear scale, the names of the ramp's low end and high end, which
+         * its color bar prints in place of the numbers.
          */
         names: {
           type: 'stringArray',
           defaultValue: [],
           description:
-            "key name for each value domain lists, in order, or with no domain for each of a preset field's levels in level order, a threshold scale's bins from the lowest; an empty or missing entry shows the value's name",
+            "key name for each value domain lists, in order, or with no domain for each of a preset field's levels in level order, a threshold scale's bins from the lowest, or a linear scale's low end then high end; an empty or missing entry shows the value's name",
         },
         ...colorRampSlots,
         ...colorDomainEndsSlots,

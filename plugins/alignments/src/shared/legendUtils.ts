@@ -1098,11 +1098,15 @@ function bakedValueLegend(
   ]
 }
 
-/** The key of a tag, attribute or MAPQ painted through a linear ramp. */
+/**
+ * The key of a tag, attribute or MAPQ painted through a linear ramp, its ends
+ * called by `names` where the config names them.
+ */
 export function bakedRampScale(
   field: string | undefined,
   scale: BakedColorScale | undefined,
   extent?: readonly [number, number],
+  names?: readonly string[],
 ): RampScale | undefined {
   return scale?.kind === 'linear' && field !== undefined
     ? {
@@ -1112,6 +1116,7 @@ export function bakedRampScale(
         domain: [...scale.domain],
         stops: scale.stops,
         extent,
+        names,
       }
     : undefined
 }
@@ -1129,14 +1134,21 @@ export function colorRampScales({
   bakedScale,
   linearFieldExtent,
   baseQualityExtent,
+  names,
 }: {
   colorField: string | undefined
   baseLayer: BaseLayer | undefined
   bakedScale: BakedColorScale | undefined
   linearFieldExtent: Extent
   baseQualityExtent: Extent
+  names?: readonly string[]
 }): RampScale[] {
-  const readRamp = bakedRampScale(colorField, bakedScale, linearFieldExtent)
+  const readRamp = bakedRampScale(
+    colorField,
+    bakedScale,
+    linearFieldExtent,
+    names,
+  )
   // No extent is no scored base in view, which the ramp would key for nothing.
   return [
     ...(baseLayer?.field === 'baseQuality' && baseQualityExtent

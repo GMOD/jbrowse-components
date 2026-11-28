@@ -15,6 +15,9 @@ by composing `LegendMixin`; the arc displays that did so are gone (ADR-163).
 Amended 2026-10-14: the exported key is the exporting view's. Every export sets
 each key in a gutter right of the plot, sized after the data lands from the keys
 that exist, and `svgLegendWidth` and the key floated over the plot are gone.
+Amended 2026-11-28 ([ADR-238](adr-238-every-display-speaks-vega-lite.md)): a
+`RampScale` carries `names`, its channel's `scale.names`, and `rampLabels`
+prints each in place of its end's number.
 Extends
 [ADR-094](adr-094-color-cardinality-is-one-channel-not-four-shapes.md): the
 four cardinalities of the color channel resolve, for a legend, to two scales.

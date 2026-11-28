@@ -55,7 +55,10 @@ export interface ColorScaleSlots {
   type?: string
   domain?: readonly unknown[]
   range?: readonly unknown[]
-  /** The key's name for each `domain` value, or each threshold interval. */
+  /**
+   * The key's name for each `domain` value, each threshold interval, or a
+   * ramp's two ends, `domainMin`'s then `domainMax`'s.
+   */
   names?: readonly unknown[]
   scheme?: string
   reverse?: boolean
@@ -656,7 +659,9 @@ export function colorProblems(
       ? domain.length
       : scale === 'threshold'
         ? domain.length + 1
-        : undefined
+        : isRampScale(scale)
+          ? 2
+          : undefined
   const cutsFromData = scale === 'threshold' && domain.length === 0
   if (
     names.length > 0 &&
@@ -674,8 +679,10 @@ export function colorProblems(
       slot: 'scale.names',
       message:
         named === undefined
-          ? "names gives the key's name for an ordinal scale's values, a threshold scale's intervals or an identity scale's colors, and this color paints none of them"
-          : `names gives one ${what} each its name in the key, and ${names.length} ${names.length === 1 ? 'name meets' : 'names meet'} ${named} ${named === 1 ? what : `${what}s`}: a name past them names nothing`,
+          ? "names gives the key's name for an ordinal scale's values, a threshold scale's intervals, an identity scale's colors or a ramp's two ends, and this color paints none of them"
+          : isRampScale(scale)
+            ? `names gives a ramp's two ends their names in the key, domainMin's then domainMax's, and ${names.length} names meet 2 ends: a name past them names nothing, since a ramp names no middle`
+            : `names gives one ${what} each its name in the key, and ${names.length} ${names.length === 1 ? 'name meets' : 'names meet'} ${named} ${named === 1 ? what : `${what}s`}: a name past them names nothing`,
     })
   }
   return problems

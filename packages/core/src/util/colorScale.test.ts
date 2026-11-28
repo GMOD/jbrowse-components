@@ -216,6 +216,25 @@ test('an identity scale names one color per name, with or without a field', () =
   expect(rules({ scale: { names: ['a'] } })).toEqual(['names-domain'])
 })
 
+test('a ramp names its two ends and no more, a middle included', () => {
+  const ends = (names: string[], scale: ColorScaleSlots = {}) =>
+    rules(scaled({ type: 'linear', ...scale, names }))
+  expect(ends(['Likely benign'])).toEqual([])
+  expect(ends(['Hydrophilic', 'Hydrophobic'])).toEqual([])
+  expect(ends(['low', 'high'], { type: 'symlog', domainMid: 0 })).toEqual([])
+  expect(ends(['low', 'mid', 'high'], { domainMid: 0 })).toEqual([
+    'names-domain',
+  ])
+  expect(
+    colorNotices(scaled({ type: 'log', names: ['a', 'b', 'c'] }), {})[0],
+  ).toMatch(
+    /^encoding\.color\.scale\.names: names gives a ramp's two ends their names in the key, domainMin's then domainMax's, and 3 names meet 2 ends/,
+  )
+  expect(rules(scaled({ names: ['low', 'high'] }, 'score'), 'linear')).toEqual(
+    [],
+  )
+})
+
 test("a preset's domain is the order names follow, and a threshold with no cuts counts none", () => {
   const presets = {
     strand: { scale: { type: 'ordinal', domain: ['1', '-1'] } },

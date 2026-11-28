@@ -1,3 +1,4 @@
+import { rampLabels } from '@jbrowse/core/ui/colorScale'
 import { NO_VALUE_LABEL } from '@jbrowse/core/util/categoricalField'
 import { NO_CATEGORY_COLOR } from '@jbrowse/core/util/color'
 
@@ -25,6 +26,19 @@ test('continuous modes get a gradient ramp with bounded domain labels', () => {
     '0',
     '2',
   ])
+})
+
+test("a ramp's names call its ends by value, its reversed colors aside", () => {
+  const dnds = getColorBySwatch('dnds', { names: ['Purifying', 'Positive'] })
+  expect(dnds?.kind === 'ramp' && [dnds.minLabel, dnds.maxLabel]).toEqual([
+    'Purifying',
+    'Positive',
+  ])
+  const [ramp] = colorByScales('identity', { names: ['', 'Identical'] })
+  expect(ramp?.kind === 'ramp' && rampLabels(ramp)).toEqual({
+    minLabel: '0%',
+    maxLabel: 'Identical',
+  })
 })
 
 test("mapq keys the alignments display's bins, confident reads first", () => {

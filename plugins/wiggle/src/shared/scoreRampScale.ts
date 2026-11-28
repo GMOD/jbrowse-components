@@ -73,6 +73,7 @@ export function scoreRampScale(
   symlogConstant: number,
   ramp: ScoreRamp,
   title: string,
+  names?: readonly string[],
 ): RampScale {
   const [min, max] = domain
   const type = scaleTypeCode(scaleType)
@@ -93,5 +94,6 @@ export function scoreRampScale(
       }
     }),
     format: formatScore,
+    names,
   }
 }

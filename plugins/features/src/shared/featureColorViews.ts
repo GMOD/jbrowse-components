@@ -307,6 +307,7 @@ export function featureColorViews(self: FeatureColorHost) {
             ramp,
             loaded.get().extremes,
             this.colorValueGaps,
+            rampEncodingOf(this.colorEncoding),
           )
         : []
     },

@@ -98,6 +98,13 @@ export interface RampScale {
    * `≤` or `≥`, since the ramp paints every value beyond it in its end color.
    */
   extent?: readonly [number, number]
+  /**
+   * The channel's `scale.names`: what the key calls `domain[0]` and
+   * `domain[1]`, in place of the number, so the names follow the values
+   * whichever way `reverse` turns the colors. An empty or missing name leaves
+   * its end's number.
+   */
+  names?: readonly string[]
 }
 
 /**
@@ -107,20 +114,27 @@ export interface RampScale {
  */
 export type ColorScale = CategoricalScale | RampScale
 
+/**
+ * The words at each end of a ramp's bar: the end's name where `names` gives
+ * one, else its number, marked `≤` or `≥` where the data runs past it. A name
+ * says what the end means rather than where it sits, so it takes no mark.
+ */
 export function rampLabels({
   domain,
   format = formatScore,
   extent,
+  names = [],
 }: RampScale) {
   const [min, max] = domain
   const [lo, hi] = extent ?? domain
+  const [minName, maxName] = names
   // compared at float32 as well, since a value lane carries the extent in one
   // and a pinned 0.3 is then a hair under the 0.3 it read
   const below = lo < min && Math.fround(lo) < Math.fround(min)
   const above = hi > max && Math.fround(hi) > Math.fround(max)
   return {
-    minLabel: `${below ? '≤' : ''}${format(min)}`,
-    maxLabel: `${above ? '≥' : ''}${format(max)}`,
+    minLabel: minName || `${below ? '≤' : ''}${format(min)}`,
+    maxLabel: maxName || `${above ? '≥' : ''}${format(max)}`,
   }
 }
 

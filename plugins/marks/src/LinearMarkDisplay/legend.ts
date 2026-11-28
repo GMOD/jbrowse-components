@@ -632,6 +632,7 @@ export function markColorScales(
               ),
             ),
             extent: scale.extremes ?? scale.extent,
+            names: key.names,
           },
           ...rampGapScales(`${id}-gaps`, scale).map(gaps => ({
             ...gaps,
