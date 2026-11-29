@@ -69,8 +69,9 @@ describe('a secondary alignment under the plain fill', () => {
   })
 
   test('takes a color written for every read', () => {
-    const { display } = createTestAlignmentsDisplay()
-    display.applyPlot({ encoding: { color: { value: '#ff0000' } } })
+    const { display } = createTestAlignmentsDisplay({
+      config: { encoding: { color: { value: '#ff0000' } } },
+    })
     const { readCategoryColors } = display.colorsIn(resolvePalette())
     expect(readCategoryColors.secondary).toEqual([1, 0, 0])
     expect(readCategoryColors.plain).toEqual([1, 0, 0])
@@ -120,15 +121,11 @@ function readsAt(starts: number[], flags: number[]): WorkerPileupData {
 }
 
 function readKeyLabels(data: WorkerPileupData) {
-  const { view, display } = createTestAlignmentsDisplay()
-  view.setWidth(800)
-  view.setNewView(10, 0)
-  display.setShowLegend(true)
-  display.setRpcData(
-    0,
-    { groups: [{ key: '', label: '', data }] },
-    { refName: 'ctgA', start: 0, end: 50_000, assemblyName: 'volvox' },
-  )
+  const { display } = createTestAlignmentsDisplay({
+    config: { legend: { show: true } },
+    view: { bpPerPx: 10, offsetPx: 0 },
+    regions: [{ end: 50_000, groups: [{ data }] }],
+  })
   return display.colorScales.flatMap(s =>
     s.kind === 'categorical' && s.id === 'reads'
       ? s.entries.map(e => e.label)

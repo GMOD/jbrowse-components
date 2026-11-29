@@ -1,26 +1,13 @@
-import {
-  createTestAlignmentsDisplay,
-  makeEmptyPileupData,
-} from './testUtils.ts'
+import { createTestAlignmentsDisplay } from './testUtils.ts'
 
 const NO_VALUE_NOTICE =
   'facet: no read here carries a value for insertSizeAndOrientation, so every read is in one section'
 
 function facetedDisplay(keys: string[]) {
-  const { display } = createTestAlignmentsDisplay()
-  display.facetByField('insertSizeAndOrientation')
-  display.setRpcData(
-    0,
-    {
-      groups: keys.map(key => ({
-        key,
-        label: key,
-        data: makeEmptyPileupData(),
-      })),
-    },
-    { refName: 'ctgA', start: 0, end: 10_000, assemblyName: 'volvox' },
-  )
-  return display
+  return createTestAlignmentsDisplay({
+    config: { facet: { field: 'insertSizeAndOrientation' } },
+    regions: [{ groups: keys.map(key => ({ key, label: key, data: {} })) }],
+  }).display
 }
 
 test('a facet no fetched read answers puts every read in one section', () => {

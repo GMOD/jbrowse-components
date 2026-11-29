@@ -8,6 +8,7 @@ import {
   DEFAULT_MIN_JUNCTION_READS,
 } from '../../shared/alignmentsFilter.ts'
 import {
+  LINKED_READS,
   bootAlignmentsDisplay,
   createTestAlignmentsDisplay,
 } from '../testUtils.ts'
@@ -29,12 +30,16 @@ function openOn(
 }
 
 function drawingBothLayers() {
-  const { display } = createTestAlignmentsDisplay()
-  display.setShowJunctions(true)
-  display.setDrawnReadConnections('link')
-  display.setJunctionFilter({ minReads: 7 })
-  display.setConnectionFilter({ minInterchromReads: 9 })
-  return display
+  return createTestAlignmentsDisplay({
+    config: {
+      ...LINKED_READS,
+      junctions: { show: true },
+      filter: [
+        { field: 'junction.reads', gte: 7 },
+        { field: 'breakpoint.reads', gte: 9 },
+      ],
+    },
+  }).display
 }
 
 test('a Submit with no edit leaves the layer floors as they were', () => {

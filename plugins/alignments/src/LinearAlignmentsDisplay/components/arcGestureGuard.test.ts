@@ -3,7 +3,7 @@ import { renderHook } from '@testing-library/react'
 
 import { packedInterbaseSegments } from '../../RenderAlignmentDataRPC/pileupData.fixture.ts'
 import {
-  applyView,
+  LINKED_READS,
   createTestAlignmentsDisplay,
   oneReadWithMate,
 } from '../testUtils.ts'
@@ -82,25 +82,11 @@ function setup({ placement }: { placement: ReadConnectionsPlacement }) {
     return 1
   })
 
-  const { view, display, session, openedWidgets } =
-    createTestAlignmentsDisplay()
-  applyView(view, 10, 0)
-  display.setDrawnReadConnections('link')
-  display.setReadConnectionsPlacement(placement)
-  display.setRpcData(
-    0,
-    {
-      groups: [
-        { key: '', label: '', data: coverageUnder(oneReadWithMate(2000)) },
-      ],
-    },
-    {
-      refName: 'ctgA',
-      start: 0,
-      end: 10_000,
-      assemblyName: 'volvox',
-    },
-  )
+  const { display, session, openedWidgets } = createTestAlignmentsDisplay({
+    config: { readConnections: { ...LINKED_READS.readConnections, placement } },
+    view: { bpPerPx: 10, offsetPx: 0 },
+    regions: [{ groups: [{ data: coverageUnder(oneReadWithMate(2000)) }] }],
+  })
 
   const { result } = renderHook(() => useAlignmentsBase(display))
   // The handlers read the LGV pan's state off the tracks container the canvas

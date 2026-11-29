@@ -563,6 +563,11 @@ export function createTestAlignmentsDisplay({
   return { session, view, display, openedWidgets }
 }
 
+/** The config of a display drawing one-read connections as linked arcs. */
+export const LINKED_READS = {
+  readConnections: { show: true, mark: { type: 'link' } },
+}
+
 /** A displayed region of the test assembly, ctgA:0-10,000 unless said, and what its fetch answered. */
 export interface TestRegion {
   refName?: string

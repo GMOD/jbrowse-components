@@ -21,29 +21,26 @@ const nodeCanvas = createCanvas as unknown as (
 ) => HTMLCanvasElement
 
 function readWithMismatch() {
-  const { view, display } = createTestAlignmentsDisplay()
-  view.setNewView(0.1, 9900)
-  display.setRpcData(
-    0,
-    {
-      groups: [
-        {
-          key: '',
-          label: '',
-          data: {
-            ...oneReadWithMate(),
-            mismatchPositions: new Uint32Array([1010]),
-            mismatchReadIndices: new Uint32Array([0]),
-            mismatchStrands: new Int8Array([1]),
-            mismatchFrequencies: new Uint8Array([255]),
-            mismatchBases: new Uint8Array([65]),
-            mismatchQuals: new Uint8Array([60]),
+  const { display } = createTestAlignmentsDisplay({
+    view: { bpPerPx: 0.1, offsetPx: 9900 },
+    regions: [
+      {
+        groups: [
+          {
+            data: {
+              ...oneReadWithMate(),
+              mismatchPositions: new Uint32Array([1010]),
+              mismatchReadIndices: new Uint32Array([0]),
+              mismatchStrands: new Int8Array([1]),
+              mismatchFrequencies: new Uint8Array([255]),
+              mismatchBases: new Uint8Array([65]),
+              mismatchQuals: new Uint8Array([60]),
+            },
           },
-        },
-      ],
-    },
-    display.view.displayedRegions[0]!,
-  )
+        ],
+      },
+    ],
+  })
   return display
 }
 

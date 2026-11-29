@@ -10,15 +10,22 @@ import {
 } from '../renderers/arcMarks.ts'
 import { pileupDataFromSamRecords } from '../samRecord.fixture.ts'
 import {
-  applyView,
+  LINKED_READS,
   createTestAlignmentsDisplay,
-  makeEmptyPileupData as emptyPileupData,
   oneReadWithInterchromMate,
   oneReadWithMate,
 } from '../testUtils.ts'
 import { resolveArcBandHover } from './arcHitTest.ts'
 
 import type { ArcBandFeed } from '../../features/arcs/bandFeed.ts'
+
+// The mismapping floor, off. It defaults to 2 reads clustered at one
+// breakpoint, so a one-read fixture draws NOTHING — no arc and no tick — and
+// every case here would pass its assertion on an empty section list.
+const UNFLOORED_LINKS = {
+  ...LINKED_READS,
+  filter: [{ field: 'breakpoint.reads', gte: 1 }],
+}
 
 // The breakend feet an interchromosomal arc draws: a short horizontal tick at
 // each foot, lying over the ARM that foot's junction keeps.
@@ -71,50 +78,18 @@ function twoContigDisplay(
   data: ReturnType<typeof oneReadWithInterchromMate>,
   reverseSecondRegion = false,
 ) {
-  const { view, display } = createTestAlignmentsDisplay()
-  view.setDisplayedRegions([
-    { assemblyName: 'volvox', start: 0, end: 10_000, refName: 'ctgA' },
-    {
-      assemblyName: 'volvox',
-      start: 0,
-      end: 10_000,
-      refName: 'ctgB',
-      reversed: reverseSecondRegion,
-    },
-  ])
-  applyView(view, 40, 0)
-  display.setDrawnReadConnections('link')
-  // The mismapping floor, off. It defaults to 2 reads clustered at one
-  // breakpoint, so a one-read fixture draws NOTHING — no arc and no tick — and
-  // every case here would pass its assertion on an empty section list.
-  display.setConnectionFilter({ minInterchromReads: 1 })
-  display.setRpcData(
-    0,
-    {
-      groups: [{ key: '', label: '', data }],
-    },
-    {
-      refName: 'ctgA',
-      start: 0,
-      end: 10_000,
-      assemblyName: 'volvox',
-    },
-  )
-  // ctgB's own fetch, empty: the read scan walks the LOADED list, and the mate
-  // is known here only from RNEXT/PNEXT on the ctgA record.
-  display.setRpcData(
-    1,
-    {
-      groups: [{ key: '', label: '', data: emptyPileupData() }],
-    },
-    {
-      refName: 'ctgB',
-      start: 0,
-      end: 10_000,
-      assemblyName: 'volvox',
-    },
-  )
-  return display
+  return createTestAlignmentsDisplay({
+    config: UNFLOORED_LINKS,
+    view: { bpPerPx: 40, offsetPx: 0 },
+    regions: [
+      { refName: 'ctgA', groups: [{ data }] },
+      {
+        refName: 'ctgB',
+        reversed: reverseSecondRegion,
+        groups: [{ data: {} }],
+      },
+    ],
+  }).display
 }
 
 // The horizontal segments in a recorded path: a foot is a moveTo and one
@@ -266,55 +241,24 @@ test('a SAME-CHROMOSOME cross-region arc draws none', () => {
   // orientation. Feet here too would appear and disappear as a reader pans the
   // identical junction across a seam; interchromosomal arcs cannot, since two
   // refNames never share a region.
-  const { view, display } = createTestAlignmentsDisplay()
-  view.setDisplayedRegions([
-    { assemblyName: 'volvox', start: 0, end: 1500, refName: 'ctgA' },
-    { assemblyName: 'volvox', start: 1500, end: 10_000, refName: 'ctgA' },
-  ])
-  applyView(view, 10, 0)
-  display.setDrawnReadConnections('link')
-  display.setRpcData(
-    0,
-    {
-      groups: [{ key: '', label: '', data: oneReadWithMate(2000) }],
-    },
-    {
-      refName: 'ctgA',
-      start: 0,
-      end: 1500,
-      assemblyName: 'volvox',
-    },
-  )
-  display.setRpcData(
-    1,
-    {
-      groups: [{ key: '', label: '', data: emptyPileupData() }],
-    },
-    {
-      refName: 'ctgA',
-      start: 1500,
-      end: 10_000,
-      assemblyName: 'volvox',
-    },
-  )
+  const { display } = createTestAlignmentsDisplay({
+    config: LINKED_READS,
+    view: { bpPerPx: 10, offsetPx: 0 },
+    regions: [
+      { end: 1500, groups: [{ data: oneReadWithMate(2000) }] },
+      { start: 1500, groups: [{ data: {} }] },
+    ],
+  })
   expect(oneArcFeet(display).count).toBe(0)
 })
 
 // ctgA alone, so a connection to ctgB has no second pixel and ticks.
 function oneContigDisplay(data: ReturnType<typeof oneReadWithInterchromMate>) {
-  const { view, display } = createTestAlignmentsDisplay()
-  view.setDisplayedRegions([
-    { assemblyName: 'volvox', start: 0, end: 10_000, refName: 'ctgA' },
-  ])
-  applyView(view, 20, 0)
-  display.setDrawnReadConnections('link')
-  display.setConnectionFilter({ minInterchromReads: 1 })
-  display.setRpcData(
-    0,
-    { groups: [{ key: '', label: '', data }] },
-    { refName: 'ctgA', start: 0, end: 10_000, assemblyName: 'volvox' },
-  )
-  return display
+  return createTestAlignmentsDisplay({
+    config: UNFLOORED_LINKS,
+    view: { bpPerPx: 20, offsetPx: 0 },
+    regions: [{ groups: [{ data }] }],
+  }).display
 }
 
 function paintedTicks(display: ReturnType<typeof twoContigDisplay>) {

@@ -32,22 +32,22 @@ function readsWithMapq(mapq: number, n = 3): WorkerPileupData {
 }
 
 function twoLaneDisplay() {
-  const { view, display } = createTestAlignmentsDisplay()
-  view.setNewView(10, 0)
-  display.facetByField('strand')
-  display.applyPlot({ encoding: { color: { field: 'mapq' } } })
-  display.setShowLegend(true)
-  display.setRpcData(
-    0,
-    {
-      groups: [
-        { key: 'high', label: 'high', data: readsWithMapq(60) },
-        { key: 'low', label: 'low', data: readsWithMapq(0) },
-      ],
+  return createTestAlignmentsDisplay({
+    config: {
+      facet: { field: 'strand' },
+      encoding: { color: { field: 'mapq' } },
+      legend: { show: true },
     },
-    { refName: 'ctgA', start: 0, end: 10_000, assemblyName: 'volvox' },
-  )
-  return display
+    view: { bpPerPx: 10, offsetPx: 0 },
+    regions: [
+      {
+        groups: [
+          { key: 'high', label: 'high', data: readsWithMapq(60) },
+          { key: 'low', label: 'low', data: readsWithMapq(0) },
+        ],
+      },
+    ],
+  }).display
 }
 
 test('the key lists the read colors of every lane drawing rows', () => {
@@ -94,9 +94,12 @@ test('a lane collapsed to its coverage keys none of its read colors', () => {
 // The tag scan runs only while the legend is shown, so every key section is
 // empty while it is hidden.
 test('a hidden legend still offers the row that shows it', () => {
-  const { display } = createTestAlignmentsDisplay()
-  display.applyPlot({ encoding: { color: { field: 'tags.HP' } } })
-  display.setShowLegend(false)
+  const { display } = createTestAlignmentsDisplay({
+    config: {
+      encoding: { color: { field: 'tags.HP' } },
+      legend: { show: false },
+    },
+  })
   expect(
     display.colorScales.every(
       s => s.kind === 'categorical' && !s.entries.length,

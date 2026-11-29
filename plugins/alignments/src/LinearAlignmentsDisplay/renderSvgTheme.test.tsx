@@ -5,7 +5,11 @@ import { getPaletteHost } from '@jbrowse/core/util'
 import { ThemeProvider } from '@mui/material'
 import { renderToString } from 'react-dom/server'
 
-import { createTestAlignmentsDisplay, oneReadWithMate } from './testUtils.ts'
+import {
+  LINKED_READS,
+  createTestAlignmentsDisplay,
+  oneReadWithMate,
+} from './testUtils.ts'
 
 import type { JBrowsePalette } from '@jbrowse/core/ui/palette'
 import type React from 'react'
@@ -18,16 +22,12 @@ jest.mock('@jbrowse/core/svg/svgReady', () => ({
 }))
 
 function arcDisplay() {
-  const { view, display } = createTestAlignmentsDisplay()
-  // wide enough that the read and its mate are both on screen
-  view.setNewView(10, 0)
-  display.setDrawnReadConnections('link')
-  display.setRpcData(
-    0,
-    { groups: [{ key: '', label: '', data: oneReadWithMate(5000) }] },
-    display.view.displayedRegions[0]!,
-  )
-  return display
+  return createTestAlignmentsDisplay({
+    config: LINKED_READS,
+    // wide enough that the read and its mate are both on screen
+    view: { bpPerPx: 10, offsetPx: 0 },
+    regions: [{ groups: [{ data: oneReadWithMate(5000) }] }],
+  }).display
 }
 
 async function exportedIn(

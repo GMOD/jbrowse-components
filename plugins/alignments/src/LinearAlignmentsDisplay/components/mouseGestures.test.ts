@@ -1,11 +1,6 @@
 import { renderHook } from '@testing-library/react'
 
-import {
-  applyView,
-  createTestAlignmentsDisplay,
-  makeEmptyPileupData,
-  oneReadWithMate,
-} from '../testUtils.ts'
+import { createTestAlignmentsDisplay, oneReadWithMate } from '../testUtils.ts'
 import { useAlignmentsBase } from './useAlignmentsBase.ts'
 
 // The handlers that are pure guard: none does anything visible when it works,
@@ -35,31 +30,22 @@ function setup() {
     frame = undefined
     cb?.(0)
   }
-  const { view, display, openedWidgets } = createTestAlignmentsDisplay()
-  applyView(view, 10, START)
-  display.setRpcData(
-    0,
-    {
-      groups: [
-        {
-          key: '',
-          label: '',
-          data: {
-            ...makeEmptyPileupData(),
-            ...oneReadWithMate(),
-            coverageStartPos: 0,
-            coverageDepths: new Float32Array(10_000).fill(10),
+  const { view, display, openedWidgets } = createTestAlignmentsDisplay({
+    view: { bpPerPx: 10, offsetPx: START },
+    regions: [
+      {
+        groups: [
+          {
+            data: {
+              ...oneReadWithMate(),
+              coverageStartPos: 0,
+              coverageDepths: new Float32Array(10_000).fill(10),
+            },
           },
-        },
-      ],
-    },
-    {
-      refName: 'ctgA',
-      start: 0,
-      end: 10_000,
-      assemblyName: 'volvox',
-    },
-  )
+        ],
+      },
+    ],
+  })
   const { result } = renderHook(() => useAlignmentsBase(display))
 
   // TracksContainer in miniature: the LGV's pan writes its state as attributes

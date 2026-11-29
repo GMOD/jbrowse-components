@@ -11,8 +11,9 @@ const readSwatches = (spec: LegendSpec) =>
 // The read fills are the theme's, so the SVG export, whose theme need not be
 // the session's, keys them in its own; the screen keys the session's.
 test('the key follows the theme it is asked for', () => {
-  const { display } = createTestAlignmentsDisplay()
-  display.setShowLegend(true)
+  const { display } = createTestAlignmentsDisplay({
+    config: { legend: { show: true } },
+  })
   const session = getPaletteHost(display).palette
   const other = resolvePalette({
     mode: session.mode === 'dark' ? 'light' : 'dark',

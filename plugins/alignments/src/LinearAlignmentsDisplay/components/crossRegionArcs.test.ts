@@ -4,9 +4,8 @@ import { canvasWideBlock } from '@jbrowse/render-core/renderBlock'
 import { drawAlignmentsToCtx } from '../renderers/Canvas2DAlignmentsRenderer.ts'
 import { ARC_LINK_MARKS, arcBandState } from '../renderers/arcMarks.ts'
 import {
-  applyView,
+  LINKED_READS,
   createTestAlignmentsDisplay,
-  makeEmptyPileupData as emptyPileupData,
   oneReadWithMate,
 } from '../testUtils.ts'
 
@@ -23,44 +22,14 @@ import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
 // Two regions either side of a breakpoint is not a corner case; it is the view
 // read connections exist for.
 function twoRegionDisplay() {
-  const { view, display } = createTestAlignmentsDisplay()
-  // The one 10kb region, cut into two that each hold one foot of the pair
-  // below. `oneReadWithMate(2000)` reads 1000..1100 with its mate at 2000, so
-  // the arc runs 1000 -> 2000 across the seam at 1500.
-  view.setDisplayedRegions([
-    { assemblyName: 'volvox', start: 0, end: 1500, refName: 'ctgA' },
-    { assemblyName: 'volvox', start: 1500, end: 10_000, refName: 'ctgA' },
-  ])
-  applyView(view, 10, 0)
-  display.setDrawnReadConnections('link')
-  display.setRpcData(
-    0,
-    {
-      groups: [{ key: '', label: '', data: oneReadWithMate(2000) }],
-    },
-    {
-      refName: 'ctgA',
-      start: 0,
-      end: 1500,
-      assemblyName: 'volvox',
-    },
-  )
-  // The second region's fetch, empty of reads. The read scan walks the LOADED
-  // list, so without it the mate is never seen at all; the partition itself is
-  // keyed on the displayed list, which already holds both.
-  display.setRpcData(
-    1,
-    {
-      groups: [{ key: '', label: '', data: emptyPileupData() }],
-    },
-    {
-      refName: 'ctgA',
-      start: 1500,
-      end: 10_000,
-      assemblyName: 'volvox',
-    },
-  )
-  return display
+  return createTestAlignmentsDisplay({
+    config: LINKED_READS,
+    view: { bpPerPx: 10, offsetPx: 0 },
+    regions: [
+      { end: 1500, groups: [{ data: oneReadWithMate(2000) }] },
+      { start: 1500, groups: [{ data: {} }] },
+    ],
+  }).display
 }
 
 test('a cross-region arc is one connection, filed under its first foot and placed through its second', () => {
@@ -116,21 +85,11 @@ test('and it draws, with both feet on their own region', () => {
 test('a single-region view has none of this', () => {
   // The control the cases above need. Without it they are also satisfied by a
   // partition that files every arc as cross-region.
-  const { view, display } = createTestAlignmentsDisplay()
-  applyView(view, 10, 0)
-  display.setDrawnReadConnections('link')
-  display.setRpcData(
-    0,
-    {
-      groups: [{ key: '', label: '', data: oneReadWithMate(2000) }],
-    },
-    {
-      refName: 'ctgA',
-      start: 0,
-      end: 10_000,
-      assemblyName: 'volvox',
-    },
-  )
+  const { display } = createTestAlignmentsDisplay({
+    config: LINKED_READS,
+    view: { bpPerPx: 10, offsetPx: 0 },
+    regions: [{ groups: [{ data: oneReadWithMate(2000) }] }],
+  })
   expect(display.crossRegionArcsByGroup.get('')).toHaveLength(0)
   expect(display.arcsByGroup.get('')!.get(0)!.numArcs).toBe(1)
   expect(
@@ -142,24 +101,14 @@ test('a single-region view has none of this', () => {
 // Two windows with the mate between them, on no displayed region: the view a
 // multi-locus SV session is, where a pair straddles every window edge.
 function straddlingDisplay() {
-  const { view, display } = createTestAlignmentsDisplay()
-  view.setDisplayedRegions([
-    { assemblyName: 'volvox', start: 0, end: 1500, refName: 'ctgA' },
-    { assemblyName: 'volvox', start: 5000, end: 10_000, refName: 'ctgA' },
-  ])
-  applyView(view, 10, 0)
-  display.setDrawnReadConnections('link')
-  display.setRpcData(
-    0,
-    { groups: [{ key: '', label: '', data: oneReadWithMate(2000) }] },
-    { refName: 'ctgA', start: 0, end: 1500, assemblyName: 'volvox' },
-  )
-  display.setRpcData(
-    1,
-    { groups: [{ key: '', label: '', data: emptyPileupData() }] },
-    { refName: 'ctgA', start: 5000, end: 10_000, assemblyName: 'volvox' },
-  )
-  return display
+  return createTestAlignmentsDisplay({
+    config: LINKED_READS,
+    view: { bpPerPx: 10, offsetPx: 0 },
+    regions: [
+      { end: 1500, groups: [{ data: oneReadWithMate(2000) }] },
+      { start: 5000, groups: [{ data: {} }] },
+    ],
+  }).display
 }
 
 // Each stroke's x extent and the x range the clip allowed while it was made.

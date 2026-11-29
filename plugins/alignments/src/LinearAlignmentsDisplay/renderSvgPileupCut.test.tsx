@@ -39,13 +39,10 @@ function stackedReads(n: number): WorkerPileupData {
 }
 
 async function exported(reads: number) {
-  const { view, display } = createTestAlignmentsDisplay()
-  view.setNewView(0.1, 9900)
-  display.setRpcData(
-    0,
-    { groups: [{ key: '', label: '', data: stackedReads(reads) }] },
-    display.view.displayedRegions[0]!,
-  )
+  const { display } = createTestAlignmentsDisplay({
+    view: { bpPerPx: 0.1, offsetPx: 9900 },
+    regions: [{ groups: [{ data: stackedReads(reads) }] }],
+  })
   const body = await display.renderSvg({})
   const svg = renderToString(
     <ThemeProvider theme={createJBrowseTheme()}>
