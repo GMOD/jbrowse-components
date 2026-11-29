@@ -143,7 +143,8 @@ export function pairSelection<T>(
   nameOf: (file: T) => string,
 ) {
   const lower = (file: T) => nameOf(file).toLowerCase()
-  const indexes = files.filter(f => isIndexFile(nameOf(f)))
+  const isIndex = (file: T) => isIndexFile(fileNameOf(nameOf(file)))
+  const indexes = files.filter(isIndex)
   const taken = new Set<T>()
   const take = (names: string[]) => {
     const found = names
@@ -154,7 +155,7 @@ export function pairSelection<T>(
     }
     return found
   }
-  const data = files.filter(f => !isIndexFile(nameOf(f)))
+  const data = files.filter(f => !isIndex(f))
   const named = data.map(f => ({ data: f, names: selectionNames(lower(f)) }))
   const claimable = new Set(
     named.flatMap(({ names }) => [...names.index, ...names.companions]),

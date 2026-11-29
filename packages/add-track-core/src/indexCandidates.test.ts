@@ -1,6 +1,7 @@
 import {
   indexCandidateNames,
   pairIndexFiles,
+  pairSelection,
   resolveIndexType,
   sidecarCandidateNames,
 } from './indexCandidates.ts'
@@ -154,4 +155,13 @@ test('pairIndexFiles hands back an index with no data file as an entry of its ow
     ['a.bw', undefined],
     ['reads.bai', undefined],
   ])
+})
+
+test('a presigned index with no data file is an orphan, not a data file', () => {
+  const { pairs, orphanIndexes } = pairSelection(
+    ['https://x/s.bam?sig=1', 'https://x/t.bam.bai?sig=2'],
+    f => f,
+  )
+  expect(pairs.map(p => p.data)).toEqual(['https://x/s.bam?sig=1'])
+  expect(orphanIndexes).toEqual(['https://x/t.bam.bai?sig=2'])
 })
