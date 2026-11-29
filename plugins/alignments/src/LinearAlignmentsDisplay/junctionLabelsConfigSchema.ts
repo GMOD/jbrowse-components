@@ -8,7 +8,7 @@ import { ConfigurationSchema } from '@jbrowse/core/configuration'
  * Counts that would print over one another, such as those of an inversion's
  * two junction classes leaving one breakpoint, are set side by side in the
  * order their arcs run, each moved count underlined in its arc's color; of
- * two arcs of one color and kind there, only the heavier's count shows.
+ * two arcs of one color and class there, only the heavier's count shows.
  *
  * #example
  * ```js
