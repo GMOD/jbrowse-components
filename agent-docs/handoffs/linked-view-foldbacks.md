@@ -111,8 +111,8 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
     minus reverse aligned length over the molecule's pieces, read from the SA
     tag, no consensus pass, labels "Split segment (molecule's main direction)"
     and "Split segment (flipped within its molecule)". Unbuilt.
-- **Two rows for a foldback**, branch `worktree-agent-a947742b0696d93b6`
-  (`424e71b596`; the rule is `c792f5fa1a`). A piece steps down a row only when
+- **Two rows for a foldback**, prototype `424e71b596` (the rule is
+  `c792f5fa1a`). A piece steps down a row only when
   it overlaps, by 50 bp or more, a piece of its molecule on the opposite mapping
   strand; a same-strand overlap keeps one row and the yellow bar. Better at
   every foldback and at STK11, pixel-identical at two of three tandem
