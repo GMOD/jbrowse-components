@@ -238,14 +238,16 @@ an `onClick` gets nothing, `closeContextMenu` ran first.
   The rows are worked out once per chain from its pieces in every region,
   de-duplicated by `readKeys` (`chainSubRows`), so a piece in two regions sits
   on one row in both. The two mates of a pair are two reads and never fold, a
-  secondary is a chain of its own (`chainGroupingKey`), and only a chain with
-  a supplementary and pieces on both strands is looked at
-  (`foldableReadsByRegion`). The stacked chain reserves
+  secondary is a chain of its own (`chainGroupingKey`), and only a chain that
+  one region shows on both strands with a supplementary is looked at
+  (`foldableChains`, a per-chain-index mask with no strings): a region that
+  shows a fold holds both its pieces. The stacked chain reserves
   its two rows as one block over its whole extent
   (`placeChainBlock`), with no blank row under it; the overlap bar and the
   overlap kinds are found per row, so a same-strand overlap (a tandem
   duplication) keeps one row and its yellow bar. The chain's hit box
-  (`chainFlatbush`) spans its top to bottom row.
+  (`chainFlatbush`) in each region spans the rows of the pieces that region
+  holds.
 - **Every join between a stacked chain's rows is an elbow**, split junction or
   mate link (`joinsSubRows` keeps it out of the straight-line pass;
   `CONNECTOR_ELBOW` in `connectorMark.slang`): it runs along the upper row and

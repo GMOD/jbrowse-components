@@ -55,10 +55,13 @@ between two rows of one stacked molecule is an elbow.
   two reads, so a split mate whose supplementary overlaps the other mate on the
   opposite strand stays on one row, and a secondary alignment is a chain of
   its own (`chainGroupingKey`). Since a fold needs two pieces of one mate end
-  on opposite strands and a read has one primary, only a molecule with a
-  supplementary in some region and pieces on both strands is looked at
-  (`foldableReadsByRegion`), which leaves out every unsplit pair and every
-  split read on one strand.
+  on opposite strands and a read has one primary, a region that shows a fold
+  holds both pieces and a supplementary among them, so only a molecule that
+  one region shows on both strands with a supplementary goes on to the
+  cross-region merge (`foldableChains`, a strand mask per chain index in a
+  `Uint8Array`, reading no names). That leaves out every unsplit pair and
+  every split read on one strand, and two pieces whose overlap lies in no
+  displayed region keep one row.
 - **The block.** A stacked molecule reserves its two rows over its whole extent
   (`placeChainBlock`), with no blank row under it, so no other molecule
   interleaves between its rows and its connectors stay inside it.
@@ -73,7 +76,7 @@ between two rows of one stacked molecule is an elbow.
   `kind: 'elbow'` and a host drawing through that engine draws the same
   corner.
 - The overlap bar and its two kinds are found per row, and the molecule's hit
-  box spans both rows.
+  box in each region spans the rows of the pieces that region holds.
 
 ## Measurements
 
@@ -92,8 +95,15 @@ between two rows of one stacked molecule is an elbow.
   molecules 27-29 ms before, 39-40 ms after; 8 regions of 40k 54-61 ms and
   75-85 ms. Scanning every span of a row for a free block and building a piece
   record for every split molecule had cost 171-195 ms against 101-105 ms on a
-  laptop, so the block search is a binary search and only a molecule with
-  pieces on both strands is looked at.
+  laptop, so the block search is a binary search.
+- **A view with no folds**, the same bench's `--long --nofold` on a laptop on
+  AC (load 3.4-3.7), eight runs interleaved with main's layout and, in five
+  of them, a second copy of main's as control: 1 region of 20k molecules
+  41.6-53.7 ms main, 44.2-51.8 ms after, 44.8-49.6 ms control; 8 regions of
+  40k 91.8-101.0, 95.1-102.9 and 94.9-102.5 ms, within noise. With one in ten
+  folding, three runs: 43.3-52.4 against 53.8-63.5 ms, and 89.1-104.6 against
+  109.5-125.8 ms. A prefilter that hashed every split molecule's name had cost
+  the no-fold view 54-58 ms against main's 47-55 ms at 1 region.
 
 ## Consequences
 
@@ -105,9 +115,15 @@ between two rows of one stacked molecule is an elbow.
 - A fold adds a row across the molecule's whole extent, so an ultra-long read
   with a small fold at one end reserves its second row along all of it.
 - A piece that leaves or enters the loaded regions moves no arm unless it folds
-  onto one, directly or through other folds. One that does can turn its set
-  over (STK11's first piece leaving swaps the other two), and a molecule whose
-  last fold leaves drops back to one row, the rows below shifting up.
+  onto one, directly or through other folds, and a molecule whose last fold
+  leaves drops back to one row, the rows below shifting up.
+- At a row cap, a stacked molecule whose two rows do not fit is hidden whole,
+  with no arm drawn alone.
+- A molecule that folds three times puts its third pass on its first's row,
+  under the overlap tint where the two overlap.
+- A three-piece fold set's arms exchange rows when an end piece leaves the
+  loaded regions, since the walk that picks the top strand then starts
+  elsewhere (STK11's first piece leaving swaps the other two).
 - Group-by lays out each lane separately, so a fold whose arms fall into two
   lanes (grouped by strand) stacks in neither. Sort is not offered in the
   linked view.
