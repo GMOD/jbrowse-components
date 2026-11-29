@@ -9,10 +9,9 @@ import {
 import { readAllQueryParams, setQueryParams } from './queryParams.ts'
 
 import type { PluginDefinition } from '@jbrowse/core/pluginDefinitions'
+import type { PermanentPluginsSafeMode } from '@jbrowse/core/util/types'
 
 const SAFE_MODE_PARAM = 'safeMode'
-
-type SafeModeReason = 'requested' | 'previousLaunchFailed'
 
 /**
  * The crash marker behind a product's user-installed plugin list; the rules it
@@ -21,22 +20,15 @@ type SafeModeReason = 'requested' | 'previousLaunchFailed'
  * marker, and asking later would answer a different question.
  */
 export function createPluginCrashMarker(key: () => string) {
-  const reason: SafeModeReason | undefined = readAllQueryParams().has(
-    SAFE_MODE_PARAM,
-  )
-    ? 'requested'
-    : localStorageGetItem(key())
-      ? 'previousLaunchFailed'
-      : undefined
-  const safeMode = reason
-    ? {
-        reason,
-        suspects:
-          reason === 'previousLaunchFailed'
-            ? localStorageGetStringArray(key())
-            : [],
-      }
-    : undefined
+  const safeMode: PermanentPluginsSafeMode | undefined =
+    readAllQueryParams().has(SAFE_MODE_PARAM)
+      ? { reason: 'requested', suspects: [] }
+      : localStorageGetItem(key())
+        ? {
+            reason: 'previousLaunchFailed',
+            suspects: localStorageGetStringArray(key()),
+          }
+        : undefined
 
   function clear() {
     localStorageRemoveItem(key())
