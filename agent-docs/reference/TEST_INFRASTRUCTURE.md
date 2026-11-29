@@ -82,11 +82,12 @@ and buffer packing; browser tests for rendering and UI.
 **A jbrowse-web suite that boots no app goes in
 `products/jbrowse-web/src/schemaTests`.** `pnpm test` leaves the `jbrowse-web`
 jest project to remote CI, since its suites boot the app and took 47% of the
-suite clock. The six under `schemaTests` only build a `PluginManager` over
+suite clock. The suites under `schemaTests` only build a `PluginManager` over
 `corePlugins` and read the schemas it registers (slot defaults and enum
-vocabularies, the plot examples, `displayDefaults` routing), 3 seconds
-together, so they run in the default project and `pnpm test-related` selects
-them like any other suite. A suite that creates a session or a view stays in
+vocabularies, the plot examples, `displayDefaults` routing) or read fixtures
+through the adapters it registers (`adapterCorpus.test.ts`), seconds together,
+so they run in the default project and `pnpm test-related` selects them like
+any other suite. A suite that creates a session or a view stays in
 `src/tests`. `schemaTests/PlotExamples.test.ts` requires a top-level display
 key to be one kind (slot, object, list) and one `plot` flag on every display
 declaring it, so match the kind (`git grep -n "^\s*<key>: "` over the schemas)

@@ -7,8 +7,8 @@ import { getFeatureAdapterOrThrow } from '@jbrowse/core/data_adapters/getFeature
 import { firstValueFrom } from 'rxjs'
 import { toArray } from 'rxjs/operators'
 
-import { parseBedPEBuffer } from '../../../plugins/spreadsheet-view/src/SpreadsheetView/importAdapters/BedpeImport.ts'
-import corePlugins from './corePlugins.ts'
+import { parseBedPEBuffer } from '../../../../plugins/spreadsheet-view/src/SpreadsheetView/importAdapters/BedpeImport.ts'
+import corePlugins from '../corePlugins.ts'
 
 type Rec = Record<string, unknown>
 
@@ -16,7 +16,7 @@ type Source = { type: string; uri: string; [slot: string]: unknown } | Reader
 
 type Reader = () => Rec[]
 
-const repoRoot = path.resolve(__dirname, '../../..')
+const repoRoot = path.resolve(__dirname, '../../../..')
 const bed = 'plugins/bed/src'
 const sniffles =
   'plugins/spreadsheet-view/src/SpreadsheetView/test_data/reads_lr_skbr3.fa_ngmlr-0.2.3_mapped.bam.sniffles1kb_auto_l8_s5_noalt.bedpe'
