@@ -69,8 +69,8 @@ supported.
 <!-- END GENERATED COLOR_TABLE alignments-pair-orientation -->
 
 Colored this way, an inversion is a green LL bundle and a navy RR bundle
-spanning the same stretch, with magenta split reads at the breakpoints, in a
-pileup that is otherwise grey.
+spanning the same stretch, with split reads at the breakpoints in paler tints of
+the same green and navy, in a pileup that is otherwise grey.
 
 <Figure caption="An inverted duplication in paired-end reads, with the SV call above and its INFO fields open." src="/img/inverted_duplication.png" />
 

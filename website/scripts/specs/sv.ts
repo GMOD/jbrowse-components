@@ -548,6 +548,7 @@ export const svSpecs: ScreenshotSpec[] = [
           coverage: {
             height: 120,
           },
+          junctions: { show: false },
         },
       ],
     }),
@@ -621,10 +622,10 @@ export const svSpecs: ScreenshotSpec[] = [
         type: 'text',
         // In off the track's left edge, so the app frame does not clip the
         // border.
-        anchor: { ...INVDUP_PILEUP, dx: 50, dy: 360 },
+        anchor: { ...INVDUP_PILEUP, dx: 50, dy: 440 },
         // LL/RR are the palette's own labels (colorPairLL / colorPairRR);
-        // magenta is colorSplitReadInversion.
-        text: 'INVdup\n\n• Green = LL pair: both mates on the forward strand\n• Navy = RR pair: both mates on the reverse strand\n• Magenta = split read: SA segment on the opposite strand',
+        // a split read takes the pale tint of its pair's color (ADR-294).
+        text: 'INVdup\n\n• Green = LL pair: both mates on the forward strand\n• Navy = RR pair: both mates on the reverse strand\n• Pale green or blue = a split read in an LL or RR pair',
         fontSize: 24,
         maxWidth: 920,
       },
@@ -814,7 +815,7 @@ export const svSpecs: ScreenshotSpec[] = [
               coverage: { height: 70 },
               // Tall enough for the "Not split" section's reads, not just its
               // coverage lane.
-              height: 800,
+              height: 860,
               legend: { show: true },
               // `facet: 'split'` works in chain mode because split defines a
               // chain key.
@@ -830,7 +831,7 @@ export const svSpecs: ScreenshotSpec[] = [
     // would show the same picture.
     viewportWidth: 1400,
     // Holds the whole grouped track, the "Not split" reads included.
-    viewportHeight: 1146,
+    viewportHeight: 1206,
     tooltip: 'hide',
     actions: [PARK_CURSOR],
     // The section pills anchor on the divider labels with `alignX: 'right'`;
