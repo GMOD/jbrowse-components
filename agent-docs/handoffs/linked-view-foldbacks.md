@@ -3,8 +3,8 @@ name: linked-view-foldbacks
 description:
   "Long-read SVs drawn straight from a BAM: band names, own-strand colours,
   split-from-SA-tag colour, the count-label layout and two rows for a foldback
-  are landed; the figure reshoot and the ggjbrowse gallery's JBrowse halves are
-  what is left of that round, and two wider fixes wait on a spike and a call."
+  are landed; the figure reshoot is left, and two wider fixes wait on a spike
+  and a call."
 ---
 
 # Long-read SVs in the alignments track

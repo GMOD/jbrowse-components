@@ -1,6 +1,6 @@
 ---
 name: the-coverage-bar-counts-secondary-alignments-without-marking-them
-description: The pileup now tints secondary alignments and stacks them below, but the coverage bar still counts them unmarked; in one HG002 ONT repeat it reads 800 where primary and supplementary reads give 260. Mark their share with a cap that reuses the bar pass, add a Group by dimension, or leave the hover to say it?
+description: The pileup tints secondary alignments and stacks them below, but the coverage bar still counts them unmarked (800 against 260 in one HG002 ONT repeat). Mark their share with a cap, add a Group by dimension, or leave it to the hover?
 ---
 
 # The coverage bar counts secondary alignments without marking them

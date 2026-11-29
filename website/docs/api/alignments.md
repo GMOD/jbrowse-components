@@ -265,6 +265,7 @@ function alignmentTables(
     depth: number[]
     forward: number[]
     reverse: number[]
+    secondary: number[]
     color: string[]
   } & { section: string[]; region: number[] }
   alleleCoverage: {
