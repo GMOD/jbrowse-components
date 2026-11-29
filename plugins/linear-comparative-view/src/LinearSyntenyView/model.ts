@@ -467,7 +467,7 @@ export default function stateModelFactory(pluginManager: PluginManager) {
        */
       get hiddenFeatureCount() {
         return this.allSyntenyDisplays.reduce(
-          (sum, d) => sum + d.hiddenFeatureIds.length,
+          (sum, d) => sum + d.hiddenFeatureKeys.length,
           0,
         )
       },

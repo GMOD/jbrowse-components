@@ -83,7 +83,7 @@ const SyntenyContextMenu = observer(function SyntenyContextMenu({
           label: 'Hide this feature',
           icon: VisibilityOffIcon,
           onClick: () => {
-            model.hideFeature(feature.id)
+            model.hideFeature(feature)
           },
         },
       ]}

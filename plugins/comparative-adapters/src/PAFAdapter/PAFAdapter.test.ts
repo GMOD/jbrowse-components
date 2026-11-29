@@ -138,8 +138,8 @@ test('the two ends of a self-alignment carry distinct syntenyIds', async () => {
   ])
 })
 
-// A session's hiddenFeatureIds name features by id, so the id stays the row's
-// while the syntenyId splits per end
+// A held click names its ribbon by feature id across a refetch, so the id stays
+// the row's while the syntenyId splits per end
 test("a PAF row's feature id is its row index, whichever end is served", async () => {
   const path = join(mkdtempSync(join(tmpdir(), 'paf-ids-')), 'in.paf')
   writeFileSync(

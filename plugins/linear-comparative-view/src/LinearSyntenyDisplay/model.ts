@@ -41,12 +41,14 @@ import {
 } from './components/util.ts'
 import { culledRibbonMateData } from './culledRibbonMates.ts'
 import { computeSyntenyColors } from './syntenyColors.ts'
+import { featuresMatchingKeys, syntenyRecordKey } from './syntenyRecordKey.ts'
 
 import type { SyntenyGeometry } from '../LinearSyntenyRPC/buildSyntenyGeometry.ts'
 import type { FetchedOffscreenMates } from '../LinearSyntenyRPC/collectOffscreenMates.ts'
 import type { ParentViewDuck } from '../LinearSyntenyViewHelper/parentViewDuck.ts'
 import type { ClickCoord } from './components/util.ts'
 import type { LinearSyntenyDisplayConfigSchema } from './configSchemaF.ts'
+import type { SyntenyRecordKey } from './syntenyRecordKey.ts'
 import type {
   SyntenyCell,
   SyntenyPickWithin,
@@ -222,8 +224,15 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
         configuration: ConfigurationReference(configSchema),
         /**
          * #property
+         * The records "Hide this feature" took out, each named by what it
+         * states (`SyntenyRecordKey`) rather than by the adapter's feature id.
+         * Every rendered piece of a matching record is hidden, so unnamed
+         * records sharing both loci and a strand hide together.
          */
-        hiddenFeatureIds: types.stripDefault(types.array(types.string), []),
+        hiddenFeatureKeys: types.stripDefault(
+          types.array(types.frozen<SyntenyRecordKey>()),
+          [],
+        ),
       }),
     )
     .volatile(() => ({
@@ -299,11 +308,9 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
       /**
        * #action
        */
-      hideFeature(featureId: string) {
-        if (!self.hiddenFeatureIds.includes(featureId)) {
-          self.hiddenFeatureIds.push(featureId)
-        }
-        if (self.clickedFeatureUniqueId === featureId) {
+      hideFeature(feature: FeatPos) {
+        self.hiddenFeatureKeys.push(syntenyRecordKey(feature))
+        if (self.clickedFeatureUniqueId === feature.id) {
           self.clickedFeatureUniqueId = undefined
         }
       },
@@ -311,7 +318,7 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
        * #action
        */
       showAllHidden() {
-        self.hiddenFeatureIds.clear()
+        self.hiddenFeatureKeys.clear()
       },
       /**
        * #action
@@ -396,7 +403,7 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
               featureData,
               this.view.predicates.length > 0 ||
                 this.view.opacityField !== undefined ||
-                self.hiddenFeatureIds.length > 0
+                self.hiddenFeatureKeys.length > 0
                 ? this.computedColors
                 : undefined,
             )
@@ -631,16 +638,7 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
        * #getter
        */
       get hiddenFeatureIdx(): ReadonlySet<number> {
-        const out = new Set<number>()
-        const ids = new Set(self.hiddenFeatureIds)
-        if (ids.size > 0) {
-          self.featureData?.featureIds.forEach((id, f) => {
-            if (ids.has(id)) {
-              out.add(f)
-            }
-          })
-        }
-        return out
+        return featuresMatchingKeys(self.featureData, self.hiddenFeatureKeys)
       },
       /**
        * #getter
