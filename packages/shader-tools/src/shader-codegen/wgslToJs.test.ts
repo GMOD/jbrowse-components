@@ -521,6 +521,22 @@ describe('a float converted to an integer', () => {
     expect(g(Number.NaN)).toBe(0)
   })
 
+  test('i32 of sign() is a plain truncation, since sign() is already in range', () => {
+    const out = emit(`fn s_0( x_0 : f32) -> i32 { return i32(sign(x_0)); }`, [
+      's',
+    ])
+    expect(out).not.toContain('_i32')
+    const s = evaluate(out, 's')
+    expect([-3, 2.5, 0, Number.NaN].map(x => s(x))).toEqual([-1, 1, 0, 0])
+  })
+
+  test('u32 of sign() still clamps', () => {
+    const out = emit(`fn s_0( x_0 : f32) -> u32 { return u32(sign(x_0)); }`, [
+      's',
+    ])
+    expect(evaluate(out, 's')(-3)).toBe(0)
+  })
+
   test('an integer argument still wraps, as WGSL does', () => {
     const out = emit(`fn h_0( x_0 : i32) -> u32 { return u32(x_0); }`, ['h'])
     expect(out).not.toContain('_u32')

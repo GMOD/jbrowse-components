@@ -9,10 +9,6 @@ function _clamp(x: number, lo: number, hi: number) {
   return _min(_max(x, lo), hi)
 }
 
-function _i32(x: number) {
-  return Math.min(Math.max(x, -0x80000000), 0x7fffffff) | 0
-}
-
 function _max(a: number, b: number) {
   return b > a || Number.isNaN(a) ? b : a
 }
@@ -44,7 +40,7 @@ function log1pf(x: number): number {
 }
 
 function symlogTransform(x: number, c: number): number {
-  return ((_i32(Math.sign(x))) * log1pf(Math.abs((x / c))))
+  return ((((Math.sign(x)) | 0)) * log1pf(Math.abs((x / c))))
 }
 
 function normalizeScoreUnclamped(score: number, domainMin: number, domainMax: number, scaleType: number, symlogConstant: number): number {

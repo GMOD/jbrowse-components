@@ -9,10 +9,6 @@ function _clamp(x: number, lo: number, hi: number) {
   return _min(_max(x, lo), hi)
 }
 
-function _i32(x: number) {
-  return Math.min(Math.max(x, -0x80000000), 0x7fffffff) | 0
-}
-
 function _max(a: number, b: number) {
   return b > a || Number.isNaN(a) ? b : a
 }
@@ -74,11 +70,11 @@ export function ellipseHullPoint(cosA: number, sinA: number, cosHalf: number, si
     }
     if (acrossX) {
       let _t1 = (ry * ry)
-      return [(((_i32(Math.sign(cosA))) * Math.sqrt((_max((_t1 - (d * d)), 0.0) * _max(((rx * rx) - _t1), 0.0)))) / _max(ry, 9.99999997475242708e-07)), 0.0]
+      return [(((((Math.sign(cosA)) | 0)) * Math.sqrt((_max((_t1 - (d * d)), 0.0) * _max(((rx * rx) - _t1), 0.0)))) / _max(ry, 9.99999997475242708e-07)), 0.0]
     }
     if (acrossY) {
       let _t2 = (rx * rx)
-      return [0.0, (((_i32(Math.sign(sinA))) * Math.sqrt((_max((_t2 - (d * d)), 0.0) * _max(((ry * ry) - _t2), 0.0)))) / _max(rx, 9.99999997475242708e-07))]
+      return [0.0, (((((Math.sign(sinA)) | 0)) * Math.sqrt((_max((_t2 - (d * d)), 0.0) * _max(((ry * ry) - _t2), 0.0)))) / _max(rx, 9.99999997475242708e-07))]
     }
     let k = (d / _max(glen, 9.99999997475242708e-07))
     return [(px - (gx * k)), (py - (gy * k))]
@@ -122,7 +118,7 @@ export function farDomeHullPoint(u: number, stepU: number, rxPx: number, ryPx: n
   let _t2 = (2.0 * rxPx)
   let ny = ((_t2 * _t1) * Math.sqrt((1.0 - (_t1 * _t1))))
   let _t3 = _max(((nx * nx) + (ny * ny)), 9.99999968265522539e-21)
-  let reach = (padPx + (((((_i32(Math.sign(padPx))) * 0.5) * rxPx) * stepU) * stepU))
+  let reach = (padPx + (((((((Math.sign(padPx)) | 0)) * 0.5) * rxPx) * stepU) * stepU))
   let _t4 = Math.sqrt(_t3)
   let along = (reach / _t4)
   let d = ((_t2 * u) * u)

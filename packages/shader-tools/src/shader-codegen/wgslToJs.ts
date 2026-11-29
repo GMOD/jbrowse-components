@@ -1175,6 +1175,12 @@ class Emitter {
         : undefined
   }
 
+  // sign() is -1, 0, 1 or NaN, which `| 0` already takes to 0
+  private isI32OfSign(e: Expr & { k: 'call' }) {
+    const arg = e.args[0]
+    return e.name === 'i32' && arg?.k === 'call' && arg.name === 'sign'
+  }
+
   expr(e: Expr): string {
     switch (e.k) {
       case 'num': {
@@ -1299,7 +1305,7 @@ class Emitter {
       return `(${a[0]})`
     }
     if (name === 'i32' || name === 'u32') {
-      if (this.typeOf(e.args[0]!) === 'f32') {
+      if (this.typeOf(e.args[0]!) === 'f32' && !this.isI32OfSign(e)) {
         this.usedHelpers.add(`_${name}`)
         return `_${name}(${a[0]})`
       }
