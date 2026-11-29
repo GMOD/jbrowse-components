@@ -151,6 +151,24 @@ test('"1234" anchored at x 2 stays on the canvas, its neighbour pushed clear', (
   expect(overprintingPairs(placed)).toEqual([])
 })
 
+test('a count under a chip row at its level stands just right of the row; one at another level, or past its reach, is left alone or dropped', () => {
+  const chips = [{ right: 107, top: 30, bottom: 46 }]
+  const placed = layOutJunctionCounts(
+    [
+      label('under', 93, 2),
+      label('below', 93, 7, { y: 60 }),
+      label('far', 20, 3, { y: 35, halfWidth: 5 }),
+    ],
+    CANVAS,
+    [],
+    chips,
+  )
+  expect(placed).toEqual([
+    { key: 'under', x: 107 + width(2) / 2, y: 40, count: 2 },
+    { key: 'below', x: 93, y: 60, count: 7 },
+  ])
+})
+
 test('two counts 1px apart are set the gap apart, both marked', () => {
   const placed = lay([
     label('a', 100, 33),
@@ -324,7 +342,7 @@ test('the order the anchors come in changes nothing', () => {
   )
 })
 
-test('for random sets over one to four regions, some saturated, no placed counts overprint, each stays inside its region and its reach, and a set with nothing to move comes back unchanged', () => {
+test('for random sets over one to four regions, some saturated, half under a chip row, no placed counts overprint, each stays inside its region and its reach and off the chips, and a set with nothing to move comes back unchanged', () => {
   const random = seededRandom(20261129)
   const pick = (n: number) => Math.floor(random() * n)
   let untouched = 0
@@ -359,8 +377,21 @@ test('for random sets over one to four regions, some saturated, no placed counts
           },
         ),
     )
-    const placed = layOutJunctionCounts(anchors, canvasWidth, regions)
+    const chipTop = [0, 10, 25][pick(3)]!
+    const keepouts =
+      trial % 2 === 0
+        ? [{ right: random() * 150, top: chipTop, bottom: chipTop + 16 }]
+        : []
+    const underChips = (l: { x: number; y: number; count: number }) =>
+      keepouts.some(
+        k =>
+          l.y + JUNCTION_LABEL_FONT_SIZE / 2 > k.top &&
+          l.y - JUNCTION_LABEL_FONT_SIZE / 2 < k.bottom &&
+          l.x - width(l.count) / 2 < k.right - 1e-9,
+      )
+    const placed = layOutJunctionCounts(anchors, canvasWidth, regions, keepouts)
     expect(overprintingPairs(placed)).toEqual([])
+    expect(placed.filter(underChips)).toEqual([])
     for (const l of placed) {
       const anchorX = anchors.find(a => a.key === l.key)!.x
       expect(inside(l.x, l.count, anchorX)).toBe(true)
@@ -369,7 +400,7 @@ test('for random sets over one to four regions, some saturated, no placed counts
       )
     }
     if (
-      anchors.every(a => inside(a.x, a.count)) &&
+      anchors.every(a => inside(a.x, a.count) && !underChips(a)) &&
       overprintingPairs(anchors).length === 0
     ) {
       untouched++

@@ -47,7 +47,10 @@ import { colorForField } from '@jbrowse/display-kit/colorConfigSchema'
 import { onDisplayedRegionsChange } from '@jbrowse/display-kit/displayAutoruns'
 import { fetchEachRegion } from '@jbrowse/display-kit/fetchEachRegion'
 import { groupByPlotOf } from '@jbrowse/display-kit/groupByMenu'
-import { bandChipRowWidth } from '@jbrowse/display-kit/groupLabelStyle'
+import {
+  GROUP_LABEL_HEIGHT,
+  bandChipRowWidth,
+} from '@jbrowse/display-kit/groupLabelStyle'
 import { keyWindowsOf } from '@jbrowse/display-kit/keyWindows'
 import {
   editPlotMenuItems,
@@ -82,7 +85,7 @@ import {
   readPaletteViews,
 } from './alignmentsColorViews.ts'
 import { sortOf } from './alignmentsSortConfigSchema.ts'
-import { bandChipLabel } from './bandChips.ts'
+import { bandChipLabel, bandChipRowsOnScreen } from './bandChips.ts'
 import {
   bandStackViews,
   dragStripHeight,
@@ -1087,6 +1090,33 @@ function stateModelFactory(
 
         /**
          * #getter
+         * The band chip rows drawn on screen (`bandChipRowsOnScreen`).
+         */
+        get bandChipRowsOnScreen() {
+          return bandChipsShown(self)
+            ? bandChipRowsOnScreen(
+                self.bandChips.rows,
+                self.scrollModel,
+                self.showsGroupLabels,
+                self.readConnectionsMark,
+              )
+            : []
+        },
+
+        /**
+         * #getter
+         * The boxes the junction counts keep clear of: each band chip row.
+         */
+        get junctionCountKeepouts() {
+          return this.bandChipRowsOnScreen.map(({ top, right }) => ({
+            right,
+            top,
+            bottom: top + GROUP_LABEL_HEIGHT,
+          }))
+        },
+
+        /**
+         * #getter
          * The junction read counts, each at its arc's apex (`junctionLabels`).
          * The one part of junctions that reads the pan, and only while the
          * labels are shown; the same empty array otherwise, so the overlay's
@@ -1097,6 +1127,7 @@ function stateModelFactory(
             ? junctionLabels(
                 this.renderState,
                 self.themed.sourceSections.map(sec => sec.junctionFeeds),
+                this.junctionCountKeepouts,
               )
             : NO_JUNCTION_LABELS
         },

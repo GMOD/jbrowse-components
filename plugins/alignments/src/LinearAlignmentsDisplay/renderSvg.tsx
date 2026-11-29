@@ -14,6 +14,7 @@ import { CUT_CAPTION_LINE_PX } from './exportPileupCut.ts'
 import { drawAlignmentsToCtx } from './renderers/Canvas2DAlignmentsRenderer.ts'
 import { junctionLabels } from './renderers/junctionMarks.ts'
 
+import type { Keepout } from '../features/junctions/labelLayout.ts'
 import type { ColorPalette } from '../shaders/colors.ts'
 import type { VisibleLabel } from './components/computeVisibleLabels.ts'
 import type { ScrollModel } from './components/sectionScreen.ts'
@@ -46,6 +47,7 @@ interface AlignmentsSvgModel extends LgvSvgExportable {
   renderState: DisplayRenderState
   visibleLabels: VisibleLabel[]
   showJunctionLabels: boolean
+  junctionCountKeepouts: readonly Keepout[]
   showsGroupLabels: boolean
   groupChipLabel: (label: string) => string
 }
@@ -108,6 +110,7 @@ function AlignmentsSvgBody({
     ? junctionLabels(
         state,
         sections.map(sec => sec.junctionFeeds),
+        model.junctionCountKeepouts,
       )
     : []
   const cut = model.svgPileupCut

@@ -1,7 +1,14 @@
+import {
+  GROUP_LABEL_HEIGHT,
+  bandChipRowWidth,
+} from '@jbrowse/display-kit/groupLabelStyle'
+
 import { JUNCTION_LEGEND_TITLE } from '../shared/legendUtils.ts'
+import { bandScreenTop } from './components/sectionScreen.ts'
 import { READ_CONNECTIONS_MARK_LABELS } from './constants.ts'
 import { coverageBandTop } from './sectionLayout.ts'
 
+import type { ScrollModel } from './components/sectionScreen.ts'
 import type { ReadConnectionsMark } from './constants.ts'
 import type { Section } from './sectionLayout.ts'
 
@@ -119,4 +126,33 @@ export function bandChipLabel(key: BandChipKey, mark: ReadConnectionsMark) {
       : key === 'pileup'
         ? 'Pileup'
         : READ_CONNECTIONS_MARK_LABELS[mark]
+}
+
+/**
+ * The chip rows drawn on screen, each with its screen top and the px it takes
+ * from the content edge. Under section chips, a row scrolling under the
+ * topmost one, which pins to the canvas top, is not drawn, nor is one past
+ * the canvas bottom.
+ */
+export function bandChipRowsOnScreen(
+  rows: readonly BandChipRow[],
+  scroll: ScrollModel,
+  underGroupChips: boolean,
+  mark: ReadConnectionsMark,
+) {
+  const minTop = underGroupChips ? GROUP_LABEL_HEIGHT + 1 : 0
+  return rows.flatMap(row => {
+    const top = bandScreenTop(row.top, scroll) + 1
+    return top < minTop || top + GROUP_LABEL_HEIGHT > scroll.canvasHeight
+      ? []
+      : [
+          {
+            row,
+            top,
+            right: bandChipRowWidth(
+              row.chips.map(key => bandChipLabel(key, mark)),
+            ),
+          },
+        ]
+  })
 }

@@ -54,6 +54,24 @@ export interface Span {
   right: number
 }
 
+/** A box at the canvas's left edge, in canvas px, that no count may cover: a band's chip row. */
+export interface Keepout {
+  right: number
+  top: number
+  bottom: number
+}
+
+function leftEdge(label: Label, span: Span, keepouts: readonly Keepout[]) {
+  const half = JUNCTION_LABEL_FONT_SIZE / 2
+  return keepouts.reduce(
+    (edge, k) =>
+      label.anchor.y + half > k.top && label.anchor.y - half < k.bottom
+        ? Math.max(edge, k.right)
+        : edge,
+    span.left,
+  )
+}
+
 function levelsMeet(a: Label, b: Label) {
   return Math.abs(a.anchor.y - b.anchor.y) < JUNCTION_LABEL_FONT_SIZE
 }
@@ -99,9 +117,9 @@ function withoutTwins(labels: Label[]) {
   return [...keptByCell.values()].flat().sort(byAnchor)
 }
 
-function fits(label: Label, span: Span) {
+function fits(label: Label, span: Span, keepouts: readonly Keepout[]) {
   return (
-    label.x >= span.left + label.width / 2 &&
+    label.x >= leftEdge(label, span, keepouts) + label.width / 2 &&
     Math.abs(label.x - label.anchor.x) <=
       JUNCTION_LABEL_REACH * (label.width + JUNCTION_LABEL_GAP_PX)
   )
@@ -111,12 +129,13 @@ function pack(
   labels: Label[],
   side: 1 | -1,
   span: Span,
+  keepouts: readonly Keepout[],
   pairs: [Label, Label][],
 ) {
-  const edge = side === 1 ? span.left : span.right
   const lead = (l: Label) => side * l.x + l.width / 2
   const set: Label[] = []
   for (const label of labels) {
+    const edge = side === 1 ? leftEdge(label, span, keepouts) : span.right
     label.x = side * Math.max(side * label.x, side * edge + label.width / 2)
     const blockers = set
       .filter(
@@ -135,7 +154,7 @@ function pack(
         pairs.push([q, label])
       }
     }
-    if (fits(label, span)) {
+    if (fits(label, span, keepouts)) {
       set.push(label)
     }
   }
@@ -175,8 +194,8 @@ export function nearestSpan(spans: readonly Span[], x: number) {
 /**
  * Sets apart count labels that would overprint, two counts on one level
  * closer than `JUNCTION_LABEL_GAP_PX` counting as overprinting. Each count
- * keeps to the displayed region its anchor is nearest, inside the canvas and
- * off the dividers. Of counts on one level in one color and class whose arcs'
+ * keeps to the displayed region its anchor is nearest, inside the canvas, off
+ * the dividers and right of any `keepouts` box its level meets. Of counts on one level in one color and class whose arcs'
  * apexes and half-spans lie within `JUNCTION_TWIN_PX` of each other, only the
  * heaviest shows. Going left to right by anchor, a count is pushed right just
  * clear of the counts before it on its level; one right-to-left pass then
@@ -189,6 +208,7 @@ export function layOutJunctionCounts(
   anchors: readonly JunctionCountAnchor[],
   canvasWidth: number,
   regions: readonly { leftPx?: number; rightPx?: number }[] = [],
+  keepouts: readonly Keepout[] = [],
 ): JunctionLabel[] {
   const spans = spansOf(canvasWidth, regions)
   const bySpan = spans.map((): Label[] => [])
@@ -203,11 +223,12 @@ export function layOutJunctionCounts(
   const shown = new Set(
     spans.flatMap((span, i) =>
       pack(
-        pack(withoutTwins(bySpan[i]!), 1, span, pairs).sort(
+        pack(withoutTwins(bySpan[i]!), 1, span, keepouts, pairs).sort(
           (a, b) => b.x - a.x,
         ),
         -1,
         span,
+        keepouts,
         pairs,
       ),
     ),

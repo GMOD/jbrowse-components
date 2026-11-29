@@ -24,7 +24,10 @@ import type {
   JunctionsBandFeed,
   JunctionSide,
 } from '../../features/junctions/bandFeed.ts'
-import type { JunctionCountAnchor } from '../../features/junctions/labelLayout.ts'
+import type {
+  JunctionCountAnchor,
+  Keepout,
+} from '../../features/junctions/labelLayout.ts'
 import type {
   DisplayRenderState,
   RenderState,
@@ -161,11 +164,12 @@ export const JUNCTION_HITS = { up: 'upHits', down: 'downHits' } as const
  * (`linkLabelAnchor`): the apex, or over the middle of the stretch in view for
  * a junction the view sits inside. An arc too narrow on screen for its count
  * gets none, nor does one with nothing on the canvas. Counts that would
- * overprint are set apart (`layOutJunctionCounts`).
+ * overprint are set apart, and kept off `keepouts` (`layOutJunctionCounts`).
  */
 export function junctionLabels(
   state: DisplayRenderState,
   sectionFeeds: readonly (ReadonlyMap<number, JunctionsBandFeed> | undefined)[],
+  keepouts: readonly Keepout[] = [],
 ) {
   const labels: JunctionCountAnchor[] = []
   state.sections.forEach((sec, s) => {
@@ -212,5 +216,10 @@ export function junctionLabels(
       }
     }
   })
-  return layOutJunctionCounts(labels, state.canvasWidth, state.linkRegions)
+  return layOutJunctionCounts(
+    labels,
+    state.canvasWidth,
+    state.linkRegions,
+    keepouts,
+  )
 }

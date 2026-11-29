@@ -1,6 +1,6 @@
 import { namesToBlock } from '@jbrowse/alignments-core'
 import { createJBrowseTheme } from '@jbrowse/core/ui'
-import { getSession } from '@jbrowse/core/util'
+import { getSession, measureText } from '@jbrowse/core/util'
 import {
   GROUP_LABEL_HEIGHT,
   GROUP_LABEL_INSET_X,
@@ -15,8 +15,10 @@ import {
   within,
 } from '@testing-library/react'
 
+import { JUNCTION_LABEL_FONT_SIZE } from '../../features/junctions/computeOverlay.ts'
 import { coverageBandTop } from '../sectionLayout.ts'
 import {
+  applyView,
   createTestAlignmentsDisplay,
   makeEmptyPileupData,
   oneReadWithMate,
@@ -269,4 +271,46 @@ test('a band chip scrolling under the pinned group chip is not drawn', () => {
   renderOverlays(display)
   expect(screen.getAllByTestId('group-label-chip')[0]!.style.top).toBe('1px')
   expect(screen.queryByTestId('band_chips_pileup')).toBeNull()
+})
+
+test('the count of an arc whose apex stands under the aggregate arcs chip is set just right of the chip row', () => {
+  const { display, view } = createTestAlignmentsDisplay()
+  view.setDisplayedRegions([
+    { refName: 'ctgA', start: 0, end: 50_000, assemblyName: 'volvox' },
+  ])
+  applyView(view, 10, 22_500 / 10 - 90)
+  display.setShowJunctions(true)
+  display.setJunctionsPlacement('above')
+  display.setShowJunctionLabels(true)
+  display.setRpcData(
+    0,
+    {
+      groups: [
+        {
+          key: '',
+          label: '',
+          data: {
+            ...makeEmptyPileupData(),
+            junctionX1: new Uint32Array([0]),
+            junctionX2: new Uint32Array([45_000]),
+            junctionFwd: new Uint32Array([0]),
+            junctionRev: new Uint32Array([0]),
+            junctionDonors: new Uint8Array([0]),
+            junctionAcceptors: new Uint8Array([0]),
+            junctionSplitClass: new Uint8Array([0]),
+            junctionCounts: new Uint32Array([20]),
+          },
+        },
+      ],
+    },
+    display.view.displayedRegions[0]!,
+  )
+  renderOverlays(display)
+  const chipTop = Number.parseFloat(
+    screen.getByTestId('band_chips_junctions').style.top,
+  )
+  const right = bandChipRowWidth(['Aggregate arcs'])
+  const [count] = display.junctionLabels
+  expect(Math.abs(count!.y - chipTop)).toBeLessThan(GROUP_LABEL_HEIGHT)
+  expect(count!.x).toBe(right + measureText(20, JUNCTION_LABEL_FONT_SIZE) / 2)
 })
