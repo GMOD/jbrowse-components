@@ -250,17 +250,6 @@ const ROW_HEIGHT = 12
 // What the first line leaves free for the close button.
 const CLOSE_CLEARANCE = 13
 
-// The spec itself lives in core beside SvgColorLegend, so the export legends can
-// flatten the very value this component renders (see legendEntries). Re-exported
-// here because every display already imports it from this plugin.
-export type {
-  LegendGradient,
-  LegendItem,
-  LegendSection,
-  LegendSpec,
-  LegendSwatch,
-} from '@jbrowse/core/ui/legendSpec'
-
 // A ramp row: the caption, the bar and the domain ends.
 const GradientRow = observer(function GradientRow({
   label,

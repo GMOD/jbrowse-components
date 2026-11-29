@@ -3,7 +3,7 @@ import { fireEvent, render, within } from '@testing-library/react'
 import FloatingLegend from './FloatingLegend.tsx'
 import { TrackOverlaySlot } from './trackOverlay/TrackOverlaySlot.tsx'
 
-import type { LegendItem } from './FloatingLegend.tsx'
+import type { LegendItem } from '@jbrowse/core/ui/legendSpec'
 
 function items(n: number): LegendItem[] {
   return Array.from({ length: n }, (_, i) => ({

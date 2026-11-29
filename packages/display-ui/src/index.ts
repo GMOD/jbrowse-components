@@ -49,16 +49,16 @@ export type {
 } from './trackControl/types.ts'
 
 // The one floating legend every display that has colors to explain renders.
-// Here rather than in the LGV plugin because six plugins render it, it reaches
-// no UI toolkit, and it is chrome by the definition this package uses — a thing
-// a display draws that is not its data. `@jbrowse/plugin-linear-genome-view`
-// re-exports it, so its published name is unchanged.
+// Here rather than in the LGV plugin because it reaches no UI toolkit, and it
+// is chrome by the definition this package uses — a thing a display draws that
+// is not its data. `@jbrowse/plugin-linear-genome-view` re-exports it, so its
+// published name is unchanged.
 export { default as FloatingLegend } from './FloatingLegend.tsx'
 export {
   FLOATING_LEGEND_RIGHT_PX,
   FLOATING_LEGEND_TOP_PX,
 } from './floatingLegendTop.ts'
-export type { LegendItem, LegendSection } from './FloatingLegend.tsx'
+export type { LegendItem, LegendSection } from '@jbrowse/core/ui/legendSpec'
 
 // One line of text floated over a display, and its `<text>` twin for an
 // export: the feature labels, the mark display's text marks and the

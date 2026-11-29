@@ -4,9 +4,9 @@ import { createContext } from 'react'
 // (PaddingBlocks: elided/boundary/region-separator blocks). A display's own
 // React tree — sealed inside a `contain:strict` sandbox that those masks paint
 // over — can `createPortal` floating chrome into this node to escape above the
-// masks, without the LGV knowing anything about that chrome. The multi-wiggle
-// color legend uses it so the separators don't bury it at whole-genome scale;
-// so do the tree sidebar's dendrogram panel and its per-sample row labels, which
+// masks, without the LGV knowing anything about that chrome. FloatingLegend
+// uses it so the separators don't bury a key at whole-genome scale; so do the
+// tree sidebar's dendrogram panel and its per-sample row labels, which
 // otherwise get striped by a separator bar at every region boundary.
 //
 // The node is the display's own box — same origin, same height — so chrome

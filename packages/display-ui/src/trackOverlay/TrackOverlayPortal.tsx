@@ -12,8 +12,7 @@ import { TrackOverlayContext } from './TrackOverlayContext.ts'
 // anything rendered inline there gets buried at whole-genome / multi-region
 // scale. Wrapping it here lifts it above the masks without the display knowing
 // how the LGV lays them out — the single reusable answer to that recurring
-// problem (previously re-solved per-display: the multi-wiggle color key,
-// FloatingLegend).
+// problem.
 //
 // The sandbox is `contain: strict`, and the obvious simplification — drop the
 // containment so chrome can just out-z-index the masks and none of this is
