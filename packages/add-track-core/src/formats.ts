@@ -480,15 +480,17 @@ export const formats: FormatEntry[] = [
   },
 ]
 
+const isUrl = (location: string) => /^[a-z][\w+.-]*:\/\//i.test(location)
+
 /**
  * The bare filename the format table matches against — the same thing
- * `@jbrowse/core`'s `getFileName` hands the guesser chain, so a path and a URL
- * with a presigned query string both reduce to what the regexes expect.
+ * `@jbrowse/core`'s `getFileName` hands the guesser chain: a URL loses its
+ * query string and fragment, slashes in a presigned signature included, and a
+ * local path keeps a `?` or `#`, which are legal in a filename.
  */
 export function fileNameOf(location: string) {
-  return (
-    location.replaceAll('\\', '/').split('/').at(-1)?.split(/[?#]/)[0] ?? ''
-  )
+  const path = isUrl(location) ? (location.split(/[?#]/, 1)[0] ?? '') : location
+  return path.replaceAll('\\', '/').split('/').at(-1) ?? ''
 }
 
 function matchesRegex(fileName: string, regex: RegExp | RegExp[]) {
