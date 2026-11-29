@@ -28,6 +28,17 @@ For a custom track/display, scaffold from a template and then follow
 [](/docs/developer_guides/plotting_features). Every code block in that guide is
 generated from the complete plugin in `example-plugins/score-example/`.
 
+The templates pin `@jbrowse/core` 4.x, which has no `@jbrowse/display-kit` or
+`@jbrowse/render-core`, so the imports in that guide do not resolve in a
+template as cloned. Until 5.0.0 ships, a v5 display plugin installs
+`@jbrowse/core`, `@jbrowse/display-kit` and `@jbrowse/render-core` from npm's
+`next` tag, and `@jbrowse/mobx-state-tree` at the range that `@jbrowse/core`
+release depends on:
+
+```bash
+pnpm add -D @jbrowse/core@next @jbrowse/display-kit@next @jbrowse/render-core@next
+```
+
 ## What's in a plugin
 
 A plugin is a class extending `Plugin`. `name` is the only required member; the
@@ -36,6 +47,13 @@ rest you implement as needed:
 - **`install()`** — registers pluggable elements against the `pluginManager`.
 - **`configure()`** — runs afterwards, typically to set up mobx autoruns over
   application state.
+- **The bundle, `install()` and `configure()` also run in each RPC worker**,
+  where `pluginManager.rootModel` is undefined and there is no `window` or
+  `document`. A bundle that reads the DOM at module scope fails the worker's
+  plugin load, and every RPC call fails with it. Guard main-thread work on
+  `pluginManager.rootModel`, as the
+  [no-build plugin's menu item](/docs/developer_guides/no_build_plugin#adding-a-global-menu-item)
+  does.
 - **`version`** — what the plugin store shows beside the name.
 
 The element-specific guides walk through each type:
