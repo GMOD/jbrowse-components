@@ -1701,3 +1701,46 @@ describe('connectorInWindows', () => {
     ).toBe(true)
   })
 })
+
+// A foldback: forward to 2000, then back over 1200–1900 on the reverse strand.
+describe('a foldback junction between two sub-rows of a stacked chain', () => {
+  const foldback = (ys: number[], chained: boolean) => {
+    const data = makeData({
+      names: ['fold', 'fold'],
+      ids: ['fold-primary', 'fold-supp'],
+      flags: [0, SAM_FLAG_SUPPLEMENTARY],
+      strands: [1, -1],
+      positions: [
+        [1000, 2000],
+        [1200, 1900],
+      ],
+      clipAtStart: [0, 1000],
+      ys,
+    })
+    return new Map([
+      [0, chained ? { ...data, readChainIndices: new Uint32Array(2) } : data],
+    ])
+  }
+  const arcOf = (ys: number[], chained: boolean) =>
+    drawnConnectors({
+      colors: PALETTE,
+      ...baseOpts,
+      displayedRegions: [{ refName: 'chr3' }],
+      pairs: enumerateConnectorPairs(foldback(ys, chained)),
+    })
+
+  it('turns at its first foot and runs along the row its read leaves empty', () => {
+    const [arc] = arcOf([1, 0], true)
+    expect(arc!.d).toBe('M 2000 17 C 2000 5 2000 5 1900 5')
+  })
+
+  it('still dips on one row', () => {
+    const [arc] = arcOf([0, 0], true)
+    expect(arc!.d).toMatch(/^M 2000 5 C /)
+  })
+
+  it('still curves between rows outside chain layout', () => {
+    const [arc] = arcOf([1, 0], false)
+    expect(arc!.d).toMatch(/^M 2000 17 C /)
+  })
+})

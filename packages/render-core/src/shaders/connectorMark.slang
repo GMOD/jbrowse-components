@@ -15,7 +15,7 @@
 //! targets: wgsl, glsl
 //! topology: triangle-strip
 //! coverage: analytic
-//! export-consts: CONNECTOR_CURVE_SEGMENTS, CONNECTOR_BOW, CONNECTOR_MAX_REACH_PX, CONNECTOR_APEX_RATIO, CONNECTOR_MAX_HANDLE_PX, CONNECTOR_MINUS_1, CONNECTOR_MINUS_2, CONNECTOR_LEADING_2, CONNECTOR_STRAIGHT, CONNECTOR_ARROW
+//! export-consts: CONNECTOR_CURVE_SEGMENTS, CONNECTOR_BOW, CONNECTOR_MAX_REACH_PX, CONNECTOR_APEX_RATIO, CONNECTOR_MAX_HANDLE_PX, CONNECTOR_MINUS_1, CONNECTOR_MINUS_2, CONNECTOR_LEADING_2, CONNECTOR_STRAIGHT, CONNECTOR_ARROW, CONNECTOR_RUN_FIRST, CONNECTOR_RUN_LAST
 //! js-export: connectorBudgetPx, connectorHandlePx, connectorLiftPx, connectorTangent, connectorArrowFits
 
 import antialias;
@@ -59,6 +59,10 @@ public static const uint CONNECTOR_MINUS_2 = 2u;
 public static const uint CONNECTOR_LEADING_2 = 4u;
 public static const uint CONNECTOR_STRAIGHT = 8u;
 public static const uint CONNECTOR_ARROW = 16u;
+// An elbow: a run along the first end's row then a turn onto the second's, or
+// a turn first and a run along the second end's row.
+public static const uint CONNECTOR_RUN_FIRST = 32u;
+public static const uint CONNECTOR_RUN_LAST = 64u;
 
 struct ConnectorInstance {
   uint  x        : ATTR0;
@@ -169,6 +173,12 @@ Cubic placeCubic(ConnectorInstance inst, float4 entry2) {
   if ((inst.bits & CONNECTOR_STRAIGHT) != 0u) {
     c.p1 = c.p0;
     c.p2 = c.p3;
+    return c;
+  }
+  if ((inst.bits & (CONNECTOR_RUN_FIRST | CONNECTOR_RUN_LAST)) != 0u) {
+    c.p1 = (inst.bits & CONNECTOR_RUN_FIRST) != 0u ? float2(c.p3.x, c.p0.y)
+                                                   : float2(c.p0.x, c.p3.y);
+    c.p2 = c.p1;
     return c;
   }
   float2 d = c.p3 - c.p0;

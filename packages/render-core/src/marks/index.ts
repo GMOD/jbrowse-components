@@ -35,6 +35,8 @@ export {
   CONNECTOR_MAX_REACH_PX,
   CONNECTOR_MINUS_1,
   CONNECTOR_MINUS_2,
+  CONNECTOR_RUN_FIRST,
+  CONNECTOR_RUN_LAST,
   CONNECTOR_STRAIGHT,
 } from '../shaders/connectorMark.consts.generated.ts'
 export { ellipseNearest } from './ellipseDistance.ts'

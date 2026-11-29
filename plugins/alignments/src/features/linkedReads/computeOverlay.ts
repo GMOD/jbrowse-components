@@ -1,6 +1,7 @@
 import { readNameAt, spanOf } from '@jbrowse/alignments-core'
 import { discordantDipPx } from '@jbrowse/sv-core'
 
+import { isChainData } from '../../RenderAlignmentDataRPC/types.ts'
 import { arcSlotCategory } from '../../shaders/palettes.ts'
 // The palette-index rule, generated from alignmentsUniforms.slang (adr-051).
 import { linkedReadColorSlot } from '../../shaders/slang/alignmentsUniforms.js.generated.ts'
@@ -209,8 +210,8 @@ function screenStrand(strand: number, reversed: boolean | undefined) {
 function crossesOwnAlignment(
   { e1, e2, c, segments }: LinkedPair,
   displayedRegions: readonly DisplayedRegion[],
+  row = e1.data.readYs[e1.readIdx],
 ) {
-  const row = e1.data.readYs[e1.readIdx]
   const a = screenOrder(displayedRegions, e1.displayedRegionIndex, c.bp1)
   const b = screenOrder(displayedRegions, e2.displayedRegionIndex, c.bp2)
   const lo = Math.min(a, b)
@@ -240,7 +241,8 @@ function crossesOwnAlignment(
 // (`isGpuLinkedReadLine`), so only its color sets it apart.
 // A split junction is judged by the way its two segments point on screen,
 // so an inverted fusion viewed with one partner's region flipped reads
-// straight across the seam.
+// straight across the seam. Between two sub-rows of one stacked chain it is a
+// straight line from foot to foot, so it stays inside the molecule's block.
 export function connectorShape(
   pair: LinkedPair,
   r1: DisplayedRegion,
@@ -256,12 +258,15 @@ export function connectorShape(
   // A read that maps back over itself dips under its own row like any other
   // unusual connection, by a set depth (`loopDipPx`).
   const loop = c.mapsBack && sameRow
+  const acrossSubRows = !sameRow && c.isSplit && isChainData(e1.data)
   const plain =
+    acrossSubRows ||
     loop ||
     (facesOneWay && !(sameRow && crossesOwnAlignment(pair, displayedRegions)))
   return {
     loop,
     straight: plain && !loop,
+    elbow: acrossSubRows ? stepElbow(pair, displayedRegions) : undefined,
     // The endpoint bps, not their screen xs, so one event holds its depth
     // while the reader zooms; no span at all for an interchromosomal pair.
     // Undefined for a plain connection, which is a line or a loop.
@@ -272,6 +277,20 @@ export function connectorShape(
           r1.refName === r2.refName ? Math.abs(c.bp2 - c.bp1) : undefined,
         ),
   }
+}
+
+// A step between sub-rows runs along whichever of its two rows the read leaves
+// empty between its ends, so it crosses none of its own alignments.
+function stepElbow(
+  pair: LinkedPair,
+  displayedRegions: readonly DisplayedRegion[],
+) {
+  const { e2 } = pair
+  return !crossesOwnAlignment(pair, displayedRegions)
+    ? 'runFirst'
+    : !crossesOwnAlignment(pair, displayedRegions, e2.data.readYs[e2.readIdx])
+      ? 'runLast'
+      : undefined
 }
 
 // How far a maps-back loop dips under its row: four rows, so it clears the

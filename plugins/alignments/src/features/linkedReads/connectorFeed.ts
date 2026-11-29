@@ -9,6 +9,8 @@ import {
   CONNECTOR_LEADING_2,
   CONNECTOR_MINUS_1,
   CONNECTOR_MINUS_2,
+  CONNECTOR_RUN_FIRST,
+  CONNECTOR_RUN_LAST,
   CONNECTOR_STRAIGHT,
 } from '@jbrowse/render-core/shaders/connectorMarkConsts'
 import { THROUGH_HIDDEN_LABEL } from '@jbrowse/sv-core'
@@ -175,7 +177,7 @@ export function connectorInstance(
   const ends = connectorEnds(pair, displayedRegions)
   if (r1 && r2 && ends) {
     const { region, x, x2Region, x2 } = ends
-    const { straight, loop, dipPx } = connectorShape(
+    const { straight, loop, dipPx, elbow } = connectorShape(
       pair,
       r1,
       r2,
@@ -200,7 +202,9 @@ export function connectorInstance(
         (c.s1 < 0 ? CONNECTOR_MINUS_1 : 0) |
         (c.s2 < 0 ? CONNECTOR_MINUS_2 : 0) |
         (c.isSplit ? CONNECTOR_LEADING_2 : 0) |
-        (straight ? CONNECTOR_STRAIGHT : 0) |
+        (straight && !elbow ? CONNECTOR_STRAIGHT : 0) |
+        (elbow === 'runFirst' ? CONNECTOR_RUN_FIRST : 0) |
+        (elbow === 'runLast' ? CONNECTOR_RUN_LAST : 0) |
         (loop && arrows ? CONNECTOR_ARROW : 0),
     }
   }
