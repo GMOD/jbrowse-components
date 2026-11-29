@@ -1,0 +1,105 @@
+// A hidden alignment is saved as what the record states, so a session reloaded
+// over a file whose rows were re-sorted still hides the same block. The PAF
+// adapter's feature id is the row index, and the id-keyed version this
+// replaced hid whichever block moved into the saved row.
+import { getEnv } from '@jbrowse/core/util'
+import { getSnapshot } from '@jbrowse/mobx-state-tree'
+import { createTestSession } from '@jbrowse/web/testUtils'
+import { when } from 'mobx'
+
+import { getFeatureAtIndex } from './model.ts'
+
+import type { LinearSyntenyViewModel } from '../LinearSyntenyView/model.ts'
+import type { LinearSyntenyDisplayModel } from './model.ts'
+
+jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
+
+const kept =
+  'ctgA\t16000\t1000\t2000\t+\tctgA\t16000\t3000\t4000\t1000\t1000\t60'
+const hidden =
+  'ctgA\t16000\t5000\t6000\t-\tctgA\t16000\t8000\t9000\t1000\t1000\t60'
+
+beforeEach(() => {
+  fetchMock.mockResponse(req =>
+    Promise.resolve(
+      req.url.endsWith('swapped.paf')
+        ? `${hidden}\n${kept}\n`
+        : `${kept}\n${hidden}\n`,
+    ),
+  )
+})
+
+const assembly = (name: string) => ({
+  name,
+  sequence: {
+    type: 'ReferenceSequenceTrack',
+    trackId: `${name}_refseq`,
+    adapter: {
+      type: 'FromConfigSequenceAdapter',
+      features: [
+        {
+          refName: 'ctgA',
+          uniqueId: `${name}-ctgA`,
+          start: 0,
+          end: 16000,
+          seq: 'a'.repeat(16000),
+        },
+      ],
+    },
+  },
+})
+
+function sessionOver(uri: string) {
+  const session = createTestSession()
+  session.addAssemblyConf(assembly('volvox'))
+  session.addAssemblyConf(assembly('volvox2'))
+  session.addSessionTrackConf({
+    type: 'SyntenyTrack',
+    trackId: 'vol_synteny',
+    name: 'vol synteny',
+    assemblyNames: ['volvox', 'volvox2'],
+    adapter: {
+      type: 'PAFAdapter',
+      pafLocation: { uri, locationType: 'UriLocation' },
+      queryAssembly: 'volvox',
+      targetAssembly: 'volvox2',
+    },
+  })
+  return session
+}
+
+async function loadedDisplay(view: LinearSyntenyViewModel) {
+  view.setWidth(800)
+  await when(() => view.levels[0]?.tracks.length === 1, { timeout: 5000 })
+  const display = view.levels[0]!.tracks[0]!
+    .displays[0]! as LinearSyntenyDisplayModel
+  await when(() => display.numFeats === 2, { timeout: 10000 })
+  return display
+}
+
+function indexAtStart(display: LinearSyntenyDisplayModel, start: number) {
+  return [...display.featureData!.starts].indexOf(start)
+}
+
+test('a reloaded session hides the same block after the rows are re-sorted', async () => {
+  const before = sessionOver('rows.paf')
+  const view = (await before.launchView('LinearSyntenyView', {
+    views: [{ assembly: 'volvox' }, { assembly: 'volvox2' }],
+    tracks: ['vol_synteny'],
+  })) as LinearSyntenyViewModel
+  const display = await loadedDisplay(view)
+  const idx = indexAtStart(display, 5000)
+  const feature = getFeatureAtIndex(display.featureData!, idx)
+  display.hideFeature(feature)
+  expect([...display.hiddenFeatureIdx]).toEqual([idx])
+
+  const saved = getSnapshot(view)
+  const after = sessionOver('swapped.paf')
+  await getEnv(after).pluginManager.preloadSessionTypes({ views: [saved] })
+  const reloaded = await loadedDisplay(
+    after.addView('LinearSyntenyView', saved),
+  )
+  const moved = indexAtStart(reloaded, 5000)
+  expect(reloaded.featureData!.featureIds[moved]).not.toBe(feature.id)
+  expect([...reloaded.hiddenFeatureIdx]).toEqual([moved])
+}, 30000)

@@ -6,6 +6,7 @@ import corePlugins from '../corePlugins.ts'
 import sessionModelFactory from '../sessionModel/index.ts'
 import rootModelFactory from './rootModel.ts'
 
+import type { LinearSyntenyViewModel } from '@jbrowse/plugin-linear-comparative-view'
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 import type { LinearVariantDisplayModel } from '@jbrowse/plugin-variants'
 import type { LinearWiggleDisplayModel } from '@jbrowse/plugin-wiggle/LinearWiggleDisplay/stateModel'
@@ -709,4 +710,54 @@ test('a v4 reference sequence display keeps its hidden rows', async () => {
   expect(getConf(display, ['forward', 'show'])).toBe(true)
   expect(getConf(display, ['reverse', 'show'])).toBe(false)
   expect(getConf(display, ['translation', 'show'])).toBe(false)
+})
+
+// A v5 beta named hidden ribbons by the adapter's feature id, which a re-sorted
+// file hands to another record; those ids are dropped on load, not migrated
+test("a beta synteny display's hidden feature ids load as nothing hidden", async () => {
+  const { root, pluginManager } = setup()
+  const lgv = (id: string) => ({
+    id,
+    type: 'LinearGenomeView',
+    displayedRegions: [
+      { refName: 'ctgA', start: 0, end: 1000, assemblyName: 'volvox' },
+    ],
+  })
+  const snap = {
+    name: 'beta',
+    views: [
+      {
+        id: 'synteny',
+        type: 'LinearSyntenyView',
+        views: [lgv('top'), lgv('bottom')],
+        levels: [
+          {
+            type: 'LinearSyntenyViewHelper',
+            tracks: [
+              {
+                id: 't1',
+                type: 'SyntenyTrack',
+                configuration: 'paf',
+                displays: [
+                  {
+                    id: 'd1',
+                    type: 'LinearSyntenyDisplay',
+                    configuration: 'paf-LinearSyntenyDisplay',
+                    hiddenFeatureIds: ['0-q-volvox'],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  }
+  await pluginManager.preloadSessionTypes(snap)
+  root.setSession(snap)
+  const view = root.session!.views[0] as LinearSyntenyViewModel
+  const display = view.levels[0]!.tracks[0]!.displays[0]!
+  expect(display.type).toBe('LinearSyntenyDisplay')
+  expect(view.hiddenFeatureCount).toBe(0)
+  expect(getSnapshot(display)).not.toHaveProperty('hiddenFeatureIds')
 })
