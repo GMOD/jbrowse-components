@@ -1,6 +1,5 @@
 export {
   DEFAULT_PLINK_LD_HEADER,
-  parsePlinkLDHeader,
   parsePlinkLDLine,
   resolvePlinkLDHeader,
 } from './parsePlinkLD.ts'
