@@ -10,7 +10,10 @@ import { buildJunctionsBandFeeds } from './bandFeed.ts'
 import { JUNCTION_LABEL_FONT_SIZE } from './computeOverlay.ts'
 import { splitClassOf } from './junctionClass.ts'
 import { junctionKey } from './junctions.ts'
-import { layOutJunctionCounts } from './labelLayout.ts'
+import {
+  JUNCTION_LABEL_DIVIDER_CLEARANCE_PX,
+  layOutJunctionCounts,
+} from './labelLayout.ts'
 
 import type { JunctionClass, JunctionKind } from './junctionClass.ts'
 import type { JunctionCountAnchor, PlacedJunctionCount } from './labelLayout.ts'
@@ -214,8 +217,18 @@ test('HG008-T chr7:361,636: counts either side of the divider between two region
     TWO_REGIONS,
   )
   expect(placed).toEqual([
-    { key: 'rr', x: 698 - width(33) / 2, y: 40, count: 33 },
-    { key: 'll', x: 702 + width(54) / 2, y: 40, count: 54 },
+    {
+      key: 'rr',
+      x: 698 - JUNCTION_LABEL_DIVIDER_CLEARANCE_PX - width(33) / 2,
+      y: 40,
+      count: 33,
+    },
+    {
+      key: 'll',
+      x: 702 + JUNCTION_LABEL_DIVIDER_CLEARANCE_PX + width(54) / 2,
+      y: 40,
+      count: 54,
+    },
   ])
 })
 
@@ -232,7 +245,9 @@ test('a run against the divider stays on its side, and a region edge past the ca
   )
   expect(overprintingPairs(placed)).toEqual([])
   for (const l of placed.filter(p => p.key !== 'edge')) {
-    expect(l.x + width(l.count) / 2).toBeLessThanOrEqual(698)
+    expect(l.x + width(l.count) / 2).toBeLessThanOrEqual(
+      698 - JUNCTION_LABEL_DIVIDER_CLEARANCE_PX,
+    )
   }
   expect(xOf(placed, 'edge')).toBe(1)
 })

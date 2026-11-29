@@ -1,6 +1,9 @@
 import { measureText } from '@jbrowse/core/util'
 
-import { JUNCTION_LABEL_FONT_SIZE } from './computeOverlay.ts'
+import {
+  JUNCTION_LABEL_FONT_SIZE,
+  JUNCTION_LABEL_HALO_WIDTH,
+} from './computeOverlay.ts'
 
 import type { JunctionClass } from './junctionClass.ts'
 
@@ -28,6 +31,12 @@ export interface PlacedJunctionCount {
 
 /** Room left between two counts set side by side. */
 export const JUNCTION_LABEL_GAP_PX = JUNCTION_LABEL_FONT_SIZE / 2
+
+/**
+ * Room a count leaves at a displayed region's edge inside the canvas: the
+ * divider drawn there reaches a pixel into the region on either side.
+ */
+export const JUNCTION_LABEL_DIVIDER_CLEARANCE_PX = JUNCTION_LABEL_HALO_WIDTH
 
 interface Label {
   anchor: JunctionCountAnchor
@@ -207,7 +216,15 @@ function spansOf(
     rightPx !== undefined &&
     rightPx > 0 &&
     leftPx < canvasWidth
-      ? [{ left: Math.max(0, leftPx), right: Math.min(canvasWidth, rightPx) }]
+      ? [
+          {
+            left: leftPx > 0 ? leftPx + JUNCTION_LABEL_DIVIDER_CLEARANCE_PX : 0,
+            right:
+              rightPx < canvasWidth
+                ? rightPx - JUNCTION_LABEL_DIVIDER_CLEARANCE_PX
+                : canvasWidth,
+          },
+        ]
       : [],
   )
   return spans.length > 0 ? spans : [{ left: 0, right: canvasWidth }]
