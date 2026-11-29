@@ -92,7 +92,6 @@
     "@jbrowse/text-indexing-core": "workspace:^",
     "@mui/icons-material": "catalog:",
     "@mui/material": "catalog:",
-    "@mui/system": "^9.6.0",
     "electron-updater": "^6.8.11",
     "mobx": "catalog:",
     "mobx-react": "catalog:",

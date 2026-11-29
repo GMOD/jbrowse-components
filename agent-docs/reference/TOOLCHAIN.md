@@ -250,15 +250,21 @@ When one goes:
   removed link and a kept dep as a control; an empty first result means nothing unless
   the control is still linked.
 
-A dep with no textual mention in its package is still needed in four cases:
+`scripts/unusedDependencies.test.ts` flags an entry nothing shipped imports.
+It passes a peer a dependency asks for, and holds the declaration-emit cases
+below in `namedByDeclarations`. A dep with no textual mention in its package is
+still needed in five cases:
 
 - **`@mui/system` in `packages/core`**: `ReExports/MuiStylesReExports.ts`'s
   inferred type reaches into it, and with `declaration: true` the name must
   resolve off a direct dependency or tsc raises TS2883. Any `ReExports/*` file
   can do this, and only declaration emit shows it.
+- **`rxjs` in the adapter plugins**, and a workspace package whose model type
+  another names: `getFeatures`'s inferred `Observable` lands in the emitted
+  `.d.ts` as `import("rxjs")`.
 - **`mobx` in about 14 plugins**, supplied to the bundle as an external.
-- **`@emotion/react`, `@emotion/cache` and `@emotion/styled` in the embedded
-  products**: MUI's peers, supplied by the app.
+- **`@emotion/react` and `@emotion/styled` in the embedded products**: MUI's
+  optional peers, supplied by the app. `@emotion/cache` comes from core.
 - **`.astro` consumers** (`astro`, `@astrojs/react`, `react-dom` in the
   examples-sites), invisible to a `.ts`/`.tsx` scanner; likewise `react` under
   `jsx: react-jsx`, imported through `react/jsx-runtime`.
