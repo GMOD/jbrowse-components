@@ -133,6 +133,11 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
   `cancer_sv/derivative_inserts` and `derivative_synteny`, whose frames grew
   with a fold's second row. The per-figure comparison against the published
   copies, with pixel counts, is in `round5-figures/` (`cmp*.txt`, `diffs/`).
+- **Republished again after the fold order and the derived colour**:
+  `cancer_sv/derivative_inserts`, `derivative_synteny`,
+  `k562_fusion_inspector_reads`, `k562_bcr_abl_split` and
+  `inversion_long_read`. Twenty other linked-view and split-read figures were
+  reshot and came back identical to the pixel (`round6-review/figs/`).
 - **Reshot and not published, each for a reason outside this thread**:
   - `rnaseq/junction_track`: a feature-track count "21" prints under the 1161
     arc.
