@@ -58,6 +58,21 @@ export function getEndpoint(feature: Feature): {
       }
 }
 
+/**
+ * The two ends unordered, so the two records of one pair, each naming the
+ * other as its mate, key one chord.
+ */
+export function chordJunctionKey(
+  ownRefName: string,
+  ownPosition: number,
+  farRefName: string,
+  farPosition: number,
+) {
+  const own = `${ownRefName}:${ownPosition}`
+  const far = `${farRefName}:${farPosition}`
+  return own < far ? `${own}|${far}` : `${far}|${own}`
+}
+
 /** A chord's outline: from one end, bowing through the control point, to the other. */
 export function traceChord(
   sink: PathSink,

@@ -42,7 +42,7 @@ import {
   BaseChordDisplay,
   installChordFetch,
 } from '../../chords/BaseChordDisplay.ts'
-import { getEndpoint } from '../../chords/chordGeometry.ts'
+import { chordJunctionKey, getEndpoint } from '../../chords/chordGeometry.ts'
 import { hitChord } from '../../chords/chordHit.ts'
 import { chordLabel } from '../../chords/chordLabel.ts'
 import { chordEndsAt } from '../../chords/chordStage.ts'
@@ -195,9 +195,12 @@ const stateModelFactory = (configSchema: ChordVariantDisplayConfigModel) => {
             // by refName, not slice: an elided slice holds many contigs
             // a <DEL> and a <DUP> at the same two loci share this key and draw
             // as one chord, left so until real data hits it
-            const own = `${ownEnd.refName}:${end.ownPosition}`
-            const far = `${farEnd.refName}:${end.position}`
-            feet.junction[i] = own < far ? `${own}|${far}` : `${far}|${own}`
+            feet.junction[i] = chordJunctionKey(
+              ownEnd.refName,
+              end.ownPosition,
+              farEnd.refName,
+              end.position,
+            )
           }
         })
         return feet
