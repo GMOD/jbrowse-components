@@ -133,8 +133,8 @@ function oneRowPerMeaning(
 
 export const READS_RAMP_ID = 'reads-ramp'
 
-// "Arc colors" -> "Read and arc colors", keeping whatever noun the overlay
-// chose for itself.
+// "Per-read arc colors" -> "Read and per-read arc colors", keeping whatever
+// noun the overlay chose for itself.
 function mergedTitle(arcTitle: string, readTitle = 'Read') {
   return readTitle === ''
     ? ''

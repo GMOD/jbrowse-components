@@ -1051,7 +1051,7 @@ describe('getAlignmentsColorScales', () => {
       shown(getAlignmentsColorScales(model([plain, overlap], [normal]))),
     ).toEqual([
       [
-        'Read and arc colors',
+        'Read and per-read arc colors',
         ['Reads', 'Mates overlap here', 'Normal (155–928 bp)'],
       ],
     ])
@@ -1065,7 +1065,9 @@ describe('getAlignmentsColorScales', () => {
           model([{ color: 'teal', label: 'Short insert' }], [split]),
         ),
       ),
-    ).toEqual([['Read and arc colors', ['Short insert or insertion split']]])
+    ).toEqual([
+      ['Read and per-read arc colors', ['Short insert or insertion split']],
+    ])
     expect(arcColorCategoryLabel('splitInsertion')).toBe(
       'Split read (insertion)',
     )
@@ -1079,7 +1081,9 @@ describe('getAlignmentsColorScales', () => {
           model([{ color: 'red', label: 'RL - Mates point outward' }], [split]),
         ),
       ),
-    ).toEqual([['Read and arc colors', ['RL pair or duplication-type split']]])
+    ).toEqual([
+      ['Read and per-read arc colors', ['RL pair or duplication-type split']],
+    ])
     // alone, or beside a pair row of another color, it keeps its own row
     expect(shown(getAlignmentsColorScales(model([], [split])))).toEqual([
       ['Per-read arc colors', ['Split read (duplication-type)']],
@@ -1113,7 +1117,9 @@ describe('getAlignmentsColorScales', () => {
           ),
         ),
       ),
-    ).toEqual([['Read and arc colors', ['Same-strand or deletion-type split']]])
+    ).toEqual([
+      ['Read and per-read arc colors', ['Same-strand or deletion-type split']],
+    ])
   })
 
   test('with the band off, the connection colors head as the connectors', () => {
@@ -1150,7 +1156,7 @@ describe('getAlignmentsColorScales', () => {
       ),
     ).toEqual([
       [
-        'Read and arc colors',
+        'Read and per-read arc colors',
         [
           'LR - Normal pair orientation',
           'LL - Both mates forward strand',
@@ -1179,7 +1185,7 @@ describe('getAlignmentsColorScales', () => {
         ),
       ),
     ) as [[string, string[]]]
-    expect(title).toBe('Read and arc colors')
+    expect(title).toBe('Read and per-read arc colors')
     expect(labels).toEqual([
       'No HP value',
       'Supplementary/split',
