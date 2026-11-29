@@ -250,7 +250,7 @@ The factory, spelled for your bundler:
 
 - **Vite**: import `RpcWorker` from
   `@jbrowse/react-linear-genome-view2/esm/rpcWorker?worker` and pass
-  `makeWorkerInstance: () => new RpcWorker()`. Vite 6 and 7 also need
+  `makeWorkerInstance: () => new RpcWorker()`. Vite 6 and later also need
   `worker: { format: 'es' }`, since their default `'iife'` cannot hold the
   worker's chunks and the production build fails.
 - **webpack**: pass the default export of
