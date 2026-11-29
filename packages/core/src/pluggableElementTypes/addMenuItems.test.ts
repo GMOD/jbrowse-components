@@ -38,11 +38,28 @@ const otherModel = types
     },
   }))
 
+// A menu method that reaches a sibling through `this`, as a plugin's own
+// override can.
+const thisModel = types
+  .model('TestThisView', {
+    id: types.optional(types.identifier, 'v'),
+    type: types.string,
+  })
+  .views(() => ({
+    ownItems(): MenuItem[] {
+      return [{ label: 'own', onClick: () => {} }]
+    },
+    menuItems(): MenuItem[] {
+      return this.ownItems()
+    },
+  }))
+
 declare module '../PluginManager.ts' {
   interface ViewTypeRegistry {
     TestMenuView: typeof baseModel
     TestOtherView: typeof otherModel
     TestUnnamedView: typeof otherModel
+    TestThisView: typeof thisModel
   }
 }
 
@@ -226,4 +243,26 @@ test('a menu only one of the named types has is a compile error', () => {
     items: () => undefined,
   })
   expect(pm.extensionPointCallbackCount('Core-extendPluggableElement')).toBe(1)
+})
+
+test('a menu method that reads a sibling off this still runs under a contribution', () => {
+  const pm = new PluginManager([])
+  pm.addViewType(
+    () =>
+      new ViewType({
+        name: 'TestThisView',
+        stateModel: thisModel,
+        ReactComponent,
+      }),
+  )
+  addViewMenuItems(pm, 'TestThisView', {
+    menu: 'menuItems',
+    items: () => ({ label: 'mine', onClick: () => {} }),
+  })
+  pm.createPluggableElements()
+  const view = pm
+    .getViewType('TestThisView')
+    .stateModel.create({ type: 'TestThisView' })
+
+  expect(labels(view.menuItems())).toEqual(['own', 'mine'])
 })

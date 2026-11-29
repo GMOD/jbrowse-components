@@ -82,7 +82,7 @@ function menuExtension(
           // method before us built, and the array it came from is this call's
           // to change, not one an earlier caller is still holding.
           [menu](...args: unknown[]) {
-            const built = [...superMenu(...args)]
+            const built = [...superMenu.apply(self, args)]
             const contributed = (
               items as (
                 model: unknown,

@@ -8,7 +8,12 @@ import {
   isBareConfigurationSchemaType,
 } from './configuration/index.ts'
 import LazyStateModelElement from './pluggableElementTypes/LazyStateModelElement.ts'
-import { pluginDefinitionMetadata } from './pluginDefinitions.ts'
+import {
+  pluginDefinitionMetadata,
+  pluginLabel,
+  pluginName,
+  samePlugin,
+} from './pluginDefinitions.ts'
 import createJexlInstance from './util/jexl.ts'
 import { expandLooseTrackConfig } from './util/tracks.ts'
 
@@ -909,21 +914,49 @@ export default class PluginManager {
     // and failing the whole session over it would be worse than the duplicate
     // this prevents. First registration wins, which is the core copy, since
     // core plugins are added before a config's.
-    if (this.plugins.some(p => p.name === plugin.name)) {
-      console.warn(
-        `plugin ${plugin.name} is already installed, ignoring the second copy`,
-      )
-      return this
-    }
-
-    this.pluginMetadata[plugin.name] = metadata
-    if ('definition' in load) {
-      this.installRuntimePlugin(plugin, load.definition)
+    //
+    // Two runtime plugins whose definitions name different plugins are not two
+    // copies of one, so the one left out is reported.
+    const installed = this.plugins.find(p => p.name === plugin.name)
+    if (installed) {
+      const clash = this.#classNameClash(installed, load)
+      if (clash) {
+        this.installFailures.push(clash)
+      } else {
+        console.warn(
+          `plugin ${plugin.name} is already installed, ignoring the second copy`,
+        )
+      }
     } else {
-      plugin.install(this)
-      this.plugins.push(plugin)
+      this.pluginMetadata[plugin.name] = metadata
+      if ('definition' in load) {
+        this.installRuntimePlugin(plugin, load.definition)
+      } else {
+        plugin.install(this)
+        this.plugins.push(plugin)
+      }
     }
     return this
+  }
+
+  #classNameClash(
+    installed: Plugin,
+    load: Plugin | PluginLoadRecord | RuntimePluginLoadRecord,
+  ) {
+    const earlier = this.#runtimePlugins.get(installed)?.definition
+    const later = 'definition' in load ? load.definition : undefined
+    return earlier !== undefined &&
+      later !== undefined &&
+      pluginName(earlier) !== undefined &&
+      pluginName(later) !== undefined &&
+      !samePlugin(earlier, later)
+      ? {
+          definition: later,
+          error: new Error(
+            `${pluginLabel(later)} was not loaded: its plugin class is named ${installed.name}, as is the class of ${pluginLabel(earlier)}. Give one class another name.`,
+          ),
+        }
+      : undefined
   }
 
   // a throw undoes what the plugin registered, so the worker never hears of it
@@ -1265,7 +1298,7 @@ export default class PluginManager {
 
       if (!pack) {
         throw new TypeError(
-          `No jbrequire re-export defined for '${lib}'. The host serves what @jbrowse/core/ReExports/list names: the framework singletons, Material UI, and every subpath @jbrowse/core, @jbrowse/display-kit, @jbrowse/display-ui and @jbrowse/render-core publish. Anything else, bundle into the plugin.`,
+          `No jbrequire re-export defined for '${lib}'. The host serves what @jbrowse/core/ReExports/list names: the framework singletons, Material UI, and subpaths of @jbrowse/core, @jbrowse/display-kit, @jbrowse/display-ui and @jbrowse/render-core. Anything else, bundle into the plugin.`,
         )
       }
       return pack

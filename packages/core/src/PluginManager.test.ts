@@ -671,3 +671,67 @@ test("a loaded record's home is in the plugin's metadata", () => {
 
   expect(pm.pluginMetadata.HomedPlugin).toMatchObject({ home: 'permanent' })
 })
+
+describe('two runtime plugins sharing a class name', () => {
+  class TemplatePlugin extends Plugin {
+    name = 'TemplatePlugin'
+  }
+
+  it('reports the one left out when their definitions name different plugins', () => {
+    const first = { name: 'Template', url: 'https://example.com/a.js' }
+    const second = { name: 'AlphaGenome', url: 'https://example.com/b.js' }
+    const pm = new PluginManager([
+      { plugin: new TemplatePlugin(), definition: first },
+      { plugin: new TemplatePlugin(), definition: second },
+    ])
+
+    expect(pm.installFailures).toEqual([
+      {
+        definition: second,
+        error: expect.objectContaining({
+          message: expect.stringMatching(
+            /^AlphaGenome \(.*b\.js\) was not loaded: its plugin class is named TemplatePlugin, as is the class of Template \(.*a\.js\)/,
+          ),
+        }),
+      },
+    ])
+    expect(pm.runtimePluginDefinitions).toEqual([first])
+  })
+
+  it('stays a console warning when one definition has no name to compare', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    const pm = new PluginManager([
+      {
+        plugin: new TemplatePlugin(),
+        definition: { name: 'MsaView', url: 'https://example.com/a.js' },
+      },
+      {
+        plugin: new TemplatePlugin(),
+        definition: { esmUrl: 'https://example.com/b.js' },
+      },
+    ])
+
+    expect(pm.installFailures).toEqual([])
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('already installed'),
+    )
+    warn.mockRestore()
+  })
+
+  it('stays a console warning when the installed copy is one the build bundles', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    const pm = new PluginManager([
+      new TemplatePlugin(),
+      {
+        plugin: new TemplatePlugin(),
+        definition: { name: 'Template', url: 'https://example.com/a.js' },
+      },
+    ])
+
+    expect(pm.installFailures).toEqual([])
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('already installed'),
+    )
+    warn.mockRestore()
+  })
+})
