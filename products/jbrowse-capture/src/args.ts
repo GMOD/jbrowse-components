@@ -266,8 +266,10 @@ export function parseArgs(argv: string[]): ParsedArgs {
     [],
     { repeatable: comparative ? ['genome'] : [], withModifiers: ['view'] },
   )
-  const string = (flag: (typeof STRINGS)[number]) =>
-    values[flag] as string | undefined
+  const string = (flag: (typeof STRINGS)[number]) => {
+    const value = values[flag]
+    return typeof value === 'string' ? value : undefined
+  }
   const bool = (flag: (typeof BOOLEANS)[number]) => {
     const value = values[flag]
     if (

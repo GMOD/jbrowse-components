@@ -36,8 +36,11 @@ export function savedSessionParam(session: object): string {
 
 /** The snapshot inside an exported session document, or the snapshot itself. */
 export function savedSnapshot(session: object): object {
-  const inner = (session as { session?: unknown }).session
-  return typeof inner === 'object' && inner !== null ? inner : session
+  return 'session' in session &&
+    typeof session.session === 'object' &&
+    session.session !== null
+    ? session.session
+    : session
 }
 
 // a spec names a track by id or `{trackId, displaySnapshot}`; a saved snapshot
