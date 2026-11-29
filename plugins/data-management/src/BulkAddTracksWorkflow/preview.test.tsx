@@ -105,7 +105,7 @@ test('surfaces url loadability warnings', () => {
   expect(warnings.some(w => w.includes('ftp'))).toBe(true)
 })
 
-test('a data file pairs with an index under a suffix its plugin registers', () => {
+test("a plugin adapter declaring indexSuffixes ['.idx'] pairs g.walks.gz with g.walks.gz.idx", () => {
   const walksPlugin = new (class extends Plugin {
     name = 'WalksPlugin'
 
@@ -126,6 +126,10 @@ test('a data file pairs with an index under a suffix its plugin registers', () =
     }
   })()
   const locations = [uri('/g.walks.gz'), uri('/g.walks.gz.idx')]
-  expect(summarize(locations, [walksPlugin]).rows).toHaveLength(1)
+  const paired = summarize(locations, [walksPlugin])
+  expect(paired.rows.map(r => [r.name, r.indexName])).toEqual([
+    ['g.walks.gz', 'g.walks.gz.idx'],
+  ])
+  expect(paired.orphanIndexCount).toBe(0)
   expect(summarize(locations).rows).toHaveLength(2)
 })
