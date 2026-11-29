@@ -336,7 +336,7 @@ jb2export --genome hg38 \
   --loc chr1:197,786,900-197,789,700 --width 1400 --out sv_read_arcs.png
 ```
 
-![ONT reads over a chr1 inversion grouped on SA-tag presence, the split reads in their own section under the junction arcs](https://jbrowse.org/jb2-figures/jbrowse-img/sv_read_arcs.a7c087c152c3.png)
+![ONT reads over a chr1 inversion grouped on SA-tag presence, the split reads in their own section under the junction arcs](https://jbrowse.org/jb2-figures/jbrowse-img/sv_read_arcs.3df9fa5038be.png)
 
 ### Breakpoint split views
 
@@ -389,7 +389,7 @@ jb2export breakpoint --config https://jbrowse.org/demos/cancer_sv/config.json \
   --loc chr12:72,272,512-72,273,712 --width 1000 --out sv_review_normal.png
 ```
 
-![The three der(3) loci in the matched normal, with no connecting curves in any panel](https://jbrowse.org/jb2-figures/jbrowse-img/sv_review_normal.1c358d793b74.png)
+![The three der(3) loci in the matched normal, with no connecting curves in any panel](https://jbrowse.org/jb2-figures/jbrowse-img/sv_review_normal.d40a8401d782.png)
 
 The tumour and normal commands each take two modifiers:
 
@@ -413,7 +413,7 @@ jb2export --config https://jbrowse.org/demos/cancer_sv/config.json \
   --width 1000 --out sv_review_derivative.png
 ```
 
-![The COLO829 der(3) allele as one contig, with the reads realigned to it](https://jbrowse.org/jb2-figures/jbrowse-img/sv_review_derivative.ee59d4aa5772.png)
+![The COLO829 der(3) allele as one contig, with the reads realigned to it](https://jbrowse.org/jb2-figures/jbrowse-img/sv_review_derivative.e0796f146ff3.png)
 
 jb2export writes one image per command, so place the three beside each other in
 your docs.
