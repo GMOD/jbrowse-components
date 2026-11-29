@@ -712,8 +712,18 @@ export default class PluginManager {
 
   runtimePluginDefinitions: PluginDefinition[] = []
 
-  /** runtime plugins whose install() threw, left out of this manager */
+  /**
+   * runtime plugins that threw from install(), from an element-creation
+   * callback or from configure(): one that threw from install() is left out of
+   * this manager, and one that threw later keeps what it had registered
+   */
   installFailures: PluginLoadFailure[] = []
+
+  #installingRuntimePlugin?: RuntimePluginLoadRecord
+
+  #runtimePlugins = new Map<Plugin, RuntimePluginLoadRecord>()
+
+  #failedRuntimePlugins = new Set<Plugin>()
 
   elementCreationSchedule = new PhasedScheduler<PluggableElementTypeGroup>(
     ...pluggableElementTypeGroups,
@@ -928,16 +938,45 @@ export default class PluginManager {
   private installRuntimePlugin(plugin: Plugin, definition: PluginDefinition) {
     const scheduled = listLengths(this.elementCreationSchedule.phaseCallbacks)
     const extended = listLengths(this.extensionPoints)
+    const runtimePlugin = { plugin, definition }
     this.runtimePluginDefinitions.push(definition)
+    this.#installingRuntimePlugin = runtimePlugin
     try {
       plugin.install(this)
       this.plugins.push(plugin)
+      this.#runtimePlugins.set(plugin, runtimePlugin)
     } catch (error) {
       truncateLists(this.elementCreationSchedule.phaseCallbacks, scheduled)
       truncateLists(this.extensionPoints, extended)
       this.runtimePluginDefinitions.pop()
       delete this.pluginMetadata[plugin.name]
       this.installFailures.push({ definition, error })
+    } finally {
+      this.#installingRuntimePlugin = undefined
+    }
+  }
+
+  // with no runtime owner, the throw is a bundled plugin's and stays loud
+  #isolated(
+    owner: RuntimePluginLoadRecord | undefined,
+    phase: string,
+    run: () => void,
+  ) {
+    if (!owner) {
+      run()
+    } else if (!this.#failedRuntimePlugins.has(owner.plugin)) {
+      try {
+        run()
+      } catch (error) {
+        this.#failedRuntimePlugins.add(owner.plugin)
+        this.installFailures.push({
+          definition: owner.definition,
+          error: new Error(
+            `plugin ${owner.plugin.name} failed while ${phase}: ${error}`,
+            { cause: error },
+          ),
+        })
+      }
     }
   }
 
@@ -982,7 +1021,9 @@ export default class PluginManager {
     }
 
     for (const plugin of this.plugins) {
-      plugin.configure(this)
+      this.#isolated(this.#runtimePlugins.get(plugin), 'configuring', () => {
+        plugin.configure(this)
+      })
     }
 
     this.configured = true
@@ -1014,8 +1055,9 @@ export default class PluginManager {
       )
     }
     const typeRecord = this.getElementTypeRecord(groupName)
+    const owner = this.#installingRuntimePlugin
 
-    this.elementCreationSchedule.add(groupName, () => {
+    const create = () => {
       const newElement = creationCallback(this)
       if (!newElement.name) {
         throw new Error(`cannot add a ${groupName} with no name`)
@@ -1054,6 +1096,9 @@ export default class PluginManager {
           typeRecord.add(newElement.name, extend())
         }
       }
+    }
+    this.elementCreationSchedule.add(groupName, () => {
+      this.#isolated(owner, 'creating its elements', create)
     })
 
     return this

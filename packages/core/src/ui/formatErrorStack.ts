@@ -29,8 +29,8 @@ function getCause(error: unknown) {
 
 // an AggregateError's own stack points at whatever collected the failures, and
 // its message names none of them, so the sub-errors have to be walked the same
-// way causes are. PhasedScheduler throws one of these for every plugin that
-// fails to create its pluggable elements.
+// way causes are. PhasedScheduler throws one of these for every bundled plugin
+// that fails to create its pluggable elements.
 function getAggregated(error: unknown): unknown[] {
   return typeof error === 'object' &&
     error !== null &&

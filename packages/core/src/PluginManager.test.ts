@@ -508,3 +508,149 @@ describe('a runtime plugin whose install() throws', () => {
     )
   })
 })
+
+describe('a runtime plugin that throws after install()', () => {
+  function viewType(name: string) {
+    return new ViewType({
+      name,
+      stateModel: types.model(name, {
+        id: types.optional(types.identifier, name),
+        type: types.literal(name),
+      }),
+      ReactComponent: () => null,
+    })
+  }
+  const configured: string[] = []
+  class EarlierPlugin extends Plugin {
+    name = 'EarlierPlugin'
+    install(pluginManager: PluginManager) {
+      pluginManager.addViewType(() => viewType('EarlierView'))
+      pluginManager.addToExtensionPoint('Test-point', (value: string[]) => [
+        ...value,
+        'earlier',
+      ])
+    }
+    configure() {
+      configured.push('earlier')
+    }
+  }
+  class ThrowingThunkPlugin extends Plugin {
+    name = 'ThrowingThunkPlugin'
+    install(pluginManager: PluginManager) {
+      pluginManager.addViewType(() => viewType('FirstThunkView'))
+      pluginManager.addViewType(() => {
+        throw new Error('LinearGenomeViewPlugin exports are undefined')
+      })
+      pluginManager.addViewType(() => {
+        throw new Error('a second broken thunk')
+      })
+      pluginManager.addToExtensionPoint('Test-point', (value: string[]) => [
+        ...value,
+        'thunk',
+      ])
+    }
+    configure() {
+      configured.push('thunk')
+    }
+  }
+  class ThrowingConfigurePlugin extends Plugin {
+    name = 'ThrowingConfigurePlugin'
+    install(pluginManager: PluginManager) {
+      pluginManager.addViewType(() => viewType('ConfigureView'))
+    }
+    configure() {
+      throw new Error('no root model to read')
+    }
+  }
+  class LaterPlugin extends Plugin {
+    name = 'LaterPlugin'
+    install(pluginManager: PluginManager) {
+      pluginManager.addViewType(() => viewType('LaterView'))
+      pluginManager.addToExtensionPoint('Test-point', (value: string[]) => [
+        ...value,
+        'later',
+      ])
+    }
+    configure() {
+      configured.push('later')
+    }
+  }
+  const earlier = { name: 'Earlier', url: 'https://example.com/earlier.js' }
+  const thunk = { name: 'Thunk', url: 'https://example.com/thunk.js' }
+  const configure = { name: 'Configure', url: 'https://example.com/conf.js' }
+  const later = { name: 'Later', url: 'https://example.com/later.js' }
+
+  beforeEach(() => {
+    configured.length = 0
+  })
+
+  it('reports each one once, naming it, and costs no other plugin', () => {
+    const pm = new PluginManager([
+      { plugin: new EarlierPlugin(), definition: earlier },
+      { plugin: new ThrowingThunkPlugin(), definition: thunk },
+      { plugin: new ThrowingConfigurePlugin(), definition: configure },
+      { plugin: new LaterPlugin(), definition: later },
+    ])
+      .createPluggableElements()
+      .configure()
+
+    expect(pm.installFailures).toEqual([
+      {
+        definition: thunk,
+        error: expect.objectContaining({
+          message: expect.stringMatching(
+            /^plugin ThrowingThunkPlugin failed while creating its elements: .*exports are undefined/,
+          ),
+          cause: expect.objectContaining({
+            message: 'LinearGenomeViewPlugin exports are undefined',
+          }),
+        }),
+      },
+      {
+        definition: configure,
+        error: expect.objectContaining({
+          message: expect.stringMatching(
+            /^plugin ThrowingConfigurePlugin failed while configuring: .*no root model/,
+          ),
+        }),
+      },
+    ])
+    expect(configured).toEqual(['earlier', 'later'])
+    expect(pm.configured).toBe(true)
+    const views = pm.getViewElements().map(v => v.name)
+    expect(views).toEqual(
+      expect.arrayContaining([
+        'EarlierView',
+        'FirstThunkView',
+        'ConfigureView',
+        'LaterView',
+      ]),
+    )
+    expect(pm.evaluateExtensionPoint('Test-point', [])).toEqual([
+      'earlier',
+      'thunk',
+      'later',
+    ])
+  })
+
+  it('still throws for a thunk in a plugin the build bundles', () => {
+    expect(() =>
+      new PluginManager([
+        new EarlierPlugin(),
+        new ThrowingThunkPlugin(),
+      ]).createPluggableElements(),
+    ).toThrow(
+      new AggregateError(
+        [],
+        'Errors during pluggable element creation: Error: LinearGenomeViewPlugin exports are undefined; Error: a second broken thunk',
+      ),
+    )
+  })
+
+  it('still throws for configure() in a plugin the build bundles', () => {
+    const pm = new PluginManager([
+      new ThrowingConfigurePlugin(),
+    ]).createPluggableElements()
+    expect(() => pm.configure()).toThrow('no root model to read')
+  })
+})
