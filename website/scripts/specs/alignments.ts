@@ -1095,13 +1095,13 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
           // ACTB's forward-strand arcs are 1-2 read aligner noise; its real
           // junctions have 4 or more
           filter: [{ field: 'junction.reads', gte: 3 }],
-          height: 420,
+          height: 480,
         },
       ],
     }),
     readyText: 'ACTB',
     readyTimeout: 60000,
-    viewportHeight: 760,
+    viewportHeight: 820,
   },
 
   {

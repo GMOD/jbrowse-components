@@ -773,6 +773,7 @@ export const uiSpecs: ScreenshotSpec[] = [
               height: 150,
               pileup: { mark: { height: 1 } },
               readConnections: { show: true },
+              junctions: { show: false },
             })),
           ],
         },
@@ -780,7 +781,7 @@ export const uiSpecs: ScreenshotSpec[] = [
     }),
     readyText: 'HG02030',
     readyTimeout: 90000,
-    viewportHeight: 874,
+    viewportHeight: 974,
   },
 
   {
@@ -865,7 +866,7 @@ export const uiSpecs: ScreenshotSpec[] = [
                 },
                 {
                   trackId: 'ngmlr_splitters_cram',
-                  height: 140,
+                  height: 200,
                 },
               ],
             },
@@ -874,7 +875,7 @@ export const uiSpecs: ScreenshotSpec[] = [
       ],
     }),
     readyText: 'SKBR3',
-    viewportHeight: 824,
+    viewportHeight: 884,
     readyTimeout: 60000,
   },
 

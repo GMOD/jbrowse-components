@@ -1558,7 +1558,7 @@ export const svSpecs: ScreenshotSpec[] = [
               // across the deletion merge into a solid grey block at 1px.
               heightMode: 'fixed',
               pileup: { mark: { height: 1 } },
-              height: 160,
+              height: 220,
             },
             benchmarkCnvLane(),
           ],
@@ -1568,7 +1568,7 @@ export const svSpecs: ScreenshotSpec[] = [
     readyText: 'chr9',
     readyTimeout: 120000,
     viewportWidth: 1500,
-    viewportHeight: 1162,
+    viewportHeight: 1222,
   },
 
   // KRAS: a CN 3 (2+1) gain, where BAF splits into bands near 1/3 and 2/3.
