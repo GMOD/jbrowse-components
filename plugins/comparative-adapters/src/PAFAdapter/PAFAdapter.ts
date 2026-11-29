@@ -1,3 +1,4 @@
+import { pafIdentity } from '@jbrowse/cigar-utils'
 import { cachedSetup } from '@jbrowse/core/data_adapters/BaseAdapter'
 import { openLocation } from '@jbrowse/core/util/io'
 import { doesIntersect2 } from '@jbrowse/core/util/range'
@@ -21,8 +22,8 @@ import type { Region } from '@jbrowse/core/util/types'
 
 /**
  * Every adapter whose file reads as PAF records: PAF itself, and the delta,
- * chain and MashMap formats, which each supply only `setupPre` and read its
- * file off their own config.
+ * chain, MashMap and BLAST formats, which each supply only `setupPre` and read
+ * its file off their own config.
  */
 export abstract class PafRecordsAdapter<
   CONF extends PairwiseAssemblyConfigModel,
@@ -39,6 +40,13 @@ export abstract class PafRecordsAdapter<
   })
 
   abstract setupPre(opts?: BaseOptions): Promise<PAFRecord[]>
+
+  /**
+   * Whether two records over one drawn geometry can be different alignments,
+   * told apart by identity, as tblastx's two frames of one region are. See
+   * `createSideDedupe`.
+   */
+  protected readonly identitySeparatesRecords: boolean = false
 
   async getRefNames(opts: BaseOptions = {}) {
     return this.facingRefNames(
@@ -113,6 +121,9 @@ export abstract class PafRecordsAdapter<
               mateRefName,
               mateStart,
               mateEnd,
+              identity: this.identitySeparatesRecords
+                ? pafIdentity(record.extra)
+                : undefined,
             })
           ) {
             observer.next(

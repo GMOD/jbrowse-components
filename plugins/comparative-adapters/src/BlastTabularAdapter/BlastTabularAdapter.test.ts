@@ -225,3 +225,80 @@ test('a columns list may separate its names with any run of whitespace', async (
   expect(feature?.get('end')).toBe(20)
   expect(feature?.get('identity')).toBe(0.975)
 })
+
+function makeTableAdapter(
+  table: string,
+  assemblyNames: string[],
+  columns?: string,
+) {
+  const path = join(mkdtempSync(join(tmpdir(), 'blast-table-')), 'hits.tsv')
+  writeFileSync(path, table)
+  return new Adapter(
+    MyConfigSchema.create({
+      blastTableLocation: {
+        localPath: path,
+        locationType: 'LocalPathLocation',
+      },
+      assemblyNames,
+      ...(columns === undefined ? {} : { columns }),
+    }),
+  )
+}
+
+const hit = (pident: string, length: number, sstart = 101, send = 200) =>
+  `q1\ts1\t${pident}\t${length}\t0\t0\t1\t100\t${sstart}\t${send}\t1e-50\t200\n`
+
+// tblastx reports a region's forward and reverse frames as two hits over one
+// interval pair at different identities; serving both ends of a self-alignment
+// must not fold them into one as it folds a hit with its mirror
+test('a self-alignment keeps two hits over one geometry apart by identity', async () => {
+  const row = (pident: string) =>
+    `ctgA\tctgA\t${pident}\t100\t1\t0\t100\t200\t500\t600\t1e-50\t200\n`
+  const features = await firstValueFrom(
+    makeTableAdapter(row('99.0') + row('80.0'), ['self', 'self'])
+      .getFeatures({
+        refName: 'ctgA',
+        start: 0,
+        end: 1000,
+        assemblyName: 'self',
+      })
+      .pipe(toArray()),
+  )
+  expect(
+    features.map(f => `${f.get('start')} ${f.get('identity')}`).sort(),
+  ).toEqual(['499 0.8', '499 0.99', '99 0.8', '99 0.99'])
+})
+
+test('a hit carries its pair mean identity, weighted by alignment length', async () => {
+  const features = await firstValueFrom(
+    makeTableAdapter(hit('90.0', 100) + hit('50.0', 300, 301, 600), ['a', 'b'])
+      .getFeatures({ refName: 'q1', start: 0, end: 1000, assemblyName: 'a' })
+      .pipe(toArray()),
+  )
+  expect(features.map(f => f.get('meanIdentity'))).toEqual([0.6, 0.6])
+  expect(features.map(f => f.id())).toEqual(['0-q-a', '1-q-a'])
+})
+
+test('contig lengths are the qlen and slen columns when the run wrote them', async () => {
+  const adapter = makeTableAdapter(
+    'q1\ts1\t1\t100\t200\t101\t5000\t9000\n',
+    ['a', 'b'],
+    'qseqid sseqid qstart qend sstart send qlen slen',
+  )
+  expect(await adapter.getContigLengths(0)).toEqual(new Map([['q1', 5000]]))
+  expect(await adapter.getContigLengths(1)).toEqual(new Map([['s1', 9000]]))
+  const reached = makeTableAdapter(hit('90.0', 100), ['a', 'b'])
+  expect(await reached.getContigLengths(1)).toEqual(new Map([['s1', 200]]))
+})
+
+test('lines missing a required column warn once per file', async () => {
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+  const features = await firstValueFrom(
+    makeTableAdapter(`q1\ts1\n${hit('90.0', 100)}q2\n`, ['a', 'b'])
+      .getFeatures({ refName: 'q1', start: 0, end: 1000, assemblyName: 'a' })
+      .pipe(toArray()),
+  )
+  expect(features).toHaveLength(1)
+  expect(warn).toHaveBeenCalledTimes(1)
+  warn.mockRestore()
+})
