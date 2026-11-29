@@ -77,6 +77,7 @@ export const collections = {
       glob({
         base: blogBase,
         pattern: '*.md',
+        // eslint-disable-next-line no-restricted-syntax -- a blog post source, not a data file
         generateId: ({ entry }) => entry.replace(/\.md$/, ''),
         // see docsLoader above
         deferRender: true,

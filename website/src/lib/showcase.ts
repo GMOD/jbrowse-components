@@ -195,6 +195,7 @@ const figureSizes = new Map(
     .flatMap(line => {
       const [path = '', size = ''] = line.split(' ')
       const [width, height] = size.split('x').map(Number)
+      // eslint-disable-next-line no-restricted-syntax -- a site figure, not a data file
       const name = /^website\/static\/img\/(.+)\.png$/.exec(path)?.[1]
       return name !== undefined && width && height
         ? [[name, { width, height }] as const]
@@ -239,6 +240,7 @@ export function demoSections(docs: DocEntry[], baseUrl: string) {
       const spec =
         TUTORIAL_THUMB_SPECS[key] ??
         missing(`${key} has no entry in tutorial-thumbs.ts`)
+      // eslint-disable-next-line no-restricted-syntax -- a site figure, not a data file
       const figure = spec.src.replace(/\.png$/, '')
       const entry = tutorialDoc(docs, key)
       return {

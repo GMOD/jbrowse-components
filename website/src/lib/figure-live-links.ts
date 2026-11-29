@@ -14,6 +14,7 @@ export function figureLiveTargets(attrs: Record<string, string>) {
       const ref = figureLiveRefs[name]
       return ref === undefined ? [] : [{ label, name, ref }]
     })
+  // eslint-disable-next-line no-restricted-syntax -- a site figure, not a data file
   const name = (attrs.src ?? '').replace(/^\/img\//, '').replace(/\.png$/, '')
   const single = attrs.link ?? figureLiveRefs[name]
   return frames.length > 0
@@ -25,6 +26,7 @@ export function figureLiveTargets(attrs: Record<string, string>) {
 
 // `/media/pangenome/x.mp4` -> the spec named `pangenome/x`.
 export function videoSpecName(src: string) {
+  // eslint-disable-next-line no-restricted-syntax -- a site video, not a data file
   return /^\/media\/(.+)\.mp4$/.exec(src)?.[1]
 }
 

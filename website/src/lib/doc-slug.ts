@@ -14,6 +14,7 @@
 export function docId(relPath: string, frontmatterSlug: unknown): string {
   return frontmatterSlug === '/'
     ? 'index'
+    // eslint-disable-next-line no-restricted-syntax -- a doc page source, not a data file
     : relPath.replace(/\.md$/, '').toLowerCase()
 }
 

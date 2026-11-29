@@ -15,6 +15,7 @@ function headingText(line: string) {
 }
 
 function firstSentence(text: string) {
+  // eslint-disable-next-line no-restricted-syntax -- the e.g. and i.e. abbreviations, not a file name
   const match = /^.+?(?<!\be\.g|\bi\.e)[.!?](?=\s|$)/.exec(text)
   const sentence = match ? match[0] : text
   return sentence.charAt(0).toUpperCase() + sentence.slice(1)

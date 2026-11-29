@@ -11,6 +11,7 @@ const staticRoutes = Object.keys(import.meta.glob('./**/*.{astro,md}'))
   .map(file =>
     file
       .replace(/^\.\//, '')
+      // eslint-disable-next-line no-restricted-syntax -- a site page source, not a data file
       .replace(/\.(astro|md)$/, '')
       .replace(/(^|\/)index$/, ''),
   )

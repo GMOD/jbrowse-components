@@ -100,6 +100,7 @@ export function figureRenderer(feed: boolean) {
     // A composed figure's Agent tab rebuilds the whole stack, one command
     // per frame, whichever frame's link opened the dialog.
     const composite = compositeAgent(
+      // eslint-disable-next-line no-restricted-syntax -- a site figure, not a data file
       rawSrc.replace(/^\/img\//, '').replace(/\.png$/, ''),
       new Map(multi.map(l => [l.name, l.label])),
     )

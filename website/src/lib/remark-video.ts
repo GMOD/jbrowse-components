@@ -104,6 +104,7 @@ const remarkVideo: Plugin<[], Root> = () => {
       const attrs = parseAttrs(attrList)
       const rawSrc = attrs.src ?? ''
       const mp4 = rawSrc
+      // eslint-disable-next-line no-restricted-syntax -- a site video, not a data file
       const poster = attrs.poster ?? rawSrc.replace(/\.mp4$/, '.jpg')
       const caption = escapeHtml(attrs.caption ?? '')
       const autoplay = attrs.autoplay === 'true'
@@ -131,6 +132,7 @@ const remarkVideo: Plugin<[], Root> = () => {
       // EXISTS — selectable, readable by a screen reader, and offered by the
       // player's own captions control to anyone who wants it larger.
       const captions = videoCaptioned.includes(name)
+        // eslint-disable-next-line no-restricted-syntax -- a site video, not a data file
         ? `<track kind="captions" srclang="en" label="Steps" src="${rawSrc.replace(/\.mp4$/, '.vtt')}"/>`
         : ''
       // The tour's own frame, so the box is the right shape from the first paint.

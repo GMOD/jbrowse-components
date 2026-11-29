@@ -205,9 +205,10 @@ const noHtmlStitching = [
 // existed, and a copy that declines a name fails silently — the file guesses
 // nothing, which reads the same as an unsupported format. A regex whose
 // pattern names an extension and ends at the end of the name (`\.bam$`,
-// `\.b?gz$`, `\.ix(?:[?#]|$)`) is that copy.
+// `[.]bam$`, `\.2bit$`, `\.ix(?:[?#]|$)`, `\.gz($|[?#])`, `\.bam(?=$|[?#])`)
+// is that copy.
 const noFileExtensionRegex = {
-  selector: String.raw`Literal[regex.pattern=/\\\.\(?(\?:)?[a-z]/i][regex.pattern=/\$\)?$/]`,
+  selector: String.raw`Literal[regex.pattern=/(\\\.|\[\.\])\(?(\?:)?[0-9]*[a-z]/i][regex.pattern=/(\$\)?|\$\|\[[?#]{2}\]\))$/]`,
   message:
     "Recognise a file by its name through the format table in @jbrowse/add-track-core (`matchFormat`, `sequenceFormatOf`, `stemFor`, `isGzipName`, `isIndexFileName`, `indexTypeNamedBy`, `sidecarOf`, …), adding the fact it lacks there rather than a regex here; a plugin's own format registers through `adapterMetadata.alsoReads` or `indexSuffixes`. A name that is not a data file (an image or config the app writes or opens) takes `// eslint-disable-next-line no-restricted-syntax -- <what the file is>`. ADR-077.",
 }
@@ -679,7 +680,6 @@ export default defineConfig(
   {
     files: [
       'packages/add-track-core/**',
-      'website/**',
       'scripts/**',
       'config/**',
       '**/scripts/**',
