@@ -70,6 +70,17 @@ interface DetachableRootModel extends IStateTreeNode {
   detach: () => void
 }
 
+// a plugin reload restores the live session, and a `local-` url one saved here
+function restoresOwnSession(loader: {
+  previouslyLoadedPlugins: PluginDefinition[] | undefined
+  sessionQueryType: string | undefined
+}) {
+  return (
+    loader.previouslyLoadedPlugins !== undefined ||
+    loader.sessionQueryType === 'local'
+  )
+}
+
 function loadsFromAnyOf(
   definition: PluginDefinition,
   loaded: PluginDefinition[],
@@ -593,13 +604,19 @@ const SessionLoader = types
         const unvetted = sessionPlugins.filter(
           d => !loadsFromAnyOf(d, self.previouslyLoadedPlugins ?? []),
         )
-        const trust = userAcceptedConfirmation
-          ? 'trusted'
-          : await arePluginsTrusted(unvetted).then(
-              trusted => (trusted ? 'trusted' : 'untrusted'),
-              () => 'storeUnreachable',
-            )
-        if (trust === 'trusted') {
+        const verdicts = await Promise.all(
+          unvetted.map(async definition => ({
+            definition,
+            verdict: userAcceptedConfirmation
+              ? 'trusted'
+              : await arePluginsTrusted([definition]).then(
+                  trusted => (trusted ? 'trusted' : 'untrusted'),
+                  () => 'storeUnreachable',
+                ),
+          })),
+        )
+        const unknown = verdicts.filter(v => v.verdict !== 'trusted')
+        if (unknown.length === 0) {
           const { records, failures } = await loadPluginRecords(sessionPlugins)
           self.addPluginLoadFailures(failures)
           self.setSessionPlugins(
@@ -612,10 +629,11 @@ const SessionLoader = types
         } else {
           self.setSessionTriaged({
             snap,
-            origin:
-              self.previouslyLoadedPlugins === undefined ? 'session' : 'reload',
-            reason: unvetted,
-            storeUnreachable: trust === 'storeUnreachable',
+            origin: restoresOwnSession(self) ? 'own' : 'session',
+            reason: unknown.map(v => v.definition),
+            storeUnreachable: unknown.some(
+              v => v.verdict === 'storeUnreachable',
+            ),
           })
         }
       } catch (e) {
@@ -877,19 +895,18 @@ const SessionLoader = types
     },
     /**
      * #action
-     * Declining a link's plugins opens the default session. Declining during a
-     * plugin reload, where the session is the user's own live one, restores it
-     * whole and leaves the declined plugins unloaded.
+     * Declining a link's plugins opens the default session. Declining them for
+     * the user's own session restores it whole and leaves them unloaded.
      */
     async declineTriagedSession(
       snap: SessionSnap,
       declined: PluginDefinition[],
     ) {
       self.setSessionTriaged(undefined)
-      if (self.previouslyLoadedPlugins === undefined) {
-        self.setSessionSource({ type: 'default' })
-      } else {
+      if (restoresOwnSession(self)) {
         await self.loadSession(snap, true, declined)
+      } else {
+        self.setSessionSource({ type: 'default' })
       }
     },
     /**

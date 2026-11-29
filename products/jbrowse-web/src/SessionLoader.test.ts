@@ -778,7 +778,7 @@ describe('SessionLoader', () => {
         await settled(next)
 
         expect(next.sessionTriaged).toMatchObject({
-          origin: 'reload',
+          origin: 'own',
           reason: [custom],
         })
         expect(next.sessionPlugins).toBeUndefined()
@@ -807,7 +807,7 @@ describe('SessionLoader', () => {
         await settled(next)
 
         expect(next.sessionTriaged).toMatchObject({
-          origin: 'reload',
+          origin: 'own',
           reason: [evil],
         })
         expect(next.sessionPlugins).toBeUndefined()
@@ -823,8 +823,8 @@ describe('SessionLoader', () => {
         const next = reloadWith(prev, [loaded, custom])
         await settled(next)
         const triaged = next.sessionTriaged
-        expect(triaged).toMatchObject({ origin: 'reload', reason: [custom] })
-        if (triaged?.origin === 'reload') {
+        expect(triaged).toMatchObject({ origin: 'own', reason: [custom] })
+        if (triaged?.origin === 'own') {
           await next.declineTriagedSession(triaged.snap, triaged.reason)
         }
 
@@ -858,11 +858,63 @@ describe('SessionLoader', () => {
         await settled(next)
 
         expect(next.sessionTriaged).toMatchObject({
-          origin: 'reload',
+          origin: 'own',
           reason: [custom],
           storeUnreachable: true,
         })
         expect(next.sessionSource).toMatchObject({ type: 'snapshot' })
+      })
+
+      it('asks only about the plugins it cannot vouch for, and loads the rest when they are declined', async () => {
+        const fromStore = {
+          name: 'MsaView',
+          url: 'https://jbrowse.org/plugins/msaview/1.0.0/msaview.umd.js',
+        }
+        jest
+          .mocked(checkPlugins)
+          .mockImplementation(async defs =>
+            defs.every(
+              d => 'url' in d && d.url.startsWith('https://jbrowse.org'),
+            ),
+          )
+        const prev = SessionLoader.create({ initialTimestamp: Date.now() })
+        prev.setRuntimePlugins([])
+        prev.setSessionPlugins([])
+
+        const next = reloadWith(prev, [custom, fromStore])
+        await settled(next)
+        const triaged = next.sessionTriaged
+        expect(triaged).toMatchObject({ origin: 'own', reason: [custom] })
+        if (triaged?.origin === 'own') {
+          await next.declineTriagedSession(triaged.snap, triaged.reason)
+        }
+
+        expect(jest.mocked(loadPluginRecords).mock.calls.at(-1)?.[0]).toEqual([
+          fromStore,
+        ])
+      })
+
+      it('treats a session saved in this browser as the user own: declining keeps it', async () => {
+        jest.mocked(checkPlugins).mockResolvedValue(false)
+        const loader = SessionLoader.create({
+          initialTimestamp: Date.now(),
+          sessionQuery: 'local-saved',
+        })
+        await loader.loadConfigAndPlugins({})
+        await loader.loadSession({ id: 'saved', sessionPlugins: [custom] })
+        const triaged = loader.sessionTriaged
+        expect(triaged).toMatchObject({ origin: 'own', reason: [custom] })
+        if (triaged?.origin === 'own') {
+          await loader.declineTriagedSession(triaged.snap, triaged.reason)
+        }
+
+        expect(loader.sessionSource).toMatchObject({
+          type: 'snapshot',
+          snapshot: { id: 'saved', sessionPlugins: [custom] },
+        })
+        expect(jest.mocked(loadPluginRecords).mock.calls.at(-1)?.[0]).toEqual(
+          [],
+        )
       })
     })
 
@@ -923,7 +975,7 @@ describe('SessionLoader', () => {
         initialTimestamp: Date.now(),
       })
       await loader.loadSessionByType()
-      expect(loader.sessionTriaged).toMatchObject({ origin: 'session' })
+      expect(loader.sessionTriaged).toMatchObject({ origin: 'own' })
 
       await loader.acceptTriagedSession(
         loader.sessionTriaged!.snap as { id: string },

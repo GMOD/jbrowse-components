@@ -26,7 +26,7 @@ const text = {
     details:
       'Sessions can load arbitrary javascript files via session plugins. For security purposes, we display this message when sessions contain plugins that are not from our plugin store',
   },
-  reload: {
+  own: {
     intro: 'This session lists plugins that are not loaded yet:',
     trust: 'Load them only if you trust where this session came from.',
     details:
@@ -60,7 +60,7 @@ const PluginWarningDialog = observer(function PluginWarningDialog({
       maxWidth="xl"
       title="Warning"
       submitText="Yes, I trust it"
-      cancelText={kind === 'reload' ? text.reload.cancelText : undefined}
+      cancelText={kind === 'own' ? text.own.cancelText : undefined}
       onCancel={() => {
         onCancel()
       }}

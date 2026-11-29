@@ -38,7 +38,7 @@ export interface SessionSnap {
 
 export type SessionTriagedInfo =
   | {
-      origin: 'session' | 'reload'
+      origin: 'session' | 'own'
       snap: SessionSnap
       reason: PluginDefinition[]
       storeUnreachable: boolean
