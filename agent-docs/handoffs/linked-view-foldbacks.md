@@ -59,6 +59,10 @@ users to really intuitively understand our visuals".
 - **A paired read split by an inversion paints a tint of the LL green or RR
   blue its connector paints** (ADR-294), and the key lists each tint under
   its pair color. Its review is in `round7-widest/review-colour/`.
+- **The aggregate arcs stand in a 60 px strip above coverage, stroked 1 to
+  6 px and more see-through the wider they are** (ADR-295), Colin's pick from
+  captures of four options at seven loci. The captures are in
+  `round7-widest/shots-legend/`.
 
 ## Decided, nothing to build
 

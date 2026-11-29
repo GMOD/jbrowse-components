@@ -24,6 +24,11 @@ Amended 2026-11-18: the `sashimi` band is now `junctions`, so the slot below is
 ([ADR-231](adr-231-an-alignments-band-is-one-config-object.md), commit
 992e825a59).
 
+Amended 2026-11-29 by
+[ADR-295](adr-295-aggregate-arcs-stand-above-coverage-thinner-and-see-through.md):
+`junctions.placement` defaults to `above`, in a 60 px strip, on Colin's pick
+from captures at seven loci. Read connections stay `below`.
+
 ## Context
 
 - **An arc band had two places.** Sashimi arcs drew over the coverage
@@ -97,7 +102,7 @@ Amended 2026-11-18: the `sashimi` band is now `junctions`, so the slot below is
 
 | Proposal | Why |
 | -------- | --- |
-| `above` as the default for either band | Colin: the current defaults are good. The strip takes `sashimi.height` px (40) from the pileup, and overlaid arcs grow with a tall coverage band for free while strip arcs stay at the strip's height: beside a 160 px coverage band the nested counts crowd in a 40 px strip and read well only near 100 px |
+| `above` as the default for read connections | Colin: the current defaults are good. For the junctions band this was reversed by ADR-295, whose Context carries the reasons it gave |
 | Keeping `up` and `down` and adding `above` | `up` and `above` both read as "over coverage", and the value set would mix a direction with a position |
 | Mirroring the order above coverage (sashimi, read connections, coverage) | The bands' relative order would depend on placement, and the read connections would sit between the junctions' feet and the coverage they explain |
 | One coverage-hidden fallback for both bands | Either choice moves an existing picture on a display that hides coverage: sashimi `overlay` would start rising, or read connections `overlay` would start hanging |
