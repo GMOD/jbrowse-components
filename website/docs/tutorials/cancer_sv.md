@@ -314,8 +314,10 @@ track. The view shows:
 - a BED track on the derivative labelling each segment with its reference
   interval, which the gene track cannot do because a segment usually sits inside
   one large intron
-- the tumor's split reads under the reference row, one row per molecule, with
-  the truth set's validated calls above them; the reads are grouped by **Split
+- the tumor's split reads under the reference row, one row per molecule and
+  colored by strand, with the truth set's validated calls above them. A molecule
+  that folds back over itself takes two rows, its forward-strand arm in light
+  red and its reverse-strand arm in blue. The reads are grouped by **Split
   reads** with the Not split group hidden by the hide button on its label chip,
   so the coverage counts the split reads alone
 - each junction drawn once as an arc, with a tick at each end over the sequence
