@@ -148,7 +148,8 @@ import {
 } from '@jbrowse/capture'
 
 // launch, wait, shoot, close
-const { unsettled, tooLarge } = await captureJBrowse({
+// notices: warning toasts on screen and WebGL context losses, not failures
+const { unsettled, tooLarge, notices } = await captureJBrowse({
   genome: 'hg38',
   loc: 'BRCA1',
   tracks: ['hg38-ncbiRefSeqCurated'],

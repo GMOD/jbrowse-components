@@ -16,10 +16,11 @@ type-only change.
 - **VCF breakend partners** (`@jbrowse/sv-core`): `junctionEnds`,
   `JunctionEnd`, `toCanonicalRefName`, and their readers in the breakpoint
   split view (`findFeatureViewLevel`, `variantPaths`). Both ends of a
-  `junctionEnds` pair carry the file's spelling, and `pairedEndsLocString` compares them with each
-  other, which is safe. The ALT partner wants `AdapterRefName`. Check whether
-  the own end, `feature.get('refName')` on the main thread, is canonical first.
-  If it is, `own.refName === mate.refName` already straddles.
+  `junctionEnds` pair carry the file's spelling, and `pairedEndsLocString`
+  compares them with each other, which is safe. The ALT partner wants
+  `AdapterRefName`. Check whether the own end, `feature.get('refName')` on the
+  main thread, is canonical first. If it is, `own.refName === mate.refName`
+  already straddles.
 - **Synteny's dictionary lanes** (`refNameDict` / `mateRefNameDict`):
   `canonicalizeSyntenyDictLanes` is typed `T -> T` over the generated
   `SyntenyFeatureLanes`, so an adapter-space payload and a canonical one share a
