@@ -404,8 +404,8 @@ describe('computeMultiRegionChainLayout — cross-region consistency', () => {
         { name: 'fusion', minStart: 1000, maxEnd: 1100, distance: 100 },
         // Crosses the same two chromosomes, so the two collide and the packing
         // ORDER is what decides their rows. It reaches 400bp on chr22 against
-        // `fusion`'s 100 on each of two, so it is the wider chain and belongs
-        // above `fusion`, whose ends sit further apart on the axis.
+        // `fusion`'s 100 on each of two, so `fusion` is the tighter chain and
+        // belongs above it, though its ends sit further apart on the axis.
         { name: 'other', minStart: 1000, maxEnd: 1400, distance: 400 },
       ],
     })
@@ -421,9 +421,9 @@ describe('computeMultiRegionChainLayout — cross-region consistency', () => {
       ],
       regions,
     )
-    // Charged the axis gap, `fusion` outscored `other` and went above it; by
-    // its reach it scores 100 against 400 and takes the row below.
-    expect(rowMap.get('other')!).toBeLessThan(rowMap.get('fusion')!)
+    // Charged the axis gap, `fusion` outscored `other` and went below it; by
+    // its reach it scores 100 against 400 and takes the row above.
+    expect(rowMap.get('fusion')!).toBeLessThan(rowMap.get('other')!)
   })
 
   // The merged span of a single-region chain IS the span its distance came from,

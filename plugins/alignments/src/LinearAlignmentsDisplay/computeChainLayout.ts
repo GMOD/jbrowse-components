@@ -55,8 +55,10 @@ const MATE_ENDS = SAM_FLAG_FIRST_IN_PAIR | SAM_FLAG_SECOND_IN_PAIR
 // ranks reads and a chain with a second kind of evidence ahead of one without,
 // so the molecules carrying an event sit above the ones that do not and each
 // kind of evidence is a block of its own; then packing distance, widest
-// first, so a pair spanning an event sits above the reads stacked at its two
-// ends; then span, then chain name.
+// first among chains in one region, so a pair spanning an event sits above the
+// reads stacked at its two ends, and tightest first among chains in several,
+// which all cross the seam, so the ones that join it closest lead the pile;
+// then span, then chain name.
 // The tiebreaks matter for the same reason `compareReadsCanonically`
 // (sortLayout.ts) needs them — first-fit-lowest-row placement is arrival-order
 // sensitive and JS sort is stable, so a distance-only comparator hands ties to
@@ -98,7 +100,7 @@ function compareChainsCanonically(a: PackedChain, b: PackedChain) {
   return (
     placementGroup(a) - placementGroup(b) ||
     Number(b.crossesRegions) - Number(a.crossesRegions) ||
-    b.distance - a.distance ||
+    (a.crossesRegions ? a.distance - b.distance : b.distance - a.distance) ||
     a.minStart - b.minStart ||
     a.maxEnd - b.maxEnd ||
     (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)

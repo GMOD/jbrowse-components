@@ -47,6 +47,9 @@ take this order.
 - **Within a block the widest chain is placed first** (`b.distance -
   a.distance`), so a chain spanning an event sits above the reads at its ends.
   The key is the one the layout already had, reach floor included.
+- **Among chains in several regions the tightest is placed first**, as before
+  this ADR. They all cross the seam, so none sinks under reads at its ends,
+  and the ones that join the regions closest lead the pile.
 - **A one-row chain in several regions still leads, and the stacked molecules
   keep their two blocks after it** (ADR-290); the evidence order starts after
   them.
@@ -95,6 +98,7 @@ take this order.
 
 | Option | Why |
 | ------ | --- |
+| Widest first among chains in several regions too (as first landed, `18b2d391c1`) | At the K562 Iso-Seq NUP214-XKR3 fusion (`cancer_sv/k562_fusion_inspector_reads`) a molecule with a spliced exon far along chr22 led the tight ones, and the pile at the seam drew interleaved with long intron lines where it had been one wedge. The thirteen-locus panel held two views of several regions and neither showed it |
 | Leaving tightest first | The reads the linked view exists to show sit below the first screen at a short-read SV unless a filter is on |
 | Widest first alone (`9f94d1da71`) | It lifts spanning short-read pairs, but a long ordinary read then leads a shorter split one: at the tandem duplication, at one breakpoint of an HG008-T HiFi inversion (chr7:357,600-365,600) and at two COLO829 inversions (chr9:28,028,000-28,062,000) the supporting reads moved down or scattered |
 | Split chains first by `chainHasSupp`, then widest (`3e4514f8bb`), the option Colin picked from | A second vocabulary beside `svSignalTier`, it left reads carrying a deletion as a gap among the ordinary ones, and the mate-link rows and split-join rows interleaved in one group |
