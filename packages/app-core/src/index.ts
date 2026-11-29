@@ -70,6 +70,7 @@ export {
   setQueryParams,
   useQueryParam,
 } from './queryParams.ts'
+export { createPluginCrashMarker } from './pluginCrashMarker.ts'
 export { processMutableMenuActions, resolveMenus } from './menus.ts'
 export { createAutosaveReporter } from './autosaveReporter.ts'
 export { formatSessionSummary, summarizeSession } from './sessionSummary.ts'
