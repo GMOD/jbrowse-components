@@ -1,4 +1,5 @@
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
+
 import { bootAlignmentsDisplay, clickMenuItem } from './testUtils.ts'
 
 import type { MenuItem } from '@jbrowse/core/ui'

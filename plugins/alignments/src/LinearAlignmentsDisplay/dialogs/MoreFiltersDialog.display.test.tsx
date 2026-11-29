@@ -1,6 +1,6 @@
-import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { createJBrowseTheme } from '@jbrowse/core/ui'
 import { floorOf } from '@jbrowse/core/util/fieldPredicate'
+import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { ThemeProvider } from '@mui/material'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 
