@@ -361,6 +361,25 @@ describe('a summarized section', () => {
     expect(getByText('Pfam family · 34 values')).toBeTruthy()
     expect(queryByText('Pfam family')).toBeNull()
   })
+
+  it('says what its line and its rows do in a drawn tooltip, not a native title', async () => {
+    const { getByText, getByRole, findByRole, container } = render(
+      <FloatingLegend
+        sections={[{ ...summarized[0]!, focusesRows: true }]}
+        onItemClick={jest.fn()}
+      />,
+    )
+    const line = getByText('Pfam family · 34 values')
+    fireEvent.focus(line)
+    expect((await findByRole('tooltip')).textContent).toBe('List every value')
+    fireEvent.blur(line)
+    fireEvent.click(line)
+    fireEvent.focus(getByRole('button', { name: 'item0' }))
+    expect((await findByRole('tooltip')).textContent).toBe(
+      'Show only these rows',
+    )
+    expect(container.querySelectorAll('[title]')).toHaveLength(0)
+  })
 })
 
 describe('the close button', () => {

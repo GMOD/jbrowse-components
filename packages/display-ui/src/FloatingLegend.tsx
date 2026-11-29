@@ -368,19 +368,19 @@ const LegendItemList = observer(function LegendItemList({
           i === 0 && firstRowClass,
         )
         return onItemClick && legendSwatches(item).length > 0 ? (
-          <button
-            // eslint-disable-next-line @eslint-react/no-array-index-key
-            key={`${item.label}-${i}`}
-            type="button"
-            className={cx(itemClass, classes.itemButton)}
-            data-legend-count={1}
-            title="Show only these rows"
-            onClick={() => {
-              onItemClick(item)
-            }}
-          >
-            {row}
-          </button>
+          // eslint-disable-next-line @eslint-react/no-array-index-key
+          <Tooltip key={`${item.label}-${i}`} title="Show only these rows">
+            <button
+              type="button"
+              className={cx(itemClass, classes.itemButton)}
+              data-legend-count={1}
+              onClick={() => {
+                onItemClick(item)
+              }}
+            >
+              {row}
+            </button>
+          </Tooltip>
         ) : (
           <div
             // eslint-disable-next-line @eslint-react/no-array-index-key
@@ -434,19 +434,20 @@ const LegendSectionView = observer(function LegendSectionView({
         <span className={classes.sectionTitle}>{title}</span>
       ) : null
     ) : (
-      <button
-        type="button"
-        className={classes.summary}
-        aria-expanded={listed}
-        title={listed ? 'Hide the values' : 'List every value'}
-        data-legend-count={1}
-        onClick={() => {
-          setListed(!listed)
-        }}
-      >
-        {summary}{' '}
-        <span className={classes.disclosure}>{listed ? '▾' : '▸'}</span>
-      </button>
+      <Tooltip title={listed ? 'Hide the values' : 'List every value'}>
+        <button
+          type="button"
+          className={classes.summary}
+          aria-expanded={listed}
+          data-legend-count={1}
+          onClick={() => {
+            setListed(!listed)
+          }}
+        >
+          {summary}{' '}
+          <span className={classes.disclosure}>{listed ? '▾' : '▸'}</span>
+        </button>
+      </Tooltip>
     )
   const showRows = summary === undefined || listed
   return (
