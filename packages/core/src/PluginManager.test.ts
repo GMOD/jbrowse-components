@@ -659,7 +659,7 @@ test('a runtime plugin that throws an error with no message is reported by its t
   class BlankPlugin extends Plugin {
     name = 'BlankPlugin'
     configure() {
-      throw new TypeError()
+      throw Object.assign(new TypeError('cleared below'), { message: '' })
     }
   }
   const pm = new PluginManager([
