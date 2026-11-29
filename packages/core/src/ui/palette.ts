@@ -558,7 +558,7 @@ const hardclip = '#f00'
 /** #color theme-colors | Skip (intron) | Skipped regions such as introns in RNA-seq reads */
 const skip = '#009a8a'
 /**
- * #color alignments-indicators | Split segments overlap | Two segments of one molecule on one row, at least one of them a split or supplementary alignment, both align here, so the breakpoint between them is this span rather than a point. In the linked view two segments of one read that overlap by 50 bp or more on opposite strands take a row each instead
+ * #color alignments-indicators | Split segments overlap | Two segments of one molecule, at least one of them a split or supplementary alignment, both align here — so the breakpoint between them is this span rather than a point
  *
  * A pale yellow lighter than the read, so it never reads as a grey deletion box (ALIGNMENTS_COLOR_PARITY.md)
  */
