@@ -30,6 +30,8 @@ const underflow =
   require.resolve('../../../../test_data/gwas/underflow_pvalues.tsv.gz')
 const headerless =
   require.resolve('../../../../test_data/gwas/headerless.bed.gz')
+const scoreBetas =
+  require.resolve('../../../../test_data/gwas/score_betas.tsv.gz')
 
 async function scoresOf(file: string, conf: Record<string, unknown>) {
   const adapter = new GWASAdapter(
@@ -84,6 +86,14 @@ test('negLog10 reads a p-value too small for a double off its text, and clamps o
 
 test('a headerless BED, which declares no column by the default name, plots its score column', async () => {
   expect(await scoresOf(headerless, {})).toEqual([7.3, 2.5])
+})
+
+test('a header file lacking the configured column reads no score, not its BED score column', async () => {
+  expect(await scoresOf(scoreBetas, { scoreColumn: 'neg_log_pval' })).toEqual([
+    undefined,
+    undefined,
+  ])
+  expect(await scoresOf(scoreBetas, {})).toEqual([7.3, 2.5])
 })
 
 test('a named score column the file declares is read over its BED score', async () => {
