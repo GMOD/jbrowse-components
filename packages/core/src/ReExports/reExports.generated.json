@@ -1628,6 +1628,11 @@
         "@mui/material/Tooltip"
       ]
     },
+    "@jbrowse/core/ui/aboutPanels": {
+      "package": "@jbrowse/core",
+      "names": [],
+      "worker": "real"
+    },
     "@jbrowse/core/ui/AddCustomPluginDialog": {
       "package": "@jbrowse/core",
       "names": [
@@ -2320,6 +2325,11 @@
       "uiVia": [
         "@mui/material"
       ]
+    },
+    "@jbrowse/core/ui/startScreenPanels": {
+      "package": "@jbrowse/core",
+      "names": [],
+      "worker": "real"
     },
     "@jbrowse/core/ui/styleTheme": {
       "package": "@jbrowse/core",

@@ -7728,7 +7728,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "unit": {
-          "description": "The unit one row draws: a read, or a chain, which is a read, its mate and its split segments rather than a UCSC chain file's alignment (the \\"View as pairs/link supplementary alignments\\" menu row).",
+          "description": "The unit one row draws: a read, or a chain, which is a read, its mate and its split segments rather than a UCSC chain file's alignment (the \\"View as pairs/link supplementary alignments\\" menu row). A chain paints its reads by insertSizeAndOrientation while encoding.color names no field and pileup.bases draws no layer.",
           "default": "read",
           "if": {
             "type": "null"
@@ -8912,7 +8912,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "unit": {
-          "description": "The unit one row draws: a read, or a chain, which is a read, its mate and its split segments rather than a UCSC chain file's alignment (the \\"View as pairs/link supplementary alignments\\" menu row).",
+          "description": "The unit one row draws: a read, or a chain, which is a read, its mate and its split segments rather than a UCSC chain file's alignment (the \\"View as pairs/link supplementary alignments\\" menu row). A chain paints its reads by insertSizeAndOrientation while encoding.color names no field and pileup.bases draws no layer.",
           "default": "read",
           "if": {
             "type": "null"
