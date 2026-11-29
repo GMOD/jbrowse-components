@@ -19,6 +19,12 @@ import type { BedGraphTabixAdapterConfig } from './configSchema.ts'
 import type { BaseOptions } from '@jbrowse/core/data_adapters/BaseAdapter'
 import type { Feature, Region } from '@jbrowse/core/util'
 
+// 1-based, so also the 0-based index of the first value column: right after
+// the end, or after the start for a file indexed with no end column (`-e0`)
+function firstValueColumn({ start, end }: { start: number; end: number }) {
+  return end || start
+}
+
 export default class BedGraphTabixAdapter extends BaseFeatureDataAdapter<BedGraphTabixAdapterConfig> {
   // set once the file is open, for dataAdapterCache's eviction to clear
   private file?: TabixIndexedFile
@@ -71,8 +77,7 @@ export default class BedGraphTabixAdapter extends BaseFeatureDataAdapter<BedGrap
   private async valueColumnNames() {
     const { bedGraph } = await this.configure()
     const { columnNumbers } = await bedGraph.getMetadata()
-    const singleCoordinate = columnNumbers.start === columnNumbers.end
-    return (await this.getNames())?.slice(singleCoordinate ? 2 : 3) ?? []
+    return (await this.getNames())?.slice(firstValueColumn(columnNumbers)) ?? []
   }
 
   async getSourcesAndWarnings(opts?: BaseOptions) {
@@ -103,7 +108,7 @@ export default class BedGraphTabixAdapter extends BaseFeatureDataAdapter<BedGrap
       const { bedGraph } = await this.configure(opts)
       const { columnNumbers } = await bedGraph.getMetadata()
       const colRef = columnNumbers.ref - 1
-      const colEnd = columnNumbers.end - 1
+      const valueStart = firstValueColumn(columnNumbers)
       const rowFeatures = bedGraphRowFeatures(await this.valueColumnNames())
       await downloadStatus(
         'Downloading features',
@@ -117,7 +122,7 @@ export default class BedGraphTabixAdapter extends BaseFeatureDataAdapter<BedGrap
                 refName: cols[colRef]!,
                 start,
                 end,
-                values: cols.slice(colEnd + 1),
+                values: cols.slice(valueStart),
               })) {
                 observer.next(feat)
               }

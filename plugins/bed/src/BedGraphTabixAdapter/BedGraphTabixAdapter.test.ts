@@ -83,6 +83,26 @@ test('a lone position column is placed as its index declares', async () => {
   ])
 })
 
+test('a file indexed with no end column reads its values after the position', async () => {
+  const file = '../../BedTabixAdapter/test_data/gwas_point_noend.tsv.bgz'
+  const features = await firstValueFrom(
+    gwasAdapter(file)
+      .getFeatures({ assemblyName: 'hg19', refName: '1', start: 0, end: 3000 })
+      .pipe(toArray()),
+  )
+  expect(
+    features.map(f => [
+      f.get('start'),
+      f.get('end'),
+      f.get('source'),
+      f.get('score'),
+    ]),
+  ).toEqual([
+    [999, 1000, 'neg_log_pvalue', 5.5],
+    [2499, 2500, 'neg_log_pvalue', 12.3],
+  ])
+})
+
 // A bedGraph whose header is a plain row skipped with `tabix -S 1` rather than
 // a `#` comment. tabix's getHeader() returns nothing for those, so the value
 // columns used to come back unnamed with no error anywhere — the track drew,
