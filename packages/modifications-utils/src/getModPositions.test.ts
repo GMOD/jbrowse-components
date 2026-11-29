@@ -241,6 +241,17 @@ test('getModPositions treats N as matching every base', () => {
   expect(getModPositions('N+m,9', 'ACGT', 1)[0]!.positions).toEqual([3])
 })
 
+test('getModPositions places a U group on the T its RNA read stores', () => {
+  for (const strand of [1, -1]) {
+    expect(
+      getModPositions('U+17802,0,1', 'GTATTC', strand)[0]!.positions,
+    ).toEqual(getModPositions('T+17802,0,1', 'GTATTC', strand)[0]!.positions)
+  }
+  expect(getModPositions('U+17802,0,1', 'GTATTC', 1)[0]!.positions).toEqual([
+    1, 4,
+  ])
+})
+
 // The calls ahead of a window are tallied over the read's bytes in 64 KiB
 // chunks, falling back to a per-base count where a chunk is not all ASCII.
 describe('a window keeps the whole walk’s calls and ML offsets', () => {

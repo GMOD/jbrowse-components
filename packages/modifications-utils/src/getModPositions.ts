@@ -116,7 +116,8 @@ function walkGroup(
     return { positions, skipped: 0 }
   }
   const isN = base === 'N'
-  const baseCode = base.charCodeAt(0)
+  const readBase = base === 'U' ? 'T' : base
+  const baseCode = readBase.charCodeAt(0)
   // Reverse reads are walked from the back of fseq, matching the complement,
   // rather than reverse-complementing the read.
   const code = isRev ? (COMPLEMENT_CODE[baseCode] ?? baseCode) : baseCode
@@ -220,7 +221,7 @@ function walkGroup(
         }
       } else {
         for (let k = 0; k <= remaining; k++) {
-          at = fseq.indexOf(base, currPos)
+          at = fseq.indexOf(readBase, currPos)
           if (at < 0) {
             break
           }
