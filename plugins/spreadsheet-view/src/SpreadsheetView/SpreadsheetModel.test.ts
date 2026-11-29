@@ -202,7 +202,7 @@ describe('the derived size column', () => {
       rowSet: { rows: [{ cellData: { 'INFO.SVTYPE': 'BND' } }] },
       columns: [{ name: 'INFO.SVTYPE' }],
     })
-    expect(model.csvText().split('\r\n')[1]).toBe(',,,BND')
+    expect(model.csvText().split('\r\n')[1]).toBe(',,BND')
   })
 })
 
@@ -527,7 +527,7 @@ describe('the junctions the sheet can walk', () => {
     expect(sheet.svEventFor(lone[0]!.feature)).toBeUndefined()
   })
 
-  test('breakend rows with no SVTYPE column make an SV sheet', () => {
+  test('breakend rows with no SVTYPE column get the SV columns', () => {
     const sheet = sheetWith(
       [
         {
@@ -537,14 +537,13 @@ describe('the junctions the sheet can walk', () => {
       ],
       ['CHROM', 'ALT'],
     )
-    expect(sheet.isSvSheet).toBe(true)
     expect(sheet.gridFacets.map(f => f.id)).toEqual(['sv-type-filter'])
     expect(sheet.sheetColumns.map(c => c.header)).toEqual(
       expect.arrayContaining(['SV size', 'Mate']),
     )
   })
 
-  test('a row naming a mate makes an SV sheet without a class', () => {
+  test('a row naming a mate gets a Mate column without a class', () => {
     const sheet = sheetWith(
       [
         {
@@ -559,9 +558,47 @@ describe('the junctions the sheet can walk', () => {
       ],
       [],
     )
-    expect(sheet.svTypeOptions).toEqual([])
-    expect(sheet.isSvSheet).toBe(true)
-    expect(sheet.sheetColumns.map(c => c.field)).toContain('Mate')
+    expect(sheet.gridFacets).toEqual([])
+    expect(sheet.sheetColumns.map(c => c.header)).toEqual([
+      'Location',
+      'Length',
+      'Mate',
+    ])
+  })
+
+  test('a long sequence-written indel among small variants gets the SV size header and no Mate column', () => {
+    const sheet = sheetWith(
+      [
+        {
+          feature: {
+            uniqueId: 'snv',
+            refName: 'chr1',
+            start: 10,
+            end: 11,
+            REF: 'A',
+            ALT: ['G'],
+          },
+        },
+        {
+          feature: {
+            uniqueId: 'del',
+            refName: 'chr1',
+            start: 100,
+            end: 161,
+            REF: `A${'C'.repeat(60)}`,
+            ALT: ['A'],
+          },
+        },
+      ],
+      ['REF', 'ALT'],
+    )
+    expect(sheet.gridFacets.map(f => f.id)).toEqual(['sv-type-filter'])
+    expect(sheet.sheetColumns.map(c => c.header)).toEqual([
+      'Location',
+      'SV size',
+      'REF',
+      'ALT',
+    ])
   })
 
   test('a sheet of plain intervals is not an SV sheet', () => {
@@ -569,7 +606,6 @@ describe('the junctions the sheet can walk', () => {
       [{ feature: { uniqueId: 'b', refName: 'chr1', start: 5, end: 9 } }],
       [],
     )
-    expect(sheet.isSvSheet).toBe(false)
     expect(sheet.gridFacets).toEqual([])
     expect(sheet.sheetColumns.map(c => c.header)).toEqual([
       'Location',

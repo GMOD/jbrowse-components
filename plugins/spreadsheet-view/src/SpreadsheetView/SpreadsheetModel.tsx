@@ -53,18 +53,18 @@ export interface GridRow {
 
 type MateLocus = ReturnType<typeof svMateLocus>
 
-// a non-SV sheet reports the plain interval length
+// a sheet with no SV class reports the plain interval length
 function deriveRow(
   feature: SimpleFeatureSerialized | undefined,
   svType: string | undefined,
   mate: MateLocus,
-  isSvSheet: boolean,
+  hasSvClass: boolean,
 ): RowDerived {
   return feature
     ? {
         svType,
         location: assembleLocString(feature),
-        size: isSvSheet ? svSize(feature, mate) : feature.end - feature.start,
+        size: hasSvClass ? svSize(feature, mate) : feature.end - feature.start,
         mate: mate && {
           raw: `${mate.refName}:${mate.pos + 1}`,
           display: assembleLocString({
@@ -194,8 +194,8 @@ export default function stateModelFactory() {
     .views(self => ({
       /**
        * #getter
-       * each row with its SV class and mate, read once for `isSvSheet` and
-       * `rows`
+       * each row with its SV class and mate, read once for `hasSvClass`,
+       * `hasMate` and `rows`
        */
       get classedRows() {
         const field = this.svTypeColumnField
@@ -208,22 +208,27 @@ export default function stateModelFactory() {
       },
       /**
        * #getter
-       * whether any row is classed as an SV or names a mate, which gives the
-       * sheet its SV size header, Mate column and SV type dropdown
+       * whether any row is classed as an SV, which gives the sheet its SV
+       * size header
        */
-      get isSvSheet() {
-        return !!this.classedRows?.some(
-          r => r.svType !== undefined || r.mate !== undefined,
-        )
+      get hasSvClass() {
+        return !!this.classedRows?.some(r => r.svType !== undefined)
+      },
+      /**
+       * #getter
+       * whether any row names a mate, which gives the sheet its Mate column
+       */
+      get hasMate() {
+        return !!this.classedRows?.some(r => r.mate !== undefined)
       },
       /**
        * #getter
        */
       get rows(): GridRow[] | undefined {
-        const { isSvSheet } = this
+        const { hasSvClass } = this
         return this.classedRows?.map(
           ({ cellData, feature, svType, mate }, i) => {
-            const derived = deriveRow(feature, svType, mate, isSvSheet)
+            const derived = deriveRow(feature, svType, mate, hasSvClass)
             // last, so a same-named data column can't shadow them
             return {
               ...cellData,
@@ -379,7 +384,7 @@ export default function stateModelFactory() {
        */
       get sheetColumns(): SheetColumn[] {
         const rows = self.rows ?? []
-        const { isSvSheet } = self
+        const { hasSvClass, hasMate } = self
         // measureGridWidth walks every character it is handed, so widths come
         // off a sample: the whole of a 50k-row sheet blocked for 3.6s
         const sampled = sampleRows(rows)
@@ -395,7 +400,7 @@ export default function stateModelFactory() {
           {
             // one field for both headers, so one saved visibility covers them
             field: 'Length',
-            header: isSvSheet ? 'SV size' : 'Length',
+            header: hasSvClass ? 'SV size' : 'Length',
             kind: 'number' as const,
             width: measureGridWidth(
               sample.map(d => (d.size === undefined ? '' : toLocale(d.size))),
@@ -405,7 +410,7 @@ export default function stateModelFactory() {
           },
           // without this column the mate's chromosome is only in ALT, where
           // the search cannot single it out
-          ...(isSvSheet
+          ...(hasMate
             ? [
                 {
                   field: 'Mate',
