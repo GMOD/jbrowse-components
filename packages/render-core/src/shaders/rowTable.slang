@@ -27,7 +27,7 @@
 //! export-consts: ROW_TABLE_MAX_WIDTH, SPARSE_ROW_ALPHA
 //! js-export: rowTableWidth, rowTablePlaneHeight, rowTableTexelX, rowTableTexelY, rowBandTopPx
 //! js-skip: byteOf — recovers a byte from a sampled texel; the TS side reads the table's bytes directly
-//! oracle-skip: byteOf — the probe feeds it negative channels, where slangc's C++ float-to-uint conversion is undefined and wraps while WGSL and the twin clamp to 0; a sampled channel is in [0, 1], and wgslToJs.test.ts referees the clamp
+//! oracle-skip: byteOf — the probe feeds it negative channels, where slangc's C++ float-to-uint conversion wraps while WGSL clamps to 0; no twin is emitted (js-skip), so the skip costs only emitter coverage
 module rowTable;
 
 public static const uint ROW_TABLE_MAX_WIDTH = 2048u;
