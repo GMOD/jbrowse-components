@@ -46,8 +46,10 @@ const NOT_PRIMARY = SAM_FLAG_SECONDARY | SAM_FLAG_SUPPLEMENTARY
 const MATE_ENDS = SAM_FLAG_FIRST_IN_PAIR | SAM_FLAG_SECOND_IN_PAIR
 
 // Total order over chains: one in several displayed regions first, since a row
-// cap drops from the end and those chains are what joins the regions; then
-// packing distance, then span, then chain name.
+// cap drops from the end and those chains are what joins the regions; then the
+// stacked chains, forward-topped before reverse-topped, so a pile of folds
+// reads as two blocks of one colour order each; then packing distance, then
+// span, then chain name.
 // The tiebreaks matter for the same reason `compareReadsCanonically`
 // (sortLayout.ts) needs them — first-fit-lowest-row placement is arrival-order
 // sensitive and JS sort is stable, so a distance-only comparator hands ties to
@@ -62,12 +64,17 @@ interface PackedChain {
   distance: number
   crossesRegions: boolean
   height: number
+  topStrand: number
   secondary: boolean
 }
+
+const stackRank = ({ topStrand }: PackedChain) =>
+  topStrand > 0 ? 0 : topStrand < 0 ? 1 : 2
 
 function compareChainsCanonically(a: PackedChain, b: PackedChain) {
   return (
     Number(b.crossesRegions) - Number(a.crossesRegions) ||
+    stackRank(a) - stackRank(b) ||
     a.distance - b.distance ||
     a.minStart - b.minStart ||
     a.maxEnd - b.maxEnd ||
@@ -238,7 +245,7 @@ function placementAxis(
 function mergeChains(
   entries: [number, ChainedPileupData][],
   regions: ReadonlyMap<number, RegionBounds> | undefined,
-  stacked: ReadonlySet<string>,
+  topStrands: ReadonlyMap<string, number>,
 ) {
   const refNameOf = (idx: number) => regions?.get(idx)?.refName
   const axisOf = placementAxis(entries, regions)
@@ -319,7 +326,8 @@ function mergeChains(
     maxEnd: b.maxEnd,
     distance: Math.max(b.distance, b.reach, b.refMax - b.refMin),
     crossesRegions: b.crossesRegions,
-    height: stacked.has(name) ? 2 : 1,
+    height: topStrands.has(name) ? 2 : 1,
+    topStrand: topStrands.get(name) ?? 0,
     secondary: b.secondary,
   }))
 }
@@ -368,6 +376,10 @@ function foldsOnto(a: ChainPiece, b: ChainPiece, minOverlap: number) {
     mateEnd(a.flags) === mateEnd(b.flags) &&
     Math.min(a.end, b.end) - Math.max(a.start, b.start) >= minOverlap
   )
+}
+
+function inGenomicOrder(a: ChainPiece, b: ChainPiece) {
+  return a.start - b.start || a.end - b.end || compareKeys(a.key, b.key)
 }
 
 function inReadOrder(a: ChainPiece, b: ChainPiece) {
@@ -549,13 +561,16 @@ function chainSubRows(
       })
     }
   }
-  const stacked = new Set<string>()
+  const topStrands = new Map<string, number>()
   const subRowOf = new Map<ReadKey, number>()
   for (const [name, byKey] of piecesByChain) {
     const pieces = [...byKey.values()]
     const rows = assignChainSubRows(pieces, minOverlap)
-    if (rows.includes(1)) {
-      stacked.add(name)
+    const lowerArm = pieces
+      .filter((_, k) => rows[k] === 1)
+      .toSorted(inGenomicOrder)[0]
+    if (lowerArm) {
+      topStrands.set(name, -lowerArm.strand)
       for (const [k, piece] of pieces.entries()) {
         subRowOf.set(piece.key, rows[k]!)
       }
@@ -571,7 +586,7 @@ function chainSubRows(
       subRowsByRegion.set(idx, subRows)
     }
   }
-  return { stacked, subRowsByRegion }
+  return { topStrands, subRowsByRegion }
 }
 
 /**
@@ -588,13 +603,13 @@ export function computeMultiRegionChainLayout(
   maxRows = Number.POSITIVE_INFINITY,
   minOverlap = CHAIN_SUBROW_MIN_OVERLAP_BP,
 ) {
-  const { stacked, subRowsByRegion } = chainSubRows(
+  const { topStrands, subRowsByRegion } = chainSubRows(
     entries,
     regions,
     minOverlap,
   )
   return {
-    ...buildChainRowMap(mergeChains(entries, regions, stacked), maxRows),
+    ...buildChainRowMap(mergeChains(entries, regions, topStrands), maxRows),
     subRowsByRegion,
   }
 }

@@ -1366,14 +1366,14 @@ describe('stacked sub-rows for overlapping split segments', () => {
     expect(new Set([readYs[0], readYs[1]]).size).toBe(2)
   })
 
-  test('a stacked chain takes a whole free block below a tighter chain', () => {
+  test('a stacked chain takes the top block, above a tighter one-row chain', () => {
     const { rowMap, readYs, maxY } = layout(
       chainWithReads(foldback, [
         { name: 'other', minStart: 1_212_000, maxEnd: 1_213_000 },
       ]),
     )
-    expect(rowMap.get('other')).toBe(0)
-    expect([...readYs]).toEqual([1, 2, 1, 0])
+    expect(rowMap.get('other')).toBe(2)
+    expect([...readYs]).toEqual([0, 1, 0, 2])
     expect(maxY).toBe(3)
   })
 
@@ -1449,6 +1449,109 @@ describe('stacked sub-rows for overlapping split segments', () => {
     )
     expect([...out.overlapYs]).toEqual([])
     expect(out.chainFlatbush!.search(IV - 10, 1, IV - 10, 1)).toEqual([0])
+  })
+
+  describe('a pile of molecules', () => {
+    function pileOf(molecules: Piece[][]) {
+      const reads = molecules.flatMap((pieces, m) =>
+        pieces.map(piece => ({ m, piece })),
+      )
+      const data = makeChainData({
+        regionStart: 0,
+        chains: molecules.map((pieces, m) => {
+          const minStart = Math.min(...pieces.map(p => p[0]))
+          const maxEnd = Math.max(...pieces.map(p => p[1]))
+          return {
+            name: `m${m}`,
+            minStart,
+            maxEnd,
+            distance: maxEnd - minStart,
+            numReads: pieces.length,
+          }
+        }),
+      })
+      return {
+        ...data,
+        readKeys: reads.map(({ m, piece }) => `m${m}:${keyOf(piece)}`),
+        readPositions: Uint32Array.from(
+          reads.flatMap(({ piece }) => [piece[0], piece[1]]),
+        ),
+        readClipAtStart: Uint32Array.from(reads.map(({ piece }) => piece[2])),
+        readFlags: Uint16Array.from(reads.map(({ piece }) => piece[3])),
+        readStrands: Int8Array.from(reads.map(({ piece }) => piece[4])),
+      }
+    }
+
+    // Each molecule's top row and the strand on it, top of the pile first.
+    function topStrandsDownThePile(molecules: Piece[][]) {
+      const data = pileOf(molecules)
+      const { readYs } = layout(data)
+      let read = 0
+      return molecules
+        .map(pieces => {
+          const ys = pieces.map((_, k) => readYs[read + k]!)
+          read += pieces.length
+          const top = Math.min(...ys)
+          return { top, strand: pieces[ys.indexOf(top)]![4] }
+        })
+        .toSorted((a, b) => a.top - b.top)
+        .map(({ strand }) => strand)
+    }
+
+    // The COLO829 fold-back's shape: both arms run off the left, the read
+    // turning back at J, half the molecules sequenced off each strand.
+    const J = 10_000
+    const foldAt = (start: number): Piece[] => [
+      [start, J, 0, PRIMARY, 1],
+      [start + 2000, J - 20, J - start, SUPP, -1],
+    ]
+
+    test('folded molecules off both strands stack in two blocks, the forward-topped first', () => {
+      expect(
+        topStrandsDownThePile([
+          foldAt(1000),
+          otherStrand(foldAt(1500)),
+          foldAt(2000),
+          otherStrand(foldAt(2500)),
+          foldAt(3000),
+          otherStrand(foldAt(3500)),
+        ]),
+      ).toEqual([1, 1, 1, -1, -1, -1])
+    })
+
+    test('a view with no stacked molecule lays out as it did before folds were ordered', () => {
+      const { rowMap, maxY, subRowsByRegion } = layout(
+        pileOf([
+          [[1000, 3000, 0, PRIMARY, 1]],
+          [
+            [1000, 3000, 0, PRIMARY, 1],
+            [2000, 4000, 2000, SUPP, 1],
+          ],
+          [
+            [1500, 2500, 0, PRIMARY, -1],
+            [2480, 3500, 1000, SUPP, 1],
+          ],
+          [[2000, 2600, 0, PRIMARY, -1]],
+          [
+            [500, 900, 0, PRIMARY, 1],
+            [3000, 3800, 400, SUPP, 1],
+          ],
+          [[2700, 4200, 0, PRIMARY, -1]],
+          [[100, 800, 0, PRIMARY, 1]],
+        ]),
+      )
+      expect(subRowsByRegion.size).toBe(0)
+      expect(Object.fromEntries(rowMap)).toEqual({
+        m0: 1,
+        m1: 3,
+        m2: 2,
+        m3: 0,
+        m4: 4,
+        m5: 0,
+        m6: 0,
+      })
+      expect(maxY).toBe(5)
+    })
   })
 
   describe('across regions', () => {
