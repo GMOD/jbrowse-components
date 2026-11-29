@@ -67,6 +67,27 @@ export async function arePluginsTrusted(defs: PluginDefinition[]) {
   return arePluginsRemembered(defs) || checkPlugins(defs)
 }
 
+/**
+ * Vets each definition on its own, so the prompt lists only the plugins nothing
+ * vouches for, and an unreachable store becomes the prompt saying so.
+ */
+export async function untrustedPlugins(defs: PluginDefinition[]) {
+  const verdicts = await Promise.all(
+    defs.map(async definition => ({
+      definition,
+      verdict: await arePluginsTrusted([definition]).then(
+        trusted => (trusted ? 'trusted' : 'untrusted'),
+        () => 'storeUnreachable',
+      ),
+    })),
+  )
+  const untrusted = verdicts.filter(v => v.verdict !== 'trusted')
+  return {
+    untrusted: untrusted.map(v => v.definition),
+    storeUnreachable: untrusted.some(v => v.verdict === 'storeUnreachable'),
+  }
+}
+
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]'])
 
 function isLoopback(url: { hostname: string }) {

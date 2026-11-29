@@ -1015,6 +1015,60 @@ describe('SessionLoader', () => {
       expect(loader.sessionSource).toEqual({ type: 'default' })
     })
 
+    it('a cross-origin config asks only about the plugin nothing vouches for, and accepting loads them all', async () => {
+      const fromStore = {
+        name: 'MsaView',
+        url: 'https://jbrowse.org/plugins/msaview/1.0.0/msaview.umd.js',
+      }
+      const custom = { name: 'Custom', url: 'https://example.com/custom.js' }
+      fetchMock.mockResponseOnce(
+        JSON.stringify({ plugins: [fromStore, custom] }),
+      )
+      jest
+        .mocked(checkPlugins)
+        .mockImplementation(async defs =>
+          defs.every(
+            d => 'url' in d && d.url.startsWith('https://jbrowse.org'),
+          ),
+        )
+      const loader = createAndInit({
+        configPath: 'http://example.com/config.json',
+        initialTimestamp: Date.now(),
+      })
+      await when(() => loader.sessionTriaged !== undefined, { timeout: 5000 })
+      expect(loader.sessionTriaged).toMatchObject({
+        origin: 'config',
+        reason: [custom],
+        storeUnreachable: false,
+      })
+
+      await loader.applyTriagedConfig(loader.sessionTriaged!.snap)
+      expect(jest.mocked(loadPluginRecords).mock.calls[0]?.[0]).toEqual([
+        fromStore,
+        custom,
+      ])
+    })
+
+    it('a cross-origin config whose plugins cannot be checked asks, saying the store is unreachable', async () => {
+      const custom = { name: 'Custom', url: 'https://example.com/custom.js' }
+      fetchMock.mockResponseOnce(JSON.stringify({ plugins: [custom] }))
+      jest.mocked(checkPlugins).mockRejectedValue(new Error('offline'))
+      const loader = createAndInit({
+        configPath: 'http://example.com/config.json',
+        initialTimestamp: Date.now(),
+      })
+      await when(
+        () => loader.sessionTriaged !== undefined || !!loader.configError,
+        { timeout: 5000 },
+      )
+      expect(loader.configError).toBeUndefined()
+      expect(loader.sessionTriaged).toMatchObject({
+        origin: 'config',
+        reason: [custom],
+        storeUnreachable: true,
+      })
+    })
+
     // checkPlugins fetches the plugin store and THROWS when it is unreachable,
     // and that throw becomes a configError — a dead app. A plugin the user
     // already accepted on this origin must be settled locally, before the

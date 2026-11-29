@@ -82,14 +82,17 @@ every plugin the host passed into `jbrowse.plugins`.
 a url the replaced app loaded (`previouslyLoadedPlugins`). Being in the live session is
 not being vetted: the dedupe drops an entry a config or permanent plugin shadows without
 vetting it, and a session opened in-app brings entries nothing has loaded.
-Each session plugin is vetted on its own, so either prompt lists only the plugins nothing
-vouches for, and a store plugin installed beside a declined one loads. Cancelling the
+Each plugin, a session's or a cross-origin config's, is vetted on its own
+(`untrustedPlugins`), so every prompt lists only the plugins nothing vouches for, and a
+store plugin installed beside a declined one loads. Accepting a config's prompt loads all
+of its plugins and remembers the listed ones. Cancelling the
 prompt for the user's own session (`origin: 'own'`: a plugin reload, or a `local-`
 session saved in this browser) restores
 the session whole and leaves the declined plugins unloaded: their entries stay, the next
 load asks again, and the "not loaded" rows in the plugin store take them out. Cancelling
 a link's prompt opens the default session. A plugin store that cannot be reached becomes
-the prompt, which says so, not an error that costs the session.
+the prompt, which says so, for a session or a config, not an error that costs the session
+or the config.
 
 **`adminMode` answers where a new install goes (`newPluginHome`), not where an existing
 one is**, and the two disagree when an admin opens a shared or hub session carrying its

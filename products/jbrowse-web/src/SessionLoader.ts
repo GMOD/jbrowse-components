@@ -40,7 +40,7 @@ import {
   writeSessionToIDB,
 } from './sessionLoaderHelpers.ts'
 import { RELOAD_LOCK_WAIT_MS, claimSessionId } from './sessionLock.ts'
-import { arePluginsTrusted, configNeedsNoPrompt } from './trustedPlugins.ts'
+import { configNeedsNoPrompt, untrustedPlugins } from './trustedPlugins.ts'
 
 import type { CrashedSession } from './crashedSession.ts'
 import type {
@@ -604,19 +604,10 @@ const SessionLoader = types
         const unvetted = sessionPlugins.filter(
           d => !loadsFromAnyOf(d, self.previouslyLoadedPlugins ?? []),
         )
-        const verdicts = await Promise.all(
-          unvetted.map(async definition => ({
-            definition,
-            verdict: userAcceptedConfirmation
-              ? 'trusted'
-              : await arePluginsTrusted([definition]).then(
-                  trusted => (trusted ? 'trusted' : 'untrusted'),
-                  () => 'storeUnreachable',
-                ),
-          })),
+        const { untrusted, storeUnreachable } = await untrustedPlugins(
+          userAcceptedConfirmation ? [] : unvetted,
         )
-        const unknown = verdicts.filter(v => v.verdict !== 'trusted')
-        if (unknown.length === 0) {
+        if (untrusted.length === 0) {
           const { records, failures } = await loadPluginRecords(sessionPlugins)
           self.addPluginLoadFailures(failures)
           self.setSessionPlugins(
@@ -630,10 +621,8 @@ const SessionLoader = types
           self.setSessionTriaged({
             snap,
             origin: restoresOwnSession(self) ? 'own' : 'session',
-            reason: unknown.map(v => v.definition),
-            storeUnreachable: unknown.some(
-              v => v.verdict === 'storeUnreachable',
-            ),
+            reason: untrusted,
+            storeUnreachable,
           })
         }
       } catch (e) {
@@ -661,15 +650,17 @@ const SessionLoader = types
         // core already provides them, so they must not trip the cross-origin
         // trust prompt either — otherwise every remote config that still lists
         // one (jbrowse.org demos do) needs a needless "trust this plugin" click.
-        const configPlugins = dropVendoredPlugins(config.plugins ?? [])
-        if (
-          !configNeedsNoPrompt(configUri, window.location) &&
-          !(await arePluginsTrusted(configPlugins))
-        ) {
+        const { untrusted, storeUnreachable } = await untrustedPlugins(
+          configNeedsNoPrompt(configUri, window.location)
+            ? []
+            : dropVendoredPlugins(config.plugins ?? []),
+        )
+        if (untrusted.length > 0) {
           self.setSessionTriaged({
             snap: config,
             origin: 'config',
-            reason: configPlugins,
+            reason: untrusted,
+            storeUnreachable,
           })
         } else {
           await this.loadConfigAndPlugins(config)

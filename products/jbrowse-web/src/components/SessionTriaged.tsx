@@ -14,14 +14,12 @@ const SessionTriaged = observer(function SessionTriaged({
   loader: SessionLoaderModel
   sessionTriaged: SessionTriagedInfo
 }) {
-  const { origin, reason } = sessionTriaged
+  const { origin, reason, storeUnreachable } = sessionTriaged
   return (
     <PluginWarningDialog
       kind={origin}
       reason={reason}
-      storeUnreachable={
-        sessionTriaged.origin !== 'config' && sessionTriaged.storeUnreachable
-      }
+      storeUnreachable={storeUnreachable}
       onConfirm={async remember => {
         if (remember) {
           rememberPlugins(reason)

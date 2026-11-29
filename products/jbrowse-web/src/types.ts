@@ -43,7 +43,12 @@ export type SessionTriagedInfo =
       reason: PluginDefinition[]
       storeUnreachable: boolean
     }
-  | { origin: 'config'; snap: Snap; reason: PluginDefinition[] }
+  | {
+      origin: 'config'
+      snap: Snap
+      reason: PluginDefinition[]
+      storeUnreachable: boolean
+    }
 
 /**
  * The single resolved session the loader hands to createPluginManager. The
