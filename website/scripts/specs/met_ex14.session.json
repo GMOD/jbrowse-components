@@ -25,6 +25,7 @@
             "show": false
           },
           "junctions": {
+            "height": 25,
             "labels": {
               "show": true
             }
@@ -37,6 +38,7 @@
             "show": false
           },
           "junctions": {
+            "height": 25,
             "labels": {
               "show": true
             }
