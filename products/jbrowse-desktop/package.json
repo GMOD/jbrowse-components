@@ -100,7 +100,7 @@
   },
   "devDependencies": {
     "@electron/notarize": "^3.1.2",
-    "@electron/packager": "^20.3.0",
+    "@electron/packager": "^20.3.1",
     "@jbrowse/browser-test-utils": "workspace:*",
     "@types/selenium-webdriver": "^4.35.7",
     "electron": "^45.5.0",
