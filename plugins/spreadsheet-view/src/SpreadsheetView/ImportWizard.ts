@@ -4,6 +4,7 @@ import {
   getSession,
   isBlobLocation,
   isFileHandleLocation,
+  isFileLocation,
   isLocalPathLocation,
   isUriLocation,
   resolveUri,
@@ -37,15 +38,6 @@ const fileTypeParsers = {
     import('./importAdapters/STARFusionImport.ts').then(
       r => r.parseSTARFusionBuffer,
     ),
-}
-
-function isFileLocation(loc: unknown): loc is FileLocation {
-  return (
-    isUriLocation(loc) ||
-    isLocalPathLocation(loc) ||
-    isBlobLocation(loc) ||
-    isFileHandleLocation(loc)
-  )
 }
 
 // the adapters "open from track" accepts, and the file type each reads

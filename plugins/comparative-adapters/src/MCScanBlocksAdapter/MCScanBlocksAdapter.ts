@@ -1,4 +1,5 @@
 import { cachedSetup } from '@jbrowse/core/data_adapters/BaseAdapter'
+import { isFileLocation } from '@jbrowse/core/util'
 import { openLocation } from '@jbrowse/core/util/io'
 import { ObservableCreate } from '@jbrowse/core/util/rxjs'
 import { parseAttributeValue } from '@jbrowse/synteny-core'
@@ -23,7 +24,7 @@ import type {
   GroupedRow,
 } from '../mcscanUtil.ts'
 import type { MCScanBlocksAdapterConfig } from './configSchema.ts'
-import type { Feature, FileLocation, Region } from '@jbrowse/core/util'
+import type { Feature, Region } from '@jbrowse/core/util'
 import type { ComparativeOptions } from '@jbrowse/synteny-core'
 
 // Per column: how many cells name a gene, and how many of those its BED places.
@@ -220,16 +221,17 @@ export default class MCScanBlocksAdapter extends ComparativeAdapterBase<MCScanBl
 
   async setupPre(opts: ComparativeOptions) {
     const blockAssemblies = this.getConf('blockAssemblies')
-    const bedLocations: FileLocation[] = this.getConf('bedLocations')
+    const configured: unknown = this.getConf('bedLocations')
+    const beds: unknown[] = Array.isArray(configured) ? configured : []
     // one BED per column, all present: caught here so a misconfigured track
     // fails with the offending column rather than an opaque openLocation error
     // deep in the download
-    if (bedLocations.length !== blockAssemblies.length) {
+    if (beds.length !== blockAssemblies.length) {
       throw new Error(
-        `MCScanBlocksAdapter: blockAssemblies lists ${blockAssemblies.length} columns but bedLocations has ${bedLocations.length}; supply exactly one BED per column`,
+        `MCScanBlocksAdapter: blockAssemblies lists ${blockAssemblies.length} columns but bedLocations has ${beds.length}; supply exactly one BED per column`,
       )
     }
-    const missing = blockAssemblies.filter((_, i) => !bedLocations[i])
+    const missing = blockAssemblies.filter((_, i) => !isFileLocation(beds[i]))
     if (missing.length) {
       throw new Error(
         `MCScanBlocksAdapter: missing BED file for column(s) ${missing.join(', ')}; each genome column needs its BED`,
@@ -239,7 +241,7 @@ export default class MCScanBlocksAdapter extends ComparativeAdapterBase<MCScanBl
     const [blockstext, ...bedtexts] = await readFiles(
       [
         openLocation(this.getConf('mcscanBlocksLocation'), pm),
-        ...bedLocations.map(b => openLocation(b, pm)),
+        ...beds.filter(isFileLocation).map(b => openLocation(b, pm)),
       ],
       opts,
     )

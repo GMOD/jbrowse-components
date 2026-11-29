@@ -109,6 +109,7 @@ export {
   isBlobLocation,
   isDisplayModel,
   isFileHandleLocation,
+  isFileLocation,
   isLocalPathLocation,
   isRootModelWithInternetAccounts,
   isSelectionContainer,

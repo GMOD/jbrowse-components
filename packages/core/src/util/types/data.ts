@@ -93,6 +93,15 @@ export function isFileHandleLocation(
   )
 }
 
+export function isFileLocation(location: unknown): location is FileLocation {
+  return (
+    isUriLocation(location) ||
+    isLocalPathLocation(location) ||
+    isBlobLocation(location) ||
+    isFileHandleLocation(location)
+  )
+}
+
 // These types are slightly different than the MST models representing a
 // location because a blob cannot be stored in a MST, so this is the
 // pre-processed file location

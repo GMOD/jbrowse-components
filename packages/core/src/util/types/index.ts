@@ -81,6 +81,7 @@ export {
   isAuthNeededException,
   isBlobLocation,
   isFileHandleLocation,
+  isFileLocation,
   isLocalPathLocation,
   isUriLocation,
 } from './data.ts'
