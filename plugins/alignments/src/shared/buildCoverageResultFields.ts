@@ -33,6 +33,7 @@ export function buildCoverageResultFields(
     coverageAreaPacked,
     junctionArrays,
     modTooltip,
+    secondaryDepthRuns,
   } = pipeline
 
   // Coarse per-bin stats sidecar; empty (binSize 1) below the cap, so the main
@@ -62,6 +63,7 @@ export function buildCoverageResultFields(
     interbaseMaxCount,
 
     ...coverageAreaPacked,
+    ...secondaryDepthRuns,
     ...junctionArrays,
     // Spread flat: `transferableBuffers` walks the result's own values,
     // so a typed array nested one level down would be structured-cloned instead

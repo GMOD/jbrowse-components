@@ -11,6 +11,7 @@ import Flatbush from '@jbrowse/core/util/flatbush'
 import {
   cloneWithLayout,
   placeRectCapped,
+  stackSecondaryBelow,
   withoutLayout,
 } from '../RenderAlignmentDataRPC/sortLayout.ts'
 import { UNCAPPED, isChainData } from '../RenderAlignmentDataRPC/types.ts'
@@ -61,6 +62,7 @@ interface PackedChain {
   distance: number
   crossesRegions: boolean
   height: number
+  secondary: boolean
 }
 
 function compareChainsCanonically(a: PackedChain, b: PackedChain) {
@@ -139,15 +141,23 @@ function buildChainRowMap(
   maxRows = Number.POSITIVE_INFINITY,
 ) {
   chains.sort(compareChainsCanonically)
-  const rows: number[][] = []
   const rowMap = new Map<string, number>()
-  let truncated = false
-  for (const { name, minStart, maxEnd, height } of chains) {
-    const y = placeChainBlock(rows, minStart, maxEnd, height, maxRows)
-    rowMap.set(name, y)
-    truncated = truncated || y === maxRows
-  }
-  return { rowMap, maxY: rows.length, truncated }
+  const { maxY, truncated } = stackSecondaryBelow(
+    chains,
+    chain => chain.secondary,
+    maxRows,
+    (items, cap, firstRow) => {
+      const rows: number[][] = []
+      let clipped = false
+      for (const { name, minStart, maxEnd, height } of items) {
+        const y = placeChainBlock(rows, minStart, maxEnd, height, cap)
+        rowMap.set(name, firstRow + y)
+        clipped = clipped || y === cap
+      }
+      return { maxY: rows.length, truncated: clipped }
+    },
+  )
+  return { rowMap, maxY, truncated }
 }
 
 // One chain's merged state while `mergeChains` folds the regions into it.
@@ -159,6 +169,7 @@ interface MergedChain {
   maxEnd: number
   distance: number
   crossesRegions: boolean
+  secondary: boolean
   reach: number
   refSeen: string | undefined
   refMin: number
@@ -182,6 +193,21 @@ function chainEntriesByRefName(
     }
   }
   return byRef
+}
+
+// A secondary alignment is a chain of one (`chainGroupingKey`).
+function secondaryChains({
+  readFlags,
+  readChainIndices,
+  chainNames,
+}: ChainPileupData) {
+  const secondary = new Uint8Array(chainNames.length)
+  for (let i = 0; i < readChainIndices.length; i++) {
+    if ((readFlags[i]! & SAM_FLAG_SECONDARY) !== 0) {
+      secondary[readChainIndices[i]!] = 1
+    }
+  }
+  return secondary
 }
 
 // Negated for a whole-view flip, so its rows mirror the unflipped view's.
@@ -222,8 +248,10 @@ function mergeChains(
       const axis = axisOf(idx)
       const { chainNames, chainAbsMinStarts, chainAbsMaxEnds, chainDistances } =
         data
+      const secondaryChain = secondaryChains(data)
       for (let i = 0; i < chainNames.length; i++) {
         const name = chainNames[i]!
+        const secondary = secondaryChain[i] === 1
         const lo = chainAbsMinStarts[i]!
         const hi = chainAbsMaxEnds[i]!
         const distance = chainDistances[i]!
@@ -238,6 +266,7 @@ function mergeChains(
             maxEnd,
             distance,
             crossesRegions: false,
+            secondary,
             reach: 0,
             refSeen: refName,
             refMin: lo,
@@ -291,6 +320,7 @@ function mergeChains(
     distance: Math.max(b.distance, b.reach, b.refMax - b.refMin),
     crossesRegions: b.crossesRegions,
     height: stacked.has(name) ? 2 : 1,
+    secondary: b.secondary,
   }))
 }
 

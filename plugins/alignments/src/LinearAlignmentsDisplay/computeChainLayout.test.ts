@@ -2,6 +2,7 @@ import { namesToBlock } from '@jbrowse/alignments-core'
 import {
   SAM_FLAG_FIRST_IN_PAIR,
   SAM_FLAG_PAIRED,
+  SAM_FLAG_SECONDARY,
   SAM_FLAG_SECOND_IN_PAIR,
   SAM_FLAG_SUPPLEMENTARY,
 } from '@jbrowse/cigar-utils'
@@ -35,6 +36,7 @@ function makeChainData(opts: {
     numReads?: number
     hasSupp?: boolean
     colorType?: number
+    readFlags?: number[]
   }[]
 }): PileupDataResult {
   const { chains } = opts
@@ -77,7 +79,14 @@ function makeChainData(opts: {
     ...namesToBlock(readKeys.slice()),
     readPositions: new Uint32Array(numReads * 2),
     readYs: new Uint16Array(numReads),
-    readFlags: new Uint16Array(numReads),
+    readFlags: Uint16Array.from(
+      chains.flatMap(c =>
+        Array.from(
+          { length: c.numReads ?? 1 },
+          (_, r) => c.readFlags?.[r] ?? 0,
+        ),
+      ),
+    ),
     readMapqs: new Uint8Array(numReads),
     readInsertSizes: new Float32Array(numReads),
     readPairOrientations: new Uint8Array(numReads),
@@ -142,6 +151,8 @@ function makeChainData(opts: {
     perBaseLetterBases: new Uint8Array(0),
     perBaseLetterReadIndices: new Uint32Array(0),
     modCovPackedBuffer: new ArrayBuffer(0),
+    secondaryDepthRunStarts: new Uint32Array(0),
+    secondaryDepthRunValues: new Float32Array(0),
     junctionX1: new Uint32Array(0),
     junctionX2: new Uint32Array(0),
     junctionFwd: new Uint32Array(0),
@@ -1532,5 +1543,57 @@ describe('stacked sub-rows for overlapping split segments', () => {
       expect(new Set(right!.values()).size).toBe(2)
       expect(left!.get(keyOf(primary))).toBe(right!.get(keyOf(primary)))
     })
+  })
+})
+
+describe('a secondary alignment, a chain of one', () => {
+  const chain = (name: string, minStart: number, flags = 0, numReads = 1) => ({
+    name,
+    minStart,
+    maxEnd: minStart + 100,
+    distance: 100,
+    numReads,
+    readFlags: Array.from({ length: numReads }, () => flags),
+  })
+  const secondary = (id: string, minStart: number) =>
+    chain(`\0${id}`, minStart, SAM_FLAG_SECONDARY)
+
+  test('goes below every other chain, however far from them', () => {
+    const data = makeChainData({
+      regionStart: 0,
+      chains: [
+        secondary('near', 0),
+        chain('pair', 50, 0, 2),
+        secondary('far', 5000),
+        chain('single', 60),
+      ],
+    })
+    const { rowMap, maxY } = computeMultiRegionChainLayout([[0, data]])
+    expect(Math.max(rowMap.get('pair')!, rowMap.get('single')!)).toBe(1)
+    expect(rowMap.get('\0near')).toBe(2)
+    expect(rowMap.get('\0far')).toBe(2)
+    expect(maxY).toBe(3)
+  })
+
+  test("fetched in two regions, takes one row below both regions' chains", () => {
+    const left = makeChainData({
+      regionStart: 0,
+      chains: [
+        secondary('straddling', 950),
+        chain('split', 0),
+        chain('other', 10),
+      ],
+    })
+    const right = makeChainData({
+      regionStart: 1000,
+      chains: [secondary('straddling', 950), chain('split', 1000)],
+    })
+    const { rowMap, maxY } = computeMultiRegionChainLayout([
+      [0, left],
+      [1, right],
+    ])
+    expect(Math.max(rowMap.get('split')!, rowMap.get('other')!)).toBe(1)
+    expect(rowMap.get('\0straddling')).toBe(2)
+    expect(maxY).toBe(3)
   })
 })

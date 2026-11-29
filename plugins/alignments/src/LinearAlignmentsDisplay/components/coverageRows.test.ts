@@ -124,3 +124,22 @@ describe('coverage detail widget fields', () => {
     })
   })
 })
+
+describe('the secondary-alignment row', () => {
+  it('names their share of the depth, after the total', () => {
+    const rows = coverageRows(bin({ depth: 20, secondaryDepth: 15 }))
+    expect(rows.map(r => r.label)).toEqual(['Total', 'Secondary'])
+    expect(rows[1]).toEqual({
+      key: 'secondary',
+      label: 'Secondary',
+      reads: '15/20 (75.0%)',
+    })
+  })
+
+  it('is left out where no secondary alignment covers the position', () => {
+    expect(coverageRows(bin({ secondaryDepth: 0 })).map(r => r.label)).toEqual([
+      'Total',
+    ])
+    expect(coverageRows(bin()).map(r => r.label)).toEqual(['Total'])
+  })
+})

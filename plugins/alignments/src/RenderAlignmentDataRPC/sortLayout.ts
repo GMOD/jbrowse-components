@@ -3,6 +3,7 @@ import {
   READ_SPLIT,
   svSignalTier,
 } from '@jbrowse/alignments-core'
+import { SAM_FLAG_SECONDARY } from '@jbrowse/cigar-utils'
 import Flatbush from '@jbrowse/core/util/flatbush'
 import { placeRect } from '@jbrowse/core/util/layouts/placeRect'
 
@@ -365,6 +366,56 @@ export function placeRectCapped(
   return overflow ? maxRows : y
 }
 
+export interface Placement {
+  maxY: number
+  truncated: boolean
+}
+
+// `place` lays `items` out from `firstRow` down under its own cap, so the
+// secondary alignments get the rows the others leave and share their sentinel
+// row when none are left (ADR-291).
+export function stackSecondaryBelow<T>(
+  order: readonly T[],
+  isSecondary: (item: T) => boolean,
+  maxRows: number,
+  place: (items: T[], maxRows: number, firstRow: number) => Placement,
+): Placement {
+  const top = place(
+    order.filter(item => !isSecondary(item)),
+    maxRows,
+    0,
+  )
+  const below = place(order.filter(isSecondary), maxRows - top.maxY, top.maxY)
+  return {
+    maxY: top.maxY + below.maxY,
+    truncated: top.truncated || below.truncated,
+  }
+}
+
+function isSecondaryRead(data: WorkerPileupData, i: number) {
+  return (data.readFlags[i]! & SAM_FLAG_SECONDARY) !== 0
+}
+
+function placeSecondaryBelow(
+  data: WorkerPileupData,
+  order: number[] | undefined,
+  maxRows: number,
+  place: (
+    ids: number[] | undefined,
+    maxRows: number,
+    firstRow: number,
+  ) => Placement,
+) {
+  return data.readFlags.some((_, i) => isSecondaryRead(data, i))
+    ? stackSecondaryBelow(
+        order ?? Array.from({ length: data.readKeys.length }, (_, k) => k),
+        i => isSecondaryRead(data, i),
+        maxRows,
+        place,
+      )
+    : place(order, maxRows, 0)
+}
+
 // Read count at which the interval-partitioning fast path in `computeLayout`
 // beats the placeRect row-scan. Below this, pileup depth is low enough that the
 // scan's O(reads * depth) is already sub-millisecond and the heap bookkeeping
@@ -565,9 +616,10 @@ function partitionStartSorted(
   ext: ReadExtents | undefined,
   maxRows: number,
   readYs: Uint16Array,
-): { maxY: number; truncated: boolean } | null {
+  firstRow: number,
+): Placement | null {
   const { readPositions } = data
-  const n = readYs.length
+  const n = order ? order.length : readYs.length
   const active = new MinHeap() // key=padded end, value=row index; frees lowest end
   const free = new MinHeap() // key=value=freed row index; reuses lowest index
   let nextNew = 0
@@ -592,14 +644,14 @@ function partitionStartSorted(
 
     if (free.size > 0) {
       const idx = free.pop()
-      readYs[i] = idx
+      readYs[i] = firstRow + idx
       active.push(paddedEnd, idx)
     } else if (nextNew < maxRows) {
       const idx = nextNew++
-      readYs[i] = idx
+      readYs[i] = firstRow + idx
       active.push(paddedEnd, idx)
     } else {
-      readYs[i] = maxRows
+      readYs[i] = firstRow + maxRows
       truncated = true
     }
   }
@@ -646,29 +698,47 @@ export function computeLayout(
         ? buildSoftclipOrder(data, ext!, numReads)
         : buildCanonicalOrder(data, numReads)
 
-  if (layoutOrder === 'position' && numReads >= LAYOUT_HEAP_MIN_READS) {
-    const fast = partitionStartSorted(data, order, ext, maxRows, readYs)
-    if (fast) {
-      return { readYs, maxY: fast.maxY, truncated: fast.truncated }
-    }
-    // Non-monotone input: the row-scan below rewrites every readYs entry, so a
-    // partially-filled array from the bailed fast path self-heals.
-  }
+  const { maxY, truncated } = placeSecondaryBelow(
+    data,
+    order,
+    maxRows,
+    (ids, cap, firstRow) => {
+      // Non-monotone input bails the fast path, and the row-scan rewrites every
+      // entry it filled.
+      const fast =
+        layoutOrder === 'position' && numReads >= LAYOUT_HEAP_MIN_READS
+          ? partitionStartSorted(data, ids, ext, cap, readYs, firstRow)
+          : null
+      return fast ?? scanPlaceReads(data, ids, ext, cap, readYs, firstRow)
+    },
+  )
+  return { readYs, maxY, truncated }
+}
 
+// The placeRect row-scan over `order` (every read when undefined), from row
+// `firstRow` down. `ext` holds soft-clip-expanded extents; without it the
+// read's raw genomic span is its extent.
+function scanPlaceReads(
+  data: WorkerPileupData,
+  order: number[] | undefined,
+  ext: ReadExtents | undefined,
+  maxRows: number,
+  readYs: Uint16Array,
+  firstRow: number,
+): Placement {
+  const { readPositions } = data
+  const n = order ? order.length : readYs.length
   const rows: number[][] = []
   let truncated = false
-  for (let k = 0; k < numReads; k++) {
+  for (let k = 0; k < n; k++) {
     const i = order ? order[k]! : k
-    // ext holds soft-clip-expanded extents; without it (plain pileup) the read's
-    // raw genomic span is its extent.
-    const start = ext ? ext.starts[i]! : data.readPositions[i * 2]!
-    const end = ext ? ext.ends[i]! : data.readPositions[i * 2 + 1]!
+    const start = ext ? ext.starts[i]! : readPositions[i * 2]!
+    const end = ext ? ext.ends[i]! : readPositions[i * 2 + 1]!
     const y = placeRectCapped(rows, start, end, maxRows)
-    readYs[i] = y
+    readYs[i] = firstRow + y
     truncated = truncated || y === maxRows
   }
-
-  return { readYs, maxY: rows.length, truncated }
+  return { maxY: rows.length, truncated }
 }
 
 /**
@@ -687,13 +757,10 @@ export function computeSortedLayout(
   const numReads = data.readKeys.length
   const expansions = showSoftClips ? buildSoftclipExpansions(data) : undefined
 
-  const { ranked: overlapping, rest: nonOverlapping } = partitionBySort(
-    data,
-    sortColumn,
-  )
+  const { ranked, rest } = partitionBySort(data, sortColumn)
   // The gap-filling reads are placed after the sorted ones, and first-fit is
   // order-sensitive, so they need a canonical order for the same reason.
-  nonOverlapping.sort((a, b) =>
+  rest.sort((a, b) =>
     compareReadsCanonically(readPositions, data.readKeys, a, b),
   )
 
@@ -704,22 +771,16 @@ export function computeSortedLayout(
     ? buildReadExtents(data, expansions, numReads)
     : undefined
   const readYs = new Uint16Array(numReads)
-  const rows: number[][] = []
-  let truncated = false
   // Sorted overlapping reads first (each gets its own row — they collide at
   // sortPos), then the rest fills gaps around them.
-  const place = (ids: number[]) => {
-    for (const i of ids) {
-      const start = ext ? ext.starts[i]! : readPositions[i * 2]!
-      const end = ext ? ext.ends[i]! : readPositions[i * 2 + 1]!
-      const y = placeRectCapped(rows, start, end, maxRows)
-      readYs[i] = y
-      truncated = truncated || y === maxRows
-    }
-  }
-  place(overlapping)
-  place(nonOverlapping)
-  return { readYs, maxY: rows.length, truncated }
+  const { maxY, truncated } = placeSecondaryBelow(
+    data,
+    [...ranked, ...rest],
+    maxRows,
+    (ids, cap, firstRow) =>
+      scanPlaceReads(data, ids, ext, cap, readYs, firstRow),
+  )
+  return { readYs, maxY, truncated }
 }
 
 // Region bounds a multi-region layout needs to locate the sort position's
@@ -889,6 +950,7 @@ export function computeMultiRegionLayout({
   // A read's bits are the whole record's, the same in every region that
   // fetched it, so any copy's tier is the read's.
   const liftedTierById = new Map<ReadKey, number>()
+  const secondaryIds = new Set<ReadKey>()
   for (const [idx, data] of entries) {
     const numReads = data.readKeys.length
     const exp = showSoftClips ? buildSoftclipExpansions(data) : undefined
@@ -900,6 +962,9 @@ export function computeMultiRegionLayout({
       const tier = lifted?.[i]
       if (tier) {
         liftedTierById.set(id, tier)
+      }
+      if (isSecondaryRead(data, i)) {
+        secondaryIds.add(id)
       }
       const start = ext.starts[i]!
       const end = ext.ends[i]!
@@ -981,15 +1046,23 @@ export function computeMultiRegionLayout({
   }
 
   const rowMap = new Map<ReadKey, number>()
-  const rows: number[][] = []
-  let truncated = false
-  for (const id of placementOrder) {
-    const { start, end } = extents.get(id)!
-    const y = placeRectCapped(rows, start, end, maxRows)
-    rowMap.set(id, y)
-    truncated = truncated || y === maxRows
-  }
-  return { rowMap, maxY: rows.length, truncated }
+  const { maxY, truncated } = stackSecondaryBelow(
+    placementOrder,
+    id => secondaryIds.has(id),
+    maxRows,
+    (ids, cap, firstRow) => {
+      const rows: number[][] = []
+      let clipped = false
+      for (const id of ids) {
+        const { start, end } = extents.get(id)!
+        const y = placeRectCapped(rows, start, end, cap)
+        rowMap.set(id, firstRow + y)
+        clipped = clipped || y === cap
+      }
+      return { maxY: rows.length, truncated: clipped }
+    },
+  )
+  return { rowMap, maxY, truncated }
 }
 
 /**

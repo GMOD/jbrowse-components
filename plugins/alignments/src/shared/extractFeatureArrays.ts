@@ -296,6 +296,7 @@ export function extractFeatureArrays<T extends FeatureData>(
     if (isPerBaseQualityMode) {
       extractPerBaseQuality(
         feature,
+        featureData.flags,
         readIndex,
         region,
         perBaseBinBp,

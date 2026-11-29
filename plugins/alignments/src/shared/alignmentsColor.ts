@@ -405,7 +405,7 @@ export function writtenReadCategoryColors(
   encoding: AlignmentsColorEncoding,
 ): Partial<Record<ReadColorCategory, RGBColor>> {
   return {
-    ...filled(value, ['plain']),
+    ...filled(value, ['plain', 'secondary']),
     ...filled(scale.invalid, ['tag', 'noTagValue']),
     ...declaredReadCategoryColors(encoding),
   }

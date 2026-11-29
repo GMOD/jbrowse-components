@@ -4,6 +4,7 @@ import {
   interbaseDepthAt,
   lowerBound,
   positionOrder,
+  secondaryDepthAt,
 } from '@jbrowse/alignments-core'
 
 import { GAP_DELETION } from '../../shaders/slang/gap.consts.generated.ts'
@@ -254,6 +255,7 @@ export function getCoverageBin(
     depth,
     fwdDepth,
     revDepth,
+    secondaryDepth: secondaryDepthAt(blockRpcData, position),
     snps,
     deletions,
     modifications,

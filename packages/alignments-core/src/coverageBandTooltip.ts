@@ -58,7 +58,15 @@ export interface CoverageRow {
 
 /** The coverage breakdown at one position, in display order. */
 export function coverageRows(bin: CoverageRowsBin): CoverageRow[] {
-  const { depth, fwdDepth, revDepth, snps, deletions, modifications } = bin
+  const {
+    depth,
+    fwdDepth,
+    revDepth,
+    secondaryDepth,
+    snps,
+    deletions,
+    modifications,
+  } = bin
   // Descending by count, tie-broken by base: `Object.entries` is insertion
   // order, so the same locus listed its alleles differently after a pan.
   const snpEntries = Object.entries(snps).sort(
@@ -81,6 +89,13 @@ export function coverageRows(bin: CoverageRowsBin): CoverageRow[] {
         : undefined,
     },
   ]
+  if (secondaryDepth) {
+    rows.push({
+      key: 'secondary',
+      label: 'Secondary',
+      reads: countOfTotal(secondaryDepth, depth),
+    })
+  }
   // Modification rows sit alongside the allele rows rather than instead of
   // them: at a CpG the A/C/G/T breakdown and the methylation calls are exactly
   // the pair worth disambiguating.

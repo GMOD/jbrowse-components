@@ -539,6 +539,7 @@ const CATEGORY_LEGEND: Record<SwatchCategory, string> = {
   // it. `noTagValue` is named per field below (no HP value / no mate).
   mapqUnavailable: 'MAPQ unavailable (255)',
   noTagValue: 'No value',
+  secondary: 'Secondary alignment',
 }
 
 /**

@@ -25,6 +25,8 @@ function makeRpcData(
     coverageDepths: new Float32Array([10]),
     coverageFwdDepths: new Float32Array(),
     coverageRevDepths: new Float32Array(),
+    secondaryDepthRunStarts: new Uint32Array(),
+    secondaryDepthRunValues: new Float32Array(),
     mismatchPositions: new Uint32Array(),
     mismatchBases: new Uint8Array(),
     mismatchStrands: new Int8Array(),

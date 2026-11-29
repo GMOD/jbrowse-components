@@ -456,6 +456,7 @@ function totalValues(block: Block, top: number): Uniforms {
       totalSlot(c.category[16]!),
       totalSlot(c.category[17]!),
       totalSlot(c.category[18]!),
+      totalSlot(c.category[19]!),
     ],
     pxPerBp: block.canvasW / block.bpLen,
     devicePixelRatio: STATE.dpr,
@@ -556,6 +557,7 @@ function templateValues(): Uniforms {
       totalSlot(c.category[16]!),
       totalSlot(c.category[17]!),
       totalSlot(c.category[18]!),
+      totalSlot(c.category[19]!),
     ],
     pxPerBp: 0,
     devicePixelRatio: STATE.dpr,
@@ -707,6 +709,7 @@ function hoistColors(): HoistedColors {
       slot(COLORS.category[16]!),
       slot(COLORS.category[17]!),
       slot(COLORS.category[18]!),
+      slot(COLORS.category[19]!),
     ],
   }
 }

@@ -1,4 +1,8 @@
-import { SAM_FLAG_MATE_UNMAPPED, SAM_FLAG_PAIRED } from '@jbrowse/cigar-utils'
+import {
+  SAM_FLAG_MATE_UNMAPPED,
+  SAM_FLAG_PAIRED,
+  SAM_FLAG_SECONDARY,
+} from '@jbrowse/cigar-utils'
 import { abgrToCssRgba, normalizedRgbToCss } from '@jbrowse/core/util/colorBits'
 
 import {
@@ -16,6 +20,7 @@ import {
   RC_PAIR_RR,
   RC_PLAIN,
   RC_REV_STRAND,
+  RC_SECONDARY,
   RC_SHORT_INSERT,
   RC_SPLIT_SAME_STRAND,
   RC_SPLIT_INVERTED,
@@ -83,6 +88,7 @@ export type ReadColorCategory =
   | 'noTagValue'
   | 'modFwd'
   | 'modRev'
+  | 'secondary'
 
 function strandCategory(strand: number): ReadColorCategory {
   return strand < 0 ? 'revStrand' : 'fwdStrand'
@@ -111,6 +117,7 @@ export const READ_COLOR_CATEGORY: Record<ReadColorCategory, number> = {
   noTagValue: RC_NO_TAG_VALUE,
   modFwd: RC_MOD_FWD,
   modRev: RC_MOD_REV,
+  secondary: RC_SECONDARY,
 }
 
 // Reverse of READ_COLOR_CATEGORY, for consumers holding a baked index (the
@@ -157,10 +164,12 @@ export function readColorCategory(
   colorKind: ColorFieldKind,
   opts: ReadColorOpts = {},
 ): ReadColorCategory {
-  return (
+  const category =
     overrideCategory(i, data, colorKind, opts) ??
     fillCategory(i, data, COLOR_FIELD_DEFS[colorKind].bodyFill)
-  )
+  return category === 'plain' && (data.readFlags[i]! & SAM_FLAG_SECONDARY) !== 0
+    ? 'secondary'
+    : category
 }
 
 // The levels a mate-aware field paints beyond the pair's own: a mate on
@@ -349,6 +358,7 @@ export const swatchPaletteKeys = {
   splitSameStrand: 'colorSupplementary',
   noTagValue: 'colorPairLR',
   mapqUnavailable: 'colorPairLR',
+  secondary: 'colorSecondary',
 } satisfies Partial<Record<ReadColorCategory, PaletteColorKey>>
 
 export type SwatchCategory = keyof typeof swatchPaletteKeys

@@ -1,6 +1,8 @@
 import { namesToBlock } from '@jbrowse/alignments-core'
+import { SAM_FLAG_SECONDARY } from '@jbrowse/cigar-utils'
 
 import { makePileupDataResult } from '../../RenderAlignmentDataRPC/pileupData.fixture.ts'
+import { RC_SECONDARY } from '../../shaders/slang/read.consts.generated.ts'
 import { formatReadTooltip, otherAlignmentLines } from './tooltipUtils.ts'
 
 import type { PileupDataResult } from '../../RenderAlignmentDataRPC/types.ts'
@@ -74,5 +76,34 @@ describe('formatReadTooltip on a split read', () => {
       'chr1',
     )
     expect(lines).toEqual(['block line'])
+  })
+})
+
+describe('formatReadTooltip on a secondary alignment', () => {
+  const secondary = { readFlags: Uint16Array.of(SAM_FLAG_SECONDARY) }
+  const named = (lines: string[]) =>
+    lines.filter(line => line.includes('Secondary alignment'))
+
+  test('says so under a field that colors it as any read', () => {
+    const { lines } = formatReadTooltip(makeRpcData(secondary), 0, 'chr1')
+    expect(named(lines)).toEqual(['Secondary alignment'])
+  })
+
+  test('says so once under the plain fill, whose key names it too', () => {
+    const { lines } = formatReadTooltip(
+      makeRpcData({
+        ...secondary,
+        readColorCategories: Uint8Array.of(RC_SECONDARY),
+      }),
+      0,
+      'chr1',
+      () => 'Secondary alignment',
+    )
+    expect(named(lines)).toEqual(['Secondary alignment'])
+  })
+
+  test('a primary read says nothing', () => {
+    const { lines } = formatReadTooltip(makeRpcData({}), 0, 'chr1')
+    expect(named(lines)).toEqual([])
   })
 })

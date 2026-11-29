@@ -95,6 +95,7 @@ export function buildColorPaletteFromPalette(
     colorLongInsert: toRgb(colorLongInsert),
     colorShortInsert: toRgb(colorShortInsert),
     colorSupplementary: toRgb(colorSupplementary),
+    colorSecondary: toRgb(palette.alignmentFill.secondary),
     colorSplitInversion: toRgb(colorSplitReadInversion),
     // themed, not the bare constant: this slot inverts between themes the way
     // pairLR does, so reading the light value here would leave a dark-mode

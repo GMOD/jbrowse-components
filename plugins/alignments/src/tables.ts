@@ -15,6 +15,7 @@ import {
   readNameAt,
   readModCovSegments,
   readSnpSegments,
+  secondaryDepthAt,
 } from '@jbrowse/alignments-core'
 import { fullConfSnapshot, readConfObject } from '@jbrowse/core/configuration'
 import { isSequenceAdapter } from '@jbrowse/core/data_adapters/BaseAdapter'
@@ -869,6 +870,7 @@ function coverageBand(
       depth: bases.map(i => d.coverageDepths[i]!),
       forward: bases.map(i => d.coverageFwdDepths[i]!),
       reverse: bases.map(i => d.coverageRevDepths[i]!),
+      secondary: bases.map(i => secondaryDepthAt(d, d.coverageStartPos + i)),
       color: bases.map(() => paint.coverage),
     },
     alleleCoverage: rowsWhere(stacks.alleleCoverage, inside),

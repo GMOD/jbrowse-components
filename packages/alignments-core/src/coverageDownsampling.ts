@@ -471,6 +471,8 @@ export interface CoverageTooltipBin {
   // per-strand coverage (e.g. MAF).
   fwdDepth?: number
   revDepth?: number
+  /** Of the depth, the secondary alignments; undefined where a caller has none. */
+  secondaryDepth?: number
   interbaseDepth: number
   snps: Record<string, { count: number; fwd: number; rev: number }>
   deletions?: {

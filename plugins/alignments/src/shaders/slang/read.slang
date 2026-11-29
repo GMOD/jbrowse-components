@@ -3,7 +3,7 @@
 // clipped to the segment's leading (fwd) or trailing (rev) edge.
 //! targets: wgsl, glsl
 //! js-export: showChevron, bitField
-//! export-consts: READ_CATEGORY_SLOTS, RC_SPLIT_INVERTED, RC_SPLIT_SAME_STRAND, RC_UNMAPPED_MATE, RC_INTERCHROM, RC_FWD_STRAND, RC_REV_STRAND, RC_PAIR_RL, RC_PAIR_RR, RC_PAIR_LL, RC_LONG_INSERT, RC_SHORT_INSERT, RC_NORMAL_INSERT, RC_PLAIN, RC_MAPQ, RC_TAG, RC_NO_TAG_VALUE, RC_MOD_FWD, RC_MOD_REV, RC_MAPQ_UNAVAILABLE, CHEVRON_DIRLESS_MIN_WIDTH_PX, PAIR_MIN_SPAN_PX, READ_OUTLINE_PX, READ_OUTLINE_SHADE, READ_OUTLINE_MIN_WIDTH_PX, READ_OUTLINE_MIN_HEIGHT_PX, READ_PACK_ROW_SHIFT, READ_PACK_ROW_BITS, READ_PACK_CATEGORY_SHIFT, READ_PACK_CATEGORY_BITS, READ_PACK_STRAND_SHIFT, READ_PACK_STRAND_BITS, READ_PACK_EDGE_SHIFT, READ_PACK_EDGE_BITS, READ_PACK_INTERCHROM_SHIFT, READ_PACK_FLAGS_SHIFT, READ_PACK_FLAGS_MASK
+//! export-consts: READ_CATEGORY_SLOTS, RC_SPLIT_INVERTED, RC_SPLIT_SAME_STRAND, RC_UNMAPPED_MATE, RC_INTERCHROM, RC_FWD_STRAND, RC_REV_STRAND, RC_PAIR_RL, RC_PAIR_RR, RC_PAIR_LL, RC_LONG_INSERT, RC_SHORT_INSERT, RC_NORMAL_INSERT, RC_PLAIN, RC_MAPQ, RC_TAG, RC_NO_TAG_VALUE, RC_MOD_FWD, RC_MOD_REV, RC_MAPQ_UNAVAILABLE, RC_SECONDARY, CHEVRON_DIRLESS_MIN_WIDTH_PX, PAIR_MIN_SPAN_PX, READ_OUTLINE_PX, READ_OUTLINE_SHADE, READ_OUTLINE_MIN_WIDTH_PX, READ_OUTLINE_MIN_HEIGHT_PX, READ_PACK_ROW_SHIFT, READ_PACK_ROW_BITS, READ_PACK_CATEGORY_SHIFT, READ_PACK_CATEGORY_BITS, READ_PACK_STRAND_SHIFT, READ_PACK_STRAND_BITS, READ_PACK_EDGE_SHIFT, READ_PACK_EDGE_BITS, READ_PACK_INTERCHROM_SHIFT, READ_PACK_FLAGS_SHIFT, READ_PACK_FLAGS_MASK
 
 import alignmentsUniforms;
 import antialias;
@@ -52,6 +52,8 @@ static const uint RC_MOD_REV         = 17u;
 // score, so it is a flat category of its own: the neutral grey rather than the
 // ramp's top, keyed exactly when reads carry it.
 static const uint RC_MAPQ_UNAVAILABLE = 18u;
+// A secondary alignment under the plain fill: the plain read, tinted.
+static const uint RC_SECONDARY = 19u;
 
 // When a read's direction is uninformative (no color field, mate unmapped,
 // or mate on another chromosome), only draw its strand arrow once the read is at
@@ -203,7 +205,7 @@ bool showChevron(bool chainMode, float pxPerBp, float featHeight,
                  uint colorCategory, uint flags, uint interchrom,
                  float insertSize, float featWPx) {
   bool baseShow = (chainMode || pxPerBp > 0.1) && featHeight >= 3.0;
-  bool dirMoot = colorCategory == RC_PLAIN
+  bool dirMoot = colorCategory == RC_PLAIN || colorCategory == RC_SECONDARY
       || (flags & SAM_FLAG_MATE_UNMAPPED) != 0u
       || interchrom != 0u;
   bool isPaired = (flags & SAM_FLAG_PAIRED) != 0u;

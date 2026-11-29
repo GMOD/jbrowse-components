@@ -152,6 +152,8 @@ export {
   packCoverageBinsForGpu,
   packModCovSegmentsForGpu,
 } from './coverageGpuPacking.ts'
+export { secondaryDepthAt, secondaryDepthRuns } from './coverageSecondary.ts'
+export type { SecondaryDepthRuns } from './coverageSecondary.ts'
 export {
   coverageBandMarks,
   indicatorLighten,

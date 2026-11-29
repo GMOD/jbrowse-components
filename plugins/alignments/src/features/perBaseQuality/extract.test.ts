@@ -1,6 +1,7 @@
-import { parseCigar2 } from '@jbrowse/cigar-utils'
+import { SAM_FLAG_SECONDARY, parseCigar2 } from '@jbrowse/cigar-utils'
 
 import { PerBaseColumns } from '../alignedBaseWalk.ts'
+import { BASE_QUALITY_UNAVAILABLE } from './colors.ts'
 import { extractPerBaseQuality } from './extract.ts'
 
 import type { Feature } from '@jbrowse/core/util'
@@ -9,6 +10,7 @@ function makeFeature(opts: {
   start: number
   cigar: string
   qual: Uint8Array
+  flags?: number
 }): Feature {
   const numericCigar = new Uint32Array(parseCigar2(opts.cigar))
   return {
@@ -34,6 +36,7 @@ function run(opts: {
   start: number
   cigar: string
   qual: Uint8Array
+  flags?: number
   regionStart?: number
   regionEnd?: number
   binBp?: number
@@ -41,6 +44,7 @@ function run(opts: {
   const out = new PerBaseColumns()
   extractPerBaseQuality(
     makeFeature(opts),
+    opts.flags ?? 0,
     0,
     {
       refName: 'ctgA',
@@ -157,11 +161,42 @@ describe('extractPerBaseQuality', () => {
     extractPerBaseQuality(
       feature,
       0,
+      0,
       { refName: 'ctgA', assemblyName: 'volvox', start: 0, end: 1000 },
       1,
       out,
     )
     expect(out.length).toBe(0)
+  })
+})
+
+describe('a read with no scores', () => {
+  const noScores = { start: 100, cigar: '3M', qual: new Uint8Array(0) }
+
+  test('paints every base as unavailable', () => {
+    expect(run(noScores)).toEqual([
+      [100, BASE_QUALITY_UNAVAILABLE],
+      [101, BASE_QUALITY_UNAVAILABLE],
+      [102, BASE_QUALITY_UNAVAILABLE],
+    ])
+  })
+
+  test('paints nothing when it is a secondary alignment, which keeps its fill', () => {
+    expect(run({ ...noScores, flags: SAM_FLAG_SECONDARY })).toEqual([])
+  })
+
+  test('a secondary alignment with scores paints them', () => {
+    expect(
+      run({
+        ...noScores,
+        qual: new Uint8Array([10, 20, 30]),
+        flags: SAM_FLAG_SECONDARY,
+      }),
+    ).toEqual([
+      [100, 10],
+      [101, 20],
+      [102, 30],
+    ])
   })
 })
 

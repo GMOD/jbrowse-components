@@ -66,7 +66,7 @@ declare module '@mui/material/styles' {
     frames: Frames
     /** Reading-frame coloring within CDS, indexed 1..3 and -1..-3 */
     framesCDS: Frames
-    /** Read fills keyed by the `insertSizeAndOrientation` levels they paint: `read`, `RL`, `LL`, `RR`, `mateUnmapped` */
+    /** Read fills keyed by the `insertSizeAndOrientation` levels they paint: `read`, `RL`, `LL`, `RR`, `mateUnmapped`, and the plain fill's `secondary` */
     alignmentFill: AlignmentFill
   }
   interface PaletteOptions extends Partial<StringColors> {

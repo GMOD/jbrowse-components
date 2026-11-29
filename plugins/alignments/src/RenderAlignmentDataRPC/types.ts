@@ -308,6 +308,11 @@ export interface WorkerPileupData {
   // per segment in place of a color type.
   modCovPackedBuffer: ArrayBuffer
 
+  // The depth the secondary alignments add, per bp as runs, for the coverage
+  // tooltip and the tables (`secondaryDepthAt`). Empty when no read is secondary.
+  secondaryDepthRunStarts: Uint32Array
+  secondaryDepthRunValues: Float32Array
+
   // Junction arc data (splice junctions from skip gaps). One entry per junction,
   // parallel across all seven arrays. Strand votes and motif halves ship raw
   // because a region holding one end of a junction can settle neither — both are

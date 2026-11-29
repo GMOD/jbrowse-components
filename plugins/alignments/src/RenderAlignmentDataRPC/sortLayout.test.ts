@@ -7,7 +7,11 @@ import {
   namesToBlock,
   withSvTier,
 } from '@jbrowse/alignments-core'
-import { SV_INDEL_MIN_BP } from '@jbrowse/cigar-utils'
+import {
+  SAM_FLAG_SECONDARY,
+  SAM_FLAG_SUPPLEMENTARY,
+  SV_INDEL_MIN_BP,
+} from '@jbrowse/cigar-utils'
 
 import {
   GAP_DELETION,
@@ -52,6 +56,7 @@ interface Read {
   insertions?: number[]
   // A paired primary record the aligner did not call concordant.
   discordant?: boolean
+  flags?: number
 }
 
 // The worker's whole-record answer for a fixture read; its gap arrays stay
@@ -170,6 +175,7 @@ function makePileupData(opts: {
     gapReadIndices,
     gapFrequencies: new Uint8Array(skipEntries.length),
     readStrands: Int8Array.from(reads.map(r => r.strand ?? 0)),
+    readFlags: Uint16Array.from(reads.map(r => r.flags ?? 0)),
     readCategoryBits: Uint8Array.from(reads.map(categoryBitsOf)),
     mismatchPositions,
     mismatchBases,
@@ -1794,5 +1800,173 @@ describe('numeric read keys', () => {
     expect([...rowMap.keys()].sort((a, b) => Number(a) - Number(b))).toEqual([
       7, 9, 11,
     ])
+  })
+})
+
+describe('secondary alignments lay out below the other reads', () => {
+  const secondary = { flags: SAM_FLAG_SECONDARY }
+  const rowsOf = (
+    reads: Read[],
+    readYs: Uint16Array,
+    pick: (r: Read) => boolean,
+  ) => reads.flatMap((r, i) => (pick(r) ? [readYs[i]!] : []))
+  const isSecondary = (r: Read) => r.flags === SAM_FLAG_SECONDARY
+
+  test('a secondary that would fit beside a primary still takes a row under it', () => {
+    const reads = [
+      { start: 0, end: 100, ...secondary },
+      { start: 50, end: 150 },
+      { start: 1000, end: 1100, ...secondary },
+      { start: 2000, end: 2100 },
+    ]
+    const { readYs, maxY } = computeLayout(
+      makePileupData({ regionStart: 0, reads }),
+    )
+    expect([...readYs]).toEqual([1, 0, 1, 0])
+    expect(maxY).toBe(2)
+  })
+
+  test('the primaries keep the rows they have without the secondaries', () => {
+    const reads = [
+      { start: 0, end: 100 },
+      { start: 20, end: 120, ...secondary },
+      { start: 40, end: 140 },
+      { start: 60, end: 160, flags: SAM_FLAG_SUPPLEMENTARY },
+      { start: 80, end: 180, ...secondary },
+    ]
+    const withSecondaries = computeLayout(
+      makePileupData({ regionStart: 0, reads }),
+    )
+    const primaries = reads.filter(r => !isSecondary(r))
+    const alone = computeLayout(
+      makePileupData({ regionStart: 0, reads: primaries }),
+    )
+    expect(rowsOf(reads, withSecondaries.readYs, r => !isSecondary(r))).toEqual(
+      [...alone.readYs],
+    )
+    expect(rowsOf(reads, withSecondaries.readYs, isSecondary)).toEqual([3, 4])
+  })
+
+  test('a supplementary record is no secondary', () => {
+    const reads = [
+      { start: 0, end: 100, flags: SAM_FLAG_SUPPLEMENTARY },
+      { start: 50, end: 150 },
+      { start: 200, end: 300, flags: SAM_FLAG_SUPPLEMENTARY },
+    ]
+    const flagged = computeLayout(makePileupData({ regionStart: 0, reads }))
+    const plain = computeLayout(
+      makePileupData({
+        regionStart: 0,
+        reads: reads.map(({ start, end }) => ({ start, end })),
+      }),
+    )
+    expect([...flagged.readYs]).toEqual([...plain.readYs])
+  })
+
+  test('the interval-partitioning path keeps them below at depth', () => {
+    let s = 7
+    const rnd = () => (s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff
+    const reads = Array.from({ length: 25000 }, () => Math.floor(rnd() * 5000))
+      .sort((a, b) => a - b)
+      .map((start, i) => ({
+        id: `r${String(i).padStart(5, '0')}`,
+        start,
+        end: start + 150,
+        ...(i % 3 === 0 ? secondary : {}),
+      }))
+    const data = makePileupData({ regionStart: 0, reads })
+    const { readYs, maxY } = computeLayout(data)
+    assertNonOverlappingLayout(data, readYs)
+    const primaries = reads.filter(r => !isSecondary(r))
+    const secondaries = reads.filter(isSecondary)
+    const alone = computeLayout(
+      makePileupData({ regionStart: 0, reads: primaries }),
+    )
+    const below = computeLayout(
+      makePileupData({ regionStart: 0, reads: secondaries }),
+    )
+    expect(rowsOf(reads, readYs, r => !isSecondary(r))).toEqual([
+      ...alone.readYs,
+    ])
+    expect(rowsOf(reads, readYs, isSecondary)).toEqual(
+      [...below.readYs].map(y => y + alone.maxY),
+    )
+    expect(maxY).toBe(alone.maxY + below.maxY)
+  })
+
+  test('a column sort ranks each block on its own', () => {
+    const reads = [
+      { start: 240, end: 260, baseAtSortPos: 'T' },
+      { start: 245, end: 265, baseAtSortPos: 'A', ...secondary },
+      { start: 248, end: 268, baseAtSortPos: 'C' },
+      { start: 250, end: 270, baseAtSortPos: 'G', ...secondary },
+    ]
+    const { readYs } = computeSortedLayout(
+      makePileupData({ regionStart: 200, sortPos: 250, reads }),
+      makeSortColumn(250),
+    )
+    expect([...readYs]).toEqual([1, 2, 0, 3])
+  })
+
+  test('the row cap leaves the secondaries what the primaries did not use', () => {
+    const reads = [
+      { start: 0, end: 100 },
+      { start: 10, end: 110, ...secondary },
+      { start: 20, end: 120, ...secondary },
+    ]
+    const { readYs, maxY, truncated } = computeLayout(
+      makePileupData({ regionStart: 0, reads }),
+      false,
+      2,
+    )
+    expect([...readYs]).toEqual([0, 1, 2])
+    expect(maxY).toBe(2)
+    expect(truncated).toBe(true)
+  })
+
+  test('primaries filling the cap park every secondary on the overflow row', () => {
+    const reads = [
+      { start: 0, end: 100 },
+      { start: 10, end: 110 },
+      { start: 5000, end: 5100, ...secondary },
+    ]
+    const { readYs, maxY, truncated } = computeLayout(
+      makePileupData({ regionStart: 0, reads }),
+      false,
+      2,
+    )
+    expect([...readYs]).toEqual([0, 1, 2])
+    expect(maxY).toBe(2)
+    expect(truncated).toBe(true)
+  })
+
+  test("several regions place a secondary below every region's primaries", () => {
+    const left = makePileupData({
+      regionStart: 0,
+      idPrefix: 'a',
+      reads: [
+        { start: 10, end: 60, ...secondary },
+        { start: 20, end: 70 },
+      ],
+    })
+    const right = makePileupData({
+      regionStart: 1000,
+      idPrefix: 'b',
+      reads: [
+        { start: 1010, end: 1060 },
+        { start: 1020, end: 1070 },
+        { start: 1500, end: 1560, ...secondary },
+      ],
+    })
+    const { rowMap, maxY } = computeMultiRegionLayout({
+      entries: [
+        [0, left],
+        [1, right],
+      ],
+    })
+    expect(['a0', 'a1', 'b0', 'b1', 'b2'].map(id => rowMap.get(id))).toEqual([
+      2, 0, 0, 1, 2,
+    ])
+    expect(maxY).toBe(3)
   })
 })

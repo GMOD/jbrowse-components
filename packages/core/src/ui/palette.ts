@@ -85,6 +85,8 @@ export interface AlignmentFill {
   RR: string
   /** The other end of the pair aligned nowhere, so no orientation is honest */
   mateUnmapped: string
+  /** A secondary alignment (SAM flag 0x100) that would take the plain read fill */
+  secondary: string
 }
 
 // ---------------------------------------------------------------------------
@@ -409,6 +411,9 @@ export const colorLongreadInv = '#7755bb'
 /** #color alignments-pair-orientation | Split read (inverted) | Supplementary segment on the opposite strand to its primary */
 export const colorSplitReadInversion = '#9b30b0'
 export const colorSupplementary = '#f0b878'
+// Past the read grey on white, between it and the deletion box on #121212 (ALIGNMENTS_COLOR_PARITY.md)
+const colorSecondary = '#e1e6ef'
+const colorSecondaryDark = '#7c89a3'
 
 // Qualitative palette for coloring reads by an arbitrary tag value (e.g. the HP
 // haplotype tag). Pale "tol_light" scheme:
@@ -677,6 +682,7 @@ const lightAlignmentFill: AlignmentFill = {
   LL: colorPairLL,
   RR: colorPairRR,
   mateUnmapped: colorUnmappedMate,
+  secondary: colorSecondary,
 }
 
 // read because the light #d3d3d3 reads as glaring near-white blocks;
@@ -686,6 +692,7 @@ const darkAlignmentFill: AlignmentFill = {
   ...lightAlignmentFill,
   read: colorPairLRDark,
   mateUnmapped: colorUnmappedMateDark,
+  secondary: colorSecondaryDark,
 }
 
 // ---------------------------------------------------------------------------

@@ -145,6 +145,8 @@ export function baseWorkerPileupData(numReads: number): WorkerPileupData {
     perBaseLetterBases: new Uint8Array(0),
     perBaseLetterReadIndices: new Uint32Array(0),
     modCovPackedBuffer: new ArrayBuffer(0),
+    secondaryDepthRunStarts: new Uint32Array(0),
+    secondaryDepthRunValues: new Float32Array(0),
     junctionX1: new Uint32Array(0),
     junctionX2: new Uint32Array(0),
     junctionCounts: new Uint32Array(0),

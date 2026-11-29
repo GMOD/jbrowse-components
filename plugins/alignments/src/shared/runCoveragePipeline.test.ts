@@ -1,8 +1,12 @@
 import { readModCovSegments, readSnpSegments } from '@jbrowse/alignments-core'
+import { SAM_FLAG_SECONDARY } from '@jbrowse/cigar-utils'
 import { packAbgr } from '@jbrowse/core/util/colorBits'
 
 import { junctionKindOf } from '../features/junctions/junctionClass.ts'
-import { runCoveragePipeline } from './runCoveragePipeline.ts'
+import {
+  computeSecondaryDepths,
+  runCoveragePipeline,
+} from './runCoveragePipeline.ts'
 
 import type { StrandBaseCounts } from './calculateModificationCounts.ts'
 import type {
@@ -220,5 +224,73 @@ describe('runCoveragePipeline bisulfite mod coverage', () => {
     )
     expect(segments).toHaveLength(1)
     expect(segments[0]!.height).toBeCloseTo(0.75)
+  })
+})
+
+describe('the secondary-alignment depth', () => {
+  const read = (start: number, end: number, flags = 0): FeatureData => ({
+    id: `${start}-${end}-${flags}`,
+    start,
+    end,
+    flags,
+    mapq: 60,
+    insertSize: 0,
+    pairOrientation: 1,
+    strand: 1,
+  })
+  const gap = (readIndex: number, start: number, end: number): GapData => ({
+    readIndex,
+    start,
+    end,
+    type: 'deletion',
+    strand: 1,
+    featureStrand: 1,
+  })
+  const mixed = [
+    read(0, 10),
+    read(2, 8, SAM_FLAG_SECONDARY),
+    read(4, 10, SAM_FLAG_SECONDARY),
+    read(0, 10),
+  ]
+
+  test('counts the secondary alignments alone, a deletion inside one taken out', () => {
+    const depths = computeSecondaryDepths(mixed, [gap(0, 3, 5), gap(2, 6, 8)], {
+      start: 0,
+      end: 10,
+    })
+    expect([...depths]).toEqual([0, 0, 1, 1, 2, 2, 1, 1, 1, 1])
+  })
+
+  test('is empty for reads holding no secondary alignment', () => {
+    expect(
+      computeSecondaryDepths([read(0, 10), read(2, 8)], [], {
+        start: 0,
+        end: 10,
+      }),
+    ).toHaveLength(0)
+  })
+
+  test('ships as the runs the tooltip reads', async () => {
+    const result = await runCoveragePipeline({
+      ...baseArgs,
+      features: mixed,
+      region: { ...region, end: 10 },
+      showCoverage: true,
+    })
+    expect([...result.secondaryDepthRuns.secondaryDepthRunStarts]).toEqual([
+      2, 4, 8, 10,
+    ])
+    expect([...result.secondaryDepthRuns.secondaryDepthRunValues]).toEqual([
+      1, 2, 1, 0,
+    ])
+  })
+
+  test('a pileup with no secondary alignment ships none of it', async () => {
+    const result = await runCoveragePipeline({
+      ...baseArgs,
+      showCoverage: true,
+    })
+    expect(result.secondaryDepthRuns.secondaryDepthRunStarts).toHaveLength(0)
+    expect(result.secondaryDepthRuns.secondaryDepthRunValues).toHaveLength(0)
   })
 })

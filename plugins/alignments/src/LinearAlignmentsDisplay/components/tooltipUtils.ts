@@ -5,6 +5,7 @@ import {
 } from '@jbrowse/alignments-core'
 import {
   SAM_FLAG_MATE_UNMAPPED,
+  SAM_FLAG_SECONDARY,
   SAM_FLAG_SUPPLEMENTARY,
 } from '@jbrowse/cigar-utils'
 import { adapterRefNameText, toLocale } from '@jbrowse/core/util'
@@ -295,6 +296,7 @@ function readLines(rpcData: PileupDataResult, idx: number, refName: string) {
       nextRef: nextRefAt(rpcData, idx),
     }),
     ...(flags & SAM_FLAG_SUPPLEMENTARY ? ['Supplementary alignment'] : []),
+    ...(flags & SAM_FLAG_SECONDARY ? ['Secondary alignment'] : []),
     ...otherAlignmentLines(rpcData.readSuppAlignments?.[idx]),
   ]
 }
@@ -368,7 +370,8 @@ export function formatReadTooltip(
   const bucket =
     READ_COLOR_CATEGORY_BY_INDEX[rpcData.readColorCategories[idx] ?? -1]
   const category = bucket && categoryLabel?.(bucket)
-  const namesColor = category && (!block || isChainData(rpcData))
+  const namesColor =
+    category && bucket !== 'secondary' && (!block || isChainData(rpcData))
 
   return {
     type: 'text',

@@ -29,6 +29,7 @@ exports[`darkMinimal resolves the same colors 1`] = `
     "RR": "#5555bb",
     "mateUnmapped": "#4a4a4a",
     "read": "#b0b0b0",
+    "secondary": "#7c89a3",
   },
   "background": {
     "default": "#121212",
@@ -291,6 +292,7 @@ exports[`darkStock resolves the same colors 1`] = `
     "RR": "#5555bb",
     "mateUnmapped": "#4a4a4a",
     "read": "#b0b0b0",
+    "secondary": "#7c89a3",
   },
   "background": {
     "default": "#121212",
@@ -546,6 +548,7 @@ exports[`default + a bare mode resolves the same colors 1`] = `
     "RR": "#5555bb",
     "mateUnmapped": "#4a4a4a",
     "read": "#b0b0b0",
+    "secondary": "#7c89a3",
   },
   "background": {
     "default": "#121212",
@@ -801,6 +804,7 @@ exports[`default + a config background resolves the same colors 1`] = `
     "RR": "#5555bb",
     "mateUnmapped": "#000000",
     "read": "#d3d3d3",
+    "secondary": "#e1e6ef",
   },
   "background": {
     "default": "#fff",
@@ -1056,6 +1060,7 @@ exports[`default + a config brand resolves the same colors 1`] = `
     "RR": "#5555bb",
     "mateUnmapped": "#000000",
     "read": "#d3d3d3",
+    "secondary": "#e1e6ef",
   },
   "background": {
     "default": "#fff",
@@ -1311,6 +1316,7 @@ exports[`default + a config brand, dark resolves the same colors 1`] = `
     "RR": "#5555bb",
     "mateUnmapped": "#4a4a4a",
     "read": "#b0b0b0",
+    "secondary": "#7c89a3",
   },
   "background": {
     "default": "#121212",
@@ -1573,6 +1579,7 @@ exports[`default resolves the same colors 1`] = `
     "RR": "#5555bb",
     "mateUnmapped": "#000000",
     "read": "#d3d3d3",
+    "secondary": "#e1e6ef",
   },
   "background": {
     "default": "#fff",
@@ -1835,6 +1842,7 @@ exports[`lightMinimal resolves the same colors 1`] = `
     "RR": "#5555bb",
     "mateUnmapped": "#000000",
     "read": "#d3d3d3",
+    "secondary": "#e1e6ef",
   },
   "background": {
     "default": "#fff",
@@ -2097,6 +2105,7 @@ exports[`lightStock resolves the same colors 1`] = `
     "RR": "#5555bb",
     "mateUnmapped": "#000000",
     "read": "#d3d3d3",
+    "secondary": "#e1e6ef",
   },
   "background": {
     "default": "#fff",
@@ -2359,6 +2368,7 @@ exports[`minimal resolves the same colors 1`] = `
     "RR": "#5555bb",
     "mateUnmapped": "#000000",
     "read": "#d3d3d3",
+    "secondary": "#e1e6ef",
   },
   "background": {
     "default": "#fff",
@@ -2621,6 +2631,7 @@ exports[`stock resolves the same colors 1`] = `
     "RR": "#5555bb",
     "mateUnmapped": "#000000",
     "read": "#d3d3d3",
+    "secondary": "#e1e6ef",
   },
   "background": {
     "default": "#fff",

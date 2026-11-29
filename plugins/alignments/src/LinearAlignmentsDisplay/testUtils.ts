@@ -80,6 +80,7 @@ export function makeTestPalette({
     colorLongInsert: z,
     colorShortInsert: z,
     colorSupplementary: z,
+    colorSecondary: z,
     colorSplitInversion: z,
     colorUnmappedMate: z,
     colorInterchrom: z,

@@ -2,7 +2,9 @@ import {
   computeCoverage,
   computeInterbaseCoverage,
   computeSNPCoverage,
+  secondaryDepthRuns,
 } from '@jbrowse/alignments-core'
+import { SAM_FLAG_SECONDARY } from '@jbrowse/cigar-utils'
 import { updateStatus } from '@jbrowse/core/util'
 import { checkAbortSignal } from '@jbrowse/core/util/aborting'
 
@@ -134,6 +136,7 @@ export async function runCoveragePipeline({
   const band = showCoverage
     ? computeCoverageBand({
         coverage,
+        secondaryDepths: computeSecondaryDepths(features, gaps, region),
         mismatchArrays,
         insertions,
         softclips,
@@ -173,12 +176,35 @@ export async function runCoveragePipeline({
   }
 }
 
+const isSecondary = (f: FeatureData) => (f.flags & SAM_FLAG_SECONDARY) !== 0
+
+/**
+ * The depth the secondary alignments alone contribute, from `region.start` like
+ * the total's, and empty when the reads hold none. It can end before the
+ * total's: past its end the secondary depth is 0.
+ */
+export function computeSecondaryDepths(
+  features: FeatureData[],
+  gaps: GapData[],
+  region: Pick<Region, 'start' | 'end'>,
+) {
+  return features.some(isSecondary)
+    ? computeCoverage(
+        features.filter(isSecondary),
+        gaps.filter(g => isSecondary(features[g.readIndex]!)),
+        region.start,
+        region.end,
+      ).depths
+    : new Float32Array(0)
+}
+
 // The position-aggregate coverage-band passes: SNP/interbase/mod segments,
 // the mod tooltip, and the packed GPU buffers. Split out so the
 // showCoverage gate in runCoveragePipeline reads as one branch rather than
 // interleaving with the always-run frequency computation.
 function computeCoverageBand({
   coverage,
+  secondaryDepths,
   mismatchArrays,
   insertions,
   softclips,
@@ -191,6 +217,7 @@ function computeCoverageBand({
   interbaseIndicators,
 }: {
   coverage: ReturnType<typeof computeCoverage>
+  secondaryDepths: Float32Array
   mismatchArrays: Parameters<typeof computeFrequenciesAndThresholds>[0]
   insertions: InsertionData[]
   softclips: SoftclipData[]
@@ -246,6 +273,7 @@ function computeCoverageBand({
     interbaseMaxCount: interbaseCoverage.maxCount,
     modTooltip,
     coverageAreaPacked,
+    secondaryDepthRuns: secondaryDepthRuns(secondaryDepths, coverage.startPos),
   }
 }
 
@@ -266,6 +294,10 @@ function emptyCoverageBand(): ReturnType<typeof computeCoverageBand> {
       indicatorPositions: new Uint32Array(0),
       indicatorTypes: new Float32Array(0),
       modCovPackedBuffer: new ArrayBuffer(0),
+    },
+    secondaryDepthRuns: {
+      secondaryDepthRunStarts: new Uint32Array(0),
+      secondaryDepthRunValues: new Float32Array(0),
     },
   }
 }
