@@ -1,8 +1,10 @@
 import { lazy } from 'react'
 
+import { pluginLabel, samePlugin } from '@jbrowse/core/pluginDefinitions'
 import { ErrorMessage, LoadingEllipses } from '@jbrowse/core/ui'
 import ClearableSearchField from '@jbrowse/core/ui/ClearableSearchField'
 import {
+  editableConfig,
   getEnv,
   getSession,
   installablePlugins,
@@ -29,7 +31,9 @@ import PluginCard from './PluginCard.tsx'
 import type { PluginStoreModel } from '../model.ts'
 
 // lazies
-const AddCustomPluginDialog = lazy(() => import('./AddCustomPluginDialog.tsx'))
+const AddCustomPluginDialog = lazy(
+  () => import('@jbrowse/core/ui/AddCustomPluginDialog'),
+)
 
 const useStyles = makeStyles()(theme => ({
   adminBadge: {
@@ -112,8 +116,22 @@ const PluginStoreWidget = observer(function PluginStoreWidget({
               session.queueDialog(onClose => [
                 AddCustomPluginDialog,
                 {
-                  model,
                   onClose,
+                  onAdd: definition => {
+                    const installed =
+                      pluginManager.runtimePluginDefinitions.some(d =>
+                        samePlugin(d, definition),
+                      )
+                    if (installed) {
+                      session.notify(
+                        `${pluginLabel(definition)} is already installed`,
+                        'error',
+                      )
+                    } else {
+                      editableConfig(session).addPlugin(definition)
+                    }
+                    return !installed
+                  },
                 },
               ])
             }}

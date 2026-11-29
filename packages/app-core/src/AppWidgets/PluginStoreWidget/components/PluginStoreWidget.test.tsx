@@ -375,6 +375,72 @@ test('plugin store admin - adds a custom plugin correctly', async () => {
   ])
 }, 20000)
 
+function adminSessionWithConfigPlugin(definition: Record<string, string>) {
+  class CustomTrackPlugin extends Plugin {
+    name = 'CustomTrackPlugin'
+  }
+  const session = createTestSession({
+    adminMode: true,
+    jbrowseConfig: { plugins: [definition] },
+    runtimePlugins: [{ plugin: new CustomTrackPlugin(), definition }],
+  })
+  const model = session.addWidget(
+    'PluginStoreWidget',
+    'pluginStoreWidget',
+  ) as PluginStoreModel
+  // @ts-expect-error
+  getRoot(session).setReloadPluginManagerCallback(() => {})
+  const notify = jest.spyOn(session, 'notify')
+  return { session, model, notify }
+}
+
+test('plugin store admin - re-adding a UMD plugin the config holds is refused', async () => {
+  const user = userEvent.setup()
+  const definition = {
+    name: 'CustomTrack',
+    url: 'https://example.com/custom-track.umd.js',
+  }
+  const { session, model, notify } = adminSessionWithConfigPlugin(definition)
+  const { findByText, findByLabelText } = render(
+    <ThemeProvider theme={createJBrowseTheme()}>
+      <DialogQueue session={session} />
+      <PluginStoreWidget model={model} />
+    </ThemeProvider>,
+  )
+  await user.click(await findByText('Add custom plugin'))
+  await user.type(await findByLabelText('Plugin URL'), 'custom-track-copy.js')
+  await user.type(await findByLabelText('Plugin name'), 'CustomTrack')
+  await user.click(await findByText('Submit'))
+
+  expect(notify).toHaveBeenCalledWith(
+    expect.stringContaining('already installed'),
+    'error',
+  )
+  expect(getSnapshot(getParent(session)).jbrowse.plugins).toEqual([definition])
+})
+
+test('plugin store admin - re-adding an ESM plugin the config holds is refused', async () => {
+  const user = userEvent.setup()
+  const definition = { esmUrl: 'https://example.com/custom-track.esm.js' }
+  const { session, model, notify } = adminSessionWithConfigPlugin(definition)
+  const { findByText, findByLabelText } = render(
+    <ThemeProvider theme={createJBrowseTheme()}>
+      <DialogQueue session={session} />
+      <PluginStoreWidget model={model} />
+    </ThemeProvider>,
+  )
+  await user.click(await findByText('Add custom plugin'))
+  await user.click(await findByText('More options'))
+  await user.type(await findByLabelText('ESM build URL'), definition.esmUrl)
+  await user.click(await findByText('Submit'))
+
+  expect(notify).toHaveBeenCalledWith(
+    expect.stringContaining('already installed'),
+    'error',
+  )
+  expect(getSnapshot(getParent(session)).jbrowse.plugins).toEqual([definition])
+})
+
 test('offers an update when the store name differs from the plugin class name', async () => {
   const user = userEvent.setup()
   // installed at v1; the runtime plugin registers under its Plugin *class* name

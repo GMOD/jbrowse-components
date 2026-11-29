@@ -24,7 +24,7 @@ const useStyles = makeStyles()({
  * from the same fields.
  *
  * `onAdd` returns false to reject the definition and keep the dialog open (the
- * plugin store rejects a name already installed).
+ * plugin store rejects a plugin already installed).
  */
 const AddCustomPluginDialog = observer(function AddCustomPluginDialog({
   onClose,
