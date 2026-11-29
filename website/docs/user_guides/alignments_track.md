@@ -385,6 +385,11 @@ While the arcs draw:
   keeps only the **Split-read junctions** that split alignments (SA tag) imply
   beside the arcs from gaps, the N-gap splices and gapped deletions, and **Min
   reads at a junction** drops the junctions with fewer reads.
+- A split-read junction also needs a share of the read depth at its feet, so the
+  chimeric reads of a deeply covered gene draw no arcs. The display's
+  [`filter`](/docs/config/linearalignmentsdisplay/#slot-filter) sets the share
+  with a `junction.splitFraction` entry, and an entry naming the field alone
+  removes the floor. Hovering an arc shows its share.
 - **Advanced → Aggregate arc placement** sets where the arcs sit
   ([`junctions.placement`](/docs/config/junctions/#slot-placement)):
   - **Over coverage** (`overlay`, the default) draws them on the coverage

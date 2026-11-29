@@ -37,6 +37,7 @@ test('the defaults, spelled out', () => {
     { field: 'flags.QCFAIL', equal: false },
     { field: 'flags.DUP', equal: false },
     { field: 'junction.reads', gte: 2 },
+    { field: 'junction.splitFraction', gte: 0.01 },
     { field: 'breakpoint.reads', gte: 2 },
   ])
 })
@@ -109,9 +110,10 @@ describe('a write by field', () => {
 })
 
 describe('the junction and connection tests', () => {
-  test('the defaults floor both counts at two', () => {
+  test('the defaults floor both counts at two, and a split junction at 1% of its depth', () => {
     expect(junctionFilterOf(merged([]))).toEqual({
       minReads: 2,
+      minSplitFraction: { min: 0.01, strict: false },
       nonCanonical: undefined,
     })
     expect(connectionFilterOf(merged([]))).toEqual({

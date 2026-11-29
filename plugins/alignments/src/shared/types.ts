@@ -157,6 +157,7 @@ export interface TagFilter {
 /** The junctions the display draws: its `junction` filter fields, read as `junctionFilter`. */
 export interface JunctionFilter {
   minReads: number
+  minSplitFraction?: Floor
   // A junction whose motif was never read off the reference is canonical here,
   // since only a known motif is evidence against it.
   nonCanonical?: CategoryFilter

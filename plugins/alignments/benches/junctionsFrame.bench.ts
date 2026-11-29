@@ -310,6 +310,7 @@ function regionData(junctions: Junction[]) {
     junctionDonors,
     junctionAcceptors,
     junctionSplitClass: new Uint8Array(n),
+    junctionDepths: new Uint32Array(n),
   } as unknown as WorkerPileupData
 }
 

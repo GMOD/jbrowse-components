@@ -21,6 +21,8 @@
 // screen-space assignment would decide, and it doesn't flip an arc between bands
 // as regions scroll in and out of view.
 
+import { passesFloor } from '@jbrowse/core/util/fieldPredicate'
+
 import { passesCategory } from '../../shared/readCategoryFilters.ts'
 import {
   junctionClass,
@@ -82,6 +84,12 @@ export interface MergedJunction {
   kind: JunctionKind
   /** `kind`'s split class, undefined for a junction no split read made. */
   split: JunctionSplitClass | undefined
+  /**
+   * A split junction's reads over the deepest coverage at its feet in any
+   * region holding one, undefined for any other junction or with no foot
+   * held.
+   */
+  splitFraction: number | undefined
 }
 
 // The same junction mid-merge, before the two motif halves are a motif and the
@@ -97,6 +105,7 @@ interface JunctionAccumulator {
   rev: number
   donor: number
   acceptor: number
+  depth: number
   kind: JunctionKind
 }
 
@@ -133,6 +142,7 @@ export type JunctionFields = Pick<
   | 'junctionDonors'
   | 'junctionAcceptors'
   | 'junctionSplitClass'
+  | 'junctionDepths'
 >
 
 export interface RegionJunctions {
@@ -185,6 +195,7 @@ function accumulateJunctions(regions: Iterable<RegionJunctions>) {
       junctionDonors,
       junctionAcceptors,
       junctionSplitClass,
+      junctionDepths,
     } = data
     for (let i = 0; i < junctionX1.length; i++) {
       const count = junctionCounts[i]!
@@ -192,6 +203,7 @@ function accumulateJunctions(regions: Iterable<RegionJunctions>) {
       const acceptor = junctionAcceptors[i]!
       const start = junctionX1[i]!
       const end = junctionX2[i]!
+      const depth = junctionDepths[i]!
       const kind = junctionKindOf(junctionSplitClass[i]!)
       const key = junctionKey(refName, start, end, kind)
       const prev = out.get(key)
@@ -206,6 +218,7 @@ function accumulateJunctions(regions: Iterable<RegionJunctions>) {
           rev: junctionRev[i]!,
           donor,
           acceptor,
+          depth,
           kind,
         })
       } else {
@@ -218,6 +231,7 @@ function accumulateJunctions(regions: Iterable<RegionJunctions>) {
         if (prev.acceptor === DINUCLEOTIDE_UNKNOWN) {
           prev.acceptor = acceptor
         }
+        prev.depth = Math.max(prev.depth, depth)
         if (count > prev.count) {
           prev.count = count
           prev.fwd = junctionFwd[i]!
@@ -236,13 +250,17 @@ function accumulateJunctions(regions: Iterable<RegionJunctions>) {
 // counts as canonical, so `nonCanonical: 'only'` drops it: with no sequence
 // adapter every junction goes, and with one, any junction whose donor or
 // acceptor lies past the fetched reference. A junction other than a splice
-// reads no motif, so it is canonical here.
+// reads no motif, so it is canonical here. The split-fraction floor asks
+// nothing of a junction with no split fraction.
 export function passesJunctionFilter(
-  j: Pick<MergedJunction, 'count' | 'motif' | 'kind'>,
+  j: Pick<MergedJunction, 'count' | 'motif' | 'kind' | 'splitFraction'>,
   filter: JunctionFilter,
 ) {
   return (
     j.count >= filter.minReads &&
+    (j.splitFraction === undefined ||
+      filter.minSplitFraction === undefined ||
+      passesFloor(j.splitFraction, filter.minSplitFraction)) &&
     admitsJunctionKind(filter, j.kind) &&
     passesCategory(isNonCanonicalSpliceMotif(j.motif), filter.nonCanonical)
   )
@@ -273,10 +291,14 @@ export function mergeJunctions(
     rev,
     donor,
     acceptor,
+    depth,
     kind,
   } of accumulateJunctions(regions).values()) {
     const motif = classifyEncodedSpliceMotif(donor, acceptor)
-    if (passesJunctionFilter({ count, motif, kind }, filter)) {
+    const split = splitClassOf(kind)
+    const splitFraction =
+      split !== undefined && depth > 0 ? count / depth : undefined
+    if (passesJunctionFilter({ count, motif, kind, splitFraction }, filter)) {
       out.set(key, {
         key,
         refName,
@@ -286,7 +308,8 @@ export function mergeJunctions(
         strand: kind === 'splice' ? junctionStrand(fwd, rev, motif) : 0,
         motif,
         kind,
-        split: splitClassOf(kind),
+        split,
+        splitFraction,
       })
     }
   }

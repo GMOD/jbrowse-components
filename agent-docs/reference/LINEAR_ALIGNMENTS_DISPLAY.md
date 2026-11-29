@@ -310,6 +310,13 @@ an `onClick` gets nothing, `closeContextMenu` ran first.
   whole canvas through the view's region table (ADR-170), and so do the pileup
   connectors (ADR-225). Whether those draw is `drawsConnectors` (always in chain
   layout); read that, never `showConnectors`.
+- **A split junction draws on a share of the depth at its feet**
+  (`junction.splitFraction`, 1% by default, ADR-296). The worker ships
+  `junctionDepths`, the deepest coverage at the bases either side of the two
+  breakpoints that its region holds, 0 where it holds neither; `mergeJunctions`
+  keeps the deepest across regions. A splice, a gap deletion and a split
+  junction no region holds a foot of carry no share, and no share passes the
+  floor (`passesJunctionFilter`).
 - **Which sub-band a junction arc draws in is decided once**, in genomic bp, by
   `junctionsStripKeysByGroup`, read by both the layout reserving the strip and the
   geometry filling it. Junction identity is `junctionKey`, refName included.

@@ -161,8 +161,17 @@ const AlignmentsTooltip = observer(function AlignmentsTooltip({
       )
     }
     case 'junctions': {
-      const { name, start, end, score, countLabel, strand, refName, motif } =
-        tooltipData
+      const {
+        name,
+        start,
+        end,
+        score,
+        countLabel,
+        depthShare,
+        strand,
+        refName,
+        motif,
+      } = tooltipData
       return (
         <BaseTooltip clientPoint={{ x, y }}>
           <div className={classes.tooltipContent}>
@@ -173,6 +182,7 @@ const AlignmentsTooltip = observer(function AlignmentsTooltip({
             <div>Length: {toLocale(end - start)} bp</div>
             <div>
               {countLabel}: {score}
+              {depthShare ? `, ${depthShare} of the depth at its feet` : null}
             </div>
             {strand ? <div>Strand: {strand}</div> : null}
             {motif ? <div>Splice motif: {motif}</div> : null}

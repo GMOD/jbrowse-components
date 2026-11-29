@@ -26,6 +26,7 @@ function junction(start: number, end: number, count = 5): MergedJunction {
     motif: 0,
     kind: 'splice',
     split: undefined,
+    splitFraction: undefined,
   }
 }
 

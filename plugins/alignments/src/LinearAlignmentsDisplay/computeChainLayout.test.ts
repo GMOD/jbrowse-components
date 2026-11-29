@@ -174,6 +174,7 @@ function makeChainData(opts: {
     junctionDonors: new Uint8Array(0),
     junctionAcceptors: new Uint8Array(0),
     junctionSplitClass: new Uint8Array(0),
+    junctionDepths: new Uint32Array(0),
     junctionCounts: new Uint32Array(0),
     numInsertions: 0,
     numSoftclips: 0,

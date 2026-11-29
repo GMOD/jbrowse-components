@@ -155,6 +155,11 @@ export async function runCoveragePipeline({
     junctions
       ? [...(splitJunctions ?? []), ...gapDeletionJunctions(gaps, features)]
       : splitJunctions,
+    {
+      depths: coverage.depths,
+      start: coverage.startPos,
+      end: region.end,
+    },
   )
 
   return {

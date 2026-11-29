@@ -314,7 +314,7 @@ export interface WorkerPileupData {
   secondaryDepthRunValues: Float32Array
 
   // Junction arc data (splice junctions from skip gaps). One entry per junction,
-  // parallel across all seven arrays. Strand votes and motif halves ship raw
+  // parallel across all nine arrays. Strand votes and motif halves ship raw
   // because a region holding one end of a junction can settle neither — both are
   // resolved by mergeJunctions (features/junctions/junctions.ts).
   junctionX1: Uint32Array // absolute genomic bp (junction start)
@@ -325,6 +325,7 @@ export interface WorkerPileupData {
   junctionDonors: Uint8Array // encoded donor dinucleotide (features/junctions/motif.ts)
   junctionAcceptors: Uint8Array // encoded acceptor dinucleotide
   junctionSplitClass: Uint8Array // a JUNCTION_KINDS index (features/junctions/junctionClass.ts)
+  junctionDepths: Uint32Array // coverage depth at the feet in this region, 0 when neither is in it
 
   // All detected modification types in this region (detected during feature processing)
   detectedModifications: string[]

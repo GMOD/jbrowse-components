@@ -183,6 +183,7 @@ test('a junction filter in a settings bag keeps the configured fields', async ()
   )
   expect(display.junctionFilter).toEqual({
     minReads: 7,
+    minSplitFraction: { min: 0.01, strict: false },
     nonCanonical: 'exclude',
   })
   expect(display.writtenFilter).toContainEqual({ field: 'split', equal: true })

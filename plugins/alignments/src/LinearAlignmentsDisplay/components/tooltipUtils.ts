@@ -76,6 +76,7 @@ export interface JunctionTooltipPayload {
   end: number
   score: number
   countLabel: string
+  depthShare?: string
   // a splice's alone, the one kind a transcript strand votes on
   strand?: string
   refName: string
@@ -443,7 +444,8 @@ export function formatModificationTooltip(
 export function formatJunctionTooltip(
   junction: Omit<MergedJunction, 'key'>,
 ): JunctionTooltipPayload {
-  const { start, end, count, strand, refName, motif, kind } = junction
+  const { start, end, count, strand, refName, motif, kind, splitFraction } =
+    junction
   return {
     type: 'junctions',
     name: kind === 'splice' ? 'Intron/Skip' : junctionName(kind),
@@ -451,6 +453,9 @@ export function formatJunctionTooltip(
     end,
     score: count,
     countLabel: junctionCountLabel(kind),
+    ...(splitFraction === undefined
+      ? {}
+      : { depthShare: `${Number((splitFraction * 100).toPrecision(2))}%` }),
     refName,
     ...(kind === 'splice'
       ? {

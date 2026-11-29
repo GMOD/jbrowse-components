@@ -1,3 +1,4 @@
+import { junctionFilterOf, mergeFilter } from '../../shared/alignmentsFilter.ts'
 import { JUNCTION_KINDS } from './junctionClass.ts'
 import { junctionKey, mergeJunctions, stripJunctionKeys } from './junctions.ts'
 import {
@@ -9,6 +10,7 @@ import {
 import type { CategoryFilter, JunctionFilter } from '../../shared/types.ts'
 import type { JunctionKind } from './junctionClass.ts'
 import type { RegionJunctions, JunctionsPlacement } from './junctions.ts'
+import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 
 // [start, end, count] per junction, plus whatever this test cares about of the
 // raw strand votes and the two motif halves. An absent dinucleotide is an end
@@ -19,6 +21,7 @@ interface JunctionDetail {
   donor?: string
   acceptor?: string
   kind?: JunctionKind
+  depth?: number
 }
 type Spec = [number, number, number] | [number, number, number, JunctionDetail]
 
@@ -48,6 +51,7 @@ function region(refName: string, junctions: Spec[]): RegionJunctions {
       junctionSplitClass: new Uint8Array(
         details.map(d => JUNCTION_KINDS.indexOf(d.kind ?? 'splice')),
       ),
+      junctionDepths: new Uint32Array(details.map(d => d.depth ?? 0)),
     },
   }
 }
@@ -333,6 +337,64 @@ describe('split junctions', () => {
     expect(down(regions, 'overlay').size).toBe(0)
     expect([...down(regions, 'auto')]).toEqual(['chr1:300:700:splitBack'])
     expect(down(regions, 'below').size).toBe(2)
+  })
+})
+
+describe('the split-fraction floor', () => {
+  const drawnBy = (
+    regions: RegionJunctions[],
+    written: readonly FieldPredicate[] = [],
+  ) => [
+    ...mergeJunctions(regions, junctionFilterOf(mergeFilter(written))).keys(),
+  ]
+
+  test('by default drops a split junction under 1% of the depth at its feet and keeps one over it', () => {
+    expect(
+      drawnBy([
+        region('chr12', [
+          [100, 900, 32, { kind: 'splitInvLL', depth: 22000 }],
+          [200, 800, 31, { kind: 'splitBack', depth: 100 }],
+        ]),
+      ]),
+    ).toEqual(['chr12:200:800:splitBack'])
+  })
+
+  test('asks nothing of a splice or a gap deletion', () => {
+    expect(
+      drawnBy([
+        region('chr12', [
+          [100, 900, 3, { depth: 22000 }],
+          [300, 600, 2, { kind: 'gapDeletion', depth: 139 }],
+        ]),
+      ]),
+    ).toEqual(['chr12:100:900', 'chr12:300:600:gapDeletion'])
+  })
+
+  test('a written floor replaces the default, and a bare field removes it', () => {
+    const regions = [
+      region('chrX', [[100, 900, 15, { kind: 'splitInvRR', depth: 2000 }]]),
+    ]
+    expect(drawnBy(regions)).toEqual([])
+    expect(
+      drawnBy(regions, [{ field: 'junction.splitFraction', gte: 0.005 }]),
+    ).toEqual(['chrX:100:900:splitInvRR'])
+    expect(drawnBy(regions, [{ field: 'junction.splitFraction' }])).toEqual([
+      'chrX:100:900:splitInvRR',
+    ])
+  })
+
+  test('divides by the deepest foot any region held, and passes with none held', () => {
+    const merged = mergeJunctions(
+      [
+        region('chr1', [[100, 9000, 4, { kind: 'splitForward', depth: 50 }]]),
+        region('chr1', [[100, 9000, 4, { kind: 'splitForward', depth: 800 }]]),
+        region('chr1', [[300, 9000, 4, { kind: 'splitForward' }]]),
+      ],
+      junctionFilterOf(mergeFilter([])),
+    )
+    expect([...merged.values()].map(j => [j.key, j.splitFraction])).toEqual([
+      ['chr1:300:9000:splitForward', undefined],
+    ])
   })
 })
 

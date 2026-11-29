@@ -77,6 +77,22 @@ test('emits the split junctions after the N gaps, each with its class', () => {
   expect(junctionDonors[1]).toBe(DINUCLEOTIDE_UNKNOWN)
 })
 
+test('a split junction ships the deepest coverage at the feet inside its region', () => {
+  const depths = new Float32Array(1000).fill(10)
+  depths[199] = 40
+  depths[200] = 30
+  const { junctionDepths } = computeJunctions(
+    skips(rep(4, 300, 400, 1)),
+    undefined,
+    [
+      { start: 200, end: 5000, splitClass: splitClassCode('splitInvLL'), n: 3 },
+      { start: 5000, end: 9000, splitClass: splitClassCode('splitBack'), n: 3 },
+    ],
+    { depths, start: 0, end: 1000 },
+  )
+  expect([...junctionDepths]).toEqual([0, 40, 0])
+})
+
 test('keeps distinct junctions apart', () => {
   const { junctionX1, junctionCounts } = computeJunctions(
     skips([...rep(4, 100, 300, 1), ...rep(7, 500, 900, 1)]),

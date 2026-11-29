@@ -29,6 +29,7 @@ function junction(kind: JunctionKind) {
     motif: 0,
     kind,
     split: splitClassOf(kind),
+    splitFraction: undefined,
   }
 }
 
@@ -58,4 +59,15 @@ describe('a gap deletion', () => {
       score: 5,
     })
   })
+})
+
+test('a split junction states its share of the depth at its feet', () => {
+  expect(
+    formatJunctionTooltip({
+      ...junction('splitInvLL'),
+      count: 15,
+      splitFraction: 15 / 1447,
+    }).depthShare,
+  ).toBe('1%')
+  expect(formatJunctionTooltip(junction('splice')).depthShare).toBeUndefined()
 })

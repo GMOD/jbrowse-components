@@ -45,15 +45,20 @@ export const JUNCTION_READS = 'junction.reads'
 export const JUNCTION_CANONICAL = 'junction.canonical'
 export const JUNCTION_CLASS = 'junction.class'
 export const JUNCTION_SOURCE = 'junction.source'
+export const JUNCTION_SPLIT_FRACTION = 'junction.splitFraction'
 export const CONNECTION_INTERCHROM = 'connection.interchrom'
 export const CONNECTION_OFFSCREEN = 'connection.offscreen'
 export const BREAKPOINT_READS = 'breakpoint.reads'
 
 // The fields lowered onto the junction and connection tests, each with the
-// tests it takes: a count takes a floor, a category a boolean `equal`, as
+// tests it takes: a count or a share takes a floor, a category a boolean `equal`, as
 // the read categories do. A SAM flag bit reads as a boolean, so it takes
 // boolean values only, by `equal` or `oneOf`.
-const COUNT_FIELDS = new Set([JUNCTION_READS, BREAKPOINT_READS])
+const FLOOR_FIELDS = new Set([
+  JUNCTION_READS,
+  JUNCTION_SPLIT_FRACTION,
+  BREAKPOINT_READS,
+])
 const CATEGORY_FIELDS = new Set([
   JUNCTION_CANONICAL,
   CONNECTION_INTERCHROM,
@@ -154,7 +159,7 @@ export function filterProblems(written: readonly FieldPredicate[]): string[] {
     if (DIMENSION_FIELDS.has(field)) {
       return dimensionProblems(p)
     }
-    if (COUNT_FIELDS.has(field)) {
+    if (FLOOR_FIELDS.has(field)) {
       return p.lt !== undefined ||
         p.lte !== undefined ||
         p.equal !== undefined ||

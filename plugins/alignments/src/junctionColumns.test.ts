@@ -20,6 +20,7 @@ const merged = [
           junctionDonors: new Uint8Array(JUNCTION_KINDS.length),
           junctionAcceptors: new Uint8Array(JUNCTION_KINDS.length),
           junctionSplitClass: new Uint8Array(JUNCTION_KINDS.map((_, i) => i)),
+          junctionDepths: new Uint32Array(JUNCTION_KINDS.length),
         },
       },
     ],

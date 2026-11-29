@@ -27,6 +27,7 @@ import {
   JUNCTION_CLASS,
   JUNCTION_READS,
   JUNCTION_SOURCE,
+  JUNCTION_SPLIT_FRACTION,
   MAPQ_FIELD,
   TAG_FIELD_PREFIX,
   fieldTag,
@@ -69,6 +70,12 @@ export {
 // `strokeWidthForCount` floors it to.
 export const DEFAULT_MIN_JUNCTION_READS = 2
 
+// The share of the depth at its feet a split junction's reads must reach: deep
+// RNA-seq carries library chimeras at up to about 1% of a gene's depth, where
+// each circRNA back-splice and DNA rearrangement junction measured was 1.4% or
+// more.
+export const DEFAULT_MIN_SPLIT_FRACTION = 0.01
+
 // The reads an inter-chromosomal breakpoint must gather before its connector
 // ticks draw, for the same reason: single-read marks are dominated by
 // mismapping. They are counted over one fragment length on both sides rather
@@ -81,14 +88,16 @@ export const DEFAULT_MIN_INTERCHROM_READS = 2
 
 /**
  * What applies with nothing written: unmapped, QC-failed and duplicate reads
- * out (samtools' 1540), and a floor of two reads under a splice junction and
- * under an inter-chromosomal breakpoint.
+ * out (samtools' 1540), a floor of two reads under a junction and under an
+ * inter-chromosomal breakpoint, and a split junction's reads at least 1% of
+ * the depth at its feet.
  */
 export const ALIGNMENTS_FILTER_DEFAULTS: readonly FieldPredicate[] = [
   { field: 'flags.UNMAP', equal: false },
   { field: 'flags.QCFAIL', equal: false },
   { field: 'flags.DUP', equal: false },
   { field: JUNCTION_READS, gte: DEFAULT_MIN_JUNCTION_READS },
+  { field: JUNCTION_SPLIT_FRACTION, gte: DEFAULT_MIN_SPLIT_FRACTION },
   { field: BREAKPOINT_READS, gte: DEFAULT_MIN_INTERCHROM_READS },
 ]
 
@@ -232,6 +241,7 @@ export function junctionFilterOf(
     classes: admittedOf(predicates, JUNCTION_CLASS, JUNCTION_CLASSES),
     sources: admittedOf(predicates, JUNCTION_SOURCE, JUNCTION_SOURCES),
     minReads: countFloorOf(predicates, JUNCTION_READS) ?? 1,
+    minSplitFraction: floorOf(predicates, JUNCTION_SPLIT_FRACTION),
     nonCanonical:
       canonical === 'only'
         ? 'exclude'

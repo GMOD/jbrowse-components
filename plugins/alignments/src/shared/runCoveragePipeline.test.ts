@@ -2,7 +2,10 @@ import { readModCovSegments, readSnpSegments } from '@jbrowse/alignments-core'
 import { SAM_FLAG_SECONDARY } from '@jbrowse/cigar-utils'
 import { packAbgr } from '@jbrowse/core/util/colorBits'
 
-import { junctionKindOf } from '../features/junctions/junctionClass.ts'
+import {
+  junctionKindOf,
+  splitClassCode,
+} from '../features/junctions/junctionClass.ts'
 import {
   computeSecondaryDepths,
   runCoveragePipeline,
@@ -166,6 +169,20 @@ test('a deletion of SV size the reads carry is a junction of its own', async () 
     'gapDeletion',
   )
 })
+
+test.each([true, false])(
+  'a split junction ships the depth at its feet, coverage band shown %s',
+  async showCoverage => {
+    const { junctionArrays } = await runCoveragePipeline({
+      ...baseArgs,
+      showCoverage,
+      splitJunctions: [
+        { start: 20, end: 80, splitClass: splitClassCode('splitInvLL'), n: 3 },
+      ],
+    })
+    expect([...junctionArrays.junctionDepths]).toEqual([READS])
+  },
+)
 
 describe('runCoveragePipeline bisulfite mod coverage', () => {
   // 30 methylated + 10 unmethylated C->T calls at one position, and NO base-count

@@ -13,6 +13,30 @@ export interface JunctionReference {
   start: number
 }
 
+// The fetched region's per-bp coverage depth, from `start`, exact for a base
+// inside [start, end): the fetch holds every read with a base there.
+export interface JunctionDepths {
+  depths: Float32Array
+  start: number
+  end: number
+}
+
+// The deepest of the bases either side of a junction's two breakpoints that
+// lie in the region, 0 when none does.
+function footDepth(
+  { depths, start, end }: JunctionDepths,
+  x1: number,
+  x2: number,
+) {
+  let max = 0
+  for (const pos of [x1 - 1, x1, x2 - 1, x2]) {
+    if (pos >= start && pos < end) {
+      max = Math.max(max, depths[pos - start] ?? 0)
+    }
+  }
+  return max
+}
+
 // One junction per exact (start, end) of a CIGAR `D` of `SV_INDEL_MIN_BP` or
 // more, counted per primary or supplementary record.
 export function gapDeletionJunctions(
@@ -72,6 +96,7 @@ export function computeJunctions(
   gaps: CoverageGap[],
   reference?: JunctionReference,
   splitJunctions?: readonly SplitJunction[],
+  depths?: JunctionDepths,
 ) {
   const junctions = new Map<
     string,
@@ -108,6 +133,7 @@ export function computeJunctions(
   const junctionDonors = new Uint8Array(n)
   const junctionAcceptors = new Uint8Array(n)
   const junctionSplitClass = new Uint8Array(n)
+  const junctionDepths = new Uint32Array(n)
 
   let i = 0
   for (const j of junctions.values()) {
@@ -135,6 +161,7 @@ export function computeJunctions(
     junctionDonors[i] = DINUCLEOTIDE_UNKNOWN
     junctionAcceptors[i] = DINUCLEOTIDE_UNKNOWN
     junctionSplitClass[i] = j.splitClass
+    junctionDepths[i] = depths ? footDepth(depths, j.start, j.end) : 0
     i++
   }
 
@@ -147,5 +174,6 @@ export function computeJunctions(
     junctionDonors,
     junctionAcceptors,
     junctionSplitClass,
+    junctionDepths,
   }
 }

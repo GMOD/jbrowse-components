@@ -25,6 +25,7 @@ function junction(
     motif: 0,
     kind,
     split: splitClassOf(kind),
+    splitFraction: undefined,
   }
 }
 

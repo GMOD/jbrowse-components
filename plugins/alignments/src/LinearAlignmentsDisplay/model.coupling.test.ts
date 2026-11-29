@@ -1230,6 +1230,7 @@ describe('read categories + filter submenu', () => {
     display.setFilterFields({ svSignal: [{ field: 'svSignal', equal: false }] })
     expect(display.junctionFilter).toEqual({
       minReads: 7,
+      minSplitFraction: { min: 0.01, strict: false },
       nonCanonical: 'exclude',
     })
     expect(display.connectionFilter.interchrom).toBe('exclude')

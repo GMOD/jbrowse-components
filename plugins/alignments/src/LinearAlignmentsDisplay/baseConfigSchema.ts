@@ -91,7 +91,10 @@ export const baseLinearAlignmentsDisplayConfigSchema = ConfigurationSchema(
      * (`splice`, `deletion`, `duplication` or `inversion`) and
      * `junction.source` (`gap` for a CIGAR `N` or a `D` of 50 bp or more
      * inside one record, `split` for a join between a split read's segments)
-     * test the junctions band's arcs, each on its own, on
+     * and `junction.splitFraction` (a split junction's reads over the deepest
+     * coverage at the bases either side of its two breakpoints; any other
+     * junction, or one with neither breakpoint fetched, carries none and
+     * passes) test the junctions band's arcs, each on its own, on
      * LinearAlignmentsDisplay only, since LGVSyntenyDisplay has no junctions
      * band. `connection.interchrom`, `connection.offscreen` and
      * `breakpoint.reads` test the connections the arcs, the read cloud and
@@ -99,10 +102,10 @@ export const baseLinearAlignmentsDisplayConfigSchema = ConfigurationSchema(
      *
      * A written list merges with the defaults by field: unmapped, QC-failed
      * and duplicate reads out (`flags.UNMAP`, `flags.QCFAIL` and `flags.DUP`
-     * `equal: false`), and `junction.reads` and `breakpoint.reads` at least
-     * 2. An entry replaces the defaults for the field it names, and an entry naming a
-     * field with no test, such as `{ field: "flags.DUP" }`, only removes
-     * them.
+     * `equal: false`), `junction.reads` and `breakpoint.reads` at least 2,
+     * and `junction.splitFraction` at least 0.01. An entry replaces the
+     * defaults for the field it names, and an entry naming a field with no
+     * test, such as `{ field: "flags.DUP" }`, only removes them.
      */
     filter: fieldPredicateList({ defaults: ALIGNMENTS_FILTER_DEFAULTS }),
     /**
