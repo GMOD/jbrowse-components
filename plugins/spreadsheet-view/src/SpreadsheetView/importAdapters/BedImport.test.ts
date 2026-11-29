@@ -45,3 +45,10 @@ chr2	1000	1500	feature3	100	+	KRAS	0.7	12q	frameshift	0.75`
 
   expect(parseBedBuffer(stringToUint8Array(bedContent))).toMatchSnapshot()
 })
+
+test('a BED3 sheet names only the columns its lines have', () => {
+  const { columns } = parseBedBuffer(
+    stringToUint8Array('chr1\t100\t250\nchr1\t300\t450\n'),
+  )
+  expect(columns.map(c => c.name)).toEqual(['refName', 'start', 'end'])
+})

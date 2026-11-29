@@ -6,9 +6,9 @@ import {
   parseStrand,
 } from './util.ts'
 
-// the first 6 BED columns are positionally standard, so name them even when the
-// file has no `#` header (extra columns past these are read from the header or
-// fall back to field_N)
+// the first 6 BED columns are positionally standard, so the ones a line has are
+// named even when the file has no `#` header (extra columns past these are read
+// from the header or fall back to field_N)
 const coreColumns = ['refName', 'start', 'end', 'name', 'score', 'strand']
 
 export function parseBedBuffer(buffer: Uint8Array) {

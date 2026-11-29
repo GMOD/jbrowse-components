@@ -57,26 +57,21 @@ export function filterBedHeaderLines(lines: string[]) {
   return lines.filter(line => !isBedHeaderLine(line))
 }
 
-// a BED-like file's data lines and columns, extras named by its last leading
-// `#` line
+// a BED-like file's data lines and columns: the core columns its first data
+// line has, then extras named by its last leading `#` line
 export function computeBedColumns(lines: string[], coreColumns: string[]) {
   const rest = filterBedHeaderLines(lines)
   const firstDataLine = lines.findIndex(line => !isBedHeaderLine(line))
   const lastHeaderLine = lines
     .slice(0, firstDataLine === -1 ? lines.length : firstDataLine)
     .findLast(line => line.startsWith('#'))
-  const numExtraColumns = Math.max(
-    0,
-    (rest[0]?.split('\t').length ?? 0) - coreColumns.length,
-  )
+  const fieldCount = rest[0]?.split('\t').length
+  const numExtraColumns = Math.max(0, (fieldCount ?? 0) - coreColumns.length)
   const extraNames = parseExtraColNames(
     lastHeaderLine,
     coreColumns.length,
     numExtraColumns,
   )
-  return {
-    rest,
-    extraNames,
-    columns: [...coreColumns, ...extraNames].map(name => ({ name })),
-  }
+  const names = [...coreColumns.slice(0, fieldCount), ...extraNames]
+  return { rest, extraNames, columns: names.map(name => ({ name })) }
 }
