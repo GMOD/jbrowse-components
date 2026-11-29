@@ -8,7 +8,7 @@ test('a credential past Latin-1 is encoded as UTF-8', () => {
   const handleClose = jest.fn()
   const { getByTestId, getByText } = render(
     <HTTPBasicLoginForm
-      internetAccountId="lab"
+      accountName="lab"
       domains={[]}
       handleClose={handleClose}
     />,
@@ -29,7 +29,7 @@ test('a credential past Latin-1 is encoded as UTF-8', () => {
 test('the dialog names the domains the credential is sent to', () => {
   const { getByText } = render(
     <HTTPBasicLoginForm
-      internetAccountId="lab"
+      accountName="lab"
       domains={['https://data.mylab.org/', 'files.mylab.org']}
       handleClose={jest.fn()}
     />,
@@ -43,7 +43,7 @@ test('the dialog names the domains the credential is sent to', () => {
 test('an account with no domains says the credential goes to this site', () => {
   const { getByText } = render(
     <HTTPBasicLoginForm
-      internetAccountId="lab"
+      accountName="lab"
       domains={[]}
       handleClose={jest.fn()}
     />,

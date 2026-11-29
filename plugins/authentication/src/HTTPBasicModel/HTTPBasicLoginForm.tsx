@@ -8,11 +8,11 @@ import { observer } from 'mobx-react'
 import { CredentialDestination } from '../CredentialDestination.tsx'
 
 export const HTTPBasicLoginForm = observer(function HTTPBasicLoginForm({
-  internetAccountId,
+  accountName,
   domains,
   handleClose,
 }: {
-  internetAccountId: string
+  accountName: string
   domains: string[]
   handleClose: (arg?: string) => void
 }) {
@@ -24,7 +24,7 @@ export const HTTPBasicLoginForm = observer(function HTTPBasicLoginForm({
       open
       maxWidth="xl"
       data-testid="login-httpbasic"
-      title={`Log in for ${internetAccountId}`}
+      title={`Log in for ${accountName}`}
       // an incomplete submit used to close as if cancelled, which the account
       // reports as "User cancelled entry" — a failed login the user never made
       submitDisabled={!username || !password}

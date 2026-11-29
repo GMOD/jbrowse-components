@@ -7,11 +7,11 @@ import { observer } from 'mobx-react'
 import { CredentialDestination } from '../CredentialDestination.tsx'
 
 export const ExternalTokenEntryForm = observer(function ExternalTokenEntryForm({
-  internetAccountId,
+  accountName,
   domains,
   handleClose,
 }: {
-  internetAccountId: string
+  accountName: string
   domains: string[]
   handleClose: (token?: string) => void
 }) {
@@ -22,7 +22,7 @@ export const ExternalTokenEntryForm = observer(function ExternalTokenEntryForm({
       open
       maxWidth="xl"
       data-testid="externalToken-form"
-      title={`Enter token for ${internetAccountId}`}
+      title={`Enter token for ${accountName}`}
       submitText="Add"
       submitDisabled={!token}
       onCancel={() => {

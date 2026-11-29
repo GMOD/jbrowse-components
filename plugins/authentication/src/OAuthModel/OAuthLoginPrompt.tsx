@@ -3,10 +3,10 @@ import { Button, DialogActions, DialogContent, Typography } from '@mui/material'
 import { observer } from 'mobx-react'
 
 export const OAuthLoginPrompt = observer(function OAuthLoginPrompt({
-  internetAccountId,
+  accountName,
   handleClose,
 }: {
-  internetAccountId: string
+  accountName: string
   handleClose: (proceed: boolean) => void
 }) {
   return (
@@ -14,16 +14,16 @@ export const OAuthLoginPrompt = observer(function OAuthLoginPrompt({
       open
       maxWidth="xs"
       data-testid="oauth-login-prompt"
-      title={`Log in to ${internetAccountId}`}
+      title={`Log in to ${accountName}`}
       onClose={() => {
         handleClose(false)
       }}
     >
       <DialogContent>
         <Typography>
-          This session has a track that needs you to log in to{' '}
-          {internetAccountId}. Browsers only allow the login window to open from
-          a click, so it could not be opened on your behalf.
+          This session has a track that needs you to log in to {accountName}.
+          Browsers only allow the login window to open from a click, so it could
+          not be opened on your behalf.
         </Typography>
       </DialogContent>
       <DialogActions>

@@ -10,7 +10,7 @@ import type { UriLocation } from '@jbrowse/core/util/types'
 import type React from 'react'
 
 type TokenEntryForm = React.FC<{
-  internetAccountId: string
+  accountName: string
   domains: string[]
   handleClose: (token?: string) => void
 }>
@@ -69,7 +69,7 @@ export function tokenEntryModelFactory<Type extends string>(
         session.queueDialog((doneCallback: () => void) => [
           LoginForm,
           {
-            internetAccountId: self.internetAccountId,
+            accountName: self.name || self.internetAccountId,
             domains: self.domains,
             handleClose: (token?: string) => {
               if (token) {

@@ -26,7 +26,7 @@ function makeAccount(extraConf: Record<string, unknown> = {}) {
 }
 
 interface QueuedPrompt {
-  internetAccountId: string
+  accountName: string
   handleClose: (proceed: boolean) => void
 }
 
@@ -248,6 +248,25 @@ test('with no user activation the login window waits for a click', async () => {
     }),
   )
   expect(await promise).toBe('granted')
+})
+
+test('the login prompt names the account, or its id when it has no name', async () => {
+  setUserActivation(false)
+  window.open = jest.fn(() => ({}) as Window)
+
+  const named = makeAccountInSession({ name: 'Lab data' }).getTokenViaAuthFlow()
+  const unnamed = makeAccountInSession().getTokenViaAuthFlow()
+  await Promise.resolve()
+
+  expect(queuedPrompts.map(p => p.accountName)).toEqual([
+    'Lab data',
+    'testOAuth',
+  ])
+  for (const prompt of queuedPrompts) {
+    prompt.handleClose(false)
+  }
+  await expect(named).rejects.toThrow()
+  await expect(unnamed).rejects.toThrow()
 })
 
 test('dismissing the login prompt fails the flow', async () => {

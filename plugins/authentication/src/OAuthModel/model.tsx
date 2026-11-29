@@ -49,18 +49,18 @@ const hasTransientActivation = () =>
  * later read asks again.
  */
 function promptForLoginWindow({
-  internetAccountId,
+  accountName,
   session,
   openLoginWindow,
   waitForToken,
 }: {
-  internetAccountId: string
+  accountName: string
   session: DialogHost | undefined
   openLoginWindow: () => Window | null
   waitForToken: (popup: Window) => Promise<string>
 }) {
   const blocked = new Error(
-    `Could not open the ${internetAccountId} login window. Allow popups for this site and try again.`,
+    `Could not open the ${accountName} login window. Allow popups for this site and try again.`,
   )
   // a popup that never opens would leave this promise pending forever, and
   // `getToken` caches it, wedging the account with nothing shown to the user
@@ -71,7 +71,7 @@ function promptForLoginWindow({
     session.queueDialog(doneCallback => [
       OAuthLoginPrompt,
       {
-        internetAccountId,
+        accountName,
         handleClose: (proceed: boolean) => {
           // opened before doneCallback, so the open still runs inside the
           // click whose activation it is spending
@@ -439,7 +439,7 @@ const stateModelFactory = (configSchema: OAuthInternetAccountConfigModel) => {
           return popup
             ? waitForToken(popup)
             : promptForLoginWindow({
-                internetAccountId: self.internetAccountId,
+                accountName: self.name || self.internetAccountId,
                 session: getAccountSession(self),
                 openLoginWindow,
                 waitForToken,
