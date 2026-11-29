@@ -1,4 +1,8 @@
-import { formatHostedGenomes, formatHostedTracks } from './hostedList.ts'
+import {
+  formatHostedGenomes,
+  formatHostedTracks,
+  hostedListing,
+} from './hostedList.ts'
 
 import type { Track } from './fileInput.ts'
 
@@ -62,4 +66,26 @@ test('a filter matching nothing says so in the count', () => {
   )
   expect(matched).toBe(0)
   expect(text).toContain('0 of 2 matching "conservation"')
+})
+
+test('list fetches the hosted genomes, or one genome and its tracks', async () => {
+  const served: Record<string, object> = {
+    'https://jbrowse.org/ucsc/list.json': {
+      ucscGenomes: { hg19: { organism: 'Human' } },
+    },
+    'https://jbrowse.org/ucsc/hg19/config.json': { tracks },
+  }
+  jest
+    .spyOn(globalThis, 'fetch')
+    .mockImplementation(input =>
+      Promise.resolve(Response.json(served[String(input)])),
+    )
+  expect((await hostedListing([], jb2export)).text).toContain('hg19  Human')
+  await expect(
+    hostedListing(['hg19', 'clinvar'], jb2export),
+  ).resolves.toMatchObject({ matched: 1 })
+  await expect(
+    hostedListing(['hg19', 'conservation'], jb2export),
+  ).resolves.toMatchObject({ matched: 0 })
+  jest.restoreAllMocks()
 })

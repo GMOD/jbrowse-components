@@ -1,10 +1,9 @@
 #!/usr/bin/env node
-import { formatHostedGenomes, formatHostedTracks } from '@jbrowse/launch-args'
+import { hostedListing } from '@jbrowse/launch-args'
 
 import { parseArgs } from './args.ts'
 import { captureBatch, captureJBrowse } from './capture.ts'
 import { resolveAgainstConfig } from './catalog.ts'
-import { hostedGenomes, hostedTracks } from './genome.ts'
 import {
   batchCapture,
   readAnnotations,
@@ -223,23 +222,6 @@ async function runBatch(args: ParsedArgs) {
   }
 }
 
-async function runList([genome, filter]: string[]) {
-  if (genome) {
-    const { text, matched } = formatHostedTracks(
-      genome,
-      await hostedTracks(genome),
-      filter,
-      LISTING,
-    )
-    console.log(text)
-    if (matched === 0) {
-      process.exitCode = 1
-    }
-  } else {
-    console.log(formatHostedGenomes(await hostedGenomes(), LISTING))
-  }
-}
-
 async function main() {
   const argv = process.argv.slice(2)
   const args = parseArgs(argv)
@@ -252,7 +234,11 @@ async function main() {
     return
   }
   if (args.command === 'list') {
-    await runList(args.positionals)
+    const { text, matched } = await hostedListing(args.positionals, LISTING)
+    console.log(text)
+    if (matched === 0) {
+      process.exitCode = 1
+    }
     return
   }
   if (args.command === 'batch') {

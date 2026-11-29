@@ -1,3 +1,5 @@
+import { HOSTED_HINT, fetchJson } from './fetchJson.ts'
+import { fetchHostedConfig } from './hostedConfig.ts'
 import { trackMatches, trackName, trackType } from './trackIds.ts'
 
 import type { Track } from './fileInput.ts'
@@ -57,4 +59,34 @@ export function formatHostedTracks(
       `Show one: ${command} --genome ${genome} --track <trackId> --loc <region> --out ${out}`,
     ].join('\n'),
   }
+}
+
+async function fetchHostedList() {
+  const { ucscGenomes = {} } = (await fetchJson(
+    HOSTED_LIST_URL,
+    'the hosted assembly list',
+    HOSTED_HINT,
+  )) as { ucscGenomes?: Record<string, HostedGenome> }
+  return ucscGenomes
+}
+
+/**
+ * What `list [genome] [filter]` prints: the hosted genomes, or one genome's
+ * tracks matching the filter, with `matched` 0 when none did, which exits 1.
+ */
+export async function hostedListing(
+  [genome, filter]: string[],
+  listing: ListingCommand,
+) {
+  return genome
+    ? formatHostedTracks(
+        genome,
+        (await fetchHostedConfig(genome)).tracks ?? [],
+        filter,
+        listing,
+      )
+    : {
+        matched: undefined,
+        text: formatHostedGenomes(await fetchHostedList(), listing),
+      }
 }

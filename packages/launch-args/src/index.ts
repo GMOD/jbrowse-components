@@ -29,6 +29,7 @@ export {
   type ListingCommand,
   formatHostedGenomes,
   formatHostedTracks,
+  hostedListing,
 } from './hostedList.ts'
 export { mergeSettings, viewSettings } from './slotPath.ts'
 export { parseBool } from './modifierValues.ts'
