@@ -1,4 +1,4 @@
-import { DEFAULT_TIMEOUT } from './poll.ts'
+import { DEFAULT_TIMEOUT, queryWhileOpen } from './poll.ts'
 import {
   describeDisplays,
   displayCensusInPage,
@@ -68,7 +68,20 @@ export async function waitForFrame(
     )
   }
 
-  const { pending, tooLarge } = await page.evaluate(displayCensusInPage)
+  const census = await queryWhileOpen(
+    page,
+    page.evaluate(displayCensusInPage),
+    undefined,
+  )
+  const shown = await queryWhileOpen(
+    page,
+    page.evaluate(messagesShownInPage),
+    undefined,
+  )
+  if (!census || !shown) {
+    unsettled.push('the page navigated while its displays were being read')
+  }
+  const { pending, tooLarge } = census ?? { pending: [], tooLarge: [] }
   const isFailed = (d: DisplayState) =>
     d.phase === 'error' || d.phase === 'renderError'
   const isCanceled = (d: DisplayState) => d.phase === 'canceled'
@@ -86,7 +99,7 @@ export async function waitForFrame(
       `display(s) canceled, which lasts until Retry: ${describeDisplays(canceled)}`,
     )
   }
-  const { errors, warnings } = await page.evaluate(messagesShownInPage)
+  const { errors, warnings } = shown ?? { errors: [], warnings: [] }
   if (errors.length > 0) {
     unsettled.push(`error(s) on screen: ${errors.join('; ')}`)
   }

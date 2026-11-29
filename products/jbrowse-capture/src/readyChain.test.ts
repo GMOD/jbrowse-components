@@ -1,4 +1,5 @@
-import { waitForJBrowseReady } from './ready.ts'
+import { waitForFrame, waitForJBrowseReady } from './ready.ts'
+import { displayCensusInPage } from './sessionGate.ts'
 
 import type { Page } from 'puppeteer'
 
@@ -19,10 +20,14 @@ async function drained<T>(answer: Promise<T>) {
 // the chain under test executes the real in-page predicates rather than copies
 // of them — the same approach as appSettled.test.ts, extended to the two wait
 // shapes waitForJBrowseReady uses.
-const fakePage = () =>
+const fakePage = (failing?: { fn: unknown; message: string }) =>
   ({
+    isClosed: () => false,
+    browser: () => ({ connected: true }),
     evaluate: (fn: (...a: unknown[]) => unknown, ...args: unknown[]) =>
-      Promise.resolve(fn(...args)),
+      fn === failing?.fn
+        ? Promise.reject(new Error(failing.message))
+        : Promise.resolve(fn(...args)),
     waitForFunction: async (
       fn: (...a: unknown[]) => unknown,
       opts: { timeout?: number } = {},
@@ -271,3 +276,29 @@ test('a warning toast is not an error, and the report carries it', async () => {
   expect(report.unsettled).toEqual([])
   expect(report.notices).toEqual(['Search for BRCAX returned no results'])
 }, 20000)
+
+test.each([
+  [
+    'a crash',
+    'Protocol error: Target closed',
+    'the page closed or crashed before it finished rendering',
+  ],
+  [
+    'a navigation',
+    'Execution context was destroyed, most likely because of a navigation',
+    'the page navigated while its displays were being read',
+  ],
+])(
+  '%s during the display census names what happened',
+  async (_name, message, expected) => {
+    app('ready')
+    await expect(
+      drained(
+        waitForFrame(fakePage({ fn: displayCensusInPage, message }), {
+          timeout: 10000,
+        }),
+      ),
+    ).rejects.toThrow(expected)
+  },
+  20000,
+)
