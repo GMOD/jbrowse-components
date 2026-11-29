@@ -26,7 +26,7 @@ test('a fusion row carries its FusionName and junction read count', () => {
   expect(rows[0]!.feature).toMatchObject({ name: 'A--B', score: 12 })
 })
 
-// Regression: the leading `#`was sliced off whether or not it was there, so a
+// Regression: the leading `#` was sliced off whether or not it was there, so a
 // header without one lost the first character of its first column name
 test('a header with no leading # keeps its first column name', () => {
   const withHash = parseSTARFusionBuffer(
