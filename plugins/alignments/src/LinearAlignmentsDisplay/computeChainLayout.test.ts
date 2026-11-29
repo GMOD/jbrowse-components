@@ -1019,6 +1019,8 @@ describe('buildChainOverlapsAndIndex', () => {
 describe('stacked sub-rows for overlapping split segments', () => {
   const PRIMARY = 0
   const SUPP = SAM_FLAG_SUPPLEMENTARY
+  const R1 = SAM_FLAG_PAIRED | SAM_FLAG_FIRST_IN_PAIR
+  const R2 = SAM_FLAG_PAIRED | SAM_FLAG_SECOND_IN_PAIR
 
   type Piece = [
     start: number,
@@ -1241,8 +1243,6 @@ describe('stacked sub-rows for overlapping split segments', () => {
   })
 
   test('overlapping primary mates never stack', () => {
-    const R1 = SAM_FLAG_PAIRED | SAM_FLAG_FIRST_IN_PAIR
-    const R2 = SAM_FLAG_PAIRED | SAM_FLAG_SECOND_IN_PAIR
     const { readYs } = layout(
       chainWithReads([
         [1000, 1600, 0, R1, 1],
@@ -1250,6 +1250,34 @@ describe('stacked sub-rows for overlapping split segments', () => {
       ]),
     )
     expect([...readYs]).toEqual([0, 0])
+  })
+
+  // A pair across a deletion: mate 1 splits, its supplementary landing forward
+  // over the start of mate 2, which maps reverse.
+  const splitMateAtDeletion: Piece[] = [
+    [1000, 1080, 0, R1, 1],
+    [5000, 5070, 80, R1 | SUPP, 1],
+    [4990, 5140, 0, R2, -1],
+  ]
+
+  test('a split mate whose supplementary overlaps the other mate on the opposite strand stays on one row', () => {
+    const { readYs, maxY, subRowsByRegion } = layout(
+      chainWithReads(splitMateAtDeletion),
+    )
+    expect([...readYs]).toEqual([0, 0, 0])
+    expect(maxY).toBe(1)
+    expect(subRowsByRegion.size).toBe(0)
+  })
+
+  test('a mate that folds back over itself still steps down', () => {
+    const { readYs } = layout(
+      chainWithReads([
+        [1000, 1150, 0, R1, 1],
+        [1020, 1120, 150, R1 | SUPP, -1],
+        [1400, 1550, 0, R2, -1],
+      ]),
+    )
+    expect(new Set([readYs[0], readYs[1]]).size).toBe(2)
   })
 
   test('a stacked chain takes a whole free block below a tighter chain', () => {

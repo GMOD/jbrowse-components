@@ -40,6 +40,9 @@ interface ReadSpan extends Span {
 
 const byStart = (a: Span, b: Span) => a.start - b.start
 
+const NOT_PRIMARY = SAM_FLAG_SECONDARY | SAM_FLAG_SUPPLEMENTARY
+const MATE_ENDS = SAM_FLAG_FIRST_IN_PAIR | SAM_FLAG_SECOND_IN_PAIR
+
 // Total order over chains: one in several displayed regions first, since a row
 // cap drops from the end and those chains are what joins the regions; then
 // packing distance, then span, then chain name.
@@ -311,11 +314,13 @@ interface ChainSegment {
   strand: number
 }
 
+const mateEnd = (flags: number) => flags & MATE_ENDS
+
 function foldsOnto(a: ChainSegment, b: ChainSegment, minOverlap: number) {
   return (
     a.strand * b.strand < 0 &&
-    Math.min(a.end, b.end) - Math.max(a.start, b.start) >= minOverlap &&
-    !areOverlappingMates(a.flags, b.flags)
+    mateEnd(a.flags) === mateEnd(b.flags) &&
+    Math.min(a.end, b.end) - Math.max(a.start, b.start) >= minOverlap
   )
 }
 
@@ -380,9 +385,10 @@ function staircase(
 /**
  * Sub-row of each segment of one chain, given in read order. Walked the way
  * `walksForward` picks, a segment stays on the current sub-row unless it
- * overlaps one already there by `minOverlap` bp or more on the opposite
- * mapping strand (a foldback), then takes the next one down, up to
- * `maxSubRows`. A same-strand overlap (a tandem duplication) stays on its row.
+ * overlaps one of the same read already there by `minOverlap` bp or more on
+ * the opposite mapping strand (a foldback), then takes the next one down, up
+ * to `maxSubRows`. A same-strand overlap (a tandem duplication) stays on its
+ * row, as do the two mates of a pair, which are different reads.
  */
 export function assignChainSubRows(
   segments: ChainSegment[],
@@ -414,7 +420,10 @@ function regionChainSubRows(data: ChainPileupData, minOverlap: number) {
     chainNames.length,
   )) {
     const ordered = reads.toSorted(
-      (a, b) => clipOf(a) - clipOf(b) || startOf(a) - startOf(b),
+      (a, b) =>
+        mateEnd(readFlags[a]!) - mateEnd(readFlags[b]!) ||
+        clipOf(a) - clipOf(b) ||
+        startOf(a) - startOf(b),
     )
     const assigned = assignChainSubRows(
       ordered.map(read => ({
@@ -586,9 +595,6 @@ function buildChainOverlaps(
     overlapKinds: Uint8Array.from(kinds),
   }
 }
-
-const NOT_PRIMARY = SAM_FLAG_SECONDARY | SAM_FLAG_SUPPLEMENTARY
-const MATE_ENDS = SAM_FLAG_FIRST_IN_PAIR | SAM_FLAG_SECOND_IN_PAIR
 
 function areOverlappingMates(flagsA: number, flagsB: number) {
   return (
