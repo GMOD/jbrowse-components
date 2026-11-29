@@ -1,6 +1,5 @@
 import { usePalette } from '@jbrowse/core/ui/PaletteContext'
 import { SvgHaloText, TEXT_BASELINE_RATIO } from '@jbrowse/display-ui'
-import { abgrToCssRgba } from '@jbrowse/render-core/marks'
 
 import {
   JUNCTION_LABEL_FONT_SIZE,
@@ -10,8 +9,7 @@ import {
 import type { JunctionLabel } from '../renderers/junctionMarks.ts'
 
 // The read count at each arc's apex, centred on it, shared by the overlay and
-// the export. The halo is the surface color, so it reads in either theme. A
-// count sharing its place with another arc's takes its arc's color.
+// the export. The halo is the surface color, so it reads in either theme.
 // eslint-disable-next-line no-restricted-syntax -- drawn inside a frozen SVG figure
 export default function JunctionLabels({
   labels,
@@ -26,11 +24,7 @@ export default function JunctionLabels({
         y={label.y + JUNCTION_LABEL_FONT_SIZE * (TEXT_BASELINE_RATIO - 0.5)}
         anchor="middle"
         fontSize={JUNCTION_LABEL_FONT_SIZE}
-        fill={
-          label.color === undefined
-            ? palette.text.primary
-            : abgrToCssRgba(label.color)
-        }
+        fill={palette.text.primary}
         halo={palette.background.paper}
         haloWidth={JUNCTION_LABEL_HALO_WIDTH}
       >

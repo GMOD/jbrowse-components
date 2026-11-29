@@ -10,23 +10,17 @@ import { YSCALEBAR_LABEL_OFFSET } from '@jbrowse/wiggle-core/constants'
 import {
   JUNCTION_MAX_STROKE_PX,
   JUNCTION_SIDES,
-  junctionColor,
 } from '../../features/junctions/bandFeed.ts'
 import {
   JUNCTION_APEX_CLEARANCE_PX,
   junctionLabelSpanPx,
 } from '../../features/junctions/computeOverlay.ts'
-import { layOutJunctionCounts } from '../../features/junctions/labelLayout.ts'
 import { sectionRenderState } from './rendererTypes.ts'
 
 import type {
   JunctionsBandFeed,
   JunctionSide,
 } from '../../features/junctions/bandFeed.ts'
-import type {
-  JunctionCountAnchor,
-  PlacedJunctionCount,
-} from '../../features/junctions/labelLayout.ts'
 import type {
   DisplayRenderState,
   RenderState,
@@ -155,11 +149,13 @@ export const JUNCTION_MARK: Record<
 /** `JUNCTION_MARK` in `JUNCTION_SIDES` order, for the uploads and the hit chain. */
 export const JUNCTION_MARKS = JUNCTION_SIDES.map(side => JUNCTION_MARK[side])
 
-/**
- * A junction's read count, at its arc's apex in canvas px; `color`, its arc's
- * packed ABGR, only where it shares its place with another arc's count.
- */
-export type JunctionLabel = PlacedJunctionCount
+/** A junction's read count, at its arc's apex in canvas px. */
+export interface JunctionLabel {
+  key: string
+  x: number
+  y: number
+  count: number
+}
 
 /** The feed array holding each side's junctions, by side. */
 export const JUNCTION_HITS = { up: 'upHits', down: 'downHits' } as const
@@ -168,14 +164,13 @@ export const JUNCTION_HITS = { up: 'upHits', down: 'downHits' } as const
  * The count labels of every section, each where its mark says a label stands
  * (`linkLabelAnchor`): the apex, or over the middle of the stretch in view for
  * a junction the view sits inside. An arc too narrow on screen for its count
- * gets none, nor does one with nothing on the canvas. Counts that would
- * overprint share one row (`layOutJunctionCounts`).
+ * gets none, nor does one with nothing on the canvas.
  */
 export function junctionLabels(
   state: DisplayRenderState,
   sectionFeeds: readonly (ReadonlyMap<number, JunctionsBandFeed> | undefined)[],
 ): JunctionLabel[] {
-  const labels: JunctionCountAnchor[] = []
+  const labels: JunctionLabel[] = []
   state.sections.forEach((sec, s) => {
     const feeds = sectionFeeds[s]
     if (!feeds || feeds.size === 0) {
@@ -190,8 +185,7 @@ export function junctionLabels(
           const block = canvasWideBlock(regionIdx, state.canvasWidth)
           const hits = feed[JUNCTION_HITS[side]]
           for (let i = 0; i < hits.length; i++) {
-            const junction = hits[i]!
-            const { key, count } = junction
+            const { key, count } = hits[i]!
             const apex = linkLabelAnchor(
               feed[side],
               block,
@@ -205,18 +199,12 @@ export function junctionLabels(
               apex.x >= 0 &&
               apex.x <= state.canvasWidth
             ) {
-              labels.push({
-                key: `${s}:${key}`,
-                x: apex.x,
-                y: apex.y,
-                count,
-                color: junctionColor(junction, state.colors),
-              })
+              labels.push({ key: `${s}:${key}`, x: apex.x, y: apex.y, count })
             }
           }
         }
       }
     }
   })
-  return layOutJunctionCounts(labels)
+  return labels
 }
