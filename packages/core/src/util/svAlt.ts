@@ -375,7 +375,7 @@ function joinBase(
   const keeps =
     self.keeps ||
     (sameContig && self.start + self.end <= other.start + other.end ? -1 : 1)
-  return keeps === -1 ? self.end - 1 : self.start
+  return keeps === -1 ? Math.max(self.start, self.end - 1) : self.start
 }
 
 function symbolicKeeps(feature: Feature, alt: string) {

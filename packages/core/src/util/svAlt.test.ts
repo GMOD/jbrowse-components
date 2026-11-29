@@ -98,6 +98,36 @@ test('a BEDPE row puts each junction on the block edge its strand names', () => 
   })
 })
 
+// Sniffles writes `1 564465 564465 MT 3917 3917 … - +`: each end a point
+test('a zero-width BEDPE end joins at its own position, whichever strand it names', () => {
+  expect(
+    junctionEnds(
+      paired({
+        start: 564465,
+        end: 564465,
+        strand: -1,
+        mate: { refName: 'MT', start: 3917, end: 3917, strand: 1 },
+      }),
+    ),
+  ).toEqual({
+    own: { refName: 'chr1', pos: 564465, keeps: 1 },
+    mate: { refName: 'MT', pos: 3917, keeps: -1 },
+  })
+  expect(
+    junctionEnds(
+      paired({
+        start: 564465,
+        end: 564465,
+        strand: 1,
+        mate: { refName: 'MT', start: 3917, end: 3917, strand: -1 },
+      }),
+    ),
+  ).toEqual({
+    own: { refName: 'chr1', pos: 564465, keeps: -1 },
+    mate: { refName: 'MT', pos: 3917, keeps: 1 },
+  })
+})
+
 test('a stated direction outranks a strand', () => {
   const ends = junctionEnds(
     paired({
