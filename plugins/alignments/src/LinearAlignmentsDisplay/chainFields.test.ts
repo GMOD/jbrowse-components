@@ -193,7 +193,6 @@ describe('one region', () => {
   })
 
   test('an unpaired inverted split sets no mate kind', () => {
-    // The unpaired split is the long-read strand framing's job
     const [r] = attached(
       region([
         { id: 'p', name: 'r1', ...PRIMARY_FWD },

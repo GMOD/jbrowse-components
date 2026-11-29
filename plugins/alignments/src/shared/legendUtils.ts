@@ -763,7 +763,7 @@ function keyedModifications(
 // The fixed-swatch buckets actually present in the reads, in CATEGORY_LEGEND
 // order. These are cross-cutting: under most fields they mark exceptions
 // layered over the field's primary coloring — unmapped mate, inter-chromosomal,
-// and (in chain mode) the split-read strand framing — so every
+// and (in chain mode) the split segments' strands — so every
 // field appends them after its own key rather than any one branch owning them.
 // fwd/rev are reworded per field (split read vs. fragment strand) — see
 // strandLabelOverrides.
