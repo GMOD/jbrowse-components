@@ -1,0 +1,755 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`BED6 plain 1`] = `
+{
+  "extent": {
+    "contigA": [
+      3000,
+      12747,
+    ],
+  },
+  "features": 109,
+  "fields": {
+    "strand": 109,
+  },
+}
+`;
+
+exports[`BED6 tabix 1`] = `
+{
+  "extent": {
+    "contigA": [
+      3000,
+      12747,
+    ],
+  },
+  "features": 109,
+  "fields": {
+    "strand": 109,
+  },
+}
+`;
+
+exports[`BED12 plain 1`] = `
+{
+  "extent": {
+    "ctgA": [
+      1049,
+      23000,
+    ],
+  },
+  "features": 4,
+  "fields": {
+    "field12": 4,
+    "field13": 4,
+    "field14": 4,
+    "field15": 4,
+    "field16": 4,
+    "itemRgb": 4,
+    "name": 4,
+    "score": 4,
+    "strand": 4,
+    "subfeatures": 4,
+    "type": 4,
+  },
+}
+`;
+
+exports[`BED12 tabix 1`] = `
+{
+  "extent": {
+    "ctgA": [
+      1049,
+      23000,
+    ],
+  },
+  "features": 4,
+  "fields": {
+    "field12": 4,
+    "field13": 4,
+    "field14": 4,
+    "field15": 4,
+    "field16": 4,
+    "itemRgb": 4,
+    "name": 4,
+    "score": 4,
+    "strand": 4,
+    "subfeatures": 4,
+    "type": 4,
+  },
+}
+`;
+
+exports[`Sniffles BEDPE adapter 1`] = `
+{
+  "extent": {
+    "1": [
+      564465,
+      248805812,
+    ],
+    "10": [
+      17673576,
+      135389473,
+    ],
+    "11": [
+      1685862,
+      92876365,
+    ],
+    "12": [
+      60127,
+      132130854,
+    ],
+    "13": [
+      19342366,
+      114425995,
+    ],
+    "14": [
+      19420592,
+      107095886,
+    ],
+    "15": [
+      20199069,
+      88059847,
+    ],
+    "16": [
+      1281258,
+      75503335,
+    ],
+    "17": [
+      7167890,
+      78166081,
+    ],
+    "18": [
+      125808,
+      73227807,
+    ],
+    "19": [
+      4592588,
+      59045062,
+    ],
+    "2": [
+      4205272,
+      241638453,
+    ],
+    "20": [
+      213151,
+      62965513,
+    ],
+    "21": [
+      10084922,
+      41411117,
+    ],
+    "22": [
+      16050001,
+      50211793,
+    ],
+    "3": [
+      60001,
+      197873532,
+    ],
+    "4": [
+      18617,
+      191035113,
+    ],
+    "5": [
+      304137,
+      180431793,
+    ],
+    "6": [
+      382462,
+      167804339,
+    ],
+    "7": [
+      70001,
+      153790554,
+    ],
+    "8": [
+      2285967,
+      146301392,
+    ],
+    "9": [
+      6700571,
+      141033685,
+    ],
+    "MT": [
+      2,
+      16571,
+    ],
+    "X": [
+      1133879,
+      155216352,
+    ],
+    "Y": [
+      3712437,
+      59001012,
+    ],
+  },
+  "features": 2810,
+  "fields": {
+    "ALT": 2810,
+    "mate": 2810,
+    "name": 2810,
+    "score": 2810,
+    "strand": 2810,
+    "svType": 2810,
+    "type": 2810,
+  },
+}
+`;
+
+exports[`Sniffles BEDPE spreadsheet 1`] = `
+{
+  "extent": {
+    "1": [
+      564465,
+      248682117,
+    ],
+    "10": [
+      17673576,
+      135245325,
+    ],
+    "11": [
+      1685862,
+      89626404,
+    ],
+    "12": [
+      60127,
+      131797100,
+    ],
+    "13": [
+      19342366,
+      114325994,
+    ],
+    "14": [
+      19420592,
+      107084012,
+    ],
+    "15": [
+      20199069,
+      82829040,
+    ],
+    "16": [
+      1281258,
+      75240113,
+    ],
+    "17": [
+      26156141,
+      77518130,
+    ],
+    "18": [
+      125808,
+      48984436,
+    ],
+    "19": [
+      4592588,
+      58344795,
+    ],
+    "2": [
+      4205272,
+      241615198,
+    ],
+    "20": [
+      213151,
+      55923518,
+    ],
+    "21": [
+      11054316,
+      41396581,
+    ],
+    "22": [
+      24344014,
+      50087317,
+    ],
+    "3": [
+      60001,
+      197873532,
+    ],
+    "4": [
+      18617,
+      187303026,
+    ],
+    "5": [
+      304137,
+      180376288,
+    ],
+    "6": [
+      382462,
+      167617559,
+    ],
+    "7": [
+      1916573,
+      151942406,
+    ],
+    "8": [
+      2285967,
+      146301392,
+    ],
+    "9": [
+      6700571,
+      141019499,
+    ],
+    "MT": [
+      2,
+      987,
+    ],
+    "X": [
+      1133879,
+      155033487,
+    ],
+  },
+  "features": 1405,
+  "fields": {
+    "ALT": 1405,
+    "field_0": 1405,
+    "mate": 1405,
+    "name": 1405,
+    "score": 1405,
+    "strand": 1405,
+    "svType": 1405,
+    "type": 1405,
+  },
+}
+`;
+
+exports[`autoSql BED plain 1`] = `
+{
+  "extent": {
+    "ctgA": [
+      1,
+      10,
+    ],
+  },
+  "features": 1,
+  "fields": {
+    "blockCount": 1,
+    "blockSizes": 1,
+    "blockStarts": 1,
+    "field12": 1,
+    "field13": 1,
+    "field14": 1,
+    "field15": 1,
+    "field16": 1,
+    "field17": 1,
+    "field18": 1,
+    "field19": 1,
+    "field20": 1,
+    "field21": 1,
+    "field22": 1,
+    "field23": 1,
+    "field24": 1,
+    "field25": 1,
+    "field26": 1,
+    "field27": 1,
+    "field28": 1,
+    "field29": 1,
+    "field30": 1,
+    "field31": 1,
+    "field32": 1,
+    "field33": 1,
+    "field34": 1,
+    "field35": 1,
+    "field36": 1,
+    "itemRgb": 1,
+    "name": 1,
+    "score": 1,
+    "strand": 1,
+    "subfeatures": 1,
+    "thickEnd": 1,
+    "thickStart": 1,
+  },
+}
+`;
+
+exports[`autoSql BED tabix 1`] = `
+{
+  "extent": {
+    "ctgA": [
+      1,
+      10,
+    ],
+  },
+  "features": 1,
+  "fields": {
+    "blockCount": 1,
+    "blockSizes": 1,
+    "blockStarts": 1,
+    "field12": 1,
+    "field13": 1,
+    "field14": 1,
+    "field15": 1,
+    "field16": 1,
+    "field17": 1,
+    "field18": 1,
+    "field19": 1,
+    "field20": 1,
+    "field21": 1,
+    "field22": 1,
+    "field23": 1,
+    "field24": 1,
+    "field25": 1,
+    "field26": 1,
+    "field27": 1,
+    "field28": 1,
+    "field29": 1,
+    "field30": 1,
+    "field31": 1,
+    "field32": 1,
+    "field33": 1,
+    "field34": 1,
+    "field35": 1,
+    "field36": 1,
+    "itemRgb": 1,
+    "name": 1,
+    "score": 1,
+    "strand": 1,
+    "subfeatures": 1,
+    "thickEnd": 1,
+    "thickStart": 1,
+  },
+}
+`;
+
+exports[`bedGraph plain 1`] = `
+{
+  "extent": {
+    "chr1": [
+      100,
+      400,
+    ],
+  },
+  "features": 3,
+  "fields": {
+    "score": 3,
+    "source": 3,
+  },
+}
+`;
+
+exports[`bedGraph tabix 1`] = `
+{
+  "extent": {
+    "chr1": [
+      100,
+      400,
+    ],
+  },
+  "features": 3,
+  "fields": {
+    "score": 3,
+    "source": 3,
+  },
+}
+`;
+
+exports[`lone position -0 GWAS 1`] = `
+{
+  "extent": {
+    "2": [
+      191794579,
+      192115052,
+    ],
+    "22": [
+      21804902,
+      22078122,
+    ],
+    "7": [
+      128507870,
+      128789907,
+    ],
+  },
+  "features": 1990,
+  "fields": {
+    "alt": 1990,
+    "beta": 1990,
+    "name": 1990,
+    "neg_log_pvalue": 1990,
+    "ref": 1990,
+    "score": 1990,
+    "strand": 1990,
+  },
+}
+`;
+
+exports[`lone position -0 bedGraph tabix 1`] = `
+{
+  "extent": {
+    "1": [
+      721290,
+      779323,
+    ],
+  },
+  "features": 5,
+  "fields": {
+    "score": 5,
+    "source": 5,
+  },
+}
+`;
+
+exports[`lone position -0 tabix BED 1`] = `
+{
+  "extent": {
+    "2": [
+      191794579,
+      192115052,
+    ],
+    "22": [
+      21804902,
+      22078122,
+    ],
+    "7": [
+      128507870,
+      128789907,
+    ],
+  },
+  "features": 1990,
+  "fields": {
+    "alt": 1990,
+    "beta": 1990,
+    "name": 1990,
+    "neg_log_pvalue": 1990,
+    "ref": 1990,
+    "strand": 1990,
+  },
+}
+`;
+
+exports[`lone position 1-based GWAS 1`] = `
+{
+  "extent": {
+    "1": [
+      721289,
+      1021346,
+    ],
+  },
+  "features": 19,
+  "fields": {
+    "alt": 19,
+    "neg_log_pvalue": 19,
+    "ref": 19,
+    "rsid": 18,
+    "score": 19,
+    "strand": 19,
+  },
+}
+`;
+
+exports[`lone position 1-based bedGraph tabix 1`] = `
+{
+  "extent": {
+    "1": [
+      721289,
+      779322,
+    ],
+  },
+  "features": 5,
+  "fields": {
+    "score": 5,
+    "source": 5,
+  },
+}
+`;
+
+exports[`lone position 1-based tabix BED 1`] = `
+{
+  "extent": {
+    "1": [
+      721289,
+      1021346,
+    ],
+  },
+  "features": 19,
+  "fields": {
+    "alt": 19,
+    "neg_log_pvalue": 19,
+    "ref": 19,
+    "rsid": 18,
+    "strand": 19,
+  },
+}
+`;
+
+exports[`lone position plain BED 1`] = `
+{
+  "extent": {
+    "1": [
+      721289,
+      1021346,
+    ],
+  },
+  "features": 19,
+  "fields": {
+    "alt": 19,
+    "neg_log_pvalue": 19,
+    "ref": 19,
+    "rsid": 18,
+    "strand": 19,
+  },
+}
+`;
+
+exports[`no end column (-e0) GWAS 1`] = `
+{
+  "extent": {
+    "1": [
+      999,
+      2500,
+    ],
+    "2": [
+      3999,
+      4000,
+    ],
+  },
+  "features": 3,
+  "fields": {
+    "alt": 3,
+    "neg_log_pvalue": 3,
+    "ref": 3,
+    "rsid": 3,
+    "score": 3,
+    "strand": 3,
+  },
+}
+`;
+
+exports[`no end column (-e0) bedGraph tabix 1`] = `
+{
+  "extent": {
+    "1": [
+      999,
+      2500,
+    ],
+    "2": [
+      3999,
+      4000,
+    ],
+  },
+  "features": 3,
+  "fields": {
+    "score": 3,
+    "source": 3,
+  },
+}
+`;
+
+exports[`no end column (-e0) tabix BED 1`] = `
+{
+  "extent": {
+    "1": [
+      999,
+      2500,
+    ],
+    "2": [
+      3999,
+      4000,
+    ],
+  },
+  "features": 3,
+  "fields": {
+    "alt": 3,
+    "neg_log_pvalue": 3,
+    "ref": 3,
+    "rsid": 3,
+    "strand": 3,
+  },
+}
+`;
+
+exports[`touching same-named BigBed transcripts 1`] = `
+{
+  "extent": {
+    "chr1": [
+      1000,
+      50100,
+    ],
+  },
+  "features": 3,
+  "fields": {
+    "name": 3,
+    "strand": 3,
+    "subfeatures": 3,
+    "type": 3,
+  },
+}
+`;
+
+exports[`unmapped-mate BEDPE adapter 1`] = `
+{
+  "extent": {
+    "chr1": [
+      100,
+      600,
+    ],
+  },
+  "features": 4,
+  "fields": {
+    "mate": 2,
+    "name": 4,
+    "score": 4,
+    "strand": 4,
+    "type": 4,
+  },
+}
+`;
+
+exports[`unmapped-mate BEDPE spreadsheet 1`] = `
+{
+  "extent": {
+    "chr1": [
+      100,
+      400,
+    ],
+  },
+  "features": 3,
+  "fields": {
+    "mate": 1,
+    "name": 3,
+    "score": 3,
+    "strand": 3,
+    "type": 3,
+  },
+}
+`;
+
+exports[`volvox GWAS 1`] = `
+{
+  "extent": {
+    "ctgA": [
+      26,
+      49888,
+    ],
+    "ctgB": [
+      103,
+      5989,
+    ],
+  },
+  "features": 250,
+  "fields": {
+    "name": 250,
+    "neg_log_pvalue": 250,
+    "score": 250,
+    "strand": 250,
+  },
+}
+`;
+
+exports[`volvox GWAS as tabix BED 1`] = `
+{
+  "extent": {
+    "ctgA": [
+      26,
+      49888,
+    ],
+    "ctgB": [
+      103,
+      5989,
+    ],
+  },
+  "features": 250,
+  "fields": {
+    "name": 250,
+    "neg_log_pvalue": 250,
+    "strand": 250,
+  },
+}
+`;
