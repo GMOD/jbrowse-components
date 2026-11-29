@@ -138,17 +138,17 @@ test('two counts 13px apart vertically are left alone', () => {
   expect(lay(anchors)).toEqual(unmoved(anchors))
 })
 
-test('a count that overprints nothing, 2px clear of a pushed pair, stands at its anchor unmarked; the pair is marked in its arcs colors', () => {
+test('a count that overprints nothing, 4px clear of a pushed count, stands at its anchor unmarked; the pushed pair is marked in its arcs colors', () => {
   expect(
     lay([
       label('g', 500, 54, { color: GREEN }),
-      label('b', 500, 33),
-      label('lone', 490.5, 7, { color: ORANGE }),
+      label('b', 501, 33, { y: 46 }),
+      label('lone', 503, 7, { color: ORANGE, y: 54 }),
     ]),
   ).toEqual([
-    { key: 'lone', x: 490.5, y: 40, count: 7 },
-    { key: 'b', x: 500, y: 40, count: 33, mark: BLUE },
-    { key: 'g', x: 514.484375, y: 40, count: 54, mark: GREEN },
+    { key: 'g', x: 500, y: 40, count: 54, mark: GREEN },
+    { key: 'b', x: 514.484375, y: 46, count: 33, mark: BLUE },
+    { key: 'lone', x: 503, y: 54, count: 7 },
   ])
 })
 
