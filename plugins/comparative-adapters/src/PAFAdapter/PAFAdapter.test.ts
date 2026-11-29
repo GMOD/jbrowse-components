@@ -71,6 +71,16 @@ test('a pair with no block length to weight means zero, not NaN', () => {
   expect(records[0]!.extra.meanIdentity).toBe(0)
 })
 
+test('a record with no stated identity stays out of its pair mean', () => {
+  const unstated: PAFRecord = {
+    ...makeRecord('q1', 't1', 60, 3000),
+    extra: { blockLen: 3000 },
+  }
+  const records = [makeRecord('q1', 't1', 60, 1000, 900), unstated]
+  getWeightedMeans(records)
+  expect(records.map(r => r.extra.meanIdentity)).toEqual([0.9, 0.9])
+})
+
 function makeAdapter() {
   return new Adapter(
     MyConfigSchema.create({

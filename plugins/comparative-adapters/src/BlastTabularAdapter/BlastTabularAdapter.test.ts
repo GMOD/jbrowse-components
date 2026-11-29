@@ -279,6 +279,22 @@ test('a hit carries its pair mean identity, weighted by alignment length', async
   expect(features.map(f => f.id())).toEqual(['0-q-a', '1-q-a'])
 })
 
+// a zero would paint the worst identity where the table states none
+test('a hit from a run without pident or nident has no identity', async () => {
+  const features = await firstValueFrom(
+    makeTableAdapter(
+      'q1\ts1\t1\t100\t101\t200\t1e-50\n',
+      ['a', 'b'],
+      'qseqid sseqid qstart qend sstart send evalue',
+    )
+      .getFeatures({ refName: 'q1', start: 0, end: 1000, assemblyName: 'a' })
+      .pipe(toArray()),
+  )
+  expect(features.map(f => [f.get('identity'), f.get('meanIdentity')])).toEqual(
+    [[undefined, undefined]],
+  )
+})
+
 test('contig lengths are the qlen and slen columns when the run wrote them', async () => {
   const adapter = makeTableAdapter(
     'q1\ts1\t1\t100\t200\t101\t5000\t9000\n',

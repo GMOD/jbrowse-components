@@ -71,6 +71,20 @@ export interface PAFRecord {
 interface WeightedSum {
   idSum: number
   weightSum: number
+  stated: boolean
+}
+
+/**
+ * A record's identity, or undefined when it states none: a BLAST table run
+ * without `pident` or `nident` has no identity to read, and `pafIdentity`'s
+ * zero would paint it as the worst identity rather than the missing-value grey.
+ */
+export function recordIdentity(extra: PAFRecord['extra']) {
+  return extra.de === undefined &&
+    extra.id === undefined &&
+    extra.numMatches === undefined
+    ? undefined
+    : pafIdentity(extra)
 }
 
 export function getWeightedMeans(records: PAFRecord[]) {
@@ -88,12 +102,17 @@ export function getWeightedMeans(records: PAFRecord[]) {
     const sum = getOrCreate(byTarget, record.tname, () => ({
       idSum: 0,
       weightSum: 0,
+      stated: false,
     }))
-    const len =
-      record.extra.blockLen ??
-      Math.max(record.qend - record.qstart, record.tend - record.tstart)
-    sum.idSum += pafIdentity(record.extra) * len
-    sum.weightSum += len
+    const identity = recordIdentity(record.extra)
+    if (identity !== undefined) {
+      const len =
+        record.extra.blockLen ??
+        Math.max(record.qend - record.qstart, record.tend - record.tstart)
+      sum.idSum += identity * len
+      sum.weightSum += len
+      sum.stated = true
+    }
     sums.push(sum)
   }
 
@@ -101,8 +120,12 @@ export function getWeightedMeans(records: PAFRecord[]) {
   // identity color scale. A pair whose every row states a zero block length
   // has no weights to average, and 0/0 put a NaN on the color ramp.
   for (const [i, record] of records.entries()) {
-    const { idSum, weightSum } = sums[i]!
-    record.extra.meanIdentity = weightSum > 0 ? idSum / weightSum : 0
+    const { idSum, weightSum, stated } = sums[i]!
+    record.extra.meanIdentity = stated
+      ? weightSum > 0
+        ? idSum / weightSum
+        : 0
+      : undefined
   }
 
   return records
@@ -230,7 +253,7 @@ export function makeSyntenyFeature({
     CIGAR,
     cs: orientedCs,
     syntenyId,
-    identity: pafIdentity(extra),
+    identity: recordIdentity(extra),
     numMatches,
     blockLen,
     mate,

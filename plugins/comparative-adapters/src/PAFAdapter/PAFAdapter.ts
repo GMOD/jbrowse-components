@@ -1,4 +1,3 @@
-import { pafIdentity } from '@jbrowse/cigar-utils'
 import { cachedSetup } from '@jbrowse/core/data_adapters/BaseAdapter'
 import { updateStatus } from '@jbrowse/core/util'
 import { openLocation } from '@jbrowse/core/util/io'
@@ -13,6 +12,7 @@ import {
   makeSyntenyFeature,
   orientPafRecord,
   parsePafBuffer,
+  recordIdentity,
 } from './util.ts'
 
 import type { PairwiseAssemblyConfigModel } from '../pairwiseAssemblyFields.ts'
@@ -126,7 +126,7 @@ export abstract class PafRecordsAdapter<
               mateStart,
               mateEnd,
               identity: this.identitySeparatesRecords
-                ? pafIdentity(record.extra)
+                ? recordIdentity(record.extra)
                 : undefined,
             })
           ) {
