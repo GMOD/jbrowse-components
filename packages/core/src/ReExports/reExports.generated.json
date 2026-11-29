@@ -2645,6 +2645,7 @@
         "isElectron",
         "isFeature",
         "isFileHandleLocation",
+        "isFileLocation",
         "isFileSystemAccessSupported",
         "isGeneLikeType",
         "isGzip",
@@ -4382,6 +4383,7 @@
         "isDisplayModel",
         "isEditableJBrowseConfig",
         "isFileHandleLocation",
+        "isFileLocation",
         "isLocalPathLocation",
         "isProblemHost",
         "isRootModelWithInternetAccounts",
@@ -4422,6 +4424,7 @@
         "isAuthNeededException",
         "isBlobLocation",
         "isFileHandleLocation",
+        "isFileLocation",
         "isLocalPathLocation",
         "isUriLocation"
       ],
