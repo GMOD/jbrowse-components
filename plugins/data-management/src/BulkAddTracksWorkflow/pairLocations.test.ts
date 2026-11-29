@@ -200,11 +200,10 @@ test('a csi indexes either a bam or a bgzipped file', () => {
   ).toEqual([{ file: '/x/s.gff.gz', index: '/x/s.gff.csi' }])
 })
 
-// the long form names its data file outright, so it is honored even for a
-// suffix that would not pass the short-form kind check
-test('a long-form index is taken at its word', () => {
+test('a long-form index of a suffix its format does not take is an orphan', () => {
   const result = pairLocations([uri('/x/s.bam'), uri('/x/s.bam.tbi')])
-  expect(names(result)).toEqual([{ file: '/x/s.bam', index: '/x/s.bam.tbi' }])
+  expect(names(result)).toEqual([{ file: '/x/s.bam', index: undefined }])
+  expect(orphans(result)).toEqual(['/x/s.bam.tbi'])
 })
 
 // an extensionless data file has no kind to check against, and its index can

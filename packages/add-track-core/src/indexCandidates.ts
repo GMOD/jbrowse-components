@@ -99,12 +99,12 @@ export function indexCandidateNames(fileName: string): string[] {
   return suffix ? sidecarCandidateNames(fileName, suffix) : []
 }
 
-// The names a selection may hold a data file's index under, best first. More
-// lenient than the names worth probing for, since asking a selection costs
-// nothing: the stripped spelling for every suffix, and any index suffix at all
-// appended to the data file's own name, which names its data file outright.
-// The format's other sidecars (a `.fa.gz`'s `.gzi`) travel with it without
-// being its index.
+// The names a selection may hold a data file's index under, best first, from
+// the index suffixes its format takes. More lenient than the names worth
+// probing for, since asking a selection costs nothing: the stripped spelling
+// for every suffix, and for a file the table has no format for, any index
+// suffix appended to its own name, which names it outright. The format's other
+// sidecars (a `.fa.gz`'s `.gzi`) travel with it without being its index.
 function selectionNames(dataName: string) {
   const spec = matchFormat(fileNameOf(dataName))?.spec
   const suffix = indexSuffixOf(spec)
@@ -119,9 +119,7 @@ function selectionNames(dataName: string) {
     index: [
       ...suffixes.map(s => `${dataName}${s}`),
       ...(stem === dataName ? [] : suffixes.map(s => `${stem}${s}`)),
-      ...indexFileSuffixes
-        .map(s => `${dataName}${s}`)
-        .filter(name => !companions.includes(name)),
+      ...(spec ? [] : indexFileSuffixes.map(s => `${dataName}${s}`)),
     ],
     companions,
   }
