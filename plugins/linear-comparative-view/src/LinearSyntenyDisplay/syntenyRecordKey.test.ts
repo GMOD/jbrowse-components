@@ -76,3 +76,10 @@ test('unnamed records at one locus hide together', () => {
   const twins = packSyntenyFeatureData([a, b, a])
   expect([...featuresMatchingKeys(twins, [key])]).toEqual([0, 2])
 })
+
+test('keys sharing a start each find their own record', () => {
+  const longer = { ...a, end: 250 }
+  const data = packSyntenyFeatureData([a, b, longer])
+  const keys = [keyOf([a], 0), keyOf([longer], 0)]
+  expect([...featuresMatchingKeys(data, keys)]).toEqual([0, 2])
+})

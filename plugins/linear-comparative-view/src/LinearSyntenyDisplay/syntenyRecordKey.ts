@@ -71,7 +71,8 @@ function sidesMatch(
 /**
  * The features in `data` that any key names, read either way round: a level
  * whose rows are reversed fetches from the other assembly, and the record then
- * arrives with its two sides swapped.
+ * arrives with its two sides swapped. Each side's test is filed under the start
+ * it expects, so a feature runs only the tests its own start could pass.
  */
 export function featuresMatchingKeys(
   data: SyntenyFeatureLanes | undefined,
@@ -79,12 +80,26 @@ export function featuresMatchingKeys(
 ) {
   const out = new Set<number>()
   if (data && keys.length > 0) {
-    const tests = keys.flatMap(k => [
-      sidesMatch(data, k, k.mate, k.strand),
-      sidesMatch(data, k.mate, k, k.strand),
-    ])
+    const testsByStart = new Map<number, ((f: number) => boolean)[]>()
+    const file = (
+      here: SyntenyRecordSide,
+      there: SyntenyRecordSide,
+      strand: number,
+    ) => {
+      const test = sidesMatch(data, here, there, strand)
+      const tests = testsByStart.get(here.start)
+      if (tests) {
+        tests.push(test)
+      } else {
+        testsByStart.set(here.start, [test])
+      }
+    }
+    for (const k of keys) {
+      file(k, k.mate, k.strand)
+      file(k.mate, k, k.strand)
+    }
     for (let f = 0; f < data.starts.length; f++) {
-      if (tests.some(test => test(f))) {
+      if (testsByStart.get(data.starts[f]!)?.some(test => test(f))) {
         out.add(f)
       }
     }
