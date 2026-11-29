@@ -155,8 +155,12 @@ export function sequenceAssembly(
     trackId = 'refseq',
   }: { aliases?: string; cytobands?: string; trackId?: string } = {},
 ): Assembly {
+  const base = fileNameOf(file)
   return {
-    name: stemFor(fileNameOf(file), 'ChromSizesAdapter') ?? fileNameOf(file),
+    name:
+      adapter.type === 'ChromSizesAdapter'
+        ? (stemFor(base, adapter.type) ?? base)
+        : base,
     sequence: { type: SEQUENCE_TRACK, trackId, adapter },
     ...(aliases
       ? {

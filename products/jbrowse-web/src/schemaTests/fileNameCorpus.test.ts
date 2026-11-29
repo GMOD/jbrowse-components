@@ -20,6 +20,7 @@ import { classifyFilename } from '@jbrowse/core/util/assemblyConfigUtils'
 import { expandLooseSearchIndex } from '@jbrowse/core/util/expandLooseSearchIndex'
 import { getFileName } from '@jbrowse/core/util/tracks'
 
+import { sequenceAssembly } from '../../../../packages/launch-args/src/fileInput.ts'
 import { isTabixLocation } from '../../../../plugins/gwas/src/GWASAddTrackComponent/ldAdapterConfig.ts'
 import { detectFileType } from '../../../../plugins/spreadsheet-view/src/SpreadsheetView/ImportWizard.ts'
 import { densityFormat } from '../../../jbrowse-cli/src/commands/make-density/density-generator.ts'
@@ -298,15 +299,7 @@ const predicates: Record<string, Predicate> = {
   },
   'launch-args assembly name': {
     old: file => fileNameOf(file).replace(/\.(chrom\.)?sizes$/i, ''),
-    now: file =>
-      stemFor(fileNameOf(file), 'ChromSizesAdapter') ?? fileNameOf(file),
-    intended: [
-      {
-        reason:
-          'a bare `.sizes` is no convention the table reads as a genome, so no stem comes off it',
-        when: name => /(?<!\.chrom)\.sizes$/i.test(name),
-      },
-    ],
+    now: file => sequenceAssembly({ type: 'ChromSizesAdapter' }, file).name,
   },
   'text indexer gunzip': {
     old: location => /\.b?gz$/i.test(urlPath(location)),

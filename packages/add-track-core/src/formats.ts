@@ -372,13 +372,15 @@ export const formats: FormatEntry[] = [
     // the pattern `jbrowse add-assembly` has always inferred `--type
     // chromSizes` from, so a file that names a genome on the command line names
     // one in a config. The bare `.sizes` below stays refused: it is nobody's
-    // convention, and a genome with no sequence is too easy to reach by accident
+    // convention, and a genome with no sequence is too easy to reach by
+    // accident, though `--chromSizes a.sizes` names one on purpose
     regex: /\.chrom\.sizes$/i,
     spec: {
       kind: 'single',
       adapterType: 'ChromSizesAdapter',
       locField: 'chromSizesLocation',
     },
+    alsoReads: /\.sizes$/i,
   },
   { regex: /\.sizes$/i, spec: { kind: 'unsupported' } },
   {
@@ -576,17 +578,21 @@ function stemOf(entry: FormatEntry, fileName: string) {
 }
 
 /**
- * `fileName` without the extension that makes the table read it with
- * `adapterType` (`sample.bw` → `sample`), or undefined for a name the table
- * reads otherwise.
+ * `fileName` without the extension an `adapterType` entry of the table reads
+ * (`sample.bw` → `sample`), its `alsoReads` included (`a.sizes` → `a` for
+ * `ChromSizesAdapter`), or undefined for a name no such entry reads.
  */
 export function stemFor(fileName: string, adapterType: string) {
-  const entry = matchFormat(fileName)
-  return entry &&
-    'adapterType' in entry.spec &&
-    entry.spec.adapterType === adapterType
-    ? stemOf(entry, fileName)
-    : undefined
+  const entries = formats.filter(
+    f => 'adapterType' in f.spec && f.spec.adapterType === adapterType,
+  )
+  const byName = entries.find(f => f.regex && matchesRegex(fileName, f.regex))
+  const alsoReads = entries.find(f => f.alsoReads?.test(fileName))?.alsoReads
+  return byName
+    ? stemOf(byName, fileName)
+    : alsoReads
+      ? fileName.replace(alsoReads, '')
+      : undefined
 }
 
 /**

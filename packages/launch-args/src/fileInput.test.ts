@@ -326,6 +326,14 @@ describe('genomeAssembly', () => {
     ).toMatchObject({ adapter: { type: 'ChromSizesAdapter' } })
   })
 
+  test('--chromSizes names its assembly without the `.sizes` the flag reads', () => {
+    expect(genomeAssembly('chromSizes', ['a.sizes']).assembly.name).toBe('a')
+    expect(
+      genomeAssembly('chromSizes', ['x/hs1.chrom.sizes']).assembly.name,
+    ).toBe('hs1')
+    expect(genomeAssembly('fasta', ['ref.fa']).assembly.name).toBe('ref.fa')
+  })
+
   test('a file that is not a genome says so', () => {
     expect(() => genomeAssembly('fasta', ['reads.bam'])).toThrow(/not a genome/)
   })
