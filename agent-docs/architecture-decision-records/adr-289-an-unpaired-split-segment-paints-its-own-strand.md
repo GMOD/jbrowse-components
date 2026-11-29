@@ -1,9 +1,9 @@
 ---
 status: Accepted
 summary:
-  "In the alignments linked view under `insertSizeAndOrientation`, an unpaired
-  split segment paints its own mapping strand, light red forward and blue
-  reverse, not its strand against the molecule's frame. The frame consensus,
+  "In the linked view under `insertSizeAndOrientation`, an unpaired split
+  segment paints its own strand, light red forward and blue reverse, not its
+  strand against the molecule's frame. The frame consensus,
   `CHAIN_FRAME_REV` and `framesUnpairedChainStrand` go, and the levels
   `unpairedSplitInverted`/`unpairedSplitSameStrand` become
   `unpairedSplitReverse`/`unpairedSplitForward` in the same places"

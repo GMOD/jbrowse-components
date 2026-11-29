@@ -1,11 +1,10 @@
 ---
 name: linked-view-foldbacks
 description:
-  "Long-read SVs drawn straight from a BAM (kero-browse's STK11 'read rotation',
-  COLO829 foldback, a twenty-example panel): band names and own-strand piece
-  colours are landed; two rows for a foldback is mid fix round and the aggregate-arc count labels
-  rework awaits its review; both were stopped for tokens, with commits and
-  what is left."
+  "Long-read SVs drawn straight from a BAM (kero-browse's STK11 molecule, a
+  twenty-example panel): band names and own-strand piece colours landed; two
+  rows for a foldback and the aggregate-arc count labels are each in a review
+  round, with commits and what is left."
 ---
 
 # Long-read SVs in the alignments track
