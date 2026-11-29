@@ -113,9 +113,7 @@ jb2export --genome GCA_964188535.1 --loc <contig>:1-100000 --out out.svg
 
 Every track in the hosted config can be shown by its trackId with `--track`,
 which is repeatable and accepts the same display modifiers as the track-type
-flags (see [Track modifiers](#track-modifiers)). `name:` and `index:` set up a
-track opened from a file, so on `--track` they print a warning and change
-nothing:
+flags (see [Track modifiers](#track-modifiers)):
 
 <!-- jb2export: hub_tracks -->
 
@@ -661,11 +659,11 @@ actually there, opened as the type it is:
 
 <!-- INJECT_INDEX_SPELLINGS START: auto-filled from indexSpellings in packages/add-track-core/src/indexCandidates.ts by website/scripts/generate-img-doc.ts -->
 
-| Spelling                                  | Written by                                                     |
-| ----------------------------------------- | -------------------------------------------------------------- |
-| `<file>.tbi`, `<file>.bai`, `<file>.crai` | samtools, tabix                                                |
-| `<file>.csi`                              | htslib, for a reference over 512 Mb and on request at any size |
-| `reads.bai` beside `reads.bam`            | Picard, GATK                                                   |
+| Spelling                                                | Written by                                                     |
+| ------------------------------------------------------- | -------------------------------------------------------------- |
+| `<file>.tbi`, `<file>.bai`, `<file>.crai`, `<file>.fai` | samtools, tabix                                                |
+| `<file>.csi`                                            | htslib, for a reference over 512 Mb and on request at any size |
+| `reads.bai` beside `reads.bam`                          | Picard, GATK                                                   |
 
 <!-- INJECT_INDEX_SPELLINGS END -->
 
@@ -1257,9 +1255,7 @@ jb2export --config https://jbrowse.org/demos/circular_synteny/config.json \
 
 A config.json can be specified with extra tracks supplied outside the config
 e.g. with `--bam`. Files referenced in the config can be remote (`uri`) or local
-(`localPath`). A file named like one of the config's trackIds still opens as the
-file, here and in JBrowse Desktop, since its track takes an id the config leaves
-free.
+(`localPath`).
 
 ```bash
 jb2export --config data/config.json \

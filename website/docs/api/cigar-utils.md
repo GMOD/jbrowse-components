@@ -140,7 +140,7 @@ function flipCoarseCigar(s: string): string
 
 ## getLength
 
-Length of the read sequence (sum of all ops except D/N).
+Length of the read sequence (sum of all ops except D/N/P).
 
 ```ts
 import { getLength } from '@jbrowse/cigar-utils'

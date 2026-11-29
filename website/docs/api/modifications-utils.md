@@ -65,7 +65,7 @@ probabilities scaled to 0..1.
 ```ts
 import { getModProbabilities } from '@jbrowse/modifications-utils'
 
-function getModProbabilities(feature: Feature): number[] | undefined
+function getModProbabilities(feature: TaggedFeature): number[] | undefined
 ```
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/modifications-utils/src/getModProbabilities.ts)
@@ -85,7 +85,9 @@ still wants `getModProbabilities`.
 ```ts
 import { getModProbabilityBytes } from '@jbrowse/modifications-utils'
 
-function getModProbabilityBytes(feature: Feature): ArrayLike<number> | undefined
+function getModProbabilityBytes(
+  feature: TaggedFeature,
+): ArrayLike<number> | undefined
 ```
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/modifications-utils/src/getModProbabilities.ts)
@@ -100,7 +102,7 @@ position MM would place is wrong.
 ```ts
 import { getModTag } from '@jbrowse/modifications-utils'
 
-function getModTag(feature: Feature): string | undefined
+function getModTag(feature: TaggedFeature): string | undefined
 ```
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/modifications-utils/src/getModTag.ts)
@@ -132,7 +134,7 @@ has one (BAM) and the full tags object otherwise (CRAM/synteny).
 ```ts
 import { getTag } from '@jbrowse/modifications-utils'
 
-function getTag(feature: Feature, tag: string): unknown
+function getTag(feature: TaggedFeature, tag: string): unknown
 ```
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/modifications-utils/src/getTagAlt.ts)
@@ -152,7 +154,7 @@ than the CIGAR/SEQ/MD reads the pileup actually uses.
 ```ts
 import { getTagAlt } from '@jbrowse/modifications-utils'
 
-function getTagAlt(feature: Feature, tag: string, alt: string): unknown
+function getTagAlt(feature: TaggedFeature, tag: string, alt: string): unknown
 ```
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/modifications-utils/src/getTagAlt.ts)

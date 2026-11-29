@@ -651,11 +651,11 @@ actually there, opened as the type it is:
 
 <!-- INJECT_INDEX_SPELLINGS START: auto-filled from indexSpellings in packages/add-track-core/src/indexCandidates.ts by website/scripts/generate-img-doc.ts -->
 
-| Spelling                                  | Written by                                                     |
-| ----------------------------------------- | -------------------------------------------------------------- |
-| `<file>.tbi`, `<file>.bai`, `<file>.crai` | samtools, tabix                                                |
-| `<file>.csi`                              | htslib, for a reference over 512 Mb and on request at any size |
-| `reads.bai` beside `reads.bam`            | Picard, GATK                                                   |
+| Spelling                                                | Written by                                                     |
+| ------------------------------------------------------- | -------------------------------------------------------------- |
+| `<file>.tbi`, `<file>.bai`, `<file>.crai`, `<file>.fai` | samtools, tabix                                                |
+| `<file>.csi`                                            | htslib, for a reference over 512 Mb and on request at any size |
+| `reads.bai` beside `reads.bam`                          | Picard, GATK                                                   |
 
 <!-- INJECT_INDEX_SPELLINGS END -->
 

@@ -3429,6 +3429,7 @@
         "getGeneticCode",
         "ncbiGeneticCodes",
         "parseTranslExcept",
+        "parseTranslExceptSites",
         "parseTranslTable",
         "relativizeTranslExcept"
       ],
@@ -3518,6 +3519,7 @@
         "indexCandidateNames",
         "indexSpellings",
         "pairIndexFiles",
+        "pairSelection",
         "siblingLocation"
       ],
       "worker": "real"
