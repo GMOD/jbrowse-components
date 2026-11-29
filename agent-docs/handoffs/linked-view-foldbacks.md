@@ -149,30 +149,17 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
 
 ## Leftover worktrees and branches
 
-The removal guard refuses a worktree whose commits landed by cherry-pick, so
-these stay until someone clears them by hand.
+The agent worktrees were cleared on 2026-11-29; their branches remain. Still
+standing:
 
-- From 2026-11-28: `agent-a99e52b52eb2f64a8` (band rename),
-  `agent-a7d560d3c71505c14` (first count-label layout and the declined
-  `arcdodge-class-offset`), `agent-a6bfe7401e5b098e1` (own strand), the
-  `band-names` spike, the `sv-combined` picture branch, and the earlier
-  prototypes `agent-acad3c8820d6fa730`, `agent-a5efb71446e512276`,
-  `agent-a853172b43b1339f7`, `agent-a947742b0696d93b6`.
-- From 2026-11-29, all superseded or landed: `agent-a684a646cd05ab8ec` and
-  `agent-a96f8b4fc38535efc` (two rows, earlier rounds),
-  `agent-a5360d789777ad853`, `agent-ad59959130804f757` and
-  `agent-a1dfeff38b9f541db` (count labels), `agent-aa8f44a649b845772` (SA
-  tag), and the reviewers' detached worktrees `agent-ac4a7eb5009c6f9fd`,
-  `agent-a534ad6977eff6af3`, `agent-a48bc154bc56aabfe`,
-  `agent-a7cba23b9472d5715`, `agent-afcf60b7af4a3a7bb` and
-  `agent-a70bcae358fbcce42` (the last holds untracked `zzprobe-*` files).
-- From round 6: `agent-aefe573713defd8ed` (derived colour, landed by
-  cherry-pick), `agent-af767be242c748efc` on `spike-fold-forward-on-top`
-  (declined), and `spike-fold-strand-blocks` (landed by cherry-pick).
-- Outside the repo: `~/src/jbrowse-components-cifix` (an installed worktree
-  used as `JBROWSE_COMPONENTS` for the ggjbrowse check, detached at
-  `2c1cbc2929`) and `~/src/ggjbrowse-canary` (ggjbrowse branch `engine-check`,
-  pushed as ggjbrowse main `d35c224`, which carries that engine).
+- `~/src/jbrowse-components-band-names` (the `band-names` spike) and
+  `~/src/jbrowse-components-sv-combined` (the `sv-combined` picture branch),
+  both with commits main lacks.
+- `~/src/ggjbrowse-canary` (ggjbrowse branch `engine-check`, pushed as
+  ggjbrowse main `d35c224`). The installed engine it checked against,
+  `~/src/jbrowse-components-cifix` at `2c1cbc2929`, is removed;
+  `git worktree add --detach ~/src/jbrowse-components-cifix 2c1cbc2929` and
+  `pnpm install` there bring it back.
 
 ## Captures
 
