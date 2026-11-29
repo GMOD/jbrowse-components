@@ -1389,6 +1389,17 @@ describe('stacked sub-rows for overlapping split segments', () => {
     expect(maxY).toBe(3)
   })
 
+  test('a stacked chain packs into the gap between two chains on its rows', () => {
+    const { readYs, maxY } = layout(
+      chainWithReads(foldback, [
+        { name: 'left', minStart: 1_200_000, maxEnd: 1_205_000 },
+        { name: 'right', minStart: 1_240_000, maxEnd: 1_250_000 },
+      ]),
+    )
+    expect([...readYs]).toEqual([0, 1, 0, 0, 0])
+    expect(maxY).toBe(2)
+  })
+
   test('a many-pass read takes two rows, one per strand, each under its overlap tint', () => {
     const passes = Array.from({ length: 12 }, (_, k): Piece => [
       5000,
@@ -1515,6 +1526,19 @@ describe('stacked sub-rows for overlapping split segments', () => {
         ],
       )
       expect([...left!.values(), ...right!.values()]).toEqual([0, 0])
+    })
+
+    test('a copy in a region holding none of its supplementaries sits on its other copy row', () => {
+      const primary: Piece = [1000, 3000, 0, PRIMARY, 1]
+      const [left, right] = layoutRegions(
+        [[primary], [primary, [1600, 2900, 1000, SUPP, -1]]],
+        [
+          { refName: 'chr3', start: 0, end: 1500 },
+          { refName: 'chr3', start: 1500, end: 5000 },
+        ],
+      )
+      expect(new Set(right!.values()).size).toBe(2)
+      expect(left!.get(keyOf(primary))).toBe(right!.get(keyOf(primary)))
     })
   })
 })
