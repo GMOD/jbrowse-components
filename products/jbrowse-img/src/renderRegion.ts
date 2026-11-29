@@ -11,6 +11,7 @@ import { whenViewSettled } from '@jbrowse/core/util/whenViewSettled'
 import {
   buildComparative,
   comparativeRole,
+  configTrackModifiers,
   hasComparativeArgs,
   resolveTrackId,
   trackType,
@@ -381,15 +382,21 @@ function resolvedShowTracks(
   data: Config,
 ): OpenTrack[] {
   const candidates = trackCandidates(data)
-  return (showTracks ?? []).map(([, [trackInput, ...opts]]) => {
+  return (showTracks ?? []).map(([, [trackInput, ...mods]]) => {
     if (!trackInput) {
       throw new Error(
         '--track requires a trackId (list them with "jb2export list <genome>")',
       )
     }
+    const { modifiers, ignored } = configTrackModifiers(mods)
+    if (ignored.length > 0) {
+      console.warn(
+        `Warning: ${ignored.join(', ')} on --track "${trackInput}" has no effect; it sets up a track opened from a file`,
+      )
+    }
     return {
       trackId: resolveTrackId(candidates, trackInput, data.assembly.name),
-      opts,
+      opts: modifiers,
     }
   })
 }

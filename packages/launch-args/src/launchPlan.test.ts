@@ -94,6 +94,28 @@ test('a value a single-value flag cannot use is reported, not dropped', () => {
   ])
 })
 
+test("a config track's name: and index: are reported, the rest applied", () => {
+  const p = launchPlan(
+    parseArgv([
+      '--genome',
+      'hg38',
+      '--track',
+      'genes',
+      'name:My genes',
+      'height:80',
+      'index:g.tbi',
+    ]),
+    '/work',
+  )
+  expect(p.unapplied).toEqual([
+    '--track genes name:My genes',
+    '--track genes index:g.tbi',
+  ])
+  expect(p.type === 'LinearGenomeView' && p.show).toEqual([
+    { trackId: 'genes', modifiers: ['height:80'] },
+  ])
+})
+
 test('--loc takes every region after it', () => {
   const p = plan('--genome hg38 --loc chr1:1-100 chr2:5-9')
   expect(p.loc).toBe('chr1:1-100 chr2:5-9')

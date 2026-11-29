@@ -10,6 +10,7 @@ export {
   type Assembly,
   type Track,
   type TrackFlag,
+  configTrackModifiers,
   fileAdapter,
   fileTrack,
   genomeAssembly,

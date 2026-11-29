@@ -401,3 +401,17 @@ describe('a mark declared in paths', () => {
     expect(svg).toContain('<svg')
   }, 60000)
 })
+
+// `name:` and `index:` set up a track opened from a file; a config's own track
+// has neither to set, so the run says so, as Desktop lists them unapplied
+test("name: and index: on a config's track are reported and draw the same", async () => {
+  const config = configWith(basic)
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined)
+  const renamed = await exportTrack(config, ['name:Renamed', 'index:g.tbi'])
+  const warnings = warn.mock.calls.map(([line]) => `${line}`)
+  warn.mockRestore()
+  expect(warnings).toContainEqual(
+    expect.stringContaining('name:Renamed, index:g.tbi on --track "genes"'),
+  )
+  expect(renamed).toBe(await exportTrack(config))
+}, 60000)

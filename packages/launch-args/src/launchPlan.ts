@@ -9,6 +9,7 @@ import {
 } from './comparative.ts'
 import { checkModifiers } from './displaySettings.ts'
 import {
+  configTrackModifiers,
   fileTrack,
   genomeAssembly,
   genomeFlags,
@@ -319,7 +320,9 @@ function linearPlan(
       if (!first) {
         throw new Error('--track requires a trackId')
       }
-      show.push(showTrack(first, mods))
+      const { modifiers, ignored } = configTrackModifiers(mods)
+      show.push(showTrack(first, modifiers))
+      unapplied.push(...ignored.map(mod => `--track ${first} ${mod}`))
     } else if (opensTrack(key)) {
       const track = fileTrack(key, entry[1], assemblyName)
       track.trackId = uniqueId(used, track.trackId)

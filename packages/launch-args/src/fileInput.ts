@@ -223,6 +223,22 @@ export function genomeAssembly(
   }
 }
 
+const FILE_TRACK_MODIFIERS = new Set(['name', 'index'])
+
+/**
+ * A `--track`'s modifiers split into the ones its display takes and the ones
+ * only a file's track takes (`name:`, `index:`), which reach nothing on a
+ * track the config already holds.
+ */
+export function configTrackModifiers(mods: string[]) {
+  const fileOnly = (mod: string) =>
+    FILE_TRACK_MODIFIERS.has(splitModifier(mod)?.[0] ?? '')
+  return {
+    modifiers: mods.filter(mod => !fileOnly(mod)),
+    ignored: mods.filter(fileOnly),
+  }
+}
+
 /**
  * A track for one file argument, labelled by `name:` or the file's basename.
  * Without `assemblyName` it names no assembly, for a caller that learns the
