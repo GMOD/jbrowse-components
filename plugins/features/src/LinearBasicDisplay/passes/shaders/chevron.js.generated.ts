@@ -13,6 +13,10 @@ function _min(a: number, b: number) {
   return b < a || Number.isNaN(a) ? b : a
 }
 
+function _u32(x: number) {
+  return Math.min(Math.max(x, 0), 0xffffffff) >>> 0
+}
+
 export function chevronHalfHeightPx(boxHeightPx: number): number {
   let half = (_min(4.0, (boxHeightPx - 1.0)) * 0.5)
   let _t0: number
@@ -35,7 +39,7 @@ export function chevronPhaseBp(startBp: number, gridBp: number): number {
   if ((gridBp >= 4.294967296e+09)) {
     return (gridBp - (startBp))
   }
-  let grid = (((gridBp + 0.5)) >>> 0)
+  let grid = _u32((gridBp + 0.5))
   let rem = ((startBp & ((grid - 1) >>> 0)) >>> 0)
   let _t0: number
   if ((rem == 0)) {

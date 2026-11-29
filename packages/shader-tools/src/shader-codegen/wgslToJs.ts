@@ -783,6 +783,18 @@ const HELPERS: Record<string, string> = {
     '  return a * (1 - t) + b * t',
     '}',
   ].join('\n'),
+  // WGSL truncates a float toward zero and clamps it into the integer range;
+  // a bare `| 0` or `>>> 0` wraps it instead.
+  _u32: [
+    'function _u32(x: number) {',
+    '  return Math.min(Math.max(x, 0), 0xffffffff) >>> 0',
+    '}',
+  ].join('\n'),
+  _i32: [
+    'function _i32(x: number) {',
+    '  return Math.min(Math.max(x, -0x80000000), 0x7fffffff) | 0',
+    '}',
+  ].join('\n'),
   _step: [
     'function _step(edge: number, x: number) {',
     '  return x < edge ? 0 : 1',
@@ -1247,7 +1259,8 @@ class Emitter {
     }
     const a = e.args.map(x => this.expr(x))
     // Scalar constructors. `f32(x)` is identity on a JS number; the integer
-    // ones truncate the way the shader does. A literal argument folds away.
+    // ones truncate and clamp a float the way the shader does. A literal
+    // argument folds away.
     if (name === 'f32' || name === 'i32' || name === 'u32') {
       const folded = this.foldConstructor(name, e.args[0])
       if (folded !== undefined) {
@@ -1257,11 +1270,12 @@ class Emitter {
     if (name === 'f32') {
       return `(${a[0]})`
     }
-    if (name === 'i32') {
-      return `((${a[0]}) | 0)`
-    }
-    if (name === 'u32') {
-      return `((${a[0]}) >>> 0)`
+    if (name === 'i32' || name === 'u32') {
+      if (this.typeOf(e.args[0]!) === 'f32') {
+        this.usedHelpers.add(`_${name}`)
+        return `_${name}(${a[0]})`
+      }
+      return name === 'i32' ? `((${a[0]}) | 0)` : `((${a[0]}) >>> 0)`
     }
     if (name === 'bool') {
       return `Boolean(${a[0]})`

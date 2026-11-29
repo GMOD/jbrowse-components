@@ -478,6 +478,36 @@ describe('integer wraparound', () => {
   })
 })
 
+describe('a float converted to an integer', () => {
+  test('u32 clamps to the unsigned range instead of wrapping', () => {
+    const f = evaluate(
+      emit(`fn f_0( x_0 : f32) -> u32 { return u32(x_0); }`, ['f']),
+      'f',
+    )
+    expect(f(-2)).toBe(0)
+    expect(f(5e9)).toBe(4294967295)
+    expect(f(7.9)).toBe(7)
+    expect(f(Number.NaN)).toBe(0)
+  })
+
+  test('i32 truncates toward zero and clamps to the signed range', () => {
+    const g = evaluate(
+      emit(`fn g_0( x_0 : f32) -> i32 { return i32(x_0); }`, ['g']),
+      'g',
+    )
+    expect(g(3e9)).toBe(2147483647)
+    expect(g(-3e9)).toBe(-2147483648)
+    expect(g(-7.9)).toBe(-7)
+    expect(g(Number.NaN)).toBe(0)
+  })
+
+  test('an integer argument still wraps, as WGSL does', () => {
+    const out = emit(`fn h_0( x_0 : i32) -> u32 { return u32(x_0); }`, ['h'])
+    expect(out).not.toContain('_u32')
+    expect(evaluate(out, 'h')(-1)).toBe(4294967295)
+  })
+})
+
 test('slangc’s scratch locals are renumbered per function', () => {
   // Their numbering comes from a counter slangc keeps across the whole module,
   // so an unrelated edit renumbers them in every twin lifted from it and the

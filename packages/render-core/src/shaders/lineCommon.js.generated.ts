@@ -5,6 +5,10 @@
 // Scalar twins of lineCommon.slang, transliterated from slangc's WGSL so
 // the Canvas2D and SVG paths run the shader's own math. See adr-051.
 
+function _i32(x: number) {
+  return Math.min(Math.max(x, -0x80000000), 0x7fffffff) | 0
+}
+
 function _max(a: number, b: number) {
   return b > a || Number.isNaN(a) ? b : a
 }
@@ -39,11 +43,11 @@ function log1pf(x: number): number {
 }
 
 function symlogTransform(x: number, c: number): number {
-  return ((((Math.sign(x)) | 0)) * log1pf(Math.abs((x / c))))
+  return ((_i32(Math.sign(x))) * log1pf(Math.abs((x / c))))
 }
 
 function symlogInverse(y: number, c: number): number {
-  return (((((Math.sign(y)) | 0)) * c) * (Math.exp(Math.abs(y)) - 1.0))
+  return (((_i32(Math.sign(y))) * c) * (Math.exp(Math.abs(y)) - 1.0))
 }
 
 function denormalizeScore(t_0: number, domainMin_0: number, domainMax_0: number, scaleType_0: number, symlogConstant_0: number): number {

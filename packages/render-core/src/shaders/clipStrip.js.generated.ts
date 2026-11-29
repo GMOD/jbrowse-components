@@ -5,6 +5,10 @@
 // Scalar twins of clipStrip.slang, transliterated from slangc's WGSL so
 // the Canvas2D and SVG paths run the shader's own math. See adr-051.
 
+function _i32(x: number) {
+  return Math.min(Math.max(x, -0x80000000), 0x7fffffff) | 0
+}
+
 function clipTolerance(domainMin: number, domainMax: number): number {
   return ((domainMax - domainMin) * 0.00000999999974738)
 }
@@ -24,7 +28,7 @@ export function clipSide(value: number, domainMin: number, domainMax: number, sc
     _t0 = false
   }
   if (_t0) {
-    return ((-1) | 0)
+    return _i32(-1)
   }
   return 0
 }
