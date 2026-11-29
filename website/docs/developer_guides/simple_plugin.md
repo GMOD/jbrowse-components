@@ -54,7 +54,8 @@ README's "Renaming the plugin" section lists:
 - the bundle's global and output file: `globalName` and `outfile` in
   `esbuild.mjs`, or the output `name` and file names in `rollup.config.mjs`
 - the plugin's `name` and `url` in `config.json`, where `name` is the global
-  minus its `JBrowsePlugin` prefix (`Template` for `JBrowsePluginTemplate`)
+  minus its `JBrowsePlugin` prefix (`Template` for the template's global,
+  JBrowsePluginTemplate)
 
 The rest you implement as needed:
 

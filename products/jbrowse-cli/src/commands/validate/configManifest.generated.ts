@@ -4884,7 +4884,7 @@ export const configManifest: ConfigManifest = {
         "id",
         "type",
         "configuration",
-        "hiddenFeatureIds"
+        "hiddenFeatureKeys"
       ]
     },
     "LGVSyntenyDisplay": {

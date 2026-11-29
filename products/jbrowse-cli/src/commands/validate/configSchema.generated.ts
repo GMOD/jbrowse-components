@@ -25945,11 +25945,9 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "LinearSyntenyDisplayState": {
       "type": "object",
       "properties": {
-        "hiddenFeatureIds": {
+        "hiddenFeatureKeys": {
           "type": "array",
-          "items": {
-            "type": "string"
-          }
+          "items": {}
         },
         "heightPreConfig": {
           "deprecated": true,
