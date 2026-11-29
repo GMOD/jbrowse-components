@@ -7605,7 +7605,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         },
         "height": {
           "description": "height in pixels of the strip the arcs draw in above or below the coverage band.",
-          "default": 40,
+          "default": 60,
           "if": {
             "type": "null"
           },
@@ -7614,8 +7614,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "placement": {
-          "description": "where the arcs sit against the coverage band: overlay on its histogram, above in a strip of their own over it, below in a strip under it, or auto, which sends a junction below where it would cross another. With coverage hidden there is nothing to overlay: overlay and auto draw every arc hanging in the strip below, and above keeps its strip, arcs rising.",
-          "default": "overlay",
+          "description": "where the arcs sit against the coverage band: above in a strip of their own over it (the default), overlay on its histogram, below in a strip under it, or auto, which sends a junction below where it would cross another. With coverage hidden there is nothing to overlay: overlay and auto draw every arc hanging in the strip below, and above keeps its strip, arcs rising.",
+          "default": "above",
           "if": {
             "type": "null"
           },
