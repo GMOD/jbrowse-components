@@ -27,10 +27,9 @@ const SessionTriaged = observer(function SessionTriaged({
           ? loader.acceptTriagedSession(sessionTriaged.snap)
           : loader.applyTriagedConfig(sessionTriaged.snap))
       }}
-      onCancel={() => {
-        if (origin === 'session') {
-          loader.setSessionSource({ type: 'default' })
-          loader.setSessionTriaged(undefined)
+      onCancel={async () => {
+        if (sessionTriaged.origin === 'session') {
+          await loader.declineTriagedSession(sessionTriaged.snap, reason)
         } else {
           // factoryReset() navigates the page away, so there's nothing to clear
           factoryReset()

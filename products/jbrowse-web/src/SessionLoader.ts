@@ -577,7 +577,10 @@ const SessionLoader = types
         const unvetted = sessionPlugins.filter(
           d => !loadsFromAnyOf(d, self.previouslyLoadedPlugins),
         )
-        if (userAcceptedConfirmation || (await arePluginsTrusted(unvetted))) {
+        if (
+          userAcceptedConfirmation ||
+          (await arePluginsTrusted(unvetted).catch(() => false))
+        ) {
           const { records, failures } = await loadPluginRecords(sessionPlugins)
           self.addPluginLoadFailures(failures)
           self.setSessionPlugins(records)
@@ -848,6 +851,28 @@ const SessionLoader = types
     async acceptTriagedSession(snap: SessionSnap) {
       self.setSessionTriaged(undefined)
       await self.loadSession(snap, true)
+    },
+    /**
+     * #action
+     * Declining a link's plugins opens the default session. Declining during a
+     * plugin reload, where the session is the user's own live one, keeps it
+     * and drops only the declined plugins.
+     */
+    async declineTriagedSession(
+      snap: SessionSnap,
+      declined: PluginDefinition[],
+    ) {
+      self.setSessionTriaged(undefined)
+      if (self.sessionSource?.type === 'snapshot') {
+        await self.loadSession({
+          ...snap,
+          sessionPlugins: snap.sessionPlugins?.filter(
+            d => !declined.includes(d),
+          ),
+        })
+      } else {
+        self.setSessionSource({ type: 'default' })
+      }
     },
     /**
      * #action

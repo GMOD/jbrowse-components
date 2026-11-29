@@ -74,6 +74,9 @@ rebuild would skip the list anyway.
 a url the replaced app loaded (`previouslyLoadedPlugins`). Being in the live session is
 not being vetted: the dedupe drops an entry a config or permanent plugin shadows without
 vetting it, and a session opened in-app brings entries nothing has loaded.
+Cancelling that prompt keeps the live session and drops the declined entries, where
+cancelling a link's prompt opens the default session. A plugin store that cannot be
+reached becomes the prompt, not an error that costs the session.
 
 **`adminMode` answers where a new install goes (`newPluginHome`), not where an existing
 one is**, and the two disagree when an admin opens a shared or hub session carrying its

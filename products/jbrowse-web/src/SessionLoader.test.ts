@@ -779,6 +779,57 @@ describe('SessionLoader', () => {
         })
         expect(next.sessionPlugins).toBeUndefined()
       })
+
+      it('keeps the live session, without the declined plugin, when the reload prompt is cancelled', async () => {
+        jest.mocked(checkPlugins).mockResolvedValue(false)
+        const loaded = { name: 'Loaded', url: 'https://example.com/loaded.js' }
+        const prev = SessionLoader.create({ initialTimestamp: Date.now() })
+        prev.setRuntimePlugins([])
+        prev.setSessionPlugins([{ plugin: TestPlugin, definition: loaded }])
+
+        const next = reloadWith(prev, [loaded, custom])
+        await settled(next)
+        const triaged = next.sessionTriaged
+        expect(triaged).toMatchObject({ origin: 'session', reason: [custom] })
+        if (triaged?.origin === 'session') {
+          await next.declineTriagedSession(triaged.snap, triaged.reason)
+        }
+
+        expect(next.sessionTriaged).toBeUndefined()
+        expect(next.sessionSource).toMatchObject({
+          type: 'snapshot',
+          snapshot: { id: 'restored-id', sessionPlugins: [loaded] },
+        })
+        expect(jest.mocked(loadPluginRecords).mock.calls.at(-1)?.[0]).toEqual([
+          loaded,
+        ])
+      })
+
+      it('opens the default session when a link\'s plugins are declined', async () => {
+        const loader = SessionLoader.create({ initialTimestamp: Date.now() })
+        await loader.declineTriagedSession(
+          { id: 'shared', sessionPlugins: [custom] },
+          [custom],
+        )
+
+        expect(loader.sessionSource).toEqual({ type: 'default' })
+      })
+
+      it('asks about a plugin it cannot check while the plugin store is unreachable, keeping the session', async () => {
+        jest.mocked(checkPlugins).mockRejectedValue(new Error('offline'))
+        const prev = SessionLoader.create({ initialTimestamp: Date.now() })
+        prev.setRuntimePlugins([])
+        prev.setSessionPlugins([])
+
+        const next = reloadWith(prev, [custom])
+        await settled(next)
+
+        expect(next.sessionTriaged).toMatchObject({
+          origin: 'session',
+          reason: [custom],
+        })
+        expect(next.sessionSource).toMatchObject({ type: 'snapshot' })
+      })
     })
 
     // Guards the vetting boundary the reload fix must NOT erode: an incoming
