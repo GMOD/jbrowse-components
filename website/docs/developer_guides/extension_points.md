@@ -972,7 +972,14 @@ declare module '../../PluginManager.ts' {
 ```
 
 The snapshot is an open record because the point fires before anything validates
-it. Return a new snapshot (or the mutated one; both fire sites clone first).
+it. Return a new snapshot or the mutated one, since every fire site hands the
+point a clone. The track config schema's `preProcessSnapshot`
+(`preprocessTrackConfigSnapshot`) fires it after migrating retired display types
+and spellings. `showTrack` and `trackDisplayChoice` (behind `trackDisplayType`)
+fire it on the config they are given without migrating it first, and `showTrack`
+fires it again on a track config its schema already preprocessed, so a callback
+must return the same snapshot when given its own output.
+
 This declaration is inside core, so it augments the module by relative path; a
 plugin writes `declare module '@jbrowse/core/PluginManager'` for the same
 effect.
