@@ -21,6 +21,11 @@ describe('detectFileType', () => {
     expect(detectFileType('foo.bed.bgz')).toBe('BED')
   })
 
+  test('leaves a bedMethyl undetected, which the table draws as no feature track', () => {
+    expect(detectFileType('sample.bedmethyl.gz')).toBeUndefined()
+    expect(detectFileType('sample.bedmethyl.bgz')).toBeUndefined()
+  })
+
   test('detects BEDPE', () => {
     expect(detectFileType('foo.bedpe')).toBe('BEDPE')
     expect(detectFileType('foo.bedpe.gz')).toBe('BEDPE')

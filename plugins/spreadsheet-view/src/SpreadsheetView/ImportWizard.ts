@@ -1,4 +1,8 @@
-import { fileNameOf, matchFormat } from '@jbrowse/add-track-core'
+import {
+  fileNameOf,
+  matchFormat,
+  trackTypeForAdapter,
+} from '@jbrowse/add-track-core'
 import {
   fetchAndMaybeUnzip,
   getEnv,
@@ -99,13 +103,20 @@ function isReloadable(src: FileLocation) {
   return isUriLocation(src) || isLocalPathLocation(src)
 }
 
-// the file type of the format table's adapter for `name`
+// the file type of the format table's adapter for `name`, where the table
+// draws it as the track the import makes: a bedMethyl is read by
+// BedTabixAdapter but is no feature track
 export function detectFileType(
   name: string,
 ): (typeof fileTypes)[number] | undefined {
-  const spec = matchFormat(fileNameOf(name))?.spec
-  return spec && 'adapterType' in spec
-    ? adapterFileTypes[spec.adapterType]
+  const fileName = fileNameOf(name)
+  const spec = matchFormat(fileName)?.spec
+  const adapterType = spec && 'adapterType' in spec ? spec.adapterType : ''
+  const fileType = adapterFileTypes[adapterType]
+  return fileType &&
+    trackTypeForAdapter(adapterType, fileName) ===
+      fileTypeTracks[fileType].trackType
+    ? fileType
     : undefined
 }
 

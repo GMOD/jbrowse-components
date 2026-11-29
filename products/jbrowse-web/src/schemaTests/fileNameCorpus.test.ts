@@ -205,10 +205,6 @@ const predicates: Record<string, Predicate> = {
         when: name => bgz.test(name),
       },
       {
-        reason: 'a bedMethyl is the BED BedTabixAdapter reads it as',
-        when: name => /\.bedmethyl\.b?gz$/i.test(name),
-      },
-      {
         reason:
           "STAR-Fusion writes a `.tsv`, and the tool's name above the file, or as a made-up extension, says nothing about it",
         when: name =>
