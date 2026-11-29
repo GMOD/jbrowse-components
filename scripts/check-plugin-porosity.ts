@@ -1,7 +1,5 @@
-// Builds the exemplar plugin the way the plugin template builds a runtime
-// plugin — esbuild, with every specifier `ReExports/list.ts` names mapped to a
-// `JBrowseExports` read — and fails if the bundle carries a second copy of any
-// workspace source.
+// Builds the exemplar plugin as a runtime plugin (buildScoreExamplePlugin.ts)
+// and fails if the bundle carries a second copy of any workspace source.
 //
 //   pnpm check-plugin-porosity
 //
@@ -18,42 +16,9 @@
 // workspace links, so no build is needed first.
 import path from 'node:path'
 
-import esbuild from 'esbuild'
+import { ROOT, buildScoreExamplePlugin } from './buildScoreExamplePlugin.ts'
 
-import reExportsList from '../packages/core/src/ReExports/list.ts'
-
-const ROOT = path.resolve(import.meta.dirname, '..')
-const ENTRY = path.join(ROOT, 'example-plugins/score-example/src/index.ts')
-
-// What @fal-works/esbuild-plugin-global-externals does, in the one shape every
-// published plugin's esbuild.mjs uses it in.
-const globalExternals: esbuild.Plugin = {
-  name: 'jbrowse-global-externals',
-  setup(build) {
-    const served = new Set(reExportsList)
-    build.onResolve({ filter: /.*/ }, args =>
-      served.has(args.path)
-        ? { path: args.path, namespace: 'jbrowse-host' }
-        : undefined,
-    )
-    build.onLoad({ filter: /.*/, namespace: 'jbrowse-host' }, args => ({
-      contents: `module.exports = JBrowseExports[${JSON.stringify(args.path)}]`,
-      loader: 'js',
-    }))
-  },
-}
-
-const result = await esbuild.build({
-  entryPoints: [ENTRY],
-  bundle: true,
-  write: false,
-  metafile: true,
-  format: 'esm',
-  platform: 'browser',
-  target: 'esnext',
-  logLevel: 'error',
-  plugins: [globalExternals],
-})
+const result = await buildScoreExamplePlugin({ format: 'esm' })
 
 const workspaceSource = /^(packages|plugins)\//
 const carried = Object.keys(result.metafile.inputs)
