@@ -1,4 +1,4 @@
-import { HOSTED_HINT, fetchJson, genomeConfigUrl } from '@jbrowse/launch-args'
+import { fetchHostedConfig } from '@jbrowse/launch-args'
 import { hostedComparative } from '@jbrowse/launch-args/hostedGenomes'
 
 import type { JBrowseUrlOptions } from './url.ts'
@@ -11,25 +11,6 @@ export interface HostedComparative {
   rows: ComparativeRow[]
   /** each row's genome once */
   hosted: string[]
-}
-
-// A location relative to the config that names it, as `liftOver/x.pif.gz` is,
-// resolves against `baseUri`; written into the page's session it would
-// otherwise resolve against the page's own config, another genome's.
-function stampBaseUri(value: unknown, baseUri: string) {
-  if (Array.isArray(value)) {
-    for (const item of value) {
-      stampBaseUri(item, baseUri)
-    }
-  } else if (typeof value === 'object' && value !== null) {
-    const record = value as Record<string, unknown>
-    if (typeof record.uri === 'string' && record.baseUri === undefined) {
-      record.baseUri = baseUri
-    }
-    for (const child of Object.values(record)) {
-      stampBaseUri(child, baseUri)
-    }
-  }
 }
 
 // The page reads one config, so another genome's gene-name search reaches it
@@ -47,13 +28,6 @@ function searchCarrier(name: string, config: HostedConfig) {
     : []
 }
 
-async function fetchHosted(name: string) {
-  const url = genomeConfigUrl(name)
-  const config = await fetchJson(url, `genome "${name}"`, HOSTED_HINT)
-  stampBaseUri(config, url)
-  return [name, config as HostedConfig] as const
-}
-
 /**
  * The page a hosted comparative view opens: the top row's genome as the
  * page's config, and a session spec adding the other genomes, their gene-name
@@ -63,7 +37,11 @@ export async function resolveHostedComparative(
   { type, rows, hosted }: HostedComparative,
   options: JBrowseUrlOptions,
 ): Promise<JBrowseUrlOptions> {
-  const configs = new Map(await Promise.all(hosted.map(fetchHosted)))
+  const configs = new Map(
+    await Promise.all(
+      hosted.map(async name => [name, await fetchHostedConfig(name)] as const),
+    ),
+  )
   const { assemblies, tracks } = hostedComparative(rows, [], configs)
   const base = rows[0]!.assembly
   const baseTrackIds = new Set(
