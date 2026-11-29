@@ -1,6 +1,7 @@
 import { READ_MATE_UNPLACED } from '@jbrowse/alignments-core'
 import { SAM_FLAG_PAIRED } from '@jbrowse/cigar-utils'
 import { SimpleFeature } from '@jbrowse/core/util'
+import { junctionEnds } from '@jbrowse/core/util/svAlt'
 
 import {
   readCategoryBitsOf,
@@ -117,3 +118,20 @@ test("a launch frames the first junction and stops on each junction's ends", () 
     { refName: 'chr9', pos: 20_300 },
   ])
 })
+
+test.each([
+  [1, 50_000],
+  [-1, 59_999],
+])(
+  "a launch's feature puts the second end at the edge the read enters a %i segment by",
+  (strand, matePos) => {
+    const { feature } = splitReadLaunch('r1', 'read1', [
+      { refName: 'chr1', start: 1000, end: 2000, strand: 1, clip: 0 },
+      { refName: 'chr1', start: 50_000, end: 60_000, strand, clip: 1000 },
+    ])
+    expect(junctionEnds(feature)).toEqual({
+      own: { refName: 'chr1', pos: 1999, keeps: -1 },
+      mate: { refName: 'chr1', pos: matePos, keeps: strand },
+    })
+  },
+)
