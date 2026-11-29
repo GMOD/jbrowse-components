@@ -43,6 +43,20 @@ test('pairs bgzipped vcf with .tbi', () => {
   ])
 })
 
+test('pairs a fasta, bgzipped or not, with its .fai', () => {
+  const result = pairLocations([
+    uri('/x/g.fa'),
+    uri('/x/g.fa.fai'),
+    uri('/x/h.fa.gz'),
+    uri('/x/h.fa.gz.gzi'),
+    uri('/x/h.fa.gz.fai'),
+  ])
+  expect(names(result)).toEqual([
+    { file: '/x/g.fa', index: '/x/g.fa.fai' },
+    { file: '/x/h.fa.gz', index: '/x/h.fa.gz.fai' },
+  ])
+})
+
 test('bigwig has no index', () => {
   const result = pairLocations([uri('/x/cov.bw')])
   expect(names(result)).toEqual([{ file: '/x/cov.bw', index: undefined }])
