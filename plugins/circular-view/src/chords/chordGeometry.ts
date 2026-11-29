@@ -1,4 +1,4 @@
-import { svMateLocus } from '@jbrowse/sv-core'
+import { junctionEnds } from '@jbrowse/sv-core'
 
 import {
   chordControlPoint,
@@ -34,18 +34,28 @@ export function ribbonControlPoints(
 }
 
 /**
- * The locus a chord's far end lands on: the record's mate where it names one,
- * else the feature's own end, where a chord of anything but a breakend
- * degenerates to a point.
+ * Where a chord's two ends land: the record's own junction, and its mate's
+ * where it names one, else the feature's own start and end, where a chord of
+ * anything but a paired record degenerates to a point. A paired adapter's end
+ * is the edge of its block that it keeps, as `junctionEnds` reads it.
  */
 export function getEndpoint(feature: Feature): {
+  ownPosition: number
   refName: string
   position: number
 } {
-  const mate = svMateLocus(feature)
-  return mate
-    ? { refName: mate.refName, position: mate.pos }
-    : { refName: feature.get('refName'), position: feature.get('end') }
+  const ends = junctionEnds(feature)
+  return ends
+    ? {
+        ownPosition: ends.own.pos,
+        refName: ends.mate.refName,
+        position: ends.mate.pos,
+      }
+    : {
+        ownPosition: feature.get('start'),
+        refName: feature.get('refName'),
+        position: feature.get('end'),
+      }
 }
 
 /** A chord's outline: from one end, bowing through the control point, to the other. */

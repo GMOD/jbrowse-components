@@ -106,7 +106,7 @@ test('a declared SVLEN cannot give an interchromosomal record a size', () => {
   ).toBeUndefined()
 })
 
-test('a bedpe row spans to its mate', () => {
+test('a bedpe row with no strands spans between the facing edges of its blocks', () => {
   expect(
     svSize(
       feat({
@@ -116,8 +116,34 @@ test('a bedpe row spans to its mate', () => {
         mate: { refName: 'chr1', start: 5100 },
       }),
     ),
-  ).toBe(5000)
+  ).toBe(4901)
 })
+
+test.each([
+  [1, 1, 49000],
+  [1, -1, 46001],
+  [-1, 1, 51999],
+])(
+  'a bedpe row stranded %i %i spans between its two junction edges',
+  (strand, mateStrand, size) => {
+    expect(
+      svSize(
+        feat({
+          refName: 'chr1',
+          start: 1000,
+          end: 4000,
+          strand,
+          mate: {
+            refName: 'chr1',
+            start: 50000,
+            end: 53000,
+            strand: mateStrand,
+          },
+        }),
+      ),
+    ).toBe(size)
+  },
+)
 
 test('a plain interval is its own length', () => {
   expect(svSize(feat({ start: 100, end: 250 }))).toBe(150)

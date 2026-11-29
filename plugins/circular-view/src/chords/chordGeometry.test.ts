@@ -1,6 +1,7 @@
 import { SimpleFeature } from '@jbrowse/core/util'
 
 import { getEndpoint, ribbonControlPoints } from './chordGeometry.ts'
+import { chordLabel } from './chordLabel.ts'
 import { chordControlPoint } from './shaders/chordStage.js.generated.ts'
 
 test('falls back to the feature end on its own contig', () => {
@@ -11,6 +12,7 @@ test('falls back to the feature end on its own contig', () => {
     end: 200,
   })
   expect(getEndpoint(feature)).toEqual({
+    ownPosition: 100,
     refName: 'chr1',
     position: 200,
   })
@@ -25,6 +27,7 @@ test('uses an explicit mate field (already 0-based)', () => {
     mate: { refName: 'chr2', start: 500, end: 600 },
   })
   expect(getEndpoint(feature)).toEqual({
+    ownPosition: 199,
     refName: 'chr2',
     position: 500,
   })
@@ -39,6 +42,7 @@ test('converts a VCF breakend ALT mate from 1-based to 0-based', () => {
     ALT: ['A[chr3:900['],
   })
   expect(getEndpoint(feature)).toEqual({
+    ownPosition: 100,
     refName: 'chr3',
     position: 899,
   })
@@ -54,10 +58,37 @@ test('converts a symbolic translocation (INFO END/CHR2) to 0-based', () => {
     INFO: { END: [900], CHR2: ['chr3'] },
   })
   expect(getEndpoint(feature)).toEqual({
+    ownPosition: 100,
     refName: 'chr3',
     position: 899,
   })
 })
+
+test.each([
+  [1, 1, 3999, 52999],
+  [1, -1, 3999, 50000],
+  [-1, 1, 1000, 52999],
+])(
+  'a bedpe row stranded %i %i lands both ends on the block edges its strands name',
+  (strand, mateStrand, own, far) => {
+    const feature = new SimpleFeature({
+      uniqueId: 'x',
+      refName: 'chr1',
+      start: 1000,
+      end: 4000,
+      strand,
+      mate: { refName: 'chr1', start: 50000, end: 53000, strand: mateStrand },
+    })
+    expect(getEndpoint(feature)).toEqual({
+      ownPosition: own,
+      refName: 'chr1',
+      position: far,
+    })
+    expect(chordLabel(feature)).toBe(
+      `chr1:${(own + 1).toLocaleString('en-US')} → chr1:${(far + 1).toLocaleString('en-US')}`,
+    )
+  },
+)
 
 describe('chordControlPoint', () => {
   const radius = 143

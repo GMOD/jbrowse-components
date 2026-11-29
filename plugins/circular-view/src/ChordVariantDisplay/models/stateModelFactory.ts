@@ -165,8 +165,8 @@ const stateModelFactory = (configSchema: ChordVariantDisplayConfigModel) => {
       /**
        * #getter
        * every held record's two ends on the circle's unrolled axis, by the
-       * record's place in `features`: its start, and its mate's position
-       * where it has one, else its end. `junction` is the two ends
+       * record's place in `features`: its own junction and its mate's where
+       * it has one, else its start and end. `junction` is the two ends
        * unordered, which a breakend pair's two records share.
        */
       get chordFeet() {
@@ -188,14 +188,14 @@ const stateModelFactory = (configSchema: ChordVariantDisplayConfigModel) => {
           const endBlock = self.axisSlice(farEnd)
           if (start && endBlock) {
             feet.placed[i] = 1
-            feet.x[i] = axisX(start, feature.get('start'))
+            feet.x[i] = axisX(start, end.ownPosition)
             feet.x2[i] = axisX(endBlock, end.position)
             feet.xGaps[i] = start.gaps
             feet.x2Gaps[i] = endBlock.gaps
             // by refName, not slice: an elided slice holds many contigs
             // a <DEL> and a <DUP> at the same two loci share this key and draw
             // as one chord, left so until real data hits it
-            const own = `${ownEnd.refName}:${feature.get('start')}`
+            const own = `${ownEnd.refName}:${end.ownPosition}`
             const far = `${farEnd.refName}:${end.position}`
             feet.junction[i] = own < far ? `${own}|${far}` : `${far}|${own}`
           }

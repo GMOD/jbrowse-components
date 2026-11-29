@@ -1,5 +1,5 @@
 import { SimpleFeature } from '@jbrowse/core/util'
-import { svMateLocus } from '@jbrowse/sv-core'
+import { junctionEnds } from '@jbrowse/sv-core'
 
 import type { SimpleFeatureSerialized } from '@jbrowse/core/util'
 
@@ -10,13 +10,14 @@ import type { SimpleFeatureSerialized } from '@jbrowse/core/util'
  * - Ends on two chromosomes have no size, whatever SVLEN says: Sniffles writes
  *   one on `<TRA>` records that measures nothing.
  * - Otherwise a declared SVLEN wins.
- * - Failing that, the farther of the record's own end and its mate.
+ * - Failing that, the farther of the record's footprint and the distance
+ *   between its two junctions, each end at the edge of its block that it keeps.
  */
 export function svSize(
   data: SimpleFeatureSerialized,
-  mate = svMateLocus(new SimpleFeature(data)),
+  ends = junctionEnds(new SimpleFeature(data)),
 ) {
-  if (mate !== undefined && mate.refName !== data.refName) {
+  if (ends !== undefined && ends.mate.refName !== data.refName) {
     return undefined
   }
 
@@ -36,9 +37,8 @@ export function svSize(
   }
 
   const footprint = data.end - data.start
-  if (mate === undefined) {
-    return footprint
-  }
   // a `<DEL>`'s `end` is INFO.END already; a breakend's is only REF.length
-  return Math.max(footprint, Math.abs(mate.pos - data.start))
+  return ends === undefined
+    ? footprint
+    : Math.max(footprint, Math.abs(ends.mate.pos - ends.own.pos))
 }

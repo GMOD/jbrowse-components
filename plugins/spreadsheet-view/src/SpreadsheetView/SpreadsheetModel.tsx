@@ -16,8 +16,8 @@ import {
 import { getParent, types } from '@jbrowse/mobx-state-tree'
 import {
   distinctJunctions,
+  junctionEnds,
   junctionFromFeature,
-  svMateLocus,
 } from '@jbrowse/sv-core'
 
 import { svSize } from './svSize.ts'
@@ -51,20 +51,21 @@ export interface GridRow {
   cellData: Record<string, unknown>
 }
 
-type MateLocus = ReturnType<typeof svMateLocus>
+type Ends = ReturnType<typeof junctionEnds>
 
 // a sheet with no SV class reports the plain interval length
 function deriveRow(
   feature: SimpleFeatureSerialized | undefined,
   svType: string | undefined,
-  mate: MateLocus,
+  ends: Ends,
   hasSvClass: boolean,
 ): RowDerived {
+  const mate = ends?.mate
   return feature
     ? {
         svType,
         location: assembleLocString(feature),
-        size: hasSvClass ? svSize(feature, mate) : feature.end - feature.start,
+        size: hasSvClass ? svSize(feature, ends) : feature.end - feature.start,
         mate: mate && {
           raw: `${mate.refName}:${mate.pos + 1}`,
           display: assembleLocString({
@@ -203,7 +204,7 @@ export default function stateModelFactory() {
           cellData,
           feature,
           svType: rowSvType(feature, field ? cellData?.[field] : undefined),
-          mate: feature ? svMateLocus(new SimpleFeature(feature)) : undefined,
+          ends: feature ? junctionEnds(new SimpleFeature(feature)) : undefined,
         }))
       },
       /**
@@ -219,7 +220,7 @@ export default function stateModelFactory() {
        * whether any row names a mate, which gives the sheet its Mate column
        */
       get hasMate() {
-        return !!this.classedRows?.some(r => r.mate !== undefined)
+        return !!this.classedRows?.some(r => r.ends !== undefined)
       },
       /**
        * #getter
@@ -227,14 +228,14 @@ export default function stateModelFactory() {
       get rows(): GridRow[] | undefined {
         const { hasSvClass } = this
         return this.classedRows?.map(
-          ({ cellData, feature, svType, mate }, i) => {
+          ({ cellData, feature, svType, ends }, i) => {
             return {
               id: i,
               feature:
                 feature && svType && feature.svType === undefined
                   ? { ...feature, svType }
                   : feature,
-              derived: deriveRow(feature, svType, mate, hasSvClass),
+              derived: deriveRow(feature, svType, ends, hasSvClass),
               cellData: cellData ?? {},
             }
           },
