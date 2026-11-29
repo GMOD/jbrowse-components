@@ -281,7 +281,7 @@ export function uniformFieldsFor(reflection: Reflection) {
   }
 }
 
-export function instanceStride(attrs: InstanceAttr[]) {
+function instanceStride(attrs: InstanceAttr[]) {
   const last = attrs.at(-1)
   return last ? last.offsetBytes + last.size : 0
 }

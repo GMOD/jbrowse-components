@@ -19,7 +19,7 @@
 // packer makes the write total, so TypeScript then fails the renderer that does
 // not supply it, and `getDpr()` is the value every drawing path already owes.
 // One field name, because a check cannot follow a synonym.
-export const DPR_UNIFORM = 'devicePixelRatio'
+const DPR_UNIFORM = 'devicePixelRatio'
 
 // The `antialias` entry points that take a dpr, plus the shape helpers that
 // forward one. Matched against the EMITTED source rather than the `.slang`, so

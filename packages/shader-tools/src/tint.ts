@@ -23,7 +23,7 @@ function excerpt(wgsl: string, lineNum: number, linePos: number) {
   return out.join('\n')
 }
 
-export function formatCompilationInfo(
+function formatCompilationInfo(
   wgsl: string,
   messages: readonly Pick<
     GPUCompilationMessage,

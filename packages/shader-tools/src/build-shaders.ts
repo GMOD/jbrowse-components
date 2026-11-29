@@ -954,7 +954,7 @@ async function compileOne(ctx: FileContext, file: ShaderFile) {
         emitLayoutOnly({
           baseName: base,
           reflection,
-          instanceWriter: parseInstanceWriter(source),
+          instanceWriter: codegenInputs.instanceWriter,
         }),
       )
     }

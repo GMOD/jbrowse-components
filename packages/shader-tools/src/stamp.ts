@@ -50,7 +50,7 @@ export function inputsHash(
   return hash.digest('hex').slice(0, 16)
 }
 
-export const stampLine = (hash: string, slangPath: string) =>
+const stampLine = (hash: string, slangPath: string) =>
   `// inputs: ${hash} ${slangPath}`
 
 /** Inserts the stamp after the two-line banner every emitter opens with. */

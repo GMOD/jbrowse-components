@@ -600,7 +600,7 @@ export function parseCoverage(source: string) {
  * Every declaration covering one sampler must agree, and there is no default:
  * a sampler no declaration covers is refused where `TEXTURES` is emitted.
  */
-export const TEXTURE_FILTERS = ['linear', 'nearest'] as const
+const TEXTURE_FILTERS = ['linear', 'nearest'] as const
 export type TextureFilter = (typeof TEXTURE_FILTERS)[number]
 
 interface FilterDeclaration {

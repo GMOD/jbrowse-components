@@ -4,16 +4,12 @@
 // from an input struct parameter `P` become `P_<field>_0`. This module
 // normalises both.
 
-function renameUniformBlock(
-  source: string,
-  mangled: string,
-  target = 'Uniforms',
-) {
+function renameUniformBlock(source: string, mangled: string) {
   const re = new RegExp(
     String.raw`(layout\(std140\)\s*uniform\s+)${mangled}\b`,
     'g',
   )
-  return source.replace(re, `$1${target}`)
+  return source.replace(re, '$1Uniforms')
 }
 
 /**

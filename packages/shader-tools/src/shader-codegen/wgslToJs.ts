@@ -915,7 +915,6 @@ const VALUE_PRESERVING_BUILTINS = new Set([
   'floor',
   'max',
   'min',
-  'round',
   'sign',
   'trunc',
 ])
