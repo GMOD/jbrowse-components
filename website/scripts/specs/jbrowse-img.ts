@@ -100,6 +100,7 @@ export const jbrowseImgSpecs: CliSpec[] = [
     'https://hgdownload.soe.ucsc.edu/goldenpath/hg19/phyloP100way/hg19.100way.phyloP100way.bw',
     '--cram',
     'https://s3.amazonaws.com/jbrowse.org/genomes/hg19/reads_lr_skbr3.fa_ngmlr-0.2.3_mapped.cram',
+    'junctions.show=false',
     '--loc',
     '1:19,190,000-19,240,000',
     '--width',
