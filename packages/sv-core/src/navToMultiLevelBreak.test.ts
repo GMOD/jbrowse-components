@@ -1,4 +1,11 @@
-import { mergeStopsWithin } from './navToMultiLevelBreak.ts'
+import { SimpleFeature } from '@jbrowse/core/util'
+
+import {
+  mergeStopsWithin,
+  navToMultiLevelBreak,
+} from './navToMultiLevelBreak.ts'
+
+import type { AbstractViewContainer, AssemblyHost } from '@jbrowse/core/util'
 
 // der(3)'s route: out of chr3, 199 bp on chr10, 183 bp on chr12, back into
 // chr3 457 bp from where it left. Each junction's two ends, in read order.
@@ -29,4 +36,32 @@ test('ends further apart than the window keep their own panels', () => {
     'chr12',
     'chr3',
   ])
+})
+
+test('a launch with no stop the assembly has names each missing contig once', async () => {
+  const assembly = {
+    regions: [],
+    getCanonicalRefName2: (refName: string) => refName,
+    getRegionForRefName: () => undefined,
+  }
+  const session = {
+    assemblyManager: { waitForAssembly: async () => assembly },
+  } as unknown as AbstractViewContainer & AssemblyHost
+  await expect(
+    navToMultiLevelBreak({
+      session,
+      feature: new SimpleFeature({
+        uniqueId: 'r',
+        refName: 'decoy',
+        start: 0,
+        end: 1,
+      }),
+      assemblyName: 'hg38',
+      stops: [
+        { refName: 'decoy', pos: 10 },
+        { refName: 'chrEBV', pos: 20 },
+        { refName: 'decoy', pos: 900 },
+      ],
+    }),
+  ).rejects.toThrow('regions decoy, chrEBV not found in assembly hg38')
 })

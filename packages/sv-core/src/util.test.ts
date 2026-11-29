@@ -622,8 +622,8 @@ describe('pairedEndsLocString', () => {
   })
 })
 
-// the chord and the sheet's SV size read the mate block's start, where the
-// split view opens at its junction edge
+// a mate block's junction is the edge its strand names, the one the split
+// view opens at
 test('svMateLocus puts a stranded BEDPE mate at its junction edge', () => {
   const f = new SimpleFeature({
     uniqueId: 'r',

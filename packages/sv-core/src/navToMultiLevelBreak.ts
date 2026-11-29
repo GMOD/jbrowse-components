@@ -128,7 +128,7 @@ export async function navToMultiLevelBreak({
   })
   if (panels.length === 0) {
     throw new Error(
-      `regions ${chain.map(s => s.refName).join(', ')} not found in assembly ${assemblyName}`,
+      `regions ${[...new Set(chain.map(s => s.refName))].join(', ')} not found in assembly ${assemblyName}`,
     )
   }
 
