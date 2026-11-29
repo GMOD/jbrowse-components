@@ -106,7 +106,12 @@ function fits(label: Label, span: Span) {
   )
 }
 
-function pack(labels: Label[], side: 1 | -1, span: Span, pairs: Label[][]) {
+function pack(
+  labels: Label[],
+  side: 1 | -1,
+  span: Span,
+  pairs: [Label, Label][],
+) {
   const edge = side === 1 ? span.left : span.right
   const lead = (l: Label) => side * l.x + l.width / 2
   const set: Label[] = []
@@ -191,7 +196,7 @@ export function layOutJunctionCounts(
       x: anchor.x,
     })
   }
-  const pairs: Label[][] = []
+  const pairs: [Label, Label][] = []
   const shown = new Set(
     spans.flatMap((span, i) =>
       pack(
@@ -204,7 +209,7 @@ export function layOutJunctionCounts(
       ),
     ),
   )
-  const marked = new Set(pairs.filter(p => p.every(l => shown.has(l))).flat())
+  const marked = new Set(pairs.filter(([, moved]) => shown.has(moved)).flat())
   return [...shown].sort(byAnchor).map(label => {
     const { key, y, count, color } = label.anchor
     return marked.has(label)

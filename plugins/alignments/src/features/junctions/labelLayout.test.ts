@@ -172,6 +172,36 @@ test('a count that overprints nothing, 5px clear of a pushed count, stands at it
   ])
 })
 
+test('a count pushed against a narrow region right edge and pulled back, its blocker then dropped at the left edge, keeps its mark', () => {
+  expect(
+    lay(
+      [label('blocker', 713, 33), label('pushed', 714, 54, { color: GREEN })],
+      [
+        { leftPx: -500, rightPx: 698 },
+        { leftPx: 702, rightPx: 725 },
+        { leftPx: 729, rightPx: 2000 },
+      ],
+    ),
+  ).toEqual([
+    {
+      key: 'pushed',
+      x: 725 - JUNCTION_LABEL_DIVIDER_CLEARANCE_PX - width(54) / 2,
+      y: 40,
+      count: 54,
+      mark: GREEN,
+    },
+  ])
+})
+
+test('a wide count whose narrow neighbour is pushed past its reach and dropped stays unmarked', () => {
+  expect(
+    lay([
+      label('wide', 500, 12_345_678),
+      label('narrow', 501, 7, { color: GREEN }),
+    ]),
+  ).toEqual([{ key: 'wide', x: 500, y: 40, count: 12_345_678 }])
+})
+
 test('counts either side of a divider keep their own region, off the divider', () => {
   expect(
     lay(
