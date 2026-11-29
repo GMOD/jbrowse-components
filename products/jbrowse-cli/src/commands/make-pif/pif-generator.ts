@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process'
-import { closeSync, createReadStream, openSync } from 'node:fs'
+import { createReadStream, createWriteStream } from 'node:fs'
 import path from 'node:path'
 import { Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
@@ -435,19 +435,16 @@ export function spawnPifIndexer(
   // so the whole-line comparison a non-stable sort falls back to on a tie is
   // comparing multi-kb CIGARs to pick an order no reader can observe
   const sort = spawnTabSort(3, { stable: true })
-  const outputFd = openSync(outputFile, 'w')
   const bgzip = spawn('bgzip', ['-@', `${threads}`], {
     env: cLocaleEnv(),
-    stdio: ['pipe', outputFd, process.stderr],
+    stdio: ['pipe', 'pipe', 'inherit'],
   })
-  closeSync(outputFd)
-  const relay = pipeline(
-    sort.stdout,
-    appendMeanIdentity(stats),
-    bgzip.stdin,
-  ).then(
+  const relay = Promise.all([
+    pipeline(sort.stdout, appendMeanIdentity(stats), bgzip.stdin),
+    pipeline(bgzip.stdout, createWriteStream(outputFile)),
+  ]).then(
     () => undefined,
-    (error: unknown) => `the sort-to-bgzip relay failed: ${String(error)}`,
+    (error: unknown) => `the relay through bgzip failed: ${String(error)}`,
   )
 
   const done = async () => {
