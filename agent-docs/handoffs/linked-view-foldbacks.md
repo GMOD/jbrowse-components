@@ -73,6 +73,16 @@ Each ADR holds the rule, its costs and what was declined.
 
 ## Decided, nothing to build
 
+- **The split floor's leak at deep zoom stays**: zoomed in between the feet
+  of an inversion or back-splice with neither foot loaded, the junction
+  carries no share and draws (ADR-296, Consequences). The depth at the
+  nearest fetched base is a Rejected row there; closing it needs the depth at
+  feet outside the window, a fetch the window does not make.
+- **The linked view's reads parity stays one test**, not parity cases: the
+  tables list the mates a connector joins from left of the window, and the
+  view merges read and connector key rows of one color under one title, a
+  real difference rather than a helper gap. `alignmentsReads.parity.test.ts`
+  compares the painted colors, the part that must agree.
 - **Aggregate arc counts stay exact.** On 222 truth junctions (COLO829 ONT R10
   2024, HG008-T ONT R10, HG008-T HiFi) the largest exact junction holds a median
   95 to 98% of the reads within 100 bp; grouping within 50 bp (`e57b13b61b`)
@@ -118,9 +128,6 @@ Each ADR holds the rule, its costs and what was declined.
 - **A counted arc for discordant pairs** is parked with its measurement and
   spike branch:
   `ideas/waiting-on-a-number/a-counted-arc-per-cluster-of-discordant-pairs.md`.
-- **The split floor leaks at deep zoom**: zoomed in between the feet of an
-  inversion or back-splice with neither foot loaded, the junction carries no
-  share and draws (ADR-296, Consequences and the last Rejected row).
 - **A seam-crossing elbow in the tables API**: `alignmentConnectorCurves`
   takes one `reversed` and says both ends lie in one region, so a host drawing
   an `elbowAlongRow` across a seam has to map the corner through `endRegion`
@@ -151,10 +158,6 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
   `inversion-pbsim-linked` and `inversion-simple-bam-linked`, in every backend
   directory, predate the linked view's derived colour and the fold order.
   Goldens run on no CI; refresh them after reading each diff.
-- **The tables parity helper's linked-view case** compares only reads that
-  overlap the window, where the tables also list the mates a connector joins
-  from left of it, so `unit: 'chain'` cannot run as an ordinary parity case.
-  Filtering the helper's export side to the window would let it.
 - **An interchromosomal join has no mark in the default track**; only the linked
   view connects the windows.
   `ideas/waiting-on-a-call/one-mark-per-interchromosomal-cluster.md` holds the
