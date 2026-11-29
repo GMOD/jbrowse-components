@@ -35,7 +35,7 @@ import type { PileupDataResult } from '../../RenderAlignmentDataRPC/types.ts'
 import type { ArcSettings, ComputedLine, ComputedArc } from './arcTypes.ts'
 
 // Find the junction under test rather than indexing into `arcs`. The array is
-// in PAINT order — ascending support, then by dedup key — which is deliberately
+// in PAINT order — descending support, then by dedup key — which is deliberately
 // not the order the reads produced the arcs in, so an index pins something no
 // assertion here means. Throws with the junctions it did find, so a genuine
 // miss still reads like a failed assertion rather than an undefined deref.
@@ -1419,6 +1419,64 @@ describe('computeArcsFromPileupData', () => {
     const byP2 = new Map(result.arcs.map(a => [a.p2.bp, a.p1.bp]))
     expect(byP2.get(2000)).toBe(1000)
     expect(byP2.get(3000)).toBe(1500)
+  })
+
+  test('at a deletion the coalesced split join paints under the long-insert pairs', () => {
+    const pairs = [
+      { start: 19500, mate: 40050 },
+      { start: 19610, mate: 40180 },
+      { start: 19720, mate: 40290 },
+    ]
+    const splits = [19800, 19850]
+    const n = pairs.length + splits.length
+    const data = makePileupData({
+      readPositions: new Uint32Array([
+        ...pairs.flatMap(p => [p.start, p.start + 150]),
+        ...splits.flatMap(s => [s, 20000]),
+      ]),
+      readFlags: new Uint16Array([
+        ...pairs.map(() => SAM_FLAG_PAIRED),
+        ...splits.map(() => 0),
+      ]),
+      readStrands: new Int8Array(n).fill(1),
+      readInsertSizes: new Float32Array([
+        ...pairs.map(p => p.mate + 150 - p.start),
+        ...splits.map(() => 0),
+      ]),
+      readPairOrientations: new Uint8Array([
+        ...pairs.map(() => 1),
+        ...splits.map(() => 0),
+      ]),
+      ...namesToBlock([
+        ...pairs.map((_, i) => `pair${i}`),
+        ...splits.map((_, i) => `split${i}`),
+      ]),
+      ...nextRefsToTable([...pairs.map(() => 'chr1'), ...splits.map(() => '')]),
+      readNextPositions: new Uint32Array([
+        ...pairs.map(p => p.mate),
+        ...splits.map(() => 0),
+      ]),
+      readSuppAlignments: [
+        ...pairs.map(() => ''),
+        ...splits.map(s => `chr1,40001,+,${20000 - s}S100M,60,0;`),
+      ],
+      insertSizeStats: { upper: 600, lower: 100 },
+    })
+    const regions = [
+      { refName: 'chr1', start: 10000, end: 50000, displayedRegionIndex: 0 },
+    ]
+    const { arcs } = computeArcsFromPileupData(
+      new Map([[0, data]]),
+      regions,
+      {},
+    )
+
+    expect(arcs.map(a => [arcSlotCategory(a.colorType), a.support])).toEqual([
+      ['splitForward', 2],
+      ['longInsert', 1],
+      ['longInsert', 1],
+      ['longInsert', 1],
+    ])
   })
 
   test('malformed SA tag entries are skipped, not emitted as NaN arcs', () => {
@@ -3212,24 +3270,21 @@ describe('identical arcs coalesce and carry their support', () => {
     )
     const region = arcsToRegionResult(arcs, lines)
     expect(region.numArcs).toBe(2)
-    expect(Array.from(region.arcSupport)).toEqual([1, 2])
+    expect(Array.from(region.arcSupport)).toEqual([2, 1])
   })
 
   // Array order is paint order and the strokes are opaque, so whichever arc is
-  // last keeps the pixels the two share. Reads arrive in no particular order
-  // with respect to support, so without the sort a singleton fetched after a
-  // heavy junction draws over it — and the band's hit test resolves the overlap the
-  // same way, which is how a hover on the strongest junction in the band
-  // reported "1 read".
-  test('the heavier junction packs last, whatever order the reads arrived in', () => {
+  // last keeps the pixels the two share. The thicker stroke goes first, so the
+  // thinner one over it leaves its edges showing.
+  test('the heavier junction packs first, whatever order the reads arrived in', () => {
     const { arcs, lines } = computeArcsFromPileupData(
-      // The 3-read junction is seen FIRST, and the singleton last.
-      new Map([[0, pairedReadsAt([1000, 1000, 1000, 1001], 2000)]]),
+      // The singleton is seen FIRST, and the 3-read junction last.
+      new Map([[0, pairedReadsAt([1001, 1000, 1000, 1000], 2000)]]),
       regions,
       settings,
     )
     expect(Array.from(arcsToRegionResult(arcs, lines).arcSupport)).toEqual([
-      1, 3,
+      3, 1,
     ])
   })
 

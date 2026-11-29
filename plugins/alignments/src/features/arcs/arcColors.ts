@@ -78,19 +78,18 @@ export function arcPaintRank(colorType: number) {
   return colorType === ARC_COLOR_DEFAULT ? 0 : 1
 }
 
-// CATEGORY FIRST, then ASCENDING SUPPORT, because array order is paint order and
+// CATEGORY FIRST, then DESCENDING SUPPORT, because array order is paint order and
 // the strokes are opaque: the last arc drawn over a shared pixel is the one that
 // keeps it. THE order for both halves of the feed — the per-region arrays here
 // and the cross-region arcs.
 //
 // `arcPaintRank` is the coarse key — every arc that says something paints over
-// every arc that does not; see it for why a deep pileup needs that. Support
-// orders each rank internally: first-seen order is the reads' order, which is
-// arbitrary with respect to support, so a singleton fetched late punched a gap
-// through every heavier arc it crossed — and the hit test's last-drawn-wins
-// tie-break then handed those pixels to it too. Heaviest-last is the ranking
-// `arcStrokeScale` exists to express, and it is what lets the hit test resolve an
-// overlap toward the strongest junction and still be describing the arc on top.
+// every arc that does not; see it for why a deep pileup needs that. Within a
+// rank the thickest stroke (`arcStrokeScale`) paints first, so a thinner arc
+// over it leaves its edges showing, where heaviest-last hid the thinner one
+// whole. Every SV-scale dome clamps to the band's reach, so a deletion's split
+// join, its reads coalesced into one thick arc, and its scattered long-insert
+// pairs share one apex line; painted last, the split covered every pair.
 //
 // TOTAL, tie-broken on the dedup key, because "the reads' order they arrived in"
 // — which is what a merely stable sort leaves equal-support arcs in — is not the
@@ -109,7 +108,7 @@ export function arcPaintRank(colorType: number) {
 export function arcPaintOrder(a: ComputedArc, b: ComputedArc) {
   return (
     arcPaintRank(a.colorType) - arcPaintRank(b.colorType) ||
-    a.support - b.support ||
+    b.support - a.support ||
     (a.key < b.key ? -1 : 1)
   )
 }
