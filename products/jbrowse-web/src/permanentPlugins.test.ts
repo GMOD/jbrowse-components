@@ -194,6 +194,43 @@ test('safe mode is per config too', async () => {
   expect(other.permanentPluginSafeMode()).toBeUndefined()
 })
 
+test('loading arms the marker with what was about to run, success clears it', async () => {
+  const p = await importFresh()
+  p.addPermanentPlugin(gwas)
+  expect(p.permanentPluginSafeMode()).toBeUndefined()
+  expect(p.getPermanentPlugins()).toEqual([gwas])
+  expect(
+    JSON.parse(
+      localStorage.getItem(markerKey('http://localhost/volvox/config.json'))!,
+    ),
+  ).toEqual(['GWAS (https://example.com/gwas.js)'])
+  p.markPermanentPluginLoadFinished()
+  expect(
+    localStorage.getItem(markerKey('http://localhost/volvox/config.json')),
+  ).toBeNull()
+})
+
+// Clearing it during a safe-mode boot re-armed the plugins for the next load,
+// which reproduced the crash: the app worked every *other* time it was opened.
+test('a safe-mode boot does not clear the marker', async () => {
+  const key = markerKey('http://localhost/volvox/config.json')
+  localStorage.setItem(key, JSON.stringify(['GWAS (x)']))
+  const p = await importFresh()
+  p.markPermanentPluginLoadFinished()
+  expect(localStorage.getItem(key)).not.toBeNull()
+})
+
+test('turning them back on clears the marker that turned safe mode on', async () => {
+  const key = markerKey('http://localhost/volvox/config.json')
+  localStorage.setItem(key, JSON.stringify(['GWAS (x)']))
+  const p = await importFresh('/?config=volvox/config.json&safeMode=1')
+  const quiet = jest.spyOn(console, 'error').mockImplementation(() => {})
+  p.reloadWithPermanentPlugins()
+  quiet.mockRestore()
+  expect(localStorage.getItem(key)).toBeNull()
+  expect(window.location.search).not.toContain('safeMode')
+})
+
 test('a session is told when the list changes underneath it', async () => {
   const p = await importFresh()
   const seen: PluginDefinition[][] = []
