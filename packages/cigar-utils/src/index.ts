@@ -5,7 +5,6 @@ export {
   CIGAR_I,
   CIGAR_INDEL_MASK,
   CIGAR_M,
-  CIGAR_M_EQ_MASK,
   CIGAR_N,
   CIGAR_P,
   CIGAR_RUN,
@@ -21,11 +20,7 @@ export {
   swapCoarseCigar,
 } from './coarseCigar.ts'
 export type { CoarsenedCigar } from './coarseCigar.ts'
-export {
-  CHAR_FROM_CODE,
-  SEQRET,
-  SEQRET_NUMERIC_DECODER,
-} from './bamSeqDecoder.ts'
+export { CHAR_FROM_CODE, SEQRET } from './bamSeqDecoder.ts'
 export { encodeSeqNumeric } from './bamSeqEncoder.ts'
 // The BAM mismatch walk and its packed reference come from `@gmod/bam`:
 // `forEachMismatchNumeric`, `packReference`, `PackedReference`. One
