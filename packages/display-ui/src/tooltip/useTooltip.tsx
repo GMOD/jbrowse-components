@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useId, useRef, useState } from 'react'
 
 import type { TooltipPlacement } from '@jbrowse/core/ui/BaseTooltip'
-import type { ReactNode, Ref } from 'react'
+import type { ReactNode } from 'react'
 
 // The bubble is `BaseTooltip`, the same component the ten display tooltips draw
 // — this hook supplies the hover, the focus and the dismissal, and hands it an
@@ -38,7 +38,7 @@ export interface TooltipTrigger {
    * the time. **The control still needs its own accessible name.**
    */
   triggerProps: {
-    ref: Ref<HTMLElement>
+    ref: (node: HTMLElement | null) => void
     'aria-describedby': string | undefined
     onPointerEnter: (event: React.PointerEvent<HTMLElement>) => void
     onPointerLeave: () => void

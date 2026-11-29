@@ -78,7 +78,7 @@ const Tooltip = observer(function Tooltip({
   const trigger = cloneElement(children, {
     ...triggerProps,
     ref: (node: HTMLElement | null) => {
-      ;(triggerProps.ref as (node: HTMLElement | null) => void)(node)
+      triggerProps.ref(node)
       const theirs = props.ref
       if (typeof theirs === 'function') {
         theirs(node)

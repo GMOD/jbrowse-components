@@ -119,7 +119,8 @@ export function useTrackControlMenu(
       if (list.length === 0) {
         return
       }
-      const from = list.indexOf(document.activeElement as HTMLElement)
+      const active = document.activeElement
+      const from = active instanceof HTMLElement ? list.indexOf(active) : -1
       const next =
         to === 'first'
           ? 0
@@ -144,20 +145,18 @@ export function useTrackControlMenu(
       ref.current
     )?.focus()
 
-    const moves: Record<string, number | 'first' | 'last'> = {
-      ArrowDown: 1,
-      ArrowUp: -1,
-      Home: 'first',
-      End: 'last',
-    }
+    const moves = new Map<string, number | 'first' | 'last'>([
+      ['ArrowDown', 1],
+      ['ArrowUp', -1],
+      ['Home', 'first'],
+      ['End', 'last'],
+    ])
     const onKey = (event: KeyboardEvent) => {
+      const to = moves.get(event.key)
       if (event.key === 'Escape') {
         close()
         anchor.focus()
-        return
-      }
-      const to = moves[event.key]
-      if (to !== undefined) {
+      } else if (to !== undefined) {
         // Without this the arrows scroll the page, and a page scroll closes
         // this menu — so every attempt to walk the list would dismiss it.
         event.preventDefault()
