@@ -20,6 +20,7 @@ import {
 import { genomeConfigUrl } from './genome.ts'
 import { FILE_FLAG, isUrl, locValue, splitModifier } from './parseArgv.ts'
 import { viewSettings } from './slotPath.ts'
+import { uniqueId } from './trackIds.ts'
 
 import type { Assembly, Track } from './fileInput.ts'
 import type { Entry } from './parseArgv.ts'
@@ -151,19 +152,6 @@ function opensTrack(key: string) {
 /** Whether a flag opens a data file, as a track, genome or comparison flag does. */
 export function takesFile(key: string) {
   return opensTrack(key) || isGenomeFlag(key) || isSyntenyFlag(key)
-}
-
-/**
- * `base`, or the first of `base-2`, `base-3`, ... that `used` lacks, which it
- * adds to `used`.
- */
-export function uniqueId(used: Set<string>, base: string) {
-  let id = base
-  for (let i = 2; used.has(id); i++) {
-    id = `${base}-${i}`
-  }
-  used.add(id)
-  return id
 }
 
 function entryText([key, values]: Entry) {

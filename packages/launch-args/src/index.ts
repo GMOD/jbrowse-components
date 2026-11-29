@@ -36,6 +36,7 @@ export {
   trackMatches,
   trackName,
   trackType,
+  uniqueId,
 } from './trackIds.ts'
 export {
   type ComparativeData,
@@ -57,7 +58,6 @@ export {
   launchPlan,
   launchViewType,
   takesFile,
-  uniqueId,
 } from './launchPlan.ts'
 export {
   type Entry,

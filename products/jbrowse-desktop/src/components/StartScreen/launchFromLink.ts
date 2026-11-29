@@ -9,7 +9,7 @@ import {
 import { shareEndpoint } from '@jbrowse/core/util'
 import { linkConfigRefusal } from '@jbrowse/core/util/jbrowseProtocol'
 import { hostedComparative } from '@jbrowse/launch-args/hostedGenomes'
-import { resolveTrackId } from '@jbrowse/launch-args/trackIds'
+import { resolveTrackId, uniqueId } from '@jbrowse/launch-args/trackIds'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { decodeSessionFromUrl } from '@jbrowse/product-core'
 
@@ -236,21 +236,27 @@ async function launchLinearPlan(
   const configTracks = (config?.tracks ?? []).filter(
     t => typeof t.trackId === 'string',
   )
+  // a file's track takes an id the config's tracks leave free, as jb2export
+  // names it, or the session would open the config's same-named track instead
+  const used = new Set(configTracks.map(t => t.trackId))
+  const fileIds = new Map(
+    plan.tracks.map(({ trackId }) => [trackId, uniqueId(used, trackId)]),
+  )
   // a file's trackId is exact; a --track token gets jb2export's leniency
-  const fileIds = new Set(plan.tracks.map(t => t.trackId))
   const shownTracks = plan.show.map(({ trackId: token, modifiers }) => ({
-    trackId: fileIds.has(token)
-      ? token
-      : resolveTrackId(configTracks, token, assembly),
+    trackId:
+      fileIds.get(token) ?? resolveTrackId(configTracks, token, assembly),
     modifiers,
   }))
   const pluginManager = await createPluginManager(config)
   await loadSessionSpec(
     {
       sessionAssemblies: plan.assembly ? [plan.assembly] : [],
-      sessionTracks: plan.tracks.map(track =>
-        track.assemblyNames ? track : { ...track, assemblyNames: [assembly] },
-      ),
+      sessionTracks: plan.tracks.map(track => ({
+        ...track,
+        trackId: fileIds.get(track.trackId) ?? track.trackId,
+        assemblyNames: track.assemblyNames ?? [assembly],
+      })),
       views: [
         {
           ...plan.view,

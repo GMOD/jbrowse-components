@@ -683,6 +683,49 @@ describe('a command-line plan', () => {
     )
   })
 
+  test("a file named like a config track opens as its own track, beside the config's", async () => {
+    const d = {
+      ...deps(),
+      readConfigFile: jest.fn().mockResolvedValue({
+        ...config,
+        tracks: [
+          { trackId: 'reads.bam', name: 'Configured reads' },
+          { trackId: 'reads.bam-2', name: 'More reads' },
+        ],
+      }),
+    }
+    await launchFromPlan(
+      {
+        type: 'LinearGenomeView',
+        config: '/proj/config.json',
+        tracks: [bam],
+        view: {},
+        show: [
+          { trackId: 'reads.bam', modifiers: ['height:200'] },
+          { trackId: 'reads.bam-2', modifiers: [] },
+        ],
+        unapplied: [],
+      },
+      d,
+    )
+    expect(mockLoadSessionSpec).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sessionTracks: [
+          { ...bam, trackId: 'reads.bam-3', assemblyNames: ['volvox'] },
+        ],
+        views: [
+          expect.objectContaining({
+            tracks: [
+              { trackId: 'reads.bam-3', modifiers: ['height:200'] },
+              { trackId: 'reads.bam-2', modifiers: [] },
+            ],
+          }),
+        ],
+      }),
+      pluginManager,
+    )
+  })
+
   test('a --track the config lacks fails before building a plugin manager', async () => {
     const d = deps()
     await expect(

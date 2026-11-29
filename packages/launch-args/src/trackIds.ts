@@ -15,6 +15,20 @@ export function trackType(track: Track) {
   return typeof track.type === 'string' ? track.type : ''
 }
 
+/**
+ * `base`, or the first of `base-2`, `base-3`, ... that `used` lacks, which it
+ * adds to `used`. Desktop's renderer names a file's track against the
+ * config's with it, once it has fetched the config.
+ */
+export function uniqueId(used: Set<string>, base: string) {
+  let id = base
+  for (let i = 2; used.has(id); i++) {
+    id = `${base}-${i}`
+  }
+  used.add(id)
+  return id
+}
+
 function trackAliases(track: Track): unknown[] {
   return Array.isArray(track.aliases) ? track.aliases : []
 }
