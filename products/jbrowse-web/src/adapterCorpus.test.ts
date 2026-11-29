@@ -220,17 +220,20 @@ async function readAdapter(source: Exclude<Source, Reader>) {
       ),
     ),
   )
-  return perRef.flat().map(f => f.toJSON())
+  return { refNames, features: perRef.flat().map(f => f.toJSON()) }
 }
 
-const reads = new Map<string, Promise<Rec[]>>()
+const reads = new Map<
+  string,
+  Promise<{ refNames: string[]; features: Rec[] }>
+>()
 
 function featuresOf(name: string) {
   const source = corpus[name]!
   const read =
     reads.get(name) ??
     (typeof source === 'function'
-      ? Promise.resolve(source())
+      ? Promise.resolve({ refNames: [], features: source() })
       : readAdapter(source))
   reads.set(name, read)
   return read
@@ -248,7 +251,10 @@ function statedFields(features: Rec[]) {
   return counts
 }
 
-function summary(features: Rec[]) {
+function summary({
+  refNames,
+  features,
+}: Awaited<ReturnType<typeof featuresOf>>) {
   const extent: Record<string, [number, number]> = {}
   for (const { refName, start, end } of features) {
     const [lo, hi] = extent[`${refName}`] ?? [Infinity, -Infinity]
@@ -257,7 +263,12 @@ function summary(features: Rec[]) {
       Math.max(hi, Number(end)),
     ]
   }
-  return { features: features.length, extent, fields: statedFields(features) }
+  return {
+    features: features.length,
+    extent,
+    fields: statedFields(features),
+    refNamesWithoutFeatures: refNames.filter(r => !(r in extent)),
+  }
 }
 
 function withoutIds(value: unknown): unknown {
@@ -282,6 +293,18 @@ function canonical(value: unknown): string {
   )
 }
 
+function unmatched(records: string[], against: string[]) {
+  const counts = new Map<string, number>()
+  for (const r of against) {
+    counts.set(r, (counts.get(r) ?? 0) + 1)
+  }
+  return records.filter(r => {
+    const n = counts.get(r) ?? 0
+    counts.set(r, n - 1)
+    return n <= 0
+  })
+}
+
 test('every twin names corpus entries', () => {
   expect(
     twins.flatMap(t => t.members).filter(name => !(name in corpus)),
@@ -289,7 +312,8 @@ test('every twin names corpus entries', () => {
 })
 
 test.each(Object.keys(corpus))('%s', async name => {
-  const features = await featuresOf(name)
+  const read = await featuresOf(name)
+  const { features } = read
   const ids = features.map(f => f.uniqueId)
   expect(features.length).toBeGreaterThan(0)
   expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([])
@@ -298,30 +322,35 @@ test.each(Object.keys(corpus))('%s', async name => {
       .filter(f => !(Number(f.start) >= 0 && Number(f.end) >= Number(f.start)))
       .map(locus),
   ).toEqual([])
-  expect(summary(features)).toMatchSnapshot()
+  expect(summary(read)).toMatchSnapshot()
 })
 
 test.each(twins.map(t => [t.members.join(' = '), t] as const))(
   '%s agree',
   async (_name, { members, except = {}, view = r => r }) => {
-    const all = await Promise.all(members.map(featuresOf))
+    const all = await Promise.all(
+      members.map(async m => (await featuresOf(m)).features),
+    )
     const shared = all
       .map(features => Object.keys(statedFields(features)))
       .reduce((a, b) => a.filter(k => b.includes(k)))
       .filter(k => !(k in except))
-    const [first, ...rest] = all.map(features =>
+    const [first = [], ...rest] = all.map(features =>
       view(
         features.map(f =>
           Object.fromEntries(
             ['refName', 'start', 'end', ...shared].map(k => [k, f[k]]),
           ),
         ),
-      )
-        .map(r => canonical(withoutIds(r)))
-        .sort(),
+      ).map(r => canonical(withoutIds(r))),
     )
-    for (const other of rest) {
-      expect(other).toEqual(first)
-    }
+    const twin = (i: number) => members[i + 1]
+    expect(
+      rest.map((other, i) => ({
+        twin: twin(i),
+        missing: unmatched(first, other),
+        extra: unmatched(other, first),
+      })),
+    ).toEqual(rest.map((_, i) => ({ twin: twin(i), missing: [], extra: [] })))
   },
 )

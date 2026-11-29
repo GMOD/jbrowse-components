@@ -12,6 +12,7 @@ exports[`BED6 plain 1`] = `
   "fields": {
     "strand": 109,
   },
+  "refNamesWithoutFeatures": [],
 }
 `;
 
@@ -27,6 +28,7 @@ exports[`BED6 tabix 1`] = `
   "fields": {
     "strand": 109,
   },
+  "refNamesWithoutFeatures": [],
 }
 `;
 
@@ -52,6 +54,7 @@ exports[`BED12 plain 1`] = `
     "subfeatures": 4,
     "type": 4,
   },
+  "refNamesWithoutFeatures": [],
 }
 `;
 
@@ -77,6 +80,7 @@ exports[`BED12 tabix 1`] = `
     "subfeatures": 4,
     "type": 4,
   },
+  "refNamesWithoutFeatures": [],
 }
 `;
 
@@ -194,6 +198,7 @@ exports[`Sniffles BEDPE adapter 1`] = `
     "svType": 2810,
     "type": 2810,
   },
+  "refNamesWithoutFeatures": [],
 }
 `;
 
@@ -308,6 +313,7 @@ exports[`Sniffles BEDPE spreadsheet 1`] = `
     "svType": 1405,
     "type": 1405,
   },
+  "refNamesWithoutFeatures": [],
 }
 `;
 
@@ -357,6 +363,7 @@ exports[`autoSql BED plain 1`] = `
     "thickEnd": 1,
     "thickStart": 1,
   },
+  "refNamesWithoutFeatures": [],
 }
 `;
 
@@ -406,6 +413,7 @@ exports[`autoSql BED tabix 1`] = `
     "thickEnd": 1,
     "thickStart": 1,
   },
+  "refNamesWithoutFeatures": [],
 }
 `;
 
@@ -422,6 +430,7 @@ exports[`bedGraph plain 1`] = `
     "score": 3,
     "source": 3,
   },
+  "refNamesWithoutFeatures": [],
 }
 `;
 
@@ -438,6 +447,7 @@ exports[`bedGraph tabix 1`] = `
     "score": 3,
     "source": 3,
   },
+  "refNamesWithoutFeatures": [],
 }
 `;
 
@@ -467,6 +477,7 @@ exports[`lone position -0 GWAS 1`] = `
     "score": 1990,
     "strand": 1990,
   },
+  "refNamesWithoutFeatures": [],
 }
 `;
 
@@ -483,6 +494,7 @@ exports[`lone position -0 bedGraph tabix 1`] = `
     "score": 5,
     "source": 5,
   },
+  "refNamesWithoutFeatures": [],
 }
 `;
 
@@ -511,6 +523,7 @@ exports[`lone position -0 tabix BED 1`] = `
     "ref": 1990,
     "strand": 1990,
   },
+  "refNamesWithoutFeatures": [],
 }
 `;
 
@@ -531,6 +544,7 @@ exports[`lone position 1-based GWAS 1`] = `
     "score": 19,
     "strand": 19,
   },
+  "refNamesWithoutFeatures": [],
 }
 `;
 
@@ -547,6 +561,7 @@ exports[`lone position 1-based bedGraph tabix 1`] = `
     "score": 5,
     "source": 5,
   },
+  "refNamesWithoutFeatures": [],
 }
 `;
 
@@ -566,6 +581,7 @@ exports[`lone position 1-based tabix BED 1`] = `
     "rsid": 18,
     "strand": 19,
   },
+  "refNamesWithoutFeatures": [],
 }
 `;
 
@@ -585,6 +601,7 @@ exports[`lone position plain BED 1`] = `
     "rsid": 18,
     "strand": 19,
   },
+  "refNamesWithoutFeatures": [],
 }
 `;
 
@@ -609,6 +626,7 @@ exports[`no end column (-e0) GWAS 1`] = `
     "score": 3,
     "strand": 3,
   },
+  "refNamesWithoutFeatures": [],
 }
 `;
 
@@ -629,6 +647,7 @@ exports[`no end column (-e0) bedGraph tabix 1`] = `
     "score": 3,
     "source": 3,
   },
+  "refNamesWithoutFeatures": [],
 }
 `;
 
@@ -652,6 +671,7 @@ exports[`no end column (-e0) tabix BED 1`] = `
     "rsid": 3,
     "strand": 3,
   },
+  "refNamesWithoutFeatures": [],
 }
 `;
 
@@ -670,6 +690,7 @@ exports[`touching same-named BigBed transcripts 1`] = `
     "subfeatures": 3,
     "type": 3,
   },
+  "refNamesWithoutFeatures": [],
 }
 `;
 
@@ -689,6 +710,7 @@ exports[`unmapped-mate BEDPE adapter 1`] = `
     "strand": 4,
     "type": 4,
   },
+  "refNamesWithoutFeatures": [],
 }
 `;
 
@@ -708,6 +730,7 @@ exports[`unmapped-mate BEDPE spreadsheet 1`] = `
     "strand": 3,
     "type": 3,
   },
+  "refNamesWithoutFeatures": [],
 }
 `;
 
@@ -730,6 +753,7 @@ exports[`volvox GWAS 1`] = `
     "score": 250,
     "strand": 250,
   },
+  "refNamesWithoutFeatures": [],
 }
 `;
 
@@ -751,5 +775,6 @@ exports[`volvox GWAS as tabix BED 1`] = `
     "neg_log_pvalue": 250,
     "strand": 250,
   },
+  "refNamesWithoutFeatures": [],
 }
 `;
