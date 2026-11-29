@@ -3,7 +3,11 @@ import { getEnv } from '@jbrowse/core/util'
 import { getRoot } from '@jbrowse/mobx-state-tree'
 import { createTestSession } from '@jbrowse/web/testUtils'
 
-import { installedPluginInfo } from './util.ts'
+import {
+  installedPluginInfo,
+  uninstallPlugin,
+  unloadedPermanentPlugins,
+} from './util.ts'
 
 import type { JBrowsePlugin } from '@jbrowse/core/util/types'
 
@@ -118,6 +122,45 @@ test('a kept plugin an older session still lists is at home in the permanent lis
   session.addPermanentPlugin(definition)
 
   expect(installedPluginInfo(plugin, session, undefined).home).toBe('permanent')
+  localStorage.clear()
+})
+
+test('a session plugin that loaded beside a switched-off kept copy is at home in the session', () => {
+  localStorage.clear()
+  const definition = { name: 'Foo', url: fooUrl('1.0.0') }
+  const plugin = new FooRuntimePlugin()
+  const session = createTestSession({
+    sessionSnapshot: { sessionPlugins: [definition] },
+    runtimePlugins: [{ plugin, definition, home: 'session' }],
+  })
+  // @ts-expect-error
+  getRoot(session).setReloadPluginManagerCallback(() => {})
+  session.addPermanentPlugin(definition)
+  session.setPermanentPluginDisabled(definition, true)
+
+  expect(installedPluginInfo(plugin, session, undefined).home).toBe('session')
+  expect(unloadedPermanentPlugins(session)).toEqual([
+    { ...definition, disabled: true },
+  ])
+  localStorage.clear()
+})
+
+test('uninstalling a kept plugin also takes out the session copy it shadowed', () => {
+  localStorage.clear()
+  const definition = { name: 'Foo', url: fooUrl('1.0.0') }
+  const plugin = new FooRuntimePlugin()
+  const session = createTestSession({
+    sessionSnapshot: { sessionPlugins: [definition] },
+    runtimePlugins: [{ plugin, definition, home: 'permanent' }],
+  })
+  // @ts-expect-error
+  getRoot(session).setReloadPluginManagerCallback(() => {})
+  session.addPermanentPlugin(definition)
+
+  uninstallPlugin(session, 'permanent', definition)
+
+  expect(session.permanentPlugins).toEqual([])
+  expect(session.sessionPlugins).toEqual([])
   localStorage.clear()
 })
 

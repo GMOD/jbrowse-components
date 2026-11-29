@@ -7,7 +7,10 @@ import RootModel from './rootModel.ts'
 
 import type { WebSessionModel } from '../sessionModel/index.ts'
 import type Plugin from '@jbrowse/core/Plugin'
-import type { PluginDefinition } from '@jbrowse/core/pluginDefinitions'
+import type {
+  PluginDefinition,
+  PluginHome,
+} from '@jbrowse/core/pluginDefinitions'
 
 interface CreateTestSessionArgs {
   adminMode?: boolean
@@ -18,7 +21,11 @@ interface CreateTestSessionArgs {
   }
   // pre-loaded runtime plugins, mirroring how createPluginManager builds
   // metadata so installed-plugin/session-plugin UI flows can be exercised
-  runtimePlugins?: { plugin: Plugin; definition: PluginDefinition }[]
+  runtimePlugins?: {
+    plugin: Plugin
+    definition: PluginDefinition
+    home?: PluginHome
+  }[]
 }
 
 function buildTestRoot(args?: CreateTestSessionArgs) {
@@ -30,10 +37,10 @@ function buildTestRoot(args?: CreateTestSessionArgs) {
   } = args ?? {}
   const pluginManager = new PluginManager([
     ...corePluginRecords(corePlugins),
-    ...runtimePlugins.map(({ plugin, definition }) => ({
+    ...runtimePlugins.map(({ plugin, definition, home }) => ({
       plugin,
       definition,
-      metadata: { url: pluginUrl(definition) },
+      metadata: { url: pluginUrl(definition), home },
     })),
   ]).createPluggableElements()
 

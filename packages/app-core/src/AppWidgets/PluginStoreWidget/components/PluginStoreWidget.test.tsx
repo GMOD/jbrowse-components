@@ -318,7 +318,9 @@ test('taking out a kept plugin that loaded rebuilds the app', async () => {
   getRoot(earlierVisit).setReloadPluginManagerCallback(() => {})
   earlierVisit.addPermanentPlugin(definition)
   const session = createTestSession({
-    runtimePlugins: [{ plugin: new MsaViewPlugin(), definition }],
+    runtimePlugins: [
+      { plugin: new MsaViewPlugin(), definition, home: 'permanent' },
+    ],
   })
   const reloadPluginManagerMock = jest.fn()
   // @ts-expect-error
@@ -330,6 +332,32 @@ test('taking out a kept plugin that loaded rebuilds the app', async () => {
     expect(reloadPluginManagerMock).toHaveBeenCalled()
   })
   expect(session.permanentPlugins).toEqual([])
+  localStorage.clear()
+})
+
+test("taking out a kept plugin the config's copy shadowed does not rebuild the app", () => {
+  localStorage.clear()
+  const definition = { name: 'MsaView', url: 'https://example.com/msaview.js' }
+  class MsaViewPlugin extends Plugin {
+    name = 'MsaView'
+  }
+  const earlierVisit = createTestSession({})
+  // @ts-expect-error
+  getRoot(earlierVisit).setReloadPluginManagerCallback(() => {})
+  earlierVisit.addPermanentPlugin(definition)
+  const session = createTestSession({
+    jbrowseConfig: { plugins: [definition] },
+    runtimePlugins: [
+      { plugin: new MsaViewPlugin(), definition, home: 'config' },
+    ],
+  })
+
+  session.removePermanentPlugin(definition)
+
+  expect(session.permanentPlugins).toEqual([])
+  expect(getRoot<{ pluginsUpdated: boolean }>(session).pluginsUpdated).toBe(
+    false,
+  )
   localStorage.clear()
 })
 

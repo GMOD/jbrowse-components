@@ -1,7 +1,7 @@
 import { getUnionSubtypes, types } from '@jbrowse/mobx-state-tree'
 
 import Plugin from './Plugin.ts'
-import PluginManager from './PluginManager.ts'
+import PluginManager, { runtimePluginRecords } from './PluginManager.ts'
 import { ConfigurationSchema } from './configuration/index.ts'
 import DisplayType from './pluggableElementTypes/DisplayType.ts'
 import TrackType from './pluggableElementTypes/TrackType.ts'
@@ -653,4 +653,21 @@ describe('a runtime plugin that throws after install()', () => {
     ]).createPluggableElements()
     expect(() => pm.configure()).toThrow('no root model to read')
   })
+})
+
+test("a loaded record's home is in the plugin's metadata", () => {
+  class HomedPlugin extends Plugin {
+    name = 'HomedPlugin'
+  }
+  const pm = new PluginManager(
+    runtimePluginRecords([
+      {
+        plugin: HomedPlugin,
+        definition: { name: 'Homed', url: 'https://example.com/homed.js' },
+        home: 'permanent',
+      },
+    ]),
+  )
+
+  expect(pm.pluginMetadata.HomedPlugin).toMatchObject({ home: 'permanent' })
 })

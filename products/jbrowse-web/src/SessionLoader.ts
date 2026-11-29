@@ -7,6 +7,7 @@ import {
 } from '@jbrowse/app-core'
 import {
   dropVendoredPlugins,
+  holdsPlugin,
   pluginsNotIn,
   resolvedPluginUrl,
 } from '@jbrowse/core/pluginDefinitions'
@@ -542,7 +543,15 @@ const SessionLoader = types
           ...pluginsNotIn(getPermanentPlugins(), configPlugins),
         ])
         self.addPluginLoadFailures(failures)
-        self.setConfigAndPlugins(snap, records)
+        self.setConfigAndPlugins(
+          snap,
+          records.map(record => ({
+            ...record,
+            home: configPlugins.some(c => holdsPlugin(c, record.definition))
+              ? 'config'
+              : 'permanent',
+          })),
+        )
       } catch (e) {
         console.error(e)
         self.setConfigError(e)
@@ -583,7 +592,9 @@ const SessionLoader = types
         ) {
           const { records, failures } = await loadPluginRecords(sessionPlugins)
           self.addPluginLoadFailures(failures)
-          self.setSessionPlugins(records)
+          self.setSessionPlugins(
+            records.map(record => ({ ...record, home: 'session' })),
+          )
           self.setSessionSource({
             type: 'snapshot',
             snapshot: snap,

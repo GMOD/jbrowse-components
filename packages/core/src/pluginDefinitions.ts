@@ -163,6 +163,9 @@ export function dropVendoredPlugins(
   })
 }
 
+/** The list a product's loader took a plugin from */
+export type PluginHome = 'config' | 'permanent' | 'session'
+
 /** A definition that could not be resolved or loaded, with the reason */
 export interface PluginLoadFailure {
   definition: PluginDefinition

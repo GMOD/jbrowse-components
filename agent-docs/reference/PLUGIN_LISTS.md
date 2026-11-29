@@ -86,6 +86,13 @@ UMD name. `installedPluginInfo(plugin, session, storePlugins)`, whose `home` is
 the list the loaded copy came from, and `addPluginTo`/`removePluginFrom`
 (`PluginStoreWidget/components/util.ts`) are the route every call site takes.
 
+**jbrowse-web's loader records the list each plugin came from** (`PluginRecord.home`,
+read back as `pluginMetadata[name].home`), and `home` believes it. List contents cannot
+say it: a kept entry that is switched off or skipped by safe mode holds the same plugin
+as the session copy that loaded. A product that records nothing gets the lists asked in
+the loader's order. Uninstall goes through `uninstallPlugin`, which also takes out a
+session copy the loader shadowed, since that copy would load on the rebuild.
+
 **A definition's identity is its url, never `pluginUrl`'s placeholder.** `pluginUrl()`
 returns the display text `'unknown url'` for a definition naming no loader; comparing on
 it made every unloadable definition the same plugin, so approving one trusted them all

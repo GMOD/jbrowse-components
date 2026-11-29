@@ -2,7 +2,7 @@ import {
   BaseWebSessionModel,
   WebSessionManagementMixin,
 } from '@jbrowse/app-core'
-import { holdsPlugin } from '@jbrowse/core/pluginDefinitions'
+import { holdsPlugin, isPluginUrl } from '@jbrowse/core/pluginDefinitions'
 import { addDisposer, types } from '@jbrowse/mobx-state-tree'
 import { finalizeSession } from '@jbrowse/product-core'
 
@@ -112,8 +112,12 @@ export default function sessionModelFactory({
         removePermanentPlugin(plugin: PluginDefinition) {
           removePermanentPlugin(plugin)
           if (
-            pluginManager.runtimePluginDefinitions.some(d =>
-              holdsPlugin(plugin, d),
+            pluginManager.runtimePluginDefinitions.some(
+              d =>
+                holdsPlugin(plugin, d) &&
+                Object.values(pluginManager.pluginMetadata).some(
+                  m => m.home === 'permanent' && isPluginUrl(d, m.url),
+                ),
             )
           ) {
             self.root.setPluginsUpdated()

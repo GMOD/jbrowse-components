@@ -59,6 +59,7 @@ import type {
 import type {} from './pluggableElementTypes/models/migrateTrackConfig.ts'
 import type {
   PluginDefinition,
+  PluginHome,
   PluginLoadFailure,
 } from './pluginDefinitions.ts'
 import type {} from './rpc/WebWorkerRpcDriver.ts'
@@ -665,6 +666,7 @@ export interface PluginMetadata {
   // offer to uninstall one — removing it from the config it isn't in silently
   // does nothing.
   isGlobal?: boolean
+  home?: PluginHome
   url?: string
   [key: string]: unknown
 }
@@ -699,9 +701,10 @@ export interface RuntimePluginLoadRecord extends PluginLoadRecord {
 export function runtimePluginRecords(
   records: readonly PluginRecord[],
 ): RuntimePluginLoadRecord[] {
-  return records.map(({ plugin: P, definition }) => ({
+  return records.map(({ plugin: P, definition, home }) => ({
     plugin: new P(),
     definition,
+    metadata: { home },
   }))
 }
 

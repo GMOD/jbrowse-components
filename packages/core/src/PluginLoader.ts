@@ -23,6 +23,7 @@ import type {
   ESMPluginDefinition,
   LegacyUMDPluginDefinition,
   PluginDefinition,
+  PluginHome,
   PluginLoadFailure,
   UMDPluginDefinition,
 } from './pluginDefinitions.ts'
@@ -73,6 +74,7 @@ export type { PluginLoadFailure } from './pluginDefinitions.ts'
 export interface PluginRecord {
   plugin: PluginConstructor
   definition: PluginDefinition
+  home?: PluginHome
 }
 
 export type ReExportRegistryLoader = () => Promise<{

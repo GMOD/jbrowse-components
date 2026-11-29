@@ -24,6 +24,7 @@ import {
   installedPluginInfo,
   removePluginFrom,
   setPluginPermanent,
+  uninstallPlugin,
 } from './util.ts'
 
 import type { PluginStoreModel } from '../model.ts'
@@ -85,7 +86,7 @@ const UninstallPluginIconButton = observer(function UninstallPluginIconButton({
               plugin: plugin.name,
               onClose: (name?: string) => {
                 if (name) {
-                  removePluginFrom(session, home, definition)
+                  uninstallPlugin(session, home, definition)
                 }
                 onClose()
               },

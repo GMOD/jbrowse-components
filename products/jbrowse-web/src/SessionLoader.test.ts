@@ -356,6 +356,39 @@ describe('SessionLoader', () => {
       ])
     })
 
+    it('records which list each loaded plugin came from', async () => {
+      class TestPlugin extends Plugin {
+        name = 'Test'
+      }
+      const fromConfig = { name: 'GWAS', umdUrl: 'https://example.com/g.js' }
+      const permanent = { name: 'MsaView', umdUrl: 'https://example.com/m.js' }
+      const fromSession = { name: 'Hubs', umdUrl: 'https://example.com/h.js' }
+      addPermanentPlugin(permanent)
+      jest
+        .mocked(loadPluginRecords)
+        .mockResolvedValueOnce({
+          records: [
+            { plugin: TestPlugin, definition: fromConfig },
+            { plugin: TestPlugin, definition: permanent },
+          ],
+          failures: [],
+        })
+        .mockResolvedValueOnce({
+          records: [{ plugin: TestPlugin, definition: fromSession }],
+          failures: [],
+        })
+
+      const loader = SessionLoader.create({ initialTimestamp: Date.now() })
+      await loader.loadConfigAndPlugins({ plugins: [fromConfig] })
+      await loader.loadSession({ id: 'test', sessionPlugins: [fromSession] })
+
+      expect(loader.runtimePlugins?.map(r => r.home)).toEqual([
+        'config',
+        'permanent',
+      ])
+      expect(loader.sessionPlugins?.map(r => r.home)).toEqual(['session'])
+    })
+
     // Same rule as the session list: the config's entry is pinned to the
     // version this deployment was built against, so it is the copy that runs.
     it('does not load a permanent plugin the config already names', async () => {

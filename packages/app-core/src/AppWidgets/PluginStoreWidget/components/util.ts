@@ -1,4 +1,8 @@
-import { holdsPlugin, isPluginUrl } from '@jbrowse/core/pluginDefinitions'
+import {
+  holdsPlugin,
+  isPluginUrl,
+  samePlugin,
+} from '@jbrowse/core/pluginDefinitions'
 import {
   editableConfig,
   getEnv,
@@ -8,19 +12,17 @@ import {
   isSessionWithSessionPlugins,
 } from '@jbrowse/core/util'
 
-import type { PluginDefinition } from '@jbrowse/core/pluginDefinitions'
+import type {
+  PluginDefinition,
+  PluginHome,
+} from '@jbrowse/core/pluginDefinitions'
 import type {
   AbstractSessionModel,
   BasePlugin,
   JBrowsePlugin,
 } from '@jbrowse/core/util/types'
 
-/**
- * Which plugin list a definition lives in: the jbrowse config's `plugins[]`, the
- * session's own `sessionPlugins[]`, or — where the product keeps one —
- * the browser's permanent list for this config.
- */
-export type PluginHome = 'config' | 'session' | 'permanent'
+export type { PluginHome } from '@jbrowse/core/pluginDefinitions'
 
 /**
  * The definition a loaded plugin was actually loaded from — the resolved,
@@ -39,42 +41,33 @@ function loadedDefinition(plugin: BasePlugin, session: AbstractSessionModel) {
  *
  * `adminMode` answers where a *new* install goes; it does not answer where an
  * existing one already is, and the two disagree whenever an admin opens a
- * shared or hub session that carries its own `sessionPlugins`. Editing the
- * config for one of those is silent both ways: `removePlugin` filters a list
- * the plugin was never in, so uninstalling removes nothing and still asks for a
- * whole-app reload, and an update appends a second copy under the same UMD name
- * — which `PluginManager.addPlugin` then refuses by name on the next load, so
- * the update does nothing while the admin's config.json keeps the duplicate.
+ * shared or hub session that carries its own `sessionPlugins`.
  *
- * The lists are asked in the order the loader merges them, so the answer names
- * the list the *loaded* copy came from. A config's entry outranks a permanent
- * one naming the same plugin, because that is the one the loader kept — offering
- * to uninstall the shadowed permanent entry here would be a click that visibly
- * changes nothing (the config still carries it). The permanent plugins dialog
- * still shows that entry, which is where it can be taken out.
- *
- * `holdsPlugin`, which guards both sides of the url comparison — a core plugin
- * recorded no install url, and a definition naming no loader reads back as the
- * display string 'unknown url', so neither may match anything — and matches a
- * store ref against what it resolved to, which no url comparison can.
+ * A product whose loader records the list each plugin came from (jbrowse-web)
+ * is believed. List contents cannot say it: a kept entry that is switched off
+ * or skipped by safe mode holds the same plugin as the session copy that
+ * loaded. Without a record, the lists are asked in the order a loader merges
+ * them.
  */
 function pluginHome(
   loaded: PluginDefinition | undefined,
+  recorded: PluginHome | undefined,
   session: AbstractSessionModel,
 ): PluginHome | undefined {
   const adminHome = session.adminMode ? 'config' : undefined
-  return loaded === undefined
-    ? adminHome
-    : isEditableJBrowseConfig(session.jbrowse) &&
-        session.jbrowse.plugins.some(p => holdsPlugin(p, loaded))
-      ? adminHome
+  const holds = (list: PluginDefinition[]) =>
+    loaded !== undefined && list.some(p => holdsPlugin(p, loaded))
+  const home =
+    recorded ??
+    (isEditableJBrowseConfig(session.jbrowse) && holds(session.jbrowse.plugins)
+      ? 'config'
       : isSessionWithPermanentPlugins(session) &&
-          session.permanentPlugins.some(p => holdsPlugin(p, loaded))
+          holds(session.permanentPlugins)
         ? 'permanent'
-        : isSessionWithSessionPlugins(session) &&
-            session.sessionPlugins.some(p => holdsPlugin(p, loaded))
+        : isSessionWithSessionPlugins(session) && holds(session.sessionPlugins)
           ? 'session'
-          : adminHome
+          : 'config')
+  return home === 'config' ? adminHome : home
 }
 
 /**
@@ -113,7 +106,9 @@ export function installedPluginInfo(
     storeEntry,
     installedVersion: installedVersionFromUrl(url, storeEntry?.packageName),
     isGlobal,
-    home: isGlobal ? undefined : pluginHome(definition, session),
+    home: isGlobal
+      ? undefined
+      : pluginHome(definition, metadata?.home, session),
   }
 }
 
@@ -150,8 +145,9 @@ export function unloadedPermanentPlugins(session: AbstractSessionModel) {
   if (isSessionWithPermanentPlugins(session)) {
     const { pluginManager } = getEnv(session)
     const loaded = pluginManager.plugins
-      .map(p => loadedDefinition(p, session))
-      .filter(d => pluginHome(d, session) === 'permanent')
+      .map(p => installedPluginInfo(p, session, undefined))
+      .filter(info => info.home === 'permanent')
+      .map(info => info.definition)
     return session.permanentPlugins.filter(
       entry => !loaded.some(d => d !== undefined && holdsPlugin(entry, d)),
     )
@@ -192,6 +188,25 @@ export function removePluginFrom(
   } else if (home === 'permanent' && isSessionWithPermanentPlugins(session)) {
     session.removePermanentPlugin(definition)
   } else if (home === 'session' && isSessionWithSessionPlugins(session)) {
+    session.removeSessionPlugin(definition)
+  }
+}
+
+/**
+ * Uninstall removes the plugin from its home and from the session list too,
+ * where a copy the loader shadowed would otherwise load on the rebuild.
+ */
+export function uninstallPlugin(
+  session: AbstractSessionModel,
+  home: PluginHome,
+  definition: PluginDefinition,
+) {
+  removePluginFrom(session, home, definition)
+  if (
+    home !== 'session' &&
+    isSessionWithSessionPlugins(session) &&
+    session.sessionPlugins.some(p => samePlugin(p, definition))
+  ) {
     session.removeSessionPlugin(definition)
   }
 }
