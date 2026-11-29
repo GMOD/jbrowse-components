@@ -266,7 +266,7 @@ export function connectorShape(
     (facesOneWay && !(sameRow && crossesOwnAlignment(pair, displayedRegions)))
   return {
     loop,
-    straight: plain && !loop,
+    straight: plain && !loop && !acrossSubRows,
     elbow: acrossSubRows,
     // The endpoint bps, not their screen xs, so one event holds its depth
     // while the reader zooms; no span at all for an interchromosomal pair.

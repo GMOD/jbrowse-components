@@ -196,12 +196,13 @@ export function connectorInstance(
       throughHidden: !!pair.hiddenSegmentsBetween?.length,
       alpha: loop ? 1 : LINKED_READ_LINE_ALPHA,
       straight,
+      elbow,
       loop,
       bits:
         (c.s1 < 0 ? CONNECTOR_MINUS_1 : 0) |
         (c.s2 < 0 ? CONNECTOR_MINUS_2 : 0) |
         (c.isSplit ? CONNECTOR_LEADING_2 : 0) |
-        (straight && !elbow ? CONNECTOR_STRAIGHT : 0) |
+        (straight ? CONNECTOR_STRAIGHT : 0) |
         (elbow ? CONNECTOR_ELBOW : 0) |
         (loop && arrows ? CONNECTOR_ARROW : 0),
     }

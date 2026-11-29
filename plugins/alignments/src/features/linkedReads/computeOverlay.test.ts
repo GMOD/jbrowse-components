@@ -36,8 +36,13 @@ const PALETTE = makeTestPalette({
   colorThroughHidden: [0.7, 0.7, 0.7],
 })
 import { makePileupDataResult } from '../../RenderAlignmentDataRPC/pileupData.fixture.ts'
-import { arcCategoryColor } from '../../shaders/palettes.ts'
+import { connectorColumns } from '../../connectionTables.ts'
+import {
+  arcCategoryColor,
+  buildArcColorPalette,
+} from '../../shaders/palettes.ts'
 import { getArcLegendItems } from '../../shared/legendUtils.ts'
+import { alignmentConnectorCurves } from '../../tablesGeometry.ts'
 import {
   ARC_COLOR_INTERCHROM,
   ARC_COLOR_DEFAULT,
@@ -50,7 +55,11 @@ import {
   enumerateConnectorPairs,
   resolveConnectors,
 } from './computeOverlay.ts'
-import { buildConnectorFeeds, connectorInWindows } from './connectorFeed.ts'
+import {
+  buildConnectorFeeds,
+  connectorInWindows,
+  connectorInstance,
+} from './connectorFeed.ts'
 
 import type { SwatchCategory } from '../../LinearAlignmentsDisplay/colorUtils.ts'
 import type { PileupDataResult } from '../../RenderAlignmentDataRPC/types.ts'
@@ -1854,6 +1863,33 @@ describe('joins between two sub-rows of a stacked chain', () => {
     expect(linesOf(map).size).toBe(0)
     const [arc] = arcsOf(map)
     expect(arc!.d).toBe('M 1150 17 C 1150 5 1150 5 1400 5')
+  })
+
+  it('reaches the tables as an elbow whose handles sit on the corner the browser draws', () => {
+    const connected = enumerateConnectorPairs(foldback([1, 0])).map(pair => ({
+      pair,
+      placed: connectorInstance(pair, [{ refName: 'chr3' }], 200, 12, false)!,
+    }))
+    const { connectors } = connectorColumns(
+      connected,
+      buildArcColorPalette(PALETTE),
+      PALETTE,
+      () => 0,
+    )
+    expect(connectors.kind).toEqual(['elbow'])
+    expect(
+      alignmentConnectorCurves({
+        pxPerBp: 1,
+        featureHeight: 10,
+        featureSpacing: 2,
+        connectors,
+      }),
+    ).toMatchObject({
+      handle: [2000],
+      handleRow: [0],
+      endHandle: [2000],
+      endHandleRow: [0],
+    })
   })
 
   it('still dips on one row', () => {

@@ -218,9 +218,11 @@ function modelGeometry(
         )
         const kind = placed.loop
           ? 'loop'
-          : bend === CONNECTOR_BOW
-            ? 'bow'
-            : 'curve'
+          : placed.elbow
+            ? 'elbow'
+            : bend === CONNECTOR_BOW
+              ? 'bow'
+              : 'curve'
         return [
           placed.straight
             ? `${label} ${placed.x}-${placed.x2} ${placed.row}/${placed.row2} straight`

@@ -15,6 +15,7 @@ import { connectorPlacement } from '@jbrowse/render-core/marks/connectorPlacemen
 import {
   CONNECTOR_ARROW,
   CONNECTOR_BOW,
+  CONNECTOR_ELBOW,
   CONNECTOR_LEADING_2,
   CONNECTOR_MINUS_1,
   CONNECTOR_MINUS_2,
@@ -97,7 +98,8 @@ function markColumns<N extends string>(
  * where it is flipped; `featureHeight` and `featureSpacing` are `readPitch`'s.
  * Returns each curve's two control points, `handle` and `endHandle` in bp
  * with `handleRow` and `endHandleRow` in rows as `row` counts them, a
- * straight connector's at its ends; and, where an arrowhead fits at this
+ * straight connector's at its ends and both of an elbow's at its corner, on
+ * the upper row over the lower end; and, where an arrowhead fits at this
  * scale, `arrow` true and `arrowBack`, the bp its arms reach back to, which
  * stand `arrowRows` rows off the row.
  */
@@ -117,7 +119,7 @@ export function alignmentConnectorCurves({
     end: readonly number[]
     row: readonly number[]
     endRow: readonly number[]
-    kind: readonly ('straight' | 'curve' | 'bow' | 'loop')[]
+    kind: readonly ('straight' | 'curve' | 'bow' | 'elbow' | 'loop')[]
     dip: readonly number[]
     strand: readonly number[]
     endStrand: readonly number[]
@@ -151,6 +153,7 @@ export function alignmentConnectorCurves({
         (endStrand[i]! < 0 ? CONNECTOR_MINUS_2 : 0) |
         (connectors.leading[i] ? CONNECTOR_LEADING_2 : 0) |
         (k === 'straight' ? CONNECTOR_STRAIGHT : 0) |
+        (k === 'elbow' ? CONNECTOR_ELBOW : 0) |
         (connectors.arrow[i] ? CONNECTOR_ARROW : 0),
     ),
     count,

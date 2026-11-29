@@ -361,8 +361,10 @@ export interface PlacedConnector {
  * through a region not shown, `connectorRgb`), the stroke `width` in px, and
  * the shape:
  * `straight`, a `curve` dipping `dip` px below its rows, a `bow` up over
- * them, or a `loop` where a read maps back over itself, dipping `dip` px and
- * ending in an `arrow`. A `dip` is the one the display draws: at most half
+ * them, an `elbow` between two rows of a molecule that folds back over
+ * itself, running along the upper row and turning down at the lower end, or a
+ * `loop` where a read maps back over itself, dipping `dip` px and ending in an
+ * `arrow`. A `dip` is the one the display draws: at most half
  * the room between its lower row's center and the bottom of the sections as
  * the display stacks them, scrolled to their end, so a host whose y axis ends
  * at the last row keeps every curve without reserving room under it.
@@ -391,16 +393,20 @@ export function connectorColumns(
       opacity: connected.map(({ placed }) => placed.alpha),
       width: connected.map(({ placed }) => placed.width),
       kind: connected.map(({ placed }) =>
-        placed.straight
-          ? 'straight'
-          : placed.loop
-            ? 'loop'
-            : placed.bend === CONNECTOR_BOW
-              ? 'bow'
-              : 'curve',
+        placed.elbow
+          ? 'elbow'
+          : placed.straight
+            ? 'straight'
+            : placed.loop
+              ? 'loop'
+              : placed.bend === CONNECTOR_BOW
+                ? 'bow'
+                : 'curve',
       ),
       dip: connected.map(({ placed }) =>
-        placed.straight || placed.bend === CONNECTOR_BOW ? 0 : placed.bend,
+        placed.straight || placed.elbow || placed.bend === CONNECTOR_BOW
+          ? 0
+          : placed.bend,
       ),
       strand: bits.map(b => ((b & CONNECTOR_MINUS_1) !== 0 ? -1 : 1)),
       endStrand: bits.map(b => ((b & CONNECTOR_MINUS_2) !== 0 ? -1 : 1)),

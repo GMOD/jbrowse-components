@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "In the linked view the pieces of a read that fold back over each other (50 bp or more on the opposite mapping strand) put one strand on each of two rows, joined by elbows; the rows are worked out once per molecule across every region, and the molecule reserves them as one block with no blank row under it. A same-strand overlap (a tandem duplication) keeps one row and the yellow overlap bar. Amends ADR-225"
+summary: "In the linked view, a read's pieces that fold back over each other (50 bp or more, opposite strands) take two rows, one per strand, joined by elbows and worked out once per molecule; a same-strand overlap keeps one row. Amends ADR-225"
 ---
 
 # ADR-290: A molecule that folds back over itself steps down a row
@@ -68,7 +68,10 @@ between two rows of one stacked molecule is an elbow.
   upper row and turns down at the lower foot, so the corner follows from the
   two feet's rows and the one bit says only "elbow". The cubic's two control
   points sit at the corner; the shader's `placeCubic` mirrors
-  `placeConnector`, which Canvas2D, hit testing and the SVG path call.
+  `placeConnector`, which Canvas2D, hit testing, the SVG path and the tables
+  API's `alignmentConnectorCurves` call, so the tables report it as
+  `kind: 'elbow'` and a host drawing through that engine draws the same
+  corner.
 - The overlap bar and its two kinds are found per row, and the molecule's hit
   box spans both rows.
 

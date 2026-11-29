@@ -16,7 +16,8 @@ the table at its figure's scale. Both ends lie in one region, `reversed`
 where it is flipped; `featureHeight` and `featureSpacing` are `readPitch`'s.
 Returns each curve's two control points, `handle` and `endHandle` in bp
 with `handleRow` and `endHandleRow` in rows as `row` counts them, a
-straight connector's at its ends; and, where an arrowhead fits at this
+straight connector's at its ends and both of an elbow's at its corner, on
+the upper row over the lower end; and, where an arrowhead fits at this
 scale, `arrow` true and `arrowBack`, the bp its arms reach back to, which
 stand `arrowRows` rows off the row.
 
@@ -33,7 +34,7 @@ function alignmentConnectorCurves(opts: {
     end: readonly number[]
     row: readonly number[]
     endRow: readonly number[]
-    kind: readonly ('straight' | 'curve' | 'bow' | 'loop')[]
+    kind: readonly ('straight' | 'curve' | 'bow' | 'elbow' | 'loop')[]
     dip: readonly number[]
     strand: readonly number[]
     endStrand: readonly number[]
@@ -366,7 +367,7 @@ function alignmentTables(
     color: string[]
     opacity: number[]
     width: number[]
-    kind: ('bow' | 'curve' | 'loop' | 'straight')[]
+    kind: ('bow' | 'curve' | 'elbow' | 'loop' | 'straight')[]
     dip: number[]
     strand: (1 | -1)[]
     endStrand: (1 | -1)[]
