@@ -1,6 +1,6 @@
 ---
 name: ui-state-holds-keys-not-indices
-description: UI state that outlives a data commit (a click, a pin, a per-row incumbent) holds a semantic key that re-resolves against the rebuilt data, never an index into arrays a refetch replaces. Read before storing anything the pointer produced.
+description: UI state that outlives a data commit (a click, a pin, a per-row incumbent) holds a semantic key that re-resolves against the rebuilt data, never an index into arrays a refetch replaces, and what a session saves names a record by what it states, never by the adapter's feature id. Read before storing anything the pointer produced.
 ---
 
 # UI state holds keys, not indices
@@ -87,6 +87,24 @@ key, a `Map` keyed on it needs no invalidation protocol at all; that is the
 same move [carry-the-decision-not-the-rendered-state](carry-the-decision-not-the-rendered-state.md)
 makes for a different reason.
 
+## A saved key is one the record states
+
+A feature id is a key for the session that fetched it and an index for every
+session after. Adapters build it from a row number (PAF) or a bgzip offset
+(BedTabix), so re-sorting, re-indexing or respelling the id hands a saved id
+to another record. PAF's `syntenyId` change, BEDPE's `-r2` reordering and
+BLAST's `-s-`/`-t-` spelling each re-targeted saved hidden features, with no
+error.
+
+So volatile state may hold `feature.id()`, as `clickedFeatureUniqueId` does,
+and persisted state may not. `LinearSyntenyDisplay.hiddenFeatureKeys` holds a
+`SyntenyRecordKey` (both loci, the strand, any gene names) and hides every
+record that states the same, read either way round, since a reversed level
+fetches the record from its other side. Two unnamed records at one locus hide
+together, which is the price of a key that survives the file changing
+(`hiddenFeatureKeys.integration.test.ts`). `LinearBasicDisplay`'s pin, solo
+and hide still persist ids.
+
 ## What to check in review
 
 - Anything written by a pointer event and read after an `await`, a debounce or
@@ -95,3 +113,5 @@ makes for a different reason.
   drop the index in the same transaction?
 - If it holds a key: does the resolver answer "gone" as empty rather than
   falling back to a positional guess?
+- If it is saved in the session: is its key something the record states, or
+  something the adapter built, such as `feature.id()`?
