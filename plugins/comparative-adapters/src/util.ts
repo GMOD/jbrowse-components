@@ -42,7 +42,11 @@ export type MultiGenomeAssemblyConfigModel = ConfigModelForSlots<
 // JBrowse assembly name -> its PanSN sample prefix in the PAF (identity when
 // unmapped).
 function assemblyNameToPanSN(conf: MultiGenomeAssemblyConfigModel) {
-  return readConfObject(conf, 'assemblyNameToPanSN') as Record<string, string>
+  const map: Record<string, string> = readConfObject(
+    conf,
+    'assemblyNameToPanSN',
+  )
+  return map
 }
 
 // Resolve one assembly name to its PanSN sample prefix; undefined passes through

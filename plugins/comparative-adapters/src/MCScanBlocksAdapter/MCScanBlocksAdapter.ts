@@ -220,7 +220,7 @@ export default class MCScanBlocksAdapter extends ComparativeAdapterBase<MCScanBl
 
   async setupPre(opts: ComparativeOptions) {
     const blockAssemblies = this.getConf('blockAssemblies')
-    const bedLocations = this.getConf('bedLocations') as FileLocation[]
+    const bedLocations: FileLocation[] = this.getConf('bedLocations')
     // one BED per column, all present: caught here so a misconfigured track
     // fails with the offending column rather than an opaque openLocation error
     // deep in the download
