@@ -970,4 +970,14 @@ describe('a UMD bundle on the page', () => {
       /JBrowsePluginThrower is undefined/,
     )
   })
+
+  it('names the global a bundle built under another name did define', async () => {
+    evaluateOnAppend(() => {
+      scope.JBrowsePluginThrowerPlugin = { default: class {} }
+    })
+    await expect(new PluginLoader().loadPlugin(definition)).rejects.toThrow(
+      /"name" is the bundle's global name minus its "JBrowsePlugin" prefix .*Globals of that form on this page: JBrowsePluginThrowerPlugin$/,
+    )
+    delete scope.JBrowsePluginThrowerPlugin
+  })
 })
