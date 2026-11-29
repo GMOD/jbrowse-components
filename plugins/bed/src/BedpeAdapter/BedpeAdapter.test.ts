@@ -3,6 +3,7 @@ import { toArray } from 'rxjs/operators'
 
 import BedpeAdapter from './BedpeAdapter.ts'
 import configSchema from './configSchema.ts'
+import { featureData } from './util.ts'
 
 function makeAdapter() {
   return new BedpeAdapter(
@@ -75,6 +76,18 @@ test('unset name and score columns read as absent, not as "." and NaN', async ()
   const feature = await firstArrowheadFeature()
   expect(feature.get('name')).toBeUndefined()
   expect(feature.get('score')).toBeUndefined()
+})
+
+test("a score column holding no number, as Sniffles' ',', reads as absent, not NaN", () => {
+  const feature = featureData(
+    '1\t564465\t564465\tMT\t3917\t3917\t122419_0\t,\t-\t+\tTRA',
+    'sniffles-0',
+    false,
+  )
+  expect(feature.get('score')).toBeUndefined()
+  expect(
+    featureData('1\t1\t2\t1\t3\t4\tn\t0\t+\t-', 'zero', false).get('score'),
+  ).toBe(0)
 })
 
 test('basic', async () => {

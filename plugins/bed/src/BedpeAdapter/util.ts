@@ -23,11 +23,12 @@ export function featureData(
   const ref2 = l[swap ? 0 : 3]!
   const start2 = +l[swap ? 1 : 4]!
   const end2 = +l[swap ? 2 : 5]!
-  // '.' is BED's "missing" marker, so a file that leaves the standard name and
-  // score columns unset must not produce the literal string '.' and a NaN
-  // score. Same rule `defaultParser` applies on the plain-BED path.
+  // '.' is BED's "missing" marker, so a file that leaves the standard name
+  // column unset must not produce the literal string '.'. A score column that
+  // holds no number ('.', or Sniffles' ',') leaves the score absent, not NaN.
   const name = l[6] === '.' ? undefined : l[6]
-  const score = l[7] && l[7] !== '.' ? +l[7] : undefined
+  const scoreNumber = l[7] ? Number(l[7]) : Number.NaN
+  const score = Number.isNaN(scoreNumber) ? undefined : scoreNumber
   // Columns 9 and 10 ride with the blocks they describe. Left behind on a
   // flipped row they anchored the feature at one end and gave it the other
   // end's orientation, which every consumer reading a junction edge off the

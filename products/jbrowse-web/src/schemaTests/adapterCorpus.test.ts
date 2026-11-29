@@ -317,6 +317,11 @@ test.each(Object.keys(corpus))('%s', async name => {
       .filter(f => !(Number(f.start) >= 0 && Number(f.end) >= Number(f.start)))
       .map(locus),
   ).toEqual([])
+  expect([
+    ...new Set(
+      features.flatMap(f => Object.keys(f).filter(k => Number.isNaN(f[k]))),
+    ),
+  ]).toEqual([])
   expect(summary(read)).toMatchSnapshot()
 })
 
