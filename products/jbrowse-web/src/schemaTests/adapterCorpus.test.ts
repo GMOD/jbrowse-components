@@ -12,7 +12,7 @@ import corePlugins from '../corePlugins.ts'
 
 type Rec = Record<string, unknown>
 
-type Source = { type: string; uri: string; [slot: string]: unknown } | Reader
+type Source = { type: string; [slot: string]: unknown } | Reader
 
 type Reader = () => Rec[]
 
@@ -21,6 +21,15 @@ const bed = 'plugins/bed/src'
 const sniffles =
   'plugins/spreadsheet-view/src/SpreadsheetView/test_data/reads_lr_skbr3.fa_ngmlr-0.2.3_mapped.bam.sniffles1kb_auto_l8_s5_noalt.bedpe'
 const unmappedMate = `${bed}/BedpeAdapter/test_data/unmapped-mate.bedpe`
+const volvoxVcf =
+  'plugins/variants/src/VcfTabixAdapter/test_data/volvox.filtered.vcf.gz'
+
+function fileLocation(file: string) {
+  return {
+    uri: pathToFileURL(path.join(repoRoot, file)).href,
+    locationType: 'UriLocation',
+  }
+}
 
 function spreadsheetBedpe(file: string): Reader {
   return () =>
@@ -116,6 +125,12 @@ const corpus: Record<string, Source> = {
   'unmapped-mate BEDPE spreadsheet': spreadsheetBedpe(unmappedMate),
   'Sniffles BEDPE adapter': { type: 'BedpeAdapter', uri: sniffles },
   'Sniffles BEDPE spreadsheet': spreadsheetBedpe(sniffles),
+  'volvox VCF tabix': { type: 'VcfTabixAdapter', uri: volvoxVcf },
+  'volvox VCF split, its CSI index named': {
+    type: 'SplitVcfTabixAdapter',
+    vcfGzLocationMap: { ctgA: fileLocation(volvoxVcf) },
+    indexLocationMap: { ctgA: fileLocation(`${volvoxVcf}.csi`) },
+  },
   'touching same-named BigBed transcripts': {
     type: 'BigBedAdapter',
     uri: `${bed}/BigBedAdapter/test_data/samename.bb`,
@@ -150,6 +165,7 @@ function unorderedEndPairs(records: Rec[]) {
 }
 
 const twins: Twins[] = [
+  { members: ['volvox VCF tabix', 'volvox VCF split, its CSI index named'] },
   { members: ['BED12 plain', 'BED12 tabix'] },
   { members: ['BED3 plain', 'BED3 tabix'] },
   { members: ['autoSql BED plain', 'autoSql BED tabix'] },
@@ -198,7 +214,10 @@ async function readAdapter(source: Exclude<Source, Reader>) {
   const adapter = await getFeatureAdapterOrThrow({
     pluginManager,
     sessionId: 'adapterCorpus',
-    adapterConfig: { ...source, baseUri: pathToFileURL(`${repoRoot}/`).href },
+    adapterConfig:
+      'uri' in source
+        ? { ...source, baseUri: pathToFileURL(`${repoRoot}/`).href }
+        : source,
   })
   const refNames = await adapter.getRefNames()
   const perRef = await Promise.all(

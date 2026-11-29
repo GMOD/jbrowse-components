@@ -776,3 +776,53 @@ exports[`volvox GWAS as tabix BED 1`] = `
   "refNamesWithoutFeatures": [],
 }
 `;
+
+exports[`volvox VCF split, its CSI index named 1`] = `
+{
+  "extent": {
+    "ctgA": [
+      276,
+      49288,
+    ],
+  },
+  "features": 45,
+  "fields": {
+    "ALT": 45,
+    "CHROM": 45,
+    "FORMAT": 45,
+    "INFO": 45,
+    "POS": 45,
+    "QUAL": 45,
+    "REF": 45,
+    "description": 45,
+    "samples": 45,
+    "type": 45,
+  },
+  "refNamesWithoutFeatures": [],
+}
+`;
+
+exports[`volvox VCF tabix 1`] = `
+{
+  "extent": {
+    "ctgA": [
+      276,
+      49288,
+    ],
+  },
+  "features": 45,
+  "fields": {
+    "ALT": 45,
+    "CHROM": 45,
+    "FORMAT": 45,
+    "INFO": 45,
+    "POS": 45,
+    "QUAL": 45,
+    "REF": 45,
+    "description": 45,
+    "samples": 45,
+    "type": 45,
+  },
+  "refNamesWithoutFeatures": [],
+}
+`;
