@@ -56,6 +56,9 @@ users to really intuitively understand our visuals".
   (ADR-293), so the pairs spanning a short-read deletion fill the first screen
   without the `svSignal` filter. The captures of four orders at thirteen loci,
   the review's probes and the gate logs are in `round7-widest/`.
+- **A paired read split by an inversion paints a tint of the LL green or RR
+  blue its connector paints** (ADR-294), and the key lists each tint under
+  its pair color. Its review is in `round7-widest/review-colour/`.
 
 ## Decided, nothing to build
 

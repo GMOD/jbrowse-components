@@ -513,7 +513,9 @@ const CATEGORY_LEGEND: Record<SwatchCategory, string> = {
   // reading differently is the drift PAIR_DIRECTION_LABELS exists to stop.
   pairRL: PAIR_DIRECTION_LABELS.RL,
   pairLL: PAIR_DIRECTION_LABELS.LL,
+  splitInversionLL: 'Split paired-end read (LL-type)',
   pairRR: PAIR_DIRECTION_LABELS.RR,
+  splitInversionRR: 'Split paired-end read (RR-type)',
   normalInsert: 'Normal',
   longInsert: 'Long insert',
   shortInsert: 'Short insert',
@@ -532,8 +534,6 @@ const CATEGORY_LEGEND: Record<SwatchCategory, string> = {
   // A connection never paints these two: it knows more than strand and names
   // its junction class from `ARC_SPLIT_LABELS`.
   splitInverted: 'Split paired-end read (inverted)',
-  splitInversionLL: 'Split paired-end read (LL-type)',
-  splitInversionRR: 'Split paired-end read (RR-type)',
   splitSameStrand: 'Split paired-end read (same strand)',
   interchrom: CONNECTION_LABELS.interchrom,
   unmappedMate: 'Unmapped mate',

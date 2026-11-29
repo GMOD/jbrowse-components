@@ -54,7 +54,10 @@ fetched; a supplementary's first SA entry is taken as its primary.
 
 Under a color field whose `colorFieldDefs.ts` entry sets `orientation`, which
 today is `insertSizeAndOrientation` alone, chain mode adds levels to the field:
-a split mate's junction (`splitInverted`, `splitSameStrand`), an unpaired split
+a split mate's junction (`splitSameStrand`, and for an inversion the class
+its connector paints, `splitInversionLL` / `splitInversionRR`, a tint of the
+LL and RR pair colors, with `splitInverted` left for a mate whose junctions
+name both classes or leave the chromosome, ADR-294), an unpaired split
 segment's **own mapping strand** (`unpairedSplitReverse`,
 `unpairedSplitForward`, painted `revStrand` / `fwdStrand`), an unmapped mate
 and an interchromosomal mate. `encoding.color`'s `scale.domain`, `scale.range`
