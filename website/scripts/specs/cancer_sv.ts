@@ -204,6 +204,7 @@ function realignedReadsPartSpecs(): ScreenshotSpec[] {
               // the coverage band; at 11 the pileup ran onto a scrollbar.
               mark: { height: 8 },
             },
+            junctions: { show: false },
             height: 470,
           },
         ],
