@@ -61,96 +61,17 @@ export function breakendTickPx(
 }
 
 /**
- * One end of a paired record, 0-based and half-open like every other coordinate
- * on a feature.
- */
-export interface FeatureEnd {
-  refName: string
-  start: number
-  end: number
-  /** which way the sequence this end keeps runs from it: 1 right, -1 left, 0 unknown */
-  mateDirection: number
-}
-
-const UNPAIRED_END: FeatureEnd = {
-  refName: 'unknown',
-  start: 0,
-  end: 0,
-  mateDirection: 0,
-}
-
-/**
- * #api
- * A paired record's two ends, read from whichever of the two things a producer
- * states the far one with: the `mate` field a paired adapter fills in, or a VCF
- * `ALT` this parses. `paired` is false for a record that names no other end,
- * and `k2` is then a placeholder no view resolves.
- *
- * One resolver where there were three — the arc display's endpoint pair,
- * `svMateLocus`'s far end for a chain walk, and `pairedEndsLocString`'s two
- * windows for the row menu. Each spelled the 1-based-to-interbase shift itself
- * (`parseSvAlt` reports VCF's 1-based position while `mate.start` is already
- * 0-based) and two of them read `ALT` ahead of `mate` while the third read
- * `mate` first.
- */
-export function makeFeaturePair(feature: Feature, alt?: string) {
-  const start = feature.get('start')
-  const parsed = parseSvAlt(feature, alt)
-  const mate = feature.get('mate') as Partial<FeatureEnd> | undefined
-  const isSymbolic =
-    alt !== undefined && SV_SYMBOLIC_ALLELES.some(a => alt.startsWith(a))
-  // a paired adapter with no VCF ALT to parse (StarFusion, and any adapter that
-  // knows which side of its own breakpoint is retained) states the tick on the
-  // feature the way it states the mate's on `mate`
-  const own = feature.get('mateDirection')
-  const there =
-    mate?.refName !== undefined && mate.start !== undefined
-      ? {
-          ...mate,
-          refName: mate.refName,
-          start: mate.start,
-          end: mate.end ?? mate.start + 1,
-          mateDirection: mate.mateDirection ?? 0,
-        }
-      : parsed
-        ? {
-            refName: parsed.mateRefName,
-            start: parsed.matePos - 1,
-            end: parsed.matePos,
-            mateDirection: parsed.mateDirection ?? 0,
-          }
-        : undefined
-  return {
-    k1: {
-      refName: feature.get('refName'),
-      start,
-      // symbolic alleles: an arc spans start→end, so the local end collapses to
-      // start + 1
-      end: parsed && isSymbolic ? start + 1 : feature.get('end'),
-      mateDirection:
-        parsed?.joinDirection ?? (typeof own === 'number' ? own : 0),
-    },
-    k2: there ?? UNPAIRED_END,
-    paired: there !== undefined,
-  }
-}
-
-export type FeaturePair = ReturnType<typeof makeFeaturePair>
-
-/**
  * #api
  * Where a record's other end is, in the feature's own refName namespace and
- * 0-based like every other coordinate on a feature.
+ * 0-based like every other coordinate on a feature: the junction `junctionEnds`
+ * puts there, so a chord lands where the split view opens.
  *
  * `undefined` when the record names no other end, which is most of a VCF: a
  * plain SNV, or an indel, which is a single span.
  */
 export function svMateLocus(feature: Feature) {
-  const { k2, paired } = makeFeaturePair(
-    feature,
-    (feature.get('ALT') as string[] | undefined)?.[0],
-  )
-  return paired ? { refName: k2.refName, pos: k2.start } : undefined
+  const mate = junctionEnds(feature)?.mate
+  return mate && { refName: mate.refName, pos: mate.pos }
 }
 
 /**

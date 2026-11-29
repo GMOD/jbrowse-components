@@ -14,9 +14,9 @@ what it is, where it is minted, and why it is opaque rather than
 type-only change.
 
 - **VCF breakend partners** (`@jbrowse/sv-core`): `junctionEnds`,
-  `FeatureEnd`, `toCanonicalRefName`, and their readers in the breakpoint split
-  view (`findFeatureViewLevel`, `variantPaths`). Both ends of a `FeatureEnd`
-  carry the file's spelling, and `pairedEndsLocString` compares them with each
+  `JunctionEnd`, `toCanonicalRefName`, and their readers in the breakpoint
+  split view (`findFeatureViewLevel`, `variantPaths`). Both ends of a
+  `junctionEnds` pair carry the file's spelling, and `pairedEndsLocString` compares them with each
   other, which is safe. The ALT partner wants `AdapterRefName`. Check whether
   the own end, `feature.get('refName')` on the main thread, is canonical first.
   If it is, `own.refName === mate.refName` already straddles.

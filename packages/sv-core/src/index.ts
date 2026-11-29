@@ -20,7 +20,6 @@ export {
   hasBreakpointSplitView,
   junctionEnds,
   linearGenomeViewOf,
-  makeFeaturePair,
   makeTitle,
   navToLoc,
   pairedEndsLocString,
@@ -33,8 +32,6 @@ export {
 } from './util.ts'
 export type {
   BreakpointSplitViewHost,
-  FeatureEnd,
-  FeaturePair,
   JunctionEnd,
   Region,
   ViewWithAssemblyNames,
