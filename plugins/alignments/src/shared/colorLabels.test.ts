@@ -183,7 +183,7 @@ describe('legend.title heads the key the color channel draws', () => {
       titles(
         getAlignmentsColorScales({ ...merged, colorTitle: 'Orientation' }),
       ),
-    ).toEqual(['Orientation and per-read arc colors'])
+    ).toEqual(['Orientation and arc colors'])
     expect(
       titles(getAlignmentsColorScales({ ...merged, colorTitle: '' })),
     ).toEqual([''])
