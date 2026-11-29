@@ -125,7 +125,7 @@ export default class HttpMap {
     try {
       return JSON.parse(
         await openLocation(file, this.pluginManager).readFile('utf8'),
-      )
+      ) as T
     } catch (error) {
       if (ifMissing !== undefined && isMissingFile(error)) {
         return ifMissing
