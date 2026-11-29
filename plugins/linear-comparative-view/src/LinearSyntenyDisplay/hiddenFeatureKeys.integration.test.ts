@@ -1,7 +1,8 @@
 // A hidden alignment is saved as what the record states, so a session reloaded
 // over a file whose rows were re-sorted still hides the same block. The PAF
 // adapter's feature id is the row index, and the id-keyed version this
-// replaced hid whichever block moved into the saved row.
+// replaced hid whichever block moved into the saved row, and lost the block
+// once reversed rows fetched it from the other assembly under another id.
 import { getEnv } from '@jbrowse/core/util'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { createTestSession } from '@jbrowse/web/testUtils'
@@ -96,6 +97,27 @@ test('hiding the same record twice holds one key', async () => {
   display.hideFeature(getFeatureAtIndex(display.featureData!, idx))
   expect(display.hiddenFeatureKeys).toHaveLength(1)
   expect(view.hiddenFeatureCount).toBe(1)
+}, 30000)
+
+test('a reloaded session hides the same block after the rows are reversed', async () => {
+  const { view, display } = await openOver('rows.paf')
+  const feature = getFeatureAtIndex(
+    display.featureData!,
+    indexAtStart(display, 5000),
+  )
+  display.hideFeature(feature)
+  view.reverseRows()
+
+  const saved = getSnapshot(view)
+  const after = sessionOver('rows.paf')
+  await getEnv(after).pluginManager.preloadSessionTypes({ views: [saved] })
+  const reloaded = await loadedDisplay(
+    after.addView('LinearSyntenyView', saved),
+  )
+  const moved = indexAtStart(reloaded, 8000)
+  expect(getFeatureAtIndex(reloaded.featureData!, moved).refName).toBe('ctgB')
+  expect(reloaded.featureData!.featureIds[moved]).not.toBe(feature.id)
+  expect([...reloaded.hiddenFeatureIdx]).toEqual([moved])
 }, 30000)
 
 test('a reloaded session hides the same block after the rows are re-sorted', async () => {
