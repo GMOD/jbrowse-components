@@ -17,7 +17,16 @@ test('starfusion import', () => {
   expect(parseSTARFusionBuffer(fs.readFileSync(filepath))).toMatchSnapshot()
 })
 
-// Regression: the leading `#` was sliced off whether or not it was there, so a
+test('a fusion row carries its FusionName and junction read count', () => {
+  const { rows } = parseSTARFusionBuffer(
+    enc(
+      `#FusionName\tJunctionReadCount\tLeftBreakpoint\tRightBreakpoint\nA--B\t12\tchr1:100:+\tchr2:200:-\n`,
+    ),
+  ).rowSet
+  expect(rows[0]!.feature).toMatchObject({ name: 'A--B', score: 12 })
+})
+
+// Regression: the leading `#`was sliced off whether or not it was there, so a
 // header without one lost the first character of its first column name
 test('a header with no leading # keeps its first column name', () => {
   const withHash = parseSTARFusionBuffer(

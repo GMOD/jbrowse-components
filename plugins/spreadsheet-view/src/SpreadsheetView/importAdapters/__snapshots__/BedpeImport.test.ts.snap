@@ -54,6 +54,9 @@ exports[`parses standard 6-column BED file 1`] = `
           "strand": "-",
         },
         "feature": {
+          "ALT": [
+            "<TRA>",
+          ],
           "end": 564465,
           "field_0": "TRA",
           "mate": {
@@ -64,9 +67,11 @@ exports[`parses standard 6-column BED file 1`] = `
           },
           "name": "122419_0",
           "refName": "1",
-          "score": ",",
+          "score": NaN,
           "start": 564465,
           "strand": -1,
+          "svType": "BND",
+          "type": "paired_feature",
           "uniqueId": "bedpe-0",
         },
       },
@@ -85,6 +90,9 @@ exports[`parses standard 6-column BED file 1`] = `
           "strand": "-",
         },
         "feature": {
+          "ALT": [
+            "<TRA>",
+          ],
           "end": 565470,
           "field_0": "TRA",
           "mate": {
@@ -95,9 +103,11 @@ exports[`parses standard 6-column BED file 1`] = `
           },
           "name": "116060_1",
           "refName": "1",
-          "score": ",",
+          "score": NaN,
           "start": 565470,
           "strand": -1,
+          "svType": "BND",
+          "type": "paired_feature",
           "uniqueId": "bedpe-1",
         },
       },
@@ -116,6 +126,9 @@ exports[`parses standard 6-column BED file 1`] = `
           "strand": "+",
         },
         "feature": {
+          "ALT": [
+            "<TRA>",
+          ],
           "end": 567235,
           "field_0": "TRA",
           "mate": {
@@ -126,9 +139,11 @@ exports[`parses standard 6-column BED file 1`] = `
           },
           "name": "116060_1",
           "refName": "1",
-          "score": ",",
+          "score": NaN,
           "start": 567235,
           "strand": 1,
+          "svType": "BND",
+          "type": "paired_feature",
           "uniqueId": "bedpe-2",
         },
       },

@@ -122,6 +122,7 @@ export { default as VcfFeature } from './VcfFeature/index.ts'
 export {
   parseStarFusionBreakpoint,
   starFusionColumns,
+  starFusionFeature,
 } from './StarFusionAdapter/starFusion.ts'
 export type { FusionBreakpoint } from './StarFusionAdapter/starFusion.ts'
 

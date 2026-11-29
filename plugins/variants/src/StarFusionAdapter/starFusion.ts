@@ -1,3 +1,5 @@
+import { SimpleFeature } from '@jbrowse/core/util'
+
 export type FusionBreakpoint = {
   refName: string
   start: number
@@ -52,4 +54,30 @@ export function parseStarFusionBreakpoint(
     strand,
     mateDirection: strand === undefined ? 0 : isDonor ? -strand : strand,
   }
+}
+
+/**
+ * A STAR-Fusion row as a fusion feature anchored at its donor, or at its
+ * acceptor when `flip`, with the other end as its `mate` and every column of
+ * the row on it as read
+ */
+export function starFusionFeature(
+  columnNames: string[],
+  cols: string[],
+  uniqueId: string,
+  flip: boolean,
+) {
+  const row = Object.fromEntries(columnNames.map((name, i) => [name, cols[i]]))
+  const donor = parseStarFusionBreakpoint(row.LeftBreakpoint!, true)
+  const acceptor = parseStarFusionBreakpoint(row.RightBreakpoint!, false)
+  const [primary, mate] = flip ? [acceptor, donor] : [donor, acceptor]
+  return new SimpleFeature({
+    uniqueId,
+    ...primary,
+    name: row.FusionName,
+    score: row.JunctionReadCount ? +row.JunctionReadCount : undefined,
+    type: 'fusion',
+    mate,
+    ...row,
+  })
 }

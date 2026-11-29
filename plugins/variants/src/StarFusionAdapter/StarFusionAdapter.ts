@@ -6,15 +6,19 @@ import {
   buildPairedIntervalTree,
   intervalTreeFeatures,
 } from '@jbrowse/core/data_adapters/intervalTreeFeatures'
-import { SimpleFeature, fetchAndMaybeUnzip } from '@jbrowse/core/util'
+import { fetchAndMaybeUnzip } from '@jbrowse/core/util'
 import { openLocation } from '@jbrowse/core/util/io'
 import { parseLineByLine } from '@jbrowse/core/util/parseLineByLine'
 
-import { parseStarFusionBreakpoint, starFusionColumns } from './starFusion.ts'
+import {
+  parseStarFusionBreakpoint,
+  starFusionColumns,
+  starFusionFeature,
+} from './starFusion.ts'
 
 import type { StarFusionAdapterConfig } from './configSchema.ts'
 import type { BaseOptions } from '@jbrowse/core/data_adapters/BaseAdapter'
-import type { Feature, Region } from '@jbrowse/core/util'
+import type { Region } from '@jbrowse/core/util'
 
 export default class StarFusionAdapter extends BaseFeatureDataAdapter<StarFusionAdapterConfig> {
   private loadData = cachedSetup({ setup: opts => this.loadDataP(opts) })
@@ -64,30 +68,6 @@ export default class StarFusionAdapter extends BaseFeatureDataAdapter<StarFusion
     return [...new Set([...Object.keys(feats1), ...Object.keys(feats2)])]
   }
 
-  private featureFromLine(
-    line: string,
-    columnNames: string[],
-    uniqueId: string,
-    flip: boolean,
-  ): Feature {
-    const cols = line.split('\t')
-    const row = Object.fromEntries(
-      columnNames.map((name, i) => [name, cols[i]]),
-    )
-    const donor = parseStarFusionBreakpoint(row.LeftBreakpoint!, true)
-    const acceptor = parseStarFusionBreakpoint(row.RightBreakpoint!, false)
-    const [primary, mate] = flip ? [acceptor, donor] : [donor, acceptor]
-    return new SimpleFeature({
-      uniqueId,
-      ...primary,
-      name: row.FusionName,
-      score: row.JunctionReadCount ? +row.JunctionReadCount : undefined,
-      type: 'fusion',
-      mate,
-      ...row,
-    })
-  }
-
   private async loadFeatureTreeP(refName: string) {
     const { columnNames, feats1, feats2 } = await this.loadData()
     return buildPairedIntervalTree(
@@ -96,7 +76,7 @@ export default class StarFusionAdapter extends BaseFeatureDataAdapter<StarFusion
       refName,
       'starfusion',
       (line, uniqueId, flip) =>
-        this.featureFromLine(line, columnNames, uniqueId, flip),
+        starFusionFeature(columnNames, line.split('\t'), uniqueId, flip),
     )
   }
 

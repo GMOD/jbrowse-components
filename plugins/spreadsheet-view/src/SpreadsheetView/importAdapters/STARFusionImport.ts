@@ -1,7 +1,4 @@
-import {
-  parseStarFusionBreakpoint,
-  starFusionColumns,
-} from '@jbrowse/plugin-variants'
+import { starFusionColumns, starFusionFeature } from '@jbrowse/plugin-variants'
 
 import { isNumber } from './isNumber.ts'
 import { bufferToLines } from './util.ts'
@@ -17,20 +14,16 @@ export function parseSTARFusionBuffer(buffer: Uint8Array) {
     rowSet: {
       rows: lines.slice(1).map((line, rowNumber) => {
         const cols = line.split('\t')
-        const row = Object.fromEntries(
-          columns.map((h, i) => [h, isNumber(cols[i]) ? +cols[i] : cols[i]!]),
-        )
         return {
-          cellData: row,
-          feature: {
-            uniqueId: `sf-${rowNumber}`,
-            type: 'fusion',
-            ...parseStarFusionBreakpoint(row.LeftBreakpoint as string, true),
-            mate: parseStarFusionBreakpoint(
-              row.RightBreakpoint as string,
-              false,
-            ),
-          },
+          cellData: Object.fromEntries(
+            columns.map((h, i) => [h, isNumber(cols[i]) ? +cols[i] : cols[i]!]),
+          ),
+          feature: starFusionFeature(
+            columns,
+            cols,
+            `sf-${rowNumber}`,
+            false,
+          ).toJSON(),
         }
       }),
     },

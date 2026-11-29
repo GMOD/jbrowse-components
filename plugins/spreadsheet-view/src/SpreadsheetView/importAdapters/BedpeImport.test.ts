@@ -1,3 +1,7 @@
+import fs from 'node:fs'
+import path from 'node:path'
+
+import stateModelFactory from '../SpreadsheetModel.tsx'
 import { parseBedPEBuffer } from './BedpeImport.ts'
 
 function stringToUint8Array(str: string): Uint8Array {
@@ -12,4 +16,22 @@ test('parses standard 6-column BED file', () => {
 `
 
   expect(parseBedPEBuffer(stringToUint8Array(bedContent))).toMatchSnapshot()
+})
+
+test('a Sniffles BEDPE sheet is classed by its SV type column', () => {
+  const buf = fs.readFileSync(
+    path.join(
+      __dirname,
+      '..',
+      'test_data',
+      'reads_lr_skbr3.fa_ngmlr-0.2.3_mapped.bam.sniffles1kb_auto_l8_s5_noalt.bedpe',
+    ),
+  )
+  const sheet = stateModelFactory().create(parseBedPEBuffer(buf))
+  expect(sheet.svTypeOptions.map(o => [o.type, o.count])).toEqual([
+    ['DEL', 382],
+    ['DUP', 226],
+    ['INV', 524],
+    ['BND', 273],
+  ])
 })

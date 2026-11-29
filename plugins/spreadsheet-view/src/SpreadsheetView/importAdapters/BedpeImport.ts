@@ -1,10 +1,7 @@
+import { bedpeFeature } from '@jbrowse/plugin-bed'
+
 import { isNumber } from './isNumber.ts'
-import {
-  bufferToLines,
-  computeBedColumns,
-  parseExtraCols,
-  parseStrand,
-} from './util.ts'
+import { bufferToLines, computeBedColumns, parseExtraCols } from './util.ts'
 
 const coreColumns = [
   'refName',
@@ -24,47 +21,27 @@ export function parseBedPEBuffer(buffer: Uint8Array) {
     bufferToLines(buffer),
     coreColumns,
   )
+  const names = columns.map(c => c.name)
   return {
     columns,
     rowSet: {
       rows: rest.map((line, idx) => {
         const cols = line.split('\t')
-        const extra = parseExtraCols(cols, extraNames, coreColumns.length)
-        const score = isNumber(cols[7]) ? +cols[7] : cols[7]
-        const start = +cols[1]!
-        const end = +cols[2]!
-        const mateStart = +cols[4]!
-        const mateEnd = +cols[5]!
         return {
           cellData: {
             refName: cols[0],
-            start,
-            end,
+            start: +cols[1]!,
+            end: +cols[2]!,
             mateRefName: cols[3],
-            mateStart,
-            mateEnd,
+            mateStart: +cols[4]!,
+            mateEnd: +cols[5]!,
             name: cols[6],
-            score,
+            score: isNumber(cols[7]) ? +cols[7] : cols[7],
             strand: cols[8],
             mateStrand: cols[9],
-            ...extra,
+            ...parseExtraCols(cols, extraNames, coreColumns.length),
           },
-          feature: {
-            uniqueId: `bedpe-${idx}`,
-            refName: cols[0]!,
-            start,
-            end,
-            strand: parseStrand(cols[8]),
-            mate: {
-              refName: cols[3],
-              start: mateStart,
-              end: mateEnd,
-              strand: parseStrand(cols[9]),
-            },
-            name: cols[6],
-            score,
-            ...extra,
-          },
+          feature: bedpeFeature(line, `bedpe-${idx}`, false, names).toJSON(),
         }
       }),
     },

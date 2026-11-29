@@ -12,6 +12,7 @@ import type PluginManager from '@jbrowse/core/PluginManager'
 
 export { default as BedTabixAdapter } from './BedTabixAdapter/BedTabixAdapter.ts'
 export { default as bedTabixConfigSchema } from './BedTabixAdapter/configSchema.ts'
+export { featureData as bedpeFeature } from './BedpeAdapter/util.ts'
 export type { FeatureData as BedFeatureData } from './util.ts'
 
 export default class BedPlugin extends Plugin {
