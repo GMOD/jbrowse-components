@@ -21,6 +21,10 @@ import type { SyntenyRenderingBackend } from './syntenyRenderingBackendTypes.ts'
 //
 // So this file asserts the schedule directly: what moves the outline cell, what
 // does not, and that the installer's diff agrees.
+//
+// Each setup waits for the display's own fetch of the empty PAF to land before
+// injecting: left in flight, its lazy RPC import resolves after the test body
+// returns, which jest refuses as a require outside the test's scope.
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 
 // volvox.paf has no fixture: served as an empty file, a valid PAF with no rows
@@ -134,6 +138,7 @@ async function openSelectedRibbon() {
   await when(() => level.linearSyntenyDisplays.length > 0)
   const display = level.linearSyntenyDisplays[0]!
   await when(() => display.renderParams !== undefined)
+  await when(() => display.dataCurrent)
 
   // the RPC's answer, then a click on the first ribbon
   display.setRpcData(FEATURES, GEOMETRY, display.regionSignature)
@@ -248,6 +253,7 @@ test('a click in one band releases the outline in every other band', async () =>
     level,
     display: level.linearSyntenyDisplays[0]!,
   }))
+  await when(() => [upper!, lower!].every(({ display }) => display.dataCurrent))
   for (const { display } of [upper!, lower!]) {
     display.setRpcData(FEATURES, GEOMETRY, display.regionSignature)
   }
