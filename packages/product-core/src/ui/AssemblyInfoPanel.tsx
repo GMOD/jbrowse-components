@@ -12,8 +12,8 @@ import { observer } from 'mobx-react'
 
 import RefNameAliasesDialog from './RefNameAliasesDialog.tsx'
 
-import type { AboutPanelProps } from './util.ts'
 import type { BaseAssemblyConfigModel } from '@jbrowse/core/assemblyManager'
+import type { AboutPanelProps } from '@jbrowse/core/ui/aboutPanels'
 import type { AbstractSessionModel } from '@jbrowse/core/util'
 
 // `Attributes` omits these at every depth, which is what reaches the two that

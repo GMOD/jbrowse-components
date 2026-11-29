@@ -11,7 +11,7 @@ import {
 import { useFetch } from '@jbrowse/core/util/useFetch'
 import { observer } from 'mobx-react'
 
-import type { AboutPanelProps } from './util.ts'
+import type { AboutPanelProps } from '@jbrowse/core/ui/aboutPanels'
 
 type FileInfo = Record<string, unknown> | string
 

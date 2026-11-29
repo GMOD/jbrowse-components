@@ -13,8 +13,8 @@ import {
   rebaseDescriptionHtml,
 } from './descriptionHtml.ts'
 
-import type { AboutPanelProps } from './util.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
+import type { AboutPanelProps } from '@jbrowse/core/ui/aboutPanels'
 import type { ReactNode } from 'react'
 
 const useStyles = makeStyles()(theme => ({

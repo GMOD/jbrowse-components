@@ -62,9 +62,11 @@ import type {
   PluginLoadFailure,
 } from './pluginDefinitions.ts'
 import type {} from './rpc/WebWorkerRpcDriver.ts'
+import type {} from './ui/aboutPanels.ts'
 import type {} from './ui/buildExtraTrackMenuItems.ts'
 import type {} from './ui/multiTrackMenuItems.ts'
 import type {} from './ui/preferencesPanels.ts'
+import type {} from './ui/startScreenPanels.ts'
 import type {} from './util/addTrackComponent.ts'
 import type {
   AbstractRootModel,

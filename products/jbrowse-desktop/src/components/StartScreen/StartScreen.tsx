@@ -1,7 +1,3 @@
-// for the module augmentation that types the extension points the panels and
-// menu below fire
-import './startScreenExtensionPoints.ts'
-
 import { useState } from 'react'
 
 import { acceptsFileDrop } from '@jbrowse/app-core'
@@ -40,10 +36,10 @@ import { StartScreenLaunchContext } from './startScreenLaunch.ts'
 import { startScreenMenus } from './startScreenMenus.ts'
 import { createStartScreenPluginManager, loadPluginManager } from './util.tsx'
 
-import type { StartScreenPanelProps } from './startScreenExtensionPoints.ts'
 import type { StartScreenDialog } from './startScreenLaunch.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { MenuItem } from '@jbrowse/core/ui'
+import type { StartScreenPanelProps } from '@jbrowse/core/ui/startScreenPanels'
 import type { FileLocation } from '@jbrowse/core/util/types'
 import type { DragEvent } from 'react'
 

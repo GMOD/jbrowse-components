@@ -18,7 +18,7 @@ import RefNameInfoDialog from './RefNameInfoDialog.tsx'
 import { omitTrackDescription } from './descriptionHtml.ts'
 import { getAboutDialogConfig } from './util.ts'
 
-import type { AboutPanelProps } from './util.ts'
+import type { AboutPanelProps } from '@jbrowse/core/ui/aboutPanels'
 
 const useStyles = makeStyles()({
   content: {

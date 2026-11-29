@@ -701,11 +701,11 @@ type: synchronous
 Provide a different component for the "About this track" dialog.
 
 - `args` - a `ReactComponent`, by default the AboutTrack dialog
-- `props` - `AboutPanelProps`, shared by both About points. The dialog builds
-  the live track config node before either point fires, so `config` is always a
-  live node:
+- `props` - `AboutPanelProps` (from `@jbrowse/core/ui/aboutPanels`), shared by
+  both About points. The dialog builds the live track config node before either
+  point fires, so `config` is always a live node:
 
-<!-- include: packages/product-core/src/ui/util.ts#aboutPanelProps -->
+<!-- include: packages/core/src/ui/aboutPanels.ts#aboutPanelProps -->
 
 ```typescript
 export interface AboutPanelProps {
@@ -722,7 +722,7 @@ equivalent for tracks you do not own.
 `Core-extraAboutPanel` and `Core-replaceAbout` are declared together — one
 accumulates an array, the other threads a single component:
 
-<!-- include: packages/product-core/src/ui/util.ts#aboutRegistry -->
+<!-- include: packages/core/src/ui/aboutPanels.ts#aboutRegistry -->
 
 ```typescript
 declare module '@jbrowse/core/PluginManager' {
@@ -1502,7 +1502,8 @@ can uninstall the misbehaving one stays reachable.
 type: synchronous
 
 - `args` - `ComponentType<StartScreenPanelProps>` - the "Launch new session"
-  panel component
+  panel component; the props types are exported from
+  `@jbrowse/core/ui/startScreenPanels`
 - `props` - `{ setPluginManager, loadPluginManager }`
 
 Desktop only. It is the same component slot as `Core-replaceWidget`, so fill it

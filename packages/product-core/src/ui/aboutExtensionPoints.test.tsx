@@ -10,8 +10,8 @@ import { render } from '@testing-library/react'
 
 import { makeTrackConf } from './testUtils.ts'
 
-import type { AboutPanelProps } from './util.ts'
 import type { TrackConfigModel } from '@jbrowse/core/pluggableElementTypes/models'
+import type { AboutPanelProps } from '@jbrowse/core/ui/aboutPanels'
 import type { AbstractSessionModel } from '@jbrowse/core/util'
 
 // The two About points have no consumer in this repo — a track that wants to

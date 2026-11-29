@@ -1,7 +1,7 @@
 export { default as AppReadyMarker } from '@jbrowse/core/ui/AppReadyMarker'
 export { default as AboutDialog } from './AboutDialog.tsx'
 export { default as DialogQueue } from './DialogQueue.tsx'
-export type { AboutPanelProps } from './util.ts'
+export type { AboutPanelProps } from '@jbrowse/core/ui/aboutPanels'
 export { default as Drawer } from './Drawer.tsx'
 export { default as DrawerControls } from './DrawerControls.tsx'
 export { default as DrawerHeader } from './DrawerHeader.tsx'

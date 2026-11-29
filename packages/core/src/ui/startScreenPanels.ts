@@ -1,5 +1,5 @@
-import type PluginManager from '@jbrowse/core/PluginManager'
-import type { MenuItem } from '@jbrowse/core/ui'
+import type PluginManager from '../PluginManager.ts'
+import type { MenuItem } from './MenuTypes.ts'
 
 // What a start screen extension needs to open a session itself:
 // loadPluginManager builds the manager for a config path, setPluginManager

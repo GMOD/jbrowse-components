@@ -17,8 +17,8 @@ import { useFetch } from '@jbrowse/core/util/useFetch'
 import { DialogContent } from '@mui/material'
 import { observer } from 'mobx-react'
 
-import type { AboutPanelProps } from './util.ts'
 import type { ContigColumns } from '@jbrowse/core/data_adapters/BaseAdapter'
+import type { AboutPanelProps } from '@jbrowse/core/ui/aboutPanels'
 import type { AbstractSessionModel } from '@jbrowse/core/util'
 
 const MAX_REF_NAMES = 10_000

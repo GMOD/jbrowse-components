@@ -1,7 +1,7 @@
 import PluginManager from '@jbrowse/core/PluginManager'
 
-import type { StartScreenMenuItemsProps } from './startScreenExtensionPoints.ts'
 import type { MenuItem } from '@jbrowse/core/ui'
+import type { StartScreenMenuItemsProps } from '@jbrowse/core/ui/startScreenPanels'
 
 // Nothing in this repo contributes to the start screen points — they exist for
 // the user's global plugins, which by definition live outside it. The guide
