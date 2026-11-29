@@ -10,7 +10,6 @@ import {
   readAnnotations,
   readBatch,
   readJson,
-  readSpec,
 } from './jsonArgs.ts'
 import { PUBLIC_INSTANCE, jbrowseUrl } from './url.ts'
 import { version } from './version.ts'
@@ -121,7 +120,7 @@ function urlOptions(args: ParsedArgs) {
     loc: args.loc,
     tracks: args.tracks.length ? args.tracks : undefined,
     view: Object.keys(args.view).length ? args.view : undefined,
-    spec: args.spec ? readSpec(args.spec) : undefined,
+    spec: args.spec ? readJson('spec', args.spec) : undefined,
     session: args.session ? readJson('session', args.session) : undefined,
     instance: args.instance,
   }

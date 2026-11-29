@@ -3,7 +3,6 @@ import {
   readAnnotations,
   readBatch,
   readJson,
-  readSpec,
 } from './jsonArgs.ts'
 import { assertCoherentOptions } from './url.ts'
 
@@ -11,15 +10,12 @@ import type { CaptureOptions } from './capture.ts'
 import type { BatchEntry } from './jsonArgs.ts'
 
 test('a session or spec is an object, and an array is refused rather than wrapped', () => {
-  expect(() => readSpec('[{"type":"LinearGenomeView"}]')).toThrow(
+  expect(() => readJson('spec', '[{"type":"LinearGenomeView"}]')).toThrow(
     '--spec must be a JSON object',
   )
   expect(() => readJson('session', '[]')).toThrow(
     '--session must be a JSON object',
   )
-  expect(readSpec('{"type":"LinearGenomeView"}')).toEqual({
-    views: [{ type: 'LinearGenomeView' }],
-  })
 })
 
 test('callouts are an array', () => {
@@ -32,7 +28,7 @@ test('callouts are an array', () => {
 })
 
 test('a JSON syntax error names the flag', () => {
-  expect(() => readSpec('{bad')).toThrow(/^--spec: /)
+  expect(() => readJson('spec', '{bad')).toThrow(/^--spec: /)
   expect(() => readJson('session', '{bad')).toThrow(/^--session: /)
   expect(() => readAnnotations('[bad')).toThrow(/^--annotations: /)
 })

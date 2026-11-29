@@ -10,6 +10,7 @@ import { resolveHostedComparative } from './hostedComparative.ts'
 import {
   assemblyFromSession,
   referencedTrackIds,
+  sessionSpecOf,
   trackIdsFromSession,
 } from './session.ts'
 import { assertCoherentOptions, instanceUrl, needsSpec } from './url.ts'
@@ -120,15 +121,19 @@ async function fetchCatalog({
 
 /**
  * The options with the assembly and tracks checked against the config and
- * spelled the way it spells them, so a typo fails before a browser launches.
+ * spelled the way it spells them, so a typo fails before a browser launches,
+ * and a bare view object given as the spec wrapped into one.
  * A `--config` this cannot fetch passes through for the app to judge, and so
  * does a spec or saved session, which may declare tracks no config lists. A
  * hosted `genome` that fails to fetch throws, since genomes.jbrowse.org either has
  * the assembly or the name is wrong.
  */
 export async function resolveAgainstConfig(
-  options: JBrowseUrlOptions,
+  given: JBrowseUrlOptions,
 ): Promise<JBrowseUrlOptions> {
+  const options = given.spec
+    ? { ...given, spec: sessionSpecOf(given.spec) }
+    : given
   if (options.comparative) {
     assertCoherentOptions(options)
     return resolveHostedComparative(options.comparative, options)

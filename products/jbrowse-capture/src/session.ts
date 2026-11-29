@@ -7,6 +7,17 @@ export function sessionSpecParam(session: object): string {
 }
 
 /**
+ * The session spec `spec` is: itself, or the one-view spec around a bare view
+ * object, which is any with a string `type`, a synteny view's own `views`
+ * included.
+ */
+export function sessionSpecOf(spec: object) {
+  return 'type' in spec && typeof spec.type === 'string'
+    ? { views: [spec] }
+    : spec
+}
+
+/**
  * The `session=` value pre-encoded, for a query string built by hand. Passed
  * through `URLSearchParams` as well, it is encoded twice and the app fails to
  * parse it.

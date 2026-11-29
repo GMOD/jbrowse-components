@@ -9,6 +9,7 @@ import {
   resolveAssemblyName,
   sessionAgainstConfig,
 } from './catalog.ts'
+import { assemblyFromSession } from './session.ts'
 
 import type { Catalog } from './catalog.ts'
 import type { AddressInfo } from 'node:net'
@@ -240,6 +241,25 @@ describe('against a served config', () => {
       config: 'data/config.json',
       spec: { views: [] },
     }
-    await expect(resolveAgainstConfig(options)).resolves.toBe(options)
+    await expect(resolveAgainstConfig(options)).resolves.toEqual(options)
+  })
+
+  test.each([
+    ['a linear view', { type: 'LinearGenomeView', assembly: 'hg38' }],
+    [
+      'a synteny view, whose rows are its views',
+      {
+        type: 'LinearSyntenyView',
+        views: [{ assembly: 'hg38' }, { assembly: 'mm39' }],
+      },
+    ],
+  ])('a bare view object as the spec is its only view: %s', async (_, view) => {
+    const resolved = await resolveAgainstConfig({
+      instance: base,
+      config: 'data/config.json',
+      spec: view,
+    })
+    expect(resolved.spec).toEqual({ views: [view] })
+    expect(assemblyFromSession(resolved.spec ?? {})).toBe('hg38')
   })
 })

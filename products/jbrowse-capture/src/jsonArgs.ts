@@ -39,12 +39,6 @@ export function readAnnotations(value: string): Annotation[] {
   return parsed as Annotation[]
 }
 
-// a bare view object is the one-view spec it would be wrapped in
-export function readSpec(value: string): object {
-  const spec = readJson('spec', value)
-  return 'type' in spec && !('views' in spec) ? { views: [spec] } : spec
-}
-
 export interface BatchEntry {
   out: string
   genome?: string
@@ -130,7 +124,9 @@ export function batchCapture(
 ): CaptureOptions {
   const own: CaptureOptions = {
     ...entry,
-    ...(spec ? { spec: typeof spec === 'string' ? readSpec(spec) : spec } : {}),
+    ...(spec
+      ? { spec: typeof spec === 'string' ? readJson('spec', spec) : spec }
+      : {}),
     ...(session
       ? {
           session:

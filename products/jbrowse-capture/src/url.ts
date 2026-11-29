@@ -1,6 +1,10 @@
 import { genomeConfigUrl } from '@jbrowse/launch-args'
 
-import { savedSessionParam, sessionSpecParam } from './session.ts'
+import {
+  savedSessionParam,
+  sessionSpecOf,
+  sessionSpecParam,
+} from './session.ts'
 import { version } from './version.ts'
 
 import type { HostedComparative } from './hostedComparative.ts'
@@ -47,7 +51,10 @@ export interface JBrowseUrlOptions {
   tracks?: SpecTrack[]
   /** Settings to write on the view, as a session spec's view holds them: `{ axis: { grid: false } }`. */
   view?: Record<string, unknown>
-  /** A session spec, for what the fields above cannot say, such as several views. */
+  /**
+   * A session spec, for what the fields above cannot say, such as several
+   * views, or one bare view object, which is opened as the spec's only view.
+   */
   spec?: object
   /**
    * A synteny view or dotplot of hosted genomes, one per row. `resolveAgainstConfig`
@@ -196,7 +203,7 @@ export function jbrowseUrl({
   }
   set('config', config ?? (genome ? genomeConfigUrl(genome) : undefined))
   if (spec) {
-    set('session', sessionSpecParam(spec))
+    set('session', sessionSpecParam(sessionSpecOf(spec)))
   } else if (session) {
     set('session', savedSessionParam(session))
   } else if (needsSpec(options)) {
