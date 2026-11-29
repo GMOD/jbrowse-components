@@ -57,9 +57,7 @@
   "devDependencies": {
     "@jbrowse/plugin-alignments": "workspace:^",
     "@jbrowse/plugin-features": "workspace:^",
-    "@jbrowse/plugin-hic": "workspace:^",
     "@jbrowse/plugin-variants": "workspace:^",
-    "@jbrowse/synteny-core": "workspace:^",
     "@types/jsdom": "^30.0.0"
   },
   "publishConfig": {
