@@ -283,11 +283,53 @@ test('a declined session copy beside a store copy of the same plugin that loaded
   expect(pluginsUpdated(session)).toBe(false)
 })
 
-test('uninstalling a session plugin also takes out its copy at another url', () => {
+test('uninstalling a kept plugin takes out every session copy of it, the one at its url included', () => {
+  localStorage.clear()
+  const definition = { name: 'Foo', url: fooUrl('2.0.0') }
+  const session = createTestSession({
+    sessionSnapshot: {
+      sessionPlugins: [definition, { name: 'Foo', url: fooUrl('1.0.0') }],
+    },
+    runtimePlugins: [
+      { plugin: new FooRuntimePlugin(), definition, home: 'permanent' },
+    ],
+  })
+  // @ts-expect-error
+  getRoot(session).setReloadPluginManagerCallback(() => {})
+  session.addPermanentPlugin(definition)
+
+  uninstallPlugin(session, 'permanent', definition)
+
+  expect(session.permanentPlugins).toEqual([])
+  expect(session.sessionPlugins).toEqual([])
+  expect(pluginsUpdated(session)).toBe(true)
+  localStorage.clear()
+})
+
+test("uninstalling an admin's config plugin takes out every session copy of it", () => {
+  const definition = { name: 'Foo', url: fooUrl('2.0.0') }
+  const session = createTestSession({
+    adminMode: true,
+    jbrowseConfig: { plugins: [definition] },
+    sessionSnapshot: {
+      sessionPlugins: [definition, { name: 'Foo', url: fooUrl('1.0.0') }],
+    },
+    runtimePlugins: [
+      { plugin: new FooRuntimePlugin(), definition, home: 'config' },
+    ],
+  })
+
+  uninstallPlugin(session, 'config', definition)
+
+  expect(session.sessionPlugins).toEqual([])
+})
+
+test('uninstalling a session plugin also takes out its copies at other urls', () => {
   const store = { name: 'Foo', url: fooUrl('2.0.0') }
   const lab = { name: 'Foo', url: 'https://lab.example.com/foo.umd.js' }
+  const older = { name: 'Foo', url: fooUrl('1.0.0') }
   const session = createTestSession({
-    sessionSnapshot: { sessionPlugins: [store, lab] },
+    sessionSnapshot: { sessionPlugins: [store, lab, older] },
     runtimePlugins: [
       { plugin: new FooRuntimePlugin(), definition: store, home: 'session' },
     ],

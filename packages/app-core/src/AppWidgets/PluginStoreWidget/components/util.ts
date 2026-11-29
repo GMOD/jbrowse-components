@@ -171,8 +171,8 @@ function isVendored(entry: PluginDefinition) {
 /**
  * The session's entries that are not loaded: no loaded plugin, from any list,
  * is at the entry's url or from its store ref. An entry naming a loaded plugin
- * at another url is listed, since it stays in the session and is asked about
- * again on a later load. Vendored plugins are left out, by name or store ref,
+ * at another url is listed, so it can be taken out of the session.
+ * Vendored plugins are left out, by name or store ref,
  * since the loader drops those on purpose and core provides the plugin.
  */
 export function unloadedSessionPlugins(session: AbstractSessionModel) {
@@ -231,11 +231,12 @@ export function uninstallPlugin(
   definition: PluginDefinition,
 ) {
   removePluginFrom(session, home, definition)
-  if (
-    isSessionWithSessionPlugins(session) &&
-    session.sessionPlugins.some(p => samePlugin(p, definition))
-  ) {
-    session.removeSessionPlugin(definition)
+  if (isSessionWithSessionPlugins(session)) {
+    for (const entry of session.sessionPlugins.filter(p =>
+      samePlugin(p, definition),
+    )) {
+      session.removeSessionPlugin(entry)
+    }
   }
 }
 
