@@ -1452,7 +1452,10 @@ describe('stacked sub-rows for overlapping split segments', () => {
   })
 
   describe('a pile of molecules', () => {
-    function pileOf(molecules: Piece[][]) {
+    function pileOf(
+      molecules: Piece[][],
+      names = molecules.map((_, m) => `m${m}`),
+    ) {
       const reads = molecules.flatMap((pieces, m) =>
         pieces.map(piece => ({ m, piece })),
       )
@@ -1462,7 +1465,7 @@ describe('stacked sub-rows for overlapping split segments', () => {
           const minStart = Math.min(...pieces.map(p => p[0]))
           const maxEnd = Math.max(...pieces.map(p => p[1]))
           return {
-            name: `m${m}`,
+            name: names[m]!,
             minStart,
             maxEnd,
             distance: maxEnd - minStart,
@@ -1472,7 +1475,7 @@ describe('stacked sub-rows for overlapping split segments', () => {
       })
       return {
         ...data,
-        readKeys: reads.map(({ m, piece }) => `m${m}:${keyOf(piece)}`),
+        readKeys: reads.map(({ m, piece }) => `${names[m]}:${keyOf(piece)}`),
         readPositions: Uint32Array.from(
           reads.flatMap(({ piece }) => [piece[0], piece[1]]),
         ),
@@ -1483,9 +1486,25 @@ describe('stacked sub-rows for overlapping split segments', () => {
     }
 
     // Each molecule's top row and the strand on it, top of the pile first.
-    function topStrandsDownThePile(molecules: Piece[][]) {
+    // `elsewhere` names molecules that also hold a piece in a second region.
+    function topStrandsDownThePile(
+      molecules: Piece[][],
+      elsewhere: string[] = [],
+    ) {
       const data = pileOf(molecules)
-      const { readYs } = layout(data)
+      const far = pileOf(
+        elsewhere.map((): Piece[] => [[90_000, 91_000, 0, SUPP, 1]]),
+        elsewhere,
+      )
+      const out = computeMultiRegionChainLayout([
+        [0, data],
+        [1, far],
+      ])
+      const readYs = readYsFromRowMap(
+        data,
+        out.rowMap,
+        out.subRowsByRegion.get(0),
+      )
       let read = 0
       return molecules
         .map(pieces => {
@@ -1516,6 +1535,22 @@ describe('stacked sub-rows for overlapping split segments', () => {
           foldAt(3000),
           otherStrand(foldAt(3500)),
         ]),
+      ).toEqual([1, 1, 1, -1, -1, -1])
+    })
+
+    test('a folded molecule with a piece in a second region stays in its block', () => {
+      expect(
+        topStrandsDownThePile(
+          [
+            foldAt(1000),
+            otherStrand(foldAt(1500)),
+            foldAt(2000),
+            otherStrand(foldAt(2500)),
+            foldAt(3000),
+            otherStrand(foldAt(3500)),
+          ],
+          ['m1', 'm4'],
+        ),
       ).toEqual([1, 1, 1, -1, -1, -1])
     })
 

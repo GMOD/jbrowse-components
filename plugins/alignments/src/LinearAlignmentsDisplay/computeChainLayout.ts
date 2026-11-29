@@ -45,11 +45,12 @@ const byStart = (a: Span, b: Span) => a.start - b.start
 const NOT_PRIMARY = SAM_FLAG_SECONDARY | SAM_FLAG_SUPPLEMENTARY
 const MATE_ENDS = SAM_FLAG_FIRST_IN_PAIR | SAM_FLAG_SECOND_IN_PAIR
 
-// Total order over chains: one in several displayed regions first, since a row
-// cap drops from the end and those chains are what joins the regions; then the
-// stacked chains, forward-topped before reverse-topped, so a pile of folds
-// reads as two blocks of one colour order each; then packing distance, then
-// span, then chain name.
+// Total order over chains: a one-row chain in several displayed regions first,
+// since a row cap drops from the end and those chains are what joins the
+// regions; then the stacked chains, forward-topped before reverse-topped, so a
+// pile of folds reads as two blocks of one colour order each, a block's own
+// region-crossing chains leading it; then packing distance, then span, then
+// chain name.
 // The tiebreaks matter for the same reason `compareReadsCanonically`
 // (sortLayout.ts) needs them — first-fit-lowest-row placement is arrival-order
 // sensitive and JS sort is stable, so a distance-only comparator hands ties to
@@ -64,17 +65,21 @@ interface PackedChain {
   distance: number
   crossesRegions: boolean
   height: number
-  topStrand: number
+  stackRank: number
   secondary: boolean
 }
 
-const stackRank = ({ topStrand }: PackedChain) =>
-  topStrand > 0 ? 0 : topStrand < 0 ? 1 : 2
+const FORWARD_ON_TOP = 0
+const REVERSE_ON_TOP = 1
+const NOT_STACKED = 2
+
+const placementGroup = ({ crossesRegions, stackRank }: PackedChain) =>
+  crossesRegions && stackRank === NOT_STACKED ? 0 : stackRank + 1
 
 function compareChainsCanonically(a: PackedChain, b: PackedChain) {
   return (
+    placementGroup(a) - placementGroup(b) ||
     Number(b.crossesRegions) - Number(a.crossesRegions) ||
-    stackRank(a) - stackRank(b) ||
     a.distance - b.distance ||
     a.minStart - b.minStart ||
     a.maxEnd - b.maxEnd ||
@@ -245,7 +250,7 @@ function placementAxis(
 function mergeChains(
   entries: [number, ChainedPileupData][],
   regions: ReadonlyMap<number, RegionBounds> | undefined,
-  topStrands: ReadonlyMap<string, number>,
+  stackRanks: ReadonlyMap<string, number>,
 ) {
   const refNameOf = (idx: number) => regions?.get(idx)?.refName
   const axisOf = placementAxis(entries, regions)
@@ -326,8 +331,8 @@ function mergeChains(
     maxEnd: b.maxEnd,
     distance: Math.max(b.distance, b.reach, b.refMax - b.refMin),
     crossesRegions: b.crossesRegions,
-    height: topStrands.has(name) ? 2 : 1,
-    topStrand: topStrands.get(name) ?? 0,
+    height: stackRanks.has(name) ? 2 : 1,
+    stackRank: stackRanks.get(name) ?? NOT_STACKED,
     secondary: b.secondary,
   }))
 }
@@ -561,7 +566,7 @@ function chainSubRows(
       })
     }
   }
-  const topStrands = new Map<string, number>()
+  const stackRanks = new Map<string, number>()
   const subRowOf = new Map<ReadKey, number>()
   for (const [name, byKey] of piecesByChain) {
     const pieces = [...byKey.values()]
@@ -570,7 +575,10 @@ function chainSubRows(
       .filter((_, k) => rows[k] === 1)
       .toSorted(inGenomicOrder)[0]
     if (lowerArm) {
-      topStrands.set(name, -lowerArm.strand)
+      stackRanks.set(
+        name,
+        lowerArm.strand < 0 ? FORWARD_ON_TOP : REVERSE_ON_TOP,
+      )
       for (const [k, piece] of pieces.entries()) {
         subRowOf.set(piece.key, rows[k]!)
       }
@@ -586,7 +594,7 @@ function chainSubRows(
       subRowsByRegion.set(idx, subRows)
     }
   }
-  return { topStrands, subRowsByRegion }
+  return { stackRanks, subRowsByRegion }
 }
 
 /**
@@ -603,13 +611,13 @@ export function computeMultiRegionChainLayout(
   maxRows = Number.POSITIVE_INFINITY,
   minOverlap = CHAIN_SUBROW_MIN_OVERLAP_BP,
 ) {
-  const { topStrands, subRowsByRegion } = chainSubRows(
+  const { stackRanks, subRowsByRegion } = chainSubRows(
     entries,
     regions,
     minOverlap,
   )
   return {
-    ...buildChainRowMap(mergeChains(entries, regions, topStrands), maxRows),
+    ...buildChainRowMap(mergeChains(entries, regions, stackRanks), maxRows),
     subRowsByRegion,
   }
 }
