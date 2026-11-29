@@ -68,7 +68,7 @@ export function loudOnMissingModule(
           )
         } else if (key.startsWith('@') || key.includes('/')) {
           throw new Error(
-            `This JBrowse does not serve '${key}' to plugins: the plugin was built against an older or newer @jbrowse/core, or it externalized a package this JBrowse does not serve`,
+            `This JBrowse does not serve '${key}' to plugins: the plugin was built against an older or newer @jbrowse/core, or it externalized a package this JBrowse does not serve. Rebuild the plugin against this JBrowse's @jbrowse/core, or bundle that module into the plugin instead of externalizing it`,
           )
         }
       }

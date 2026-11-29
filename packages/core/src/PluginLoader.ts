@@ -532,7 +532,7 @@ export default class PluginLoader {
           Reflect.get(globalThis, key) !== undefined,
       )
       throw new Error(
-        `Failed to load UMD bundle for ${moduleName}: ${umdName} is undefined after it ran. A UMD definition's "name" is the bundle's global name minus its "JBrowsePlugin" prefix (esbuild's globalName, rollup's output.name), which need not be the Plugin class's name. ${defined.length > 0 ? `Globals of that form on this page: ${defined.join(', ')}` : 'No JBrowsePlugin* global is defined on this page'}`,
+        `Failed to load UMD bundle for ${moduleName}: ${umdName} is undefined after it ran. A UMD definition's "name" is the bundle's global name minus its "JBrowsePlugin" prefix (esbuild's globalName, rollup's output.name), which need not be the Plugin class's name. Set the entry's "name" to the part of the bundle's global after "JBrowsePlugin", or rename the global. ${defined.length > 0 ? `Globals of that form on this page: ${defined.join(', ')}` : 'No JBrowsePlugin* global is defined on this page'}`,
       )
     }
     return plugin

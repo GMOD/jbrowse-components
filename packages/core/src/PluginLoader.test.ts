@@ -786,7 +786,7 @@ describe('runtime re-export ABI', () => {
       .installGlobalReExports(target, loadCoreRegistry)
       .load()
     expect(() => target.JBrowseExports['@material-ui/core']).toThrow(
-      /does not serve '@material-ui\/core'/,
+      /does not serve '@material-ui\/core'.*\. Rebuild the plugin against this JBrowse's @jbrowse\/core, or bundle that module into the plugin instead of externalizing it$/,
     )
     expect('@material-ui/core' in target.JBrowseExports).toBe(false)
     expect(target.JBrowseExports.toJSON).toBeUndefined()
@@ -976,7 +976,7 @@ describe('a UMD bundle on the page', () => {
       scope.JBrowsePluginThrowerPlugin = { default: class {} }
     })
     await expect(new PluginLoader().loadPlugin(definition)).rejects.toThrow(
-      /"name" is the bundle's global name minus its "JBrowsePlugin" prefix .*Globals of that form on this page: JBrowsePluginThrowerPlugin$/,
+      /"name" is the bundle's global name minus its "JBrowsePlugin" prefix .*Set the entry's "name" to the part of the bundle's global after "JBrowsePlugin", or rename the global\. Globals of that form on this page: JBrowsePluginThrowerPlugin$/,
     )
     delete scope.JBrowsePluginThrowerPlugin
   })

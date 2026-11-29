@@ -599,7 +599,7 @@ describe('a runtime plugin that throws after install()', () => {
         definition: thunk,
         error: expect.objectContaining({
           message: expect.stringMatching(
-            /^plugin ThrowingThunkPlugin failed while creating its elements: .*exports are undefined/,
+            /^plugin ThrowingThunkPlugin failed while creating its elements: LinearGenomeViewPlugin exports are undefined$/,
           ),
           cause: expect.objectContaining({
             message: 'LinearGenomeViewPlugin exports are undefined',
@@ -610,7 +610,7 @@ describe('a runtime plugin that throws after install()', () => {
         definition: configure,
         error: expect.objectContaining({
           message: expect.stringMatching(
-            /^plugin ThrowingConfigurePlugin failed while configuring: .*no root model/,
+            /^plugin ThrowingConfigurePlugin failed while configuring: no root model to read$/,
           ),
         }),
       },
@@ -690,7 +690,7 @@ describe('two runtime plugins sharing a class name', () => {
         definition: second,
         error: expect.objectContaining({
           message: expect.stringMatching(
-            /^AlphaGenome \(.*b\.js\) was not loaded: its plugin class is named TemplatePlugin, as is the class of Template \(.*a\.js\)/,
+            /^AlphaGenome \(.*b\.js\) was not loaded: it has the same plugin name, TemplatePlugin, as Template \(.*a\.js\)\. Give one plugin class another `name` value\.$/,
           ),
         }),
       },

@@ -953,7 +953,7 @@ export default class PluginManager {
       ? {
           definition: later,
           error: new Error(
-            `${pluginLabel(later)} was not loaded: its plugin class is named ${installed.name}, as is the class of ${pluginLabel(earlier)}. Give one class another name.`,
+            `${pluginLabel(later)} was not loaded: it has the same plugin name, ${installed.name}, as ${pluginLabel(earlier)}. Give one plugin class another \`name\` value.`,
           ),
         }
       : undefined
@@ -997,7 +997,7 @@ export default class PluginManager {
         this.installFailures.push({
           definition: owner.definition,
           error: new Error(
-            `plugin ${owner.plugin.name} failed while ${phase}: ${error}`,
+            `plugin ${owner.plugin.name} failed while ${phase}: ${error instanceof Error ? error.message : String(error)}`,
             { cause: error },
           ),
         })

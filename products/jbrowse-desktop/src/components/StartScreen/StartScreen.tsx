@@ -224,7 +224,7 @@ const StartScreen = observer(function StartScreen({
           console.error(error)
           notifyError(
             new Error(
-              `Failed to load global plugin ${pluginLabel(definition)}`,
+              `Global plugin ${pluginLabel(definition)} failed to load or start`,
               { cause: error },
             ),
             manage,
