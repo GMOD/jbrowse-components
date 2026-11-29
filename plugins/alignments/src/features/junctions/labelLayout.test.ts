@@ -117,6 +117,22 @@ test('two neighbouring groups, heaviest at 100 and 135, trail right in anchor or
   ])
 })
 
+test('a count pushed past its reach and dropped blocks nothing: the count after it stands just clear of the last one shown', () => {
+  const placed = lay([
+    label('s0', 700, 54),
+    label('s1', 700, 55, { color: GREEN }),
+    label('s2', 700, 56, { color: ORANGE }),
+    label('s3', 700, 57, { junctionClass: 'inversion' }),
+    label('next', 740, 33, { junctionClass: 'splice' }),
+  ])
+  expect(placed.map(l => [l.key, l.x])).toEqual([
+    ['s0', 700],
+    ['s1', 714.484375],
+    ['s2', 728.96875],
+    ['next', 743.453125],
+  ])
+})
+
 test('blue 5 at 993 beside green 54 at 1000 and blue 33 at 1012 is kept', () => {
   const placed = lay([
     label('g54', 1000, 54, { color: GREEN }),
