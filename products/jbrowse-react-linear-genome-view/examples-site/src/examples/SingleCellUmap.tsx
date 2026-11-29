@@ -283,6 +283,7 @@ const UmapAndGenomeView = observer(function UmapAndGenomeView({
     : undefined
   const gene = clicked && cells.genes.includes(clicked) ? clicked : picked
 
+  // #region pickCellType
   function pickCellType(name: string) {
     const next = selected.includes(name)
       ? selected.filter(t => t !== name)
@@ -293,6 +294,7 @@ const UmapAndGenomeView = observer(function UmapAndGenomeView({
       | undefined
     display?.setRowFocus(next.length ? next : undefined)
   }
+  // #endregion
 
   return (
     <div>

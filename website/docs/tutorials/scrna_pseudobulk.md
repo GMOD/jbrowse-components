@@ -449,10 +449,19 @@ Click clusters or legend swatches to narrow the pooled track to those cell
 types, and click one again to drop it. The per-cell rows stay as they are. The
 page hands the clicked names to the pooled track's display:
 
-```jsx
-// selected: the clicked cell type names, which are the track's row names
-const display = view.getTrack(trackId)?.activeDisplay
-display?.setRowFocus(selected.length ? selected : undefined)
+<!-- include: products/jbrowse-react-linear-genome-view/examples-site/src/examples/SingleCellUmap.tsx#pickCellType -->
+
+```tsx
+function pickCellType(name: string) {
+  const next = selected.includes(name)
+    ? selected.filter(t => t !== name)
+    : [...selected, name]
+  setSelected(next)
+  const display = view.getTrack(TRACK_ID)?.activeDisplay as
+    | WiggleDisplayModel
+    | undefined
+  display?.setRowFocus(next.length ? next : undefined)
+}
 ```
 
 Clicking a gene in the view that `cells.json` lists, or choosing one in the

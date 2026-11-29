@@ -126,7 +126,7 @@ From [ThemeManagerSessionMixin](../thememanagersessionmixin): <span id="method-a
 | --- | --- |
 | <span id="action-syncpermanentplugins">**syncPermanentPlugins**</span><br><code>() =&gt; void</code> | re-reads the permanent plugin list from the browser, after something outside this session has written it |
 | <span id="action-addpermanentplugin">**addPermanentPlugin**</span><br><code>(plugin: PluginDefinition) =&gt; void</code> | keeps a plugin for every future visit to this JBrowse, and asks for the whole-app reload every plugin change needs |
-| <span id="action-removepermanentplugin">**removePermanentPlugin**</span><br><code>(plugin: PluginDefinition) =&gt; void</code> |  |
+| <span id="action-removepermanentplugin">**removePermanentPlugin**</span><br><code>(plugin: PluginDefinition) =&gt; void</code> | asks for the whole-app reload only when a loaded plugin came from the entry, since removing one this load skipped changes nothing until the next visit |
 | <span id="action-setpermanentplugindisabled">**setPermanentPluginDisabled**</span><br><code>(plugin: PluginDefinition, disabled: boolean) =&gt; void</code> | switches a kept plugin off without taking it out of the list, so a user hunting one that crashed the app can keep the innocent ones. No reload is asked for: the entry is one the load already skipped, and rebuilding the app per switch is not what hunting a culprit wants |
 | <span id="action-reloadwithpermanentplugins">**reloadWithPermanentPlugins**</span><br><code>() =&gt; void</code> | leaves safe mode: clears the crash marker and reloads the page |
 

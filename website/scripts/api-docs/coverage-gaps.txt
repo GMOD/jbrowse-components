@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1237)
+# model members with no description (1235)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -509,7 +509,6 @@ JBrowseWebRootModel.setReloadPluginManagerCallback
 JBrowseWebRootModel.setSavedSessionFavorite
 JBrowseWebRootModel.setSavedSessionMetadata
 JBrowseWebRootModel.version
-JBrowseWebSessionModel.removePermanentPlugin
 LDTrackDisplay.connectorsHeight
 LDTrackDisplay.connectorsStack
 LDTrackDisplay.dprimeAvailable
@@ -531,7 +530,6 @@ LGVSyntenyDisplay.trackMenuItems
 LinearAlignmentsDisplay.TooltipComponent
 LinearAlignmentsDisplay.clearMouseoverState
 LinearAlignmentsDisplay.clearSelection
-LinearAlignmentsDisplay.colorSetting
 LinearAlignmentsDisplay.contextMenuFeature
 LinearAlignmentsDisplay.contextMenuItems
 LinearAlignmentsDisplay.coverageHeight
