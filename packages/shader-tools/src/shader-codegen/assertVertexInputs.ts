@@ -26,30 +26,24 @@
 // Checking here fails `pnpm gen:shaders` at the moment the bad file would be
 // written, for every shader and both targets.
 
+import { components, scalarTypeOf } from './reflection.ts'
 import { demangle } from './slangcMangling.ts'
 
 import type { InstanceAttr } from './codegen.ts'
 
-function componentCount(a: InstanceAttr) {
-  return a.type.kind === 'scalar' ? 1 : a.type.elementCount
-}
-function scalarType(a: InstanceAttr) {
-  return a.type.kind === 'scalar'
-    ? a.type.scalarType
-    : a.type.elementType.scalarType
-}
-
 // `@location(N) name_0 : vec2<u32>` / `@location(N) name_0 : f32`
 function wgslTypeOf(a: InstanceAttr) {
-  const scalar = { float32: 'f32', uint32: 'u32', int32: 'i32' }[scalarType(a)]
-  const n = componentCount(a)
+  const scalar = { float32: 'f32', uint32: 'u32', int32: 'i32' }[
+    scalarTypeOf(a.type)
+  ]
+  const n = components(a.type)
   return n === 1 ? scalar : `vec${n}<${scalar}>`
 }
 
 // `in uvec2 a_name;` / `in float a_name;`
 function glslTypeOf(a: InstanceAttr) {
-  const n = componentCount(a)
-  const s = scalarType(a)
+  const n = components(a.type)
+  const s = scalarTypeOf(a.type)
   return n === 1
     ? { float32: 'float', uint32: 'uint', int32: 'int' }[s]
     : `${{ float32: '', uint32: 'u', int32: 'i' }[s]}vec${n}`

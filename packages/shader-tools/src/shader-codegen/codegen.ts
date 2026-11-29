@@ -24,9 +24,11 @@
 import { assertRenderBindingShape, classifyBindings } from './bindings.ts'
 import {
   assertModeledStruct,
+  components,
   findConstantBuffer,
   findEntryPoint,
   findVertexAttributeStruct,
+  scalarTypeOf,
 } from './reflection.ts'
 
 import type {
@@ -79,8 +81,14 @@ const BLEND_STATE_LITERAL: Record<BlendMode, string> = {
 }
 
 function sizeOf(t: SlangType) {
-  return t.kind === 'scalar' ? 4 : t.elementCount * 4
+  return components(t) * 4
 }
+
+const capitalize = (name: string) =>
+  name.charAt(0).toUpperCase() + name.slice(1)
+
+const componentSlot = (view: View, c: number) =>
+  `${view}[o${c === 0 ? '' : ` + ${c}`}]`
 
 // A tuple, not `number[]`, so the length is the shader's and a caller building
 // a palette of the wrong size is a compile error rather than a run of zeros in
@@ -174,7 +182,7 @@ function viewOf(t: UniformFieldType): View {
   if (t.kind === 'array') {
     return viewOf(t.elementType)
   }
-  const s = t.kind === 'scalar' ? t.scalarType : t.elementType.scalarType
+  const s = scalarTypeOf(t)
   if (s === 'uint32') {
     return 'u32'
   }
@@ -366,7 +374,7 @@ function instancePackerLines(attrs: InstanceAttr[]) {
   for (const a of attrs) {
     const view = viewOf(a.type)
     const word = a.offsetBytes / 4
-    const comps = a.type.kind === 'scalar' ? 1 : a.type.elementCount
+    const comps = components(a.type)
     if (comps === 1) {
       lines.push(`    ${view}[o + ${word}] = ${a.name}[i]!`)
     } else {
@@ -407,8 +415,8 @@ function instanceAccessorLines(attrs: InstanceAttr[]) {
     const view = viewOf(a.type)
     const array = VIEW_ARRAY[view]
     const word = a.offsetBytes / 4
-    const comps = a.type.kind === 'scalar' ? 1 : a.type.elementCount
-    const Name = a.name.charAt(0).toUpperCase() + a.name.slice(1)
+    const comps = components(a.type)
+    const Name = capitalize(a.name)
     const at =
       word === 0
         ? 'i * INSTANCE_STRIDE_WORDS'
@@ -444,7 +452,7 @@ function instanceAccessorLines(attrs: InstanceAttr[]) {
         `  const o = ${at}`,
         ...Array.from(
           { length: comps },
-          (_, c) => `  ${view}[o${c === 0 ? '' : ` + ${c}`}] = v${c}`,
+          (_, c) => `  ${componentSlot(view, c)} = v${c}`,
         ),
         '}',
         '',
@@ -484,12 +492,9 @@ function uniformArraySetterLines(
 ) {
   const lines: string[] = []
   for (const a of fields) {
-    // `assertNoScalarArray` has already refused a scalar element, so this is a
-    // vector and `elementCount` is its component count.
-    const comps =
-      a.type.elementType.kind === 'scalar' ? 1 : a.type.elementType.elementCount
+    const comps = components(a.type.elementType)
     const array = VIEW_ARRAY[a.view]
-    const Name = a.name.charAt(0).toUpperCase() + a.name.slice(1)
+    const Name = capitalize(a.name)
     lines.push(
       `// Element \`i\` of the \`${a.name}\` uniform array (${comps} components).`,
       // #shaderExport setUniform<Field> | writes one element of an array-valued uniform slot, through that field's own typed view; takes every component so an element cannot be half-written
@@ -501,7 +506,7 @@ function uniformArraySetterLines(
       `  const o = UNIFORM_SLOT_ARRAYS.${a.name}[i]!`,
       ...Array.from(
         { length: comps },
-        (_, c) => `  ${a.view}[o${c === 0 ? '' : ` + ${c}`}] = v${c}`,
+        (_, c) => `  ${componentSlot(a.view, c)} = v${c}`,
       ),
       '}',
       '',
@@ -1043,10 +1048,7 @@ export function emitInterface(inputs: CodegenInputs) {
         // Each element strides by std140's 16 bytes, and an element that is
         // itself a vector then packs tight within its slot.
         const strideWords = f.type.uniformStride / 4
-        const comps =
-          f.type.elementType.kind === 'scalar'
-            ? 1
-            : f.type.elementType.elementCount
+        const comps = components(f.type.elementType)
         if (f.type.elementCount > MAX_UNROLLED_UNIFORM_ARRAY_ELEMENTS) {
           lines.push(
             `  for (let i = 0; i < ${f.type.elementCount}; i++) {`,
@@ -1055,7 +1057,7 @@ export function emitInterface(inputs: CodegenInputs) {
             ...Array.from({ length: comps }, (_, c) =>
               comps === 1
                 ? `    ${view}[o] = e`
-                : `    ${view}[o${c === 0 ? '' : ` + ${c}`}] = e[${c}]`,
+                : `    ${componentSlot(view, c)} = e[${c}]`,
             ),
             '  }',
           )
@@ -1093,7 +1095,7 @@ export function emitInterface(inputs: CodegenInputs) {
     )
     for (const a of attrs) {
       const view = viewOf(a.type)
-      const comps = a.type.kind === 'scalar' ? 1 : a.type.elementCount
+      const comps = components(a.type)
       lines.push(
         `  { name: 'a_${a.name}', components: ${comps}, type: '${VIEW_COMPONENT[view]}', offsetBytes: ${a.offsetBytes} },`,
       )

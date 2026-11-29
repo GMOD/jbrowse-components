@@ -24,6 +24,14 @@ export interface VectorType {
 }
 export type SlangType = ScalarType | VectorType
 
+export function components(t: SlangType) {
+  return t.kind === 'scalar' ? 1 : t.elementCount
+}
+
+export function scalarTypeOf(t: SlangType) {
+  return t.kind === 'scalar' ? t.scalarType : t.elementType.scalarType
+}
+
 /**
  * A fixed-size array member of a uniform block.
  *
