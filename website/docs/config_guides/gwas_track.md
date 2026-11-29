@@ -43,6 +43,14 @@ tabix -p bed results.sorted.txt.gz
 kept on top. A `.txt.gz` auto-detects as `GWASAdapter` in the Add track dialog;
 another extension such as `.bed.gz` needs the adapter picked by hand.
 
+A table with one 1-based position column in place of `chromStart` and
+`chromEnd`, as FinnGen writes, needs no conversion: index that column, here the
+second, as both start and end.
+
+```bash
+tabix -s 1 -b 2 -e 2 results.sorted.txt.gz
+```
+
 ## Preparing the LD file
 
 LD data is PLINK's `--r2` table, from a binary fileset (`--bfile study`) or a

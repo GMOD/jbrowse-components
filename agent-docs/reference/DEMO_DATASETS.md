@@ -67,10 +67,11 @@ format traps.
   `jbrowse.org/demos/<topic>/` (`apoe/finngen_r12_ad_apoe.bed.gz`,
   `factor_v/finngen_r12_vte_f5.bed.gz`). FinnGen's bucket has no CORS, Pan-UKB
   is hg19, and GWAS Catalog harmonised files lack tabix, so a new locus gets its
-  own slice: `tabix <R12 url> <range>`, rewritten to `#chrom chromStart chromEnd
-  name neg_log_pvalue beta nearest_genes` (score is `mlogp`), then `bgzip`,
-  `tabix -C -p bed`, and `scripts/deploy-demo.sh <dir> <topic>` with
-  `DEPLOY_DEMO_ALLOW_UNTRACKED=1`. Run the remote `tabix` from a scratch dir,
+  own slice: `tabix -h <R12 url> <range>`, then `bgzip`, `tabix -C -s 1 -b 2
+  -e 2` and a track with `scoreColumn: 'mlogp'` (the existing slices were
+  rewritten to `#chrom chromStart chromEnd name neg_log_pvalue beta
+  nearest_genes`, which GWASAdapter does not need), then
+  `scripts/deploy-demo.sh <dir> <topic>` with `DEPLOY_DEMO_ALLOW_UNTRACKED=1`. Run the remote `tabix` from a scratch dir,
   since it leaves the remote `.tbi` in cwd.
 - **A third-party URL in `demos/*/config.json` has nothing watching it.** The
   same URL in `website/scripts/specs/` fails a figure in the weekly sweep; in a

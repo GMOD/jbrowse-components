@@ -33,16 +33,19 @@ with a PLINK table, both under `jbrowse.org/demos/gwas/`.
 
 ## Public data sources
 
-Public GWAS repositories use differing column layouts, and most need converting
-to a tabix-indexed BED before loading; the
+Public GWAS repositories use differing column layouts. A table with one position
+column loads as it is once bgzipped and tabix-indexed; the
 [config guide](/docs/config_guides/gwas_track) has the preprocessing pipeline.
 
 | Source                                                                  | Notes                                                                  |
 | ----------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| [GWAS Catalog](https://www.ebi.ac.uk/gwas/downloads/summary-statistics) | Harmonized TSV; needs BED conversion + tabix                           |
+| [GWAS Catalog](https://www.ebi.ac.uk/gwas/downloads/summary-statistics) | Harmonized TSV; needs bgzip + tabix                                    |
 | [Pan-UKB](https://pan.ukbb.broadinstitute.org)                          | bgzipped TSV; loads directly with `scoreColumn: neglog10_pval_meta_hq` |
-| [FinnGen](https://finngen.fi/en/access_results)                         | TSV with raw `pval`; needs -log₁₀ transform + BED conversion           |
+| [FinnGen](https://finngen.fi/en/access_results)                         | tabix-indexed TSV; a downloaded copy loads with `scoreColumn: mlogp`   |
 | [Open GWAS](https://gwas.mrcieu.ac.uk)                                  | VCF format; not directly compatible                                    |
+
+FinnGen writes chromosome X as `23`, so the assembly's
+[`refNameAliases`](/docs/config_guides/assemblies) must name it.
 
 ## LD data
 
