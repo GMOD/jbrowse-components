@@ -4,9 +4,8 @@ import { observer } from 'mobx-react'
 import MapEntryCard, { MapAddCard } from './MapEntryCard.tsx'
 
 // shared shell for map slot editors (numberMap, stringArrayMap): a labelled
-// list of per-key cards plus an "add key" card. The owning wrapper stays the
-// observer and passes plain entries in, so this stays a non-observer generic
-// (which keeps JSX type args working at the call sites).
+// list of per-key cards plus an "add key" card. Adding a key that is already
+// there leaves its value alone.
 const MapSlotEditor = observer(function MapSlotEditor<V>({
   name,
   description,
@@ -46,7 +45,9 @@ const MapSlotEditor = observer(function MapSlotEditor<V>({
       ))}
       <MapAddCard
         onAdd={key => {
-          setMap({ ...obj, [key]: emptyValue })
+          if (!Object.hasOwn(obj, key)) {
+            setMap({ ...obj, [key]: emptyValue })
+          }
         }}
       />
       <FormHelperText>{description}</FormHelperText>

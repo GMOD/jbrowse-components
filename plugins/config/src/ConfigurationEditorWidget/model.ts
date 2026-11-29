@@ -39,8 +39,7 @@ export default function stateModelFactory(_pluginManager: PluginManager) {
       // view holds inline
       inlineTarget: undefined as AnyConfigurationModel | undefined,
       // displayId of the display active in the view this editor was opened
-      // from; its config accordion expands by default while the track's other
-      // (incompatible/inactive) displays start collapsed
+      // from; the editor shows that display's settings
       expandedDisplayId: undefined as string | undefined,
     }))
     .views(self => ({
