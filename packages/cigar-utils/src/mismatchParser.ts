@@ -163,30 +163,52 @@ export function getLengthSansClipping(cigar: string) {
 }
 
 // clip at the end of the CIGAR string = start of a reverse-strand read,
-// clip at the start of the CIGAR string = start of a forward-strand read
+// clip at the start of the CIGAR string = start of a forward-strand read. A
+// hard clip there counts the soft clip inside it too.
 export function getClip(cigar: string, strand: number) {
-  if (!cigar) {
-    return 0
+  return strand === -1 ? trailingClip(cigar) : leadingClip(cigar)
+}
+
+function isDigitAt(s: string, i: number) {
+  const c = s.charCodeAt(i)
+  return c >= 48 && c <= 57
+}
+
+function leadingClip(cigar: string) {
+  let i = 0
+  while (isDigitAt(cigar, i)) {
+    i++
   }
-  if (strand === -1) {
-    const last = cigar.length - 1
-    const op = cigar[last]
-    if (op === 'S' || op === 'H') {
-      let i = last
-      while (i > 0 && cigar[i - 1]! >= '0' && cigar[i - 1]! <= '9') {
-        i--
-      }
-      return +cigar.slice(i, last)
-    }
-    return 0
-  } else {
-    let i = 0
-    while (cigar[i]! >= '0' && cigar[i]! <= '9') {
-      i++
-    }
-    const op = cigar[i]
-    return (op === 'S' || op === 'H') && i > 0 ? +cigar.slice(0, i) : 0
+  let j = i + 1
+  while (isDigitAt(cigar, j)) {
+    j++
   }
+  const op = cigar[i]
+  const outer = +cigar.slice(0, i)
+  return op === 'S'
+    ? outer
+    : op === 'H'
+      ? outer + (cigar[j] === 'S' ? +cigar.slice(i + 1, j) : 0)
+      : 0
+}
+
+function trailingClip(cigar: string) {
+  const last = cigar.length - 1
+  let i = last
+  while (i > 0 && isDigitAt(cigar, i - 1)) {
+    i--
+  }
+  let j = i - 1
+  while (j > 0 && isDigitAt(cigar, j - 1)) {
+    j--
+  }
+  const op = cigar[last]
+  const outer = +cigar.slice(i, last)
+  return op === 'S'
+    ? outer
+    : op === 'H'
+      ? outer + (cigar[i - 1] === 'S' ? +cigar.slice(j, i - 1) : 0)
+      : 0
 }
 
 // numeric analog of getClip: reads the start-clip length straight off a packed
@@ -197,12 +219,16 @@ export function clipLengthAtStartOfReadNumeric(
   strand: number,
 ) {
   const len = cigar.length
-  if (len === 0) {
-    return 0
-  }
-  const packed = strand === -1 ? cigar[len - 1]! : cigar[0]!
-  const op = packed & 0xf
-  return op === CIGAR_S || op === CIGAR_H ? packed >>> 4 : 0
+  return len === 0
+    ? 0
+    : strand === -1
+      ? clipAt(cigar, len - 1, len - 2)
+      : clipAt(cigar, 0, 1)
+}
+
+function clipAt(cigar: ArrayLike<number>, outer: number, inner: number) {
+  const hard = (cigar[outer]! & 0xf) === CIGAR_H ? cigar[outer]! >>> 4 : 0
+  return hard + softClipAt(cigar, outer, inner)
 }
 
 // The soft clip at one end of a packed CIGAR, `outer` its end op and `inner`

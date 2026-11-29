@@ -603,3 +603,10 @@ test('P counts toward none of the CIGAR lengths', () => {
   expect(getLength('2S5M2P5M')).toBe(12)
   expect(getLengthSansClipping('2S5M2P5M')).toBe(10)
 })
+
+test('a hard clip outside a soft clip counts both toward the start clip', () => {
+  expect(getClip('5H10S100M', 1)).toBe(15)
+  expect(getClip('100M10S5H', -1)).toBe(15)
+  expect(clipLengthAtStartOfReadNumeric(parseCigar2('5H10S100M'), 1)).toBe(15)
+  expect(clipLengthAtStartOfReadNumeric(parseCigar2('100M10S5H'), -1)).toBe(15)
+})
