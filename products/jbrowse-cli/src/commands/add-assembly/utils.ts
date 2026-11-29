@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-import { genbankExtension } from '@jbrowse/add-track-core'
+import { fileNameOf, sequenceFormatOf } from '@jbrowse/add-track-core'
 
 import { isURL } from '../../types/common.ts'
 import {
@@ -77,42 +77,22 @@ function isValidJSON(string: string) {
   }
 }
 
-// recognized FASTA extensions, shared by sequence-type guessing and basename
-// stripping so the list lives in one place
-const fastaExts = 'fa|fna|fasta|mfa'
-const fastaRegex = new RegExp(`\\.(${fastaExts})$`, 'i')
-const bgzipFastaRegex = new RegExp(`\\.(${fastaExts})\\.gz$`, 'i')
-const fastaExtRegex = new RegExp(`\\.(${fastaExts})(\\.gz)?$`, 'i')
-
-function basenameWithoutFastaExt(p: string) {
-  return path.basename(p).replace(fastaExtRegex, '')
-}
-
-// extension → sequence type, tried in order. The plain-fasta pattern is anchored
-// at the end so it cannot claim a .fa.gz out from under the bgzip one.
-const seqTypeByExtension: [RegExp, SequenceType][] = [
-  [fastaRegex, 'indexedFasta'],
-  [bgzipFastaRegex, 'bgzipFasta'],
-  [/\.2bit$/i, 'twoBit'],
-  [/\.chrom\.sizes$/i, 'chromSizes'],
-  [genbankExtension, 'genbank'],
-  [/\.json$/i, 'custom'],
-]
-
-function guessSequenceType(sequence: string): SequenceType {
-  const byExtension = seqTypeByExtension.find(([regex]) =>
-    regex.test(sequence),
-  )?.[1]
-  if (byExtension) {
-    return byExtension
+// a custom adapter can also be given as inline JSON, which has no extension
+function guessSequenceType(sequence: string) {
+  const adapterType = sequenceFormatOf(fileNameOf(sequence))?.adapterType
+  const type = adapterType
+    ? sequenceTypes.find(
+        t => t !== 'custom' && seqSpecs[t].adapterType === adapterType,
+      )
+    : /\.json$/i.test(sequence) || isValidJSON(sequence)
+      ? 'custom'
+      : undefined
+  if (!type) {
+    throw new Error(
+      'Could not determine sequence type automatically, add --type to specify it',
+    )
   }
-  // a custom adapter can also be given as inline JSON, which has no extension
-  if (isValidJSON(sequence)) {
-    return 'custom'
-  }
-  throw new Error(
-    'Could not determine sequence type automatically, add --type to specify it',
-  )
+  return type
 }
 
 // a sidecar file sits next to the sequence at `${sequence}${suffix}`, unless
@@ -123,14 +103,12 @@ interface SeqSidecar {
 }
 
 // declarative layout for each non-custom sequence type: the adapter type + its
-// primary location field, any sidecar index files, and how the default assembly
-// name is derived from the sequence filename. Keeping the adapter and its files
-// in one spec means they cannot drift.
+// primary location field and any sidecar index files. Keeping the adapter and
+// its files in one spec means they cannot drift.
 interface SeqSpec {
   adapterType: string
   locField: string
   sidecars: SeqSidecar[]
-  defaultName: (p: string) => string
 }
 
 const seqSpecs: Record<Exclude<SequenceType, 'custom'>, SeqSpec> = {
@@ -138,7 +116,6 @@ const seqSpecs: Record<Exclude<SequenceType, 'custom'>, SeqSpec> = {
     adapterType: 'IndexedFastaAdapter',
     locField: 'fastaLocation',
     sidecars: [{ field: 'faiLocation', suffix: '.fai' }],
-    defaultName: basenameWithoutFastaExt,
   },
   bgzipFasta: {
     adapterType: 'BgzipFastaAdapter',
@@ -147,25 +124,21 @@ const seqSpecs: Record<Exclude<SequenceType, 'custom'>, SeqSpec> = {
       { field: 'faiLocation', suffix: '.fai' },
       { field: 'gziLocation', suffix: '.gzi' },
     ],
-    defaultName: basenameWithoutFastaExt,
   },
   twoBit: {
     adapterType: 'TwoBitAdapter',
     locField: 'twoBitLocation',
     sidecars: [],
-    defaultName: p => path.basename(p, '.2bit'),
   },
   chromSizes: {
     adapterType: 'ChromSizesAdapter',
     locField: 'chromSizesLocation',
     sidecars: [],
-    defaultName: p => path.basename(p, '.chrom.sizes'),
   },
   genbank: {
     adapterType: 'GenbankSequenceAdapter',
     locField: 'genbankLocation',
     sidecars: [],
-    defaultName: p => path.basename(p).replace(genbankExtension, ''),
   },
 }
 
@@ -244,7 +217,10 @@ export async function getAssembly({
           fai: path.join(destDir, `${path.basename(argsSequence)}.fai`),
         }
       : undefined
-  const name = runFlags.name || spec.defaultName(argsSequence)
+  const name =
+    runFlags.name ||
+    (sequenceFormatOf(fileNameOf(argsSequence))?.stem ??
+      path.basename(argsSequence))
   const adapter = {
     type: spec.adapterType,
     [spec.locField]: uri(argsSequence),

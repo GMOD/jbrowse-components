@@ -541,6 +541,23 @@ test('adds an assembly from a URL', async () => {
     expect(readConf(ctx)).toMatchSnapshot()
   })
 })
+test.each([
+  ['https://mysite.com/data/genome.fa.bgz', 'BgzipFastaAdapter'],
+  ['https://mysite.com/data/genome.fas', 'IndexedFastaAdapter'],
+  ['https://mysite.com/data/genome.fa?sig=abc', 'IndexedFastaAdapter'],
+])(
+  'guesses %s the way add-track does and names it genome',
+  async (uri, adapterType) => {
+    await runInTmpDir(async ctx => {
+      mockFetch({})
+      await runCommand(['add-assembly', uri])
+      const [assembly] = readConf(ctx).assemblies
+      expect(assembly.name).toBe('genome')
+      expect(assembly.sequence.adapter.type).toBe(adapterType)
+    })
+  },
+)
+
 test('guesses a GenBank file from its extension and names the assembly after it', async () => {
   await runInTmpDir(async ctx => {
     mockFetch({})

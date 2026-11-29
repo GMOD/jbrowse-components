@@ -6,6 +6,7 @@ export {
   formats,
   genbankExtension,
   matchFormat,
+  sequenceFormatOf,
   trackTypeForAdapter,
 } from './formats.ts'
 export {

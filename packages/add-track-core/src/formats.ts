@@ -503,6 +503,32 @@ export function matchFormat(fileName: string, adapterHint?: string) {
 }
 
 /**
+ * How the file `fileName` is read as an assembly's sequence, with the sidecars
+ * that adapter reads and the assembly name the file gives (`hg38.fa.gz` →
+ * `hg38`), or undefined for a file that carries no genome. GenBank, a track and
+ * a genome at once, answers with its `sequence` adapter.
+ */
+export function sequenceFormatOf(fileName: string) {
+  const entry = matchFormat(fileName)
+  const reader =
+    entry?.sequence ??
+    (entry && entry.spec.kind !== 'unsupported' ? entry.spec : undefined)
+  return entry?.regex &&
+    reader &&
+    adapterTypesToTrackTypeMap[reader.adapterType] === 'ReferenceSequenceTrack'
+    ? {
+        adapterType: reader.adapterType,
+        locField: reader.locField,
+        sidecars:
+          !entry.sequence && entry.spec.kind === 'sidecar'
+            ? entry.spec.sidecars
+            : [],
+        stem: [entry.regex].flat().reduce((s, r) => s.replace(r, ''), fileName),
+      }
+    : undefined
+}
+
+/**
  * The track type to draw `adapterType` with, from its config schema's
  * `#trackType` tag. `fileName` is what distinguishes the formats that share an
  * adapter — a `.bedmethyl.gz` from a plain `.bed.gz` — so pass it when known.
