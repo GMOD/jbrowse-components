@@ -432,6 +432,30 @@ export function createRpcTestEnvironment({
 }
 
 /**
+ * A display built from its config alone, in a view that is never measured, over
+ * a session whose `rpcManager` has no `call`: for the cases about what a config
+ * resolves to, where a fetch reaching the RPC would be a failure to hear about
+ * rather than a world to answer.
+ */
+export function createConfiguredDisplay(config: Record<string, unknown> = {}) {
+  const { baseSession, mount } = bootAlignmentsDisplay({
+    trackConfig: {
+      displays: [
+        {
+          type: 'LinearAlignmentsDisplay',
+          displayId: TEST_DISPLAY_ID,
+          ...config,
+        },
+      ],
+    },
+  })
+  return mount(
+    baseSession.volatile(() => ({ rpcManager: {} })),
+    { configuration: TEST_DISPLAY_ID },
+  )
+}
+
+/**
  * Boots a real LinearAlignmentsDisplay inside a measured LinearGenomeView, with
  * a session that can host a widget and hold a selection.
  *

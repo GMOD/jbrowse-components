@@ -1,15 +1,7 @@
-import { bootAlignmentsDisplay } from './testUtils.ts'
+import { createConfiguredDisplay } from './testUtils.ts'
 
 function createDisplay(display: Record<string, unknown> = {}) {
-  const { baseSession, mount } = bootAlignmentsDisplay({
-    trackConfig: {
-      displays: [
-        { type: 'LinearAlignmentsDisplay', displayId: 'd1', ...display },
-      ],
-    },
-  })
-  const Session = baseSession.volatile(() => ({ rpcManager: {} }))
-  return mount(Session, { configuration: 'd1' }).display
+  return createConfiguredDisplay(display).display
 }
 
 test('the coverage axis floors at 0 while its scale.zero is on, and unticking Always include 0 lifts it', () => {

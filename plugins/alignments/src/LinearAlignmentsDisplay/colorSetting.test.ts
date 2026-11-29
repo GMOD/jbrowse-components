@@ -1,19 +1,7 @@
-import { bootAlignmentsDisplay } from './testUtils.ts'
+import { createConfiguredDisplay } from './testUtils.ts'
 
 function createDisplay(color: Record<string, unknown>) {
-  const { baseSession, mount } = bootAlignmentsDisplay({
-    trackConfig: {
-      displays: [
-        {
-          type: 'LinearAlignmentsDisplay',
-          displayId: 'd1',
-          encoding: { color },
-        },
-      ],
-    },
-  })
-  const Session = baseSession.volatile(() => ({ rpcManager: {} }))
-  return mount(Session, { configuration: 'd1' }).display
+  return createConfiguredDisplay({ encoding: { color } }).display
 }
 
 test("a ramp's domainQuantile reaches the encoding the bake reads", () => {

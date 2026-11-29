@@ -1,6 +1,6 @@
 import { applyConfSettings, getConf } from '@jbrowse/core/configuration'
 
-import { bootAlignmentsDisplay } from './testUtils.ts'
+import { createConfiguredDisplay } from './testUtils.ts'
 
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 
@@ -10,15 +10,7 @@ const WRITTEN: FieldPredicate[] = [
 ]
 
 function createDisplay() {
-  const { baseSession, mount } = bootAlignmentsDisplay({
-    trackConfig: {
-      displays: [
-        { type: 'LinearAlignmentsDisplay', displayId: 'd1', filter: WRITTEN },
-      ],
-    },
-  })
-  const Session = baseSession.volatile(() => ({ rpcManager: {} }))
-  return mount(Session, { configuration: 'd1' }).display
+  return createConfiguredDisplay({ filter: WRITTEN }).display
 }
 
 const filterOf = (display: ReturnType<typeof createDisplay>) =>

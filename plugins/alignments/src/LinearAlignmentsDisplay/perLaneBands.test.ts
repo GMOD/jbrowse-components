@@ -11,9 +11,8 @@ import { pointRowYPx, pointYPx } from '@jbrowse/render-core/shaders/pointMark'
 import { nextRefsToTable } from '../shared/readNextRefs.ts'
 import { ARC_BAND_INSET_PX, arcBandScale } from './renderers/arcMarks.ts'
 import {
-  makeEmptyAlignmentsResult,
+  createTestAlignmentsDisplay,
   makeEmptyPileupData,
-  bootAlignmentsDisplay,
   oneReadWithMate as oneRead,
 } from './testUtils.ts'
 
@@ -64,77 +63,42 @@ function stackedLane(
 import type { YAxis } from '@jbrowse/display-ui'
 import type { ValueScale } from '@jbrowse/wiggle-core'
 
-// Boots a real LinearAlignmentsDisplay in a measured view, so the per-lane band
-// decision is exercised through the actual `arcsByGroup` → `sections` chain
-// rather than by calling `computeStackedSections` directly (sectionLayout.test.ts
-// covers the pure function).
-function createEnv(displayConfig?: Record<string, unknown>) {
-  console.warn = jest.fn()
-  const { baseSession, mount } = bootAlignmentsDisplay({
-    trackConfig: displayConfig
-      ? {
-          displays: [
-            {
-              type: 'LinearAlignmentsDisplay',
-              displayId: 'd1',
-              ...displayConfig,
-            },
-          ],
-        }
-      : {},
-  })
-  // `arcsByGroup` normalizes SA/RNEXT refNames through the assembly, so the mock
-  // has to answer `initialized` + `getCanonicalRefName2`.
-  const asm = {
-    initialized: true,
-    regions: [
-      { refName: 'ctgA', start: 0, end: 50_000, assemblyName: 'volvox' },
-    ],
-    getCanonicalRefName: (refName: string) => refName,
-    getCanonicalRefName2: (refName: string) => refName,
+type Lane = { key: string; label: string; data: WorkerPileupData }
+
+// The per-lane band decision is exercised through the actual `arcsByGroup` →
+// `sections` chain rather than by calling `computeStackedSections` directly
+// (sectionLayout.test.ts covers the pure function).
+function connectionsConfig(
+  mark: 'link' | 'rule',
+  placement: 'below' | 'overlay',
+  rest: Record<string, unknown> = {},
+) {
+  return {
+    ...rest,
+    readConnections: { show: true, mark: { type: mark }, placement },
   }
-  const Session = baseSession.volatile(() => ({
-    rpcManager: {
-      call: jest.fn(() => Promise.resolve(makeEmptyAlignmentsResult())),
-    },
-    assemblyManager: {
-      get: (name: string) => (name === 'volvox' ? asm : undefined),
-      isValidRefName: () => true,
-    },
-  }))
-  const { view, display } = mount(
-    Session,
-    displayConfig ? { configuration: 'd1' } : {},
-  )
-  view.setWidth(800)
-  view.setDisplayedRegions([
-    { assemblyName: 'volvox', start: 0, end: 10_000, refName: 'ctgA' },
-  ])
-  return { view, display }
+}
+
+function laneDisplay(groups: Lane[], config: Record<string, unknown> = {}) {
+  console.warn = jest.fn()
+  return createTestAlignmentsDisplay({
+    config,
+    regions: [{ groups }],
+  }).display
 }
 
 // Two lanes, only the second holding a pair, with below-mode arcs on so the band
 // is a reserved strip rather than a coverage overlay.
 function twoLanes() {
-  const { view, display } = createEnv()
-  display.setDrawnReadConnections('link')
-  display.setReadConnectionsPlacement('below')
-  display.setRpcData(
-    0,
-    {
-      groups: [
+  return {
+    display: laneDisplay(
+      [
         { key: 'notsplit', label: 'Not split', data: oneRead() },
         { key: 'split', label: 'Split (SA)', data: oneRead(2000, LANE_B) },
       ],
-    },
-    {
-      refName: 'ctgA',
-      start: 0,
-      end: 10_000,
-      assemblyName: 'volvox',
-    },
-  )
-  return { view, display }
+      connectionsConfig('link', 'below'),
+    ),
+  }
 }
 
 test('only the lane with arcs reserves the arc band', () => {
@@ -220,25 +184,15 @@ describe('the read cloud rules every lane that reserves an arc band', () => {
   // Both lanes carrying a pair, so both reserve a band. Read cloud rather than
   // arc mode, since only read cloud puts |TLEN| on the axis at all.
   function twoCloudLanes() {
-    const { view, display } = createEnv()
-    display.setDrawnReadConnections('rule')
-    display.setReadConnectionsPlacement('below')
-    display.setRpcData(
-      0,
-      {
-        groups: [
+    return {
+      display: laneDisplay(
+        [
           { key: 'a', label: 'Lane A', data: oneRead(2000) },
           { key: 'b', label: 'Lane B', data: oneRead(3000, LANE_B) },
         ],
-      },
-      {
-        refName: 'ctgA',
-        start: 0,
-        end: 10_000,
-        assemblyName: 'volvox',
-      },
-    )
-    return { view, display }
+        connectionsConfig('rule', 'below'),
+      ),
+    }
   }
 
   // The insert-size scale the display declares, as the chrome places it: one
@@ -278,23 +232,12 @@ describe('the read cloud rules every lane that reserves an arc band', () => {
   test('a lane with no arc band gets no band', () => {
     // Same gate the renderers use to skip the pass: no arcs, no band, so
     // nothing to label. Lane A pairs, lane B does not.
-    const { display } = createEnv()
-    display.setDrawnReadConnections('rule')
-    display.setReadConnectionsPlacement('below')
-    display.setRpcData(
-      0,
-      {
-        groups: [
-          { key: 'a', label: 'Lane A', data: oneRead(2000) },
-          { key: 'b', label: 'Lane B', data: oneRead(undefined, LANE_B) },
-        ],
-      },
-      {
-        refName: 'ctgA',
-        start: 0,
-        end: 10_000,
-        assemblyName: 'volvox',
-      },
+    const display = laneDisplay(
+      [
+        { key: 'a', label: 'Lane A', data: oneRead(2000) },
+        { key: 'b', label: 'Lane B', data: oneRead(undefined, LANE_B) },
+      ],
+      connectionsConfig('rule', 'below'),
     )
     const bands = display.renderSections
     expect(tlen(display)?.bandTops).toEqual([bands[0]!.arcBand?.top])
@@ -312,22 +255,10 @@ describe('the read cloud rules every lane that reserves an arc band', () => {
 // strip no lane draws in.
 describe('the sticky band and the fit budget follow the lanes', () => {
   function ungrouped(mateBp?: number) {
-    const { display } = createEnv()
-    display.setDrawnReadConnections('link')
-    display.setReadConnectionsPlacement('below')
-    display.setRpcData(
-      0,
-      {
-        groups: [{ key: '', label: '', data: oneRead(mateBp) }],
-      },
-      {
-        refName: 'ctgA',
-        start: 0,
-        end: 10_000,
-        assemblyName: 'volvox',
-      },
+    return laneDisplay(
+      [{ key: '', label: '', data: oneRead(mateBp) }],
+      connectionsConfig('link', 'below'),
     )
-    return display
   }
 
   test('an unpaired ungrouped pileup reserves no arc strip', () => {
@@ -350,35 +281,22 @@ describe('the sticky band and the fit budget follow the lanes', () => {
   // before dividing the viewport into rows. With no lane paired, connections on
   // has exactly as much room for rows as connections off.
   test('the fit row budget spends nothing on a strip no lane has', () => {
-    const seedTwoUnpairedLanes = (connections: 'link' | 'off') => {
-      const { display } = createEnv()
-      display.setHeightMode('fit')
-      display.setDrawnReadConnections(connections)
-      display.setReadConnectionsPlacement('below')
-      display.facetByField('strand')
-      display.setRpcData(
-        0,
-        {
-          groups: [
-            { key: '+', label: 'Forward strand', data: oneRead() },
-            {
-              key: '-',
-              label: 'Reverse strand',
-              data: oneRead(undefined, LANE_B),
-            },
-          ],
-        },
-        {
-          refName: 'ctgA',
-          start: 0,
-          end: 10_000,
-          assemblyName: 'volvox',
-        },
+    const seedTwoUnpairedLanes = (readConnections: Record<string, unknown>) =>
+      laneDisplay(
+        [
+          { key: '+', label: 'Forward strand', data: oneRead() },
+          {
+            key: '-',
+            label: 'Reverse strand',
+            data: oneRead(undefined, LANE_B),
+          },
+        ],
+        { readConnections, heightMode: 'fit', facet: { field: 'strand' } },
       )
-      return display
-    }
-    const on = seedTwoUnpairedLanes('link')
-    const off = seedTwoUnpairedLanes('off')
+    const on = seedTwoUnpairedLanes(
+      connectionsConfig('link', 'below').readConnections,
+    )
+    const off = seedTwoUnpairedLanes({ show: false, placement: 'below' })
     expect(on.stickyBandHeight).toBe(off.stickyBandHeight)
     expect(on.fittedFeatureHeight).toBe(off.fittedFeatureHeight)
     expect(on.sections.contentHeight).toBe(off.sections.contentHeight)
@@ -391,37 +309,26 @@ describe('the sticky band and the fit budget follow the lanes', () => {
   // from the rows, which is dead space at the bottom of a mode whose whole
   // promise is filling the display.
   test('a strip one lane of two has is charged once, not twice', () => {
-    const seed = (secondLaneMate: number | undefined) => {
-      const { display } = createEnv()
-      display.setHeightMode('fit')
-      display.setDrawnReadConnections('link')
-      display.setReadConnectionsPlacement('below')
-      display.facetByField('strand')
-      display.setRpcData(
-        0,
+    const seed = (secondLaneMate: number | undefined) =>
+      laneDisplay(
+        [
+          {
+            key: '+',
+            label: 'Forward strand',
+            data: stackedLane(20, 2000, 'a'),
+          },
+          {
+            key: '-',
+            label: 'Reverse strand',
+            data: stackedLane(20, secondLaneMate, 'b'),
+          },
+        ],
         {
-          groups: [
-            {
-              key: '+',
-              label: 'Forward strand',
-              data: stackedLane(20, 2000, 'a'),
-            },
-            {
-              key: '-',
-              label: 'Reverse strand',
-              data: stackedLane(20, secondLaneMate, 'b'),
-            },
-          ],
-        },
-        {
-          refName: 'ctgA',
-          start: 0,
-          end: 10_000,
-          assemblyName: 'volvox',
+          ...connectionsConfig('link', 'below'),
+          heightMode: 'fit',
+          facet: { field: 'strand' },
         },
       )
-      return display
-    }
     const bothPaired = seed(3000)
     const onePaired = seed(undefined)
     // The premise: two strips drawn against one.
@@ -458,22 +365,12 @@ function withCoverage(data: WorkerPileupData): WorkerPileupData {
 // Overlay mode draws the read cloud over the coverage histogram, so its TLEN axis
 // rules the coverage axis's rows, and the lane chips put both on the right.
 test('overlay-mode read cloud beside the lane chips draws its axis beside the coverage axis', () => {
-  const { display } = createEnv()
-  display.setDrawnReadConnections('rule')
-  display.setReadConnectionsPlacement('overlay')
-  display.setRpcData(
-    0,
-    {
-      groups: [
-        { key: 'a', label: 'Lane A', data: withCoverage(oneRead(2000)) },
-        {
-          key: 'b',
-          label: 'Lane B',
-          data: withCoverage(oneRead(3000, LANE_B)),
-        },
-      ],
-    },
-    { refName: 'ctgA', start: 0, end: 10_000, assemblyName: 'volvox' },
+  const display = laneDisplay(
+    [
+      { key: 'a', label: 'Lane A', data: withCoverage(oneRead(2000)) },
+      { key: 'b', label: 'Lane B', data: withCoverage(oneRead(3000, LANE_B)) },
+    ],
+    connectionsConfig('rule', 'overlay'),
   )
   const axes = display.axes
   expect(axes.map(a => [a.caption === 'TLEN', a.side])).toEqual([
@@ -500,24 +397,17 @@ describe('the read cloud rules the normal insert range', () => {
     band?: { lower: number; upper: number },
     displayConfig?: Record<string, unknown>,
   ) {
-    const { display } = createEnv(displayConfig)
-    display.setDrawnReadConnections('rule')
-    display.setReadConnectionsPlacement(placement)
     const data = oneRead(2000)
-    display.setRpcData(
-      0,
-      {
-        groups: [
-          {
-            key: 'a',
-            label: 'Lane A',
-            data: band ? { ...data, insertSizeStats: band } : data,
-          },
-        ],
-      },
-      { refName: 'ctgA', start: 0, end: 10_000, assemblyName: 'volvox' },
+    return laneDisplay(
+      [
+        {
+          key: 'a',
+          label: 'Lane A',
+          data: band ? { ...data, insertSizeStats: band } : data,
+        },
+      ],
+      connectionsConfig('rule', placement, displayConfig),
     )
-    return display
   }
   const tlenAxis = (display: { axes: YAxis[] }) =>
     display.axes.find(a => a.caption === 'TLEN')

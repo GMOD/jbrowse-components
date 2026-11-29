@@ -15,28 +15,17 @@ import {
   getFeatureHeightMenuItem,
 } from './menus/featureSize.ts'
 import {
-  bootAlignmentsDisplay,
   clickMenuItem,
+  createConfiguredDisplay,
   menuSubItems,
 } from './testUtils.ts'
 
 // Boots a real LinearAlignmentsDisplay so the config-slot getters and the
 // height-mode split run against the actual MST model.
 //
-// `displayConfig` lands on the track's own display config (`displayId: 'd1'`),
-// which the view-level display then references.
 function createDisplay(displayConfig: Record<string, unknown> = {}) {
   console.warn = jest.fn()
-  const { baseSession, mount } = bootAlignmentsDisplay({
-    trackConfig: {
-      displays: [
-        { type: 'LinearAlignmentsDisplay', displayId: 'd1', ...displayConfig },
-      ],
-    },
-  })
-  // no `call`: nothing here is meant to reach a fetch, so one would throw
-  const Session = baseSession.volatile(() => ({ rpcManager: {} }))
-  const { display } = mount(Session, { configuration: 'd1' })
+  const { display } = createConfiguredDisplay(displayConfig)
   return { display }
 }
 

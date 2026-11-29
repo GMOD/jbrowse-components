@@ -1,16 +1,10 @@
 import { predicateListDefaults } from '@jbrowse/display-kit/fieldPredicateConfigSchema'
 
 import { ALIGNMENTS_FILTER_DEFAULTS } from '../shared/alignmentsFilter.ts'
-import { bootAlignmentsDisplay } from './testUtils.ts'
+import { createConfiguredDisplay } from './testUtils.ts'
 
 function createDisplay() {
-  const { baseSession, mount } = bootAlignmentsDisplay({
-    trackConfig: {
-      displays: [{ type: 'LinearAlignmentsDisplay', displayId: 'd1' }],
-    },
-  })
-  const Session = baseSession.volatile(() => ({ rpcManager: {} }))
-  return mount(Session, { configuration: 'd1' }).display
+  return createConfiguredDisplay().display
 }
 
 test.each([

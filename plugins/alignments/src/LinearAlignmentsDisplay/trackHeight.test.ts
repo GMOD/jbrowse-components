@@ -1,17 +1,9 @@
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 
-import { bootAlignmentsDisplay } from './testUtils.ts'
+import { createConfiguredDisplay } from './testUtils.ts'
 
 function createDisplay(displayConfig: Record<string, unknown> = {}) {
-  const { baseSession, mount } = bootAlignmentsDisplay({
-    trackConfig: {
-      displays: [
-        { type: 'LinearAlignmentsDisplay', displayId: 'd1', ...displayConfig },
-      ],
-    },
-  })
-  const Session = baseSession.volatile(() => ({ rpcManager: {} }))
-  return mount(Session, { configuration: 'd1' }).display
+  return createConfiguredDisplay(displayConfig).display
 }
 
 function reloaded(display: ReturnType<typeof createDisplay>) {
