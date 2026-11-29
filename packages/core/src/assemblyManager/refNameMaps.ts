@@ -79,6 +79,7 @@ export function buildRefNameMaps(
       checkRefName(alias)
       refNameAliases[alias] = canonical
     }
+    checkRefName(canonical)
     refNameAliases[canonical] = canonical
     if (role || molecule) {
       sequenceRoles.set(canonical, { role, molecule })

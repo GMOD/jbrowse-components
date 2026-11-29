@@ -13,6 +13,15 @@ test('chromAlias-style aliases map every alias to the refName column', () => {
   expect(canonicalToSeqAdapterRefNames).toEqual({})
 })
 
+test('an alias file whose canonical column names an invalid refName is refused, as an alias would be', () => {
+  expect(() =>
+    buildRefNameMaps(
+      [{ refName: '1' }],
+      [{ refName: 'chr 1', aliases: ['1'] }],
+    ),
+  ).toThrow('Encountered invalid refName: "chr 1"')
+})
+
 const ncbiAlias = {
   refName: 'chr1',
   aliases: ['CM000663.2', 'NC_000001.11', 'chr1', '1'],
