@@ -11,7 +11,12 @@ import {
 } from '@jbrowse/core/ui'
 import { getEnv, isObject } from '@jbrowse/core/util'
 import { deepEqual } from '@jbrowse/core/util/deepEqual'
-import { applySnapshot, getSnapshot, getType } from '@jbrowse/mobx-state-tree'
+import {
+  applySnapshot,
+  getIdentifier,
+  getSnapshot,
+  getType,
+} from '@jbrowse/mobx-state-tree'
 import { observer } from 'mobx-react'
 
 import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
@@ -75,16 +80,21 @@ function printedSnapshot(target: AnyConfigurationModel): Snapshot {
 
 // Reads the text as the config would load it, refusing what a write refuses:
 // a key the schema does not declare, a value a slot does not take, or a new
-// trackId, which would make it another track.
+// identifier, which would make it another config.
 function readDraft(target: AnyConfigurationModel, text: string) {
   try {
     const snapshot: unknown = JSON.parse(text)
     if (!isObject(snapshot) || Array.isArray(snapshot)) {
       throw new Error('The settings are one JSON object')
     }
-    const { trackId } = getSnapshot<Record<string, unknown>>(target)
-    if (snapshot.trackId !== trackId) {
-      throw new Error(`trackId must stay ${JSON.stringify(trackId)}`)
+    const { identifierAttribute } = getType(target)
+    if (
+      identifierAttribute &&
+      snapshot[identifierAttribute] !== getIdentifier(target)
+    ) {
+      throw new Error(
+        `${identifierAttribute} must stay ${JSON.stringify(getIdentifier(target))}`,
+      )
     }
     refusingUndeclaredKeys(() =>
       getType(target).create(snapshot, getEnv(target)),
