@@ -11,12 +11,12 @@ import {
   toCanonicalRefName,
 } from './util.ts'
 
-import type { Track } from './types.ts'
 import type {
   AbstractViewContainer,
   AssemblyHost,
   Feature,
 } from '@jbrowse/core/util'
+import type { TrackSnapshot } from '@jbrowse/core/util/tracks'
 
 /** A locus a stacked launch opens a panel at. */
 export interface PanelStop {
@@ -78,7 +78,7 @@ export async function navToMultiLevelBreak({
    * source view to copy from — lets a relaunch re-navigate the view it already
    * opened rather than rebuild it; see `openOrReuseSplitView`.
    */
-  tracks?: Track[]
+  tracks?: TrackSnapshot[]
   /**
    * Tracks every panel opens when the launcher has no source view — the SV
    * inspector's callset and the reader's evidence tracks. Separate from

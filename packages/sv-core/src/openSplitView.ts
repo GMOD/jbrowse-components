@@ -2,8 +2,12 @@ import { launchOrReplaceView } from '@jbrowse/core/util'
 import { whenViewSettled } from '@jbrowse/core/util/whenViewSettled'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 
-import type { BreakpointSplitView, Track } from './types.ts'
-import type { AbstractViewContainer } from '@jbrowse/core/util'
+import type { BreakpointSplitView } from './types.ts'
+import type {
+  AbstractViewContainer,
+  AbstractViewModel,
+} from '@jbrowse/core/util'
+import type { TrackSnapshot } from '@jbrowse/core/util/tracks'
 
 /**
  * The view a launch should land in: the one `stableViewId` already names, when
@@ -59,6 +63,12 @@ export async function openDefaultTracks(
   }
 }
 
+function isBreakpointSplitView(
+  view: AbstractViewModel | undefined,
+): view is AbstractViewModel & BreakpointSplitView {
+  return view?.type === 'BreakpointSplitView'
+}
+
 export async function openOrReuseSplitView({
   session,
   stableViewId,
@@ -69,7 +79,7 @@ export async function openOrReuseSplitView({
 }: {
   session: AbstractViewContainer
   stableViewId?: string
-  tracks?: Track[]
+  tracks?: TrackSnapshot[]
   /** opened on a view built with nothing named and nothing carried */
   defaultTrackIds?: string[]
   /**
@@ -79,10 +89,10 @@ export async function openOrReuseSplitView({
    */
   stillFits?: (view: BreakpointSplitView) => boolean
   /** what to build when reuse is declined; `id` is filled in from here */
-  snapshot: (tracks: Track[]) => Record<string, unknown>
+  snapshot: (tracks: TrackSnapshot[]) => Record<string, unknown>
 }): Promise<{ view: BreakpointSplitView; reused: boolean }> {
   const found = session.views.find(f => f.id === stableViewId)
-  const existing = found as BreakpointSplitView | undefined
+  const existing = isBreakpointSplitView(found) ? found : undefined
   if (
     existing !== undefined &&
     tracks === undefined &&
@@ -91,13 +101,16 @@ export async function openOrReuseSplitView({
     return { view: existing, reused: true }
   }
   const panel = tracks === undefined ? existing?.views[0] : undefined
-  const carried = panel ? (getSnapshot(panel.tracks) as Track[]) : undefined
-  const view = (await launchOrReplaceView({
+  const carried = panel ? getSnapshot(panel.tracks) : undefined
+  const view = await launchOrReplaceView({
     session,
     typeName: 'BreakpointSplitView',
     initialState: { ...snapshot(tracks ?? carried ?? []), id: stableViewId },
     replacing: found,
-  })) as unknown as BreakpointSplitView
+  })
+  if (!isBreakpointSplitView(view)) {
+    throw new Error(`a BreakpointSplitView launch built a ${view.type}`)
+  }
   if (tracks === undefined && carried === undefined) {
     await openDefaultTracks(view.views, defaultTrackIds)
   }

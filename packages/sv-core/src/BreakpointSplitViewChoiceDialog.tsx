@@ -27,7 +27,6 @@ import { junctionFromFeature, walkBreakendChain } from './walkBreakendChain.ts'
 
 import type { SvEvent } from './eventStops.ts'
 import type { PanelStop } from './navToMultiLevelBreak.ts'
-import type { Track } from './types.ts'
 import type { BreakpointSplitViewHost } from './util.ts'
 import type { FindJunctionsNear } from './walkBreakendChain.ts'
 import type { Feature } from '@jbrowse/core/util'
@@ -121,7 +120,7 @@ const BreakpointSplitViewChoiceDialog = observer(
       // and re-navigates for the absent one — see `openOrReuseSplitView`.
       const tracks = view
         ? copyTracks
-          ? (getSnapshot(view.tracks) as Track[])
+          ? getSnapshot(view.tracks)
           : []
         : undefined
       const suffixedId = (suffix: string) =>

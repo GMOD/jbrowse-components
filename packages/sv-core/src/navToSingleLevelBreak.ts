@@ -14,13 +14,13 @@ import {
   panelIsTurned,
 } from './util.ts'
 
-import type { Track } from './types.ts'
 import type {
   AbstractViewContainer,
   AssemblyHost,
   Feature,
   Region,
 } from '@jbrowse/core/util'
+import type { TrackSnapshot } from '@jbrowse/core/util/tracks'
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 
 function singleLevelSnap(feature: Feature, regions: Region[]) {
@@ -223,7 +223,7 @@ export async function navToSingleLevelBreak({
    * from — lets a relaunch re-navigate the view it already opened rather than
    * rebuild it; see `openOrReuseSplitView`.
    */
-  tracks?: Track[]
+  tracks?: TrackSnapshot[]
   /**
    * Tracks the panel opens when the launcher has no source view. Separate from
    * `tracks` for the reason `navToMultiLevelBreak` spells out: that one doubles
