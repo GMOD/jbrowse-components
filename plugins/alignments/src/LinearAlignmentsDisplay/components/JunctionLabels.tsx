@@ -8,7 +8,7 @@ import {
   JUNCTION_LABEL_HALO_WIDTH,
 } from '../../features/junctions/computeOverlay.ts'
 
-import type { JunctionLabel } from '../renderers/junctionMarks.ts'
+import type { JunctionLabel } from '../../features/junctions/labelLayout.ts'
 
 const BASELINE_OFFSET = JUNCTION_LABEL_FONT_SIZE * (TEXT_BASELINE_RATIO - 0.5)
 const MARK_GAP_PX = 1.5

@@ -168,6 +168,7 @@ import type {
   GroupedAlignmentsResult,
   WorkerPileupData,
 } from '../RenderAlignmentDataRPC/types'
+import type { JunctionLabel } from '../features/junctions/labelLayout.ts'
 import type { ArcCategory } from '../shaders/palettes.ts'
 import type {
   BasesPatch,
@@ -187,7 +188,6 @@ import type { AlignmentsUnit } from './constants.ts'
 import type { GroupSize } from './groupLayout.ts'
 import type { AlignmentsHover } from './hoverState.ts'
 import type { AlignmentLane } from './lanes.ts'
-import type { JunctionLabel } from './renderers/junctionMarks.ts'
 import type { AlignmentsRenderingBackend } from './renderers/rendererTypes.ts'
 import type { VariantAllele, VariantSortColumn } from '@jbrowse/alignments-core'
 import type { AnyConfigurationModel, Plot } from '@jbrowse/core/configuration'

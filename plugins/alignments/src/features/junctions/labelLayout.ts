@@ -22,7 +22,7 @@ export interface JunctionCountAnchor {
  * A count label as drawn. `mark`, its arc's packed ABGR color, is set only on
  * a count pushed aside and on the count it was pushed off.
  */
-export interface PlacedJunctionCount {
+export interface JunctionLabel {
   key: string
   x: number
   y: number
@@ -48,7 +48,7 @@ interface Label {
   x: number
 }
 
-interface Span {
+export interface Span {
   left: number
   right: number
 }
@@ -141,7 +141,7 @@ function pack(
   return set
 }
 
-function spansOf(
+export function spansOf(
   canvasWidth: number,
   regions: readonly { leftPx?: number; rightPx?: number }[],
 ): Span[] {
@@ -165,6 +165,12 @@ function distanceTo(span: Span, x: number) {
   return Math.max(span.left - x, x - span.right, 0)
 }
 
+export function nearestSpan(spans: readonly Span[], x: number) {
+  return spans.reduce((best, span) =>
+    distanceTo(span, x) < distanceTo(best, x) ? span : best,
+  )
+}
+
 /**
  * Sets apart count labels that would overprint. Each count keeps to the
  * displayed region its anchor is nearest, inside the canvas and off the
@@ -179,18 +185,11 @@ export function layOutJunctionCounts(
   anchors: readonly JunctionCountAnchor[],
   canvasWidth: number,
   regions: readonly { leftPx?: number; rightPx?: number }[] = [],
-): PlacedJunctionCount[] {
+): JunctionLabel[] {
   const spans = spansOf(canvasWidth, regions)
   const bySpan = spans.map((): Label[] => [])
   for (const anchor of anchors) {
-    const nearest = spans.reduce(
-      (best, span, i) =>
-        distanceTo(span, anchor.x) < distanceTo(spans[best]!, anchor.x)
-          ? i
-          : best,
-      0,
-    )
-    bySpan[nearest]!.push({
+    bySpan[spans.indexOf(nearestSpan(spans, anchor.x))]!.push({
       anchor,
       width: measureText(anchor.count, JUNCTION_LABEL_FONT_SIZE),
       x: anchor.x,

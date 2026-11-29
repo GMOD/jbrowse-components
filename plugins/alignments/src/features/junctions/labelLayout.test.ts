@@ -15,11 +15,13 @@ import {
   JUNCTION_LABEL_GAP_PX,
   JUNCTION_LABEL_REACH,
   layOutJunctionCounts,
+  nearestSpan,
+  spansOf,
 } from './labelLayout.ts'
 
 import type { ColorPalette } from '../../shaders/colors.ts'
 import type { JunctionClass, JunctionKind } from './junctionClass.ts'
-import type { JunctionCountAnchor, PlacedJunctionCount } from './labelLayout.ts'
+import type { JunctionCountAnchor, JunctionLabel } from './labelLayout.ts'
 
 const GREEN = normalizedRgbToABGR(0, 0.6, 0)
 const BLUE = normalizedRgbToABGR(0, 0, 0.8)
@@ -35,7 +37,7 @@ function width(count: number) {
   return measureText(count, JUNCTION_LABEL_FONT_SIZE)
 }
 
-function overprintingPairs(labels: readonly PlacedJunctionCount[]) {
+function overprintingPairs(labels: readonly JunctionLabel[]) {
   return labels.flatMap((a, i) =>
     labels
       .slice(i + 1)
@@ -308,26 +310,6 @@ function seededRandom(seed: number) {
   }
 }
 
-test('a saturated band leaves nothing past the reach from its anchor, off the canvas or overprinting', () => {
-  const random = seededRandom(300)
-  const anchors = Array.from({ length: 300 }, (_, i) =>
-    label(`f${i}`, random() * CANVAS, 1 + Math.floor(10 ** (random() * 3)), {
-      color: i,
-      y: 8 + random() * 5,
-    }),
-  )
-  const placed = lay(anchors)
-  expect(overprintingPairs(placed)).toEqual([])
-  for (const l of placed) {
-    const anchor = anchors.find(a => a.key === l.key)!
-    const reach =
-      JUNCTION_LABEL_REACH * (width(l.count) + JUNCTION_LABEL_GAP_PX)
-    expect(Math.abs(l.x - anchor.x)).toBeLessThanOrEqual(reach)
-    expect(l.x - width(l.count) / 2).toBeGreaterThanOrEqual(0)
-    expect(l.x + width(l.count) / 2).toBeLessThanOrEqual(CANVAS)
-  }
-})
-
 test('the order the anchors come in changes nothing', () => {
   const anchors = [
     label('a', 500, 33, { color: GREEN }),
@@ -342,7 +324,7 @@ test('the order the anchors come in changes nothing', () => {
   )
 })
 
-test('for random sets over one to four regions no placed counts overprint, each stays inside its region, and a set with nothing to move comes back unchanged', () => {
+test('for random sets over one to four regions, some saturated, no placed counts overprint, each stays inside its region and its reach, and a set with nothing to move comes back unchanged', () => {
   const random = seededRandom(20261129)
   const pick = (n: number) => Math.floor(random() * n)
   let untouched = 0
@@ -356,26 +338,14 @@ test('for random sets over one to four regions no placed counts overprint, each 
       leftPx: i === 0 ? edges[0]! : edges[i]! + 2,
       rightPx: i === edges.length - 2 ? right : right - 2,
     }))
-    const spans = regions
-      .filter(r => r.leftPx < canvasWidth && r.rightPx > 0)
-      .map(r => ({
-        left: r.leftPx > 0 ? r.leftPx + JUNCTION_LABEL_DIVIDER_CLEARANCE_PX : 0,
-        right:
-          r.rightPx < canvasWidth
-            ? r.rightPx - JUNCTION_LABEL_DIVIDER_CLEARANCE_PX
-            : canvasWidth,
-      }))
-    const gap = (span: { left: number; right: number }, x: number) =>
-      Math.max(span.left - x, x - span.right, 0)
-    const spanOf = (x: number) =>
-      spans.reduce((best, span) => (gap(span, x) < gap(best, x) ? span : best))
+    const spans = spansOf(canvasWidth, regions)
     const inside = (x: number, count: number, anchorX = x) => {
-      const span = spanOf(anchorX)
+      const span = nearestSpan(spans, anchorX)
       const half = width(count) / 2
       return x - half >= span.left - 1e-9 && x + half <= span.right + 1e-9
     }
     const anchors = Array.from(
-      { length: 1 + Math.floor(random() * 30) },
+      { length: trial % 100 === 0 ? 300 : 1 + pick(30) },
       (_, i) =>
         label(
           `k${i}`,
@@ -392,8 +362,10 @@ test('for random sets over one to four regions no placed counts overprint, each 
     const placed = layOutJunctionCounts(anchors, canvasWidth, regions)
     expect(overprintingPairs(placed)).toEqual([])
     for (const l of placed) {
-      expect(inside(l.x, l.count, anchors.find(a => a.key === l.key)!.x)).toBe(
-        true,
+      const anchorX = anchors.find(a => a.key === l.key)!.x
+      expect(inside(l.x, l.count, anchorX)).toBe(true)
+      expect(Math.abs(l.x - anchorX)).toBeLessThanOrEqual(
+        JUNCTION_LABEL_REACH * (width(l.count) + JUNCTION_LABEL_GAP_PX),
       )
     }
     if (

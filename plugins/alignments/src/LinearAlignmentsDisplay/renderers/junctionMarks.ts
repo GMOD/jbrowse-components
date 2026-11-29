@@ -24,10 +24,7 @@ import type {
   JunctionsBandFeed,
   JunctionSide,
 } from '../../features/junctions/bandFeed.ts'
-import type {
-  JunctionCountAnchor,
-  PlacedJunctionCount,
-} from '../../features/junctions/labelLayout.ts'
+import type { JunctionCountAnchor } from '../../features/junctions/labelLayout.ts'
 import type {
   DisplayRenderState,
   RenderState,
@@ -156,12 +153,6 @@ export const JUNCTION_MARK: Record<
 /** `JUNCTION_MARK` in `JUNCTION_SIDES` order, for the uploads and the hit chain. */
 export const JUNCTION_MARKS = JUNCTION_SIDES.map(side => JUNCTION_MARK[side])
 
-/**
- * A junction's read count, at its arc's apex in canvas px or moved aside to
- * clear another count, `mark` then holding its arc's packed ABGR color.
- */
-export type JunctionLabel = PlacedJunctionCount
-
 /** The feed array holding each side's junctions, by side. */
 export const JUNCTION_HITS = { up: 'upHits', down: 'downHits' } as const
 
@@ -175,7 +166,7 @@ export const JUNCTION_HITS = { up: 'upHits', down: 'downHits' } as const
 export function junctionLabels(
   state: DisplayRenderState,
   sectionFeeds: readonly (ReadonlyMap<number, JunctionsBandFeed> | undefined)[],
-): JunctionLabel[] {
+) {
   const labels: JunctionCountAnchor[] = []
   state.sections.forEach((sec, s) => {
     const feeds = sectionFeeds[s]

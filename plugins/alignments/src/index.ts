@@ -109,7 +109,7 @@ export type {
   ConnectorStyle,
   ConnectorStyler,
 } from './features/linkedReads/connectorStyle.ts'
-export type { JunctionLabel } from './LinearAlignmentsDisplay/renderers/junctionMarks.ts'
+export type { JunctionLabel } from './features/junctions/labelLayout.ts'
 export type { LinkedPair } from './features/linkedReads/compute.ts'
 export type { MergedJunction } from './features/junctions/junctions.ts'
 export type {
