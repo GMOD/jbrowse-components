@@ -1,8 +1,6 @@
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import { PAIR_DIRECTION_NUM, namesToBlock } from '@jbrowse/alignments-core'
-import { SAM_FLAG_SUPPLEMENTARY } from '@jbrowse/cigar-utils'
 import {
   abgrToHex,
   cssColorToHex,
@@ -28,6 +26,11 @@ import {
 } from '../../../../plugins/alignments/src/features/linkedReads/connectorFeed.ts'
 import { effectiveBaseColors } from '../../../../plugins/alignments/src/features/mismatch/baseColors.ts'
 import { buildArcColorPalette } from '../../../../plugins/alignments/src/shaders/palettes.ts'
+import {
+  PAIR_DIRECTION_NUM,
+  namesToBlock,
+} from '../../../alignments-core/src/index.ts'
+import { SAM_FLAG_SUPPLEMENTARY } from '../../../cigar-utils/src/index.ts'
 import { connectorPlacement } from '../../../render-core/src/marks/connectorPlacement.ts'
 import {
   CONNECTOR_BOW,
