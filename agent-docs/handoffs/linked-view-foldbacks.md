@@ -1,6 +1,11 @@
 ---
 name: linked-view-foldbacks
-description: "Long-read SVs drawn straight from a BAM (kero-browse's STK11 'read rotation', COLO829 foldback, a ten-example panel): four questions waiting on Colin's picks with a prototype commit each (split-junction counts within 50 bp, linked-view piece colours, sub-rows for overlapping pieces, split joins drawn once), what each showed, and what to do after each pick."
+description:
+  "Long-read SVs drawn straight from a BAM (kero-browse's STK11 'read rotation',
+  COLO829 foldback, a twenty-example panel): three questions waiting on Colin's
+  picks, each with a built prototype (linked-view piece colours by own strand,
+  two rows for a foldback, a class offset for aggregate arcs on one line), what
+  each showed, and what to do after each pick."
 ---
 
 # Long-read SVs in the alignments track
@@ -8,17 +13,32 @@ description: "Long-read SVs drawn straight from a BAM (kero-browse's STK11 'read
 Started 2026-11-28 from Colin comparing JBrowse with kero-browse's "read
 rotation" track (https://kero.hgc.jp/examples/CLCL/hg38/index.html, BAM
 `https://kero.hgc.jp/cgi-bin/download/CLCL/bam/RERF-LC-KJ/minimap2/1d.sorted.mod.bam`,
-chr19:1,201,271-1,232,962). His aim: the default track, or the default plus
-one Read connections switch, draws an SV well with nothing hand-tuned. He also
-said "do nothing" or a small adjustment is an acceptable outcome.
+chr19:1,201,271-1,232,962). His aim: the default track, or the default plus one
+Read connections switch, draws an SV well with nothing hand-tuned, and "i need
+users to really intuitively understand our visuals". He also said "do nothing"
+or a small adjustment is an acceptable outcome.
 
-**Nothing is landed.** Four questions wait on his picks at
-https://claude.ai/artifact/P2PuUioGHSfut3GkpqEtRd (private; today on the left,
-a prototype on the right, twenty real examples over two panels). The earlier
-page (https://claude.ai/artifact/Q6s7EYm9uxAdnf1ed28ecW) is superseded. The
-recommendations below are the ones left after a second panel, a breakpoint
-scatter measurement and an independent cold read overturned two of the first
-four.
+**Three questions wait on his picks** at
+https://claude.ai/artifact/VuSyzXK2mDF44KN8dCrmWE (private; today on the left, a
+built prototype on the right). The two earlier pages (`P2PuUioGHSfut3GkpqEtRd`,
+`Q6s7EYm9uxAdnf1ed28ecW`) are superseded.
+
+## Settled
+
+- **The two arc bands are named Aggregate arcs and Per-read arcs** (Colin's
+  pick), in menus, chips, legend and docs. Config slots keep their names.
+- **Aggregate arc counts stay exact.** On 222 truth junctions (COLO829 ONT R10
+  2024, HG008-T ONT R10, HG008-T HiFi) the largest exact junction holds a median
+  95 to 98% of the reads within 100 bp; grouping within 50 bp (`e57b13b61b`)
+  would fold about 10% of arcs into a neighbour in repeats. The STK11 undercount
+  (2 and 2 where 9 and 7 reads support) is 2019 R9 chemistry.
+- **Per-read arcs keep drawing a split join the aggregate band also draws.**
+  Drawing it once (`67ef94bb53`) lost one-read joins at three loci.
+- **Counts that would overprint sit side by side**, each in its arc's colour
+  (`features/junctions/labelLayout.ts`).
+- **"Arrowhead follows the colour" (`2f10b16d4f`) is declined.** At a split-read
+  deletion it points all seven supporting reads right when three map reverse,
+  and a piece's arrow flips when a second region is opened.
 
 ## What kero's track is
 
@@ -35,128 +55,106 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
 7 reads) and I–III (RR, 9 reads). III–IV is in the molecule twice. Read
 `140a6ebe-a6a2-409d-bfb8-419aa934cd04` carries all three pieces.
 
-## What the ten-example panel showed on main
+## The three open questions
 
-- **The default track is mostly right**: deletions (gapped and paired), the
-  HG00151 inversion, the COLO829 foldback and a tandem duplication each show an
-  arc of the right class and a depth change.
-- **The linked view is good at the inversion and the duplication** and breaks
-  down where a molecule covers the same reference twice (foldback, STK11, the
-  der(3) and chr3–chr10 molecules): the yellow overlap bar hides one piece.
-- **Paired short reads in the linked view** put the discordant pairs below a
-  500 px track unless the `svSignal` filter is on. Not acted on.
-- **An interchromosomal join has no mark in the default track**; only the
-  linked view connects the windows. Not acted on.
-- **"Linear read vs ref"** of the three-piece read draws three overlapping
-  ribbons in one colour; it does not stand in for kero's picture.
-
-## The four questions, each with its prototype
-
-- **Split-junction counts, `e57b13b61b`.** At STK11 the arcs say 2 and 2 where
-  9 and 7 reads support them: the band counts per exact (start, end), these ONT
-  reads place a breakpoint up to about 50 bp apart, and the floor of 2 hides
-  the singletons. The prototype groups split-source junctions of one kind
-  whose two ends are both within `SV_INDEL_MIN_BP` of the best-supported one,
-  measured to that seed only, and draws one arc at the seed's coordinates with
-  the group total. Gap deletions and splices stay exact. It reverses the
-  exact-coordinate line of ADR-288 and ARC_BAND.md, so it is Colin's call.
-  Recommended: leave the counts exact. Measured on 222 truth junctions (COLO829
-  ONT R10 2024, HG008-T ONT R10, HG008-T HiFi), the largest exact junction
-  holds a median 95 to 98% of the reads within 100 bp, 3 fall under 80% and
-  none is hidden; on 2019 R9 reads the median is 50%, and at STK11 20%. Over
-  whole normal chromosomes 50 bp grouping folds about 10% of today's arcs into
-  a neighbour, mostly in satellites and segmental duplications. Worth fixing
-  either way: two junction kinds on the same coordinates hide one another and
-  their labels overprint ("33:54" at HG008-T chr7:361,636). Open in the prototype: `tables.ts` also calls
-  `mergeJunctions`; with `above`/`below`/`auto` placement the seed can differ
-  between layout and draw; hover and click were never tried in a browser. At
-  the inversion the two junction kinds share coordinates and one hides the
-  other, on main too.
 - **Linked-view piece colours.** Today an unpaired split piece is pink when it
   runs with its molecule's frame and blue when flipped, while the arrowhead
   shows the mapping strand, so a blue piece can point right (Colin: "it doesnt
-  make intuitive sense to me why blue is forward"). The frame is v4.3.0's
-  `flipStrandLongReadChains: true` (#5194), which flipped the arrowhead too.
-  Three variants:
-  - Recommended: leave the colours, and reword the legend and hover to say the
-    colour is relative to the molecule (unbuilt). Today's colours read best at
-    small inversions, split-read deletions, duplications and a dense cluster.
-    They mislead in a two-region view of a large inversion (HG008-T chr7
-    361,636 ↔ 35,959,031): every piece in one window is "inverted", the
-    reference-collinear flank included, and a piece changes colour with what
-    else is on screen.
-  - `2f10b16d4f`: today's colours, arrowhead follows the frame as in v4.
-    Declined after review: its arrows disagree with the grey reads beside
-    them and the change is barely visible.
-  - `d06f0d1be2`: each piece its own strand, frame and consensus deleted
-    (about 1,000 lines), ADR-289 drafted as Proposed. Touched suites,
-    typecheck, eslint and oxlint pass. At the inversion the pink–blue–pink
-    band down the pile becomes two alternating patterns.
-    Never wrong, noisy everywhere; a duplication mapped reverse reads as
-    inverted. The alternative if strand honesty outranks a tidy pile.
-  - `2d023298cb` (on the previous one): own strand only when the molecule
-    changes strand, grey otherwise. Declined: it hides split reads and greyed
-    one flank misleadingly (HG008-T chr11:68,232,232).
-- **Sub-rows for overlapping pieces, `a7a737d29d`** (on own-strand colours).
-  An overlapping piece steps down a row in a geometry-only walk order, steps
-  join by an elbow, and a blank row follows each stacked molecule. Clear gain
-  at the foldback, partial at STK11 (single-junction molecules keep today's
-  loops), arguably worse at the tandem duplication, and 124 → 238 rows at the
-  foldback. Clearly better at all three real foldbacks over both panels,
-  worse at both tandem duplications, the same elsewhere. Recommended: a
-  narrower form, unbuilt: step down only a piece overlapping one on the
-  opposite strand, and keep the yellow bar for a same-strand overlap. The
-  lanes-inside-one-row idea drawn on the page is declined: a lane is 3 to 5 px
-  at real row heights.
-- **Split joins drawn once, `67ef94bb53`** (spike). With Read arcs on, each
-  long-read junction draws above and below coverage and closes into an
-  ellipse. Recommended: leave both. The spike loses one-read joins that have
-  no arc over coverage (STK11, a COLO829 duplication, HG008-T Illumina). The
-  form to build if the ellipse still matters leaves out only the joins the
-  junctions band is really drawing.
+  make intuitive sense to me why blue is forward"). Recommended: `d06f0d1be2`,
+  each piece its own mapping strand, frame and consensus deleted (about 1,000
+  lines), ADR-289 drafted as Proposed. A row-by-row review at 14 px rows found
+  it the only variant where colour, arrowhead, hover and legend never disagree
+  and nothing changes with the view. Its cost: a small inversion's single blue
+  band becomes two mirror-image row patterns, one per sequencing strand (HG008-T
+  chr3:184,711,500). What today's colours get wrong:
+  - STK11's two forward flanks are "inverted" and the reverse middle "same
+    strand", because the middle is the primary.
+  - Two-piece reads of one structure and strand colour opposite ways (HG00151
+    chr1:197,785,500, reads `7f08dafa` and `6b289bcf`).
+  - A chain's primary strand is read only from a loaded primary record
+    (`chainFields.ts`), else the frame is forward, so with the far end off
+    screen the colours are plain mapping strand under labels saying "same
+    strand" and "inverted".
+  - The fallback if the single band matters more: frame = the sign of forward
+    minus reverse aligned length over the molecule's pieces, read from the SA
+    tag, no consensus pass, labels "Split segment (molecule's main direction)"
+    and "Split segment (flipped within its molecule)". Unbuilt.
+- **Two rows for a foldback**, branch `worktree-agent-a947742b0696d93b6`
+  (`424e71b596`; the rule is `c792f5fa1a`). A piece steps down a row only when
+  it overlaps, by 50 bp or more, a piece of its molecule on the opposite mapping
+  strand; a same-strand overlap keeps one row and the yellow bar. Better at
+  every foldback and at STK11, pixel-identical at two of three tandem
+  duplications. Rows at the COLO829 foldback: 124 today, 181, or 238 with a
+  blank row under each stacked molecule (drop `424e71b596` to restore it).
+  Recommended: take it without the blank row. `sv-combined` (`df6876c5b9`)
+  stacks it on `d06f0d1be2` for the picture of both taken.
+- **A class offset for aggregate arcs on one line**, `arcdodge-class-offset`
+  (`f805bb5e71`): Colin's vertical-jitter idea as a fixed drop for RR-type arcs.
+  Recommended: leave the arcs. It shows the hidden arc only when both ends are
+  on screen, does nothing to arcs flat along the floor, and puts the wider arc
+  below the narrower at a small inversion.
 
 ## After each pick
 
-- **Narrow sub-rows taken**: on `a7a737d29d`, change which chains stack to
-  opposite-strand overlaps, reshoot both panels' foldbacks and duplications.
-- **Counts taken**: rebase `e57b13b61b`, fix the three open items above, amend
-  ADR-288 and ARC_BAND.md, reshoot figures with junction labels.
-- **Arrowhead variant taken**: rebase `2f10b16d4f`, add a hover test, check
-  sort and group by strand in the linked view, record it as an ADR. ADR-289
-  and `d06f0d1be2` are then dropped.
-- **Own strand taken**: `d06f0d1be2` still needs the review's fixes: the
-  frame wording in `configSchema.ts` (it generates the public config page),
+- **Own strand taken**: `d06f0d1be2` needs the review's fixes: the frame wording
+  in `configSchema.ts` (it generates the public config page),
   `colorFieldDefs.ts`, `paper-sv-reads.ts` and a `tables.test.ts` title; the
   ADR's sentence on `scale.names` (a `range` with no `domain` silently swaps
   forward and reverse); a test running a reverse primary through
-  `attachChainFields` to the colour; ggjbrowse's `test-connections.R` checks
-  the old labels and levels; every figure with `unit: 'chain'` under
+  `attachChainFields` to the colour; ggjbrowse's `test-connections.R` checks the
+  old labels and levels; every figure with `unit: 'chain'` under
   `insertSizeAndOrientation` reshoots.
+- **Today's colours kept**: fix what the review found in them: read the
+  primary's strand from the SA tag when the primary is not loaded, and check
+  whether `assignBuckets` merging pieces that overlap by 1 bp is what froze the
+  consensus at the HG00151 inversion (inferred from code, not instrumented).
+- **Two rows taken**: rebase the branch, try hover and click on a stacked
+  molecule in a browser, try paired short reads, write the ADR.
 - **Any pick**: run `jb-test`, `--types` and `pnpm lint:eslint` on ada before
   landing; no wide suite has run on any of these commits.
 
-## Leftover worktrees
+## Worth fixing whatever is picked
 
-`agent-acad3c8820d6fa730` (`1cb8b0954d`) is superseded by `d06f0d1be2`;
-`agent-a5efb71446e512276` and its duplicate `agent-a853172b43b1339f7`
-(`720c31a7e1`) by `a7a737d29d`. Remove them, and the prototypes not picked,
-once Colin has picked.
+- **The primary of a split read whose other piece is off screen paints
+  "Normal"**: a piece counts as split only when a supplementary record of its
+  chain is loaded (HG008-T chr7:361,636, read `213517641`). Decide "split" from
+  the SA tag.
+- **Paired short reads in the linked view** put the discordant pairs below a 500
+  px track unless the `svSignal` filter is on.
+- **An interchromosomal join has no mark in the default track**; only the linked
+  view connects the windows.
+
+## Follow-ups from the band rename
+
+- Published figures still show the old chips, legend titles and menu rows: the
+  `rnaseq/*`, `circrna/*`, SV and `cancer_sv/*` figures, and the menu figures
+  `alignments/select_arc_display`, `alignments/filter_dialog`,
+  `alignments_soft_clipped_menu`, `alignments/read_cloud`. Reshoot and publish
+  before the next docs deploy.
+- ggjbrowse asserts the old labels (`test-connections.R` "Arc colors",
+  `test-alignments.R` and `test-grammar.R` "Junctions"); they change with its
+  next bundle rebuild.
+
+## Leftover worktrees and branches
+
+Superseded and removable: `agent-acad3c8820d6fa730`, `agent-a5efb71446e512276`,
+`agent-a853172b43b1339f7`, the `band-names` spike
+(`../jbrowse-components-band-names`), and the prototypes Colin does not pick.
 
 ## Captures
 
-- The panel's specs, the capture script and the page builder are in
-  `~/.cache/jb-sv-panel-2026-11-28/` on the laptop (`specs/spec_<name>.json`,
-  `shoot.sh <slug> <port> <outdir> <variant...>` with `SPECS=` and `SHA=`).
-  The second panel's specs are under `panel2/` and the scatter study's
-  scripts and result tables under `scatter/`. The pictures themselves are in
-  the session scratchpad under `/tmp` and on the page.
-- **ada port 3917 is a long-running beta.21 demo server**; a capture pointed
-  there shoots the wrong build. `shoot.sh` refuses a busy port and checks
+- This round's specs, capture scripts, page builder and pictures are in
+  `~/.cache/jb-sv-panel-2026-11-28/round3/` on the laptop (`context.md` is the
+  agent brief; `tools/cap.sh` shoots a build already on ada, `tools/shoot.sh` a
+  new commit). The earlier panels are one level up.
+- **ada ports 3917, 3961 and 3962 hold long-running servers**; a capture pointed
+  there shoots the wrong build. Both scripts refuse a busy port and check
   `build-info.json`'s commit.
 - **`npx serve` outlives its parent on ada**; kill by port after a shoot.
 - **A config writing `unit: chain` stays grey**; only the menu action sets the
   colour field, so a spec sets `encoding.color: 'insertSizeAndOrientation'`.
-- `junctions: { labels: { show: true } }` and `junctions: { placement:
-  'above' }` in `displayDefaults` both work.
+- Arrowheads are legible at `pileup: { mark: { height: 14 } }` and dpr 2; at the
+  default row height the arrowhead variant changes under 0.2% of pixels.
+  `filter: [{ field: 'split', equal: true }]` keeps the split reads only.
 - The kero server sends no Content-Length, so `samtools` cannot seek in that
   BAM; read it with `@gmod/bam`.
