@@ -276,7 +276,7 @@ test('a hit carries its pair mean identity, weighted by alignment length', async
       .pipe(toArray()),
   )
   expect(features.map(f => f.get('meanIdentity'))).toEqual([0.6, 0.6])
-  expect(features.map(f => f.id())).toEqual(['0-q-a', '1-q-a'])
+  expect(features.map(f => f.id())).toEqual(['0-q-a', '2-q-a'])
 })
 
 test('contig lengths are the qlen and slen columns when the run wrote them', async () => {

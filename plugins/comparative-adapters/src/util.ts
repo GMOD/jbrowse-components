@@ -1168,6 +1168,16 @@ export function resolveCoarseTier({
   return hasCoarseTier && lodTier === 'coarse'
 }
 
+/**
+ * A record's `syntenyId` from one of its two ends. The multiway display groups
+ * unnamed records by `syntenyId`, and a self-alignment serves both ends of one
+ * record in one window, which sharing the row's id folded into one group
+ * anchored at the first end.
+ */
+export function sideSyntenyId(row: number, queryEnd: boolean) {
+  return row * 2 + (queryEnd ? 0 : 1)
+}
+
 const NO_WRITER_TAGS: ReadonlySet<string> = new Set()
 const PIF_WRITER_TAGS: ReadonlySet<string> = new Set(['pi', 'mi'])
 
@@ -1245,7 +1255,10 @@ export function makeIndexedSyntenyFeature({
   // would collapse every row onto one
   const rowIndex =
     typeof pi === 'string' && pifRowIdsKnown(meta) ? +pi : undefined
-  const syntenyId = rowIndex ?? fileOffset
+  const syntenyId =
+    rowIndex === undefined
+      ? fileOffset
+      : sideSyntenyId(rowIndex, tierLetter === 'q' || tierLetter === 'Q')
   const uniqueId =
     rowIndex === undefined
       ? `${fileOffset}-${assemblyName}`

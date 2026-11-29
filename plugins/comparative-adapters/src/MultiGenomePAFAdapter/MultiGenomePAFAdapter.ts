@@ -23,6 +23,7 @@ import {
   resolvePanSNQuery,
   resolvePanSNPrefix,
   sideDraws,
+  sideSyntenyId,
 } from '../util.ts'
 
 import type { AlignedSide } from '../util.ts'
@@ -87,7 +88,7 @@ export default class MultiGenomePAFAdapter extends ComparativeAdapterBase<MultiG
               anchorIsQuery: flip,
               record,
               flip,
-              syntenyId: record * 2 + (flip ? 0 : 1),
+              syntenyId: sideSyntenyId(record, flip),
             })
           }
         }

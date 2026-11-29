@@ -99,6 +99,37 @@ test('the setup leaves the status channel closed once the rows are indexed', asy
 
 // `pi` and `mi` are make-pif's own tags only inside a PIF; in a raw PAF they
 // are some aligner's, and reach the feature like any other tag
+// The multiway display groups unnamed records by syntenyId, so a tandem
+// duplication's two ends sharing one folded into a single group anchored at
+// the first end
+test('the two ends of a self-alignment carry distinct syntenyIds', async () => {
+  const path = join(mkdtempSync(join(tmpdir(), 'paf-self-')), 'in.paf')
+  writeFileSync(
+    path,
+    'ctgA\t10000\t100\t200\t+\tctgA\t10000\t500\t600\t100\t100\t60\n',
+  )
+  const adapter = new Adapter(
+    MyConfigSchema.create({
+      pafLocation: { localPath: path, locationType: 'LocalPathLocation' },
+      assemblyNames: ['self', 'self'],
+    }),
+  )
+  const ends = await firstValueFrom(
+    adapter
+      .getFeatures({
+        refName: 'ctgA',
+        start: 0,
+        end: 1000,
+        assemblyName: 'self',
+      })
+      .pipe(toArray()),
+  )
+  expect(ends.map(f => [f.get('start'), f.get('syntenyId')])).toEqual([
+    [100, 0],
+    [500, 1],
+  ])
+})
+
 test("a raw PAF keeps an aligner's pi and mi tags", async () => {
   const path = join(mkdtempSync(join(tmpdir(), 'paf-tags-')), 'in.paf')
   writeFileSync(

@@ -6,6 +6,7 @@ import { doesIntersect2 } from '@jbrowse/core/util/range'
 import { ObservableCreate } from '@jbrowse/core/util/rxjs'
 
 import { PairwiseAdapterBase } from '../PairwiseAdapterBase.ts'
+import { sideSyntenyId } from '../util.ts'
 import {
   indexPafRecords,
   loadPafRecords,
@@ -131,7 +132,7 @@ export abstract class PafRecordsAdapter<
           ) {
             observer.next(
               makeSyntenyFeature({
-                syntenyId: i,
+                syntenyId: sideSyntenyId(i, flip),
                 assemblyName,
                 refName,
                 start,
