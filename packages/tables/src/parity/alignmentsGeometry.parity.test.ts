@@ -1,6 +1,8 @@
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
+import { PAIR_DIRECTION_NUM, namesToBlock } from '@jbrowse/alignments-core'
+import { SAM_FLAG_SUPPLEMENTARY } from '@jbrowse/cigar-utils'
 import {
   abgrToHex,
   cssColorToHex,
@@ -11,8 +13,12 @@ import AlignmentsPlugin, {
 } from '@jbrowse/plugin-alignments'
 
 import { sectionDipFloor } from '../../../../plugins/alignments/src/LinearAlignmentsDisplay/sectionLayout.ts'
+import { makeTestPalette } from '../../../../plugins/alignments/src/LinearAlignmentsDisplay/testUtils.ts'
+import { makePileupDataResult } from '../../../../plugins/alignments/src/RenderAlignmentDataRPC/pileupData.fixture.ts'
+import { connectorColumns } from '../../../../plugins/alignments/src/connectionTables.ts'
 import { arcColorSlot } from '../../../../plugins/alignments/src/features/arcs/arcColors.ts'
 import { junctionColor } from '../../../../plugins/alignments/src/features/junctions/bandFeed.ts'
+import { enumerateConnectorPairs } from '../../../../plugins/alignments/src/features/linkedReads/computeOverlay.ts'
 import {
   connectorArrowPx,
   connectorInWindows,
@@ -22,6 +28,7 @@ import {
 } from '../../../../plugins/alignments/src/features/linkedReads/connectorFeed.ts'
 import { effectiveBaseColors } from '../../../../plugins/alignments/src/features/mismatch/baseColors.ts'
 import { buildArcColorPalette } from '../../../../plugins/alignments/src/shaders/palettes.ts'
+import { connectorPlacement } from '../../../render-core/src/marks/connectorPlacement.ts'
 import {
   CONNECTOR_BOW,
   CONNECTOR_STRAIGHT,
@@ -218,11 +225,13 @@ function modelGeometry(
         )
         const kind = placed.loop
           ? 'loop'
-          : placed.elbow
-            ? 'elbow'
-            : bend === CONNECTOR_BOW
-              ? 'bow'
-              : 'curve'
+          : placed.elbow === 'runFirst'
+            ? 'elbowAlongRow'
+            : placed.elbow === 'runLast'
+              ? 'elbowAlongEndRow'
+              : bend === CONNECTOR_BOW
+                ? 'bow'
+                : 'curve'
         return [
           placed.straight
             ? `${label} ${placed.x}-${placed.x2} ${placed.row}/${placed.row2} straight`
@@ -788,3 +797,109 @@ test('the cases decide over loops, curves, straight lines, junctions, and arcs w
     ),
   ).toBe(true)
 }, 60_000)
+
+// One molecule on two rows of one region: [start, end, strand, clip, row],
+// the first piece primary and the rest supplementary.
+function stackedMolecule(pieces: [number, number, number, number, number][]) {
+  const n = pieces.length
+  const data = makePileupDataResult({
+    ...namesToBlock(pieces.map(() => 'fold')),
+    readKeys: pieces.map((_, i) => `fold-${i}`),
+    readFlags: Uint16Array.from(pieces, (_, i) =>
+      i === 0 ? 0 : SAM_FLAG_SUPPLEMENTARY,
+    ),
+    readStrands: Int8Array.from(pieces, p => p[2]),
+    readPositions: Uint32Array.from(pieces.flatMap(p => [p[0], p[1]])),
+    readClipAtStart: Uint32Array.from(pieces, p => p[3]),
+    readYs: Uint16Array.from(pieces, p => p[4]),
+    maxY: 2,
+    readPairOrientations: new Uint8Array(n).fill(PAIR_DIRECTION_NUM.LR),
+    readInterchrom: new Uint8Array(n),
+  })
+  return new Map([[0, { ...data, readChainIndices: new Uint32Array(n) }]])
+}
+
+test('each elbow corner the display draws is the one the tables name and place', () => {
+  const palette = makeTestPalette()
+  const regions = [{ refName: 'ctgA' }]
+  const rowPitchPx = 12
+  const corners = (map: ReturnType<typeof stackedMolecule>) =>
+    enumerateConnectorPairs(map).map(pair => {
+      const placed = connectorInstance(pair, regions, 200, rowPitchPx, false)!
+      const drawn = connectorPlacement(
+        {
+          x: Uint32Array.of(placed.x),
+          x2: Uint32Array.of(placed.x2),
+          x2Region: Uint32Array.of(0),
+          row: Uint32Array.of(placed.row),
+          row2: Uint32Array.of(placed.row2),
+          bend: Float32Array.of(placed.bend),
+          width: Float32Array.of(1),
+          color: Uint32Array.of(0),
+          bits: Uint8Array.of(placed.bits),
+          count: 1,
+        },
+        {
+          regions: [{ anchorPx: 0, anchorBp: 0, signedPxPerBp: 1 }],
+          rowOffsetPx: 0,
+          rowPitchPx,
+          arrowPx: 0,
+        },
+        0,
+        0,
+      )!
+      const { connectors } = connectorColumns(
+        [{ pair, placed }],
+        buildArcColorPalette(palette),
+        palette,
+        () => 0,
+      )
+      const curves = engine.alignmentConnectorCurves({
+        pxPerBp: 1,
+        featureHeight: 10,
+        featureSpacing: 2,
+        connectors,
+      })
+      expect([
+        curves.handle[0],
+        curves.handleRow[0],
+        curves.endHandle[0],
+        curves.endHandleRow[0],
+      ]).toEqual([
+        drawn.x1,
+        drawn.y1 / rowPitchPx,
+        drawn.x2,
+        drawn.y2 / rowPitchPx,
+      ])
+      return {
+        kind: connectors.kind[0],
+        start: placed.x,
+        handle: [curves.handle[0], curves.handleRow[0]],
+      }
+    })
+  expect(
+    corners(
+      stackedMolecule([
+        [1000, 2000, 1, 0, 1],
+        [1200, 1900, -1, 1000, 0],
+      ]),
+    ),
+  ).toEqual([{ kind: 'elbowAlongEndRow', start: 2000, handle: [2000, 0] }])
+  expect(
+    corners(
+      stackedMolecule([
+        [1000, 5000, -1, 0, 0],
+        [4500, 5100, 1, 4000, 1],
+      ]),
+    ),
+  ).toEqual([{ kind: 'elbowAlongEndRow', start: 1000, handle: [1000, 1] }])
+  expect(
+    corners(
+      stackedMolecule([
+        [1000, 2000, 1, 0, 0],
+        [3000, 4000, -1, 1000, 1],
+        [2200, 2800, -1, 2000, 1],
+      ]),
+    ).find(c => c.start === 2000),
+  ).toEqual({ kind: 'elbowAlongRow', start: 2000, handle: [4000, 0] })
+})

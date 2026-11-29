@@ -67,15 +67,16 @@ between two rows of one stacked molecule is an elbow.
   (`placeChainBlock`), with no blank row under it, so no other molecule
   interleaves between its rows and its connectors stay inside it.
 - **Every join between two rows of a stacked molecule is an elbow**
-  (`CONNECTOR_ELBOW`), split junction or mate link, same strand or not
-  (`joinsSubRows` keeps them out of the straight-line pass). It runs along the
-  upper row and turns down at the lower foot, so the corner follows from the
-  two feet's rows and the one bit says only "elbow". The cubic's two control
-  points sit at the corner; the shader's `placeCubic` mirrors
+  (`CONNECTOR_RUN_FIRST` / `CONNECTOR_RUN_LAST`), split junction or mate link,
+  same strand or not (`joinsSubRows` keeps them out of the straight-line pass).
+  It runs along the first end's row, unless the read has an alignment there
+  between the two feet and none on the second end's row, where it turns first
+  and runs along that one (`stepElbow`). Both corners put the cubic's two
+  control points at the corner; the shader's `placeCubic` mirrors
   `placeConnector`, which Canvas2D, hit testing, the SVG path and the tables
-  API's `alignmentConnectorCurves` call, so the tables report it as
-  `kind: 'elbow'` and a host drawing through that engine draws the same
-  corner.
+  API's `alignmentConnectorCurves` call. The tables name the corner in `kind`:
+  `elbowAlongRow` runs along the connector's `row` and turns at its `end`,
+  `elbowAlongEndRow` turns at its `start` and runs along `endRow`.
 - The overlap bar and its two kinds are found per row, and the molecule's hit
   box in each region spans the rows of the pieces that region holds.
 
@@ -125,10 +126,6 @@ between two rows of one stacked molecule is an elbow.
 - A three-piece fold set's arms exchange rows when an end piece leaves the
   loaded regions, since the walk that picks the top strand then starts
   elsewhere (STK11's first piece leaving swaps the other two).
-- The elbow runs along the upper row whether or not the read lies there: at
-  COLO829 chr3:24,521,000-24,527,000 it draws along the upper arm for about
-  1.1 kb and at STK11 for about 3.1 kb, where the two-corner rule ran along
-  the empty lower row.
 - A molecule that goes on to the merge also stacks a fold whose overlap no
   region shows, so cutting a region in two can drop that fold and its second
   row (4 of 3,000 random views in the review's property probe).
@@ -144,5 +141,5 @@ between two rows of one stacked molecule is an elbow.
 | A blank row under each stacked molecule (`b570401e81`) | 57 of 238 rows at the COLO829 fold-back were empty. A cold reader did find pairs easier to tell apart with it, but pileup rows hold reads |
 | Two lanes inside one row | At real row heights each lane is 3 to 5 px, too thin to read an arm or its arrowhead |
 | A staircase down the whole molecule's walk, its direction from the molecule's first junction, worked out per region (`c392589118`) | A distant piece turned the arms over: `+1000-2000, -1200-1900` stacked `[1,0]`, and with a leading `+100-400` the same two arms stacked `[0,1]`. Per region, a piece in two regions sat on row 2 in one and row 0 in the other |
-| Two corners for the elbow, along the first end's row unless the read has an alignment there between the feet and none on the second end's row (`stepElbow`, `CONNECTOR_RUN_FIRST` / `CONNECTOR_RUN_LAST`) | Two shader bits and a row scan per join, and a host would need a column naming the corner. At the COLO829 fold-back both rules draw the same elbow; at COLO829 chr3:24,521,000-24,527,000 and at STK11 it kept the elbow off the read, which the fixed rule does not (Consequences) |
+| One fixed corner, always along the upper row and turning at the lower foot (`CONNECTOR_ELBOW`, one bit) | It draws the elbow over the read wherever the upper arm lies between the feet: at COLO829 chr3:24,521,000-24,527,000 along the upper arm for about 1.1 kb and at STK11 for about 3.1 kb, where the two-corner rule runs along the empty lower row. At the COLO829 fold-back both draw the same elbow |
 | Rows in genomic order, leftmost start first, each piece on the first row it folds onto nothing in | At the COLO829 fold-back both arms run off the left of the view and their starts are where each read began, so which arm took the top row followed read length and the pile alternated, where the walk keys on the fold junction's two feet, which are the event's |

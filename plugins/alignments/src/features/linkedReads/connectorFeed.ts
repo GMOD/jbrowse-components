@@ -6,10 +6,11 @@ import {
 import {
   CONNECTOR_ARROW,
   CONNECTOR_BOW,
-  CONNECTOR_ELBOW,
   CONNECTOR_LEADING_2,
   CONNECTOR_MINUS_1,
   CONNECTOR_MINUS_2,
+  CONNECTOR_RUN_FIRST,
+  CONNECTOR_RUN_LAST,
   CONNECTOR_STRAIGHT,
 } from '@jbrowse/render-core/shaders/connectorMarkConsts'
 import { THROUGH_HIDDEN_LABEL } from '@jbrowse/sv-core'
@@ -203,7 +204,8 @@ export function connectorInstance(
         (c.s2 < 0 ? CONNECTOR_MINUS_2 : 0) |
         (c.isSplit ? CONNECTOR_LEADING_2 : 0) |
         (straight ? CONNECTOR_STRAIGHT : 0) |
-        (elbow ? CONNECTOR_ELBOW : 0) |
+        (elbow === 'runFirst' ? CONNECTOR_RUN_FIRST : 0) |
+        (elbow === 'runLast' ? CONNECTOR_RUN_LAST : 0) |
         (loop && arrows ? CONNECTOR_ARROW : 0),
     }
   }

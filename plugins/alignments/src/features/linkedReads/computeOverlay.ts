@@ -210,8 +210,8 @@ function screenStrand(strand: number, reversed: boolean | undefined) {
 function crossesOwnAlignment(
   { e1, e2, c, segments }: LinkedPair,
   displayedRegions: readonly DisplayedRegion[],
+  row = e1.data.readYs[e1.readIdx],
 ) {
-  const row = e1.data.readYs[e1.readIdx]
   const a = screenOrder(displayedRegions, e1.displayedRegionIndex, c.bp1)
   const b = screenOrder(displayedRegions, e2.displayedRegionIndex, c.bp2)
   const lo = Math.min(a, b)
@@ -242,7 +242,7 @@ function crossesOwnAlignment(
 // A split junction is judged by the way its two segments point on screen,
 // so an inverted fusion viewed with one partner's region flipped reads
 // straight across the seam. Any join between two sub-rows of one stacked
-// molecule, split junction or mate link, is an elbow along the upper row, so it
+// molecule, split junction or mate link, is an elbow (`stepElbow`), so it
 // stays inside the molecule's block.
 export function connectorShape(
   pair: LinkedPair,
@@ -267,7 +267,7 @@ export function connectorShape(
   return {
     loop,
     straight: plain && !loop && !acrossSubRows,
-    elbow: acrossSubRows,
+    elbow: acrossSubRows ? stepElbow(pair, displayedRegions) : undefined,
     // The endpoint bps, not their screen xs, so one event holds its depth
     // while the reader zooms; no span at all for an interchromosomal pair.
     // Undefined for a plain connection, which is a line or a loop.
@@ -278,6 +278,19 @@ export function connectorShape(
           r1.refName === r2.refName ? Math.abs(c.bp2 - c.bp1) : undefined,
         ),
   }
+}
+
+// A step between sub-rows runs along the first end's row unless the read has
+// an alignment there between its two ends and none on the second end's row.
+function stepElbow(
+  pair: LinkedPair,
+  displayedRegions: readonly DisplayedRegion[],
+) {
+  const { e2 } = pair
+  return crossesOwnAlignment(pair, displayedRegions) &&
+    !crossesOwnAlignment(pair, displayedRegions, e2.data.readYs[e2.readIdx])
+    ? 'runLast'
+    : 'runFirst'
 }
 
 // How far a maps-back loop dips under its row: four rows, so it clears the

@@ -1,11 +1,12 @@
 import { flooredStrokeWidthPx } from '../shaders/antialias.js.generated.ts'
 import {
   CONNECTOR_ARROW,
-  CONNECTOR_ELBOW,
   CONNECTOR_LEADING_2,
   CONNECTOR_MAX_HANDLE_PX,
   CONNECTOR_MINUS_1,
   CONNECTOR_MINUS_2,
+  CONNECTOR_RUN_FIRST,
+  CONNECTOR_RUN_LAST,
   CONNECTOR_STRAIGHT,
 } from '../shaders/connectorMark.consts.generated.ts'
 import {
@@ -89,10 +90,10 @@ export function placeConnector(
     p.y2 = p.y3
     return true
   }
-  if ((bits & CONNECTOR_ELBOW) !== 0) {
-    const firstIsUpper = p.y0 < p.y3
-    p.x1 = firstIsUpper ? p.x3 : p.x0
-    p.y1 = firstIsUpper ? p.y0 : p.y3
+  if ((bits & (CONNECTOR_RUN_FIRST | CONNECTOR_RUN_LAST)) !== 0) {
+    const runFirst = (bits & CONNECTOR_RUN_FIRST) !== 0
+    p.x1 = runFirst ? p.x3 : p.x0
+    p.y1 = runFirst ? p.y0 : p.y3
     p.x2 = p.x1
     p.y2 = p.y1
     return true

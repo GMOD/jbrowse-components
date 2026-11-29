@@ -1764,12 +1764,12 @@ describe('joins between two sub-rows of a stacked chain', () => {
       chained,
     )
 
-  it('turns up at a lower first foot and runs along the upper row', () => {
+  it('turns at its first foot and runs along the row its read leaves empty', () => {
     const [arc] = arcsOf(foldback([1, 0]))
     expect(arc!.d).toBe('M 2000 17 C 2000 5 2000 5 1900 5')
   })
 
-  it('runs along the upper row from an upper first foot and turns down at the lower one', () => {
+  it('runs along its first foot row where that row is empty between its feet', () => {
     const arcs = arcsOf(
       chainOf([
         { start: 1000, end: 2000, flags: 0, strand: 1, clip: 0, row: 0 },
@@ -1849,7 +1849,7 @@ describe('joins between two sub-rows of a stacked chain', () => {
     )
   })
 
-  it('joins mates on two sub-rows with an elbow along the upper row', () => {
+  it('joins mates on two sub-rows with an elbow', () => {
     const R1 = SAM_FLAG_PAIRED | SAM_FLAG_FIRST_IN_PAIR
     const R2 = SAM_FLAG_PAIRED | SAM_FLAG_SECOND_IN_PAIR
     const map = chainOf(
@@ -1862,11 +1862,32 @@ describe('joins between two sub-rows of a stacked chain', () => {
     )
     expect(linesOf(map).size).toBe(0)
     const [arc] = arcsOf(map)
-    expect(arc!.d).toBe('M 1150 17 C 1150 5 1150 5 1400 5')
+    expect(arc!.d).toBe('M 1150 17 C 1400 17 1400 17 1400 5')
   })
 
-  it('reaches the tables as an elbow whose handles sit on the corner the browser draws', () => {
-    const connected = enumerateConnectorPairs(foldback([1, 0])).map(pair => ({
+  // The COLO829 chr3:24.52 Mb shape: a long reverse arm on the upper row, the
+  // read leaving it at its left end for a short forward piece on the lower
+  // row at the far end.
+  const foldont = () =>
+    chainOf([
+      { start: 1000, end: 5000, flags: 0, strand: -1, clip: 0, row: 0 },
+      {
+        start: 4500,
+        end: 5100,
+        flags: SAM_FLAG_SUPPLEMENTARY,
+        strand: 1,
+        clip: 4000,
+        row: 1,
+      },
+    ])
+
+  it('turns at an upper first foot and runs along the lower row where the upper one holds the read', () => {
+    const [arc] = arcsOf(foldont())
+    expect(arc!.d).toBe('M 1000 5 C 1000 17 1000 17 4500 17')
+  })
+
+  const tablesOf = (map: ReturnType<typeof chainOf>) => {
+    const connected = enumerateConnectorPairs(map).map(pair => ({
       pair,
       placed: connectorInstance(pair, [{ refName: 'chr3' }], 200, 12, false)!,
     }))
@@ -1876,19 +1897,57 @@ describe('joins between two sub-rows of a stacked chain', () => {
       PALETTE,
       () => 0,
     )
-    expect(connectors.kind).toEqual(['elbow'])
+    const curves = alignmentConnectorCurves({
+      pxPerBp: 1,
+      featureHeight: 10,
+      featureSpacing: 2,
+      connectors,
+    })
+    return connectors.kind.map((kind, i) => ({
+      kind,
+      start: connectors.start[i],
+      handles: [
+        curves.handle[i],
+        curves.handleRow[i],
+        curves.endHandle[i],
+        curves.endHandleRow[i],
+      ],
+    }))
+  }
+
+  it('reaches the tables naming the corner the browser draws, its handles on that corner', () => {
+    expect(tablesOf(foldback([1, 0]))).toEqual([
+      { kind: 'elbowAlongEndRow', start: 2000, handles: [2000, 0, 2000, 0] },
+    ])
+    expect(tablesOf(foldont())).toEqual([
+      { kind: 'elbowAlongEndRow', start: 1000, handles: [1000, 1, 1000, 1] },
+    ])
     expect(
-      alignmentConnectorCurves({
-        pxPerBp: 1,
-        featureHeight: 10,
-        featureSpacing: 2,
-        connectors,
-      }),
-    ).toMatchObject({
-      handle: [2000],
-      handleRow: [0],
-      endHandle: [2000],
-      endHandleRow: [0],
+      tablesOf(
+        chainOf([
+          { start: 1000, end: 2000, flags: 0, strand: 1, clip: 0, row: 0 },
+          {
+            start: 3000,
+            end: 4000,
+            flags: SAM_FLAG_SUPPLEMENTARY,
+            strand: -1,
+            clip: 1000,
+            row: 1,
+          },
+          {
+            start: 2200,
+            end: 2800,
+            flags: SAM_FLAG_SUPPLEMENTARY,
+            strand: -1,
+            clip: 2000,
+            row: 1,
+          },
+        ]),
+      ).find(c => c.start === 2000),
+    ).toEqual({
+      kind: 'elbowAlongRow',
+      start: 2000,
+      handles: [4000, 0, 4000, 0],
     })
   })
 
