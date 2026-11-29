@@ -410,6 +410,10 @@ export const colorUnmappedMateDark = '#4a4a4a'
 export const colorLongreadInv = '#7755bb'
 /** #color alignments-pair-orientation | Split read (inverted) | Supplementary segment on the opposite strand to its primary */
 export const colorSplitReadInversion = '#9b30b0'
+// colorPairLL and colorPairRR 40% of the way to white: the junction class the
+// split's connector paints, told apart from an unsplit LL or RR pair
+export const colorSplitReadInversionLL = '#94c294'
+export const colorSplitReadInversionRR = '#9999d6'
 export const colorSupplementary = '#f0b878'
 // Past the read grey on white, between it and the deletion box on #121212 (ALIGNMENTS_COLOR_PARITY.md)
 const colorSecondary = '#e1e6ef'

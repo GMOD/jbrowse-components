@@ -532,6 +532,8 @@ const CATEGORY_LEGEND: Record<SwatchCategory, string> = {
   // A connection never paints these two: it knows more than strand and names
   // its junction class from `ARC_SPLIT_LABELS`.
   splitInverted: 'Split paired-end read (inverted)',
+  splitInversionLL: 'Split paired-end read (LL-type)',
+  splitInversionRR: 'Split paired-end read (RR-type)',
   splitSameStrand: 'Split paired-end read (same strand)',
   interchrom: CONNECTION_LABELS.interchrom,
   unmappedMate: 'Unmapped mate',

@@ -6,13 +6,17 @@ import {
 import {
   SAM_FLAG_FIRST_IN_PAIR,
   SAM_FLAG_PAIRED,
+  SAM_FLAG_SECONDARY,
   SAM_FLAG_SUPPLEMENTARY,
 } from '@jbrowse/cigar-utils'
 
+import { forEachSplitJunction } from '../features/junctions/splitJunctions.ts'
 import { chainGroupingKey } from '../shared/chainGroupingKey.ts'
 import {
   CHAIN_SPLIT_SAME_STRAND,
   CHAIN_SPLIT_INVERTED,
+  CHAIN_SPLIT_INV_LL,
+  CHAIN_SPLIT_INV_RR,
   CHAIN_SUPP_NONE,
   CHAIN_SUPP_PRESENT,
 } from '../shared/types.ts'
@@ -22,7 +26,9 @@ import type {
   ChainPileupData,
   WorkerPileupData,
 } from '../RenderAlignmentDataRPC/types.ts'
+import type { ArcSplitCategory } from '../features/arcs/arcSplitCategory.ts'
 import type { ReadKeys } from '@jbrowse/alignments-core'
+import type { AdapterRefName } from '@jbrowse/core/util'
 
 /**
  * Chain identity for the reads of every displayed region, joined on the main
@@ -87,6 +93,8 @@ interface ChainSummaries {
   primaryPairOrientation: Uint8Array
   mate0Primary: Int8Array
   mate1Primary: Int8Array
+  mate0Junctions: Uint8Array
+  mate1Junctions: Uint8Array
 }
 
 // One chain's slot as an object, for the chains more than one region holds,
@@ -100,6 +108,8 @@ interface ChainSummary {
   mate1Primary: number
   mate0SuppStrands: number
   mate1SuppStrands: number
+  mate0Junctions: number
+  mate1Junctions: number
 }
 
 // One chain across every region and lane, with the per-read answers resolved.
@@ -136,10 +146,10 @@ interface RegionChains {
 
 const regionChainsCache = new WeakMap<ReadKeys, RegionChains>()
 
-function regionChainsOf(data: WorkerPileupData) {
+function regionChainsOf(data: WorkerPileupData, isHere: IsHere = () => false) {
   let chains = regionChainsCache.get(data.readKeys)
   if (!chains) {
-    chains = buildRegionChains(data)
+    chains = buildRegionChains(data, isHere)
     regionChainsCache.set(data.readKeys, chains)
   }
   return chains
@@ -198,6 +208,49 @@ function addSA(s: ChainSummaries, c: number, flags: number, sa: string) {
   }
 }
 
+const JUNCTION_BIT: Partial<Record<ArcSplitCategory, number>> = {
+  splitInvLL: CHAIN_SPLIT_INV_LL,
+  splitInvRR: CHAIN_SPLIT_INV_RR,
+}
+
+export type IsHere = (refName: AdapterRefName) => boolean
+
+// The inversion classes of a paired record's joins with its read neighbours,
+// as its junction arcs class them (`forEachSplitJunction`).
+function addJunctions(
+  s: ChainSummaries,
+  c: number,
+  data: WorkerPileupData,
+  i: number,
+  sa: string,
+  isHere: IsHere,
+) {
+  const flags = data.readFlags[i]!
+  const clip = data.readClipAtStart?.[i]
+  if (
+    flags & SAM_FLAG_PAIRED &&
+    !(flags & SAM_FLAG_SECONDARY) &&
+    clip !== undefined
+  ) {
+    const junctions =
+      flags & SAM_FLAG_FIRST_IN_PAIR ? s.mate0Junctions : s.mate1Junctions
+    forEachSplitJunction(
+      {
+        start: data.readPositions[i * 2]!,
+        end: data.readPositions[i * 2 + 1]!,
+        strand: data.readStrands[i]!,
+        clip,
+        alignedBases: data.readAlignedBases?.[i] ?? 0,
+      },
+      sa,
+      isHere,
+      (_start, _end, split) => {
+        junctions[c]! |= JUNCTION_BIT[split] ?? 0
+      },
+    )
+  }
+}
+
 function summaryAt(s: ChainSummaries, c: number): ChainSummary {
   const bits = s.bits[c]!
   return {
@@ -209,6 +262,8 @@ function summaryAt(s: ChainSummaries, c: number): ChainSummary {
     mate1Primary: s.mate1Primary[c]!,
     mate0SuppStrands: (bits >> MATE0_SUPP_SHIFT) & 3,
     mate1SuppStrands: (bits >> MATE1_SUPP_SHIFT) & 3,
+    mate0Junctions: s.mate0Junctions[c]!,
+    mate1Junctions: s.mate1Junctions[c]!,
   }
 }
 
@@ -223,9 +278,14 @@ function foldSummary(into: ChainSummary, from: ChainSummary) {
   into.mate1Primary ||= from.mate1Primary
   into.mate0SuppStrands |= from.mate0SuppStrands
   into.mate1SuppStrands |= from.mate1SuppStrands
+  into.mate0Junctions |= from.mate0Junctions
+  into.mate1Junctions |= from.mate1Junctions
 }
 
-function buildRegionChains(data: WorkerPileupData): RegionChains {
+function buildRegionChains(
+  data: WorkerPileupData,
+  isHere: IsHere,
+): RegionChains {
   const {
     readKeys,
     readFlags,
@@ -246,6 +306,8 @@ function buildRegionChains(data: WorkerPileupData): RegionChains {
     primaryPairOrientation: new Uint8Array(numReads),
     mate0Primary: new Int8Array(numReads),
     mate1Primary: new Int8Array(numReads),
+    mate0Junctions: new Uint8Array(numReads),
+    mate1Junctions: new Uint8Array(numReads),
   }
   const minStarts = new Uint32Array(numReads)
   const maxEnds = new Uint32Array(numReads)
@@ -281,6 +343,7 @@ function buildRegionChains(data: WorkerPileupData): RegionChains {
       const sa = readSuppAlignments[i]
       if (sa) {
         addSA(summaries, readChainIndices[i]!, readFlags[i]!, sa)
+        addJunctions(summaries, readChainIndices[i]!, data, i, sa, isHere)
       }
     }
   }
@@ -334,10 +397,10 @@ function resolveUnion(s: ChainSummary): ChainUnion {
     ...s,
     fill: s.hasSupp ? CHAIN_SUPP_PRESENT : CHAIN_SUPP_NONE,
     mate0SplitKind: split
-      ? mateSplitKind(s.mate0Primary, s.mate0SuppStrands)
+      ? mateSplitKind(s.mate0Primary, s.mate0SuppStrands) | s.mate0Junctions
       : 0,
     mate1SplitKind: split
-      ? mateSplitKind(s.mate1Primary, s.mate1SuppStrands)
+      ? mateSplitKind(s.mate1Primary, s.mate1SuppStrands) | s.mate1Junctions
       : 0,
   }
 }
@@ -457,6 +520,7 @@ export type ChainedByGroup = ReadonlyMap<
  */
 export function attachChainFields(
   rawByGroup: ReadonlyMap<string, ReadonlyMap<number, WorkerPileupData>>,
+  isHereIn: (displayedRegionIndex: number) => IsHere = () => () => false,
 ): ChainedByGroup {
   const entries: { key: string; idx: number; data: WorkerPileupData }[] = []
   const chainsOf: RegionChains[] = []
@@ -464,7 +528,7 @@ export function attachChainFields(
   let numChains = 0
   for (const [key, regions] of rawByGroup) {
     for (const [idx, data] of regions) {
-      const chains = regionChainsOf(data)
+      const chains = regionChainsOf(data, isHereIn(idx))
       entries.push({ key, idx, data })
       chainsOf.push(chains)
       offsets.push(numChains)

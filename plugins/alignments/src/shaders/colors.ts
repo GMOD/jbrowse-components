@@ -42,6 +42,8 @@ export interface PaletteColors {
   // RR-pair blue) so the legend swatch is distinguishable from the RR-pair
   // orientation category, which is a different measurement.
   colorSplitInversion: RGBColor
+  colorSplitInversionLL: RGBColor
+  colorSplitInversionRR: RGBColor
   colorUnmappedMate: RGBColor
   colorInterchrom: RGBColor
   // The span where two segments of one molecule both align, in chain

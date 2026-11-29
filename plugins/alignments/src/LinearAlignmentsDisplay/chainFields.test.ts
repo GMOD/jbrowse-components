@@ -12,6 +12,8 @@ import { baseWorkerPileupData } from '../RenderAlignmentDataRPC/pileupData.fixtu
 import {
   CHAIN_SPLIT_SAME_STRAND,
   CHAIN_SPLIT_INVERTED,
+  CHAIN_SPLIT_INV_LL,
+  CHAIN_SPLIT_INV_RR,
   CHAIN_SUPP_NONE,
   CHAIN_SUPP_PRESENT,
 } from '../shared/types.ts'
@@ -33,6 +35,8 @@ interface Read {
   pairOrientation?: number
   insertSize?: number
   sa?: string
+  clip?: number
+  alignedBases?: number
 }
 
 // One region's worth of the per-read arrays the pass reads, as the worker
@@ -54,6 +58,8 @@ function region(reads: Read[]): WorkerPileupData {
     readSuppAlignments: reads.some(r => r.sa !== undefined)
       ? reads.map(r => r.sa ?? '')
       : undefined,
+    readClipAtStart: Uint32Array.from(reads.map(r => r.clip ?? 0)),
+    readAlignedBases: Uint32Array.from(reads.map(r => r.alignedBases ?? 0)),
   }
 }
 
@@ -578,5 +584,97 @@ describe('readIdsByChainName', () => {
     const m = buildReadIdsByChainName(out)
     expect(m.get('hp1')).toEqual(['a', 'b'])
     expect(m.get('hp2')).toEqual(['c', 'd'])
+  })
+})
+
+// An inversion split mate takes the class its junction arc and connector
+// paint, from the record's own span and its SA tag, on the region's chr1.
+describe('the inversion class of a split mate', () => {
+  function onChr1(...regions: WorkerPileupData[]) {
+    const lane = attachChainFields(
+      ungrouped(...regions),
+      () => name => name === 'chr1',
+    ).get('')!
+    return regions.map((_, i) => lane.get(i)!)
+  }
+  const mate = {
+    id: 'p2',
+    name: 'inv',
+    start: 300,
+    end: 400,
+    flags: READ2 | SAM_FLAG_REVERSE,
+    strand: -1,
+  }
+  const forwardIntoReverse = {
+    id: 'p1',
+    name: 'inv',
+    start: 1000,
+    end: 1060,
+    flags: READ1,
+    strand: 1,
+    alignedBases: 60,
+    sa: 'chr1,5001,-,40M60S,60,0;',
+  }
+  const reverseIntoForward = {
+    ...forwardIntoReverse,
+    flags: READ1 | SAM_FLAG_REVERSE,
+    strand: -1,
+    sa: 'chr1,5001,+,60S40M,60,0;',
+  }
+
+  test('a forward piece joining a reverse one to its right is LL-type', () => {
+    const [r] = onChr1(region([forwardIntoReverse, mate]))
+    expect(fills(r!)).toEqual([
+      CHAIN_SUPP_PRESENT | CHAIN_SPLIT_INVERTED | CHAIN_SPLIT_INV_LL,
+      CHAIN_SUPP_PRESENT,
+    ])
+    expect(colored(r!)[0]).toBe('splitInversionLL')
+  })
+
+  test('a reverse piece joining a forward one to its right is RR-type', () => {
+    const [r] = onChr1(region([reverseIntoForward, mate]))
+    expect(colored(r!)[0]).toBe('splitInversionRR')
+  })
+
+  test('the supplementary record answers as its primary does', () => {
+    const supp = {
+      id: 's1',
+      name: 'inv',
+      start: 5000,
+      end: 5040,
+      flags: READ1 | SAM_FLAG_SUPPLEMENTARY | SAM_FLAG_REVERSE,
+      strand: -1,
+      clip: 60,
+      alignedBases: 40,
+      sa: 'chr1,1001,+,60M40S,60,0;',
+    }
+    const [alone] = onChr1(region([supp]))
+    const [both] = onChr1(region([forwardIntoReverse]), region([supp]))
+    expect(colored(alone!)).toEqual(['splitInversionLL'])
+    expect(colored(both!)).toEqual(['splitInversionLL'])
+  })
+
+  test('an inversion onto another chromosome has no class and stays inverted', () => {
+    const [r] = onChr1(
+      region([{ ...forwardIntoReverse, sa: 'chr7,5001,-,40M60S,60,0;' }]),
+    )
+    expect(colored(r!)).toEqual(['splitInverted'])
+  })
+
+  test('a mate with one LL and one RR junction stays inverted', () => {
+    const [r] = onChr1(
+      region([
+        {
+          ...forwardIntoReverse,
+          clip: 30,
+          alignedBases: 30,
+          sa: 'chr1,8001,-,70S30M,60,0;chr1,5001,-,40M60S,60,0;',
+        },
+      ]),
+    )
+    expect(fills(r!)[0]! & (CHAIN_SPLIT_INV_LL | CHAIN_SPLIT_INV_RR)).toBe(
+      CHAIN_SPLIT_INV_LL | CHAIN_SPLIT_INV_RR,
+    )
+    expect(colored(r!)).toEqual(['splitInverted'])
   })
 })

@@ -523,6 +523,22 @@ function stateModelFactory(
               canonicalizeViewRefName(self, refName),
             ).sortColumn
           },
+
+          /**
+           * #getter
+           * Normalizer for a refName in the BAM's spelling (an SA tag's or
+           * RNEXT's `chr1`) rather than the assembly-canonical one a fetched
+           * read has (`1`). Undefined when no assembly is resolved, where
+           * consumers fall back to identity. Without it a same-chromosome split
+           * junction reads as inter-chromosomal.
+           */
+          get canonicalRefName() {
+            const assembly = self.loadedAssembly
+            return assembly
+              ? (refName: AdapterRefName) =>
+                  canonicalAdapterRefName(assembly, refName)
+              : undefined
+          },
         }
       })
       .views(self => groupLayoutViews(self))
@@ -563,22 +579,6 @@ function stateModelFactory(
                 displayedRegionIndex,
               }))
             : []
-        },
-
-        /**
-         * #getter
-         * Normalizer for a refName in the BAM's spelling (an SA tag's or
-         * RNEXT's `chr1`) rather than the assembly-canonical one a fetched
-         * read has (`1`). Undefined when no assembly is resolved, where
-         * consumers fall back to identity. Without it a same-chromosome split
-         * junction reads as inter-chromosomal.
-         */
-        get canonicalRefName() {
-          const assembly = self.loadedAssembly
-          return assembly
-            ? (refName: AdapterRefName) =>
-                canonicalAdapterRefName(assembly, refName)
-            : undefined
         },
       }))
       .views(self => arcViews(self))

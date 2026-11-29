@@ -303,7 +303,13 @@ export const CHAIN_SUPP_PRESENT = 1 << 0
 // OR.
 export const CHAIN_SPLIT_INVERTED = 1 << 2
 export const CHAIN_SPLIT_SAME_STRAND = 1 << 3
-export const CHAIN_SPLIT_MASK = CHAIN_SPLIT_INVERTED | CHAIN_SPLIT_SAME_STRAND
+// The class of the mate's inversion junctions on the read's own chromosome,
+// from the classifier its connectors and junction arcs paint by.
+export const CHAIN_SPLIT_INV_LL = 1 << 4
+export const CHAIN_SPLIT_INV_RR = 1 << 5
+const CHAIN_SPLIT_INV_CLASSES = CHAIN_SPLIT_INV_LL | CHAIN_SPLIT_INV_RR
+export const CHAIN_SPLIT_MASK =
+  CHAIN_SPLIT_INVERTED | CHAIN_SPLIT_SAME_STRAND | CHAIN_SPLIT_INV_CLASSES
 
 export function chainHasSupp(bits: number) {
   return (bits & CHAIN_SUPP_PRESENT) !== 0
@@ -312,12 +318,18 @@ export function chainHasSupp(bits: number) {
 // Inversion is the stronger signal and wins over a plain deletion, which wins
 // over none. Returns the bit, so callers compare against CHAIN_SPLIT_* rather
 // than against a third vocabulary.
+// An inversion whose junctions all name one class is that class; one naming
+// both, or none, stays inverted.
 export function chainSplitKind(bits: number) {
-  return bits & CHAIN_SPLIT_INVERTED
-    ? CHAIN_SPLIT_INVERTED
-    : bits & CHAIN_SPLIT_SAME_STRAND
-      ? CHAIN_SPLIT_SAME_STRAND
-      : 0
+  const inversionClass = bits & CHAIN_SPLIT_INV_CLASSES
+  return inversionClass === CHAIN_SPLIT_INV_LL ||
+    inversionClass === CHAIN_SPLIT_INV_RR
+    ? inversionClass
+    : bits & (CHAIN_SPLIT_INVERTED | CHAIN_SPLIT_INV_CLASSES)
+      ? CHAIN_SPLIT_INVERTED
+      : bits & CHAIN_SPLIT_SAME_STRAND
+        ? CHAIN_SPLIT_SAME_STRAND
+        : 0
 }
 
 // Numeric interbase type codes stored in Uint8Array interbaseTypes.

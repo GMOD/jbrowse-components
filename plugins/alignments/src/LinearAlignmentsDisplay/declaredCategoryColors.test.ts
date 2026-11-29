@@ -263,7 +263,7 @@ describe('a domain that names no level says so', () => {
         scale: { domain: ['150'] },
       }),
     ).toEqual([
-      'encoding.color.scale.domain: "150" names no level of insertSizeAndOrientation, whose levels are short, normal, long, RL, RR, LL, mateUnmapped, interchrom, splitInverted, splitSameStrand, unpairedSplitReverse, unpairedSplitForward',
+      'encoding.color.scale.domain: "150" names no level of insertSizeAndOrientation, whose levels are short, normal, long, RL, RR, LL, mateUnmapped, interchrom, splitInverted, splitSameStrand, unpairedSplitReverse, unpairedSplitForward, splitInversionLL, splitInversionRR',
     ])
   })
 

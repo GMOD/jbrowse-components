@@ -1,4 +1,5 @@
 import { getConf } from '@jbrowse/core/configuration'
+import { adapterRefNameText } from '@jbrowse/core/util'
 import { groupKeySpaceOf } from '@jbrowse/core/util/groupKeys'
 
 import { collectArcs, resolveArcsByGroup } from '../features/arcs/compute.ts'
@@ -111,6 +112,7 @@ export interface GroupLayoutHost {
   layoutOrder: LayoutOrder
   loadedRegions: ReadonlyMap<number, RegionBounds>
   collapseSections: boolean
+  canonicalRefName: CanonicalRefName | undefined
 }
 
 /**
@@ -177,7 +179,11 @@ export function groupLayoutViews(self: GroupLayoutHost) {
      */
     get chainAttachment() {
       return self.unit === 'chain'
-        ? attachChainFields(this.rawDataByGroup)
+        ? attachChainFields(this.rawDataByGroup, idx => {
+            const refName = self.loadedRegions.get(idx)?.refName
+            const canonical = self.canonicalRefName ?? adapterRefNameText
+            return name => canonical(name) === refName
+          })
         : undefined
     },
 

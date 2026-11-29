@@ -24,6 +24,8 @@ import {
   RC_SHORT_INSERT,
   RC_SPLIT_SAME_STRAND,
   RC_SPLIT_INVERTED,
+  RC_SPLIT_INVERSION_LL,
+  RC_SPLIT_INVERSION_RR,
   RC_TAG,
   RC_UNMAPPED_MATE,
 } from '../shaders/slang/read.consts.generated.ts'
@@ -32,6 +34,8 @@ import { pairCategory } from '../shared/pairCategory.ts'
 import {
   CHAIN_SPLIT_SAME_STRAND,
   CHAIN_SPLIT_INVERTED,
+  CHAIN_SPLIT_INV_LL,
+  CHAIN_SPLIT_INV_RR,
   CHAIN_SUPP_NONE,
   chainHasSupp,
   chainSplitKind,
@@ -70,6 +74,8 @@ interface ReadColorData {
 // mirrored test.
 export type ReadColorCategory =
   | 'splitInverted'
+  | 'splitInversionLL'
+  | 'splitInversionRR'
   | 'splitSameStrand'
   | 'unmappedMate'
   | 'interchrom'
@@ -99,6 +105,8 @@ function strandCategory(strand: number): ReadColorCategory {
 // type: adding a ReadColorCategory member without an index fails to compile.
 export const READ_COLOR_CATEGORY: Record<ReadColorCategory, number> = {
   splitInverted: RC_SPLIT_INVERTED,
+  splitInversionLL: RC_SPLIT_INVERSION_LL,
+  splitInversionRR: RC_SPLIT_INVERSION_RR,
   splitSameStrand: RC_SPLIT_SAME_STRAND,
   unmappedMate: RC_UNMAPPED_MATE,
   interchrom: RC_INTERCHROM,
@@ -216,11 +224,15 @@ function chainSplitCategory(
     ? chainHasSupp(chainSupp)
       ? strandCategory(data.readStrands[i]!)
       : undefined
-    : splitKind === CHAIN_SPLIT_INVERTED
-      ? 'splitInverted'
-      : splitKind === CHAIN_SPLIT_SAME_STRAND
-        ? 'splitSameStrand'
-        : undefined
+    : splitKind === CHAIN_SPLIT_INV_LL
+      ? 'splitInversionLL'
+      : splitKind === CHAIN_SPLIT_INV_RR
+        ? 'splitInversionRR'
+        : splitKind === CHAIN_SPLIT_INVERTED
+          ? 'splitInverted'
+          : splitKind === CHAIN_SPLIT_SAME_STRAND
+            ? 'splitSameStrand'
+            : undefined
 }
 
 // The field's own bucket, for a read no override claimed. Takes the body
@@ -355,6 +367,8 @@ export const swatchPaletteKeys = {
   interchrom: 'colorInterchrom',
   unmappedMate: 'colorUnmappedMate',
   splitInverted: 'colorSplitInversion',
+  splitInversionLL: 'colorSplitInversionLL',
+  splitInversionRR: 'colorSplitInversionRR',
   splitSameStrand: 'colorSupplementary',
   noTagValue: 'colorPairLR',
   mapqUnavailable: 'colorPairLR',

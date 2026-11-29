@@ -6,6 +6,8 @@ import {
   colorRevStrand,
   colorShortInsert,
   colorSplitReadInversion,
+  colorSplitReadInversionLL,
+  colorSplitReadInversionRR,
   colorSupplementary,
 } from '@jbrowse/core/ui/palette'
 
@@ -97,6 +99,8 @@ export function buildColorPaletteFromPalette(
     colorSupplementary: toRgb(colorSupplementary),
     colorSecondary: toRgb(palette.alignmentFill.secondary),
     colorSplitInversion: toRgb(colorSplitReadInversion),
+    colorSplitInversionLL: toRgb(colorSplitReadInversionLL),
+    colorSplitInversionRR: toRgb(colorSplitReadInversionRR),
     // themed, not the bare constant: this slot inverts between themes the way
     // pairLR does, so reading the light value here would leave a dark-mode
     // pileup with a black fill on a #121212 ground
