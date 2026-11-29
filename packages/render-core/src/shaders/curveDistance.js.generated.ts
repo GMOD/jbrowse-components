@@ -17,10 +17,6 @@ function _min(a: number, b: number) {
   return b < a || Number.isNaN(a) ? b : a
 }
 
-function _udiv(a: number, b: number) {
-  return b === 0 ? a : Math.trunc(a / b)
-}
-
 export function distToWideCirclePx(x: number, y: number, r: number): number {
   let rk = ((2.0 * x) + (((x * x) + (y * y)) / r))
   return Math.abs((rk / (Math.sqrt(_max((1.0 + (rk / r)), 0.0)) + 1.0)))
@@ -31,7 +27,7 @@ export function legSweepAngle(radiusPx: number, yReachPx: number): number {
 }
 
 export function wideCircleLeg(seg: number, segments: number, legSweep: number): [number, number] {
-  let half = _udiv(segments, 2)
+  let half = Math.trunc(segments / 2)
   if ((seg <= half)) {
     return [1.0, (((seg) / (half)) * legSweep)]
   }
@@ -39,7 +35,7 @@ export function wideCircleLeg(seg: number, segments: number, legSweep: number): 
 }
 
 export function wideCircleLegStep(seg: number, segments: number, legSweep: number): number {
-  let half = _udiv(segments, 2)
+  let half = Math.trunc(segments / 2)
   let _t0: number
   if ((seg <= half)) {
     _t0 = half

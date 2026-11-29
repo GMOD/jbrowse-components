@@ -1175,6 +1175,17 @@ class Emitter {
         : undefined
   }
 
+  // a positive divisor is neither a divide by zero nor the MIN / -1 wrap
+  private isPositiveLiteral(e: Expr) {
+    const text =
+      e.k === 'num'
+        ? this.num(e.text)
+        : e.k === 'call' && (e.name === 'u32' || e.name === 'i32')
+          ? this.foldConstructor(e.name, e.args[0])
+          : undefined
+    return text !== undefined && Number(text) > 0
+  }
+
   // sign() is -1, 0, 1 or NaN, which `| 0` already takes to 0
   private isI32OfSign(e: Expr & { k: 'call' }) {
     const arg = e.args[0]
@@ -1228,6 +1239,9 @@ class Emitter {
         if ((e.op === '/' && this.divideIsIntegral(e)) || e.op === '%') {
           const int = this.intArithType(e)
           if (int) {
+            if (e.op === '/' && this.isPositiveLiteral(e.r)) {
+              return `Math.trunc(${this.expr(e.l)} / ${this.expr(e.r)})`
+            }
             const helper = `_${int === 'u32' ? 'u' : 'i'}${e.op === '/' ? 'div' : 'mod'}`
             this.usedHelpers.add(helper)
             return `${helper}(${this.expr(e.l)}, ${this.expr(e.r)})`

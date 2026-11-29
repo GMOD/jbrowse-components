@@ -401,6 +401,22 @@ describe('integer division', () => {
     },
   )
 
+  test.each([
+    ['u32', '6u', 7, 1],
+    ['i32', '3i', -7, -2],
+    ['u32', 'u32(6)', 13, 2],
+  ])(
+    'a %s divide by the positive literal %s is a plain truncation',
+    (type, divisor, dividend, quotient) => {
+      const out = emit(
+        `fn d_0( a_0 : ${type}) -> ${type} { return a_0 / ${divisor}; }`,
+        ['d'],
+      )
+      expect(out).not.toMatch(/_[ui]div/)
+      expect(evaluate(out, 'd')(dividend)).toBe(quotient)
+    },
+  )
+
   test('the signed quotient of MIN / -1 wraps, as WGSL defines it', () => {
     const out = emit(
       `fn d_0( a_0 : i32, b_0 : i32) -> i32 { return a_0 / b_0; }`,
@@ -420,7 +436,7 @@ describe('an un-annotated let takes its type from its initializer', () => {
       `fn f_0( a_0 : u32) -> u32 { let t_0 = a_0 + 1u; return t_0 / 2u; }`,
       ['f'],
     )
-    expect(out).toContain('_udiv(')
+    expect(out).not.toContain('_udiv')
     // Was 2.5 while the GPU said 2.
     expect(evaluate(out, 'f')(4)).toBe(2)
   })
@@ -926,7 +942,6 @@ test('a bare hex literal is an integer, so it takes the truncating divide', () =
   // Typing `0xff` off its trailing `f` made it an f32 and sent this down the
   // float path — WGSL truncates an integer quotient and JS does not.
   const out = emit(`fn f_0( n_0 : u32) -> u32 { return 0xff / u32(2); }`, ['f'])
-  expect(out).toMatch(/_[iu]div\(/)
   expect(evaluate(out, 'f')(0)).toBe(127)
 })
 
