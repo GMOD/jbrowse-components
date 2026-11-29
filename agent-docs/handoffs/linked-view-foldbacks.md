@@ -1,13 +1,13 @@
 ---
 name: linked-view-foldbacks
 description:
-  "Long-read SVs drawn straight from a BAM: band names, own-strand colours,
-  split-from-SA-tag colour, the count-label layout, two rows for a foldback
-  placed in strand blocks and the linked view's derived colour are landed;
-  three wider fixes wait on spikes and a call."
+  "SVs drawn straight from a BAM. Landed and pushed: evidence-first linked rows,
+  split-read tints, per-read arc order and feet, the split arc floor, aggregate
+  arcs above coverage. Open: publish 53 reshot figures, six ggjbrowse gallery
+  halves and its next engine, a parked pair arc."
 ---
 
-# Long-read SVs in the alignments track
+# SVs in the alignments track
 
 Started 2026-11-28 from Colin comparing JBrowse with kero-browse's "read
 rotation" track (https://kero.hgc.jp/examples/CLCL/hg38/index.html, BAM
@@ -16,53 +16,53 @@ chr19:1,201,271-1,232,962). His aim: the default track, or the default plus one
 Read connections switch, draws an SV well with nothing hand-tuned, and "i need
 users to really intuitively understand our visuals".
 
+## State on 2026-11-29, end of day
+
+- **jbrowse-components main** carries everything under Landed. CI's Push
+  workflow and the downstream canary were green at `1d8bf387cd`; the last
+  Landed bullet and this handoff went out after it.
+- **ggjbrowse main `e28f186`** has the engine from `1d8bf387cd`, its tests and
+  the R halves of its figures. It lacks the last Landed bullet.
+- **53 figures are reshot and not published.** The spec and caption edits
+  they need are on main. See Next.
+
 ## Landed
 
+Each ADR holds the rule, its costs and what was declined.
+
 - **The two arc bands are named Aggregate arcs and Per-read arcs** (Colin's
-  pick). Config slots keep their names. "Per-read" is not literal where reads
-  agree to the base: those share one thicker arc, and the docs say so.
+  pick). Config slots keep their names.
 - **An unpaired split piece paints its own mapping strand in the linked view**
-  (ADR-289).
-- **A chain counts as split from the SA tag too** (`523dde8bed`), so a primary
-  whose other piece is off screen no longer paints "Normal" and no longer
-  changes colour on a pan. About 13% of the primaries in an ONT pileup carry
-  the tag, so that share of an ordinary long-read linked view now paints light
-  red or blue; the `split` facet already filed them as split.
+  (ADR-289), and a chain counts as split from the SA tag too (`523dde8bed`).
 - **Aggregate-arc counts that would overprint are set apart**
-  (`features/junctions/labelLayout.ts`): one left-to-right pass pushes a count
-  right of the counts before it on its level, a count closer than the gap
-  counts as overprinting, a count past its reach is dropped, and only arcs
-  within a flat 2 px of each other share one count. A pushed count and the one
-  it was pushed off carry an underline in their arc's colour. HG008-T
-  chr7:361,636 reads "3 33 2 54", COLO829 chr7:126,527,390 "16 19", the PTEN
-  deletion "32 6" (ADR-288 keeps a split and a gapped deletion as two
-  junctions).
-- **A read that folds back over itself takes two rows, one strand each, joined
-  by an elbow** (ADR-290). Four probing reviews; the last compared the path a
-  host draws from the tables' `elbowAlongRow` / `elbowAlongEndRow` columns with
-  the display's at 68 elbows (flipped regions, seams, a three-piece molecule, a
-  mate link across a fold's rows) and found them the same. Its probes are in
-  `round4/rows-final/`.
+  (`features/junctions/labelLayout.ts`).
+- **A read that folds back over itself takes two rows, in two blocks by top
+  strand** (ADR-290).
 - **The linked view paints a plain fill by insert size and orientation**
-  (ADR-292), so a config writing `unit: chain` alone colours a fold's two rows
-  by strand; the specs that wrote the colour beside the unit for that reason
-  dropped it. Round 6's reviews are in `round6-review/`.
-- **Folded molecules are placed first, in two blocks by the strand on their top
-  row** (ADR-290, amended): Colin found the alternating red-over-blue and
-  blue-over-red pile messy and picked the blocks over "forward strand always
-  on top" from captures of both. The picks page, with its captures, is
-  `round6-review/picks-page/`.
+  (ADR-292).
 - **One-row molecules are placed by their SV evidence, then widest first**
-  (ADR-293), so the pairs spanning a short-read deletion fill the first screen
-  without the `svSignal` filter. The captures of four orders at thirteen loci,
-  the review's probes and the gate logs are in `round7-widest/`.
+  (ADR-293): split reads, SV-size gaps, discordant pairs, each combination a
+  block.
 - **A paired read split by an inversion paints a tint of the LL green or RR
-  blue its connector paints** (ADR-294), and the key lists each tint under
-  its pair color. Its review is in `round7-widest/review-colour/`.
+  blue its connector paints** (ADR-294); the key lists each tint under its
+  pair color.
+- **In the per-read arcs band thin arcs paint over thick ones**
+  (`arcPaintOrder`, `reference/ARC_BAND.md`), and **only a split join draws
+  breakend feet** (ADR-286, amended).
+- **A split junction draws on 1% of the depth at its feet** (ADR-296,
+  `junction.splitFraction`), which clears the chimera arcs of a deep RNA-seq
+  gene. It amends ADR-288, which had declined a depth-relative floor; Colin
+  had no preference on the value.
 - **The aggregate arcs stand in a 60 px strip above coverage, stroked 1 to
-  6 px and more see-through the wider they are** (ADR-295), Colin's pick from
-  captures of four options at seven loci. The captures are in
-  `round7-widest/shots-legend/`.
+  6 px and more see-through the wider they are** (ADR-295), Colin's pick. On a
+  short track coverage is fitted first.
+- **Molecules in several regions are placed tightest first** (ADR-293,
+  amended the same day). As first pushed that block was widest first too, and
+  at `cancer_sv/k562_fusion_inspector_reads` the pile at the seam drew
+  interleaved with long intron lines; the figure reshoot caught it. No
+  reviewer read the one-line fix: it restores the earlier order for that
+  block with the earlier test, 362 related suites pass, and the reshot figure
+  draws its wedge again (`round7-widest/figures/crossfix/`).
 
 ## Decided, nothing to build
 
@@ -83,18 +83,54 @@ users to really intuitively understand our visuals".
   lines, cubic cost, and no picture needed it); a twin tolerance scaled to the
   arc's span (it hid an alternative acceptor's 40 under an 812 with feet 21 px
   apart); hiding the PTEN gap deletion's 6.
+- **Splice and SV junction arcs stay in one band.** Two bands is a Rejected
+  row of ADR-296: with the chimeras floored the two color languages rarely
+  meet, and a back-splice belongs beside the splices it relates to.
+- **A written solid color does not survive the linked view** (ADR-292,
+  Rejected): Colin kept the pair colors taking over on 2026-11-08.
 
 ## Next
 
+- **Publish the figures.** Run the three `jb-shoot --publish` calls in
+  `round7-widest/figures/publish-commands.txt` one at a time from main and
+  commit `figures.lock`. The reshoot's report, its comparisons against the
+  published copies and against a baseline shoot of `bab999560e`, and the diff
+  images are in `round7-widest/figures/`. Four figures in that set were judged
+  from shots taken before the tightest-first fix
+  (`cancer_sv/k562_fusion_inspector_reads`, `k562_bcr_abl_split`,
+  `derivative_inserts`, `derivative_synteny`); their shots after it are in
+  `figures/crossfix/`, and only the first has been looked at.
+- **Held figures, each with its reason** (same folder): four `paper/sv_*`
+  figures that moved only by today's changes and are Colin's to rule on; six
+  that also carry an earlier unpublished change (`multi-sv-trio`,
+  `alignments_soft_clipped`, `alignments/strand_split_depth`,
+  `display_settings_url_snapshot`, `pangenome_cactus/reads`,
+  `protein/ccr5_delta32` and its combo); 49 alignments figures stale from
+  before today, which today's changes did not move.
+  `embed_linear_genome_view/final` was not shot: ada has no embedded UMD
+  build.
+- **ggjbrowse**: the JBrowse halves of six gallery pairs are stale beside
+  their redrawn R halves (`genes_and_reads`, `two_regions`, `deletion`,
+  `compact_reads`, `base_zoom`, `inversion`); they need `pnpm build` in
+  `~/src/jbrowse-components-cifix` or ada, then ggjbrowse's gallery script
+  run for those names without its R-only flag. It also follows the
+  tightest-first fix: rebuild the engine, rerun its check-against-jbrowse
+  script, redraw the cancer SV chain figure. Its new tests have two gaps for lack of a
+  bundled file: no junction under 1% of depth, and no RR-type split read.
+- **A counted arc for discordant pairs** is parked with its measurement and
+  spike branch:
+  `ideas/waiting-on-a-number/a-counted-arc-per-cluster-of-discordant-pairs.md`.
+- **The split floor leaks at deep zoom**: zoomed in between the feet of an
+  inversion or back-splice with neither foot loaded, the junction carries no
+  share and draws (ADR-296, Consequences and the last Rejected row).
 - **A seam-crossing elbow in the tables API**: `alignmentConnectorCurves`
   takes one `reversed` and says both ends lie in one region, so a host drawing
   an `elbowAlongRow` across a seam has to map the corner through `endRegion`
-  itself. The last review's probe did that and agreed with the display; the
-  function's doc does not say how.
-- **ggjbrowse follows each push that changes the tables**: run its
-  check-against-jbrowse script against the pushed main, then commit the bundle.
-  A fold no longer reports an overlap span, so ggjbrowse's overlap test reads a
-  hand-built tandem duplication (`volvox-tandem-dup.bam`).
+  itself; the function's doc does not say how.
+- **A change to a `.slang` file or a uniform layout needs the shader pixel
+  check by hand** before landing: `node --experimental-transform-types
+  scripts/gpu-pixels/run.ts --adapter=llvmpipe alignments`. No jest gate runs
+  it, and ADR-294's two new uniform slots turned CI's Shaders job red.
 
 ## What kero's track is
 
@@ -132,16 +168,10 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
 
 ## Figures
 
-- **Republished on 2026-11-29**: 49 figures, among them every `rnaseq/*` but
-  `junction_track`, the menu figures, the long-read linked-view figures and
-  `cancer_sv/derivative_inserts` and `derivative_synteny`, whose frames grew
-  with a fold's second row. The per-figure comparison against the published
-  copies, with pixel counts, is in `round5-figures/` (`cmp*.txt`, `diffs/`).
-- **Republished again after the fold order and the derived colour**:
-  `cancer_sv/derivative_inserts`, `derivative_synteny`,
-  `k562_fusion_inspector_reads`, `k562_bcr_abl_split` and
-  `inversion_long_read`. Twenty other linked-view and split-read figures were
-  reshot and came back identical to the pixel (`round6-review/figs/`).
+- **Republished earlier on 2026-11-29**: 49 figures after two rows for a fold,
+  then five more after the fold order and the derived color
+  (`round5-figures/`, `round6-review/figs/`).
+- **Reshot after today's later changes and not published**: see Next.
 - **Reshot and not published, each for a reason outside this thread**:
   - `rnaseq/junction_track`: a feature-track count "21" prints under the 1161
     arc.
@@ -150,23 +180,22 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
   - `cancer_sv/k562_fusion_inspector_all` and `_pair`: 12 css px clipped below
     the fold after an SV inspector restyle.
   - `alignment_clipping_indicators`: the bottom pileup rows are cut.
-- **Not in the figure store, so not shot**: `grant/sv_translocation_*`,
-  `grant/sv_row_*`, and the hand-made `pag2026/linked_reads`,
-  `pag2026/read_arcs` and `inversion_pair_orientation`.
+- **Not in the figure store, so not shot**: `grant/*` (18 with an alignments
+  track), and the hand-made `pag2026/linked_reads`, `pag2026/read_arcs` and
+  `inversion_pair_orientation`.
 
 ## Leftover worktrees and branches
 
-The agent worktrees were cleared on 2026-11-29; their branches remain. Still
-standing:
-
-- `~/src/jbrowse-components-band-names` (the `band-names` spike) and
-  `~/src/jbrowse-components-sv-combined` (the `sv-combined` picture branch),
-  both with commits main lacks.
+- **This session's agent worktrees still stand** (`git worktree list`): the
+  removal guard refuses a worktree whose commits reached main by cherry-pick,
+  and each push restacked onto origin. All are landed or superseded but the
+  pair arc spike, which the parked idea cites by commit (`2138a185f5`).
+- From before: `~/src/jbrowse-components-band-names` (the `band-names` spike)
+  and `~/src/jbrowse-components-sv-combined` (the `sv-combined` picture
+  branch), both with commits main lacks.
 - `~/src/ggjbrowse-canary` (ggjbrowse branch `engine-check`, pushed as
-  ggjbrowse main `d35c224`). The installed engine it checked against,
-  `~/src/jbrowse-components-cifix` at `2c1cbc2929`, is removed;
-  `git worktree add --detach ~/src/jbrowse-components-cifix 2c1cbc2929` and
-  `pnpm install` there bring it back.
+  ggjbrowse main `e28f186`) and `~/src/jbrowse-components-cifix`, the
+  installed engine it checked against, detached at `1d8bf387cd`.
 
 ## Captures
 
@@ -184,7 +213,19 @@ standing:
   loci in strand colours and in grey (`shots/`), and `shoot.sh` / `cap.sh`,
   copies of round 3's tools that open a config whose hg38 sequence jbrowse.org
   serves, since UCSC's hg38.2bit stalled that day. `earlier/` holds the first
-  two panels.
+  two panels. `round7-widest/` is the rest of 2026-11-29: the row order, the
+  tints, the arc bands and the floor. Its `shoot.sh` builds and shoots a
+  commit and `cap.sh` shoots a build already on ada; `specs*/` and `shots*/`
+  pair by suffix; `review-*/` hold each reviewer's probes, `gates/` the ada
+  and push logs, `measure/` the depth-share and pair-cluster measurements with
+  their scripts, `figures/` the reshoot, `ggjbrowse/` its before and after
+  figures, and `arcs-page/`, `floor-page/`, `followups-page/` and `page/` the
+  four pick pages as published.
+- **The pick pages**, private to Colin, with his saved picks:
+  row order https://claude.ai/artifact/9DHrJMrz9D9VtvsCWgx14i, follow-ups
+  https://claude.ai/artifact/PixCrmYt7jQMtYnJHEqoXu, arc style, feet and the
+  pair arc https://claude.ai/artifact/EUWndhUzhA5SwTUDWFHqY8, the split arc
+  floor https://claude.ai/artifact/N1XVEMTixy4kNDrz7Uiu2K.
 - **Keep all of it out of `~/.cache` and out of the session scratchpad**: each
   was emptied mid-session by something unknown, once.
 - **ada ports 3917, 3961 and 3962 hold long-running servers**; a capture
