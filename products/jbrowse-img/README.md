@@ -258,7 +258,7 @@ jb2export --genome hg38 --track hg38-ncbiRefSeqCurated height:55 \
   --out alignments_readgroup.png
 ```
 
-![PacBio HiFi reads over CUZD1, sorted by the base at the center position](https://jbrowse.org/jb2-figures/jbrowse-img/alignments_readgroup.6e0197cdb0cc.png)
+![PacBio HiFi reads over CUZD1, sorted by the base at the center position](https://jbrowse.org/jb2-figures/jbrowse-img/alignments_readgroup.7919d04d7a3d.png)
 
 `facet=tags.HP` splits the pileup into one stacked sub-track per haplotype. This
 HG002 ultralong-ONT example (hg19, streamed from the GIAB FTP) groups and colors
@@ -311,7 +311,7 @@ jb2export --genome hg19 --track hg19-ncbiRefSeqCurated height:90 \
   --loc B2M --width 1400 --out rnaseq_junctions.png
 ```
 
-![RNA-seq sashimi plot over B2M: splice-junction arcs on the coverage band sized by junction read depth, over the spliced read pileup](https://jbrowse.org/jb2-figures/jbrowse-img/rnaseq_junctions.da385e655518.png)
+![RNA-seq sashimi plot over B2M: splice-junction arcs on the coverage band sized by junction read depth, over the spliced read pileup](https://jbrowse.org/jb2-figures/jbrowse-img/rnaseq_junctions.54e2fe8e3758.png)
 
 Three modifiers draw the ~1.2 kb chr1 inversion in the 1000 Genomes ONT sample
 HG00151 (long reads streamed from the 1000G-ONT S3):
@@ -336,7 +336,7 @@ jb2export --genome hg38 \
   --loc chr1:197,786,900-197,789,700 --width 1400 --out sv_read_arcs.png
 ```
 
-![ONT reads over a chr1 inversion grouped on SA-tag presence, the split reads in their own section under the junction arcs](https://jbrowse.org/jb2-figures/jbrowse-img/sv_read_arcs.3df9fa5038be.png)
+![ONT reads over a chr1 inversion grouped on SA-tag presence, the split reads in their own section under the junction arcs](https://jbrowse.org/jb2-figures/jbrowse-img/sv_read_arcs.8197a10149ca.png)
 
 ### Breakpoint split views
 
@@ -413,7 +413,7 @@ jb2export --config https://jbrowse.org/demos/cancer_sv/config.json \
   --width 1000 --out sv_review_derivative.png
 ```
 
-![The COLO829 der(3) allele as one contig, with the reads realigned to it](https://jbrowse.org/jb2-figures/jbrowse-img/sv_review_derivative.e0796f146ff3.png)
+![The COLO829 der(3) allele as one contig, with the reads realigned to it](https://jbrowse.org/jb2-figures/jbrowse-img/sv_review_derivative.79c9524e3aba.png)
 
 jb2export writes one image per command, so place the three beside each other in
 your docs.
