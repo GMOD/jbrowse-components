@@ -1,13 +1,14 @@
 import { pluginLabel, pluginName } from '@jbrowse/core/pluginDefinitions'
 import DeleteIcon from '@mui/icons-material/Delete'
 import { IconButton, ListItem, Tooltip, Typography } from '@mui/material'
+import { observer } from 'mobx-react'
 
 import type { PluginDefinition } from '@jbrowse/core/pluginDefinitions'
 import type { ReactNode } from 'react'
 
 // Removing takes no confirmation, unlike uninstalling a loaded plugin: nothing
 // in this session is using it, so there is nothing the click can break.
-export default function UnloadedPluginRow({
+const UnloadedPluginRow = observer(function UnloadedPluginRow({
   entry,
   toggle,
   removeTitle,
@@ -39,4 +40,6 @@ export default function UnloadedPluginRow({
       </Tooltip>
     </ListItem>
   )
-}
+})
+
+export default UnloadedPluginRow
