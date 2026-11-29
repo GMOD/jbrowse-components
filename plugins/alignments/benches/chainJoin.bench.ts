@@ -43,6 +43,10 @@
 // than the reconcile did (ADR-188, measurement `chain-join-landings`). The first
 // version of `attachChainFields` re-answered every read at every landing and
 // allocated two objects per chain: 251 ms at 8 regions, 37 ms at one.
+//
+// --long, the chain layout line, on ada, three runs interleaved with main's
+// layout before ADR-290: 1 region of 20k molecules 39-40 ms against 27-29 ms,
+// 8 regions of 40k 75-85 ms against 54-61 ms (ADR-290).
 
 import { namesToBlock, readIdAt } from '@jbrowse/alignments-core'
 import {

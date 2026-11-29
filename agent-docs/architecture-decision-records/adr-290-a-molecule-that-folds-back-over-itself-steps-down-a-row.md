@@ -85,6 +85,13 @@ between two rows of one stacked molecule is an elbow.
   on ada, min of four: 1 region of 100k paired reads 29.4 ms before, 32.1 ms
   after; 8 regions of 200k 195.5 ms and 198.8 ms. The first version walked every
   pair chain (52 ms and 229 ms).
+- **Long-read layout time**, the same bench's `--long` case (nine molecules in
+  ten split, one in ten folding) on ada, three runs interleaved: 1 region of 20k
+  molecules 27-29 ms before, 39-40 ms after; 8 regions of 40k 54-61 ms and
+  75-85 ms. Scanning every span of a row for a free block and building a piece
+  record for every split molecule had cost 171-195 ms against 101-105 ms on a
+  laptop, so the block search is a binary search and only a molecule with
+  non-secondary pieces on both strands is looked at.
 
 ## Consequences
 
