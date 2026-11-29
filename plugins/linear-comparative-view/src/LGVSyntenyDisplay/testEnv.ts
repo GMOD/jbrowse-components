@@ -16,6 +16,7 @@ import {
 import { types } from '@jbrowse/mobx-state-tree'
 import { linearGenomeViewStateModelFactory as LinearGenomeViewModelFactory } from '@jbrowse/plugin-linear-genome-view'
 
+import { makeEmptyPileupData } from '../../../alignments/src/LinearAlignmentsDisplay/testUtils.ts'
 import configSchemaF from './configSchemaF.ts'
 import stateModelF from './model.ts'
 
@@ -47,6 +48,8 @@ export function createSyntenyEnv({
   adapter,
   rpcCall = () => new Promise(() => {}),
   extend,
+  config,
+  sections,
 }: {
   neighbourAssembly?: string
   trackAssemblyNames?: string[]
@@ -65,6 +68,12 @@ export function createSyntenyEnv({
   // Menu-item installers from other plugins, run before the elements are
   // created so their `Core-extendPluggableElement` hooks reach this display.
   extend?: (pluginManager: PluginManager) => void
+  // The display's config as a config.json writes it, e.g.
+  // `{ facet: { field: 'mateAssembly' } }`
+  config?: Record<string, unknown>
+  // The keys of the sections the first panel's fetch answered, each an empty
+  // pileup
+  sections?: string[]
 } = {}) {
   console.warn = jest.fn()
   const pluginManager = new PluginManager()
@@ -126,6 +135,13 @@ export function createSyntenyEnv({
       type: 'SyntenyTrack',
       trackId: 'test_track',
       assemblyNames: trackAssemblyNames,
+      ...(config
+        ? {
+            displays: [
+              { type: 'LGVSyntenyDisplay', displayId: DISPLAY_ID, ...config },
+            ],
+          }
+        : {}),
       ...(adapter ? { adapter: { type: adapter.name } } : {}),
     },
     { pluginManager },
@@ -182,7 +198,12 @@ export function createSyntenyEnv({
   const trackSnapshot = {
     type: 'SyntenyTrack',
     configuration: 'test_track',
-    displays: [{ type: 'LGVSyntenyDisplay' }],
+    displays: [
+      {
+        type: 'LGVSyntenyDisplay',
+        ...(config ? { configuration: DISPLAY_ID } : {}),
+      },
+    ],
   }
   const session = Session.create({ configuration: {} }, { pluginManager })
   const panels =
@@ -215,13 +236,25 @@ export function createSyntenyEnv({
       { refName: 'ctgA', start: 0, end: 1000, assemblyName: assemblies[i]! },
     ])
   }
-  return {
-    session,
-    view: panels[0]!,
-    display: panels[0]!.tracks[0]!
-      .displays[0]! as Instance<LGVSyntenyDisplayStateModel>,
+  const display = panels[0]!.tracks[0]!
+    .displays[0]! as Instance<LGVSyntenyDisplayStateModel>
+  if (sections) {
+    display.setRpcData(
+      0,
+      {
+        groups: sections.map(key => ({
+          key,
+          label: key,
+          data: makeEmptyPileupData(),
+        })),
+      },
+      panels[0]!.displayedRegions[0]!,
+    )
   }
+  return { session, view: panels[0]!, display }
 }
+
+const DISPLAY_ID = 'test_track-LGVSyntenyDisplay'
 
 /**
  * The display alone, which is all most callers here want. `createSyntenyEnv` is

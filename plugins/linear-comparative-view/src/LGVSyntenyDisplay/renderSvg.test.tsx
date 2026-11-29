@@ -2,7 +2,6 @@ import { createJBrowseTheme } from '@jbrowse/core/ui'
 import { ThemeProvider } from '@mui/material'
 import { renderToString } from 'react-dom/server'
 
-import { makeEmptyPileupData } from '../../../alignments/src/LinearAlignmentsDisplay/testUtils.ts'
 import { createDisplay } from './testEnv.ts'
 
 import type React from 'react'
@@ -27,19 +26,11 @@ async function exportedSvg(display: ReturnType<typeof createDisplay>) {
 }
 
 test('the export names each mate-assembly lane as its chip on screen does', async () => {
-  const display = createDisplay({ getDisplayName })
-  display.facetByField('mateAssembly')
-  display.setRpcData(
-    0,
-    {
-      groups: ['GCF_000346465.2', 'arabidopsis'].map(key => ({
-        key,
-        label: key,
-        data: makeEmptyPileupData(),
-      })),
-    },
-    { refName: 'ctgA', start: 0, end: 1000, assemblyName: 'volvox' },
-  )
+  const display = createDisplay({
+    getDisplayName,
+    config: { facet: { field: 'mateAssembly' } },
+    sections: ['GCF_000346465.2', 'arabidopsis'],
+  })
 
   const svg = await exportedSvg(display)
   expect(svg).toContain('peach')

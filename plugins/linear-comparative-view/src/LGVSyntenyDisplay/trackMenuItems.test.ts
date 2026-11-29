@@ -2,7 +2,6 @@ import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
 import { moveSectionOnto } from '@jbrowse/display-kit/groupByMenu'
 import { sectionSortOf } from '@jbrowse/display-kit/sectionHost'
 
-import { makeEmptyPileupData } from '../../../alignments/src/LinearAlignmentsDisplay/testUtils.ts'
 import { createDisplay } from './testEnv.ts'
 
 import type { MenuItem } from '@jbrowse/core/ui'
@@ -73,36 +72,19 @@ test('a written value is the constant fill, over the strand default', () => {
   expect(display.colorField).toBe('mapq')
 })
 
-// An all-vs-all track stacks one section per mate assembly, so this display
-// inherits the alignments base's `facet.sort` and has to offer the same
-// reorder menu over it.
-function seedSections(
-  display: ReturnType<typeof createDisplay>,
-  keys: string[],
-) {
-  display.setRpcData(
-    0,
-    {
-      groups: keys.map(key => ({
-        key,
-        label: key,
-        data: makeEmptyPileupData(),
-      })),
-    },
-    { refName: 'ctgA', start: 0, end: 1000, assemblyName: 'volvox' },
-  )
-}
-
 function labelsOf(items: MenuItem[]) {
   return items.map(i => ('label' in i ? i.label : undefined))
 }
 
+// An all-vs-all track stacks one section per mate assembly, so this display
+// inherits the alignments base's `facet.sort` and has to offer the same
+// reorder menu over it.
 test('a lane drop writes the drawn order as the domain, and the track menu offers the reset beside Group by', () => {
   const display = createDisplay({
     trackAssemblyNames: ['volvox', 'volvox_random', 'volvox_two'],
+    config: { facet: { field: 'mateAssembly' } },
+    sections: ['volvox_random', 'volvox_two'],
   })
-  display.facetByField('mateAssembly')
-  seedSections(display, ['volvox_random', 'volvox_two'])
   const items = () => display.trackMenuItems()
   expect(labelsOf(items())).not.toContain('Sections')
   expect(labelsOf(items())).not.toContain('Reset section order')
