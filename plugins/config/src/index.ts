@@ -3,11 +3,7 @@ import { lazy } from 'react'
 import Plugin from '@jbrowse/core/Plugin'
 
 import ConfigurationEditorWidgetF from './ConfigurationEditorWidget/index.ts'
-import FromConfigAdapterF from './FromConfigAdapter/index.ts'
-import FromConfigRegionsAdapterF from './FromConfigRegionsAdapter/index.ts'
-import FromConfigSequenceAdapterF from './FromConfigSequenceAdapter/index.ts'
-import NcbiSequenceReportAliasAdapterF from './NcbiSequenceReportAliasAdapter/index.ts'
-import RefNameAliasAdapterF from './RefNameAliasAdapter/index.ts'
+import { registerConfigAdapters } from './adapters.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
 
@@ -20,12 +16,8 @@ export default class ConfigurationPlugin extends Plugin {
   name = 'ConfigurationPlugin'
 
   install(pluginManager: PluginManager) {
-    FromConfigAdapterF(pluginManager)
-    FromConfigRegionsAdapterF(pluginManager)
-    FromConfigSequenceAdapterF(pluginManager)
-    RefNameAliasAdapterF(pluginManager)
+    registerConfigAdapters(pluginManager)
     ConfigurationEditorWidgetF(pluginManager)
-    NcbiSequenceReportAliasAdapterF(pluginManager)
   }
 }
 
