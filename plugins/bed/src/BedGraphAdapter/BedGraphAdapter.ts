@@ -8,8 +8,8 @@ import { openLocation } from '@jbrowse/core/util/io'
 import { groupLinesByRef } from '@jbrowse/core/util/parseLineByLine'
 
 import {
+  bedGraphRowFeatures,
   bedGraphSamplesTsvSources,
-  makeBedGraphFeature,
 } from '../bedGraphUtil.ts'
 import { resolveColumnNames } from '../util.ts'
 
@@ -42,30 +42,22 @@ export default class BedGraphAdapter extends BaseFeatureDataAdapter<BedGraphAdap
     if (!lines) {
       return undefined
     }
-    const names = (await this.getNames())?.slice(3) ?? []
-    const sourceColumn = names.indexOf('source')
+    const rowFeatures = bedGraphRowFeatures(
+      (await this.getNames())?.slice(3) ?? [],
+    )
     const intervalTree = new IntervalTree<Feature>()
     for (let i = 0, l = lines.length; i < l; i++) {
-      const [refName, s, e, ...rest] = lines[i]!.split('\t')
+      const [refName, s, e, ...values] = lines[i]!.split('\t')
       const start = +s!
       const end = +e!
-      for (let j = 0, l2 = rest.length; j < l2; j++) {
-        if (j === sourceColumn) {
-          continue
-        }
-        const feat = makeBedGraphFeature({
-          uniqueId: `${refName}-${i}-${j}`,
-          refName: refName!,
-          start,
-          end,
-          names,
-          j,
-          value: rest[j]!,
-          rowSource: rest[sourceColumn],
-        })
-        if (feat) {
-          intervalTree.insert([start, end], feat)
-        }
+      for (const feat of rowFeatures({
+        uniqueId: `${refName}-${i}`,
+        refName: refName!,
+        start,
+        end,
+        values,
+      })) {
+        intervalTree.insert([start, end], feat)
       }
     }
 

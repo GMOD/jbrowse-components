@@ -5,42 +5,46 @@ import type PluginManager from '@jbrowse/core/PluginManager'
 import type { BaseOptions } from '@jbrowse/core/data_adapters/BaseAdapter'
 import type { Feature, FileLocation } from '@jbrowse/core/util'
 
-// Build a single-score bedGraph feature for value column j, or undefined when
-// the value is not numeric. A wide file names each value column's source in
-// its header; a tidy one has a `source` column naming each row's instead.
-// Shared by BedGraphAdapter and BedGraphTabixAdapter.
-export function makeBedGraphFeature({
-  uniqueId,
-  refName,
-  start,
-  end,
-  names,
-  j,
-  value,
-  rowSource,
-}: {
-  uniqueId: string
-  refName: string
-  start: number
-  end: number
-  names: string[]
-  j: number
-  value: string
-  rowSource?: string
-}): Feature | undefined {
-  const score = +value
-  return Number.isNaN(score)
-    ? undefined
-    : new SimpleFeature({
-        id: uniqueId,
-        data: {
-          refName,
-          start,
-          end,
-          score,
-          source: rowSource ?? (names[j] || `col${j}`),
-        },
-      })
+// A bedGraph row's features, one per numeric value column. A wide file names
+// each value column's source in its header; a tidy one has a `source` column
+// naming each row's instead. Shared by BedGraphAdapter and
+// BedGraphTabixAdapter.
+export function bedGraphRowFeatures(names: string[]) {
+  const sourceColumn = names.indexOf('source')
+  return ({
+    uniqueId,
+    refName,
+    start,
+    end,
+    values,
+  }: {
+    uniqueId: string
+    refName: string
+    start: number
+    end: number
+    values: string[]
+  }) => {
+    const rowSource = values[sourceColumn]
+    const features: Feature[] = []
+    for (let j = 0; j < values.length; j++) {
+      const score = +values[j]!
+      if (j !== sourceColumn && !Number.isNaN(score)) {
+        features.push(
+          new SimpleFeature({
+            id: `${uniqueId}-${j}`,
+            data: {
+              refName,
+              start,
+              end,
+              score,
+              source: rowSource ?? (names[j] || `col${j}`),
+            },
+          }),
+        )
+      }
+    }
+    return features
+  }
 }
 
 // A tidy file's `source` column names its rows only row by row

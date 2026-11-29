@@ -10,8 +10,8 @@ import { openLocation, openTabixIndexFilehandle } from '@jbrowse/core/util/io'
 import { ObservableCreate } from '@jbrowse/core/util/rxjs'
 
 import {
+  bedGraphRowFeatures,
   bedGraphSamplesTsvSources,
-  makeBedGraphFeature,
 } from '../bedGraphUtil.ts'
 import { parseNamesFromHeader } from '../util.ts'
 
@@ -104,8 +104,7 @@ export default class BedGraphTabixAdapter extends BaseFeatureDataAdapter<BedGrap
       const { columnNumbers } = await bedGraph.getMetadata()
       const colRef = columnNumbers.ref - 1
       const colEnd = columnNumbers.end - 1
-      const names = await this.valueColumnNames()
-      const sourceColumn = names.indexOf('source')
+      const rowFeatures = bedGraphRowFeatures(await this.valueColumnNames())
       await downloadStatus(
         'Downloading features',
         opts.statusCallback,
@@ -113,26 +112,14 @@ export default class BedGraphTabixAdapter extends BaseFeatureDataAdapter<BedGrap
           bedGraph.getLines(query.refName, query.start, query.end, {
             lineCallback: (line, fileOffset, start, end) => {
               const cols = line.split('\t')
-              const refName = cols[colRef]!
-              const rest = cols.slice(colEnd + 1)
-
-              for (let j = 0; j < rest.length; j++) {
-                if (j === sourceColumn) {
-                  continue
-                }
-                const feat = makeBedGraphFeature({
-                  uniqueId: `${fileOffset}-${j}`,
-                  refName,
-                  start,
-                  end,
-                  names,
-                  j,
-                  value: rest[j]!,
-                  rowSource: rest[sourceColumn],
-                })
-                if (feat) {
-                  observer.next(feat)
-                }
+              for (const feat of rowFeatures({
+                uniqueId: `${fileOffset}`,
+                refName: cols[colRef]!,
+                start,
+                end,
+                values: cols.slice(colEnd + 1),
+              })) {
+                observer.next(feat)
               }
             },
             ...opts,
