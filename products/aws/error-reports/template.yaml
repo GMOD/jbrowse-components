@@ -30,7 +30,7 @@ Resources:
       FunctionName: jbrowse-error-reports
       CodeUri: src/
       Handler: index.handler
-      Runtime: nodejs22.x
+      Runtime: nodejs24.x
       Timeout: 10
       MemorySize: 128
       ReservedConcurrentExecutions: 2
