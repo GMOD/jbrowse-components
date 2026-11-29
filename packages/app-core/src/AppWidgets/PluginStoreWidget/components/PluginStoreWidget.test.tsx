@@ -335,6 +335,28 @@ test('taking out a kept plugin that loaded rebuilds the app', async () => {
   localStorage.clear()
 })
 
+test('taking out a session plugin that loaded rebuilds the app', () => {
+  const definition = { name: 'MsaView', url: 'https://example.com/msaview.js' }
+  class MsaViewPlugin extends Plugin {
+    name = 'MsaView'
+  }
+  const session = createTestSession({
+    sessionSnapshot: { sessionPlugins: [definition] },
+    runtimePlugins: [
+      { plugin: new MsaViewPlugin(), definition, home: 'session' },
+    ],
+  })
+  // @ts-expect-error
+  getRoot(session).setReloadPluginManagerCallback(() => {})
+
+  session.removeSessionPlugin(definition)
+
+  expect(getSnapshot(session.sessionPlugins)).toEqual([])
+  expect(getRoot<{ pluginsUpdated: boolean }>(session).pluginsUpdated).toBe(
+    true,
+  )
+})
+
 test("taking out a kept plugin the config's copy shadowed does not rebuild the app", () => {
   localStorage.clear()
   const definition = { name: 'MsaView', url: 'https://example.com/msaview.js' }

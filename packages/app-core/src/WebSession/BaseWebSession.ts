@@ -1,6 +1,6 @@
 import { getConf } from '@jbrowse/core/configuration'
 import { samePlugin } from '@jbrowse/core/pluginDefinitions'
-import { editableConfig, pluralize } from '@jbrowse/core/util'
+import { editableConfig, isSessionModel, pluralize } from '@jbrowse/core/util'
 import {
   restoreFileHandles,
   restoreFileHandlesFromSnapshot,
@@ -21,6 +21,7 @@ import {
 } from '@jbrowse/product-core'
 
 import { AppSessionModel } from '../AppSession/index.ts'
+import { isLoadedFrom } from '../AppWidgets/PluginStoreWidget/components/util.ts'
 import { WebSessionConnectionsMixin } from './SessionConnections.ts'
 
 import type { AbstractWebRootModel } from './WebRootModel.ts'
@@ -120,6 +121,9 @@ export function BaseWebSessionModel({
 
       /**
        * #action
+       * asks for the whole-app reload only when a loaded plugin came from the
+       * entry, since removing one that did not load changes nothing until the
+       * next load
        */
       removeSessionPlugin(pluginDefinition: PluginDefinition) {
         // `samePlugin`, matching the permanent list's remove: this list is
@@ -129,10 +133,18 @@ export function BaseWebSessionModel({
         // priority would miss, and the store ref carries an entry that arrived
         // in a session snapshot as a bare `{ storePlugin }` and resolved to a
         // url it never named.
+        const removed = self.sessionPlugins.filter(p =>
+          samePlugin(p, pluginDefinition),
+        )
+        const loadedFromRemoved =
+          isSessionModel(self) &&
+          removed.some(entry => isLoadedFrom(self, 'session', entry))
         self.sessionPlugins = cast(
           self.sessionPlugins.filter(p => !samePlugin(p, pluginDefinition)),
         )
-        self.root.setPluginsUpdated()
+        if (loadedFromRemoved) {
+          self.root.setPluginsUpdated()
+        }
       },
 
       /**
