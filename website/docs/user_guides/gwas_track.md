@@ -41,7 +41,7 @@ column loads as it is once bgzipped and tabix-indexed; the
 | ----------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | [GWAS Catalog](https://www.ebi.ac.uk/gwas/downloads/summary-statistics) | Harmonized TSV; needs bgzip + tabix                                    |
 | [Pan-UKB](https://pan.ukbb.broadinstitute.org)                          | bgzipped TSV; loads directly with `scoreColumn: neglog10_pval_meta_hq` |
-| [FinnGen](https://finngen.fi/en/access_results)                         | tabix-indexed TSV; a downloaded copy loads with `scoreColumn: mlogp`   |
+| [FinnGen](https://finngen.fi/en/access_results)                         | tabix-indexed TSV; loads with `scoreColumn: mlogp`                     |
 | [Open GWAS](https://gwas.mrcieu.ac.uk)                                  | VCF format; not directly compatible                                    |
 
 FinnGen writes chromosome X as `23`, so the assembly's
