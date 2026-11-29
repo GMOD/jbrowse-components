@@ -205,7 +205,7 @@ function placementAxis(
 function mergeChains(
   entries: [number, ChainedPileupData][],
   regions: ReadonlyMap<number, RegionBounds> | undefined,
-  heights: ReadonlyMap<string, number>,
+  stacked: ReadonlySet<string>,
 ) {
   const refNameOf = (idx: number) => regions?.get(idx)?.refName
   const axisOf = placementAxis(entries, regions)
@@ -283,7 +283,7 @@ function mergeChains(
     maxEnd: b.maxEnd,
     distance: Math.max(b.distance, b.reach, b.refMax - b.refMin),
     crossesRegions: b.crossesRegions,
-    height: heights.get(name) ?? 1,
+    height: stacked.has(name) ? 2 : 1,
   }))
 }
 
@@ -336,7 +336,6 @@ function foldsOnto(a: ChainPiece, b: ChainPiece, minOverlap: number) {
 
 function inReadOrder(a: ChainPiece, b: ChainPiece) {
   return (
-    mateEnd(a.flags) - mateEnd(b.flags) ||
     a.clip - b.clip ||
     a.start - b.start ||
     a.end - b.end ||
@@ -485,14 +484,13 @@ function chainSubRows(
       })
     }
   }
-  const heights = new Map<string, number>()
+  const stacked = new Set<string>()
   const subRowOf = new Map<ReadKey, number>()
   for (const [name, byKey] of piecesByChain) {
     const pieces = [...byKey.values()]
     const rows = assignChainSubRows(pieces, minOverlap)
-    const height = Math.max(...rows) + 1
-    if (height > 1) {
-      heights.set(name, height)
+    if (rows.includes(1)) {
+      stacked.add(name)
       for (const [k, piece] of pieces.entries()) {
         subRowOf.set(piece.key, rows[k]!)
       }
@@ -508,7 +506,7 @@ function chainSubRows(
       subRowsByRegion.set(idx, subRows)
     }
   }
-  return { heights, subRowsByRegion }
+  return { stacked, subRowsByRegion }
 }
 
 /**
@@ -525,13 +523,13 @@ export function computeMultiRegionChainLayout(
   maxRows = Number.POSITIVE_INFINITY,
   minOverlap = CHAIN_SUBROW_MIN_OVERLAP_BP,
 ) {
-  const { heights, subRowsByRegion } = chainSubRows(
+  const { stacked, subRowsByRegion } = chainSubRows(
     entries,
     regions,
     minOverlap,
   )
   return {
-    ...buildChainRowMap(mergeChains(entries, regions, heights), maxRows),
+    ...buildChainRowMap(mergeChains(entries, regions, stacked), maxRows),
     subRowsByRegion,
   }
 }
