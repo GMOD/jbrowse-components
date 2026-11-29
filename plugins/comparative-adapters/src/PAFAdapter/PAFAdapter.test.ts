@@ -83,6 +83,20 @@ function makeAdapter() {
   )
 }
 
+test('the setup leaves the status channel closed once the rows are indexed', async () => {
+  const statuses: unknown[] = []
+  await firstValueFrom(
+    makeAdapter()
+      .getFeatures(
+        { refName: 'Pp01', start: 0, end: 200000, assemblyName: 'peach' },
+        { statusCallback: status => statuses.push(status) },
+      )
+      .pipe(toArray()),
+  )
+  expect(statuses).toContain('Indexing alignments')
+  expect(statuses.at(-1)).toBe('')
+})
+
 test('adapter can fetch features from peach_grape.paf', async () => {
   const adapter = makeAdapter()
 

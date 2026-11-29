@@ -1,5 +1,6 @@
 import { pafIdentity } from '@jbrowse/cigar-utils'
 import { cachedSetup } from '@jbrowse/core/data_adapters/BaseAdapter'
+import { updateStatus } from '@jbrowse/core/util'
 import { openLocation } from '@jbrowse/core/util/io'
 import { doesIntersect2 } from '@jbrowse/core/util/range'
 import { ObservableCreate } from '@jbrowse/core/util/rxjs'
@@ -34,8 +35,10 @@ export abstract class PafRecordsAdapter<
   setup = cachedSetup({
     setup: async (opts: BaseOptions) => {
       const records = await this.setupPre(opts)
-      opts.statusCallback?.('Processing alignments')
-      return { records, byRefName: indexPafRecords(records) }
+      return updateStatus('Indexing alignments', opts.statusCallback, () => ({
+        records,
+        byRefName: indexPafRecords(records),
+      }))
     },
   })
 

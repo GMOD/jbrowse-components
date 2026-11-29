@@ -62,6 +62,20 @@ const byMateRef = (fa: Awaited<ReturnType<typeof feats>>) =>
     ]),
   )
 
+test('the setup leaves the status channel closed once the sides are indexed', async () => {
+  const statuses: unknown[] = []
+  await firstValueFrom(
+    makeAdapter(['grape', 'peach'])
+      .getFeatures(
+        { refName: 'chr1', start: 0, end: 1e9, assemblyName: 'grape' },
+        { statusCallback: status => statuses.push(status) },
+      )
+      .pipe(toArray()),
+  )
+  expect(statuses).toContain('Indexing alignments')
+  expect(statuses.at(-1)).toBe('')
+})
+
 // A SyRI region carries its type and plotsr's color as tags; the slot names
 // them as color-by fields, and the tags ride onto the feature either way.
 test('declared attribute tags reach the feature', async () => {

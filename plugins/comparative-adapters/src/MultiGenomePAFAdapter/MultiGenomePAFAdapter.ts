@@ -1,4 +1,5 @@
 import { cachedSetup } from '@jbrowse/core/data_adapters/BaseAdapter'
+import { updateStatus } from '@jbrowse/core/util'
 import { openLocation } from '@jbrowse/core/util/io'
 import { doesIntersect2 } from '@jbrowse/core/util/range'
 import { ObservableCreate } from '@jbrowse/core/util/rxjs'
@@ -68,66 +69,66 @@ export default class MultiGenomePAFAdapter extends ComparativeAdapterBase<MultiG
       parse: parsePafBuffer,
       opts,
     })
-    opts?.statusCallback?.('Processing alignments')
-
-    // Both sides of every record, oriented. Self-diagonals (minimap2 without
-    // `-X` emits one per sequence) drop out here rather than at read time: the
-    // test is on coordinates alone, so no query can change the answer.
-    const sides: IndexedSide[] = []
-    // collected on the same pass, so a query whose assembly matches no sample in
-    // the file can say what the file does hold — see noPanSNMatchError
-    const seqNames = new Set<string>()
-    for (const [record, r] of records.entries()) {
-      for (const flip of [true, false]) {
-        seqNames.add(flip ? r.qname : r.tname)
-        const side = orientPafRecord(r, flip)
-        if (!isSelfDiagonal(side)) {
-          sides.push({
-            ...side,
-            anchorIsQuery: flip,
-            record,
-            flip,
-            syntenyId: record * 2 + (flip ? 0 : 1),
-          })
+    return updateStatus('Indexing alignments', opts?.statusCallback, () => {
+      // Both sides of every record, oriented. Self-diagonals (minimap2 without
+      // `-X` emits one per sequence) drop out here rather than at read time: the
+      // test is on coordinates alone, so no query can change the answer.
+      const sides: IndexedSide[] = []
+      // collected on the same pass, so a query whose assembly matches no sample in
+      // the file can say what the file does hold — see noPanSNMatchError
+      const seqNames = new Set<string>()
+      for (const [record, r] of records.entries()) {
+        for (const flip of [true, false]) {
+          seqNames.add(flip ? r.qname : r.tname)
+          const side = orientPafRecord(r, flip)
+          if (!isSelfDiagonal(side)) {
+            sides.push({
+              ...side,
+              anchorIsQuery: flip,
+              record,
+              flip,
+              syntenyId: record * 2 + (flip ? 0 : 1),
+            })
+          }
         }
       }
-    }
 
-    const duplicate = markReciprocalDuplicates(sides)
-    const kept = sides.filter((_, i) => !duplicate[i])
+      const duplicate = markReciprocalDuplicates(sides)
+      const kept = sides.filter((_, i) => !duplicate[i])
 
-    // prefix -> contig -> positions in `kept`. Filed under every prefix a side's
-    // PanSN name is addressable by (`grape` and `grape#1`), so a sample-level
-    // assembly and a haplotype-resolved one — each haplotype loaded as its own
-    // assembly via assemblyNameToPanSN — both resolve without the lookup knowing
-    // which depth the config named. Keyed on the anchor's own name, since that is
-    // what a query's (assembly, refName) resolves to.
-    const index = new Map<string, Map<string, number[]>>()
-    // Which anchor prefixes the file states an alignment TO, at every depth
-    // either side is addressable by. A synteny band asks exactly this question
-    // and the answer is a property of the file, so it is answered here rather
-    // than by discovering at draw time that a band came back empty.
-    const matesByPrefix = new Map<string, Set<string>>()
-    for (const [i, side] of kept.entries()) {
-      const contig = panSNContig(side.refName)
-      const matePrefixes = panSNPrefixes(side.mateRefName)
-      for (const prefix of panSNPrefixes(side.refName)) {
-        const byContig = getOrCreate(index, prefix, () => new Map())
-        getOrCreate(byContig, contig, () => []).push(i)
-        const mates = getOrCreate(matesByPrefix, prefix, () => new Set())
-        for (const matePrefix of matePrefixes) {
-          mates.add(matePrefix)
+      // prefix -> contig -> positions in `kept`. Filed under every prefix a side's
+      // PanSN name is addressable by (`grape` and `grape#1`), so a sample-level
+      // assembly and a haplotype-resolved one — each haplotype loaded as its own
+      // assembly via assemblyNameToPanSN — both resolve without the lookup knowing
+      // which depth the config named. Keyed on the anchor's own name, since that is
+      // what a query's (assembly, refName) resolves to.
+      const index = new Map<string, Map<string, number[]>>()
+      // Which anchor prefixes the file states an alignment TO, at every depth
+      // either side is addressable by. A synteny band asks exactly this question
+      // and the answer is a property of the file, so it is answered here rather
+      // than by discovering at draw time that a band came back empty.
+      const matesByPrefix = new Map<string, Set<string>>()
+      for (const [i, side] of kept.entries()) {
+        const contig = panSNContig(side.refName)
+        const matePrefixes = panSNPrefixes(side.mateRefName)
+        for (const prefix of panSNPrefixes(side.refName)) {
+          const byContig = getOrCreate(index, prefix, () => new Map())
+          getOrCreate(byContig, contig, () => []).push(i)
+          const mates = getOrCreate(matesByPrefix, prefix, () => new Set())
+          for (const matePrefix of matePrefixes) {
+            mates.add(matePrefix)
+          }
         }
       }
-    }
 
-    return {
-      records,
-      sides: kept,
-      index,
-      matesByPrefix,
-      panSN: panSNInventory(seqNames),
-    }
+      return {
+        records,
+        sides: kept,
+        index,
+        matesByPrefix,
+        panSN: panSNInventory(seqNames),
+      }
+    })
   }
 
   // Exactly the contigs `getFeatures` can emit for: the same `sideDraws` gate
