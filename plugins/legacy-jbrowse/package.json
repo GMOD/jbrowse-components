@@ -32,7 +32,6 @@
     "@jbrowse/add-track-core": "workspace:^",
     "@jbrowse/core": "workspace:^",
     "@jbrowse/mobx-state-tree": "catalog:",
-    "generic-filehandle2": "^2.5.1",
     "mobx": "catalog:",
     "rxjs": "catalog:"
   },
@@ -48,5 +47,8 @@
       ".": "./esm/index.js"
     }
   },
-  "sideEffects": false
+  "sideEffects": false,
+  "devDependencies": {
+    "generic-filehandle2": "^2.5.1"
+  }
 }
