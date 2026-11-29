@@ -213,6 +213,27 @@ function reservationByLevel(
   }
 }
 
+function expectLevelsReached(
+  shape: Shape,
+  hasIsoforms: boolean,
+  levels: ReadonlySet<FitStage['level']>,
+) {
+  switch (shape.heightMode) {
+    case 'grow':
+      expect([...levels]).toEqual(['full'])
+      break
+    case 'fixed':
+      expect([...levels].sort()).toEqual(
+        shape.everyIsoform ? ['full'] : ['full', 'isoforms'],
+      )
+      break
+    case 'fit':
+      expect(levels.has('isoforms')).toBe(!shape.everyIsoform && hasIsoforms)
+      expect(levels.has('thinned')).toBe(shape.labels)
+      break
+  }
+}
+
 test('a resolve that keeps the rung hands back the same label context', () => {
   const display = standUp(
     { heightMode: 'fit', everyIsoform: false, below: false, labels: true },
@@ -238,7 +259,10 @@ describe('the rung that packed a layout says what it reserved', () => {
     HEIGHT_MODES.map(mode => [mode, new Set()]),
   )
 
-  for (const data of [geneStack(6), crowdedNames(14)]) {
+  for (const { data, hasIsoforms } of [
+    { data: geneStack(6), hasIsoforms: true },
+    { data: crowdedNames(14), hasIsoforms: false },
+  ]) {
     for (const shape of SHAPES) {
       it(`at every height on ${shapeName(shape)} (${data.flatbushItems[0]!.featureId})`, () => {
         const display = standUp(shape, data)
@@ -251,12 +275,14 @@ describe('the rung that packed a layout says what it reserved', () => {
                 { length: Math.ceil((fullHeight + 20) / 3) },
                 (_, i) => 3 + i * 3,
               )
+        const levels = new Set<FitStage['level']>()
         for (const height of heights) {
           if (shape.heightMode !== 'grow') {
             display.setHeight(height)
           }
           const stage = display.fitStage
           reached.get(shape.heightMode)!.add(stage.level)
+          levels.add(stage.level)
           const packed = mockPackedWith.get(stage.layout)
           expect(packed).toBeDefined()
           expect(reservationOf(stage)).toEqual({
@@ -280,6 +306,7 @@ describe('the rung that packed a layout says what it reserved', () => {
             displayModeMetrics(packed!).labelFontPx,
           )
         }
+        expectLevelsReached(shape, hasIsoforms, levels)
       })
     }
   }
