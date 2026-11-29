@@ -1,6 +1,6 @@
 ---
 name: cell-type-isoform-usage-is-a-chart-beside-five-transcripts
-description: A long-read single-cell tutorial section showing which PTPRC isoform each blood cell type uses reads best as five transcript models beside a stacked bar per cell type, built offline from an open ENA BAM; six track renderings failed, the pilot's labels and counts are not publishable, and the call is whether the pipeline is worth a day.
+description: Which PTPRC isoform each blood cell type uses reads best as five transcript models beside a stacked bar per cell type, from an open ENA long-read BAM; the pilot's numbers are not publishable, and the call is whether the pipeline is worth a day.
 ---
 
 # Cell-type isoform usage is a chart beside five transcripts
