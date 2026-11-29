@@ -336,7 +336,6 @@ function foldsOnto(a: ChainPiece, b: ChainPiece, minOverlap: number) {
     a.refName === b.refName &&
     a.strand * b.strand < 0 &&
     mateEnd(a.flags) === mateEnd(b.flags) &&
-    ((a.flags | b.flags) & SAM_FLAG_SECONDARY) === 0 &&
     Math.min(a.end, b.end) - Math.max(a.start, b.start) >= minOverlap
   )
 }
@@ -406,9 +405,9 @@ function foldComponents(pieces: ChainPiece[], minOverlap: number) {
 /**
  * Sub-row, 0 or 1, of each piece of one chain, in the order given. Two pieces
  * fold onto each other when they overlap by `minOverlap` bp or more on the
- * opposite mapping strand, with the same mate end and neither secondary. A
- * fold only ever joins the two strands, so each set of pieces joined by folds
- * puts one strand on each sub-row: the strand its read-order walk starts on,
+ * opposite mapping strand with the same mate end. A fold only ever joins the
+ * two strands, so each set of pieces joined by folds puts one strand on each
+ * sub-row: the strand its read-order walk starts on,
  * walked the way `walksForward` picks over that set alone, takes the top one.
  * Two pieces of one strand never part, so a tandem duplication's overlap keeps
  * one row, and a piece that folds onto nothing stays on the top sub-row and
@@ -445,10 +444,9 @@ const chainNameOf = (data: ChainPileupData, i: number) =>
   data.chainNames[data.readChainIndices[i]!]!
 
 // Each region's reads of the chains that can fold. A fold is two pieces of one
-// read on opposite strands, neither secondary, and a read has one primary, so
-// only a chain carrying a supplementary in some region and non-secondary pieces
-// on both strands can; that leaves out nearly every pair and every collinear
-// split read.
+// read on opposite strands, and a read has one primary, so only a chain
+// carrying a supplementary in some region and pieces on both strands can; that
+// leaves out nearly every pair and every collinear split read.
 function foldableReadsByRegion(entries: [number, ChainPileupData][]) {
   const split = new Set<string>()
   for (const [, data] of entries) {
@@ -464,14 +462,12 @@ function foldableReadsByRegion(entries: [number, ChainPileupData][]) {
   const strands = new Map<string, number>()
   for (const [, data, reads] of splitReads) {
     for (const i of reads) {
-      if ((data.readFlags[i]! & SAM_FLAG_SECONDARY) === 0) {
-        const name = chainNameOf(data, i)
-        const strand = data.readStrands[i]!
-        strands.set(
-          name,
-          (strands.get(name) ?? 0) | (strand > 0 ? 1 : strand < 0 ? 2 : 0),
-        )
-      }
+      const name = chainNameOf(data, i)
+      const strand = data.readStrands[i]!
+      strands.set(
+        name,
+        (strands.get(name) ?? 0) | (strand > 0 ? 1 : strand < 0 ? 2 : 0),
+      )
     }
   }
   return new Map(

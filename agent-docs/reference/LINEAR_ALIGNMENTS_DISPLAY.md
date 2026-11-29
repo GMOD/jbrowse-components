@@ -232,14 +232,15 @@ an `onClick` gets nothing, `closeContextMenu` ran first.
   no-op, and a tag sort additionally refetches.
 - **A chain takes one row unless it folds back over itself** (ADR-290). Two
   pieces of one read fold when they overlap by `SV_INDEL_MIN_BP` or more on
-  one refName and opposite mapping strands, neither secondary; each set of
+  one refName and opposite mapping strands; each set of
   pieces joined by folds puts one strand on each of two rows, the strand its
   own read-order walk starts on (`walksForward`) on top (`assignChainSubRows`).
   The rows are worked out once per chain from its pieces in every region,
   de-duplicated by `readKeys` (`chainSubRows`), so a piece in two regions sits
-  on one row in both. The two mates of a pair are two reads and never fold,
-  and only a chain with a supplementary and non-secondary pieces on both
-  strands is looked at (`foldableReadsByRegion`). The stacked chain reserves
+  on one row in both. The two mates of a pair are two reads and never fold, a
+  secondary is a chain of its own (`chainGroupingKey`), and only a chain with
+  a supplementary and pieces on both strands is looked at
+  (`foldableReadsByRegion`). The stacked chain reserves
   its two rows as one block over its whole extent
   (`placeChainBlock`), with no blank row under it; the overlap bar and the
   overlap kinds are found per row, so a same-strand overlap (a tandem

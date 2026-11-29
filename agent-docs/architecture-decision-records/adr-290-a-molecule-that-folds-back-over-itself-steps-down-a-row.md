@@ -31,8 +31,8 @@ between two rows of one stacked molecule is an elbow.
 
 - **A fold.** Two pieces of one read fold onto each other when they overlap by
   `SV_INDEL_MIN_BP` (50 bp) or more on one refName, on opposite mapping
-  strands, with the same mate end and neither of them secondary. The strand is
-  the record's mapping strand, not the colour the molecule's frame gives it.
+  strands, with the same mate end. The strand is the record's mapping strand,
+  not the colour the molecule's frame gives it.
 - **Two rows, one per strand** (`assignChainSubRows` in
   `LinearAlignmentsDisplay/computeChainLayout.ts`). A fold only ever joins the
   two strands, so each set of pieces joined by folds, directly or through each
@@ -53,12 +53,12 @@ between two rows of one stacked molecule is an elbow.
   the connector feet, the hit box and the overlap bar all read that one answer.
 - **A fold is one read mapping back over itself.** The two mates of a pair are
   two reads, so a split mate whose supplementary overlaps the other mate on the
-  opposite strand stays on one row. A secondary alignment is another placement
-  of the same bases and never folds, nor counts in the walk. Since a fold needs
-  two non-secondary pieces of one mate end on opposite strands and a read has
-  one primary, only a molecule with a supplementary in some region and
-  non-secondary pieces on both strands is looked at (`foldableReadsByRegion`),
-  which leaves out every unsplit pair and every split read on one strand.
+  opposite strand stays on one row, and a secondary alignment is a chain of
+  its own (`chainGroupingKey`). Since a fold needs two pieces of one mate end
+  on opposite strands and a read has one primary, only a molecule with a
+  supplementary in some region and pieces on both strands is looked at
+  (`foldableReadsByRegion`), which leaves out every unsplit pair and every
+  split read on one strand.
 - **The block.** A stacked molecule reserves its two rows over its whole extent
   (`placeChainBlock`), with no blank row under it, so no other molecule
   interleaves between its rows and its connectors stay inside it.
@@ -91,7 +91,7 @@ between two rows of one stacked molecule is an elbow.
   75-85 ms. Scanning every span of a row for a free block and building a piece
   record for every split molecule had cost 171-195 ms against 101-105 ms on a
   laptop, so the block search is a binary search and only a molecule with
-  non-secondary pieces on both strands is looked at.
+  pieces on both strands is looked at.
 
 ## Consequences
 
