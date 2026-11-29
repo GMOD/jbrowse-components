@@ -6,7 +6,6 @@ import {
   readConfObject,
 } from '../configuration/index.ts'
 import { adapterConfigCacheKey } from '../data_adapters/dataAdapterCache.ts'
-import QuickLRU from '../util/QuickLRU/index.ts'
 import { checkAbortSignal, isAbortException } from '../util/aborting.ts'
 import { isObject } from '../util/objectUtils.ts'
 import {
@@ -63,9 +62,7 @@ export interface TextSearchReport {
 }
 
 export default class TextSearchManager {
-  adapterCache = new QuickLRU<string, BaseTextSearchAdapter>({
-    maxSize: 15,
-  })
+  adapterCache = new Map<string, BaseTextSearchAdapter>()
 
   private pendingAdapters = new Map<string, Promise<BaseTextSearchAdapter>>()
 

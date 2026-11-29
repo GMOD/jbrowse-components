@@ -345,4 +345,28 @@ describe('loadTextSearchAdapters', () => {
     await m.loadTextSearchAdapters('hg38')
     expect(constructed).toHaveLength(1)
   })
+  it('builds each of 20 indexes once across searches', async () => {
+    const constructed: unknown[] = []
+    class FakeAdapter {
+      constructor() {
+        constructed.push(this)
+      }
+    }
+    const m = new TextSearchManager({
+      getTextSearchAdapterType: () => ({
+        getAdapterClass: async () => FakeAdapter,
+      }),
+    } as never)
+    const confs = Array.from({ length: 20 }, (_, i) =>
+      adapterConfigSchema.create({
+        type: 'TrixTextSearchAdapter',
+        uri: `track${i}.ix`,
+      }),
+    )
+    m.relevantIndexes = () => confs.map(conf => ({ conf }))
+    await m.loadTextSearchAdapters('hg38')
+    await m.loadTextSearchAdapters('hg38')
+    await m.loadTextSearchAdapters('hg38')
+    expect(constructed).toHaveLength(20)
+  })
 })
