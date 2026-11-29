@@ -167,8 +167,9 @@ against a newer `@jbrowse/core` externalizes whatever that version's list names,
 and needs a host at least that new.
 
 Leave `"type": "module"` out of the plugin's `package.json`, as the templates
-do. With it, an esbuild build of the templates' kind hands a default import of a
-served module that also has named exports, such as
+do. With it, an esbuild build that maps the host's modules to globals, as the
+esbuild template's build does, hands a default import of a served module that
+also has named exports, such as
 `@jbrowse/core/pluggableElementTypes/RpcMethodType`, the module object instead
 of its default, and the plugin fails where it extends or calls that import.
 Where the module has a named export, importing that works either way.

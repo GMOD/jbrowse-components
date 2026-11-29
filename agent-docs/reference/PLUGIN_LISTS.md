@@ -85,7 +85,7 @@ vetting it, and a session opened in-app brings entries nothing has loaded.
 Each plugin, a session's or a cross-origin config's, is vetted on its own
 (`untrustedPlugins`), so every prompt lists only the plugins nothing vouches for, and a
 store plugin installed beside a declined one loads. Accepting a config's prompt loads all
-of its plugins and remembers the listed ones. Cancelling the
+of its plugins, and remembers the listed ones when "Remember on this site" is checked. Cancelling the
 prompt for the user's own session (`origin: 'own'`: a plugin reload, or a `local-`
 session saved in this browser) keeps the snapshot whole and leaves the declined plugins
 unloaded. Views and other nodes of a type a declined plugin provides are held under

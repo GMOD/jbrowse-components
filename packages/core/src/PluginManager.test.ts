@@ -655,6 +655,31 @@ describe('a runtime plugin that throws after install()', () => {
   })
 })
 
+test('a runtime plugin that throws an error with no message is reported by its type', () => {
+  class BlankPlugin extends Plugin {
+    name = 'BlankPlugin'
+    configure() {
+      throw new TypeError()
+    }
+  }
+  const pm = new PluginManager([
+    {
+      plugin: new BlankPlugin(),
+      definition: { name: 'Blank', url: 'https://example.com/blank.js' },
+    },
+  ])
+    .createPluggableElements()
+    .configure()
+
+  expect(pm.installFailures).toEqual([
+    expect.objectContaining({
+      error: expect.objectContaining({
+        message: 'plugin BlankPlugin failed while configuring: TypeError',
+      }),
+    }),
+  ])
+})
+
 test("a loaded record's home is in the plugin's metadata", () => {
   class HomedPlugin extends Plugin {
     name = 'HomedPlugin'

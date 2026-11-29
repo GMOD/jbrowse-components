@@ -997,7 +997,7 @@ export default class PluginManager {
         this.installFailures.push({
           definition: owner.definition,
           error: new Error(
-            `plugin ${owner.plugin.name} failed while ${phase}: ${error instanceof Error ? error.message : String(error)}`,
+            `plugin ${owner.plugin.name} failed while ${phase}: ${error instanceof Error && error.message !== '' ? error.message : String(error)}`,
             { cause: error },
           ),
         })

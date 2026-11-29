@@ -688,6 +688,10 @@ describe('SessionLoader', () => {
       return loader
     }
 
+    afterEach(() => {
+      jest.mocked(checkPlugins).mockResolvedValue(true)
+    })
+
     it('fetches config and sets default session when no session query', async () => {
       const loader = createAndInit({ initialTimestamp: Date.now() })
       await when(() => loader.isSessionLoaded, { timeout: 5000 })
