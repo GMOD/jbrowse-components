@@ -34,6 +34,7 @@ export { encodeSeqNumeric } from './bamSeqEncoder.ts'
 export { flipCigar, swapIndelCigar } from './cigarReorient.ts'
 export { csToCigar } from './csToCigar.ts'
 export { flipCs, forEachCsMismatch, forEachCsOp } from './csOps.ts'
+export { forEachCigarMismatch } from './forEachCigarMismatch.ts'
 export type { CsOp } from './csOps.ts'
 export { orientAlignment } from './orientAlignment.ts'
 export { pafIdentity } from './pafIdentity.ts'
@@ -54,8 +55,6 @@ export {
   cigarWalkRev1,
   cigarWalkRev2,
 } from './cigarWalkStart.ts'
-export { cigarToMismatches2 } from './cigarToMismatches2.ts'
-export { mdToMismatches2 } from './mdToMismatches2.ts'
 export { getNextRefPos } from './getNextRefPos.ts'
 export { refWindowToRead } from './refWindowToRead.ts'
 export type { CigarCursor, ReadWindow } from './refWindowToRead.ts'
@@ -84,7 +83,6 @@ export {
   getLength,
   getLengthOnRef,
   getLengthSansClipping,
-  getMismatches,
   parseCigar2,
   parseCigar2Typed,
   parseCigar,

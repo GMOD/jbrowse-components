@@ -1,6 +1,6 @@
 # @jbrowse/cigar-utils
 
-Pure CIGAR / MD / mismatch parsers and types — no rendering or framework deps
+Pure CIGAR, cs and mismatch parsers and types — no rendering or framework deps
 
 <!-- API_DOCS_START -->
 
@@ -156,25 +156,6 @@ Length the read spans on the reference (sum of M/=/X/D/N ops).
 import { getLengthOnRef } from '@jbrowse/cigar-utils'
 
 function getLengthOnRef(cigar: string): number
-```
-
-[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/cigar-utils/src/mismatchParser.ts)
-
-### getMismatches
-
-Computes the list of mismatches (SNVs, indels, clips, skips) for a read from its
-CIGAR, optional MD tag, sequence, reference, and quality.
-
-```ts
-import { getMismatches } from '@jbrowse/cigar-utils'
-
-function getMismatches(
-  cigar?: string,
-  md?: string,
-  seq?: string,
-  ref?: string,
-  qual?: Uint8Array<ArrayBufferLike>,
-): Mismatch[]
 ```
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/cigar-utils/src/mismatchParser.ts)

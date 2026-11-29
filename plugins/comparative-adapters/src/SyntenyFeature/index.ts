@@ -1,12 +1,9 @@
 import {
-  DELETION_TYPE,
-  INSERTION_TYPE,
-  MISMATCH_TYPE,
-  SKIP_TYPE,
   cigarStringCategoryBits,
   coarseCigarOwnAxis,
+  forEachCigarMismatch,
   forEachCsMismatch,
-  getMismatches,
+  parseCigar2,
 } from '@jbrowse/cigar-utils'
 import { SimpleFeature } from '@jbrowse/core/util'
 
@@ -18,7 +15,6 @@ import type { Feature } from '@jbrowse/core/util'
 // per-base SNPs and indels. Prefer the cs tag (real query bases); fall back to
 // the CIGAR (positions only, no base identity for X ops).
 export default class SyntenyFeature extends SimpleFeature {
-  get(name: 'mismatches'): ReturnType<typeof getMismatches>
   get(name: 'refName'): string
   get(name: 'name' | 'type' | 'id' | 'source'): string | undefined
   get(name: 'start' | 'end' | 'clipLengthAtStartOfRead'): number
@@ -28,9 +24,7 @@ export default class SyntenyFeature extends SimpleFeature {
   get(name: 'subfeatures'): Feature[] | undefined
   get(name: string): unknown
   get(name: string): unknown {
-    if (name === 'mismatches') {
-      return getMismatches(this.walkableCigar)
-    } else if (name === 'clipLengthAtStartOfRead') {
+    if (name === 'clipLengthAtStartOfRead') {
       return this.clipLengthAtStartOfRead
     } else if (name === 'name') {
       return super.get('name') ?? this.mate?.refName
@@ -83,46 +77,7 @@ export default class SyntenyFeature extends SimpleFeature {
     if (cs) {
       forEachCsMismatch(cs, callback, ws, we)
     } else {
-      const lo = ws ?? Number.NEGATIVE_INFINITY
-      const hi = we ?? Number.POSITIVE_INFINITY
-      for (const m of getMismatches(this.walkableCigar)) {
-        // Deletions and skips are spans, so one that starts left of the window
-        // but reaches into it still draws — the overlap test the cs path and
-        // BAM's forEachMismatchNumeric both apply. Clipping them on start
-        // alone made a deletion larger than the viewport vanish exactly when
-        // zoomed into it.
-        const visible =
-          m.type === 'deletion' || m.type === 'skip'
-            ? m.start < hi && m.start + m.length > lo
-            : m.start >= lo && m.start <= hi
-        if (visible) {
-          if (m.type === 'mismatch') {
-            callback(
-              MISMATCH_TYPE,
-              m.start,
-              m.length,
-              m.base,
-              m.qual ?? -1,
-              0,
-              0,
-            )
-          } else if (m.type === 'insertion') {
-            callback(
-              INSERTION_TYPE,
-              m.start,
-              m.length,
-              m.insertedBases ?? '',
-              -1,
-              0,
-              m.insertlen,
-            )
-          } else if (m.type === 'deletion') {
-            callback(DELETION_TYPE, m.start, m.length, '', -1, 0, 0)
-          } else if (m.type === 'skip') {
-            callback(SKIP_TYPE, m.start, m.length, '', -1, 0, 0)
-          }
-        }
-      }
+      forEachCigarMismatch(parseCigar2(this.walkableCigar), callback, ws, we)
     }
   }
 }

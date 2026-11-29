@@ -9,8 +9,6 @@ import {
   CIGAR_S,
   CIGAR_X,
 } from './cigarConstants.ts'
-import { cigarToMismatches2 } from './cigarToMismatches2.ts'
-import { mdToMismatches2 } from './mdToMismatches2.ts'
 
 // CIGAR operation char codes to indices (from BAM spec)
 const CIGAR_CODE_TO_INDEX: Record<number, number> = {
@@ -92,26 +90,6 @@ export function parseCigar2Typed(s = '') {
     }
   }
   return out
-}
-
-/**
- * #api
- * Computes the list of mismatches (SNVs, indels, clips, skips) for a read from
- * its CIGAR, optional MD tag, sequence, reference, and quality.
- */
-export function getMismatches(
-  cigar?: string,
-  md?: string,
-  seq?: string,
-  ref?: string,
-  qual?: Uint8Array,
-) {
-  const ops = parseCigar2(cigar)
-  const mismatches = cigar ? cigarToMismatches2(ops, seq, ref, qual) : []
-  if (md && seq) {
-    return mismatches.concat(mdToMismatches2(md, ops, mismatches, seq, qual))
-  }
-  return mismatches
 }
 
 // All three lengths in one pass over already-parsed ops: callers that want more
