@@ -479,6 +479,18 @@ describe('the junctions the sheet can walk', () => {
     expect(sheet.visibleRows?.map(r => r.id)).toEqual([0, 1, 2, 3])
   })
 
+  test('an event the dropdown does not offer narrows nothing', () => {
+    const sheet = sheetWith(
+      [...chromoplexy, ...lone.map(r => inEvent(r, 'INFO.EVENT', 'gridss7'))],
+      eventColumns,
+    )
+    sheet.setSvEventFilter('gridss7')
+    expect(sheet.gridRows?.map(r => r.id)).toEqual([0, 1, 2, 3, 4, 5])
+    expect(
+      sheet.gridFacets.find(f => f.id === 'sv-event-filter'),
+    ).toMatchObject({ selected: [] })
+  })
+
   test('the two dropdowns and the search narrow together', () => {
     const del = {
       feature: {

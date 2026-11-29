@@ -454,7 +454,7 @@ export default function stateModelFactory() {
        * the rows the dropdowns leave
        */
       get gridRows() {
-        const { svEventFilter } = self
+        const svEventFilter = this.effectiveSvEventFilter
         const svTypeFilter = this.effectiveSvTypeFilter
         const { svEventColumnField } = self
         return self.rows?.filter(
@@ -515,6 +515,17 @@ export default function stateModelFactory() {
       },
       /**
        * #getter
+       * `svEventFilter` when it names an event the dropdown offers; any other
+       * narrows nothing
+       */
+      get effectiveSvEventFilter() {
+        const { svEventFilter } = self
+        return self.svEvents.some(e => e.label === svEventFilter)
+          ? svEventFilter
+          : undefined
+      },
+      /**
+       * #getter
        * the SV classes in the whole sheet, which the dropdown offers
        */
       get svTypeOptions() {
@@ -556,9 +567,9 @@ export default function stateModelFactory() {
                   label: 'Filter by event',
                   multiple: false,
                   selected:
-                    self.svEventFilter === undefined
+                    this.effectiveSvEventFilter === undefined
                       ? []
-                      : [self.svEventFilter],
+                      : [this.effectiveSvEventFilter],
                   options: self.svEvents.map(e => ({
                     key: e.label,
                     label: `${e.label} (${e.count} records; ${e.refNames.join(', ')})`,
