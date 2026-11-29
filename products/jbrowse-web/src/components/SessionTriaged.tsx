@@ -19,20 +19,23 @@ const SessionTriaged = observer(function SessionTriaged({
     <PluginWarningDialog
       kind={origin}
       reason={reason}
+      storeUnreachable={
+        sessionTriaged.origin !== 'config' && sessionTriaged.storeUnreachable
+      }
       onConfirm={async remember => {
         if (remember) {
           rememberPlugins(reason)
         }
-        await (sessionTriaged.origin === 'session'
-          ? loader.acceptTriagedSession(sessionTriaged.snap)
-          : loader.applyTriagedConfig(sessionTriaged.snap))
+        await (sessionTriaged.origin === 'config'
+          ? loader.applyTriagedConfig(sessionTriaged.snap)
+          : loader.acceptTriagedSession(sessionTriaged.snap))
       }}
       onCancel={async () => {
-        if (sessionTriaged.origin === 'session') {
-          await loader.declineTriagedSession(sessionTriaged.snap, reason)
-        } else {
+        if (sessionTriaged.origin === 'config') {
           // factoryReset() navigates the page away, so there's nothing to clear
           factoryReset()
+        } else {
+          await loader.declineTriagedSession(sessionTriaged.snap, reason)
         }
       }}
     />

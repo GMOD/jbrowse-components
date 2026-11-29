@@ -168,10 +168,13 @@ const SessionLoader = types
     sessionSource: types.frozen<SessionSource | undefined>(undefined),
     /**
      * #property
-     * every plugin the app this loader replaces had loaded; a session entry at
-     * one of their urls restores without the trust gate
+     * every plugin the app this loader replaces had loaded, set only on a
+     * plugin reload; a session entry at one of their urls restores without the
+     * trust gate
      */
-    previouslyLoadedPlugins: types.frozen<PluginDefinition[]>([]),
+    previouslyLoadedPlugins: types.frozen<PluginDefinition[] | undefined>(
+      undefined,
+    ),
   })
   .volatile<{
     sessionTriaged: SessionTriagedInfo | undefined
@@ -564,7 +567,11 @@ const SessionLoader = types
     /**
      * #action
      */
-    async loadSession(snap: SessionSnap, userAcceptedConfirmation?: boolean) {
+    async loadSession(
+      snap: SessionSnap,
+      userAcceptedConfirmation?: boolean,
+      declined: PluginDefinition[] = [],
+    ) {
       try {
         // Two sets are dropped before anything is fetched. The vendored ones,
         // because core already registers what they provide; and the ones the
@@ -582,14 +589,17 @@ const SessionLoader = types
         const sessionPlugins = pluginsNotIn(
           dropVendoredPlugins(snap.sessionPlugins ?? []),
           (self.runtimePlugins ?? []).map(r => r.definition),
-        )
+        ).filter(d => !declined.includes(d))
         const unvetted = sessionPlugins.filter(
-          d => !loadsFromAnyOf(d, self.previouslyLoadedPlugins),
+          d => !loadsFromAnyOf(d, self.previouslyLoadedPlugins ?? []),
         )
-        if (
-          userAcceptedConfirmation ||
-          (await arePluginsTrusted(unvetted).catch(() => false))
-        ) {
+        const trust = userAcceptedConfirmation
+          ? 'trusted'
+          : await arePluginsTrusted(unvetted).then(
+              trusted => (trusted ? 'trusted' : 'untrusted'),
+              () => 'storeUnreachable',
+            )
+        if (trust === 'trusted') {
           const { records, failures } = await loadPluginRecords(sessionPlugins)
           self.addPluginLoadFailures(failures)
           self.setSessionPlugins(
@@ -602,8 +612,10 @@ const SessionLoader = types
         } else {
           self.setSessionTriaged({
             snap,
-            origin: 'session',
+            origin:
+              self.previouslyLoadedPlugins === undefined ? 'session' : 'reload',
             reason: unvetted,
+            storeUnreachable: trust === 'storeUnreachable',
           })
         }
       } catch (e) {
@@ -866,23 +878,18 @@ const SessionLoader = types
     /**
      * #action
      * Declining a link's plugins opens the default session. Declining during a
-     * plugin reload, where the session is the user's own live one, keeps it
-     * and drops only the declined plugins.
+     * plugin reload, where the session is the user's own live one, restores it
+     * whole and leaves the declined plugins unloaded.
      */
     async declineTriagedSession(
       snap: SessionSnap,
       declined: PluginDefinition[],
     ) {
       self.setSessionTriaged(undefined)
-      if (self.sessionSource?.type === 'snapshot') {
-        await self.loadSession({
-          ...snap,
-          sessionPlugins: snap.sessionPlugins?.filter(
-            d => !declined.includes(d),
-          ),
-        })
-      } else {
+      if (self.previouslyLoadedPlugins === undefined) {
         self.setSessionSource({ type: 'default' })
+      } else {
+        await self.loadSession(snap, true, declined)
       }
     },
     /**

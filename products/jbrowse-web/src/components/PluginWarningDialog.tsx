@@ -26,18 +26,30 @@ const text = {
     details:
       'Sessions can load arbitrary javascript files via session plugins. For security purposes, we display this message when sessions contain plugins that are not from our plugin store',
   },
+  reload: {
+    intro: 'This session lists plugins that are not loaded yet:',
+    trust: 'Load them only if you trust where this session came from.',
+    details:
+      'Session plugins run javascript in this page. JBrowse asks before loading one that is not from our plugin store',
+    cancelText: 'Continue without them',
+  },
 }
+
+const storeUnreachableDetails =
+  'The plugin store could not be reached, so JBrowse could not check whether these plugins are listed there'
 
 const PluginWarningDialog = observer(function PluginWarningDialog({
   kind,
   onConfirm,
   onCancel,
   reason,
+  storeUnreachable,
 }: {
-  kind: 'config' | 'session'
+  kind: keyof typeof text
   onConfirm: (remember: boolean) => void
   onCancel: () => void
   reason: PluginDefinition[]
+  storeUnreachable: boolean
 }) {
   const [show, setShow] = useState(false)
   const [remember, setRemember] = useState(true)
@@ -48,6 +60,7 @@ const PluginWarningDialog = observer(function PluginWarningDialog({
       maxWidth="xl"
       title="Warning"
       submitText="Yes, I trust it"
+      cancelText={kind === 'reload' ? text.reload.cancelText : undefined}
       onCancel={() => {
         onCancel()
       }}
@@ -79,7 +92,9 @@ const PluginWarningDialog = observer(function PluginWarningDialog({
         >
           {show ? 'Hide details' : 'Why am I seeing this?'}
         </Button>
-        {show ? <div>{details}</div> : null}
+        {show ? (
+          <div>{storeUnreachable ? storeUnreachableDetails : details}</div>
+        ) : null}
       </Alert>
       <LabeledCheckbox
         checked={remember}

@@ -778,7 +778,7 @@ describe('SessionLoader', () => {
         await settled(next)
 
         expect(next.sessionTriaged).toMatchObject({
-          origin: 'session',
+          origin: 'reload',
           reason: [custom],
         })
         expect(next.sessionPlugins).toBeUndefined()
@@ -807,13 +807,13 @@ describe('SessionLoader', () => {
         await settled(next)
 
         expect(next.sessionTriaged).toMatchObject({
-          origin: 'session',
+          origin: 'reload',
           reason: [evil],
         })
         expect(next.sessionPlugins).toBeUndefined()
       })
 
-      it('keeps the live session, without the declined plugin, when the reload prompt is cancelled', async () => {
+      it('restores the live session whole and leaves the declined plugin unloaded when the reload prompt is cancelled', async () => {
         jest.mocked(checkPlugins).mockResolvedValue(false)
         const loaded = { name: 'Loaded', url: 'https://example.com/loaded.js' }
         const prev = SessionLoader.create({ initialTimestamp: Date.now() })
@@ -823,15 +823,15 @@ describe('SessionLoader', () => {
         const next = reloadWith(prev, [loaded, custom])
         await settled(next)
         const triaged = next.sessionTriaged
-        expect(triaged).toMatchObject({ origin: 'session', reason: [custom] })
-        if (triaged?.origin === 'session') {
+        expect(triaged).toMatchObject({ origin: 'reload', reason: [custom] })
+        if (triaged?.origin === 'reload') {
           await next.declineTriagedSession(triaged.snap, triaged.reason)
         }
 
         expect(next.sessionTriaged).toBeUndefined()
         expect(next.sessionSource).toMatchObject({
           type: 'snapshot',
-          snapshot: { id: 'restored-id', sessionPlugins: [loaded] },
+          snapshot: { id: 'restored-id', sessionPlugins: [loaded, custom] },
         })
         expect(jest.mocked(loadPluginRecords).mock.calls.at(-1)?.[0]).toEqual([
           loaded,
@@ -858,8 +858,9 @@ describe('SessionLoader', () => {
         await settled(next)
 
         expect(next.sessionTriaged).toMatchObject({
-          origin: 'session',
+          origin: 'reload',
           reason: [custom],
+          storeUnreachable: true,
         })
         expect(next.sessionSource).toMatchObject({ type: 'snapshot' })
       })

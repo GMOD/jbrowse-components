@@ -1,6 +1,10 @@
 import { lazy } from 'react'
 
-import { pluginLabel, samePlugin } from '@jbrowse/core/pluginDefinitions'
+import {
+  holdsPlugin,
+  pluginLabel,
+  samePlugin,
+} from '@jbrowse/core/pluginDefinitions'
 import { ErrorMessage, LoadingEllipses } from '@jbrowse/core/ui'
 import ClearableSearchField from '@jbrowse/core/ui/ClearableSearchField'
 import {
@@ -119,9 +123,12 @@ const PluginStoreWidget = observer(function PluginStoreWidget({
                 {
                   onClose,
                   onAdd: (definition: PluginDefinition) => {
+                    const config = editableConfig(session)
                     const installed =
-                      pluginManager.runtimePluginDefinitions.some(d =>
-                        samePlugin(d, definition),
+                      pluginManager.runtimePluginDefinitions.some(
+                        d =>
+                          samePlugin(d, definition) &&
+                          config.plugins.some(p => holdsPlugin(p, d)),
                       )
                     if (installed) {
                       session.notify(
@@ -129,7 +136,7 @@ const PluginStoreWidget = observer(function PluginStoreWidget({
                         'error',
                       )
                     } else {
-                      editableConfig(session).addPlugin(definition)
+                      config.addPlugin(definition)
                     }
                     return !installed
                   },

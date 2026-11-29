@@ -521,6 +521,46 @@ test('plugin store admin - re-adding an ESM plugin the config holds is refused',
   expect(getSnapshot(getParent(session)).jbrowse.plugins).toEqual([definition])
 })
 
+test('plugin store admin - a plugin only the session holds can be added to the config', async () => {
+  const user = userEvent.setup()
+  const definition = {
+    name: 'CustomTrack',
+    url: 'https://example.com/custom-track.umd.js',
+  }
+  class CustomTrackPlugin extends Plugin {
+    name = 'CustomTrackPlugin'
+  }
+  const session = createTestSession({
+    adminMode: true,
+    sessionSnapshot: { sessionPlugins: [definition] },
+    runtimePlugins: [
+      { plugin: new CustomTrackPlugin(), definition, home: 'session' },
+    ],
+  })
+  const model = session.addWidget(
+    'PluginStoreWidget',
+    'pluginStoreWidget',
+  ) as PluginStoreModel
+  // @ts-expect-error
+  getRoot(session).setReloadPluginManagerCallback(() => {})
+  const { findByText, findByLabelText } = render(
+    <ThemeProvider theme={createJBrowseTheme()}>
+      <DialogQueue session={session} />
+      <PluginStoreWidget model={model} />
+    </ThemeProvider>,
+  )
+  await user.click(await findByText('Add custom plugin'))
+  await user.type(await findByLabelText('Plugin URL'), definition.url)
+  await user.type(await findByLabelText('Plugin name'), 'CustomTrack')
+  await user.click(await findByText('Submit'))
+
+  await waitFor(() => {
+    expect(getSnapshot(getParent(session)).jbrowse.plugins).toEqual([
+      { name: 'CustomTrack', umdUrl: definition.url },
+    ])
+  })
+})
+
 test('offers an update when the store name differs from the plugin class name', async () => {
   const user = userEvent.setup()
   // installed at v1; the runtime plugin registers under its Plugin *class* name
