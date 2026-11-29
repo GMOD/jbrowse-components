@@ -104,15 +104,19 @@ async function openPage(
   // a window each: a tab behind another stops painting, and a batch has
   // several pages open
   const page = await browser.newPage({ type: 'window' })
+  const contextLosses: string[] = []
   try {
     await page.setViewport(viewport)
+    page.on('console', msg => {
+      const text = msg.text()
+      if (text.includes('context LOST')) {
+        contextLosses.push(text)
+      }
+      if (onConsole && !isBrowserConsoleNoise(text)) {
+        onConsole(text)
+      }
+    })
     if (onConsole) {
-      page.on('console', msg => {
-        const text = msg.text()
-        if (!isBrowserConsoleNoise(text)) {
-          onConsole(text)
-        }
-      })
       page.on('pageerror', error => {
         onConsole(`uncaught ${error instanceof Error ? error.stack : error}`)
       })
@@ -141,7 +145,7 @@ async function openPage(
       )
     }
     const report = await waitForJBrowseReady(page, ready)
-    return { page, url, ...report }
+    return { page, url, report, contextLosses }
   } catch (error) {
     await page.close().catch(() => {})
     throw error
@@ -160,7 +164,17 @@ export async function openJBrowse(
   const prepared = await prepareOpen(options)
   const browser = await launchBrowser(options)
   try {
-    return { browser, ...(await openPage(browser, prepared)) }
+    const { page, url, report, contextLosses } = await openPage(
+      browser,
+      prepared,
+    )
+    return {
+      browser,
+      page,
+      url,
+      ...report,
+      notices: [...report.notices, ...contextLosses],
+    }
   } catch (error) {
     await browser.close().catch(() => {})
     throw error
@@ -209,8 +223,7 @@ function assertCapturable({ out, annotations }: CaptureOptions) {
 }
 
 async function shoot(
-  page: Page,
-  opened: ReadyReport,
+  { page, report: opened, contextLosses }: Awaited<ReturnType<typeof openPage>>,
   { out, fullPage = false, annotations, ...openOptions }: CaptureOptions,
 ) {
   let report = opened
@@ -228,7 +241,12 @@ async function shoot(
   }
   const session = await page.evaluate(sessionSummaryInPage)
   const image = await page.screenshot({ path: out })
-  return { image, session, ...report }
+  return {
+    image,
+    session,
+    ...report,
+    notices: [...report.notices, ...contextLosses],
+  }
 }
 
 /**
@@ -239,9 +257,11 @@ export async function captureJBrowse(
   options: CaptureOptions = {},
 ): Promise<CaptureResult> {
   assertCapturable(options)
-  const { browser, page, url, ...opened } = await openJBrowse(options)
+  const prepared = await prepareOpen(options)
+  const browser = await launchBrowser(options)
   try {
-    return { url, ...(await shoot(page, opened, options)) }
+    const opened = await openPage(browser, prepared)
+    return { url: opened.url, ...(await shoot(opened, options)) }
   } finally {
     await browser.close().catch(() => {})
   }
@@ -292,17 +312,13 @@ export async function captureBatch(
       let page: Page | undefined
       try {
         const prepared = await prepareOpen(capture)
-        const {
-          page: opened,
-          url,
-          ...report
-        } = await openPage(await liveBrowser(), prepared)
-        page = opened
+        const opened = await openPage(await liveBrowser(), prepared)
+        page = opened.page
         result = {
           ok: true,
           out: capture.out,
-          url,
-          ...(await shoot(page, report, capture)),
+          url: opened.url,
+          ...(await shoot(opened, capture)),
           ms: performance.now() - start,
         }
       } catch (error) {

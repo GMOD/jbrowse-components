@@ -29,8 +29,9 @@ export interface ReadyReport {
   unsettled: string[]
   /**
    * The warning toasts on screen, such as a location search that matched
-   * nothing or a track setting its display lacks. Not a failure, but the
-   * image shows them over the view.
+   * nothing or a track setting its display lacks, which the image shows over
+   * the view. A capture adds each WebGL context loss the page logged, up to
+   * the screenshot. Not a failure.
    */
   notices: string[]
 }

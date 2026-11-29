@@ -20,14 +20,21 @@ jest.mock('./ready.ts', () => ({
 function fakeBrowser({
   dieOn,
   summary,
-}: { dieOn?: string; summary?: object } = {}) {
+  loggedAtScreenshot = [],
+}: { dieOn?: string; summary?: object; loggedAtScreenshot?: string[] } = {}) {
   const browser = {
     connected: true,
     pagesOpen: 0,
     close: jest.fn(() => Promise.resolve()),
     newPage: jest.fn(() => {
       browser.pagesOpen++
+      const consoleListeners: ((msg: { text: () => string }) => void)[] = []
       return Promise.resolve({
+        on: (event: string, listener: (typeof consoleListeners)[number]) => {
+          if (event === 'console') {
+            consoleListeners.push(listener)
+          }
+        },
         setViewport: () => Promise.resolve(),
         viewport: () => undefined,
         goto: (url: string) => {
@@ -42,7 +49,14 @@ function fakeBrowser({
           })
         },
         evaluate: () => Promise.resolve(summary),
-        screenshot: () => Promise.resolve(new Uint8Array()),
+        screenshot: () => {
+          for (const text of loggedAtScreenshot) {
+            for (const listener of consoleListeners) {
+              listener({ text: () => text })
+            }
+          }
+          return Promise.resolve(new Uint8Array())
+        },
         close: () => {
           browser.pagesOpen--
           return Promise.resolve()
@@ -90,4 +104,15 @@ test('each result carries the session as jb.sessionSummary() described it', asyn
   const [result] = await captureBatch(captures.slice(0, 1))
   expect(result).toMatchObject({ ok: true, session: summary })
   expect(result).not.toHaveProperty('page')
+})
+
+test('a WebGL context loss the page logs up to the screenshot is a notice, without --verbose', async () => {
+  const lost = '[WebGL2Hal #1] context LOST'
+  launch
+    .mockReset()
+    .mockResolvedValue(
+      fakeBrowser({ loggedAtScreenshot: [lost, 'unrelated line'] }),
+    )
+  const [result] = await captureBatch(captures.slice(0, 1))
+  expect(result).toMatchObject({ ok: true, notices: [lost] })
 })
