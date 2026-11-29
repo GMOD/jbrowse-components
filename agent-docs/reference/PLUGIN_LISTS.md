@@ -52,7 +52,8 @@ the gate for the same reason.
 
 ## The crash marker: one state machine, two markers
 
-Four rules, each a Desktop bug first, holding in both products:
+Both products run one copy, `createPluginCrashMarker` (`app-core/src/pluginCrashMarker.ts`),
+given only the marker's key. Four rules, each a Desktop bug first, live inside it:
 
 1. **Arm after the read.** Arming unconditionally told a user with no global plugins,
    after any unrelated crash, that global plugins had failed.
