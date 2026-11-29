@@ -23,9 +23,11 @@ stability policy; RFC-001 deferred one.
   the only lever that keeps a subpath with no in-repo importer.
 - **The accumulating extension points fail quietest.** `addToExtensionPoint`
   excludes them in its type, so a rebuilt plugin gets a compile error naming
-  `contributeToExtensionPoint`. A prebuilt bundle carries no types: the old
-  callback returns its own single-element array in place of everyone else's
-  entries. Nothing throws, and the plugins that lose entries are the other ones.
+  `contributeToExtensionPoint`. A prebuilt bundle carries no types, and its
+  callback joins the same fold as in v4: v4's documented
+  `(items, props) => [...items, mine]` still works, and a callback returning
+  `[mine]` or a bare entry drops the entries registered before it, as it did in
+  v4. Nothing throws, and the plugins that lose entries are the other ones.
 
 **The served set is four packages' exports maps, less three kinds of subpath.**
 `scripts/generateReExports.ts` serves core, display-kit, display-ui and
@@ -168,13 +170,16 @@ can prove an external plugin does not use it. By leverage:
    a plugin built on one beta runs on later hosts (ARG, beta.4 on beta.18), so
    a gate would warn on or refuse plugins that work. Core's
    `ReExports/hostShim` esbuild plugin checks names instead. A build fails on
-   a name the installed `@jbrowse/core` does not serve, and the bundle throws
-   naming the export when an older host lacks one. Graphgenomeviewer, ARG,
+   a name the installed `@jbrowse/core` does not serve, and on an older host
+   that lacks an export the bundle throws naming it when the export is called,
+   constructed or rendered; a property read off a missing value export is
+   `undefined`. Graphgenomeviewer, ARG,
    msaview, protein3d and tandem-repeat build through it with a floor check.
-   Ten store plugins and both plugin templates still build against v4 core for
-   v4.3.0 hosts, each with its own copy of `host-compat-probe.mjs`; `hostShim`
-   needs a v5 core installed, so they move at 5.0.0 stable, with one generic
-   probe in the templates.
+   Both plugin templates still build against v4 core for v4.3.0 hosts and
+   carry no `host-compat-probe.mjs`; `hostShim` needs a v5 core installed, so
+   they move at 5.0.0 stable, with one generic probe in the templates. In the
+   jb2plugins checkouts, BLAT, graphgenomeviewer, Hubs, msaview, protein3d,
+   tandem-repeat and ucsc-api each keep a copy of the probe.
 3. **Instrument deprecations with a warning getter.** Not built, and only worth
    it to accelerate a removal, since telemetry sees only observed deployments.
 4. **Make the blessed extension points good enough that nobody reaches into
