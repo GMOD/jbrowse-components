@@ -40,7 +40,8 @@ const SamTagField = types.refinement(
  * LR), a SAM tag (`tags.HP`, spelt as `encoding.color` and `facet` spell one), or the
  * `insertion`, `softclip` or `hardclip` there, or up to `within` bases either
  * side; the reads not over it lay out by position. On another chromosome a
- * column sort orders by position.
+ * column sort orders by position. Under every order the secondary alignments
+ * (FLAG `0x100`) take the rows below the other reads, in that same order.
  *
  * #example
  * ```js
