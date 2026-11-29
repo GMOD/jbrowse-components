@@ -86,9 +86,11 @@ why blue is forward".
   gets `undefined`.
 - Panning or opening a second region no longer flips a segment between forward
   and reverse, since nothing about it depends on the other chains on screen. A
-  segment whose partner record is not loaded still paints the field's own color
-  until it is: a chain counts as split from the supplementary records fetched,
-  not from the SA tag.
+  chain counts as split from a supplementary record or a non-empty SA tag on
+  any of its records loaded, so a segment paints its split color whether or not
+  its partner records are loaded. A paired mate's junction kind reads its
+  primary's and supplementaries' strands off the SA tags too, taking a
+  supplementary's first entry as its primary, as the SAM convention puts it.
 
 ## Rejected
 

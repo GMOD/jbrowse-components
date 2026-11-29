@@ -45,10 +45,12 @@ the display read it and must not recompute on the toggle.
 ## A split segment paints its own strand
 
 `readChainHasSupp` is a **bitfield, not an enum** — `CHAIN_SUPP_PRESENT`
-answers a chain-level question (does this molecule carry a supplementary
-segment), `CHAIN_SPLIT_*` a per-mate one (how did this mate leave its own
-primary), and the two are independent. Read them through `chainHasSupp` /
-`chainSplitKind`, never by comparing the byte.
+answers a chain-level question (is this molecule split), `CHAIN_SPLIT_*` a
+per-mate one (how did this mate leave its own primary), and the two are
+independent. Read them through `chainHasSupp` / `chainSplitKind`, never by
+comparing the byte. Both come from the SA tags as well as the supplementary
+records loaded, so a segment's color does not wait on its partners being
+fetched; a supplementary's first SA entry is taken as its primary.
 
 Under a color field whose `colorFieldDefs.ts` entry sets `orientation`, which
 today is `insertSizeAndOrientation` alone, chain mode adds levels to the field:
