@@ -72,6 +72,24 @@ the frame, a frame from the SA tag's aligned lengths).
 [ALIGNMENTS_COLOR_PARITY.md](ALIGNMENTS_COLOR_PARITY.md) covers the color
 vocabularies.
 
+## The linked view derives its fill
+
+`colorSetting` is `encoding.color` as the unit paints it
+(`unitColorSetting`): under `unit: 'chain'`, a fill no field paints, plain or
+a constant, with no `pileup.bases` layer drawn, paints by
+`insertSizeAndOrientation`
+([ADR-292](../architecture-decision-records/adr-292-the-linked-view-paints-a-plain-fill-by-insert-size-and-orientation.md)).
+`writtenColor` is the channel as written, and every color write builds from
+it.
+
+- **Read the painted color through `colorSetting`, `colorEncoding` or
+  `colorField`**, never `configuration.encoding.color`: the bake, the key,
+  Color by's ticks and the tables host (which composes `configSlotViews`) all
+  do. `configProblems` reads the slot as written, which is right for a
+  problem with what the config says.
+- **`setUnit` writes no color on entering.** Leaving drops a written
+  `insertSizeAndOrientation`, which a session saved by the old toggle carries.
+
 ## A lane, not a group key
 
 **`buildLanes` (lanes.ts) is where a group key becomes data** — the raw map, the

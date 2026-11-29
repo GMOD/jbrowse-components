@@ -2,9 +2,9 @@
 name: linked-view-foldbacks
 description:
   "Long-read SVs drawn straight from a BAM: band names, own-strand colours,
-  split-from-SA-tag colour, the count-label layout and two rows for a foldback
-  are landed and their figures republished; a fold in grey reads and three
-  wider fixes wait on spikes and a call."
+  split-from-SA-tag colour, the count-label layout, two rows for a foldback and
+  the linked view's derived colour are landed; three wider fixes wait on spikes
+  and a call."
 ---
 
 # Long-read SVs in the alignments track
@@ -43,6 +43,10 @@ users to really intuitively understand our visuals".
   the display's at 68 elbows (flipped regions, seams, a three-piece molecule, a
   mate link across a fold's rows) and found them the same. Its probes are in
   `round4/rows-final/`.
+- **The linked view paints a plain fill by insert size and orientation**
+  (ADR-292), so a config writing `unit: chain` alone colours a fold's two rows
+  by strand; the specs that wrote the colour beside the unit for that reason
+  dropped it. Round 6's reviews are in `round6-review/`.
 
 ## Decided, nothing to build
 
@@ -90,15 +94,6 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
 
 ## Worth fixing
 
-- **A fold in grey reads does not read as a fold.** A config writing
-  `unit: chain` leaves the reads grey, since only the menu action sets the
-  colour field. With the yellow overlap tint gone, a fold's two grey rows look
-  like two reads: `cancer_sv/derivative_synteny`'s "reads cross twice" callout
-  pointed at a plain grey block until its spec set
-  `encoding.color: 'insertSizeAndOrientation'`, which paints the arms light red
-  and blue (before and after in `round5-figures/view/`). Having `unit: chain`
-  default its colour the way the menu does would fix every config-built linked
-  view; that is a default change, so it wants a spike across the panel first.
 - **A count under a band chip.** At `circrna/zkscan1_backsplice` the count of an
   arc whose apex is off screen to the left sits under the "Aggregate arcs" chip.
   The count layout keeps off the divider between regions and could keep off the
@@ -176,8 +171,6 @@ these stay until someone clears them by hand.
   pointed there shoots the wrong build. Both scripts refuse a busy port and
   check `build-info.json`'s commit.
 - **`npx serve` outlives its parent on ada**; kill by port after a shoot.
-- A linked-view spec sets `encoding.color: 'insertSizeAndOrientation'` (see
-  Worth fixing for why).
 - Arrowheads are legible at `pileup: { mark: { height: 14 } }` and dpr 2;
   `filter: [{ field: 'split', equal: true }]` keeps the split reads only.
 - The kero server sends no Content-Length, so `samtools` cannot seek in that

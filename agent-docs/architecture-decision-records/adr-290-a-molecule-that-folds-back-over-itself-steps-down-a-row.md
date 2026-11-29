@@ -112,6 +112,10 @@ between two rows of one stacked molecule is an elbow.
 - A fold-back reads as two arms joined by an elbow, and STK11's III-IV repeat
   draws twice, on two rows: the two forward pieces share the top one. Two of
   three tandem duplications sampled are pixel-identical to the one-row picture.
+- In grey reads a fold's two rows read as two unrelated reads. Amended by
+  [ADR-292](adr-292-the-linked-view-paints-a-plain-fill-by-insert-size-and-orientation.md):
+  the linked view paints a plain fill by insert size and orientation, so the
+  arms take their strands' colors however the unit was written.
 - A many-pass read (a hairpin read through again and again) takes two rows,
   each strand's passes under the overlap bar on its own row.
 - A fold adds a row across the molecule's whole extent, so an ultra-long read
