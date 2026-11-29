@@ -16,6 +16,7 @@ import {
   JUNCTION_APEX_CLEARANCE_PX,
   junctionLabelSpanPx,
 } from '../../features/junctions/computeOverlay.ts'
+import { junctionClass } from '../../features/junctions/junctionClass.ts'
 import { layOutJunctionCounts } from '../../features/junctions/labelLayout.ts'
 import { sectionRenderState } from './rendererTypes.ts'
 
@@ -210,7 +211,7 @@ export function junctionLabels(
                 x: apex.x,
                 y: apex.y,
                 count,
-                kind,
+                junctionClass: junctionClass(kind),
                 color: junctionColor(junction, state.colors),
               })
             }
@@ -219,5 +220,5 @@ export function junctionLabels(
       }
     }
   })
-  return layOutJunctionCounts(labels, state.canvasWidth)
+  return layOutJunctionCounts(labels, state.canvasWidth, state.linkRegions)
 }

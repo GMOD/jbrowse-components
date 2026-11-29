@@ -2,15 +2,15 @@ import { measureText } from '@jbrowse/core/util'
 
 import { JUNCTION_LABEL_FONT_SIZE } from './computeOverlay.ts'
 
-import type { JunctionKind } from './junctionClass.ts'
+import type { JunctionClass } from './junctionClass.ts'
 
-/** A count label where its arc puts it, with that arc's kind and packed ABGR color. */
+/** A count label where its arc puts it, with that arc's class and packed ABGR color. */
 export interface JunctionCountAnchor {
   key: string
   x: number
   y: number
   count: number
-  kind: JunctionKind
+  junctionClass: JunctionClass
   color: number
 }
 
@@ -108,7 +108,7 @@ function pushLeft(labels: Label[], xs: number[], i: number, ceiling: number) {
   xs[i] = clearOf(labels, xs, i, 1, Math.min(xs[i]!, ceiling))
 }
 
-function settled(labels: Label[], packed: number[], canvasWidth: number): Run {
+function settled(labels: Label[], packed: number[], span: Span): Run {
   let centring = 0
   for (let i = 0; i < labels.length; i++) {
     centring += labels[i]!.anchor.x - packed[i]!
@@ -121,14 +121,14 @@ function settled(labels: Label[], packed: number[], canvasWidth: number): Run {
     left = Math.min(left, xs[i]! - labels[i]!.width / 2)
     right = Math.max(right, xs[i]! + labels[i]!.width / 2)
   }
-  if (left < 0 || right > canvasWidth) {
+  if (left < span.left || right > span.right) {
     for (let i = labels.length - 1; i >= 0; i--) {
-      pushLeft(labels, xs, i, canvasWidth - labels[i]!.width / 2)
+      pushLeft(labels, xs, i, span.right - labels[i]!.width / 2)
     }
     left = Infinity
     right = -Infinity
     for (let i = 0; i < labels.length; i++) {
-      pushRight(labels, xs, i, labels[i]!.width / 2)
+      pushRight(labels, xs, i, span.left + labels[i]!.width / 2)
       left = Math.min(left, xs[i]! - labels[i]!.width / 2)
       right = Math.max(right, xs[i]! + labels[i]!.width / 2)
     }
@@ -140,24 +140,28 @@ function byAnchorX(a: Label, b: Label) {
   return a.anchor.x - b.anchor.x || a.anchor.y - b.anchor.y
 }
 
-function merged(a: Run, b: Run, canvasWidth: number) {
+function merged(a: Run, b: Run, span: Span) {
   const labels = [...a.labels, ...b.labels].sort(byAnchorX)
   const packed = labels.map(label => label.anchor.x)
   for (let i = 0; i < labels.length; i++) {
     pushRight(labels, packed, i, -Infinity)
   }
-  return settled(labels, packed, canvasWidth)
+  return settled(labels, packed, span)
 }
 
-function appended(run: Run, label: Label, canvasWidth: number) {
+function appended(run: Run, label: Label, span: Span) {
   const labels = [...run.labels, label]
   const packed = [...run.packed, label.anchor.x]
   pushRight(labels, packed, labels.length - 1, -Infinity)
-  return settled(labels, packed, canvasWidth)
+  return settled(labels, packed, span)
 }
 
-function lone(label: Label): Run {
-  const { x } = label.anchor
+function lone(label: Label, walls: Span): Run {
+  const half = label.width / 2
+  const x = Math.min(
+    Math.max(label.anchor.x, walls.left + half),
+    walls.right - half,
+  )
   return {
     labels: [label],
     packed: [x],
@@ -176,7 +180,7 @@ function withoutHiddenTwins(labels: Label[]) {
       !kept.some(
         k =>
           k.anchor.color === label.anchor.color &&
-          k.anchor.kind === label.anchor.kind &&
+          k.anchor.junctionClass === label.anchor.junctionClass &&
           overprints(k, k.anchor.x, label, label.anchor.x),
       )
     ) {
@@ -186,48 +190,105 @@ function withoutHiddenTwins(labels: Label[]) {
   return kept.sort(byAnchorX)
 }
 
+/** A stretch of canvas, in px. */
+interface Span {
+  left: number
+  right: number
+}
+
+// Each displayed region's stretch of the canvas, a label keeping to its own: a
+// region edge inside the canvas has the divider between regions drawn over it.
+function spansOf(
+  canvasWidth: number,
+  regions: readonly { leftPx?: number; rightPx?: number }[],
+) {
+  const spans = regions.flatMap(({ leftPx, rightPx }) =>
+    leftPx !== undefined &&
+    rightPx !== undefined &&
+    rightPx > 0 &&
+    leftPx < canvasWidth
+      ? [{ left: Math.max(0, leftPx), right: Math.min(canvasWidth, rightPx) }]
+      : [],
+  )
+  return spans.length > 0 ? spans : [{ left: 0, right: canvasWidth }]
+}
+
+function distanceTo(span: Span, x: number) {
+  return Math.max(span.left - x, x - span.right, 0)
+}
+
+function layOutSpan(labels: Label[], span: Span, canvasWidth: number): Run[] {
+  const walls = {
+    left: span.left > 0 ? span.left : -Infinity,
+    right: span.right < canvasWidth ? span.right : Infinity,
+  }
+  let runs: Run[] = []
+  for (const label of labels) {
+    const single = lone(label, walls)
+    let hit = runs.find(r => runsOverprint(r, single))
+    let run = hit ? appended(hit, label, span) : single
+    while (hit) {
+      const absorbed = hit
+      runs = runs.filter(r => r !== absorbed)
+      hit = runs.find(r => runsOverprint(r, run))
+      if (hit) {
+        run = merged(hit, run, span)
+      }
+    }
+    runs.push(run)
+  }
+  return runs
+}
+
 /**
  * Separates count labels that would overprint, and nothing else. A lighter
- * count overprinting a heavier one of its arc's color and kind is dropped, its
- * arc lying under that one. Going left to right by anchor, a label that
- * overprints a placed run of labels joins it: each label of the run in anchor
- * order is pushed right just clear of the ones before it on its level, the
- * run is shifted back to centre on where its labels wanted to be and pulled
- * in from the canvas edges just as far as they need, and it is checked again
- * against the runs already placed, taking in any it now overprints. A label
- * that overprints nothing stands at its anchor, and the labels come back in
- * the order given.
+ * count overprinting a heavier one of its arc's color and class is dropped, its
+ * arc lying under that one. Each label keeps to the displayed region its
+ * anchor lies in, off the divider at a region edge inside the canvas. Going
+ * left to right by anchor, a label that overprints a placed run of labels
+ * joins it: each label of the run in anchor order is pushed right just clear
+ * of the ones before it on its level, the run is shifted back to centre on
+ * where its labels wanted to be and pulled in from the region's edges just as
+ * far as they need, and it is checked again against the runs already placed,
+ * taking in any it now overprints. A label that overprints nothing and
+ * straddles no divider stands at its anchor, and the labels come back in the
+ * order given.
  */
 export function layOutJunctionCounts(
   anchors: readonly JunctionCountAnchor[],
   canvasWidth: number,
+  regions: readonly { leftPx?: number; rightPx?: number }[] = [],
 ): PlacedJunctionCount[] {
-  let runs: Run[] = []
+  const spans = spansOf(canvasWidth, regions)
+  const bySpan = spans.map((): Label[] => [])
   for (const label of withoutHiddenTwins(
     anchors.map(anchor => ({
       anchor,
       width: measureText(anchor.count, JUNCTION_LABEL_FONT_SIZE),
     })),
   )) {
-    const single = lone(label)
-    let hit = runs.find(r => runsOverprint(r, single))
-    let run = hit ? appended(hit, label, canvasWidth) : single
-    while (hit) {
-      const absorbed = hit
-      runs = runs.filter(r => r !== absorbed)
-      hit = runs.find(r => runsOverprint(r, run))
-      if (hit) {
-        run = merged(hit, run, canvasWidth)
+    let nearest = 0
+    spans.forEach((span, i) => {
+      if (
+        distanceTo(span, label.anchor.x) <
+        distanceTo(spans[nearest]!, label.anchor.x)
+      ) {
+        nearest = i
       }
-    }
-    runs.push(run)
+    })
+    bySpan[nearest]!.push(label)
   }
   const placed = new Map<JunctionCountAnchor, { x: number; moved: boolean }>()
-  for (const run of runs) {
-    run.labels.forEach((label, i) => {
-      placed.set(label.anchor, { x: run.xs[i]!, moved: run.labels.length > 1 })
-    })
-  }
+  spans.forEach((span, i) => {
+    for (const run of layOutSpan(bySpan[i]!, span, canvasWidth)) {
+      run.labels.forEach((label, j) => {
+        placed.set(label.anchor, {
+          x: run.xs[j]!,
+          moved: run.labels.length > 1,
+        })
+      })
+    }
+  })
   return anchors.flatMap(anchor => {
     const spot = placed.get(anchor)
     const { key, y, count, color } = anchor

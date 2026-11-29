@@ -12,7 +12,7 @@ import { splitClassOf } from './junctionClass.ts'
 import { junctionKey } from './junctions.ts'
 import { layOutJunctionCounts } from './labelLayout.ts'
 
-import type { JunctionKind } from './junctionClass.ts'
+import type { JunctionClass, JunctionKind } from './junctionClass.ts'
 import type { JunctionCountAnchor, PlacedJunctionCount } from './labelLayout.ts'
 
 const GREEN = normalizedRgbToABGR(0, 0.6, 0)
@@ -53,9 +53,9 @@ function label(
   count: number,
   color = BLUE,
   y = 40,
-  kind: JunctionKind = 'splitForward',
+  junctionClass: JunctionClass = 'deletion',
 ): JunctionCountAnchor {
-  return { key, x, y, count, kind, color }
+  return { key, x, y, count, junctionClass, color }
 }
 
 function unmoved(anchors: readonly JunctionCountAnchor[]) {
@@ -123,10 +123,10 @@ test('two neighbouring runs, heaviest at 100 and at 135, that collide once set o
     [
       label('a1', 95, 120, BLUE),
       label('a2', 100, 543, GREEN),
-      label('a3', 105, 210, BLUE, 40, 'splitBack'),
+      label('a3', 105, 210, BLUE, 40, 'duplication'),
       label('b1', 130, 130, BLUE),
       label('b2', 135, 654, GREEN),
-      label('b3', 140, 140, BLUE, 40, 'splitBack'),
+      label('b3', 140, 140, BLUE, 40, 'duplication'),
     ],
     CANVAS,
   )
@@ -137,18 +137,18 @@ test('two neighbouring runs, heaviest at 100 and at 135, that collide once set o
 })
 
 test('a run that grows back over the run before it takes that run in', () => {
-  const kinds: JunctionKind[] = [
-    'splitForward',
-    'splitBack',
-    'splitInvLL',
-    'splitInvRR',
+  const classes: JunctionClass[] = [
+    'deletion',
+    'duplication',
+    'inversion',
+    'splice',
   ]
   const placed = layOutJunctionCounts(
     [
       label('a1', 98, 54, GREEN),
       label('a2', 100, 33, BLUE),
       ...[133, 134, 135, 136].map((x, i) =>
-        label(`b${i}`, x, 980 - i, BLUE, 40, kinds[i]),
+        label(`b${i}`, x, 980 - i, BLUE, 40, classes[i]),
       ),
     ],
     CANVAS,
@@ -170,13 +170,13 @@ test('a count is never dropped for a label of another color: blue 5 at 993 besid
   expect(overprintingPairs(placed)).toEqual([])
 })
 
-test('a lighter count overprinting a heavier one of its color and kind is dropped, one of another kind is set beside it', () => {
+test('a lighter count overprinting a heavier one of its color and class is dropped, one of another class is set beside it', () => {
   const placed = layOutJunctionCounts(
     [
       label('one', 686, 1),
       label('heavy', 686, 48),
       label('three', 690, 3),
-      label('back', 688, 2, BLUE, 40, 'splitBack'),
+      label('back', 688, 2, BLUE, 40, 'duplication'),
     ],
     CANVAS,
   )
@@ -202,6 +202,41 @@ test('a run at the right edge stays on the canvas', () => {
   expect(overprintingPairs(placed)).toEqual([])
 })
 
+const TWO_REGIONS = [
+  { leftPx: -500, rightPx: 698 },
+  { leftPx: 702, rightPx: 2000 },
+]
+
+test('HG008-T chr7:361,636: counts either side of the divider between two regions each keep to their own region, off the divider', () => {
+  const placed = layOutJunctionCounts(
+    [label('rr', 697, 33, BLUE), label('ll', 706, 54, GREEN)],
+    CANVAS,
+    TWO_REGIONS,
+  )
+  expect(placed).toEqual([
+    { key: 'rr', x: 698 - width(33) / 2, y: 40, count: 33 },
+    { key: 'll', x: 702 + width(54) / 2, y: 40, count: 54 },
+  ])
+})
+
+test('a run against the divider stays on its side, and a region edge past the canvas is no wall', () => {
+  const placed = layOutJunctionCounts(
+    [
+      label('a', 690, 54, GREEN),
+      label('b', 693, 33),
+      label('c', 696, 20, BLUE, 40, 'duplication'),
+      label('edge', 1, 1234, BLUE, 80),
+    ],
+    CANVAS,
+    TWO_REGIONS,
+  )
+  expect(overprintingPairs(placed)).toEqual([])
+  for (const l of placed.filter(p => p.key !== 'edge')) {
+    expect(l.x + width(l.count) / 2).toBeLessThanOrEqual(698)
+  }
+  expect(xOf(placed, 'edge')).toBe(1)
+})
+
 test('a run pans with the view, and a heavier count entering it keeps the others in anchor order', () => {
   const anchors = [label('a', 500, 33), label('b', 505, 54, GREEN)]
   const before = layOutJunctionCounts(anchors, CANVAS)
@@ -213,7 +248,7 @@ test('a run pans with the view, and a heavier count entering it keeps the others
   expect(panned.map(l => l.mark)).toEqual(before.map(l => l.mark))
 
   const joined = layOutJunctionCounts(
-    [...anchors, label('heavy', 512, 980, BLUE, 40, 'splitInvLL')],
+    [...anchors, label('heavy', 512, 980, BLUE, 40, 'inversion')],
     CANVAS,
   )
   expect(xOf(joined, 'a')).toBeLessThan(xOf(joined, 'b'))
@@ -240,24 +275,22 @@ function junction(
   }
 }
 
-test('COLO829 chr7:126,527,390: two classes leaving one foot for far off screen show both counts apart and marked, a lone arc unchanged', () => {
-  const colors = makeTestPalette({
-    readCategoryColors: { splitSameStrand: [1, 0.5, 0], pairLL: [0, 0.6, 0] },
-  })
+const COLO829_COLORS = makeTestPalette({
+  readCategoryColors: { splitSameStrand: [1, 0.5, 0], pairLL: [0, 0.6, 0] },
+})
+const ORANGE = normalizedRgbToABGR(1, 0.5, 0)
+
+function colo829Labels(junctions: ReturnType<typeof junction>[]) {
   const feeds = buildJunctionsBandFeeds({
-    junctions: [
-      junction(126_458_433, 126_527_386, 'splitInvRR', 32),
-      junction(126_527_390, 144_242_725, 'splitInvLL', 16),
-      junction(126_527_390, 144_308_253, 'splitForward', 19),
-    ],
+    junctions,
     downJunctionKeys: new Set(),
     displayed: [
       { refName: 'chr7', start: 0, end: 160_000_000, displayedRegionIndex: 0 },
     ],
-    colors,
+    colors: COLO829_COLORS,
   })
   const state = makeTestRenderState({
-    colors,
+    colors: COLO829_COLORS,
     canvasWidth: 1385,
     canvasHeight: 600,
     coverage: { height: 45 },
@@ -274,13 +307,29 @@ test('COLO829 chr7:126,527,390: two classes leaving one foot for far off screen 
       },
     ],
   })
-  const labels = junctionLabels(state, [feeds])
+  return junctionLabels(state, [feeds])
+}
+
+test('COLO829 chr7:126,527,390: two classes leaving one foot for far off screen show both counts apart and marked, a lone arc unchanged', () => {
+  const labels = colo829Labels([
+    junction(126_458_433, 126_527_386, 'splitInvRR', 32),
+    junction(126_527_390, 144_242_725, 'splitInvLL', 16),
+    junction(126_527_390, 144_308_253, 'splitForward', 19),
+  ])
   expect(labels.map(l => [l.count, l.mark])).toEqual([
     [16, GREEN],
-    [19, normalizedRgbToABGR(1, 0.5, 0)],
+    [19, ORANGE],
     [32, undefined],
   ])
   expect(overprintingPairs(labels)).toEqual([])
+})
+
+test('a gap deletion under a split-read deletion of the same breakpoints, one color and class, shows only the heavier count', () => {
+  const labels = colo829Labels([
+    junction(126_524_000, 126_529_000, 'splitForward', 32),
+    junction(126_524_000, 126_529_002, 'gapDeletion', 6),
+  ])
+  expect(labels.map(l => [l.count, l.mark])).toEqual([[32, undefined]])
 })
 
 function seededRandom(seed: number) {
@@ -295,7 +344,7 @@ function seededRandom(seed: number) {
 
 function randomAnchors(random: () => number, canvasWidth: number) {
   const colors = [BLUE, GREEN, normalizedRgbToABGR(1, 0.5, 0)]
-  const kinds: JunctionKind[] = ['splitForward', 'splitInvLL', 'splice']
+  const classes: JunctionClass[] = ['deletion', 'inversion', 'splice']
   const n = 2 + Math.floor(random() * 40)
   return Array.from({ length: n }, (_, i) =>
     label(
@@ -304,7 +353,7 @@ function randomAnchors(random: () => number, canvasWidth: number) {
       1 + Math.floor(10 ** (random() * 4)),
       colors[Math.floor(random() * colors.length)],
       5 + random() * 40,
-      kinds[Math.floor(random() * kinds.length)],
+      classes[Math.floor(random() * classes.length)],
     ),
   )
 }
@@ -335,7 +384,7 @@ test('for random anchors no two placed labels overprint, a moved label is on the
             shown.has(a.key) &&
             a.count >= dropped.count &&
             a.color === dropped.color &&
-            a.kind === dropped.kind &&
+            a.junctionClass === dropped.junctionClass &&
             overprint(a, dropped),
         ),
       ).toBe(true)
@@ -360,13 +409,37 @@ test('however crowded, no two placed labels overprint and an unmoved label stand
   }
 })
 
+test('for random anchors over several regions no placed label overprints another or straddles a divider', () => {
+  const random = seededRandom(361636)
+  for (let trial = 0; trial < 300; trial++) {
+    const canvasWidth = 800 + random() * 600
+    const cuts = [0.2 + 0.1 * random(), 0.6 + 0.1 * random()].map(
+      f => f * canvasWidth,
+    )
+    const regions = [
+      { leftPx: -300, rightPx: cuts[0]! - 1 },
+      { leftPx: cuts[0]! + 1, rightPx: cuts[1]! - 1 },
+      { leftPx: cuts[1]! + 1, rightPx: canvasWidth + 300 },
+    ]
+    const anchors = randomAnchors(random, canvasWidth)
+    const placed = layOutJunctionCounts(anchors, canvasWidth, regions)
+    expect(overprintingPairs(placed)).toEqual([])
+    for (const l of placed) {
+      const half = width(l.count) / 2
+      for (const cut of cuts) {
+        expect(l.x + half <= cut - 1 || l.x - half >= cut + 1).toBe(true)
+      }
+    }
+  }
+})
+
 test('within a run a label is pushed clear only of labels on its own level', () => {
   const placed = layOutJunctionCounts(
     [
       label('a', 500, 54, GREEN, 40),
-      label('c', 502, 21, GREEN, 48, 'splitBack'),
+      label('c', 502, 21, GREEN, 48, 'duplication'),
       label('b', 503, 33, BLUE, 40),
-      label('d', 506, 12, BLUE, 56, 'splitBack'),
+      label('d', 506, 12, BLUE, 56, 'duplication'),
     ],
     CANVAS,
   )
