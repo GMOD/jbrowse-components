@@ -1,8 +1,6 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
-import { createRequire } from 'node:module'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 
-import { workspaceFolders } from './releaseWorkspaces.ts'
+import { externalManifest, workspacePackages } from './workspaceImports.ts'
 
 // A peer a dependency asks for must be provided by the package that depends on
 // it, or forwarded as a peer of its own. pnpm resolves it from the workspace
@@ -11,66 +9,15 @@ import { workspaceFolders } from './releaseWorkspaces.ts'
 // consumer of any plugin that did not forward it. A forwarded workspace peer
 // keeps the dependency's range, so none advertises a React it cannot run on.
 
-interface Manifest {
-  name?: string
-  private?: boolean
-  dependencies?: Record<string, string>
-  peerDependencies?: Record<string, string>
-  peerDependenciesMeta?: Record<string, { optional?: boolean }>
-  devDependencies?: Record<string, string>
-}
-
-function readJson(path: string) {
-  return JSON.parse(readFileSync(path, 'utf8')) as Manifest
-}
-
-// Some packages' `exports` hide `./package.json`, so fall back to walking up
-// from the resolved entry point.
-function externalManifest(fromDir: string, name: string) {
-  const req = createRequire(join(fromDir, 'package.json'))
-  try {
-    return readJson(req.resolve(`${name}/package.json`))
-  } catch {
-    let dir = dirname(req.resolve(name))
-    while (dir !== dirname(dir)) {
-      const p = join(dir, 'package.json')
-      if (existsSync(p)) {
-        const m = readJson(p)
-        if (m.name === name) {
-          return m
-        }
-      }
-      dir = dirname(dir)
-    }
-    throw new Error(`no package.json found for ${name} from ${fromDir}`)
-  }
-}
-
 // `__dirname`, not `import.meta.dirname`: jest compiles this to CJS.
 const repoRoot = join(__dirname, '..')
 
-function workspace() {
-  const out = new Map<string, { dir: string; manifest: Manifest }>()
-  for (const r of workspaceFolders(repoRoot)) {
-    const tierDir = join(repoRoot, r)
-    if (!existsSync(tierDir)) {
-      continue
-    }
-    for (const d of readdirSync(tierDir)) {
-      const pkgPath = join(tierDir, d, 'package.json')
-      if (existsSync(pkgPath)) {
-        const manifest = readJson(pkgPath)
-        if (manifest.name) {
-          out.set(manifest.name, { dir: join(tierDir, d), manifest })
-        }
-      }
-    }
-  }
-  return out
-}
-
 test('every peer a dependency asks for is provided or forwarded', () => {
-  const ws = workspace()
+  const ws = new Map(
+    workspacePackages(repoRoot)
+      .filter(p => p.manifest.name)
+      .map(p => [p.manifest.name, p]),
+  )
   const report: string[] = []
   for (const [name, { dir, manifest: m }] of ws) {
     // A private app is the consumer: its devDependencies are installed.

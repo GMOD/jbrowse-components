@@ -1,10 +1,14 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { builtinModules } from 'node:module'
 import { join } from 'node:path'
 
-import ts from 'typescript'
-
-import { workspaceFolders, workspaceManifests } from './releaseWorkspaces.ts'
+import {
+  builtFiles,
+  importsOf,
+  pkgNameOf,
+  sourceFiles,
+  workspacePackages,
+} from './workspaceImports.ts'
 
 // The sibling of workspaceLayering.test.ts, one axis over: that file pins
 // which WORKSPACE packages may depend on which, this one pins that an external
@@ -26,63 +30,6 @@ import { workspaceFolders, workspaceManifests } from './releaseWorkspaces.ts'
 
 const builtins = new Set(builtinModules)
 
-interface Manifest {
-  name?: string
-  private?: boolean
-  dependencies?: Record<string, string>
-  peerDependencies?: Record<string, string>
-  devDependencies?: Record<string, string>
-}
-
-function pkgNameOf(spec: string) {
-  return spec.startsWith('@')
-    ? spec.split('/').slice(0, 2).join('/')
-    : spec.split('/')[0]!
-}
-
-function* walk(dir: string): Generator<string> {
-  for (const e of readdirSync(dir, { withFileTypes: true })) {
-    const p = join(dir, e.name)
-    if (e.isDirectory()) {
-      if (e.name !== 'node_modules') {
-        yield* walk(p)
-      }
-    } else if (/\.(ts|tsx)$/.test(e.name) && !e.name.endsWith('.d.ts')) {
-      yield p
-    }
-  }
-}
-
-function builtFiles(root: string, pkgDir: string) {
-  const buildConfig =
-    ['tsconfig.build.esm.json', 'tsconfig.build.json']
-      .map(name => join(pkgDir, name))
-      .find(existsSync) ?? join(root, 'tsconfig.base.esm.json')
-  return new Set(
-    ts.parseJsonConfigFileContent(
-      { extends: buildConfig },
-      ts.sys,
-      pkgDir,
-      undefined,
-      join(pkgDir, 'tsconfig.declaredDependencies.json'),
-    ).fileNames,
-  )
-}
-
-// Comments first, so a JSDoc line quoting `import('x')` is not an import
-// (display-ui's importGraph.node.ts has exactly that). Crude — a template
-// literal holding comment-like text loses its imports too — but a checker may
-// under-read source; what it may not do is report the quote.
-function stripComments(text: string) {
-  return text.replaceAll(/\/\*[\s\S]*?\*\//g, '').replaceAll(/\/\/.*/g, '')
-}
-
-// The clause between `import` and `from` is spelled out rather than matched
-// as "anything up to from" so a multi-line `{ … }` list is read without letting
-// the match run on through code to some later `from '…'`.
-const importRe =
-  /(?:^|\n)\s*(?:import|export)\s+(type\s+)?(?:[\w$]+\s*,\s*)?(?:\{[^}]*\}|\*(?:\s+as\s+[\w$]+)?|[\w$]+)\s*from\s+['"]([^'"]+)['"]|(?:^|\n)\s*import\s+['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\)/g
-
 interface Violation {
   pkg: string
   file: string
@@ -91,65 +38,41 @@ interface Violation {
   privatePackage: boolean
 }
 
-function readManifest(path: string) {
-  return JSON.parse(readFileSync(path, 'utf8')) as Manifest
-}
-
 function scan(root: string) {
   const violations: Violation[] = []
+  const packages = workspacePackages(root)
   const privatePackages = new Set(
-    workspaceManifests(root)
-      .map(path => readManifest(join(root, path)))
-      .filter(m => m.private)
-      .map(m => m.name),
+    packages.filter(p => p.manifest.private).map(p => p.manifest.name),
   )
-  for (const r of workspaceFolders(root)) {
-    const tierDir = join(root, r)
-    if (!existsSync(tierDir)) {
-      continue
-    }
-    for (const dir of readdirSync(tierDir)) {
-      const pkgPath = join(tierDir, dir, 'package.json')
-      const srcPath = join(tierDir, dir, 'src')
-      if (!existsSync(pkgPath) || !existsSync(srcPath)) {
-        continue
-      }
-      const manifest = readManifest(pkgPath)
-      if (!manifest.name) {
-        continue
-      }
+  for (const { dir, manifest } of packages) {
+    const srcPath = join(dir, 'src')
+    if (manifest.name && existsSync(srcPath)) {
       const runtimeTier = new Set([
         ...Object.keys(manifest.dependencies ?? {}),
         ...Object.keys(manifest.peerDependencies ?? {}),
         manifest.name,
       ])
       const devTier = new Set(Object.keys(manifest.devDependencies ?? {}))
-      const built = builtFiles(root, join(tierDir, dir))
-      for (const file of walk(srcPath)) {
-        if (!built.has(file)) {
-          continue
-        }
-        const text = stripComments(readFileSync(file, 'utf8'))
-        for (const m of text.matchAll(importRe)) {
-          const spec = m[2] ?? m[3] ?? m[4]
-          if (!spec || spec.startsWith('.') || spec.startsWith('node:')) {
-            continue
-          }
-          const name = pkgNameOf(spec)
-          const typeOnly = !!m[1]
-          const privatePackage = !manifest.private && privatePackages.has(name)
-          const declared =
-            runtimeTier.has(name) ||
-            builtins.has(name) ||
-            (typeOnly && devTier.has(name))
-          if (privatePackage || !declared) {
-            violations.push({
-              pkg: manifest.name,
-              file: file.replace(`${root}/`, ''),
-              spec,
-              typeOnly,
-              privatePackage,
-            })
+      const built = builtFiles(root, dir)
+      for (const file of sourceFiles(srcPath)) {
+        if (built.has(file)) {
+          for (const { spec, typeOnly } of importsOf(file)) {
+            const name = pkgNameOf(spec)
+            const privatePackage =
+              !manifest.private && privatePackages.has(name)
+            const declared =
+              runtimeTier.has(name) ||
+              builtins.has(name) ||
+              (typeOnly && devTier.has(name))
+            if (privatePackage || !declared) {
+              violations.push({
+                pkg: manifest.name,
+                file: file.replace(`${root}/`, ''),
+                spec,
+                typeOnly,
+                privatePackage,
+              })
+            }
           }
         }
       }
