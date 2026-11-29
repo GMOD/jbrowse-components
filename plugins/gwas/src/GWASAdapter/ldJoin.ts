@@ -137,12 +137,6 @@ export async function ldToIndex(
     }
   }
   const noR2 = records.length > 0 && records.every(r => r.r2 === undefined)
-  if (variants.size === 0 && records.length > 0 && !noR2) {
-    const r = records[0]!
-    console.warn(
-      `LD coloring: the index SNP matched none of ${records.length} LD records in ${query.refName}:${query.start}-${query.end} (e.g. SNP_A "${r.snpA}" at ${r.chrA}:${r.bpA}), so no point has an r² to it. The index is probably absent from the LD file, or named differently there than in the GWAS file.`,
-    )
-  }
   const notice = noR2
     ? LD_FILE_HAS_NO_R2
     : !indexOnASide &&

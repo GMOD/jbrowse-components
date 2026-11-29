@@ -224,8 +224,8 @@ test('an unnamed partner keeps its own r² under its position', async () => {
   ])
 })
 
-test('a pair with the index on both sides, or no r², joins nothing', async () => {
-  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+test('a pair with the index on both sides, or no r², joins nothing, silently', async () => {
+  const warn = jest.spyOn(console, 'warn')
   const ld = await ldToIndex(
     source('chr1', [
       rec({ snpA: 'rsIndex', bpA: 100, snpB: 'rsIndex', bpB: 100, r2: 1 }),
@@ -234,9 +234,7 @@ test('a pair with the index on both sides, or no r², joins nothing', async () =
     { start: 99, refName: 'chr1' },
   )
   expect(ld.byName.size + ld.byStart.size).toBe(0)
-  expect(warn).toHaveBeenCalledWith(
-    expect.stringContaining('matched none of 2 LD records'),
-  )
+  expect(warn).not.toHaveBeenCalled()
   warn.mockRestore()
 })
 

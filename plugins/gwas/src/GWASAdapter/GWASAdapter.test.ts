@@ -138,18 +138,15 @@ describe('an LD join asked for through the fetch options', () => {
   })
 
   it('joins only the index where the LD file is asked under another name', async () => {
-    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
     const features = await sle({
       ld: { start: SLE_INDEX_START, refName: 'chr2' },
     })
     expect(features.filter(f => f.get('r2') !== undefined)).toEqual([
       named(features, 'rs4274624'),
     ])
-    warn.mockRestore()
   })
 
   it('notes a region holding the index SNP that no partner joined to, and only that', async () => {
-    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
     const noticesOf = async (ld: LdJoin) => {
       const notices: string[] = []
       await sle({ ld, notices })
@@ -164,7 +161,6 @@ describe('an LD join asked for through the fetch options', () => {
     expect(
       await noticesOf({ start: SLE_INDEX_START + 1, refName: '2' }),
     ).toEqual([])
-    warn.mockRestore()
   })
 
   // SLE.ld holds r² to three index SNPs, as LocusZoom's tables do
@@ -211,11 +207,9 @@ describe('an LD join asked for through the fetch options', () => {
     })
     expect(read).toHaveBeenCalledTimes(1)
     expect(panned.some(f => f.get('ld_role') === 'partner')).toBe(true)
-    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
     await fetch(SLE_INDEX_START + 1)
     expect(read).toHaveBeenCalledTimes(2)
     read.mockRestore()
-    warn.mockRestore()
   })
 
   describe('two regions fetched at once under one index', () => {
