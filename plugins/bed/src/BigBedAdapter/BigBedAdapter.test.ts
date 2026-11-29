@@ -47,6 +47,41 @@ test('adapter aggregates transcripts sharing the same geneName into a gene paren
   }
 })
 
+// samename.bb: three rows named G on chr1, at 1000-2000 and 1500-2500, which
+// overlap, and a lone copy at 50000-50100
+test('same-named transcripts group into overlapping runs, not one gene', async () => {
+  const adapter = new BigBedAdapter(
+    configSchema.create({
+      bigBedLocation: {
+        localPath: require.resolve('./test_data/samename.bb'),
+        locationType: 'LocalPathLocation',
+      },
+      aggregateField: 'name',
+    }),
+  )
+  const features = await firstValueFrom(
+    adapter
+      .getFeatures({
+        assemblyName: 'x',
+        refName: 'chr1',
+        start: 0,
+        end: 100_000,
+      })
+      .pipe(toArray()),
+  )
+  expect(
+    features.map(f => [
+      f.get('type'),
+      f.get('start'),
+      f.get('end'),
+      f.get('subfeatures')?.length,
+    ]),
+  ).toEqual([
+    ['gene', 1000, 2500, 2],
+    ['gene', 50_000, 50_100, 1],
+  ])
+})
+
 test('adapter can fetch features from volvox.bb', async () => {
   const adapter = new BigBedAdapter(
     configSchema.create({

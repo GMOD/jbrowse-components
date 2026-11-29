@@ -8,8 +8,6 @@ import {
   SimpleFeature,
   doesIntersect2,
   downloadStatus,
-  max,
-  min,
   updateStatus,
 } from '@jbrowse/core/util'
 import { decompressedBytesBudget } from '@jbrowse/core/util/cacheBudgets'
@@ -17,6 +15,7 @@ import { openLocation } from '@jbrowse/core/util/io'
 import { ObservableCreate } from '@jbrowse/core/util/rxjs'
 import { firstValueFrom, toArray } from 'rxjs'
 
+import { overlappingRuns } from '../overlappingRuns.ts'
 import { featureData } from '../util.ts'
 
 import type { FeatureData } from '../util.ts'
@@ -284,28 +283,14 @@ export default class BigBedAdapter extends BaseFeatureDataAdapter<BigBedAdapterC
       }
 
       for (const [name, subfeatures] of Object.entries(parentAggregation)) {
-        const subs = subfeatures.sort((a, b) =>
-          a.uniqueId.localeCompare(b.uniqueId),
-        )
-        const sortedByStart = [...subs].sort((a, b) => a.start - b.start)
-        const hasOverlaps = sortedByStart.some(
-          (f, i) => i > 0 && sortedByStart[i - 1]!.end > f.start,
-        )
-        // overlapping subs → one gene parent; non-overlapping → one parent per sub
-        // (handles bacterial GFF where two genes share a name but are distinct loci)
-        const groups = hasOverlaps ? [subs] : subs.map(sub => [sub])
-        for (const group of groups) {
-          // gate on each parent's own extent: a distant non-overlapping locus
-          // sharing this name must not ride in on a sibling that intersects
-          const groupStart = min(group.map(f => f.start))
-          const groupEnd = max(group.map(f => f.end))
+        for (const { start, end, items } of overlappingRuns(subfeatures)) {
+          const group = items.sort((a, b) =>
+            a.uniqueId.localeCompare(b.uniqueId),
+          )
+          // gate on each parent's own extent: a distant locus sharing this
+          // name must not ride in on a sibling that intersects
           if (
-            doesIntersect2(
-              groupStart,
-              groupEnd,
-              originalQuery.start,
-              originalQuery.end,
-            )
+            doesIntersect2(start, end, originalQuery.start, originalQuery.end)
           ) {
             observer.next(
               new SimpleFeature({
@@ -315,8 +300,8 @@ export default class BigBedAdapter extends BaseFeatureDataAdapter<BigBedAdapterC
                   subfeatures: group,
                   strand: group.find(f => f.strand !== 0)?.strand ?? 1,
                   name,
-                  start: groupStart,
-                  end: groupEnd,
+                  start,
+                  end,
                   refName: query.refName,
                 },
               }),

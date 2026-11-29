@@ -6,6 +6,8 @@ import { checkAbortSignal } from '@jbrowse/core/util/aborting'
 import { decompressedBytesBudget } from '@jbrowse/core/util/cacheBudgets'
 import { openLocation } from '@jbrowse/core/util/io'
 
+import { overlappingRuns } from '../overlappingRuns.ts'
+
 import type { BigBedTextSearchAdapterConfig } from './configSchema.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type {
@@ -45,29 +47,22 @@ function hitFor(
 }
 
 // Transcripts sharing the name that matched and overlapping on one sequence
-// are one gene, the rule BigBedAdapter draws them by, so a search for a gene
-// lands on the gene rather than asking which of its transcripts
+// are one gene, so a search for a gene lands on the gene rather than asking
+// which of its transcripts
 export function mergeTranscripts(hits: Hit[]) {
-  const merged: Hit[] = []
   const sorted = hits.toSorted(
     (a, b) =>
-      a.label.localeCompare(b.label) ||
-      a.refName.localeCompare(b.refName) ||
-      a.start - b.start,
+      a.label.localeCompare(b.label) || a.refName.localeCompare(b.refName),
   )
-  for (const hit of sorted) {
-    const last = merged.at(-1)
-    if (
-      last?.label === hit.label &&
-      last.refName === hit.refName &&
-      hit.start <= last.end
-    ) {
-      last.end = Math.max(last.end, hit.end)
-    } else {
-      merged.push({ ...hit })
-    }
-  }
-  return merged
+  return [
+    ...Map.groupBy(sorted, hit => `${hit.label}\t${hit.refName}`).values(),
+  ].flatMap(group =>
+    overlappingRuns(group).map(({ start, end, items }) => ({
+      ...items[0]!,
+      start,
+      end,
+    })),
+  )
 }
 
 // A word is resolved whole or not at all, since a word missing some of its
