@@ -63,9 +63,9 @@ function rowCount(table: Columns) {
  * `section`, its `region`), and each column `indexes` names (`read`, naming
  * a row of `reads`) offset to index the joined table it names; a negative
  * index, naming no row, stays as it is. A part's `keep` leaves out the rows
- * of a table it rejects, with every row of another table whose index names
- * one. Appends a value at a time: spreading a column into `push` overflows
- * the call stack past ~125k rows.
+ * of a table it rejects, with every row, in any table, whose index names a
+ * row left out. Appends a value at a time: spreading a column into `push`
+ * overflows the call stack past ~125k rows.
  */
 export function joinTables<
   T extends Record<string, Columns>,
@@ -81,43 +81,64 @@ export function joinTables<
   const joined: Record<string, Record<string, unknown[]>> = {}
   const offsets = new Map<string, number>()
   for (const { columns, tables, keep } of parts) {
-    const kept = new Map<string, number[]>()
-    for (const [name, table] of Object.entries(tables)) {
-      const keepRow = keep?.[name]
-      let n = 0
-      kept.set(
-        name,
-        Array.from({ length: rowCount(table) }, (_, row) =>
-          !keepRow || keepRow(row) ? n++ : -1,
-        ),
-      )
-    }
-    const indexOf = (column: string, value: unknown) => {
-      const target = indexes[column]
-      return target === undefined || typeof value !== 'number' || value < 0
-        ? value
-        : (kept.get(target)?.[value] ?? value) + (offsets.get(target) ?? 0)
-    }
+    const keeps = new Map(
+      Object.entries(tables).map(([name, table]) => {
+        const keepRow = keep?.[name]
+        return [
+          name,
+          Array.from(
+            { length: rowCount(table) },
+            (_, row) => !keepRow || keepRow(row),
+          ),
+        ] as const
+      }),
+    )
     const namesKeptRow = (column: string, value: unknown) => {
       const target = indexes[column]
       return (
         target === undefined ||
         typeof value !== 'number' ||
         value < 0 ||
-        (kept.get(target)?.[value] ?? 0) >= 0
+        (keeps.get(target)?.[value] ?? true)
       )
+    }
+    let dropped = true
+    while (dropped) {
+      dropped = false
+      for (const [name, table] of Object.entries(tables)) {
+        const rows = keeps.get(name)!
+        const indexColumns = Object.entries(table).filter(
+          ([column]) => indexes[column] !== undefined,
+        )
+        for (let row = 0; row < rows.length; row++) {
+          if (
+            rows[row] &&
+            !indexColumns.every(([column, values]) =>
+              namesKeptRow(column, values[row]),
+            )
+          ) {
+            rows[row] = false
+            dropped = true
+          }
+        }
+      }
+    }
+    const kept = new Map(
+      [...keeps].map(([name, rows]) => {
+        let n = 0
+        return [name, rows.map(k => (k ? n++ : -1))] as const
+      }),
+    )
+    const indexOf = (column: string, value: unknown) => {
+      const target = indexes[column]
+      return target === undefined || typeof value !== 'number' || value < 0
+        ? value
+        : (kept.get(target)?.[value] ?? value) + (offsets.get(target) ?? 0)
     }
     for (const [name, table] of Object.entries(tables)) {
       const out = (joined[name] ??= {})
       const entries = Object.entries(table)
-      const keptRows = kept
-        .get(name)!
-        .flatMap((k, row) =>
-          k >= 0 &&
-          entries.every(([column, values]) => namesKeptRow(column, values[row]))
-            ? [row]
-            : [],
-        )
+      const keptRows = keeps.get(name)!.flatMap((k, row) => (k ? [row] : []))
       for (const [column, values] of entries) {
         const into = (out[column] ??= [])
         for (const row of keptRows) {
