@@ -296,11 +296,12 @@ junction:
 
 - **Deletion:** a gold arc.
 - **Inversion:** the read splits into three alignments. Under **Color by →
-  Insert size and orientation** each is colored by its mapping strand, light red
-  forward and blue reverse, so the inverted middle is blue between light red
-  flanks on a read that maps forward and light red between blue flanks on one
-  that maps reverse. The arc is green at the junction LL pairs span and navy at
-  the one RR pairs span.
+  Insert size and orientation**, which the linked view uses while no other field
+  colors the reads, each is colored by its mapping strand, light red forward and
+  blue reverse, so the inverted middle is blue between light red flanks on a
+  read that maps forward and light red between blue flanks on one that maps
+  reverse. The arc is green at the junction LL pairs span and navy at the one RR
+  pairs span.
 - **Tandem duplication:** a teal arc, the color of the pairs that span it, and a
   teal loop under the row where the read maps back over itself.
 - **Fold-back:** segments of one read that map back over each other on opposite

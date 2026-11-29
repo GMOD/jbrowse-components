@@ -38,9 +38,9 @@ export const configVideos: VideoSpec[] = [
         say: 'From the track menu, color the reads by insert size and orientation',
         hold: 1200,
       },
-      // Color goes first: `setUnit` nudges a colorBy still at `normal`
-      // to `insertSizeAndOrientation`, so taking pairs first would film a click
-      // on a radio the app had already filled in.
+      // Color goes first: the linked view paints a plain fill by
+      // `insertSizeAndOrientation` and ticks its radio (ADR-292), so taking
+      // pairs first would film a click on a radio already ticked.
       {
         type: 'click',
         text: 'Color by',

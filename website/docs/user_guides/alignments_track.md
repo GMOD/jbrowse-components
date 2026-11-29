@@ -132,9 +132,11 @@ them, since plant genomes methylate in all three. The
 For paired-end data, **Color by → Insert size and orientation** highlights
 discordant pairs, the main way to scan short reads for structural variants:
 unexpectedly large inserts turn red, small ones pink, and an abnormal
-orientation is colored by its orientation whatever the insert. With **View as
-pairs/link supplementary alignments** on, each split segment of an unpaired read
-is colored by its mapping strand, light red forward and blue reverse. The
+orientation is colored by its orientation whatever the insert. **View as
+pairs/link supplementary alignments** colors the reads this way unless another
+field or a per-base coloring already colors them, and there each split segment
+of an unpaired read is colored by its mapping strand, light red forward and blue
+reverse. The
 [SV visualization guide](/docs/user_guides/sv_visualization#pair-orientation)
 has the color tables, the expected-insert threshold, and what each pattern means
 at a breakpoint.

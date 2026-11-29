@@ -70,7 +70,6 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
  *   displayDefaults: {
  *     height: 400,
  *     unit: 'chain',
- *     encoding: { color: 'insertSizeAndOrientation' },
  *     readConnections: { show: true },
  *   },
  * }

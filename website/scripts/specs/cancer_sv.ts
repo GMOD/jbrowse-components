@@ -389,7 +389,6 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
                   trackId: TUMOUR,
                   ...DEEP_ONT,
                   ...SPLIT_READS_ONLY,
-                  encoding: { color: 'insertSizeAndOrientation' },
                   pileup: { mark: { height: 3 } },
                   coverage: { height: 30 },
                   readConnections: { show: true, height: 110 },
@@ -489,7 +488,6 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
                   trackId: TUMOUR,
                   ...DEEP_ONT,
                   ...SPLIT_READS_ONLY,
-                  encoding: { color: 'insertSizeAndOrientation' },
                   pileup: { mark: { height: 5 } },
                   coverage: {
                     // The split section's band counts the split subset, not
@@ -816,7 +814,6 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
             { field: 'alignedRefNames', equal: 'chr9' },
             { field: 'alignedRefNames', equal: 'chr22' },
           ],
-          encoding: { color: 'insertSizeAndOrientation' },
           legend: { show: true },
         },
       ],

@@ -512,8 +512,7 @@ samtools index ecoli_e146_ont.bam
   "assemblyNames": ["K12"],
   "displayDefaults": {
     "unit": "chain",
-    "facet": "split",
-    "encoding": { "color": "insertSizeAndOrientation" }
+    "facet": "split"
   }
 }
 ```

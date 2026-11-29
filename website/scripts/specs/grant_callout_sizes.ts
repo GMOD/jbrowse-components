@@ -411,7 +411,6 @@ const readsPart = (suffix: string) => {
               ...chr3.tracks[1],
               unit: 'chain',
               facet: { field: 'split', hidden: ['unsplit'] },
-              encoding: { color: 'insertSizeAndOrientation' },
               readConnections: { show: true, height: 70 },
               junctions: { show: false },
               legend: { show: true },

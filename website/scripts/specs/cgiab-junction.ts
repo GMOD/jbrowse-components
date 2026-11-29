@@ -250,7 +250,6 @@ export const junctionScaffold = (
                   ...reads,
                   unit: 'chain',
                   facet: 'split',
-                  encoding: { color: 'insertSizeAndOrientation' },
                   legend: { show: true },
                   pileup: { mark: { height: opts.readRowHeight ?? 2 } },
                   readConnections: { show: true, height: opts.readArcs ?? 70 },

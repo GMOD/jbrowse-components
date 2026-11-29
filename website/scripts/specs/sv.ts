@@ -590,7 +590,6 @@ export const svSpecs: ScreenshotSpec[] = [
               // the discordant reads land at the bottom of the layout, where a
               // short track scrolls them away.
               heightMode: 'grow',
-              encoding: { color: 'insertSizeAndOrientation' },
               legend: { show: true },
             },
           ],
@@ -816,7 +815,6 @@ export const svSpecs: ScreenshotSpec[] = [
               // Tall enough for the "Not split" section's reads, not just its
               // coverage lane.
               height: 800,
-              encoding: { color: 'insertSizeAndOrientation' },
               legend: { show: true },
               // `facet: 'split'` works in chain mode because split defines a
               // chain key.
