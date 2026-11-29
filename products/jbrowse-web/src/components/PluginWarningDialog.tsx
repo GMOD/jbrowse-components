@@ -18,6 +18,7 @@ const text = {
     trust: 'Please ensure you trust the source of this link.',
     details:
       'Config files can load arbitrary javascript files via plugins. For security purposes, we display this message when a cross-origin config is detected to be loading plugins that are not in our plugin store',
+    cancelText: 'Open without this config',
   },
   session: {
     intro:
@@ -25,6 +26,7 @@ const text = {
     trust: 'Please ensure you trust the source of this session.',
     details:
       'Sessions can load arbitrary javascript files via session plugins. For security purposes, we display this message when sessions contain plugins that are not from our plugin store',
+    cancelText: 'Open the default session',
   },
   own: {
     intro: 'This session lists plugins that are not loaded yet:',
@@ -53,14 +55,14 @@ const PluginWarningDialog = observer(function PluginWarningDialog({
 }) {
   const [show, setShow] = useState(false)
   const [remember, setRemember] = useState(true)
-  const { intro, trust, details } = text[kind]
+  const { intro, trust, details, cancelText } = text[kind]
   return (
     <ConfirmDialog
       open
       maxWidth="xl"
       title="Warning"
       submitText="Yes, I trust it"
-      cancelText={kind === 'own' ? text.own.cancelText : undefined}
+      cancelText={cancelText}
       onCancel={() => {
         onCancel()
       }}
@@ -71,12 +73,12 @@ const PluginWarningDialog = observer(function PluginWarningDialog({
       <Alert severity="warning" style={{ width: 800 }}>
         {intro}
         <ul>
-          {reason.map(r => {
+          {reason.map((r, index) => {
             const url = resolvedPluginUrl(r) ?? pluginUrl(r)
-            const description = pluginDescriptionString(r)
             return (
-              <li key={`${description}-${url}`}>
-                {description} - ({url})
+              // eslint-disable-next-line @eslint-react/no-array-index-key -- a session can list one plugin twice, and the list never reorders
+              <li key={`${index}-${url}`}>
+                {url} ({pluginDescriptionString(r)})
               </li>
             )
           })}
