@@ -7,6 +7,7 @@ import {
 import { autorun, untracked, when } from 'mobx'
 
 import { readConfObject } from '../configuration/index.ts'
+import { isObject } from '../util/objectUtils.ts'
 import assemblyFactory from './assembly.ts'
 import { indexAssemblyNames } from './indexAssemblyNames.ts'
 
@@ -51,7 +52,7 @@ export interface AssemblyBaseOpts {
 const UNDECLARED_HANDLER_GRACE_MS = 10000
 
 function isThenable(value: unknown): value is PromiseLike<unknown> {
-  return typeof (value as PromiseLike<unknown> | undefined)?.then === 'function'
+  return isObject(value) && typeof value.then === 'function'
 }
 
 interface AssemblyReport {

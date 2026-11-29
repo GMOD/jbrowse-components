@@ -3,6 +3,7 @@ import type { BaseFeatureDataAdapter } from './BaseFeatureDataAdapter.ts'
 import type { BaseRefNameAliasAdapter } from './BaseRefNameAliasAdapter.ts'
 import type { BaseSequenceAdapter } from './BaseSequenceAdapter.ts'
 import type { BaseTextSearchAdapter } from './BaseTextSearchAdapter.ts'
+import type { CytobandAdapter } from './CytobandAdapter.ts'
 import type { RegionsAdapter } from './RegionsAdapter.ts'
 import type { Contig } from './contig.ts'
 import type { BaseOptions } from './types.ts'
@@ -41,7 +42,7 @@ export function isFeatureAdapter(
 export function isRefNameSource(
   t: AnyDataAdapter,
 ): t is AnyDataAdapter & RefNameSource {
-  return typeof (t as Partial<RefNameSource>).getRefNames === 'function'
+  return 'getRefNames' in t && typeof t.getRefNames === 'function'
 }
 
 // an adapter whose file states its contigs' lengths: a BAM/CRAM `@SQ`, a
@@ -51,7 +52,7 @@ export interface ContigSource {
 }
 
 export function isContigSource(t: object): t is ContigSource {
-  return typeof (t as Partial<ContigSource>).getContigs === 'function'
+  return 'getContigs' in t && typeof t.getContigs === 'function'
 }
 
 export function isSequenceAdapter(t: AnyDataAdapter): t is BaseSequenceAdapter {
@@ -60,6 +61,10 @@ export function isSequenceAdapter(t: AnyDataAdapter): t is BaseSequenceAdapter {
 
 export function isRefNameAliasAdapter(t: object): t is BaseRefNameAliasAdapter {
   return 'getRefNameAliases' in t
+}
+
+export function isCytobandAdapter(t: object): t is CytobandAdapter {
+  return 'getData' in t
 }
 
 export function isTextSearchAdapter(

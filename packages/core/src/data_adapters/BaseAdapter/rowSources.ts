@@ -45,6 +45,6 @@ export interface RowSourceLister {
  */
 export function listsRowSources(adapter: object): adapter is RowSourceLister {
   return (
-    typeof (adapter as Partial<RowSourceLister>).listRowSources === 'function'
+    'listRowSources' in adapter && typeof adapter.listRowSources === 'function'
   )
 }

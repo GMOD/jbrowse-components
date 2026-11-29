@@ -1,3 +1,4 @@
+import { isPlainObject } from '../util/objectUtils.ts'
 import { isSequenceAdapter } from './BaseAdapter/index.ts'
 
 import type { BaseAdapter, BaseSequenceAdapter } from './BaseAdapter/index.ts'
@@ -41,9 +42,8 @@ export async function getSequenceSubAdapter(
   const { dataAdapter } = result
   if (!isSequenceAdapter(dataAdapter)) {
     // named from the config, not `constructor.name`, which minifies to noise
-    const { type } = config as { type?: unknown }
     throw new Error(
-      `Cannot scan the reference: adapter "${String(type)}" provides no sequence`,
+      `Cannot scan the reference: adapter "${String(isPlainObject(config) ? config.type : undefined)}" provides no sequence`,
     )
   }
   return dataAdapter

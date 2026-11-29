@@ -1,13 +1,12 @@
-import { isRegionsAdapter } from '../data_adapters/BaseAdapter/util.ts'
+import {
+  isCytobandAdapter,
+  isRefNameAliasAdapter,
+  isRegionsAdapter,
+} from '../data_adapters/BaseAdapter/util.ts'
 
 import type PluginManager from '../PluginManager.ts'
 import type { AnyConfigurationModel } from '../configuration/index.ts'
-import type {
-  BaseOptions,
-  BaseRefNameAliasAdapter,
-  CytobandAdapter,
-} from '../data_adapters/BaseAdapter/index.ts'
-import type { AnyDataAdapter } from '../data_adapters/BaseAdapter/util.ts'
+import type { BaseOptions } from '../data_adapters/BaseAdapter/index.ts'
 
 interface AdapterArgs {
   config: AnyConfigurationModel
@@ -21,14 +20,14 @@ interface AdapterArgs {
   opts: BaseOptions
 }
 
-async function instantiateAdapter<T>(
+async function instantiateAdapter(
   config: AnyConfigurationModel,
   pluginManager: PluginManager,
 ) {
   const CLASS = await pluginManager
     .getAdapterType(config.type)
     .getAdapterClass()
-  return new CLASS(config, undefined, pluginManager) as T
+  return new CLASS(config, undefined, pluginManager)
 }
 
 export async function getRefNameAliases({
@@ -36,10 +35,12 @@ export async function getRefNameAliases({
   pluginManager,
   opts,
 }: AdapterArgs) {
-  const adapter = await instantiateAdapter<BaseRefNameAliasAdapter>(
-    config,
-    pluginManager,
-  )
+  const adapter = await instantiateAdapter(config, pluginManager)
+  if (!isRefNameAliasAdapter(adapter)) {
+    throw new Error(
+      `a ${config.type} cannot supply an assembly's refName aliases: give the assembly's "refNameAliases" a "uri" or an alias adapter`,
+    )
+  }
   return adapter.getRefNameAliases(opts)
 }
 
@@ -48,10 +49,12 @@ export async function getCytobands({
   pluginManager,
   opts,
 }: AdapterArgs) {
-  const adapter = await instantiateAdapter<CytobandAdapter>(
-    config,
-    pluginManager,
-  )
+  const adapter = await instantiateAdapter(config, pluginManager)
+  if (!isCytobandAdapter(adapter)) {
+    throw new Error(
+      `a ${config.type} cannot supply an assembly's cytobands: give the assembly's "cytobands" a "uri" or a CytobandAdapter`,
+    )
+  }
   return adapter.getData(opts)
 }
 
@@ -60,10 +63,7 @@ export async function getAssemblyRegions({
   pluginManager,
   opts,
 }: AdapterArgs) {
-  const adapter = await instantiateAdapter<AnyDataAdapter>(
-    config,
-    pluginManager,
-  )
+  const adapter = await instantiateAdapter(config, pluginManager)
   // an assembly written with no sequence at all gets whatever adapter the
   // union defaults to, which lists no regions
   if (!isRegionsAdapter(adapter)) {

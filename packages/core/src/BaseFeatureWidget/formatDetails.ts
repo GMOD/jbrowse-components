@@ -73,9 +73,8 @@ function declaresCallback(
   slot: string,
 ) {
   return [session, track].some(conf => {
-    const value = (
-      conf?.formatDetails as Record<string, unknown> | undefined
-    )?.[slot]
+    const callbacks: unknown = conf?.formatDetails
+    const value = isPlainObject(callbacks) ? callbacks[slot] : undefined
     return typeof value === 'string'
       ? value !== ''
       : isPlainObject(value) && Object.keys(value).length > 0
