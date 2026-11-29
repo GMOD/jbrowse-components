@@ -1,12 +1,15 @@
-// Generates `${base}.generated.ts` from Slang's reflection JSON plus the
-// compiled WGSL / GLSL outputs. The generated file is the single source of
-// truth for:
-//   - WGSL / GLSL shader strings
+// Generates a shader's TS modules from Slang's reflection JSON plus the
+// compiled WGSL / GLSL outputs. `<base>.iface.generated.ts` is the single
+// source of truth for:
 //   - Uniform std140 layout (field offsets, total size)
 //   - Per-instance vertex buffer layout (field offsets, stride)
 //   - VERTEX_ATTRIBUTES descriptors (for PipelineDescriptor)
 //   - Uniforms TS interface + writeUniforms() packer
 //   - InstanceArrays TS interface + packInstances() struct-of-arrays packer
+//
+// The WGSL / GLSL strings go to `<base>.wgsl.generated.ts` /
+// `<base>.glsl.generated.ts`, and `<base>.generated.ts` holds the `SOURCE`
+// loaders that import them, re-exporting the interface.
 //
 // `packInstances` takes one input array per instance field (vecN fields read N
 // consecutive values per instance) and interleaves them into the vertex
@@ -1007,7 +1010,7 @@ export function emitInterface(inputs: CodegenInputs) {
         '// view over the uniform buffer (Uint32Array or Float32Array — the',
         '// field’s scalar type picks, same as UNIFORM_OFFSET_*). NOT',
         '// consecutive: std140 pads every array element to 16 bytes.',
-        // #shaderExport UNIFORM_SLOT_ARRAYS | element counts for array-valued uniform slots
+        // #shaderExport UNIFORM_SLOT_ARRAYS | the word offset of each element of an array-valued uniform slot, which std140 strides 16 bytes apart
         'export const UNIFORM_SLOT_ARRAYS = {',
       )
       for (const a of arrayFields) {
