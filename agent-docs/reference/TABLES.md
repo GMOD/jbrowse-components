@@ -168,9 +168,10 @@ a quiet region.
   the feed the mark draws from (`connectorInstance`). A section on one row
   draws no straight line, so it lists none. Each has both ends'
   positions, rows and regions, the connection's arc color at its `opacity`,
-  the stroke `width` in px, its `kind` (`straight`, `curve`, `bow`, `elbow`
-  or `loop`), the `dip` in px a curve or loop draws (0 for a bow or an
-  elbow), `strand`,
+  the stroke `width` in px, its `kind` (`straight`, `curve`, `bow`,
+  `elbowAlongRow`, running along `row` and turning at `end`,
+  `elbowAlongEndRow`, turning at `start` and running along `endRow`, or
+  `loop`), the `dip` in px a curve or loop draws (0 for a bow or an elbow), `strand`,
   `endStrand` and `leading`, which set the way each end's curve leaves its
   read, `arrow` for a loop's arrowhead, and `key`/`mateKey` naming the two
   reads in `reads`. A junction through regions not shown is drawn solid like
