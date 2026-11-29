@@ -47,7 +47,7 @@ test('a header click sorts the rows, and the search box narrows them', async () 
   fireEvent.click(posHeader())
   expect(sheet.sortField).toBe('POS')
   expect(sheet.sortAscending).toBe(false)
-  const positions = sheet.sortedRows.map(row => Number(row.POS))
+  const positions = sheet.sortedRows.map(row => Number(row.cellData.POS))
   expect(positions).toEqual(positions.toSorted((a, b) => b - a))
   expect(within(table).getAllByText(toLocale(positions[0]!)).length).toBe(1)
 

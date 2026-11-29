@@ -38,10 +38,24 @@ test('rows maps cellData format to GridRow', () => {
     {
       id: 0,
       feature,
-      score: 99,
-      name: 'foo',
       derived: { location: 'chr1:1..100', size: 100 },
+      cellData: { score: 99, name: 'foo' },
     },
+  ])
+})
+
+test('a data column named like a row field shows its own value', () => {
+  const model = makeModel({
+    rowSet: {
+      rows: [{ cellData: { id: 'peak7', feature: 'gene', derived: 'yes' } }],
+    },
+    columns: [{ name: 'id' }, { name: 'feature' }, { name: 'derived' }],
+  })
+  const row = model.rows![0]!
+  expect(model.sheetColumns.slice(-3).map(c => c.value(row))).toEqual([
+    'peak7',
+    'gene',
+    'yes',
   ])
 })
 
@@ -51,7 +65,12 @@ test('rows handles legacy cells format', () => {
     columns: [{ name: 'chr' }, { name: 'pos' }],
   })
   expect(model.rows).toEqual([
-    { id: 0, feature: undefined, chr: 'chrX', pos: 42, derived: {} },
+    {
+      id: 0,
+      feature: undefined,
+      derived: {},
+      cellData: { chr: 'chrX', pos: 42 },
+    },
   ])
 })
 
@@ -70,8 +89,8 @@ test('a legacy row anywhere in the sheet still triggers the migration', () => {
     },
     columns: [{ name: 'chr' }, { name: 'pos' }],
   })
-  expect(model.rows?.map(r => r.chr)).toEqual(['chr1', 'chrX'])
-  expect(model.rows?.map(r => r.pos)).toEqual([1, 42])
+  expect(model.rows?.map(r => r.cellData.chr)).toEqual(['chr1', 'chrX'])
+  expect(model.rows?.map(r => r.cellData.pos)).toEqual([1, 42])
 })
 
 test('rows assigns sequential ids across multiple rows', () => {
@@ -707,14 +726,14 @@ describe('sorting', () => {
   test('numbers sort as numbers, with a blank last either way', () => {
     const model = sheet()
     model.setSort('POS', true)
-    expect(model.sortedRows.map(r => r.POS)).toEqual([
+    expect(model.sortedRows.map(r => r.cellData.POS)).toEqual([
       85,
       900,
       10000,
       undefined,
     ])
     model.setSort('POS', false)
-    expect(model.sortedRows.map(r => r.POS)).toEqual([
+    expect(model.sortedRows.map(r => r.cellData.POS)).toEqual([
       10000,
       900,
       85,
@@ -725,7 +744,12 @@ describe('sorting', () => {
   test('text sorts in natural order', () => {
     const model = sheet()
     model.setSort('ID', true)
-    expect(model.sortedRows.map(r => r.ID)).toEqual(['a1', 'a9', 'a10', 'a100'])
+    expect(model.sortedRows.map(r => r.cellData.ID)).toEqual([
+      'a1',
+      'a9',
+      'a10',
+      'a100',
+    ])
   })
 
   test('no sort, or a sort on a hidden column, keeps file order', () => {

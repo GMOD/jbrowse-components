@@ -62,17 +62,19 @@ test('opens SVInspector and tests data grid filtering functionality', async () =
     expect(spreadsheet.visibleRows).toBeDefined()
     expect(spreadsheet.visibleRows!.length).toBe(initialRowCount)
 
-    const chromosomes = new Set(spreadsheet.rows!.map((row: any) => row.CHROM))
+    const chromosomes = new Set(
+      spreadsheet.rows!.map((row: any) => row.cellData.CHROM),
+    )
     expect(chromosomes.has('A')).toBe(true)
     expect(chromosomes.has('B')).toBe(true)
 
     const filteredRows = spreadsheet.rows!.filter(
-      (row: any) => row.CHROM === 'B',
+      (row: any) => row.cellData.CHROM === 'B',
     )
     expect(filteredRows.length).toBeGreaterThan(0)
     expect(filteredRows.length).toBeLessThan(initialRowCount)
     for (const row of filteredRows as any[]) {
-      expect(row.CHROM).toBe('B')
+      expect(row.cellData.CHROM).toBe('B')
     }
 
     const variantFilteredRows = spreadsheet.rows!.filter((row: any) =>
@@ -212,7 +214,9 @@ test('SVInspector filtering updates circular view accordingly', async () => {
     }
     spreadsheet.setFilterText('b')
 
-    const filteredRows = allRows.filter((row: any) => row.CHROM === 'B')
+    const filteredRows = allRows.filter(
+      (row: any) => row.cellData.CHROM === 'B',
+    )
 
     await waitFor(() => {
       expect(svInspectorView.features.length).toBe(filteredRows.length)

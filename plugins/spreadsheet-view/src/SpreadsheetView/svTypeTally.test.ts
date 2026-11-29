@@ -10,7 +10,12 @@ function row(id: number, alt: string, svtype?: string): GridRow {
     end: 1,
     ALT: [alt],
   }
-  return { id, feature, derived: { svType: rowSvType(feature, svtype) } }
+  return {
+    id,
+    feature,
+    derived: { svType: rowSvType(feature, svtype) },
+    cellData: {},
+  }
 }
 
 test('counts by class', () => {

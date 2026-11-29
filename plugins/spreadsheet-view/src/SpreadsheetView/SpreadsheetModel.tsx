@@ -48,7 +48,7 @@ export interface GridRow {
   id: number
   feature?: SimpleFeatureSerialized
   derived: RowDerived
-  [key: string]: unknown
+  cellData: Record<string, unknown>
 }
 
 type MateLocus = ReturnType<typeof svMateLocus>
@@ -116,7 +116,7 @@ export interface SheetColumn {
 }
 
 function eventLabel(row: GridRow, field?: string) {
-  const value = field ? row[field] : undefined
+  const value = field ? row.cellData[field] : undefined
   return typeof value === 'string' || typeof value === 'number'
     ? `${value}`
     : undefined
@@ -228,16 +228,14 @@ export default function stateModelFactory() {
         const { hasSvClass } = this
         return this.classedRows?.map(
           ({ cellData, feature, svType, mate }, i) => {
-            const derived = deriveRow(feature, svType, mate, hasSvClass)
-            // last, so a same-named data column can't shadow them
             return {
-              ...cellData,
               id: i,
               feature:
                 feature && svType && feature.svType === undefined
                   ? { ...feature, svType }
                   : feature,
-              derived,
+              derived: deriveRow(feature, svType, mate, hasSvClass),
+              cellData: cellData ?? {},
             }
           },
         )
@@ -429,16 +427,21 @@ export default function stateModelFactory() {
             // typed by the first populated cell, off every row: a sample
             // could miss the only values of a sparse column
             kind:
-              typeof rows.find(r => r[f.name] != null)?.[f.name] === 'number'
+              typeof rows.find(r => r.cellData[f.name] != null)?.cellData[
+                f.name
+              ] === 'number'
                 ? ('number' as const)
                 : ('text' as const),
             // capped, so one multi-kb REF/ALT cannot push every later column
             // off screen
-            width: measureGridWidth([...sampled.map(r => r[f.name]), f.name], {
-              minWidth: 20,
-              maxWidth: 200,
-            }),
-            value: (row: GridRow) => row[f.name],
+            width: measureGridWidth(
+              [...sampled.map(r => r.cellData[f.name]), f.name],
+              {
+                minWidth: 20,
+                maxWidth: 200,
+              },
+            ),
+            value: (row: GridRow) => row.cellData[f.name],
           })),
         ]
       },
