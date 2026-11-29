@@ -30,10 +30,18 @@ function hasSiblings(location: FileLocation) {
   return 'uri' in location || 'localPath' in location
 }
 
+function readsAnUnchosenSidecar(entry: FormatEntry | undefined) {
+  return (
+    entry?.spec.kind === 'sidecar' &&
+    entry.spec.sidecars.some(s => !s.fromIndex)
+  )
+}
+
 /**
  * A browser-local file (Blob or FileHandle) has no folder to look for
  * `<file>.tbi` in, so with no index chosen and no adapter named, a format that
- * can be read whole is.
+ * can be read whole is. So is one with a sidecar the chosen index does not
+ * fill: a local `.fa.gz` can be handed its `.fai`, never its `.gzi`.
  */
 function wholeFileFallback(
   entry: FormatEntry | undefined,
@@ -41,7 +49,9 @@ function wholeFileFallback(
   index: FileLocation | undefined,
   adapterHint: string | undefined,
 ) {
-  return index || adapterHint || hasSiblings(file)
+  return adapterHint ||
+    hasSiblings(file) ||
+    (index && !readsAnUnchosenSidecar(entry))
     ? undefined
     : entry?.unindexed
 }

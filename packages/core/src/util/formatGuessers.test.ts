@@ -117,6 +117,20 @@ test('a bgzipped FASTA reads the .fai it was handed', () => {
   })
 })
 
+test('a local bgzipped FASTA is read whole even given its .fai, having no .gzi', () => {
+  const file = localFile('genome.fa.gz')
+  expect(
+    guessTrackConfFromTable(file, localFile('genome.fa.gz.fai'))?.adapter,
+  ).toEqual({ type: 'UnindexedFastaAdapter', fastaLocation: file })
+  const fasta = localFile('genome.fa')
+  const fai = localFile('genome.fa.fai')
+  expect(guessTrackConfFromTable(fasta, fai)?.adapter).toEqual({
+    type: 'IndexedFastaAdapter',
+    fastaLocation: fasta,
+    faiLocation: fai,
+  })
+})
+
 test('naming the tabix adapter for a local file asks for its index', () => {
   const file = localFile('calls.vcf.gz')
   expect(
