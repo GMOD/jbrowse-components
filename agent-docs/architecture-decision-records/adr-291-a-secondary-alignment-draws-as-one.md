@@ -9,7 +9,8 @@ summary: "A secondary alignment (flag 0x100) stays drawn and counted, and the pi
 
 Accepted (2026-11-29). Colin picked the tint and the row order from spike
 renders at three loci on 2026-11-27, and a cap and line in the coverage band
-with them. The coverage marks were cut at review for their size. Answers the
+with them. The coverage marks were cut at review for their size, and he
+declined a smaller cap from renders on 2026-11-29. Answers the
 call [ADR-288](adr-288-the-junctions-band-counts-a-deletion-the-reads-carry-as-a-gap.md)'s
 Consequences left open.
 
@@ -87,7 +88,8 @@ Consequences left open.
 | ------ | --- |
 | Hiding secondary alignments by default (`flags.SECONDARY` `equal: false` in the default filter) | They are information about the locus: at RHD they are the only reads showing two insertions. Colin's ruling was to keep plotting them and make them obvious |
 | A setting to turn the tint or the order off | The best default over a toggle. A file without secondaries is untouched, and the read filter already removes them |
-| A cap over the secondaries' share of each coverage bar and a line at the depth without them, as built on `worktree-agent-abc861b22ee95ff88` | About 600 lines of source and 450 of tests for the half of the problem the rows did not cause: a worker-packed pyramid of runs, two shaders and passes, a level uniform every band layer computed per block, two theme colors, a flag on the shared band state, and edits to the MAF display, which has no secondaries. The same budget argument declined forward and reverse coverage plotted above and below one axis. [The parked idea](../ideas/waiting-on-a-call/the-coverage-bar-counts-secondary-alignments-without-marking-them.md) holds a cap about a quarter the size |
+| A cap over the secondaries' share of each coverage bar and a line at the depth without them, as built on `worktree-agent-abc861b22ee95ff88` | About 600 lines of source and 450 of tests for the half of the problem the rows did not cause: a worker-packed pyramid of runs, two shaders and passes, a level uniform every band layer computed per block, two theme colors, a flag on the shared band state, and edits to the MAF display, which has no secondaries. The same budget argument declined forward and reverse coverage plotted above and below one axis. |
+| The cap alone, on the bar's own shader and binning: total-depth bars in the cap color under a second bar buffer of the depth without secondaries, with a "Coverage" key entry (about 130 lines, spiked 2026-11-29) | Colin declined it from renders at RNU2 and RHD: a second color in the coverage bar is likely distracting, and IGV draws no such mark. A reader shown the renders unlabelled preferred it, and read the line version as a threshold. The hover's "Secondary" row and the read key stay the cues |
 | The line alone, with no cap | At the default coverage height the line read as an axis where it sat near the baseline, and the secondaries' share had no ink of its own |
 | A line at the fraction of depth that is secondary | Colin's first idea. It needs a second scale on a band whose axis is depth |
 | Leaving secondary alignments out of the coverage | The SNP, interbase and modification counts come from the same reads, so each would need the same cut, and the bar would then disagree with the rows a reader can scroll to |
