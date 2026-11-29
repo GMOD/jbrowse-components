@@ -73,6 +73,22 @@ function compareChainsCanonically(a: PackedChain, b: PackedChain) {
   )
 }
 
+// The index of a row's first span ending after `start`, by binary search: a
+// row's spans are disjoint and sorted, so their ends are too (`placeRect`).
+function firstSpanEndingAfter(row: number[], start: number) {
+  let lo = 0
+  let hi = row.length >>> 1
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1
+    if (row[mid * 2 + 1]! <= start) {
+      lo = mid + 1
+    } else {
+      hi = mid
+    }
+  }
+  return lo * 2
+}
+
 function blockIsFree(
   rows: number[][],
   top: number,
@@ -82,21 +98,12 @@ function blockIsFree(
 ) {
   for (let r = top; r < top + height && r < rows.length; r++) {
     const row = rows[r]!
-    for (let j = 0; j < row.length; j += 2) {
-      if (row[j]! < paddedEnd && row[j + 1]! > start) {
-        return false
-      }
+    const j = firstSpanEndingAfter(row, start)
+    if (j < row.length && row[j]! < paddedEnd) {
+      return false
     }
   }
   return true
-}
-
-function insertSpan(row: number[], start: number, paddedEnd: number) {
-  let j = 0
-  while (j < row.length && row[j]! < start) {
-    j += 2
-  }
-  row.splice(j, 0, start, paddedEnd)
 }
 
 // A stacked chain takes `height` consecutive rows over its whole extent, so
@@ -122,7 +129,7 @@ function placeChainBlock(
   for (let r = top; r < top + height; r++) {
     const row = rows[r] ?? []
     rows[r] = row
-    insertSpan(row, start, paddedEnd)
+    row.splice(firstSpanEndingAfter(row, start), 0, start, paddedEnd)
   }
   return top
 }
@@ -422,31 +429,57 @@ export function assignChainSubRows(
   return rows
 }
 
-// A fold is two pieces of one read that are neither secondary, and a read has
-// one primary, so only a chain carrying a supplementary in some region can
-// fold; at depth that leaves out nearly every pair.
-function splitChainNames(entries: [number, ChainPileupData][]) {
-  const names = new Set<string>()
-  for (const [, { readChainIndices, readFlags, chainNames }] of entries) {
-    for (let i = 0; i < readChainIndices.length; i++) {
-      if (readFlags[i]! & SAM_FLAG_SUPPLEMENTARY) {
-        names.add(chainNames[readChainIndices[i]!]!)
-      }
-    }
-  }
-  return names
-}
-
-function splitReadsOf(data: ChainPileupData, split: ReadonlySet<string>) {
+function chainReadsOf(data: ChainPileupData, names: ReadonlySet<string>) {
   const { readChainIndices, chainNames } = data
-  const isSplit = chainNames.map(name => split.has(name))
+  const isNamed = chainNames.map(name => names.has(name))
   const reads: number[] = []
   for (let i = 0; i < readChainIndices.length; i++) {
-    if (isSplit[readChainIndices[i]!]) {
+    if (isNamed[readChainIndices[i]!]) {
       reads.push(i)
     }
   }
   return reads
+}
+
+const chainNameOf = (data: ChainPileupData, i: number) =>
+  data.chainNames[data.readChainIndices[i]!]!
+
+// Each region's reads of the chains that can fold. A fold is two pieces of one
+// read on opposite strands, neither secondary, and a read has one primary, so
+// only a chain carrying a supplementary in some region and non-secondary pieces
+// on both strands can; that leaves out nearly every pair and every collinear
+// split read.
+function foldableReadsByRegion(entries: [number, ChainPileupData][]) {
+  const split = new Set<string>()
+  for (const [, data] of entries) {
+    for (let i = 0; i < data.readFlags.length; i++) {
+      if (data.readFlags[i]! & SAM_FLAG_SUPPLEMENTARY) {
+        split.add(chainNameOf(data, i))
+      }
+    }
+  }
+  const splitReads = entries.map(
+    ([idx, data]) => [idx, data, chainReadsOf(data, split)] as const,
+  )
+  const strands = new Map<string, number>()
+  for (const [, data, reads] of splitReads) {
+    for (const i of reads) {
+      if ((data.readFlags[i]! & SAM_FLAG_SECONDARY) === 0) {
+        const name = chainNameOf(data, i)
+        const strand = data.readStrands[i]!
+        strands.set(
+          name,
+          (strands.get(name) ?? 0) | (strand > 0 ? 1 : strand < 0 ? 2 : 0),
+        )
+      }
+    }
+  }
+  return new Map(
+    splitReads.map(([idx, data, reads]) => [
+      idx,
+      reads.filter(i => strands.get(chainNameOf(data, i)) === 3),
+    ]),
+  )
 }
 
 // Sub-rows are worked out once per chain from its pieces in every region, one
@@ -460,20 +493,18 @@ function chainSubRows(
   const chainEntries = entries.filter(
     (entry): entry is [number, ChainPileupData] => isChainData(entry[1]),
   )
-  const split = splitChainNames(chainEntries)
-  const splitReads = new Map(
-    chainEntries.map(([idx, data]) => [idx, splitReadsOf(data, split)]),
-  )
+  const foldReads = foldableReadsByRegion(chainEntries)
   const piecesByChain = new Map<string, Map<ReadKey, ChainPiece>>()
   for (const [idx, data] of chainEntries) {
     const refName = regions?.get(idx)?.refName
-    const { readChainIndices, chainNames, readPositions, readKeys } = data
-    for (const i of splitReads.get(idx)!) {
-      getOrCreate(
+    const { readPositions, readKeys } = data
+    for (const i of foldReads.get(idx)!) {
+      const byKey = getOrCreate(
         piecesByChain,
-        chainNames[readChainIndices[i]!]!,
+        chainNameOf(data, i),
         () => new Map(),
-      ).set(readKeys[i]!, {
+      )
+      byKey.set(readKeys[i]!, {
         key: readKeys[i]!,
         refName,
         start: readPositions[i * 2]!,
@@ -500,7 +531,7 @@ function chainSubRows(
   if (subRowOf.size > 0) {
     for (const [idx, data] of chainEntries) {
       const subRows = new Uint8Array(data.readKeys.length)
-      for (const i of splitReads.get(idx)!) {
+      for (const i of foldReads.get(idx)!) {
         subRows[i] = subRowOf.get(data.readKeys[i]!) ?? 0
       }
       subRowsByRegion.set(idx, subRows)
