@@ -73,8 +73,8 @@ test('a jexl: scoreTransform is evaluated per score', async () => {
   expect(await scores('jexl:score * 10')).toEqual(raw.map(s => s * 10))
 })
 
-test('negLog10 reads a p-value too small for a double off its text, and clamps only a true 0', async () => {
-  const [p1_2e400, p3e500, p0, p5e8] = await scoresOf(underflow, {
+test('negLog10 reads a p-value too small for a normal double off its text, and clamps only a true 0', async () => {
+  const [p1_2e400, p3e500, p0, p5e8, p7e324] = await scoresOf(underflow, {
     scoreColumn: 'pval',
     scoreTransform: 'negLog10',
   })
@@ -82,6 +82,7 @@ test('negLog10 reads a p-value too small for a double off its text, and clamps o
   expect(p3e500).toBeCloseTo(500 - Math.log10(3))
   expect(p0).toBeCloseTo(-Math.log10(Number.MIN_VALUE))
   expect(p5e8).toBeCloseTo(-Math.log10(5e-8))
+  expect(p7e324).toBeCloseTo(324 - Math.log10(7))
 })
 
 test('a headerless BED, which declares no column by the default name, plots its score column', async () => {

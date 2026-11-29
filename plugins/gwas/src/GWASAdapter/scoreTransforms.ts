@@ -4,8 +4,10 @@ import type { JexlInstance } from '@jbrowse/core/util/jexlStrings'
 
 const negLog10 = (p: number) => -Math.log10(Math.max(p, Number.MIN_VALUE))
 
-// Number() underflows a p below ~1e-308 to 0, while the column's text keeps
-// its exponent
+const MIN_NORMAL_DOUBLE = 2.2250738585072014e-308
+
+// Number() loses a p below ~1e-308 to a subnormal or 0, while the column's
+// text keeps its exponent
 function negLog10OfText(text: string) {
   const [mantissa = '', exponent = ''] = text.split(/e/i)
   const m = Number(mantissa)
@@ -25,7 +27,7 @@ export const SCORE_TRANSFORMS = new Map<
       label: '-log10 — column is a raw p-value',
       // a true p of 0 is clamped to stay finite
       apply: (p, text) =>
-        p === 0 && typeof text === 'string'
+        p < MIN_NORMAL_DOUBLE && typeof text === 'string'
           ? negLog10OfText(text)
           : negLog10(p),
     },
