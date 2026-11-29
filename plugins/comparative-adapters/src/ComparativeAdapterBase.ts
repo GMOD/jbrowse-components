@@ -9,6 +9,7 @@ import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
 import type { Feature } from '@jbrowse/core/util'
 import type { AugmentedRegion as Region } from '@jbrowse/core/util/types'
 import type { ComparativeOptions } from '@jbrowse/synteny-core'
+import type { Observable } from 'rxjs'
 
 /**
  * What every adapter in this plugin answers the same way.
@@ -41,10 +42,26 @@ export abstract class ComparativeAdapterBase<
 
   /**
    * `clipToRegion`, `splitAtGapBp` and `keepAlignment` are honoured here and
-   * nowhere below: `getFeatures` never sees them, so an adapter composed of
-   * others (the star) clips its children's records once, after its own
-   * re-keying, rather than once per child and once for itself.
-   *
+   * nowhere below: `getFeatures` never sees them. An adapter composed of others
+   * (the star) overrides this to hand them to each child, so a child of gene
+   * records keeps its genes whole and an alignment is cut once.
+   */
+  protected getRegionFeatures(
+    region: Region,
+    opts: ComparativeOptions,
+  ): Observable<Feature> {
+    const { clipToRegion, splitAtGapBp, keepAlignment, ...rest } = opts
+    const clip = clipToRegion && this.recordsAreAlignments
+    return this.getFeatures(region, rest).pipe(
+      mergeMap((feature): Feature[] =>
+        clip
+          ? clipFeatureToRegion(feature, region, splitAtGapBp, keepAlignment)
+          : [feature],
+      ),
+    )
+  }
+
+  /**
    * Emission is in REGION order, not arrival order. The base class's `merge`
    * emits in arrival order, and `MultiGenomeIndexedPAFAdapter` sorts its
    * concurrent reads to avoid it. The lane sort downstream
@@ -58,22 +75,13 @@ export abstract class ComparativeAdapterBase<
     regions: Region[],
     opts: ComparativeOptions = {},
   ) {
-    const { clipToRegion, splitAtGapBp, keepAlignment, ...rest } = opts
-    const clip = clipToRegion && this.recordsAreAlignments
-    const slot = createStatusFanOut(rest.statusCallback)
+    const slot = createStatusFanOut(opts.statusCallback)
     return from(regions).pipe(
       mergeMap((region, index) =>
-        this.getFeatures(region, { ...rest, statusCallback: slot() }).pipe(
-          mergeMap((feature): Feature[] =>
-            clip
-              ? clipFeatureToRegion(
-                  feature,
-                  region,
-                  splitAtGapBp,
-                  keepAlignment,
-                )
-              : [feature],
-          ),
+        this.getRegionFeatures(region, {
+          ...opts,
+          statusCallback: slot(),
+        }).pipe(
           toArray(),
           map(features => ({ index, features })),
         ),

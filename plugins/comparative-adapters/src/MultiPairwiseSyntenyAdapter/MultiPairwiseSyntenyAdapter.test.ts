@@ -1,6 +1,8 @@
 import { firstValueFrom } from 'rxjs'
 import { delay, toArray } from 'rxjs/operators'
 
+import MCScanAnchorsAdapter from '../MCScanAnchorsAdapter/MCScanAnchorsAdapter.ts'
+import MCScanConfigSchema from '../MCScanAnchorsAdapter/configSchema.ts'
 import PAFAdapter from '../PAFAdapter/PAFAdapter.ts'
 import PAFConfigSchema from '../PAFAdapter/configSchema.ts'
 import PairwiseIndexedPAFAdapter from '../PairwiseIndexedPAFAdapter/PairwiseIndexedPAFAdapter.ts'
@@ -455,7 +457,7 @@ describe('MultiPairwiseSyntenyAdapter', () => {
     ])
   })
 
-  // The star inherits the clip and its children never see the option, so a
+  // Each child clips its own records and the star does not clip again, so a
   // record is cut once: the child re-key is the id's prefix, the window its
   // one suffix, and the CIGAR is gone.
   it('clips each child record to the region once', async () => {
@@ -478,5 +480,51 @@ describe('MultiPairwiseSyntenyAdapter', () => {
     expect(b.get('CIGAR')).toBeUndefined()
     expect(b.id()).toMatch(/^0-[^:]+:7000-9000$/)
     expect(String(b.get('syntenyId'))).toMatch(/^0:[^:]+:7000-9000$/)
+  })
+
+  it('keeps a gene child record whole when clipping to the region', async () => {
+    const mcscan = (mate: string) => ({
+      type: 'MCScanAnchorsAdapter',
+      mcscanAnchorsLocation: loc(
+        '../MCScanAnchorsAdapter/test_data/grape.peach.anchors.gz',
+      ),
+      bed1Location: loc('../MCScanAnchorsAdapter/test_data/grape.bed.gz'),
+      bed2Location: loc('../MCScanAnchorsAdapter/test_data/peach.bed.gz'),
+      assemblyNames: ['grape', mate],
+    })
+    const star = new Adapter(
+      configSchema.create({ adapters: [mcscan('peach'), mcscan('peachB')] }),
+      conf =>
+        Promise.resolve({
+          dataAdapter: new MCScanAnchorsAdapter(
+            MCScanConfigSchema.create(conf),
+          ),
+          sessionIds: new Set<string>(),
+        }),
+    )
+    const genes = await firstValueFrom(
+      star
+        .getFeaturesInMultipleRegions(
+          [
+            {
+              assemblyName: 'grape',
+              refName: 'chr1',
+              start: 100566,
+              end: 300566,
+            },
+          ],
+          { clipToRegion: true },
+        )
+        .pipe(toArray()),
+    )
+    const straddling = genes.filter(
+      f => f.get('name') === genes[0]!.get('name'),
+    )
+    expect(
+      straddling.map(f => [f.id().split('-')[0], f.get('start'), f.get('end')]),
+    ).toEqual([
+      ['0', 93399, 107732],
+      ['1', 93399, 107732],
+    ])
   })
 })

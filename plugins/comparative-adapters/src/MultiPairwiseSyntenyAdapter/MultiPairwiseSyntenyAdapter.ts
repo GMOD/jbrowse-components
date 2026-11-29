@@ -22,6 +22,7 @@ import type {
   DeclaredLane,
   LodTierInfo,
 } from '@jbrowse/synteny-core'
+import type { Observable } from 'rxjs'
 
 export interface StarChild<T = BaseFeatureDataAdapter> {
   index: number
@@ -273,6 +274,32 @@ export default class MultiPairwiseSyntenyAdapter extends ComparativeAdapterBase<
    * subscribes at once.
    */
   getFeatures(region: Region, opts: MultiPairwiseSyntenyOptions = {}) {
+    return this.fromChildren(region, opts, (adapter, childOpts) =>
+      adapter.getFeatures(region, childOpts),
+    )
+  }
+
+  /**
+   * Each child clips its own records, since only it knows whether they are
+   * alignments to cut at the region edge or genes to keep whole.
+   */
+  protected override getRegionFeatures(
+    region: Region,
+    opts: MultiPairwiseSyntenyOptions,
+  ) {
+    return this.fromChildren(region, opts, (adapter, childOpts) =>
+      adapter.getFeaturesInMultipleRegions([region], childOpts),
+    )
+  }
+
+  private fromChildren(
+    region: Region,
+    opts: MultiPairwiseSyntenyOptions,
+    read: (
+      adapter: BaseFeatureDataAdapter,
+      childOpts: MultiPairwiseSyntenyOptions,
+    ) => Observable<Feature>,
+  ) {
     return ObservableCreate<Feature>(async observer => {
       const star = await this.star(opts)
       const children = childrenForLanes(
@@ -283,12 +310,10 @@ export default class MultiPairwiseSyntenyAdapter extends ComparativeAdapterBase<
       const slot = createStatusFanOut(opts.statusCallback)
       forkJoin(
         children.map(child =>
-          child.adapter
-            .getFeatures(region, { ...opts, statusCallback: slot() })
-            .pipe(
-              map(feature => rekey(child.index, feature)),
-              toArray(),
-            ),
+          read(child.adapter, { ...opts, statusCallback: slot() }).pipe(
+            map(feature => rekey(child.index, feature)),
+            toArray(),
+          ),
         ),
       )
         .pipe(mergeMap(perChild => perChild.flat()))
