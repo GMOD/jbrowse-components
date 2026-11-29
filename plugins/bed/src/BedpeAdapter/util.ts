@@ -6,7 +6,7 @@ import { parseStrand } from '../util.ts'
 const svTypes = new Set(['DUP', 'TRA', 'INV', 'CNV', 'DEL'])
 
 // BEDPE's chrom for an end it has no locus for, as `bedtools bamtobed -bedpe`
-// writes an unmapped mate
+// writes whichever end of a pair is unmapped
 export const UNMAPPED = '.'
 
 export function featureData(
@@ -16,12 +16,13 @@ export function featureData(
   names?: string[],
 ) {
   const l = line.split('\t')
-  const ref1 = l[flip ? 3 : 0]!
-  const start1 = +l[flip ? 4 : 1]!
-  const end1 = +l[flip ? 5 : 2]!
-  const ref2 = l[flip ? 0 : 3]!
-  const start2 = +l[flip ? 1 : 4]!
-  const end2 = +l[flip ? 2 : 5]!
+  const swap = flip || l[0] === UNMAPPED
+  const ref1 = l[swap ? 3 : 0]!
+  const start1 = +l[swap ? 4 : 1]!
+  const end1 = +l[swap ? 5 : 2]!
+  const ref2 = l[swap ? 0 : 3]!
+  const start2 = +l[swap ? 1 : 4]!
+  const end2 = +l[swap ? 2 : 5]!
   // '.' is BED's "missing" marker, so a file that leaves the standard name and
   // score columns unset must not produce the literal string '.' and a NaN
   // score. Same rule `defaultParser` applies on the plain-BED path.
@@ -31,8 +32,8 @@ export function featureData(
   // flipped row they anchored the feature at one end and gave it the other
   // end's orientation, which every consumer reading a junction edge off the
   // strand then got backwards for that half of the record.
-  const strand1 = parseStrand(l[flip ? 9 : 8])
-  const strand2 = parseStrand(l[flip ? 8 : 9])
+  const strand1 = parseStrand(l[swap ? 9 : 8])
+  const strand2 = parseStrand(l[swap ? 8 : 9])
   const extra = l.slice(10)
   const rest = names
     ? Object.fromEntries(names.slice(10).map((n, idx) => [n, extra[idx]]))

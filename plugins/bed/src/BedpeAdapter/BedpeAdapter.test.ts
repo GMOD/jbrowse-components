@@ -113,9 +113,9 @@ test('gets correct reference sequence names', async () => {
   expect(refNames).toEqual(['chr1', 'chr2', 'chr3'])
 })
 
-// unmapped-mate.bedpe: a pair p1 on chr1, and u1 whose mate is `. -1 -1`, as
-// `bedtools bamtobed -bedpe` writes an unmapped one
-test('an unmapped mate names no refName and gives its read no mate', async () => {
+// unmapped-mate.bedpe: a pair p1 on chr1, u1 whose second end is `. -1 -1` and
+// u2 whose first end is, as `bedtools bamtobed -bedpe` writes an unmapped end
+test('an unmapped end in either position names no refName and gives its read no mate', async () => {
   const adapter = new BedpeAdapter(
     configSchema.create({
       bedpeLocation: {
@@ -130,10 +130,21 @@ test('an unmapped mate names no refName and gives its read no mate', async () =>
       .getFeatures({ assemblyName: 'x', refName: 'chr1', start: 0, end: 1000 })
       .pipe(toArray()),
   )
-  const unmapped = features.filter(f => f.get('name') === 'u1')
-  expect(unmapped).toHaveLength(1)
-  expect(unmapped[0]!.get('start')).toBe(100)
-  expect(unmapped[0]!.get('mate')).toBeUndefined()
+  const reads = ['u1', 'u2'].map(name =>
+    features
+      .filter(f => f.get('name') === name)
+      .map(f => ({
+        refName: f.get('refName'),
+        start: f.get('start'),
+        end: f.get('end'),
+        strand: f.get('strand'),
+        mate: f.get('mate'),
+      })),
+  )
+  expect(reads).toEqual([
+    [{ refName: 'chr1', start: 100, end: 200, strand: 1, mate: undefined }],
+    [{ refName: 'chr1', start: 300, end: 400, strand: -1, mate: undefined }],
+  ])
 })
 
 test('parses header correctly', async () => {

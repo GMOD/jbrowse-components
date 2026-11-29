@@ -46,6 +46,7 @@ export default class BedpeAdapter extends BaseFeatureDataAdapter<BedpeAdapterCon
         }
       }
     }
+    delete feats1[UNMAPPED]
     return { header: headerLines.join('\n'), feats1, feats2 }
   }
 

@@ -35,3 +35,19 @@ test('a Sniffles BEDPE sheet is classed by its SV type column', () => {
     ['BND', 273],
   ])
 })
+
+test('a row whose first end is unmapped is located at its mapped end, with no mate', () => {
+  const sheet = stateModelFactory().create(
+    parseBedPEBuffer(
+      stringToUint8Array('.\t-1\t-1\tchr1\t300\t400\tu2\t5\t.\t-\n'),
+    ),
+  )
+  expect(sheet.rows?.map(r => r.derived)).toEqual([
+    {
+      svType: undefined,
+      location: 'chr1:301..400',
+      size: 100,
+      mate: undefined,
+    },
+  ])
+})
