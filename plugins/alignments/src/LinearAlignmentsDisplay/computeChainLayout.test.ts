@@ -1479,7 +1479,7 @@ describe('stacked sub-rows for overlapping split segments', () => {
       )
     })
 
-    test('the same reads cut into more fetch blocks stack the same', () => {
+    test('the same reads cut into more fetch blocks, arriving in another order, stack the same', () => {
       const [one] = layoutRegions(
         [foldRegion],
         [{ refName: 'chr3', start: 0, end: 40_000 }],
@@ -1487,15 +1487,18 @@ describe('stacked sub-rows for overlapping split segments', () => {
       const blocks = layoutRegions(
         [
           foldRegion.filter(([start]) => start < 1100),
-          foldRegion.filter(([start, end]) => end > 1100 && start < 2000),
-          foldRegion.filter(([, end]) => end > 2000),
+          foldRegion
+            .filter(([start, end]) => end > 1100 && start < 3000)
+            .toReversed(),
+          foldRegion.filter(([, end]) => end > 3000),
         ],
         [
           { refName: 'chr3', start: 0, end: 1100 },
-          { refName: 'chr3', start: 1100, end: 2000 },
-          { refName: 'chr3', start: 2000, end: 40_000 },
+          { refName: 'chr3', start: 1100, end: 3000 },
+          { refName: 'chr3', start: 3000, end: 40_000 },
         ],
       )
+      expect(one!.get(keyOf(long))).toBe(1)
       for (const region of blocks) {
         for (const [key, row] of region) {
           expect([key, row]).toEqual([key, one!.get(key)])
