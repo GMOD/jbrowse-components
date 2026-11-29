@@ -78,6 +78,8 @@ landed one.
   the end, and a stacked chain in several regions leads its own block. A
   molecule with two fold sets whose top strands differ is ranked by its
   leftmost.
+  [ADR-293](adr-293-the-linked-view-places-a-molecule-by-its-sv-evidence-then-widest-first.md)
+  orders the one-row chains after them.
 - **Every join between two rows of a stacked molecule is an elbow**
   (`CONNECTOR_RUN_FIRST` / `CONNECTOR_RUN_LAST`), split junction or mate link,
   same strand or not (`joinsSubRows` keeps them out of the straight-line pass).

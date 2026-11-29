@@ -272,7 +272,10 @@ an `onClick` gets nothing, `closeContextMenu` ran first.
   before one-row ones, forward-topped before reverse-topped
   (`placementGroup`), so a pile of folds read off both strands is two blocks
   of one color order each; a new key in `compareChainsCanonically` goes after
-  it or the blocks interleave. The overlap bar and the
+  it or the blocks interleave. One-row chains in one region then take the order of the SV
+  evidence their reads carry (`chainSvEvidence`, a bit per `svSignalTier`,
+  ADR-293), each combination a block, and the widest chain first within a
+  block. The overlap bar and the
   overlap kinds are found per row, so a same-strand overlap (a tandem
   duplication) keeps one row and its yellow bar. The chain's hit box
   (`chainFlatbush`) in each region spans the rows of the pieces that region

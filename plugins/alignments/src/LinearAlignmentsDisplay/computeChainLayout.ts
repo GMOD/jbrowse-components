@@ -1,3 +1,4 @@
+import { svSignalTier } from '@jbrowse/alignments-core'
 import {
   SAM_FLAG_FIRST_IN_PAIR,
   SAM_FLAG_PAIRED,
@@ -49,8 +50,13 @@ const MATE_ENDS = SAM_FLAG_FIRST_IN_PAIR | SAM_FLAG_SECOND_IN_PAIR
 // since a row cap drops from the end and those chains are what joins the
 // regions; then the stacked chains, forward-topped before reverse-topped, so a
 // pile of folds reads as two blocks of one colour order each, a block's own
-// region-crossing chains leading it; then packing distance, then span, then
-// chain name.
+// region-crossing chains leading it; then the rest by the `svSignalTier`s
+// their reads reach (ADR-293), strongest first as the pileup's svSignal sort
+// ranks reads and a chain with a second kind of evidence ahead of one without,
+// so the molecules carrying an event sit above the ones that do not and each
+// kind of evidence is a block of its own; then packing distance, widest
+// first, so a pair spanning an event sits above the reads stacked at its two
+// ends; then span, then chain name.
 // The tiebreaks matter for the same reason `compareReadsCanonically`
 // (sortLayout.ts) needs them — first-fit-lowest-row placement is arrival-order
 // sensitive and JS sort is stable, so a distance-only comparator hands ties to
@@ -66,6 +72,7 @@ interface PackedChain {
   crossesRegions: boolean
   height: number
   stackRank: number
+  svEvidence: number
   secondary: boolean
 }
 
@@ -73,14 +80,25 @@ const FORWARD_ON_TOP = 0
 const REVERSE_ON_TOP = 1
 const NOT_STACKED = 2
 
-const placementGroup = ({ crossesRegions, stackRank }: PackedChain) =>
-  crossesRegions && stackRank === NOT_STACKED ? 0 : stackRank + 1
+const ALL_EVIDENCE = 0b111
+
+function placementGroup({
+  crossesRegions,
+  stackRank,
+  svEvidence,
+}: PackedChain) {
+  return stackRank !== NOT_STACKED
+    ? stackRank + 1
+    : crossesRegions
+      ? 0
+      : NOT_STACKED + 1 + ALL_EVIDENCE - svEvidence
+}
 
 function compareChainsCanonically(a: PackedChain, b: PackedChain) {
   return (
     placementGroup(a) - placementGroup(b) ||
     Number(b.crossesRegions) - Number(a.crossesRegions) ||
-    a.distance - b.distance ||
+    b.distance - a.distance ||
     a.minStart - b.minStart ||
     a.maxEnd - b.maxEnd ||
     (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)
@@ -181,6 +199,7 @@ interface MergedChain {
   maxEnd: number
   distance: number
   crossesRegions: boolean
+  svEvidence: number
   secondary: boolean
   reach: number
   refSeen: string | undefined
@@ -222,6 +241,22 @@ function secondaryChains({
   return secondary
 }
 
+// A bit per `svSignalTier` above 0 that some read of the chain reaches, the
+// strongest tier the highest bit.
+function chainSvEvidence({
+  readCategoryBits,
+  readChainIndices,
+  chainNames,
+}: ChainPileupData) {
+  const evidence = new Uint8Array(chainNames.length)
+  for (let i = 0; i < readChainIndices.length; i++) {
+    const chain = readChainIndices[i]!
+    evidence[chain] =
+      evidence[chain]! | ((1 << svSignalTier(readCategoryBits[i]!)) >> 1)
+  }
+  return evidence
+}
+
 // Negated for a whole-view flip, so its rows mirror the unflipped view's.
 function placementAxis(
   entries: [number, ChainedPileupData][],
@@ -240,7 +275,7 @@ function placementAxis(
 
 // Chains spanning multiple regions are merged by name. min/max give the true
 // span; `distance` is a packing-order key only (`compareChainsCanonically` sorts
-// it ASCENDING, so the tightest chains take the lowest rows) — placement itself
+// it DESCENDING, so the widest chains take the top rows) — placement itself
 // uses the merged min/max, so the key can never cause a collision, only a worse
 // ordering. It used to take the max of what each region reported, which for the
 // case this layout exists to serve is every region understating it: a fusion's
@@ -261,9 +296,11 @@ function mergeChains(
       const { chainNames, chainAbsMinStarts, chainAbsMaxEnds, chainDistances } =
         data
       const secondaryChain = secondaryChains(data)
+      const chainEvidence = chainSvEvidence(data)
       for (let i = 0; i < chainNames.length; i++) {
         const name = chainNames[i]!
         const secondary = secondaryChain[i] === 1
+        const svEvidence = chainEvidence[i]!
         const lo = chainAbsMinStarts[i]!
         const hi = chainAbsMaxEnds[i]!
         const distance = chainDistances[i]!
@@ -278,6 +315,7 @@ function mergeChains(
             maxEnd,
             distance,
             crossesRegions: false,
+            svEvidence,
             secondary,
             reach: 0,
             refSeen: refName,
@@ -333,6 +371,7 @@ function mergeChains(
     crossesRegions: b.crossesRegions,
     height: stackRanks.has(name) ? 2 : 1,
     stackRank: stackRanks.get(name) ?? NOT_STACKED,
+    svEvidence: b.svEvidence,
     secondary: b.secondary,
   }))
 }

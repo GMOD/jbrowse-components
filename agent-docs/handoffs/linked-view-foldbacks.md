@@ -52,6 +52,10 @@ users to really intuitively understand our visuals".
   blue-over-red pile messy and picked the blocks over "forward strand always
   on top" from captures of both. The picks page, with its captures, is
   `round6-review/picks-page/`.
+- **One-row molecules are placed by their SV evidence, then widest first**
+  (ADR-293), so the pairs spanning a short-read deletion fill the first screen
+  without the `svSignal` filter. The captures of four orders at thirteen loci,
+  the review's probes and the gate logs are in `round7-widest/`.
 
 ## Decided, nothing to build
 
@@ -114,13 +118,6 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
   arc whose apex is off screen to the left sits under the "Aggregate arcs" chip.
   The count layout keeps off the divider between regions and could keep off the
   chip row (`bandChipRowWidth`) the same way.
-- **Paired short reads in the linked view** put the discordant pairs below a 500
-  px track unless the `svSignal` filter is on (`del_pairs_linked` against
-  `del_pairs_linked_svsignal` in `earlier/panel/shots/`): rows fill in start
-  order, so a pair spanning the deletion lands under every read stacked at its
-  left end. Laying chains out widest first would lift them; that changes the
-  look of every linked view, so it needs a spike shot across the panel before
-  anyone decides.
 - **An interchromosomal join has no mark in the default track**; only the linked
   view connects the windows.
   `ideas/waiting-on-a-call/one-mark-per-interchromosomal-cluster.md` holds the

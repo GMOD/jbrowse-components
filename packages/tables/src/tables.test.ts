@@ -1208,7 +1208,11 @@ test('every connector’s dip ends above the bottom of its rows, as the display 
 test('a curve the bottom row flattens to no dip stays a curve on its row, where a bow rises over it', async () => {
   const t = await engine.alignments({
     ...PAIRED_INVERSION,
-    display: { unit: 'chain', pileup: { mark: { height: 3 } } },
+    display: {
+      unit: 'chain',
+      pileup: { mark: { height: 3 } },
+      filter: [{ field: 'svSignal', equal: true }],
+    },
   })
   const c = t.connectors
   const flat = c.kind.flatMap((kind, i) =>

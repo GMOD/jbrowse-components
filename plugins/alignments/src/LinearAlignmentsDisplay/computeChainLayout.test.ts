@@ -1,4 +1,10 @@
-import { namesToBlock } from '@jbrowse/alignments-core'
+import {
+  READ_DISCORDANT,
+  READ_SPLIT,
+  READ_SV_DELETION,
+  namesToBlock,
+  withSvTier,
+} from '@jbrowse/alignments-core'
 import {
   SAM_FLAG_FIRST_IN_PAIR,
   SAM_FLAG_PAIRED,
@@ -37,6 +43,7 @@ function makeChainData(opts: {
     hasSupp?: boolean
     colorType?: number
     readFlags?: number[]
+    readCategoryBits?: number[]
   }[]
 }): PileupDataResult {
   const { chains } = opts
@@ -92,7 +99,14 @@ function makeChainData(opts: {
     readPairOrientations: new Uint8Array(numReads),
     readStrands: new Int8Array(numReads),
     readInterchrom: new Uint8Array(numReads),
-    readCategoryBits: new Uint8Array(numReads),
+    readCategoryBits: Uint8Array.from(
+      chains.flatMap(c =>
+        Array.from(
+          { length: c.numReads ?? 1 },
+          (_, r) => c.readCategoryBits?.[r] ?? 0,
+        ),
+      ),
+    ),
     readFillColors: new Uint32Array(0),
     readColorCategories: new Uint8Array(0),
     segmentPositions: new Uint32Array(0),
@@ -325,7 +339,7 @@ describe('computeMultiRegionChainLayout — cross-region consistency', () => {
   })
 
   // A row cap drops chains from the end of the packing order, and a chain in
-  // two regions is what joins them, so it packs ahead of a tighter chain that
+  // two regions is what joins them, so it packs ahead of a wider chain that
   // stays in one.
   const crossingAndLocal = () => {
     const wideL = makeChainData({
@@ -338,7 +352,7 @@ describe('computeMultiRegionChainLayout — cross-region consistency', () => {
         { name: 'wide', minStart: 9000, maxEnd: 9100, distance: 100 },
         // inside `wide`'s merged span, so the two collide and the order
         // decides the rows
-        { name: 'local', minStart: 2000, maxEnd: 2400, distance: 50 },
+        { name: 'local', minStart: 2000, maxEnd: 2400, distance: 20_000 },
       ],
     })
     return [
@@ -347,7 +361,7 @@ describe('computeMultiRegionChainLayout — cross-region consistency', () => {
     ] satisfies [number, PileupDataResult][]
   }
 
-  test('a chain crossing regions packs ahead of a tighter local one', () => {
+  test('a chain crossing regions packs ahead of a wider local one', () => {
     const { rowMap } = computeMultiRegionChainLayout(crossingAndLocal())
     expect(rowMap.get('wide')!).toBeLessThan(rowMap.get('local')!)
   })
@@ -389,8 +403,8 @@ describe('computeMultiRegionChainLayout — cross-region consistency', () => {
         { name: 'fusion', minStart: 1000, maxEnd: 1100, distance: 100 },
         // Crosses the same two chromosomes, so the two collide and the packing
         // ORDER is what decides their rows. It reaches 400bp on chr22 against
-        // `fusion`'s 100 on each of two, so `fusion` is the tighter chain and
-        // belongs above it, though its ends sit further apart on the axis.
+        // `fusion`'s 100 on each of two, so it is the wider chain and belongs
+        // above `fusion`, whose ends sit further apart on the axis.
         { name: 'other', minStart: 1000, maxEnd: 1400, distance: 400 },
       ],
     })
@@ -406,9 +420,9 @@ describe('computeMultiRegionChainLayout — cross-region consistency', () => {
       ],
       regions,
     )
-    // Charged the axis gap, `fusion` outscored `other` and went below it; by
-    // its reach it scores 100 against 400 and takes the row above.
-    expect(rowMap.get('fusion')!).toBeLessThan(rowMap.get('other')!)
+    // Charged the axis gap, `fusion` outscored `other` and went above it; by
+    // its reach it scores 100 against 400 and takes the row below.
+    expect(rowMap.get('other')!).toBeLessThan(rowMap.get('fusion')!)
   })
 
   // The merged span of a single-region chain IS the span its distance came from,
@@ -421,7 +435,82 @@ describe('computeMultiRegionChainLayout — cross-region consistency', () => {
     const { rowMap } = computeMultiRegionChainLayout([
       [0, makeChainData({ regionStart: 1000, chains })],
     ])
-    expect(rowMap.get('b')!).toBeLessThan(rowMap.get('a')!)
+    expect(rowMap.get('a')!).toBeLessThan(rowMap.get('b')!)
+  })
+
+  // A pair spanning a deletion is the widest chain in view, and placed last it
+  // lands under every read stacked at its two ends.
+  test('the widest chain takes the top row', () => {
+    const { rowMap } = computeMultiRegionChainLayout([
+      [
+        0,
+        makeChainData({
+          regionStart: 1000,
+          chains: [
+            { name: 'left', minStart: 1000, maxEnd: 1150, distance: 150 },
+            { name: 'right', minStart: 4000, maxEnd: 4150, distance: 150 },
+            { name: 'spanning', minStart: 1100, maxEnd: 4100, distance: 3000 },
+          ],
+        }),
+      ],
+    ])
+    expect(Object.fromEntries(rowMap)).toEqual({
+      spanning: 0,
+      left: 1,
+      right: 1,
+    })
+  })
+
+  describe('SV evidence', () => {
+    const split = withSvTier(READ_SPLIT, 60, true, undefined)
+    const gapped = withSvTier(READ_SV_DELETION, 60, false, undefined)
+    const discordant = withSvTier(READ_DISCORDANT, 60, false, undefined)
+    const rowsOf = (
+      chains: { name: string; distance: number; readCategoryBits: number[] }[],
+    ) =>
+      [
+        ...computeMultiRegionChainLayout([
+          [
+            0,
+            makeChainData({
+              regionStart: 1000,
+              chains: chains.map(chain => ({
+                ...chain,
+                minStart: 1000,
+                maxEnd: 1000 + chain.distance,
+                numReads: chain.readCategoryBits.length,
+              })),
+            }),
+          ],
+        ]).rowMap,
+      ]
+        .toSorted((a, b) => a[1] - b[1])
+        .map(([name]) => name)
+
+    test('a chain is placed by the strongest evidence its reads carry, whatever its width', () => {
+      expect(
+        rowsOf([
+          { name: 'plain', distance: 900, readCategoryBits: [0, 0] },
+          { name: 'discordant', distance: 800, readCategoryBits: [discordant] },
+          { name: 'gapped', distance: 700, readCategoryBits: [gapped] },
+          { name: 'split', distance: 600, readCategoryBits: [0, split] },
+        ]),
+      ).toEqual(['split', 'gapped', 'discordant', 'plain'])
+    })
+
+    test('a chain with a second kind of evidence is a block ahead of one without', () => {
+      expect(
+        rowsOf([
+          { name: 'split wide', distance: 900, readCategoryBits: [split] },
+          {
+            name: 'split and discordant',
+            distance: 500,
+            readCategoryBits: [split, discordant],
+          },
+          { name: 'split narrow', distance: 400, readCategoryBits: [split] },
+        ]),
+      ).toEqual(['split and discordant', 'split wide', 'split narrow'])
+    })
   })
 
   test('non-overlapping chains in different regions share a row', () => {
@@ -1554,7 +1643,7 @@ describe('stacked sub-rows for overlapping split segments', () => {
       ).toEqual([1, 1, 1, -1, -1, -1])
     })
 
-    test('a view with no stacked molecule lays out as it did before folds were ordered', () => {
+    test('a view with no stacked molecule packs its chains widest first', () => {
       const { rowMap, maxY, subRowsByRegion } = layout(
         pileOf([
           [[1000, 3000, 0, PRIMARY, 1]],
@@ -1577,13 +1666,13 @@ describe('stacked sub-rows for overlapping split segments', () => {
       )
       expect(subRowsByRegion.size).toBe(0)
       expect(Object.fromEntries(rowMap)).toEqual({
-        m0: 1,
-        m1: 3,
-        m2: 2,
-        m3: 0,
-        m4: 4,
-        m5: 0,
-        m6: 0,
+        m0: 2,
+        m1: 1,
+        m2: 3,
+        m3: 4,
+        m4: 0,
+        m5: 4,
+        m6: 1,
       })
       expect(maxY).toBe(5)
     })
