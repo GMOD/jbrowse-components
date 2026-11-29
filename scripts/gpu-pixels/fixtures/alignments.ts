@@ -107,12 +107,14 @@ export function pileupUniforms(
       read.UNIFORM_SLOT_ARRAYS.linkedReadColor.length,
       () => zero4,
     ) as read.Uniforms['linkedReadColor'],
-    readCategoryColor: slots(21, i =>
-      i === read.RC_FWD_STRAND
-        ? vec4(FWD)
-        : i === read.RC_REV_STRAND
-          ? vec4(REV)
-          : zero4,
+    readCategoryColor: slots(
+      read.UNIFORM_SLOT_ARRAYS.readCategoryColor.length,
+      i =>
+        i === read.RC_FWD_STRAND
+          ? vec4(FWD)
+          : i === read.RC_REV_STRAND
+            ? vec4(REV)
+            : zero4,
     ) as read.Uniforms['readCategoryColor'],
     pxPerBp: 1 / bpPerPx,
     devicePixelRatio: dpr,
