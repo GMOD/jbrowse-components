@@ -2,9 +2,9 @@
 name: linked-view-foldbacks
 description:
   "Long-read SVs drawn straight from a BAM: band names, own-strand colours,
-  split-from-SA-tag colour and the count-label layout are landed; two rows for
-  a foldback has green gates and waits on one stopped ship check, a rebase and
-  a ggjbrowse engine bump."
+  split-from-SA-tag colour, the count-label layout and two rows for a foldback
+  are landed; the figure reshoot and the ggjbrowse gallery's JBrowse halves are
+  what is left of that round, and two wider fixes wait on a spike and a call."
 ---
 
 # Long-read SVs in the alignments track
@@ -15,16 +15,6 @@ rotation" track (https://kero.hgc.jp/examples/CLCL/hg38/index.html, BAM
 chr19:1,201,271-1,232,962). His aim: the default track, or the default plus one
 Read connections switch, draws an SV well with nothing hand-tuned, and "i need
 users to really intuitively understand our visuals".
-
-## State at the stop (2026-11-29)
-
-- **Local main is ahead of origin** by the count-label layout (seventeen
-  commits ending `42671409c6`), one doc commit of another session and this
-  handoff. The layout's gates ran on ada at `42671409c6` (326 related suites,
-  `--types`). Not yet run: ggjbrowse's `scripts/check-against-jbrowse.sh`
-  against it, then the push.
-- **Origin main is green through `eeb0dc65cb`**, the Downstream canary
-  included (ggjbrowse `3fc93f4` carries engine `634452e492`).
 
 ## Landed
 
@@ -38,15 +28,21 @@ users to really intuitively understand our visuals".
   changes colour on a pan. About 13% of the primaries in an ONT pileup carry
   the tag, so that share of an ordinary long-read linked view now paints light
   red or blue; the `split` facet already filed them as split.
-- **Aggregate-arc counts that would overprint are set apart** (local main,
-  `features/junctions/labelLayout.ts`, 222 lines): one left-to-right pass
-  pushes a count right of the counts before it on its level, a count closer
-  than the gap counts as overprinting, a count past its reach is dropped, and
-  only arcs within a flat 2 px of each other share one count. A pushed count
-  and the one it was pushed off carry an underline in their arc's colour.
-  HG008-T chr7:361,636 reads "3 33 2 54", COLO829 chr7:126,527,390 "16 19", the
-  PTEN deletion "32 6" (ADR-288 keeps a split and a gapped deletion as two
-  junctions). Two probing reviews shaped it, and the second's fixes are in.
+- **Aggregate-arc counts that would overprint are set apart**
+  (`features/junctions/labelLayout.ts`): one left-to-right pass pushes a count
+  right of the counts before it on its level, a count closer than the gap
+  counts as overprinting, a count past its reach is dropped, and only arcs
+  within a flat 2 px of each other share one count. A pushed count and the one
+  it was pushed off carry an underline in their arc's colour. HG008-T
+  chr7:361,636 reads "3 33 2 54", COLO829 chr7:126,527,390 "16 19", the PTEN
+  deletion "32 6" (ADR-288 keeps a split and a gapped deletion as two
+  junctions).
+- **A read that folds back over itself takes two rows, one strand each, joined
+  by an elbow** (ADR-290). Four probing reviews; the last compared the path a
+  host draws from the tables' `elbowAlongRow` / `elbowAlongEndRow` columns with
+  the display's at 68 elbows (flipped regions, seams, a three-piece molecule, a
+  mate link across a fold's rows) and found them the same. Its probes are in
+  `round4/rows-final/`.
 
 ## Decided, nothing to build
 
@@ -65,35 +61,17 @@ users to really intuitively understand our visuals".
   arc's span (it hid an alternative acceptor's 40 under an 812 with feet 21 px
   apart); hiding the PTEN gap deletion's 6.
 
-## Next, in order
+## Next
 
-- **Two rows for a foldback: one ship check, rebase, land.** Branch
-  `worktree-agent-ac92d4625fa2417cf`, head `9a3f7c5567`, on `eeb0dc65cb`. At
-  that head on ada: 1,642 related suites, `--types` and
-  `scripts/moduleClosure.test.ts` pass, and both jbrowse-web snapshot files pass
-  unchanged. A third probing review ruled "ship after these fixes" and the
-  fixes are in, with one reversed: the reviewer's single elbow corner drew the
-  elbow over the read bar for about 1.1 kb at `foldont` and 3.1 kb at STK11, so
-  the two-corner rule is back and ADR-290 records the fixed corner as Rejected.
-  Still to do:
-  - The ship/don't-ship check of the fix round (`fdf22b7494..9a3f7c5567`) was
-    stopped before it reported. Its brief is
-    `round4/briefs/11-final-check-two-row-delta.brief.md` and its partial probes
-    are in `round4/rows-final-stopped/`. Its mask probe had printed "visible
-    folds 139084, visible on one row 0". It had not yet compared the tables'
-    elbow handles with the painter's path, which no one has probed.
-  - Rebase onto main, rerun `jb-test` and `--types`, run eslint and oxlint on
-    the tree, land.
-  - New in the fix round: the tables report `kind: 'elbowAlongRow'` or
-    `'elbowAlongEndRow'` where they said `'straight'`; a strand mask per region
-    decides which chains can fold, so a fold whose two pieces never share a
-    displayed region keeps one row (ADR-290 says so).
-- **ggjbrowse engine bump after each push that changes the tables**: run its
-  `scripts/check-against-jbrowse.sh` against the pushed main (it passed against
-  `eeb0dc65cb` with no test change), then commit the bundle. The inversion
-  gallery pair was redrawn at `634452e492` and may change again with the SA-tag
-  colours.
-- **Reshoot and publish the figures** once two rows is in (lists below).
+- **A seam-crossing elbow in the tables API**: `alignmentConnectorCurves`
+  takes one `reversed` and says both ends lie in one region, so a host drawing
+  an `elbowAlongRow` across a seam has to map the corner through `endRegion`
+  itself. The last review's probe did that and agreed with the display; the
+  function's doc does not say how.
+- **ggjbrowse follows each push that changes the tables**: run its
+  `scripts/check-against-jbrowse.sh` against the pushed main, then commit the
+  bundle. A fold no longer reports an overlap span, so ggjbrowse's overlap test
+  reads a hand-built tandem duplication (`volvox-tandem-dup.bam`).
 
 ## What kero's track is
 
