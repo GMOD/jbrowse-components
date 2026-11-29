@@ -653,12 +653,6 @@ export default function stateModelFactory() {
         },
         /**
          * #action
-         */
-        setSvTypeFilter(svTypes: string[]) {
-          writeSvTypeFilter(svTypes)
-        },
-        /**
-         * #action
          * add an SV class to the filter, or take it out; with none left, or
          * all of them in, every class shows
          */
@@ -701,12 +695,6 @@ export default function stateModelFactory() {
         setSort(field: string, ascending: boolean) {
           self.sortField = field || undefined
           self.sortAscending = ascending
-        },
-        /**
-         * #action
-         */
-        setVisibleColumns(arg: Record<string, boolean>) {
-          self.visibleColumns = arg
         },
         /**
          * #action
