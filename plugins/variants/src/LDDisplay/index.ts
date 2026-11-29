@@ -5,6 +5,7 @@ import ldTrackDisplayConfigSchema from './configSchemaLDTrack.ts'
 import { LD_PLOT_EXAMPLES } from './plotExamples.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
+import type { DisplayTypeRegistry } from '@jbrowse/core/PluginManager'
 
 // The name/trackType pair stays literal strings: the api-docs generator finds
 // display↔track links by matching them here.
@@ -16,7 +17,7 @@ export default function LDDisplayF(pluginManager: PluginManager) {
         name: 'LDTrackDisplay',
         displayName: 'LD heatmap display',
         configSchema,
-        stateModel: () =>
+        stateModel: (): Promise<DisplayTypeRegistry['LDTrackDisplay']> =>
           import('./model.ts').then(f => f.default(configSchema)),
         trackType: 'LDTrack',
         rpcMethods: ['RenderLDData'],

@@ -620,8 +620,13 @@ const stateModelFactory = (configSchema: ChordVariantDisplayConfigModel) => {
     }))
 }
 
-export interface ChordVariantDisplayModel extends Instance<
-  ReturnType<typeof stateModelFactory>
-> {}
+export type ChordVariantDisplayStateModel = ReturnType<typeof stateModelFactory>
+export interface ChordVariantDisplayModel extends Instance<ChordVariantDisplayStateModel> {}
+
+declare module '@jbrowse/core/PluginManager' {
+  interface DisplayTypeRegistry {
+    ChordVariantDisplay: ChordVariantDisplayStateModel
+  }
+}
 
 export default stateModelFactory

@@ -38,6 +38,8 @@ import type { Signature } from '@jbrowse/core/util/jexl'
 const OF_VARIANT_TEXT: Signature = { params: ['record'], returns: 'string' }
 const OF_VARIANT_NUMBER: Signature = { params: ['record'], returns: 'number' }
 
+export type { LDDisplayStateModel } from './LDDisplay/model.ts'
+
 export default class VariantsPlugin extends Plugin {
   name = 'VariantsPlugin'
 

@@ -6,6 +6,7 @@ import { MARK_PLOT_EXAMPLES } from './markPlot.ts'
 import { retiredTypes } from './retired.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
+import type { DisplayTypeRegistry } from '@jbrowse/core/PluginManager'
 
 export const ReactComponent = lazyWithPreload(
   () => import('./components/LinearMarkDisplayComponent.tsx'),
@@ -19,7 +20,7 @@ export default function LinearMarkDisplayF(pluginManager: PluginManager) {
       displayName: 'Marks',
       configSchema,
       retiredTypes,
-      stateModel: () =>
+      stateModel: (): Promise<DisplayTypeRegistry['LinearMarkDisplay']> =>
         import('./model.ts').then(f =>
           f.stateModelFactory(pluginManager, configSchema),
         ),

@@ -389,4 +389,11 @@ export function stateModelFactory(
 export type LinearManhattanDisplayStateModel = ReturnType<
   typeof stateModelFactory
 >
+
+declare module '@jbrowse/core/PluginManager' {
+  interface DisplayTypeRegistry {
+    LinearManhattanDisplay: LinearManhattanDisplayStateModel
+  }
+}
+
 export interface LinearManhattanDisplayModel extends Instance<LinearManhattanDisplayStateModel> {}

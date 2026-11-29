@@ -7,6 +7,8 @@ import LinearManhattanDisplayF from './LinearManhattanDisplay/index.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
 
+export type { LinearManhattanDisplayStateModel } from './LinearManhattanDisplay/stateModelFactory.ts'
+
 export default class GWASPlugin extends Plugin {
   name = 'GWASPlugin'
 

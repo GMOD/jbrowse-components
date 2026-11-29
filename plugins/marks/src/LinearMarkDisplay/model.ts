@@ -1337,4 +1337,11 @@ export type { JoinedPlotFields, PlotFields } from './scanPlotFields.ts'
 export type { StepChannels } from './stepChannels.ts'
 
 export type LinearMarkDisplayStateModel = ReturnType<typeof stateModelFactory>
+
+declare module '@jbrowse/core/PluginManager' {
+  interface DisplayTypeRegistry {
+    LinearMarkDisplay: LinearMarkDisplayStateModel
+  }
+}
+
 export interface LinearMarkDisplayModel extends Instance<LinearMarkDisplayStateModel> {}

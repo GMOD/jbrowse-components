@@ -674,4 +674,11 @@ export default function stateModelFactory(configSchema: HicTrackConfigModel) {
 }
 
 export type LinearHicDisplayStateModel = ReturnType<typeof stateModelFactory>
+
+declare module '@jbrowse/core/PluginManager' {
+  interface DisplayTypeRegistry {
+    LinearHicDisplay: LinearHicDisplayStateModel
+  }
+}
+
 export type LinearHicDisplayModel = Instance<LinearHicDisplayStateModel>

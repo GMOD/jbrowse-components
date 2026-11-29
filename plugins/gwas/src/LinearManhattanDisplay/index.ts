@@ -5,6 +5,7 @@ import { configSchemaFactory } from './configSchemaFactory.ts'
 import { MANHATTAN_PLOT_EXAMPLES } from './plotExamples.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
+import type { DisplayTypeRegistry } from '@jbrowse/core/PluginManager'
 
 export default function LinearManhattanDisplayF(pluginManager: PluginManager) {
   pluginManager.addDisplayType(() => {
@@ -13,7 +14,7 @@ export default function LinearManhattanDisplayF(pluginManager: PluginManager) {
       name: 'LinearManhattanDisplay',
       displayName: 'Manhattan plot display',
       configSchema,
-      stateModel: () =>
+      stateModel: (): Promise<DisplayTypeRegistry['LinearManhattanDisplay']> =>
         import('./stateModelFactory.ts').then(f =>
           f.stateModelFactory(pluginManager, configSchema),
         ),

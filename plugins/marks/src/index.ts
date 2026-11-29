@@ -53,6 +53,9 @@ export type {
   ValueColor,
 } from './LinearMarkDisplay/markColor.ts'
 
+export type { LinearMarkDisplayStateModel } from './LinearMarkDisplay/model.ts'
+export type { LinearMultiRowFeatureDisplayStateModel } from './LinearMultiRowFeatureDisplay/model.ts'
+
 export default class MarksPlugin extends Plugin {
   name = 'MarksPlugin'
 

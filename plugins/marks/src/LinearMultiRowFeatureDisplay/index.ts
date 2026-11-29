@@ -5,6 +5,7 @@ import { configSchemaFactory } from './configSchema.ts'
 import { MULTI_ROW_PLOT_EXAMPLES } from './plotExamples.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
+import type { DisplayTypeRegistry } from '@jbrowse/core/PluginManager'
 
 const ReactComponent = lazyWithPreload(
   () => import('./components/LinearMultiRowFeatureDisplayComponent.tsx'),
@@ -19,7 +20,9 @@ export default function LinearMultiRowFeatureDisplayF(
       name: 'LinearMultiRowFeatureDisplay',
       displayName: 'Multi-row display',
       configSchema,
-      stateModel: () =>
+      stateModel: (): Promise<
+        DisplayTypeRegistry['LinearMultiRowFeatureDisplay']
+      > =>
         import('./model.ts').then(f =>
           f.stateModelFactory(pluginManager, configSchema),
         ),

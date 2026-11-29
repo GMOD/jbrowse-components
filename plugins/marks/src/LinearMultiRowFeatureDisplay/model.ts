@@ -324,4 +324,11 @@ export function stateModelFactory(
 export type LinearMultiRowFeatureDisplayStateModel = ReturnType<
   typeof stateModelFactory
 >
+
+declare module '@jbrowse/core/PluginManager' {
+  interface DisplayTypeRegistry {
+    LinearMultiRowFeatureDisplay: LinearMultiRowFeatureDisplayStateModel
+  }
+}
+
 export interface LinearMultiRowFeatureDisplayModel extends Instance<LinearMultiRowFeatureDisplayStateModel> {}

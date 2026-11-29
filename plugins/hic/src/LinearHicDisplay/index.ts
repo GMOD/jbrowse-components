@@ -6,6 +6,7 @@ import { HIC_PLOT_EXAMPLES } from './plotExamples.ts'
 import { retiredState } from './retired.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
+import type { DisplayTypeRegistry } from '@jbrowse/core/PluginManager'
 
 export default function LinearHicDisplayF(pluginManager: PluginManager) {
   pluginManager.addDisplayType(() => {
@@ -16,7 +17,8 @@ export default function LinearHicDisplayF(pluginManager: PluginManager) {
       configSchema,
       // lazily loaded: fetched when a Hi-C track is shown or a session names
       // this display
-      stateModel: () => import('./model.ts').then(f => f.default(configSchema)),
+      stateModel: (): Promise<DisplayTypeRegistry['LinearHicDisplay']> =>
+        import('./model.ts').then(f => f.default(configSchema)),
       trackType: 'HicTrack',
       rpcMethods: ['RenderHicData'],
       viewType: 'LinearGenomeView',

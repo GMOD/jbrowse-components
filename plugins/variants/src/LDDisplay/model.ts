@@ -556,4 +556,11 @@ export default function stateModelFactory(configSchema: LDDisplayConfigSchema) {
 }
 
 export type LDDisplayStateModel = ReturnType<typeof stateModelFactory>
+
+declare module '@jbrowse/core/PluginManager' {
+  interface DisplayTypeRegistry {
+    LDTrackDisplay: LDDisplayStateModel
+  }
+}
+
 export type LDDisplayModel = Instance<LDDisplayStateModel>
