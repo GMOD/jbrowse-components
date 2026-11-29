@@ -45,10 +45,49 @@ import type { HicTrackConfig, HicTrackConfigModel } from './configSchema.ts'
 import type { HicColorField, HicColorScale } from './hicColorConfigSchema.ts'
 import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
 import type { ColorScale } from '@jbrowse/core/ui/colorScale'
+import type { ContentBlock } from '@jbrowse/core/util/blockTypes'
 import type { AdapterRead } from '@jbrowse/core/util/installPrerequisiteFetch'
 import type { ExportSvgDisplayOptions } from '@jbrowse/display-kit/types'
 import type { Instance } from '@jbrowse/mobx-state-tree'
 import type React from 'react'
+
+// One region per displayed region: a static block's edge rarely falls on the
+// bin grid, so the bin straddling it would come back from each block's pair.
+function displayedRegionSpans(blocks: readonly ContentBlock[]) {
+  const spans: Pick<
+    ContentBlock,
+    | 'assemblyName'
+    | 'refName'
+    | 'start'
+    | 'end'
+    | 'reversed'
+    | 'displayedRegionIndex'
+  >[] = []
+  for (const {
+    assemblyName,
+    refName,
+    start,
+    end,
+    reversed,
+    displayedRegionIndex,
+  } of blocks) {
+    const last = spans.at(-1)
+    if (last?.displayedRegionIndex === displayedRegionIndex) {
+      last.start = Math.min(last.start, start)
+      last.end = Math.max(last.end, end)
+    } else {
+      spans.push({
+        assemblyName,
+        refName,
+        start,
+        end,
+        reversed,
+        displayedRegionIndex,
+      })
+    }
+  }
+  return spans
+}
 
 // The fallback order when the selected normalization is not in the file.
 const NORMALIZATION_PREFERENCE = ['KR', 'SCALE', 'VC_SQRT', 'VC']
@@ -642,17 +681,19 @@ export default function stateModelFactory(configSchema: HicTrackConfigModel) {
         installGlobalFetchAutorun(self, {
           prepare: () => {
             const { binSize } = self
-            const blocks = self.host.staticBlocks.contentBlocks
-            if (binSize === undefined || !blocks.length) {
+            const regions = displayedRegionSpans(
+              self.host.staticBlocks.contentBlocks,
+            )
+            if (binSize === undefined || !regions.length) {
               return undefined
             }
             // The worker sees neither the view's axis nor its pre-rename
             // refNames, so both travel beside the regions.
             const { originBp, axisBlocks } = triangleAxis(
-              blocks,
+              regions,
               self.host.displayedRegions,
             )
-            return { binSize, regions: [...blocks], axisBlocks, originBp }
+            return { binSize, regions, axisBlocks, originBp }
           },
           run: async ({ binSize, regions, axisBlocks, originBp }, ctx) =>
             await ctx.callRpc('RenderHicData', {
