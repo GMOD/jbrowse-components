@@ -456,10 +456,11 @@ export default function f(pluginManager: PluginManager) {
       },
       /**
        * #getter
-       * What a file picked from this computer, with the index field empty, is
-       * missing: its index (`required`, and the track cannot be added), or
-       * nothing, because it is read whole (`wholeFile`). Only when the format
-       * table's adapter is the one guessed, so a plugin's own guess is left be.
+       * What a file picked from this computer is missing: its index
+       * (`required`, and the track cannot be added), or nothing, because it is
+       * read whole (`wholeFile`), as a local `.fa.gz` is even given its `.fai`.
+       * Only when the format table's adapter is the one guessed, so a plugin's
+       * own guess is left be.
        */
       get localIndexNeed() {
         const { trackData, indexTrackData, adapterHint } = self

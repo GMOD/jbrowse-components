@@ -19,13 +19,15 @@ const useStyles = makeStyles()(theme => ({
 }))
 
 function indexDescription(model: AddTrackModel) {
-  const { detectedIndexName, localIndexNeed, trackData } = model
+  const { detectedIndexName, localIndexNeed, trackData, indexTrackData } = model
   return detectedIndexName
     ? `Found "${detectedIndexName}" next to the main file and filled it in. Replace it to use a different index.`
     : localIndexNeed?.kind === 'required'
       ? `Required: choose the ${localIndexNeed.suffix} index for this file. JBrowse cannot look next to a file picked from this computer.`
       : localIndexNeed?.kind === 'wholeFile'
-        ? 'Optional. Without one, the whole file is read at once, which suits a small file.'
+        ? indexTrackData
+          ? 'The whole file is read at once: a file picked from this computer cannot bring its second index (a .fa.gz’s .gzi). This suits a small file.'
+          : 'Optional. Without one, the whole file is read at once, which suits a small file.'
         : isBlobLocation(trackData) || isFileHandleLocation(trackData)
           ? 'Optional.'
           : 'Optional. Left empty, the index is looked for next to the main file.'

@@ -67,25 +67,25 @@ function specFor(
 }
 
 /**
- * What a browser-local file with no index chosen is missing: either its format
- * is read whole instead (`wholeFile`), or it cannot be read until its index is
- * chosen (`required`). `undefined` for a file with neighbors, a chosen index,
- * or a format that takes no index.
+ * What a browser-local file is missing: either its format is read whole
+ * instead (`wholeFile`), with no index chosen or with one that leaves a sidecar
+ * unfilled, or it cannot be read until its index is chosen (`required`).
+ * `undefined` for a file with neighbors, a chosen index that covers it, or a
+ * format that takes no index.
  */
 export function localIndexNeed(
   file: FileLocation,
   index: FileLocation | undefined,
   adapterHint?: string,
 ) {
-  const entry =
-    index || hasSiblings(file)
-      ? undefined
-      : matchFormat(getFileName(file), adapterHint)
+  const entry = hasSiblings(file)
+    ? undefined
+    : matchFormat(getFileName(file), adapterHint)
   const wholeFile = wholeFileFallback(entry, file, index, adapterHint)
   const suffix = indexSuffixOf(entry?.spec)
   return wholeFile
     ? { kind: 'wholeFile' as const, adapterType: wholeFile.adapterType }
-    : entry && 'adapterType' in entry.spec && suffix
+    : !index && entry && 'adapterType' in entry.spec && suffix
       ? {
           kind: 'required' as const,
           adapterType: entry.spec.adapterType,

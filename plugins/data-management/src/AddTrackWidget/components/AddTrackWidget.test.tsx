@@ -419,6 +419,16 @@ test('a local vcf.gz with no index is read whole, and can be added', async () =>
   expect(getByTestId('addTrackButton')).toBeEnabled()
 })
 
+test('a local fa.gz given its .fai is flagged as read whole', () => {
+  const { model } = getSession()
+  model.setTrackData(localFile('genome.fa.gz'))
+  model.setIndexTrackData(localFile('genome.fa.gz.fai'))
+  expect(model.localIndexNeed).toEqual({
+    kind: 'wholeFile',
+    adapterType: 'UnindexedFastaAdapter',
+  })
+})
+
 test('a URL BAM with no index can still be added', async () => {
   const { model } = getSession()
   const { getByTestId, findByText } = render(<AddTrackWidget model={model} />)
