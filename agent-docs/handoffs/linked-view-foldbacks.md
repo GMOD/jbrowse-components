@@ -3,8 +3,8 @@ name: linked-view-foldbacks
 description:
   "SVs drawn straight from a BAM. Landed and pushed: evidence-first linked rows,
   split-read tints, per-read arc order and feet, the split arc floor, aggregate
-  arcs above coverage. Open: publish 53 reshot figures, six ggjbrowse gallery
-  halves and its next engine, a parked pair arc."
+  arcs above coverage, and their 53 figures. Open: six ggjbrowse gallery halves
+  and its next engine, a parked pair arc."
 ---
 
 # SVs in the alignments track
@@ -23,8 +23,9 @@ users to really intuitively understand our visuals".
   Landed bullet and this handoff went out after it.
 - **ggjbrowse main `e28f186`** has the engine from `1d8bf387cd`, its tests and
   the R halves of its figures. It lacks the last Landed bullet.
-- **53 figures are reshot and not published.** The spec and caption edits
-  they need are on main. See Next.
+- **The 53 reshot figures are published** (`figures.lock` on main; 48 moved,
+  five compose parts were unchanged). The four shot after the tightest-first
+  fix were checked against their published copies first.
 
 ## Landed
 
@@ -63,6 +64,12 @@ Each ADR holds the rule, its costs and what was declined.
   reviewer read the one-line fix: it restores the earlier order for that
   block with the earlier test, 362 related suites pass, and the reshot figure
   draws its wedge again (`round7-widest/figures/crossfix/`).
+- **A junction count keeps clear of the band chip rows** (`Keepout` in
+  `features/junctions/labelLayout.ts`, `bandChipRowsOnScreen`), as it keeps
+  off a region divider. The `circrna/zkscan1_backsplice` count it was written
+  for had already moved clear when the arcs went to their strip above
+  coverage; it still applies to the tallest arcs' counts at a strip's top and
+  to arcs over coverage. No figure moved.
 
 ## Decided, nothing to build
 
@@ -91,19 +98,10 @@ Each ADR holds the rule, its costs and what was declined.
 
 ## Next
 
-- **Publish the figures.** Run the three `jb-shoot --publish` calls in
-  `round7-widest/figures/publish-commands.txt` one at a time from main and
-  commit `figures.lock`. The reshoot's report, its comparisons against the
-  published copies and against a baseline shoot of `bab999560e`, and the diff
-  images are in `round7-widest/figures/`. Four figures in that set were judged
-  from shots taken before the tightest-first fix
-  (`cancer_sv/k562_fusion_inspector_reads`, `k562_bcr_abl_split`,
-  `derivative_inserts`, `derivative_synteny`); their shots after it are in
-  `figures/crossfix/`, and only the first has been looked at.
-- **Held figures, each with its reason** (same folder): four `paper/sv_*`
-  figures that moved only by today's changes and are Colin's to rule on; six
-  that also carry an earlier unpublished change (`multi-sv-trio`,
-  `alignments_soft_clipped`, `alignments/strand_split_depth`,
+- **Held figures, each with its reason** (`round7-widest/figures/`): four
+  `paper/sv_*` figures that moved only by today's changes and are Colin's to
+  rule on; six that also carry an earlier unpublished change
+  (`multi-sv-trio`, `alignments_soft_clipped`, `alignments/strand_split_depth`,
   `display_settings_url_snapshot`, `pangenome_cactus/reads`,
   `protein/ccr5_delta32` and its combo); 49 alignments figures stale from
   before today, which today's changes did not move.
@@ -157,10 +155,6 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
   overlap the window, where the tables also list the mates a connector joins
   from left of it, so `unit: 'chain'` cannot run as an ordinary parity case.
   Filtering the helper's export side to the window would let it.
-- **A count under a band chip.** At `circrna/zkscan1_backsplice` the count of an
-  arc whose apex is off screen to the left sits under the "Aggregate arcs" chip.
-  The count layout keeps off the divider between regions and could keep off the
-  chip row (`bandChipRowWidth`) the same way.
 - **An interchromosomal join has no mark in the default track**; only the linked
   view connects the windows.
   `ideas/waiting-on-a-call/one-mark-per-interchromosomal-cluster.md` holds the
@@ -171,7 +165,8 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
 - **Republished earlier on 2026-11-29**: 49 figures after two rows for a fold,
   then five more after the fold order and the derived color
   (`round5-figures/`, `round6-review/figs/`).
-- **Reshot after today's later changes and not published**: see Next.
+- **Published at the end of 2026-11-29**: the 53 named in
+  `round7-widest/figures/publish-commands.txt`; logs `publish[123].log` there.
 - **Reshot and not published, each for a reason outside this thread**:
   - `rnaseq/junction_track`: a feature-track count "21" prints under the 1161
     arc.
