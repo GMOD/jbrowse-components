@@ -286,7 +286,11 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
           loc: 'chr:555,000-595,000',
           tracks: [
             { trackId: 'K12_genes' },
-            { trackId: 'ecoli_cactus_reads', height: 260 },
+            {
+              trackId: 'ecoli_cactus_reads',
+              height: 260,
+              junctions: { show: false },
+            },
           ],
         },
       ],

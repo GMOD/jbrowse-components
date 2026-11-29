@@ -233,7 +233,7 @@ export const pangenomeSpecs: ScreenshotSpec[] = [
               trackId: 'ecoli_e146_ont',
               unit: 'chain',
               facet: 'split',
-              height: 210,
+              height: 330,
             },
             {
               trackId: 'ecoli_pggb_depth',
@@ -251,7 +251,7 @@ export const pangenomeSpecs: ScreenshotSpec[] = [
     readySelector: displayReady('pileup-display'),
     readyTimeout: 120000,
     viewportWidth: 1000,
-    viewportHeight: 865,
+    viewportHeight: 985,
     tooltip: 'hide',
     actions: [PARK_CURSOR],
   },
