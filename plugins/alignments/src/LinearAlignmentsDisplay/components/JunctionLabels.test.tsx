@@ -24,6 +24,30 @@ test('a count is centred on its apex by y alone', () => {
   }
 })
 
+test('a count moved aside keeps the text color and gets an underline in its arc color, one left in place none', () => {
+  const theme = createJBrowseTheme()
+  const { container } = render(
+    <ThemeProvider theme={theme}>
+      <svg>
+        <JunctionLabels
+          labels={[
+            { key: 'moved', x: 100, y: 20, count: 42, mark: 0xff00ff00 },
+            { key: 'still', x: 300, y: 20, count: 7 },
+          ]}
+        />
+      </svg>
+    </ThemeProvider>,
+  )
+  const [moved, still] = [...container.querySelectorAll('g')]
+  expect(moved!.querySelectorAll('text')[1]!.getAttribute('fill')).toBe(
+    theme.palette.text.primary,
+  )
+  expect(
+    [...moved!.querySelectorAll('rect')].map(r => r.getAttribute('fill')),
+  ).toEqual([theme.palette.background.paper, 'rgba(0,255,0,1)'])
+  expect(still!.querySelectorAll('rect')).toHaveLength(0)
+})
+
 test('the halo is a stroked copy under the fill, not paint-order', () => {
   const [halo, fill] = renderTexts()
   expect(halo?.getAttribute('stroke')).toBe('#fff')
