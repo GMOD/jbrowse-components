@@ -455,6 +455,7 @@ export const formats: FormatEntry[] = [
       locField: 'mcscanAnchorsLocation',
     },
   },
+  // #region alsoReads
   {
     // a multi-genome PAF looks like any `.paf`; the assembly list and the PanSN
     // mapping come from its add-track form
@@ -467,6 +468,7 @@ export const formats: FormatEntry[] = [
     // than merely dropping them
     alsoReads: /\.paf(\.b?gz)?$/i,
   },
+  // #endregion
   {
     // likewise a multi-genome PIF against a pairwise one
     spec: {

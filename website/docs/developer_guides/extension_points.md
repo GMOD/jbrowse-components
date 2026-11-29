@@ -625,28 +625,27 @@ every guesser registered before yours.
 The chain is first-match-wins, so it returns exactly one adapter and cannot
 express "or this other one". Where two adapters read the same extension, the one
 the chain does not pick says so, and the "Add track" form offers it alongside
-the guess. The in-tree adapters say it in the format table
-(`packages/add-track-core/src/formats.ts`, an entry's `alsoReads`); a plugin
-says it in its adapter registration:
+the guess. An in-tree adapter says so in its format-table entry, as `alsoReads`:
+
+<!-- include: packages/add-track-core/src/formats.ts#alsoReads -->
 
 ```typescript
-export default function MyAllVsAllAdapterF(pluginManager: PluginManager) {
-  pluginManager.addAdapterType(
-    () =>
-      new AdapterType({
-        name: 'MyAllVsAllAdapter',
-        configSchema,
-        adapterMetadata: {
-          // a .paf is claimed by PAFAdapter, and an all-vs-all one is
-          // indistinguishable by name
-          alsoReads: /\.paf(\.b?gz)?$/i,
-        },
-        getAdapterClass: () =>
-          import('./MyAllVsAllAdapter.ts').then(r => r.default),
-      }),
-  )
-}
+{
+  // a multi-genome PAF looks like any `.paf`; the assembly list and the PanSN
+  // mapping come from its add-track form
+  spec: {
+    kind: 'single',
+    adapterType: 'MultiGenomePAFAdapter',
+    locField: 'pafLocation',
+  },
+  // read as pairwise it attributes one genome's contigs to another rather
+  // than merely dropping them
+  alsoReads: /\.paf(\.b?gz)?$/i,
+},
 ```
+
+A plugin's adapter says the same in its registration, as
+`adapterMetadata: { alsoReads: /\.paf(\.b?gz)?$/i }`.
 
 `alsoReads` is a form hint and the guesser chain ignores it, so a file still
 resolves to one adapter headlessly, from the CLI, and in every existing guesser.
