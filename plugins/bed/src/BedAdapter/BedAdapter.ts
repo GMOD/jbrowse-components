@@ -9,10 +9,10 @@ import {
   fetchAndMaybeUnzip,
 } from '@jbrowse/core/util'
 import { openLocation } from '@jbrowse/core/util/io'
+import { groupLinesByRef } from '@jbrowse/core/util/parseLineByLine'
 
 import {
   bedFeatureLocus,
-  bucketBedLines,
   featureData,
   makeParser,
   resolveColumnNames,
@@ -49,7 +49,12 @@ export default class BedAdapter extends BaseFeatureDataAdapter<BedAdapterConfig>
       openLocation(this.getConf('bedLocation'), this.pluginManager),
       opts,
     )
-    return bucketBedLines(buffer, opts?.statusCallback)
+    const { headerLines, linesByRef } = groupLinesByRef(
+      buffer,
+      opts?.statusCallback,
+      { refColumn: this.getConf('colRef'), skipUcscDirectives: true },
+    )
+    return { header: headerLines.join('\n'), features: linesByRef }
   }
 
   /** Each column the parser reads, as its autoSql or the header declares it. */

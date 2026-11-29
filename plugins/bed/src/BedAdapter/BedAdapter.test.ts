@@ -171,3 +171,34 @@ test('adapter can use gwas header', async () => {
     [752_565, 752_566, 'rs3094315'],
   ])
 })
+
+test('rows are grouped by the configured colRef', async () => {
+  const adapter = new BedAdapter(
+    MyConfigSchema.create({
+      bedLocation: {
+        localPath: require.resolve('./test_data/refcolumn.bed'),
+        locationType: 'LocalPathLocation',
+      },
+      colRef: 1,
+      colStart: 2,
+      colEnd: 3,
+    }),
+  )
+  expect(await adapter.getRefNames()).toEqual(['chr1', 'chr2'])
+  const features = await firstValueFrom(
+    adapter
+      .getFeatures({
+        refName: 'chr1',
+        start: 0,
+        end: 1000,
+        assemblyName: 'volvox',
+      })
+      .pipe(toArray()),
+  )
+  expect(
+    features.map(f => [f.get('refName'), f.get('start'), f.get('end')]),
+  ).toEqual([
+    ['chr1', 100, 200],
+    ['chr1', 500, 600],
+  ])
+})

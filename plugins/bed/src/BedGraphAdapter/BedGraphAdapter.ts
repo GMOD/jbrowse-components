@@ -5,12 +5,13 @@ import {
 import { intervalTreeFeatures } from '@jbrowse/core/data_adapters/intervalTreeFeatures'
 import { IntervalTree, fetchAndMaybeUnzip } from '@jbrowse/core/util'
 import { openLocation } from '@jbrowse/core/util/io'
+import { groupLinesByRef } from '@jbrowse/core/util/parseLineByLine'
 
 import {
   bedGraphSamplesTsvSources,
   makeBedGraphFeature,
 } from '../bedGraphUtil.ts'
-import { bucketBedLines, resolveColumnNames } from '../util.ts'
+import { resolveColumnNames } from '../util.ts'
 
 import type { BedGraphAdapterConfig } from './configSchema.ts'
 import type { BaseOptions } from '@jbrowse/core/data_adapters/BaseAdapter'
@@ -79,7 +80,12 @@ export default class BedGraphAdapter extends BaseFeatureDataAdapter<BedGraphAdap
       openLocation(this.getConf('bedGraphLocation'), this.pluginManager),
       opts,
     )
-    return bucketBedLines(buffer, opts.statusCallback)
+    const { headerLines, linesByRef } = groupLinesByRef(
+      buffer,
+      opts.statusCallback,
+      { skipUcscDirectives: true },
+    )
+    return { header: headerLines.join('\n'), features: linesByRef }
   }
 
   private treeFeatures = intervalTreeFeatures(

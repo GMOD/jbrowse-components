@@ -1,0 +1,4 @@
+#name	chrom	chromStart	chromEnd
+foo	chr1	100	200
+bar	chr2	300	400
+baz	chr1	500	600

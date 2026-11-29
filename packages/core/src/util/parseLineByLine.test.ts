@@ -304,6 +304,26 @@ describe('groupLinesByRef', () => {
     expect(Object.keys(linesByRef)).toEqual(['constructor', 'toString'])
     expect(linesByRef.constructor).toHaveLength(2)
   })
+
+  it('groups by the refColumn it is given', () => {
+    const { linesByRef } = groupLinesByRef(
+      new TextEncoder().encode('foo\tchr1\t1\t2\nbar\tchr2\t3\t4\n'),
+      undefined,
+      { refColumn: 1 },
+    )
+    expect(Object.keys(linesByRef)).toEqual(['chr1', 'chr2'])
+  })
+
+  it('skips UCSC track/browser directive lines when asked', () => {
+    const { linesByRef } = groupLinesByRef(
+      new TextEncoder().encode(
+        'browser position chr1:1-100\ntrack type=bed\tname=x\nchr1\t1\t2\n',
+      ),
+      undefined,
+      { skipUcscDirectives: true },
+    )
+    expect(Object.keys(linesByRef)).toEqual(['chr1'])
+  })
 })
 
 describe('makeFeatureIntervalTreeMap', () => {

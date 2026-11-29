@@ -8,7 +8,10 @@ import {
 } from '@jbrowse/core/data_adapters/intervalTreeFeatures'
 import { fetchAndMaybeUnzip } from '@jbrowse/core/util'
 import { openLocation } from '@jbrowse/core/util/io'
-import { parseLineByLine } from '@jbrowse/core/util/parseLineByLine'
+import {
+  groupLinesByRef,
+  refNameRecord,
+} from '@jbrowse/core/util/parseLineByLine'
 
 import { resolveColumnNames } from '../util.ts'
 import { featureData } from './util.ts'
@@ -29,31 +32,18 @@ export default class BedpeAdapter extends BaseFeatureDataAdapter<BedpeAdapterCon
       opts,
     )
 
-    const headerLines: string[] = []
-    const feats1: Record<string, string[]> = {}
-    const feats2: Record<string, string[]> = {}
-    parseLineByLine(
+    const { headerLines, linesByRef: feats1 } = groupLinesByRef(
       buffer,
-      line => {
-        if (line.startsWith('#')) {
-          headerLines.push(line)
-        } else if (!line.startsWith('track') && !line.startsWith('browser')) {
-          const cols = line.split('\t')
-          const r1 = cols[0]!
-          const r2 = cols[3]!
-          ;(feats1[r1] ??= []).push(line)
-          ;(feats2[r2] ??= []).push(line)
-        }
-        return true
-      },
       opts?.statusCallback,
+      { skipUcscDirectives: true },
     )
-
-    return {
-      header: headerLines.join('\n'),
-      feats1,
-      feats2,
+    const feats2 = refNameRecord<string[]>()
+    for (const lines of Object.values(feats1)) {
+      for (const line of lines) {
+        ;(feats2[line.split('\t', 4)[3]!] ??= []).push(line)
+      }
     }
+    return { header: headerLines.join('\n'), feats1, feats2 }
   }
 
   public async getRefNames(opts: BaseOptions = {}) {

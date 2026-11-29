@@ -1,5 +1,4 @@
 import BED from '@gmod/bed'
-import { parseLineByLine } from '@jbrowse/core/util/parseLineByLine'
 
 import { copyExcept } from './copyExcept.ts'
 import {
@@ -19,7 +18,6 @@ import { toNumber, toNumberList } from './numberColumns.ts'
 
 import type { NumberColumn, NumberListColumn } from './numberColumns.ts'
 import type { MinimalFeature } from './types.ts'
-import type { StatusCallback } from '@jbrowse/core/util'
 
 interface BedData {
   strand?: string | number
@@ -47,33 +45,6 @@ export interface FeatureData {
   type?: string
   subfeatures?: MinimalFeature[]
   [key: string]: unknown
-}
-
-// Heuristically split features and header from a buffered BED file, bucketing
-// data lines by the first tab-separated column (refName).
-export function bucketBedLines(
-  buffer: Uint8Array,
-  statusCallback?: StatusCallback,
-) {
-  const features: Record<string, string[]> = {}
-  const headerLines: string[] = []
-  parseLineByLine(
-    buffer,
-    line => {
-      if (line.startsWith('#')) {
-        headerLines.push(line)
-      } else if (!line.startsWith('track') && !line.startsWith('browser')) {
-        // 'track'/'browser' are UCSC directive lines, not data (matches
-        // filterBedHeaderLines in spreadsheet-view)
-        const tab = line.indexOf('\t')
-        const refName = tab === -1 ? line : line.slice(0, tab)
-        ;(features[refName] ??= []).push(line)
-      }
-      return true
-    },
-    statusCallback,
-  )
-  return { header: headerLines.join('\n'), features }
 }
 
 export function makeBlocks({

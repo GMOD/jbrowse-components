@@ -11,20 +11,25 @@ export type LineCallback = (
   lineIndex: number,
 ) => boolean | undefined
 
-/**
- * Scan a tab-delimited genomic flat file (GFF3, GTF, BED, …), grouping
- * feature lines by reference name (first tab-delimited column).
- * Stops at an embedded FASTA section (`>`). Lines starting with `#` are
- * collected as header lines.
- */
 /** A record keyed by refName with no prototype, so a refName like `constructor` is just a key. */
 export function refNameRecord<T>() {
   return Object.create(null) as Record<string, T>
 }
 
+/**
+ * Scan a tab-delimited genomic flat file (GFF3, GTF, BED, …), grouping
+ * feature lines by reference name (the `refColumn`th tab-delimited column,
+ * the first by default). Stops at an embedded FASTA section (`>`). Lines
+ * starting with `#` are collected as header lines. `skipUcscDirectives` drops
+ * BED's `track` and `browser` lines, which are neither header nor data.
+ */
 export function groupLinesByRef(
   buffer: Uint8Array,
   statusCallback?: StatusCallback,
+  {
+    refColumn = 0,
+    skipUcscDirectives = false,
+  }: { refColumn?: number; skipUcscDirectives?: boolean } = {},
 ): { headerLines: string[]; linesByRef: Record<string, string[]> } {
   const headerLines: string[] = []
   const linesByRef = refNameRecord<string[]>()
@@ -35,13 +40,22 @@ export function groupLinesByRef(
         headerLines.push(line)
       } else if (line.startsWith('>')) {
         return false
-      } else {
+      } else if (
+        !skipUcscDirectives ||
+        !(line.startsWith('track') || line.startsWith('browser'))
+      ) {
         // a line with no tab has no coordinate columns either, so it cannot be
         // a feature line; keying it by its own text would publish it through
         // getRefNames as a phantom refName
         const tab = line.indexOf('\t')
         if (tab !== -1) {
-          ;(linesByRef[line.slice(0, tab)] ??= []).push(line)
+          const refName =
+            refColumn === 0
+              ? line.slice(0, tab)
+              : line.split('\t', refColumn + 1)[refColumn]
+          if (refName !== undefined) {
+            ;(linesByRef[refName] ??= []).push(line)
+          }
         }
       }
       return true

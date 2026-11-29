@@ -4,7 +4,6 @@ import { isBedMethylFeature } from './generateBedMethylFeature.ts'
 import { isRastairMethylFeature } from './generateRastairMethylFeature.ts'
 import {
   bedFeatureLocus,
-  bucketBedLines,
   featureData,
   makeParser,
   parseNamesFromHeader,
@@ -165,26 +164,6 @@ string other;      "Other"
       chromEnd: 2000,
       strand: 0,
     })
-  })
-})
-
-describe('bucketBedLines', () => {
-  const enc = (s: string) => new TextEncoder().encode(s)
-
-  it('buckets data lines by refName and collects # headers', () => {
-    const { header, features } = bucketBedLines(
-      enc('#chrom\tstart\tend\nchr1\t1\t2\nchr1\t3\t4\nchr2\t5\t6\n'),
-    )
-    expect(header).toBe('#chrom\tstart\tend')
-    expect(Object.keys(features)).toEqual(['chr1', 'chr2'])
-    expect(features.chr1).toHaveLength(2)
-  })
-
-  it('skips track/browser directive lines rather than bucketing them', () => {
-    const { features } = bucketBedLines(
-      enc('browser position chr1:1-100\ntrack type=bed name=x\nchr1\t1\t2\n'),
-    )
-    expect(Object.keys(features)).toEqual(['chr1'])
   })
 })
 
