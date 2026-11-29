@@ -90,6 +90,21 @@ describe('scale.names names the key rows range colors', () => {
     })
   })
 
+  test('with no domain the eleventh name is the reverse split segment and the twelfth the forward', () => {
+    const names = Array.from({ length: 12 }, (_, i) => `level ${i}`)
+    const { declared, labels, hover } = keyOf(
+      { field: 'insertSizeAndOrientation' },
+      names,
+      ['fwdStrand', 'revStrand'],
+    )
+    expect([
+      declared.categories.revStrand,
+      declared.categories.fwdStrand,
+    ]).toEqual(['level 10', 'level 11'])
+    expect(labels).toEqual(['level 11', 'level 10'])
+    expect(hover('revStrand')).toBe('level 10')
+  })
+
   test('a tag names its domain values and the read with no value', () => {
     const { labels, hover } = keyOf(
       { field: 'tags.HP', scale: { domain: ['1', '2', ''] } },

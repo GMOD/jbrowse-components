@@ -124,35 +124,23 @@ const shipped: ChainPileupData[] = raw.map((data, idx) =>
     .get(idx)!,
 )
 
-// ---- the removed code, verbatim but for its imports ----
-
-const CHAIN_FRAME_REV = 1 << 1
-
-function chainSuppFill(hasSupp: boolean, primaryStrand: number) {
-  return hasSupp
-    ? CHAIN_SUPP_PRESENT | (primaryStrand === -1 ? CHAIN_FRAME_REV : 0)
-    : CHAIN_SUPP_NONE
-}
+// ---- the removed code, verbatim but for its imports and the frame bit ADR-289
+// retired ----
 
 function reconcileBefore(map: Map<number, ChainPileupData>) {
   if (map.size < 2) {
     return map
   }
-  const byChain = new Map<string, { hasSupp: boolean; primaryStrand: number }>()
+  const hasSuppByChain = new Map<string, boolean>()
   for (const data of map.values()) {
-    const { readChainIndices, chainNames, readFlags, readStrands } = data
+    const { readChainIndices, chainNames, readFlags } = data
     for (let i = 0; i < readChainIndices.length; i++) {
       const name = chainNames[readChainIndices[i]!]!
-      let entry = byChain.get(name)
-      if (!entry) {
-        entry = { hasSupp: false, primaryStrand: 0 }
-        byChain.set(name, entry)
-      }
-      if (readFlags[i]! & SAM_FLAG_SUPPLEMENTARY) {
-        entry.hasSupp = true
-      } else {
-        entry.primaryStrand = readStrands[i]!
-      }
+      hasSuppByChain.set(
+        name,
+        (hasSuppByChain.get(name) ?? false) ||
+          (readFlags[i]! & SAM_FLAG_SUPPLEMENTARY) !== 0,
+      )
     }
   }
   const out = new Map<number, ChainPileupData>()
@@ -161,9 +149,9 @@ function reconcileBefore(map: Map<number, ChainPileupData>) {
     let merged: Uint8Array | undefined
     for (let i = 0; i < readChainIndices.length; i++) {
       const own = readChainHasSupp[i]!
-      const entry = byChain.get(chainNames[readChainIndices[i]!]!)!
+      const hasSupp = hasSuppByChain.get(chainNames[readChainIndices[i]!]!)!
       const fill =
-        chainSuppFill(entry.hasSupp, entry.primaryStrand) |
+        (hasSupp ? CHAIN_SUPP_PRESENT : CHAIN_SUPP_NONE) |
         (own & CHAIN_SPLIT_MASK)
       if (fill !== own) {
         merged ??= new Uint8Array(readChainHasSupp)
@@ -240,9 +228,9 @@ function landAfter(round: WorkerPileupData[]) {
   return { land: t1 - t0, readIds: performance.now() - t1 }
 }
 
-// Identity: the union's has-supp bit is what the reconcile computed. The frame
-// bit is gone, and the split bits differ by design — the union classifies a
-// mate against a primary in another region, which the reconcile left alone.
+// Identity: the union's has-supp bit is what the reconcile computed. The split
+// bits differ by design — the union classifies a mate against a primary in
+// another region, which the reconcile left alone.
 {
   const before = reconcileBefore(new Map(shipped.map((d, i) => [i, d])))
   const after = attachChainFields(

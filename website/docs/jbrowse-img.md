@@ -330,9 +330,8 @@ HG00151 (long reads streamed from the 1000G-ONT S3):
   join the two breakpoints, where a read's two halves map in opposite
   orientations.
 - **`unit=chain`** chains each read's split segments, so the inversion shows in
-  the pileup itself, spanning breakpoint to breakpoint: each segment paints its
-  own strand, red forward and blue reverse, so the **inverted middle is the
-  other color from its flanks**.
+  the pileup itself as a **blue inverted middle between red flanks**, spanning
+  breakpoint to breakpoint.
 - **`facet=split`** puts those reads in a separate labelled section above the
   background pileup.
 

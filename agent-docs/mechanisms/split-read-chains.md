@@ -153,8 +153,9 @@ The most expensive rule here, because the per-region answer is never *wrong* —
 it is correctly about the wrong subject.
 
 Each chain carries a mark: does it have a supplementary segment, and how did
-each mate split from its own primary. **A chain crossing a region boundary is exactly the
-case where no region holds the whole chain**, and an interchromosomal fusion —
+each mate split from its own primary. **A chain crossing a region boundary is
+exactly the case where no region holds the whole chain**, and an
+interchromosomal fusion —
 one window on chr22, one on chr9 — is the shape chain mode exists for. When the
 worker marked chains, one call per region, it classified one molecule twice,
 differently, and neither answer was about the molecule: the chr22 side saw no
@@ -165,10 +166,9 @@ from the union of every region and lane, keyed by name per rule 1, and the
 worker no longer knows chains at all
 ([ADR-188](../architecture-decision-records/adr-188-the-worker-knows-no-chains.md)).
 
-A harder version of the same thing was the molecule's strand frame: **which
-segment of a read is flagged primary is arbitrary on a foldback**, so no chain
-held the answer, and a vote across every chain on screen settled it. The read
-fill no longer asks it: a split segment paints its own mapping strand
+**Which segment of a read is flagged primary is arbitrary on a foldback**, so a
+strand read off the primary says nothing about the molecule. The read fill uses
+no molecule-level strand: a split segment paints its own mapping strand
 ([ADR-289](../architecture-decision-records/adr-289-an-unpaired-split-segment-paints-its-own-strand.md)).
 
 The mechanic that makes a re-answer possible at all is worth copying: **one

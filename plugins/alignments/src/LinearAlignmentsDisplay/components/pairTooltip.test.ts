@@ -5,7 +5,8 @@ import {
   readColorCategoryLabel,
 } from '../../shared/legendUtils.ts'
 import { nextRefsToTable } from '../../shared/readNextRefs.ts'
-import { READ_COLOR_CATEGORY } from '../colorUtils.ts'
+import { CHAIN_SUPP_PRESENT } from '../../shared/types.ts'
+import { READ_COLOR_CATEGORY, readColorCategory } from '../colorUtils.ts'
 import { formatReadTooltip, formatFeatureLabel } from './tooltipUtils.ts'
 
 import type { PileupDataResult } from '../../RenderAlignmentDataRPC/types.ts'
@@ -241,6 +242,35 @@ describe('formatReadTooltip names the color bucket', () => {
   it('says nothing when no label resolver is supplied', () => {
     expect(readTip(segment, 0, 'chr1')).not.toContain('Color:')
   })
+
+  it.each([
+    [1, '(+)', 'Color: Split segment (forward strand)'],
+    [-1, '(-)', 'Color: Split segment (reverse strand)'],
+  ])(
+    'an unpaired split segment on strand %i reads %s and names its color by the same strand',
+    (strand, location, color) => {
+      const data = makeRpcData({
+        readFlags: Uint16Array.of(0),
+        readStrands: Int8Array.of(strand),
+        readFillColors: new Uint32Array(1),
+        readChainHasSupp: Uint8Array.of(CHAIN_SUPP_PRESENT),
+      })
+      const category = readColorCategory(0, data, 'insertSizeAndOrientation', {
+        unit: 'chain',
+      })
+      const tip = readTip(
+        {
+          ...data,
+          readColorCategories: Uint8Array.of(READ_COLOR_CATEGORY[category]),
+        },
+        0,
+        'chr1',
+        c => readColorCategoryLabel(c, readCategoryLabelOverrides(undefined)),
+      )
+      expect(tip).toContain(`chr1:1,001-1,100 ${location}`)
+      expect(tip).toContain(color)
+    },
+  )
 
   // `readColorCategories` ships EMPTY from the worker and is baked on the main
   // thread, so a hover can beat the bake. Every other row of this tooltip is

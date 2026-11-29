@@ -14,7 +14,7 @@ digraph read_color {
   frame [label="in a chain under an orientation\nfield, an unpaired read whose\nchain has a split segment"]
   frame -> framecol [label=" yes"]
   frame -> split    [label=" no"]
-  framecol [label="forward or reverse strand,\nrelative to the chain's frame"]
+  framecol [label="its own mapping strand,\nforward or reverse"]
 
   split [label="in a chain under an orientation\nfield, a paired read whose\nmate is split"]
   split -> inv [label=" inversion"]

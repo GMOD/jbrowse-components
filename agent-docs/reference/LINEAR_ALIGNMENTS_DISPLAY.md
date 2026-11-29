@@ -1,6 +1,6 @@
 ---
 name: linear-alignments-display
-description: How is LinearAlignmentsDisplay put together, getter by getter? Which getter a setting invalidates, chain framing, lanes, row caps, hit testing, band layout and the arc band. Read before touching its model, layout or overlays.
+description: How is LinearAlignmentsDisplay put together, getter by getter? Which getter a setting invalidates, split segment colors, lanes, row caps, hit testing, band layout and the arc band. Read before touching its model, layout or overlays.
 kind: spec
 ---
 
@@ -53,18 +53,20 @@ primary), and the two are independent. Read them through `chainHasSupp` /
 Under a color field whose `colorFieldDefs.ts` entry sets `orientation`, which
 today is `insertSizeAndOrientation` alone, chain mode adds levels to the field:
 a split mate's junction (`splitInverted`, `splitSameStrand`), an unpaired split
-segment's **own mapping strand** (`unpairedSplitForward`,
-`unpairedSplitReverse`, painted `fwdStrand` / `revStrand`), an unmapped mate
+segment's **own mapping strand** (`unpairedSplitReverse`,
+`unpairedSplitForward`, painted `revStrand` / `fwdStrand`), an unmapped mate
 and an interchromosomal mate. `encoding.color`'s `scale.domain`, `scale.range`
 and `scale.names` reach all of them. Under every other field, and under a
-constant, a read paints its field's value.
+constant, a read paints its field's value. Keep the level order in
+`CHAIN_LEVELS`: a `range` or `names` with no `domain` indexes it by position.
 
-An unpaired segment was framed against its molecule's orientation until
-[ADR-289](../architecture-decision-records/adr-289-an-unpaired-split-segment-paints-its-own-strand.md):
-red agreed with the molecule, blue was flipped. The color then contradicted the
-arrowhead on every molecule whose frame came out reverse, so the frame, its
-cross-molecule consensus and `CHAIN_FRAME_REV` went. Don't bring back a
-per-molecule sign for the read fill.
+**Don't bring back a per-molecule frame for the read fill.** A segment's color
+against its molecule's orientation, settled by a vote across the chains on
+screen, contradicted the arrowhead on about half the molecules and changed with
+what was loaded;
+[ADR-289](../architecture-decision-records/adr-289-an-unpaired-split-segment-paints-its-own-strand.md)
+removed it and lists the frame variants it declined (an arrowhead that follows
+the frame, a frame from the SA tag's aligned lengths).
 [ALIGNMENTS_COLOR_PARITY.md](ALIGNMENTS_COLOR_PARITY.md) covers the color
 vocabularies.
 

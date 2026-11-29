@@ -16,6 +16,7 @@ import {
   CHAIN_SUPP_PRESENT,
 } from '../shared/types.ts'
 import { attachChainFields, buildReadIdsByChainName } from './chainFields.ts'
+import { readColorCategory } from './colorUtils.ts'
 
 import type {
   ChainPileupData,
@@ -67,6 +68,7 @@ function fills(data: ChainPileupData) {
 }
 
 const PRIMARY_FWD = { flags: 0, strand: 1 }
+const PRIMARY_REV = { flags: SAM_FLAG_REVERSE, strand: -1 }
 const SUPP_FWD = { flags: SAM_FLAG_SUPPLEMENTARY, strand: 1 }
 const SUPP_REV = {
   flags: SAM_FLAG_SUPPLEMENTARY | SAM_FLAG_REVERSE,
@@ -242,6 +244,40 @@ describe('one region', () => {
       ]),
     )
     expect([...r!.chainDistances]).toEqual([350, 500, 100])
+  })
+})
+
+// STK11's molecule: forward flanks around a reverse middle that the aligner
+// flagged primary. Each piece paints its own mapping strand, whatever the
+// primary's.
+describe('a split read whose primary maps reverse, attached and colored', () => {
+  const colored = (data: ChainPileupData) => {
+    const bake = {
+      ...data,
+      readFillColors: new Uint32Array(data.readStrands.length),
+    }
+    return [...data.readStrands].map((_, i) =>
+      readColorCategory(i, bake, 'insertSizeAndOrientation', { unit: 'chain' }),
+    )
+  }
+
+  test('in one region', () => {
+    const [r] = attached(
+      region([
+        { id: 'left', name: 'mol', start: 0, end: 100, ...SUPP_FWD },
+        { id: 'mid', name: 'mol', start: 400, end: 500, ...PRIMARY_REV },
+        { id: 'right', name: 'mol', start: 900, end: 950, ...SUPP_FWD },
+      ]),
+    )
+    expect(colored(r!)).toEqual(['fwdStrand', 'revStrand', 'fwdStrand'])
+  })
+
+  test('with the primary in another region', () => {
+    const [a, b] = attached(
+      region([{ id: 'mid', name: 'mol', ...PRIMARY_REV }]),
+      region([{ id: 'right', name: 'mol', ...SUPP_FWD }]),
+    )
+    expect([...colored(a!), ...colored(b!)]).toEqual(['revStrand', 'fwdStrand'])
   })
 })
 

@@ -30,10 +30,11 @@ array it bakes.
   Every other field paints its own value and a constant paints one color,
   since repainting a read by chain geometry answers a different question than
   the one "color by HP" asked.
-- **They are a ladder rather than independent rules.** The unpaired strand
-  framing and the paired split markers run only in a chain under an orientation
-  field, and are two classifiers scoped to opposite data, since a pair has a
-  mate to frame against and a long read does not.
+- **They are a ladder rather than independent rules.** The unpaired split
+  segment's strand and the paired split markers run only in a chain under an
+  orientation field, and are two classifiers scoped to opposite data: a split
+  mate is classed against its own primary, and an unpaired segment paints its
+  own mapping strand (ADR-289).
 - An unmapped mate outranks the field's own value because a zero insert size
   would otherwise read as a short insert; an interchromosomal mate outranks it
   because orientation is meaningless across chromosomes.
@@ -93,10 +94,10 @@ fade cannot differ between GPU and Canvas2D.
 
 ## Why the odd-looking branches are there
 
-- **The framing opt-out exists because two settings answered different
-  questions.** Reframing a read by its chain's strand is a statement about
-  geometry; coloring by a tag is a statement about the data in it, and doing
-  both left the tag colors unreadable.
+- **A split segment paints its strand only under an orientation field because
+  two settings answered different questions.** Painting a segment by its strand
+  is a statement about geometry; coloring by a tag is a statement about the
+  data in it, and doing both left the tag colors unreadable.
 - **The unmapped-mate branch sits above the scheme** because the mate-derived
   fields are zero rather than absent, so every fallback below it reads a real
   value that means nothing.

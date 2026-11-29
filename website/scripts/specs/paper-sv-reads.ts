@@ -258,7 +258,7 @@ const readEvidence = ({
               // rows tall enough to show each maps-back loop and inversion hook
               pileup: { mark: { height: reads.rowHeight } },
               unit: 'chain',
-              // paints each split segment by its strand against its molecule
+              // paints each split segment by its own mapping strand
               encoding: { color: 'insertSizeAndOrientation' },
               height: reads.height,
               facet: 'split',

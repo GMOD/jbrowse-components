@@ -139,6 +139,46 @@ test('an orientation field names its mate and chain levels', () => {
   ).toEqual([])
 })
 
+// A range with no domain indexes the levels by position, and the two split
+// segment levels sit where `unpairedSplitInverted` (revStrand) and
+// `unpairedSplitSameStrand` (fwdStrand) sat, so a beta config's range keeps
+// painting the same buckets.
+test('a range with no domain colors the reverse split segment before the forward one', () => {
+  const range = Array.from(
+    { length: 12 },
+    (_, i) => `#0000${i.toString(16).padStart(2, '0')}`,
+  )
+  const palette = paletteFor({
+    field: 'insertSizeAndOrientation',
+    scale: { range },
+  })
+  expect(everyPathPaints(palette, 'revStrand')).toEqual(
+    new Array(3).fill('rgb(0,0,10)'),
+  )
+  expect(everyPathPaints(palette, 'fwdStrand')).toEqual(
+    new Array(3).fill('rgb(0,0,11)'),
+  )
+})
+
+test('a domain naming a retired split segment level says so and recolors nothing', () => {
+  for (const retired of ['unpairedSplitInverted', 'unpairedSplitSameStrand']) {
+    const color = {
+      field: 'insertSizeAndOrientation',
+      scale: { domain: [retired, 'RR'], range: ['#ff0000', '#00ff00'] },
+    }
+    expect(alignmentsColorProblems(colorSettingOf(color))).toEqual([
+      expect.stringContaining(`"${retired}" names no level`),
+    ])
+    const palette = paletteFor(color)
+    for (const category of ['fwdStrand', 'revStrand'] as const) {
+      expect(everyPathPaints(palette, category)).toEqual(
+        everyPathPaints(DEFAULT, category),
+      )
+    }
+    expect(everyPathPaints(palette, 'pairRR')[0]).toBe('rgb(0,255,0)')
+  }
+})
+
 describe('the three levels that share the neutral default', () => {
   const LEVELS: [ColorSlots, SwatchCategory][] = [
     [
@@ -223,7 +263,7 @@ describe('a domain that names no level says so', () => {
         scale: { domain: ['150'] },
       }),
     ).toEqual([
-      'encoding.color.scale.domain: "150" names no level of insertSizeAndOrientation, whose levels are short, normal, long, RL, RR, LL, mateUnmapped, interchrom, splitInverted, splitSameStrand, unpairedSplitForward, unpairedSplitReverse',
+      'encoding.color.scale.domain: "150" names no level of insertSizeAndOrientation, whose levels are short, normal, long, RL, RR, LL, mateUnmapped, interchrom, splitInverted, splitSameStrand, unpairedSplitReverse, unpairedSplitForward',
     ])
   })
 

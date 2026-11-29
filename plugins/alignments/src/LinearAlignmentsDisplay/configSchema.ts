@@ -59,7 +59,7 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
  *
  * #example
  * Long reads — taller track, split/chimeric reads connected by arcs, each
- * segment colored by its strand against its molecule's:
+ * segment colored by its own mapping strand:
  * ```js
  * {
  *   type: 'AlignmentsTrack',

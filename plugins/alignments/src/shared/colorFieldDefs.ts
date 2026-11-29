@@ -31,8 +31,8 @@ export interface ColorFieldDef {
   // rather than a misleading insert/orientation hue (`overrideCategory`).
   mateAware?: boolean
   // The field reads how a read sits in its fragment, so in a chain the split
-  // junction kinds and an unpaired segment's strand against its molecule's
-  // are levels of it too (`overrideCategory`).
+  // junction kinds and an unpaired segment's own strand are levels of it too
+  // (`overrideCategory`).
   orientation?: boolean
   // The worker emits one entry per ALIGNED BASE of every read for this field,
   // rather than one per event: the two walls this pipeline paints. Every other

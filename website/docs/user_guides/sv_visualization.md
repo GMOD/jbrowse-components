@@ -295,10 +295,10 @@ segments chain onto one row, and an arc joins each pair of segments across a
 junction:
 
 - **Deletion:** a gold arc.
-- **Inversion:** the read splits into three alignments, and under **Color by →
-  Insert size and orientation** each paints its own mapping strand, red forward
-  and blue reverse. The inverted middle takes the other color from its flanks:
-  blue between red on a forward-mapped read, red between blue on a reverse one.
+- **Inversion:** the read splits into three alignments. Under **Color by →
+  Insert size and orientation** each is colored by its mapping strand, red
+  forward and blue reverse, so the inverted middle is blue between red flanks on
+  a read that maps forward and red between blue flanks on one that maps reverse.
   The arc is green at the junction LL pairs span and navy at the one RR pairs
   span.
 - **Tandem duplication:** a teal arc, the color of the pairs that span it, and a

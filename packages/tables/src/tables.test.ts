@@ -1104,7 +1104,7 @@ test('a chain’s overlaps and their key rows come back only where the display d
   expect(thin.connectors.start).toEqual(chained.connectors.start)
 })
 
-test('a chain over split reads paints a read by its strand against its chain’s', async () => {
+test('a chain over split reads paints each read by its own strand', async () => {
   const both = {
     ...LONG_READS,
     region: { refName: 'ctgA', start: 1000, end: 36000 },
@@ -1120,6 +1120,35 @@ test('a chain over split reads paints a read by its strand against its chain’s
   expect(chained.connectors.start.length).toBeGreaterThan(0)
   expect(chained.reads.start).toEqual(split.reads.start)
   expect(new Set(chained.reads.color).size).toBeGreaterThan(1)
+})
+
+test('in a chain under insert size and orientation, a split segment paints the color strand gives it', async () => {
+  const both = {
+    ...LONG_READS,
+    region: { refName: 'ctgA', start: 1000, end: 36000 },
+  }
+  const oriented = await engine.alignments({
+    ...both,
+    display: { unit: 'chain', encoding: { color: 'insertSizeAndOrientation' } },
+  })
+  const stranded = await engine.alignments({
+    ...both,
+    display: { unit: 'chain', encoding: { color: 'strand' } },
+  })
+  const { level, strand, color } = oriented.reads
+  const segments = level.flatMap((l, i) =>
+    l === 'unpairedSplitForward' || l === 'unpairedSplitReverse' ? [i] : [],
+  )
+  expect(new Set(segments.map(i => level[i]))).toEqual(
+    new Set(['unpairedSplitForward', 'unpairedSplitReverse']),
+  )
+  for (const i of segments) {
+    expect([level[i], strand[i]]).toEqual([
+      level[i],
+      level[i] === 'unpairedSplitForward' ? 1 : -1,
+    ])
+    expect(color[i]).toBe(stranded.reads.color[i])
+  }
 })
 
 test('a chain’s connectors carry what places each curve, and place at a host’s px per bp', async () => {
