@@ -36,6 +36,17 @@ const catalog: Catalog = {
   tracks,
 }
 
+// test_data/volvox/config.json's shape: the asked assembly names its sequence
+// track, and the others leave theirs to the app's default id
+const multiAssembly: Catalog = {
+  assemblies: [
+    { name: 'volvox', sequence: { trackId: 'volvox_refseq' } },
+    { name: 'volvox_del' },
+    { name: 'volvox-rev-del' },
+  ],
+  tracks: [],
+}
+
 test('an alias resolves to the name the census publishes', () => {
   expect(resolveAssemblyName(catalog, 'grch38')).toBe('hg38')
 })
@@ -57,6 +68,8 @@ describe('against a served config', () => {
     server = http.createServer((req, res) => {
       if (req.url === '/data/config.json') {
         res.end(JSON.stringify(catalog))
+      } else if (req.url === '/data/multi.json') {
+        res.end(JSON.stringify(multiAssembly))
       } else {
         res.statusCode = 404
         res.end()
@@ -191,6 +204,33 @@ describe('against a served config', () => {
     ).resolves.toMatchObject({
       tracks: ['hg38-ReferenceSequenceTrack', 'hg38-ncbiRefSeqCurated'],
     })
+  })
+
+  test.each(['ReferenceSequenceTrack', 'volvox-ReferenceSequenceTrack'])(
+    "--track %s names the asked assembly's own sequence track, not another assembly's",
+    async token => {
+      await expect(
+        resolveAgainstConfig({
+          instance: base,
+          config: 'data/multi.json',
+          assembly: 'volvox',
+          tracks: [token],
+        }),
+      ).resolves.toMatchObject({ tracks: ['volvox_refseq'] })
+    },
+  )
+
+  test("--track for another assembly's sequence suggests none of its ids", async () => {
+    await expect(
+      resolveAgainstConfig({
+        instance: base,
+        config: 'data/multi.json',
+        assembly: 'volvox',
+        tracks: ['volvox_del-ReferenceSequenceTrack'],
+      }),
+    ).rejects.toThrow(
+      /^--track "volvox_del-ReferenceSequenceTrack" not found in the config$/,
+    )
   })
 
   test('a spec track the config lacks fails before launch, naming the near match', async () => {
