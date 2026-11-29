@@ -37,6 +37,7 @@ import {
 } from './types.ts'
 
 import type { ReadColorCategory } from '../LinearAlignmentsDisplay/colorUtils.ts'
+import type { AlignmentsUnit } from '../LinearAlignmentsDisplay/constants.ts'
 import type { pileupBasesConfigSchema } from '../LinearAlignmentsDisplay/pileupBasesConfigSchema.ts'
 import type { RGBColor } from '../shaders/colors.ts'
 import type {
@@ -152,6 +153,24 @@ export function readColorFieldOf(
     COLORLESS_FIELDS.has(encoding.field)
     ? undefined
     : encoding.field
+}
+
+/**
+ * The `encoding.color` channel as a unit paints it: in the linked view a
+ * plain fill with no per-base layer over it paints by
+ * `insertSizeAndOrientation`, so a fold's two rows read as one molecule's
+ * strands however `unit: 'chain'` was written (ADR-292).
+ */
+export function unitColorSetting(
+  written: AlignmentsColorSetting,
+  unit: AlignmentsUnit,
+  baseLayer: BaseLayer | undefined,
+): AlignmentsColorSetting {
+  return unit === 'chain' &&
+    baseLayer === undefined &&
+    readColorFieldOf(alignmentsColorEncoding(written)) === undefined
+    ? { ...written, field: 'insertSizeAndOrientation' }
+    : written
 }
 
 /**

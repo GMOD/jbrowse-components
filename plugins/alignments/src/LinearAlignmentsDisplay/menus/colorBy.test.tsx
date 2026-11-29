@@ -14,6 +14,7 @@ import type {
   BaseLayer,
   BasesPatch,
 } from '../../shared/types.ts'
+import type { AlignmentsUnit } from '../constants.ts'
 import type { Plot } from '@jbrowse/core/configuration'
 import type { MenuItem } from '@jbrowse/core/ui'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
@@ -22,6 +23,7 @@ import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 // of reads offers.
 function makeModel() {
   return {
+    unit: 'read' as AlignmentsUnit,
     colorField: undefined as string | undefined,
     colorEncoding: undefined,
     writtenColor: {},
@@ -137,6 +139,26 @@ describe('color by menu', () => {
   // the ticks move live. The tag row is the one exception: its click opens a
   // dialog, so it opts out with keepMenuOpen: false, or the dialog appears behind
   // a menu the user then has to dismiss. Solid color opens its picker likewise.
+  // The linked view paints a fieldless fill by insert size and orientation
+  // (ADR-292), so the two rows that write one would change nothing there
+  test('the linked view greys out Default and Solid color, and a per-base layer frees them', () => {
+    const model = makeModel()
+    const gated = () =>
+      ['Default', 'Solid color...'].map(label => byLabel(model, label))
+    for (const row of gated()) {
+      expect(row).not.toHaveProperty('disabled')
+    }
+    model.unit = 'chain'
+    for (const row of gated()) {
+      expect(row).toMatchObject({ disabled: true })
+      expect(row).toHaveProperty('disabledHelpText')
+    }
+    drawing(model, 'baseQuality')
+    for (const row of gated()) {
+      expect(row).not.toHaveProperty('disabled')
+    }
+  })
+
   test('field rows stay open, the tag and solid color rows (dialogs) dismiss', () => {
     const model = makeModel()
     const rows = allItems(model).filter(i => 'checked' in i)

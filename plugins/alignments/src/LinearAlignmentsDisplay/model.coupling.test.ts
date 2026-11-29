@@ -366,43 +366,70 @@ describe('keySectionOrder', () => {
   })
 })
 
-// Toggling "view as pairs" auto-switches coloring for the common case but must
-// not stomp on a color field the user picked deliberately (regression guard —
-// the auto-switch previously overwrote the color field unconditionally).
-describe('setUnit color field preservation', () => {
-  test('entering pairs nudges the plain default to insert-size-and-orientation', () => {
+// The linked view paints the plain fill by insert size and orientation by
+// derivation (ADR-292), so a config writing `unit: 'chain'` alone paints as the
+// menu toggle does, and the toggle writes no color.
+describe('the linked view derives its read fill', () => {
+  test('a config-written linked view paints the plain fill by insert size and orientation', () => {
     const display = createDisplay()
-    expect(display.colorField).toBeUndefined()
-
-    display.setUnit('chain')
-    expect(display.unit).toBe('chain')
+    setConf(display, 'unit', 'chain')
+    expect(display.writtenColor).toEqual({})
     expect(display.colorField).toBe('insertSizeAndOrientation')
+    expect(display.readColorContext.colorField).toBe('insertSizeAndOrientation')
   })
 
-  test('entering pairs leaves the plain fill under a per-base layer', () => {
+  test('a written color field paints in the linked view', () => {
     const display = createDisplay()
-    display.setBases({ show: true, field: 'modifications' })
-
-    display.setUnit('chain')
-    expect(display.colorField).toBeUndefined()
-    expect(display.bodyColorKind).toBe('modifications')
+    display.colorByField('strand')
+    setConf(display, 'unit', 'chain')
+    expect(display.colorField).toBe('strand')
   })
 
-  test('entering pairs preserves an explicit non-pairing color field', () => {
+  test.each(['modifications', 'baseQuality'] as const)(
+    'under the %s layer the linked view keeps the plain backdrop',
+    field => {
+      const display = createDisplay()
+      display.setBases({ show: true, field })
+      setConf(display, 'unit', 'chain')
+      expect(display.colorField).toBeUndefined()
+      expect(display.paintsPlainFill).toBe(false)
+    },
+  )
+
+  test('the pileup keeps the plain fill', () => {
     const display = createDisplay()
-    display.colorByField('tags.HP')
-
-    display.setUnit('chain')
-    expect(display.colorField).toBe('tags.HP')
-  })
-
-  test('leaving pairs swaps the SV-signal fill back to normal', () => {
-    const display = createDisplay()
-    display.setUnit('chain')
-    expect(display.colorField).toBe('insertSizeAndOrientation')
-
-    display.setUnit('read')
     expect(display.unit).toBe('read')
+    expect(display.colorField).toBeUndefined()
+    expect(display.paintsPlainFill).toBe(true)
+  })
+
+  test('the menu toggle writes no color either way', () => {
+    const display = createDisplay()
+    display.setUnit('chain')
+    expect(display.writtenColor).toEqual({})
+    expect(display.colorField).toBe('insertSizeAndOrientation')
+    display.setUnit('read')
+    expect(display.writtenColor).toEqual({})
+    expect(display.colorField).toBeUndefined()
+  })
+
+  test('a solid color returns on leaving the linked view', () => {
+    const display = createDisplay()
+    display.setColorValue('#ff0000')
+    display.setUnit('chain')
+    expect(display.colorField).toBe('insertSizeAndOrientation')
+    expect(display.writtenColor).toEqual({ value: '#ff0000' })
+    display.setUnit('read')
+    expect(display.colorField).toBeUndefined()
+    expect(display.writtenColor).toEqual({ value: '#ff0000' })
+  })
+
+  // A session saved by the toggle before ADR-292 carries the color it wrote
+  test('leaving the linked view drops a written insert size and orientation', () => {
+    const display = createDisplay()
+    setConf(display, 'unit', 'chain')
+    display.colorByField('insertSizeAndOrientation')
+    display.setUnit('read')
     expect(display.colorField).toBeUndefined()
   })
 
@@ -2136,7 +2163,8 @@ describe('a selection is the chrome guide, not the canvas', () => {
 })
 
 // A reverse unpaired split segment bakes `revStrand`, its own strand, under the
-// orientation field and under `strand`; every other field paints its own value.
+// orientation field, which the plain fill with no layer derives, and under
+// `strand`; every other field paints its own value.
 describe('an unpaired split segment in a chain, under each fill and layer', () => {
   const fills = ['', 'strand', 'mapq', 'insertSizeAndOrientation', 'tags.HP']
   const layers: (BaseLayer | undefined)[] = [
@@ -2170,7 +2198,9 @@ describe('an unpaired split segment in a chain, under each fill and layer', () =
         baked.get('')!.get(0)!.readColorCategories[0]!
       ]
     expect(category === 'revStrand').toBe(
-      fill === 'insertSizeAndOrientation' || fill === 'strand',
+      fill === 'insertSizeAndOrientation' ||
+        fill === 'strand' ||
+        (fill === '' && layer === undefined),
     )
   })
 })

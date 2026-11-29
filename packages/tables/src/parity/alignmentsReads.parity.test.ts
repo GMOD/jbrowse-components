@@ -281,6 +281,38 @@ describe('volvox pairs across an inversion', () => {
   )
 })
 
+// The linked view paints the plain fill by insert size and orientation
+// (ADR-292), so a config writing `unit: 'chain'` alone paints and reports it.
+// The tables keep reads the view lays out none of in the linked view, and its
+// read key takes the connectors' title there, so this compares the reads the
+// view paints rather than running the parity cases.
+test('a config-written linked view reports the colors and key it paints', async () => {
+  const pairs = readsParity({
+    adapterConfig: PAIRED_INVERSION.adapterConfig,
+    regions: [PAIRED_INVERSION.region],
+    contigLengths: VOLVOX_CONTIGS,
+  })
+  const written = { encoding: { color: 'insertSizeAndOrientation' } }
+  const { model, dispose } = await pairs.buildModel({ unit: 'chain' })
+  try {
+    const painted = pairs.modelDecisions(model).readColors ?? {}
+    const alone = pairs.exportDecisions(
+      await pairs.buildExport({ unit: 'chain' }),
+    )
+    const declared = pairs.exportDecisions(
+      await pairs.buildExport({ unit: 'chain', ...written }),
+    )
+    expect(new Set(Object.values(painted)).size).toBeGreaterThan(1)
+    expect(alone).toEqual(declared)
+    expect(alone.readColors).toMatchObject(painted)
+    expect(alone.legend).toMatchObject({
+      label: expect.arrayContaining(['LL - Both mates forward strand']),
+    })
+  } finally {
+    dispose()
+  }
+}, 60_000)
+
 describe('ONT reads with 5mC calls', () => {
   parityCases(
     readsParity({

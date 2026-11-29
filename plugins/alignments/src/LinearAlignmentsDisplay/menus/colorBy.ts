@@ -27,6 +27,7 @@ import type {
   BasesPatch,
   TagColorScale,
 } from '../../shared/types.ts'
+import type { AlignmentsUnit } from '../constants.ts'
 import type { ModificationsMenuModel } from './modificationsMenu.ts'
 import type { Plot } from '@jbrowse/core/configuration'
 import type { MenuItem } from '@jbrowse/core/ui'
@@ -35,6 +36,7 @@ import type { ColorSlots } from '@jbrowse/core/util/colorScale'
 const TagDialog = lazy(() => import('../dialogs/TagDialog.tsx'))
 
 interface ColorByModel {
+  unit: AlignmentsUnit
   colorField: string | undefined
   colorEncoding: AlignmentsColorEncoding
   writtenColor: ColorSlots
@@ -79,6 +81,18 @@ function paintsConstant(model: ColorByModel) {
   )
 }
 
+// The linked view paints a fieldless fill by insert size and orientation
+// (ADR-292), so the rows that write one cannot change what paints there.
+function fieldlessFillGate(model: ColorByModel) {
+  return model.unit === 'chain' && model.baseLayer === undefined
+    ? {
+        disabled: true,
+        disabledHelpText:
+          'Linked reads paint by insert size and orientation — uncheck "Read connections → View as pairs/link supplementary alignments" first',
+      }
+    : {}
+}
+
 // A plain radio naming a field: the read fill's, or a per-base layer's. The
 // plain fill's radio names none.
 function colorRadio(
@@ -97,6 +111,7 @@ function colorRadio(
           () => {
             model.pickDefaultColor()
           },
+          fieldlessFillGate(model),
         )
       : radioItem(label, model.colorField === field, () => {
           model.colorByField(field)
@@ -265,9 +280,12 @@ function colorByItem(
         rows: [
           ...fillRows,
           ...unlistedFieldItems(model, [...fillRows, ...pairedRows]),
-          solidColorItem(paintsConstant(model), () => {
-            model.pickSolidColor()
-          }),
+          {
+            ...solidColorItem(paintsConstant(model), () => {
+              model.pickSolidColor()
+            }),
+            ...fieldlessFillGate(model),
+          },
         ],
       },
       // the read fill again, so its radios tick one at a time with the rows

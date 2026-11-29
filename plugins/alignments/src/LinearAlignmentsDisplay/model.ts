@@ -1729,28 +1729,24 @@ function stateModelFactory(
           /**
            * #action
            * A new unit restacks the whole pileup, so the scroll resets: the
-           * `scrollableHeight` clamp catches only a shorter stack.
+           * `scrollableHeight` clamp catches only a shorter stack. Entering
+           * the linked view writes no color, since `colorSetting` derives
+           * its fill. Leaving it drops a written `insertSizeAndOrientation`,
+           * which a session saved before ADR-292 carries from this toggle.
            */
           setUnit(unit: AlignmentsUnit) {
             const prev = self.unit
             setConf(self, 'unit', unit)
-            if (prev === unit) {
-              return
-            }
-            self.scrollTop = 0
-            clearMouseoverState()
-            // The toggle swaps the plain fill and the SV-signal fill only: a
-            // first-of-pair strand picked for RNA-seq survives a trip through
-            // pairs. A solid color is the plain fill here, so pairs paint over
-            // it and it comes back on leaving (kept by Colin, 2026-11-08).
-            // Under a per-base layer the plain fill is the backdrop its marks
-            // read against, so neither direction swaps.
-            const [from, to] =
-              unit === 'read'
-                ? (['insertSizeAndOrientation', undefined] as const)
-                : ([undefined, 'insertSizeAndOrientation'] as const)
-            if (self.colorField === from && !self.baseLayer) {
-              self.colorByField(to)
+            if (prev !== unit) {
+              self.scrollTop = 0
+              clearMouseoverState()
+              if (
+                unit === 'read' &&
+                self.colorField === 'insertSizeAndOrientation' &&
+                !self.baseLayer
+              ) {
+                self.colorByField(undefined)
+              }
             }
             // No refetch: chain identity is joined on the main thread
             // (`chainAttachment`). A facet in effect refetches, since it
