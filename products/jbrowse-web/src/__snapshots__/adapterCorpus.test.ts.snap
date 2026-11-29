@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`BED6 plain 1`] = `
+exports[`BED3 plain 1`] = `
 {
   "extent": {
     "contigA": [
@@ -16,7 +16,7 @@ exports[`BED6 plain 1`] = `
 }
 `;
 
-exports[`BED6 tabix 1`] = `
+exports[`BED3 tabix 1`] = `
 {
   "extent": {
     "contigA": [

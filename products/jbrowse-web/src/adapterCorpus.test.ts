@@ -10,13 +10,6 @@ import { toArray } from 'rxjs/operators'
 import { parseBedPEBuffer } from '../../../plugins/spreadsheet-view/src/SpreadsheetView/importAdapters/BedpeImport.ts'
 import corePlugins from './corePlugins.ts'
 
-jest.mock('./makeWorkerInstance', () => () => {})
-
-// The adapter corpus: every entry is read whole and summarised into a golden,
-// and every twin group is held to agreement record by record. A convergence or
-// a fix to one twin adds its pair here. See
-// agent-docs/reference/DUPLICATE_SWEEPS.md.
-
 type Rec = Record<string, unknown>
 
 type Source = { type: string; uri: string; [slot: string]: unknown } | Reader
@@ -45,11 +38,11 @@ const corpus: Record<string, Source> = {
     type: 'BedTabixAdapter',
     uri: `${bed}/BedTabixAdapter/test_data/volvox-bed12.bed.gz`,
   },
-  'BED6 plain': {
+  'BED3 plain': {
     type: 'BedAdapter',
     uri: `${bed}/BedAdapter/test_data/volvox.sort.with.header.bed`,
   },
-  'BED6 tabix': {
+  'BED3 tabix': {
     type: 'BedTabixAdapter',
     uri: `${bed}/BedTabixAdapter/test_data/volvox.sort.with.header.bed.gz`,
   },
@@ -140,9 +133,7 @@ function locus(r: Rec) {
   return `${r.refName}:${r.start}-${r.end}:${r.strand}`
 }
 
-// A BEDPE adapter publishes each record from both of its ends, a sheet from
-// its first: either way the record is its unordered pair of ends
-function junctions(records: Rec[]) {
+function unorderedEndPairs(records: Rec[]) {
   const byPair = new Map(
     records.map(({ refName, start, end, strand, mate, ...rest }) => {
       const pair = {
@@ -160,7 +151,7 @@ function junctions(records: Rec[]) {
 
 const twins: Twins[] = [
   { members: ['BED12 plain', 'BED12 tabix'] },
-  { members: ['BED6 plain', 'BED6 tabix'] },
+  { members: ['BED3 plain', 'BED3 tabix'] },
   { members: ['autoSql BED plain', 'autoSql BED tabix'] },
   { members: ['bedGraph plain', 'bedGraph tabix'] },
   {
@@ -185,11 +176,15 @@ const twins: Twins[] = [
   },
   {
     members: ['unmapped-mate BEDPE adapter', 'unmapped-mate BEDPE spreadsheet'],
-    view: junctions,
+    view: unorderedEndPairs,
   },
   {
     members: ['Sniffles BEDPE adapter', 'Sniffles BEDPE spreadsheet'],
-    view: junctions,
+    except: {
+      field_0:
+        'the importer names an unnamed 11th column, the adapter reads it only as ALT and svType',
+    },
+    view: unorderedEndPairs,
   },
 ]
 
@@ -331,26 +326,25 @@ test.each(twins.map(t => [t.members.join(' = '), t] as const))(
     const all = await Promise.all(
       members.map(async m => (await featuresOf(m)).features),
     )
-    const shared = all
-      .map(features => Object.keys(statedFields(features)))
-      .reduce((a, b) => a.filter(k => b.includes(k)))
-      .filter(k => !(k in except))
+    const stated = new Set(all.flatMap(f => Object.keys(statedFields(f))))
+    expect(Object.keys(except).filter(k => !stated.has(k))).toEqual([])
+    const compared = [...stated].filter(k => !(k in except))
     const [first = [], ...rest] = all.map(features =>
       view(
         features.map(f =>
           Object.fromEntries(
-            ['refName', 'start', 'end', ...shared].map(k => [k, f[k]]),
+            ['refName', 'start', 'end', ...compared].map(k => [k, f[k]]),
           ),
         ),
       ).map(r => canonical(withoutIds(r))),
     )
-    const twin = (i: number) => members[i + 1]
-    expect(
-      rest.map((other, i) => ({
-        twin: twin(i),
-        missing: unmatched(first, other),
-        extra: unmatched(other, first),
-      })),
-    ).toEqual(rest.map((_, i) => ({ twin: twin(i), missing: [], extra: [] })))
+    const disagreements = rest.map((other, i) => ({
+      twin: members[i + 1],
+      missing: unmatched(first, other),
+      extra: unmatched(other, first),
+    }))
+    expect(disagreements).toEqual(
+      disagreements.map(({ twin }) => ({ twin, missing: [], extra: [] })),
+    )
   },
 )
