@@ -79,9 +79,10 @@ every plugin the host passed into `jbrowse.plugins`.
 a url the replaced app loaded (`previouslyLoadedPlugins`). Being in the live session is
 not being vetted: the dedupe drops an entry a config or permanent plugin shadows without
 vetting it, and a session opened in-app brings entries nothing has loaded.
-The prompt for the user's own session (`origin: 'own'`: a plugin reload, or a `local-`
-session saved in this browser) lists only the plugins nothing vouches for, each vetted on
-its own, so a store plugin installed beside a declined one loads. Cancelling it restores
+Each session plugin is vetted on its own, so either prompt lists only the plugins nothing
+vouches for, and a store plugin installed beside a declined one loads. Cancelling the
+prompt for the user's own session (`origin: 'own'`: a plugin reload, or a `local-`
+session saved in this browser) restores
 the session whole and leaves the declined plugins unloaded: their entries stay, the next
 load asks again, and the "not loaded" rows in the plugin store take them out. Cancelling
 a link's prompt opens the default session. A plugin store that cannot be reached becomes
