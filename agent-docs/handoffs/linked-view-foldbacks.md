@@ -1,10 +1,10 @@
 ---
 name: linked-view-foldbacks
 description:
-  "Long-read SVs drawn straight from a BAM (kero-browse's STK11 molecule, a
-  twenty-example panel): band names and own-strand piece colours landed; two
-  rows for a foldback and the aggregate-arc count labels are each in a review
-  round, with commits and what is left."
+  "Long-read SVs drawn straight from a BAM: band names, own-strand colours,
+  split-from-SA-tag colour and the count-label layout are landed; two rows for
+  a foldback has green gates and waits on one stopped ship check, a rebase and
+  a ggjbrowse engine bump."
 ---
 
 # Long-read SVs in the alignments track
@@ -16,20 +16,37 @@ chr19:1,201,271-1,232,962). His aim: the default track, or the default plus one
 Read connections switch, draws an SV well with nothing hand-tuned, and "i need
 users to really intuitively understand our visuals".
 
-He was shown three picks at https://claude.ai/artifact/VuSyzXK2mDF44KN8dCrmWE
-and answered "get subagent review"; the reviews decided them (below).
+## State at the stop (2026-11-29)
+
+- **Local main is ahead of origin** by the count-label layout (seventeen
+  commits ending `42671409c6`), one doc commit of another session and this
+  handoff. The layout's gates ran on ada at `42671409c6` (326 related suites,
+  `--types`). Not yet run: ggjbrowse's `scripts/check-against-jbrowse.sh`
+  against it, then the push.
+- **Origin main is green through `eeb0dc65cb`**, the Downstream canary
+  included (ggjbrowse `3fc93f4` carries engine `634452e492`).
 
 ## Landed
 
 - **The two arc bands are named Aggregate arcs and Per-read arcs** (Colin's
   pick). Config slots keep their names. "Per-read" is not literal where reads
-  agree to the base: those share one thicker arc, and the docs say so. The
-  legend heading stays "Arc colors" because `keyJunctionSplitsWithArcs` keys
-  aggregate split classes there too.
+  agree to the base: those share one thicker arc, and the docs say so.
 - **An unpaired split piece paints its own mapping strand in the linked view**
-  (ADR-289); the molecule frame and its consensus pass are gone. A Fable
-  row-by-row review, an adversarial design review and a probing code review
-  agreed; a cold reader ranked the old colours last.
+  (ADR-289).
+- **A chain counts as split from the SA tag too** (`523dde8bed`), so a primary
+  whose other piece is off screen no longer paints "Normal" and no longer
+  changes colour on a pan. About 13% of the primaries in an ONT pileup carry
+  the tag, so that share of an ordinary long-read linked view now paints light
+  red or blue; the `split` facet already filed them as split.
+- **Aggregate-arc counts that would overprint are set apart** (local main,
+  `features/junctions/labelLayout.ts`, 222 lines): one left-to-right pass
+  pushes a count right of the counts before it on its level, a count closer
+  than the gap counts as overprinting, a count past its reach is dropped, and
+  only arcs within a flat 2 px of each other share one count. A pushed count
+  and the one it was pushed off carry an underline in their arc's colour.
+  HG008-T chr7:361,636 reads "3 33 2 54", COLO829 chr7:126,527,390 "16 19", the
+  PTEN deletion "32 6" (ADR-288 keeps a split and a gapped deletion as two
+  junctions). Two probing reviews shaped it, and the second's fixes are in.
 
 ## Decided, nothing to build
 
@@ -43,39 +60,40 @@ and answered "get subagent review"; the reviews decided them (below).
 - **No class offset for aggregate arcs on one line** (`f805bb5e71`): it shows
   the hidden arc only when both ends are on screen and puts the wider arc below
   the narrower at a small inversion.
+- **Count labels, each tried and declined**: a group recentred on its arcs (318
+  lines, cubic cost, and no picture needed it); a twin tolerance scaled to the
+  arc's span (it hid an alternative acceptor's 40 under an 812 with feet 21 px
+  apart); hiding the PTEN gap deletion's 6.
 
 ## Next, in order
 
-- **Two rows for a foldback: finish the fix round, then review, then land.**
-  The fix agent was stopped mid-task (tokens) at `a3e45b791b`, with its ADR and
-  guide rewording uncommitted in
-  `~/jb-sv-panel-2026-11-28/round3/tworows3-uncommitted.patch`. Done there:
-  `f4e0ef2745` assigns a fold's rows once per molecule across regions, one row
-  per strand, replacing the per-region walk and `walksForward`; `a3e45b791b`
-  adds a long-read bench case. Not done or not checked: the diagonal joins
-  between sub-rows (`isGpuLinkedReadLine` sends same-region pairs to the
-  straight-line pass), secondaries and tie-breaks, the tests for exactly 50
-  bp, the `runFirst` elbow, two regions, a flipped region and arrival order,
-  the ADR-290 wording, captures, the bench numbers, and the browser check.
-  The findings it was fixing, each with its probe input, are in
-  `round3/review2/` beside that patch and in this file's history
-  (`1b9de5e077`). Then: a probing code review, `jb-test` with `--types` and
-  eslint on ada, land. The rule: a piece steps down a row when it overlaps, by
-  50 bp or more, a piece of the same read on the opposite mapping strand; no
-  blank row under a stacked molecule (a cold reader preferred one, at 11
-  molecules on screen against 18; Colin's "never trade pileup rows" decides).
-- **Aggregate-arc counts that overprint: review, then land or shrink.** The
-  rework is `4b53bfa01f` (five commits on main as of `01d0f3032e`;
-  `features/junctions/labelLayout.ts`, 318 lines): colliding counts sit side
-  by side in the text colour, each with a 2 px underline in its arc's colour;
-  a lighter count drops only under a heavier one of the same colour and
-  class; counts keep clear of region dividers. Its author's captures show
-  "33 54", "16 19" and "32" for the old "326", with RNA-seq labels unchanged.
-  The probing review was stopped before it reported; its brief is the last
-  Agent call for "Review count-label rework" in the session transcript and
-  asks, besides breaking it, whether a version half the size would do. The
-  first attempt landed without that review and had to be reverted.
-- **Reshoot and publish the figures** once both are in (lists below).
+- **Two rows for a foldback: one ship check, rebase, land.** Branch
+  `worktree-agent-ac92d4625fa2417cf`, head `9a3f7c5567`, on `eeb0dc65cb`. At
+  that head on ada: 1,642 related suites, `--types` and
+  `scripts/moduleClosure.test.ts` pass, and both jbrowse-web snapshot files pass
+  unchanged. A third probing review ruled "ship after these fixes" and the
+  fixes are in, with one reversed: the reviewer's single elbow corner drew the
+  elbow over the read bar for about 1.1 kb at `foldont` and 3.1 kb at STK11, so
+  the two-corner rule is back and ADR-290 records the fixed corner as Rejected.
+  Still to do:
+  - The ship/don't-ship check of the fix round (`fdf22b7494..9a3f7c5567`) was
+    stopped before it reported. Its brief is
+    `round4/briefs/11-final-check-two-row-delta.brief.md` and its partial probes
+    are in `round4/rows-final-stopped/`. Its mask probe had printed "visible
+    folds 139084, visible on one row 0". It had not yet compared the tables'
+    elbow handles with the painter's path, which no one has probed.
+  - Rebase onto main, rerun `jb-test` and `--types`, run eslint and oxlint on
+    the tree, land.
+  - New in the fix round: the tables report `kind: 'elbowAlongRow'` or
+    `'elbowAlongEndRow'` where they said `'straight'`; a strand mask per region
+    decides which chains can fold, so a fold whose two pieces never share a
+    displayed region keeps one row (ADR-290 says so).
+- **ggjbrowse engine bump after each push that changes the tables**: run its
+  `scripts/check-against-jbrowse.sh` against the pushed main (it passed against
+  `eeb0dc65cb` with no test change), then commit the bundle. The inversion
+  gallery pair was redrawn at `634452e492` and may change again with the SA-tag
+  colours.
+- **Reshoot and publish the figures** once two rows is in (lists below).
 
 ## What kero's track is
 
@@ -94,14 +112,17 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
 
 ## Worth fixing
 
-- **The primary of a split read whose other piece is off screen paints
-  "Normal"**: a piece counts as split only when a supplementary record of its
-  chain is loaded (HG008-T chr7:361,636, read `213517641`). Decide "split" from
-  the SA tag.
 - **Paired short reads in the linked view** put the discordant pairs below a 500
-  px track unless the `svSignal` filter is on.
+  px track unless the `svSignal` filter is on (`del_pairs_linked` against
+  `del_pairs_linked_svsignal` in `earlier/panel/shots/`): rows fill in start
+  order, so a pair spanning the deletion lands under every read stacked at its
+  left end. Laying chains out widest first would lift them; that changes the
+  look of every linked view, so it needs a spike shot across the panel before
+  anyone decides.
 - **An interchromosomal join has no mark in the default track**; only the linked
   view connects the windows.
+  `ideas/waiting-on-a-call/one-mark-per-interchromosomal-cluster.md` holds the
+  open call on what such a mark would be.
 
 ## Follow-ups from what landed
 
@@ -112,33 +133,45 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
   linked-view figures show the old colours (`inversion_long_read`,
   `pangenome/long_reads`, `cancer_sv/k562_fusion_inspector_reads`,
   `paper/sv_read_evidence*`, `sv_cgiab/translocation_breakpoint_split`,
-  `grant/sv_translocation_*`, jbrowse-img `sv_read_arcs`). Reshoot once the two
-  fix rounds land, since the same figures change again.
-- ggjbrowse: `test-connections.R` asserts "Arc colors" (still true), the old
-  "same strand"/"inverted" labels and the `unpairedSplitInverted` /
-  `unpairedSplitSameStrand` levels; `test-alignments.R` and `test-grammar.R`
-  assert "Junctions"; the gallery's inversion image and its alt text describe
-  the single blue band. All change at its next bundle rebuild.
+  `grant/sv_translocation_*`, jbrowse-img `sv_read_arcs`). Reshoot once two rows
+  lands, since the same figures change again.
 
 ## Leftover worktrees and branches
 
 The removal guard refuses a worktree whose commits landed by cherry-pick, so
-these stay until someone clears them by hand: `agent-a99e52b52eb2f64a8` (band
-rename), `agent-a7d560d3c71505c14` (first count-label layout and the declined
-`arcdodge-class-offset`), `agent-a6bfe7401e5b098e1` (own strand), the
-`band-names` spike, the `sv-combined` picture branch, and the earlier prototypes
-`agent-acad3c8820d6fa730`, `agent-a5efb71446e512276`, `agent-a853172b43b1339f7`,
-`agent-a947742b0696d93b6`.
+these stay until someone clears them by hand.
+
+- From 2026-11-28: `agent-a99e52b52eb2f64a8` (band rename),
+  `agent-a7d560d3c71505c14` (first count-label layout and the declined
+  `arcdodge-class-offset`), `agent-a6bfe7401e5b098e1` (own strand), the
+  `band-names` spike, the `sv-combined` picture branch, and the earlier
+  prototypes `agent-acad3c8820d6fa730`, `agent-a5efb71446e512276`,
+  `agent-a853172b43b1339f7`, `agent-a947742b0696d93b6`.
+- From 2026-11-29: `agent-ac92d4625fa2417cf` is the live two-row branch.
+  Superseded or landed: `agent-a684a646cd05ab8ec` and `agent-a96f8b4fc38535efc`
+  (two rows, earlier rounds), `agent-a5360d789777ad853`,
+  `agent-ad59959130804f757` and `agent-a1dfeff38b9f541db` (count labels),
+  `agent-aa8f44a649b845772` (SA tag), and the reviewers' detached worktrees
+  `agent-ac4a7eb5009c6f9fd`, `agent-a534ad6977eff6af3`,
+  `agent-a48bc154bc56aabfe`, `agent-a7cba23b9472d5715`,
+  `agent-afcf60b7af4a3a7bb` and `agent-a70bcae358fbcce42` (the last holds
+  untracked `zzprobe-*` files).
+- Outside the repo: `~/src/jbrowse-components-cifix` (branch `ci-fix`, an
+  installed worktree used as `JBROWSE_COMPONENTS` for the ggjbrowse check) and
+  `~/src/ggjbrowse-canary` (ggjbrowse branch `engine-check`).
 
 ## Captures
 
-- Specs, capture scripts, the page builder, review inputs and pictures are in
-  `~/jb-sv-panel-2026-11-28/` on the laptop: `round3/` is this round
+- Specs, capture scripts, review inputs and pictures are in
+  `~/jb-sv-panel-2026-11-28/` on the laptop. `round3/` is the 2026-11-28 round
   (`context.md` is the agent brief; `tools/cap.sh` shoots a build already on
-  ada, `tools/shoot.sh` a new commit; `specs-all/` holds both panels' specs),
-  `earlier/` the first two panels and the breakpoint-scatter study. The copy
-  under `~/.cache` was wiped mid-session by something unknown, so keep it
-  out of `~/.cache`.
+  ada, `tools/shoot.sh` a new commit; `specs-all/` holds both panels' specs).
+  `round4/` is 2026-11-29: `briefs/` (every agent brief), the reviewers' probe
+  files (`labels-review*/`, `rows-review/`), `gates/` (the ada logs) and the
+  final pictures (`shots-labels5/`, `shots-rows6/`, with `shots-rows4/` for
+  every locus). `earlier/` holds the first two panels.
+- **Keep all of it out of `~/.cache` and out of the session scratchpad**: each
+  was emptied mid-session by something unknown, once.
 - **ada ports 3917, 3961 and 3962 hold long-running servers**; a capture
   pointed there shoots the wrong build. Both scripts refuse a busy port and
   check `build-info.json`'s commit.
