@@ -613,7 +613,7 @@ describe('the implied fold of a tagless coarse row', () => {
     expect(feature('Q', bounded, '\tpi:i:7').id()).toBe('7-q-a')
     expect(fine.get('syntenyId')).toBe(7)
     expect(fine.get('pi')).toBeUndefined()
-    expect(feature('t', bounded).id()).toBe('1a')
+    expect(feature('t', bounded).id()).toBe('1-a')
   })
   test("make-pif's mi:f: is the feature's meanIdentity and hides from the tags", () => {
     const fine = feature('t', bounded, '\tpi:i:7\tmi:f:0.957533')
@@ -625,8 +625,8 @@ describe('the implied fold of a tagless coarse row', () => {
   // taking it as an id would give every row the same one
   test('a pi on a file older than version 2 is a tag, not an id', () => {
     const v1 = { coarseGap: 10000, cigars: 'all' as const }
-    expect(feature('t', v1, '\tpi:i:7').id()).toBe('1a')
+    expect(feature('t', v1, '\tpi:i:7').id()).toBe('1-a')
     expect(feature('t', v1, '\tpi:i:7').get('syntenyId')).toBe(1)
-    expect(feature('t', {}, '\tpi:i:0.98').id()).toBe('1a')
+    expect(feature('t', {}, '\tpi:i:0.98').id()).toBe('1-a')
   })
 })

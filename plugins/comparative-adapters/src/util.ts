@@ -1168,6 +1168,9 @@ export function resolveCoarseTier({
   return hasCoarseTier && lodTier === 'coarse'
 }
 
+const NO_WRITER_TAGS: ReadonlySet<string> = new Set()
+const PIF_WRITER_TAGS: ReadonlySet<string> = new Set(['pi', 'mi'])
+
 /**
  * Copy a row's remaining optional tags onto a synteny feature's data, so they
  * reach the tooltip and the feature-detail card.
@@ -1183,9 +1186,9 @@ export function resolveCoarseTier({
  * `CIGAR`/`cs`/`coarseCigar`, and `id` (odgi untangle's identity tag) because `pafIdentity`
  * reads it and as feature data it would become the feature's `id`, which the
  * synteny tooltip falls back to for a name — a row tagged `id:f:0.98` labelled
- * itself "0.98".
- * `pi` and `mi` are make-pif's row index and mean identity, which the PIF
- * builder has already turned into the id and `meanIdentity`.
+ * itself "0.98". `writerTags` are the ones the file's writer added and the
+ * caller has consumed: make-pif's `pi` and `mi`, which a raw PAF may carry as
+ * some aligner's own tags.
  *
  * A tag colliding with a field already set is dropped rather than overwriting
  * it, as listing those fields after the spread did.
@@ -1193,15 +1196,15 @@ export function resolveCoarseTier({
 export function copyPafTags(
   data: SimpleFeatureSerialized,
   extra: Record<string, string | number | undefined>,
+  writerTags: ReadonlySet<string> = NO_WRITER_TAGS,
 ) {
   for (const key in extra) {
     if (
       key !== 'cg' &&
       key !== 'cs' &&
       key !== 'cr' &&
-      key !== 'pi' &&
-      key !== 'mi' &&
       key !== 'id' &&
+      !writerTags.has(key) &&
       !Object.hasOwn(data, key)
     ) {
       data[key] = extra[key]
@@ -1245,7 +1248,7 @@ export function makeIndexedSyntenyFeature({
   const syntenyId = rowIndex ?? fileOffset
   const uniqueId =
     rowIndex === undefined
-      ? fileOffset + assemblyName
+      ? `${fileOffset}-${assemblyName}`
       : `${rowIndex}-${tierLetter.toLowerCase()}-${assemblyName}`
   const own = indexedEnd - indexedStart
   const mateLen = mate.end - mate.start
@@ -1283,6 +1286,6 @@ export function makeIndexedSyntenyFeature({
     blockLen,
     mate,
   }
-  copyPafTags(data, extra)
+  copyPafTags(data, extra, PIF_WRITER_TAGS)
   return new SyntenyFeature(data)
 }

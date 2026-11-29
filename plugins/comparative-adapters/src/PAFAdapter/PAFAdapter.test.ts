@@ -97,6 +97,29 @@ test('the setup leaves the status channel closed once the rows are indexed', asy
   expect(statuses.at(-1)).toBe('')
 })
 
+// `pi` and `mi` are make-pif's own tags only inside a PIF; in a raw PAF they
+// are some aligner's, and reach the feature like any other tag
+test("a raw PAF keeps an aligner's pi and mi tags", async () => {
+  const path = join(mkdtempSync(join(tmpdir(), 'paf-tags-')), 'in.paf')
+  writeFileSync(
+    path,
+    'q1\t100\t0\t100\t+\tt1\t100\t0\t100\t90\t100\t60\tpi:i:5\tmi:f:0.5\n',
+  )
+  const adapter = new Adapter(
+    MyConfigSchema.create({
+      pafLocation: { localPath: path, locationType: 'LocalPathLocation' },
+      assemblyNames: ['q', 't'],
+    }),
+  )
+  const [feature] = await firstValueFrom(
+    adapter
+      .getFeatures({ refName: 't1', start: 0, end: 100, assemblyName: 't' })
+      .pipe(toArray()),
+  )
+  expect(String(feature!.get('pi'))).toBe('5')
+  expect(String(feature!.get('mi'))).toBe('0.5')
+})
+
 test('adapter can fetch features from peach_grape.paf', async () => {
   const adapter = makeAdapter()
 
