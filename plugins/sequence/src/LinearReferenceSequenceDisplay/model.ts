@@ -33,6 +33,7 @@ import {
   showsLetters,
 } from './components/sequenceGeometry.ts'
 import { hoverDetailForRow } from './components/sequenceHover.ts'
+import { ROW_PART } from './retired.ts'
 
 import type { ReferenceSeqTrackConfigModel } from '../ReferenceSequenceTrack/configSchema.ts'
 import type { SequenceCells } from './components/sequenceCells.ts'
@@ -49,12 +50,6 @@ import type { IndexedRegion } from '@jbrowse/display-kit/planRegionFetch'
 import type { ExportSvgDisplayOptions } from '@jbrowse/display-kit/types'
 import type { Instance } from '@jbrowse/mobx-state-tree'
 import type { PerRegionRenderingBackend } from '@jbrowse/render-core/perRegionRenderingBackend'
-
-const ROW_PART = {
-  showForward: 'forward',
-  showReverse: 'reverse',
-  showTranslation: 'translation',
-} as const satisfies Record<keyof RowVisibility, string>
 
 /**
  * `sequenceType` is the ReferenceSequenceTrack's own slot, not a base track
