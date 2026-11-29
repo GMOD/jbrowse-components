@@ -6,7 +6,7 @@ import { Readable } from 'node:stream'
 import { fileURLToPath } from 'node:url'
 import { createGunzip } from 'node:zlib'
 
-import { genbankExtension } from '@jbrowse/add-track-core'
+import { fileNameOf, matchFormat } from '@jbrowse/add-track-core'
 
 import { indexableAdapters } from '../util.ts'
 
@@ -185,27 +185,16 @@ export function makeLocation(
   throw new Error(`invalid protocol ${protocol}`)
 }
 
-// ordered most-specific-first so e.g. `.vcf.gz` matches before `.vcf`.
-//
-// `.gtf.gz` maps to GtfAdapter rather than GtfTabixAdapter on purpose: this
-// guesser only invents a throwaway track for `text-index --file`, which streams
-// the file start to finish and never opens the .tbi, and GtfAdapter's
-// gtfLocation takes a gzipped path (the reader gunzips on the suffix). A track
-// in a config.json is the other case — `jbrowse add-track` gives a bgzipped GTF
-// a GtfTabixAdapter, which is indexable too, from its own gtfGzLocation.
-const adapterGuesses = [
-  { regex: /\.vcf\.b?gz$/i, type: 'VcfTabixAdapter' },
-  { regex: /\.gff3?\.b?gz$/i, type: 'Gff3TabixAdapter' },
-  { regex: /\.gtf(\.b?gz)?$/i, type: 'GtfAdapter' },
-  { regex: /\.vcf$/i, type: 'VcfAdapter' },
-  { regex: /\.gff3?$/i, type: 'Gff3Adapter' },
-  { regex: genbankExtension, type: 'GenbankAdapter' },
-]
-
+// The format table's adapter for the file, where the indexer reads that
+// adapter. A bgzipped GTF gets GtfTabixAdapter, as it does from add-track; the
+// throwaway track `text-index --file` makes is streamed start to finish, and
+// its .tbi is never opened.
 export function guessAdapterFromFileName(filePath: string): Track {
   const filePathname = pathOf(filePath)
-  const guess = adapterGuesses.find(g => g.regex.test(filePathname))
-  if (guess) {
+  const spec = matchFormat(fileNameOf(filePathname))?.spec
+  const type = spec && spec.kind !== 'unsupported' ? spec.adapterType : ''
+  const indexable = indexableAdapters[type]
+  if (indexable) {
     const name = path.basename(filePathname)
     const protocol = isURL(filePath) ? 'uri' : 'localPath'
     return {
@@ -213,11 +202,8 @@ export function guessAdapterFromFileName(filePath: string): Track {
       name,
       assemblyNames: [],
       adapter: {
-        type: guess.type,
-        [indexableAdapters[guess.type]!.locationKey]: makeLocation(
-          filePath,
-          protocol,
-        ),
+        type,
+        [indexable.locationKey]: makeLocation(filePath, protocol),
       },
     }
   } else {

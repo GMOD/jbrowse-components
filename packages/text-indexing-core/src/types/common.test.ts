@@ -65,18 +65,21 @@ describe('utils for text indexing', () => {
       guessAdapterFromFileName(unsupported)
     }).toThrow(`Unsupported file type ${unsupported}`)
   })
-  it('guesses GtfAdapter for plain and gzipped gtf', () => {
-    // Both variants land on GtfAdapter here because this guesser serves
-    // `text-index --file`, which streams the whole file and never opens a .tbi,
-    // and gtfLocation unzips on the suffix. GtfTabixAdapter is what a track in a
-    // config.json gets, and indexableAdapters covers it — see the test below.
+  it('guesses a gtf the way add-track does', () => {
     expect(guessAdapterFromFileName('genes.gtf').adapter).toMatchObject({
       type: 'GtfAdapter',
       gtfLocation: { locationType: 'LocalPathLocation' },
     })
-    expect(guessAdapterFromFileName('genes.gtf.gz').adapter?.type).toBe(
-      'GtfAdapter',
+    expect(guessAdapterFromFileName('genes.gtf.gz').adapter).toMatchObject({
+      type: 'GtfTabixAdapter',
+      gtfGzLocation: { locationType: 'LocalPathLocation' },
+    })
+    expect(guessAdapterFromFileName('genes.gff3.bgz').adapter?.type).toBe(
+      'Gff3TabixAdapter',
     )
+    expect(() => {
+      guessAdapterFromFileName('peaks.bed.gz')
+    }).toThrow('Unsupported file type')
     // regression: the guess regex was /\.gtf?$/i, which matched `.gt`
     expect(() => {
       guessAdapterFromFileName('genes.gt')
