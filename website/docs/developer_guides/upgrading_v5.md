@@ -767,6 +767,30 @@ therefore gets the copy-safe `trackId` matching only feature panels used to
 have. Both come from `@jbrowse/core/ui`, and between them they replace
 `addFeaturePanel`, `addReplaceWidget` and `addWidgetWrapper`.
 
+`Core-extraFeaturePanel` and `Core-extraAboutPanel` also changed what a callback
+returns. In v4 the point started from `null`, a callback returned one
+`{ name, Component }` descriptor, and core drew the component inside a card
+titled `name`. In v5 each point accumulates React components, registered with
+`contributeToExtensionPoint`, and each component draws its own card. A feature
+panel receives
+[`FeaturePanelProps`](/docs/developer_guides/extension_points#core-extrafeaturepanel),
+which has no `session` and adds `unformatted` and `depth`; derive the session
+with `getSession(model)`. A v4 bundle that still returns the descriptor makes
+React throw "Element type is invalid" in the feature widget or the About dialog.
+
+These v4 points no longer fire, so a callback registered on one is never called
+and nothing reports it:
+
+- `DotplotView-ImportFormSyntenyOptions` and
+  `LinearSyntenyView-ImportFormSyntenyOptions` are one point,
+  [`SyntenyImportForm-Options`](/docs/developer_guides/extension_points#syntenyimportform-options),
+  which every synteny import form fires. Its props give the row pair as
+  `rowIndex` where the linear synteny point gave `selectedRow`.
+- `Core-customizeAbout` was removed. Reshape the fields the About dialog shows
+  with the [`formatAbout`](/docs/config/formatabout/) slot, or wrap the dialog
+  body with
+  [`Core-replaceAbout`](/docs/developer_guides/extension_points#core-replaceabout).
+
 Extending a view or display now has a separate entry point.
 `Core-extendPluggableElement` fires for every kind of pluggable element there
 is, so a callback had to match a name, assert the element was the kind that name
