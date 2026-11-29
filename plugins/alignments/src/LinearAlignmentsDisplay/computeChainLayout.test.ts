@@ -1315,9 +1315,49 @@ describe('stacked sub-rows for overlapping split segments', () => {
         k % 2 === 0 ? 1 : -1,
       ],
     )
-    const { readYs, maxY } = layout(chainWithReads(passes))
-    expect(Math.max(...readYs)).toBe(MAX_CHAIN_SUBROWS - 1)
+    const data = chainWithReads(passes)
+    const { readYs, maxY } = layout(data)
+    const last = MAX_CHAIN_SUBROWS - 1
+    expect([...readYs]).toEqual(
+      passes.map((_, k) => Math.min(k, MAX_CHAIN_SUBROWS - 1)),
+    )
     expect(maxY).toBe(MAX_CHAIN_SUBROWS)
+    const out = buildChainOverlapsAndIndex(
+      {
+        ...data,
+        segmentPositions: Uint32Array.from(passes.flatMap(([s, e]) => [s, e])),
+        segmentReadIndices: Uint32Array.from(passes.keys()),
+        numSegments: passes.length,
+      },
+      readYs,
+    )
+    expect([...out.overlapYs]).toEqual([last])
+  })
+
+  test('a small fold at one end of a long molecule reserves its rows across the whole molecule', () => {
+    const { rowMap, readYs, maxY } = layout(
+      chainWithReads(
+        [
+          [1000, 101_000, 0, PRIMARY, 1],
+          [1000, 1900, 100_000, SUPP, -1],
+        ],
+        [{ name: 'wider', minStart: 50_000, maxEnd: 160_000 }],
+      ),
+    )
+    expect([...readYs].slice(0, 2).toSorted()).toEqual([0, 1])
+    expect(rowMap.get('wider')).toBe(2)
+    expect(maxY).toBe(3)
+  })
+
+  test('a stacked molecule keeps its arms in order as pieces at either end leave the region', () => {
+    const order = (rows: number[]) => rows.map(r => r - Math.min(...rows))
+    const full = assignChainSubRows(segmentsOf(foldback))
+    expect(order(assignChainSubRows(segmentsOf(foldback.slice(1))))).toEqual(
+      order(full.slice(1)),
+    )
+    expect(order(assignChainSubRows(segmentsOf(foldback.slice(0, 2))))).toEqual(
+      order(full.slice(0, 2)),
+    )
   })
 
   test('a block taller than the row cap parks every segment on the cap row', () => {
