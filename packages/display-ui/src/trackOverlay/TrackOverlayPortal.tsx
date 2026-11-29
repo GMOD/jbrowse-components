@@ -36,15 +36,11 @@ import { TrackOverlayContext } from './TrackOverlayContext.ts'
 // this layer that can be a press target (TrackContainer). Without that, every
 // panel here would separately have to know that dragging its own text pans the
 // view under it — which is how it shipped, on the legend and the Hi-C panel.
-// The `fallbackInline` path renders outside that node, so chrome that is
-// interactive AND meaningful inline still declares its own marker.
+// Rendered inline, outside that node, chrome that is interactive declares its
+// own marker.
 //
 // `TrackOverlayContext` is null outside a TrackContainer (some tests, or a
-// display used standalone). `fallbackInline` (default) then renders the children
-// in place, preserving behavior for chrome that is still meaningful without the
-// escape (e.g. FloatingLegend). Pass `fallbackInline={false}` for chrome that
-// only makes sense above the masks and has its own non-masked path elsewhere
-// (e.g. the multi-wiggle overlay legend, whose SVG-export path draws its own).
+// display used standalone), and the children then render in place.
 /**
  * #api
  * Lift floating track chrome out of the display's `contain: strict` sandbox and
@@ -54,22 +50,13 @@ import { TrackOverlayContext } from './TrackOverlayContext.ts'
  * The overlay node takes no pointer events, so anything of yours the user
  * hovers or clicks needs `pointer-events: auto` on its positioned box.
  *
- * With no slot above it this renders the children in place (`fallbackInline`,
- * the default), which preserves chrome that is still meaningful unescaped. Pass
- * `fallbackInline={false}` for chrome that only makes sense above the masks and
- * draws itself some other way elsewhere.
+ * With no slot above it this renders the children in place.
  */
 export const TrackOverlayPortal = observer(function TrackOverlayPortal({
   children,
-  fallbackInline = true,
 }: {
   children: React.ReactNode
-  fallbackInline?: boolean
 }) {
   const overlayEl = use(TrackOverlayContext)
-  return overlayEl
-    ? createPortal(children, overlayEl)
-    : fallbackInline
-      ? children
-      : null
+  return overlayEl ? createPortal(children, overlayEl) : children
 })

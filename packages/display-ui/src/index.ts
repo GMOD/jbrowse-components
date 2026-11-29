@@ -60,13 +60,6 @@ export {
 } from './floatingLegendTop.ts'
 export type { LegendItem, LegendSection } from './FloatingLegend.tsx'
 
-// The <svg> counterpart of that legend, for a display whose key is drawn by an
-// SVG-export path as well as on screen. Beside it for the same reasons — it
-// reaches no UI toolkit, and portaling chrome above the region masks is what
-// this package is — and re-exported by `@jbrowse/plugin-linear-genome-view`, so
-// its published name is unchanged.
-export { FloatingSvgOverlay } from './FloatingSvgOverlay.tsx'
-
 // One line of text floated over a display, and its `<text>` twin for an
 // export: the feature labels, the mark display's text marks and the
 // arc labels' export emit through these, so a floated label's typography is

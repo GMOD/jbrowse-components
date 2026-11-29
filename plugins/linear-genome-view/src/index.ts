@@ -224,7 +224,6 @@ export type { HoverHighlightPosition } from './LinearGenomeView/components/Hover
 // who otherwise supplies no node at all and gets display chrome buried under
 // their own region masks.
 export {
-  FloatingSvgOverlay,
   TrackOverlayContext,
   TrackOverlayPortal,
   TrackOverlaySlot,
