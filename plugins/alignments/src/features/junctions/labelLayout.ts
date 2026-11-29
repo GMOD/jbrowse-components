@@ -82,15 +82,20 @@ function byAnchor(a: Label, b: Label) {
 }
 
 function withoutTwins(labels: Label[]) {
-  const kept: Label[] = []
+  const keptByCell = new Map<number, Label[]>()
   for (const label of [...labels].sort(
     (a, b) => b.anchor.count - a.anchor.count || byAnchor(a, b),
   )) {
-    if (!kept.some(k => coincide(k, label))) {
-      kept.push(label)
+    const cell = Math.floor(label.anchor.x / JUNCTION_TWIN_PX)
+    if (
+      ![cell - 1, cell, cell + 1].some(c =>
+        keptByCell.get(c)?.some(k => coincide(k, label)),
+      )
+    ) {
+      keptByCell.set(cell, [...(keptByCell.get(cell) ?? []), label])
     }
   }
-  return kept.sort(byAnchor)
+  return [...keptByCell.values()].flat().sort(byAnchor)
 }
 
 function fits(label: Label, span: Span) {

@@ -200,6 +200,9 @@ test('of two arcs that coincide in one color, class and level, apex and half-spa
   expect(
     keysOf([heavy(300, 20), label('tiny', 302, 2, { halfWidth: 21 })]),
   ).toEqual(['heavy'])
+  expect(
+    keysOf([heavy(300, 20), label('tiny', 298.5, 2, { halfWidth: 21 })]),
+  ).toEqual(['heavy'])
   expect(keysOf([heavy(700), label('apart', 703, 2, near)])).toEqual([
     'heavy',
     'apart',
