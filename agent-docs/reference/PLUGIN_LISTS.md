@@ -66,8 +66,9 @@ Four rules, each a Desktop bug first, holding in both products:
 **The replacement app restores from the snapshot passed to the callback, not from
 sessionStorage.** The mirror matters only for a later hard refresh. Misreading this put
 the reload request inside the mirror's `try`, so an exceeded quota also ate the reload.
-`rootModel/pluginReloadDespiteQuota.test.ts` pins it. A switch toggle does not reload;
-under safe mode a rebuild would skip the list anyway.
+`rootModel/pluginReloadDespiteQuota.test.ts` pins it. A switch toggle does not reload,
+nor does removing a permanent entry no loaded plugin came from; under safe mode a
+rebuild would skip the list anyway.
 
 **That snapshot's `sessionPlugins` go through the trust gate again**, except an entry at
 a url the replaced app loaded (`previouslyLoadedPlugins`). Being in the live session is

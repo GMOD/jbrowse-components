@@ -281,6 +281,57 @@ test('a kept plugin that did not load is a row that can be switched off and take
   localStorage.clear()
 })
 
+test('taking out a kept plugin that did not load does not rebuild the app', async () => {
+  const user = userEvent.setup()
+  localStorage.clear()
+  const definition = { name: 'GWAS', url: 'https://example.com/gwas.js' }
+  const earlierVisit = createTestSession({})
+  // @ts-expect-error
+  getRoot(earlierVisit).setReloadPluginManagerCallback(() => {})
+  earlierVisit.addPermanentPlugin(definition)
+
+  const { model, session, reloadPluginManagerMock } = setup()
+  const { findByTestId } = render(
+    <ThemeProvider theme={createJBrowseTheme()}>
+      <DialogQueue session={session} />
+      <PluginStoreWidget model={model} />
+    </ThemeProvider>,
+  )
+  await user.click(await findByTestId('removeKeptPlugin-GWAS'))
+  await waitFor(() => {
+    expect(session.permanentPlugins).toEqual([])
+  })
+  await new Promise(resolve => setTimeout(resolve, 600))
+  expect(reloadPluginManagerMock).not.toHaveBeenCalled()
+  localStorage.clear()
+})
+
+test('taking out a kept plugin that loaded rebuilds the app', async () => {
+  localStorage.clear()
+  const definition = { name: 'MsaView', url: 'https://example.com/msaview.js' }
+  class MsaViewPlugin extends Plugin {
+    name = 'MsaView'
+  }
+  const earlierVisit = createTestSession({})
+  // @ts-expect-error
+  getRoot(earlierVisit).setReloadPluginManagerCallback(() => {})
+  earlierVisit.addPermanentPlugin(definition)
+  const session = createTestSession({
+    runtimePlugins: [{ plugin: new MsaViewPlugin(), definition }],
+  })
+  const reloadPluginManagerMock = jest.fn()
+  // @ts-expect-error
+  getRoot(session).setReloadPluginManagerCallback(reloadPluginManagerMock)
+
+  session.removePermanentPlugin(definition)
+
+  await waitFor(() => {
+    expect(reloadPluginManagerMock).toHaveBeenCalled()
+  })
+  expect(session.permanentPlugins).toEqual([])
+  localStorage.clear()
+})
+
 // The pin is the row's own control for a plugin that did load, so the same
 // plugin must not also appear as a kept-but-not-loaded row underneath it.
 test('a kept plugin that loaded is one row, not two', async () => {

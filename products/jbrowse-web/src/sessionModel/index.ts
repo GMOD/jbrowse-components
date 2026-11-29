@@ -2,6 +2,7 @@ import {
   BaseWebSessionModel,
   WebSessionManagementMixin,
 } from '@jbrowse/app-core'
+import { holdsPlugin } from '@jbrowse/core/pluginDefinitions'
 import { addDisposer, types } from '@jbrowse/mobx-state-tree'
 import { finalizeSession } from '@jbrowse/product-core'
 
@@ -104,10 +105,19 @@ export default function sessionModelFactory({
         },
         /**
          * #action
+         * asks for the whole-app reload only when a loaded plugin came from the
+         * entry, since removing one this load skipped changes nothing until the
+         * next visit
          */
         removePermanentPlugin(plugin: PluginDefinition) {
           removePermanentPlugin(plugin)
-          self.root.setPluginsUpdated()
+          if (
+            pluginManager.runtimePluginDefinitions.some(d =>
+              holdsPlugin(plugin, d),
+            )
+          ) {
+            self.root.setPluginsUpdated()
+          }
         },
         /**
          * #action
