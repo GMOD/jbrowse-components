@@ -137,7 +137,7 @@ const PlainTrackControl = observer(function PlainTrackControl({
       <Tooltip title={tooltip}>
         <button
           type="button"
-          aria-label={tooltip}
+          aria-label={label === undefined ? tooltip : undefined}
           data-testid={trackControlTestId(icon)}
           {...(options ? triggerProps : undefined)}
           style={{

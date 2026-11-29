@@ -199,3 +199,23 @@ test('a control with no options opens no menu', () => {
   expect(onClick).toHaveBeenCalledTimes(1)
   expect(screen.queryByRole('menu')).toBeNull()
 })
+
+test('a labelled chip is named by its label and described by its tooltip', async () => {
+  const tooltip = 'slot a is unknown; slot b is unknown'
+  render(
+    <PlainTrackControl
+      icon="filter"
+      warning
+      label="2 config problems"
+      tooltip={tooltip}
+      onClick={() => {}}
+    />,
+  )
+  const chip = screen.getByRole('button', { name: '2 config problems' })
+  fireEvent.focus(chip)
+  const bubble = await screen.findByRole('tooltip')
+  expect([chip.getAttribute('aria-describedby'), bubble.textContent]).toEqual([
+    bubble.id,
+    tooltip,
+  ])
+})
