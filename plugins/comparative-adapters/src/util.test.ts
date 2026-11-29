@@ -615,6 +615,12 @@ describe('the implied fold of a tagless coarse row', () => {
     expect(fine.get('pi')).toBeUndefined()
     expect(feature('t', bounded).id()).toBe('1a')
   })
+  test("make-pif's mi:f: is the feature's meanIdentity and hides from the tags", () => {
+    const fine = feature('t', bounded, '\tpi:i:7\tmi:f:0.957533')
+    expect(fine.get('meanIdentity')).toBe(0.957533)
+    expect(fine.get('mi')).toBeUndefined()
+    expect(feature('t', bounded).get('meanIdentity')).toBeUndefined()
+  })
   // a `pi` on a version-1 or headerless row is some aligner's own tag, and
   // taking it as an id would give every row the same one
   test('a pi on a file older than version 2 is a tag, not an id', () => {

@@ -10,6 +10,7 @@ import {
   DEFAULT_COARSE_GAP,
   PIF_FORMAT_VERSION,
   createPIF,
+  newPifStats,
   getOutputFilename,
   missingPairs,
   spawnPifIndexer,
@@ -138,8 +139,14 @@ export async function run(args?: string[]) {
       // preceded the failure, which a build script reads as done.
       const partFile = `${outputFile}.part`
       const partIndex = `${partFile}.${indexExt}`
-      const indexer = spawnPifIndexer(partFile, csi, bgzipThreads)
-      const pass = await createPIF(file, indexer.stdin, coarseGap).then(
+      const pifStats = newPifStats()
+      const indexer = spawnPifIndexer(partFile, csi, pifStats, bgzipThreads)
+      const pass = await createPIF(
+        file,
+        indexer.stdin,
+        coarseGap,
+        pifStats,
+      ).then(
         stats => ({ stats }),
         (error: unknown) => ({
           error: error instanceof Error ? error : new Error(String(error)),

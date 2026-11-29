@@ -1180,6 +1180,8 @@ export function resolveCoarseTier({
  * reads it and as feature data it would become the feature's `id`, which the
  * synteny tooltip falls back to for a name — a row tagged `id:f:0.98` labelled
  * itself "0.98".
+ * `pi` and `mi` are make-pif's row index and mean identity, which the PIF
+ * builder has already turned into the id and `meanIdentity`.
  *
  * A tag colliding with a field already set is dropped rather than overwriting
  * it, as listing those fields after the spread did.
@@ -1194,6 +1196,7 @@ export function copyPafTags(
       key !== 'cs' &&
       key !== 'cr' &&
       key !== 'pi' &&
+      key !== 'mi' &&
       key !== 'id' &&
       !Object.hasOwn(data, key)
     ) {
@@ -1225,7 +1228,7 @@ export function makeIndexedSyntenyFeature({
   meta?: PifMeta
 }) {
   const { extra, strand, indexedStart, indexedEnd, indexedName } = line
-  const { numMatches = 0, blockLen = 1, cg, cs, cr, pi } = extra
+  const { numMatches = 0, blockLen = 1, cg, cs, cr, pi, mi } = extra
   const tierLetter = indexedName[0]!
   const coarseRow = tierLetter === 'T' || tierLetter === 'Q'
   // a version-2 row names its input row in `pi`, so the four rows of one
@@ -1271,6 +1274,7 @@ export function makeIndexedSyntenyFeature({
       typeof cr === 'string' && pifVersionKnown(meta) ? cr : impliedFold,
     syntenyId,
     identity: pafIdentity(extra),
+    meanIdentity: mi === undefined ? undefined : +mi,
     numMatches,
     blockLen,
     mate,

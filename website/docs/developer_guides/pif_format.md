@@ -90,6 +90,11 @@ recomputed from the CIGAR, where a plain `M` folds mismatches into matches and
 would report a divergent alignment as identical. A coarse row has its fine row's
 counts and tags, so identity coloring does not jump at a tier switch.
 
+Every line also ends with `mi:f:`, the mean identity of all the alignments
+between its query and target contigs, each weighted by its `block_len`. It is
+what the in-memory PAF adapter computes for its mean identity coloring. An
+incoming `mi:` is dropped and rewritten.
+
 ## Header
 
 One meta line, sorted first and kept by tabix (`tabix -H file.pif.gz`):

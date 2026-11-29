@@ -564,6 +564,30 @@ test('a pass that saw no rows at all carries no CIGAR census either', () => {
   ).toBe(`${HEADER}\ttiers:Z:fine,coarse\tcoarse:i:10000\tcigars:Z:none\n`)
 })
 
+// the in-memory PAF adapter's per-pair mean identity, weighted by block length
+// over every alignment of the pair, on every row of the pair in both tiers
+test("every row carries its contig pair's mean identity as mi:f:", async () => {
+  await runInTmpDir(async () => {
+    const lines = await pifLines(
+      pafRow(['de:f:0.1']) +
+        pafRow(['de:f:0.2', 'mi:f:0.5'], { 9: '300', 10: '300' }) +
+        pafRow([], { 5: 't2' }),
+    )
+    const pair = (line: string) =>
+      /^[tT]/.test(line)
+        ? `${line.split('\t')[5]}/${line.split('\t')[0]!.slice(1)}`
+        : `${line.split('\t')[0]!.slice(1)}/${line.split('\t')[5]}`
+    const means = lines
+      .filter(line => !line.startsWith('#'))
+      .map(line => [pair(line), tagValue(line, 'mi:f:')])
+    expect(means).toHaveLength(12)
+    expect(new Set(means.map(m => m.join(' ')))).toEqual(
+      new Set(['q1/t1 0.825', 'q1/t2 0.9']),
+    )
+    expect(lines.filter(line => line.includes('mi:f:0.5'))).toEqual([])
+  })
+})
+
 test('an incoming cr:Z: is dropped from both tiers', async () => {
   await runInTmpDir(async () => {
     const lines = await pifLines(

@@ -10,6 +10,7 @@ import {
   csToCigar,
   flipCigar,
   flipCoarseCigar,
+  pafIdentity,
   swapCoarseCigar,
   swapIndelCigar,
 } from '@jbrowse/cigar-utils'
@@ -52,6 +53,25 @@ export interface PifStats {
   // run or an alignment nothing could fold
   cigarRows: number
   skipped: number
+  // block-length-weighted identity sums per (query, target) contig pair, which
+  // the rows carry as `mi:f:` once the pass has seen every row of the pair
+  identity: Map<string, Map<string, IdentitySum>>
+}
+
+interface IdentitySum {
+  idSum: number
+  weightSum: number
+}
+
+export function newPifStats(): PifStats {
+  return {
+    samples: new Set(),
+    pairs: new Set(),
+    rows: 0,
+    cigarRows: 0,
+    skipped: 0,
+    identity: new Map(),
+  }
 }
 
 // Generation 2 (2026-09) writes `pi:i:`, the input row's index, on every row.
@@ -96,6 +116,54 @@ function addPanSNPair(stats: PifStats, c1: string, c2: string) {
   if (a !== undefined && b !== undefined && a !== b) {
     stats.pairs.add(a < b ? `${a}\u0000${b}` : `${b}\u0000${a}`)
   }
+}
+
+function tagValue(tags: string[], name: string) {
+  return tags.find(tag => tag.startsWith(`${name}:`))?.slice(name.length + 3)
+}
+
+function addIdentity(
+  stats: PifStats,
+  qname: string,
+  tname: string,
+  [numMatches, blockLen, ...tags]: string[],
+) {
+  let byTarget = stats.identity.get(qname)
+  if (byTarget === undefined) {
+    byTarget = new Map()
+    stats.identity.set(qname, byTarget)
+  }
+  let sum = byTarget.get(tname)
+  if (sum === undefined) {
+    sum = { idSum: 0, weightSum: 0 }
+    byTarget.set(tname, sum)
+  }
+  const len = Number(blockLen)
+  const identity = pafIdentity({
+    numMatches,
+    blockLen,
+    de: tagValue(tags, 'de'),
+    id: tagValue(tags, 'id'),
+  })
+  sum.idSum += identity * len
+  sum.weightSum += len
+}
+
+/**
+ * The `mi:f:` tag a row gets: the mean identity of every alignment between its
+ * query and target contigs, as the in-memory PAF adapter computes it, so a PIF
+ * colors by mean identity the way the PAF it came from does.
+ */
+function meanIdentityTag(stats: PifStats, line: string) {
+  const [indexed = '', , , , , mate = ''] = line.split('\t', 6)
+  const own = indexed.slice(1)
+  const targetFirst = indexed.startsWith('t') || indexed.startsWith('T')
+  const sum = stats.identity
+    .get(targetFirst ? mate : own)
+    ?.get(targetFirst ? own : mate)
+  const mean =
+    sum !== undefined && sum.weightSum > 0 ? sum.idSum / sum.weightSum : 0
+  return `mi:f:${+mean.toFixed(6)}`
 }
 
 /**
@@ -200,12 +268,17 @@ function processLine(
   const [c1, l1, s1, e1, strand, c2, l2, s2, e2, ...rest] = parts
   addPanSNPair(stats, c1!, c2!)
 
-  // an incoming cr:Z: or pi:i: (a PIF turned back into PAF, or a tool that
-  // adopted the tags) is dropped: the coarse tier writes its own fold below,
-  // and every row of this alignment gets this pass's row index as `pi`, the
-  // one id its four rows share across perspectives and tiers
+  addIdentity(stats, c1!, c2!, rest)
+
+  // an incoming cr:Z:, pi:i: or mi:f: (a PIF turned back into PAF, or a tool
+  // that adopted the tags) is dropped: the coarse tier writes its own fold
+  // below, every row of this alignment gets this pass's row index as `pi`, the
+  // one id its four rows share across perspectives and tiers, and the sorted
+  // rows get this pass's mean identity
   const { tags, cigarIdx } = foldCsIntoCg([
-    ...rest.filter(f => !f.startsWith('cr:') && !f.startsWith('pi:')),
+    ...rest.filter(
+      f => !f.startsWith('cr:') && !f.startsWith('pi:') && !f.startsWith('mi:'),
+    ),
     `pi:i:${stats.rows - 1}`,
   ])
   const cigar = cigarIdx === -1 ? undefined : tags[cigarIdx]!.slice(5)
@@ -257,10 +330,7 @@ function processLine(
   )
 }
 
-function makePifTransform(
-  coarseGap: number | undefined,
-  stats: PifStats,
-): Transform {
+function lineTransform(mapLine: (line: string) => string, last = () => '') {
   let tail = ''
   return new Transform({
     transform(chunk: Buffer, _enc, callback) {
@@ -274,25 +344,33 @@ function makePifTransform(
       tail = data.slice(lastNl + 1)
       callback(
         null,
-        data
-          .slice(0, lastNl)
-          .split('\n')
-          .filter(Boolean)
-          .map(l => processLine(l, coarseGap, stats))
-          .join(''),
+        data.slice(0, lastNl).split('\n').filter(Boolean).map(mapLine).join(''),
       )
     },
     flush(callback) {
-      // the header goes out last and sorts first: the counts it states are
-      // only known once every row has been seen, and `#` precedes every tier
-      // letter in the C locale
-      callback(
-        null,
-        (tail ? processLine(tail, coarseGap, stats) : '') +
-          pifHeader(coarseGap, stats),
-      )
+      callback(null, (tail ? mapLine(tail) : '') + last())
     },
   })
+}
+
+// the header goes out last and sorts first: the counts it states are only
+// known once every row has been seen, and `#` precedes every tier letter in
+// the C locale
+function makePifTransform(coarseGap: number | undefined, stats: PifStats) {
+  return lineTransform(
+    line => processLine(line, coarseGap, stats),
+    () => pifHeader(coarseGap, stats),
+  )
+}
+
+// Between sort and bgzip, since sort emits nothing until it has read the whole
+// pass, by which time every pair's identity sum is complete
+function appendMeanIdentity(stats: PifStats) {
+  return lineTransform(line =>
+    line.startsWith('#')
+      ? `${line}\n`
+      : `${line}\t${meanIdentityTag(stats, line)}\n`,
+  )
 }
 
 // resolves to what the pass observed: the PanSN samples (empty for a pairwise
@@ -302,14 +380,8 @@ export async function createPIF(
   filename: string | undefined,
   stream: Writable,
   coarseGap?: number,
+  stats = newPifStats(),
 ): Promise<PifStats> {
-  const stats: PifStats = {
-    samples: new Set(),
-    pairs: new Set(),
-    rows: 0,
-    cigarRows: 0,
-    skipped: 0,
-  }
   const transform = makePifTransform(coarseGap, stats)
   if (filename) {
     const source = createReadStream(filename)
@@ -320,6 +392,22 @@ export async function createPIF(
     await pipeline(process.stdin, transform, stream)
   }
   return stats
+}
+
+async function indexWithTabix(outputFile: string, useCsi: boolean) {
+  const tabixExit = await waitForProcessClose(
+    spawn(
+      'tabix',
+      [...(useCsi ? ['-C'] : []), '-s1', '-b3', '-e4', '-0', outputFile],
+      {
+        env: cLocaleEnv(),
+        stdio: ['ignore', process.stdout, process.stderr],
+      },
+    ),
+  )
+  return tabixExit.code === 0
+    ? undefined
+    : `tabix exited with ${describeExit(tabixExit)}`
 }
 
 // bgzip is the only stage of this pipeline that cannot use more than one core on
@@ -337,6 +425,7 @@ export const DEFAULT_BGZIP_THREADS = 4
 export function spawnPifIndexer(
   outputFile: string,
   useCsi: boolean,
+  stats: PifStats,
   threads = DEFAULT_BGZIP_THREADS,
 ) {
   // -s: tabix wants the rows ordered by (refName, start) and by nothing else,
@@ -346,36 +435,32 @@ export function spawnPifIndexer(
   const outputFd = openSync(outputFile, 'w')
   const bgzip = spawn('bgzip', ['-@', `${threads}`], {
     env: cLocaleEnv(),
-    stdio: [sort.stdout, outputFd, process.stderr],
+    stdio: ['pipe', outputFd, process.stderr],
   })
   closeSync(outputFd)
-  sort.stdout.destroy()
+  const relay = pipeline(
+    sort.stdout,
+    appendMeanIdentity(stats),
+    bgzip.stdin,
+  ).then(
+    () => undefined,
+    (error: unknown) => `the sort-to-bgzip relay failed: ${String(error)}`,
+  )
 
   const done = async () => {
-    const [sortExit, bgzipExit] = await Promise.all([
+    const [sortExit, bgzipExit, relayFailure] = await Promise.all([
       waitForProcessClose(sort),
       waitForProcessClose(bgzip),
+      relay,
     ])
     const failedStage = [
       { name: 'sort', exit: sortExit },
       { name: 'bgzip', exit: bgzipExit },
     ].find(({ exit }) => exit.code !== 0)
-    if (failedStage) {
-      return `${failedStage.name} exited with ${describeExit(failedStage.exit)}`
-    }
-    const tabixExit = await waitForProcessClose(
-      spawn(
-        'tabix',
-        [...(useCsi ? ['-C'] : []), '-s1', '-b3', '-e4', '-0', outputFile],
-        {
-          env: cLocaleEnv(),
-          stdio: ['ignore', process.stdout, process.stderr],
-        },
-      ),
-    )
-    return tabixExit.code === 0
-      ? undefined
-      : `tabix exited with ${describeExit(tabixExit)}`
+    const failure = failedStage
+      ? `${failedStage.name} exited with ${describeExit(failedStage.exit)}`
+      : relayFailure
+    return failure ?? indexWithTabix(outputFile, useCsi)
   }
   return { stdin: sort.stdin, done: done() }
 }
