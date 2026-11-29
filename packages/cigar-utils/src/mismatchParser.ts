@@ -5,6 +5,7 @@ import {
   CIGAR_I,
   CIGAR_M,
   CIGAR_N,
+  CIGAR_P,
   CIGAR_S,
   CIGAR_X,
 } from './cigarConstants.ts'
@@ -124,16 +125,18 @@ function cigarLengths(ops: ArrayLike<number>) {
     const op = ops[i]!
     const opIdx = op & 0xf
     const len = op >>> 4
-    const clipping = opIdx === CIGAR_H || opIdx === CIGAR_S
-    const refOnly = opIdx === CIGAR_D || opIdx === CIGAR_N
-    if (!clipping && opIdx !== CIGAR_I) {
-      lengthOnRef += len
-    }
-    if (!refOnly) {
-      length += len
-    }
-    if (!clipping && !refOnly) {
-      lengthSansClipping += len
+    if (opIdx !== CIGAR_P) {
+      const clipping = opIdx === CIGAR_H || opIdx === CIGAR_S
+      const refOnly = opIdx === CIGAR_D || opIdx === CIGAR_N
+      if (!clipping && opIdx !== CIGAR_I) {
+        lengthOnRef += len
+      }
+      if (!refOnly) {
+        length += len
+      }
+      if (!clipping && !refOnly) {
+        lengthSansClipping += len
+      }
     }
   }
   return { lengthOnRef, length, lengthSansClipping }
@@ -149,7 +152,7 @@ export function getLengthOnRef(cigar: string) {
 
 /**
  * #api
- * Length of the read sequence (sum of all ops except D/N).
+ * Length of the read sequence (sum of all ops except D/N/P).
  */
 export function getLength(cigar: string) {
   return cigarLengths(parseCigar2(cigar)).length

@@ -4,6 +4,9 @@ import { mdToMismatches2 } from './mdToMismatches2.ts'
 import {
   clipLengthAtStartOfReadNumeric,
   getClip,
+  getLength,
+  getLengthOnRef,
+  getLengthSansClipping,
   getMismatches,
   parseCigar2,
 } from './mismatchParser.ts'
@@ -593,4 +596,10 @@ describe('clipLengthAtStartOfReadNumeric', () => {
     expect(clipLengthAtStartOfReadNumeric([ml(10, CIGAR_M)], 1)).toBe(0)
     expect(clipLengthAtStartOfReadNumeric([ml(10, CIGAR_M)], -1)).toBe(0)
   })
+})
+
+test('P counts toward none of the CIGAR lengths', () => {
+  expect(getLengthOnRef('2S5M2P5M')).toBe(10)
+  expect(getLength('2S5M2P5M')).toBe(12)
+  expect(getLengthSansClipping('2S5M2P5M')).toBe(10)
 })
