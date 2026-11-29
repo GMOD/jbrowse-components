@@ -1,0 +1,3 @@
+{
+  "tracks": [{ "label": "genes", "urlTemplate": "{dataRoot}/tracks/genes.bam" }]
+}

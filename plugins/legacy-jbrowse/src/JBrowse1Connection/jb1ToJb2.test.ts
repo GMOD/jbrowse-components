@@ -2,7 +2,12 @@ import { convertTrackConfig } from './jb1ToJb2.ts'
 
 import type { Track } from './types.ts'
 
-const dataRoot = 'https://example.com/data'
+const dataRoot = {
+  uri: 'https://example.com/data',
+  locationType: 'UriLocation',
+} as const
+
+const at = (uri: string) => ({ uri, locationType: 'UriLocation' })
 
 function track(overrides: Partial<Track> & { label: string }): Track {
   return overrides
@@ -20,11 +25,11 @@ describe('convertTrackConfig', () => {
     )
     expect(result.type).toBe('AlignmentsTrack')
     expect(result.adapter?.type).toBe('BamAdapter')
-    expect(result.adapter?.bamLocation?.uri).toBe(
-      'https://example.com/data/reads.bam',
+    expect(result.adapter?.bamLocation).toEqual(
+      at('https://example.com/data/reads.bam'),
     )
-    expect(result.adapter?.index?.location.uri).toBe(
-      'https://example.com/data/reads.bam.bai',
+    expect(result.adapter?.index?.location).toEqual(
+      at('https://example.com/data/reads.bam.bai'),
     )
     expect(result.adapter?.index?.indexType).toBeUndefined()
   })
@@ -39,8 +44,8 @@ describe('convertTrackConfig', () => {
       }),
       dataRoot,
     )
-    expect(result.adapter?.index?.location.uri).toBe(
-      'https://example.com/data/reads.bam.custom.bai',
+    expect(result.adapter?.index?.location).toEqual(
+      at('https://example.com/data/reads.bam.custom.bai'),
     )
     expect(result.adapter?.index?.indexType).toBeUndefined()
   })
@@ -56,8 +61,8 @@ describe('convertTrackConfig', () => {
       dataRoot,
     )
     expect(result.adapter?.index?.indexType).toBe('CSI')
-    expect(result.adapter?.index?.location.uri).toBe(
-      'https://example.com/data/reads.bam.csi',
+    expect(result.adapter?.index?.location).toEqual(
+      at('https://example.com/data/reads.bam.csi'),
     )
   })
 
@@ -72,11 +77,11 @@ describe('convertTrackConfig', () => {
     )
     expect(result.type).toBe('VariantTrack')
     expect(result.adapter?.type).toBe('VcfTabixAdapter')
-    expect(result.adapter?.vcfGzLocation?.uri).toBe(
-      'https://example.com/data/variants.vcf.gz',
+    expect(result.adapter?.vcfGzLocation).toEqual(
+      at('https://example.com/data/variants.vcf.gz'),
     )
-    expect(result.adapter?.index?.location.uri).toBe(
-      'https://example.com/data/variants.vcf.gz.tbi',
+    expect(result.adapter?.index?.location).toEqual(
+      at('https://example.com/data/variants.vcf.gz.tbi'),
     )
   })
 
@@ -91,8 +96,8 @@ describe('convertTrackConfig', () => {
     )
     expect(result.type).toBe('FeatureTrack')
     expect(result.adapter?.type).toBe('Gff3TabixAdapter')
-    expect(result.adapter?.index?.location.uri).toBe(
-      'https://example.com/data/genes.gff.gz.tbi',
+    expect(result.adapter?.index?.location).toEqual(
+      at('https://example.com/data/genes.gff.gz.tbi'),
     )
   })
 
@@ -107,8 +112,8 @@ describe('convertTrackConfig', () => {
     )
     expect(result.type).toBe('FeatureTrack')
     expect(result.adapter?.type).toBe('BedTabixAdapter')
-    expect(result.adapter?.index?.location.uri).toBe(
-      'https://example.com/data/features.bed.gz.tbi',
+    expect(result.adapter?.index?.location).toEqual(
+      at('https://example.com/data/features.bed.gz.tbi'),
     )
   })
 
@@ -259,5 +264,41 @@ describe('convertTrackConfig', () => {
       dataRoot,
     )
     expect(result.category).toEqual(['Reads', 'Alignments'])
+  })
+
+  it('gives a local data directory local files', () => {
+    const result = convertTrackConfig(
+      track({
+        label: 'my_bam',
+        urlTemplate: 'tracks/reads.bam',
+        baiUrlTemplate: '/elsewhere/reads.bai',
+        storeClass: 'JBrowse/Store/SeqFeature/BAM',
+      }),
+      { localPath: '/home/me/jb1/data', locationType: 'LocalPathLocation' },
+    )
+    expect(result.adapter?.bamLocation).toEqual({
+      localPath: '/home/me/jb1/data/tracks/reads.bam',
+      locationType: 'LocalPathLocation',
+    })
+    expect(result.adapter?.index?.location).toEqual({
+      localPath: '/elsewhere/reads.bai',
+      locationType: 'LocalPathLocation',
+    })
+  })
+
+  it('keeps the data directory internet account on each file', () => {
+    const result = convertTrackConfig(
+      track({
+        label: 'genes',
+        urlTemplate: 'tracks/genes/{refseq}/trackData.json',
+        storeClass: 'JBrowse/Store/SeqFeature/NCList',
+      }),
+      { ...dataRoot, internetAccountId: 'hubAccount' },
+    )
+    expect(result.adapter?.rootUrlTemplate).toEqual({
+      uri: 'https://example.com/data/tracks/genes/{refseq}/trackData.json',
+      internetAccountId: 'hubAccount',
+      locationType: 'UriLocation',
+    })
   })
 })

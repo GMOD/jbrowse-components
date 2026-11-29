@@ -1,3 +1,5 @@
+import path from 'node:path'
+
 import PluginManager from '@jbrowse/core/PluginManager'
 
 import { fetchJb1 } from './jb1ConfigLoad.ts'
@@ -31,9 +33,12 @@ test('reads tracks out of trackList.json', async () => {
   files['https://example.com/data/trackList.json'] = JSON.stringify({
     tracks: [{ label: 'genes', key: 'Genes', urlTemplate: 'g.bam' }],
   })
-  const { tracks, dataRoot } = await fetchJb1(dataDir, pluginManager)
-  expect(labels(tracks as Track[])).toEqual(['genes'])
-  expect(dataRoot).toBe('https://example.com/data')
+  const config = await fetchJb1(dataDir, pluginManager)
+  expect(labels(config.tracks)).toEqual(['genes'])
+  expect(config.dataDir).toEqual({
+    uri: 'https://example.com/data',
+    locationType: 'UriLocation',
+  })
 })
 
 test('a data directory with no tracks.conf still loads', async () => {
@@ -41,7 +46,7 @@ test('a data directory with no tracks.conf still loads', async () => {
     tracks: [{ label: 'genes', urlTemplate: 'g.bam' }],
   })
   const { tracks } = await fetchJb1(dataDir, pluginManager)
-  expect(labels(tracks as Track[])).toEqual(['genes'])
+  expect(labels(tracks)).toEqual(['genes'])
 })
 
 test('a data directory with neither file fails, naming both', async () => {
@@ -55,7 +60,7 @@ test('reads the object-keyed tracks form', async () => {
     tracks: { genes: { key: 'Genes', urlTemplate: 'g.bam' } },
   })
   const { tracks } = await fetchJb1(dataDir, pluginManager)
-  expect(labels(tracks as Track[])).toEqual(['genes'])
+  expect(labels(tracks)).toEqual(['genes'])
 })
 
 test('reads tracks.conf sections and merges them with trackList.json', async () => {
@@ -69,10 +74,8 @@ test('reads tracks.conf sections and merges them with trackList.json', async () 
     'storeClass = JBrowse/Store/SeqFeature/BigWig',
   ].join('\n')
   const { tracks } = await fetchJb1(dataDir, pluginManager)
-  expect(labels(tracks as Track[])).toEqual(['genes', 'coverage'])
-  expect((tracks as Track[])[1]!.storeClass).toBe(
-    'JBrowse/Store/SeqFeature/BigWig',
-  )
+  expect(labels(tracks)).toEqual(['genes', 'coverage'])
+  expect(tracks[1]!.storeClass).toBe('JBrowse/Store/SeqFeature/BigWig')
 })
 
 test('follows an include, once', async () => {
@@ -84,7 +87,7 @@ test('follows an include, once', async () => {
     tracks: [{ label: 'extra', urlTemplate: 'e.bam' }],
   })
   const { tracks } = await fetchJb1(dataDir, pluginManager)
-  expect(labels(tracks as Track[])).toEqual(['genes', 'extra'])
+  expect(labels(tracks)).toEqual(['genes', 'extra'])
 })
 
 test('an include cycle terminates', async () => {
@@ -97,7 +100,7 @@ test('an include cycle terminates', async () => {
     tracks: [{ label: 'extra', urlTemplate: 'e.bam' }],
   })
   const { tracks } = await fetchJb1(dataDir, pluginManager)
-  expect(labels(tracks as Track[])).toEqual(['genes', 'extra'])
+  expect(labels(tracks)).toEqual(['genes', 'extra'])
 })
 
 test('fills {dataRoot} in track values', async () => {
@@ -105,9 +108,7 @@ test('fills {dataRoot} in track values', async () => {
     tracks: [{ label: 'genes', urlTemplate: '{dataRoot}/sub/g.bam' }],
   })
   const { tracks } = await fetchJb1(dataDir, pluginManager)
-  expect((tracks as Track[])[0]!.urlTemplate).toBe(
-    'https://example.com/data/sub/g.bam',
-  )
+  expect(tracks[0]!.urlTemplate).toBe('https://example.com/data/sub/g.bam')
 })
 
 test('hoists a track config subobject, with the outer keys winning', async () => {
@@ -121,7 +122,7 @@ test('hoists a track config subobject, with the outer keys winning', async () =>
     ],
   })
   const { tracks } = await fetchJb1(dataDir, pluginManager)
-  expect((tracks as Track[])[0]).toEqual({
+  expect(tracks[0]).toEqual({
     label: 'genes',
     key: 'Outer',
     urlTemplate: 'g.bam',
@@ -133,5 +134,45 @@ test('leaves NCList {refseq} alone', async () => {
     tracks: [{ label: 'genes', urlTemplate: 'tracks/g/{refseq}/t.json' }],
   })
   const { tracks } = await fetchJb1(dataDir, pluginManager)
-  expect((tracks as Track[])[0]!.urlTemplate).toBe('tracks/g/{refseq}/t.json')
+  expect(tracks[0]!.urlTemplate).toBe('tracks/g/{refseq}/t.json')
+})
+
+test('resolves a relative data directory against its baseUri, keeping its account', async () => {
+  files['https://cfg.example.org/hub/jb1data/trackList.json'] = JSON.stringify({
+    include: '../shared/more.json',
+    tracks: [{ label: 'genes', urlTemplate: 'g.bam' }],
+  })
+  files['https://cfg.example.org/hub/shared/more.json'] = JSON.stringify({
+    tracks: [{ label: 'extra', urlTemplate: 'e.bam' }],
+  })
+  const config = await fetchJb1(
+    {
+      uri: 'jb1data/',
+      baseUri: 'https://cfg.example.org/hub/config.json',
+      internetAccountId: 'hubAccount',
+      locationType: 'UriLocation',
+    },
+    pluginManager,
+  )
+  expect(labels(config.tracks)).toEqual(['genes', 'extra'])
+  expect(config.dataDir).toEqual({
+    uri: 'https://cfg.example.org/hub/jb1data',
+    baseUri: 'https://cfg.example.org/hub/config.json',
+    internetAccountId: 'hubAccount',
+    locationType: 'UriLocation',
+  })
+})
+
+test('reads a local data directory', async () => {
+  const dir = path.join(__dirname, '../../test_data/jb1_local')
+  const config = await fetchJb1(
+    { localPath: `${dir}/`, locationType: 'LocalPathLocation' },
+    pluginManager,
+  )
+  expect(labels(config.tracks)).toEqual(['genes'])
+  expect(config.tracks[0]!.urlTemplate).toBe(`${dir}/tracks/genes.bam`)
+  expect(config.dataDir).toEqual({
+    localPath: dir,
+    locationType: 'LocalPathLocation',
+  })
 })

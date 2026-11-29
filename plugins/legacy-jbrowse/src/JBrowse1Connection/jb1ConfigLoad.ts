@@ -1,5 +1,6 @@
 import { openLocation } from '@jbrowse/core/util/io'
 
+import { atPath, locationPath, resolveDir, resolvePath } from '../location.ts'
 import { parseJb1 } from './jb1ConfigParse.ts'
 import { fillTemplate, isTrack } from './util.ts'
 
@@ -13,15 +14,16 @@ const TRACK_LISTS = ['trackList.json', 'tracks.conf']
 
 /**
  * Read the track list out of a JBrowse 1 data directory. Only the tracks and
- * the data root survive: the rest of a JBrowse 1 config — display defaults,
+ * the resolved directory survive: the rest of a JBrowse 1 config — display defaults,
  * `refSeqs`, `nameUrl`, the synthesized `stores` — describes the JBrowse 1
  * browser, which is not the thing being configured here.
  */
 export async function fetchJb1(
   dataDir: FileLocation,
   pluginManager: PluginManager,
-): Promise<Config> {
-  const dataRoot = locationPath(dataDir).replace(/\/$/, '')
+) {
+  const root = resolveDir(dataDir)
+  const dataRoot = locationPath(root)
   const tracks: Track[] = []
   const seen = new Set<string>()
 
@@ -30,12 +32,12 @@ export async function fetchJb1(
       return false
     }
     seen.add(path)
-    const config = await readConfig(dataDir, path, pluginManager)
+    const config = await readConfig(atPath(root, path), path, pluginManager)
     if (config) {
       tracks.push(...regularizeTracks(config.tracks, { dataRoot }))
-      const dir = path.replace(/\/[^/]*$/, '')
+      const dir = atPath(root, path.replace(/\/[^/]*$/, ''))
       for (const include of [config.include ?? []].flat()) {
-        await read(/^\w[\w+.-]*:/.test(include) ? include : `${dir}/${include}`)
+        await read(resolvePath(dir, include))
       }
     }
     return !!config
@@ -48,26 +50,14 @@ export async function fetchJb1(
   if (!found.includes(true)) {
     throw new Error(`could not read ${TRACK_LISTS.join(' or ')} in ${dataRoot}`)
   }
-  return { dataRoot, tracks }
-}
-
-function locationPath(location: FileLocation) {
-  return 'uri' in location
-    ? location.uri
-    : 'localPath' in location
-      ? location.localPath
-      : ''
+  return { dataDir: root, tracks }
 }
 
 async function readConfig(
-  dataDir: FileLocation,
+  location: FileLocation,
   path: string,
   pluginManager: PluginManager,
 ) {
-  const location: FileLocation =
-    'localPath' in dataDir
-      ? { localPath: path, locationType: 'LocalPathLocation' }
-      : { uri: path, locationType: 'UriLocation' }
   let text: string
   try {
     text = await openLocation(location, pluginManager).readFile('utf8')

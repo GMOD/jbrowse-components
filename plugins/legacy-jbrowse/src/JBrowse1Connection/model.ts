@@ -5,7 +5,6 @@ import { isAlive, types } from '@jbrowse/mobx-state-tree'
 
 import configSchema from './configSchema.ts'
 
-import type { Track } from './types.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 
 /**
@@ -43,10 +42,8 @@ export default function stateModelFactory(pluginManager: PluginManager) {
           // schema declares neither assemblyNames nor category, so passing one
           // through would stamp two slots JBrowse ignores onto a second copy of
           // a sequence the assembly already has
-          const jb2Tracks = (config.tracks as Track[])
-            .map(jb1Track =>
-              convertTrackConfig(jb1Track, config.dataRoot || ''),
-            )
+          const jb2Tracks = config.tracks
+            .map(jb1Track => convertTrackConfig(jb1Track, config.dataDir))
             .filter(conf => conf.type !== 'ReferenceSequenceTrack')
             .map(conf => ({ ...conf, assemblyNames: [assemblyName] }))
 

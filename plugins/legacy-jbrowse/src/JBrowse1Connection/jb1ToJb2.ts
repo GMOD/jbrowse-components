@@ -5,8 +5,11 @@ import {
   generateUnsupportedTrackConf,
 } from '@jbrowse/core/util/tracks'
 
+import { atPath, resolvePath } from '../location.ts'
+
 import type { Track } from './types.ts'
 import type { AdapterSpec } from '@jbrowse/add-track-core'
+import type { FileLocation } from '@jbrowse/core/util/types'
 
 interface Jb2Track {
   trackId: string
@@ -22,23 +25,23 @@ interface Jb2Adapter {
   [key: string]: unknown
   type: string
   features?: Jb2Feature[]
-  bamLocation?: Jb2Location
-  cramLocation?: Jb2Location
-  craiLocation?: Jb2Location
-  fastaLocation?: Jb2Location
-  faiLocation?: Jb2Location
-  gziLocation?: Jb2Location
-  twoBitLocation?: Jb2Location
-  bigWigLocation?: Jb2Location
-  bigBedLocation?: Jb2Location
-  vcfGzLocation?: Jb2Location
-  gffLocation?: Jb2Location
-  gffGzLocation?: Jb2Location
-  gtfLocation?: Jb2Location
-  bedLocation?: Jb2Location
-  bedGzLocation?: Jb2Location
-  index?: { location: Jb2Location; indexType?: string }
-  rootUrlTemplate?: Jb2Location
+  bamLocation?: FileLocation
+  cramLocation?: FileLocation
+  craiLocation?: FileLocation
+  fastaLocation?: FileLocation
+  faiLocation?: FileLocation
+  gziLocation?: FileLocation
+  twoBitLocation?: FileLocation
+  bigWigLocation?: FileLocation
+  bigBedLocation?: FileLocation
+  vcfGzLocation?: FileLocation
+  gffLocation?: FileLocation
+  gffGzLocation?: FileLocation
+  gtfLocation?: FileLocation
+  bedLocation?: FileLocation
+  bedGzLocation?: FileLocation
+  index?: { location: FileLocation; indexType?: string }
+  rootUrlTemplate?: FileLocation
 }
 
 interface Jb2Feature {
@@ -46,13 +49,6 @@ interface Jb2Feature {
   uniqueId: string
   start: number
   end: number
-}
-
-interface Jb2Location {
-  uri?: string
-  localPath?: string
-  blobId?: string
-  locationType?: string
 }
 
 /**
@@ -118,9 +114,14 @@ function wiggleDisplays(jb1TrackConfig: Track, jb2TrackConfig: Jb2Track) {
     : undefined
 }
 
+/**
+ * `dataDir` is the data directory as `fetchJb1` resolved it: each file the
+ * track names becomes a location of the same kind, so a local data directory
+ * gives local files and a URL one keeps its internet account.
+ */
 export function convertTrackConfig(
   jb1TrackConfig: Track,
-  dataRoot: string,
+  dataDir: FileLocation,
 ): Jb2Track {
   const jb2TrackConfig: Jb2Track = {
     trackId: objectHash(jb1TrackConfig),
@@ -156,19 +157,10 @@ export function convertTrackConfig(
     return generateFromConfigTrackConfig(jb1TrackConfig, jb2TrackConfig)
   }
 
-  // a JBrowse 1 urlTemplate is relative to the data directory, and NCList's
-  // `{refseq}` has to survive the round trip through URL escaping
-  const resolve = (urlTemplate: string) =>
-    new URL(urlTemplate, `${dataRoot}/`).href
-      .replaceAll(/%7B/gi, '{')
-      .replaceAll(/%7D/gi, '}')
-
+  const resolve = (urlTemplate: string) => resolvePath(dataDir, urlTemplate)
   const urlTemplate = resolve(jb1TrackConfig.urlTemplate)
   const fileName = urlTemplate.split(/[?#]/)[0]!
-  const loc = (uri: string): Jb2Location => ({
-    uri,
-    locationType: 'UriLocation',
-  })
+  const loc = (path: string) => atPath(dataDir, path)
 
   const key = storeClass?.replace(/^JBrowse\/Store\//, '')
   const noAdapter = key === undefined ? undefined : NO_ADAPTER[key]
