@@ -69,9 +69,9 @@ users to really intuitively understand our visuals".
   itself. The last review's probe did that and agreed with the display; the
   function's doc does not say how.
 - **ggjbrowse follows each push that changes the tables**: run its
-  `scripts/check-against-jbrowse.sh` against the pushed main, then commit the
-  bundle. A fold no longer reports an overlap span, so ggjbrowse's overlap test
-  reads a hand-built tandem duplication (`volvox-tandem-dup.bam`).
+  check-against-jbrowse script against the pushed main, then commit the bundle.
+  A fold no longer reports an overlap span, so ggjbrowse's overlap test reads a
+  hand-built tandem duplication (`volvox-tandem-dup.bam`).
 
 ## What kero's track is
 
