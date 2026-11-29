@@ -107,8 +107,6 @@ test('the setup leaves the status channel closed once the rows are indexed', asy
   expect(statuses.at(-1)).toBe('')
 })
 
-// `pi` and `mi` are make-pif's own tags only inside a PIF; in a raw PAF they
-// are some aligner's, and reach the feature like any other tag
 // The multiway display groups unnamed records by syntenyId, so a tandem
 // duplication's two ends sharing one folded into a single group anchored at
 // the first end

@@ -295,6 +295,19 @@ test('a hit from a run without pident or nident has no identity', async () => {
   )
 })
 
+test('a hit with nident but no length has no identity', async () => {
+  const features = await firstValueFrom(
+    makeTableAdapter(
+      'q1\ts1\t1\t100\t101\t200\t90\n',
+      ['a', 'b'],
+      'qseqid sseqid qstart qend sstart send nident',
+    )
+      .getFeatures({ refName: 'q1', start: 0, end: 1000, assemblyName: 'a' })
+      .pipe(toArray()),
+  )
+  expect(features.map(f => f.get('identity'))).toEqual([undefined])
+})
+
 test('contig lengths are the qlen and slen columns when the run wrote them', async () => {
   const adapter = makeTableAdapter(
     'q1\ts1\t1\t100\t200\t101\t5000\t9000\n',

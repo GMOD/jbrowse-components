@@ -82,7 +82,7 @@ interface WeightedSum {
 export function recordIdentity(extra: PAFRecord['extra']) {
   return extra.de === undefined &&
     extra.id === undefined &&
-    extra.numMatches === undefined
+    (extra.numMatches === undefined || extra.blockLen === undefined)
     ? undefined
     : pafIdentity(extra)
 }
