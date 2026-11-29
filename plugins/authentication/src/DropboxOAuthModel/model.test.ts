@@ -19,9 +19,7 @@ test('the authorization request asks Dropbox for offline access', () => {
   expect(account.authFlowParams).toEqual({ token_access_type: 'offline' })
 })
 
-// The range cache reads a 416 as the end of the file, which a bgzf reader's
-// over-read of the last block relies on; thrown here, it never saw one
-test('a read past the end of the file comes back empty', async () => {
+test('a 416 for a read past the end of the file comes back empty, not thrown', async () => {
   sessionStorage.clear()
   makeAccount().storeToken('good-token')
   globalThis.fetch = jest.fn(async () => new Response('', { status: 416 }))

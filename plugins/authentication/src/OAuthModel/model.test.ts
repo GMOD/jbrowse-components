@@ -130,12 +130,7 @@ test('a 401 refreshes the token once and retries the request', async () => {
   expect(fetchMock).toHaveBeenCalledTimes(6)
 })
 
-// Several tracks, or a BAM and its index, validate one token side by side, and
-// their 401s come back staggered. Each late one used to delete the token the
-// first refresh had stored and spend another grant, so a provider that rotates
-// refresh tokens rotated them once per caller and the callers ended up holding
-// different tokens.
-test('staggered 401s on one expired token spend one refresh grant', async () => {
+test('staggered 401s on one expired token spend one refresh grant and leave every caller one token', async () => {
   makeAccount().storeToken('expired-token')
   makeAccount().storeRefreshToken('refresh-0')
   const refreshTokensSent: string[] = []
@@ -161,7 +156,6 @@ test('staggered 401s on one expired token spend one refresh grant', async () => 
       await new Promise(r => setTimeout(r, delay))
       return new Response('', { status: 401 })
     }
-    // slow enough that a late 401 lands while the fresh token is being proven
     await new Promise(r => setTimeout(r, 30))
     return new Response('')
   })

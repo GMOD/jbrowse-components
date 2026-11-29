@@ -65,9 +65,7 @@ test('an expired token is dropped rather than left cached', async () => {
   expect(opened).toHaveLength(1)
 })
 
-// The range cache reads a 416 as the end of the file, which a bgzf reader's
-// over-read of the last block relies on; thrown here, it never saw one
-test('a read past the end of the file comes back empty', async () => {
+test('a 416 for a read past the end of the file comes back empty, not thrown', async () => {
   makeAccount().storeToken('good-token')
   fetchMock.mockResolvedValue(new Response('', { status: 416 }))
 
