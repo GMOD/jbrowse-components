@@ -13,9 +13,9 @@ A plugin's `install` method adds these elements to the host application, while
 `configure` typically sets up
 [mobx autoruns](https://mobx.js.org/refguide/autorun.html) that react to
 application state ([](/docs/developer_guides/simple_plugin) covers the class
-itself). A plugin is loaded at runtime as an ESM module, or a UMD bundle for
-legacy compatibility, and **only one version of a given plugin can be loaded on
-a page, even if multiple products use it.**
+itself). A plugin is loaded at runtime as a UMD bundle, the format both plugin
+templates build, or as an ESM module, and **only one version of a given plugin
+can be loaded on a page, even if multiple products use it.**
 
 ## Pluggable elements
 
