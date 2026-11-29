@@ -153,9 +153,10 @@ export function useTrackControlMenu(
     ])
     const onKey = (event: KeyboardEvent) => {
       const to = moves.get(event.key)
-      // Tab goes on from the trigger rather than from the menu, which is
-      // portalled to the end of the body.
+      // Tab, either way, lands back on the trigger as MUI's Menu does, rather
+      // than moving on from the menu, which is portalled to the end of the body.
       if (event.key === 'Escape' || event.key === 'Tab') {
+        event.preventDefault()
         close()
         anchor.focus()
       } else if (to !== undefined) {

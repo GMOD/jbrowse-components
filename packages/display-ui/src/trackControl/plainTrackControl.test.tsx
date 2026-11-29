@@ -152,7 +152,7 @@ test('Escape closes and returns focus to the trigger', () => {
   expect(document.activeElement).toBe(screen.getByLabelText('Track sizing'))
 })
 
-test('Tab closes it and moves on from the trigger', async () => {
+test('Tab closes it and returns focus to the trigger', async () => {
   const user = userEvent.setup()
   render(
     <>
@@ -170,7 +170,7 @@ test('Tab closes it and moves on from the trigger', async () => {
   await user.tab()
 
   expect(screen.queryByRole('menu')).toBeNull()
-  expect(document.activeElement).toBe(screen.getByText('next'))
+  expect(document.activeElement).toBe(screen.getByLabelText('Track sizing'))
 }, 60000)
 
 test('a press outside closes it', () => {

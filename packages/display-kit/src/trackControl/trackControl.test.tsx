@@ -1,7 +1,8 @@
 import { createJBrowseTheme } from '@jbrowse/core/ui'
 import { TrackControlProvider, plainTrackControl } from '@jbrowse/display-ui'
 import { ThemeProvider } from '@mui/material'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { userEvent } from '@testing-library/user-event'
 
 import TrackControl from './TrackControl.tsx'
 
@@ -125,6 +126,34 @@ describe.each([
     expect(onClick).toHaveBeenCalledTimes(1)
     expect(outside).not.toHaveBeenCalled()
   })
+
+  // MUI's Menu closes on Tab and hands focus back to its trigger rather than
+  // letting the key move on, and a host swapping in the plain one keeps that
+  it.each([
+    ['Tab', '{Tab}'],
+    ['Shift+Tab', '{Shift>}{Tab}{/Shift}'],
+  ])(
+    '%s closes the menu and returns focus to the trigger',
+    async (_key, keys) => {
+      const user = userEvent.setup()
+      renderControl({
+        icon: 'height',
+        tooltip: 'Track sizing',
+        options: options(() => {}),
+      })
+      const trigger = screen.getByLabelText('Track sizing')
+      await user.click(trigger)
+      expect(screen.getByRole('menu')).toBeTruthy()
+      await user.keyboard(keys)
+      await waitFor(() => {
+        expect(screen.queryByRole('menu')).toBeNull()
+      })
+      await waitFor(() => {
+        expect(document.activeElement).toBe(trigger)
+      })
+    },
+    60000,
+  )
 
   it('explains itself with no label to read', () => {
     // The icon-only form is the one an unfamiliar user meets first, and the
