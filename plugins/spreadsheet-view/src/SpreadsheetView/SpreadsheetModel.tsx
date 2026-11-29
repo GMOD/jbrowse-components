@@ -51,34 +51,30 @@ export interface GridRow {
   [key: string]: unknown
 }
 
-// a non-SV sheet reports the plain interval length and no mate column
+type MateLocus = ReturnType<typeof svMateLocus>
+
+// a non-SV sheet reports the plain interval length
 function deriveRow(
   feature: SimpleFeatureSerialized | undefined,
-  svTypeToken: unknown,
+  svType: string | undefined,
+  mate: MateLocus,
   isSvSheet: boolean,
 ): RowDerived {
-  const svType = rowSvType(feature, svTypeToken)
-  if (!feature) {
-    return { svType }
-  }
-  const location = assembleLocString(feature)
-  if (!isSvSheet) {
-    return { svType, location, size: feature.end - feature.start }
-  }
-  const mate = svMateLocus(new SimpleFeature(feature))
-  return {
-    svType,
-    location,
-    size: svSize(feature, mate),
-    mate: mate && {
-      raw: `${mate.refName}:${mate.pos + 1}`,
-      display: assembleLocString({
-        refName: mate.refName,
-        start: mate.pos,
-        end: mate.pos + 1,
-      }),
-    },
-  }
+  return feature
+    ? {
+        svType,
+        location: assembleLocString(feature),
+        size: isSvSheet ? svSize(feature, mate) : feature.end - feature.start,
+        mate: mate && {
+          raw: `${mate.refName}:${mate.pos + 1}`,
+          display: assembleLocString({
+            refName: mate.refName,
+            start: mate.pos,
+            end: mate.pos + 1,
+          }),
+        },
+      }
+    : { svType }
 }
 
 // shapes written by older versions: cells were positional (aligned with
@@ -198,26 +194,48 @@ export default function stateModelFactory() {
     .views(self => ({
       /**
        * #getter
+       * each row with its SV class and mate, read once for `isSvSheet` and
+       * `rows`
+       */
+      get classedRows() {
+        const field = this.svTypeColumnField
+        return self.rowSet?.rows.map(({ cellData, feature }) => ({
+          cellData,
+          feature,
+          svType: rowSvType(feature, field ? cellData?.[field] : undefined),
+          mate: feature ? svMateLocus(new SimpleFeature(feature)) : undefined,
+        }))
+      },
+      /**
+       * #getter
+       * whether any row is classed as an SV or names a mate, which gives the
+       * sheet its SV size header, Mate column and SV type dropdown
+       */
+      get isSvSheet() {
+        return !!this.classedRows?.some(
+          r => r.svType !== undefined || r.mate !== undefined,
+        )
+      },
+      /**
+       * #getter
        */
       get rows(): GridRow[] | undefined {
-        const field = this.svTypeColumnField
-        return self.rowSet?.rows.map(({ cellData, feature }, i) => {
-          const derived = deriveRow(
-            feature,
-            field ? cellData?.[field] : undefined,
-            !!field,
-          )
-          // last, so a same-named data column can't shadow them
-          return {
-            ...cellData,
-            id: i,
-            feature:
-              feature && derived.svType && feature.svType === undefined
-                ? { ...feature, svType: derived.svType }
-                : feature,
-            derived,
-          }
-        })
+        const { isSvSheet } = this
+        return this.classedRows?.map(
+          ({ cellData, feature, svType, mate }, i) => {
+            const derived = deriveRow(feature, svType, mate, isSvSheet)
+            // last, so a same-named data column can't shadow them
+            return {
+              ...cellData,
+              id: i,
+              feature:
+                feature && svType && feature.svType === undefined
+                  ? { ...feature, svType }
+                  : feature,
+              derived,
+            }
+          },
+        )
       },
 
       /**
@@ -233,8 +251,8 @@ export default function stateModelFactory() {
       },
       /**
        * #getter
-       * the SVTYPE column, present only in a structural-variant VCF, which
-       * makes this the sheet's "SV callset" signal
+       * the SVTYPE column of a structural-variant VCF, which classes a row
+       * restored without its parsed record
        */
       get svTypeColumnField() {
         return self.columns.find(c => c.name === 'INFO.SVTYPE')?.name
@@ -361,7 +379,7 @@ export default function stateModelFactory() {
        */
       get sheetColumns(): SheetColumn[] {
         const rows = self.rows ?? []
-        const isSvSheet = !!self.svTypeColumnField
+        const { isSvSheet } = self
         // measureGridWidth walks every character it is handed, so widths come
         // off a sample: the whole of a 50k-row sheet blocked for 3.6s
         const sampled = sampleRows(rows)
@@ -546,7 +564,7 @@ export default function stateModelFactory() {
        */
       get gridFacets() {
         return [
-          ...(self.svTypeColumnField && this.svTypeOptions.length
+          ...(this.svTypeOptions.length
             ? [
                 {
                   id: 'sv-type-filter' as const,

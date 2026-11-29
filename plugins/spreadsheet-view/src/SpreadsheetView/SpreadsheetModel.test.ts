@@ -143,9 +143,9 @@ test('svTypeOptions lists the classes present', () => {
   ])
 })
 
-// The derived size column is one column with two meanings, and the SVTYPE
-// column is what picks between them. The field stays `Length` across both so a
-// saved column-visibility preference covers either spelling
+// The derived size column is one column with two meanings, and whether any row
+// is an SV picks between them. The field stays `Length` across both so a saved
+// column-visibility preference covers either spelling
 describe('the derived size column', () => {
   const insertion = {
     uniqueId: 'i1',
@@ -167,13 +167,14 @@ describe('the derived size column', () => {
   }
 
   test('a plain sheet reports the interval length under "Length"', () => {
+    const interval = { uniqueId: 'b1', refName: 'chr1', start: 100, end: 150 }
     const col = sizeColumn({
-      rowSet: { rows: [{ feature: insertion, cellData: { c: 'x' } }] },
+      rowSet: { rows: [{ feature: interval, cellData: { c: 'x' } }] },
       columns: [{ name: 'c' }],
     })
     expect(col.header).toBe('Length')
     expect(col.kind).toBe('number')
-    expect(col.size).toBe(1)
+    expect(col.size).toBe(50)
   })
 
   test('an SV sheet reports the SV size instead', () => {
@@ -182,6 +183,15 @@ describe('the derived size column', () => {
         rows: [{ feature: insertion, cellData: { 'INFO.SVTYPE': 'INS' } }],
       },
       columns: [{ name: 'INFO.SVTYPE' }],
+    })
+    expect(col.header).toBe('SV size')
+    expect(col.size).toBe(2000)
+  })
+
+  test('an SV record makes an SV sheet without an SVTYPE column', () => {
+    const col = sizeColumn({
+      rowSet: { rows: [{ feature: insertion, cellData: { c: 'x' } }] },
+      columns: [{ name: 'c' }],
     })
     expect(col.header).toBe('SV size')
     expect(col.size).toBe(2000)
@@ -515,6 +525,56 @@ describe('the junctions the sheet can walk', () => {
     const sheet = sheetWith([...chromoplexy, ...lone], eventColumns)
     expect(sheet.svEventFor(chromoplexy[2]!.feature)?.label).toBe('cluster_1')
     expect(sheet.svEventFor(lone[0]!.feature)).toBeUndefined()
+  })
+
+  test('breakend rows with no SVTYPE column make an SV sheet', () => {
+    const sheet = sheetWith(
+      [
+        {
+          feature: bnd('a', 'chr1', 100, 'C]chr5:900]').feature,
+          cellData: { CHROM: 'chr1', ALT: 'C]chr5:900]' },
+        },
+      ],
+      ['CHROM', 'ALT'],
+    )
+    expect(sheet.isSvSheet).toBe(true)
+    expect(sheet.gridFacets.map(f => f.id)).toEqual(['sv-type-filter'])
+    expect(sheet.sheetColumns.map(c => c.header)).toEqual(
+      expect.arrayContaining(['SV size', 'Mate']),
+    )
+  })
+
+  test('a row naming a mate makes an SV sheet without a class', () => {
+    const sheet = sheetWith(
+      [
+        {
+          feature: {
+            uniqueId: 'p',
+            refName: 'chr1',
+            start: 10,
+            end: 20,
+            mate: { refName: 'chr2', start: 30, end: 40 },
+          },
+        },
+      ],
+      [],
+    )
+    expect(sheet.svTypeOptions).toEqual([])
+    expect(sheet.isSvSheet).toBe(true)
+    expect(sheet.sheetColumns.map(c => c.field)).toContain('Mate')
+  })
+
+  test('a sheet of plain intervals is not an SV sheet', () => {
+    const sheet = sheetWith(
+      [{ feature: { uniqueId: 'b', refName: 'chr1', start: 5, end: 9 } }],
+      [],
+    )
+    expect(sheet.isSvSheet).toBe(false)
+    expect(sheet.gridFacets).toEqual([])
+    expect(sheet.sheetColumns.map(c => c.header)).toEqual([
+      'Location',
+      'Length',
+    ])
   })
 
   test('a sheet with no event column offers no event dropdown', () => {
