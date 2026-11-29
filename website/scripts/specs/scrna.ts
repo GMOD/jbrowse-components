@@ -2,6 +2,8 @@ import { sessionSpec } from '../screenshot-spec-helpers.ts'
 
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
 
+const UMAP_EXAMPLE = 'https://jbrowse.org/storybook/lgv/single-cell-umap/'
+
 // the per-cell track needs the Zarr plugin that this config declares
 const CONFIG = 'test_data/scrna_pbmc5k/config.json'
 
@@ -115,5 +117,20 @@ export const scrnaSpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     // the monocyte block is the per-cell track's last; a shorter frame cuts it
     viewportHeight: 1125,
+  },
+  // The examples site's page: the UMAP is the page's own canvas above the
+  // embedded view, which publishes the app marker the capture waits on.
+  {
+    mode: 'url',
+    name: 'scrna/umap_embed',
+    url: UMAP_EXAMPLE,
+    readyTimeout: 120000,
+    viewportWidth: 1500,
+    viewportHeight: 1750,
+    // The example's own box, past the site's sidebar (x) and the page's title
+    // and one-line description (y); a crop reports no overflow if they move.
+    crop: { x: 277, y: 192, width: 1208, height: 1522 },
+    liveLabel: 'Open the example',
+    diffThreshold: 0.02,
   },
 ]

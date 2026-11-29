@@ -17,7 +17,8 @@ peripheral blood cells (PBMC), one RNA and one ATAC, we:
   outside JBrowse
 - load each set as one multi-wiggle track with a row per cell type, and open RNA
   marker genes side by side
-- add one row per cell under the pooled RNA rows, from a Zarr store
+- add one row per cell under the pooled RNA rows, from a Zarr store, and embed
+  both tracks in a web page under the UMAP of the same cells
 - read the ATAC rows at a T-cell and a B-cell marker, then load AlphaGenome 2's
   predicted ATAC for the same cell types under them
 - load a plain list of BigWigs as one track, without names, colors or groups
@@ -424,6 +425,40 @@ Set two things for the per-cell rows:
 - **Pin the score axis.** A low `domainMax` puts one UMI a visible fraction up
   the color ramp, whereas autoscale takes its maximum from the tallest single
   cell in view
+
+## Show both tracks under the UMAP in a web page
+
+A web page of your own can mount the view under the UMAP of the same cells. Open
+the
+[single-cell UMAP example](https://jbrowse.org/storybook/lgv/single-cell-umap/),
+which mounts `@jbrowse/react-linear-genome-view2` at _MS4A1_ with the pooled and
+per-cell RNA tracks open:
+
+<Figure caption="The page's UMAP above the embedded view at MS4A1, whose pooled and per-cell rows carry each cell type's UMAP color." src="/img/scrna/umap_embed.png" />
+
+The page draws the UMAP itself, on a canvas, from two files hosted beside the
+BigWigs:
+
+- `cells.json` lists each cell's UMAP position and cell type, each cell type's
+  name, group and color, and the genes the UMAP can be colored by with their
+  locations
+- `expr.bin` holds each cell's expression of those genes, scaled to each gene's
+  maximum
+
+Click clusters or legend swatches to narrow the pooled track to those cell
+types, and click one again to drop it. The per-cell rows stay as they are. The
+page hands the clicked names to the pooled track's display:
+
+```jsx
+// selected: the clicked cell type names, which are the track's row names
+const display = view.getTrack(trackId)?.activeDisplay
+display?.setRowFocus(selected.length ? selected : undefined)
+```
+
+Clicking a gene in the view that `cells.json` lists, or choosing one in the
+page's select, colors the cells by its expression. The select also moves the
+view to the gene. The whole page is
+[one file](https://github.com/GMOD/jbrowse-components/blob/main/products/jbrowse-react-linear-genome-view/examples-site/src/examples/SingleCellUmap.tsx).
 
 ## Load the ATAC rows
 
