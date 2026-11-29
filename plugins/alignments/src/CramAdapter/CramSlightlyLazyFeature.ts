@@ -225,18 +225,10 @@ export default class CramSlightlyLazyFeature
   }
 
   // Start-clip length, read straight off the record rather than out of
-  // NUMERIC_CIGAR.
-  //
-  // This is the one CIGAR value the render path actually wants, and it is a
-  // single operation: the first, or the last on the reverse strand. Reading it
-  // out of the packed array meant manufacturing the whole array — ~7,000
-  // operations for a long ONT read — to look at one of them, and then retaining
-  // it. @gmod/cram answers both ends in O(1) off the features at that end, so
-  // nothing is built or walked, and the memo below is a number rather than an
-  // array.
-  //
-  // Semantics match clipLengthAtStartOfReadNumeric, including that it inspects
-  // only that one operation: a read whose CIGAR is `5H4S…` clips 5, not 9.
+  // NUMERIC_CIGAR, which for a long ONT read is ~7,000 operations built to look
+  // at the ones at one end. @gmod/cram answers both ends in O(1), counting a
+  // hard clip and the soft clip inside it (`5H4S…` clips 9), as
+  // clipLengthAtStartOfReadNumeric does.
   get clipLengthAtStartOfRead() {
     // a reverse-strand read is stored reverse-complemented, so the clip at the
     // start of the read as sequenced is the one at the end of its alignment
