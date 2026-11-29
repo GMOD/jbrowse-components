@@ -10,8 +10,10 @@ import { gunzipSync, gzipSync } from 'node:zlib'
 import { runCommand, runInTmpDir } from '../../testUtils.ts'
 import {
   PIF_FORMAT_VERSION,
+  appendMeanIdentity,
   createPIF,
   getOutputFilename,
+  newPifStats,
   pifHeader,
 } from './pif-generator.ts'
 
@@ -713,6 +715,25 @@ test('a failing sort fails the command and leaves no output behind', async () =>
     }
     expect(fs.readdirSync(dir).filter(f => f.startsWith('o.pif'))).toEqual([])
   })
+})
+
+// sort hands the stage chunks cut at any byte, so a contig name's multi-byte
+// character can straddle two
+test('the mean-identity stage reads a multi-byte contig name split across chunks', async () => {
+  const stats = newPifStats()
+  stats.identity.set('chré', new Map([['t1', { idSum: 90, weightSum: 100 }]]))
+  const line = Buffer.from('qchré\t100\t0\t10\t+\tt1\t100\t0\t10\n')
+  const cut = line.indexOf(0xa9)
+  const stage = appendMeanIdentity(stats)
+  const out: Buffer[] = []
+  stage.on('data', (chunk: Buffer) => out.push(chunk))
+  const finished = new Promise(resolve => stage.on('end', resolve))
+  stage.write(line.subarray(0, cut))
+  stage.end(line.subarray(cut))
+  await finished
+  expect(Buffer.concat(out).toString()).toBe(
+    'qchré\t100\t0\t10\t+\tt1\t100\t0\t10\tmi:f:0.9\n',
+  )
 })
 
 test('detects a plain-named PAF as pairwise (no PanSN samples)', async () => {

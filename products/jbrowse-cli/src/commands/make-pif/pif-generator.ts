@@ -3,6 +3,7 @@ import { closeSync, createReadStream, openSync } from 'node:fs'
 import path from 'node:path'
 import { Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
+import { StringDecoder } from 'node:string_decoder'
 import { createGunzip } from 'node:zlib'
 
 import {
@@ -331,10 +332,11 @@ function processLine(
 }
 
 function lineTransform(mapLine: (line: string) => string, last = () => '') {
+  const decoder = new StringDecoder('utf8')
   let tail = ''
   return new Transform({
     transform(chunk: Buffer, _enc, callback) {
-      const data = tail + chunk.toString('utf8')
+      const data = tail + decoder.write(chunk)
       const lastNl = data.lastIndexOf('\n')
       if (lastNl === -1) {
         tail = data
@@ -348,7 +350,8 @@ function lineTransform(mapLine: (line: string) => string, last = () => '') {
       )
     },
     flush(callback) {
-      callback(null, (tail ? mapLine(tail) : '') + last())
+      const rest = tail + decoder.end()
+      callback(null, (rest ? mapLine(rest) : '') + last())
     },
   })
 }
@@ -365,7 +368,7 @@ function makePifTransform(coarseGap: number | undefined, stats: PifStats) {
 
 // Between sort and bgzip, since sort emits nothing until it has read the whole
 // pass, by which time every pair's identity sum is complete
-function appendMeanIdentity(stats: PifStats) {
+export function appendMeanIdentity(stats: PifStats) {
   return lineTransform(line =>
     line.startsWith('#')
       ? `${line}\n`
