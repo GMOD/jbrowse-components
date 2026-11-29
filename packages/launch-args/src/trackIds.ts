@@ -29,7 +29,7 @@ export function uniqueId(used: Set<string>, base: string) {
   return id
 }
 
-function trackAliases(track: Track): unknown[] {
+export function trackAliases(track: Track): unknown[] {
   return Array.isArray(track.aliases) ? track.aliases : []
 }
 

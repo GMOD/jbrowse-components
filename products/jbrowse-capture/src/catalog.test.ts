@@ -14,14 +14,24 @@ import type { Catalog } from './catalog.ts'
 import type { AddressInfo } from 'node:net'
 
 const tracks = [
-  { trackId: 'hg38-ncbiRefSeqCurated', name: 'NCBI RefSeq Curated' },
+  {
+    trackId: 'hg38-ncbiRefSeqCurated',
+    name: 'NCBI RefSeq Curated',
+    aliases: ['refseq-old-id'],
+  },
   { trackId: 'hg38-clinvarMain', name: 'ClinVar Main' },
   { trackId: 'hg38-clinvarCnv', name: 'ClinVar CNVs' },
   { trackId: 'hg38-phyloP100way', name: 'phyloP 100way' },
 ]
 
 const catalog: Catalog = {
-  assemblies: [{ name: 'hg38', aliases: ['GRCh38'] }],
+  assemblies: [
+    {
+      name: 'hg38',
+      aliases: ['GRCh38'],
+      sequence: { trackId: 'hg38-ReferenceSequenceTrack' },
+    },
+  ],
   tracks,
 }
 
@@ -129,18 +139,57 @@ describe('against a served config', () => {
 
   test('a spec names the assembly by alias and the census by its canonical name', async () => {
     const options = { instance: base, config: 'data/config.json' }
-    await expect(sessionAgainstConfig(options, lgv('GRCh38'))).resolves.toBe(
-      'hg38',
-    )
-    await expect(sessionAgainstConfig(options, lgv('mine'))).resolves.toBe(
-      'mine',
-    )
+    await expect(
+      sessionAgainstConfig(options, lgv('GRCh38')),
+    ).resolves.toMatchObject({ assembly: 'hg38' })
+    await expect(
+      sessionAgainstConfig(options, lgv('mine')),
+    ).resolves.toMatchObject({ assembly: 'mine' })
     await expect(
       sessionAgainstConfig(
         { ...options, config: 'missing.json' },
         lgv('GRCh38'),
       ),
-    ).resolves.toBe('GRCh38')
+    ).resolves.toMatchObject({ assembly: 'GRCh38' })
+  })
+
+  test('a spec opens an assembly sequence and a track alias, and the gate waits on the ids the census publishes', async () => {
+    const spec = {
+      ...lgv('hg38', [
+        'hg38-ReferenceSequenceTrack',
+        'refseq-old-id',
+        'mine-alias',
+        'mm39-ReferenceSequenceTrack',
+      ]),
+      sessionAssemblies: [{ name: 'mm39' }],
+      sessionTracks: [{ trackId: 'mine', aliases: ['mine-alias'] }],
+    }
+    await expect(
+      sessionAgainstConfig(
+        { instance: base, config: 'data/config.json', spec },
+        spec,
+      ),
+    ).resolves.toEqual({
+      assembly: 'hg38',
+      trackIds: [
+        'hg38-ReferenceSequenceTrack',
+        'hg38-ncbiRefSeqCurated',
+        'mine',
+        'mm39-ReferenceSequenceTrack',
+      ],
+    })
+  })
+
+  test('--track names an assembly sequence', async () => {
+    await expect(
+      resolveAgainstConfig({
+        instance: base,
+        config: 'data/config.json',
+        tracks: ['ReferenceSequenceTrack', 'refseq-old-id'],
+      }),
+    ).resolves.toMatchObject({
+      tracks: ['hg38-ReferenceSequenceTrack', 'hg38-ncbiRefSeqCurated'],
+    })
   })
 
   test('a spec track the config lacks fails before launch, naming the near match', async () => {
@@ -166,14 +215,14 @@ describe('against a served config', () => {
     }
     await expect(
       sessionAgainstConfig({ ...options, spec: own }, own),
-    ).resolves.toBe('hg38')
+    ).resolves.toMatchObject({ assembly: 'hg38' })
     const connected = {
       ...lgv('hg38', ['from-a-hub']),
       sessionConnections: [{ type: 'UCSCTrackHubConnection' }],
     }
     await expect(
       sessionAgainstConfig({ ...options, spec: connected }, connected),
-    ).resolves.toBe('hg38')
+    ).resolves.toMatchObject({ assembly: 'hg38' })
   })
 
   test('a hosted genome that does not exist fails before any browser launches', async () => {

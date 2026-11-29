@@ -3,10 +3,15 @@ import {
   fetchJson,
   genomeConfigUrl,
   resolveTrackId,
+  trackAliases,
 } from '@jbrowse/launch-args'
 
 import { resolveHostedComparative } from './hostedComparative.ts'
-import { assemblyFromSession, referencedTrackIds } from './session.ts'
+import {
+  assemblyFromSession,
+  referencedTrackIds,
+  trackIdsFromSession,
+} from './session.ts'
 import { assertCoherentOptions, instanceUrl, needsSpec } from './url.ts'
 
 import type { JBrowseUrlOptions } from './url.ts'
@@ -15,6 +20,7 @@ import type { Track } from '@jbrowse/launch-args'
 interface CatalogAssembly {
   name: string
   aliases?: string[]
+  sequence?: { trackId?: string }
 }
 
 /** The parts of a JBrowse config.json that name what can be opened. */
@@ -26,12 +32,44 @@ export interface Catalog {
 }
 
 interface SpecDeclarations {
+  sessionAssemblies?: CatalogAssembly[]
   sessionTracks?: Track[]
   sessionConnections?: unknown[]
 }
 
 const assembliesOf = (catalog: Catalog) =>
   catalog.assemblies ?? (catalog.assembly ? [catalog.assembly] : [])
+
+/**
+ * Every track a session can open by id: each assembly's sequence track, under
+ * the id the app fills in when the config omits one, then the config's tracks
+ * and the spec's own.
+ */
+function openableTracks(catalog: Catalog, spec: SpecDeclarations = {}) {
+  return [
+    ...[...assembliesOf(catalog), ...(spec.sessionAssemblies ?? [])].map(a => ({
+      trackId: a.sequence?.trackId ?? `${a.name}-ReferenceSequenceTrack`,
+      type: 'ReferenceSequenceTrack',
+    })),
+    ...(catalog.tracks ?? []),
+    ...(spec.sessionTracks ?? []),
+  ]
+}
+
+/**
+ * The id the app's census publishes for one a session names: the id itself
+ * when a track has it, else the trackId of the track listing it in `aliases`,
+ * as the app's `canonicalTrackId` answers.
+ */
+function canonicalTrackIds(tracks: Track[]) {
+  const ids = new Set(tracks.map(t => t.trackId))
+  const byAlias = new Map(
+    tracks.flatMap(t =>
+      trackAliases(t).map(alias => [alias, t.trackId] as const),
+    ),
+  )
+  return (id: string) => (ids.has(id) ? id : (byAlias.get(id) ?? id))
+}
 
 /**
  * The canonical name of the assembly `input` names by name or alias, ignoring
@@ -108,7 +146,7 @@ export async function resolveAgainstConfig(
     ? resolveAssemblyName(catalog, wanted)
     : assembliesOf(catalog)[0]?.name
   const resolve = (id: string) =>
-    resolveTrackId(catalog.tracks ?? [], id, assemblyName ?? '')
+    resolveTrackId(openableTracks(catalog), id, assemblyName ?? '')
   return {
     ...options,
     // a session spec names its assembly, where the URL parameters may leave
@@ -137,11 +175,11 @@ function assertSpecTracks(
   assemblyName: string,
 ) {
   if (!catalog.connections?.length && !spec.sessionConnections?.length) {
-    const known = new Set(
-      [...(catalog.tracks ?? []), ...(spec.sessionTracks ?? [])].map(
-        t => t.trackId,
-      ),
-    )
+    const tracks = openableTracks(catalog, spec)
+    const known = new Set([
+      ...tracks.map(t => t.trackId),
+      ...tracks.flatMap(trackAliases),
+    ])
     const missing = referencedTrackIds(spec).filter(id => !known.has(id))
     if (missing.length > 0) {
       throw new Error(
@@ -154,11 +192,12 @@ function assertSpecTracks(
 }
 
 /**
- * The assembly a spec or saved session opens, spelled the way the config does,
- * since the app's census publishes the config's name and a spec may use an
- * alias. A name the config does not list stays as given: a spec can declare
- * its own assemblies. A spec's tracks are checked against the config too, so
- * a typo fails before a browser launches rather than at the session gate.
+ * The assembly and trackIds a spec or saved session opens, spelled the way the
+ * config does, since the app's census publishes the config's names and a spec
+ * may use an alias. A name the config does not list stays as given: a spec can
+ * declare its own assemblies. A spec's tracks are checked against the config
+ * too, so a typo fails before a browser launches rather than at the session
+ * gate.
  */
 export async function sessionAgainstConfig(
   options: JBrowseUrlOptions,
@@ -166,10 +205,16 @@ export async function sessionAgainstConfig(
 ) {
   const catalog = await fetchCatalog(options)
   const named = assemblyFromSession(opens)
-  const assemblyName =
+  const assembly =
     (named && catalog && findAssembly(catalog, named)?.name) ?? named
+  const trackIds = trackIdsFromSession(opens)
   if (catalog && options.spec) {
-    assertSpecTracks(catalog, options.spec, assemblyName ?? '')
+    assertSpecTracks(catalog, options.spec, assembly ?? '')
   }
-  return assemblyName
+  return {
+    assembly,
+    trackIds: catalog
+      ? trackIds.map(canonicalTrackIds(openableTracks(catalog, opens)))
+      : trackIds,
+  }
 }

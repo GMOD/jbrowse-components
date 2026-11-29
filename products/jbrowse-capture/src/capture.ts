@@ -70,10 +70,13 @@ async function prepareOpen(options: OpenOptions) {
   })
   const { spec, session, assembly, genome, tracks } = urlOptions
   const opens = spec ?? (session && savedSnapshot(session))
-  const expectedAssembly = !opens
-    ? (assembly ?? genome)
+  const expected = !opens
+    ? { assembly: assembly ?? genome, trackIds: tracks?.map(trackIdOf) }
     : given.comparative
-      ? assemblyFromSession(opens)
+      ? {
+          assembly: assemblyFromSession(opens),
+          trackIds: trackIdsFromSession(opens),
+        }
       : await sessionAgainstConfig(urlOptions, opens)
   return {
     url,
@@ -82,10 +85,8 @@ async function prepareOpen(options: OpenOptions) {
     timeout,
     ready: {
       ...options,
-      assembly: expectedAssembly,
-      trackIds:
-        trackIds ??
-        (opens ? trackIdsFromSession(opens) : tracks?.map(trackIdOf)),
+      assembly: expected.assembly,
+      trackIds: trackIds ?? expected.trackIds,
     },
   }
 }

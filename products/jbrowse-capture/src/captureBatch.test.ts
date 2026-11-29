@@ -7,7 +7,7 @@ jest.mock('./browser.ts', () => ({
 }))
 jest.mock('./catalog.ts', () => ({
   resolveAgainstConfig: (options: object) => Promise.resolve(options),
-  sessionAgainstConfig: () => Promise.resolve(undefined),
+  sessionAgainstConfig: () => Promise.resolve({}),
 }))
 jest.mock('./instanceVersion.ts', () => ({
   assertSupportedInstance: () => Promise.resolve(),
