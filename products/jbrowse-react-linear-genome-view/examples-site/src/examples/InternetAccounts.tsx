@@ -31,6 +31,7 @@ export default function InternetAccounts() {
           name: 'Google Drive Manual Token Entry',
           description: 'Manually enter a token to access Google Drive files',
           tokenType: 'Bearer',
+          domains: ['www.googleapis.com'],
         },
       ]}
     />
