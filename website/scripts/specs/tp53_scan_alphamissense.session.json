@@ -45,15 +45,24 @@
       "zoomToBaseLevel": false,
       "showAlignment": false,
       "silhouettes": true,
-      "color": {
-        "field": "track",
-        "trackId": "tp53-sge-mean",
-        "stat": "mean",
-        "title": "p53 function score (Funk 2025)",
-        "scale": "threshold",
-        "domain": [0],
-        "range": ["#4f8fc6", "#c51b1b"],
-        "labels": ["p53 works (score ≤ 0)", "p53 broken (score > 0)"]
+      "transform": [
+        {
+          "type": "lookup",
+          "from": { "trackId": "tp53-sge-mean" },
+          "ops": [{ "op": "mean", "field": "score", "as": "scan" }]
+        }
+      ],
+      "encoding": {
+        "color": {
+          "field": "scan",
+          "scale": {
+            "type": "threshold",
+            "domain": [0],
+            "range": ["#4f8fc6", "#c51b1b"],
+            "names": ["p53 works (score ≤ 0)", "p53 broken (score > 0)"]
+          },
+          "legend": { "title": "p53 function score (Funk 2025)" }
+        }
       },
       "structures": [
         {
@@ -156,9 +165,7 @@
           }
         }
       ],
-      "surface": {
-        "opacity": 0.35
-      },
+      "surface": { "encoding": { "opacity": { "value": 0.35 } } },
       "camera": {
         "position": [-58.422, 92.183, -80.418],
         "target": [-16.633, -13.495, -18.63],
@@ -175,9 +182,7 @@
       "zoomToBaseLevel": false,
       "showAlignment": false,
       "silhouettes": true,
-      "color": {
-        "field": "alphaMissense"
-      },
+      "encoding": { "color": { "field": "alphaMissense" } },
       "structures": [
         {
           "pdbId": "3kmd",
@@ -279,9 +284,7 @@
           }
         }
       ],
-      "surface": {
-        "opacity": 0.35
-      },
+      "surface": { "encoding": { "opacity": { "value": 0.35 } } },
       "camera": {
         "position": [-58.422, 92.183, -80.418],
         "target": [-16.633, -13.495, -18.63],

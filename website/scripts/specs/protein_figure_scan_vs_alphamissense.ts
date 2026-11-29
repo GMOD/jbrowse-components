@@ -7,7 +7,7 @@ import { readSession } from './protein_variants.ts'
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
 
 // One fold painted twice from the genome: a saturation scan's score sampled per
-// codon on the left (`color.field: 'track'`), AlphaMissense's mean per residue
+// codon on the left (a `lookup` of its track), AlphaMissense's mean per residue
 // on the right, one camera. The genome view draws the same two variables at
 // base resolution: the scan as a dot per missense change, AlphaMissense as the
 // hub's four-row heatmap on the plugin's own ramp. The sessions come from

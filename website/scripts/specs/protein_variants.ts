@@ -20,6 +20,8 @@ import type {
 //   AGL11 codon 197: Arg in Pinot Noir, Leu in A0A217EJJ0 (cv. Sultanina);
 //   AlphaFold pLDDT 57.6 there.
 
+const MAPPED_CHAIN = { color: { field: 'mappedChain' } }
+
 export interface ViewJson {
   [key: string]: unknown
 }
@@ -42,6 +44,32 @@ export function readSession(file: string): SessionJson {
   return JSON.parse(
     readFileSync(fileURLToPath(new URL(file, import.meta.url)), 'utf8'),
   )
+}
+
+export function residueNames({
+  marked,
+  rest,
+  key,
+  title,
+}: {
+  marked: Record<number, string>
+  rest: string
+  key: { name: string; color: string }[]
+  title: string
+}) {
+  return {
+    transform: [{ type: 'lookup', from: { values: marked }, default: rest }],
+    encoding: {
+      color: {
+        field: 'value',
+        scale: {
+          domain: key.map(({ name }) => name),
+          range: key.map(({ color }) => color),
+        },
+        legend: { title },
+      },
+    },
+  }
 }
 
 interface SessionOptions {
@@ -97,14 +125,12 @@ function linkedSession(
   }
   protein.height = 780
   if (proteinColor) {
-    delete protein.colorScheme
-    protein.color = proteinColor
+    protein.encoding = { color: proteinColor }
   }
   if (domains) {
     lgv.colorByFrame = false
     msa.domainsOnGenome = true
-    delete protein.colorScheme
-    protein.color = { field: 'domain' }
+    protein.encoding = { color: { field: 'alignmentDomain' } }
   }
   if (hideTracks.length > 0) {
     msa.turnedOffTracks = Object.fromEntries(hideTracks.map(t => [t, true]))
@@ -117,8 +143,7 @@ function linkedSession(
       ...pairStructure,
     }))
     if (pairColor) {
-      delete pair.colorScheme
-      pair.color = pairColor
+      pair.encoding = { color: pairColor }
     }
     session.views.push(pair)
     const [left, right] = session.layout!.children as [LayoutPanel, LayoutPanel]
@@ -255,7 +280,7 @@ function hbbSession({
   session.highlights = [E6V]
   session.views[1]!.relativeTo = 'human_query'
   const protein = session.views[2]!
-  protein.colorScheme = 'mapped-chain'
+  protein.encoding = MAPPED_CHAIN
   if (assembly || pdbId) {
     protein.structures = (protein.structures as object[]).map(s => ({
       ...s,
@@ -323,7 +348,7 @@ function sod1Session(options: SessionOptions) {
   const session = structuredClone(SOD1_SESSION)
   const [, msa, protein] = session.views as [ViewJson, ViewJson, ViewJson]
   msa.orthologParams = { ...(msa.orthologParams as object), maxSpecies: 30 }
-  protein.colorScheme = 'mapped-chain'
+  protein.encoding = MAPPED_CHAIN
   return linkedSession(
     session,
     CANFAM4_CONFIG,
@@ -366,7 +391,7 @@ function hotspotSession(
   if (options.domains && !options.legend) {
     msa.showDomainLegend = false
   }
-  protein.colorScheme = 'mapped-chain'
+  protein.encoding = MAPPED_CHAIN
   return linkedSession(
     session,
     decodeURIComponent(UCSC_HG38_CONFIG),

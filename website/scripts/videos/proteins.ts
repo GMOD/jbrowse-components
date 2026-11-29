@@ -90,7 +90,7 @@ const heroSession = {
         : {
             ...v,
             height: 440,
-            colorScheme: undefined,
+            encoding: undefined,
             structures: (v.structures as object[]).map(st => ({
               ...st,
               pdbId: '2xwr',

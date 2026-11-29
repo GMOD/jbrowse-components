@@ -129,7 +129,7 @@
       "type": "ProteinView",
       "height": 500,
       "zoomToBaseLevel": false,
-      "colorScheme": "alphamissense",
+      "encoding": { "color": { "field": "alphaMissense" } },
       "structures": [
         {
           "pdbId": "3kmd",

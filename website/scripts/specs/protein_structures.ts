@@ -30,7 +30,7 @@ function tp53Session({
         zoomToBaseLevel: false,
         showProteinTracks: false,
         showAlignment,
-        colorScheme: 'mapped-chain',
+        encoding: { color: { field: 'mappedChain' } },
         connectedView: {
           assembly: 'hg38',
           loc,

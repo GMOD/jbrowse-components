@@ -6,6 +6,7 @@ import {
   GWAS_SUBSET,
   GWAS_SUBSET_TRACK,
   readSession,
+  residueNames,
 } from './protein_variants.ts'
 
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
@@ -20,6 +21,7 @@ const VAL6 = '#d1007a'
 const POCKET = '#009696'
 const GREY = '#c9ced6'
 const NEIGHBOR = '#86cbc5'
+const VAL6_TRANSCRIPT_POSITION = 7
 
 // Mature numbering throughout, Val1 as 1. HBB is on the minus strand: exon 1's
 // CDS ends at the ATG's A, 5227021, and exon 2's first whole codon is Met-
@@ -207,12 +209,17 @@ function sickle(view: ViewJson, id: string, displayName: string) {
     id,
     displayName,
     height: PROTEIN_HEIGHT,
-    color: {
-      ...(view.color as object),
-      domain: [1.5, 2.5, 3.5],
-      range: [GREY, VAL6, NEIGHBOR, POCKET],
-      labels: ['hemoglobin', 'Val6', 'neighboring hemoglobin', 'Phe85, Leu88'],
-    },
+    ...residueNames({
+      marked: { [VAL6_TRANSCRIPT_POSITION]: 'Val6' },
+      rest: 'hemoglobin',
+      key: [
+        { name: 'hemoglobin', color: GREY },
+        { name: 'Val6', color: VAL6 },
+        { name: 'neighboring hemoglobin', color: NEIGHBOR },
+        { name: 'Phe85, Leu88', color: POCKET },
+      ],
+      title: 'Color',
+    }),
     marks: MARKS,
     structures: (view.structures as object[]).map(s => ({
       ...s,

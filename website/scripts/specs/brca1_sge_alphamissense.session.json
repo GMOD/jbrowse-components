@@ -45,17 +45,26 @@
       "zoomToBaseLevel": false,
       "showAlignment": false,
       "silhouettes": true,
-      "color": {
-        "field": "track",
-        "trackId": "brca1-sge-residue-mean",
-        "stat": "mean",
-        "title": "SGE function score (Findlay 2018)",
-        "scale": "linear",
-        "domainMin": -2.2,
-        "domainMid": -1.0,
-        "domainMax": 0.4,
-        "range": ["#d7191c", "#d9d9d9", "#2c7bb6"],
-        "labels": ["loss of function", "functional"]
+      "transform": [
+        {
+          "type": "lookup",
+          "from": { "trackId": "brca1-sge-residue-mean" },
+          "ops": [{ "op": "mean", "field": "score", "as": "sge" }]
+        }
+      ],
+      "encoding": {
+        "color": {
+          "field": "sge",
+          "scale": {
+            "type": "linear",
+            "domainMin": -2.2,
+            "domainMid": -1,
+            "domainMax": 0.4,
+            "range": ["#d7191c", "#d9d9d9", "#2c7bb6"],
+            "names": ["loss of function", "functional"]
+          },
+          "legend": { "title": "SGE function score (Findlay 2018)" }
+        }
       },
       "structures": [
         {
@@ -251,9 +260,7 @@
           }
         }
       ],
-      "surface": {
-        "opacity": 0.35
-      },
+      "surface": { "encoding": { "opacity": { "value": 0.35 } } },
       "camera": {
         "position": [-44.934, 40.042, 88.89],
         "target": [0.279, 31.405, 35.331],
@@ -270,9 +277,7 @@
       "zoomToBaseLevel": false,
       "showAlignment": false,
       "silhouettes": true,
-      "color": {
-        "field": "alphaMissense"
-      },
+      "encoding": { "color": { "field": "alphaMissense" } },
       "structures": [
         {
           "pdbId": "1t15",
@@ -467,9 +472,7 @@
           }
         }
       ],
-      "surface": {
-        "opacity": 0.35
-      },
+      "surface": { "encoding": { "opacity": { "value": 0.35 } } },
       "camera": {
         "position": [-44.934, 40.042, 88.89],
         "target": [0.279, 31.405, 35.331],

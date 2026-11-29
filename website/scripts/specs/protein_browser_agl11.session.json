@@ -101,7 +101,7 @@
       "type": "ProteinView",
       "height": 500,
       "zoomToBaseLevel": false,
-      "colorScheme": "plddt-confidence",
+      "encoding": { "color": { "field": "plddt" } },
       "structures": [
         {
           "uniprotId": "A0A217EJJ0",

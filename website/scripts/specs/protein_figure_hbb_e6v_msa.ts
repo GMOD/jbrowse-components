@@ -3,7 +3,7 @@ import { deflateSync } from 'node:zlib'
 
 import { UCSC_HG38_CONFIG } from '../screenshot-spec-helpers.ts'
 import { PARK_CURSOR } from '../screenshot-spec-types.ts'
-import { readSession } from './protein_variants.ts'
+import { readSession, residueNames } from './protein_variants.ts'
 
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
 import type { ViewJson } from './protein_variants.ts'
@@ -83,28 +83,13 @@ function helixTrack() {
   }
 }
 
-interface ResidueColor {
-  values: Record<string, number>
-  range: string[]
-  labels: string[]
-}
+const VAL6_TRANSCRIPT_POSITION = 7
 
-// helix A takes the next color, under the variant's own
-function withHelix(color: ResidueColor) {
-  const helix = color.range.length + 1
+function helixMarks() {
   const [first, last] = HELIX_RESIDUES
-  return {
-    ...color,
-    values: Object.fromEntries(
-      Object.entries(color.values).map(([pos, value]) => [
-        pos,
-        value === 1 && +pos >= first && +pos <= last ? helix : value,
-      ]),
-    ),
-    domain: color.range.map((_, i) => i + 1.5),
-    range: [...color.range, HELIX.color],
-    labels: [...color.labels, HELIX.name],
-  }
+  return Object.fromEntries(
+    Array.from({ length: last - first + 1 }, (_, i) => [first + i, HELIX.name]),
+  )
 }
 
 // The genome view spans exon 1's 30 whole codons and 20 bp of its 5' UTR; the
@@ -204,21 +189,22 @@ const OVERVIEW_CAMERA = {
 
 function sickle(view: ViewJson, id: string, displayName: string) {
   const structures = view.structures as object[]
-  const color = withHelix({
-    ...(view.color as ResidueColor),
-    range: [GREY, VAL6, NEIGHBOR],
-    labels: ['hemoglobin', 'Val6', 'neighboring hemoglobin'],
-  })
   return {
     ...view,
     id,
     displayName,
-    color: {
-      ...color,
-      domain: [...color.domain, color.range.length + 0.5],
-      range: [...color.range, NEIGHBOR_HELIX],
-      labels: [...color.labels, "neighbor's helix A"],
-    },
+    ...residueNames({
+      marked: { ...helixMarks(), [VAL6_TRANSCRIPT_POSITION]: 'Val6' },
+      rest: 'hemoglobin',
+      key: [
+        { name: 'hemoglobin', color: GREY },
+        { name: 'Val6', color: VAL6 },
+        { name: 'neighboring hemoglobin', color: NEIGHBOR },
+        HELIX,
+        { name: "neighbor's helix A", color: NEIGHBOR_HELIX },
+      ],
+      title: 'Color',
+    }),
     marks: neighborMarks,
     structures: structures.map(s => ({ ...s, chains: ['E', 'G', 'H'] })),
   }
@@ -234,7 +220,16 @@ function hbbMsaSession() {
   })
   session.views[1] = {
     ...wild,
-    color: withHelix(wild.color as ResidueColor),
+    ...residueNames({
+      marked: { ...helixMarks(), [VAL6_TRANSCRIPT_POSITION]: 'Glu6' },
+      rest: 'hemoglobin',
+      key: [
+        { name: 'hemoglobin', color: GREY },
+        { name: 'Glu6', color: VAL6 },
+        HELIX,
+      ],
+      title: 'Color',
+    }),
     marks: [...(wild.marks as object[]), cartoon('D:*', GREY)],
     structures: (wild.structures as object[]).map(s => ({
       ...s,
