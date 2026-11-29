@@ -36,6 +36,15 @@ Name collisions across files are almost all one of these:
 - **A test that imports both**, in a package depending on both. Prefer
   moving the shared value to a package both sides can import, as the indexable
   adapter table moved to `@jbrowse/add-track-core`.
+- **The adapter corpus**, for twins that read one format (two adapters, or an
+  adapter and an importer): `products/jbrowse-web/src/adapterCorpus.test.ts`
+  reads each fixture whole into a golden summary (feature count, extent per
+  refName, the fields stated and how often) and holds each twin group to
+  agreement record by record. **A convergence or a fix to one twin adds its
+  pair there**: one `corpus` entry per member and one `twins` row, with any
+  field they may disagree on listed under `except`. An edge the fix is about
+  gets a fixture a real producer writes. Run it with
+  `npx jest products/jbrowse-web/src/adapterCorpus.test.ts --selectProjects jbrowse-web`.
 - **A typed wrapper that is itself the check**: jbrowse-web's `buildLgvInit`
   annotates its return with the real `InitState`.
 - **A comment naming the twin**, where the copy is trivial and frozen.
