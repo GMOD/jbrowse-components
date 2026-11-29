@@ -11,17 +11,41 @@ import reExportsList from '../packages/core/src/ReExports/list.ts'
 export const ROOT = path.resolve(import.meta.dirname, '..')
 const ENTRY = path.join(ROOT, 'example-plugins/score-example/src/index.ts')
 
+const ownResolution = Symbol('ownResolution')
+
 // What @fal-works/esbuild-plugin-global-externals does, in the one shape every
 // published plugin's esbuild.mjs uses it in.
+//
+// The exemplar's package says `"type": "module"`, which makes esbuild import
+// each external in Node mode, ignoring the `__esModule` the host sets on a
+// module served with named exports beside its default: the default import of
+// RpcMethodType gets the namespace. A plugin built from the template declares
+// no type, and a path a plugin resolves carries none, so every other import is
+// resolved here too. Nor does such a path read a tsconfig, so `jsx` is set
+// below.
 const globalExternals: esbuild.Plugin = {
   name: 'jbrowse-global-externals',
   setup(build) {
     const served = new Set(reExportsList)
-    build.onResolve({ filter: /.*/ }, args =>
-      served.has(args.path)
-        ? { path: args.path, namespace: 'jbrowse-host' }
-        : undefined,
-    )
+    build.onResolve({ filter: /.*/ }, async args => {
+      if (served.has(args.path)) {
+        return { path: args.path, namespace: 'jbrowse-host' }
+      } else if (args.pluginData === ownResolution) {
+        return undefined
+      } else {
+        const resolved = await build.resolve(args.path, {
+          kind: args.kind,
+          importer: args.importer,
+          resolveDir: args.resolveDir,
+          pluginData: ownResolution,
+        })
+        return {
+          path: resolved.path,
+          errors: resolved.errors,
+          sideEffects: resolved.sideEffects,
+        }
+      }
+    })
     build.onLoad({ filter: /.*/, namespace: 'jbrowse-host' }, args => ({
       contents: `module.exports = JBrowseExports[${JSON.stringify(args.path)}]`,
       loader: 'js',
@@ -50,6 +74,7 @@ export function buildScoreExamplePlugin({
     metafile: true,
     format,
     globalName,
+    jsx: 'automatic',
     platform: 'browser',
     target: 'esnext',
     logLevel: 'error',
