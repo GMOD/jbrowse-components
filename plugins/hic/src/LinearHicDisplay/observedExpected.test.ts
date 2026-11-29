@@ -4,7 +4,7 @@ import { SCALE_TYPE_LOG } from '@jbrowse/render-core/scoreScale'
 
 import { INSTANCE_STRIDE_WORDS } from './components/shaders/hic.iface.generated.ts'
 import { expectedOf } from './contactLookup.ts'
-import { createTestEnvironment } from './testEnv.ts'
+import { createLoadedDisplay, createTestEnvironment } from './testEnv.ts'
 import { buildHicTrackMenuItems } from './trackMenuItems.ts'
 
 import type { HicDataResult } from '../RenderHicDataRPC/types.ts'
@@ -91,9 +91,11 @@ test('a new field starts from its own preset, and the old one comes back as it w
 })
 
 test('the key and menu follow the field the file could serve', () => {
-  const { display } = createDisplay()
-  display.colorByField('observed/expected')
-  display.setRpcData(payload('observed'))
+  const { display } = createLoadedDisplay({
+    config: { encoding: { color: { field: 'observed/expected' } } },
+    region: payload('observed'),
+  })
+  expect(display.colorField).toBe('observed/expected')
   expect(display.paintedColorField).toBe('observed')
   expect(display.colorScheme).toBe('juicebox')
   expect(display.colorScales[0]?.title).toBe('Contacts (KR) · 1Kbp')
@@ -107,9 +109,10 @@ test('the key and menu follow the field the file could serve', () => {
 })
 
 test('a ratio offers no count scale toggles, and names itself in the key', () => {
-  const { display } = createDisplay()
-  display.colorByField('observed/expected')
-  display.setRpcData(payload('observed/expected'))
+  const { display } = createLoadedDisplay({
+    config: { encoding: { color: { field: 'observed/expected' } } },
+    region: payload('observed/expected'),
+  })
   expect(display.colorScales[0]?.title).toBe('Observed/expected (KR) · 1Kbp')
   expect(display.valueLabel).toBe('Observed/expected (KR)')
   const scheme = subMenu(buildHicTrackMenuItems(display), 'Color scheme')

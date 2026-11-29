@@ -2,7 +2,7 @@ import { setConf } from '@jbrowse/core/configuration'
 import { rampLutOf, stopsFromRampLut } from '@jbrowse/core/util/colorRamp'
 
 import { INSTANCE_STRIDE_WORDS } from './components/shaders/hic.iface.generated.ts'
-import { createTestEnvironment } from './testEnv.ts'
+import { createLoadedDisplay } from './testEnv.ts'
 
 import type { HicDataResult } from '../RenderHicDataRPC/types.ts'
 
@@ -30,12 +30,8 @@ const DATA: HicDataResult = {
   pairRuns: [{ region1Idx: 0, region2Idx: 0, start: 0, end: 1 }],
 }
 
-const { createDisplay } = createTestEnvironment()
-
-function loaded() {
-  const { display } = createDisplay()
-  display.setRpcData(DATA)
-  return display
+function loaded(config?: Record<string, unknown>) {
+  return createLoadedDisplay({ config, region: DATA }).display
 }
 
 test('the key is one ramp over the color domain, its two ends labelled', () => {
@@ -81,8 +77,7 @@ test('the key follows the encoding: log floor, pinned top and scheme', () => {
 })
 
 test('a pinned bottom reads `≤` only where a loaded count is below it', () => {
-  const display = loaded()
-  setConf(display, ['encoding', 'color', 'scale', 'domainMin'], 10)
+  const display = loaded({ encoding: { color: { scale: { domainMin: 10 } } } })
   const minLabel = () => {
     const [item] = display.legendSpec.sections[0]!.items
     return item && 'gradient' in item ? item.gradient?.minLabel : undefined

@@ -10,7 +10,7 @@ import {
 import { packTestInstances } from '../instances.fixture.ts'
 import { MIN_VISIBLE_ALPHA } from './components/shaders/hic.consts.generated.ts'
 import { INSTANCE_STRIDE_WORDS } from './components/shaders/hic.iface.generated.ts'
-import { createTestEnvironment } from './testEnv.ts'
+import { createLoadedDisplay, createTestEnvironment } from './testEnv.ts'
 
 import type { HicDataResult } from '../RenderHicDataRPC/types.ts'
 
@@ -47,10 +47,8 @@ const DATA: HicDataResult = {
 
 const { createDisplay } = createTestEnvironment()
 
-function loaded() {
-  const { display } = createDisplay()
-  display.setRpcData(DATA)
-  return display
+function loaded(config?: Record<string, unknown>) {
+  return createLoadedDisplay({ config, region: DATA }).display
 }
 
 test('an unset top saturates at the percentile, and the key says so', () => {
@@ -79,18 +77,21 @@ test('the percentile is the color domain quantile', () => {
 
 test('a new percentile reselects the loaded counts and refetches nothing', () => {
   const counts = Array.from({ length: 100 }, (_, i) => i + 1)
-  const { display } = createDisplay()
-  display.setRpcData({
-    ...DATA,
-    instances: packTestInstances(
-      counts.flatMap(() => [0, 0]),
-      counts,
-    ),
-    numContacts: counts.length,
-    minScore: 0,
-    maxScore: 100,
-    quantileScore: 95,
-    pairRuns: [{ region1Idx: 0, region2Idx: 0, start: 0, end: counts.length }],
+  const { display } = createLoadedDisplay({
+    region: {
+      ...DATA,
+      instances: packTestInstances(
+        counts.flatMap(() => [0, 0]),
+        counts,
+      ),
+      numContacts: counts.length,
+      minScore: 0,
+      maxScore: 100,
+      quantileScore: 95,
+      pairRuns: [
+        { region1Idx: 0, region2Idx: 0, start: 0, end: counts.length },
+      ],
+    },
   })
   const settings = structuredClone(display.settingsFetchInputs)
   expect(display.colorDomain).toEqual([0, 95])
@@ -100,8 +101,9 @@ test('a new percentile reselects the loaded counts and refetches nothing', () =>
 })
 
 test('a pinned top holds whatever the loaded counts are', () => {
-  const display = loaded()
-  setConf(display, ['encoding', 'color', 'scale', 'domainMax'], 1000)
+  const display = loaded({
+    encoding: { color: { scale: { domainMax: 1000 } } },
+  })
   expect(display.renderState.color.domain).toEqual([0, 1000])
   display.setRpcData({ ...DATA, maxScore: 5, quantileScore: 2 })
   expect(display.renderState.color.domain[1]).toBe(1000)

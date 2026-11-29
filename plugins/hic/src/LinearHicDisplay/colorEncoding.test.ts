@@ -5,7 +5,7 @@ import { scaleTypeCode } from '@jbrowse/render-core/scoreScale'
 import { autorun, getDependencyTree } from 'mobx'
 
 import { INSTANCE_STRIDE_WORDS } from './components/shaders/hic.iface.generated.ts'
-import { createTestEnvironment } from './testEnv.ts'
+import { createLoadedDisplay, createTestEnvironment } from './testEnv.ts'
 
 import type { HicDataResult } from '../RenderHicDataRPC/types.ts'
 import type { ColorSchemeName } from '@jbrowse/core/util/colorSchemes'
@@ -37,10 +37,10 @@ const DATA: HicDataResult = {
 const { createDisplay } = createTestEnvironment()
 
 function loaded(scale: Record<string, unknown>) {
-  const { display } = createDisplay()
-  display.applyPlot({ encoding: { color: { scale } } })
-  display.setRpcData(DATA)
-  return display
+  return createLoadedDisplay({
+    config: { encoding: { color: { scale } } },
+    region: DATA,
+  }).display
 }
 
 const CASES: {
