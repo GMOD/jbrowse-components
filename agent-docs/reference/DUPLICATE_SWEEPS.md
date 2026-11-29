@@ -48,11 +48,11 @@ extends B ? 1 : 2 ? true : false`.
 
 ## The one that bit
 
-`breakpoint-split-view`'s `components/overlayGeometry.ts` duplicates four helpers
-from `../util.ts` to keep an eager module and a lazy one apart. A sweep merged
+`breakpoint-split-view` once kept four helpers from its `util.ts` copied into
+an overlay module, to keep an eager module and a lazy one apart. A sweep merged
 three as accidental copies; tsc, jest and lint passed, and the synteny page
-broke an eager-bundle budget only a full Astro build measures. The plugin now
-has `eagerBoundary.test.ts`. **Identical trivial copies are the expected shape
+broke an eager-bundle budget only a full Astro build measures. **Identical
+trivial copies are the expected shape
 of a deliberate split, not evidence against one.** Read the file header before
 deleting one ([EAGER_BUNDLE.md](EAGER_BUNDLE.md)).
 

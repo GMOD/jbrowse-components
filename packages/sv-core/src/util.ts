@@ -22,11 +22,6 @@ import type { JunctionEnd } from '@jbrowse/core/util/svAlt'
 import type { IAnyStateTreeNode } from '@jbrowse/mobx-state-tree'
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 
-/**
- * What launching a breakpoint split view asks of its host. Stated once because
- * the launch is a chain — dialog, then one of two navigators, then the view
- * reuse — and each link wants a subset of it.
- */
 export {
   SV_SYMBOLIC_ALLELES,
   breakendKeepsDirections,
@@ -38,6 +33,11 @@ export {
 }
 export type { JunctionEnd }
 
+/**
+ * What launching a breakpoint split view asks of its host. Stated once because
+ * the launch is a chain — dialog, then one of two navigators, then the view
+ * reuse — and each link wants a subset of it.
+ */
 export interface BreakpointSplitViewHost
   extends AbstractViewContainer, AssemblyHost, NotificationSink, DialogHost {}
 

@@ -10,36 +10,6 @@ import type {
 import type { TrackSnapshot } from '@jbrowse/core/util/tracks'
 
 /**
- * The view a launch should land in: the one `stableViewId` already names, when
- * that view can simply be re-navigated, or a freshly built one in the slot the
- * old one occupied.
- *
- * Re-navigating is the cheap path and keeps whatever the reader has done to the
- * view since, but it can only carry what a navigation sets — the regions and
- * the display name. "Copy tracks" and "Mirror the copied tracks" are decisions
- * about how the panels were BUILT, so a relaunch that re-navigates drops them
- * with nothing said: ticking "Copy tracks" and launching a second time into the
- * same view did nothing at all, and neither did unticking it. A launch that has
- * a track list to apply therefore rebuilds.
- *
- * `tracks === undefined` is a launcher with no opinion — a chord click, a
- * spreadsheet row, neither of which has a source view to copy from — and is
- * what keeps the SV inspector's chord-after-chord flow off the rebuild path,
- * where a remount would flash. `[]` is the reader asking for no tracks, which
- * is a construction choice like any other and rebuilds.
- *
- * A view that no longer fits — a chain of a different length — rebuilds too,
- * and a launcher with no opinion then carries the first panel's tracks across:
- * the reader opened those alignments by hand, and the next record's panel count
- * is no reason to lose them. The first panel, because `mirror` reverses the
- * odd ones.
- *
- * Rebuilding goes through `launchOrReplaceView` rather than remove-then-add so the
- * view keeps the slot it already had, along with the focus, instead of
- * reappearing at the bottom of the session below whatever the reader was
- * looking at.
- */
-/**
  * Open a launcher's default tracks on every panel of a view it just built.
  *
  * Only on a built view: a reused one already has them, and re-showing would put
@@ -69,6 +39,36 @@ function isBreakpointSplitView(
   return view?.type === 'BreakpointSplitView'
 }
 
+/**
+ * The view a launch should land in: the one `stableViewId` already names, when
+ * that view can simply be re-navigated, or a freshly built one in the slot the
+ * old one occupied.
+ *
+ * Re-navigating is the cheap path and keeps whatever the reader has done to the
+ * view since, but it can only carry what a navigation sets — the regions and
+ * the display name. "Copy tracks" and "Mirror the copied tracks" are decisions
+ * about how the panels were BUILT, so a relaunch that re-navigates drops them
+ * with nothing said: ticking "Copy tracks" and launching a second time into the
+ * same view did nothing at all, and neither did unticking it. A launch that has
+ * a track list to apply therefore rebuilds.
+ *
+ * `tracks === undefined` is a launcher with no opinion — a chord click, a
+ * spreadsheet row, neither of which has a source view to copy from — and is
+ * what keeps the SV inspector's chord-after-chord flow off the rebuild path,
+ * where a remount would flash. `[]` is the reader asking for no tracks, which
+ * is a construction choice like any other and rebuilds.
+ *
+ * A view that no longer fits — a chain of a different length — rebuilds too,
+ * and a launcher with no opinion then carries the first panel's tracks across:
+ * the reader opened those alignments by hand, and the next record's panel count
+ * is no reason to lose them. The first panel, because `mirror` reverses the
+ * odd ones.
+ *
+ * Rebuilding goes through `launchOrReplaceView` rather than remove-then-add so the
+ * view keeps the slot it already had, along with the focus, instead of
+ * reappearing at the bottom of the session below whatever the reader was
+ * looking at.
+ */
 export async function openOrReuseSplitView({
   session,
   stableViewId,
