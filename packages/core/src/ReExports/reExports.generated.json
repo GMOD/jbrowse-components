@@ -2142,6 +2142,8 @@
         "colorRevStrand",
         "colorShortInsert",
         "colorSplitReadInversion",
+        "colorSplitReadInversionLL",
+        "colorSplitReadInversionRR",
         "colorSupplementary",
         "colorUnmappedMate",
         "colorUnmappedMateDark",
@@ -3533,6 +3535,7 @@
         "indexSpellings",
         "pairIndexFiles",
         "pairSelection",
+        "registeredIndexSuffixes",
         "siblingLocation"
       ],
       "worker": "real"
