@@ -247,6 +247,33 @@ test('a legend lists the rows of the key its track derived, and nothing for an e
   }
 })
 
+test('a legend over a key too long to list draws its one summary line, not every row', () => {
+  const items = Array.from({ length: 34 }, (_, i) => ({
+    label: `fam${i}`,
+    color: `rgb(${i},0,0)`,
+  }))
+  const view = {
+    getTrack: () => ({
+      activeDisplay: {
+        legendSpec: {
+          sections: [
+            {
+              id: 'pfam',
+              title: 'Pfam family',
+              items,
+              summary: 'Pfam family · 34 values',
+            },
+          ],
+        },
+      },
+    }),
+  }
+  render(<Legend view={view} trackId="pfam" />)
+  const legend = screen.getByTestId('embed-legend')
+  expect(legend.textContent).toBe('Pfam family · 34 values')
+  expect(legend.querySelectorAll('svg')).toHaveLength(0)
+})
+
 test('a resize bar draws only under a track that has a display', () => {
   const view = {
     getTrack: (trackId: string) =>

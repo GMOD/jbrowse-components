@@ -94,6 +94,21 @@ export function legendSwatchColumns(
   return columns
 }
 
+// A ramp as a CSS gradient over the same stops the export's <linearGradient>
+// takes, so the two draw one ramp. A translucent stop is flattened over
+// `under`: over transparent, Hi-C's juicebox-fade first stop rasterizes to a
+// dark sliver at the bar's left edge, so a legend on a known paper names it.
+export function legendGradientCss({ stops }: LegendGradient, under: string) {
+  const list = stops.map(({ color, opacity = 1, offset }) => {
+    const flat =
+      opacity >= 1
+        ? color
+        : `color-mix(in srgb, ${color} ${Math.round(opacity * 100)}%, ${under})`
+    return `${flat} ${offset * 100}%`
+  })
+  return `linear-gradient(to right, ${list.join(', ')})`
+}
+
 // One color vocabulary. A display that colors by several at once (genotype
 // colors vs. sample-grouping colors, read fills vs. arc colors) gives each its
 // own section, so each can be titled and dismissed independently.

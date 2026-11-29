@@ -1,27 +1,24 @@
 import { LegendSwatchGlyph } from '@jbrowse/core/ui/LegendSwatchGlyph'
 import {
+  legendEntries,
+  legendGradientCss,
   legendSwatches,
   nonEmptyLegendSections,
 } from '@jbrowse/core/ui/legendSpec'
 import { observer } from 'mobx-react'
 
-import type { LegendItem, LegendSpec } from '@jbrowse/core/ui/legendSpec'
+import type { ColorLegendEntry, LegendSpec } from '@jbrowse/core/ui/legendSpec'
 import type React from 'react'
 
 const SWATCH = 12
 
-function gradientCss({ stops }: NonNullable<LegendItem['gradient']>) {
-  return `linear-gradient(to right, ${stops
-    .map(
-      ({ color, opacity = 1, offset }) =>
-        `color-mix(in srgb, ${color} ${Math.round(opacity * 100)}%, transparent) ${offset * 100}%`,
-    )
-    .join(', ')})`
-}
-
-const Row = observer(function Row({ item }: { item: LegendItem }) {
-  const { gradient, label, hidden } = item
-  return gradient ? (
+const Row = observer(function Row({ entry }: { entry: ColorLegendEntry }) {
+  const { gradient, label, hidden, role } = entry
+  return role === 'heading' ? (
+    <strong>{label}</strong>
+  ) : role === 'note' ? (
+    <span style={{ opacity: 0.7 }}>{label}</span>
+  ) : gradient ? (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
       {label}
       <span>{gradient.minLabel}</span>
@@ -29,7 +26,7 @@ const Row = observer(function Row({ item }: { item: LegendItem }) {
         style={{
           width: 80,
           height: SWATCH,
-          backgroundImage: gradientCss(gradient),
+          backgroundImage: legendGradientCss(gradient, 'transparent'),
         }}
       />
       <span>{gradient.maxLabel}</span>
@@ -44,7 +41,7 @@ const Row = observer(function Row({ item }: { item: LegendItem }) {
         textDecoration: hidden ? 'line-through' : undefined,
       }}
     >
-      {legendSwatches(item).map(swatch => (
+      {legendSwatches(entry).map(swatch => (
         <svg key={swatch.color} aria-hidden width={SWATCH} height={SWATCH}>
           <LegendSwatchGlyph swatch={swatch} size={SWATCH} />
         </svg>
@@ -72,8 +69,7 @@ export const Legend = observer(function Legend({
   style?: React.CSSProperties
 }) {
   const legendSpec = legendSpecIn(view.getTrack(trackId)?.activeDisplay)
-  const sections = nonEmptyLegendSections(legendSpec?.sections ?? [])
-  return legendSpec && sections.length ? (
+  return legendSpec && nonEmptyLegendSections(legendSpec.sections).length ? (
     <div
       data-testid="embed-legend"
       style={{
@@ -84,20 +80,8 @@ export const Legend = observer(function Legend({
         ...style,
       }}
     >
-      {legendSpec.title ? <strong>{legendSpec.title}</strong> : null}
-      {sections.map(section => (
-        <span key={section.id} style={{ display: 'contents' }}>
-          {sections.length > 1 && section.title ? (
-            <strong>{section.title}</strong>
-          ) : null}
-          {section.note ? (
-            <span style={{ opacity: 0.7 }}>{section.note}</span>
-          ) : null}
-          {section.items.map((item, i) => (
-            // eslint-disable-next-line @eslint-react/no-array-index-key -- a key's rows have no id, and a note row has no value
-            <Row key={i} item={item} />
-          ))}
-        </span>
+      {legendEntries(legendSpec).map(entry => (
+        <Row key={entry.key} entry={entry} />
       ))}
     </div>
   ) : null

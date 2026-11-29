@@ -6,6 +6,7 @@ import { use, useLayoutEffect, useState } from 'react'
 // cascading-menu stack in the chunk. `muiFree.test.ts` fails on it.
 import { LegendSwatchGlyph } from '@jbrowse/core/ui/LegendSwatchGlyph'
 import {
+  legendGradientCss,
   legendSwatchColumns,
   legendSwatches,
   nonEmptyLegendSections,
@@ -260,22 +261,7 @@ export type {
   LegendSwatch,
 } from '@jbrowse/core/ui/legendSpec'
 
-// A ramp row: the caption, the bar and the domain ends. The bar is a CSS
-// gradient over the same stops the export's <linearGradient> takes, so the
-// two draw one ramp. Stops are flattened over the paper because a translucent
-// first stop (Hi-C's juicebox fade) rasterizes to a dark sliver at the bar's
-// left edge.
-function gradientCss({ stops }: LegendGradient, paper: string) {
-  const list = stops.map(({ color, opacity = 1, offset }) => {
-    const flat =
-      opacity >= 1
-        ? color
-        : `color-mix(in srgb, ${color} ${Math.round(opacity * 100)}%, ${paper})`
-    return `${flat} ${offset * 100}%`
-  })
-  return `linear-gradient(to right, ${list.join(', ')})`
-}
-
+// A ramp row: the caption, the bar and the domain ends.
 const GradientRow = observer(function GradientRow({
   label,
   gradient,
@@ -295,7 +281,7 @@ const GradientRow = observer(function GradientRow({
         // shorthand resets background-clip back to border-box, undoing the
         // padding-box clip
         style={{
-          backgroundImage: gradientCss(
+          backgroundImage: legendGradientCss(
             gradient,
             theme.palette.background.paper,
           ),
