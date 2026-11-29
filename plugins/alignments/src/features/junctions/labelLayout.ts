@@ -29,24 +29,15 @@ function labelWidth(count: number) {
   return measureText(count, JUNCTION_LABEL_FONT_SIZE)
 }
 
-function within(
-  a: JunctionCountAnchor,
-  b: JunctionCountAnchor,
-  marginPx: number,
-) {
-  return (
-    Math.abs(a.y - b.y) < JUNCTION_LABEL_FONT_SIZE + marginPx &&
-    Math.abs(a.x - b.x) <
-      (labelWidth(a.count) + labelWidth(b.count)) / 2 + marginPx
-  )
-}
-
 function crowds(a: JunctionCountAnchor, b: JunctionCountAnchor) {
-  return within(a, b, LABEL_GAP_PX + JUNCTION_LABEL_HALO_WIDTH)
-}
-
-function overprints(a: JunctionCountAnchor, b: JunctionCountAnchor) {
-  return within(a, b, 0)
+  return (
+    Math.abs(a.y - b.y) <
+      JUNCTION_LABEL_FONT_SIZE + JUNCTION_LABEL_HALO_WIDTH &&
+    Math.abs(a.x - b.x) <
+      (labelWidth(a.count) + labelWidth(b.count)) / 2 +
+        LABEL_GAP_PX +
+        JUNCTION_LABEL_HALO_WIDTH
+  )
 }
 
 function sideBySide(group: JunctionCountAnchor[]): PlacedJunctionCount[] {
@@ -68,9 +59,8 @@ function sideBySide(group: JunctionCountAnchor[]): PlacedJunctionCount[] {
  * leaves between its counts, become one row centred on the
  * heaviest: one count per arc color, each in its arc's color, left to right
  * as their anchors run. A lighter label of a color already in the row is
- * dropped where it overprints a count of the row, as its arc lies under the
- * heavier one of that color, and stands at its own anchor where it only
- * crowds. A label that crowds nothing stands at its anchor in the text color.
+ * dropped, as its arc lies under the heavier one of that color. A label
+ * that crowds nothing stands at its anchor in the text color.
  */
 export function layOutJunctionCounts(
   anchors: readonly JunctionCountAnchor[],
@@ -82,8 +72,6 @@ export function layOutJunctionCounts(
       groups.push([anchor])
     } else if (!group.some(m => m.color === anchor.color)) {
       group.push(anchor)
-    } else if (!group.some(m => overprints(m, anchor))) {
-      groups.push([anchor])
     }
   }
   return groups.flatMap(group =>

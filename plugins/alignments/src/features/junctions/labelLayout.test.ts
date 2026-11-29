@@ -52,23 +52,6 @@ test('a lighter count of a color already in the row is dropped, its arc lying un
   expect(placed).toEqual([{ key: 'heavy', x: 686, y: 18, count: 48 }])
 })
 
-test('two counts of one color that crowd without overprinting both keep their anchors', () => {
-  const gapPx = 3
-  const anchors = [
-    { key: 'major', x: 400, y: 18, count: 120, color: BLUE },
-    {
-      key: 'minor',
-      x: 400 + halfWidth(120) + halfWidth(45) + gapPx,
-      y: 18,
-      count: 45,
-      color: BLUE,
-    },
-  ]
-  expect(layOutJunctionCounts(anchors)).toEqual(
-    anchors.map(({ key, x, y, count }) => ({ key, x, y, count })),
-  )
-})
-
 test('a label crowding a row member joins its row, not only one crowding the heaviest', () => {
   const placed = layOutJunctionCounts([
     { key: 'll', x: 1033, y: 40, count: 54, color: GREEN },
