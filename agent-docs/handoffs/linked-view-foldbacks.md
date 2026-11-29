@@ -3,9 +3,9 @@ name: linked-view-foldbacks
 description:
   "Long-read SVs drawn straight from a BAM (kero-browse's STK11 'read rotation',
   COLO829 foldback, a twenty-example panel): band names and own-strand piece
-  colours are landed; two rows for a foldback and the aggregate-arc count labels
-  are each in a fix round after a code review, with the findings to fix and the
-  branches."
+  colours are landed; two rows for a foldback is mid fix round and the aggregate-arc count labels
+  rework awaits its review; both were stopped for tokens, with commits and
+  what is left."
 ---
 
 # Long-read SVs in the alignments track
@@ -45,30 +45,38 @@ and answered "get subagent review"; the reviews decided them (below).
   the hidden arc only when both ends are on screen and puts the wider arc below
   the narrower at a small inversion.
 
-## In a fix round
+## Next, in order
 
-- **Two rows for a foldback** (ADR-290 drafted), prototype `c392589118`: a piece
-  steps down a row when it overlaps, by 50 bp or more, a piece of the same read
-  on the opposite mapping strand; no blank row under a stacked molecule (a cold
-  reader preferred one, at 11 molecules on screen against 18; Colin's "never
-  trade pileup rows" rule decides). Hover, click and SVG export were checked on
-  one molecule, pair chains are pixel-identical at two paired loci, and the
-  chain-layout bench is within 10% of main. A probing review found:
-  - Sub-rows are worked out per displayed region from the pieces loaded there,
-    so one read can sit on row 2 in one region and row 0 in the next (regions
-    chr3:0-5000 and chr3:20000-40000 with pieces `+100-400`, `+1000-3000`,
-    `-1200-2900`, `+1300-30000`).
-  - `walksForward` takes its direction from the first junction, so the arms swap
-    rows when a distant piece loads (`[+1000-2000, -1200-1900]` gives `[1,0]`;
-    add a leading `+100-400` and it gives `[0,1]`).
-  - A same-strand join or a mate link between two sub-rows goes to the
-    straight-line pass (`isGpuLinkedReadLine`) and draws as a diagonal.
-  - Nothing tests exactly 50 bp, the `runFirst` elbow, regions or arrival order;
-    secondaries stay in the walk.
-- **Aggregate-arc counts that overprint** ("33:54" at HG008-T chr7:361,636): a
-  first layout landed and was backed out after a review (it could create a new
-  overprint, drop a count for a label of another colour, run off the canvas, and
-  its coloured 9 px digits failed contrast). The rework keeps the text colour.
+- **Two rows for a foldback: finish the fix round, then review, then land.**
+  The fix agent was stopped mid-task (tokens) at `a3e45b791b`, with its ADR and
+  guide rewording uncommitted in
+  `~/jb-sv-panel-2026-11-28/round3/tworows3-uncommitted.patch`. Done there:
+  `f4e0ef2745` assigns a fold's rows once per molecule across regions, one row
+  per strand, replacing the per-region walk and `walksForward`; `a3e45b791b`
+  adds a long-read bench case. Not done or not checked: the diagonal joins
+  between sub-rows (`isGpuLinkedReadLine` sends same-region pairs to the
+  straight-line pass), secondaries and tie-breaks, the tests for exactly 50
+  bp, the `runFirst` elbow, two regions, a flipped region and arrival order,
+  the ADR-290 wording, captures, the bench numbers, and the browser check.
+  The findings it was fixing, each with its probe input, are in
+  `round3/review2/` beside that patch and in this file's history
+  (`1b9de5e077`). Then: a probing code review, `jb-test` with `--types` and
+  eslint on ada, land. The rule: a piece steps down a row when it overlaps, by
+  50 bp or more, a piece of the same read on the opposite mapping strand; no
+  blank row under a stacked molecule (a cold reader preferred one, at 11
+  molecules on screen against 18; Colin's "never trade pileup rows" decides).
+- **Aggregate-arc counts that overprint: review, then land or shrink.** The
+  rework is `4b53bfa01f` (five commits on main as of `01d0f3032e`;
+  `features/junctions/labelLayout.ts`, 318 lines): colliding counts sit side
+  by side in the text colour, each with a 2 px underline in its arc's colour;
+  a lighter count drops only under a heavier one of the same colour and
+  class; counts keep clear of region dividers. Its author's captures show
+  "33 54", "16 19" and "32" for the old "326", with RNA-seq labels unchanged.
+  The probing review was stopped before it reported; its brief is the last
+  Agent call for "Review count-label rework" in the session transcript and
+  asks, besides breaking it, whether a version half the size would do. The
+  first attempt landed without that review and had to be reverted.
+- **Reshoot and publish the figures** once both are in (lists below).
 
 ## What kero's track is
 
@@ -125,18 +133,20 @@ rename), `agent-a7d560d3c71505c14` (first count-label layout and the declined
 
 ## Captures
 
-- This round's specs, capture scripts, page builder and pictures are in
-  `~/.cache/jb-sv-panel-2026-11-28/round3/` on the laptop (`context.md` is the
-  agent brief; `tools/cap.sh` shoots a build already on ada, `tools/shoot.sh` a
-  new commit). The earlier panels are one level up.
-- **ada ports 3917, 3961 and 3962 hold long-running servers**; a capture pointed
-  there shoots the wrong build. Both scripts refuse a busy port and check
-  `build-info.json`'s commit.
+- Specs, capture scripts, the page builder, review inputs and pictures are in
+  `~/jb-sv-panel-2026-11-28/` on the laptop: `round3/` is this round
+  (`context.md` is the agent brief; `tools/cap.sh` shoots a build already on
+  ada, `tools/shoot.sh` a new commit; `specs-all/` holds both panels' specs),
+  `earlier/` the first two panels and the breakpoint-scatter study. The copy
+  under `~/.cache` was wiped mid-session by something unknown, so keep it
+  out of `~/.cache`.
+- **ada ports 3917, 3961 and 3962 hold long-running servers**; a capture
+  pointed there shoots the wrong build. Both scripts refuse a busy port and
+  check `build-info.json`'s commit.
 - **`npx serve` outlives its parent on ada**; kill by port after a shoot.
 - **A config writing `unit: chain` stays grey**; only the menu action sets the
   colour field, so a spec sets `encoding.color: 'insertSizeAndOrientation'`.
-- Arrowheads are legible at `pileup: { mark: { height: 14 } }` and dpr 2; at the
-  default row height the arrowhead variant changes under 0.2% of pixels.
+- Arrowheads are legible at `pileup: { mark: { height: 14 } }` and dpr 2;
   `filter: [{ field: 'split', equal: true }]` keeps the split reads only.
 - The kero server sends no Content-Length, so `samtools` cannot seek in that
   BAM; read it with `@gmod/bam`.
