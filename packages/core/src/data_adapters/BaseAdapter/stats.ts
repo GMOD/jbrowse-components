@@ -176,13 +176,6 @@ export async function calculateFeatureDensityStats(
     // hitting the feature target. Report infinite density so the caller never
     // gates on a timed-out estimate and lets the full fetch decide.
     if (performance.now() - t0 > DENSITY_SAMPLE_TIMEOUT_MS) {
-      console.warn(
-        `[calculateFeatureDensityStats] gave up sampling density after ${(
-          performance.now() - t0
-        ).toFixed(
-          0,
-        )}ms without reaching ${DENSITY_SAMPLE_MIN_FEATURES} features`,
-      )
       return { featureDensity: Number.POSITIVE_INFINITY }
     }
 

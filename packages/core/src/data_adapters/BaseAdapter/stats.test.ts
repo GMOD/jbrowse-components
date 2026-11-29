@@ -228,3 +228,21 @@ test('a gate that never settles leaves the timeout path unchanged', async () => 
   )
   expect(featureDensity).toBe(0)
 })
+
+test('a probe past its time budget answers an unknown density without a warning', async () => {
+  const { getFeatures } = makeGetFeatures(0, 10)
+  const warn = jest.spyOn(console, 'warn')
+  let now = 0
+  const clock = jest.spyOn(performance, 'now').mockImplementation(() => {
+    now += 10_000
+    return now
+  })
+  const { featureDensity } = await calculateFeatureDensityStats(
+    region(0, 100_000_000),
+    getFeatures,
+  )
+  clock.mockRestore()
+  expect(featureDensity).toBe(Number.POSITIVE_INFINITY)
+  expect(warn).not.toHaveBeenCalled()
+  warn.mockRestore()
+})
