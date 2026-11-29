@@ -1,21 +1,19 @@
 import { getTag, getTagAlt } from './getTagAlt.ts'
 
-import type { Feature } from '@jbrowse/core/util'
-
 // Feature exposing both a targeted getTag (BAM-like) and a full tags object, so
 // we can assert the targeted path returns exactly what the tags object would.
 function taggedFeature(tags: Record<string, unknown>) {
   return {
     getTag: (t: string) => tags[t],
     get: (field: string) => (field === 'tags' ? tags : undefined),
-  } as unknown as Feature
+  }
 }
 
 // Feature with no getTag (CRAM/synteny), only the full tags object.
 function tagsOnlyFeature(tags: Record<string, unknown>) {
   return {
     get: (field: string) => (field === 'tags' ? tags : undefined),
-  } as unknown as Feature
+  }
 }
 
 const tags = { MM: 'C+m,1,2;', ML: new Uint8Array([200, 10]), NM: 3 }

@@ -1,8 +1,8 @@
 import { getTag, getTagAlt } from './getTagAlt.ts'
 
-import type { Feature } from '@jbrowse/core/util'
+import type { TaggedFeature } from './getTagAlt.ts'
 
-function seqLength(feature: Feature) {
+function seqLength(feature: TaggedFeature) {
   const len = feature.get('seq_length')
   return typeof len === 'number'
     ? len
@@ -16,7 +16,7 @@ function seqLength(feature: Feature) {
  * or trim that shifted the bases MM's deltas count, so on a mismatch every
  * position MM would place is wrong.
  */
-export function getModTag(feature: Feature) {
+export function getModTag(feature: TaggedFeature) {
   const mm = getTagAlt(feature, 'MM', 'Mm') as string | undefined
   if (!mm) {
     return undefined

@@ -1,25 +1,17 @@
-import { SimpleFeature } from '@jbrowse/core/util'
-
 import { getModTag } from './getModTag.ts'
 
-import type { Feature } from '@jbrowse/core/util'
-
 function read(tags: Record<string, unknown>, seq = 'CGCG') {
-  return new SimpleFeature({
-    uniqueId: 'r1',
-    refName: 'ctgA',
-    start: 0,
-    end: seq.length,
-    seq,
-    tags,
-  })
+  return {
+    get: (field: string) =>
+      field === 'seq' ? seq : field === 'tags' ? tags : undefined,
+  }
 }
 
 function bamLikeRead(tags: Record<string, unknown>, seqLength: number) {
   return {
     getTag: (t: string) => tags[t],
     get: (field: string) => (field === 'seq_length' ? seqLength : undefined),
-  } as unknown as Feature
+  }
 }
 
 test('MM without MN is taken as is', () => {

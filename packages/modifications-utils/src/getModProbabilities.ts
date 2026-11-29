@@ -1,6 +1,6 @@
 import { getTagAlt } from './getTagAlt.ts'
 
-import type { Feature } from '@jbrowse/core/util'
+import type { TaggedFeature } from './getTagAlt.ts'
 
 /**
  * #api
@@ -28,7 +28,7 @@ export function modProbAt(
  * Reads the ML tag from a feature and returns per-call modification
  * probabilities scaled to 0..1.
  */
-export function getModProbabilities(feature: Feature) {
+export function getModProbabilities(feature: TaggedFeature) {
   // ML is an 8-bit scaled probability. Per SAMtags, integer N covers the
   // continuous range N/256..(N+1)/256, so the representative value is the
   // midpoint (N + 0.5) / 256.
@@ -57,7 +57,7 @@ export function getModProbabilities(feature: Feature) {
  * that survive. A caller that needs the numbers themselves
  * still wants `getModProbabilities`.
  */
-export function getModProbabilityBytes(feature: Feature) {
+export function getModProbabilityBytes(feature: TaggedFeature) {
   const ml = getTagAlt(feature, 'ML', 'Ml')
   if (ml === undefined) {
     return undefined
@@ -72,5 +72,5 @@ export function getModProbabilityBytes(feature: Feature) {
   for (let i = 0; i < parts.length; i++) {
     out[i] = +parts[i]!
   }
-  return out as ArrayLike<number>
+  return out
 }

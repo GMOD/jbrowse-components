@@ -622,15 +622,6 @@ importers:
       '@jbrowse/cigar-utils':
         specifier: workspace:^
         version: link:../cigar-utils
-      '@jbrowse/core':
-        specifier: workspace:^
-        version: link:../core
-      react:
-        specifier: '>=19.0.0'
-        version: 19.3.1
-      react-dom:
-        specifier: '>=19.0.0'
-        version: 19.3.1(react@19.3.1)
 
   packages/product-core:
     dependencies:

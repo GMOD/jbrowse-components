@@ -16,4 +16,5 @@ export {
   modProbAt,
 } from './getModProbabilities.ts'
 export { getTag, getTagAlt } from './getTagAlt.ts'
+export type { TaggedFeature } from './getTagAlt.ts'
 export type { ModificationType } from './types.ts'

@@ -1,9 +1,7 @@
 import { getModProbabilities } from './getModProbabilities.ts'
 
-import type { Feature } from '@jbrowse/core/util'
-
-function featureWith(tags: Record<string, unknown>): Feature {
-  return { get: (k: string) => (k === 'tags' ? tags : undefined) } as Feature
+function featureWith(tags: Record<string, unknown>) {
+  return { get: (k: string) => (k === 'tags' ? tags : undefined) }
 }
 
 describe('getModProbabilities', () => {
