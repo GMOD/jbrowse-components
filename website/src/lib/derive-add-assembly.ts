@@ -9,7 +9,10 @@
 // merges into the generated assembly, so `geneticCodes`/`cytobands`-style slots
 // are still derivable.
 
-import { genbankExtension } from '../../../packages/add-track-core/src/index.ts'
+import {
+  fileNameOf,
+  sequenceFormatOf,
+} from '../../../packages/add-track-core/src/index.ts'
 import {
   asRecord,
   commaList,
@@ -32,18 +35,11 @@ const ADAPTER_SEQUENCE_TYPE: Record<string, string> = {
   GenbankSequenceAdapter: 'genbank',
 }
 
-// extension -> --type, mirroring guessSequenceType in the same CLI source, so
+// the --type the CLI guesses from the file, off the same format table, so
 // --type is emitted only when the extension doesn't already imply the adapter
-const EXT_SEQUENCE_TYPE: [RegExp, string][] = [
-  [/\.(fa|fna|fasta|mfa)\.gz$/i, 'bgzipFasta'],
-  [/\.(fa|fna|fasta|mfa)$/i, 'indexedFasta'],
-  [/\.2bit$/i, 'twoBit'],
-  [/\.chrom\.sizes$/i, 'chromSizes'],
-  [genbankExtension, 'genbank'],
-]
-
 function inferredSequenceType(uri: string) {
-  return EXT_SEQUENCE_TYPE.find(([re]) => re.test(uri))?.[1]
+  const adapterType = sequenceFormatOf(fileNameOf(uri))?.adapterType
+  return adapterType && ADAPTER_SEQUENCE_TYPE[adapterType]
 }
 
 // `--refNameAliases <file>` writes a RefNameAliasAdapter over that file, so an

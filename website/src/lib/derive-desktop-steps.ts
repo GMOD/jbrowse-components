@@ -13,7 +13,10 @@
 // of its own in the GraphGenomeView plugin, and the tab walks that. Any other
 // track walks the default add-track form (DefaultAddTrackWorkflow.tsx) exactly
 // when the form has an input for every key the config carries.
-import { genbankExtension } from '../../../packages/add-track-core/src/index.ts'
+import {
+  fileNameOf,
+  sequenceFormatOf,
+} from '../../../packages/add-track-core/src/index.ts'
 import { addRelativeUris } from '../../../packages/core/src/util/addRelativeUris.ts'
 import { defaultConfigUrl } from './default-configs.ts'
 import { aliasesUri } from './derive-add-assembly.ts'
@@ -362,17 +365,13 @@ export function desktopTrackNodes(
 }
 
 // The index files the add-genome form asks for once it recognizes a format,
-// named the way the sequence guesser derives them (plugins/sequence). The form
-// does not derive them itself: it warns "This format needs its index file(s)"
-// and waits, so a reader pasting only the FASTA gets stuck where the config
-// shorthand and the CLI would both have filled them in.
-const SIDECAR_EXTENSIONS: [RegExp, string[]][] = [
-  [/\.(fa|fas|fna|fasta|mfa)\.b?gz$/i, ['.fai', '.gzi']],
-  [/\.(fa|fas|fna|fasta|mfa)$/i, ['.fai']],
-  [/\.2bit$/i, []],
-  [genbankExtension, []],
-  [/\.chrom\.sizes$/i, []],
-]
+// named the way the format table derives them. The form does not derive them
+// itself: it warns "This format needs its index file(s)" and waits, so a reader
+// pasting only the FASTA gets stuck where the config shorthand and the CLI
+// would both have filled them in.
+function sidecarSuffixes(file: string) {
+  return sequenceFormatOf(fileNameOf(file))?.sidecars.map(s => s.suffix)
+}
 
 // `cytobands` as the form writes it (a CytobandAdapter over one file), as the
 // uri shorthand or as a bare string; a custom adapter has no field and refuses the whole tab.
@@ -428,7 +427,7 @@ export function desktopAssemblyNodes(
     Object.keys(seqExtra).length === 0 &&
     Object.keys(adapterExtra).length === 0
   const sidecars = file
-    ? SIDECAR_EXTENSIONS.find(([re]) => re.test(file))?.[1]
+    ? sidecarSuffixes(file)
     : undefined
   const aliases = aliasesUri(refNameAliases)
   const cytobandFile = cytobandsUri(cytobands)

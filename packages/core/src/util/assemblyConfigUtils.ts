@@ -1,3 +1,5 @@
+import { sequenceFormatOf } from '@jbrowse/add-track-core'
+
 import { deepEqual } from './deepEqual.ts'
 import { getFileName } from './getFileName.ts'
 import { isLocalPathLocation, isUriLocation } from './types/data.ts'
@@ -410,40 +412,30 @@ export function partitionExtraLocations(form: FormState) {
   return { used, unused }
 }
 
-// The FASTA extensions the sequence plugin's adapter guessers accept, so the
-// add-genome pane places exactly the files that load everywhere else. Its own
-// table used to be `(fa|fasta|fna).gz`, case-sensitive, which silently refused
-// .fas, .mfa, .FA and .fa.bgz.
-const FASTA_EXT = /\.(fa|fasta|fas|fna|mfa)$/i
-const FASTA_GZ_EXT = /\.(fa|fasta|fas|fna|mfa)\.b?gz$/i
-const TWOBIT_EXT = /\.2bit$/i
-const GENBANK_EXT = /\.(gb|gbk|gbff)(\.gz)?$/i
-// the same pattern `jbrowse add-assembly` infers `--type chromSizes` from, so a
-// file that works there is recognized here
-const CHROM_SIZES_EXT = /\.chrom\.sizes$/i
-
-// Every pattern here anchors to the end of the name, which is why getFileName
+// The add-genome pane reads sequence files off the format table, so it places
+// exactly the files that `jbrowse add-assembly` and the track guessers accept.
+// Every table pattern anchors to the end of the name, which is why getFileName
 // drops a URI's query string — a presigned link's few hundred characters of
 // signature would otherwise be what these match against.
 export function getAssemblyNameFromFilename(filename: string) {
-  return filename
-    .replace(FASTA_GZ_EXT, '')
-    .replace(FASTA_EXT, '')
-    .replace(TWOBIT_EXT, '')
-    .replace(GENBANK_EXT, '')
-    .replace(CHROM_SIZES_EXT, '')
+  return sequenceFormatOf(filename)?.stem ?? filename
 }
 
-export function detectAdapterType(filename: string): AdapterType | undefined {
-  return FASTA_GZ_EXT.test(filename)
-    ? 'BgzipFastaAdapter'
-    : TWOBIT_EXT.test(filename)
-      ? 'TwoBitAdapter'
-      : GENBANK_EXT.test(filename)
-        ? 'GenbankSequenceAdapter'
-        : CHROM_SIZES_EXT.test(filename)
-          ? 'ChromSizesAdapter'
-          : undefined
+// A plain FASTA is left to the selection the form already has: whether it is
+// indexed, or indexed for the user, is the product's call
+export function detectAdapterType(filename: string) {
+  const adapterType = sequenceFormatOf(filename)?.adapterType
+  return adapterTypes.find(
+    t => t !== 'IndexedFastaAdapter' && t === adapterType,
+  )
+}
+
+const roleOfSequenceAdapter: Record<string, FileRole> = {
+  IndexedFastaAdapter: 'fasta',
+  BgzipFastaAdapter: 'fastaGz',
+  TwoBitAdapter: 'twoBit',
+  GenbankSequenceAdapter: 'genbank',
+  ChromSizesAdapter: 'chromSizes',
 }
 
 export type FileRole =
@@ -460,27 +452,19 @@ export type FileRole =
 // Classify a single filename into the assembly slot it belongs to, by
 // extension. Returns undefined for files we can't place. Order matters: index
 // sidecars (.fai/.gzi) are checked before the fasta patterns they share a stem
-// with, and the fasta patterns before the looser cytoband/alias name matches.
+// with, and the sequence formats before the looser cytoband/alias name matches.
 export function classifyFilename(filename: string): FileRole | undefined {
+  const adapterType = sequenceFormatOf(filename)?.adapterType
   return /\.fai$/i.test(filename)
     ? 'fai'
     : /\.gzi$/i.test(filename)
       ? 'gzi'
-      : TWOBIT_EXT.test(filename)
-        ? 'twoBit'
-        : GENBANK_EXT.test(filename)
-          ? 'genbank'
-          : FASTA_GZ_EXT.test(filename)
-            ? 'fastaGz'
-            : FASTA_EXT.test(filename)
-              ? 'fasta'
-              : /\.chrom\.sizes$/i.test(filename)
-                ? 'chromSizes'
-                : /cytoband/i.test(filename)
-                  ? 'cytobands'
-                  : /alias/i.test(filename)
-                    ? 'refNameAliases'
-                    : undefined
+      : ((adapterType && roleOfSequenceAdapter[adapterType]) ??
+        (/cytoband/i.test(filename)
+          ? 'cytobands'
+          : /alias/i.test(filename)
+            ? 'refNameAliases'
+            : undefined))
 }
 
 // Sort a dropped/pasted set of files into the assembly form fields, picking the
