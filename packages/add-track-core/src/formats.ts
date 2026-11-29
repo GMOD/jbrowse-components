@@ -311,10 +311,10 @@ export const formats: FormatEntry[] = [
     },
   },
   {
-    // the Pan-UKBB GWAS flat-file convention. `.bed.gz` is deliberately left to
-    // BedTabixAdapter — telling a GWAS BED from a generic one needs
-    // column-level sniffing, not an extension
-    regex: /\.txt\.gz$/i,
+    // GWAS summary statistics as a bgzipped text table. `.bed.gz` is
+    // deliberately left to BedTabixAdapter — telling a GWAS BED from a generic
+    // one needs column-level sniffing, not an extension
+    regex: /\.txt\.b?gz$/i,
     spec: {
       kind: 'indexed',
       adapterType: 'GWASAdapter',

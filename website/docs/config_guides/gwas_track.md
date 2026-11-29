@@ -40,8 +40,9 @@ tabix -p bed results.sorted.txt.gz
 ```
 
 `jbrowse sort-bed` is `sort -k1,1 -k2,2n` under `LC_ALL=C` with every `#` line
-kept on top. A `.txt.gz` auto-detects as `GWASAdapter` in the Add track dialog;
-another extension such as `.bed.gz` needs the adapter picked by hand.
+kept on top. A `.txt.gz` or `.txt.bgz` auto-detects as `GWASAdapter` in the Add
+track dialog; another extension such as `.bed.gz` needs the adapter picked by
+hand.
 
 A table with one 1-based position column in place of `chromStart` and
 `chromEnd`, as FinnGen writes, needs no conversion: index that column, here the

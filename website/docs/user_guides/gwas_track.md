@@ -134,8 +134,9 @@ first intron. Load `clumps.bed` through a
 Open the track selector, click **Add track**, and give the GWAS file, plus its
 tabix index unless it sits at `<file>.tbi`.
 
-- A `.txt.gz` opens as a GWAS track. For a `.bed.gz` or `.tsv.gz`, choose **GWAS
-  adapter** under **Adapter type**, which offers it below the field.
+- A `.txt.gz` or `.txt.bgz` opens as a GWAS track. For a `.bed.gz` or `.tsv.gz`,
+  choose **GWAS adapter** under **Adapter type**, which offers it below the
+  field.
 - _Score column_ and _Score transform_ name the column and how it maps onto
   -log₁₀(p) (the [`scoreColumn`](/docs/config/gwasadapter/#slot-scorecolumn) and
   [`scoreTransform`](/docs/config/gwasadapter/#slot-scoretransform) slots). The
