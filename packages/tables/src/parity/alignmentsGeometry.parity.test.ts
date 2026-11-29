@@ -2,6 +2,7 @@ import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import {
+  abgrAlpha,
   abgrToHex,
   cssColorToHex,
   normalizedRgbToHex,
@@ -15,7 +16,10 @@ import { makeTestPalette } from '../../../../plugins/alignments/src/LinearAlignm
 import { makePileupDataResult } from '../../../../plugins/alignments/src/RenderAlignmentDataRPC/pileupData.fixture.ts'
 import { connectorColumns } from '../../../../plugins/alignments/src/connectionTables.ts'
 import { arcColorSlot } from '../../../../plugins/alignments/src/features/arcs/arcColors.ts'
-import { junctionColor } from '../../../../plugins/alignments/src/features/junctions/bandFeed.ts'
+import {
+  junctionColor,
+  junctionOpacity,
+} from '../../../../plugins/alignments/src/features/junctions/bandFeed.ts'
 import { enumerateConnectorPairs } from '../../../../plugins/alignments/src/features/linkedReads/computeOverlay.ts'
 import {
   connectorArrowPx,
@@ -143,7 +147,8 @@ function readRows(
  * What the alignments display draws of its pileup's geometry in `window`,
  * read off the model as its renderers read it: each drawn read's section and
  * row, every connector the line pass and the connector mark draw, the
- * junctions the junctions band draws and their color, the arcs the read-connection band draws (those joining two regions
+ * junctions the junctions band draws and the color and alpha their arcs
+ * paint, the arcs the read-connection band draws (those joining two regions
  * by its overlay), and the color each mismatched base paints. The display
  * lays out the view's margin around a one-locus window too, which the window
  * does not show. A dip is the one the connector mark draws with the display
@@ -156,6 +161,20 @@ function modelGeometry(
   const sections = m.renderSections
   const labelOf = new Map(sections.map(s => [s.groupKey, s.label]))
   const palette = m.themed.colors
+  // a junction with a foot on no displayed region is fed to no mark
+  const paintedAlpha = new Map<string, number>(
+    [...m.themed.junctionFeedsByGroup].flatMap(([groupKey, byRegion]) =>
+      [...byRegion.values()].flatMap(feed =>
+        (['up', 'down'] as const).flatMap(side =>
+          feed[side === 'up' ? 'upHits' : 'downHits'].map((j, i) => {
+            const { color } = feed[side]
+            const c = typeof color === 'number' ? color : color![i]!
+            return [`${groupKey} ${j.key}`, abgrAlpha(c)] as const
+          }),
+        ),
+      ),
+    ),
+  )
   const rowPitch = m.featureHeight + m.featureSpacing
   const arrows = connectorArrowPx(m.featureHeight) > 0
   const { displayedRegions } = m.view
@@ -255,7 +274,7 @@ function modelGeometry(
       m.junctionSections.flatMap(sec =>
         sec.junctions.map(j => [
           `${labelOf.get(sec.groupKey)} ${j.refName}:${j.start}-${j.end}`,
-          abgrToHex(junctionColor(j, palette)),
+          `${abgrToHex(junctionColor(j, palette))} ${paintedAlpha.get(`${sec.groupKey} ${j.key}`) ?? Math.round(255 * junctionOpacity(j.count))}`,
         ]),
       ),
     ),
@@ -326,7 +345,7 @@ function exportGeometry(t: AlignmentTables) {
           ? [
               [
                 `${j.section[i]} ${j.refName[i]}:${start}-${j.end[i]}`,
-                j.color[i],
+                `${j.color[i]} ${Math.round(255 * j.opacity[i]!)}`,
               ],
             ]
           : [],

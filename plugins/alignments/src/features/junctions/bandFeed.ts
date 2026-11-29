@@ -1,4 +1,7 @@
-import { normalizedRgbToABGR } from '@jbrowse/core/util/colorBits'
+import {
+  normalizedRgbToABGR,
+  withAbgrAlpha,
+} from '@jbrowse/core/util/colorBits'
 import { linkFeet } from '@jbrowse/render-core/marks'
 
 import { arcCategoryColor } from '../../shaders/palettes.ts'
@@ -48,7 +51,10 @@ export function junctionArcHeightFraction(genomicSpan: number) {
 }
 
 /** The widest stroke the size scale passes through unclamped. */
-export const JUNCTION_MAX_STROKE_PX = 16
+export const JUNCTION_MAX_STROKE_PX = 6
+
+/** The opacity of a `JUNCTION_MAX_STROKE_PX` stroke. */
+export const JUNCTION_WIDEST_OPACITY = 0.55
 
 /**
  * A junction's stroke in CSS px: a thinner one can be neither seen nor hovered.
@@ -57,7 +63,23 @@ export const JUNCTION_MAX_STROKE_PX = 16
  * 2026-11-08).
  */
 export function junctionStrokeWidth(count: number) {
-  return Math.min(JUNCTION_MAX_STROKE_PX, Math.max(1, Math.log(count + 1)))
+  return Math.min(
+    JUNCTION_MAX_STROKE_PX,
+    Math.max(1, 1.25 * Math.log10(count + 1)),
+  )
+}
+
+/**
+ * A junction's opacity: 1 at a 1 px stroke, falling with the stroke's width to
+ * `JUNCTION_WIDEST_OPACITY`, so a light junction under a heavy one shows
+ * through it and a 1 px one is not faded (ADR-295).
+ */
+export function junctionOpacity(count: number) {
+  return (
+    1 -
+    ((1 - JUNCTION_WIDEST_OPACITY) * (junctionStrokeWidth(count) - 1)) /
+      (JUNCTION_MAX_STROKE_PX - 1)
+  )
 }
 
 class SideLanes {
@@ -126,7 +148,9 @@ export type JunctionColors = Pick<
 // A splice junction is tinted like the reads supporting it, and an unstranded
 // one takes the unpaired-read grey. A split junction takes its class's read-arc
 // color in every `readConnections` color field (`junctionsConfigSchema`), and
-// a gap deletion the deletion-type one.
+// a gap deletion the deletion-type one. Opaque: the arc's own opacity is the
+// feed's (`junctionOpacity`), so the legend, a count's mark and the tables
+// keep the hue.
 export function junctionColor(
   j: Pick<MergedJunction, 'strand' | 'kind'>,
   colors: JunctionColors,
@@ -201,7 +225,12 @@ export function buildJunctionsBandFeeds({
       side.x2Region.push(far)
       side.y.push(junctionArcHeightFraction(Math.abs(j.end - j.start)))
       side.size.push(junctionStrokeWidth(j.count))
-      side.color.push(junctionColor(j, colors))
+      side.color.push(
+        withAbgrAlpha(
+          junctionColor(j, colors),
+          Math.round(255 * junctionOpacity(j.count)),
+        ),
+      )
       side.feet.push(junctionFeet(j))
       side.hits.push(j)
     }

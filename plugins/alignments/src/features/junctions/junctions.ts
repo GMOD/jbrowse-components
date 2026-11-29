@@ -381,9 +381,9 @@ function byRefName(junctions: Iterable<MergedJunction>) {
 const NO_STRIP_KEYS: ReadonlySet<string> = new Set()
 
 // Which of these junctions the placement sends to the junctions strip, as a set
-// of `junctionKey`s. 'overlay' sends none (and allocates nothing — it is the
-// default), 'below' and 'above' send all, to the strip below coverage and the
-// one above it, 'auto' runs the greedy 2-coloring per chromosome. The set being
+// of `junctionKey`s. 'overlay' sends none (and allocates nothing), 'below' and
+// 'above' (the default) send all, to the strip below coverage and the one
+// above it, 'auto' runs the greedy 2-coloring per chromosome. The set being
 // non-empty is exactly "this lane needs the strip reserved".
 export function stripJunctionKeys(
   junctions: Iterable<MergedJunction>,

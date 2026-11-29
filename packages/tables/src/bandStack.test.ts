@@ -9,13 +9,23 @@ const spliced = (display: Record<string, unknown>) =>
 const paired = (display: Record<string, unknown>) =>
   engine.alignments({ ...PAIRED_INVERSION, display })
 
-test('by default the junctions draw over coverage and the read connections below it', async () => {
+test('by default the junctions draw in a 60 px strip above coverage and the read connections below it', async () => {
   const t = await paired({ readConnections: { show: true, height: 30 } })
   expect(t.bandStack).toEqual({
-    key: ['coverage', 'readConnections', 'junctions'],
-    heightPx: [t.coverageScale.heightPx, 30, 0],
+    key: ['junctions', 'coverage', 'readConnections'],
+    heightPx: [0, t.coverageScale.heightPx, 30],
   })
   const { junctions, bandStack } = await spliced({})
+  expect(junctions.band.length).toBeGreaterThan(0)
+  expect(new Set(junctions.band)).toEqual(new Set(['junctions']))
+  expect(bandStack.key[0]).toBe('junctions')
+  expect(bandStack.heightPx[0]).toBe(60)
+})
+
+test('junctions over coverage reserve no px of their own', async () => {
+  const { junctions, bandStack } = await spliced({
+    junctions: { placement: 'overlay' },
+  })
   expect(junctions.band.length).toBeGreaterThan(0)
   expect(new Set(junctions.band)).toEqual(new Set(['coverage']))
   expect(bandStack.heightPx[bandStack.key.indexOf('junctions')]).toBe(0)
@@ -26,8 +36,8 @@ test('a read connections strip above coverage is listed before it, at its height
     readConnections: { show: true, placement: 'above', height: 30 },
   })
   expect(t.bandStack).toEqual({
-    key: ['readConnections', 'coverage', 'junctions'],
-    heightPx: [30, t.coverageScale.heightPx, 0],
+    key: ['readConnections', 'junctions', 'coverage'],
+    heightPx: [30, 0, t.coverageScale.heightPx],
   })
   expect(t.arcScale).toMatchObject({ band: 'arcs', reverse: false })
 })
@@ -37,8 +47,8 @@ test('read connections over coverage reserve no px of their own', async () => {
     readConnections: { show: true, placement: 'overlay', height: 30 },
   })
   expect(t.bandStack).toEqual({
-    key: ['coverage', 'readConnections', 'junctions'],
-    heightPx: [t.coverageScale.heightPx, 0, 0],
+    key: ['junctions', 'coverage', 'readConnections'],
+    heightPx: [0, t.coverageScale.heightPx, 0],
   })
   expect(t.arcScale).toMatchObject({ band: 'coverage' })
 })
@@ -71,10 +81,19 @@ test('with both strips above coverage the read connections lead', async () => {
   expect(bandStack.key).toEqual(['readConnections', 'junctions', 'coverage'])
 })
 
+test('with coverage hidden the junctions keep their strip above', async () => {
+  const { junctions, bandStack } = await spliced({ coverage: { show: false } })
+  expect(new Set(junctions.band)).toEqual(new Set(['junctions']))
+  expect(bandStack).toEqual({
+    key: ['junctions', 'coverage', 'readConnections'],
+    heightPx: [60, 0, 0],
+  })
+})
+
 test('with coverage hidden an overlaid junction draws in the strip', async () => {
   const { junctions, bandStack } = await spliced({
     coverage: { show: false },
-    junctions: { height: 50 },
+    junctions: { placement: 'overlay', height: 50 },
   })
   expect(new Set(junctions.band)).toEqual(new Set(['junctions']))
   expect(bandStack).toEqual({

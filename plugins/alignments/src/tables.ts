@@ -72,6 +72,7 @@ import {
 import {
   junctionColor,
   junctionArcHeightFraction,
+  junctionOpacity,
   junctionStrokeWidth,
 } from './features/junctions/bandFeed.ts'
 import { visibleRegionJunctions } from './features/junctions/computeOverlay.ts'
@@ -615,7 +616,8 @@ function interbase(d: WorkerPileupData, paint: MarkColors) {
  * read, with `shown` false where the display's `junction` filter fields hide it; a
  * junction whose motif was never read counts as canonical, as the display
  * counts it. `arcHeight` is the apex as a fraction
- * of the band and `strokeWidth` the stroke in px, the junctions marks' own.
+ * of the band, `strokeWidth` the stroke in px and `opacity` the alpha it paints
+ * `color` at, the junctions marks' own.
  * `band` is the band its arc draws in (`junctionBandOf`).
  * A junction the reads of several regions show is merged once, as the
  * junctions band merges it, and `startRegion` and `endRegion` name the region
@@ -643,6 +645,7 @@ export function junctionColumns(
       junctionArcHeightFraction(Math.abs(j.end - j.start)),
     ),
     strokeWidth: merged.map(j => junctionStrokeWidth(j.count)),
+    opacity: merged.map(j => junctionOpacity(j.count)),
     band: merged.map(j => bandOf(j)),
     refName: merged.map(j => j.refName),
     startRegion: merged.map(j => footRegion(regionInfos, j.refName, j.start)),

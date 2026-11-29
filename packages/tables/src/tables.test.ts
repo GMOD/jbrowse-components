@@ -1473,7 +1473,7 @@ test('a modifications layer mutes every base, and the base key goes empty', asyn
   expect(plain.baseLegend.label.length).toBeGreaterThan(0)
 })
 
-test('a junction says whether the display shows it, its arc height and its stroke', async () => {
+test('a junction says whether the display shows it, its arc height, its stroke and its opacity', async () => {
   const all = await engine.alignments(SPLICED)
   const { count } = all.junctions
   expect(all.junctions.shown.every(Boolean)).toBe(true)
@@ -1503,7 +1503,11 @@ test('a junction says whether the display shows it, its arc height and its strok
       12,
     )
     expect(all.junctions.strokeWidth[i]).toBeCloseTo(
-      Math.min(16, Math.max(1, Math.log(count[i]! + 1))),
+      Math.min(6, Math.max(1, 1.25 * Math.log10(count[i]! + 1))),
+      12,
+    )
+    expect(all.junctions.opacity[i]).toBeCloseTo(
+      1 - (0.45 * (all.junctions.strokeWidth[i]! - 1)) / 5,
       12,
     )
   })

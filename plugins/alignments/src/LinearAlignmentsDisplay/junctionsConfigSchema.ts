@@ -8,9 +8,11 @@ import { junctionLabelsConfigSchema } from './junctionLabelsConfigSchema.ts'
  * #config Junctions
  * #category display
  * The alignments display's `junctions` setting, the band the track menu calls
- * Aggregate arcs: one arc per junction, standing for every read with it, over
- * the coverage band or in a strip above or below it, and in a strip of their
- * own while `coverage.show` is off. The band counts each splice junction from the
+ * Aggregate arcs: one arc per junction, standing for every read with it, in a
+ * strip above the coverage band by default, or over it or in a strip below it,
+ * and in a strip of their own while `coverage.show` is off. An arc's stroke
+ * widens with its read count, 1 to 6 px, and a wider one is more see-through,
+ * so a light junction under a heavy one still shows. The band counts each splice junction from the
  * reads' N gaps, each deletion of 50 bp or more the reads carry as a D inside
  * one record (secondary alignments left out), and each same-reference join of
  * a split read's segments by its class (`junction.class`: `deletion`,
@@ -52,7 +54,7 @@ export const junctionsConfigSchema = ConfigurationSchema(
      */
     height: {
       type: 'number',
-      defaultValue: 40,
+      defaultValue: 60,
       description:
         'height in pixels of the strip the arcs draw in above or below the coverage band',
     },
@@ -62,9 +64,9 @@ export const junctionsConfigSchema = ConfigurationSchema(
     placement: {
       type: 'stringEnum',
       model: types.enumeration('JunctionsPlacement', [...JUNCTIONS_PLACEMENTS]),
-      defaultValue: 'overlay',
+      defaultValue: 'above',
       description:
-        'where the arcs sit against the coverage band: overlay on its histogram, above in a strip of their own over it, below in a strip under it, or auto, which sends a junction below where it would cross another. With coverage hidden there is nothing to overlay: overlay and auto draw every arc hanging in the strip below, and above keeps its strip, arcs rising',
+        'where the arcs sit against the coverage band: above in a strip of their own over it (the default), overlay on its histogram, below in a strip under it, or auto, which sends a junction below where it would cross another. With coverage hidden there is nothing to overlay: overlay and auto draw every arc hanging in the strip below, and above keeps its strip, arcs rising',
     },
     /**
      * #slot labels

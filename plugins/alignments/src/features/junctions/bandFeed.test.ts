@@ -1,9 +1,20 @@
-import { normalizedRgbToABGR } from '@jbrowse/core/util/colorBits'
+import {
+  abgrAlpha,
+  normalizedRgbToABGR,
+  withAbgrAlpha,
+} from '@jbrowse/core/util/colorBits'
 import { linkFeet } from '@jbrowse/render-core/marks'
 
 import { makeTestPalette } from '../../LinearAlignmentsDisplay/testUtils.ts'
 import { arcCategoryColor } from '../../shaders/palettes.ts'
-import { buildJunctionsBandFeeds } from './bandFeed.ts'
+import {
+  JUNCTION_MAX_STROKE_PX,
+  JUNCTION_WIDEST_OPACITY,
+  buildJunctionsBandFeeds,
+  junctionColor,
+  junctionOpacity,
+  junctionStrokeWidth,
+} from './bandFeed.ts'
 import { splitClassOf } from './junctionClass.ts'
 import { junctionKey } from './junctions.ts'
 
@@ -84,4 +95,35 @@ test('a split junction draws the feet its class names, a splice junction and a g
     linkFeet(1, 1),
     0,
   ])
+})
+
+test('a stroke runs 1 to 6 px on a log10 scale of the read count', () => {
+  expect(junctionStrokeWidth(1)).toBe(1)
+  expect(junctionStrokeWidth(57)).toBeCloseTo(1.25 * Math.log10(58), 12)
+  expect(junctionStrokeWidth(16_944)).toBeCloseTo(5.29, 2)
+  expect(junctionStrokeWidth(1_000_000)).toBe(JUNCTION_MAX_STROKE_PX)
+  expect(JUNCTION_MAX_STROKE_PX).toBe(6)
+})
+
+test('a 1 px arc paints opaque and the widest at the floor opacity, the color its hue', () => {
+  const colors = makeTestPalette({ colorRevStrand: [0, 0, 1] })
+  const feeds = buildJunctionsBandFeeds({
+    junctions: [
+      { ...junction(100, 500), count: 1 },
+      { ...junction(200, 900), count: 1_000_000 },
+    ],
+    downJunctionKeys: new Set(),
+    displayed: [
+      { refName: 'chr1', start: 0, end: 10_000, displayedRegionIndex: 0 },
+    ],
+    colors,
+  })
+  const [thin, widest] = feeds.get(0)!.up.color as Uint32Array
+  const hue = normalizedRgbToABGR(...colors.colorRevStrand)
+  expect(junctionOpacity(1)).toBe(1)
+  expect(junctionOpacity(1_000_000)).toBeCloseTo(JUNCTION_WIDEST_OPACITY, 12)
+  expect(JUNCTION_WIDEST_OPACITY).toBe(0.55)
+  expect(thin).toBe(hue)
+  expect(widest).toBe(withAbgrAlpha(hue, Math.round(255 * 0.55)))
+  expect(abgrAlpha(junctionColor(junction(200, 900), colors))).toBe(255)
 })
