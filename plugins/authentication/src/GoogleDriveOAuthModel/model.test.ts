@@ -64,3 +64,19 @@ test('an expired token is dropped rather than left cached', async () => {
   await Promise.resolve()
   expect(opened).toHaveLength(1)
 })
+
+// The range cache reads a 416 as the end of the file, which a bgzf reader's
+// over-read of the last block relies on; thrown here, it never saw one
+test('a read past the end of the file comes back empty', async () => {
+  makeAccount().storeToken('good-token')
+  fetchMock.mockResolvedValue(new Response('', { status: 416 }))
+
+  const bytes = await makeAccount()
+    .openLocation({
+      locationType: 'UriLocation',
+      uri: 'https://drive.google.com/file/d/pastEndOfFile0123456789abcdef/view',
+    })
+    .read(100, 5000)
+
+  expect(bytes).toHaveLength(0)
+})

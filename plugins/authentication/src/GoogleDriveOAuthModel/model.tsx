@@ -120,7 +120,7 @@ export default function stateModelFactory(
               self.addAuthHeaderToInit({ ...init, method: 'GET' }, authToken),
             ),
           )
-          if (!response.ok) {
+          if (!response.ok && response.status !== 416) {
             throw new Error(
               await getDescriptiveErrorMessage(
                 response,

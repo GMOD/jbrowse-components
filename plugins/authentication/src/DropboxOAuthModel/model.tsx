@@ -117,7 +117,7 @@ const stateModelFactory = (
               newInit,
             )
           })
-          if (!response.ok) {
+          if (!response.ok && response.status !== 416) {
             throw new Error(await getDescriptiveErrorMessage(response))
           }
           return response
