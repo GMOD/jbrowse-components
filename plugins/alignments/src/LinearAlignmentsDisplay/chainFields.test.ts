@@ -7,6 +7,7 @@ import {
   SAM_FLAG_SECONDARY,
   SAM_FLAG_SUPPLEMENTARY,
 } from '@jbrowse/cigar-utils'
+import { adapterRefNameText } from '@jbrowse/core/util'
 
 import { baseWorkerPileupData } from '../RenderAlignmentDataRPC/pileupData.fixture.ts'
 import {
@@ -593,7 +594,7 @@ describe('the inversion class of a split mate', () => {
   function onChr1(...regions: WorkerPileupData[]) {
     const lane = attachChainFields(
       ungrouped(...regions),
-      () => name => name === 'chr1',
+      () => name => adapterRefNameText(name) === 'chr1',
     ).get('')!
     return regions.map((_, i) => lane.get(i)!)
   }
