@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "A secondary alignment (flag 0x100) stays drawn and counted, and the pileup marks it: a pale blue-grey tint under the plain fill and rows below every primary and supplementary read. The coverage bar is unchanged and its tooltip names the secondary share. No setting; a file with none draws as before. A cap and line in the coverage band were built and left off main for their size"
+summary: "A secondary alignment (flag 0x100) stays drawn and counted, and the pileup marks it: a pale blue-grey tint under the plain fill and rows below every primary and supplementary read. The coverage tooltip names the secondary share. No setting"
 ---
 
 # ADR-291: A secondary alignment draws as one
