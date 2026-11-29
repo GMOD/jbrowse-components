@@ -61,7 +61,8 @@ between two rows of one stacked molecule is an elbow.
   cross-region merge (`foldableChains`, a strand mask per chain index in a
   `Uint8Array`, reading no names). That leaves out every unsplit pair and
   every split read on one strand, and a molecule no region shows on both
-  strands keeps one row though two of its pieces overlap off screen.
+  strands with a supplementary keeps one row though two of its pieces overlap
+  off screen.
 - **The block.** A stacked molecule reserves its two rows over its whole extent
   (`placeChainBlock`), with no blank row under it, so no other molecule
   interleaves between its rows and its connectors stay inside it.
