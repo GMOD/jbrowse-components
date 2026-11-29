@@ -1,6 +1,6 @@
 ---
 name: a-counted-arc-per-cluster-of-discordant-pairs
-description: The Aggregate arcs band counts split reads and never pairs, so a short-read deletion's default view hides most of its support. A spike draws one "N pairs" arc per cluster; a fixed floor of 3 pairs gives 21 arcs per ordinary 60 kb window on one 294x sample, so it waits on a depth-relative floor measured in the display.
+description: The Aggregate arcs band never counts pairs, so a short-read deletion hides most of its support. A spike draws an "N pairs" arc per cluster, but a fixed three-pair floor is noise on one deep sample; it waits on a depth-relative floor.
 ---
 
 # A counted arc per cluster of discordant pairs
