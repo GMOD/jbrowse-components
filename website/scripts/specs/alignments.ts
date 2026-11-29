@@ -317,8 +317,9 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
           { type: 'waitForText', text: 'Show soft clipping', hidden: true },
           { type: 'waitForText', text: 'Show', hidden: true },
           // the focused track menu icon keeps its tooltip up until a click
-          // elsewhere blurs it
-          { type: 'click', selector: 'body' },
+          // elsewhere blurs it; the wordmark, since a click on the page's
+          // center selects a read and opens its details
+          { type: 'click', selector: PARK_CURSOR.selector },
           PARK_CURSOR,
           // the waits above see only the menu closing, not the pileup refetch
           { type: 'waitForAppSettled' },
