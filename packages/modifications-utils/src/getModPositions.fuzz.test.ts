@@ -57,7 +57,8 @@ function reference(mm: string, fseq: string, fstrand: number): RefMod[] {
     // Every index this group's base occupies, in visit order. Reverse reads are
     // visited from the back and match the complement, which is what the shipped
     // walk does by reading fseq backwards rather than reverse-complementing it.
-    const target = isRev ? (COMPLEMENT[base] ?? base) : base
+    const readBase = base === 'U' ? 'T' : base
+    const target = isRev ? (COMPLEMENT[readBase] ?? readBase) : readBase
     const isN = base === 'N'
     const hits: number[] = []
     for (let k = 0; k < len; k++) {
