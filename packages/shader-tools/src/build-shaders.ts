@@ -846,14 +846,9 @@ async function compileOne(ctx: FileContext, file: ShaderFile) {
 
     // Fail here, before writing, if slangc's `@location` assignment disagrees
     // with the tight-packed layout the generated packers assume.
-    const instance = instanceAttrsFor(reflection)
-    if (instance) {
-      assertVertexInputsMatch(
-        ctx.slangRel,
-        instance.attrs,
-        { wgsl, glslVertex },
-        instance.source === 'attributes',
-      )
+    const instanceAttrs = instanceAttrsFor(reflection)
+    if (instanceAttrs) {
+      assertVertexInputsMatch(ctx.slangRel, instanceAttrs, { wgsl, glslVertex })
     }
 
     // And the same for the other struct the TS side writes through. Reflection

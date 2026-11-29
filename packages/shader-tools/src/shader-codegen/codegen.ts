@@ -23,7 +23,7 @@ import {
   assertModeledStruct,
   findConstantBuffer,
   findEntryPoint,
-  findInstanceStruct,
+  findVertexAttributeStruct,
 } from './reflection.ts'
 
 import type {
@@ -206,61 +206,10 @@ export interface InstanceAttr {
   type: SlangType
 }
 
-/**
- * Refuse a storage-buffer instance struct whose tight layout is not the one the
- * GPU would read.
- *
- * Tight packing is right for a VERTEX ATTRIBUTE — both backends require only
- * 4-byte alignment there, and a `float3` at offset 4 is legal. It is not the
- * rule for a struct in a storage buffer: std430 (and WGSL's default layout,
- * which agrees) aligns a vec2 to 8 and a vec3/vec4 to 16, and rounds the struct
- * stride up to its largest member's alignment. `float2 a; float b; float2 c;`
- * packs c at 12 here and the GPU reads it at 16.
- *
- * This matters because it is the one shape nothing else catches.
- * `assertVertexInputsMatch` is what keeps the tight model honest for the
- * attributes case, and it can say nothing here by construction: a
- * storage-buffer shader declares no vertex inputs, so there is nothing to
- * compare against and finding nothing is the correct answer. Every field would
- * simply be packed to an offset the shader does not read — silently, on both
- * backends.
- *
- * No shader in the tree instances through a storage buffer today (they all use
- * `StructuredBuffer<uint>`/`<float>`, whose scalar element `findInstanceStruct`
- * declines). So this refuses rather than implementing std430 offsets: an
- * untested layout emitter for a case with no consumer is a worse answer than a
- * build error that names the rule for whoever writes the first one.
- */
-function assertTightLayoutIsReadable(
-  structName: string,
-  attrs: readonly InstanceAttr[],
-) {
-  for (const a of attrs) {
-    const align =
-      a.type.kind === 'scalar' ? 4 : a.type.elementCount === 2 ? 8 : 16
-    if (a.offsetBytes % align !== 0) {
-      throw new Error(
-        `instance struct '${structName}' comes from a StructuredBuffer, where ` +
-          `std430 aligns field '${a.name}' to ${align} bytes — but the ` +
-          `codegen packs it tight, at offset ${a.offsetBytes}. Reorder the ` +
-          `struct so each vector field lands on its own alignment (widest ` +
-          `first is always safe), or pad it explicitly. Vertex-attribute ` +
-          `instancing is unaffected: 4-byte alignment is all either backend ` +
-          `asks there.`,
-      )
-    }
-  }
-}
-
-// `source` is required rather than defaulted, so a new call site has to say
-// which layout rule applies instead of inheriting the laxer one by omission.
-function instanceAttrs(
-  vs: StructType,
-  source: 'attributes' | 'buffer',
-): InstanceAttr[] {
+function instanceAttrs(vs: StructType): InstanceAttr[] {
   assertModeledStruct('instance struct', vs)
   let cursor = 0
-  const attrs = vs.fields.map(f => {
+  return vs.fields.map(f => {
     // A vertex attribute can't be an array — there is no `@location` form for
     // one, and the tight-packed stride below has no answer for std140's element
     // padding. Refuse rather than pack something neither backend would read.
@@ -281,20 +230,13 @@ function instanceAttrs(
     cursor += sizeOf(type)
     return entry
   })
-  if (source === 'buffer') {
-    assertTightLayoutIsReadable(vs.name, attrs)
-  }
-  return attrs
 }
 // The instance layout for a whole reflection, or undefined for a shader with no
-// instance struct (compute kernels). The driver's build-time cross-check reads
-// the same list `emitInterface` emits from, and the tag tells it whether the
-// shader is supposed to declare vertex inputs at all.
+// vertex attribute struct (compute kernels). The driver's build-time
+// cross-check reads the same list `emitInterface` emits from.
 export function instanceAttrsFor(reflection: Reflection) {
-  const vs = findInstanceStruct(reflection)
-  return vs
-    ? { attrs: instanceAttrs(vs.struct, vs.source), source: vs.source }
-    : undefined
+  const vs = findVertexAttributeStruct(reflection)
+  return vs ? instanceAttrs(vs.struct) : undefined
 }
 // The uniform block's reflected layout, in the shape `assertUniformLayoutMatches`
 // checks the emitted shaders against. Built from the same `binding.offset` /
@@ -881,7 +823,8 @@ export function emitInterface(inputs: CodegenInputs) {
 
   // Import only the HAL types the emitted module actually references. A compute
   // shader has no instance attributes and no textures, so it imports neither.
-  const vs = findInstanceStruct(reflection)
+  const vs = findVertexAttributeStruct(reflection)
+  const vertexStage = findEntryPoint(reflection, 'vertex')
   const halImports = vs ? ['VertexAttributeLayout'] : []
   if (bindings.length > 0) {
     halImports.push('ShaderBinding')
@@ -906,7 +849,7 @@ export function emitInterface(inputs: CodegenInputs) {
   // A render shader is additionally held to a shape the HALs actually bind —
   // the empty table included, since every draw binds the uniform ring — and a
   // compute shader is not, because its driver derives the layout from this.
-  if (findEntryPoint(reflection, 'vertex')) {
+  if (vertexStage) {
     assertRenderBindingShape(`${baseName}.slang`, bindings)
   }
   if (bindings.length > 0) {
@@ -937,8 +880,7 @@ export function emitInterface(inputs: CodegenInputs) {
     throw new Error(
       `${baseName}.slang declares //! instance-writer but reflects no instance ` +
         `struct, so there is no layout to append to. The directive belongs on a ` +
-        `shader whose vertex inputs (or StructuredBuffer element) are the record ` +
-        `an encoder packs.`,
+        `shader whose vertex inputs are the record an encoder packs.`,
     )
   }
   const stageDirective =
@@ -949,7 +891,7 @@ export function emitInterface(inputs: CodegenInputs) {
         : coverage !== undefined
           ? 'coverage'
           : undefined
-  if (stageDirective !== undefined && !vs) {
+  if (stageDirective !== undefined && !vertexStage) {
     throw new Error(
       `${baseName}.slang declares //! ${stageDirective} but has no vertex ` +
         `stage. Each describes how a draw rasterizes, and a compute kernel is ` +
@@ -1138,7 +1080,7 @@ export function emitInterface(inputs: CodegenInputs) {
   }
 
   if (vs) {
-    const attrs = instanceAttrs(vs.struct, vs.source)
+    const attrs = instanceAttrs(vs.struct)
     assertNoReservedInstanceNames(baseName, attrs)
 
     lines.push(
@@ -1234,11 +1176,11 @@ export function emitLayoutOnly(
   inputs: Pick<CodegenInputs, 'baseName' | 'reflection' | 'instanceWriter'>,
 ) {
   const { baseName, reflection, instanceWriter } = inputs
-  const vs = findInstanceStruct(reflection)
+  const vs = findVertexAttributeStruct(reflection)
   if (!vs) {
     return header(baseName).join('\n')
   }
-  const attrs = instanceAttrs(vs.struct, vs.source)
+  const attrs = instanceAttrs(vs.struct)
   assertNoReservedInstanceNames(baseName, attrs)
   return [
     ...header(baseName),

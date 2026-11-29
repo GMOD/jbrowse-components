@@ -117,19 +117,14 @@ function compare(
 }
 
 // Every check here is over what the parse FOUND, so a parse that finds nothing
-// passes. That is the right answer for a shader whose instances come from a
-// storage buffer (and for a compute kernel, which gets here with no attrs at
-// all): there are no vertex inputs to declare. It is the wrong answer — a guard
-// that silently stopped guarding — for a shader whose instance struct IS the
-// vertex entry point's parameter, which is what `expectDeclared` says. slangc
-// can drop an input the shader body never reads, but not all of them: something
-// has to be read for the struct to exist.
+// would pass: a guard that silently stopped guarding. slangc can drop an input
+// the shader body never reads, but not all of them: something has to be read
+// for the struct to exist.
 function assertParsedSomething(
   what: string,
-  expectDeclared: boolean,
   declared: readonly DeclaredInput[] | undefined,
 ) {
-  if (expectDeclared && !declared?.length) {
+  if (!declared?.length) {
     throw new Error(
       `${what}: the reflected instance struct is this shader's vertex input, ` +
         `but no vertex input declarations were found in the emitted source. ` +
@@ -140,25 +135,23 @@ function assertParsedSomething(
   }
 }
 
-// Throws if the emitted shaders disagree with `attrs`. `expectDeclared` is true
-// when the instance struct is the vertex entry point's own parameter; false for
-// storage-buffer instancing, where no vertex inputs are declared at all.
+// Throws if the emitted shaders disagree with `attrs`, the vertex entry point's
+// own instance struct.
 export function assertVertexInputsMatch(
   label: string,
   attrs: InstanceAttr[],
   shaders: { wgsl?: string; glslVertex?: string },
-  expectDeclared: boolean,
 ) {
   if (shaders.wgsl !== undefined) {
     const declared = parseWgslInputs(shaders.wgsl)
-    assertParsedSomething(`${label} (WGSL)`, expectDeclared, declared)
+    assertParsedSomething(`${label} (WGSL)`, declared)
     if (declared) {
       compare(`${label} (WGSL)`, attrs, declared, wgslTypeOf)
     }
   }
   if (shaders.glslVertex !== undefined) {
     const declared = parseGlslInputs(shaders.glslVertex)
-    assertParsedSomething(`${label} (GLSL)`, expectDeclared, declared)
+    assertParsedSomething(`${label} (GLSL)`, declared)
     compare(`${label} (GLSL)`, attrs, declared, glslTypeOf)
   }
 }

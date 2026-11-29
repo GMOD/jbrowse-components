@@ -77,29 +77,33 @@ const uniformParam = {
   },
 }
 
-// Instance struct exercising a float vec2 + a uint scalar + an int scalar so
-// the packer must pick f32 / u32 / i32 views per field.
-const instanceParam = {
-  name: 'instances',
-  binding: { kind: 'descriptorTableSlot', index: 0 },
-  type: {
-    kind: 'resource',
-    baseShape: 'structuredBuffer',
-    resultType: {
-      kind: 'struct',
-      name: 'Inst',
-      fields: [
-        { name: 'pos', type: vector(2, 'float32') },
-        { name: 'id', type: scalar('uint32') },
-        { name: 'kind', type: scalar('int32') },
-      ],
-    },
-  },
+function vertexStageOf(fields: { name: string; type: unknown }[]) {
+  return {
+    name: 'vsMain',
+    stage: 'vertex',
+    bindings: [
+      {
+        name: 'u',
+        binding: { kind: 'descriptorTableSlot', index: 1, used: 1 },
+      },
+    ],
+    parameters: [
+      { name: 'inst', type: { kind: 'struct', name: 'Inst', fields } },
+    ],
+  }
 }
 
+// Instance struct exercising a float vec2 + a uint scalar + an int scalar so
+// the packer must pick f32 / u32 / i32 views per field.
 const reflection = {
-  parameters: [uniformParam, instanceParam],
-  entryPoints: [],
+  parameters: [uniformParam],
+  entryPoints: [
+    vertexStageOf([
+      { name: 'pos', type: vector(2, 'float32') },
+      { name: 'id', type: scalar('uint32') },
+      { name: 'kind', type: scalar('int32') },
+    ]),
+  ],
 } as Reflection
 
 describe('emitInterface uniforms', () => {
@@ -277,8 +281,7 @@ describe('emitInterface instances', () => {
 })
 
 // A compute kernel binds StructuredBuffer<uint>, whose resultType reflects as a
-// bare scalar — no fields to pack, unlike a vertex shader's
-// StructuredBuffer<Inst>. Synthetic: no in-tree shader has this shape since
+// bare scalar — no fields to pack. Synthetic: no in-tree shader has this shape since
 // the LD compute kernels went, and the emitter path still needs covering.
 const computeReflection = {
   parameters: [
@@ -454,25 +457,13 @@ describe('emitInterface InstanceWriter', () => {
   // parameters one name and the second would silently win for both lanes.
   test('refuses two push parameters that would share a name', () => {
     const collide = {
-      parameters: [
-        {
-          name: 'instances',
-          binding: { kind: 'descriptorTableSlot' as const, index: 0 },
-          type: {
-            kind: 'resource' as const,
-            baseShape: 'structuredBuffer',
-            resultType: {
-              kind: 'struct' as const,
-              name: 'Inst',
-              fields: [
-                { name: 'position', type: vector(2, 'float32') },
-                { name: 'position0', type: scalar('float32') },
-              ],
-            },
-          },
-        },
+      parameters: [uniformParam],
+      entryPoints: [
+        vertexStageOf([
+          { name: 'position', type: vector(2, 'float32') },
+          { name: 'position0', type: scalar('float32') },
+        ]),
       ],
-      entryPoints: [],
     } as Reflection
     expect(() =>
       emitInterface({
@@ -510,6 +501,20 @@ describe('emitInterface pipeline state', () => {
       topology: 'triangle-strip',
     })
     expect(out).toContain(`export const TOPOLOGY = 'triangle-strip' as const`)
+  })
+
+  test('takes a topology on a vertex stage that reads no instance struct', () => {
+    const vertexIdOnly = {
+      parameters: [uniformParam],
+      entryPoints: [{ ...vertexStageOf([]), parameters: [] }],
+    } as Reflection
+    const out = emitInterface({
+      baseName: 'test',
+      reflection: vertexIdOnly,
+      topology: 'triangle-strip',
+    })
+    expect(out).toContain(`export const TOPOLOGY = 'triangle-strip' as const`)
+    expect(out).not.toContain('VERTEX_ATTRIBUTES')
   })
 
   // The mode names what the fragment stage produces; the factor pair is the
@@ -550,23 +555,13 @@ describe('emitInterface pipeline state', () => {
 // `o[i]` on a number is undefined, and the arrays are typed.
 test('refuses an instance field that would shadow a packInstances binding', () => {
   const shadowing = {
-    parameters: [
-      {
-        ...instanceParam,
-        type: {
-          ...instanceParam.type,
-          resultType: {
-            kind: 'struct',
-            name: 'Inst',
-            fields: [
-              { name: 'pos', type: vector(2, 'float32') },
-              { name: 'o', type: scalar('uint32') },
-            ],
-          },
-        },
-      },
+    parameters: [uniformParam],
+    entryPoints: [
+      vertexStageOf([
+        { name: 'pos', type: vector(2, 'float32') },
+        { name: 'o', type: scalar('uint32') },
+      ]),
     ],
-    entryPoints: [],
   } as Reflection
   expect(() =>
     emitInterface({ baseName: 'test', reflection: shadowing }),
@@ -812,88 +807,6 @@ test('refuses a uniform array of scalars, naming the fix', () => {
   expect(() =>
     emitInterface({ baseName: 'test', reflection: scalarArray }),
   ).toThrow(/'palette' is an array of uint32.*Declare it as float4\[3\]/s)
-})
-
-// Tight packing is the rule for a vertex attribute and not for a struct in a
-// storage buffer, where std430 aligns a vec2 to 8 and a vec3/vec4 to 16. This
-// is the one layout nothing else can check: `assertVertexInputsMatch` keeps the
-// tight model honest by comparing it against the shader's declared vertex
-// inputs, and a storage-buffer shader declares none.
-describe('storage-buffer instancing', () => {
-  const bufferOf = (fields: { name: string; type: unknown }[]) =>
-    ({
-      parameters: [
-        {
-          name: 'instances',
-          binding: { kind: 'descriptorTableSlot' as const, index: 0 },
-          type: {
-            kind: 'resource' as const,
-            baseShape: 'structuredBuffer',
-            resultType: { kind: 'struct' as const, name: 'Inst', fields },
-          },
-        },
-      ],
-      entryPoints: [],
-    }) as Reflection
-
-  test('refuses a field the tight cursor lands on the wrong alignment for', () => {
-    const reflection = bufferOf([
-      { name: 'a', type: vector(2, 'float32') },
-      { name: 'b', type: scalar('float32') },
-      // Tight puts this at 12; std430 puts it at 16.
-      { name: 'c', type: vector(2, 'float32') },
-    ])
-    expect(() => emitInterface({ baseName: 'test', reflection })).toThrow(
-      /'c' to 8 bytes.*offset 12/s,
-    )
-    // The layout-only artifact writes the same offsets, so it must refuse too.
-    expect(() => emitLayoutOnly({ baseName: 'test', reflection })).toThrow(
-      /std430/,
-    )
-  })
-
-  test('accepts a struct whose tight layout already satisfies std430', () => {
-    const reflection = bufferOf([
-      { name: 'pos', type: vector(4, 'float32') },
-      { name: 'uv', type: vector(2, 'float32') },
-      { name: 'flags', type: scalar('uint32') },
-    ])
-    expect(emitLayoutOnly({ baseName: 'test', reflection })).toContain('uv: 4,')
-  })
-
-  test('a vertex-attribute struct with the same fields is fine', () => {
-    // 4-byte alignment is all either backend asks of an attribute, so the
-    // refusal above must not reach the case every shader in the tree uses.
-    const reflection = {
-      parameters: [],
-      entryPoints: [
-        {
-          name: 'vsMain',
-          stage: 'vertex' as const,
-          bindings: [],
-          parameters: [
-            {
-              name: 'inst',
-              type: {
-                kind: 'struct' as const,
-                name: 'Inst',
-                fields: [
-                  { name: 'a', type: vector(2, 'float32') },
-                  { name: 'b', type: scalar('float32') },
-                  // Not `c`: the layout-only module emits the per-field
-                  // accessors now, and a vector accessor binds `c` as its
-                  // component index, so a field of that name is a real
-                  // collision here rather than an arbitrary one.
-                  { name: 'd', type: vector(2, 'float32') },
-                ],
-              },
-            },
-          ],
-        },
-      ],
-    } as Reflection
-    expect(emitLayoutOnly({ baseName: 'test', reflection })).toContain('d: 3,')
-  })
 })
 
 // slangc's reflection JSON is an open world and the types in reflection.ts are a

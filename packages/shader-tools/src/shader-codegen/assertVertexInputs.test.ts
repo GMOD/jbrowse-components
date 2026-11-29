@@ -46,12 +46,10 @@ const goodGlsl = [
 
 test('accepts shaders whose inputs match the packed layout', () => {
   expect(() => {
-    assertVertexInputsMatch(
-      'x.slang',
-      attrs,
-      { wgsl: goodWgsl, glslVertex: goodGlsl },
-      true,
-    )
+    assertVertexInputsMatch('x.slang', attrs, {
+      wgsl: goodWgsl,
+      glslVertex: goodGlsl,
+    })
   }).not.toThrow()
 })
 
@@ -66,7 +64,7 @@ test('tolerates a dead-code-eliminated input that keeps its location', () => {
     'in uint a_color;',
   ].join('\n')
   expect(() => {
-    assertVertexInputsMatch('x.slang', attrs, { glslVertex: withoutY }, true)
+    assertVertexInputsMatch('x.slang', attrs, { glslVertex: withoutY })
   }).not.toThrow()
 })
 
@@ -79,35 +77,22 @@ test('catches a location that no longer matches declaration order', () => {
     ].join('\n'),
   )
   expect(() => {
-    assertVertexInputsMatch('x.slang', attrs, { wgsl: reordered }, true)
+    assertVertexInputsMatch('x.slang', attrs, { wgsl: reordered })
   }).toThrow(/'y' is index 1 .* @location\(2\)/)
 })
 
 test('catches a type the packers would write wrong', () => {
   const retyped = goodGlsl.replace('in uint a_color;', 'in vec4 a_color;')
   expect(() => {
-    assertVertexInputsMatch('x.slang', attrs, { glslVertex: retyped }, true)
+    assertVertexInputsMatch('x.slang', attrs, { glslVertex: retyped })
   }).toThrow(/'color' at location 2 is 'vec4' .* packs it as 'uint'/)
 })
 
 test('catches an input with no matching struct field', () => {
   const extra = `${goodGlsl}\nlayout(location = 3)\nin float a_ghost;`
   expect(() => {
-    assertVertexInputsMatch('x.slang', attrs, { glslVertex: extra }, true)
+    assertVertexInputsMatch('x.slang', attrs, { glslVertex: extra })
   }).toThrow(/declares vertex input 'ghost'/)
-})
-
-// Storage-buffer instancing: the struct is real and packed, but the shader
-// indexes it in the body rather than declaring vertex inputs for it.
-test('skips a shader with no vertex input struct', () => {
-  expect(() => {
-    assertVertexInputsMatch(
-      'compute.slang',
-      attrs,
-      { wgsl: 'fn computeLD() {}' },
-      false,
-    )
-  }).not.toThrow()
 })
 
 // The regexes here read slangc's emitted source, which slangc is free to
@@ -115,23 +100,13 @@ test('skips a shader with no vertex input struct', () => {
 // finds nothing passes them all — the guard has to notice that itself.
 test('refuses to pass vacuously when it parses no inputs at all', () => {
   expect(() => {
-    assertVertexInputsMatch(
-      'x.slang',
-      attrs,
-      {
-        wgsl: 'struct someOtherName_0 {\n  @location(0) startEnd_0 : vec2<u32>,\n};',
-      },
-      true,
-    )
+    assertVertexInputsMatch('x.slang', attrs, {
+      wgsl: 'struct someOtherName_0 {\n  @location(0) startEnd_0 : vec2<u32>,\n};',
+    })
   }).toThrow(/no vertex input declarations were found/)
 
   expect(() => {
-    assertVertexInputsMatch(
-      'x.slang',
-      attrs,
-      { glslVertex: 'void main() {}' },
-      true,
-    )
+    assertVertexInputsMatch('x.slang', attrs, { glslVertex: 'void main() {}' })
   }).toThrow(/no vertex input declarations were found/)
 })
 
@@ -145,6 +120,6 @@ test('reads a vertex input whose layout qualifier shares its line', () => {
     'layout(location = 2) in vec4 a_color;',
   ].join('\n')
   expect(() => {
-    assertVertexInputsMatch('x.slang', attrs, { glslVertex: oneLine }, true)
+    assertVertexInputsMatch('x.slang', attrs, { glslVertex: oneLine })
   }).toThrow(/'color' at location 2 is 'vec4'/)
 })

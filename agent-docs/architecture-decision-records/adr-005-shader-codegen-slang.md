@@ -349,7 +349,10 @@ eliminate.
   check that keeps the model honest everywhere else is vacuous exactly here.
   Nothing in the tree instances that way today, so `instanceAttrs` refuses a
   std430-incompatible layout with the rule named rather than shipping an
-  untested offset emitter for a case with no consumer.
+  untested offset emitter for a case with no consumer. The path has since been
+  removed: `RENDER_SHAPES` lets no render shader bind a `StructuredBuffer` of
+  structs, so the instance struct is only ever the vertex entry point's
+  parameter (`findVertexAttributeStruct`).
 
 The generalization worth keeping: **whenever a check is written as "for each
 thing I parsed, assert X", ask what happens when the parse comes up short.**

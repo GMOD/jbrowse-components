@@ -2,7 +2,7 @@
 // slangc's reflection.
 //
 // It backstops a family of `find<TheOneIExpect>` accessors —
-// `findConstantBuffer`, `findInstanceStruct`, `findCombinedSamplers` — each of
+// `findConstantBuffer`, `findVertexAttributeStruct`, `findCombinedSamplers` — each of
 // which scans `reflection.parameters` for the shape it wants, returns the first
 // match, and ignores everything else. They still do that; what changed is that
 // this runs first and refuses the shader shapes that would make first-match the

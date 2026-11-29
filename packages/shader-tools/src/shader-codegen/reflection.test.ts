@@ -2,7 +2,6 @@ import {
   findCombinedSamplers,
   findConstantBuffer,
   findFragmentInputParamName,
-  findInstanceStruct,
   findUniformBlockName,
   findVaryingFieldNames,
   findVertexAttributeStruct,
@@ -123,64 +122,6 @@ test('reads the fragment stage’s own parameter name for those varyings', () =>
 
 test('finds a combined sampler by its author’s name', () => {
   expect(findCombinedSamplers(hic)).toEqual([{ name: 'colorRamp' }])
-})
-
-describe('findInstanceStruct', () => {
-  test('tags a vertex-attribute struct as one the shader declares inputs for', () => {
-    expect(findInstanceStruct(hic)).toEqual({
-      source: 'attributes',
-      struct: findVertexAttributeStruct(hic)?.struct,
-    })
-  })
-
-  // The tag is what keeps `assertVertexInputsMatch` from demanding vertex
-  // input declarations of a shader that has none by design.
-  test('prefers a storage buffer, and tags it as declaring no inputs', () => {
-    const buffered = {
-      parameters: [
-        {
-          name: 'instances',
-          binding: { kind: 'descriptorTableSlot' as const, index: 0 },
-          type: {
-            kind: 'resource' as const,
-            baseShape: 'structuredBuffer',
-            resultType: {
-              kind: 'struct' as const,
-              name: 'Inst',
-              fields: [{ name: 'pos', type: vec(2) }],
-            },
-          },
-        },
-        ...hic.parameters,
-      ],
-      entryPoints: hic.entryPoints,
-    }
-    const found = findInstanceStruct(buffered)
-    expect(found?.source).toBe('buffer')
-    expect(found?.struct.name).toBe('Inst')
-  })
-
-  // A compute kernel's StructuredBuffer<uint> reflects a scalar resultType.
-  // Treating that as the instance struct would emit a packer with no fields.
-  test('ignores a storage buffer of scalars', () => {
-    const compute = {
-      parameters: [
-        {
-          name: 'genotypes',
-          binding: { kind: 'descriptorTableSlot', index: 0 },
-          type: {
-            kind: 'resource',
-            baseShape: 'structuredBuffer',
-            resultType: f32,
-          },
-        },
-      ],
-      entryPoints: [
-        { name: 'computeLD', stage: 'compute', parameters: [], bindings: [] },
-      ],
-    } as Reflection
-    expect(findInstanceStruct(compute)).toBeUndefined()
-  })
 })
 
 describe('withEntryPointReads', () => {

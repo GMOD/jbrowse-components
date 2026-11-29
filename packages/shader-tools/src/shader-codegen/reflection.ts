@@ -288,38 +288,6 @@ export function findVertexAttributeStruct(reflection: Reflection) {
 }
 
 /**
- * The struct whose layout the TS side has to pack, tagged with how the shader
- * reads it.
- *
- * A `StructuredBuffer<T>` at module scope wins: that's instancing done through
- * a storage buffer, where there are no vertex inputs at all. The `struct` check
- * matters — a compute shader's `StructuredBuffer<uint>` reflects a scalar
- * `resultType`, which has no fields to pack.
- *
- * The tag is not decoration. `assertVertexInputsMatch` can only demand that the
- * emitted shader declare vertex inputs for the `attributes` case; for `buffer`
- * (and for a compute kernel, which has no struct at all) finding none is the
- * correct answer rather than a parse that silently came up empty.
- */
-export function findInstanceStruct(reflection: Reflection) {
-  for (const p of reflection.parameters) {
-    const t = p.type
-    if (
-      t.kind === 'resource' &&
-      t.baseShape === 'structuredBuffer' &&
-      t.resultType !== undefined &&
-      isStruct(t.resultType)
-    ) {
-      return { struct: t.resultType, source: 'buffer' as const }
-    }
-  }
-  const attrs = findVertexAttributeStruct(reflection)
-  return attrs
-    ? { struct: attrs.struct, source: 'attributes' as const }
-    : undefined
-}
-
-/**
  * The shader's uniform block, or undefined if it declares none.
  *
  * First-match, and safe only because `classifyBindings` refuses a second one
