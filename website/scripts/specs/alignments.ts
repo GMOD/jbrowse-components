@@ -29,6 +29,28 @@ const HG002_NANOPORE_OPAQUE_MISMATCHES = { encoding: { opacity: 1 } }
 const HIC_READY_TIMEOUT = 180000
 const HIC_WHOLE_GENOME_READY_TIMEOUT = 240000
 
+// A 15 kb slice of the ONT open-data HG002 run PAO83395 (minimap2), 24 of its
+// 142 records secondary alignments.
+const HG002_RHD_SECONDARY_BAM =
+  'https://jbrowse.org/demos/ont/HG002-ONT-hg38.RHD_secondary.bam'
+const HG002_RHD_SECONDARY_TRACK = {
+  type: 'AlignmentsTrack',
+  trackId: 'hg002_ont_rhd',
+  name: 'HG002 nanopore (RHD)',
+  assemblyNames: ['hg38'],
+  adapter: {
+    type: 'BamAdapter',
+    bamLocation: { uri: HG002_RHD_SECONDARY_BAM, locationType: 'UriLocation' },
+    index: {
+      location: {
+        uri: `${HG002_RHD_SECONDARY_BAM}.bai`,
+        locationType: 'UriLocation',
+      },
+      indexType: 'BAI',
+    },
+  },
+}
+
 // Session tracks don't inherit the config's baseUri, so the read_cloud track
 // needs an absolute url.
 export const VOLVOX_SV_CRAM =
@@ -932,6 +954,35 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
       { type: 'box', anchor: { text: 'Read height' } },
       { type: 'box', anchor: { text: 'Compact' } },
     ],
+  },
+
+  {
+    mode: 'url',
+    name: 'alignments/secondary',
+    url: sessionSpec(DEMO_CONFIG, {
+      sessionTracks: [HG002_RHD_SECONDARY_TRACK],
+      views: [
+        {
+          type: 'LinearGenomeView',
+          assembly: 'hg38',
+          loc: 'chr1:25,300,000-25,315,000',
+          tracks: [
+            {
+              trackId: 'hg002_ont_rhd',
+              // about 65 primary rows and 15 secondary ones: at 3 px both
+              // blocks fit one frame
+              pileup: { mark: { height: 3 } },
+              legend: { show: true },
+              height: 350,
+            },
+          ],
+        },
+      ],
+    }),
+    readySelector: displayPainted('pileup-display'),
+    readyTimeout: 90000,
+    viewportHeight: 565,
+    tooltip: 'hide',
   },
 
   {

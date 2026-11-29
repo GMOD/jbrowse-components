@@ -129,8 +129,8 @@ slices on 2026-11-25.
   exact-coordinate line drawn on a repeat, and it is accepted: merging those
   arcs would be forming the event.
 - In that window 972 of the 1,292 alignments are secondary; the band excludes
-  them, but the pileup and coverage draw them by default
-  ([ideas/waiting-on-a-call/the-alignments-display-draws-secondary-alignments-by-default.md](../ideas/waiting-on-a-call/the-alignments-display-draws-secondary-alignments-by-default.md)).
+  them, and the pileup and coverage mark them as secondary
+  ([ADR-291](adr-291-a-secondary-alignment-draws-as-one.md)).
 - A config selecting splices by `junction.source: gap` now draws gap deletions
   too, and needs `junction.class: splice`.
 - The junction class vocabulary gains `deletion` for a gap, so a plugin or a

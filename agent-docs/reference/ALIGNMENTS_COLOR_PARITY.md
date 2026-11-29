@@ -170,3 +170,14 @@ re-checking every neighbour its entry names. The constants live in
   connector is no junction of the read, so no junction class color applies. It
   sits past the read greys, dark on white and white on dark, so the connector
   stays apart from the pale yellow overlap box it often starts at.
+- **`alignmentFill.secondary`** (`#e1e6ef`, dark `#7c89a3`) replaces the plain
+  read fill on a secondary alignment and nothing else: a field that colors
+  reads colors it as any read, and it keeps the plain read's strand arrows
+  (`showChevron` counts `RC_SECONDARY` direction-moot with `RC_PLAIN`). On
+  white it is L\* 91.2 at h 270 against the read's 84.6, ΔE 8.2 and contrast
+  1.20, a pale blue-grey under the deletion box's 3.15. On `#121212` it sits
+  between the two neutrals it carries marks against rather than past the
+  read, which would glare as `#d3d3d3` did: L\* 56.9, contrast 1.62 (ΔE 21.4)
+  to `colorPairLRDark` `#b0b0b0`, 1.90 (ΔE 23.6) to the dark deletion box
+  `#5c5c5c`, and 5.32 to the ground. The spike's `#8b95a8` came to 1.39
+  against the read.

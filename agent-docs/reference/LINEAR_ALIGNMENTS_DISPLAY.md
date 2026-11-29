@@ -137,6 +137,13 @@ fit's pitch already holds every lane whole), `'ceiling'`
 (`pileup.maxLayoutHeight`), `'override'` (a cap the user set) or `'collapse'`
 (`pileup.collapsed`).
 
+**Every layout pass places a lane's secondary alignments after its other
+records, in rows below the last of them** (`stackSecondaryBelow`,
+[ADR-291](../architecture-decision-records/adr-291-a-secondary-alignment-draws-as-one.md)),
+and the cap counts both blocks. Primaries that fill the cap anywhere in the lane
+send every secondary to the overflow row, so a clipped lane can report
+`clippedBy` over rows that look free.
+
 - `'budget'` and `'collapse'` offer the chip's expand, which banks an override OF
   `pileup.maxLayoutHeight` — and an override opts the lane out of both.
 - `'ceiling'` draws `PileupTruncationRule`, deliberately inert and not an alert

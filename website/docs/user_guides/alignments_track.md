@@ -71,7 +71,8 @@ The track menu's **Color by** offers several schemes.
   as when its best score ties across positions. A **secondary** alignment (FLAG
   `0x100`) is a competing placement recorded as a separate record; the default
   [`filter`](/docs/config/baselinearalignmentsdisplay/#slot-filter) drops
-  duplicate, QC-failed and unmapped reads, and keeps those. The
+  duplicate, QC-failed and unmapped reads, and keeps those
+  ([Secondary alignments](#secondary-alignments)). The
   [mappability QC tutorial](/docs/tutorials/mappability_qc) works a locus where
   MAPQ 0 covers a whole gene.
 - **Base quality** colors every base by Phred score on the same cividis ramp,
@@ -328,6 +329,22 @@ Right-click a read for the **Filter** submenu: _Filter for this read_, _Filter
 for this haplotype (HP:n)_ and _Filter for this read group (RG:x)_ read their
 value off that read. They combine, and **Clear read/tag filters** appears once
 any is active.
+
+## Secondary alignments
+
+A secondary alignment (FLAG `0x100`) is another placement of a read that also
+has a primary one. minimap2 writes them for reads in repeats. The pileup stacks
+them in rows below the primary and supplementary reads, and where a read would
+take the plain grey fill draws them in a pale blue-grey that the legend names
+"Secondary alignment". The hover on one says "Secondary alignment" under any
+coloring.
+
+<Figure caption="GIAB HG002 nanopore reads at RHD. The secondary alignments are the pale rows below the primary and supplementary reads." src="/img/alignments/secondary.png" />
+
+The coverage counts secondary alignments, as it counts every read the filter
+keeps. Hover a coverage bar for the **Secondary** row, their count of the total.
+`samtools depth` leaves them out by default, so its number is the total minus
+that row. **Filter by** can drop them from the pileup and the coverage.
 
 ## Aggregate arcs
 
