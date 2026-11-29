@@ -13,6 +13,7 @@ import {
   ARC_COLOR_DEFAULT,
   ARC_COLOR_INTERCHROM,
   ARC_COLOR_LONG_INSERT,
+  ARC_COLOR_SPLIT_INSERTION,
   ARC_COLOR_SPLIT_INV_LL,
 } from './arcColors.ts'
 import { arcsToRegionMap } from './arcRegions.ts'
@@ -198,7 +199,7 @@ test('an interchromosomal cross-region arc draws from its first foot in its own 
 // A translocated mate's supplementary beside its partner paints
 // inter-chromosomal, but both feet share a chromosome, so it plots on the
 // band's axis like any pair: a read cloud bar at its span, not on the floor.
-test('a same-chromosome link in the inter-chromosomal color keeps the valued lane, feet on its curve only', () => {
+test('a same-chromosome link in the inter-chromosomal color keeps the valued lane and, a mate link, draws no feet', () => {
   const within = arc(100, 400, ARC_SHAPE_FLAT, {
     colorType: ARC_COLOR_INTERCHROM,
   })
@@ -213,29 +214,34 @@ test('a same-chromosome link in the inter-chromosomal color keeps the valued lan
   expect(crossLinks.count).toBe(0)
   expect([...links.x]).toEqual([100, 900])
   expect([...links.y!]).toEqual([300, 300])
-  expect([...links.feet!]).toEqual([0, linkFeet(1, -1)])
+  expect([...links.feet!]).toEqual([0, 0])
 })
 
-test('a curve that says something draws its breakend feet, the near one first', () => {
+test('a split join draws its breakend feet, the near one first, and a discordant pair none', () => {
   const inversion = arc(100, 400, ARC_SHAPE_ARC, {
     colorType: ARC_COLOR_SPLIT_INV_LL,
     p1Dir: -1,
     p2Dir: -1,
   })
   const { links } = feeds([arc(500, 700), inversion]).get(0)!
-  expect([...links.feet!]).toEqual([linkFeet(-1, 1), linkFeet(-1, -1)])
+  expect([...links.feet!]).toEqual([0, linkFeet(-1, -1)])
   const { clippedLinks } = feeds([
-    arc(3000, 5100, ARC_SHAPE_ARC, { p1Dir: 1, p2Dir: -1 }),
+    arc(3000, 5100, ARC_SHAPE_ARC, {
+      colorType: ARC_COLOR_SPLIT_INV_LL,
+      p1Dir: 1,
+      p2Dir: -1,
+    }),
   ]).get(1)!
   expect([...clippedLinks.feet!]).toEqual([linkFeet(-1, 1)])
 })
 
-test('a grey concordant pair and a read cloud bar draw no feet', () => {
+test('a grey concordant pair, a read cloud bar and a split insertion draw no feet', () => {
   const { links } = feeds([
     arc(100, 400, ARC_SHAPE_ARC, { colorType: ARC_COLOR_DEFAULT }),
     arc(500, 700, ARC_SHAPE_FLAT),
+    arc(800, 801, ARC_SHAPE_ARC, { colorType: ARC_COLOR_SPLIT_INSERTION }),
   ]).get(0)!
-  expect([...links.feet!]).toEqual([0, 0])
+  expect([...links.feet!]).toEqual([0, 0, 0])
 })
 
 test('a cross-region bar puts its far square in the far region', () => {

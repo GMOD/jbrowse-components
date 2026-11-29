@@ -5,12 +5,12 @@ import {
 import { LINK_NO_REGION, linkFeet } from '@jbrowse/render-core/marks'
 import { GLYPH_SQUARE } from '@jbrowse/render-core/shaders/pointMarkConsts'
 
-import { buildArcColorPalette } from '../../shaders/palettes.ts'
 import {
-  ARC_COLOR_INTERCHROM,
-  arcColorSlot,
-  arcPaintRank,
-} from './arcColors.ts'
+  arcSlotCategory,
+  buildArcColorPalette,
+} from '../../shaders/palettes.ts'
+import { ARC_COLOR_INTERCHROM, arcColorSlot } from './arcColors.ts'
+import { isArcSplitCategory } from './arcSplitCategory.ts'
 import { ARC_SHAPE_ARC, isFlatArcShape } from './shapes.ts'
 
 import type { ColorPalette } from '../../shaders/colors.ts'
@@ -165,14 +165,19 @@ class RegionLanes {
 }
 
 /**
- * Whether an arc draws its breakend feet: a curved arc that says something
- * (`arcPaintRank`). The feet show the junction's type by shape, outward a
- * deletion, inward a duplication, parallel an inversion or foldback; a grey
- * concordant pair would only repeat outward feet, and a read-cloud bar plots
- * a size, not a junction.
+ * Whether an arc draws its breakend feet: a curved split join. The feet show
+ * the junction's type by shape, outward a deletion, inward a duplication,
+ * parallel an inversion or foldback. A mate link ends where its reads sit and
+ * states no breakend, a read-cloud bar plots a size, and a split insertion's
+ * two feet share about one base, where they would draw a bar through it.
  */
 function drawsFeet(shapeType: number, colorType: number) {
-  return shapeType === ARC_SHAPE_ARC && arcPaintRank(colorType) === 1
+  const category = arcSlotCategory(colorType)
+  return (
+    shapeType === ARC_SHAPE_ARC &&
+    isArcSplitCategory(category) &&
+    category !== 'splitInsertion'
+  )
 }
 
 function contains(region: RegionInfo | undefined, bp: number) {

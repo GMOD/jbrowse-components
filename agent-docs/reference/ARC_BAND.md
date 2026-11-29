@@ -188,9 +188,11 @@ real pair into the top third of the axis.
 
 ## Breakend feet
 
-**A curved arc that says something draws breakend feet** (`drawsFeet`, ADR-286):
-an interchromosomal arc, and any same-chromosome curve with a category
-(`arcPaintRank` 1). A grey concordant pair and a read-cloud bar draw none. The
+**A curved arc that states a junction draws breakend feet** (`drawsFeet`,
+ADR-286): an interchromosomal arc, and a same-chromosome split join other than
+an insertion. A mate link on one chromosome, concordant or discordant, and a
+read-cloud bar draw none: a pair's arc ends where its reads sit, and at a deletion the feet of each long-insert pair
+piled into a bar at both ends of the arc. The
 junctions band's split junctions draw them too, from their class
 (`junctionFeet`). A short horizontal tick at each foot lies over the arm that
 foot's junction keeps: outward feet are a deletion-type junction, inward a
