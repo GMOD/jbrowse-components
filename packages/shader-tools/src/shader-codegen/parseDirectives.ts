@@ -193,8 +193,10 @@ function evalConstExpr(
         `'float' if the division really is a float one.`,
     )
   }
+  const shifted =
+    type === 'uint' ? cleaned.replaceAll(/(?<!>)>>(?!>)/g, '>>>') : cleaned
   // eslint-disable-next-line @typescript-eslint/no-implied-eval
-  const value = new Function(`"use strict"; return (${cleaned})`)() as number
+  const value = new Function(`"use strict"; return (${shifted})`)() as number
   if (!Number.isFinite(value)) {
     throw new Error(`${what} did not evaluate to a finite number; got ${value}`)
   }

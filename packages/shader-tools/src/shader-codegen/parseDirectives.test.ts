@@ -159,6 +159,19 @@ describe('parseExportedConsts', () => {
       expect(evalConst('static const uint X = 65536u * 65536u;')).toBe(0)
     })
 
+    test('a uint shifts right without dragging in the sign bit', () => {
+      expect(evalConst('static const uint X = 0x80000000u >> 1u;')).toBe(
+        1073741824,
+      )
+      expect(evalConst('static const uint X = (1u << 31) >> 4u;')).toBe(
+        134217728,
+      )
+    })
+
+    test('an int shifts right arithmetically', () => {
+      expect(evalConst('static const int X = (0 - 16) >> 2;')).toBe(-4)
+    })
+
     test('an int stays signed', () => {
       expect(evalConst('static const int X = 0 - 1;')).toBe(-1)
     })
