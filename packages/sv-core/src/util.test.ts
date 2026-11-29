@@ -84,7 +84,7 @@ describe('getBreakendCoveringRegions', () => {
       assembly: createMockAssembly(),
     })
 
-    expect(result.pos).toBe(149)
+    expect(result.pos).toBe(100)
     expect(result.refName).toBe('chr1')
     expect(result.mateRefName).toBe('chr2')
     expect(result.matePos).toBe(200)
@@ -94,12 +94,12 @@ describe('getBreakendCoveringRegions', () => {
   // block's own strand: `+` is its last base and `-` its first, which is what a
   // BEDPE row means by `+ -` deletion, `- +` duplication and `+ +` / `- -`
   // inversion. A 6-8 column BEDPE states neither (`parseStrand` answers 0), and
-  // a record with no orientation has its two blocks face each other.
+  // a record with no orientation on two contigs joins each block at its start.
   test.each([
     {
       name: 'strandless (a 6-8 column bedpe)',
       strands: [0, 0],
-      ends: [1999, 50000],
+      ends: [1000, 50000],
     },
     { name: 'a deletion (+ -)', strands: [1, -1], ends: [1999, 50000] },
     { name: 'a duplication (- +)', strands: [-1, 1], ends: [1000, 50999] },
