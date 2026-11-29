@@ -6,7 +6,9 @@
 //
 // Flags: --rounds=<n> (default 40), --reads=<n> total (default 200000),
 // --regions=<n> (default 8), --warm (every region's per-region pass memoized,
-// which leaves the cross-region part alone)
+// which leaves the cross-region part alone), --long (long reads instead of
+// pairs: --reads counts molecules, nine in ten carry a supplementary and one in
+// ten folds back over itself, the case ADR-290 stacks on two rows)
 //
 // THE QUESTION. The worker used to number chains per region and ship them; the
 // main thread then re-joined them by name (`reconcileChainSuppAcrossRegions`)
@@ -75,6 +77,7 @@ const ROUNDS = arg('rounds', 40)
 const REGIONS = arg('regions', 8)
 const PER_REGION = Math.floor(arg('reads', 200_000) / REGIONS / 2) * 2
 const WARM = process.argv.includes('--warm')
+const LONG = process.argv.includes('--long')
 
 // Pairs within a region, plus every 50th pair's read2 filed in the next region
 // (a chain crossing a boundary) and every 70th read2 a supplementary.
@@ -114,7 +117,52 @@ function makeRegion(r: number): WorkerPileupData {
   }
 }
 
-const raw = Array.from({ length: REGIONS }, (_, r) => makeRegion(r))
+// One long read per molecule, 8 to 30 kb, a molecule every 500 bp. Nine in ten
+// carry a supplementary: on one in ten molecules it maps back on the other
+// strand over the read's last 2 kb (a fold), elsewhere it lies 5 kb past the
+// read on the same strand (a deletion).
+function makeLongRegion(r: number): WorkerPileupData {
+  const molecules = PER_REGION / 2
+  const n = molecules * 2
+  const names: string[] = []
+  const flags = new Uint16Array(n)
+  const strands = new Int8Array(n)
+  const positions = new Uint32Array(n * 2)
+  const clips = new Uint32Array(n)
+  for (let m = 0; m < molecules; m++) {
+    const start = r * 10_000_000 + m * 500
+    const length = 8000 + ((m * 7919) % 22_000)
+    const folds = m % 10 === 0
+    const split = m % 10 !== 9
+    for (const supp of [0, 1]) {
+      const i = m * 2 + supp
+      names.push(`r${r}m${m}`)
+      flags[i] = supp && split ? SAM_FLAG_SUPPLEMENTARY : 0
+      strands[i] = supp && folds ? -1 : 1
+      const pieceStart = !supp
+        ? start
+        : folds
+          ? start + length - 2000
+          : start + length + 5000
+      positions[i * 2] = pieceStart
+      positions[i * 2 + 1] = pieceStart + (supp ? 3000 : length)
+      clips[i] = supp ? length : 0
+    }
+  }
+  return {
+    ...baseWorkerPileupData(n),
+    ...namesToBlock(names),
+    readKeys: Array.from({ length: n }, (_, i) => `r${r}k${i}`),
+    readFlags: flags,
+    readStrands: strands,
+    readPositions: positions,
+    readClipAtStart: clips,
+  }
+}
+
+const raw = Array.from({ length: REGIONS }, (_, r) =>
+  LONG ? makeLongRegion(r) : makeRegion(r),
+)
 
 // What the worker used to ship: one region's chains, numbered alone. Built with
 // the new code over a one-region map, which is the same per-region pass.
