@@ -213,8 +213,9 @@ shader, or slangc drops it before the emitter runs.
 
 **Neither index-backed test may take `hits[0]`** — `Flatbush.search` returns
 Hilbert order. `hitTestModification` picks by **distance**; `hitTestChain` boxes
-whole extents so everything is at distance 0 and it picks the highest chain
-index, matching `hitTestFeature`'s "last drawn wins".
+whole extents (all of a stacked chain's rows) so everything is at distance 0
+and it picks the highest chain index, matching `hitTestFeature`'s "last drawn
+wins".
 
 ## Context menu: build items from the id, not the feature
 
@@ -229,6 +230,21 @@ an `onClick` gets nothing, `closeContextMenu` ran first.
 - Chain layout is handed **no `sort`** — its rows are chains. Every ordering
   control curates itself out in chain mode; a new one that doesn't is a silent
   no-op, and a tag sort additionally refetches.
+- **A chain takes one row unless it folds back over itself** (ADR-290). A piece
+  overlapping another piece of the same read already on the current row by
+  `SV_INDEL_MIN_BP` or more, on the opposite mapping strand and neither of them
+  secondary, steps down one row (`assignChainSubRows`, up to
+  `MAX_CHAIN_SUBROWS`). The two mates of a pair are two reads and never fold,
+  and only a chain with a supplementary is walked (`groupSplitChains`). The
+  stacked chain reserves its rows as one block over its whole extent
+  (`placeChainBlock`), with no blank row under it; the overlap bar and the
+  overlap kinds are found per row, so a same-strand overlap (a tandem
+  duplication) keeps one row and its yellow bar. The chain's hit box
+  (`chainFlatbush`) spans its top to bottom row.
+- **The join between a stacked chain's rows is an elbow** (`CONNECTOR_RUN_FIRST`
+  / `CONNECTOR_RUN_LAST` in `connectorMark.slang`, picked by `stepElbow`): it
+  runs along whichever of the two rows the read leaves empty between its feet.
+  The GPU, Canvas2D, hit test and SVG paths share `placeConnector`'s geometry.
 - `placeRect` cannot use a levels / right-edge-only array: features arrive out of
   start order in both layouts.
 - On-screen and SVG export share `drawAlignmentBlocks`, junction arcs and read

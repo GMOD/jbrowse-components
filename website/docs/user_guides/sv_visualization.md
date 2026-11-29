@@ -303,6 +303,11 @@ junction:
   the one RR pairs span.
 - **Tandem duplication:** a teal arc, the color of the pairs that span it, and a
   teal loop under the row where the read maps back over itself.
+- **Fold-back:** a segment that maps back over its read on the other strand by
+  50 bp or more steps down one row, joined to the row above by an elbow, so both
+  arms show. A segment that maps back on the same strand, as in a tandem
+  duplication, stays on the row under the yellow **Split segments overlap here**
+  bar.
 - **Insertion the aligner left out of the CIGAR:** a pink arc, the color of the
   pairs too close across it, and no junction arc.
 - **Parts aligned outside the view:** a connector joining two segments across
