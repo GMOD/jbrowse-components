@@ -4,16 +4,11 @@ import { createJBrowseTheme } from '@jbrowse/core/ui'
 import { ThemeProvider } from '@mui/material'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 
-import {
-  makeFeatureData,
-  makeFlatbushItem,
-} from '../../RenderFeatureDataRPC/testUtils.ts'
+import { makeFlatbushItem } from '../../RenderFeatureDataRPC/testUtils.ts'
 import { createTestEnvironment } from '../testEnv.ts'
 import FeatureSequenceDialog from './FeatureSequenceDialog.tsx'
 
 afterEach(cleanup)
-
-const ctgA = { assemblyName: 'volvox', refName: 'ctgA', start: 0, end: 10_000 }
 
 const gene = makeFlatbushItem({
   featureId: 'EDEN',
@@ -53,9 +48,10 @@ const fullGene = {
 
 function renderDialog(featureId: string) {
   const { createDisplay } = createTestEnvironment()
-  const { display, session, mockRpcCall } = createDisplay()
+  const { display, session, mockRpcCall } = createDisplay(undefined, {
+    regions: [{ data: { flatbushItems: [gene] } }],
+  })
   mockRpcCall.mockResolvedValue({ feature: fullGene })
-  display.setRpcData(0, makeFeatureData({ flatbushItems: [gene] }), ctgA)
   render(
     <ThemeProvider theme={createJBrowseTheme()}>
       <FeatureSequenceDialog

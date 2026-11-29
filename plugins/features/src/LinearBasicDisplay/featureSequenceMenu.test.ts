@@ -1,9 +1,6 @@
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 
-import {
-  makeFeatureData,
-  makeFlatbushItem,
-} from '../RenderFeatureDataRPC/testUtils.ts'
+import { makeFlatbushItem } from '../RenderFeatureDataRPC/testUtils.ts'
 import {
   clickContextMenuItem,
   createTestEnvironment,
@@ -11,9 +8,6 @@ import {
 } from './testEnv.ts'
 
 import type { SubfeatureInfo } from '../RenderFeatureDataRPC/rpcTypes.ts'
-import type { TestDisplay } from './testEnv.ts'
-
-const ctgA = { assemblyName: 'volvox', refName: 'ctgA', start: 0, end: 10_000 }
 
 const gene = makeFlatbushItem({
   featureId: 'EDEN',
@@ -35,19 +29,14 @@ const eden1: SubfeatureInfo = {
   displayLabel: 'EDEN.1',
 }
 
-function loadGene(display: TestDisplay, subfeatureInfos: SubfeatureInfo[]) {
-  display.setRpcData(
-    0,
-    makeFeatureData({ flatbushItems: [gene], subfeatureInfos }),
-    ctgA,
-  )
+function loadedGene(subfeatureInfos: SubfeatureInfo[]) {
+  return { regions: [{ data: { flatbushItems: [gene], subfeatureInfos } }] }
 }
 
 describe('feature "Get sequence" context menu', () => {
   it('opens the feature sequence dialog for the clicked feature', () => {
     const { createDisplay } = createTestEnvironment()
-    const { display, session } = createDisplay()
-    loadGene(display, [])
+    const { display, session } = createDisplay(undefined, loadedGene([]))
 
     rightClick(display, gene)
     clickContextMenuItem(display, 'Get sequence...')
@@ -63,8 +52,7 @@ describe('feature "Get sequence" context menu', () => {
 
   it('descends to the clicked isoform, as "open feature details" does', () => {
     const { createDisplay } = createTestEnvironment()
-    const { display, session } = createDisplay()
-    loadGene(display, [eden1])
+    const { display, session } = createDisplay(undefined, loadedGene([eden1]))
 
     rightClick(display, gene, eden1)
     clickContextMenuItem(display, 'Get sequence...')
@@ -77,9 +65,8 @@ describe('feature "Get sequence" context menu', () => {
 
   it('fetches the drawn feature, not whatever the subfeature calls its parent', () => {
     const { createDisplay } = createTestEnvironment()
-    const { display, session } = createDisplay()
     const nested: SubfeatureInfo = { ...eden1, parentFeatureId: 'EDEN.1' }
-    loadGene(display, [nested])
+    const { display, session } = createDisplay(undefined, loadedGene([nested]))
 
     rightClick(display, gene, nested)
     clickContextMenuItem(display, 'Get sequence...')

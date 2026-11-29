@@ -104,13 +104,10 @@ type Session = ReturnType<Env['createDisplay']>['session']
 
 function setup(subfeatureInfos: SubfeatureInfo[]) {
   const { createDisplay } = createTestEnvironment()
-  const { display, session, mockRpcCall } = createDisplay()
+  const { display, session, mockRpcCall } = createDisplay(undefined, {
+    regions: [{ data: { flatbushItems: [gene], subfeatureInfos } }],
+  })
   mockRpcCall.mockResolvedValue({ feature: fullGene })
-  display.setRpcData(
-    0,
-    makeFeatureData({ flatbushItems: [gene], subfeatureInfos }),
-    ctgA,
-  )
   return { display, session }
 }
 
@@ -152,7 +149,17 @@ describe('collapse introns context menu', () => {
   // off its own id, while the fetched feature is the uncut gene.
   it('preselects and labels the transcript clicked on the piece past the origin', async () => {
     const { createDisplay } = createTestEnvironment()
-    const { display, session, mockRpcCall } = createDisplay()
+    const tail = { ...gene, featureId: 'gene-origin' }
+    const clicked = {
+      ...isoform('gene-origin-1', 'mRNA'),
+      parentFeatureId: 'gene-origin',
+      displayLabel: 'second',
+    }
+    const { display, session, mockRpcCall } = createDisplay(undefined, {
+      regions: [
+        { data: { flatbushItems: [tail], subfeatureInfos: [clicked] } },
+      ],
+    })
     const mRNA = (uniqueId: string) => ({
       ...fullGene.subfeatures[0]!,
       uniqueId,
@@ -164,17 +171,6 @@ describe('collapse introns context menu', () => {
         subfeatures: [mRNA('gene-0'), mRNA('gene-1')],
       },
     })
-    const tail = { ...gene, featureId: 'gene-origin' }
-    const clicked = {
-      ...isoform('gene-origin-1', 'mRNA'),
-      parentFeatureId: 'gene-origin',
-      displayLabel: 'second',
-    }
-    display.setRpcData(
-      0,
-      makeFeatureData({ flatbushItems: [tail], subfeatureInfos: [clicked] }),
-      ctgA,
-    )
     rightClick(display, tail, clicked)
     clickCollapse(display)
 
@@ -253,7 +249,6 @@ describe('collapse introns context menu', () => {
 describe('which right-clicked features are offered a collapse', () => {
   function offersCollapse(collapsibleIntrons: boolean | undefined) {
     const { createDisplay } = createTestEnvironment()
-    const { display } = createDisplay()
     const item = makeFlatbushItem({
       featureId: 'f1',
       type: 'gene',
@@ -261,7 +256,9 @@ describe('which right-clicked features are offered a collapse', () => {
       endBp: 9000,
       collapsibleIntrons,
     })
-    display.setRpcData(0, makeFeatureData({ flatbushItems: [item] }), ctgA)
+    const { display } = createDisplay(undefined, {
+      regions: [{ data: { flatbushItems: [item] } }],
+    })
     rightClick(display, item)
     const items: MenuItem[] = display.contextMenuItems()
     return items.some(m => 'label' in m && m.label === 'Collapse introns...')
@@ -296,13 +293,10 @@ describe('the collapsed view is titled the way the track labels', () => {
 
   function setupLabelled(subfeatureInfos: SubfeatureInfo[]) {
     const { createDisplay } = createTestEnvironment()
-    const { display, session, mockRpcCall } = createDisplay()
+    const { display, session, mockRpcCall } = createDisplay(undefined, {
+      regions: [{ data: { flatbushItems: [labelled], subfeatureInfos } }],
+    })
     mockRpcCall.mockResolvedValue({ feature: fullGene })
-    display.setRpcData(
-      0,
-      makeFeatureData({ flatbushItems: [labelled], subfeatureInfos }),
-      ctgA,
-    )
     return { display, session }
   }
 

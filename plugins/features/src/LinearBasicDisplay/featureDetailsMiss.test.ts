@@ -1,12 +1,7 @@
 import { waitFor } from '@testing-library/react'
 
-import {
-  makeFeatureData,
-  makeFlatbushItem,
-} from '../RenderFeatureDataRPC/testUtils.ts'
+import { makeFlatbushItem } from '../RenderFeatureDataRPC/testUtils.ts'
 import { createTestEnvironment } from './testEnv.ts'
-
-const ctgA = { assemblyName: 'volvox', refName: 'ctgA', start: 0, end: 10_000 }
 
 const gene = makeFlatbushItem({
   featureId: 'EDEN',
@@ -18,8 +13,9 @@ const gene = makeFlatbushItem({
 
 function setup() {
   const { createDisplay } = createTestEnvironment()
-  const { display, session, mockRpcCall } = createDisplay()
-  display.setRpcData(0, makeFeatureData({ flatbushItems: [gene] }), ctgA)
+  const { display, session, mockRpcCall } = createDisplay(undefined, {
+    regions: [{ data: { flatbushItems: [gene] } }],
+  })
   return { display, session, mockRpcCall }
 }
 

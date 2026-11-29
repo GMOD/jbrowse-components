@@ -32,8 +32,9 @@ function loadGene(display: TestDisplay) {
 describe('feature "Zoom to feature" context menu', () => {
   it('frames the whole feature with flanks when the region contains it', () => {
     const { createDisplay } = createTestEnvironment()
-    const { display, view } = createDisplay()
-    loadGene(display)
+    const { display, view } = createDisplay(undefined, {
+      regions: [{ data: { flatbushItems: [gene] } }],
+    })
 
     rightClick(display, gene)
     clickContextMenuItem(display, 'Zoom to feature')
@@ -66,7 +67,6 @@ describe('feature "Zoom to feature" context menu', () => {
 
   it('zooms to the base a zero-length feature is painted at', () => {
     const { createDisplay } = createTestEnvironment()
-    const { display, view } = createDisplay()
     const insertion = makeFlatbushItem({
       featureId: 'ins',
       type: 'insertion',
@@ -74,7 +74,9 @@ describe('feature "Zoom to feature" context menu', () => {
       startBp: 4000,
       endBp: 4000,
     })
-    display.setRpcData(0, makeFeatureData({ flatbushItems: [insertion] }), ctgA)
+    const { display, view } = createDisplay(undefined, {
+      regions: [{ data: { flatbushItems: [insertion] } }],
+    })
 
     rightClick(display, insertion)
     clickContextMenuItem(display, 'Zoom to feature')
