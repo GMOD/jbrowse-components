@@ -1116,6 +1116,10 @@ importers:
       react-dom:
         specifier: '>=19.0.0'
         version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@jbrowse/plugin-bed':
+        specifier: workspace:^
+        version: link:../bed
 
   plugins/comparative-adapters:
     dependencies:

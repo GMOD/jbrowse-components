@@ -43,6 +43,9 @@
     "mobx": "catalog:",
     "mobx-react": "catalog:"
   },
+  "devDependencies": {
+    "@jbrowse/plugin-bed": "workspace:^"
+  },
   "peerDependencies": {
     "react": ">=19.0.0",
     "react-dom": ">=19.0.0"
