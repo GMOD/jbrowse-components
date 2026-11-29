@@ -228,6 +228,7 @@ function alignmentTables(
     shown: boolean[]
     arcHeight: number[]
     strokeWidth: number[]
+    opacity: number[]
     band: JunctionBand[]
     refName: string[]
     startRegion: number[]
