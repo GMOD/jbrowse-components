@@ -476,6 +476,11 @@ jobs:
       - name: Typecheck, test and bundle blat-proxy
         run: pnpm typecheck && pnpm test && pnpm build
         working-directory: products/aws/blat-proxy
+      - name: Test the saved-sessions and error-reports Lambdas
+        run:
+          node --test saved-sessions/sessions.test.mjs
+          error-reports/email.test.mjs
+        working-directory: products/aws
       - name: Typecheck newsletter infrastructure
         run: npm ci && npm run typecheck
         working-directory: products/aws/newsletter
