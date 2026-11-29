@@ -169,15 +169,15 @@ export function legendEntries(spec: LegendSpec): ColorLegendEntry[] {
               },
             ]
           : []),
-      ...(section.note === undefined
-        ? []
-        : [
+      ...(section.note
+        ? [
             {
               key: `${section.id}-note`,
               label: section.note,
               role: 'note' as const,
             },
-          ]),
+          ]
+        : []),
       ...(section.summary === undefined ? section.items : []).map(
         (item, idx) => ({
           key: `${section.id}-${idx}`,

@@ -52,6 +52,12 @@ test('an empty box or section title draws no heading row', () => {
   ).toEqual(['A', 'Arc colors', 'B'])
 })
 
+test('an empty note draws no row, as the live legend draws none', () => {
+  expect(
+    legendEntries({ sections: [{ ...READS, note: '' }] }).map(e => e.key),
+  ).toEqual(['reads-0'])
+})
+
 test('heading rows carry no color, so they read as headings not swatches', () => {
   const [heading] = legendEntries({ sections: [READS, ARCS] })
   expect(heading!.color).toBeUndefined()
