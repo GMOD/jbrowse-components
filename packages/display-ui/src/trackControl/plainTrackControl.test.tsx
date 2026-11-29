@@ -141,9 +141,9 @@ test('Escape from a menu opened by keyboard raises the tooltip again', async () 
   expect(await screen.findByRole('tooltip')).toBeTruthy()
 }, 60000)
 
-// The three dismissal routes. Each is a bug when missed and none of them shows
-// up in a screenshot, which is the reason the hook owns them rather than leaving
-// them to whoever writes the markup.
+// The dismissal routes. Each is a bug when missed and none of them shows up in
+// a screenshot, which is the reason the hook owns them rather than leaving them
+// to whoever writes the markup.
 test('Escape closes and returns focus to the trigger', () => {
   open()
   fireEvent.keyDown(document, { key: 'Escape' })
@@ -151,6 +151,27 @@ test('Escape closes and returns focus to the trigger', () => {
   expect(screen.queryByRole('menu')).toBeNull()
   expect(document.activeElement).toBe(screen.getByLabelText('Track sizing'))
 })
+
+test('Tab closes it and moves on from the trigger', async () => {
+  const user = userEvent.setup()
+  render(
+    <>
+      <PlainTrackControl
+        icon="height"
+        tooltip="Track sizing"
+        options={options()}
+      />
+      <button type="button">next</button>
+    </>,
+  )
+  await user.tab()
+  await user.keyboard('{Enter}')
+  expect(screen.queryByRole('menu')).toBeTruthy()
+  await user.tab()
+
+  expect(screen.queryByRole('menu')).toBeNull()
+  expect(document.activeElement).toBe(screen.getByText('next'))
+}, 60000)
 
 test('a press outside closes it', () => {
   open()

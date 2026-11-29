@@ -18,7 +18,7 @@ import type { CSSProperties } from 'react'
 //     without anyone measuring its height first, and does not run off the right
 //     edge of the window — where the browser reflows it into a sliver and every
 //     label wraps.
-//   - **dismissal.** Escape, a pointer press outside, and any ancestor
+//   - **dismissal.** Escape, Tab, a pointer press outside, and any ancestor
 //     scrolling. Each is a bug when missed, and none of them shows up in a
 //     screenshot.
 //   - **the keyboard.** `role="menu"` is a promise: a screen-reader user who
@@ -69,7 +69,7 @@ export interface TrackControlMenu {
 /**
  * #api
  * The behaviour behind a bottom-right track control's menu, as prop getters to
- * spread — dismissal (Escape, an outside press, an ancestor scrolling), the
+ * spread — dismissal (Escape, Tab, an outside press, an ancestor scrolling), the
  * keyboard (arrows, Home/End), focus, and the anchoring that clears both the
  * display's `contain: strict` box and the window edge.
  *
@@ -153,7 +153,9 @@ export function useTrackControlMenu(
     ])
     const onKey = (event: KeyboardEvent) => {
       const to = moves.get(event.key)
-      if (event.key === 'Escape') {
+      // Tab goes on from the trigger rather than from the menu, which is
+      // portalled to the end of the body.
+      if (event.key === 'Escape' || event.key === 'Tab') {
         close()
         anchor.focus()
       } else if (to !== undefined) {
