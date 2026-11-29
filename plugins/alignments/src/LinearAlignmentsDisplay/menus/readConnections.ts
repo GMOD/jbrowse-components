@@ -55,9 +55,9 @@ const CONNECTION_BAND_OPTIONS: { value: ReadConnectionsMode; label: string }[] =
 
 export const CONNECTION_BAND_LABEL = 'Connection band'
 
-// Read arcs and the read cloud share one band, so they are radios under their
-// own sub-header. The connection filters live in the "More filters..." dialog
-// and the band's placement and line width in "Advanced".
+// Per-read arcs and the read cloud share one band, so they are radios under
+// their own sub-header. The connection filters live in the "More filters..."
+// dialog and the band's placement and line width in "Advanced".
 export function getReadConnectionsMenuItem(model: ReadConnectionsModel) {
   const linked = model.unit === 'chain'
   const subMenu: MenuItem[] = [
