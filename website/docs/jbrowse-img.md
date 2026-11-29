@@ -301,9 +301,9 @@ jb2export https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz aliases:htt
 
 <Figure src="/img/jbrowse-img/methylation.png" caption="COLO829 nanopore reads colored by per-base CpG methylation over a CpG island" />
 
-`junctions:auto` overlays splice-junction arcs on the coverage band, sized by
-the number of reads spanning each junction. `coverage.height=` makes the
-coverage band tall so the arcs are legible, and
+`junctions:auto` overlays the aggregate arcs, one arc per splice junction, on
+the coverage band, sized by the number of reads spanning each junction.
+`coverage.height=` makes the coverage band tall so the arcs are legible, and
 `coverage.encoding.y.scale.type=log` puts every exon on the plot, because
 RNA-seq depth here spans three orders of magnitude, so on a linear axis the
 tallest exon is the only one with any height and the arcs sit over a flat line.
@@ -324,14 +324,15 @@ jb2export --genome hg19 --track hg19-ncbiRefSeqCurated height:90 \
 Three modifiers draw the ~1.2 kb chr1 inversion in the 1000 Genomes ONT sample
 HG00151 (long reads streamed from the 1000G-ONT S3):
 
-- **`arcs:overlay` / `arcs:above` / `arcs:below`** draws a read-connection arc
+- **`arcs:overlay` / `arcs:above` / `arcs:below`** draws the per-read arcs, one
   for every split (supplementary) read, linking its two alignment segments and
   colored by the junction's orientation. Here **green inversion-junction arcs**
   join the two breakpoints, where a read's two halves map in opposite
   orientations.
-- **`unit=chain`** chains each read's split segments, so the inversion shows in
-  the pileup itself as a **blue inverted middle between red flanks**, spanning
-  breakpoint to breakpoint.
+- **`unit=chain`** chains each read's split segments onto one row, and each
+  segment is colored by its mapping strand, red forward and blue reverse. The
+  inversion shows in the pileup as a **middle segment the other color from its
+  flanks**, spanning breakpoint to breakpoint.
 - **`facet=split`** puts those reads in a separate labelled section above the
   background pileup.
 

@@ -3963,8 +3963,8 @@ export const configManifest: ConfigManifest = {
                       "interchrom",
                       "splitInverted",
                       "splitSameStrand",
-                      "unpairedSplitInverted",
-                      "unpairedSplitSameStrand"
+                      "unpairedSplitReverse",
+                      "unpairedSplitForward"
                     ]
                   }
                 },
@@ -5177,8 +5177,8 @@ export const configManifest: ConfigManifest = {
                       "interchrom",
                       "splitInverted",
                       "splitSameStrand",
-                      "unpairedSplitInverted",
-                      "unpairedSplitSameStrand"
+                      "unpairedSplitReverse",
+                      "unpairedSplitForward"
                     ]
                   }
                 },
