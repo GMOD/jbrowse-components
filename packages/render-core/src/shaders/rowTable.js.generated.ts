@@ -13,23 +13,31 @@ function _min(a: number, b: number) {
   return b < a || Number.isNaN(a) ? b : a
 }
 
+function _udiv(a: number, b: number) {
+  return b === 0 ? a : Math.trunc(a / b)
+}
+
+function _umod(a: number, b: number) {
+  return b === 0 ? 0 : a % b
+}
+
 export function rowTableWidth(keys: number): number {
   return _max(_min(keys, 2048), 1)
 }
 
 export function rowTablePlaneHeight(keys: number): number {
   let w = rowTableWidth(keys)
-  let _t0 = Math.trunc(((((keys + w) >>> 0) - 1) >>> 0) / w)
+  let _t0 = _udiv(((((keys + w) >>> 0) - 1) >>> 0), w)
   return _max(_t0, 1)
 }
 
 export function rowTableTexelX(key: number, keys: number): number {
-  let _t0 = (key % rowTableWidth(keys))
+  let _t0 = _umod(key, rowTableWidth(keys))
   return _t0
 }
 
 export function rowTableTexelY(key: number, keys: number): number {
-  let _t0 = Math.trunc(key / rowTableWidth(keys))
+  let _t0 = _udiv(key, rowTableWidth(keys))
   return _t0
 }
 

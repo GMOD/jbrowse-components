@@ -783,6 +783,28 @@ const HELPERS: Record<string, string> = {
     '  return a * (1 - t) + b * t',
     '}',
   ].join('\n'),
+  // WGSL's integer `/` truncates, and defines `x / 0` as `x` and `x % 0` as 0
+  // where JS gives Infinity and NaN; the signed pair also wraps `MIN / -1`.
+  _udiv: [
+    'function _udiv(a: number, b: number) {',
+    '  return b === 0 ? a : Math.trunc(a / b)',
+    '}',
+  ].join('\n'),
+  _idiv: [
+    'function _idiv(a: number, b: number) {',
+    '  return b === 0 ? a : (a / b) | 0',
+    '}',
+  ].join('\n'),
+  _umod: [
+    'function _umod(a: number, b: number) {',
+    '  return b === 0 ? 0 : a % b',
+    '}',
+  ].join('\n'),
+  _imod: [
+    'function _imod(a: number, b: number) {',
+    '  return b === 0 ? 0 : (a % b) | 0',
+    '}',
+  ].join('\n'),
   // WGSL truncates a float toward zero and clamps it into the integer range;
   // a bare `| 0` or `>>> 0` wraps it instead.
   _u32: [
@@ -1198,11 +1220,13 @@ class Emitter {
               ? `((${raw}) >>> 0)`
               : `(${raw})`
         }
-        // Integer `/` truncates in WGSL and does not in JS. (`%` needs no such
-        // treatment: both languages take the sign of the dividend and truncate
-        // toward zero, so the operators already agree.)
-        if (e.op === '/' && this.divideIsIntegral(e)) {
-          return `Math.trunc(${this.expr(e.l)} / ${this.expr(e.r)})`
+        if ((e.op === '/' && this.divideIsIntegral(e)) || e.op === '%') {
+          const int = this.intArithType(e)
+          if (int) {
+            const helper = `_${int === 'u32' ? 'u' : 'i'}${e.op === '/' ? 'div' : 'mod'}`
+            this.usedHelpers.add(helper)
+            return `${helper}(${this.expr(e.l)}, ${this.expr(e.r)})`
+          }
         }
         if (e.op === '+' || e.op === '-' || e.op === '*') {
           const int = this.intArithType(e)

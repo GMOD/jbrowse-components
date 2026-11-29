@@ -380,13 +380,33 @@ describe('integer division', () => {
     expect(evaluate(out, 'f')(7, 2)).toBe(3.5)
   })
 
-  test('a remainder needs no adjustment in either signedness', () => {
-    // Both languages take the sign of the dividend and truncate toward zero.
+  test('a remainder takes the sign of the dividend, as WGSL does', () => {
     const out = emit(
       `fn f_0( a_0 : i32, b_0 : i32) -> i32 { return a_0 % b_0; }`,
       ['f'],
     )
     expect(evaluate(out, 'f')(-7, 2)).toBe(-1)
+  })
+
+  test.each(['u32', 'i32'])(
+    'a %s divide by zero gives the dividend and a remainder gives 0',
+    type => {
+      const out = emit(
+        `fn d_0( a_0 : ${type}, b_0 : ${type}) -> ${type} { return a_0 / b_0; }
+         fn m_0( a_0 : ${type}, b_0 : ${type}) -> ${type} { return a_0 % b_0; }`,
+        ['d', 'm'],
+      )
+      expect(evaluate(out, 'd')(5, 0)).toBe(5)
+      expect(evaluate(out, 'm')(5, 0)).toBe(0)
+    },
+  )
+
+  test('the signed quotient of MIN / -1 wraps, as WGSL defines it', () => {
+    const out = emit(
+      `fn d_0( a_0 : i32, b_0 : i32) -> i32 { return a_0 / b_0; }`,
+      ['d'],
+    )
+    expect(evaluate(out, 'd')(-2147483648, -1)).toBe(-2147483648)
   })
 })
 
@@ -400,7 +420,7 @@ describe('an un-annotated let takes its type from its initializer', () => {
       `fn f_0( a_0 : u32) -> u32 { let t_0 = a_0 + 1u; return t_0 / 2u; }`,
       ['f'],
     )
-    expect(out).toContain('Math.trunc')
+    expect(out).toContain('_udiv(')
     // Was 2.5 while the GPU said 2.
     expect(evaluate(out, 'f')(4)).toBe(2)
   })
@@ -890,7 +910,7 @@ test('a bare hex literal is an integer, so it takes the truncating divide', () =
   // Typing `0xff` off its trailing `f` made it an f32 and sent this down the
   // float path — WGSL truncates an integer quotient and JS does not.
   const out = emit(`fn f_0( n_0 : u32) -> u32 { return 0xff / u32(2); }`, ['f'])
-  expect(out).toContain('Math.trunc')
+  expect(out).toMatch(/_[iu]div\(/)
   expect(evaluate(out, 'f')(0)).toBe(127)
 })
 
