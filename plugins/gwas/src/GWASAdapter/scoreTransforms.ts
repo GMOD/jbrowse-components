@@ -2,19 +2,32 @@ import { isJexl, stringToJexlExpression } from '@jbrowse/core/util/jexlStrings'
 
 import type { JexlInstance } from '@jbrowse/core/util/jexlStrings'
 
+const negLog10 = (p: number) => -Math.log10(Math.max(p, Number.MIN_VALUE))
+
+// Number() underflows a p below ~1e-308 to 0, while the column's text keeps
+// its exponent
+function negLog10OfText(text: string) {
+  const [mantissa = '', exponent = ''] = text.split(/e/i)
+  const m = Number(mantissa)
+  return m > 0 ? -(Math.log10(m) + Number(exponent)) : negLog10(m)
+}
+
 // Native rather than jexl presets: jexl measured ~0.34M evals/s against
 // ~390M/s native. A Map, because an object literal would resolve 'toString'.
 export const SCORE_TRANSFORMS = new Map<
   string,
-  { label: string; apply?: (score: number) => number }
+  { label: string; apply?: (score: number, text?: unknown) => number }
 >([
   ['none', { label: 'None — column is already -log10(p)' }],
   [
     'negLog10',
     {
       label: '-log10 — column is a raw p-value',
-      // p underflows to an exact 0 in summary stats; the clamp keeps it finite
-      apply: p => -Math.log10(Math.max(p, Number.MIN_VALUE)),
+      // a true p of 0 is clamped to stay finite
+      apply: (p, text) =>
+        p === 0 && typeof text === 'string'
+          ? negLog10OfText(text)
+          : negLog10(p),
     },
   ],
   [

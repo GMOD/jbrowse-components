@@ -27,9 +27,9 @@ function beats(f: TopHit, top: TopHit | undefined) {
 
 /**
  * Each bin's highest-scoring feature, the lowest start among equals, in
- * ascending start: `negLog10` clamps every underflowed p of 0 to the same
- * ~323.3, so ties at the top are routine, and one broken by file order could
- * differ between two reads.
+ * ascending start: `negLog10` clamps every p of 0 to the same ~323.3, so ties
+ * at the top happen, and one broken by file order could differ between two
+ * reads.
  */
 export function topHitsOf(
   features: Feature[],

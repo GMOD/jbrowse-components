@@ -61,7 +61,7 @@ test('negLog10 maps a raw p-value to -log10(p)', () => {
   expect(t(5e-8)).toBeCloseTo(7.301)
 })
 
-test('negLog10 clamps underflowed p=0 to a large finite value', () => {
+test('negLog10 clamps a p of 0 to a large finite value', () => {
   const t = getScoreTransform('negLog10')!
   const v = t(0)
   expect(Number.isFinite(v)).toBe(true)

@@ -19,7 +19,9 @@ import type { BedFeatureData } from '@jbrowse/plugin-bed'
 export default class GWASAdapter extends BedTabixAdapter {
   declare config: GWASAdapterConfig
 
-  private readonly scoreTransform: ((score: number) => number) | undefined
+  private readonly scoreTransform: ReturnType<typeof getScoreTransform>
+
+  private readonly scoreColumn: string
 
   // with one, the join's fields are its alone: a file's own r2 column is
   // imputation quality
@@ -28,6 +30,7 @@ export default class GWASAdapter extends BedTabixAdapter {
   constructor(...args: ConstructorParameters<typeof BedTabixAdapter>) {
     super(...args)
     this.ldAdapterConfig = readConfObject(this.config, 'ldAdapter')
+    this.scoreColumn = readConfObject(this.config, 'scoreColumn')
     this.scoreTransform = getScoreTransform(
       this.config.scoreTransform,
       this.pluginManager?.jexl,
@@ -86,7 +89,7 @@ export default class GWASAdapter extends BedTabixAdapter {
   protected override featureOf(data: BedFeatureData) {
     const transform = this.scoreTransform
     if (transform && data.score !== undefined) {
-      data.score = transform(data.score)
+      data.score = transform(data.score, data[this.scoreColumn])
     }
     if (this.ldAdapterConfig) {
       delete data[LD_FIELD]

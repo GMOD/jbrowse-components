@@ -181,9 +181,9 @@ describe('LinearManhattanDisplay LD auto-index', () => {
     expect(mockRpcCall.mock.calls.length).toBeGreaterThan(beforeToggle)
   })
 
-  // Exact ties at the top are routine (negLog10 clamps every underflowed p=0 to
-  // the same ~323.3), and regions land in RPC-resolution order, so a tie
-  // broken by arrival would pick a different SNP on each load.
+  // Exact ties at the top happen (negLog10 clamps every p of 0 to the same
+  // ~323.3), and regions land in RPC-resolution order, so a tie broken by
+  // arrival would pick a different SNP on each load.
   it('breaks a score tie by region index, not by which region landed first', () => {
     const { createDisplay, mockRpcCall } = createTestEnvironment({
       marks: LD_MARKS,

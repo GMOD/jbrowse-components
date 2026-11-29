@@ -24,9 +24,12 @@ import type { Feature } from '@jbrowse/core/util'
 const pluginManager = new PluginManager([]).createPluggableElements()
 pluginManager.configure()
 
-const file = require.resolve('../../../../test_data/volvox/volvox.gwas.tsv.gz')
+const volvox =
+  require.resolve('../../../../test_data/volvox/volvox.gwas.tsv.gz')
+const underflow =
+  require.resolve('../../../../test_data/gwas/underflow_pvalues.tsv.gz')
 
-async function scores(scoreTransform: string) {
+async function scoresOf(file: string, conf: Record<string, unknown>) {
   const adapter = new GWASAdapter(
     GWASAdapterConfigSchema.create(
       {
@@ -37,7 +40,7 @@ async function scores(scoreTransform: string) {
             locationType: 'LocalPathLocation',
           },
         },
-        scoreTransform,
+        ...conf,
       },
       { pluginManager },
     ),
@@ -54,13 +57,27 @@ async function scores(scoreTransform: string) {
       })
       .pipe(toArray()),
   )
-  return features.map(f => f.get('score')!)
+  return features.map(f => f.get('score'))
 }
+
+const scores = async (scoreTransform: string) =>
+  (await scoresOf(volvox, { scoreTransform })).map(s => s!)
 
 test('a jexl: scoreTransform is evaluated per score', async () => {
   const raw = await scores('none')
   expect(raw.length).toBeGreaterThan(0)
   expect(await scores('jexl:score * 10')).toEqual(raw.map(s => s * 10))
+})
+
+test('negLog10 reads a p-value too small for a double off its text, and clamps only a true 0', async () => {
+  const [p1_2e400, p3e500, p0, p5e8] = await scoresOf(underflow, {
+    scoreColumn: 'pval',
+    scoreTransform: 'negLog10',
+  })
+  expect(p1_2e400).toBeCloseTo(400 - Math.log10(1.2))
+  expect(p3e500).toBeCloseTo(500 - Math.log10(3))
+  expect(p0).toBeCloseTo(-Math.log10(Number.MIN_VALUE))
+  expect(p5e8).toBeCloseTo(-Math.log10(5e-8))
 })
 
 describe('an LD join asked for through the fetch options', () => {
