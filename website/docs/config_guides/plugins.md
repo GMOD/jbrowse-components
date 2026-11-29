@@ -32,10 +32,12 @@ yourself by its url.
   track hub. Plugin authors submit a PR to
   [jbrowse-plugin-list](https://github.com/GMOD/jbrowse-plugin-list) to be
   listed.
-- **`name` must match the plugin's own registration** (`name = 'MyPlugin'` in
-  the plugin class) for a UMD build, which is looked up by that name once its
-  script has run. An ESM build declares its own name, and a store entry supplies
-  one.
+- **`name` must match a UMD build's global.** Once the script has run, the
+  loader reads the plugin from the global `JBrowsePlugin<name>`, which the
+  bundler names (esbuild's `globalName`, rollup's `output.name`). The plugin
+  templates build the global `JBrowsePluginTemplate`, so their config gives
+  `"name": "Template"`. An ESM build declares its own name, and a store entry
+  supplies one.
 - **Embedded components load plugins inline**; see the
   [inline plugins example](https://jbrowse.org/storybook/lgv/inline-plugin/).
 
