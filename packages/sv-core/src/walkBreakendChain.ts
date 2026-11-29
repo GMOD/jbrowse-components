@@ -76,7 +76,9 @@ export const BREAKEND_COLOCATION_BP = 1000
 
 /**
  * The junction an SV record describes, or undefined when it names no other end
- * (a single breakend, a symbolic ALT with no END, a plain SNV). Both ends come
+ * (a single breakend, a symbolic ALT with no END, a plain SNV) or when either
+ * end is on a contig the assembly lacks (`hs37d5`, `chrEBV`), which no panel
+ * could show and the walk therefore never hops onto. Both ends come
  * from `junctionEnds`, the resolver the split-view launchers use, so a walk
  * and a launch put a record's panels at the same coordinates.
  *
@@ -110,20 +112,25 @@ export function junctionFromFeature(
   ]
   const filter = feature.get('FILTER') as string | string[] | undefined
   const f = toCanonicalRefName(assembly)
-  return {
-    id: mateId === undefined ? feature.id() : feature.get('name'),
-    ...(mateId !== undefined && { mateId }),
-    ...(assemblyIds.length > 0 && { assemblyIds }),
-    ...([filter ?? []].flat().some(v => v !== 'PASS' && v !== '.') && {
-      filtered: true,
-    }),
-    refName: f(ends.own.refName),
-    pos: ends.own.pos,
-    keeps: ends.own.keeps,
-    mateRefName: f(ends.mate.refName),
-    matePos: ends.mate.pos,
-    mateKeeps: ends.mate.keeps,
-  }
+  const refName = f(ends.own.refName)
+  const mateRefName = f(ends.mate.refName)
+  return assembly.getRegionForRefName(refName) &&
+    assembly.getRegionForRefName(mateRefName)
+    ? {
+        id: mateId === undefined ? feature.id() : feature.get('name'),
+        ...(mateId !== undefined && { mateId }),
+        ...(assemblyIds.length > 0 && { assemblyIds }),
+        ...([filter ?? []].flat().some(v => v !== 'PASS' && v !== '.') && {
+          filtered: true,
+        }),
+        refName,
+        pos: ends.own.pos,
+        keeps: ends.own.keeps,
+        mateRefName,
+        matePos: ends.mate.pos,
+        mateKeeps: ends.mate.keeps,
+      }
+    : undefined
 }
 
 function near(a: number, b: number, tolerance: number) {

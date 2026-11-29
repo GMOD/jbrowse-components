@@ -30,7 +30,11 @@ import type { Assembly } from '@jbrowse/core/assemblyManager/assembly'
 //
 // Built through junctionFromFeature, so each end carries the side of its
 // breakend it keeps, read off the bracket.
-const lowerCase = { getCanonicalRefName2: (r: string) => r.toLowerCase() }
+const anyContig = (refName: string) => ({ refName, start: 0, end: 1e9 })
+const lowerCase = {
+  getCanonicalRefName2: (r: string) => r.toLowerCase(),
+  getRegionForRefName: anyContig,
+}
 
 function bnd(
   id: string,
@@ -467,7 +471,10 @@ describe('walkBreakendChain over a linear chain', () => {
 // -- so the chain walk was not merely one-directional on these callsets, it
 // never found a single junction.
 describe('walkBreakendChain over a paired-feature chain', () => {
-  const assembly = { getCanonicalRefName2: (r: string) => r } as Assembly
+  const assembly = {
+    getCanonicalRefName2: (r: string) => r,
+    getRegionForRefName: anyContig,
+  } as unknown as Assembly
 
   // chr1 -row1- chr2 -row2- chr3 -row3- chr4, one row per junction
   const ROWS = [
@@ -583,7 +590,34 @@ describe('a hop has to be one a molecule can make', () => {
 })
 
 describe('junctionFromFeature', () => {
-  const identity = { getCanonicalRefName2: (r: string) => r } as Assembly
+  const identity = {
+    getCanonicalRefName2: (r: string) => r,
+    getRegionForRefName: anyContig,
+  } as unknown as Assembly
+
+  // a decoy such as hs37d5 is in the callset and not in the assembly, and a
+  // walk that hopped onto it failed the whole launch with "region not found"
+  it('gives no junction for a record with an end on a contig the assembly lacks', () => {
+    const hg19 = {
+      getCanonicalRefName2: (r: string) => r,
+      getRegionForRefName: (r: string) =>
+        r === 'hs37d5' ? undefined : anyContig(r),
+    } as unknown as Assembly
+    const at = (refName: string, alt: string) =>
+      junctionFromFeature(
+        new SimpleFeature({
+          uniqueId: 'x',
+          refName,
+          start: 99,
+          end: 100,
+          ALT: [alt],
+        }),
+        hg19,
+      )
+    expect(at('chr1', 'C[chr2:201[')).toBeDefined()
+    expect(at('chr1', 'C[hs37d5:201[')).toBeUndefined()
+    expect(at('hs37d5', 'C[chr2:201[')).toBeUndefined()
+  })
 
   it('marks a record failing FILTER and passes PASS and "."', () => {
     const at = (FILTER: unknown) =>

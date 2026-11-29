@@ -526,3 +526,34 @@ test("a stop in the file's spelling resolves to the assembly's contig", async ()
   ).toEqual([['ctgA'], ['ctgB']])
   expectEdgeAt(view.views[1]!.pxToBp(400), 20_000, view.views[1]!.bpPerPx)
 })
+
+// A split read with a supplementary piece on a decoy the assembly lacks failed
+// the whole launch, though the view could place every other piece.
+test('a stop on a contig the assembly lacks gets no panel and the rest open', async () => {
+  const session = setup()
+  await withWidth(session, () =>
+    navToMultiLevelBreak({
+      session,
+      assemblyName: 'volvox',
+      windowSize: 5000,
+      feature: new SimpleFeature({
+        uniqueId: 'read1',
+        refName: 'ctgA',
+        start: 59_000,
+        end: 60_000,
+        strand: 1,
+        mate: { refName: 'hs37d5', start: 100, end: 900, strand: 1 },
+      }),
+      stops: [
+        { refName: 'ctgA', pos: 60_000 },
+        { refName: 'hs37d5', pos: 100 },
+        { refName: 'hs37d5', pos: 900 },
+        { refName: 'ctgB', pos: 20_000 },
+      ],
+    }),
+  )
+  const view = splitViews(session)[0] as unknown as BreakpointViewModel
+  expect(
+    view.views.map(v => [...new Set(v.displayedRegions.map(r => r.refName))]),
+  ).toEqual([['ctgA'], ['ctgB']])
+})

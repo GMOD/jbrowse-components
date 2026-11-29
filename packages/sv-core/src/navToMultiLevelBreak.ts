@@ -5,6 +5,7 @@ import { awaitSplitViewSettled, openOrReuseSplitView } from './openSplitView.ts'
 import {
   breakpointBpPerPx,
   getBreakendAssemblyRegions,
+  loadAssemblyRegions,
   makeTitle,
   splitRegionAtPosition,
   toCanonicalRefName,
@@ -98,37 +99,38 @@ export async function navToMultiLevelBreak({
    */
   stops?: PanelStop[]
 }) {
-  const { assembly, coverage } = await getBreakendAssemblyRegions({
-    feature,
-    session,
-    assemblyName,
-  })
-  const { refName, pos, mateRefName, matePos } = coverage
-
-  const chain =
+  const { assembly, chain } =
     stops !== undefined && stops.length > 0
-      ? stops
-      : [
-          { refName, pos },
-          { refName: mateRefName, pos: matePos },
-        ]
-  // Every stop resolves the same way, the record's own two ends included:
-  // `getBreakendAssemblyRegions` found those by this exact lookup against this
-  // exact assembly, so special-casing them here only said the same thing twice.
+      ? {
+          assembly: await loadAssemblyRegions({ session, assemblyName }),
+          chain: stops,
+        }
+      : await getBreakendAssemblyRegions({
+          feature,
+          session,
+          assemblyName,
+        }).then(({ assembly, coverage }) => ({
+          assembly,
+          chain: [
+            { refName: coverage.refName, pos: coverage.pos },
+            { refName: coverage.mateRefName, pos: coverage.matePos },
+          ],
+        }))
   // A stop arrives in its file's spelling (a read's SA tag names `chr3` where
   // the assembly keeps `3`), so it is canonicalized the way the record's own
-  // ends are.
+  // ends are. A stop on a contig the assembly lacks, a split read's piece on a
+  // decoy, gets no panel, and the others still open.
   const canonical = toCanonicalRefName(assembly)
-  const panels = chain.map(stop => {
+  const panels = chain.flatMap(stop => {
     const refName = canonical(stop.refName)
     const region = assembly.getRegionForRefName(refName)
-    if (!region) {
-      throw new Error(
-        `region ${stop.refName} not found in assembly ${assemblyName}`,
-      )
-    }
-    return { ...stop, refName, region }
+    return region ? [{ ...stop, refName, region }] : []
   })
+  if (panels.length === 0) {
+    throw new Error(
+      `regions ${chain.map(s => s.refName).join(', ')} not found in assembly ${assemblyName}`,
+    )
+  }
 
   const { view, reused } = await openOrReuseSplitView({
     session,

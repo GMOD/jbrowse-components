@@ -256,6 +256,23 @@ export function getBreakendCoveringRegions({
       }
 }
 
+export async function loadAssemblyRegions({
+  session,
+  assemblyName,
+}: {
+  session: AssemblyHost
+  assemblyName: string
+}) {
+  const assembly = await session.assemblyManager.waitForAssembly(assemblyName)
+  if (!assembly) {
+    throw new Error(`assembly ${assemblyName} not found`)
+  }
+  if (!assembly.regions) {
+    throw new Error(`assembly ${assemblyName} regions not loaded`)
+  }
+  return assembly
+}
+
 /**
  * #api
  * Loads the assembly for a breakend feature and resolves the two regions its
@@ -271,14 +288,7 @@ export async function getBreakendAssemblyRegions({
   session: AssemblyHost
   assemblyName: string
 }) {
-  const { assemblyManager } = session
-  const assembly = await assemblyManager.waitForAssembly(assemblyName)
-  if (!assembly) {
-    throw new Error(`assembly ${assemblyName} not found`)
-  }
-  if (!assembly.regions) {
-    throw new Error(`assembly ${assemblyName} regions not loaded`)
-  }
+  const assembly = await loadAssemblyRegions({ session, assemblyName })
   const coverage = getBreakendCoveringRegions({ feature, assembly })
   const { refName, mateRefName } = coverage
   const region = assembly.getRegionForRefName(refName)
