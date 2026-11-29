@@ -71,7 +71,10 @@ function displayedRegionSpans(blocks: readonly ContentBlock[]) {
     displayedRegionIndex,
   } of blocks) {
     const last = spans.at(-1)
-    if (last?.displayedRegionIndex === displayedRegionIndex) {
+    if (
+      last !== undefined &&
+      last.displayedRegionIndex === displayedRegionIndex
+    ) {
       last.start = Math.min(last.start, start)
       last.end = Math.max(last.end, end)
     } else {
