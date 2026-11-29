@@ -26,7 +26,7 @@ const Row = observer(function Row({ entry }: { entry: ColorLegendEntry }) {
         style={{
           width: 80,
           height: SWATCH,
-          backgroundImage: legendGradientCss(gradient, 'transparent'),
+          backgroundImage: legendGradientCss(gradient, 'Canvas'),
         }}
       />
       <span>{gradient.maxLabel}</span>

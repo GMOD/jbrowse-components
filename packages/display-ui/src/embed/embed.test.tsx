@@ -274,6 +274,42 @@ test('a legend over a key too long to list draws its one summary line, not every
   expect(legend.querySelectorAll('svg')).toHaveLength(0)
 })
 
+// a translucent stop is mixed with the page ground, as the floating legend
+// mixes it with its paper, so nothing drawn behind the key shows through
+test('a legend gradient flattens its translucent stops over the page ground', () => {
+  const view = {
+    getTrack: () => ({
+      activeDisplay: {
+        legendSpec: {
+          sections: [
+            {
+              id: 'score',
+              items: [
+                {
+                  label: 'score',
+                  gradient: {
+                    minLabel: '0',
+                    maxLabel: '1',
+                    stops: [
+                      { color: 'red', offset: 0, opacity: 0.2 },
+                      { color: 'red', offset: 1 },
+                    ],
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      },
+    }),
+  }
+  render(<Legend view={view} trackId="score" />)
+  const bar = screen.getByText('0').nextElementSibling
+  expect(bar instanceof HTMLElement && bar.style.backgroundImage).toMatch(
+    /color-mix\(in srgb, red 20%, canvas/i,
+  )
+})
+
 test('a resize bar draws only under a track that has a display', () => {
   const view = {
     getTrack: (trackId: string) =>
