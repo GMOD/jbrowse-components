@@ -15,6 +15,7 @@ import {
   statusMessageText,
   statusSource,
 } from '../util/progress.ts'
+import SimpleFeature from '../util/simpleFeature.ts'
 import {
   getAssemblyRegions,
   getCytobands,
@@ -446,7 +447,18 @@ export default function assemblyFactory(
                   .filter(r => r.circular)
                   .map(r => maps.refNameAliases[r.refName] ?? r.refName),
               ),
-              cytobands,
+              cytobands: cytobands.map(
+                f =>
+                  new SimpleFeature({
+                    ...f.toJSON(),
+                    refName:
+                      canonicalRefNameIn(
+                        maps.refNameAliases,
+                        maps.lowerCaseRefNameAliases,
+                        f.get('refName'),
+                      ) || f.get('refName'),
+                  }),
+              ),
               geneticCodes,
             })
           }

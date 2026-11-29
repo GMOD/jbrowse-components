@@ -33,14 +33,14 @@ export type Cytoband = ReturnType<typeof getCytobands>[number]
 export function getCytobands(assembly: Assembly | undefined, refName: string) {
   return (
     assembly?.cytobands
-      ?.map(f => ({
-        refName: assembly.getCanonicalRefName2(f.get('refName')),
+      ?.filter(f => f.get('refName') === refName)
+      .map(f => ({
+        refName,
         start: f.get('start'),
         end: f.get('end'),
         type: f.get('gieStain') as string,
         name: f.get('name'),
-      }))
-      .filter(f => f.refName === refName) ?? []
+      })) ?? []
   )
 }
 
