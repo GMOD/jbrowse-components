@@ -19,7 +19,6 @@ export interface TestContact {
  */
 export function toContacts(
   contacts: TestContact[],
-  resolution: number,
   appliedNormalization = 'KR',
 ): MultiRegionContacts {
   const groups: { region1Idx: number; region2Idx: number; c: TestContact[] }[] =
@@ -51,7 +50,6 @@ export function toContacts(
   return {
     pairs,
     numContacts: contacts.length,
-    resolution,
     appliedNormalizations: [appliedNormalization],
   }
 }

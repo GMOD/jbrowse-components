@@ -18,8 +18,7 @@ const ROT_45 = Math.SQRT1_2
 async function run(region: Region, records: TestContact[], res: number) {
   jest.mocked(getAdapter).mockResolvedValue({
     dataAdapter: {
-      getMultiRegionContactRecords: () =>
-        Promise.resolve(toContacts(records, res)),
+      getMultiRegionContactRecords: () => Promise.resolve(toContacts(records)),
     },
   } as unknown as Awaited<ReturnType<typeof getAdapter>>)
   const out = await executeRenderHicData({

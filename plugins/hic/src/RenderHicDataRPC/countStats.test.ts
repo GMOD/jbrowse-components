@@ -27,7 +27,6 @@ async function statsFor(counts: number[]) {
       region1Idx: 0,
       region2Idx: 0,
     })),
-    RES,
   )
   jest.mocked(getAdapter).mockResolvedValue({
     dataAdapter: {

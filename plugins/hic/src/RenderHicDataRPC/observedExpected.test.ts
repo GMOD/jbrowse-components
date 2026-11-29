@@ -64,15 +64,12 @@ const INTRA: ExpectedValues = {
 const INTER: ExpectedValues = { kind: 'inter', average: 0.5 }
 
 function threePairs() {
-  const contacts = toContacts(
-    [
-      { bin1: 0, bin2: 0, counts: 16, region1Idx: 0, region2Idx: 0 },
-      { bin1: 0, bin2: 3, counts: 3, region1Idx: 0, region2Idx: 0 },
-      { bin1: 5, bin2: 5, counts: 2, region1Idx: 0, region2Idx: 1 },
-      { bin1: 7, bin2: 8, counts: 9, region1Idx: 1, region2Idx: 1 },
-    ],
-    RES,
-  )
+  const contacts = toContacts([
+    { bin1: 0, bin2: 0, counts: 16, region1Idx: 0, region2Idx: 0 },
+    { bin1: 0, bin2: 3, counts: 3, region1Idx: 0, region2Idx: 0 },
+    { bin1: 5, bin2: 5, counts: 2, region1Idx: 0, region2Idx: 1 },
+    { bin1: 7, bin2: 8, counts: 9, region1Idx: 1, region2Idx: 1 },
+  ])
   return contacts
 }
 

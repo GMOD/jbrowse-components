@@ -25,8 +25,7 @@ test('the pack after the download reports its own determinate phase', async () =
   }))
   jest.mocked(getAdapter).mockResolvedValue({
     dataAdapter: {
-      getMultiRegionContactRecords: () =>
-        Promise.resolve(toContacts(contacts, RES)),
+      getMultiRegionContactRecords: () => Promise.resolve(toContacts(contacts)),
     },
   } as unknown as Awaited<ReturnType<typeof getAdapter>>)
   const regions: Region[] = [

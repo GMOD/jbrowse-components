@@ -22,8 +22,7 @@ const SPAN = 1000
 async function run(records: TestContact[]) {
   jest.mocked(getAdapter).mockResolvedValue({
     dataAdapter: {
-      getMultiRegionContactRecords: () =>
-        Promise.resolve(toContacts(records, RES)),
+      getMultiRegionContactRecords: () => Promise.resolve(toContacts(records)),
     },
   } as unknown as Awaited<ReturnType<typeof getAdapter>>)
   const res = await executeRenderHicData({

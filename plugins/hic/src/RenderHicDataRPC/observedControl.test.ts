@@ -52,14 +52,11 @@ function values(data: HicDataResult) {
 }
 
 function twoPairs() {
-  return toContacts(
-    [
-      { bin1: 0, bin2: 0, counts: 9, region1Idx: 0, region2Idx: 0 },
-      { bin1: 0, bin2: 3, counts: 0, region1Idx: 0, region2Idx: 0 },
-      { bin1: 5, bin2: 5, counts: 3, region1Idx: 0, region2Idx: 1 },
-    ],
-    10,
-  )
+  return toContacts([
+    { bin1: 0, bin2: 0, counts: 9, region1Idx: 0, region2Idx: 0 },
+    { bin1: 0, bin2: 3, counts: 0, region1Idx: 0, region2Idx: 0 },
+    { bin1: 5, bin2: 5, counts: 3, region1Idx: 0, region2Idx: 1 },
+  ])
 }
 
 // Both scaled to the geometric-mean depth, then a pseudocount of 1: with the
@@ -145,10 +142,9 @@ test('no control matrix at the binsize paints counts and says so', async () => {
 // counts from a vector balancing rows to 1 sit far below the pseudocount;
 // in contacts, the map's doubled count reads as a doubling again
 test('each count turns into contacts before the pseudocount', async () => {
-  const contacts = toContacts(
-    [{ bin1: 0, bin2: 2, counts: 0.006, region1Idx: 0, region2Idx: 0 }],
-    10,
-  )
+  const contacts = toContacts([
+    { bin1: 0, bin2: 2, counts: 0.006, region1Idx: 0, region2Idx: 0 },
+  ])
   contacts.pairs[0]!.control = {
     counts: Float32Array.of(0.003),
     depth: 1,
@@ -170,10 +166,9 @@ test('a map over its control is the inverse of the control over the map', async 
     depth: number,
     controlDepth: number,
   ) => {
-    const contacts = toContacts(
-      [{ bin1: 0, bin2: 2, counts, region1Idx: 0, region2Idx: 0 }],
-      10,
-    )
+    const contacts = toContacts([
+      { bin1: 0, bin2: 2, counts, region1Idx: 0, region2Idx: 0 },
+    ])
     contacts.pairs[0]!.control = {
       counts: Float32Array.of(control),
       depth,

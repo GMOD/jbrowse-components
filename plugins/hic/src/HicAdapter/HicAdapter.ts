@@ -54,7 +54,6 @@ export interface RegionPairContacts extends ContactRecords {
 export interface MultiRegionContacts {
   pairs: RegionPairContacts[]
   numContacts: number
-  resolution: number
   /**
    * What the pairs with contacts got, the requested normalization first: each
    * pair falls back on its own, so a view across chromosomes can hold more
@@ -317,7 +316,7 @@ export default class HicAdapter extends BaseFeatureDataAdapter<HicAdapterConfig>
       applied.size === 0 || applied.has(normalization)
         ? [...new Set([normalization, ...applied])]
         : [...applied]
-    return { pairs, numContacts, resolution, appliedNormalizations }
+    return { pairs, numContacts, appliedNormalizations }
   }
 
   private async fetchRegionPairRecords({
