@@ -1494,7 +1494,7 @@ describe('stacked sub-rows for overlapping split segments', () => {
       }
     })
 
-    test('two pieces whose overlap lies in no displayed region keep one row', () => {
+    test('a molecule no region shows on both strands keeps one row, though two of its pieces overlap off screen', () => {
       const forward: Piece = [500, 2500, 0, PRIMARY, 1]
       const reverse: Piece = [2000, 3500, 2000, SUPP, -1]
       const [left, right] = layoutRegions(

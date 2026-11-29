@@ -60,8 +60,8 @@ between two rows of one stacked molecule is an elbow.
   one region shows on both strands with a supplementary goes on to the
   cross-region merge (`foldableChains`, a strand mask per chain index in a
   `Uint8Array`, reading no names). That leaves out every unsplit pair and
-  every split read on one strand, and two pieces whose overlap lies in no
-  displayed region keep one row.
+  every split read on one strand, and a molecule no region shows on both
+  strands keeps one row though two of its pieces overlap off screen.
 - **The block.** A stacked molecule reserves its two rows over its whole extent
   (`placeChainBlock`), with no blank row under it, so no other molecule
   interleaves between its rows and its connectors stay inside it.
@@ -124,6 +124,9 @@ between two rows of one stacked molecule is an elbow.
 - A three-piece fold set's arms exchange rows when an end piece leaves the
   loaded regions, since the walk that picks the top strand then starts
   elsewhere (STK11's first piece leaving swaps the other two).
+- A molecule that goes on to the merge also stacks a fold whose overlap no
+  region shows, so cutting a region in two can drop that fold and its second
+  row (4 of 3,000 random views in the review's property probe).
 - Group-by lays out each lane separately, so a fold whose arms fall into two
   lanes (grouped by strand) stacks in neither. Sort is not offered in the
   linked view.
