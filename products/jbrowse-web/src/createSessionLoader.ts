@@ -83,5 +83,10 @@ export function reloadSessionLoader(
     initialTimestamp: Date.now(),
     configSnapshot,
     sessionSource: { type: 'snapshot', snapshot: sessionSnapshot },
+    previouslyLoadedPlugins: structuredClone(
+      [...(prev.runtimePlugins ?? []), ...(prev.sessionPlugins ?? [])].map(
+        r => r.definition,
+      ),
+    ),
   })
 }

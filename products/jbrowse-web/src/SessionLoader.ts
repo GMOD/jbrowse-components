@@ -8,6 +8,7 @@ import {
 import {
   dropVendoredPlugins,
   pluginsNotIn,
+  resolvedPluginUrl,
 } from '@jbrowse/core/pluginDefinitions'
 import {
   sessionParamKind,
@@ -66,6 +67,14 @@ type ReloadPluginManagerCallback = (
 // is downstream of here, through createPluginManager.
 interface DetachableRootModel extends IStateTreeNode {
   detach: () => void
+}
+
+function loadsFromAnyOf(
+  definition: PluginDefinition,
+  loaded: PluginDefinition[],
+) {
+  const url = resolvedPluginUrl(definition)
+  return url !== undefined && loaded.some(l => resolvedPluginUrl(l) === url)
 }
 
 /**
@@ -156,6 +165,12 @@ const SessionLoader = types
      * to a `snapshot` variant when rebuilding from a live session)
      */
     sessionSource: types.frozen<SessionSource | undefined>(undefined),
+    /**
+     * #property
+     * every plugin the app this loader replaces had loaded; a session entry at
+     * one of their urls restores without the trust gate
+     */
+    previouslyLoadedPlugins: types.frozen<PluginDefinition[]>([]),
   })
   .volatile<{
     sessionTriaged: SessionTriagedInfo | undefined
@@ -559,12 +574,10 @@ const SessionLoader = types
           dropVendoredPlugins(snap.sessionPlugins ?? []),
           (self.runtimePlugins ?? []).map(r => r.definition),
         )
-        // the plugin-install reload path always passes
-        // userAcceptedConfirmation, so a store outage cannot eat it
-        if (
-          userAcceptedConfirmation ||
-          (await arePluginsTrusted(sessionPlugins))
-        ) {
+        const unvetted = sessionPlugins.filter(
+          d => !loadsFromAnyOf(d, self.previouslyLoadedPlugins),
+        )
+        if (userAcceptedConfirmation || (await arePluginsTrusted(unvetted))) {
           const { records, failures } = await loadPluginRecords(sessionPlugins)
           self.addPluginLoadFailures(failures)
           self.setSessionPlugins(records)
@@ -576,7 +589,7 @@ const SessionLoader = types
           self.setSessionTriaged({
             snap,
             origin: 'session',
-            reason: sessionPlugins,
+            reason: unvetted,
           })
         }
       } catch (e) {
@@ -747,16 +760,11 @@ const SessionLoader = types
     async loadSessionByType() {
       try {
         if (self.sessionSource) {
-          // HMR / reload path: sessionSource pre-set to the user's own live
-          // session snapshot, whose plugins were already accepted when added
-          // in-session. Load those (already-trusted) session plugins without
-          // re-triaging. Incoming URL sessions never reach here — they vet via
-          // decodeImportedSession etc.
+          // plugin reload: the live session can hold entries nothing vetted (a
+          // dedupe-dropped one, or one a session opened in-app brought), so it
+          // is gated like any other; see previouslyLoadedPlugins
           if (self.sessionSource.type === 'snapshot' && !self.sessionPlugins) {
-            await self.loadSession(
-              self.sessionSource.snapshot as SessionSnap,
-              true,
-            )
+            await self.loadSession(self.sessionSource.snapshot as SessionSnap)
           }
         } else if (self.sessionQueryType === 'spec') {
           self.decodeSessionSpec()

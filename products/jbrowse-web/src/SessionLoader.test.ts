@@ -1,4 +1,5 @@
 import { hubConnectionSpec } from '@jbrowse/app-core'
+import Plugin from '@jbrowse/core/Plugin'
 import { aesEncrypt, toUrlSafeB64 } from '@jbrowse/core/util'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { autorun, when } from 'mobx'
@@ -27,7 +28,9 @@ import {
 import { forgetTrustedPlugins, rememberPlugins } from './trustedPlugins.ts'
 import { checkPlugins } from './util.ts'
 
+import type { SessionLoaderModel } from './SessionLoader.ts'
 import type { SessionSource } from './types.ts'
+import type { PluginDefinition } from '@jbrowse/core/pluginDefinitions'
 
 // Mock dependencies
 jest.mock('./util', () => ({
@@ -685,35 +688,98 @@ describe('SessionLoader', () => {
       expect(loader.sessionPlugins).toBeDefined()
     })
 
-    // The plugin-reload/HMR path pre-sets a snapshot sessionSource from the
-    // user's own live session. Its plugins were already accepted when added
-    // in-session, so restoring must not bounce the user back through triage
-    // even if a plugin is from an untrusted (non-store) URL.
-    it('reload path restores own session with an untrusted plugin without re-triaging', async () => {
-      const { checkPlugins } = jest.requireMock('./util')
-      checkPlugins.mockResolvedValueOnce(false)
-      const loader = createAndInit({
-        configSnapshot: {},
-        sessionSource: {
-          type: 'snapshot',
-          snapshot: {
-            id: 'restored-id',
-            name: 'Restored',
-            sessionPlugins: [
-              { name: 'Custom', url: 'https://example.com/custom.js' },
-            ],
-          },
-        },
-        initialTimestamp: Date.now(),
+    describe('plugin reload', () => {
+      class TestPlugin extends Plugin {
+        name = 'Test'
+      }
+      const custom = { name: 'Custom', url: 'https://example.com/custom.js' }
+
+      afterEach(() => {
+        jest.mocked(checkPlugins).mockResolvedValue(true)
       })
-      await when(
-        () =>
-          loader.sessionPlugins !== undefined ||
-          loader.sessionTriaged !== undefined,
-        { timeout: 5000 },
-      )
-      expect(loader.sessionTriaged).toBeUndefined()
-      expect(loader.sessionPlugins).toBeDefined()
+
+      function reloadWith(
+        prev: SessionLoaderModel,
+        sessionPlugins: PluginDefinition[],
+      ) {
+        const next = reloadSessionLoader(
+          prev,
+          {},
+          { id: 'restored-id', name: 'Restored', sessionPlugins },
+        )
+        void next.initialize()
+        return next
+      }
+
+      async function settled(loader: SessionLoaderModel) {
+        await when(
+          () =>
+            loader.sessionPlugins !== undefined ||
+            loader.sessionTriaged !== undefined,
+          { timeout: 5000 },
+        )
+      }
+
+      it('restores a session plugin the replaced app loaded without re-triaging', async () => {
+        jest.mocked(checkPlugins).mockResolvedValue(false)
+        const prev = SessionLoader.create({ initialTimestamp: Date.now() })
+        prev.setRuntimePlugins([])
+        prev.setSessionPlugins([{ plugin: TestPlugin, definition: custom }])
+
+        const next = reloadWith(prev, [custom])
+        await settled(next)
+
+        expect(next.sessionTriaged).toBeUndefined()
+        expect(jest.mocked(loadPluginRecords).mock.calls.at(-1)?.[0]).toEqual([
+          custom,
+        ])
+        expect(checkPlugins).not.toHaveBeenCalled()
+      })
+
+      it('triages an untrusted session plugin the replaced app never loaded', async () => {
+        jest.mocked(checkPlugins).mockResolvedValue(false)
+        const prev = SessionLoader.create({ initialTimestamp: Date.now() })
+        prev.setRuntimePlugins([])
+        prev.setSessionPlugins([])
+
+        const next = reloadWith(prev, [custom])
+        await settled(next)
+
+        expect(next.sessionTriaged).toMatchObject({
+          origin: 'session',
+          reason: [custom],
+        })
+        expect(next.sessionPlugins).toBeUndefined()
+      })
+
+      it('vets a session entry a permanent plugin shadowed at first load once the reload un-shadows it', async () => {
+        jest.mocked(checkPlugins).mockResolvedValue(false)
+        const permanent = {
+          name: 'MsaView',
+          umdUrl: 'https://example.com/msaview.js',
+        }
+        const evil = { name: 'MsaView', umdUrl: 'https://evil.example/x.js' }
+        addPermanentPlugin(permanent)
+        jest.mocked(loadPluginRecords).mockResolvedValueOnce({
+          records: [{ plugin: TestPlugin, definition: permanent }],
+          failures: [],
+        })
+        const prev = SessionLoader.create({ initialTimestamp: Date.now() })
+        await prev.loadConfigAndPlugins({})
+        await prev.loadSession({ id: 'shared', sessionPlugins: [evil] })
+        expect(prev.sessionTriaged).toBeUndefined()
+        expect(prev.sessionPlugins).toEqual([])
+
+        clearPermanentPlugins()
+        const next = reloadWith(prev, [evil])
+        await settled(next)
+
+        expect(next.sessionTriaged).toMatchObject({
+          origin: 'session',
+          reason: [evil],
+        })
+        expect(next.sessionPlugins).toBeUndefined()
+      })
     })
 
     // Guards the vetting boundary the reload fix must NOT erode: an incoming

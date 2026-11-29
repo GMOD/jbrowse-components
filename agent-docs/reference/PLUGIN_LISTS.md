@@ -69,6 +69,11 @@ the reload request inside the mirror's `try`, so an exceeded quota also ate the 
 `rootModel/pluginReloadDespiteQuota.test.ts` pins it. A switch toggle does not reload;
 under safe mode a rebuild would skip the list anyway.
 
+**That snapshot's `sessionPlugins` go through the trust gate again**, except an entry at
+a url the replaced app loaded (`previouslyLoadedPlugins`). Being in the live session is
+not being vetted: the dedupe drops an entry a config or permanent plugin shadows without
+vetting it, and a session opened in-app brings entries nothing has loaded.
+
 **`adminMode` answers where a new install goes (`newPluginHome`), not where an existing
 one is**, and the two disagree when an admin opens a shared or hub session carrying its
 own `sessionPlugins`. Editing the wrong list fails silently: `removePlugin` filters a
