@@ -1057,7 +1057,7 @@ loaded, through the config's `plugins`, a hosted config, or a session's
   the [TP53 structures tutorial](/docs/tutorials/tp53_structures) is one of
   these specs.
 - `MsaView` from
-  [`jbrowse-plugin-msaview`](https://github.com/GMOD/jbrowse-plugin-msaview/blob/main/docs/launch-parameters.md)
+  [`jbrowse-plugin-msaview`](https://github.com/GMOD/jbrowse-plugin-msaview/blob/main/docs/launching.md#parameters)
   (`msa`, `tree`, `msaFileLocation`, `connectedViewId`, `connectedTranscript`).
 
 Both publish what a launch resolved as `view.report`, which the live-model
@@ -1183,7 +1183,7 @@ A plain JSON snapshot, the shape "Export session..." produces, and the Share
 button's "Plaintext JSON" option: the longest format, and the one to read.
 
 ```text
-&session=json-{"session":{"id":"xSHu7qGJN","name":"test","sessionPlugins":[{"name":"MsaView","url":"https://unpkg.com/jbrowse-plugin-msaview/dist/jbrowse-plugin-msaview.umd.production.min.js"}]}}
+&session=json-{"session":{"id":"xSHu7qGJN","name":"test","sessionPlugins":[{"name":"MsaView","esmUrl":"https://jbrowse.org/plugins/jbrowse-plugin-msaview/latest/dist/jbrowse-plugin-msaview.esm.js"}]}}
 ```
 
 ### &session=encoded-

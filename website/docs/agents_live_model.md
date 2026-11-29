@@ -468,7 +468,7 @@ its
 and
 [figure properties](https://github.com/GMOD/jbrowse-plugin-protein3d/blob/main/docs/sessions.md),
 and
-[reading an MsaView](https://github.com/GMOD/jbrowse-plugin-msaview/blob/main/docs/reading-the-view.md).
+[reading an MsaView](https://github.com/GMOD/jbrowse-plugin-msaview/blob/main/docs/launching.md#reading-the-result).
 
 **An action's argument shape, for a plugin view whose docs leave it out:** take
 the type from `pluginManager.getViewElements().map(v => v.name)`, open a
