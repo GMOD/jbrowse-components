@@ -154,6 +154,7 @@ export const CI_GATE_SUITES = [
   'Mark Display',
   'Miscellaneous Tracks',
   'Multi-Way Synteny Views',
+  'Runtime Plugin',
   'Synteny Views',
   'Variants Track',
   'Wiggle Color Change',
