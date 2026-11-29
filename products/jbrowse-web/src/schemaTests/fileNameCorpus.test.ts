@@ -130,7 +130,7 @@ const hasQuery = (name: string) => /^[a-z][\w+.-]*:\/\/[^?#]*[?#]/i.test(name)
 
 interface Intended {
   reason: string
-  when: (name: string) => boolean
+  when: (name: string, predicate: Predicate) => boolean
 }
 
 interface Predicate {
@@ -139,10 +139,13 @@ interface Predicate {
   intended?: Intended[]
 }
 
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+
 const queryStripped: Intended = {
   reason:
     "the table matches a URL's basename, so a query string no longer hides the extension",
-  when: hasQuery,
+  when: (name, { old, now }) =>
+    hasQuery(name) && same(now(name), old(name.split(/[?#]/, 1)[0]!)),
 }
 
 const predicates: Record<string, Predicate> = {
@@ -417,16 +420,14 @@ test('the corpus holds the repo’s test data, demo and spec names', () => {
 
 describe.each(Object.entries(predicates))('%s', (_, predicate) => {
   const differences = corpus.filter(
-    name =>
-      JSON.stringify(predicate.old(name)) !==
-      JSON.stringify(predicate.now(name)),
+    name => !same(predicate.old(name), predicate.now(name)),
   )
   const intended = predicate.intended ?? []
 
   test('agrees with the old copy except where a difference is intended', () => {
     expect(
       differences
-        .filter(name => !intended.some(i => i.when(name)))
+        .filter(name => !intended.some(i => i.when(name, predicate)))
         .map(name => ({
           name,
           old: predicate.old(name),
@@ -438,7 +439,7 @@ describe.each(Object.entries(predicates))('%s', (_, predicate) => {
   test('every intended difference is exercised', () => {
     expect(
       intended
-        .filter(i => !differences.some(name => i.when(name)))
+        .filter(i => !differences.some(name => i.when(name, predicate)))
         .map(i => i.reason),
     ).toEqual([])
   })
