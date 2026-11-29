@@ -31,7 +31,6 @@ export function eagerGraphDump() {
         if (info) {
           graph.source[id] = {
             imports: info.importedIds,
-            dynamic: info.dynamicallyImportedIds,
           }
         }
       }
@@ -43,7 +42,6 @@ export function eagerGraphDump() {
         if (chunk.type === 'chunk') {
           graph.chunks[file] = {
             imports: chunk.imports,
-            dynamicImports: chunk.dynamicImports,
             // the module the chunk exists for, when it is an entry — the root
             // a per-page walk of `graph.source` starts from
             facadeModuleId: chunk.facadeModuleId,
