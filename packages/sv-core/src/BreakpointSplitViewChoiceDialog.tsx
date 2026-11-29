@@ -101,10 +101,20 @@ const BreakpointSplitViewChoiceDialog = observer(
     const windowSizeNum = Number(windowSize) || 0
     // A launcher holding the loci already (a split read's junctions) leaves
     // nothing to infer; its ends a window apart on one contig share a panel,
-    // and past two panels there is no single row to lay them on.
-    const panels = stops && mergeStopsWithin(stops, windowSizeNum)
-    const given = panels !== undefined
-    const isSplitLevel = viewType === 'split' || (given && panels.length > 2)
+    // a stop on a contig the assembly lacks gets none, and past two panels, or
+    // short of two placed ends, there is no single row to lay them on.
+    const assembly = session.assemblyManager.get(assemblyName)
+    const placed = stops?.filter(
+      stop =>
+        !assembly?.regions ||
+        assembly.getRegionForRefName(
+          assembly.getCanonicalRefName2(stop.refName),
+        ) !== undefined,
+    )
+    const panels = placed && mergeStopsWithin(placed, windowSizeNum)
+    const given = placed !== undefined && panels !== undefined
+    const offersSingle = !given || (panels.length <= 2 && placed.length >= 2)
+    const isSplitLevel = viewType === 'split' || !offersSingle
     // Only for the stacked shape. A single-level view lays its loci along one
     // row, so a third one is more of the row rather than another panel, and
     // `navToSingleLevelBreak` frames the record's own pair.
@@ -141,7 +151,7 @@ const BreakpointSplitViewChoiceDialog = observer(
               )
             : start && findJunctionsNear
               ? await walkBreakendChain({ start, findJunctionsNear })
-              : panels
+              : stops && mergeStopsWithin(stops, windowSizeNum)
           await (isSplitLevel
             ? navToMultiLevelBreak({
                 stableViewId: suffixedId('multilevel'),
@@ -194,7 +204,7 @@ const BreakpointSplitViewChoiceDialog = observer(
                 }
               />
             </ListItemButton>
-            {given && panels.length > 2 ? null : (
+            {offersSingle ? (
               <ListItemButton
                 selected={!isSplitLevel}
                 onClick={() => {
@@ -209,7 +219,7 @@ const BreakpointSplitViewChoiceDialog = observer(
                   secondary="Opens one linear genome view spanning both breakends"
                 />
               </ListItemButton>
-            )}
+            ) : null}
           </List>
           <FormGroup>
             {view ? (

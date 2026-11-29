@@ -18,10 +18,26 @@ const feature = new SimpleFeature({
   },
 })
 
-function open(stops?: { refName: string; pos: number }[]) {
+const hg38 = {
+  regions: [{ refName: 'chr22' }, { refName: 'chr9' }, { refName: 'chr3' }],
+  getCanonicalRefName2: (refName: string) => refName,
+  getRegionForRefName: (refName: string) =>
+    hg38.regions.find(r => r.refName === refName),
+}
+
+function open(
+  stops?: { refName: string; pos: number }[],
+  assemblyLoaded = true,
+) {
   return render(
     <BreakpointSplitViewChoiceDialog
-      session={{} as BreakpointSplitViewHost}
+      session={
+        {
+          assemblyManager: {
+            get: () => (assemblyLoaded ? hg38 : undefined),
+          },
+        } as unknown as BreakpointSplitViewHost
+      }
       handleClose={() => {}}
       feature={feature}
       assemblyName="hg38"
@@ -64,6 +80,48 @@ test('given stops stand the chain row down, and past two the single row', () => 
   expect(
     three.queryByText(
       'Opens 3 stacked linear genome views, one per locus the read visits',
+    ),
+  ).not.toBeNull()
+})
+
+test('a stop on a contig the assembly lacks is no panel, and one placed end no single row', () => {
+  const decoy = open([
+    { refName: 'chr22', pos: 10_250 },
+    { refName: 'chrUn_KI270742v1', pos: 20_150 },
+  ])
+  expect(decoy.queryByText('Single level (single row)')).toBeNull()
+  expect(
+    decoy.queryByText(
+      'Opens 1 stacked linear genome views, one per locus the read visits',
+    ),
+  ).not.toBeNull()
+  decoy.unmount()
+
+  const twoOfThree = open([
+    { refName: 'chr22', pos: 10_250 },
+    { refName: 'chrUn_KI270742v1', pos: 20_150 },
+    { refName: 'chr9', pos: 20_150 },
+  ])
+  expect(twoOfThree.queryByText('Single level (single row)')).not.toBeNull()
+  expect(
+    twoOfThree.queryByText(
+      'Opens 2 stacked linear genome views, one per locus the read visits',
+    ),
+  ).not.toBeNull()
+})
+
+test('before the assembly loads every stop counts', () => {
+  const { queryByText } = open(
+    [
+      { refName: 'chr22', pos: 10_250 },
+      { refName: 'chrUn_KI270742v1', pos: 20_150 },
+    ],
+    false,
+  )
+  expect(queryByText('Single level (single row)')).not.toBeNull()
+  expect(
+    queryByText(
+      'Opens 2 stacked linear genome views, one per locus the read visits',
     ),
   ).not.toBeNull()
 })
