@@ -480,16 +480,19 @@ export const formats: FormatEntry[] = [
   },
 ]
 
-const isUrl = (location: string) => /^[a-z][\w+.-]*:\/\//i.test(location)
+const isLocalPath = (location: string) =>
+  /^(?:[/~]|\.\.?[/\\]|[a-z]:[/\\])/i.test(location)
 
 /**
- * The bare filename the format table matches against — the same thing
- * `@jbrowse/core`'s `getFileName` hands the guesser chain: a URL loses its
- * query string and fragment, slashes in a presigned signature included, and a
- * local path keeps a `?` or `#`, which are legal in a filename.
+ * The bare filename the format table matches against. A URL, absolute or
+ * relative, loses its query string and fragment, slashes in a presigned
+ * signature included; a path that is plainly local (`/`, `./`, `../`, `~` or a
+ * drive letter) keeps a `?` or `#`, which are legal in a filename.
  */
 export function fileNameOf(location: string) {
-  const path = isUrl(location) ? (location.split(/[?#]/, 1)[0] ?? '') : location
+  const path = isLocalPath(location)
+    ? location
+    : (location.split(/[?#]/, 1)[0] ?? '')
   return path.replaceAll('\\', '/').split('/').at(-1) ?? ''
 }
 

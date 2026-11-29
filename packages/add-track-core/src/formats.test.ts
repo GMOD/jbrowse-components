@@ -12,11 +12,27 @@ test.each([
   'https://bucket.s3.amazonaws.com/sample.bw?X-Amz-Credential=AKIA/2026/us-east-1/s3/aws4_request&X-Amz-Signature=abc',
   'https://example.com/sample.bw?token=a/b',
   'https://example.com/sample.bw#frag/x',
+  'data/sample.bw?token=abc',
+  'sample.bw?token=a/b',
+  'sample.bw#frag',
 ])('a URL is named by its path, not its query or fragment: %s', url => {
   expect(fileNameOf(url)).toBe('sample.bw')
 })
 
-test('a local path keeps a ? or # in its name', () => {
-  expect(fileNameOf('/data/run?1#2.bw')).toBe('run?1#2.bw')
-  expect(fileNameOf('C:\\data\\sample.bw')).toBe('sample.bw')
+test.each([
+  '/data/run?1#2.bw',
+  './run?1#2.bw',
+  '../data/run?1#2.bw',
+  '~/data/run?1#2.bw',
+  'C:\\data\\run?1#2.bw',
+  'C:/data/run?1#2.bw',
+  '.\\run?1#2.bw',
+])('a local path keeps a ? or # in its name: %s', path => {
+  expect(fileNameOf(path)).toBe('run?1#2.bw')
+})
+
+test('a relative summary-statistics URL with a token opens as GWASAdapter', () => {
+  expect(
+    matchFormat(fileNameOf('data/sumstats.txt.bgz?token=abc'))?.spec,
+  ).toMatchObject({ adapterType: 'GWASAdapter' })
 })
