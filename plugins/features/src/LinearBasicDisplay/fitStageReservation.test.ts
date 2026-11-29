@@ -1,4 +1,3 @@
-import { setConf } from '@jbrowse/core/configuration'
 import { autorun } from 'mobx'
 
 import {
@@ -8,7 +7,7 @@ import {
 } from '../RenderFeatureDataRPC/testUtils.ts'
 import { displayModeMetrics } from './layoutInputs.ts'
 import { maxBottom } from './layoutQueries.ts'
-import { createTestEnvironment } from './testEnv.ts'
+import { createLoadedDisplay } from './testEnv.ts'
 
 import type {
   FeatureDataResult,
@@ -47,13 +46,6 @@ jest.mock('./layout.ts', () => {
     },
   }
 })
-
-const ctgA = {
-  assemblyName: 'volvox',
-  refName: 'ctgA',
-  start: 0,
-  end: 10_000,
-}
 
 function geneStack(count: number) {
   const data = packStackedGenes(
@@ -153,18 +145,20 @@ const shapeName = (s: Shape) =>
   `${s.heightMode}${s.everyIsoform ? ' all-transcripts' : ''}${s.below ? ' below-rows' : ''}${s.labels ? '' : ' labels-off'}`
 
 function standUp(shape: Shape, data: FeatureDataResult) {
-  const { createDisplay } = createTestEnvironment()
-  const { display } = createDisplay()
-  display.setShowNames(shape.labels)
-  display.setShowDescriptions(shape.labels)
-  if (shape.everyIsoform) {
-    setConf(display, 'geneGlyphMode', 'all')
-  }
-  if (shape.below) {
-    display.setSubfeatureLabels('below')
-  }
-  display.setRpcData(0, data, ctgA)
-  display.setHeightMode(shape.heightMode)
+  const { display } = createLoadedDisplay({
+    config: {
+      heightMode: shape.heightMode,
+      geneGlyphMode: shape.everyIsoform ? 'all' : 'auto',
+      labels: {
+        name: { show: shape.labels },
+        description: { show: shape.labels },
+        ...(shape.below
+          ? { subfeatures: { show: true, placement: 'below' } }
+          : {}),
+      },
+    },
+    regions: [{ data }],
+  })
   return display
 }
 

@@ -4,7 +4,7 @@ import {
 } from '../RenderFeatureDataRPC/testUtils.ts'
 import { hoverTooltipRows } from './components/hoverReadout.ts'
 import { computeLaidOutData } from './layout.ts'
-import { createTestEnvironment } from './testEnv.ts'
+import { createLoadedDisplay } from './testEnv.ts'
 import { WHOLE_REF } from './testUtils.ts'
 
 import type { FloatingLabelsDataMap } from '../RenderFeatureDataRPC/rpcTypes.ts'
@@ -243,12 +243,6 @@ describe('a pile of named marks too deep for any track', () => {
 })
 
 describe('the fit ladder over a pile of named marks', () => {
-  const ctgA = {
-    assemblyName: 'volvox',
-    refName: 'ctgA',
-    start: 0,
-    end: 10_000,
-  }
   // The TAL1 shape on the test view's 10 kb, at 10 bp/px: every mark still
   // narrower than a pixel
   const onTestView = tal1Shaped.map(m => ({
@@ -257,14 +251,12 @@ describe('the fit ladder over a pile of named marks', () => {
   }))
 
   function fitDisplay(height: number) {
-    const { createDisplay } = createTestEnvironment()
-    const { display, view } = createDisplay()
-    view.zoomTo(10)
-    view.scrollTo(0)
-    display.setRpcData(0, marks(onTestView), ctgA)
+    const { display, view } = createLoadedDisplay({
+      config: { heightMode: 'fit', height },
+      view: { bpPerPx: 10, offsetPx: 0 },
+      regions: [{ data: marks(onTestView) }],
+    })
     view.settleCoarseBlocks()
-    display.setHeightMode('fit')
-    display.setHeight(height)
     return display
   }
 
@@ -290,12 +282,6 @@ describe('the fit ladder over a pile of named marks', () => {
 })
 
 describe('gene names over a column no fold takes, on a fit track', () => {
-  const ctgA = {
-    assemblyName: 'volvox',
-    refName: 'ctgA',
-    start: 0,
-    end: 10_000,
-  }
   // The GAS5 shape: sub-pixel genes drawn as gene glyphs, which no fold takes,
   // stacked in one column beside isolated genes
   const column = (size: number, gene = true) =>
@@ -315,14 +301,12 @@ describe('gene names over a column no fold takes, on a fit track', () => {
     }))
 
   function fitDisplay(features: Mark[], height = 100) {
-    const { createDisplay } = createTestEnvironment()
-    const { display, view } = createDisplay()
-    view.zoomTo(10)
-    view.scrollTo(0)
-    display.setRpcData(0, marks(features), ctgA)
+    const { display, view } = createLoadedDisplay({
+      config: { heightMode: 'fit', height },
+      view: { bpPerPx: 10, offsetPx: 0 },
+      regions: [{ data: marks(features) }],
+    })
     view.settleCoarseBlocks()
-    display.setHeightMode('fit')
-    display.setHeight(height)
     return display
   }
 

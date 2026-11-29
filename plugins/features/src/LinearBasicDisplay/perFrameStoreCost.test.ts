@@ -1,5 +1,5 @@
 import { makeFeatureData } from '../RenderFeatureDataRPC/testUtils.ts'
-import { createTestEnvironment } from './testEnv.ts'
+import { createLoadedDisplay } from './testEnv.ts'
 
 // `compareStructural` returns on `a === b` before walking, so the deep walks
 // are the calls where the two arguments were not the same object; the mock is
@@ -29,9 +29,7 @@ const ctgA = {
 }
 
 function loaded() {
-  const { createDisplay } = createTestEnvironment()
-  const { display, view } = createDisplay()
-  display.setRpcData(0, makeFeatureData(), ctgA)
+  const { display, view } = createLoadedDisplay({ regions: [{ data: {} }] })
   // Nothing here observes anything, so the memoization under test is only
   // what the display's own reactions install.
   comparisons.length = 0

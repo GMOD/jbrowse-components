@@ -10,7 +10,7 @@ import {
   makeFlatbushItem,
   makeSubfeatureInfo,
 } from '../RenderFeatureDataRPC/testUtils.ts'
-import { createTestEnvironment, rightClick } from './testEnv.ts'
+import { createLoadedDisplay, rightClick } from './testEnv.ts'
 
 import type {
   ArrowData,
@@ -103,12 +103,11 @@ function geneData() {
 // bpPerPx 10 over an 800px viewport starting at bp 0, so the gene's 1000-2000
 // lands on 100-200 and every expectation below reads off that.
 function setUp() {
-  const { createDisplay } = createTestEnvironment()
-  const { display, view, session } = createDisplay()
-  display.setHeightMode('fixed')
-  view.zoomTo(10)
-  view.scrollTo(0)
-  display.setRpcData(0, geneData(), ctgA)
+  const { display, view, session } = createLoadedDisplay({
+    config: { heightMode: 'fixed' },
+    view: { bpPerPx: 10, offsetPx: 0 },
+    regions: [{ data: geneData() }],
+  })
   view.settleCoarseBlocks()
   return { display, view, session }
 }
@@ -323,12 +322,11 @@ describe('a family other than rect still inks', () => {
   }
 
   function inkOf(data: ReturnType<typeof primitiveOnly>) {
-    const { createDisplay } = createTestEnvironment()
-    const { display, view } = createDisplay()
-    display.setHeightMode('fixed')
-    view.zoomTo(10)
-    view.scrollTo(0)
-    display.setRpcData(0, data, ctgA)
+    const { display, view } = createLoadedDisplay({
+      config: { heightMode: 'fixed' },
+      view: { bpPerPx: 10, offsetPx: 0 },
+      regions: [{ data }],
+    })
     view.settleCoarseBlocks()
     display.setHover('g1', undefined, [])
     return display.hoverInk

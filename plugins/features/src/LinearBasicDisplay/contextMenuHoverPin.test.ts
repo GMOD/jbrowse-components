@@ -2,7 +2,7 @@ import {
   makeFeatureData,
   makeFlatbushItem,
 } from '../RenderFeatureDataRPC/testUtils.ts'
-import { createTestEnvironment, rightClick } from './testEnv.ts'
+import { createLoadedDisplay, rightClick } from './testEnv.ts'
 
 function regionData() {
   const features = Array.from({ length: 4 }, (_, i) => ({
@@ -32,13 +32,8 @@ function regionData() {
 }
 
 function setup() {
-  const { createDisplay } = createTestEnvironment()
-  const { display } = createDisplay()
-  display.setRpcData(0, regionData(), {
-    assemblyName: 'volvox',
-    refName: 'ctgA',
-    start: 0,
-    end: 10_000,
+  const { display } = createLoadedDisplay({
+    regions: [{ data: regionData() }],
   })
   const items = display.laidOutDataMap.get(0)!.flatbushItems
   return { display, menuTarget: items[0]!, other: items[2]! }

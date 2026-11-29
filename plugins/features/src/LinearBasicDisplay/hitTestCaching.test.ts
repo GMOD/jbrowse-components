@@ -4,7 +4,7 @@ import {
   makeFeatureData,
   makeFlatbushItem,
 } from '../RenderFeatureDataRPC/testUtils.ts'
-import { createTestEnvironment } from './testEnv.ts'
+import { createLoadedDisplay, createTestEnvironment } from './testEnv.ts'
 
 const ctgA = { assemblyName: 'volvox', refName: 'ctgA', start: 0, end: 10_000 }
 
@@ -36,9 +36,9 @@ function regionData(n: number, spacing = 10, length = 8, prefix = 'f') {
 }
 
 function setup() {
-  const { createDisplay } = createTestEnvironment()
-  const { display, view } = createDisplay()
-  display.setRpcData(0, regionData(50), ctgA)
+  const { display, view } = createLoadedDisplay({
+    regions: [{ data: regionData(50) }],
+  })
   // Nothing here observes flatbushIndexes; only the model's FeatureHitIndexes
   // autorun does, and that subscription is what makes MobX cache it.
   const dispose = autorun(() => {

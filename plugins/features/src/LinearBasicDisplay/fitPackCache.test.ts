@@ -18,7 +18,7 @@ import {
   PILE_LAST,
   pileAndLoneData,
 } from './pileAndLone.fixture.ts'
-import { createTestEnvironment } from './testEnv.ts'
+import { createLoadedDisplay, createTestEnvironment } from './testEnv.ts'
 import { WHOLE_REF, packedContentHeight } from './testUtils.ts'
 
 import type { FeatureDataResult } from '../RenderFeatureDataRPC/rpcTypes.ts'
@@ -149,12 +149,10 @@ function unevenlySpaced(n: number) {
 const taller = (per: number) => (i: number) => 8 + 2 * Math.floor(i / per)
 
 function fitDisplay(data: FeatureDataResult, height?: number) {
-  const { createDisplay } = createTestEnvironment()
-  const { display, view } = createDisplay()
-  display.setRpcData(0, data, ctgA)
-  if (height !== undefined) {
-    display.setHeight(height)
-  }
+  const { display, view } = createLoadedDisplay({
+    config: height === undefined ? undefined : { height },
+    regions: [{ data }],
+  })
   const dispose = autorun(() => void display.renderDataMap)
   return { display, view, dispose }
 }

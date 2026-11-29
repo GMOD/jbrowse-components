@@ -8,6 +8,7 @@ import {
 import {
   clickContextMenuItem,
   contextMenuLabels,
+  createLoadedDisplay,
   createTestEnvironment,
   rightClick,
 } from './testEnv.ts'
@@ -119,24 +120,27 @@ describe('Copy location context menu item', () => {
 
   it('copies the whole gene when the track trimmed its isoforms', async () => {
     const writeText = mockClipboard()
-    const { createDisplay } = createTestEnvironment()
-    const { display } = createDisplay()
-    display.setRpcData(
-      0,
-      packStackedGenes([
+    const { display } = createLoadedDisplay({
+      regions: [
         {
-          featureId: 'g',
-          startBp: 100,
-          endBp: 2000,
-          isoforms: 10,
-          spans: [
-            [100, 1000],
-            ...Array.from({ length: 9 }, () => [100, 2000] as [number, number]),
-          ],
+          data: packStackedGenes([
+            {
+              featureId: 'g',
+              startBp: 100,
+              endBp: 2000,
+              isoforms: 10,
+              spans: [
+                [100, 1000],
+                ...Array.from(
+                  { length: 9 },
+                  () => [100, 2000] as [number, number],
+                ),
+              ],
+            },
+          ]),
         },
-      ]),
-      ctgA,
-    )
+      ],
+    })
     display.setHeight(20)
     const drawn = display.featureIdIndex.get('g')!
     expect(drawn.endBp).toBe(1000)
@@ -151,15 +155,15 @@ describe('Copy location context menu item', () => {
 
   it('copies the base a zero-length feature is painted at', async () => {
     const writeText = mockClipboard()
-    const { createDisplay } = createTestEnvironment()
-    const { display } = createDisplay()
     const insertion = makeFlatbushItem({
       featureId: 'ins',
       type: 'insertion',
       startBp: 4000,
       endBp: 4000,
     })
-    display.setRpcData(0, makeFeatureData({ flatbushItems: [insertion] }), ctgA)
+    const { display } = createLoadedDisplay({
+      regions: [{ data: { flatbushItems: [insertion] } }],
+    })
 
     rightClick(display, insertion)
     clickContextMenuItem(display, 'Copy location')

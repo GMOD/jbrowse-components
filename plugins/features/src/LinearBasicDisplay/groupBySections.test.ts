@@ -10,7 +10,7 @@ import {
   makeFeatureData,
   makeFlatbushItem,
 } from '../RenderFeatureDataRPC/testUtils.ts'
-import { createTestEnvironment } from './testEnv.ts'
+import { createLoadedDisplay, createTestEnvironment } from './testEnv.ts'
 
 import type { MenuItem } from '@jbrowse/core/ui'
 
@@ -43,9 +43,9 @@ function strandedRegionData() {
 }
 
 test('grouping by strand stacks two labelled sections', () => {
-  const { createDisplay } = createTestEnvironment()
-  const { display } = createDisplay()
-  display.setRpcData(0, strandedRegionData(), ctgA)
+  const { display } = createLoadedDisplay({
+    regions: [{ data: strandedRegionData() }],
+  })
   expect(display.groupSections).toEqual([])
   expect(display.showsGroupLabels).toBe(false)
 
@@ -67,9 +67,9 @@ test('grouping by strand stacks two labelled sections', () => {
 })
 
 test('on a host drawing no chips, sections part by a gap in place of the chip row', () => {
-  const { createDisplay } = createTestEnvironment()
-  const { display } = createDisplay()
-  display.setRpcData(0, strandedRegionData(), ctgA)
+  const { display } = createLoadedDisplay({
+    regions: [{ data: strandedRegionData() }],
+  })
   display.facetByField('strand')
   const chipTops = display.groupSections.map(s => s.top)
 
@@ -83,17 +83,17 @@ test('on a host drawing no chips, sections part by a gap in place of the chip ro
 })
 
 test('a strand domain reorders the strands', () => {
-  const { createDisplay } = createTestEnvironment()
-  const { display } = createDisplay()
-  display.setRpcData(0, strandedRegionData(), ctgA)
+  const { display } = createLoadedDisplay({
+    regions: [{ data: strandedRegionData() }],
+  })
   display.applyPlot({ facet: { field: 'strand', sort: ['-1'] } })
   expect(display.groupSections.map(s => s.key)).toEqual(['-1', '1'])
 })
 
 test('re-picking the field already grouping keeps its section order', () => {
-  const { createDisplay } = createTestEnvironment()
-  const { display } = createDisplay()
-  display.setRpcData(0, strandedRegionData(), ctgA)
+  const { display } = createLoadedDisplay({
+    regions: [{ data: strandedRegionData() }],
+  })
   display.applyPlot({ facet: { field: 'strand', sort: ['-1'] } })
   display.facetByField('strand')
   expect(display.groupSections.map(s => s.key)).toEqual(['-1', '1'])
@@ -103,9 +103,9 @@ test('re-picking the field already grouping keeps its section order', () => {
 })
 
 test('an attribute grouping names its sections by value', () => {
-  const { createDisplay } = createTestEnvironment()
-  const { display } = createDisplay()
-  display.setRpcData(0, strandedRegionData(), ctgA)
+  const { display } = createLoadedDisplay({
+    regions: [{ data: strandedRegionData() }],
+  })
   display.facetByField('biotype')
   expect(display.groupSections.map(s => s.label)).toEqual([
     'biotype: lncRNA',
@@ -115,9 +115,9 @@ test('an attribute grouping names its sections by value', () => {
 })
 
 test('a jexl: facet field reaches the worker as written', () => {
-  const { createDisplay } = createTestEnvironment()
-  const { display } = createDisplay()
-  display.setRpcData(0, strandedRegionData(), ctgA)
+  const { display } = createLoadedDisplay({
+    regions: [{ data: strandedRegionData() }],
+  })
   const field = "jexl:get(feature,'type')"
   display.facetByField(field)
   expect(display.facet).toEqual({ field, sort: [] })
@@ -126,9 +126,9 @@ test('a jexl: facet field reaches the worker as written', () => {
 })
 
 test('hiding a section is per key and drops with the grouping', () => {
-  const { createDisplay } = createTestEnvironment()
-  const { display } = createDisplay()
-  display.setRpcData(0, strandedRegionData(), ctgA)
+  const { display } = createLoadedDisplay({
+    regions: [{ data: strandedRegionData() }],
+  })
   display.facetByField('strand')
 
   display.hideGroup('1')
@@ -215,9 +215,9 @@ test('unticking the grouping color returns to the color picked by hand', () => {
 })
 
 test('reordering the sections keeps the hidden ones hidden', () => {
-  const { createDisplay } = createTestEnvironment()
-  const { display } = createDisplay()
-  display.setRpcData(0, strandedRegionData(), ctgA)
+  const { display } = createLoadedDisplay({
+    regions: [{ data: strandedRegionData() }],
+  })
   display.facetByField('biotype')
   display.hideGroup('lncRNA')
   display.setFacetSort(['protein_coding'])
@@ -254,9 +254,9 @@ test('Group by is a radio submenu: strand picks directly, attribute names its fi
 })
 
 test('no Sections row; the reset sits beside Group by once the order is pinned, not in Show', () => {
-  const { createDisplay } = createTestEnvironment()
-  const { display } = createDisplay()
-  display.setRpcData(0, strandedRegionData(), ctgA)
+  const { display } = createLoadedDisplay({
+    regions: [{ data: strandedRegionData() }],
+  })
   display.facetByField('biotype')
   expect(labelsOf(display.trackMenuItems())).not.toContain('Sections')
   expect(labelsOf(display.trackMenuItems())).not.toContain(
@@ -297,9 +297,9 @@ test('re-picking the same field from the dialog keeps a curated domain', () => {
 // The hidden sections are config, so a session and a share link carry them,
 // and hiding one refetches nothing.
 test('a hidden section is written to the facet and costs no fetch', () => {
-  const { createDisplay } = createTestEnvironment()
-  const { display } = createDisplay()
-  display.setRpcData(0, strandedRegionData(), ctgA)
+  const { display } = createLoadedDisplay({
+    regions: [{ data: strandedRegionData() }],
+  })
   display.facetByField('biotype')
   const before = display.rpcProps()
   display.hideGroup('lncRNA')
@@ -313,9 +313,9 @@ test('a hidden section is written to the facet and costs no fetch', () => {
 })
 
 test('Sections... is offered once a grouped track has sections, headed by its field', () => {
-  const { createDisplay } = createTestEnvironment()
-  const { display } = createDisplay()
-  display.setRpcData(0, strandedRegionData(), ctgA)
+  const { display } = createLoadedDisplay({
+    regions: [{ data: strandedRegionData() }],
+  })
   expect(labelsOf(display.trackMenuItems())).not.toContain('Sections...')
   display.facetByField('biotype')
   expect(labelsOf(display.trackMenuItems())).toContain('Sections...')

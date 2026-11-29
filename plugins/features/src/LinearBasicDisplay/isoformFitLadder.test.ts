@@ -7,7 +7,7 @@ import {
   createIsoformCountProbe,
 } from './layout.ts'
 import { maxBottom } from './layoutQueries.ts'
-import { createTestEnvironment } from './testEnv.ts'
+import { createLoadedDisplay } from './testEnv.ts'
 import { WHOLE_REF } from './testUtils.ts'
 
 import type { LayoutInputs, LayoutRegionData } from './layoutInputs.ts'
@@ -162,19 +162,17 @@ describe('the isoform rung with every stacked gene expanded', () => {
   })
 
   it('reports no trim on the display', () => {
-    const { createDisplay } = createTestEnvironment()
-    const { display } = createDisplay()
-    display.setGeneGlyphMode('auto')
-    display.setRpcData(
-      0,
-      packStackedGenes([
-        { featureId: 'gene1', startBp: 0, endBp: 5000, isoforms: 10 },
-        { featureId: 'gene2', startBp: 4000, endBp: 9000, isoforms: 4 },
-      ]),
-      { assemblyName: 'volvox', refName: 'ctgA', start: 0, end: 10_000 },
-    )
-    display.setHeightMode('fit')
-    display.setHeight(30)
+    const { display } = createLoadedDisplay({
+      config: { height: 30 },
+      regions: [
+        {
+          data: packStackedGenes([
+            { featureId: 'gene1', startBp: 0, endBp: 5000, isoforms: 10 },
+            { featureId: 'gene2', startBp: 4000, endBp: 9000, isoforms: 4 },
+          ]),
+        },
+      ],
+    })
     expect(display.fitStage.maxIsoforms).toBe(1)
     expect(display.geneGlyphCollapsed).toBe(true)
     display.toggleExpandedGene('gene1')

@@ -4,11 +4,9 @@ import {
   makeFeatureData,
   makeFlatbushItem,
 } from '../RenderFeatureDataRPC/testUtils.ts'
-import { createTestEnvironment } from './testEnv.ts'
+import { createLoadedDisplay } from './testEnv.ts'
 
 import type { RectData } from '../RenderFeatureDataRPC/packRenderArrays.ts'
-
-const ctgA = { assemblyName: 'volvox', refName: 'ctgA', start: 0, end: 10_000 }
 
 function rect(
   over: Partial<RectData> & Pick<RectData, 'start' | 'end' | 'y' | 'height'>,
@@ -76,12 +74,11 @@ function data() {
 
 // bpPerPx 10 from bp 0, so bp 1000 lands on px 100
 function setUp() {
-  const { createDisplay } = createTestEnvironment()
-  const { display, view } = createDisplay()
-  display.setHeightMode('fixed')
-  view.zoomTo(10)
-  view.scrollTo(0)
-  display.setRpcData(0, data(), ctgA)
+  const { display, view } = createLoadedDisplay({
+    config: { heightMode: 'fixed' },
+    view: { bpPerPx: 10, offsetPx: 0 },
+    regions: [{ data: data() }],
+  })
   view.settleCoarseBlocks()
   return { display, view }
 }

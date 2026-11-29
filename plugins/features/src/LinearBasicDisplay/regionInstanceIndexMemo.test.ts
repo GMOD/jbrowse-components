@@ -4,7 +4,7 @@ import {
   makeFeatureData,
   makeFlatbushItem,
 } from '../RenderFeatureDataRPC/testUtils.ts'
-import { createTestEnvironment } from './testEnv.ts'
+import { createLoadedDisplay } from './testEnv.ts'
 
 import type * as FeatureHighlightInk from './featureHighlightInk.ts'
 
@@ -55,11 +55,10 @@ function regionData(featureId: string) {
 }
 
 function setup() {
-  const { createDisplay } = createTestEnvironment()
-  const { display, view } = createDisplay()
-  display.setHeightMode('fixed')
-  view.zoomTo(10)
-  view.scrollTo(0)
+  const { display, view } = createLoadedDisplay({
+    config: { heightMode: 'fixed' },
+    view: { bpPerPx: 10, offsetPx: 0 },
+  })
   mockBuilt.count = 0
   return { display, view }
 }
