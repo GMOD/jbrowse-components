@@ -507,34 +507,10 @@ describe('bedFeatureLocus', () => {
     ).toEqual({ refName: 'chr1', start: 1000, end: 2000 })
   })
 
-  it('shifts start back a base for 1-based-closed coordinates', () => {
-    expect(
-      bedFeatureLocus({
-        splitLine,
-        colRef: 0,
-        colStart: 1,
-        colEnd: 2,
-        oneBased: true,
-      }),
-    ).toEqual({ refName: 'chr1', start: 999, end: 2000 })
-  })
-
-  it('emits a width-1 feature when there is no end column', () => {
-    expect(
-      bedFeatureLocus({
-        splitLine,
-        colRef: 0,
-        colStart: 1,
-        colEnd: 1,
-        hasEndColumn: false,
-      }),
-    ).toEqual({ refName: 'chr1', start: 1000, end: 1001 })
-  })
-
-  it('widens a 0-based point feature (start col === end col) to width 1', () => {
+  it('reads a lone position column (start col === end col) as 1-based', () => {
     expect(
       bedFeatureLocus({ splitLine, colRef: 0, colStart: 1, colEnd: 1 }),
-    ).toEqual({ refName: 'chr1', start: 1000, end: 1001 })
+    ).toEqual({ refName: 'chr1', start: 999, end: 1000 })
   })
 })
 

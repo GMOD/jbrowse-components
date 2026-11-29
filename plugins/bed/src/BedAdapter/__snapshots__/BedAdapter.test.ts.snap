@@ -537,5 +537,3 @@ exports[`adapter can fetch features from volvox-bed12.bed 1`] = `
   },
 ]
 `;
-
-exports[`adapter can use gwas header 1`] = `[]`;

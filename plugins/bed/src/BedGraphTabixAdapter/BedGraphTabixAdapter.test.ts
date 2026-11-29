@@ -39,6 +39,50 @@ test('basic', async () => {
   expect(features).toMatchSnapshot()
 })
 
+function gwasAdapter(file: string) {
+  return new BedGraphTabixAdapter(
+    configSchema.create({
+      bedGraphGzLocation: {
+        localPath: require.resolve(`./test_data/${file}`),
+        locationType: 'LocalPathLocation',
+      },
+      index: {
+        location: {
+          localPath: require.resolve(`./test_data/${file}.tbi`),
+          locationType: 'LocalPathLocation',
+        },
+      },
+    }),
+  )
+}
+
+async function pValueLoci(file: string, start: number, end: number) {
+  const features = await firstValueFrom(
+    gwasAdapter(file)
+      .getFeatures({ assemblyName: 'hg19', refName: '1', start, end })
+      .pipe(toArray()),
+  )
+  return features
+    .filter(f => f.get('source') === 'neg_log_pvalue')
+    .map(f => [f.get('start'), f.get('end')])
+}
+
+// The same lone position column, indexed `tabix -s1 -b2 -e2` (1-based) and
+// with `-0` (0-based): the index's coordinate type decides where it lands
+test('a lone position column is placed as its index declares', async () => {
+  expect(await pValueLoci('gwas.txt.gz', 721_289, 753_000)).toEqual([
+    [721_289, 721_290],
+    [752_565, 752_566],
+  ])
+  expect(await pValueLoci('gwas0.txt.gz', 721_000, 753_000)).toEqual([
+    [721_290, 721_291],
+    [752_566, 752_567],
+  ])
+  expect(await pValueLoci('gwas.txt.gz', 721_290, 753_000)).toEqual([
+    [752_565, 752_566],
+  ])
+})
+
 // A bedGraph whose header is a plain row skipped with `tabix -S 1` rather than
 // a `#` comment. tabix's getHeader() returns nothing for those, so the value
 // columns used to come back unnamed with no error anywhere — the track drew,

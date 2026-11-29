@@ -154,14 +154,20 @@ test('adapter can use gwas header', async () => {
     }),
   )
 
-  const features = adapter.getFeatures({
-    refName: '1',
-    start: 0,
-    end: 100_000,
-    assemblyName: 'hg19',
-  })
-
-  const featuresArray = await firstValueFrom(features.pipe(toArray()))
-  const featuresJsonArray = featuresArray.map(f => f.toJSON())
-  expect(featuresJsonArray.slice(0, 10)).toMatchSnapshot()
+  const features = await firstValueFrom(
+    adapter
+      .getFeatures({
+        refName: '1',
+        start: 721_000,
+        end: 753_000,
+        assemblyName: 'hg19',
+      })
+      .pipe(toArray()),
+  )
+  expect(
+    features.map(f => [f.get('start'), f.get('end'), f.get('rsid')]),
+  ).toEqual([
+    [721_289, 721_290, 'rs12565286'],
+    [752_565, 752_566, 'rs3094315'],
+  ])
 })

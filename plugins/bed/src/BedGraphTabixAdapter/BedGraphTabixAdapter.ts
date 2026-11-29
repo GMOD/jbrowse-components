@@ -103,67 +103,41 @@ export default class BedGraphTabixAdapter extends BaseFeatureDataAdapter<BedGrap
       const { bedGraph } = await this.configure(opts)
       const { columnNumbers } = await bedGraph.getMetadata()
       const colRef = columnNumbers.ref - 1
-      const colStart = columnNumbers.start - 1
       const colEnd = columnNumbers.end - 1
-      const same = colStart === colEnd
       const names = await this.valueColumnNames()
       const sourceColumn = names.indexOf('source')
       await downloadStatus(
         'Downloading features',
         opts.statusCallback,
         onProgress =>
-          // `same` is a single-coordinate file — a GWAS-style txt with only a
-          // start column, indexed `-b N -e N`. The widening is not slop: the
-          // column value is used below as an interbase start (point p is
-          // drawn at [p, p+1)), while the index reads that same column as a
-          // 1-based position and places the record at [p-1, p). getLines
-          // filters on the index's view, so the point at exactly query.start
-          // — visible at the left edge of the view — is one the query would
-          // otherwise not ask for. Widening by a base is what asks for it.
-          //
-          // For a file indexed `-0`, the two views agree and this instead
-          // pulls in one extra point just left of the view, which is
-          // harmless.
-          bedGraph.getLines(
-            query.refName,
-            query.start + (same ? -1 : 0),
-            query.end,
-            {
-              lineCallback: (line, fileOffset) => {
-                const cols = line.split('\t')
-                const refName = cols[colRef]!
-                const start = +cols[colStart]!
-                const end = +(same ? start + 1 : cols[colEnd]!)
-                const rest = cols.slice(colEnd + 1)
-                if (Number.isNaN(start) || Number.isNaN(end)) {
-                  throw new Error(
-                    `start/end NaN on line "${line}", with colStart:${colStart} and colEnd:${colEnd}. run "tabix -p bed" to ensure bed preset`,
-                  )
-                }
+          bedGraph.getLines(query.refName, query.start, query.end, {
+            lineCallback: (line, fileOffset, start, end) => {
+              const cols = line.split('\t')
+              const refName = cols[colRef]!
+              const rest = cols.slice(colEnd + 1)
 
-                for (let j = 0; j < rest.length; j++) {
-                  if (j === sourceColumn) {
-                    continue
-                  }
-                  const feat = makeBedGraphFeature({
-                    uniqueId: `${fileOffset}-${j}`,
-                    refName,
-                    start,
-                    end,
-                    names,
-                    j,
-                    value: rest[j]!,
-                    rowSource: rest[sourceColumn],
-                  })
-                  if (feat) {
-                    observer.next(feat)
-                  }
+              for (let j = 0; j < rest.length; j++) {
+                if (j === sourceColumn) {
+                  continue
                 }
-              },
-              ...opts,
-              onProgress,
+                const feat = makeBedGraphFeature({
+                  uniqueId: `${fileOffset}-${j}`,
+                  refName,
+                  start,
+                  end,
+                  names,
+                  j,
+                  value: rest[j]!,
+                  rowSource: rest[sourceColumn],
+                })
+                if (feat) {
+                  observer.next(feat)
+                }
+              }
             },
-          ),
+            ...opts,
+            onProgress,
+          }),
       )
       observer.complete()
     }, opts.signal)

@@ -92,7 +92,8 @@ const BedAdapter = ConfigurationSchema(
      */
     colEnd: {
       type: 'number',
-      description: 'The column to use as a "end" attribute',
+      description:
+        'The column to use as an "end" attribute. Set it to colStart for a file with one position column (a GWAS or plink table), which is then read as 1-based',
       defaultValue: 2,
     },
 

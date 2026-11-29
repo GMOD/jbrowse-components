@@ -167,33 +167,25 @@ export function makeParser({
     : new BED({ autoSql })
 }
 
-// Decode a BED line's locus (0-based half-open) from its column layout, so the
-// off-by-one rules live in one place instead of being re-derived at each call
-// site. `oneBased` shifts a 1-based-closed start back a base. `hasEndColumn`
-// false (tabix `-b` with no `-e`, e.g. point/GWAS data) means width-1 features.
-// A start/end column collision in a 0-based file is also a point feature (+1).
+// A lone position column (colStart === colEnd) is read 1-based, as GWAS,
+// plink and VCF-like tables write it and as tabix reads the same file under a
+// default `-b N -e N` index
 export function bedFeatureLocus({
   splitLine,
   colRef,
   colStart,
   colEnd,
-  oneBased = false,
-  hasEndColumn = true,
 }: {
   splitLine: string[]
   colRef: number
   colStart: number
   colEnd: number
-  oneBased?: boolean
-  hasEndColumn?: boolean
 }) {
-  const start = +splitLine[colStart]! - (oneBased ? 1 : 0)
+  const end = +splitLine[colEnd]!
   return {
     refName: splitLine[colRef]!,
-    start,
-    end: hasEndColumn
-      ? +splitLine[colEnd]! + (colStart === colEnd && !oneBased ? 1 : 0)
-      : start + 1,
+    start: colStart === colEnd ? end - 1 : +splitLine[colStart]!,
+    end,
   }
 }
 

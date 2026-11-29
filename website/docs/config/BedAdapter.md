@@ -64,5 +64,5 @@ Adapter slots go inside the track's `adapter`: `"adapter": { "type": "BedAdapter
 | <span id="slot-autosql">**autoSql**</span><br>[`string`](/docs/config_guides/slot_types#string) = <code>''</code> | The autoSql definition for the data fields in the file |
 | <span id="slot-colref">**colRef**</span><br>[`number`](/docs/config_guides/slot_types#number) = <code>0</code> | The column to use as a "refName" attribute |
 | <span id="slot-colstart">**colStart**</span><br>[`number`](/docs/config_guides/slot_types#number) = <code>1</code> | The column to use as a "start" attribute |
-| <span id="slot-colend">**colEnd**</span><br>[`number`](/docs/config_guides/slot_types#number) = <code>2</code> | The column to use as a "end" attribute |
+| <span id="slot-colend">**colEnd**</span><br>[`number`](/docs/config_guides/slot_types#number) = <code>2</code> | The column to use as an "end" attribute. Set it to colStart for a file with one position column (a GWAS or plink table), which is then read as 1-based |
 | <span id="slot-disablegeneheuristic">**disableGeneHeuristic**</span><br>[`boolean`](/docs/config_guides/slot_types#boolean) = <code>false</code> | Disable the heuristic that auto-detects BED12 features as gene/transcript structures. Useful for files that have BED12-like structure but are not genes (e.g. tandem duplications) |
