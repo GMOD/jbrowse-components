@@ -44,8 +44,8 @@ from rows:
 }
 ```
 
-- `ops` is `aggregate`'s, so `aggregateFieldName` names the column and
-  `max_INFO_AF` is the default for `INFO.AF` (dots written as underscores).
+- `ops` is `aggregate`'s shape, but protein3d requires `as` on every op (as
+  Vega-Lite's aggregate transform does), so no default column name is read.
 - The map form's `as` names its one column, `value` when unset, as a
   `formula` names its output.
 - `from.filter` is the field-predicate list `filter` already takes.
