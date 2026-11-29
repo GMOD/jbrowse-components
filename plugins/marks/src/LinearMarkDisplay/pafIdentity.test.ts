@@ -1,4 +1,4 @@
-import { REGION, createTestMarkDisplay, features } from './testEnv.ts'
+import { REGION, createLoadedDisplay, features } from './testEnv.ts'
 
 const ALIGNMENTS = features([
   { start: 0, end: 4000, identity: 0.97, mate: { assemblyName: 'Sakai' } },
@@ -7,7 +7,7 @@ const ALIGNMENTS = features([
 ])
 
 test('a PAF with rows on its mate assembly draws each genome its identity rules', () => {
-  const { display } = createTestMarkDisplay({
+  const { display } = createLoadedDisplay({
     config: {
       rows: 'mate.assemblyName',
       marks: [{ mark: 'rule', encoding: { y: 'identity' } }],

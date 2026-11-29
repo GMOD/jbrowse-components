@@ -13,8 +13,8 @@ function loadedDisplay({
   data = {},
 }: { zoomedOut?: boolean; n?: number; data?: Partial<LDDataResult> } = {}) {
   return createLoadedDisplay({
-    region: { count: n, ...data },
-    view: { zoomedOut },
+    region: { count: n, overrides: data },
+    zoomedOut,
   })
 }
 
@@ -65,7 +65,8 @@ test('locusViewportX is the frame the connector lines land in', () => {
 // onward. A box only as wide as the triangle's base cut the gap's width off
 // its right corner, on screen and in the export alike.
 test('the box reaches the triangle’s right corner when scrolled left of the start', () => {
-  const { display, view, width } = loadedDisplay({ zoomedOut: true })
+  const { display, view } = loadedDisplay({ zoomedOut: true })
+  const width = view.dynamicBlocks.totalWidthPxWithoutBorders
   const { viewOffsetX } = display.viewTransform
 
   expect(viewOffsetX).toBe(-view.offsetPx)
@@ -76,7 +77,8 @@ test('the box reaches the triangle’s right corner when scrolled left of the st
 // The track clips at its height, so a canvas as tall as the unsquashed
 // triangle's apex held a backing store nobody could see.
 test('the canvas is the display below the band, not the natural apex', () => {
-  const { display, width } = loadedDisplay()
+  const { display, view } = loadedDisplay()
+  const width = view.dynamicBlocks.totalWidthPxWithoutBorders
 
   expect(width / 2).toBeGreaterThan(display.height - display.matrixTop)
   expect(display.matrixHeight).toBe(display.height - display.matrixTop)

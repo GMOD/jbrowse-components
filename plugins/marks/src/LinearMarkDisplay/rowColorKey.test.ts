@@ -1,4 +1,4 @@
-import { REGION, createTestMarkDisplay, features } from './testEnv.ts'
+import { REGION, createLoadedDisplay, features } from './testEnv.ts'
 
 const FAMILY = features([
   { source: 'mom', start: 0, end: 400, score: 7 },
@@ -6,7 +6,7 @@ const FAMILY = features([
 ])
 
 function loaded(rows: Record<string, unknown>) {
-  const { display } = createTestMarkDisplay({
+  const { display } = createLoadedDisplay({
     config: {
       marks: [{ mark: 'bar', encoding: { y: 'score' } }],
       rows: { field: 'source', ...rows },

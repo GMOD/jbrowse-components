@@ -1,12 +1,20 @@
 import { LINK_ELSEWHERE } from '@jbrowse/render-core/marks'
 
-import { createTestEnvironment, features, workerResult } from './testEnv.ts'
+import {
+  createLoadedDisplay,
+  createTestEnvironment,
+  features,
+  workerResult,
+} from './testEnv.ts'
 
 function display() {
-  return createTestEnvironment({ marks: [{ mark: 'rect' }] }, undefined, {
-    extraAssemblyNames: ['hs1'],
-    assemblyAliases: { vvx: 'volvox' },
-  }).createDisplay().display
+  return createLoadedDisplay({
+    config: { marks: [{ mark: 'rect' }] },
+    assemblies: {
+      extraAssemblyNames: ['hs1'],
+      assemblyAliases: { vvx: 'volvox' },
+    },
+  }).display
 }
 
 test('a display reads an assembly alias as the assembly it names, and another assembly as another', () => {

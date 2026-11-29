@@ -5,6 +5,7 @@ import configSchema from './configSchema.ts'
 import stateModelFactory from './model.ts'
 
 import type { LinearWiggleDisplayModel } from './model.ts'
+import type { Region } from '@jbrowse/core/util'
 import type { WiggleDataResult, WiggleSourceData } from '@jbrowse/wiggle-core'
 
 // A minimal but fully-typed zero-feature source: enough to populate
@@ -40,7 +41,11 @@ export function makeMultiWiggleData(...names: string[]): WiggleDataResult[] {
 // source calls `setRowLayout(true)`.
 export function createTestEnvironment({
   displayConfig,
-}: { displayConfig?: Record<string, unknown> } = {}) {
+  regions,
+}: {
+  displayConfig?: Record<string, unknown>
+  regions?: Region[]
+} = {}) {
   const env = createDisplayTestEnvironment<LinearWiggleDisplayModel>({
     trackType: 'MultiQuantitativeTrack',
     adapter: { name: 'MultiWiggleAdapter', capabilities: ['hasResolution'] },
@@ -50,6 +55,7 @@ export function createTestEnvironment({
     viewModel: linearGenomeViewStateModelFactory,
     viewRegionEnd: 10_000,
     displayConfig,
+    regions,
   })
   return {
     ...env,
@@ -58,43 +64,36 @@ export function createTestEnvironment({
   }
 }
 
-export interface TestRegion {
-  refName?: string
+export interface TestRegion extends Partial<Region> {
   sources: WiggleSourceData[]
 }
 
-const LATER_REGION = {
+const DEFAULT_REGION = {
+  refName: 'ctgA',
   start: 0,
   end: 10_000,
   assemblyName: 'volvox',
 }
 
-// A display stood up from data: `config` is the display's config as a user
-// writes it, `regions` are the displayed regions each with the sources its
-// fetch answered (the first is the view's own region, later ones name
-// `refName`, ctgB by default), and `view` is the scale and scroll.
 export function createLoadedDisplay({
   config,
   regions = [],
-  view: viewState,
 }: {
   config?: Record<string, unknown>
   regions?: TestRegion[]
-  view?: { bpPerPx: number; offsetPx: number }
 } = {}) {
-  const env = createTestEnvironment({ displayConfig: config })
-  const created = env.createDisplay()
+  const seeded = regions.map(({ sources, ...region }) => ({
+    sources,
+    region: { ...DEFAULT_REGION, ...region },
+  }))
+  const created = createTestEnvironment({
+    displayConfig: config,
+    regions: seeded.length ? seeded.map(({ region }) => region) : undefined,
+  }).createDisplay()
   const { display, view } = created
-  if (viewState) {
-    view.setNewView(viewState.bpPerPx, viewState.offsetPx)
-  }
   view.setCoarseDynamicBlocks(view.dynamicBlocks, view.bpPerPx)
-  for (const [index, { refName = 'ctgB', sources }] of regions.entries()) {
-    display.setRpcData(
-      index,
-      { sources },
-      index === 0 ? view.displayedRegions[0] : { ...LATER_REGION, refName },
-    )
-  }
-  return { ...env, ...created }
+  seeded.forEach(({ sources, region }, index) => {
+    display.setRpcData(index, { sources }, region)
+  })
+  return created
 }

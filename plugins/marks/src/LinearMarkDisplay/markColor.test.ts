@@ -12,7 +12,7 @@ import { regionColorScale } from './markList.ts'
 import {
   REGION,
   createTestEnvironment,
-  createTestMarkDisplay,
+  createLoadedDisplay,
   features,
   workerResult,
 } from './testEnv.ts'
@@ -28,7 +28,7 @@ const SCORES = features([
 ])
 
 function loaded(marks: Record<string, unknown>[]) {
-  const { display } = createTestMarkDisplay({
+  const { display } = createLoadedDisplay({
     config: { marks },
     regions: [{ ...REGION, features: SCORES }],
   })
@@ -154,7 +154,7 @@ test('unknown repaints the categories the domain leaves out, fetching nothing', 
 })
 
 test('unknown leaves a feature with no value grey, and invalid repaints it, fetching nothing', () => {
-  const { display } = createTestMarkDisplay({
+  const { display } = createLoadedDisplay({
     config: {
       marks: [
         {
@@ -265,7 +265,7 @@ const PAINTED = features([
 ])
 
 test("an identity color paints each feature its file's color, and its key's names fetch nothing", () => {
-  const { display } = createTestMarkDisplay({
+  const { display } = createLoadedDisplay({
     config: {
       marks: [
         {
@@ -313,7 +313,7 @@ test("an identity color paints each feature its file's color, and its key's name
 })
 
 test('hiding an identity key row drops the features painted its color', () => {
-  const { display } = createTestMarkDisplay({
+  const { display } = createLoadedDisplay({
     config: {
       marks: [
         {
@@ -348,7 +348,7 @@ test('hiding an identity key row drops the features painted its color', () => {
 })
 
 test("a text mark under an identity color prints each label in its feature's color", () => {
-  const { display } = createTestMarkDisplay({
+  const { display } = createLoadedDisplay({
     config: {
       marks: [
         {
@@ -379,7 +379,7 @@ test("a text mark under an identity color prints each label in its feature's col
 })
 
 test("a mark naming no color paints the display's, and one naming its own keeps it", () => {
-  const { display } = createTestMarkDisplay({
+  const { display } = createLoadedDisplay({
     config: {
       encoding: {
         color: {
@@ -738,7 +738,7 @@ test('a region holding no color paints the default while a categorical refetch i
 // on the GPU as on Canvas2D, rather than one scale misreading the other.
 test('regions holding different kinds of color data each paint through what they hold', () => {
   const REGION_B = { ...REGION, refName: 'ctgB' }
-  const { display } = createTestMarkDisplay({
+  const { display } = createLoadedDisplay({
     config: {
       marks: [
         {
@@ -781,7 +781,7 @@ test('a region still holding an earlier color shapes neither the scale nor the k
     { start: 0, end: 100, score: 2, depth: 1, gc: 30 },
     { start: 200, end: 300, score: 6, depth: 5, gc: 60 },
   ])
-  const { display } = createTestMarkDisplay({
+  const { display } = createLoadedDisplay({
     config: {
       marks: [
         {
@@ -824,7 +824,7 @@ test('keys read for another categorical field are held, and leave the key to the
     { start: 0, end: 100, score: 2, type: 'gene', kind: 'a' },
     { start: 200, end: 300, score: 6, type: 'exon', kind: 'b' },
   ])
-  const { display } = createTestMarkDisplay({
+  const { display } = createLoadedDisplay({
     config: {
       marks: [
         {

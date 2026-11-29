@@ -35,8 +35,6 @@ export function createTestEnvironment({
   })
 }
 
-// A display stood up from data: `config` is the display's config as a user
-// writes it and `region` is what the fetch of the displayed region answered.
 export function createLoadedDisplay({
   config,
   region,

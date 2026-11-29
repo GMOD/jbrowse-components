@@ -31,7 +31,9 @@ function loaded(ldValues: Float32Array): LDDataResult {
 function binned(scale: Record<string, unknown>, legend = {}) {
   return createLoadedDisplay({
     config: { encoding: { color: { field: 'r2', scale, legend } } },
-    region: loaded(Float32Array.from([...VALUES, LD_NOT_COMPUTED])),
+    region: {
+      result: loaded(Float32Array.from([...VALUES, LD_NOT_COMPUTED])),
+    },
   }).display
 }
 

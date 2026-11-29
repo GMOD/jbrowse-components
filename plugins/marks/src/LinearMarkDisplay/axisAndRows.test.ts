@@ -4,7 +4,7 @@ import { rowSlot } from '@jbrowse/render-core/marks'
 import {
   REGION,
   createTestEnvironment,
-  createTestMarkDisplay,
+  createLoadedDisplay,
   features,
   workerResult,
 } from './testEnv.ts'
@@ -64,7 +64,7 @@ test('a region split on the outgoing rows field leaves the axis and the row list
 
 test('a log axis under bars is not pulled toward an origin it cannot reach', () => {
   const domainOf = (mark: string) => {
-    const { display } = createTestMarkDisplay({
+    const { display } = createLoadedDisplay({
       config: {
         marks: [{ mark, encoding: { y: 'score' } }],
         encoding: { y: { scale: { type: 'log' } } },
@@ -86,7 +86,7 @@ test('a log axis under bars is not pulled toward an origin it cannot reach', () 
 })
 
 test('hiding a section leaves a log stroke width scale over the positive values it strokes', () => {
-  const { display } = createTestMarkDisplay({
+  const { display } = createLoadedDisplay({
     config: {
       marks: [
         {

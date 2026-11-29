@@ -6,6 +6,7 @@ import { waitFor } from '@testing-library/react'
 import { runMarkClustering } from './runMarkClustering.ts'
 import {
   REGION,
+  createLoadedDisplay,
   createTestEnvironment,
   features,
   workerResult,
@@ -293,10 +294,10 @@ test('Sort rows by value here is disabled where only a link draws', () => {
 
 test('a region arriving with a new value adds its row, and the arranged rows keep their places', () => {
   const nextRegion = { ...REGION, refName: 'ctgB' }
-  const { display } = createTestEnvironment({ marks: BARS, rows: 'source' }, [
-    REGION,
-    nextRegion,
-  ]).createDisplay()
+  const { display } = createLoadedDisplay({
+    config: { marks: BARS, rows: 'source' },
+    regions: [REGION, nextRegion],
+  })
   display.setRpcData(0, workerResult(display, FAMILY), REGION)
   const [dad, mom, s2, s10] = display.arrangedRows
   display.applyRowEdits([s10!, { ...mom!, label: 'Mother' }, dad!, s2!])

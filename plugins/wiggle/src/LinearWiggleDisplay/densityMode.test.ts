@@ -24,14 +24,13 @@ function makeBinnedSource(name: string): WiggleSourceData {
 
 function makeDisplay() {
   return createLoadedDisplay({
-    config: { mark: { extent: 'min-max' } },
     regions: [{ sources: [makeBinnedSource('a')] }],
   }).display
 }
 
 it('scales a density domain to the averages it actually paints', () => {
   const display = makeDisplay()
-  // a min-max extent draws the min..max bands, so the domain covers them
+  // the default min-max extent draws the min..max bands, so the domain covers them
   expect(display.domain).toEqual([-10, 50])
 
   // density has no min-max presentation, so a domain over the min and max

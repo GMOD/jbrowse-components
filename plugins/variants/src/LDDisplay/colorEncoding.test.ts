@@ -90,7 +90,7 @@ test('the encoding is the one object every surface reads', () => {
 test('the served metric picks the preset, whatever the config asks for', () => {
   const { display } = createLoadedDisplay({
     config: { encoding: { color: { field: 'dprime' } } },
-    region: served('r2'),
+    region: { result: served('r2') },
   })
   expect(display.colorField).toBe('dprime')
   expect(display.rpcProps().field).toBe('dprime')
@@ -127,7 +127,9 @@ test("picking the field's own scheme leaves it following the field", () => {
 })
 
 test("on a file serving only D', picking reds paints reds", () => {
-  const { display } = createLoadedDisplay({ region: served('dprime') })
+  const { display } = createLoadedDisplay({
+    region: { result: served('dprime') },
+  })
   display.setColorScheme('reds')
   expect(display.colorScheme).toBe('reds')
   display.setColorScheme('blues')

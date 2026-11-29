@@ -5,12 +5,13 @@ import { createLoadedDisplay, ldData } from './testEnv.ts'
 function loadedDisplay({ zoomedOut = false } = {}) {
   return createLoadedDisplay({
     region: { count: 4 },
-    view: { zoomedOut },
+    zoomedOut,
   })
 }
 
 test('column centers land on the triangle apexes the shader draws', () => {
-  const { display, width } = loadedDisplay()
+  const { display, view } = loadedDisplay()
+  const width = view.dynamicBlocks.totalWidthPxWithoutBorders
   const coords = display.connectorLineCoords
   const pitch = width / 4
 

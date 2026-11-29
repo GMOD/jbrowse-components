@@ -75,39 +75,40 @@ export function ldData(
   }
 }
 
-export type TestRegion = { count?: number } & Partial<LDDataResult>
+export type TestRegion =
+  | { count: number; overrides?: Partial<LDDataResult> }
+  | { result: LDDataResult }
 
-// A display stood up from data: `config` is the display's config as a user
-// writes it, `region` is what the fetch of the one displayed region answered
-// (`count` evenly spaced SNPs across the view, any other field of the result
-// overriding), and `view` is the scale and scroll (`zoomedOut` shrinks the
-// region to less than the viewport, which centers it and leaves a gap to its
-// left, the only state the view scrolls left of the start).
 export function createLoadedDisplay({
   config,
   region,
-  view: viewState = {},
+  zoomedOut = false,
 }: {
   config?: Record<string, unknown>
   region?: TestRegion
-  view?: { bpPerPx?: number; zoomedOut?: boolean }
+  zoomedOut?: boolean
 } = {}) {
   const created = createTestEnvironment({
     displayConfig: config,
   }).createDisplay()
   const { display, view } = created
-  const { bpPerPx = 10, zoomedOut = false } = viewState
-  view.zoomTo(zoomedOut ? view.maxBpPerPx : bpPerPx)
-  view.scrollTo(zoomedOut ? view.minOffset : 0)
-  const width = view.dynamicBlocks.totalWidthPxWithoutBorders
+  if (zoomedOut) {
+    view.zoomTo(view.maxBpPerPx)
+    view.scrollTo(view.minOffset)
+  }
   if (region) {
-    const { count = 0, ...overrides } = region
     display.setRpcData(
-      ldData(count, width * view.bpPerPx, {
-        originBp: view.dynamicBlocks.contentBlocks[0]?.start ?? 0,
-        ...overrides,
-      }),
+      'result' in region
+        ? region.result
+        : ldData(
+            region.count,
+            view.dynamicBlocks.totalWidthPxWithoutBorders * view.bpPerPx,
+            {
+              originBp: view.dynamicBlocks.contentBlocks[0]?.start ?? 0,
+              ...region.overrides,
+            },
+          ),
     )
   }
-  return { ...created, width }
+  return created
 }
