@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "In the linked view a piece that overlaps another piece of the same read by 50 bp or more on the opposite mapping strand steps down one row, joined to the row above by an elbow; the stacked molecule reserves its rows as one block with no blank row under it. A same-strand overlap (a tandem duplication) keeps one row and the yellow overlap bar. Amends ADR-225"
+summary: "In the linked view the pieces of a read that fold back over each other (50 bp or more on the opposite mapping strand) put one strand on each of two rows, joined by elbows; the rows are worked out once per molecule across every region, and the molecule reserves them as one block with no blank row under it. A same-strand overlap (a tandem duplication) keeps one row and the yellow overlap bar. Amends ADR-225"
 ---
 
 # ADR-290: A molecule that folds back over itself steps down a row
@@ -29,33 +29,49 @@ between two rows of one stacked molecule is an elbow.
 
 ## Decision
 
-- **The rule.** Walked in read order, a piece stays on the current row unless
-  it overlaps a piece already there by `SV_INDEL_MIN_BP` (50 bp) or more, on
-  the opposite mapping strand, with the same mate end and neither of them
-  secondary. It then takes the next row down (`assignChainSubRows` in
-  `LinearAlignmentsDisplay/computeChainLayout.ts`). The strand is the record's
-  mapping strand, not the colour the molecule's frame gives it.
-- **The walk is strand-independent** (`walksForward`): one molecule read off
-  either strand stacks into the same picture, which way its first junction
-  moves on the reference deciding the direction.
+- **A fold.** Two pieces of one read fold onto each other when they overlap by
+  `SV_INDEL_MIN_BP` (50 bp) or more on one refName, on opposite mapping
+  strands, with the same mate end and neither of them secondary. The strand is
+  the record's mapping strand, not the colour the molecule's frame gives it.
+- **Two rows, one per strand** (`assignChainSubRows` in
+  `LinearAlignmentsDisplay/computeChainLayout.ts`). A fold only ever joins the
+  two strands, so each set of pieces joined by folds, directly or through each
+  other, puts one strand on each of two rows. Two pieces on one strand never
+  part, so a tandem duplication beside a fold keeps its yellow bar, and a piece
+  that folds onto nothing stays on the top row.
+- **Which strand is on top** comes from that set's own read-order walk
+  (`walksForward`): walked the way its first junction moves rightward on the
+  reference (or, where both ways move alike, from the leftmost first junction),
+  the strand the walk starts on takes the top row. Only the set's pieces count,
+  so a piece that folds onto neither arm cannot turn the arms over, and one
+  molecule read off either strand stacks into the same picture. Read order is
+  the clip at the start of the read, then start, end and read key, so no tie
+  falls to arrival order.
+- **Once per molecule, across regions** (`chainSubRows`). The rows come from the
+  molecule's pieces in every displayed region, one per read key however many
+  regions hold a copy, so a piece sits on one row on both sides of a seam, and
+  the connector feet, the hit box and the overlap bar all read that one answer.
 - **A fold is one read mapping back over itself.** The two mates of a pair are
   two reads, so a split mate whose supplementary overlaps the other mate on the
-  opposite strand stays on one row. A secondary alignment over its primary is
-  another placement of the same bases and stays too. Since a fold needs two
-  non-secondary pieces of one mate end and a read has one primary, only a chain
-  with a supplementary is walked (`groupSplitChains`).
-- **At most eight rows** (`MAX_CHAIN_SUBROWS`). The pieces after the eighth
-  stay on the eighth row, where the overlap bar marks them.
-- **The block.** A stacked molecule reserves its rows over its whole extent
+  opposite strand stays on one row. A secondary alignment is another placement
+  of the same bases and never folds, nor counts in the walk. Since a fold needs
+  two non-secondary pieces of one mate end on opposite strands and a read has
+  one primary, only a molecule with a supplementary in some region and
+  non-secondary pieces on both strands is looked at (`foldableReadsByRegion`),
+  which leaves out every unsplit pair and every split read on one strand.
+- **The block.** A stacked molecule reserves its two rows over its whole extent
   (`placeChainBlock`), with no blank row under it, so no other molecule
   interleaves between its rows and its connectors stay inside it.
-- **The join between two rows is an elbow** (`CONNECTOR_RUN_FIRST` /
-  `CONNECTOR_RUN_LAST`): it runs along whichever row the read leaves empty
-  between the junction's two feet, then turns onto the other row. The shader,
-  `placeConnector` (Canvas2D and hit testing) and the SVG path share the
-  geometry.
-- The overlap bar and its two kinds are found per row, and the chain's hit box
-  spans its top to bottom row.
+- **Every join between two rows of a stacked molecule is an elbow**
+  (`CONNECTOR_RUN_FIRST` / `CONNECTOR_RUN_LAST`), split junction or mate link,
+  same strand or not (`joinsSubRows` keeps them out of the straight-line pass).
+  It runs along the first end's row, unless the read has an alignment there
+  between the two feet and none on the second end's row, where it turns first
+  and runs along that one (`stepElbow`). Both corners put the cubic's two
+  control points at the corner; the shader's `placeCubic` mirrors
+  `placeConnector`, which Canvas2D, hit testing and the SVG path call.
+- The overlap bar and its two kinds are found per row, and the molecule's hit
+  box spans both rows.
 
 ## Measurements
 
@@ -73,15 +89,16 @@ between two rows of one stacked molecule is an elbow.
 ## Consequences
 
 - A fold-back reads as two arms joined by an elbow, and STK11's III-IV repeat
-  draws twice. Two of three tandem duplications sampled are pixel-identical to
-  the one-row picture.
-- A fold adds one row per arm across the molecule's whole extent, so an
-  ultra-long read with a small fold at one end reserves its second row along
-  all of it.
-- The rows of a molecule are worked out per displayed region from the pieces
-  loaded there, and the block takes the tallest. As a piece at either end
-  leaves the loaded region, the remaining arms keep their order, but a molecule
-  whose fold leaves it drops back to one row and the rows below shift up.
+  draws twice, on two rows: the two forward pieces share the top one. Two of
+  three tandem duplications sampled are pixel-identical to the one-row picture.
+- A many-pass read (a hairpin read through again and again) takes two rows,
+  each strand's passes under the overlap bar on its own row.
+- A fold adds a row across the molecule's whole extent, so an ultra-long read
+  with a small fold at one end reserves its second row along all of it.
+- A piece that leaves or enters the loaded regions moves no arm unless it folds
+  onto one, directly or through other folds. One that does can turn its set
+  over (STK11's first piece leaving swaps the other two), and a molecule whose
+  last fold leaves drops back to one row, the rows below shifting up.
 - Group-by lays out each lane separately, so a fold whose arms fall into two
   lanes (grouped by strand) stacks in neither. Sort is not offered in the
   linked view.
@@ -93,3 +110,5 @@ between two rows of one stacked molecule is an elbow.
 | Stacking every overlap, same strand included (the first prototype, `c8e70f0c31`) | Worse at both tandem duplications sampled: the duplicated span turned into a staircase, where one row under the yellow bar shows it whole |
 | A blank row under each stacked molecule (`b570401e81`) | 57 of 238 rows at the COLO829 fold-back were empty. A cold reader did find pairs easier to tell apart with it, but pileup rows hold reads |
 | Two lanes inside one row | At real row heights each lane is 3 to 5 px, too thin to read an arm or its arrowhead |
+| A staircase down the whole molecule's walk, its direction from the molecule's first junction, worked out per region (`c392589118`) | A distant piece turned the arms over: `+1000-2000, -1200-1900` stacked `[1,0]`, and with a leading `+100-400` the same two arms stacked `[0,1]`. Per region, a piece in two regions sat on row 2 in one and row 0 in the other |
+| Rows in genomic order, leftmost start first, each piece on the first row it folds onto nothing in | At the COLO829 fold-back both arms run off the left of the view and their starts are where each read began, so which arm took the top row followed read length and the pile alternated, where the walk keys on the fold junction's two feet, which are the event's |

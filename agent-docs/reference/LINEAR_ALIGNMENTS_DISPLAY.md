@@ -230,21 +230,28 @@ an `onClick` gets nothing, `closeContextMenu` ran first.
 - Chain layout is handed **no `sort`** — its rows are chains. Every ordering
   control curates itself out in chain mode; a new one that doesn't is a silent
   no-op, and a tag sort additionally refetches.
-- **A chain takes one row unless it folds back over itself** (ADR-290). A piece
-  overlapping another piece of the same read already on the current row by
-  `SV_INDEL_MIN_BP` or more, on the opposite mapping strand and neither of them
-  secondary, steps down one row (`assignChainSubRows`, up to
-  `MAX_CHAIN_SUBROWS`). The two mates of a pair are two reads and never fold,
-  and only a chain with a supplementary is walked (`groupSplitChains`). The
-  stacked chain reserves its rows as one block over its whole extent
+- **A chain takes one row unless it folds back over itself** (ADR-290). Two
+  pieces of one read fold when they overlap by `SV_INDEL_MIN_BP` or more on
+  one refName and opposite mapping strands, neither secondary; each set of
+  pieces joined by folds puts one strand on each of two rows, the strand its
+  own read-order walk starts on (`walksForward`) on top (`assignChainSubRows`).
+  The rows are worked out once per chain from its pieces in every region,
+  de-duplicated by `readKeys` (`chainSubRows`), so a piece in two regions sits
+  on one row in both. The two mates of a pair are two reads and never fold,
+  and only a chain with a supplementary and non-secondary pieces on both
+  strands is looked at (`foldableReadsByRegion`). The stacked chain reserves
+  its two rows as one block over its whole extent
   (`placeChainBlock`), with no blank row under it; the overlap bar and the
   overlap kinds are found per row, so a same-strand overlap (a tandem
   duplication) keeps one row and its yellow bar. The chain's hit box
   (`chainFlatbush`) spans its top to bottom row.
-- **The join between a stacked chain's rows is an elbow** (`CONNECTOR_RUN_FIRST`
-  / `CONNECTOR_RUN_LAST` in `connectorMark.slang`, picked by `stepElbow`): it
-  runs along whichever of the two rows the read leaves empty between its feet.
-  The GPU, Canvas2D, hit test and SVG paths share `placeConnector`'s geometry.
+- **Every join between a stacked chain's rows is an elbow**, split junction or
+  mate link (`joinsSubRows` keeps it out of the straight-line pass;
+  `CONNECTOR_RUN_FIRST` / `CONNECTOR_RUN_LAST` in `connectorMark.slang`, picked
+  by `stepElbow`): it runs along the first end's row unless the read has an
+  alignment there between the feet and none on the second end's row. The
+  shader's `placeCubic` mirrors `placeConnector`, which the Canvas2D, hit test
+  and SVG paths call.
 - `placeRect` cannot use a levels / right-edge-only array: features arrive out of
   start order in both layouts.
 - On-screen and SVG export share `drawAlignmentBlocks`, junction arcs and read
