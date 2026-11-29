@@ -16,8 +16,8 @@ catalogs:
       specifier: ^9.6.0
       version: 9.6.0
     mobx:
-      specifier: ^7.1.7
-      version: 7.1.7
+      specifier: ^7.1.8
+      version: 7.1.8
     mobx-react:
       specifier: ^10.0.4
       version: 10.0.4
@@ -61,7 +61,7 @@ importers:
         version: 12.2.0
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/web':
         specifier: workspace:^
         version: link:products/jbrowse-web
@@ -214,10 +214,10 @@ importers:
         version: 2.10.2(webpack@5.113.0)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       oxfmt:
         specifier: ^0.80.0
         version: 0.80.0(@astrojs/compiler-rs@0.5.3)
@@ -283,7 +283,7 @@ importers:
         version: 0.6.2(supports-color@8.1.1)
       webpack:
         specifier: 5.113.0
-        version: 5.113.0(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.33)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack-cli@7.3.1)
+        version: 5.113.0(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack-cli@7.3.1)
       webpack-cli:
         specifier: ^7.3.1
         version: 7.3.1(js-yaml@4.3.2)(json5@2.2.3)(webpack-dev-server@6.1.0)(webpack@5.113.0)
@@ -301,7 +301,7 @@ importers:
         version: link:../../packages/display-kit
       '@jbrowse/mobx-state-tree':
         specifier: ^6.10.1
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../../plugins/linear-genome-view
@@ -309,11 +309,11 @@ importers:
         specifier: workspace:^
         version: link:../../packages/render-core
       mobx:
-        specifier: ^7.1.7
-        version: 7.1.7
+        specifier: 'catalog:'
+        version: 7.1.8
       mobx-react:
         specifier: ^10.0.4
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -342,10 +342,10 @@ importers:
         version: link:../wiggle-core
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -360,7 +360,7 @@ importers:
         version: link:../core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/product-core':
         specifier: workspace:^
         version: link:../product-core
@@ -378,10 +378,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -399,10 +399,10 @@ importers:
         version: 0.28.2
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       puppeteer:
         specifier: ^25.19.0
         version: 25.19.0(yauzl@2.10.0)
@@ -465,7 +465,7 @@ importers:
         version: 8.0.1
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/quick-lru':
         specifier: ^8.0.0
         version: 8.0.0
@@ -504,10 +504,10 @@ importers:
         version: 8.0.4
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -531,7 +531,7 @@ importers:
         version: link:../display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../render-core
@@ -543,10 +543,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -564,7 +564,7 @@ importers:
         version: link:../display-kit
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../render-core
@@ -573,7 +573,7 @@ importers:
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -588,13 +588,13 @@ importers:
         version: link:../core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -639,7 +639,7 @@ importers:
         version: link:../core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../render-core
@@ -651,10 +651,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -666,13 +666,13 @@ importers:
     dependencies:
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -693,7 +693,7 @@ importers:
         version: link:../core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../../plugins/linear-genome-view
@@ -702,10 +702,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -729,7 +729,7 @@ importers:
         version: link:../display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../render-core
@@ -741,10 +741,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -814,7 +814,7 @@ importers:
         version: link:../display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../../plugins/linear-genome-view
@@ -853,7 +853,7 @@ importers:
         version: link:../display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../../plugins/linear-genome-view
@@ -871,10 +871,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -895,7 +895,7 @@ importers:
         version: link:../display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../render-core
@@ -907,10 +907,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -943,7 +943,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/modifications-utils':
         specifier: workspace:^
         version: link:../../packages/modifications-utils
@@ -973,10 +973,10 @@ importers:
         version: 2.5.1
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -998,7 +998,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@mui/material':
         specifier: 'catalog:'
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1007,10 +1007,10 @@ importers:
         version: 2.5.1
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1037,10 +1037,10 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1061,7 +1061,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../linear-genome-view
@@ -1076,10 +1076,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1104,7 +1104,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../../packages/render-core
@@ -1122,10 +1122,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1146,7 +1146,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/synteny-core':
         specifier: workspace:^
         version: link:../../packages/synteny-core
@@ -1158,10 +1158,10 @@ importers:
         version: 2.5.1
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1179,7 +1179,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@mui/icons-material':
         specifier: 'catalog:'
         version: 9.6.0(@mui/material@9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react@19.3.1)
@@ -1188,10 +1188,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1212,7 +1212,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/plugin-config':
         specifier: workspace:^
         version: link:../config
@@ -1227,10 +1227,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1270,7 +1270,7 @@ importers:
         version: link:../../packages/display-kit
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/plugin-alignments':
         specifier: workspace:^
         version: link:../alignments
@@ -1288,10 +1288,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1312,7 +1312,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../linear-genome-view
@@ -1327,10 +1327,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1352,7 +1352,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../linear-genome-view
@@ -1367,7 +1367,7 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1394,10 +1394,10 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1418,10 +1418,10 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1451,7 +1451,7 @@ importers:
         version: link:../../packages/ld-core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/plugin-bed':
         specifier: workspace:^
         version: link:../bed
@@ -1466,10 +1466,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1503,7 +1503,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../../packages/render-core
@@ -1518,10 +1518,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1549,13 +1549,13 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       generic-filehandle2:
         specifier: ^2.5.1
         version: 2.5.1
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1585,7 +1585,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/plugin-alignments':
         specifier: workspace:^
         version: link:../alignments
@@ -1615,10 +1615,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1652,7 +1652,7 @@ importers:
         version: link:../../packages/launch-args
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../../packages/render-core
@@ -1664,10 +1664,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1701,7 +1701,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../linear-genome-view
@@ -1722,10 +1722,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1756,7 +1756,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../linear-genome-view
@@ -1777,10 +1777,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1802,10 +1802,10 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1835,7 +1835,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../linear-genome-view
@@ -1847,10 +1847,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1875,7 +1875,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../linear-genome-view
@@ -1896,10 +1896,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1914,7 +1914,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/plugin-circular-view':
         specifier: workspace:^
         version: link:../circular-view
@@ -1935,10 +1935,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1956,10 +1956,10 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1995,7 +1995,7 @@ importers:
         version: link:../../packages/ld-core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/plugin-features':
         specifier: workspace:^
         version: link:../features
@@ -2022,10 +2022,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -2059,7 +2059,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../linear-genome-view
@@ -2083,10 +2083,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -2147,10 +2147,10 @@ importers:
         version: 7.4.13(@astrojs/markdown-remark@7.3.10(supports-color@8.1.1))(@types/node@26.6.11)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -2232,7 +2232,7 @@ importers:
         version: link:../../packages/launch-args
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/plugin-alignments':
         specifier: workspace:^
         version: link:../../plugins/alignments
@@ -2337,10 +2337,10 @@ importers:
         version: 6.8.11(supports-color@8.1.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -2398,7 +2398,7 @@ importers:
         version: link:../../packages/launch-args
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/plugin-breakpoint-split-view':
         specifier: workspace:^
         version: link:../../plugins/breakpoint-split-view
@@ -2425,10 +2425,10 @@ importers:
         version: 31.0.1(@napi-rs/canvas@1.2.1)(@noble/hashes@1.8.0)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -2480,7 +2480,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/plugin-alignments':
         specifier: workspace:^
         version: link:../../plugins/alignments
@@ -2573,10 +2573,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -2601,7 +2601,7 @@ importers:
         version: link:../../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/react-app2':
         specifier: workspace:*
         version: link:..
@@ -2610,10 +2610,10 @@ importers:
         version: 7.4.13(@astrojs/markdown-remark@7.3.10(supports-color@8.1.1))(@types/node@26.6.11)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -2653,7 +2653,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/plugin-authentication':
         specifier: workspace:^
         version: link:../../plugins/authentication
@@ -2695,10 +2695,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -2729,10 +2729,10 @@ importers:
         version: 7.4.13(@astrojs/markdown-remark@7.3.10(supports-color@8.1.1))(@types/node@26.6.11)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -2772,7 +2772,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/plugin-alignments':
         specifier: workspace:^
         version: link:../../plugins/alignments
@@ -2838,10 +2838,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -2872,7 +2872,7 @@ importers:
         version: link:../../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/plugin-wiggle':
         specifier: workspace:*
         version: link:../../../plugins/wiggle
@@ -2887,10 +2887,10 @@ importers:
         version: 7.4.13(@astrojs/markdown-remark@7.3.10(supports-color@8.1.1))(@types/node@26.6.11)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -2927,7 +2927,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/plugin-alignments':
         specifier: workspace:^
         version: link:../../plugins/alignments
@@ -3029,10 +3029,10 @@ importers:
         version: 8.0.4
       mobx:
         specifier: 'catalog:'
-        version: 7.1.7
+        version: 7.1.8
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.7)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.8)(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -4403,8 +4403,8 @@ packages:
     peerDependencies:
       eslint: ^6.0.0 || ^7.0.0 || >=8.0.0
 
-  '@eslint-community/regexpp@4.12.3':
-    resolution: {integrity: sha512-R76UKbvsqI68DJJVTVyqFKqU98CN4+B+acxNfEA2IFarSzP0SjtKf/3+fFiXzTyv5Fj3PxLkGHe2wnVWWMxobQ==}
+  '@eslint-community/regexpp@4.12.4':
+    resolution: {integrity: sha512-1qH3WeISXHFS8P3QI0lntHlMrlfTh1OarxlRbPNDEkSCqoyXC3apBE7MDyRKOL8HpuW48aQtff30wvEFww/4ww==}
     engines: {node: ^12.0.0 || ^14.0.0 || >=16.0.0}
 
   '@eslint-react/ast@5.30.6':
@@ -4477,8 +4477,8 @@ packages:
       eslint:
         optional: true
 
-  '@eslint/config-array@0.23.6':
-    resolution: {integrity: sha512-WrTH7nioI9QPY4NZGnsywmecswJdgeq4BCM76qok9VgjTO29ZgUzUvcuJLVPYVQM4uDbaPBU0M33R9DIxI8X3w==}
+  '@eslint/config-array@0.23.7':
+    resolution: {integrity: sha512-Ix1tmZjA7/OmE7ROAfORe83hVnqlDzLpZVHFjHQt5mvLm1U03qMexpaxKqFIL362QV32SoPaZqmKQr3tdqFY2w==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
   '@eslint/config-helpers@0.7.0':
@@ -5300,9 +5300,6 @@ packages:
   '@oxc-project/types@0.156.0':
     resolution: {integrity: sha512-1Duyg48TdJNdyhEB8Xn1L36bT9Pv6GUtlKjHxOys8xkaF/rQq3XJE+bAurSK/AgIz5mGFsb77cn9Pb20+WCScw==}
 
-  '@oxc-project/types@0.159.0':
-    resolution: {integrity: sha512-QWjWhxheluOJ82kDHNyps00UvRpQCtI34B5A/SzpgQycUD/79FuvT4I0aQIfE/bdPwKmX4QPftnywFBH6FxJhQ==}
-
   '@oxc-project/types@0.160.0':
     resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
 
@@ -5786,12 +5783,6 @@ packages:
     cpu: [arm]
     os: [android]
 
-  '@rolldown/binding-android-arm-eabi@1.3.3':
-    resolution: {integrity: sha512-K1itOg1Xl50XyjLDa4qQZqaYsfiQbFbFRWXOEOupOsGr3whhm5ed4lgySd6Inohv2TB0+sdU4AxORKuS/TGang==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [arm]
-    os: [android]
-
   '@rolldown/binding-android-arm-eabi@1.3.4':
     resolution: {integrity: sha512-xCW8CkL/ualx/SbYqeG9iK87lJCZGDQ0soE+kaORJ0Bd+pHALyE4qK7BStmEAyYWLEzZ3/biSIpA6/7GDFvzIg==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -5800,12 +5791,6 @@ packages:
 
   '@rolldown/binding-android-arm64@1.2.19':
     resolution: {integrity: sha512-hOombrTJ+szt2ciEzS7oCA78lMPBgF5UMQWCJIyNfnrI7GLl8HYoFqCnpL2gcPOaXMqryGCU5ExdQKyDDcC+yA==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [arm64]
-    os: [android]
-
-  '@rolldown/binding-android-arm64@1.3.3':
-    resolution: {integrity: sha512-re+E0E3YSJXjEFzdOvBgkVUev1Gg49ileia04qy+Djn0lIMBr7pnwVOYQ+4vc9XbLClCmMziasqXHM7KTmKNKQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [android]
@@ -5822,12 +5807,6 @@ packages:
     cpu: [arm64]
     os: [darwin]
 
-  '@rolldown/binding-darwin-arm64@1.3.3':
-    resolution: {integrity: sha512-6pMLYsUiQJXPkUj/CG447hOBKtbe+hjWw/wbxe/mucoPKgnLSVRTzey7s0kXfqrjxhDd3gQ2hj6lgUKRumsIzw==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [arm64]
-    os: [darwin]
-
   '@rolldown/binding-darwin-arm64@1.3.4':
     resolution: {integrity: sha512-RCgxTI4AJQxhVF//BI3ImQOsXTHrF4Eg+f99jBy8WoETA2kSEGFxpnrVmW0leQq/2aBR4R5AC6csmy3rc66e3Q==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -5836,12 +5815,6 @@ packages:
 
   '@rolldown/binding-darwin-x64@1.2.19':
     resolution: {integrity: sha512-zo8EsSSwMZCY/e+fRnGaX02YGgvJD0yvhNi/9hpGPA2MJ9ZF8dPCw75UGfpI6OpQ/myR/dIYmogRvqiZD0TrXg==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [x64]
-    os: [darwin]
-
-  '@rolldown/binding-darwin-x64@1.3.3':
-    resolution: {integrity: sha512-Lz+TskwvhceQgwnP+0ox5ZeL7HDDXHKWVRpOqC1Eo05y6rYyfvvep0msGqC95kQTykXrmGgP6qwJB1NdgNZVhg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [darwin]
@@ -5858,12 +5831,6 @@ packages:
     cpu: [x64]
     os: [freebsd]
 
-  '@rolldown/binding-freebsd-x64@1.3.3':
-    resolution: {integrity: sha512-sIzqNDbA7GFDXU8k9/vcJyV1p45mCe+xHOLo9qD7gdbTbMlwB+SpnFoP7WSpC2iYdGfOX9pjBxCfViRn/Nu3Jw==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [x64]
-    os: [freebsd]
-
   '@rolldown/binding-freebsd-x64@1.3.4':
     resolution: {integrity: sha512-upP6g7ZIRy5by1RDQ/EphHIdJ5xK0eUD7sUgfZFWJ49s4XdbYsIvIlAPtrFpayR70Hhf9J22lb4Pm8/9FhrZmg==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -5876,12 +5843,6 @@ packages:
     cpu: [arm]
     os: [linux]
 
-  '@rolldown/binding-linux-arm-gnueabihf@1.3.3':
-    resolution: {integrity: sha512-HYysnZZ7HD3FM5RIBN6wDMoxtOjw4LS9HhRuQ57MsZt5XGpGRPxVpplvr7vUXRN+9MD8zb6vn1JRP06PXIuMYQ==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [arm]
-    os: [linux]
-
   '@rolldown/binding-linux-arm-gnueabihf@1.3.4':
     resolution: {integrity: sha512-SAX5C5+poMLCxu8dkPF6h5yst40rkzs+9Y3cbPn2OFSydmHjAEprrGi64zGgnYyPIVZfdGUFqJ2fJbfbnHI+mA==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -5890,13 +5851,6 @@ packages:
 
   '@rolldown/binding-linux-arm64-gnu@1.2.19':
     resolution: {integrity: sha512-pm/apFMBnSbFb3O6nG5pHO1iqHhZrjGDFEjSm+ot9J17XXPvH9L90y5h+jgfHCE+Qdlsvy8qKEcU4VKxgjD+vA==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [arm64]
-    os: [linux]
-    libc: [glibc]
-
-  '@rolldown/binding-linux-arm64-gnu@1.3.3':
-    resolution: {integrity: sha512-XAyLqWSoEKVc8wsDbCIz5o2sBY6ye+0YByK9ib5QxFReoM1KHyThSHsdUODa1DKNzlEfae+p9QwK62LsVwo6Nw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
@@ -5916,13 +5870,6 @@ packages:
     os: [linux]
     libc: [musl]
 
-  '@rolldown/binding-linux-arm64-musl@1.3.3':
-    resolution: {integrity: sha512-oVyicDPj6vUVFRnuoQS7M2Ab8EkGWoq3a5ntyQqjtZoXfgVykIJqN2IAJSi9q9UyNoQUW0vbBLQSgGtlPJ40Kg==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [arm64]
-    os: [linux]
-    libc: [musl]
-
   '@rolldown/binding-linux-arm64-musl@1.3.4':
     resolution: {integrity: sha512-Gr78X2ur/AgLCkmZgHffk/FerIX8S5zb/eII4bCcvJo0ANzeXhTShahdNbpnY6bpiszIAgIfiuKS9ziziWsamw==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -5932,13 +5879,6 @@ packages:
 
   '@rolldown/binding-linux-ppc64-gnu@1.2.19':
     resolution: {integrity: sha512-I0xwD57jP/3A7+5UPZin2w8Y7XHEmEM5zqpYZOcQ45MlNW6tUJUziymV3yRr7rL4vwyfEcRsRksC4a7Kc08p5Q==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [ppc64]
-    os: [linux]
-    libc: [glibc]
-
-  '@rolldown/binding-linux-ppc64-gnu@1.3.3':
-    resolution: {integrity: sha512-k7aFSWgUoi/X7jCst7UEof7pS5jc5ymD8mT/pdFE+pO1IBBI2+JU5Os4HEDqS/tYhetRggwM7MOiLP3cg1bSBQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [ppc64]
     os: [linux]
@@ -5958,13 +5898,6 @@ packages:
     os: [linux]
     libc: [glibc]
 
-  '@rolldown/binding-linux-s390x-gnu@1.3.3':
-    resolution: {integrity: sha512-D5mxHpr1qIb1Pt5UT+Bm2p6vJ7+VxcxWcxZCYVDFzZwWRq9iLiEg4/ROsaXFQl1O8sDQZZJ55UoRWWMK64uH5w==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [s390x]
-    os: [linux]
-    libc: [glibc]
-
   '@rolldown/binding-linux-s390x-gnu@1.3.4':
     resolution: {integrity: sha512-UDWu4jkVcx2kiBKm3Ec//4lVCbeTWj8gmJ9SyLWCdLWtTlyq7fQVeVV/14nXvRtSLErvJ2+yA/Ux5taS31Y17Q==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -5974,13 +5907,6 @@ packages:
 
   '@rolldown/binding-linux-x64-gnu@1.2.19':
     resolution: {integrity: sha512-rm75/9DkHKeU2WnA8w4X94WGYgLlDCFCfkQC+4bguVJmC/jvDRv2B+2wLOYhyE0fVuv7//Ckk39OoOufyCu76Q==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [x64]
-    os: [linux]
-    libc: [glibc]
-
-  '@rolldown/binding-linux-x64-gnu@1.3.3':
-    resolution: {integrity: sha512-nmW1O4BbNEmQI9+KTHbJgbDv0EuyZy64oBnRlMCtLJ8lQMIJ/H/iziQ0g2IUlHEhNrSebGvs9cRrlRj8oEfP+g==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
@@ -6000,13 +5926,6 @@ packages:
     os: [linux]
     libc: [musl]
 
-  '@rolldown/binding-linux-x64-musl@1.3.3':
-    resolution: {integrity: sha512-ivU4JFHK5nFzrRbzp3+vwYdLj8mFckH4oz3hEl5LH/YeThr9/m2N2vF3NvLevtHq6e0COimgrEVyYTwQhh4ODg==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [x64]
-    os: [linux]
-    libc: [musl]
-
   '@rolldown/binding-linux-x64-musl@1.3.4':
     resolution: {integrity: sha512-8B+ofyQZ7/aCmkqnyMonPr5zKLqMVNczhRGFNtdIuItiwNn8iQWJawMq2E58r7bxD1XEbtRRsULY/eCWwZQ01Q==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -6016,12 +5935,6 @@ packages:
 
   '@rolldown/binding-openharmony-arm64@1.2.19':
     resolution: {integrity: sha512-+KWTWNoPt+CfSq94CiceWu3yPE+QzkaG+phPyz9G60tmZLwfQkcA4AeksafzvJAw4pvg1mcd5a1TkUqVv0s4JA==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [arm64]
-    os: [openharmony]
-
-  '@rolldown/binding-openharmony-arm64@1.3.3':
-    resolution: {integrity: sha512-XxZoRIkNZ/7pFgvOA8QJmx3uFjMyVz7zS2/urzlaFffoOGclDvpUAMu3AHKT551E8JBKXLxIjpYxYMdF6Mz9vQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [openharmony]
@@ -6037,11 +5950,6 @@ packages:
     engines: {node: ^20.19.0 || ^22.13.0 || >=23.5.0}
     cpu: [wasm32]
 
-  '@rolldown/binding-wasm32-wasi@1.3.3':
-    resolution: {integrity: sha512-bBl1MB2gF26PSPy3CiDLiv+A6JGI546WbsDR34LfKAywSGeBeQXaDanoDG6QdZDJs53M1QyJir5MTKTu1n4ptA==}
-    engines: {node: ^20.19.0 || ^22.13.0 || >=23.5.0}
-    cpu: [wasm32]
-
   '@rolldown/binding-wasm32-wasi@1.3.4':
     resolution: {integrity: sha512-jwO8P3o53ygo7b5061B7BeaJ1BGv3BKZ6jroFdw/01qWry7Z+qNBlDvulzbTle5s/A0Fc1FRgsTxrke9DvsSbA==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=23.5.0}
@@ -6049,12 +5957,6 @@ packages:
 
   '@rolldown/binding-win32-arm64-msvc@1.2.19':
     resolution: {integrity: sha512-3Q1Yg1Q7tEvBWoZf5rFvG/GKZQPgwfru+p4wBajDfJFBs0SHCpL++dfTjW9gyAKd1T7ZpIYvdaUax7Pa/IhFVQ==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [arm64]
-    os: [win32]
-
-  '@rolldown/binding-win32-arm64-msvc@1.3.3':
-    resolution: {integrity: sha512-6rZur0hyen4LPhOxWIg7az1YX+Eo8Vvauc0D6lFYGK/QCvN+1XpnB8aFe3jQc/PBUGIReJJnLX3sS8h33/5v7A==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [win32]
@@ -6067,12 +5969,6 @@ packages:
 
   '@rolldown/binding-win32-x64-msvc@1.2.19':
     resolution: {integrity: sha512-y/sqRRc6d7hECzOFc5n3LSeqctmIp9mMjY1Kq4s14uLPd/LZ4z7i1zrW6fMtp2mPeuQIC4e6ULMcwQzMomqQag==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [x64]
-    os: [win32]
-
-  '@rolldown/binding-win32-x64-msvc@1.3.3':
-    resolution: {integrity: sha512-Ggzyuq1mN7claruAZH10aiiM1N3LRCoMP5xDXPdU514ulL0D2bksCWgFqEmEM2/pDzEP7Dq+dcv7IH452jtr1w==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [win32]
@@ -6274,9 +6170,6 @@ packages:
 
   '@types/estree-jsx@1.0.5':
     resolution: {integrity: sha512-52CcUVNFyfb1A2ALocQw/Dd1BQFNmSdkuC3BkZ6iqhdMfQz7JWOFRuJFloOzjk+6WijU56m9oKXFAXc7o3Towg==}
-
-  '@types/estree@1.0.10':
-    resolution: {integrity: sha512-lTyOMnOcmRBzdCv6/4zUZCrEhV0xrqQiUZBZtVcbmLHBXKLnN8q89v/wKRF/Q0HbwVsqbIG3o5HDoFl9sduM+g==}
 
   '@types/estree@1.0.11':
     resolution: {integrity: sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==}
@@ -7034,8 +6927,8 @@ packages:
   base64-js@1.5.1:
     resolution: {integrity: sha512-AKpaYlHn8t4SVbOHCy+b5+KKgvR4vrsD8vbvrbiQJps7fKDTkjkDry6ji0rUJjC0kzbNePLwzxq8iypo41qeWA==}
 
-  baseline-browser-mapping@2.11.39:
-    resolution: {integrity: sha512-Q9buOYhr2ggrEZpImICecZTJHCCd8yXkRUokFlUEQ8uiD6oP82F4W4jWnhOHZYV+wlvrC51V7Wy0ULyWjil5Wg==}
+  baseline-browser-mapping@2.11.40:
+    resolution: {integrity: sha512-WJhaQ3kW5+5BpOduI64ewvykhCyK/IHHG5jCIzivmW2nkYPRowUjs0DbBXY4CAr1LLrN7QEzZGL9727aXH9sJA==}
     engines: {node: '>=6.0.0'}
     hasBin: true
 
@@ -7287,8 +7180,8 @@ packages:
     resolution: {integrity: sha512-KRs7WVDKg86PWiuAqhDrAQnTXZKraVcCc6vFdL14qrZ/DcWwuRo7VoiYXalXO7S5GKpqYiVEwCbgFDfxNHKJBQ==}
     engines: {node: ^12.20.0 || >=14}
 
-  comment-parser@1.4.10:
-    resolution: {integrity: sha512-qN5/9lBWFYHsHLflPH/3iyu5khw7tKs75V6NH26H0P6Cp1j2JqdZZch7hyplkz6ATok3WOoZxO+IzB9s3mnTBA==}
+  comment-parser@1.4.11:
+    resolution: {integrity: sha512-bZMt5Mw4GgsMmnOZ5mHsHzyexC5JgzDbyMk5P0/RMqVPbK9sL+qOQyTGO95xCWQ8VhUzCbTdKkgcgGuofaVjuw==}
     engines: {node: '>= 12.0.0'}
 
   common-ancestor-path@2.0.0:
@@ -7613,8 +7506,8 @@ packages:
     engines: {node: '>=10.12.0'}
     hasBin: true
 
-  electron-to-chromium@1.5.494:
-    resolution: {integrity: sha512-Tph7ohL4Xc0ft3DXElYEIVTmPI3H0MtPCTdgtz5AwWGZG6q+vMiT3IzJ3RJX/HJQ8pYzeimQyvi6SsBTOS0nyQ==}
+  electron-to-chromium@1.5.495:
+    resolution: {integrity: sha512-dZcmtNbDI5oeT9uP9Z+D7h/H5C1mvBewDTLgZgo9WgyPmqOXSt2cmoCK99evPygUOn9lyXZ4w0Eb8APrkBjqBA==}
 
   electron-updater@6.8.11:
     resolution: {integrity: sha512-12U/mbzaIKQS3Q543aQ7DjyAZMXeVJy1Wpu0qdq5ne4RXpIQDpWYm25zRjgXngAoo6swMrm4C4owGyiIipelsg==}
@@ -9008,6 +8901,9 @@ packages:
   mdast-util-to-markdown@2.2.4:
     resolution: {integrity: sha512-aCsogoZ2Oz1EItAlC12A+/uGuzp+CWlDU0xZ3o5jbJaepLsOu2tlxpvHslnX5dRhspD1gxNVkBtYG0yMiIpXoQ==}
 
+  mdast-util-to-markdown@2.2.5:
+    resolution: {integrity: sha512-mxOMQQ8NgisvTarkSUqZwi6GmzNo490V932DpEK/0+OETIeVJBzq4QuMt45fqqcsF5EYMlJENjSSAZxh89VJsg==}
+
   mdast-util-to-string@4.0.0:
     resolution: {integrity: sha512-0H44vDimn51F0YwvxSJSm0eCDOJTRlmN0R1yBh4HLj9wiV1Dn0QoXGbvFAWj2hSItVTlCmBF1hqKlIyUBVFLPg==}
 
@@ -9287,11 +9183,11 @@ packages:
       mobx: ^7.0.0
       react: ^18 || ^19
 
-  mobx@7.1.7:
-    resolution: {integrity: sha512-fzFPm0u0xHxrAyjFsjfA/a99JgyvLh8R/bnTe7uD37cwbO5O7OUrv/e6Q4rlYdBGCf3rR/pVvh1OVMPF10ghng==}
+  mobx@7.1.8:
+    resolution: {integrity: sha512-jKBLu8+6ok7eNuN4mmUT29VsSUnAsK+vNPzXF8uJ1qmlaiUGTgHo2CFGfRoNUsDhq5ctKVZhV0R3S7elrEDZww==}
 
-  modern-tar@0.8.6:
-    resolution: {integrity: sha512-LYSks0tNVqbtez/9OB0YFP6qLRSqkdAxJWOQpVaR67lNTbj2zNLyYpowkRMia5lXLCZKzxwoxkxH2MbbBR2aEg==}
+  modern-tar@0.8.7:
+    resolution: {integrity: sha512-q17gyzLiCw2wf/Rcl5c3EA5ynB2hOHb5+qMpbaILOQBaTiBx9bumfXC5sMk0wQrVoLtlBhW77dJTnLArlczsGg==}
     engines: {node: '>=18.0.0'}
 
   mri@1.2.0:
@@ -9695,6 +9591,10 @@ packages:
     resolution: {integrity: sha512-RVHEU9/Pp1Fnjr/MpAJsZoADukCKhfIi15OunEYiGktIkYLkPVvC1sioWolGDS7XByMTx9m/IGbro0Js13zhnQ==}
     engines: {node: ^10 || ^12 || >=14}
 
+  postcss@8.5.34:
+    resolution: {integrity: sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==}
+    engines: {node: ^10 || ^12 || >=14}
+
   postject@1.0.0-alpha.6:
     resolution: {integrity: sha512-b9Eb8h2eVqNE8edvKdwqkrY6O7kAwmI8kcnBv1NScolYJbo59XUF0noFq+lxbC1yN20bmC0WBEbDC5H/7ASb0A==}
     engines: {node: '>=14.0.0'}
@@ -10036,11 +9936,6 @@ packages:
 
   rolldown@1.2.19:
     resolution: {integrity: sha512-QIiV1J9d0pzN4jeeTH4sjPy0AZ6cAy2cG0ExeoE1+U8Rvj+hR3gYkokx0YbeUNGlZqiQJJ2utcETe0oKXwzsuA==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    hasBin: true
-
-  rolldown@1.3.3:
-    resolution: {integrity: sha512-ksB1g74e7haRy02OYm4lOQAlr6sK6hBpAY5R+YC30Gkv4L1COwF6M9umBAYAPxWpGow6Vr+IXtyDjH9fq7A+Zg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
 
@@ -10452,11 +10347,11 @@ packages:
   tinyps@0.5.2:
     resolution: {integrity: sha512-sYhvdbpuo2rGE7u/jPUMiZz4H2LCaOodUtRD9ot4DLNFQbr884g9zozoJnxLI+1r4hXqWkmdHUl8Yig2Rllxxw==}
 
-  tldts-core@7.6.1:
-    resolution: {integrity: sha512-FzTCzmZVba1BJVZQJTGVfaRUV5dxPNV4nQZZuFrSitnsXS3k81XyDBhOUzB9/41cyVKdt2TW3YfIv9KKCBMMXg==}
+  tldts-core@7.6.2:
+    resolution: {integrity: sha512-/ZG+gignPzfgtpWNnbS7AKcU1ptt9jDqhIlr7vHOaw/Psz6HjXyB2CeFS3RrUGYwER/Q4F6IS8+9rZuYfRUz+Q==}
 
-  tldts@7.6.1:
-    resolution: {integrity: sha512-+q5zzJwjNwBPQV30jnqIaQMeZ/nQfc790uMq1vDj3kCGKNfokh+HYfwtd1d80OdSPNVS+mHV8vMd+yDtlK/+mQ==}
+  tldts@7.6.2:
+    resolution: {integrity: sha512-IylRLICacWmPVf5tQIOvKkZzf2Vp8qJT3bAZox+3bWXj5P/pn45PC1a9l86loP7D/ywbSt/h/NnyIoR0fg4utA==}
     hasBin: true
 
   tmp@0.2.7:
@@ -12638,7 +12533,7 @@ snapshots:
       eslint: 10.15.0(supports-color@8.1.1)
       eslint-visitor-keys: 3.4.3
 
-  '@eslint-community/regexpp@4.12.3': {}
+  '@eslint-community/regexpp@4.12.4': {}
 
   '@eslint-react/ast@5.30.6(eslint@10.15.0(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)':
     dependencies:
@@ -12742,7 +12637,7 @@ snapshots:
       - '@typescript/native'
       - supports-color
 
-  '@eslint/config-array@0.23.6(supports-color@8.1.1)':
+  '@eslint/config-array@0.23.7(supports-color@8.1.1)':
     dependencies:
       '@eslint/object-schema': 3.0.5
       debug: 4.4.3(supports-color@8.1.1)
@@ -12911,7 +12806,7 @@ snapshots:
       '@iconify/types': 2.0.0
       '@iconify/utils': 3.1.7
       fflate: 0.8.3
-      modern-tar: 0.8.6
+      modern-tar: 0.8.7
       pathe: 2.0.3
       svgo: 4.1.0
 
@@ -13052,9 +12947,9 @@ snapshots:
 
   '@jbrowse/jexl@8.0.1': {}
 
-  '@jbrowse/mobx-state-tree@6.10.1(mobx@7.1.7)':
+  '@jbrowse/mobx-state-tree@6.10.1(mobx@7.1.8)':
     dependencies:
-      mobx: 7.1.7
+      mobx: 7.1.8
 
   '@jbrowse/quick-lru@8.0.0': {}
 
@@ -13425,7 +13320,7 @@ snapshots:
 
   '@mdx-js/mdx@3.1.1(supports-color@8.1.1)':
     dependencies:
-      '@types/estree': 1.0.10
+      '@types/estree': 1.0.11
       '@types/estree-jsx': 1.0.5
       '@types/hast': 3.0.5
       '@types/mdx': 2.0.14
@@ -13660,8 +13555,6 @@ snapshots:
   '@oslojs/encoding@1.1.0': {}
 
   '@oxc-project/types@0.156.0': {}
-
-  '@oxc-project/types@0.159.0': {}
 
   '@oxc-project/types@0.160.0': {}
 
@@ -13979,7 +13872,7 @@ snapshots:
 
   '@puppeteer/browsers@3.3.0(yauzl@2.10.0)':
     dependencies:
-      modern-tar: 0.8.6
+      modern-tar: 0.8.7
       yargs: 18.2.0
     optionalDependencies:
       yauzl: 2.10.0
@@ -13995,16 +13888,10 @@ snapshots:
   '@rolldown/binding-android-arm-eabi@1.2.19':
     optional: true
 
-  '@rolldown/binding-android-arm-eabi@1.3.3':
-    optional: true
-
   '@rolldown/binding-android-arm-eabi@1.3.4':
     optional: true
 
   '@rolldown/binding-android-arm64@1.2.19':
-    optional: true
-
-  '@rolldown/binding-android-arm64@1.3.3':
     optional: true
 
   '@rolldown/binding-android-arm64@1.3.4':
@@ -14013,16 +13900,10 @@ snapshots:
   '@rolldown/binding-darwin-arm64@1.2.19':
     optional: true
 
-  '@rolldown/binding-darwin-arm64@1.3.3':
-    optional: true
-
   '@rolldown/binding-darwin-arm64@1.3.4':
     optional: true
 
   '@rolldown/binding-darwin-x64@1.2.19':
-    optional: true
-
-  '@rolldown/binding-darwin-x64@1.3.3':
     optional: true
 
   '@rolldown/binding-darwin-x64@1.3.4':
@@ -14031,16 +13912,10 @@ snapshots:
   '@rolldown/binding-freebsd-x64@1.2.19':
     optional: true
 
-  '@rolldown/binding-freebsd-x64@1.3.3':
-    optional: true
-
   '@rolldown/binding-freebsd-x64@1.3.4':
     optional: true
 
   '@rolldown/binding-linux-arm-gnueabihf@1.2.19':
-    optional: true
-
-  '@rolldown/binding-linux-arm-gnueabihf@1.3.3':
     optional: true
 
   '@rolldown/binding-linux-arm-gnueabihf@1.3.4':
@@ -14049,16 +13924,10 @@ snapshots:
   '@rolldown/binding-linux-arm64-gnu@1.2.19':
     optional: true
 
-  '@rolldown/binding-linux-arm64-gnu@1.3.3':
-    optional: true
-
   '@rolldown/binding-linux-arm64-gnu@1.3.4':
     optional: true
 
   '@rolldown/binding-linux-arm64-musl@1.2.19':
-    optional: true
-
-  '@rolldown/binding-linux-arm64-musl@1.3.3':
     optional: true
 
   '@rolldown/binding-linux-arm64-musl@1.3.4':
@@ -14067,16 +13936,10 @@ snapshots:
   '@rolldown/binding-linux-ppc64-gnu@1.2.19':
     optional: true
 
-  '@rolldown/binding-linux-ppc64-gnu@1.3.3':
-    optional: true
-
   '@rolldown/binding-linux-ppc64-gnu@1.3.4':
     optional: true
 
   '@rolldown/binding-linux-s390x-gnu@1.2.19':
-    optional: true
-
-  '@rolldown/binding-linux-s390x-gnu@1.3.3':
     optional: true
 
   '@rolldown/binding-linux-s390x-gnu@1.3.4':
@@ -14085,16 +13948,10 @@ snapshots:
   '@rolldown/binding-linux-x64-gnu@1.2.19':
     optional: true
 
-  '@rolldown/binding-linux-x64-gnu@1.3.3':
-    optional: true
-
   '@rolldown/binding-linux-x64-gnu@1.3.4':
     optional: true
 
   '@rolldown/binding-linux-x64-musl@1.2.19':
-    optional: true
-
-  '@rolldown/binding-linux-x64-musl@1.3.3':
     optional: true
 
   '@rolldown/binding-linux-x64-musl@1.3.4':
@@ -14103,20 +13960,10 @@ snapshots:
   '@rolldown/binding-openharmony-arm64@1.2.19':
     optional: true
 
-  '@rolldown/binding-openharmony-arm64@1.3.3':
-    optional: true
-
   '@rolldown/binding-openharmony-arm64@1.3.4':
     optional: true
 
   '@rolldown/binding-wasm32-wasi@1.2.19':
-    dependencies:
-      '@emnapi/core': 2.0.0-beta.2
-      '@emnapi/runtime': 2.0.0-beta.2
-      '@napi-rs/wasm-runtime': 1.2.6(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)
-    optional: true
-
-  '@rolldown/binding-wasm32-wasi@1.3.3':
     dependencies:
       '@emnapi/core': 2.0.0-beta.2
       '@emnapi/runtime': 2.0.0-beta.2
@@ -14131,16 +13978,10 @@ snapshots:
   '@rolldown/binding-win32-arm64-msvc@1.2.19':
     optional: true
 
-  '@rolldown/binding-win32-arm64-msvc@1.3.3':
-    optional: true
-
   '@rolldown/binding-win32-arm64-msvc@1.3.4':
     optional: true
 
   '@rolldown/binding-win32-x64-msvc@1.2.19':
-    optional: true
-
-  '@rolldown/binding-win32-x64-msvc@1.3.3':
     optional: true
 
   '@rolldown/binding-win32-x64-msvc@1.3.4':
@@ -14337,9 +14178,7 @@ snapshots:
 
   '@types/estree-jsx@1.0.5':
     dependencies:
-      '@types/estree': 1.0.10
-
-  '@types/estree@1.0.10': {}
+      '@types/estree': 1.0.11
 
   '@types/estree@1.0.11': {}
 
@@ -14508,7 +14347,7 @@ snapshots:
 
   '@typescript-eslint/eslint-plugin@8.74.0(@typescript-eslint/parser@8.74.0(eslint@10.15.0(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@10.15.0(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)':
     dependencies:
-      '@eslint-community/regexpp': 4.12.3
+      '@eslint-community/regexpp': 4.12.4
       '@typescript-eslint/parser': 8.74.0(eslint@10.15.0(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
       '@typescript-eslint/scope-manager': 8.74.0
       '@typescript-eslint/type-utils': 8.74.0(eslint@10.15.0(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
@@ -15111,7 +14950,7 @@ snapshots:
       '@babel/core': 8.1.3
       find-up: 5.0.0
     optionalDependencies:
-      webpack: 5.113.0(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.33)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack-cli@7.3.1)
+      webpack: 5.113.0(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack-cli@7.3.1)
 
   babel-plugin-istanbul@8.0.0(supports-color@8.1.1):
     dependencies:
@@ -15201,7 +15040,7 @@ snapshots:
 
   base64-js@1.5.1: {}
 
-  baseline-browser-mapping@2.11.39: {}
+  baseline-browser-mapping@2.11.40: {}
 
   batch@0.6.1: {}
 
@@ -15263,9 +15102,9 @@ snapshots:
 
   browserslist@4.29.6:
     dependencies:
-      baseline-browser-mapping: 2.11.39
+      baseline-browser-mapping: 2.11.40
       caniuse-lite: 1.0.30001828
-      electron-to-chromium: 1.5.494
+      electron-to-chromium: 1.5.495
       node-releases: 2.0.66
       update-browserslist-db: 1.4.0(browserslist@4.29.6)
 
@@ -15451,7 +15290,7 @@ snapshots:
 
   commander@9.5.0: {}
 
-  comment-parser@1.4.10: {}
+  comment-parser@1.4.11: {}
 
   common-ancestor-path@2.0.0: {}
 
@@ -15531,16 +15370,16 @@ snapshots:
 
   css-loader@7.1.5(webpack@5.113.0):
     dependencies:
-      icss-utils: 5.1.0(postcss@8.5.33)
-      postcss: 8.5.33
-      postcss-modules-extract-imports: 3.1.0(postcss@8.5.33)
-      postcss-modules-local-by-default: 4.2.0(postcss@8.5.33)
-      postcss-modules-scope: 3.2.1(postcss@8.5.33)
-      postcss-modules-values: 4.0.0(postcss@8.5.33)
+      icss-utils: 5.1.0(postcss@8.5.34)
+      postcss: 8.5.34
+      postcss-modules-extract-imports: 3.1.0(postcss@8.5.34)
+      postcss-modules-local-by-default: 4.2.0(postcss@8.5.34)
+      postcss-modules-scope: 3.2.1(postcss@8.5.34)
+      postcss-modules-values: 4.0.0(postcss@8.5.34)
       postcss-value-parser: 4.2.0
       semver: 7.8.6
     optionalDependencies:
-      webpack: 5.113.0(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.33)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack-cli@7.3.1)
+      webpack: 5.113.0(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack-cli@7.3.1)
 
   css-select@4.3.0:
     dependencies:
@@ -15755,7 +15594,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  electron-to-chromium@1.5.494: {}
+  electron-to-chromium@1.5.495: {}
 
   electron-updater@6.8.11(supports-color@8.1.1):
     dependencies:
@@ -15923,7 +15762,7 @@ snapshots:
       eslint: 10.15.0(supports-color@8.1.1)
       espree: 11.2.0
       globals: 17.14.0
-      postcss: 8.5.33
+      postcss: 8.5.34
       postcss-selector-parser: 7.2.1
       synckit: 0.12.3
     optionalDependencies:
@@ -15936,7 +15775,7 @@ snapshots:
     dependencies:
       '@typescript-eslint/types': 8.74.0
       cjs-module-lexer: 2.3.0
-      comment-parser: 1.4.10
+      comment-parser: 1.4.11
       debug: 4.4.3(supports-color@8.1.1)
       es-module-lexer: 3.0.5
       eslint: 10.15.0(supports-color@8.1.1)
@@ -16102,8 +15941,8 @@ snapshots:
   eslint@10.15.0(supports-color@8.1.1):
     dependencies:
       '@eslint-community/eslint-utils': 4.10.1(eslint@10.15.0(supports-color@8.1.1))
-      '@eslint-community/regexpp': 4.12.3
-      '@eslint/config-array': 0.23.6(supports-color@8.1.1)
+      '@eslint-community/regexpp': 4.12.4
+      '@eslint/config-array': 0.23.7(supports-color@8.1.1)
       '@eslint/config-helpers': 0.7.0
       '@eslint/core': 1.2.1
       '@eslint/plugin-kit': 0.7.3
@@ -16154,7 +15993,7 @@ snapshots:
 
   estree-util-attach-comments@3.0.0:
     dependencies:
-      '@types/estree': 1.0.10
+      '@types/estree': 1.0.11
 
   estree-util-build-jsx@3.0.1:
     dependencies:
@@ -16167,7 +16006,7 @@ snapshots:
 
   estree-util-scope@1.0.1:
     dependencies:
-      '@types/estree': 1.0.10
+      '@types/estree': 1.0.11
       devlop: 1.1.0
 
   estree-util-to-js@2.0.0:
@@ -16183,7 +16022,7 @@ snapshots:
 
   estree-walker@3.0.3:
     dependencies:
-      '@types/estree': 1.0.10
+      '@types/estree': 1.0.11
 
   esutils@2.0.3: {}
 
@@ -16590,7 +16429,7 @@ snapshots:
 
   hast-util-to-estree@3.1.3(supports-color@8.1.1):
     dependencies:
-      '@types/estree': 1.0.10
+      '@types/estree': 1.0.11
       '@types/estree-jsx': 1.0.5
       '@types/hast': 3.0.5
       comma-separated-tokens: 2.0.3
@@ -16625,7 +16464,7 @@ snapshots:
 
   hast-util-to-jsx-runtime@2.3.6(supports-color@8.1.1):
     dependencies:
-      '@types/estree': 1.0.10
+      '@types/estree': 1.0.11
       '@types/hast': 3.0.5
       '@types/unist': 3.0.3
       comma-separated-tokens: 2.0.3
@@ -16713,7 +16552,7 @@ snapshots:
       pretty-error: 4.0.0
       tapable: 2.3.4
     optionalDependencies:
-      webpack: 5.113.0(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.33)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack-cli@7.3.1)
+      webpack: 5.113.0(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack-cli@7.3.1)
 
   htmlparser2@6.1.0:
     dependencies:
@@ -16769,9 +16608,9 @@ snapshots:
     dependencies:
       safer-buffer: 2.1.2
 
-  icss-utils@5.1.0(postcss@8.5.33):
+  icss-utils@5.1.0(postcss@8.5.34):
     dependencies:
-      postcss: 8.5.33
+      postcss: 8.5.34
 
   idb@8.0.4: {}
 
@@ -17534,7 +17373,7 @@ snapshots:
       '@types/mdast': 4.0.4
       devlop: 1.1.0
       mdast-util-from-markdown: 2.1.0(supports-color@8.1.1)
-      mdast-util-to-markdown: 2.2.4
+      mdast-util-to-markdown: 2.2.5
       micromark-util-normalize-identifier: 2.0.1
     transitivePeerDependencies:
       - supports-color
@@ -17543,7 +17382,7 @@ snapshots:
     dependencies:
       '@types/mdast': 4.0.4
       mdast-util-from-markdown: 2.1.0(supports-color@8.1.1)
-      mdast-util-to-markdown: 2.2.4
+      mdast-util-to-markdown: 2.2.5
     transitivePeerDependencies:
       - supports-color
 
@@ -17553,7 +17392,7 @@ snapshots:
       devlop: 1.1.0
       markdown-table: 3.1.0
       mdast-util-from-markdown: 2.1.0(supports-color@8.1.1)
-      mdast-util-to-markdown: 2.2.4
+      mdast-util-to-markdown: 2.2.5
       mdast-util-to-string: 4.0.0
       unist-util-visit: 5.2.0
     transitivePeerDependencies:
@@ -17564,7 +17403,7 @@ snapshots:
       '@types/mdast': 4.0.4
       devlop: 1.1.0
       mdast-util-from-markdown: 2.1.0(supports-color@8.1.1)
-      mdast-util-to-markdown: 2.2.4
+      mdast-util-to-markdown: 2.2.5
     transitivePeerDependencies:
       - supports-color
 
@@ -17576,7 +17415,7 @@ snapshots:
       mdast-util-gfm-strikethrough: 2.0.1(supports-color@8.1.1)
       mdast-util-gfm-table: 2.0.1(supports-color@8.1.1)
       mdast-util-gfm-task-list-item: 2.0.1(supports-color@8.1.1)
-      mdast-util-to-markdown: 2.2.4
+      mdast-util-to-markdown: 2.2.5
     transitivePeerDependencies:
       - supports-color
 
@@ -17647,6 +17486,20 @@ snapshots:
       vfile: 6.0.3
 
   mdast-util-to-markdown@2.2.4:
+    dependencies:
+      '@types/mdast': 4.0.4
+      '@types/unist': 3.0.3
+      longest-streak: 3.1.0
+      mdast-util-phrasing: 4.1.0
+      mdast-util-to-string: 4.0.0
+      micromark-util-character: 2.1.1
+      micromark-util-classify-character: 2.0.1
+      micromark-util-decode-string: 2.0.1
+      micromark-util-html-tag-name: 2.0.1
+      unist-util-visit: 5.2.0
+      zwitch: 2.0.4
+
+  mdast-util-to-markdown@2.2.5:
     dependencies:
       '@types/mdast': 4.0.4
       '@types/unist': 3.0.3
@@ -17773,7 +17626,7 @@ snapshots:
 
   micromark-extension-mdx-expression@3.0.1:
     dependencies:
-      '@types/estree': 1.0.10
+      '@types/estree': 1.0.11
       devlop: 1.1.0
       micromark-factory-mdx-expression: 2.0.3
       micromark-factory-space: 2.1.0
@@ -17784,7 +17637,7 @@ snapshots:
 
   micromark-extension-mdx-jsx@3.0.2:
     dependencies:
-      '@types/estree': 1.0.10
+      '@types/estree': 1.0.11
       devlop: 1.1.0
       estree-util-is-identifier-name: 3.0.0
       micromark-factory-mdx-expression: 2.0.3
@@ -17801,7 +17654,7 @@ snapshots:
 
   micromark-extension-mdxjs-esm@3.0.0:
     dependencies:
-      '@types/estree': 1.0.10
+      '@types/estree': 1.0.11
       devlop: 1.1.0
       micromark-core-commonmark: 2.0.4
       micromark-util-character: 2.1.1
@@ -17837,7 +17690,7 @@ snapshots:
 
   micromark-factory-mdx-expression@2.0.3:
     dependencies:
-      '@types/estree': 1.0.10
+      '@types/estree': 1.0.11
       devlop: 1.1.0
       micromark-factory-space: 2.1.0
       micromark-util-character: 2.1.1
@@ -17905,7 +17758,7 @@ snapshots:
 
   micromark-util-events-to-acorn@2.0.3:
     dependencies:
-      '@types/estree': 1.0.10
+      '@types/estree': 1.0.11
       '@types/unist': 3.0.3
       devlop: 1.1.0
       estree-util-visit: 2.0.0
@@ -17998,7 +17851,7 @@ snapshots:
     dependencies:
       schema-utils: 4.8.5(webpack@5.113.0)
       tapable: 2.3.4
-      webpack: 5.113.0(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.33)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack-cli@7.3.1)
+      webpack: 5.113.0(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack-cli@7.3.1)
 
   minimatch@10.2.6:
     dependencies:
@@ -18020,19 +17873,19 @@ snapshots:
   minimist@1.2.8:
     optional: true
 
-  minimizer-webpack-plugin@5.14.1(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.33)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack@5.113.0):
+  minimizer-webpack-plugin@5.14.1(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack@5.113.0):
     dependencies:
       jest-worker: 27.5.1
       schema-utils: 4.8.5(webpack@5.113.0)
       terser: 5.51.4
-      webpack: 5.113.0(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.33)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack-cli@7.3.1)
+      webpack: 5.113.0(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack-cli@7.3.1)
     optionalDependencies:
       clean-css: 5.3.3
       csso: 5.0.5
       esbuild: 0.28.2
       html-minifier-terser: 6.1.0
       lightningcss: 1.33.0
-      postcss: 8.5.33
+      postcss: 8.5.34
       sharp: 0.35.5(@types/node@26.6.11)
       svgo: 4.1.0
 
@@ -18043,20 +17896,20 @@ snapshots:
   mkdirp-classic@0.5.3:
     optional: true
 
-  mobx-react-lite@5.1.4(mobx@7.1.7)(react@19.3.1):
+  mobx-react-lite@5.1.4(mobx@7.1.8)(react@19.3.1):
     dependencies:
-      mobx: 7.1.7
+      mobx: 7.1.8
       react: 19.3.1
 
-  mobx-react@10.0.4(mobx@7.1.7)(react@19.3.1):
+  mobx-react@10.0.4(mobx@7.1.8)(react@19.3.1):
     dependencies:
-      mobx: 7.1.7
-      mobx-react-lite: 5.1.4(mobx@7.1.7)(react@19.3.1)
+      mobx: 7.1.8
+      mobx-react-lite: 5.1.4(mobx@7.1.8)(react@19.3.1)
       react: 19.3.1
 
-  mobx@7.1.7: {}
+  mobx@7.1.8: {}
 
-  modern-tar@0.8.6: {}
+  modern-tar@0.8.7: {}
 
   mri@1.2.0: {}
 
@@ -18423,26 +18276,26 @@ snapshots:
 
   pngjs@7.0.0: {}
 
-  postcss-modules-extract-imports@3.1.0(postcss@8.5.33):
+  postcss-modules-extract-imports@3.1.0(postcss@8.5.34):
     dependencies:
-      postcss: 8.5.33
+      postcss: 8.5.34
 
-  postcss-modules-local-by-default@4.2.0(postcss@8.5.33):
+  postcss-modules-local-by-default@4.2.0(postcss@8.5.34):
     dependencies:
-      icss-utils: 5.1.0(postcss@8.5.33)
-      postcss: 8.5.33
+      icss-utils: 5.1.0(postcss@8.5.34)
+      postcss: 8.5.34
       postcss-selector-parser: 7.2.1
       postcss-value-parser: 4.2.0
 
-  postcss-modules-scope@3.2.1(postcss@8.5.33):
+  postcss-modules-scope@3.2.1(postcss@8.5.34):
     dependencies:
-      postcss: 8.5.33
+      postcss: 8.5.34
       postcss-selector-parser: 7.2.1
 
-  postcss-modules-values@4.0.0(postcss@8.5.33):
+  postcss-modules-values@4.0.0(postcss@8.5.34):
     dependencies:
-      icss-utils: 5.1.0(postcss@8.5.33)
-      postcss: 8.5.33
+      icss-utils: 5.1.0(postcss@8.5.34)
+      postcss: 8.5.34
 
   postcss-selector-parser@7.2.1:
     dependencies:
@@ -18451,6 +18304,12 @@ snapshots:
   postcss-value-parser@4.2.0: {}
 
   postcss@8.5.33:
+    dependencies:
+      nanoid: 3.3.20
+      picocolors: 1.1.1
+      source-map-js: 1.2.4
+
+  postcss@8.5.34:
     dependencies:
       nanoid: 3.3.20
       picocolors: 1.1.1
@@ -18657,7 +18516,7 @@ snapshots:
 
   recma-build-jsx@1.0.0:
     dependencies:
-      '@types/estree': 1.0.10
+      '@types/estree': 1.0.11
       estree-util-build-jsx: 3.0.1
       vfile: 6.0.3
 
@@ -18672,14 +18531,14 @@ snapshots:
 
   recma-parse@1.0.0:
     dependencies:
-      '@types/estree': 1.0.10
+      '@types/estree': 1.0.11
       esast-util-from-js: 2.0.1
       unified: 11.0.5
       vfile: 6.0.3
 
   recma-stringify@1.0.0:
     dependencies:
-      '@types/estree': 1.0.10
+      '@types/estree': 1.0.11
       estree-util-to-js: 2.0.0
       unified: 11.0.5
       vfile: 6.0.3
@@ -18734,7 +18593,7 @@ snapshots:
 
   rehype-recma@1.0.0(supports-color@8.1.1):
     dependencies:
-      '@types/estree': 1.0.10
+      '@types/estree': 1.0.11
       '@types/hast': 3.0.5
       hast-util-to-estree: 3.1.3(supports-color@8.1.1)
     transitivePeerDependencies:
@@ -18801,7 +18660,7 @@ snapshots:
   remark-stringify@11.0.0:
     dependencies:
       '@types/mdast': 4.0.4
-      mdast-util-to-markdown: 2.2.4
+      mdast-util-to-markdown: 2.2.5
       unified: 11.0.5
 
   renderkid@3.0.0:
@@ -18915,28 +18774,6 @@ snapshots:
       '@rolldown/binding-win32-arm64-msvc': 1.2.19
       '@rolldown/binding-win32-x64-msvc': 1.2.19
 
-  rolldown@1.3.3:
-    dependencies:
-      '@oxc-project/types': 0.159.0
-      '@rolldown/pluginutils': 1.1.1
-    optionalDependencies:
-      '@rolldown/binding-android-arm-eabi': 1.3.3
-      '@rolldown/binding-android-arm64': 1.3.3
-      '@rolldown/binding-darwin-arm64': 1.3.3
-      '@rolldown/binding-darwin-x64': 1.3.3
-      '@rolldown/binding-freebsd-x64': 1.3.3
-      '@rolldown/binding-linux-arm-gnueabihf': 1.3.3
-      '@rolldown/binding-linux-arm64-gnu': 1.3.3
-      '@rolldown/binding-linux-arm64-musl': 1.3.3
-      '@rolldown/binding-linux-ppc64-gnu': 1.3.3
-      '@rolldown/binding-linux-s390x-gnu': 1.3.3
-      '@rolldown/binding-linux-x64-gnu': 1.3.3
-      '@rolldown/binding-linux-x64-musl': 1.3.3
-      '@rolldown/binding-openharmony-arm64': 1.3.3
-      '@rolldown/binding-wasm32-wasi': 1.3.3
-      '@rolldown/binding-win32-arm64-msvc': 1.3.3
-      '@rolldown/binding-win32-x64-msvc': 1.3.3
-
   rolldown@1.3.4:
     dependencies:
       '@oxc-project/types': 0.160.0
@@ -19021,7 +18858,7 @@ snapshots:
       ajv-formats: 3.0.1(ajv@8.20.0)
       ajv-keywords: 5.1.0(ajv@8.20.0)
     optionalDependencies:
-      webpack: 5.113.0(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.33)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack-cli@7.3.1)
+      webpack: 5.113.0(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack-cli@7.3.1)
 
   selenium-webdriver@4.54.0:
     dependencies:
@@ -19215,7 +19052,7 @@ snapshots:
     dependencies:
       iconv-lite: 0.6.3
       source-map-js: 1.2.4
-      webpack: 5.113.0(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.33)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack-cli@7.3.1)
+      webpack: 5.113.0(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack-cli@7.3.1)
 
   source-map-support@0.5.21:
     dependencies:
@@ -19320,7 +19157,7 @@ snapshots:
 
   style-loader@4.0.0(webpack@5.113.0):
     dependencies:
-      webpack: 5.113.0(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.33)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack-cli@7.3.1)
+      webpack: 5.113.0(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack-cli@7.3.1)
 
   style-to-js@1.1.21:
     dependencies:
@@ -19428,11 +19265,11 @@ snapshots:
 
   tinyps@0.5.2: {}
 
-  tldts-core@7.6.1: {}
+  tldts-core@7.6.2: {}
 
-  tldts@7.6.1:
+  tldts@7.6.2:
     dependencies:
-      tldts-core: 7.6.1
+      tldts-core: 7.6.2
 
   tmp@0.2.7: {}
 
@@ -19444,7 +19281,7 @@ snapshots:
 
   tough-cookie@6.1.0:
     dependencies:
-      tldts: 7.6.1
+      tldts: 7.6.2
 
   tr46@7.0.0:
     dependencies:
@@ -19727,7 +19564,7 @@ snapshots:
       lightningcss: 1.33.0
       picomatch: 4.0.7
       postcss: 8.5.33
-      rolldown: 1.3.3
+      rolldown: 1.3.4
       tinyglobby: 0.2.17
     optionalDependencies:
       '@types/node': 26.6.11
@@ -19875,7 +19712,7 @@ snapshots:
       envinfo: 7.21.0
       interpret: 3.1.1
       rechoir: 1.0.0
-      webpack: 5.113.0(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.33)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack-cli@7.3.1)
+      webpack: 5.113.0(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack-cli@7.3.1)
       webpack-merge: 6.0.1
     optionalDependencies:
       js-yaml: 4.3.2
@@ -19889,7 +19726,7 @@ snapshots:
       range-parser: 1.3.0
       schema-utils: 4.8.5(webpack@5.113.0)
     optionalDependencies:
-      webpack: 5.113.0(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.33)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack-cli@7.3.1)
+      webpack: 5.113.0(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack-cli@7.3.1)
       ws: 8.23.0
     transitivePeerDependencies:
       - bufferutil
@@ -19922,7 +19759,7 @@ snapshots:
       webpack-dev-middleware: 8.6.3(webpack@5.113.0)
       ws: 8.23.0
     optionalDependencies:
-      webpack: 5.113.0(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.33)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack-cli@7.3.1)
+      webpack: 5.113.0(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack-cli@7.3.1)
       webpack-cli: 7.3.1(js-yaml@4.3.2)(json5@2.2.3)(webpack-dev-server@6.1.0)(webpack@5.113.0)
     transitivePeerDependencies:
       - bufferutil
@@ -19937,7 +19774,7 @@ snapshots:
 
   webpack-sources@3.7.1: {}
 
-  webpack@5.113.0(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.33)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack-cli@7.3.1):
+  webpack@5.113.0(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack-cli@7.3.1):
     dependencies:
       '@types/estree': 1.0.11
       '@types/json-schema': 7.0.15
@@ -19950,7 +19787,7 @@ snapshots:
       events: 3.3.0
       graceful-fs: 4.2.12
       mime-db: 1.54.0
-      minimizer-webpack-plugin: 5.14.1(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.33)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack@5.113.0)
+      minimizer-webpack-plugin: 5.14.1(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)(webpack@5.113.0)
       schema-utils: 4.8.5(webpack@5.113.0)
       tapable: 2.3.4
       watchpack: 2.6.4
