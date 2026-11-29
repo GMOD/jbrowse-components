@@ -145,7 +145,12 @@ async function openPage(
       )
     }
     const report = await waitForJBrowseReady(page, ready)
-    return { page, url, report, contextLosses }
+    const lossesAtReady = contextLosses.length
+    const contextLossesSinceReady = () =>
+      contextLosses
+        .slice(lossesAtReady)
+        .map(text => `the page logged "${text}"`)
+    return { page, url, report, contextLossesSinceReady }
   } catch (error) {
     await page.close().catch(() => {})
     throw error
@@ -164,17 +169,8 @@ export async function openJBrowse(
   const prepared = await prepareOpen(options)
   const browser = await launchBrowser(options)
   try {
-    const { page, url, report, contextLosses } = await openPage(
-      browser,
-      prepared,
-    )
-    return {
-      browser,
-      page,
-      url,
-      ...report,
-      notices: [...report.notices, ...contextLosses],
-    }
+    const { page, url, report } = await openPage(browser, prepared)
+    return { browser, page, url, ...report }
   } catch (error) {
     await browser.close().catch(() => {})
     throw error
@@ -223,7 +219,11 @@ function assertCapturable({ out, annotations }: CaptureOptions) {
 }
 
 async function shoot(
-  { page, report: opened, contextLosses }: Awaited<ReturnType<typeof openPage>>,
+  {
+    page,
+    report: opened,
+    contextLossesSinceReady,
+  }: Awaited<ReturnType<typeof openPage>>,
   { out, fullPage = false, annotations, ...openOptions }: CaptureOptions,
 ) {
   let report = opened
@@ -245,7 +245,7 @@ async function shoot(
     image,
     session,
     ...report,
-    notices: [...report.notices, ...contextLosses],
+    notices: [...report.notices, ...contextLossesSinceReady()],
   }
 }
 

@@ -158,7 +158,7 @@ function warn(
     console.error(`${indent}Warning: --allowUnsettled: ${unsettled.join('; ')}`)
   }
   for (const notice of notices) {
-    console.error(`${indent}Warning: the app says: ${notice}`)
+    console.error(`${indent}Warning: ${notice}`)
   }
   if (tooLarge.length) {
     console.error(

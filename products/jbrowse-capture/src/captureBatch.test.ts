@@ -20,8 +20,14 @@ jest.mock('./ready.ts', () => ({
 function fakeBrowser({
   dieOn,
   summary,
+  loggedAtLoad = [],
   loggedAtScreenshot = [],
-}: { dieOn?: string; summary?: object; loggedAtScreenshot?: string[] } = {}) {
+}: {
+  dieOn?: string
+  summary?: object
+  loggedAtLoad?: string[]
+  loggedAtScreenshot?: string[]
+} = {}) {
   const browser = {
     connected: true,
     pagesOpen: 0,
@@ -29,6 +35,13 @@ function fakeBrowser({
     newPage: jest.fn(() => {
       browser.pagesOpen++
       const consoleListeners: ((msg: { text: () => string }) => void)[] = []
+      const log = (lines: string[]) => {
+        for (const text of lines) {
+          for (const listener of consoleListeners) {
+            listener({ text: () => text })
+          }
+        }
+      }
       return Promise.resolve({
         on: (event: string, listener: (typeof consoleListeners)[number]) => {
           if (event === 'console') {
@@ -43,6 +56,7 @@ function fakeBrowser({
             return Promise.reject(new Error('Target closed'))
           }
           const cached = browser.newPage.mock.calls.length > 1
+          log(loggedAtLoad)
           return Promise.resolve({
             ok: () => !cached,
             status: () => (cached ? 304 : 200),
@@ -50,11 +64,7 @@ function fakeBrowser({
         },
         evaluate: () => Promise.resolve(summary),
         screenshot: () => {
-          for (const text of loggedAtScreenshot) {
-            for (const listener of consoleListeners) {
-              listener({ text: () => text })
-            }
-          }
+          log(loggedAtScreenshot)
           return Promise.resolve(new Uint8Array())
         },
         close: () => {
@@ -106,13 +116,16 @@ test('each result carries the session as jb.sessionSummary() described it', asyn
   expect(result).not.toHaveProperty('page')
 })
 
-test('a WebGL context loss the page logs up to the screenshot is a notice, without --verbose', async () => {
-  const lost = '[WebGL2Hal #1] context LOST'
-  launch
-    .mockReset()
-    .mockResolvedValue(
-      fakeBrowser({ loggedAtScreenshot: [lost, 'unrelated line'] }),
-    )
+test('a WebGL context loss the page logs after it is ready is a notice, without --verbose', async () => {
+  launch.mockReset().mockResolvedValue(
+    fakeBrowser({
+      loggedAtLoad: ['[WebGL2Hal #1] context LOST'],
+      loggedAtScreenshot: ['[WebGL2Hal #2] context LOST', 'unrelated line'],
+    }),
+  )
   const [result] = await captureBatch(captures.slice(0, 1))
-  expect(result).toMatchObject({ ok: true, notices: [lost] })
+  expect(result).toMatchObject({
+    ok: true,
+    notices: ['the page logged "[WebGL2Hal #2] context LOST"'],
+  })
 })

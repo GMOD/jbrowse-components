@@ -265,9 +265,10 @@ The fields on a successful capture, printed by `--json`:
 - **`notices`** — the warning toasts on screen, which the image shows over the
   view: a gene name the text index did not find, so the view stayed where it
   was, or a track setting its display does not support. Each WebGL context loss
-  the page logged up to the screenshot is listed too, since a display that lost
-  its context may have drawn blank. The capture still succeeds, and the CLI
-  prints each one as a warning.
+  the page logged between the session becoming ready and the screenshot is
+  listed too, as `the page logged "…"`, since a display that lost its context
+  then may have drawn blank. The capture still succeeds, and the CLI prints each
+  one as a warning.
 
 ## Callouts
 
