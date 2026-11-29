@@ -28,11 +28,10 @@ function makeSession() {
 }
 
 // the apply awaits the (stubbed, failing) load before the launcher clears the
-// blob, so a single microtask is not the end of it
+// blob, and a 404 stat falls through to a 404 download, so the chain runs to
+// as many microtasks as its requests take; a timer runs after all of them
 async function settled() {
-  for (let i = 0; i < 20; i++) {
-    await Promise.resolve()
-  }
+  await new Promise(resolve => setTimeout(resolve, 0))
 }
 
 beforeEach(() => {
