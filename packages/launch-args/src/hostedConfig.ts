@@ -48,9 +48,9 @@ export function addRelativeUris(config: unknown, base: URL) {
  * stamped with its own URL as `baseUri`, so another page's session can carry
  * them.
  */
-export async function fetchHostedConfig(genome: string) {
+export async function fetchHostedConfig<C = HostedConfig>(genome: string) {
   const url = genomeConfigUrl(genome)
   const config = await fetchJson(url, `genome "${genome}"`, HOSTED_HINT)
   addRelativeUris(config, new URL(url))
-  return config as HostedConfig
+  return config as C
 }

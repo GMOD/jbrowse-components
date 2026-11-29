@@ -21,7 +21,7 @@ export {
 } from './fileInput.ts'
 export { genomeConfigUrl, isGenArkAccession } from './genome.ts'
 export { HOSTED_HINT, fetchJson } from './fetchJson.ts'
-export { addRelativeUris, fetchHostedConfig } from './hostedConfig.ts'
+export { fetchHostedConfig } from './hostedConfig.ts'
 export { type HostedConfig, hostedComparative } from './hostedGenomes.ts'
 export {
   HOSTED_LIST_URL,

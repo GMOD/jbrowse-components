@@ -1,21 +1,11 @@
 import { addRelativeUris } from '@jbrowse/core/util/addRelativeUris'
-import { fetchHub } from '@jbrowse/core/util/fetchHub'
-import { fetchJson, isUrl } from '@jbrowse/launch-args'
+import { fetchHostedConfig, fetchJson, isUrl } from '@jbrowse/launch-args'
 
 import type { Assembly, ConfigFile } from './types.ts'
 import type { HostedConfig } from '@jbrowse/launch-args'
 
-// fetch has no timeout of its own
-const FETCH_TIMEOUT_MS = 30000
-
-function fetchHostedConfig(name: string) {
-  return fetchHub(name, {
-    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-  }) as Promise<ConfigFile>
-}
-
 // an injected config object needs baseUri written on each location, as
-// fetchHub does
+// fetchHostedConfig does
 async function fetchConfig(url: string) {
   const config = (await fetchJson(url, `--config "${url}"`)) as ConfigFile
   addRelativeUris(config, new URL(url))
@@ -25,7 +15,10 @@ async function fetchConfig(url: string) {
 export async function fetchHostedGenomes(names: string[]) {
   return new Map<string, HostedConfig<Assembly>>(
     await Promise.all(
-      names.map(async name => [name, await fetchHostedConfig(name)] as const),
+      names.map(
+        async name =>
+          [name, await fetchHostedConfig<ConfigFile>(name)] as const,
+      ),
     ),
   )
 }
@@ -44,7 +37,7 @@ export async function resolveConfigObject({
     )
   }
   if (genome) {
-    return fetchHostedConfig(genome)
+    return fetchHostedConfig<ConfigFile>(genome)
   } else if (config && isUrl(config)) {
     if (!/^https?:\/\//i.test(config)) {
       throw new Error(
