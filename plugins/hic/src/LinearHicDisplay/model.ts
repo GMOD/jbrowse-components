@@ -616,7 +616,7 @@ export default function stateModelFactory(configSchema: HicTrackConfigModel) {
           return [
             ...superConfigProblemsOf(conf),
             ...hicFilterProblems(
-              readConfObject(conf, 'filter'),
+              conf.filter,
               readConfObject(conf, ['encoding', 'color', 'field']),
             ),
           ]
