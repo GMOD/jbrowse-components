@@ -1,3 +1,4 @@
+import { fileNameOf, stemFor } from '@jbrowse/add-track-core'
 import {
   isReExportRegistryComplete,
   setReExportRegistry,
@@ -1528,9 +1529,7 @@ function fileLocation(spec: string): FileLocation {
 // absolute URLs only, and desktop's locations are paths.
 // the file's name without its bigWig extension, or undefined for any other file
 function bigWigStem(location: string) {
-  const fileName = location.split(/[/\\]/).pop() ?? location
-  const match = /^(.+)\.(bw|bigwig)$/i.exec(fileName)
-  return match?.[1]
+  return stemFor(fileNameOf(location), 'BigWigAdapter')
 }
 
 function multiWiggleTrackConf(locations: string[], assemblyName: string) {

@@ -5,6 +5,7 @@ import path from 'node:path'
 import readline from 'node:readline'
 import zlib from 'node:zlib'
 
+import { fileNameOf, matchFormat } from '@jbrowse/add-track-core'
 import { comparativeRole } from '@jbrowse/launch-args'
 
 import {
@@ -110,10 +111,15 @@ function readMaybeGzip(file: string) {
   return (gzipped ? zlib.gunzipSync(buf) : buf).toString('utf8')
 }
 
+function isBedpe(file: string) {
+  const spec = matchFormat(fileNameOf(file))?.spec
+  return !!spec && 'adapterType' in spec && spec.adapterType === 'BedpeAdapter'
+}
+
 function readJunctions({ sites, passOnly }: BatchOpts) {
   if (!sites) {
     throw new Error('batch needs --sites <file>: a VCF or a BEDPE')
-  } else if (/\.bedpe(\.b?gz)?$/i.test(sites)) {
+  } else if (isBedpe(sites)) {
     if (passOnly) {
       console.warn(
         'Warning: --passOnly reads a VCF FILTER column; a BEDPE has none',

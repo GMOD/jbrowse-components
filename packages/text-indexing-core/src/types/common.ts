@@ -6,7 +6,7 @@ import { Readable } from 'node:stream'
 import { fileURLToPath } from 'node:url'
 import { createGunzip } from 'node:zlib'
 
-import { fileNameOf, matchFormat } from '@jbrowse/add-track-core'
+import { fileNameOf, isGzipName, matchFormat } from '@jbrowse/add-track-core'
 
 import { indexableAdapters } from '../util.ts'
 
@@ -141,7 +141,7 @@ function pathOf(location: string) {
 }
 
 export function createReadlineInterface(stream: Readable, inLocation: string) {
-  const inputStream = /\.b?gz$/i.test(pathOf(inLocation))
+  const inputStream = isGzipName(fileNameOf(pathOf(inLocation)))
     ? stream.pipe(createGunzip())
     : stream
   return readline.createInterface({ input: inputStream })

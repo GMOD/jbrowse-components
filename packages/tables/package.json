@@ -37,6 +37,7 @@
   },
   "dependencies": {
     "@gmod/range-cache-filehandle": "^2.0.0",
+    "@jbrowse/add-track-core": "workspace:^",
     "@jbrowse/core": "workspace:^",
     "@jbrowse/plugin-alignments": "workspace:^",
     "@jbrowse/plugin-bed": "workspace:^",

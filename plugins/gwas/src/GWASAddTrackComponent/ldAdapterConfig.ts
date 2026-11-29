@@ -1,13 +1,12 @@
-import { matchFormat } from '@jbrowse/add-track-core'
+import { isGzipName, matchFormat } from '@jbrowse/add-track-core'
 import { adapterConfigFromSpec } from '@jbrowse/core/util'
 import { siblingLocation } from '@jbrowse/core/util/indexCandidates'
 import { getFileName } from '@jbrowse/core/util/tracks'
 
 import type { FileLocation } from '@jbrowse/core/util/types'
 
-// `.bgz` is the name htslib's own tools give a bgzipped file
 export function isTabixLocation(loc: FileLocation): boolean {
-  return /\.b?gz$/.test(getFileName(loc))
+  return isGzipName(getFileName(loc))
 }
 
 // A blob or file handle has no directory to find a sibling index in

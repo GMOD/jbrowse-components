@@ -1,4 +1,4 @@
-import { fileNameOf } from '@jbrowse/add-track-core'
+import { fileNameOf, isGzipName, stemFor } from '@jbrowse/add-track-core'
 
 import { adapterTypeByName, guessTrack, guessTrackType } from './fileAdapter.ts'
 import {
@@ -105,7 +105,7 @@ function chosenAdapterType(flag: string, file: string, index?: string) {
   }
   const format =
     formatOf(own, byName) ?? (isTrackFlag(flag) ? own[0] : undefined)
-  const tabix = !!index || /\.b?gz$/i.test(file)
+  const tabix = !!index || isGzipName(fileNameOf(file))
   return format && (format[tabix ? 1 : 0] ?? format[0])
 }
 
@@ -156,7 +156,7 @@ export function sequenceAssembly(
   }: { aliases?: string; cytobands?: string; trackId?: string } = {},
 ): Assembly {
   return {
-    name: fileNameOf(file).replace(/\.(chrom\.)?sizes$/i, ''),
+    name: stemFor(fileNameOf(file), 'ChromSizesAdapter') ?? fileNameOf(file),
     sequence: { type: SEQUENCE_TRACK, trackId, adapter },
     ...(aliases
       ? {

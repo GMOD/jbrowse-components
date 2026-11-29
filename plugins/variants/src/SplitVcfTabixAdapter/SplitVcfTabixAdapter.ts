@@ -1,6 +1,7 @@
 import { TabixIndexedFile } from '@gmod/tabix'
 import VcfParser from '@gmod/vcf'
-import { indexSuffix, isCsiLocation } from '@jbrowse/core/configuration'
+import { fileNameOf, indexTypeNamedBy } from '@jbrowse/add-track-core'
+import { indexSuffix } from '@jbrowse/core/configuration'
 import {
   BaseFeatureDataAdapter,
   cachedSetup,
@@ -34,11 +35,8 @@ function namedIndexType(location: FileLocation, fallback: 'TBI' | 'CSI') {
       : 'localPath' in location
         ? location.localPath
         : ''
-  return isCsiLocation(location)
-    ? 'CSI'
-    : /\.tbi$/i.test(name.split(/[?#]/)[0]!)
-      ? 'TBI'
-      : fallback
+  const named = indexTypeNamedBy(fileNameOf(name))
+  return named === 'TBI' || named === 'CSI' ? named : fallback
 }
 
 export default class SplitVcfTabixAdapter extends BaseFeatureDataAdapter<SplitVcfTabixAdapterConfig> {

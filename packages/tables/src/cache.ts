@@ -1,4 +1,5 @@
 import { cachedBytes, setCacheLimit } from '@gmod/range-cache-filehandle'
+import { fileNameOf, isIndexFileName } from '@jbrowse/add-track-core'
 import { fullConfSnapshot } from '@jbrowse/core/configuration'
 import {
   adapterRequests,
@@ -38,7 +39,6 @@ export const MIN_ADAPTER_BYTES = 2 ** 20
  */
 const INDEX_HOLDS_PER_BYTE = 4
 const PARSED_HOLDS_PER_BYTE = 10
-const INDEX = /\.(bai|csi|crai|tbi)$/i
 
 export interface CacheUse {
   /** the bound, in bytes, on each of `decoded`, `chunks` and `parsed` */
@@ -84,7 +84,7 @@ function urlsIn(adapter: AnyDataAdapter) {
 }
 
 function retained(url: string) {
-  const perByte = INDEX.test(url.replace(/[?#].*$/, ''))
+  const perByte = isIndexFileName(fileNameOf(url))
     ? INDEX_HOLDS_PER_BYTE
     : PARSED_HOLDS_PER_BYTE
   return (wholeFileBytes.get(url) ?? 0) * perByte
