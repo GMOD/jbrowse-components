@@ -118,7 +118,6 @@ export const ResizeHandle = observer(function ResizeHandle({
   return display ? (
     <div
       {...props}
-      data-gesture-owner="true"
       role="separator"
       tabIndex={0}
       aria-orientation="horizontal"

@@ -290,7 +290,9 @@ test('a resize bar draws only under a track that has a display', () => {
       <ResizeHandle view={view} trackId="reads" />
     </>,
   )
-  expect(screen.getByLabelText('Resize genes')).toBeTruthy()
+  expect(screen.getByLabelText('Resize genes').dataset.gestureOwner).toBe(
+    'true',
+  )
   expect(screen.queryByLabelText('Resize reads')).toBeNull()
 })
 
