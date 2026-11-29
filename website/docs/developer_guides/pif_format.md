@@ -95,6 +95,10 @@ between its query and target contigs, each weighted by its `block_len`. It is
 what the in-memory PAF adapter computes for its mean identity coloring. An
 incoming `mi:` is dropped and rewritten.
 
+`mi:f:` came without a version bump, so a PIF built by an earlier make-pif says
+`version:i:2` and has no mean identity; its mean identity coloring paints the
+missing-value grey until it is rebuilt with a make-pif that writes the tag.
+
 ## Header
 
 One meta line, sorted first and kept by tabix (`tabix -H file.pif.gz`):

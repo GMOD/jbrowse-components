@@ -77,7 +77,10 @@ const notes =
   'Use --csi for assemblies containing sequences longer than ~512 Mb. The ' +
   'default TBI index cannot address coordinates beyond 2^29 (~536 Mb), so a ' +
   'CSI index is required for large chromosomes (e.g. some plant and ' +
-  'amphibian genomes). Requires sh, sort, bgzip, and tabix on the PATH.'
+  'amphibian genomes). Requires sh, sort, bgzip, and tabix on the PATH. ' +
+  "Every row ends with mi:f:, its contig pair's mean identity. A PIF built " +
+  'before make-pif wrote it carries none, and the format version did not ' +
+  'change with it, so rebuild such a PIF to color it by mean identity.'
 
 export async function run(args?: string[]) {
   await parseCommand(args, {
