@@ -4,7 +4,6 @@ export interface OAuthRedirectParams {
     code: string,
     redirectUri: string,
   ) => Promise<string>
-  storeToken: (token: string) => void
 }
 
 export function parseOAuthError(text: string) {
@@ -49,17 +48,14 @@ export async function finishOAuthRedirect(
   }
   const accessToken = urlParams.get('access_token')
   if (accessToken) {
-    params.storeToken(accessToken)
     return accessToken
   }
   const code = urlParams.get('code')
   if (code) {
-    const token = await params.exchangeAuthorizationCode(
+    return params.exchangeAuthorizationCode(
       code,
       redirectUrl.origin + redirectUrl.pathname,
     )
-    params.storeToken(token)
-    return token
   }
   const error = urlParams.get('error')
   if (error === 'access_denied') {

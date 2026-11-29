@@ -386,9 +386,6 @@ const stateModelFactory = (configSchema: OAuthInternetAccountConfigModel) => {
           expectedState: state,
           exchangeAuthorizationCode: async (code, uri) =>
             self.exchangeAuthorizationForAccessToken(code, uri, codeVerifier),
-          storeToken: token => {
-            self.storeToken(token)
-          },
         }
 
         if (isElectron) {

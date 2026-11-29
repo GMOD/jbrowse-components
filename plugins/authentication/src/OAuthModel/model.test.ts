@@ -269,6 +269,33 @@ test('the login prompt names the account, or its id when it has no name', async 
   await expect(unnamed).rejects.toThrow()
 })
 
+test('a completed login is stored, so the next tab read skips the flow', async () => {
+  setUserActivation(true)
+  const opened: URL[] = []
+  window.open = jest.fn(url => {
+    opened.push(new URL(String(url)))
+    return {} as Window
+  })
+
+  const promise = makeAccountInSession().getToken(location)
+  await new Promise(resolve => {
+    setTimeout(resolve, 0)
+  })
+  const state = opened[0]!.searchParams.get('state')
+  window.dispatchEvent(
+    new MessageEvent('message', {
+      origin: window.location.origin,
+      data: {
+        name: 'JBrowseAuthWindow-testOAuth',
+        redirectUri: `http://localhost/#access_token=granted&state=${state}`,
+      },
+    }),
+  )
+
+  expect(await promise).toBe('granted')
+  expect(makeAccount().retrieveToken()).toBe('granted')
+})
+
 test('dismissing the login prompt fails the flow', async () => {
   setUserActivation(false)
   window.open = jest.fn(() => ({}) as Window)

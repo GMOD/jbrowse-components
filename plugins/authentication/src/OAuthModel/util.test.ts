@@ -12,7 +12,6 @@ function makeParams(
   return {
     expectedState: 'st',
     exchangeAuthorizationCode: async () => 'exchanged-token',
-    storeToken: () => {},
     ...overrides,
   }
 }
@@ -27,21 +26,14 @@ function makeRedirectEvent(redirectUri: string) {
 
 describe('finishOAuthRedirect', () => {
   it('returns access_token from implicit flow (hash fragment)', async () => {
-    const stored: string[] = []
     const token = await finishOAuthRedirect(
       'http://localhost/auth#access_token=my-token&token_type=bearer&state=st',
-      makeParams({
-        storeToken: t => {
-          stored.push(t)
-        },
-      }),
+      makeParams(),
     )
     expect(token).toBe('my-token')
-    expect(stored).toEqual(['my-token'])
   })
 
   it('exchanges code and returns token from authorization code flow', async () => {
-    const stored: string[] = []
     const token = await finishOAuthRedirect(
       'http://localhost/auth?code=auth-code&state=st',
       makeParams({
@@ -50,13 +42,9 @@ describe('finishOAuthRedirect', () => {
           expect(redirectUri).toBe('http://localhost/auth')
           return 'code-exchanged-token'
         },
-        storeToken: t => {
-          stored.push(t)
-        },
       }),
     )
     expect(token).toBe('code-exchanged-token')
-    expect(stored).toEqual(['code-exchanged-token'])
   })
 
   // rewriting the '#' into a '?' gave the URL two of them, and the whole
