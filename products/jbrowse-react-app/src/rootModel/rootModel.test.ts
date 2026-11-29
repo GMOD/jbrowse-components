@@ -13,14 +13,10 @@ function getRootModel() {
   const pluginManager = new PluginManager(corePlugins.map(P => new P()))
   pluginManager.createPluggableElements()
   pluginManager.configure()
-  const model = rootModelFactory({
+  return rootModelFactory({
     pluginManager,
     sessionModelFactory,
   })
-  return {
-    create: (snapshot: Parameters<typeof model.create>[0]) =>
-      model.create(snapshot, { pluginManager }),
-  }
 }
 afterEach(() => {
   localStorage.clear()

@@ -241,3 +241,11 @@ test('a session entry naming a vendored plugin is not listed', () => {
 
   expect(unloadedSessionPlugins(session)).toEqual([])
 })
+
+test('a session entry naming a vendored plugin by store ref is not listed', () => {
+  const session = createTestSession({
+    sessionSnapshot: { sessionPlugins: [{ storePlugin: 'GWAS' }] },
+  })
+
+  expect(unloadedSessionPlugins(session)).toEqual([])
+})

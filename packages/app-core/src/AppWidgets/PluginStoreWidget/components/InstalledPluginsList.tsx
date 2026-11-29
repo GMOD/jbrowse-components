@@ -84,7 +84,7 @@ const InstalledPluginsList = observer(function InstalledPluginsList({
       {failed.length > 0 && isSessionWithSessionPlugins(session) ? (
         <>
           <Typography variant="subtitle2">
-            Listed in this session, did not load
+            Listed in this session, not loaded
           </Typography>
           <List>
             {failed.map(entry => (

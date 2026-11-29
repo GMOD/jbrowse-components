@@ -335,9 +335,8 @@ test('taking out a kept plugin that loaded rebuilds the app', async () => {
   localStorage.clear()
 })
 
-test('a session plugin that did not load is a row, and taking it out does not rebuild the app', async () => {
-  const user = userEvent.setup()
-  const { model, session, reloadPluginManagerMock } = setup({
+test('a session plugin that is not loaded is a row, and taking it out does not rebuild the app', async () => {
+  const { model, session, user } = setup({
     sessionPlugins: [{ name: 'Broken', url: 'https://example.com/broken.js' }],
   })
   const { findByTestId, findByText } = render(
@@ -346,13 +345,12 @@ test('a session plugin that did not load is a row, and taking it out does not re
       <PluginStoreWidget model={model} />
     </ThemeProvider>,
   )
-  await findByText('Listed in this session, did not load')
+  await findByText('Listed in this session, not loaded')
   await user.click(await findByTestId('removeSessionPlugin-Broken'))
-  await waitFor(() => {
-    expect(getSnapshot(session.sessionPlugins)).toEqual([])
-  })
-  await new Promise(resolve => setTimeout(resolve, 600))
-  expect(reloadPluginManagerMock).not.toHaveBeenCalled()
+  expect(getSnapshot(session.sessionPlugins)).toEqual([])
+  expect(getRoot<{ pluginsUpdated: boolean }>(session).pluginsUpdated).toBe(
+    false,
+  )
 })
 
 test('taking out a session plugin that loaded rebuilds the app', () => {
@@ -372,6 +370,29 @@ test('taking out a session plugin that loaded rebuilds the app', () => {
   session.removeSessionPlugin(definition)
 
   expect(getSnapshot(session.sessionPlugins)).toEqual([])
+  expect(getRoot<{ pluginsUpdated: boolean }>(session).pluginsUpdated).toBe(
+    true,
+  )
+})
+
+// A session opened in-app replaces the list without a rebuild, so the plugin
+// the old session loaded is still a row offering Uninstall that the new list
+// does not hold.
+test('uninstalling a session plugin the current session no longer lists rebuilds the app', () => {
+  const definition = { name: 'MsaView', url: 'https://example.com/msaview.js' }
+  class MsaViewPlugin extends Plugin {
+    name = 'MsaView'
+  }
+  const session = createTestSession({
+    runtimePlugins: [
+      { plugin: new MsaViewPlugin(), definition, home: 'session' },
+    ],
+  })
+  // @ts-expect-error
+  getRoot(session).setReloadPluginManagerCallback(() => {})
+
+  session.removeSessionPlugin(definition)
+
   expect(getRoot<{ pluginsUpdated: boolean }>(session).pluginsUpdated).toBe(
     true,
   )

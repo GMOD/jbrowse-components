@@ -1,5 +1,31 @@
+import { holdsPlugin, isPluginUrl } from '@jbrowse/core/pluginDefinitions'
 import { types } from '@jbrowse/mobx-state-tree'
 import { reaction } from 'mobx'
+
+import type PluginManager from '@jbrowse/core/PluginManager'
+import type {
+  PluginDefinition,
+  PluginHome,
+} from '@jbrowse/core/pluginDefinitions'
+
+/**
+ * Whether a plugin the loader recorded as loaded from `home` came from this
+ * entry, which is when editing the entry needs a rebuild. A product whose
+ * loader records no home answers false.
+ */
+export function loadedFromEntry(
+  pluginManager: PluginManager,
+  home: PluginHome,
+  entry: PluginDefinition,
+) {
+  return pluginManager.runtimePluginDefinitions.some(
+    d =>
+      holdsPlugin(entry, d) &&
+      Object.values(pluginManager.pluginMetadata).some(
+        m => m.home === home && isPluginUrl(d, m.url),
+      ),
+  )
+}
 
 /**
  * #stateModel PluginsUpdatedMixin

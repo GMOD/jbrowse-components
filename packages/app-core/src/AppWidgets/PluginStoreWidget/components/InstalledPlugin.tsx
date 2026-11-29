@@ -172,9 +172,9 @@ const UpdatePluginButton = observer(function UpdatePluginButton({
         data-testid={`updatePlugin-${plugin.name}`}
         onClick={() => {
           // swap the version-pinned definition: remove the current url, add the
-          // newer one, both in the list the plugin actually lives in. Both
-          // actions flag pluginsUpdated, prompting a reload that loads the new
-          // build. Install under the store's name (the UMD global, e.g. "GWAS")
+          // newer one, both in the list the plugin actually lives in. The add
+          // flags pluginsUpdated, prompting a reload that loads the new build.
+          // Install under the store's name (the UMD global, e.g. "GWAS")
           // — not the runtime class name (e.g. "GWASPlugin"), which would make
           // the UMD bundle fail to load.
           removePluginFrom(session, home, current)

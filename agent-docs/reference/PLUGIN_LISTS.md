@@ -69,8 +69,11 @@ sessionStorage.** The mirror matters only for a later hard refresh. Misreading t
 the reload request inside the mirror's `try`, so an exceeded quota also ate the reload.
 `rootModel/pluginReloadDespiteQuota.test.ts` pins it. A switch toggle does not reload,
 nor does removing a permanent or session entry no loaded plugin came from, which is
-what the Installed list's rows for entries that did not load offer; under safe mode
-a rebuild would skip the permanent list anyway.
+what the Installed list's rows for entries not loaded offer; under safe mode a rebuild
+would skip the permanent list anyway. "Came from" is the loader's recorded `home`
+(`loadedFromEntry`), so a product that records none (react-app) never rebuilds on removing a session
+entry; its rebuild could not drop one anyway, since `createViewState` also writes
+every plugin the host passed into `jbrowse.plugins`.
 
 **That snapshot's `sessionPlugins` go through the trust gate again**, except an entry at
 a url the replaced app loaded (`previouslyLoadedPlugins`). Being in the live session is

@@ -19,6 +19,7 @@ export type { AppSessionRoot, UndoHistory } from './AppSession/index.ts'
 export { RootAppMenuMixin } from './RootMenu/index.ts'
 export {
   PluginsUpdatedMixin,
+  loadedFromEntry,
   onPluginsUpdated,
 } from './PluginsUpdated/index.ts'
 export { WorkspaceLayoutMixin } from './WorkspaceLayout/index.ts'

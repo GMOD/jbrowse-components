@@ -1,8 +1,10 @@
 import {
-  dropVendoredPlugins,
   holdsPlugin,
   isPluginUrl,
+  pluginName,
   samePlugin,
+  storePluginName,
+  vendoredPluginNames,
 } from '@jbrowse/core/pluginDefinitions'
 import {
   editableConfig,
@@ -145,15 +147,6 @@ function loadedDefinitions(session: AbstractSessionModel, home?: PluginHome) {
     .filter(d => d !== undefined)
 }
 
-/** Whether a loaded plugin came from this entry of the list `home` names. */
-export function isLoadedFrom(
-  session: AbstractSessionModel,
-  home: PluginHome,
-  entry: PluginDefinition,
-) {
-  return loadedDefinitions(session, home).some(d => holdsPlugin(entry, d))
-}
-
 /**
  * The kept entries no loaded plugin came from — switched off, skipped by safe
  * mode, shadowed by a config naming the same plugin at another url, or simply
@@ -161,27 +154,34 @@ export function isLoadedFrom(
  * have, and the only place such an entry can be switched back on or taken out.
  */
 export function unloadedPermanentPlugins(session: AbstractSessionModel) {
+  const loaded = loadedDefinitions(session, 'permanent')
   return isSessionWithPermanentPlugins(session)
     ? session.permanentPlugins.filter(
-        entry => !isLoadedFrom(session, 'permanent', entry),
+        entry => !loaded.some(d => holdsPlugin(entry, d)),
       )
     : []
 }
 
+function isVendored(entry: PluginDefinition) {
+  return [pluginName(entry), storePluginName(entry)].some(
+    name => name !== undefined && vendoredPluginNames.has(name),
+  )
+}
+
 /**
- * The session's entries that did not load: no loaded plugin came from one, and
- * none is the same plugin as one loaded from another list, which is a copy the
- * loader dropped rather than a failure. Vendored names are left out too, since
- * the loader drops those on purpose and core provides the plugin.
+ * The session's entries that are not loaded: no loaded plugin came from one,
+ * and none is the same plugin as one loaded from another list, which is a copy
+ * the loader dropped rather than a failure. Vendored plugins are left out too,
+ * by name or store ref, since the loader drops those on purpose and core
+ * provides the plugin.
  */
 export function unloadedSessionPlugins(session: AbstractSessionModel) {
-  if (isSessionWithSessionPlugins(session)) {
-    const loaded = loadedDefinitions(session)
-    return dropVendoredPlugins(session.sessionPlugins).filter(
-      entry => !loaded.some(d => samePlugin(entry, d)),
-    )
-  }
-  return []
+  const loaded = loadedDefinitions(session)
+  return isSessionWithSessionPlugins(session)
+    ? session.sessionPlugins.filter(
+        entry => !isVendored(entry) && !loaded.some(d => samePlugin(entry, d)),
+      )
+    : []
 }
 
 /**
