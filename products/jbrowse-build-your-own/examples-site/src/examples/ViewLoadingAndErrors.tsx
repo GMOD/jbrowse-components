@@ -11,15 +11,19 @@ import { observer } from 'mobx-react'
 
 const brca1 = 'chr17:43,044,295..43,125,364'
 
-const scenarios = {
-  'hg38 (2bit), which loads': {
-    assembly: {
-      name: 'hg38',
-      uri: 'https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit',
-    },
-    loc: brca1,
+const loads = {
+  name: 'hg38 (2bit), which loads',
+  assembly: {
+    name: 'hg38',
+    uri: 'https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit',
   },
-  'GRCh38 (bgzip FASTA), four files to fetch first': {
+  loc: brca1,
+}
+
+const scenarios = [
+  loads,
+  {
+    name: 'GRCh38 (bgzip FASTA), four files to fetch first',
     assembly: {
       name: 'GRCh38',
       uri: 'https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz',
@@ -29,34 +33,37 @@ const scenarios = {
     },
     loc: 'chr17:1..2,000,000',
   },
-  'a sequence file behind a 404': {
+  {
+    name: 'a sequence file behind a 404',
     assembly: {
       name: 'hg38',
       uri: 'https://jbrowse.org/genomes/GRCh38/does-not-exist.2bit',
     },
     loc: brca1,
   },
-  'a view with no location yet': {
+  {
+    name: 'a view with no location yet',
     assembly: {
       name: 'hg38',
       uri: 'https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit',
     },
     loc: undefined,
   },
-  'a hosted genome that does not exist': {
+  {
+    name: 'a hosted genome that does not exist',
     jbrowseHub: 'not-a-genome',
     loc: brca1,
   },
-}
+]
 
-type Scenario = keyof typeof scenarios
+type Scenario = (typeof scenarios)[number]
 
 const Browser = observer(function Browser({
   scenario,
 }: {
   scenario: Scenario
 }) {
-  const { loc, ...genome } = scenarios[scenario]
+  const { name: _name, loc, ...genome } = scenario
   const tracks = ['hg38_phylop']
   const state = useCreateViewState({
     ...genome,
@@ -110,26 +117,26 @@ const Browser = observer(function Browser({
 
 const ViewLoadingAndErrors = observer(function ViewLoadingAndErrors() {
   const radioGroupId = useId()
-  const [scenario, setScenario] = useState<Scenario>('hg38 (2bit), which loads')
+  const [scenario, setScenario] = useState<Scenario>(loads)
   return (
     <div>
       <Toolbar>
         Load
-        {Object.keys(scenarios).map(name => (
-          <label key={name}>
+        {scenarios.map(option => (
+          <label key={option.name}>
             <input
               type="radio"
               name={radioGroupId}
-              checked={scenario === name}
+              checked={scenario === option}
               onChange={() => {
-                setScenario(name as Scenario)
+                setScenario(option)
               }}
             />
-            {name}
+            {option.name}
           </label>
         ))}
       </Toolbar>
-      <EngineBoundary key={scenario}>
+      <EngineBoundary key={scenario.name}>
         <Browser scenario={scenario} />
       </EngineBoundary>
     </div>

@@ -88,19 +88,22 @@ const MyLoading = observer(function MyLoading({
 
 const myOverlays = { ErrorBar: MyErrorBar, Loading: MyLoading }
 
-const sets = {
-  'overlays defined in this file': { overlays: myOverlays },
-  'the plain default': {},
-  'Material UI': { chrome: 'material' },
-} satisfies Record<string, EmbedChrome>
+const overlaySet = {
+  name: 'overlays defined in this file',
+  chrome: { overlays: myOverlays },
+}
 
-type SetName = keyof typeof sets
+const sets = [
+  overlaySet,
+  { name: 'the plain default', chrome: {} },
+  { name: 'Material UI', chrome: { chrome: 'material' } },
+] satisfies { name: string; chrome: EmbedChrome }[]
+
+type Set = (typeof sets)[number]
 
 const TrackLoadingAndErrors = observer(function TrackLoadingAndErrors() {
   const radioGroupId = useId()
-  const [setName, setSetName] = useState<SetName>(
-    'overlays defined in this file',
-  )
+  const [set, setSet] = useState<Set>(overlaySet)
   const state = useCreateViewState({
     assembly: {
       name: 'hg38',
@@ -142,20 +145,20 @@ const TrackLoadingAndErrors = observer(function TrackLoadingAndErrors() {
     return null
   }
   return (
-    <EmbedProvider session={state.session} {...sets[setName]}>
+    <EmbedProvider session={state.session} {...set.chrome}>
       <Toolbar>
         Draw loading and errors with
-        {Object.keys(sets).map(name => (
-          <label key={name}>
+        {sets.map(option => (
+          <label key={option.name}>
             <input
               type="radio"
               name={radioGroupId}
-              checked={setName === name}
+              checked={set === option}
               onChange={() => {
-                setSetName(name as SetName)
+                setSet(option)
               }}
             />
-            {name}
+            {option.name}
           </label>
         ))}
       </Toolbar>

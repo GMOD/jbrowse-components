@@ -9,13 +9,11 @@ import { observer } from 'mobx-react'
 
 import type { LinearGenomeViewModel } from '@jbrowse/react-linear-genome-view2'
 
-const labels = {
-  hg38_phylop: 'Conservation',
-  hg38_genes: 'Genes',
-  na12878_exome: 'Reads',
-}
-
-const ids = Object.keys(labels) as (keyof typeof labels)[]
+const labels = [
+  { id: 'hg38_phylop', label: 'Conservation' },
+  { id: 'hg38_genes', label: 'Genes' },
+  { id: 'na12878_exome', label: 'Reads' },
+]
 
 const BAR = 4
 
@@ -26,7 +24,7 @@ const Labels = observer(function Labels({
 }) {
   return (
     <div style={{ width: 90, flex: 'none', fontSize: '0.75rem' }}>
-      {ids.map(id => {
+      {labels.map(({ id, label }) => {
         const display = view.getTrack(id)?.activeDisplay
         return display ? (
           <div
@@ -38,7 +36,7 @@ const Labels = observer(function Labels({
               whiteSpace: 'nowrap',
             }}
           >
-            {labels[id]}
+            {label}
           </div>
         ) : null
       })}
@@ -81,7 +79,7 @@ const TrackLabels = observer(function TrackLabels() {
     ],
     view: {
       loc: 'chr17:43,044,295..43,125,364',
-      tracks: ids,
+      tracks: labels.map(({ id }) => id),
     },
   })
   if (!state) {
