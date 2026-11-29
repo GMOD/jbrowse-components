@@ -3964,7 +3964,9 @@ export const configManifest: ConfigManifest = {
                       "splitInverted",
                       "splitSameStrand",
                       "unpairedSplitReverse",
-                      "unpairedSplitForward"
+                      "unpairedSplitForward",
+                      "splitInversionLL",
+                      "splitInversionRR"
                     ]
                   }
                 },
@@ -5178,7 +5180,9 @@ export const configManifest: ConfigManifest = {
                       "splitInverted",
                       "splitSameStrand",
                       "unpairedSplitReverse",
-                      "unpairedSplitForward"
+                      "unpairedSplitForward",
+                      "splitInversionLL",
+                      "splitInversionRR"
                     ]
                   }
                 },
