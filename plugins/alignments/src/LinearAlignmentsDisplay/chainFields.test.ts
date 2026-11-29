@@ -32,6 +32,7 @@ interface Read {
   strand?: number
   pairOrientation?: number
   insertSize?: number
+  sa?: string
 }
 
 // One region's worth of the per-read arrays the pass reads, as the worker
@@ -50,6 +51,9 @@ function region(reads: Read[]): WorkerPileupData {
       reads.map(r => r.pairOrientation ?? 0),
     ),
     readInsertSizes: Float32Array.from(reads.map(r => r.insertSize ?? 0)),
+    readSuppAlignments: reads.some(r => r.sa !== undefined)
+      ? reads.map(r => r.sa ?? '')
+      : undefined,
   }
 }
 
@@ -65,6 +69,16 @@ function attached(...regions: WorkerPileupData[]) {
 
 function fills(data: ChainPileupData) {
   return [...data.readChainHasSupp]
+}
+
+function colored(data: ChainPileupData) {
+  const bake = {
+    ...data,
+    readFillColors: new Uint32Array(data.readStrands.length),
+  }
+  return [...data.readStrands].map((_, i) =>
+    readColorCategory(i, bake, 'insertSizeAndOrientation', { unit: 'chain' }),
+  )
 }
 
 const PRIMARY_FWD = { flags: 0, strand: 1 }
@@ -250,16 +264,6 @@ describe('one region', () => {
 // flagged primary. Each piece paints its own mapping strand, whatever the
 // primary's.
 describe('a split read whose primary maps reverse, attached and colored', () => {
-  const colored = (data: ChainPileupData) => {
-    const bake = {
-      ...data,
-      readFillColors: new Uint32Array(data.readStrands.length),
-    }
-    return [...data.readStrands].map((_, i) =>
-      readColorCategory(i, bake, 'insertSizeAndOrientation', { unit: 'chain' }),
-    )
-  }
-
   test('in one region', () => {
     const [r] = attached(
       region([
@@ -345,6 +349,128 @@ describe('a chain split across two displayed regions', () => {
       CHAIN_SUPP_NONE,
     ])
     expect(fills(b!)).toEqual([CHAIN_SUPP_NONE])
+  })
+})
+
+describe('the SA tag marks a chain split whichever pieces are loaded', () => {
+  const toRevOnB = 'ctgB,5001,-,60S40M,60,0;'
+  const toFwdOnA = 'ctgA,1,+,60M40S,60,0;'
+  const split = CHAIN_SUPP_PRESENT | CHAIN_SPLIT_INVERTED
+
+  test('an unpaired primary with no supplementary loaded paints its own strand', () => {
+    const [r] = attached(
+      region([
+        { id: 'f', name: 'fwd', ...PRIMARY_FWD, sa: toRevOnB },
+        { id: 'r', name: 'rev', ...PRIMARY_REV, sa: toFwdOnA },
+      ]),
+    )
+    expect(colored(r!)).toEqual(['fwdStrand', 'revStrand'])
+  })
+
+  test('an unpaired primary answers the same with its supplementary loaded, in one region or two', () => {
+    const primary = { id: 'p', name: 'mol', ...PRIMARY_FWD, sa: toRevOnB }
+    const supp = {
+      id: 's',
+      name: 'mol',
+      start: 5000,
+      end: 5040,
+      ...SUPP_REV,
+      sa: toFwdOnA,
+    }
+    const [alone] = attached(region([primary]))
+    const [together] = attached(region([primary, supp]))
+    const [a, b] = attached(region([primary]), region([supp]))
+    const [suppAlone] = attached(region([supp]))
+    expect(fills(alone!)).toEqual([CHAIN_SUPP_PRESENT])
+    expect(fills(together!)).toEqual([CHAIN_SUPP_PRESENT, CHAIN_SUPP_PRESENT])
+    expect([...fills(a!), ...fills(b!)]).toEqual(fills(together!))
+    expect(fills(suppAlone!)).toEqual([CHAIN_SUPP_PRESENT])
+    expect(colored(alone!)).toEqual(['fwdStrand'])
+    expect(colored(together!)).toEqual(['fwdStrand', 'revStrand'])
+  })
+
+  // read1 maps forward and its supplementary reverse, an inversion junction;
+  // read2 is a plain mate
+  const p1 = { id: 'p1', name: 'pair', flags: READ1, strand: 1, sa: toRevOnB }
+  const s1 = {
+    id: 's1',
+    name: 'pair',
+    start: 5000,
+    end: 5040,
+    flags: READ1 | SAM_FLAG_SUPPLEMENTARY | SAM_FLAG_REVERSE,
+    strand: -1,
+    sa: toFwdOnA,
+  }
+  const p2 = {
+    id: 'p2',
+    name: 'pair',
+    start: 300,
+    end: 400,
+    flags: READ2 | SAM_FLAG_REVERSE,
+    strand: -1,
+  }
+
+  test('a mate primary whose supplementary is off screen takes its split kind from its SA', () => {
+    const [all] = attached(region([p1, s1, p2]))
+    const [noSupp] = attached(region([p1, p2]))
+    expect(fills(all!)).toEqual([split, split, CHAIN_SUPP_PRESENT])
+    expect(fills(noSupp!)).toEqual([split, CHAIN_SUPP_PRESENT])
+  })
+
+  test('a mate supplementary whose primary is off screen takes the primary’s strand from its SA', () => {
+    const [noPrimary] = attached(region([s1, p2]))
+    const [a, b] = attached(region([s1]), region([p2]))
+    expect(fills(noPrimary!)).toEqual([split, CHAIN_SUPP_PRESENT])
+    expect([...fills(a!), ...fills(b!)]).toEqual([split, CHAIN_SUPP_PRESENT])
+  })
+
+  test('each piece of a three-piece mate alone knows every junction', () => {
+    const both =
+      CHAIN_SUPP_PRESENT | CHAIN_SPLIT_INVERTED | CHAIN_SPLIT_SAME_STRAND
+    const primary = {
+      id: 'q',
+      name: 'three',
+      flags: READ1,
+      strand: 1,
+      sa: 'ctgB,5001,+,40S30M30S,60,0;ctgC,9001,-,70S30M,60,0;',
+    }
+    const coLinear = {
+      id: 'qa',
+      name: 'three',
+      flags: READ1 | SAM_FLAG_SUPPLEMENTARY,
+      strand: 1,
+      sa: 'ctgA,1,+,40M60S,60,0;ctgC,9001,-,70S30M,60,0;',
+    }
+    const inverted = {
+      id: 'qb',
+      name: 'three',
+      flags: READ1 | SAM_FLAG_SUPPLEMENTARY | SAM_FLAG_REVERSE,
+      strand: -1,
+      sa: 'ctgA,1,+,40M60S,60,0;ctgB,5001,+,40S30M30S,60,0;',
+    }
+    const [all] = attached(region([primary, coLinear, inverted]))
+    expect(fills(all!)).toEqual([both, both, both])
+    for (const piece of [primary, coLinear, inverted]) {
+      const [r] = attached(region([piece]))
+      expect(fills(r!)).toEqual([both])
+    }
+  })
+
+  test('a read with an empty SA stays unsplit beside one that has a tag', () => {
+    const [r] = attached(
+      region([
+        { id: 'p', name: 'plain', ...PRIMARY_FWD, sa: '' },
+        { id: 'q', name: 'mol', ...PRIMARY_REV, sa: toFwdOnA },
+      ]),
+    )
+    expect(fills(r!)).toEqual([CHAIN_SUPP_NONE, CHAIN_SUPP_PRESENT])
+    expect(colored(r!)[0]).not.toBe('fwdStrand')
+  })
+
+  test('a region with no SA tag at all answers from the loaded records alone', () => {
+    const raw = region([{ id: 'p', name: 'mol', ...PRIMARY_FWD }])
+    expect(raw.readSuppAlignments).toBeUndefined()
+    expect(fills(attached(raw)[0]!)).toEqual([CHAIN_SUPP_NONE])
   })
 })
 

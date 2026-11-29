@@ -34,8 +34,10 @@ import type { ReadKeys } from '@jbrowse/alignments-core'
  * chain mode exists for, so every answer about a chain is settled here, from
  * the union of what all the regions fetched:
  *
- * - `readChainHasSupp`: whether the chain carries a supplementary segment, and
- *   for a paired chain how each mate left its own primary (`CHAIN_SPLIT_*`).
+ * - `readChainHasSupp`: whether the chain is split, from a supplementary record
+ *   or an SA tag on any record loaded, and for a paired chain how each mate
+ *   left its own primary (`CHAIN_SPLIT_*`), with the SA tags standing in for
+ *   pieces not loaded.
  * - `readPairOrientations`: a supplementary segment's own record computes a
  *   divergent orientation (its strand flips at the split junction), so it takes
  *   its primary's, wherever that primary landed. Copy-on-write, so a region
@@ -172,6 +174,30 @@ function addRead(
   }
 }
 
+// A supplementary's first SA entry is its primary, by the SAM convention.
+function addSA(s: ChainSummaries, c: number, flags: number, sa: string) {
+  s.bits[c]! |= HAS_SUPP
+  if (flags & SAM_FLAG_PAIRED) {
+    const first = (flags & SAM_FLAG_FIRST_IN_PAIR) !== 0
+    const primaries = first ? s.mate0Primary : s.mate1Primary
+    let entriesAreSupps = (flags & SAM_FLAG_SUPPLEMENTARY) === 0
+    let suppStrands = 0
+    let at = 0
+    while (at < sa.length) {
+      const reverse = sa[sa.indexOf(',', sa.indexOf(',', at) + 1) + 1] === '-'
+      if (entriesAreSupps) {
+        suppStrands |= reverse ? SUPP_REV : SUPP_FWD
+      } else {
+        primaries[c] ||= reverse ? -1 : 1
+        entriesAreSupps = true
+      }
+      const semi = sa.indexOf(';', at)
+      at = semi === -1 ? sa.length : semi + 1
+    }
+    s.bits[c]! |= suppStrands << (first ? MATE0_SUPP_SHIFT : MATE1_SUPP_SHIFT)
+  }
+}
+
 function summaryAt(s: ChainSummaries, c: number): ChainSummary {
   const bits = s.bits[c]!
   return {
@@ -207,6 +233,7 @@ function buildRegionChains(data: WorkerPileupData): RegionChains {
     readPositions,
     readInsertSizes,
     readPairOrientations,
+    readSuppAlignments,
   } = data
   const numReads = readKeys.length
   const readChainIndices = new Uint32Array(numReads)
@@ -248,6 +275,14 @@ function buildRegionChains(data: WorkerPileupData): RegionChains {
     readCounts[c]!++
     readChainIndices[i] = c
     addRead(summaries, c, flags, readStrands[i]!, readPairOrientations[i]!)
+  }
+  if (readSuppAlignments) {
+    for (let i = 0; i < numReads; i++) {
+      const sa = readSuppAlignments[i]
+      if (sa) {
+        addSA(summaries, readChainIndices[i]!, readFlags[i]!, sa)
+      }
+    }
   }
 
   const numChains = chainNames.length

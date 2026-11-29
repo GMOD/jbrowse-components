@@ -294,8 +294,8 @@ export function isLayoutOrder(type: string): type is LayoutOrder {
 // does this CHAIN carry a supplementary segment, and how did this MATE split
 // away from its own primary — and a mate's several segments fold by OR.
 export const CHAIN_SUPP_NONE = 0
-// The chain carries a supplementary segment at all. Every other bit here is
-// meaningless without it.
+// The chain is split: a supplementary record or an SA tag of it is loaded.
+// Every other bit here is meaningless without it.
 export const CHAIN_SUPP_PRESENT = 1 << 0
 // How this read's MATE split from its own primary. Both may be set while a
 // chain's several supplementary segments disagree; `chainSplitKind` resolves the
