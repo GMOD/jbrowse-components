@@ -294,7 +294,11 @@ describe('the SV type filter', () => {
 // no way to query the callset at all and so did not offer the option, while the
 // chord click over the same records asked an adapter through RPC.
 describe('the junctions the sheet can walk', () => {
-  const assembly = { initialized: true, getCanonicalRefName2: (r: string) => r }
+  const assembly = {
+    initialized: true,
+    getCanonicalRefName2: (r: string) => r,
+    getRegionForRefName: (refName: string) => ({ refName, start: 0, end: 1e9 }),
+  }
 
   function sheetWith(rows: Row[], columns = ['INFO.SVTYPE']) {
     const Model = stateModelFactory()
