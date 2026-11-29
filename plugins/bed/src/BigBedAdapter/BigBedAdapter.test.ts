@@ -47,9 +47,9 @@ test('adapter aggregates transcripts sharing the same geneName into a gene paren
   }
 })
 
-// samename.bb: three rows named G on chr1, at 1000-2000 and 1500-2500, which
-// overlap, and a lone copy at 50000-50100
-test('same-named transcripts group into overlapping runs, not one gene', async () => {
+// samename.bb: rows named G on chr1 at 1000-2000 and 1500-2500, which overlap,
+// 2500-3000, which only touches them, and a lone copy at 50000-50100
+test('same-named transcripts group into overlapping runs, not one gene, and touching ones stay apart', async () => {
   const adapter = new BigBedAdapter(
     configSchema.create({
       bigBedLocation: {
@@ -78,6 +78,7 @@ test('same-named transcripts group into overlapping runs, not one gene', async (
     ]),
   ).toEqual([
     ['gene', 1000, 2500, 2],
+    ['gene', 2500, 3000, 1],
     ['gene', 50_000, 50_100, 1],
   ])
 })

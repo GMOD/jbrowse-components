@@ -110,3 +110,15 @@ test('mergeTranscripts joins overlap, not adjacency across a gap', () => {
     { label: 'A', refName: 'd', start: 0, end: 5 },
   ])
 })
+
+test('mergeTranscripts keeps transcripts that only touch apart', () => {
+  expect(
+    mergeTranscripts([
+      { label: 'A', refName: 'c', start: 0, end: 10 },
+      { label: 'A', refName: 'c', start: 10, end: 20 },
+    ]),
+  ).toEqual([
+    { label: 'A', refName: 'c', start: 0, end: 10 },
+    { label: 'A', refName: 'c', start: 10, end: 20 },
+  ])
+})
