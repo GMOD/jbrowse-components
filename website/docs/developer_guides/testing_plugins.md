@@ -5,11 +5,22 @@ description:
 guide_category: Advanced topics
 ---
 
-Fast Jest unit tests (adapters, models) and jsdom render tests (components)
-cover most plugin logic; browser tests drive the built app.
+Fast unit tests (adapters, models) and jsdom render tests (components) cover
+most plugin logic; browser tests drive the built app. The tools depend on where
+the plugin is developed:
 
-The [plugin templates](/docs/developer_guides/simple_plugin) ship with Jest
-preconfigured, so `pnpm test` works out of the box.
+- **A plugin started from a
+  [plugin template](/docs/developer_guides/simple_plugin)** runs vitest.
+  `pnpm test` runs the jsdom tests under `test/`, such as `HelloView.test.tsx`,
+  which renders the example view with `@testing-library/react`. `pnpm test:e2e`
+  builds the bundle and loads it in Puppeteer against a nightly JBrowse, which
+  `jbrowse create` downloads on the first run. The adapter and component
+  patterns below apply, with vitest in place of Jest.
+- **A plugin developed in the jbrowse-components repository** runs Jest. The
+  session and component examples use `@jbrowse/web/testUtils`, which is part of
+  that repository's private `@jbrowse/web` package and is not published to npm.
+  The `browser-tests/` harness, `pnpm test <directory>` and `pnpm test:browser`
+  exist only in that repository.
 
 ## Adapter tests
 
@@ -115,10 +126,11 @@ when the point of the test is one of them, as the second block does.
 
 ## Model and session tests
 
-`createTestSession` from `@jbrowse/web/testUtils` builds a full root model with
-the core plugins and a main-thread RPC driver, so you can exercise session
-actions, views, widgets, and display models without a browser. Mock the worker
-factory, since jsdom has no real workers:
+In the jbrowse-components repository, `createTestSession` from
+`@jbrowse/web/testUtils` builds a full root model with the core plugins and a
+main-thread RPC driver, so you can exercise session actions, views, widgets, and
+display models without a browser. Mock the worker factory, since jsdom has no
+real workers:
 
 <!-- include: plugins/data-management/src/AddTrackWidget/wrongAssembly.test.tsx -->
 
@@ -206,8 +218,10 @@ sequence is inline, so nothing is fetched and the assembly is ready immediately.
 
 ## Component tests
 
-React components render in jsdom with `@testing-library/react`. Build a model
-with `createTestSession`, pass it to the component, and assert on the DOM:
+React components render in jsdom with `@testing-library/react`, as the
+templates' `HelloView.test.tsx` does. In the jbrowse-components repository,
+build a model with `createTestSession`, pass it to the component, and assert on
+the DOM:
 
 <!-- include: packages/app-core/src/AppWidgets/GridBookmarkWidget/components/GridBookmarkWidget.test.tsx -->
 
@@ -324,9 +338,12 @@ Two jsdom gotchas:
 
 ## Browser (end-to-end) tests
 
-Puppeteer tests in `products/jbrowse-web/browser-tests/` drive the built app and
-compare rendered canvases against committed PNGs. Rendering is async, so never
-assert on a fixed timeout; wait on a signal:
+A template's end-to-end test, `test/plugin.test.ts`, serves the built bundle to
+a JBrowse that `test/setup.ts` starts and saves screenshots under
+`test-screenshots/`. In the jbrowse-components repository, Puppeteer tests in
+`products/jbrowse-web/browser-tests/` drive the built app and compare rendered
+canvases against committed PNGs. Rendering is async, so never assert on a fixed
+timeout; wait on a signal:
 
 - `data-testid="loading-overlay"` count reaching `0` means all tracks in a view
   finished loading.
@@ -369,6 +386,14 @@ notification needs a `<Snackbar session={session} />` somewhere in your tree —
 without one the report still reaches the console, and nothing else.
 
 ## Running tests
+
+In a plugin template:
+
+- `pnpm test` - the vitest unit tests.
+- `pnpm test:e2e` - build the bundle and run the Puppeteer test against a
+  nightly JBrowse.
+
+In the jbrowse-components repository:
 
 - `pnpm test <directory>` - Jest for a subtree (prefer over the full suite while
   iterating).
