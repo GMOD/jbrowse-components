@@ -4,6 +4,7 @@ import {
   SAM_FLAG_SECONDARY,
   SAM_FLAG_SECOND_IN_PAIR,
   SAM_FLAG_SUPPLEMENTARY,
+  SV_INDEL_MIN_BP,
 } from '@jbrowse/cigar-utils'
 import Flatbush from '@jbrowse/core/util/flatbush'
 
@@ -55,6 +56,7 @@ interface PackedChain {
   maxEnd: number
   distance: number
   crossesRegions: boolean
+  height: number
 }
 
 function compareChainsCanonically(a: PackedChain, b: PackedChain) {
@@ -67,6 +69,60 @@ function compareChainsCanonically(a: PackedChain, b: PackedChain) {
   )
 }
 
+function blockIsFree(
+  rows: number[][],
+  top: number,
+  height: number,
+  start: number,
+  paddedEnd: number,
+) {
+  for (let r = top; r < top + height && r < rows.length; r++) {
+    const row = rows[r]!
+    for (let j = 0; j < row.length; j += 2) {
+      if (row[j]! < paddedEnd && row[j + 1]! > start) {
+        return false
+      }
+    }
+  }
+  return true
+}
+
+function insertSpan(row: number[], start: number, paddedEnd: number) {
+  let j = 0
+  while (j < row.length && row[j]! < start) {
+    j += 2
+  }
+  row.splice(j, 0, start, paddedEnd)
+}
+
+// A stacked chain takes `height` consecutive rows over its whole extent, so
+// its sub-rows read as one block and its connectors stay inside it.
+function placeChainBlock(
+  rows: number[][],
+  start: number,
+  end: number,
+  height: number,
+  maxRows: number,
+) {
+  if (height === 1) {
+    return placeRectCapped(rows, start, end, maxRows)
+  }
+  const paddedEnd = end + 2
+  let top = 0
+  while (!blockIsFree(rows, top, height, start, paddedEnd)) {
+    top++
+  }
+  if (top + height > maxRows) {
+    return maxRows
+  }
+  for (let r = top; r < top + height; r++) {
+    const row = rows[r] ?? []
+    rows[r] = row
+    insertSpan(row, start, paddedEnd)
+  }
+  return top
+}
+
 function buildChainRowMap(
   chains: PackedChain[],
   maxRows = Number.POSITIVE_INFINITY,
@@ -75,8 +131,8 @@ function buildChainRowMap(
   const rows: number[][] = []
   const rowMap = new Map<string, number>()
   let truncated = false
-  for (const { name, minStart, maxEnd } of chains) {
-    const y = placeRectCapped(rows, minStart, maxEnd, maxRows)
+  for (const { name, minStart, maxEnd, height } of chains) {
+    const y = placeChainBlock(rows, minStart, maxEnd, height, maxRows)
     rowMap.set(name, y)
     truncated = truncated || y === maxRows
   }
@@ -145,6 +201,7 @@ function placementAxis(
 function mergeChains(
   entries: [number, ChainedPileupData][],
   regions: ReadonlyMap<number, RegionBounds> | undefined,
+  heights: ReadonlyMap<string, number>,
 ) {
   const refNameOf = (idx: number) => regions?.get(idx)?.refName
   const axisOf = placementAxis(entries, regions)
@@ -222,22 +279,182 @@ function mergeChains(
     maxEnd: b.maxEnd,
     distance: Math.max(b.distance, b.reach, b.refMax - b.refMin),
     crossesRegions: b.crossesRegions,
+    height: heights.get(name) ?? 1,
   }))
 }
 
 export function readYsFromRowMap(
   data: ChainedPileupData,
   rowMap: Map<string, number>,
+  subRows?: Uint8Array,
+  maxRows = Number.POSITIVE_INFINITY,
 ) {
   const numReads = data.readKeys.length
   const readYs = new Uint16Array(numReads)
   if (isChainData(data)) {
     const { readChainIndices, chainNames } = data
     for (let i = 0; i < numReads; i++) {
-      readYs[i] = rowMap.get(chainNames[readChainIndices[i]!]!) ?? 0
+      const base = rowMap.get(chainNames[readChainIndices[i]!]!) ?? 0
+      readYs[i] = base === maxRows ? base : base + (subRows?.[i] ?? 0)
     }
   }
   return readYs
+}
+
+export const CHAIN_SUBROW_MIN_OVERLAP_BP = SV_INDEL_MIN_BP
+export const MAX_CHAIN_SUBROWS = 8
+
+interface ChainSegment {
+  start: number
+  end: number
+  flags: number
+  strand: number
+}
+
+function foldsOnto(a: ChainSegment, b: ChainSegment, minOverlap: number) {
+  return (
+    a.strand * b.strand < 0 &&
+    Math.min(a.end, b.end) - Math.max(a.start, b.start) >= minOverlap &&
+    !areOverlappingMates(a.flags, b.flags)
+  )
+}
+
+const leavesFromStart = (s: ChainSegment, forward: boolean) =>
+  s.strand < 0 === forward
+
+function firstJunction(segments: ChainSegment[], forward: boolean) {
+  const walk = forward ? segments : segments.toReversed()
+  return walk
+    .slice(1)
+    .map((to, i) => {
+      const from = walk[i]!
+      const departure = leavesFromStart(from, forward) ? from.start : from.end
+      const arrival = leavesFromStart(to, forward) ? to.end : to.start
+      return {
+        rightward: arrival > departure,
+        leftFoot: Math.min(arrival, departure),
+        moves: arrival !== departure,
+      }
+    })
+    .find(junction => junction.moves)
+}
+
+/**
+ * Whether to walk a chain's segments in read order (else reversed), from
+ * geometry alone so one molecule read off either strand walks the same way:
+ * the way its first junction moves rightward on the reference, or where both
+ * ways' first junctions move alike, the way that starts at the leftmost one.
+ * Read order where neither decides.
+ */
+export function walksForward(segments: ChainSegment[]) {
+  const forward = firstJunction(segments, true)
+  const backward = firstJunction(segments, false)
+  return !forward || !backward
+    ? true
+    : forward.rightward !== backward.rightward
+      ? forward.rightward
+      : forward.leftFoot <= backward.leftFoot
+}
+
+function staircase(
+  walk: ChainSegment[],
+  minOverlap: number,
+  maxSubRows: number,
+) {
+  let row = 0
+  let onRow: ChainSegment[] = []
+  return walk.map(segment => {
+    const steps =
+      row < maxSubRows - 1 &&
+      onRow.some(other => foldsOnto(other, segment, minOverlap))
+    if (steps) {
+      row += 1
+      onRow = [segment]
+    } else {
+      onRow.push(segment)
+    }
+    return row
+  })
+}
+
+/**
+ * Sub-row of each segment of one chain, given in read order. Walked the way
+ * `walksForward` picks, a segment stays on the current sub-row unless it
+ * overlaps one already there by `minOverlap` bp or more on the opposite
+ * mapping strand (a foldback), then takes the next one down, up to
+ * `maxSubRows`. A same-strand overlap (a tandem duplication) stays on its row.
+ */
+export function assignChainSubRows(
+  segments: ChainSegment[],
+  minOverlap = CHAIN_SUBROW_MIN_OVERLAP_BP,
+  maxSubRows = MAX_CHAIN_SUBROWS,
+) {
+  const forward = walksForward(segments)
+  const walk = forward ? segments : segments.toReversed()
+  const rows = staircase(walk, minOverlap, maxSubRows)
+  return forward ? rows : rows.toReversed()
+}
+
+// Per region, each read's sub-row within its chain and each stacked chain's
+// height; `subRows` is undefined where no chain in the region stacks.
+function regionChainSubRows(data: ChainPileupData, minOverlap: number) {
+  const {
+    readChainIndices,
+    chainNames,
+    readPositions,
+    readFlags,
+    readStrands,
+  } = data
+  const clipOf = (read: number) => data.readClipAtStart?.[read] ?? 0
+  const startOf = (read: number) => readPositions[read * 2]!
+  const heights = new Map<string, number>()
+  let subRows: Uint8Array | undefined
+  for (const [chainIdx, reads] of groupMultiReadChains(
+    readChainIndices,
+    chainNames.length,
+  )) {
+    const ordered = reads.toSorted(
+      (a, b) => clipOf(a) - clipOf(b) || startOf(a) - startOf(b),
+    )
+    const assigned = assignChainSubRows(
+      ordered.map(read => ({
+        start: startOf(read),
+        end: readPositions[read * 2 + 1]!,
+        flags: readFlags[read]!,
+        strand: readStrands[read]!,
+      })),
+      minOverlap,
+    )
+    const height = Math.max(...assigned) + 1
+    if (height > 1) {
+      subRows ??= new Uint8Array(readChainIndices.length)
+      for (const [k, read] of ordered.entries()) {
+        subRows[read] = assigned[k]!
+      }
+      heights.set(chainNames[chainIdx]!, height)
+    }
+  }
+  return { subRows, heights }
+}
+
+function chainSubRows(
+  entries: [number, ChainedPileupData][],
+  minOverlap: number,
+) {
+  const heights = new Map<string, number>()
+  const subRowsByRegion = new Map<number, Uint8Array>()
+  for (const [idx, data] of entries) {
+    if (isChainData(data)) {
+      const region = regionChainSubRows(data, minOverlap)
+      for (const [name, height] of region.heights) {
+        heights.set(name, Math.max(height, heights.get(name) ?? 1))
+      }
+      if (region.subRows) {
+        subRowsByRegion.set(idx, region.subRows)
+      }
+    }
+  }
+  return { heights, subRowsByRegion }
 }
 
 /**
@@ -252,8 +469,13 @@ export function computeMultiRegionChainLayout(
   entries: [number, ChainedPileupData][],
   regions?: ReadonlyMap<number, RegionBounds>,
   maxRows = Number.POSITIVE_INFINITY,
+  minOverlap = CHAIN_SUBROW_MIN_OVERLAP_BP,
 ) {
-  return buildChainRowMap(mergeChains(entries, regions), maxRows)
+  const { heights, subRowsByRegion } = chainSubRows(entries, minOverlap)
+  return {
+    ...buildChainRowMap(mergeChains(entries, regions, heights), maxRows),
+    subRowsByRegion,
+  }
 }
 
 /**
@@ -300,9 +522,11 @@ function groupMultiReadChains(
   return byChain
 }
 
-// Reads in a chain all share one row, so reads whose genomic spans overlap paint
-// on top of each other and the overlap is invisible. For each chain, find the
-// intervals where its reads overlap, and of which kind; the overlap mark
+// Reads in a chain share one row unless they fold onto each other and take
+// sub-rows, so reads that overlap on one strand, or by less than the
+// threshold, paint on top of each other and the overlap is invisible. For each
+// chain and sub-row, find the intervals where its reads overlap, and of which
+// kind; the overlap mark
 // (GPU + Canvas2D) fills them. Reads are grouped per-region because rendering
 // is per-region; a chain's mates in other regions live in their own region's
 // data and never visually overlap these.
@@ -333,20 +557,24 @@ function buildChainOverlaps(
   // introns, so `readPositions` claimed an overlap across an intron the mate
   // was alone in. One pass over the segments, bucketed straight to the chain,
   // since only multi-read chains have anything to find.
-  const spansByChain = new Map<number, ReadSpan[]>()
+  const spansByChainRow = new Map<number, ReadSpan[]>()
   for (let i = 0; i < numSegments; i++) {
     const read = segmentReadIndices[i]!
     const chainIdx = readChainIndices[read]!
     if (multiReadChains.has(chainIdx)) {
-      getOrCreate(spansByChain, chainIdx, () => []).push({
+      getOrCreate(
+        spansByChainRow,
+        chainIdx * 65536 + readYs[read]!,
+        () => [],
+      ).push({
         read,
         start: segmentPositions[i * 2]!,
         end: segmentPositions[i * 2 + 1]!,
       })
     }
   }
-  for (const [chainIdx, spans] of spansByChain) {
-    const y = readYs[multiReadChains.get(chainIdx)![0]!]!
+  for (const [key, spans] of spansByChainRow) {
+    const y = key % 65536
     const { segments, mates } = chainOverlapsByKind(spans, readFlags)
     emit(segments, y, OVERLAP_SEGMENTS)
     emit(mates, y, OVERLAP_MATES)
@@ -436,12 +664,28 @@ export function buildChainOverlapsAndIndex(
   } = data
   const numChains = chainFirstReadIndices.length
   const multiReadChains = groupMultiReadChains(readChainIndices, numChains)
+  const topRows = new Uint16Array(numChains)
+  const bottomRows = new Uint16Array(numChains)
+  for (let i = 0; i < numChains; i++) {
+    topRows[i] = readYs[chainFirstReadIndices[i]!]!
+    bottomRows[i] = topRows[i]!
+  }
+  for (const reads of multiReadChains.values()) {
+    for (const read of reads) {
+      const chainIdx = readChainIndices[read]!
+      const y = readYs[read]!
+      topRows[chainIdx] = Math.min(topRows[chainIdx]!, y)
+      bottomRows[chainIdx] = Math.max(bottomRows[chainIdx]!, y)
+    }
+  }
   const chainFlatbush = numChains > 0 ? new Flatbush(numChains) : undefined
   for (let i = 0; i < numChains; i++) {
-    const minStart = chainAbsMinStarts[i]!
-    const maxEnd = chainAbsMaxEnds[i]!
-    const y = readYs[chainFirstReadIndices[i]!]!
-    chainFlatbush?.add(minStart, y, maxEnd, y)
+    chainFlatbush?.add(
+      chainAbsMinStarts[i]!,
+      topRows[i]!,
+      chainAbsMaxEnds[i],
+      bottomRows[i],
+    )
   }
   chainFlatbush?.finish()
 
@@ -493,14 +737,16 @@ export function buildLaidOutChainMap({
   if (withReads.length === 0) {
     return out
   }
-  const { rowMap, maxY, truncated } = computeMultiRegionChainLayout(
-    withReads,
-    regions,
-    rowCap.rows,
-  )
+  const { rowMap, maxY, truncated, subRowsByRegion } =
+    computeMultiRegionChainLayout(withReads, regions, rowCap.rows)
   const clippedBy = truncated ? rowCap.source : undefined
   for (const [idx, data] of withReads) {
-    const readYs = readYsFromRowMap(data, rowMap)
+    const readYs = readYsFromRowMap(
+      data,
+      rowMap,
+      subRowsByRegion.get(idx),
+      rowCap.rows,
+    )
     out.set(idx, cloneWithChainLayout(data, readYs, maxY, clippedBy))
   }
   return out
