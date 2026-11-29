@@ -22,6 +22,30 @@ export function readManifest(path: string) {
   return JSON.parse(readFileSync(path, 'utf8')) as Manifest
 }
 
+// JSON.parse keeps the last of two same-named keys, so a manifest that merged
+// two branches' `devDependencies` blocks silently drops one of them.
+export function repeatedKeys(json: string) {
+  const objects: (Set<string> | undefined)[] = []
+  const repeated: string[] = []
+  const tokens = json.match(/"(?:[^"\\]|\\.)*"|[{}[\]:]/g) ?? []
+  tokens.forEach((token, i) => {
+    if (token === '{') {
+      objects.push(new Set())
+    } else if (token === '[') {
+      objects.push(undefined)
+    } else if (token === '}' || token === ']') {
+      objects.pop()
+    } else if (tokens[i + 1] === ':') {
+      const keys = objects.at(-1)
+      if (keys?.has(token)) {
+        repeated.push(token)
+      }
+      keys?.add(token)
+    }
+  })
+  return repeated
+}
+
 export function workspacePackages(root: string) {
   return workspaceFolders(root)
     .filter(folder => existsSync(join(root, folder)))

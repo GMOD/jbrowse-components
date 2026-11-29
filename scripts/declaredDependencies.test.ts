@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { builtinModules } from 'node:module'
 import { join } from 'node:path'
 
@@ -6,6 +6,7 @@ import {
   builtFiles,
   importsOf,
   pkgNameOf,
+  repeatedKeys,
   sourceFiles,
   workspacePackages,
 } from './workspaceImports.ts'
@@ -91,6 +92,23 @@ test('every external import in a package src/ is declared by that package', () =
     v.privatePackage
       ? `${v.pkg} is published but imports the private '${v.spec}' in ${v.file}, which no consumer can install`
       : `${v.pkg} imports '${v.spec}'${v.typeOnly ? ' (type-only)' : ''} in ${v.file} without declaring it — add it to that package.json's ${v.typeOnly ? 'dependencies, peerDependencies or devDependencies' : 'dependencies or peerDependencies'}`,
+  )
+  expect(report).toEqual([])
+})
+
+test('repeatedKeys names a key an object repeats, and not one two objects share', () => {
+  expect(
+    repeatedKeys(
+      '{"devDependencies":{"a":"1"},"files":["devDependencies"],"x":{"a":"2"},"devDependencies":{"a":"1"}}',
+    ),
+  ).toEqual(['"devDependencies"'])
+})
+
+test('no workspace package.json repeats a key, which JSON.parse would drop', () => {
+  const report = workspacePackages(repoRoot).flatMap(({ dir }) =>
+    repeatedKeys(readFileSync(join(dir, 'package.json'), 'utf8')).map(
+      key => `${dir.replace(`${repoRoot}/`, '')}/package.json repeats ${key}`,
+    ),
   )
   expect(report).toEqual([])
 })

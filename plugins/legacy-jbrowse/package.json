@@ -50,8 +50,5 @@
       ".": "./esm/index.js"
     }
   },
-  "sideEffects": false,
-  "devDependencies": {
-    "generic-filehandle2": "^2.5.1"
-  }
+  "sideEffects": false
 }
