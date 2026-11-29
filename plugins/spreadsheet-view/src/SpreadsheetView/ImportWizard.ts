@@ -312,6 +312,14 @@ export default function stateModelFactory() {
           self.fileType = detected
         }
       },
+      /**
+       * #action
+       * the cached file again, under the File Type it was saved with
+       */
+      restoreCachedFile() {
+        self.fileSource = self.cachedFileLocation
+        self.error = undefined
+      },
 
       /**
        * #action

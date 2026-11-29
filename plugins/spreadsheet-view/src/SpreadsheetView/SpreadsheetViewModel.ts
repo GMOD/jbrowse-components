@@ -294,7 +294,7 @@ export default function stateModelFactory(pluginManager?: PluginManager) {
               importWizard.cachedFileLocation &&
               importWizard.selectedAssemblyName
             ) {
-              importWizard.setFileSource(importWizard.cachedFileLocation)
+              importWizard.restoreCachedFile()
               // eslint-disable-next-line @typescript-eslint/no-floating-promises
               self.loadSpreadsheet(importWizard.selectedAssemblyName)
             }

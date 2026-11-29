@@ -91,6 +91,26 @@ test('an explicit fileType wins over the type inferred from the uri', () => {
   expect(model.importWizard.fileType).toBe('BEDPE')
 })
 
+test('a reloaded session keeps the File Type it was saved with', () => {
+  const { Session } = makeSession()
+  const session = Session.create({
+    rpcManager: {},
+    configuration: {},
+    view: {
+      type: 'SpreadsheetView',
+      importWizard: {
+        fileType: 'BEDPE',
+        selectedAssemblyName: 'volvox',
+        cachedFileLocation: { uri: 'calls.bed', locationType: 'UriLocation' },
+      },
+    },
+  })
+  expect(session.view!.importWizard.fileSource).toMatchObject({
+    uri: 'calls.bed',
+  })
+  expect(session.view!.importWizard.fileType).toBe('BEDPE')
+})
+
 test('reloading the same file preserves column visibility and SV-type filter', () => {
   const { Session, SpreadsheetView } = makeSession()
   const session = Session.create({ rpcManager: {}, configuration: {} })
