@@ -140,23 +140,29 @@ describe('color by menu', () => {
   // dialog, so it opts out with keepMenuOpen: false, or the dialog appears behind
   // a menu the user then has to dismiss. Solid color opens its picker likewise.
   // The linked view paints a fieldless fill by insert size and orientation
-  // (ADR-292), so the two rows that write one would change nothing there
-  test('the linked view greys out Default and Solid color, and a per-base layer frees them', () => {
+  // (ADR-292), so while that paints, the two rows that write one would change
+  // nothing
+  test('the linked view greys out Default and Solid color while insert size paints', () => {
     const model = makeModel()
     const gated = () =>
       ['Default', 'Solid color...'].map(label => byLabel(model, label))
-    for (const row of gated()) {
-      expect(row).not.toHaveProperty('disabled')
+    const expectFree = () => {
+      for (const row of gated()) {
+        expect(row).not.toHaveProperty('disabled')
+      }
     }
+    expectFree()
     model.unit = 'chain'
+    model.colorField = 'insertSizeAndOrientation'
     for (const row of gated()) {
       expect(row).toMatchObject({ disabled: true })
       expect(row).toHaveProperty('disabledHelpText')
     }
+    model.colorField = 'strand'
+    expectFree()
+    model.colorField = 'insertSizeAndOrientation'
     drawing(model, 'baseQuality')
-    for (const row of gated()) {
-      expect(row).not.toHaveProperty('disabled')
-    }
+    expectFree()
   })
 
   test('field rows stay open, the tag and solid color rows (dialogs) dismiss', () => {

@@ -10,7 +10,9 @@ summary: "In the linked view, a read's pieces that fold back over each other (50
 Accepted (2026-11-28), Colin's pick of the two-row prototype in the long-read SV
 round (`agent-docs/handoffs/linked-view-foldbacks.md`), without its blank row.
 Amends [ADR-225](adr-225-read-connectors-are-a-connector-mark.md): a connector
-between two rows of one stacked molecule is an elbow.
+between two rows of one stacked molecule is an elbow. Amended 2026-11-29 with
+the placement order, Colin's pick from captures of two orders against the
+landed one.
 
 ## Context
 
@@ -66,6 +68,16 @@ between two rows of one stacked molecule is an elbow.
 - **The block.** A stacked molecule reserves its two rows over its whole extent
   (`placeChainBlock`), with no blank row under it, so no other molecule
   interleaves between its rows and its connectors stay inside it.
+- **Stacked molecules are placed first, those with the forward strand on top
+  before those with the reverse** (`placementGroup` in
+  `compareChainsCanonically`). Each arm paints its own strand (ADR-289) and
+  molecules come off both sequencing strands, so down a pile in span order the
+  colors alternated, light red over blue then blue over light red. Placed by
+  top strand a pile reads as two blocks, each one color order and one shape.
+  A one-row chain in several regions still leads, since a row cap drops from
+  the end, and a stacked chain in several regions leads its own block. A
+  molecule with two fold sets whose top strands differ is ranked by its
+  leftmost.
 - **Every join between two rows of a stacked molecule is an elbow**
   (`CONNECTOR_RUN_FIRST` / `CONNECTOR_RUN_LAST`), split junction or mate link,
   same strand or not (`joinsSubRows` keeps them out of the straight-line pass).
@@ -109,7 +121,9 @@ between two rows of one stacked molecule is an elbow.
 
 ## Consequences
 
-- A fold-back reads as two arms joined by an elbow, and STK11's III-IV repeat
+- A fold-back reads as two arms joined by an elbow where the fold junction is
+  direct (a fold joined only through other regions, as every der(3) molecule
+  on chr3 is, has no elbow there), and STK11's III-IV repeat
   draws twice, on two rows: the two forward pieces share the top one. Two of
   three tandem duplications sampled are pixel-identical to the one-row picture.
 - In grey reads a fold's two rows read as two unrelated reads. Amended by
@@ -129,7 +143,20 @@ between two rows of one stacked molecule is an elbow.
   under the overlap tint where the two overlap.
 - A three-piece fold set's arms exchange rows when an end piece leaves the
   loaded regions, since the walk that picks the top strand then starts
-  elsewhere (STK11's first piece leaving swaps the other two).
+  elsewhere (STK11's first piece leaving swaps the other two). With folds
+  placed first, such a molecule also changes block, and one that gains or
+  loses its fold on a pan moves past every fold: in the review's probe 30 of
+  30 arm swaps and 40 of 40 gained or lost folds moved six rows or more
+  (0 of 30 and 14 to 18 of 40 before), and over a sliding window on a
+  fold-back pile the mean move per molecule per step went from about 2 rows
+  to about 4.
+- Ordinary reads sit below every fold, so at a locus with many folds (57 at
+  the COLO829 fold-back) they start below the first screen, and a row cap
+  drops ordinary reads before folds. A view with no stacked molecule lays out
+  as before (5,472 random views compared row for row).
+- Folds first costs the eight-region long-read layout about 4 ms in 50
+  (`chainJoin.bench.ts --long`, laptop, 5 to 8%); a view with no folds is
+  within noise.
 - A molecule that goes on to the merge also stacks a fold whose overlap no
   region shows, so cutting a region in two can drop that fold and its second
   row (4 of 3,000 random views in the review's property probe).
@@ -146,4 +173,7 @@ between two rows of one stacked molecule is an elbow.
 | Two lanes inside one row | At real row heights each lane is 3 to 5 px, too thin to read an arm or its arrowhead |
 | A staircase down the whole molecule's walk, its direction from the molecule's first junction, worked out per region (`c392589118`) | A distant piece turned the arms over: `+1000-2000, -1200-1900` stacked `[1,0]`, and with a leading `+100-400` the same two arms stacked `[0,1]`. Per region, a piece in two regions sat on row 2 in one and row 0 in the other |
 | One fixed corner, always along the upper row and turning at the lower foot (`CONNECTOR_ELBOW`, one bit) | It draws the elbow over the read wherever the upper arm lies between the feet: at COLO829 chr3:24,521,000-24,527,000 along the upper arm for about 1.1 kb and at STK11 for about 3.1 kb, where the two-corner rule runs along the empty lower row. At the COLO829 fold-back both draw the same elbow |
+| The forward strand always on the top row (`spike-fold-forward-on-top`, `37dabb7f4b`), the other answer to the alternating colors | Every fold paints light red over blue, and it deletes the walk that picks the top strand (88 lines) and stops arms exchanging rows on a pan. But the arm lengths alternate instead, so arm ends are ragged and elbows turn up or down, and folds stay scattered among ordinary reads. Colin picked the two blocks from captures of both at four loci (2026-11-29) |
+| A thin bar in the overlap color on the seam between a fold's two rows (mocked, not built) | Proposed by a design review to mark the doubled stretch whatever the read color. It is new default ink that IGV does not draw, it is busy at 3 px rows, and with ADR-292 the arms carry strand colors without it. Colin dropped it for now (2026-11-29) |
+| Going back to one row under the yellow bar | Two cold readers ranked it below two rows in strand colors at every fold locus: the bar hides which piece is which and the gap between the arms. In grey reads it did beat two rows, which ADR-292 answers |
 | Rows in genomic order, leftmost start first, each piece on the first row it folds onto nothing in | At the COLO829 fold-back both arms run off the left of the view and their starts are where each read began, so which arm took the top row followed read length and the pile alternated, where the walk keys on the fold junction's two feet, which are the event's |

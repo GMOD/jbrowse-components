@@ -268,7 +268,11 @@ an `onClick` gets nothing, `closeContextMenu` ran first.
   (`foldableChains`, a per-chain-index mask with no strings): a region that
   shows a fold holds both its pieces. The stacked chain reserves
   its two rows as one block over its whole extent
-  (`placeChainBlock`), with no blank row under it; the overlap bar and the
+  (`placeChainBlock`), with no blank row under it. Stacked chains are placed
+  before one-row ones, forward-topped before reverse-topped
+  (`placementGroup`), so a pile of folds read off both strands is two blocks
+  of one color order each; a new key in `compareChainsCanonically` goes after
+  it or the blocks interleave. The overlap bar and the
   overlap kinds are found per row, so a same-strand overlap (a tandem
   duplication) keeps one row and its yellow bar. The chain's hit box
   (`chainFlatbush`) in each region spans the rows of the pieces that region

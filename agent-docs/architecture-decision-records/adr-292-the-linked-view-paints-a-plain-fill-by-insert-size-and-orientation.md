@@ -1,5 +1,5 @@
 ---
-status: Proposed
+status: Accepted
 summary: "In the linked view a read fill no field paints, with no per-base layer drawn, paints by insertSizeAndOrientation by derivation, so a config, spec or tables caller writing unit chain alone gets the menu's colors. The toggle writes no color. Amends ADR-290"
 ---
 
@@ -7,7 +7,8 @@ summary: "In the linked view a read fill no field paints, with no per-base layer
 
 ## Status
 
-Proposed (2026-11-29), a spike for Colin to judge on the capture panel.
+Accepted (2026-11-29): Colin approved it from captures of a config-written
+linked view before and after at three loci, and a probing review ruled ship.
 Amends [ADR-290](adr-290-a-molecule-that-folds-back-over-itself-steps-down-a-row.md),
 whose fold reads as two unrelated reads while the reads are grey.
 
@@ -43,11 +44,17 @@ whose fold reads as two unrelated reads while the reads are grey.
   old toggle carries it, and without the drop it would keep a color nobody
   picked. A field picked in the pileup and carried through the linked view is
   dropped the same way, as it was before.
-- **Color by's Default and Solid color... grey out in the linked view**, with
-  help text naming the toggle, while no per-base layer draws. Both write a
-  fieldless fill, which the linked view paints by insert size, so a click on
-  either changed nothing on screen; the Insert size and orientation radio
-  ticks, being what paints.
+- **Color by's Default and Solid color... grey out in the linked view while
+  insert size and orientation paints**, with help text naming the toggle, and
+  no per-base layer draws. Both write a fieldless fill, which the linked view
+  paints by insert size, so a click on either would change nothing on screen;
+  the Insert size and orientation radio ticks, being what paints. With another
+  field written (`strand`, a tag) they stay live, since Default then does
+  change the picture.
+- **A display whose color schema implies a field of its own keeps what it
+  wrote** (`paintedColorSetting`): the synteny display's plain fill is
+  `strand`, so it has no plain fill for the linked view to repaint, and a
+  constant written there paints as written.
 
 ## Consequences
 

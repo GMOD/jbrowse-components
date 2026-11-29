@@ -283,10 +283,12 @@ describe('volvox pairs across an inversion', () => {
 
 // The linked view paints the plain fill by insert size and orientation
 // (ADR-292), so a config writing `unit: 'chain'` alone paints and reports it.
-// The tables keep reads the view lays out none of in the linked view, and its
-// read key takes the connectors' title there, so this compares the reads the
-// view paints rather than running the parity cases.
-test('a config-written linked view reports the colors and key it paints', async () => {
+// In the linked view the tables also list the mates a connector joins from
+// left of the window, which this helper's view side leaves out, and the view
+// merges read and connector rows that share a color under one key title, so
+// this compares the reads both sides hold rather than running the parity
+// cases.
+test('a config-written linked view reports the colors it paints, as with the color written', async () => {
   const pairs = readsParity({
     adapterConfig: PAIRED_INVERSION.adapterConfig,
     regions: [PAIRED_INVERSION.region],

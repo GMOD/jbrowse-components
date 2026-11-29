@@ -174,6 +174,22 @@ export function unitColorSetting(
 }
 
 /**
+ * `color` as its display paints it: as written where the schema implies a
+ * field of its own (LGVSyntenyColor's `strand`), which leaves no plain fill
+ * for a unit to repaint, else as the unit paints it.
+ */
+export function paintedColorSetting(
+  color: AnyConfigurationModel,
+  unit: AlignmentsUnit,
+  baseLayer: BaseLayer | undefined,
+) {
+  const written = alignmentsColorSettingOf(color)
+  return impliedFieldOf(color) === undefined
+    ? unitColorSetting(written, unit, baseLayer)
+    : written
+}
+
+/**
  * The per-base layer a `pileup.bases` config draws, undefined while it names
  * no field or `show` is false. `filter` is `bases.filter` as `basesFilterOf`
  * reads it.

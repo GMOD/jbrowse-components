@@ -82,9 +82,12 @@ function paintsConstant(model: ColorByModel) {
 }
 
 // The linked view paints a fieldless fill by insert size and orientation
-// (ADR-292), so the rows that write one cannot change what paints there.
+// (ADR-292), so while that is what paints, the rows that write one change
+// nothing.
 function fieldlessFillGate(model: ColorByModel) {
-  return model.unit === 'chain' && model.baseLayer === undefined
+  return model.unit === 'chain' &&
+    model.baseLayer === undefined &&
+    model.colorField === 'insertSizeAndOrientation'
     ? {
         disabled: true,
         disabledHelpText:

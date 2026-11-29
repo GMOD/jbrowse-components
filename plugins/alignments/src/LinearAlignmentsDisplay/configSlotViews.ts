@@ -24,8 +24,8 @@ import {
   alignmentsColorProblems,
   baseLayerOf,
   bodyColorKind,
+  paintedColorSetting,
   readColorFieldOf,
-  unitColorSetting,
 } from '../shared/alignmentsColor.ts'
 import {
   connectionEntries,
@@ -430,12 +430,12 @@ export function configSlotViews(
 
     /**
      * #getter
-     * `encoding.color` as the unit paints it (`unitColorSetting`): the
+     * `encoding.color` as the display paints it (`paintedColorSetting`): the
      * linked view's plain fill paints by `insertSizeAndOrientation`.
      */
     get colorSetting(): AlignmentsColorSetting {
-      return unitColorSetting(
-        alignmentsColorSettingOf(self.configuration.encoding.color),
+      return paintedColorSetting(
+        self.configuration.encoding.color,
         this.unit,
         this.baseLayer,
       )
