@@ -46,6 +46,7 @@ export type {
 } from './types.ts'
 
 export {
+  configReferenceUrl,
   getConfigurationSchemaDefinition,
   // exported for scripts/generateConfigManifest.ts, which needs the
   // preProcessSnapshot off a schema whose pluggable type does not expose one —

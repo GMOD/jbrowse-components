@@ -1,7 +1,7 @@
 import { useDeferredValue, useState } from 'react'
 
 import {
-  getConfigurationSchemaMetadata,
+  configReferenceUrl,
   refusingUndeclaredKeys,
 } from '@jbrowse/core/configuration'
 import {
@@ -20,14 +20,6 @@ import {
 import { observer } from 'mobx-react'
 
 import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
-
-// the schema's page in the config reference, which lists every setting
-function referenceUrl(target: AnyConfigurationModel) {
-  const name = getConfigurationSchemaMetadata(target)?.name
-  return name
-    ? `https://jbrowse.org/jb2/docs/config/${name.toLowerCase()}/`
-    : 'https://jbrowse.org/jb2/docs/config_guide/'
-}
 
 type Snapshot = Record<string, unknown>
 
@@ -134,7 +126,9 @@ const SettingsJsonDialog = observer(function SettingsJsonDialog({
         }
       }}
     >
-      <ExternalLink href={referenceUrl(target)}>Config reference</ExternalLink>
+      <ExternalLink href={configReferenceUrl(target)}>
+        Config reference
+      </ExternalLink>
       <MonospaceTextField
         fullWidth
         value={text}

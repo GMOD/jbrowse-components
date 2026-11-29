@@ -50,3 +50,10 @@ test('an unchanged connectionId can be applied', async () => {
   await screen.findByDisplayValue(/"y"/)
   expect(screen.queryByText(/must stay/)).toBeNull()
 })
+
+test('the reference link opens the schema page', () => {
+  renderDialog()
+  expect(
+    screen.getByRole('link', { name: 'Config reference' }).getAttribute('href'),
+  ).toBe('https://jbrowse.org/jb2/docs/config/testconnection/')
+})

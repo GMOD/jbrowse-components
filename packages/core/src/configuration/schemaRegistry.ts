@@ -58,6 +58,14 @@ export function getConfigurationSchemaMetadata(
   )
 }
 
+/** the schema's page in the config reference, which lists every setting */
+export function configReferenceUrl(conf: AnyConfigurationModel) {
+  const name = getConfigurationSchemaMetadata(conf)?.name
+  return name
+    ? `https://jbrowse.org/jb2/docs/config/${name.toLowerCase()}/`
+    : 'https://jbrowse.org/jb2/docs/config_guide/'
+}
+
 export function isRegisteredConfigurationSchema(type: IAnyType) {
   return schemaRegistry.has(unwrapType(type))
 }

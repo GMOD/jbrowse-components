@@ -2,7 +2,7 @@ import { hasParent, isAlive, types } from '@jbrowse/mobx-state-tree'
 
 import {
   applyConfSettings,
-  getConfigurationSchemaMetadata,
+  configReferenceUrl,
   getConf,
   setConf,
 } from '../../configuration/index.ts'
@@ -443,10 +443,7 @@ function stateModelFactory() {
        * setting it takes.
        */
       get configDocsUrl(): string {
-        const name = getConfigurationSchemaMetadata(configurationOf(self))?.name
-        return name
-          ? `https://jbrowse.org/jb2/docs/config/${name.toLowerCase()}/`
-          : 'https://jbrowse.org/jb2/docs/config_guide/'
+        return configReferenceUrl(configurationOf(self))
       },
       /**
        * #method
