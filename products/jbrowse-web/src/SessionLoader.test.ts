@@ -805,7 +805,7 @@ describe('SessionLoader', () => {
         ])
       })
 
-      it('opens the default session when a link\'s plugins are declined', async () => {
+      it("opens the default session when a link's plugins are declined", async () => {
         const loader = SessionLoader.create({ initialTimestamp: Date.now() })
         await loader.declineTriagedSession(
           { id: 'shared', sessionPlugins: [custom] },
