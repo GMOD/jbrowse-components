@@ -15,9 +15,9 @@ import type { LinearSyntenyDisplayModel } from './model.ts'
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 
 const kept =
-  'ctgA\t16000\t1000\t2000\t+\tctgA\t16000\t3000\t4000\t1000\t1000\t60'
+  'ctgA\t16000\t1000\t2000\t+\tctgB\t16000\t3000\t4000\t1000\t1000\t60'
 const hidden =
-  'ctgA\t16000\t5000\t6000\t-\tctgA\t16000\t8000\t9000\t1000\t1000\t60'
+  'ctgA\t16000\t5000\t6000\t-\tctgB\t16000\t8000\t9000\t1000\t1000\t60'
 
 beforeEach(() => {
   fetchMock.mockResponse(req =>
@@ -29,7 +29,7 @@ beforeEach(() => {
   )
 })
 
-const assembly = (name: string) => ({
+const assembly = (name: string, refName: string) => ({
   name,
   sequence: {
     type: 'ReferenceSequenceTrack',
@@ -38,8 +38,8 @@ const assembly = (name: string) => ({
       type: 'FromConfigSequenceAdapter',
       features: [
         {
-          refName: 'ctgA',
-          uniqueId: `${name}-ctgA`,
+          refName,
+          uniqueId: `${name}-${refName}`,
           start: 0,
           end: 16000,
           seq: 'a'.repeat(16000),
@@ -51,8 +51,8 @@ const assembly = (name: string) => ({
 
 function sessionOver(uri: string) {
   const session = createTestSession()
-  session.addAssemblyConf(assembly('volvox'))
-  session.addAssemblyConf(assembly('volvox2'))
+  session.addAssemblyConf(assembly('volvox', 'ctgA'))
+  session.addAssemblyConf(assembly('volvox2', 'ctgB'))
   session.addSessionTrackConf({
     type: 'SyntenyTrack',
     trackId: 'vol_synteny',
@@ -81,13 +81,25 @@ function indexAtStart(display: LinearSyntenyDisplayModel, start: number) {
   return [...display.featureData!.starts].indexOf(start)
 }
 
-test('a reloaded session hides the same block after the rows are re-sorted', async () => {
-  const before = sessionOver('rows.paf')
-  const view = (await before.launchView('LinearSyntenyView', {
+async function openOver(uri: string) {
+  const view = (await sessionOver(uri).launchView('LinearSyntenyView', {
     views: [{ assembly: 'volvox' }, { assembly: 'volvox2' }],
     tracks: ['vol_synteny'],
   })) as LinearSyntenyViewModel
-  const display = await loadedDisplay(view)
+  return { view, display: await loadedDisplay(view) }
+}
+
+test('hiding the same record twice holds one key', async () => {
+  const { view, display } = await openOver('rows.paf')
+  const idx = indexAtStart(display, 5000)
+  display.hideFeature(getFeatureAtIndex(display.featureData!, idx))
+  display.hideFeature(getFeatureAtIndex(display.featureData!, idx))
+  expect(display.hiddenFeatureKeys).toHaveLength(1)
+  expect(view.hiddenFeatureCount).toBe(1)
+}, 30000)
+
+test('a reloaded session hides the same block after the rows are re-sorted', async () => {
+  const { view, display } = await openOver('rows.paf')
   const idx = indexAtStart(display, 5000)
   const feature = getFeatureAtIndex(display.featureData!, idx)
   display.hideFeature(feature)

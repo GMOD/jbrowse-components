@@ -46,6 +46,19 @@ export function syntenyRecordKey(f: KeyedFeature): SyntenyRecordKey {
   }
 }
 
+function sameSide(a: SyntenyRecordSide, b: SyntenyRecordSide) {
+  return (
+    a.refName === b.refName &&
+    a.start === b.start &&
+    a.end === b.end &&
+    a.name === b.name
+  )
+}
+
+export function sameRecordKey(a: SyntenyRecordKey, b: SyntenyRecordKey) {
+  return a.strand === b.strand && sameSide(a, b) && sameSide(a.mate, b.mate)
+}
+
 function sidesMatch(
   data: SyntenyFeatureLanes,
   here: SyntenyRecordSide,

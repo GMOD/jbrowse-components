@@ -41,7 +41,11 @@ import {
 } from './components/util.ts'
 import { culledRibbonMateData } from './culledRibbonMates.ts'
 import { computeSyntenyColors } from './syntenyColors.ts'
-import { featuresMatchingKeys, syntenyRecordKey } from './syntenyRecordKey.ts'
+import {
+  featuresMatchingKeys,
+  sameRecordKey,
+  syntenyRecordKey,
+} from './syntenyRecordKey.ts'
 
 import type { SyntenyGeometry } from '../LinearSyntenyRPC/buildSyntenyGeometry.ts'
 import type { FetchedOffscreenMates } from '../LinearSyntenyRPC/collectOffscreenMates.ts'
@@ -309,7 +313,10 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
        * #action
        */
       hideFeature(feature: FeatPos) {
-        self.hiddenFeatureKeys.push(syntenyRecordKey(feature))
+        const key = syntenyRecordKey(feature)
+        if (!self.hiddenFeatureKeys.some(k => sameRecordKey(k, key))) {
+          self.hiddenFeatureKeys.push(key)
+        }
         if (self.clickedFeatureUniqueId === feature.id) {
           self.clickedFeatureUniqueId = undefined
         }
