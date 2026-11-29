@@ -86,6 +86,15 @@ export default class GWASAdapter extends BedTabixAdapter {
     return ldOfIndex(at, rowsAtIndex, join)
   }
 
+  // a headerless BED declares no column by the default name
+  protected override async getScoreColumn() {
+    const [column, fields] = await Promise.all([
+      super.getScoreColumn(),
+      this.getAutoSqlFields(),
+    ])
+    return fields.some(f => f.name === column) ? column : 'score'
+  }
+
   protected override featureOf(data: BedFeatureData) {
     const transform = this.scoreTransform
     if (transform && data.score !== undefined) {

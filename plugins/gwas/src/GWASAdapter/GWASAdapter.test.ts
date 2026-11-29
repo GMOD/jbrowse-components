@@ -28,6 +28,8 @@ const volvox =
   require.resolve('../../../../test_data/volvox/volvox.gwas.tsv.gz')
 const underflow =
   require.resolve('../../../../test_data/gwas/underflow_pvalues.tsv.gz')
+const headerless =
+  require.resolve('../../../../test_data/gwas/headerless.bed.gz')
 
 async function scoresOf(file: string, conf: Record<string, unknown>) {
   const adapter = new GWASAdapter(
@@ -78,6 +80,14 @@ test('negLog10 reads a p-value too small for a double off its text, and clamps o
   expect(p3e500).toBeCloseTo(500 - Math.log10(3))
   expect(p0).toBeCloseTo(-Math.log10(Number.MIN_VALUE))
   expect(p5e8).toBeCloseTo(-Math.log10(5e-8))
+})
+
+test('a headerless BED, which declares no column by the default name, plots its score column', async () => {
+  expect(await scoresOf(headerless, {})).toEqual([7.3, 2.5])
+})
+
+test('a named score column the file declares is read over its BED score', async () => {
+  expect((await scoresOf(volvox, {})).slice(0, 2)).toEqual([1.051, 4.033])
 })
 
 describe('an LD join asked for through the fetch options', () => {

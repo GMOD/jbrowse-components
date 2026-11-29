@@ -54,6 +54,8 @@ const GWASAdapterConfigSchema = ConfigurationSchema(
   {
     /**
      * #slot
+     * a file that declares no column by this name, such as a headerless BED,
+     * plots its BED `score` column instead
      */
     scoreColumn: {
       type: 'string',

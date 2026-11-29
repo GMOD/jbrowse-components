@@ -125,6 +125,11 @@ export default class BedTabixAdapter extends BaseFeatureDataAdapter<BedTabixAdap
     )
   }
 
+  // a subclass can choose by the file's columns, which are read by now
+  protected async getScoreColumn() {
+    return readConfObject(this.config, 'scoreColumn')
+  }
+
   // a subclass rewrites a parsed row here, before it is a feature
   protected featureOf(data: FeatureData): Feature {
     return new SimpleFeature(data)
@@ -136,7 +141,6 @@ export default class BedTabixAdapter extends BaseFeatureDataAdapter<BedTabixAdap
       // warms the index under its own status label — getLines would otherwise
       // download it under "Downloading features"
       await this.getMetadata(opts)
-      const scoreColumn = readConfObject(this.config, 'scoreColumn')
       const disableGeneHeuristic = readConfObject(
         this.config,
         'disableGeneHeuristic',
@@ -150,10 +154,12 @@ export default class BedTabixAdapter extends BaseFeatureDataAdapter<BedTabixAdap
         end: number
         offset: number
       }
-      let ready: { names: string[] | undefined; parser: BED } | undefined
+      let ready:
+        | { names: string[] | undefined; parser: BED; scoreColumn: string }
+        | undefined
       const early: Row[] = []
       const emit = (
-        { names, parser }: NonNullable<typeof ready>,
+        { names, parser, scoreColumn }: NonNullable<typeof ready>,
         { splitLine, start, end, offset }: Row,
       ) => {
         observer.next(
@@ -172,14 +178,16 @@ export default class BedTabixAdapter extends BaseFeatureDataAdapter<BedTabixAdap
           ),
         )
       }
-      const loaded = Promise.all([this.getNames(), this.getParser()]).then(
-        ([names, parser]) => {
-          ready = { names, parser }
-          for (const row of early.splice(0)) {
-            emit(ready, row)
-          }
-        },
-      )
+      const loaded = Promise.all([
+        this.getNames(),
+        this.getParser(),
+        this.getScoreColumn(),
+      ]).then(([names, parser, scoreColumn]) => {
+        ready = { names, parser, scoreColumn }
+        for (const row of early.splice(0)) {
+          emit(ready, row)
+        }
+      })
       checkAbortSignal(signal)
       await Promise.all([
         loaded,
