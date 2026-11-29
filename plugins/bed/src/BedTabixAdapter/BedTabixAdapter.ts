@@ -131,7 +131,7 @@ export default class BedTabixAdapter extends BaseFeatureDataAdapter<BedTabixAdap
   }
 
   // a subclass rewrites a parsed row here, before it is a feature
-  protected featureOf(data: FeatureData): Feature {
+  protected featureOf(data: FeatureData, _scoreColumn: string): Feature {
     return new SimpleFeature(data)
   }
 
@@ -175,6 +175,7 @@ export default class BedTabixAdapter extends BaseFeatureDataAdapter<BedTabixAdap
               names,
               disableGeneHeuristic,
             }),
+            scoreColumn,
           ),
         )
       }
