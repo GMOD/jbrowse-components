@@ -27,10 +27,11 @@ export function assemblyNameFromUri(uri: string) {
 
 /**
  * Build an assembly config for a sequence file (indexed FASTA, bgzipped FASTA,
- * or `.2bit`) — the boilerplate you'd otherwise write by hand. In the common
+ * `.2bit`, GenBank or `.chrom.sizes`, whatever the format table reads as a
+ * sequence) — the boilerplate you'd otherwise write by hand. In the common
  * case it is the flat `{ name, uri }` shorthand: jbrowse-core's assembly config
- * picks the concrete adapter type (`IndexedFastaAdapter`/`BgzipFastaAdapter`/
- * `TwoBitAdapter`) from the extension, derives the `.fai`/`.gzi` siblings, and
+ * picks the concrete adapter type (`IndexedFastaAdapter`, `TwoBitAdapter` and
+ * the rest) from the extension, derives the `.fai`/`.gzi` siblings, and
  * fills in the `ReferenceSequenceTrack` at load time, so no adapter-type
  * knowledge lives here. A non-sibling index (`faiUri`/`gziUri`) widens `sequence`
  * to its adapter form, the only shape with a slot for the override.

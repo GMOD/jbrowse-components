@@ -108,8 +108,9 @@ zcat severus_somatic.vcf.gz |
 
 ## Launching breakpoint split view
 
-Click a feature in the circular view, or the triangle dropdown on any table row,
-to open the
+Click a feature in the circular view, or choose **Open in breakpoint split
+view** from the triangle dropdown of a table row whose record names another end
+(a breakend, a symbolic SV, a BEDPE or fusion row), to open the
 [breakpoint split view](/docs/user_guides/sv_visualization#breakpoint-split-view)
 for that variant: two stacked linear genome views, each centered on one
 breakpoint, both showing the callset. Add alignment tracks from the split view's

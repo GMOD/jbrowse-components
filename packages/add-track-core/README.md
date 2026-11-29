@@ -1,14 +1,19 @@
 # @jbrowse/add-track-core
 
-The file-format table the add-track guessers and the CLI both read, and the
-GenBank record and location parsers the GenBank adapters and the text indexer
-share — no framework deps.
+The file-format table the app and the CLI read wherever a file name has to say
+what a file is, and the GenBank record and location parsers the GenBank adapters
+and the text indexer share — no framework deps.
 
 One entry per format: the filename regex that identifies it, the adapter type
 and location field its config uses, and where its index or sidecar files sit.
 `@jbrowse/core`'s `CorePlugin` turns an entry into the config the
 `Core-guessAdapterForLocation` chain returns; `@jbrowse/cli`'s `add-track` turns
-the same entry into a config plus the list of files to copy.
+the same entry into a config plus the list of files to copy. The same table
+picks a sequence file's adapter for `add-assembly`, `makeAssembly` and the
+add-genome pane (`sequenceFormatOf`), the adapter `text-index --file` reads, and
+which index files a selection pairs with which data file (`pairSelection`).
+Core's assembly helpers import the table through the `./formats` subpath, so
+they stay leaves.
 
 The track type to draw each adapter with is not in the table — it is
 `trackTypes.generated.ts`, written from the `#trackType` tag on each adapter's

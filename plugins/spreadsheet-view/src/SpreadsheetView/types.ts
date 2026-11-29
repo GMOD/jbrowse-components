@@ -22,6 +22,7 @@ export interface SpreadsheetViewCommands {
   // search-box text, applied once the file is loaded
   filterText?: string
   // the rearrangement event to open the sheet narrowed to: a value of the
-  // file's `INFO.EVENT`, matched whole
+  // file's `INFO.EVENT`, matched whole. It narrows only an event the event
+  // dropdown offers, one spanning more than one junction
   svEventFilter?: string
 }
