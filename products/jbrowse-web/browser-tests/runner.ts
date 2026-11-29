@@ -127,6 +127,7 @@ const retriedTests: string[] = []
 // Never folded into a pass count, for the same reason retriedTests is not: the
 // whole value of a retry is that it stays visible.
 const gateRetriedPairs: string[] = []
+const setupErrors = new Map<string, string>()
 // Auto-enable remote when a filter is specified — no need to also pass
 // --include-remote when targeting a specific suite by name. --ci-gate overrides
 // that: no push should depend on S3/UCSC being up, and CI_GATE_SUITES listing
@@ -328,10 +329,19 @@ async function runSuites(
       const skip = testSkipReason(test, includeAuth)
       const filteredOut =
         testFilter && !test.name.toLowerCase().includes(testFilter)
+      const setupError = setupErrors.get(suite.name)
       if (skip) {
         console.log(`    ⚡ ${suite.name} > ${test.name} (skipped — ${skip})`)
       } else if (!filteredOut) {
-        queue.push({ suite, test })
+        if (setupError === undefined) {
+          queue.push({ suite, test })
+        } else {
+          const error = `the suite's setup threw: ${setupError}`
+          console.log(`    ✗ FAILED: ${suite.name} > ${test.name}`)
+          console.log(`      Error: ${error}`)
+          failed++
+          failures.push({ suite: suite.name, test: test.name, error })
+        }
       }
     }
   }
@@ -604,7 +614,11 @@ async function main() {
       process.exit(1)
     }
     for (const suite of suites.filter(s => suiteIncluded(s, runAuthTests))) {
-      await suite.setup?.()
+      try {
+        await suite.setup?.()
+      } catch (e) {
+        setupErrors.set(suite.name, e instanceof Error ? e.message : String(e))
+      }
     }
 
     let backends: RenderingBackend[]
