@@ -13,12 +13,12 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
  * `{refName}`, `{start}` and `{end}` are substituted per request, so the
  * endpoint is queried for the visible window rather than the whole genome. The
  * result columns become feature fields, so the query has to select at least
- * `?start`, `?end` and a `?uniqueID`:
+ * `?start`, `?end` and a `?uniqueId`:
  * ```js
  * {
  *   type: 'SPARQLAdapter',
  *   endpoint: { uri: 'https://example.com/sparql' },
- *   queryTemplate: `SELECT ?uniqueID ?start ?end ?strand ?name WHERE {
+ *   queryTemplate: `SELECT ?uniqueId ?start ?end ?strand ?name WHERE {
  *     ?f a :Feature ; :ref "{refName}" ; :start ?start ; :end ?end .
  *     FILTER(?start < {end} && ?end > {start})
  *   }`,
