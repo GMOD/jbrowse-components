@@ -101,10 +101,5 @@ export default function RootConfiguration({
      * this is a collection of 'namespaced' configs e.g. configuration.YourPlugin.slot
      */
     ...pluginManager.pluginConfigurationNamespacedSchemas(),
-    /**
-     * #slotAnnot
-     * this is a collection of 'unnamespaced' configs e.g. configuration.slot
-     */
-    ...pluginManager.pluginConfigurationUnnamespacedSchemas(),
   })
 }

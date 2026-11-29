@@ -37,19 +37,17 @@ rest you implement as needed:
 - **`configure()`** — runs afterwards, typically to set up mobx autoruns over
   application state.
 - **`version`** — what the plugin store shows beside the name.
-- **`uninstall()`** — a hook nothing in JBrowse calls; don't put teardown in it.
 
 The element-specific guides walk through each type:
 
 <!-- doclist:developer_guides category="Plugins" -->
 
-A plugin can also add **configuration slots**, through one of three class
-members that differ only in where they put the slots:
+A plugin can also add **configuration slots**, through one of two class members
+that differ only in where they put the slots:
 
 - `configurationSchema` nests them under the plugin's own `name`, so a slot
   reads as `configuration.MyPlugin.mySlot`. This is the one to reach for, since
   the slots are in a namespace named for the plugin.
-- `configurationSchemaUnnamespaced` merges them into `configuration` directly.
 - `rootConfigurationSchema` is a function of the plugin manager whose result is
   spread into the root config, for a schema that has to be built against what is
   registered.

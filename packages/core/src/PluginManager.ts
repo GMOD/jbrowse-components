@@ -856,19 +856,6 @@ export default class PluginManager {
     return configurationSchemas
   }
 
-  pluginConfigurationUnnamespacedSchemas() {
-    const configurationSchemas: Record<string, unknown> = {}
-    for (const plugin of this.plugins) {
-      if (plugin.configurationSchemaUnnamespaced) {
-        Object.assign(
-          configurationSchemas,
-          plugin.configurationSchemaUnnamespaced,
-        )
-      }
-    }
-    return configurationSchemas
-  }
-
   pluginConfigurationRootSchemas() {
     const configurationSchemas: Record<string, unknown> = {}
     for (const plugin of this.plugins) {
@@ -988,18 +975,6 @@ export default class PluginManager {
     return this.getPlugin(name) !== undefined
   }
 
-  removePlugin(pluginName: string) {
-    const plugin = this.getPlugin(pluginName)
-    if (!plugin) {
-      throw new Error(`Plugin '${pluginName}' not found`)
-    }
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-    plugin.uninstall?.(this)
-    this.plugins = this.plugins.filter(p => p.name !== pluginName)
-    delete this.pluginMetadata[pluginName]
-    return this
-  }
-
   createPluggableElements() {
     // run the creation callbacks for each element type in order.
     // see elementCreationSchedule above for the creation order
@@ -1113,33 +1088,31 @@ export default class PluginManager {
   }
 
   getViewElements() {
-    return this.getElementTypesInGroup('view') as ViewType[]
+    return this.viewTypes.all()
   }
 
   getTrackElements() {
-    return this.getElementTypesInGroup('track') as TrackType[]
+    return this.trackTypes.all()
   }
 
   getConnectionElements() {
-    return this.getElementTypesInGroup('connection') as ConnectionType[]
+    return this.connectionTypes.all()
   }
 
   getAddTrackWorkflowElements() {
-    return this.getElementTypesInGroup(
-      'add track workflow',
-    ) as AddTrackWorkflowType[]
+    return this.addTrackWidgets.all()
   }
 
   getRpcElements() {
-    return this.getElementTypesInGroup('rpc method') as RpcMethodType[]
+    return this.rpcMethods.all()
   }
 
   getDisplayElements() {
-    return this.getElementTypesInGroup('display') as DisplayType[]
+    return this.displayTypes.all()
   }
 
   getAdapterElements() {
-    return this.getElementTypesInGroup('adapter') as AdapterType[]
+    return this.adapterTypes.all()
   }
 
   /**
@@ -1454,8 +1427,7 @@ export default class PluginManager {
     // specify this track type
     const callback = () => {
       const track = cb(this)
-      const displays = this.getElementTypesInGroup('display') as DisplayType[]
-      for (const display of displays) {
+      for (const display of this.displayTypes.all()) {
         // track may have already added the displayType in its cb
         if (
           [display.trackType].flat().includes(track.name) &&
@@ -1476,8 +1448,7 @@ export default class PluginManager {
   addViewType(cb: (pluginManager: PluginManager) => ViewType) {
     const callback = () => {
       const newView = cb(this)
-      const displays = this.getElementTypesInGroup('display') as DisplayType[]
-      for (const display of displays) {
+      for (const display of this.displayTypes.all()) {
         // view may have already added the displayType in its callback
         // see ViewType for description of extendedName
         if (
