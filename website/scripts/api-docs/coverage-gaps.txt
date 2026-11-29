@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1234)
+# model members with no description (1233)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -850,7 +850,6 @@ LinearSyntenyDisplay.closeContextMenu
 LinearSyntenyDisplay.contextMenuAnchor
 LinearSyntenyDisplay.featureData
 LinearSyntenyDisplay.height
-LinearSyntenyDisplay.hiddenFeatureIds
 LinearSyntenyDisplay.hiddenFeatureIdx
 LinearSyntenyDisplay.hideFeature
 LinearSyntenyDisplay.numFeats

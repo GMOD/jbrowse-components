@@ -1,6 +1,6 @@
 ---
 name: ui-state-holds-keys-not-indices
-description: UI state that outlives a data commit (a click, a pin, a per-row incumbent) holds a semantic key that re-resolves against the rebuilt data, never an index into arrays a refetch replaces, and what a session saves names a record by what it states, never by the adapter's feature id. Read before storing anything the pointer produced.
+description: UI state outliving a data commit (a click, a pin, a row incumbent) holds a semantic key that re-resolves against new data, not an array index; a saved session names a record by what it states, not its feature id. Read before storing a pick.
 ---
 
 # UI state holds keys, not indices

@@ -50,7 +50,7 @@ Each section ends with the members a composed model contributes, linked to the p
 | --- | --- |
 | <span id="property-type">**type**</span><br><code>"LinearSyntenyDisplay"</code> | Always `"LinearSyntenyDisplay"`, the name a snapshot selects this model by. |
 | <span id="property-configuration">**configuration**</span><br><code><a href="../../config/linearsyntenydisplay">LinearSyntenyDisplayConfig</a></code> | The config node this model reads its settings from, through `getConf`. Its slots are documented on its [config schema page](../../config/linearsyntenydisplay). |
-| <span id="property-hiddenfeatureids">**hiddenFeatureIds**</span><br><code>string[]</code> · default <code>[]</code> |  |
+| <span id="property-hiddenfeaturekeys">**hiddenFeatureKeys**</span><br><code>SyntenyRecordKey[]</code> · default <code>[]</code> | The records "Hide this feature" took out, each named by what it states (`SyntenyRecordKey`) rather than by the adapter's feature id. Every rendered piece of a matching record is hidden, so unnamed records sharing both loci and a strand hide together. |
 
 <details class="inherited-members" data-pagefind-ignore>
 <summary>1 inherited property from one model</summary>
@@ -169,7 +169,7 @@ From [BaseDisplay](../basedisplay): <span id="method-renderingprops">[`rendering
 | Member | Description |
 | --- | --- |
 | <span id="action-setrpcdata">**setRpcData**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(featureData, instanceData, regionSignature) =&gt; void</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(featureData: SyntenyFeatureData &#124; undefined, instanceData: SyntenyGeometry &#124; undefined, regionSignature: string) =&gt; void</code></pre></dialog></span> | Set both feature and instance data in one MST action so downstream autoruns (upload, render) fire once per RPC completion, not twice.<br><br>The hover index and the context menu both describe the fetch being replaced and are dropped. The clicked feature is not: it is a name, and `clickedFeatureId` re-resolves it against whatever landed. |
-| <span id="action-hidefeature">**hideFeature**</span><br><code>(featureId: string) =&gt; void</code> |  |
+| <span id="action-hidefeature">**hideFeature**</span><br><code>(feature: FeatPos) =&gt; void</code> |  |
 | <span id="action-showallhidden">**showAllHidden**</span><br><code>() =&gt; void</code> |  |
 | <span id="action-sethoveredinstanceidx">**setHoveredInstanceIdx**</span><br><code>(idx: number, within?: SyntenyPickWithin) =&gt; void</code> | Point the hover at one GPU instance, or -1 for none. The level's `setHoveredFeature` calls this, from a pick hit. |
 | <span id="action-setclickedinstance">**setClickedInstance**</span><br><code>(idx: number) =&gt; void</code> | Point the click at one GPU instance, or -1 for none. Stores the feature behind it, not the index. |
