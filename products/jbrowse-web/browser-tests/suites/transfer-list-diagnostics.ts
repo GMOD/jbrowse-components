@@ -19,10 +19,10 @@
 //   ArrayBuffer at index 2 is a duplicate of an earlier ArrayBuffer.
 //   Value at index 0 does not have a transferable type.
 //
-// It runs on `pnpm test:browser` and NOT in CI: the only browser job on push is
-// the cross-backend snapshot gate, whose CI_GATE_SUITES list is a rendering
-// oracle plus 'Runtime Plugin', a contract of our own code that has no other
-// browser run. This suite renders nothing and pins Chrome's wording, which
+// It runs on `pnpm test:browser` and NOT in CI: CI's only run of jbrowse-web's
+// browser suites is the cross-backend snapshot gate, whose CI_GATE_SUITES list
+// is a rendering oracle plus 'Runtime Plugin', a contract of our own code that
+// has no other browser run. This suite renders nothing and pins Chrome's wording, which
 // moves only with Chrome — a check to run when the annotation stops being
 // useful, or after a Chrome bump.
 import { PORT } from '../helpers.ts'

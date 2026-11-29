@@ -56,12 +56,14 @@ async function publishedKeysOnceReady(page: Page, config: string) {
 async function workersPublishedKeys(page: Page) {
   const perWorker = await Promise.all(
     page.workers().map(worker =>
-      worker.evaluate(() => {
-        const libs: unknown = Reflect.get(globalThis, 'JBrowseExports')
-        return typeof libs === 'object' && libs !== null
-          ? Object.keys(libs)
-          : undefined
-      }),
+      worker
+        .evaluate(() => {
+          const libs: unknown = Reflect.get(globalThis, 'JBrowseExports')
+          return typeof libs === 'object' && libs !== null
+            ? Object.keys(libs)
+            : undefined
+        })
+        .catch(() => undefined),
     ),
   )
   return perWorker.flatMap(keys => (keys ? [new Set(keys)] : []))

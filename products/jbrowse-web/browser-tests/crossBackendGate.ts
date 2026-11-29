@@ -141,8 +141,8 @@ function isExcluded(name: string) {
 // Local data only, and `--ci-gate` also forces remote off, so a push never
 // depends on someone else's uptime. Adding a suite is a measurement: show it
 // clean across consecutive `--drift-report` runs first. 'Runtime Plugin' is here
-// because this job is CI's only browser run; it captures nothing, so it adds no
-// pairs to the comparison.
+// because this job is CI's only run of jbrowse-web's browser suites; it captures
+// nothing, so it adds no pairs to the comparison.
 export const CI_GATE_SUITES = [
   'Additional Track Types',
   'Alignments Color Schemes',
