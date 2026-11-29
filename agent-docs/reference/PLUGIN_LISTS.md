@@ -68,8 +68,9 @@ given only the marker's key. Four rules, each a Desktop bug first, live inside i
 sessionStorage.** The mirror matters only for a later hard refresh. Misreading this put
 the reload request inside the mirror's `try`, so an exceeded quota also ate the reload.
 `rootModel/pluginReloadDespiteQuota.test.ts` pins it. A switch toggle does not reload,
-nor does removing a permanent entry no loaded plugin came from; under safe mode a
-rebuild would skip the list anyway.
+nor does removing a permanent or session entry no loaded plugin came from, which is
+what the Installed list's rows for entries that did not load offer; under safe mode
+a rebuild would skip the permanent list anyway.
 
 **That snapshot's `sessionPlugins` go through the trust gate again**, except an entry at
 a url the replaced app loaded (`previouslyLoadedPlugins`). Being in the live session is

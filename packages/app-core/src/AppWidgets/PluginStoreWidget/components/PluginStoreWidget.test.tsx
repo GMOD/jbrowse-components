@@ -335,6 +335,26 @@ test('taking out a kept plugin that loaded rebuilds the app', async () => {
   localStorage.clear()
 })
 
+test('a session plugin that did not load is a row, and taking it out does not rebuild the app', async () => {
+  const user = userEvent.setup()
+  const { model, session, reloadPluginManagerMock } = setup({
+    sessionPlugins: [{ name: 'Broken', url: 'https://example.com/broken.js' }],
+  })
+  const { findByTestId, findByText } = render(
+    <ThemeProvider theme={createJBrowseTheme()}>
+      <DialogQueue session={session} />
+      <PluginStoreWidget model={model} />
+    </ThemeProvider>,
+  )
+  await findByText('Listed in this session, did not load')
+  await user.click(await findByTestId('removeSessionPlugin-Broken'))
+  await waitFor(() => {
+    expect(getSnapshot(session.sessionPlugins)).toEqual([])
+  })
+  await new Promise(resolve => setTimeout(resolve, 600))
+  expect(reloadPluginManagerMock).not.toHaveBeenCalled()
+})
+
 test('taking out a session plugin that loaded rebuilds the app', () => {
   const definition = { name: 'MsaView', url: 'https://example.com/msaview.js' }
   class MsaViewPlugin extends Plugin {

@@ -1,4 +1,5 @@
 import {
+  dropVendoredPlugins,
   holdsPlugin,
   isPluginUrl,
   samePlugin,
@@ -165,6 +166,22 @@ export function unloadedPermanentPlugins(session: AbstractSessionModel) {
         entry => !isLoadedFrom(session, 'permanent', entry),
       )
     : []
+}
+
+/**
+ * The session's entries that did not load: no loaded plugin came from one, and
+ * none is the same plugin as one loaded from another list, which is a copy the
+ * loader dropped rather than a failure. Vendored names are left out too, since
+ * the loader drops those on purpose and core provides the plugin.
+ */
+export function unloadedSessionPlugins(session: AbstractSessionModel) {
+  if (isSessionWithSessionPlugins(session)) {
+    const loaded = loadedDefinitions(session)
+    return dropVendoredPlugins(session.sessionPlugins).filter(
+      entry => !loaded.some(d => samePlugin(entry, d)),
+    )
+  }
+  return []
 }
 
 /**

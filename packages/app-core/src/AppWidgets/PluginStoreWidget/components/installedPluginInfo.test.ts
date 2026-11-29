@@ -7,6 +7,7 @@ import {
   installedPluginInfo,
   uninstallPlugin,
   unloadedPermanentPlugins,
+  unloadedSessionPlugins,
 } from './util.ts'
 
 import type { JBrowsePlugin } from '@jbrowse/core/util/types'
@@ -174,4 +175,69 @@ test("a config's plugin that a non-admin's session also lists has no home this u
   })
 
   expect(installedPluginInfo(plugin, session, undefined).home).toBeUndefined()
+})
+
+test('a session entry nothing loaded from is listed as not loaded', () => {
+  const broken = { name: 'Broken', url: 'https://example.com/broken.js' }
+  const session = createTestSession({
+    sessionSnapshot: { sessionPlugins: [broken] },
+  })
+
+  expect(unloadedSessionPlugins(session)).toEqual([broken])
+})
+
+test('a session entry a loaded session plugin came from is not listed', () => {
+  const definition = { name: 'Foo', url: fooUrl('1.0.0') }
+  const session = createTestSession({
+    sessionSnapshot: { sessionPlugins: [definition] },
+    runtimePlugins: [
+      { plugin: new FooRuntimePlugin(), definition, home: 'session' },
+    ],
+  })
+
+  expect(unloadedSessionPlugins(session)).toEqual([])
+})
+
+test('a session entry a loaded config plugin shadowed is not listed', () => {
+  const definition = { name: 'Foo', url: fooUrl('2.0.0') }
+  const session = createTestSession({
+    jbrowseConfig: { plugins: [definition] },
+    sessionSnapshot: {
+      sessionPlugins: [{ name: 'Foo', url: fooUrl('1.0.0') }],
+    },
+    runtimePlugins: [
+      { plugin: new FooRuntimePlugin(), definition, home: 'config' },
+    ],
+  })
+
+  expect(unloadedSessionPlugins(session)).toEqual([])
+})
+
+test('a session entry a loaded kept plugin shadowed is not listed', () => {
+  localStorage.clear()
+  const definition = { name: 'Foo', url: fooUrl('2.0.0') }
+  const session = createTestSession({
+    sessionSnapshot: {
+      sessionPlugins: [{ name: 'Foo', url: fooUrl('1.0.0') }],
+    },
+    runtimePlugins: [
+      { plugin: new FooRuntimePlugin(), definition, home: 'permanent' },
+    ],
+  })
+  // @ts-expect-error
+  getRoot(session).setReloadPluginManagerCallback(() => {})
+  session.addPermanentPlugin(definition)
+
+  expect(unloadedSessionPlugins(session)).toEqual([])
+  localStorage.clear()
+})
+
+test('a session entry naming a vendored plugin is not listed', () => {
+  const session = createTestSession({
+    sessionSnapshot: {
+      sessionPlugins: [{ name: 'GWAS', url: 'https://example.com/gwas.js' }],
+    },
+  })
+
+  expect(unloadedSessionPlugins(session)).toEqual([])
 })
