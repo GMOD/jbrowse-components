@@ -147,35 +147,6 @@ function linearGenomeViewOf(view?: {
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/sv-core/src/util.ts)
 
-### makeFeaturePair
-
-A paired record's two ends, read from whichever of the two things a producer
-states the far one with: the `mate` field a paired adapter fills in, or a VCF
-`ALT` this parses. `paired` is false for a record that names no other end, and
-`k2` is then a placeholder no view resolves.
-
-One resolver where there were three — the arc display's endpoint pair,
-`svMateLocus`'s far end for a chain walk, and `pairedEndsLocString`'s two
-windows for the row menu. Each spelled the 1-based-to-interbase shift itself
-(`parseSvAlt` reports VCF's 1-based position while `mate.start` is already
-0-based) and two of them read `ALT` ahead of `mate` while the third read `mate`
-first.
-
-```ts
-import { makeFeaturePair } from '@jbrowse/sv-core'
-
-function makeFeaturePair(
-  feature: Feature,
-  alt?: string,
-): {
-  k1: { refName: string; start: number; end: number; mateDirection: number }
-  k2: FeatureEnd
-  paired: boolean
-}
-```
-
-[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/sv-core/src/util.ts)
-
 ### navToLoc
 
 Navigate a feature widget's view to `locString`. A view that cannot navigate to
@@ -249,7 +220,8 @@ function splitRegionAtPosition<
 ### svMateLocus
 
 Where a record's other end is, in the feature's own refName namespace and
-0-based like every other coordinate on a feature.
+0-based like every other coordinate on a feature: the junction `junctionEnds`
+puts there, so a chord lands where the split view opens.
 
 `undefined` when the record names no other end, which is most of a VCF: a plain
 SNV, or an indel, which is a single span.

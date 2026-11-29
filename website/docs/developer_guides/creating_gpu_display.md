@@ -351,7 +351,7 @@ union of all three, plus the three strings the text modules hold:
 | `WORKGROUP_SIZE_Y` | the compute workgroup height, for a kernel dispatched over a 2D grid |
 | `UNIFORMS_SIZE_BYTES` | size of the uniform block; `slangPass` puts it on the descriptor |
 | `UNIFORM_OFFSET_F32 / _U32 / _I32` | per-field indices into the uniform scratch buffer, one map per view |
-| `UNIFORM_SLOT_ARRAYS` | element counts for array-valued uniform slots |
+| `UNIFORM_SLOT_ARRAYS` | the word offset of each element of an array-valued uniform slot, which std140 strides 16 bytes apart |
 | `Uniforms` | the uniform block as a TS interface, one field per shader uniform; `writeUniforms` takes it |
 | `writeUniforms` | typed whole-block writer; the alternative to poking offsets |
 | `VERTEX_ATTRIBUTES` | the vertex input layout, used by both HALs — WebGPU builds its GPUVertexBufferLayout from it, WebGL2 its VAO pointers |

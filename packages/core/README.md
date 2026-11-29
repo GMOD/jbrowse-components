@@ -1978,9 +1978,10 @@ them. `undefined` for a record naming no other end. A VCF record is read through
 A VCF end's junction is its position. A paired adapter's end is a block, and the
 junction is the block's edge on the side the end keeps: stated by
 `mateDirection` where the adapter knows it, read off the strands where the
-record states one for each end as BEDPE does, and with neither the two blocks
-face each other. A PAF row's strand is the query's orientation and states none
-for the target, so it names no side.
+record states one for each end as BEDPE does, and with neither two blocks on one
+contig face each other, while a block on another contig than its mate's joins at
+its start. A PAF row's strand is the query's orientation and states none for the
+target, so it names no side.
 
 ```ts
 import { junctionEnds } from '@jbrowse/core/util/svAlt'

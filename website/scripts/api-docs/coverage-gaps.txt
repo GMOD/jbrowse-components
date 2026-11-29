@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1235)
+# model members with no description (1234)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -252,7 +252,6 @@ BaseViewModel.width
 BaseWebSessionModel.addAssemblyConf
 BaseWebSessionModel.addSessionPlugin
 BaseWebSessionModel.pendingFileHandleIds
-BaseWebSessionModel.removeSessionPlugin
 BaseWebSessionModel.root
 BaseWebSessionModel.sessionPlugins
 BaseWebSessionModel.setPendingFileHandleIds

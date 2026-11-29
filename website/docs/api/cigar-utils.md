@@ -162,6 +162,19 @@ function getLengthOnRef(cigar: string): number
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/cigar-utils/src/mismatchParser.ts)
 
+## getMismatches
+
+Lists the clips, X bases, insertions, deletions and skips a CIGAR states,
+in CIGAR order: positions only, since a CIGAR carries no bases.
+
+```ts
+import { getMismatches } from '@jbrowse/cigar-utils'
+
+function getMismatches(cigar?: string): Mismatch[]
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/cigar-utils/src/mismatchParser.ts)
+
 ## getNextRefPos
 
 Maps read-sequence positions to reference-sequence positions via the CIGAR,

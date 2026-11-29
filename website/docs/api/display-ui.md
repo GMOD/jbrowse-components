@@ -259,18 +259,12 @@ at multi-region scale. `TrackOverlaySlot` is the other end.
 The overlay node takes no pointer events, so anything of yours the user
 hovers or clicks needs `pointer-events: auto` on its positioned box.
 
-With no slot above it this renders the children in place (`fallbackInline`,
-the default), which preserves chrome that is still meaningful unescaped. Pass
-`fallbackInline={false}` for chrome that only makes sense above the masks and
-draws itself some other way elsewhere.
+With no slot above it this renders the children in place.
 
 ```ts
 import { TrackOverlayPortal } from '@jbrowse/display-ui'
 
-function TrackOverlayPortal(opts: {
-  children: ReactNode
-  fallbackInline?: boolean
-}): ReactNode
+function TrackOverlayPortal(opts: { children: ReactNode }): ReactNode
 ```
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/display-ui/src/trackOverlay/TrackOverlayPortal.tsx)
@@ -367,7 +361,7 @@ function useTooltip(
 ## useTrackControlMenu
 
 The behaviour behind a bottom-right track control's menu, as prop getters to
-spread — dismissal (Escape, an outside press, an ancestor scrolling), the
+spread — dismissal (Escape, Tab, an outside press, an ancestor scrolling), the
 keyboard (arrows, Home/End), focus, and the anchoring that clears both the
 display's `contain: strict` box and the window edge.
 
