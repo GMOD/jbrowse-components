@@ -166,6 +166,13 @@ every import above resolves to the host's copy at runtime. A plugin rebuilt
 against a newer `@jbrowse/core` externalizes whatever that version's list names,
 and needs a host at least that new.
 
+A plugin built with esbuild's global externals from a package whose
+`package.json` says `"type": "module"` gets esbuild's Node-mode interop, so a
+default import of a served module that also has named exports, such as
+`@jbrowse/core/pluggableElementTypes/RpcMethodType`, receives the module object
+instead of its default; leave `type` out of the plugin's `package.json`, as the
+templates do, or import a named export where the module has one.
+
 ### Checking imports against the host
 
 `@jbrowse/core/ReExports/hostShim` is an esbuild plugin that does the
