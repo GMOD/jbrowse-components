@@ -603,6 +603,9 @@ async function main() {
     if (ciGate && !checkCiGateSuites(suites)) {
       process.exit(1)
     }
+    for (const suite of suites.filter(s => suiteIncluded(s, runAuthTests))) {
+      await suite.setup?.()
+    }
 
     let backends: RenderingBackend[]
     if (backendValue === 'all') {

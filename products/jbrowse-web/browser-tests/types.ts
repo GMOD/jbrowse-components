@@ -10,6 +10,8 @@ export interface TestCase {
 export interface TestSuite {
   name: string
   tests: TestCase[]
+  // run once, before any backend renders, when the suite is selected
+  setup?: () => Promise<void>
   requiresAuth?: boolean
   requiresRemote?: boolean
 }

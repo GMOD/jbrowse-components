@@ -1,0 +1,114 @@
+{
+  "assemblies": [
+    {
+      "name": "volvox",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "volvox_refseq",
+        "adapter": {
+          "type": "TwoBitAdapter",
+          "twoBitLocation": {
+            "uri": "../volvox/volvox.2bit"
+          }
+        }
+      }
+    }
+  ],
+  "plugins": [
+    {
+      "name": "ScoreExample",
+      "esmLoc": {
+        "uri": "build/score-example.esm.js"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "type": "FeatureTrack",
+      "trackId": "volvox_scores",
+      "name": "Scored features",
+      "assemblyNames": ["volvox"],
+      "adapter": {
+        "type": "FromConfigAdapter",
+        "features": [
+          {
+            "uniqueId": "feat0",
+            "refName": "ctgA",
+            "start": 0,
+            "end": 80,
+            "score": 1
+          },
+          {
+            "uniqueId": "feat1",
+            "refName": "ctgA",
+            "start": 100,
+            "end": 180,
+            "score": 2
+          },
+          {
+            "uniqueId": "feat2",
+            "refName": "ctgA",
+            "start": 200,
+            "end": 280,
+            "score": 3
+          },
+          {
+            "uniqueId": "feat3",
+            "refName": "ctgA",
+            "start": 300,
+            "end": 380,
+            "score": 4
+          },
+          {
+            "uniqueId": "feat4",
+            "refName": "ctgA",
+            "start": 400,
+            "end": 480,
+            "score": 5
+          },
+          {
+            "uniqueId": "feat5",
+            "refName": "ctgA",
+            "start": 500,
+            "end": 580,
+            "score": 6
+          },
+          {
+            "uniqueId": "feat6",
+            "refName": "ctgA",
+            "start": 600,
+            "end": 680,
+            "score": 7
+          },
+          {
+            "uniqueId": "feat7",
+            "refName": "ctgA",
+            "start": 700,
+            "end": 780,
+            "score": 8
+          },
+          {
+            "uniqueId": "feat8",
+            "refName": "ctgA",
+            "start": 800,
+            "end": 880,
+            "score": 9
+          },
+          {
+            "uniqueId": "feat9",
+            "refName": "ctgA",
+            "start": 900,
+            "end": 980,
+            "score": 10
+          }
+        ]
+      },
+      "displays": [
+        {
+          "type": "LinearScoreDisplay",
+          "displayId": "volvox_scores-LinearScoreDisplay"
+        }
+      ]
+    }
+  ]
+}
