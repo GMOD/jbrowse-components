@@ -42,7 +42,10 @@ function overprintingPairs(labels: readonly PlacedJunctionCount[]) {
       .filter(
         b =>
           Math.abs(a.y - b.y) < JUNCTION_LABEL_FONT_SIZE &&
-          Math.abs(a.x - b.x) < (width(a.count) + width(b.count)) / 2,
+          Math.abs(a.x - b.x) <
+            (width(a.count) + width(b.count)) / 2 +
+              JUNCTION_LABEL_GAP_PX -
+              1e-9,
       )
       .map(b => [a.key, b.key]),
   )
@@ -130,6 +133,23 @@ test('"1234" anchored at x 2 stays on the canvas, its neighbour pushed clear', (
   expect(overprintingPairs(placed)).toEqual([])
 })
 
+test('two counts 1px apart are set the gap apart, both marked', () => {
+  const placed = lay([
+    label('a', 100, 33),
+    label('b', 100 + (width(33) + width(54)) / 2 + 1, 54, { color: GREEN }),
+  ])
+  expect(placed).toEqual([
+    { key: 'a', x: 100, y: 40, count: 33, mark: BLUE },
+    {
+      key: 'b',
+      x: 100 + (width(33) + width(54)) / 2 + JUNCTION_LABEL_GAP_PX,
+      y: 40,
+      count: 54,
+      mark: GREEN,
+    },
+  ])
+})
+
 test('two counts 13px apart vertically are left alone', () => {
   const anchors = [
     label('upper', 700, 33, { color: GREEN, y: 20 }),
@@ -138,17 +158,17 @@ test('two counts 13px apart vertically are left alone', () => {
   expect(lay(anchors)).toEqual(unmoved(anchors))
 })
 
-test('a count that overprints nothing, 4px clear of a pushed count, stands at its anchor unmarked; the pushed pair is marked in its arcs colors', () => {
+test('a count that overprints nothing, 5px clear of a pushed count, stands at its anchor unmarked; the pushed pair is marked in its arcs colors', () => {
   expect(
     lay([
       label('g', 500, 54, { color: GREEN }),
       label('b', 501, 33, { y: 46 }),
-      label('lone', 503, 7, { color: ORANGE, y: 54 }),
+      label('lone', 502, 7, { color: ORANGE, y: 54 }),
     ]),
   ).toEqual([
     { key: 'g', x: 500, y: 40, count: 54, mark: GREEN },
     { key: 'b', x: 514.484375, y: 46, count: 33, mark: BLUE },
-    { key: 'lone', x: 503, y: 54, count: 7 },
+    { key: 'lone', x: 502, y: 54, count: 7 },
   ])
 })
 

@@ -114,11 +114,16 @@ function pack(labels: Label[], side: 1 | -1, span: Span, pairs: Label[][]) {
     label.x = side * Math.max(side * label.x, side * edge + label.width / 2)
     const blockers = set
       .filter(
-        q => levelsMeet(q, label) && lead(q) > side * label.x - label.width / 2,
+        q =>
+          levelsMeet(q, label) &&
+          lead(q) + JUNCTION_LABEL_GAP_PX > side * label.x - label.width / 2,
       )
       .sort((p, q) => lead(p) - lead(q))
     for (const q of blockers) {
-      if (Math.abs(q.x - label.x) < (q.width + label.width) / 2) {
+      if (
+        Math.abs(q.x - label.x) <
+        (q.width + label.width) / 2 + JUNCTION_LABEL_GAP_PX
+      ) {
         label.x =
           q.x + side * ((q.width + label.width) / 2 + JUNCTION_LABEL_GAP_PX)
         pairs.push([q, label])
