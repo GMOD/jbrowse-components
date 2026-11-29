@@ -5,7 +5,6 @@ export {
   hiddenSegmentsNote,
   throughHiddenLines,
 } from './hiddenSegments.ts'
-export { default as BreakpointSplitViewChoiceDialog } from './BreakpointSplitViewChoiceDialog.tsx'
 export { launchBreakpointSplitView } from './launchBreakpointSplitView.ts'
 export {
   SV_SYMBOLIC_ALLELES,

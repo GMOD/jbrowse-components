@@ -1,5 +1,6 @@
-import { parseBreakend } from '@gmod/vcf'
 import { variantCall } from '@jbrowse/alignments-core/variantSortColumn'
+import SimpleFeature from '@jbrowse/core/util/simpleFeature'
+import { parseSvAlt } from '@jbrowse/core/util/svAlt'
 
 import { SMALL_VARIANT_BP } from './batch.ts'
 
@@ -8,9 +9,6 @@ import type {
   VariantCall,
   VariantSortColumn,
 } from '@jbrowse/alignments-core/variantSortColumn'
-
-// parseBreakend comes from `@gmod/vcf`, not sv-core, whose entry point loads
-// the UI toolkit.
 
 const CONTIG_ID = /^##contig=<.*ID=([^,>]+)/
 
@@ -75,24 +73,16 @@ function dedupe(records: VcfRecord[], tolerance: number) {
   return kept
 }
 
-function safeParseBreakend(alt: string) {
-  try {
-    return parseBreakend(alt)
-  } catch {
-    return undefined
-  }
-}
-
-function breakendMate(alt: string): Endpoint | undefined {
-  const mateLoc = safeParseBreakend(alt)?.MatePosition
-  // `<DEL>:1` is parseBreakend's placeholder for a symbolic mate
-  if (!mateLoc || mateLoc.startsWith('<')) {
-    return undefined
-  }
-  const idx = mateLoc.lastIndexOf(':')
-  const ref = mateLoc.slice(0, idx)
-  const p = Number(mateLoc.slice(idx + 1))
-  return ref && Number.isFinite(p) ? [ref, p] : undefined
+function breakendMate(
+  refName: string,
+  pos: number,
+  alt: string,
+): Endpoint | undefined {
+  const mate = parseSvAlt(
+    new SimpleFeature({ uniqueId: 'bnd', refName, start: pos - 1, end: pos }),
+    alt,
+  )
+  return mate && [mate.mateRefName, mate.matePos]
 }
 
 function symbolicCall(
@@ -191,7 +181,7 @@ export function parseVcfJunctions(
     const mate: Endpoint | undefined =
       svtype === 'BND'
         ? alt
-          ? breakendMate(alt)
+          ? breakendMate(chrom, pos, alt)
           : undefined
         : end !== undefined && /^\d+$/.test(end)
           ? [infoField(info, 'CHR2') ?? chrom, Number(end)]
