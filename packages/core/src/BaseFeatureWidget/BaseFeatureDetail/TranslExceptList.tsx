@@ -5,8 +5,8 @@ import { makeStyles } from '../../util/tss-react/index.ts'
 import { getStrandStr } from '../util.ts'
 import ShowInViewLink from './ShowInViewLink.tsx'
 
+import type { TranslExceptSite } from '../../util/geneticCodes.ts'
 import type { LocateSpan } from '../types.tsx'
-import type { TranslExcept } from './translExcept.ts'
 
 const useStyles = makeStyles()(theme => ({
   list: {
@@ -18,7 +18,7 @@ const useStyles = makeStyles()(theme => ({
   },
 }))
 
-function spanText({ ranges }: TranslExcept) {
+function spanText({ ranges }: TranslExceptSite) {
   return ranges
     .map(({ start, end }) =>
       start === end ? toLocale(start) : `${toLocale(start)}-${toLocale(end)}`,
@@ -31,7 +31,7 @@ const TranslExceptList = observer(function TranslExceptList({
   exceptions,
   locate,
 }: {
-  exceptions: TranslExcept[]
+  exceptions: TranslExceptSite[]
   locate?: LocateSpan
 }) {
   const { classes } = useStyles()

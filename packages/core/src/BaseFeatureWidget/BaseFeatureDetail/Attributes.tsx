@@ -2,6 +2,7 @@ import { Suspense, lazy } from 'react'
 
 import { observer } from 'mobx-react'
 
+import { parseTranslExceptSites } from '../../util/geneticCodes.ts'
 import {
   isLocalPathLocation,
   isObject,
@@ -12,7 +13,6 @@ import ArrayValue, { isObjectArray, objectArrayPrefix } from './ArrayValue.tsx'
 import SimpleField from './SimpleField.tsx'
 import TranslExceptList from './TranslExceptList.tsx'
 import UriField from './UriField.tsx'
-import { parseTranslExcept } from './translExcept.ts'
 import { accessNested } from './util.ts'
 
 import type {
@@ -60,7 +60,7 @@ function unwrapLoneObject(value: unknown) {
 // switch on this, so none of them can disagree about what a value is.
 function classify(key: string, raw: unknown) {
   const exceptions =
-    key === 'transl_except' ? parseTranslExcept(raw) : undefined
+    key === 'transl_except' ? parseTranslExceptSites(raw) : undefined
   const value = unwrapLoneObject(raw)
   return exceptions
     ? ({ kind: 'translExcept', value: exceptions } as const)

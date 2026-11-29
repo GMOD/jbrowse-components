@@ -1,6 +1,7 @@
 import { Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material'
 import { observer } from 'mobx-react'
 
+import { parseTranslExceptSites } from '../../util/geneticCodes.ts'
 import { toLocale } from '../../util/index.ts'
 import { makeStyles } from '../../util/tss-react/index.ts'
 import { ArrayItems } from './ArrayValue.tsx'
@@ -10,7 +11,6 @@ import { ValueText, valueText } from './BasicValue.tsx'
 import ShowInViewLink from './ShowInViewLink.tsx'
 import TranslExceptList from './TranslExceptList.tsx'
 import { spanLocator } from './featureNavigator.ts'
-import { parseTranslExcept } from './translExcept.ts'
 
 import type { SimpleFeatureSerialized } from '../../util/index.ts'
 import type {
@@ -72,7 +72,7 @@ const OwnValue = observer(function OwnValue({
   locateSpan?: LocateSpan
 }) {
   const exceptions =
-    name === 'transl_except' ? parseTranslExcept(value) : undefined
+    name === 'transl_except' ? parseTranslExceptSites(value) : undefined
   return exceptions ? (
     <TranslExceptList exceptions={exceptions} locate={locateSpan} />
   ) : Array.isArray(value) ? (

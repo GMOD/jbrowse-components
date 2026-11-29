@@ -283,54 +283,101 @@ const translExceptAa: Record<string, string> = {
   Xaa: 'X',
 }
 
-// Parses a GFF/GenBank `transl_except` attribute. The attribute value is one or
-// more parenthesised entries of the form `(pos:<loc>,aa:X)`, where `<loc>` is a
-// 1-based closed coordinate range. Besides the bare `N` / `N..M` form, NCBI's
-// genomic GFF3 wraps the location in INSDC descriptors —`complement(...)` for
-// minus-strand genes, `join(...)` for a codon split across an intron — and may
-// prefix coordinates with a contig accession, e.g.
-// `(pos:complement(NC_000003.11:49395565..49395567),aa:Sec)`. We take the first
-// coordinate range and ignore the descriptors: strand is resolved elsewhere,
-// contig identity comes from the feature, and every base of a codon stitches to
-// the same codon index, so the first base of a split codon suffices. The
-// accession is stripped before reading digits so its own digits (e.g. the
-// `000003` in `NC_000003.11`) aren't mistaken for a coordinate. GFF3 URL-encoding
-// is already decoded upstream (commas arrive plain, not %2C). Returns positions
-// as 0-based half-open intervals.
-export function parseTranslExcept(value: unknown): TranslExcept[] {
-  const vals = Array.isArray(value)
-    ? value.map(String)
-    : typeof value === 'string'
-      ? [value]
-      : []
-  return vals.flatMap(v =>
-    // The location descriptor is bounded to a generous max length (real
-    // descriptors like `complement(NC_000003.11:49395565..49395567)` are
-    // well under this) so a missing `,aa:` can't make the lazy `.*?` scan
-    // to the end of an attacker-controlled string from every `(pos:` it
-    // finds, which would otherwise be quadratic in input length.
-    [...v.matchAll(/\(pos:(.{0,500}?),aa:(\w+)\)/g)].flatMap(m => {
-      const loc = m[1]!.replaceAll(/[A-Za-z_][\w.]*:/g, '')
-      const range = /(\d+)(?:\.\.(\d+))?/.exec(loc)
-      const rawAa = m[2]!
-      // The override is spliced into the protein string as-is, so it must be
-      // exactly one character: a known name maps via translExceptAa, a value
-      // already given as a 1-letter code passes through, and anything else
-      // (an unknown multi-char token) degrades to X rather than frame-shifting
-      // every downstream residue index.
-      const mappedAa =
-        translExceptAa[rawAa] ?? (rawAa.length === 1 ? rawAa : 'X')
-      return range
-        ? [
-            {
-              start: Number(range[1]) - 1,
-              end: range[2] === undefined ? Number(range[1]) : Number(range[2]),
-              aa: mappedAa,
-            },
-          ]
-        : []
+/**
+ * INSDC's `/transl_except`, a codon read as an amino acid other than the
+ * genetic code's: `(pos:<location>,aa:<amino acid>)`. The location is a base
+ * range, a single base (a partial stop codon), a `join` of ranges (a codon
+ * split by an intron), or any of these inside `complement`. A `<` or `>`
+ * marks a partial end and is dropped, as is the contig accession NCBI's
+ * genomic GFF3 prefixes coordinates with
+ * (`complement(NC_000003.11:49395565..49395567)`).
+ */
+export interface TranslExceptSite {
+  /** 1-based, inclusive, in the order the location lists them */
+  ranges: { start: number; end: number }[]
+  strand: 1 | -1
+  aa: string
+}
+
+const rangePattern = /^<?(\d+)(?:\.\.>?(\d+))?$/
+
+function parseRange(text: string) {
+  const match = rangePattern.exec(text)
+  const start = Number(match?.[1])
+  const end = match?.[2] === undefined ? start : Number(match[2])
+  return match && start <= end ? { start, end } : undefined
+}
+
+function parseLocation(
+  text: string,
+): Pick<TranslExceptSite, 'ranges' | 'strand'> | undefined {
+  const complement = /^complement\((.+)\)$/.exec(text)
+  const join = /^join\((.+)\)$/.exec(text)
+  const inner = complement
+    ? parseLocation(complement[1]!)
+    : join
+      ? { ranges: join[1]!.split(',').map(parseRange), strand: 1 as const }
+      : { ranges: [parseRange(text)], strand: 1 as const }
+  const ranges = inner?.ranges.flatMap(range => (range ? [range] : []))
+  return inner && ranges?.length === inner.ranges.length
+    ? {
+        ranges,
+        strand: complement ? (inner.strand === 1 ? -1 : 1) : inner.strand,
+      }
+    : undefined
+}
+
+// The location is bounded so a value missing its `,aa:` cannot make the lazy
+// scan run to the end of the string from every `(pos:`, quadratic in length.
+const sitePattern = /\(pos:(.{1,500}?),aa:([^)]+)\)/g
+
+function readSites(value: unknown) {
+  const text = (Array.isArray(value) ? value.join(',') : String(value)).trim()
+  const matches = [...text.matchAll(sitePattern)]
+  const leftover = text.replaceAll(sitePattern, '').replaceAll(/[\s,]/g, '')
+  return {
+    sites: matches.map(([, pos, aa]) => {
+      const location = parseLocation(
+        pos!.replaceAll(/\s/g, '').replaceAll(/[A-Za-z_][\w.]*:/g, ''),
+      )
+      return location ? { ...location, aa: aa!.trim() } : undefined
     }),
-  )
+    whole: matches.length > 0 && leftover === '',
+  }
+}
+
+/**
+ * Every exception a `transl_except` value states, or undefined when any part
+ * of it does not read as one. A GFF3 attribute holding an unescaped comma
+ * arrives split into an array, so the parts are joined back first.
+ */
+export function parseTranslExceptSites(value: unknown) {
+  const { sites, whole } = readSites(value)
+  const parsed = sites.flatMap(site => (site ? [site] : []))
+  return whole && parsed.length === sites.length ? parsed : undefined
+}
+
+/**
+ * The codons a `transl_except` value overrides, one per site that reads, as
+ * 0-based half-open genomic intervals. The first range stands for the codon,
+ * since every base of a split codon stitches to the same codon index; strand
+ * is resolved by the caller. The amino acid is spliced into the protein as
+ * is, so it is always one character, an unknown name reading as X.
+ */
+export function parseTranslExcept(value: unknown): TranslExcept[] {
+  return readSites(value).sites.flatMap(site => {
+    const first = site?.ranges[0]
+    return site && first
+      ? [
+          {
+            start: first.start - 1,
+            end: first.end,
+            aa:
+              translExceptAa[site.aa] ?? (site.aa.length === 1 ? site.aa : 'X'),
+          },
+        ]
+      : []
+  })
 }
 
 // Converts a raw GFF `transl_except` attribute into the coordinate system
