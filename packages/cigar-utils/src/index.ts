@@ -78,6 +78,7 @@ export {
   getLength,
   getLengthOnRef,
   getLengthSansClipping,
+  getMismatches,
   parseCigar2,
   parseCigar2Typed,
   parseCigar,

@@ -9,6 +9,10 @@ import {
   CIGAR_S,
   CIGAR_X,
 } from './cigarConstants.ts'
+import { forEachCigarMismatch } from './forEachCigarMismatch.ts'
+import { INSERTION_TYPE, MISMATCH_TYPE, SKIP_TYPE } from './mismatchCallback.ts'
+
+import type { Mismatch } from './mismatchTypes.ts'
 
 // CIGAR operation char codes to indices (from BAM spec)
 const CIGAR_CODE_TO_INDEX: Record<number, number> = {
@@ -90,6 +94,53 @@ export function parseCigar2Typed(s = '') {
     }
   }
   return out
+}
+
+function isClip(packed: number) {
+  const op = packed & 0xf
+  return op === CIGAR_H || op === CIGAR_S
+}
+
+function pushClips(mismatches: Mismatch[], ops: number[], start: number) {
+  for (const packed of ops) {
+    const type = (packed & 0xf) === CIGAR_H ? 'hardclip' : 'softclip'
+    mismatches.push({ start, type, cliplen: packed >>> 4, length: 1 })
+  }
+}
+
+/**
+ * #api
+ * Lists the clips, X bases, insertions, deletions and skips a CIGAR states,
+ * in CIGAR order: positions only, since a CIGAR carries no bases.
+ */
+export function getMismatches(cigar?: string) {
+  const ops = parseCigar2(cigar)
+  const bodyStart = ops.findIndex(packed => !isClip(packed))
+  const bodyEnd = ops.findLastIndex(packed => !isClip(packed)) + 1
+  const mismatches: Mismatch[] = []
+  pushClips(
+    mismatches,
+    ops.slice(0, bodyStart === -1 ? ops.length : bodyStart),
+    0,
+  )
+  forEachCigarMismatch(
+    ops,
+    (type, start, length, base, _qual, _altbase, insertlen) => {
+      mismatches.push(
+        type === MISMATCH_TYPE
+          ? { start, type: 'mismatch', base, length }
+          : type === INSERTION_TYPE
+            ? { start, type: 'insertion', insertlen, length }
+            : { start, type: type === SKIP_TYPE ? 'skip' : 'deletion', length },
+      )
+    },
+  )
+  pushClips(
+    mismatches,
+    bodyStart === -1 ? [] : ops.slice(bodyEnd),
+    cigarLengths(ops).lengthOnRef,
+  )
+  return mismatches
 }
 
 // All three lengths in one pass over already-parsed ops: callers that want more
