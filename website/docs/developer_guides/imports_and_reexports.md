@@ -160,11 +160,11 @@ dependency that is not on the list — `d3-scale`, say — is bundled into the
 plugin. The templates pin `@jbrowse/core` 4.x, whose list names neither
 `@jbrowse/display-kit` nor `@jbrowse/render-core`. With the three packages
 installed from the `next` tag, as
-[Writing a plugin](/docs/developer_guides/simple_plugin#official-templates)
-describes, the list names every subpath of the four served packages, and every
-import above resolves to the host's copy at runtime. A plugin rebuilt against a
-newer `@jbrowse/core` externalizes whatever that version's list names, and needs
-a host at least that new.
+[](/docs/developer_guides/simple_plugin#official-templates) describes, the list
+names every subpath of the four served packages, and every import above resolves
+to the host's copy at runtime. A plugin rebuilt against a newer `@jbrowse/core`
+externalizes whatever that version's list names, and needs a host at least that
+new.
 
 ### Checking imports against the host
 
