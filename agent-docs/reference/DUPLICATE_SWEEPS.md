@@ -47,6 +47,12 @@ Name collisions across files are almost all one of these:
   under `except` with its reason. An edge the fix is about gets a fixture a
   real producer writes. `pnpm test` runs it; alone, `npx jest
   products/jbrowse-web/src/schemaTests/adapterCorpus.test.ts`.
+- **The filename corpus**, for a site converging onto a shared predicate:
+  `products/jbrowse-web/src/schemaTests/fileNameCorpus.test.ts` runs every
+  file name in the test data, demo configs and website specs through the old
+  copy and its replacement, and fails on a difference no `intended` class
+  names with its reason. A convergence onto the format table adds its old
+  predicate there, with witness names for each intended difference.
 - **A typed wrapper that is itself the check**: jbrowse-web's `buildLgvInit`
   annotates its return with the real `InitState`.
 - **A comment naming the twin**, where the copy is trivial and frozen.

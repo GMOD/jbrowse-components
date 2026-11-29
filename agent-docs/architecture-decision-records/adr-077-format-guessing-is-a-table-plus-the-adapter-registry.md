@@ -74,6 +74,15 @@ types" doc table; the guessers' copy was a fourth hand-written map.
   `products/jbrowse-web/src/addTrackFormats.test.ts` compares what each writes,
   one filename per table entry, because sharing the table does not make the two
   builders agree.
+- **No other site recognises a file by its name.** `noFileExtensionRegex` in
+  `eslint.config.mjs` refuses an extension regex outside the table, and the
+  table carries the facts the former copies needed: each in-tree adapter's
+  `alsoReads`, the gzip suffix, the index type and writer an index name
+  implies, the flat sidecars, the NCBI alias reports and the trix `.ix`. A
+  plugin's own format enters through its registration
+  (`adapterMetadata.alsoReads`, `adapterMetadata.indexSuffixes`), never
+  through the table. The R export keeps ggjbrowse's own extension lists,
+  since it states what the R package reads a path as.
 - General rule: where a capability is registered in one place and described in
   another, the registry is the source and the description should be gated on it.
   A parallel list of "who supports what" cannot be checked against anything.
