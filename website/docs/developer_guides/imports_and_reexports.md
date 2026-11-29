@@ -14,8 +14,8 @@ so an import resolves one of two ways:
 - Everything else is any other npm package. Your plugin bundles it normally.
 
 Import React, MobX, MST, MUI and the `@jbrowse` packages listed below normally
-(the plugin template externalizes them to the host's copy); everything else gets
-bundled into your plugin.
+(the plugin template externalizes whichever of them its installed `@jbrowse/core`
+lists to the host's copy); everything else gets bundled into your plugin.
 
 ## Why re-exports exist
 
@@ -239,8 +239,8 @@ else throws:
 ```text
 No jbrequire re-export defined for 'd3-scale'. The host serves what
 @jbrowse/core/ReExports/list names: the framework singletons, Material UI, and
-every subpath the bundled @jbrowse packages publish. Anything else, bundle into
-the plugin.
+every subpath @jbrowse/core, @jbrowse/display-kit, @jbrowse/display-ui and
+@jbrowse/render-core publish. Anything else, bundle into the plugin.
 ```
 
 With no bundler, a non-re-exported dependency has to be loaded another way:

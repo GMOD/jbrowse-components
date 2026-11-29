@@ -579,7 +579,7 @@ export default class PluginLoader {
    *
    * `registry` is the product's generated map — `reExports.generated.ts` on
    * the main thread, `workerReExports.generated.ts` in its worker — which
-   * serves every `@jbrowse` package the product bundles. The caller names it
+   * serves the four packages of the runtime ABI (ADR-128). The caller names it
    * because the registry serves this module: an `import()` of it from here is
    * a cycle rolldown keeps in any host bundling this file, whether or not
    * anything loads a plugin (EAGER_BUNDLE.md §3).

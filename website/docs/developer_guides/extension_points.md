@@ -959,7 +959,7 @@ export interface TrackConfigSnapshot {
 
 // A data transform, not a component fold: each callback receives the previous
 // callback's rewritten snapshot. The snapshot is already a defensive clone at
-// both fire sites, so a callback may return a mutated `snap` as well as a new
+// every fire site, so a callback may return a mutated `snap` as well as a new
 // object.
 declare module '../../PluginManager.ts' {
   interface ExtensionPointRegistry {

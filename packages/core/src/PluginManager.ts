@@ -1262,7 +1262,7 @@ export default class PluginManager {
 
       if (!pack) {
         throw new TypeError(
-          `No jbrequire re-export defined for '${lib}'. The host serves what @jbrowse/core/ReExports/list names: the framework singletons, Material UI, and every subpath the bundled @jbrowse packages publish. Anything else, bundle into the plugin.`,
+          `No jbrequire re-export defined for '${lib}'. The host serves what @jbrowse/core/ReExports/list names: the framework singletons, Material UI, and every subpath @jbrowse/core, @jbrowse/display-kit, @jbrowse/display-ui and @jbrowse/render-core publish. Anything else, bundle into the plugin.`,
         )
       }
       return pack

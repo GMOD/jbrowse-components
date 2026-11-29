@@ -1641,8 +1641,8 @@ function describeSlots(
 // already grants — expressed directly instead of through a curated verb.
 // The re-export registry is what pluginManager.jbrequire serves, the modules
 // external plugins link against. It stays empty until a runtime plugin loads,
-// and a loaded plugin fills it with the product's map, which serves every
-// bundled @jbrowse package rather than core alone — so this fills only an
+// and a loaded plugin fills it with the product's map, which serves
+// display-kit, display-ui and render-core beside core — so this fills only an
 // empty registry, and a product that can name its own map passes it.
 export async function ensureReExports(
   load: ReExportRegistryLoader = () =>

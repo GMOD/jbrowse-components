@@ -40,8 +40,8 @@ export interface LoadPluginsArgs {
  * circular-genome-view build has neither MafViewer nor GWAS in its corePlugins —
  * must still fetch one a config names, or the config silently loses the plugin.
  *
- * `reExports` is the product's `reExports.generated.ts`, which serves every
- * `@jbrowse` package the product bundles. Required for the same reason: a
+ * `reExports` is the product's `reExports.generated.ts`, which serves the
+ * four packages of the runtime ABI (ADR-128). Required for the same reason: a
  * plugin handed core's map alone cannot read the rest.
  */
 export async function loadRuntimePlugins(

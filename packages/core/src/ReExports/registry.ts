@@ -45,9 +45,9 @@ export function isReExportRegistryComplete() {
   return complete && Object.keys(registry).length > 0
 }
 
-// A bundle built against another @jbrowse/core, or against a package this host
-// does not bundle, reads a key the map lacks — at module scope, so what it then
-// throws is `Cannot read properties of undefined` with no module named. A
+// A bundle built against another @jbrowse/core, or externalizing a package the
+// host does not serve, reads a key the map lacks — at module scope, so what it
+// then throws is `Cannot read properties of undefined` with no module named. A
 // plugin's own build tool only ever externalizes a key `ReExports/list.ts`
 // names, so every scoped-or-slashed read that misses is that case, and this
 // names it. Anything else missing reads `undefined` as it always did.
@@ -68,7 +68,7 @@ export function loudOnMissingModule(
           )
         } else if (key.startsWith('@') || key.includes('/')) {
           throw new Error(
-            `This JBrowse does not serve '${key}' to plugins: the plugin was built against an older or newer @jbrowse/core, or against a package this host does not bundle`,
+            `This JBrowse does not serve '${key}' to plugins: the plugin was built against an older or newer @jbrowse/core, or it externalized a package this JBrowse does not serve`,
           )
         }
       }
