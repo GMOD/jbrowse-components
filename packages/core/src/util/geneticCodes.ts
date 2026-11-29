@@ -286,8 +286,9 @@ const translExceptAa: Record<string, string> = {
 /**
  * INSDC's `/transl_except`, a codon read as an amino acid other than the
  * genetic code's: `(pos:<location>,aa:<amino acid>)`. The location is a base
- * range, a single base (a partial stop codon), a `join` of ranges (a codon
- * split by an intron), or any of these inside `complement`. A `<` or `>`
+ * range, a single base (a partial stop codon), a `join` of locations on one
+ * strand (a codon split by an intron), or any of these inside `complement`. A
+ * `<` or `>`
  * marks a partial end and is dropped, as is the contig accession NCBI's
  * genomic GFF3 prefixes coordinates with
  * (`complement(NC_000003.11:49395565..49395567)`).
@@ -299,7 +300,7 @@ export interface TranslExceptSite {
   aa: string
 }
 
-const rangePattern = /^<?(\d+)(?:\.\.>?(\d+))?$/
+const rangePattern = /^[<>]?(\d+)(?:\.\.[<>]?(\d+))?$/
 
 function parseRange(text: string) {
   const match = rangePattern.exec(text)
@@ -308,23 +309,42 @@ function parseRange(text: string) {
   return match && start <= end ? { start, end } : undefined
 }
 
-function parseLocation(
-  text: string,
-): Pick<TranslExceptSite, 'ranges' | 'strand'> | undefined {
+function splitTopLevel(text: string) {
+  const parts = ['']
+  let depth = 0
+  for (const ch of text) {
+    depth += ch === '(' ? 1 : ch === ')' ? -1 : 0
+    if (ch === ',' && depth === 0) {
+      parts.push('')
+    } else {
+      parts[parts.length - 1] += ch
+    }
+  }
+  return parts
+}
+
+type Location = Pick<TranslExceptSite, 'ranges' | 'strand'>
+
+function parseJoin(text: string) {
+  const items = splitTopLevel(text).map(parseLocation)
+  const parsed = items.flatMap(item => (item ? [item] : []))
+  const strands = new Set(parsed.map(item => item.strand))
+  const [strand] = strands
+  return strand && parsed.length === items.length && strands.size === 1
+    ? { ranges: parsed.flatMap(item => item.ranges), strand }
+    : undefined
+}
+
+function parseLocation(text: string): Location | undefined {
   const complement = /^complement\((.+)\)$/.exec(text)
   const join = /^join\((.+)\)$/.exec(text)
-  const inner = complement
-    ? parseLocation(complement[1]!)
+  const inner = complement ? parseLocation(complement[1]!) : undefined
+  const range = complement || join ? undefined : parseRange(text)
+  return complement
+    ? inner && { ...inner, strand: inner.strand === 1 ? -1 : 1 }
     : join
-      ? { ranges: join[1]!.split(',').map(parseRange), strand: 1 as const }
-      : { ranges: [parseRange(text)], strand: 1 as const }
-  const ranges = inner?.ranges.flatMap(range => (range ? [range] : []))
-  return inner && ranges?.length === inner.ranges.length
-    ? {
-        ranges,
-        strand: complement ? (inner.strand === 1 ? -1 : 1) : inner.strand,
-      }
-    : undefined
+      ? parseJoin(join[1]!)
+      : range && { ranges: [range], strand: 1 }
 }
 
 // The location is bounded so a value missing its `,aa:` cannot make the lazy

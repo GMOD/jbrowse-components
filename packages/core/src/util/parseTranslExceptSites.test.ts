@@ -43,6 +43,32 @@ test('a codon split by an intron', () => {
   ])
 })
 
+test('a split codon written as a join of complements, the older INSDC form', () => {
+  const value = '(pos:join(complement(4918..4919),complement(4851)),aa:TERM)'
+  expect(parseTranslExceptSites(value)).toEqual([
+    {
+      ranges: [
+        { start: 4918, end: 4919 },
+        { start: 4851, end: 4851 },
+      ],
+      strand: -1,
+      aa: 'TERM',
+    },
+  ])
+  expect(parseTranslExcept(value)).toEqual([
+    { start: 4917, end: 4919, aa: '*' },
+  ])
+  expect(
+    parseTranslExceptSites('(pos:join(complement(1..2),3),aa:TERM)'),
+  ).toBeUndefined()
+})
+
+test('a single partial position', () => {
+  expect(parseTranslExceptSites('(pos:>1235,aa:TERM)')).toEqual([
+    { ranges: [{ start: 1235, end: 1235 }], strand: 1, aa: 'TERM' },
+  ])
+})
+
 test('several, as one string or as the array an unescaped comma splits them into', () => {
   const two = [
     { ranges: [{ start: 10, end: 12 }], strand: -1, aa: 'Sec' },
