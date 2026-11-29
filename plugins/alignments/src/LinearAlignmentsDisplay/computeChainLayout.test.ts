@@ -2,6 +2,7 @@ import { namesToBlock } from '@jbrowse/alignments-core'
 import {
   SAM_FLAG_FIRST_IN_PAIR,
   SAM_FLAG_PAIRED,
+  SAM_FLAG_SECONDARY,
   SAM_FLAG_SECOND_IN_PAIR,
   SAM_FLAG_SUPPLEMENTARY,
 } from '@jbrowse/cigar-utils'
@@ -1267,6 +1268,18 @@ describe('stacked sub-rows for overlapping split segments', () => {
     expect([...readYs]).toEqual([0, 0, 0])
     expect(maxY).toBe(1)
     expect(subRowsByRegion.size).toBe(0)
+  })
+
+  test('a secondary alignment over its primary on the other strand is no fold', () => {
+    const { readYs, maxY } = layout(
+      chainWithReads([
+        [1000, 3000, 0, PRIMARY, 1],
+        [1500, 2500, 0, SAM_FLAG_SECONDARY, -1],
+        [6000, 8000, 2000, SUPP, 1],
+      ]),
+    )
+    expect([...readYs]).toEqual([0, 0, 0])
+    expect(maxY).toBe(1)
   })
 
   test('a mate that folds back over itself still steps down', () => {

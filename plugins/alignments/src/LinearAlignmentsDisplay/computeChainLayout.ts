@@ -320,6 +320,7 @@ function foldsOnto(a: ChainSegment, b: ChainSegment, minOverlap: number) {
   return (
     a.strand * b.strand < 0 &&
     mateEnd(a.flags) === mateEnd(b.flags) &&
+    ((a.flags | b.flags) & SAM_FLAG_SECONDARY) === 0 &&
     Math.min(a.end, b.end) - Math.max(a.start, b.start) >= minOverlap
   )
 }
@@ -401,6 +402,30 @@ export function assignChainSubRows(
   return forward ? rows : rows.toReversed()
 }
 
+// A fold is two pieces of one read that are neither secondary, and a read has
+// one primary, so only a chain carrying a supplementary can fold; at depth that
+// leaves out nearly every pair.
+function groupSplitChains(
+  readChainIndices: Uint32Array,
+  readFlags: ArrayLike<number>,
+  numChains: number,
+) {
+  const split = new Uint8Array(numChains)
+  for (let i = 0; i < readChainIndices.length; i++) {
+    if (readFlags[i]! & SAM_FLAG_SUPPLEMENTARY) {
+      split[readChainIndices[i]!] = 1
+    }
+  }
+  const byChain = new Map<number, number[]>()
+  for (let i = 0; i < readChainIndices.length; i++) {
+    const chainIdx = readChainIndices[i]!
+    if (split[chainIdx]) {
+      getOrCreate(byChain, chainIdx, () => []).push(i)
+    }
+  }
+  return byChain
+}
+
 // Per region, each read's sub-row within its chain and each stacked chain's
 // height; `subRows` is undefined where no chain in the region stacks.
 function regionChainSubRows(data: ChainPileupData, minOverlap: number) {
@@ -415,8 +440,9 @@ function regionChainSubRows(data: ChainPileupData, minOverlap: number) {
   const startOf = (read: number) => readPositions[read * 2]!
   const heights = new Map<string, number>()
   let subRows: Uint8Array | undefined
-  for (const [chainIdx, reads] of groupMultiReadChains(
+  for (const [chainIdx, reads] of groupSplitChains(
     readChainIndices,
+    readFlags,
     chainNames.length,
   )) {
     const ordered = reads.toSorted(
