@@ -566,6 +566,17 @@ test('folds a literal scalar constructor instead of wrapping it', () => {
   expect(evaluate(out, 'f')(30)).toBe(2)
 })
 
+test('folds a negative literal too', () => {
+  const out = emit(`fn f_0( a_0 : f32) -> i32 { return i32(-1); }`, ['f'])
+  expect(out).toContain('return -1')
+  expect(evaluate(out, 'f')(0)).toBe(-1)
+})
+
+test('does not fold a negative zero into an integer', () => {
+  const out = emit(`fn f_0( a_0 : f32) -> u32 { return u32(-0); }`, ['f'])
+  expect(Object.is(evaluate(out, 'f')(0), 0)).toBe(true)
+})
+
 test('a nested negation does not emit a decrement', () => {
   const out = emit(`fn f_0( a_0 : f32) -> f32 { return -(-a_0); }`, ['f'])
   expect(out).not.toContain('--')

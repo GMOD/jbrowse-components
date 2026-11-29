@@ -5,10 +5,6 @@
 // Scalar twins of readChevron.slang, transliterated from slangc's WGSL so
 // the Canvas2D and SVG paths run the shader's own math. See adr-051.
 
-function _i32(x: number) {
-  return Math.min(Math.max(x, -0x80000000), 0x7fffffff) | 0
-}
-
 function _min(a: number, b: number) {
   return b < a || Number.isNaN(a) ? b : a
 }
@@ -29,7 +25,7 @@ export function chevronCapsEdge(strand: number, edgeFlags: number): number {
     _t0 = false
   }
   if (_t0) {
-    return _i32(-1)
+    return -1
   }
   return 0
 }

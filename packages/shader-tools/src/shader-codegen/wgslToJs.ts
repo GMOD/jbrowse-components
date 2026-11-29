@@ -1126,10 +1126,15 @@ class Emitter {
    * the conversion provably cannot change the literal.
    */
   private foldConstructor(name: string, arg: Expr | undefined) {
-    if (arg?.k !== 'num') {
+    const text =
+      arg?.k === 'unary' && arg.op === '-' && arg.e.k === 'num'
+        ? `-${this.num(arg.e.text)}`
+        : arg?.k === 'num'
+          ? this.num(arg.text)
+          : undefined
+    if (text === undefined) {
       return undefined
     }
-    const text = this.num(arg.text)
     const v = Number(text)
     if (!Number.isFinite(v)) {
       return undefined
@@ -1137,7 +1142,7 @@ class Emitter {
     if (name === 'f32') {
       return text
     }
-    if (!Number.isInteger(v)) {
+    if (!Number.isInteger(v) || Object.is(v, -0)) {
       return undefined
     }
     return name === 'u32'
