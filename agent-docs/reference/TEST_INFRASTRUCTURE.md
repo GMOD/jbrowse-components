@@ -257,6 +257,15 @@ asserted against `any`.
   `createDisplay` is the MST-property half: a slot name there is discarded, so
   a test expecting the slot unset passes with nothing exercised. Change a slot
   after creation with `setConf`.
+- **A test states its world as data**: `createLoadedDisplay({ config,
+  regions, view })` in a kit-based plugin's `testEnv.ts`,
+  `createTestAlignmentsDisplay` in alignments. `config` is the display config
+  as config.json writes it, each region carries what its fetch answered under
+  the name of what it holds (`groups`, `features`, `sources`, `data`), and
+  `view` is `{ bpPerPx, offsetPx }`. A setter call stays only for the action a
+  test is about. Read a setter before stating its slot instead: `setHeight`
+  clamps and `setHeightMode` resets the scroll, which a config value does not.
+  Build parallel arrays from records (`junctionData`), not by hand.
 - **`baseLinearDisplayConfigSchema` is a default export.** A named import hands
   `ConfigurationSchema` an undefined base, so slots read `undefined` (the byte
   gate's budget is `NaN`) and the lost `displayId` identifier surfaces as

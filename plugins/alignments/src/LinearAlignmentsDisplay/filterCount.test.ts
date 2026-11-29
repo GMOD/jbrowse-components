@@ -1,21 +1,18 @@
+import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { bootAlignmentsDisplay, clickMenuItem } from './testUtils.ts'
 
 import type { MenuItem } from '@jbrowse/core/ui'
 
-function createDisplay(declared: Record<string, unknown> = {}) {
+function createDisplay(config: Record<string, unknown> = {}) {
   console.warn = jest.fn()
-  const trackConfig = {
-    displays: [
-      { type: 'LinearAlignmentsDisplay', displayId: 'd1', ...declared },
-    ],
-  }
-  const { baseSession, mount } = bootAlignmentsDisplay({ trackConfig })
+  const { baseSession, mount, trackConfig } = bootAlignmentsDisplay({ config })
+  const declared = getSnapshot(trackConfig)
   const Session = baseSession
     .volatile(() => ({ rpcManager: {} }))
     .views(() => ({
-      baseTrackConfig: () => trackConfig,
+      baseTrackConfig: () => declared,
     }))
-  return mount(Session, { configuration: 'd1' }).display
+  return mount(Session).display
 }
 
 function filterRow(display: ReturnType<typeof createDisplay>) {

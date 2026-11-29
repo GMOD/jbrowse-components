@@ -1,3 +1,4 @@
+import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { createJBrowseTheme } from '@jbrowse/core/ui'
 import { floorOf } from '@jbrowse/core/util/fieldPredicate'
 import { ThemeProvider } from '@mui/material'
@@ -63,16 +64,16 @@ test('Reset keeps each drawn layer, and Submit writes its declared floor', () =>
 })
 
 function declaringFilter(filter: unknown[]) {
-  const trackConfig = {
-    displays: [{ type: 'LinearAlignmentsDisplay', displayId: 'd1', filter }],
-  }
-  const { baseSession, mount } = bootAlignmentsDisplay({ trackConfig })
+  const { baseSession, mount, trackConfig } = bootAlignmentsDisplay({
+    config: { filter },
+  })
+  const declared = getSnapshot(trackConfig)
   const Session = baseSession
     .volatile(() => ({ rpcManager: {} }))
     .views(() => ({
-      baseTrackConfig: () => trackConfig,
+      baseTrackConfig: () => declared,
     }))
-  return mount(Session, { configuration: 'd1' }).display
+  return mount(Session).display
 }
 
 test('a declared strict MAPQ floor stays strict through Submit and Reset', () => {

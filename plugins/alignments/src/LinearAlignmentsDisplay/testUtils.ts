@@ -231,12 +231,10 @@ export function bootAlignmentsDisplay({
   trackConfig: trackConfigExtra = {},
   register,
 }: {
-  // the display's config as config.json writes it; `mount` builds the display
-  // from it
   config?: Record<string, unknown>
-  // merged into the track's config snapshot — an `adapter`, or a `displays`
-  // list whose entries a view-level display then references by id
-  trackConfig?: Record<string, unknown>
+  // merged into the track's config snapshot, e.g. an `adapter`; the display's
+  // own entry is `config`
+  trackConfig?: Record<string, unknown> & { displays?: never }
   // anything else this test's plugin manager needs, registered before
   // `createPluggableElements` closes it
   register?: (pluginManager: PluginManager) => void

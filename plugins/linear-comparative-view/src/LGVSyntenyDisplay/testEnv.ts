@@ -20,7 +20,6 @@ import { makeEmptyPileupData } from '../../../alignments/src/LinearAlignmentsDis
 import configSchemaF from './configSchemaF.ts'
 import stateModelF from './model.ts'
 
-import type { WorkerPileupData } from '../../../alignments/src/RenderAlignmentDataRPC/types.ts'
 import type { LGVSyntenyDisplayStateModel } from './model.ts'
 import type { ConfigurationSchemaDefinition } from '@jbrowse/core/configuration'
 import type { Instance } from '@jbrowse/mobx-state-tree'
@@ -68,7 +67,7 @@ export function createSyntenyEnv({
   rpcCall?: (sessionId: string, method: string, args: unknown) => unknown
   extend?: (pluginManager: PluginManager) => void
   config?: Record<string, unknown>
-  regions?: { groups: { key: string; data?: Partial<WorkerPileupData> }[] }[]
+  regions?: { groups: { key: string }[] }[]
 } = {}) {
   console.warn = jest.fn()
   const pluginManager = new PluginManager()
@@ -228,10 +227,10 @@ export function createSyntenyEnv({
     display.setRpcData(
       i,
       {
-        groups: groups.map(({ key, data }) => ({
+        groups: groups.map(({ key }) => ({
           key,
           label: key,
-          data: { ...makeEmptyPileupData(), ...data },
+          data: makeEmptyPileupData(),
         })),
       },
       panels[0]!.displayedRegions[i]!,
