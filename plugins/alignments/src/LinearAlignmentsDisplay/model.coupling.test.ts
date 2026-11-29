@@ -19,6 +19,7 @@ import { autorun } from 'mobx'
 
 import {
   baseWorkerPileupData,
+  junctionData,
   makePileupDataResult,
 } from '../RenderAlignmentDataRPC/pileupData.fixture.ts'
 import { arcSplitJunction } from '../features/junctions/supportingReads.ts'
@@ -1524,14 +1525,10 @@ describe('junction score filter releases the reserved band', () => {
             label: '',
             data: {
               ...makeEmptyPileupData(),
-              junctionX1: new Uint32Array([100, 300]),
-              junctionX2: new Uint32Array([500, 700]),
-              junctionFwd: new Uint32Array([0, 0]),
-              junctionRev: new Uint32Array([0, 0]),
-              junctionDonors: new Uint8Array([0, 0]),
-              junctionAcceptors: new Uint8Array([0, 0]),
-              junctionSplitClass: new Uint8Array([0, 0]),
-              junctionCounts: new Uint32Array([20, 2]),
+              ...junctionData([
+                { start: 100, end: 500, count: 20 },
+                { start: 300, end: 700, count: 2 },
+              ]),
             },
           },
         ],
@@ -1650,14 +1647,7 @@ describe('junction score filter releases the reserved band', () => {
     display.setJunctionFilter({ minReads: 0 })
     const junction = (start: number, end: number): WorkerPileupData => ({
       ...makeEmptyPileupData(),
-      junctionX1: new Uint32Array([start]),
-      junctionX2: new Uint32Array([end]),
-      junctionFwd: new Uint32Array([0]),
-      junctionRev: new Uint32Array([0]),
-      junctionDonors: new Uint8Array([0]),
-      junctionAcceptors: new Uint8Array([0]),
-      junctionSplitClass: new Uint8Array([0]),
-      junctionCounts: new Uint32Array([20]),
+      ...junctionData([{ start, end, count: 20 }]),
     })
     // interleaving as bare numbers (10k < 30k < 50k < 70k), but one per chrom
     display.setRpcData(

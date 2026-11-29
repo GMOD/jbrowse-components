@@ -1,3 +1,4 @@
+import { junctionData } from './RenderAlignmentDataRPC/pileupData.fixture.ts'
 import { JUNCTION_KINDS } from './features/junctions/junctionClass.ts'
 import { mergeJunctions } from './features/junctions/junctions.ts'
 import { junctionColumns } from './tables.ts'
@@ -9,19 +10,14 @@ const merged = [
     [
       {
         refName: 'chr1',
-        data: {
-          junctionX1: new Uint32Array(JUNCTION_KINDS.map((_, i) => 100 * i)),
-          junctionX2: new Uint32Array(
-            JUNCTION_KINDS.map((_, i) => 100 * i + 80),
-          ),
-          junctionCounts: new Uint32Array(JUNCTION_KINDS.length).fill(3),
-          junctionFwd: new Uint32Array(JUNCTION_KINDS.length),
-          junctionRev: new Uint32Array(JUNCTION_KINDS.length),
-          junctionDonors: new Uint8Array(JUNCTION_KINDS.length),
-          junctionAcceptors: new Uint8Array(JUNCTION_KINDS.length),
-          junctionSplitClass: new Uint8Array(JUNCTION_KINDS.map((_, i) => i)),
-          junctionDepths: new Uint32Array(JUNCTION_KINDS.length),
-        },
+        data: junctionData(
+          JUNCTION_KINDS.map((kind, i) => ({
+            start: 100 * i,
+            end: 100 * i + 80,
+            count: 3,
+            kind,
+          })),
+        ),
       },
     ],
     { minReads: 0 },

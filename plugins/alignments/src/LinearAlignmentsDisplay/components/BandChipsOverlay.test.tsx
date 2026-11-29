@@ -15,10 +15,10 @@ import {
   within,
 } from '@testing-library/react'
 
+import { junctionData } from '../../RenderAlignmentDataRPC/pileupData.fixture.ts'
 import { JUNCTION_LABEL_FONT_SIZE } from '../../features/junctions/computeOverlay.ts'
 import { coverageBandTop } from '../sectionLayout.ts'
 import {
-  applyView,
   createTestAlignmentsDisplay,
   makeEmptyPileupData,
   oneReadWithMate,
@@ -40,68 +40,50 @@ function renderOverlays(display: LinearAlignmentsDisplayModel) {
 }
 
 function displayWithArcs() {
-  const { display } = createTestAlignmentsDisplay()
-  display.setDrawnReadConnections('link')
-  display.setReadConnectionsPlacement('below')
-  display.setRpcData(
-    0,
-    { groups: [{ key: '', label: '', data: oneReadWithMate(2000) }] },
-    display.view.displayedRegions[0]!,
-  )
+  const { display } = createTestAlignmentsDisplay({
+    config: { readConnections: { show: true, placement: 'below' } },
+    regions: [{ groups: [{ data: oneReadWithMate(2000) }] }],
+  })
   renderOverlays(display)
   return display
 }
 
-function facetedWithArcs() {
-  const { display } = createTestAlignmentsDisplay()
-  display.setDrawnReadConnections('link')
-  display.setRpcData(
-    0,
-    {
-      groups: [
-        { key: 'a', label: 'HP: 1', data: oneReadWithMate(2000) },
-        {
-          key: 'b',
-          label: 'HP: 2',
-          data: oneReadWithMate(2000, { key: 'r1', name: 'readB' }),
-        },
-      ],
-    },
-    display.view.displayedRegions[0]!,
-  )
-  return display
+function facetedWithArcs(readConnections: Record<string, unknown> = {}) {
+  return createTestAlignmentsDisplay({
+    config: { readConnections: { show: true, ...readConnections } },
+    regions: [
+      {
+        groups: [
+          { key: 'a', label: 'HP: 1', data: oneReadWithMate(2000) },
+          {
+            key: 'b',
+            label: 'HP: 2',
+            data: oneReadWithMate(2000, { key: 'r1', name: 'readB' }),
+          },
+        ],
+      },
+    ],
+  }).display
 }
 
 // Two interleaving junctions, so 'auto' draws the 20-read one over the
 // coverage and pushes the 2-read one to the strip below.
 function displayWithSplitJunctions() {
-  const { display } = createTestAlignmentsDisplay()
-  display.setShowJunctions(true)
-  display.setJunctionsPlacement('auto')
-  display.setJunctionFilter({ minReads: 0 })
-  display.setRpcData(
-    0,
-    {
-      groups: [
-        {
-          key: '',
-          label: '',
-          data: {
-            ...makeEmptyPileupData(),
-            junctionX1: new Uint32Array([100, 300]),
-            junctionX2: new Uint32Array([500, 700]),
-            junctionFwd: new Uint32Array([0, 0]),
-            junctionRev: new Uint32Array([0, 0]),
-            junctionDonors: new Uint8Array([0, 0]),
-            junctionAcceptors: new Uint8Array([0, 0]),
-            junctionSplitClass: new Uint8Array([0, 0]),
-            junctionCounts: new Uint32Array([20, 2]),
+  const { display } = createTestAlignmentsDisplay({
+    config: { junctions: { show: true, placement: 'auto' } },
+    regions: [
+      {
+        groups: [
+          {
+            data: junctionData([
+              { start: 100, end: 500, count: 20 },
+              { start: 300, end: 700, count: 2 },
+            ]),
           },
-        },
-      ],
-    },
-    display.view.displayedRegions[0]!,
-  )
+        ],
+      },
+    ],
+  })
   renderOverlays(display)
   return display
 }
@@ -140,25 +122,22 @@ test('each band draws its chip at its own top', () => {
 })
 
 test('the band chips start at the edge and the coverage axis stands past its chip', () => {
-  const { display } = createTestAlignmentsDisplay()
-  display.setRpcData(
-    0,
-    {
-      groups: [
-        {
-          key: '',
-          label: '',
-          data: {
-            ...oneReadWithMate(2000),
-            coverageDepths: new Float32Array(10_000).fill(20),
-            coverageMaxDepth: 20,
-            coverageStartPos: 0,
+  const { display } = createTestAlignmentsDisplay({
+    regions: [
+      {
+        groups: [
+          {
+            data: {
+              ...oneReadWithMate(2000),
+              coverageDepths: new Float32Array(10_000).fill(20),
+              coverageMaxDepth: 20,
+              coverageStartPos: 0,
+            },
           },
-        },
-      ],
-    },
-    display.view.displayedRegions[0]!,
-  )
+        ],
+      },
+    ],
+  })
   renderOverlays(display)
   const edge = `${GROUP_LABEL_INSET_X}px`
   expect(screen.getByTestId('band_chips_coverage').style.left).toBe(edge)
@@ -235,8 +214,7 @@ test('under a facet with coverage hidden, the strip heading the first lane leads
 })
 
 test('under a facet, arcs placed above the coverage lead the topmost group chip, the coverage chip at its band', () => {
-  const display = facetedWithArcs()
-  display.setReadConnectionsPlacement('above')
+  const display = facetedWithArcs({ placement: 'above' })
   renderOverlays(display)
   const [firstGroupChip] = screen.getAllByTestId('group-label-chip')
   expect(within(firstGroupChip!).getByTitle('Hide per-read arcs')).toBeTruthy()
@@ -247,17 +225,16 @@ test('under a facet, arcs placed above the coverage lead the topmost group chip,
 })
 
 test('a band chip scrolling under the pinned group chip is not drawn', () => {
-  const { display } = createTestAlignmentsDisplay()
-  display.setRpcData(
-    0,
-    {
-      groups: [
-        { key: 'a', label: 'HP: 1', data: stackedReads(40, 'a') },
-        { key: 'b', label: 'HP: 2', data: stackedReads(40, 'b') },
-      ],
-    },
-    display.view.displayedRegions[0]!,
-  )
+  const { display } = createTestAlignmentsDisplay({
+    regions: [
+      {
+        groups: [
+          { key: 'a', label: 'HP: 1', data: stackedReads(40, 'a') },
+          { key: 'b', label: 'HP: 2', data: stackedReads(40, 'b') },
+        ],
+      },
+    ],
+  })
   display.setHeight(60)
   const { pileupTop } = display.renderSections[0]!
   display.setScrollTop(pileupTop - GROUP_LABEL_HEIGHT - 1)
@@ -274,37 +251,21 @@ test('a band chip scrolling under the pinned group chip is not drawn', () => {
 })
 
 test('the count of an arc whose apex stands under the aggregate arcs chip is set just right of the chip row', () => {
-  const { display, view } = createTestAlignmentsDisplay()
-  view.setDisplayedRegions([
-    { refName: 'ctgA', start: 0, end: 50_000, assemblyName: 'volvox' },
-  ])
-  applyView(view, 10, 22_500 / 10 - 90)
-  display.setShowJunctions(true)
-  display.setJunctionsPlacement('above')
-  display.setShowJunctionLabels(true)
-  display.setRpcData(
-    0,
-    {
-      groups: [
-        {
-          key: '',
-          label: '',
-          data: {
-            ...makeEmptyPileupData(),
-            junctionX1: new Uint32Array([0]),
-            junctionX2: new Uint32Array([45_000]),
-            junctionFwd: new Uint32Array([0]),
-            junctionRev: new Uint32Array([0]),
-            junctionDonors: new Uint8Array([0]),
-            junctionAcceptors: new Uint8Array([0]),
-            junctionSplitClass: new Uint8Array([0]),
-            junctionCounts: new Uint32Array([20]),
-          },
-        },
-      ],
+  const { display } = createTestAlignmentsDisplay({
+    config: {
+      junctions: { show: true, placement: 'above', labels: { show: true } },
     },
-    display.view.displayedRegions[0]!,
-  )
+    regions: [
+      {
+        start: 0,
+        end: 50_000,
+        groups: [
+          { data: junctionData([{ start: 0, end: 45_000, count: 20 }]) },
+        ],
+      },
+    ],
+    view: { bpPerPx: 10, offsetPx: 22_500 / 10 - 90 },
+  })
   renderOverlays(display)
   const chipTop = Number.parseFloat(
     screen.getByTestId('band_chips_junctions').style.top,

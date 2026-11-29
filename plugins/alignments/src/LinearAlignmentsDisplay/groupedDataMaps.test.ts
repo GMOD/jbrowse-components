@@ -1,6 +1,9 @@
 import { SimpleFeature } from '@jbrowse/core/util'
 
-import { makePileupDataResult } from '../RenderAlignmentDataRPC/pileupData.fixture.ts'
+import {
+  junctionData,
+  makePileupDataResult,
+} from '../RenderAlignmentDataRPC/pileupData.fixture.ts'
 import {
   MAX_GROUPS,
   OVERFLOW_GROUP_KEY,
@@ -17,6 +20,7 @@ import {
   splitOverflowKeys,
 } from './groupedDataMaps.ts'
 
+import type { JunctionRecord } from '../RenderAlignmentDataRPC/pileupData.fixture.ts'
 import type {
   GroupedAlignmentsResult,
   PileupDataResult,
@@ -474,24 +478,14 @@ test('buildRawDataByGroup keeps the single ungrouped group under key ""', () => 
   expect(byGroup.get('')!.get(0)).toBe(d)
 })
 
-// [start, end, count] per junction.
-function junctionData(junctions: [number, number, number][]): PileupDataResult {
-  return makePileupDataResult({
-    junctionX1: new Uint32Array(junctions.map(j => j[0])),
-    junctionX2: new Uint32Array(junctions.map(j => j[1])),
-    junctionCounts: new Uint32Array(junctions.map(j => j[2])),
-    junctionFwd: new Uint32Array(junctions.length),
-    junctionRev: new Uint32Array(junctions.length),
-    junctionDonors: new Uint8Array(junctions.length),
-    junctionAcceptors: new Uint8Array(junctions.length),
-    junctionSplitClass: new Uint8Array(junctions.length),
-  })
+function junctionResult(junctions: JunctionRecord[]) {
+  return makePileupDataResult(junctionData(junctions))
 }
 
 // Two interleaving junctions, the second thinly supported.
-const crossing: [number, number, number][] = [
-  [100, 500, 20],
-  [300, 700, 2],
+const crossing: JunctionRecord[] = [
+  { start: 100, end: 500, count: 20 },
+  { start: 300, end: 700, count: 2 },
 ]
 
 // Every region of these fixtures is on one chromosome; the per-refName partition
@@ -517,7 +511,9 @@ function lanes(...args: Parameters<typeof downKeys>) {
 }
 
 test('auto reserves the strip only while a crossing pair survives the score filter', () => {
-  const m = new Map([[0, grouped([{ key: '', data: junctionData(crossing) }])]])
+  const m = new Map([
+    [0, grouped([{ key: '', data: junctionResult(crossing) }])],
+  ])
   expect(lanes(m, 0, 'auto')).toEqual([''])
   // filtering the 2-read junction leaves nothing to cross => nothing goes down
   expect(lanes(m, 5, 'auto')).toEqual([])
@@ -530,11 +526,11 @@ test('auto ignores nested + disjoint junctions', () => {
       grouped([
         {
           key: '',
-          data: junctionData([
-            [100, 700, 9], // nests the next two
-            [200, 400, 9],
-            [100, 200, 9], // shares a donor => nested, not crossing
-            [800, 900, 9], // disjoint
+          data: junctionResult([
+            { start: 100, end: 700, count: 9 }, // nests the next two
+            { start: 200, end: 400, count: 9 },
+            { start: 100, end: 200, count: 9 }, // shares a donor => nested, not crossing
+            { start: 800, end: 900, count: 9 }, // disjoint
           ]),
         },
       ]),
@@ -545,8 +541,8 @@ test('auto ignores nested + disjoint junctions', () => {
 
 test('auto pools a group across regions, but not across groups', () => {
   const split = new Map([
-    [0, grouped([{ key: '+', data: junctionData([crossing[0]!]) }])],
-    [1, grouped([{ key: '+', data: junctionData([crossing[1]!]) }])],
+    [0, grouped([{ key: '+', data: junctionResult([crossing[0]!]) }])],
+    [1, grouped([{ key: '+', data: junctionResult([crossing[1]!]) }])],
   ])
   expect(lanes(split, 0, 'auto')).toEqual(['+'])
   // same two junctions, but each group assigns sides alone => neither crosses
@@ -554,8 +550,8 @@ test('auto pools a group across regions, but not across groups', () => {
     [
       0,
       grouped([
-        { key: '+', data: junctionData([crossing[0]!]) },
-        { key: '-', data: junctionData([crossing[1]!]) },
+        { key: '+', data: junctionResult([crossing[0]!]) },
+        { key: '-', data: junctionResult([crossing[1]!]) },
       ]),
     ],
   ])
@@ -569,9 +565,15 @@ test('buildJunctionsStripKeys: names only the lanes needing the strip', () => {
     [
       0,
       grouped([
-        { key: 'has', data: junctionData([[100, 700, 3]]) },
-        { key: 'none', data: junctionData([]) },
-        { key: 'filtered', data: junctionData([[200, 400, 1]]) },
+        {
+          key: 'has',
+          data: junctionResult([{ start: 100, end: 700, count: 3 }]),
+        },
+        { key: 'none', data: junctionResult([]) },
+        {
+          key: 'filtered',
+          data: junctionResult([{ start: 200, end: 400, count: 1 }]),
+        },
       ]),
     ],
   ])
@@ -585,12 +587,12 @@ test('buildJunctionsStripKeys: auto names only the lane whose junctions cross', 
     [
       0,
       grouped([
-        { key: 'crossing', data: junctionData(crossing) },
+        { key: 'crossing', data: junctionResult(crossing) },
         {
           key: 'nested',
-          data: junctionData([
-            [100, 700, 9],
-            [200, 400, 9],
+          data: junctionResult([
+            { start: 100, end: 700, count: 9 },
+            { start: 200, end: 400, count: 9 },
           ]),
         },
       ]),
@@ -603,7 +605,9 @@ test('buildJunctionsStripKeys: the keys name the junctions the overlay will look
   // The set is the whole junctions side decision — the layout reserves off its
   // size and `projectJunctionArcs` places each arc off its membership, so a lane
   // has to name WHICH junction goes down, not just that one does.
-  const m = new Map([[0, grouped([{ key: '', data: junctionData(crossing) }])]])
+  const m = new Map([
+    [0, grouped([{ key: '', data: junctionResult(crossing) }])],
+  ])
   expect([...downKeys(m, 0, 'auto').get('')!]).toEqual(['chr1:300:700'])
 })
 
@@ -612,8 +616,11 @@ test('buildJunctionsStripKeys: a hidden lane is never named', () => {
     [
       0,
       grouped([
-        { key: 'shown', data: junctionData([[100, 700, 3]]) },
-        { key: 'self', data: junctionData(crossing) },
+        {
+          key: 'shown',
+          data: junctionResult([{ start: 100, end: 700, count: 3 }]),
+        },
+        { key: 'self', data: junctionResult(crossing) },
       ]),
     ],
   ])

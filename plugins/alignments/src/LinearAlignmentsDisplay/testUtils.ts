@@ -24,6 +24,7 @@ import configSchemaFactory from './configSchema.ts'
 import stateModelFactory from './model.ts'
 
 import type {
+  AlignmentGroup,
   GroupedAlignmentsResult,
   WorkerPileupData,
 } from '../RenderAlignmentDataRPC/types.ts'
@@ -441,11 +442,37 @@ export function createRpcTestEnvironment({
  * (`sectionLayout.test.ts`, `hitTest.test.ts`); this is for the wiring between
  * them, which is where the drift lives.
  *
- * The view is left at the default zoom deliberately: a case that projects bp to
- * screen has to say what scale it means, so it calls `applyView` itself.
+ * The case states its world as data: `config` is the display's config as a
+ * config.json writes it, `regions` the displayed regions (ctgA's first 10 kb
+ * unless said), each with the `groups` its fetch answered, each group's `data`
+ * laid over an empty fetch, and `view` the scale and scroll. The view is left
+ * at the default zoom unless `view` is given: a case that projects bp to
+ * screen has to say what scale it means.
  */
-export function createTestAlignmentsDisplay() {
-  const { baseSession, mount } = bootAlignmentsDisplay()
+export function createTestAlignmentsDisplay({
+  config,
+  regions = [{}],
+  view: viewState,
+}: {
+  config?: Record<string, unknown>
+  regions?: TestRegion[]
+  view?: { bpPerPx: number; offsetPx: number }
+} = {}) {
+  const { baseSession, mount } = bootAlignmentsDisplay(
+    config
+      ? {
+          trackConfig: {
+            displays: [
+              {
+                type: 'LinearAlignmentsDisplay',
+                displayId: TEST_DISPLAY_ID,
+                ...config,
+              },
+            ],
+          },
+        }
+      : {},
+  )
 
   // `arcsByGroup` normalizes SA/RNEXT refNames through the assembly, so the mock
   // has to answer `initialized` + `getCanonicalRefName2`.
@@ -500,13 +527,54 @@ export function createTestAlignmentsDisplay() {
       },
     }))
 
-  const { session, view, display } = mount(Session)
+  const { session, view, display } = mount(
+    Session,
+    config ? { configuration: TEST_DISPLAY_ID } : {},
+  )
   view.setWidth(800)
-  view.setDisplayedRegions([
-    { assemblyName: 'volvox', start: 0, end: 10_000, refName: 'ctgA' },
-  ])
+  view.setDisplayedRegions(
+    regions.map(({ groups, ...region }) => ({
+      assemblyName: 'volvox',
+      refName: 'ctgA',
+      start: 0,
+      end: 10_000,
+      ...region,
+    })),
+  )
+  if (viewState) {
+    view.setNewView(viewState.bpPerPx, viewState.offsetPx)
+  }
+  regions.forEach(({ groups }, i) => {
+    if (groups) {
+      display.setRpcData(
+        i,
+        {
+          groups: groups.map(({ data, ...g }) => ({
+            key: '',
+            label: '',
+            ...g,
+            data: { ...makeEmptyPileupData(), ...data },
+          })),
+        },
+        view.displayedRegions[i]!,
+      )
+    }
+  })
   return { session, view, display, openedWidgets }
 }
+
+/** A displayed region of the test assembly, ctgA:0-10,000 unless said, and what its fetch answered. */
+export interface TestRegion {
+  refName?: string
+  start?: number
+  end?: number
+  reversed?: boolean
+  groups?: (Partial<Omit<AlignmentGroup, 'data'>> & {
+    data: Partial<WorkerPileupData>
+  })[]
+}
+
+const TEST_DISPLAY_ID = 'test_track-LinearAlignmentsDisplay'
 
 /**
  * A built menu row, minus the two kinds that carry no state and are never what

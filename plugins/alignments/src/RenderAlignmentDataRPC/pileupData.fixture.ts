@@ -1,8 +1,14 @@
 import { packInterbaseInstances, namesToBlock } from '@jbrowse/alignments-core'
 
+import { JUNCTION_KINDS } from '../features/junctions/junctionClass.ts'
+import {
+  DINUCLEOTIDE_UNKNOWN,
+  encodeDinucleotide,
+} from '../features/junctions/motif.ts'
 import { emptyModTooltipIndex } from '../shared/modTooltipIndex.ts'
 import { withoutLayout } from './sortLayout.ts'
 
+import type { JunctionKind } from '../features/junctions/junctionClass.ts'
 import type { PileupDataResult, WorkerPileupData } from './types.ts'
 
 /**
@@ -160,6 +166,42 @@ export function baseWorkerPileupData(numReads: number): WorkerPileupData {
     numSoftclips: 0,
     numHardclips: 0,
     detectedModifications: [],
+  }
+}
+
+/** One junction as a fixture states it; every field left out ships as 0. */
+export interface JunctionRecord {
+  start: number
+  end: number
+  count: number
+  fwd?: number
+  rev?: number
+  donor?: string
+  acceptor?: string
+  kind?: JunctionKind
+  depth?: number
+}
+
+function dinucleotide(bases: string | undefined) {
+  return bases === undefined ? DINUCLEOTIDE_UNKNOWN : encodeDinucleotide(bases)
+}
+
+/** The nine parallel junction arrays the worker ships, one entry per record. */
+export function junctionData(junctions: readonly JunctionRecord[]) {
+  return {
+    junctionX1: new Uint32Array(junctions.map(j => j.start)),
+    junctionX2: new Uint32Array(junctions.map(j => j.end)),
+    junctionCounts: new Uint32Array(junctions.map(j => j.count)),
+    junctionFwd: new Uint32Array(junctions.map(j => j.fwd ?? 0)),
+    junctionRev: new Uint32Array(junctions.map(j => j.rev ?? 0)),
+    junctionDonors: new Uint8Array(junctions.map(j => dinucleotide(j.donor))),
+    junctionAcceptors: new Uint8Array(
+      junctions.map(j => dinucleotide(j.acceptor)),
+    ),
+    junctionSplitClass: new Uint8Array(
+      junctions.map(j => JUNCTION_KINDS.indexOf(j.kind ?? 'splice')),
+    ),
+    junctionDepths: new Uint32Array(junctions.map(j => j.depth ?? 0)),
   }
 }
 

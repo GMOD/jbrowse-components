@@ -1,28 +1,17 @@
+import { junctionData } from '../../RenderAlignmentDataRPC/pileupData.fixture.ts'
 import { junctionFilterOf, mergeFilter } from '../../shared/alignmentsFilter.ts'
-import { JUNCTION_KINDS } from './junctionClass.ts'
 import { junctionKey, mergeJunctions, stripJunctionKeys } from './junctions.ts'
-import {
-  DINUCLEOTIDE_UNKNOWN,
-  encodeDinucleotide,
-  SPLICE_MOTIF_NON_CANONICAL,
-} from './motif.ts'
+import { SPLICE_MOTIF_NON_CANONICAL } from './motif.ts'
 
+import type { JunctionRecord } from '../../RenderAlignmentDataRPC/pileupData.fixture.ts'
 import type { CategoryFilter, JunctionFilter } from '../../shared/types.ts'
-import type { JunctionKind } from './junctionClass.ts'
 import type { RegionJunctions, JunctionsPlacement } from './junctions.ts'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 
 // [start, end, count] per junction, plus whatever this test cares about of the
 // raw strand votes and the two motif halves. An absent dinucleotide is an end
 // this region's sequence window did not cover.
-interface JunctionDetail {
-  fwd?: number
-  rev?: number
-  donor?: string
-  acceptor?: string
-  kind?: JunctionKind
-  depth?: number
-}
+type JunctionDetail = Omit<JunctionRecord, 'start' | 'end' | 'count'>
 type Spec = [number, number, number] | [number, number, number, JunctionDetail]
 
 const keep = (minReads = 0, nonCanonical?: CategoryFilter): JunctionFilter => ({
@@ -30,29 +19,17 @@ const keep = (minReads = 0, nonCanonical?: CategoryFilter): JunctionFilter => ({
   nonCanonical,
 })
 
-function dinucleotide(bases: string | undefined) {
-  return bases === undefined ? DINUCLEOTIDE_UNKNOWN : encodeDinucleotide(bases)
-}
-
 function region(refName: string, junctions: Spec[]): RegionJunctions {
-  const details = junctions.map(j => j[3] ?? {})
   return {
     refName,
-    data: {
-      junctionX1: new Uint32Array(junctions.map(j => j[0])),
-      junctionX2: new Uint32Array(junctions.map(j => j[1])),
-      junctionCounts: new Uint32Array(junctions.map(j => j[2])),
-      junctionFwd: new Uint32Array(details.map(d => d.fwd ?? 0)),
-      junctionRev: new Uint32Array(details.map(d => d.rev ?? 0)),
-      junctionDonors: new Uint8Array(details.map(d => dinucleotide(d.donor))),
-      junctionAcceptors: new Uint8Array(
-        details.map(d => dinucleotide(d.acceptor)),
-      ),
-      junctionSplitClass: new Uint8Array(
-        details.map(d => JUNCTION_KINDS.indexOf(d.kind ?? 'splice')),
-      ),
-      junctionDepths: new Uint32Array(details.map(d => d.depth ?? 0)),
-    },
+    data: junctionData(
+      junctions.map(([start, end, count, detail]) => ({
+        start,
+        end,
+        count,
+        ...detail,
+      })),
+    ),
   }
 }
 

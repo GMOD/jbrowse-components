@@ -6,7 +6,10 @@ import {
   resolvePalette,
 } from '@jbrowse/core/ui/palette'
 
-import { makePileupDataResult } from '../../RenderAlignmentDataRPC/pileupData.fixture.ts'
+import {
+  junctionData,
+  makePileupDataResult,
+} from '../../RenderAlignmentDataRPC/pileupData.fixture.ts'
 import {
   JUNCTION_APEX_CLEARANCE_PX,
   junctionArcColor,
@@ -19,23 +22,15 @@ import type { ComputeJunctionArcsOpts } from './junctionArcs.fixture.ts'
 
 // Minimal PileupDataResult with only the junctions fields computeJunctionArcs reads.
 function makeData(counts: number[]): PileupDataResult {
-  const n = counts.length
-  const junctionX1 = new Uint32Array(n)
-  const junctionX2 = new Uint32Array(n)
-  for (let i = 0; i < n; i++) {
-    junctionX1[i] = 100 + i * 100
-    junctionX2[i] = 200 + i * 100
-  }
-  return makePileupDataResult({
-    junctionX1,
-    junctionX2,
-    junctionCounts: new Uint32Array(counts),
-    junctionFwd: new Uint32Array(n),
-    junctionRev: new Uint32Array(n),
-    junctionDonors: new Uint8Array(n),
-    junctionAcceptors: new Uint8Array(n),
-    junctionSplitClass: new Uint8Array(n),
-  })
+  return makePileupDataResult(
+    junctionData(
+      counts.map((count, i) => ({
+        start: 100 + i * 100,
+        end: 200 + i * 100,
+        count,
+      })),
+    ),
+  )
 }
 
 // Side assignment is `junctions.ts`'s job (one decision, shared with the layout
@@ -93,16 +88,13 @@ test('drops every arc when threshold exceeds all counts', () => {
 
 test('wider junctions get taller arcs (span-scaled nesting)', () => {
   // Three junctions of increasing span share a start at bp 100.
-  const data = makePileupDataResult({
-    junctionX1: new Uint32Array([100, 100, 100]),
-    junctionX2: new Uint32Array([150, 300, 1100]),
-    junctionCounts: new Uint32Array([5, 5, 5]),
-    junctionFwd: new Uint32Array([0, 0, 0]),
-    junctionRev: new Uint32Array([0, 0, 0]),
-    junctionDonors: new Uint8Array([0, 0, 0]),
-    junctionAcceptors: new Uint8Array([0, 0, 0]),
-    junctionSplitClass: new Uint8Array([0, 0, 0]),
-  })
+  const data = makePileupDataResult(
+    junctionData([
+      { start: 100, end: 150, count: 5 },
+      { start: 100, end: 300, count: 5 },
+      { start: 100, end: 1100, count: 5 },
+    ]),
+  )
   const arcs = computeJunctionArcs(baseOpts(data, 0))
   expect(arcs[0]!.y).toBeLessThan(arcs[1]!.y)
   expect(arcs[1]!.y).toBeLessThan(arcs[2]!.y)
@@ -114,16 +106,9 @@ test('wider junctions get taller arcs (span-scaled nesting)', () => {
 // 40px strip. The test region draws 1px per bp, so its label sits past the
 // test's default box.
 const deepestDownArc = () => {
-  const data = makePileupDataResult({
-    junctionX1: new Uint32Array([100]),
-    junctionX2: new Uint32Array([100_100]),
-    junctionCounts: new Uint32Array([5]),
-    junctionFwd: new Uint32Array([0]),
-    junctionRev: new Uint32Array([0]),
-    junctionDonors: new Uint8Array([0]),
-    junctionAcceptors: new Uint8Array([0]),
-    junctionSplitClass: new Uint8Array([0]),
-  })
+  const data = makePileupDataResult(
+    junctionData([{ start: 100, end: 100_100, count: 5 }]),
+  )
   return computeJunctionArcs({
     ...baseOpts(data, 0),
     viewWidthPx: 200_000,
@@ -146,16 +131,9 @@ test('the up band spends its whole height on the arc, clearance-free', () => {
   // draws into the scalebar margin the histogram already reserves — charging it
   // the same clearance took 16% off every arc in the default 45px band (35px of
   // drawable height) to buy a rare left-edge overlap with the axis text.
-  const data = makePileupDataResult({
-    junctionX1: new Uint32Array([100]),
-    junctionX2: new Uint32Array([100_100]),
-    junctionCounts: new Uint32Array([5]),
-    junctionFwd: new Uint32Array([0]),
-    junctionRev: new Uint32Array([0]),
-    junctionDonors: new Uint8Array([0]),
-    junctionAcceptors: new Uint8Array([0]),
-    junctionSplitClass: new Uint8Array([0]),
-  })
+  const data = makePileupDataResult(
+    junctionData([{ start: 100, end: 100_100, count: 5 }]),
+  )
   const arc = computeJunctionArcs({
     ...baseOpts(data, 0),
     viewWidthPx: 200_000,
@@ -191,16 +169,12 @@ test('a junctions band shorter than its label clearance labels nothing', () => {
 })
 
 test('suppresses the count label on sub-pixel-narrow junctions', () => {
-  const data = makePileupDataResult({
-    junctionX1: new Uint32Array([100, 100]),
-    junctionX2: new Uint32Array([105, 400]),
-    junctionCounts: new Uint32Array([5, 5]),
-    junctionFwd: new Uint32Array([0, 0]),
-    junctionRev: new Uint32Array([0, 0]),
-    junctionDonors: new Uint8Array([0, 0]),
-    junctionAcceptors: new Uint8Array([0, 0]),
-    junctionSplitClass: new Uint8Array([0, 0]),
-  })
+  const data = makePileupDataResult(
+    junctionData([
+      { start: 100, end: 105, count: 5 },
+      { start: 100, end: 400, count: 5 },
+    ]),
+  )
   const arcs = computeJunctionArcs(baseOpts(data, 0))
   expect(arcs[0]!.label).toBeUndefined()
   expect(arcs[1]!.label).toBeDefined()
@@ -209,16 +183,12 @@ test('suppresses the count label on sub-pixel-narrow junctions', () => {
 test('suppresses the count label when the digits, not the span, overflow', () => {
   // Same 30px span, different counts. A flat span threshold showed both; a
   // 5-digit count needs ~36px of text and has to stay suppressed.
-  const data = makePileupDataResult({
-    junctionX1: new Uint32Array([100, 500]),
-    junctionX2: new Uint32Array([130, 530]),
-    junctionCounts: new Uint32Array([5, 12345]),
-    junctionFwd: new Uint32Array([0, 0]),
-    junctionRev: new Uint32Array([0, 0]),
-    junctionDonors: new Uint8Array([0, 0]),
-    junctionAcceptors: new Uint8Array([0, 0]),
-    junctionSplitClass: new Uint8Array([0, 0]),
-  })
+  const data = makePileupDataResult(
+    junctionData([
+      { start: 100, end: 130, count: 5 },
+      { start: 500, end: 530, count: 12345 },
+    ]),
+  )
   const arcs = computeJunctionArcs(baseOpts(data, 0))
   const showByStart = new Map(arcs.map(a => [a.start, a.label !== undefined]))
   expect(showByStart.get(100)).toBe(true)
@@ -235,16 +205,13 @@ test('tints arcs with the read-alignment strand colors, the neutral from the the
 })
 
 test('places each arc on the side its junction key was assigned', () => {
-  const data = makePileupDataResult({
-    junctionX1: new Uint32Array([100, 200, 500]),
-    junctionX2: new Uint32Array([300, 400, 600]),
-    junctionCounts: new Uint32Array([5, 5, 5]),
-    junctionFwd: new Uint32Array([0, 0, 0]),
-    junctionRev: new Uint32Array([0, 0, 0]),
-    junctionDonors: new Uint8Array([0, 0, 0]),
-    junctionAcceptors: new Uint8Array([0, 0, 0]),
-    junctionSplitClass: new Uint8Array([0, 0, 0]),
-  })
+  const data = makePileupDataResult(
+    junctionData([
+      { start: 100, end: 300, count: 5 },
+      { start: 200, end: 400, count: 5 },
+      { start: 500, end: 600, count: 5 },
+    ]),
+  )
   const arcs = computeJunctionArcs({
     ...baseOpts(data, 0),
     downJunctionKeys: down(['chr1', 200, 400]),
@@ -276,26 +243,12 @@ test('dedupes a junction shared across same-refName regions (collapsed introns)'
   // (the fetch is uncapped); the 5-vs-8 here is synthetic to prove the merge
   // collapses to one arc and keeps the higher count, rather than rendering two
   // arcs that share an identical refName:start:end:strand React key.
-  const region0 = makePileupDataResult({
-    junctionX1: new Uint32Array([100]),
-    junctionX2: new Uint32Array([1100]),
-    junctionCounts: new Uint32Array([5]),
-    junctionFwd: new Uint32Array([0]),
-    junctionRev: new Uint32Array([0]),
-    junctionDonors: new Uint8Array([0]),
-    junctionAcceptors: new Uint8Array([0]),
-    junctionSplitClass: new Uint8Array([0]),
-  })
-  const region1 = makePileupDataResult({
-    junctionX1: new Uint32Array([100]),
-    junctionX2: new Uint32Array([1100]),
-    junctionCounts: new Uint32Array([8]),
-    junctionFwd: new Uint32Array([0]),
-    junctionRev: new Uint32Array([0]),
-    junctionDonors: new Uint8Array([0]),
-    junctionAcceptors: new Uint8Array([0]),
-    junctionSplitClass: new Uint8Array([0]),
-  })
+  const region0 = makePileupDataResult(
+    junctionData([{ start: 100, end: 1100, count: 5 }]),
+  )
+  const region1 = makePileupDataResult(
+    junctionData([{ start: 100, end: 1100, count: 8 }]),
+  )
   const arcs = computeJunctionArcs({
     ...baseOpts(region0, 0),
     rpcDataMap: new Map([
@@ -318,16 +271,17 @@ test('a shared junction whose copies disagree on strand still renders once', () 
   // per-strand duplication `computeJunctions` collapses within a region.
   // The heavier copy wins the tint along with the count.
   const region = (count: number, strand: number) =>
-    makePileupDataResult({
-      junctionX1: new Uint32Array([100]),
-      junctionX2: new Uint32Array([1100]),
-      junctionCounts: new Uint32Array([count]),
-      junctionFwd: new Uint32Array([strand === 1 ? count : 0]),
-      junctionRev: new Uint32Array([strand === -1 ? count : 0]),
-      junctionDonors: new Uint8Array([0]),
-      junctionAcceptors: new Uint8Array([0]),
-      junctionSplitClass: new Uint8Array([0]),
-    })
+    makePileupDataResult(
+      junctionData([
+        {
+          start: 100,
+          end: 1100,
+          count,
+          fwd: strand === 1 ? count : 0,
+          rev: strand === -1 ? count : 0,
+        },
+      ]),
+    )
   const arcs = computeJunctionArcs({
     ...baseOpts(region(5, -1), 0),
     rpcDataMap: new Map([
@@ -363,16 +317,7 @@ describe('a count label whose apex is outside the box is culled', () => {
   // the canvas); a label is a DOM node, so this is where one off screen stops
   // being reconciled on every pan frame.
   const junction = (x1: number, x2: number) =>
-    makePileupDataResult({
-      junctionX1: new Uint32Array([x1]),
-      junctionX2: new Uint32Array([x2]),
-      junctionCounts: new Uint32Array([5]),
-      junctionFwd: new Uint32Array([0]),
-      junctionRev: new Uint32Array([0]),
-      junctionDonors: new Uint8Array([0]),
-      junctionAcceptors: new Uint8Array([0]),
-      junctionSplitClass: new Uint8Array([0]),
-    })
+    makePileupDataResult(junctionData([{ start: x1, end: x2, count: 5 }]))
 
   // the test region draws 1px per bp from x 0, so a bp IS a screen x
   const labelled = (x1: number, x2: number, viewWidthPx: number) => {

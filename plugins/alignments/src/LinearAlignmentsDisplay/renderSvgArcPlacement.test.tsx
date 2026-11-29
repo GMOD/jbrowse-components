@@ -4,12 +4,10 @@ import { getPaletteHost } from '@jbrowse/core/util'
 import { ThemeProvider } from '@mui/material'
 import { renderToString } from 'react-dom/server'
 
-import {
-  createTestAlignmentsDisplay,
-  makeEmptyPileupData,
-  oneReadWithMate,
-} from './testUtils.ts'
+import { junctionData } from '../RenderAlignmentDataRPC/pileupData.fixture.ts'
+import { createTestAlignmentsDisplay, oneReadWithMate } from './testUtils.ts'
 
+import type { WorkerPileupData } from '../RenderAlignmentDataRPC/types.ts'
 import type React from 'react'
 
 // The export waits on the fetch reaching a terminal state, and this harness
@@ -21,48 +19,20 @@ jest.mock('@jbrowse/core/svg/svgReady', () => ({
 
 type TestDisplay = ReturnType<typeof createTestAlignmentsDisplay>['display']
 
-function booted(seed: (display: TestDisplay) => void) {
-  const { view, display } = createTestAlignmentsDisplay()
-  // wide enough that both feet of the arc are on screen
-  view.setNewView(10, 0)
-  seed(display)
-  return display
-}
+const READ_PAIR = oneReadWithMate(5000)
 
-function withReadPair(display: TestDisplay) {
-  display.setDrawnReadConnections('link')
-  display.setRpcData(
-    0,
-    { groups: [{ key: '', label: '', data: oneReadWithMate(5000) }] },
-    display.view.displayedRegions[0]!,
-  )
-}
+const JUNCTION = junctionData([{ start: 1000, end: 5000, count: 20 }])
 
-function withJunction(display: TestDisplay) {
-  display.setShowJunctions(true)
-  display.setRpcData(
-    0,
-    {
-      groups: [
-        {
-          key: '',
-          label: '',
-          data: {
-            ...makeEmptyPileupData(),
-            junctionX1: new Uint32Array([1000]),
-            junctionX2: new Uint32Array([5000]),
-            junctionFwd: new Uint32Array([0]),
-            junctionRev: new Uint32Array([0]),
-            junctionDonors: new Uint8Array([0]),
-            junctionAcceptors: new Uint8Array([0]),
-            junctionSplitClass: new Uint8Array([0]),
-            junctionCounts: new Uint32Array([20]),
-          },
-        },
-      ],
-    },
-    display.view.displayedRegions[0]!,
-  )
+// Wide enough that both feet of the arc are on screen.
+function booted(
+  config: Record<string, unknown>,
+  data: Partial<WorkerPileupData>,
+) {
+  return createTestAlignmentsDisplay({
+    config,
+    view: { bpPerPx: 10, offsetPx: 0 },
+    regions: [{ groups: [{ data }] }],
+  }).display
 }
 
 // The one arc the export draws: the rect its band clips it to, the y its feet
@@ -93,10 +63,10 @@ async function exportedArc(display: TestDisplay) {
 
 describe('the read connections export where their placement puts them', () => {
   test('above: in the strip over coverage, standing on its floor', async () => {
-    const display = booted(d => {
-      withReadPair(d)
-      d.setReadConnectionsPlacement('above')
-    })
+    const display = booted(
+      { readConnections: { show: true, placement: 'above' } },
+      READ_PAIR,
+    )
     const strip = display.readConnectionsHeight
     expect(await exportedArc(display)).toEqual({
       clipTop: 0,
@@ -108,10 +78,10 @@ describe('the read connections export where their placement puts them', () => {
   })
 
   test('below: in the strip under coverage, hanging from its top', async () => {
-    const display = booted(d => {
-      withReadPair(d)
-      d.setReadConnectionsPlacement('below')
-    })
+    const display = booted(
+      { readConnections: { show: true, placement: 'below' } },
+      READ_PAIR,
+    )
     expect(await exportedArc(display)).toEqual({
       clipTop: display.coverageHeight,
       clipHeight: display.readConnectionsHeight,
@@ -122,11 +92,13 @@ describe('the read connections export where their placement puts them', () => {
   })
 
   test('overlay, coverage hidden: the arcs rise in a strip of their own', async () => {
-    const display = booted(d => {
-      d.setShowCoverage(false)
-      d.setReadConnectionsPlacement('overlay')
-      withReadPair(d)
-    })
+    const display = booted(
+      {
+        coverage: { show: false },
+        readConnections: { show: true, placement: 'overlay' },
+      },
+      READ_PAIR,
+    )
     const strip = display.readConnectionsHeight
     expect(await exportedArc(display)).toEqual({
       clipTop: 0,
@@ -139,10 +111,10 @@ describe('the read connections export where their placement puts them', () => {
 
 describe('the junction arcs export where their placement puts them', () => {
   test('above: in the strip over coverage, standing on its floor', async () => {
-    const display = booted(d => {
-      withJunction(d)
-      d.setJunctionsPlacement('above')
-    })
+    const display = booted(
+      { junctions: { show: true, placement: 'above' } },
+      JUNCTION,
+    )
     const strip = display.junctionsHeight
     expect(await exportedArc(display)).toEqual({
       clipTop: 0,
@@ -154,10 +126,10 @@ describe('the junction arcs export where their placement puts them', () => {
   })
 
   test('below: in the strip under coverage, hanging from its top', async () => {
-    const display = booted(d => {
-      withJunction(d)
-      d.setJunctionsPlacement('below')
-    })
+    const display = booted(
+      { junctions: { show: true, placement: 'below' } },
+      JUNCTION,
+    )
     expect(await exportedArc(display)).toEqual({
       clipTop: display.coverageHeight,
       clipHeight: display.junctionsHeight,
@@ -168,14 +140,15 @@ describe('the junction arcs export where their placement puts them', () => {
   })
 
   // The strip above is the arcs' own, so they keep it, rising, with the
-  // coverage band hidden. Hiding the band changes what the display fetches,
-  // so the junction is seeded after it.
+  // coverage band hidden.
   test('above, coverage hidden: the strip keeps its place', async () => {
-    const display = booted(d => {
-      d.setShowCoverage(false)
-      d.setJunctionsPlacement('above')
-      withJunction(d)
-    })
+    const display = booted(
+      {
+        coverage: { show: false },
+        junctions: { show: true, placement: 'above' },
+      },
+      JUNCTION,
+    )
     const strip = display.junctionsHeight
     expect(await exportedArc(display)).toEqual({
       clipTop: 0,
@@ -186,11 +159,13 @@ describe('the junction arcs export where their placement puts them', () => {
   })
 
   test('overlay, coverage hidden: the arcs hang in a strip of their own', async () => {
-    const display = booted(d => {
-      d.setShowCoverage(false)
-      d.setJunctionsPlacement('overlay')
-      withJunction(d)
-    })
+    const display = booted(
+      {
+        coverage: { show: false },
+        junctions: { show: true, placement: 'overlay' },
+      },
+      JUNCTION,
+    )
     expect(await exportedArc(display)).toEqual({
       clipTop: 0,
       clipHeight: display.junctionsHeight,

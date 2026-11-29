@@ -1,13 +1,9 @@
 import { autorun } from 'mobx'
 
-import { encodeDinucleotide } from '../features/junctions/motif.ts'
-import {
-  createTestAlignmentsDisplay,
-  makeEmptyPileupData,
-} from './testUtils.ts'
+import { junctionData } from '../RenderAlignmentDataRPC/pileupData.fixture.ts'
+import { createTestAlignmentsDisplay } from './testUtils.ts'
 
 import type { WorkerPileupData } from '../RenderAlignmentDataRPC/types.ts'
-import type { LinearAlignmentsDisplayModel } from './components/useAlignmentsBase.ts'
 
 // A pan neither re-merges the junctions nor rebuilds the feed their
 // marks draw from, and this file counts both rather than asserting the shape
@@ -31,24 +27,10 @@ const FRAMES = 20
 
 // Two junctions inside the span the pan keeps on screen, so the label count
 // never changes for a reason other than the projection.
-function seedJunctions(display: LinearAlignmentsDisplayModel) {
-  const data: WorkerPileupData = {
-    ...makeEmptyPileupData(),
-    junctionX1: new Uint32Array([1000, 3000]),
-    junctionX2: new Uint32Array([2000, 5000]),
-    junctionFwd: new Uint32Array([40, 0]),
-    junctionRev: new Uint32Array([0, 12]),
-    junctionDonors: new Uint8Array([encodeDinucleotide('GT'), 0]),
-    junctionAcceptors: new Uint8Array([encodeDinucleotide('AG'), 0]),
-    junctionSplitClass: new Uint8Array([0, 0]),
-    junctionCounts: new Uint32Array([40, 12]),
-  }
-  display.setRpcData(
-    0,
-    { groups: [{ key: '', label: '', data }] },
-    display.view.displayedRegions[0]!,
-  )
-}
+const JUNCTIONS = junctionData([
+  { start: 1000, end: 2000, count: 40, fwd: 40, donor: 'GT', acceptor: 'AG' },
+  { start: 3000, end: 5000, count: 12, rev: 12 },
+])
 
 // Distinct values a computed produced, in order — see the file header.
 function identityCounter<T>() {
@@ -65,17 +47,19 @@ function identityCounter<T>() {
   }
 }
 
-function panningDisplay() {
-  const { view, display } = createTestAlignmentsDisplay()
-  view.setNewView(10, 0)
-  display.setShowJunctions(true)
-  display.setShowCoverage(true)
-  return { view, display }
+function panningDisplay(
+  config: Record<string, unknown> = {},
+  data: Partial<WorkerPileupData> = JUNCTIONS,
+) {
+  return createTestAlignmentsDisplay({
+    config: { coverage: { show: true }, junctions: { show: true }, ...config },
+    view: { bpPerPx: 10, offsetPx: 0 },
+    regions: [{ groups: [{ data }] }],
+  })
 }
 
 test('a pan re-merges nothing and rebuilds no feed', () => {
   const { view, display } = panningDisplay()
-  seedJunctions(display)
 
   const merges = identityCounter<unknown>()
   const feeds = identityCounter<unknown>()
@@ -110,9 +94,9 @@ test('a pan re-merges nothing and rebuilds no feed', () => {
 // The count labels are the one part still in the DOM, so they are the one part
 // a pan re-projects, and only while they are shown.
 test('with count labels on, a pan re-projects the labels alone', () => {
-  const { view, display } = panningDisplay()
-  display.setShowJunctionLabels(true)
-  seedJunctions(display)
+  const { view, display } = panningDisplay({
+    junctions: { show: true, labels: { show: true } },
+  })
 
   const feeds = identityCounter<unknown>()
   const labels = identityCounter<unknown>()
@@ -138,14 +122,9 @@ test('with count labels on, a pan re-projects the labels alone', () => {
 // empty array is what lets `JunctionLabelsOverlay`'s observer stop on `===`
 // instead of reconciling a list of empty sections per frame.
 test('a track with no junctions hands the overlay the same empty array', () => {
-  const { view, display } = panningDisplay()
-  display.setShowJunctionLabels(true)
-  display.setRpcData(
-    0,
-    {
-      groups: [{ key: '', label: '', data: makeEmptyPileupData() }],
-    },
-    display.view.displayedRegions[0]!,
+  const { view, display } = panningDisplay(
+    { junctions: { show: true, labels: { show: true } } },
+    {},
   )
 
   const projections = identityCounter<unknown>()
@@ -174,9 +153,7 @@ test('a track with no junctions hands the overlay the same empty array', () => {
 // a pan must not rebuild them: a fresh feed is a re-upload of every band
 // buffer, once per pan frame.
 test('read connections on: a pan leaves the band feeds the same object', () => {
-  const { view, display } = panningDisplay()
-  display.setDrawnReadConnections('link')
-  seedJunctions(display)
+  const { view, display } = panningDisplay({ readConnections: { show: true } })
 
   const feeds = identityCounter<unknown>()
   const stop = autorun(() => {
@@ -197,7 +174,6 @@ test('read connections on: a pan leaves the band feeds the same object', () => {
 test('a pan leaves the legend the same object', () => {
   const { view, display } = panningDisplay()
   display.setShowLegend(true)
-  seedJunctions(display)
 
   const scales = identityCounter<unknown>()
   const stop = autorun(() => {

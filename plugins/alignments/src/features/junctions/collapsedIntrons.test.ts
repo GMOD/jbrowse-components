@@ -1,7 +1,10 @@
-import { makePileupDataResult } from '../../RenderAlignmentDataRPC/pileupData.fixture.ts'
+import {
+  junctionData,
+  makePileupDataResult,
+} from '../../RenderAlignmentDataRPC/pileupData.fixture.ts'
 import { computeJunctionArcs } from './junctionArcs.fixture.ts'
 import { mergeJunctions, stripJunctionKeys } from './junctions.ts'
-import { encodeDinucleotide, spliceMotifLabel } from './motif.ts'
+import { spliceMotifLabel } from './motif.ts'
 
 import type { PileupDataResult } from '../../RenderAlignmentDataRPC/types.ts'
 import type { ComputeJunctionArcsOpts } from './junctionArcs.fixture.ts'
@@ -43,22 +46,19 @@ function junctions(
   specs: [number, number, number][],
   ends: 'neither' | 'donor' | 'acceptor' | 'both' = 'neither',
 ): PileupDataResult {
-  const donor = ends === 'donor' || ends === 'both'
-  const acceptor = ends === 'acceptor' || ends === 'both'
-  return makePileupDataResult({
-    junctionX1: new Uint32Array(specs.map(s => s[0])),
-    junctionX2: new Uint32Array(specs.map(s => s[1])),
-    junctionCounts: new Uint32Array(specs.map(s => s[2])),
-    junctionFwd: new Uint32Array(specs.length),
-    junctionRev: new Uint32Array(specs.length),
-    junctionDonors: new Uint8Array(
-      specs.map(() => (donor ? encodeDinucleotide('GT') : 0)),
+  const donor = ends === 'donor' || ends === 'both' ? 'GT' : undefined
+  const acceptor = ends === 'acceptor' || ends === 'both' ? 'AG' : undefined
+  return makePileupDataResult(
+    junctionData(
+      specs.map(([start, end, count]) => ({
+        start,
+        end,
+        count,
+        donor,
+        acceptor,
+      })),
     ),
-    junctionAcceptors: new Uint8Array(
-      specs.map(() => (acceptor ? encodeDinucleotide('AG') : 0)),
-    ),
-    junctionSplitClass: new Uint8Array(specs.length),
-  })
+  )
 }
 
 // A read carrying a junction spans it, so a BAM overlap query returns that read
