@@ -1,3 +1,4 @@
+import { sidecarOf } from '@jbrowse/add-track-core'
 import { sequenceFormatOf } from '@jbrowse/add-track-core/formats'
 
 import { deepEqual } from './deepEqual.ts'
@@ -449,24 +450,29 @@ export type FileRole =
   | 'cytobands'
   | 'refNameAliases'
 
+const roleOfSidecar: Record<string, FileRole> = {
+  faiLocation: 'fai',
+  gziLocation: 'gzi',
+}
+
 // Classify a single filename into the assembly slot it belongs to, by
 // extension. Returns undefined for files we can't place. Order matters: index
 // sidecars (.fai/.gzi) are checked before the fasta patterns they share a stem
 // with, and the sequence formats before the looser cytoband/alias name matches.
 export function classifyFilename(filename: string): FileRole | undefined {
+  const sidecar = sidecarOf(filename)
   const adapterType = sequenceFormatOf(filename)?.adapterType
-  return /\.fai$/i.test(filename)
-    ? 'fai'
-    : /\.gzi$/i.test(filename)
-      ? 'gzi'
-      : ((adapterType === undefined
-          ? undefined
-          : roleOfSequenceAdapter[adapterType]) ??
-        (/cytoband/i.test(filename)
-          ? 'cytobands'
-          : /alias/i.test(filename)
-            ? 'refNameAliases'
-            : undefined))
+  return (
+    (sidecar ? roleOfSidecar[sidecar.field] : undefined) ??
+    (adapterType === undefined
+      ? undefined
+      : roleOfSequenceAdapter[adapterType]) ??
+    (/cytoband/i.test(filename)
+      ? 'cytobands'
+      : /alias/i.test(filename)
+        ? 'refNameAliases'
+        : undefined)
+  )
 }
 
 // Sort a dropped/pasted set of files into the assembly form fields, picking the

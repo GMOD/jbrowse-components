@@ -1,3 +1,5 @@
+import { fileNameOf, isIndexFileName } from '@jbrowse/add-track-core'
+
 /**
  * The few track load failures whose cause the error text gives away, each told
  * in one sentence: what is wrong, the URL where the error names one, and what
@@ -14,8 +16,6 @@
  * network diagnoses are more specific than "server down or CORS" — a mixed
  * content block and an offline browser — so those stay as they are.
  */
-const INDEX_EXTENSION = /\.(bai|csi|tbi|crai|fai|gzi)(?:[?#]|$)/i
-
 const NETWORK_FAILURE =
   /(?:Network error|Failed to fetch|NetworkError when attempting to fetch resource|Load failed) fetching (\S+)/
 
@@ -38,7 +38,7 @@ export function loadErrorHint(text: string) {
   const ignoredRange = rangeMatch?.[1] ?? rangeMatch?.[2]
   const wrongIndex = /Not a (BAI|TBI|CSI) file/.exec(text)?.[1]
   return notFound
-    ? INDEX_EXTENSION.test(notFound)
+    ? isIndexFileName(fileNameOf(notFound))
       ? `The index ${notFound} was not found (HTTP 404): set the track's index location, or put the index beside the data file.`
       : `${notFound} was not found (HTTP 404): check the track's file location for a typo or a file that moved.`
     : unreachable

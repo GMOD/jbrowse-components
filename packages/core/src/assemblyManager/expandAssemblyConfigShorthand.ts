@@ -1,4 +1,8 @@
-import { fileNameOf, matchFormat } from '@jbrowse/add-track-core'
+import {
+  fileNameOf,
+  matchFormat,
+  refNameAliasAdapterTypeOf,
+} from '@jbrowse/add-track-core'
 
 import { isPlainObject } from '../util/objectUtils.ts'
 import { UNKNOWN } from '../util/tracks.ts'
@@ -71,9 +75,7 @@ export function expandSidecarShorthand(
 
 /** The alias adapter an assembly's `refNameAliases` file is read with. */
 export function refNameAliasAdapterType(uri: string) {
-  return /(sequence_report\.tsv|_assembly_report\.txt)(\.gz)?$/i.test(uri)
-    ? 'NcbiSequenceReportAliasAdapter'
-    : 'RefNameAliasAdapter'
+  return refNameAliasAdapterTypeOf(fileNameOf(uri))
 }
 
 /**

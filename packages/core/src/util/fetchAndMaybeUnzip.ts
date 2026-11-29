@@ -1,3 +1,5 @@
+import { fileNameOf, isGzipName } from '@jbrowse/add-track-core'
+
 import { redactSource } from './getLocationUri.ts'
 import { downloadStatus, phaseOf, updateStatus } from './progress.ts'
 
@@ -52,10 +54,10 @@ export async function fetchAndMaybeUnzip(
   const { statusCallback, signal } = opts
   // the inflater is imported dynamically because this module is reachable from
   // the core/util barrel, so a static import put bgzf-filehandle + pako
-  // (~180KB) on the startup path of every page load. A name ending .gz starts
+  // (~180KB) on the startup path of every page load. A gzip name starts
   // that import beside the download instead of after it; the bytes still decide
   // whether to inflate.
-  const inflater = /\.gz($|[?#])/.test(loc.source ?? '')
+  const inflater = isGzipName(fileNameOf(loc.source ?? ''))
     ? loadInflater()
     : undefined
   inflater?.catch(() => {})

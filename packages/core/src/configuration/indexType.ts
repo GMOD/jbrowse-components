@@ -1,3 +1,5 @@
+import { fileNameOf, indexTypeNamedBy } from '@jbrowse/add-track-core'
+
 import { isPlainObject } from '../util/objectUtils.ts'
 
 /** The sibling index format of a family: TBI for tabix, BAI for BAM. */
@@ -25,8 +27,9 @@ export function isCsiLocation(location: unknown) {
   }
   const { uri, localPath } = location
   const name = typeof uri === 'string' ? uri : localPath
-  // a presigned url carries its query string after the name
-  return typeof name === 'string' && /\.csi$/i.test(name.split(/[?#]/)[0]!)
+  return (
+    typeof name === 'string' && indexTypeNamedBy(fileNameOf(name)) === 'CSI'
+  )
 }
 
 /**
