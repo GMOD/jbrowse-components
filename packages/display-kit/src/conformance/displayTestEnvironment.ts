@@ -306,16 +306,27 @@ export function createDisplayTestEnvironment<T>({
     displayedRegions,
     displaySnapshot,
     skipWidth = false,
+    view: viewPosition,
   }: {
     displayedRegions?: Region[]
     displaySnapshot?: Record<string, unknown>
-    /**
-     * Leave the view unmeasured (`initialized` false), which is the state every
-     * gate getter has to survive without throwing on `view.width`.
-     * `setDisplayedRegions` zooms, which reads the width, so it waits too.
-     */
-    skipWidth?: boolean
-  } = {}) {
+  } & (
+    | {
+        /**
+         * Leave the view unmeasured (`initialized` false), which is the state
+         * every gate getter has to survive without throwing on `view.width`.
+         * `setDisplayedRegions` zooms, which reads the width, so it waits too,
+         * and so does `view`.
+         */
+        skipWidth: true
+        view?: never
+      }
+    | {
+        skipWidth?: false
+        /** Where the measured view sits, applied once the regions are shown. */
+        view?: { bpPerPx: number; offsetPx: number }
+      }
+  ) = {}) {
     const viewRegions = displayedRegions ??
       regions ?? [
         {
@@ -350,6 +361,9 @@ export function createDisplayTestEnvironment<T>({
       view.setWidth(800)
       view.setDisplayedRegions(viewRegions)
       onViewReady?.(view)
+      if (viewPosition) {
+        view.setNewView(viewPosition.bpPerPx, viewPosition.offsetPx)
+      }
     }
     // `displays[0]` is untyped; annotating it makes a getter that doesn't exist
     // on the model a typecheck error rather than a silent any

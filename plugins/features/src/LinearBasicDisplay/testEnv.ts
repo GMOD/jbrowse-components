@@ -14,7 +14,7 @@ import type {
 import type { LinearBasicDisplayModel } from './model.ts'
 import type { MenuItem } from '@jbrowse/core/ui'
 
-export function createTestEnvironment({
+function featureDisplayEnvironment({
   adapterFetchSizeLimit,
   extraAssemblyNames,
   displayConfig,
@@ -48,42 +48,57 @@ export function createTestEnvironment({
     displayConfig,
   })
 
+  return env
+}
+
+export function createTestEnvironment(
+  options: Parameters<typeof featureDisplayEnvironment>[0] = {},
+) {
+  const env = featureDisplayEnvironment(options)
   return {
     ...env,
     createDisplay: (
       displaySnapshot?: Record<string, unknown>,
       // `unmeasuredView` leaves the view before `view.initialized`, where
       // every view-derived getter throws
-      createOpts?: {
-        unmeasuredView?: boolean
-        regions?: TestRegion[]
-        view?: { bpPerPx: number; offsetPx: number }
-      },
-    ) => {
-      const regions = createOpts?.regions
-      const created = env.createDisplay({
+      createOpts?: { unmeasuredView?: boolean },
+    ) =>
+      env.createDisplay({
         displaySnapshot,
         skipWidth: createOpts?.unmeasuredView,
-        displayedRegions: regions?.map(({ data: _data, ...region }) => ({
-          assemblyName: 'volvox',
-          refName: 'ctgA',
-          start: 0,
-          end: 10_000,
-          ...region,
-        })),
-      })
-      const { display, view } = created
-      if (createOpts?.view) {
-        view.setNewView(createOpts.view.bpPerPx, createOpts.view.offsetPx)
-      }
-      regions?.forEach(({ data }, i) => {
-        if (data) {
-          display.setRpcData(i, makeFeatureData(data), view.displayedRegions[i])
-        }
-      })
-      return created
-    },
+      }),
   }
+}
+
+export function createLoadedDisplay({
+  config,
+  regions,
+  view: viewPosition,
+}: {
+  config?: Record<string, unknown>
+  regions?: TestRegion[]
+  view?: { bpPerPx: number; offsetPx: number }
+} = {}) {
+  const { createDisplay } = featureDisplayEnvironment({
+    displayConfig: config,
+  })
+  const created = createDisplay({
+    view: viewPosition,
+    displayedRegions: regions?.map(({ data: _data, ...region }) => ({
+      assemblyName: 'volvox',
+      refName: 'ctgA',
+      start: 0,
+      end: 10_000,
+      ...region,
+    })),
+  })
+  const { display, view } = created
+  regions?.forEach(({ data }, i) => {
+    if (data) {
+      display.setRpcData(i, makeFeatureData(data), view.displayedRegions[i])
+    }
+  })
+  return created
 }
 
 /**

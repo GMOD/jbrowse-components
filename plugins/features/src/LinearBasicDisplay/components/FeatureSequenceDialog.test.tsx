@@ -5,7 +5,7 @@ import { ThemeProvider } from '@mui/material'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 
 import { makeFlatbushItem } from '../../RenderFeatureDataRPC/testUtils.ts'
-import { createTestEnvironment } from '../testEnv.ts'
+import { createLoadedDisplay } from '../testEnv.ts'
 import FeatureSequenceDialog from './FeatureSequenceDialog.tsx'
 
 afterEach(cleanup)
@@ -47,8 +47,7 @@ const fullGene = {
 }
 
 function renderDialog(featureId: string) {
-  const { createDisplay } = createTestEnvironment()
-  const { display, session, mockRpcCall } = createDisplay(undefined, {
+  const { display, session, mockRpcCall } = createLoadedDisplay({
     regions: [{ data: { flatbushItems: [gene] } }],
   })
   mockRpcCall.mockResolvedValue({ feature: fullGene })

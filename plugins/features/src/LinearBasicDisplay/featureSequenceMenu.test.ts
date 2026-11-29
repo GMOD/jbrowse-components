@@ -3,6 +3,7 @@ import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { makeFlatbushItem } from '../RenderFeatureDataRPC/testUtils.ts'
 import {
   clickContextMenuItem,
+  createLoadedDisplay,
   createTestEnvironment,
   rightClick,
 } from './testEnv.ts'
@@ -35,8 +36,7 @@ function loadedGene(subfeatureInfos: SubfeatureInfo[]) {
 
 describe('feature "Get sequence" context menu', () => {
   it('opens the feature sequence dialog for the clicked feature', () => {
-    const { createDisplay } = createTestEnvironment()
-    const { display, session } = createDisplay(undefined, loadedGene([]))
+    const { display, session } = createLoadedDisplay(loadedGene([]))
 
     rightClick(display, gene)
     clickContextMenuItem(display, 'Get sequence...')
@@ -51,8 +51,7 @@ describe('feature "Get sequence" context menu', () => {
   })
 
   it('descends to the clicked isoform, as "open feature details" does', () => {
-    const { createDisplay } = createTestEnvironment()
-    const { display, session } = createDisplay(undefined, loadedGene([eden1]))
+    const { display, session } = createLoadedDisplay(loadedGene([eden1]))
 
     rightClick(display, gene, eden1)
     clickContextMenuItem(display, 'Get sequence...')
@@ -64,9 +63,8 @@ describe('feature "Get sequence" context menu', () => {
   })
 
   it('fetches the drawn feature, not whatever the subfeature calls its parent', () => {
-    const { createDisplay } = createTestEnvironment()
     const nested: SubfeatureInfo = { ...eden1, parentFeatureId: 'EDEN.1' }
-    const { display, session } = createDisplay(undefined, loadedGene([nested]))
+    const { display, session } = createLoadedDisplay(loadedGene([nested]))
 
     rightClick(display, gene, nested)
     clickContextMenuItem(display, 'Get sequence...')

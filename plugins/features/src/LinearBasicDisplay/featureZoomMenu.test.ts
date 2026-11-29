@@ -4,6 +4,7 @@ import {
 } from '../RenderFeatureDataRPC/testUtils.ts'
 import {
   clickContextMenuItem,
+  createLoadedDisplay,
   createTestEnvironment,
   rightClick,
 } from './testEnv.ts'
@@ -31,8 +32,7 @@ function loadGene(display: TestDisplay) {
 
 describe('feature "Zoom to feature" context menu', () => {
   it('frames the whole feature with flanks when the region contains it', () => {
-    const { createDisplay } = createTestEnvironment()
-    const { display, view } = createDisplay(undefined, {
+    const { display, view } = createLoadedDisplay({
       regions: [{ data: { flatbushItems: [gene] } }],
     })
 
@@ -66,7 +66,6 @@ describe('feature "Zoom to feature" context menu', () => {
   })
 
   it('zooms to the base a zero-length feature is painted at', () => {
-    const { createDisplay } = createTestEnvironment()
     const insertion = makeFlatbushItem({
       featureId: 'ins',
       type: 'insertion',
@@ -74,7 +73,7 @@ describe('feature "Zoom to feature" context menu', () => {
       startBp: 4000,
       endBp: 4000,
     })
-    const { display, view } = createDisplay(undefined, {
+    const { display, view } = createLoadedDisplay({
       regions: [{ data: { flatbushItems: [insertion] } }],
     })
 

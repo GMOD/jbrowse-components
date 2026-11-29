@@ -1,7 +1,7 @@
 import { waitFor } from '@testing-library/react'
 
 import { makeFlatbushItem } from '../RenderFeatureDataRPC/testUtils.ts'
-import { createTestEnvironment } from './testEnv.ts'
+import { createLoadedDisplay } from './testEnv.ts'
 
 const gene = makeFlatbushItem({
   featureId: 'EDEN',
@@ -12,8 +12,7 @@ const gene = makeFlatbushItem({
 })
 
 function setup() {
-  const { createDisplay } = createTestEnvironment()
-  const { display, session, mockRpcCall } = createDisplay(undefined, {
+  const { display, session, mockRpcCall } = createLoadedDisplay({
     regions: [{ data: { flatbushItems: [gene] } }],
   })
   return { display, session, mockRpcCall }
