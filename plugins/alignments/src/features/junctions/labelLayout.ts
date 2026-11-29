@@ -19,7 +19,8 @@ export interface JunctionCountAnchor {
 }
 
 /**
- * A count label as drawn. `mark`, its arc's packed ABGR color, is set only on
+ * A junction's read count as drawn, in canvas px: at its arc's apex, or moved
+ * aside to clear another count. `mark`, its arc's packed ABGR color, is set on
  * a count pushed aside and on the count it was pushed off.
  */
 export interface JunctionLabel {
@@ -30,7 +31,7 @@ export interface JunctionLabel {
   mark?: number
 }
 
-/** Room left between two counts set side by side. */
+/** Room left between two counts set side by side; counts closer than this overprint. */
 export const JUNCTION_LABEL_GAP_PX = JUNCTION_LABEL_FONT_SIZE / 2
 
 /** Room a count leaves at a region edge inside the canvas, where the divider is drawn over it. */
@@ -172,14 +173,17 @@ export function nearestSpan(spans: readonly Span[], x: number) {
 }
 
 /**
- * Sets apart count labels that would overprint. Each count keeps to the
- * displayed region its anchor is nearest, inside the canvas and off the
- * dividers; of counts whose arcs coincide on screen in one color and class,
- * only the heaviest shows. Going left to right by anchor, a count is pushed
- * right just clear of the counts before it on its level, and one right-to-left
- * pass pulls back what ran past its region's right edge; a count that would
- * end farther from its anchor than `JUNCTION_LABEL_REACH` allows, or outside
- * its region, is dropped.
+ * Sets apart count labels that would overprint, two counts on one level
+ * closer than `JUNCTION_LABEL_GAP_PX` counting as overprinting. Each count
+ * keeps to the displayed region its anchor is nearest, inside the canvas and
+ * off the dividers. Of counts on one level in one color and class whose arcs'
+ * apexes and half-spans lie within `JUNCTION_TWIN_PX` of each other, only the
+ * heaviest shows. Going left to right by anchor, a count is pushed right just
+ * clear of the counts before it on its level; one right-to-left pass then
+ * pulls back what ran past its region's right edge, pushing left what it
+ * meets. A count that would end farther from its anchor than
+ * `JUNCTION_LABEL_REACH` allows, or outside its region, is dropped. A count
+ * pushed aside that shows, and the count it was pushed off, carry `mark`.
  */
 export function layOutJunctionCounts(
   anchors: readonly JunctionCountAnchor[],

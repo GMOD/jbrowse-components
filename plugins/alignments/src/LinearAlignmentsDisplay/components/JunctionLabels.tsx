@@ -16,7 +16,8 @@ const MARK_HEIGHT_PX = 2
 
 // The read count at each arc's apex, centred on it, shared by the overlay and
 // the export. The halo is the surface color, so it reads in either theme. A
-// count moved aside to clear another is underlined in its arc's color.
+// count moved aside to clear another, and the count it cleared, are each
+// underlined in their arc's color.
 // eslint-disable-next-line no-restricted-syntax -- drawn inside a frozen SVG figure
 export default function JunctionLabels({
   labels,
