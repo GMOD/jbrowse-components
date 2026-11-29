@@ -18,6 +18,12 @@ import type PluginManager from '@jbrowse/core/PluginManager'
 import type { RpcExecuteArgs } from '@jbrowse/core/rpc/RpcRegistry'
 import type { RpcResult } from '@jbrowse/core/util/librpc'
 
+function readsContactMatrices(
+  adapter: object,
+): adapter is Pick<HicAdapter, 'getMultiRegionContactRecords'> {
+  return 'getMultiRegionContactRecords' in adapter
+}
+
 export async function executeRenderHicData({
   pluginManager,
   args,
@@ -46,16 +52,20 @@ export async function executeRenderHicData({
     adapterConfig,
     args.sequenceAdapter,
   )
-  const { pairs, numContacts, appliedNormalizations } = await (
-    dataAdapter as HicAdapter
-  ).getMultiRegionContactRecords(regions, {
-    resolution: binSize,
-    normalization,
-    expected: field === 'observed/expected',
-    control: field === 'observed/control',
-    signal,
-    statusCallback,
-  })
+  if (!readsContactMatrices(dataAdapter)) {
+    throw new Error(
+      `RenderHicData reads a HicAdapter, not ${String(adapterConfig.type)}`,
+    )
+  }
+  const { pairs, numContacts, appliedNormalizations } =
+    await dataAdapter.getMultiRegionContactRecords(regions, {
+      resolution: binSize,
+      normalization,
+      expected: field === 'observed/expected',
+      control: field === 'observed/control',
+      signal,
+      statusCallback,
+    })
   checkAbortSignal(signal)
 
   // A file with no baseline at this binsize, no expected values or no control

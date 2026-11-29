@@ -43,7 +43,6 @@ import type {
 } from './components/hicRenderingBackendTypes.ts'
 import type { HicTrackConfig, HicTrackConfigModel } from './configSchema.ts'
 import type { HicColorField, HicColorScale } from './hicColorConfigSchema.ts'
-import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
 import type { ColorScale } from '@jbrowse/core/ui/colorScale'
 import type { ContentBlock } from '@jbrowse/core/util/blockTypes'
 import type { AdapterRead } from '@jbrowse/core/util/installPrerequisiteFetch'
@@ -610,13 +609,12 @@ export default function stateModelFactory(configSchema: HicTrackConfigModel) {
          * The schema's rules, then the `filter` entries the worker cannot
          * apply.
          */
-        configProblemsOf(conf: AnyConfigurationModel): string[] {
-          const hic = conf as HicTrackConfig
+        configProblemsOf(conf: HicTrackConfig): string[] {
           return [
             ...superConfigProblemsOf(conf),
             ...hicFilterProblems(
-              hic.filter,
-              readConfObject(hic, ['encoding', 'color', 'field']),
+              readConfObject(conf, 'filter'),
+              readConfObject(conf, ['encoding', 'color', 'field']),
             ),
           ]
         },

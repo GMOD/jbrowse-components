@@ -20,3 +20,15 @@ test('inverted domain ends reach the corner and the plot editor as one line', ()
   )
   expect(display.plotProblems(display.plot)).toEqual(display.notices)
 })
+
+test('a filter on a count the cells do not carry reaches the corner', () => {
+  const { display } = createDisplay()
+  setConf(display.configuration, 'filter', [
+    { field: 'distance', gte: 2 },
+    { field: 'control', gte: 2 },
+  ])
+  expect(display.notices).toEqual([
+    'filter: no field "distance"; it takes observed, control',
+    "filter: control is the control map's count, which only an encoding.color.field of observed/control reads",
+  ])
+})
