@@ -462,11 +462,11 @@ The launch opens a genome view on the gene beside the structure, highlights the
 base labelled `R248Q` and selects residue 248. `residues` is author numbering,
 the way a paper cites a site; `transcriptResidues` counts on the transcript's
 translation. The plugins' pages are the reference:
-[reading a ProteinView](https://github.com/GMOD/jbrowse-plugin-protein3d/blob/main/docs/reading-the-view.md),
+[reading a ProteinView](https://github.com/GMOD/jbrowse-plugin-protein3d/blob/main/docs/launching.md#reading-the-result),
 its
-[launch parameters](https://github.com/GMOD/jbrowse-plugin-protein3d/blob/main/docs/launch-parameters.md)
+[launch parameters](https://github.com/GMOD/jbrowse-plugin-protein3d/blob/main/docs/launching.md#parameters)
 and
-[figure properties](https://github.com/GMOD/jbrowse-plugin-protein3d/blob/main/docs/figure-sessions.md),
+[figure properties](https://github.com/GMOD/jbrowse-plugin-protein3d/blob/main/docs/sessions.md),
 and
 [reading an MsaView](https://github.com/GMOD/jbrowse-plugin-msaview/blob/main/docs/reading-the-view.md).
 

@@ -1051,7 +1051,7 @@ loaded, through the config's `plugins`, a hosted config, or a session's
 `type`. Each plugin's launch-parameters page lists its fields:
 
 - `ProteinView` from
-  [`jbrowse-plugin-protein3d`](https://github.com/GMOD/jbrowse-plugin-protein3d/blob/main/docs/launch-parameters.md)
+  [`jbrowse-plugin-protein3d`](https://github.com/GMOD/jbrowse-plugin-protein3d/blob/main/docs/launching.md#parameters)
   (`gene`, `variant`, `uniprotId`, `pdbId`, `url`, `structures`, `transcriptId`,
   `connectedView`, and figure keys such as `marks` and `camera`). Every link in
   the [TP53 structures tutorial](/docs/tutorials/tp53_structures) is one of
