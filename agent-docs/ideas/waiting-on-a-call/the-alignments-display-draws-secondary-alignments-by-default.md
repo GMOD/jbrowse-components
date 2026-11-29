@@ -36,3 +36,15 @@ Which default draws a repeat truthfully without hiding what a secondary says
 Unmeasured: how often a default view outside repeats carries secondaries at
 all, on ONT, HiFi and short reads, which says how many views either default
 changes.
+
+## Spikes
+
+Two unlanded branches draw the stacking option, for captures when the call is
+made:
+
+- `worktree-agent-abc861b22ee95ff88` (`f4bb07ccc5`): a pale blue-grey tint
+  under the plain fill, rows below every primary and supplementary read, and a
+  coverage cap over a line at the depth without them, with ADR text.
+- `worktree-agent-ab64587b68c771510` (`5ab89eea42`): options A (a quieter
+  grey), B (coverage stacks secondary depth on top) and C (rows below), then
+  coverage marks V1 to V9 for the secondaries' share.
