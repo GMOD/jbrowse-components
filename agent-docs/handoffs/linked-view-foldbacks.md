@@ -137,9 +137,14 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
 
 ## Leftover worktrees and branches
 
-Superseded and removable: `agent-acad3c8820d6fa730`, `agent-a5efb71446e512276`,
-`agent-a853172b43b1339f7`, the `band-names` spike
-(`../jbrowse-components-band-names`), and the prototypes Colin does not pick.
+- Landed by cherry-pick, so the removal guard still sees commits main lacks:
+  `agent-a99e52b52eb2f64a8` (the band rename) and the count-label commit in
+  `agent-a7d560d3c71505c14` (that worktree also holds `arcdodge-class-offset`,
+  an open pick).
+- Superseded: `agent-acad3c8820d6fa730`, `agent-a5efb71446e512276`,
+  `agent-a853172b43b1339f7`, and the `band-names` naming spike
+  (`../jbrowse-components-band-names`).
+- Remove the prototypes Colin does not pick once he has picked.
 
 ## Captures
 
