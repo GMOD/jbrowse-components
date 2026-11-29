@@ -370,9 +370,11 @@ function keepsOf(mateDirection: unknown, strand: unknown) {
 function joinBase(
   self: { start: number; end: number; keeps: number },
   other: { start: number; end: number },
+  sameContig: boolean,
 ) {
   const keeps =
-    self.keeps || (self.start + self.end <= other.start + other.end ? -1 : 1)
+    self.keeps ||
+    (sameContig && self.start + self.end <= other.start + other.end ? -1 : 1)
   return keeps === -1 ? self.end - 1 : self.start
 }
 
@@ -403,8 +405,9 @@ function symbolicKeeps(feature: Feature, alt: string) {
  * A VCF end's junction is its position. A paired adapter's end is a block, and the
  * junction is the block's edge on the side the end keeps: stated by
  * `mateDirection` where the adapter knows it, read off the strands where the
- * record states one for each end as BEDPE does, and with neither the two
- * blocks face each other. A PAF row's strand is the query's orientation and
+ * record states one for each end as BEDPE does, and with neither two blocks
+ * on one contig face each other, while a block on another contig than its
+ * mate's joins at its start. A PAF row's strand is the query's orientation and
  * states none for the target, so it names no side.
  */
 export function junctionEnds(
@@ -437,11 +440,12 @@ export function junctionEnds(
       end: mate.end ?? mate.start + 1,
       keeps: keepsOf(mate.mateDirection, mate.strand),
     }
+    const sameContig = refName === mate.refName
     return {
-      own: { refName, pos: joinBase(self, far), keeps: self.keeps },
+      own: { refName, pos: joinBase(self, far, sameContig), keeps: self.keeps },
       mate: {
         refName: mate.refName,
-        pos: joinBase(far, self),
+        pos: joinBase(far, self, sameContig),
         keeps: far.keeps,
       },
     }

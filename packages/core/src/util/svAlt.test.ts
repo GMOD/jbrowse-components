@@ -122,6 +122,21 @@ test('a strand on one end only names no side, and the blocks face each other', (
   })
 })
 
+test('with no strands, two blocks on different contigs each join at their start', () => {
+  expect(
+    junctionEnds(
+      paired({
+        start: 5000,
+        end: 6000,
+        mate: { refName: 'chr2', start: 30, end: 40 },
+      }),
+    ),
+  ).toEqual({
+    own: { refName: 'chr1', pos: 5000, keeps: 0 },
+    mate: { refName: 'chr2', pos: 30, keeps: 0 },
+  })
+})
+
 test('a record naming no other end has none', () => {
   expect(junctionEnds(vcf(['A']))).toBeUndefined()
   expect(junctionEnds(paired({}))).toBeUndefined()

@@ -27,7 +27,7 @@ test('uses an explicit mate field (already 0-based)', () => {
     mate: { refName: 'chr2', start: 500, end: 600 },
   })
   expect(getEndpoint(feature)).toEqual({
-    ownPosition: 199,
+    ownPosition: 100,
     refName: 'chr2',
     position: 500,
   })
