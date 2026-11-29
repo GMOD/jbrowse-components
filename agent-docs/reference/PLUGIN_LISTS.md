@@ -78,7 +78,7 @@ vetting it, and a session opened in-app brings entries nothing has loaded.
 Cancelling that prompt (`origin: 'reload'`, worded for a session the user already has
 open) restores the live session whole and leaves the declined plugins unloaded, so their
 entries stay and the next reload asks again; cancelling a link's prompt opens the default
-session. A plugin store that cannot be reached becomes the prompt, which says so, not an
+session, and a page refresh asks as a link does. A plugin store that cannot be reached becomes the prompt, which says so, not an
 error that costs the session.
 
 **`adminMode` answers where a new install goes (`newPluginHome`), not where an existing

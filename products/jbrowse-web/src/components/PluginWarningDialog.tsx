@@ -35,8 +35,8 @@ const text = {
   },
 }
 
-const storeUnreachableDetails =
-  'The plugin store could not be reached, so JBrowse could not check whether these plugins are listed there'
+const storeUnreachableNote =
+  'The plugin store could not be reached, so JBrowse could not check whether these plugins are listed there.'
 
 const PluginWarningDialog = observer(function PluginWarningDialog({
   kind,
@@ -81,6 +81,7 @@ const PluginWarningDialog = observer(function PluginWarningDialog({
             )
           })}
         </ul>
+        {storeUnreachable ? <div>{storeUnreachableNote}</div> : null}
         {trust}{' '}
         <Button
           variant="contained"
@@ -92,9 +93,7 @@ const PluginWarningDialog = observer(function PluginWarningDialog({
         >
           {show ? 'Hide details' : 'Why am I seeing this?'}
         </Button>
-        {show ? (
-          <div>{storeUnreachable ? storeUnreachableDetails : details}</div>
-        ) : null}
+        {show ? <div>{details}</div> : null}
       </Alert>
       <LabeledCheckbox
         checked={remember}

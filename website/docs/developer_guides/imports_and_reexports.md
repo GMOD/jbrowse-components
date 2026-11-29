@@ -264,9 +264,10 @@ one, which named 25 of core's subpaths, can do this. One published plugin
 bundled 84 files of core that way, including the blob map JBrowse uses to send a
 locally opened file to the worker and a React context the host's provider never
 reaches. From v5, every published subpath a plugin's code imports is served (the
-exceptions are build, shader and test modules), so a plugin built against a v5
-`@jbrowse/core` cannot, and rebuilding an older one against it fixes it. The
-templates' pinned 4.x core still has the older list.
+exceptions are the host's own registry modules, shader sources and test
+helpers), so a plugin built against a v5 `@jbrowse/core` cannot, and rebuilding
+an older one against it fixes it. The templates' pinned 4.x core still has the
+older list.
 
 ## See also
 

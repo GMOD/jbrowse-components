@@ -59,11 +59,12 @@ The rest you implement as needed:
   `pluginManager.rootModel`, as the
   [no-build plugin's menu item](/docs/developer_guides/no_build_plugin#adding-a-global-menu-item)
   does.
-- **A plugin loaded by url that throws fails alone.** A throw from `install()`,
-  from a function given to `addViewType` or its siblings, or from `configure()`
-  leaves the plugin out, or partly registered, and the session opens with a
-  notice naming it.
 - **`version`** — what the plugin store shows beside the name.
+
+A plugin loaded by url that throws fails alone: a throw from `install()`, from a
+function given to `addViewType` or its siblings, or from `configure()` leaves
+the plugin out, or partly registered, and the session opens with a notice naming
+it.
 
 The element-specific guides walk through each type:
 
