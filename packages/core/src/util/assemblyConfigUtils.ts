@@ -1,4 +1,4 @@
-import { sequenceFormatOf } from '@jbrowse/add-track-core'
+import { sequenceFormatOf } from '@jbrowse/add-track-core/formats'
 
 import { deepEqual } from './deepEqual.ts'
 import { getFileName } from './getFileName.ts'
@@ -459,7 +459,9 @@ export function classifyFilename(filename: string): FileRole | undefined {
     ? 'fai'
     : /\.gzi$/i.test(filename)
       ? 'gzi'
-      : ((adapterType && roleOfSequenceAdapter[adapterType]) ??
+      : ((adapterType === undefined
+          ? undefined
+          : roleOfSequenceAdapter[adapterType]) ??
         (/cytoband/i.test(filename)
           ? 'cytobands'
           : /alias/i.test(filename)

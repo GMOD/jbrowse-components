@@ -1,4 +1,4 @@
-import { fileNameOf, sequenceFormatOf } from '@jbrowse/add-track-core'
+import { fileNameOf, sequenceFormatOf } from '@jbrowse/add-track-core/formats'
 
 export interface MakeAssemblyOptions {
   /**
