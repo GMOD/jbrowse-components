@@ -1,4 +1,5 @@
 import {
+  indexSuffixOf,
   matchFormat,
   resolveIndexType,
   trackTypeForAdapter,
@@ -55,14 +56,6 @@ function specFor(
   return wholeFile ? { kind: 'single', ...wholeFile } : entry?.spec
 }
 
-function indexSuffix(spec: AdapterSpec | undefined) {
-  return spec?.kind === 'indexed'
-    ? spec.suffix
-    : spec?.kind === 'sidecar'
-      ? spec.sidecars.find(s => s.fromIndex)?.suffix
-      : undefined
-}
-
 /**
  * What a browser-local file with no index chosen is missing: either its format
  * is read whole instead (`wholeFile`), or it cannot be read until its index is
@@ -79,7 +72,7 @@ export function localIndexNeed(
       ? undefined
       : matchFormat(getFileName(file), adapterHint)
   const wholeFile = wholeFileFallback(entry, file, index, adapterHint)
-  const suffix = indexSuffix(entry?.spec)
+  const suffix = indexSuffixOf(entry?.spec)
   return wholeFile
     ? { kind: 'wholeFile' as const, adapterType: wholeFile.adapterType }
     : entry && 'adapterType' in entry.spec && suffix

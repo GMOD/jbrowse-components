@@ -10,6 +10,7 @@ export {
   indexCandidateNames,
   indexSpellings,
   pairIndexFiles,
+  pairSelection,
 } from '@jbrowse/add-track-core'
 
 /**

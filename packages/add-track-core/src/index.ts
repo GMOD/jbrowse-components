@@ -20,7 +20,9 @@ export { type Span, featureSpans } from './genbankLocation.ts'
 export {
   indexCandidateNames,
   indexSpellings,
+  indexSuffixOf,
   pairIndexFiles,
+  pairSelection,
   resolveIndexType,
   sidecarCandidateNames,
 } from './indexCandidates.ts'

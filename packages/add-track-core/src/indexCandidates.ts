@@ -1,10 +1,14 @@
+import { fileNameOf, formats, matchFormat } from './formats.ts'
+
+import type { AdapterSpec } from './formats.ts'
+
 /**
  * Every conventional spelling of an index file, for the docs that describe this
  * behavior — the prose form of the list {@link indexCandidateNames} builds.
  */
 export const indexSpellings = [
   {
-    name: '`<file>.tbi`, `<file>.bai`, `<file>.crai`',
+    name: '`<file>.tbi`, `<file>.bai`, `<file>.crai`, `<file>.fai`',
     writtenBy: 'samtools, tabix',
   },
   {
@@ -51,42 +55,127 @@ export function sidecarCandidateNames(
   ]
 }
 
-// The tabix family is spelled by its compression, not its content: a `.gz` here
-// is a bgzipped VCF/GFF/BED/SAM, all of which index the same two ways, and
-// `.bgz` is the same file under the name htslib's own tools give it.
-const INDEX_SUFFIXES: [RegExp, string][] = [
-  [/\.bam$/i, '.bai'],
-  [/\.cram$/i, '.crai'],
-  [/\.b?gz$/i, '.tbi'],
+/**
+ * The suffix of the sidecar an "index file" field fills for this format: the
+ * nested index of BAM and the tabix formats, or the `fromIndex` sidecar of CRAM
+ * and FASTA. Undefined for a format that takes no index.
+ */
+export function indexSuffixOf(spec: AdapterSpec | undefined) {
+  return spec?.kind === 'indexed'
+    ? spec.suffix
+    : spec?.kind === 'sidecar'
+      ? spec.sidecars.find(s => s.fromIndex)?.suffix
+      : undefined
+}
+
+function sidecarSuffixesOf(spec: AdapterSpec | undefined) {
+  return spec?.kind === 'indexed'
+    ? [spec.suffix]
+    : spec?.kind === 'sidecar'
+      ? spec.sidecars.map(s => s.suffix)
+      : []
+}
+
+const indexFileSuffixes = [
+  ...new Set([...formats.flatMap(f => sidecarSuffixesOf(f.spec)), '.csi']),
 ]
 
+function isIndexFile(name: string) {
+  const lower = name.toLowerCase()
+  return indexFileSuffixes.some(s => lower.endsWith(s))
+}
+
 /**
- * The index filenames worth looking for beside `fileName`, best guess first.
+ * The index filenames worth looking for beside `fileName`, best guess first,
+ * from its format's entry in the table.
  *
  * One data file has several names its index might carry, and picking only the
  * first left everyone else with a missing-file error naming a path they never
  * wrote. Empty for a file type that carries no sibling index (BigWig, BigBed,
- * hic), which is how a caller knows not to go looking.
+ * hic, a plain `.paf.gz`), which is how a caller knows not to go looking.
  */
 export function indexCandidateNames(fileName: string): string[] {
-  const suffix = INDEX_SUFFIXES.find(([re]) => re.test(fileName))?.[1]
+  const suffix = indexSuffixOf(matchFormat(fileNameOf(fileName))?.spec)
   return suffix ? sidecarCandidateNames(fileName, suffix) : []
 }
 
+// The names a selection may hold a data file's index under, best first. More
+// lenient than the names worth probing for, since asking a selection costs
+// nothing: the stripped spelling for every suffix, and any index suffix at all
+// appended to the data file's own name, which names its data file outright.
+// The format's other sidecars (a `.fa.gz`'s `.gzi`) travel with it without
+// being its index.
+function selectionNames(dataName: string) {
+  const spec = matchFormat(fileNameOf(dataName))?.spec
+  const suffix = indexSuffixOf(spec)
+  const suffixes = suffix
+    ? [suffix, ...(ALTERNATE_SPELLINGS[suffix]?.csi ? ['.csi'] : [])]
+    : []
+  const stem = dataName.replace(/\.[^./\\]+$/, '')
+  const companions = sidecarSuffixesOf(spec)
+    .filter(s => s !== suffix)
+    .map(s => `${dataName}${s}`)
+  return {
+    index: [
+      ...suffixes.map(s => `${dataName}${s}`),
+      ...(stem === dataName ? [] : suffixes.map(s => `${stem}${s}`)),
+      ...indexFileSuffixes
+        .map(s => `${dataName}${s}`)
+        .filter(name => !companions.includes(name)),
+    ],
+    companions,
+  }
+}
+
 /**
- * A selection of files as its data files, each beside the index among them
- * that names it — `reads.bam` with `reads.bam.bai` or `reads.bai` — so a file
- * picker's selection opens one track per data file.
+ * A selection of files split into its data files, each beside the index among
+ * them that names it (`reads.bam` with `reads.bam.bai` or `reads.bai`,
+ * `genome.fa` with `genome.fa.fai`), and the index files no data file there
+ * could have taken. A second sidecar of a format that reads two (the `.gzi`
+ * beside a `.fa.gz` and its `.fai`) is neither: its data file is present, and
+ * every adapter needing it derives it from the data file's own location.
+ *
+ * `nameOf` is what pairs: a bare filename, or a path where same-named files in
+ * different folders must stay apart. It is compared without regard to case.
+ */
+export function pairSelection<T>(
+  files: readonly T[],
+  nameOf: (file: T) => string,
+) {
+  const lower = (file: T) => nameOf(file).toLowerCase()
+  const indexes = files.filter(f => isIndexFile(nameOf(f)))
+  const taken = new Set<T>()
+  const take = (names: string[]) => {
+    const found = names
+      .map(name => indexes.find(f => !taken.has(f) && lower(f) === name))
+      .find(f => f !== undefined)
+    if (found) {
+      taken.add(found)
+    }
+    return found
+  }
+  const data = files.filter(f => !isIndexFile(nameOf(f)))
+  const named = data.map(f => ({ data: f, names: selectionNames(lower(f)) }))
+  const claimable = new Set(
+    named.flatMap(({ names }) => [...names.index, ...names.companions]),
+  )
+  return {
+    pairs: named.map(({ data, names }) => ({ data, index: take(names.index) })),
+    orphanIndexes: indexes.filter(f => !claimable.has(lower(f))),
+  }
+}
+
+/**
+ * A file picker's selection as one entry per track: each data file beside its
+ * index ({@link pairSelection}). An index no data file there could have taken
+ * comes back as a data file of its own, so a caller guessing a track per entry
+ * fails on it rather than dropping it unannounced.
  */
 export function pairIndexFiles<T extends { name: string }>(
   files: readonly T[],
 ): { data: T; index?: T }[] {
-  const indexOf = (data: T) =>
-    files.find(f => indexCandidateNames(data.name).includes(f.name))
-  const indexes = new Set(files.map(indexOf))
-  return files
-    .filter(f => !indexes.has(f))
-    .map(data => ({ data, index: indexOf(data) }))
+  const { pairs, orphanIndexes } = pairSelection(files, f => f.name)
+  return [...pairs, ...orphanIndexes.map(data => ({ data }))]
 }
 
 /**

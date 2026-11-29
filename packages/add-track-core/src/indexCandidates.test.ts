@@ -121,3 +121,37 @@ test('pairIndexFiles puts each index beside the data file it names', () => {
     ['a.bw', undefined],
   ])
 })
+
+describe('the index a format takes comes from its table entry', () => {
+  it('offers a FASTA its .fai, bgzipped or not', () => {
+    expect(indexCandidateNames('genome.fa')).toEqual(['genome.fa.fai'])
+    expect(indexCandidateNames('genome.fa.gz')).toEqual(['genome.fa.gz.fai'])
+  })
+
+  it('offers nothing to a gzipped format that is read whole', () => {
+    // `.b?gz` used to mean tabix, so these probed for a .tbi nothing writes
+    for (const f of ['aln.paf.gz', 'reads.sam.gz', 'liftover.chain.gz']) {
+      expect(indexCandidateNames(f)).toEqual([])
+    }
+  })
+})
+
+test('pairIndexFiles pairs a FASTA with its .fai and keeps the .gzi off the data files', () => {
+  const pairs = pairIndexFiles(
+    ['genome.fa', 'genome.fa.fai', 'g.fa.gz', 'g.fa.gz.fai', 'g.fa.gz.gzi'].map(
+      name => ({ name }),
+    ),
+  )
+  expect(pairs.map(p => [p.data.name, p.index?.name])).toEqual([
+    ['genome.fa', 'genome.fa.fai'],
+    ['g.fa.gz', 'g.fa.gz.fai'],
+  ])
+})
+
+test('pairIndexFiles hands back an index with no data file as an entry of its own', () => {
+  const pairs = pairIndexFiles([{ name: 'a.bw' }, { name: 'reads.bai' }])
+  expect(pairs.map(p => [p.data.name, p.index?.name])).toEqual([
+    ['a.bw', undefined],
+    ['reads.bai', undefined],
+  ])
+})
