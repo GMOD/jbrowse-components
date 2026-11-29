@@ -47,7 +47,10 @@ the site prefix.
 A page's `group` comes from one vocabulary, in this order where a site has it:
 Getting started, Tracks, Navigation and search, Sessions, Theming, Integration,
 Real-world demos. A site adds a group of its own only for pages none of these
-fit (the app's View types, BYO's Data sources). BYO keeps its tutorial order
+fit (the app's View types; BYO's Data sources, Loading and errors, Custom
+plots, Several regions and genomes). The `ExampleGroup` union in
+`examples-site-shared/exampleModel.ts` holds the whole vocabulary, so `astro
+check` rejects a group outside it. BYO keeps its tutorial order
 instead, since each page builds on the one before it: navigation comes before
 tracks there.
 
