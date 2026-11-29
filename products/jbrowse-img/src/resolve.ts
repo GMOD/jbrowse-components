@@ -20,6 +20,7 @@ export function transitionGroup(specifier: string) {
 // jb2capture, which loads them from src too: an edit there reaches both
 // without a rebuild.
 const SRC_PATH =
+  // eslint-disable-next-line no-restricted-syntax -- a source module path
   /^(file:\/\/(?!.*\/node_modules\/).*\/((?:packages|plugins|products)\/(?!(?:jbrowse-img|launch-args|add-track-core|cigar-utils)\/)[^/]+))\/src\/(.+)\.tsx?$/
 
 const staleReported = new Set<string>()

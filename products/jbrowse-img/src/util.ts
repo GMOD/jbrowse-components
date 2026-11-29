@@ -33,6 +33,7 @@ export function isFile(file: string) {
   }
 }
 
+// eslint-disable-next-line no-restricted-syntax -- the image file jbrowse-img writes
 const OUT_FORMAT = /\.(svg|png|pdf)$/i
 
 export function outFormat(outFile: string) {

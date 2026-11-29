@@ -86,7 +86,8 @@ function guessSequenceType(sequence: string) {
       ? sequenceTypes.find(
           t => t !== 'custom' && seqSpecs[t].adapterType === adapterType,
         )
-      : /\.json$/i.test(sequence)
+      : // eslint-disable-next-line no-restricted-syntax -- an assembly config, not a data file
+        /\.json$/i.test(sequence)
         ? 'custom'
         : undefined
   if (!type) {

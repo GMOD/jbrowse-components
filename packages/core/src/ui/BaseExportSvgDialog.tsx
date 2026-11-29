@@ -34,6 +34,7 @@ type ExportFormat = BaseExportSvgOptions['format'] | 'r'
 const EXTENSIONS = { svg: '.svg', png: '.png', r: '.R' } as const
 
 function withExtension(filename: string, format: ExportFormat) {
+  // eslint-disable-next-line no-restricted-syntax -- the export file the dialog writes
   return filename.replace(/\.(svg|png|r)$/i, EXTENSIONS[format])
 }
 

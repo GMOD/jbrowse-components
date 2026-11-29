@@ -40,7 +40,10 @@ const VCF_ADAPTERS: Record<string, ReaderAdapter> = {
 /**
  * Each display ggjbrowse reads, by the reader that reads it, and the adapters
  * it opens: the slot holding the file, the extension the reader knows it by,
- * and the suffix of the index the reader looks for beside it.
+ * and the suffix of the index the reader looks for beside it. The extensions
+ * are ggjbrowse's own `guess_adapter` lists (R/features.R, R/alignments.R,
+ * R/variants.R, R/assembly.R), not the format table's, since a path written
+ * plain must be one the R package reads as this adapter.
  */
 export const READERS: Record<
   string,

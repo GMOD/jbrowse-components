@@ -200,6 +200,18 @@ const noHtmlStitching = [
   },
 ]
 
+// ADR-077: the format table in @jbrowse/add-track-core is the one place that
+// recognises a file by its name. Thirteen copies of it drifted apart before it
+// existed, and a copy that declines a name fails silently — the file guesses
+// nothing, which reads the same as an unsupported format. A regex whose
+// pattern names an extension and ends at the end of the name (`\.bam$`,
+// `\.b?gz$`, `\.ix(?:[?#]|$)`) is that copy.
+const noFileExtensionRegex = {
+  selector: String.raw`Literal[regex.pattern=/\\\.\(?(\?:)?[a-z]/i][regex.pattern=/\$\)?$/]`,
+  message:
+    "Recognise a file by its name through the format table in @jbrowse/add-track-core (`matchFormat`, `sequenceFormatOf`, `stemFor`, `isGzipName`, `isIndexFileName`, `indexTypeNamedBy`, `sidecarOf`, …), adding the fact it lacks there rather than a regex here; a plugin's own format registers through `adapterMetadata.alsoReads` or `indexSuffixes`. A name that is not a data file (an image or config the app writes or opens) takes `// eslint-disable-next-line no-restricted-syntax -- <what the file is>`. ADR-077.",
+}
+
 // The set every non-test file gets. Named because the drift the comment above
 // warns about had already happened to it twice: the two blocks that carve out one
 // file each (`MultiRegionDisplayMixin`, `renderSvg.tsx`) re-listed `restrictedSyntax`
@@ -215,6 +227,7 @@ const sourceRestrictedSyntax = [
   noRecordRefMutation,
   noNoOpStatusCallbackDefault,
   noUnexplainedUntracked,
+  noFileExtensionRegex,
   ...noHtmlStitching,
 ]
 
@@ -657,6 +670,33 @@ export default defineConfig(
       'no-restricted-syntax': ['error', ...sourceRestrictedSyntax],
     },
   },
+  // Where an extension regex is not a copy of the format table: the table
+  // itself; the build, doc and bench tooling, which match the repo's own
+  // source, docs and fixtures; and the R export, which mirrors ggjbrowse's
+  // `guess_adapter` lists (R/features.R, R/alignments.R, R/variants.R,
+  // R/assembly.R) — what the R package reads a path as, which differs from
+  // the table (`.gff3.bgz`, any non-CRAM name as BAM).
+  {
+    files: [
+      'packages/add-track-core/**',
+      'website/**',
+      'scripts/**',
+      'config/**',
+      '**/scripts/**',
+      '**/examples-site/**',
+      '**/benches/**',
+      'packages/shader-tools/**',
+      'packages/browser-test-utils/**',
+      'plugins/linear-genome-view/src/LinearGenomeView/rExport/rScript.ts',
+    ],
+    ignores: ['**/*.test.{ts,tsx}', '**/tests/**', '**/browser-tests/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...sourceRestrictedSyntax.filter(s => s !== noFileExtensionRegex),
+      ],
+    },
+  },
   // `plugins/**/renderSvg.tsx` re-lists the source set further down and so
   // drops these selectors, which is the exemption those files want.
   {
@@ -750,7 +790,9 @@ export default defineConfig(
     rules: {
       'no-restricted-syntax': [
         'error',
-        ...sourceRestrictedSyntax.filter(s => !noHtmlStitching.includes(s)),
+        ...sourceRestrictedSyntax.filter(
+          s => !noHtmlStitching.includes(s) && s !== noFileExtensionRegex,
+        ),
         {
           selector:
             "CallExpression[callee.property.name='localeCompare'][arguments.length=1]",

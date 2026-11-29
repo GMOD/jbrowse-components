@@ -111,6 +111,7 @@ const useStyles = makeStyles()({
   },
 })
 
+// eslint-disable-next-line no-restricted-syntax -- a session or config file, not a data file
 const configFilePattern = /\.(jbrowse|json)$/i
 
 function localLocation(localPath: string): FileLocation {

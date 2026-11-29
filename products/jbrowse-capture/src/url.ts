@@ -25,6 +25,7 @@ export function instanceUrl(instance = PUBLIC_INSTANCE) {
   if (!url || !['http:', 'https:', 'file:'].includes(url.protocol)) {
     throw new Error(`instance "${instance}" is not an http(s) or file URL`)
   }
+  // eslint-disable-next-line no-restricted-syntax -- a web page, not a data file
   if (!url.pathname.endsWith('/') && !/\.html?$/.test(url.pathname)) {
     url.pathname += '/'
   }
