@@ -10,6 +10,7 @@ export {
   refNameAliasAdapterTypeOf,
   searchIndexAdapterTypeOf,
   sequenceFormatOf,
+  sidecarOf,
   stemFor,
   tableAlsoReads,
   trackTypeForAdapter,
@@ -34,7 +35,6 @@ export {
   pairSelection,
   resolveIndexType,
   sidecarCandidateNames,
-  sidecarOf,
 } from './indexCandidates.ts'
 export {
   type LooseTrackInput,

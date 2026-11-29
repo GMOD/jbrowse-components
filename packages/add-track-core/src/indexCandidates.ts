@@ -1,6 +1,6 @@
 import { fileNameOf, formats, isGzipName, matchFormat } from './formats.ts'
 
-import type { AdapterSpec, Sidecar } from './formats.ts'
+import type { AdapterSpec } from './formats.ts'
 
 /**
  * Every conventional spelling of an index file, for the docs that describe this
@@ -111,17 +111,6 @@ const indexTypeOfSuffix: Record<string, 'BAI' | 'TBI' | 'CSI'> = {
 export function indexTypeNamedBy(fileName: string) {
   const lower = fileName.toLowerCase()
   return Object.entries(indexTypeOfSuffix).find(([s]) => lower.endsWith(s))?.[1]
-}
-
-/**
- * The flat sidecar `fileName` is of the table's formats (a `.fai`, a `.gzi`, a
- * `.crai`), if it is one.
- */
-export function sidecarOf(fileName: string): Sidecar | undefined {
-  const lower = fileName.toLowerCase()
-  return formats
-    .flatMap(f => (f.spec.kind === 'sidecar' ? f.spec.sidecars : []))
-    .find(s => lower.endsWith(s.suffix))
 }
 
 const indexWriters: Record<string, string> = {

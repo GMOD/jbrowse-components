@@ -531,6 +531,17 @@ export function fileNameOf(location: string) {
   return path.replaceAll('\\', '/').split('/').at(-1) ?? ''
 }
 
+/**
+ * The flat sidecar `fileName` is of the table's formats (a `.fai`, a `.gzi`, a
+ * `.crai`), if it is one.
+ */
+export function sidecarOf(fileName: string) {
+  const lower = fileName.toLowerCase()
+  return formats
+    .flatMap(f => (f.spec.kind === 'sidecar' ? f.spec.sidecars : []))
+    .find(s => lower.endsWith(s.suffix))
+}
+
 /** The alias adapter an assembly's `refNameAliases` file `fileName` is read with. */
 export function refNameAliasAdapterTypeOf(fileName: string) {
   return (

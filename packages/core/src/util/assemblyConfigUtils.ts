@@ -1,5 +1,4 @@
-import { sidecarOf } from '@jbrowse/add-track-core'
-import { sequenceFormatOf } from '@jbrowse/add-track-core/formats'
+import { sequenceFormatOf, sidecarOf } from '@jbrowse/add-track-core/formats'
 
 import { deepEqual } from './deepEqual.ts'
 import { getFileName } from './getFileName.ts'
