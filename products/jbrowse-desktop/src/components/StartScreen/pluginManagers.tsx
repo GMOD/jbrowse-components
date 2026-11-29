@@ -119,10 +119,7 @@ async function buildPluginManager(
   )
   const pluginManager = new PluginManager(pluginRecords(records, isGlobal))
   pluginManager.createPluggableElements()
-  return {
-    pluginManager,
-    failures: [...unresolved, ...failures, ...pluginManager.installFailures],
-  }
+  return { pluginManager, loadFailures: [...unresolved, ...failures] }
 }
 
 // A manager built from the global plugins alone, so the start screen — which
@@ -130,12 +127,19 @@ async function buildPluginManager(
 // extension points a global plugin contributes to.
 function buildStartScreenPluginManager(): Promise<StartScreenPluginManager> {
   return withGlobalPlugins(async ({ plugins, readError }) => {
-    const built = await buildPluginManager(plugins, () => true)
+    const { pluginManager, loadFailures } = await buildPluginManager(
+      plugins,
+      () => true,
+    )
     // no root model to configure against, which every plugin's configure()
     // already guards for (isAbstractMenuManager), but extension points a plugin
     // registers there have to be in place before the start screen renders
-    built.pluginManager.configure()
-    return { ...built, readError }
+    pluginManager.configure()
+    return {
+      pluginManager,
+      failures: [...loadFailures, ...pluginManager.installFailures],
+      readError,
+    }
   })
 }
 
@@ -280,10 +284,9 @@ async function buildSession(
   // session can remove for itself.
   const globalOnly = merged.filter(d => globalPlugins.includes(d))
   // failures are reported below, once there is a session to report them on
-  const { pluginManager, failures: pluginLoadFailures } =
-    await buildPluginManager(merged, d =>
-      globalOnly.some(g => samePlugin(g, d)),
-    )
+  const { pluginManager, loadFailures } = await buildPluginManager(merged, d =>
+    globalOnly.some(g => samePlugin(g, d)),
+  )
 
   const JBrowseRootModel = JBrowseRootModelFactory({
     pluginManager,
@@ -321,7 +324,10 @@ async function buildSession(
     name: resolveSessionName(defaultSession),
   })
 
-  notifyPluginLoadFailures(rootModel.session, pluginLoadFailures)
+  notifyPluginLoadFailures(rootModel.session, [
+    ...loadFailures,
+    ...pluginManager.installFailures,
+  ])
   if (readError) {
     rootModel.session?.notifyError(globalPluginReadErrorMessage, readError)
   }

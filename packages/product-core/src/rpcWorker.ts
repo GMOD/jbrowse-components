@@ -116,14 +116,15 @@ async function getPluginManager(
   const pluginManager = new PluginManager([
     ...corePlugins.map(P => ({ plugin: new P() })),
     ...runtimePluginRecords(runtimePlugins),
-  ])
+  ]).createPluggableElements()
+  pluginManager.configure()
   for (const { definition, error } of pluginManager.installFailures) {
     console.error(
-      `plugin ${pluginLabel(definition)} failed to install in the worker`,
+      `plugin ${pluginLabel(definition)} failed in the worker`,
       error,
     )
   }
-  return pluginManager.createPluggableElements().configure()
+  return pluginManager
 }
 
 interface WrappedFuncArgs {
