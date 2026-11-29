@@ -45,8 +45,10 @@ export function readSessionInPage(): {
       notices,
       census: {
         views: Number(marker.dataset.appViews) || 0,
-        assemblies: JSON.parse(marker.dataset.appAssemblies ?? '[]'),
-        trackIds: JSON.parse(marker.dataset.appTracks ?? '[]'),
+        assemblies: JSON.parse(
+          marker.dataset.appAssemblies ?? '[]',
+        ) as string[],
+        trackIds: JSON.parse(marker.dataset.appTracks ?? '[]') as string[],
       },
     }
   } catch {
