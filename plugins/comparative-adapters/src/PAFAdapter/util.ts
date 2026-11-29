@@ -192,6 +192,7 @@ export function orientPafRecord(record: PAFRecord, flip: boolean) {
 // is the PAF query side.
 export function makeSyntenyFeature({
   syntenyId,
+  row = syntenyId,
   assemblyName,
   refName,
   start,
@@ -202,6 +203,7 @@ export function makeSyntenyFeature({
   mate,
 }: {
   syntenyId: number
+  row?: number
   assemblyName: string
   refName: string
   start: number
@@ -218,7 +220,7 @@ export function makeSyntenyFeature({
   // are two features that have to draw — and be picked, and dedupe — apart. The
   // separators also keep `1` + `2asm` from reading as `12` + `asm`.
   const data: SimpleFeatureSerialized = {
-    uniqueId: `${syntenyId}-${flip ? 'q' : 't'}-${assemblyName}`,
+    uniqueId: `${row}-${flip ? 'q' : 't'}-${assemblyName}`,
     assemblyName,
     start,
     end,

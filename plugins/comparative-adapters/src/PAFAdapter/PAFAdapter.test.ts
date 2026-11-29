@@ -130,6 +130,41 @@ test('the two ends of a self-alignment carry distinct syntenyIds', async () => {
   ])
 })
 
+// A session's hiddenFeatureIds name features by id, so the id stays the row's
+// while the syntenyId splits per end
+test("a PAF row's feature id is its row index, whichever end is served", async () => {
+  const path = join(mkdtempSync(join(tmpdir(), 'paf-ids-')), 'in.paf')
+  writeFileSync(
+    path,
+    [
+      'ctgA\t10000\t100\t200\t+\tctgA\t10000\t500\t600\t100\t100\t60',
+      'ctgA\t10000\t700\t800\t+\tctgA\t10000\t900\t950\t50\t100\t60',
+    ].join('\n'),
+  )
+  const adapter = new Adapter(
+    MyConfigSchema.create({
+      pafLocation: { localPath: path, locationType: 'LocalPathLocation' },
+      assemblyNames: ['self', 'self'],
+    }),
+  )
+  const ends = await firstValueFrom(
+    adapter
+      .getFeatures({
+        refName: 'ctgA',
+        start: 0,
+        end: 1000,
+        assemblyName: 'self',
+      })
+      .pipe(toArray()),
+  )
+  expect(ends.map(f => [f.id(), f.get('syntenyId')])).toEqual([
+    ['0-q-self', 0],
+    ['1-q-self', 2],
+    ['0-t-self', 1],
+    ['1-t-self', 3],
+  ])
+})
+
 test("a raw PAF keeps an aligner's pi and mi tags", async () => {
   const path = join(mkdtempSync(join(tmpdir(), 'paf-tags-')), 'in.paf')
   writeFileSync(

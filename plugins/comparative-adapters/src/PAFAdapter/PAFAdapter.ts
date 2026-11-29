@@ -133,6 +133,7 @@ export abstract class PafRecordsAdapter<
             observer.next(
               makeSyntenyFeature({
                 syntenyId: sideSyntenyId(i, flip),
+                row: i,
                 assemblyName,
                 refName,
                 start,
