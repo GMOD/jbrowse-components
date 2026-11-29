@@ -174,8 +174,8 @@ these stay until someone clears them by hand.
   (declined), and `spike-fold-strand-blocks` (landed by cherry-pick).
 - Outside the repo: `~/src/jbrowse-components-cifix` (an installed worktree
   used as `JBROWSE_COMPONENTS` for the ggjbrowse check, detached at
-  `4da3611bec`) and `~/src/ggjbrowse-canary` (ggjbrowse branch `engine-check`,
-  pushed as ggjbrowse main `3798725`).
+  `2c1cbc2929`) and `~/src/ggjbrowse-canary` (ggjbrowse branch `engine-check`,
+  pushed as ggjbrowse main `d35c224`, which carries that engine).
 
 ## Captures
 
