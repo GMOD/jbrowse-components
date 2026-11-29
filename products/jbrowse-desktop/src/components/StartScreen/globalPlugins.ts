@@ -1,75 +1,22 @@
-import { setQueryParams } from '@jbrowse/app-core'
-import { pluginLabel } from '@jbrowse/core/pluginDefinitions'
-import {
-  localStorageGetItem,
-  localStorageGetStringArray,
-  localStorageRemoveItem,
-  localStorageSetItem,
-} from '@jbrowse/core/util'
+import { createPluginCrashMarker } from '@jbrowse/app-core'
 
 import { invokeIpc } from '../../ipc.ts'
 
 import type { PluginDefinition } from '@jbrowse/core/pluginDefinitions'
 
-const SAFE_MODE_PARAM = 'safeMode'
-
-// Written once the global plugin list is known to be non-empty, and cleared
-// once a plugin manager has been built with it. Finding it already set at
-// startup means the last attempt never got that far — a plugin that threw while
-// its module was evaluated, hung, or took the renderer down with it — and none
-// of those leave an error anyone can act on, so the next launch skips global
-// plugins instead of reproducing the same crash.
-//
-// Its value is the labels of the plugins that were about to load, so the launch
-// after a crash can name them. That is the whole difference between a banner the
-// user can act on and one that only says something went wrong: with a name they
-// can switch off the plugin, and with the list they can tell how many candidates
-// there are. Older builds wrote "1" here, which parses to no names and still
-// reads as set — the marker's job as a flag does not depend on its shape.
-const LOADING_MARKER = 'jbrowse-desktop-global-plugins-loading'
-
-export type SafeModeReason = 'requested' | 'previousLaunchFailed'
-
-function readSafeModeReason(): SafeModeReason | undefined {
-  // has(), not get(): a bare `?safeMode` is a perfectly ordinary way to write
-  // this by hand and reads back as the empty string, which is falsy
-  return new URLSearchParams(window.location.search).has(SAFE_MODE_PARAM)
-    ? 'requested'
-    : localStorageGetItem(LOADING_MARKER)
-      ? 'previousLaunchFailed'
-      : undefined
-}
-
-// Read once, at module load: the marker is cleared during a successful boot, so
-// asking later would answer a different question than the one callers mean.
-//
-// The names are only read when the marker is what turned safe mode on. Nothing
-// is accused under `?safeMode`, where the user asked for this and no launch
-// failed. `localStorageGetStringArray` absorbs the "1" a build before the marker
-// carried names wrote there: it reads as no names, and still reads as set, which
-// is all readSafeModeReason ever took from it.
-const safeModeReason = readSafeModeReason()
-const safeModeSuspects =
-  safeModeReason === 'previousLaunchFailed'
-    ? localStorageGetStringArray(LOADING_MARKER)
-    : []
+// Builds before the marker named its plugins wrote "1" here, which still reads
+// as set and accuses nobody.
+const crashMarker = createPluginCrashMarker(
+  () => 'jbrowse-desktop-global-plugins-loading',
+)
 
 /**
- * Why global plugins are being skipped this launch, or undefined when they are
- * loading normally.
+ * Why global plugins are being skipped this launch, and which plugins were
+ * loading when the previous launch failed to finish, or undefined when they
+ * are loading normally.
  */
 export function globalPluginSafeMode() {
-  return safeModeReason
-}
-
-/**
- * The plugins that were loading when the previous launch failed to finish, when
- * that is why global plugins are off and the marker recorded them. Empty
- * otherwise — including under `?safeMode`, where nothing failed and there is
- * nothing to accuse.
- */
-export function globalPluginSafeModeSuspects() {
-  return safeModeSuspects
+  return crashMarker.safeMode
 }
 
 /**
@@ -128,36 +75,14 @@ export interface GlobalPluginLoad {
 export async function getGlobalPlugins(): Promise<GlobalPluginLoad> {
   let plugins: GlobalPluginEntry[] = []
   let readError: unknown
-  if (!safeModeReason) {
+  if (!crashMarker.safeMode) {
     try {
       plugins = (await readGlobalPlugins()).filter(p => !p.disabled)
     } catch (e) {
       console.error(e)
       readError = e
     }
-    // Armed after the read, and only when there is in fact something to
-    // suspect. Arming it unconditionally meant a user who has never installed a
-    // global plugin was still told, after any hard crash during session load,
-    // that "global plugins were disabled because the last launch did not finish
-    // loading them" — and put into a safe mode that skips an empty list and so
-    // changes nothing about the crash they are about to hit again. A list whose
-    // entries are all switched off counts as empty here for the same reason:
-    // none of them ran.
-    if (plugins.length > 0) {
-      localStorageSetItem(
-        LOADING_MARKER,
-        JSON.stringify(plugins.map(p => pluginLabel(p))),
-      )
-      // a window closed or reloaded while the bundles are still fetching is
-      // not one a plugin took down; a renderer that dies never gets here
-      window.addEventListener(
-        'pagehide',
-        () => {
-          markGlobalPluginLoadFinished()
-        },
-        { once: true },
-      )
-    }
+    crashMarker.arm(plugins)
   }
   return { plugins, readError }
 }
@@ -186,15 +111,7 @@ export async function setGlobalPlugins(plugins: GlobalPluginEntry[]) {
  * they have done it; the marker's only job is the launch no code survives.
  */
 export function markGlobalPluginLoadFinished() {
-  // Not in safe mode, where no global plugin ran and so nothing has been
-  // vouched for. Clearing it here re-armed them for the next launch, which
-  // reproduced the crash that set the marker in the first place: the app worked
-  // every *other* time it was started, and the "Re-enable" the banner offers was
-  // the only thing standing between the user and that loop. Safe mode now stays
-  // on until they take it off.
-  if (!safeModeReason) {
-    clearGlobalPluginLoadMarker()
-  }
+  crashMarker.finish()
 }
 
 /**
@@ -219,7 +136,7 @@ export async function withGlobalPlugins<T>(
  * emptied the list the marker was about to accuse.
  */
 export function clearGlobalPluginLoadMarker() {
-  localStorageRemoveItem(LOADING_MARKER)
+  crashMarker.clear()
 }
 
 /**
@@ -230,8 +147,7 @@ export function clearGlobalPluginLoadMarker() {
  * the rest.
  */
 export function reloadInSafeMode() {
-  setQueryParams({ [SAFE_MODE_PARAM]: '1' })
-  window.location.reload()
+  crashMarker.reloadInSafeMode()
 }
 
 /**
@@ -239,7 +155,5 @@ export function reloadInSafeMode() {
  * safe mode on by itself.
  */
 export function reloadWithGlobalPlugins() {
-  setQueryParams({ [SAFE_MODE_PARAM]: undefined })
-  clearGlobalPluginLoadMarker()
-  window.location.reload()
+  crashMarker.reloadWithPlugins()
 }

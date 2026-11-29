@@ -1,6 +1,5 @@
-// Safe mode is the way out of a global plugin that crashes the app: skip the
-// list this launch, without discarding it. Both triggers are checked here
-// because the crash-marker one fires with no user involved at all.
+// The global plugin list and how it feeds the crash marker, whose own rules are
+// tested in app-core's pluginCrashMarker.test.ts.
 
 const mockInvoke = jest.fn()
 jest.mock('electron', () => ({ ipcRenderer: { invoke: mockInvoke } }), {
@@ -33,49 +32,10 @@ beforeEach(() => {
   localStorage.clear()
 })
 
-test('loads the list and marks the attempt, then clears it on success', async () => {
-  const g = await importFresh('/')
-  expect(g.globalPluginSafeMode()).toBeUndefined()
-  expect((await g.getGlobalPlugins()).plugins).toEqual(plugins)
-  // still set, and naming what was about to run, so the launch after a crash
-  // can say which plugins it was
-  expect(JSON.parse(localStorage.getItem(LOADING_MARKER)!)).toEqual([
-    'P (https://example.com/p.js)',
-  ])
-  g.markGlobalPluginLoadFinished()
-  expect(localStorage.getItem(LOADING_MARKER)).toBeNull()
-})
-
-test('closing the window during the load clears the marker', async () => {
-  const g = await importFresh('/')
-  await g.getGlobalPlugins()
-  expect(localStorage.getItem(LOADING_MARKER)).not.toBeNull()
-  window.dispatchEvent(new Event('pagehide'))
-  expect(localStorage.getItem(LOADING_MARKER)).toBeNull()
-})
-
 test('a reset forgets the crash along with the list it blamed', async () => {
   const g = await importFresh('/', JSON.stringify(['P (x)']))
   g.clearGlobalPluginLoadMarker()
   expect(localStorage.getItem(LOADING_MARKER)).toBeNull()
-})
-
-test('the launch after a crash can name what was loading', async () => {
-  const g = await importFresh('/', JSON.stringify(['P (x)', 'Q (y)']))
-  expect(g.globalPluginSafeMode()).toBe('previousLaunchFailed')
-  expect(g.globalPluginSafeModeSuspects()).toEqual(['P (x)', 'Q (y)'])
-})
-
-test('a marker from a build that did not record names still means safe mode', async () => {
-  const g = await importFresh('/', '1')
-  expect(g.globalPluginSafeMode()).toBe('previousLaunchFailed')
-  // nothing to accuse, which is the pre-upgrade behaviour and not an error
-  expect(g.globalPluginSafeModeSuspects()).toEqual([])
-})
-
-test('nothing is accused when safe mode was asked for', async () => {
-  const g = await importFresh('/?safeMode=1', JSON.stringify(['P (x)']))
-  expect(g.globalPluginSafeModeSuspects()).toEqual([])
 })
 
 test('a disabled entry is kept but not loaded', async () => {
@@ -110,47 +70,11 @@ test('enabling drops the flag rather than writing false', async () => {
   expect('disabled' in g.withDisabled(off, false)).toBe(false)
 })
 
-test('an empty list arms nothing, so an unrelated crash is not blamed on it', async () => {
-  const g = await importFresh('/')
-  mockInvoke.mockResolvedValue([])
-  expect((await g.getGlobalPlugins()).plugins).toEqual([])
-  expect(localStorage.getItem(LOADING_MARKER)).toBeNull()
-})
-
-test('?safeMode skips the list without touching it', async () => {
-  const g = await importFresh('/?safeMode=1')
-  expect(g.globalPluginSafeMode()).toBe('requested')
-  expect((await g.getGlobalPlugins()).plugins).toEqual([])
-  expect(mockInvoke).not.toHaveBeenCalled()
-})
-
-test('a valueless ?safeMode counts', async () => {
-  const g = await importFresh('/?safeMode')
-  expect(g.globalPluginSafeMode()).toBe('requested')
-})
-
 test('a launch that never finished loading them disables them next time', async () => {
   const g = await importFresh('/', '1')
-  expect(g.globalPluginSafeMode()).toBe('previousLaunchFailed')
+  expect(g.globalPluginSafeMode()?.reason).toBe('previousLaunchFailed')
   expect((await g.getGlobalPlugins()).plugins).toEqual([])
   expect(mockInvoke).not.toHaveBeenCalled()
-})
-
-test('safe mode survives the launch it protected, rather than re-arming', async () => {
-  const g = await importFresh('/', '1')
-  await g.getGlobalPlugins()
-  // nothing ran, so there is nothing to vouch for: clearing here would load the
-  // plugins again next launch and crash on every other start
-  g.markGlobalPluginLoadFinished()
-  expect(localStorage.getItem(LOADING_MARKER)).toBe('1')
-})
-
-test('re-enabling is what turns it back off', async () => {
-  const g = await importFresh('/', '1')
-  // jsdom has no navigation, and says so on the virtual console
-  jest.spyOn(console, 'error').mockImplementation(() => {})
-  g.reloadWithGlobalPlugins()
-  expect(localStorage.getItem(LOADING_MARKER)).toBeNull()
 })
 
 test('a failed read degrades to no global plugins rather than throwing', async () => {

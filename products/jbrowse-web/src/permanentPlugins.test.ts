@@ -1,6 +1,5 @@
-// The permanent plugin list and the safe mode that is the way out of one that
-// crashes the app. Both halves are tested here because the crash-marker trigger
-// fires with no user involved at all.
+// The permanent plugin list and how it feeds the crash marker, whose own rules
+// are tested in app-core's pluginCrashMarker.test.ts.
 
 import type { PluginDefinition } from '@jbrowse/core/pluginDefinitions'
 
