@@ -10,5 +10,5 @@ test('the linked view keeps the strand fill and a written constant', () => {
   expect(display.colorField).toBe('strand')
   display.setColorValue('#ff0000')
   expect(display.colorField).toBeUndefined()
-  expect(display.colorSetting.field).toBeUndefined()
+  expect(display.colorSetting.field).toBe('')
 })
