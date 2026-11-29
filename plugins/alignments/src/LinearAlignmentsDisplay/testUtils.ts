@@ -556,7 +556,7 @@ export function createTestAlignmentsDisplay({
             data: { ...makeEmptyPileupData(), ...data },
           })),
         },
-        view.displayedRegions[i]!,
+        view.displayedRegions[i],
       )
     }
   })
