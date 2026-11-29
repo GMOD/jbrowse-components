@@ -1,7 +1,6 @@
 import { readNameAt, spanOf } from '@jbrowse/alignments-core'
 import { discordantDipPx } from '@jbrowse/sv-core'
 
-import { isChainData } from '../../RenderAlignmentDataRPC/types.ts'
 import { arcSlotCategory } from '../../shaders/palettes.ts'
 // The palette-index rule, generated from alignmentsUniforms.slang (adr-051).
 import { linkedReadColorSlot } from '../../shaders/slang/alignmentsUniforms.js.generated.ts'
@@ -11,6 +10,7 @@ import {
   crossesChromosomes,
   isGpuLinkedReadLine,
   iterLinkedPairs,
+  joinsSubRows,
   linkedReadLinesByRegion,
 } from './compute.ts'
 
@@ -241,8 +241,9 @@ function crossesOwnAlignment(
 // (`isGpuLinkedReadLine`), so only its color sets it apart.
 // A split junction is judged by the way its two segments point on screen,
 // so an inverted fusion viewed with one partner's region flipped reads
-// straight across the seam. Between two sub-rows of one stacked chain it is a
-// straight line from foot to foot, so it stays inside the molecule's block.
+// straight across the seam. Any join between two sub-rows of one stacked
+// molecule, split junction or mate link, is an elbow (`stepElbow`), so it
+// stays inside the molecule's block.
 export function connectorShape(
   pair: LinkedPair,
   r1: DisplayedRegion,
@@ -258,7 +259,7 @@ export function connectorShape(
   // A read that maps back over itself dips under its own row like any other
   // unusual connection, by a set depth (`loopDipPx`).
   const loop = c.mapsBack && sameRow
-  const acrossSubRows = !sameRow && c.isSplit && isChainData(e1.data)
+  const acrossSubRows = joinsSubRows(pair)
   const plain =
     acrossSubRows ||
     loop ||
@@ -279,18 +280,17 @@ export function connectorShape(
   }
 }
 
-// A step between sub-rows runs along whichever of its two rows the read leaves
-// empty between its ends, so it crosses none of its own alignments.
+// A step between sub-rows runs along the first end's row unless the read has
+// an alignment there between its two ends and none on the second end's row.
 function stepElbow(
   pair: LinkedPair,
   displayedRegions: readonly DisplayedRegion[],
 ) {
   const { e2 } = pair
-  return !crossesOwnAlignment(pair, displayedRegions)
-    ? 'runFirst'
-    : !crossesOwnAlignment(pair, displayedRegions, e2.data.readYs[e2.readIdx])
-      ? 'runLast'
-      : undefined
+  return crossesOwnAlignment(pair, displayedRegions) &&
+    !crossesOwnAlignment(pair, displayedRegions, e2.data.readYs[e2.readIdx])
+    ? 'runLast'
+    : 'runFirst'
 }
 
 // How far a maps-back loop dips under its row: four rows, so it clears the

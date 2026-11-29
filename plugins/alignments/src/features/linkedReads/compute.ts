@@ -7,6 +7,7 @@ import {
   readNameAt,
 } from '@jbrowse/alignments-core'
 
+import { isChainData } from '../../RenderAlignmentDataRPC/types.ts'
 import { getOrCreate } from '../../shared/util.ts'
 import {
   ARC_COLOR_INTERCHROM,
@@ -239,20 +240,30 @@ export function* iterLinkedPairs(
   }
 }
 
+/**
+ * Whether a pair's two ends sit on different sub-rows of one molecule that
+ * folds back over itself (ADR-290); in chain layout every other pair shares
+ * its molecule's row.
+ */
+export function joinsSubRows({ e1, e2 }: LinkedPair) {
+  return (
+    isChainData(e1.data) &&
+    e1.data.readYs[e1.readIdx] !== e2.data.readYs[e2.readIdx]
+  )
+}
+
 // The pairs the GPU / Canvas2D straight-line pass draws: normal orientation,
-// both ends in one displayed region, and no unfetched segment between them.
-// The overlay takes every other pair (`isConnectorMarkPair`), since only it can
-// name a hidden-segment junction's loci in a hover.
-export function isGpuLinkedReadLine({
-  e1,
-  e2,
-  c,
-  hiddenSegmentsBetween,
-}: LinkedPair): boolean {
+// both ends in one displayed region, no unfetched segment between them, and
+// not a join between a stacked molecule's sub-rows, which is an elbow. The
+// overlay takes every other pair (`isConnectorMarkPair`), since only it can
+// name a hidden-segment junction's loci in a hover or draw an elbow.
+export function isGpuLinkedReadLine(pair: LinkedPair): boolean {
+  const { e1, e2, c, hiddenSegmentsBetween } = pair
   return (
     c.isNormal &&
     e1.displayedRegionIndex === e2.displayedRegionIndex &&
-    !hiddenSegmentsBetween?.length
+    !hiddenSegmentsBetween?.length &&
+    !joinsSubRows(pair)
   )
 }
 

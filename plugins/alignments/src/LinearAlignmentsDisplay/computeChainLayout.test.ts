@@ -15,7 +15,6 @@ import { emptyModTooltipIndex } from '../shared/modTooltipIndex.ts'
 import { nextRefsToTable } from '../shared/readNextRefs.ts'
 import {
   CHAIN_SUBROW_MIN_OVERLAP_BP,
-  MAX_CHAIN_SUBROWS,
   assignChainSubRows,
   buildChainOverlapsAndIndex,
   computeMultiRegionChainLayout,
@@ -25,6 +24,7 @@ import {
 
 import type { RegionBounds } from '../RenderAlignmentDataRPC/sortLayout.ts'
 import type { PileupDataResult } from '../RenderAlignmentDataRPC/types.ts'
+import type { ChainPiece } from './computeChainLayout.ts'
 
 function makeChainData(opts: {
   regionStart: number
@@ -1031,6 +1031,10 @@ describe('stacked sub-rows for overlapping split segments', () => {
     strand: number,
   ]
 
+  // A record's identity, the same for its copy in every region that holds it.
+  const keyOf = ([start, end, clip, flags, strand]: Piece) =>
+    `${start}:${end}:${clip}:${flags}:${strand}`
+
   // The STK11 foldback: forward to II, jump to IV, reverse back to I, jump to
   // III, forward. Segments 2 and 3 share III–IV.
   const I = 1_216_360
@@ -1056,13 +1060,13 @@ describe('stacked sub-rows for overlapping split segments', () => {
         -strand,
       ])
 
-  const segmentsOf = (pieces: Piece[]) =>
-    pieces.map(([start, end, , flags, strand]) => ({
-      start,
-      end,
-      flags,
-      strand,
-    }))
+  const piecesOf = (pieces: Piece[]) =>
+    pieces.map((piece): ChainPiece => {
+      const [start, end, clip, flags, strand] = piece
+      return { key: keyOf(piece), start, end, clip, flags, strand }
+    })
+
+  const rowsOf = (pieces: Piece[]) => assignChainSubRows(piecesOf(pieces))
 
   function chainWithReads(
     reads: Piece[],
@@ -1100,7 +1104,14 @@ describe('stacked sub-rows for overlapping split segments', () => {
       readPositions[i * 2] = o.minStart
       readPositions[i * 2 + 1] = o.maxEnd
     }
-    return { ...data, readPositions, readFlags, readStrands, readClipAtStart }
+    return {
+      ...data,
+      readKeys: [...reads.map(keyOf), ...others.map(o => o.name)],
+      readPositions,
+      readFlags,
+      readStrands,
+      readClipAtStart,
+    }
   }
 
   function layout(data: PileupDataResult, maxRows?: number) {
@@ -1116,14 +1127,36 @@ describe('stacked sub-rows for overlapping split segments', () => {
     }
   }
 
-  test('the STK11 molecule walks down three steps', () => {
-    expect(assignChainSubRows(segmentsOf(foldback))).toEqual([0, 1, 2])
+  // Each region's pieces laid out together, as each read's row by its key.
+  function layoutRegions(regionPieces: Piece[][], bounds: RegionBounds[]) {
+    const entries = regionPieces.map(
+      (pieces, idx): [number, PileupDataResult] => [
+        idx,
+        chainWithReads(pieces),
+      ],
+    )
+    const out = computeMultiRegionChainLayout(
+      entries,
+      new Map(bounds.map((b, idx) => [idx, b])),
+    )
+    return entries.map(([idx, data]) => {
+      const readYs = readYsFromRowMap(
+        data,
+        out.rowMap,
+        out.subRowsByRegion.get(idx),
+      )
+      return new Map(
+        regionPieces[idx]!.map((piece, i) => [keyOf(piece), readYs[i]]),
+      )
+    })
+  }
+
+  test('the STK11 molecule takes two rows, its forward pieces on the top one', () => {
+    expect(rowsOf(foldback)).toEqual([0, 1, 0])
   })
 
-  test('the STK11 molecule off the other strand keeps the same staircase', () => {
-    expect(assignChainSubRows(segmentsOf(otherStrand(foldback)))).toEqual([
-      2, 1, 0,
-    ])
+  test('the STK11 molecule off the other strand stacks the same', () => {
+    expect(rowsOf(otherStrand(foldback))).toEqual([0, 1, 0])
   })
 
   test('a two-piece foldback has one shape off either strand', () => {
@@ -1131,8 +1164,8 @@ describe('stacked sub-rows for overlapping split segments', () => {
       [1000, 2000, 0, PRIMARY, 1],
       [1200, 1900, 1000, SUPP, -1],
     ]
-    expect(assignChainSubRows(segmentsOf(pieces))).toEqual([1, 0])
-    expect(assignChainSubRows(segmentsOf(otherStrand(pieces)))).toEqual([0, 1])
+    expect(rowsOf(pieces)).toEqual([1, 0])
+    expect(rowsOf(otherStrand(pieces))).toEqual([0, 1])
   })
 
   // An STK11 molecule whose two ways' first junctions both move leftward: a
@@ -1143,8 +1176,27 @@ describe('stacked sub-rows for overlapping split segments', () => {
       [1_196_698, II, 16_000, SUPP, 1],
       [1_222_399, 1_228_566, 36_000, SUPP, -1],
     ]
-    expect(walksForward(segmentsOf(pieces))).toBe(true)
-    expect(walksForward(segmentsOf(otherStrand(pieces)))).toBe(false)
+    expect(walksForward(piecesOf(pieces))).toBe(true)
+    expect(walksForward(piecesOf(otherStrand(pieces)))).toBe(false)
+  })
+
+  test('a fold keeps its rows whatever loads that folds onto neither arm', () => {
+    const arms: Piece[] = [
+      [1000, 2000, 1000, PRIMARY, 1],
+      [1200, 1900, 2000, SUPP, -1],
+    ]
+    const leading: Piece = [100, 400, 0, SUPP, 1]
+    const distantFold: Piece[] = [
+      [50_000, 52_000, 3000, SUPP, -1],
+      [51_000, 51_800, 5000, SUPP, 1],
+    ]
+    expect(rowsOf(arms)).toEqual([1, 0])
+    expect(rowsOf([leading, ...arms])).toEqual([0, 1, 0])
+    expect(rowsOf([...arms, ...distantFold])).toEqual([1, 0, 0, 1])
+  })
+
+  test('the STK11 molecule keeps its rows when its last piece leaves the region', () => {
+    expect(rowsOf(foldback.slice(0, 2))).toEqual([0, 1])
   })
 
   test('only an opposite-strand overlap steps down', () => {
@@ -1156,24 +1208,49 @@ describe('stacked sub-rows for overlapping split segments', () => {
       [1000, 3000, 0, PRIMARY, 1],
       [2000, 4000, 2000, SUPP, -1],
     ]
-    expect(assignChainSubRows(segmentsOf(duplication))).toEqual([0, 0])
-    expect(assignChainSubRows(segmentsOf(otherStrand(duplication)))).toEqual([
-      0, 0,
-    ])
-    expect(assignChainSubRows(segmentsOf(fold))).toEqual([0, 1])
-    expect(assignChainSubRows(segmentsOf(otherStrand(fold)))).toEqual([1, 0])
+    expect(rowsOf(duplication)).toEqual([0, 0])
+    expect(rowsOf(otherStrand(duplication))).toEqual([0, 0])
+    expect(rowsOf(fold)).toEqual([0, 1])
+    expect(rowsOf(otherStrand(fold))).toEqual([1, 0])
+  })
+
+  test('an overlap of exactly the threshold steps down', () => {
+    expect(
+      rowsOf([
+        [1000, 2000, 0, PRIMARY, 1],
+        [2000 - CHAIN_SUBROW_MIN_OVERLAP_BP, 3000, 1000, SUPP, -1],
+      ]),
+    ).toEqual([0, 1])
   })
 
   test('a duplication beside a fold keeps its back-jump on one sub-row', () => {
     expect(
-      assignChainSubRows(
-        segmentsOf([
-          [1000, 3000, 0, PRIMARY, 1],
-          [2000, 5000, 2000, SUPP, 1],
-          [4000, 6000, 5000, SUPP, -1],
-        ]),
-      ),
+      rowsOf([
+        [1000, 3000, 0, PRIMARY, 1],
+        [2000, 5000, 2000, SUPP, 1],
+        [4000, 6000, 5000, SUPP, -1],
+      ]),
     ).toEqual([0, 0, 1])
+  })
+
+  test('the rows do not depend on the order the pieces arrive in', () => {
+    const tiedOnStart: Piece[] = [
+      [1000, 2000, 0, PRIMARY, 1],
+      [1000, 1900, 0, SUPP, -1],
+    ]
+    const tiedOnEnd: Piece[] = [
+      [5000, 6000, 0, SUPP, 1],
+      [5000, 6000, 0, SUPP, -1],
+    ]
+    const byKey = (order: Piece[]) => {
+      const rows = rowsOf(order)
+      return new Map(order.map((piece, k) => [keyOf(piece), rows[k]]))
+    }
+    for (const pieces of [tiedOnStart, tiedOnEnd]) {
+      const expected = byKey(pieces)
+      expect(new Set(expected.values()).size).toBe(2)
+      expect(byKey(pieces.toReversed())).toEqual(expected)
+    }
   })
 
   test('a same-strand overlap keeps one row and its overlap tint', () => {
@@ -1214,20 +1291,18 @@ describe('stacked sub-rows for overlapping split segments', () => {
 
   test('a deletion then a foldback keeps its collinear pieces on one sub-row', () => {
     expect(
-      assignChainSubRows(
-        segmentsOf([
-          [1000, 2000, 0, PRIMARY, 1],
-          [3000, 4000, 1000, SUPP, 1],
-          [1500, 3500, 2000, SUPP, -1],
-        ]),
-      ),
+      rowsOf([
+        [1000, 2000, 0, PRIMARY, 1],
+        [3000, 4000, 1000, SUPP, 1],
+        [1500, 3500, 2000, SUPP, -1],
+      ]),
     ).toEqual([0, 0, 1])
   })
 
-  test('the foldback takes three consecutive rows', () => {
+  test('the foldback takes two consecutive rows', () => {
     const { readYs, maxY, subRowsByRegion } = layout(chainWithReads(foldback))
-    expect([...readYs]).toEqual([0, 1, 2])
-    expect(maxY).toBe(3)
+    expect([...readYs]).toEqual([0, 1, 0])
+    expect(maxY).toBe(2)
     expect(subRowsByRegion.size).toBe(1)
   })
 
@@ -1282,6 +1357,16 @@ describe('stacked sub-rows for overlapping split segments', () => {
     expect(maxY).toBe(1)
   })
 
+  test('a secondary never turns a fold over', () => {
+    expect(
+      rowsOf([
+        [1000, 2000, 0, PRIMARY, 1],
+        [1200, 1900, 2000, SUPP, -1],
+        [1500, 2600, 1000, SAM_FLAG_SECONDARY, -1],
+      ]),
+    ).toEqual([1, 0, 0])
+  })
+
   test('a mate that folds back over itself still steps down', () => {
     const { readYs } = layout(
       chainWithReads([
@@ -1300,28 +1385,22 @@ describe('stacked sub-rows for overlapping split segments', () => {
       ]),
     )
     expect(rowMap.get('other')).toBe(0)
-    expect([...readYs]).toEqual([1, 2, 3, 0])
-    expect(maxY).toBe(4)
+    expect([...readYs]).toEqual([1, 2, 1, 0])
+    expect(maxY).toBe(3)
   })
 
-  test('a many-pass read stops at the sub-row cap', () => {
-    const passes = Array.from(
-      { length: MAX_CHAIN_SUBROWS + 4 },
-      (_, k): Piece => [
-        5000,
-        9000,
-        k * 4000,
-        k === 0 ? PRIMARY : SUPP,
-        k % 2 === 0 ? 1 : -1,
-      ],
-    )
+  test('a many-pass read takes two rows, one per strand, each under its overlap tint', () => {
+    const passes = Array.from({ length: 12 }, (_, k): Piece => [
+      5000,
+      9000,
+      k * 4000,
+      k === 0 ? PRIMARY : SUPP,
+      k % 2 === 0 ? 1 : -1,
+    ])
     const data = chainWithReads(passes)
     const { readYs, maxY } = layout(data)
-    const last = MAX_CHAIN_SUBROWS - 1
-    expect([...readYs]).toEqual(
-      passes.map((_, k) => Math.min(k, MAX_CHAIN_SUBROWS - 1)),
-    )
-    expect(maxY).toBe(MAX_CHAIN_SUBROWS)
+    expect([...readYs]).toEqual(passes.map((_, k) => k % 2))
+    expect(maxY).toBe(2)
     const out = buildChainOverlapsAndIndex(
       {
         ...data,
@@ -1331,7 +1410,7 @@ describe('stacked sub-rows for overlapping split segments', () => {
       },
       readYs,
     )
-    expect([...out.overlapYs]).toEqual([last])
+    expect([...out.overlapYs].toSorted()).toEqual([0, 1])
   })
 
   test('a small fold at one end of a long molecule reserves its rows across the whole molecule', () => {
@@ -1347,17 +1426,6 @@ describe('stacked sub-rows for overlapping split segments', () => {
     expect([...readYs].slice(0, 2).toSorted()).toEqual([0, 1])
     expect(rowMap.get('wider')).toBe(2)
     expect(maxY).toBe(3)
-  })
-
-  test('a stacked molecule keeps its arms in order as pieces at either end leave the region', () => {
-    const order = (rows: number[]) => rows.map(r => r - Math.min(...rows))
-    const full = assignChainSubRows(segmentsOf(foldback))
-    expect(order(assignChainSubRows(segmentsOf(foldback.slice(1))))).toEqual(
-      order(full.slice(1)),
-    )
-    expect(order(assignChainSubRows(segmentsOf(foldback.slice(0, 2))))).toEqual(
-      order(full.slice(0, 2)),
-    )
   })
 
   test('a block taller than the row cap parks every segment on the cap row', () => {
@@ -1382,5 +1450,68 @@ describe('stacked sub-rows for overlapping split segments', () => {
     )
     expect([...out.overlapYs]).toEqual([])
     expect(out.chainFlatbush!.search(IV - 10, 1, IV - 10, 1)).toEqual([0])
+  })
+
+  describe('across regions', () => {
+    // The long reverse piece folds back over two forward ones and ends far
+    // right, in a second region that holds nothing else of the molecule.
+    const long: Piece = [1300, 30_000, 2500, SUPP, -1]
+    const foldRegion: Piece[] = [
+      [100, 400, 0, PRIMARY, 1],
+      [1000, 3000, 500, SUPP, 1],
+      [1200, 2900, 31_000, SUPP, 1],
+      long,
+    ]
+    const twoRegions = (reversed = false): RegionBounds[] => [
+      { refName: 'chr3', start: 0, end: 5000, reversed },
+      { refName: 'chr3', start: 20_000, end: 40_000 },
+    ]
+
+    test('a piece in two regions sits on one row in both', () => {
+      const [left, right] = layoutRegions([foldRegion, [long]], twoRegions())
+      expect([...left!.values()]).toEqual([0, 0, 0, 1])
+      expect(right!.get(keyOf(long))).toBe(1)
+    })
+
+    test('a horizontally flipped region stacks the same', () => {
+      expect(layoutRegions([foldRegion, [long]], twoRegions(true))).toEqual(
+        layoutRegions([foldRegion, [long]], twoRegions()),
+      )
+    })
+
+    test('the same reads cut into more fetch blocks stack the same', () => {
+      const [one] = layoutRegions(
+        [foldRegion],
+        [{ refName: 'chr3', start: 0, end: 40_000 }],
+      )
+      const blocks = layoutRegions(
+        [
+          foldRegion.filter(([start]) => start < 1100),
+          foldRegion.filter(([start, end]) => end > 1100 && start < 2000),
+          foldRegion.filter(([, end]) => end > 2000),
+        ],
+        [
+          { refName: 'chr3', start: 0, end: 1100 },
+          { refName: 'chr3', start: 1100, end: 2000 },
+          { refName: 'chr3', start: 2000, end: 40_000 },
+        ],
+      )
+      for (const region of blocks) {
+        for (const [key, row] of region) {
+          expect([key, row]).toEqual([key, one!.get(key)])
+        }
+      }
+    })
+
+    test('two pieces on two chromosomes never fold', () => {
+      const [left, right] = layoutRegions(
+        [[[1000, 2000, 0, PRIMARY, 1]], [[1000, 2000, 2000, SUPP, -1]]],
+        [
+          { refName: 'chr3', start: 0, end: 5000 },
+          { refName: 'chr5', start: 0, end: 5000 },
+        ],
+      )
+      expect([...left!.values(), ...right!.values()]).toEqual([0, 0])
+    })
   })
 })

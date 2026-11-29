@@ -1703,44 +1703,166 @@ describe('connectorInWindows', () => {
 })
 
 // A foldback: forward to 2000, then back over 1200–1900 on the reverse strand.
-describe('a foldback junction between two sub-rows of a stacked chain', () => {
-  const foldback = (ys: number[], chained: boolean) => {
+describe('joins between two sub-rows of a stacked chain', () => {
+  interface Piece {
+    start: number
+    end: number
+    flags: number
+    strand: number
+    clip: number
+    row: number
+  }
+  const chainOf = (pieces: Piece[], chained = true, name = 'fold') => {
     const data = makeData({
-      names: ['fold', 'fold'],
-      ids: ['fold-primary', 'fold-supp'],
-      flags: [0, SAM_FLAG_SUPPLEMENTARY],
-      strands: [1, -1],
-      positions: [
-        [1000, 2000],
-        [1200, 1900],
-      ],
-      clipAtStart: [0, 1000],
-      ys,
+      names: pieces.map(() => name),
+      ids: pieces.map((_, i) => `${name}-${i}`),
+      flags: pieces.map(p => p.flags),
+      strands: pieces.map(p => p.strand),
+      positions: pieces.map(p => [p.start, p.end]),
+      clipAtStart: pieces.map(p => p.clip),
+      orientations: pieces.map(() => PAIR_DIRECTION_NUM.LR),
+      ys: pieces.map(p => p.row),
     })
     return new Map([
-      [0, chained ? { ...data, readChainIndices: new Uint32Array(2) } : data],
+      [
+        0,
+        chained
+          ? { ...data, readChainIndices: new Uint32Array(pieces.length) }
+          : data,
+      ],
     ])
   }
-  const arcOf = (ys: number[], chained: boolean) =>
+  const arcsOf = (map: ReturnType<typeof chainOf>) =>
     drawnConnectors({
       colors: PALETTE,
       ...baseOpts,
       displayedRegions: [{ refName: 'chr3' }],
-      pairs: enumerateConnectorPairs(foldback(ys, chained)),
+      pairs: enumerateConnectorPairs(map),
     })
+  const foldback = (rows: number[], chained = true) =>
+    chainOf(
+      [
+        { start: 1000, end: 2000, flags: 0, strand: 1, clip: 0, row: rows[0]! },
+        {
+          start: 1200,
+          end: 1900,
+          flags: SAM_FLAG_SUPPLEMENTARY,
+          strand: -1,
+          clip: 1000,
+          row: rows[1]!,
+        },
+      ],
+      chained,
+    )
 
   it('turns at its first foot and runs along the row its read leaves empty', () => {
-    const [arc] = arcOf([1, 0], true)
+    const [arc] = arcsOf(foldback([1, 0]))
     expect(arc!.d).toBe('M 2000 17 C 2000 5 2000 5 1900 5')
   })
 
+  it('runs along its first foot row where that row is empty between its feet', () => {
+    const arcs = arcsOf(
+      chainOf([
+        { start: 1000, end: 2000, flags: 0, strand: 1, clip: 0, row: 0 },
+        {
+          start: 3000,
+          end: 4000,
+          flags: SAM_FLAG_SUPPLEMENTARY,
+          strand: -1,
+          clip: 1000,
+          row: 1,
+        },
+        {
+          start: 2200,
+          end: 2800,
+          flags: SAM_FLAG_SUPPLEMENTARY,
+          strand: -1,
+          clip: 2000,
+          row: 1,
+        },
+      ]),
+    )
+    expect(arcs.find(a => a.x1 === 2000)!.d).toBe(
+      'M 2000 5 C 4000 5 4000 5 4000 17',
+    )
+  })
+
+  it('is still an elbow where both rows hold the read between its feet', () => {
+    const arcs = arcsOf(
+      chainOf([
+        { start: 1000, end: 2000, flags: 0, strand: 1, clip: 0, row: 0 },
+        {
+          start: 1500,
+          end: 5000,
+          flags: SAM_FLAG_SUPPLEMENTARY,
+          strand: -1,
+          clip: 1000,
+          row: 1,
+        },
+        {
+          start: 3000,
+          end: 6000,
+          flags: SAM_FLAG_SUPPLEMENTARY,
+          strand: 1,
+          clip: 5000,
+          row: 0,
+        },
+      ]),
+    )
+    expect(arcs.find(a => a.x1 === 2000)!.d).toBe(
+      'M 2000 5 C 5000 5 5000 5 5000 17',
+    )
+  })
+
+  it('joins a same-strand junction across sub-rows with an elbow, not the straight-line pass', () => {
+    const map = chainOf([
+      { start: 100, end: 400, flags: 0, strand: 1, clip: 0, row: 0 },
+      {
+        start: 1000,
+        end: 3000,
+        flags: SAM_FLAG_SUPPLEMENTARY,
+        strand: 1,
+        clip: 300,
+        row: 1,
+      },
+      {
+        start: 1200,
+        end: 2900,
+        flags: SAM_FLAG_SUPPLEMENTARY,
+        strand: -1,
+        clip: 2300,
+        row: 0,
+      },
+    ])
+    expect(linesOf(map).size).toBe(0)
+    expect(arcsOf(map).find(a => a.x1 === 400)!.d).toBe(
+      'M 400 5 C 1000 5 1000 5 1000 17',
+    )
+  })
+
+  it('joins mates on two sub-rows with an elbow', () => {
+    const R1 = SAM_FLAG_PAIRED | SAM_FLAG_FIRST_IN_PAIR
+    const R2 = SAM_FLAG_PAIRED | SAM_FLAG_SECOND_IN_PAIR
+    const map = chainOf(
+      [
+        { start: 1000, end: 1150, flags: R1, strand: 1, clip: 0, row: 1 },
+        { start: 1400, end: 1550, flags: R2, strand: -1, clip: 0, row: 0 },
+      ],
+      true,
+      'pair',
+    )
+    expect(linesOf(map).size).toBe(0)
+    const [arc] = arcsOf(map)
+    expect(arc!.d).toBe('M 1150 17 C 1400 17 1400 17 1400 5')
+  })
+
   it('still dips on one row', () => {
-    const [arc] = arcOf([0, 0], true)
+    const [arc] = arcsOf(foldback([0, 0]))
     expect(arc!.d).toMatch(/^M 2000 5 C /)
   })
 
   it('still curves between rows outside chain layout', () => {
-    const [arc] = arcOf([1, 0], false)
+    const [arc] = arcsOf(foldback([1, 0], false))
     expect(arc!.d).toMatch(/^M 2000 17 C /)
   })
 })
