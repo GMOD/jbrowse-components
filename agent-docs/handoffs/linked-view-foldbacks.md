@@ -3,8 +3,8 @@ name: linked-view-foldbacks
 description:
   "Long-read SVs drawn straight from a BAM: band names, own-strand colours,
   split-from-SA-tag colour, the count-label layout and two rows for a foldback
-  are landed; the figure reshoot is left, and two wider fixes wait on a spike
-  and a call."
+  are landed and their figures republished; a fold in grey reads and three
+  wider fixes wait on spikes and a call."
 ---
 
 # Long-read SVs in the alignments track
@@ -90,6 +90,19 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
 
 ## Worth fixing
 
+- **A fold in grey reads does not read as a fold.** A config writing
+  `unit: chain` leaves the reads grey, since only the menu action sets the
+  colour field. With the yellow overlap tint gone, a fold's two grey rows look
+  like two reads: `cancer_sv/derivative_synteny`'s "reads cross twice" callout
+  pointed at a plain grey block until its spec set
+  `encoding.color: 'insertSizeAndOrientation'`, which paints the arms light red
+  and blue (before and after in `round5-figures/view/`). Having `unit: chain`
+  default its colour the way the menu does would fix every config-built linked
+  view; that is a default change, so it wants a spike across the panel first.
+- **A count under a band chip.** At `circrna/zkscan1_backsplice` the count of an
+  arc whose apex is off screen to the left sits under the "Aggregate arcs" chip.
+  The count layout keeps off the divider between regions and could keep off the
+  chip row (`bandChipRowWidth`) the same way.
 - **Paired short reads in the linked view** put the discordant pairs below a 500
   px track unless the `svSignal` filter is on (`del_pairs_linked` against
   `del_pairs_linked_svsignal` in `earlier/panel/shots/`): rows fill in start
@@ -102,17 +115,24 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
   `ideas/waiting-on-a-call/one-mark-per-interchromosomal-cluster.md` holds the
   open call on what such a mark would be.
 
-## Follow-ups from what landed
+## Figures
 
-- Published figures still show the old chips, legend titles and menu rows (the
-  `rnaseq/*`, `circrna/*`, SV and `cancer_sv/*` figures, and the menu figures
-  `alignments/select_arc_display`, `alignments/filter_dialog`,
-  `alignments_soft_clipped_menu`, `alignments/read_cloud`), and the long-read
-  linked-view figures show the old colours (`inversion_long_read`,
-  `pangenome/long_reads`, `cancer_sv/k562_fusion_inspector_reads`,
-  `paper/sv_read_evidence*`, `sv_cgiab/translocation_breakpoint_split`,
-  `grant/sv_translocation_*`, jbrowse-img `sv_read_arcs`). Reshoot once two rows
-  lands, since the same figures change again.
+- **Republished on 2026-11-29**: 49 figures, among them every `rnaseq/*` but
+  `junction_track`, the menu figures, the long-read linked-view figures and
+  `cancer_sv/derivative_inserts` and `derivative_synteny`, whose frames grew
+  with a fold's second row. The per-figure comparison against the published
+  copies, with pixel counts, is in `round5-figures/` (`cmp*.txt`, `diffs/`).
+- **Reshot and not published, each for a reason outside this thread**:
+  - `rnaseq/junction_track`: a feature-track count "21" prints under the 1161
+    arc.
+  - `gene_track_collapse_introns`: three isoforms draw under a "One isoform"
+    chip, and the axis's "800" sits under the chip.
+  - `cancer_sv/k562_fusion_inspector_all` and `_pair`: 12 css px clipped below
+    the fold after an SV inspector restyle.
+  - `alignment_clipping_indicators`: the bottom pileup rows are cut.
+- **Not in the figure store, so not shot**: `grant/sv_translocation_*`,
+  `grant/sv_row_*`, and the hand-made `pag2026/linked_reads`,
+  `pag2026/read_arcs` and `inversion_pair_orientation`.
 
 ## Leftover worktrees and branches
 
@@ -125,18 +145,18 @@ these stay until someone clears them by hand.
   `band-names` spike, the `sv-combined` picture branch, and the earlier
   prototypes `agent-acad3c8820d6fa730`, `agent-a5efb71446e512276`,
   `agent-a853172b43b1339f7`, `agent-a947742b0696d93b6`.
-- From 2026-11-29: `agent-ac92d4625fa2417cf` is the live two-row branch.
-  Superseded or landed: `agent-a684a646cd05ab8ec` and `agent-a96f8b4fc38535efc`
-  (two rows, earlier rounds), `agent-a5360d789777ad853`,
-  `agent-ad59959130804f757` and `agent-a1dfeff38b9f541db` (count labels),
-  `agent-aa8f44a649b845772` (SA tag), and the reviewers' detached worktrees
-  `agent-ac4a7eb5009c6f9fd`, `agent-a534ad6977eff6af3`,
-  `agent-a48bc154bc56aabfe`, `agent-a7cba23b9472d5715`,
-  `agent-afcf60b7af4a3a7bb` and `agent-a70bcae358fbcce42` (the last holds
-  untracked `zzprobe-*` files).
-- Outside the repo: `~/src/jbrowse-components-cifix` (branch `ci-fix`, an
-  installed worktree used as `JBROWSE_COMPONENTS` for the ggjbrowse check) and
-  `~/src/ggjbrowse-canary` (ggjbrowse branch `engine-check`).
+- From 2026-11-29, all superseded or landed: `agent-a684a646cd05ab8ec` and
+  `agent-a96f8b4fc38535efc` (two rows, earlier rounds),
+  `agent-a5360d789777ad853`, `agent-ad59959130804f757` and
+  `agent-a1dfeff38b9f541db` (count labels), `agent-aa8f44a649b845772` (SA
+  tag), and the reviewers' detached worktrees `agent-ac4a7eb5009c6f9fd`,
+  `agent-a534ad6977eff6af3`, `agent-a48bc154bc56aabfe`,
+  `agent-a7cba23b9472d5715`, `agent-afcf60b7af4a3a7bb` and
+  `agent-a70bcae358fbcce42` (the last holds untracked `zzprobe-*` files).
+- Outside the repo: `~/src/jbrowse-components-cifix` (an installed worktree
+  used as `JBROWSE_COMPONENTS` for the ggjbrowse check, detached at
+  `4da3611bec`) and `~/src/ggjbrowse-canary` (ggjbrowse branch `engine-check`,
+  pushed as ggjbrowse main `3798725`).
 
 ## Captures
 
@@ -147,15 +167,17 @@ these stay until someone clears them by hand.
   `round4/` is 2026-11-29: `briefs/` (every agent brief), the reviewers' probe
   files (`labels-review*/`, `rows-review/`), `gates/` (the ada logs) and the
   final pictures (`shots-labels5/`, `shots-rows6/`, with `shots-rows4/` for
-  every locus). `earlier/` holds the first two panels.
+  every locus). `round5-figures/` is the figure reshoot (the agent's batches
+  and comparisons, `frames*/` for the three reshot after spec fixes). `earlier/`
+  holds the first two panels.
 - **Keep all of it out of `~/.cache` and out of the session scratchpad**: each
   was emptied mid-session by something unknown, once.
 - **ada ports 3917, 3961 and 3962 hold long-running servers**; a capture
   pointed there shoots the wrong build. Both scripts refuse a busy port and
   check `build-info.json`'s commit.
 - **`npx serve` outlives its parent on ada**; kill by port after a shoot.
-- **A config writing `unit: chain` stays grey**; only the menu action sets the
-  colour field, so a spec sets `encoding.color: 'insertSizeAndOrientation'`.
+- A linked-view spec sets `encoding.color: 'insertSizeAndOrientation'` (see
+  Worth fixing for why).
 - Arrowheads are legible at `pileup: { mark: { height: 14 } }` and dpr 2;
   `filter: [{ field: 'split', equal: true }]` keeps the split reads only.
 - The kero server sends no Content-Length, so `samtools` cannot seek in that
