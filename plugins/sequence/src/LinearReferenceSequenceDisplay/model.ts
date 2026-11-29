@@ -450,5 +450,12 @@ export function modelFactory(
 export type LinearReferenceSequenceDisplayStateModel = ReturnType<
   typeof modelFactory
 >
+
+declare module '@jbrowse/core/PluginManager' {
+  interface DisplayTypeRegistry {
+    LinearReferenceSequenceDisplay: LinearReferenceSequenceDisplayStateModel
+  }
+}
+
 export type LinearReferenceSequenceDisplayModel =
   Instance<LinearReferenceSequenceDisplayStateModel>

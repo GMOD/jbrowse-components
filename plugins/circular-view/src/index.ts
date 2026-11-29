@@ -10,6 +10,8 @@ import LaunchCircularViewF from './LaunchCircularView/index.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { AbstractViewContainer } from '@jbrowse/core/util'
 
+export type { ChordSyntenyDisplayStateModel } from './ChordSyntenyDisplay/models/stateModelFactory.ts'
+
 export default class CircularViewPlugin extends Plugin {
   name = 'CircularViewPlugin'
 

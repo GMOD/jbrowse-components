@@ -17,6 +17,8 @@ import registerRowsShorthand from './rowsShorthand.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
 
+export type { LinearWiggleDisplayStateModel } from './LinearWiggleDisplay/model.ts'
+
 export default class WigglePlugin extends Plugin {
   name = 'WigglePlugin'
 

@@ -5,6 +5,7 @@ import { configSchemaFactory } from './configSchema.ts'
 import { MULTI_WAY_PLOT_EXAMPLES } from './plotExamples.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
+import type { DisplayTypeRegistry } from '@jbrowse/core/PluginManager'
 
 export default function MultiWaySyntenyDisplayF(pluginManager: PluginManager) {
   pluginManager.addDisplayType(() => {
@@ -13,7 +14,7 @@ export default function MultiWaySyntenyDisplayF(pluginManager: PluginManager) {
       name: 'MultiWaySyntenyDisplay',
       displayName: 'Multi-way synteny display',
       configSchema,
-      stateModel: () =>
+      stateModel: (): Promise<DisplayTypeRegistry['MultiWaySyntenyDisplay']> =>
         import('./model.ts').then(f => f.stateModelFactory(configSchema)),
       rpcMethods: ['CoreGetEncodedLayers'],
       trackType: 'SyntenyTrack',

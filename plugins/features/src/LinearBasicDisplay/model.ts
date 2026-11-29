@@ -356,5 +356,12 @@ export default function stateModelFactory(
     })
 }
 
-type LinearBasicDisplayStateModel = ReturnType<typeof stateModelFactory>
+export type LinearBasicDisplayStateModel = ReturnType<typeof stateModelFactory>
+
+declare module '@jbrowse/core/PluginManager' {
+  interface DisplayTypeRegistry {
+    LinearBasicDisplay: LinearBasicDisplayStateModel
+  }
+}
+
 export type LinearBasicDisplayModel = Instance<LinearBasicDisplayStateModel>

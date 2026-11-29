@@ -43,6 +43,9 @@ export type {
   LinearSyntenyViewInit,
 } from './LinearSyntenyView/types.ts'
 
+export type { LGVSyntenyDisplayStateModel } from './LGVSyntenyDisplay/model.ts'
+export type { LinearSyntenyDisplayStateModel } from './LinearSyntenyDisplay/model.ts'
+
 export default class LinearComparativeViewPlugin extends Plugin {
   name = 'LinearComparativeViewPlugin'
 

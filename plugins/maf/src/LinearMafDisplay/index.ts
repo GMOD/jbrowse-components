@@ -6,6 +6,7 @@ import configSchemaF from './configSchema.ts'
 import { MAF_PLOT_EXAMPLES } from './plotExamples.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
+import type { DisplayTypeRegistry } from '@jbrowse/core/PluginManager'
 
 const ReactComponent = lazyWithPreload(
   () => import('./components/LinearMafDisplayComponent.tsx'),
@@ -19,7 +20,7 @@ export default function LinearMafDisplayF(pluginManager: PluginManager) {
       configSchema,
       // lazily loaded: the model chunk is fetched when a MAF track is shown
       // or a session names this display, keeping it out of the initial bundle
-      stateModel: () =>
+      stateModel: (): Promise<DisplayTypeRegistry['LinearMafDisplay']> =>
         import('./stateModel.ts').then(f => f.default(configSchema)),
       ReactComponent,
       viewType: 'LinearGenomeView',

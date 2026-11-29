@@ -16,6 +16,8 @@ import MafTrackF from './MafTrack/index.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
 
+export type { LinearMafDisplayStateModel } from './LinearMafDisplay/stateModel.ts'
+
 export default class MafPlugin extends Plugin {
   name = 'MafPlugin'
 

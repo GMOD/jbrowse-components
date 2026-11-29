@@ -1069,6 +1069,13 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
 export type LinearSyntenyDisplayStateModel = ReturnType<
   typeof stateModelFactory
 >
+
+declare module '@jbrowse/core/PluginManager' {
+  interface DisplayTypeRegistry {
+    LinearSyntenyDisplay: LinearSyntenyDisplayStateModel
+  }
+}
+
 export interface LinearSyntenyDisplayModel extends Instance<LinearSyntenyDisplayStateModel> {}
 
 export default stateModelFactory

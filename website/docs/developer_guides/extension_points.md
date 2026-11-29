@@ -567,7 +567,11 @@ extendViewType(pluginManager, 'LinearGenomeView', stateModel =>
 `stateModel` is typed, so `self` is typed through the rest of the chain with no
 `as`. The name is checked too: register your view or display in the registry
 beside its state model type, and a typo or a rename becomes a compile error,
-where an unchecked name would leave the extension unapplied with no error.
+where an unchecked name would leave the extension unapplied with no error. Every
+in-tree view and display is registered by its own plugin package, so a name is
+known once your program imports that package;
+`import type {} from '@jbrowse/plugin-features'` is enough when you use nothing
+else from it.
 
 `extendViewType` and `extendDisplayType` take either one name or an array of
 names. An array lets a contribution reach a family of displays, which share a

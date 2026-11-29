@@ -3429,4 +3429,11 @@ export function stateModelFactory(
 export type MultiWaySyntenyDisplayStateModel = ReturnType<
   typeof stateModelFactory
 >
+
+declare module '@jbrowse/core/PluginManager' {
+  interface DisplayTypeRegistry {
+    MultiWaySyntenyDisplay: MultiWaySyntenyDisplayStateModel
+  }
+}
+
 export interface MultiWaySyntenyDisplayModel extends Instance<MultiWaySyntenyDisplayStateModel> {}

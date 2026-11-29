@@ -717,6 +717,13 @@ export default function stateModelFactory(
 }
 
 export type LinearWiggleDisplayStateModel = ReturnType<typeof stateModelFactory>
+
+declare module '@jbrowse/core/PluginManager' {
+  interface DisplayTypeRegistry {
+    LinearWiggleDisplay: LinearWiggleDisplayStateModel
+  }
+}
+
 export type LinearWiggleDisplayModel = Instance<LinearWiggleDisplayStateModel>
 
 // See SatisfiesComponentContract for why this guard exists and why it's spelled

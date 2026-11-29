@@ -6,6 +6,7 @@ import { PLOT_EXAMPLES } from './plotExamples.ts'
 import { retiredState, retiredTypes } from './retired.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
+import type { DisplayTypeRegistry } from '@jbrowse/core/PluginManager'
 
 // `lazyWithPreload()`, not a static import: this module is reachable from the plugin entry,
 // which every product's corePlugins imports at boot, and WiggleComponent reaches
@@ -33,7 +34,7 @@ export default function LinearWiggleDisplayF(pluginManager: PluginManager) {
         // needed only once a quantitative track is shown. The factory is
         // reachable as '@jbrowse/plugin-wiggle/LinearWiggleDisplay/stateModel'
         // — the subpath, so the barrel keeps no value edge to it.
-        stateModel: () =>
+        stateModel: (): Promise<DisplayTypeRegistry['LinearWiggleDisplay']> =>
           import('./model.ts').then(f =>
             f.default(pluginManager, configSchema),
           ),

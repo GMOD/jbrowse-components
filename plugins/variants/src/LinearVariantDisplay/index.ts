@@ -6,6 +6,7 @@ import { VARIANT_PLOT_EXAMPLES } from './plotExamples.ts'
 import { retiredState, retiredTypes } from './retired.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
+import type { DisplayTypeRegistry } from '@jbrowse/core/PluginManager'
 
 const VariantDisplayComponent = lazyWithPreload(
   () => import('./components/VariantDisplayComponent.tsx'),
@@ -20,7 +21,8 @@ export default function LinearVariantDisplayF(pluginManager: PluginManager) {
       configSchema,
       // lazily loaded: the model, its genotype machinery and the records
       // band's feature pipeline are fetched when a variant track opens
-      stateModel: () => import('./model.ts').then(f => f.default(configSchema)),
+      stateModel: (): Promise<DisplayTypeRegistry['LinearVariantDisplay']> =>
+        import('./model.ts').then(f => f.default(configSchema)),
       trackType: 'VariantTrack',
       rpcMethods: ['MultiSampleVariantGetCellData'],
       viewType: 'LinearGenomeView',

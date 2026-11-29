@@ -793,4 +793,11 @@ export default function stateModelFactory(
 }
 
 export type LinearMafDisplayStateModel = ReturnType<typeof stateModelFactory>
+
+declare module '@jbrowse/core/PluginManager' {
+  interface DisplayTypeRegistry {
+    LinearMafDisplay: LinearMafDisplayStateModel
+  }
+}
+
 export type LinearMafDisplayModel = Instance<LinearMafDisplayStateModel>

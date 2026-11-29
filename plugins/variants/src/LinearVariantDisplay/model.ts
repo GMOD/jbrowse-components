@@ -1724,6 +1724,13 @@ export function stateModelFactory(
 export type LinearVariantDisplayStateModel = ReturnType<
   typeof stateModelFactory
 >
+
+declare module '@jbrowse/core/PluginManager' {
+  interface DisplayTypeRegistry {
+    LinearVariantDisplay: LinearVariantDisplayStateModel
+  }
+}
+
 export type LinearVariantDisplayModel = Instance<LinearVariantDisplayStateModel>
 
 export default stateModelFactory

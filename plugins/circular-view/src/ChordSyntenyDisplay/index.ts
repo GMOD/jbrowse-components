@@ -5,6 +5,7 @@ import configSchemaF from './models/configSchema.ts'
 import { CHORD_SYNTENY_PLOT_EXAMPLES } from './plotExamples.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
+import type { DisplayTypeRegistry } from '@jbrowse/core/PluginManager'
 
 export default function ChordSyntenyDisplayF(pluginManager: PluginManager) {
   pluginManager.addDisplayType(() => {
@@ -17,7 +18,7 @@ export default function ChordSyntenyDisplayF(pluginManager: PluginManager) {
       // view or a session names this display. Everything synteny-shaped this
       // display reads lives behind that import, so a product with no synteny
       // plugins pays for the schema above and nothing else
-      stateModel: () =>
+      stateModel: (): Promise<DisplayTypeRegistry['ChordSyntenyDisplay']> =>
         import('./models/stateModelFactory.ts').then(f =>
           f.default(configSchema),
         ),

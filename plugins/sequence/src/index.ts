@@ -9,6 +9,8 @@ import { registerSequenceAdapters } from './adapters.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
 
+export type { LinearReferenceSequenceDisplayStateModel } from './LinearReferenceSequenceDisplay/model.ts'
+
 export default class SequencePlugin extends Plugin {
   name = 'SequencePlugin'
 

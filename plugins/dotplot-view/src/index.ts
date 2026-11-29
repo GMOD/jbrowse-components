@@ -19,6 +19,8 @@ export type { DotplotViewModel } from './DotplotView/model.ts'
 // embedded host) builds it against the same type the init autorun reads.
 export type { DotplotViewInit } from './DotplotView/types.ts'
 
+export type { DotplotDisplayStateModel } from './DotplotDisplay/stateModelFactory.tsx'
+
 export default class DotplotPlugin extends Plugin {
   name = 'DotplotPlugin'
 

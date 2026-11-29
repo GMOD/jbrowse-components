@@ -573,6 +573,11 @@ export function stateModelFactory(configSchema: DotplotDisplayConfigSchema) {
 // (`self.view`) and the view names this list of displays back, and only the
 // interface form defers that mutual reference instead of collapsing it. See
 // ADR-055.
-export interface DotplotDisplayModel extends Instance<
-  ReturnType<typeof stateModelFactory>
-> {}
+export type DotplotDisplayStateModel = ReturnType<typeof stateModelFactory>
+export interface DotplotDisplayModel extends Instance<DotplotDisplayStateModel> {}
+
+declare module '@jbrowse/core/PluginManager' {
+  interface DisplayTypeRegistry {
+    DotplotDisplay: DotplotDisplayStateModel
+  }
+}
