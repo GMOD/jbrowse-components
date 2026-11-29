@@ -1,3 +1,5 @@
+import { mergeStopsWithin } from './navToMultiLevelBreak.ts'
+
 import type { Junction } from './walkBreakendChain.ts'
 
 /**
@@ -50,17 +52,5 @@ export function eventStops(
         a.refName.localeCompare(b.refName) ||
         a.pos - b.pos,
     )
-  const loci: { refName: string; min: number; max: number }[] = []
-  for (const { refName, pos } of ends) {
-    const last = loci.at(-1)
-    if (last?.refName === refName && pos - last.max <= mergeWithinBp) {
-      last.max = pos
-    } else {
-      loci.push({ refName, min: pos, max: pos })
-    }
-  }
-  return loci.map(({ refName, min, max }) => ({
-    refName,
-    pos: Math.round((min + max) / 2),
-  }))
+  return mergeStopsWithin(ends, mergeWithinBp)
 }
