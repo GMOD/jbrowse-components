@@ -13,16 +13,18 @@ const ENTRY = path.join(ROOT, 'example-plugins/score-example/src/index.ts')
 
 const ownResolution = Symbol('ownResolution')
 
-// What @fal-works/esbuild-plugin-global-externals does, in the one shape every
-// published plugin's esbuild.mjs uses it in.
+// What @fal-works/esbuild-plugin-global-externals does in the plugin template's
+// esbuild.mjs: every served specifier becomes a `JBrowseExports` read. Unlike
+// the template, it neither minifies nor reads `@jbrowse/mobx-state-tree` off
+// the `mobx-state-tree` key.
 //
 // The exemplar's package says `"type": "module"`, which makes esbuild import
 // each external in Node mode, ignoring the `__esModule` the host sets on a
 // module served with named exports beside its default: the default import of
 // RpcMethodType gets the namespace. A plugin built from the template declares
 // no type, and a path a plugin resolves carries none, so every other import is
-// resolved here too. Nor does such a path read a tsconfig, so `jsx` is set
-// below.
+// resolved here too. Nor does such a path find a tsconfig, so the build names
+// the repo's.
 const globalExternals: esbuild.Plugin = {
   name: 'jbrowse-global-externals',
   setup(build) {
@@ -74,7 +76,7 @@ export function buildScoreExamplePlugin({
     metafile: true,
     format,
     globalName,
-    jsx: 'automatic',
+    tsconfig: path.join(ROOT, 'tsconfig.json'),
     platform: 'browser',
     target: 'esnext',
     logLevel: 'error',
