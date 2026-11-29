@@ -154,16 +154,24 @@ export function displayCensusInPage() {
 }
 
 /**
- * The error surfaces no display carries: the toast `notifyError` raises, as a
- * track whose config fails to load does, and the box `ErrorMessage` renders.
- * A track that never opened leaves nothing in {@link displayCensusInPage}.
+ * What the app says on screen beside its displays. `errors`: the toast
+ * `notifyError` raises, as a track whose config fails to load does, and the
+ * box `ErrorMessage` renders; a track that never opened leaves nothing in
+ * {@link displayCensusInPage}. `warnings`: the warning toasts, which stay up
+ * until dismissed, as a location search that matched nothing raises.
+ * Serialized into the page.
  */
-export function errorsShownInPage() {
-  return [
-    ...document.querySelectorAll<HTMLElement>(
+export function messagesShownInPage() {
+  const texts = (selector: string) =>
+    [...document.querySelectorAll<HTMLElement>(selector)].map(el =>
+      (el.innerText || el.textContent || '').trim().slice(0, 300),
+    )
+  return {
+    errors: texts(
       '[data-testid="snackbar-error"], [data-testid="error-message-box"]',
     ),
-  ].map(el => (el.innerText || el.textContent || '').trim().slice(0, 300))
+    warnings: texts('[data-testid="snackbar-warning"]'),
+  }
 }
 
 /** Displays as one clause for a message. */

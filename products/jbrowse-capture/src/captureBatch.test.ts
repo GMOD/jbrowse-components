@@ -14,7 +14,7 @@ jest.mock('./instanceVersion.ts', () => ({
 }))
 jest.mock('./ready.ts', () => ({
   waitForJBrowseReady: () =>
-    Promise.resolve({ pending: [], tooLarge: [], unsettled: [] }),
+    Promise.resolve({ pending: [], tooLarge: [], unsettled: [], notices: [] }),
 }))
 
 function fakeBrowser({

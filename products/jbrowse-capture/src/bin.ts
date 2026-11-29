@@ -149,11 +149,18 @@ function captureOptions(args: ParsedArgs): CaptureOptions {
 }
 
 function warn(
-  { tooLarge, unsettled }: Pick<ReadyReport, 'tooLarge' | 'unsettled'>,
+  {
+    tooLarge,
+    unsettled,
+    notices,
+  }: Pick<ReadyReport, 'tooLarge' | 'unsettled' | 'notices'>,
   indent = '',
 ) {
   if (unsettled.length) {
     console.error(`${indent}Warning: --allowUnsettled: ${unsettled.join('; ')}`)
+  }
+  for (const notice of notices) {
+    console.error(`${indent}Warning: the app says: ${notice}`)
   }
   if (tooLarge.length) {
     console.error(

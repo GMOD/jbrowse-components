@@ -260,10 +260,14 @@ test.each([
   20000,
 )
 
-test('a warning toast is not an error', async () => {
-  app('ready', `<div data-testid="snackbar-warning">Slow fetch</div>`)
+test('a warning toast is not an error, and the report carries it', async () => {
+  app(
+    'ready',
+    `<div data-testid="snackbar-warning">Search for BRCAX returned no results</div>`,
+  )
   const report = await drained(
     waitForJBrowseReady(fakePage(), { timeout: 10000 }),
   )
   expect(report.unsettled).toEqual([])
+  expect(report.notices).toEqual(['Search for BRCAX returned no results'])
 }, 20000)

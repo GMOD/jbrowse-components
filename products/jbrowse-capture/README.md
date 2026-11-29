@@ -68,7 +68,8 @@ answered before the screenshot:
   },
   "pending": [],
   "tooLarge": [],
-  "unsettled": []
+  "unsettled": [],
+  "notices": []
 }
 ```
 
@@ -242,7 +243,7 @@ the thing you asked to capture.
 
 ## Reading the result
 
-Four fields on a successful capture, printed by `--json`:
+The fields on a successful capture, printed by `--json`:
 
 - **`session`** — what `jb.sessionSummary()` answered before the screenshot:
   each view with its visible region and height, and each track with its display,
@@ -261,6 +262,10 @@ Four fields on a successful capture, printed by `--json`:
   features, because the region is wider than the track fetches without being
   asked. The capture still succeeds, since that is the app working as designed,
   and the CLI prints a warning naming them. Narrow the location to draw them.
+- **`notices`** — the warning toasts on screen, which the image shows over the
+  view: a gene name the text index did not find, so the view stayed where it
+  was, or a track setting its display does not support. The capture still
+  succeeds, and the CLI prints each one as a warning.
 
 ## Callouts
 

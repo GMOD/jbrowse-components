@@ -2,7 +2,7 @@ import { DEFAULT_TIMEOUT } from './poll.ts'
 import {
   describeDisplays,
   displayCensusInPage,
-  errorsShownInPage,
+  messagesShownInPage,
   waitForSession,
 } from './sessionGate.ts'
 import { appSettledBlocker } from './waits.ts'
@@ -27,6 +27,12 @@ export interface ReadyReport {
   tooLarge: DisplayState[]
   /** What did not settle. Empty unless `allowUnsettled`. */
   unsettled: string[]
+  /**
+   * The warning toasts on screen, such as a location search that matched
+   * nothing or a track setting its display lacks. Not a failure, but the
+   * image shows them over the view.
+   */
+  notices: string[]
 }
 
 /**
@@ -79,7 +85,7 @@ export async function waitForFrame(
       `display(s) canceled, which lasts until Retry: ${describeDisplays(canceled)}`,
     )
   }
-  const errors = await page.evaluate(errorsShownInPage)
+  const { errors, warnings } = await page.evaluate(messagesShownInPage)
   if (errors.length > 0) {
     unsettled.push(`error(s) on screen: ${errors.join('; ')}`)
   }
@@ -95,5 +101,5 @@ export async function waitForFrame(
       `${timedOut ? `gave up waiting after ${timeout}ms: ` : ''}${unsettled.join('; ')}. ${advice} allowUnsettled (--allowUnsettled) to capture the frame as it stands.`,
     )
   }
-  return { pending, tooLarge, unsettled }
+  return { pending, tooLarge, unsettled, notices: warnings }
 }
