@@ -160,45 +160,6 @@ test('enabling drops the flag rather than writing false', async () => {
   expect(p.readPermanentPlugins()).toEqual([gwas])
 })
 
-test('loading arms the marker with what was about to run, success clears it', async () => {
-  const p = await importFresh()
-  p.addPermanentPlugin(gwas)
-  expect(p.permanentPluginSafeMode()).toBeUndefined()
-  expect(p.getPermanentPlugins()).toEqual([gwas])
-  expect(
-    JSON.parse(
-      localStorage.getItem(markerKey('http://localhost/volvox/config.json'))!,
-    ),
-  ).toEqual(['GWAS (https://example.com/gwas.js)'])
-  p.markPermanentPluginLoadFinished()
-  expect(
-    localStorage.getItem(markerKey('http://localhost/volvox/config.json')),
-  ).toBeNull()
-})
-
-// Closing a tab that is still fetching bundles is not a crash, and it is the
-// far more common way a web load ends early.
-test('leaving the page during the load clears the marker', async () => {
-  const p = await importFresh()
-  p.addPermanentPlugin(gwas)
-  p.getPermanentPlugins()
-  window.dispatchEvent(new Event('pagehide'))
-  expect(
-    localStorage.getItem(markerKey('http://localhost/volvox/config.json')),
-  ).toBeNull()
-})
-
-// Arming it unconditionally told a user who has never installed one that
-// permanent plugins had failed, after any unrelated crash during session load —
-// and put them in a safe mode that skips an empty list and changes nothing.
-test('an empty list arms nothing', async () => {
-  const p = await importFresh()
-  expect(p.getPermanentPlugins()).toEqual([])
-  expect(
-    localStorage.getItem(markerKey('http://localhost/volvox/config.json')),
-  ).toBeNull()
-})
-
 test('a list that is all switched off arms nothing', async () => {
   const p = await importFresh()
   p.addPermanentPlugin(gwas)
@@ -232,60 +193,6 @@ test('safe mode is per config too', async () => {
   )
   const other = await importFresh('/?config=hg38/config.json')
   expect(other.permanentPluginSafeMode()).toBeUndefined()
-})
-
-// Clearing it during a safe-mode boot re-armed the plugins for the next load,
-// which reproduced the crash: the app worked every *other* time it was opened.
-test('a safe-mode boot does not clear the marker', async () => {
-  const key = markerKey('http://localhost/volvox/config.json')
-  localStorage.setItem(key, JSON.stringify(['GWAS (x)']))
-  const p = await importFresh()
-  p.markPermanentPluginLoadFinished()
-  expect(localStorage.getItem(key)).not.toBeNull()
-})
-
-test('nothing is accused when safe mode was asked for', async () => {
-  localStorage.setItem(
-    markerKey('http://localhost/volvox/config.json'),
-    JSON.stringify(['GWAS (x)']),
-  )
-  const p = await importFresh('/?config=volvox/config.json&safeMode')
-  expect(p.permanentPluginSafeMode()).toEqual({
-    reason: 'requested',
-    suspects: [],
-  })
-})
-
-// A jbrowse-web url whose params live in the hash keeps this one there too, so
-// reading window.location.search directly would miss it.
-test('safeMode is read from the hash when the params live there', async () => {
-  const p = await importFresh('/#config=volvox/config.json&safeMode=1')
-  expect(p.permanentPluginSafeMode()?.reason).toBe('requested')
-  expect(p.getPermanentPlugins()).toEqual([])
-})
-
-// The banner's and the fatal dialog's two buttons, which are the whole way in
-// and out of safe mode. jsdom implements no navigation, so the reload itself is
-// a no-op here and what is pinned is the state each one leaves behind.
-test('asking for safe mode puts it in the url, without touching the list', async () => {
-  const p = await importFresh()
-  p.addPermanentPlugin(gwas)
-  const quiet = jest.spyOn(console, 'error').mockImplementation(() => {})
-  p.reloadInSafeMode()
-  quiet.mockRestore()
-  expect(window.location.search).toContain('safeMode=1')
-  expect(p.readPermanentPlugins()).toEqual([gwas])
-})
-
-test('turning them back on clears the marker that turned safe mode on', async () => {
-  const key = markerKey('http://localhost/volvox/config.json')
-  localStorage.setItem(key, JSON.stringify(['GWAS (x)']))
-  const p = await importFresh('/?config=volvox/config.json&safeMode=1')
-  const quiet = jest.spyOn(console, 'error').mockImplementation(() => {})
-  p.reloadWithPermanentPlugins()
-  quiet.mockRestore()
-  expect(localStorage.getItem(key)).toBeNull()
-  expect(window.location.search).not.toContain('safeMode')
 })
 
 test('a session is told when the list changes underneath it', async () => {

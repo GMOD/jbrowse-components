@@ -1,22 +1,10 @@
-import {
-  readAllQueryParams,
-  readQueryParams,
-  setQueryParams,
-} from '@jbrowse/app-core'
+import { createPluginCrashMarker, readQueryParams } from '@jbrowse/app-core'
 import {
   maybePluginUrl,
-  pluginLabel,
   samePlugin,
   storePluginName,
 } from '@jbrowse/core/pluginDefinitions'
-import {
-  localStorageGetItem,
-  localStorageGetJSON,
-  localStorageGetStringArray,
-  localStorageRemoveItem,
-  localStorageSetItem,
-  localStorageSetJSON,
-} from '@jbrowse/core/util'
+import { localStorageGetJSON, localStorageSetJSON } from '@jbrowse/core/util'
 
 import { configBaseUri, resolveConfigPath } from './resolveConfigPath.ts'
 
@@ -29,13 +17,12 @@ import type { PluginDefinition } from '@jbrowse/core/pluginDefinitions'
 // own builds, which have no admin at all.
 //
 // Desktop's equivalent is the global plugin list
-// (`components/StartScreen/globalPlugins.ts`), and the crash machine below is
-// its lesson rather than a new idea. What differs is scope: Desktop has one
+// (`components/StartScreen/globalPlugins.ts`), and the two share one crash
+// marker (`createPluginCrashMarker`). What differs is scope: Desktop has one
 // user, one app and one list, while a browser origin holds many JBrowses.
 
 const LIST_PREFIX = 'jbrowse-permanent-plugins:'
 const MARKER_PREFIX = 'jbrowse-plugin-load-marker:'
-const SAFE_MODE_PARAM = 'safeMode'
 
 /**
  * Which JBrowse a list belongs to: the config url this page resolves to, the
@@ -186,32 +173,7 @@ function notifyPermanentPluginsChanged() {
   }
 }
 
-export type SafeModeReason = 'requested' | 'previousLaunchFailed'
-
-function readSafeModeReason(): SafeModeReason | undefined {
-  // has(), not a value read: a bare `?safeMode` is the natural way to write
-  // this by hand and reads back as the empty string, which is falsy. Through
-  // app-core rather than window.location.search, because a jbrowse-web url
-  // whose params live in the hash keeps this one there too.
-  return readAllQueryParams().has(SAFE_MODE_PARAM)
-    ? 'requested'
-    : localStorageGetItem(markerKey())
-      ? 'previousLaunchFailed'
-      : undefined
-}
-
-// Read once, at module load: the marker is cleared during a successful boot, so
-// asking later would answer a different question than the one callers mean.
-const safeModeReason = readSafeModeReason()
-const safeMode = safeModeReason
-  ? {
-      reason: safeModeReason,
-      suspects:
-        safeModeReason === 'previousLaunchFailed'
-          ? localStorageGetStringArray(markerKey())
-          : [],
-    }
-  : undefined
+const crashMarker = createPluginCrashMarker(markerKey)
 
 /**
  * Why the permanent plugins are being skipped this load, or undefined when they
@@ -220,7 +182,7 @@ const safeMode = safeModeReason
  * failed and there is nothing to accuse.
  */
 export function permanentPluginSafeMode() {
-  return safeMode
+  return crashMarker.safeMode
 }
 
 /**
@@ -232,37 +194,10 @@ export function permanentPluginSafeMode() {
  * one never finished.
  */
 export function getPermanentPlugins(): PluginDefinition[] {
-  if (safeModeReason) {
-    return []
-  }
-  const plugins = readPermanentPlugins().filter(p => !p.disabled)
-  // Armed after the read, and only when there is something to suspect. Arming
-  // it unconditionally would tell a user who has never installed one that
-  // permanent plugins failed to load, after any unrelated crash during session
-  // load, and put them in a safe mode that skips an empty list and so changes
-  // nothing about the crash they are about to hit again. A list that is all
-  // switched off counts as empty for the same reason: none of them ran.
-  //
-  // The value is the labels of what was about to load, so the load after a
-  // crash can name them. That is the difference between a banner the user can
-  // act on and one that only says something went wrong.
-  if (plugins.length > 0) {
-    localStorageSetItem(
-      markerKey(),
-      JSON.stringify(plugins.map(p => pluginLabel(p))),
-    )
-    // A tab the user closes, or navigates away from, while the bundles are
-    // still fetching is not a tab a plugin took down — and on the web that is
-    // far more common than a crash. A page that dies never gets here, which is
-    // the one case the marker is for.
-    window.addEventListener(
-      'pagehide',
-      () => {
-        markPermanentPluginLoadFinished()
-      },
-      { once: true },
-    )
-  }
+  const plugins = crashMarker.safeMode
+    ? []
+    : readPermanentPlugins().filter(p => !p.disabled)
+  crashMarker.arm(plugins)
   return plugins
 }
 
@@ -273,12 +208,7 @@ export function getPermanentPlugins(): PluginDefinition[] {
  * marker's only job is to catch the load that never reaches any code at all.
  */
 export function markPermanentPluginLoadFinished() {
-  // Not in safe mode, where none of them ran and so nothing has been vouched
-  // for. Clearing it there re-arms them for the next load, which reproduces the
-  // crash that set the marker: the app works every *other* time it is opened.
-  if (!safeModeReason) {
-    localStorageRemoveItem(markerKey())
-  }
+  crashMarker.finish()
 }
 
 /**
@@ -290,8 +220,7 @@ export function markPermanentPluginLoadFinished() {
  * the culprit and keep the rest.
  */
 export function reloadInSafeMode() {
-  setQueryParams({ [SAFE_MODE_PARAM]: '1' })
-  window.location.reload()
+  crashMarker.reloadInSafeMode()
 }
 
 /**
@@ -299,7 +228,5 @@ export function reloadInSafeMode() {
  * turned safe mode on by itself.
  */
 export function reloadWithPermanentPlugins() {
-  setQueryParams({ [SAFE_MODE_PARAM]: undefined })
-  localStorageRemoveItem(markerKey())
-  window.location.reload()
+  crashMarker.reloadWithPlugins()
 }
