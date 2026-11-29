@@ -30,3 +30,16 @@ export async function readAliasRows(
     .filter(line => !!line.trim())
     .map(line => line.split('\t'))
 }
+
+const isComment = (cols: string[]) => !!cols[0]?.startsWith('#')
+
+// The columns of the last `#` line, marker stripped, and the rows that are not
+// comments. The marker belongs to the first column.
+export function splitHeader(rows: string[][]) {
+  return {
+    header: rows
+      .findLast(isComment)
+      ?.map((col, i) => (i === 0 ? col.slice(1) : col).trim()),
+    dataRows: rows.filter(cols => !isComment(cols)),
+  }
+}

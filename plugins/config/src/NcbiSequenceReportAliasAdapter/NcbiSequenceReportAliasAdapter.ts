@@ -1,6 +1,6 @@
 import { BaseAdapter } from '@jbrowse/core/data_adapters/BaseAdapter'
 
-import { readAliasRows } from '../aliasUtils.ts'
+import { readAliasRows, splitHeader } from '../aliasUtils.ts'
 
 import type { NcbiSequenceReportAliasAdapterConfig } from './configSchema.ts'
 import type {
@@ -35,15 +35,12 @@ function requireColumn(header: string[], names: string[]) {
   return idx
 }
 
-function splitHeader(rows: string[][]) {
-  const comments = rows.filter(cols => cols[0]!.startsWith('#'))
-  const last = comments.at(-1)
-  return last
-    ? {
-        header: [last[0]!.replace(/^#\s*/, ''), ...last.slice(1)],
-        dataRows: rows.filter(cols => !cols[0]!.startsWith('#')),
-      }
-    : { header: rows[0]!, dataRows: rows.slice(1) }
+// the Datasets file's header is its first line, with no `#`
+function reportHeader(rows: string[][]) {
+  const { header, dataRows } = splitHeader(rows)
+  return header
+    ? { header, dataRows }
+    : { header: dataRows[0]!, dataRows: dataRows.slice(1) }
 }
 
 export default class NcbiSequenceReportAliasAdapter
@@ -60,7 +57,7 @@ export default class NcbiSequenceReportAliasAdapter
       return []
     }
     const override = this.getConf('useNameOverride')
-    const { header, dataRows } = splitHeader(rows)
+    const { header, dataRows } = reportHeader(rows)
     const genBankIdx = requireColumn(header, columnNames.genBank)
     const refSeqIdx = requireColumn(header, columnNames.refSeq)
     const ucscIdx = requireColumn(header, columnNames.ucsc)
