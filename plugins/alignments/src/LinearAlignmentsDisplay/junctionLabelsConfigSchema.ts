@@ -5,10 +5,11 @@ import { ConfigurationSchema } from '@jbrowse/core/configuration'
  * #category display
  * The junctions band's `labels` layer, the track menu's Show aggregate arc
  * counts: each junction's supporting-read count, drawn at its arc's apex.
- * Counts that would print over one another, such as those of an inversion's
- * two junction classes leaving one breakpoint, are set side by side in the
- * order their arcs run, each moved count underlined in its arc's color; of
- * two arcs of one color and class there, only the heavier's count shows.
+ * Counts that would print over one another, such as those of two arcs leaving
+ * one breakpoint, are set side by side in the order their arcs run, the count
+ * pushed aside and the one it was pushed off each underlined in its arc's
+ * color. A count that would stand far from its arc is left out, and of arcs of
+ * one color and class that coincide on screen, only the heaviest's count shows.
  *
  * #example
  * ```js

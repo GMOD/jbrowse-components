@@ -211,6 +211,7 @@ export function junctionLabels(
                 x: apex.x,
                 y: apex.y,
                 count,
+                halfWidth: apex.halfWidth,
                 junctionClass: junctionClass(kind),
                 color: junctionColor(junction, state.colors),
               })
