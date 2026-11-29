@@ -1,5 +1,5 @@
 import { plotColorOf } from './plotColorLine.ts'
-import { createTestEnvironment, makeSource } from './testEnv.ts'
+import { createLoadedDisplay, makeSource } from './testEnv.ts'
 
 import type { WiggleMark } from '../util.ts'
 
@@ -8,31 +8,29 @@ import type { WiggleMark } from '../util.ts'
 function makeDisplay({
   rows,
   mark,
-  displayConfig,
+  config = {},
   fileColors = true,
 }: {
   rows: boolean
   mark?: WiggleMark
-  displayConfig?: Record<string, unknown>
+  config?: Record<string, unknown>
   fileColors?: boolean
 }) {
-  const { createDisplay } = createTestEnvironment({ displayConfig })
-  const { display, view } = createDisplay()
-  display.setRowLayout(rows)
-  display.setRpcData(
-    0,
-    {
-      sources: [
-        { ...makeSource('a'), ...(fileColors ? { color: '#aa0000' } : {}) },
-        { ...makeSource('b'), ...(fileColors ? { color: '#0000aa' } : {}) },
-      ],
+  return createLoadedDisplay({
+    config: {
+      ...config,
+      rows: { field: rows ? 'source' : '' },
+      ...(mark ? { mark: { type: mark } } : {}),
     },
-    view.displayedRegions[0],
-  )
-  if (mark) {
-    display.setMark(mark)
-  }
-  return display
+    regions: [
+      {
+        sources: [
+          { ...makeSource('a'), ...(fileColors ? { color: '#aa0000' } : {}) },
+          { ...makeSource('b'), ...(fileColors ? { color: '#0000aa' } : {}) },
+        ],
+      },
+    ],
+  }).display
 }
 
 const markColors = (display: ReturnType<typeof makeDisplay>) =>
@@ -42,7 +40,7 @@ describe('a written color paints every mark', () => {
   it.each([true, false])('rows %p: a constant, not the files', rows => {
     const display = makeDisplay({
       rows,
-      displayConfig: { encoding: { color: { value: 'darkgreen' } } },
+      config: { encoding: { color: { value: 'darkgreen' } } },
     })
     expect(markColors(display)).toEqual([undefined, undefined])
     expect(display.wiggleColor.posColor).toBe('darkgreen')
@@ -51,7 +49,7 @@ describe('a written color paints every mark', () => {
   it('a written threshold paints its range, not the files', () => {
     const display = makeDisplay({
       rows: true,
-      displayConfig: {
+      config: {
         encoding: {
           color: { scale: { type: 'threshold', range: ['red', 'blue'] } },
         },
@@ -72,7 +70,7 @@ describe('the field says what the color reads', () => {
   it('score keeps the pair beside colored subtracks', () => {
     const display = makeDisplay({
       rows: true,
-      displayConfig: { encoding: { color: { field: 'score' } } },
+      config: { encoding: { color: { field: 'score' } } },
     })
     expect(markColors(display)).toEqual([undefined, undefined])
     expect(display.wiggleColor.posColor).not.toBe(display.wiggleColor.negColor)
@@ -82,7 +80,7 @@ describe('the field says what the color reads', () => {
     const display = makeDisplay({
       rows: true,
       mark: 'rect',
-      displayConfig: { encoding: { color: 'source' } },
+      config: { encoding: { color: 'source' } },
     })
     expect(markColors(display)).toEqual(['#aa0000', '#0000aa'])
     expect(display.scoreGradientPaints).toBe(false)
@@ -94,7 +92,7 @@ describe('the field says what the color reads', () => {
     const plain = makeDisplay({
       rows: true,
       fileColors: false,
-      displayConfig: { encoding: { color: 'source' } },
+      config: { encoding: { color: 'source' } },
     })
     expect(plotColorOf(plain).line.mode).toBe('edit')
   })
@@ -108,7 +106,7 @@ describe('the key names what an overlaid density paints', () => {
         rows: false,
         mark: 'rect',
         fileColors,
-        displayConfig: {
+        config: {
           rows: { colors: { a: 'red', b: 'blue' } },
         },
       })
@@ -122,7 +120,7 @@ describe('the key names what an overlaid density paints', () => {
     const display = makeDisplay({
       rows: false,
       mark: 'rect',
-      displayConfig: {
+      config: {
         encoding: { color: { scale: { type: 'linear', scheme: 'viridis' } } },
         rows: { colors: { a: 'red', b: 'blue' } },
       },

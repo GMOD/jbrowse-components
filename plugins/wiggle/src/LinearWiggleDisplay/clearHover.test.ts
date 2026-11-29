@@ -1,4 +1,8 @@
-import { createTestEnvironment, makeSource } from './testEnv.ts'
+import {
+  createLoadedDisplay,
+  createTestEnvironment,
+  makeSource,
+} from './testEnv.ts'
 
 import type { WiggleHoveredFeature } from '../util.ts'
 
@@ -47,13 +51,10 @@ describe('LinearWiggleDisplay clears its hover when the content moves', () => {
   // a hover names the row it was read from, so a clustering run or a sort
   // landing under a still pointer would name a row no longer under it
   it('clears on a row reorder, and keeps the hover on a relabel', () => {
-    const { display, view } = createTestEnvironment().createDisplay()
-    display.setRowLayout(true)
-    display.setRpcData(
-      0,
-      { sources: [makeSource('a'), makeSource('b')] },
-      view.displayedRegions[0],
-    )
+    const { display } = createLoadedDisplay({
+      config: { rows: { field: 'source' } },
+      regions: [{ sources: [makeSource('a'), makeSource('b')] }],
+    })
     const rowHover: WiggleHoveredFeature = {
       ...hover,
       rows: [{ source: 'a', score: 42 }],

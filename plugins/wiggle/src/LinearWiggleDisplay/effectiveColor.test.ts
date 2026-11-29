@@ -2,18 +2,17 @@ import { setConf } from '@jbrowse/core/configuration'
 
 import { makeWiggleRenderState } from '../shared/wiggleComponentUtils.ts'
 import { WIGGLE_NEG_COLOR_DEFAULT, WIGGLE_POS_COLOR_DEFAULT } from '../util.ts'
-import { createTestEnvironment, makeSource } from './testEnv.ts'
+import {
+  createLoadedDisplay,
+  createTestEnvironment,
+  makeSource,
+} from './testEnv.ts'
 
 function makeDisplay(names: string[], faceted: boolean) {
-  const { createDisplay } = createTestEnvironment()
-  const { display, view } = createDisplay()
-  display.setRowLayout(faceted)
-  display.setRpcData(
-    0,
-    { sources: names.map(n => makeSource(n)) },
-    view.displayedRegions[0],
-  )
-  return display
+  return createLoadedDisplay({
+    config: { rows: { field: faceted ? 'source' : '' } },
+    regions: [{ sources: names.map(n => makeSource(n)) }],
+  }).display
 }
 
 test('a row per source defaults to the pos/neg pair about the origin', () => {
@@ -223,26 +222,22 @@ test('a threshold range that does not fit its cuts is a notice', () => {
 
 // A display with a domain, which a ramp key needs.
 function scoredDisplay(sources: { name: string; color?: string }[]) {
-  const { createDisplay } = createTestEnvironment()
-  const { display, view } = createDisplay()
-  display.setRowLayout(true)
-  view.setCoarseDynamicBlocks(view.dynamicBlocks, view.bpPerPx)
-  display.setRpcData(
-    0,
-    {
-      sources: sources.map(s => ({
-        ...s,
-        featurePositions: new Uint32Array([0, 1000]),
-        featureScores: new Float32Array([30]),
-        featureMinScores: new Float32Array([30]),
-        featureMaxScores: new Float32Array([30]),
-        numFeatures: 1,
-        hasSummaryScores: false,
-      })),
-    },
-    view.displayedRegions[0],
-  )
-  return display
+  return createLoadedDisplay({
+    config: { rows: { field: 'source' } },
+    regions: [
+      {
+        sources: sources.map(s => ({
+          ...s,
+          featurePositions: new Uint32Array([0, 1000]),
+          featureScores: new Float32Array([30]),
+          featureMinScores: new Float32Array([30]),
+          featureMaxScores: new Float32Array([30]),
+          numFeatures: 1,
+          hasSummaryScores: false,
+        })),
+      },
+    ],
+  }).display
 }
 
 const scoreKey = (display: ReturnType<typeof scoredDisplay>) =>

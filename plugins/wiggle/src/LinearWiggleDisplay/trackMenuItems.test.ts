@@ -1,6 +1,10 @@
 import { resolveSubMenu, staysOpenOnClick } from '@jbrowse/core/ui'
 
-import { createTestEnvironment, makeSource } from './testEnv.ts'
+import {
+  createLoadedDisplay,
+  createTestEnvironment,
+  makeSource,
+} from './testEnv.ts'
 
 import type { WiggleMark } from '../util.ts'
 import type { MenuItem } from '@jbrowse/core/ui'
@@ -24,17 +28,13 @@ function makeDisplay({
   clusterTree?: string
   leafOrder?: string[]
 } = {}) {
-  const { createDisplay } = createTestEnvironment()
-  const { display, session, view } = createDisplay()
-  display.setRpcData(
-    0,
-    { sources: sources.map(makeSource) },
-    view.displayedRegions[0],
-  )
-  if (mark) {
-    display.setMark(mark)
-  }
-  display.setRowLayout(faceted)
+  const { display, session } = createLoadedDisplay({
+    config: {
+      rows: { field: faceted ? 'source' : '' },
+      ...(mark ? { mark: { type: mark } } : {}),
+    },
+    regions: [{ sources: sources.map(makeSource) }],
+  })
   if (clusterTree) {
     // A real clustered state, not just a tree string: clustering writes the row
     // order and the tree together, and `computeClusterHierarchy` declines to

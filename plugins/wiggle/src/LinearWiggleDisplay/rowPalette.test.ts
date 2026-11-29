@@ -1,32 +1,29 @@
 import { rowPaletteColorAt } from '@jbrowse/core/ui/colors'
 
-import { createTestEnvironment, makeSource } from './testEnv.ts'
+import { createLoadedDisplay, makeSource } from './testEnv.ts'
 
 import type { WiggleMark } from '../util.ts'
+import type { WiggleSourceData } from '@jbrowse/wiggle-core'
 
 function makeDisplay({
-  names = ['a', 'b', 'c'],
+  sources = ['a', 'b', 'c'].map(makeSource),
   rows = true,
   mark,
-  displayConfig,
+  config = {},
 }: {
-  names?: string[]
+  sources?: WiggleSourceData[]
   rows?: boolean
   mark?: WiggleMark
-  displayConfig?: Record<string, unknown>
+  config?: { rows?: Record<string, unknown> } & Record<string, unknown>
 } = {}) {
-  const { createDisplay } = createTestEnvironment({ displayConfig })
-  const { display, view } = createDisplay()
-  display.setRowLayout(rows)
-  display.setRpcData(
-    0,
-    { sources: names.map(makeSource) },
-    view.displayedRegions[0],
-  )
-  if (mark) {
-    display.setMark(mark)
-  }
-  return display
+  return createLoadedDisplay({
+    config: {
+      ...config,
+      rows: { ...config.rows, field: rows ? 'source' : '' },
+      ...(mark ? { mark: { type: mark } } : {}),
+    },
+    regions: [{ sources }],
+  }).display
 }
 
 function rowColors(display: ReturnType<typeof makeDisplay>) {
@@ -48,7 +45,7 @@ describe('an overlay of several subtracks deals tableau10 by name', () => {
   it('deals in the subtracks’ own order, whatever order the config declares', () => {
     const display = makeDisplay({
       rows: false,
-      displayConfig: { rows: { sort: ['c', 'a', 'b'] } },
+      config: { rows: { sort: ['c', 'a', 'b'] } },
     })
     expect(display.markSources.map(s => s.name)).toEqual(['c', 'a', 'b'])
     expect(rowColors(display)).toEqual([TABLEAU[2], TABLEAU[0], TABLEAU[1]])
@@ -57,7 +54,7 @@ describe('an overlay of several subtracks deals tableau10 by name', () => {
   it('deals nothing under None, every subtrack in the plot color', () => {
     const display = makeDisplay({
       rows: false,
-      displayConfig: { rows: { color: { scale: { unknown: '' } } } },
+      config: { rows: { color: { scale: { unknown: '' } } } },
     })
     expect(rowColors(display)).toEqual([undefined, undefined, undefined])
     expect(display.rowColorChoice).toBe('')
@@ -66,7 +63,7 @@ describe('an overlay of several subtracks deals tableau10 by name', () => {
   it("greys the subtracks rows.colors leave out under rows.color's unknown", () => {
     const display = makeDisplay({
       rows: false,
-      displayConfig: {
+      config: {
         rows: {
           colors: { b: '#123456' },
           color: { scale: { unknown: '#cccccc' } },
@@ -80,7 +77,7 @@ describe('an overlay of several subtracks deals tableau10 by name', () => {
   it('deals nothing over a declared color', () => {
     const display = makeDisplay({
       rows: false,
-      displayConfig: { encoding: { color: { value: 'darkgreen' } } },
+      config: { encoding: { color: { value: 'darkgreen' } } },
     })
     expect(display.rowPaletteDeals).toBe(false)
     expect(display.rowPaletteDeals).toBe(false)
@@ -97,7 +94,7 @@ describe('an overlay of several subtracks deals tableau10 by name', () => {
 // A lone plot has nothing to be told apart from, so it keeps the red below its
 // baseline.
 it('a lone subtrack keeps the pos/neg pair', () => {
-  const display = makeDisplay({ names: ['a'], rows: false })
+  const display = makeDisplay({ sources: [makeSource('a')], rows: false })
   expect(display.sharesPanel).toBe(false)
   expect(display.rowPaletteDeals).toBe(false)
   expect(rowColors(display)).toEqual([undefined])
@@ -115,22 +112,13 @@ describe('a row per subtrack deals no palette', () => {
 
   it('paints a row rows.colors or the file gives a color', () => {
     const display = makeDisplay({
-      names: [],
-      displayConfig: {
-        rows: { colors: { b: '#123456' } },
-      },
+      sources: [
+        makeSource('a'),
+        makeSource('b'),
+        { ...makeSource('c'), color: '#0c0c0c' },
+      ],
+      config: { rows: { colors: { b: '#123456' } } },
     })
-    display.setRpcData(
-      0,
-      {
-        sources: [
-          makeSource('a'),
-          makeSource('b'),
-          { ...makeSource('c'), color: '#0c0c0c' },
-        ],
-      },
-      display.host.displayedRegions[0]!,
-    )
     expect(rowColors(display)).toEqual([undefined, '#123456', '#0c0c0c'])
   })
 

@@ -1,6 +1,6 @@
 import { setConf } from '@jbrowse/core/configuration'
 
-import { createTestEnvironment, makeSource } from './testEnv.ts'
+import { createLoadedDisplay, makeSource } from './testEnv.ts'
 
 function leafCentres(node: {
   x: number
@@ -11,13 +11,10 @@ function leafCentres(node: {
 }
 
 test('a row focus keeps the dendrogram leaves on the row centres', () => {
-  const { display, view } = createTestEnvironment().createDisplay()
-  display.setRpcData(
-    0,
-    { sources: ['a', 'b', 'c', 'd'].map(makeSource) },
-    view.displayedRegions[0],
-  )
-  display.setRowLayout(true)
+  const { display } = createLoadedDisplay({
+    config: { rows: { field: 'source' } },
+    regions: [{ sources: ['a', 'b', 'c', 'd'].map(makeSource) }],
+  })
   display.setRowOrder(
     ['a', 'b', 'c', 'd'].map(name => ({ name })),
     { tree: '((a,b),(c,d));' },
@@ -34,26 +31,20 @@ test('a row focus keeps the dendrogram leaves on the row centres', () => {
 })
 
 test('a supplied tree orders the rows by its leaves and draws', () => {
-  const { display, view } = createTestEnvironment().createDisplay()
-  display.setRpcData(
-    0,
-    { sources: ['a', 'b', 'c', 'd'].map(makeSource) },
-    view.displayedRegions[0],
-  )
-  display.setRowLayout(true)
+  const { display } = createLoadedDisplay({
+    config: { rows: { field: 'source' } },
+    regions: [{ sources: ['a', 'b', 'c', 'd'].map(makeSource) }],
+  })
   setConf(display.configuration, ['rows', 'tree'], '((d,c),(b,a));')
   expect(display.drawnRows.map(s => s.name)).toEqual(['d', 'c', 'b', 'a'])
   expect(display.hierarchy).toBeDefined()
 })
 
 test('a supplied tree turns towards rows.sort and the unlisted rows follow its leaves', () => {
-  const { display, view } = createTestEnvironment().createDisplay()
-  display.setRpcData(
-    0,
-    { sources: ['a', 'b', 'c', 'd'].map(makeSource) },
-    view.displayedRegions[0],
-  )
-  display.setRowLayout(true)
+  const { display } = createLoadedDisplay({
+    config: { rows: { field: 'source' } },
+    regions: [{ sources: ['a', 'b', 'c', 'd'].map(makeSource) }],
+  })
   setConf(display.configuration, ['rows', 'tree'], '((a,b),(c,d));')
   setConf(display.configuration, ['rows', 'sort'], ['d'])
   expect(display.drawnRows.map(s => s.name)).toEqual(['d', 'c', 'a', 'b'])

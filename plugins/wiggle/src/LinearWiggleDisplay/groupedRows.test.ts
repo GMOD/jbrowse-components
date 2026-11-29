@@ -4,7 +4,7 @@ import { ROW_COLOR_SCALE_ID } from '@jbrowse/tree-sidebar'
 import { encodeWiggleRegions } from '../shared/buildSourceRenderData.ts'
 import { roleLabel } from '../shared/wiggleRowGroups.ts'
 import { findWiggleHit } from './components/findHit.ts'
-import { createTestEnvironment, makeSource } from './testEnv.ts'
+import { createLoadedDisplay, makeSource } from './testEnv.ts'
 
 import type { MenuItem } from '@jbrowse/core/ui'
 import type { CategoricalScale, ColorScale } from '@jbrowse/core/ui/colorScale'
@@ -34,18 +34,17 @@ function makeDisplay(
   rows: Record<string, unknown> = { field: 'group' },
   sources: readonly { name: string; group?: string; color?: string }[] = HAPS,
 ) {
-  const { createDisplay } = createTestEnvironment({ displayConfig: { rows } })
-  const { display, view } = createDisplay()
-  display.setRpcData(
-    0,
-    {
-      sources: sources.map((source, i) => ({
-        ...scored(source.name, i + 1),
-        ...source,
-      })),
-    },
-    view.displayedRegions[0],
-  )
+  const { display, view } = createLoadedDisplay({
+    config: { rows },
+    regions: [
+      {
+        sources: sources.map((source, i) => ({
+          ...scored(source.name, i + 1),
+          ...source,
+        })),
+      },
+    ],
+  })
   return { display, view }
 }
 

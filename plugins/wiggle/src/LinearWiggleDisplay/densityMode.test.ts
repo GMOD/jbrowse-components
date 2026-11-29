@@ -1,7 +1,7 @@
 import { readConfObject, setConf } from '@jbrowse/core/configuration'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 
-import { createTestEnvironment, makeSource } from './testEnv.ts'
+import { createLoadedDisplay, makeSource } from './testEnv.ts'
 
 import type { WiggleSourceData } from '@jbrowse/wiggle-core'
 
@@ -23,16 +23,10 @@ function makeBinnedSource(name: string): WiggleSourceData {
 }
 
 function makeDisplay() {
-  const { createDisplay } = createTestEnvironment()
-  const { display, view } = createDisplay()
-  view.setCoarseDynamicBlocks(view.dynamicBlocks, view.bpPerPx)
-  display.configuration.mark.setSlot('extent', 'min-max')
-  display.setRpcData(
-    0,
-    { sources: [makeBinnedSource('a')] },
-    view.displayedRegions[0],
-  )
-  return display
+  return createLoadedDisplay({
+    config: { mark: { extent: 'min-max' } },
+    regions: [{ sources: [makeBinnedSource('a')] }],
+  }).display
 }
 
 it('scales a density domain to the averages it actually paints', () => {

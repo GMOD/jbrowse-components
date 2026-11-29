@@ -4,16 +4,16 @@ import {
   leftAxisGutterWidth,
 } from '@jbrowse/display-ui/axisPlacement'
 
-import { createTestEnvironment } from './testEnv.ts'
+import { createLoadedDisplay } from './testEnv.ts'
 
 import type { MenuItem } from '@jbrowse/core/ui'
-import type { WiggleDataResult, YAxis } from '@jbrowse/wiggle-core'
+import type { WiggleSourceData, YAxis } from '@jbrowse/wiggle-core'
 
 function ruleMarksOf(display: { axes: YAxis[] }) {
   return display.axes[0]?.ruleMarks ?? []
 }
 
-function source(name: string, score: number) {
+function source(name: string, score: number): WiggleSourceData {
   return {
     name,
     featurePositions: new Uint32Array([0, 1000]),
@@ -28,8 +28,8 @@ function source(name: string, score: number) {
 // One feature spanning the visible window, scored 30, which autoscales to a
 // [0,30] domain with tick levels every 10 — so a rule can be placed both on a
 // tick and between two.
-function makeData(): WiggleDataResult {
-  return { sources: [source('default', 30)] }
+function makeSources() {
+  return [source('default', 30)]
 }
 
 const TWO_RULES = [
@@ -39,16 +39,13 @@ const TWO_RULES = [
 
 function makeDisplay(
   rules: unknown[] = TWO_RULES,
-  displayConfig: Record<string, unknown> = {},
-  data = makeData(),
+  config: Record<string, unknown> = {},
+  sources = makeSources(),
 ) {
-  const { createDisplay } = createTestEnvironment({
-    displayConfig: { ...displayConfig, encoding: { y: { rules } } },
-  })
-  const { display, view } = createDisplay()
-  view.setCoarseDynamicBlocks(view.dynamicBlocks, view.bpPerPx)
-  display.setRpcData(0, data, view.displayedRegions[0])
-  return display
+  return createLoadedDisplay({
+    config: { ...config, encoding: { y: { rules } } },
+    regions: [{ sources }],
+  }).display
 }
 
 // Pinned against the ticks rather than a number this test computed itself: the
@@ -144,13 +141,9 @@ it('offers the reference lines only where the rules draw', () => {
   expect(display.scoreRulesDrawn).toBe(false)
   expect(menuLabels(display)).toContain('Score range...')
 
-  const colored = makeDisplay(
-    TWO_RULES,
-    {},
-    {
-      sources: [{ ...source('a', 30), color: 'red' }],
-    },
-  )
+  const colored = makeDisplay(TWO_RULES, {}, [
+    { ...source('a', 30), color: 'red' },
+  ])
   colored.setMark('rect')
   expect(colored.valueScales).toEqual([])
   expect(colored.scoreRulesDrawn).toBe(false)
@@ -173,11 +166,10 @@ it('does not lift the axis for a rule density will not draw', () => {
 // A row per source shares the one scale, so each row is ruled in its own band:
 // the rule sits in the row's tick box, which the chrome repeats down the rows.
 it('rules every row of a faceted track, in the row its ticks were built in', () => {
-  const display = makeDisplay(
-    [15],
-    { rows: 'source' },
-    { sources: [source('a', 30), source('b', 10)] },
-  )
+  const display = makeDisplay([15], { rows: 'source' }, [
+    source('a', 30),
+    source('b', 10),
+  ])
   const [axis] = display.axes
   expect(axis!.bandTops).toHaveLength(2)
   expect(display.domain).toEqual([0, 30])

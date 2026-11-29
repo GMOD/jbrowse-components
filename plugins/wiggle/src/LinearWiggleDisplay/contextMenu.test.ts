@@ -1,6 +1,6 @@
 import { waitFor } from '@testing-library/react'
 
-import { createTestEnvironment, makeSource } from './testEnv.ts'
+import { createLoadedDisplay, makeSource } from './testEnv.ts'
 
 import type { WiggleHoveredFeature } from '../util.ts'
 import type { MenuItem } from '@jbrowse/core/ui'
@@ -30,15 +30,14 @@ function scored(name: string, score: number) {
 // The region is registered alongside its data, as a real fetch does: the sort
 // names a coordinate, so it resolves which loaded region covers it.
 function makeDisplay(scores: Record<string, number>, faceted = true) {
-  const { createDisplay } = createTestEnvironment()
-  const { display } = createDisplay()
-  display.setRpcData(
-    0,
-    { sources: Object.entries(scores).map(([name, s]) => scored(name, s)) },
-    { refName: 'ctgA', start: 0, end: 10_000, assemblyName: 'volvox' },
-  )
-  display.setRowLayout(faceted)
-  return display
+  return createLoadedDisplay({
+    config: { rows: { field: faceted ? 'source' : '' } },
+    regions: [
+      {
+        sources: Object.entries(scores).map(([name, s]) => scored(name, s)),
+      },
+    ],
+  }).display
 }
 
 function labels(items: MenuItem[]) {

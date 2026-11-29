@@ -1,31 +1,24 @@
-import { createTestEnvironment } from './testEnv.ts'
+import { createLoadedDisplay } from './testEnv.ts'
 
-import type { WiggleDataResult } from '@jbrowse/wiggle-core'
+import type { WiggleSourceData } from '@jbrowse/wiggle-core'
 
 // Two features across the window, scored 30 and 60: values well off 0, so
 // whether the axis reaches down to it shows in the domain.
-function makeData(): WiggleDataResult {
-  return {
-    sources: [
-      {
-        name: 'default',
-        featurePositions: new Uint32Array([0, 500, 500, 1000]),
-        featureScores: new Float32Array([30, 60]),
-        featureMinScores: new Float32Array([30, 60]),
-        featureMaxScores: new Float32Array([30, 60]),
-        numFeatures: 2,
-        hasSummaryScores: false,
-      },
-    ],
-  }
-}
+const SOURCES: WiggleSourceData[] = [
+  {
+    name: 'default',
+    featurePositions: new Uint32Array([0, 500, 500, 1000]),
+    featureScores: new Float32Array([30, 60]),
+    featureMinScores: new Float32Array([30, 60]),
+    featureMaxScores: new Float32Array([30, 60]),
+    numFeatures: 2,
+    hasSummaryScores: false,
+  },
+]
 
-function makeDisplay(displayConfig: Record<string, unknown> = {}) {
-  const { createDisplay } = createTestEnvironment({ displayConfig })
-  const { display, view } = createDisplay()
-  view.setCoarseDynamicBlocks(view.dynamicBlocks, view.bpPerPx)
-  display.setRpcData(0, makeData(), view.displayedRegions[0])
-  return display
+function makeDisplay(config: Record<string, unknown> = {}) {
+  return createLoadedDisplay({ config, regions: [{ sources: SOURCES }] })
+    .display
 }
 
 test('the axis reaches 0 by default, and spans the values with zero off', () => {

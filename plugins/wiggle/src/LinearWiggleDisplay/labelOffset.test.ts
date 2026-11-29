@@ -1,6 +1,6 @@
 import { setConf } from '@jbrowse/core/configuration'
 
-import { createTestEnvironment } from './testEnv.ts'
+import { createLoadedDisplay } from './testEnv.ts'
 
 function scoredSource(name: string) {
   return {
@@ -16,17 +16,16 @@ function scoredSource(name: string) {
 
 const AXIS_OFF = { encoding: { y: { axis: { show: false } } } }
 
-function offsetBeforeAndAfterData(displayConfig: Record<string, unknown>) {
-  const { display, view } = createTestEnvironment({
-    displayConfig,
-  }).createDisplay()
-  const before = { offset: display.prefersOffset, axes: display.axes.length }
-  view.setCoarseDynamicBlocks(view.dynamicBlocks, view.bpPerPx)
-  display.setRpcData(
-    0,
-    { sources: [scoredSource('a')] },
-    view.displayedRegions[0],
-  )
+function offsetBeforeAndAfterData(config: Record<string, unknown>) {
+  const { display: unloaded } = createLoadedDisplay({ config })
+  const before = {
+    offset: unloaded.prefersOffset,
+    axes: unloaded.axes.length,
+  }
+  const { display } = createLoadedDisplay({
+    config,
+    regions: [{ sources: [scoredSource('a')] }],
+  })
   const after = { offset: display.prefersOffset, axes: display.axes.length }
   return { before, after }
 }
@@ -62,7 +61,7 @@ it('offsets rows whatever the mark or axis, before one source has landed', () =>
 })
 
 it('follows encoding.y.axis.show when it changes', () => {
-  const { display } = createTestEnvironment().createDisplay()
+  const { display } = createLoadedDisplay()
   expect(display.prefersOffset).toBe(true)
   setConf(display, ['encoding', 'y', 'axis', 'show'], false)
   expect(display.prefersOffset).toBe(false)

@@ -1,16 +1,16 @@
 import { rowPaletteColorAt } from '@jbrowse/core/ui/colors'
 
 import { UNCOLORED_ROW } from '../shared/wiggleColor.ts'
-import { createTestEnvironment, makeSource } from './testEnv.ts'
+import { createLoadedDisplay, makeSource } from './testEnv.ts'
 
 import type { WiggleSourceData } from '@jbrowse/wiggle-core'
 
 function makeDisplay(sources: WiggleSourceData[], { rows = false } = {}) {
-  const { createDisplay } = createTestEnvironment()
-  const { display, view } = createDisplay()
+  const { display } = createLoadedDisplay({
+    config: { rows: { field: rows ? 'source' : '' } },
+    regions: [{ sources }],
+  })
   display.setHeight(600)
-  display.setRowLayout(rows)
-  display.setRpcData(0, { sources }, view.displayedRegions[0])
   return display
 }
 

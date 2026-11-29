@@ -2,7 +2,7 @@ import { plotWrites } from '@jbrowse/core/configuration'
 
 import { WIGGLE_NEG_COLOR_DEFAULT, WIGGLE_POS_COLOR_DEFAULT } from '../util.ts'
 import { plotColorEdit, plotColorOf } from './plotColorLine.ts'
-import { createTestEnvironment, makeSource } from './testEnv.ts'
+import { createLoadedDisplay, makeSource } from './testEnv.ts'
 
 import type { WiggleMark } from '../util.ts'
 
@@ -22,24 +22,15 @@ function makeDisplay({
   origin?: number
   mark?: WiggleMark
 } = {}) {
-  const { createDisplay } = createTestEnvironment()
-  const { display, view } = createDisplay()
-  display.setRowLayout(rows)
-  display.setRpcData(
-    0,
-    { sources: names.map(makeSource) },
-    view.displayedRegions[0],
-  )
-  if (encoding !== undefined) {
-    display.applyPlot({ encoding })
-  }
-  if (origin !== undefined) {
-    display.setOrigin(origin)
-  }
-  if (mark) {
-    display.setMark(mark)
-  }
-  return display
+  return createLoadedDisplay({
+    config: {
+      rows: { field: rows ? 'source' : '' },
+      ...(encoding ? { encoding } : {}),
+      ...(origin === undefined ? {} : { origin }),
+      ...(mark ? { mark: { type: mark } } : {}),
+    },
+    regions: [{ sources: names.map(makeSource) }],
+  }).display
 }
 
 function lineOf(display: ReturnType<typeof makeDisplay>) {

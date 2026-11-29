@@ -57,3 +57,44 @@ export function createTestEnvironment({
       env.createDisplay({ displaySnapshot }),
   }
 }
+
+export interface TestRegion {
+  refName?: string
+  sources: WiggleSourceData[]
+}
+
+const LATER_REGION = {
+  start: 0,
+  end: 10_000,
+  assemblyName: 'volvox',
+}
+
+// A display stood up from data: `config` is the display's config as a user
+// writes it, `regions` are the displayed regions each with the sources its
+// fetch answered (the first is the view's own region, later ones name
+// `refName`, ctgB by default), and `view` is the scale and scroll.
+export function createLoadedDisplay({
+  config,
+  regions = [],
+  view: viewState,
+}: {
+  config?: Record<string, unknown>
+  regions?: TestRegion[]
+  view?: { bpPerPx: number; offsetPx: number }
+} = {}) {
+  const env = createTestEnvironment({ displayConfig: config })
+  const created = env.createDisplay()
+  const { display, view } = created
+  if (viewState) {
+    view.setNewView(viewState.bpPerPx, viewState.offsetPx)
+  }
+  view.setCoarseDynamicBlocks(view.dynamicBlocks, view.bpPerPx)
+  for (const [index, { refName = 'ctgB', sources }] of regions.entries()) {
+    display.setRpcData(
+      index,
+      { sources },
+      index === 0 ? view.displayedRegions[0] : { ...LATER_REGION, refName },
+    )
+  }
+  return { ...env, ...created }
+}
