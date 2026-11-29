@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { repoRoot } from '../../../scripts/paths.ts'
-import { expandTrackShorthand } from '../infer-track.ts'
+import { currentAdapterType, expandTrackShorthand } from '../infer-track.ts'
 import { specTracks } from './decode.ts'
 import { displayTable } from './displayTable.generated.ts'
 import { defaultDisplayIn } from './displays.ts'
@@ -312,5 +312,5 @@ const FILE_KINDS: Record<string, string> = {
 }
 
 export function fileKind(adapterType: string): string | undefined {
-  return FILE_KINDS[adapterType]
+  return FILE_KINDS[currentAdapterType(adapterType)]
 }

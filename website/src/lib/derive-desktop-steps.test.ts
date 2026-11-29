@@ -111,29 +111,32 @@ test.each([
   ).toBeUndefined()
 })
 
-test('a graph adapter walks the plugin form instead of the paste box', () => {
-  const config = {
-    type: 'GraphTrack',
-    trackId: 'hprc_minigraph_segments',
-    name: 'HPRC release 2 graph (rGFA segments)',
-    assemblyNames: ['hg38'],
-    adapter: {
-      type: 'GfaTabixAdapter',
-      uri: 'https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38',
-      assemblyNameToPanSN: { hg38: 'GRCh38' },
-    },
-  }
-  const out = flatten(desktopTrackNodes(config, JSON.stringify(config)))
-  expect(out).toContain('Add pangenome graph track')
-  expect(out).toContain(
-    'Indexed GFA (gfa-to-tabix .segs.bed.gz or .graph.bed.gz)',
-  )
-  expect(out).toContain(
-    'https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.segs.bed.gz',
-  )
-  expect(out).toContain('GRCh38')
-  expect(out).not.toContain('Add track from pasted JSON')
-})
+test.each(['GfaTabixAdapter', 'RgfaTabixAdapter'])(
+  'a %s walks the plugin form instead of the paste box',
+  type => {
+    const config = {
+      type: 'GraphTrack',
+      trackId: 'hprc_minigraph_segments',
+      name: 'HPRC release 2 graph (rGFA segments)',
+      assemblyNames: ['hg38'],
+      adapter: {
+        type,
+        uri: 'https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38',
+        assemblyNameToPanSN: { hg38: 'GRCh38' },
+      },
+    }
+    const out = flatten(desktopTrackNodes(config, JSON.stringify(config)))
+    expect(out).toContain('Add pangenome graph track')
+    expect(out).toContain(
+      'Indexed GFA (gfa-to-tabix .segs.bed.gz or .graph.bed.gz)',
+    )
+    expect(out).toContain(
+      'https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.segs.bed.gz',
+    )
+    expect(out).toContain('GRCh38')
+    expect(out).not.toContain('Add track from pasted JSON')
+  },
+)
 
 test('a format 2 graph track opens its .graph.bed.gz in the form', () => {
   const config = {

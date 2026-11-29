@@ -30,6 +30,17 @@ export function guessTrackType(adapterType: string, uri: string) {
   )
 }
 
+// a config pinning a graph plugin older than this rename uses the former names
+const renamedAdapterTypes = new Map([
+  ['RgfaTabixAdapter', 'GfaTabixAdapter'],
+  ['WalkTabixSyntenyAdapter', 'GfaWalksSyntenyAdapter'],
+  ['WalkFormsAdapter', 'GfaWalksFormsAdapter'],
+])
+
+export function currentAdapterType(adapterType: string) {
+  return renamedAdapterTypes.get(adapterType) ?? adapterType
+}
+
 export const syntenyAdapterTypes = new Set(
   Object.entries(adapterTypesToTrackTypeMap)
     .filter(([, trackType]) => trackType === 'SyntenyTrack')

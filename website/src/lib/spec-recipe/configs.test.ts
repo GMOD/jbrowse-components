@@ -18,6 +18,11 @@ test('an adapter that reads a BED per genome says so', () => {
   expect(pairs.filter(type => !fileKind(type)?.includes('one BED per genome'))).toEqual([])
 })
 
+test("a graph plugin adapter's former name reads as the file its new name does", () => {
+  expect(fileKind('RgfaTabixAdapter')).toBe(fileKind('GfaTabixAdapter'))
+  expect(fileKind('RgfaTabixAdapter')).toContain('gfa-to-tabix')
+})
+
 test('a shorthand session track gets its track and adapter types from its file', () => {
   expect(
     lookupTrack('test_data/volvox/config.json', 'calls', [

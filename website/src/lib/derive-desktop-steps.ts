@@ -23,6 +23,7 @@ import { aliasesUri } from './derive-add-assembly.ts'
 import { deriveAddTrackArgs } from './derive-add-track.ts'
 import { asRecord, nonEmpty } from './derive-cli-command.ts'
 import {
+  currentAdapterType,
   expandTrackShorthand,
   guessAdapterType,
   syntenyAdapterTypes,
@@ -140,12 +141,12 @@ const GRAPH_ADAPTERS: Record<
 // The pangenome graph form builds one track type per adapter, so a track of
 // any other type over it goes in as pasted JSON
 function graphForm(trackType: unknown, adapterType: unknown) {
-  const form = GRAPH_ADAPTERS[String(adapterType)]
+  const form = GRAPH_ADAPTERS[currentAdapterType(String(adapterType))]
   return form?.trackType === trackType ? form : undefined
 }
 
 export function isGraphAdapter(adapterType: string) {
-  return adapterType in GRAPH_ADAPTERS
+  return currentAdapterType(adapterType) in GRAPH_ADAPTERS
 }
 
 export function graphFormChoice(trackType: string, adapterType: string) {
