@@ -10,6 +10,7 @@ import { userEvent } from '@testing-library/user-event'
 
 import { DialogQueue } from '../../../ui/index.ts'
 import PluginStoreWidget from './PluginStoreWidget.tsx'
+import { setPluginPermanent } from './util.ts'
 
 import type { PluginStoreModel } from '../model.ts'
 
@@ -118,6 +119,32 @@ test('removeSessionPlugin removes a bare store ref by the entry it resolved to',
     storePlugin: 'MsaView',
   })
   expect(getSnapshot(session.sessionPlugins)).toHaveLength(0)
+})
+
+test('installing a plugin the session already lists replaces its entry', () => {
+  const { session } = setup({
+    sessionPlugins: [{ name: 'MsaView', url: 'https://example.com/old.js' }],
+  })
+  const reinstalled = { name: 'MsaView', url: 'https://example.com/new.js' }
+
+  session.addSessionPlugin(reinstalled)
+
+  expect(getSnapshot(session.sessionPlugins)).toEqual([reinstalled])
+})
+
+test('unpinning a kept plugin an older session also lists keeps one session entry', () => {
+  localStorage.clear()
+  const { session } = setup({
+    sessionPlugins: [{ name: 'MsaView', url: 'https://example.com/old.js' }],
+  })
+  const kept = { name: 'MsaView', url: 'https://example.com/new.js' }
+  session.addPermanentPlugin(kept)
+
+  setPluginPermanent(session, kept, false)
+
+  expect(getSnapshot(session.sessionPlugins)).toEqual([kept])
+  expect(session.permanentPlugins).toEqual([])
+  localStorage.clear()
 })
 
 test('uninstalls a session plugin through the full UI flow', async () => {

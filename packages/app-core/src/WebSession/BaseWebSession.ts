@@ -111,10 +111,10 @@ export function BaseWebSessionModel({
        * #action
        */
       addSessionPlugin(plugin: PluginDefinition & { name: string }) {
-        if (self.sessionPlugins.some(p => p.name === plugin.name)) {
-          throw new Error('session plugin cannot be installed twice')
-        }
-        self.sessionPlugins.push(plugin)
+        self.sessionPlugins = cast([
+          ...self.sessionPlugins.filter(p => !samePlugin(p, plugin)),
+          plugin,
+        ])
         self.root.setPluginsUpdated()
       },
 
@@ -123,7 +123,7 @@ export function BaseWebSessionModel({
        */
       removeSessionPlugin(pluginDefinition: PluginDefinition) {
         // `samePlugin`, matching the permanent list's remove: this list is
-        // unique by name (enforced in addSessionPlugin), so it cannot hold the
+        // unique by name (kept so by addSessionPlugin), so it cannot hold the
         // two versions of one plugin that make the config list match on url
         // alone. Name carries a removal descriptor the stored entry's url
         // priority would miss, and the store ref carries an entry that arrived
