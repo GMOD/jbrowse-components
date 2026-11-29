@@ -310,6 +310,7 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
         // A checkbox row keeps the menu open, so two Escapes close the submenu
         // and the track menu.
         actions: [
+          ...menuCascade(['Show', 'Show soft clipping']),
           { type: 'click', text: 'Show soft clipping' },
           { type: 'press', key: 'Escape' },
           { type: 'press', key: 'Escape' },
