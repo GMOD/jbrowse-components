@@ -76,13 +76,20 @@ function sidecarSuffixesOf(spec: AdapterSpec | undefined) {
       : []
 }
 
+// `.idx` indexes formats only a plugin reads, such as a graph's walks file
 const indexFileSuffixes = [
-  ...new Set([...formats.flatMap(f => sidecarSuffixesOf(f.spec)), '.csi']),
+  ...new Set([
+    ...formats.flatMap(f => sidecarSuffixesOf(f.spec)),
+    '.csi',
+    '.idx',
+  ]),
 ]
 
+// a name the table matches is a data file whatever its suffix, so a `.vcf.idx`
+// reaches its `unsupported` entry rather than pairing
 function isIndexFile(name: string) {
   const lower = name.toLowerCase()
-  return indexFileSuffixes.some(s => lower.endsWith(s))
+  return indexFileSuffixes.some(s => lower.endsWith(s)) && !matchFormat(name)
 }
 
 /**
