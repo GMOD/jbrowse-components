@@ -85,9 +85,16 @@ means nothing.
   renderers draw each mark over every region's feed before the next mark, so no
   region's ticks paint over another region's arcs.
 - Within arcs, in `arcPaintOrder`: `arcPaintRank` (categorized over
-  uncategorized), then `support`, then dedup key. A deep pileup is
+  uncategorized), then `support` descending, then dedup key. A deep pileup is
   overwhelmingly concordant pairs painting the baseline slot, so support alone
-  let grey punch through the few arcs that mean something.
+  let grey punch through the few arcs that mean something. Within a rank the
+  thickest stroke paints first and thin ones over it: every arc at one event
+  clamps to the same apex line, so heaviest-last let a deletion's one split
+  arc (6 reads, 2.4 px) cover the 1 px arcs of its twenty long-insert pairs
+  along the whole top (HG008-T Illumina chr9:21,930,000-21,990,000), where a
+  thin arc over a thick one leaves the thick one's inner edge showing. Hover
+  names the arc on top, so a 1 px arc lying along a heavy one takes its
+  center and the heavy one answers on its legs and inner edge.
 
 ## What may hide an arc
 

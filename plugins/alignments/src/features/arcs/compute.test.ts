@@ -3278,8 +3278,9 @@ describe('identical arcs coalesce and carry their support', () => {
   // thinner one over it leaves its edges showing.
   test('the heavier junction packs first, whatever order the reads arrived in', () => {
     const { arcs, lines } = computeArcsFromPileupData(
-      // The singleton is seen FIRST, and the 3-read junction last.
-      new Map([[0, pairedReadsAt([1001, 1000, 1000, 1000], 2000)]]),
+      // The singleton is seen FIRST and starts first, so neither arrival nor
+      // position puts the 3-read junction ahead of it.
+      new Map([[0, pairedReadsAt([1000, 1001, 1001, 1001], 2000)]]),
       regions,
       settings,
     )
