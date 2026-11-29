@@ -1,4 +1,4 @@
-import { fileNameOf, matchFormat } from './formats.ts'
+import { fileNameOf, matchFormat, tableAlsoReads } from './formats.ts'
 
 test('summary statistics in a .txt.gz or .txt.bgz open as GWASAdapter', () => {
   for (const name of ['sumstats.txt.gz', 'sumstats.txt.bgz']) {
@@ -37,3 +37,11 @@ test('a relative summary-statistics URL with a token opens as GWASAdapter', () =
     matchFormat(fileNameOf('data/sumstats.txt.bgz?token=abc'))?.spec,
   ).toMatchObject({ adapterType: 'GWASAdapter' })
 })
+
+test.each(['aln.paf', 'aln.paf.gz', 'aln.paf.bgz'])(
+  '%s is offered as a multi-genome PAF beside the pairwise PAFAdapter',
+  name => {
+    expect(matchFormat(name)?.spec).toMatchObject({ adapterType: 'PAFAdapter' })
+    expect(tableAlsoReads('MultiGenomePAFAdapter', name)).toBe(true)
+  },
+)

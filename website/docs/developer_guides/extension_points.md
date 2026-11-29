@@ -639,7 +639,7 @@ export default function MyAllVsAllAdapterF(pluginManager: PluginManager) {
         adapterMetadata: {
           // a .paf is claimed by PAFAdapter, and an all-vs-all one is
           // indistinguishable by name
-          alsoReads: /\.paf(\.gz)?$/i,
+          alsoReads: /\.paf(\.b?gz)?$/i,
         },
         getAdapterClass: () =>
           import('./MyAllVsAllAdapter.ts').then(r => r.default),

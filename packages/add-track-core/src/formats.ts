@@ -465,7 +465,7 @@ export const formats: FormatEntry[] = [
     },
     // read as pairwise it attributes one genome's contigs to another rather
     // than merely dropping them
-    alsoReads: /\.paf(\.gz)?$/i,
+    alsoReads: /\.paf(\.b?gz)?$/i,
   },
   {
     // likewise a multi-genome PIF against a pairwise one

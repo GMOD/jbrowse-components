@@ -370,6 +370,16 @@ const predicates: Record<string, Predicate> = {
       {
         old: (name: string) => regex.test(fileNameOf(name)),
         now: (name: string) => tableAlsoReads(adapterType, fileNameOf(name)),
+        intended:
+          adapterType === 'MultiGenomePAFAdapter'
+            ? [
+                {
+                  reason:
+                    'a `.paf.bgz` is offered as multi-genome as a `.paf.gz` is, since PAFAdapter reads it',
+                  when: (name: string) => bgz.test(name),
+                },
+              ]
+            : [],
       },
     ]),
   ),
