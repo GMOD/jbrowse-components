@@ -392,10 +392,10 @@ While the arcs draw:
   removes the floor. Hovering an arc shows its share.
 - **Advanced → Aggregate arc placement** sets where the arcs sit
   ([`junctions.placement`](/docs/config/junctions/#slot-placement)):
-  - **Over coverage** (`overlay`, the default) draws them on the coverage
-    histogram.
-  - **Above coverage** (`above`) and **Below coverage** (`below`) give them a
-    separate strip, `junctions.height` px tall, so the histogram stays clear.
+  - **Above coverage** (`above`, the default) and **Below coverage** (`below`)
+    give them a separate strip, `junctions.height` px tall, so the histogram
+    stays clear.
+  - **Over coverage** (`overlay`) draws them on the coverage histogram.
   - **Auto (minimize overlap)** (`auto`) keeps the arcs over coverage and sends
     a junction below where it would cross another.
 

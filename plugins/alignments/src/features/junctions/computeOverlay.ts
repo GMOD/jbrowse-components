@@ -34,10 +34,11 @@ export function junctionLabelSpanPx(count: number) {
   )
 }
 
-// Room the count label needs past a down arc's apex. Only the down band pays
-// it, because only the down band is clipped; an up arc's label draws into the
-// histogram's scalebar margin. Charging the up band too took 16% off every arc
-// in the default 45px coverage band to avoid a rare overlap with the axis text.
+// Room the count label needs past an apex in a strip above or below coverage.
+// Only a strip pays it, because only a strip is clipped; an arc over coverage
+// draws its label into the histogram's scalebar margin. Charging the coverage
+// band too took 16% off every arc in the default 45px coverage band to avoid a
+// rare overlap with the axis text.
 export const JUNCTION_APEX_CLEARANCE_PX =
   JUNCTION_LABEL_FONT_SIZE / 2 + JUNCTION_LABEL_HALO_WIDTH / 2
 

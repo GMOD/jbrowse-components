@@ -179,7 +179,7 @@ an inversion, so the arc is evidence from one molecule.
 Every scheme above paints one pileup, so an event's evidence is mixed into the
 rows around it. **Presets → SV channels** takes the same reads apart into one
 band per kind of SV evidence, each with a coverage curve, its evidence reads and
-their arcs, and drops the aggregate arcs over coverage:
+their arcs, and drops the aggregate arcs:
 
 - **Bands:** deletion-type, duplication-type, inversion, a partner on another
   chromosome or unmapped, an SV-size insertion, and no SV evidence. A band

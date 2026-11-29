@@ -322,7 +322,7 @@ with the read count:
 Type `chr7:100,021,500-100,026,000` into the location box. At _ZKSCAN1_ the
 circle spans two exons:
 
-<Figure caption="ZKSCAN1: the STAR back-splice table above the reads, and over their coverage a splice arc and the back-splice as a teal duplication-type split junction." src="/img/circrna/zkscan1_backsplice.png" links="Open this view=circrna/zkscan1_backsplice" />
+<Figure caption="ZKSCAN1: the STAR back-splice table above the reads, and above their coverage a splice arc and the back-splice as a teal duplication-type split junction." src="/img/circrna/zkscan1_backsplice.png" links="Open this view=circrna/zkscan1_backsplice" />
 
 RNase R digests linear RNA and leaves the circles, so after treatment a circle's
 back-splice should keep its reads while the linear splices into and out of its
