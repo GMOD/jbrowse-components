@@ -238,7 +238,7 @@ done
 # rank 0 on the K12 path. Cactus writes the reference as a P line and the
 # haplotypes as W lines, which the walk reads alike; the trailing subpath tag on
 # a non-reference path (Sakai#0#chr#0) changes nothing, since PanSN still
-# resolves the sample. Emits the two BEDs RgfaTabixAdapter reads, so the region
+# resolves the sample. Emits the two BEDs GfaTabixAdapter reads, so the region
 # query, the subgraph cut, both anchored layouts and hover sync all work off
 # these. Host-side (python3 only, no container).
 # --gfa writes mc/ecoli.gfa.gz; fall back to whatever GFA the run did write, so
@@ -526,7 +526,7 @@ jb add-track-json pav_track.json --update --out "$APP"
 jb add-track ecoli_cactus_reads.bam --trackId ecoli_cactus_reads \
   --name "KTa004 reads mapped through the graph (vs K12)" -a K12 --load copy --force --out "$APP"
 
-# the graph itself: RgfaTabixAdapter reads the index built above; its `uri` is
+# the graph itself: GfaTabixAdapter reads the index built above; its `uri` is
 # the prefix, and with `format: 2` it resolves `.graph.bed.gz` and its `.tbi`.
 # The graph's stable names are PanSN and the sample prefix already equals the
 # assembly name, so no assemblyNameToPanSN mapping is needed. Needs both files
@@ -539,7 +539,7 @@ cat > segments_track.json <<'JSON'
   "name": "MC graph: segments (whole graph, by locus)",
   "assemblyNames": ["K12"],
   "adapter": {
-    "type": "RgfaTabixAdapter",
+    "type": "GfaTabixAdapter",
     "uri": "ecoli_cactus",
     "format": 2
   },

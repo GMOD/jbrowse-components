@@ -45,7 +45,7 @@ GraphGenomeView. A config names it with the entry below
 
 <!-- END GENERATED GRAPH_PLUGIN_CONFIG -->
 
-The plugin, which also holds `RgfaTabixAdapter` and `MinigraphBubbleAdapter`,
+The plugin, which also holds `GfaTabixAdapter` and `MinigraphBubbleAdapter`,
 needs JBrowse 5 (v5.0.0-beta.20 or later). A JBrowse 4 host opens a config
 naming it with no graph track and neither adapter.
 
@@ -56,7 +56,7 @@ naming it with no graph track and neither adapter.
 Index the graph once with `gfa-to-tabix build`, which writes `.graph.bed.gz`, a
 tabix-indexed BED file of the segments and the links between them, and a track
 config for it ([Route 1](#route-1-a-graph-track-browsable-by-locus)). Then **Add
-track** with that config, whose adapter is `RgfaTabixAdapter`, and the track
+track** with that config, whose adapter is `GfaTabixAdapter`, and the track
 opens as the graph. [Route 2](#route-2-a-gfa-file) opens a GFA as a file, with
 no index. Skip to [Layouts](#three-layouts) for what the track menu's items do.
 
@@ -68,9 +68,9 @@ track with a coarse tier, the same graph with small variants folded into the
 reference, cuts the tier when zoomed out past the handover its config names, so
 a whole chromosome draws as a graph.
 
-`WalkTabixSyntenyAdapter` also cuts a subgraph, from `gfa-to-tabix --walks`
+`GfaWalksSyntenyAdapter` also cuts a subgraph, from `gfa-to-tabix --walks`
 files, and its cut includes the haplotypes' walks. A `BedTabixAdapter` over the
-`RgfaTabixAdapter` index draws only as a lane.
+`GfaTabixAdapter` index draws only as a lane.
 
 ## Segment coordinates by format
 
@@ -129,7 +129,7 @@ track:
   "name": "minigraph graph: rGFA segments",
   "assemblyNames": ["K12"],
   "adapter": {
-    "type": "RgfaTabixAdapter",
+    "type": "GfaTabixAdapter",
     "uri": "ecoli_minigraph",
     "format": 2,
     "coarse": {
@@ -461,7 +461,7 @@ from, is:
   "name": "minigraph graph: rGFA segments",
   "assemblyNames": ["K12"],
   "adapter": {
-    "type": "RgfaTabixAdapter",
+    "type": "GfaTabixAdapter",
     "uri": "ecoli_minigraph",
     "format": 2,
     "coarse": {

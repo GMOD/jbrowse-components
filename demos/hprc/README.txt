@@ -178,7 +178,7 @@ Using them
 
   https://jbrowse.org/jb2/docs/tutorials/pangenome_hprc/
 
-  RgfaTabixAdapter takes the shared prefix (no suffix), with "format": 2 for
+  GfaTabixAdapter takes the shared prefix (no suffix), with "format": 2 for
   the .graph.bed.gz file:
     https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38
   MinigraphBubbleAdapter takes the bubbles file directly:

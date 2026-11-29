@@ -7,7 +7,7 @@ import type { TrackConfigEntry } from '@jbrowse/core/configuration'
 const CATEGORIES: Record<string, string> = {
   PAFAdapter: 'Synteny adapters',
   GbzBaseSyntenyAdapter: 'Synteny adapters',
-  RgfaTabixAdapter: 'Graph adapters',
+  GfaTabixAdapter: 'Graph adapters',
 }
 
 const pluginManager = {
@@ -36,7 +36,7 @@ test('a graph track over a gbz-base database is a synteny track', () => {
 })
 
 test('a graph track over rGFA segments is not', () => {
-  expect(isSyntenyTrack(track('GraphTrack', 'RgfaTabixAdapter'))).toBe(false)
+  expect(isSyntenyTrack(track('GraphTrack', 'GfaTabixAdapter'))).toBe(false)
 })
 
 test('an adapter no plugin registers is not', () => {

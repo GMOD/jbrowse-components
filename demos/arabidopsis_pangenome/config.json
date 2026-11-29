@@ -642,7 +642,7 @@
       "name": "1001G+ minigraph pangenome (rGFA segments)",
       "assemblyNames": ["TAIR10"],
       "adapter": {
-        "type": "RgfaTabixAdapter",
+        "type": "GfaTabixAdapter",
         "uri": "arabidopsis-tair10-minigraph",
         "format": 2,
         "assemblyNameToPanSN": {
@@ -685,7 +685,7 @@
       "name": "1001G+ minigraph pangenome: variants under 10 kb folded (coarse tier)",
       "assemblyNames": ["TAIR10"],
       "adapter": {
-        "type": "RgfaTabixAdapter",
+        "type": "GfaTabixAdapter",
         "uri": "arabidopsis-tair10-minigraph.fold10000",
         "format": 2,
         "assemblyNameToPanSN": {

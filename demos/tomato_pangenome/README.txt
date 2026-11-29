@@ -81,7 +81,7 @@ Files
 
   tomato-microtom-minigraph.graph.bed.gz       nodes and links in one file,
     (+ .tbi)                                   gfa-to-tabix's format 2.
-                                               RgfaTabixAdapter takes the
+                                               GfaTabixAdapter takes the
                                                prefix
                                                `tomato-microtom-minigraph`
                                                with "format": 2

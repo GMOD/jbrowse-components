@@ -430,7 +430,7 @@ python3 "$SCRIPT_DIR/gfa_nodes_to_bed.py" ecoli_pggb_subgraph.gfa "${REF}#1#chr"
 tabix -f -C -p bed ecoli_pggb_subgraph_nodes.bed.gz
 
 # The same walk over the WHOLE pggb graph, so it is browsable by locus: the
-# node and link index RgfaTabixAdapter reads, with each segment's haplotypes
+# node and link index GfaTabixAdapter reads, with each segment's haplotypes
 # as SB:H: bits, and the coarse tier with variants under 50 bp folded into the
 # reference (ecoli_pggb.fold50). Runs on the host, no docker.
 gfa-to-tabix build "$GFA" -o ecoli_pggb --reference "$REF" \
@@ -631,7 +631,7 @@ JSON
 jb add-track-json pav_track.json --update --out "$APP"
 
 # ── The graph itself, browsable by locus (rGFA segments as a feature track) ────
-# RgfaTabixAdapter reads the index built above; its `uri` is the prefix, and
+# GfaTabixAdapter reads the index built above; its `uri` is the prefix, and
 # with `format: 2` it resolves `.graph.bed.gz` and its `.tbi`. The graph's
 # stable names are PanSN (`K12#1#chr`), and the sample prefix already equals
 # the assembly name, so no assemblyNameToPanSN mapping is needed. The track
@@ -645,7 +645,7 @@ cat > rgfa_track.json <<'JSON'
   "name": "minigraph graph: rGFA segments (browsable by locus)",
   "assemblyNames": ["K12"],
   "adapter": {
-    "type": "RgfaTabixAdapter",
+    "type": "GfaTabixAdapter",
     "uri": "ecoli_minigraph",
     "format": 2
   },
@@ -703,7 +703,7 @@ cat > pggb_segments_track.json <<'JSON'
   "name": "pggb graph segments (whole graph, by locus)",
   "assemblyNames": ["K12"],
   "adapter": {
-    "type": "RgfaTabixAdapter",
+    "type": "GfaTabixAdapter",
     "uri": "ecoli_pggb",
     "format": 2,
     "coarse": { "uri": "ecoli_pggb.fold50", "format": 2, "aboveBpPerPx": 5 }
@@ -725,7 +725,7 @@ cat > pggb_tier_track.json <<'JSON'
   "name": "pggb graph, variants under 50 bp folded (coarse tier)",
   "assemblyNames": ["K12"],
   "adapter": {
-    "type": "RgfaTabixAdapter",
+    "type": "GfaTabixAdapter",
     "uri": "ecoli_pggb.fold50",
     "format": 2
   },
@@ -743,7 +743,7 @@ cat > pggb_carriage_track.json <<'JSON'
   "name": "pggb graph: strains per segment",
   "assemblyNames": ["K12"],
   "adapter": {
-    "type": "RgfaTabixAdapter",
+    "type": "GfaTabixAdapter",
     "uri": "ecoli_pggb",
     "format": 2
   },

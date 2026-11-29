@@ -141,7 +141,7 @@ own build's:
   "name": "Fly pangenome (rGFA segments)",
   "assemblyNames": ["dm6"],
   "adapter": {
-    "type": "RgfaTabixAdapter",
+    "type": "GfaTabixAdapter",
     "uri": "https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph",
     "format": 2,
     "assemblyNameToPanSN": { "dm6": "dm6" },

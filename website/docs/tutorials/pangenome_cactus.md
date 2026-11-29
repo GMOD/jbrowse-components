@@ -578,7 +578,7 @@ coarse tier; the `uri` below is our hosted copy.
   "name": "MC graph: segments (whole graph, by locus)",
   "assemblyNames": ["K12"],
   "adapter": {
-    "type": "RgfaTabixAdapter",
+    "type": "GfaTabixAdapter",
     "uri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus",
     "format": 2
   },
@@ -611,7 +611,7 @@ count:
   "name": "MC graph: strains per segment",
   "assemblyNames": ["K12"],
   "adapter": {
-    "type": "RgfaTabixAdapter",
+    "type": "GfaTabixAdapter",
     "uri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus",
     "format": 2
   },

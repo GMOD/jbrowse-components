@@ -106,7 +106,7 @@
       "name": "Mouse strain pangenome (rGFA segments)",
       "assemblyNames": ["mm39"],
       "adapter": {
-        "type": "RgfaTabixAdapter",
+        "type": "GfaTabixAdapter",
         "uri": "https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph",
         "format": 2,
         "assemblyNameToPanSN": {
@@ -151,7 +151,7 @@
       "name": "Mouse strain pangenome: variants under 10 kb folded (coarse tier)",
       "assemblyNames": ["mm39"],
       "adapter": {
-        "type": "RgfaTabixAdapter",
+        "type": "GfaTabixAdapter",
         "uri": "https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.fold10000",
         "format": 2,
         "assemblyNameToPanSN": {
@@ -237,7 +237,7 @@
       "name": "Bovine super-pangenome (rGFA segments)",
       "assemblyNames": ["bosTau9"],
       "adapter": {
-        "type": "RgfaTabixAdapter",
+        "type": "GfaTabixAdapter",
         "uri": "https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph",
         "format": 2,
         "assemblyNameToPanSN": {
@@ -282,7 +282,7 @@
       "name": "Bovine super-pangenome: variants under 10 kb folded (coarse tier)",
       "assemblyNames": ["bosTau9"],
       "adapter": {
-        "type": "RgfaTabixAdapter",
+        "type": "GfaTabixAdapter",
         "uri": "https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.fold10000",
         "format": 2,
         "assemblyNameToPanSN": {
@@ -415,7 +415,7 @@
       "name": "Rice pangenome (rGFA segments)",
       "assemblyNames": ["GCF_034140825.1"],
       "adapter": {
-        "type": "RgfaTabixAdapter",
+        "type": "GfaTabixAdapter",
         "uri": "https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph",
         "format": 2,
         "assemblyNameToPanSN": {
@@ -503,7 +503,7 @@
       "name": "Fly pangenome (rGFA segments)",
       "assemblyNames": ["dm6"],
       "adapter": {
-        "type": "RgfaTabixAdapter",
+        "type": "GfaTabixAdapter",
         "uri": "https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph",
         "format": 2,
         "assemblyNameToPanSN": {

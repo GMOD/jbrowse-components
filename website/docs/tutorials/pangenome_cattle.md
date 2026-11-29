@@ -115,7 +115,7 @@ segments and links and the overview.
   "name": "Bovine super-pangenome (rGFA segments)",
   "assemblyNames": ["bosTau9"],
   "adapter": {
-    "type": "RgfaTabixAdapter",
+    "type": "GfaTabixAdapter",
     "uri": "https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph",
     "format": 2,
     "coarse": {

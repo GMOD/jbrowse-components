@@ -179,7 +179,7 @@ and the config below is the one to adapt for your own graph:
   "name": "HPRC v2.1 haplotypes vs GRCh38, read from the walk files",
   "assemblyNames": ["hg38", "HG00097.1", "HG00099.1"],
   "adapter": {
-    "type": "WalkTabixSyntenyAdapter",
+    "type": "GfaWalksSyntenyAdapter",
     "walksUri": "https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.GRCh38",
     "assemblyNames": ["hg38"],
     "assemblyNameToPanSN": { "hg38": "GRCh38#0" }

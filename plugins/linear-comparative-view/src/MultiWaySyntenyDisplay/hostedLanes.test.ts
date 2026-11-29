@@ -45,7 +45,7 @@ import type { Feature, SimpleFeatureSerialized } from '@jbrowse/core/util'
 
 /**
  * One audit window of the hosted HPRC v2.1 walk file, its lane records as the
- * WalkTabixSyntenyAdapter answers a multi-way fetch: clipped to the window,
+ * GfaWalksSyntenyAdapter answers a multi-way fetch: clipped to the window,
  * split at 10 kb gaps, each with its alignment ops
  */
 interface HostedWindow {

@@ -221,7 +221,7 @@ Using them
   https://jbrowse.org/jb2/docs/tutorials/pangenome_hprc/ describes the same
   five tracks on the human graph; the shapes are identical here.
 
-  RgfaTabixAdapter takes the shared prefix (no suffix), with "format": 2 for
+  GfaTabixAdapter takes the shared prefix (no suffix), with "format": 2 for
   the .graph.bed.gz file:
     https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph
   and for the coarse tier:

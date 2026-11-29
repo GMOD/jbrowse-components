@@ -153,7 +153,7 @@ own build's:
   "name": "Rice pangenome (rGFA segments)",
   "assemblyNames": ["GCF_034140825.1"],
   "adapter": {
-    "type": "RgfaTabixAdapter",
+    "type": "GfaTabixAdapter",
     "uri": "https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph",
     "format": 2,
     "assemblyNameToPanSN": { "GCF_034140825.1": "Nipponbare" },

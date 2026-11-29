@@ -63,7 +63,7 @@ const IS_TEST = /\.test\.[jt]sx?$|__mocks__|\/test\/data\//
 // child that must exist. Probing the child is the real check: it catches the
 // bucket key going away, which is the failure the bare prefix cannot see.
 const PREFIXES: [string, string][] = [
-  // graph stems — RgfaTabixAdapter appends .graph.bed.gz under format 2,
+  // graph stems — GfaTabixAdapter appends .graph.bed.gz under format 2,
   // .segs.bed.gz / .links.bed.gz otherwise
   [
     'https://jbrowse.org/demos/ecoli_pangenome/ecoli_minigraph',

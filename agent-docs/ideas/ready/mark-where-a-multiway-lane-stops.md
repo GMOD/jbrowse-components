@@ -14,7 +14,7 @@ The walk files (format 7, the only one the graph plugin reads) carry a
 departure record for each place a path leaves the reference, and graph-walks'
 `WalkDeparture` holds its `missingBp`: the part of the path's own sequence
 between its W lines, which the graph lacks. The lanes adapter
-(`WalkTabixSyntenyAdapter.ts` in the graph plugin) reads departures today only
+(`GfaWalksSyntenyAdapter.ts` in the graph plugin) reads departures today only
 to draw one that spans the whole window (`departureSpans`, `departureFeature`
 in `walkLanes.ts`), and drops the rest.
 

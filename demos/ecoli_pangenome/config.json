@@ -448,7 +448,7 @@
       "name": "minigraph graph: rGFA segments (browsable by locus)",
       "assemblyNames": ["K12"],
       "adapter": {
-        "type": "RgfaTabixAdapter",
+        "type": "GfaTabixAdapter",
         "uri": "ecoli_minigraph",
         "format": 2
       },
@@ -497,7 +497,7 @@
       "name": "pggb graph segments (whole graph, by locus)",
       "assemblyNames": ["K12"],
       "adapter": {
-        "type": "RgfaTabixAdapter",
+        "type": "GfaTabixAdapter",
         "uri": "ecoli_pggb",
         "format": 2,
         "coarse": {
@@ -527,7 +527,7 @@
       "name": "pggb graph, variants under 50 bp folded (coarse tier)",
       "assemblyNames": ["K12"],
       "adapter": {
-        "type": "RgfaTabixAdapter",
+        "type": "GfaTabixAdapter",
         "uri": "ecoli_pggb.fold50",
         "format": 2
       },
@@ -553,7 +553,7 @@
       "name": "pggb graph: strains per segment",
       "assemblyNames": ["K12"],
       "adapter": {
-        "type": "RgfaTabixAdapter",
+        "type": "GfaTabixAdapter",
         "uri": "ecoli_pggb",
         "format": 2,
         "coarse": {
@@ -712,7 +712,7 @@
       "name": "MC graph: segments (whole graph, by locus)",
       "assemblyNames": ["K12"],
       "adapter": {
-        "type": "RgfaTabixAdapter",
+        "type": "GfaTabixAdapter",
         "uri": "ecoli_cactus",
         "format": 2
       },
@@ -730,7 +730,7 @@
           }
         }
       ],
-      "description": "The Minigraph-Cactus graph itself, indexed by locus the same way the pggb segments track is: gfa-to-tabix walks the graph's P and W lines offline and writes the two tabix BEDs RgfaTabixAdapter reads. It opens as a graph cut over whatever window is on screen, so the two builders' graphs can be compared over the same locus."
+      "description": "The Minigraph-Cactus graph itself, indexed by locus the same way the pggb segments track is: gfa-to-tabix walks the graph's P and W lines offline and writes the two tabix BEDs GfaTabixAdapter reads. It opens as a graph cut over whatever window is on screen, so the two builders' graphs can be compared over the same locus."
     },
     {
       "type": "AlignmentsTrack",

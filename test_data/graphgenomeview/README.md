@@ -26,7 +26,7 @@ Four configs live here:
   mouse, bovine, rice and fly minigraph graphs, their bubble tiers, bubbles and
   alleles, and the rice and fly `minigraph --call` callsets.
 
-Every `RgfaTabixAdapter` track here lists `LinearGraphDisplay` first, so turning
+Every `GfaTabixAdapter` track here lists `LinearGraphDisplay` first, so turning
 it on opens the graph, and `LinearBasicDisplay` second, the segments lane the
 track menu switches to.
 

@@ -122,7 +122,7 @@ const GRAPH_ADAPTERS: Record<
     suffix: (adapter: Record<string, unknown>) => string
   }
 > = {
-  RgfaTabixAdapter: {
+  GfaTabixAdapter: {
     choice: 'Indexed GFA (gfa-to-tabix .segs.bed.gz or .graph.bed.gz)',
     trackType: 'GraphTrack',
     locationSlot: 'segmentsLocation',

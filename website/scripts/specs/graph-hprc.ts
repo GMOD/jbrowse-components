@@ -130,7 +130,7 @@ const HPRC_TIER_SESSION_TRACK = {
   name: 'HPRC release 2 graph: variants under 10 kb folded (coarse tier)',
   assemblyNames: ['hg38'],
   adapter: {
-    type: 'RgfaTabixAdapter',
+    type: 'GfaTabixAdapter',
     uri: 'https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.fold10000',
     format: 2,
     assemblyNameToPanSN: { hg38: 'GRCh38' },

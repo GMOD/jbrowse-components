@@ -279,7 +279,7 @@ The config's first track is the graph track, whose adapter holds:
   "name": "hprc graph",
   "assemblyNames": ["hg38"],
   "adapter": {
-    "type": "RgfaTabixAdapter",
+    "type": "GfaTabixAdapter",
     "uri": "hprc",
     "format": 2,
     "assemblyNameToPanSN": { "hg38": "GRCh38" },
@@ -403,7 +403,7 @@ indexed against K12.
   "name": "graph: haplotypes per segment",
   "assemblyNames": ["K12"],
   "adapter": {
-    "type": "RgfaTabixAdapter",
+    "type": "GfaTabixAdapter",
     "uri": "graph",
     "format": 2
   },
@@ -516,7 +516,7 @@ declares one; `assemblyNameToPanSN` covers the reference, which has none:
   "name": "My graph: haplotypes vs the reference",
   "assemblyNames": ["hg38", "HG00097.1", "HG00099.1"],
   "adapter": {
-    "type": "WalkTabixSyntenyAdapter",
+    "type": "GfaWalksSyntenyAdapter",
     "walksUri": "https://example.com/graphs/my_graph.GRCh38",
     "assemblyNames": ["hg38"],
     "assemblyNameToPanSN": { "hg38": "GRCh38#0" }
@@ -531,7 +531,7 @@ declares one; `assemblyNameToPanSN` covers the reference, which has none:
 The track aligns each walk to the reference walk at the nodes both pass through,
 so it needs no sequence beyond the walk file.
 
-A graph track with no lanes names a walk file through `RgfaTabixAdapter`, here
+A graph track with no lanes names a walk file through `GfaTabixAdapter`, here
 the CHM13 graph's:
 
 ```json addtrack
@@ -541,7 +541,7 @@ the CHM13 graph's:
   "name": "HPRC v2.1 haplotype walks",
   "assemblyNames": ["hs1"],
   "adapter": {
-    "type": "RgfaTabixAdapter",
+    "type": "GfaTabixAdapter",
     "walksUri": "hprc-v2.1-mc-chm13.CHM13",
     "assemblyNameToPanSN": { "hs1": "CHM13" },
     "defaultHaplotypes": [
@@ -577,7 +577,7 @@ the copies of a repeat onto one set of nodes, the track draws a walk through
 them where the reference places those nodes.
 
 Two budgets in the
-[adapter's config](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer/blob/main/src/RgfaTabixAdapter/configSchema.ts)
+[adapter's config](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer/blob/main/src/GfaTabixAdapter/configSchema.ts)
 set when a window is refused with a notice to zoom in:
 
 - **`walkByteBudget`** caps the compressed bytes a window would fetch from the

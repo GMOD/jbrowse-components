@@ -112,7 +112,7 @@
       "name": "HPRC v2.1 graph (rGFA segments)",
       "assemblyNames": ["hg38", "hs1"],
       "adapter": {
-        "type": "RgfaTabixAdapter",
+        "type": "GfaTabixAdapter",
         "uri": "https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.anchored",
         "format": 2,
         "assemblyNameToPanSN": {
@@ -156,7 +156,7 @@
       "name": "HPRC v2.1 haplotype walks",
       "assemblyNames": ["hs1"],
       "adapter": {
-        "type": "RgfaTabixAdapter",
+        "type": "GfaTabixAdapter",
         "walksUri": "https://jbrowse.org/demos/hprc/hprc-v2.1-mc-chm13-f8.CHM13",
         "assemblyNameToPanSN": {
           "hs1": "CHM13"

@@ -162,7 +162,7 @@ if [ "$got_rank0" != "$want_rank0" ]; then
 fi
 echo "  rank-0 total $got_rank0 bp == sum of bosTau9 chr1..chr29"
 
-echo "=== node and link index (RgfaTabixAdapter reads it by prefix) ==="
+echo "=== node and link index (GfaTabixAdapter reads it by prefix) ==="
 [ -s "$PREFIX.graph.bed.gz" ] ||
   gfa-to-tabix "$PREFIX.rgfa.gz" --layout contig -o "$PREFIX"
 
@@ -256,7 +256,7 @@ no versioning. Target prefix demos/bovine_pangenome/. A README.txt carrying this
 provenance ships beside the data; see agent-docs/reference/HOSTING.md.
 
 Serving it: website/pangenome-config/bovine-arsucd12.json in GMOD/jb2hubs is the
-config that names these files. RgfaTabixAdapter takes the shared PREFIX with no
+config that names these files. GfaTabixAdapter takes the shared PREFIX with no
 suffix and "format": 2, and appends .graph.bed.gz itself; MinigraphBubbleAdapter takes the bubbles
 file directly. Stable names are PanSN with bosTau9 as the reference's
 sample, the assembly's own name, so no track needs an assemblyNameToPanSN map.

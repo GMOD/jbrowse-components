@@ -56,7 +56,7 @@ const ECOLI_SEGMENTS_SESSION_TRACK = {
   name: 'minigraph graph segments (rGFA)',
   assemblyNames: ['K12'],
   adapter: {
-    type: 'RgfaTabixAdapter',
+    type: 'GfaTabixAdapter',
     uri: `${DATA}/ecoli_minigraph`,
     format: 2,
   },
@@ -662,7 +662,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
           name: 'graph: haplotypes per segment',
           assemblyNames: ['K12'],
           adapter: {
-            type: 'RgfaTabixAdapter',
+            type: 'GfaTabixAdapter',
             uri: 'https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb',
             format: 2,
           },

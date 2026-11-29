@@ -123,7 +123,7 @@ test('a track the graph form does not build goes in as pasted JSON', () => {
             trackId: 'carriage',
             name: 'Strains per segment',
             assemblyNames: ['bosTau9'],
-            adapter: { type: 'RgfaTabixAdapter', uri: 'graph.segs.bed.gz' },
+            adapter: { type: 'GfaTabixAdapter', uri: 'graph.segs.bed.gz' },
           },
         ],
         views: [

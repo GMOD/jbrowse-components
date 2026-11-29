@@ -557,7 +557,7 @@ on the contig of a strain that has it. The `uri`s below are our hosted copy.
   "name": "pggb graph segments (whole graph, by locus)",
   "assemblyNames": ["K12"],
   "adapter": {
-    "type": "RgfaTabixAdapter",
+    "type": "GfaTabixAdapter",
     "uri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb",
     "format": 2,
     "coarse": {
@@ -594,7 +594,7 @@ The tier also loads as a separate track:
   "name": "pggb graph, variants under 50 bp folded (coarse tier)",
   "assemblyNames": ["K12"],
   "adapter": {
-    "type": "RgfaTabixAdapter",
+    "type": "GfaTabixAdapter",
     "uri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb.fold50",
     "format": 2
   },
@@ -636,7 +636,7 @@ over the same files colors each segment by their count:
   "name": "pggb graph: strains per segment",
   "assemblyNames": ["K12"],
   "adapter": {
-    "type": "RgfaTabixAdapter",
+    "type": "GfaTabixAdapter",
     "uri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb",
     "format": 2
   },

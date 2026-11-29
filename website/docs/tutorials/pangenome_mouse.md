@@ -171,7 +171,7 @@ are our hosted copy, so swap the prefix for your own build.
   "name": "Mouse strain pangenome (rGFA segments)",
   "assemblyNames": ["mm39"],
   "adapter": {
-    "type": "RgfaTabixAdapter",
+    "type": "GfaTabixAdapter",
     "uri": "https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph",
     "format": 2,
     "coarse": {

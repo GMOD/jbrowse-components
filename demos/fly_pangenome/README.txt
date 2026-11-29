@@ -99,7 +99,7 @@ Files
   fly-dm6-minigraph.graph.bed.gz (+ .tbi)   nodes and links in one file,
                                             gfa-to-tabix's format 2 (built
                                             with gfa-to-tabix 4.0.0).
-                                            RgfaTabixAdapter takes the prefix
+                                            GfaTabixAdapter takes the prefix
                                             `fly-dm6-minigraph` with
                                             "format": 2
 

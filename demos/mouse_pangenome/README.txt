@@ -94,7 +94,7 @@ Files
   mouse-mm39-minigraph.graph.bed.gz         nodes and links in one file
     (+ .tbi)                                (gfa-to-tabix's format 2, built with
                                             2.0.0), which the configs read since
-                                            2026-10-28. RgfaTabixAdapter takes
+                                            2026-10-28. GfaTabixAdapter takes
                                             the prefix `mouse-mm39-minigraph`
                                             with "format": 2 and appends
                                             .graph.bed.gz itself

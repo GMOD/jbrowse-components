@@ -118,7 +118,7 @@ test('a graph adapter walks the plugin form instead of the paste box', () => {
     name: 'HPRC release 2 graph (rGFA segments)',
     assemblyNames: ['hg38'],
     adapter: {
-      type: 'RgfaTabixAdapter',
+      type: 'GfaTabixAdapter',
       uri: 'https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38',
       assemblyNameToPanSN: { hg38: 'GRCh38' },
     },
@@ -142,7 +142,7 @@ test('a format 2 graph track opens its .graph.bed.gz in the form', () => {
     name: 'HPRC graph',
     assemblyNames: ['hg38'],
     adapter: {
-      type: 'RgfaTabixAdapter',
+      type: 'GfaTabixAdapter',
       uri: 'https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38',
       format: 2,
     },

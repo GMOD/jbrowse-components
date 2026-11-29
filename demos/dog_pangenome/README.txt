@@ -99,7 +99,7 @@ Files
 
   dog-canfam4-minigraph.graph.bed.gz (+ .tbi)  nodes and links in one file,
                                                gfa-to-tabix's format 2.
-                                               RgfaTabixAdapter takes the
+                                               GfaTabixAdapter takes the
                                                prefix `dog-canfam4-minigraph`
                                                with "format": 2
 
