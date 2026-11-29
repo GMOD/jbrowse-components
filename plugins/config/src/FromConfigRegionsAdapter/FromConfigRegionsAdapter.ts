@@ -40,8 +40,6 @@ export default class FromConfigRegionsAdapter
    * Get refName, start, and end for all features after collapsing any overlaps
    */
   async getRegions() {
-    const regions = mergeFeaturesToRegions(this.features)
-    regions.sort((a, b) => a.refName.localeCompare(b.refName))
-    return regions
+    return mergeFeaturesToRegions(this.features)
   }
 }

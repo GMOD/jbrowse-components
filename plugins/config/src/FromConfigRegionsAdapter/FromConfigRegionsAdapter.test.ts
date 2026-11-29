@@ -15,7 +15,7 @@ test('adapter can fetch regions 1', async () => {
   ])
 })
 
-test('adapter can fetch regions 2', async () => {
+test('adapter keeps the refNames in the order the config gives', async () => {
   const features = [
     { uniqueId: 'three', refName: 'ctgB', start: 50, end: 60 },
     { uniqueId: 'two', refName: 'ctgA', start: 150, end: 300 },
@@ -24,8 +24,8 @@ test('adapter can fetch regions 2', async () => {
   const adapter = new Adapter(regionsConfigSchema.create({ features }))
   const result = await adapter.getRegions()
   expect(result).toEqual([
-    { refName: 'ctgA', start: 150, end: 400 },
     { refName: 'ctgB', start: 50, end: 60 },
+    { refName: 'ctgA', start: 150, end: 400 },
   ])
 })
 
