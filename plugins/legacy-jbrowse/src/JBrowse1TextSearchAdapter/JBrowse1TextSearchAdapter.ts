@@ -1,8 +1,6 @@
 import BaseResult from '@jbrowse/core/TextSearch/BaseResults'
 import { readConfObject } from '@jbrowse/core/configuration'
 import { BaseAdapter } from '@jbrowse/core/data_adapters/BaseAdapter'
-import { resolveUriLocation } from '@jbrowse/core/util/io'
-import { isUriLocation } from '@jbrowse/core/util/types'
 
 import HttpMap from './HttpMap.ts'
 
@@ -28,13 +26,10 @@ export default class JBrowse1TextSearchAdapter
     pluginManager?: PluginManager,
   ) {
     super(config, getSubAdapter, pluginManager)
-    const location = readConfObject(config, 'namesIndexLocation')
-    if (!isUriLocation(location)) {
-      throw new Error(
-        'JBrowse1TextSearchAdapter fetches its namesIndexLocation over HTTP, so it takes a { "uri" } location',
-      )
-    }
-    this.httpMap = new HttpMap({ url: resolveUriLocation(location).uri })
+    this.httpMap = new HttpMap({
+      location: readConfObject(config, 'namesIndexLocation'),
+      pluginManager,
+    })
   }
 
   /**

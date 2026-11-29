@@ -1,3 +1,10 @@
+import { openLocation } from '@jbrowse/core/util/io'
+
+import { atPath, locationPath, resolveDir } from '../location.ts'
+
+import type PluginManager from '@jbrowse/core/PluginManager'
+import type { FileLocation } from '@jbrowse/core/util/types'
+
 /**
  * Helper class allows reading names index generated in JBrowse1
  * Adapted from https://github.com/GMOD/jbrowse/blob/master/src/JBrowse/Store/Hash.js
@@ -41,13 +48,20 @@ export interface SearchResults {
 
 export type IndexFile = Record<string, SearchResults | undefined>
 
+function isMissingFile(error: unknown) {
+  return /HTTP 404|ENOENT/.test(`${error}`)
+}
+
 export default class HttpMap {
-  url: string
+  dir: FileLocation
+
+  private pluginManager?: PluginManager
 
   private metaPromise: Promise<Meta> | undefined
 
-  constructor(args: { url: string }) {
-    this.url = args.url.endsWith('/') ? args.url : `${args.url}/`
+  constructor(args: { location: FileLocation; pluginManager?: PluginManager }) {
+    this.dir = resolveDir(args.location)
+    this.pluginManager = args.pluginManager
   }
 
   /**
@@ -101,19 +115,24 @@ export default class HttpMap {
   }
 
   /**
-   * Loads a file using the url and provided id.
+   * Loads a file of the names directory by its path in it.
    * Returns response object with contents of the file
    * @param id - string
    * @param ifMissing - the contents a 404 stands for, if it is not an error
    */
   async loadFile<T>(id: string, ifMissing?: T): Promise<T> {
-    const response = await fetch(`${this.url}${id}`)
-    if (response.status === 404 && ifMissing !== undefined) {
-      return ifMissing
-    } else if (!response.ok) {
-      throw new Error(`HTTP ${response.status} ${response.statusText}`)
+    const file = atPath(this.dir, `${locationPath(this.dir)}/${id}`)
+    try {
+      return JSON.parse(
+        await openLocation(file, this.pluginManager).readFile('utf8'),
+      )
+    } catch (error) {
+      if (ifMissing !== undefined && isMissingFile(error)) {
+        return ifMissing
+      } else {
+        throw error
+      }
     }
-    return (await response.json()) as T
   }
 
   /**

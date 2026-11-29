@@ -119,3 +119,29 @@ test('adapter can fetch features from ensembl_genes test set', async () => {
   expect(await adapter.hasDataForRefName('21')).toBe(true)
   expect(await adapter.hasDataForRefName('20')).toBe(false)
 })
+
+test('reads a store from a local path', async () => {
+  const adapter = new Adapter(
+    configSchema.create({
+      rootUrlTemplate: {
+        localPath: path.join(
+          __dirname,
+          '../../test_data/ensembl_genes/{refseq}/trackData.json',
+        ),
+        locationType: 'LocalPathLocation',
+      },
+    }),
+  )
+  const features = await firstValueFrom(
+    adapter
+      .getFeatures({
+        assemblyName: 'volvox',
+        refName: '21',
+        start: 34960388,
+        end: 35960388,
+      })
+      .pipe(toArray()),
+  )
+  expect(features.length).toBe(94)
+  expect(fetchMock).not.toHaveBeenCalled()
+})

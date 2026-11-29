@@ -1,10 +1,10 @@
 import NCListStore from '@gmod/nclist'
 import { BaseFeatureDataAdapter } from '@jbrowse/core/data_adapters/BaseAdapter'
 import { checkAbortSignal } from '@jbrowse/core/util/aborting'
+import { openLocation } from '@jbrowse/core/util/io'
 import { ObservableCreate } from '@jbrowse/core/util/rxjs'
-import { isUriLocation } from '@jbrowse/core/util/types'
-import { RemoteFile } from 'generic-filehandle2'
 
+import { atPath, locationPath } from '../location.ts'
 import NCListFeature from './NCListFeature.ts'
 
 import type { NCListRawFeature } from './NCListFeature.ts'
@@ -28,22 +28,13 @@ export default class NCListAdapter extends BaseFeatureDataAdapter<NCListAdapterC
     super(config, getSubAdapter, pluginManager)
     const refNames = this.getConf('refNames')
     const rootUrlTemplate = this.getConf('rootUrlTemplate')
-    if (!isUriLocation(rootUrlTemplate)) {
-      throw new Error(
-        'NCListAdapter fetches its rootUrlTemplate over HTTP, so it takes a { "uri" } location',
-      )
-    }
     this.configRefNames = refNames
 
     this.nclist = new NCListStore({
       baseUrl: '',
-      urlTemplate: rootUrlTemplate.uri,
+      urlTemplate: locationPath(rootUrlTemplate),
       readFile: (url: string) =>
-        new RemoteFile(
-          rootUrlTemplate.baseUri
-            ? new URL(url, rootUrlTemplate.baseUri).toString()
-            : url,
-        ).readFile(),
+        openLocation(atPath(rootUrlTemplate, url), pluginManager).readFile(),
     })
   }
 

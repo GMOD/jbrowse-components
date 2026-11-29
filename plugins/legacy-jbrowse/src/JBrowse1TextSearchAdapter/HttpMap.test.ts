@@ -5,9 +5,10 @@ import last from '../../test_data/names/f.json' with { type: 'json' }
 import meta from '../../test_data/names/meta.json' with { type: 'json' }
 import HttpMap from './HttpMap.ts'
 
-const rootTemplate = path
-  .join(__dirname, '..', '..', '..', '..', 'test_data', 'names')
-  .replaceAll('\\', '\\\\')
+const names = {
+  uri: 'https://example.com/names',
+  locationType: 'UriLocation',
+} as const
 
 beforeEach(() => {
   jest.clearAllMocks()
@@ -27,7 +28,7 @@ function mockFetch(url: string | Request | URL) {
 
 test('read from meta', async () => {
   jest.spyOn(global, 'fetch').mockImplementation(mockFetch)
-  const hashMap = new HttpMap({ url: rootTemplate })
+  const hashMap = new HttpMap({ location: names })
   await hashMap.getBucket('apple')
 
   expect(await hashMap.getHashHexCharacters()).toBe(1)
@@ -36,7 +37,7 @@ test('read from meta', async () => {
 
 test('meta.json is only fetched once across multiple accessors', async () => {
   const spy = jest.spyOn(global, 'fetch').mockImplementation(mockFetch)
-  const hashMap = new HttpMap({ url: rootTemplate })
+  const hashMap = new HttpMap({ location: names })
 
   await hashMap.getHashHexCharacters()
   await hashMap.getCompress()
@@ -50,13 +51,13 @@ test('meta.json is only fetched once across multiple accessors', async () => {
 
 test('get bucket contents', async () => {
   const spy = jest.spyOn(global, 'fetch').mockImplementation(mockFetch)
-  const hashMap = new HttpMap({ url: rootTemplate })
+  const hashMap = new HttpMap({ location: names })
 
   await hashMap.getBucket('apple')
-  expect(spy).toHaveBeenLastCalledWith(`${rootTemplate}/0.json`)
+  expect(spy.mock.lastCall?.[0]).toBe('https://example.com/names/0.json')
 
   await hashMap.getBucket('apple3')
-  expect(spy).toHaveBeenLastCalledWith(`${rootTemplate}/f.json`)
+  expect(spy.mock.lastCall?.[0]).toBe('https://example.com/names/f.json')
 })
 
 test('a bucket generate-names.pl never wrote is empty, not an error', async () => {
@@ -67,7 +68,7 @@ test('a bucket generate-names.pl never wrote is empty, not an error', async () =
         ? new Response(JSON.stringify(meta))
         : new Response('', { status: 404 }),
     )
-  const hashMap = new HttpMap({ url: rootTemplate })
+  const hashMap = new HttpMap({ location: names })
   expect(await hashMap.getBucket('nonexistent')).toEqual({})
 })
 
@@ -75,19 +76,47 @@ test('a missing meta.json is still an error', async () => {
   jest
     .spyOn(global, 'fetch')
     .mockImplementation(async () => new Response('', { status: 404 }))
-  const hashMap = new HttpMap({ url: rootTemplate })
+  const hashMap = new HttpMap({ location: names })
   await expect(hashMap.getTrackNames()).rejects.toThrow('HTTP 404')
 })
 
-test('url always has trailing slash', () => {
-  const withSlash = new HttpMap({ url: 'https://example.com/names/' })
-  const withoutSlash = new HttpMap({ url: 'https://example.com/names' })
-  expect(withSlash.url).toBe('https://example.com/names/')
-  expect(withoutSlash.url).toBe('https://example.com/names/')
+test('a names directory with a trailing slash reads the same files', async () => {
+  const spy = jest.spyOn(global, 'fetch').mockImplementation(mockFetch)
+  const hashMap = new HttpMap({
+    location: { ...names, uri: 'https://example.com/names/' },
+  })
+  await hashMap.getTrackNames()
+  expect(spy.mock.lastCall?.[0]).toBe('https://example.com/names/meta.json')
+})
+
+test('resolves a relative names directory against its baseUri', async () => {
+  const spy = jest.spyOn(global, 'fetch').mockImplementation(mockFetch)
+  const hashMap = new HttpMap({
+    location: {
+      uri: 'jb1/names/',
+      baseUri: 'https://example.com/hub/config.json',
+      locationType: 'UriLocation',
+    },
+  })
+  await hashMap.getTrackNames()
+  expect(spy.mock.lastCall?.[0]).toBe(
+    'https://example.com/hub/jb1/names/meta.json',
+  )
+})
+
+test('reads a local names directory, a missing bucket empty', async () => {
+  const hashMap = new HttpMap({
+    location: {
+      localPath: path.join(__dirname, '../../test_data/names'),
+      locationType: 'LocalPathLocation',
+    },
+  })
+  expect(await hashMap.getBucket('apple')).toEqual(first)
+  expect(await hashMap.getBucket('nonexistent')).toEqual({})
 })
 
 test('hash returns lowercase hex with no hyphens', () => {
-  const map = new HttpMap({ url: 'https://example.com/' })
+  const map = new HttpMap({ location: names })
   const h = map.hash('test')
   expect(h).toMatch(/^[0-9a-f]+$/)
 })

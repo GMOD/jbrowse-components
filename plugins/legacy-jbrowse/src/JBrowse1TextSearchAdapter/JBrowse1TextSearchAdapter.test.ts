@@ -3,40 +3,18 @@ import path from 'node:path'
 import BaseResult from '@jbrowse/core/TextSearch/BaseResults'
 import { readConfObject } from '@jbrowse/core/configuration'
 
-import first from '../../test_data/names/0.json' with { type: 'json' }
-import last from '../../test_data/names/f.json' with { type: 'json' }
-import meta from '../../test_data/names/meta.json' with { type: 'json' }
 import Adapter from './JBrowse1TextSearchAdapter.ts'
 import configSchema from './configSchema.ts'
 
-function mockFetch(url: RequestInfo | URL) {
-  let response = {}
-  if (`${url}`.includes('names/meta.json')) {
-    response = meta
-  }
-  if (`${url}`.includes('names/0.json')) {
-    response = first
-  }
-  if (`${url}`.includes('names/f.json')) {
-    response = last
-  }
-  return Promise.resolve(new Response(JSON.stringify(response)))
-}
-
-const rootTemplate = path
-  .join(__dirname, '..', '..', '..', '..', 'test_data', 'names')
-  .replaceAll('\\', '\\\\')
+const namesDir = path.join(__dirname, '..', '..', 'test_data', 'names')
 
 test('search upper case', async () => {
-  const spy = jest.spyOn(global, 'fetch')
-  spy.mockImplementation(mockFetch)
-
   const adapter = new Adapter(
     configSchema.create({
       type: 'JBrowse1TextSearchAdapter',
       namesIndexLocation: {
-        uri: decodeURI(new URL(`file://${rootTemplate}`).href),
-        locationType: 'UriLocation',
+        localPath: namesDir,
+        locationType: 'LocalPathLocation',
       },
     }),
   )
@@ -65,14 +43,11 @@ test('search upper case', async () => {
 })
 
 test('search lower case', async () => {
-  const spy = jest.spyOn(global, 'fetch')
-  spy.mockImplementation(mockFetch)
-
   const adapter = new Adapter(
     configSchema.create({
       type: 'JBrowse1TextSearchAdapter',
       namesIndexLocation: {
-        uri: decodeURI(new URL(`file://${rootTemplate}`).href),
+        uri: new URL(`file://${namesDir}`).href,
         locationType: 'UriLocation',
       },
     }),
