@@ -77,7 +77,7 @@ const SpreadsheetTable = observer(function SpreadsheetTable({
     sortAscending,
     filterText,
     svTypeFilter,
-    svEventFilter,
+    effectiveSvEventFilter,
   } = model
   const sortField = sortColumn?.field ?? ''
   return rows ? (
@@ -101,7 +101,7 @@ const SpreadsheetTable = observer(function SpreadsheetTable({
           resetKey={JSON.stringify([
             filterText,
             [...svTypeFilter],
-            svEventFilter,
+            effectiveSvEventFilter,
           ])}
           scrollToRowId={model.selectedRowId}
           isRowSelected={row => row.id === model.selectedRowId}
