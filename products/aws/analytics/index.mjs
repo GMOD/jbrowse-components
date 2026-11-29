@@ -2,6 +2,8 @@ import { DynamoDBClient } from '@aws-sdk/client-dynamodb'
 import { FirehoseClient, PutRecordCommand } from '@aws-sdk/client-firehose'
 import { DynamoDBDocumentClient, PutCommand } from '@aws-sdk/lib-dynamodb'
 
+import { buildStats, response } from './stats.mjs'
+
 // Two attempts of at most 1s connect plus 2s response stay well inside the
 // Lambda's 10s timeout
 const clientConfig = {
@@ -18,61 +20,6 @@ const dynamo = DynamoDBDocumentClient.from(new DynamoDBClient(clientConfig))
 const streams = { jb1: process.env.JB1_STREAM, jb2: process.env.JB2_STREAM }
 const tables = { jb1: 'JB1_Analytics_Events', jb2: 'JB2_Analytics_Events' }
 const writeDynamo = process.env.WRITE_DYNAMO === 'true'
-
-const gif =
-  'GIF89a\u0001\u0000\u0001\u0000ð\u0001\u0000ÿÿÿ\u0000\u0000\u0000!ù\u0004\u0001\u000a\u0000\u0000\u0000,\u0000\u0000\u0000\u0000\u0001\u0000\u0001\u0000\u0000\u0002\u0002D\u0001\u0000;'
-
-function response(error) {
-  return {
-    statusCode: error ? '400' : '200',
-    body: error ?? gif,
-    headers: {
-      'Content-Type': error ? 'application/json' : 'image/gif',
-      'Access-Control-Allow-Origin': '*',
-    },
-  }
-}
-
-function takeCounts(stats, prefix) {
-  const counts = {}
-  for (const key of Object.keys(stats)) {
-    if (key.startsWith(prefix)) {
-      counts[key.slice(prefix.length)] = Number.parseInt(stats[key], 10)
-      delete stats[key]
-    }
-  }
-  return counts
-}
-
-function refererHost(referer) {
-  if (!referer || !URL.canParse(referer)) {
-    return null
-  }
-  const { host } = new URL(referer)
-  return host.startsWith('www.') ? host.slice(4) : host
-}
-
-export function buildStats(event, now = Date.now()) {
-  const stats = { ...event.queryStringParameters }
-  const headers = event.headers || {}
-  const product = stats.jb2 === 'true' ? 'jb2' : 'jb1'
-  delete stats.jb2
-
-  stats.timestamp = now
-  stats.remoteAddress = headers['X-Forwarded-For'] || null
-  stats.userAgent = headers['User-Agent'] || null
-  stats.referer = headers.Referer || headers.referer || null
-  stats.acceptLanguage = headers['Accept-Language'] || null
-  stats.acceptCharset = headers['Accept-Charset'] || null
-  stats.host = refererHost(stats.referer)
-  stats.trackTypes = takeCounts(stats, 'track-types-')
-  stats.sessionTrackTypes =
-    stats['session-tracks-count'] > 0
-      ? takeCounts(stats, 'sessionTrack-types-')
-      : {}
-
-  return { product, stats }
-}
 
 export async function handler(event) {
   if (event.httpMethod !== 'GET') {
