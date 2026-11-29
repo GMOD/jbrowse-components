@@ -8,7 +8,8 @@
 // --regions=<n> (default 8), --warm (every region's per-region pass memoized,
 // which leaves the cross-region part alone), --long (long reads instead of
 // pairs: --reads counts molecules, nine in ten carry a supplementary and one in
-// ten folds back over itself, the case ADR-290 stacks on two rows)
+// ten folds back over itself, the case ADR-290 stacks on two rows), --nofold
+// (with --long, no molecule folds)
 //
 // THE QUESTION. The worker used to number chains per region and ship them; the
 // main thread then re-joined them by name (`reconcileChainSuppAcrossRegions`)
@@ -82,6 +83,7 @@ const REGIONS = arg('regions', 8)
 const PER_REGION = Math.floor(arg('reads', 200_000) / REGIONS / 2) * 2
 const WARM = process.argv.includes('--warm')
 const LONG = process.argv.includes('--long')
+const NOFOLD = process.argv.includes('--nofold')
 
 // Pairs within a region, plus every 50th pair's read2 filed in the next region
 // (a chain crossing a boundary) and every 70th read2 a supplementary.
@@ -136,7 +138,7 @@ function makeLongRegion(r: number): WorkerPileupData {
   for (let m = 0; m < molecules; m++) {
     const start = r * 10_000_000 + m * 500
     const length = 8000 + ((m * 7919) % 22_000)
-    const folds = m % 10 === 0
+    const folds = !NOFOLD && m % 10 === 0
     const split = m % 10 !== 9
     for (const supp of [0, 1]) {
       const i = m * 2 + supp

@@ -1494,6 +1494,21 @@ describe('stacked sub-rows for overlapping split segments', () => {
       }
     })
 
+    test('two pieces whose overlap lies in no displayed region keep one row', () => {
+      const forward: Piece = [500, 2500, 0, PRIMARY, 1]
+      const reverse: Piece = [2000, 3500, 2000, SUPP, -1]
+      const [left, right] = layoutRegions(
+        [[forward], [reverse]],
+        [
+          { refName: 'chr3', start: 0, end: 1000 },
+          { refName: 'chr3', start: 3000, end: 4000 },
+        ],
+      )
+      expect([left!.get(keyOf(forward)), right!.get(keyOf(reverse))]).toEqual([
+        0, 0,
+      ])
+    })
+
     test('two pieces on two chromosomes never fold', () => {
       const [left, right] = layoutRegions(
         [[[1000, 2000, 0, PRIMARY, 1]], [[1000, 2000, 2000, SUPP, -1]]],
