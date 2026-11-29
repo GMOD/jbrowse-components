@@ -15,6 +15,7 @@ test.each([
   'data/sample.bw?token=abc',
   'sample.bw?token=a/b',
   'sample.bw#frag',
+  '//cdn.example.org/a/sample.bw?sig=a/b',
 ])('a URL is named by its path, not its query or fragment: %s', url => {
   expect(fileNameOf(url)).toBe('sample.bw')
 })

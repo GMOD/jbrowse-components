@@ -481,13 +481,13 @@ export const formats: FormatEntry[] = [
 ]
 
 const isLocalPath = (location: string) =>
-  /^(?:[/~]|\.\.?[/\\]|[a-z]:[/\\])/i.test(location)
+  /^(?:~|\/(?!\/)|\.\.?[/\\]|[a-z]:[/\\])/i.test(location)
 
 /**
  * The bare filename the format table matches against. A URL, absolute or
  * relative, loses its query string and fragment, slashes in a presigned
- * signature included; a path that is plainly local (`/`, `./`, `../`, `~` or a
- * drive letter) keeps a `?` or `#`, which are legal in a filename.
+ * signature included; a path that is plainly local (`/` but not `//`, `./`, `../`,
+ * `~` or a drive letter) keeps a `?` or `#`, which are legal in a filename.
  */
 export function fileNameOf(location: string) {
   const path = isLocalPath(location)
