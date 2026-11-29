@@ -1,9 +1,4 @@
-import {
-  REGION,
-  createTestEnvironment,
-  features,
-  workerResult,
-} from './testEnv.ts'
+import { REGION, createTestMarkDisplay, features } from './testEnv.ts'
 
 const FAMILY = features([
   { source: 'mom', start: 0, end: 400, score: 7 },
@@ -11,11 +6,13 @@ const FAMILY = features([
 ])
 
 function loaded(rows: Record<string, unknown>) {
-  const { display } = createTestEnvironment({
-    marks: [{ mark: 'bar', encoding: { y: 'score' } }],
-    rows: { field: 'source', ...rows },
-  }).createDisplay()
-  display.setRpcData(0, workerResult(display, FAMILY), REGION)
+  const { display } = createTestMarkDisplay({
+    config: {
+      marks: [{ mark: 'bar', encoding: { y: 'score' } }],
+      rows: { field: 'source', ...rows },
+    },
+    regions: [{ ...REGION, features: FAMILY }],
+  })
   return display
 }
 

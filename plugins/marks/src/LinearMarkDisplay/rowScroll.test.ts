@@ -12,12 +12,7 @@ import { act, render, screen } from '@testing-library/react'
 
 import MarkRowsLayer from './components/MarkRowsLayer.tsx'
 import { findMarkHit } from './findMarkHit.ts'
-import {
-  REGION,
-  createTestEnvironment,
-  features,
-  workerResult,
-} from './testEnv.ts'
+import { REGION, createTestMarkDisplay, features } from './testEnv.ts'
 import { placeTextMarks } from './textMarks.ts'
 
 import type { LinearMarkDisplayModel } from './model.ts'
@@ -38,11 +33,10 @@ const FOUR = features(
 const PINNED = { rows: { field: 'source', step: 40 }, height: 90 }
 
 function loaded(display: Record<string, unknown>, marks: unknown[] = SPAN) {
-  const { display: model } = createTestEnvironment({
-    marks,
-    ...display,
-  }).createDisplay()
-  model.setRpcData(0, workerResult(model, FOUR), REGION)
+  const { display: model } = createTestMarkDisplay({
+    config: { marks, ...display },
+    regions: [{ ...REGION, features: FOUR }],
+  })
   return model
 }
 

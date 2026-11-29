@@ -4,6 +4,7 @@ import { rowSlot } from '@jbrowse/render-core/marks'
 import {
   REGION,
   createTestEnvironment,
+  createTestMarkDisplay,
   features,
   workerResult,
 } from './testEnv.ts'
@@ -63,21 +64,21 @@ test('a region split on the outgoing rows field leaves the axis and the row list
 
 test('a log axis under bars is not pulled toward an origin it cannot reach', () => {
   const domainOf = (mark: string) => {
-    const { display } = createTestEnvironment({
-      marks: [{ mark, encoding: { y: 'score' } }],
-      encoding: { y: { scale: { type: 'log' } } },
-    }).createDisplay()
-    display.setRpcData(
-      0,
-      workerResult(
-        display,
-        features([
-          { start: 0, end: 100, score: 0.002 },
-          { start: 200, end: 300, score: 0.5 },
-        ]),
-      ),
-      REGION,
-    )
+    const { display } = createTestMarkDisplay({
+      config: {
+        marks: [{ mark, encoding: { y: 'score' } }],
+        encoding: { y: { scale: { type: 'log' } } },
+      },
+      regions: [
+        {
+          ...REGION,
+          features: features([
+            { start: 0, end: 100, score: 0.002 },
+            { start: 200, end: 300, score: 0.5 },
+          ]),
+        },
+      ],
+    })
     return display.domain!
   }
   expect(domainOf('bar')).toEqual(domainOf('point'))
@@ -85,31 +86,31 @@ test('a log axis under bars is not pulled toward an origin it cannot reach', () 
 })
 
 test('hiding a section leaves a log stroke width scale over the positive values it strokes', () => {
-  const { display } = createTestEnvironment({
-    marks: [
-      {
-        mark: 'link',
-        encoding: {
-          x2: 'end',
-          strokeWidth: { field: 'score', scale: { type: 'log' } },
+  const { display } = createTestMarkDisplay({
+    config: {
+      marks: [
+        {
+          mark: 'link',
+          encoding: {
+            x2: 'end',
+            strokeWidth: { field: 'score', scale: { type: 'log' } },
+          },
         },
+      ],
+      facet: 'kind',
+    },
+    regions: [
+      {
+        ...REGION,
+        features: features([
+          { kind: 'a', start: 100, end: 900, score: 0 },
+          { kind: 'a', start: 200, end: 800, score: 5 },
+          { kind: 'a', start: 300, end: 700, score: 50 },
+          { kind: 'b', start: 400, end: 600, score: 500 },
+        ]),
       },
     ],
-    facet: 'kind',
-  }).createDisplay()
-  display.setRpcData(
-    0,
-    workerResult(
-      display,
-      features([
-        { kind: 'a', start: 100, end: 900, score: 0 },
-        { kind: 'a', start: 200, end: 800, score: 5 },
-        { kind: 'a', start: 300, end: 700, score: 50 },
-        { kind: 'b', start: 400, end: 600, score: 500 },
-      ]),
-    ),
-    REGION,
-  )
+  })
   expect(display.sizeScales[0]!.domain).toEqual([5, 500])
   display.hideGroup('b')
   expect(display.sizeScales[0]!.domain).toEqual([5, 50])

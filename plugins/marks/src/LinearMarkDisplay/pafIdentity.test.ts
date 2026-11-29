@@ -1,9 +1,4 @@
-import {
-  REGION,
-  createTestEnvironment,
-  features,
-  workerResult,
-} from './testEnv.ts'
+import { REGION, createTestMarkDisplay, features } from './testEnv.ts'
 
 const ALIGNMENTS = features([
   { start: 0, end: 4000, identity: 0.97, mate: { assemblyName: 'Sakai' } },
@@ -12,11 +7,13 @@ const ALIGNMENTS = features([
 ])
 
 test('a PAF with rows on its mate assembly draws each genome its identity rules', () => {
-  const { display } = createTestEnvironment({
-    rows: 'mate.assemblyName',
-    marks: [{ mark: 'rule', encoding: { y: 'identity' } }],
-  }).createDisplay()
-  display.setRpcData(0, workerResult(display, ALIGNMENTS), REGION)
+  const { display } = createTestMarkDisplay({
+    config: {
+      rows: 'mate.assemblyName',
+      marks: [{ mark: 'rule', encoding: { y: 'identity' } }],
+    },
+    regions: [{ ...REGION, features: ALIGNMENTS }],
+  })
   const { layers, facet } = display.rpcDataMap.get(0)!
   expect(facet?.map(s => s.key)).toEqual(['CFT073', 'Sakai'])
   const [rules] = layers

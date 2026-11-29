@@ -49,6 +49,34 @@ export function createTestEnvironment(
   })
 }
 
+export type TestRegion = typeof REGION & { features?: readonly Feature[] }
+
+/**
+ * A display over `regions`, each seeded with what its fetch answered when it
+ * names `features`; a region without them stays unfetched.
+ */
+export function createTestMarkDisplay({
+  config,
+  regions = [REGION],
+  assemblies,
+}: {
+  config: Record<string, unknown>
+  regions?: TestRegion[]
+  assemblies?: Parameters<typeof createTestEnvironment>[2]
+}) {
+  const env = createTestEnvironment(
+    config,
+    regions.map(({ features: _fetched, ...region }) => region),
+    assemblies,
+  ).createDisplay()
+  regions.forEach(({ features: fetched, ...region }, i) => {
+    if (fetched) {
+      env.display.setRpcData(i, workerResult(env.display, fetched), region)
+    }
+  })
+  return env
+}
+
 export function features(
   records: ({ start: number; end: number } & Record<string, unknown>)[],
 ): Feature[] {

@@ -12,6 +12,7 @@ import { regionColorScale } from './markList.ts'
 import {
   REGION,
   createTestEnvironment,
+  createTestMarkDisplay,
   features,
   workerResult,
 } from './testEnv.ts'
@@ -27,8 +28,10 @@ const SCORES = features([
 ])
 
 function loaded(marks: Record<string, unknown>[]) {
-  const { display } = createTestEnvironment({ marks }).createDisplay()
-  display.setRpcData(0, workerResult(display, SCORES), REGION)
+  const { display } = createTestMarkDisplay({
+    config: { marks },
+    regions: [{ ...REGION, features: SCORES }],
+  })
   return display
 }
 
@@ -151,32 +154,36 @@ test('unknown repaints the categories the domain leaves out, fetching nothing', 
 })
 
 test('unknown leaves a feature with no value grey, and invalid repaints it, fetching nothing', () => {
-  const { display } = createTestEnvironment({
-    marks: [
-      {
-        mark: 'bar',
-        encoding: {
-          y: 'score',
-          color: {
-            field: 'type',
-            scale: { domain: ['gene'], range: ['purple'], unknown: '#cccccc' },
+  const { display } = createTestMarkDisplay({
+    config: {
+      marks: [
+        {
+          mark: 'bar',
+          encoding: {
+            y: 'score',
+            color: {
+              field: 'type',
+              scale: {
+                domain: ['gene'],
+                range: ['purple'],
+                unknown: '#cccccc',
+              },
+            },
           },
         },
+      ],
+    },
+    regions: [
+      {
+        ...REGION,
+        features: features([
+          { start: 0, end: 100, score: 2, type: 'gene' },
+          { start: 200, end: 300, score: 6, type: 'exon' },
+          { start: 400, end: 500, score: 9 },
+        ]),
       },
     ],
-  }).createDisplay()
-  display.setRpcData(
-    0,
-    workerResult(
-      display,
-      features([
-        { start: 0, end: 100, score: 2, type: 'gene' },
-        { start: 200, end: 300, score: 6, type: 'exon' },
-        { start: 400, end: 500, score: 9 },
-      ]),
-    ),
-    REGION,
-  )
+  })
   const before = JSON.stringify(display.rpcProps())
   const [purple, grey, noValue, black] = [
     'purple',
@@ -258,27 +265,29 @@ const PAINTED = features([
 ])
 
 test("an identity color paints each feature its file's color, and its key's names fetch nothing", () => {
-  const { display } = createTestEnvironment({
-    marks: [
-      {
-        mark: 'rect',
-        encoding: {
-          color: {
-            scale: {
-              type: 'identity',
-              domain: ['rgb(255,0,0)', 'rgb(0,128,0)'],
-              names: ['Active TSS'],
+  const { display } = createTestMarkDisplay({
+    config: {
+      marks: [
+        {
+          mark: 'rect',
+          encoding: {
+            color: {
+              scale: {
+                type: 'identity',
+                domain: ['rgb(255,0,0)', 'rgb(0,128,0)'],
+                names: ['Active TSS'],
+              },
             },
           },
         },
-      },
-    ],
-  }).createDisplay()
+      ],
+    },
+    regions: [{ ...REGION, features: PAINTED }],
+  })
   const [request] = display.layerRequests
   expect(request!.encoding.color).toEqual({ scale: 'identity' })
   expect(request!.lanes).toContain('colorKey')
   expect(request!.lanes).not.toContain('color')
-  display.setRpcData(0, workerResult(display, PAINTED), REGION)
 
   const red = cssColorToABGR('red')
   const green = cssColorToABGR('rgb(0,128,0)')
@@ -304,23 +313,25 @@ test("an identity color paints each feature its file's color, and its key's name
 })
 
 test('hiding an identity key row drops the features painted its color', () => {
-  const { display } = createTestEnvironment({
-    marks: [
-      {
-        mark: 'rect',
-        encoding: {
-          color: {
-            scale: {
-              type: 'identity',
-              domain: ['rgb(255,0,0)', 'rgb(0,128,0)'],
-              names: ['Active TSS', 'Strong transcription'],
+  const { display } = createTestMarkDisplay({
+    config: {
+      marks: [
+        {
+          mark: 'rect',
+          encoding: {
+            color: {
+              scale: {
+                type: 'identity',
+                domain: ['rgb(255,0,0)', 'rgb(0,128,0)'],
+                names: ['Active TSS', 'Strong transcription'],
+              },
             },
           },
         },
-      },
-    ],
-  }).createDisplay()
-  display.setRpcData(0, workerResult(display, PAINTED), REGION)
+      ],
+    },
+    regions: [{ ...REGION, features: PAINTED }],
+  })
 
   display.toggleCategory('', ['rgb(255,0,0)'])
 
@@ -337,15 +348,17 @@ test('hiding an identity key row drops the features painted its color', () => {
 })
 
 test("a text mark under an identity color prints each label in its feature's color", () => {
-  const { display } = createTestEnvironment({
-    marks: [
-      {
-        mark: 'text',
-        encoding: { text: 'name', color: { scale: { type: 'identity' } } },
-      },
-    ],
-  }).createDisplay()
-  display.setRpcData(0, workerResult(display, PAINTED), REGION)
+  const { display } = createTestMarkDisplay({
+    config: {
+      marks: [
+        {
+          mark: 'text',
+          encoding: { text: 'name', color: { scale: { type: 'identity' } } },
+        },
+      ],
+    },
+    regions: [{ ...REGION, features: PAINTED }],
+  })
   const placed = placeTextMarks(
     display.textMarkEntries,
     display.rpcDataMap,
@@ -366,25 +379,27 @@ test("a text mark under an identity color prints each label in its feature's col
 })
 
 test("a mark naming no color paints the display's, and one naming its own keeps it", () => {
-  const { display } = createTestEnvironment({
-    encoding: {
-      color: {
-        scale: {
-          type: 'identity',
-          domain: ['rgb(255,0,0)'],
-          names: ['Active TSS'],
+  const { display } = createTestMarkDisplay({
+    config: {
+      encoding: {
+        color: {
+          scale: {
+            type: 'identity',
+            domain: ['rgb(255,0,0)'],
+            names: ['Active TSS'],
+          },
         },
       },
+      marks: [
+        { mark: 'rect' },
+        { mark: 'rect', encoding: { color: { value: 'orange' } } },
+      ],
     },
-    marks: [
-      { mark: 'rect' },
-      { mark: 'rect', encoding: { color: { value: 'orange' } } },
-    ],
-  }).createDisplay()
+    regions: [{ ...REGION, features: PAINTED }],
+  })
   const [inherits, own] = display.layerRequests
   expect(inherits!.encoding.color).toEqual({ scale: 'identity' })
   expect(own!.encoding.color).toBe(DEFAULT_MARK_COLOR)
-  display.setRpcData(0, workerResult(display, PAINTED), REGION)
   expect(colorLane(display)).toEqual([
     cssColorToABGR('red'),
     cssColorToABGR('rgb(0,128,0)'),
@@ -723,8 +738,8 @@ test('a region holding no color paints the default while a categorical refetch i
 // on the GPU as on Canvas2D, rather than one scale misreading the other.
 test('regions holding different kinds of color data each paint through what they hold', () => {
   const REGION_B = { ...REGION, refName: 'ctgB' }
-  const { display } = createTestEnvironment(
-    {
+  const { display } = createTestMarkDisplay({
+    config: {
       marks: [
         {
           mark: 'bar',
@@ -735,10 +750,11 @@ test('regions holding different kinds of color data each paint through what they
         },
       ],
     },
-    [REGION, REGION_B],
-  ).createDisplay()
-  display.setRpcData(0, workerResult(display, SCORES), REGION)
-  display.setRpcData(1, workerResult(display, SCORES), REGION_B)
+    regions: [
+      { ...REGION, features: SCORES },
+      { ...REGION_B, features: SCORES },
+    ],
+  })
 
   editColor(display, 'field', 'type')
   editColor(display, 'type', 'ordinal')
@@ -761,8 +777,12 @@ test('regions holding different kinds of color data each paint through what they
 // read for the color as it now stands, paint through.
 test('a region still holding an earlier color shapes neither the scale nor the key', () => {
   const REGION_B = { ...REGION, refName: 'ctgB' }
-  const { display } = createTestEnvironment(
-    {
+  const withGc = features([
+    { start: 0, end: 100, score: 2, depth: 1, gc: 30 },
+    { start: 200, end: 300, score: 6, depth: 5, gc: 60 },
+  ])
+  const { display } = createTestMarkDisplay({
+    config: {
       marks: [
         {
           mark: 'bar',
@@ -776,13 +796,8 @@ test('a region still holding an earlier color shapes neither the scale nor the k
         },
       ],
     },
-    [REGION, REGION_B],
-  ).createDisplay()
-  const withGc = features([
-    { start: 0, end: 100, score: 2, depth: 1, gc: 30 },
-    { start: 200, end: 300, score: 6, depth: 5, gc: 60 },
-  ])
-  display.setRpcData(0, workerResult(display, withGc), REGION)
+    regions: [{ ...REGION, features: withGc }, REGION_B],
+  })
 
   editColor(display, 'field', 'gc')
   editColor(display, 'domain', ['50'])
@@ -805,8 +820,12 @@ test('a region still holding an earlier color shapes neither the scale nor the k
 
 test('keys read for another categorical field are held, and leave the key to the field as it stands', () => {
   const REGION_B = { ...REGION, refName: 'ctgB' }
-  const { display } = createTestEnvironment(
-    {
+  const withKind = features([
+    { start: 0, end: 100, score: 2, type: 'gene', kind: 'a' },
+    { start: 200, end: 300, score: 6, type: 'exon', kind: 'b' },
+  ])
+  const { display } = createTestMarkDisplay({
+    config: {
       marks: [
         {
           mark: 'bar',
@@ -817,13 +836,8 @@ test('keys read for another categorical field are held, and leave the key to the
         },
       ],
     },
-    [REGION, REGION_B],
-  ).createDisplay()
-  const withKind = features([
-    { start: 0, end: 100, score: 2, type: 'gene', kind: 'a' },
-    { start: 200, end: 300, score: 6, type: 'exon', kind: 'b' },
-  ])
-  display.setRpcData(0, workerResult(display, withKind), REGION)
+    regions: [{ ...REGION, features: withKind }, REGION_B],
+  })
 
   editColor(display, 'field', 'kind')
   display.setRpcData(1, workerResult(display, withKind), REGION_B)
