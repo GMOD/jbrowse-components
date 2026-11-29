@@ -205,17 +205,23 @@ test('a group against the divider is pulled back inside its region, and a region
   )
 })
 
-test('of counts whose arcs coincide in one color and class only the heaviest shows; a different half-span or class keeps its count', () => {
+test('of counts whose arcs coincide in one color and class only the heaviest shows: apex and half-span within 2px, or a 25th of the half-span up to 12px', () => {
   const placed = layOutJunctionCounts(
     [
-      label('light', 501.5, 6, BLUE, 41, 'deletion', 301.5),
-      label('heavy', 500, 32, BLUE, 40, 'deletion', 300),
+      label('heavy', 500, 32, BLUE, 40, 'deletion', 565),
+      label('light', 507, 6, BLUE, 41, 'deletion', 558),
       label('inner', 500, 20, BLUE, 44, 'deletion', 290),
-      label('other', 500, 3, BLUE, 40, 'inversion', 300),
+      label('other', 500, 3, BLUE, 40, 'inversion', 565),
+      label('small', 300, 9, BLUE, 40, 'deletion', 20),
+      label('smallLight', 302, 2, BLUE, 40, 'deletion', 21),
+      label('far', 1100, 40, BLUE, 40, 'deletion', 50_000),
+      label('farLight', 1115, 4, BLUE, 40, 'deletion', 50_000),
     ],
     CANVAS,
   )
-  expect(placed.map(l => l.key).sort()).toEqual(['heavy', 'inner', 'other'])
+  expect(placed.map(l => l.key).sort()).toEqual(
+    ['far', 'farLight', 'heavy', 'inner', 'other', 'small'].sort(),
+  )
 })
 
 test('a saturated band leaves nothing past the reach from its anchor, off the canvas or overprinting', () => {
