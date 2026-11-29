@@ -1603,6 +1603,24 @@ describe('junction score filter releases the reserved band', () => {
     expect(display.stickyBandHeight).toBe(display.coverageHeight + 60)
   })
 
+  test.each([
+    [100, 45, 35],
+    [80, 45, 15],
+  ])(
+    'unset: a %i px track keeps its coverage and the strip takes what is left',
+    (height, coverage, strip) => {
+      const display = createDisplay()
+      display.setHeightMode('fixed')
+      display.setHeight(height)
+      display.setShowJunctions(true)
+      display.setJunctionFilter({ minReads: 0 })
+      seedCrossingJunctions(display)
+
+      const { reserved } = display.sections.sections[0]!.bands
+      expect([reserved.coverage, reserved.junctions]).toEqual([coverage, strip])
+    },
+  )
+
   // The reserved strip and the arcs drawn into it come off one set of junction
   // keys (`junctionsStripKeysByGroup`), so the lane naming the strip has to name
   // WHICH junction claimed it — the overlay places each arc by looking itself up

@@ -331,8 +331,10 @@ an `onClick` gets nothing, `closeContextMenu` ran first.
   `interbaseBarHeightPx` and the ticks beside them do not, splitting the band
   against itself inside one frame.
 - **The three band heights are bound as one stack** (`statedBandHeights`,
-  `boundLaneBandHeights`): top-down against `fitTargetHeight` less the
-  pileup's floor, over the pooled answer of which strips draw. A lane reserves a
+  `boundLaneBandHeights`): in `LANE_BAND_ORDER`, coverage first wherever it
+  stacks, against `fitTargetHeight` less the pileup's floor, over the pooled
+  answer of which strips draw, so a strip placed above coverage takes what a
+  short track has left. A lane reserves a
   subset of that stack, so each grouped lane's stack stays inside the plot too;
   the fit budget still charges every lane's stack. A drag clamps to the room the
   other bands leave (`dragLaneBand`), and a strip bound to 0 px is not

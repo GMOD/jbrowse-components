@@ -68,7 +68,15 @@ reverses its Rejected row on making `above` the default.
 
 - **The reads start 60 px lower** on every alignments track whose window holds
   a junction: a splice, a deletion of 50 bp or more carried as a gap, or a
-  split read's join. A track with none reserves no strip.
+  split read's join. A track with none reserves no strip. The strip is
+  reserved from the loaded data, which runs half a screen past each edge, so a
+  junction just off screen reserves it empty and the pileup shifts 60 px as
+  one pans in or out, as `below` and `auto` already did.
+- **On a short track coverage is fitted first** (`boundLaneBandHeights` binds
+  in `LANE_BAND_ORDER` wherever the strip stacks), so the strip takes what is
+  left: 35 px of a 100 px track and 15 px of an 80 px one, with coverage at
+  its 45. Fitted in stacking order the strip took its 60 first and left
+  coverage 20 px at 100 and none at 80.
 - **The arcs no longer grow with a tall coverage band.** A track that made
   its coverage tall to give overlaid arcs room gets a 60 px strip instead,
   unless its config writes `overlay`.
@@ -79,7 +87,7 @@ reverses its Rejected row on making `above` the default.
   soft tube**: the overlapping strokes add alpha where they cross, so the
   bundle is denser in the middle than at its edges.
 - **The band is mostly empty at a locus with little to show**, a single short
-  deletion or a one-read split, which still costs the reads 60 px.
+  deletion or one small split junction, which still costs the reads 60 px.
 - A split junction's breakend feet (ADR-286) take the arc's color, so a heavy
   arc's feet are see-through too.
 - The dark theme reads the see-through arcs better than the light one. Over its `#121212` ground

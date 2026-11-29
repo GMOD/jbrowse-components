@@ -149,8 +149,8 @@ a quiet region.
   split deletion on the same span.
 - `junctions` has `shown`, true where the junction passes the `junction` filter
   fields (the browser counts a junction whose motif it never read as canonical),
-  `arcHeight` (`junctionArcHeightFraction`) and `strokeWidth`
-  (`junctionStrokeWidth`, in px). `alleleCoverage` has `shown`, true where the
+  `arcHeight` (`junctionArcHeightFraction`), `strokeWidth`
+  (`junctionStrokeWidth`, in px) and `opacity` (`junctionOpacity`). `alleleCoverage` has `shown`, true where the
   allele's share of the depth passes `coverage.alleles.filter`, the coverageSnp
   shader's test.
 - `junctions` has `band`, the band the junction's arc draws in: `coverage`, over

@@ -306,10 +306,11 @@ export function laneBands(
 // The three stated heights bound against the plot they share, over the pooled
 // answer of which strips draw. Grouped lanes repeat the stack and reserve a
 // subset of it, so binding the pooled stack keeps every lane's stack inside
-// the plot too.
+// the plot too. Coverage is fitted first wherever it stacks, so a strip above
+// it takes what a short track has left.
 export function boundLaneBandHeights(s: LaneBandsInput, plot: BandPlot) {
   const { coverage, readConnections, junctions } = boundStackedBands(
-    laneBandOrder(s),
+    LANE_BAND_ORDER,
     bandStackOf(s, s),
     plot,
   )
