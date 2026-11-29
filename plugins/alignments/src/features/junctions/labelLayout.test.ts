@@ -287,16 +287,16 @@ test('of two arcs that coincide in one color, class and level, apex and half-spa
     keysOf([heavy(400), label('inner', 410, 20, { y: 44, halfWidth: 290 })]),
   ).toEqual(['heavy', 'inner'])
   expect(
-    keysOf([heavy(500), label('lower', 505, 4, { ...near, y: 52 })]),
+    keysOf([heavy(500), label('lower', 501, 4, { ...near, y: 52 })]),
   ).toEqual(['heavy', 'lower'])
   expect(
     keysOf([
       heavy(600),
-      label('other', 590, 3, { ...near, junctionClass: 'inversion' }),
+      label('other', 599, 3, { ...near, junctionClass: 'inversion' }),
     ]),
   ).toEqual(['other', 'heavy'])
   expect(
-    keysOf([heavy(800), label('green', 790, 5, { ...near, color: GREEN })]),
+    keysOf([heavy(800), label('green', 799, 5, { ...near, color: GREEN })]),
   ).toEqual(['green', 'heavy'])
 })
 
