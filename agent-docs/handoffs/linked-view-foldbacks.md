@@ -2,9 +2,9 @@
 name: linked-view-foldbacks
 description:
   "Long-read SVs drawn straight from a BAM: band names, own-strand colours,
-  split-from-SA-tag colour, the count-label layout, two rows for a foldback and
-  the linked view's derived colour are landed; three wider fixes wait on spikes
-  and a call."
+  split-from-SA-tag colour, the count-label layout, two rows for a foldback
+  placed in strand blocks and the linked view's derived colour are landed;
+  three wider fixes wait on spikes and a call."
 ---
 
 # Long-read SVs in the alignments track
@@ -47,6 +47,11 @@ users to really intuitively understand our visuals".
   (ADR-292), so a config writing `unit: chain` alone colours a fold's two rows
   by strand; the specs that wrote the colour beside the unit for that reason
   dropped it. Round 6's reviews are in `round6-review/`.
+- **Folded molecules are placed first, in two blocks by the strand on their top
+  row** (ADR-290, amended): Colin found the alternating red-over-blue and
+  blue-over-red pile messy and picked the blocks over "forward strand always
+  on top" from captures of both. The picks page, with its captures, is
+  `round6-review/picks-page/`.
 
 ## Decided, nothing to build
 
@@ -60,6 +65,9 @@ users to really intuitively understand our visuals".
 - **No class offset for aggregate arcs on one line** (`f805bb5e71`): it shows
   the hidden arc only when both ends are on screen and puts the wider arc below
   the narrower at a small inversion.
+- **Two more for a fold, both in ADR-290's Rejected table**: a thin bar in
+  the overlap colour on the seam between its rows (mocked, never built; Colin
+  dropped it for now), and going back to one row under the yellow bar.
 - **Count labels, each tried and declined**: a group recentred on its arcs (318
   lines, cubic cost, and no picture needed it); a twin tolerance scaled to the
   arc's span (it hid an alternative acceptor's 40 under an 812 with feet 21 px
@@ -94,6 +102,14 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
 
 ## Worth fixing
 
+- **Three browser-test goldens are stale**: `alignments-long-reads-sv-linked`,
+  `inversion-pbsim-linked` and `inversion-simple-bam-linked`, in every backend
+  directory, predate the linked view's derived colour and the fold order.
+  Goldens run on no CI; refresh them after reading each diff.
+- **The tables parity helper's linked-view case** compares only reads that
+  overlap the window, where the tables also list the mates a connector joins
+  from left of it, so `unit: 'chain'` cannot run as an ordinary parity case.
+  Filtering the helper's export side to the window would let it.
 - **A count under a band chip.** At `circrna/zkscan1_backsplice` the count of an
   arc whose apex is off screen to the left sits under the "Aggregate arcs" chip.
   The count layout keeps off the divider between regions and could keep off the
@@ -148,6 +164,9 @@ these stay until someone clears them by hand.
   `agent-a534ad6977eff6af3`, `agent-a48bc154bc56aabfe`,
   `agent-a7cba23b9472d5715`, `agent-afcf60b7af4a3a7bb` and
   `agent-a70bcae358fbcce42` (the last holds untracked `zzprobe-*` files).
+- From round 6: `agent-aefe573713defd8ed` (derived colour, landed by
+  cherry-pick), `agent-af767be242c748efc` on `spike-fold-forward-on-top`
+  (declined), and `spike-fold-strand-blocks` (landed by cherry-pick).
 - Outside the repo: `~/src/jbrowse-components-cifix` (an installed worktree
   used as `JBROWSE_COMPONENTS` for the ggjbrowse check, detached at
   `4da3611bec`) and `~/src/ggjbrowse-canary` (ggjbrowse branch `engine-check`,
@@ -163,8 +182,13 @@ these stay until someone clears them by hand.
   files (`labels-review*/`, `rows-review/`), `gates/` (the ada logs) and the
   final pictures (`shots-labels5/`, `shots-rows6/`, with `shots-rows4/` for
   every locus). `round5-figures/` is the figure reshoot (the agent's batches
-  and comparisons, `frames*/` for the three reshot after spec fixes). `earlier/`
-  holds the first two panels.
+  and comparisons, `frames*/` for the three reshot after spec fixes).
+  `round6-review/` is the review of two rows against the yellow bar and what
+  followed: both reports, every brief, the before and after captures of seven
+  loci in strand colours and in grey (`shots/`), and `shoot.sh` / `cap.sh`,
+  copies of round 3's tools that open a config whose hg38 sequence jbrowse.org
+  serves, since UCSC's hg38.2bit stalled that day. `earlier/` holds the first
+  two panels.
 - **Keep all of it out of `~/.cache` and out of the session scratchpad**: each
   was emptied mid-session by something unknown, once.
 - **ada ports 3917, 3961 and 3962 hold long-running servers**; a capture
