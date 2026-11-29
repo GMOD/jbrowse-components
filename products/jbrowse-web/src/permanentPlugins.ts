@@ -115,7 +115,7 @@ export function readPermanentPlugins(): PermanentPluginEntry[] {
   return Array.isArray(stored) ? stored.filter(isEntry) : []
 }
 
-export function setPermanentPlugins(entries: PermanentPluginEntry[]) {
+function setPermanentPlugins(entries: PermanentPluginEntry[]) {
   localStorageSetJSON(listKey(), entries)
   notifyPermanentPluginsChanged()
 }
@@ -164,11 +164,6 @@ export function setPermanentPluginDisabled(
       return next
     }),
   )
-}
-
-export function clearPermanentPlugins() {
-  localStorageRemoveItem(listKey())
-  notifyPermanentPluginsChanged()
 }
 
 // The dialog re-reads the list after its own writes rather than observing it —

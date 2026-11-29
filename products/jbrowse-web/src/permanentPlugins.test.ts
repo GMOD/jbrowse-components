@@ -295,7 +295,7 @@ test('a session is told when the list changes underneath it', async () => {
     seen.push(p.readPermanentPlugins())
   })
   p.addPermanentPlugin(gwas)
-  p.clearPermanentPlugins()
+  p.removePermanentPlugin(gwas)
   stop()
   p.addPermanentPlugin(apollo)
   expect(seen).toEqual([[gwas], []])

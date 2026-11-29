@@ -1444,13 +1444,11 @@ writeFileSync(
     'addPermanentPlugin',
     'removePermanentPlugin',
     'setPermanentPluginDisabled',
-    'clearPermanentPlugins',
     'onPermanentPluginsChanged',
     'reloadWithPermanentPlugins',
     'reloadInSafeMode',
     'getPermanentPlugins',
     'markPermanentPluginLoadFinished',
-    'setPermanentPlugins',
   ]
     .map(name => `export const ${name} = () => []`)
     .join('\n'),

@@ -1,13 +1,10 @@
 import { render } from '@testing-library/react'
 
-import {
-  addPermanentPlugin,
-  clearPermanentPlugins,
-} from '../permanentPlugins.ts'
+import { addPermanentPlugin } from '../permanentPlugins.ts'
 import LoaderErrorBanner from './LoaderErrorBanner.tsx'
 
 afterEach(() => {
-  clearPermanentPlugins()
+  localStorage.clear()
 })
 
 test('a load error offers a way off the screen', () => {

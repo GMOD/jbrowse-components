@@ -17,7 +17,6 @@ import {
 } from './createSessionLoader.ts'
 import {
   addPermanentPlugin,
-  clearPermanentPlugins,
   setPermanentPluginDisabled,
 } from './permanentPlugins.ts'
 import {
@@ -61,7 +60,7 @@ describe('SessionLoader', () => {
     jest.clearAllMocks()
     sessionStorage.clear()
     forgetTrustedPlugins()
-    clearPermanentPlugins()
+    localStorage.clear()
     fetchMock.mockResponse('{}')
     jest.spyOn(console, 'error').mockImplementation(() => {})
     jest.spyOn(console, 'warn').mockImplementation(() => {})
