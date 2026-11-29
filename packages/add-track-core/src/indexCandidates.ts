@@ -119,7 +119,9 @@ export function indexCandidateNames(fileName: string): string[] {
 // probing for, since asking a selection costs nothing: the stripped spelling
 // for every suffix, and for a file the table has no format for, any index
 // suffix appended to its own name, which names it outright. The format's other
-// sidecars (a `.fa.gz`'s `.gzi`) travel with it without being its index.
+// sidecars (a `.fa.gz`'s `.gzi`), and a tabix index beside a bgzipped format
+// that reads none (a `.bedpe.gz`'s `.tbi`), travel with it without being its
+// index.
 function selectionNames(dataName: string) {
   const spec = matchFormat(fileNameOf(dataName))?.spec
   const suffix = indexSuffixOf(spec)
@@ -127,9 +129,10 @@ function selectionNames(dataName: string) {
     ? [suffix, ...(ALTERNATE_SPELLINGS[suffix]?.csi ? ['.csi'] : [])]
     : []
   const stem = dataName.replace(/\.[^./\\]+$/, '')
-  const companions = sidecarSuffixesOf(spec)
-    .filter(s => s !== suffix)
-    .map(s => `${dataName}${s}`)
+  const companions = [
+    ...sidecarSuffixesOf(spec).filter(s => s !== suffix),
+    ...(spec && !suffix && /\.b?gz$/i.test(dataName) ? ['.tbi', '.csi'] : []),
+  ].map(s => `${dataName}${s}`)
   return {
     index: [
       ...suffixes.map(s => `${dataName}${s}`),

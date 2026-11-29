@@ -185,3 +185,15 @@ test('an index pairs only with a data file whose format takes its suffix', () =>
     ['s.bam.tbi', undefined],
   ])
 })
+
+test('a tabix index beside a bgzipped format that reads none travels with it', () => {
+  const { pairs, orphanIndexes } = pairSelection(
+    ['a.bedpe.gz', 'a.bedpe.gz.tbi', 'p.paf.gz', 'p.paf.gz.csi'],
+    f => f,
+  )
+  expect(pairs.map(p => [p.data, p.index])).toEqual([
+    ['a.bedpe.gz', undefined],
+    ['p.paf.gz', undefined],
+  ])
+  expect(orphanIndexes).toEqual([])
+})
