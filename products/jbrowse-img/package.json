@@ -35,7 +35,6 @@
     "test:integration": "node --import ./src/integrationRegister.mjs --test src/**/*.test.mjs"
   },
   "dependencies": {
-    "@gmod/vcf": "^7.4.0",
     "@jbrowse/alignments-core": "workspace:^",
     "@jbrowse/core": "workspace:^",
     "@jbrowse/display-kit": "workspace:^",

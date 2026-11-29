@@ -2349,9 +2349,6 @@ importers:
 
   products/jbrowse-img:
     dependencies:
-      '@gmod/vcf':
-        specifier: ^7.4.0
-        version: 7.4.0
       '@jbrowse/alignments-core':
         specifier: workspace:^
         version: link:../../packages/alignments-core
