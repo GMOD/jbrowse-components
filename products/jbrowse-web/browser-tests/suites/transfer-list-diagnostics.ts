@@ -21,8 +21,10 @@
 //
 // It runs on `pnpm test:browser` and NOT in CI: the only browser job on push is
 // the cross-backend snapshot gate, whose CI_GATE_SUITES list is a rendering
-// oracle. This suite renders nothing, so it does not belong there — it is a
-// check to run when the annotation stops being useful, or after a Chrome bump.
+// oracle plus 'Runtime Plugin', a contract of our own code that has no other
+// browser run. This suite renders nothing and pins Chrome's wording, which
+// moves only with Chrome — a check to run when the annotation stops being
+// useful, or after a Chrome bump.
 import { PORT } from '../helpers.ts'
 
 import type { TestSuite } from '../types.ts'
