@@ -25,6 +25,14 @@ export interface AdapterMetadata {
    * offered together, in registration order, with the guess still selected.
    */
   alsoReads?: RegExp
+  /**
+   * Suffixes of index files this adapter reads beside its data file, for a
+   * format the format table in `@jbrowse/add-track-core` does not list — a
+   * graph's `.walks.gz` and its `.walks.gz.idx`. A selection of files pairs a
+   * data file with an index under one of these as it does a `.bam` with its
+   * `.bai`.
+   */
+  indexSuffixes?: string[]
 }
 
 /** Expand a raw adapter config snapshot (plain JSON) to its canonical form. */

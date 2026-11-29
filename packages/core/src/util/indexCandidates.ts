@@ -14,6 +14,18 @@ export {
 } from '@jbrowse/add-track-core'
 
 /**
+ * The index suffixes plugins' adapters register for formats the table does not
+ * list (`adapterMetadata.indexSuffixes`), for {@link pairSelection}.
+ */
+export function registeredIndexSuffixes(pluginManager: {
+  getAdapterElements: () => { adapterMetadata?: { indexSuffixes?: string[] } }[]
+}) {
+  return pluginManager
+    .getAdapterElements()
+    .flatMap(a => a.adapterMetadata?.indexSuffixes ?? [])
+}
+
+/**
  * `location` with its filename replaced, i.e. the sibling of a data file.
  *
  * Only a URI and a local path have a sibling at all. A Blob or a FileHandle is

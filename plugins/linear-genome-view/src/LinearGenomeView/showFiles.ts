@@ -4,7 +4,10 @@ import {
   getSession,
   isSessionWithAddSessionTrack,
 } from '@jbrowse/core/util'
-import { pairIndexFiles } from '@jbrowse/core/util/indexCandidates'
+import {
+  pairIndexFiles,
+  registeredIndexSuffixes,
+} from '@jbrowse/core/util/indexCandidates'
 import { guessTrackConfForLocation } from '@jbrowse/core/util/tracks'
 
 import type { LinearGenomeViewModel } from './model.ts'
@@ -21,7 +24,10 @@ export async function showFiles(
   }
   const { pluginManager } = getEnv(view)
   const assemblyName = view.assemblyNames[0] ?? view.launchAssemblyName
-  const confs = pairIndexFiles(files).map(({ data, index }) =>
+  const confs = pairIndexFiles(
+    files,
+    registeredIndexSuffixes(pluginManager),
+  ).map(({ data, index }) =>
     guessTrackConfForLocation(
       fileToLocation(data),
       index && fileToLocation(index),

@@ -60,6 +60,13 @@ export interface FormatEntry {
    * `uri` reads it with this rather than the track's adapter.
    */
   sequence?: { adapterType: string; locField: string }
+  /**
+   * File names this entry's adapter is a valid reading of though the guess
+   * hands them another entry, or no entry at all: the add-track form offers it
+   * beside the guess, and nothing guesses it. A plugin outside the tree says the
+   * same with `adapterMetadata.alsoReads`.
+   */
+  alsoReads?: RegExp
 }
 
 /** A GenBank flat file, which is a genome and a feature track at once */
@@ -197,7 +204,7 @@ export const formats: FormatEntry[] = [
     },
   },
   {
-    regex: /\.bedpe(\.gz)?$/i,
+    regex: /\.bedpe(\.b?gz)?$/i,
     spec: {
       kind: 'single',
       adapterType: 'BedpeAdapter',
@@ -322,6 +329,7 @@ export const formats: FormatEntry[] = [
       suffix: '.tbi',
       indexType: 'TBI',
     },
+    alsoReads: /\.(bed|tsv)\.b?gz$/i,
   },
   {
     regex: /\.(fa|fasta|fas|fna|mfa)\.b?gz$/i,
@@ -398,7 +406,7 @@ export const formats: FormatEntry[] = [
     },
   },
   {
-    regex: /\.paf(\.gz)?$/i,
+    regex: /\.paf(\.b?gz)?$/i,
     spec: {
       kind: 'single',
       adapterType: 'PAFAdapter',
@@ -453,6 +461,9 @@ export const formats: FormatEntry[] = [
       adapterType: 'MultiGenomePAFAdapter',
       locField: 'pafLocation',
     },
+    // read as pairwise it attributes one genome's contigs to another rather
+    // than merely dropping them
+    alsoReads: /\.paf(\.gz)?$/i,
   },
   {
     // likewise a multi-genome PIF against a pairwise one
@@ -463,6 +474,7 @@ export const formats: FormatEntry[] = [
       suffix: '.tbi',
       indexType: 'TBI',
     },
+    alsoReads: /\.pif\.gz$/i,
   },
   {
     spec: {
@@ -470,6 +482,7 @@ export const formats: FormatEntry[] = [
       adapterType: 'MCScanBlocksAdapter',
       locField: 'mcscanBlocksLocation',
     },
+    alsoReads: /\.blocks$/i,
   },
   {
     spec: {
@@ -477,8 +490,28 @@ export const formats: FormatEntry[] = [
       adapterType: 'BlastTabularAdapter',
       locField: 'blastTableLocation',
     },
+    // blast -outfmt 6 has no settled extension, and `.out` is MashMap's
+    alsoReads: /\.(tsv|tab|blast|out)(\.gz)?$/i,
   },
 ]
+
+/**
+ * An assembly's `refNameAliases` file by the adapter reading it; any other name
+ * is a plain alias table.
+ */
+const refNameAliasFormats = [
+  {
+    regex: /(sequence_report\.tsv|_assembly_report\.txt)(\.gz)?$/i,
+    adapterType: 'NcbiSequenceReportAliasAdapter',
+  },
+]
+
+/** A text search index by the adapter reading it, as `jbrowse text-index` writes it. */
+const searchIndexFormats = [
+  { regex: /\.ix$/i, adapterType: 'TrixTextSearchAdapter' },
+]
+
+const gzipSuffix = /\.b?gz$/i
 
 const isLocalPath = (location: string) =>
   /^(?:~|\/(?!\/)|\.\.?[/\\]|[a-z]:[/\\])/i.test(location)
@@ -494,6 +527,29 @@ export function fileNameOf(location: string) {
     ? location
     : (location.split(/[?#]/, 1)[0] ?? '')
   return path.replaceAll('\\', '/').split('/').at(-1) ?? ''
+}
+
+/** The alias adapter an assembly's `refNameAliases` file `fileName` is read with. */
+export function refNameAliasAdapterTypeOf(fileName: string) {
+  return (
+    refNameAliasFormats.find(f => f.regex.test(fileName))?.adapterType ??
+    'RefNameAliasAdapter'
+  )
+}
+
+/** The search index adapter that reads `fileName`, if any. */
+export function searchIndexAdapterTypeOf(fileName: string) {
+  return searchIndexFormats.find(f => f.regex.test(fileName))?.adapterType
+}
+
+/** Whether `fileName` says it is gzipped: `.gz`, or `.bgz` as htslib names it. */
+export function isGzipName(fileName: string) {
+  return gzipSuffix.test(fileName)
+}
+
+/** `fileName` with any gzip suffix taken off. */
+export function withoutGzipSuffix(fileName: string) {
+  return fileName.replace(gzipSuffix, '')
 }
 
 function matchesRegex(fileName: string, regex: RegExp | RegExp[]) {
@@ -513,6 +569,37 @@ export function matchFormat(fileName: string, adapterHint?: string) {
         f => 'adapterType' in f.spec && f.spec.adapterType === adapterHint,
       )
     : formats.find(f => f.regex && matchesRegex(fileName, f.regex))
+}
+
+function stemOf(entry: FormatEntry, fileName: string) {
+  return [entry.regex ?? []].flat().reduce((s, r) => s.replace(r, ''), fileName)
+}
+
+/**
+ * `fileName` without the extension that makes the table read it with
+ * `adapterType` (`sample.bw` → `sample`), or undefined for a name the table
+ * reads otherwise.
+ */
+export function stemFor(fileName: string, adapterType: string) {
+  const entry = matchFormat(fileName)
+  return entry &&
+    'adapterType' in entry.spec &&
+    entry.spec.adapterType === adapterType
+    ? stemOf(entry, fileName)
+    : undefined
+}
+
+/**
+ * Whether the table offers `adapterType` as another reading of `fileName`
+ * than its guess (`alsoReads`).
+ */
+export function tableAlsoReads(adapterType: string, fileName: string) {
+  return formats.some(
+    f =>
+      'adapterType' in f.spec &&
+      f.spec.adapterType === adapterType &&
+      !!f.alsoReads?.test(fileName),
+  )
 }
 
 /**
@@ -536,7 +623,7 @@ export function sequenceFormatOf(fileName: string) {
           !entry.sequence && entry.spec.kind === 'sidecar'
             ? entry.spec.sidecars
             : [],
-        stem: [entry.regex].flat().reduce((s, r) => s.replace(r, ''), fileName),
+        stem: stemOf(entry, fileName),
       }
     : undefined
 }

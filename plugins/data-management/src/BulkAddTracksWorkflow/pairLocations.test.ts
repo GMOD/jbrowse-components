@@ -266,15 +266,26 @@ describe('orphanIndexes', () => {
   })
 })
 
-test('a file the format table does not know takes the .idx named after it', () => {
+test('a file the format table does not know takes the index a plugin registers the suffix of', () => {
+  const result = pairLocations(
+    [uri('/x/g.GRCh38.walks.gz'), uri('/x/g.GRCh38.walks.gz.idx')],
+    ['.idx'],
+  )
+  expect(names(result)).toEqual([
+    { file: '/x/g.GRCh38.walks.gz', index: '/x/g.GRCh38.walks.gz.idx' },
+  ])
+  expect(orphans(result)).toEqual([])
+})
+
+test('an .idx no plugin registers is a data file of its own', () => {
   const result = pairLocations([
     uri('/x/g.GRCh38.walks.gz'),
     uri('/x/g.GRCh38.walks.gz.idx'),
   ])
   expect(names(result)).toEqual([
-    { file: '/x/g.GRCh38.walks.gz', index: '/x/g.GRCh38.walks.gz.idx' },
+    { file: '/x/g.GRCh38.walks.gz', index: undefined },
+    { file: '/x/g.GRCh38.walks.gz.idx', index: undefined },
   ])
-  expect(orphans(result)).toEqual([])
 })
 
 test('a .vcf.idx stays a data file, for its unsupported entry to report', () => {

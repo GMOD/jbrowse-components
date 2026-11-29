@@ -46,13 +46,21 @@ export function locationId(loc: FileLocation) {
  * takes `foo.bam.bai` or `foo.bai`, never `foo.tbi`. Data files with no
  * explicit index are emitted with `index: undefined` so `guessAdapter` can
  * infer it from the URL. Locations repeated under the same id (e.g. a URL
- * pasted twice) collapse to a single entry.
+ * pasted twice) collapse to a single entry. `indexSuffixes` are those plugins
+ * register for formats the table does not list.
  */
-export function pairLocations(locations: FileLocation[]): PairedLocations {
+export function pairLocations(
+  locations: FileLocation[],
+  indexSuffixes: readonly string[] = [],
+): PairedLocations {
   const unique = [
     ...new Map(locations.map(loc => [locationId(loc), loc])).values(),
   ]
-  const { pairs, orphanIndexes } = pairSelection(unique, locationId)
+  const { pairs, orphanIndexes } = pairSelection(
+    unique,
+    locationId,
+    indexSuffixes,
+  )
   return {
     pairs: pairs.map(({ data, index }) => ({ file: data, index })),
     orphanIndexes,

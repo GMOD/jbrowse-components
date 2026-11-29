@@ -1,3 +1,6 @@
+import { getEnv } from '@jbrowse/core/util'
+import { registeredIndexSuffixes } from '@jbrowse/core/util/indexCandidates'
+
 import { buildTrackConfigs } from './buildConfigs.ts'
 import { pairLocations } from './pairLocations.ts'
 import { locationWarnings } from './util.ts'
@@ -33,7 +36,10 @@ export function summarizeBulkInput({
   model: IAnyStateTreeNode
   assembly: string
 }): BulkPreview {
-  const { pairs, orphanIndexes } = pairLocations(locations)
+  const { pairs, orphanIndexes } = pairLocations(
+    locations,
+    registeredIndexSuffixes(getEnv(model).pluginManager),
+  )
   const rows = buildTrackConfigs({
     pairs,
     model,

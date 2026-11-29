@@ -1,6 +1,6 @@
-import { fileNameOf, formats, matchFormat } from './formats.ts'
+import { fileNameOf, formats, isGzipName, matchFormat } from './formats.ts'
 
-import type { AdapterSpec } from './formats.ts'
+import type { AdapterSpec, Sidecar } from './formats.ts'
 
 /**
  * Every conventional spelling of an index file, for the docs that describe this
@@ -76,20 +76,67 @@ function sidecarSuffixesOf(spec: AdapterSpec | undefined) {
       : []
 }
 
-// `.idx` indexes formats only a plugin reads, such as a graph's walks file
 const indexFileSuffixes = [
-  ...new Set([
-    ...formats.flatMap(f => sidecarSuffixesOf(f.spec)),
-    '.csi',
-    '.idx',
-  ]),
+  ...new Set([...formats.flatMap(f => sidecarSuffixesOf(f.spec)), '.csi']),
 ]
 
-// a name the table matches is a data file whatever its suffix, so a `.vcf.idx`
-// reaches its `unsupported` entry rather than pairing
-function isIndexFile(name: string) {
+/**
+ * Whether `name` is an index or sidecar file, by the suffixes the table's
+ * formats take, `.csi`, and `extraSuffixes`: those a plugin's adapter registers
+ * for a format the table does not list (`adapterMetadata.indexSuffixes`). A
+ * name the table matches is a data file whatever its suffix, so a `.vcf.idx`
+ * reaches its `unsupported` entry rather than pairing.
+ */
+export function isIndexFileName(
+  name: string,
+  extraSuffixes: readonly string[] = [],
+) {
   const lower = name.toLowerCase()
-  return indexFileSuffixes.some(s => lower.endsWith(s)) && !matchFormat(name)
+  return (
+    [...indexFileSuffixes, ...extraSuffixes].some(s => lower.endsWith(s)) &&
+    !matchFormat(name)
+  )
+}
+
+const indexTypeOfSuffix: Record<string, 'BAI' | 'TBI' | 'CSI'> = {
+  ...Object.fromEntries(
+    formats.flatMap(f =>
+      f.spec.kind === 'indexed' ? [[f.spec.suffix, f.spec.indexType]] : [],
+    ),
+  ),
+  '.csi': 'CSI',
+}
+
+/** The index type an index file's name says it is, if any. */
+export function indexTypeNamedBy(fileName: string) {
+  const lower = fileName.toLowerCase()
+  return Object.entries(indexTypeOfSuffix).find(([s]) => lower.endsWith(s))?.[1]
+}
+
+/**
+ * The flat sidecar `fileName` is of the table's formats (a `.fai`, a `.gzi`, a
+ * `.crai`), if it is one.
+ */
+export function sidecarOf(fileName: string): Sidecar | undefined {
+  const lower = fileName.toLowerCase()
+  return formats
+    .flatMap(f => (f.spec.kind === 'sidecar' ? f.spec.sidecars : []))
+    .find(s => lower.endsWith(s.suffix))
+}
+
+const indexWriters: Record<string, string> = {
+  '.bai': 'samtools index',
+  '.crai': 'samtools index',
+  '.fai': 'samtools faidx',
+  '.gzi': 'samtools faidx',
+  '.tbi': 'tabix',
+  '.csi': 'tabix',
+}
+
+/** The command that writes the index file `fileName`, for a missing one. */
+export function indexWriterOf(fileName: string) {
+  const lower = fileName.toLowerCase()
+  return Object.entries(indexWriters).find(([s]) => lower.endsWith(s))?.[1]
 }
 
 /**
@@ -108,7 +155,7 @@ export function indexCandidateNames(fileName: string): string[] {
   const format = matchFormat(name)
   const suffix = format
     ? indexSuffixOf(format.spec)
-    : /\.b?gz$/i.test(name)
+    : isGzipName(name)
       ? '.tbi'
       : undefined
   return suffix ? sidecarCandidateNames(fileName, suffix) : []
@@ -122,7 +169,7 @@ export function indexCandidateNames(fileName: string): string[] {
 // sidecars (a `.fa.gz`'s `.gzi`), and a tabix index beside a bgzipped format
 // that reads none (a `.bedpe.gz`'s `.tbi`), travel with it without being its
 // index.
-function selectionNames(dataName: string) {
+function selectionNames(dataName: string, extraSuffixes: readonly string[]) {
   const spec = matchFormat(fileNameOf(dataName))?.spec
   const suffix = indexSuffixOf(spec)
   const suffixes = suffix
@@ -131,13 +178,15 @@ function selectionNames(dataName: string) {
   const stem = dataName.replace(/\.[^./\\]+$/, '')
   const companions = [
     ...sidecarSuffixesOf(spec).filter(s => s !== suffix),
-    ...(spec && !suffix && /\.b?gz$/i.test(dataName) ? ['.tbi', '.csi'] : []),
+    ...(spec && !suffix && isGzipName(dataName) ? ['.tbi', '.csi'] : []),
   ].map(s => `${dataName}${s}`)
   return {
     index: [
       ...suffixes.map(s => `${dataName}${s}`),
       ...(stem === dataName ? [] : suffixes.map(s => `${stem}${s}`)),
-      ...(spec ? [] : indexFileSuffixes.map(s => `${dataName}${s}`)),
+      ...(spec
+        ? []
+        : [...indexFileSuffixes, ...extraSuffixes].map(s => `${dataName}${s}`)),
     ],
     companions,
   }
@@ -153,13 +202,17 @@ function selectionNames(dataName: string) {
  *
  * `nameOf` is what pairs: a bare filename, or a path where same-named files in
  * different folders must stay apart. It is compared without regard to case.
+ * `extraIndexSuffixes` are the index suffixes plugins register for formats the
+ * table does not list ({@link isIndexFileName}).
  */
 export function pairSelection<T>(
   files: readonly T[],
   nameOf: (file: T) => string,
+  extraIndexSuffixes: readonly string[] = [],
 ) {
   const lower = (file: T) => nameOf(file).toLowerCase()
-  const isIndex = (file: T) => isIndexFile(fileNameOf(nameOf(file)))
+  const isIndex = (file: T) =>
+    isIndexFileName(fileNameOf(nameOf(file)), extraIndexSuffixes)
   const indexes = files.filter(isIndex)
   const taken = new Set<T>()
   const take = (names: string[]) => {
@@ -172,7 +225,10 @@ export function pairSelection<T>(
     return found
   }
   const data = files.filter(f => !isIndex(f))
-  const named = data.map(f => ({ data: f, names: selectionNames(lower(f)) }))
+  const named = data.map(f => ({
+    data: f,
+    names: selectionNames(lower(f), extraIndexSuffixes),
+  }))
   const claimable = new Set(
     named.flatMap(({ names }) => [...names.index, ...names.companions]),
   )
@@ -190,8 +246,13 @@ export function pairSelection<T>(
  */
 export function pairIndexFiles<T extends { name: string }>(
   files: readonly T[],
+  extraIndexSuffixes: readonly string[] = [],
 ): { data: T; index?: T }[] {
-  const { pairs, orphanIndexes } = pairSelection(files, f => f.name)
+  const { pairs, orphanIndexes } = pairSelection(
+    files,
+    f => f.name,
+    extraIndexSuffixes,
+  )
   return [...pairs, ...orphanIndexes.map(data => ({ data }))]
 }
 

@@ -5,9 +5,15 @@ export {
   fileNameOf,
   formats,
   genbankExtension,
+  isGzipName,
   matchFormat,
+  refNameAliasAdapterTypeOf,
+  searchIndexAdapterTypeOf,
   sequenceFormatOf,
+  stemFor,
+  tableAlsoReads,
   trackTypeForAdapter,
+  withoutGzipSuffix,
 } from './formats.ts'
 export {
   type FeatureEntry,
@@ -21,10 +27,14 @@ export {
   indexCandidateNames,
   indexSpellings,
   indexSuffixOf,
+  indexTypeNamedBy,
+  indexWriterOf,
+  isIndexFileName,
   pairIndexFiles,
   pairSelection,
   resolveIndexType,
   sidecarCandidateNames,
+  sidecarOf,
 } from './indexCandidates.ts'
 export {
   type LooseTrackInput,

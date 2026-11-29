@@ -234,7 +234,9 @@ The rest are optional:
   ever nested inside another), and `alsoReads` is a `RegExp` of file names it
   can read but the extension guess does not hand it. `alsoReads` is a form hint
   only — it does not enter `Core-guessAdapterForLocation`, so nothing changes
-  about what a file resolves to headlessly or from the CLI.
+  about what a file resolves to headlessly or from the CLI. `indexSuffixes`
+  lists the suffixes of index files the adapter reads beside its data file
+  (`['.idx']` for a `<file>.idx`), so a selection of files pairs the two.
 - **`adapterCapabilities`** is a string list other code tests for, e.g.
   `'exportData'` (the VCF adapters) or `'hasResolution'` (bigWig).
 - **`locationKey`** names the config slot holding the primary file location, so
