@@ -4,11 +4,9 @@ import { LD_NOT_COMPUTED } from '@jbrowse/ld-core'
 import { makeRampFillStyleLut } from '@jbrowse/render-core/canvas2dUtils'
 import { COLOR_RAMP_LUT_ENTRIES } from '@jbrowse/render-core/colorRampLut'
 
-import { createTestEnvironment } from './testEnv.ts'
+import { createLoadedDisplay } from './testEnv.ts'
 
 import type { LDDataResult } from '../RenderLDDataRPC/types.ts'
-
-const { createDisplay } = createTestEnvironment()
 
 const CUTS = ['0.2', '0.4', '0.6', '0.8']
 const LOCUSZOOM = ['#357ebd', '#46b8da', '#5cb85c', '#eea236', '#d43f3a']
@@ -31,10 +29,10 @@ function loaded(ldValues: Float32Array): LDDataResult {
 }
 
 function binned(scale: Record<string, unknown>, legend = {}) {
-  const { display } = createDisplay()
-  display.applyPlot({ encoding: { color: { field: 'r2', scale, legend } } })
-  display.setRpcData(loaded(Float32Array.from([...VALUES, LD_NOT_COMPUTED])))
-  return display
+  return createLoadedDisplay({
+    config: { encoding: { color: { field: 'r2', scale, legend } } },
+    region: loaded(Float32Array.from([...VALUES, LD_NOT_COMPUTED])),
+  }).display
 }
 
 function entry(ramp: Uint8Array, i: number) {

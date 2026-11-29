@@ -3,61 +3,19 @@ import { LD_NOT_COMPUTED } from '@jbrowse/ld-core'
 import { applyPatch, getSnapshot } from '@jbrowse/mobx-state-tree'
 
 import { bandCellCount, bandPairIndex } from '../RenderLDDataRPC/ldBand.ts'
-import { createTestEnvironment } from './testEnv.ts'
+import { createLoadedDisplay, createTestEnvironment } from './testEnv.ts'
 
 import type { LDDataResult } from '../RenderLDDataRPC/types.ts'
 
-// A worker result for n evenly spaced SNPs, laid out the way the worker does:
-// uniform columns of `uniformW` in the un-rotated frame, with the boundaries
-// array the renderers and the hit test walk.
-function ldData(
-  n: number,
-  widthBp: number,
-  overrides?: Partial<LDDataResult>,
-): LDDataResult {
-  const uniformW = widthBp / (n * Math.SQRT2)
-  const snps = Array.from({ length: n }, (_, i) => ({
-    id: `rs${i}`,
-    refName: 'ctgA',
-    start: i * 1000,
-    end: i * 1000 + 1,
-  }))
-  return {
-    snps,
-    ldValues: Float32Array.from(
-      { length: (n * (n - 1)) / 2 },
-      (_, i) => i / 10,
-    ),
-    boundaries: Float32Array.from({ length: n + 1 }, (_, i) => i * uniformW),
-    band: 1_000_000,
-    uniformW,
-    originBp: 0,
-    appliedLayout: 'columns',
-    appliedField: 'r2',
-    hasR2: true,
-    hasDprime: true,
-    ...overrides,
-  }
-}
-
-// `zoomedOut` shrinks the region to less than the viewport, which centers it and
-// leaves a gap to its left, the only state the view scrolls left of the start
 function loadedDisplay({
   zoomedOut = false,
   n = 4,
   data = {},
 }: { zoomedOut?: boolean; n?: number; data?: Partial<LDDataResult> } = {}) {
-  const { display, view } = createTestEnvironment().createDisplay()
-  view.zoomTo(zoomedOut ? view.maxBpPerPx : 10)
-  view.scrollTo(zoomedOut ? view.minOffset : 0)
-  const width = view.dynamicBlocks.totalWidthPxWithoutBorders
-  display.setRpcData(
-    ldData(n, width * view.bpPerPx, {
-      originBp: view.dynamicBlocks.contentBlocks[0]?.start ?? 0,
-      ...data,
-    }),
-  )
-  return { display, view, width }
+  return createLoadedDisplay({
+    region: { count: n, ...data },
+    view: { zoomedOut },
+  })
 }
 
 // The worker drops back to uniform cells when the viewport holds more than one

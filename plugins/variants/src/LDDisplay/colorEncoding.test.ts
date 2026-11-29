@@ -4,7 +4,7 @@ import { continuousColorScale } from '@jbrowse/core/util/markEncoding'
 import { autorun, getDependencyTree } from 'mobx'
 
 import { LD_FIELD_PRESETS } from './ldColorConfigSchema.ts'
-import { createTestEnvironment } from './testEnv.ts'
+import { createLoadedDisplay, createTestEnvironment } from './testEnv.ts'
 
 import type { LDMetric } from '../RenderLDDataRPC/ldTypes.ts'
 import type { LDDataResult } from '../RenderLDDataRPC/types.ts'
@@ -88,9 +88,10 @@ test('the encoding is the one object every surface reads', () => {
 // The worker serves r² from a file with no D' column, and a triangle stays on
 // screen through a metric switch's refetch: both keep the hue of what they are.
 test('the served metric picks the preset, whatever the config asks for', () => {
-  const { display } = createDisplay()
-  setConf(display, ['encoding', 'color', 'field'], 'dprime')
-  display.setRpcData(served('r2'))
+  const { display } = createLoadedDisplay({
+    config: { encoding: { color: { field: 'dprime' } } },
+    region: served('r2'),
+  })
   expect(display.colorField).toBe('dprime')
   expect(display.rpcProps().field).toBe('dprime')
   expect(display.colorScheme).toBe('reds')
@@ -126,8 +127,7 @@ test("picking the field's own scheme leaves it following the field", () => {
 })
 
 test("on a file serving only D', picking reds paints reds", () => {
-  const { display } = createDisplay()
-  display.setRpcData(served('dprime'))
+  const { display } = createLoadedDisplay({ region: served('dprime') })
   display.setColorScheme('reds')
   expect(display.colorScheme).toBe('reds')
   display.setColorScheme('blues')

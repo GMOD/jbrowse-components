@@ -1,45 +1,12 @@
-import { createTestEnvironment } from './testEnv.ts'
-
-import type { LDDataResult } from '../RenderLDDataRPC/types.ts'
-
-// n SNPs evenly spread over the fetched span, laid out as the worker does:
-// uniformW is the cell span in the un-rotated frame (bp units), so a column's
-// own apex sits at (i + 0.5) * uniformW * SQRT2 * viewScale canvas pixels
-// right of the origin.
-function ldData(n: number, widthBp: number, originBp: number): LDDataResult {
-  return {
-    snps: Array.from({ length: n }, (_, i) => ({
-      id: `rs${i}`,
-      refName: 'ctgA',
-      start: i * 1000,
-      end: i * 1000 + 1,
-    })),
-    ldValues: new Float32Array((n * (n - 1)) / 2),
-    boundaries: new Float32Array(n + 1),
-    band: 1_000_000,
-    uniformW: widthBp / (n * Math.SQRT2),
-    originBp,
-    appliedLayout: 'columns',
-    appliedField: 'r2',
-    hasR2: true,
-    hasDprime: true,
-  }
-}
+import { createLoadedDisplay, ldData } from './testEnv.ts'
 
 // A display holding a 4-SNP result fetched for the current viewport, i.e. what
 // the model looks like the instant after a commit.
 function loadedDisplay({ zoomedOut = false } = {}) {
-  const { createDisplay } = createTestEnvironment()
-  const { display, view } = createDisplay()
-  // zoomed out the 10Mbp region is narrower than the 800px viewport, so it sits
-  // centered with empty viewport on both sides, and a zoom changes how much
-  // content the viewport holds
-  view.zoomTo(zoomedOut ? view.maxBpPerPx : 10)
-  view.scrollTo(zoomedOut ? view.minOffset : 0)
-  const width = view.dynamicBlocks.totalWidthPxWithoutBorders
-  const block = view.dynamicBlocks.contentBlocks[0]!
-  display.setRpcData(ldData(4, width * view.bpPerPx, block.start))
-  return { display, view, width }
+  return createLoadedDisplay({
+    region: { count: 4 },
+    view: { zoomedOut },
+  })
 }
 
 test('column centers land on the triangle apexes the shader draws', () => {
@@ -108,7 +75,6 @@ test('a SNP off the displayed regions is dropped, not pinned to the left edge', 
   const data = ldData(
     4,
     view.dynamicBlocks.totalWidthPxWithoutBorders * view.bpPerPx,
-    0,
   )
   display.setRpcData({
     ...data,
