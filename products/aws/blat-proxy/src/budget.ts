@@ -199,7 +199,7 @@ async function reserveSharedKey({
       denial = {
         reason:
           `The shared BLAT budget for ${day} (${dailyMax} queries) is spent. ` +
-          'Supply your own UCSC apiKey to query without it.',
+          'A site can deploy this proxy with its own UCSC apiKey.',
         retryAfterSeconds: Math.ceil((nextUtcMidnightMs(nowMs) - nowMs) / 1000),
       }
     }
