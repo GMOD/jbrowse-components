@@ -3,6 +3,7 @@ import { SimpleFeature, assembleLocStringRaw } from '@jbrowse/core/util'
 import {
   breakpointSplitViewId,
   hasBreakpointSplitView,
+  junctionEnds,
   launchBreakpointSplitView,
   pairedEndsLocString,
 } from '@jbrowse/sv-core'
@@ -60,8 +61,10 @@ const FeatureMenu = observer(function FeatureMenu({
               trackIds,
             }),
         },
-        // a host may ship the sheet without breakpoint-split-view
-        ...(hasBreakpointSplitView(session)
+        // a host may ship the sheet without breakpoint-split-view, and a row
+        // naming no other end has nothing to open in it
+        ...(hasBreakpointSplitView(session) &&
+        junctionEnds(new SimpleFeature(feature))
           ? [
               {
                 label: 'Open in breakpoint split view',

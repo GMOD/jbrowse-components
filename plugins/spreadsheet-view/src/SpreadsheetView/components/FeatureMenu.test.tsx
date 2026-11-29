@@ -1,0 +1,49 @@
+import '@testing-library/jest-dom'
+
+import { render, screen } from '@testing-library/react'
+import { userEvent } from '@testing-library/user-event'
+
+import FeatureMenu from './FeatureMenu.tsx'
+
+import type { SimpleFeatureSerialized } from '@jbrowse/core/util'
+import type { BreakpointSplitViewHost } from '@jbrowse/sv-core'
+
+jest.mock('@jbrowse/sv-core', () => ({
+  ...jest.requireActual('@jbrowse/sv-core'),
+  hasBreakpointSplitView: () => true,
+}))
+
+async function menuLabels(feature: SimpleFeatureSerialized) {
+  const user = userEvent.setup()
+  render(
+    <FeatureMenu
+      spreadsheetViewId="sheet"
+      assemblyName="hg38"
+      session={{} as BreakpointSplitViewHost}
+      feature={feature}
+      trackIds={[]}
+      svEventFor={() => undefined}
+    />,
+  )
+  await user.click(screen.getByRole('button'))
+  await screen.findByText('Open in linear genome view')
+  return screen.getAllByRole('menuitem').map(m => m.textContent)
+}
+
+test('a breakend row offers the breakpoint split view', async () => {
+  expect(
+    await menuLabels({
+      uniqueId: 'a',
+      refName: 'chr1',
+      start: 100,
+      end: 101,
+      ALT: ['C]chr5:900]'],
+    }),
+  ).toContain('Open in breakpoint split view')
+})
+
+test('a plain interval row does not offer the breakpoint split view', async () => {
+  expect(
+    await menuLabels({ uniqueId: 'b', refName: 'chr1', start: 5, end: 9 }),
+  ).toEqual(['Open in linear genome view'])
+})
