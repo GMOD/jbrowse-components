@@ -776,7 +776,8 @@ panel receives
 [`FeaturePanelProps`](/docs/developer_guides/extension_points#core-extrafeaturepanel),
 which has no `session` and adds `unformatted` and `depth`; derive the session
 with `getSession(model)`. A v4 bundle that still returns the descriptor makes
-React throw "Element type is invalid" in the feature widget or the About dialog.
+React throw error #130 ("Element type is invalid") in the feature widget or the
+About dialog.
 
 These v4 points no longer fire, so a callback registered on one is never called
 and nothing reports it:

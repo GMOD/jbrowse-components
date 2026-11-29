@@ -28,21 +28,26 @@ For a custom track/display, scaffold from a template and then follow
 [](/docs/developer_guides/plotting_features). Every code block in that guide is
 generated from the complete plugin in `example-plugins/score-example/`.
 
-The templates pin `@jbrowse/core` 4.x, which has no `@jbrowse/display-kit` or
-`@jbrowse/render-core`, so the imports in that guide do not resolve in a
-template as cloned. Until 5.0.0 ships, a v5 display plugin installs
-`@jbrowse/core`, `@jbrowse/display-kit` and `@jbrowse/render-core` from npm's
-`next` tag, and `@jbrowse/mobx-state-tree` at the range that `@jbrowse/core`
-release depends on:
+The templates pin `@jbrowse/core` 4.x, whose re-export list names neither
+`@jbrowse/display-kit` nor `@jbrowse/render-core`, so the imports in that guide
+do not resolve in a template as cloned. Until 5.0.0 ships, a v5 display plugin
+installs the three packages, and `@jbrowse/plugin-linear-genome-view` for its
+types, from npm's `next` tag (their `latest` is not v5):
 
 ```bash
-pnpm add -D @jbrowse/core@next @jbrowse/display-kit@next @jbrowse/render-core@next
+pnpm add -D @jbrowse/core@next @jbrowse/display-kit@next @jbrowse/render-core@next @jbrowse/plugin-linear-genome-view@next
 ```
+
+Then set `mobx`, `mobx-react` and `@jbrowse/mobx-state-tree` to the ranges
+`npm view @jbrowse/core@next dependencies` prints. A plugin that keeps the
+template's older ranges gets a second copy of each, and its typecheck fails with
+errors that name neither package.
 
 ## What's in a plugin
 
-A plugin is a class extending `Plugin`. `name` is the only required member; the
-rest you implement as needed:
+A plugin is a class extending `Plugin`. `name` is the only required member, and
+JBrowse loads one plugin per name, so rename the template's `TemplatePlugin`.
+The rest you implement as needed:
 
 - **`install()`** — registers pluggable elements against the `pluginManager`.
 - **`configure()`** — runs afterwards, typically to set up mobx autoruns over

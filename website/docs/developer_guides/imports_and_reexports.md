@@ -89,14 +89,13 @@ helpers): `import` it normally and your bundler includes it in your plugin's
 output. These libraries tolerate more than one copy, so they are not shared.
 
 A `@jbrowse` subpath the exports map does not publish is not importable at all,
-so a plugin bundles no part of a served package. Every JBrowse product serves
-the same four packages, so a host lacks a module or a name only when it is a
-different release from the `@jbrowse/core` the plugin was built against: an
-older one that predates the name, or a newer one that removed it. A bundle that
-reads a module the host does not serve throws when it is evaluated, naming the
-module, so the failure is one notification rather than an
-`undefined is not a function` somewhere later. A missing name inside a served
-module is covered under
+so a plugin bundles no served module. Every JBrowse product serves the same four
+packages, so a host lacks a module or a name only when it is a different release
+from the `@jbrowse/core` the plugin was built against: an older one that
+predates the name, or a newer one that removed it. A bundle that reads a module
+the host does not serve throws when it is evaluated, naming the module, so the
+failure is one notification rather than an `undefined is not a function`
+somewhere later. A missing name inside a served module is covered under
 [Checking imports against the host](#checking-imports-against-the-host).
 
 ## Standalone helper packages
@@ -161,10 +160,11 @@ plugin. The templates pin `@jbrowse/core` 4.x, whose list names neither
 `@jbrowse/display-kit` nor `@jbrowse/render-core`. With the three packages
 installed from the `next` tag, as
 [](/docs/developer_guides/simple_plugin#official-templates) describes, the list
-names every subpath of the four served packages, and every import above resolves
-to the host's copy at runtime. A plugin rebuilt against a newer `@jbrowse/core`
-externalizes whatever that version's list names, and needs a host at least that
-new.
+names every subpath the four served packages publish except core's
+`ReExports/*`, render-core's `shaders/*` and display-kit's `conformance/*`, and
+every import above resolves to the host's copy at runtime. A plugin rebuilt
+against a newer `@jbrowse/core` externalizes whatever that version's list names,
+and needs a host at least that new.
 
 ### Checking imports against the host
 
@@ -240,8 +240,8 @@ else throws:
 ```text
 No jbrequire re-export defined for 'd3-scale'. The host serves what
 @jbrowse/core/ReExports/list names: the framework singletons, Material UI, and
-every subpath @jbrowse/core, @jbrowse/display-kit, @jbrowse/display-ui and
-@jbrowse/render-core publish. Anything else, bundle into the plugin.
+subpaths of @jbrowse/core, @jbrowse/display-kit, @jbrowse/display-ui and
+@jbrowse/render-core. Anything else, bundle into the plugin.
 ```
 
 With no bundler, a non-re-exported dependency has to be loaded another way:
@@ -263,8 +263,9 @@ code beside the host's. A plugin built against a list older than the generated
 one, which named 25 of core's subpaths, can do this. One published plugin
 bundled 84 files of core that way, including the blob map JBrowse uses to send a
 locally opened file to the worker and a React context the host's provider never
-reaches. From v5, every published subpath is served, so a plugin built against a
-v5 `@jbrowse/core` cannot, and rebuilding an older one against it fixes it. The
+reaches. From v5, every published subpath a plugin's code imports is served (the
+exceptions are build, shader and test modules), so a plugin built against a v5
+`@jbrowse/core` cannot, and rebuilding an older one against it fixes it. The
 templates' pinned 4.x core still has the older list.
 
 ## See also

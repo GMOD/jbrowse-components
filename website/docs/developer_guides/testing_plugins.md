@@ -14,8 +14,9 @@ the plugin is developed:
   `pnpm test` runs the jsdom tests under `test/`, such as `HelloView.test.tsx`,
   which renders the example view with `@testing-library/react`. `pnpm test:e2e`
   builds the bundle and loads it in Puppeteer against a nightly JBrowse, which
-  `jbrowse create` downloads on the first run. The adapter and component
-  patterns below apply, with vitest in place of Jest.
+  `jbrowse create` downloads on the first run. The adapter tests below apply
+  with vitest in place of Jest; render a component directly, as
+  `HelloView.test.tsx` does.
 - **A plugin developed in the jbrowse-components repository** runs Jest. The
   session and component examples use `@jbrowse/web/testUtils`, which is part of
   that repository's private `@jbrowse/web` package and is not published to npm.
