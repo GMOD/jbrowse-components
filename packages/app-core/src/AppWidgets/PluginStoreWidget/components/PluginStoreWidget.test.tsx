@@ -289,6 +289,40 @@ test('a kept plugin that loaded is one row, not two', async () => {
   localStorage.clear()
 })
 
+test('a kept plugin an older session still lists reads as kept, in one row', async () => {
+  localStorage.clear()
+  const definition = {
+    name: 'MsaView',
+    url: 'https://example.com/msaview.umd.js',
+  }
+  class MsaViewPlugin extends Plugin {
+    name = 'MsaView'
+    version = '1.0.0'
+  }
+  const session = createTestSession({
+    sessionSnapshot: { sessionPlugins: [definition] },
+    runtimePlugins: [{ plugin: new MsaViewPlugin(), definition }],
+  })
+  const model = session.addWidget(
+    'PluginStoreWidget',
+    'pluginStoreWidget',
+  ) as PluginStoreModel
+  // @ts-expect-error
+  getRoot(session).setReloadPluginManagerCallback(() => {})
+  session.addPermanentPlugin(definition)
+
+  const { findByTestId, queryByRole } = render(
+    <ThemeProvider theme={createJBrowseTheme()}>
+      <DialogQueue session={session} />
+      <PluginStoreWidget model={model} />
+    </ThemeProvider>,
+  )
+  const pin = await findByTestId('keepPlugin-MsaView')
+  expect(pin.getAttribute('aria-pressed')).toBe('true')
+  expect(queryByRole('switch')).toBeNull()
+  localStorage.clear()
+})
+
 test('plugin store admin - adds a custom plugin correctly', async () => {
   const { user, session, model, reloadPluginManagerMock } = setup({}, true)
   const { findByText, findByLabelText } = render(

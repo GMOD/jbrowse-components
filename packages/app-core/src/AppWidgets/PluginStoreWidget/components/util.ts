@@ -62,28 +62,19 @@ function pluginHome(
   loaded: PluginDefinition | undefined,
   session: AbstractSessionModel,
 ): PluginHome | undefined {
-  if (loaded === undefined) {
-    return session.adminMode ? 'config' : undefined
-  }
-  if (
-    isSessionWithSessionPlugins(session) &&
-    session.sessionPlugins.some(p => holdsPlugin(p, loaded))
-  ) {
-    return 'session'
-  }
-  if (
-    isEditableJBrowseConfig(session.jbrowse) &&
-    session.jbrowse.plugins.some(p => holdsPlugin(p, loaded))
-  ) {
-    return session.adminMode ? 'config' : undefined
-  }
-  if (
-    isSessionWithPermanentPlugins(session) &&
-    session.permanentPlugins.some(p => holdsPlugin(p, loaded))
-  ) {
-    return 'permanent'
-  }
-  return session.adminMode ? 'config' : undefined
+  const adminHome = session.adminMode ? 'config' : undefined
+  return loaded === undefined
+    ? adminHome
+    : isEditableJBrowseConfig(session.jbrowse) &&
+        session.jbrowse.plugins.some(p => holdsPlugin(p, loaded))
+      ? adminHome
+      : isSessionWithPermanentPlugins(session) &&
+          session.permanentPlugins.some(p => holdsPlugin(p, loaded))
+        ? 'permanent'
+        : isSessionWithSessionPlugins(session) &&
+            session.sessionPlugins.some(p => holdsPlugin(p, loaded))
+          ? 'session'
+          : adminHome
 }
 
 /**

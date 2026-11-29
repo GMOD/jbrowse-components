@@ -1,5 +1,6 @@
 import Plugin from '@jbrowse/core/Plugin'
 import { getEnv } from '@jbrowse/core/util'
+import { getRoot } from '@jbrowse/mobx-state-tree'
 import { createTestSession } from '@jbrowse/web/testUtils'
 
 import { installedPluginInfo } from './util.ts'
@@ -106,4 +107,28 @@ test('a global plugin has no home, so nothing offers to remove it', () => {
   expect(info.home).toBeUndefined()
   expect(info.definition).toEqual(definition)
   expect(info.installedVersion).toBe('1.0.0')
+})
+
+test('a kept plugin an older session still lists is at home in the permanent list', () => {
+  localStorage.clear()
+  const definition = { name: 'Foo', url: fooUrl('1.0.0') }
+  const { session, plugin } = sessionWithSessionPlugin(definition)
+  // @ts-expect-error
+  getRoot(session).setReloadPluginManagerCallback(() => {})
+  session.addPermanentPlugin(definition)
+
+  expect(installedPluginInfo(plugin, session, undefined).home).toBe('permanent')
+  localStorage.clear()
+})
+
+test("a config's plugin that a non-admin's session also lists has no home this user can edit", () => {
+  const definition = { name: 'Foo', url: fooUrl('1.0.0') }
+  const plugin = new FooRuntimePlugin()
+  const session = createTestSession({
+    jbrowseConfig: { plugins: [definition] },
+    sessionSnapshot: { sessionPlugins: [definition] },
+    runtimePlugins: [{ plugin, definition }],
+  })
+
+  expect(installedPluginInfo(plugin, session, undefined).home).toBeUndefined()
 })
