@@ -75,3 +75,30 @@ test('identity from the mashmap file reaches the feature', async () => {
   expect(feats[0]!.get('identity')).toBeCloseTo(0.9875)
   expect(feats[0]!.get('mappingQual')).toBeUndefined()
 })
+
+// MashMap 1/2 state no block length, so the mean weighs each mapping by its
+// aligned span rather than counting a 5 kb and a 5 Mb mapping alike, and the
+// feature states no block length or match count the file never gave
+test('a legacy mapping weighs the mean identity by its span', async () => {
+  const path = join(mkdtempSync(join(tmpdir(), 'mashmap-')), 'aln.out')
+  writeFileSync(
+    path,
+    'q1 9000000 0 5000 + t1 9000000 0 5000 99\nq1 9000000 10000 5010000 + t1 9000000 10000 5010000 90\n',
+  )
+  const adapter = new Adapter(
+    configSchema.create({
+      outLocation: { localPath: path, locationType: 'LocalPathLocation' },
+      assemblyNames: ['q', 't'],
+    }),
+  )
+  const [short] = await firstValueFrom(
+    adapter
+      .getFeatures({ refName: 't1', start: 0, end: 5000, assemblyName: 't' })
+      .pipe(toArray()),
+  )
+  expect(short!.get('meanIdentity')).toBeCloseTo(
+    (0.99 * 5000 + 0.9 * 5_000_000) / 5_005_000,
+  )
+  expect(short!.get('blockLen')).toBeUndefined()
+  expect(short!.get('numMatches')).toBeUndefined()
+})

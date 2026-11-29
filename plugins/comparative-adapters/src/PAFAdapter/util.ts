@@ -89,7 +89,9 @@ export function getWeightedMeans(records: PAFRecord[]) {
       idSum: 0,
       weightSum: 0,
     }))
-    const len = record.extra.blockLen ?? 1
+    const len =
+      record.extra.blockLen ??
+      Math.max(record.qend - record.qstart, record.tend - record.tstart)
     sum.idSum += pafIdentity(record.extra) * len
     sum.weightSum += len
     sums.push(sum)
@@ -209,7 +211,7 @@ export function makeSyntenyFeature({
   flip: boolean
   mate: { refName: string; start: number; end: number; assemblyName: string }
 }) {
-  const { numMatches = 0, blockLen = 1, cg, cs } = extra
+  const { numMatches, blockLen, cg, cs } = extra
   const { CIGAR, cs: orientedCs } = orientAlignment({ cg, cs, flip, strand })
   // The perspective is part of the identity, not just the row: a self-alignment
   // serves one row from both of its ends against one assembly name, and those
