@@ -217,10 +217,14 @@ export default class HicAdapter extends BaseFeatureDataAdapter<HicAdapterConfig>
       )
     }
 
+    const fileChromosomes = new Set(metadata.chromosomes.map(c => c.name))
+    const inFile = regions.map(r => fileChromosomes.has(r.refName))
     const pairIndices: [number, number][] = []
     for (let i = 0; i < regions.length; i++) {
       for (let j = i; j < regions.length; j++) {
-        pairIndices.push([i, j])
+        if (inFile[i] && inFile[j]) {
+          pairIndices.push([i, j])
+        }
       }
     }
     const mine = { hic: this.hic, chromosomes: metadata.chromosomes }

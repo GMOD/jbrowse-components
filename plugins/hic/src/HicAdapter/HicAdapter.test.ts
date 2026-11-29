@@ -288,6 +288,33 @@ test('the block between two regions asks for both orientations, a region with it
   )
 })
 
+test('a region on a chromosome the file lacks is in no pair the parser is asked for', async () => {
+  const asked: string[] = []
+  const adapter = makeAdapter({
+    getMetaData: () => Promise.resolve(metadata),
+    getNormalizationOptions: () => Promise.resolve(['NONE']),
+    getContactRecords: (_norm, ref, ref2) => {
+      asked.push(`${ref.chr} ${ref2.chr}`)
+      return Promise.resolve(oneContact(0, 0, 5))
+    },
+  })
+  const { pairs } = await adapter.getMultiRegionContactRecords(
+    ['1', 'chrEBV', '2'].map(refName => ({
+      assemblyName: 'test',
+      refName,
+      start: 0,
+      end: 1000000,
+    })),
+    { resolution: 100000, normalization: 'NONE' },
+  )
+  expect(asked.sort()).toEqual(['1 1', '1 2', '2 2'])
+  expect(pairs.map(p => [p.region1Idx, p.region2Idx])).toEqual([
+    [0, 0],
+    [0, 2],
+    [2, 2],
+  ])
+})
+
 // Normalization vectors are stored per (type, chr, unit, binsize), so a pair
 // that carries no contacts at this binsize routinely also carries no vector and
 // reports NONE. It has no data on screen to describe, so it must not be what the
