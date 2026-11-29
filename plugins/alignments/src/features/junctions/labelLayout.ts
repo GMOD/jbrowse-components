@@ -222,17 +222,12 @@ export function layOutJunctionCounts(
     }
     runs.push(run)
   }
-  const placed = new Map(
-    runs.flatMap(run =>
-      run.labels.map(
-        (label, i) =>
-          [
-            label.anchor,
-            { x: run.xs[i]!, moved: run.labels.length > 1 },
-          ] as const,
-      ),
-    ),
-  )
+  const placed = new Map<JunctionCountAnchor, { x: number; moved: boolean }>()
+  for (const run of runs) {
+    run.labels.forEach((label, i) => {
+      placed.set(label.anchor, { x: run.xs[i]!, moved: run.labels.length > 1 })
+    })
+  }
   return anchors.flatMap(anchor => {
     const spot = placed.get(anchor)
     const { key, y, count, color } = anchor
