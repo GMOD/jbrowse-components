@@ -6,6 +6,8 @@ import {
 } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
 
+import { syntenyFetchesLanded } from '../LinearSyntenyDisplay/testUtils.ts'
+
 import type { LinearSyntenyViewModel } from './model.ts'
 import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
 
@@ -98,6 +100,7 @@ async function openIn(spec: Record<string, unknown>) {
   )
   // levels are reconciled from the view pairs; give the launch pass its microtasks
   await when(() => view.levels.length > 0)
+  await syntenyFetchesLanded(view)
   return { session, view }
 }
 
@@ -255,7 +258,7 @@ test('built tracks on the view open on level 0', async () => {
       ],
     },
   })
-  expect(openTrackIds(session.views[0] as LinearSyntenyViewModel)).toEqual([
-    'vol_synteny',
-  ])
+  const view = session.views[0] as LinearSyntenyViewModel
+  await syntenyFetchesLanded(view)
+  expect(openTrackIds(view)).toEqual(['vol_synteny'])
 })

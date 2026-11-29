@@ -9,6 +9,7 @@ import { createTestSession } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
 
 import { emptyOffscreenMates } from '../LinearSyntenyRPC/collectOffscreenMates.ts'
+import { syntenyFetchesLanded } from './testUtils.ts'
 
 import type { LinearSyntenyViewModel } from '../LinearSyntenyView/model.ts'
 import type { LinearSyntenyDisplayModel } from './model.ts'
@@ -65,6 +66,7 @@ async function openSynteny() {
     () => view.views.length > 0 && view.views.every(v => v.initialized),
   )
   await when(() => view.levels[0]?.tracks.length === 1, { timeout: 5000 })
+  await syntenyFetchesLanded(view)
   return {
     view,
     display: view.levels[0]!.tracks[0]!

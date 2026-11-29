@@ -1,6 +1,8 @@
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
 
+import { syntenyFetchesLanded } from '../LinearSyntenyDisplay/testUtils.ts'
+
 import type { LinearSyntenyDisplayModel } from '../LinearSyntenyDisplay/model.ts'
 import type { LinearSyntenyViewModel } from '../LinearSyntenyView/model.ts'
 import type { LinearSyntenyViewHelperModel } from './stateModelFactory.ts'
@@ -71,6 +73,7 @@ async function setup() {
   const level = view.levels[0]!
   await level.launchTrack('pafTrack')
   await when(() => level.linearSyntenyDisplays.length > 0)
+  await syntenyFetchesLanded(view)
   const display = level.linearSyntenyDisplays[0]!
   return { view, level, display }
 }

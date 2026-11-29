@@ -1,7 +1,9 @@
 import { packSyntenyLanes } from '@jbrowse/synteny-core'
+import { when } from 'mobx'
 
 import { emptyOffscreenMates } from '../LinearSyntenyRPC/collectOffscreenMates.ts'
 
+import type { LinearSyntenyViewModel } from '../LinearSyntenyView/model.ts'
 import type { SyntenyFeatureData } from './model.ts'
 import type { PickCanvasLike } from './syntenyPickEngine.ts'
 
@@ -186,4 +188,23 @@ export function packSyntenyFeatureData(
     hasCigar,
     lodTier,
   }
+}
+
+/**
+ * Resolves once the view's launch has added its tracks and every synteny
+ * display has committed its own fetch.
+ *
+ * A suite that opens a real view and ends with that fetch in flight lets the
+ * RPC's lazy `import()` resolve after the test body returns, and jest refuses a
+ * first require made between tests. Await this before injecting data or
+ * returning.
+ */
+export function syntenyFetchesLanded(view: LinearSyntenyViewModel) {
+  return when(
+    () =>
+      view.pendingLaunch === undefined &&
+      view.levels.every(level =>
+        level.linearSyntenyDisplays.every(display => display.dataCurrent),
+      ),
+  )
 }
