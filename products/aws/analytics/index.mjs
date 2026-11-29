@@ -2,7 +2,7 @@ import { DynamoDBClient } from '@aws-sdk/client-dynamodb'
 import { FirehoseClient, PutRecordCommand } from '@aws-sdk/client-firehose'
 import { DynamoDBDocumentClient, PutCommand } from '@aws-sdk/lib-dynamodb'
 
-import { buildStats, response } from './stats.mjs'
+import { buildStats, errorResponse, pingResponse } from './stats.mjs'
 
 // Two attempts of at most 1s connect plus 2s response stay well inside the
 // Lambda's 10s timeout
@@ -23,7 +23,7 @@ const writeDynamo = process.env.WRITE_DYNAMO === 'true'
 
 export async function handler(event) {
   if (event.httpMethod !== 'GET') {
-    return response(`Unsupported method "${event.httpMethod}"`)
+    return errorResponse(`Unsupported method "${event.httpMethod}"`)
   }
   const { product, stats } = buildStats(event)
 
@@ -48,6 +48,6 @@ export async function handler(event) {
     console.error(failure.reason)
   }
   return failures.length === writes.length
-    ? response(failures[0].reason.message)
-    : response()
+    ? errorResponse(failures[0].reason.message)
+    : pingResponse(product)
 }

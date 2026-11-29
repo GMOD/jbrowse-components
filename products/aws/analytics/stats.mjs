@@ -1,17 +1,25 @@
-export function response(error) {
-  return error
+const cors = { 'Access-Control-Allow-Origin': '*' }
+
+// JBrowse 1 pings from an <img>, which wants an image back
+const pixelGif = 'R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=='
+
+export function errorResponse(message) {
+  return {
+    statusCode: '400',
+    body: message,
+    headers: { 'Content-Type': 'application/json', ...cors },
+  }
+}
+
+export function pingResponse(product) {
+  return product === 'jb1'
     ? {
-        statusCode: '400',
-        body: error,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-        },
+        statusCode: '200',
+        body: pixelGif,
+        isBase64Encoded: true,
+        headers: { 'Content-Type': 'image/gif', ...cors },
       }
-    : {
-        statusCode: '204',
-        headers: { 'Access-Control-Allow-Origin': '*' },
-      }
+    : { statusCode: '204', headers: cors }
 }
 
 function lowerCased(headers) {
