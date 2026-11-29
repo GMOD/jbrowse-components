@@ -11,27 +11,29 @@ import { observer } from 'mobx-react'
 
 const brca1 = 'chr17:43,044,295..43,125,364'
 
-const loads = {
-  name: 'hg38 (2bit), which loads',
-  assembly: {
-    name: 'hg38',
-    uri: 'https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit',
+const hostedHg38 = {
+  name: 'hg38',
+  uri: 'https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz',
+  refNameAliases: {
+    uri: 'https://jbrowse.org/genomes/GRCh38/hg38_aliases.txt',
   },
+}
+
+const loads = {
+  name: 'hg38 (bgzip FASTA), which loads',
+  assembly: hostedHg38,
   loc: brca1,
 }
 
 const scenarios = [
   loads,
   {
-    name: 'GRCh38 (bgzip FASTA), four files to fetch first',
+    name: 'hg38 (2bit from UCSC)',
     assembly: {
-      name: 'GRCh38',
-      uri: 'https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz',
-      refNameAliases: {
-        uri: 'https://jbrowse.org/genomes/GRCh38/hg38_aliases.txt',
-      },
+      name: 'hg38',
+      uri: 'https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit',
     },
-    loc: 'chr17:1..2,000,000',
+    loc: brca1,
   },
   {
     name: 'a sequence file behind a 404',
@@ -43,10 +45,7 @@ const scenarios = [
   },
   {
     name: 'a view with no location yet',
-    assembly: {
-      name: 'hg38',
-      uri: 'https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit',
-    },
+    assembly: hostedHg38,
     loc: undefined,
   },
   {
