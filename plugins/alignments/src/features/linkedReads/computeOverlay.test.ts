@@ -1755,12 +1755,12 @@ describe('joins between two sub-rows of a stacked chain', () => {
       chained,
     )
 
-  it('turns at its first foot and runs along the row its read leaves empty', () => {
+  it('turns up at a lower first foot and runs along the upper row', () => {
     const [arc] = arcsOf(foldback([1, 0]))
     expect(arc!.d).toBe('M 2000 17 C 2000 5 2000 5 1900 5')
   })
 
-  it('runs along its first foot row where that row is empty between its feet', () => {
+  it('runs along the upper row from an upper first foot and turns down at the lower one', () => {
     const arcs = arcsOf(
       chainOf([
         { start: 1000, end: 2000, flags: 0, strand: 1, clip: 0, row: 0 },
@@ -1840,7 +1840,7 @@ describe('joins between two sub-rows of a stacked chain', () => {
     )
   })
 
-  it('joins mates on two sub-rows with an elbow', () => {
+  it('joins mates on two sub-rows with an elbow along the upper row', () => {
     const R1 = SAM_FLAG_PAIRED | SAM_FLAG_FIRST_IN_PAIR
     const R2 = SAM_FLAG_PAIRED | SAM_FLAG_SECOND_IN_PAIR
     const map = chainOf(
@@ -1853,7 +1853,7 @@ describe('joins between two sub-rows of a stacked chain', () => {
     )
     expect(linesOf(map).size).toBe(0)
     const [arc] = arcsOf(map)
-    expect(arc!.d).toBe('M 1150 17 C 1400 17 1400 17 1400 5')
+    expect(arc!.d).toBe('M 1150 17 C 1150 5 1150 5 1400 5')
   })
 
   it('still dips on one row', () => {

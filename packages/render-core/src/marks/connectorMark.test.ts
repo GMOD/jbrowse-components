@@ -1,10 +1,9 @@
 import {
   CONNECTOR_ARROW,
   CONNECTOR_BOW,
+  CONNECTOR_ELBOW,
   CONNECTOR_LEADING_2,
   CONNECTOR_MINUS_2,
-  CONNECTOR_RUN_FIRST,
-  CONNECTOR_RUN_LAST,
   CONNECTOR_STRAIGHT,
 } from '../shaders/connectorMark.consts.generated.ts'
 import * as iface from '../shaders/connectorMark.iface.generated.ts'
@@ -137,19 +136,17 @@ test('a straight connector is its chord', () => {
   expect([p.x1, p.y1, p.x2, p.y2]).toEqual([p.x0, p.y0, p.x3, p.y3])
 })
 
-test('an elbow runs along the first end row, or turns first and runs along the second', () => {
-  const runFirst = cubicOf(
-    channels([{ x: 100, x2: 400, row2: 3, bits: CONNECTOR_RUN_FIRST }]),
-  )
-  expect([runFirst.x1, runFirst.y1, runFirst.x2, runFirst.y2]).toEqual([
-    400, 5, 400, 5,
-  ])
-  const runLast = cubicOf(
-    channels([{ x: 100, x2: 400, row2: 3, bits: CONNECTOR_RUN_LAST }]),
-  )
-  expect([runLast.x1, runLast.y1, runLast.x2, runLast.y2]).toEqual([
-    100, 35, 100, 35,
-  ])
+test('an elbow runs along the upper row and turns down at the lower foot', () => {
+  const pathOf = (row: number, row2: number) =>
+    connectorMark.ink!(
+      channels([{ x: 100, x2: 400, row, row2, bits: CONNECTOR_ELBOW }]),
+      block,
+      frame,
+      params,
+      0,
+    )!.stroke!.d
+  expect(pathOf(0, 3)).toBe('M100 5C400 5 400 5 400 35')
+  expect(pathOf(3, 0)).toBe('M100 35C100 5 100 5 400 5')
 })
 
 test('a far end on no region the table holds draws and answers nothing', () => {

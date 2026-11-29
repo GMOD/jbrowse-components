@@ -63,12 +63,11 @@ between two rows of one stacked molecule is an elbow.
   (`placeChainBlock`), with no blank row under it, so no other molecule
   interleaves between its rows and its connectors stay inside it.
 - **Every join between two rows of a stacked molecule is an elbow**
-  (`CONNECTOR_RUN_FIRST` / `CONNECTOR_RUN_LAST`), split junction or mate link,
-  same strand or not (`joinsSubRows` keeps them out of the straight-line pass).
-  It runs along the first end's row, unless the read has an alignment there
-  between the two feet and none on the second end's row, where it turns first
-  and runs along that one (`stepElbow`). Both corners put the cubic's two
-  control points at the corner; the shader's `placeCubic` mirrors
+  (`CONNECTOR_ELBOW`), split junction or mate link, same strand or not
+  (`joinsSubRows` keeps them out of the straight-line pass). It runs along the
+  upper row and turns down at the lower foot, so the corner follows from the
+  two feet's rows and the one bit says only "elbow". The cubic's two control
+  points sit at the corner; the shader's `placeCubic` mirrors
   `placeConnector`, which Canvas2D, hit testing and the SVG path call.
 - The overlap bar and its two kinds are found per row, and the molecule's hit
   box spans both rows.
@@ -118,4 +117,5 @@ between two rows of one stacked molecule is an elbow.
 | A blank row under each stacked molecule (`b570401e81`) | 57 of 238 rows at the COLO829 fold-back were empty. A cold reader did find pairs easier to tell apart with it, but pileup rows hold reads |
 | Two lanes inside one row | At real row heights each lane is 3 to 5 px, too thin to read an arm or its arrowhead |
 | A staircase down the whole molecule's walk, its direction from the molecule's first junction, worked out per region (`c392589118`) | A distant piece turned the arms over: `+1000-2000, -1200-1900` stacked `[1,0]`, and with a leading `+100-400` the same two arms stacked `[0,1]`. Per region, a piece in two regions sat on row 2 in one and row 0 in the other |
+| Two corners for the elbow, along the first end's row unless the read has an alignment there between the feet and none on the second end's row (`stepElbow`, `CONNECTOR_RUN_FIRST` / `CONNECTOR_RUN_LAST`) | Two shader bits and a row scan per join for no gain: at COLO829 it drew the same elbow as the fixed rule, and at STK11's second junction its run along the first end's row lay 3.2 kb along the reverse arm, where the fixed rule overlaps the read for 212 bp |
 | Rows in genomic order, leftmost start first, each piece on the first row it folds onto nothing in | At the COLO829 fold-back both arms run off the left of the view and their starts are where each read began, so which arm took the top row followed read length and the pile alternated, where the walk keys on the fold junction's two feet, which are the event's |

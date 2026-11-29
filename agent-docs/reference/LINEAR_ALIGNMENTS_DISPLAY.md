@@ -248,11 +248,10 @@ an `onClick` gets nothing, `closeContextMenu` ran first.
   (`chainFlatbush`) spans its top to bottom row.
 - **Every join between a stacked chain's rows is an elbow**, split junction or
   mate link (`joinsSubRows` keeps it out of the straight-line pass;
-  `CONNECTOR_RUN_FIRST` / `CONNECTOR_RUN_LAST` in `connectorMark.slang`, picked
-  by `stepElbow`): it runs along the first end's row unless the read has an
-  alignment there between the feet and none on the second end's row. The
-  shader's `placeCubic` mirrors `placeConnector`, which the Canvas2D, hit test
-  and SVG paths call.
+  `CONNECTOR_ELBOW` in `connectorMark.slang`): it runs along the upper row and
+  turns down at the lower foot, a corner the shader and `placeConnector` derive
+  from the two feet's y. The shader's `placeCubic` mirrors `placeConnector`,
+  which the Canvas2D, hit test and SVG paths call.
 - `placeRect` cannot use a levels / right-edge-only array: features arrive out of
   start order in both layouts.
 - On-screen and SVG export share `drawAlignmentBlocks`, junction arcs and read
