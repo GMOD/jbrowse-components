@@ -98,7 +98,11 @@ export function getWeightedMeans(records: PAFRecord[]) {
   // rather than a second pair of hash lookups.
   const sums: WeightedSum[] = []
   for (const record of records) {
-    const byTarget = getOrCreate(byQuery, record.qname, () => new Map())
+    const byTarget = getOrCreate(
+      byQuery,
+      record.qname,
+      () => new Map<string, WeightedSum>(),
+    )
     const sum = getOrCreate(byTarget, record.tname, () => ({
       idSum: 0,
       weightSum: 0,

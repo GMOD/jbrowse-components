@@ -136,15 +136,6 @@
 5 no-unsafe-argument plugins/circular-view/src/CircularView/model.ts
 3 no-unsafe-return plugins/circular-view/src/CircularView/model.ts
 1 no-unsafe-return plugins/comparative-adapters/src/MCScanBlocksAdapter/configSchema.ts
-1 no-unsafe-call plugins/comparative-adapters/src/MultiGenomeIndexedPAFAdapter/MultiGenomeIndexedPAFAdapter.ts
-1 no-unsafe-member-access plugins/comparative-adapters/src/MultiGenomeIndexedPAFAdapter/MultiGenomeIndexedPAFAdapter.ts
-1 no-unsafe-call plugins/comparative-adapters/src/MultiGenomePAFAdapter/MultiGenomePAFAdapter.ts
-1 no-unsafe-member-access plugins/comparative-adapters/src/MultiGenomePAFAdapter/MultiGenomePAFAdapter.ts
-1 no-unsafe-argument plugins/comparative-adapters/src/PAFAdapter/util.ts
-1 no-unsafe-assignment plugins/comparative-adapters/src/PAFAdapter/util.ts
-2 no-unsafe-member-access plugins/comparative-adapters/src/PAFAdapter/util.ts
-1 no-unsafe-call plugins/comparative-adapters/src/util.ts
-1 no-unsafe-member-access plugins/comparative-adapters/src/util.ts
 2 no-unsafe-argument plugins/config/src/ConfigurationEditorWidget/components/ConfigurationEditor.tsx
 1 no-unsafe-return plugins/config/src/ConfigurationEditorWidget/components/SettingsJsonDialog.tsx
 1 no-unsafe-argument plugins/data-management/src/HierarchicalTrackSelectorWidget/model.ts

@@ -68,7 +68,11 @@ export default class MultiGenomeIndexedPAFAdapter extends ComparativeAdapterBase
       for (const seq of new Set(names.map(n => n.slice(1)))) {
         const contig = panSNContig(seq)
         for (const prefix of panSNPrefixes(seq)) {
-          const byContig = getOrCreate(index, prefix, () => new Map())
+          const byContig = getOrCreate(
+            index,
+            prefix,
+            () => new Map<string, string[]>(),
+          )
           getOrCreate(byContig, contig, () => []).push(seq)
         }
       }

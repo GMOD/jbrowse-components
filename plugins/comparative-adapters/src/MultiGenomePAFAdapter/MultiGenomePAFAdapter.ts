@@ -113,7 +113,11 @@ export default class MultiGenomePAFAdapter extends ComparativeAdapterBase<MultiG
         const contig = panSNContig(side.refName)
         const matePrefixes = panSNPrefixes(side.mateRefName)
         for (const prefix of panSNPrefixes(side.refName)) {
-          const byContig = getOrCreate(index, prefix, () => new Map())
+          const byContig = getOrCreate(
+            index,
+            prefix,
+            () => new Map<string, number[]>(),
+          )
           getOrCreate(byContig, contig, () => []).push(i)
           const mates = getOrCreate(matesByPrefix, prefix, () => new Set())
           for (const matePrefix of matePrefixes) {

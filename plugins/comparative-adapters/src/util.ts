@@ -1,6 +1,7 @@
 import { csToCigar, pafIdentity } from '@jbrowse/cigar-utils'
 import { readConfObject } from '@jbrowse/core/configuration'
 import { createStatusFanOut, fetchAndMaybeUnzipText } from '@jbrowse/core/util'
+import { isRecord } from '@jbrowse/core/util/fieldCensus'
 import { parseLineByLine } from '@jbrowse/core/util/parseLineByLine'
 import { adapterAssemblyNames } from '@jbrowse/core/util/tracks'
 
@@ -41,12 +42,12 @@ export type MultiGenomeAssemblyConfigModel = ConfigModelForSlots<
 
 // JBrowse assembly name -> its PanSN sample prefix in the PAF (identity when
 // unmapped).
-function assemblyNameToPanSN(conf: MultiGenomeAssemblyConfigModel) {
-  const map: Record<string, string> = readConfObject(
-    conf,
-    'assemblyNameToPanSN',
-  )
-  return map
+function panSNPrefixOf(conf: MultiGenomeAssemblyConfigModel) {
+  const map: unknown = readConfObject(conf, 'assemblyNameToPanSN')
+  return (name: string) => {
+    const prefix = isRecord(map) ? map[name] : undefined
+    return typeof prefix === 'string' ? prefix : name
+  }
 }
 
 // Resolve one assembly name to its PanSN sample prefix; undefined passes through
@@ -65,9 +66,7 @@ export function resolvePanSNPrefix(
   conf: MultiGenomeAssemblyConfigModel,
   name: string | undefined,
 ) {
-  return name === undefined
-    ? undefined
-    : (assemblyNameToPanSN(conf)[name] ?? name)
+  return name === undefined ? undefined : panSNPrefixOf(conf)(name)
 }
 
 // Memoized per config node, and safe to be: the map is config-derived, and an
@@ -86,10 +85,10 @@ const asmByPrefixCache = new WeakMap<
 export function assemblyByPanSNPrefix(conf: MultiGenomeAssemblyConfigModel) {
   let out = asmByPrefixCache.get(conf)
   if (out === undefined) {
-    const map = assemblyNameToPanSN(conf)
+    const prefixOf = panSNPrefixOf(conf)
     out = {}
     for (const asm of readConfObject(conf, 'assemblyNames')) {
-      out[map[asm] ?? asm] = asm
+      out[prefixOf(asm)] = asm
     }
     asmByPrefixCache.set(conf, out)
   }
@@ -1101,7 +1100,11 @@ export function markReciprocalDuplicates(sides: AlignedSide[]) {
   // reach for as a separator.
   const byPair = new Map<string, Map<string, number[]>>()
   for (const [i, side] of sides.entries()) {
-    const byMate = getOrCreate(byPair, side.refName, () => new Map())
+    const byMate = getOrCreate(
+      byPair,
+      side.refName,
+      () => new Map<string, number[]>(),
+    )
     getOrCreate(byMate, side.mateRefName, () => []).push(i)
   }
 
