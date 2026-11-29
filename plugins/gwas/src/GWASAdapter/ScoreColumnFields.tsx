@@ -52,7 +52,7 @@ const ScoreColumnFields = observer(function ScoreColumnFields({
       {custom ? (
         <TextField
           label="Score transform expression"
-          helperText="jexl expression of `score`, e.g. jexl:-log10(score)"
+          helperText="jexl expression of `score`, e.g. jexl:-score for a log10(p) column; a raw p-value takes the -log10 preset"
           value={scoreTransform}
           onChange={e => {
             setScoreTransform(e.target.value)

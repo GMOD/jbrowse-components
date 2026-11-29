@@ -66,8 +66,9 @@ const GWASAdapterConfigSchema = ConfigurationSchema(
      * value: `none` (column is already -log10, e.g. Pan-UKBB neglog10_pval_*),
      * `negLog10` (column is a raw p-value), `negLog10FromLn` (column is a
      * natural-log p-value, e.g. Pan-UKBB Hail `ln P`), or a `jexl:...`
-     * expression of `score` for anything else (e.g. `jexl:-log10(score)`) —
-     * arbitrary but slower than the native modes, so opt-in only
+     * expression of `score` for anything else (e.g. `jexl:-score` for a
+     * log10(p) column) — arbitrary but slower than the native modes, so opt-in
+     * only. A raw p-value takes `negLog10`, which keeps a p of 0 finite.
      */
     scoreTransform: {
       type: 'string',

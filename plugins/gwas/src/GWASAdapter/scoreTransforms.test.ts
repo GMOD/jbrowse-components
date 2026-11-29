@@ -30,8 +30,7 @@ test('a jexl expression without a jexl instance falls through, but warns', () =>
   expect(warn).toHaveBeenCalledTimes(1)
 })
 
-// The form the configSchema docs and the ScoreColumnFields helper text both
-// advertise. It threw "Invalid expression token: -log10" on @jbrowse/jexl
+// It threw "Invalid expression token: -log10" on @jbrowse/jexl
 // <3.1.0, which folded a leading minus into the token that followed it, so
 // unary minus only ever worked on a numeric literal.
 test('a jexl expression can negate a function call', () => {
