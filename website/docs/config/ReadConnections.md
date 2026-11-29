@@ -1,15 +1,15 @@
 ---
 id: readconnections
 title: ReadConnections
-description: "The alignments display's readConnections setting: the band of connections between mates and split segments, drawn as arcs or as the read cloud, which plots each pair at its insert size."
+description: "The alignments display's readConnections setting: the band of connections between mates and split segments, drawn as arcs (the track menu's Per-read arcs) or as the read cloud, which plots each pair…"
 sidebar_label: Display setting -> ReadConnections
 ---
 
 Auto-generated from the config schema in the source. See the [config guide](/docs/config_guide) for concepts. Provided by the `alignments` plugin. [View source](https://github.com/GMOD/jbrowse-components/blob/main/plugins/alignments/src/LinearAlignmentsDisplay/readConnectionsConfigSchema.ts).
 
 The alignments display's `readConnections` setting: the band of
-connections between mates and split segments, drawn as arcs or as the read
-cloud, which plots each pair at its insert size. The connectors drawn over
+connections between mates and split segments, drawn as arcs (the track
+menu's Per-read arcs) or as the read cloud, which plots each pair at its insert size. The connectors drawn over
 the pileup's own rows are `pileup.connectors`. Both paint a connection
 its insert size and orientation class, in the colors the reads'
 `encoding.color` declares for that field, and the display's `filter` picks

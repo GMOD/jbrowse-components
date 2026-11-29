@@ -1,14 +1,14 @@
 ---
 id: junctionlabels
 title: JunctionLabels
-description: "The junctions band's labels layer: each junction's supporting-read count, drawn at its arc's apex."
+description: "The junctions band's labels layer, the track menu's Show aggregate arc counts: each junction's supporting-read count, drawn at its arc's apex."
 sidebar_label: Display setting -> JunctionLabels
 ---
 
 Auto-generated from the config schema in the source. See the [config guide](/docs/config_guide) for concepts. Provided by the `alignments` plugin. [View source](https://github.com/GMOD/jbrowse-components/blob/main/plugins/alignments/src/LinearAlignmentsDisplay/junctionLabelsConfigSchema.ts).
 
-The junctions band's `labels` layer: each junction's supporting-read count,
-drawn at its arc's apex.
+The junctions band's `labels` layer, the track menu's Show aggregate arc
+counts: each junction's supporting-read count, drawn at its arc's apex.
 
 ## Example usage
 
