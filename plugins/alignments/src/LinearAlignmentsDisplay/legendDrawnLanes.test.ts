@@ -34,7 +34,6 @@ function readsWithMapq(mapq: number, n = 3): WorkerPileupData {
 function twoLaneDisplay() {
   return createTestAlignmentsDisplay({
     config: {
-      facet: { field: 'strand' },
       encoding: { color: { field: 'mapq' } },
       legend: { show: true },
     },

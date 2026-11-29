@@ -16,7 +16,7 @@ import {
 } from './menus/featureSize.ts'
 import {
   clickMenuItem,
-  createConfiguredDisplay,
+  createTestAlignmentsDisplay,
   menuSubItems,
 } from './testUtils.ts'
 
@@ -25,7 +25,10 @@ import {
 //
 function createDisplay(displayConfig: Record<string, unknown> = {}) {
   console.warn = jest.fn()
-  const { display } = createConfiguredDisplay(displayConfig)
+  const { display } = createTestAlignmentsDisplay({
+    config: displayConfig,
+    configOnly: true,
+  })
   return { display }
 }
 

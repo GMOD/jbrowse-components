@@ -3,7 +3,7 @@ import { resolveSubMenu } from '@jbrowse/core/ui'
 import { getContainingTrack } from '@jbrowse/core/util'
 import { addMiddleware, getSnapshot } from '@jbrowse/mobx-state-tree'
 
-import { createConfiguredDisplay } from '../testUtils.ts'
+import { createTestAlignmentsDisplay } from '../testUtils.ts'
 import {
   PRESETS_LABEL,
   SV_CHANNELS_LABEL,
@@ -17,7 +17,10 @@ import type { MenuItem } from '@jbrowse/core/ui'
 // it: through `applyPlot`, member by member inside each band.
 function createDisplay(displayConfig: Record<string, unknown> = {}) {
   console.warn = jest.fn()
-  return createConfiguredDisplay(displayConfig).display
+  return createTestAlignmentsDisplay({
+    config: displayConfig,
+    configOnly: true,
+  }).display
 }
 
 function trackMenuLabels(display: ReturnType<typeof createDisplay>) {

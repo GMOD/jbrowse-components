@@ -193,6 +193,8 @@ export function makeEmptyAlignmentsResult(
   }
 }
 
+const TEST_DISPLAY_ID = 'test_track-LinearAlignmentsDisplay'
+
 /**
  * The half of a display test's setup that says nothing about the test.
  *
@@ -225,9 +227,13 @@ export function makeEmptyAlignmentsResult(
  * `setDisplayedRegions`, which is also where the region extent gets stated.
  */
 export function bootAlignmentsDisplay({
+  config,
   trackConfig: trackConfigExtra = {},
   register,
 }: {
+  // the display's config as config.json writes it; `mount` builds the display
+  // from it
+  config?: Record<string, unknown>
   // merged into the track's config snapshot — an `adapter`, or a `displays`
   // list whose entries a view-level display then references by id
   trackConfig?: Record<string, unknown>
@@ -281,6 +287,15 @@ export function bootAlignmentsDisplay({
       type: 'AlignmentsTrack',
       trackId: 'test_track',
       assemblyNames: ['volvox'],
+      ...(config && {
+        displays: [
+          {
+            type: 'LinearAlignmentsDisplay',
+            displayId: TEST_DISPLAY_ID,
+            ...config,
+          },
+        ],
+      }),
       ...trackConfigExtra,
     },
     { pluginManager },
@@ -319,7 +334,9 @@ export function bootAlignmentsDisplay({
   // instance because that is what supplies `setView` here.
   function mount<T extends IAnyModelType>(
     Session: T,
-    displaySnapshot: Record<string, unknown> = {},
+    displaySnapshot: Record<string, unknown> = config
+      ? { configuration: TEST_DISPLAY_ID }
+      : {},
   ) {
     const session = Session.create(
       { configuration: {} },
@@ -432,30 +449,6 @@ export function createRpcTestEnvironment({
 }
 
 /**
- * A display built from its config alone, in a view that is never measured, over
- * a session whose `rpcManager` has no `call`: for the cases about what a config
- * resolves to, where a fetch reaching the RPC would be a failure to hear about
- * rather than a world to answer.
- */
-export function createConfiguredDisplay(config: Record<string, unknown> = {}) {
-  const { baseSession, mount } = bootAlignmentsDisplay({
-    trackConfig: {
-      displays: [
-        {
-          type: 'LinearAlignmentsDisplay',
-          displayId: TEST_DISPLAY_ID,
-          ...config,
-        },
-      ],
-    },
-  })
-  return mount(
-    baseSession.volatile(() => ({ rpcManager: {} })),
-    { configuration: TEST_DISPLAY_ID },
-  )
-}
-
-/**
  * Boots a real LinearAlignmentsDisplay inside a measured LinearGenomeView, with
  * a session that can host a widget and hold a selection.
  *
@@ -475,28 +468,27 @@ export function createConfiguredDisplay(config: Record<string, unknown> = {}) {
  */
 export function createTestAlignmentsDisplay({
   config,
+  configOnly,
   regions = [{}],
   view: viewState,
 }: {
   config?: Record<string, unknown>
-  regions?: TestRegion[]
-  view?: { bpPerPx: number; offsetPx: number }
-} = {}) {
-  const { baseSession, mount } = bootAlignmentsDisplay(
-    config
-      ? {
-          trackConfig: {
-            displays: [
-              {
-                type: 'LinearAlignmentsDisplay',
-                displayId: TEST_DISPLAY_ID,
-                ...config,
-              },
-            ],
-          },
-        }
-      : {},
-  )
+} & (
+  | {
+      // for the cases about what a config resolves to: the view is never
+      // measured and the rpcManager has no `call`, so a fetch reaching it
+      // fails the case
+      configOnly: true
+      regions?: never
+      view?: never
+    }
+  | {
+      configOnly?: false
+      regions?: TestRegion[]
+      view?: { bpPerPx: number; offsetPx: number }
+    }
+) = {}) {
+  const { baseSession, mount } = bootAlignmentsDisplay({ config })
 
   // `arcsByGroup` normalizes SA/RNEXT refNames through the assembly, so the mock
   // has to answer `initialized` + `getCanonicalRefName2`.
@@ -519,7 +511,9 @@ export function createTestAlignmentsDisplay({
   }[] = []
   const Session = baseSession
     .volatile(() => ({
-      rpcManager: { call: () => Promise.resolve(makeEmptyAlignmentsResult()) },
+      rpcManager: configOnly
+        ? {}
+        : { call: () => Promise.resolve(makeEmptyAlignmentsResult()) },
       // `themed` derives from the session's palette, so without it the harness
       // boots a display that throws the moment a test reads any getter
       // resolving a color — the cross-region arc geometry being the first.
@@ -551,45 +545,39 @@ export function createTestAlignmentsDisplay({
       },
     }))
 
-  const { session, view, display } = mount(
-    Session,
-    config ? { configuration: TEST_DISPLAY_ID } : {},
-  )
-  view.setWidth(800)
-  view.setDisplayedRegions(
-    regions.map(({ groups, ...region }) => ({
-      assemblyName: 'volvox',
-      refName: 'ctgA',
-      start: 0,
-      end: 10_000,
-      ...region,
-    })),
-  )
-  if (viewState) {
-    view.setNewView(viewState.bpPerPx, viewState.offsetPx)
-  }
-  regions.forEach(({ groups }, i) => {
-    if (groups) {
-      display.setRpcData(
-        i,
-        {
-          groups: groups.map(({ data, ...g }) => ({
-            key: '',
-            label: '',
-            ...g,
-            data: { ...makeEmptyPileupData(), ...data },
-          })),
-        },
-        view.displayedRegions[i],
-      )
+  const { session, view, display } = mount(Session)
+  if (!configOnly) {
+    view.setWidth(800)
+    view.setDisplayedRegions(
+      regions.map(({ groups, ...region }) => ({
+        assemblyName: 'volvox',
+        refName: 'ctgA',
+        start: 0,
+        end: 10_000,
+        ...region,
+      })),
+    )
+    if (viewState) {
+      view.setNewView(viewState.bpPerPx, viewState.offsetPx)
     }
-  })
+    regions.forEach(({ groups }, i) => {
+      if (groups) {
+        display.setRpcData(
+          i,
+          {
+            groups: groups.map(({ data, ...g }) => ({
+              key: '',
+              label: '',
+              ...g,
+              data: { ...makeEmptyPileupData(), ...data },
+            })),
+          },
+          view.displayedRegions[i],
+        )
+      }
+    })
+  }
   return { session, view, display, openedWidgets }
-}
-
-/** The config of a display drawing one-read connections as linked arcs. */
-export const LINKED_READS = {
-  readConnections: { show: true, mark: { type: 'link' } },
 }
 
 /** A displayed region of the test assembly, ctgA:0-10,000 unless said, and what its fetch answered. */
@@ -602,8 +590,6 @@ export interface TestRegion {
     data: Partial<WorkerPileupData>
   })[]
 }
-
-const TEST_DISPLAY_ID = 'test_track-LinearAlignmentsDisplay'
 
 /**
  * A built menu row, minus the two kinds that carry no state and are never what

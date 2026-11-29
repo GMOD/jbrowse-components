@@ -1,6 +1,6 @@
 import { applyConfSettings, getConf } from '@jbrowse/core/configuration'
 
-import { createConfiguredDisplay } from './testUtils.ts'
+import { createTestAlignmentsDisplay } from './testUtils.ts'
 
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 
@@ -10,7 +10,10 @@ const WRITTEN: FieldPredicate[] = [
 ]
 
 function createDisplay() {
-  return createConfiguredDisplay({ filter: WRITTEN }).display
+  return createTestAlignmentsDisplay({
+    config: { filter: WRITTEN },
+    configOnly: true,
+  }).display
 }
 
 const filterOf = (display: ReturnType<typeof createDisplay>) =>

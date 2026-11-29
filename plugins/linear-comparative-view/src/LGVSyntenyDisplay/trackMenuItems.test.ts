@@ -83,7 +83,7 @@ test('a lane drop writes the drawn order as the domain, and the track menu offer
   const display = createDisplay({
     trackAssemblyNames: ['volvox', 'volvox_random', 'volvox_two'],
     config: { facet: { field: 'mateAssembly' } },
-    sections: ['volvox_random', 'volvox_two'],
+    regions: [{ groups: [{ key: 'volvox_random' }, { key: 'volvox_two' }] }],
   })
   const items = () => display.trackMenuItems()
   expect(labelsOf(items())).not.toContain('Sections')

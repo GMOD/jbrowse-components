@@ -3,11 +3,7 @@ import { canvasWideBlock } from '@jbrowse/render-core/renderBlock'
 
 import { drawAlignmentsToCtx } from '../renderers/Canvas2DAlignmentsRenderer.ts'
 import { ARC_LINK_MARKS, arcBandState } from '../renderers/arcMarks.ts'
-import {
-  LINKED_READS,
-  createTestAlignmentsDisplay,
-  oneReadWithMate,
-} from '../testUtils.ts'
+import { createTestAlignmentsDisplay, oneReadWithMate } from '../testUtils.ts'
 
 import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
 
@@ -23,7 +19,7 @@ import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
 // read connections exist for.
 function twoRegionDisplay() {
   return createTestAlignmentsDisplay({
-    config: LINKED_READS,
+    config: { readConnections: { show: true } },
     view: { bpPerPx: 10, offsetPx: 0 },
     regions: [
       { end: 1500, groups: [{ data: oneReadWithMate(2000) }] },
@@ -86,7 +82,7 @@ test('a single-region view has none of this', () => {
   // The control the cases above need. Without it they are also satisfied by a
   // partition that files every arc as cross-region.
   const { display } = createTestAlignmentsDisplay({
-    config: LINKED_READS,
+    config: { readConnections: { show: true } },
     view: { bpPerPx: 10, offsetPx: 0 },
     regions: [{ groups: [{ data: oneReadWithMate(2000) }] }],
   })
@@ -102,7 +98,7 @@ test('a single-region view has none of this', () => {
 // multi-locus SV session is, where a pair straddles every window edge.
 function straddlingDisplay() {
   return createTestAlignmentsDisplay({
-    config: LINKED_READS,
+    config: { readConnections: { show: true } },
     view: { bpPerPx: 10, offsetPx: 0 },
     regions: [
       { end: 1500, groups: [{ data: oneReadWithMate(2000) }] },

@@ -29,7 +29,7 @@ test('the export names each mate-assembly lane as its chip on screen does', asyn
   const display = createDisplay({
     getDisplayName,
     config: { facet: { field: 'mateAssembly' } },
-    sections: ['GCF_000346465.2', 'arabidopsis'],
+    regions: [{ groups: [{ key: 'GCF_000346465.2' }, { key: 'arabidopsis' }] }],
   })
 
   const svg = await exportedSvg(display)

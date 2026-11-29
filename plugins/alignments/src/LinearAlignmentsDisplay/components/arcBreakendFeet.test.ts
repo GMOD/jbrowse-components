@@ -10,7 +10,6 @@ import {
 } from '../renderers/arcMarks.ts'
 import { pileupDataFromSamRecords } from '../samRecord.fixture.ts'
 import {
-  LINKED_READS,
   createTestAlignmentsDisplay,
   oneReadWithInterchromMate,
   oneReadWithMate,
@@ -23,7 +22,7 @@ import type { ArcBandFeed } from '../../features/arcs/bandFeed.ts'
 // breakpoint, so a one-read fixture draws NOTHING — no arc and no tick — and
 // every case here would pass its assertion on an empty section list.
 const UNFLOORED_LINKS = {
-  ...LINKED_READS,
+  readConnections: { show: true },
   filter: [{ field: 'breakpoint.reads', gte: 1 }],
 }
 
@@ -242,7 +241,7 @@ test('a SAME-CHROMOSOME cross-region arc draws none', () => {
   // identical junction across a seam; interchromosomal arcs cannot, since two
   // refNames never share a region.
   const { display } = createTestAlignmentsDisplay({
-    config: LINKED_READS,
+    config: { readConnections: { show: true } },
     view: { bpPerPx: 10, offsetPx: 0 },
     regions: [
       { end: 1500, groups: [{ data: oneReadWithMate(2000) }] },

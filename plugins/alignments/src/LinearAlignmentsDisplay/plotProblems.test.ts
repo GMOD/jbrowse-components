@@ -1,10 +1,10 @@
 import { predicateListDefaults } from '@jbrowse/display-kit/fieldPredicateConfigSchema'
 
 import { ALIGNMENTS_FILTER_DEFAULTS } from '../shared/alignmentsFilter.ts'
-import { createConfiguredDisplay } from './testUtils.ts'
+import { createTestAlignmentsDisplay } from './testUtils.ts'
 
 function createDisplay() {
-  return createConfiguredDisplay().display
+  return createTestAlignmentsDisplay({ config: {}, configOnly: true }).display
 }
 
 test.each([

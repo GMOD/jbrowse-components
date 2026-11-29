@@ -20,6 +20,7 @@ import { makeEmptyPileupData } from '../../../alignments/src/LinearAlignmentsDis
 import configSchemaF from './configSchemaF.ts'
 import stateModelF from './model.ts'
 
+import type { WorkerPileupData } from '../../../alignments/src/RenderAlignmentDataRPC/types.ts'
 import type { LGVSyntenyDisplayStateModel } from './model.ts'
 import type { ConfigurationSchemaDefinition } from '@jbrowse/core/configuration'
 import type { Instance } from '@jbrowse/mobx-state-tree'
@@ -49,7 +50,7 @@ export function createSyntenyEnv({
   rpcCall = () => new Promise(() => {}),
   extend,
   config,
-  sections,
+  regions,
 }: {
   neighbourAssembly?: string
   trackAssemblyNames?: string[]
@@ -65,15 +66,9 @@ export function createSyntenyEnv({
   // display's fetch, and an rpcManager without a `call` fails it into a logged
   // TypeError.
   rpcCall?: (sessionId: string, method: string, args: unknown) => unknown
-  // Menu-item installers from other plugins, run before the elements are
-  // created so their `Core-extendPluggableElement` hooks reach this display.
   extend?: (pluginManager: PluginManager) => void
-  // The display's config as a config.json writes it, e.g.
-  // `{ facet: { field: 'mateAssembly' } }`
   config?: Record<string, unknown>
-  // The keys of the sections the first panel's fetch answered, each an empty
-  // pileup
-  sections?: string[]
+  regions?: { groups: { key: string; data?: Partial<WorkerPileupData> }[] }[]
 } = {}) {
   console.warn = jest.fn()
   const pluginManager = new PluginManager()
@@ -135,13 +130,9 @@ export function createSyntenyEnv({
       type: 'SyntenyTrack',
       trackId: 'test_track',
       assemblyNames: trackAssemblyNames,
-      ...(config
-        ? {
-            displays: [
-              { type: 'LGVSyntenyDisplay', displayId: DISPLAY_ID, ...config },
-            ],
-          }
-        : {}),
+      displays: [
+        { type: 'LGVSyntenyDisplay', displayId: DISPLAY_ID, ...config },
+      ],
       ...(adapter ? { adapter: { type: adapter.name } } : {}),
     },
     { pluginManager },
@@ -198,12 +189,7 @@ export function createSyntenyEnv({
   const trackSnapshot = {
     type: 'SyntenyTrack',
     configuration: 'test_track',
-    displays: [
-      {
-        type: 'LGVSyntenyDisplay',
-        ...(config ? { configuration: DISPLAY_ID } : {}),
-      },
-    ],
+    displays: [{ type: 'LGVSyntenyDisplay', configuration: DISPLAY_ID }],
   }
   const session = Session.create({ configuration: {} }, { pluginManager })
   const panels =
@@ -238,19 +224,19 @@ export function createSyntenyEnv({
   }
   const display = panels[0]!.tracks[0]!
     .displays[0]! as Instance<LGVSyntenyDisplayStateModel>
-  if (sections) {
+  regions?.forEach(({ groups }, i) => {
     display.setRpcData(
-      0,
+      i,
       {
-        groups: sections.map(key => ({
+        groups: groups.map(({ key, data }) => ({
           key,
           label: key,
-          data: makeEmptyPileupData(),
+          data: { ...makeEmptyPileupData(), ...data },
         })),
       },
-      panels[0]!.displayedRegions[0]!,
+      panels[0]!.displayedRegions[i]!,
     )
-  }
+  })
   return { session, view: panels[0]!, display }
 }
 

@@ -1,7 +1,10 @@
-import { createConfiguredDisplay } from './testUtils.ts'
+import { createTestAlignmentsDisplay } from './testUtils.ts'
 
 function createDisplay(displayConfig: Record<string, unknown> = {}) {
-  return createConfiguredDisplay(displayConfig).display
+  return createTestAlignmentsDisplay({
+    config: displayConfig,
+    configOnly: true,
+  }).display
 }
 
 test('Edit plot shows the grouping and its color as one draft', () => {

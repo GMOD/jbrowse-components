@@ -1,7 +1,10 @@
-import { createConfiguredDisplay } from './testUtils.ts'
+import { createTestAlignmentsDisplay } from './testUtils.ts'
 
 function createDisplay(color: Record<string, unknown>) {
-  return createConfiguredDisplay({ encoding: { color } }).display
+  return createTestAlignmentsDisplay({
+    config: { encoding: { color } },
+    configOnly: true,
+  }).display
 }
 
 test("a ramp's domainQuantile reaches the encoding the bake reads", () => {

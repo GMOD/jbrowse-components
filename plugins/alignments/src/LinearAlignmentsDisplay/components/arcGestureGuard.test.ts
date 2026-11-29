@@ -2,11 +2,7 @@ import SimpleFeature from '@jbrowse/core/util/simpleFeature'
 import { renderHook } from '@testing-library/react'
 
 import { packedInterbaseSegments } from '../../RenderAlignmentDataRPC/pileupData.fixture.ts'
-import {
-  LINKED_READS,
-  createTestAlignmentsDisplay,
-  oneReadWithMate,
-} from '../testUtils.ts'
+import { createTestAlignmentsDisplay, oneReadWithMate } from '../testUtils.ts'
 import { useAlignmentsBase } from './useAlignmentsBase.ts'
 
 import type { WorkerPileupData } from '../../RenderAlignmentDataRPC/types.ts'
@@ -83,7 +79,7 @@ function setup({ placement }: { placement: ReadConnectionsPlacement }) {
   })
 
   const { display, session, openedWidgets } = createTestAlignmentsDisplay({
-    config: { readConnections: { ...LINKED_READS.readConnections, placement } },
+    config: { readConnections: { show: true, placement } },
     view: { bpPerPx: 10, offsetPx: 0 },
     regions: [{ groups: [{ data: coverageUnder(oneReadWithMate(2000)) }] }],
   })

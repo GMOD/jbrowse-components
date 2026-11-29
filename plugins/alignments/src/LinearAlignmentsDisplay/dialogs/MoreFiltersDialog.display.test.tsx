@@ -8,7 +8,6 @@ import {
   DEFAULT_MIN_JUNCTION_READS,
 } from '../../shared/alignmentsFilter.ts'
 import {
-  LINKED_READS,
   bootAlignmentsDisplay,
   createTestAlignmentsDisplay,
 } from '../testUtils.ts'
@@ -32,7 +31,7 @@ function openOn(
 function drawingBothLayers() {
   return createTestAlignmentsDisplay({
     config: {
-      ...LINKED_READS,
+      readConnections: { show: true },
       junctions: { show: true },
       filter: [
         { field: 'junction.reads', gte: 7 },

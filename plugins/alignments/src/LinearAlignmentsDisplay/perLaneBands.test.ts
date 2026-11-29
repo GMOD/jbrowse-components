@@ -281,7 +281,7 @@ describe('the sticky band and the fit budget follow the lanes', () => {
   // before dividing the viewport into rows. With no lane paired, connections on
   // has exactly as much room for rows as connections off.
   test('the fit row budget spends nothing on a strip no lane has', () => {
-    const seedTwoUnpairedLanes = (readConnections: Record<string, unknown>) =>
+    const seedTwoUnpairedLanes = (show: boolean) =>
       laneDisplay(
         [
           { key: '+', label: 'Forward strand', data: oneRead() },
@@ -291,12 +291,17 @@ describe('the sticky band and the fit budget follow the lanes', () => {
             data: oneRead(undefined, LANE_B),
           },
         ],
-        { readConnections, heightMode: 'fit', facet: { field: 'strand' } },
+        {
+          readConnections: { show, mark: { type: 'link' }, placement: 'below' },
+        },
       )
-    const on = seedTwoUnpairedLanes(
-      connectionsConfig('link', 'below').readConnections,
-    )
-    const off = seedTwoUnpairedLanes({ show: false, placement: 'below' })
+    const on = seedTwoUnpairedLanes(true)
+    const off = seedTwoUnpairedLanes(false)
+    for (const display of [on, off]) {
+      expect(
+        display.sections.sections.map(s => s.bands.reserved.readConnections),
+      ).toEqual([0, 0])
+    }
     expect(on.stickyBandHeight).toBe(off.stickyBandHeight)
     expect(on.fittedFeatureHeight).toBe(off.fittedFeatureHeight)
     expect(on.sections.contentHeight).toBe(off.sections.contentHeight)
@@ -323,11 +328,7 @@ describe('the sticky band and the fit budget follow the lanes', () => {
             data: stackedLane(20, secondLaneMate, 'b'),
           },
         ],
-        {
-          ...connectionsConfig('link', 'below'),
-          heightMode: 'fit',
-          facet: { field: 'strand' },
-        },
+        connectionsConfig('link', 'below'),
       )
     const bothPaired = seed(3000)
     const onePaired = seed(undefined)

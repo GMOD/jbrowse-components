@@ -1,7 +1,8 @@
-import { createConfiguredDisplay } from './testUtils.ts'
+import { createTestAlignmentsDisplay } from './testUtils.ts'
 
 function createDisplay(display: Record<string, unknown> = {}) {
-  return createConfiguredDisplay(display).display
+  return createTestAlignmentsDisplay({ config: display, configOnly: true })
+    .display
 }
 
 test('the coverage axis floors at 0 while its scale.zero is on, and unticking Always include 0 lifts it', () => {
