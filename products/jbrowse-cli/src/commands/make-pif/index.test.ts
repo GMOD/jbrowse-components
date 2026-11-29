@@ -555,15 +555,9 @@ test('warns when no row has a CIGAR, since the coarse tier then adds nothing', a
 // the command refuses to write a file with no rows, so the header for one is
 // only ever seen through its builder
 test('a pass that saw no rows at all carries no CIGAR census either', () => {
-  expect(
-    pifHeader(10000, {
-      samples: new Set(),
-      pairs: new Set(),
-      rows: 0,
-      cigarRows: 0,
-      skipped: 1,
-    }),
-  ).toBe(`${HEADER}\ttiers:Z:fine,coarse\tcoarse:i:10000\tcigars:Z:none\n`)
+  expect(pifHeader(10000, { ...newPifStats(), skipped: 1 })).toBe(
+    `${HEADER}\ttiers:Z:fine,coarse\tcoarse:i:10000\tcigars:Z:none\n`,
+  )
 })
 
 // the in-memory PAF adapter's per-pair mean identity, weighted by block length
