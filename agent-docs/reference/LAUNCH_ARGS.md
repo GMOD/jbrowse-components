@@ -44,7 +44,12 @@ Desktop, in `@jbrowse/launch-args` (GMOD/jbrowse-components#4303).
   `electron/electron.ts` (single-instance lock data, open-file),
   `src/components/StartScreen/launchFromLink.ts` (`launchFromPlan`). The plan
   lists each track's raw modifiers, and the renderer writes them into the
-  view's `tracks` as `{ trackId, modifiers }`.
+  view's `tracks` as `{ trackId, modifiers }`. Once the config is fetched,
+  `launchLinearPlan` gives each file's track a trackId the config's tracks
+  leave free, as jb2export seeds `usedTrackIds` with the config's ids.
+- `name:` and `index:` set up a track opened from a file, so on a `--track`
+  naming a config's track they reach nothing: Desktop's plan lists them in
+  `unapplied` and jb2export warns, both through `configTrackModifiers`.
 - jb2capture: `args.ts` tokenizes with `parseArgv`/`standardizeArgv`, writes
   `--track` modifiers as `{ trackId, modifiers }` and `--view` through
   `viewSettings`; `url.ts` sends either as a one-view session spec and keeps

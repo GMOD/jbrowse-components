@@ -113,7 +113,9 @@ jb2export --genome GCA_964188535.1 --loc <contig>:1-100000 --out out.svg
 
 Every track in the hosted config can be shown by its trackId with `--track`,
 which is repeatable and accepts the same display modifiers as the track-type
-flags (see [Track modifiers](#track-modifiers)):
+flags (see [Track modifiers](#track-modifiers)). `name:` and `index:` set up a
+track opened from a file, so on `--track` they print a warning and change
+nothing:
 
 <!-- jb2export: hub_tracks -->
 
@@ -1255,7 +1257,9 @@ jb2export --config https://jbrowse.org/demos/circular_synteny/config.json \
 
 A config.json can be specified with extra tracks supplied outside the config
 e.g. with `--bam`. Files referenced in the config can be remote (`uri`) or local
-(`localPath`).
+(`localPath`). A file named like one of the config's trackIds still opens as the
+file, here and in JBrowse Desktop, since its track takes an id the config leaves
+free.
 
 ```bash
 jb2export --config data/config.json \
