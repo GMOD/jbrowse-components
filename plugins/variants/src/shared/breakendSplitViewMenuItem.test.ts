@@ -53,3 +53,18 @@ test('the split view launches from the full record, INFO included', async () => 
     EVENT: ['ev1'],
   })
 })
+
+// typed `breakend` too, and with no other end the view opened two panels of
+// the record's own locus
+test.each(['G.', '.A', 'G<DEL>'])(
+  'a breakend naming no mate (%s) offers no split view',
+  alt => {
+    const self = types
+      .model({})
+      .volatile(() => ({ adapterConfig: {} }))
+      .actions(() => ({ fetchFullRecord: () => Promise.resolve(full) }))
+      .create()
+    const record = new SimpleFeature({ ...clicked.toJSON(), ALT: [alt] })
+    expect(breakendSplitViewMenuItem(self, record)).toEqual([])
+  },
+)

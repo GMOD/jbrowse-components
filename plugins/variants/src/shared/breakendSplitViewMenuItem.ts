@@ -1,4 +1,5 @@
 import { getSession, withFeatureDetails } from '@jbrowse/core/util'
+import { junctionEnds } from '@jbrowse/core/util/svAlt'
 import { isAlive } from '@jbrowse/mobx-state-tree'
 import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
 import {
@@ -30,17 +31,18 @@ interface BreakendLaunchSelf extends IStateTreeNode {
  * The "open breakpoint split view" row, launched from the full record the
  * clicked one names.
  *
- * Gated on the feature's own type rather than on parsing its ALT: `VcfFeature`
- * already resolves `<...>` / bracket ALTs to SO terms, so a BND record arrives
- * typed `breakend` and nothing here has to know the spelling. A record with no
- * mate therefore never shows the row, rather than showing one that opens a
- * dialog with nothing to open.
+ * Gated on the record being a breakend that names its mate: `breakend` is
+ * also the type of a single breakend (`G.`, `.A`) and of the symbolic-mate form
+ * (`G<DEL>`), which have no other end and would open two panels of one locus.
+ * The bracket names the mate, so the click's record answers without INFO.
  */
 export function breakendSplitViewMenuItem(
   self: BreakendLaunchSelf,
   feature: Feature,
 ): MenuItem[] {
-  return feature.get('type') === 'breakend' && hasBreakpointSplitView(self)
+  return feature.get('type') === 'breakend' &&
+    junctionEnds(feature) !== undefined &&
+    hasBreakpointSplitView(self)
     ? [
         {
           label: SPLIT_VIEW_MENU_LABEL,
