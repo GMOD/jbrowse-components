@@ -5,6 +5,10 @@ import { parseStrand } from '../util.ts'
 
 const svTypes = new Set(['DUP', 'TRA', 'INV', 'CNV', 'DEL'])
 
+// BEDPE's chrom for an end it has no locus for, as `bedtools bamtobed -bedpe`
+// writes an unmapped mate
+export const UNMAPPED = '.'
+
 export function featureData(
   line: string,
   uniqueId: string,
@@ -50,12 +54,9 @@ export function featureData(
     ...(name === undefined ? {} : { name }),
     ...(score === undefined ? {} : { score }),
     uniqueId,
-    mate: {
-      refName: ref2,
-      start: start2,
-      end: end2,
-      strand: strand2,
-    },
+    ...(ref2 === UNMAPPED
+      ? {}
+      : { mate: { refName: ref2, start: start2, end: end2, strand: strand2 } }),
     ...(token ? { ALT: [`<${token}>`], svType: svClassOfToken(token) } : {}),
   })
 }

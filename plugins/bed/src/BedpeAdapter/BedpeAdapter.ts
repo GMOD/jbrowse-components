@@ -14,7 +14,7 @@ import {
 } from '@jbrowse/core/util/parseLineByLine'
 
 import { resolveColumnNames } from '../util.ts'
-import { featureData } from './util.ts'
+import { UNMAPPED, featureData } from './util.ts'
 
 import type { BedpeAdapterConfig } from './configSchema.ts'
 import type { BaseOptions } from '@jbrowse/core/data_adapters/BaseAdapter'
@@ -40,7 +40,10 @@ export default class BedpeAdapter extends BaseFeatureDataAdapter<BedpeAdapterCon
     const feats2 = refNameRecord<string[]>()
     for (const lines of Object.values(feats1)) {
       for (const line of lines) {
-        ;(feats2[line.split('\t', 4)[3]!] ??= []).push(line)
+        const mateRef = line.split('\t', 4)[3]!
+        if (mateRef !== UNMAPPED) {
+          ;(feats2[mateRef] ??= []).push(line)
+        }
       }
     }
     return { header: headerLines.join('\n'), feats1, feats2 }

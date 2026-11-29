@@ -113,6 +113,29 @@ test('gets correct reference sequence names', async () => {
   expect(refNames).toEqual(['chr1', 'chr2', 'chr3'])
 })
 
+// unmapped-mate.bedpe: a pair p1 on chr1, and u1 whose mate is `. -1 -1`, as
+// `bedtools bamtobed -bedpe` writes an unmapped one
+test('an unmapped mate names no refName and gives its read no mate', async () => {
+  const adapter = new BedpeAdapter(
+    configSchema.create({
+      bedpeLocation: {
+        localPath: require.resolve('./test_data/unmapped-mate.bedpe'),
+        locationType: 'LocalPathLocation',
+      },
+    }),
+  )
+  expect(await adapter.getRefNames()).toEqual(['chr1'])
+  const features = await firstValueFrom(
+    adapter
+      .getFeatures({ assemblyName: 'x', refName: 'chr1', start: 0, end: 1000 })
+      .pipe(toArray()),
+  )
+  const unmapped = features.filter(f => f.get('name') === 'u1')
+  expect(unmapped).toHaveLength(1)
+  expect(unmapped[0]!.get('start')).toBe(100)
+  expect(unmapped[0]!.get('mate')).toBeUndefined()
+})
+
 test('parses header correctly', async () => {
   const adapter = makeAdapter()
   const header = await adapter.getHeader()
