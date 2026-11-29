@@ -11,12 +11,7 @@ export default function MCScanBlocksAdapterF(pluginManager: PluginManager) {
         name: 'MCScanBlocksAdapter',
         displayName: 'MCScan multi-genome blocks adapter',
         configSchema,
-        adapterMetadata: {
-          category: 'Synteny adapters',
-          // no guesser claims .blocks at all, so without this the file resolves
-          // to UNKNOWN and the adapter has to be found by name
-          alsoReads: /\.blocks$/i,
-        },
+        adapterMetadata: { category: 'Synteny adapters' },
         getAdapterClass: () =>
           import('./MCScanBlocksAdapter.ts').then(r => r.default),
       }),

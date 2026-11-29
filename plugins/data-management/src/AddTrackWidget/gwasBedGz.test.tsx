@@ -1,5 +1,7 @@
 import Plugin from '@jbrowse/core/Plugin'
 import PluginManager from '@jbrowse/core/PluginManager'
+import { ConfigurationSchema } from '@jbrowse/core/configuration'
+import AdapterType from '@jbrowse/core/pluggableElementTypes/AdapterType'
 import ViewType from '@jbrowse/core/pluggableElementTypes/ViewType'
 import { types } from '@jbrowse/mobx-state-tree'
 import Bed from '@jbrowse/plugin-bed'
@@ -73,4 +75,38 @@ test('a bgzipped BED is offered as GWAS, and taking it makes a GWAS track', () =
     bedGzLocation: { uri },
     index: { location: { uri: `${uri}.tbi` } },
   })
+})
+
+test("a plugin's adapterMetadata.alsoReads is offered beside the table's", () => {
+  const pluginManager = new PluginManager([
+    new Bed(),
+    new GWAS(),
+    new (class extends Plugin {
+      name = 'MyGwasPlugin'
+
+      install(pm: PluginManager) {
+        pm.addAdapterType(
+          () =>
+            new AdapterType({
+              name: 'MyGwasAdapter',
+              configSchema: ConfigurationSchema(
+                'MyGwasAdapter',
+                {},
+                { explicitlyTyped: true },
+              ),
+              adapterMetadata: { alsoReads: /\.bed\.gz$/i },
+              getAdapterClass: () => Promise.reject(new Error('unused')),
+            }),
+        )
+      }
+    })(),
+  ])
+  pluginManager.createPluggableElements()
+  expect(
+    alternativeAdapters({
+      adaptersList: pluginManager.getAdapterElements(),
+      fileName: 'gwas.bed.gz',
+      chosenAdapterType: 'BedTabixAdapter',
+    }).map(a => a.name),
+  ).toEqual(['GWASAdapter', 'MyGwasAdapter'])
 })

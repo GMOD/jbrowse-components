@@ -1195,6 +1195,9 @@ importers:
       '@gmod/ucsc-hub':
         specifier: ^2.1.0
         version: 2.1.0
+      '@jbrowse/add-track-core':
+        specifier: workspace:^
+        version: link:../../packages/add-track-core
       '@jbrowse/core':
         specifier: workspace:^
         version: link:../../packages/core

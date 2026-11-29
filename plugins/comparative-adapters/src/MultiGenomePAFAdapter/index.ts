@@ -4,7 +4,6 @@ import configSchema from './configSchema.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
 
-// #region alsoReads
 export default function MultiGenomePAFAdapterF(pluginManager: PluginManager) {
   pluginManager.addAdapterType(
     () =>
@@ -12,16 +11,9 @@ export default function MultiGenomePAFAdapterF(pluginManager: PluginManager) {
         name: 'MultiGenomePAFAdapter',
         displayName: 'Multi-genome PAF adapter',
         configSchema,
-        adapterMetadata: {
-          category: 'Synteny adapters',
-          // a .paf is claimed by PAFAdapter, and a multi-genome one is
-          // indistinguishable by name; read as pairwise it attributes one
-          // genome's contigs to another rather than merely dropping them
-          alsoReads: /\.paf(\.gz)?$/i,
-        },
+        adapterMetadata: { category: 'Synteny adapters' },
         getAdapterClass: () =>
           import('./MultiGenomePAFAdapter.ts').then(r => r.default),
       }),
   )
 }
-// #endregion

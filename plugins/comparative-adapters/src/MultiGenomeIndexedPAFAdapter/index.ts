@@ -14,12 +14,7 @@ export default function MultiGenomeIndexedPAFAdapterF(
         displayName: 'Multi-genome indexed PAF adapter',
         normalizeSnapshot,
         configSchema,
-        adapterMetadata: {
-          category: 'Synteny adapters',
-          // a .pif.gz is claimed by PairwiseIndexedPAFAdapter; same file name,
-          // same ambiguity as the unindexed pair above
-          alsoReads: /\.pif\.gz$/i,
-        },
+        adapterMetadata: { category: 'Synteny adapters' },
         getAdapterClass: () =>
           import('./MultiGenomeIndexedPAFAdapter.ts').then(r => r.default),
       }),

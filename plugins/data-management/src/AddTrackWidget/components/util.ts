@@ -1,3 +1,4 @@
+import { tableAlsoReads } from '@jbrowse/add-track-core'
 import { groupBy } from '@jbrowse/core/util'
 
 import type { IndexingAttr } from '../model.ts'
@@ -19,8 +20,9 @@ export function categorizeAdapters(adaptersList: AdapterType[]) {
 }
 
 /**
- * The adapters that declare they also read this file (`adapterMetadata.alsoReads`)
- * and are not the one already chosen.
+ * The adapters that also read this file and are not the one already chosen:
+ * those the format table names it under `alsoReads`, and a plugin's adapter
+ * declaring the same as `adapterMetadata.alsoReads`.
  *
  * The extension guess is first-match-wins and stays that way, so a file whose
  * extension two adapters can both read resolves to whichever guesser ran first,
@@ -45,7 +47,8 @@ export function alternativeAdapters({
     ? adaptersList.filter(
         adapter =>
           adapter.name !== chosenAdapterType &&
-          adapter.adapterMetadata?.alsoReads?.test(fileName),
+          (tableAlsoReads(adapter.name, fileName) ||
+            adapter.adapterMetadata?.alsoReads?.test(fileName)),
       )
     : []
 }

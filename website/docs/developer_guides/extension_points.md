@@ -624,28 +624,25 @@ every guesser registered before yours.
 
 The chain is first-match-wins, so it returns exactly one adapter and cannot
 express "or this other one". Where two adapters read the same extension, the one
-the chain does not pick declares that in its adapter registration, and the "Add
-track" form offers it alongside the guess:
-
-<!-- include: plugins/comparative-adapters/src/MultiGenomePAFAdapter/index.ts#alsoReads -->
+the chain does not pick says so, and the "Add track" form offers it alongside
+the guess. The in-tree adapters say it in the format table
+(`packages/add-track-core/src/formats.ts`, an entry's `alsoReads`); a plugin
+says it in its adapter registration:
 
 ```typescript
-export default function MultiGenomePAFAdapterF(pluginManager: PluginManager) {
+export default function MyAllVsAllAdapterF(pluginManager: PluginManager) {
   pluginManager.addAdapterType(
     () =>
       new AdapterType({
-        name: 'MultiGenomePAFAdapter',
-        displayName: 'Multi-genome PAF adapter',
+        name: 'MyAllVsAllAdapter',
         configSchema,
         adapterMetadata: {
-          category: 'Synteny adapters',
-          // a .paf is claimed by PAFAdapter, and a multi-genome one is
-          // indistinguishable by name; read as pairwise it attributes one
-          // genome's contigs to another rather than merely dropping them
+          // a .paf is claimed by PAFAdapter, and an all-vs-all one is
+          // indistinguishable by name
           alsoReads: /\.paf(\.gz)?$/i,
         },
         getAdapterClass: () =>
-          import('./MultiGenomePAFAdapter.ts').then(r => r.default),
+          import('./MyAllVsAllAdapter.ts').then(r => r.default),
       }),
   )
 }

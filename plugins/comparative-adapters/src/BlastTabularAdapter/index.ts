@@ -11,12 +11,7 @@ export default function BlastTabularAdapterF(pluginManager: PluginManager) {
         name: 'BlastTabularAdapter',
         displayName: 'Tabular BLAST output adapter',
         configSchema,
-        adapterMetadata: {
-          category: 'Synteny adapters',
-          // blast -outfmt 6 has no settled extension; .out in particular is
-          // claimed by MashMapAdapter
-          alsoReads: /\.(tsv|tab|blast|out)(\.gz)?$/i,
-        },
+        adapterMetadata: { category: 'Synteny adapters' },
         getAdapterClass: () =>
           import('./BlastTabularAdapter.ts').then(r => r.default),
       }),
