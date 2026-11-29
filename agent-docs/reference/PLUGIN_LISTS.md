@@ -87,9 +87,12 @@ Each plugin, a session's or a cross-origin config's, is vetted on its own
 store plugin installed beside a declined one loads. Accepting a config's prompt loads all
 of its plugins and remembers the listed ones. Cancelling the
 prompt for the user's own session (`origin: 'own'`: a plugin reload, or a `local-`
-session saved in this browser) restores
-the session whole and leaves the declined plugins unloaded: their entries stay, the next
-load asks again, and the "not loaded" rows in the plugin store take them out. Cancelling
+session saved in this browser) keeps the snapshot whole and leaves the declined plugins
+unloaded. Views and other nodes of a type a declined plugin provides are held under
+`heldForMissingPlugins` (`pruneUnbuildableNodes.ts`) until a load that has the plugin puts
+them back. The declined entries stay, the next load asks again, and the "not loaded" rows
+in the plugin store take them out, including an entry at another url beside a copy that
+loaded. Cancelling
 a link's prompt opens the default session. A plugin store that cannot be reached becomes
 the prompt, which says so, for a session or a config, not an error that costs the session
 or the config.

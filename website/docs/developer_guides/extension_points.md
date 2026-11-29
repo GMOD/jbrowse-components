@@ -1039,8 +1039,9 @@ retiredState: retiredBasicState,
 
 A config or a session naming one loads as this display, with the entry rewritten
 first by that entry's `migrate`, which sets the settings the old type's picture
-needs. `migrate` runs before every `Core-preProcessTrackConfig` handler, so a
-handler reads current names.
+needs. `migrate` runs before the `Core-preProcessTrackConfig` handlers when the
+track config schema fires the point, not when `showTrack` or
+`trackDisplayChoice` does, so a handler can still be handed a retired name.
 
 `retiredState` does the same for an old session's display instance: `keys` names
 the props it held that are config slots now, and `lift` returns the slots they

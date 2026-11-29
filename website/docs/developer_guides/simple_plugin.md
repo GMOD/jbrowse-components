@@ -46,7 +46,16 @@ errors that name neither package.
 ## What's in a plugin
 
 A plugin is a class extending `Plugin`. `name` is the only required member, and
-JBrowse loads one plugin per name, so rename the template's `TemplatePlugin`.
+JBrowse loads one plugin per name, so rename the plugin everywhere the template
+README's "Renaming the plugin" section lists:
+
+- the `name` field in `package.json`
+- the class and its `name` field in `src/index.ts`
+- the bundle's global and output file: `globalName` and `outfile` in
+  `esbuild.mjs`, or the output `name` and file names in `rollup.config.mjs`
+- the plugin's `name` and `url` in `config.json`, where `name` is the global
+  minus its `JBrowsePlugin` prefix (`Template` for `JBrowsePluginTemplate`)
+
 The rest you implement as needed:
 
 - **`install()`** — registers pluggable elements against the `pluginManager`.
@@ -61,10 +70,12 @@ The rest you implement as needed:
   does.
 - **`version`** — what the plugin store shows beside the name.
 
-A plugin loaded by url that throws fails alone: a throw from `install()`, from a
-function given to `addViewType` or its siblings, or from `configure()` leaves
-the plugin out, or partly registered, and the session opens with a notice naming
-it.
+On the main thread, a plugin loaded by url that throws fails alone: a throw from
+`install()`, from a function given to `addViewType` or its siblings, or from
+`configure()` leaves the plugin out, or partly registered (the elements it
+created before the throw stay), and the session opens with a notice naming it.
+In the RPC worker, a bundle that throws at module scope fails the worker's
+plugin load, and every RPC call with it.
 
 The element-specific guides walk through each type:
 

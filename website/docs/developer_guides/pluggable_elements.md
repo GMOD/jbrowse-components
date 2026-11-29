@@ -4,10 +4,10 @@ description: Overview of all element types a plugin can register
 guide_category: Getting started
 ---
 
-A plugin can register ten element types: adapters, text search adapters,
-displays, tracks, connections, views, widgets, RPC methods, internet accounts
-and add-track workflows. Each has a separate guide, as do extension points; the
-display types draw.
+A plugin can register adapters, text search adapters, displays, tracks,
+connections, views, widgets, RPC methods, internet accounts and add-track
+workflows. Each element type has a separate guide, as do extension points.
+Displays are the element type that draws.
 
 A plugin's `install` method adds these elements to the host application, while
 `configure` typically sets up

@@ -166,12 +166,12 @@ every import above resolves to the host's copy at runtime. A plugin rebuilt
 against a newer `@jbrowse/core` externalizes whatever that version's list names,
 and needs a host at least that new.
 
-A plugin built with esbuild's global externals from a package whose
-`package.json` says `"type": "module"` gets esbuild's Node-mode interop, so a
-default import of a served module that also has named exports, such as
-`@jbrowse/core/pluggableElementTypes/RpcMethodType`, receives the module object
-instead of its default; leave `type` out of the plugin's `package.json`, as the
-templates do, or import a named export where the module has one.
+Leave `"type": "module"` out of the plugin's `package.json`, as the templates
+do. With it, an esbuild build of the templates' kind hands a default import of a
+served module that also has named exports, such as
+`@jbrowse/core/pluggableElementTypes/RpcMethodType`, the module object instead
+of its default, and the plugin fails where it extends or calls that import.
+Where the module has a named export, importing that works either way.
 
 ### Checking imports against the host
 
