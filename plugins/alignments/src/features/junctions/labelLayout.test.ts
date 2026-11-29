@@ -193,16 +193,25 @@ test('a group against the divider is pulled back inside its region, and a region
   )
 })
 
-test('of two arcs that coincide in one color, class and level only the heavier count shows: apex and half-span within 2px, or a 25th of the half-span up to 12px', () => {
+test('of two arcs that coincide in one color, class and level, apex and half-span within 2px, only the heavier count shows', () => {
   const heavy = (x: number, halfWidth = 565) =>
     label('heavy', x, 32, { halfWidth })
   const near = { halfWidth: 565 }
   expect(
-    keysOf([heavy(200), label('pten', 207, 6, { y: 41, halfWidth: 558 })]),
-  ).toEqual(['heavy'])
-  expect(
     keysOf([heavy(300, 20), label('tiny', 302, 2, { halfWidth: 21 })]),
   ).toEqual(['heavy'])
+  expect(keysOf([heavy(700), label('apart', 703, 2, near)])).toEqual([
+    'heavy',
+    'apart',
+  ])
+  expect(
+    lay([heavy(200), label('pten', 207, 6, { y: 41, halfWidth: 558 })]).map(
+      l => [l.key, l.mark !== undefined],
+    ),
+  ).toEqual([
+    ['heavy', true],
+    ['pten', true],
+  ])
   expect(
     keysOf([heavy(400), label('inner', 410, 20, { y: 44, halfWidth: 290 })]),
   ).toEqual(['heavy', 'inner'])
@@ -218,9 +227,6 @@ test('of two arcs that coincide in one color, class and level only the heavier c
   expect(
     keysOf([heavy(800), label('green', 790, 5, { ...near, color: GREEN })]),
   ).toEqual(['green', 'heavy'])
-  expect(
-    keysOf([heavy(1000, 50_000), label('far', 1015, 4, { halfWidth: 50_000 })]),
-  ).toEqual(['heavy', 'far'])
 })
 
 function seededRandom(seed: number) {
@@ -422,5 +428,21 @@ test('nested plus-strand splice arcs sharing a midpoint keep both counts', () =>
     [999_000, 12_000, 1400],
   )
   expect(labels.map(l => l.count)).toEqual([500, 20])
+  expect(overprintingPairs(labels)).toEqual([])
+})
+
+test('in an 8kb view a shared donor with a 5kb intron and an alternative acceptor 120bp on show both counts, marked', () => {
+  const labels = labelsOf(
+    [
+      junction(1_000_000, 1_005_000, 'splice', 812, 1),
+      junction(1_000_000, 1_005_120, 'splice', 40, 1),
+    ],
+    makeTestPalette({}),
+    [998_500, 8000, 1400],
+  )
+  expect(labels.map(l => [l.count, l.mark !== undefined])).toEqual([
+    [812, true],
+    [40, true],
+  ])
   expect(overprintingPairs(labels)).toEqual([])
 })

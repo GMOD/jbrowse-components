@@ -39,13 +39,8 @@ export const JUNCTION_LABEL_DIVIDER_CLEARANCE_PX = JUNCTION_LABEL_HALO_WIDTH
 /** How far a count may stand from its anchor, in its own width plus the gap. */
 export const JUNCTION_LABEL_REACH = 2.5
 
-/**
- * How close two arcs' apexes and half-spans are when they coincide on screen:
- * 2 px, or a twenty-fifth of the half-span, up to 12 px.
- */
+/** How close two arcs' apexes and half-spans are when they coincide on screen. */
 export const JUNCTION_TWIN_PX = 2
-export const JUNCTION_TWIN_SHARE = 1 / 25
-export const JUNCTION_TWIN_MAX_PX = 12
 
 interface Label {
   anchor: JunctionCountAnchor
@@ -63,16 +58,9 @@ function levelsMeet(a: Label, b: Label) {
 }
 
 function arcsMeet(a: JunctionCountAnchor, b: JunctionCountAnchor) {
-  const tolerance = Math.min(
-    Math.max(
-      JUNCTION_TWIN_PX,
-      JUNCTION_TWIN_SHARE * Math.max(a.halfWidth, b.halfWidth),
-    ),
-    JUNCTION_TWIN_MAX_PX,
-  )
   return (
-    Math.abs(a.x - b.x) <= tolerance &&
-    Math.abs(a.halfWidth - b.halfWidth) <= tolerance
+    Math.abs(a.x - b.x) <= JUNCTION_TWIN_PX &&
+    Math.abs(a.halfWidth - b.halfWidth) <= JUNCTION_TWIN_PX
   )
 }
 
