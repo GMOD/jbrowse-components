@@ -82,11 +82,12 @@ const BgzipFastaAdapter = ConfigurationSchema(
      * #preProcessSnapshot
      *
      *
-     * preprocessor to allow minimal config, assumes yourfile.fa.fai and yourfile.fa.gzi:
+     * preprocessor to allow minimal config, assumes yourfile.fa.gz.fai and
+     * yourfile.fa.gz.gzi:
      * ```json
      * {
      *   "type": "BgzipFastaAdapter",
-     *   "uri": "yourfile.fa"
+     *   "uri": "yourfile.fa.gz"
      * }
      * ```
      */

@@ -80,8 +80,8 @@ const TwoBitAdapter = ConfigurationSchema(
      * ```json
      * {
      *   "type": "TwoBitAdapter",
-     *   "uri": "yourfile.2bit"
-     *   "chromSizes":"yourfile.chrom.sizes"
+     *   "uri": "yourfile.2bit",
+     *   "chromSizes": "yourfile.chrom.sizes"
      * }
      *
      * ```
