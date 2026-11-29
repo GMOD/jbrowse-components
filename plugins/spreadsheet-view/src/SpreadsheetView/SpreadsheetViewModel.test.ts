@@ -315,6 +315,53 @@ describe('the imported file as a track', () => {
   })
 })
 
+test('"open from track" lists a track configured under an alias of the assembly', () => {
+  const SpreadsheetView = stateModelFactory()
+  const Session = types
+    .model({
+      rpcManager: types.frozen(),
+      configuration: types.frozen(),
+      tracks: types.frozen<unknown[]>(),
+      assemblies: types.frozen<unknown[]>(),
+      view: types.maybe(SpreadsheetView),
+    })
+    .volatile(() => ({
+      assemblyManager: {
+        getCanonicalAssemblyName: (name: string) =>
+          name === 'hg38' ? 'GRCh38' : name,
+      },
+    }))
+  const session = Session.create(
+    {
+      rpcManager: {},
+      configuration: {},
+      assemblies: [],
+      tracks: [
+        {
+          type: 'VariantTrack',
+          trackId: 'calls',
+          name: 'calls',
+          assemblyNames: ['hg38'],
+          adapter: {
+            type: 'VcfAdapter',
+            vcfLocation: { uri: 'calls.vcf', locationType: 'UriLocation' },
+          },
+        },
+      ],
+      view: { type: 'SpreadsheetView' },
+    },
+    {
+      pluginManager: {
+        getAdapterType: () => ({ locationKey: 'vcfLocation' }),
+      },
+    },
+  )
+  const { importWizard } = session.view!
+  expect(importWizard.tracksForAssembly('GRCh38').map(t => t.label)).toEqual([
+    'calls',
+  ])
+})
+
 test('changing the file type clears the error a wrong-type import left', () => {
   const { Session, SpreadsheetView } = makeSession()
   const session = Session.create({ rpcManager: {}, configuration: {} })

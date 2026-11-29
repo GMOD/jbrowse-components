@@ -14,6 +14,7 @@ import {
   getConfAssemblyNamesOrNone,
   getFileName,
   getTrackName,
+  isSameAssemblyName,
   toTrackConfigEntry,
 } from '@jbrowse/core/util/tracks'
 import { isAlive, types } from '@jbrowse/mobx-state-tree'
@@ -245,8 +246,11 @@ export default function stateModelFactory() {
        * #method
        */
       tracksForAssembly(selectedAssembly: string) {
+        const { assemblyManager } = getSession(self)
         return this.importableTracks.filter(t =>
-          t.assemblyNames.includes(selectedAssembly),
+          t.assemblyNames.some(name =>
+            isSameAssemblyName(name, selectedAssembly, assemblyManager),
+          ),
         )
       },
 
