@@ -36,7 +36,6 @@
     "@jbrowse/display-kit": "workspace:^",
     "@jbrowse/display-ui": "workspace:^",
     "@jbrowse/mobx-state-tree": "catalog:",
-    "@jbrowse/plugin-linear-genome-view": "workspace:^",
     "@jbrowse/render-core": "workspace:^",
     "@jbrowse/tree-sidebar": "workspace:^",
     "@jbrowse/wiggle-core": "workspace:^",
@@ -61,6 +60,7 @@
   "sideEffects": false,
   "devDependencies": {
     "@jbrowse/display-test-utils": "workspace:^",
+    "@jbrowse/plugin-linear-genome-view": "workspace:^",
     "@jbrowse/plugin-wiggle": "workspace:^"
   }
 }

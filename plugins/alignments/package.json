@@ -51,13 +51,13 @@
     "@jbrowse/wiggle-core": "workspace:^",
     "@mui/icons-material": "catalog:",
     "@mui/material": "catalog:",
-    "generic-filehandle2": "^2.5.1",
     "mobx": "catalog:",
     "mobx-react": "catalog:",
     "rxjs": "catalog:"
   },
   "devDependencies": {
-    "@jbrowse/display-test-utils": "workspace:^"
+    "@jbrowse/display-test-utils": "workspace:^",
+    "generic-filehandle2": "^2.5.1"
   },
   "peerDependencies": {
     "react": ">=19.0.0",

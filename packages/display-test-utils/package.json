@@ -12,9 +12,7 @@
     "./renderLogRecord": "./src/renderLogRecord.ts"
   },
   "dependencies": {
-    "@jbrowse/core": "workspace:^",
     "@jbrowse/display-kit": "workspace:^",
-    "@jbrowse/mobx-state-tree": "catalog:",
     "@jbrowse/render-core": "workspace:^",
     "mobx": "catalog:"
   },
@@ -22,5 +20,8 @@
     "@testing-library/react": "^16.3.3",
     "react": ">=19.0.0",
     "react-dom": ">=19.0.0"
+  },
+  "devDependencies": {
+    "@jbrowse/mobx-state-tree": "catalog:"
   }
 }

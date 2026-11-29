@@ -39,6 +39,9 @@
     "react": ">=19.0.0",
     "react-dom": ">=19.0.0"
   },
+  "devDependencies": {
+    "generic-filehandle2": "^2.5.1"
+  },
   "publishConfig": {
     "access": "public",
     "main": "esm/index.js",
