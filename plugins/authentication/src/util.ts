@@ -44,10 +44,15 @@ export async function getError(response: Response) {
 /**
  * Proves a token by issuing `probe` with it, and returns the token that
  * worked. Only a 401 condemns the credential (RFC 6750 §3.1): the account
- * drops it, and `renew` may mint one replacement, proven once and stored if the
- * server accepts it. Any other failure, such as a missing file, a rate limit or
- * a server refusing HEAD, throws and keeps the credential, so the next read
- * does not ask the user to log in again.
+ * drops it, and `renew` may mint one replacement, stored at once and proven
+ * once. Any other failure, such as a missing file, a rate limit or a server
+ * refusing HEAD, throws and keeps the credential, so the next read does not
+ * ask the user to log in again.
+ *
+ * Parallel reads prove one token side by side, and their 401s come back
+ * staggered. A 401 for a token already replaced proves the replacement
+ * instead, so a late one neither deletes the fresh token nor spends another
+ * refresh grant.
  */
 export async function proveToken({
   account,
@@ -56,12 +61,16 @@ export async function proveToken({
   describeError,
   renew,
 }: {
-  account: { removeToken: () => void; storeToken: (token: string) => void }
+  account: {
+    removeToken: () => void
+    storeToken: (token: string) => void
+    retrieveToken: () => string | undefined
+  }
   token: string
   probe: (token: string) => Promise<Response>
   describeError: (response: Response, reason?: string) => Promise<string>
   renew?: () => Promise<string | undefined>
-}) {
+}): Promise<string> {
   const response = await probe(token)
   if (response.status !== 401) {
     if (!response.ok) {
@@ -69,16 +78,23 @@ export async function proveToken({
     }
     return token
   }
+  const stored = account.retrieveToken()
+  if (stored !== undefined && stored !== token) {
+    return proveToken({ account, token: stored, probe, describeError, renew })
+  }
   account.removeToken()
   const renewed = await renew?.()
   if (renewed === undefined) {
     throw new Error(await describeError(response, 'Error validating token'))
   }
+  account.storeToken(renewed)
   const retry = await probe(renewed)
   if (retry.status === 401) {
+    if (account.retrieveToken() === renewed) {
+      account.removeToken()
+    }
     throw new Error(await describeError(retry, 'Error validating token'))
   }
-  account.storeToken(renewed)
   if (!retry.ok) {
     throw new Error(await describeError(retry))
   }

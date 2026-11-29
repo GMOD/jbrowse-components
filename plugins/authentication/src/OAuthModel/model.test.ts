@@ -130,6 +130,53 @@ test('a 401 refreshes the token once and retries the request', async () => {
   expect(fetchMock).toHaveBeenCalledTimes(6)
 })
 
+// Several tracks, or a BAM and its index, validate one token side by side, and
+// their 401s come back staggered. Each late one used to delete the token the
+// first refresh had stored and spend another grant, so a provider that rotates
+// refresh tokens rotated them once per caller and the callers ended up holding
+// different tokens.
+test('staggered 401s on one expired token spend one refresh grant', async () => {
+  makeAccount().storeToken('expired-token')
+  makeAccount().storeRefreshToken('refresh-0')
+  const refreshTokensSent: string[] = []
+  let staggered = 0
+  fetchMock.mockImplementation(async (input, init) => {
+    if (String(input).includes('/token')) {
+      refreshTokensSent.push(
+        new URLSearchParams(String(init?.body)).get('refresh_token') ?? '',
+      )
+      const grant = refreshTokensSent.length
+      await new Promise(r => setTimeout(r, 5))
+      return new Response(
+        JSON.stringify({
+          access_token: `fresh-${grant}`,
+          refresh_token: `refresh-${grant}`,
+        }),
+      )
+    }
+    if (
+      new Headers(init?.headers).get('Authorization') === 'Bearer expired-token'
+    ) {
+      const delay = 20 * staggered++
+      await new Promise(r => setTimeout(r, delay))
+      return new Response('', { status: 401 })
+    }
+    // slow enough that a late 401 lands while the fresh token is being proven
+    await new Promise(r => setTimeout(r, 30))
+    return new Response('')
+  })
+
+  const account = makeAccount()
+  const results = await Promise.all(
+    [0, 1, 2, 3, 4].map(() => account.validateToken('expired-token', location)),
+  )
+
+  expect(refreshTokensSent).toEqual(['refresh-0'])
+  expect(new Set(results)).toEqual(new Set(['fresh-1']))
+  expect(account.retrieveToken()).toBe('fresh-1')
+  expect(account.retrieveRefreshToken()).toBe('refresh-1')
+})
+
 test('the authorization request carries a generated state and no provider-specific params', async () => {
   const opened: URL[] = []
   window.open = jest.fn(url => {
