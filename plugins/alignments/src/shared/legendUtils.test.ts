@@ -960,7 +960,7 @@ describe('colorRampScales', () => {
 describe('getAlignmentsColorScales', () => {
   const model = (reads: LegendItem[], arcs: LegendItem[]) => ({
     legendItems: () => reads,
-    arcLegendTitle: 'Arc colors',
+    arcLegendTitle: 'Per-read arc colors',
     arcLegendItems: () => arcs,
     junctionLegend: { strands: [], rows: [] },
   })
@@ -1002,7 +1002,7 @@ describe('getAlignmentsColorScales', () => {
     })
     expect(
       shown(getAlignmentsColorScales(plainModel([plain], [interchrom]))),
-    ).toEqual([['Arc colors', ['Inter-chromosomal']]])
+    ).toEqual([['Per-read arc colors', ['Inter-chromosomal']]])
     expect(shown(getAlignmentsColorScales(plainModel([plain], [])))).toEqual([
       ['Read colors', ['Reads']],
     ])
@@ -1013,14 +1013,14 @@ describe('getAlignmentsColorScales', () => {
       ),
     ).toEqual([
       ['Read colors', ['Reads', 'Split segments overlap here']],
-      ['Arc colors', ['Inter-chromosomal']],
+      ['Per-read arc colors', ['Inter-chromosomal']],
     ])
     // a field's lone row stays, though it is named like the plain one
     expect(
       shown(getAlignmentsColorScales(model([plain], [interchrom]))),
     ).toEqual([
       ['Read colors', ['Reads']],
-      ['Arc colors', ['Inter-chromosomal']],
+      ['Per-read arc colors', ['Inter-chromosomal']],
     ])
   })
 
@@ -1082,7 +1082,7 @@ describe('getAlignmentsColorScales', () => {
     ).toEqual([['Read and arc colors', ['RL pair or duplication-type split']]])
     // alone, or beside a pair row of another color, it keeps its own row
     expect(shown(getAlignmentsColorScales(model([], [split])))).toEqual([
-      ['Arc colors', ['Split read (duplication-type)']],
+      ['Per-read arc colors', ['Split read (duplication-type)']],
     ])
     expect(
       shown(
@@ -1095,7 +1095,7 @@ describe('getAlignmentsColorScales', () => {
       ),
     ).toEqual([
       [
-        'Arc colors',
+        'Per-read arc colors',
         ['RL - Mates point outward', 'Split read (duplication-type)'],
       ],
     ])
@@ -1127,7 +1127,7 @@ describe('getAlignmentsColorScales', () => {
     expect(shown(scales)).toEqual([
       ['Read and connector colors', ['RL - Mates point outward']],
     ])
-    expect(arcLegendTitle('link')).toBe('Arc colors')
+    expect(arcLegendTitle('link')).toBe('Per-read arc colors')
     expect(arcLegendTitle('rule')).toBe('Read cloud colors')
   })
 
@@ -1285,7 +1285,7 @@ describe('getAlignmentsColorScales', () => {
       ),
     ).toEqual([
       ['Read colors', ['5mC']],
-      ['Arc colors', ['Long insert']],
+      ['Per-read arc colors', ['Long insert']],
     ])
   })
 })
@@ -1512,7 +1512,7 @@ describe('the junctions section', () => {
   const scalesWith = (arcs: LegendItem[], junctionLegend = junctions) =>
     getAlignmentsColorScales({
       legendItems: () => [],
-      arcLegendTitle: 'Arc colors',
+      arcLegendTitle: 'Per-read arc colors',
       arcLegendItems: () => arcs,
       junctionLegend,
     })
@@ -1525,17 +1525,17 @@ describe('the junctions section', () => {
 
   test('is headed as the menu names the band, with or without split junctions', () => {
     expect(scalesWith([]).find(s => s.id === 'junctions')?.title).toBe(
-      'Junctions',
+      'Aggregate arcs',
     )
     const strandsOnly = getAlignmentsColorScales({
       legendItems: () => [],
-      arcLegendTitle: 'Arc colors',
+      arcLegendTitle: 'Per-read arc colors',
       arcLegendItems: () => [],
       junctionLegend: junctionLegend(new Set([-1]), { read: '#d3d3d3' }),
     })
     expect(strandsOnly.find(s => s.id === 'junctions')).toMatchObject({
       id: 'junctions',
-      title: 'Junctions',
+      title: 'Aggregate arcs',
       entries: [{ label: 'Reverse transcript strand' }],
     })
   })
@@ -1664,7 +1664,7 @@ describe('the alignment marks section', () => {
     const scales = (cigarMarks: LegendItem[]) =>
       getAlignmentsColorScales({
         legendItems: () => [{ color: 'red', label: '5mC' }],
-        arcLegendTitle: 'Arc colors',
+        arcLegendTitle: 'Per-read arc colors',
         arcLegendItems: () => [],
         junctionLegend: junctionLegend(new Set(), { read: '#d3d3d3' }),
         cigarMarks,

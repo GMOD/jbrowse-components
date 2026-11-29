@@ -67,13 +67,13 @@ export function getJunctionFilterItems(model: JunctionFilterModel): MenuItem[] {
 /** The arcs' rows in "Show": the arcs, and while they draw their counts. */
 export function junctionsShowItems(model: JunctionsModel): MenuItem[] {
   return [
-    toggleItem('Show junctions', model.showJunctions, show => {
+    toggleItem('Show aggregate arcs', model.showJunctions, show => {
       model.setShowJunctions(show)
     }),
     ...(model.showJunctions
       ? [
           toggleItem(
-            'Show junction read counts',
+            'Show aggregate arc counts',
             model.showJunctionLabels,
             show => {
               model.setShowJunctionLabels(show)
@@ -95,7 +95,7 @@ export function getJunctionsPlacementItems(
   return model.showJunctions
     ? [
         {
-          label: 'Junction placement',
+          label: 'Aggregate arc placement',
           type: 'subMenu' as const,
           subMenu: radioItems(
             JUNCTIONS_PLACEMENT_OPTIONS,

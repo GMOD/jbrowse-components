@@ -610,7 +610,7 @@ Against volvox this returns the linear displays a `VariantTrack` has —
 `configuration.displays` also holds the types other views draw, such as a
 circular view's `ChordVariantDisplay`.
 
-**Read arcs, the read cloud and coverage are settings on the alignments
+**Per-read arcs, the read cloud and coverage are settings on the alignments
 display.** An alignments track has one `LinearAlignmentsDisplay`, so arcs are
 `track.applyDisplaySettings({ readConnections: { show: true } })`, and
 `jb.describeSlots(track.activeDisplay.configuration)` lists the rest. A session

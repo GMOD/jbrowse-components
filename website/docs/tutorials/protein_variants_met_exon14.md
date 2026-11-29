@@ -89,7 +89,7 @@ URL, and its `.bai` index is found beside it:
 - open `https://jbrowse.org/demos/metex14/NCI-H596_DNA.bam`, then
   `NCI-H596_RNA.bam` and `EBC-1_RNA_5pct.bam` from the same folder
 - on each RNA-seq track, turn off **Show → Show pileup** and turn on **Show →
-  Show junction read counts** in the track menu, which leaves the coverage and
+  Show aggregate arc counts** in the track menu, which leaves the coverage and
   an arc for each junction, labeled with its number of reads
 
 ## Follow exon 14 onto the structure

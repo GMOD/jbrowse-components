@@ -997,7 +997,7 @@ const JUNCTIONS_PLACEMENT: Record<string, string> = {
 // (plugins/alignments/src/LinearAlignmentsDisplay/menus/readConnections.ts)
 const READ_CONNECTIONS: Record<string, string> = {
   off: 'None',
-  arc: 'Read arcs',
+  arc: 'Per-read arcs',
   cloud: 'Read cloud',
 }
 
@@ -1258,7 +1258,7 @@ function filterFieldStep(
   const reads = fixed(gte)
   if (field === 'junction.reads' && alignments && reads !== undefined) {
     return {
-      path: `${MORE_FILTERS} → Junctions → Min reads at a junction → ${reads}`,
+      path: `${MORE_FILTERS} → Aggregate arcs → Min reads at a junction → ${reads}`,
       note: 'Hides splice junctions supported by fewer reads than this.',
     }
   }
@@ -1276,7 +1276,7 @@ function filterFieldStep(
       `${MORE_FILTERS} → Read connections → Off-screen partner connections`,
       categoryOf(equal),
       'off-screen partner connections',
-      'The section appears once read arcs, the read cloud or pileup connectors draw.',
+      'The section appears once per-read arcs, the read cloud or pileup connectors draw.',
     )
   }
   if (field === 'connection.interchrom' && alignments) {
@@ -1915,7 +1915,7 @@ export const trackFields: Record<string, FieldRecipe> = {
   // that make the picture
   height: () => [],
   'junctions.placement': fromTable(
-    'Advanced → Junction placement',
+    'Advanced → Aggregate arc placement',
     JUNCTIONS_PLACEMENT,
   ),
   readConnections: fromTable('Read connections', READ_CONNECTIONS),
@@ -1957,7 +1957,7 @@ export const trackFields: Record<string, FieldRecipe> = {
   // histogram wants: the arcs are strand-colored too, from the XS/TS tag, and
   // outdraw it.
   'junctions.show': checkbox(
-    'Show → Show junctions',
+    'Show → Show aggregate arcs',
     'Hides the splice-junction arcs and keeps the coverage band underneath them.',
   ),
   'pileup.mismatches': mismatchesStep,
@@ -1970,7 +1970,7 @@ export const trackFields: Record<string, FieldRecipe> = {
   forward: layerCheckbox('Show → Show forward'),
   reverse: layerCheckbox('Show → Show reverse'),
   translation: layerCheckbox('Show → Show translation'),
-  'junctions.labels': layerCheckbox('Show → Show junction read counts'),
+  'junctions.labels': layerCheckbox('Show → Show aggregate arc counts'),
   'readConnections.placement': fromTable(
     'Advanced → Read connections placement',
     READ_CONNECTIONS_PLACEMENT,

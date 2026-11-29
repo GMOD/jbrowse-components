@@ -216,7 +216,7 @@ const BAND_OBJECTS = new Set([
   'connectors',
 ])
 
-// A band's `show` and `mark` are the "Read arcs" and "Read cloud" checkboxes,
+// A band's `show` and `mark` are the "Per-read arcs" and "Read cloud" checkboxes,
 // which tick one at a time, so they come out as one `readConnections` entry.
 function bandEntries(
   band: string,

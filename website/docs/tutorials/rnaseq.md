@@ -214,7 +214,7 @@ On chr6, _NELFE_ and _SKIV2L_ sit back to back on opposite strands. Type
 Every junction so far joins an exon to a downstream one. A circular RNA joins
 the end of an exon back to the start of an upstream one. A short read across
 that joint aligns in two pieces, and the aligner writes the second piece into
-the read's `SA` tag. JBrowse counts split-read junctions in the junctions band
+the read's `SA` tag. JBrowse counts split-read junctions in the aggregate arcs
 beside the N-gap splices, one arc per junction, and colors each by its class. A
 back-splice is a duplication-type split, drawn in the teal JBrowse uses for an
 RL pair (mates pointing away from each other). **Split-read junctions → Hide
@@ -272,7 +272,7 @@ The assembly is hg38:
 }
 ```
 
-The reads load as an alignments track with junction read counts shown:
+The reads load as an alignments track with aggregate arc counts shown:
 
 ```json addtrack loc=chr7:100,021,500-100,026,000
 {
@@ -365,7 +365,7 @@ of laps. The demo holds HEK293 isoCirc reads aligned with `minimap2 -ax splice`:
 ```
 
 _CDR1as_ is a single-exon circle antisense to _CDR1_. Type
-`chrX:140,782,800-140,785,000` into the location box. In the junctions band,
+`chrX:140,782,800-140,785,000` into the location box. In the aggregate arcs,
 JBrowse counts every lap of every read as a crossing of the back-splice, and the
 pileup shows the pieces of each read stacked over the one exon:
 
@@ -373,7 +373,7 @@ pileup shows the pieces of each read stacked over the one exon:
 
 ## Load STAR, regtools and portcullis junction tables
 
-The read counts on a reads track's junction arcs come from the reads in view. A
+The read counts on a reads track's aggregate arcs come from the reads in view. A
 junction table from an RNA-seq pipeline adds whole-library read counts, an
 annotated-or-novel flag and portcullis's filtering verdict. One `awk` line
 converts each table to BED, with the intron as the interval, the read count as
@@ -498,11 +498,11 @@ can read them:
 }
 ```
 
-The `filter` applies the junctions menu's read-support floor to the
-whole-library counts in the file and keeps the canonical motifs, which drops the
-duplicate of a junction that wrong-strand reads create on the opposite strand.
-The color's `scale.domain` lists the `known_junction` values as strings because
-the adapter reads extra columns as text.
+The `filter` applies the aggregate arcs' read-support floor to the whole-library
+counts in the file and keeps the canonical motifs, which drops the duplicate of
+a junction that wrong-strand reads create on the opposite strand. The color's
+`scale.domain` lists the `known_junction` values as strings because the adapter
+reads extra columns as text.
 
 **Advanced → Edit plot...** in the track menu edits the same marks, colors and
 filter on an open track.

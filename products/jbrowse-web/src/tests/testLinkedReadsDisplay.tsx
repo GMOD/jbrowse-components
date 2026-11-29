@@ -17,7 +17,7 @@ type DisplayMode = 'arc' | 'cloud' | 'bezier' | 'linked' | 'stack'
 // 'stack' instead enable linked reads via the "View as pairs/link supplementary alignments"
 // checkbox, and differ only in the caller's snapshot.
 const MENU_PATHS: Record<DisplayMode, string[]> = {
-  arc: ['Read connections', 'Read arcs'],
+  arc: ['Read connections', 'Per-read arcs'],
   cloud: ['Read connections', 'Read cloud'],
   bezier: ['Read connections', 'Pileup connectors'],
   linked: ['Read connections', 'View as pairs/link supplementary alignments'],

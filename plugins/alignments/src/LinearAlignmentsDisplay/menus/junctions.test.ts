@@ -64,11 +64,11 @@ function click(items: MenuItem[], label: string) {
 describe('junctions rows in Show', () => {
   test('the counts appear only while the arcs draw', () => {
     const model = makeModel()
-    expect(labelsOf(junctionsShowItems(model))).toEqual(['Show junctions'])
+    expect(labelsOf(junctionsShowItems(model))).toEqual(['Show aggregate arcs'])
     model.showJunctions = true
     expect(labelsOf(junctionsShowItems(model))).toEqual([
-      'Show junctions',
-      'Show junction read counts',
+      'Show aggregate arcs',
+      'Show aggregate arc counts',
     ])
   })
 })
@@ -79,7 +79,7 @@ describe('junctions placement row', () => {
     expect(getJunctionsPlacementItems(model)).toEqual([])
     model.showJunctions = true
     expect(labelsOf(getJunctionsPlacementItems(model))).toEqual([
-      'Junction placement',
+      'Aggregate arc placement',
     ])
   })
 
@@ -89,7 +89,10 @@ describe('junctions placement row', () => {
     const model = { ...makeModel(), showJunctions: true }
     model.junctionsPlacement = 'above'
     click(
-      subMenuByLabel(getJunctionsPlacementItems(model), 'Junction placement'),
+      subMenuByLabel(
+        getJunctionsPlacementItems(model),
+        'Aggregate arc placement',
+      ),
       'Over coverage',
     )
     expect(model.junctionsPlacement).toBe('overlay')
@@ -99,7 +102,10 @@ describe('junctions placement row', () => {
     const model = makeModel()
     model.showJunctions = true
     click(
-      subMenuByLabel(getJunctionsPlacementItems(model), 'Junction placement'),
+      subMenuByLabel(
+        getJunctionsPlacementItems(model),
+        'Aggregate arc placement',
+      ),
       'Below coverage',
     )
     expect(model.junctionsPlacement).toBe('below')
@@ -110,7 +116,7 @@ describe('junctions placement row', () => {
     model.showJunctions = true
     const rows = subMenuByLabel(
       getJunctionsPlacementItems(model),
-      'Junction placement',
+      'Aggregate arc placement',
     )
     expect(labelsOf(rows)).toEqual([
       'Auto (minimize overlap)',

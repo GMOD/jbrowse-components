@@ -1303,7 +1303,7 @@ test('read connections come back as the display’s band draws them', async () =
   // once, as the display's key folds them
   expect(arcs.arcLegend.color).toHaveLength(new Set(arcs.arcLegend.color).size)
   expect(arcs.arcLegend.label).toContain('LL pair or inversion split')
-  expect(arcs.arcLegendTitle).toBe('Arc colors')
+  expect(arcs.arcLegendTitle).toBe('Per-read arc colors')
   expect(new Set(arcs.arcs.width)).toEqual(new Set([1]))
 
   const abnormal = await engine.alignments({

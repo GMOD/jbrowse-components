@@ -7,9 +7,10 @@ import { junctionLabelsConfigSchema } from './junctionLabelsConfigSchema.ts'
 /**
  * #config Junctions
  * #category display
- * The alignments display's `junctions` setting: the junction arcs, over the
- * coverage band or in a strip above or below it, and in a strip of their own
- * while `coverage.show` is off. The band counts each splice junction from the
+ * The alignments display's `junctions` setting, the band the track menu calls
+ * Aggregate arcs: one arc per junction, standing for every read with it, over
+ * the coverage band or in a strip above or below it, and in a strip of their
+ * own while `coverage.show` is off. The band counts each splice junction from the
  * reads' N gaps, each deletion of 50 bp or more the reads carry as a D inside
  * one record (secondary alignments left out), and each same-reference join of
  * a split read's segments by its class (`junction.class`: `deletion`,

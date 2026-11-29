@@ -15,6 +15,11 @@ overlap freely, so which mark a hover resolves to, which one a setting hides and
 which one paints on top are one question asked in three places. The answers have
 to agree.
 
+Users see the arcs mark as **Per-read arcs** (the Read connections radio and
+the band's chip, legend heading "Per-read arc colors"): one arc per read pair
+or split read. The junctions band, one arc per junction standing for every read
+with it, is a separate band that users see as **Aggregate arcs**.
+
 ## Where the band sits
 
 **`readConnections.placement` puts the band `below` the coverage band (the

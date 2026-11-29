@@ -979,14 +979,14 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
       {
         actions: [
           { type: 'click', selector: '[data-testid="track_menu_icon"]' },
-          ...menuCascade(['Read connections', 'Read arcs']),
+          ...menuCascade(['Read connections', 'Per-read arcs']),
         ],
-        annotations: [{ type: 'box', anchor: { text: 'Read arcs' } }],
+        annotations: [{ type: 'box', anchor: { text: 'Per-read arcs' } }],
       },
       {
         // a radio row keeps the menu open
         actions: [
-          { type: 'click', text: 'Read arcs' },
+          { type: 'click', text: 'Per-read arcs' },
           { type: 'press', key: 'Escape' },
           { type: 'press', key: 'Escape' },
           // the Escapes see only the menu closing, not the display refetch

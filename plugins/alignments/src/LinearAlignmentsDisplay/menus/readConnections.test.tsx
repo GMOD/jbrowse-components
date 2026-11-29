@@ -108,7 +108,7 @@ describe('read connections menu', () => {
       'Ordinary pairs',
       'Connection band',
       'None',
-      'Read arcs',
+      'Per-read arcs',
       'Read cloud',
     ])
     const rowKinds = items.map(i => i.type)
@@ -144,7 +144,7 @@ describe('read connections menu', () => {
   test('the Connection band radios pick one of none, arcs and the cloud', () => {
     const model = makeModel()
     expect(checked(model)).toEqual(['None'])
-    click(rows(model), 'Read arcs')
+    click(rows(model), 'Per-read arcs')
     expect(model.drawnReadConnections).toBe('link')
     click(rows(model), 'Read cloud')
     expect(model.drawnReadConnections).toBe('rule')

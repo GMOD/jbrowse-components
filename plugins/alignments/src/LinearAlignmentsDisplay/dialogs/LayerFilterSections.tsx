@@ -23,7 +23,7 @@ const LayerFilterSections = observer(function LayerFilterSections({
     <>
       {junctions ? (
         <>
-          <FormHeading>Junctions</FormHeading>
+          <FormHeading>Aggregate arcs</FormHeading>
           <CategoryRow
             label="Split-read junctions"
             all="All junctions"

@@ -332,10 +332,10 @@ an `onClick` gets nothing, `closeContextMenu` ran first.
   routes the fit volatile back through the layout it feeds.
 - **Each band that draws is named once by a chip at its top-left**
   (`bandChips`, `BandChipsOverlay`), over its own marks, reserving no px:
-  `Coverage`, with `Junction arcs` and the read connections beside it while
-  they draw over the histogram, then each strip and `Pileup` on the first
-  lane drawing it. The read connections chip is the mark's menu name (`Read
-  arcs`, `Read cloud`). The × writes the slot the Show menu writes. A lone
+  `Coverage`, with `Aggregate arcs` (the junctions band) and the read
+  connections beside it while they draw over the histogram, then each strip
+  and `Pileup` on the first lane drawing it. The read connections chip is the
+  mark's menu name (`Per-read arcs`, `Read cloud`). The × writes the slot the Show menu writes. A lone
   band gets no chip, so a × never empties the track. The chips start past a
   left-side axis's gutter (`leftAxisGutterWidth`); under a facet the row
   heading the first lane, whichever band sits at its `sectionTop` (a strip

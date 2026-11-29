@@ -149,7 +149,7 @@ export const volvoxAlignmentsLinks: readonly SampleLink[] = [
       trackId: 'volvox_sv_cram',
       readConnections: { show: true },
     }),
-    label: 'Volvox SV: read arcs',
+    label: 'Volvox SV: per-read arcs',
   },
   {
     href: volvoxView('ctgA:1-50000', {
@@ -203,7 +203,7 @@ export const volvoxAlignmentsLinks: readonly SampleLink[] = [
       sort: 'spliced',
       junctions: { labels: { show: true } },
     }),
-    label: 'Volvox RNA-seq: junction read counts, spliced reads first',
+    label: 'Volvox RNA-seq: aggregate arc counts, spliced reads first',
   },
   {
     href: volvoxView('ctgA:1-11300', {

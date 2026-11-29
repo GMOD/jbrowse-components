@@ -3,8 +3,8 @@ import { ConfigurationSchema } from '@jbrowse/core/configuration'
 /**
  * #config JunctionLabels
  * #category display
- * The junctions band's `labels` layer: each junction's supporting-read count,
- * drawn at its arc's apex.
+ * The junctions band's `labels` layer, the track menu's Show aggregate arc
+ * counts: each junction's supporting-read count, drawn at its arc's apex.
  *
  * #example
  * ```js

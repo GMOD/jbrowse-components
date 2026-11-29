@@ -41,7 +41,7 @@ export type ReadConnectionsMark = (typeof READ_CONNECTIONS_MARKS)[number]
 // Each mark's name in the menu's radios and on the band's chip.
 export const READ_CONNECTIONS_MARK_LABELS: Record<ReadConnectionsMark, string> =
   {
-    link: 'Read arcs',
+    link: 'Per-read arcs',
     rule: 'Read cloud',
   }
 

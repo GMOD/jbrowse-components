@@ -10,8 +10,8 @@ import { readConnectionsOrdinaryPairsConfigSchema } from './readConnectionsOrdin
  * #config ReadConnections
  * #category display
  * The alignments display's `readConnections` setting: the band of
- * connections between mates and split segments, drawn as arcs or as the read
- * cloud, which plots each pair at its insert size. The connectors drawn over
+ * connections between mates and split segments, drawn as arcs (the track
+ * menu's Per-read arcs) or as the read cloud, which plots each pair at its insert size. The connectors drawn over
  * the pileup's own rows are `pileup.connectors`. Both paint a connection
  * its insert size and orientation class, in the colors the reads'
  * `encoding.color` declares for that field, and the display's `filter` picks

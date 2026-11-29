@@ -695,7 +695,7 @@ export function configSlotActions(self: ConfigSlotSelf) {
 
     /**
      * #action
-     * What the "Read arcs" and "Read cloud" checkboxes write: 'off' hides the
+     * What the "Per-read arcs" and "Read cloud" checkboxes write: 'off' hides the
      * band and keeps its mark for the way back.
      */
     setDrawnReadConnections(mode: ReadConnectionsMode) {

@@ -188,7 +188,7 @@ test('under section chips, whichever row heads the first lane leads them', () =>
 })
 
 test('the read connections chip is named by the mark the band draws', () => {
-  expect(bandChipLabel('readConnections', 'link')).toBe('Read arcs')
+  expect(bandChipLabel('readConnections', 'link')).toBe('Per-read arcs')
   expect(bandChipLabel('readConnections', 'rule')).toBe('Read cloud')
-  expect(bandChipLabel('junctions', 'link')).toBe('Junctions')
+  expect(bandChipLabel('junctions', 'link')).toBe('Aggregate arcs')
 })

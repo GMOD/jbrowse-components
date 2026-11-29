@@ -164,9 +164,9 @@ test('the band chips start at the edge and the coverage axis stands past its chi
   expect(display.axes[0]?.left).toBe(bandChipRowWidth(['Coverage']))
 })
 
-test('the read arcs chip hides the read connections band', () => {
+test('the per-read arcs chip hides the read connections band', () => {
   const display = displayWithArcs()
-  fireEvent.click(screen.getByTitle('Hide read arcs'))
+  fireEvent.click(screen.getByTitle('Hide per-read arcs'))
   expect(display.drawnReadConnections).toBe('off')
   expect(display.showCoverage).toBe(true)
   expect(display.showPileup).toBe(true)
@@ -182,17 +182,17 @@ test('the coverage chip hides the coverage band', () => {
 test('junctions split by auto placement get one chip, on their strip', () => {
   const display = displayWithSplitJunctions()
   expect(display.renderSections[0]!.bands.reserved.junctions).toBeGreaterThan(0)
-  expect(screen.getAllByTestId('band_chip_Junctions')).toHaveLength(1)
+  expect(screen.getAllByTestId('band_chip_Aggregate arcs')).toHaveLength(1)
   expect(
     within(screen.getByTestId('band_chips_junctions')).getByTitle(
-      'Hide junctions',
+      'Hide aggregate arcs',
     ),
   ).toBeTruthy()
 })
 
 test('the junctions chip hides the junctions', () => {
   const display = displayWithSplitJunctions()
-  fireEvent.click(screen.getByTitle('Hide junctions'))
+  fireEvent.click(screen.getByTitle('Hide aggregate arcs'))
   expect(display.showJunctions).toBe(false)
   expect(display.showCoverage).toBe(true)
   expect(display.showPileup).toBe(true)
@@ -228,7 +228,7 @@ test('under a facet with coverage hidden, the strip heading the first lane leads
   renderOverlays(display)
   const [firstGroupChip] = screen.getAllByTestId('group-label-chip')
   expect(display.renderSections[0]!.bands.top.readConnections).toBe(0)
-  expect(within(firstGroupChip!).getByTitle('Hide read arcs')).toBeTruthy()
+  expect(within(firstGroupChip!).getByTitle('Hide per-read arcs')).toBeTruthy()
   expect(screen.queryByTestId('band_chips_readConnections')).toBeNull()
 })
 
@@ -237,7 +237,7 @@ test('under a facet, arcs placed above the coverage lead the topmost group chip,
   display.setReadConnectionsPlacement('above')
   renderOverlays(display)
   const [firstGroupChip] = screen.getAllByTestId('group-label-chip')
-  expect(within(firstGroupChip!).getByTitle('Hide read arcs')).toBeTruthy()
+  expect(within(firstGroupChip!).getByTitle('Hide per-read arcs')).toBeTruthy()
   expect(within(firstGroupChip!).queryByTitle('Hide coverage')).toBeNull()
   expect(screen.getByTestId('band_chips_coverage').style.top).toBe(
     `${coverageBandTop(display.renderSections[0]!) + 1}px`,

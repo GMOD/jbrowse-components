@@ -2217,7 +2217,7 @@ describe('rows the layer menus hand to other menus', () => {
       'Max layout height',
       'Read connections placement',
       'Read connections line width',
-      'Junction placement',
+      'Aggregate arc placement',
     ])
   })
 
@@ -2225,11 +2225,14 @@ describe('rows the layer menus hand to other menus', () => {
     const display = createDisplay()
     display.setShowJunctions(true)
     expect(labelsUnder(display, 'Show')).toEqual(
-      expect.arrayContaining(['Show junctions', 'Show junction read counts']),
+      expect.arrayContaining([
+        'Show aggregate arcs',
+        'Show aggregate arc counts',
+      ]),
     )
-    expect(hasMenuItem(display.trackMenuItems(), 'Junction placement')).toBe(
-      true,
-    )
+    expect(
+      hasMenuItem(display.trackMenuItems(), 'Aggregate arc placement'),
+    ).toBe(true)
   })
 
   // With coverage hidden the choice is still between the strip above, arcs
@@ -2239,9 +2242,9 @@ describe('rows the layer menus hand to other menus', () => {
     display.setShowJunctions(true)
     display.setJunctionsPlacement('above')
     display.setShowCoverage(false)
-    expect(hasMenuItem(display.trackMenuItems(), 'Junction placement')).toBe(
-      true,
-    )
+    expect(
+      hasMenuItem(display.trackMenuItems(), 'Aggregate arc placement'),
+    ).toBe(true)
   })
 })
 

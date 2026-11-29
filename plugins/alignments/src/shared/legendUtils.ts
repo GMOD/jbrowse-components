@@ -430,7 +430,7 @@ const JUNCTION_STRAND_LABELS = [
 ] as const
 
 /** The junctions band's key heading, as its menu names it. */
-export const JUNCTION_LEGEND_TITLE = 'Junctions'
+export const JUNCTION_LEGEND_TITLE = 'Aggregate arcs'
 
 /**
  * The junction strands and the other junction kinds the junctions band draws,
@@ -947,7 +947,7 @@ export function arcLegendTitle(readConnections: ReadConnectionsMode) {
   return readConnections === 'rule'
     ? 'Read cloud colors'
     : readConnections === 'link'
-      ? 'Arc colors'
+      ? 'Per-read arc colors'
       : 'Connector colors'
 }
 

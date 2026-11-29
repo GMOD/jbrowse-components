@@ -20,9 +20,9 @@ toggles turn either panel off independently:
 - **Height:** a track configured with its pileup hidden opens at 100 px rather
   than 250; the toggles keep whatever height the track has. Drag the track's
   bottom edge to resize it.
-- **Strips:** a read-connections or junctions strip drawn above or below the
-  coverage keeps a fixed height, and the coverage takes the rest; drag the edge
-  the strip shares with the coverage to resize it.
+- **Strips:** a read-connections or aggregate arcs strip drawn above or below
+  the coverage keeps a fixed height, and the coverage takes the rest; drag the
+  edge the strip shares with the coverage to resize it.
 
 ## Sorting reads
 
@@ -234,8 +234,8 @@ which makes grouping a check on the reads:
 <Figure caption="GIAB HG002 nanopore reads grouped by strand, each band's coverage from that strand's reads alone. The left box disagrees in the reverse band only, the right box in both." src="/img/alignments/strand_split_coverage.png" />
 
 **Presets → SV channels** in the track menu groups by **SV kind**, draws only
-the evidence reads, and swaps the junction arcs for read arcs, so each kind of
-SV evidence gets a separate coverage band, reads and arcs. See
+the evidence reads, and swaps the aggregate arcs for per-read arcs, so each kind
+of SV evidence gets a separate coverage band, reads and arcs. See
 [SV channels](/docs/user_guides/sv_visualization#sv-channels) for how to read
 it.
 
@@ -311,7 +311,7 @@ The track menu's **Filter by** has two kinds of filter.
 - **Which reads count**: SAM flags (drop duplicates and secondaries, or keep
   only properly-paired reads), a tag value (`HP:1` for one haplotype, `HP:*` for
   any read with the tag), and **Mapping quality**, which hides reads under a
-  minimum MAPQ as `samtools view -q` does. The coverage histogram, the junction
+  minimum MAPQ as `samtools view -q` does. The coverage histogram, the aggregate
   arcs and the insert-size colors count only the reads these keep.
 - **Which reads are drawn**: the read name, the splicing radios (only spliced
   reads, with a reference skip `N` in the CIGAR, or only unspliced ones), split
@@ -327,9 +327,11 @@ for this haplotype (HP:n)_ and _Filter for this read group (RG:x)_ read their
 value off that read. They combine, and **Clear read/tag filters** appears once
 any is active.
 
-## Junctions
+## Aggregate arcs
 
-Junction arcs draw automatically over spliced alignments (`N` in the CIGAR), so
+One aggregate arc stands for every read with the same exact junction: an RNA
+splice, a deletion of 50 bp or more carried inside a read, or a split read's
+join. The arcs draw automatically over spliced alignments (`N` in the CIGAR), so
 RNA-seq and Iso-Seq junctions appear with no setup; on RNA-seq this layer is the
 sashimi plot. The [RNA-seq tutorial](/docs/tutorials/rnaseq) works them on real
 data. Each splice arc has a strand and a splice motif:
@@ -350,19 +352,19 @@ reads carrying exactly that gap, so reads that agree to the base share one arc.
 In a repeat the reads can place the gap at different positions, and several arcs
 draw over one deletion; the coverage dip under them shows it as one.
 
-**Show → Show junctions** turns them on and off, and **Show → Show junction read
-counts** prints each junction's supporting-read count on its arc. While the arcs
-draw:
+**Show → Show aggregate arcs** turns them on and off, and **Show → Show
+aggregate arc counts** prints each junction's supporting-read count on its arc.
+While the arcs draw:
 
 - **Filter by → Non-canonical junctions → Hide non-canonical junctions** drops
   junctions whose motif is none of the three canonical pairs. On deep RNA-seq
   the thin arcs are mostly these, so it is the filter to reach for first. **Only
   non-canonical junctions** keeps just those, for checking an aligner's output.
-- The Junctions section of **Filter by → More filters...** shows, hides or keeps
-  only the **Split-read junctions** that split alignments (SA tag) imply beside
-  the arcs from gaps, the N-gap splices and gapped deletions, and **Min reads at
-  a junction** drops the junctions with fewer reads.
-- **Advanced → Junction placement** sets where the arcs sit
+- The Aggregate arcs section of **Filter by → More filters...** shows, hides or
+  keeps only the **Split-read junctions** that split alignments (SA tag) imply
+  beside the arcs from gaps, the N-gap splices and gapped deletions, and **Min
+  reads at a junction** drops the junctions with fewer reads.
+- **Advanced → Aggregate arc placement** sets where the arcs sit
   ([`junctions.placement`](/docs/config/junctions/#slot-placement)):
   - **Over coverage** (`overlay`, the default) draws them on the coverage
     histogram.
@@ -376,21 +378,22 @@ draw:
 - **Advanced → Coverage axis... → Scale → Log** keeps the shallower junctions
   visible when one junction peak dominates the coverage histogram.
 
-<Figure caption="Junction arcs over B2M RNA-seq with read-support labels on and coverage on a log scale." src="/img/alignments_track_arcs.png" />
+<Figure caption="Aggregate arcs over B2M RNA-seq with read-support labels on and coverage on a log scale." src="/img/alignments_track_arcs.png" />
 
 ## Read connections
 
 The track menu's **Read connections** submenu connects paired or split reads,
 the long-range relationships behind structural variants.
 
-### Read arcs
+### Per-read arcs
 
-**Read connections → Read arcs** draws a bezier curve between the ends of each
-pair, so long-range and discordant pairs stand out from the short local arcs.
-The arcs and the read cloud paint insert size and orientation, in the colors
-**Color by → Insert size and orientation** gives the reads. See
-[Read arcs](/docs/user_guides/sv_visualization#read-arcs) on the SV page for
-what each pattern means.
+One per-read arc joins the two ends of one read pair or split read. **Read
+connections → Per-read arcs** draws each as a bezier curve, so long-range and
+discordant pairs stand out from the short local arcs. The arcs and the read
+cloud paint insert size and orientation, in the colors **Color by → Insert size
+and orientation** gives the reads. See
+[Per-read arcs](/docs/user_guides/sv_visualization#per-read-arcs) on the SV page
+for what each pattern means.
 
 - **Mate not loaded:** a large semicircle reaching toward it.
 - **Mate on another chromosome:** an arc when that chromosome is on screen, and
@@ -416,7 +419,7 @@ what each pattern means.
 
 Dragging the track taller re-fits the arcs.
 
-<Figure caption="Choosing Read arcs from the Read connections submenu." src="/img/alignments/select_arc_display.png" />
+<Figure caption="Choosing Per-read arcs from the Read connections submenu." src="/img/alignments/select_arc_display.png" />
 
 ### Read cloud
 

@@ -97,8 +97,8 @@ The foundations:
 
 ## What changed since v4
 
-- One `LinearAlignmentsDisplay` draws pileup, coverage, read arcs and read cloud
-  as its bands (`readConnections: { show: true }`); `LinearPileupDisplay`,
+- One `LinearAlignmentsDisplay` draws pileup, coverage, per-read arcs and read
+  cloud as its bands (`readConnections: { show: true }`); `LinearPileupDisplay`,
   `LinearSNPCoverageDisplay`, `LinearReadArcsDisplay` and
   `LinearReadCloudDisplay` are aliases of it, not types to `replaceDisplay` to.
 - A view's launch keys go directly on the view object in a spec or a snapshot;
@@ -192,9 +192,9 @@ await view.launchTrack('mytrack', {}, { type: 'LinearVariantDisplay' })
 ```
 
 A variation the display owns is a setting on it: an alignments track has one
-`LinearAlignmentsDisplay` whose read arcs, read cloud and coverage are slots, so
-arcs are `applyDisplaySettings({ readConnections: { show: true } })` and
-`describeSlots` lists what else it takes.
+`LinearAlignmentsDisplay` whose per-read arcs, read cloud and coverage are
+slots, so arcs are `applyDisplaySettings({ readConnections: { show: true } })`
+and `describeSlots` lists what else it takes.
 
 A display's grammar settings are its plot: `display.plot` lists them by slot
 name, and `display.plotKeys` names the ones that display's config declares a

@@ -155,17 +155,17 @@ usual first setting to try: a pair of abnormal orientation takes its
 orientation's color whatever its insert, and a pair of normal orientation takes
 its insert's, red for the classic deletion and pink for an insertion.
 
-### Read arcs
+### Per-read arcs
 
-With
-[**Read connections → Read arcs**](/docs/user_guides/alignments_track#read-arcs)
+One per-read arc joins the two ends of one read pair or split read. With
+[**Read connections → Per-read arcs**](/docs/user_guides/alignments_track#per-read-arcs)
 on, concordant pairs make short local arcs, so a deletion reads as a bundle of
 long red arcs standing on the same two breakpoints. An arc's thickness scales
 with the reads behind it, so the arcs show how much support a junction has as
 well as where it is; [](/docs/tutorials/k562_fusions) counts a fusion's support
 that way.
 
-<Figure caption="Read arcs over a deletion in a trio, with the SV call on top. Red arcs are pairs with a larger-than-expected insert." src="/img/multi-sv-trio.png" />
+<Figure caption="Per-read arcs over a deletion in a trio, with the SV call on top. Red arcs are pairs with a larger-than-expected insert." src="/img/multi-sv-trio.png" />
 
 Hover any arc for its classification. A read can have a grey LR fill and still
 have a colored arc: the read itself crosses the breakpoint, splits into a
@@ -178,7 +178,7 @@ an inversion, so the arc is evidence from one molecule.
 Every scheme above paints one pileup, so an event's evidence is mixed into the
 rows around it. **Presets → SV channels** takes the same reads apart into one
 band per kind of SV evidence, each with a coverage curve, its evidence reads and
-their arcs, and drops the junction arcs over coverage:
+their arcs, and drops the aggregate arcs over coverage:
 
 - **Bands:** deletion-type, duplication-type, inversion, a partner on another
   chromosome or unmapped, an SV-size insertion, and no SV evidence. A band
@@ -334,13 +334,13 @@ synteny view. [](/docs/tutorials/cancer_sv) does that with COLO829's der(3).
 
 ## Signatures by SV type
 
-| SV type            | Read pairs                            | Coverage                                                 | Clipping and arcs                                                                                                             |
-| ------------------ | ------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Deletion           | red, insert larger than expected      | drops between the breakpoints, halves for a heterozygote | clipped reads at both edges, unusually long arcs, gold split-read arcs, a gold junction arc from reads that carry it as a gap |
-| Insertion          | pink, insert smaller than expected    | unchanged                                                | clipped reads at one site, a purple insertion indicator, mates unmapped once the insertion outruns the fragment               |
-| Inversion          | green LL and navy RR at the junctions | unchanged                                                | clipped reads at both breakpoints, green and navy split-read arcs                                                             |
-| Tandem duplication | teal RL                               | elevated over the duplicated segment                     | teal split-read arcs jumping back upstream across the junction                                                                |
-| Translocation      | rust, mate on another chromosome      | unchanged                                                | a cluster of rust reads at one end, arcs drawn as verticals at the view edge                                                  |
+| SV type            | Read pairs                            | Coverage                                                 | Clipping and arcs                                                                                                              |
+| ------------------ | ------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Deletion           | red, insert larger than expected      | drops between the breakpoints, halves for a heterozygote | clipped reads at both edges, unusually long arcs, gold split-read arcs, a gold aggregate arc from reads that carry it as a gap |
+| Insertion          | pink, insert smaller than expected    | unchanged                                                | clipped reads at one site, a purple insertion indicator, mates unmapped once the insertion outruns the fragment                |
+| Inversion          | green LL and navy RR at the junctions | unchanged                                                | clipped reads at both breakpoints, green and navy split-read arcs                                                              |
+| Tandem duplication | teal RL                               | elevated over the duplicated segment                     | teal split-read arcs jumping back upstream across the junction                                                                 |
+| Translocation      | rust, mate on another chromosome      | unchanged                                                | a cluster of rust reads at one end, arcs drawn as verticals at the view edge                                                   |
 
 Any one column has artifacts that produce it, and in segmental duplications and
 repeats all of them are common, so combine several before calling. Zoomed inside
@@ -436,9 +436,9 @@ open **HG002 BAM ultralong nanopore+whatshap** beside **HG002 GIAB consensus SV
 
 ## Working with large SVs
 
-The pileup, read arcs and read cloud only render once the view is zoomed in far
-enough to load the reads, and a very large SV cannot be spanned in one pileup.
-For large or inter-chromosomal SVs:
+The pileup, per-read arcs and read cloud only render once the view is zoomed in
+far enough to load the reads, and a very large SV cannot be spanned in one
+pileup. For large or inter-chromosomal SVs:
 
 - Survey the region with a BigWig coverage track, or a
   [multi-quantitative track](/docs/user_guides/quantitative_track) for tumor vs
@@ -471,7 +471,7 @@ this through with the HG008 phased tumor assembly.
 | ------------------------------------ | ------------------------------- | -------------------------------------------------- |
 | Pileup (default)                     | Default lower panel             | Base-level detail, individual reads                |
 | Color by insert size and orientation | Color by in track menu          | Long, short and abnormally oriented pairs          |
-| Read arcs                            | Read connections in track menu  | Overview of long-range connections                 |
+| Per-read arcs                        | Read connections in track menu  | Overview of long-range connections                 |
 | SV channels                          | Presets in track menu           | One band per kind of SV evidence, with arcs        |
 | Read cloud                           | Read connections in track menu  | Counting discordant pairs, orientation per read    |
 | Linear read vs ref...                | Right-click on any read         | Complex alignment of a single long read            |
