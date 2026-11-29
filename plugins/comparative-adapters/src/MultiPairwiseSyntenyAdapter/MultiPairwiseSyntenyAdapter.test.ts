@@ -482,6 +482,26 @@ describe('MultiPairwiseSyntenyAdapter', () => {
     expect(String(b.get('syntenyId'))).toMatch(/^0:[^:]+:7000-9000$/)
   })
 
+  // The multiway display reads a gap between two pieces sharing a recordId as
+  // the record's own deletion, so two children's row 0 must not share one
+  it("prefixes a clipped piece's recordId with its child index", async () => {
+    const pieces = await firstValueFrom(
+      makeAdapter([
+        paf('b_vs_anchor', ['genomeB', 'anchor']),
+        paf('d_vs_anchor', ['genomeD', 'anchor']),
+      ])
+        .getFeaturesInMultipleRegions(
+          [{ assemblyName: 'anchor', refName: 'ctgA', start: 7000, end: 9000 }],
+          { clipToRegion: true },
+        )
+        .pipe(toArray()),
+    )
+    expect(pieces.map(f => f.get('recordId'))).toEqual([
+      '0-0-t-anchor',
+      '1-0-t-anchor',
+    ])
+  })
+
   it('keeps a gene child record whole when clipping to the region', async () => {
     const mcscan = (mate: string) => ({
       type: 'MCScanAnchorsAdapter',

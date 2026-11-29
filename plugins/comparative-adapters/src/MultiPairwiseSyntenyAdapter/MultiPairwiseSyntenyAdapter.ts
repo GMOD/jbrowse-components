@@ -175,8 +175,9 @@ function readChildConfs(conf: unknown) {
 /**
  * A child's feature re-keyed so the star's ids stay distinct: the indexed
  * adapters key on a file offset, and two files have the same offsets. The
- * multiway display groups pairwise records on `syntenyId` before `id()`, so
- * both carry the child index or two children's rows would fold into one group.
+ * multiway display groups pairwise records on `syntenyId` before `id()`, and
+ * joins pieces sharing a `recordId`, so all three carry the child index or two
+ * children's rows would fold into one group.
  */
 function rekey(index: number, feature: Feature) {
   const data: SimpleFeatureSerialized = {
@@ -185,6 +186,9 @@ function rekey(index: number, feature: Feature) {
   }
   if (data.syntenyId !== undefined) {
     data.syntenyId = `${index}:${data.syntenyId}`
+  }
+  if (data.recordId !== undefined) {
+    data.recordId = `${index}-${data.recordId}`
   }
   return new SyntenyFeature(data)
 }
