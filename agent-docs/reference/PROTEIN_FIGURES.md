@@ -56,7 +56,7 @@ and are machine-local under `~/src/protein-figure-builders/` (`hero-figures/`,
   - Helix A (Thr4–Val18, the PDB HELIX records) is orange in all three views:
     a domains2genome track (`specs/hbb_helix_a/`), the strip's `features`
     fill (`#ffbe7d`, light so the magenta band stays magenta), and the
-    structures' `color.values`. Chain B draws as 146 per-residue cartoon marks
+    structures' `lookup` values. Chain B draws as 146 per-residue cartoon marks
     so its own helix A is a darker `#a84a00`, since one orange read as one
     helix where it lies against the Val6 chain's.
   - The tree is NCBI Taxonomy lineages, topology only, polytomies kept;
@@ -115,8 +115,8 @@ and are machine-local under `~/src/protein-figure-builders/` (`hero-figures/`,
   other substrates).
 - **KRAS G12C** (`protein_figure_kras_g12c.ts`) and the scan-vs-AlphaMissense
   pair (`protein_figure_scan_vs_alphamissense.ts`: BRCA1 1T15 M1775R and the
-  TP53 3KMD dimer on DNA R248Q, folds painted by `color.field: 'track'` and by
-  `alphaMissense`) stay in the gallery. The older specs are in
+  TP53 3KMD dimer on DNA R248Q, folds painted by a `lookup` of a genome track
+  and by `alphaMissense`) stay in the gallery. The older specs are in
   `protein_variants.ts`.
 
 Hosted data: `jbrowse.org/demos/metex14/`, `jbrowse.org/demos/brca1/` (every
@@ -133,7 +133,7 @@ missense SNV, residue mean bigWig) and `tp53_sge/` (position mean bigWig).
   `docs/figure-sessions.md`.
 - 1.26.0: structure `filter` in ADR-238's predicate vocabulary;
   `residueFilter.ts` ANDs its predicates.
-- No range site (`B:4-18`): a sub-chain color goes through `color.values`,
+- No range site (`B:4-18`): a sub-chain color goes through a `lookup` of values,
   which paints every drawn copy of the mapped entity.
 - The 21 `*.session.json` snapshots predate the `LaunchView-ProteinView` and
   `LaunchView-MsaView` session-spec entries; convert one when its figure is
