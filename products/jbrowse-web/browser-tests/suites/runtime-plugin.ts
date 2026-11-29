@@ -6,6 +6,7 @@ import reExportsList from '@jbrowse/core/ReExports/list'
 import { reExportKeysRead } from '../../../../packages/core/src/ReExports/reExportKeysRead.ts'
 import { buildScoreExamplePlugin } from '../../../../scripts/buildScoreExamplePlugin.ts'
 import { findDisplayPainted, navigateWithSessionSpec } from '../helpers.ts'
+import { snapshotConfig } from '../snapshot.ts'
 
 import type { TestSuite } from '../types.ts'
 import type { Page } from 'puppeteer'
@@ -52,7 +53,51 @@ async function publishedKeysOnceReady(page: Page, config: string) {
   )
 }
 
-const packageOf = (key: string) => key.split('/').slice(0, 2).join('/')
+async function workersPublishedKeys(page: Page) {
+  const perWorker = await Promise.all(
+    page.workers().map(worker =>
+      worker.evaluate(() => {
+        const libs: unknown = Reflect.get(globalThis, 'JBrowseExports')
+        return typeof libs === 'object' && libs !== null
+          ? Object.keys(libs)
+          : undefined
+      }),
+    ),
+  )
+  return perWorker.flatMap(keys => (keys ? [new Set(keys)] : []))
+}
+
+function assertPublished(
+  where: string,
+  published: Set<string>,
+  expected: ReadonlySet<string>,
+) {
+  const extra = [...published].filter(key => !expected.has(key))
+  const missing = [...expected].filter(key => !published.has(key))
+  if (extra.length > 0 || missing.length > 0) {
+    throw new Error(
+      `${where} published ${published.size} keys, ${expected.size} expected: extra ${JSON.stringify(extra.slice(0, 10))}, missing ${JSON.stringify(missing.slice(0, 10))}`,
+    )
+  }
+}
+
+async function assertWorkersPublished(
+  page: Page,
+  expected: ReadonlySet<string>,
+) {
+  // skipped on webgpu: its Firefox's BiDi worker realms are untried here
+  if (snapshotConfig.backend !== 'webgpu') {
+    const workers = await workersPublishedKeys(page)
+    if (workers.length === 0) {
+      throw new Error(
+        'no worker of the page holds a JBrowseExports, though the plugin ran its RPC method in one',
+      )
+    }
+    for (const [i, keys] of workers.entries()) {
+      assertPublished(`worker ${i}`, keys, expected)
+    }
+  }
+}
 
 const suite: TestSuite = {
   name: 'Runtime Plugin',
@@ -66,35 +111,24 @@ const suite: TestSuite = {
   },
   tests: [
     {
-      name: 'a UMD plugin draws, and the page publishes only the keys its bundle reads',
+      name: 'a UMD plugin draws, and the page and its worker publish only the keys its bundle reads',
       fn: async page => {
         const published = await publishedKeysOnceReady(page, 'umd_config.json')
         const read = reExportKeysRead(fs.readFileSync(umdBundle, 'utf8'))
         if (!read) {
           throw new Error(`the registry scan cannot read ${umdBundle}`)
         }
-        const extra = [...published].filter(key => !read.has(key))
-        const missing = [...read].filter(key => !published.has(key))
-        if (extra.length > 0 || missing.length > 0) {
-          throw new Error(
-            `the page published ${published.size} keys for a bundle reading ${read.size}: extra ${JSON.stringify(extra)}, missing ${JSON.stringify(missing)}`,
-          )
-        }
+        assertPublished('the page', published, read)
+        await assertWorkersPublished(page, read)
       },
     },
     {
-      name: 'an ESM plugin draws, and the page publishes the whole registry',
+      name: 'an ESM plugin draws, and the page and its worker publish the whole registry',
       fn: async page => {
         const published = await publishedKeysOnceReady(page, 'esm_config.json')
-        const servedPackages = new Set([...published].map(packageOf))
-        const missing = reExportsList.filter(
-          key => servedPackages.has(packageOf(key)) && !published.has(key),
-        )
-        if (missing.length > 0) {
-          throw new Error(
-            `the page published ${published.size} keys, missing ${missing.length} of the packages it serves: ${missing.slice(0, 10).join(', ')}`,
-          )
-        }
+        const whole = new Set(reExportsList)
+        assertPublished('the page', published, whole)
+        await assertWorkersPublished(page, whole)
       },
     },
   ],
