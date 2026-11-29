@@ -133,7 +133,11 @@ const indexCases = cases.filter(([name]) => explicitIndex(name))
 test('every format table entry names a registered adapter', () => {
   const { pluginManager } = setup()
   const unowned = formats
-    .map(f => ('adapterType' in f.spec ? f.spec.adapterType : undefined))
+    .flatMap(f => [
+      'adapterType' in f.spec ? f.spec.adapterType : undefined,
+      f.unindexed?.adapterType,
+      f.sequence?.adapterType,
+    ])
     .filter(t => t && !pluginManager.hasAdapterType(t))
   expect(unowned).toEqual([])
 })

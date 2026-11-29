@@ -330,9 +330,13 @@ export const formats: FormatEntry[] = [
       adapterType: 'BgzipFastaAdapter',
       locField: 'fastaLocation',
       sidecars: [
-        { field: 'faiLocation', suffix: '.fai' },
+        { field: 'faiLocation', suffix: '.fai', fromIndex: true },
         { field: 'gziLocation', suffix: '.gzi' },
       ],
+    },
+    unindexed: {
+      adapterType: 'UnindexedFastaAdapter',
+      locField: 'fastaLocation',
     },
   },
   {
@@ -342,6 +346,10 @@ export const formats: FormatEntry[] = [
       adapterType: 'IndexedFastaAdapter',
       locField: 'fastaLocation',
       sidecars: [{ field: 'faiLocation', suffix: '.fai', fromIndex: true }],
+    },
+    unindexed: {
+      adapterType: 'UnindexedFastaAdapter',
+      locField: 'fastaLocation',
     },
   },
   {

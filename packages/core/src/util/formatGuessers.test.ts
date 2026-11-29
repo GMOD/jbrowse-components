@@ -74,6 +74,8 @@ test.each([
   ['genes.gtf.gz', 'GtfAdapter', 'gtfLocation'],
   ['peaks.bed.gz', 'BedAdapter', 'bedLocation'],
   ['cov.bedgraph.gz', 'BedGraphAdapter', 'bedGraphLocation'],
+  ['genome.fa', 'UnindexedFastaAdapter', 'fastaLocation'],
+  ['genome.fa.gz', 'UnindexedFastaAdapter', 'fastaLocation'],
 ])(
   'a local %s with no index is read whole by %s',
   (name, adapterType, locField) => {
@@ -101,6 +103,18 @@ test('a local tabix file keeps its tabix adapter given an index, a URL keeps it 
   expect(
     guessTrackConfFromTable(url('https://h/calls.vcf.gz'))?.adapter.type,
   ).toBe('VcfTabixAdapter')
+})
+
+test('a bgzipped FASTA reads the .fai it was handed', () => {
+  const index = url('https://h/indexes/genome.fa.gz.fai')
+  expect(
+    guessTrackConfFromTable(url('https://h/genome.fa.gz'), index)?.adapter,
+  ).toEqual({
+    type: 'BgzipFastaAdapter',
+    fastaLocation: url('https://h/genome.fa.gz'),
+    faiLocation: index,
+    gziLocation: url('https://h/genome.fa.gz.gzi'),
+  })
 })
 
 test('naming the tabix adapter for a local file asks for its index', () => {
