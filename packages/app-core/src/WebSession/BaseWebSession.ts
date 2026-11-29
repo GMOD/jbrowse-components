@@ -1,5 +1,5 @@
 import { getConf } from '@jbrowse/core/configuration'
-import { samePlugin } from '@jbrowse/core/pluginDefinitions'
+import { holdsPlugin, samePlugin } from '@jbrowse/core/pluginDefinitions'
 import { editableConfig, pluralize } from '@jbrowse/core/util'
 import {
   restoreFileHandles,
@@ -127,19 +127,20 @@ export function BaseWebSessionModel({
        * did not load changes nothing until the next load
        */
       removeSessionPlugin(pluginDefinition: PluginDefinition) {
-        // `samePlugin`, matching the permanent list's remove: this list is
-        // unique by name (kept so by addSessionPlugin), so it cannot hold the
-        // two versions of one plugin that make the config list match on url
-        // alone. Name carries a removal descriptor the stored entry's url
-        // priority would miss, and the store ref carries an entry that arrived
-        // in a session snapshot as a bare `{ storePlugin }` and resolved to a
-        // url it never named.
-        const rebuild = [
-          pluginDefinition,
-          ...self.sessionPlugins.filter(p => samePlugin(p, pluginDefinition)),
-        ].some(entry => loadedFromEntry(pluginManager, 'session', entry))
+        // A snapshot can list one plugin at two urls, so the name is the
+        // fallback for a descriptor no entry's url or store ref matches.
+        const held = self.sessionPlugins.filter(p =>
+          holdsPlugin(p, pluginDefinition),
+        )
+        const removed =
+          held.length > 0
+            ? held
+            : self.sessionPlugins.filter(p => samePlugin(p, pluginDefinition))
+        const rebuild = [pluginDefinition, ...removed].some(entry =>
+          loadedFromEntry(pluginManager, 'session', entry),
+        )
         self.sessionPlugins = cast(
-          self.sessionPlugins.filter(p => !samePlugin(p, pluginDefinition)),
+          self.sessionPlugins.filter(p => !removed.includes(p)),
         )
         if (rebuild) {
           self.root.setPluginsUpdated()

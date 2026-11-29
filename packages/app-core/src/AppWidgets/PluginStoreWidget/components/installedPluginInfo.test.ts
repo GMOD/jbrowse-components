@@ -198,13 +198,15 @@ test('a session entry a loaded session plugin came from is not listed', () => {
   expect(unloadedSessionPlugins(session)).toEqual([])
 })
 
-test('a session entry a loaded config plugin shadowed is not listed', () => {
+function pluginsUpdated(session: ReturnType<typeof createTestSession>) {
+  return getRoot<{ pluginsUpdated: boolean }>(session).pluginsUpdated
+}
+
+test('a session entry at the url a loaded config plugin came from is not listed', () => {
   const definition = { name: 'Foo', url: fooUrl('2.0.0') }
   const session = createTestSession({
     jbrowseConfig: { plugins: [definition] },
-    sessionSnapshot: {
-      sessionPlugins: [{ name: 'Foo', url: fooUrl('1.0.0') }],
-    },
+    sessionSnapshot: { sessionPlugins: [definition] },
     runtimePlugins: [
       { plugin: new FooRuntimePlugin(), definition, home: 'config' },
     ],
@@ -213,13 +215,28 @@ test('a session entry a loaded config plugin shadowed is not listed', () => {
   expect(unloadedSessionPlugins(session)).toEqual([])
 })
 
-test('a session entry a loaded kept plugin shadowed is not listed', () => {
+test('a session entry a loaded config plugin shadowed at another url is a row, and taking it out does not rebuild the app', () => {
+  const definition = { name: 'Foo', url: fooUrl('2.0.0') }
+  const shadowed = { name: 'Foo', url: fooUrl('1.0.0') }
+  const session = createTestSession({
+    jbrowseConfig: { plugins: [definition] },
+    sessionSnapshot: { sessionPlugins: [shadowed] },
+    runtimePlugins: [
+      { plugin: new FooRuntimePlugin(), definition, home: 'config' },
+    ],
+  })
+
+  expect(unloadedSessionPlugins(session)).toEqual([shadowed])
+  session.removeSessionPlugin(shadowed)
+  expect(session.sessionPlugins).toEqual([])
+  expect(pluginsUpdated(session)).toBe(false)
+})
+
+test('a session entry at the url a loaded kept plugin came from is not listed', () => {
   localStorage.clear()
   const definition = { name: 'Foo', url: fooUrl('2.0.0') }
   const session = createTestSession({
-    sessionSnapshot: {
-      sessionPlugins: [{ name: 'Foo', url: fooUrl('1.0.0') }],
-    },
+    sessionSnapshot: { sessionPlugins: [definition] },
     runtimePlugins: [
       { plugin: new FooRuntimePlugin(), definition, home: 'permanent' },
     ],
@@ -230,6 +247,58 @@ test('a session entry a loaded kept plugin shadowed is not listed', () => {
 
   expect(unloadedSessionPlugins(session)).toEqual([])
   localStorage.clear()
+})
+
+test('a session entry a loaded kept plugin shadowed at another url is a row', () => {
+  localStorage.clear()
+  const definition = { name: 'Foo', url: fooUrl('2.0.0') }
+  const shadowed = { name: 'Foo', url: fooUrl('1.0.0') }
+  const session = createTestSession({
+    sessionSnapshot: { sessionPlugins: [shadowed] },
+    runtimePlugins: [
+      { plugin: new FooRuntimePlugin(), definition, home: 'permanent' },
+    ],
+  })
+  // @ts-expect-error
+  getRoot(session).setReloadPluginManagerCallback(() => {})
+  session.addPermanentPlugin(definition)
+
+  expect(unloadedSessionPlugins(session)).toEqual([shadowed])
+  localStorage.clear()
+})
+
+test('a declined session copy beside a store copy of the same plugin that loaded is a row', () => {
+  const store = { name: 'Foo', url: fooUrl('2.0.0') }
+  const lab = { name: 'Foo', url: 'https://lab.example.com/foo.umd.js' }
+  const session = createTestSession({
+    sessionSnapshot: { sessionPlugins: [store, lab] },
+    runtimePlugins: [
+      { plugin: new FooRuntimePlugin(), definition: store, home: 'session' },
+    ],
+  })
+
+  expect(unloadedSessionPlugins(session)).toEqual([lab])
+  session.removeSessionPlugin(lab)
+  expect(session.sessionPlugins).toEqual([store])
+  expect(pluginsUpdated(session)).toBe(false)
+})
+
+test('uninstalling a session plugin also takes out its copy at another url', () => {
+  const store = { name: 'Foo', url: fooUrl('2.0.0') }
+  const lab = { name: 'Foo', url: 'https://lab.example.com/foo.umd.js' }
+  const session = createTestSession({
+    sessionSnapshot: { sessionPlugins: [store, lab] },
+    runtimePlugins: [
+      { plugin: new FooRuntimePlugin(), definition: store, home: 'session' },
+    ],
+  })
+  // @ts-expect-error
+  getRoot(session).setReloadPluginManagerCallback(() => {})
+
+  uninstallPlugin(session, 'session', store)
+
+  expect(session.sessionPlugins).toEqual([])
+  expect(pluginsUpdated(session)).toBe(true)
 })
 
 test('a session entry naming a vendored plugin is not listed', () => {

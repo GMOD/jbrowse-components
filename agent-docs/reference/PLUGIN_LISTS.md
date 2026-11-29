@@ -70,7 +70,10 @@ the reload request inside the mirror's `try`, so an exceeded quota also ate the 
 `rootModel/pluginReloadDespiteQuota.test.ts` pins it. A switch toggle does not reload,
 nor does removing a permanent or session entry no loaded plugin came from, which is
 what the Installed list's rows for entries not loaded offer; under safe mode a rebuild
-would skip the permanent list anyway. "Came from" is the loader's recorded `home`
+would skip the permanent list anyway. A session entry naming a loaded plugin at another
+url is one of those rows: the dedupe dropped it, or the prompt declined it beside a copy
+that loaded. `removeSessionPlugin` matches on url or store ref before name, so taking
+that row out leaves the loaded copy's entry. "Came from" is the loader's recorded `home`
 (`loadedFromEntry`), so a product that records none (react-app) never rebuilds on removing a session
 entry; its rebuild could not drop one anyway, since `createViewState` also writes
 every plugin the host passed into `jbrowse.plugins`.

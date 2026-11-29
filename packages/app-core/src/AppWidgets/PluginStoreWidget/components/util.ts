@@ -169,17 +169,17 @@ function isVendored(entry: PluginDefinition) {
 }
 
 /**
- * The session's entries that are not loaded: no loaded plugin came from one,
- * and none is the same plugin as one loaded from another list, which is a copy
- * the loader dropped rather than a failure. Vendored plugins are left out too,
- * by name or store ref, since the loader drops those on purpose and core
- * provides the plugin.
+ * The session's entries that are not loaded: no loaded plugin, from any list,
+ * is at the entry's url or from its store ref. An entry naming a loaded plugin
+ * at another url is listed, since it stays in the session and is asked about
+ * again on a later load. Vendored plugins are left out, by name or store ref,
+ * since the loader drops those on purpose and core provides the plugin.
  */
 export function unloadedSessionPlugins(session: AbstractSessionModel) {
   const loaded = loadedDefinitions(session)
   return isSessionWithSessionPlugins(session)
     ? session.sessionPlugins.filter(
-        entry => !isVendored(entry) && !loaded.some(d => samePlugin(entry, d)),
+        entry => !isVendored(entry) && !loaded.some(d => holdsPlugin(entry, d)),
       )
     : []
 }
@@ -232,7 +232,6 @@ export function uninstallPlugin(
 ) {
   removePluginFrom(session, home, definition)
   if (
-    home !== 'session' &&
     isSessionWithSessionPlugins(session) &&
     session.sessionPlugins.some(p => samePlugin(p, definition))
   ) {
