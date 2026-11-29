@@ -100,7 +100,7 @@ export function isIndexFileName(
 
 const indexTypeOfSuffix: Record<string, 'BAI' | 'TBI' | 'CSI'> = {
   ...Object.fromEntries(
-    formats.flatMap(f =>
+    formats.flatMap((f): [string, 'BAI' | 'TBI'][] =>
       f.spec.kind === 'indexed' ? [[f.spec.suffix, f.spec.indexType]] : [],
     ),
   ),
