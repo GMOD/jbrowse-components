@@ -62,20 +62,26 @@ function levelsMeet(a: Label, b: Label) {
   return Math.abs(a.anchor.y - b.anchor.y) < JUNCTION_LABEL_FONT_SIZE
 }
 
-function coincide(a: Label, b: Label) {
+function arcsMeet(a: JunctionCountAnchor, b: JunctionCountAnchor) {
   const tolerance = Math.min(
     Math.max(
       JUNCTION_TWIN_PX,
-      JUNCTION_TWIN_SHARE * Math.max(a.anchor.halfWidth, b.anchor.halfWidth),
+      JUNCTION_TWIN_SHARE * Math.max(a.halfWidth, b.halfWidth),
     ),
     JUNCTION_TWIN_MAX_PX,
   )
   return (
+    Math.abs(a.x - b.x) <= tolerance &&
+    Math.abs(a.halfWidth - b.halfWidth) <= tolerance
+  )
+}
+
+function coincide(a: Label, b: Label) {
+  return (
     a.anchor.color === b.anchor.color &&
     a.anchor.junctionClass === b.anchor.junctionClass &&
     levelsMeet(a, b) &&
-    Math.abs(a.anchor.x - b.anchor.x) <= tolerance &&
-    Math.abs(a.anchor.halfWidth - b.anchor.halfWidth) <= tolerance
+    arcsMeet(a.anchor, b.anchor)
   )
 }
 
@@ -181,11 +187,10 @@ export function layOutJunctionCounts(
           : best,
       0,
     )
-    const width = measureText(anchor.count, JUNCTION_LABEL_FONT_SIZE)
     bySpan[nearest]!.push({
       anchor,
-      width,
-      x: Math.min(anchor.x, spans[nearest]!.right - width / 2),
+      width: measureText(anchor.count, JUNCTION_LABEL_FONT_SIZE),
+      x: anchor.x,
     })
   }
   const pairs: Label[][] = []
