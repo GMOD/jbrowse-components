@@ -6,6 +6,7 @@ import { pipeline } from 'node:stream/promises'
 import { StringDecoder } from 'node:string_decoder'
 import { createGunzip } from 'node:zlib'
 
+import { isGzipName, stemFor } from '@jbrowse/add-track-core'
 import {
   coarsenCigar,
   csToCigar,
@@ -388,7 +389,7 @@ export async function createPIF(
   const transform = makePifTransform(coarseGap, stats)
   if (filename) {
     const source = createReadStream(filename)
-    await (/\.b?gz$/i.test(filename)
+    await (isGzipName(filename)
       ? pipeline(source, createGunzip(), transform, stream)
       : pipeline(source, transform, stream))
   } else {
@@ -470,6 +471,7 @@ export function getOutputFilename(
   out?: string,
 ): string {
   // strip .paf, .paf.gz or .paf.bgz so a gzipped input doesn't yield input.paf.gz.pif.gz
-  const base = path.basename(file || 'output').replace(/\.paf(\.b?gz)?$/i, '')
+  const name = path.basename(file || 'output')
+  const base = stemFor(name, 'PAFAdapter') ?? name
   return out || `${base}.pif.gz`
 }

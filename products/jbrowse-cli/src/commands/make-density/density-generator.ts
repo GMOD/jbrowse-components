@@ -1,30 +1,42 @@
 import { createReadStream, existsSync, readFileSync } from 'node:fs'
 
+import {
+  fileNameOf,
+  matchFormat,
+  trackTypeForAdapter,
+} from '@jbrowse/add-track-core'
 import { createReadlineInterface } from '@jbrowse/text-indexing-core'
 
-// Which parser a filename selects. BAM/CRAM/SAM are named so the refusal can
-// say what to do instead, rather than falling into the unknown-extension case.
-const formats = [
-  { regex: /\.gff3?(\.b?gz)?$/i, format: 'gff3' },
-  { regex: /\.gtf(\.b?gz)?$/i, format: 'gtf' },
-  { regex: /\.vcf(\.b?gz)?$/i, format: 'vcf' },
-  { regex: /\.bed(\.b?gz)?$/i, format: 'bed' },
-] as const
+const densityFormats = {
+  Gff3Adapter: 'gff3',
+  Gff3TabixAdapter: 'gff3',
+  GtfAdapter: 'gtf',
+  GtfTabixAdapter: 'gtf',
+  VcfAdapter: 'vcf',
+  VcfTabixAdapter: 'vcf',
+  BedAdapter: 'bed',
+  BedTabixAdapter: 'bed',
+} as const
 
-export type DensityFormat = (typeof formats)[number]['format']
+export type DensityFormat = (typeof densityFormats)[keyof typeof densityFormats]
 
-const alignmentFormat = /\.(bam|cram|sam)$/i
+function isDensityAdapter(type: string): type is keyof typeof densityFormats {
+  return type in densityFormats
+}
 
+// The parser the format table's adapter for `file` selects. An alignment file
+// is named so the refusal can say what to do instead.
 export function densityFormat(file: string): DensityFormat {
-  const hit = formats.find(f => f.regex.test(file))
-  if (!hit) {
+  const spec = matchFormat(fileNameOf(file))?.spec
+  const adapterType = spec && 'adapterType' in spec ? spec.adapterType : ''
+  if (!isDensityAdapter(adapterType)) {
     throw new Error(
-      alignmentFormat.test(file)
+      trackTypeForAdapter(adapterType) === 'AlignmentsTrack'
         ? `${file} is an alignment file, which make-density cannot read. Count coverage with a tool that reads BAM/CRAM (e.g. bamCoverage or mosdepth) and add its bigWig as a track.`
         : `Cannot tell what kind of file ${file} is. make-density reads GFF3, GTF, BED and VCF, plain or bgzipped.`,
     )
   }
-  return hit.format
+  return densityFormats[adapterType]
 }
 
 /**

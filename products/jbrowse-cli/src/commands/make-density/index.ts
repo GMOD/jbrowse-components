@@ -5,6 +5,8 @@ import path from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 
+import { withoutGzipSuffix } from '@jbrowse/add-track-core'
+
 import { parseCommand, requirePositional } from '../../utils.ts'
 import { describeExit, waitForProcessClose } from '../process-utils.ts'
 import {
@@ -95,7 +97,7 @@ export async function run(args?: string[]) {
 
       const outputFile =
         flags.out === undefined
-          ? `${file.replace(/\.b?gz$/i, '')}.density.bw`
+          ? `${withoutGzipSuffix(file)}.density.bw`
           : flags.out
 
       const { bins, records, unknownRefNames } = await countFeatureStarts({

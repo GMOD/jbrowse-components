@@ -2,6 +2,8 @@ import { Buffer } from 'node:buffer'
 import fs from 'node:fs'
 import path from 'node:path'
 
+import { indexWriterOf } from '@jbrowse/add-track-core'
+
 import { ignoreNotFound, isRecord } from '../../utils.ts'
 
 const { copyFile, symlink, unlink } = fs.promises
@@ -128,14 +130,8 @@ async function loadFile({
   return undefined
 }
 
-const indexWriters: [RegExp, string][] = [
-  [/\.(bai|crai)$/i, 'samtools index'],
-  [/\.(fai|gzi)$/i, 'samtools faidx'],
-  [/\.(tbi|csi)$/i, 'tabix'],
-]
-
 function missingSourceMessage(src: string) {
-  const writer = indexWriters.find(([re]) => re.test(src))?.[1]
+  const writer = indexWriterOf(src)
   return writer ? `Missing ${src} (${writer} writes it)` : `Missing ${src}`
 }
 
