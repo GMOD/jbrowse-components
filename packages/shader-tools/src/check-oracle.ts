@@ -24,9 +24,7 @@ import {
   existsSync,
   mkdtempSync,
   readFileSync,
-  readdirSync,
   rmSync,
-  statSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -48,12 +46,14 @@ import {
   parseOutPath,
   stripComments,
 } from './shader-codegen/parseDirectives.ts'
+import { createImportResolver } from './shader-codegen/readImports.ts'
 import { demangle } from './shader-codegen/slangcMangling.ts'
 import {
   emitJsTwins,
   emitRefusal,
   parseWgsl,
 } from './shader-codegen/wgslToJs.ts'
+import { SLANG_VERSION, slangcVersion, walk } from './slangTree.ts'
 
 import type { JsExportFn } from './shader-codegen/parseDirectives.ts'
 
@@ -63,6 +63,7 @@ const PROJECT_ROOT = path.resolve(
 const SLANGC = process.env.SLANGC ?? `${PROJECT_ROOT}/.cache/slangc/bin/slangc`
 const SHARED_INCLUDE = `${PROJECT_ROOT}/packages/render-core/src/shaders`
 const DRAWS = Number(process.env.ORACLE_DRAWS ?? 400)
+const resolveImports = createImportResolver(SHARED_INCLUDE)
 
 function resolveCompiler() {
   for (const bin of [process.env.CXX, 'c++', 'g++', 'clang++'].filter(
@@ -77,33 +78,6 @@ function resolveCompiler() {
   return undefined
 }
 
-function walk(dir: string, out: string[] = []) {
-  for (const entry of readdirSync(dir)) {
-    if (
-      entry === 'node_modules' ||
-      entry === '.cache' ||
-      entry === 'dist' ||
-      entry === 'esm' ||
-      entry.startsWith('.')
-    ) {
-      continue
-    }
-    const full = path.join(dir, entry)
-    let stat
-    try {
-      stat = statSync(full)
-    } catch {
-      continue
-    }
-    if (stat.isDirectory()) {
-      walk(full, out)
-    } else if (entry.endsWith('.slang')) {
-      out.push(full)
-    }
-  }
-  return out
-}
-
 // Same resolution `build-shaders.ts` uses, so the file checked is the file
 // consumers import rather than one regenerated here.
 function twinPathFor(slangPath: string, source: string) {
@@ -114,28 +88,6 @@ function twinPathFor(slangPath: string, source: string) {
         path.dirname(slangPath),
         `${path.basename(slangPath, '.slang')}.js.generated.ts`,
       )
-}
-
-/** Sources of every module a shader imports, transitively — as build-shaders does. */
-function readImportedSources(
-  slangPath: string,
-  source: string,
-  seen = new Set<string>(),
-): string[] {
-  const dir = path.dirname(slangPath)
-  const out: string[] = []
-  for (const m of stripComments(source).matchAll(/^\s*import\s+(\w+)\s*;/gm)) {
-    const found = [dir, SHARED_INCLUDE]
-      .map(d => path.join(d, `${m[1]!}.slang`))
-      .find(p => existsSync(p))
-    if (!found || seen.has(found)) {
-      continue
-    }
-    seen.add(found)
-    const imported = readFileSync(found, 'utf8')
-    out.push(imported, ...readImportedSources(found, imported, seen))
-  }
-  return out
 }
 
 interface Mismatch {
@@ -214,7 +166,7 @@ function emittableOf(
 }
 
 async function checkShader(cxx: string, slangPath: string, source: string) {
-  const imported = readImportedSources(slangPath, source)
+  const imported = resolveImports(slangPath, source).map(m => m.source)
   // A shader with entry points may export a function it merely imports, so the
   // imported sources are in scope here exactly as they are for the twin.
   const hasEntryPoints = stripComments(source).includes('[shader(')
@@ -370,10 +322,16 @@ async function main() {
         `once to fetch it, or set $SLANGC.`,
     )
   }
-  const files = [
-    ...walk(path.join(PROJECT_ROOT, 'packages')),
-    ...walk(path.join(PROJECT_ROOT, 'plugins')),
-  ]
+  const found = slangcVersion(SLANGC)
+  const pinned = SLANG_VERSION.replace(/^v/, '')
+  if (found !== pinned) {
+    throw new Error(
+      `check-oracle: ${SLANGC} reports ${found || 'no version'}, but this ` +
+        `tree is pinned to ${pinned}. Run 'pnpm gen:shaders' to fetch the ` +
+        `pin, or point $SLANGC at a ${pinned} binary.`,
+    )
+  }
+  const files = walk(PROJECT_ROOT, '.slang')
     .map(p => ({ path: p, source: readFileSync(p, 'utf8') }))
     .filter(f => /^\/\/!\s*js-export:/m.test(f.source))
     .sort((a, b) => a.path.localeCompare(b.path))

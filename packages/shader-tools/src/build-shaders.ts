@@ -123,6 +123,7 @@ import {
   emitRefusal,
   parseWgsl,
 } from './shader-codegen/wgslToJs.ts'
+import { SLANG_VERSION, slangcVersion, walk } from './slangTree.ts'
 import { inputsHash, readStamp, stampArtifact } from './stamp.ts'
 import { openTint } from './tint.ts'
 
@@ -160,7 +161,6 @@ const PROJECT_ROOT = path.resolve(
 const rel = (p: string) =>
   path.relative(PROJECT_ROOT, p).split(path.sep).join('/')
 
-const SLANG_VERSION = 'v2026.5.2'
 const SLANGC_CACHE = `${PROJECT_ROOT}/.cache/slangc/bin/slangc`
 const BUILD_CACHE = `${PROJECT_ROOT}/.cache/shaders`
 
@@ -234,15 +234,6 @@ const SHARED_INCLUDE = resolveSharedInclude()
 // report is one of its docs. A plugin's tree can rightly hold no shader that
 // reads the pixel ratio and no struct two shaders share.
 const BUILDING_JBROWSE = SHARED_INCLUDE === WORKSPACE_SHARED_INCLUDE
-
-// `slangc -v` reports on stderr. A path that is not a binary at all reports
-// nothing, and one that does not exist never runs — `spawnSync` sets `error`
-// and leaves `stderr` null, which its TYPE does not admit, so the check has to
-// be on `error` rather than on the field.
-function slangcVersion(bin: string) {
-  const probe = spawnSync(bin, ['-v'], { encoding: 'utf8' })
-  return probe.error ? '' : probe.stderr.trim()
-}
 
 function ensureSlangc() {
   const ver = SLANG_VERSION.replace(/^v/, '')
@@ -403,35 +394,6 @@ async function runOrThrow(bin: string, args: string[]) {
   if (error) {
     throw error
   }
-}
-
-function walk(dir: string, suffix: string, out: string[] = []) {
-  for (const entry of readdirSync(dir)) {
-    if (
-      entry === 'node_modules' ||
-      entry === '.cache' ||
-      entry === 'dist' ||
-      entry === 'esm' ||
-      entry === 'agent-docs' ||
-      entry.startsWith('.')
-    ) {
-      continue
-    }
-    const fullPath = path.join(dir, entry)
-    let stat
-    try {
-      stat = statSync(fullPath)
-    } catch {
-      // Skip dangling symlinks — common in dev trees with stale test_data.
-      continue
-    }
-    if (stat.isDirectory()) {
-      walk(fullPath, suffix, out)
-    } else if (entry.endsWith(suffix)) {
-      out.push(fullPath)
-    }
-  }
-  return out
 }
 
 // Files compile concurrently, so a file's progress lines are collected and
