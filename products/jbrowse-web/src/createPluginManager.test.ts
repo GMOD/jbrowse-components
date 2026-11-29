@@ -127,7 +127,7 @@ test('a runtime plugin whose install() throws is reported on the session', async
     snackbarMessages: { message: string }[]
   }
   expect(session.snackbarMessages.map(m => m.message)).toEqual([
-    expect.stringMatching(/Failed to load plugin V4/),
+    expect.stringMatching(/Plugin V4.* failed to load or start/),
   ])
   expect(pluginManager.hasPlugin('V4Plugin')).toBe(false)
   error.mockRestore()

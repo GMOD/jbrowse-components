@@ -29,6 +29,7 @@ import PermanentPluginSafeModeAlert from './PermanentPluginSafeModeAlert.tsx'
 import PluginCard from './PluginCard.tsx'
 
 import type { PluginStoreModel } from '../model.ts'
+import type { PluginDefinition } from '@jbrowse/core/pluginDefinitions'
 
 // lazies
 const AddCustomPluginDialog = lazy(
@@ -117,7 +118,7 @@ const PluginStoreWidget = observer(function PluginStoreWidget({
                 AddCustomPluginDialog,
                 {
                   onClose,
-                  onAdd: definition => {
+                  onAdd: (definition: PluginDefinition) => {
                     const installed =
                       pluginManager.runtimePluginDefinitions.some(d =>
                         samePlugin(d, definition),

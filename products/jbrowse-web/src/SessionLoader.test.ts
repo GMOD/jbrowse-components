@@ -769,7 +769,7 @@ describe('SessionLoader', () => {
         expect(prev.sessionTriaged).toBeUndefined()
         expect(prev.sessionPlugins).toEqual([])
 
-        clearPermanentPlugins()
+        localStorage.clear()
         const next = reloadWith(prev, [evil])
         await settled(next)
 

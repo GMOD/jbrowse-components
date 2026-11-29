@@ -82,9 +82,9 @@ export async function loadRuntimePlugins(
 }
 
 /**
- * Report each plugin a config named but that failed to load. The session opens
- * without it, so anything the plugin provided is missing, and a track that
- * needed it would otherwise fail later with a much less obvious message.
+ * Report each plugin that failed to load, install, create its elements or
+ * configure. The session opens without what it could not provide, and a track
+ * that needed it would otherwise fail later with a much less obvious message.
  */
 export function notifyPluginLoadFailures(
   session:
@@ -95,7 +95,7 @@ export function notifyPluginLoadFailures(
   for (const { definition, error } of failures) {
     console.error(error)
     session?.notifyError(
-      `Failed to load plugin ${pluginLabel(definition)}. The session is open without it, so tracks or views that need it are unavailable.`,
+      `Plugin ${pluginLabel(definition)} failed to load or start. The session is open, and tracks or views that need it may be unavailable.`,
       error,
     )
   }

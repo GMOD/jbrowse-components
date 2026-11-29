@@ -13,6 +13,7 @@ import PluginStoreWidget from './PluginStoreWidget.tsx'
 import { setPluginPermanent } from './util.ts'
 
 import type { PluginStoreModel } from '../model.ts'
+import type { PluginDefinition } from '@jbrowse/core/pluginDefinitions'
 
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 
@@ -426,7 +427,7 @@ test('plugin store admin - adds a custom plugin correctly', async () => {
   ])
 }, 20000)
 
-function adminSessionWithConfigPlugin(definition: Record<string, string>) {
+function adminSessionWithConfigPlugin(definition: PluginDefinition) {
   class CustomTrackPlugin extends Plugin {
     name = 'CustomTrackPlugin'
   }
