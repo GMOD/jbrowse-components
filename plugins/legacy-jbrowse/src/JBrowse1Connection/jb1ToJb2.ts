@@ -53,7 +53,9 @@ interface Jb2Adapter {
  * branch per store is what let one of three sequence stores drift into calling
  * its track a `SequenceTrack`, a type JBrowse does not register.
  */
-const STORE_ADAPTERS: Record<string, string | AdapterSpec> = {
+const unindexedFasta = matchFormat('', 'IndexedFastaAdapter')?.unindexed
+
+const STORE_ADAPTERS: Record<string, string | AdapterSpec | undefined> = {
   'SeqFeature/BAM': 'BamAdapter',
   'SeqFeature/CRAM': 'CramAdapter',
   'SeqFeature/NCList': 'NCListAdapter',
@@ -69,12 +71,9 @@ const STORE_ADAPTERS: Record<string, string | AdapterSpec> = {
   'SeqFeature/TwoBit': 'TwoBitAdapter',
   'SeqFeature/IndexedFasta': 'IndexedFastaAdapter',
   'SeqFeature/BgzipIndexedFasta': 'BgzipFastaAdapter',
-  // nothing guesses a plain `.fa` as unindexed, so this is the one store whose
-  // spec the format table cannot supply
-  'SeqFeature/UnindexedFasta': {
+  'SeqFeature/UnindexedFasta': unindexedFasta && {
     kind: 'single',
-    adapterType: 'UnindexedFastaAdapter',
-    locField: 'fastaLocation',
+    ...unindexedFasta,
   },
 }
 
