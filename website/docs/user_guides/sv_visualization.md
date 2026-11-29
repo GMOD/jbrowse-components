@@ -157,11 +157,12 @@ its insert's, red for the classic deletion and pink for an insertion.
 
 ### Per-read arcs
 
-One per-read arc joins the two ends of one read pair or split read. With
+A per-read arc joins the two ends of one read pair or split read, and reads
+whose arcs land on exactly the same two bases share one arc. With
 [**Read connections → Per-read arcs**](/docs/user_guides/alignments_track#per-read-arcs)
 on, concordant pairs make short local arcs, so a deletion reads as a bundle of
-long red arcs standing on the same two breakpoints. An arc's thickness scales
-with the reads behind it, so the arcs show how much support a junction has as
+long red arcs standing on the same two breakpoints. A shared arc is thicker the
+more reads it stands for, so the arcs show how much support a junction has as
 well as where it is; [](/docs/tutorials/k562_fusions) counts a fusion's support
 that way.
 

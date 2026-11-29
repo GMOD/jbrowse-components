@@ -152,7 +152,7 @@ describe('scale.names names the key rows range colors', () => {
 describe('legend.title heads the key the color channel draws', () => {
   const model = (reads: LegendItem[], arcs: LegendItem[] = []) => ({
     legendItems: () => reads,
-    arcLegendTitle: 'Per-read arc colors',
+    arcLegendTitle: 'Arc colors',
     arcLegendItems: () => arcs,
     junctionLegend: { strands: [], rows: [] },
   })

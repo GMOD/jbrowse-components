@@ -387,9 +387,10 @@ the long-range relationships behind structural variants.
 
 ### Per-read arcs
 
-One per-read arc joins the two ends of one read pair or split read. **Read
-connections → Per-read arcs** draws each as a bezier curve, so long-range and
-discordant pairs stand out from the short local arcs. The arcs and the read
+A per-read arc joins the two ends of one read pair or split read, and reads
+whose arcs land on exactly the same two bases share one arc, drawn thicker.
+**Read connections → Per-read arcs** draws each as a bezier curve, so long-range
+and discordant pairs stand out from the short local arcs. The arcs and the read
 cloud paint insert size and orientation, in the colors **Color by → Insert size
 and orientation** gives the reads. See
 [Per-read arcs](/docs/user_guides/sv_visualization#per-read-arcs) on the SV page

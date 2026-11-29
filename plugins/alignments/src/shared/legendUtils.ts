@@ -281,7 +281,7 @@ function scaleOf(
  * usual case: both classify pairs, and a shared bucket is the same swatch on
  * both sides. Splitting them there is a false choice between two bad lists — key
  * both fully and the same four swatches appear under two headings, or subtract
- * the shared ones and "Per-read arc colors" lists three colors for arcs that
+ * the shared ones and "Arc colors" lists three colors for arcs that
  * are drawn in seven. Merged, every bucket appears exactly once, which is also
  * the most compact form; a color two buckets share appears once per bucket
  * (`oneRowPerMeaning`).
@@ -947,7 +947,7 @@ export function arcLegendTitle(readConnections: ReadConnectionsMode) {
   return readConnections === 'rule'
     ? 'Read cloud colors'
     : readConnections === 'link'
-      ? 'Per-read arc colors'
+      ? 'Arc colors'
       : 'Connector colors'
 }
 

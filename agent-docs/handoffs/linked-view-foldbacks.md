@@ -34,11 +34,43 @@ built prototype on the right). The two earlier pages (`P2PuUioGHSfut3GkpqEtRd`,
   (2 and 2 where 9 and 7 reads support) is 2019 R9 chemistry.
 - **Per-read arcs keep drawing a split join the aggregate band also draws.**
   Drawing it once (`67ef94bb53`) lost one-read joins at three loci.
-- **Counts that would overprint sit side by side**, each in its arc's colour
-  (`features/junctions/labelLayout.ts`).
 - **"Arrowhead follows the colour" (`2f10b16d4f`) is declined.** At a split-read
   deletion it points all seven supporting reads right when three map reverse,
   and a piece's arrow flips when a second region is opened.
+
+## Reviews of the three picks (2026-11-28)
+
+Colin answered the page with "get subagent review". Three Opus reviews followed
+the earlier Fable one: a cold reader given only anonymised pictures, an
+adversarial design review against the code and ADRs, and a code review of what
+had landed.
+
+- **Colours: own strand.** The Fable and design reviews both rule for
+  `d06f0d1be2` (75% and 80%); nothing but the colour bake, legend wording,
+  tooltip line and pass-through layout getters reads the frame. The cold reader
+  read the arrowhead variant fastest at inversions but named its arrows as
+  false, and called own strand "the honest fallback". All three rank today's
+  colours last.
+- **Two rows: yes, without the blank row, after one fix.** The design review
+  found `foldsOnto` excludes only primary mates, so a paired chain whose mate's
+  supplementary overlaps the other mate on the opposite strand steps down as a
+  false foldback. The cold reader preferred the blank row (pairs read at a
+  glance; about 11 molecules on screen against 18 without and 25 today); Colin's
+  "never trade pileup rows" rule decides against it.
+- **Arc offset: declined** by the design review (85%); the cold reader only
+  slightly preferred it.
+- **The count-label layout that landed was backed out.** The code review found
+  that a row is laid out against the anchors and never against where labels end
+  up, so it can create an overprint that was not there (green 54 at x 1000, blue
+  33 at 1005, blue 20 at 1016); a count can drop because it overprints a count
+  of another colour; a row can run off the canvas; and a count drawn in its
+  arc's colour at 9 px fails contrast on the light theme (unstranded grey about
+  1.5:1, forward-strand pink about 2.4:1). Both reviewers found the coloured
+  digits faint. The rework keeps the text colour.
+- **"Per-read arcs" is not literally true where reads agree to the base**: those
+  share one thicker arc (`arcClustering.ts`). Colin picked the name knowing
+  that; the docs now say it. The legend heading stays "Arc colors" because
+  `keyJunctionSplitsWithArcs` keys aggregate split classes there too.
 
 ## What kero's track is
 

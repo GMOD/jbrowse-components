@@ -260,10 +260,11 @@ alignment (the second piece of the split read) on chr9. In the track menu:
   **Group by → Split reads**, with the "Not split" band hidden by the hide
   button on its label chip, gives the split reads' coverage, as the figure
   shows.
-- **Read connections → Per-read arcs** adds a band under the coverage with one
-  arc per junction, thicker where more reads support it. An arc needs both ends
-  in view: the right-hand window gets one arc and the intron 1 window two, one
-  at each place the reads enter it.
+- **Read connections → Per-read arcs** adds a band under the coverage with an
+  arc for each split read. The reads that agree on a junction to the base share
+  one arc, thicker the more of them there are. An arc needs both ends in view:
+  the right-hand window gets one arc and the intron 1 window two, one at each
+  place the reads enter it.
 
 A vertical line at the _BCR_ donor marks molecules whose _ABL1_ alignment falls
 in neither window.
