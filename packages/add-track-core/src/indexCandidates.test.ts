@@ -135,6 +135,12 @@ describe('the index a format takes comes from its table entry', () => {
       expect(indexCandidateNames(f)).toEqual([])
     }
   })
+
+  it('takes a bgzipped file the table does not list for tabix', () => {
+    for (const f of ['results.tsv.gz', 'g.walks.bgz']) {
+      expect(indexCandidateNames(f)).toEqual([`${f}.tbi`, `${f}.csi`])
+    }
+  })
 })
 
 test('pairIndexFiles pairs a FASTA with its .fai and keeps the .gzi off the data files', () => {

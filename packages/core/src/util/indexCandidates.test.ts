@@ -91,6 +91,12 @@ describe('detectIndexLocation', () => {
     ).resolves.toMatchObject({ uri: 'https://x.test/calls.vcf.gz.csi' })
   })
 
+  it('finds the .tbi of a GWAS .tsv.gz the format table does not list', async () => {
+    await expect(
+      detect('results.tsv.gz', ['results.tsv.gz.tbi']),
+    ).resolves.toMatchObject({ uri: 'https://x.test/results.tsv.gz.tbi' })
+  })
+
   it('finds the Picard spelling when samtools’ is absent', async () => {
     await expect(detect('reads.bam', ['reads.bai'])).resolves.toMatchObject({
       uri: 'https://x.test/reads.bai',

@@ -99,10 +99,18 @@ function isIndexFile(name: string) {
  * One data file has several names its index might carry, and picking only the
  * first left everyone else with a missing-file error naming a path they never
  * wrote. Empty for a file type that carries no sibling index (BigWig, BigBed,
- * hic, a plain `.paf.gz`), which is how a caller knows not to go looking.
+ * hic, a plain `.paf.gz`), which is how a caller knows not to go looking. A
+ * bgzipped file the table does not list (a GWAS `.tsv.gz`, a format only a
+ * plugin reads) is taken for tabix.
  */
 export function indexCandidateNames(fileName: string): string[] {
-  const suffix = indexSuffixOf(matchFormat(fileNameOf(fileName))?.spec)
+  const name = fileNameOf(fileName)
+  const format = matchFormat(name)
+  const suffix = format
+    ? indexSuffixOf(format.spec)
+    : /\.b?gz$/i.test(name)
+      ? '.tbi'
+      : undefined
   return suffix ? sidecarCandidateNames(fileName, suffix) : []
 }
 
