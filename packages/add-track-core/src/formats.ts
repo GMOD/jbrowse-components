@@ -214,7 +214,7 @@ export const formats: FormatEntry[] = [
   {
     // STAR-Fusion writes a plain TSV, so the tool's name in the filename is the
     // only thing separating it from any other `.tsv`
-    regex: [/(star-?fusion|fusion_predictions)/i, /\.tsv(\.gz)?$/i],
+    regex: [/(star[-_]?fusion|fusion_predictions)/i, /\.tsv(\.gz)?$/i],
     spec: {
       kind: 'single',
       adapterType: 'StarFusionAdapter',

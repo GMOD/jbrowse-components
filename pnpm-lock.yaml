@@ -355,6 +355,9 @@ importers:
 
   packages/app-core:
     dependencies:
+      '@jbrowse/add-track-core':
+        specifier: workspace:^
+        version: link:../add-track-core
       '@jbrowse/core':
         specifier: workspace:^
         version: link:../core
@@ -744,6 +747,9 @@ importers:
       '@gmod/range-cache-filehandle':
         specifier: ^2.0.0
         version: 2.0.0
+      '@jbrowse/add-track-core':
+        specifier: workspace:^
+        version: link:../add-track-core
       '@jbrowse/core':
         specifier: workspace:^
         version: link:../core
@@ -1860,6 +1866,9 @@ importers:
       '@gmod/vcf':
         specifier: ^7.4.0
         version: 7.4.0
+      '@jbrowse/add-track-core':
+        specifier: workspace:^
+        version: link:../../packages/add-track-core
       '@jbrowse/core':
         specifier: workspace:^
         version: link:../../packages/core
@@ -2356,6 +2365,9 @@ importers:
 
   products/jbrowse-img:
     dependencies:
+      '@jbrowse/add-track-core':
+        specifier: workspace:^
+        version: link:../../packages/add-track-core
       '@jbrowse/alignments-core':
         specifier: workspace:^
         version: link:../../packages/alignments-core

@@ -12,11 +12,13 @@ describe('detectFileType', () => {
     expect(detectFileType('foo.vcf')).toBe('VCF')
     expect(detectFileType('foo.vcf.gz')).toBe('VCF')
     expect(detectFileType('foo.VCF.GZ')).toBe('VCF')
+    expect(detectFileType('foo.vcf.bgz')).toBe('VCF')
   })
 
   test('detects BED extensions', () => {
     expect(detectFileType('foo.bed')).toBe('BED')
     expect(detectFileType('foo.bed.gz')).toBe('BED')
+    expect(detectFileType('foo.bed.bgz')).toBe('BED')
   })
 
   test('detects BEDPE', () => {
@@ -25,8 +27,8 @@ describe('detectFileType', () => {
   })
 
   test('detects STAR-Fusion', () => {
-    expect(detectFileType('foo.star-fusion')).toBe('STAR-Fusion')
     expect(detectFileType('K562.star-fusion.tsv')).toBe('STAR-Fusion')
+    expect(detectFileType('K562.star_fusion.tsv')).toBe('STAR-Fusion')
     expect(detectFileType('star-fusion.fusion_predictions.abridged.tsv')).toBe(
       'STAR-Fusion',
     )

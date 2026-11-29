@@ -1,3 +1,4 @@
+import { fileNameOf, matchFormat } from '@jbrowse/add-track-core'
 import {
   fetchAndMaybeUnzip,
   getEnv,
@@ -66,11 +67,6 @@ const fileTypeTracks: Record<
   },
 }
 
-const fileTypesRegexp = new RegExp(
-  String.raw`\.(${fileTypes.join('|')})(\.gz)?$`,
-  'i',
-)
-
 export function getFileSourceName(src: FileLocation): string | undefined {
   return isUriLocation(src)
     ? src.uri
@@ -103,21 +99,14 @@ function isReloadable(src: FileLocation) {
   return isUriLocation(src) || isLocalPathLocation(src)
 }
 
-// STAR-Fusion writes a `.tsv`, so only the tool's filenames identify it
-const starFusionNameRegexp = /star[-_]?fusion|fusion_predictions/i
-
+// the file type of the format table's adapter for `name`
 export function detectFileType(
   name: string,
 ): (typeof fileTypes)[number] | undefined {
-  // a presigned URL's query would hide the extension
-  const path = name.split(/[?#]/)[0]!
-  const match = fileTypesRegexp.exec(path)?.[1]?.toLowerCase()
-  const byExtension = match
-    ? fileTypes.find(t => t.toLowerCase() === match)
+  const spec = matchFormat(fileNameOf(name))?.spec
+  return spec && 'adapterType' in spec
+    ? adapterFileTypes[spec.adapterType]
     : undefined
-  return byExtension === undefined && starFusionNameRegexp.test(path)
-    ? 'STAR-Fusion'
-    : byExtension
 }
 
 // STAR-Fusion's header starts `#FusionName` whatever the file is called
