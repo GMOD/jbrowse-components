@@ -592,27 +592,35 @@ function buildChainOverlaps(
   // introns, so `readPositions` claimed an overlap across an intron the mate
   // was alone in. One pass over the segments, bucketed straight to the chain,
   // since only multi-read chains have anything to find.
-  const spansByChainRow = new Map<number, ReadSpan[]>()
+  const spansByChain = new Map<number, ReadSpan[]>()
   for (let i = 0; i < numSegments; i++) {
     const read = segmentReadIndices[i]!
     const chainIdx = readChainIndices[read]!
     if (multiReadChains.has(chainIdx)) {
-      getOrCreate(
-        spansByChainRow,
-        chainIdx * 65536 + readYs[read]!,
-        () => [],
-      ).push({
+      getOrCreate(spansByChain, chainIdx, () => []).push({
         read,
         start: segmentPositions[i * 2]!,
         end: segmentPositions[i * 2 + 1]!,
       })
     }
   }
-  for (const [key, spans] of spansByChainRow) {
-    const y = key % 65536
+  const emitRow = (spans: ReadSpan[], y: number) => {
     const { segments, mates } = chainOverlapsByKind(spans, readFlags)
     emit(segments, y, OVERLAP_SEGMENTS)
     emit(mates, y, OVERLAP_MATES)
+  }
+  for (const spans of spansByChain.values()) {
+    const y = readYs[spans[0]!.read]!
+    if (spans.every(span => readYs[span.read] === y)) {
+      emitRow(spans, y)
+    } else {
+      for (const [row, rowSpans] of Map.groupBy(
+        spans,
+        span => readYs[span.read]!,
+      )) {
+        emitRow(rowSpans, row)
+      }
+    }
   }
 
   return {
@@ -696,18 +704,16 @@ export function buildChainOverlapsAndIndex(
   } = data
   const numChains = chainFirstReadIndices.length
   const multiReadChains = groupMultiReadChains(readChainIndices, numChains)
-  const topRows = new Uint16Array(numChains)
+  const topRows = new Uint16Array(numChains).fill(0xffff)
   const bottomRows = new Uint16Array(numChains)
-  for (let i = 0; i < numChains; i++) {
-    topRows[i] = readYs[chainFirstReadIndices[i]!]!
-    bottomRows[i] = topRows[i]!
-  }
-  for (const reads of multiReadChains.values()) {
-    for (const read of reads) {
-      const chainIdx = readChainIndices[read]!
-      const y = readYs[read]!
-      topRows[chainIdx] = Math.min(topRows[chainIdx]!, y)
-      bottomRows[chainIdx] = Math.max(bottomRows[chainIdx]!, y)
+  for (let read = 0; read < readChainIndices.length; read++) {
+    const chainIdx = readChainIndices[read]!
+    const y = readYs[read]!
+    if (y < topRows[chainIdx]!) {
+      topRows[chainIdx] = y
+    }
+    if (y > bottomRows[chainIdx]!) {
+      bottomRows[chainIdx] = y
     }
   }
   const chainFlatbush = numChains > 0 ? new Flatbush(numChains) : undefined
