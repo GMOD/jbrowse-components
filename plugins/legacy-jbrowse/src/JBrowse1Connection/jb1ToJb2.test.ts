@@ -230,14 +230,32 @@ describe('convertTrackConfig', () => {
       track({
         label: 'static',
         storeClass: 'JBrowse/Store/SeqFeature/FromConfig',
-        features: [{ seq_id: 'chr1', start: 0, end: 100, name: 'f1' }],
+        features: [
+          {
+            seq_id: 'chr1',
+            start: 0,
+            end: 100,
+            name: 'f1',
+            strand: -1,
+            type: 'gene',
+          },
+        ],
       }),
       dataRoot,
     )
     expect(result.type).toBe('FeatureTrack')
     expect(result.adapter?.type).toBe('FromConfigAdapter')
-    expect(result.adapter?.features?.[0]?.refName).toBe('chr1')
-    expect(result.adapter?.features?.[0]?.uniqueId).toBe('chr1:0-100:f1')
+    expect(result.adapter?.features).toEqual([
+      {
+        refName: 'chr1',
+        uniqueId: 'chr1:0-100:f1',
+        start: 0,
+        end: 100,
+        name: 'f1',
+        strand: -1,
+        type: 'gene',
+      },
+    ])
   })
 
   it('uses key as track name when available', () => {

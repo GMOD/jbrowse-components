@@ -28,6 +28,7 @@ export interface Metadata {
 }
 
 export interface Feature {
+  [key: string]: unknown
   seq_id: string
   start: number
   end: number

@@ -7,7 +7,7 @@ import {
 
 import { atPath, resolvePath } from '../location.ts'
 
-import type { Track } from './types.ts'
+import type { Feature, Track } from './types.ts'
 import type { AdapterSpec } from '@jbrowse/add-track-core'
 import type { FileLocation } from '@jbrowse/core/util/types'
 
@@ -24,7 +24,7 @@ interface Jb2Track {
 interface Jb2Adapter {
   [key: string]: unknown
   type: string
-  features?: Jb2Feature[]
+  features?: ReturnType<typeof jb2Feature>[]
   bamLocation?: FileLocation
   cramLocation?: FileLocation
   craiLocation?: FileLocation
@@ -42,13 +42,6 @@ interface Jb2Adapter {
   bedGzLocation?: FileLocation
   index?: { location: FileLocation; indexType?: string }
   rootUrlTemplate?: FileLocation
-}
-
-interface Jb2Feature {
-  refName: string
-  uniqueId: string
-  start: number
-  end: number
 }
 
 /**
@@ -228,16 +221,18 @@ function generateFromConfigTrackConfig(
   jb1TrackConfig: Track,
   jb2TrackConfig: Jb2Track,
 ): Jb2Track {
-  const jb1Features = jb1TrackConfig.features ?? []
-  const features = jb1Features.map((f): Jb2Feature => ({
-    refName: f.seq_id,
-    uniqueId: `${f.seq_id}:${f.start}-${f.end}:${f.name ?? ''}`,
-    start: f.start,
-    end: f.end,
-  }))
+  const features = (jb1TrackConfig.features ?? []).map(jb2Feature)
   return {
     ...jb2TrackConfig,
     type: 'FeatureTrack',
     adapter: { type: 'FromConfigAdapter', features },
+  }
+}
+
+function jb2Feature({ seq_id, ...rest }: Feature) {
+  return {
+    ...rest,
+    refName: seq_id,
+    uniqueId: `${seq_id}:${rest.start}-${rest.end}:${rest.name ?? ''}`,
   }
 }
