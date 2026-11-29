@@ -279,6 +279,27 @@ test('adds an assembly from a custom adapter inline JSON', async () => {
   })
 })
 
+test('inline JSON whose uri carries a query string is a custom adapter, not a FASTA', async () => {
+  await runInTmpDir(async ctx => {
+    const adapter = {
+      type: 'IndexedFastaAdapter',
+      fastaLocation: {
+        uri: 'https://x/g.fa?sig=1',
+        locationType: 'UriLocation',
+      },
+    }
+    await runCommand([
+      'add-assembly',
+      JSON.stringify(adapter),
+      '--name',
+      'g',
+      '--load',
+      'copy',
+    ])
+    expect(readConf(ctx).assemblies[0].sequence.adapter).toEqual(adapter)
+  })
+})
+
 test("can specify --type when the type can't be inferred from the extension", async () => {
   await runInTmpDir(async ctx => {
     await mkdir(ctxDir(ctx, 'files'))

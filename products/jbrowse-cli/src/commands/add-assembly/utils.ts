@@ -80,13 +80,15 @@ function isValidJSON(string: string) {
 // a custom adapter can also be given as inline JSON, which has no extension
 function guessSequenceType(sequence: string) {
   const adapterType = sequenceFormatOf(fileNameOf(sequence))?.adapterType
-  const type = adapterType
-    ? sequenceTypes.find(
-        t => t !== 'custom' && seqSpecs[t].adapterType === adapterType,
-      )
-    : /\.json$/i.test(sequence) || isValidJSON(sequence)
-      ? 'custom'
-      : undefined
+  const type = isValidJSON(sequence)
+    ? 'custom'
+    : adapterType
+      ? sequenceTypes.find(
+          t => t !== 'custom' && seqSpecs[t].adapterType === adapterType,
+        )
+      : /\.json$/i.test(sequence)
+        ? 'custom'
+        : undefined
   if (!type) {
     throw new Error(
       'Could not determine sequence type automatically, add --type to specify it',
