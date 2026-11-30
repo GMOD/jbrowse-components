@@ -5381,13 +5381,23 @@
           }
         },
         "placement": {
-          "description": "`auto` names a polyprotein's cleavage products on their rows and no other part; `below` and `overlay` name every part, under its row or over it.",
+          "description": "`auto` names a polyprotein's cleavage products on their rows and no other part; `below` and `overlay` name every part, under its row or over it, except one whose name would run over a sibling's.",
           "default": "auto",
           "if": {
             "type": "null"
           },
           "else": {
             "enum": ["auto", "below", "overlay"]
+          }
+        },
+        "field": {
+          "description": "the field that names a feature's parts wherever they are named, in the label, the hover, menus and tables, such as `transcript_name`, or a `jexl:` expression over `feature`; a cleavage product reads its `product` first. The default reads the name, else the ID, as does an empty value: `show` is the off switch.",
+          "default": "jexl:get(feature,'name') || get(feature,'id')",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/FeatureField"
           }
         }
       },

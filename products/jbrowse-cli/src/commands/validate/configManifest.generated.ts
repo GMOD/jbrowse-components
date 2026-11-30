@@ -3522,6 +3522,10 @@ export const configManifest: ConfigManifest = {
                 {
                   "name": "placement",
                   "type": "SubfeatureLabelPlacement"
+                },
+                {
+                  "name": "field",
+                  "type": "string"
                 }
               ],
               "schema": "FeatureSubfeatureLabels",
