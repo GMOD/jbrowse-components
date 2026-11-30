@@ -429,3 +429,97 @@ test('a floating label record carries its own overlay size', () => {
     .find(l => l.featureId === 't0')
   expect(label).toMatchObject({ text: 'VP1', fontSize: 9 })
 })
+
+describe('a part whose label a sibling’s knocks out', () => {
+  // An LTR and the body containing it, both labelled from bp 1000, so the
+  // body's label lands on the LTR's and is the one dropped.
+  const parts = [
+    { featureId: 'ltr', endBp: 1500, childOrdinal: 0 },
+    { featureId: 'internal', endBp: 2000, childOrdinal: 1 },
+  ]
+
+  function repeatData() {
+    return makeFeatureData({
+      ...packRenderArrays(
+        parts.map(({ endBp, childOrdinal }) =>
+          rect({ start: 1000, end: endBp, y: 0, height: 10, childOrdinal }),
+        ),
+        [],
+        [],
+        0,
+        Number.MAX_SAFE_INTEGER,
+      ),
+      flatbushItems: [
+        makeFlatbushItem({
+          featureId: 'rep',
+          startBp: 1000,
+          endBp: 2000,
+          topPx: 0,
+          bottomPx: 10,
+          featureHeightPx: 10,
+        }),
+      ],
+      subfeatureInfos: parts.map(({ featureId, endBp, childOrdinal }) =>
+        makeSubfeatureInfo({
+          featureId,
+          parentFeatureId: 'rep',
+          childOrdinal,
+          startBp: 1000,
+          endBp,
+        }),
+      ),
+      floatingLabelsData: new Map(
+        parts.map(({ featureId, endBp }) => [
+          featureId,
+          {
+            featureId,
+            minX: 1000,
+            maxX: endBp,
+            topY: 0,
+            featureHeight: 10,
+            parentFeatureId: 'rep',
+            sharesLabelRow: true,
+            subfeatureLabel: {
+              text: featureId,
+              textWidth: 40,
+              isOverlay: true,
+            },
+          },
+        ]),
+      ),
+      labelKinds: { name: false, description: false, subfeature: true },
+      featureCount: 1,
+    })
+  }
+
+  function setUpRepeat() {
+    const { display, view } = createLoadedDisplay({
+      config: { heightMode: 'fixed' },
+      view: { bpPerPx: 10, offsetPx: 0 },
+      regions: [{ data: repeatData() }],
+    })
+    view.settleCoarseBlocks()
+    return display
+  }
+
+  it('stays in the tooltip', () => {
+    const display = setUpRepeat()
+    expect(display.floatingLabels(resolvePalette()).map(l => l.text)).toEqual([
+      'ltr',
+    ])
+
+    display.setHover('rep', 'internal', ['REP', 'internal'])
+    expect(display.shownTooltipLines).toEqual(['REP', 'internal'])
+
+    display.setHover('rep', 'ltr', ['REP', 'ltr'])
+    expect(display.shownTooltipLines).toEqual(['REP'])
+  })
+
+  it('is boxed without the label it does not draw', () => {
+    const display = setUpRepeat()
+    display.setHover('rep', 'internal', [])
+    expect(display.hoverInk).toEqual([
+      { left: 100, top: 0, width: 100, height: 10 },
+    ])
+  })
+})

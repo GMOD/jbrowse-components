@@ -1,14 +1,19 @@
 import { mergeBounds } from '@jbrowse/display-kit/highlightHost'
-import { makeBpMapper } from '@jbrowse/render-core/canvas2dUtils'
 import { inkOfInstances } from '@jbrowse/render-core/marks'
 
 import { renderedTextWidth } from '../RenderFeatureDataRPC/constants.ts'
 import { ROOT_CHILD_ORDINAL } from '../RenderFeatureDataRPC/rpcTypes.ts'
-import { placeFeatureLabels } from './components/labelPositioning.ts'
+import {
+  forEachDisplayLabel,
+  sharedLabelRowParent,
+} from './components/labelPositioning.ts'
 import { BASIC_FEATURE_MARKS } from './marks/basicFeatureMarks.ts'
 import { glyphMarkIndex } from './marks/featureGlyphMarks.ts'
 
-import type { FeatureDataResult } from '../RenderFeatureDataRPC/rpcTypes.ts'
+import type {
+  FeatureDataResult,
+  FloatingLabelsDataMap,
+} from '../RenderFeatureDataRPC/rpcTypes.ts'
 import type { RenderState } from './components/featureRenderingBackendTypes.ts'
 import type {
   LabelPlacementContext,
@@ -125,25 +130,77 @@ function clipToCanvas(box: HighlightRect, state: RenderState) {
     : undefined
 }
 
-// The labels one region drew for a feature, in content px, placed in the first
-// of its blocks they reach.
-function placedLabels(
-  self: FeatureInkHost,
+// The entries of `wanted`, plus every part labelled in one row with one of
+// them, which the sibling cull weighs it against; in the region's own order,
+// so the cull breaks a tie as the overlay's does.
+function labelEntriesFor(
   data: FeatureDataResult,
-  featureId: string,
-  blocks: readonly RenderBlock[],
-): PlacedLabel[] {
-  const labelData = data.floatingLabelsData.get(featureId)
-  if (!labelData) {
-    return []
+  wanted: ReadonlySet<string>,
+  parents: ReadonlySet<string>,
+) {
+  const entries: FloatingLabelsDataMap = new Map()
+  if (parents.size > 0) {
+    for (const [featureId, labelData] of data.floatingLabelsData) {
+      const parent = sharedLabelRowParent(labelData)
+      if (
+        wanted.has(featureId) ||
+        (parent !== undefined && parents.has(parent))
+      ) {
+        entries.set(featureId, labelData)
+      }
+    }
+  } else {
+    for (const featureId of wanted) {
+      const labelData = data.floatingLabelsData.get(featureId)
+      if (labelData) {
+        entries.set(featureId, labelData)
+      }
+    }
   }
-  const context = self.renderedLabels
-  const block = blocks.find(
-    b => labelData.maxX >= b.start && labelData.minX <= b.end,
+  return entries
+}
+
+// The labels the floating label layer draws for these features, in content
+// px, keyed by region and feature: `forEachDisplayLabel` walks only them and
+// the siblings their labels are culled against.
+function drawnLabels(self: FeatureInkHost, featureIds: readonly string[]) {
+  const wanted = new Set(featureIds)
+  const parents = new Set<string>()
+  for (const data of self.renderDataMap.values()) {
+    for (const featureId of wanted) {
+      const labelData = data.floatingLabelsData.get(featureId)
+      const parent = labelData && sharedLabelRowParent(labelData)
+      if (parent !== undefined) {
+        parents.add(parent)
+      }
+    }
+  }
+  const dataMap = new Map<number, FeatureDataResult>()
+  for (const { idx, data } of drawnRegions(self)) {
+    dataMap.set(idx, {
+      ...data,
+      floatingLabelsData: labelEntriesFor(data, wanted, parents),
+    })
+  }
+  const drawn = new Map<string, PlacedLabel[]>()
+  forEachDisplayLabel(
+    self.renderBlocks,
+    dataMap,
+    self.renderedLabels,
+    (featureId, labels, region) => {
+      if (wanted.has(featureId)) {
+        drawn.set(
+          regionLabelKey(region.displayedRegionIndex, featureId),
+          labels,
+        )
+      }
+    },
   )
-  return block
-    ? placeFeatureLabels(labelData, makeBpMapper(block), block, context)
-    : []
+  return drawn
+}
+
+function regionLabelKey(displayedRegionIndex: number, featureId: string) {
+  return `${displayedRegionIndex}\0${featureId}`
 }
 
 // The label rows a feature painted, in the same content px the ink is in less
@@ -151,12 +208,10 @@ function placedLabels(
 // that back: the box is meant to cover the text as drawn.
 function labelRects(
   self: FeatureInkHost,
-  data: FeatureDataResult,
-  featureId: string,
-  blocks: readonly RenderBlock[],
+  labels: readonly PlacedLabel[],
 ): HighlightRect[] {
   const { scrollY } = self.renderState
-  return placedLabels(self, data, featureId, blocks).map(placed => {
+  return labels.map(placed => {
     const size =
       placed.kind === 'more' ? self.renderedLabels.fontSize : placed.fontSize
     return {
@@ -176,12 +231,10 @@ export function drawnLabelTexts(
   featureIds: readonly string[],
 ): Set<string> {
   const texts = new Set<string>()
-  for (const { data, blocks } of drawnRegions(self)) {
-    for (const featureId of featureIds) {
-      for (const placed of placedLabels(self, data, featureId, blocks)) {
-        if (placed.kind !== 'more') {
-          texts.add(placed.label.text)
-        }
+  for (const labels of drawnLabels(self, featureIds).values()) {
+    for (const placed of labels) {
+      if (placed.kind !== 'more') {
+        texts.add(placed.label.text)
       }
     }
   }
@@ -297,7 +350,7 @@ export function featureHighlightInk(
     return []
   }
   const out: HighlightRect[] = []
-  const labelled = new Set<string>()
+  const labels = drawnLabels(self, ids)
   for (const { idx, data, blocks } of drawnRegions(self)) {
     const index = self.regionInstanceIndexes.get(idx)
     if (!index) {
@@ -319,15 +372,9 @@ export function featureHighlightInk(
       if (rects.length === 0) {
         continue
       }
-      // A feature spanning two regions draws its labels once, where the overlay
-      // draws them.
-      if (!labelled.has(featureId)) {
-        const labels = labelRects(self, data, featureId, blocks)
-        if (labels.length > 0) {
-          labelled.add(featureId)
-        }
-        rects.push(...labels)
-      }
+      rects.push(
+        ...labelRects(self, labels.get(regionLabelKey(idx, featureId)) ?? []),
+      )
       const merged = mergeBounds(rects)
       const box = merged && clipToCanvas(merged, self.renderState)
       if (box) {
