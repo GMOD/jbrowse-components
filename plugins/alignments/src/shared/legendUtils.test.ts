@@ -15,6 +15,7 @@ import {
   OVERLAP_MATES,
   OVERLAP_SEGMENTS,
 } from '../shaders/slang/overlap.consts.generated.ts'
+import { FLOORED_EXON_MAX_DARKEN } from '../shaders/slang/read.consts.generated.ts'
 import { alignmentsColorEncoding } from './alignmentsColor.ts'
 import { basesFilterOf } from './basesFilter.ts'
 import { colorSettingOf } from './colorSetting.fixture.ts'
@@ -32,6 +33,7 @@ import {
   overlapLegendRows,
   junctionLegend,
   junctionLegendItems,
+  WIDENED_EXON_LABEL,
 } from './legendUtils.ts'
 import { splitFieldForTest } from './splitField.fixture.ts'
 import { CHAIN_SUPP_PRESENT } from './types.ts'
@@ -1617,6 +1619,7 @@ describe('the alignment marks section', () => {
     const items = cigarMarkLegendItems(
       new Set(['hardclip', 'mismatch', 'insertion'] as const),
       palette,
+      false,
     )
     expect(items.map(i => i.label)).toEqual([
       'Insertion',
@@ -1625,6 +1628,18 @@ describe('the alignment marks section', () => {
     ])
     expect(items[0]!.color).toBe(rgb255(palette.colorInsertion))
     expect(items[1]!.color).toBe(rgb255(palette.colorMutedSnpBase))
+  })
+
+  test('keys a widened exon last, in the plain fill at its darkest shade', () => {
+    const items = cigarMarkLegendItems(
+      new Set(['insertion'] as const),
+      palette,
+      true,
+    )
+    const [r, g, b] = palette.readCategoryColors.plain
+    const shade = 1 - FLOORED_EXON_MAX_DARKEN
+    expect(items.map(i => i.label)).toEqual(['Insertion', WIDENED_EXON_LABEL])
+    expect(items[1]!.color).toBe(rgb255([r * shade, g * shade, b * shade]))
   })
 
   test('keys a deletion while the pileup draws it, a mismatch only under the modification mute', () => {
@@ -1668,7 +1683,7 @@ describe('the alignment marks section', () => {
       }).filter(s => s.kind === 'categorical' && s.entries.length > 0)
     expect(
       scales(
-        cigarMarkLegendItems(new Set(['insertion'] as const), palette),
+        cigarMarkLegendItems(new Set(['insertion'] as const), palette, false),
       ).map(s => s.title),
     ).toEqual(['Read colors', 'Alignment marks'])
     expect(scales([]).map(s => s.title)).toEqual(['Read colors'])

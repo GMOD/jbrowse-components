@@ -48,6 +48,7 @@ import {
   OVERLAP_MATES,
   OVERLAP_SEGMENTS,
 } from '../shaders/slang/overlap.consts.generated.ts'
+import { FLOORED_EXON_MAX_DARKEN } from '../shaders/slang/read.consts.generated.ts'
 import { isBakedField, levelKeysOf } from './alignmentsColor.ts'
 import { colorFieldKindOf, paintsModifications } from './colorFieldDefs.ts'
 import {
@@ -196,6 +197,8 @@ export type CigarMarkKind =
 
 export const CIGAR_MARKS_TITLE = 'Alignment marks'
 
+export const WIDENED_EXON_LABEL = 'Exon < 1 px, widened'
+
 const CIGAR_MARK_COLORS: [CigarMarkKind, PaletteColorKey][] = [
   ['insertion', 'colorInsertion'],
   ['deletion', 'colorDeletion'],
@@ -245,13 +248,26 @@ export function keyedCigarMarks(
 export function cigarMarkLegendItems(
   present: ReadonlySet<CigarMarkKind>,
   palette: ColorPalette,
+  widenedExons: boolean,
 ): LegendItem[] {
-  return CIGAR_MARK_COLORS.filter(([kind]) => present.has(kind)).map(
-    ([kind, key]) => ({
-      color: rgb255(palette[key]),
-      label: getCigarTypeLabel(kind),
-    }),
-  )
+  const [r, g, b] = palette.readCategoryColors.plain
+  const shade = 1 - FLOORED_EXON_MAX_DARKEN
+  return [
+    ...CIGAR_MARK_COLORS.filter(([kind]) => present.has(kind)).map(
+      ([kind, key]) => ({
+        color: rgb255(palette[key]),
+        label: getCigarTypeLabel(kind),
+      }),
+    ),
+    ...(widenedExons
+      ? [
+          {
+            color: rgb255([r * shade, g * shade, b * shade]),
+            label: WIDENED_EXON_LABEL,
+          },
+        ]
+      : []),
+  ]
 }
 
 // A section's rows as a categorical scale's entries. `value` is what the

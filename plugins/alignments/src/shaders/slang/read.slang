@@ -2,8 +2,8 @@
 // segment. Verts 0..5 draw the body rectangle; 6..8 draw a chevron tip
 // clipped to the segment's leading (fwd) or trailing (rev) edge.
 //! targets: wgsl, glsl
-//! js-export: showChevron, bitField
-//! export-consts: READ_CATEGORY_SLOTS, RC_SPLIT_INVERTED, RC_SPLIT_SAME_STRAND, RC_UNMAPPED_MATE, RC_INTERCHROM, RC_FWD_STRAND, RC_REV_STRAND, RC_PAIR_RL, RC_PAIR_RR, RC_PAIR_LL, RC_LONG_INSERT, RC_SHORT_INSERT, RC_NORMAL_INSERT, RC_PLAIN, RC_MAPQ, RC_TAG, RC_NO_TAG_VALUE, RC_MOD_FWD, RC_MOD_REV, RC_MAPQ_UNAVAILABLE, RC_SECONDARY, RC_SPLIT_INVERSION_LL, RC_SPLIT_INVERSION_RR, CHEVRON_DIRLESS_MIN_WIDTH_PX, PAIR_MIN_SPAN_PX, READ_OUTLINE_PX, READ_OUTLINE_SHADE, READ_OUTLINE_MIN_WIDTH_PX, READ_OUTLINE_MIN_HEIGHT_PX, READ_PACK_ROW_SHIFT, READ_PACK_ROW_BITS, READ_PACK_CATEGORY_SHIFT, READ_PACK_CATEGORY_BITS, READ_PACK_STRAND_SHIFT, READ_PACK_STRAND_BITS, READ_PACK_EDGE_SHIFT, READ_PACK_EDGE_BITS, READ_PACK_INTERCHROM_SHIFT, READ_PACK_FLAGS_SHIFT, READ_PACK_FLAGS_MASK
+//! js-export: showChevron, bitField, segmentMinWidthPx, flooredExonShade
+//! export-consts: READ_CATEGORY_SLOTS, RC_SPLIT_INVERTED, RC_SPLIT_SAME_STRAND, RC_UNMAPPED_MATE, RC_INTERCHROM, RC_FWD_STRAND, RC_REV_STRAND, RC_PAIR_RL, RC_PAIR_RR, RC_PAIR_LL, RC_LONG_INSERT, RC_SHORT_INSERT, RC_NORMAL_INSERT, RC_PLAIN, RC_MAPQ, RC_TAG, RC_NO_TAG_VALUE, RC_MOD_FWD, RC_MOD_REV, RC_MAPQ_UNAVAILABLE, RC_SECONDARY, RC_SPLIT_INVERSION_LL, RC_SPLIT_INVERSION_RR, CHEVRON_DIRLESS_MIN_WIDTH_PX, PAIR_MIN_SPAN_PX, READ_OUTLINE_PX, READ_OUTLINE_SHADE, READ_OUTLINE_MIN_WIDTH_PX, READ_OUTLINE_MIN_HEIGHT_PX, SPLICED_SEGMENT_MIN_WIDTH_PX, FLOORED_EXON_MAX_DARKEN, READ_PACK_ROW_SHIFT, READ_PACK_ROW_BITS, READ_PACK_CATEGORY_SHIFT, READ_PACK_CATEGORY_BITS, READ_PACK_STRAND_SHIFT, READ_PACK_STRAND_BITS, READ_PACK_EDGE_SHIFT, READ_PACK_EDGE_BITS, READ_PACK_INTERCHROM_SHIFT, READ_PACK_FLAGS_SHIFT, READ_PACK_FLAGS_MASK
 
 import alignmentsUniforms;
 import antialias;
@@ -129,6 +129,10 @@ static const float READ_OUTLINE_MIN_WIDTH_PX = 2.0;
 // test. One asker, and the varying it needed is a scalar again.
 static const float READ_OUTLINE_MIN_HEIGHT_PX = 4.0;
 
+static const float SPLICED_SEGMENT_MIN_WIDTH_PX = 3.0;
+static const float FLOORED_EXON_MAX_DARKEN = 0.38;
+static const float FLOORED_EXON_DARKEN_STEPS = 4.0;
+
 static const uint SAM_FLAG_PAIRED = 1u;
 static const uint SAM_FLAG_MATE_UNMAPPED = 8u;
 
@@ -156,6 +160,18 @@ struct Instance {
 
 uint bitField(uint word, uint shift, uint bits) {
   return (word >> shift) & ((1u << bits) - 1u);
+}
+
+float segmentMinWidthPx(uint edgeFlags) {
+  return edgeFlags == 3u ? 1.0 : SPLICED_SEGMENT_MIN_WIDTH_PX;
+}
+
+float flooredExonShade(float trueWidthPx, uint edgeFlags) {
+  float stretch = 1.0 - smoothstep(1.0, SPLICED_SEGMENT_MIN_WIDTH_PX, trueWidthPx);
+  float level = floor(stretch * FLOORED_EXON_DARKEN_STEPS + 0.5);
+  return edgeFlags == 3u
+      ? 1.0
+      : 1.0 - FLOORED_EXON_MAX_DARKEN * level / FLOORED_EXON_DARKEN_STEPS;
 }
 
 struct VsOut {
@@ -241,12 +257,13 @@ VsOut vs_main(Instance inst, uint vid : SV_VertexID) {
 
   uint v = vid % 9u;
   float sx1 = guardBandClipX(bpToClipX(inst.startOff, u), u.canvasW);
-  // Floored at 1 CSS px and anchored on the read's start, as `pileupCellX`
-  // anchors a cell and the Canvas2D painter its rect: a read narrower than a
-  // pixel is otherwise a quad the rasterizer covers on some pans and not
-  // others, while the painter — and so the SVG export — always drew it.
+  // Floored and anchored on the segment's start, as `pileupCellX` anchors a
+  // cell and the Canvas2D painter its rect: a read narrower than a pixel is
+  // otherwise a quad the rasterizer covers on some pans and not others, while
+  // the painter — and so the SVG export — always drew it.
+  float trueSx2 = guardBandClipX(bpToClipX(inst.endOff, u), u.canvasW);
   float sx2 = extendToMinWidthX(
-      sx1, guardBandClipX(bpToClipX(inst.endOff, u), u.canvasW), 1.0, u.canvasW);
+      sx1, trueSx2, segmentMinWidthPx(edgeFlags), u.canvasW);
 
   float2 yy = pileupY(float(row), u);
   float syTop = yy.x;
@@ -318,7 +335,8 @@ VsOut vs_main(Instance inst, uint vid : SV_VertexID) {
   o.localPos = float2(lx, ly);
   o.edgeFlag = ef;
   o.position = float4(flipX(sx, u), sy, 0.0, 1.0);
-  o.color = float4(getReadColor(category, inst.fillColor, u), 1.0);
+  float shade = flooredExonShade(abs(trueSx2 - sx1) * u.canvasW * 0.5, edgeFlags);
+  o.color = float4(getReadColor(category, inst.fillColor, u) * shade, 1.0);
   return o;
 }
 

@@ -119,6 +119,7 @@ import { highlightViews } from './highlightViews.ts'
 import { nextHover } from './hoverState.ts'
 import { computeInsertSizeTicks } from './insertSizeTicks.ts'
 import { junctionViews } from './junctionViews.ts'
+import { widenedExonsInWindows } from './keyWindows.ts'
 import {
   drawnLaneViews,
   laneViews,
@@ -1015,6 +1016,22 @@ function stateModelFactory(
       }))
       .views(self => junctionViews(self))
       .views(self => readPaletteViews(self))
+      .views(self => ({
+        /**
+         * #getter
+         */
+        get drawsWidenedExons() {
+          return (
+            self.showLegend &&
+            self.drawsReadRows &&
+            widenedExonsInWindows(
+              self.laidOutByGroupUncolored,
+              self.keyWindows,
+              self.view.bpPerPx,
+            )
+          )
+        },
+      }))
       .views(self => themedViews(self))
       .views(self => ({
         /**

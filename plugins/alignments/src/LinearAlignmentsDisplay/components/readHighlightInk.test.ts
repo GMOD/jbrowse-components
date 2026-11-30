@@ -19,7 +19,7 @@ const rpcData = {
   readInsertSizes: new Float32Array([0, 0]),
   segmentPositions: new Uint32Array([10, 30, 40, 60, 70, 90]),
   segmentReadIndices: new Uint32Array([0, 0, 1]),
-  segmentEdgeFlags: new Uint8Array([0, 0, 0]),
+  segmentEdgeFlags: new Uint8Array([0b01, 0b10, 0b11]),
 } as unknown as PileupDataResult
 
 // 1000 bp over 100 px, so a bp is a tenth of a pixel.
@@ -98,7 +98,7 @@ const open: HighlightSection = {
 
 test('a spliced read is one box over its segments and the intron between', () => {
   expect(run(['read0'], open)).toEqual([
-    { left: 1, top: 100, width: 5, height: 10, strong: false },
+    { left: 1, top: 100, width: 6, height: 10, strong: false },
   ])
 })
 
@@ -127,7 +127,7 @@ test('two plain reads on one row get a box each', () => {
   const [a, b, ...rest] = run(['read0', 'read1'], open)
   expect(rest).toEqual([])
   expect([a!.left, a!.width, b!.left, b!.width].map(Math.round)).toEqual([
-    1, 5, 7, 2,
+    1, 6, 7, 2,
   ])
   expect([a!.top, b!.top]).toEqual([100, 100])
 })
@@ -155,12 +155,12 @@ test('a grouped section near the top of its band stays lit after scrolling', () 
   }
   expect(
     run(['read0'], section, { sections: [empty, section], scrollTop: 200 }),
-  ).toEqual([{ left: 1, top: 200, width: 5, height: 10, strong: false }])
+  ).toEqual([{ left: 1, top: 200, width: 6, height: 10, strong: false }])
 })
 
 test('ungrouped, a row scrolling under the sticky coverage band is clipped to the band', () => {
   expect(run(['read0'], open, { scrollTop: 3 })).toEqual([
-    { left: 1, top: 100, width: 5, height: 7, strong: false },
+    { left: 1, top: 100, width: 6, height: 7, strong: false },
   ])
 })
 

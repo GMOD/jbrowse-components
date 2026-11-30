@@ -7,6 +7,8 @@ import {
   RC_FWD_STRAND,
   RC_NORMAL_INSERT,
   RC_PLAIN,
+  FLOORED_EXON_MAX_DARKEN,
+  SPLICED_SEGMENT_MIN_WIDTH_PX,
 } from '../../shaders/slang/read.consts.generated.ts'
 import { READ_MARK, showChevron } from './mark.ts'
 
@@ -34,6 +36,8 @@ interface ReadSpec {
   insertSize?: number
   // The read's own packed ABGR color, which the mapq and tag fields bake.
   fill?: number
+  // A segment of a spliced read lacks one or both of the first/last flags.
+  edgeFlags?: number
 }
 
 function makeRegion(reads: ReadSpec[], ys?: number[]) {
@@ -59,7 +63,7 @@ function makeRegion(reads: ReadSpec[], ys?: number[]) {
     segmentPositions[i * 2] = r.start
     segmentPositions[i * 2 + 1] = r.end
     segmentReadIndices[i] = i
-    segmentEdgeFlags[i] = 0b11
+    segmentEdgeFlags[i] = r.edgeFlags ?? 0b11
   }
   return {
     readPositions,
@@ -212,6 +216,35 @@ describe('a sub-pixel read body', () => {
   test('grows leftward from its start on a reversed block', () => {
     const svg = draw([sliver], {}, 5, { reversed: true })
     expect(svg).toContain('<rect x="3.5" y="0" width="1" height="10"')
+  })
+
+  test('is floored wider when it is one exon of a spliced read', () => {
+    const svg = draw([{ ...sliver, edgeFlags: 0b01 }], {}, 5)
+    expect(svg).toContain(
+      `<rect x="0.5" y="0" width="${SPLICED_SEGMENT_MIN_WIDTH_PX}" height="10"`,
+    )
+  })
+
+  test('is shaded fully darker when one exon of a spliced read is under 1 px', () => {
+    const svg = draw([{ ...sliver, edgeFlags: 0b01 }], {}, 5)
+    expect(svg).toContain(
+      `fill="rgb(0,0,0)" fill-opacity="${FLOORED_EXON_MAX_DARKEN}"`,
+    )
+  })
+
+  test('is shaded half as much at a true width midway to the floor', () => {
+    const svg = draw(
+      [{ start: 10, end: 50, strand: 0, edgeFlags: 0b01 }],
+      {},
+      5,
+    )
+    expect(svg).toContain(
+      `fill="rgb(0,0,0)" fill-opacity="${FLOORED_EXON_MAX_DARKEN / 2}"`,
+    )
+  })
+
+  test('an unspliced sliver takes no floored shade', () => {
+    expect(draw([sliver], {}, 5)).not.toContain('fill="rgb(0,0,0)"')
   })
 })
 

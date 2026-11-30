@@ -24,6 +24,7 @@ import {
   overlapKindsInWindows,
   readCategoriesInWindows,
   readMapqsInWindows,
+  widenedExonsInWindows,
 } from './keyWindows.ts'
 
 const window = keyWindowsOf([
@@ -275,4 +276,35 @@ test('the CIGAR marks inside a window, skips and marks outside it left out', () 
   expect(cigarMarkKindsInWindows(marks, window)).toEqual(
     new Set(['insertion', 'hardclip']),
   )
+})
+
+test('a widened exon is found only where an exon of a spliced read is under the floor', () => {
+  const segments = (segmentPositions: number[], segmentEdgeFlags: number[]) =>
+    new Map([
+      [
+        '',
+        new Map([
+          [
+            0,
+            {
+              segmentPositions: new Uint32Array(segmentPositions),
+              segmentEdgeFlags: new Uint8Array(segmentEdgeFlags),
+            },
+          ],
+        ]),
+      ],
+    ])
+  const spliced = segments([1100, 1150, 1800, 1850], [0b01, 0b10])
+  expect(widenedExonsInWindows(spliced, window, 100)).toBe(true)
+  expect(widenedExonsInWindows(spliced, window, 1)).toBe(false)
+  expect(
+    widenedExonsInWindows(segments([1100, 1150], [0b11]), window, 100),
+  ).toBe(false)
+  expect(
+    widenedExonsInWindows(
+      segments([2100, 2150, 2800, 2850], [0b01, 0b10]),
+      window,
+      100,
+    ),
+  ).toBe(false)
 })

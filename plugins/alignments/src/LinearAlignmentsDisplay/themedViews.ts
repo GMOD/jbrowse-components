@@ -84,6 +84,7 @@ export interface ThemedHost extends IStateTreeNode {
   paintsPlainFill: boolean
   legendItems: ColorViews['legendItems']
   cigarMarkKinds: ColorViews['cigarMarkKinds']
+  drawsWidenedExons: boolean
   arcLegendTitle: string
   connectionLegendItems: ReturnType<
     typeof connectionKeyViews
@@ -268,7 +269,11 @@ export function themedViews(self: ThemedHost) {
           theme.alignmentFill,
           { kinds: self.junctionLegendKeys.kinds, palette },
         ),
-        cigarMarks: cigarMarkLegendItems(self.cigarMarkKinds, palette),
+        cigarMarks: cigarMarkLegendItems(
+          self.cigarMarkKinds,
+          palette,
+          self.drawsWidenedExons,
+        ),
       })
     },
   }

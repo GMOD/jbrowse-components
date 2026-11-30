@@ -31,9 +31,14 @@ import {
   READ_PACK_STRAND_SHIFT,
 } from '../../shaders/slang/read.consts.generated.ts'
 import * as readShader from '../../shaders/slang/read.generated.ts'
-import { showChevron as shaderShowChevron } from '../../shaders/slang/read.js.generated.ts'
+import {
+  flooredExonShade,
+  segmentMinWidthPx,
+  showChevron as shaderShowChevron,
+} from '../../shaders/slang/read.js.generated.ts'
 import { CHEVRON_PX } from '../../shaders/slang/readChevron.generated.ts'
 import { chevronCapsEdge } from '../../shaders/slang/readChevron.js.generated.ts'
+import { getOrCreate } from '../../shared/util.ts'
 
 import type { AlignmentsUnit } from '../../LinearAlignmentsDisplay/constants.ts'
 import type { RenderState } from '../../LinearAlignmentsDisplay/renderers/rendererTypes.ts'
@@ -126,7 +131,11 @@ export function packReadSegments(data: ReadMarkRegion): ArrayBuffer {
 // Rounded because the subtraction does not land clean in binary — 1 - 0.85 is
 // 0.15000000000000002 — and this string is not only parsed by a canvas. The SVG
 // export emits it verbatim as a `stroke` attribute on every read in the file.
-const OUTLINE_STYLE = `rgba(0,0,0,${Math.round((1 - READ_OUTLINE_SHADE) * 1e4) / 1e4})`
+function shadeStyle(shade: number) {
+  return `rgba(0,0,0,${Math.round((1 - shade) * 1e4) / 1e4})`
+}
+const OUTLINE_STYLE = shadeStyle(READ_OUTLINE_SHADE)
+const flooredExonStyles = new Map<number, string>()
 
 // Frame-level inputs to the chevron gate, constant across reads in one block.
 export interface ChevronFrame {
@@ -287,16 +296,14 @@ function walkReads(
     }
     const xStart = toX(region.segmentPositions[s * 2]!)
     const xEnd = toX(region.segmentPositions[s * 2 + 1]!)
-    // The 1 px floor grows away from the read's start, like every pileup cell
+    // The floor grows away from the read's start, like every pileup cell
     // (`pileupCellX`) and read.slang's body quad, so a reversed block mirrors
     // a forward one.
-    const w = Math.max(1, Math.abs(xEnd - xStart))
+    const edgeFlags = region.segmentEdgeFlags[s]!
+    const w = Math.max(segmentMinWidthPx(edgeFlags), Math.abs(xEnd - xStart))
     const xL = spanLeft(xStart, xEnd, w)
     const xR = xL + w
-    const capsEdge = chevronCapsEdge(
-      region.readStrands[i]!,
-      region.segmentEdgeFlags[s]!,
-    )
+    const capsEdge = chevronCapsEdge(region.readStrands[i]!, edgeFlags)
     const hasChev =
       capsEdge !== 0 &&
       showChevron(
@@ -334,9 +341,19 @@ function walkReads(
     }
 
     const outline = outlineFrame && w > READ_OUTLINE_MIN_WIDTH_PX
+    const shade = flooredExonShade(Math.abs(xEnd - xStart), edgeFlags)
+    const shadeFill =
+      shade < 1
+        ? getOrCreate(flooredExonStyles, shade, () => shadeStyle(shade))
+        : undefined
     if (hasChev) {
       traceReadArrow(ctx, xL, xR, y, fH, apexX)
       ctx.fill()
+      if (shadeFill) {
+        ctx.fillStyle = shadeFill
+        lastFill = shadeFill
+        ctx.fill()
+      }
       if (outline) {
         // The outline re-traces the arrow inset, because stroking the fill's
         // own path would put half the stroke outside the read, in the gap
@@ -346,6 +363,11 @@ function walkReads(
       }
     } else {
       ctx.fillRect(xL, y, w, fH)
+      if (shadeFill) {
+        ctx.fillStyle = shadeFill
+        lastFill = shadeFill
+        ctx.fillRect(xL, y, w, fH)
+      }
       if (outline) {
         strokeRectInside(ctx, xL, y, w, fH, READ_OUTLINE_PX)
       }

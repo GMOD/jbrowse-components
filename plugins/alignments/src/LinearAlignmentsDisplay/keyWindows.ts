@@ -6,6 +6,7 @@ import {
   connectorInWindows,
 } from '../features/linkedReads/connectorFeed.ts'
 import { GAP_DELETION } from '../shaders/slang/gap.consts.generated.ts'
+import { flooredExonShade } from '../shaders/slang/read.js.generated.ts'
 import { interbaseTypeName } from '../shared/types.ts'
 import { MAPQ_UNAVAILABLE } from '../shared/util.ts'
 import { READ_COLOR_CATEGORY_BY_INDEX } from './colorUtils.ts'
@@ -115,6 +116,35 @@ export function cigarMarkKindsInWindows(
     }
   }
   return present
+}
+
+/** Whether a window holds an exon of a spliced read drawn wider than it is. */
+export function widenedExonsInWindows(
+  byGroup: ByGroup<
+    Pick<WorkerPileupData, 'segmentPositions' | 'segmentEdgeFlags'>
+  >,
+  windows: readonly KeyWindow[],
+  bpPerPx: number,
+) {
+  const regions = windowsByRegion(windows)
+  let found = false
+  for (const map of byGroup.values()) {
+    for (const [regionIndex, d] of map) {
+      const ranges = regions.get(regionIndex)
+      if (ranges) {
+        const pos = d.segmentPositions
+        const flags = d.segmentEdgeFlags
+        for (let i = 0; i < flags.length && !found; i++) {
+          const start = pos[i * 2]!
+          const end = pos[i * 2 + 1]!
+          found =
+            flooredExonShade((end - start) / bpPerPx, flags[i]!) < 1 &&
+            touchesAny(ranges, start, end)
+        }
+      }
+    }
+  }
+  return found
 }
 
 /** The MAPQs of the reads that touch a window, as a categorical key lists them. */
