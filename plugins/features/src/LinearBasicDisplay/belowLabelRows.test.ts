@@ -596,10 +596,47 @@ describe('the labels of one feature’s parts', () => {
     expect(textsOf(drawn)).toEqual(['internal', 'ltr-right', 'tsd-right'])
   })
 
+  it('keeps a fitting LTR over a short part inside the body that overhangs it', () => {
+    const parts = [
+      ...retrotransposonParts,
+      { type: 'RR_tract', name: 'polypurine-tract', start: 880, end: 895 },
+    ]
+    const kept = textsOf(drawnSubs(layout('below', 'normal', parts), 'normal'))
+    expect(kept).toContain('ltr-right')
+    expect(kept).not.toContain('polypurine-tract')
+  })
+
+  function expectStableUnderPan(
+    placement: string,
+    mode: DisplayMode,
+    parts: typeof retrotransposonParts,
+  ) {
+    const data = layout(placement, mode, parts)
+    const keptAt = (screenStartPx: number) =>
+      new Set(
+        drawnSubs(data, mode, [region(0, 10_000, screenStartPx)]).map(
+          l => l.label.text,
+        ),
+      )
+    const unscrolled = keptAt(0)
+    for (let scrolled = 0; scrolled <= 1100; scrolled += 5) {
+      const kept = keptAt(-scrolled)
+      for (const { name, start } of parts) {
+        if (start - scrolled >= LABEL_EDGE_GUTTER_PX) {
+          expect([scrolled, name, kept.has(name)]).toEqual([
+            scrolled,
+            name,
+            unscrolled.has(name),
+          ])
+        }
+      }
+    }
+  }
+
   it.each(cases)(
     'keeps its verdict on a part whose left edge stays in view as the view pans (%s, %s)',
     (placement, mode) => {
-      const parts = [
+      expectStableUnderPan(placement, mode, [
         ...retrotransposonParts,
         {
           type: 'primer_binding_site',
@@ -607,27 +644,17 @@ describe('the labels of one feature’s parts', () => {
           start: 360,
           end: 378,
         },
-      ]
-      const data = layout(placement, mode, parts)
-      const keptAt = (screenStartPx: number) =>
-        new Set(
-          drawnSubs(data, mode, [region(0, 10_000, screenStartPx)]).map(
-            l => l.label.text,
-          ),
-        )
-      const unscrolled = keptAt(0)
-      for (let scrolled = 0; scrolled <= 1100; scrolled += 5) {
-        const kept = keptAt(-scrolled)
-        for (const { name, start } of parts) {
-          if (start - scrolled >= LABEL_EDGE_GUTTER_PX) {
-            expect([scrolled, name, kept.has(name)]).toEqual([
-              scrolled,
-              name,
-              unscrolled.has(name),
-            ])
-          }
-        }
-      }
+      ])
+    },
+  )
+
+  it.each(cases)(
+    'keeps the verdict on a part overlapping a sibling as the view pans (%s, %s)',
+    (placement, mode) => {
+      expectStableUnderPan(placement, mode, [
+        { type: 'repeat_fragment', name: 'fragment-a', start: 100, end: 300 },
+        { type: 'repeat_fragment', name: 'fragment-b', start: 250, end: 700 },
+      ])
     },
   )
 })

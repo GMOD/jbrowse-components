@@ -685,36 +685,16 @@ export function forEachExportLabel(
   }
 }
 
-type LabelContext = LabelPlacementContext & { colors?: LabelColors }
-
-type RenderedLabelEmit<L extends PlacedLabel> = (
-  featureId: string,
-  labels: L[],
-  labelData: FeatureLabelData,
-  toScreen: (bp: number) => number,
-) => void
-
 export function forEachRenderedLabel(
   data: FeatureDataResult,
   vr: BpRegionBounds,
   context: LabelRenderContext,
-  emit: RenderedLabelEmit<ResolvedLabel>,
-  skip?: Set<string>,
-  cullBand?: LabelCullBand,
-): void
-export function forEachRenderedLabel(
-  data: FeatureDataResult,
-  vr: BpRegionBounds,
-  context: LabelPlacementContext,
-  emit: RenderedLabelEmit<PlacedLabel>,
-  skip?: Set<string>,
-  cullBand?: LabelCullBand,
-): void
-export function forEachRenderedLabel(
-  data: FeatureDataResult,
-  vr: BpRegionBounds,
-  context: LabelContext,
-  emit: RenderedLabelEmit<PlacedLabel>,
+  emit: (
+    featureId: string,
+    labels: ResolvedLabel[],
+    labelData: FeatureLabelData,
+    toScreen: (bp: number) => number,
+  ) => void,
   skip?: Set<string>,
   cullBand?: LabelCullBand,
 ) {
@@ -777,7 +757,7 @@ export function sharedLabelRowParent(labelData: FeatureLabelData) {
 interface HeldPartLabel {
   featureId: string
   parentFeatureId: string
-  label: PlainPlacedLabel
+  label: PlainResolvedLabel
   box: PxBox
   region: RegionWithData
   regionOrder: number
@@ -787,7 +767,7 @@ interface HeldPartLabel {
   kept: boolean
 }
 
-function placedLabelBox(placed: PlainPlacedLabel): PxBox {
+function placedLabelBox(placed: PlainResolvedLabel): PxBox {
   return {
     left: placed.labelX,
     right:
@@ -801,7 +781,7 @@ function placedLabelBox(placed: PlainPlacedLabel): PxBox {
 function heldPartLabel(
   featureId: string,
   parentFeatureId: string,
-  label: PlainPlacedLabel,
+  label: PlainResolvedLabel,
   labelData: FeatureLabelData,
   toScreen: (bp: number) => number,
   region: RegionWithData,
@@ -825,26 +805,40 @@ function heldPartLabel(
   }
 }
 
-function contains(outer: HeldPartLabel, inner: HeldPartLabel) {
-  return outer.minBp <= inner.minBp && inner.maxBp <= outer.maxBp
+function leftEdgeBp(part: HeldPartLabel) {
+  return part.region.reversed ? part.maxBp : part.minBp
+}
+
+function holdsLeftEdge(outer: HeldPartLabel, inner: HeldPartLabel) {
+  const edge = leftEdgeBp(inner)
+  return outer !== inner && outer.minBp < edge && edge < outer.maxBp
+}
+
+// Only a label that fits its part slides, and only along it, so a sibling
+// starting inside a fitting part outranks that part: the slider yields.
+function cullTier(part: HeldPartLabel, group: HeldPartLabel[]) {
+  const holdsSibling = group.some(other => holdsLeftEdge(part, other))
+  return part.fitsPart && !holdsSibling
+    ? 0
+    : group.some(other => other.fitsPart && holdsLeftEdge(other, part))
+      ? 1
+      : part.fitsPart
+        ? 2
+        : 3
 }
 
 // Ranked off bp spans and each label's fit, never the x `computeLabelLeftPx`
-// clamps to the view. A part inside a sibling ranks with the labels that fit,
-// so it goes ahead of the sibling containing it, whose label is the one that
-// slides over it once that sibling's left edge leaves the view.
+// clamps to the view.
 function cullSharedRowGroup(group: HeldPartLabel[]) {
   const ranked = group.map(part => ({
     part,
-    fitsOrNested:
-      part.fitsPart ||
-      group.some(other => other !== part && contains(other, part)),
+    tier: cullTier(part, group),
     spanBp: part.maxBp - part.minBp,
     leftBp: part.region.reversed ? -part.maxBp : part.minBp,
   }))
   ranked.sort(
     (a, b) =>
-      Number(b.fitsOrNested) - Number(a.fitsOrNested) ||
+      a.tier - b.tier ||
       a.spanBp - b.spanBp ||
       a.part.regionOrder - b.part.regionOrder ||
       a.leftBp - b.leftBp,
@@ -875,12 +869,6 @@ function cullSharedRowLabels(held: HeldPartLabel[]) {
   }
 }
 
-type DisplayLabelEmit<L extends PlacedLabel> = (
-  featureId: string,
-  labels: L[],
-  region: RegionWithData,
-) => void
-
 // Owns the cross-region dedup, so a feature spanning back-to-back regions emits
 // its labels once, as does one spanning the exons of a collapsed-intron view.
 // A region that goes back over sequence (a contig listed twice) labels afresh,
@@ -891,32 +879,22 @@ type DisplayLabelEmit<L extends PlacedLabel> = (
 //
 // It also owns a check_overlap, after ggplot2's, among the parts a glyph labels
 // in one row (`sharedLabelRowParent`): a part's label whose box meets a kept
-// sibling's is dropped. A label that fits inside its own part, and a part
-// inside a sibling, go first, so a TSD's overhanging label cannot knock out
-// the LTR it runs over, nor a body's label sliding along the view's left edge
-// knock out a part inside the body; then the narrower part, which names a
-// place the wider one only contains; then left to right. Those parts are held back until every region
-// has placed its own, since siblings can arrive in different regions; every
-// other label emits as it is placed.
+// sibling's is dropped. By `cullTier`, a label that fits its part and holds no
+// sibling's start goes first, so a TSD's overhanging label cannot knock out the
+// LTR it runs over; then a part starting inside a fitting sibling, so a body's
+// label sliding along the view's left edge yields to it; then the narrower
+// part, then left to right. Those parts are held back until every region has
+// placed its own, since siblings can arrive in different regions; every other
+// label emits as it is placed.
 export function forEachDisplayLabel(
   regions: RegionWithData[],
   dataMap: ReadonlyMap<number, FeatureDataResult>,
   context: LabelRenderContext,
-  emit: DisplayLabelEmit<ResolvedLabel>,
-  cullBand?: LabelCullBand,
-): void
-export function forEachDisplayLabel(
-  regions: RegionWithData[],
-  dataMap: ReadonlyMap<number, FeatureDataResult>,
-  context: LabelPlacementContext,
-  emit: DisplayLabelEmit<PlacedLabel>,
-  cullBand?: LabelCullBand,
-): void
-export function forEachDisplayLabel(
-  regions: RegionWithData[],
-  dataMap: ReadonlyMap<number, FeatureDataResult>,
-  context: LabelContext,
-  emit: DisplayLabelEmit<PlacedLabel>,
+  emit: (
+    featureId: string,
+    labels: ResolvedLabel[],
+    region: RegionWithData,
+  ) => void,
   cullBand?: LabelCullBand,
 ) {
   let rendered = new Set<string>()

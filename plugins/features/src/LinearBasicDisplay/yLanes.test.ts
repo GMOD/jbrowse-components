@@ -130,6 +130,7 @@ const labelLanes = {
   moreIsoformsLabel: 'other',
   parentFeatureId: 'other',
   subfeatureLabel: 'other',
+  sharesLabelRow: 'other',
   childOrdinal: 'other',
 } satisfies Record<keyof FeatureLabelData, Lane>
 

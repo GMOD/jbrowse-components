@@ -1,3 +1,4 @@
+import { originHeadId } from '@jbrowse/core/util/originCut'
 import { mergeBounds } from '@jbrowse/display-kit/highlightHost'
 import { inkOfInstances } from '@jbrowse/render-core/marks'
 
@@ -15,6 +16,7 @@ import type {
   FloatingLabelsDataMap,
 } from '../RenderFeatureDataRPC/rpcTypes.ts'
 import type { RenderState } from './components/featureRenderingBackendTypes.ts'
+import type { LabelColors } from './components/labelColors.ts'
 import type {
   LabelPlacementContext,
   PlacedLabel,
@@ -23,6 +25,14 @@ import type { NamedFeature } from '@jbrowse/display-kit/floatingLabelHost'
 import type { HighlightRect } from '@jbrowse/display-kit/highlightHost'
 import type { MarkInstance } from '@jbrowse/render-core/marks'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
+
+const GEOMETRY_ONLY_COLORS: LabelColors = {
+  name: '',
+  description: '',
+  more: '',
+  subfeature: '',
+  subfeatureOverlay: '',
+}
 
 const INKED_MARKS = [
   { mark: glyphMarkIndex('line'), kind: 'line' },
@@ -161,10 +171,18 @@ function labelEntriesFor(
 }
 
 // The labels the floating label layer draws for these features, in content
-// px, keyed by region and feature: `forEachDisplayLabel` walks only them and
-// the siblings their labels are culled against.
+// px, keyed by region and feature: `forEachDisplayLabel` walks only them, the
+// siblings their labels are culled against, and the piece before the origin
+// whose label the seam leaves a tail piece without.
 function drawnLabels(self: FeatureInkHost, featureIds: readonly string[]) {
   const wanted = new Set(featureIds)
+  const walked = new Set(featureIds)
+  for (const featureId of featureIds) {
+    const head = originHeadId(featureId)
+    if (head !== undefined) {
+      walked.add(head)
+    }
+  }
   const parents = new Set<string>()
   for (const data of self.renderDataMap.values()) {
     for (const featureId of wanted) {
@@ -179,14 +197,14 @@ function drawnLabels(self: FeatureInkHost, featureIds: readonly string[]) {
   for (const { idx, data } of drawnRegions(self)) {
     dataMap.set(idx, {
       ...data,
-      floatingLabelsData: labelEntriesFor(data, wanted, parents),
+      floatingLabelsData: labelEntriesFor(data, walked, parents),
     })
   }
   const drawn = new Map<string, PlacedLabel[]>()
   forEachDisplayLabel(
     self.renderBlocks,
     dataMap,
-    self.renderedLabels,
+    { ...self.renderedLabels, colors: GEOMETRY_ONLY_COLORS },
     (featureId, labels, region) => {
       if (wanted.has(featureId)) {
         drawn.set(
