@@ -8,8 +8,9 @@ import type { YScaleTicks } from '@jbrowse/display-ui/yScaleTicks'
 
 function logTickLabel(v: number) {
   const a = Math.abs(v)
-  return a !== 0 && (a < 1e-3 || a >= 1e4)
-    ? v.toExponential().replace(/\.?0*e\+?/, 'e')
+  const exponential = v.toExponential().replace('e+', 'e')
+  return a !== 0 && (a < 1e-3 || (a >= 1e4 && !exponential.includes('.')))
+    ? exponential
     : String(+v.toPrecision(6))
 }
 
