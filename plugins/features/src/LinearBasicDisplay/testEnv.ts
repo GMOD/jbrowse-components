@@ -83,7 +83,6 @@ export function createLoadedDisplay({
     displayConfig: config,
   })
   const created = createDisplay({
-    view: viewPosition,
     displayedRegions: regions?.map(({ data: _data, ...region }) => ({
       assemblyName: 'volvox',
       refName: 'ctgA',
@@ -93,6 +92,9 @@ export function createLoadedDisplay({
     })),
   })
   const { display, view } = created
+  if (viewPosition) {
+    view.setNewView(viewPosition.bpPerPx, viewPosition.offsetPx)
+  }
   regions?.forEach(({ data }, i) => {
     if (data) {
       display.setRpcData(i, makeFeatureData(data), view.displayedRegions[i])
