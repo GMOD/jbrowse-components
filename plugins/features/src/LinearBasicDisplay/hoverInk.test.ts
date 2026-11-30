@@ -1,6 +1,7 @@
 import { setConf } from '@jbrowse/core/configuration'
 import { resolvePalette } from '@jbrowse/core/ui/palette'
 import { SimpleFeature } from '@jbrowse/core/util'
+import { originTailId } from '@jbrowse/core/util/originCut'
 
 import { LITERAL } from '../RenderFeatureDataRPC/colorClasses.ts'
 import { packRenderArrays } from '../RenderFeatureDataRPC/packRenderArrays.ts'
@@ -521,5 +522,64 @@ describe('a part whose label a sibling’s knocks out', () => {
     expect(display.hoverInk).toEqual([
       { left: 100, top: 0, width: 100, height: 10 },
     ])
+  })
+})
+
+describe('a feature cut at a circular origin', () => {
+  const tail = originTailId('f')
+
+  function pieceData(featureId: string, startBp: number, endBp: number) {
+    return {
+      ...packRenderArrays(
+        [rect({ start: startBp, end: endBp, y: 0, height: 10 })],
+        [],
+        [],
+        0,
+        Number.MAX_SAFE_INTEGER,
+      ),
+      flatbushItems: [
+        makeFlatbushItem({
+          featureId,
+          startBp,
+          endBp,
+          topPx: 0,
+          bottomPx: 10,
+          featureHeightPx: 10,
+          name: 'F',
+        }),
+      ],
+      floatingLabelsData: labelsMap({
+        [featureId]: {
+          featureId,
+          minX: startBp,
+          maxX: endBp,
+          topY: 0,
+          featureHeight: 10,
+          nameLabel: { text: 'F', textWidth: 20 },
+        },
+      }),
+      labelKinds: { name: true, description: false, subfeature: false },
+      featureCount: 1,
+    }
+  }
+
+  // The contig's end, then its start again: the overlay names the piece
+  // before the origin and leaves the piece past it unnamed.
+  it('boxes the piece past the origin without the name it does not draw', () => {
+    const { display, view } = createLoadedDisplay({
+      config: { heightMode: 'fixed' },
+      view: { bpPerPx: 10, offsetPx: 0 },
+      regions: [
+        { start: 9000, end: 10_000, data: pieceData('f', 9500, 10_000) },
+        { start: 0, end: 1000, data: pieceData(tail, 0, 500) },
+      ],
+    })
+    view.settleCoarseBlocks()
+    expect(
+      display.floatingLabels(resolvePalette()).map(l => l.featureId),
+    ).toEqual(['f'])
+
+    display.setHover(tail, undefined, [])
+    expect(display.hoverInk).toEqual([expect.objectContaining({ height: 10 })])
   })
 })
