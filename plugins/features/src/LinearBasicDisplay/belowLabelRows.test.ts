@@ -2,6 +2,10 @@ import { resolvePalette } from '@jbrowse/core/ui/palette'
 import createJexlInstance from '@jbrowse/core/util/jexl'
 
 import { collectRenderData } from '../RenderFeatureDataRPC/collectRenderData.ts'
+import {
+  LABEL_EDGE_GUTTER_PX,
+  renderedTextWidth,
+} from '../RenderFeatureDataRPC/constants.ts'
 import { layoutCrisprGuide } from '../RenderFeatureDataRPC/glyphs/crisprGuide.ts'
 import { labelFontSize } from '../RenderFeatureDataRPC/glyphs/glyphUtils.ts'
 import { layoutMatureProteinRegion } from '../RenderFeatureDataRPC/glyphs/matureProteinRegion.ts'
@@ -9,13 +13,19 @@ import { layoutRepeatRegion } from '../RenderFeatureDataRPC/glyphs/repeatRegion.
 import { layoutSubfeatures } from '../RenderFeatureDataRPC/glyphs/subfeatures.ts'
 import { mockDisplayConfig } from '../RenderFeatureDataRPC/testUtils.ts'
 import { labelColors } from './components/labelColors.ts'
-import { forEachRenderedLabel } from './components/labelPositioning.ts'
+import {
+  forEachDisplayLabel,
+  forEachRenderedLabel,
+} from './components/labelPositioning.ts'
 import { computeLaidOutData } from './layout.ts'
 import { WHOLE_REF } from './testUtils.ts'
 
 import type { DisplayMode } from '../RenderFeatureDataRPC/renderConfig.ts'
 import type { FeatureDataResult } from '../RenderFeatureDataRPC/rpcTypes.ts'
-import type { ResolvedLabel } from './components/labelPositioning.ts'
+import type {
+  PlainResolvedLabel,
+  ResolvedLabel,
+} from './components/labelPositioning.ts'
 import type { LayoutRegionData } from './layoutInputs.ts'
 import type { Feature } from '@jbrowse/core/util'
 
@@ -363,7 +373,7 @@ describe('the shared below-label row of the repeat and CRISPR glyphs', () => {
     screenEndPx: 10_000,
   }
 
-  function drawnLabels(data: FeatureDataResult, mode: DisplayMode) {
+  function placedLabels(data: FeatureDataResult, mode: DisplayMode) {
     const out: ResolvedLabel[] = []
     forEachRenderedLabel(
       data,
@@ -387,7 +397,7 @@ describe('the shared below-label row of the repeat and CRISPR glyphs', () => {
     subfeatureLabels = 'below',
   ) {
     const data = layoutAt(mode, subfeatureLabels, feature, glyph, named)
-    const labels = drawnLabels(data, mode)
+    const labels = placedLabels(data, mode)
     const bottoms = (kind: ResolvedLabel['kind']) =>
       labels
         .filter(l => l.kind === kind)
@@ -443,9 +453,178 @@ describe('the shared below-label row of the repeat and CRISPR glyphs', () => {
       layoutRepeatRegion,
       named,
     )
-    const subs = drawnLabels(data, 'normal').filter(l => l.kind === 'sub')
+    const subs = placedLabels(data, 'normal').filter(l => l.kind === 'sub')
     const topOf = (text: string) =>
       subs.find(l => l.label.text === text)!.labelY
     expect(topOf('internal')).toBeGreaterThan(topOf('ltr-left'))
   })
+})
+
+describe('the labels of one feature’s parts', () => {
+  const modes: DisplayMode[] = ['normal', 'compact', 'superCompact']
+  const cases = [
+    ...modes.map(mode => ['below', mode] as const),
+    ['overlay', 'normal'],
+    ['overlay', 'compact'],
+  ] as const
+  const named = {
+    labels: { name: "jexl:get(feature,'name')", description: '' },
+  }
+  const retrotransposon = intactRetrotransposon()
+  const parts: Feature[] = retrotransposon.get('subfeatures')
+
+  const layout = (placement: string, mode: DisplayMode) =>
+    layoutAt(mode, placement, retrotransposon, layoutRepeatRegion, named)
+
+  const context = (mode: DisplayMode) => ({
+    showLabels: true,
+    showDescriptions: false,
+    showSubfeatureLabels: true,
+    fontSize: labelFontSize(mode),
+    colors: labelColors(resolvePalette()),
+  })
+
+  const subsOf = (labels: ResolvedLabel[]) =>
+    labels.flatMap(l => (l.kind === 'sub' ? [l] : []))
+
+  const region = (
+    start: number,
+    end: number,
+    screenStartPx: number,
+    displayedRegionIndex = 0,
+  ) => ({
+    start,
+    end,
+    screenStartPx,
+    screenEndPx: screenStartPx + end - start,
+    displayedRegionIndex,
+  })
+
+  function drawnSubs(
+    data: FeatureDataResult,
+    mode: DisplayMode,
+    regions = [region(0, 10_000, 0)],
+  ) {
+    const out: PlainResolvedLabel[] = []
+    forEachDisplayLabel(
+      regions,
+      new Map(regions.map(r => [r.displayedRegionIndex, data])),
+      context(mode),
+      (_featureId, labels) => out.push(...subsOf(labels)),
+    )
+    return out
+  }
+
+  const textsOf = (labels: PlainResolvedLabel[]) =>
+    labels.map(l => l.label.text).sort()
+
+  function placedSubs(data: FeatureDataResult, mode: DisplayMode) {
+    const out: PlainResolvedLabel[] = []
+    forEachRenderedLabel(
+      data,
+      { start: 0, end: 10_000, screenStartPx: 0, screenEndPx: 10_000 },
+      context(mode),
+      (_featureId, labels) => out.push(...subsOf(labels)),
+    )
+    return out
+  }
+
+  const rightOf = (l: PlainResolvedLabel) =>
+    l.labelX + renderedTextWidth(l.label.textWidth, l.fontSize)
+  const overlap = (a: PlainResolvedLabel, b: PlainResolvedLabel) =>
+    a.labelX < rightOf(b) &&
+    b.labelX < rightOf(a) &&
+    a.labelY < b.labelY + b.fontSize &&
+    b.labelY < a.labelY + a.fontSize
+  const anyOverlap = (labels: PlainResolvedLabel[]) =>
+    labels.some((a, i) => labels.slice(i + 1).some(b => overlap(a, b)))
+
+  it.each(cases)('draws no two over each other (%s, %s)', (placement, mode) => {
+    const data = layout(placement, mode)
+    const drawn = drawnSubs(data, mode)
+    expect(anyOverlap(placedSubs(data, mode))).toBe(true)
+    expect(drawn.length).toBeGreaterThan(0)
+    expect(anyOverlap(drawn)).toBe(false)
+  })
+
+  it.each(modes)(
+    "keeps every label of a gene's transcripts stacked over one span (%s)",
+    mode => {
+      const gene = mockFeature({
+        type: 'gene',
+        name: 'GENE1',
+        start: 100,
+        end: 600,
+        subfeatures: ['mRNA-a', 'mRNA-b', 'mRNA-c'].map(name =>
+          mockFeature({ type: 'mRNA', name, start: 100, end: 600 }),
+        ),
+      })
+      const data = layoutAt(mode, 'below', gene, layoutSubfeatures, named)
+      expect(textsOf(drawnSubs(data, mode))).toEqual([
+        'mRNA-a',
+        'mRNA-b',
+        'mRNA-c',
+      ])
+    },
+  )
+
+  it('places no overlay label in superCompact, leaving nothing to cull', () => {
+    expect(
+      placedSubs(layout('overlay', 'superCompact'), 'superCompact'),
+    ).toEqual([])
+  })
+
+  it('keeps the LTRs over the TSD overhanging one and the body containing both', () => {
+    expect(textsOf(drawnSubs(layout('below', 'normal'), 'normal'))).toEqual([
+      'ltr-left',
+      'ltr-right',
+      'tsd-right',
+    ])
+  })
+
+  it.each(modes)(
+    'culls siblings placed in different regions against each other (%s)',
+    mode => {
+      const drawn = drawnSubs(layout('below', mode), mode, [
+        region(0, 880, -870, 0),
+        region(880, 10_000, 10, 1),
+      ])
+      expect(textsOf(drawn)).toContain('ltr-right')
+      expect(anyOverlap(drawn)).toBe(false)
+    },
+  )
+
+  it('lets no label dropped left of the view knock out one in view', () => {
+    const drawn = drawnSubs(layout('below', 'normal'), 'normal', [
+      region(300, 10_000, 0),
+    ])
+    expect(textsOf(drawn)).toEqual(['internal', 'ltr-right', 'tsd-right'])
+  })
+
+  it.each(cases)(
+    'keeps its verdict on a part wholly in view as the view pans (%s, %s)',
+    (placement, mode) => {
+      const data = layout(placement, mode)
+      const keptAt = (screenStartPx: number) =>
+        new Set(
+          drawnSubs(data, mode, [region(0, 10_000, screenStartPx)]).map(
+            l => l.label.text,
+          ),
+        )
+      const unscrolled = keptAt(0)
+      for (let scrolled = 0; scrolled <= 1100; scrolled += 5) {
+        const kept = keptAt(-scrolled)
+        for (const part of parts) {
+          if (part.get('start') - scrolled >= LABEL_EDGE_GUTTER_PX) {
+            const name = part.get('name')
+            expect([scrolled, name, kept.has(name)]).toEqual([
+              scrolled,
+              name,
+              unscrolled.has(name),
+            ])
+          }
+        }
+      }
+    },
+  )
 })

@@ -689,7 +689,12 @@ export function forEachRenderedLabel(
   data: FeatureDataResult,
   vr: BpRegionBounds,
   context: LabelRenderContext,
-  emit: (featureId: string, labels: ResolvedLabel[]) => void,
+  emit: (
+    featureId: string,
+    labels: ResolvedLabel[],
+    labelData: FeatureLabelData,
+    toScreen: (bp: number) => number,
+  ) => void,
   skip?: Set<string>,
   cullBand?: LabelCullBand,
 ) {
@@ -730,11 +735,103 @@ export function forEachRenderedLabel(
       continue
     }
     toScreen ??= makeBpMapper(vr)
-    emit(featureId, placeFeatureLabels(labelData, toScreen, vr, context))
+    emit(
+      featureId,
+      placeFeatureLabels(labelData, toScreen, vr, context),
+      labelData,
+      toScreen,
+    )
   }
 }
 
 export type RegionWithData = BpRegionBounds & { displayedRegionIndex: number }
+
+interface PartLabels {
+  featureId: string
+  parentFeatureId: string
+  labels: ResolvedLabel[]
+  region: RegionWithData
+  regionOrder: number
+  fitsPart: boolean
+  spanBp: number
+  leftBp: number
+}
+
+function placedLabelBox(placed: ResolvedLabel, fontSize: number): PxBox {
+  const size = placed.kind === 'more' ? fontSize : placed.fontSize
+  return {
+    left: placed.labelX,
+    right: placed.labelX + renderedTextWidth(placed.label.textWidth, size),
+    top: placed.labelY,
+    bottom: placed.labelY + size,
+  }
+}
+
+function partLabels(
+  featureId: string,
+  parentFeatureId: string,
+  labels: ResolvedLabel[],
+  labelData: FeatureLabelData,
+  toScreen: (bp: number) => number,
+  region: RegionWithData,
+  regionOrder: number,
+  fontSize: number,
+): PartLabels {
+  const partWidthPx = Math.abs(
+    toScreen(labelData.maxX) - toScreen(labelData.minX),
+  )
+  return {
+    featureId,
+    parentFeatureId,
+    labels,
+    region,
+    regionOrder,
+    fitsPart: labels.every(placed => {
+      const box = placedLabelBox(placed, fontSize)
+      return box.right - box.left <= partWidthPx
+    }),
+    spanBp: labelData.maxX - labelData.minX,
+    leftBp: region.reversed ? -labelData.maxX : labelData.minX,
+  }
+}
+
+// Read off bp spans and the label's fit, never the x `computeLabelLeftPx`
+// clamps to the view, so panning cannot reorder siblings.
+function bySiblingPriority(a: PartLabels, b: PartLabels) {
+  return (
+    Number(b.fitsPart) - Number(a.fitsPart) ||
+    a.spanBp - b.spanBp ||
+    a.regionOrder - b.regionOrder ||
+    a.leftBp - b.leftBp
+  )
+}
+
+function cullOverlappingSiblings(parts: PartLabels[], fontSize: number) {
+  const siblings = new Map<string, PartLabels[]>()
+  for (const part of parts) {
+    const group = siblings.get(part.parentFeatureId)
+    if (group) {
+      group.push(part)
+    } else {
+      siblings.set(part.parentFeatureId, [part])
+    }
+  }
+  for (const group of siblings.values()) {
+    if (group.length > 1) {
+      const kept: PxBox[] = []
+      for (const part of group.sort(bySiblingPriority)) {
+        part.labels = part.labels.filter(placed => {
+          const box = placedLabelBox(placed, fontSize)
+          const free = !kept.some(other => boxesOverlap(other, box))
+          if (free) {
+            kept.push(box)
+          }
+          return free
+        })
+      }
+    }
+  }
+}
 
 // Owns the cross-region dedup, so a feature spanning back-to-back regions emits
 // its labels once, as does one spanning the exons of a collapsed-intron view.
@@ -743,6 +840,14 @@ export type RegionWithData = BpRegionBounds & { displayedRegionIndex: number }
 // whose piece before it the previous region labelled: the two meet at the seam
 // as one feature. A worker-baked subfeature label is gated by
 // `showSubfeatureLabels` alone, so it survives with names and descriptions off.
+//
+// It also owns ADR-162's check_overlap among one feature's parts, which share
+// a label row on a repeat's one-row glyph: a part's label whose box meets a
+// kept sibling's is dropped. Siblings whose label fits inside their own part go
+// first, so a TSD's overhanging label cannot knock out the LTR it runs over;
+// then the narrower part, which names a place the wider one only contains;
+// then left to right. Parts are held back until every region has placed its
+// own, since siblings can arrive in different regions.
 export function forEachDisplayLabel(
   regions: RegionWithData[],
   dataMap: ReadonlyMap<number, FeatureDataResult>,
@@ -756,6 +861,8 @@ export function forEachDisplayLabel(
 ) {
   let rendered = new Set<string>()
   let previous: { region: RegionWithData; emitted: string[] } | undefined
+  let parts: PartLabels[] | undefined
+  let regionOrder = 0
   for (const region of regions) {
     if (previous && revisits(previous.region, region)) {
       rendered = new Set(
@@ -771,16 +878,40 @@ export function forEachDisplayLabel(
         data,
         region,
         context,
-        (featureId, labels) => {
+        (featureId, labels, labelData, toScreen) => {
           rendered.add(featureId)
           emitted.push(featureId)
-          emit(featureId, labels, region)
+          const { parentFeatureId } = labelData
+          if (parentFeatureId === undefined || labels.length === 0) {
+            emit(featureId, labels, region)
+          } else {
+            parts ??= []
+            parts.push(
+              partLabels(
+                featureId,
+                parentFeatureId,
+                labels,
+                labelData,
+                toScreen,
+                region,
+                regionOrder,
+                context.fontSize,
+              ),
+            )
+          }
         },
         rendered,
         cullBand,
       )
     }
     previous = { region, emitted }
+    regionOrder++
+  }
+  if (parts) {
+    cullOverlappingSiblings(parts, context.fontSize)
+    for (const { featureId, labels, region } of parts) {
+      emit(featureId, labels, region)
+    }
   }
 }
 
