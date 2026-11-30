@@ -353,6 +353,7 @@ export interface FeatureLabelData {
   // name's, which the packer adds to the name row they share.
   moreIsoformsLabel?: MoreIsoformsLabel
   parentFeatureId?: string
+  sharesLabelRow?: boolean
   subfeatureLabel?: LabelItem & { isOverlay: boolean }
   childOrdinal?: number
 }

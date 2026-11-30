@@ -213,6 +213,9 @@ function registerSubfeature(
     ownsLabelRow?: boolean
     // Drawn thinned within its row, so an overlay label shrinks to sit on it.
     inset?: boolean
+    // Labelled in one row with its siblings, so `forEachDisplayLabel` weighs
+    // its label against theirs.
+    sharesLabelRow?: boolean
     displayLabel: string | undefined
     transcript?: TranscriptCoords
     // The bp span the floating label anchors on, the feature's own by default;
@@ -224,6 +227,7 @@ function registerSubfeature(
 ) {
   const { feature, parentFeatureId, type, topPx, heightPx, displayLabel } = args
   const { labelRowsAbove, ownsLabelRow, inset, transcript, labelSpan } = args
+  const { sharesLabelRow } = args
   const featureId = feature.id()
   const startBp = feature.get('start')
   const endBp = feature.get('end')
@@ -260,6 +264,7 @@ function registerSubfeature(
       labelRowsAbove,
       featureHeight,
       parentFeatureId,
+      sharesLabelRow,
       subfeatureLabel: createSubfeatureLabel(displayLabel, placement),
     })
   }
@@ -464,6 +469,7 @@ function processRepeatRegionLayout(
         heightPx,
         labelRowsAbove,
         inset,
+        sharesLabelRow: true,
         displayLabel,
       },
       ctx,

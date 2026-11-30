@@ -308,44 +308,31 @@ describe("a container's floating label clears the rows it contains", () => {
   })
 })
 
-function intactRetrotransposon() {
+const retrotransposonParts = [
+  { type: 'target_site_duplication', name: 'tsd-left', start: 100, end: 105 },
+  { type: 'long_terminal_repeat', name: 'ltr-left', start: 105, end: 305 },
+  {
+    type: 'Copia_LTR_retrotransposon',
+    name: 'internal',
+    start: 105,
+    end: 1095,
+  },
+  { type: 'long_terminal_repeat', name: 'ltr-right', start: 895, end: 1095 },
+  {
+    type: 'target_site_duplication',
+    name: 'tsd-right',
+    start: 1095,
+    end: 1100,
+  },
+]
+
+function intactRetrotransposon(parts = retrotransposonParts) {
   return mockFeature({
     type: 'repeat_region',
     name: 'TE1',
     start: 100,
     end: 1100,
-    subfeatures: [
-      mockFeature({
-        type: 'target_site_duplication',
-        name: 'tsd-left',
-        start: 100,
-        end: 105,
-      }),
-      mockFeature({
-        type: 'long_terminal_repeat',
-        name: 'ltr-left',
-        start: 105,
-        end: 305,
-      }),
-      mockFeature({
-        type: 'Copia_LTR_retrotransposon',
-        name: 'internal',
-        start: 105,
-        end: 1095,
-      }),
-      mockFeature({
-        type: 'long_terminal_repeat',
-        name: 'ltr-right',
-        start: 895,
-        end: 1095,
-      }),
-      mockFeature({
-        type: 'target_site_duplication',
-        name: 'tsd-right',
-        start: 1095,
-        end: 1100,
-      }),
-    ],
+    subfeatures: parts.map(part => mockFeature(part)),
   })
 }
 
@@ -470,11 +457,19 @@ describe('the labels of one feature’s parts', () => {
   const named = {
     labels: { name: "jexl:get(feature,'name')", description: '' },
   }
-  const retrotransposon = intactRetrotransposon()
-  const parts: Feature[] = retrotransposon.get('subfeatures')
 
-  const layout = (placement: string, mode: DisplayMode) =>
-    layoutAt(mode, placement, retrotransposon, layoutRepeatRegion, named)
+  const layout = (
+    placement: string,
+    mode: DisplayMode,
+    parts = retrotransposonParts,
+  ) =>
+    layoutAt(
+      mode,
+      placement,
+      intactRetrotransposon(parts),
+      layoutRepeatRegion,
+      named,
+    )
 
   const context = (mode: DisplayMode) => ({
     showLabels: true,
@@ -604,7 +599,8 @@ describe('the labels of one feature’s parts', () => {
   it.each(cases)(
     'keeps its verdict on a part wholly in view as the view pans (%s, %s)',
     (placement, mode) => {
-      const data = layout(placement, mode)
+      const parts = retrotransposonParts
+      const data = layout(placement, mode, parts)
       const keptAt = (screenStartPx: number) =>
         new Set(
           drawnSubs(data, mode, [region(0, 10_000, screenStartPx)]).map(
@@ -614,9 +610,8 @@ describe('the labels of one feature’s parts', () => {
       const unscrolled = keptAt(0)
       for (let scrolled = 0; scrolled <= 1100; scrolled += 5) {
         const kept = keptAt(-scrolled)
-        for (const part of parts) {
-          if (part.get('start') - scrolled >= LABEL_EDGE_GUTTER_PX) {
-            const name = part.get('name')
+        for (const { name, start } of parts) {
+          if (start - scrolled >= LABEL_EDGE_GUTTER_PX) {
             expect([scrolled, name, kept.has(name)]).toEqual([
               scrolled,
               name,

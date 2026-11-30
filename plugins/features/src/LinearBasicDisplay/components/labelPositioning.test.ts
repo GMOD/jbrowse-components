@@ -585,6 +585,31 @@ describe('forEachDisplayLabel', () => {
     expect(emitted.sort()).toEqual(['f1', 'f2'])
   })
 
+  test('drops a part’s label meeting a sibling’s only where the two share a label row', () => {
+    const drawnIds = (sharesLabelRow: boolean) => {
+      const part = (id: string) =>
+        makeLabelData(id, {
+          parentFeatureId: 'parent',
+          sharesLabelRow,
+          subfeatureLabel: { ...makeLabel({ text: id }), isOverlay: false },
+        })
+      const drawn: string[] = []
+      forEachDisplayLabel(
+        [regionWithData(0)],
+        new Map([[0, makeData({ a: part('a'), b: part('b') })]]),
+        everyKind,
+        (featureId, labels) => {
+          if (labels.length > 0) {
+            drawn.push(featureId)
+          }
+        },
+      )
+      return drawn
+    }
+    expect(drawnIds(true)).toEqual(['a'])
+    expect(drawnIds(false)).toEqual(['a', 'b'])
+  })
+
   test('emits nothing when the caller has hidden every label kind', () => {
     const data = makeData({
       f1: makeLabelData('f1', {
