@@ -43,6 +43,10 @@ ramp's two ends, and the key prints each name in place of its end's number
 (Channel, below). Amended again the same day: `scale.invalid` reads on every
 scale a field paints through, not only ordinal (Channel, below).
 
+Amended 2026-11-30: the feature display's `labels.subfeatures` holds a `field`
+beside `placement`, which names a feature's parts in place of `labels.name`
+(feature display, below).
+
 Colin's steer, on a review of the linear synteny view's settings: aim for
 ideal grammar-of-graphics terms rather than house ones ("things like
 'minLength' are exactly the types of things that concern me"), elegance over
@@ -297,6 +301,11 @@ against the code, checked the spelling twice.
   `subfeatures` holds `placement`: `auto` labels a polyprotein's cleavage
   products on their rows, `below` and `overlay` every part. `showLabels` and
   `subfeatureLabels` go.
+  - Amended 2026-11-30: `subfeatures` also holds the `field` a part's name
+    reads, defaulting to the name, else the ID, so a gene labelled by
+    `gene_name` stops naming each isoform by it. It takes no bare-string
+    shorthand: the legacy `subfeatureLabels: 'below'` lifts onto
+    `subfeatures`, and a shorthand would read that `below` as a field.
   - The variant band's `records.labels` and the multi-way display's
     `labels.name` (from `text` and `showGeneLabels`) take the same shape.
     LD's `labels.name` holds `show` alone, an LD SNP carrying only its id.
