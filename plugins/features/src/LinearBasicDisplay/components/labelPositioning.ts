@@ -113,17 +113,18 @@ function anyLabelKindRenders(
   )
 }
 
-// The subfeature label counts even where `showSubfeatureLabels` hides it, as
-// the packer reserved its overhang: a fit squeeze hides a `below` label without
-// narrowing the row it was packed into.
 function maxRenderedLabelWidth(
   labelData: FeatureLabelData,
   showLabels: boolean,
   showDescriptions: boolean,
   fontSize: number,
 ) {
-  const { nameLabel, descriptionLabel, subfeatureLabel, moreIsoformsLabel } =
-    renderedLabelSet(labelData, showLabels, showDescriptions, true)
+  const { nameLabel, descriptionLabel, moreIsoformsLabel } = renderedLabelSet(
+    labelData,
+    showLabels,
+    showDescriptions,
+    false,
+  )
   const rendered = (label: { textWidth: number } | undefined) =>
     label ? renderedTextWidth(label.textWidth, fontSize) : 0
   // Rendered rather than baked, because the badge's padding is added after the
@@ -131,11 +132,7 @@ function maxRenderedLabelWidth(
   const nameRow =
     rendered(nameLabel) +
     (moreIsoformsLabel ? LABEL_PADDING_PX + rendered(moreIsoformsLabel) : 0)
-  return Math.max(
-    nameRow,
-    rendered(descriptionLabel),
-    rendered(subfeatureLabel),
-  )
+  return Math.max(nameRow, rendered(descriptionLabel))
 }
 
 // A label is left-aligned to its glyph and spills rightward, so every consumer

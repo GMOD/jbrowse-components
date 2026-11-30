@@ -508,9 +508,6 @@ function decideLabelReservations(
 
     const labelLines = (keepName ? 1 : 0) + (keepDescription ? 1 : 0)
 
-    // Not gated on the name or description line: a subfeature label draws
-    // whenever it exists, and gating left it unreserved for a gene with no
-    // name of its own, where it painted over the neighbour.
     const overhangPx = labelInfo
       ? keptOverhangWidthPx(
           { ...labelInfo.widths, name: nameWidthPx },

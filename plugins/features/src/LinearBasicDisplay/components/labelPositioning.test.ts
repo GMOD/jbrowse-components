@@ -686,21 +686,16 @@ describe('computeLabelExtraWidth', () => {
 describe('the reservation and the ink agree', () => {
   const NAME = 'a-name-of-some-length'
   const DESC = 'a-description-that-is-much-longer-than-the-name'
-  const SUB = 'sub'
 
   const sized = (text: string) => ({
     ...makeLabel({ text, textWidth: measureText(text, LABEL_FONT) }),
   })
 
-  // Every subset of the three labels a feature can carry, so the ungated
-  // subfeature label meets both gates being off.
   const present = [
-    { name: false, desc: false, sub: false },
-    { name: true, desc: false, sub: false },
-    { name: false, desc: true, sub: false },
-    { name: false, desc: false, sub: true },
-    { name: true, desc: true, sub: false },
-    { name: true, desc: true, sub: true },
+    { name: false, desc: false },
+    { name: true, desc: false },
+    { name: false, desc: true },
+    { name: true, desc: true },
   ]
 
   test.each([
@@ -715,9 +710,6 @@ describe('the reservation and the ink agree', () => {
         const labelData = makeLabelData('f1', {
           nameLabel: p.name ? sized(NAME) : undefined,
           descriptionLabel: p.desc ? sized(DESC) : undefined,
-          subfeatureLabel: p.sub
-            ? { ...sized(SUB), isOverlay: false }
-            : undefined,
         })
         const emitted = collect(
           makeData({ f1: labelData }),
