@@ -102,7 +102,7 @@ describe('computeInterbaseCoverage (indicator triangles)', () => {
       position: 105,
       length: 5,
     }))
-    const softclips = Array.from({ length: 6 }, () => ({
+    const softclips = Array.from({ length: 7 }, () => ({
       position: 105,
       length: 10,
     }))
@@ -114,6 +114,22 @@ describe('computeInterbaseCoverage (indicator triangles)', () => {
     )
     expect(result.indicatorCount).toBe(1)
     expect(indicators(result)[0]!.colorType).toBe(2)
+  })
+
+  it('needs the triangle type alone to pass the share, not the pooled events', () => {
+    const insertions = [
+      { position: 105, length: 1 },
+      { position: 105, length: 1 },
+    ]
+    const softclips = [{ position: 105, length: 10 }]
+    const result = computeInterbaseCoverage(
+      insertions,
+      softclips,
+      [],
+      cov(new Float32Array(20).fill(9), 9),
+    )
+    expect(result.indicatorCount).toBe(0)
+    expect(result.segmentCount).toBe(2)
   })
 
   it('does not create indicator at depth 7 (below minimum 8)', () => {
