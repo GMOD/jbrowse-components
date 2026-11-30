@@ -357,7 +357,7 @@ function processMatureProteinLayout(
       rowLabel &&
       cdsLabel &&
       cdsLabel !== rowLabel &&
-      cdsLabel !== cdsFeature.id()
+      cdsLabel !== valueText(cdsFeature.get('id'))
         ? `${rowLabel} (${cdsLabel})`
         : rowLabel
     const labelSpan: Span = [

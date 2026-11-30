@@ -20,6 +20,7 @@ function mockFeature(opts: {
   start: number
   end: number
   strand?: number
+  name?: string
   product?: string
   gffId?: string
   subfeatures?: ReturnType<typeof mockFeature>[]
@@ -30,6 +31,7 @@ function mockFeature(opts: {
     start,
     end,
     strand = 1,
+    name = `${type}-${start}-${end}`,
     product,
     gffId,
     subfeatures = [],
@@ -39,7 +41,7 @@ function mockFeature(opts: {
     get: (key: string) => {
       const map: Record<string, unknown> = {
         type,
-        name: `${type}-${start}-${end}`,
+        name,
         id: gffId,
         start,
         end,
@@ -430,6 +432,49 @@ describe('collectRenderData for mature protein regions', () => {
     expect(result.subfeatureInfos.map(s => s.displayLabel)).toEqual([
       'nsp1 (ORF1a polyprotein)',
       'nsp1 (ORF1ab polyprotein)',
+    ])
+  })
+
+  // GFF3's unique id() is an `offset-…` key, while the label falls back to the
+  // ID attribute, so the guard has to compare against the attribute.
+  it('does not suffix a shared mature region with a polyprotein CDS label that is only its ID attribute', () => {
+    const config = mockDisplayConfig({
+      labels: {
+        name: FEATURE_NAME_FIELD,
+        description: '',
+      },
+    })
+    const polyproteinCds = (end: number, gffId: string) =>
+      mockFeature({
+        type: 'CDS',
+        start: 100,
+        end,
+        name: '',
+        gffId,
+        subfeatures: [
+          mockFeature({
+            type: 'mature_protein_region_of_CDS',
+            start: 100,
+            end: 200,
+            product: 'nsp1',
+          }),
+        ],
+      })
+    const gene = mockFeature({
+      type: 'gene',
+      start: 100,
+      end: 400,
+      subfeatures: [
+        polyproteinCds(300, 'cds-pp1a'),
+        polyproteinCds(400, 'cds-pp1ab'),
+      ],
+    })
+    const layout = findGlyph(gene, config)({ feature: gene, config })
+
+    const result = collect(layout, config)
+    expect(result.subfeatureInfos.map(s => s.displayLabel)).toEqual([
+      'nsp1',
+      'nsp1',
     ])
   })
 
