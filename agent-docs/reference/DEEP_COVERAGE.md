@@ -75,7 +75,14 @@ homopolymer fix: 187 of the 279 left are still all ≤2 bp insertions. Nor is it
 RNA-seq: the share is of the reads at that base, so at an exon's low-depth
 flank a triangle stands over a bar the view's peak makes near-invisible (on a
 51-mer chr1 set, 61% of triangles sit under a tenth of the deepest base within
-5 kb, chr1:8,021,721 being 12 of 16 reads clipped beside 2911x). The pool is the
+5 kb, chr1:8,021,721 being 12 of 16 reads clipped beside 2911x). Many of those
+are piles of 1–2 bp clips, an aligner's soft-clipped read-end mismatch repeated
+on RNA-seq reads that share a start (an untemplated 5′ G, a hexamer mismatch).
+Skipping a pile of nothing but ≤2 bp clips was measured and declined as too
+small a win: 2009 to 1618 triangles on that set, two each on the HBR and UHR
+chr22 demos, none on any DNA or long-read slice. The parked variant that let a
+short clip count only beside an insertion went further (2009 to 1051) but lost
+the UHR IGL V–J joins at 22:22,906,588 and 22:22,900,974. The pool is the
 evidence: a read ending inside an insertion is clipped rather than gapped, so
 at a short-read insertion its clips mostly spell the inserted bases (82 of 93
 clips at the 18 RNA-seq and Illumina DNA sites where testing insertions apart
