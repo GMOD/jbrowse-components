@@ -258,7 +258,7 @@ export function prepareRefPack(
   const features = gatherFeatureGeometry(regions, featureIds, toDrawnBp)
 
   const namedFeatureIds = new Set<string>()
-  // A subfeature label draws whatever the fit drops, so a mark carrying one
+  // Name decimation leaves a subfeature label drawn, so a mark carrying one
   // keeps its row; a pinned mark keeps its row and its name.
   const stackingLabeledIds = new Set<string>()
   for (const [id, info] of labelInfoByFeatureId) {

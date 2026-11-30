@@ -113,9 +113,9 @@ function anyLabelKindRenders(
   )
 }
 
-// The subfeature label counts unconditionally here, and only here: the packer
-// reserves its overhang whether or not it draws, and a fit squeeze narrows the
-// text without narrowing the row it was packed into.
+// The subfeature label counts even where `showSubfeatureLabels` hides it, as
+// the packer reserved its overhang: a fit squeeze hides a `below` label without
+// narrowing the row it was packed into.
 function maxRenderedLabelWidth(
   labelData: FeatureLabelData,
   showLabels: boolean,
@@ -744,9 +744,8 @@ export type RegionWithData = BpRegionBounds & { displayedRegionIndex: number }
 // A region that goes back over sequence (a contig listed twice) labels afresh,
 // except that one starting at the origin leaves unlabelled each piece past it
 // whose piece before it the previous region labelled: the two meet at the seam
-// as one feature. A worker-baked subfeature label survives with names and
-// descriptions off, because `subfeatureLabels` is a config choice rather than a
-// fit rung and the packer reserves its overhang unconditionally.
+// as one feature. A worker-baked subfeature label is gated by
+// `showSubfeatureLabels` alone, so it survives with names and descriptions off.
 export function forEachDisplayLabel(
   regions: RegionWithData[],
   dataMap: ReadonlyMap<number, FeatureDataResult>,
