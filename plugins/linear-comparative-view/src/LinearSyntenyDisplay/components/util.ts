@@ -12,13 +12,11 @@ import {
   KIND_CIGAR_N,
   KIND_MARKER,
 } from '../../LinearSyntenyRPC/syntenyKinds.ts'
+import { NO_STRETCH, WHOLE_FEATURE } from '../hoveredStretch.ts'
 
 import type { SyntenyGeometry } from '../../LinearSyntenyRPC/buildSyntenyGeometry.ts'
 import type { FeatPos, SyntenyFeatureData } from '../model.ts'
-import type {
-  HoveredStretch,
-  SyntenyPickWithin,
-} from '../syntenyRenderingBackendTypes.ts'
+import type { SyntenyPickWithin } from '../syntenyRenderingBackendTypes.ts'
 import type { SpanAxis, SyntenyBlockSide } from '@jbrowse/synteny-core'
 
 export interface ClickCoord {
@@ -103,8 +101,6 @@ function tileStretch(data: SyntenyGeometry, i: number) {
   return isTile(i) ? { first, last } : undefined
 }
 
-const NO_STRETCH: HoveredStretch = [1, 0, 1, 0]
-
 function stretchBounds(data: SyntenyGeometry, first: number, last: number) {
   const { bp1, bp2, bp3, bp4 } = data
   const a1 = bp1[first]!
@@ -123,13 +119,13 @@ function stretchBounds(data: SyntenyGeometry, first: number, last: number) {
  * The part of the hovered feature the pointer is on, for the hover shading:
  * the stretch of matches under a tile, an indel wedge alone, or no part where
  * the pointer is on a see-through gap or a sub-pixel run, so only the feature
- * lights. Undefined where the feature is one block, which lights whole.
+ * lights. The whole feature where it is one block.
  */
 export function getHoveredStretch(
   data: SyntenyGeometry,
   i: number,
   within: SyntenyPickWithin,
-): HoveredStretch | undefined {
+) {
   const stretch = within === 'instance' ? tileStretch(data, i) : undefined
   return within !== 'instance'
     ? NO_STRETCH
@@ -137,7 +133,7 @@ export function getHoveredStretch(
       ? stretchBounds(data, stretch.first, stretch.last)
       : CIGAR_KIND_LETTER[data.kinds[i]!]
         ? stretchBounds(data, i, i)
-        : undefined
+        : WHOLE_FEATURE
 }
 
 // A corner lane is a float32 offset from the fetch window's start, so an end

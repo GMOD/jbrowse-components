@@ -1,5 +1,5 @@
 import { createTestSession } from '@jbrowse/web/testUtils'
-import { when } from 'mobx'
+import { autorun, when } from 'mobx'
 
 import { buildLineSegments } from '../DotplotDisplay/dotplotGeometry.ts'
 import { fakeDotplotRpcData } from '../DotplotDisplay/testUtils.ts'
@@ -36,14 +36,21 @@ function commit(
   view: DotplotViewModel,
   h: [number, number],
   v: [number, number],
+  cigar?: number[],
 ) {
-  const rpcData = fakeRpcData(h, v)
+  const rpcData = cigar
+    ? {
+        ...fakeRpcData(h, v),
+        cigarData: Uint32Array.from(cigar),
+        cigarOffsets: Uint32Array.from([0, cigar.length]),
+      }
+    : fakeRpcData(h, v)
   // the live signature: a real fetch stamps what it was issued under
   display.setRpcData(rpcData, [], display.regionSignature)
   display.setInstanceData(
     buildLineSegments(
       rpcData,
-      false,
+      cigar !== undefined,
       0,
       view.hview.bpPerPx,
       view.vview.bpPerPx,
@@ -163,8 +170,8 @@ test('the view resolves the tooltip and the highlight off the hovered track', as
   expect(highlight?.path).toBe(
     `M${round(start.x)} ${round(start.y)}L${round(end.x)} ${round(end.y)}`,
   )
-  // an alignment drawn as one stretch is the stretch under the pointer whole
-  expect(highlight?.stretchPath).toBe(highlight?.path)
+  // an alignment drawn as one stretch has no part restroked heavier
+  expect(view.hoveredStretchPath).toBeUndefined()
   expect(highlight?.color).toMatch(/^rgba\(/)
 }, 20000)
 
@@ -286,4 +293,33 @@ test('the palette and the level-of-detail gate read the plot tracks', async () =
   const { view } = await setup()
   expect(view.colorableTracks.map(t => t.trackId)).toEqual(['trackA', 'trackB'])
   expect(view.hasLodCapableAdapter).toBe(false)
+}, 20000)
+
+// packed as parseCigar2Typed emits: len << 4 | op
+const M = (len: number) => (len << 4) | 0
+const D = (len: number) => (len << 4) | 2
+
+test('the stretch under the pointer restrokes alone, and moving along it keeps the alignment restroke', async () => {
+  const { view, a } = await setup()
+  // M300 M200 D200 M500: two stretches either side of a deletion the view
+  // draws, the first walked as two segments
+  commit(a, view, [1000, 2200], [1000, 2000], [M(300), M(200), D(200), M(500)])
+  const stop = autorun(() => [view.hoveredHighlight, view.hoveredStretchPath])
+
+  view.setHoveredFeature(pickAtBp(view, 1200, 1200))
+  const highlight = view.hoveredHighlight
+  const firstStretch = view.hoveredStretchPath
+  expect(firstStretch).toBeDefined()
+  expect(firstStretch).not.toBe(highlight?.path)
+
+  const segment = a.hoveredSegmentIdx
+  view.setHoveredFeature(pickAtBp(view, 1400, 1400))
+  expect(a.hoveredSegmentIdx).not.toBe(segment)
+  expect(view.hoveredHighlight).toBe(highlight)
+  expect(view.hoveredStretchPath).toBe(firstStretch)
+
+  view.setHoveredFeature(pickAtBp(view, 2000, 1800))
+  expect(view.hoveredStretchPath).toBeDefined()
+  expect(view.hoveredStretchPath).not.toBe(firstStretch)
+  stop()
 }, 20000)

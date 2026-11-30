@@ -364,49 +364,78 @@ export function stateModelFactory(configSchema: DotplotDisplayConfigSchema) {
        * once a frame for a value it does not read.
        */
       get hoveredFeatureHighlight(): DotplotHoverHighlight | undefined {
+        const range = this.hoveredSegmentRange
+        const colors = this.computedColors
+        return range && colors
+          ? {
+              path: this.segmentsPath(range[0], range[1]),
+              color: abgrToCssRgba(colors[range[0]]!),
+            }
+          : undefined
+      },
+      /**
+       * #getter
+       * The hovered feature's segments as `[start, end)`, or undefined when
+       * nothing is hovered or the feature has no segments any more, as when
+       * `minAlignmentLength` was raised past it while the pointer sat still.
+       */
+      get hoveredSegmentRange(): readonly [number, number] | undefined {
         const { instanceData } = self
         const hoveredFeatureIdx = this.hoveredFeatureIdx
-        const colors = this.computedColors
-        if (hoveredFeatureIdx < 0 || !instanceData || !colors) {
-          return undefined
-        }
-        const { x1, y1, x2, y2, instanceFeatureIdx, instanceCount } =
-          instanceData
-        const [start, end] = featureSegmentRange(
-          instanceFeatureIdx,
-          instanceCount,
-          hoveredFeatureIdx,
-        )
-        if (start >= end) {
-          // The hovered feature has no segments any more — `minAlignmentLength`
-          // was raised past it while the pointer sat still.
-          return undefined
-        }
+        const range =
+          hoveredFeatureIdx >= 0 && instanceData
+            ? featureSegmentRange(
+                instanceData.instanceFeatureIdx,
+                instanceData.instanceCount,
+                hoveredFeatureIdx,
+              )
+            : undefined
+        return range && range[0] < range[1] ? range : undefined
+      },
+      /**
+       * #getter
+       * The stretch of matches or the indel under the pointer, restroked
+       * heavier over `hoveredFeatureHighlight`. Undefined where that stretch
+       * is the whole alignment, which the feature's own restroke already is.
+       * Its own getter, so a pointer moving segment to segment rebuilds this
+       * short path and not the whole alignment's.
+       */
+      get hoveredStretchPath(): string | undefined {
+        const { instanceData, hoveredSegmentIdx } = self
+        const range = this.hoveredSegmentRange
+        const stretch = instanceData
+          ? (matchStretchRange(instanceData, hoveredSegmentIdx) ?? {
+              first: hoveredSegmentIdx,
+              last: hoveredSegmentIdx,
+            })
+          : undefined
+        return range &&
+          stretch &&
+          (stretch.first > range[0] || stretch.last + 1 < range[1])
+          ? this.segmentsPath(stretch.first, stretch.last + 1)
+          : undefined
+      },
+      /**
+       * #method
+       * Segments `[from, to)` as an SVG path in plot px, through the shared
+       * reconstruction, so a restroke lands on the pixels the canvas painted.
+       */
+      segmentsPath(from: number, to: number): string {
+        const { instanceData } = self
         const { viewBpH, viewBpV, bpPerPxHInv, bpPerPxVInv, viewHeight } =
           this.view.plotTransform
-        const pathOf = (from: number, to: number) => {
-          let path = ''
+        let path = ''
+        if (instanceData) {
+          const { x1, y1, x2, y2 } = instanceData
           for (let s = from; s < to; s++) {
-            // The shared reconstruction, so the restroke lands on the pixels
-            // the canvas painted.
             const sx1 = cumBpToPxH(x1[s]!, viewBpH, bpPerPxHInv)
             const sy1 = cumBpToPxV(y1[s]!, viewBpV, bpPerPxVInv, viewHeight)
             const sx2 = cumBpToPxH(x2[s]!, viewBpH, bpPerPxHInv)
             const sy2 = cumBpToPxV(y2[s]!, viewBpV, bpPerPxVInv, viewHeight)
             path += `M${px(sx1)} ${px(sy1)}L${px(sx2)} ${px(sy2)}`
           }
-          return path
         }
-        const hovered = self.hoveredSegmentIdx
-        const stretch = matchStretchRange(instanceData, hovered) ?? {
-          first: hovered,
-          last: hovered,
-        }
-        return {
-          path: pathOf(start, end),
-          stretchPath: pathOf(stretch.first, stretch.last + 1),
-          color: abgrToCssRgba(colors[start]!),
-        }
+        return path
       },
       /**
        * #getter

@@ -7,6 +7,7 @@ import {
 } from '@jbrowse/core/util'
 import { isJexl } from '@jbrowse/core/util/jexlStrings'
 import { runLazyAfterAttach } from '@jbrowse/core/util/lazyAfterAttach'
+import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
 import { types } from '@jbrowse/mobx-state-tree'
 import { sharedBackendKey } from '@jbrowse/render-core/sharedBackendKey'
 import {
@@ -40,6 +41,7 @@ import {
   sharedByOf,
 } from './components/util.ts'
 import { culledRibbonMateData } from './culledRibbonMates.ts'
+import { WHOLE_FEATURE } from './hoveredStretch.ts'
 import { computeSyntenyColors } from './syntenyColors.ts'
 import {
   featuresMatchingKeys,
@@ -358,6 +360,26 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
         self.contextMenuAnchor = undefined
       },
     }))
+    .views(self => {
+      // Compared by value: the pointer crosses a tile every pixel along a
+      // ribbon, and a stretch that did not change must not redraw the band.
+      const hoveredStretch = stableIdentityComputed(() => {
+        const { instanceData, hoveredInstanceIdx, hoveredWithin } = self
+        return instanceData && hoveredInstanceIdx >= 0
+          ? getHoveredStretch(instanceData, hoveredInstanceIdx, hoveredWithin)
+          : WHOLE_FEATURE
+      })
+      return {
+        /**
+         * #getter
+         * The part of the hovered feature the pointer is on, which the shading
+         * darkens while the rest of the feature only brightens.
+         */
+        get hoveredStretch() {
+          return hoveredStretch.get()
+        },
+      }
+    })
     .views(self => ({
       /**
        * #getter
@@ -969,17 +991,6 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
       },
       /**
        * #getter
-       * The part of the hovered feature the pointer is on, which the shading
-       * darkens while the rest of the feature only brightens.
-       */
-      get hoveredStretch() {
-        const { instanceData, hoveredInstanceIdx, hoveredWithin } = self
-        return instanceData && hoveredInstanceIdx >= 0
-          ? getHoveredStretch(instanceData, hoveredInstanceIdx, hoveredWithin)
-          : undefined
-      },
-      /**
-       * #getter
        * The clicked twin, re-resolved from the stored name; a payload that
        * dropped the feature answers 0. Its own computed rather than a field of
        * `renderParams`, which moves on every pan frame — the outline cell is
@@ -1012,7 +1023,7 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
           alpha: view.opacityLevel,
           fadeThinAlignments: view.fadeThinAlignments,
           hoveredFeatureId: this.hoveredFeatureId,
-          hoveredStretch: this.hoveredStretch,
+          hoveredStretch: self.hoveredStretch,
           clickedFeatureId: this.clickedFeatureId,
           offsetPx0: v0.offsetPx,
           offsetPx1: v1.offsetPx,

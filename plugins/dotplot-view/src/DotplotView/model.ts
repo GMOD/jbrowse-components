@@ -765,6 +765,14 @@ export default function stateModelFactory(pm: PluginManager) {
         },
         /**
          * #getter
+         * The stretch under the pointer's restroke — see
+         * `DotplotDisplay.hoveredStretchPath`.
+         */
+        get hoveredStretchPath(): string | undefined {
+          return this.hoveredDisplay?.hoveredStretchPath
+        },
+        /**
+         * #getter
          * Per-display GPU geometry keyed by `displayKey`. The upload autorun
          * diffs this map: new entries upload, vanished entries evict. Drawn in
          * insertion order, so tracks paint bottom-of-the-list last.

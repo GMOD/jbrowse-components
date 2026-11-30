@@ -19,10 +19,11 @@ const useStyles = makeStyles()({
 
 // Extra stroke width over the plot's own lineWidth: the feature's own color,
 // and a knockout under it so the pair stays findable inside a dense hairball.
-// The knockout is the wider of the two, so it reads as an outline.
+// Each knockout is wider than the stroke it backs, so it reads as an outline.
 const HIGHLIGHT_EXTRA_PX = 3
 const KNOCKOUT_EXTRA_PX = 7
 const STRETCH_EXTRA_PX = 7
+const STRETCH_KNOCKOUT_EXTRA_PX = 11
 
 /**
  * The hovered alignment, restroked opaque and a few px wider over the canvas,
@@ -42,9 +43,25 @@ const DotplotHoverHighlight = observer(function DotplotHoverHighlight({
   model: DotplotViewModel
 }) {
   const { classes } = useStyles()
-  const { hoveredHighlight, lineWidth, viewWidth, viewHeight } = model
+  const {
+    hoveredHighlight,
+    hoveredStretchPath,
+    lineWidth,
+    viewWidth,
+    viewHeight,
+  } = model
   return hoveredHighlight ? (
     <svg className={classes.root} width={viewWidth} height={viewHeight}>
+      {hoveredStretchPath ? (
+        <path
+          d={hoveredStretchPath}
+          fill="none"
+          stroke={bandPalette.background.paper}
+          strokeOpacity={0.85}
+          strokeWidth={lineWidth + STRETCH_KNOCKOUT_EXTRA_PX}
+          strokeLinecap="round"
+        />
+      ) : null}
       <path
         d={hoveredHighlight.path}
         fill="none"
@@ -63,13 +80,15 @@ const DotplotHoverHighlight = observer(function DotplotHoverHighlight({
         strokeWidth={lineWidth + HIGHLIGHT_EXTRA_PX}
         strokeLinecap="round"
       />
-      <path
-        d={hoveredHighlight.stretchPath}
-        fill="none"
-        stroke={hoveredHighlight.color}
-        strokeWidth={lineWidth + STRETCH_EXTRA_PX}
-        strokeLinecap="round"
-      />
+      {hoveredStretchPath ? (
+        <path
+          d={hoveredStretchPath}
+          fill="none"
+          stroke={hoveredHighlight.color}
+          strokeWidth={lineWidth + STRETCH_EXTRA_PX}
+          strokeLinecap="round"
+        />
+      ) : null}
     </svg>
   ) : null
 })

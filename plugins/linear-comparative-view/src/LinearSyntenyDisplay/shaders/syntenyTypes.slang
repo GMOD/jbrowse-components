@@ -171,9 +171,8 @@ public struct Uniforms {
   public float3 ink;
   // The hovered stretch of matches as window-relative bp, (lo, hi) on the top
   // view's axis then the bottom's; an instance inside both is the one the
-  // pointer is on. `hoveredStretchOn` 0 lights the whole feature as one.
+  // pointer is on. `WHOLE_FEATURE` bounds take in every instance.
   public float4 hoveredStretch;
-  public float  hoveredStretchOn;
 };
 
 // The four projected corner X positions in CSS-px screen space, held as a plain
@@ -546,7 +545,7 @@ public bool fillVsBegin(Instance inst, Uniforms u, out FillVsOut o,
   o.position = float4(0.0);
   o.color = unpackRGBA(inst.color);
   o.hoverLevel = hoverLevel(
-    inst.featureId, u.hoveredFeatureId, u.hoveredStretchOn,
+    inst.featureId, u.hoveredFeatureId,
     inst.bp1, inst.bp2, inst.bp3, inst.bp4,
     u.hoveredStretch.x, u.hoveredStretch.y,
     u.hoveredStretch.z, u.hoveredStretch.w);
@@ -898,16 +897,15 @@ public bool isInstanceInvisible(float colorAlpha, float displayAlpha) {
 }
 
 // 0 for an instance of another feature, 1 for the hovered feature, 2 for the
-// part the pointer is on: the hovered stretch when there is one, else the whole
-// feature. The feature takes the alpha boost and the pointed-at part adds the
-// darkening, so sweeping along a ribbon never loses which feature it is.
-public float hoverLevel(float featureId, float hoveredFeatureId,
-                        float stretchOn, float bp1, float bp2, float bp3,
-                        float bp4, float lo1, float hi1, float lo2,
-                        float hi2) {
+// part the pointer is on, the instances inside the hovered stretch. The feature
+// takes the alpha boost and the pointed-at part adds the darkening, so sweeping
+// along a ribbon never loses which feature it is.
+public float hoverLevel(float featureId, float hoveredFeatureId, float bp1,
+                        float bp2, float bp3, float bp4, float lo1, float hi1,
+                        float lo2, float hi2) {
   bool isFeature = hoveredFeatureId > 0.0
     && abs(featureId - hoveredFeatureId) < 0.5;
   bool isInside = min(bp1, bp2) >= lo1 && max(bp1, bp2) <= hi1
     && min(bp3, bp4) >= lo2 && max(bp3, bp4) <= hi2;
-  return !isFeature ? 0.0 : stretchOn < 0.5 || isInside ? 2.0 : 1.0;
+  return !isFeature ? 0.0 : isInside ? 2.0 : 1.0;
 }

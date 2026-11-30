@@ -18,7 +18,7 @@ export interface SyntenyTrackRenderParams {
   fadeThinAlignments: boolean
   hoveredFeatureId: number
   /** The hovered feature's stretch under the pointer, which alone darkens.
-   * Absent, the whole hovered feature darkens. */
+   * Absent, the whole hovered feature darkens (`WHOLE_FEATURE`). */
   hoveredStretch?: HoveredStretch
   clickedFeatureId: number
   /** LGV pan offsets (CSS px). Both backends fold these into the same per-axis

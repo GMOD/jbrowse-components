@@ -1,7 +1,7 @@
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { observable, when } from 'mobx'
 
-import { KIND_BASE } from '../LinearSyntenyRPC/syntenyKinds.ts'
+import { KIND_BASE, KIND_BASE_TILE } from '../LinearSyntenyRPC/syntenyKinds.ts'
 import { packSyntenyFeatureData, syntenyFetchesLanded } from './testUtils.ts'
 
 import type { SyntenyGeometry } from '../LinearSyntenyRPC/buildSyntenyGeometry.ts'
@@ -108,7 +108,7 @@ function recordingBackend() {
   return { uploaded, backend }
 }
 
-async function openSelectedRibbon() {
+async function openSelectedRibbon(geometry = GEOMETRY) {
   const session = createTestSession()
   session.addAssemblyConf(assembly('volvox'))
   session.addAssemblyConf(assembly('volvox2'))
@@ -137,7 +137,7 @@ async function openSelectedRibbon() {
   await syntenyFetchesLanded(view)
 
   // the RPC's answer, then a click on the first ribbon
-  display.setRpcData(FEATURES, GEOMETRY, display.regionSignature)
+  display.setRpcData(FEATURES, geometry, display.regionSignature)
   display.setClickedInstance(0)
   const { uploaded, backend } = recordingBackend()
   level.startRenderingBackend(backend)
@@ -266,4 +266,30 @@ test('a click in one band releases the outline in every other band', async () =>
   })
   expect(lower!.display.clickedFeatureId).toBe(2)
   expect(upper!.display.clickedFeatureId).toBe(0)
+}, 20000)
+
+// One alignment walked as three match tiles: the first two meet edge to edge,
+// and a deletion splits off the third.
+const TILED: SyntenyGeometry = {
+  bp1: Float32Array.from([0, 50, 150]),
+  bp2: Float32Array.from([50, 100, 200]),
+  bp3: Float32Array.from([50, 100, 150]),
+  bp4: Float32Array.from([0, 50, 100]),
+  base0: 0,
+  base1: 0,
+  kinds: Uint8Array.from([KIND_BASE_TILE, KIND_BASE_TILE, KIND_BASE_TILE]),
+  instanceFeatureIdx: Uint32Array.from([0, 0, 0]),
+  instanceCount: 3,
+}
+
+test('a hover moving along one stretch hands the frame the same params', async () => {
+  const { display } = await openSelectedRibbon(TILED)
+  display.setHoveredInstanceIdx(0)
+  const params = display.renderParams
+
+  display.setHoveredInstanceIdx(1)
+  expect(display.renderParams).toBe(params)
+
+  display.setHoveredInstanceIdx(2)
+  expect(display.renderParams).not.toBe(params)
 }, 20000)

@@ -7,6 +7,7 @@ import {
   KIND_CIGAR_D,
 } from '../../LinearSyntenyRPC/syntenyKinds.ts'
 import { viewportWindow } from '../../LinearSyntenyRPC/testUtils.ts'
+import { WHOLE_FEATURE } from '../hoveredStretch.ts'
 import { hoverLevel } from '../shaders/syntenyTypes.js.generated.ts'
 import { getHoveredStretch } from './util.ts'
 
@@ -47,15 +48,13 @@ function build(cigarMode: 'matches' | 'full', strand = 1) {
 }
 
 function levels(g: SyntenyGeometry, i: number, within: SyntenyPickWithin) {
-  const stretch = getHoveredStretch(g, i, within)
-  const [lo1, hi1, lo2, hi2] = stretch ?? [0, 0, 0, 0]
+  const [lo1, hi1, lo2, hi2] = getHoveredStretch(g, i, within)
   return [...g.kinds.keys()]
     .filter(k => g.kinds[k] !== undefined)
     .map(k =>
       hoverLevel(
         g.instanceFeatureIdx[k]! + 1,
         g.instanceFeatureIdx[i]! + 1,
-        stretch ? 1 : 0,
         g.bp1[k]!,
         g.bp2[k]!,
         g.bp3[k]!,
@@ -111,6 +110,6 @@ test('a colored indel wedge darkens alone over the brightened block', () => {
 test('the colored mode block darkens the whole feature, as before', () => {
   const g = build('full')
   const block = [...g.kinds].indexOf(KIND_BASE)
-  expect(getHoveredStretch(g, block, 'instance')).toBeUndefined()
+  expect(getHoveredStretch(g, block, 'instance')).toBe(WHOLE_FEATURE)
   expect(levels(g, block, 'instance').every(l => l === 2)).toBe(true)
 })

@@ -5,6 +5,7 @@ import { defineMark } from '@jbrowse/render-core/marks'
 import { slangPass } from '@jbrowse/render-core/slangPass'
 
 import { drawSyntenyTrack } from './drawSyntenyTrack.ts'
+import { WHOLE_FEATURE } from './hoveredStretch.ts'
 import {
   packClickedOutlineInstances,
   syntenyInstanceCache,
@@ -127,8 +128,7 @@ function writeRibbonUniforms(
     overdrawPx: p.overdrawPx,
     alpha: track.alpha,
     hoveredFeatureId: track.hoveredFeatureId,
-    hoveredStretch: [...(track.hoveredStretch ?? [0, 0, 0, 0])],
-    hoveredStretchOn: track.hoveredStretch ? 1 : 0,
+    hoveredStretch: [...(track.hoveredStretch ?? WHOLE_FEATURE)],
     clickedFeatureId: track.clickedFeatureId,
     yTop: track.yTop,
     fadeThinAlignments: track.fadeThinAlignments ? 1 : 0,

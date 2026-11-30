@@ -8,6 +8,7 @@ import {
 } from '@jbrowse/core/util/colorBits'
 import { isInstanceInvisible } from '@jbrowse/synteny-core'
 
+import { WHOLE_FEATURE } from './hoveredStretch.ts'
 import { clickedTileHull } from './instanceInterleave.ts'
 import { STROKE_ALPHA } from './shaders/syntenyTypes.generated.ts'
 import {
@@ -163,11 +164,12 @@ export function drawSyntenyTrack(
     height,
     alpha,
     hoveredFeatureId,
-    hoveredStretch,
+    hoveredStretch = WHOLE_FEATURE,
     clickedFeatureId,
     drawCurves,
     fadeThinAlignments,
   } = params
+  const [lo1, hi1, lo2, hi2] = hoveredStretch
   const style = new StyleCache()
   const scratch = makeCornerScratch()
   // Every stroke this function makes is 1px (centerlines, marker ticks, the
@@ -210,11 +212,9 @@ export function drawSyntenyTrack(
     }
 
     const featureId = data.instanceFeatureIdx[i]! + 1
-    const [lo1, hi1, lo2, hi2] = hoveredStretch ?? [0, 0, 0, 0]
     const level = hoverLevel(
       featureId,
       hoveredFeatureId,
-      hoveredStretch ? 1 : 0,
       data.bp1[i]!,
       data.bp2[i]!,
       data.bp3[i]!,
