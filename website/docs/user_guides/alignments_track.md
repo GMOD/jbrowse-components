@@ -270,8 +270,12 @@ A pileup taller than the track scrolls, unless one of these is on:
 ## Insertion and clipping indicators
 
 The coverage row shows an upside-down histogram of insertions and clips, with a
-colored triangle where they are a large enough share of a deep enough column
-([`filter`](/docs/config/coverageinterbase/#slot-filter)).
+colored triangle where enough reads carry them and they are a large enough share
+of a deep enough column
+([`filter`](/docs/config/coverageinterbase/#slot-filter)). The share is of the
+reads at that base, not of the tallest column in view, so beside a deep exon a
+triangle can stand over coverage too shallow to see. Every triangle is the same
+size; hover it for the counts.
 
 <!-- BEGIN GENERATED COLOR_TABLE alignments-indicators -->
 

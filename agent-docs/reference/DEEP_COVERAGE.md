@@ -70,7 +70,12 @@ for the interbase indicator triangle, 8, 4 and 0.3 unless written; the worker
 applies it). The count floor matters only at 8–9x, where 0.3 alone passes three
 events: at a 10% per-read error rate (ONT homopolymers) 3 of 9 happens by
 chance 5% of the time and 4 of 9 under 1%, and on an ONT HG002 slice it removed
-218 of 497 triangles, 156 of them all ≤2 bp insertions. The pool is the
+218 of 497 triangles, 156 of them all ≤2 bp insertions. It is not the long-read
+homopolymer fix: 187 of the 279 left are still all ≤2 bp insertions. Nor is it the answer to triangles that look unsupported in
+RNA-seq: the share is of the reads at that base, so at an exon's low-depth
+flank a triangle stands over a bar the view's peak makes near-invisible (on a
+51-mer chr1 set, 61% of triangles sit under a tenth of the deepest base within
+5 kb, chr1:8,021,721 being 12 of 16 reads clipped beside 2911x). The pool is the
 evidence: a read ending inside an insertion is clipped rather than gapped, so
 at a short-read insertion its clips mostly spell the inserted bases (82 of 93
 clips at the 18 RNA-seq and Illumina DNA sites where testing insertions apart
