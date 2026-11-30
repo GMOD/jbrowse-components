@@ -314,6 +314,38 @@ Haplotype walks
   traces that measured them keep their numbers.
 
 
+RepeatMasker alignments
+-----------------------
+
+  repeatmasker/assembly-repeats.json
+  repeatmasker/<sample>_<haplotype>.rmsk.bed.gz{,.csi}
+
+  HPRC release 2's own RepeatMasker alignments for eleven haplotypes:
+  HG00097#1, HG00099#1, HG00128#2, HG00133#1, HG00642#2, HG01074#2,
+  HG01109#1, HG01109#2, HG01123#1, HG03225#1 and HG03486#1. Each is a
+  bgzipped BED4 with a CSI index, one row per alignment line of the
+  assembly's RepeatMasker .out: contig, 0-based start, end, and the name as
+  family#class (SVA_F#Retroposon/SVA), on the contigs as the walk files name
+  them (HG00642#2#CM086618.1). The .out header lines, which recur through
+  some files, are left out. assembly-repeats.json names each haplotype's
+  assembly accession and its two files.
+
+  The hprc_v2_1_walks track reads it as assemblyRepeatsLocation. With the
+  graph plugin's "Repeat names" setting on (it is off by default), a
+  collapsed site is named by the family whose alignments cover more than
+  half of one carrier haplotype's own sequence there.
+
+  Source: each assembly's RepeatMasker .out as HPRC's
+  repeat_masker_out_hprc_r2_v1.0.index.csv lists it (from the
+  hprc_intermediate_assembly repo, data_tables/annotation/repeat_masker/),
+  under s3://human-pangenomics/working/HPRC/<sample>/assemblies/release2/
+  annotation/repeat_masker/.
+  A haplotype is listed only where the bases its walk states at a chr6
+  departure equal its assembly's FASTA there and differ at planted shifts,
+  and every walk contig its assembly names is in the .out at the
+  assembly's length.
+  Built on 2026-11-30 by the graph plugin's scripts/build-assembly-repeats.ts.
+
 Retired files
 -------------
 
