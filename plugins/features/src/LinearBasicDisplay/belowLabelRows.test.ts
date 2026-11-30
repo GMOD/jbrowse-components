@@ -445,6 +445,34 @@ describe('the shared below-label row of the repeat and CRISPR glyphs', () => {
       subs.find(l => l.label.text === text)!.labelY
     expect(topOf('internal')).toBeGreaterThan(topOf('ltr-left'))
   })
+
+  it("sits a UTR part's overlay label on its thinned box", () => {
+    const gene = mockFeature({
+      type: 'gene',
+      name: 'GENE1',
+      start: 100,
+      end: 600,
+      subfeatures: [
+        mockFeature({ type: 'exon', name: 'part-exon', start: 100, end: 600 }),
+        mockFeature({
+          type: 'five_prime_UTR',
+          name: 'part-utr',
+          start: 100,
+          end: 600,
+        }),
+      ],
+    })
+    const data = layoutAt('normal', 'overlay', gene, layoutSubfeatures, named)
+    const insetOf = (name: string) => {
+      const label = placedLabels(data, 'normal').find(
+        l => l.label.text === name,
+      )
+      const row = data.subfeatureInfos.find(i => i.displayLabel === name)
+      return label && row ? label.labelY - row.topPx : undefined
+    }
+    expect(insetOf('part-exon')).toBe(0)
+    expect(insetOf('part-utr')).toBeGreaterThan(0)
+  })
 })
 
 describe('the labels of one feature’s parts', () => {

@@ -19,7 +19,7 @@ import {
   subfeatureLabelText,
 } from '../labelUtils.ts'
 import { collapsibleIntronsOf } from '../splicedParts.ts'
-import { featureType, hasVisibleText } from '../util.ts'
+import { featureType, hasVisibleText, isUTR } from '../util.ts'
 import {
   centerShrink,
   emitCodonRects,
@@ -618,6 +618,7 @@ function emitBox(
         // `Box` labels itself, so a leaf child of a gene spends its own `below`
         // row and the parent's `labelRows` already counts it.
         ownsLabelRow: layout.ownsLabelRow,
+        inset: isUTR(feature),
         displayLabel: subfeatureLabelText(feature, ctx.config, ctx.jexl),
       },
       ctx,
