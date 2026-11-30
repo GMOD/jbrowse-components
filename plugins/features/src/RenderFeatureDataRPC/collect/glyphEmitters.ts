@@ -209,6 +209,8 @@ function registerSubfeature(
     heightPx: number
     labelRowsAbove: number
     ownsLabelRow?: boolean
+    // Drawn thinned within its row, so an overlay label shrinks to sit on it.
+    inset?: boolean
     displayLabel: string | undefined
     transcript?: TranscriptCoords
     // The bp span the floating label anchors on, the feature's own by default;
@@ -219,7 +221,7 @@ function registerSubfeature(
   collector: Collector,
 ) {
   const { feature, parentFeatureId, type, topPx, heightPx, displayLabel } = args
-  const { labelRowsAbove, ownsLabelRow, transcript, labelSpan } = args
+  const { labelRowsAbove, ownsLabelRow, inset, transcript, labelSpan } = args
   const startBp = feature.get('start')
   const endBp = feature.get('end')
   collector.subfeatureInfos.push({
@@ -238,15 +240,20 @@ function registerSubfeature(
   })
   if (labelSpan !== null) {
     const [minX, maxX] = labelSpan ?? [startBp, endBp]
+    const placement = subfeatureLabelPlacement(ctx.config, feature)
+    const [labelTopPx, labelHeightPx] =
+      inset && placement === 'overlay'
+        ? centerShrink(topPx, heightPx, INSET_HEIGHT_FRACTION)
+        : [topPx, heightPx]
     emitSubfeatureLabel(
       {
         featureId: feature.id(),
         displayLabel,
-        placement: subfeatureLabelPlacement(ctx.config, feature),
-        featureHeight: heightPx,
+        placement,
+        featureHeight: labelHeightPx,
         minX,
         maxX,
-        topY: topPx,
+        topY: labelTopPx,
         labelRowsAbove,
         parentFeatureId,
       },
@@ -426,18 +433,16 @@ function processRepeatRegionLayout(
     const childType = featureType(childFeature)
     // The internal body draws short so the full-height LTRs/TSDs painted over
     // it still read as flanking caps.
-    const body = isRetrotransposonBody(childType)
-    const rowTopPx = baseTopPx + childLayout.y
-    const [topPx, heightPx] = body
-      ? centerShrink(rowTopPx, childLayout.height, INSET_HEIGHT_FRACTION)
-      : [rowTopPx, childLayout.height]
+    const inset = isRetrotransposonBody(childType)
+    const topPx = baseTopPx + childLayout.y
+    const heightPx = childLayout.height
 
     pushBoxRect(
       {
         feature: childFeature,
-        topPx: rowTopPx,
-        height: childLayout.height,
-        inset: body,
+        topPx,
+        height: heightPx,
+        inset,
         flatbushIdx,
         labelRowsAbove,
         glyphDefault: repeatSubpartColor(childType),
@@ -455,6 +460,7 @@ function processRepeatRegionLayout(
         topPx,
         heightPx,
         labelRowsAbove,
+        inset,
         displayLabel,
       },
       ctx,

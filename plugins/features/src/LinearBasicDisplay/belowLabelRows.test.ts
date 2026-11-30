@@ -339,14 +339,13 @@ describe('the shared below-label row of the repeat and CRISPR glyphs', () => {
 
   describe.each(cases)('%s', (_name, makeFeature, glyph, labelCount) => {
     it.each(modes)(
-      'keeps every subpart label inside bodyHeightPx (%s)',
+      'hangs every subpart label from the bottom of bodyHeightPx (%s)',
       mode => {
         const { bodyBottom, subBottoms } = measure(makeFeature(), glyph, mode)
         expect(subBottoms).toHaveLength(labelCount)
         for (const bottom of subBottoms) {
-          expect(bottom).toBeLessThanOrEqual(bodyBottom + 1e-9)
+          expect(bottom).toBeCloseTo(bodyBottom, 5)
         }
-        expect(Math.max(...subBottoms)).toBeCloseTo(bodyBottom, 5)
       },
     )
 
@@ -364,5 +363,19 @@ describe('the shared below-label row of the repeat and CRISPR glyphs', () => {
       const { subBottoms, nameTop } = measure(makeFeature(), glyph, mode)
       expect(nameTop).toBeGreaterThanOrEqual(Math.max(...subBottoms))
     })
+  })
+
+  it("sits the retrotransposon body's overlay label on its thinned box", () => {
+    const data = layoutAt(
+      'normal',
+      'overlay',
+      intactRetrotransposon(),
+      layoutRepeatRegion,
+      named,
+    )
+    const subs = drawnLabels(data, 'normal').filter(l => l.kind === 'sub')
+    const topOf = (text: string) =>
+      subs.find(l => l.label.text === text)!.labelY
+    expect(topOf('internal')).toBeGreaterThan(topOf('ltr-left'))
   })
 })
