@@ -1720,6 +1720,7 @@ test('the worker payload is exactly the slots DisplayConfig declares', () => {
     'featureHeight',
     'filter',
     'labels',
+    'subfeatureLabelField',
     'subfeatureLabels',
     'tooltip',
     'transcriptTypes',
