@@ -45,7 +45,7 @@ export const featureSubfeatureLabelsConfigSchema = ConfigurationSchema(
       ]),
       defaultValue: 'auto',
       description:
-        "`auto` names a polyprotein's cleavage products on their rows and no other part; `below` and `overlay` name every part, under its row or over it",
+        "`auto` names a polyprotein's cleavage products on their rows and no other part; `below` and `overlay` name every part, under its row or over it, except one whose name would run over a sibling's",
     },
     /**
      * #slot
