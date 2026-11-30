@@ -17,10 +17,18 @@ const useStyles = makeStyles()({
     fontWeight: 'bold',
     verticalAlign: 'top',
   },
-  // wraps, since BaseTooltip caps the box at 300px and a nowrap value runs
-  // past its edge: a record's carriers line is longer than that
+  // `anywhere`, not `break-word`: only `anywhere` lowers a table cell's
+  // min-content width, so a comma-joined ID list with no spaces still wraps
+  // inside BaseTooltip's 300px instead of widening the table past it
   valueCell: {
     whiteSpace: 'normal',
+    overflowWrap: 'anywhere',
+  },
+  value: {
+    display: '-webkit-box',
+    WebkitBoxOrient: 'vertical',
+    WebkitLineClamp: 3,
+    overflow: 'hidden',
   },
   colorBox: {
     width: 10,
@@ -31,6 +39,8 @@ const useStyles = makeStyles()({
   },
   header: {
     whiteSpace: 'nowrap',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
     paddingBottom: 2,
     textAlign: 'center',
   },
@@ -70,7 +80,7 @@ const VariantTooltip = observer(function VariantTooltip({
             <tr key={key}>
               <td className={classes.keyCell}>{label}</td>
               <td className={classes.valueCell}>
-                <SanitizedHTML html={value} />
+                <SanitizedHTML html={value} className={classes.value} />
               </td>
             </tr>
           ))}
