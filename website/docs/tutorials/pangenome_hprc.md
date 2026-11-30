@@ -80,26 +80,20 @@ genes, a row for GRCh38's own structure, then one row per structural form the
 haplotypes fall into, commonest first, each with its share of the haplotypes
 aligned there. Forms that differ only by small changes share a row.
 
-<Figure caption="The HPRC page's map of its HLA / MHC example. The boxed button opens the window in JBrowse." src="/img/pangenome/genomes_hprc_loci.png" />
+<Figure caption="The HPRC page's map of chr6:32,510,001-32,600,000, around HLA-DRB5 and HLA-DRB1. The boxed button opens the window in JBrowse." src="/img/pangenome/genomes_hprc_loci.png" />
 
 **Open in JBrowse** opens the window in a JBrowse tab: the region drawn as a
 graph, with the structural variants each haplotype has under it. Under the map
-the page draws one row's largest change as a graph, cut from the graph's
-haplotype walks, where that cut is small. Clicking a row draws that row's
-instead, and the button then opens its haplotype as a lane. The links beside the
-button open the window other ways:
-
-- **Variants**: the structural variants each haplotype has, over the genes
-- **Haplotypes**: a lane for each structural form, commonest first, and more
-  lanes for the forms more haplotypes have
-- **BandageJS**: the same haplotypes' walks in
-  [BandageJS](https://jbrowse.org/demos/bandagejs/)
+the page draws the window as a graph, cut from the graph's haplotype walks,
+where that cut is small. Clicking a row lights its path in that graph.
 
 Every launch for a window up to 150 kb wide adds two rows under the genes: the
 [known alleles](#a-known-allele-cfhr3-cfhr1) in it, and the
-[GWAS Catalog](https://www.ebi.ac.uk/gwas/)'s hits. For a window over 150 kb,
-the page offers the graph alone. The page keeps the window in its address, so a
-link such as
+[GWAS Catalog](https://www.ebi.ac.uk/gwas/)'s hits. Under the matrix it adds
+structural variants called outside this graph, to check the window against: 1000
+Genomes' from Illumina reads, HGSVC3's from phased assemblies, and UCSC's HPRC
+inversions and duplications. For a window over 150 kb, the page offers the graph
+alone. The page keeps the window in its address, so a link such as
 [`?region=chr6:32,510,001-32,600,000`](https://genomes.jbrowse.org/pangenomes/hprc/?region=chr6%3A32%2C510%2C001-32%2C600%2C000)
 opens the same map.
 
@@ -138,13 +132,13 @@ haplotypes disagree at each locus.
 
 ## Open C4 as a force-directed graph
 
-Click the **HLA / MHC** example on the HPRC page, then **Open in JBrowse**. The
-Graph launch opens genes, the GWAS Catalog's hits, the graph in the
-force-directed layout, and under it a matrix of the structural variants each
-haplotype has, one row per haplotype. Then:
+Type `chr6:32,510,001-32,600,000` into the HPRC page's **Gene or region** box,
+press **Show**, then **Open in JBrowse**. The launch opens genes, the GWAS
+Catalog's hits, the graph in the force-directed layout, and under it a matrix of
+the structural variants each haplotype has, one row per haplotype. Then:
 
-- Hide the GWAS Catalog and the variant matrix in the track selector, leaving
-  the genes over the graph.
+- Hide the GWAS Catalog, the variant matrix and the tracks below it in the track
+  selector, leaving the genes over the graph.
 - Type `C4A` in the location box, pick the chr6 hit, and zoom out twice to take
   in _C4B_.
 
@@ -343,10 +337,10 @@ mislead in these cases:
   / EMD those are the haplotypes without an X chromosome; elsewhere the sequence
   exists in the assembly and the graph leaves it out.
 - **The VCF has no record for the largest events.** HPRC drops the biggest sites
-  from the VCF and keeps the smaller sites nested inside them, so the
-  **Variants** launch cannot show the UGT2B17 deletion. The page's map reads
-  each haplotype's forms from the graph itself, so it draws the deletion and
-  names it.
+  from the VCF and keeps the smaller sites nested inside them, so the variant
+  matrix cannot show the UGT2B17 deletion. The page's map reads each haplotype's
+  forms from the graph itself, so it draws the deletion and names it, and the
+  tracks under the matrix show the deletion too.
 - **The antibody loci hold the cell lines' deletions.** Many HPRC assemblies
   come from lymphoblastoid cell lines, B cells whose V(D)J recombination deletes
   hundreds of kb of IGH, IGK and IGL
@@ -356,10 +350,9 @@ mislead in these cases:
   over IGL, and none over the T-cell receptor loci TRA and TRB. Check a deletion
   there against the donor's germline data before reporting it.
 - **A typed locus is checked for structure only.** The page reads the window you
-  type, and where the haplotypes share one structure it says so, as do the
-  **Graph** and **Variants** launches. A window can still land where the graph
-  merges duplicated copies into one thread or the VCF has no record, and the
-  page offers the launch anyway.
+  type, and where the haplotypes share one structure it says so, as does the
+  launch. A window can still land where the graph merges duplicated copies into
+  one thread or the VCF has no record, and the page offers the launch anyway.
 - **Each launch shows one part of the locus.** The graph shows which sequence
   exists, the VCF shows which haplotypes have it, and the lanes show how a few
   haplotypes are arranged.
