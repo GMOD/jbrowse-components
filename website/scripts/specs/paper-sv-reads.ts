@@ -344,12 +344,12 @@ export const readEvidenceSpecs = (print: Print): ScreenshotSpec[] => [
     viewportHeight: 1386,
     paper: {
       reads: {
-        height: 202,
-        rowHeight: 4,
+        height: 380,
+        rowHeight: 3,
         arcs: 52,
         labels: [
           ['PacBio: split reads', 54],
-          ['PacBio: unsplit reads', 180],
+          ['PacBio: unsplit reads', 310],
         ],
       },
     },
