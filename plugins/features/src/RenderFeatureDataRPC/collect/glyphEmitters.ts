@@ -5,7 +5,10 @@ import { INSET_HEIGHT_FRACTION } from '../../LinearBasicDisplay/passes/shaders/r
 import { subtractSpans } from '../../shared/mergeSpans.ts'
 import { LITERAL } from '../colorClasses.ts'
 import { DEFAULT_TOOLTIP } from '../featureTooltip.ts'
-import { createFeatureFloatingLabels } from '../floatingLabels.ts'
+import {
+  createFeatureFloatingLabels,
+  createSubfeatureLabel,
+} from '../floatingLabels.ts'
 import { PAM_LABEL, findPamSubfeature } from '../glyphs/crisprGuide.ts'
 import { collectPolyproteins } from '../glyphs/matureProteinRegion.ts'
 import { transcriptCoords } from '../glyphs/transcriptCoords.ts'
@@ -16,13 +19,12 @@ import {
   subfeatureLabelText,
 } from '../labelUtils.ts'
 import { collapsibleIntronsOf } from '../splicedParts.ts'
-import { featureType } from '../util.ts'
+import { featureType, hasVisibleText } from '../util.ts'
 import {
   centerShrink,
   emitCodonRects,
   emitIntronLines,
   emitStrandArrow,
-  emitSubfeatureLabel,
   emitTopLevelStrandArrow,
   pushBoxRect,
 } from './emitPrimitives.ts'
@@ -222,11 +224,12 @@ function registerSubfeature(
 ) {
   const { feature, parentFeatureId, type, topPx, heightPx, displayLabel } = args
   const { labelRowsAbove, ownsLabelRow, inset, transcript, labelSpan } = args
+  const featureId = feature.id()
   const startBp = feature.get('start')
   const endBp = feature.get('end')
   collector.subfeatureInfos.push({
     kind: 'subfeature',
-    featureId: feature.id(),
+    featureId,
     parentFeatureId,
     type,
     startBp,
@@ -238,27 +241,27 @@ function registerSubfeature(
     displayLabel,
     transcript,
   })
-  if (labelSpan !== null) {
+  const placement = subfeatureLabelPlacement(ctx.config, feature)
+  if (
+    labelSpan !== null &&
+    placement !== 'none' &&
+    hasVisibleText(displayLabel)
+  ) {
     const [minX, maxX] = labelSpan ?? [startBp, endBp]
-    const placement = subfeatureLabelPlacement(ctx.config, feature)
-    const [labelTopPx, labelHeightPx] =
+    const [topY, featureHeight] =
       inset && placement === 'overlay'
         ? centerShrink(topPx, heightPx, INSET_HEIGHT_FRACTION)
         : [topPx, heightPx]
-    emitSubfeatureLabel(
-      {
-        featureId: feature.id(),
-        displayLabel,
-        placement,
-        featureHeight: labelHeightPx,
-        minX,
-        maxX,
-        topY: labelTopPx,
-        labelRowsAbove,
-        parentFeatureId,
-      },
-      collector,
-    )
+    collector.floatingLabelsData.set(featureId, {
+      featureId,
+      minX,
+      maxX,
+      topY,
+      labelRowsAbove,
+      featureHeight,
+      parentFeatureId,
+      subfeatureLabel: createSubfeatureLabel(displayLabel, placement),
+    })
   }
 }
 

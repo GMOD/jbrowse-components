@@ -5,8 +5,7 @@ import {
   codonStripeClass,
   codonTints,
 } from '../colorClasses.ts'
-import { createTranscriptFloatingLabel } from '../floatingLabels.ts'
-import { hasVisibleText, isUTR } from '../util.ts'
+import { isUTR } from '../util.ts'
 import {
   TRANSL_EXCEPT_HIGHLIGHT,
   boxColor,
@@ -15,7 +14,6 @@ import {
 } from './glyphColors.ts'
 
 import type { Span } from '../../shared/mergeSpans.ts'
-import type { SubfeatureLabelPlacement } from '../labelUtils.ts'
 import type { AggregatedAminoAcid } from '../peptides/aggregateAminoAcids.ts'
 import type { FeatureLayout } from '../types.ts'
 import type { ClassedColor, PackedColor } from './glyphColors.ts'
@@ -251,43 +249,5 @@ export function emitTopLevelStrandArrow(
       },
       collector,
     )
-  }
-}
-
-export function emitSubfeatureLabel(
-  args: {
-    featureId: string
-    displayLabel: string | undefined
-    placement: SubfeatureLabelPlacement
-    featureHeight: number
-    minX: number
-    maxX: number
-    topY: number
-    labelRowsAbove: number
-    parentFeatureId: string
-  },
-  collector: Collector,
-) {
-  const { featureId, displayLabel, placement, featureHeight } = args
-  const { minX, maxX, topY } = args
-  if (placement !== 'none' && hasVisibleText(displayLabel)) {
-    const subfeatureLabel = createTranscriptFloatingLabel(
-      displayLabel,
-      placement,
-    )
-    // Merge rather than replace: one FeatureLabelData carries name/description
-    // alongside the subfeature label, so a set here must preserve any entry
-    // already recorded under this id.
-    collector.floatingLabelsData.set(featureId, {
-      ...collector.floatingLabelsData.get(featureId),
-      featureId,
-      minX,
-      maxX,
-      topY,
-      labelRowsAbove: args.labelRowsAbove,
-      featureHeight,
-      parentFeatureId: args.parentFeatureId,
-      subfeatureLabel,
-    })
   }
 }

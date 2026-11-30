@@ -69,7 +69,7 @@ export function createMoreIsoformsLabel(hidden: number, expanded: boolean) {
 // `isOverlay` is what the main thread places and colors by: an overlay label
 // sits on its body on a light backing rect and stays dark, one below follows the
 // theme text color.
-export function createTranscriptFloatingLabel(
+export function createSubfeatureLabel(
   displayLabel: string,
   placement: SubfeatureLabelPlacement,
 ) {

@@ -3,7 +3,7 @@ import { measureText } from '@jbrowse/core/util'
 import { LABEL_FONT_SIZE, MAX_DESCRIPTION_LABEL_WIDTH_PX } from './constants.ts'
 import {
   createFeatureFloatingLabels,
-  createTranscriptFloatingLabel,
+  createSubfeatureLabel,
 } from './floatingLabels.ts'
 
 describe('floatingLabels', () => {
@@ -85,20 +85,17 @@ describe('floatingLabels', () => {
     })
   })
 
-  describe('createTranscriptFloatingLabel', () => {
+  describe('createSubfeatureLabel', () => {
     it('marks an overlay label, which the main thread places on its body', () => {
-      const below = createTranscriptFloatingLabel('Test Transcript', 'below')
-      const overlay = createTranscriptFloatingLabel(
-        'Test Transcript',
-        'overlay',
-      )
+      const below = createSubfeatureLabel('Test Transcript', 'below')
+      const overlay = createSubfeatureLabel('Test Transcript', 'overlay')
       expect(below).toMatchObject({ isOverlay: false })
       expect(overlay).toMatchObject({ isOverlay: true })
     })
 
     it('truncates long labels', () => {
       const longLabel = 'A'.repeat(100)
-      const label = createTranscriptFloatingLabel(longLabel, 'below')
+      const label = createSubfeatureLabel(longLabel, 'below')
       expect(label.text.length).toBeLessThan(longLabel.length)
       expect(label.text).toContain('…')
     })
