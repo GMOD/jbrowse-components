@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1233)
+# model members with no description (1234)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -535,6 +535,7 @@ LinearAlignmentsDisplay.coverageHeight
 LinearAlignmentsDisplay.coverageMinAlleleFraction
 LinearAlignmentsDisplay.coverageScaleType
 LinearAlignmentsDisplay.detectedModificationTypes
+LinearAlignmentsDisplay.drawsWidenedExons
 LinearAlignmentsDisplay.fadeLowFrequency
 LinearAlignmentsDisplay.featureIdUnderMouse
 LinearAlignmentsDisplay.fetchNeeded
