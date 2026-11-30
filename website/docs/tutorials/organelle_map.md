@@ -166,7 +166,10 @@ by its `gbkey`:
   },
   "displayDefaults": {
     "labels": {
-      "name": "jexl:feature.gene || feature.product || feature.name || feature.gbkey || feature.id"
+      "name": "jexl:feature.gene || feature.product || feature.name || feature.gbkey || feature.id",
+      "subfeatures": {
+        "field": "jexl:feature.gene || feature.product || feature.name || feature.gbkey || feature.id"
+      }
     },
     "facet": { "field": "strand" },
     "encoding": { "color": "type" },

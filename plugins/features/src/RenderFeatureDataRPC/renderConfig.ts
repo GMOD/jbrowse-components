@@ -87,8 +87,6 @@ export type DisplayConfig = {
   // strand facet, which the stamped strand answers without a refetch.
   facetField?: string
   subfeatureLabels: SubfeatureLabels
-  // `labels.subfeatures.field`, flat here; unset or empty reads the name, else
-  // the ID.
   subfeatureLabelField?: string
   transcriptTypes: string[]
   canonicalTranscriptField: string

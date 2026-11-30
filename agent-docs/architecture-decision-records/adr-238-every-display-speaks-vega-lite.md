@@ -304,8 +304,8 @@ against the code, checked the spelling twice.
   - Amended 2026-11-30: `subfeatures` also holds the `field` a part's name
     reads, defaulting to the name, else the ID, so a gene labelled by
     `gene_name` stops naming each isoform by it. It takes no bare-string
-    shorthand: the legacy `subfeatureLabels: 'below'` lifts onto
-    `subfeatures`, and a shorthand would read that `below` as a field.
+    shorthand, which would read `subfeatures: 'below'`, written by analogy
+    with v4's `subfeatureLabels`, as a field named `below`.
   - The variant band's `records.labels` and the multi-way display's
     `labels.name` (from `text` and `showGeneLabels`) take the same shape.
     LD's `labels.name` holds `show` alone, an LD SNP carrying only its id.

@@ -31,8 +31,8 @@ export function geneGlyphRequestViews(self: GeneGlyphRequestHost) {
     /**
      * #getter
      * The half of the worker's settings that shapes a multi-part glyph,
-     * `labels.subfeatures.field` and `utrs.encoding.color.value` raw: a `jexl:` expression there is the
-     * worker's to evaluate per feature.
+     * `labels.subfeatures.field` and `utrs.encoding.color.value` raw: a
+     * `jexl:` expression there is the worker's to evaluate per feature.
      */
     get geneGlyphSettings(): GeneGlyphSettings {
       const { transcripts, containers, utrs, arrows, labels } = self.conf
