@@ -41,6 +41,10 @@ exports[`a cluster run lands its tree with provenance, and a reset restores the 
   "rowTree": "(mm10,(hg38,panTro4));",
   "rpcProps": {
     "interbaseIndicators": {
+      "count": {
+        "min": 4,
+        "strict": false,
+      },
       "depth": {
         "min": 8,
         "strict": false,
@@ -115,6 +119,10 @@ exports[`a cluster run lands its tree with provenance, and a reset restores the 
   "rowTree": "((hg38,panTro4),mm10);",
   "rpcProps": {
     "interbaseIndicators": {
+      "count": {
+        "min": 4,
+        "strict": false,
+      },
       "depth": {
         "min": 8,
         "strict": false,
@@ -176,6 +184,10 @@ exports[`a cluster run rotates towards the declared order 1`] = `
   "rowTree": "((panTro4,hg38),mm10);",
   "rpcProps": {
     "interbaseIndicators": {
+      "count": {
+        "min": 4,
+        "strict": false,
+      },
       "depth": {
         "min": 8,
         "strict": false,
@@ -237,6 +249,10 @@ exports[`a declared order leads with no tree 1`] = `
   "rowTree": undefined,
   "rpcProps": {
     "interbaseIndicators": {
+      "count": {
+        "min": 4,
+        "strict": false,
+      },
       "depth": {
         "min": 8,
         "strict": false,
@@ -294,6 +310,10 @@ exports[`a declared order rotates a supplied tree 1`] = `
   "rowTree": "((hg38,panTro4),mm10);",
   "rpcProps": {
     "interbaseIndicators": {
+      "count": {
+        "min": 4,
+        "strict": false,
+      },
       "depth": {
         "min": 8,
         "strict": false,
@@ -355,6 +375,10 @@ exports[`a declared order rotates a supplied tree 2`] = `
   "rowTree": "((hg38,panTro4),mm10);",
   "rpcProps": {
     "interbaseIndicators": {
+      "count": {
+        "min": 4,
+        "strict": false,
+      },
       "depth": {
         "min": 8,
         "strict": false,
@@ -416,6 +440,10 @@ exports[`a dialog recolor over an adapter color, in place 1`] = `
   "rowTree": undefined,
   "rpcProps": {
     "interbaseIndicators": {
+      "count": {
+        "min": 4,
+        "strict": false,
+      },
       "depth": {
         "min": 8,
         "strict": false,
@@ -473,6 +501,10 @@ exports[`a dialog reorder to a rotation keeps the supplied tree beside a relabel
   "rowTree": "((hg38,panTro4),mm10);",
   "rpcProps": {
     "interbaseIndicators": {
+      "count": {
+        "min": 4,
+        "strict": false,
+      },
       "depth": {
         "min": 8,
         "strict": false,
@@ -534,6 +566,10 @@ exports[`a dialog reorder to a rotation keeps the supplied tree beside a relabel
   "rowTree": "((hg38,panTro4),mm10);",
   "rpcProps": {
     "interbaseIndicators": {
+      "count": {
+        "min": 4,
+        "strict": false,
+      },
       "depth": {
         "min": 8,
         "strict": false,
@@ -605,6 +641,10 @@ exports[`a discovered row joins after a reorder 1`] = `
   "rowTree": undefined,
   "rpcProps": {
     "interbaseIndicators": {
+      "count": {
+        "min": 4,
+        "strict": false,
+      },
       "depth": {
         "min": 8,
         "strict": false,
@@ -660,6 +700,10 @@ exports[`a focus narrows the rows and the fetch key 1`] = `
   "rowTree": "((hg38,panTro4),mm10);",
   "rpcProps": {
     "interbaseIndicators": {
+      "count": {
+        "min": 4,
+        "strict": false,
+      },
       "depth": {
         "min": 8,
         "strict": false,
@@ -721,6 +765,10 @@ exports[`a focus narrows the rows and the fetch key 2`] = `
   "rowTree": "((hg38,panTro4),mm10);",
   "rpcProps": {
     "interbaseIndicators": {
+      "count": {
+        "min": 4,
+        "strict": false,
+      },
       "depth": {
         "min": 8,
         "strict": false,
@@ -784,6 +832,10 @@ exports[`a focus narrows the rows and the fetch key 3`] = `
   "rowTree": "((hg38,panTro4),mm10);",
   "rpcProps": {
     "interbaseIndicators": {
+      "count": {
+        "min": 4,
+        "strict": false,
+      },
       "depth": {
         "min": 8,
         "strict": false,
@@ -843,6 +895,10 @@ exports[`a focused cluster run keeps the hidden row after the clade 1`] = `
   "rowTree": "(panTro4,hg38);",
   "rpcProps": {
     "interbaseIndicators": {
+      "count": {
+        "min": 4,
+        "strict": false,
+      },
       "depth": {
         "min": 8,
         "strict": false,
@@ -906,6 +962,10 @@ exports[`a focused cluster run keeps the hidden row after the clade 2`] = `
   "rowTree": "(panTro4,hg38);",
   "rpcProps": {
     "interbaseIndicators": {
+      "count": {
+        "min": 4,
+        "strict": false,
+      },
       "depth": {
         "min": 8,
         "strict": false,
@@ -966,6 +1026,10 @@ exports[`a reorder no rotation of the supplied tree produces drops it, and a res
   "rowTree": undefined,
   "rpcProps": {
     "interbaseIndicators": {
+      "count": {
+        "min": 4,
+        "strict": false,
+      },
       "depth": {
         "min": 8,
         "strict": false,
@@ -1023,6 +1087,10 @@ exports[`a reorder no rotation of the supplied tree produces drops it, and a res
   "rowTree": "((hg38,panTro4),mm10);",
   "rpcProps": {
     "interbaseIndicators": {
+      "count": {
+        "min": 4,
+        "strict": false,
+      },
       "depth": {
         "min": 8,
         "strict": false,
@@ -1084,6 +1152,10 @@ exports[`a supplied guide tree leads the rows 1`] = `
   "rowTree": "((hg38,panTro4),mm10);",
   "rpcProps": {
     "interbaseIndicators": {
+      "count": {
+        "min": 4,
+        "strict": false,
+      },
       "depth": {
         "min": 8,
         "strict": false,
@@ -1145,6 +1217,10 @@ exports[`adapter labels and colors are the rows own 1`] = `
   "rowTree": undefined,
   "rpcProps": {
     "interbaseIndicators": {
+      "count": {
+        "min": 4,
+        "strict": false,
+      },
       "depth": {
         "min": 8,
         "strict": false,
@@ -1197,6 +1273,10 @@ exports[`hiding the reference row prunes it from the rows and the tree 1`] = `
   "rowTree": "((hg38,panTro4),mm10);",
   "rpcProps": {
     "interbaseIndicators": {
+      "count": {
+        "min": 4,
+        "strict": false,
+      },
       "depth": {
         "min": 8,
         "strict": false,
@@ -1251,6 +1331,10 @@ exports[`hiding the reference row prunes it from the rows and the tree 2`] = `
   "rowTree": "((hg38,panTro4),mm10);",
   "rpcProps": {
     "interbaseIndicators": {
+      "count": {
+        "min": 4,
+        "strict": false,
+      },
       "depth": {
         "min": 8,
         "strict": false,
@@ -1314,6 +1398,10 @@ exports[`sort at a column orders the rows by base and drops the supplied tree 1`
   "rowTree": undefined,
   "rpcProps": {
     "interbaseIndicators": {
+      "count": {
+        "min": 4,
+        "strict": false,
+      },
       "depth": {
         "min": 8,
         "strict": false,

@@ -87,5 +87,6 @@ export function interbaseEntryProblems(entries: readonly LayerFilterEntry[]) {
   return layerEntryProblems('coverage.interbase.filter', entries, {
     depth: { tests: ['gte', 'gt'] },
     fraction: { tests: ['gte', 'gt'], max: 1 },
+    count: { tests: ['gte', 'gt'] },
   })
 }

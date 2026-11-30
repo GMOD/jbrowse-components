@@ -767,6 +767,7 @@ test('the interbase filter reaches the worker, each field over its default', () 
   expect(display.rpcProps().interbaseIndicators).toEqual({
     depth: { min: 2, strict: false },
     fraction: { min: 0.3, strict: true },
+    count: { min: 4, strict: false },
   })
   display.setCoverageMinAlleleFraction(0.05)
   expect(display.coverageMinAlleleFraction).toBe(0.05)

@@ -16,7 +16,7 @@ reads is 50%, and only the count tells them apart.
 - `≥ 2 supporting reads AND ≥ 25% of depth` suppresses every error case the
   ramp does (a singleton at 500x is 0.2%, a singleton at 6x fails the count)
   while keeping hets at every depth. It is the shape the indicator triangles
-  already use, a depth floor plus a flat fraction, so the pileup ramp is the
+  already use, a read-count floor plus a flat fraction, so the pileup ramp is the
   outlier among the rules in
   [DEEP_COVERAGE.md](../../reference/DEEP_COVERAGE.md).
 - The fade then double-counts what is left. The number of rows painting a mark

@@ -117,16 +117,16 @@ describe('computeInterbaseCoverage (indicator triangles)', () => {
   })
 
   it('counts a clip beside an insertion toward its share', () => {
-    const insertions = [
-      { position: 105, length: 1 },
-      { position: 105, length: 1 },
-    ]
+    const insertions = Array.from({ length: 3 }, () => ({
+      position: 105,
+      length: 1,
+    }))
     const softclips = [{ position: 105, length: 10 }]
     const result = computeInterbaseCoverage(
       insertions,
       softclips,
       [],
-      cov(new Float32Array(20).fill(9), 9),
+      cov(new Float32Array(20).fill(11), 11),
     )
     expect(indicators(result)).toEqual([{ position: 105, colorType: 1 }])
   })
@@ -138,6 +138,7 @@ describe('computeInterbaseCoverage (indicator triangles)', () => {
     { ins: 4, soft: 3, hard: 2, depth: 10, colorType: 1 },
     { ins: 2, soft: 2, hard: 0, depth: 9, colorType: 1 },
     { ins: 1, soft: 1, hard: 0, depth: 9, colorType: undefined },
+    { ins: 2, soft: 1, hard: 0, depth: 9, colorType: undefined },
   ])(
     'pools every event for the share and colors by the commonest: $ins ins, $soft soft, $hard hard at ${depth}x',
     ({ ins, soft, hard, depth, colorType }) => {
@@ -191,6 +192,7 @@ describe('computeInterbaseCoverage (indicator triangles)', () => {
     expect(rule).toEqual({
       depth: { min: 4, strict: false },
       fraction: { min: 0.3, strict: true },
+      count: { min: 4, strict: false },
     })
     expect(
       computeInterbaseCoverage(insertions, [], [], shallow, rule)
@@ -207,10 +209,11 @@ describe('computeInterbaseCoverage (indicator triangles)', () => {
     expect(interbaseIndicatorRuleOf([{ field: 'depth' }])).toEqual({
       depth: { min: 0, strict: false },
       fraction: { min: 0.3, strict: true },
+      count: { min: 4, strict: false },
     })
   })
 
-  it('honors gt and gte as written, the default at depth 8 and above 0.3', () => {
+  it('honors gt and gte as written, the default at depth 8, 4 events and above 0.3', () => {
     const insertions = (n: number) =>
       Array.from({ length: n }, () => ({ position: 105, length: 5 }))
     const count = (n: number, depth: number, filter?: unknown) =>
@@ -224,9 +227,13 @@ describe('computeInterbaseCoverage (indicator triangles)', () => {
     expect(count(5, 8)).toBe(1)
     expect(count(5, 8, [{ field: 'depth', gt: 8 }])).toBe(0)
     expect(count(5, 9, [{ field: 'depth', gt: 8 }])).toBe(1)
-    expect(count(3, 10)).toBe(0)
-    expect(count(3, 10, [{ field: 'fraction', gte: 0.3 }])).toBe(1)
-    expect(count(3, 10, [{ field: 'fraction', gt: 0.3 }])).toBe(0)
+    expect(count(6, 20)).toBe(0)
+    expect(count(6, 20, [{ field: 'fraction', gte: 0.3 }])).toBe(1)
+    expect(count(6, 20, [{ field: 'fraction', gt: 0.3 }])).toBe(0)
+    expect(count(3, 8)).toBe(0)
+    expect(count(3, 8, [{ field: 'count', gte: 3 }])).toBe(1)
+    expect(count(3, 8, [{ field: 'count' }])).toBe(1)
+    expect(count(4, 8, [{ field: 'count', gt: 4 }])).toBe(0)
     expect(
       interbaseIndicatorRuleOf([
         { field: 'fraction', gte: 0.3 },
@@ -242,6 +249,7 @@ describe('computeInterbaseCoverage (indicator triangles)', () => {
         { field: 'fraction', gte: 0.2 },
       ]),
     ).toEqual([])
+    expect(interbaseFilterProblems([{ field: 'count', gte: 2 }])).toEqual([])
     expect(interbaseFilterProblems([{ field: 'depth', lte: 4 }])).toEqual([
       'coverage.interbase.filter: depth takes gte or gt, not {"field":"depth","lte":4}',
     ])

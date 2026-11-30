@@ -656,7 +656,7 @@ test('the interbase histogram counts the reads\u2019 insertions and clips, and t
     })
     expect(counted).toEqual(expected)
 
-    // an indicator stands where the events outnumber 30% of the deeper
+    // an indicator stands where 4 events or more outnumber 30% of the deeper
     // flanking depth, at 8 reads or more, in its most common type's color
     const depthAt = (bp: number) => {
       const i = coverage.start.findIndex(
@@ -667,7 +667,7 @@ test('the interbase histogram counts the reads\u2019 insertions and clips, and t
     const shown = new Set(indicators.position)
     for (const [p, n] of total) {
       const depth = Math.max(depthAt(p - 1), depthAt(p))
-      expect(shown.has(p)).toBe(depth >= 8 && n > depth * 0.3)
+      expect(shown.has(p)).toBe(depth >= 8 && n >= 4 && n > depth * 0.3)
     }
     indicators.position.forEach((p, i) => {
       const own = expected.get(`${p} ${indicators.type[i]}`)!

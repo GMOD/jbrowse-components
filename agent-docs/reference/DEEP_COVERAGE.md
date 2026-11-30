@@ -64,9 +64,13 @@ segment's `segHeight`, so changing it repaints rather than refetches.
 Three rules answer "is this event real", calibrated differently:
 `featureFrequencyThreshold` (depth-ramped, stricter at low depth; zeroes the
 pileup's frequency bytes in the worker), `coverage.alleles.filter` (flat, user-set,
-at draw time), and `coverage.interbase.filter` (an absolute `depth` floor, then
-a flat `fraction` of insertions and clips pooled, for the interbase indicator
-triangle, 8 and 0.3 unless written; the worker applies it). The pool is the
+at draw time), and `coverage.interbase.filter` (an absolute `depth` floor, a
+`count` floor on insertions and clips pooled, then a flat `fraction` of them,
+for the interbase indicator triangle, 8, 4 and 0.3 unless written; the worker
+applies it). The count floor matters only at 8–9x, where 0.3 alone passes three
+events: at a 10% per-read error rate (ONT homopolymers) 3 of 9 happens by
+chance 5% of the time and 4 of 9 under 1%, and on an ONT HG002 slice it removed
+218 of 497 triangles, 156 of them all ≤2 bp insertions. The pool is the
 evidence: a read ending inside an insertion is clipped rather than gapped, so
 at a short-read insertion its clips mostly spell the inserted bases (82 of 93
 clips at the 18 RNA-seq and Illumina DNA sites where testing insertions apart

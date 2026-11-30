@@ -103,5 +103,6 @@ test('Edit plot finds the defaults each filter merges with', () => {
   expect(defaults[1]!.entries).toEqual([
     { field: 'depth', gte: 8 },
     { field: 'fraction', gt: 0.3 },
+    { field: 'count', gte: 4 },
   ])
 })
