@@ -809,42 +809,62 @@ function leftEdgeBp(part: HeldPartLabel) {
   return part.region.reversed ? part.maxBp : part.minBp
 }
 
-function holdsLeftEdge(outer: HeldPartLabel, inner: HeldPartLabel) {
-  const edge = leftEdgeBp(inner)
-  return outer !== inner && outer.minBp < edge && edge < outer.maxBp
-}
-
-// Only a label that fits its part slides, and only along it, so a sibling
-// starting inside a fitting part outranks that part: the slider yields.
-function cullTier(part: HeldPartLabel, group: HeldPartLabel[]) {
-  const holdsSibling = group.some(other => holdsLeftEdge(part, other))
-  return part.fitsPart && !holdsSibling
-    ? 0
-    : group.some(other => other.fitsPart && holdsLeftEdge(other, part))
-      ? 1
-      : part.fitsPart
-        ? 2
-        : 3
-}
-
-// Ranked off bp spans and each label's fit, never the x `computeLabelLeftPx`
-// clamps to the view.
-function cullSharedRowGroup(group: HeldPartLabel[]) {
-  const ranked = group.map(part => ({
-    part,
-    tier: cullTier(part, group),
-    spanBp: part.maxBp - part.minBp,
-    leftBp: part.region.reversed ? -part.maxBp : part.minBp,
-  }))
-  ranked.sort(
-    (a, b) =>
-      a.tier - b.tier ||
-      a.spanBp - b.spanBp ||
-      a.part.regionOrder - b.part.regionOrder ||
-      a.leftBp - b.leftBp,
+// A fitting label slides along its own part once that part's start leaves the
+// view, so it can run over the label of any sibling starting inside the part.
+function slidesOver(slider: HeldPartLabel, part: HeldPartLabel) {
+  const edge = leftEdgeBp(part)
+  return (
+    slider !== part &&
+    slider.fitsPart &&
+    slider.minBp < edge &&
+    edge < slider.maxBp
   )
+}
+
+function compareParts(a: HeldPartLabel, b: HeldPartLabel) {
+  return (
+    Number(b.fitsPart) - Number(a.fitsPart) ||
+    a.maxBp - a.minBp - (b.maxBp - b.minBp) ||
+    a.regionOrder - b.regionOrder ||
+    (a.region.reversed ? b.maxBp - a.maxBp : a.minBp - b.minBp)
+  )
+}
+
+// Every part a label can slide over ranks ahead of it, so a slider is what
+// yields; otherwise a label that fits its part goes first, then the narrower
+// part, then left to right. All of it reads bp spans and label widths, never
+// the x `computeLabelLeftPx` clamps to the view. A slider starts strictly
+// before what it slides over, so the order has no cycle; the fallback covers
+// siblings split across regions of opposite orientation.
+function cullOrder(group: HeldPartLabel[]) {
+  const pending = new Map(
+    group.map(part => [
+      part,
+      group.filter(other => slidesOver(part, other)).length,
+    ]),
+  )
+  const ranked: HeldPartLabel[] = []
+  while (pending.size > 0) {
+    const free = [...pending].filter(([, waits]) => waits === 0)
+    const pool =
+      free.length > 0 ? free.map(([part]) => part) : [...pending.keys()]
+    const next = pool.reduce((best, part) =>
+      compareParts(part, best) < 0 ? part : best,
+    )
+    pending.delete(next)
+    ranked.push(next)
+    for (const [part, waits] of pending) {
+      if (slidesOver(part, next)) {
+        pending.set(part, waits - 1)
+      }
+    }
+  }
+  return ranked
+}
+
+function cullSharedRowGroup(group: HeldPartLabel[]) {
   const kept: PxBox[] = []
-  for (const { part } of ranked) {
+  for (const part of cullOrder(group)) {
     part.kept = !kept.some(box => boxesOverlap(box, part.box))
     if (part.kept) {
       kept.push(part.box)
@@ -879,13 +899,11 @@ function cullSharedRowLabels(held: HeldPartLabel[]) {
 //
 // It also owns a check_overlap, after ggplot2's, among the parts a glyph labels
 // in one row (`sharedLabelRowParent`): a part's label whose box meets a kept
-// sibling's is dropped. By `cullTier`, a label that fits its part and holds no
-// sibling's start goes first, so a TSD's overhanging label cannot knock out the
-// LTR it runs over; then a part starting inside a fitting sibling, so a body's
-// label sliding along the view's left edge yields to it; then the narrower
-// part, then left to right. Those parts are held back until every region has
-// placed its own, since siblings can arrive in different regions; every other
-// label emits as it is placed.
+// sibling's is dropped, in `cullOrder`'s order, so a TSD's overhanging label
+// cannot knock out the LTR it runs over and a body's label sliding along the
+// view's left edge yields to a part starting inside the body. Those parts are
+// held back until every region has placed its own, since siblings can arrive
+// in different regions; every other label emits as it is placed.
 export function forEachDisplayLabel(
   regions: readonly RegionWithData[],
   dataMap: ReadonlyMap<number, FeatureDataResult>,

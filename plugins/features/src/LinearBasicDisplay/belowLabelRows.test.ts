@@ -657,4 +657,37 @@ describe('the labels of one feature’s parts', () => {
       ])
     },
   )
+
+  it.each(cases)(
+    'keeps the verdict on a part a nested slider holds as the view pans (%s, %s)',
+    (placement, mode) => {
+      expectStableUnderPan(placement, mode, [
+        {
+          type: 'Copia_LTR_retrotransposon',
+          name: 'internal',
+          start: 50,
+          end: 1000,
+        },
+        { type: 'primer_binding_site', name: 'pbs', start: 100, end: 130 },
+        {
+          type: 'repeat_fragment',
+          name: 'tRNA-Met-motif',
+          start: 120,
+          end: 160,
+        },
+      ])
+    },
+  )
+
+  it.each(cases)(
+    'keeps the verdict along a chain of fitting parts as the view pans (%s, %s)',
+    (placement, mode) => {
+      expectStableUnderPan(placement, mode, [
+        { type: 'repeat_fragment', name: 'tttt', start: 0, end: 1000 },
+        { type: 'repeat_fragment', name: 'ssss', start: 100, end: 300 },
+        { type: 'repeat_fragment', name: 'cccc', start: 250, end: 700 },
+        { type: 'repeat_fragment', name: 'dddd', start: 600, end: 680 },
+      ])
+    },
+  )
 })
