@@ -612,15 +612,15 @@ describe('the labels of one feature’s parts', () => {
     parts: typeof retrotransposonParts,
   ) {
     const data = layout(placement, mode, parts)
-    const keptAt = (screenStartPx: number) =>
+    const keptAt = (scrolled: number) =>
       new Set(
-        drawnSubs(data, mode, [region(0, 10_000, screenStartPx)]).map(
+        drawnSubs(data, mode, [region(scrolled, 10_000, 0)]).map(
           l => l.label.text,
         ),
       )
     const unscrolled = keptAt(0)
     for (let scrolled = 0; scrolled <= 1100; scrolled += 5) {
-      const kept = keptAt(-scrolled)
+      const kept = keptAt(scrolled)
       for (const { name, start } of parts) {
         if (start - scrolled >= LABEL_EDGE_GUTTER_PX) {
           expect([scrolled, name, kept.has(name)]).toEqual([
