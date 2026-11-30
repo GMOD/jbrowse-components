@@ -77,11 +77,8 @@ export function paddedLabelWidthPx(
 export interface LabelWidths {
   name: number
   description: number
-  subfeature: number
 }
 
-// Subfeature labels are un-gated: they always draw when present, so their
-// width is always reserved.
 export function renderedLabelWidths(
   labelData: FeatureLabelData,
   showLabels: boolean,
@@ -95,7 +92,6 @@ export function renderedLabelWidths(
     description: showDescriptions
       ? paddedLabelWidthPx(labelData.descriptionLabel, labelFontPx)
       : 0,
-    subfeature: paddedLabelWidthPx(labelData.subfeatureLabel, labelFontPx),
   }
 }
 
@@ -106,14 +102,13 @@ export function widerLabelWidths(a: LabelWidths, b: LabelWidths): LabelWidths {
   return {
     name: Math.max(a.name, b.name),
     description: Math.max(a.description, b.description),
-    subfeature: Math.max(a.subfeature, b.subfeature),
   }
 }
 
 // A collapsed box reserves no horizontal room, so a labeled feature must
 // stack instead of piling onto row 0.
 export function anyLabelRenders(widths: LabelWidths) {
-  return widths.name > 0 || widths.description > 0 || widths.subfeature > 0
+  return widths.name > 0 || widths.description > 0
 }
 
 export function keptOverhangWidthPx(
@@ -124,7 +119,6 @@ export function keptOverhangWidthPx(
   return Math.max(
     keepName ? widths.name : 0,
     keepDescription ? widths.description : 0,
-    widths.subfeature,
   )
 }
 

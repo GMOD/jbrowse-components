@@ -128,14 +128,16 @@ function gatherLabelInfo(
       if (featureIds && !featureIds.has(targetId)) {
         continue
       }
-      const rendered = renderedLabelWidths(
+      const widths = renderedLabelWidths(
         labelData,
         showLabels,
         showDescriptions,
         labelFontPx,
       )
-      const isPart = labelData.parentFeatureId !== undefined
-      const widths = isPart ? { ...rendered, subfeature: 0 } : rendered
+      const partWidthPx = paddedLabelWidthPx(
+        labelData.subfeatureLabel,
+        labelFontPx,
+      )
       const info = labelInfoByFeatureId.get(targetId) ?? {
         hasName: false,
         hasDescription: false,
@@ -144,8 +146,8 @@ function gatherLabelInfo(
       info.hasName ||= !!labelData.nameLabel
       info.hasDescription ||= !!labelData.descriptionLabel
       info.widths = widerLabelWidths(info.widths, widths)
-      if (isPart && rendered.subfeature > 0) {
-        const reachBp = rendered.subfeature * bpPerPx
+      if (partWidthPx > 0) {
+        const reachBp = partWidthPx * bpPerPx
         const minX = toDrawnBp(labelData.minX)
         const maxX = toDrawnBp(labelData.maxX)
         info.partLabelReach = {
@@ -263,7 +265,6 @@ export function prepareRefPack(
     if (
       (anyLabelRenders(info.widths) || info.partLabelReach) &&
       (labelDecimation !== 'fitWidth' ||
-        info.widths.subfeature > 0 ||
         info.partLabelReach ||
         pinnedFeatureIds.has(id))
     ) {
