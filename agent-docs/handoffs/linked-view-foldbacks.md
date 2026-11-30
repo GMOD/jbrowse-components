@@ -108,9 +108,8 @@ Each ADR holds the rule, its costs and what was declined.
 
 ## Next
 
-- **Held figures, each with its reason** (`round7-widest/figures/`): four
-  `paper/sv_*` figures that moved only by today's changes and are Colin's to
-  rule on; six that also carry an earlier unpublished change
+- **Held figures, each with its reason** (`round7-widest/figures/`): six
+  that carry an earlier unpublished change
   (`multi-sv-trio`, `alignments_soft_clipped`, `alignments/strand_split_depth`,
   `display_settings_url_snapshot`, `pangenome_cactus/reads`,
   `protein/ccr5_delta32` and its combo); 49 alignments figures stale from
@@ -170,6 +169,13 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
   (`round5-figures/`, `round6-review/figs/`).
 - **Published at the end of 2026-11-29**: the 53 named in
   `round7-widest/figures/publish-commands.txt`; logs `publish[123].log` there.
+- **The `paper/sv_*` figures are published too** (`publish-paper.log`,
+  before/after pairs in `round7-widest/figures/paper-pairs/`). The SUZ12
+  read-evidence figure's PacBio track grew to 380 px at 3 px rows: widest
+  first (ADR-293) puts the 30 kb deletion's split reads ahead of the tandem
+  duplication's, whose same-strand overlap keeps one row, and the 202 px
+  track cut them. At a locus holding two events the wider one's reads can
+  fill the first screen; Colin left the default as ADR-293 has it.
 - **Reshot and not published, each for a reason outside this thread**:
   - `rnaseq/junction_track`: a feature-track count "21" prints under the 1161
     arc.
