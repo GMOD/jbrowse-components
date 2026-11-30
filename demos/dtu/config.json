@@ -66,8 +66,8 @@
             }
           },
           "labels": {
-            "name": "jexl:feature.transcript_name||feature.gene_name||feature.name||feature.id",
-            "subfeatures": { "placement": "below" }
+            "name": "gene_name",
+            "subfeatures": { "placement": "below", "field": "transcript_name" }
           },
           "tooltip": "jexl:feature.gene_name+': '+feature.dtu_transcripts+' isoform(s) with a usage shift, largest ΔIF '+feature.dtu_top_dif"
         }

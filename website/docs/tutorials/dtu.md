@@ -255,6 +255,8 @@ muscle-preferred above. A value on a cut falls in the interval above it.
   for uncalled transcripts.
 - A UTR follows `encoding.color` unless `utrs.encoding.color` is set.
 - Clicking an isoform opens its numbers in the details panel.
+- `labels.name` names the gene by its `gene_name`, and `labels.subfeatures`
+  names each isoform under its row by its `transcript_name`.
 
 ```json addtrack loc=chr10:7,787,600-7,812,400
 {
@@ -291,8 +293,8 @@ muscle-preferred above. A value on a cut falls in the interval above it.
       }
     },
     "labels": {
-      "name": "jexl:feature.transcript_name||feature.gene_name||feature.name||feature.id",
-      "subfeatures": { "placement": "below" }
+      "name": "gene_name",
+      "subfeatures": { "placement": "below", "field": "transcript_name" }
     },
     "tooltip": "jexl:feature.gene_name+': '+feature.dtu_transcripts+' isoform(s) with a usage shift, largest ΔIF '+feature.dtu_top_dif"
   }

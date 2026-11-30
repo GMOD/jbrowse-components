@@ -325,7 +325,7 @@ with gzip.open('gencode.v29.annotation.gff3.gz', 'rt') as fh:
             continue
         kind = cols[2]
         # No Name= is injected: labels.name reads GENCODE's own gene_name and
-        # transcript_name.
+        # labels.subfeatures.field its transcript_name.
         if kind == 'gene':
             cols[8] = f'{attrs};{gene_attr[gene_id]}'
         elif kind == 'transcript':
