@@ -597,9 +597,17 @@ describe('the labels of one feature’s parts', () => {
   })
 
   it.each(cases)(
-    'keeps its verdict on a part wholly in view as the view pans (%s, %s)',
+    'keeps its verdict on a part whose left edge stays in view as the view pans (%s, %s)',
     (placement, mode) => {
-      const parts = retrotransposonParts
+      const parts = [
+        ...retrotransposonParts,
+        {
+          type: 'primer_binding_site',
+          name: 'primer-binding-site',
+          start: 360,
+          end: 378,
+        },
+      ]
       const data = layout(placement, mode, parts)
       const keptAt = (screenStartPx: number) =>
         new Set(

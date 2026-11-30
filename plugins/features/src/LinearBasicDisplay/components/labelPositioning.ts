@@ -825,17 +825,26 @@ function heldPartLabel(
   }
 }
 
+function contains(outer: HeldPartLabel, inner: HeldPartLabel) {
+  return outer.minBp <= inner.minBp && inner.maxBp <= outer.maxBp
+}
+
 // Ranked off bp spans and each label's fit, never the x `computeLabelLeftPx`
-// clamps to the view.
+// clamps to the view. A part inside a sibling ranks with the labels that fit,
+// so it goes ahead of the sibling containing it, whose label is the one that
+// slides over it once that sibling's left edge leaves the view.
 function cullSharedRowGroup(group: HeldPartLabel[]) {
   const ranked = group.map(part => ({
     part,
+    fitsOrNested:
+      part.fitsPart ||
+      group.some(other => other !== part && contains(other, part)),
     spanBp: part.maxBp - part.minBp,
     leftBp: part.region.reversed ? -part.maxBp : part.minBp,
   }))
   ranked.sort(
     (a, b) =>
-      Number(b.part.fitsPart) - Number(a.part.fitsPart) ||
+      Number(b.fitsOrNested) - Number(a.fitsOrNested) ||
       a.spanBp - b.spanBp ||
       a.part.regionOrder - b.part.regionOrder ||
       a.leftBp - b.leftBp,
@@ -882,10 +891,11 @@ type DisplayLabelEmit<L extends PlacedLabel> = (
 //
 // It also owns a check_overlap, after ggplot2's, among the parts a glyph labels
 // in one row (`sharedLabelRowParent`): a part's label whose box meets a kept
-// sibling's is dropped. A label that fits inside its own part goes first, so
-// a TSD's overhanging label cannot knock out the LTR it runs over; then the
-// narrower part, which names a place the wider one only contains; then left
-// to right. Those parts are held back until every region
+// sibling's is dropped. A label that fits inside its own part, and a part
+// inside a sibling, go first, so a TSD's overhanging label cannot knock out
+// the LTR it runs over, nor a body's label sliding along the view's left edge
+// knock out a part inside the body; then the narrower part, which names a
+// place the wider one only contains; then left to right. Those parts are held back until every region
 // has placed its own, since siblings can arrive in different regions; every
 // other label emits as it is placed.
 export function forEachDisplayLabel(
