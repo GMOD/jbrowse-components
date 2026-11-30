@@ -102,7 +102,7 @@ describe('computeInterbaseCoverage (indicator triangles)', () => {
       position: 105,
       length: 5,
     }))
-    const softclips = Array.from({ length: 7 }, () => ({
+    const softclips = Array.from({ length: 6 }, () => ({
       position: 105,
       length: 10,
     }))
@@ -116,7 +116,7 @@ describe('computeInterbaseCoverage (indicator triangles)', () => {
     expect(indicators(result)[0]!.colorType).toBe(2)
   })
 
-  it('needs the triangle type alone to pass the share, not the pooled events', () => {
+  it('counts a clip beside an insertion toward its share', () => {
     const insertions = [
       { position: 105, length: 1 },
       { position: 105, length: 1 },
@@ -128,9 +128,30 @@ describe('computeInterbaseCoverage (indicator triangles)', () => {
       [],
       cov(new Float32Array(20).fill(9), 9),
     )
-    expect(result.indicatorCount).toBe(0)
-    expect(result.segmentCount).toBe(2)
+    expect(indicators(result)).toEqual([{ position: 105, colorType: 1 }])
   })
+
+  it.each([
+    { ins: 0, soft: 5, hard: 4, depth: 20, colorType: 2 },
+    { ins: 0, soft: 2, hard: 5, depth: 20, colorType: 3 },
+    { ins: 4, soft: 4, hard: 4, depth: 13, colorType: 1 },
+    { ins: 4, soft: 3, hard: 2, depth: 10, colorType: 1 },
+    { ins: 2, soft: 2, hard: 0, depth: 9, colorType: 1 },
+    { ins: 1, soft: 1, hard: 0, depth: 9, colorType: undefined },
+  ])(
+    'pools every event for the share and colors by the commonest: $ins ins, $soft soft, $hard hard at ${depth}x',
+    ({ ins, soft, hard, depth, colorType }) => {
+      const at105 = (n: number) =>
+        Array.from({ length: n }, () => ({ position: 105, length: 5 }))
+      const result = computeInterbaseCoverage(
+        at105(ins),
+        at105(soft),
+        at105(hard),
+        cov(new Float32Array(20).fill(depth), depth),
+      )
+      expect(indicators(result)[0]?.colorType).toBe(colorType)
+    },
+  )
 
   it('does not create indicator at depth 7 (below minimum 8)', () => {
     const insertions = Array.from({ length: 5 }, () => ({

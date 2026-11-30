@@ -16,6 +16,7 @@ import {
   SIGNED_BIGWIG,
   SPLICED,
   SPLIT_INVERSION_GAP,
+  SV_READS,
   WIDE_RNASEQ,
 } from './volvox.fixture.ts'
 
@@ -617,7 +618,13 @@ test('the coverage band\u2019s stacks are the worker\u2019s: alleles, and modifi
 test('the interbase histogram counts the reads\u2019 insertions and clips, and the indicators mark where they pile up', async () => {
   const types = new Set<string>()
   let indicated = 0
-  for (const fixture of [PAIRED_INVERSION, LONG_READS]) {
+  // ctgA 39308 holds 3 insertions and a soft clip at 11x, an indicator only
+  // when the clips count toward the insertions' share
+  const svSites = {
+    ...SV_READS,
+    region: { refName: 'ctgA', start: 39000, end: 47000 },
+  }
+  for (const fixture of [PAIRED_INVERSION, LONG_READS, svSites]) {
     const { insertions, clips, coverage, interbaseCoverage, indicators } =
       await engine.alignments(fixture)
     const expected = new Map<string, number>()

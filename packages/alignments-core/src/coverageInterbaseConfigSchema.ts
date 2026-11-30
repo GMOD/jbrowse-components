@@ -50,9 +50,8 @@ export const coverageInterbaseConfigSchema = ConfigurationSchema(
     /**
      * #slot filter
      * Which positions get an indicator triangle, by `depth`, the reads
-     * covering the position, and `fraction`, the share of that depth carried
-     * by the triangle's own type (its insertions, soft clips or hard clips,
-     * whichever is most common), each a floor written `gte` or `gt`. Unwritten, a
+     * covering the position, and `fraction`, its insertions and clips as a
+     * share of that depth, each a floor written `gte` or `gt`. Unwritten, a
      * field keeps its default, `depth` at least 8 and `fraction` above 0.3;
      * an entry naming a field with no test, `{ field: 'depth' }`, drops that
      * field's default.

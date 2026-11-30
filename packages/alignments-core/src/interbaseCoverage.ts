@@ -64,8 +64,7 @@ function bumpInterbase(
 
 // 0 = not a significant indicator; otherwise the dominant type code
 // (1=insertion 2=softclip 3=hardclip). An indicator is emitted only where local
-// depth is deep enough and the events of the type the triangle is colored by
-// exceed a fraction of it on their own.
+// depth is deep enough and the interbase events exceed a fraction of it.
 function indicatorTypeFor(
   entry: InterbaseBucket,
   position: number,
@@ -73,25 +72,28 @@ function indicatorTypeFor(
   coverageStartPos: number,
   rule: InterbaseIndicatorRule,
 ) {
-  let dominantType = 1
-  let dominantCount = entry.insertion
-  if (entry.softclip > dominantCount) {
-    dominantType = 2
-    dominantCount = entry.softclip
-  }
-  if (entry.hardclip > dominantCount) {
-    dominantType = 3
-    dominantCount = entry.hardclip
-  }
+  const total = entry.insertion + entry.softclip + entry.hardclip
   const localDepth = interbaseDepthAt(
     coverageDepths,
     coverageStartPos,
     position,
   )
-  return passesFloor(localDepth, rule.depth) &&
-    passesFloor(dominantCount / localDepth, rule.fraction)
-    ? dominantType
-    : 0
+  let dominantType = 0
+  if (
+    passesFloor(localDepth, rule.depth) &&
+    passesFloor(total / localDepth, rule.fraction)
+  ) {
+    dominantType = 1
+    let dominantCount = entry.insertion
+    if (entry.softclip > dominantCount) {
+      dominantType = 2
+      dominantCount = entry.softclip
+    }
+    if (entry.hardclip > dominantCount) {
+      dominantType = 3
+    }
+  }
+  return dominantType
 }
 
 function emptyResult() {

@@ -65,11 +65,14 @@ Three rules answer "is this event real", calibrated differently:
 `featureFrequencyThreshold` (depth-ramped, stricter at low depth; zeroes the
 pileup's frequency bytes in the worker), `coverage.alleles.filter` (flat, user-set,
 at draw time), and `coverage.interbase.filter` (an absolute `depth` floor, then
-a flat `fraction` of that depth carried by the triangle's own type alone, for
-the interbase indicator triangle, 8 and 0.3 unless written; the worker applies
-it). Pooling the types let two insertions beside a soft clip at 9x wear an
-insertion triangle, a fifth of the insertion triangles on the HBR and UHR
-chr22 RNA-seq demos. **Below the depth floor no indicator triangle is emitted**, whatever
+a flat `fraction` of insertions and clips pooled, for the interbase indicator
+triangle, 8 and 0.3 unless written; the worker applies it). The pool is the
+evidence: a read ending inside an insertion is clipped rather than gapped, so
+at a short-read insertion its clips mostly spell the inserted bases (82 of 93
+clips at the 18 RNA-seq and Illumina DNA sites where testing insertions apart
+from clips dropped a triangle), and a breakpoint's primaries soft-clip where its supplementaries
+hard-clip. A share per type, or per insertion-versus-clip family, was tried and
+reverted for that reason. **Below the depth floor no indicator triangle is emitted**, whatever
 the evidence. And the pileup ramp can zero a heterozygote at low depth while the
 band, floored at 0, still colors it — which is the argument for keeping the
 band's floor at 0.
