@@ -22,6 +22,12 @@ import { TOOLTIP_Z_INDEX } from './zIndexes.ts'
 // palette with inline styles, not a MUI-themed `makeStyles`, so a host using
 // `plainChromeOverlays` renders no Material UI. Dark in both modes; the font
 // is inherited from where it is portaled, the size stated.
+//
+// `overflowWrap: 'anywhere'`, inherited by everything inside, keeps an
+// unspaced token (an ID list, a scaffold name, a sequence) inside `maxWidth`
+// even in a table cell, caption or flex item, which size from min-content that
+// `break-word` leaves untouched. A label column marks itself `nowrap` so it
+// keeps whole words while the value beside it breaks.
 const tooltipBaseStyle = {
   pointerEvents: 'none',
   borderRadius: 4,
@@ -30,7 +36,7 @@ const tooltipBaseStyle = {
   padding: '4px 8px',
   lineHeight: 1.4,
   maxWidth: 300,
-  wordWrap: 'break-word',
+  overflowWrap: 'anywhere',
 } as const
 
 // `offset()` applies the gap along the resolved placement, so it stays a gap

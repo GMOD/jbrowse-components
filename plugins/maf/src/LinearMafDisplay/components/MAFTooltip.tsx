@@ -34,7 +34,7 @@ const ConservationBandTooltip = observer(function ConservationBandTooltip({
   const bar = model.conservationHoverInfo(pos.index, baseBp)
   return bar ? (
     <BaseTooltip clientPoint={clientPoint}>
-      <div className={classes.td}>
+      <div>
         {assembleLocString({
           refName: pos.refName,
           start: bar.start,

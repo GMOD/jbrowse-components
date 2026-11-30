@@ -28,9 +28,10 @@ const Row = observer(function Row({
   label: string
   value: ReactNode
 }) {
+  const { classes } = useTooltipTableStyles()
   return (
     <tr>
-      <td>{label}</td>
+      <td className={classes.td}>{label}</td>
       <td>{value}</td>
     </tr>
   )

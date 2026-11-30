@@ -66,7 +66,7 @@ const MultiWayBody = observer(function MultiWayBody({
         {mouse =>
           mouse && hoverTarget ? (
             <BaseTooltip clientPoint={{ x: mouse.clientX, y: mouse.clientY }}>
-              <div style={{ whiteSpace: 'pre' }}>{hoverTarget.label}</div>
+              <div style={{ whiteSpace: 'pre-wrap' }}>{hoverTarget.label}</div>
             </BaseTooltip>
           ) : null
         }

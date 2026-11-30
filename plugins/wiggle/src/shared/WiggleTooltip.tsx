@@ -19,6 +19,9 @@ const useStyles = makeStyles()({
     alignItems: 'center',
     gap: 4,
   },
+  score: {
+    whiteSpace: 'nowrap',
+  },
   swatch: {
     width: 10,
     height: 10,
@@ -35,12 +38,13 @@ const ScoreText = observer(function ScoreText({
 }: {
   row: WiggleTooltipRow
 }) {
+  const { classes } = useStyles()
   return row.summary ? (
-    <span>
+    <span className={classes.score}>
       min:{toP(row.minScore)} mean:{toP(row.score)} max:{toP(row.maxScore)}
     </span>
   ) : (
-    <span>{toP(row.score)}</span>
+    <span className={classes.score}>{toP(row.score)}</span>
   )
 })
 

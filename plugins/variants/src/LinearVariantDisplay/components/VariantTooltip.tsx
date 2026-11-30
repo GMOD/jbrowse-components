@@ -17,13 +17,6 @@ const useStyles = makeStyles()({
     fontWeight: 'bold',
     verticalAlign: 'top',
   },
-  // `anywhere`, not `break-word`: only `anywhere` lowers a table cell's
-  // min-content width, so a comma-joined ID list with no spaces still wraps
-  // inside BaseTooltip's 300px instead of widening the table past it
-  valueCell: {
-    whiteSpace: 'normal',
-    overflowWrap: 'anywhere',
-  },
   value: {
     display: '-webkit-box',
     WebkitBoxOrient: 'vertical',
@@ -79,7 +72,7 @@ const VariantTooltip = observer(function VariantTooltip({
           {rows.map(({ key, label, value }) => (
             <tr key={key}>
               <td className={classes.keyCell}>{label}</td>
-              <td className={classes.valueCell}>
+              <td>
                 <SanitizedHTML html={value} className={classes.value} />
               </td>
             </tr>
