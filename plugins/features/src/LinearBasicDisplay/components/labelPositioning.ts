@@ -887,7 +887,7 @@ function cullSharedRowLabels(held: HeldPartLabel[]) {
 // placed its own, since siblings can arrive in different regions; every other
 // label emits as it is placed.
 export function forEachDisplayLabel(
-  regions: RegionWithData[],
+  regions: readonly RegionWithData[],
   dataMap: ReadonlyMap<number, FeatureDataResult>,
   context: LabelRenderContext,
   emit: (
