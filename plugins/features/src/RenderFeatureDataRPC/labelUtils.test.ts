@@ -12,6 +12,7 @@ import {
 import { DEFAULT_TOOLTIP } from './featureTooltip.ts'
 import {
   getFeatureName,
+  productLabelText,
   readFeatureLabels,
   reservesBelowLabelRow,
   subfeatureLabelPlacement,
@@ -201,12 +202,12 @@ describe('reservesBelowLabelRow', () => {
     }) as any
 
   const NAME_FROM_PRODUCT = {
-    labels: { name: "jexl:get(feature,'product')" },
+    subfeatureLabelField: "jexl:get(feature,'product')",
   }
 
-  // The label that draws comes from the `labels.name` slot, so the reservation
-  // has to ask the same thing.
-  it('reserves off the labels.name slot, not the raw name', () => {
+  // The label that draws comes from the `labels.subfeatures.field` slot, so the
+  // reservation has to ask the same thing.
+  it('reserves off the labels.subfeatures.field slot, not the raw name', () => {
     const jexl = createJexlInstance()
     const feature = productOnly('nsp5')
     expect(
@@ -240,7 +241,7 @@ describe('reservesBelowLabelRow', () => {
   it('reads a plain field with no jexl instance, as a layout test calls it', () => {
     expect(
       ask(productOnly('nsp5'), 'below', 'ProcessedTranscript', {
-        labels: { name: 'product' },
+        subfeatureLabelField: 'product',
       }),
     ).toBe(true)
   })
@@ -302,23 +303,74 @@ describe('subfeatureLabelPlacement', () => {
 })
 
 describe('subfeatureLabelText', () => {
-  const config = mockDisplayConfig({
-    labels: { name: "jexl:get(feature,'name') || get(feature,'id')" },
-  } as any)
   const jexl = createJexlInstance()
-
-  it("names a cleavage product by its product before the track's name field", () => {
-    const product = featureWith({
-      type: 'mature_protein_region_of_CDS',
-      id: 'id-YP_1:1..26',
-      product: 'NS1',
+  const byGeneName = (subfeatureLabelField?: string) =>
+    mockDisplayConfig({
+      labels: { name: 'gene_name', description: '' },
+      subfeatureLabelField,
     })
-    expect(subfeatureLabelText(product, config, jexl)).toBe('NS1')
+
+  // An Ensembl GTF writes gene_name on every transcript line too.
+  const transcript = new SimpleFeature({
+    uniqueId: 'ENST00000357654',
+    refName: 'chr17',
+    start: 43044294,
+    end: 43125483,
+    type: 'transcript',
+    name: 'ENST00000357654',
+    gene_name: 'BRCA1',
+    transcript_name: 'BRCA1-203',
   })
 
-  it("names any other part by the track's name field", () => {
-    const mRNA = featureWith({ type: 'mRNA', name: 'NM_1', product: 'actin' })
-    expect(subfeatureLabelText(mRNA, config, jexl)).toBe('NM_1')
+  it("names a part by its own name, not the track's labels.name", () => {
+    const config = byGeneName()
+    expect(readFeatureLabels(config, transcript, jexl).name).toBe('BRCA1')
+    expect(subfeatureLabelText(transcript, config, jexl)).toBe(
+      'ENST00000357654',
+    )
+  })
+
+  it('names a part by labels.subfeatures.field', () => {
+    expect(
+      subfeatureLabelText(transcript, byGeneName('transcript_name'), jexl),
+    ).toBe('BRCA1-203')
+  })
+
+  it('reads the name, else the ID, for an empty field', () => {
+    expect(subfeatureLabelText(transcript, byGeneName(''), jexl)).toBe(
+      'ENST00000357654',
+    )
+  })
+
+  it.each([undefined, 'transcript_name'])(
+    'names a cleavage product by its product first, field %s',
+    field => {
+      const product = new SimpleFeature({
+        uniqueId: 'id-YP_1:1..26',
+        refName: 'chr',
+        start: 0,
+        end: 78,
+        type: 'mature_protein_region_of_CDS',
+        gene_name: 'POLY',
+        transcript_name: 'POLY-201',
+        product: 'NS1',
+      })
+      expect(subfeatureLabelText(product, byGeneName(field), jexl)).toBe('NS1')
+    },
+  )
+
+  // The polyprotein CDS's name tells two polyproteins' products apart.
+  it('names a polyprotein CDS with no product by the part field', () => {
+    const cds = new SimpleFeature({
+      uniqueId: 'cds-1',
+      refName: 'chr',
+      start: 0,
+      end: 900,
+      type: 'CDS',
+      name: 'pp1ab',
+      gene_name: 'ORF1ab',
+    })
+    expect(productLabelText(cds, byGeneName(), jexl)).toBe('pp1ab')
   })
 })
 

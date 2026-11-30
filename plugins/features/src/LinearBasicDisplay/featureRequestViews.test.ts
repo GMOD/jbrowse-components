@@ -49,7 +49,7 @@ const EVERY_WORKER_SLOT = {
   labels: {
     name: { field: NAME },
     description: { field: 'product' },
-    subfeatures: { placement: 'below' },
+    subfeatures: { placement: 'below', field: 'transcript_name' },
   },
   filter: [{ field: 'score', gte: 100 }, LENGTH_FILTER],
   encoding: { color: { value: COLOR, field: 'biotype' } },
@@ -91,6 +91,7 @@ describe.each([
     EVERY_WORKER_SLOT,
     {
       subfeatureLabels: 'below',
+      subfeatureLabelField: 'transcript_name',
       transcriptTypes: ['mRNA', 'ncRNA'],
       canonicalTranscriptField: 'canonical',
       canonicalTranscriptTags: ['MANE_Select'],

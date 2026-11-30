@@ -27,6 +27,7 @@ function mockFeature(opts: {
   start: number
   end: number
   subfeatures?: Feature[]
+  [attribute: string]: unknown
 }): Feature {
   const { subfeatures = [], ...rest } = opts
   const map: Record<string, unknown> = { strand: 1, subfeatures, ...rest }
@@ -162,6 +163,75 @@ describe('below subfeature-label rows survive compact scaling', () => {
       rows[0]![1] - rows[0]![0]
     expect(rowOf(superCompact)).toBeGreaterThan(rowOf(compact) / 2)
   })
+})
+
+// An Ensembl GTF writes gene_name on every transcript line, so a track naming
+// its genes by gene_name must not name the isoforms by it too.
+describe('a gene named by gene_name, its isoforms below', () => {
+  const ensemblGene = () =>
+    mockFeature({
+      type: 'gene',
+      name: 'ENSG00000012048',
+      gene_name: 'BRCA1',
+      start: 100,
+      end: 3100,
+      subfeatures: [
+        ['ENST00000357654', 'BRCA1-203'],
+        ['ENST00000471181', 'BRCA1-208'],
+        ['', undefined],
+      ].map(([name, transcript_name], i) =>
+        mockFeature({
+          type: 'mRNA',
+          name: name!,
+          gene_name: 'BRCA1',
+          transcript_name,
+          start: 100 + i * 1000,
+          end: 600 + i * 1000,
+        }),
+      ),
+    })
+  const layout = (config: Record<string, unknown>) =>
+    layoutAt('normal', 'below', ensemblGene(), layoutSubfeatures, {
+      labels: { name: 'gene_name', description: '' },
+      ...config,
+    })
+  const subLabels = (data: FeatureDataResult) =>
+    [...data.floatingLabelsData.values()].flatMap(l =>
+      l.subfeatureLabel ? [l.subfeatureLabel.text] : [],
+    )
+
+  it("names each isoform by its own name, not the gene's", () => {
+    const data = layout({})
+    expect(subLabels(data)).toEqual(['ENST00000357654', 'ENST00000471181'])
+    expect(
+      data.floatingLabelsData.get('gene-ENSG00000012048')?.nameLabel?.text,
+    ).toBe('BRCA1')
+  })
+
+  it('names them by labels.subfeatures.field when set', () => {
+    expect(
+      subLabels(layout({ subfeatureLabelField: 'transcript_name' })),
+    ).toEqual(['BRCA1-203', 'BRCA1-208'])
+  })
+
+  it.each([{}, { subfeatureLabelField: 'transcript_name' }])(
+    'reserves a below row exactly where a label draws: %o',
+    config => {
+      const isoforms = layout(config).subfeatureInfos.filter(
+        i => i.type === 'mRNA',
+      )
+      expect(isoforms.map(i => Boolean(i.ownsLabelRow))).toEqual([
+        true,
+        true,
+        false,
+      ])
+      expect(isoforms.map(i => i.displayLabel)).toEqual(
+        config.subfeatureLabelField
+          ? ['BRCA1-203', 'BRCA1-208', undefined]
+          : ['ENST00000357654', 'ENST00000471181', undefined],
+      )
+    },
+  )
 })
 
 describe('below label rows on the polyprotein glyph', () => {

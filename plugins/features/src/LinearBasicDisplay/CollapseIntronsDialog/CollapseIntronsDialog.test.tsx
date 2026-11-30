@@ -233,7 +233,7 @@ describe('the launched view', () => {
     expect(session.views[1]!.displayName).toBe('EDEN (introns collapsed)')
   })
 
-  // The track's `labels.name` expression, as the glyph drew each isoform; the
+  // The track's `labels.subfeatures.field`, as the glyph drew each isoform; the
   // fetched record only knows its own name.
   it('names the picked transcript the way the track drew it', () => {
     const { session, view } = multiViewSession()

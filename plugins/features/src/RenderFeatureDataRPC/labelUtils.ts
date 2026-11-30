@@ -1,6 +1,7 @@
 import { fieldReader } from '@jbrowse/core/util/fieldReader'
 import { valueText } from '@jbrowse/core/util/groupKeys'
 
+import { FEATURE_NAME_FIELD } from './featureNameField.ts'
 import { hasVisibleText, isCleavageProduct } from './util.ts'
 
 import type { SubfeatureLabels } from './displayModes.ts'
@@ -48,9 +49,10 @@ interface LabelReaders {
   jexl: JexlInstance | undefined
   name: LabelReader
   description: LabelReader
+  subfeatureName: LabelReader
 }
 
-// One pair per config object, which is one per render: the layout pass and the
+// One set per config object, which is one per render: the layout pass and the
 // collect pass both read labels, off the same config, and neither compiles a
 // field per feature.
 const readersByConfig = new WeakMap<DisplayConfig, LabelReaders>()
@@ -64,19 +66,24 @@ function labelReaders(config: DisplayConfig, jexl: JexlInstance | undefined) {
     jexl,
     name: labelReader(config.labels.name, jexl),
     description: labelReader(config.labels.description, jexl),
+    subfeatureName: labelReader(
+      config.subfeatureLabelField || FEATURE_NAME_FIELD,
+      jexl,
+    ),
   }
   readersByConfig.set(config, readers)
   return readers
 }
 
-// Subfeature label paths render a single name line, so the description is not
-// read for them.
-export function readFeatureName(
+// A part's name reads `labels.subfeatures.field`, not `labels.name`: a gene
+// named by `gene_name` would otherwise print it again on every isoform that
+// carries it too. A part draws a single name line, so no description.
+function readSubfeatureName(
   config: DisplayConfig,
   feature: Feature,
   jexl: JexlInstance | undefined,
 ) {
-  return labelReaders(config, jexl).name(feature)
+  return labelReaders(config, jexl).subfeatureName(feature)
 }
 
 export function readFeatureLabels(
@@ -147,7 +154,7 @@ export function sharedChildLabelRows(
 }
 
 // A polyprotein and its cleavage products are named by their INSDC `product`,
-// which NCBI writes in place of a Name, before the track's name label.
+// which NCBI writes in place of a Name, before the track's part name field.
 export function productLabelText(
   feature: Feature,
   config: DisplayConfig,
@@ -155,7 +162,7 @@ export function productLabelText(
 ) {
   return (
     toLabelString(feature.get('product')) ??
-    readFeatureName(config, feature, jexl)
+    readSubfeatureName(config, feature, jexl)
   )
 }
 
@@ -173,7 +180,7 @@ export function subfeatureLabelText(
   return (
     (isCleavageProduct(feature)
       ? productLabelText(feature, config, jexl)
-      : readFeatureName(config, feature, jexl)) ?? getFeatureName(feature)
+      : readSubfeatureName(config, feature, jexl)) ?? getFeatureName(feature)
   )
 }
 

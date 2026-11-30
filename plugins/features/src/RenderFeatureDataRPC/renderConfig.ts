@@ -2,6 +2,8 @@ import { readConfigValue as coreReadConfigValue } from '@jbrowse/core/configurat
 import { IDENTITY_SCALE, identityFieldOf } from '@jbrowse/core/util/colorScale'
 import { DEFAULT_CANONICAL_TRANSCRIPTS } from '@jbrowse/core/util/isoformRank'
 
+import { FEATURE_NAME_FIELD } from './featureNameField.ts'
+
 import type { SubfeatureLabels } from './displayModes.ts'
 import type { Feature } from '@jbrowse/core/util'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
@@ -85,6 +87,9 @@ export type DisplayConfig = {
   // strand facet, which the stamped strand answers without a refetch.
   facetField?: string
   subfeatureLabels: SubfeatureLabels
+  // `labels.subfeatures.field`, flat here; unset or empty reads the name, else
+  // the ID.
+  subfeatureLabelField?: string
   transcriptTypes: string[]
   canonicalTranscriptField: string
   canonicalTranscriptTags: string[]
@@ -115,6 +120,7 @@ export type DisplayConfig = {
 export type GeneGlyphSettings = Pick<
   DisplayConfig,
   | 'subfeatureLabels'
+  | 'subfeatureLabelField'
   | 'transcriptTypes'
   | 'canonicalTranscriptField'
   | 'canonicalTranscriptTags'
@@ -125,6 +131,7 @@ export type GeneGlyphSettings = Pick<
 
 export const GENE_GLYPH_DEFAULTS: GeneGlyphSettings = {
   subfeatureLabels: 'auto',
+  subfeatureLabelField: FEATURE_NAME_FIELD,
   transcriptTypes: [
     'mRNA',
     'transcript',

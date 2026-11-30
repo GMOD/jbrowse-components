@@ -50,7 +50,7 @@ export function collapseIntronsMenuItem(
     subfeature,
     displayedRegionIndex,
   } = info
-  // The track's `labels.name` expression as each isoform was drawn, so the
+  // The track's `labels.subfeatures.field` as each isoform was drawn, so the
   // dropdown and the launched view name what the user sees on the glyph. Only
   // the record's own name is reachable from the fetched feature.
   const transcriptLabels = new Map<string, string>()

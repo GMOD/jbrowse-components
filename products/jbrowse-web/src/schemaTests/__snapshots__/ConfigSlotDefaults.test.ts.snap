@@ -597,6 +597,7 @@ exports[`every registered schema slot default 1`] = `
     "labels.description.show": "boolean = true",
     "labels.name.field": "featureField = "jexl:get(feature,'name') || get(feature,'id')"",
     "labels.name.show": "boolean = true",
+    "labels.subfeatures.field": "featureField = "jexl:get(feature,'name') || get(feature,'id')"",
     "labels.subfeatures.placement": "stringEnum = "auto" of ["auto","below","overlay"]",
     "labels.subfeatures.show": "boolean = true",
     "legend.show": "boolean = true",

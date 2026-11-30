@@ -16,7 +16,7 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
 export interface GeneGlyphRequestHost {
   conf: Pick<
     LinearBasicDisplayConfig,
-    'transcripts' | 'containers' | 'utrs' | 'arrows'
+    'transcripts' | 'containers' | 'utrs' | 'arrows' | 'labels'
   >
   effectiveSubfeatureLabels: SubfeatureLabels
 }
@@ -31,14 +31,15 @@ export function geneGlyphRequestViews(self: GeneGlyphRequestHost) {
     /**
      * #getter
      * The half of the worker's settings that shapes a multi-part glyph,
-     * `utrs.encoding.color.value` raw: a `jexl:` expression there is the
+     * `labels.subfeatures.field` and `utrs.encoding.color.value` raw: a `jexl:` expression there is the
      * worker's to evaluate per feature.
      */
     get geneGlyphSettings(): GeneGlyphSettings {
-      const { transcripts, containers, utrs, arrows } = self.conf
+      const { transcripts, containers, utrs, arrows, labels } = self.conf
       return {
         ...(arrows.show ? {} : { hideArrows: true }),
         subfeatureLabels: self.effectiveSubfeatureLabels,
+        subfeatureLabelField: labels.subfeatures.field,
         transcriptTypes: [...transcripts.types],
         canonicalTranscriptField: transcripts.field,
         canonicalTranscriptTags: [...transcripts.sort],
