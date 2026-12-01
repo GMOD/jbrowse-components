@@ -18,6 +18,6 @@ description: Making `displayMode: 'collapsed'` keep its feature names, which is 
   (`packRef.ts`).
 
 Tried: a greedy one-row pack in the old multi-sample lane kept a name where its
-strip was clear and dropped the rest (ADR-250). The density collapse keeps a
+strip was clear and dropped the rest. The density collapse keeps a
 leader's name for sub-pixel piles (ADR-037). Not to re-propose: names drawn
 anyway, overlapping.

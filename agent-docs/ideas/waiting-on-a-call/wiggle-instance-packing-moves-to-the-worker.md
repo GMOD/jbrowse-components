@@ -27,7 +27,7 @@ What stands in the way, the second being the decision:
 - **`rowIndex` is main-thread-bound.** The ordered source list is derived from
   the fetched data, so a fetch that discovers a source cannot be told its row.
 
-[ADR-016](../../architecture-decision-records/adr-016-bicolorpivot-stays-in-worker.md)'s
-rule prices this move and does not forbid it. MAF went the other way (its GPU
+[ADR-144](../../architecture-decision-records/adr-144-one-color-object-on-the-quantitative-display.md)'s
+worker-or-`gpuProps` rule prices this move and does not forbid it. MAF went the other way (its GPU
 encode is on the main thread, `mafEncodeViews.ts`). Measure the packers alone
 first, then settle retention.

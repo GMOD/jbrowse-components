@@ -19,4 +19,4 @@ clipped), which is not a partition of depth.
   2.0 GB on a 1 Mb pacbio pileup.
 - **Do not bound a lane with `subPixelBinBp`**: a mean needs its whole sample.
 - The mode defaults to following color-by where a mapping exists. The axis and
-  legend change with it. Worker-side per ADR-016.
+  legend change with it. Worker-side per ADR-144.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The scenarios behind agent-docs/ideas/ready/wiggle-instance-records-carry-per-row-constants.md
+# The scenarios behind agent-docs/ideas/ready/wiggle-instance-records-carry-per-row-constants.md,
 # one node process each, sequential so no two contend.
 #   SCRNA=/path/CD4_T.bw FST=/path/fst_scan.bw bash plugins/wiggle/benches/runInstanceBufferScenarios.sh out/
 set -euo pipefail

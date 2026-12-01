@@ -9,8 +9,8 @@ An admin cannot set a `config.json` default for every track of a type, only a
 track's own `displayDefaults`. Waits on whether the need is real. ADR-111 backed
 out a user-editable layer; a static admin tier needs none of that machinery,
 since a share link opens on the same `config.json`. Two lessons bind it:
-at-default and unset are the same bytes (ADR-063), and no read-time cascade in
-`getConf` (ADR-046, ~60% on every read).
+at-default and unset are the same bytes, and no read-time cascade in `getConf`
+(~60% on every read, ADR-111).
 
 **Shape**: `configuration.trackTypeDefaults: { [TrackType]: displayDefaults }`,
 read once at PluginManager construction, keyed by track type (one display serves
