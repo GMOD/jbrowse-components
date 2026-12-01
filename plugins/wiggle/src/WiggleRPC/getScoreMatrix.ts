@@ -134,7 +134,7 @@ export async function getScoreMatrix({
   // The ROW stays f32 deliberately: it is a postMessage transferable, a BigWig's
   // scores are f32 in the file, and no cluster order moved across the two arms
   // at any depth measured. So this buys a correct column mean, not a different
-  // tree. measurements/wiggle-bin-accumulator-width.json.
+  // tree.
   const sums = new Float64Array(width)
   const counts = new Int32Array(width)
   const breakpoint = createAbortBreakpoint(signal)

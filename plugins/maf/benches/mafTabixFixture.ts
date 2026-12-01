@@ -1,5 +1,5 @@
-// The synthetic MAF-tabix BED that reference/MAF_LARGE_BLOCKS.md describes
-// under "Reproducing it", built here rather than left as prose so a bench can
+// The synthetic MAF-tabix BED that reference/MAF_LARGE_BLOCKS.md describes,
+// built here rather than left as prose so a bench can
 // depend on it: 1600 blocks x 26 species x 250 columns, ~4% dashes in the
 // reference, divergence graded 2-20% across the species.
 //

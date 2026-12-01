@@ -133,9 +133,8 @@ case with no rows; over rows both stay provisional.
   refuse and Force load draws both.
 
 Measured against `LinearVariantDisplay` in headed Chrome (WebGL2, dev
-server), medians of 3, ms; reference/MULTI_SAMPLE_VARIANTS.md has the
-table. At gene scale (ClinVar 10 kb, gnomAD 6 kb) navigation and pan long
-tasks match within noise. At an 11 Mb ClinVar window (39k records, which
+server), medians of 3, ms. At gene scale (ClinVar 10 kb, gnomAD 6 kb)
+navigation and pan long tasks match within noise. At an 11 Mb ClinVar window (39k records, which
 `LinearVariantDisplay` refuses at its density gate unless forced) navigation
 is 1.5x the forced feature track, most of it the cell RPC, pan long tasks
 equal.

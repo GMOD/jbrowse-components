@@ -241,7 +241,7 @@ export async function findDisplayById(displayId: string, timeout = 20000) {
  *
  * **Only for a setting whose change REFETCHES.** One that merely repaints —
  * anything in the `renderState` tier, per
- * `reference/LINEAR_ALIGNMENTS_DISPLAY.md`'s invalidation tiers — never moves
+ * `LinearAlignmentsDisplay/CLAUDE.md`'s invalidation tiers — never moves
  * the phase, so this returns immediately with the previous frame still up. Not
  * hypothetical: `BigWigColor` was ported to this and captured the pre-recolor
  * canvas (the default blue, 68% different from the green it had just asked for)

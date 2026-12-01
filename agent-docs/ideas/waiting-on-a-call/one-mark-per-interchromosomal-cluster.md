@@ -5,8 +5,7 @@ description: An N-pair translocation draws N arcs or ticks per side, each stroke
 
 # One mark per interchromosomal cluster
 
-A visual call [reference/ARC_BAND.md](../../reference/ARC_BAND.md) leaves
-open. The band draws on render-core's link and point marks (ADR-170), so the
+A visual call `plugins/alignments/src/features/arcs/CLAUDE.md` leaves open. The band draws on render-core's link and point marks (ADR-170), so the
 costs below are priced against those.
 
 An N-pair translocation draws **N marks per side, each claiming N**. Mate pairs

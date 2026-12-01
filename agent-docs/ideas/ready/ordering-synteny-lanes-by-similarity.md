@@ -153,9 +153,8 @@ O(rows^2 x columns) — about 200x cheaper at 464 rows, and the reason the shipp
 matrix is shaped that way. The approximation is a real one: two haplotypes that
 diverge from the reference at the same bins score identically there whether or
 not they diverge the same WAY. Going pairwise on the MAF is the case that meets
-the compute-shader criterion in
-[CLUSTERING_WORKFLOW](../../reference/CLUSTERING_WORKFLOW.md) §"Which in-browser
-compute is worth doing" — bases x bases,
+the compute-shader criterion, an input no pipeline enumerates and work
+superlinear in what is on screen — bases x bases,
 viewport-defined — and it is the only place in this subject where a kernel is the
 lever rather than a cap.
 

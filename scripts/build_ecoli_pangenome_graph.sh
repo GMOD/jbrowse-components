@@ -404,7 +404,7 @@ done
 # track above it at r = 0.78. The claim it was carried for -- that a window can
 # be fully covered and still branched -- does not survive the data: of the 5,719
 # windows at full depth, 11.8% land in the top decile of degree, which is what
-# chance gives. See agent-docs/reference/PANGENOME_GRAPHS.md.
+# chance gives.
 
 # ── Graph-view assets ────────────────────────────────────────────────────────
 # A pggb GFA carries no coordinates on its segments (the only reference

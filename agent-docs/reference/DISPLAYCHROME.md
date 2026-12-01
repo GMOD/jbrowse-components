@@ -73,8 +73,7 @@ of cursor movement. The chrome exposes `mouseTracker`.
 the error bar must be one `reload()` undoes. `FetchMixin.reload` does the three
 writes every retry owes (clear the error, clear the durable cancel, bump
 `reloadCounter`); each foundation chains it and adds its own invalidation.
-The dev-only check that catches a dead Retry is in
-[DISPLAY_KIT.md](DISPLAY_KIT.md#contract-checks). Three shapes have failed it:
+The dev-only check that catches a dead Retry is `makeRetryContractCheck`. Three shapes have failed it:
 
 - **A gate `reload()` does not clear.** A fetch that declines while data is
   current needs the loaded signature dropped too (`GlobalFetchMixin.reload()`).

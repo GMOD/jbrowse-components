@@ -55,7 +55,7 @@ the legend and the menus.
   the opening heights ([ADR-255](adr-255-one-variant-display.md)), the density
   gate, a reference-cell tier that is a fetch input, the anchored haplotype
   sort, phase sets read through `processFormatFields`, and mixed ploidy
-  ([VARIANTS_DISPLAY.md](../reference/VARIANTS_DISPLAY.md)).
+  (`plugins/variants/src/CLAUDE.md`).
 - **The speed was never the gate.** The mark display reached
   1.06-1.26x<!--m:typed-sources-maf-display.typedVsMaf.range--> of the MAF
   display's time on MAF rows, and the MAF display stayed its own for what it

@@ -7,8 +7,7 @@ description: In read-cloud mode every interchromosomal connection is a full-band
 
 In read-cloud mode `resolveArcs` sends every interchromosomal connection to the
 connector-tick family, displayed partner or not
-([reference/ARC_BAND.md](../../reference/ARC_BAND.md), "Which family an
-interchromosomal connection joins"). The reason is sound: the cloud's Y axis is
+(`plugins/alignments/src/features/arcs/CLAUDE.md`). The reason is sound: the cloud's Y axis is
 |TLEN|, an interchromosomal pair carries TLEN 0, and `computeArcShape` would
 fall back to the endpoint gap, about 1.07e8 for a real chr9/chr22 junction,
 which rescales the whole cloud.

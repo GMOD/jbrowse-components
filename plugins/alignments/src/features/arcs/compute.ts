@@ -84,8 +84,7 @@ function pairJitter01(aBp: number, bBp: number) {
 // (ARC_SHAPE_FLAT_UNPLACED at `yBp` 0): with no second pixel to draw to, its bar
 // runs off screen and its span sets `arcsYDomainBp` for every lane. This is a
 // placement test, not a span threshold: a pair 5 Mb apart with both ends in
-// view belongs on the axis, and one 30 kb apart in a 20 kb window does not
-// (ARC_BAND.md).
+// view belongs on the axis, and one 30 kb apart in a 20 kb window does not.
 function computeArcShape({
   cloud,
   arc,
@@ -362,8 +361,7 @@ function resolveArcs(
       // An arc when both feet are in displayed regions, ticks otherwise, per
       // connection; a tick claims a connection to somewhere unseen. Not in the
       // read cloud: TLEN is 0 across refs, so `computeArcShape` would fall back
-      // to a ~100 Mb endpoint gap and rescale every lane's insert-size axis
-      // (ARC_BAND.md).
+      // to a ~100 Mb endpoint gap and rescale every lane's insert-size axis.
       if (
         !cloud &&
         p1RegionIndex !== undefined &&

@@ -393,18 +393,18 @@ export const colorPairRR = '#5555bb'
  * #color alignments-pair-orientation | Inter-chromosomal | Mate on another chromosome
  * #color alignments-insert-size | Inter-chromosomal | Mate on another chromosome
  */
-// Clear of colorLongInsert's red and colorSupplementary's tan (ALIGNMENTS_COLOR_PARITY.md)
+// Clear of colorLongInsert's red and colorSupplementary's tan
 export const colorInterchrom = '#af4d19'
 /** #color alignments-insert-size | Insert larger than expected | Deletion between the mates */
 export const colorLongInsert = '#ff0000'
 /** #color alignments-insert-size | Insert smaller than expected | Insertion between the mates */
-// Between colorLongInsert's red and colorPairLR's grey (ALIGNMENTS_COLOR_PARITY.md)
+// Between colorLongInsert's red and colorPairLR's grey
 export const colorShortInsert = '#f582c0'
 /**
  * #color alignments-pair-orientation | Mate unmapped | Mate aligned nowhere
  * #color alignments-insert-size | Mate unmapped | Mate aligned nowhere
  */
-// A neutral past the read greys: darkest on white, clear of the ground on dark (ALIGNMENTS_COLOR_PARITY.md)
+// A neutral past the read greys: darkest on white, clear of the ground on dark
 export const colorUnmappedMate = '#000000'
 export const colorUnmappedMateDark = '#4a4a4a'
 export const colorLongreadInv = '#7755bb'
@@ -415,7 +415,7 @@ export const colorSplitReadInversion = '#9b30b0'
 export const colorSplitReadInversionLL = '#94c294'
 export const colorSplitReadInversionRR = '#9999d6'
 export const colorSupplementary = '#f0b878'
-// Past the read grey on white, between it and the deletion box on #121212 (ALIGNMENTS_COLOR_PARITY.md)
+// Past the read grey on white, between it and the deletion box on #121212
 const colorSecondary = '#e1e6ef'
 const colorSecondaryDark = '#7c89a3'
 
@@ -569,19 +569,19 @@ const skip = '#009a8a'
 /**
  * #color alignments-indicators | Split segments overlap | Two segments of one molecule, at least one of them a split or supplementary alignment, both align here — so the breakpoint between them is this span rather than a point
  *
- * A pale yellow lighter than the read, so it never reads as a grey deletion box (ALIGNMENTS_COLOR_PARITY.md)
+ * A pale yellow lighter than the read, so it never reads as a grey deletion box
  */
 const readOverlap = '#f2e66b'
 /**
  * #color alignments-indicators | Mates overlap | The two reads of a pair both align here: the fragment is shorter than two reads, and these bases are read twice from one molecule
  *
- * One step darker than colorPairLR (ALIGNMENTS_COLOR_PARITY.md)
+ * One step darker than colorPairLR
  */
 const readMateOverlap = '#b4b4b4'
 /**
  * #color alignments-pair-orientation | Split read (skips parts aligned outside this view) | A connector joining two parts of a split read whose other parts, between them, align outside the view, so it is no junction of the read; its hover names the skipped parts and states how its two ends relate
  *
- * A neutral past the read greys: dark on white, light on dark (ALIGNMENTS_COLOR_PARITY.md)
+ * A neutral past the read greys: dark on white, light on dark
  */
 const readThroughHidden = '#2e2e2e'
 /** #color theme-colors | Base modification (fwd) | Base modifications on the forward strand */
@@ -691,7 +691,7 @@ const lightAlignmentFill: AlignmentFill = {
 
 // read because the light #d3d3d3 reads as glaring near-white blocks;
 // mateUnmapped because its black is inside the #121212 ground's own noise and
-// paints a hole (ALIGNMENTS_COLOR_PARITY.md)
+// paints a hole
 const darkAlignmentFill: AlignmentFill = {
   ...lightAlignmentFill,
   read: colorPairLRDark,

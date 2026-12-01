@@ -126,7 +126,7 @@ export function arcsToRegionResult(
     arcX1Dirs[i] = arc.p1Dir
     arcX2Dirs[i] = arc.p2Dir
     // Not `isFlatArcShape`: an unplaced bar is drawn at the anchor because its
-    // span has no place on the axis (reference/LINEAR_ALIGNMENTS_DISPLAY.md).
+    // span has no place on the axis.
     if (plotsOnInsertSizeAxis(arc.shapeType) && arc.spanBp > maxFlatArcSpanBp) {
       maxFlatArcSpanBp = arc.spanBp
     }

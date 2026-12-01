@@ -90,8 +90,7 @@ export function gapDeletionJunctions(
 // motif.
 //
 // Worker-side compute. SVG-overlay geometry (`projectJunctionArcs`) lives in
-// `./computeOverlay.ts` (intentionally SVG-only — see
-// reference/LINEAR_ALIGNMENTS_DISPLAY.md).
+// `./computeOverlay.ts`.
 export function computeJunctions(
   gaps: CoverageGap[],
   reference?: JunctionReference,

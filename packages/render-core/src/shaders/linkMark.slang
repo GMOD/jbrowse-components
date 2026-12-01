@@ -67,7 +67,7 @@ public static const float LINK_FOOT_PX = 20.0;
 // How many view widths a pair may span before its ellipse becomes a true
 // circle, which the band clips down to near-vertical legs at each real foot.
 // Not 1, because a circle throws the pair's direction away, and the limit is
-// tessellation: reference/ARC_BAND.md.
+// tessellation.
 public static const float LINK_FAR_SCREEN_WIDTHS = 3.0;
 // A far pair whose scale holds an apex under this share of its half-width
 // keeps it and draws as a flattened dome; above it the pair is a circle. A quarter

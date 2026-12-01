@@ -7,8 +7,7 @@ description: The GPU sample distance matrix goes back to the worker for hclust a
 
 `clusterMatrix` dispatches `gpuDistanceMatrix` for a population panel, reads the
 N×N matrix back to the worker, hands it to hclust and lets it go
-([CLUSTERING_WORKFLOW](../../reference/CLUSTERING_WORKFLOW.md) §"The distance
-build, measured"). Two more pictures come from the same matrix:
+(`packages/tree-sidebar/src/clustering/gpuDistanceMatrix.ts`). Two more pictures come from the same matrix:
 
 - **Local PCA.** A few power iterations give PC1 and an ordering by it. Its
   point is that the answer differs per window, which is what the clustering

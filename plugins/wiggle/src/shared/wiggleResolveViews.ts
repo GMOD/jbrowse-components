@@ -166,7 +166,7 @@ export function wiggleResolveViews(self: WiggleResolveHost) {
      * What every fetch of this display's scores asks its adapter for, on
      * screen and in a static export alike. `y` is a fetch key as written, so
      * picking another stored summary refetches arrays the worker already
-     * shipped; `extent` is not (WIGGLE_DISPLAY.md, "`y`, `mark.extent`"). The
+     * shipped; `extent` is not. The
      * color settings are not among the keys: every mode partitions by sign on
      * the main thread, so moving the pivot re-encodes and refetches nothing.
      */

@@ -8,7 +8,7 @@ summary: "In phased mode an alt cell's hue is its allele's frequency rank at the
 ## Status
 
 Accepted (2026-11-23). Refines the "per-haplotype allele identity" hue of
-`reference/VARIANTS_DISPLAY.md`'s composition rule; leaves
+`cellFill.ts`'s composition rule; leaves
 [ADR-161](adr-161-a-variant-color-preset-is-a-field-and-cells-take-any-record-field.md)'s
 `encoding.color` and
 [ADR-203](adr-203-the-variant-cells-hue-resolves-on-the-main-thread.md)'s

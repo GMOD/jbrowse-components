@@ -50,7 +50,7 @@ draws no feet, and a tandem repeat is a fan).
   under it: this many reads carry exactly this gap. Grouping gaps that disagree
   into one event is deciding what the genome did, which the records keep out of
   JBrowse:
-  - [reference/ARC_BAND.md](../reference/ARC_BAND.md): split junctions are
+  - The read connections band: split junctions are
     never copies, and reads agreeing on one to the base are its evidence.
   - [ADR-140](adr-140-sv-analysis-is-not-ours-to-ship.md): a view shows what a
     file says, and neither a view nor a converter decides what a genome did.
@@ -143,7 +143,7 @@ slices on 2026-11-25.
 | ------ | --- |
 | Summing the two spellings on one key (`junctionGapCounts` beside `junctionCounts`, the plan before the build) | Identical coordinates occurred once in 48 Mb sampled, so the sum would almost never fire, and it needs a split class on a junction no split read made. Two junctions keep each count to one spelling |
 | Read arcs counting gaps (spiked on branch `gapped-reads-join-deletion-arcs`) | A record's gaps are clipped to each fetched region (`extractFeatureArrays`), so the deduped copy loses a gap lying wholly in a later window, and coalesced arcs keep no per-contributor source, so jb2export's `links` would add PTEN's 32 gapped reads to its 6-read split count. The read-connections band is off by default, so the default card would not have changed |
-| A tolerance merge of near-identical gaps, or of one read's neighbouring gaps | At the chr17 RNU2 repeat it would fold about 12 gaps per read and 337 distinct gaps into one event. That forms an event the reads do not spell, which the exact-coordinate line keeps out (ARC_BAND.md, ADR-140) |
+| A tolerance merge of near-identical gaps, or of one read's neighbouring gaps | At the chr17 RNU2 repeat it would fold about 12 gaps per read and 337 distinct gaps into one event. That forms an event the reads do not spell, which the exact-coordinate line keeps out (ADR-140) |
 | A default depth-relative floor | It would hide a low-fraction somatic deletion that only a few percent of reads carry, the evidence a tumour card exists to show. The absolute floor of 2 already holds the default gain to a median of 3.75 arcs per Mb on ONT. A fraction-of-depth rule is no caller (the coverage band's allele colours and indicator triangles already floor on a `fraction` of depth), so this is declined as a default, not as calling. [ADR-296](adr-296-a-split-junction-draws-on-a-share-of-the-depth-at-its-feet.md) sets one for split junctions at 1%, under which an event a few percent of reads carry still draws, and leaves gap deletions without one |
 | Modelling the junction as the `splitForward` split class with an `inRead` flag (the spike) | A boolean beside a class: the six things that derive from the kind (class, source, colour, end ticks, name, legend row) would each check the flag, and any reader missing it would call a gap deletion a split junction |
 | A narrow-arc rule that drops end ticks by pixel width (`placeFeet` in `packages/render-core/src/marks/linkMark.ts`, the spike) | A gap deletion draws no feet by its kind, so the rule had nothing left to fix here, and it would make a split junction's feet (`LINK_FOOT_PX` each) appear and vanish with the zoom in both bands. render-core is untouched |

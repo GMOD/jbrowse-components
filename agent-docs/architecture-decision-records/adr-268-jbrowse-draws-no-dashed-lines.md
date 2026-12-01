@@ -8,8 +8,8 @@ summary: "Every line JBrowse draws by default is solid. A read connector through
 ## Status
 
 Accepted (2026-11-13), by Colin's ruling: "I do not like dashed lines at all
-... jbrowse should not use them." Extends the arc band's rule (ARC_BAND.md:
-"No mark in the band is dashed") to everything JBrowse draws. Amended the same
+... jbrowse should not use them." Extends the arc band's rule
+("No mark in the band is dashed") to everything JBrowse draws. Amended the same
 day: the hidden-segment junction takes a grey of its own, Colin's pick from six
 prototyped treatments.
 

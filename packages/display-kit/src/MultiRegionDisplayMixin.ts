@@ -221,8 +221,7 @@ export default function MultiRegionDisplayMixin() {
          * the scrim (`displayPhase`) read it. Only an inevitable change belongs
          * here, since a true that never clears hangs the export; and never
          * restate the stamp-versus-`zoomFetchArgs` compare, which `isCacheValid`
-         * already makes. Cases and rules: DISPLAY_KIT.md, "`dataSuperseded`
-         * covers what `fetchInputs` cannot state".
+         * already makes. Cases and rules: this package's CLAUDE.md.
          */
         get dataSuperseded(): boolean {
           return false
@@ -272,7 +271,7 @@ export default function MultiRegionDisplayMixin() {
          * ReadonlyMap<number, MyResult> }`). The Map keeps its identity between
          * store changes only while something observes it; the render
          * lifecycle's upload autorun does for every display that draws
-         * (DISPLAY_KIT.md, "A hit test's index needs an observer").
+         * (this package's CLAUDE.md).
          */
         get regionPayloads(): ReadonlyMap<number, unknown> {
           return new Map(
@@ -310,7 +309,7 @@ export default function MultiRegionDisplayMixin() {
         },
       }))
       // Own blocks, after everything they read, so siblings come off `self`:
-      // a super-captured view is called bare (DISPLAY_KIT.md).
+      // a super-captured view is called bare.
       .views(self => ({
         /**
          * #getter

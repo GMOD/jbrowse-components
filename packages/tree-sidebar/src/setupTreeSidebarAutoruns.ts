@@ -7,7 +7,7 @@ import { setupTreeDrawingAutorun } from './tree/treeDrawingAutorun.ts'
  * `afterAttach`, in one call: the tree drawing, the declarative `sortRowsBy`
  * sort, and the declarative `runClustering` run. They install synchronously
  * because the heavy half is code-split inside the callbacks, and this barrel
- * must not be `import()`ed (agent-docs/reference/TREE_SIDEBAR.md).
+ * must not be `import()`ed (this package's CLAUDE.md).
  *
  * What stays per display is exactly what the two callbacks say: which value a
  * row carries at a column (`sortRows`), and what a clustering run *is*

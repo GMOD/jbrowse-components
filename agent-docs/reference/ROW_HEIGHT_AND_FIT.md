@@ -55,8 +55,7 @@ they were handed, so the duck types stay though the mixin declares the getter.
 - `alignments/LinearAlignmentsDisplay` with the pileup hidden is always-fit in
   every `heightMode`: each lane takes `floor(height / lanes)` px, its strips
   keep their stated heights and the coverage takes the rest, so it never
-  scrolls
-  ([LINEAR_ALIGNMENTS_DISPLAY](LINEAR_ALIGNMENTS_DISPLAY.md), "Two stacks").
+  scrolls.
 - `RowsPanel` gives `shift`+wheel row resizing only to a model with
   `setRowHeight`; over MAF the wheel stays the view's.
 - `marks/LinearMultiRowFeatureDisplay` is a mark display subtype and takes the

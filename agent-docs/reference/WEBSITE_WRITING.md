@@ -227,7 +227,6 @@ no em-dashes.
 ### Before adding a locus
 
 Read [DEMO_DATASETS.md](DEMO_DATASETS.md),
-[PANGENOME_GRAPHS.md](PANGENOME_GRAPHS.md),
 `ideas/collections/tutorial-ideas-audit.md` and
 `ideas/waiting-on-someone-else/figures-blocked-on-data.md`, which also lists the
 removed pages that should not come back as written. `methylation.md`'s SNRPN

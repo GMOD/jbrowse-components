@@ -1,7 +1,6 @@
 # RenderAlignmentDataRPC
 
-What runs in the worker and what on the main thread, and the invalidation tiers:
-`agent-docs/reference/LINEAR_ALIGNMENTS_DISPLAY.md`.
+The invalidation tiers: `LinearAlignmentsDisplay/CLAUDE.md`.
 
 ## Group-by
 

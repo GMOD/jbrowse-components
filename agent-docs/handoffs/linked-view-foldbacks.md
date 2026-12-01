@@ -48,7 +48,7 @@ Each ADR holds the rule, its costs and what was declined.
   blue its connector paints** (ADR-294); the key lists each tint under its
   pair color.
 - **In the per-read arcs band thin arcs paint over thick ones**
-  (`arcPaintOrder`, `reference/ARC_BAND.md`), and **only a split join draws
+  (`arcPaintOrder`), and **only a split join draws
   breakend feet** (ADR-286, amended).
 - **A split junction draws on 1% of the depth at its feet** (ADR-296,
   `junction.splitFraction`), which clears the chimera arcs of a deep RNA-seq

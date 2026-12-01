@@ -99,7 +99,7 @@ export interface ModTooltipEntry {
 // main thread, and each tier is a separate type so the worker cannot ship a
 // placeholder for a field it has no answer for. `PileupDataResult` at the bottom
 // of this file is the fully-tiered value; the tiers themselves are the display's
-// invalidation tiers 1/2/3 (agent-docs/reference/LINEAR_ALIGNMENTS_DISPLAY.md).
+// invalidation tiers 1/2/3 (LinearAlignmentsDisplay/CLAUDE.md).
 //
 // The per-feature draw/pack functions depend only on their narrow
 // `features/X/types.ts` contract (which the tiered whole structurally satisfies),

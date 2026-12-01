@@ -43,7 +43,7 @@ const INV_LAUNCH = portalLaunchSession('flna', 'haplotypes')
 
 // C4. FMMM lays a near-path graph out as one thread, so a wider cut only
 // shrinks every bubble; the force figures pass `maxRegionBp` a little over
-// their window (agent-docs/reference/PANGENOME_GRAPHS.md).
+// their window.
 const C4_WINDOW = 'chr6:31,980,000-32,050,000'
 
 // Starts left of LPA (160,531,482): a window inside one gene draws its label

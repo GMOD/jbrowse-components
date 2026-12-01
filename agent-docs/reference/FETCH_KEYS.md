@@ -83,7 +83,7 @@ bins, columns or amino acids. `displayPhase` does not read `dataCurrent`
 thunk): folding staleness into the phase raises the scrim into every zoom, which was
 declined. The term cannot latch, because `planRegionFetch` refetches a block on
 `!(isBlockCovered && isCacheValid)`. The live-versus-settled half it cannot see is
-[`dataSuperseded`](DISPLAY_KIT.md#datasuperseded-covers-what-fetchinputs-cannot-state).
+`dataSuperseded` (`packages/display-kit/CLAUDE.md`).
 
 ## `gpuProps()` and derived region maps — re-upload without refetch
 
@@ -137,7 +137,7 @@ it puts the order back in through the cache key, which compares arrays in order.
 `runFetchOnce` (`@jbrowse/core/util/installFetch`) is that sequence; `installFetch` adds
 the autorun over it: the abort rotation, the leading edge, the unconditional
 `reloadCounter` read, the durable cancel gate, and the dev-only contract checks
-([DISPLAY_KIT.md](DISPLAY_KIT.md#contract-checks)).
+(`packages/display-kit/CLAUDE.md`).
 
 Map: `FetchMixin.runFetch` holds `runFetchOnce` for the per-region family (it needs the
 MST flow); keyed families lend `FetchMixin`'s rotation through the `rotation` option;

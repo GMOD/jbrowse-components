@@ -172,4 +172,4 @@ where they were and add a registry on top. ADR-096 is that contract for the two
 rules a fold can carry; this doc keeps teaching the rest.
 
 Subsystem depth stays where it is:
-[reference/ARC_BAND.md](../reference/ARC_BAND.md) for the alignments bands.
+`plugins/alignments/src/features/arcs/CLAUDE.md` for the alignments bands.

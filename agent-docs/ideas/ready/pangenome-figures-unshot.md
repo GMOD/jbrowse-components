@@ -7,9 +7,8 @@ description: SMN1/SMN2, drawn orientation, the 240 kb GRCh38 lacks, allele frequ
 
 Moved to ready/ on 2026-09-27: nothing below waits on anyone outside the repo.
 
-In the order worth shooting them. Every file, locus and measured cost is in
-[reference/PANGENOME_GRAPHS.md](../../reference/PANGENOME_GRAPHS.md) — the bubble scan,
-the release-2 files, and why CHM13 is the only donor worth loading.
+In the order worth shooting them. The files are in
+[reference/HPRC_RELEASE2.md](../../reference/HPRC_RELEASE2.md).
 
 - **Shoot 5q13 (SMN1/SMN2), not another MHC window.** Three overlapping
   mega-bubbles at 27–72 segments each plus an inversion, in a region RefSeq itself
@@ -57,3 +56,28 @@ the release-2 files, and why CHM13 is the only donor worth loading.
   `pangenome/hprc_out_to_haplotype` tour as the worked example.
 - **jb2hubs' "The reference lane draws these genes too, but unnamed"**
   (`pangenomeLinks.ts`) is stale since ADR-180 named them.
+
+## Loci that show what only a graph can
+
+Each HPRC v2.1 locus is a shape with a linear consequence a reference display
+cannot draw. Copy number (C4, amylase) is weak here: extra copies are private
+sequence.
+
+- **HLA-DR**: parallel routes, DRB3 on 90, DRB4 on 66 and DRB5 on 39 walks. 59k
+  nodes, past the graph view's 20,000 default.
+- **GSTT1**: a 54 kb side branch on 111 of 233 walks, none of it on GRCh38's
+  chr22. 8k nodes.
+- **KIR**: the B-haplotype genes sit almost wholly on non-GRCh38 nodes.
+- **FLNA/EMD**: 92 of 171 walks traverse the block reversed. 2.7k nodes.
+
+## Graph readings to keep out of a figure
+
+- An rGFA's `SR` is build order: it names who contributed a segment first, never
+  who carries it. Carriage comes from `gfa-to-tabix paths` or a path GFA's
+  `SM:Z:` tag, per haplotype. A row per allele off the links was declined.
+- A `GRCh38`-only link index returns the same rows only at `subgraphContext: 0`.
+  At the default of 1 hop it silently degrades to stubs ending in mid-air.
+- Threshold an allele on its content, never its reference span: a pure insertion
+  replaces no reference, so `end - start` drops the 100 kb ones.
+- A whole-cohort cut takes 5 to 56 s, and at amylase 296 of 463 haplotypes come
+  in pieces. One unwalkable haplotype in a chosen set drops the cut to fragments.

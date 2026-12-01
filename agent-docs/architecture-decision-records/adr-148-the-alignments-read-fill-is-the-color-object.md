@@ -91,8 +91,7 @@ and the layout arrays alone.
 **`insertSize`'s `domain` pins the two cut points**, replacing the region's
 sampled band where the fetched data enters the model (`buildRawDataByGroup`).
 The read fills, the arcs and the hover each take the band off the region's data,
-so one replacement keeps the three on one threshold
-([ALIGNMENTS_COLOR_PARITY.md](../reference/ALIGNMENTS_COLOR_PARITY.md)). A pin
+so one replacement keeps the three on one threshold. A pin
 costs a relayout when it changes, which a config-time declaration can afford.
 
 **`value` is the plain read fill**, written over the palette's neutral entry, so

@@ -9,9 +9,8 @@ Each output pixel asks whether the k-mer at x matches the k-mer at y, over the
 sequence on screen: one window against itself, or the two sides of a synteny
 view against each other.
 
-It passes both tests in
-[CLUSTERING_WORKFLOW](../../reference/CLUSTERING_WORKFLOW.md) §"Which in-browser
-compute is worth doing": the input is whatever 50 kb x 50 kb pair the user zooms
+It passes both tests for computing in the browser, an input no pipeline
+enumerates and work superlinear in what is on screen: the input is whatever 50 kb x 50 kb pair the user zooms
 to, which no offline alignment anticipates, and the work is quadratic in a small
 input whose output is an image the GPU already holds. A sequence fetch per
 window is the only data it needs.

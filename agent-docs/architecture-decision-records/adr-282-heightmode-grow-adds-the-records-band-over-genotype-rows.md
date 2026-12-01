@@ -142,7 +142,6 @@ Until that decision lands, a grown figure shows more, not everything.
 - ROW_HEIGHT_AND_FIT.md: the derived-track, pinned-item cell gains "multi-row
   `grow`: the bands above the rows derive the track; `heightMode` never sizes
   the rows". Derived/derived stays "none". The "no `grow`" bullet goes.
-  VARIANTS_DISPLAY.md's "`growMaxHeight` is Infinity over rows" goes.
 - On screen a drag leaves grow, and no menu item re-enters it over rows: the
   sizing items show only when the records are the display
   (`variantDisplayMenuItems.ts`). Grow over rows is a config and jb2export

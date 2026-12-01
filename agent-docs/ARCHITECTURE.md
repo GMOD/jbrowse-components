@@ -230,7 +230,7 @@ shaders are [reference/GPU_RENDERING.md](reference/GPU_RENDERING.md).
 | Changing what a track draws, or a color, facet, rows or filter setting | [GRAMMAR_STAGES.md](reference/GRAMMAR_STAGES.md), then [GRAMMAR_OF_GRAPHICS.md](reference/GRAMMAR_OF_GRAPHICS.md) |
 | Adding a channel, scale, shape or transform step | [MARK_ENCODING.md](reference/MARK_ENCODING.md) |
 | Respelling or reviewing a config key | [CONFIG_SPELLINGS.md](reference/CONFIG_SPELLINGS.md), [CONFIG_PATTERN.md](reference/CONFIG_PATTERN.md) |
-| Writing or changing a display | [DISPLAY_PIPELINE.md](reference/DISPLAY_PIPELINE.md), [DISPLAY_HOOKS.md](reference/DISPLAY_HOOKS.md), [DISPLAY_KIT.md](reference/DISPLAY_KIT.md) |
+| Writing or changing a display | [DISPLAY_PIPELINE.md](reference/DISPLAY_PIPELINE.md), [DISPLAY_HOOKS.md](reference/DISPLAY_HOOKS.md), `packages/display-kit/CLAUDE.md` |
 | A fetch that loops, refetches or never wakes | [FETCH_KEYS.md](reference/FETCH_KEYS.md) |
 | A shader, a backend or context loss | [GPU_RENDERING.md](reference/GPU_RENDERING.md) |
 | Opening a view from a spec or URL | [VIEW_INIT.md](reference/VIEW_INIT.md), [SESSION_SPEC_FORMAT.md](reference/SESSION_SPEC_FORMAT.md) |

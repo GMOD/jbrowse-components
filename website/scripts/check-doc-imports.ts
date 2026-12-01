@@ -547,8 +547,7 @@ const DOC_ABSENT_ON_PURPOSE = new Set([
   // for splitting the family in two did not survive. `GlobalFetchMixin` is the
   // whole family now, so the name must stay unwritten.
   'GlobalDataDisplayMixin',
-  // `agent-docs/reference/TREE_SIDEBAR.md` §"`Row` is the row vocabulary": the
-  // computed MAF bridged its own `color` field with, named because that bridge
+  // the computed MAF bridged its own `color` field with, named because that bridge
   // is why three adapter schemas advertised a slot reaching no renderer.
   'labelSources',
   // `agent-docs/reference/SYNTENY_FOLLOW.md` §"Touching a
@@ -561,11 +560,10 @@ const DOC_ABSENT_ON_PURPOSE = new Set([
   // prune": the HAL method the per-key release replaced, named to say why the
   // prune shape cannot come back on a shared canvas.
   'pruneRegions',
-  // `agent-docs/reference/TREE_SIDEBAR.md` §"`Row` is the row vocabulary": the
-  // misspelling one display shipped for `showRowLabels`, named to say why the
+  // the misspelling one display shipped for `showRowLabels`, named to say why the
   // mixin now declares the accessors — the name must stay unwritten.
   'showSidebarLabels',
-  // agent-docs/reference/TREE_SIDEBAR.md: the `ReactNode` prop this dialog's
+  // the `ReactNode` prop the row arrangement dialog's
   // color and row-edit controls replaced, named to say a node cannot be held
   // for a Submit — the same argument DISPLAYCHROME.md makes for
   // DisplayMessageComponent.
