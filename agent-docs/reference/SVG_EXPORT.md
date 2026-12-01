@@ -9,8 +9,7 @@ kind: spec
 SVG export and on-screen rendering share the same pure Canvas2D draw functions.
 **The GPU shader path is an accelerator; the Canvas2D draw function is the
 source of truth, and SVG export runs it.** See
-[GPU_BACKENDS.md](GPU_BACKENDS.md#keeping-the-two-backends-in-parity). The
-summary is [DISPLAY_PIPELINE.md](DISPLAY_PIPELINE.md#svg-export).
+[GPU_RENDERING.md](GPU_RENDERING.md#keeping-the-two-backends-in-parity).
 
 ## The renderSvg.tsx shape (every LGV display)
 
@@ -28,21 +27,13 @@ minimized track, and `notifySkippedSvgTracks` names it. It is one call,
 - Render empty naturally. Never gate a body on data size: it wrongly drops a
   legitimate empty render.
 - A body draws no key. The exporting view sets each display's `SvgLegend` in a
-  gutter right of the plot, which `renderViewTracks` sizes from the keys that
-  exist, so a figure with no key has no empty strip. A view's own key (the
-  synteny view's, the breakpoint split view's connection key) goes in the same
-  gutter beside the first row, and the view's page subject (`legendWidth`)
-  carries its width into a page export's chrome. The circular view's key sits
-  in a gutter right of its square circle. `settledPageLayout` measures each
-  key at the height it is drawn, and solves the page again once the tracks
-  have reloaded at the plot width, laying out once more where the chrome
-  moved: the root scales whatever document results to the page width, so a
+  gutter right of the plot, a view's own key beside the first row, and
+  `settledPageLayout` solves the page again once the tracks have reloaded at the
+  plot width: the root scales whatever document results to the page width, so a
   wrong chrome rescales every text size.
 
 **A track exports at its box height**, empty band included: the figure is what
-the screen shows, and a reader who wants it tight sets the height. A synteny
-row draws no scalebar, since its ruler already scales a whole chromosome; a
-breakpoint split row is a kilobase window and draws one.
+the screen shows, and a reader who wants it tight sets the height.
 
 **The export canvas width is `view.width`**, not `renderState.canvasWidth`
 (`view.trackWidthPx`, 2px narrower); reusing the on-screen width clips the last
@@ -58,33 +49,18 @@ export dialog picks a theme the session need not be showing. A model input built
 from the theme gets a twin taking the palette (`colorPaletteIn`,
 `rowsEncodePropsIn`), and the body calls that; patching a palette into the
 getter's output re-copies model logic into the export. Several inputs off one
-palette share one twin: the alignments display's `themedIn(theme)` returns its
-palette, read-connection and junction feeds and the sections joining them, each
-member memoized on its own; `themed` returns the same for the session theme.
-
-The exported key draws `legendSpecIn(palette)`, so a display whose key takes
-colors from the theme overrides `LegendMixin`'s `colorScalesIn` (alignments,
-MAF); the default is `colorScales`. A ring's exports run `plotOnly`, so the
-circular view's own key (`CircularView.legendSpecIn`) reads each ring's
-`legendSpecIn` instead. A ring settled too large has no strip to warp, so it
-leaves with its band, axis and key row and `notifySkippedSvgTracks` names it:
-the export lays out only the rings it draws and starts the chords inside them
-(`ExportChordRadiusContext`), where the screen keeps the band for its status
-line. Where the screen scaled its rings to fit, closing a band widens the rest
-past the strips they were laid out at. jb2export prints these "Not included in
-the SVG" notices on stderr. A ring whose on-screen paint failed still exports
-through its Canvas2D path.
+palette share one twin (the alignments display's `themedIn`). The exported key
+draws `legendSpecIn(palette)`, so a display whose key takes colors from the theme
+overrides `LegendMixin`'s `colorScalesIn`; the default is `colorScales`.
 
 **Text inherits the export's font.** The dialog puts `font-family` on the root,
 so a `<text>` that writes the theme's family overrides it; measure in
 `opts.fontFamily` and leave the attribute off. Text stays vector under
 `rasterizeLayers`: a body paints its labels and letters in a `PaintLayer` of
-their own without `opts`, over the layer that gets them (the feature labels,
-the variant records band's labels, the pileup's mismatch letters and indel
-counts, the reference sequence's letters). A view whose layout is sized off
-its text lays out in that family for the export's length: the dotplot sets
-`axisFontFamily` so its axis borders, and the plot inside them, follow it. A
-label that would cross its axis's far edge is dropped, not clipped.
+their own without `opts`, over the layer that gets them. A view whose layout is
+sized off its text lays out in that family for the export's length (the
+dotplot's `axisFontFamily`). A label that would cross its axis's far edge is
+dropped, not clipped.
 
 **A live figure (`useViewSvgFigure`) freezes against one snapshot.** An export
 draws plain components that read the model once, never an on-screen observer:
@@ -98,16 +74,9 @@ since choosing a row is how a reader asks for a figure of one variant. A body th
 a painter zeroes them (`hoveredFeatureId`, `clickedFeatureId` in the synteny and
 multi-way exports), and the chord export draws every shape resting.
 
-**A figure says what its box leaves out.** A pileup deeper than its track ends
-on its last whole row over a caption line counting the rows above and below
-and saying whether the layout's ceiling left reads unstacked
-(`svgPileupCut`, `exportPileupCut.ts`); a track too short for a whole row over
-that line exports uncut, and the breakpoint split view ends its read curves at
-the cut (`overlayLevel`). A row display showing fewer rows than it has appends
-"· showing N of M rows" to its exported label (`svgTrackLabelNote`), standing
-in for the chip the export drops with the controls. Hi-C and LD keys are off
-on screen and on in an export until `legend.show` is set
-(`FigureLegend`, `showLegendInExport`).
+**A figure says what its box leaves out**: a cut pileup carries a caption line
+(`svgPileupCut`), a row display showing fewer rows than it has a
+`svgTrackLabelNote`, and a dropped track is named by `notifySkippedSvgTracks`.
 
 ## The `svgReady` gate
 
@@ -129,15 +98,8 @@ mid-launch while tracks still attach. Every view's `error` must therefore be
 **resolved** (assembly and sub-view errors folded in), not the raw
 `volatileError`. A view whose `hasSomethingToShow` is false, its import form,
 fails there at once: the synteny and dotplot views are never `initialized` on
-theirs.
-
-A fetch the view owns rather than a display (the breakpoint split view's
-variant-call overlay) gets its own readiness getter, `computeSvgReady` over its
-error and the key it last committed (`overlaySvgReady`), and `renderToSvg`
-awaits it through `awaitSvgReady` after the rows render, so a failed overlay
-fetch fails the export the way a failed track does. Its page subject hands the
-same wait to the page solve as `settled`, since the key lists calls only once
-the overlay has committed.
+theirs. A fetch the view owns rather than a display gets its own readiness getter
+(`overlaySvgReady`), awaited through `awaitSvgReady` after the rows render.
 
 ### Every resting state that never fetches must be terminal
 

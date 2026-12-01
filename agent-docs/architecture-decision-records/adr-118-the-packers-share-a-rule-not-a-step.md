@@ -121,8 +121,8 @@ side at 3.11x, met from the other direction.
   why the other three are not worth lifting.
 - The grammar's claim at the transform stage is what it was — a config can
   declare a density, a coverage or a pileup over any feature adapter — and not
-  a claim about the format-typed displays' layout. SESSION_SPEC_FORMAT.md
-  §"The assessment" inferred that a rewrite as marks plus transforms "would
+  a claim about the format-typed displays' layout. An earlier
+  assessment inferred that a rewrite as marks plus transforms "would
   move that layout into named `pileup`, `coverage` and `flattenCigar`
   transforms". It would move the *rule*; the audit above is the list of what
   would be left behind.

@@ -53,11 +53,8 @@ before calling a capture a GPU check.
 (a quad ~5e8 px long) drew as a ~10 px stub under SwiftShader both before and
 after a precision fix, while headless Chrome on the real GPU
 (`--use-gl=angle --use-angle=gl-egl --ignore-gpu-blocklist`) drew the whole
-line, within 0.05 px of Canvas2D. That is the rasterizer, not float32: judge a
-shader precision fix on the real GPU against Canvas2D at the same view, and
-answer the arithmetic question with the compiled shader
-([SHADER_JS_CODEGEN.md](SHADER_JS_CODEGEN.md) §"Probing one function in real
-float32").
+line. That is the rasterizer, not float32: judge a shader precision fix on the
+real GPU against Canvas2D at the same view.
 
 **On ada's RTX A6000, headless Chrome through ANGLE's gl-egl drops whole draws
 at random** (35 of 50 loads of the two-line `marks_line` track). Take a line or
@@ -71,12 +68,9 @@ wiggle picture there from SwiftShader, or require several loads to agree.
   (`browser-tests/helpers.ts`) sets `renderer=` on every run from
   `snapshotConfig.backend`.
 - **The figure corpus.** `pinRenderer` in `website/scripts/screenshot-ready.ts`
-  is the one place to move it between backends. Pinning in `sessionSpec` instead
-  forces WebGL on the website's gallery links, since `gen-live-links.ts` reads
-  the same builder. The mode table in `screenshot-modes.ts` sends an embedded
-  spec to its harness (pinned through `setGpuOverride`) and a url spec to
-  `renderUrlSpecToTemp`, whose `captureStage` re-enters `captureUrl` per stage;
-  enumerate both paths before touching the pin.
+  is the one place to move it between backends, with an embedded spec pinned
+  through `setGpuOverride`. Pinning in `sessionSpec` instead forces WebGL on the
+  website's gallery links, since `gen-live-links.ts` reads the same builder.
 
 ### Fixes measured and eliminated
 

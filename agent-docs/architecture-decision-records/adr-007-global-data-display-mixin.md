@@ -66,4 +66,4 @@ lifecycle is five unused volatiles and two autoruns that are never installed
 cost was a foundation row naming a mixin two displays composed, and a display's
 choice of foundation deciding which of those three getters it could express. Arc
 narrows the one genuinely backend-shaped getter itself, through
-`foundationDisplayStatusPhase`. See ARCHITECTURE.md §"Display stacks".
+`foundationDisplayStatusPhase`. See DISPLAY_PIPELINE.md §"Display stacks".

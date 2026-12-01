@@ -15,8 +15,8 @@ Composition and fetch rules a display must not break:
 - A `reload()` that neither bumps `reloadCounter` nor chains to `superReload()`
   turns the retry check off silently. A secondary fetch passes no `contract`,
   and `awaitingPrerequisite` must be narrower than the gate it explains.
-- The contract checks read everything `untracked`: they are stripped in
-  production, so a tracked read is a fetch that re-fires only in development.
+- The contract checks read everything `untracked`: they run inside the fetch
+  autorun, so a tracked read is one more thing that re-fires the fetch.
 - `visibleRegions` is a fresh array every frame, so an observer reading it
   re-renders per frame. Publish the number off the host, clamped so it repeats
   (`contentRightEdgePx`).

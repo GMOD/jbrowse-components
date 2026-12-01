@@ -1,25 +1,18 @@
 ---
 name: gpu-shaders
-description: How are GPU shaders kept correct — generated modules, WGSL-only validation, hi-DPI scaling, antialiasing ramp widths, the xyplot bar-top measurement, what the coverage band cannot antialias, and how to score a pass's pixels on a real GPU?
+description: How are GPU shaders kept correct — generated modules, WGSL-only validation, hi-DPI scaling, antialiasing ramp widths, what the coverage band cannot antialias, and how to score a pass's pixels on a real GPU?
 kind: spec
 ---
 
 # GPU shaders and antialiasing
 
-How `.slang` sources become both backends' shaders and how their antialiasing is
-kept honest. [GPU_RENDERING.md](GPU_RENDERING.md) is the hub.
-
 ## Shaders (Slang codegen)
 
-`packages/shader-tools/src/build-shaders.ts` compiles each `.slang` to WGSL and
-GLSL ES 3.00 (its header documents the flags). slangc has no GLSL ES target, so
-`vulkanGlslToWebgl2.ts` adapts its desktop GLSL down; SPIRV-Cross was declined in
+`packages/shader-tools/src/build-shaders.ts` compiles each `.slang` (its header
+documents the flags); SPIRV-Cross was declined in
 [ADR-061](../architecture-decision-records/adr-061-webgl2-glsl-comes-from-the-regex-adapter.md).
 Authoring conventions: [ADR-005](../architecture-decision-records/adr-005-shader-codegen-slang.md).
-
-Edit the `.slang` and run `pnpm gen:shaders`, never the `*.generated.ts`. Every
-artifact carries an `// inputs:` stamp over the `.slang` and its imports with
-comments and whitespace removed, so a comment edit regenerates nothing.
+Edit the `.slang` and run `pnpm gen:shaders`, never the `*.generated.ts`.
 `gen:shaders --check` (run by `pnpm verify`) names every stale shader without
 slangc, including one whose compile failed and left the old artifacts in place.
 
@@ -32,12 +25,8 @@ not compile. A package that cannot import the plugin owning the `.slang`
 ### WGSL validates what GLSL waves through
 
 A shader can compile for WebGL2 and fail `createShaderModule` on WebGPU.
-`gen:shaders` runs Tint, the validator inside Chrome, through Dawn's node binding
-(the `webgpu` devDependency, on Dawn's null backend, so no GPU is needed). naga
-accepts both violations below where Tint refuses the first.
-`packages/render-core/src/hal/webgpuHalDawn.test.ts` then builds, binds and draws
-every pass through `WebGPUHal` on Dawn, holding the vertex layout, blend state
-and bind group layout to the validation a browser applies.
+`gen:shaders` runs Tint, the validator inside Chrome; naga accepts both
+violations below where Tint refuses the first.
 
 - **Derivatives (`ddx`/`ddy`/`fwidth`) must sit in uniform control flow.**
   Branching on a varying and taking a derivative inside the branch fails. Pick
@@ -55,24 +44,14 @@ ideal scene. It answers whether a
 pass draws at one sample without a visual trade, the question
 `//! coverage: analytic` turns on. The header of `run.ts` lists the flags.
 
-- **How it draws:** on Dawn, through the HAL's own `pipelineRecipe`, so layout,
-  blend and topology are production's. A fixture drawn with others (`under`,
-  `over`) or under a blend of its own goes through `WebGPUHal` itself, which is
-  what a `union` pass's layer and composite need; the HAL's TypeScript is why
-  the run takes `--experimental-transform-types`.
-- **The reference:** each fixture in `scripts/gpu-pixels/fixtures/` states its
-  scene as shapes composited in draw order, supersampled 8×8 per device pixel.
-  Judge one sample against it, not against the 4-sample render: a pass that
-  ramps its own edges still differs under MSAA.
+- **Judge one sample against the fixture's supersampled reference**, not against
+  the 4-sample render: a pass that ramps its own edges still differs under MSAA.
 - **A fixture's `budget`** makes the run exit 1 when its one-sample render
-  regresses. The Shaders job in `push.yml` runs `--adapter=llvmpipe` (Mesa
-  software Vulkan) on every push, so a fixture without a `budget` is a
-  measurement and one with a budget is a gate.
-- **`--base=<ref>`** scores the pass's WGSL at a git ref beside today's, read
-  through today's buffers, and warns when the interface moved since.
+  regresses, and the Shaders job in `push.yml` runs it on every push, so a
+  fixture without a `budget` is a measurement and one with a budget is a gate.
 - **`--supersample=32`** for a pass that measures its own coverage: the default
   8x8 reference rounds a straight edge as 4x MSAA does, which reads such a pass
-  up to ~5 points worse than it is.
+  worse than it is.
 
 ## Canvas scaling & hi-DPI
 

@@ -3,8 +3,7 @@
  *
  * COORDINATE SYSTEM: all position arrays are absolute genomic uint32.
  * Every GPU shader consumes absolute uint32 positions and converts to
- * clip space via hp-math. See agent-docs/ARCHITECTURE.md "Coordinate
- * convention" and "BP precision" for details.
+ * clip space via hp-math. See agent-docs/reference/BP_PRECISION.md.
  */
 
 import type { InsertSizeBand } from '../shared/insertSizeStats.ts'

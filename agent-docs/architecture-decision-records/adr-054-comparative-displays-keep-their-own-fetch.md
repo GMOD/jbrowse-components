@@ -26,7 +26,7 @@ no `reload()`. The proposal was a `SignatureFetchMixin` = `FetchMixin` +
 `loadedFetchKey` volatile + overridable `currentFetchKey` + `dataCurrent`, with
 `installComparativeFetchAutorun` folded onto it the way
 `installGlobalFetchAutorun` sits on `GlobalFetchMixin`. The stated payoff was
-that the display-stacks table in [ARCHITECTURE.md](../ARCHITECTURE.md#display-stacks)
+that the display-stacks table in [DISPLAY_PIPELINE.md](../reference/DISPLAY_PIPELINE.md#display-stacks)
 would become three rows that all compose `FetchMixin`, instead of two rows and a
 footnote.
 

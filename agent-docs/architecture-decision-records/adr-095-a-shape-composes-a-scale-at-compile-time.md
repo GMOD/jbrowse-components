@@ -138,9 +138,7 @@ read as one:
    format-typed where the grammars are mark-typed — a track is a file format,
    and the reader never picks a mark, so "any channel on any mark" has nothing
    to attach to.
-   [reference/SESSION_SPEC_FORMAT.md](../reference/SESSION_SPEC_FORMAT.md)
-   §"The assessment" is the argument, with GenomeSpy's own 532-line BAM example
-   as the cost of the alternative.
+   GenomeSpy's own 532-line BAM example is the cost of the alternative.
 2. **Display/settings level: refused, on measurement.** ADR-091's declaration
    table across four display models eliminated zero getters — the cost sits in
    layout, tiering, fetch shape and per-display meaning, not in channels.

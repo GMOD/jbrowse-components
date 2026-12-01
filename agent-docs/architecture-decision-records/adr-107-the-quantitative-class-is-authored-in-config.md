@@ -99,8 +99,6 @@ and per-display meaning). Each rung is a real consumer of the one below.
   place, Manhattan hands it the coloring mode's color and glyph readers and
   reads LD's r² over `featureIndex` afterwards, and the example is the bare
   `{ y: scoreColumn }` call with the display owning the domain.
-  `reference/MARK_ENCODING.md` §"A reader in a channel's place" has the
-  measurement.
 - `QuantitativeTrack` does not get the mark display: BigWig summary features
   are wiggle's job, and a `bar` over them would draw the bins twice.
 - A ramp table is per region without a `domain`, and a config that wants one

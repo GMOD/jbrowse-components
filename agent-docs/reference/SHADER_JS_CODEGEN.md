@@ -6,9 +6,6 @@ kind: spec
 
 # Slang shaders: the JS codegen, the shape library, uniform arrays
 
-The JS codegen lifts a shader's scalar decision functions into the Canvas2D twin;
-the shape library is the set of shared render-core modules the shaders import; and
-uniform arrays have one declaration rule that slangc enforces only by crashing.
 What the tree currently exports, declines and refuses is
 [SHADER_LIFT_INVENTORY.md](SHADER_LIFT_INVENTORY.md); the scope rule is
 [ADR-051](../architecture-decision-records/adr-051-shader-js-codegen-is-scalar-only.md).
@@ -36,7 +33,7 @@ compiles and puts tens of KB in the always-loaded chunk
   polymorphic, that a degenerate span is a *point*) must agree.
 - **Where a mark lands, to the pixel**, is best effort per backend; the AA
   compensations are intentional divergences
-  ([GPU_BACKENDS.md](GPU_BACKENDS.md) §"Keeping the two backends in parity").
+  ([GPU_RENDERING.md](GPU_RENDERING.md) §"Keeping the two backends in parity").
   Don't add an export to close a sub-pixel gap or write a test that pins one. A
   hand-written twin drifts *semantically*, and you cannot tell in advance which
   drift will be cosmetic.
@@ -133,17 +130,12 @@ same source fine**, so everything is green until the WebGPU backend.
 
 ## Probing one function in real float32
 
-A JS model with `Math.fround` at every step (`glyphEdgeAlpha.test.ts`) answers
-for the model, not the file. To ask whether float32 loses something on chosen
-inputs, compile the real `.slang` the way `packages/shader-tools/src/check-oracle.ts`
-does: blank its `module x;` line, append a scalar wrapper and a
-`[shader("compute")] [numthreads(1,1,1)]` entry that calls it (Slang drops
-anything unreached; `-target cpp` segfaults on a vertex entry and errors on a
-fragment one), run `.cache/slangc/bin/slangc <probe>.slang -target cpp -entry
-<name> -I packages/render-core/src/shaders`, strip `^#line`, resolve the mangled
-name from the C++, append a `main` reading your tuples, and build with
-`c++ -O0 -std=c++17`. Chasing a speckled link stroke, this turned a modelled
-3.9e-4 px into a compiled 7.6e-5 px over 12,431 samples.
+A JS model with `Math.fround` at every step answers for the model, not the file.
+Compile the real `.slang` the way `packages/shader-tools/src/check-oracle.ts`
+does: blank its `module x;` line, append a `[shader("compute")]` entry that calls
+a scalar wrapper (Slang drops anything unreached; `-target cpp` segfaults on a
+vertex entry and errors on a fragment one), and build the C++ with a `main`
+reading your tuples.
 
 In a file carrying `//! js-export`, `pnpm check-shader-oracle` already sweeps
 every other function with an emittable scalar signature, exported or not,

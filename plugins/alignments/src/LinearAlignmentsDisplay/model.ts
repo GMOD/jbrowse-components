@@ -1851,7 +1851,7 @@ function stateModelFactory(
           installUpload(self, backend, {
             // A fresh object every run, so every run reaches the renderer,
             // which holds the memo of what it last sent
-            // (GPU_DISPLAY_LIFECYCLE.md, the whole-map sync).
+            // (GPU_RENDERING.md, "Upload patterns").
             cells: () =>
               oneCell('sources', {
                 sections: self.themed.sourceSections,

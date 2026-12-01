@@ -18,8 +18,7 @@ list with a sixth kind.
 
 Four packers that were hand-written spellings of `encodeFeatures` call it
 now — the mark display, Manhattan, the example plugin and wiggle's array-less
-fallback ([MARK_ENCODING.md](../reference/MARK_ENCODING.md) §"A reader in a
-channel's place"). Canvas's `packRenderArrays`
+fallback. Canvas's `packRenderArrays`
 (`plugins/features/src/RenderFeatureDataRPC/packRenderArrays.ts`) was the fifth,
 and it is the odd one: a gene arrives as one feature and leaves as exons, CDS
 segments, codon stripes, UTRs, intron lines and a strand arrow. The obvious

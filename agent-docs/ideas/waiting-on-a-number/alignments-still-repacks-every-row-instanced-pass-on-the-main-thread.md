@@ -65,5 +65,5 @@ declined it for variant cells at 25-115 ms a gesture.
 
 Reusing the HALs' buffer allocations, a separate idea, was measured and
 declined:
-[reference/GPU_HAL.md](../../reference/GPU_HAL.md) §"Buffer pooling /
-sub-allocation".
+[reference/GPU_RENDERING.md](../../reference/GPU_RENDERING.md) §"What this
+architecture deliberately does not have".

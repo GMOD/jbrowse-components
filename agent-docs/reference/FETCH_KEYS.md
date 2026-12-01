@@ -29,12 +29,9 @@ adapter never reads still forks the cache: the decorating display gets its own a
 instance and file parse, and nothing raises an error. Pass a worker-side value that is
 not the adapter's as a sibling RPC arg.
 
-**A fetch key needs a reader.** When a setting splits in two, re-check every
-"X is a fetch key because Y" comment beside it, and grep the adapter and its
-options type for X. Splitting whiskers into `aggregate` + `extent` left
-`aggregate` keying the wiggle fetch "so an adapter can skip min/max under
-mean", which the new default made false and no adapter read: a refetch on every
-menu click.
+**A fetch key needs a reader.** When a setting splits in two, grep the adapter
+and its options type for each half: one no adapter reads still refetches on
+every menu click.
 
 ## The cache key is the return value, not the reads
 
@@ -87,12 +84,9 @@ declined. The term cannot latch, because `planRegionFetch` refetches a block on
 
 ## `gpuProps()` and derived region maps — re-upload without refetch
 
-**Opacity is a render parameter, never a packed color.** Synteny multiplies it in
-`fillShade`, dotplot in `dotplot.slang`'s fragment, fed from render state with a Canvas2D
-twin so SVG export matches. Baking it into every packed ABGR byte turns one drag frame
-into three O(n) passes for a value identical on every instance. The color-lane patch that
-spares a genuine recolor a full re-pack is a backend concern:
-[GPU_DISPLAY_LIFECYCLE.md § Upload patterns](GPU_DISPLAY_LIFECYCLE.md#upload-patterns).
+**Opacity is a render parameter, never a packed color.** Baking it into every packed
+ABGR byte turns one drag frame into three O(n) passes for a value identical on every
+instance.
 
 Use a derived region map when settings change the shape of per-region data, and
 `gpuProps()` for scalars fed to an encoder. Split the tier so a recolor doesn't re-run row
@@ -136,16 +130,13 @@ it puts the order back in through the cache key, which compares arrays in order.
 **begin → clear the error → run → commit if still current → `handleFetchError` → end.**
 `runFetchOnce` (`@jbrowse/core/util/installFetch`) is that sequence; `installFetch` adds
 the autorun over it: the abort rotation, the leading edge, the unconditional
-`reloadCounter` read, the durable cancel gate, and the dev-only contract checks
+`reloadCounter` read, the durable cancel gate, and the contract checks
 (`packages/display-kit/CLAUDE.md`).
 
-Map: `FetchMixin.runFetch` holds `runFetchOnce` for the per-region family (it needs the
-MST flow); keyed families lend `FetchMixin`'s rotation through the `rotation` option;
-`createAbortRotation` owns latest-wins abort and the supersede-vs-end status rule
-(ADR-080); `FetchPhases` (`@jbrowse/core/util/fetchPhases`) is the `prepare`/`run`/`commit`
-contract for the global and comparative families (per-region is deliberately not this
-shape, see `RegionFetchContext`); `handleFetchError` swallows an abort and any failure of
-a fetch no longer current.
+`FetchPhases` is the `prepare`/`run`/`commit` contract for the global and
+comparative families; per-region is deliberately not this shape (see
+`RegionFetchContext`). `handleFetchError` swallows an abort and any failure of a
+fetch no longer current.
 
 Every installer's first run is a microtask, not the install call: a model is built and
 configured in the same synchronous block, and a fetch issued between the two runs against
