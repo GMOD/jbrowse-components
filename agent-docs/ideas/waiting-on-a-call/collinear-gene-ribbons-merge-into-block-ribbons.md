@@ -5,28 +5,11 @@ description: A multiway lane pair over a gene-pair source draws one thin ribbon 
 
 # Collinear gene ribbons merge into block ribbons
 
-Most `MultiWaySyntenyDisplay` ribbons are individually thin and collectively
-collinear. Collapsing each collinear run into one block ribbon, per lane pair,
-would cut both the clutter and the SVG node count. The chaining is
-DAGchainer's: walk the shared groups in the upper lane's order and extend a run
-while the lower lane's rank advances by one in the same direction.
+Most multiway ribbons are thin and collinear; chaining each run (DAGchainer's
+walk over the shared groups) into one block ribbon per lane pair cuts clutter and
+SVG nodes, for sources that state no blocks (ADR-281 covers those that do). Lane
+ordering could seed on the runs too.
 
-A source that states its own blocks, an MCScan `.anchors` file, draws them under
-its gene ribbons already
-([ADR-281](../../architecture-decision-records/adr-281-a-sources-blocks-draw-under-its-gene-pairs.md)),
-with the gene ribbons still the hover unit. This is for the sources that state
-none.
-
-Lane ordering could use the runs too: seed with the densest lane, then append
-whichever unused lane shares the most collinear runs with the last one placed,
-which shortens the travel and keeps the density-first property that keeps
-chains running.
-
-## The call
-
-Hover reads one ortholog group today. A run either becomes the hover unit or
-carries its members, and which is the call.
-
-Drawing blocks only below a zoom threshold was declined on 2026-09-21: ribbons
-switching between blocks and genes at the threshold read as flicker now that
-lane moves animate.
+The call: hover reads one ortholog group today; a run becomes the unit or carries
+its members. Drawing blocks only past a zoom was declined 2026-09-21 as flicker,
+now that lane moves animate.

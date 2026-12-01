@@ -1,4 +1,4 @@
-// The two numbers ideas/waiting-on-a-call/one-mark-per-interchromosomal-cluster.md says nobody has read, off the
+// Two numbers behind ideas/waiting-on-a-call/one-mark-per-interchromosomal-cluster.md, off the
 // HG002 300x BAM over HTTP range requests:
 //
 //   node plugins/alignments/benches/interchromClusters.probe.ts [ref] [start] [end]
@@ -7,7 +7,7 @@
 // 1. What `clusteredInterchromSupport`'s single-linkage rule makes of a deep
 //    window: the cluster size and DIAMETER distribution, against the same
 //    connections cut into fixed window-sized cells (the diameter-capped
-//    alternative the doc declines to build unmeasured).
+//    alternative).
 // 2. How many arcs cross a seam when the window is split in two.
 //
 // Hits the network, is in no CI run, and is a counter report rather than a

@@ -5,28 +5,13 @@ description: An uncolored synteny alignment paints red, grey, steel blue or blac
 
 # Synteny ribbons default to four colors
 
-The same alignment, with no color set, paints:
+An uncolored alignment paints red in linear synteny (`DEFAULT_RIBBON_CSS`, the
+CIGAR `M`), `rgb(130,130,130)` in multi-way (`RIBBON_GREY`), steel blue in chord
+(`DEFAULT_ABGR`) and black in the dotplot. One default from `synteny-core`, read by
+all four; the dotplot keeps black only if a capture says so. The call is the color
+(red ties to the CIGAR legend, grey reads as uncolored), on captures of one PIF in
+each view; uncolored figures reshoot.
 
-| View | Default | Where |
-| --- | --- | --- |
-| Linear synteny | red, the CIGAR `M` color | `DEFAULT_RIBBON_CSS`, `packages/synteny-core/src/colorFunctions.ts` |
-| Multi-way synteny | `rgb(130,130,130)` | `RIBBON_GREY`, `plugins/linear-comparative-view/src/MultiWaySyntenyDisplay/ribbonColorConfigSchema.ts` |
-| Chord synteny | `rgb(70,130,180)` | `DEFAULT_ABGR`, `plugins/circular-view/src/ChordSyntenyDisplay/models/stateModelFactory.ts` |
-| Dotplot | `#000` | `colorSchemes.default.pointColor`, `packages/synteny-core/src/colorUtils.ts` |
-
-So switching a track between views changes its color for no reason in the data.
-
-## Proposal
-
-One default ribbon color exported from `synteny-core`, read by all four. The
-dotplot keeps black only if a capture shows a colored line reads worse on its
-grid, since black there is a dot-plot convention rather than a ribbon choice.
-
-## What deciding it involves
-
-- the color: red ties the default to the CIGAR legend's match color, grey
-  reads as "uncolored" and keeps the categorical colors loud when a field is
-  set;
-- captures of one PIF in each view, light theme (the band ground stays light,
-  `packages/synteny-core/src/bandGround.ts`);
-- the figures that show an uncolored ribbon reshoot.
+The same captures show a related palette problem: in `hs1_mm39_synteny.png`
+chromosomes past chr17 take pale tints that nearly vanish at
+`encoding.opacity` 0.4, and 0.8 turns the rest heavy.

@@ -5,39 +5,13 @@ description: jb accepts two forgiving spellings, `addTrack`'s `location` as a ca
 
 # Ablate the `jb` spellings agents stumbled on
 
-The target agents are sonnet and opus at their best, and a spelling that exists
-only to forgive a guess is a workaround to test rather than keep by default.
+Two helpers answer a guessing agent's spelling: `jb.addTrack`'s `location` as a
+catalog trackId (`catalogName`, `jbApi.ts`, 3cb905c96b; `view.launchTrack` already
+does it), and `jb.getFeatures('trackId', loc, opts)`'s positional form. The
+September baseline (81 sonnet sessions, 369 calls, 42 errored) predates both: 9 of
+14 `addTrack` calls errored, and the plain refusal cost one call each.
 
-## The two candidates
-
-- **`jb.addTrack`'s `location` names a file, a URL, or a catalog trackId.**
-  `catalogName` (`packages/app-core/src/JbApi/jbApi.ts`) reads `trackId`, or a
-  `location` that is neither a URL nor a path, as the name of a track the
-  catalog holds and shows it. It landed in `3cb905c96b` after agent runs reached
-  for `addTrack` to show a catalog track and paid a round trip for a refusal
-  that named another helper. `view.launchTrack(trackId)` already shows a
-  catalog track.
-- **`jb.getFeatures('trackId', loc, { assembly })`.** The positional form exists
-  because two of four filmed takes wrote it and lost a turn, and a third passed
-  options third and had them silently ignored.
-
-Both fit the pattern of one helper answering several spellings, which the
-surface otherwise avoids.
-
-## What the baseline says
-
-Eighty-one eval sessions from 2026-09-15/16, all sonnet, made 369
-`run_javascript` calls with 42 errored; six of those were the harness reporting
-the app still loading. Of the 14 calls naming `addTrack`, 9 errored, and six
-were the old refusal for a catalog trackId passed as `location`. The refusal
-cost one extra call each and the agents recovered. That corpus predates the
-overload, so it measures the cost of the plain refusal, not of the overload.
-
-## The test
-
-Hide each spelling behind the refusal it replaced, then run the dev and
-held-out sets on sonnet and opus with `--runs 5`
-(`agent-docs/reference/AGENT_EVALS.md`). Compare pass rate, turns and dollars
-on `unknown-name`, `action-not-slot` and the `count-*` tasks, which reach those
-routes. Keep a spelling only if removing it lowers pass rate or adds turns
-that a clearer refusal would not recover.
+**The test**: hide each behind its refusal and run dev and held-out sets on sonnet
+and opus, `--runs 5` ([AGENT_EVALS](../../reference/AGENT_EVALS.md)), on
+`unknown-name`, `action-not-slot` and `count-*`. Keep a spelling only if removing
+it lowers pass rate or adds turns a clearer refusal would not recover.

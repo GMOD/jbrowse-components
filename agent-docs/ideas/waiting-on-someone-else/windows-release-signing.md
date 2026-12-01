@@ -5,27 +5,18 @@ description: "v5 prereleases ship Linux and Mac only until SignPath's release-si
 
 # Windows release signing
 
-The SignPath Foundation accepted the project on 2026-10-09; ssl.com signing was
-discontinued and is not coming back. Test-signing works end to end: a hand
-dispatch of `.github/workflows/windows-desktop.yml` under the `test-signing`
-policy (run 37969118203), with `WINDOWS_TEST_SIGNING` skipping the
-publisher-name check, since the test certificate's CN is not in
-`WINDOWS_PUBLISHER_NAMES`. The SignPath GitHub App has to be installed on the
-repo, whatever their docs say about it being optional.
+SignPath accepted the project 2026-10-09; test-signing works end to end
+(`windows-desktop.yml`, `test-signing` policy, `WINDOWS_TEST_SIGNING` skipping the
+publisher check; the SignPath GitHub App must be installed). **Waits on SignPath's
+review** for the `release-signing` policy and certificate. Until then `release.yml`
+builds Windows only for a stable tag, failing if it cannot sign, or with
+`WINDOWS_RELEASE_SIGNING` `'true'`.
 
-**Waits on SignPath's setup review** for the `release-signing` policy and the
-production certificate. Until then `release.yml` builds Windows only for a
-stable tag (failing if it cannot sign) or once the repo variable
-`WINDOWS_RELEASE_SIGNING` is `'true'`.
+**Then**: set that variable and put the certificate's exact CN in
+`WINDOWS_PUBLISHER_NAMES` (`appUpdateYml` writes `publisherName` only when names
+are supplied). A beta prerelease is safe for v4.3.0 installs, which resolve
+`/releases/latest`.
 
-**Then:** set the variable, and put the production certificate's exact CN into
-`WINDOWS_PUBLISHER_NAMES`. `appUpdateYml` in
-`products/jbrowse-desktop/scripts/packaging/updateFeed.ts` writes
-`publisherName` only when names are supplied, and keeps that for any unsigned
-build. Publishing a beta as a prerelease is safe for v4.3.0 installs:
-electron-updater resolves `/releases/latest`, which skips prereleases.
-
-**If SignPath stalls:** a Berkeley IT InCommon/Sectigo certificate (KB0014601;
-needs an HSM-held key such as Azure Key Vault Premium), Azure Artifact Signing,
-a Certum open-source certificate (in a personal name), or Microsoft Store MSIX
-(a separate update channel).
+**If SignPath stalls**: Berkeley's InCommon/Sectigo certificate (KB0014601, an
+HSM-held key), Azure Artifact Signing, a personal Certum certificate, or a Store
+MSIX (a separate channel).

@@ -5,19 +5,8 @@ description: Checking a Mendelian error means loading the trio's three CRAMs by 
 
 # Stack the trio's reads under the VCF in one gesture
 
-`analyze_trio.md` checks a de novo candidate by loading the child's 30x CRAM,
-then the mother's, each as an addtrack fence with its URL typed out. A reader
-reviewing many flagged sites repeats that for every trio.
-
-A gesture on a trio (a row's menu, or the feature details of a site bcftools
-flagged in `INFO/MERR`) could open the child's and both parents' alignments under the VCF,
-stacked in pedigree order and centered on the site.
-
-The URLs come from a samples TSV column (`alignments`, say) naming each
-sample's BAM or CRAM, which the pedigree attributes join. A pattern on the
-track (`…/{sample}.final.cram`) was the other option, and it fits the 1000
-Genomes layout poorly, since its related samples sit under a different
-directory from the 2,504 unrelated ones.
-
-The gesture is a menu item that adds three alignments
-tracks.
+`analyze_trio.md` checks a de novo candidate by loading each CRAM by a typed
+fence. A menu item on a trio (a row's menu, or a site flagged in `INFO/MERR`) adds
+the child's and parents' alignments in pedigree order, centered on the site, with
+URLs from a samples TSV column the pedigree joins. A `{sample}` URL pattern fits
+the 1000 Genomes layout poorly: related samples sit in another directory.

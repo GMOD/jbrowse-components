@@ -5,19 +5,8 @@ description: "In-tree files deep-import the eager BaseTooltip, so @floating-ui (
 
 # Lazy hover and picker UI in tree
 
-`packages/core/src/ui/index.ts` exports `BaseTooltip` from
-`LazyBaseTooltip.tsx`, because the eager one reaches `@floating-ui`. In-tree
-code deep-imports `@jbrowse/core/ui/BaseTooltip`, which is eager, so a page
-with a track loads floating-ui's react, dom and core modules before anything is
-hovered. `ColorPicker.tsx` imports `react-colorful` the same way.
-
-Coverage, 2026-11-19, five volvox loads with no hover: floating-ui 7.3 KB of
-7.5 KB gzipped unused, `react-colorful.ts` 2.9 of 3.1 KB.
-
-## The call
-
-The first tooltip waits on a chunk, the cost the lazy barrel export already
-accepts for apollo. A tooltip that appears a frame late on the first hover is
-the trade. `EAGER_BUNDLE.md`'s rule applies: `fallback={null}` claims the
-component takes no space, which a tooltip portal satisfies and an inline picker
-may not.
+In-tree code deep-imports the eager `@jbrowse/core/ui/BaseTooltip`, so
+`@floating-ui` (7.3 of 7.5 KB gzipped unused, 2026-11-19) loads with every track;
+`ColorPicker.tsx` imports `react-colorful` (2.9 of 3.1 KB) the same way. The lazy
+barrel export exists. The call: a first tooltip a chunk late. `fallback={null}`
+claims the component takes no space, which an inline picker may not satisfy.

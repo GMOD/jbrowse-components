@@ -5,22 +5,10 @@ description: The GPU sample distance matrix goes back to the worker for hclust a
 
 # Keep the sample distance matrix resident
 
-`clusterMatrix` dispatches `gpuDistanceMatrix` for a population panel, reads the
-N×N matrix back to the worker, hands it to hclust and lets it go
-(`packages/tree-sidebar/src/clustering/gpuDistanceMatrix.ts`). Two more pictures come from the same matrix:
-
-- **Local PCA.** A few power iterations give PC1 and an ordering by it. Its
-  point is that the answer differs per window, which is what the clustering
-  dialog's one-shot tree does not show.
-- **Compare to selected.** One row of the matrix shades every other row by its
-  distance to a clicked sample in the window, the sample analog of the LD
-  index-SNP view.
-
-Neither needs another kernel; both need the matrix kept on the device between
-the cluster run and the next click, and a home for it that a window change
-invalidates. The call is whether either picture earns a place in the variant
-display's menus beside clustering, since both reorder or recolor rows the user
-may have arranged.
-
-Lane ordering on a synteny star wants the same PC1 over each lane's identity
-profile ([ordering-synteny-lanes-by-similarity](../ready/ordering-synteny-lanes-by-similarity.md)).
+`clusterMatrix` reads `gpuDistanceMatrix`'s N×N back to the worker for hclust and
+drops it. Kept on the device it gives **local PCA** (a few power iterations, an
+ordering that differs per window) and **compare to selected** (one row shades the
+rest). No new kernel; a home a window change invalidates. The call: does either
+earn a menu place beside clustering, since both reorder or recolor arranged rows.
+[ordering-synteny-lanes-by-similarity](../ready/ordering-synteny-lanes-by-similarity.md)
+wants the same PC1.

@@ -5,23 +5,15 @@ description: "Two MCP-surface changes sit unlanded on branch `keep/mcp-eval-base
 
 # MCP docs site pages and alwaysLoad
 
-Briefing changes are A/B tested against a kept eval baseline
-([reference/AGENT_EVALS.md](../../reference/AGENT_EVALS.md)). Two commits wait on
-branch `keep/mcp-eval-baseline` (tip bfc77fbb8c; its worktree is gone):
+Two commits wait on `keep/mcp-eval-baseline` (tip bfc77fbb8c) for an A/B against
+the kept baseline ([AGENT_EVALS](../../reference/AGENT_EVALS.md)):
 
-- **a09c6a197f**: the docs tool serves `tutorial:<slug>` and `guide:<slug>`
-  (site pages through an esbuild virtual module), and search ranks agent, then
-  type, then site. Main has since gained a `tutorials` docs topic
-  (06ea493408), an index of each tutorial's data files, which overlaps the
-  `tutorial:<slug>` pages; scope the A/B against it.
-- **bfc77fbb8c**: `_meta["anthropic/alwaysLoad"]` on all four tools. It costs
-  about 2 KB of context in every Claude Code session of a user-scope install,
-  which is why it waits for the eval.
+- **a09c6a197f**: the docs tool serves `tutorial:<slug>` and `guide:<slug>`. Main
+  has since gained a `tutorials` topic (06ea493408) that overlaps.
+- **bfc77fbb8c**: `alwaysLoad` on all four tools, ~2 KB in every Claude Code
+  session.
 
-**The number:** pass rate, turns and dollars on sonnet and opus, each commit
-against the baseline. The variant-server matrix that used to run it
-(`~/agent-evals/servers/`, `run-matrix.sh`) is gone and has to be rebuilt; a
-full matrix is about 400 `claude -p` sessions, so size it against the weekly
-limit. Run it with a visible window until
-[a-desktop-view-under-xvfb-never-measures](../ready/a-desktop-view-under-xvfb-never-measures.md)
-is fixed.
+**The number**: pass rate, turns and dollars on sonnet and opus. The variant-server
+matrix is gone and has to be rebuilt (about 400 sessions; size it to the weekly
+limit), with a visible window until
+[a-desktop-view-under-xvfb-never-measures](../ready/a-desktop-view-under-xvfb-never-measures.md).

@@ -67,7 +67,7 @@
 // their positions identical — but as separate groups they get separate arrays and
 // separate CIGAR walks, which the identity test in `forEachMaxProbMod` correctly
 // declines to merge. Sharing them has to be decided at PARSE time, by comparing
-// the delta strings. That is in TODO.md.
+// the delta strings.
 //
 // **A combined code is not the same thing as a file with several modification
 // types, and the difference decides whether this fix applies.** A combined code

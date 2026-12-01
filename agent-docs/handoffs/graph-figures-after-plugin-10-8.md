@@ -17,21 +17,14 @@ behind each item are at <https://claude.ai/artifact/8Sf9NhDp8XmGkE18Ay59am>.
 
 Colin answered "your choice" to the open calls on 2026-11-23, so the choices
 below are the agent's, taken on that delegation. He also said the paper comes
-first and none of this blocks it.
-
-## The paper is clear
-
-`paper/cohort_views`, `paper/hprc_lanes_graph_stacked_force` and
-`paper/hprc_rows_graph_vs_minimap2` reshot against 10.8.0 byte-identical to
-`~/paper/figures/png/` (Figures 4, 6b and S12). The paper's non-graph figures
-were not reshot, so the gene-label item below is unchecked for them.
+first and none of this blocks it: `paper/cohort_views`,
+`paper/hprc_lanes_graph_stacked_force` and `paper/hprc_rows_graph_vs_minimap2`
+reshot against 10.8.0 byte-identical.
 
 ## Next
 
 - **Move the fly walk file to jbrowse.org.** The thread specs read
-  `extra_test_data/flywalks/fly_walks.json`, untracked files in the
-  `ada:~/jbshoot/` worktree that shot `730f394478`, which `jb-ada-prune`
-  removes after 7 idle days. A copy that survives the prune is in
+  `extra_test_data/flywalks/fly_walks.json`, untracked files whose copy is in
   `ada:/mnt/sdb/cdiesh/flyPangenome/walks-for-figures/`
   (`fly-dm6-mc.dm6.walks.gz`, its `.idx`, the config). Upload beside the fly
   demo, repoint `WALKS_CONFIG` in `website/scripts/specs/graph-rice-fly.ts`,
@@ -80,9 +73,3 @@ were not reshot, so the gene-label item below is unchecked for them.
   `pangenome/hprc_amylase_walk_rows` on the top-level `color` the branch
   respells. A callout pointing at the wrong place shoots without error. Read
   each against its published copy before a publish.
-
-## Not this thread
-
-`~/src/jbrowse-plugin-graphgenomeviewer`'s primary checkout has two old
-unpushed local commits (oxlint, oxfmt) and sat 262 behind origin when 10.8.0
-was released by hand. Left alone.

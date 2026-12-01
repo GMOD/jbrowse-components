@@ -9,19 +9,10 @@ description:
 
 # ggjbrowse draws grouped wiggle rows
 
-`rows: { field: 'group' }` (ADR-270) puts each value of a source attribute on
-one row and overlays the sources that share it. The browser reads it from
-v5.0.0-beta.22, and jb2hubs' hg38 config ships three Fiber-seq tracks that use
-it. The wiggle tables export (`plugins/wiggle/src/tables.ts`) already says which
-rows are drawn: `rows` (`index`, `name`, `label`) and `rowsField`.
-
-`~/src/ggjbrowse/R/wiggle.R` still assumes a row per source. The change:
-
-- Count rows with `nrow(x$rows)` instead of `nrow(x$sources)` in `in_rows`,
-  `in_each_row`, `clip_strips` and the plot's `n`.
-- Label rows from `x$rows$label`.
-- Treat `marks$row` as an index into `x$rows`.
-- Draw the tree only when `rowsField == "source"`.
-
-Check it on one of hg38's grouped Fiber-seq tracks
-(`hg38-fiberSeqCompendium-hap`), whose 41 rows each overlay two haplotypes.
+`rows: { field: 'group' }` (ADR-270) overlays the sources sharing a value on one
+row; `~/src/ggjbrowse/R/wiggle.R` still draws a row per source. The tables export
+says which rows are drawn (`rows`, `rowsField`). Count with `nrow(x$rows)` in
+`in_rows`, `in_each_row`, `clip_strips` and the plot's `n`; label from
+`x$rows$label`; treat `marks$row` as an index into `x$rows`; draw the tree only
+when `rowsField == "source"`. Check on `hg38-fiberSeqCompendium-hap` (41 rows of
+two haplotypes).

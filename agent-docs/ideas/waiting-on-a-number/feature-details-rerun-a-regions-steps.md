@@ -5,13 +5,7 @@ description: Each feature-details click on a mark display reruns the clicked lay
 
 # Feature details rerun a region's steps
 
-Left from ADR-249's multi-row swap.
-
-- `CoreGetEncodedFeature` delegates to `executeGetEncodedFeature`
-  (`packages/core/src/rpc/methods/executeEncodedLayers.ts`), which fetches the
-  region again and runs the clicked layer's steps to find the row behind
-  `featureIndex`. Only that layer runs, and the adapter's caches absorb the
-  fetch.
-- **First move:** time a click on a multi-row display over a dense region (a
-  whole-chromosome GFF). If it stays well under a second, delete this entry;
-  if not, the worker could keep the last answer's tables per display.
+`executeGetEncodedFeature` refetches the region and reruns the clicked layer's
+steps to find the row behind `featureIndex` (adapter caches absorb the fetch). Time
+a click on a multi-row display over a whole-chromosome GFF; well under a second,
+delete this, else the worker keeps the last answer's tables per display.

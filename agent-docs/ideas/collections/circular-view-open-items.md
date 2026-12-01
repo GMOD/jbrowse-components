@@ -5,27 +5,14 @@ description: "Open circular-view items after the ring, chord and circular-synten
 
 # Circular view open items
 
-Each waits on Colin's call unless it says otherwise. The circular-synteny
-demos build with `scripts/build_circular_synteny.sh` and
-`build_circular_synteny_fasta.sh`.
-
-**A file under the chord gate still ships records that draw nothing.** The
-chord variant display gates on the index's estimate of the whole fetch against
-the adapter's `fetchSizeLimit` (`installChordFetch`), which stops ClinVar,
-1000 Genomes sites and the HPRC SV callset at the banner, where ungated they
-froze the tab for 15-38 s or ran the worker out of heap. A file under 5 MB
-still fetches every record, and a SNV or small indel is a chord whose two ends
-are one locus: ClinVar shown on chr22 alone (4.4 MB, about 100k records) loads,
-and almost none of it draws. The lever is the worker dropping records with no
-other end, through ADR-163's `mate` step, before they are collected; it touches
-the SV inspector's `visibleFeatureIds`.
-
-**Overlay layers never reach a ring.** A ring samples one canvas per strip
-(`ringStripCanvas`, the display's marked picture since ae28f756e7), so the
-OverlayCanvas layers drawn over it (density band, indel glyphs, alignments
-labels, MAF overlays) are dropped.
-
-**A zoom rebuilds the ribbon hit cache** (`ribbonHitTest` in
-`chords/chordHit.ts`): the stage radius changes, where a rotation keeps it.
-
-**The Canvas2D rung repaints every frame**, seconds at 67k ribbons.
+- **A file under the chord gate still ships records that draw nothing.** The gate
+  reads the index's estimate (`installChordFetch`), so a file under 5 MB fetches
+  every SNV, which is a chord with one locus: ClinVar on chr22 alone loads about
+  100k and draws almost none. The lever is the worker dropping records with no
+  other end through ADR-163's `mate` step; it touches the SV inspector's
+  `visibleFeatureIds`.
+- **Overlay layers never reach a ring**, which samples one canvas per strip
+  (`ringStripCanvas`): density band, indel glyphs, labels, MAF overlays.
+- **A zoom rebuilds the ribbon hit cache** (`ribbonHitTest`), where a rotation
+  keeps it.
+- **The Canvas2D rung repaints every frame**, seconds at 67k ribbons.

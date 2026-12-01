@@ -58,7 +58,7 @@ const PATTERN = args.pattern ?? 'sweep'
 
 // Real data, all on ctgA (the volvox fixtures only cover ctgA; ctgB draws
 // empty). Long enough to walk `--tracks` up into the context ceiling with a
-// single view, which is the shape agent-docs/TODO.md asks about — CRAM (needs a
+// single view — CRAM (needs a
 // reference), the *_nonexist fixtures and the duplicate _folder/_altname
 // variants are left out so every entry actually renders.
 const TRACK_POOL = [

@@ -9,7 +9,7 @@ jest.mock('../makeWorkerInstance', () => () => {})
 //
 // It cannot say a worker thread died: jsdom has no web workers, and the browser
 // suite cannot see jbrowse's either — page.workers(), browser.targets() and a
-// window.Worker wrapper all report none (see agent-docs/TODO.md). What it does
+// window.Worker wrapper all report none. What it does
 // say is the thing that was actually wrong, which was not that termination was
 // broken but that NOTHING CALLED IT. RpcManager.destroy's own docstring names
 // this caller and no code did, so a plugin install left a pool of up to five

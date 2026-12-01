@@ -5,56 +5,26 @@ description: "What the 2026-11-21 dataAdapterCache audit left open, none of it w
 
 # Adapter cache leftovers
 
-The audit's two main-thread bugs are fixed (ADR-086, amended 2026-11-21), the
-multi-row reference bug landed in `fd3f2e0e76`, and the tables trim, the type
-half of the `adapterId` key, the unhandled eviction rejection and the
-`clearAdapterCache` swap landed after it (`git log --grep="adapter cache" -i`).
-None of what is left returns wrong data in the shipped app. A hand-set
-`adapterId` reused over changed inline features still serves the first ones;
-that is kept, and the FromConfig slot descriptions and the agent docs now say
-to leave the slot unset.
+None returns wrong data in the shipped app (ADR-086). A hand-set `adapterId`
+reused over changed inline features serves the first ones, which is kept.
 
-## Higher
-
-- **Claims nothing releases, on worker drivers.** `fetchSeq.ts` and LGV's
-  `fetchSequence.ts` call under the literal `'getSequence'`, the
-  `util/tracks.ts` prefetch claims for tracks that may never show, and
-  `MafSequenceWidget` calls under the adapter's key with no retain. A
-  main-thread driver now frees these at destroy; a worker driver keeps them
-  until its workers end. One sequence adapter per assembly, so low cost.
-- **The tables totals count the whole page cache.** `held().adapters` and
-  `clear()`'s "empties every cache" include adapters another claim holds (a
-  kept BAM's FASTA, a same-page browser's adapter), which tables alone no
-  longer owns.
-
-## Lower
-
-- **An older-credential request replaces a newer instance** (`entryFor`).
-  Reproduced: t1, t2, a late t1, t2 builds four instances. Churn, not a stuck
-  state. A marker that refuses a credential seen before is wrong, because
-  credentials carry no order: HTTP Basic's token is the same string each time
-  the same password is typed, so right, wrong, right again would keep serving
-  the wrong-password instance. A fix needs the internet account to stamp a
-  rising generation into `internetAccountPreAuthorization`.
+- **Claims nothing releases, on worker drivers**: `fetchSeq.ts` and LGV's
+  `fetchSequence.ts` under the literal `'getSequence'`, the `util/tracks.ts`
+  prefetch, `MafSequenceWidget` with no retain. One sequence adapter per
+  assembly, so cheap.
+- **The tables totals count the whole page cache**: `held().adapters` and
+  `clear()` include adapters another claim holds.
+- **An older-credential request replaces a newer instance** (`entryFor`): t1, t2,
+  a late t1, t2 builds four. Churn only. Refusing a seen credential is wrong,
+  since they carry no order (HTTP Basic retypes the same string); the account
+  would stamp a rising generation into the pre-authorization.
 - **Credentials are `''` on the hand-set `adapterId` branch**
-  (`adapterIdentity` in `dataAdapterCache.ts`), so a renewed credential never
-  replaces an instance keyed by a hand-set id. In `@jbrowse/tables`, where no
-  track close rebuilds an adapter, that instance keeps the old credential for
-  as long as the trim keeps it.
-- **An unstamped config is hashed again on every fetch**, in the cache key and
-  in each fetch's region renaming (`renameRegions.ts` through
-  `refNameMapKey.ts`), with no memo; `rpcSessionId` is cached only while
-  observed. 6.5 ms per 10,000 inline features (`10d23810e8`), and the agent
-  docs cap inline tracks at a few thousand. A WeakMap memo of
-  `fingerprintAdapterConfig` per config object on the main thread would remove
-  the repeats; nothing measures them as a cost yet. Read, not run.
+  (`adapterIdentity`), so under `@jbrowse/tables` a renewed one never replaces
+  the instance.
+- **An unstamped config is hashed on every fetch**, 6.5 ms per 10,000 inline
+  features. A WeakMap memo would do; unmeasured as a cost.
 - **Sub-adapters built for an evicted parent never get `freeResources`**
-  (`unclaimedAdapter`), so their decoded-bytes charge waits for GC, the failure
-  `freeAdapterResources`' comment names. The window is one request outliving
-  its track.
-- Nits: `releaseClaim` scans the whole cache per release (quadratic in a
-  cascade); `getAdapter` returns the live `sessionIds` Set (removing it is a
-  plugin-ABI change, `reference/PLUGIN_ABI_STABILITY.md`); an awaited eviction
-  still passes a throwing `freeResources` up, so one in the tables trim replaces
-  a successful call's result; the claim `'tables'` is a repeated literal the
-  trim relies on matching.
+  (`unclaimedAdapter`).
+- Nits: `releaseClaim` scans the whole cache; `getAdapter` returns the live
+  `sessionIds` Set (ABI); a throwing `freeResources` in the tables trim replaces
+  a successful result; the claim `'tables'` is a repeated literal.

@@ -5,22 +5,11 @@ description: An end tick on a multi-way lane that stops partway, saying "graph s
 
 # Mark where a multi-way lane stops
 
-A lane in the multi-way synteny display that stops partway across the window
-draws nothing where it stops, so a reader of the HPRC pages cannot tell the
-graph losing the haplotype from the haplotype's contig ending. The HPRC
-tutorials' limits sections say this in prose; the lane could say it in place.
-
-The walk files (format 7, the only one the graph plugin reads) carry a
-departure record for each place a path leaves the reference, and graph-walks'
-`WalkDeparture` holds its `missingBp`: the part of the path's own sequence
-between its W lines, which the graph lacks. The lanes adapter
-(`GfaWalksSyntenyAdapter.ts` in the graph plugin) reads departures today only
-to draw one that spans the whole window (`departureSpans`, `departureFeature`
-in `walkLanes.ts`), and drops the rest.
-
-Sketch: the adapter also hands back each departure whose leave or rejoin lies
-inside the window, and the multi-way display draws it as a tick on the lane,
-"graph stops; N kb unaligned" from `missingBp`. The "contig ends" half has its
-position already: the lane stack hands each lane its contig's extent
-(`Lane.contig`, `laneStackOn`). Moderate work: the adapter change in the graph
-plugin plus a new mark here.
+A lane that stops partway looks the same whether the graph lost the haplotype or
+its contig ended. Draw an end tick, "graph stops; N kb unaligned" or "contig
+ends". The walk files (format 7) carry a departure record per place a path leaves
+the reference, and graph-walks' `WalkDeparture.missingBp` is its sequence the
+graph lacks; the graph plugin's `GfaWalksSyntenyAdapter` reads only departures
+spanning the window (`departureSpans` in `walkLanes.ts`). The adapter hands back
+those inside it, and the display draws a tick. The contig half has its position
+(`Lane.contig`). A graph-plugin change plus a new mark here.

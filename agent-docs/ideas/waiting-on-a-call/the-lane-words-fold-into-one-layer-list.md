@@ -5,25 +5,9 @@ description: After v5, fold MultiWaySyntenyDisplay's `laneGeneTracks` into the f
 
 # The lane words fold into one layer list
 
-Both words ship in v5 as they are (2026-11-20 spellings review): the fold is
-engineering, not a respelling, and a respell before it would lift jb2hubs'
-hosted star tracks (`hubtools/src/multiwayStarTrack.ts`,
-`website/src/components/geneOrderStar.ts`) twice.
-
-## What waits
-
-- [ADR-180](../../architecture-decision-records/adr-180-a-multiway-lane-is-a-layer-list-under-its-frame.md)'s
-  stage 2 moves the gene glyphs and placement boxes onto `encodeFeatures`,
-  which ADR-180's measurement has taken (the encoder's floor is a third of
-  this display's packer); the call is what remains. Until then a gene layer has no
-  annotation fallback, gene adapter or label row, so `laneGeneTracks` cannot
-  be a `laneLayers` entry without being a second spelling of it.
-- At the fold, `laneGeneTracks` lifts through the display's `retired` table
-  into the first layer, and the folded slot takes its name. Both words are
-  camelCase today; a one-word or nested name is chosen with the fold, not
-  before it. `layers` alone was declined (ADR-180, 2026-11-17), since an
-  entry's `marks` are what superimpose; `rows` is already the lanes.
-
-## The call
-
-Whether stage 2 lands, and with it the name, is Colin's.
+After v5, at ADR-180's stage 2 (gene glyphs and boxes onto `encodeFeatures`, whose
+measurement is taken), `laneGeneTracks` lifts through `retired` into the first
+`laneLayers` entry and the folded slot picks its one word or nested name then.
+Before stage 2 a gene layer has no annotation fallback, gene adapter or label row.
+A respell earlier would lift jb2hubs' hosted star tracks twice. `layers` alone was
+declined and `rows` is the lanes. Whether stage 2 lands is Colin's.

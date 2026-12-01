@@ -5,63 +5,15 @@ description: A split arc's hover could say how its pieces sit on the reference b
 
 # A split arc's hover words its distance by class
 
-An insertion-class split arc's hover prints no Distance line: "Distance: 14 bp"
-beside "Type: Split read (insertion)" read as a 14 bp insertion, when it was the
-overlap or miss of the two pieces on the reference. Every other split arc still
-prints the bare `end − start`.
+An insertion-class arc prints no Distance line (14 bp beside "insertion" read as a
+14 bp insertion). The full version words each class: "Reference skipped" for
+deletion-type, "Reference the read steps back over" for duplication-type, "The
+pieces overlap on the reference by 14 bp" (or "sit 3 bp apart", "meet") for
+insertion, "Distance" for inversion, and "Read bases between the two pieces" as a
+min-max for all (negative prints 0). No computed size (ADR-258).
 
-## The full version
-
-Each class words its distance, and every split arc prints the read bases between
-its pieces, as a min-max over the arc's reads:
-
-```text
-Read connection
-Location: chr20:10,001,201-10,003,200
-Reference skipped: 2,000 bp
-Read bases between the two pieces: 0
-Supported by 12 reads
-Type: Split read (deletion-type)
-```
-
-```text
-Read connection
-Location: chr20:10,001,201-10,006,400
-Reference the read steps back over: 5,200 bp
-Read bases between the two pieces: 0
-Supported by 3 reads
-Type: Split read (duplication-type)
-```
-
-```text
-Read connection
-Location: chr20:10,001,201-10,001,215
-Read bases between the two pieces: 305–320 bp
-The pieces overlap on the reference by 14 bp
-Supported by 4 reads
-Type: Split read (insertion)
-```
-
-- The insertion's fourth line's other forms: "The pieces sit 3 bp apart on the
-  reference" and "The pieces meet on the reference".
-- A negative read gap prints as 0; the "Split segments overlap" mark already
-  shows shared bases.
-- Inversion arcs keep "Distance" and gain the read-bases line.
-- No computed size: ADR-258 records SVLEN matching `readGap − refGap` in one
-  group and `readGap` elsewhere.
-
-## Why it is parked
-
-`readGap` lives on `SplitPendingArc` only (`features/arcs/arcTypes.ts`).
-`ComputedArc`, `arcKey`, `ArcsUploadData` and `ArcHit` do not carry it, and an
-insertion arc's sign of `refGap` (overlap or miss) is not recoverable from the
-hit, which has no strand. So `ComputedArc` has to carry the read-gap range and a
-signed `refGap` through `features/arcs/compute.ts`, `arcTypes.ts`, `types.ts`,
-`arcRegions.ts`, `bandFeed.ts` and the tooltip.
-
-## The number that decides it
-
-Reads coalesce onto one arc by feet, color, shape and span, so an arc of N reads
-has N read gaps. Count, on long-read insertion and deletion calls, how often
-those gaps differ across one arc. If they rarely do, a single number on the
-hover is honest and the range is not worth carrying.
+Parked because `readGap` lives only on `SplitPendingArc`: `ComputedArc` would carry
+its range and a signed `refGap` through `compute.ts`, `arcTypes.ts`, `types.ts`,
+`arcRegions.ts`, `bandFeed.ts` and the tooltip. **The number**: how often the read
+gaps on one arc differ, on long-read insertion and deletion calls; rarely means a
+single number and no range.

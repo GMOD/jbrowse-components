@@ -5,61 +5,25 @@ description: jb2export has no callouts; `jb2capture --annotations` does. The LGV
 
 # jb2export draws the capture callouts
 
-## Ruling
+**Ruling**: the whole vocabulary through one shared split, so one spec draws the
+same callouts in both tools. A subset written straight into the export would ship
+in a day and drift.
 
-The whole vocabulary through the shared split: anchor to rect per host, then
-rect to SVG elements as data, so one spec draws the same callouts in both tools.
-It is the version that cannot drift.
+`jb2capture --annotations` draws over a live page
+(`products/jbrowse-capture/src/annotationOverlay.ts`); jb2export draws none.
+ADR-262 keeps jb2export on the session path, so the model answers what the DOM
+does:
 
-`jb2capture --annotations` draws arrows, boxes, pills, badges, legends and
-lineage wedges over a live page (`products/jbrowse-capture/src/annotationOverlay.ts`).
-jb2export draws none, so a figure built with it gets its callouts in an image
-editor, which is what the capture overlay was written to end.
-
-## What resolves without a browser
-
-ADR-262 keeps jb2export on the session path, so the session and its displays
-exist when the SVG is written, and the model answers what the DOM answers in
-capture:
-
-- `loc`: the view's `getHighlightCoords`, a pure model call, offset by the
-  export's own track tops (`trackBoxOffsets` in
-  `plugins/linear-genome-view/src/LinearGenomeView/svgcomponents/util.ts`), not
-  the on-screen `trackYOffsets`.
-- `feature`: the display's `featuresNamed`, if the export's `renderDataMap` is
-  what the SVG drew. Unverified.
-- `row`: `rowsTopOffset` and `effectiveRowHeight`, without the on-screen
-  `scrollTop` and viewport clipping `rowAnchor.ts` applies.
+- `loc`: `getHighlightCoords`, offset by the export's `trackBoxOffsets`.
+- `feature`: the display's `featuresNamed`, if its `renderDataMap` is what the SVG
+  drew (unverified).
+- `row`: `rowsTopOffset` and `effectiveRowHeight`, without on-screen scroll.
 - `hLoc`/`vLoc`: the dotplot axes' `bpToPx`.
+- `selector`, `text`, `residue` and `graphNode` stay capture-only.
 
-`selector`, `text` and `residue` name a page element or a WebGL camera and stay
-capture-only; jb2export has no graph view for `graphNode`.
-
-## The split it needs
-
-`drawAnnotationOverlay` is page code: `document.createElementNS` and `getBBox`
-to size each pill. Shared, it becomes:
-
-- anchor → rect, one resolver per kind, per host (page or SVG export);
-- rect → SVG elements as data, with text measured by core's `measureText`
-  (`packages/core/src/util/measureText.ts`). Its Helvetica table over-measures
-  jb2export's default serif, the safe direction for a pill's width.
-
-The overlay goes in `lgvSvgDocument`
-(`plugins/linear-genome-view/src/LinearGenomeView/svgcomponents/lgvSvgDocument.tsx`)
-as a `<g>` after `<SVGViewChrome>` inside the `exportMargin` translate, the one
-place holding `tracksTop`, the label gutter and the rows. The
-`LinearGenomeView-HighlightSVGComponent` extension point is clipped to the
-tracks area and would cut off a pill in the margin; `wrapSvgExport`'s `Wrapper`
-wraps outside the `<svg>`.
-
-## The options
-
-- The whole vocabulary (ruled) through the split above, so one spec draws the same
-  callouts in both tools; or
-- a subset (`box`, `text` with `leader`, `arrow` on `loc` anchors) written
-  straight into the export, with no shared code.
-
-The first is the one that cannot drift; the second ships the common figure in a
-day. `--highlight` (`renderRegion.ts`, `session.addHighlight`) already covers a
-plain band either way.
+The split: anchor → rect per host, then rect → SVG elements as data with text
+measured by core's `measureText`, whose Helvetica table over-measures the default
+serif, the safe side. It goes in `lgvSvgDocument.tsx` as a `<g>` after
+`<SVGViewChrome>` inside the `exportMargin` translate;
+`LinearGenomeView-HighlightSVGComponent` is clipped to the tracks and
+`wrapSvgExport`'s `Wrapper` is outside the `<svg>`.

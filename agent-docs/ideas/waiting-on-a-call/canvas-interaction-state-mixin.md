@@ -5,45 +5,16 @@ description: Each canvas display hand-wires its hover, clicked and selection cha
 
 # A canvas interaction-state mixin
 
-Not committed work. The 2026-09-04 synteny review found the same defect class
-twice in one display: `MultiWaySyntenyDisplay` shipped with `clickedFeatureId`
-pinned to 0 while the edge pipelines that draw the outline sat compiled and
-unused, and with its selection highlight reading the raw session selection so a
-click in any other track repacked every lane. Neither was a design decision —
-hover was wired, click and the selection gate were not, because each channel is
-hand-wired per display and an author wires the ones they remember. Both are
-fixed, and the multiway display is now the fullest of the three.
+Each canvas display hand-wires hover, click and selection, so an author wires the
+ones they remember (`MultiWaySyntenyDisplay` shipped with `clickedFeatureId`
+pinned to 0). One mixin would own:
 
-## What the mixin owns
+- hovered and clicked target volatiles on the
+  [keys-not-indices](../../mechanisms/ui-state-holds-keys-not-indices.md)
+  lifecycle, and the resolved id getters the render state reads;
+- the `selectHovered` shape, hit-testing at the click's own point: hover is
+  coalesced to a frame, so a tap or scripted click that reads it selects nothing.
 
-The model-side interaction channels every canvas display repeats:
-
-- `hoveredTarget` / `clickedTarget` volatiles, on the keys-not-indices
-  lifecycle (`packages/display-kit/CLAUDE.md`):
-  a semantic key where one exists, clear-on-commit stated at the commit where
-  none does.
-- The resolved `hoveredFeatureId` / `clickedFeatureId` getters the render
-  state reads.
-- The `selectHovered` shape: hit-test at the click's own point, record the
-  clicked target, open the widget, empty-canvas click clears. The hover is
-  coalesced to a frame, so a click that reads it instead selects nothing when
-  no frame ran since the pointer arrived — a touch tap, or a scripted click.
-
-The session selection is no longer a channel here: `MultiWaySyntenyDisplay`
-draws it as the chrome's `selectionInk`, like the pileup, Manhattan,
-multi-sample variant and multi-row displays, so it reaches no cell and needs no
-gate.
-
-## The implementations to extract from
-
-`LinearSyntenyDisplay` (hover/click indices, `setRpcData`'s clear),
-`MultiWaySyntenyDisplay` (hover and click, the group-key click),
-and `DotplotDisplay` (hover only; its click resolves the alignment under the
-pointer and does nothing).
-
-## What stays per-display
-
-Picking. What a hit IS — a glyph, a ribbon target, a dotplot cell — is each
-display's geometry, so the mixin takes the display's `hitTest` as its input
-rather than owning one. The mixin's value is the lifecycle around the hit, not
-the hit.
+Picking stays per display (the mixin takes `hitTest`). Session selection is the
+chrome's `selectionInk`. Extract from `LinearSyntenyDisplay`,
+`MultiWaySyntenyDisplay` and `DotplotDisplay` (hover only). Not committed.

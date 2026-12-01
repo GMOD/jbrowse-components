@@ -5,32 +5,11 @@ description: A multiway lane hosts one annotation, so a reader wanting a real tr
 
 # A lane opens a linear genome view that follows it
 
-A `MultiWaySyntenyDisplay` lane hosts one annotation plus the layers
-[ADR-180](../../architecture-decision-records/adr-180-a-multiway-lane-is-a-layer-list-under-its-frame.md)
-draws through its frame. A reader who wants a real track on some genome has the
-lane header's open and re-anchor items (`mateLaneGoItems` in
-`MultiWaySyntenyDisplay/menus.ts`); the opened view then stands still while the
-anchor moves.
+A multiway lane hosts one annotation plus layers (ADR-180); its open and re-anchor
+items (`mateLaneGoItems`) open a view that then stands still. "Open ⟨assembly⟩ at
+the matching region" would FOLLOW the lane's frame: a lane decision is already
+`{pivotAnchor, pivotLaneBp, rung, flipped}` and `SyntenyFollow` navigates an LGV
+from pairwise data. Per-lane pan and zoom stay absent by design. Out of scope: a
+hub layout in `LinearSyntenyView`.
 
-## The proposal
-
-"Open ⟨assembly⟩ at the matching region", made to FOLLOW the lane's frame. A
-lane decision is already `{pivotAnchor, pivotLaneBp, rung, flipped}`, and
-`SyntenyFollow` already navigates a real LGV from pairwise data, so the lane
-stack stays the overview and the drill-down is a full LGV that tracks the lane.
-
-Per-lane pan and zoom stay absent by design: the lanes re-fit to the anchor's
-viewport, and a launch to a linear synteny view is the route to a lane the
-reader drives.
-
-## Out of scope
-
-A hub layout in `LinearSyntenyView`, every level anchored on one row, is a view
-redesign, since a level is the gap between `views[i]` and `views[i + 1]` in ten
-files. The repeated-anchor launch (**Repeat ⟨anchor⟩ between panels**) covers
-the star.
-
-## The call
-
-Whether a followed view is worth a second follow target beside the synteny
-view's panels, and what it does when the lane's decision flips contig.
+The call: a second follow target, and what it does when the lane flips contig.

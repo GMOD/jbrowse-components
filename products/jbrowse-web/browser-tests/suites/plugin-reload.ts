@@ -23,7 +23,7 @@ import type { Page } from 'puppeteer'
 // jbrowse's workers, so an assertion built on either passes whatever the app
 // does, and wrapping window.Worker via evaluateOnNewDocument shows zero created
 // on this path — the volvox tracks these tests open do not reach a worker in
-// this harness. See agent-docs/TODO.md.
+// this harness.
 
 // Installing a plugin flips pluginsUpdated, and the autosave autorun turns that
 // into the reloadPluginManagerCallback that rebuilds the app. Driving it off
@@ -64,9 +64,8 @@ const suite: TestSuite = {
       // later task, and destroying it is loud: measured here, one reload logs
       // ~48 liveliness warnings whichever deferral is used (48 at 0ms, 49 at
       // 5s), because killing an MST tree invalidates computeds inside it that
-      // undisposed observer() reactions still watch. That is a known residual
-      // with its own entry in agent-docs/TODO.md, and every read in it is of a
-      // scalar or a reference on a tree nothing renders.
+      // undisposed observer() reactions still watch. That is a known residual:
+      // every read in it is of a scalar or a reference on a tree nothing renders.
       //
       // Not destroying at all is what zeroes that count, and it is not
       // available: the whole plugin-facing tree hangs off this root, so it

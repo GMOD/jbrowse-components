@@ -5,18 +5,10 @@ description: "A file-loaded graph (`gfaLocation`) draws all or nothing: past `ma
 
 # A file-loaded GFA becomes a worker track
 
-> Belongs in the graph plugin repo (jbrowse-plugin-graphgenomeviewer), under
-> its `agent-docs/ideas/`; it stays here until it moves.
+> Belongs in jbrowse-plugin-graphgenomeviewer's `agent-docs/ideas/`.
 
-The ceiling: parsing is cheap (a 606k-node GFA in 1.5 s), but `assertDrawable` refuses a graph past
-`maxGraphNodes`, a file graph has no region to cut, and the main thread reads
-the file whole.
-
-**The proposal, not yet agreed:** an in-memory GFA adapter that parses once in
-the worker, anchors on a reference path or the rGFA tags, and answers
-`getSubgraph(region)`, so a plain GFA becomes a track with the indexed route's
-locus cut.
-
-**The call:** whether to build it, and whether it lives here or in the graph
-plugin's repo (`jbrowse-plugin-graphgenomeviewer`, its `agent-docs/ideas/`). Check that
-repo for anything landed before proposing it.
+A file graph (`gfaLocation`) draws all or nothing: parsing is cheap (606k nodes in
+1.5 s), but `assertDrawable` refuses past `maxGraphNodes`, there is no region to
+cut, and the main thread reads it whole. An in-memory GFA adapter parsing once in
+the worker and answering `getSubgraph(region)` gives a plain GFA the indexed
+route's cut. The call: whether, and in which repo.

@@ -5,62 +5,20 @@ description: Extraction aims at other libraries copying JBrowse's patterns, so a
 
 # Ideas worth upstreaming
 
-The goal this doc is written against, in Colin's words (2026-08-19): *your goal
-isn't to make every app use your library, it's to make other libraries copy the
-ideas you value the most. The failure case is good ideas dying with your code.*
+Colin, 2026-08-19: the goal is "to make other libraries copy the ideas you value
+the most. The failure case is good ideas dying with your code." Everything is
+written down for agents in this repo, in a directory no build publishes, so the
+ideas die in the repo, which is cheaper to fix.
 
-JBrowse is a standard in genomics and a rounding error on npm. That combination
-makes adoption the wrong success metric for the packaging work in
-[lightweight-toolkit.md](lightweight-toolkit.md), and it makes propagation the
-right one.
+- **Genomics visualization**: JBrowse's name carries. `hpmath`, `regionRegistry`,
+  absolute-uint32 worker output, the backend ladder.
+- **General programming**: the idea travels alone (a React Compiler issue, a MobX
+  discussion). Worth writing:
+  [mobx-state-patterns](../../mechanisms/mobx-state-patterns.md) and
+  [green-checks-that-cannot-fail](../../mechanisms/green-checks-that-cannot-fail.md).
 
-## The failure case here is narrower than "dying with the code"
-
-The ideas are written down. `agent-docs/` and its ADRs hold the reasoning
-behind most non-obvious decisions in this repo.
-
-All of it is addressed to agents working in this repository, in this
-repository's dialect, in a directory `.prettierignore` skips and no build
-publishes. The only outward-facing narrative channel is `website/blog/`, and
-nearly all of its entries are release announcements. `planRegionFetch` appears
-nowhere under `website/`.
-
-So the ideas will not die with the code. They will die *in the repo*, which is
-a different problem and a much cheaper one to fix.
-
-## Two audiences, and they do not behave alike
-
-**Genomics visualization.** JBrowse's name carries weight, the blog reaches the
-people who care, and the genome-specific work is the differentiator rather than
-a limitation — `hpmath`'s float32 bp precision, `regionRegistry`, absolute-uint32
-worker output, and the Canvas2D → WebGL2 → WebGPU ladder with a
-backend-agnostic lifecycle. Publish these under JBrowse's own name.
-
-**General programming.** The JBrowse name is close to invisible and the idea has
-to travel on its own, to wherever that audience already is — a React Compiler
-issue, a MobX discussion, a post that never needs the word "genome." Two
-groups of these are worth writing:
-
-- [mobx-state-patterns](../../mechanisms/mobx-state-patterns.md) — the autorun
-  plan/installer split and the discriminated lifecycle getter.
-- [green-checks-that-cannot-fail](../../mechanisms/green-checks-that-cannot-fail.md)
-  — eight checks here that passed for structural reasons, and how each was
-  caught.
-
-## What makes an extraction finished
-
-A published package nobody installs propagates nothing on its own, and a post
-with no runnable artifact behind it propagates less than it should. The package
-is what makes an idea citable and runnable; the writeup is what makes it
-findable. Neither half works alone, which is the ordering trap in
-[lightweight-toolkit.md](lightweight-toolkit.md)'s work list — every item there
-is internal refactoring that *enables* propagation without being it.
-
-So the test for an extraction proposal is: **name the transferable idea it
-carries and the audience it reaches.** An extraction that cannot answer that is
-tidying, which is fine, but it should not be counted against this goal.
-
-An idea that has passed that test lives in
-[mechanisms/](../../mechanisms/README.md), stated so a reader with no genomics can
-adopt it — both groups above are already there. This file stays the plan: which audience each one is for, and what
-still has to be written or packaged to reach them.
+A package makes an idea citable and runnable, a writeup findable; neither works
+alone. **The test for an extraction proposal
+([lightweight-toolkit](lightweight-toolkit.md)): name the transferable idea and
+the audience.** One that cannot is tidying. An idea that passed lives in
+[mechanisms/](../../mechanisms/README.md); this file says what is still to write.

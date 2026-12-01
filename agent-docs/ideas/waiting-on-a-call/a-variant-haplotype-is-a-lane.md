@@ -5,62 +5,23 @@ description: A frameshift's codons drawn on reference coordinates sit where they
 
 # A variant haplotype is a lane
 
-A frameshift moves every codon after it. Drawn on reference coordinates those
-codons sit where they do not exist, so a track of them is a fixture rather than
-a representation: `protein/ccr5_delta32`'s reading-frame track is exactly that,
-and it is honest only because the figure never claims the positions are real.
-Any general form of "render the consequence" inherits the problem, and the
-escape (gaps that line the codons back up) is a sequence alignment written out
-by hand.
+A frameshift's codons drawn on reference coordinates sit where they do not exist
+(`protein/ccr5_delta32`'s reading-frame track is honest only because the figure
+claims no positions). Build the sequence the variant describes, align it, and
+draw the gene on it: a multiway lane already cuts a transcript at a deletion.
 
-Build the sequence the variant describes instead, align it to the reference,
-and draw the gene on it.
+Missing:
 
-## What already draws it
+- **A haplotype sequence and CIGAR** from a VCF and phasing. `bcftools consensus
+  -H 1` and `minimap2` write them
+  ([the draft](ccr5-delta32-allele-tutorial-draft.md) is the spec in prose).
+- **A CDS re-derived on it**, the only new logic: walk the transcript through the
+  alignment, translate, end at the first stop. Without it the lane shows the hole
+  and the reference CDS extent.
 
-`reference/MULTIWAY_SYNTENY_DISPLAY.md`: a lane draws its gene's representative
-transcript, placements come through the alignment, and a deletion opens a hole
-that cuts the gene's exons, intron lines and hit boxes, the label moving to the
-widest surviving piece. A row the anchor lacks draws between the lanes that
-carry it. A haplotype lane beside the reference therefore needs no drawing code:
-CCR5's 32 bases already come out as a hole through the transcript.
+Two variants in cis are one sequence and compound heterozygosity two lanes, so
+cis and trans are visible, where a per-variant consequence must decide first.
 
-## What is missing
-
-**A haplotype sequence and its CIGAR**, from a VCF and a phasing. Standard
-tools already do it: `bcftools consensus -H 1` writes the haplotype, `minimap2`
-aligns it back. `demos/ccr5/` holds a Δ32 allele built by hand instead
-(`build_ccr5_delta32.py` cuts the 32 bases out and writes a two-block PAF); the
-tutorial draft that walks the two commands is the feature's specification in
-prose.
-
-**A CDS re-derived on that sequence.** The only new logic, and small: walk the
-transcript through the alignment onto the alt sequence, translate, end the CDS
-at the first stop the alt sequence actually has. Without it a lane shows the
-hole and still draws the reference CDS extent, which misses the point that the
-protein ends early. With it the CDS is an interval on a real sequence and the
-premature stop is a position, so nothing is projected.
-
-## Why two hits come out right
-
-A haplotype carrying both variants is one sequence. Two frameshifts that
-restore the frame give a CDS that runs long, and the lane draws it. Compound
-heterozygosity is two alt sequences and two lanes, so cis and trans are visible
-rather than assumed. A consequence computed per variant on reference
-coordinates has to decide cis or trans before it can compose anything, which is
-where such tools are wrong most often.
-
-## Open, and why this is not built yet
-
-- **Where the sequence comes from.** Built per region on demand, or
-  materialized like `demos/ccr5/`. On demand keeps it honest for any VCF;
-  materialized is what today's adapters can already read.
-- **Unphased input.** Refuse, or draw the haplotypes as unphased and say so. A
-  guessed phasing would reintroduce exactly the error this avoids.
-- **Whether the re-derived CDS is a property of the projection** (the lane
-  computes it) **or its own track** (an adapter serves the alt annotation). The
-  second is testable without a view.
-- Structural variants and repeats make the alignment ambiguous here as
-  anywhere; nothing about this removes that.
-- A consequence string (HGVS, LoF) still belongs in a table or a popup, where
-  text belongs, and not as drawn geometry.
+Open: built per region on demand or materialized; unphased input refused or drawn
+as such, never guessed; whether the CDS is the lane's or a track of its own (the
+second is testable without a view). HGVS text stays in a table.

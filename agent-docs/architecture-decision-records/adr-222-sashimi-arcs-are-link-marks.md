@@ -92,9 +92,9 @@ the input to this decision.
 - `SashimiArcsOverlay`, `SashimiArcsSvg`, `projectSashimiArcs`,
   `overlaySections.ts` and the `sashimiArcSections` getter go.
   `SashimiLabelsOverlay` and the `sashimiLabels` getter hold what is left.
-- A junction track of its own
-  ([a-quantitative-splice-junction-track-of-its-own](../ideas/waiting-on-a-call/a-quantitative-splice-junction-track-of-its-own.md))
-  is now a feed and two marks away from the mark display, not a new renderer.
+- A junction track of its own needs no new track type: a caller's junction table
+  draws on the mark display as arcs and counts (`rnaseq.md`, "junction tables"),
+  and the band's feed is a feed and two marks away from it.
 
 ## Known limits
 

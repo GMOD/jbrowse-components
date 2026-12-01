@@ -156,7 +156,7 @@ with `y2` are on, on four conditions the numbers name:
 - **A constant color has to ride as a scalar, not a lane.** The other four, and
   the same conclusion
   [wiggle-instance-records-carry-per-row-constants](../ideas/ready/wiggle-instance-records-carry-per-row-constants.md)
-  reached from the GPU side in its §3: a per-row color table shrinks every
+  reached from the GPU side: a per-row color table shrinks every
   record and turns a recolor into one small upload. Met from the encoder side
   it also shrinks the payload the worker ships and `rpcDataMap` retains.
 - **A multi-wiggle encodes one layer per source, with the row as a per-layer

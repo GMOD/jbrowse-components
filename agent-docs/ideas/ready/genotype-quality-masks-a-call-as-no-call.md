@@ -5,42 +5,17 @@ description: A multi-sample variant display draws a GQ 3 het in the same allele 
 
 # Genotype quality masks a call as a no-call
 
-Read `plugins/variants/src/CLAUDE.md` first: its hot-loop rules and the
-fetch/layout/render invalidation tiers constrain this.
+A GQ 3 het draws in the color of a GQ 99 one. Read
+`plugins/variants/src/CLAUDE.md` first. The GT-only path (`processGenotypes`)
+never surfaces GQ; it needs `feature.get('samples')`, as `makePhaseSetReader`
+takes.
 
-The GT-only fast path (`feature.processGenotypes`, `shared/alleleCounts.ts`)
-never surfaces DP/GQ/AD/PL. Getting them requires the heavier
-`feature.get('samples')` escalation the PS-phasing coloring already takes
-(`makePhaseSetReader`, `shared/phaseSetReader.ts`).
+- `genotypeQualityThreshold`, default 0 (off): below it a genotype renders as
+  no-call grey, reusing that path end to end with no shader or legend work, where
+  dimming would not. A masked cell must reach the main-thread hue (ADR-203) as a
+  no-call.
+- A fetch input (`rpcProps()`), through `executeVariantCellData.ts` into
+  `computeVariantCells.ts`; a slider in `filterMenuItems` with presets 20 and 30.
 
-## The change
-
-- A `genotypeQualityThreshold` config slot, default `0`, which is off and
-  leaves today's path unchanged. When set, a genotype with `GQ < threshold`
-  renders as no-call grey instead of its allele color. Masking is chosen over
-  continuous dimming because it reuses the existing no-call rendering end to
-  end, with no shader or legend work.
-- The `color` hue resolves on the main thread
-  ([ADR-203](../../architecture-decision-records/adr-203-the-variant-cells-hue-resolves-on-the-main-thread.md)),
-  so a masked cell has to reach it as a no-call rather than as a color the
-  repaint would overwrite.
-- It is a fetch input (it belongs in `rpcProps()`), threaded through
-  `VariantRPC/executeVariantCellData.ts` into `computeVariantCells.ts`.
-- A slider beside the "Minor allele frequency" and "Missingness" ones that
-  `filterMenuItems` carries in `variantDisplayMenuItems.ts`, with presets
-  GQ ≥ 20 and GQ ≥ 30.
-
-## Deferred past the first cut
-
-- Whether masking also feeds the MAF filter, since a masked het should not
-  count toward AF. That couples to `minorAlleleFrequencyUtils.ts`.
-- VAF coloring from AD, which the same plumbing unlocks: color het cells by
-  allelic fraction, for a somatic or mosaic cohort view.
-
-## What waits on it
-
-Reviewing a `deNovoCandidate` site
-([ADR-279](../../architecture-decision-records/adr-279-a-pedigree-feeds-a-per-site-mendelian-check-and-the-assembly-states-transmission.md))
-as a de novo mutation, since on low-coverage calls most such sites are
-genotyping errors
-([multi-sample-variant-display](../collections/multi-sample-variant-display.md)).
+Deferred: whether a masked het counts toward the MAF filter; VAF coloring from AD.
+Reviewing a `deNovoCandidate` site (ADR-279) waits on this.

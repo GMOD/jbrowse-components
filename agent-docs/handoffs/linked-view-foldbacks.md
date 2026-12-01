@@ -19,57 +19,21 @@ users to really intuitively understand our visuals".
 ## State on 2026-11-29, end of day
 
 - **jbrowse-components main** carries everything under Landed. CI's Push
-  workflow and the downstream canary were green at `1d8bf387cd`; the last
-  Landed bullet and this handoff went out after it.
+  workflow and the downstream canary were green at `1d8bf387cd`; the
+  junction-count keepout (`Keepout` in `features/junctions/labelLayout.ts`) went
+  out after it.
 - **ggjbrowse main `e28f186`** has the engine from `1d8bf387cd`, its tests and
-  the R halves of its figures. It lacks the last Landed bullet.
+  the R halves of its figures. It lacks that keepout.
 - **The 53 reshot figures are published** (`figures.lock` on main; 48 moved,
   five compose parts were unchanged). The four shot after the tightest-first
   fix were checked against their published copies first.
 
 ## Landed
 
-Each ADR holds the rule, its costs and what was declined.
-
-- **The two arc bands are named Aggregate arcs and Per-read arcs** (Colin's
-  pick). Config slots keep their names.
-- **An unpaired split piece paints its own mapping strand in the linked view**
-  (ADR-289), and a chain counts as split from the SA tag too (`523dde8bed`).
-- **Aggregate-arc counts that would overprint are set apart**
-  (`features/junctions/labelLayout.ts`).
-- **A read that folds back over itself takes two rows, in two blocks by top
-  strand** (ADR-290).
-- **The linked view paints a plain fill by insert size and orientation**
-  (ADR-292).
-- **One-row molecules are placed by their SV evidence, then widest first**
-  (ADR-293): split reads, SV-size gaps, discordant pairs, each combination a
-  block.
-- **A paired read split by an inversion paints a tint of the LL green or RR
-  blue its connector paints** (ADR-294); the key lists each tint under its
-  pair color.
-- **In the per-read arcs band thin arcs paint over thick ones**
-  (`arcPaintOrder`), and **only a split join draws
-  breakend feet** (ADR-286, amended).
-- **A split junction draws on 1% of the depth at its feet** (ADR-296,
-  `junction.splitFraction`), which clears the chimera arcs of a deep RNA-seq
-  gene. It amends ADR-288, which had declined a depth-relative floor; Colin
-  had no preference on the value.
-- **The aggregate arcs stand in a 60 px strip above coverage, stroked 1 to
-  6 px and more see-through the wider they are** (ADR-295), Colin's pick. On a
-  short track coverage is fitted first.
-- **Molecules in several regions are placed tightest first** (ADR-293,
-  amended the same day). As first pushed that block was widest first too, and
-  at `cancer_sv/k562_fusion_inspector_reads` the pile at the seam drew
-  interleaved with long intron lines; the figure reshoot caught it. No
-  reviewer read the one-line fix: it restores the earlier order for that
-  block with the earlier test, 362 related suites pass, and the reshot figure
-  draws its wedge again (`round7-widest/figures/crossfix/`).
-- **A junction count keeps clear of the band chip rows** (`Keepout` in
-  `features/junctions/labelLayout.ts`, `bandChipRowsOnScreen`), as it keeps
-  off a region divider. The `circrna/zkscan1_backsplice` count it was written
-  for had already moved clear when the arcs went to their strip above
-  coverage; it still applies to the tallest arcs' counts at a strip's top and
-  to arcs over coverage. No figure moved.
+Each ADR holds the rule, its costs and what was declined: ADR-286 (amended), 289,
+290, 292, 293 (amended), 294, 295 and 296. The one-line "tightest first" fix for
+molecules in several regions (ADR-293) had no reviewer; the related suites and
+the reshot `cancer_sv/k562_fusion_inspector_reads` hold it.
 
 ## Decided, nothing to build
 
@@ -164,11 +128,6 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
 
 ## Figures
 
-- **Republished earlier on 2026-11-29**: 49 figures after two rows for a fold,
-  then five more after the fold order and the derived color
-  (`round5-figures/`, `round6-review/figs/`).
-- **Published at the end of 2026-11-29**: the 53 named in
-  `round7-widest/figures/publish-commands.txt`; logs `publish[123].log` there.
 - **The `paper/sv_*` figures are published too** (`publish-paper.log`,
   before/after pairs in `round7-widest/figures/paper-pairs/`). The SUZ12
   read-evidence figure's PacBio track grew to 380 px at 3 px rows: widest
