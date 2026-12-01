@@ -140,7 +140,5 @@ reload and included in a share link.
 
 A display joins this vocabulary by reading these objects through the shared
 code.
-[The grammar, stage by stage](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/GRAMMAR_STAGES.md)
-names the code behind each object, and
-[the grammar of graphics spec](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/GRAMMAR_OF_GRAPHICS.md)
-the features declined so far.
+[The grammar of graphics spec](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/GRAMMAR_OF_GRAPHICS.md)
+names the code behind each object and the features declined so far.

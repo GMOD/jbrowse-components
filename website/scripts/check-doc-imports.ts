@@ -429,7 +429,7 @@ function scanRelativeAnchors(path: string, lines: string[]): Problem[] {
 // failure that actually happens.
 //
 // Scoped to developer_guides plus the agent docs that state current API
-// (ARCHITECTURE.md, DISPLAY_PIPELINE.md, GRAMMAR_STAGES.md): the tutorials and
+// (ARCHITECTURE.md, DISPLAY_PIPELINE.md, ARCHITECTURAL_LIMITS.md): the tutorials and
 // FAQ are full of gene symbols (`CDKN2A`), accession IDs, and third-party type
 // names that legitimately don't appear in this repo. The rest of agent-docs is
 // exempt because the ADRs deliberately record superseded
@@ -475,7 +475,6 @@ const SYMBOL_EXEMPT_FILES = new Set([
 const SYMBOL_FILES = new Set([
   join(repoRoot, 'agent-docs', 'ARCHITECTURE.md'),
   join(repoRoot, 'agent-docs', 'reference', 'DISPLAY_PIPELINE.md'),
-  join(repoRoot, 'agent-docs', 'reference', 'GRAMMAR_STAGES.md'),
   join(repoRoot, 'agent-docs', 'reference', 'ARCHITECTURAL_LIMITS.md'),
 ])
 // Every CLAUDE.md is symbol-checked too — see claudeDocs() below for why, and

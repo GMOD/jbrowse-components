@@ -51,7 +51,7 @@ Nothing generates these, so change both by hand in the same pass:
   `reference/DISPLAY_PIPELINE.md`'s sections: change them with the lifecycle,
   mixins or upload patterns (`check-docs` checks their links, not their prose).
 - `website/docs/config_guides/grammar.md` is the public face of
-  `reference/GRAMMAR_STAGES.md`: a new grammar object or a respelling changes
+  `reference/GRAMMAR_OF_GRAPHICS.md`: a new grammar object or a respelling changes
   both.
 
 ## Third parties: say what we chose, not how they rank

@@ -8,7 +8,7 @@ description: The map of the code — plugins and the workspace tiers, the MST se
 JBrowse is a small core plus plugins, held in one mobx-state-tree session. This
 doc is the map: what the parts are, the rules that hold across all of them, and
 where to read next. Two systems carry most of the code and each has its own
-doc. [The grammar of graphics](reference/GRAMMAR_STAGES.md) says what a track
+doc. [The grammar of graphics](reference/GRAMMAR_OF_GRAPHICS.md) says what a track
 draws, and [the display pipeline](reference/DISPLAY_PIPELINE.md) says how it
 fetches and paints. [reference/README.md](reference/README.md) is the generated
 index of every reference doc.
@@ -204,12 +204,11 @@ plot. Each display's grammar settings together are its `plot`
 `plot` reads them, `applyPlot` writes a draft, and `plotProblems` says what a
 draft cannot draw.
 
-The stages, the code that answers each and the decisions that hold each in
-place are [reference/GRAMMAR_STAGES.md](reference/GRAMMAR_STAGES.md). Before
-proposing a channel, scale kind or transform, read
-[reference/GRAMMAR_OF_GRAPHICS.md](reference/GRAMMAR_OF_GRAPHICS.md), which
-holds the positions taken and the features declined. Every word and where it
-sits is [reference/CONFIG_SPELLINGS.md](reference/CONFIG_SPELLINGS.md).
+The stages, the code and decisions behind each, the positions taken and the
+features declined are
+[reference/GRAMMAR_OF_GRAPHICS.md](reference/GRAMMAR_OF_GRAPHICS.md).
+Every word and where it sits is
+[reference/CONFIG_SPELLINGS.md](reference/CONFIG_SPELLINGS.md).
 
 ## Drawing a track
 
@@ -227,7 +226,7 @@ shaders are [reference/GPU_RENDERING.md](reference/GPU_RENDERING.md).
 
 | Task | Read |
 | --- | --- |
-| Changing what a track draws, or a color, facet, rows or filter setting | [GRAMMAR_STAGES.md](reference/GRAMMAR_STAGES.md), then [GRAMMAR_OF_GRAPHICS.md](reference/GRAMMAR_OF_GRAPHICS.md) |
+| Changing what a track draws, or a color, facet, rows or filter setting | [GRAMMAR_OF_GRAPHICS.md](reference/GRAMMAR_OF_GRAPHICS.md) |
 | Adding a channel, scale, shape or transform step | [MARK_ENCODING.md](reference/MARK_ENCODING.md) |
 | Respelling or reviewing a config key | [CONFIG_SPELLINGS.md](reference/CONFIG_SPELLINGS.md), [CONFIG_PATTERN.md](reference/CONFIG_PATTERN.md) |
 | Writing or changing a display | [DISPLAY_PIPELINE.md](reference/DISPLAY_PIPELINE.md), [DISPLAY_HOOKS.md](reference/DISPLAY_HOOKS.md), `packages/display-kit/CLAUDE.md` |
