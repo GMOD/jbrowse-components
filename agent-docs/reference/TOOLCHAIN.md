@@ -201,10 +201,8 @@ worktree segment means the generator ran against the primary checkout.
 `scripts/chromeBundleSizes.json` moves raw `gzipBytes` on every run and its
 checker gates only the rounded `*Kb` fields, so revert it unless one moved.
 
-**The CLI README is regenerated at pack time.** A local `generate_readme.sh`
-run adds whitespace churn around the `--help` block, and `autogen` mirrors the
-README into `website/docs/cli.md`. Fix CLI prose in `commands/*`, not the
-README.
+Fix CLI prose in `commands/*`, not the README, which is regenerated at pack time
+and mirrored into `website/docs/cli.md`.
 
 ## A `dependencies` entry can be load-bearing without being imported
 

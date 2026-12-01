@@ -7,13 +7,10 @@ kind: measurement
 
 # v4.3.0 config coverage
 
-- **In:** every `config*.json` at the `v4.3.0` tag, plus each JSON fence in its
-  tutorials and config guides that is a whole config, a track or an adapter.
-  The script wraps a fragment in a config with a stub assembly.
-- **Out:** a verdict per config from `validateConfig`, and every finding grouped
-  by the v4 spelling it names.
-- **Refresh:** `node scripts/measure-v4-config-coverage.ts --write`, then
-  `pnpm autogen`. `--verbose` prints each finding.
+Every `config*.json` at the `v4.3.0` tag, plus each JSON fence in its tutorials
+and config guides, through `validateConfig`. Refresh with
+`node scripts/measure-v4-config-coverage.ts --write`, then `pnpm autogen`;
+`--verbose` prints each finding.
 
 <!-- BEGIN GENERATED MEASUREMENT v4-config-coverage -->
 

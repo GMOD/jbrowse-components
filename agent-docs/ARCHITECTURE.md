@@ -58,22 +58,17 @@ leaf utils, and the product-assembly libs) → `plugins/*` (+ `example-plugins/*
 same tier) → `products/*` (web, desktop, cli, the embedded React components,
 img, capture).
 
-Dependencies run **down** this list. Three edges cross it upward on purpose, and
-each is recorded with its reason in `scripts/workspaceLayering.test.ts`, which
-pins them symmetrically — a new upward edge fails, and so does leaving a stale
-entry behind after one is removed. The test exists because pnpm links every
-workspace package into the root `node_modules`, so an undeclared import of any
-of them typechecks and runs.
-
-The load-bearing rule is the one with no exceptions — **no plugin ships a
-dependency on a product.** Test-only edges are allowed onto `@jbrowse/web`
-alone, which is where `createTestSession` lives.
+Dependencies run **down** this list; `scripts/workspaceLayering.test.ts` records
+the upward exceptions and fails a new or stale one. **No plugin ships a
+dependency on a product.** Test-only edges are allowed onto `@jbrowse/web` alone,
+which is where `createTestSession` lives.
 
 ## The state tree
 
 A view's track is session state that names its config by `trackId`; the config
 node a display reads is hydrated from the track's config plus the session's
-`trackConfigDeltas`. The MST rules that fail silently are in the root `CLAUDE.md`; the MobX shapes
+`trackConfigDeltas`. The MST rules that fail silently are in the root
+`CLAUDE.md`; the MobX shapes
 the code relies on are
 [mechanisms/mobx-state-patterns.md](mechanisms/mobx-state-patterns.md) and the
 public [mst_patterns.md](../website/docs/developer_guides/mst_patterns.md).
@@ -194,33 +189,20 @@ Vega-Lite spells them
 | `filter` | a list of field predicates, compiled to typed compares before the loop | `compilePredicates` (core) |
 | `transform`, `marks` | the mark display's steps and layers: what is derived, and which shape draws it | `runTransforms`, `encodeFeatures`, `createMarkBackend` |
 
-**One object per concept, and every surface reads it.** The menus, the legend,
-the axis, "Edit plot...", the agent API's `plot`, `jbrowse validate`, a share
-link and SVG export all go through the same object, so a display that spells a
-concept its own way is the bug. A display keeps its own fetch and layout and
-shares these parts; it becomes a mark display only when its whole picture is a
-plot. Each display's grammar settings together are its `plot`
-([ADR-204](architecture-decision-records/adr-204-every-display-edits-its-grammar-settings-as-one-plot.md)):
-`plot` reads them, `applyPlot` writes a draft, and `plotProblems` says what a
-draft cannot draw.
-
-The stages, the code and decisions behind each, the positions taken and the
-features declined are
+Every surface (menu, legend, axis, "Edit plot...", the agent API's `plot`,
+`jbrowse validate`, a share link, SVG export) reads that one object, so a display
+that spells a concept its own way is the bug. A display's grammar settings
+together are its `plot`
+([ADR-204](architecture-decision-records/adr-204-every-display-edits-its-grammar-settings-as-one-plot.md)).
+The stages, decisions and declined features are
 [reference/GRAMMAR_OF_GRAPHICS.md](reference/GRAMMAR_OF_GRAPHICS.md).
-Every word and where it sits is
-[reference/CONFIG_SPELLINGS.md](reference/CONFIG_SPELLINGS.md).
 
 ## Drawing a track
 
 A worker fetches and parses; the main thread uploads the result once and
 redraws it every frame through whichever backend the runtime picked, WebGPU,
 WebGL2 or Canvas2D. Every canvas display has a Canvas2D draw function, and SVG
-export reuses it, so the GPU path is an accelerator over it. A display is
-composed from MST mixins: one fetch foundation and whichever cross-cutting
-mixins it opts into. The stacks, the fetch autoruns, `rpcProps()` and
-`gpuProps()`, readiness, export and their silent-failure rules are
-[reference/DISPLAY_PIPELINE.md](reference/DISPLAY_PIPELINE.md); the backends and
-shaders are [reference/GPU_RENDERING.md](reference/GPU_RENDERING.md).
+export reuses it, so the GPU path is an accelerator over it.
 
 ## Where to read next
 

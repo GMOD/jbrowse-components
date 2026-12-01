@@ -19,13 +19,9 @@ a swing at 20 kb or on force-load would be a full refetch. Raising a budget
 refetches the refused region; lowering one re-banners from the stored
 measurement with no RPC.
 
-**The first refusal ends the batch and leaves the fetch running to its end.**
-`refusalScope` aborts the siblings on a signal of the fan-out's own and stops
-waiting for them, so the fetch ends the ordinary way with the verdict and its
-viewport stamp already committed, and the plan's next run declines on them.
-A linear display issues no separate estimate RPC. `CoreGetRegionByteEstimate` serves the track
-export, `jb.getFeatures`, and the circle's chord variant display, whose
-`CoreGetFeatures` takes no budget (`installChordFetch`).
+A linear display issues no separate estimate RPC. `CoreGetRegionByteEstimate`
+serves the track export, `jb.getFeatures`, and the circle's chord variant
+display, whose `CoreGetFeatures` takes no budget (`installChordFetch`).
 
 ## Measurement follows the viewport
 
@@ -45,12 +41,8 @@ whole-chromosome zoom passes the density axis and only the byte
 gate refuses it: chr1 is 5.5 MB by the index, over `fetchSizeLimit`'s 5 MB,
 while chr10 and chr17 are 2.8 MB and draw.
 
-`calculateFeatureDensityStats` (`stats.ts`) grows a window from a point 25% into
-the region. `densityProbeGate` can stop it once an *admitted* count reads
-`DENSITY_SETTLE_MARGIN` times over budget; growth still tests the raw count, so
-a filtered view is not refused on a population it filters away. A budget that
-cannot size a window (`0`, NaN from jexl) yields no gate. One window is one draw
-from a clumpy distribution. At a budget of 10 a window settles only past 40/px,
+A budget that cannot size a window (`0`, NaN from jexl) yields no gate. At a
+budget of 10 the probe window settles only past 40/px (`DENSITY_SETTLE_MARGIN`),
 which whole-chromosome RefSeq never reaches, so it falls through to the ladder
 and the exact count.
 
@@ -144,13 +136,11 @@ second.
   under the floor, one zoom-in from the whole-genome banner loaded it unasked;
   with a 120 MB one, a factor of 24 over the alignments adapters' 5 MB
   `fetchSizeLimit` default, the CRAM's 108.4 MB did the same.
-- **With no budget nothing is measured**, so the stored estimate goes stale
-  under the floor and re-banners on zoom-out for a place the view has left.
-- **A factor multiplies a raised limit too**: that factor of 24 over this
-  section's 60 MB is 1.44 GB.
-- **A wider budget makes the banner's zoom advice wrong the other way**: two
-  flat measurements above the floor drop "Zoom in to see features" while a
-  view under it would load.
+- **With no budget nothing is measured**, so the stored estimate goes stale under
+  the floor.
+- **A factor multiplies a raised limit too**: 24 over 60 MB is 1.44 GB.
+- **A wider budget turns the banner's zoom advice off** on two flat measurements
+  above the floor, where a view under it would load.
 
 ## A budget has a scope
 

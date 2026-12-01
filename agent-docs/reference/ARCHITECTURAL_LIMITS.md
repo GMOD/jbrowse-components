@@ -6,12 +6,8 @@ kind: spec
 
 # Architectural limits and weak points
 
-A **live register** of where the architecture stops working and why we accepted
-that; `ARCHITECTURE.md` says how it works. Cite symbols and files, never line
-numbers. Delete an entry when its retire condition is met. **Statuses:**
-Mitigated (a mechanism bounds it), Accepted (a cost we chose), Open (we would
-take a fix). An entry earns its place by being something you can trip over
-without knowing it exists; work items go in [../TODO.md](../TODO.md).
+Where the architecture stops working and why we accepted that. Delete an entry
+when its retire condition is met.
 
 ---
 
@@ -118,9 +114,6 @@ grows a track to its whole content.
   painters and hit tests snap to `backingScale` of the canvas's height and
   width, which matches except on a drawing buffer Chrome shrank. Their SVG
   export snaps to whole CSS px (`snapScale: 1`), whatever screen exports it.
-- **Uncapped, the reported scale is the dpr itself**, and the canvas's CSS box
-  is the store over the dpr, so the browser draws the store 1:1
-  (GPU_SHADERS.md §"Canvas scaling & hi-DPI").
 - **A DOM overlay over a canvas lands on the device grid when its offset from
   the canvas is whole device px** (`RowSeparatorLines` with `dpr`); the page
   offset above the canvas need not be.

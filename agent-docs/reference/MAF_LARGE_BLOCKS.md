@@ -28,8 +28,6 @@ kind: measurement
   on one region.
 - Declined: a WebAssembly SIMD kernel, whose first customer pays for the module
   and the build step.
-- Method for a kernel: measure the bare loop against the loop plus output, sweep
-  the working set, and peel the body one operation at a time.
 - One sequential scan per row measures 0.92x-1.06x. Reading the arena as
   `Uint32` measures 4.5x only by testing `folded >= 0x40`, which reclassifies
   `.` and `*`; the output-identical walk is 0.51x. A hoisted `uniformRows` scan

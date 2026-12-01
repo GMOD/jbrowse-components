@@ -14,10 +14,6 @@ display](https://jbrowse.org/jb2/docs/developer_guides/creating_gpu_display/).
 
 ## The JS codegen: the operating manual
 
-An export nothing imports is a line in the inventory report, not a build gate:
-a check whose findings all end in a suppression teaches people to suppress. What
-changes a verdict is a shader-side rule that stops being shared at all.
-
 **Generated constants have no re-export hops.** Import from
 `<base>.consts.generated.ts`, or from the package a `consts-out`/`js-export-out`
 names, never through a module that passes it along. A shader with entry points

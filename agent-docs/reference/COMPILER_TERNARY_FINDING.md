@@ -41,13 +41,6 @@ compiler's contract (don't mutate props/state), which MobX violates by design, s
   guards it, since catching it needs a real pan and zoom.
 - Setters and actions in hooks are safe: they memoize callback identity, not a value.
 
-No `observer` in the tree is compiled. A generic component is no exception:
-mobx-react's `observer` returns its argument's own type, so
-`observer(function Name<B>() {})` keeps `<B>` (`DisplayChromeBase`).
-`DisplayContextMenu` passes
-`menuItems={() => model.contextMenuItems()}` as a thunk so no render-time method read
-remains.
-
 A repo-wide observer opt-out and a custom ESLint rule were rejected: compiling every
 tracked `observer` `.tsx` found only benign coarsened reads, and only compiled output
 discriminates.
@@ -67,8 +60,6 @@ plain tsc. `pnpm test-ci-no-react-compiler` (`NO_RC=1`, which
 exercising that artifact; `NO_RC=1 npx jest <file>` runs one suite the same way. Its scope is every workspace whose published `main` is
 `build:esm` output.
 
-The compiler memoizes far more than the source's explicit `memo`/`useMemo`, so it stands in
-for a missing one and a sabotage check stays green (`useViewSvgFigure`'s `memo` was
-load-bearing and unverifiable until `NO_RC=1`). `'use no memo'` does not substitute: the
-compiler memoizes the whole chain, so opting out the component under test moves the
+It stands in for a missing `memo`, so a sabotage check stays green, and `'use no
+memo'` does not substitute: opting out the component under test moves the
 absorption a level down. Switch the plugin off for the run.

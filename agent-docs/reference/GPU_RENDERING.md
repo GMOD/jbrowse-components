@@ -15,14 +15,11 @@ SVG on both the on-screen and export paths composes none of this.
 
 ## `displayedRegionIndex`
 
-Zero-based index into `view.displayedRegions`, stable unless regions are added,
-removed or reordered. **Not** an index into `dynamicBlocks.contentBlocks`: one
-displayed region can yield several render blocks that share one GPU buffer and
-draw with different scissor clips. It joins `model.rpcDataMap`,
-`hal.uploadBuffer(regionKey, ...)` and `RenderBlock.displayedRegionIndex`. A
-comparative display keys on `sharedBackendKey(self.id)` instead, and dotplot
-carries that hash in the block's field, so the field is the key a block was
-uploaded under, not always an index.
+Zero-based index into `view.displayedRegions`, **not** into
+`dynamicBlocks.contentBlocks`: one displayed region can yield several render
+blocks that share one GPU buffer and draw with different scissor clips. A
+comparative display keys on `sharedBackendKey(self.id)` instead, so the field is
+the key a block was uploaded under, not always an index.
 
 ## The core contract
 
@@ -42,12 +39,8 @@ uploaded under, not always an index.
   no-ops that never throw, `getContext('webgl2')` keeps returning the lost
   context, and `getContext('2d')` returns `null` on any element that once had
   WebGL. Every re-init needs a canvas element that never held a context.
-- **The recovery budget is windowed** (`RecoveryBudget`): a lifetime counter would
-  spend a second loss an hour later on the first. A successful re-init does not
-  reset it, since every flap contains one; a real `webglcontextrestored` or
-  manual Retry does. A WebGPU device loss shares the budget, since that path
-  re-inits invisibly and uncapped would re-initialize against a dying device for
-  the life of the tab.
+- **The recovery budget is windowed** (`RecoveryBudget`), and a successful
+  re-init does not reset it, since every flap contains one.
 
 ## Upload patterns
 
@@ -156,12 +149,9 @@ display built that way.
   backend ran by asserting on the HAL, not the URL.
 - **An empty upload IS the release.** Skipping the call to save an upload leaves
   the previous frame's bytes on the GPU.
-- **Replacing a buffer mid-frame is legal because WebGPU defers the release.**
-  `destroy()` is validated against `queue.submit`, so freeing a buffer an open
-  pass already drew from fails the whole command buffer, blanking every track in
-  the frame with only a console validation error. `WebGPUHal` queues releases on
-  `pendingDestroy`; `MockHal.replacedWhileDrawn()` is where a renderer test says
-  which shape it has.
+- **Replacing a buffer mid-frame is legal because WebGPU defers the release**
+  (`pendingDestroy`); `MockHal.replacedWhileDrawn()` is where a renderer test
+  says which shape it has.
 - **A WebGPU canvas's configuration belongs to the element, not to the HAL.** Two
   HALs can share one element (a `model` prop swap, an init overlapping a
   cancelled one), and an unguarded `unconfigure()` releases the live HAL's.

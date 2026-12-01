@@ -146,20 +146,9 @@ Declined: track- or view-level facets, and a free y per section.
   The hover's name line is a display-level `tooltip` part, `{ show, field }`,
   not a per-mark channel
   ([ADR-267](../architecture-decision-records/adr-267-the-mark-tooltip-names-the-feature-from-a-lane-the-worker-fills.md)).
-- **A band is one config object**
-  ([ADR-231](../architecture-decision-records/adr-231-an-alignments-band-is-one-config-object.md),
-  [ADR-272](../architecture-decision-records/adr-272-an-arc-band-sits-above-over-or-below-coverage.md)):
-  `show` and `height`, and `placement` where the band has one, each meaning the
-  same in every band. `show` toggles a band, a layer or part of a mark, or the
-  arcs' context pairs, and nothing else.
 - **`encoding.y.rules` draws fixed lines.** A `rule` layer with a constant `y`,
   taking a zoom range and a per-row value, waits on a plot that needs either;
   the CNV figures carry no reference line, since their keys name the level.
-- **One checker per display, `configProblemsOf(conf)`, answers both Edit plot
-  and the corner chip.** The base runs `schemaPlotProblems`, the rule `jbrowse
-  validate` runs offline; a display's own rules stay out of `jbrowse validate`,
-  which reads data and not code. `liveNotices` adds what only loaded data can
-  say.
 - **No ordinal x**, until a declared plot wants equal-width columns. LD and the
   multi-sample matrix draw one column per variant under one `variantLayout`
   slot;
@@ -175,17 +164,11 @@ Declined: track- or view-level facets, and a free y per section.
 
 ## Where a proposal lands
 
-A new channel or scale kind is the encoder's (`markEncodingTypes.ts`) and needs a
-shape, or a layer as the text mark is, that reads it. A new guide is a hook on the
-mixin that owns the scale and a placement in the two shells. A transform is a
-`type` on `StepSnapshot` and on `TransformStep`, an arm in `runTransforms`, a
-member of the `MarkTransform` union and an arm in `stepsOf`, which a test and the
-compiler refuse to let disagree (ADR-150). It needs a `marks` config that wants
-it, not a display whose code it resembles (ADR-118). A new shape clears ADR-040's
-bar with two consumers. A display that wants the encoding for a meaning it cannot
-say hands the encoder a reader and says so at the call.
-Anything that composes a display stack from a declaration is what ADR-091
-measured and refused.
+A transform needs a `marks` config that wants it, not a display whose code it
+resembles (ADR-118); a new shape clears ADR-040's bar with two consumers. A
+display that wants the encoding for a meaning it cannot say hands the encoder a
+reader and says so at the call. Anything that composes a display stack from a
+declaration is what ADR-091 measured and refused.
 
 Two Canvas2D painting designs are refused on measurement: one rule-coded walker
 painting every box shape ran slower than the hand painter, and one `place` call

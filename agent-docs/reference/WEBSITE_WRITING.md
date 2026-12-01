@@ -110,10 +110,9 @@ no em-dashes.
 - A closing check against the raw data stays only as a JBrowse step a reader
   would repeat on their own data, such as opening the reads under a call. Cut a
   script that re-derives the figure's claim from the file.
-- `pangenome_ecoli` and `pangenome_cactus` take the same strains through the
-  same sections on purpose, so a reader can compare the two graph builders.
-- `ld_human` and `ld_mosquitoes` stay two pages: the mosquito inversion is past
-  what live LD computation reaches, so it reads a precomputed PLINK table.
+- `pangenome_ecoli` and `pangenome_cactus` take the same strains through the same
+  sections on purpose. `ld_human` and `ld_mosquitoes` stay two pages: the
+  mosquito inversion is past what live LD computation reaches.
 
 ### Voice
 
@@ -139,12 +138,11 @@ no em-dashes.
   page order, opening with a verb that says what JBrowse does (load a file as a
   track type, color, group, facet, open a view). The biology goes in the
   lead-in; a bullet names a step or a locus, not a finding.
-- Readers skip prose and copy commands, so cut content rather than compress it,
-  but keep every route a reader can run on their own data.
-- Say each thing once. Prose beside a figure adds what the caption lacks; prose
-  beside a fence adds what its keys and comments lack; a flag's explanation goes
-  in the comment in its fence. A sentence naming another tutorial needs a step
-  that uses it, or the link goes under See also.
+- Cut content rather than compress it, but keep every route a reader can run on
+  their own data.
+- Say each thing once: prose adds what the caption or fence lacks, and a flag's
+  explanation goes in the comment in its fence. A sentence naming another
+  tutorial needs a step that uses it, or the link goes under See also.
 
 ### Typography
 
@@ -203,8 +201,6 @@ no em-dashes.
 - A `sidebar_label` leads with the word its kin lead with:
   `Synteny (MCScan anchors)`.
 - **A See also entry is a bare link** with no qualifier.
-- Describe setup by its steps, and cut a convenience pitch such as "nothing to
-  install".
 - **Link a genomes.jbrowse.org page where the page loads data from it**, saying
   what it loads. A page building its assembly from FASTA links none until it
   loads the hub; a staging.genomes.jbrowse.org link stands until v5 ships, and

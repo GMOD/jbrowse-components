@@ -107,8 +107,7 @@ Each of these produces a plausible figure rather than an error:
   before blaming a row shuffle; a graph pane differing between shoots minutes
   apart usually means the hosted plugin's `latest/` moved.
 - **A hosted-UCSC-hub spec needing hg38 sequence stalls** on hgdownload's
-  hg38.2bit; put it on a demo config whose sequence jbrowse.org serves
-  (demos/cancer_sv's assembly block).
+  hg38.2bit; use a demo config whose sequence jbrowse.org serves.
 
 ### Verifying
 
@@ -147,10 +146,8 @@ DisplayChrome element has height 0. Pick a drawn element.
 
 ## Slow figures are SwiftShader, not the app
 
-To regenerate a slow figure use `--headed` (or `xvfb-run`) before raising
-timeouts; capture geometry is unaffected. Switching the default would rewrite
-every PNG once. A spec dying on data volume says something about SwiftShader,
-not the product, and stays out of captions.
+Use `--headed` (or `xvfb-run`) before raising timeouts; capture geometry is
+unaffected. Switching the default would rewrite every PNG once.
 
 ## A build older than the checkout draws the old app
 

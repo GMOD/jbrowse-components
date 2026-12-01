@@ -29,11 +29,10 @@ follows is what nothing refuses.
   `setup-worktree.sh` branches from local `main`; a worktree made another way can
   predate a fix and fail a gate on it. `git merge-base --is-ancestor main HEAD`
   tells you and `git rebase main` fixes it.
-- **A hand-made worktree is not an installed one.** `git worktree add` installs
-  nothing, and typecheck dies without the gitignored `buildInfo.ts`. Install it
-  with `pnpm install --frozen-lockfile` rather than symlinking the primary's
-  `node_modules`: the per-package `@jbrowse/*` links are relative, so every
-  workspace import resolves back to the primary's sources.
+- **A hand-made worktree is not an installed one**: `git worktree add` installs
+  nothing. Run `pnpm install --frozen-lockfile` rather than symlinking the
+  primary's `node_modules`, whose relative `@jbrowse/*` links resolve back to the
+  primary's sources.
 - **`TS2307` on a `@jbrowse/*` subpath is a missing link, never a missing
   build.** A rebase that picks up a new workspace package leaves the install
   behind; `pnpm install` fixes it in seconds. A plain dependency bump does the

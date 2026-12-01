@@ -6,10 +6,8 @@ kind: spec
 
 # Fetch keys, zoom staleness and the fetch skeleton
 
-[DISPLAY_PIPELINE.md](DISPLAY_PIPELINE.md#rpcprops--gpuprops-pattern) states the tiers;
-this doc holds the rules behind them: what invalidates a fetch, an upload and a frame,
-how a per-region display decides its cached data is stale under zoom, and the one machine
-every fetch runs on.
+The tiers are in
+[DISPLAY_PIPELINE.md](DISPLAY_PIPELINE.md#rpcprops--gpuprops-pattern).
 
 ## What each tier costs when it moves, and who is zoom-sensitive
 
@@ -43,14 +41,11 @@ rebuilds and freezes it, so build a fresh class instance rather than mutating on
 
 ## Pick the payload out of the snapshot; never subtract from it
 
-The subtractive spelling (snapshot minus an exclusion list) fails silently. A slot nobody
-excluded becomes an RPC cache key (`height`, which the resize handle writes every drag
-frame). The leaking names come from another package's schema, so whoever adds a
-main-thread slot has no reason to open a display plugin's `rpcProps()`. And the superset
-reaches the typed args through a cast, the assertion that would have caught the extras.
-Pick the slots the worker reads, off a key list the compiler checks exhaustive against
-the interface it reads them through; a slot present only to invalidate gets its own named
-field.
+A slot nobody excluded becomes an RPC cache key (`height`, which the resize
+handle writes every drag frame), and whoever adds a main-thread slot in another
+package has no reason to open a display's `rpcProps()`. Pick the slots off a key
+list the compiler checks exhaustive against the interface the worker reads; a
+slot present only to invalidate gets its own named field.
 
 ## Per-region zoom-staleness
 
@@ -98,13 +93,10 @@ A hand-written `observable.map<number, …>()` is the thing to notice in review.
 
 ## Theme-derived render inputs are session getters, not pushed volatiles
 
-A palette is a pure function of the active theme, so derive it in a model getter,
-`<plugin builder>(getPaletteHost(self).palette)`, that `gpuProps()` / `renderState` read
-directly. Do **not** push it into a volatile from a React `useEffect`: the effect runs
-only on mount, so SVG export and RPC, which have no component, see a null palette and
-render blank. A drawing autorun follows the same rule. Read `session.palette`, not
-`session.theme`: the palette is the serializable, toolkit-free one that crosses the RPC
-boundary.
+Derive a palette in a model getter over `getPaletteHost(self).palette`, not in a
+volatile a React effect pushes: the effect runs only on mount, so SVG export and
+RPC see a null palette and render blank. Read `session.palette`, the serializable
+one, not `session.theme`.
 
 ## `rpcProps()` loop trap and how to break it
 
@@ -112,12 +104,9 @@ A fetch-result derivative in `rpcProps()` loops forever: `setCellData` changes a
 value, `rpcProps()` changes, `SettingsInvalidate` runs `invalidateSettings`, which clears
 `cellData`, which changes the derived value again.
 
-**Rule:** `rpcProps()` contains only user-controlled settings. Never include `cellData`,
-`samplePloidy` or any getter that reads them. Split the computation: `rpcProps()` gets a
-cache-key version from user inputs only, and the part needing fetch-result data stays in
-a separate view used for rendering. In the variant case, `rpcProps().sampleFilter` reads
-`sourcesBase` (before haplotype expansion); the client's `drawnRows` view reads
-`samplePloidy` for rendering only, and the worker expands haplotype rows itself.
+`rpcProps()` contains only user-controlled settings. Split the computation: in
+the variant case `rpcProps().sampleFilter` reads `sourcesBase` (before haplotype
+expansion), and `drawnRows` reads `samplePloidy` for rendering only.
 
 ## Row order is not a fetch input
 
@@ -134,9 +123,8 @@ the autorun over it: the abort rotation, the leading edge, the unconditional
 (`packages/display-kit/CLAUDE.md`).
 
 `FetchPhases` is the `prepare`/`run`/`commit` contract for the global and
-comparative families; per-region is deliberately not this shape (see
-`RegionFetchContext`). `handleFetchError` swallows an abort and any failure of a
-fetch no longer current.
+comparative families; per-region is deliberately not this shape
+(`RegionFetchContext`).
 
 Every installer's first run is a microtask, not the install call: a model is built and
 configured in the same synchronous block, and a fetch issued between the two runs against

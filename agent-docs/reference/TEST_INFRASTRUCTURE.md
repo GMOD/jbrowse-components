@@ -42,13 +42,6 @@ an odd CSS px lands half a device px off, so its cells blur and the overlays
 over it smear: SVG lines across three device rows, HTML boxes as one full row
 and a half.
 
-- **A screen shows none of it.** With `--force-device-scale-factor`, Chrome
-  snaps the canvas and the HTML or SVG over it from the same page offset, as
-  Firefox does at `layout.css.devPixelsPerPx`. Both stay crisp at dpr 1 to 2
-  and at every page offset `probe-overlay-device-origin.ts --nudge` tried at
-  1.25 and 1.5. With the canvas box on whole device px (GPU_SHADERS.md
-  §"Canvas scaling & hi-DPI"), its Canvas2D readback finds the store on
-  screen 1:1.
 - **Element screenshots smear too.** Puppeteer rounds the clip to whole CSS
   px, and Firefox re-renders it a fraction of a device px off. Cut the
   element's device px from a viewport screenshot (`probe-variant-device-grid.ts`'s
@@ -234,12 +227,9 @@ MST and MobX:
 - **`view.setNewView` is a jump**: it settles the coarse blocks on every call,
   so a pan driven by it re-fires anything keyed on `settledDynamicBlocks` each
   frame. Drive pan frames with `view.scrollTo`.
-- **A throw inside an `autorun` or `observer` body fails no test**: MobX logs
-  `[mobx] Encountered an uncaught exception… in 'Reaction[Name]'` to
-  `console.error`, swallows it, and the suite reports passed. Assert with
-  `onReactionError` from `mobx`: push errors from its callback, run the action,
-  call the returned disposer, `expect(errors).toEqual([])`. Reach for it
-  whenever the symptom is console output.
+- **MobX swallows a throw inside an `autorun` or `observer` body** and logs it;
+  the contract gate fails the test on that line. A test that mocks
+  `console.error` leaves the gate, so assert with `onReactionError` there.
 
 Fixtures:
 

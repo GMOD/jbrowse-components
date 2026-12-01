@@ -7,9 +7,9 @@ kind: measurement
 # Cold load to first alignments paint
 
 A small load waits on serialized round trips and diffuse CPU, a repeat visit on
-CPU and GPU, and a deep window on one RPC worker. Figures were taken in October
-and November 2026 on ada (production build, headless Chrome, usually pinned to 4
-cores, medians of interleaved runs).
+CPU and GPU, and a deep window on one RPC worker. Figures are from ada
+(production build, headless Chrome, usually pinned to 4 cores, medians of
+interleaved runs).
 
 **Take any number again** with
 [`probe-coldload-phases.ts`](../../products/jbrowse-web/browser-tests/probe-coldload-phases.ts)
