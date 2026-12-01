@@ -39,8 +39,12 @@ no compiler between them.
 - A contig the file does not list gives empty tables and a `missingContigs`
   entry. `fileRegions` gives `hasData` null where the index cannot tell, and
   drops no contig.
+- `recordEnds` gives where a contig of unknown length stops, a region at a time
+  and decoding no sample.
 - `byteLimit` and `spanLimit` refuse, naming the regions asked for; `rowLimit`
-  refuses a read with no region, naming the table.
+  refuses a read with no region, naming the table. A VCF's `samples` are counted
+  before any is decoded. Its records are held by then, whose lines alone fill
+  V8's heap somewhere between 0.8 and 1.6 GB of text, which ends the process.
 - The header decides a column's shape, never the data: a VCF `Number=1` key is a
   value, any other an array per record, a flag a boolean. A region of biallelic
   sites then types `AC` as any other does.

@@ -1,11 +1,20 @@
 import { isContigSource } from '@jbrowse/core/data_adapters/BaseAdapter'
-import { tablesAdapter } from '@jbrowse/core/data_adapters/getFeatureAdapter'
+import {
+  tablesAdapter,
+  tablesFeatureAdapter,
+} from '@jbrowse/core/data_adapters/getFeatureAdapter'
+import {
+  DEFAULT_BYTE_LIMIT,
+  overByteLimitError,
+} from '@jbrowse/core/data_adapters/tables'
+import { overByteBudget, totalRegionBytes } from '@jbrowse/core/rpc/byteBudget'
 
 import { sequenceRegions } from './assembly.ts'
 
 import type { ResolvedAssembly } from './assembly.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { Contig } from '@jbrowse/core/data_adapters/BaseAdapter'
+import type { TablesRegion } from '@jbrowse/core/data_adapters/tables'
 
 /**
  * The end a whole contig reads to where nothing states its length: the most
@@ -114,4 +123,46 @@ export async function fileRegions(
     lengthKnown: length.map(l => l !== undefined),
     hasData: contigs.map(c => c.hasData ?? null),
   }
+}
+
+export interface RecordEndsArgs {
+  adapterConfig: Record<string, unknown>
+  sequenceAdapter?: Record<string, unknown>
+  regions: TablesRegion[]
+  byteLimit?: number
+}
+
+/**
+ * The end of the furthest record in each region, null where one holds none.
+ * Reads a region at a time and decodes no sample. An adapter that streams its
+ * lines, as a tabix VCF's does, holds no record either.
+ */
+export async function recordEnds(
+  pluginManager: PluginManager,
+  {
+    adapterConfig,
+    sequenceAdapter,
+    regions,
+    byteLimit = DEFAULT_BYTE_LIMIT,
+  }: RecordEndsArgs,
+) {
+  const adapter = await tablesFeatureAdapter(
+    pluginManager,
+    adapterConfig,
+    sequenceAdapter,
+  )
+  const named = regions.map(r => ({ assemblyName: '', ...r }))
+  const bytes = await totalRegionBytes(adapter, named)
+  if (overByteBudget(bytes, byteLimit)) {
+    throw overByteLimitError(regions, bytes, byteLimit, 'features')
+  }
+  const end: (number | null)[] = []
+  for (const region of named) {
+    let furthest: number | null = null
+    await adapter.getFeatures(region).forEach(feature => {
+      furthest = Math.max(furthest ?? 0, feature.get('end'))
+    })
+    end.push(furthest)
+  }
+  return { end }
 }

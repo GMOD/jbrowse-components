@@ -133,6 +133,11 @@ export default class VCFFeature implements Feature {
     return this._id
   }
 
+  /** How many samples `get('samples')` lists, without decoding them. */
+  sampleCount() {
+    return this.variant.FORMAT ? this.variant.sampleNames.length : 0
+  }
+
   processGenotypes(callback: GenotypeCallback) {
     this.variant.processGenotypes(callback)
   }

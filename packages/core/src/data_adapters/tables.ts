@@ -43,6 +43,19 @@ export function overByteLimitError(
   )
 }
 
+/**
+ * The refusal of a read whose `table` would hold `rows` rows, past `rowLimit`.
+ */
+export function overRowLimitError(
+  table: string,
+  rows: number,
+  rowLimit: number,
+) {
+  return new Error(
+    `the file gives ${rows} rows of ${table}, over the ${rowLimit}-row limit for a read with no region; pass a region`,
+  )
+}
+
 type Columns = Record<string, ArrayLike<unknown>>
 
 type Joined<

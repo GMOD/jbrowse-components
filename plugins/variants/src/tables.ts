@@ -3,6 +3,7 @@ import { tablesFeatureAdapter } from '@jbrowse/core/data_adapters/getFeatureAdap
 import {
   DEFAULT_BYTE_LIMIT,
   numberByFirstAppearance,
+  overRowLimitError,
 } from '@jbrowse/core/data_adapters/tables'
 import { ungatedResult } from '@jbrowse/core/rpc/byteBudget'
 import { colorKeyTables } from '@jbrowse/core/ui/rampKey'
@@ -91,6 +92,7 @@ import { matrixWalkOf } from './VariantRPC/matrixWalk.ts'
 import VcfAdapterF from './VcfAdapter/index.ts'
 import VcfTabixAdapterF from './VcfTabixAdapter/index.ts'
 import { buildSampleIndex, decodeGenotype } from './shared/genotypeCodec.ts'
+import { hasSampleCount } from './shared/hasProcessGenotypes.ts'
 
 import type { RecordsView } from './LinearVariantDisplay/recordsBandViews.ts'
 import type { WalkColors } from './LinearVariantDisplay/walkColors.ts'
@@ -984,7 +986,8 @@ export async function variantFeatureTables(
  *
  * A record `ids` lists more than once, as a feature table lists one crossing
  * regions in each, has its `samples` and `annotations` rows once, `feature`
- * its first index.
+ * its first index. More `samples` rows than `rowLimit` are refused before any
+ * sample is decoded.
  */
 export async function variantRecordTables(
   pluginManager: PluginManager,
@@ -993,11 +996,13 @@ export async function variantRecordTables(
     sequenceAdapter,
     regions,
     ids,
+    rowLimit = Infinity,
   }: {
     adapterConfig: Record<string, unknown>
     sequenceAdapter?: Record<string, unknown>
     regions: { refName: string; start: number; end: number }[]
     ids: readonly string[]
+    rowLimit?: number
   },
 ) {
   const adapter = await tablesFeatureAdapter(
@@ -1018,10 +1023,18 @@ export async function variantRecordTables(
     }
     return record
   })
+  const listed = firstListings(records)
+  const sampleRows = listed.reduce((rows, f) => {
+    const record = records[f]!
+    return rows + (hasSampleCount(record) ? record.sampleCount() : 0)
+  }, 0)
+  if (sampleRows > rowLimit) {
+    throw overRowLimitError('samples', sampleRows, rowLimit)
+  }
   const declarations = await vcfDeclarationsOf(adapter)
   const samples = { feature: [] as number[], sample: [] as string[] }
   const sampleValues: Record<string, FieldValue>[] = []
-  for (const f of firstListings(records)) {
+  for (const f of listed) {
     const values = records[f]!.get('samples') as
       | Record<string, Record<string, FieldValue>>
       | undefined

@@ -4,6 +4,7 @@ import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { MAX_LABEL_FEATURE_DENSITY } from '../../../plugins/features/src/RenderFeatureDataRPC/zoomThresholds.ts'
+import VcfFeature from '../../../plugins/variants/src/VcfFeature/index.ts'
 import { createTablesEngine } from './index.ts'
 import { BIGBED, DOG_SV, DOG_VCF, GFF3, SITES_SVS } from './volvox.fixture.ts'
 
@@ -585,6 +586,18 @@ test('a read past its row limit is refused, naming the table to read a region of
   await expect(
     engine.variants({ adapterConfig, region, rowLimit: cells.row.length }),
   ).resolves.toBeDefined()
+})
+
+test('samples past the row limit are refused before any is decoded', async () => {
+  const { adapterConfig, region } = DOG_VCF
+  const { vcf } = await engine.features({ adapterConfig, region, bpPerPx: 10 })
+  const rows = vcf!.samples.sample.length
+  const decode = jest.spyOn(VcfFeature.prototype, 'get')
+  await expect(
+    engine.features({ adapterConfig, region, bpPerPx: 10, rowLimit: rows - 1 }),
+  ).rejects.toThrow(`the file gives ${rows} rows of samples, over the`)
+  expect(decode).not.toHaveBeenCalledWith('samples')
+  decode.mockRestore()
 })
 
 // Names alone, of every isoform at every zoom, so only the name gate moves

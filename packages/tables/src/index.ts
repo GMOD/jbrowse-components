@@ -1,5 +1,6 @@
 import Plugin from '@jbrowse/core/Plugin'
 import PluginManager from '@jbrowse/core/PluginManager'
+import { overRowLimitError } from '@jbrowse/core/data_adapters/tables'
 import { adapterAssemblyNames } from '@jbrowse/core/util/tracks'
 import {
   alignmentConnectorCurves,
@@ -43,7 +44,7 @@ import {
 
 import { assemblyResolver, renameRegions, sequenceRegions } from './assembly.ts'
 import { engineCache } from './cache.ts'
-import { contigNamesOf, fileRegions } from './fileRegions.ts'
+import { contigNamesOf, fileRegions, recordEnds } from './fileRegions.ts'
 import {
   comparativeFileContig,
   displayedRegionsOf,
@@ -53,6 +54,7 @@ import {
 import { isRow } from './wire.ts'
 
 import type { AssemblyConfig, ResolvedAssembly } from './assembly.ts'
+import type { RecordEndsArgs } from './fileRegions.ts'
 import type { TablesRegion } from '@jbrowse/core/data_adapters/tables'
 import type { AlignmentTablesArgs as AlignmentReadArgs } from '@jbrowse/plugin-alignments/tables'
 import type { ContigTablesArgs } from '@jbrowse/plugin-comparative-adapters/tables'
@@ -284,6 +286,18 @@ const FILE_REGIONS_ARGS = {
   assembly: true,
 } satisfies ArgKeys<FileRegionsArgs>
 
+interface RecordEndsHostArgs extends RecordEndsArgs {
+  assembly?: AssemblyConfig
+}
+
+const RECORD_ENDS_ARGS = {
+  adapterConfig: true,
+  sequenceAdapter: true,
+  regions: true,
+  byteLimit: true,
+  assembly: true,
+} satisfies ArgKeys<RecordEndsHostArgs>
+
 interface SequenceArgs {
   sequenceAdapter?: Record<string, unknown>
   region: TablesRegion
@@ -335,15 +349,10 @@ function tableRows(result: object, path = ''): [string, number][] {
   })
 }
 
-function refuseOverRows(result: object, rowLimit: number | undefined) {
-  const over =
-    rowLimit === undefined
-      ? undefined
-      : tableRows(result).find(([, rows]) => rows > rowLimit)
+function refuseOverRows(result: object, rowLimit = Infinity) {
+  const over = tableRows(result).find(([, rows]) => rows > rowLimit)
   if (over) {
-    throw new Error(
-      `the file gives ${over[1]} rows of ${over[0]}, over the ${rowLimit}-row limit for a read with no region; pass a region`,
-    )
+    throw overRowLimitError(over[0], over[1], rowLimit)
   }
 }
 
@@ -446,6 +455,7 @@ async function missingContigs(
 async function featureAndRecordTables(
   pluginManager: PluginManager,
   args: FeatureReadArgs,
+  rowLimit: number | undefined,
 ) {
   const vcf = VCF_ADAPTER_TYPES.includes(String(args.adapterConfig.type))
   const { fetchRegions: regions, ...features } = vcf
@@ -472,6 +482,7 @@ async function featureAndRecordTables(
           sequenceAdapter: args.sequenceAdapter,
           regions,
           ids: features.features.id,
+          rowLimit,
         })
       : undefined,
   }
@@ -610,6 +621,7 @@ export function createTablesEngine() {
       pm: PluginManager,
       args: A,
       assembly: ResolvedAssembly | undefined,
+      rowLimit: number | undefined,
     ) => Promise<T>,
   ) =>
     call(
@@ -635,7 +647,12 @@ export function createTablesEngine() {
         )
         const [missing, tables] = await Promise.all([
           missingContigs(pluginManager, args),
-          table(pluginManager, { ...args, displayedRegions }, resolved),
+          table(
+            pluginManager,
+            { ...args, displayedRegions },
+            resolved,
+            rowLimit,
+          ),
         ])
         refuseOverRows(tables, rowLimit)
         return {
@@ -668,11 +685,12 @@ export function createTablesEngine() {
     features: regionRead(
       'features',
       FEATURES_ARGS,
-      (pm, args: FeatureReadArgs, assembly) =>
-        featureAndRecordTables(pm, {
-          ...args,
-          assemblyGeneticCodeId: assembly?.geneticCodeId,
-        }),
+      (pm, args: FeatureReadArgs, assembly, rowLimit) =>
+        featureAndRecordTables(
+          pm,
+          { ...args, assemblyGeneticCodeId: assembly?.geneticCodeId },
+          rowLimit,
+        ),
     ),
     wiggle: regionRead('wiggle', WIGGLE_ARGS, wiggleTables),
     variants: regionRead('variants', VARIANTS_ARGS, variantTables),
@@ -717,6 +735,27 @@ export function createTablesEngine() {
           adapterConfig,
           assembly ? await assemblyOf(assembly) : undefined,
         ),
+    ),
+    /**
+     * The end of the furthest record in each of `regions`, null where one
+     * holds none: how far a contig of unknown length reads (`fileRegions`).
+     */
+    recordEnds: call(
+      'recordEnds',
+      RECORD_ENDS_ARGS,
+      async ({ assembly, ...args }: RecordEndsHostArgs) => {
+        refuseMalformedRegions('recordEnds', args.regions)
+        return recordEnds(
+          pluginManager,
+          assembly
+            ? await renameRegions(
+                pluginManager,
+                args,
+                await assemblyOf(assembly),
+              )
+            : args,
+        )
+      },
     ),
     variantDensityAlpha,
     alignmentMarkAlpha,

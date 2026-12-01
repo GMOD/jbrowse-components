@@ -118,3 +118,43 @@ test('a file stating no lengths reads to the int32 end, unless the assembly give
   expect(named.end).toEqual(['ctgA', 'ctgB'].map(n => FAI_LENGTH.get(n)))
   expect(named.lengthKnown).toEqual([true, true])
 })
+
+test('a contig’s records end where its last one does, null where it holds none', async () => {
+  const adapterConfig = GFF3.adapterConfig
+  const regions = ['ctgA', 'ctgB', 'ctgC'].map(refName => ({
+    refName,
+    start: 0,
+    end: UNKNOWN_END,
+  }))
+  const { features } = await engine.features({
+    adapterConfig,
+    regions,
+    bpPerPx: 1,
+    display: { heightMode: 'grow' },
+  })
+  const furthest = (region: number) =>
+    Math.max(...features.end.filter((_, i) => features.region[i] === region))
+  expect(await engine.recordEnds({ adapterConfig, regions })).toEqual({
+    end: [furthest(0), furthest(1), null],
+  })
+})
+
+test('record ends read the file’s spelling alone, and refuse past the byte limit', async () => {
+  const { adapterConfig } = DOG_VCF
+  const regions = [{ refName: '30', start: 0, end: UNKNOWN_END }]
+  const { end } = await engine.recordEnds({
+    adapterConfig,
+    regions: [{ ...regions[0]!, refName: 'chr30' }],
+  })
+  expect(end[0]).toBeGreaterThan(DOG_VCF.region.start)
+  expect((await engine.recordEnds({ adapterConfig, regions })).end).toEqual([
+    null,
+  ])
+  await expect(
+    engine.recordEnds({
+      adapterConfig,
+      regions: [DOG_VCF.region],
+      byteLimit: 1,
+    }),
+  ).rejects.toThrow('over the 1-byte limit')
+})

@@ -5,6 +5,16 @@ export interface VCFFeatureLike extends Feature {
   processGenotypes(cb: GenotypeCallback): void
 }
 
+interface SampleCountFeatureLike extends Feature {
+  sampleCount(): number
+}
+
+export function hasSampleCount(f: Feature): f is SampleCountFeatureLike {
+  return (
+    typeof (f as Partial<SampleCountFeatureLike>).sampleCount === 'function'
+  )
+}
+
 interface FormatFieldFeatureLike extends Feature {
   processFormatFields(keys: string[], cb: FormatFieldsCallback): void
 }
