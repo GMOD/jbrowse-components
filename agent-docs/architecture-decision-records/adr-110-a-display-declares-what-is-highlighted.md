@@ -21,7 +21,7 @@ separate spelling of one mark's geometry.
 - **A shape declares its ink** (`MarkShape.ink`), the rect the painter fills for
   instance `i`. The hit test derives from it where a shape declares none
   (`shapeHitNearest`), and `Mark.ink` clips to the band.
-- **`sweepDrawAgainstHit` holds the ink to the painting**, within a pixel.
+- **`sweepMarkAgainstHit` holds the ink to the painting**, within a pixel.
 - **A display declares which instances are lit** (`highlightHost.ts`:
   `hoverInk`, `selectionInk`, `pinnedInk`, `soloInk`), and `ChromeHighlight`
   draws a positioned div per rect. A hover in the canvas's render state repaints

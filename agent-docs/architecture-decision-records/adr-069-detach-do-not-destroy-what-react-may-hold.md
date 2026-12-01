@@ -79,5 +79,5 @@ task** (`scheduleDetachedDestroy`).
   node, and `getParent` on a dead node throws before they run.
 - `enableReactRenderLogging.ts` is what makes this observable under jest. The
   suites are `rootModelTeardown`, `pluginLifecycleHooks`,
-  `sessionSwitchTeardown`, `viewTeardown.test`, `undoTeardown` and
+  `sessionSwitchTeardown`, `viewTeardown`, `undoTeardown` and
   `destroyPluginManager`, with `plugin-reload.ts` in a browser.

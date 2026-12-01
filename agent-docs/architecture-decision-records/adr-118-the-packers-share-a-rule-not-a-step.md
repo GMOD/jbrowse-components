@@ -32,7 +32,7 @@ The rest are the same rule with inputs a step lacks, or something else:
   px.
 - **Depth counters** (`densityCollapse.ts`, `coverageCompute.ts`): per committed
   row in px, or CIGAR gap events filling three arrays in one walk.
-- **Area-weighted resampling and pixel-bin matrices** (`densityBins.ts`,
+- **Area-weighted resampling and pixel-bin matrices** (density bands,
   clustering).
 - **No packing at all**: isoform tiers, collapsed rows, sample rows, partition
   values, sashimi's two bands, synteny lanes, r² colors.
