@@ -21,7 +21,7 @@ import type { SourceRenderData } from '@jbrowse/wiggle-core'
 
 // Density writes `MIN_FILL_WIDTH_PX` into `rowRect`'s `minCellPx`, which the
 // shape documents as what a caller whose marks do NOT tile writes. Reviews keep
-// reading that as a bug against `MAF_LARGE_BLOCKS.md`, so the two halves of
+// reading that as a bug, since MAF's cells take no floor, so the two halves of
 // the answer are pinned here.
 //
 // On a tiling the floor changes no pixel: each quad grows off its own start
@@ -218,7 +218,7 @@ function downsample(row: Float64Array, factor: number) {
   return out
 }
 
-// Ink, the density analogue of MAF_LARGE_BLOCKS' chroma: the ramp runs white
+// Ink, the density analogue of `probe-maf-subpixel.ts`' chroma: the ramp runs white
 // to the track color, so max-min over the channels is how much color the row
 // carries.
 function ink(row: Float64Array) {

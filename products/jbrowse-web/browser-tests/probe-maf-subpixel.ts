@@ -1,6 +1,7 @@
 /* eslint-disable no-console */
 // Does MAF's GPU path still paint the honest amount of ink when every cell is
-// sub-pixel? Backs `agent-docs/measurements/maf-subpixel-floor.json`.
+// sub-pixel? With no floor the mean distance from ground truth is 4.31, with a
+// 1 device px floor 15.05.
 //
 // The trick that makes "honest" a number rather than an argument: shoot the
 // SAME renderer at deviceScaleFactor 4, where a 1-bp cell is over a device

@@ -1,6 +1,5 @@
 // What the per-base wall costs the worker, and what the sub-pixel bin takes off
-// it. `agent-docs/reference/PER_BASE_SUBPIXEL_BIN.md` says the motivating number
-// is arithmetic rather than a measurement; this is the measurement.
+// it.
 //
 //   node --expose-gc plugins/alignments/benches/perBaseWall.probe.ts --depth=1
 //
@@ -17,7 +16,7 @@
 // nothing on either of those paths touches it, so the count is exact and the
 // retained memory is the wall's own.
 //
-// WHAT IT SAYS: agent-docs/measurements/per-base-wall-bin.json. At the ~1024
+// WHAT IT SAYS: at the ~1024
 // bp/px this fixture's own span is viewed at, the bin takes 30.5M entries and
 // 299 MB of columns down to 59.6k and 2.2 MB. The object extract the columns
 // replaced retained 2.0 GB on the top row, and at --depth=8 it OOMed before it

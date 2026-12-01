@@ -10,7 +10,7 @@ it works in bp. Build the llvmpipe far-corner fixture for variant cells first.
 The whiskers band changes only if it clears ADR-067's bar on pixel churn.
 
 `guardBandClipX` (`hpmath.slang`) pulls an axis-aligned span's end to 1024 px past
-the view ([BP_PRECISION](../../reference/BP_PRECISION.md)). Not reached, with an
+the view ([GPU_SHADERS](../../reference/GPU_SHADERS.md)). Not reached, with an
 end 1e7 to 1e8 px off screen at the deepest zoom:
 
 - **Variant cells** (`variant.slang`): `x1Px + q.x * wPx`, so a left end far off

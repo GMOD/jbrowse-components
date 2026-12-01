@@ -32,8 +32,7 @@
 // Those are the modules a plugin reads only to render, and a stub with the
 // module's own export names stands in so the plugin's module-scope reads
 // succeed without the worker fetching the UI graph. agent-docs/reference/
-// EAGER_BUNDLE.md §"3. The runtime re-export registry" is the measurement
-// behind the split.
+// EAGER_BUNDLE.md says why the map is not confined by a lazy import.
 import { execFileSync } from 'node:child_process'
 import {
   existsSync,

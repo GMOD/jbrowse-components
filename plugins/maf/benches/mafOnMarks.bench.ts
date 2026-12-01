@@ -185,8 +185,8 @@ const parse = process.argv.includes('--parse')
 const readers = process.argv.includes('--readers')
 const onlyIdentity = process.argv.includes('--identity')
 
-// The first shape is MAF_LARGE_BLOCKS.md's profile, the second the narrow
-// blocks MAF_LARGE_BLOCKS.md measures real files at, and the third a 470-way
+// The first shape is wide blocks, the second the narrow blocks real files have
+// (a 7 bp median in ce11's 26-way), and the third a 470-way
 // alignment's species count, the hg38 track the mark display's MAF example
 // reads, over a 200 kb stretch. The last is the first with a reference `N`
 // in fifty, which identity leaves uncounted.

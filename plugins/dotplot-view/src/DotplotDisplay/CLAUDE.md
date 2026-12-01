@@ -21,4 +21,4 @@
   zoom. Test it with a non-zero `offsetPx`.
 - **Print every coordinate 1-based.** `coord0` is for arithmetic only.
 - **Keep geometry absolute Float64 cumBp**; the Float32 window-relative
-  conversion happens at GPU upload only (`reference/BP_PRECISION.md`).
+  conversion happens at GPU upload only (`reference/GPU_SHADERS.md`).

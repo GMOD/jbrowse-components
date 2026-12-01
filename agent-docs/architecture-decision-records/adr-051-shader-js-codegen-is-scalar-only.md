@@ -8,8 +8,7 @@ summary: "Generate the Canvas2D twin of a shader's scalar decision functions fro
 ## Status
 
 Accepted (2026-08). What is exported, what is liftable and deliberately not, and
-what the emitter refuses are generated into
-[SHADER_LIFT_INVENTORY.md](../reference/SHADER_LIFT_INVENTORY.md).
+what the emitter refuses are the `//! js-export` and `//! js-skip` directives.
 
 ## Context
 

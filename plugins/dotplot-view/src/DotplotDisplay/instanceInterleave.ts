@@ -25,7 +25,7 @@ import type { DotplotGeometryData } from './dotplotRenderingBackendTypes.ts'
 // Coordinates go window-relative HERE rather than in the worker, which is where
 // this diverges from synteny: dotplot's geometry stays absolute Float64 cumBp
 // because its Canvas2D and SVG renderers consume it unchanged. See
-// agent-docs/reference/BP_PRECISION.md §"Synteny + dotplot".
+// agent-docs/reference/GPU_SHADERS.md §"Synteny + dotplot".
 export function interleaveInstances(data: DotplotGeometryData) {
   const { x1, y1, x2, y2, colors, baseH, baseV, instanceCount: n } = data
   const buf = new ArrayBuffer(n * INSTANCE_STRIDE_BYTES)

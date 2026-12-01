@@ -6,7 +6,7 @@ description: A deep CRAM render spends 12% of the RPC worker in GC while the sli
 # Per-record allocation may be the CRAM lever
 
 On a 1000x short-read render the slice workers starve and the RPC worker spends 12%
-(724 ms) in GC ([BAM_STACK_INTEGRATION](../../reference/BAM_STACK_INTEGRATION.md)).
+(724 ms) in GC.
 The hypothesis, unmeasured: one `CramSlightlyLazyFeature` per record (153,677).
 `@gmod/cram` is columnar inside and stops one layer short of us, so the fix would
 be columnar to the renderer. First a CRAM allocation profile of that render.

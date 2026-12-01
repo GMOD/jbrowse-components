@@ -2,8 +2,8 @@
 // a class-field arrow allocates a closure per instance beside the object, a
 // prototype method is shared. Two synthetic classes of the shape `bin` makes
 // (a record of new fields over a base feature), interleaved in one process,
-// min over rounds; `agent-docs/measurements/feature-getter-prototype.json`
-// holds the numbers.
+// min over rounds: construction is 0.31x the arrow's, and construction plus two
+// reads 0.67x.
 //
 //   node packages/core/benches/featureGetter.bench.ts
 //   node packages/core/benches/featureGetter.bench.ts --rounds=9 --features=1000000

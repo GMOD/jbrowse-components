@@ -12,7 +12,7 @@ import { getPluginManager, setup } from './util.tsx'
 // track's pixels stay up. Both keep the same shape, and now the same contract:
 // a resolved render state, keys hashed per display, and one canvas-wide block
 // per display, so an empty block list IS the frame that wipes the canvas. See
-// agent-docs/reference/SHARED_CANVAS_VIEWS.md §"The empty frame is
+// agent-docs/reference/DISPLAY_PIPELINE.md §"The empty frame is
 // load-bearing".
 
 setup()

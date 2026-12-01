@@ -9,7 +9,7 @@ kind: operations
 
 For readiness gates and the capture library, read the `jbrowse-capture` skill
 first; figure and tour specifics are in [FIGURE_CAPTURE.md](FIGURE_CAPTURE.md)
-and [VIDEO_TOURS.md](VIDEO_TOURS.md). This doc covers reaching a state, and
+and `website/scripts/videos/CLAUDE.md`. This doc covers reaching a state, and
 reading it back out, when no test does.
 
 ## Start from the blankest session
@@ -43,10 +43,6 @@ change skips the build. `openJBrowse` from
 - **It can serve the old module across a `git checkout`.** Restart it for each
   A/B arm and put a positive marker in the probe, so a stale module cannot read
   as a null result.
-- Closing a view, then changing something its components observed, logs MST
-  `no longer part of a state tree` warnings from StrictMode's uncommitted
-  double renders, disposed about 10 s later. Delaying the write 15 s makes them
-  go; count against a baseline with the write disabled.
 
 ## A probe against the built app
 
@@ -69,19 +65,6 @@ mode first. If none does, write a ~40-line `browser-tests/tmp-<name>.ts` with
   Hold it open with CDP `Network.emulateNetworkConditions` (latency 1500,
   throughput 20000), gate on the loading text with `waitForFunction`, then
   restore with latency 0 and throughput -1.
-- **A worker that never boots**: launch puppeteer Firefox with
-  `extraPrefsFirefox: { 'dom.workers.maxPerDomain': 4 }` and it queues every
-  worker past the cap without an event, which reproduces a display stuck at
-  "Downloading features 0%". Puppeteer Chrome's `workercreated`
-  reports nested blob workers. Judge a display done by
-  `displayPhase === 'ready'`, not `isLoading`, which is false between an
-  aborted fetch and its replacement.
-- **Which Suspense boundary shows a fallback**: a fake
-  `__REACT_DEVTOOLS_GLOBAL_HOOK__` whose `onCommitFiberRoot` finds fibers with
-  `tag === 13` and non-null `memoizedState`
-  (`probe-coldload-phases.ts --arms=suspense`). What it waits on: patch
-  `Promise.prototype.then` for calls whose two arguments are one function
-  (React's `wakeable.then(ping, ping)`).
 - **Without a browser**: from a display's `testEnv.ts`, mock the RPC data,
   `renderToString(renderSvg(display))` inside a white-backed `<svg>`,
   `rsvg-convert`, and read the PNG.
@@ -103,10 +86,6 @@ mode first. If none does, write a ~40-line `browser-tests/tmp-<name>.ts` with
   and put a config from another origin in `test_data/<scratch>/` on the dev
   server's own origin (the plugin's `esmUrl` may stay cross-origin), rewrite
   its relative `uri`s as absolute, and delete it before committing.
-- **A hosted multi-way star** captures without a build:
-  `node products/jbrowse-capture/src/bin.ts --instance https://jbrowse.org/code/jb2/main --config https://jbrowse.org/ucsc/mm39/config-staging.json --spec spec.json -o out.png --timeout 300000`,
-  with the session the genomes portal's gene page writes for its star link (a
-  `MultiWaySyntenyDisplay`).
 - **An unreleased plugin in a real figure session**: copy the hosted
   `ucsc/hg38/config.json` and rewrite every relative path against its URL, not
   only `uri` keys (a relative `chromSizes` breaks the assembly, and every
@@ -150,19 +129,6 @@ hour: a throwaway vite root in `products/jbrowse-desktop/__debug_output__/`
 - `src/ipc.ts` destructures `ipcRenderer` at module scope, so stub
   `window.require` in a `<script>` in index.html; a `resolve.alias` does not
   match the raw specifier.
-- For the whole renderer, render `src/components/Loader.tsx`; the stub's
-  `invoke` answers `listSessions`, `loadThumbnail`, `getGlobalPlugins` (`[]`)
-  and `newAutosavePath`. In an `enforce: 'pre'` plugin: resolve `node:*` and
-  `ixixx` to one no-op stub (stub, never polyfill `buffer`), with `ixixx` in
-  `optimizeDeps.exclude`; transform `makeWorkerInstance.ts` to a
-  `{ type: 'module' }` worker; and drop `plugins` from hosted
-  `ucsc/*/config.json` fetches, since a module worker cannot `importScripts` a
-  UMD plugin.
-- Read toggle state from the DOM (`aria-pressed`), not a screenshot's colors:
-  MUI renders different controls in jsdom and Chrome. For a controlled text
-  input, read `selectionStart` after typing into the middle of a value, and run
-  an IME composition over CDP (`Input.imeSetComposition`, then
-  `Input.insertText`).
 
 ## A share link
 

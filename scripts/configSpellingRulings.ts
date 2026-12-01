@@ -4,7 +4,7 @@ const VALUE_ONLY_WIDTH =
   'a wiggle row draws its points or line at one width, so its `size` and `strokeWidth` are both WiggleSize, `value` alone (wiggleSizeConfigSchema.ts)'
 
 /**
- * Why each path in CONFIG_SPELLINGS.md's first table differs between
+ * Why each path printConfigSpellings.ts lists as divergent differs between
  * displays or parts, the ADR or schema comment that rules on it, and the
  * variants it rules on, each a variant's members or `=values` as
  * configSpellingShapes.ts keys them. `open` states a difference nothing

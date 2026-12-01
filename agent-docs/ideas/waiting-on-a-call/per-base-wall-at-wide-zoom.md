@@ -7,7 +7,7 @@ audience: internal
 # What a per-base wall should look like at wide zoom
 
 Background and numbers:
-[PER_BASE_SUBPIXEL_BIN](../../reference/PER_BASE_SUBPIXEL_BIN.md). Two calls,
+[CROSS_BACKEND_GATE](../../reference/CROSS_BACKEND_GATE.md). Two calls,
 nothing built.
 
 ## Lettering over-states confidence

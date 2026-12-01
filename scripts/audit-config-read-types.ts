@@ -15,7 +15,7 @@
  * cost is a typo'd slot name on a READ, which returns the default silently. The
  * read path cannot take the same runtime guard (reading off an un-hydrated
  * frozen config is legitimate and indistinguishable from the broken spelling;
- * tried and reverted, see CONFIG_PATTERN.md).
+ * tried and reverted).
  *
  * Both collapse the moment the schema widens to `AnyConfigurationSchemaType` —
  * `ConfigurationSlotName` degrades to `never`/`string` and the value to `any`.

@@ -11,7 +11,7 @@ import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 const SetRowHeightDialog = lazy(() => import('./SetRowHeightDialog.tsx'))
 
 /**
- * The row-height contract from agent-docs/reference/ROW_HEIGHT_AND_FIT.md, as
+ * The row-height contract (`RowHeightMixin`) as
  * the menu and the dialog see it. `rowStep` is the setting, a px height or
  * `"fit"`, never the resolved `effectiveRowHeight`: the radios compare
  * against it and the dialog seeds from it.

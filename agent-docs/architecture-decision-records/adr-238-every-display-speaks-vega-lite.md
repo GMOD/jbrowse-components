@@ -7,8 +7,7 @@ summary: "Every display's settings take Vega-Lite's words and shapes over its ow
 
 ## Status
 
-Accepted (2026-10-20). The spellings in force are generated in
-[CONFIG_SPELLINGS.md](../reference/CONFIG_SPELLINGS.md). The alignments stage is
+Accepted (2026-10-20). `scripts/printConfigSpellings.ts` prints the spellings in force. The alignments stage is
 [ADR-240](adr-240-the-alignments-display-speaks-vega-lite.md) and the row axis
 [ADR-257](adr-257-the-row-axis-owns-its-settings.md).
 

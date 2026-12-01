@@ -35,9 +35,6 @@ in [TEST_INFRASTRUCTURE.md](TEST_INFRASTRUCTURE.md); plugin-facing names are in
   jbrowse-web file. Before calling a mechanism uncovered, grep jbrowse-web tests
   and `browser-tests/` for the call (`await executeX(`), not the import, and run
   that suite with the sabotage.
-- **A jbrowse-web red on a security tightening means a case was removed.**
-  `Authentication.test.tsx` pins an explicit `internetAccountId` on a relative
-  uri, the shape a config with relative data paths needs.
 - **`session.getTrackById` resolves from several stores**: the track list,
   `sessionTracks`, each assembly's and temporary assembly's `sequence`, a
   connection's `tracks` and persisted connection-track configs, plus inline
@@ -65,6 +62,14 @@ in [TEST_INFRASTRUCTURE.md](TEST_INFRASTRUCTURE.md); plugin-facing names are in
 - **A mirror test spells the constant it copies.** After unifying one, grep for
   the old literal, and make the survivor importable (`//! export-consts` for a
   shader constant, ADR-051).
+
+- **Sabotage the code before trusting a green check.** Checks here have passed
+  because the React Compiler stood in for the memo (`NO_RC=1`), because a census
+  sampled only the quiet page, because fourteen copies agreed and were all wrong,
+  because every example passed the input that skips the branch, because a sweep
+  modelled the ideal geometry and not the vertex expressions, because a parity
+  test sampled where both sides agree, and because a filename named a property
+  its tests never touched.
 
 ## Where a rename or removal sweep misses
 
@@ -109,21 +114,6 @@ in [TEST_INFRASTRUCTURE.md](TEST_INFRASTRUCTURE.md); plugin-facing names are in
   call and assert its destination, since a name can survive while its meaning
   moves.
 
-## Audit negatives this repo's greps get wrong
-
-- **An `rpcManager.call` without `statusCallback`** usually forwards it in a
-  `...opts` spread; `noUnreportedRpcCall` accepts a spread, so follow it to its
-  type. Same for `stopToken`.
-- **A tutorial download spelled `$BASE/name.sh`**: expand page variables or grep
-  bare filenames.
-- **A check armed by a counter a subclass can drop**: write the producer sweep
-  as the test (`packages/display-kit/src/reloadReachesCounter.test.ts`).
-- **"Not declined before"**: grep the exact spelling across the ADRs,
-  Consequences sections included.
-- **An unreferenced `scripts/build_*.sh` is as likely a failed run as an unshot
-  asset.** Its header records the failure (`WARNING`, `NEGATIVE RESULT`), and
-  `git log --oneline --follow` showing one commit is the tell.
-
 ## Tooling "can't" claims
 
 - **"Unverifiable here" for WebGPU:**
@@ -131,7 +121,6 @@ in [TEST_INFRASTRUCTURE.md](TEST_INFRASTRUCTURE.md); plugin-facing names are in
   Firefox Nightly. `--backend=all --gate-only` is the cheapest GPU oracle, and a
   webgpu snapshot failure is usually a stale golden.
 - **"The shader emitter lacks X":** grep `MATH_BUILTINS` and `HELPER_BUILTINS`
-  in `packages/shader-tools/src/shader-codegen/wgslToJs.ts` and
-  [SHADER_LIFT_INVENTORY.md](SHADER_LIFT_INVENTORY.md) before believing it;
+  in `packages/shader-tools/src/shader-codegen/wgslToJs.ts` before believing it;
   `check-oracle` drops a refused candidate silently
-  ([SHADER_JS_CODEGEN.md](SHADER_JS_CODEGEN.md)).
+  ([GPU_SHADERS.md](GPU_SHADERS.md)).

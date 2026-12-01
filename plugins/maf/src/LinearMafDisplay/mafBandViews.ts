@@ -173,8 +173,7 @@ export function mafBandViews(self: MafBandHost) {
      * narrower row focus is how a reader gets taller rows.
      *
      * Sub-pixel is legitimate for more species than pixels; only a
-     * non-positive height, which every consumer divides by, is floored
-     * (agent-docs/reference/ROW_HEIGHT_AND_FIT.md).
+     * non-positive height, which every consumer divides by, is floored.
      */
     get effectiveRowHeight() {
       const fit = this.rowsHeight / this.nrow

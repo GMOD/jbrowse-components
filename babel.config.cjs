@@ -12,8 +12,8 @@ module.exports = function babelConfig(api) {
     // in-place mutation never invalidates. It only bites `model`-like STABLE
     // identity (MST nodes mutated in place); plain props recreated on change are
     // safe. Fix = pull the read out of the conditional (e.g. literal
-    // early-`return`). Full analysis + minimal repro + why it's not upstreamable:
-    // agent-docs/reference/COMPILER_TERNARY_FINDING.md.
+    // early-`return`). agent-docs/reference/TOOLCHAIN.md
+    // §"React Compiler and MobX".
     //
     // `NO_RC=1` switches it off for one run. That is not a debugging convenience
     // — it is how the published packages are built. `build:esm` is plain tsc, so

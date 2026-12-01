@@ -445,7 +445,7 @@ export class WebGL2Hal extends GpuHalBase<RegionPassBuffer> implements GpuHal {
    * buffer the context owns (`antialias` above one sample), so this HAL holds
    * no separate MSAA target — releasing its samples means dropping the
    * context, which costs a re-acquire against a hard 16-context ceiling and a
-   * full shader recompile per display. `agent-docs/reference/GPU_PORTABILITY.md`
+   * full shader recompile per display. `agent-docs/reference/ARCHITECTURAL_LIMITS.md`
    * measured that trade and declined it; what makes the WebGPU side worth doing
    * is that it pays neither.
    */

@@ -4484,7 +4484,7 @@ describe('padding spans', () => {
 // getters above onto the screen, and its whole reason for being a getter is
 // that the subtraction has to happen in float64 -- a CSS length is float32 by
 // the time it reaches the compositor, and `offsetPx` alone is far past where
-// that is exact. See reference/BP_PRECISION.md, "The same hazard on the CSS
+// that is exact. See reference/GPU_SHADERS.md, "The same hazard on the CSS
 // side".
 describe('staticBlocksTranslateX', () => {
   function makeView(end: number) {

@@ -8,7 +8,7 @@ audience: internal
 
 Colin's preference: tutorials before user guides. A clip retires no figure
 ([WEBSITE_WRITING](../../reference/WEBSITE_WRITING.md) §"Videos"), so each names
-the prose it would cut. Filming: [VIDEO_TOURS](../../reference/VIDEO_TOURS.md).
+the prose it would cut. Filming: `website/scripts/videos/CLAUDE.md`.
 Harness gaps have their own files in `ready/`. The `rnaseq.md` strand tour waits
 on
 [spine-the-rnaseq-tutorial-on-the-nelfe-skiv2l-pair](../waiting-on-a-call/spine-the-rnaseq-tutorial-on-the-nelfe-skiv2l-pair.md).

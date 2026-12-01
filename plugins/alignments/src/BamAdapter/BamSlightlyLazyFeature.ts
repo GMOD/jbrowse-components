@@ -116,8 +116,8 @@ export default class BamSlightlyLazyFeature
    * avoid. Keep this allocation-free.
    *
    * The layout knowledge is `@gmod/bam`'s and this reads it back off three
-   * public getters, which is a seam that belongs on the record —
-   * `agent-docs/reference/BAM_STACK_INTEGRATION.md` files it. `read_name_length`
+   * public getters, which is a seam that belongs on the record.
+   * `read_name_length`
    * counts the NUL terminator; the name does not.
    */
   get nameLength() {

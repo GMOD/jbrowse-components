@@ -18,7 +18,7 @@
 // MIN_RECT_WIDTH_PX, and SPARSE_RECT_MIN_WIDTH_PX in a row with room; MAF's
 // cells never gap and it passes 0; wiggle density tiles at most zooms and gaps
 // where its source does, so it floors and pays nothing for it on the tiling.
-// Both halves measured — `agent-docs/reference/MAF_LARGE_BLOCKS.md`.
+// Both halves measured by `probe-maf-subpixel.ts` and `densitySubpixelFloor.ts`.
 //! export-consts: MIN_DRAWN_ROW_PX, MIN_RECT_WIDTH_PX, SPARSE_RECT_MIN_WIDTH_PX
 //! js-export: drawnRowHeightPx, rowBandOffsetPx, rowRectSpan
 module rowRect;
@@ -70,7 +70,7 @@ public struct RowRectVsOut {
 // There is no X-axis twin. A row is a container the reader is counting, so
 // losing one loses a species; a cell is a sample of a tiling, so losing one to
 // the blend is the honest answer and flooring it invents ink
-// (`agent-docs/reference/MAF_LARGE_BLOCKS.md`). The caller that does want an X
+// (`probe-maf-subpixel.ts`). The caller that does want an X
 // floor names its own width, below.
 static const float MIN_DRAWN_ROW_PX = 1.0;
 

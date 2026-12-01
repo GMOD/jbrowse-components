@@ -53,10 +53,6 @@ instances; two assemblies over one FASTA, or an alias spelling, hash to one.
   has scan members). Handing the request's reference to members whatever the
   parent declares is wrong: the parent stays keyed on its config alone, and
   builds its members once, against the first genome that asked.
-- **A call naming no assembly builds a second, reference-less instance** of a
-  `READS_REFERENCE` type. `CoreGetMetadata` (`createAdapterMetadataFetch`) and
-  `MarkGetRowSources` both do; neither reads the reference, so it costs an
-  instance and a header read, not a wrong answer.
 - **Render-side reference reads stay on the RPC's own `sequenceAdapter`**
   (`plugins/alignments/src/shared/fetchReferenceSequence.ts`), not the
   adapter's `getSequenceAdapter()`: both reach one cached FASTA, and the
@@ -102,12 +98,6 @@ Both keep a name the config already lists, and only then look for an alias: an
 alias of one assembly can be another assembly's name, and the first match
 would hand over the wrong genome.
 
-An assembly name the adapter itself emitted goes back as written. The
-multi-way display's `queryAssemblyName`, `targetAssemblyName` and `lanePairs`
-are mate names read off records, and its `haplotypes` list every spelling of
-each chosen lane because a lane-declaring source names its lanes in the file,
-which no config shows.
-
 For synteny the un-requested refName is the payload: every feature names a contig
 on the other axis. So the fix sits at the two channels that carry names off the
 wire, and both are renamed on receipt:
@@ -129,22 +119,15 @@ one canonical name (a file spelling a contig `chr1` on some rows and `1` on
 others). Duplicates break readers that resolve a name to an id once and compare
 integers (`pickFollowFeature`, `followWindowMapping`, via `dict.indexOf`): every
 feature carrying the second id silently stops matching. `renameDictLane` does the
-re-intern, which is why it is not an in-place `.map()`. Such a file is also
-half-broken going OUT: `loadRefNameMap` keeps one spelling per contig, so rows
-under the other spelling are never fetched. Nothing in synteny can close that.
+re-intern, which is why it is not an in-place `.map()`.
 
 ## `AdapterRefName`: the out-of-request names are typed
 
 `AdapterRefName` (`@jbrowse/core/util`, `util/adapterRefName.ts`) is an
 out-of-request name in the file's spelling. It is a plain string at runtime and
-deliberately **not** a `string` subtype. A `string & {…}` brand, the obvious
-spelling, catches nothing here: `plain === branded` overlaps, so only a
-comparison between two brands errors, and view state is plain `string`
-everywhere. The opaque brand needs only the out-of-request end typed. Meeting
-any string is then TS2367, and so is being handed to a `string` parameter or
-`Map<string,_>.get` (TS2345) or indexing a `Record` (TS2538). That covers a core
-sink taking a plain `string`, which the intersection brand could not.
-`adapterRefName.test.ts` pins all three with `@ts-expect-error`.
+deliberately **not** a `string` subtype: a `string & {…}` brand overlaps with
+`string`, so only a comparison between two brands would error.
+`adapterRefName.test.ts` pins what the opaque one catches.
 
 Three functions, and nothing else crosses the brand:
 
@@ -156,26 +139,6 @@ Three functions, and nothing else crosses the brand:
   the adapter that spelled it, and as the identity normalizer where no assembly
   is resolved.
 
-Minted at:
-
-- **RNEXT**: `computeMateFields` (`MateFields.nextRef`) and `buildReadNextRefs` /
-  `nextRefsToTable` (`ReadNextRefs.nextRefNames`, which crosses the RPC typed).
-  `nextRefAt` answers `undefined` for no mate.
-- **SA records**: where `featurizeSA`'s output is read (`saSegments`,
-  `readGroupConnections`' `hiddenSegments`), in `forEachSplitJunction`, and in
-  `supplementaryLoci` (`AlignmentLocus.refName`). `@jbrowse/cigar-utils` does
-  not depend on core, so `featurizeSA` itself returns `string`.
-- **Worker region names** compared with a mate in file space:
-  `buildReadInterchrom` and `computeSplitJunctions`. The rename made those
-  regions adapter-space.
-- **Synteny's span**: `resolveAlignmentSpan` returns an `AdapterSpan`, which is
-  `SyntenyResolveMatchingRegion`'s RPC return type. `resolveMatchingSpan`
-  converts it to the canonical `ResolvedSpan`, so a forgotten rename is TS2322
-  at its consumers.
-
-The alignments normalizer `CanonicalRefName` (`arcTypes.ts`, and
-`readGroupConnections`' copy) takes an `AdapterRefName`, so a canonical name
-cannot be fed back through it. The breakpoint split view's `readChains` passes
-one built on `canonicalAdapterRefName`.
-
-Not branded, and why, in `ideas/ready/brand-the-out-of-request-refnames.md`.
+`git grep adapterRefName\(` lists the mint sites. `@jbrowse/cigar-utils` does not
+depend on core, so `featurizeSA` returns `string`. Not branded, and why:
+`ideas/ready/brand-the-out-of-request-refnames.md`.

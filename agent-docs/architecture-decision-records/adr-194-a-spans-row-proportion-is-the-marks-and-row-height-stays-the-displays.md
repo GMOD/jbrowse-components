@@ -30,7 +30,7 @@ through `RowHeightMixin`, the shared **Row height** submenu and its
 **Custom...** dialog. On the mark display each is narrower than the display:
 
 - `rowHeight` pins a row only under `rows`. A facet's sections and the density
-  sidecar's band always fit (`effectiveRowHeight`, ROW_HEIGHT_AND_FIT.md).
+  sidecar's band always fit (`effectiveRowHeight`).
 - `rowProportion` is read by the span alone. Bars, points, lines, rules, text
   and links keep the whole band, so on a display of bars the slot and the
   presets' write to it do nothing.
@@ -103,7 +103,7 @@ proportion on its span, the word unchanged.
 - A mark display of bars or points opens a one-field **Custom...** dialog, as
   the variant displays do.
 - `rowHeight`, `setRowHeight`, `setFitToHeight` and the shared menu stay as
-  ROW_HEIGHT_AND_FIT.md describes them.
+  they are.
 
 ## Amended 2026-11-12: the presets keep each span's ratio to the tallest
 

@@ -249,11 +249,11 @@ function firstDifference(a: Marker[], b: Marker[]) {
 
 // Sized to regions the byte gate actually admits, which is what bounds the
 // index this change adds. `LinearMafDisplay`'s `fetchSizeLimit` is 5 Mb, and
-// MAF_LARGE_BLOCKS.md measures a 40 kb buffered window at 5.3 MB uncompressed
+// a 40 kb buffered window is 5.3 MB uncompressed
 // for *100* rows — so a 26-way gets a few hundred kb of buffered region and a
 // 447-way gets tens of kb. A shape past that is one the gate stops.
 const SHAPES: Shape[] = [
-  // The shape MAF_LARGE_BLOCKS.md's insertion/deletion numbers were taken over:
+  // The shape the insertion/deletion numbers were taken over:
   // the UCSC ce11 26-way is tens of thousands of tiny blocks, and the buffered
   // region is about twice what is on screen.
   {

@@ -107,7 +107,7 @@ failing test; the only symptom is the lost speedup. Count worker targets with
 puppeteer while loading one bgzip-backed track: four `blob:` workers means
 engaged, zero means it fell back, and a bigwig track is the control that spawns
 none.
-[BGZF_WORKER_POOL.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BGZF_WORKER_POOL.md)
+[BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md)
 has the harness and the three benchmark mistakes, two of which produce numbers
 that look real.
 
@@ -233,7 +233,7 @@ away.
 The saving is `range size − (rate × time-to-cancel)`, so a fast link saves less;
 the range is large whatever the link speed, so any connection slow enough for a
 user to out-pace a read saves something.
-[NETWORK_ABORT.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/NETWORK_ABORT.md)
+[PROGRESS_REPORTING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/PROGRESS_REPORTING.md)
 records which adapters forward the signal, the two that cannot, and what goes
 wrong when the read being cancelled is one
 [two callers are sharing](https://github.com/GMOD/range-cache-filehandle/blob/main/docs/sharing.md#giving-up).
@@ -263,7 +263,7 @@ byte-identical across the change. **Each change shows its gain only alongside
 the other.** Packing a genotype into one integer measured 1.02x alone, which
 suggests it is not worth having; the lookup beside it, keyed by sample name,
 masked the gain, and the packing was worth another 1.15x once that lookup went.
-[MULTI_SAMPLE_VARIANTS.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/MULTI_SAMPLE_VARIANTS.md)
+[BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md)
 records this pairing.
 
 `feature.get('samples')` builds an object and an array for every FORMAT field of
@@ -305,7 +305,7 @@ comparison.
 Decomposition did move the walk: the largest single item in the per-cell body
 was a bounds test whose result is the same for the whole block, and hoisting it
 to a per-block scan is 1.13-1.24x across eight shapes.
-[MAF_LARGE_BLOCKS.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/MAF_LARGE_BLOCKS.md)
+[BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md)
 has the method: measure the bare loop against the loop-plus-output, sweep the
 working set, and peel the body one operation at a time.
 
@@ -324,7 +324,7 @@ reads.
 
 Sending typed arrays instead of objects is the largest single win here: on one
 region, the MAF worker's `postMessage` fell from 3.3 s to 0.03 ms
-([MAF_LARGE_BLOCKS.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/MAF_LARGE_BLOCKS.md)).
+([BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md)).
 
 ## The frame clock
 
@@ -349,8 +349,7 @@ this architecture skips the work rather than doing it faster. The two per-base
 color modes are the exception: their worker output is sampled at the zoom's
 sub-pixel bin, so a zoom-in that crosses an octave refetches at most once per
 octave, which is two or three calls over a seven-octave gesture, each a subset
-of the last
-([PER_BASE_SUBPIXEL_BIN.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/PER_BASE_SUBPIXEL_BIN.md)).
+of the last.
 [BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md)
 has the whole table, why it is imported from a sibling checkout instead of
 measured here, and the two of its neighbours that are not publishable.
@@ -374,9 +373,8 @@ double-single representation to the same problem.
 The two alternatives each cost more: `uint32` converted in one step loses
 precision above about 16 Mbp, and float hi/lo vertex attributes double
 per-vertex position memory and push the split onto every CPU packer.
-[BP_PRECISION.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BP_PRECISION.md)
-has the real `hpToClipX`, which threads an extra term so the compiler cannot
-algebraically merge the split back into one large-magnitude subtraction.
+[GPU_SHADERS.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/GPU_SHADERS.md)
+has the rules a shader follows.
 
 ### Interaction cost is React re-render
 
@@ -405,7 +403,7 @@ labels do not move at all) and rebuilds it on a zoom, where every key changes.
 Read the trade in the table. Creating and destroying nodes is the expensive
 class, since each new node needs styling, layout and paint, and the rise in
 attribute patches is that same work done the cheap way, on nodes that survived.
-[INTERACTION_PERF.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/INTERACTION_PERF.md)
+[BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md)
 has the mutation-attribution harness that produced this table.
 
 ### A computed that rebuilds an array invalidates everything downstream
@@ -445,7 +443,7 @@ canvas the neighbouring read-connection arcs use. A move would pay off only by
 cutting per-feature DOM work, and the paths are keyed by junction, so React
 reuses them and a pan patches one path attribute per arc while creating and
 destroying no nodes. The coordinate ruler above was fixed to work the same way.
-[INTERACTION_PERF.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/INTERACTION_PERF.md)
+[BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md)
 has both counts and lists what this still does not measure: a whole-app frame
 budget on RNA-seq, because no fixture in the repo has the junction counts for
 it.
@@ -573,7 +571,7 @@ uses and download only those: the volvox demo, whose plugin uses none, went from
 ([ADR-274](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/architecture-decision-records/adr-274-a-plugin-page-publishes-only-the-keys-its-bundles-read.md)).
 A share link's session goes out to the share service from `main.js` once that
 config arrives, while the session loader is still building the config's plugins.
-[COLD_LOAD_PROFILE.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/COLD_LOAD_PROFILE.md)
+[EAGER_BUNDLE.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/EAGER_BUNDLE.md)
 has the measurements and what was tried beside them.
 
 ## What the data provider controls
@@ -605,13 +603,13 @@ next attempt starts.
   the ruler fix is the rest of the components that read `bpPerPx` / `offsetPx`
   each frame. Closing it needs a React-render-level measurement, not a CPU flame
   graph
-  ([INTERACTION_PERF.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/INTERACTION_PERF.md)).
+  ([BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md)).
 - **The coarse blocks a view works against advance about every ~500 ms during a
   gesture**, and each advance invalidates a per-track computed chain that
   repaints every open canvas on one frame. The recompute is warranted, because a
   new coarse window covers different data and the stats change. What is left is
   staggering it or making the repaint cheaper
-  ([INTERACTION_PERF.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/INTERACTION_PERF.md);
+  ([BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md);
   the declined ideas rule out the suppression direction).
 - **One track's parse is single-threaded.** Worker assignment is sticky per
   adapter. Sticky assignment makes the inflate pool worth having and also keeps
@@ -626,7 +624,7 @@ next attempt starts.
 - **Dropping small mismatches** would cut the MAF worker's largest remaining
   emission. It trades fidelity for speed, so it is held back deliberately while
   speedups that keep every mismatch remain
-  ([MAF_LARGE_BLOCKS.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/MAF_LARGE_BLOCKS.md)).
+  ([BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md)).
 
 One of these is also an architectural limit: the sticky worker assignment has a
 retire condition, and

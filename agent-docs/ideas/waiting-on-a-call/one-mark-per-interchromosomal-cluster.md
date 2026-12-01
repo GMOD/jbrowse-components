@@ -25,7 +25,6 @@ Either way the hover says `±window` and the arc arm matches the tick arm.
 - It crosses: an extent on the mark, hover records per instance,
   `formatArcTooltip`'s two exact bp, and members disagreeing on arm direction.
 
-Take it with `cancer_sv/k562_bcr_abl_split` and HG002 300x at 1:2,000,000 open
-([DEEP_COVERAGE](../../reference/DEEP_COVERAGE.md)); it changes every published
+Take it with `cancer_sv/k562_bcr_abl_split` and HG002 300x at 1:2,000,000 open; it changes every published
 translocation figure. The default track has no interchromosomal mark at all
 today; only the linked view connects the windows.

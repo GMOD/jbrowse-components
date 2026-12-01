@@ -15,8 +15,7 @@
 // reverse-strand partner — so it walks its read sequence **three times**.
 //
 // htslib does not. `bam_next_basemod` keeps a countdown per type and makes ONE
-// pass, decrementing every counter by the base frequencies it observed
-// (`agent-docs/reference/MODIFICATION_TAGS.md` has it against ours line by line).
+// pass, decrementing every counter by the base frequencies it observed.
 // This bench is that shape, writing into the same `positions` arrays our
 // consumers need rather than streaming.
 //
@@ -98,9 +97,8 @@
 //     Neither was right, and the rule now is that both clamp to the nearest valid
 //     index for that call and every one after it. Every row above ever reading
 //     "output identical" only meant no read in those fixtures overran. It is a
-//     hard constraint on ever shipping this shape, and it is stated once in
-//     `agent-docs/reference/MODIFICATION_TAGS.md` because it has been written
-//     down wrong more than once.
+//     hard constraint on ever shipping this shape, and it has been
+//     written down wrong more than once.
 //
 // **The first cut of the one-pass arm was 0.890x, i.e. slower**, and the whole
 // difference was a `Map.get(seqCode)` per read base rather than an array index.

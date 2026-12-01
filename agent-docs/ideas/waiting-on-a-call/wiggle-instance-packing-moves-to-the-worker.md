@@ -10,7 +10,7 @@ region arrives, 9-515 ms a region at 1000 sources. A zoom across a BigWig tier
 already refetches (ADR-125), so a worker-side pack rides along free there. At
 ordinary size the cost is ~8 ms per fetch round, so it is verifiable only as a
 frame leaving the top-self list
-([INTERACTION_PERF](../../reference/INTERACTION_PERF.md)).
+([BENCHMARKING](../../reference/BENCHMARKING.md)).
 [wiggle-instance-records-carry-per-row-constants](../ready/wiggle-instance-records-carry-per-row-constants.md)
 shrinks the same buffer.
 

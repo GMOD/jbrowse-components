@@ -307,10 +307,16 @@ the scan (which skips code fences) and the splice are
 fail a block nobody writes and a table no doc renders. A block that may
 legitimately render empty passes `allowEmpty`.
 
-**The complete list of markers, and which docs render each, is generated**: the
-`MARKER_INDEX` table in `agent-docs/reference/GENERATED_DOC_BLOCKS.md`. A list
-here would be the same enumeration these generators exist to stop
-hand-maintaining, so this section covers how to write one.
+Grep a marker's name under `website/scripts` and `scripts` to find its
+generator; `PLOT_SETTINGS` and `V4_CONFIG_MIGRATION` come from
+`scripts/generateConfigManifest.ts`.
+
+**A measurement is a record**, `agent-docs/measurements/<id>.json`, and every
+table showing it is generated, so edit the record. A column that is arithmetic
+over others is `derived`. Quote a cell instead of retyping it
+(`1.55-2.02x<!--m:bgzf-pool-tabix.speedup.range-->`, keyed `<id>.<row>.<column>`
+or `<id>.<column>.<min|max|span|range|first|last>`), with no space before the
+marker, since a line that begins `<!--` ends the paragraph.
 
 A few, as examples of the shapes:
 

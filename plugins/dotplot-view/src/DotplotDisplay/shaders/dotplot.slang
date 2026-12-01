@@ -1,7 +1,7 @@
 // Dotplot line segment renderer. Each instance is a line from (x1,y1) to
 // (x2,y2) in WINDOW-RELATIVE bp — cumBp minus a per-axis fetch-time base — so
 // one Float32 per coord is sub-pixel accurate near the view
-// (agent-docs/reference/BP_PRECISION.md). Each axis maps to screen px by one
+// (agent-docs/reference/GPU_SHADERS.md). Each axis maps to screen px by one
 // affine, `bpRel * scale + offset`, folded on the CPU in float64
 // (segmentMark.writeUniforms); the v axis carries its flip as a negative scale.
 // The segment draws as render-core's `capsule`, matching Canvas2D's

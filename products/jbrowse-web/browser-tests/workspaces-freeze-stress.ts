@@ -1,6 +1,6 @@
 /* eslint-disable no-console */
 // The many-view freeze harness; findings in
-// agent-docs/reference/GPU_PORTABILITY.md.
+// agent-docs/reference/ARCHITECTURAL_LIMITS.md.
 //
 // Loads N views x K real volvox tracks in tiled workspace mode
 // and reports where the main thread goes: long tasks, frame times, WebGL

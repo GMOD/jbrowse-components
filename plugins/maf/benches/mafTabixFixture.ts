@@ -1,6 +1,4 @@
-// The synthetic MAF-tabix BED that reference/MAF_LARGE_BLOCKS.md describes,
-// built here rather than left as prose so a bench can
-// depend on it: 1600 blocks x 26 species x 250 columns, ~4% dashes in the
+// A synthetic MAF-tabix BED for the benches: 1600 blocks x 26 species x 250 columns, ~4% dashes in the
 // reference, divergence graded 2-20% across the species.
 //
 //   node plugins/maf/benches/mafTabixFixture.ts [--dir=<path>] [--force]
@@ -49,8 +47,8 @@ const BASES = 'ACGT'
 
 /**
  * Divergence graded across the species rather than uniform: the profile this
- * fixture reproduces depends on the mismatch count, and MAF_LARGE_BLOCKS.md
- * records that a uniform rate gets it wrong in both directions.
+ * fixture reproduces depends on the mismatch count, and
+ * a uniform rate gets it wrong in both directions.
  */
 function divergenceFor(species: number, count: number) {
   return count < 2 ? 0.02 : 0.02 + (0.18 * (species - 1)) / (count - 2)

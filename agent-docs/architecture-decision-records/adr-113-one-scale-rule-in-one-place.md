@@ -10,7 +10,7 @@ summary: "A scale is declared on the channel it scales; a quantitative color ram
 Accepted (2026-09-10). The `encoding.y` half is
 [ADR-141](adr-141-one-y-scale-the-displays.md)'s; the color members are spelled
 as [ADR-151](adr-151-a-channels-scale-is-spelt-as-scales-y-spells-one.md) has
-them. [MARK_ENCODING.md](../reference/MARK_ENCODING.md) is the operational doc.
+them. [GRAMMAR_OF_GRAPHICS.md](../reference/GRAMMAR_OF_GRAPHICS.md) is the operational doc.
 
 ## Context
 

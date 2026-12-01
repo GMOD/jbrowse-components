@@ -6,7 +6,7 @@ description: SMN1/SMN2, drawn orientation, the 240 kb GRCh38 lacks, allele frequ
 # Pangenome graph figures not yet shot
 
 In the order worth shooting. Files are in
-[DEMO_DATASETS](../../reference/DEMO_DATASETS.md).
+[HOSTING](../../reference/HOSTING.md).
 
 - **5q13 (SMN1/SMN2)**, picked by scanning the bubble file: three overlapping
   mega-bubbles at 27–72 segments plus an inversion, where copy number sets

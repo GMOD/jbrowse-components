@@ -156,8 +156,7 @@ describe('MAF gating below the force-load floor', () => {
 
   // The budget itself, since MAF's is the whole gate: no MAF adapter declares a
   // `fetchSizeLimit`, and `densityTooLarge` is the feature display's override so there is no
-  // second axis behind it. Sizes from MAF_LARGE_BLOCKS.md § "Fetch dominates at
-  // 470-way" — a 40kb buffered window is 5.3 MB uncompressed at 100 rows and
+  // second axis behind it. A 40kb buffered window is 5.3 MB uncompressed at 100 rows and
   // 25.1 MB at 470, against a measured 2.9–4.0x compression, so ~1.3–1.8 MB and
   // ~6–8 MB on the wire. On the base 1 Mb this display used to inherit, the
   // 100-way bannered a window it renders at 38–55fps.
@@ -180,7 +179,7 @@ describe('MAF gating below the force-load floor', () => {
   })
 
   // Above the floor the 470-way is stopped, which is where stopping it helps:
-  // that is the zoom range `summaryAdapter` covers, and MAF_LARGE_BLOCKS.md's
+  // that is the zoom range `summaryAdapter` covers, and the
   // answer for that row count is the summary tier rather than a raised budget.
   it('still stops a 470-way once the view is wide enough for the summary tier', () => {
     const { display, view } = createMafTestEnvironment().createDisplay()

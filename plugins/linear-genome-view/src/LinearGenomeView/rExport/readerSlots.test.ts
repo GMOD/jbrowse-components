@@ -53,21 +53,6 @@ test('every sequence adapter declares its file slot and the index slots beside i
   expect(missing).toEqual([])
 })
 
-test('R_EXPORT.md tables the displays the export reads', () => {
-  const doc = fs.readFileSync(
-    path.join(__dirname, '../../../../../agent-docs/reference/R_EXPORT.md'),
-    'utf8',
-  )
-  const tabled = [...doc.matchAll(/^\| `(\w+)`\s*\| `(\w+)`/gm)].map(
-    ([, display, call]) => `${display} ${call}`,
-  )
-  expect(tabled.sort()).toEqual(
-    Object.entries(READERS)
-      .map(([display, { call }]) => `${display} ${call}`)
-      .sort(),
-  )
-})
-
 test('the user guide pins the ggjbrowse release the script pins', () => {
   const guide = fs.readFileSync(
     path.join(__dirname, '../../../../../website/docs/user_guides/r_export.md'),

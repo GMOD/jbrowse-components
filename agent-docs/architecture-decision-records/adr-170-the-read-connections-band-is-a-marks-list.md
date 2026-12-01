@@ -12,8 +12,7 @@ decisions the arc band geometry round left, and his answers on the
 connector's color and the breakend feet. Amended by
 [ADR-286](adr-286-a-junction-arc-draws-its-breakend-feet.md), which gives a
 curved split join its feet; the rest stands.
-[GRAMMAR_OF_GRAPHICS.md](../reference/GRAMMAR_OF_GRAPHICS.md) and
-[MARK_ENCODING.md](../reference/MARK_ENCODING.md) carry the operational
+[GRAMMAR_OF_GRAPHICS.md](../reference/GRAMMAR_OF_GRAPHICS.md) carries the operational
 description. Continues
 [ADR-163](adr-163-a-link-is-a-mark-and-the-arc-plugin-is-gone.md), which named
 the band as the link mark's next consumer.

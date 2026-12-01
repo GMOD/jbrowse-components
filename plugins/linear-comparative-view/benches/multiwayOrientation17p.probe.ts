@@ -6,8 +6,6 @@
 //     plugins/linear-comparative-view/benches/multiwayOrientation17p.probe.ts
 //   node /tmp/orient17p.mjs
 //
-// THE RECORD, which this rewrites: agent-docs/measurements/multiway-17p-orientation.json.
-//
 // THE QUESTION. `multiway_synteny/hg38_vertebrates_17p_strand` draws eight
 // liftOver lanes under hg38 chr17:15,200,014-16,400,014 and marks five of
 // them [rev]. The mark comes out of `decideLaneFrames` — the orientation vote
@@ -20,9 +18,6 @@
 // draws, after the 10 kb gap split and the clip to the window. A lane whose
 // strands are near even is one where the vote's choice is arbitrary and the
 // hysteresis, not the data, decides.
-import fs from 'node:fs'
-import path from 'node:path'
-
 import Plugin from '@jbrowse/core/Plugin'
 import PluginManager from '@jbrowse/core/PluginManager'
 import { getAdapter } from '@jbrowse/core/data_adapters/dataAdapterCache'
@@ -296,15 +291,7 @@ for (const [i, assemblyName] of lanes.entries()) {
   }
 }
 
-const record = path.resolve(
-  'agent-docs/measurements/multiway-17p-orientation.json',
-)
-const existing = JSON.parse(fs.readFileSync(record, 'utf8')) as {
-  rows: { values: Record<string, string | number> }[]
-}
-existing.rows = rows.map(values => ({ values }))
-fs.writeFileSync(record, `${JSON.stringify(existing, null, 2)}\n`)
-console.log(`\nwrote ${path.relative(process.cwd(), record)}`)
+console.log(rows.map(values => Object.values(values).join('\t')).join('\n'))
 console.log(
   '\ndrawn: the [rev] the figure shows, from `decideLaneFrames` with no incumbent.\n' +
     "fallback: `computeRowFrame`'s anchor-order sign sum, which decides only where\n" +

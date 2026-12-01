@@ -28,7 +28,7 @@ several with the same stroke-then-fill halo, and two media are in use — canvas
 feature labels are DOM on screen and a painter in the export, the arc and MAF
 labels paint an overlay canvas. A text mark cannot be a render-core `MarkShape`:
 that interface needs a `.slang` pass, and GPU text needs a glyph atlas nobody
-has asked for. `INTERACTION_PERF.md` measured that a `fillText` inside the frame
+has asked for. A measurement found that a `fillText` inside the frame
 loop flushes style recalc, which is why ADR-106 kept labels off the mark layer.
 
 ## Decision

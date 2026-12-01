@@ -14,7 +14,7 @@ const name = 'BootChunksPlugin'
  * a background thread while the file streams in, instead of lazily on the main
  * thread when each is first called. Only for chunks a cold load runs nearly
  * whole: on lazy chunks the extra compile costs a repeat visit more than it
- * saves (agent-docs/reference/COLD_LOAD_PROFILE.md).
+ * saves (agent-docs/reference/EAGER_BUNDLE.md).
  */
 const COMPILE_HINT = '//# allFunctionsCalledOnLoad\n'
 

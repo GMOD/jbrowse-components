@@ -330,7 +330,7 @@ export async function executeSyntenyFeaturesAndPositions({
   const count = decorated.length
   // cumBp (bpBefore + bpOffset, no padding) is whole-assembly cumulative-bp,
   // held in Float64 (exact to 2^53) — unbounded by uint32; a 16 Gbp assembly is
-  // fine. See agent-docs/reference/BP_PRECISION.md §"Genome-size limits".
+  // fine. See agent-docs/reference/GPU_SHADERS.md §"Genome-size limits".
   const p11Array = new Float64Array(count)
   const p12Array = new Float64Array(count)
   const p21Array = new Float64Array(count)
@@ -344,7 +344,7 @@ export async function executeSyntenyFeaturesAndPositions({
   // These, and the starts `createBlockSideLanes` packs below, are
   // chromosome-LOCAL feature/mate coords (not cumulative), so they
   // fit in uint32 as long as no single reference sequence exceeds 2^32 = 4.29
-  // Gbp — an assumption we accept (see agent-docs/reference/BP_PRECISION.md "Genome-size
+  // Gbp — an assumption we accept (see agent-docs/reference/GPU_SHADERS.md "Genome-size
   // limits"). Used for the feature-detail panel and the min-length cull; the
   // drawn positions use the Float64 cumBp arrays above, not these.
   const endsArray = new Uint32Array(count)

@@ -15,7 +15,7 @@ const SAFE_MODE_PARAM = 'safeMode'
 
 /**
  * The crash marker behind a product's user-installed plugin list; the rules it
- * keeps are in `agent-docs/reference/PLUGIN_LISTS.md`. Safe mode is decided
+ * keeps are in `packages/app-core/CLAUDE.md`. Safe mode is decided
  * when this is called, so call it at module scope: a successful load clears the
  * marker, and asking later would answer a different question.
  */

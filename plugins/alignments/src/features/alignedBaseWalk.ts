@@ -89,7 +89,7 @@ const MIN_CAPACITY = 1024
  * The per-base wall as columns: a position, one byte (a quality score or a
  * base) and a read index per sampled base, written straight into typed arrays
  * that grow by doubling. An object per entry cost ~66 bytes of heap against
- * these 9 (agent-docs/reference/PER_BASE_SUBPIXEL_BIN.md), and the wall is the
+ * these 9 (`perBaseWall.probe.ts`), and the wall is the
  * largest thing the worker builds.
  */
 export class PerBaseColumns {

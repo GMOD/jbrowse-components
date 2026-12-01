@@ -43,8 +43,8 @@ as a shared-path change, as a respell does.
 
 - The last shared-path change is `LinearBasicDisplay.labels.subfeatures.field`
   (2026-11-30, +1). Additive. Update this line with the next one.
-- [CONFIG_SPELLINGS](../reference/CONFIG_SPELLINGS.md) is the surface on one page,
-  its first table each path whose members differ between displays, with the
+- `node scripts/printConfigSpellings.ts` prints the surface on one page, its first
+  table each path whose members differ between displays, with the
   ruling on each.
 - Stable already: CLI commands and flags, session-spec format, registered type
   names, the MCP tool set.
@@ -83,9 +83,9 @@ as a shared-path change, as a respell does.
 
 ## Release candidate gates
 
-- CONFIG_SPELLINGS.md's "Open differences" list is empty, which the release
+- No ruling in `scripts/configSpellingRulings.ts` is `open`, which the release
   candidate rechecks. Each ruling in `scripts/configSpellingRulings.ts` pins its
-  variants' members, so a changed member stops `pnpm autogen` until its why is
+  variants' members, so a changed member fails its test until its why is
   re-read. A display that moves between two existing variants passes the pin.
 - The meter shows no shared-path change past the one "Measuring churn" names.
 - Every `retired` key, `retiredState` key and `retiredTypes` entry maps a name a

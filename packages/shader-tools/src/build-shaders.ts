@@ -47,7 +47,6 @@ import {
   readFileSync,
   readdirSync,
   rmSync,
-  statSync,
   watch,
   writeFileSync,
 } from 'node:fs'
@@ -85,10 +84,9 @@ import {
 } from './shader-codegen/codegen.ts'
 import {
   assertJsSkipsResolve,
-  collectExportUses,
   collectSkips,
-  emitLiftReport,
-} from './shader-codegen/liftReport.ts'
+  undecidedFunctions,
+} from './shader-codegen/jsSkips.ts'
 import {
   assertOutPathsUnique,
   parseBlend,
@@ -129,7 +127,7 @@ import { openTint } from './tint.ts'
 
 import type { DprBlockUse } from './shader-codegen/assertDprDeclared.ts'
 import type { SharedUniformBlock } from './shader-codegen/assertUniformLayout.ts'
-import type { ShaderScan } from './shader-codegen/liftReport.ts'
+import type { ShaderScan } from './shader-codegen/jsSkips.ts'
 import type { JsExportFn } from './shader-codegen/parseDirectives.ts'
 import type { SlangFile } from './shader-codegen/readImports.ts'
 import type { Reflection } from './shader-codegen/reflection.ts'
@@ -412,8 +410,8 @@ interface FileResult {
   /** Every name its `//! js-export` names. */
   exported: string[]
   /**
-   * What its compiled WGSL turned out to contain, for the liftability
-   * inventory. Entry-point shaders only, which suffices: slangc inlines every
+   * What its compiled WGSL turned out to contain, for the js-skip
+   * checks. Entry-point shaders only, which suffices: slangc inlines every
    * function the draw path reaches, modules' included.
    */
   scan?: ShaderScan
@@ -440,8 +438,6 @@ interface FileContext {
   claimed: Set<string>
   result: FileResult
 }
-
-const LIFT_REPORT_PATH = 'agent-docs/reference/SHADER_LIFT_INVENTORY.md'
 
 const BANNER = header('x')[0]!.split(' from ')[0]!
 
@@ -962,8 +958,8 @@ async function compileOne(ctx: FileContext, file: ShaderFile) {
     await writeJsExports(ctx, file, base, wgsl)
 
     // Read the WGSL back through the emitter's own parser. Deliberately the
-    // same parser rather than a second opinion: the point of the inventory is
-    // to report what THIS emitter can and cannot do, so a divergent scanner
+    // same parser rather than a second opinion: the js-skip checks ask
+    // what THIS emitter can and cannot do, so a divergent scanner
     // would describe a subset nobody can actually generate from.
     // Parsed AND emitted, not merely parsed. A function whose body calls an
     // unsupported builtin parses cleanly — the parser accepts any call — and is
@@ -973,18 +969,14 @@ async function compileOne(ctx: FileContext, file: ShaderFile) {
     const scan: ShaderScan = {
       shader: ctx.slangRel,
       inSubset: [],
-      refused: [...parsed.refused],
     }
     for (const fn of parsed.fns) {
-      const reason = emitRefusal(parsed, fn.name)
-      if (reason === undefined) {
+      if (emitRefusal(parsed, fn.name) === undefined) {
         scan.inSubset.push({
           name: fn.name,
           params: fn.params,
           returnType: fn.returnType,
         })
-      } else {
-        scan.refused.push({ name: fn.name, reason })
       }
     }
     ctx.result.scan = scan
@@ -1101,23 +1093,6 @@ function assertNoOrphans(written: ReadonlySet<string>) {
   }
 }
 
-// The lift report's consumer scan reads every .ts in the tree; a watch session
-// rereads only the files whose mtime moved.
-const consumerTexts = new Map<string, { mtimeMs: number; text: string }>()
-function readConsumers() {
-  return [...walk(PROJECT_ROOT, '.ts'), ...walk(PROJECT_ROOT, '.tsx')]
-    .filter(p => !p.endsWith('.generated.ts'))
-    .map(p => {
-      const { mtimeMs } = statSync(p)
-      let entry = consumerTexts.get(p)
-      if (entry?.mtimeMs !== mtimeMs) {
-        entry = { mtimeMs, text: readFileSync(p, 'utf8') }
-        consumerTexts.set(p, entry)
-      }
-      return { path: rel(p), text: entry.text }
-    })
-}
-
 interface BuildOptions {
   paths: string[]
   useCache: boolean
@@ -1212,8 +1187,7 @@ async function build({ paths: argPaths, useCache, validators }: BuildOptions) {
     all.flatMap(r => (r.uniformBlock ? [r.uniformBlock] : [])),
   )
   // Whole-tree claims, so meaningful only after a FULL build. Given an
-  // explicit path list the scan covers those shaders alone, and writing the
-  // report from it would delete every other shader's rows.
+  // explicit path list the scan covers those shaders alone.
   if (argPaths.length === 0) {
     const uniformBlocksCompared = all.reduce(
       (n, r) => n + r.uniformBlocksCompared,
@@ -1267,32 +1241,19 @@ async function build({ paths: argPaths, useCache, validators }: BuildOptions) {
       files.map(f => ({ shader: rel(f.path), skips: parseJsSkips(f.source) })),
     )
     assertJsSkipsResolve(scans, exported, skips)
-    if (
-      BUILDING_JBROWSE &&
-      writeIfChanged(
-        path.join(PROJECT_ROOT, LIFT_REPORT_PATH),
-        emitLiftReport(
-          scans,
-          exported,
-          skips,
-          collectExportUses(readConsumers(), exported),
-        ),
+    const undecided = undecidedFunctions(scans, exported, skips)
+    if (BUILDING_JBROWSE && undecided.size > 0) {
+      console.log(
+        `\nnote: liftable, with neither a //! js-export nor a //! js-skip:\n${[
+          ...undecided,
+        ]
+          .map(([name, shaders]) => `  ${name} (${[...shaders].join(', ')})`)
+          .join('\n')}`,
       )
-    ) {
-      console.log(`  ok: ${LIFT_REPORT_PATH}`)
     }
     if (useCache) {
       pruneCache(usedKeys)
     }
-  } else if (BUILDING_JBROWSE) {
-    // Say so, rather than skipping in silence: a shader edit that adds a
-    // Candidates row would then produce no local signal at all, surfacing
-    // hours later as a red CI job.
-    console.log(
-      `\nnote: ${LIFT_REPORT_PATH} was NOT updated — it is a whole-tree ` +
-        `artifact and this run was scoped to ${argPaths.length} path(s). Run ` +
-        `\`pnpm gen:shaders\` with no arguments before committing.`,
-    )
   }
   const seconds = ((performance.now() - started) / 1000).toFixed(1)
   console.log(

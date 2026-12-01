@@ -4,8 +4,7 @@
 //
 // @gmod/bam keys its parsed-chunk cache on the MERGED chunk's virtual-offset
 // span, and the merge is query-dependent, so two overlapping queries over the
-// same bytes can parse them twice (@gmod/bam ADR 0019, seam 2 in
-// agent-docs/reference/BAM_STACK_INTEGRATION.md).
+// same bytes can parse them twice (@gmod/bam ADR 0019).
 //
 // This measures it from the consumer side, with no library patch: step a window
 // across the contig the way a user pans, and instrument the FileHandle so every

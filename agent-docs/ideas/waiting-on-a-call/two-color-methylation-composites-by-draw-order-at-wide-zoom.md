@@ -21,6 +21,6 @@ average to mud) does not carry: P(mod) is a scalar whose mean is the read's
 methylation fraction.
 
 Deciding it: modifications would join the `perBaseBinBp` fetch key, a refetch per
-octave ([PER_BASE_SUBPIXEL_BIN](../../reference/PER_BASE_SUBPIXEL_BIN.md));
+octave (`subPixelBinBp.ts`);
 `hitTestModification` reports count, mean and span; mod coverage stays per column;
 below about 10 bp/px binning loses detail for nothing.

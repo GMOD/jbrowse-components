@@ -3,12 +3,11 @@
 //
 // `subPixelBinBp` makes the two per-base color modes sample one aligned base
 // per sub-pixel window instead of every base, which took a 1 Mb pacbio pileup's
-// worker extract from 30.5M entries to 59.6k
-// (agent-docs/measurements/per-base-wall-bin.json). The claim that buys it is
+// worker extract from 30.5M entries to 59.6k. The claim that buys it is
 // that nothing VISIBLE changes: `binBp <= bpPerPx / 2` while both backends floor
 // a per-base cell to 1 CSS px, so the surviving samples overlap rather than
-// gap. That is arithmetic, and `reference/MAF_LARGE_BLOCKS.md` is the in-tree
-// argument for why a sub-pixel claim gets looked at instead of reasoned about.
+// gap. That is arithmetic, and a sub-pixel claim gets looked at, not reasoned
+// about (`probe-maf-subpixel.ts`).
 //
 // TWO ARMS, one build each. The bin has no runtime switch, so the `before` arm
 // is `perBaseBinBp` in plugins/alignments/src/LinearAlignmentsDisplay/model.ts

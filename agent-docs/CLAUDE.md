@@ -9,8 +9,6 @@ filed:
   outside data, a decline with its number. Not a tour of a subsystem, a list a
   type states, or a change log: a site rule goes in JSDoc or the nearest
   `CLAUDE.md`, and a change that breaks no sentence here edits none.
-- `mechanisms/`: a built, load-bearing technique stated so it travels;
-  [mechanisms/README.md](mechanisms/README.md) has the admission test.
 - `ideas/`: one parked proposal per file, real bugs included, in the subfolder
   naming what it waits on. A verdict leaves `ideas/` as an ADR or a deletion.
 - `architecture-decision-records/`: why, one per file.
@@ -32,8 +30,9 @@ filed:
 ## Generated tables
 
 - **If a sentence tells the reader to go look at a file, generate the table
-  under it from that file.** Markers, generators and measurement records:
-  [reference/GENERATED_DOC_BLOCKS.md](reference/GENERATED_DOC_BLOCKS.md).
+  under it from that file.** A block between `<!-- BEGIN GENERATED NAME -->` and its
+  `END` is not hand-editable; `website/scripts/api-docs/README.md` has the markers
+  and the measurement records.
 - Docs cite `ideas/` by `<folder>/<filename>` and nothing checks those, so grep
   before renaming or moving a proposal between folders.
 - No hand-drawn diagrams or flowcharts here: generate one from the code or leave

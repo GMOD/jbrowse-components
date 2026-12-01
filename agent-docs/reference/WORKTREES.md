@@ -25,10 +25,6 @@ follows is what nothing refuses.
   `pnpm install --frozen-lockfile`. If a rebase over a dependency bump leaves it
   missing and every install answers "Already up to date", `rm -rf node_modules`
   and `CI=true pnpm install --frozen-lockfile`.
-- **Check what the worktree branched from before trusting a gate.**
-  `setup-worktree.sh` branches from local `main`; a worktree made another way can
-  predate a fix and fail a gate on it. `git merge-base --is-ancestor main HEAD`
-  tells you and `git rebase main` fixes it.
 - **A hand-made worktree is not an installed one**: `git worktree add` installs
   nothing. Run `pnpm install --frozen-lockfile` rather than symlinking the
   primary's `node_modules`, whose relative `@jbrowse/*` links resolve back to the
@@ -56,11 +52,6 @@ follows is what nothing refuses.
   (`createTestServer` from `packages/browser-test-utils/src/server.ts` with the
   primary's `jbrowseWebRoot` and `repoRoot`); a `build/` assembled from symlinks
   404s and the run dies with `no census on the page at all`.
-- **Check the port is free** (`ss -ltnp | grep <n>`): a proxy to another
-  session's server captures their build. `--localport` moves the generator's own
-  server off 3334.
-- **A `products/jbrowse-web/build` made in a worktree goes with it**, so landing
-  and removing it leaves the primary's build as stale as it was.
 - **Publish from the worktree root** with `node website/scripts/figures.ts push
   --exact --filter a,b`, which rewrites only your lines of the root
   `figures.lock`; in the primary, use a plain `pull`
@@ -77,9 +68,6 @@ follows is what nothing refuses.
   index holds other sessions' staged renames and probes, and a bare `git add
   -A` commits them. A hook's "Finished on N files" larger than yours is the
   tell.
-- **Use `git add -A <paths>` when a listed path may already be deleted.** One
-  bad pathspec stages nothing, and the commit records only what was staged
-  before. Read `git status --short` between staging and committing.
 
 ## Rebasing and conflicts
 
@@ -98,9 +86,6 @@ follows is what nothing refuses.
   gen:shaders` regenerates the reverted source cleanly; only `pnpm typecheck`
   sees it. Script the sweep to match `\.generated\.(ts|json)$` and abort on
   anything else.
-- **`scripts/registryBundleSizes.json` conflicts on most rebases.** Take
-  `main`'s copy; autogen at pre-push remeasures it (`pnpm
-  measure-registry-bundle` does it in seconds).
 - **A clean rebase can still lose work.** A duck-typed field mirroring a symbol
   `main` deleted raises neither a conflict nor a tsc error, and a whole-file
   `git apply -3` of a branch's diff over a test file `main` refilled keeps only
@@ -140,10 +125,6 @@ follows is what nothing refuses.
   origin main` after landing). In a checkout with tracked edits open, even
   another session's, pre-push puts autogen's rewrites back to HEAD and blocks a
   push to `main`.
-- **When local `main` has diverged from `origin`**, branch from `origin/main`,
-  cherry-pick only your commits and push `HEAD:main`; the owners' later rebases
-  skip your copies by patch id. Rebasing onto `origin/main` instead carries
-  others' commits and their red.
 - **A long pre-push drops the GitHub SSH connection** ("Connection to github.com
   closed by remote host", exit 141, nothing pushed), since git connects before
   the hook runs. Push with `GIT_SSH_COMMAND="ssh -o ServerAliveInterval=20 -o
@@ -157,8 +138,6 @@ re-derive it rather than trusting a written list.
 
 - **Landed, clean and hours cold, all three**: a worktree a live agent cut a
   minute ago is landed and clean too.
-- **`dirty` may be only symlinks** (`?? node_modules`, `?? products/*/build`);
-  check `git status --short`.
 - **Read a dirty worktree's uncommitted diff against its commits** before landing
   the committed half: the uncommitted work can replace the design the commits
   hold.
@@ -183,5 +162,3 @@ the branch (`git log <branch>`); `git worktree prune` and `git worktree add
 - **Before a mutating git command, `git rev-parse --git-dir` must end in
   `.git/worktrees/<name>`.** A bare `.git` there means the commit lands on
   `main`.
-- **`git -C` into a directory with no `.git` answers for the primary** too. Such
-  an orphan holds only gitignored build output, so `rm -rf` is right.

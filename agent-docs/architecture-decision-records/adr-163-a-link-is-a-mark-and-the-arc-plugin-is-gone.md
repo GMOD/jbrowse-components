@@ -8,7 +8,7 @@ summary: "The mark display gains a `link` mark, a stroked curve from `x` to `x2`
 ## Status
 
 Accepted (2026-09-25), Colin's call to delete `plugins/arc` outright.
-[MARK_ENCODING.md](../reference/MARK_ENCODING.md) carries the operational
+[GRAMMAR_OF_GRAPHICS.md](../reference/GRAMMAR_OF_GRAPHICS.md) carries the operational
 description.
 
 ## Context

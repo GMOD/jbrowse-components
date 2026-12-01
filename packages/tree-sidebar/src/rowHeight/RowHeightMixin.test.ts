@@ -22,8 +22,7 @@ import type { HostChecksSlotNames } from '@jbrowse/core/configuration'
 // unit test of its own. This file is where one implementation gets one set of
 // assertions.
 //
-// The convention, and which parts of it deliberately stay per display, is
-// agent-docs/reference/ROW_HEIGHT_AND_FIT.md.
+// The convention is `RowHeightMixin`'s docstring.
 
 // The mixin declares `autoRowHeight` and every display overrides it, because the
 // height available to rows is a different quantity in each. The override is a

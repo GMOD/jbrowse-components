@@ -1,8 +1,7 @@
 # website/scripts
 
 Before writing or re-shooting a figure spec, read
-`agent-docs/reference/FIGURE_CAPTURE.md`; before a video tour,
-`agent-docs/reference/VIDEO_TOURS.md`.
+`agent-docs/reference/FIGURE_CAPTURE.md`.
 
 - Run `generate-screenshots.ts` with `node`, **not `npx tsx`**: its `keepNames`
   breaks `page.evaluate`'d functions.

@@ -83,8 +83,7 @@
 // `getTagAlt` and `_computeTags` share `tagValueEnd`, and a consumer cannot
 // reach it. An implementation must also read `_cachedNUMERIC_MD` ONLY when it is
 // already populated, never call the getter: triggering it costs exactly the walk
-// being avoided. Filed as seam 5 in
-// agent-docs/reference/BAM_STACK_INTEGRATION.md.
+// being avoided.
 //
 // [1] `get('tags')` was replaced by the targeted form in the commit that added
 // this bench; it stays as the baseline every ratio is against.

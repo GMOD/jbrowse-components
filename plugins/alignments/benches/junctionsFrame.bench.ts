@@ -37,7 +37,7 @@
 //
 // ---------------------------------------------------------------------------
 // WHAT IT SAYS: see the table in
-// agent-docs/reference/INTERACTION_PERF.md. Short version, one lane at 651
+// agent-docs/reference/BENCHMARKING.md. Short version, one lane at 651
 // junctions: the merge is a small part of the frame and the frame is small.
 import { CUBIC_APEX_RATIO, measureText } from '@jbrowse/core/util'
 import { YSCALEBAR_LABEL_OFFSET } from '@jbrowse/wiggle-core/constants'

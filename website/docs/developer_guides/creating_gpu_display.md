@@ -178,7 +178,7 @@ bare name (`import hpmath;`), not file path. The shared helpers are in
 `packages/render-core/src/shaders/` also holds the shared _shapes_ (`capsule`,
 `rowRect`, `pointGlyph`, `diagonalGrid`). Each holds a mark's geometry together
 with its antialias contract.
-[The shader shape library](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/SHADER_JS_CODEGEN.md)
+[The shader shape library](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/GPU_SHADERS.md)
 lists what each shape draws, who imports it, and which parts are deliberately
 not shared. The example declares its uniforms inline. If several passes share a
 struct, put it in a sibling module (`scoreUniforms.slang`, starting
@@ -974,6 +974,6 @@ section of the architecture spec is the full quick-scan list.
   — uploads, context loss, backend parity and the HAL, with shaders and
   antialiasing in
   [GPU_SHADERS.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/GPU_SHADERS.md)
-- [GPU_PORTABILITY.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/GPU_PORTABILITY.md)
+- [ARCHITECTURAL_LIMITS.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/ARCHITECTURAL_LIMITS.md)
   — the WebGL2 context ceiling one display spends against, what reaches it, and
   the four fixes already measured and eliminated

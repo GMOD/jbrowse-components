@@ -9,7 +9,7 @@ description: The hosted HPRC summary tier is built but stays off for `hprc_maf.j
 the tutorial figure is drawn at 83 kb, so wiring the hosted summary into
 `hprc_maf.json` would replace the per-haplotype rows the figure exists to show
 for a 3.50 MB read against a 5 MB budget
-([MAF_LARGE_BLOCKS](../../reference/MAF_LARGE_BLOCKS.md)). The tier is hosted
+([BENCHMARKING](../../reference/BENCHMARKING.md)). The tier is hosted
 (`demos/hprc/hprc-v2.1-mc-grch38.summary.bed.gz`, built by
 `build_hprc_maf_summary.sh`) and turns 3.19 GB refused on chr6 into 150 kB.
 

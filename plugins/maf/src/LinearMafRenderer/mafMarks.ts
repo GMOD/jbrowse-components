@@ -32,7 +32,7 @@ const rowsBand = (s: MafGPURenderState) => ({
  * part of the run around it, and widening one to a whole pixel paints ink the
  * alignment does not contain: measured at 2.3x the color of a supersampled
  * ground truth, against 1.05x for no floor
- * (agent-docs/reference/MAF_LARGE_BLOCKS.md).
+ * (`probe-maf-subpixel.ts`).
  */
 const cellSpanParams = (s: MafGPURenderState) => ({
   rowHeight: s.rowHeight,

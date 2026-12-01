@@ -11,7 +11,7 @@ import { spy } from 'mobx'
  * render count: integers, deterministic, one run, no browser.
  *
  * That matters because the alternative is a CPU profile, which
- * `agent-docs/reference/INTERACTION_PERF.md` records as truncated (22 of ~920
+ * is truncated (22 of ~920
  * sampled frames), machine-dependent, and needing a rebuild per arm. This sees
  * the quantity that profile keeps pointing at — how many components React
  * re-runs per frame — directly.

@@ -82,7 +82,7 @@ float nearCircleDistancePx(float qx, float qy, float ax, float ay) {
 //     3.3541019. float32 loses the solver, float64 does not.
 //   - So the oracle cannot referee this function at any tolerance it could keep
 //     for the rest of the tree, the same way it cannot referee `mix`/`step`
-//     (SHADER_JS_CODEGEN.md). Exporting it would have meant a suppression in
+//     (GPU_SHADERS.md). Exporting it would have meant a suppression in
 //     the strongest gate here, to share a NUMERICAL METHOD rather than a
 //     decision.
 //

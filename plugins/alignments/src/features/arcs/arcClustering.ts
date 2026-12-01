@@ -94,7 +94,7 @@ export function clearsInterchromFloor(
 
 /**
  * Which reads agree on each interchromosomal connection, grouped over a window
- * on both contigs (DEEP_COVERAGE.md). Both marks' `support` comes out of this,
+ * on both contigs. Both marks' `support` comes out of this,
  * so it runs at every floor setting. Single-linkage over both coordinates at
  * once: two connections join when within the window on `bpA` and on `bpB`,
  * transitively. The relation must be symmetric in the two contigs; a

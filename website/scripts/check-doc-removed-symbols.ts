@@ -17,13 +17,9 @@ import {
 } from './check-utils.ts'
 import { repoRoot } from './paths.ts'
 
-// `mechanisms/` joins because its premise is that this repo's code is the
-// evidence, which makes every name it cites a claim about current code.
 // `ideas/` (proposed names), `architecture-decision-records/` (superseded ones
 // on purpose) and `handoffs/` do not.
-const DOC_DIRS = ['reference', 'mechanisms'].map(d =>
-  join(repoRoot, 'agent-docs', d),
-)
+const DOC_DIRS = [join(repoRoot, 'agent-docs', 'reference')]
 
 // Must stay in step with check-doc-imports' TICKED_SYMBOL and its source-side
 // twin: this asks a narrower question about the same names.
@@ -49,7 +45,7 @@ const isSource = (name: string) =>
 
 // Docs whose subject is gone or lives on a branch, exempt as documents rather than one entry
 // per name.
-const ABSENCE_DOCS = new Set(['PLUGIN_ABI_STABILITY.md', 'R_EXPORT.md'])
+const ABSENCE_DOCS = new Set(['PLUGIN_ABI_STABILITY.md'])
 
 // A name a doc means to say is gone, or that left for another repo. The entry
 // asserts the sentence around it is still true.
@@ -57,14 +53,6 @@ const ABSENT_ON_PURPOSE = new Map([
   [
     'BAR_OVERDRAW_PX',
     'CROSS_BACKEND_GATE names the GWAS bar pad whose removal it measures, as the worked example of what the gate cannot see',
-  ],
-  [
-    'ultraLongFeatureCache',
-    'BAM_STACK_INTEGRATION names the LRU seam 3 removed, on purpose, as a thing that must not come back',
-  ],
-  [
-    'useOverlayState',
-    'COMPILER_TERNARY_FINDING names the hook whose inlining removed the hazard',
   ],
   [
     'GetSubgraph',
@@ -82,10 +70,6 @@ const ABSENT_ON_PURPOSE = new Map([
   [
     'ServerSideRendererType',
     'the renderer registry, removed with the server-side render path; core no longer renders on the server',
-  ],
-  [
-    'viewTrackConfigs',
-    'CONFIG_PATTERN names it under ADR-084, which deleted it',
   ],
   [
     'ConfigSlotDefaults',

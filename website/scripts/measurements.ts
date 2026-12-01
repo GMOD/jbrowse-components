@@ -611,8 +611,8 @@ function keyPrefixes(measurement: Measurement, row: Row): string[] {
  *
  * The first column's value slugified, and then — only where another row shares
  * that — the next column's value joined onto it, until the key names one row:
- * `buffer-churn-pan` measures each scenario on both rungs, so its cells are
- * `two-alignments-tracks-pan-webgpu` rather than `two-alignments-tracks-pan`.
+ * a record measuring each scenario on both rungs has cells such as
+ * `two-tracks-pan-webgpu` rather than `two-tracks-pan`.
  *
  * A key several rows share stays in all of their lists, so a reference using it
  * fails instead of resolving to whichever row was written first. Truncating at

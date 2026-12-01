@@ -74,10 +74,6 @@ since choosing a row is how a reader asks for a figure of one variant. A body th
 a painter zeroes them (`hoveredFeatureId`, `clickedFeatureId` in the synteny and
 multi-way exports), and the chord export draws every shape resting.
 
-**A figure says what its box leaves out**: a cut pileup carries a caption line
-(`svgPileupCut`), a row display showing fewer rows than it has a
-`svgTrackLabelNote`, and a dropped track is named by `notifySkippedSvgTracks`.
-
 ## The `svgReady` gate
 
 Every GPU display exposes `svgReady`, and the off-screen renderer awaits only

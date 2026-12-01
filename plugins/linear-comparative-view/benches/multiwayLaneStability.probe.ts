@@ -109,8 +109,7 @@ const adapterConfig = {
   assemblyNames: ASSEMBLIES,
 }
 
-// grape chr1, whose RefSeq accession and length are in
-// agent-docs/reference/DEMO_DATASETS.md
+// grape chr1
 const ANCHOR_REF = 'NC_081805.1'
 const ANCHOR_BP = 27_800_000
 const ANCHOR_ASSEMBLY = 'grape'

@@ -41,8 +41,7 @@ function seedRegion(display: LinearMafDisplayModel) {
 
 // The insertion markers belong to the mismatches layer, as alignments'
 // `pileup.mismatches` draws its insertion markers, so encoding them while it is
-// off is a walk of every block x row thrown away. See
-// agent-docs/reference/MAF_LARGE_BLOCKS.md.
+// off is a walk of every block x row thrown away.
 const insertionsOf = (display: LinearMafDisplayModel) =>
   display.encodedUpload.get(0)?.insertions?.count ?? 0
 

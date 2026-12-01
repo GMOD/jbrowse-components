@@ -1,11 +1,8 @@
-import { writeConfigSpellings } from '../../../scripts/generateConfigSpellings.ts'
 import { writeDiagramUsage } from '../gen-diagram-usage.ts'
 import { writeAbiRemovals } from '../generate-abi-removals.ts'
 import { writeAdrIndex } from '../generate-adr-index.ts'
 import { writeCaptureDoc } from '../generate-capture-doc.ts'
 import { writeCliDoc } from '../generate-cli-doc.ts'
-import { writeDisplayHookOverrides } from '../generate-display-hook-overrides.ts'
-import { writeDisplayStateCensus } from '../generate-display-state-census.ts'
 import { writeDocIndexes } from '../generate-doc-indexes.ts'
 import { writeGuideIndexes } from '../generate-guide-indexes.ts'
 import { writeMeasurementTables } from '../generate-measurement-tables.ts'
@@ -15,7 +12,6 @@ import { writeInlineFigures } from '../sync-inline-figures.ts'
 import { writePublishedMeasurements } from '../sync-measurements.ts'
 import { writeColorChannelDocs } from './colorChannels.ts'
 import { writeAdapterBaseDocs } from './generateAdapterBaseDocs.ts'
-import { writeBgzfPoolSiteDocs } from './generateBgzfPoolSiteDocs.ts'
 import { writeColorDocs } from './generateColorDocs.ts'
 import { writeCrossCuttingMixinDocs } from './generateCrossCuttingMixinDocs.ts'
 import { writeDisplayFoundationDocs } from './generateDisplayFoundationDocs.ts'
@@ -30,7 +26,6 @@ import { writeHelperPackageDocs } from './generateHelperPackageDocs.ts'
 import { writeJexlDocs } from './generateJexlDocs.ts'
 import { writeLaunchViewDocs } from './generateLaunchViewDocs.ts'
 import { writeMarkRuleDocs } from './generateMarkRuleDocs.ts'
-import { writeMarkerIndexDocs } from './generateMarkerIndex.ts'
 import { writeMenuDocs } from './generateMenuDocs.ts'
 import { writeOrthofinderSetDocs } from './generateOrthofinderSetDocs.ts'
 import { writePaletteDocs } from './generatePaletteDocs.ts'
@@ -93,10 +88,6 @@ export const MARKER_GENERATORS: MarkerGenerator[] = [
   // From the two ABI baselines, core's published `exports` map,
   // reExports.generated.json and publishedPluginBreaks.json.
   { label: 'ABI removal tables', write: writeAbiRemovals },
-  { label: 'Display hook override table', write: writeDisplayHookOverrides },
-  { label: 'Display state census', write: writeDisplayStateCensus },
-  // From the committed config JSON schema the config schema manifest writes.
-  { label: 'Config spellings', write: writeConfigSpellings },
   // The tables in the agent-docs owning each measurement, then the public
   // pages' copies of them, then single values a sentence quotes out of one.
   { label: 'Measurement tables', write: writeMeasurementTables },
@@ -105,7 +96,6 @@ export const MARKER_GENERATORS: MarkerGenerator[] = [
   { label: 'Color tables', write: writeColorDocs },
   { label: 'Jexl catalog', write: writeJexlDocs },
   { label: 'Adapter base table', write: writeAdapterBaseDocs },
-  { label: 'BGZF pool sites', write: writeBgzfPoolSiteDocs },
   { label: 'Example plugin tree', write: writeExamplePluginDocs },
   { label: 'Search result field table', write: writeSearchResultDocs },
   { label: 'Shader export table', write: writeShaderExportDocs },
@@ -140,13 +130,4 @@ export const MARKER_GENERATORS: MarkerGenerator[] = [
   },
   { label: 'Mark rule table', write: writeMarkRuleDocs },
   { label: 'Tutorial install fences', write: writeTutorialInstallDocs },
-  {
-    // The index of every other entry in this list, and of the marker blocks the
-    // whole-repo scan in generate.ts writes. Its source is the docs' own marker
-    // pairs, so it belongs to no one generator and reads the same whichever run
-    // invokes it — which is why it can sit here rather than at the end of
-    // generate.ts, and so gets the `--check` gate the rest of this list has.
-    label: 'Marker index',
-    write: writeMarkerIndexDocs,
-  },
 ]

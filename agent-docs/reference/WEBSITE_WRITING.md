@@ -19,7 +19,6 @@ path spelling and caption length; this doc is the rest.
   variant's size, a coordinate, a cohort size) is fine; one stating what the
   figure could show goes stale unflagged. Measurements go in a table, the script
   or a spec comment.
-- An aside a first-time reader does not need is a footnote (`[^name]`).
 - **A caption says what JBrowse is drawing**, in one or two short sentences:
   what is on screen, and at most one mark's reading. Its subjects are tracks,
   lanes, bands and controls; the biology stops at the locus name. Shorten one by
@@ -45,17 +44,14 @@ path spelling and caption length; this doc is the rest.
 
 ## Videos
 
-- **A video is for a route that ends on a result**; everything else is a figure.
-  The route is one a reader would not find alone: a menu path, a dialog, a form.
-  The payoff line reads the result off the last frame in the data's terms, never
-  the renderer's ("the track re-fits").
-- A clip retires no figure; what a clip can shorten is prose.
-- Filming a tour: [VIDEO_TOURS.md](VIDEO_TOURS.md).
+- **A video is for a route that ends on a result** and that a reader would not find
+  alone (a menu path, a dialog); everything else is a figure.
+- Filming a tour: `website/scripts/videos/CLAUDE.md`.
 
 ## Hand-written doc pages
 
 - **A table a reader could check against the code gets a generator**, not a
-  hand-written copy ([GENERATED_DOC_BLOCKS.md](GENERATED_DOC_BLOCKS.md)).
+  hand-written copy (`website/scripts/api-docs/README.md`).
 - **Link a config slot's default** (`/docs/config/<type>/#slot-<name>`) or a
   value a build script owns through a marker block, rather than restating it.
 - List a directory's pages with `<!-- doclist:<dir> -->`, not by hand.
@@ -110,9 +106,6 @@ no em-dashes.
 - A closing check against the raw data stays only as a JBrowse step a reader
   would repeat on their own data, such as opening the reads under a call. Cut a
   script that re-derives the figure's claim from the file.
-- `pangenome_ecoli` and `pangenome_cactus` take the same strains through the same
-  sections on purpose. `ld_human` and `ld_mosquitoes` stay two pages: the
-  mosquito inversion is past what live LD computation reaches.
 
 ### Voice
 
@@ -120,9 +113,7 @@ no em-dashes.
   paragraph, a sentence that answers an objection the reader never raised, and
   moral framing ("the honest outcome").
 - Keep a caveat that changes how a reader reads the same result from their own
-  data: `population_genomics`' `--window-pi` over a variant-sites-only VCF
-  (`[^pixy]`), `dog10k_selection`'s percentile cutoff and `[^drift]`, and
-  `ld_human`'s deCODE map as counted from families, independent of LD.
+  data (`population_genomics`' `[^pixy]`, `dog10k_selection`'s `[^drift]`).
 - **Each heading names a step toward the page's goal**, phrased as what the
   reader does (`Scale up to the whole panel with one Zarr store`), so the
   headings read in order as the route to the result. A heading naming a locus
@@ -130,19 +121,8 @@ no em-dashes.
   payoff of its own folds into the step that uses it.
 - Open each step with one full sentence of orientation that states its goal
   without arguing for it, then give the mechanics.
-- **The opening paragraph reads to someone who has never used JBrowse**: what
-  the page looks at and why, in the reader's terms, before any JBrowse noun or
-  display class name. It names the task and lists the loci.
-  `pangenome_hprc_haplotypes` is the page to copy.
-- The opening's lead-in ends "We:"; each bullet is one stage of the page, in
-  page order, opening with a verb that says what JBrowse does (load a file as a
-  track type, color, group, facet, open a view). The biology goes in the
-  lead-in; a bullet names a step or a locus, not a finding.
-- Cut content rather than compress it, but keep every route a reader can run on
-  their own data.
-- Say each thing once: prose adds what the caption or fence lacks, and a flag's
-  explanation goes in the comment in its fence. A sentence naming another
-  tutorial needs a step that uses it, or the link goes under See also.
+- The opening's lead-in ends "We:"; each bullet is one stage of the page, opening
+  with a verb that says what JBrowse does. The biology goes in the lead-in.
 
 ### Typography
 
@@ -161,15 +141,12 @@ no em-dashes.
   accession, sample list or locus belongs in `scripts/build_*.sh` under
   `## Reproduce it end to end`, which curls the script and runs the copy (the
   reader has not cloned the repo).
-- **Above the `curl … | bash` fence, a bulleted list** of three or four steps
-  says what the script does and why, in the reader's terms, with no commands.
 - Put `<!-- from: scripts/build_<topic>.sh -->` over a fence showing a real
   command the script runs (`python` and `r` fences too; `dtu` is the example).
   Leave it off the `curl … | bash` fence and off a fence the script only
   approximates.
 - Explain flags in comments inside the fence, including why each is there
   (`seed=42`: FLARE samples randomly, so runs differ unless the seed is pinned).
-- Where a command's speed depends on GNU or BSD tools, say so.
 - A display setting the figure depends on goes in the page's track config, not
   only in the script's config patch.
 
@@ -195,14 +172,9 @@ no em-dashes.
   link whose text is the file name). A source read by URL goes in a `<details>`
   summarised "Read by URL (no download needed)"; cut our own hub configs and
   rehosted results.
-- Our buckets serve no directory listing, so write a rehosted copy as file URLs.
-- Read how the script gets each file before writing that the data is fetched: a
-  Reproduce section does not mean the script fetches it.
 - A `sidebar_label` leads with the word its kin lead with:
   `Synteny (MCScan anchors)`.
 - **A See also entry is a bare link** with no qualifier.
-- Describe setup by its steps, and cut a convenience pitch such as "nothing to
-  install".
 - **Link a genomes.jbrowse.org page where the page loads data from it**, saying
   what it loads. A page building its assembly from FASTA links none until it
   loads the hub; a staging.genomes.jbrowse.org link stands until v5 ships, and
@@ -215,16 +187,10 @@ no em-dashes.
     resolve through the hub's own aliases; a custom name or a custom alias
     table (`circular_synteny.md`) stays untagged. A new genome needs
     `pnpm gen:hosted-configs` before `check-config-blocks` passes.
-  - Take the assembly and gene track verbatim from the hub:
-    `scripts/hosted_assembly.py` for a build script, its absolutized output
-    for a page's fence (`ld_mosquitoes.md`).
-  - A GenArk hub's `refNameColumnHeaderName: "ucsc"` makes UCSC names
-    canonical, so a spec's `displayedRegionNames` says `chr12`, not the NCBI
-    name.
 
 ### Before adding a locus
 
-Read [DEMO_DATASETS.md](DEMO_DATASETS.md),
+Read [HOSTING.md](HOSTING.md) §"Demo data",
 `ideas/collections/tutorial-ideas-audit.md` and
 `ideas/waiting-on-someone-else/figures-blocked-on-data.md`, which also lists the
 removed pages that should not come back as written. `methylation.md`'s SNRPN

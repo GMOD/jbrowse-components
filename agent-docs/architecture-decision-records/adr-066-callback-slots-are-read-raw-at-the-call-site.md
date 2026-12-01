@@ -52,7 +52,7 @@ the typed MST property, no reader involved. A call site that wants a value eithe
 passes the feature in `args`, or guards with `isJexl` and falls back to a default
 the way a color swatch does.
 
-`CONFIG_PATTERN.md` §"Forwarding a callback slot" is the working reference; the
+`packages/core/src/configuration/CLAUDE.md` is the working reference; the
 two fixed sites are pinned by canaries (`colorSlotTransport.test.ts`,
 `partitionFieldTransport.test.ts`), and `pnpm check-deferred-slot-reads` ratchets
 against new ones.

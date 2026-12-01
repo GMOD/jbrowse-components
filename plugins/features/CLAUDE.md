@@ -20,3 +20,14 @@
 - **Measure label width at `renderedLabels.fontSize`, not `labelFontSize`**;
   they differ on the `bare` rung. What a rung reserved is `FitRung.reserved`;
   nothing re-derives it from the rung's name.
+- **The fit ladder** (`fitLadderOrder.ts`) solves gene names over bodies at
+  `fitMinScale` and other names at the labelled floor. Declined: the squeeze
+  floor only when no name survives, or the larger of two solves; each lost names
+  as the track grew. Probe both ends of the decimation bisection, measure the
+  features on screen rather than in the fetch buffer, and build the squeeze
+  floor on the shortest drawn box. A sibling part label is dropped by bp spans,
+  not by the x it slides to, so a pan never drops a pinned one.
+- **A name's rows never reach back past a collapsed-intron seam**, or they
+  collide with what runs into it and cost a fitted track every non-gene name.
+- An unset color slot lets the file speak and any set value wins; a UTR falls
+  through to `encoding.color`.

@@ -1,13 +1,13 @@
 /* eslint-disable no-console */
 // What density's `MIN_FILL_WIDTH_PX` floor does to a row of sub-pixel bins, on
-// real BigWig records. Backs `agent-docs/measurements/density-subpixel-floor.json`.
+// real BigWig records.
 //
 //   node --experimental-transform-types \
 //     plugins/wiggle/benches/densitySubpixelFloor.ts \
 //     --file=test_data/volvox/volvox-sorted.bam.coverage.bw \
 //     --refName=ctgA --start=20000 --bpPerPx=3.25
 //
-// The ground truth is `MAF_LARGE_BLOCKS.md`'s: the same geometry with nothing
+// The ground truth is `probe-maf-subpixel.ts`'s: the same geometry with nothing
 // floored, supersampled and box-downsampled, which is the bp-weighted mix a
 // pixel should hold. A CSS-px floor does not shrink away at high dpr the way
 // MAF's device-px one did, so the supersampled arm is the UNFLOORED geometry

@@ -8,8 +8,8 @@ export type RowStep = number | typeof FIT_ROWS
  * Resolve a multi-row display's `rows.step` into the px height consumers
  * actually draw with and divide by: a px step as-is, `'fit'` the display's
  * `autoRowHeight`. The other half of the contract `applyRowResizeWheel` and
- * tree-sidebar's `TreeDrawingModel` both spell `effectiveRowHeight` — see
- * agent-docs/reference/ROW_HEIGHT_AND_FIT.md.
+ * tree-sidebar's `TreeDrawingModel` both spell `effectiveRowHeight`,
+ * which is a cross-plugin ABI.
  *
  * Two rules, and they pull in opposite directions, which is why they live here
  * rather than being restated per display:

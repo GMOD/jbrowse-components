@@ -1,12 +1,20 @@
 # Variants
 
-The genotype pipeline and its measurements:
-[reference/MULTI_SAMPLE_VARIANTS.md](../../../agent-docs/reference/MULTI_SAMPLE_VARIANTS.md).
 Decisions: ADRs 203, 254, 255, 256, 261, 284.
 
 - **Hot loops** (`computeVariantCells.ts`, the upload/render callbacks) run 10⁸+
   times: only there, use indexed `for` and `for (const key in obj)`, and keep
   `??`/`||` off an allocating right-hand side.
+- The cell loops index interned codes by a source's column and key style memos
+  by code; a name-keyed path costs more than the packing saves. The site-filter
+  counting pass stays separate: fused with analysis it measured slower.
+- **A code's column is the canonical `sampleNames` position**, never
+  `processGenotypes`' `sampleIdx`, which numbers its own file's header.
+  `SplitVcfTabixAdapter` files can disagree, and each genotype then lands on a
+  neighboring sample. `buildHeaderRemap` translates; `phaseSetReader` needs it
+  too.
+- Read one FORMAT field with `processFormatFields`: `feature.get('samples')`
+  parses every field of every sample (1686 ms against 113 at 500 samples).
 - `featureInfo` ships every sample's code, painted or not. A painted-cells copy
   makes each hom-ref row decode as missing to the anchored sort.
 - Maps crossing the RPC key by `sampleName`, never a row's `name`

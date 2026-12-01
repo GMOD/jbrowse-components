@@ -1,6 +1,6 @@
 ---
 name: hosting
-description: What traps govern JBrowse's hosted assets — the jbrowse.org bucket and CloudFront, the content-addressed figure store, hosted genomes and PIF tiers, plugins served off jbrowse.org? Read before uploading or citing a hosted URL.
+description: What traps govern JBrowse's hosted assets and demo data — the jbrowse.org bucket and CloudFront, the figure store, hosted genomes and PIF tiers, plugins served off jbrowse.org, datasets whose limits read as bugs? Read before uploading, citing a hosted URL, or swapping a dataset.
 audience: internal
 kind: operations
 ---
@@ -18,8 +18,6 @@ Origin `s3://jbrowse.org`, fronted by CloudFront `E13LGELJOT4GQO`.
   through a cache policy. `HttpVersion` is `http2and3`. To roll back,
   `update-distribution` with `DefaultCacheBehavior.ForwardedValues` holding that
   key and those TTLs, no `CachePolicyId`, and `HttpVersion` `http2`.
-- **Run CloudFront commands as `uvx --from awscli aws cloudfront …`**: an old
-  aws CLI's `get-distribution-config` can drop newer fields.
 - **An rclone upload of a key the bucket has never held** needs `rclone copyto
   --s3-no-check-bucket`.
 - **CloudFront allows 15 wildcard invalidations in progress**, so a bulk upload
@@ -77,12 +75,6 @@ into issues and papers. There is deliberately no `gc`.
   feature that owns it (hg38 FANCS 369 records to 2); a build from a CLI older
   than 5.0.0-beta.20 brings the transcript-repeated synonyms back.
   `products/jbrowse-web/browser-tests/suites/text-search-hg38.ts` asserts both.
-- **Each RefSeqFE element on the hosted NCBI RefSeq GFF (`hg38-ncbiRefSeqGff`)
-  is three top-level rows sharing a `Dbxref=GeneID`:** a `biological_region`
-  whose `standard_name` is the label, one or more class rows (`enhancer`,
-  `silencer`, …) and a `match` (`Target=NG_…`) padded 100 bp each side. None
-  has a Parent, so all three draw as plain boxes. Grouping them is a jb2hubs
-  data-shape question (`hubtools/src/ncbiGff.ts`), not a gene-glyph one.
 - **`latest` and a bare `jbrowse create` are the release; `main` is main.**
   `jbrowse create <dir>` installs the newest release of the CLI's major and
   `https://jbrowse.org/code/jb2/latest/` is the release (`release.yml`);
@@ -105,9 +97,6 @@ into issues and papers. There is deliberately no `gc`.
 - **A PIF regen of a version-1 file is never pixel-neutral**: coarse rows shift
   every fine row's byte offset, so `syntenyId`/`uniqueId` change and dense figures
   move in ribbon overlap order.
-- **PIF inverts losslessly back to PAF** (`t`-prefixed rows keep the original
-  CIGAR); the awk in [pif-coarse-fold-bytes](../measurements/pif-coarse-fold-bytes.json)'s
-  repro rebuilds a hosted PIF whose PAF is gone.
 
 ## Plugins served off jbrowse.org, not npm
 
@@ -136,3 +125,46 @@ the key existed repointed a working track at an empty object. Require a nonzero
   copied hub URIs 404s silently; in MultiWaySyntenyDisplay a lane whose gene
   track 404s draws tan boxes and reads as a rendering change. `curl -I` the URIs
   and list the hub directory for a renamed sibling.
+
+## Demo data
+
+Each demo's `README.txt` or build script holds provenance. What those do not say:
+
+**Limits that look like bugs**
+
+- Most `test_data/volvox` fixtures are ctgA-only. Both contigs:
+  `posneg_rw{1..4}.bw`, `v{1..4}.cram.bw`.
+- A sliced BAM fades at its cut edge and looks like coverage, so cut each region
+  wider than every window that shows it.
+- A `-` strand chain stores query coordinates in reverse-complement space.
+- A `plink --maf` floor decides what an LD panel can say (both Anopheles 2La panels
+  use 0.2, above Gabon's inverted arrangement, 5 of 138 haplotypes).
+- The T2T apes Cactus chains are unnetted and nest: count CIGAR-aligned bases.
+- The v2.1 HPRC MAF gives a haplotype one row per copy. Read v2.1, not v2.0.
+
+**Rejected**
+
+- COLO829 for imprinting (LOH at every DMR); AMY2B as the Arctic low-copy result
+  (the genotype is presence, not copies).
+- impg's TPA route for HPRC (`-o gfa` over 200 kb: 14 min, 23.5 GB), and a
+  composition tool (`jbrowse transitive-paf`), since three stacked rows need two
+  bands with the reference between them.
+- Widening `.blocks`, or `--pick expand` between two polyploids: the pairing of
+  copies is near chance. Only the wheat set passes `--drop-overlapped-blocks`.
+
+**Format traps**
+
+- Compare `.fai` lengths before translating names between two builds.
+- jcvi MCScan rows are anchored on one genome; OrthoFinder is the all-vs-all
+  producer. Use jcvi's `--key=ID`.
+- Filter organelles and strand `?` before gffread, which exits with an empty CDS
+  file.
+- `hprc465vsgrch38.aln.paf.gz` is a star, and `hprc25272.aln.paf.gz` holds about
+  one pair in five. Use `pgbi.vcf.gz` for an HPRC SV matrix: `wave.vcf.gz`'s
+  `LV==0` blanks HLA-DRB5.
+- `taffy view -r` past a contig's end writes an empty MAF and exits 0.
+- Dog10K is canFam4 and any dog coordinate from a paper canFam3.1. Haplotype rows
+  are 1-based.
+- Two hosted HPRC configs come from two repos (`demos/hprc` here,
+  `pangenome/hprc-grch38` from jb2hubs), and nothing watches a third-party URL in
+  `demos/*/config.json`.

@@ -13,7 +13,7 @@ position", whose first rung — authoring: refused, "a track is a file format, a
 the reader never picks a mark" — is reopened for the quantitative class and
 stands for every other. ADR-091's rejection of a spec that composes a display
 stack is untouched: nothing here composes a stack for anyone.
-[reference/MARK_ENCODING.md](../reference/MARK_ENCODING.md) is the operational
+[reference/GRAMMAR_OF_GRAPHICS.md](../reference/GRAMMAR_OF_GRAPHICS.md) is the operational
 doc for the encoding; the display's config page is generated.
 
 ## Context

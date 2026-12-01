@@ -1,8 +1,8 @@
 // A stroked segment's frame, its quad and its distance. The round cap lives in
 // `capsuleDist` and nowhere else: the edge ramp over that distance is
 // `antialias`'s one `edgeCoverage`, shared with every butt-capped stroke in the
-// tree. Consumers, and which half each takes:
-// agent-docs/reference/SHADER_JS_CODEGEN.md.
+// tree. Frame and coverage are separate
+// questions, and a consumer may take one.
 //
 // `capsuleCorner` pads by exactly `aaHalfPx(dpr)` past the ink. Pad less and
 // the ramp is clipped at the quad edge — coverage falls to 0.5 at the boundary,

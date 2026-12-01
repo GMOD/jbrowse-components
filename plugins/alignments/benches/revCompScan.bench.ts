@@ -914,7 +914,7 @@ function modPositionsHitsArena(mm: string, fseq: string, fstrand: number) {
 // The conversion needs every call's cumulative offset before it can emit any of
 // them, and the OUTPUT array is exactly that size — so it is used as its own
 // scratch and overwritten in place. Two native scans, zero extra allocation.
-// `agent-docs/reference/MODIFICATION_TAGS.md` records that `positions` is
+// `positions` is
 // materialized on purpose because three consumers need random access to it;
 // nothing beyond it needs to be.
 

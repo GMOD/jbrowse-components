@@ -19,9 +19,8 @@
 //     node browser-tests/probe-uniform-ring.ts [--tracks=a,b] [--loc=ctgA:1-6000]
 //       [--dpr=2] [--frames=30]
 //
-// Its `record:` line is the row agent-docs/measurements/uniform-ring-occupancy.json
-// holds, and agent-docs/reference/ARCHITECTURAL_LIMITS.md §"The uniform ring"
-// is what those values decided.
+// Its `record:` line is one session's occupancy; agent-docs/reference/ARCHITECTURAL_LIMITS.md §"The uniform ring"
+// says what those values decided.
 import {
   BASE_CHROME_ARGS,
   encodeSessionSpec,

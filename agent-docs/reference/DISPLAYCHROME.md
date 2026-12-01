@@ -29,8 +29,6 @@ re-encode it as `&& !error && !regionTooLarge`.
   `displayPhase`: an override restates every term and misses the next one added.
   `displayPhaseNotOverridden.test.ts` fails a plugin getter that wraps the LGV
   mapping.
-- **Status while `ready`** (work with no fetch behind it) renders as the corner
-  chip through the display's `setStatusMessage`; add no phase.
 
 ### The render prop is the chrome's render
 
@@ -62,10 +60,6 @@ of cursor movement. The chrome exposes `mouseTracker`.
   element, whose own `mouseleave` fires for every crossing
   (`useCoalescedPointer`; the pileup binds the same way). Hit-testing the
   container position there would light the feature under a label.
-- **The two families answer hover during a load differently on purpose.** A
-  per-region display keeps hit-testing its loaded blocks; a global display
-  replaces its whole frame and answers no hit while `isLoadingOrCanceled`. A new
-  global display owes that term.
 
 ## The retry contract
 
@@ -73,19 +67,11 @@ of cursor movement. The chrome exposes `mouseTracker`.
 the error bar must be one `reload()` undoes. `FetchMixin.reload` does the three
 writes every retry owes (clear the error, clear the durable cancel, bump
 `reloadCounter`); each foundation chains it and adds its own invalidation.
-The check that catches a dead Retry is `makeRetryContractCheck`. Three shapes
-have failed it:
-
-- **A gate `reload()` does not clear.** A fetch that declines while data is
-  current needs the loaded signature dropped too (`GlobalFetchMixin.reload()`).
-  Gates on committed state are declared as `installFetch`'s `fetchKey`. A
-  secondary fetch passes no `contract` (one ledger per node), so the check
-  cannot see it.
-- **Work `reload()` never re-runs.** HiC's header read runs from an autorun
-  tracking `reloadCounter` (`LinearHicDisplay/infoFetchFailure.test.ts`).
-- **A phase that unmounts the affordance.** `cancelFetchByUser` aborts
-  synchronously, so a phase reading bare `isLoading` falls to `ready` and the
-  overlay carrying Retry unmounts; `computeActivityPhase` reads `fetchCanceled`.
+`makeRetryContractCheck` catches a dead Retry. It cannot see a secondary fetch,
+which passes no `contract`. Three shapes have failed it: a gate `reload()` does not
+clear (the loaded signature, `GlobalFetchMixin.reload()`), work `reload()` never
+re-runs (HiC's header read tracks `reloadCounter`), and a phase that unmounts the
+affordance (`computeActivityPhase` reads `fetchCanceled`).
 
 When adding a display, raise each error it can produce, press retry, and confirm
 it leaves that state. Cancel counts.
@@ -97,19 +83,10 @@ return. Watch for destructuring a throwing getter beside the flag that gates it
 
 ## One element per display: testid, id, phase, drawn
 
-Every LGV display emits one chrome element with four orthogonal attributes:
-
-| attribute | value | answers |
-| --- | --- | --- |
-| `data-testid` | the display type's base name, never mutated | which KIND of display |
-| `data-display-id` | `configuration.displayId` | WHICH display |
-| `data-display-drawn` | `true` / `false` | has it painted (FIRST paint) |
-| `data-display-phase` | `ready` / `loading` / `error` / `canceled`, and `tooLarge` / `renderError` on the banner's own root | is it FINISHED (all but `loading`) |
-
-[ADR-065](../architecture-decision-records/adr-065-display-readiness-selectors.md)
-deleted the mutating `-done` suffix. "This display type, painted" is a
-conjunction written once: `displayPainted(base)` from `@jbrowse/capture` for a
-selector string, `findDisplayPainted` for jest and puppeteer waits.
+`data-testid` (the display type's base name, never mutated), `data-display-id`,
+`data-display-drawn` (first paint) and `data-display-phase` (finished unless
+`loading`) are four attributes on one element (ADR-065). "This type, painted" is
+`displayPainted(base)` from `@jbrowse/capture`, or `findDisplayPainted` in jest.
 
 - **The readiness gate is `painted`, not `canvasDrawn`.** `painted`
   (`RenderLifecycleMixin`) is `(canvasDrawn && !paintSuperseded) || !rendersCanvas
@@ -147,12 +124,9 @@ look.
   unresolvable id, `addSessionTrackConf` on an invalid config and a failed
   `init.loc` report there and throw nothing.
 - **Colors are not a seam.** A display reads `usePalette()`. `SessionPaletteProvider`
-  (`@jbrowse/core/ui/PaletteContext`) feeds both the React palette and the theme
-  shipped to the worker that bakes feature labels; `PaletteProvider` alone leaves
-  baked labels in the old mode.
-- **A third seam for the tooltip was rejected.** `BaseTooltip` and `FloatingLegend`
-  use `usePalette()` and plain elements. Reach for the palette before a fourth
-  context; ask of any new component "does a stock display import it directly".
+  also feeds the theme shipped to the worker that bakes feature labels;
+  `PaletteProvider` alone leaves baked labels in the old mode.
+- **A third seam for the tooltip was rejected**: reach for the palette first.
 
 ## Terminal states early-return their own root
 
@@ -165,6 +139,5 @@ without `handleMouseLeave()` the tracker keeps publishing the position from when
 the banner went up, and the body reads it on its first render after Force load or
 Retry.
 
-Every chrome component is an inline `observer`, which the compiler leaves alone,
-so none can memoize a MobX read on `model`'s stable identity
-([COMPILER_TERNARY_FINDING.md](COMPILER_TERNARY_FINDING.md)).
+Every chrome component is an inline `observer`, which the React Compiler leaves
+alone ([TOOLCHAIN.md](TOOLCHAIN.md) §"React Compiler and MobX").

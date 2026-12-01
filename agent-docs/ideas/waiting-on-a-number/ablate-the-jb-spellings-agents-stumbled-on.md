@@ -12,6 +12,6 @@ September baseline (81 sonnet sessions, 369 calls, 42 errored) predates both: 9 
 14 `addTrack` calls errored, and the plain refusal cost one call each.
 
 **The test**: hide each behind its refusal and run dev and held-out sets on sonnet
-and opus, `--runs 5` ([AGENT_EVALS](../../reference/AGENT_EVALS.md)), on
+and opus, `--runs 5` (`scripts/agent-evals/CLAUDE.md`), on
 `unknown-name`, `action-not-slot` and `count-*`. Keep a spelling only if removing
 it lowers pass rate or adds turns a clearer refusal would not recover.

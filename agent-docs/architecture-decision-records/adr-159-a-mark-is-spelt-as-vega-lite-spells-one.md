@@ -9,7 +9,7 @@ summary: "The mark display spells a mark's kind `mark` and the point symbol `enc
 
 Accepted (2026-09-23), Colin's call on a Fable review's open naming item.
 Amended 2026-09-27: a bare string in `encoding` is a field, below.
-[MARK_ENCODING.md](../reference/MARK_ENCODING.md) and
+[GRAMMAR_OF_GRAPHICS.md](../reference/GRAMMAR_OF_GRAPHICS.md) and
 [mark_display.md](../../website/docs/config_guides/mark_display.md) carry the
 operational description.
 

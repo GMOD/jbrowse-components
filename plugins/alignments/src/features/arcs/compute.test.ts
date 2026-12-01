@@ -1251,7 +1251,7 @@ describe('computeArcsFromPileupData', () => {
   })
 
   // ONE DONOR, TWO ACCEPTORS — K562's BCR-ABL1 in miniature, which is one donor
-  // and 24 acceptors spread over ~154 kb (reference/DEMO_DATASETS.md). A split
+  // and 24 acceptors spread over ~154 kb. A split
   // read knows its breakpoint to the base, so two acceptors 600 bp apart are two
   // junctions and the reader's question is which of them carries the reads.
   //

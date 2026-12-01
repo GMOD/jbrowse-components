@@ -1,13 +1,16 @@
 // Runs `jbrowse validate`'s checker over every config the v4.3.0 tag shipped,
 // and over the JSON fences in its tutorials and config guides, then tallies
-// each finding by kind and by the v4 spelling it names. The kinds and what the
-// tally settled: agent-docs/reference/V4_CONFIG_COVERAGE.md.
+// each finding by kind and by the v4 spelling it names.
 //
 // Run: node scripts/measure-v4-config-coverage.ts [--tag v4.3.0] [--verbose]
-// [--write]. --write refreshes agent-docs/measurements/v4-config-*.json, which
-// `pnpm autogen` renders into that doc.
+//
+// A config fails on an `unmapped` key or type (no lift knows it) or a refused
+// `shape`, and warns on one a `retired` entry or migration `lifted` or
+// `dropped`. Every config in the corpus opens in the app: an unmapped key
+// drops. `plugin`, `reference` and `lint` findings set no verdict, and a type
+// v4.3.0 documented under website/docs/config counts as `unmapped`, not
+// `plugin`.
 import { execFileSync } from 'node:child_process'
-import { writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 
 import { trackTypeForAdapter } from '../packages/add-track-core/src/formats.ts'
@@ -19,7 +22,6 @@ const { values } = parseArgs({
   options: {
     tag: { type: 'string', default: 'v4.3.0' },
     verbose: { type: 'boolean', short: 'v' },
-    write: { type: 'boolean' },
   },
   strict: true,
 })
@@ -289,47 +291,3 @@ for (const { corpus, configs, clean, warn, fail } of headline) {
   )
 }
 console.log(`(${fences} JSON fences read, ${headline[1]!.configs} wrapped)`)
-
-const intColumn = (key: string) => ({
-  key,
-  label: key,
-  format: 'int',
-  align: 'right',
-})
-function record(id: string, columns: object[], rows: object[]) {
-  const file = new URL(`../agent-docs/measurements/${id}.json`, import.meta.url)
-  const measurement = {
-    id,
-    measured: new Date().toISOString().slice(0, 10),
-    published: false,
-    source: {
-      kind: 'bench',
-      repro: `node scripts/measure-v4-config-coverage.ts --tag ${tag} --write`,
-    },
-    columns,
-    rows: rows.map(values => ({ values })),
-  }
-  writeFileSync(file, `${JSON.stringify(measurement, null, 2)}\n`)
-}
-if (values.write) {
-  record(
-    'v4-config-coverage',
-    [
-      { key: 'corpus', label: `${tag} corpus` },
-      intColumn('configs'),
-      intColumn('clean'),
-      intColumn('warn'),
-      intColumn('fail'),
-    ],
-    headline,
-  )
-  record(
-    'v4-config-spellings',
-    [
-      { key: 'spelling', label: `${tag} spelling` },
-      { key: 'kind', label: 'kind' },
-      intColumn('configs'),
-    ],
-    spellings,
-  )
-}

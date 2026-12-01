@@ -56,11 +56,6 @@ the partition captured (`reportUnknownKeys`, `reportMalformedRows`).
   replaces `CustomC`, so a `.props()` added after it is invisible to
   `SnapshotIn`.
 
-**The URL wire layer restates the param list.** `LgvUrlInit` is an all-string
-shape, and app-core cannot import the LGV plugin, so adding a URL param means
-touching both it and `InitState`. jbrowse-web's `buildLgvInit` is annotated with
-the real type, and that is where the two are checked against each other.
-
 ## The shared state machine
 
 ### Mid-apply waits, and why there is no timeout

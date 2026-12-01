@@ -6,7 +6,7 @@ description: "Two MCP-surface changes sit unlanded on branch `keep/mcp-eval-base
 # MCP docs site pages and alwaysLoad
 
 Two commits wait on `keep/mcp-eval-baseline` (tip bfc77fbb8c) for an A/B against
-the kept baseline ([AGENT_EVALS](../../reference/AGENT_EVALS.md)):
+the kept baseline (`scripts/agent-evals/CLAUDE.md`):
 
 - **a09c6a197f**: the docs tool serves `tutorial:<slug>` and `guide:<slug>`. Main
   has since gained a `tutorials` topic (06ea493408) that overlaps.

@@ -20,7 +20,7 @@ with a seventh kind, as
 [ADR-114](adr-114-canvas-keeps-its-hand-written-packer.md) did with the sixth.
 Answers the per-mark scale
 [ADR-113](adr-113-one-scale-rule-in-one-place.md) parked in its Rejected rows.
-[MARK_ENCODING.md](../reference/MARK_ENCODING.md) is the operational doc and
+[GRAMMAR_OF_GRAPHICS.md](../reference/GRAMMAR_OF_GRAPHICS.md) is the operational doc and
 `website/docs/config_guides/mark_display.md` the public one.
 
 ## Context
@@ -68,8 +68,7 @@ values, so one name for both would have read as stacked bars to anyone
 arriving from either, and the word is now free for the day we grow that.
 
 **Measured** (`packages/core/benches/featureTransforms.bench.ts`, one million
-synthetic features, min of 11, on AC power), in
-[MARK_ENCODING.md](../reference/MARK_ENCODING.md) §"The transform stage":
+synthetic features, min of 11, on AC power):
 374ms against the bare encode's 74ms, **5.07x**, where `coverage` over the
 same spans is 5.76x and `bin`-and-count 3.41x. It costs what the neighbour
 answering the same shape of question costs. The whole table was re-taken with

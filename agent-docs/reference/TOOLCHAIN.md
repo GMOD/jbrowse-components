@@ -1,6 +1,6 @@
 ---
 name: toolchain
-description: How do the TypeScript 6/7 split, the oxlint/eslint split, incremental builds, the pre-push fixers, pnpm autogen and dependency pruning work, and what breaks silently? Read before changing a TypeScript version, a lint rule, or a docstring autogen reads.
+description: How do the TypeScript 6/7 split, the oxlint/eslint split, incremental builds, the React Compiler, the pre-push fixers and pnpm autogen work, and what breaks silently? Read before changing a TypeScript version, a lint rule, a hook that reads MobX, or a docstring autogen reads.
 audience: internal
 kind: operations
 ---
@@ -26,17 +26,11 @@ The dev loop runs three TypeScript versions and two linters on purpose. Don't
 The versions write **incompatible** `.tsbuildinfo` and each discards the
 other's, so don't share a `.tsbuildinfo` CI cache between them.
 
-**`oxlint --type-check` cannot stand in for `pnpm typecheck`**: it also checks
-loose files outside the root tsconfig (website, examples-site).
-
 ## Incremental builds trust `.tsbuildinfo`
 
 Incremental tsc's up-to-date check reads `.tsbuildinfo`, never the output tree
 or `package.json`, and an error it replays names the stale type, not the cache.
 
-- **Is the build current?** `pnpm build:esm --dry` answers it. A rebuild that
-  says up to date while a run still fails on a deleted or truncated emitted
-  `.js` needs `pnpm build:esm --force` (~25 s for the workspace).
 - **An `exports`-map edit or a new dependency**, anything module resolution
   reads rather than compiles, leaves the build replaying the old resolution.
   Delete the tsbuildinfos before believing the result
@@ -67,11 +61,6 @@ Instance<…>` alias a factory member mentions: an alias has no referenceable
 name, so the emitter inlines the whole model. Make it `interface X extends
 Instance<…> {}` (ADR-055).
 
-- **Locate it in one run**: beside the factory put `declare const x:
-  TheStateModel; export const y: number = x`, run `pnpm typecheck
-  <package>/tsconfig.build.esm.json --noErrorTruncation` (a bare `tsc` is
-  refused), and find each member name's offset in the error. The gap between consecutive names is that member's
-  serialized cost, and the largest names the alias.
 - **`pnpm typecheck` cannot see it**: `--noEmit` serializes no declaration, so
   the error exists only in `build:esm` and only for an exported factory.
 - **A typed `session.addView(self.type, …)` inside a view's own factory** makes
@@ -116,23 +105,9 @@ callback, or `contributeToExtensionPoint` rejecting the name outright.
   typecheck` uses installs it. The pin keeps lint on the released tool while tsrs
   is a beta; switching is deleting the variable from `pnpm lint`, the pre-commit
   hook, `verify.ts` and `check-unsafe-any.ts`.
-- **`non-nullable-type-assertion-style`'s `!` fix breaks
-  `querySelector(...) as HTMLElement`** (TS2339). tsgolint leaves that cast
-  alone only while `no-unnecessary-type-assertion` is also on; with the rule
-  alone both backends flag it (oxc-project/tsrs#943).
-- **`.oxlintrc.json` cannot carry comments.** `eslint.config.mjs` imports it with
-  `with { type: 'json' }`, so a `//` comment breaks `pnpm lint:eslint` with an
-  error that does not name the comment, and oxlint reads a `"//key"` entry as a
-  rule name.
-- **Neither linter reports unused disable directives.** Both read the same
-  `eslint-disable` comments and each runs only part of the rule set, so suppressions
-  that suppress nothing accumulate.
 - **`eslint-disable-next-line` means the next line.** A directive followed by more
   comment lines applies to the comment and fails silently. Put the prose first and the
   directive last.
-- **`gate(s) failed: lint` in `pnpm verify` names the type-aware oxlint gate**;
-  eslint's is `lint (eslint)`. Read the failed gate's own `=== <name>` section,
-  and the exit code rather than a piped tail.
 - **A rebase or `merge --ff-only` runs no pre-commit hook**, so lint green on
   every original commit can be red on the result (an unused import left by a
   conflict). Run `pnpm verify` after the last rebase, and `pnpm verify --all`
@@ -158,12 +133,9 @@ format`, not before.
 
 ## `pnpm autogen`
 
-**It needs a clean tree.** `pnpm gendocs` resolves sources through the
-`@jbrowse/*` workspace links, so a dirty shared tree leaks into the output and then
-fails the CI check. A temp worktree with symlinked `node_modules` does not escape it.
-Run it clean and commit the output by itself. Stage after it finishes, since
-the standalone generators write as they go; during a rebase, `git add` every
-resolution before starting it.
+**It needs a clean tree**: `pnpm gendocs` resolves sources through the workspace
+links, so a dirty shared tree leaks into the output and fails the CI check. Commit
+the output by itself.
 
 **What stales it**, which typecheck, jest, lint and `build:esm` all pass over:
 
@@ -189,12 +161,6 @@ resolution before starting it.
   the parent page, since only slots with a `#slot` tag at the call site are
   inlined. It is free inside a schema with its own `#config` page; elsewhere
   keep the slots hand-written or split the sub-schema into its own file.
-- A sub-schema built by a factory fails with "N config slot(s) in a #config
-  schema have no #slot tag", naming the property, not the factory, because only
-  a literal `ConfigurationSchema(` initializer is skipped. Follow
-  `FormatAbout`: `#config` and `#category` on the factory, `/** #slot */` at
-  each call site.
-
 **Reading a red one:** a generated diff that deletes far more than it adds
 means your tree, not main's staleness, so revert it; a stack-trace path with no
 worktree segment means the generator ran against the primary checkout.
@@ -216,4 +182,27 @@ off no direct dependency is TS2883 from declaration emit alone.
   removed dep only once its per-package `node_modules` symlink is gone. `ls -d`
   the removed link and a kept dep as a control; an empty first result means
   nothing unless the control is still linked.
-- Use `pnpm install --lockfile-only` in a shared worktree.
+
+## React Compiler and MobX
+
+`babel-plugin-react-compiler` runs in `pnpm test` and every app bundle, and not in
+published packages (`build:esm` is plain tsc). MST nodes mutate in place with
+stable identity, so a compiled function can drop a MobX update:
+
+- **It must not call a model method whose return value feeds render**; the
+  compiler memoizes on `(identity, args)`. A read inside a conditional, in a block
+  that also passes the node whole to a child, goes stale too. Unconditional
+  property reads stay live.
+- Inline `observer(function(){})` is not compiled, so always write observers that
+  way. `function Decl(){}; observer(Decl)` and **every `use`-prefixed hook are
+  compiled**, even under inline observers. Pass already-read values into a hook,
+  or add `'use no memo'`.
+- To check a suspicion, compile the file with `babel.transformSync` and look for a
+  `_c(n)` cache around the call. A unit test catches it only by re-rendering after
+  mutating the observable.
+- The compiler stands in for a missing `memo`, so a sabotage stays green, and
+  `'use no memo'` on the component under test moves the absorption a level down.
+  `NO_RC=1 npx jest <file>` (`pnpm test-ci-no-react-compiler` for the published
+  packages) switches it off.
+- Declined: a repo-wide observer opt-out and a custom lint rule. Compiling every
+  tracked observer found only benign coarsened reads.

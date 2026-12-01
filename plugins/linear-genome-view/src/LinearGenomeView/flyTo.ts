@@ -57,7 +57,6 @@ export interface Flight {
 // `demos/grape_peach_cacao` it costs exactly ONE extra RPC over the instant
 // jump (2 against 1), because the 500ms coarse throttle absorbs the whole
 // excursion: one fetch leaving, one on landing.
-// `agent-docs/measurements/synteny-mate-flight.json`.
 const RHO = Math.sqrt(2)
 
 // WHERE WE PART COMPANY WITH THE PAPER, and the one number in here that is not

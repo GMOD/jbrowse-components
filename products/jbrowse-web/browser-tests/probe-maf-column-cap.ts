@@ -6,7 +6,8 @@
 // between 512 columns and 5000 is minutes of worker time for a tree that comes
 // out the same" — written 2026-08-17 against @gmod/hclust 5.0.0, a week before
 // 5.1.0 took a further 2.5x on the distance build. It is 105 ms, and the tree
-// does not come out the same: see measurements/maf-identity-column-cap.json.
+// does not come out the same: 512 columns keep 35% of the finest tree's
+// adjacencies and 5000 keep 65%, at 16 and 121 ms.
 //
 // This runs `clusterMatrix` — the same call the MAF, variant, wiggle and
 // multi-row-feature clustering RPCs all end in — over the row shape

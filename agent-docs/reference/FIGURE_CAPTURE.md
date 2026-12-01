@@ -31,17 +31,11 @@ Each of these produces a plausible figure rather than an error:
   chord's feature id is parse order and drifts; its label does not.
 - Prefer a session `highlights` entry to a callout: its `label` lands in every
   linked view and travels with the figure's live link.
-- Put a click that changes state in the session spec, since the figure's recipe
-  command clicks nothing; `clicksOpen` / `clicksChange` name the exceptions.
 - **A spec track's `filter` replaces the config's whole list** (`plot.test.ts`,
   "a plot's filter list is written whole"), so a spec adding one jexl rule to a
   `geneLike` track draws everything the config filtered out. Write the config's
   entries too (`['geneLike', "jexl:…"]`, as `website/scripts/specs/ui.ts`
   does); nothing compares a spec's filter with its track's.
-- **A spec anchor that lands on the wrong thing: sweep the coordinate before
-  tuning it**, on `website/scripts/probe-app-settled.ts`'s scaffold, dumping
-  `[role="menuitem"]` per step. If no value works the hit test is wrong, not the
-  anchor; read `display.contextMenuHit`.
 
 ### Steps that report success and act on nothing
 
@@ -53,9 +47,6 @@ Each of these produces a plausible figure rather than an error:
   dialog.
 - **A `hover: { text }` on a canvas feature captures a blank canvas** the same
   way; anchor it with `track` + `locus`.
-- **A triple-click does not replace a controlled MUI `TextField`'s value** in
-  puppeteer: the re-render drops the selection and the next key inserts
-  mid-string. Click, press End, then Backspace per character.
 
 ## Sizing, readiness and staleness
 
@@ -68,13 +59,7 @@ Each of these produces a plausible figure rather than an error:
 - `--cover` proves every type still paints, never that a figure is current.
   After rebuilding hosted data, `python3 website/scripts/report-stale-figures.py`
   lists the figures shot before a file they draw changed.
-- **A renamed UI string leaves stale figures no grep finds**: a figure shows a
-  menu row because its capture left the menu open. Template-match a crop of the
-  old label against the corpus (every figure is shot at `DEVICE_SCALE_FACTOR`
-  against one stylesheet; score near 97% of the template's pixels, since
-  sub-pixel glyph placement moves a few), and sabotage the scanner before
-  believing a zero. For tours, grep `website/static/media/**/*.vtt`.
-- **Regenerating that figure needs `--filter`**: an unfiltered sweep's 0.5% diff
+- **A renamed UI string needs `--filter`**: an unfiltered sweep's 0.5% diff
   gate is wider than one word in a 3000 px figure. A `mode: 'compose'` figure
   recomposes from its parts, so filter on the parts.
 
@@ -93,21 +78,12 @@ Each of these produces a plausible figure rather than an error:
   `diff.png` for any nonzero count: antialiasing is specks along existing edges,
   a real change is a cluster, and a new line of label text is only a few
   thousand pixels. Publish only what moved, `push --exact --filter`.
-- **A whole view captured as its title bar over white**, with the model loaded
-  and no page error, is usually a flaky capture. Retake once and record
-  `page.on('console')` as well as `pageerror`; only a blank that repeats with
-  an error is a bug.
-- **To prove a setting paints nothing**, capture one spec with and without it
-  against one build and compare `sha256sum`s. Put each arm in its own session or
-  trackId, since a display config slot lives on the shared track config.
 - **Judge a reshoot against a baseline shoot, not the published copy**, which
   mixes every commit and hosted-data change since its last publish: shoot the
   same names from a worktree at the pre-change sha. A multi-region pileup's row
   order can differ between two shoots of one build, so shoot the baseline twice
   before blaming a row shuffle; a graph pane differing between shoots minutes
   apart usually means the hosted plugin's `latest/` moved.
-- **A hosted-UCSC-hub spec needing hg38 sequence stalls** on hgdownload's
-  hg38.2bit; use a demo config whose sequence jbrowse.org serves.
 
 ### Verifying
 
@@ -122,9 +98,6 @@ silent.
   and drop any another session declined; a diff gate says a figure changed, not
   that it is right. When main moved a figure after your base, main's line wins
   in the `figures.lock` merge.
-- **A figure red at its ready gate missed every reshoot and fixture bump
-  meanwhile.** After repairing one, check what landed while it was red (a
-  renumbering data move, commits saying "every X reshot").
 
 ## An empty capture is the generator's readiness race
 
@@ -138,16 +111,11 @@ DisplayChrome element has height 0. Pick a drawn element.
 
 - **A run that logs a context loss is not a run whose figures you may commit.**
   Grep the log for `context LOST` before `figures:push` and re-shoot the specs it
-  names ([GPU_PORTABILITY.md](GPU_PORTABILITY.md) §"The WebGL2 context budget").
+  names ([ARCHITECTURAL_LIMITS.md](ARCHITECTURAL_LIMITS.md) §"The WebGL2 context budget").
 - **Concurrency is the lever.** A sweep runs several browsers at once
   (`--concurrency`), each with its own contexts, so a figure stacking GPU
   displays loses them under a sweep and keeps them alone. Run such a spec on its
   own.
-
-## Slow figures are SwiftShader, not the app
-
-Use `--headed` (or `xvfb-run`) before raising timeouts; capture geometry is
-unaffected. Switching the default would rewrite every PNG once.
 
 ## A build older than the checkout draws the old app
 
@@ -171,6 +139,25 @@ stale local build and reports what it cannot rebuild. What it does not catch:
   holds `GraphGenomeView` (`liveLinks.generated.ts`) intersected with
   `figures.lock`.
 
+## Protein figures
+
+Heroes are TP53 Y220C and HBB E6V; the linear view stays critical and the app
+chrome stays in frame. A painted fold is keyed "effect of changing each residue",
+not just by its source. Machine-local builders are in
+`~/src/protein-figure-builders/`.
+
+- A display setting or dragged height lands on the track's shared display config,
+  so a track open in two views draws one height and one sort in both.
+- Adding a view shifts `anchor.view` indexes, and a callout anchors to the wrong
+  panel without an error.
+- Give a session `highlights[].color` an opaque hex: an alpha below 1 renders
+  protein3d's spheres dark maroon.
+- A PDB entry's first assembly can be one chain, and a component-id mark draws the
+  ligand of every chain, so query every assembly and name one copy by residue
+  (`A:402`).
+- A late color depends on the plugin's ready marker; a fixed `delay` shot green
+  folds in a different panel each run.
+
 ## Desktop figures
 
 `products/jbrowse-desktop/test/screenshots.ts` drives the packaged Electron app
@@ -190,11 +177,6 @@ hg19 session was torn down hangs the import form with the assembly stuck
 load the first volvox open can report the same while showing volvox loaded; a
 quieter box passes.
 
-- **`desktop-cli-config.png`** runs the real `@jbrowse/cli` (build it first) and
-  opens that `config.json`. **It launches through a wrapper script**
-  (`createDriver({ launchFile })`), because chromedriver re-emits every
-  `chromeOptions.args` entry as a `--` switch. **Build a fresh config every run**:
-  Desktop rewrites the opened file as its session file.
 - **`waitForAppReady`** (`test/harness.ts`) reads the web generator's signals
   (`products/jbrowse-capture/src/waits.ts`). **They must stay clear for a settle
   window, not read clear once**: a display's fetch autorun is debounced, so right
@@ -205,14 +187,8 @@ quieter box passes.
 - **The implicit wait dominates a run.** `setTimeouts({ implicit: 30000 })` makes
   every `findElements` that returns nothing cost 30 seconds. Existence checks go
   through `countElements`; keep new waits off `findElements`.
-- **Send a plain `.fa` only with its `.fai`.** Alone it becomes `FastaAdapter`,
-  which indexes through the `indexFasta` IPC handler, and that step hangs
-  silently often enough to fail a run.
 - **`sendKeys` appends to what the app already put in a field.** `UrlChooser`
   is uncontrolled, so a URL typed into a field add-track already filled
   concatenates onto it and 404s. `clearInput` first, or stop typing what the
   app now fills. An input the app swaps as soon as the text classifies can
   unmount mid-word (`AddGenomePane` cutting `.fa.gz` to `.fa`).
-- A track that cannot load says so in the view and nowhere else;
-  `assertNoErrorBanners` (`test/harness.ts`) is the backstop, and a doubled URL
-  in a 404 is the tell.

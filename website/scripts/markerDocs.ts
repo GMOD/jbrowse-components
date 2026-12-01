@@ -66,9 +66,7 @@ export function markerDocBlocks(name: string, prefix: string) {
 }
 
 // The markers a generator asked to render, checked against the docs' own pairs
-// by `assertMarkersAndDocsAgree`. The doc side is also what the MARKER_INDEX
-// table renders, so the index is read off the docs rather than off this
-// registry and therefore lists itself.
+// by `assertMarkersAndDocsAgree`. The doc side is `markerBlocksInDocs`.
 const markersWritten = new Set<string>()
 
 // Blocks a generator outside this process splices, with the script that does:

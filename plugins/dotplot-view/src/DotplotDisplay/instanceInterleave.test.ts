@@ -59,7 +59,7 @@ describe('dotplotInstanceCache', () => {
 describe('interleaveInstances', () => {
   // The window-relative conversion happens here, at the upload boundary —
   // geometry stays absolute Float64 cumBp so the Canvas2D and SVG paths can
-  // read it directly. See BP_PRECISION.md §"Synteny + dotplot".
+  // read it directly. See GPU_SHADERS.md §"Synteny + dotplot".
   test('stores coordinates relative to the per-axis base', () => {
     const data: DotplotGeometryData = {
       ...makeData(Uint32Array.from([0xff0000ff])),

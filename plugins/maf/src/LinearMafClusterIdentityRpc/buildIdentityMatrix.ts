@@ -30,7 +30,7 @@ import type { ClusterMatrix } from '@jbrowse/tree-sidebar'
  *
  * The budget these are spent against is a one-shot user action --
  * `runClustering` clears its own flag and no viewport move re-runs it -- not a
- * per-frame pass. measurements/maf-identity-column-cap.json.
+ * per-frame pass. `probe-maf-column-cap.ts` takes the numbers.
  */
 const MAX_COLUMNS = 5000
 

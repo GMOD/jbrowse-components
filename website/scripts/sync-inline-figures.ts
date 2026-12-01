@@ -6,7 +6,7 @@
 //
 //   "12.5ms is inside a 16ms frame"                 (SYNTENY_LOD.md)
 //   "203 KB gzipped and 166 chunks were reachable"  (EAGER_BUNDLE.md, subtracted)
-//   "So 1.35-1.45x on a big multi-sample VCF"       (BGZF_WORKER_POOL.md)
+//   "So 1.35-1.45x on a big multi-sample VCF"       (BENCHMARKING.md)
 //
 // All three were true when written. None of them moves when the table is
 // regenerated, and the last was already wrong: the column runs 1.34x to 1.46x,
@@ -40,10 +40,9 @@
 //   <id>.<column>.<min|max|span|range|first|last>    over the column
 //
 // `<row>` is the row's first column slugified — `1-10k`,
-// `two-alignments-tracks-pan`. Where another row shares that, the next column
-// joins it: `buffer-churn-pan` measures every scenario on both rungs, so a cell
-// of one is `two-alignments-tracks-pan-webgpu`. A `<row>` several rows answer to
-// is an error rather than the first of them, since a marker that quietly quotes
+// `two-tracks-pan`. Where another row shares that, the next column joins it, so a
+// record measuring every scenario on both rungs has `two-tracks-pan-webgpu`. A `<row>`
+// several rows answer to is an error rather than the first of them, since a marker that quietly quotes
 // a row nobody chose is exactly the unverified figure this exists to catch.
 //
 // Runs in `website/scripts/api-docs/markers.ts` (`pnpm inline-figures`), AFTER the two

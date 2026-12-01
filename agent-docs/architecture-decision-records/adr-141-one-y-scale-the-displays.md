@@ -25,9 +25,8 @@ Amended 2026-11-09: two right-side axes ruling the same rows now stand side
 by side (`rightAxisStackInsets`), where `axisGutterLeft` alone overprinted
 them, for the alignments coverage band under its up-mode read cloud. The
 mark display still declares one scale, for the reading below.
-[MARK_ENCODING.md](../reference/MARK_ENCODING.md) and
-[GRAMMAR_OF_GRAPHICS.md](../reference/GRAMMAR_OF_GRAPHICS.md) are the
-operational docs.
+[GRAMMAR_OF_GRAPHICS.md](../reference/GRAMMAR_OF_GRAPHICS.md) is the
+operational doc.
 
 ## Context
 

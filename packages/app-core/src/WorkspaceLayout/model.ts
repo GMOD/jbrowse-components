@@ -272,7 +272,7 @@ export function WorkspaceLayoutMixin() {
            * Show one cell at the size of the workspace, or go back; naming a
            * different cell moves the mode. Unmounts every other cell's views
            * rather than hiding them, to stay under the WebGL2 context ceiling
-           * (`agent-docs/reference/GPU_PORTABILITY.md`).
+           * (`agent-docs/reference/ARCHITECTURAL_LIMITS.md`).
            */
           toggleMaximizedPanel(panelId: string) {
             if (!self.hasPanel(panelId)) {

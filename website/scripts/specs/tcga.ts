@@ -265,8 +265,8 @@ export const tcgaSpecs: ScreenshotSpec[] = [
     // networkidle0 cannot land within puppeteer's 60s navigation timeout while
     // the 5.7MB BED streams
     waitUntil: 'domcontentloaded',
-    // SwiftShader's passes over the 1104-row canvas take minutes; see
-    // agent-docs/reference/FIGURE_CAPTURE.md, "Slow figures are SwiftShader".
+    // SwiftShader's passes over the 1104-row canvas take minutes;
+    // `--headed` uses the real GPU.
     readyTimeout: 900000,
     viewportWidth: 1900,
     // a shorter viewport clips the bottom rows of the 760px stack

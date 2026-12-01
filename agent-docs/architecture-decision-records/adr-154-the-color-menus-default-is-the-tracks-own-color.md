@@ -51,8 +51,7 @@ paints and otherwise keeps the track's own.
 ## Rejected alternatives
 
 - **A per-display color override prop**, painting override-else-config. It is
-  the `ConfigOverrideMixin` that
-  [CONFIG_PATTERN.md](../reference/CONFIG_PATTERN.md) records as collapsed, it
+  the collapsed `ConfigOverrideMixin`, it
   gives color a second spelling beside the slot a spec and the config editor
   write, and a display prop dies on hide and re-show.
 - **A per-slot reset over `trackConfigDeltas`** with a "Track's color" row. It

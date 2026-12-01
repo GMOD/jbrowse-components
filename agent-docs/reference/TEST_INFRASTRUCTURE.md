@@ -42,9 +42,6 @@ an odd CSS px lands half a device px off, so its cells blur and the overlays
 over it smear: SVG lines across three device rows, HTML boxes as one full row
 and a half.
 
-- **A screen shows none of it.** With `--force-device-scale-factor`, canvas and
-  overlay stay crisp at dpr 1 to 2 and at every page offset
-  `probe-overlay-device-origin.ts --nudge` tried at 1.25 and 1.5.
 - **Element screenshots smear too.** Puppeteer rounds the clip to whole CSS
   px, and Firefox re-renders it a fraction of a device px off. Cut the
   element's device px from a viewport screenshot (`probe-variant-device-grid.ts`'s
@@ -98,21 +95,6 @@ run changed, or a directory it listed gained or lost a file
   project, and with `-u` rewrites its snapshots. Use the `=` form or put the
   paths first. "Ran all test suites in N projects" is the tell. A `schemaTests`
   suite needs no project flag.
-- **An agent's run prints only the summary** on a passing suite, and jest drops
-  per-test lines whenever more than one file runs. A script counting `✕` passes
-  `--verbose` or reads the `Tests:` line; `--reporters=default` shows console
-  output.
-- **A pasted jbrowse-cli failure may need a TTY to reproduce**, since piped
-  output and jest's workers hide TTY-only stderr: `script -qec "npx jest <path>
-  --runInBand" /dev/null 2>&1`.
-- **A microtask-only loop hangs jest past its own `testTimeout`**, whose timer
-  never gets a turn: a MobX reaction that renavigates the view, or a mocked
-  endless `ReadableStream` whose `pull` enqueues synchronously. Wrap a
-  suspected hang in `timeout N` with output redirected to a file. Give a mocked
-  `pull` a macrotask (`await new Promise(r => setImmediate(r))`). Attribute a
-  reaction loop by gating each autorun on an env var and running each way, and
-  trace it with `process.stderr.write` and a counter that throws, since
-  `console.log` never flushes from a starved loop.
 
 ### A display harness is `createDisplayTestEnvironment`
 
@@ -142,9 +124,6 @@ reports on.
   gate's budget is `NaN`) and the lost `displayId` identifier surfaces as
   "Failed to resolve reference". When a slot reads wrong, print
   `getSnapshot(display.configuration)` first.
-- **A counter for `isCacheValid`** lives in a closure the model factory
-  captures, since a view may not write a volatile (`PerRegionTestControl` in
-  `displayKitTests/testEnv.ts`).
 - **A fixed sleep after `createDisplay()` rides the first fetch's late
   settle**, which bumps `fetchGeneration` and reruns the fetch autorun, so the
   assertion passes on that run rather than the one the action provoked, and a
@@ -159,16 +138,10 @@ DOM at `opacity:0`, so a `textContent` check is always true.
 
 - `data-testid="loading-overlay"` **absent** → data finished **fetching**
   (`waitForLoadingToComplete` / `waitForDataLoaded`).
-- `data-display-drawn="true"` → canvas finished **painting** (gated on `painted`,
-  published by `DisplayChrome` from its required `testid` base, and by
-  `RenderCanvas` for the two chrome-less views). Don't hand-write the
-  conjunction: `displayPainted(base)` / `displaySettled(base)` come from
-  `@jbrowse/capture` for selectors, and `findDisplayPainted` /
-  `findAnyDisplayPainted` are the jest waits
-  (`products/jbrowse-web/src/tests/util.tsx`), which report *which* half failed
-  ([DISPLAYCHROME.md](DISPLAYCHROME.md), "One element per display"). Tests that
-  pixel-match the canvas wait with `findDisplayPainted`, then read the inner
-  `<canvas>`'s static selector; `canvasSnapshot` takes the exact selector.
+- `data-display-drawn="true"` → canvas finished **painting**. Don't hand-write the
+  conjunction: `displayPainted(base)` / `displaySettled(base)` from
+  `@jbrowse/capture`, `findDisplayPainted` / `findAnyDisplayPainted` in jest, which
+  report which half failed ([DISPLAYCHROME.md](DISPLAYCHROME.md)).
 
 ## jbrowse-web suites
 
@@ -176,15 +149,8 @@ DOM at `opacity:0`, so a `textContent` check is always true.
   (`products/jbrowse-web/src/tests/util.tsx`), which stops it paying for the
   rest. Don't trim a suite that reads the track list itself: categories, filter
   text, counts, picking a track by name, asserting what is *not* shown.
-- **`fireEvent.click`, not `userEvent.click`**, which replays a whole pointer
-  sequence, each step in `act()` against a mounted app. Two cases need
-  `userEvent`: a focus guard (`GridBookmarkWidget`'s hotkeys fire only once a
-  real pointer sequence focuses the view) and MUI Autocomplete, which opens its
-  listbox off that sequence.
-- **Don't enable jest-image-snapshot's obsolete reporter**
-  (`JEST_IMAGE_SNAPSHOT_TRACK_OBSOLETE` with the reporter): it deletes every
-  `-snap.png` in a touched directory that the run did not write, filtered runs
-  included.
+- **`fireEvent.click`, not `userEvent.click`**, except at a focus guard
+  (`GridBookmarkWidget`'s hotkeys) and MUI Autocomplete.
 
 ## Tests that pass while testing nothing
 
@@ -203,8 +169,6 @@ jsdom and React Testing Library:
   plain `useState` can come back at its initial value. Drive the change through
   an observable (`poster.test.tsx`); assert `isConnected` at the moment of use
   plus a call count (`canvasIdentity.test.tsx`), not `not.toBe(before)`.
-- **`renderHook` cannot see commit ordering**: it batches into one render.
-  Mount a real component for a ref-callback or effect-ordering bug.
 - **`el.value = 'x'` never reaches `onChange`**: React's value tracker ignores
   it. Call `HTMLInputElement.prototype`'s `value` setter, then dispatch a
   bubbling `input` event.
@@ -221,8 +185,6 @@ MST and MobX:
 - **A snapshot key no prop declares vanishes at `create`**, with no warning.
   Declare a prop (`types.frozen<T>()` for opaque data) and test the round-trip;
   `packages/product-core/src/heldNodesSurviveTheSession.test.ts` is the canary.
-- **An autorun created inside an action first runs when the batch ends**, so
-  code later in that action cannot see what it builds.
 - **`{ ...mstNode }` keeps props and volatiles, never view getters**, while a
   plain-object fixture's getters do spread. A helper typed over a duck model
   needs one test on a real display (`createDisplay` in
@@ -236,10 +198,6 @@ MST and MobX:
 
 Fixtures:
 
-- **`'ACGT'[lcgState % 4]` writes near poly-A**: a raw LCG's low bits cycle in
-  a few steps (3 kb held 16 distinct 15-mers). Take high bits or use
-  mulberry32, and count a generated sequence's distinct k-mers before trusting
-  a red k-mer test.
 - **A probe over a real hosted BAM** cannot use a `UriLocation` (the jsdom fetch
   is mocked), so download the slice and use `LocalPathLocation`; reads without
   MD tags need `getSubAdapter: async () => ({ dataAdapter: {} })` plus any
@@ -253,16 +211,7 @@ Fixtures:
   instance and whatever the first left in its private caches. Call
   `clearAdapterCache()` first in a test that counts reads or asserts a cold
   cache.
-- **`nanoid()` returns the same ids in every test of a file**:
-  `config/jest/deterministicIds.js` resets its PRNG before each test, so
-  module-global state keyed on one collides across tests. In
-  `ExportSession.test.tsx`, which mocks `nanoid` with a counter, a snapshot diff
-  of nothing but sliding `test-id-N` ordinals means a `nanoid()` call was added
-  or removed upstream.
 - **A `waitFor` burning its full 30s, blamed on a line that never ran.** In
-  `products/jbrowse-web/src/tests`, `view.tracks[0].displays[0]` is **`any`**, so
-  a getter that does not exist typechecks and fails at runtime, and jest prints
-  the *last* error with source, pointing several lines from the real one. When a
-  test touches more than a member or two off a display, annotate it with the real
-  model type (`AlignmentGroupBy.test.tsx` is the example). A plausible member that
-  resolves nowhere is probably a pre-migration shape (see `sessionMigrations`).
+  `products/jbrowse-web/src/tests`, `view.tracks[0].displays[0]` is **`any`**, so a
+  missing getter typechecks and jest prints the *last* error with source. Annotate
+  the display with its real model type (`AlignmentGroupBy.test.tsx`).

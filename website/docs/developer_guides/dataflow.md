@@ -44,7 +44,7 @@ The figure is the main path only. It leaves out:
   [fetch foundations](/docs/developer_guides/creating_display#display-foundations)
   this path is built on
 
-[SHARED_CANVAS_VIEWS.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/SHARED_CANVAS_VIEWS.md)
+[DISPLAY_PIPELINE.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/DISPLAY_PIPELINE.md)
 describes the shared-canvas layout of the non-linear views, and its rules
 generalize to any container laying out one canvas its children draw on.
 

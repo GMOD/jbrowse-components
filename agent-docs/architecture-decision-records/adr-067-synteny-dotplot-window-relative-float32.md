@@ -139,7 +139,7 @@ anyway, since a corner is cumBp rather than chromosome-local bp.
   path for what is a uniform write. The base subtraction sidesteps per-region
   addressing entirely.
 - **Absolute Float64 across synteny's RPC, for consistency with dotplot** —
-  declined; see above and `reference/BP_PRECISION.md` for the conditions that
+  declined; see above and `reference/GPU_SHADERS.md` for the conditions that
   would change the verdict. Converting on arrival instead is the worst of both:
   the memory cost plus a copy.
 

@@ -22,7 +22,7 @@ Extends
 [ADR-094](adr-094-color-cardinality-is-one-channel-not-four-shapes.md): the
 four cardinalities of the color channel resolve, for a legend, to two scales.
 `LegendMixin`'s docstring and
-[reference/DISPLAY_HOOKS.md](../reference/DISPLAY_HOOKS.md) are the operational
+[reference/DISPLAY_PIPELINE.md](../reference/DISPLAY_PIPELINE.md) are the operational
 docs.
 
 ## Context

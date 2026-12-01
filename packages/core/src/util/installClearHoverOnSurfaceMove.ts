@@ -35,7 +35,7 @@ import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
  * `installClearHoverOnViewportChange`, which its fetch foundation installs for
  * every per-region display; a view that owns a canvas or an overlay spanning
  * several of them has no such foundation, so it installs this one. A new
- * shared-surface container owes the same call (SHARED_CANVAS_VIEWS.md).
+ * shared-surface container owes the same call (DISPLAY_PIPELINE.md).
  */
 export function installClearHoverOnSurfaceMove(
   self: IStateTreeNode,

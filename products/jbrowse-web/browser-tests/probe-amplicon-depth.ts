@@ -1,8 +1,9 @@
 /* eslint-disable no-console */
-// The probe behind the `amplicon-depth-gate`, `amplicon-depth-force-load` and
-// `amplicon-depth-raised-limit` records
-// (agent-docs/reference/REGION_TOO_LARGE.md). Their `source.repro`
-// says how the SARS-CoV-2 BAM, CSI and CRAM files are made; put them and a
+// The probe behind the sub-floor budget's decline
+// (agent-docs/reference/REGION_TOO_LARGE.md). `~/data/amplicon-depth/simulate.sh`
+// on ada makes the SARS-CoV-2 BAM, CSI and CRAM files: wgsim pairs over 400 bp
+// tiles every 330 bp of NC_045512.2, `minimap2 -ax sr`, then `samtools index`
+// (BAI), `index -c -m 10` (CSI) and `view -C` (CRAM). Put them and a
 // config naming their tracks under `test_data/amplicon-depth/`, build
 // jbrowse-web, then from products/jbrowse-web:
 //

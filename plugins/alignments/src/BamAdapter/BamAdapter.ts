@@ -254,7 +254,7 @@ export default class BamAdapter extends BamAdapterBase<BamAdapterConfig> {
           // bounding the sum; see cacheBudgets
           cacheBudget: decompressedBytesBudget,
           // Inflate this file's BGZF blocks across a worker pool instead of on
-          // this thread; what it is worth is in reference/BGZF_WORKER_POOL.md.
+          // this thread; what it is worth is in reference/BENCHMARKING.md.
           // Shared with the nine tabix adapters — see bgzfWorkerPool for why it
           // is one pool per JS context, why the import inside it has to be
           // dynamic, and why it degrades to inflating in process rather than

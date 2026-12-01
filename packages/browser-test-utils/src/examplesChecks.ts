@@ -4,7 +4,7 @@ import type { Page } from 'puppeteer'
 // smokeExamplesSite. These live here rather than in each site's smoke.mjs
 // because the four products ship the same demos of the same shared API, and a
 // check that drifts between them stops being a guard. (The
-// don't-factor-anything-out rule in reference/EXAMPLES_SITES.md is about the
+// don't-factor-anything-out rule in products/examples-site-shared/CLAUDE.md is about the
 // *example files*, which a reader has to be able to paste; scripts are not
 // that.)
 

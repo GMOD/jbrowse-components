@@ -41,3 +41,8 @@ arcs mark's name in the UI and "Aggregate arcs" the junctions band's.
   `case`. Both sides classify `|TLEN|` through `pairCategory`: span-colored arcs
   went red over grey reads at TLEN 0. Test a caller with an all-distinct
   palette, since the stock one hides a baked constant.
+- **A cut calibrated as a fraction of the sample flags a fixed fraction of it**,
+  however deep: median ± 3 MAD of insert size paints about 1% of any sample, so
+  `widenBandToEventScale` floors the band. Declined: windowed support on
+  same-chromosome pairs, a density filter harshest where coverage is deepest; a
+  share per interbase type, since an insertion's clips spell the insertion.

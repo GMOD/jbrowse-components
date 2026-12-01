@@ -104,8 +104,7 @@ the worker's per-region compute against the emitters' 58%, the port cannot pay
 for itself — it would move the region's cost up while adding seventeen lanes
 to a vocabulary whose rule is that a lane exists because a *shape* reads it.
 
-`flatten` itself, over a million output features
-([MARK_ENCODING.md](../reference/MARK_ENCODING.md) §"The transform stage"):
+`flatten` itself, over a million output features:
 216ms against the bare encode's 70ms, 3.08x, where `filter` is 2.92x and
 `bin`-and-count 3.60x. It costs what its neighbours cost.
 

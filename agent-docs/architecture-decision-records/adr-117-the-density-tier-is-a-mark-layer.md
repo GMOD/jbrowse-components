@@ -18,7 +18,7 @@ zoom-following bin, which
 and joins the mark display to
 [ADR-102](adr-102-the-density-tier-swaps-on-the-gates-verdict.md)'s density
 tier, which ADR-112's Consequences named as the thing that would close the seam.
-[MARK_ENCODING.md](../reference/MARK_ENCODING.md) and
+[GRAMMAR_OF_GRAPHICS.md](../reference/GRAMMAR_OF_GRAPHICS.md) and
 [REGION_TOO_LARGE.md](../reference/REGION_TOO_LARGE.md) are the operational
 docs, `website/docs/config_guides/mark_display.md` the public one.
 

@@ -6,7 +6,7 @@ description: "Five changes to what an agent types or is told through `jb`: one s
 # `jb` surface changes awaiting the eval matrix
 
 Each an A/B against the kept baseline
-([AGENT_EVALS](../../reference/AGENT_EVALS.md)) once the variant-server matrix is
+(`scripts/agent-evals/CLAUDE.md`) once the variant-server matrix is
 rebuilt ([mcp-docs-site-pages-and-always-load](mcp-docs-site-pages-and-always-load.md)):
 
 - **One spelling for the session.** Desktop code gets `session`, `rootModel` and

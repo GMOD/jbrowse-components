@@ -17,4 +17,4 @@ allele clears it at 22x and a het below that fades.
 
 The call is default or setting (`pileup.fadeLowFrequency` keeps the old). It moves
 every alignments track at zoom-out: measure on real reads
-([DEEP_COVERAGE](../../reference/DEEP_COVERAGE.md)) and refresh goldens.
+and refresh goldens.

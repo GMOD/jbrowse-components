@@ -1,7 +1,7 @@
 # examples-site
 
 Shared rules for all four sites:
-[agent-docs/reference/EXAMPLES_SITES.md](../../../agent-docs/reference/EXAMPLES_SITES.md).
+[examples-site-shared/CLAUDE.md](../../examples-site-shared/CLAUDE.md).
 
 - **An example file is its engine options, its own controls and nothing else.**
   Mounting, status and chrome come from `@jbrowse/display-ui/embed`. A control

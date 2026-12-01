@@ -10,7 +10,7 @@ import type { BgzfWorkerPool } from '@gmod/bgzf-filehandle'
  * when a chunk of at least `POOL_MIN_DECOMPRESSED_BYTES` (0.4MB inflated)
  * arrives, inflates in process while they boot, and inflates in process for good
  * if one of them fails, so no read waits on a worker. What it is worth per
- * format, and why GFF3 and GTF go without it: reference/BGZF_WORKER_POOL.md.
+ * format: agent-docs/reference/BENCHMARKING.md.
  *
  * A function over a dynamic import because the library inlines its worker bundle
  * as a base64 string, and a static import pins it into every entry point that

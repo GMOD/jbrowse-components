@@ -92,7 +92,7 @@ const ScalebarCoordinateLabels = observer(function ScalebarCoordinateLabels({
       frame, each paying the emotion `tickLabel` styling on the way in, and it
       was the largest single source of DOM churn during interaction. These are
       stateless text nodes, so position is a safe identity.
-      reference/INTERACTION_PERF.md has the measurement. */}
+      agent-docs/reference/BENCHMARKING.md has the measurement. */}
       {scalebarLabels.map(({ x, label }, i) => {
         const halfWidth = tickLabelWidth(label) / 2
         const centerPx = offsetLeft - 1 + x

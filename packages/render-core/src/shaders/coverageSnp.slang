@@ -19,8 +19,8 @@ public static const uint VERTS_PER_INSTANCE = 6u;
 // proportion and not as a count off the y-axis: a 50% allele is half the bar
 // whatever the scale, so its top edge does not land on the depth the axis would
 // read there. Deliberate — the alternative bakes the axis into the buffer and
-// needs a repack on every autoscale change — and written down in
-// reference/DEEP_COVERAGE.md, because the two readings differ.
+// needs a repack on every autoscale change — and written down
+// here because the two readings differ.
 struct Instance {
   uint  position   : ATTR0;
   float yOffset    : ATTR1;

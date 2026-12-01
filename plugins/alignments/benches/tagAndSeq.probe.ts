@@ -22,8 +22,7 @@
 // control arm that is a second copy of one of the real ones.
 //
 // WHAT IT SAID, one fixture per process, min of 25 rotated rounds, controls
-// 0.99-1.02x. The verdict and the five eliminated explanations for the
-// size-dependence are in BAM_STACK_INTEGRATION.md's seam 4 — short version, the
+// 0.99-1.02x. The
 // cost is real and the fused walk is NOT a justified fix:
 //
 //   1000x.shortread  both 35.3ms, fused 23.2ms (1.52x), mismatch walk 35.2ms

@@ -46,8 +46,7 @@ import type { ModWithPositions } from '@jbrowse/modifications-utils'
  * coincide is `getModPositions`' job, one layer up, where the delta lists are
  * still in hand. **htslib splits the responsibility the same way** — a pointer
  * compare into the MM string, `state->MM[j] == MMptr` in `sam_mods.c` — so this
- * is the reference implementation's shape rather than a local trick
- * (`agent-docs/reference/MODIFICATION_TAGS.md`).
+ * is the reference implementation's shape rather than a local trick.
  *
  * **Groups on DIFFERENT canonical bases are still N walks over the same ops**,
  * and no parse-time merge can fold them: a Fiber-seq read's `C+m` and `A+a` have

@@ -35,7 +35,7 @@ concept:
   `variantMatrixMarks.ts`), with a `cell` shape of its own.
 - **The bands** stack through core's `stackBands` (`variantTopBands.ts`), as
   the MAF display's do, and the records band consumes the feature display's
-  pipeline ([feature-band-consumers.md](../mechanisms/feature-band-consumers.md)).
+  pipeline ([DISPLAY_PIPELINE.md](../reference/DISPLAY_PIPELINE.md#a-band-consumes-the-pipeline)).
 - **Clustering** runs through tree-sidebar's `applyClusterRun`, and the SVG
   export through display-kit's `renderDisplaySvg`.
 
@@ -68,7 +68,7 @@ the legend and the menus.
   ([ADR-190](adr-190-the-maf-display-stays-off-the-feature-steps.md)) until
   typed lanes carried it. The genotype path holds codes, never strings, and
   keys nothing by sample name
-  ([MULTI_SAMPLE_VARIANTS.md](../reference/MULTI_SAMPLE_VARIANTS.md)); a typed
+  ([BENCHMARKING.md](../reference/BENCHMARKING.md)); a typed
   VCF table has to reproduce that before a declared spec can be timed fairly.
 - **A cell's color takes two inputs.** `fill = shade(hue(variant, cell),
   dosage)`: the record gives the hue and the cell's called alleles the shade,

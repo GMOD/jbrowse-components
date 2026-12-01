@@ -1,6 +1,6 @@
 ---
 name: benchmarking
-description: How do I measure performance honestly here — the bench shape and trap catalogue, render-count and jank instrumentation, the whole-app jb2bench corpus and its publishable tables, and the track-selector result?
+description: How do I measure performance honestly here — the bench shape and trap catalogue, the jb2bench corpus, and the tables the public optimizations page copies? Read before optimizing or quoting a speedup.
 kind: operations
 ---
 
@@ -8,8 +8,7 @@ kind: operations
 
 A bad harness does not produce noise, it produces a confident wrong answer: a
 clean ratio with a tidy standard deviation. Each trap below got as far as being
-believed in this repo. [BGZF_WORKER_POOL.md](BGZF_WORKER_POOL.md) holds the traps
-specific to benchmarking the inflate pool.
+believed in this repo.
 
 ## The shape of a bench you can believe
 
@@ -32,7 +31,8 @@ specific to benchmarking the inflate pool.
 - **Arm declared in the bench vs imported from a module** compile differently
   enough to move a ratio by roughly 10%. When the candidate is imported production
   code, import the baseline and control too, as
-  `packages/render-core/benches/twoLiteralBpMapper.ts` does.
+  `packages/render-core/benches/twoLiteralBpMapper.ts` does. Arms sharing a
+  library call site hide a 1.05-1.20x win as parity.
 - **Looping several DATASETS through the same arm function objects.** Fixture A
   contaminates B and every later fixture; swap the order and the loser swaps.
   Pre-warming and more rounds do not fix it. **One process per fixture** does: give
@@ -43,10 +43,10 @@ specific to benchmarking the inflate pool.
 
 - **Setup inside the timed region.** Hoist anything the real caller does once per
   region.
-- **Too few rounds against a warming cache.** Watch the spread of the raw rounds.
-- **A window LARGE enough that the arms' own garbage decides.** `pafLineParse.bench`
-  stops resolving at a few thousand rows per arm and the control drifts well off
-  1.00. More rounds do not help. Cut the fixture down.
+- **Too few rounds against a warming cache.** Over HTTP take six: a min over the
+  unplateaued series read the inflate pool as a 0.74x slowdown, six rounds 1.46x.
+- **A window LARGE enough that the arms' own garbage decides.** The control drifts
+  well off 1.00 and more rounds do not help. Cut the fixture down.
 - **A degenerate microbench.** Pure-allocation microbenches overstate by multiples.
   Use them to find a mechanism, never to size one.
 - **A baseline silently doing less work.** The identity check exists for this.
@@ -56,12 +56,6 @@ specific to benchmarking the inflate pool.
   equals zero. **Print the count of whatever the code under test emits on every
   row**, and treat zero as a broken fixture.
 
-- **A latency fix that removes one serial round trip can A/B as zero at one
-  RTT** when a parallel chain is as long (moving the BAM header read beside its
-  index measured nothing at 80 ms and 195–200 ms at 200 ms). Read `--waterfall`
-  for what the critical request waited on and rerun `measure-load-latency.ts
-  --latency=200` before calling it worthless.
-
 ### Tools that cannot see what you are asking
 
 - **A jest probe is not a timing harness for typed-array code.** Jest inflates
@@ -70,20 +64,12 @@ specific to benchmarking the inflate pool.
   within about 30%, so `esbuild --bundle` the module and run it under `node`, or
   under Chrome via the puppeteer in `packages/browser-test-utils/` (Chrome clamps
   `performance.now()` to ~0.1ms).
-- **Every `*.bench.ts` runs under node**, naming its own `node <path>` command in
-  its header. A bench that grows a `test()` for a runner is a different and wrong
-  measurement.
 - **Plain `node <file>.ts` strips types and transforms nothing**, so a
   parameter property (`constructor(private readonly x: T)`), an enum or a
   namespace in ANY module a bench imports throws
   `ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX`, while typecheck, `build:esm` and jest
   pass the file. In a module a bench can reach, declare the field and assign it
   in the constructor body.
-- **`page.screenshot()` cannot measure a flash of unstyled content**: it forces
-  a paint the real load would hold, which once read as Firefox painting before
-  its CSS on jbrowse.org/jb2. Read `performance.getEntriesByType('paint')` or
-  sample `getBoundingClientRect()` once per rAF. Firefox BiDi interception has
-  no `request.resourceType()`, so match requests on URL.
 
 ## Measuring on a contended box
 
@@ -97,25 +83,6 @@ change as a 2.2x win that an interleaved A/B put at zero.
   (`CI=true pnpm install --frozen-lockfile`) to run jest in
   both trees; a symlinked root `node_modules` resolves every `@jbrowse/*` import
   to the primary's sources ([WORKTREES.md](WORKTREES.md) §"A fresh worktree").
-- **Production functions at two commits, no second install**: `git archive`
-  the base's `plugins/<plugin>/src` into a scratch dir, write one entry per arm
-  re-exporting the functions under test, and esbuild-bundle `base`, `control`
-  (base again with a distinct banner, so it is its own module) and `branch`
-  with `platform: 'node'` and `nodePaths` at the worktree's plugin and root
-  `node_modules`. Each arm builds its fixture with its own test helpers, so a
-  field rename between commits costs nothing. On a loaded laptop an arm can
-  jump 1.33x where the control does not; rerun three times before believing
-  one.
-- **Load latency**: `products/jbrowse-web/browser-tests/measure-load-latency.ts`
-  serves HTTP/2 over a trusted cert (`--http1` opts out). Interleave the arms
-  per rep; one arm moved 2x between batches as the load rose. Once the network
-  chain is short a load is bound by main-thread ordering, so read the ordering
-  columns (does the view container land in the first commit, does a request go
-  out before or after a commit) before the ready-time medians, and take those
-  only below load ~45.
-- An HTML-level change (preload links) A/Bs from one build through variant
-  pages `build/p0.html`: load `/p0?query`, never `/p0.html?query`, which the
-  test server redirects without the query, so the app never reaches ready.
 
 ## Whole-app benchmarks against released JBrowse
 
@@ -126,7 +93,7 @@ JSON and writes `agent-docs/measurements/<id>.json`, and the committed record is
 what CI gates. Refresh with `make interaction` in jb2bench, then
 `pnpm import-jb2bench`.
 
-### Zoom in: the current renderer does not refetch
+`zoom-in-refetch` is the time a loading indicator was shown:
 
 <!-- BEGIN GENERATED MEASUREMENT zoom-in-refetch -->
 
@@ -141,14 +108,12 @@ _Generated by `pnpm autogen` — edit the source, not this block._
 | 200x-longread   |     0ms |        2984ms |                 17ms |
 | 1000x-longread  |     0ms |       15321ms |                 50ms |
 
-
 <!-- END GENERATED MEASUREMENT zoom-in-refetch -->
 
-`0ms` is the time a loading indicator was shown. Zoom in is the one gesture where
-the architecture skips work entirely, so quoting this as the general speedup
-overstates it.
+Zoom in is the one gesture where the architecture skips work entirely, so
+quoting this as the general speedup overstates it.
 
-## Worked case: the track selector's cost is per-row rendering
+## The track selector's cost is per-row rendering
 
 Mounting a track selector row costs about 1.4 ms.
 
@@ -162,7 +127,6 @@ _Generated by `pnpm autogen` — edit the source, not this block._
 | toggle re-render, min of 18 |          80.6ms |          73.6ms |         63.3ms |         66.1ms |
 | DOM nodes                   |          21,506 |               — |         20,505 |              — |
 
-
 <!-- END GENERATED MEASUREMENT track-selector-row-cost -->
 
 Measured null, so don't retry without new evidence:
@@ -175,3 +139,131 @@ Measured null, so don't retry without new evidence:
   an un-hydrated frozen `jbrowse.tracks` entry is nearly a property access.
 - **Debouncing `filterText`**: `ClearableSearchField` already holds the input in
   local state and wraps the model update in `startTransition`.
+
+## Interaction: count the components that re-render
+
+Interaction is main-thread-JS bound (React re-render plus MUI/Emotion styling),
+not GPU- or MobX-bound. `products/jbrowse-web/src/tests/renderCensus.ts` counts
+renders without a browser.
+
+- **Key a list by position where the gesture changes every key.**
+  `website/scripts/measure-zoom-churn.ts` reproduces the table (one 5x zoom)
+  against a rebuilt `products/jbrowse-web/build`. A zoom does not change a feature's id, so
+  `FloatingLabelsLayer` keeps identity keys.
+
+<!-- BEGIN GENERATED MEASUREMENT scalebar-zoom-churn -->
+
+_Generated by `pnpm autogen` — edit the source, not this block._
+
+| during a 5× zoom                     | identity keys | positional keys |
+| ------------------------------------ | ------------: | --------------: |
+| structural (mount/unmount), scalebar |           535 |         **248** |
+| attribute patches, scalebar          |           323 |             499 |
+| total mutations                      |         1,523 |           1,369 |
+
+<!-- END GENERATED MEASUREMENT scalebar-zoom-churn -->
+
+- **A computed that rebuilds an equal array re-renders every observer.** Return
+  one shared frozen array, clamp inside the computed
+  (`contentRightEdgePx`), and split a computed by the clock each half answers to
+  (`junctionSections` and the per-frame `projectJunctionArcs`). The coarse blocks
+  advance about every 500 ms of a gesture:
+
+<!-- BEGIN GENERATED MEASUREMENT junctions-frame-split -->
+
+_Generated by `pnpm autogen` — edit the source, not this block._
+
+| region copies | junction entries merged | merge + project (was) | project only (is) | control | of the frame the merge was |
+| ------------: | ----------------------: | --------------------: | ----------------: | ------: | -------------------------: |
+|             1 |                     651 |               0.516ms |           0.271ms | 0.530ms |                    **47%** |
+|             3 |                   1,953 |               0.838ms |           0.236ms | 0.861ms |                    **72%** |
+
+<!-- END GENERATED MEASUREMENT junctions-frame-split -->
+
+## The inflate pool
+
+`sharedBgzfWorkerPool()`. A pan rarely waits on the inflate, since pans within
+600 ms coalesce: 1.00-1.10x<!--m:bgzf-pool-bam.speedup.range--> on BAM.
+
+<!-- BEGIN GENERATED MEASUREMENT bgzf-pool-bam -->
+
+_Generated by `pnpm autogen` — edit the source, not this block._
+
+| track            | in process | pooled | paired speedup |
+| ---------------- | ---------- | ------ | -------------- |
+| 20x short read   | 597ms      | 597ms  | 1.00x          |
+| 200x short read  | 558ms      | 594ms  | 1.02x          |
+| 1000x short read | 714ms      | 649ms  | 1.10x          |
+| 20x long read    | 598ms      | 598ms  | 1.01x          |
+| 200x long read   | 580ms      | 561ms  | 1.01x          |
+| 1000x long read  | 1277ms     | 1185ms | 1.09x          |
+
+<!-- END GENERATED MEASUREMENT bgzf-pool-bam -->
+
+<!-- BEGIN GENERATED MEASUREMENT bgzf-pool-tabix -->
+
+_Generated by `pnpm autogen` — edit the source, not this block._
+
+| workload      | records | unpooled | pooled | speedup | cached | scan share | inflate speedup |
+| ------------- | ------- | -------- | ------ | ------- | ------ | ---------- | --------------- |
+| 50kb window   | 2,732   | 498ms    | 246ms  | 2.02x   | 96ms   | 19%        | 2.68x           |
+| 100kb window  | 4,878   | 887ms    | 496ms  | 1.79x   | 234ms  | 26%        | 2.49x           |
+| 200kb window  | 7,627   | 1351ms   | 697ms  | 1.94x   | 360ms  | 27%        | 2.94x           |
+| 400kb window  | 8,503   | 1494ms   | 776ms  | 1.93x   | 400ms  | 27%        | 2.91x           |
+| 12 x 20kb pan | 7,627   | 1465ms   | 944ms  | 1.55x   | 452ms  | 31%        | 2.06x           |
+
+<!-- END GENERATED MEASUREMENT bgzf-pool-tabix -->
+
+- The line scan is 19-31%<!--m:bgzf-pool-tabix.scanShare.range--> of a cold
+  multi-sample VCF query and the pool reaches the rest at
+  2.06-2.94x<!--m:bgzf-pool-tabix.inflateSpeedup.range-->, so the scan is the
+  ceiling. Measured over 213 MB of 1000 Genomes `chr1`.
+- **Node cannot measure it**: without a global `Worker` the pool is `undefined`
+  and every read inflates in process, as in Safari before 16.4. Volvox never
+  engages it either, since no chunk reaches `POOL_MIN_DECOMPRESSED_BYTES`. To see
+  it engage, count `blob:` worker targets on a bgzip-backed track.
+
+## Multi-sample VCF
+
+<!-- BEGIN GENERATED MEASUREMENT genotype-codes-speedup -->
+
+_Generated by `pnpm autogen` — edit the source, not this block._
+
+| corpus                                                          |   speedup |
+| --------------------------------------------------------------- | --------: |
+| 1000G phase 3 (2504 samples)                                    | **1.87x** |
+| 1000G high-coverage (3202 samples, `GT:AB:AD:DP:GQ:PGT:PID:PL`) | **2.47x** |
+
+<!-- END GENERATED MEASUREMENT genotype-codes-speedup -->
+
+`packGenotypeKey` measured 1.02x alone, masked by the name lookup beside it, and
+1.15x once that went. `feature.get('samples')` parses every FORMAT field of every
+sample to reach one:
+
+<!-- BEGIN GENERATED MEASUREMENT format-fields-vs-samples -->
+
+_Generated by `pnpm autogen` — edit the source, not this block._
+
+| callset                  | `samples` time | `samples` peak | `processFormatFields` time | `processFormatFields` peak |
+| ------------------------ | -------------- | -------------- | -------------------------- | -------------------------- |
+| 100 samples, 2k variants | 343ms          | 239 MB         | 33ms                       | 4 MB                       |
+| 500 samples, 2k variants | 1686ms         | 1.17 GB        | 113ms                      | 4 MB                       |
+
+<!-- END GENERATED MEASUREMENT format-fields-vs-samples -->
+
+## MAF worker
+
+- Transposing the column walk to one sequential scan per row measures
+  0.92x-1.06x over blocks 120 to 32,000 columns wide. Reading the arena as
+  `Uint32` measures 4.5x only by testing `folded >= 0x40`, which reclassifies `.`
+  and `*`; the output-identical walk is 0.51x. A hoisted `uniformRows` scan is
+  1.13-1.24x across eight shapes.
+- The zero-byte test `(v - 0x01010101) & ~v & 0x80808080` lies per lane beside a
+  zero lane. Use `~(((v & 0x7f7f7f7f) + 0x7f7f7f7f) | v | 0x7f7f7f7f)`.
+- Columnar wire took one region's `postMessage` from 3.3 s to 0.03 ms. Byte-scan
+  parsing is no win over the string `split` chain.
+- A 470-row 40 kb window splits and parses in about 140 ms and recurs on every
+  pan out of the buffer; the answer is the `summaryAdapter` tier. Clipping blocks
+  to the visible region was declined: it pays only after the download and split,
+  and makes loaded data zoom-dependent. Holding back small mismatches was too,
+  since it trades fidelity for speed.

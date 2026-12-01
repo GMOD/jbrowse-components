@@ -457,7 +457,7 @@ function scanRelativeAnchors(path: string, lines: string[]): Problem[] {
 // repo, since several of these docs are
 // about a boundary with one: `@gmod/bam`'s and `@gmod/cram`'s options, and the
 // graph plugin's launcher, which lives in jbrowse-plugin-graphgenomeviewer.
-// One real find: the former CONFIG_PATTERN.md "Key functions" table listed a
+// One real find: the former CONFIG_PATTERN "Key functions" table listed a
 // `createRenderConfigContext` that no longer exists, which is the one shape the
 // exemption is genuinely bad at — a table of CURRENT API, where the idiom that
 // justifies the exemption cannot apply.
@@ -559,10 +559,6 @@ const DOC_THIRD_PARTY = new Set([
   // ARCHITECTURAL_LIMITS.md §"A canvas past the backing-store caps draws at reduced resolution": the DOMException the browser throws, quoted because the guard
   // exists to keep it from being thrown. The name is the browser's.
   'InvalidStateError',
-  // mechanisms/green-checks-that-cannot-fail.md: the MUI global
-  // class an embedder would find in their bundle. The entry is about what
-  // reaches an embedder's page, so the emitted class name is the evidence.
-  'MuiLinearProgress',
 ])
 
 // Build output, which must not contribute symbols. `esm/` holds a `.d.ts` per
@@ -707,7 +703,7 @@ function headingTexts(absPath: string) {
 // actually written from: the repo, the citing file's own directory, and
 // agent-docs. Only the first was tried, which meant a citation resolved or not
 // by where its author was standing — `../reference/CROSS_BACKEND_GATE.md` from
-// a `todo/` entry and `reference/BP_PRECISION.md` from a sibling reference doc
+// a `todo/` entry and `reference/GPU_SHADERS.md` from a sibling reference doc
 // are both ordinary cross-links there, and neither is a repo path.
 //
 // A bare `CLAUDE.md` is the nearest one at or above the citing file (that is

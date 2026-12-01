@@ -2280,7 +2280,7 @@ export function stateModelFactory(pluginManager: PluginManager) {
          * operands here are large and their difference is bounded by the
          * overhang (a block or two), so what reaches CSS is small and exact.
          * This applies the GPU side's rule one layer up; see
-         * `agent-docs/reference/BP_PRECISION.md`.
+         * `agent-docs/reference/GPU_SHADERS.md`.
          *
          * Published so a host drawing its own chrome can reuse this coordinate
          * arithmetic; copies written out at each call site disagree about

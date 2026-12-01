@@ -1,6 +1,6 @@
 ---
 name: tables
-description: "What contract does @jbrowse/tables keep with a host that draws a display itself (R through V8 in ggjbrowse)? The columnar rules, the static hosts, the bare-host bundle, the engine's caches, and the downstream canary."
+description: What contract do @jbrowse/tables and the R script export keep with ggjbrowse? The columnar rules, the static hosts, the bare-host bundle, the exported script, and the downstream canary.
 audience: internal
 kind: spec
 ---
@@ -55,18 +55,6 @@ no compiler between them.
   and `originalRefName`. `readAs` says what was read. A mate's or SA tag's
   contig keeps the file's spelling, so it can read as interchromosomal.
 
-Where a table differs from the view on purpose:
-
-- `frequency` is a mismatch's count over depth, and `fade` the display's byte,
-  which `alignmentMarkAlpha` finishes at the host's px per bp.
-- Reads and arcs are keyed apart. Merging was reverted: an arcs-only plot lost
-  its key.
-- A lane pair the file lacks fails the whole multi-way call.
-- Every row is laid out (row caps are the view's), a categorical color deals
-  afresh per call, and `auto` synteny fade has no latch.
-- Comparative feet reach past the window for the host to clip, while `dotplot`
-  trims a block at its frame. A connector's dip can run over later sections.
-
 ## The static hosts
 
 A table runs the display's own views functions on a minimal MST model with no
@@ -96,6 +84,30 @@ session, view or autoruns (`wiggleStaticHost.ts`, `featureStaticHost.ts`,
 - Measured bytes held per uncompressed byte, behind `cache.ts`' weights: BAI and
   CRAI 3.6x to 4.3x, TBI 1.0x to 3.9x, CSI 1.2x, VCF 9.4x, GFF3 2.0x. A working
   set wider than `limit` misses on every chunk of the next pass.
+
+## The R script export
+
+The linear view's **Export image...** set to **R** writes a script of one ggjbrowse
+reader per track plus one `jbrowse_stack()` call (`rExport/rScript.ts`).
+
+- **ggjbrowse is the product; the export is a doorway.** No in-browser R, and no
+  Python or Vega-Lite output. The script holds no layers, scales or patchwork: an
+  earlier exporter spelled every panel out and drifted from `autoplot()`.
+- **The engine reads the config as written** (`getSnapshot`, defaults left out), so
+  a setting the browser gains needs no exporter change. What ggjbrowse draws
+  otherwise, and a `blob:` file R cannot reach, land in the script header.
+- A display's default can differ in ggjbrowse, so a feature track exports its
+  resolved `heightMode` and `height`. A variant track drawing no genotype rows
+  reads through `jbrowse_features` (`recordsAsFeatureDisplay`).
+- `width` is the view's pixels and the figure's size is its bands': a 2,500 px
+  view saved 10 inches wide drew labels at 3 pt.
+- `GGJBROWSE_VERSION` is a floor, since an exact pin stops every exported script
+  the day ggjbrowse releases. Bump it to a release whose engine fixes reach a
+  figure.
+- Mark displays are not exported; they come back through one generic
+  `geom_jbrowse_marks()` over `CoreGetEncodedLayers`, not a hand translator.
+- `rScriptRun.ci.test.ts` runs each script and skips without R, except under
+  `REQUIRE_R=1`. Drive the real app too: `blob:` files and aliases differ there.
 
 ## Who notices a break
 

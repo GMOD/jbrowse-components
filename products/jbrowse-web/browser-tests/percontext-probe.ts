@@ -11,7 +11,7 @@
 // (3) is defensible: a worker OOMs on its own heap, so per-worker is the scope
 // that matters. (1) and (2) bound machine-wide resources -- threads and the
 // network -- from inside a context that cannot see the others, and both were
-// measured multiplying. See reference/BAM_STACK_INTEGRATION.md.
+// measured multiplying.
 //
 // The fixture is N alignments tracks with DISTINCT adapter configs (N names for
 // one file), because rpcSessionId is adapterConfigCacheKey(adapter): identical

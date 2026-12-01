@@ -10,7 +10,7 @@ summary: "A display's band stack is data, `Band {active, height}` bound by `boun
 Accepted (2026-08-29). Closes the last open level of the retired `defineDisplay`
 plan ([ADR-091](adr-091-a-displays-settings-are-a-declaration.md) holds that
 history). The contract is `packages/core/src/util/bandLayout.ts`;
-[mechanisms/feature-band-consumers](../mechanisms/feature-band-consumers.md)
+[DISPLAY_PIPELINE.md](../reference/DISPLAY_PIPELINE.md#a-band-consumes-the-pipeline)
 stays the operating doc for band consumers and their seven rules.
 
 ## Context

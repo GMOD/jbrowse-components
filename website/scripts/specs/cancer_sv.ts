@@ -880,8 +880,7 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
           pileup: SPLIT_READS,
           readConnections: {
             // The donor tick for the remaining reads keeps its width:
-            // `arcStrokeScale` caps at ~44 reads. DEMO_DATASETS.md has the
-            // per-window counts.
+            // `arcStrokeScale` caps at ~44 reads.
             show: true,
             // At 35 the two arcs read as one mark.
             height: 90,

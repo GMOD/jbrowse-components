@@ -73,7 +73,7 @@ re-acquires, that acquisition evicts another, and the cascade wedges the main
 thread. WebGPU removes the per-canvas cost entirely, because
 `packages/render-core/src/gpuDevice.ts` holds one `GPUDevice` for the whole page
 that every canvas configures against, so an added track costs a swap chain.
-[GPU_PORTABILITY.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/GPU_PORTABILITY.md)
+[ARCHITECTURAL_LIMITS.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/ARCHITECTURAL_LIMITS.md)
 owns the measurement and the fixes it eliminated.
 
 Three smaller differences also reach the code. WGSL reads instance data from a

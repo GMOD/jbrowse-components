@@ -15,4 +15,4 @@ the value, not a blank row.
 console no report captures; `MAX_TEXTURE_SIZE` is already queried in `webgl2Hal`.
 Over-limit errors carry their own number (`GpuHalBase`), so this serves every
 other failure from hardware nobody here owns
-([GPU_PORTABILITY](../../reference/GPU_PORTABILITY.md)).
+([ARCHITECTURAL_LIMITS](../../reference/ARCHITECTURAL_LIMITS.md)).

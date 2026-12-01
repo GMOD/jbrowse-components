@@ -76,7 +76,7 @@ render state rather than a new mechanism.
   300 instances at a million features and the raw layer's encode is the
   cost it was, so the worker is not told the zoom and the fetch is keyed on
   nothing that moves per frame.
-- **Measured** (`reference/MARK_ENCODING.md` §"The transform stage"): bin
+- **Measured**: bin
   and count per 10 kb is 3.3x the bare encode per input feature and hands
   the GPU 300 instances in place of a million; coverage is 5.6x with 1.6
   output runs per input.

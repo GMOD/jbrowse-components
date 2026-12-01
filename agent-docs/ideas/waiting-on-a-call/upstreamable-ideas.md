@@ -14,11 +14,10 @@ ideas die in the repo, which is cheaper to fix.
   absolute-uint32 worker output, the backend ladder.
 - **General programming**: the idea travels alone (a React Compiler issue, a MobX
   discussion). Worth writing:
-  [mobx-state-patterns](../../mechanisms/mobx-state-patterns.md) and
-  [green-checks-that-cannot-fail](../../mechanisms/green-checks-that-cannot-fail.md).
+  an autorun split into a plan and an installer (`planRegionFetch`), and the green
+  checks that could not fail ([VERIFYING_CLAIMS](../../reference/VERIFYING_CLAIMS.md)).
 
 A package makes an idea citable and runnable, a writeup findable; neither works
 alone. **The test for an extraction proposal
 ([lightweight-toolkit](lightweight-toolkit.md)): name the transferable idea and
-the audience.** One that cannot is tidying. An idea that passed lives in
-[mechanisms/](../../mechanisms/README.md); this file says what is still to write.
+the audience.** One that cannot is tidying. This file says what is still to write.

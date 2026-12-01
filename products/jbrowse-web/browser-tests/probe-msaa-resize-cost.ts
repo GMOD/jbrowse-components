@@ -30,8 +30,8 @@
 // The last row is short of 4x because the clamp truncates it, which is the
 // finding this trip actually turned up. `MAX_CANVAS_DIM_PX` (8192) holds the
 // backing store below `maxTextureDimension2D` (8192 on this device), so
-// `recreateMsaaTexture`'s legible "too large for this GPU" refusal — which
-// GPU_PORTABILITY.md promised was the failure mode up here — never fires. What
+// `recreateMsaaTexture`'s legible "too large for this GPU" refusal — the
+// failure mode expected up here — never fires. What
 // happens instead is the clamp regime: past ~4096 CSS px of track height at
 // dpr 2 the whole track paints **blank**, with no banner, no console error and
 // no `display.error`, and comes back when the track is shrunk. `--ceiling`

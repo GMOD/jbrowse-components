@@ -1,9 +1,5 @@
 # Configuration
 
-`agent-docs/reference/CONFIG_PATTERN.md` covers reading a slot off the node
-rather than a snapshot, forwarding a callback slot raw, and reference
-resolution.
-
 - **Read a setting with `getConf`/`readConfObject`**; a typed prop is the stored
   value, before `jexl:` evaluation and the default. Read a track's assemblies
   with `getTrackAssemblyNames`: `ReferenceSequenceTrack` has no `assemblyNames`
@@ -26,3 +22,16 @@ resolution.
   object literal; `SnapshotIn` of a config schema checks nothing.
 - An arg-less read of a `jexl:` slot still evaluates, against all-`undefined`
   names; a skip on empty `args` was measured and backed out.
+- **Read off the live node, never a snapshot.** A snapshot omits every slot at
+  its default; snapshots are for re-creating and diffing.
+- **Forward a callback slot raw** (`self.conf.rows.field`), so the worker binds
+  the feature: `readConfObject` evaluates it with no feature (ADR-066).
+- **A subclass adding config slots redeclares
+  `configuration: ConfigurationReference(configSchema)`**, or `getConf` types
+  against the base schema.
+- **A slot kit spread into other schemas stays an object**; a function spreads
+  as `{}` with no error. A whole-schema factory changes the generated docs,
+  which read a literal `ConfigurationSchema(`. Redeclare only `{ defaultValue }`
+  to change a shared slot on one display.
+- A slot whose type changed needs converting, not just lifting. A value that
+  swings with zoom is `zoomFetchArgs()`, never `rpcProps()`.

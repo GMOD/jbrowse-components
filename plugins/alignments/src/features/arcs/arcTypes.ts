@@ -86,7 +86,7 @@ export interface ComputedArc {
   // its breakpoint to the base and a pair's endpoints are its own. An
   // interchromosomal arc counts its windowed cluster
   // (`clusteredInterchromSupport`), since mate pairs scatter over a fragment
-  // length rather than stacking on a base (DEEP_COVERAGE.md); that is also the
+  // length rather than stacking on a base; that is also the
   // number `minInterchromReads` filters on, so drawn and filtered agree. A tick
   // is windowed too, but sums every cluster reaching it (`pushLine`).
   support: number

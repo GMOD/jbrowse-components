@@ -1,6 +1,5 @@
 // Generates the index of each agent-docs directory that is a flat pile of docs
-// — `reference/`, `ideas/`, `mechanisms/` and `handoffs/` — from the docs' own
-// frontmatter, so
+// — `reference/`, `ideas/` and `handoffs/` — from the docs' own frontmatter, so
 // a directory can be scanned in one read instead of fifty. The list is INDEXES
 // below; add a directory there and give it a README with the marker pair.
 //
@@ -107,19 +106,6 @@ const INDEXES = [
     groups: PARKED_GROUPS,
   },
   {
-    // The distilled technique statements. Newest of the four directories and
-    // the only one whose filenames are checked against the frontmatter slug:
-    // `reference/` spells a doc two ways (SCREAMING_SNAKE file, kebab `name:`)
-    // and every citation has to know which context it is in. Here they are one
-    // string.
-    dir: 'mechanisms',
-    marker: 'MECHANISMS_INDEX',
-    // Not "Read when": a mechanism is looked up by the idea it carries, by
-    // someone who may not know which subsystem demonstrates it.
-    heading: 'The idea it carries',
-    slugFilenames: true,
-  },
-  {
     // `handoffs/` was the one directory here you had to `ls`, which is the
     // state agent-docs/CLAUDE.md tells everyone else not to be in. It is also
     // the directory that most needs the discipline: a handoff's subject is
@@ -162,16 +148,11 @@ function filesUnder(docsDir: string, subfolders: boolean) {
   ]
 }
 
-function collectDocs(
-  dir: string,
-  slugFilenames = false,
-  subfolders = false,
-): Doc[] {
+function collectDocs(dir: string, subfolders = false): Doc[] {
   const docsDir = join(repoRoot, 'agent-docs', dir)
   const docs: Doc[] = []
   const unindexable: string[] = []
   for (const file of filesUnder(docsDir, subfolders)) {
-    const base = file.includes('/') ? file.slice(file.indexOf('/') + 1) : file
     const folder = file.includes('/')
       ? file.slice(0, file.indexOf('/'))
       : undefined
@@ -187,10 +168,6 @@ function collectDocs(
     const description = fm.description?.trim().replaceAll(/\s+/g, ' ')
     if (!name || !description) {
       unindexable.push(`${file} (needs ${!name ? 'name' : 'description'})`)
-    } else if (slugFilenames && base !== `${name}.md`) {
-      unindexable.push(
-        `${file} (\`name: ${name}\` wants the filename ${name}.md)`,
-      )
     } else if (description.split(' ').length > MAX_DESCRIPTION_WORDS) {
       unindexable.push(
         `${file} (description is ${description.split(' ').length} words, over ${MAX_DESCRIPTION_WORDS}: keep the row to what a reader picks the doc by and move the rest into its first paragraph)`,
@@ -226,30 +203,28 @@ const tableFor = (docs: Doc[], heading: string) =>
   )
 
 export function writeDocIndexes() {
-  return INDEXES.flatMap(
-    ({ dir, marker, heading, slugFilenames, groups, subfolders }) => {
-      const docs = collectDocs(dir, slugFilenames, subfolders)
-      const filled = groups?.filter(g => docs.some(g.match))
-      const ungrouped = groups
-        ? docs.filter(d => !groups.some(g => g.match(d)))
-        : []
-      if (ungrouped.length) {
-        throw new Error(
-          `agent-docs/${dir}/: ${ungrouped.map(d => d.file).join(', ')} match no group of the index, so they would be invisible on it. Each needs what the groups split on — the \`kind:\` frontmatter in reference/, one of the subfolders in ideas/ — named in website/scripts/generate-doc-indexes.ts`,
-        )
-      }
-      return rewriteMarkerBlock(
-        marker,
-        (filled
-          ? filled.flatMap((group, i) => [
-              ...(i ? [''] : []),
-              `## ${group.title}`,
-              '',
-              ...tableFor(docs.filter(group.match), heading),
-            ])
-          : tableFor(docs, heading)
-        ).join('\n'),
+  return INDEXES.flatMap(({ dir, marker, heading, groups, subfolders }) => {
+    const docs = collectDocs(dir, subfolders)
+    const filled = groups?.filter(g => docs.some(g.match))
+    const ungrouped = groups
+      ? docs.filter(d => !groups.some(g => g.match(d)))
+      : []
+    if (ungrouped.length) {
+      throw new Error(
+        `agent-docs/${dir}/: ${ungrouped.map(d => d.file).join(', ')} match no group of the index, so they would be invisible on it. Each needs what the groups split on — the \`kind:\` frontmatter in reference/, one of the subfolders in ideas/ — named in website/scripts/generate-doc-indexes.ts`,
       )
-    },
-  )
+    }
+    return rewriteMarkerBlock(
+      marker,
+      (filled
+        ? filled.flatMap((group, i) => [
+            ...(i ? [''] : []),
+            `## ${group.title}`,
+            '',
+            ...tableFor(docs.filter(group.match), heading),
+          ])
+        : tableFor(docs, heading)
+      ).join('\n'),
+    )
+  })
 }

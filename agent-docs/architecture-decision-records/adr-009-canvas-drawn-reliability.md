@@ -78,7 +78,7 @@ reads `canvasDrawn`. (It read it through an `isReady` getter — `canvasDrawn &&
 one term of `computeLoadingTerm`, and that getter was deleted in 2026-08 once it
 turned out to have no other reader. The scope below is unchanged.) It does
 **not** extend to the two views that hang one canvas above several displays —
-dotplot and the synteny level (SHARED_CANVAS_VIEWS.md, "The empty frame is
+dotplot and the synteny level (DISPLAY_PIPELINE.md, "The empty frame is
 load-bearing"). There, nothing but the container ever repaints the canvas, so a
 render that returns early rather than painting is how a hidden track's pixels
 survive. That is the half to keep: the repaint is unconditional either way.

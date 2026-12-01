@@ -19,7 +19,7 @@ one holding it: over the 1000 Genomes RHD locus it drew one bar for a 6.23 Mbp
 deletion and none for the calls inside. A real layout costs height, which comes
 out of the genotype rows. The feature pipeline was already pure, so a band needs
 plugin-features's build, pack, fit, paint and pick over plain data
-([feature-band-consumers.md](../mechanisms/feature-band-consumers.md)).
+([DISPLAY_PIPELINE.md](../reference/DISPLAY_PIPELINE.md#a-band-consumes-the-pipeline)).
 
 ## Decision
 

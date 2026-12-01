@@ -16,8 +16,7 @@ cache mid-gesture, and the profile blames the encoder rather than the key that l
 No `gpuProps()` reads live `bpPerPx`, `offsetPx`, `visibleRegions`, `dynamicBlocks` or
 hover. The one deliberate exception is `LinearMafDisplay`'s `binBp`
 (`encodeBinBp`: `subPixelBinBp` off the **throttled** `coarseBpPerPx`, quantized to a
-power of two). The alignments worker's `perBaseBinBp` rides the RPC call site instead
-([PER_BASE_SUBPIXEL_BIN.md](PER_BASE_SUBPIXEL_BIN.md)).
+power of two). The alignments worker's `perBaseBinBp` rides the RPC call site instead.
 
 ## Structural args stay out of `rpcProps()`
 
@@ -26,10 +25,6 @@ power of two). The alignments worker's `perBaseBinBp` rides the RPC call site in
 adapter never reads still forks the cache: the decorating display gets its own adapter
 instance and file parse, and nothing raises an error. Pass a worker-side value that is
 not the adapter's as a sibling RPC arg.
-
-**A fetch key needs a reader.** When a setting splits in two, grep the adapter
-and its options type for each half: one no adapter reads still refetches on
-every menu click.
 
 ## The cache key is the return value, not the reads
 
@@ -122,10 +117,6 @@ the autorun over it: the abort rotation, the leading edge, the unconditional
 `reloadCounter` read, the durable cancel gate, and the contract checks
 (`packages/display-kit/CLAUDE.md`).
 
-`FetchPhases` is the `prepare`/`run`/`commit` contract for the global and
-comparative families; per-region is deliberately not this shape
-(`RegionFetchContext`).
-
 Every installer's first run is a microtask, not the install call: a model is built and
 configured in the same synchronous block, and a fetch issued between the two runs against
 un-configured state and is reissued. Nothing downstream of a fetch may be correct only
@@ -144,10 +135,5 @@ autorun body, so whatever it read to decline stays in the dependency set. The sk
 `gate` already declines while `view.initialized` is false. A `prepare` must not move a
 trigger read of its own under a bail-out.
 
-The general rule: **a gated trigger read is safe only if the gate is itself an
-observable that flips on the transition you want to wake up on.** `if (self.isMinimized)
-return` above the tracked deps is fine; a pure signal like `reloadCounter`, which no gate
-consults, is the dangerous case. A `fetchNeeded` override that returns early without
-fetching must supply its own wake path: a fetch bumps `fetchGeneration`, and a skipped
-fetch breaks that chain. `installGlobalFetchAutorun.test.ts` and `installPerRegionFetchAutoruns.test.ts` assert
-`reloadCounter`, `fetchCanceled` and `alive` stay visible in the declining states.
+A `fetchNeeded` override that returns early without fetching must supply its own wake
+path: a fetch bumps `fetchGeneration`, and a skipped fetch breaks that chain.
