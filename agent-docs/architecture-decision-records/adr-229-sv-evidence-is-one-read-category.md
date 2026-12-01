@@ -24,6 +24,8 @@ SV recipe equalled `split:only`.
   insertion of 50 bp or more, or is paired, primary and fails
   `isConcordantPairRead` (no 0x2, a mate unmapped or on another chromosome, or a
   pair not facing FR).
+- A supplementary whose source dropped its SA tag names no junction, so it is no
+  split evidence.
 - **Both ends must be placed.** MAPQ 0 carries no evidence; a split read counts
   when two read-adjacent placed pieces join (`makesJunction`), a discordant one
   when its mate is placed, where the file writes MQ. 255 counts as placed. The

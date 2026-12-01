@@ -55,10 +55,6 @@ const ABSENCE_DOCS = new Set(['PLUGIN_ABI_STABILITY.md', 'R_EXPORT.md'])
 // asserts the sentence around it is still true.
 const ABSENT_ON_PURPOSE = new Map([
   [
-    'subDisplay',
-    'FEATURE_BAND_CONSUMERS dates the removal of the last shell-composition residue',
-  ],
-  [
     'BAR_OVERDRAW_PX',
     'CROSS_BACKEND_GATE names the GWAS bar pad whose removal it measures, as the worked example of what the gate cannot see',
   ],
@@ -90,14 +86,6 @@ const ABSENT_ON_PURPOSE = new Map([
   [
     'viewTrackConfigs',
     'CONFIG_PATTERN names it under ADR-084, which deleted it',
-  ],
-  [
-    'clickedInstanceIdx',
-    'ui-state-holds-keys-not-indices names the index LinearSyntenyDisplay stored before clickedFeatureUniqueId replaced it',
-  ],
-  [
-    'HIT_GATES',
-    "draw-pass-registries names the pileup's retired hit-gate record, replaced by defineMark's structural draw/hit parity",
   ],
   [
     'ConfigSlotDefaults',

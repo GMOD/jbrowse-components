@@ -21,8 +21,8 @@ import type { Feature } from '@jbrowse/core/util'
 // ordinary is the bug, and it is silent.
 // A supplementary names its other piece (SAM requires the SA tag on one), so
 // it is split evidence. One whose source dropped the tag is the one
-// divergence: it names no junction, so the filter calls it ordinary (ADR-229's
-// 2026-11-04 amendment), while the arcs still treat every supplementary as no
+// divergence: it names no junction, so the filter calls it ordinary (ADR-229),
+// while the arcs still treat every supplementary as no
 // concordant pair; only a malformed file reaches it.
 function feature(
   id: string,

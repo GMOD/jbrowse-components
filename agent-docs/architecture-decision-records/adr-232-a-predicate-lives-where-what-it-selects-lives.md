@@ -48,10 +48,11 @@ value menu actions keep in step is "just duplicated in config"; he wants a
   of sub-schemas), read by `plotKeysOf`. A plot word names something drawn from
   the track's source. "Edit plot..." links each key to its row in the config
   reference, so a slot's description is its one explanation.
-- **A schema with a `shorthand` declares `writes: 'whole' | 'members'`**;
-  `ConfigurationSchema` throws when one is missing. A channel whose members are
-  alternatives (every color object, `facet`, `rows`, `sort`) writes whole; a
-  schema with no shorthand merges by member. `applyPlot` follows the mode, and
+- **A schema with a `shorthand` declares `writes`**: `'whole'`, `'members'` or
+  ADR-257's keyed form; `ConfigurationSchema` throws when one is missing. A
+  channel whose members are alternatives (every color object, `sort`) writes
+  whole; `rows` and `facet` are keyed; a schema with no shorthand merges by
+  member. `applyPlot` follows the mode, and
   the "Edit plot..." text is the whole plot (`{ whole: true }`), so a line
   deleted from it resets.
 - The worker extracts junctions and fetches motifs under

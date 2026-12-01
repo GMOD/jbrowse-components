@@ -58,7 +58,7 @@
 // Beside the timing, `wedge1` and `wedge8` are each read back and compared
 // against `warp` over the ring, as the fraction of ring pixels whose color
 // differs and the mean absolute difference on those — which is the arc
-// exactness question (b) in ADR-119, measured rather than argued.
+// exactness ADR-119 decided on, measured rather than argued.
 
 import { readFileSync } from 'node:fs'
 import { createRequire, stripTypeScriptTypes } from 'node:module'

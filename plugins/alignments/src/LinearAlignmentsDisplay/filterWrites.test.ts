@@ -21,8 +21,8 @@ const filterOf = (display: ReturnType<typeof createDisplay>) =>
 
 // A draft or a bag writes a filter list whole, as Vega-Lite's is, so an
 // agent's clone-edit-apply of `plot` removes the entry it deleted, and `[]`
-// clears. Merging by field kept every field left out (ADR-240's 2026-11-04
-// amendment, reverted); a menu row writing one field uses `setFilterFields`.
+// clears. Merging by field kept every field left out; a menu row writing one
+// field uses `setFilterFields`.
 test('an edited plot drops the filter entry deleted from it', () => {
   const display = createDisplay()
   const plot = structuredClone(display.plot)

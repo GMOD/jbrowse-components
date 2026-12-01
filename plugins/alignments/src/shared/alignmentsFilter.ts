@@ -102,7 +102,7 @@ export const ALIGNMENTS_FILTER_DEFAULTS: readonly FieldPredicate[] = [
 ]
 
 /**
- * A written list over the defaults, by field (ADR-240 amendment 1): an entry
+ * A written list over the defaults, by field (ADR-240): an entry
  * replaces the defaults on its own field, every entry written on one field
  * applies, and an entry naming a field with no test only removes that field's
  * defaults.

@@ -42,6 +42,9 @@ an odd CSS px lands half a device px off, so its cells blur and the overlays
 over it smear: SVG lines across three device rows, HTML boxes as one full row
 and a half.
 
+- **A screen shows none of it.** With `--force-device-scale-factor`, canvas and
+  overlay stay crisp at dpr 1 to 2 and at every page offset
+  `probe-overlay-device-origin.ts --nudge` tried at 1.25 and 1.5.
 - **Element screenshots smear too.** Puppeteer rounds the clip to whole CSS
   px, and Firefox re-renders it a fraction of a device px off. Cut the
   element's device px from a viewport screenshot (`probe-variant-device-grid.ts`'s

@@ -32,8 +32,8 @@ one scale per aesthetic, owned by the plot.
   the display rejects.
 - The mark display scans its `y` lanes over the visible window, as the wiggle
   family does, so a pan can move its axis.
-- **A partial write merges**; a `shorthand` is what says
-  a sub-schema writes whole.
+- **A partial write merges** unless the schema declares `writes: 'whole'`
+  (ADR-232).
 - **The scale owns its guides**: `rules`, `title`, `grid`, on every display,
   drawn per axis. A host-level list ruled two scales with the same lines, and a
   faceted track drew none. Rules widen the domain. A rule naming no color draws

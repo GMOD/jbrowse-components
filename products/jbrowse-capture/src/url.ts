@@ -13,7 +13,8 @@ import type { HostedComparative } from './hostedComparative.ts'
 export type SpecTrack = string | ({ trackId: string } & Record<string, unknown>)
 
 // the release this package shipped with; `latest/` trails a major behind
-// during a beta
+// during a beta. A spec key renamed on main fails here until both ship, so test
+// capture against a build of main with --instance
 export const PUBLIC_INSTANCE = `https://jbrowse.org/code/jb2/v${version}/`
 
 /**

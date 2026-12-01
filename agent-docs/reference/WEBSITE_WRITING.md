@@ -201,6 +201,8 @@ no em-dashes.
 - A `sidebar_label` leads with the word its kin lead with:
   `Synteny (MCScan anchors)`.
 - **A See also entry is a bare link** with no qualifier.
+- Describe setup by its steps, and cut a convenience pitch such as "nothing to
+  install".
 - **Link a genomes.jbrowse.org page where the page loads data from it**, saying
   what it loads. A page building its assembly from FASTA links none until it
   loads the hub; a staging.genomes.jbrowse.org link stands until v5 ships, and

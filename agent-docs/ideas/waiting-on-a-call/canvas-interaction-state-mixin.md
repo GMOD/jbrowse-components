@@ -10,8 +10,7 @@ ones they remember (`MultiWaySyntenyDisplay` shipped with `clickedFeatureId`
 pinned to 0). One mixin would own:
 
 - hovered and clicked target volatiles on the
-  [keys-not-indices](../../mechanisms/ui-state-holds-keys-not-indices.md)
-  lifecycle, and the resolved id getters the render state reads;
+  keys-not-indices lifecycle (`packages/display-kit/CLAUDE.md`), and the resolved id getters the render state reads;
 - the `selectHovered` shape, hit-testing at the click's own point: hover is
   coalesced to a frame, so a tap or scripted click that reads it selects nothing.
 

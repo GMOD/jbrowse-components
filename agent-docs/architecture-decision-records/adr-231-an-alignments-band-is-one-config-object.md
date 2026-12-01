@@ -44,7 +44,7 @@ words.
 | --- | --- |
 | Flat band-prefixed slots | The prefix was a band object spelt as four keys |
 | `readConnections.filter.ordinaryPairs` | The default depends on the mark |
-| A shorthand on a band object | A settings bag replaces a shorthand object whole, so a share link would reset the height |
+| A shorthand on a band object | A settings bag replaces a shorthand object whole unless it writes by member, so a share link would reset the height |
 | One opacity object for the two fades | Each fades by one variable |
 | `pileup.rowHeight` for the read height | `rowHeight` is the row pitch |
 | `sashimi.showLabels` for `showCounts` | The word would take two types |
