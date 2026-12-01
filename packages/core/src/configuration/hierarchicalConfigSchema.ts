@@ -8,6 +8,9 @@ import { ConfigurationSchema } from './configurationSchema.ts'
  * `configuration.hierarchical`.
  */
 export function HierarchicalConfigSchemaFactory() {
+  // Grammar names for this key were declined: jb2hubs writes `hierarchical` into
+  // its hosted configs, so a rename means a lift kept for good. A starting filter
+  // would be `table.filter`, with a chip per predicate (ADR-271).
   return ConfigurationSchema('hierarchical', {
     sort: ConfigurationSchema('hierarchicalSort', {
       /**
