@@ -128,7 +128,7 @@ Options:
                           past the threshold; commits nothing
       --firefox           Render with the Firefox backend instead of Chrome
       --headed            Run a visible browser (defaults --concurrency to 1)
-      --concurrency <n>   Browsers to run at once (default: 4; 1 if --headed or
+      --concurrency <n>   Browsers to run at once (default: 2; 1 if --headed or
                           --check, where parallelism reads as spec flakiness)
       --diff-threshold <f>  Pixel-diff fraction below which a re-render keeps
                           the committed PNG (default: ${DEFAULT_DIFF_THRESHOLD})

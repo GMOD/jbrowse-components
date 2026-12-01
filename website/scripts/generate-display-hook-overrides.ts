@@ -118,7 +118,7 @@ const HOOKS: Hook[] = [
     name: 'awaitingPrerequisite',
     owner: 'packages/display-kit/src/FetchMixin.ts',
     ifNotOverridden:
-      'every decline is judged on the spot by the dev-only retry check, which is right for a display whose fetch answers off its own state — a two-stage one (HiC waits on `CoreGetInfo`, variants on `sourcesBase`) is reported as a dead Retry it does not have, since the run that will fetch is the one after the prerequisite lands. Overriding it DEFERS that verdict, never waives it, so the override has to be strictly narrower than the gate it explains',
+      'every decline is judged on the spot by the retry check, which is right for a display whose fetch answers off its own state — a two-stage one (HiC waits on `CoreGetInfo`, variants on `sourcesBase`) is reported as a dead Retry it does not have, since the run that will fetch is the one after the prerequisite lands. Overriding it DEFERS that verdict, never waives it, so the override has to be strictly narrower than the gate it explains',
   },
   {
     name: 'awaitingDependentData',

@@ -107,11 +107,10 @@ The link is a plain
 `?config=<hub config URL>&assembly=<name>&loc=<where>&tracks=<ids>` against any
 JBrowse Web instance.
 
-Two behaviours to know, because both mislead:
+Two behaviours to know:
 
-- **`&loc=` accepts a gene name** (via the text index). The `loc` field inside a
-  **session spec** does not — it is parsed as a locstring and throws on a name.
-  Symbol -> URL parameters; coordinates -> either.
+- **`loc` accepts a gene name** (via the text index), in `&loc=` and in a
+  session spec's view alike.
 - **`&tracks=` adds to the hub's own default session**, it does not replace it,
   so the view opens with your tracks plus whatever the config already showed.
 
