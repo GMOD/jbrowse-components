@@ -141,10 +141,22 @@ stale local build and reports what it cannot rebuild. What it does not catch:
 
 ## Protein figures
 
-Heroes are TP53 Y220C and HBB E6V; the linear view stays critical and the app
-chrome stays in frame. A painted fold is keyed "effect of changing each residue",
-not just by its source. Machine-local builders are in
+Heroes are TP53 Y220C and HBB E6V. Machine-local builders are in
 `~/src/protein-figure-builders/`.
+
+- A figure shows what the variant does, not agreement between two per-residue maps
+  ("just says 'crispr matches prediction'", Colin 2026-10-21); the
+  scan-vs-AlphaMissense pair and KRAS G12C are gallery.
+- A painted fold reads as damage spreading from the variant, on the wild-type
+  fold; the mutant never appears. Its key says "effect of changing each residue",
+  not just its source.
+- The linear view stays critical, the app chrome stays in frame, and the WILD TYPE
+  / MUTANT pills stay ("turbo clear"). One hue links codon, chip and residue.
+- `hbb_e6v_msa` is in no doc (the PI picks) and `hbb_e6v_pocket` is grant-only:
+  neither is an orphan.
+- Cut from CCR5: maraviroc, allele frequency, ClinVar. Cut from MET: an
+  empty-pocket panel. `build_metex14.sh` uses HISAT2, since minimap2 2.27's
+  `splice:sr` lost most spliced reads.
 
 - A display setting or dragged height lands on the track's shared display config,
   so a track open in two views draws one height and one sort in both.

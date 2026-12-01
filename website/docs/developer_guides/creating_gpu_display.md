@@ -177,12 +177,10 @@ bare name (`import hpmath;`), not file path. The shared helpers are in
 
 `packages/render-core/src/shaders/` also holds the shared _shapes_ (`capsule`,
 `rowRect`, `pointGlyph`, `diagonalGrid`). Each holds a mark's geometry together
-with its antialias contract.
-[The shader shape library](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/GPU_SHADERS.md)
-lists what each shape draws, who imports it, and which parts are deliberately
-not shared. The example declares its uniforms inline. If several passes share a
-struct, put it in a sibling module (`scoreUniforms.slang`, starting
-`module scoreUniforms;` with a `public struct`).
+with its antialias contract. The example declares its uniforms inline. If
+several passes share a struct, put it in a sibling module
+(`scoreUniforms.slang`, starting `module scoreUniforms;` with a
+`public struct`).
 
 The shader defines the geometry **once**: how tall a box is, and how narrow one
 may paint. `//! js-export` lifts a function into a TypeScript twin, and

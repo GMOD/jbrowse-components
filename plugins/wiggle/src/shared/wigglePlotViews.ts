@@ -92,7 +92,7 @@ export function wiggleRowHeightViews(self: WiggleRowHeightHost) {
      * Resolved per-row height. This display is always fit-to-display-height —
      * its rows declare no `step`, so there is no pinned height to
      * resolve — but it uses the same name every row display exposes its
-     * resolved height under (see agent-docs/reference/ROW_HEIGHT_AND_FIT),
+     * resolved height under,
      * which is also what tree-sidebar's `TreeDrawingModel` reads.
      */
     get effectiveRowHeight() {

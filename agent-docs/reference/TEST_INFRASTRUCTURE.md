@@ -96,6 +96,11 @@ run changed, or a directory it listed gained or lost a file
   paths first. "Ran all test suites in N projects" is the tell. A `schemaTests`
   suite needs no project flag.
 
+- **A microtask-only loop hangs jest past its own `testTimeout`**, whose timer
+  never gets a turn: a MobX reaction that renavigates the view, or a mocked
+  `ReadableStream` whose `pull` enqueues synchronously. Give a mocked `pull` a
+  macrotask (`await new Promise(r => setImmediate(r))`).
+
 ### A display harness is `createDisplayTestEnvironment`
 
 One builder in `@jbrowse/display-test-utils`; a plugin's `testEnv.ts` names its
@@ -151,6 +156,11 @@ DOM at `opacity:0`, so a `textContent` check is always true.
   text, counts, picking a track by name, asserting what is *not* shown.
 - **`fireEvent.click`, not `userEvent.click`**, except at a focus guard
   (`GridBookmarkWidget`'s hotkeys) and MUI Autocomplete.
+
+- **Don't enable jest-image-snapshot's obsolete reporter**
+  (`JEST_IMAGE_SNAPSHOT_TRACK_OBSOLETE` with the reporter): it deletes every
+  `-snap.png` in a touched directory that the run did not write, filtered runs
+  included.
 
 ## Tests that pass while testing nothing
 

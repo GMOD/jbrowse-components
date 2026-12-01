@@ -46,8 +46,7 @@ and keeps [ADR-257](adr-257-the-row-axis-owns-its-settings.md)'s split of slots.
 ## Consequences
 
 - Pans resize a grown track, by opt-in.
-- `configSchema.ts` ("Multi-row displays get no
-  `grow`") change. No menu item re-enters grow over rows.
+- `configSchema.ts` changes. No menu item re-enters grow over rows.
 - The band's labels export as a raster `<image>`; separate.
 
 ## Alternatives

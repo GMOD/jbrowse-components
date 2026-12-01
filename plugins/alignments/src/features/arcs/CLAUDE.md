@@ -45,4 +45,7 @@ arcs mark's name in the UI and "Aggregate arcs" the junctions band's.
   however deep: median ± 3 MAD of insert size paints about 1% of any sample, so
   `widenBandToEventScale` floors the band. Declined: windowed support on
   same-chromosome pairs, a density filter harshest where coverage is deepest; a
-  share per interbase type, since an insertion's clips spell the insertion.
+  share per interbase type, since an insertion's clips spell the insertion;
+  skipping piles of only 1-2 bp clips (2009 to 1618 triangles on one RNA-seq
+  set, none on DNA); a short clip counting only beside an insertion (lost the
+  UHR IGL V-J joins at chr22:22,906,588).

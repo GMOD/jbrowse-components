@@ -18,8 +18,7 @@ stays the operating doc for band consumers and their seven rules.
 Every large display is a vertical stack of bands — alignments is coverage +
 arcs + sashimi + pileup, MAF is coverage + conservation + rows, multi-sample
 variants is a variant lane + connector zone + genotype rows — and each band's
-reserve, paint and pick were kept in agreement by prose. The measured cost, per
-`feature-band-consumers`: a band consumer is ~400 lines of glue and has
+reserve, paint and pick were kept in agreement by prose. The measured cost: a band consumer is ~400 lines of glue and has
 historically been ~500 lines of prose re-deriving seven rules, each learned
 independently by at least two plugins.
 
@@ -95,14 +94,13 @@ Each of these was declined before, on grounds this ADR does not disturb:
 - **Not a mixin in `BaseDisplay`** —
   [ADR-041](adr-041-no-mixin-composed-into-basedisplay.md).
 - **Not the shell seam.** A band consumes a pipeline, never a hosted display —
-  `feature-band-consumers` owns that boundary and the other five rules, which
-  remain prose there.
+  that boundary and the other five rules are prose in `DISPLAY_PIPELINE.md`.
 
 ## Consequences
 
 - A new band, or a new band consumer, declares a `Band` and joins a fold; the
   ~500 lines of re-derived prose shrink by the two rules the fold enforces, and
-  the other five stay `feature-band-consumers`' to teach.
+  the other five stay prose in `DISPLAY_PIPELINE.md`.
 - `@jbrowse/core/util/bandLayout` is permanent plugin-ABI surface
   (`reference/PLUGIN_ABI_STABILITY.md`), kept deliberately minimal: one
   interface, two functions. A mode flag or a scheme registry growing on it is

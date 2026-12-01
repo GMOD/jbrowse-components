@@ -150,9 +150,10 @@ composes none of them.
 Composing the mixin *is* the opt-in, so a display that should have one and
 doesn't quietly does less. The generated table of mixins and their composers is
 in [creating_display.md](../../website/docs/developer_guides/creating_display.md).
-The overridable hooks say "Overridable hook" in their JSDoc, and each has a
-default that keeps working and does less; `fetchInert`, `awaitingDependentData`
-and `dataSuperseded` are the ones an export hangs or lies on.
+Most overridable hooks say "Overridable hook" in their JSDoc, and each has a
+default that keeps working and does less. `fetchInert`, `awaitingDependentData`
+and `dataSuperseded` are the ones an export hangs or lies on; `gateEnabled` left
+false means no byte gate and no banner.
 
 A composed model forgets its parts (`types.compose` keeps only the final name),
 so "every display composing X must also Y" is a source-scanning test, the shape

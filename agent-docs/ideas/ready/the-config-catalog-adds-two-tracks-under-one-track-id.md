@@ -15,4 +15,4 @@ Fix: replace, or refuse, when an entry with that `trackId` is already there, and
 say which in a test.
 
 Doc says, unchecked: a non-admin `deleteTrackConf` dereferences every open view
-and removes nothing (TRACK_REGISTRATION).
+and removes nothing (`product-core/src/Session/CLAUDE.md`).

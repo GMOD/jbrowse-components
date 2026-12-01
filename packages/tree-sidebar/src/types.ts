@@ -102,8 +102,7 @@ export interface TreeSidebarModel
  * `setupTreeDrawingAutorun` hands it to `addDisposer`, `isAlive`,
  * `getContainingView` and `getPaletteHost` (never `IAnyStateTreeNode`, which
  * is `any` and would check none of the rest), narrowed to the mixin's members
- * the drawing reads and the resolved `effectiveRowHeight`
- * (agent-docs/reference/ROW_HEIGHT_AND_FIT).
+ * the drawing reads and the resolved `effectiveRowHeight`.
  */
 export interface TreeDrawingModel
   extends

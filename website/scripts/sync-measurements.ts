@@ -52,8 +52,7 @@
 // table without that link hands the reader a figure and no way to reach what
 // produced it, and the prose around such a table quotes the same doc's other
 // numbers — which then trace only by coincidence, since `check-quoted-figures`
-// searches the docs a page links. Three of the nine blocks were in that state:
-// MULTI_SAMPLE_VARIANTS, INTERACTION_PERF and EAGER_BUNDLE.
+// searches the docs a page links.
 //
 // It belongs here rather than in `check-quoted-figures` because here it is
 // exact. This page consumes THIS file, so the missing link is a fact about the

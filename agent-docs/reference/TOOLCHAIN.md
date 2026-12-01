@@ -183,6 +183,8 @@ off no direct dependency is TS2883 from declaration emit alone.
   the removed link and a kept dep as a control; an empty first result means
   nothing unless the control is still linked.
 
+- Use `pnpm install --lockfile-only` in a shared worktree.
+
 ## React Compiler and MobX
 
 `babel-plugin-react-compiler` runs in `pnpm test` and every app bundle, and not in

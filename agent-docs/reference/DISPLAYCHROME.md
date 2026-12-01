@@ -61,6 +61,11 @@ of cursor movement. The chrome exposes `mouseTracker`.
   (`useCoalescedPointer`; the pileup binds the same way). Hit-testing the
   container position there would light the feature under a label.
 
+- **The two families answer hover during a load differently on purpose.** A
+  per-region display keeps hit-testing its loaded blocks; a global display
+  replaces its whole frame and answers no hit while `isLoadingOrCanceled`. A new
+  global display owes that term.
+
 ## The retry contract
 
 `DisplayErrorBar`'s only action is `model.reload()`, so every state that can raise

@@ -217,15 +217,14 @@ test('census: mid-contig, no padding spans to draw', async () => {
   // silent here and the count above sees only one: the shared frozen empty
   // array, and the early return that draws no overlay for it. With the overlay
   // absent, ZoomTransform owes exactly what Gridlines owes — one render per
-  // track per frame, the equality INTERACTION_PERF states as an invariant.
+  // track per frame, an invariant.
   // Deleting the early return takes ZoomTransform to 160 against Gridlines' 40
   // while `PaddingBlocks` stays 0.
   expect(counts.get('Gridlines') ?? 0).toBeGreaterThan(0)
   expect(counts.get('ZoomTransform') ?? 0).toBe(counts.get('Gridlines') ?? 0)
 }, 90000)
 
-// The regime INTERACTION_PERF flags as unmeasured: where people read gene
-// tracks, and where FloatingLabelsLayer rebuilds a label div per feature.
+// Where people read gene tracks, and where FloatingLabelsLayer rebuilds a label div per feature.
 test('census: gene track, label zoom', async () => {
   await census({
     label: 'genes',

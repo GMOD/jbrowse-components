@@ -18,6 +18,8 @@ Origin `s3://jbrowse.org`, fronted by CloudFront `E13LGELJOT4GQO`.
   through a cache policy. `HttpVersion` is `http2and3`. To roll back,
   `update-distribution` with `DefaultCacheBehavior.ForwardedValues` holding that
   key and those TTLs, no `CachePolicyId`, and `HttpVersion` `http2`.
+- **Run CloudFront commands as `uvx --from awscli aws cloudfront …`**: an old aws
+  CLI's `get-distribution-config` can drop newer fields.
 - **An rclone upload of a key the bucket has never held** needs `rclone copyto
   --s3-no-check-bucket`.
 - **CloudFront allows 15 wildcard invalidations in progress**, so a bulk upload
@@ -140,6 +142,8 @@ Each demo's `README.txt` or build script holds provenance. What those do not say
 - A `plink --maf` floor decides what an LD panel can say (both Anopheles 2La panels
   use 0.2, above Gabon's inverted arrangement, 5 of 138 haplotypes).
 - The T2T apes Cactus chains are unnetted and nest: count CIGAR-aligned bases.
+- `maf2bed --summary` needs v0.6.0.
+- FinnGen R12 has no CORS: slice with remote `tabix -h`, then `bgzip`.
 - The v2.1 HPRC MAF gives a haplotype one row per copy. Read v2.1, not v2.0.
 
 **Rejected**

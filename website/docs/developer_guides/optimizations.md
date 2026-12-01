@@ -108,8 +108,7 @@ puppeteer while loading one bgzip-backed track: four `blob:` workers means
 engaged, zero means it fell back, and a bigwig track is the control that spawns
 none.
 [BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md)
-has the harness and the three benchmark mistakes, two of which produce numbers
-that look real.
+has the harness.
 
 ### Byte forecasts and multi-region reads
 
@@ -306,8 +305,7 @@ Decomposition did move the walk: the largest single item in the per-cell body
 was a bounds test whose result is the same for the whole block, and hoisting it
 to a per-block scan is 1.13-1.24x across eight shapes.
 [BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md)
-has the method: measure the bare loop against the loop-plus-output, sweep the
-working set, and peel the body one operation at a time.
+has the benchmarks.
 
 ## The worker boundary
 
@@ -444,9 +442,8 @@ cutting per-feature DOM work, and the paths are keyed by junction, so React
 reuses them and a pan patches one path attribute per arc while creating and
 destroying no nodes. The coordinate ruler above was fixed to work the same way.
 [BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md)
-has both counts and lists what this still does not measure: a whole-app frame
-budget on RNA-seq, because no fixture in the repo has the junction counts for
-it.
+has both counts. A whole-app frame budget on RNA-seq is not measured, because no
+fixture in the repo has the junction counts for it.
 
 ### The track selector's per-row cost
 

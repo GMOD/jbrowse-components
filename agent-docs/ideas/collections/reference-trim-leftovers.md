@@ -19,8 +19,7 @@ open work rather than reference. Each still held on 2026-11-27.
   every pass with `Promise.all`, so one pass's failed compile rejects the
   display's whole pipeline set.
 - **Two exported `bpToPx`**: `packages/core/src/util/bpUtils.ts` and
-  `Base1DUtils.ts` take different arguments under one name (CONFIG_PATTERN,
-  TRACK_REGISTRATION).
+  `Base1DUtils.ts` take different arguments under one name.
 - **`nameLength` and `copyNameInto`** live on `BamSlightlyLazyFeature`
   (`plugins/alignments/src/BamAdapter/`) and belong on `@gmod/bam`'s
-  `BamRecord` (BAM_STACK_INTEGRATION).
+  `BamRecord`.

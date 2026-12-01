@@ -92,8 +92,7 @@ async function startObserver(page: Page) {
 // `translateX`, which is what `ZoomTransform` writes: an instance that renders
 // contributes three of the first — `ZoomTransform`'s outer and inner containers
 // plus its own absolute fill — and one of the second, whether or not it has any
-// span to draw. Ten silenced instances are the 30 elements INTERACTION_PERF's
-// browser table reports, not 20.
+// span to draw. Ten silenced instances are 30 elements, not 20.
 async function domCounts(page: Page) {
   return page.evaluate(() => ({
     elements: document.querySelectorAll('*').length,
