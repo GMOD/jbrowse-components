@@ -9,8 +9,10 @@ Auto-generated from the @jbrowse/mobx-state-tree model in the source. See the [d
 
 The two-valued row height every scrolling row display has. A `rows.step` (`RowsWithStep`) of px or `"fit"`, and an `autoRowHeight` getter saying what fit divides. Brings the `rowStep` getter, `setRowHeight`, `setFitToHeight`, and the resolved `effectiveRowHeight` every consumer reads
 
-The convention itself is
-agent-docs/reference/ROW_HEIGHT_AND_FIT.md; this is the middle link of it.
+No row display sizes its height from its row count: more rows shrink the rows,
+and a pinned `rows.step` scrolls. Compose this with display-kit's `RowsWithStep`
+or neither.
+
 `rowHeightMenuItem` and `SetRowHeightDialog` in this directory are the one
 menu row and dialog for every row display, and `resolveRowHeight` in core is
 the one place `"fit"` resolves and a non-positive result is floored.

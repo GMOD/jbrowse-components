@@ -49,7 +49,7 @@ undo is `applySnapshot` on this node.
 | Member | Description |
 | --- | --- |
 | <span id="action-setactivepanelid">**setActivePanelId**</span><br><code>(panelId: string &#124; undefined) =&gt; void</code> |  |
-| <span id="action-togglemaximizedpanel">**toggleMaximizedPanel**</span><br><code>(panelId: string) =&gt; void</code> | Show one cell at the size of the workspace, or go back; naming a different cell moves the mode. Unmounts every other cell's views rather than hiding them, to stay under the WebGL2 context ceiling (`agent-docs/reference/GPU_PORTABILITY.md`). |
+| <span id="action-togglemaximizedpanel">**toggleMaximizedPanel**</span><br><code>(panelId: string) =&gt; void</code> | Show one cell at the size of the workspace, or go back; naming a different cell moves the mode. Unmounts every other cell's views rather than hiding them, to stay under the WebGL2 context ceiling (`agent-docs/reference/ARCHITECTURAL_LIMITS.md`). |
 | <span id="action-restorepanels">**restorePanels**</span><br><code>() =&gt; void</code> |  |
 | <span id="action-setactivetab">**setActiveTab**</span><br><code>(panelId: string, tabId: string) =&gt; void</code> |  |
 | <span id="action-renametab">**renameTab**</span><br><code>(tabId: string, title: string &#124; undefined) =&gt; void</code> |  |
