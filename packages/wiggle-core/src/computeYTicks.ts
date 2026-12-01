@@ -6,13 +6,12 @@ import { getScale } from './scale.ts'
 import type { ScaleType } from '@jbrowse/display-ui/yAxisConstants'
 import type { YScaleTicks } from '@jbrowse/display-ui/yScaleTicks'
 
-function logTickLabel(v: number) {
-  const a = Math.abs(v)
-  const exponential = v.toExponential().replace('e+', 'e')
-  return a !== 0 && (a < 1e-3 || (a >= 1e4 && !exponential.includes('.')))
-    ? exponential
-    : String(+v.toPrecision(6))
-}
+const logTickFormat = new Intl.NumberFormat('en-US', {
+  useGrouping: false,
+  maximumSignificantDigits: 6,
+  maximumFractionDigits: 0,
+  roundingPriority: 'morePrecision',
+})
 
 // Builds Y-axis tick positions for a wiggle-family display: tick values come
 // from d3's scale.ticks(4) at normal heights, or fall back to the domain
@@ -72,7 +71,7 @@ export function computeYTicks(opts: {
     items: values.map(v => ({
       value: v,
       y: scale(v),
-      ...(scaleType === 'log' ? { label: logTickLabel(v) } : {}),
+      ...(scaleType === 'log' ? { label: logTickFormat.format(v) } : {}),
     })),
     yTop,
     yBottom,
