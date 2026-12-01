@@ -8,9 +8,7 @@ summary: "A `MultiWaySyntenyDisplay` lane is a list of grammar layers drawn thro
 ## Status
 
 Accepted (2026-09-26), on Colin's call to take the lanes onto the grammar so a
-lane can print gene names and, later, carry extra rows. Reverses route (1) of
-[ideas/collections/multiway-synteny-lgv-track.md](../ideas/collections/multiway-synteny-lgv-track.md)
-§"More than one row per genome", and settles which lanes print gene names:
+lane can print gene names and, later, carry extra rows. Settles which lanes print gene names:
 every lane, fit-or-drop.
 
 Amended 2026-10-16: the placement moves a blocked name right along its own gene,
