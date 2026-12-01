@@ -51,10 +51,6 @@ from collections import defaultdict
 # figure should not count as hits.
 IMPACT_TIERS = ("HIGH", "MODERATE", "LOW", "MODIFIER")
 
-# Field positions in the CSQ that maf_to_vcf.py writes:
-# allele|consequence|IMPACT|SYMBOL|gene|transcript|biotype|HGVSc|HGVSp|...
-CSQ_IMPACT = 2
-
 
 def open_maybe_gz(path):
     return gzip.open(path, "rt") if path.endswith(".gz") else open(path)
@@ -108,6 +104,13 @@ def parse_info(field):
     return out
 
 
+def csq_tier(csq):
+    """The IMPACT tier of a CSQ entry, found by value rather than by position:
+    a file may join a variant's consequence terms with the `|` that separates
+    the fields, which moves the tier along."""
+    return next((f for f in csq.split("|") if f in IMPACT_TIERS), None)
+
+
 def read_mutations(path, impacts):
     """Per (chrom, gene): the span of its qualifying calls and the set of tumor
     indices carrying one, plus the VCF's sample names.
@@ -134,8 +137,7 @@ def read_mutations(path, impacts):
             if not gene:
                 continue
             if impacts is not None:
-                csq = info.get("CSQ", "").split("|")
-                if len(csq) <= CSQ_IMPACT or csq[CSQ_IMPACT] not in impacts:
+                if csq_tier(info.get("CSQ", "")) not in impacts:
                     continue
             n_counted += 1
             # VCF POS is 1-based inclusive against BED's 0-based half-open, and

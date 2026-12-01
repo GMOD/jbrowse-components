@@ -40,6 +40,7 @@ import argparse
 import csv
 import gzip
 import os
+import re
 import sys
 from collections import defaultdict
 
@@ -140,9 +141,13 @@ def csq(row):
 
     The leading Allele field stays the MAF's own alt, so an indel's allele reads
     `-` as VEP writes it rather than the anchored VCF form.
+
+    A MAF joins a variant's consequence terms with `;`, which ends an INFO field,
+    so they are joined with `&` as VEP joins them in a VCF.
     """
     return "|".join(
-        [row["Tumor_Seq_Allele2"]] + [row.get(f, "") for f in CSQ_FIELDS]
+        [row["Tumor_Seq_Allele2"]]
+        + [re.sub("[;|,]", "&", row.get(f, "")) for f in CSQ_FIELDS]
     )
 
 

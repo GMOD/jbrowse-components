@@ -47,6 +47,7 @@ function record({
   alt = 'G',
   gene,
   impact = 'MODERATE',
+  consequence = 'missense_variant',
   genotypes,
 }: {
   chrom?: string
@@ -55,9 +56,10 @@ function record({
   alt?: string
   gene: string
   impact?: string
+  consequence?: string
   genotypes: string[]
 }) {
-  const csq = `${alt}|missense_variant|${impact}|${gene}|ENSG0|ENST0|protein_coding|c.1A>G|p.M1V`
+  const csq = `${alt}|${consequence}|${impact}|${gene}|ENSG0|ENST0|protein_coding|c.1A>G|p.M1V`
   return [
     chrom,
     pos,
@@ -172,6 +174,38 @@ test('LOW and MODIFIER calls are not hits by default, and --impact all counts th
   expect(all.rows[1]).toEqual(['chr1', '99', '300', '100'])
   expect(all.stdout).toContain('2 of 2 mutations (every call)')
 })
+
+test.each(['splice_acceptor_variant&intron_variant', 'a_variant|b_variant'])(
+  'a record whose consequence is %s counts by its own tier',
+  consequence => {
+    const { rows, stdout } = run(
+      {
+        'in.vcf': vcf(
+          ['T1', 'T2'],
+          [
+            record({
+              pos: 100,
+              gene: 'AAA',
+              impact: 'HIGH',
+              consequence,
+              genotypes: ['0/1', '0/0'],
+            }),
+            record({
+              pos: 200,
+              gene: 'AAA',
+              impact: 'LOW',
+              consequence,
+              genotypes: ['0/0', '0/1'],
+            }),
+          ],
+        ),
+      },
+      ['--min-tumors', '1'],
+    )
+    expect(rows[1]).toEqual(['chr1', '99', '100', '50'])
+    expect(stdout).toContain('1 of 2 mutations')
+  },
+)
 
 test('an unknown impact tier is refused rather than silently matching nothing', () => {
   const at = fixture({ 'in.vcf': vcf(['T1'], []) })

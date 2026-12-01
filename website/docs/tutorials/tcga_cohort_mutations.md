@@ -265,8 +265,8 @@ python3 mutation_recurrence.py tcga_brca_mutations.vcf.gz by_subtype.bedGraph \
 
 ```text
 #chrom  start      end        HR+/HER2-  HER2+  triple-negative  unknown
-chr3    179199065  179234302  40.56      30.18  11.19            30.71
-chr17   7670683    7676564    19.44      39.64  80.42            32.28
+chr3    179199065  179234302  41.11      31.95  11.19            31.5
+chr17   7670683    7676564    20         40.83  81.82            33.07
 ```
 
 `BedGraphTabixAdapter` takes every column past `end` as a separate signal, and a
