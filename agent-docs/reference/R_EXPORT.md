@@ -18,6 +18,27 @@ The linear genome view's **Export image...** dialog, set to **R**, downloads a
   sourced (`source()` prints nothing without `print`) and writes `figure.png`
   under `Rscript`.
 
+## What exports
+
+| Display                   | Reader               | Adapters                                     |
+| ------------------------- | -------------------- | -------------------------------------------- |
+| `LinearBasicDisplay`      | `jbrowse_features`   | GFF3, GTF, BED (each plain or tabix), BigBed |
+| `LinearVariantDisplay`    | `jbrowse_variants`   | VCF (plain or tabix)                         |
+| `LinearWiggleDisplay`     | `jbrowse_wiggle`     | BigWig, multi-BigWig                         |
+| `LinearAlignmentsDisplay` | `jbrowse_alignments` | BAM, CRAM                                    |
+
+A `LinearVariantDisplay` drawing no genotype rows (`drawsGenotypeRows` false: a VCF
+with no samples, a one-sample VCF with `genotypes.show` unset, or rows hidden)
+reads through `jbrowse_features` instead, its `records` settings handed over
+as the feature track's top-level ones (`recordsAsFeatureDisplay`), at the
+height its records draw (`recordsAlone`), so an unwritten opening
+height still reaches R. With the rows hidden it goes as `heightMode: 'fit'`,
+since the band over hidden rows always fits its records into its height.
+
+Any other display, a file opened from disk in jbrowse-web (a `blob:` URL R
+cannot reach), and a setting ggjbrowse draws otherwise (a `mateRefName`
+color) land in the script header.
+
 ## Settled decisions
 
 - **ggjbrowse is the product; the export is a doorway to it.** R users start in

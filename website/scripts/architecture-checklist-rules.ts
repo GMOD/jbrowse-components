@@ -71,7 +71,6 @@ export function checklistEntries(doc: string) {
 export const STATES_NO_RULES: Record<string, string> = {
   'the-display-pipeline': 'the title',
   overview: 'the pipeline in one paragraph',
-  vocabulary: 'definitions',
   'display-stacks':
     'which mixins exist and what composes them, off two generated tables; its one ordering rule is indexed',
   'data-fetching-pipeline':
