@@ -8,7 +8,7 @@ description: SMN1/SMN2, drawn orientation, the 240 kb GRCh38 lacks, allele frequ
 Moved to ready/ on 2026-09-27: nothing below waits on anyone outside the repo.
 
 In the order worth shooting them. The files are in
-[reference/HPRC_RELEASE2.md](../../reference/HPRC_RELEASE2.md).
+[reference/DEMO_DATASETS.md](../../reference/DEMO_DATASETS.md).
 
 - **Shoot 5q13 (SMN1/SMN2), not another MHC window.** Three overlapping
   mega-bubbles at 27–72 segments each plus an inversion, in a region RefSeq itself

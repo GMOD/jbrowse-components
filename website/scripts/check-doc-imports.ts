@@ -547,27 +547,6 @@ const DOC_ABSENT_ON_PURPOSE = new Set([
   // for splitting the family in two did not survive. `GlobalFetchMixin` is the
   // whole family now, so the name must stay unwritten.
   'GlobalDataDisplayMixin',
-  // the computed MAF bridged its own `color` field with, named because that bridge
-  // is why three adapter schemas advertised a slot reaching no renderer.
-  'labelSources',
-  // `agent-docs/reference/SYNTENY_FOLLOW.md` §"Touching a
-  // followed row takes the anchor": the drag-vs-navigation heuristic tried
-  // before the anchor followed the touched row, named to say it had an
-  // untestable false positive and was replaced. Gone with the snap-back
-  // snackbar it explained.
-  'handNudged',
-  // reference/GPU_DISPLAY_LIFECYCLE.md §"Release is per key, never an active-set
-  // prune": the HAL method the per-key release replaced, named to say why the
-  // prune shape cannot come back on a shared canvas.
-  'pruneRegions',
-  // the misspelling one display shipped for `showRowLabels`, named to say why the
-  // mixin now declares the accessors — the name must stay unwritten.
-  'showSidebarLabels',
-  // the `ReactNode` prop the row arrangement dialog's
-  // color and row-edit controls replaced, named to say a node cannot be held
-  // for a Submit — the same argument DISPLAYCHROME.md makes for
-  // DisplayMessageComponent.
-  'displayControls',
 ])
 
 // Symbols belonging to a DEPENDENCY, named because our behaviour turns on
