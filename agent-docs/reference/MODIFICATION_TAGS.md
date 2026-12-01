@@ -19,16 +19,6 @@ prose on the tag's semantics.
 
 The commonest real shape is several groups with two on the same base.
 
-## What matches htslib
-
-- Combined-code types share one `positions` array and group by identity
-  (`modifications[end].positions === positions` in `forEachMaxProbMod`), as htslib does by
-  pointer compare.
-- The ML layout is `probStart` + `probStride`, htslib's `ML[]` + `MLstride[]`.
-- The 256-type ceiling (`MAX_BASE_MOD`): `forEachMaxProbMod` packs a mod index into the high
-  byte of a `Uint16Array`. htslib errors past it; we silently alias. No real basecaller
-  reaches it.
-
 ## Where we differ
 
 **We materialize `positions: number[]`; htslib streams.** Three consumers need random
@@ -52,20 +42,6 @@ wrong reference position instead of being dropped.
 **The stepping loop is a do-while**, so before the clamp each call after the first overrun
 emitted `seqLength`, `seqLength + 1`, …. No fixture overruns, so nothing exercised it.
 `mmDeltaJump.bench.ts --overrun` forces the case, inflating the second-to-last delta.
-
-## Forward reads jump; reverse reads step
-
-Forward calls use single-character `indexOf`; reverse reads keep the `charCodeAt` loop.
-**`lastIndexOf` is not the mirror of `indexOf`**: it measured slower than the loop
-(`mmDeltaJump.bench.ts`), so applying the change to both strands keeps little of the forward
-win. Strand matters far more than regime.
-
-## Only the fetched region is walked
-
-`extractModifications` maps the region to read offsets (`refWindowToRead`) and
-`getModPositions` keeps only calls inside it. Deltas count from the read's 5' end, so the
-stretch before the window is consumed as a count of its base. `probStart` moves past the
-skipped calls so ML indexing is unchanged. `modWindow.bench.ts` measures it.
 
 ## What htslib validates that we do not
 

@@ -306,8 +306,8 @@ export type ConfigSlotDefinition =
 /**
  * The MST property a slot is: its value type, or that or a `jexl:` callback
  * where the slot declares a `contextVariable` (ADR-155), stripped from the
- * snapshot at its default. Interning these was measured and declined
- * (`config-schema-construction` in `reference/EAGER_BUNDLE.md`).
+ * snapshot at its default. Interning these was measured and declined: the
+ * duplicates go and registration time does not move.
  */
 export default function ConfigSlot(definition: ConfigSlotDefinition) {
   const { model, type, defaultValue } = definition

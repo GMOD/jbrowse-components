@@ -79,12 +79,8 @@ const ABSENT_ON_PURPOSE = new Map([
   ],
   ['regionStatuses', 'PROGRESS_REPORTING names the implementation it replaced'],
   [
-    'decodedRecordsBudget',
-    'CRAM_STACK_INTEGRATION names the record-counted budget cram merged into decompressedBytesBudget',
-  ],
-  [
     'ultraLongFeatureCache',
-    'CRAM_STACK_INTEGRATION names the LRU seam 3 removed, on purpose, as a thing that must not come back',
+    'BAM_STACK_INTEGRATION names the LRU seam 3 removed, on purpose, as a thing that must not come back',
   ],
   [
     'markGlobalPluginLoadSucceeded',

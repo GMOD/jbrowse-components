@@ -7,26 +7,6 @@ kind: spec
 
 # The session spec, measured
 
-## What the format is
-
-A session spec is a session with its views written as **launch arguments**:
-`views[]` carries each view's launch keys flat (`assembly`, `loc`, `tracks`,
-per-view settings), and nesting (`views`, `levels`) composes linear views into a
-synteny or breakpoint-split layout. The URL form is `&session=spec-{json}`,
-`defaultSession` puts the same keys under `init`, and
-[urlparams](../../website/docs/urlparams.md) renders each view type's keys from
-the launcher's own declaration (`SPEC_KEYS` blocks, generated).
-
-A track entry is a bare `trackId`, a one-element tuple (the synteny levels form),
-or an object whose non-`trackId` keys are display settings written inline.
-`normalizeTrackInit` folds those keys into the display snapshot and
-`showTrackGeneric` routes every real config slot onto the display's config
-through `applyConfSettings` (`packages/core/src/configuration/getConf.ts`). So
-the vocabulary of a track entry IS the display's config slot table, and
-`jbrowse validate` checks it from `configManifest.generated.ts`. A key that is
-neither a slot nor a state-model property reaches the session as an error
-(`notifySettingsReport`), and a figure capture fails on that snackbar.
-
 ## What the corpus writes
 
 <!-- BEGIN GENERATED MEASUREMENT session-spec-corpus -->
@@ -90,4 +70,3 @@ while `sortRowsBy` is a one-shot launch spec that clears itself
 (`packages/tree-sidebar/src/rows/rowSort.ts`). The pair that is just two
 spellings (`showTree` / `showRowLabels`, now `rows.axis.tree` / `rows.axis.labels`) is a
 rename through `retired` lifts and needs no grammar.
-

@@ -44,7 +44,7 @@ record. One shape, on a view in a session spec:
   inverted segment is entered at its high coordinate.
 - `name`, `source` and `evidence` are provenance the picture prints and never
   reasons about. `source` is what makes the boundary in
-  [reference/SV_MULTIHOP.md](../../reference/SV_MULTIHOP.md) §"The line this
+  `git show 0fab927ea2:agent-docs/reference/SV_MULTIHOP.md` §"The line this
   feature does not cross" visible on screen: it says who decided.
 - Same key on a `LinearSyntenyView` draws the segments against a temporary
   derivative axis, on a `BreakpointSplitView` one panel per segment centred on

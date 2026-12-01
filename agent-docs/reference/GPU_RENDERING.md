@@ -21,17 +21,6 @@ both the on-screen and export paths composes none of it.
 | How is a shader authored, validated and antialiased? | [GPU_SHADERS.md](GPU_SHADERS.md) |
 | How many WebGL2 contexts, and what limits does a GPU guarantee? | [GPU_PORTABILITY.md](GPU_PORTABILITY.md) |
 
-## Package map
-
-`packages/render-core` holds the HAL, `RenderLifecycleMixin`, the backend base
-classes and hooks; it is a leaf package (no `@jbrowse/core`), so a third-party
-display can depend on it directly. `packages/display-kit/src/` holds
-`MultiRegionDisplayMixin`, `GlobalFetchMixin` and `DisplayChrome`; shader codegen
-is `packages/shader-tools/src/build-shaders.ts`. Runtime plugins get the GPU API
-from the host
-([ADR-128](../architecture-decision-records/adr-128-the-runtime-abi-is-the-exports-maps.md)).
-The frame loop is [GPU_DISPLAY_LIFECYCLE.md](GPU_DISPLAY_LIFECYCLE.md) §"The core contract".
-
 ## `displayedRegionIndex`
 
 Zero-based index into `view.displayedRegions`, stable unless regions are added,
@@ -42,43 +31,3 @@ draw with different scissor clips. It joins `model.rpcDataMap`,
 comparative display keys on `sharedBackendKey(self.id)` instead, and dotplot
 carries that hash in the block's field, so the field is the key a block was
 uploaded under, not always an index.
-
-## Adding a new GPU display type
-
-The public
-[GPU displays guide](https://github.com/GMOD/jbrowse-components/blob/main/website/docs/developer_guides/creating_gpu_display.md)
-walks this checklist; keep it in step with any change here.
-
-- **Shape** — `spanMark` or `pointMark` where one fits. Otherwise a `MarkShape`
-  beside `my.slang` (`pnpm gen:shaders` emits `my.generated.ts`; `slangPass()`
-  builds the descriptor) with its `writeUniforms`, its `paintBlock` (also the SVG
-  export) and its `ink`, held to each other by a `sweepMarkAgainstHit` test.
-- **Marks + backend** — `defineMark({ shape, channels, params })` per shape, and
-  `createMarkBackend(canvas, MARKS)` from `@jbrowse/render-core/marks/backend`,
-  imported from the lazily loaded component and nowhere else.
-- **MST model**
-  - `MultiRegionDisplayMixin()` for LGV-family per-region displays (brings
-    `RenderLifecycleMixin`, `FetchMixin`, `RegionTooLargeMixin`, the fetch
-    autoruns and `rpcProps()` wiring).
-  - `GlobalFetchMixin()` for a single non-regional dataset (HiC, LD, multi-way
-    synteny). It has **no** fetch autoruns; the display installs its own in
-    `afterAttach` via `installGlobalFetchAutorun(self, { prepare, run, commit,
-    delay, name })`. `prepare` runs synchronously and returning `undefined` is the
-    display's gate, so what it read to decline stays tracked; `run` owns every
-    await and writes nothing; `commit` writes while the fetch is still current.
-  - `RenderLifecycleMixin()` directly only when neither fetch surface is needed.
-  - A cached `renderState` view; `startRenderingBackend` calling `installUpload`
-    (never a hand-rolled `attachRenderingBackend`); `rpcProps()`; `gpuProps()`
-    only when the main thread encodes buffers from settings.
-- **React component** — an `observer()` rendering `DisplayChrome` (from
-  `@jbrowse/display-kit/DisplayChrome`) with `model`, the backend `factory` and a
-  `testid`. It owns the overlays, so the component lays out only its canvas(es)
-  via the render-prop child `({ canvasRef }) => <canvas ref={canvasRef} />`.
-- **Wiggle-style displays** — compose `stateModelFactory` from the
-  `LinearWiggleDisplay/stateModel` subpath, or only `WiggleScoreConfigMixin` +
-  `makeScoreAxisMenuItem` and `ScorePlotChrome`. A zoom-independent display needs
-  no cache override: the adapter's `zoomRange` is the zoom rule
-  ([ADR-125](../architecture-decision-records/adr-125-the-adapter-declares-the-zoom-range-its-answer-serves.md)).
-- **Tests** — unit (`MockHal`); browser (Puppeteer,
-  `--backend=webgl|webgpu|canvas2d`).
-

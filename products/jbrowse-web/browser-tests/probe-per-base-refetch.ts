@@ -1,7 +1,7 @@
 /* eslint-disable no-console */
 // Count `RenderAlignmentData` RPC calls over scripted zoom and pan gestures,
 // per color mode, on a real BAM — the measure-first entry the per-base
-// sub-pixel bin left open (agent-docs/measurements/per-base-zoom-refetch.json).
+// sub-pixel bin left open.
 //
 // The count is taken by wrapping `rpcManager.call` in the page, so nothing in
 // the shipped bundle changes. Each call records when it was issued, when its

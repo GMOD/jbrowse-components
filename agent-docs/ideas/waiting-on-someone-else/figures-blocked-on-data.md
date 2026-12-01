@@ -57,7 +57,7 @@ None is an afternoon, and each needs `deploy-demo.sh` hosting.
 ## Cancer SV datasets not yet shot
 
 Lifted from the `cancer_sv` build; the tool and the verified COLO829/K562 facts
-are in [reference/SV_MULTIHOP.md](../../reference/SV_MULTIHOP.md).
+are in `git show 0fab927ea2:agent-docs/reference/SV_MULTIHOP.md`.
 
 - **HCC1395 multi-caller copy number.** SEQC2 publishes CNV output from six
   callers plus SNP arrays on one tumour, all hg38, and PacBio Revio HiFi

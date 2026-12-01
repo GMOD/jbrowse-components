@@ -28,7 +28,7 @@ breakpoint split view now reads too. The same-strand case, which
 `isNormal` routed to the straight-line pass, is fixed too: that pass leaves any
 pair with hidden segments to the overlay (`isGpuLinkedReadLine`).
 
-Read [`reference/SV_MULTIHOP.md`](../../reference/SV_MULTIHOP.md) before starting
+Read `git show 0fab927ea2:agent-docs/reference/SV_MULTIHOP.md` before starting
 any of it — it carries the line this feature area does not cross, and the three
 questions that killed the last idea in it.
 
@@ -141,5 +141,5 @@ matters.
   pads by `BEZIER_CONNECTOR_MAX_REACH_PX` and is now over-inclusive rather than
   lossy, with the asymmetry deliberate and commented.
 - **A consensus fusion contig built in the browser.** Reverted in `e7b4f2b29b`;
-  `SV_MULTIHOP.md` carries the three questions that killed it and generalizes
+  that doc carries the three questions that killed it and generalizes
   them to anything new in this area.

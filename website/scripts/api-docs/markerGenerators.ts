@@ -4,11 +4,9 @@ import { writeAbiRemovals } from '../generate-abi-removals.ts'
 import { writeAdrIndex } from '../generate-adr-index.ts'
 import { writeCaptureDoc } from '../generate-capture-doc.ts'
 import { writeCliDoc } from '../generate-cli-doc.ts'
-import { writeDisplayChromeAdoption } from '../generate-display-chrome-adoption.ts'
 import { writeDisplayHookOverrides } from '../generate-display-hook-overrides.ts'
 import { writeDisplayStateCensus } from '../generate-display-state-census.ts'
 import { writeDocIndexes } from '../generate-doc-indexes.ts'
-import { writeFreshnessCensus } from '../generate-freshness-census.ts'
 import { writeGuideIndexes } from '../generate-guide-indexes.ts'
 import { writeMeasurementTables } from '../generate-measurement-tables.ts'
 import { writeTodoIndex } from '../generate-todo-index.ts'
@@ -40,7 +38,6 @@ import { writeReExportDocs } from './generateReExportDocs.ts'
 import { writeReadDimensionDocs } from './generateReadDimensionDocs.ts'
 import { writeSearchResultDocs } from './generateSearchResultDocs.ts'
 import { writeShaderExportDocs } from './generateShaderExportDocs.ts'
-import { writeShaderShapeDocs } from './generateShaderShapeDocs.ts'
 import { writeSlotTypeDocs } from './generateSlotTypeDocs.ts'
 import { writeTutorialInstallDocs } from './generateTutorialInstallDocs.ts'
 
@@ -96,10 +93,8 @@ export const MARKER_GENERATORS: MarkerGenerator[] = [
   // From the two ABI baselines, core's published `exports` map,
   // reExports.generated.json and publishedPluginBreaks.json.
   { label: 'ABI removal tables', write: writeAbiRemovals },
-  { label: 'DisplayChrome adoption map', write: writeDisplayChromeAdoption },
   { label: 'Display hook override table', write: writeDisplayHookOverrides },
   { label: 'Display state census', write: writeDisplayStateCensus },
-  { label: 'Freshness signature census', write: writeFreshnessCensus },
   // From the committed config JSON schema the config schema manifest writes.
   { label: 'Config spellings', write: writeConfigSpellings },
   // The tables in the agent-docs owning each measurement, then the public
@@ -114,7 +109,6 @@ export const MARKER_GENERATORS: MarkerGenerator[] = [
   { label: 'Example plugin tree', write: writeExamplePluginDocs },
   { label: 'Search result field table', write: writeSearchResultDocs },
   { label: 'Shader export table', write: writeShaderExportDocs },
-  { label: 'Shader shape consumers', write: writeShaderShapeDocs },
   { label: 'Menu tables', write: writeMenuDocs },
   { label: 'Extension point index', write: writeExtensionPointDocs },
   { label: 'LaunchView point table', write: writeLaunchViewDocs },

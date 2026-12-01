@@ -1,120 +1,92 @@
 ---
 name: demo-datasets
-description: Which demo data has limits that render as bugs, which datasets were rejected, and which format traps bite a new demo build? Read before swapping a dataset.
+description: Which demo data has limits that render as bugs, which datasets were rejected, and which format traps bite a new demo build? Read before swapping a dataset or adding a locus.
 audience: internal
 kind: dataset
 ---
 
 # Demo datasets
 
-Each demo's `README.txt` or build script holds provenance, counts and sizes.
-Hosting and upload mechanics are in [HOSTING.md](HOSTING.md). This page keeps the
-limits that render as bugs, the loci and datasets already decided, and the
-format traps.
+Each demo's `README.txt` or build script holds provenance, counts and sizes;
+hosting is [HOSTING.md](HOSTING.md). This page keeps what those do not say.
 
 ## Limits that look like bugs
 
-- **Most `test_data/volvox` fixtures are ctgA-only** (`volvox-sorted.bam`,
-  `volvox.bw`, `volvox_sine.bw`, `volvox_microarray*.bw`). Both contigs:
-  `posneg_rw{1..4}.bw`, `v{1..4}.cram.bw`. A ctgB view draws genes and nothing
-  else, which is correct rendering of absent data and indistinguishable from a
-  failed fetch.
-- **A sliced BAM (`*.demo_slices.bam`, `scripts/build_demo_slices.sh`) records its
-  provenance** in an `@PG` line: `samtools view -H <slice>.bam | grep -oE 'CL:samtools
-  view -b -o .*'`. Cut each region wider than every window that displays its reads:
-  depth decays smoothly at a slice edge, looks like coverage, and nothing marks it.
-  A sliced track cannot back a genome-wide `jb2export batch`: most junctions render
-  as empty pileups and the run reports success. Point it at the full BAM.
+- **Most `test_data/volvox` fixtures are ctgA-only**, so a ctgB view draws genes
+  and nothing else. Both contigs: `posneg_rw{1..4}.bw`, `v{1..4}.cram.bw`.
+- **A sliced BAM fades at its cut edge** and looks like coverage. Cut each region
+  wider than every window that shows its reads, and point `jb2export batch` at
+  the full BAM: most junctions render as empty pileups with a success exit.
 - **A `-` strand chain stores query coordinates in reverse-complement space**
-  (forward = `qSize - qEnd .. qSize - qStart`). Read as forward they put the HG002
-  inversion 127 Mb away and look like a translocation. That track is a
-  self-alignment, so both `assemblyNames` are `hg002v1.2`.
+  (forward = `qSize - qEnd .. qSize - qStart`).
 - **A `plink --maf` floor decides what an LD panel can say.** Both Anopheles 2La
-  panels use `--maf 0.2`, and Gabon's inverted arrangement is 5 of 138 haplotypes,
-  so its tag variants sit below the floor. An empty panel speaks only to common
-  variation. The LD status bar names only the pair window, so never gate a
-  screenshot on a "… variants shown" text.
+  panels use 0.2, below Gabon's inverted arrangement.
+- **The T2T apes Cactus chains are unnetted and nest**, so a span census reports
+  both strands for every ape; count CIGAR-aligned bases.
+- **The v2.1 HPRC MAF gives a haplotype one row per copy** (amylase repeats one
+  up to eight times). Read v2.1, not v2.0: sites move between them.
 
-## Datasets tried and rejected
+## Tried and rejected
 
-- **DGRP In(2L)t for an LD triangle.** An inversion suppresses recombination only
-  between arrangements; the LD heatmap wants local kb-scale haplotype blocks.
-- **One sample showing an inversion in both short and long reads.** HG02768 is not
-  in the 1000G ONT set. Best loadable ONT source is IGSR 1KG_ONT_VIENNA.
-- **The GenArk viral hub for Nextstrain demos.** Its RefSeq strains do not match the
-  Nextstrain build references, except measles NC_001498.
-- **COLO829 for canonical imprinting.** LOH at every DMR; the methylation tutorial
-  uses HG002 germline ONT instead.
-- **A GenArk hub's `*_assembly_report.txt` in place of its chromAlias.**
-  `NcbiSequenceReportAliasAdapter` reads it, for the sequence roles
-  `chromosomes` needs, but the hub's copy usually has `na` UCSC names, so the
-  `chr1` aliases its chromAlias carried are lost.
+- DGRP In(2L)t for an LD triangle; COLO829 for imprinting (LOH at every DMR); the
+  GenArk viral hub for Nextstrain (strains differ, except measles NC_001498); a
+  GenArk `*_assembly_report.txt` in place of its chromAlias.
+- A DENR figure from Dog10K (two 220 bp SINEs is a table) and AMY2B as the Arctic
+  low-copy result (the genotype is presence, not copies).
+- impg's TPA route for HPRC: `-o gfa` over 200 kb took 14 min and 23.5 GB for a
+  window the shipped MAF already draws. Its PAF output is projections onto the
+  queried sequence, so it never pairs two non-reference haplotypes.
+- A composition tool (`jbrowse transitive-paf`, deleted in `79080af254`): three
+  stacked rows need two bands with the reference between them.
+- Widening `.blocks`, or `--pick expand` between two polyploids: OrthoFinder's
+  pairing of copies is near chance there. The wheat set alone passes
+  `--drop-overlapped-blocks`; elsewhere that flag cuts the multi-copy pairings
+  the grasses and nightshade figures show (rice under two or more maize blocks
+  58.9% to 12.3%).
 
-## Where things live
+## Format traps
 
-- **Querying a tumour CRAM without downloading it**: the header `UR` is a path on
-  the submitter's cluster, so skip SEQ, the only field needing the reference:
-  `samtools view --input-fmt-option required_fields=0x87F -F 1540 <url> <region>`.
-- **ASW trio ancestry** is deliberately not an AMR trio: 1000G has no unadmixed
-  Native American reference.
-- **1000 Genomes 30x CRAMs stream from S3**:
-  `https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/<ERR>/<sample>.final.cram`
-  plus `.crai`, with range requests and CORS `*`; map sample to ERR through the
-  `*.sequence.index` files. A `CramAdapter` with only `uri` works on the hg38
-  hub. Genotypes come from EBI's `20220422_3202_phased_SNV_INDEL_SV` panel,
-  since the S3 copy of the 2020 release is 0-byte keys.
-- **FinnGen R12 slices for Manhattan tracks** live under
-  `jbrowse.org/demos/<topic>/` (`apoe/finngen_r12_ad_apoe.bed.gz`,
-  `factor_v/finngen_r12_vte_f5.bed.gz`). FinnGen's bucket has no CORS, Pan-UKB
-  is hg19, and GWAS Catalog harmonised files lack tabix, so a new locus gets its
-  own slice: `tabix -h <R12 url> <range>`, then `bgzip`, `tabix -C -s 1 -b 2
-  -e 2` and a track with `scoreColumn: 'mlogp'` (the existing slices were
-  rewritten to `#chrom chromStart chromEnd name neg_log_pvalue beta
-  nearest_genes`, which GWASAdapter does not need), then
-  `scripts/deploy-demo.sh <dir> <topic>` with `DEPLOY_DEMO_ALLOW_UNTRACKED=1`. Run the remote `tabix` from a scratch dir,
-  since it leaves the remote `.tbi` in cwd.
-- **A third-party URL in `demos/*/config.json` has nothing watching it.** The
-  same URL in `website/scripts/specs/` fails a figure in the weekly sweep; in a
-  hosted demo config it degrades to broken tracks silently. Name the gate that
-  catches a break before proposing a demo on dated upstream paths (C-GIAB's
-  callsets live in dated FTP directories, and that contact sheet was declined).
-- **HG002 per-haplotype methylation** is ONT's modkit bedMethyl,
-  `ont-open-data.s3.amazonaws.com/giab_2025.01/analysis/wf-human-variation/sup/HG002/PAW70337/output/SAMPLE.wf_mods.{1,2}.bedmethyl.gz`
-  (HP1/HP2, ~20x each, 610 MB, no `.tbi`). Slice a region by streaming it
-  through `gzip -dc | awk` (`$4=="m"` for 5mC), then `bgzip` and `tabix -p bed`,
-  from a scratchpad script, since the worktree guard refuses an inline `curl |
-  gzip` chain; chr15 sorts early, so a slice takes about a minute.
-  chr15:22–27 Mb shows the imprinting: HP1 methylated at the SNRPN promoter, HP2
-  across the SNHG14 gene body. The hosted `HG002_SNRPN_hp{1,2}` cover 200 kb.
+- **Compare `.fai` lengths before translating names between two builds.** A cacao
+  BED renamed I to 1 between builds drew genes at another assembly's
+  coordinates.
+- **jcvi MCScan rows are anchored on one genome**, so a pair with no counterpart
+  there has no row; OrthoFinder is the all-vs-all producer. Use jcvi's
+  `--key=ID`: other keys fall back to generated names that join to nothing.
+- **Filter organelles and strand `?` before gffread**, which exits with an empty
+  CDS file on either.
+- **An undeclared assembly in a track's `assemblyNames`** leaves every row of a
+  stacked synteny view with no track.
+- **`hprc465vsgrch38.aln.paf.gz` is a star** (no pair of non-reference
+  haplotypes), and `hprc25272.aln.paf.gz` holds about one pair in five.
+- **Use `pgbi.vcf.gz` for an HPRC SV matrix.** `wave.vcf.gz` nests records under
+  parents that often have none, so `LV==0` blanks HLA-DRB5; `vcf.gz` has none
+  across chr6:32,486,309-32,575,299.
+- **taffy dies on a byte-cut slice**, and `taffy view -r` past a contig's end
+  writes an empty MAF and exits 0. `maf2bed --summary` needs v0.6.0.
+- **Dog10K is canFam4**; treat any dog coordinate from a paper as canFam3.1. Only
+  the Manta aggregate carries DUP and INV. Haplotype rows are 1-based
+  (`HP1`/`HP2`), and FLARE palettes key on the ancestry name, not its code.
+- **Don't hand-write aliases for an INSDC assembly**: `datasets download genome
+  accession <acc> --include gff3,protein,seq-report`, then `dataformat`. GenArk
+  hubs key on RefSeq accessions and need no aliasing.
+- **Zenodo serves a file and its index from separate URLs**: `bcftools view
+  … "$DATA##idx##$INDEX"`.
 
-## Where a new demo's annotation comes from
+## Sources worth knowing
 
-**Default to `datasets download genome accession <acc> --include gff3,protein`**
-(`build_grape_peach_cacao_synteny.sh` is the multi-genome version). One accession
-names one assembly, and the same CLI emits the `seq-report` an INSDC-accession
-assembly needs for aliases.
+- **1000 Genomes 30x CRAMs**:
+  `https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/<ERR>/<sample>.final.cram`,
+  range and CORS on; genotypes from EBI's 2022 phased panel.
+- **FinnGen R12** has no CORS: slice with remote `tabix -h`, then `bgzip` and
+  `tabix -C`, then `scripts/deploy-demo.sh`.
+- **A tumour CRAM without its reference**: `samtools view --input-fmt-option
+  required_fields=0x87F -F 1540 <url> <region>`.
+- **ada mirrors kiddlabshare** at `/mnt/sdb/cdiesh/dog10k-mirror`.
+- **COLO829 chain 1** (RARB, BICC1, TRHDE) is confirmed independently only by the
+  Valle-Inclan 2022 truth set (`truthset_8`, `_43`, `_7`); every other line of
+  evidence reads the same ONT molecules.
+- **A third-party URL in `demos/*/config.json` has nothing watching it.** Name
+  the gate that catches a break before adding one.
 
-
-## Format gotchas
-
-- **Don't hand-write a refNameAliases file for an INSDC-accession assembly.**
-  `datasets download genome accession <GCA> --include seq-report`, then `dataformat
-  tsv genome-seq --fields genbank-seq-acc,refseq-seq-acc,sequence-name,ucsc-style-name`.
-- **UCSC GenArk hubs are keyed on RefSeq accessions**, so a hub track drops into a
-  config for the same assembly with no aliasing. Check
-  `hgdownload.soe.ucsc.edu/hubs/GCF/...` before hosting your own.
-- **Don't take a repeat's identity from the Ensembl REST API**: it returned the
-  right interval under a chr4 id on chr1. Use the assembly's own annotation.
-- **The T2T apes Cactus chains (`demos/t2t_apes_cactus/apes.pif.gz`) are
-  unnetted and nest**: hg38 vs chimp has one chain over all of chr17 and a
-  reversed one in its gap at 17q12, so a `tabix | awk` span census reports both
-  strands for every ape. Count CIGAR-aligned bases in the window (the display
-  already clips by CIGAR).
-
-## "Make this figure on better data" is often a claim the data cannot make
-
-Count before hunting for new data, and again before deleting a figure.
-`multisv_rhd_dosage` wanted arcs over a deletion that produces one spanning pair
-(NAHR between identical repeats aligns collinearly), and
-`alignments/strand_split_coverage` already had the strandedness in frame. Both ship a
-`website/scripts/` script that prints the numbers.
+Count what the data can show before rebuilding a figure on better data, and again
+before deleting one.

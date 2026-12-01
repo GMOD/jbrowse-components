@@ -18,38 +18,6 @@ The linear genome view's **Export image...** dialog, set to **R**, downloads a
   sourced (`source()` prints nothing without `print`) and writes `figure.png`
   under `Rscript`.
 
-## Where the code is
-
-`plugins/linear-genome-view/src/LinearGenomeView/rExport/`, imported lazily
-by the `exportR` the view menu (`menuItems.ts`) hands the shared export dialog
-(`BaseExportSvgDialog`), which shows R as a format only when given one:
-
-- `rScript.ts`: the pure part. `exportTracksToR` maps each track to its
-  reader (`READERS`), writes the file argument, the regions and the
-  display's settings, and assembles the script.
-- `exportLinearView.ts`: reads the live view (regions on screen, each track's
-  first display, adapter, and the view's assembly config as written) and
-  downloads the script.
-
-| Display                   | Reader               | Adapters                                     |
-| ------------------------- | -------------------- | -------------------------------------------- |
-| `LinearBasicDisplay`      | `jbrowse_features`   | GFF3, GTF, BED (each plain or tabix), BigBed |
-| `LinearVariantDisplay`    | `jbrowse_variants`   | VCF (plain or tabix)                         |
-| `LinearWiggleDisplay`     | `jbrowse_wiggle`     | BigWig, multi-BigWig                         |
-| `LinearAlignmentsDisplay` | `jbrowse_alignments` | BAM, CRAM                                    |
-
-A `LinearVariantDisplay` drawing no genotype rows (`drawsGenotypeRows` false: a VCF
-with no samples, a one-sample VCF with `genotypes.show` unset, or rows hidden)
-reads through `jbrowse_features` instead, its `records` settings handed over
-as the feature track's top-level ones (`recordsAsFeatureDisplay`), at the
-height its records draw (`recordsAlone`), so an unwritten opening
-height still reaches R. With the rows hidden it goes as `heightMode: 'fit'`,
-since the band over hidden rows always fits its records into its height.
-
-Any other display, a file opened from disk in jbrowse-web (a `blob:` URL R
-cannot reach), and a setting ggjbrowse draws otherwise (a `mateRefName`
-color) land in the script header.
-
 ## Settled decisions
 
 - **ggjbrowse is the product; the export is a doorway to it.** R users start in
@@ -138,12 +106,3 @@ color) land in the script header.
   `Browser.setDownloadBehavior`. The hg38 hub at CCR5 with ten tracks
   (GENCODE, ClinVar, phyloP, 70 ENCODE bigWigs, HG002 300x BAM, two 1000
   Genomes CRAMs) ran in 95 s with no warning (2026-10-30).
-
-## Declined (2026-10-11 simplicity review)
-
-- Moving `settingNotes` into ggjbrowse as reader warnings, so direct R users
-  hear about a `mateRefName` color too.
-- Writing `inset` into the reader's tables and dropping `jbrowse_layer`'s
-  `rows`/`finish`: it puts a drawing detail in the data.
-- Dropping `on_axis()` from the top of the `autoplot` methods: `arc_top()` reads
-  `x$arcs` directly, and removing it changed the arc band.

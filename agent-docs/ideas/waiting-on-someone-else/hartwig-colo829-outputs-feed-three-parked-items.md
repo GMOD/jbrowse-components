@@ -16,7 +16,7 @@ supply, and the dataset is the tumor the `cancer_sv` tutorial already teaches.
 
 Agreement between LINX's chain and the reads-derived der(3) would be a fourth
 independent derivation of that allele, on top of the three
-[reference/SV_MULTIHOP.md](../../reference/SV_MULTIHOP.md) records, and the
+`git show 0fab927ea2:agent-docs/reference/SV_MULTIHOP.md` records, and the
 first from short reads with copy number in the loop.
 
 ## What is known

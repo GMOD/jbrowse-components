@@ -64,49 +64,6 @@ they were handed, so the duck types stay though the mixin declares the getter.
 - `alignments/LinearAlignmentsDisplay`'s `rowHeight` getter is a per-read pitch,
   an unrelated concept.
 
-### Always-fit MAF
-
-MAF has no `rows.step`, no Row height menu and no `shift`+wheel
-resizing. A pinned height was the only way its rows scrolled, and per-track
-scrolling is the pattern the app is moving off. A reader wanting taller rows
-drags the track taller or focuses a clade. The retired key loads and is dropped
-(`retired` on the config schema), so an old config or share link opens, fitted.
-The glyph proportion stays the `alignments.mark.height.band` slot.
-
-The cost is the rows canvas cap (`MAX_CANVAS_DIM_PX`, 8192 device px, so
-4096 CSS px at dpr 2). Bases draw from a 5 px glyph (`MIN_HEIGHT_FOR_TEXT`), a
-~6.3 px row at MAF's 0.8 proportion, so a fitted track can show bases on about
-650 rows at dpr 2 and 1300 at dpr 1. Every common MAF (the 100-, 241-, 447- and
-470-ways, Cactus's 600-way) is under that; a larger one reads its bases through
-a clade focus. **The variant display keeps its pinned mode for that reason:** a
-cohort of thousands of samples (1000 Genomes is 2504) is common there, and fit
-would cap its rows near a pixel, so pinned rows behind the track's scroll are
-the only way to read single genotypes. Whether the mark display follows MAF is
-open.
-
-### Against `heightMode`
-
-`rows.step` and the single-lane displays' `heightMode`
-(`packages/display-kit/src/heightMode.ts`) answer the same two questions: is
-the item's height pinned, and is the track's?
-
-| Track height | Item height pinned           | Item height derived |
-| ------------ | ---------------------------- | ------------------- |
-| pinned       | `fixed`, or `rows.step: N`   | `fit`, or `rows.step: 'fit'` |
-| derived      | `grow` (single-lane only)    | none                |
-
-- `mark.height` sizes a glyph in a packed lane, whose row pitch follows from it.
-  `rows.step` sizes a labelled row's band, and the mark display sizes its glyph
-  inside that band (`mark.height.band`).
-- Single-lane `fit` shrinks glyphs down from `mark.height` and never enlarges
-  them, so mode and size are two slots there. Multi-row fit divides the plot
-  with no ceiling, so one slot, a number or `'fit'`, holds both states.
-- jbrowse-img's `heightMode:` and `featureHeight:` warn and write nothing on a
-  multi-row display; `rows.step=N` and `height:N` are the writes there.
-- Multi-row displays get no `grow`. If one gains `grow`, or a ceiling for fit,
-  one slot can no longer hold its states and `heightMode` becomes the slot
-  (ADR-257's Rejected table holds that version).
-
 ### Sub-pixel fit heights are legitimate
 
 Fit mode must not floor at 1px. A cohort with more rows than pixels has a
@@ -119,13 +76,3 @@ pixels. `packages/core/src/util/resolveRowHeight.ts` resolves `"fit"` (it is
 `FIT_ROWS`'s one home) and applies the floor, called from `RowHeightMixin` and
 the mark display's `effectiveRowHeight`; `RowHeightMixin.test.ts` is the one set
 of assertions.
-
-### Drag-resize leaves a fixed height alone
-
-Resizing the track writes `height` and nothing else. In fit mode the rows
-restretch; with a fixed `rows.step` they keep their size and the drag reveals
-more of them. Rescaling `rows.step` by the drag ratio locks content to viewport,
-so a taller track could never show an extra row.
-
-The mark display overrides `effectiveRowHeight` because its bands are rows only
-under `rows`.

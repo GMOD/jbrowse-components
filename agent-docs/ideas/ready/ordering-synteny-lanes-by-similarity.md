@@ -86,7 +86,7 @@ scale — which is the same conclusion the lane-selection entry reaches by a
 different route.
 
 A **star** PAF cannot state the pairs at any price:
-[HPRC_RELEASE2.md](../../reference/HPRC_RELEASE2.md) measured
+`git show 0fab927ea2:agent-docs/reference/HPRC_RELEASE2.md` measured
 `hprc465vsgrch38.aln.paf.gz` over 14 BGZF slices and found 39 of 780 sample
 pairs stated, with both all-vs-all adapters now raising `noSuchPairError`
 rather than drawing an empty band. What it can still support is a projection
@@ -94,7 +94,7 @@ ordering rather than a seriation — the diagonalization section below.
 
 **Do not reach for composition to fill the gap.** `jbrowse transitive-paf` was
 built, worked (88% recall at 99.8% precision on a held-out E. coli pair) and was
-deleted — `a2858d0c86` → `79080af254`, with the reasoning in HPRC_RELEASE2.md.
+deleted — `a2858d0c86` → `79080af254`, with the reasoning in that doc.
 impg does not fill it either: `-x` returns projections, and on the vs-GRCh38
 star a 1 Mb chr20 query returned 338 rows of which zero paired two non-reference
 haplotypes.

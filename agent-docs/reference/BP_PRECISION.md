@@ -74,14 +74,6 @@ is per chromosome, while cumBp is whole-assembly. `dotplotPrecision.test.ts` and
 (`starts` / `ends` / `mateStarts` / `mateEnds`) are chromosome-local feature
 coords for the detail panel and min-length cull, not the drawn positions.
 
-### Synteny adopting dotplot's shape: declined on bytes
-
-Absolute Float64 cumBp across the RPC doubles the corner bytes (roughly +8 MB per
-region at the 500k-instance whole-genome PAF target) and moves the CPU pick path
-(`projectCorners`). The one hand-written twin, `bpRel * inv + panPx` in
-`projectCorners` against `computeCorners` (Slang), is unavoidable under ADR-051.
-Converting on arrival splits the difference at the cost of both.
-
 ### `FeatPos` is absolute and is not what the ribbon is drawn from
 
 `starts`/`ends`/`mateStarts`/`mateEnds` in `SyntenyFeatureData` are the original

@@ -11,6 +11,3 @@ track has only the too-large prompt past a gene.
 rows, 464 haplotypes, whole genome. Rebuild it with
 `scripts/build_hprc_maf_summary.sh`, whose header carries the failure mode worth
 knowing before touching it.
-
-What it is worth: `agent-docs/reference/HPRC_RELEASE2.md` § "What the zoom-out
-tier is worth".

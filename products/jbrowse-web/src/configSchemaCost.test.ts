@@ -1,7 +1,6 @@
 // What building every config schema a session uses costs, and the invariant
 // that keeps it a per-track-*type* cost: creating track config nodes builds no
-// further types. CONFIG_SCHEMA_COST=1 prints the numbers behind
-// `agent-docs/measurements/config-schema-construction.json`.
+// further types. CONFIG_SCHEMA_COST=1 prints the numbers.
 interface Phase {
   types: number
   slots: number

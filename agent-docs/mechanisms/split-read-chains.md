@@ -234,7 +234,7 @@ need not have existed, and the redundancy tax of rule 3 paid for nothing.
   `readColorCategory`
   (`plugins/alignments/src/LinearAlignmentsDisplay/colorUtils.ts`).
 - The measurements, and the offline tool that answers the same question from a
-  callset: [reference/SV_MULTIHOP.md](../reference/SV_MULTIHOP.md).
+  callset: `git show 0fab927ea2:agent-docs/reference/SV_MULTIHOP.md`.
 - What is still parked in this feature area:
   [ideas/ready/sa-hops-in-the-bezier-overlay.md](../ideas/ready/sa-hops-in-the-bezier-overlay.md).
 

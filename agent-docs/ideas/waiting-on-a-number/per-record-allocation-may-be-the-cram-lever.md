@@ -7,7 +7,7 @@ description: A deep CRAM render spends 12% of the RPC worker in GC while the sli
 
 The slice workers are starved and the RPC worker spends 12% (724 ms) in GC on a
 1000x short-read render
-([CRAM_STACK_INTEGRATION.md](../../reference/CRAM_STACK_INTEGRATION.md)
+([BAM_STACK_INTEGRATION.md](../../reference/BAM_STACK_INTEGRATION.md)
 §"Slice-decode parallelism is not the lever"). The hypothesis it is consistent
 with, not a measured finding, is that we allocate one `CramSlightlyLazyFeature`
 per record (153,677 for that fixture) and then serialize the lot out of the

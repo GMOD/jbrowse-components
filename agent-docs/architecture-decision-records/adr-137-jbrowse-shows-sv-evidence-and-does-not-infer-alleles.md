@@ -24,7 +24,7 @@ reader could not see from inside the dialog.
 - **Routes where there is no event.** It proposed routes at 28–40% of ordinary
   loci on ONT data, matched normal included, and read count alone did not
   separate them from real ones
-  ([reference/SV_MULTIHOP.md](../reference/SV_MULTIHOP.md), batch study). A
+  (`git show 0fab927ea2:agent-docs/reference/SV_MULTIHOP.md`, batch study). A
   short-read test pinned "returns confidently ranked candidates that are all
   mapping artefacts".
 - **Copy numbers from read length.** The segment map cut the reference at every

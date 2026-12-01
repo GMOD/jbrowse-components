@@ -183,10 +183,10 @@ simulation weighted each tier row by its span in its start's bin and read
 within a hair of the unweighted mean, so the table said a `validCnt` was the
 only lever left; cutting the rows at the bin edges is the one that moves it,
 from
-1.75%<!--m:mark-vs-wiggle-bigwig.volvox-microarray-bw-256.meanErrPct--> to
-0.23%<!--m:mark-vs-wiggle-bigwig.volvox-microarray-bw-256.weightedErrPct-->
+1.75% to
+0.23%
 of the score range at volvox's 256 bp tier, for
-0.09ms<!--m:mark-vs-wiggle-bigwig.volvox-microarray-bw-256.tableWeightedMs-->
+0.09ms
 a screen.
 
 ## Consequences

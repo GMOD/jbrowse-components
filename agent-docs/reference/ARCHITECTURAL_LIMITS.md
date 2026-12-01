@@ -41,52 +41,20 @@ one device and has no per-canvas cap.
 
 ### No session-level GPU memory budget
 
-**Status:** Accepted (deferred).
-
-Limit checks are per buffer and per texture; nothing sums uploaded bytes across
-displays, so OOM is reportable, not preventable. ADR-035 settled that
-`pileup.maxLayoutHeight` bounds pixels, not GPU memory. **WebGL2 is the stricter HAL**: it
-refuses past the fixed `MAX_VERTEX_BUFFER_BYTES` (256 MiB) where WebGPU uses the
-adapter maximum, so a region can banner on WebGL2 and render on WebGPU. We
-accept that direction, since the unguarded WebGL2 failure is a dropped context
-that evicts a sibling.
-
-**Retire when** a HAL byte counter with cross-display LRU prune exists, or an
-OOM report arrives that the per-object guards missed.
+**Status:** Accepted. Limit checks are per buffer and per texture, so OOM is
+reportable, not preventable. **WebGL2 is the stricter HAL**: it refuses past
+`MAX_VERTEX_BUFFER_BYTES` (256 MiB) where WebGPU uses the adapter maximum, so a
+region can banner on WebGL2 and render on WebGPU.
 
 ### The MSAA target is the largest per-display allocation, and nothing counts it
 
-**Status:** Open on size.
-
-`WebGPUHal` holds one 4x MSAA color attachment per display, sized to the canvas
-(`recreateMsaaTexture`) and independent of the data, so an empty tall track costs
-what a full one does (79.2 MiB for one track dragged to 4100px).
-[GPU_PORTABILITY.md](GPU_PORTABILITY.md) §"The number that generalizes badly"
-holds the sizes; `probe-msaa-resize-cost.ts` takes the census.
-**The drivers make it resident, and then some.** On Linux Mesa, through Dawn's
-Vulkan backend (not ANGLE's WebGL2, Metal or D3D12),
-a 2532x8180 device px target (a 1266x4090 CSS px track at dpr 2, priced at
-316 MiB) held 340 MiB once drawn: in system memory on the Intel UHD 630
-(i915, from the first draw) and in VRAM on the AMD discrete GPU (radv, from
-creation), against 80 MiB for the one-sample canvas texture alone. Neither
-returned the memory to the process's counters within the probe after
-`destroy()`. The alignments display, the tallest, draws at one sample and
-allocates none since 2026-10-30. `scripts/gpu-pixels/probe-msaa-residency.ts`
-takes it from `/proc/self/fdinfo` through Dawn. Which displays draw at one
-sample, and why the rest stay at four:
+**Status:** Open on size. `WebGPUHal` holds one 4x MSAA color attachment per
+display, sized to the canvas and independent of the data (79.2 MiB for one track
+dragged to 4100px). Mesa's drivers make it resident and do not return it after
+`destroy()` (`scripts/gpu-pixels/probe-msaa-residency.ts`). Which displays draw
+at one sample:
 [ADR-283](../architecture-decision-records/adr-283-each-display-chooses-its-msaa-sample-count.md).
-Still unmeasured: whether a tile-based GPU (Apple Silicon, phones) keeps the
-target, drawn with `storeOp: 'discard'` and a `resolveTarget`, in tile memory
-and never commits it, which would make it free there.
-
-**A `union` layer is a second canvas-sized allocation, and nothing counts it
-either.** A mark display holds one per linear line declared after another
-mark, 4 B per device px on both GPU backends, from the line's first draw until
-`releaseRenderTargets`, a resize or dispose: 2.0 MB for a 1266x100 CSS px track
-at dpr 2, 17.0 MB at 1266x840. On WebGL2 it is a framebuffer outside the
-drawing buffer, which `releaseRenderTargets` gives back, and a resize frees
-the old one at the pass's next draw rather than at once. A display with no
-such line holds none (ADR-273).
+A `union` pass holds a second canvas-sized layer (ADR-273), also uncounted.
 
 ### The uniform ring drops a write past 2048 slots
 
@@ -175,39 +143,6 @@ it as MAF's `maxRowsHeight` does, so its rows stay legible.
 
 ---
 
-## Coupling
-
-### Feature tracks bake per-feature color into worker output, so a color-slot edit refetches
-
-**Status:** Accepted.
-
-Every `rpcProps()` field is an RPC cache key, so a change fires
-`SettingsInvalidate` and every visible region refetches.
-`encoding.color.value` and `utrs.encoding.color.value` are per-feature jexl
-callbacks only the worker can evaluate, so editing one re-downloads and
-re-parses every region. Theme
-colors leave as color classes and the color scale resolves on the main thread
-(ADR-167). `renderSettings` (`featureRequestViews`) builds the payload's type as a
-literal, so a slot reaches the worker only by joining the type.
-
-Two rules when auditing it:
-
-- A slot the worker reads must invalidate through itself or an `rpcProps` field
-  derived from it, or a track strands at a budget the user just raised.
-- A **resolved, viewport-dependent** budget goes on the RPC call site, never in
-  `rpcProps`, with its source slot left in the payload to carry invalidation
-  (`resolvedByteLimit()`, `maxFeatureDensity`). Otherwise crossing
-  `AUTO_FORCE_LOAD_BP` refetches identical data.
-
-Measure with `loadedRegions`, not `rpcDataMap`, which the canvas base keeps
-through a settings clear (`fetchAutorun.test.ts`).
-
-**Retire when** per-feature color leaves the worker. It cannot become a class
-— it is per feature — so the cheap intermediate is a worker-side parsed-feature
-cache keyed on adapter + region + non-visual payload.
-
----
-
 ## Correctness surfaces nothing mechanical protects
 
 ### Ordering is the contract
@@ -258,4 +193,3 @@ and fails the next one.
 **Retire when** each becomes explicit data: a `deps()` callback the
 global-fetch helper reads unconditionally, a `prepare()` that says which bail-out
 it took, and a required `rpcProps` or explicit opt-out.
-

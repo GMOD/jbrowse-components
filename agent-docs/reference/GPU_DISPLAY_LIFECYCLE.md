@@ -21,18 +21,6 @@ installer. [GPU_RENDERING.md](GPU_RENDERING.md) is the hub.
 - On `true` the mixin calls `markCanvasDrawn()`, and `painted` follows unless
   `paintSuperseded` holds.
 
-## What the mixin owns
-
-**The activity phase is one expression, `computeActivityPhase`**
-(`@jbrowse/render-core/displayPhase`), evaluated by every foundation. Customize
-through the `fetchInert` hook, never by overriding `displayPhase`.
-`viewportCurrent` is a **thunk** because it is the only input reading the
-containing view. Parity is pinned in `displayPhase.test.ts` and
-`displayPhaseWiring.test.ts`.
-
-`installGlobalFetchAutorun` is leading-edge (`leadingEdgeAutorun`): MobX's
-`{ delay }` is trailing-only and would stall cold open.
-
 ## Context-loss recovery
 
 - **A WebGL loss is silent and unfixable in place.** Calls on a lost context are

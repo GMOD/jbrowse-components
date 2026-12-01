@@ -30,23 +30,6 @@ Every canvas-drawing display **must** provide a Canvas2D draw function; the GPU
 shader path is an optional accelerator layered on top. Drawing to a canvas is
 itself a choice: circular view's `ChordVariantDisplay` is SVG on both paths.
 
-## Vocabulary
-
-- **Display** — the subject of this doc. Composed from MST mixins that supply
-  its behavior: fetch, render lifecycle, height.
-- **Backend** — the per-display object that actually draws, GPU or Canvas2D,
-  both built by `createMarkBackend` from the display's mark list; the ladder
-  picks one at runtime.
-- **Region / block** — the visible genome is split into regions
-  (`view.displayedRegions`) and finer render blocks; a display fetches and draws
-  per region. `displayedRegionIndex` is the join key between the model's data
-  map and the GPU buffers.
-- **HAL** — hardware abstraction layer; hides the WebGPU-vs-WebGL2 difference.
-- **RPC / worker** — the off-thread context where adapters fetch and parse.
-- **MST model / autorun** — a display is a `mobx-state-tree` node; `autorun` is
-  the MobX primitive that re-runs a function whenever the observables it read
-  change.
-
 ## What not to do
 
 The index of this doc's rules, complete rather than meant to be: a rule stated

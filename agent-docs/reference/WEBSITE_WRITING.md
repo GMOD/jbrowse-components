@@ -226,7 +226,7 @@ no em-dashes.
 
 ### Before adding a locus
 
-Read [DOG10K_DATASETS.md](DOG10K_DATASETS.md), [SV_MULTIHOP.md](SV_MULTIHOP.md),
+Read [DEMO_DATASETS.md](DEMO_DATASETS.md),
 [PANGENOME_GRAPHS.md](PANGENOME_GRAPHS.md),
 `ideas/collections/tutorial-ideas-audit.md` and
 `ideas/waiting-on-someone-else/figures-blocked-on-data.md`, which also lists the

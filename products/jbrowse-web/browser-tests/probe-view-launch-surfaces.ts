@@ -271,7 +271,7 @@ const censusShape = (c: Census) =>
 
 // A body pixel count is compared within this fraction and everything else
 // exactly. Chrome rasterizes one unchanged CircularView two ways from load to
-// load — see VIEW_INIT.md, "Verified in a browser" — and the gap is three
+// load, and the gap is three
 // orders of magnitude under a dropped chord or a dropped label.
 const bodyTolerance = 0.001
 

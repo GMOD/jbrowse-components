@@ -90,7 +90,7 @@ of contigs, which JBrowse opens as an alignments track:
 reference as a synteny view over a temporary assembly, from the record's CIGAR,
 `SA` tag and sequence. It reads what an aligner wrote and infers nothing, so it
 passes the three questions in
-[reference/SV_MULTIHOP.md](../../reference/SV_MULTIHOP.md) §"The line this feature
+`git show 0fab927ea2:agent-docs/reference/SV_MULTIHOP.md` §"The line this feature
 does not cross". The only way in is a read's context menu. No session spec, URL
 parameter, `jb` call or `jb2export` mode reaches it, so a tutorial cannot link
 one and a portal cannot render one.
@@ -167,7 +167,7 @@ The first three are built. `batch` writes a `links` column, the split reads
 with pieces in more than one panel of an image, and the page's support filter
 sorts a callset on it. On COLO829's der(3) it reports 29 in the tumor and 0 in
 the normal, the 29 spanning reads and 0 of 115 that
-[reference/SV_MULTIHOP.md](../../reference/SV_MULTIHOP.md) measured another way.
+`git show 0fab927ea2:agent-docs/reference/SV_MULTIHOP.md` measured another way.
 Over the whole callset, 82 records have panels to join: 67 have split reads in
 the tumor alone, 12 in the normal too, and 3 none.
 

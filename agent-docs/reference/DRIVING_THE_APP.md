@@ -182,32 +182,3 @@ decrypts it (crypto-js's OpenSSL format, `packages/core/src/util/aes.ts`); the
 result is url-safe base64 of deflate (swap `-`/`_` for `+`/`/`, pad, then
 `zlib.inflateSync`). Its `sessionTracks` name the adapter URIs, so
 `tabix -h <uri> <region>` pulls the records the user saw.
-
-## Corpora and levers
-
-- **`test_data/config_demo.json`'s `ncbi_08_24` RefSeq track filters to
-  `geneLike`**, so it never shows the gene-plus-evidence mix a user loading the
-  same GFF gets: at chr17:7.15-8.15 Mb it draws 88 features against 758. Probe
-  label density and fit decimation after `display.setGenesFilter(undefined)`.
-- **`gencode_nclist_hg38`** in the same config is a packer corpus: RBM33
-  (chr7:155.62-155.68M), MHC chr6:31.5-31.7M, chr19:1-2M.
-- **The hosted liftOver PIFs**
-  (`jbrowse.org/ucsc/hg38/liftOver/hg38To<Mate>.over.pif.gz`) are real
-  chromosome-scale CIGARs: `tabix <url> qchr1` gives the fine rows (`cg:Z`),
-  `Qchr1` the coarse (`cr:Z`), `t`/`T` the other axis. Unit fixtures hide that
-  real blocks put most indel bases in a few huge gaps. Run tabix from a scratch
-  dir; it caches the remote index in cwd.
-- **Multi-way lane UI** (changes chip, Go to, failure notes) needs
-  `jbrowse.org/demos/hprc_multiway/config.json` (track `hprc_multiway`,
-  `chr1:196,640,000-196,900,000`, the CFHR3-CFHR1 deletion): volvox's deletion
-  is under `SPLIT_AT_GAP_BP`. The spec's track sets
-  `type: 'MultiWaySyntenyDisplay'`, since a bare trackId opens the pairwise
-  display. `setLaneGenes(… { error })` shows a failure note; gene hit boxes
-  cover the gene row's top, so scan y from `glyphTop`.
-- **A lane frame rule previews on the hosted app**: open a figure's
-  `liveLinks.generated.ts` query on `jbrowse.org/code/jb2/main/`, wait for
-  `laneDecisions.size > 0`, compute new decisions in-page and hand them to
-  `display.setLaneFrames(display.renderOriginPx, map)`. The frame autorun reads
-  `laneDecisions` untracked, so they hold until the next settle. Writing a
-  config map directly throws MST's protected-node error; use
-  `configuration.rows.setSlot`.

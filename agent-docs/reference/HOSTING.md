@@ -125,14 +125,6 @@ into issues and papers. There is deliberately no `gc`.
   (GMOD/jbrowse-plugin-blat) releases through the store's `latest/` path like
   the other hub plugins.
 
-## Private files in S3
-
-Presigned URLs work (`config_guides/authentication.md`). Two silent breakages:
-`makeIndex` (`packages/core/src/util/formatGuessers.ts`) appends `.bai` to the whole
-URI, after the signature params, so spell out both locations; and `getFileName`
-returns `sample.bam?X-Amz-…`, so guessers test `/\.bam$/i` against it and guess
-nothing. Pick the type in the form or write the adapter `type`.
-
 ## Demo assets drift from their build scripts
 
 `jbrowse.org/demos/<topic>/` files are uploaded by hand, so a tutorial, its build

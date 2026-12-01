@@ -104,45 +104,11 @@ so every display inside waits for a paint nothing will make. Readiness asks
 its ruler (`scalebarOnly`, synteny rows after `compactAllViews`) says it renders
 no displays through the `rendersDisplays` hook, folded in for that view alone.
 
-## Verified in a browser
-
-jsdom cannot see a view that comes up blank or parks on a readiness gate.
-`products/jbrowse-web/browser-tests/probe-view-launch-surfaces.ts` drives each
-view type on each surface against the built app. A `CircularView` body is not
-bit-stable between loads, so the probe compares SVG body pixel counts within a
-tolerance and every canvas count exactly.
-
 ## Launching a view on a region
 
 **Take a locus in a linear view, open a different kind of view on it, sourced
 from some track.** Linear synteny does this in
 `plugins/linear-comparative-view/src/LaunchSyntenyView/`.
-
-### The convention
-
-1. **Hook `Core-extendPluggableElement`**, not a display-specific seam. Override
-   `menuItems()` (visible region) and/or `rubberBandLaunchMenuItems()`
-   (selection) on `LinearGenomeView`; override `trackMenuItems()` or
-   `contextMenuItems()` on a `DisplayType` when the entry point belongs to one
-   track.
-2. **Discover from tracks, not displays.** Read track *configs*, so connection
-   tracks count. A display-contributed `regionLaunchItems()` seam was rejected:
-   it cannot serve a track with no display. **Scan width is the launcher's
-   call.** Synteny is **view-scoped** (`launchableTracks` filters the view's open
-   tracks), because a session-wide scan preselects the first track in *config
-   order*, a choice the user never made. Read `launchableTracks`'s comment before
-   widening it.
-3. **Discover by declared capability, not adapter name**:
-   `pluginManager.getAdapterType(t).adapterCapabilities.includes('getSubgraph')`.
-   Check registration first: `getAdapterType` throws on an unregistered type.
-4. **Take the widest block, never the first.** `dynamicBlocks.contentBlocks` and
-   `getSelectedRegions()` return display order, and a rubberband dragged across a
-   region boundary puts a sliver first, so `[0]` frames 3 bp of the region the
-   user left. `widestRegion` (`regionLaunchMenuItems.ts`) picks the widest by
-   bp, ties leftmost. Under a size guard this is silent: the sliver puts an
-   illegal window under the cap, so the item renders enabled and opens a
-   degenerate view. No figure covers this (no spec has a multi-region view); the
-   unit tests do.
 
 ### Launcher gotchas
 

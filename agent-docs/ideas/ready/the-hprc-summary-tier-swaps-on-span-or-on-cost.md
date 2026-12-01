@@ -37,6 +37,6 @@ replaces the per-haplotype base rows the figure exists to show — for a detail
 read of 3.50 MB against a 5 MB budget. The gap is the one
 [reference/MAF_LARGE_BLOCKS.md](../../reference/MAF_LARGE_BLOCKS.md) §"Fetch
 dominates at 470-way" predicted;
-[reference/HPRC_RELEASE2.md](../../reference/HPRC_RELEASE2.md) §"Unpacking
+`git show 0fab927ea2:agent-docs/reference/HPRC_RELEASE2.md` §"Unpacking
 pairwise alignments from the graph" says why it is a design question rather than
 a one-liner.

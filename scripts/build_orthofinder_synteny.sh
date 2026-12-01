@@ -24,7 +24,7 @@
 #                (domesticated tetraploid AB) - wild emmer (durum's wild
 #                tetraploid ancestor). A diploid sits between bread wheat and
 #                the tetraploids because two polyploids side by side pair their
-#                copies arbitrarily (agent-docs/reference/ORTHOLOG_TABLES.md).
+#                copies arbitrarily.
 #   drosophila   melanogaster and four relatives, one copy of each genome.
 #   solanaceae   tomato, potato, pepper and Nicotiana attenuata, which share a
 #                whole-genome triplication, with coffee as the outgroup.
@@ -47,7 +47,7 @@
 # The demos run OrthoFinder 3.2. 2.5 also runs, and puts more of wheat's
 # homoeologs into one orthogroup (44,921 wheat orthogroups against 3.2's
 # 70,922), so its tauschii-wheat band draws more links, more of them between
-# subgenomes (agent-docs/reference/ORTHOLOG_TABLES.md).
+# subgenomes.
 # Usage:    bash scripts/build_orthofinder_synteny.sh [vertebrates|grasses|wheat|drosophila|solanaceae] [outdir]
 #           bash scripts/build_orthofinder_synteny.sh my_genomes.tsv [outdir]
 #

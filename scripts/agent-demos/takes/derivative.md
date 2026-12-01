@@ -5,9 +5,10 @@ and a rearrangement that joins three chromosomes inside a kilobase. The agent
 finds the chain in the VCF, pulls the reads that cross all three loci, builds
 the derivative contig from them, aligns it back, and then counts, junction by
 junction, the reads that support the derivative against those that support the
-reference. The measured facts are in `agent-docs/reference/SV_MULTIHOP.md`; the
-script that first derived them, `sv_multihop.py`, is gone (ADR-140), so the
-numbers below are the answer key.
+reference. The measured facts are in
+`git show 0fab927ea2:agent-docs/reference/SV_MULTIHOP.md`; the script that first
+derived them, `sv_multihop.py`, is gone (ADR-140), so the numbers below are the
+answer key.
 
 ```
 node scripts/agent-demos/recordDemoTui.mjs ~/agent-takes/derivative scripts/agent-demos/takes/derivative.mjs
@@ -75,9 +76,9 @@ chain 1: 3 junctions across 3 chromosome(s)
 Three of the four chains are on one chromosome; the one that crosses three is
 this, RARB on chr3, BICC1 on chr10, TRHDE on chr12. The agent's own script will
 differ in how it dedups a reciprocal pair (the tree uses a 10 bp tolerance, and
-`SV_MULTIHOP.md` explains why that number is not the segment threshold) but has
-to land on the same three junctions. Showing them is a `BreakpointSplitView` on
-hg38 with the VCF track, or the VCF's features listed.
+that doc explains why that number is not the segment threshold) but has to land
+on the same three junctions. Showing them is a `BreakpointSplitView` on hg38
+with the VCF track, or the VCF's features listed.
 
 **Turn two** is the reconstruction. Reads at the three windows, the ones whose
 alignments (primary plus `SA` tag) touch all three chromosomes, the longest as
@@ -92,8 +93,8 @@ here, on the slice above:
 longest read in the slice 78,982 bp
 ```
 
-and the shape the reconstruction has to reproduce, from `SV_MULTIHOP.md`, where
-it has been derived three independent ways:
+and the shape the reconstruction has to reproduce, from that doc, where it has
+been derived three independent ways:
 
 ```
 derivative      0-32,732  +  chr3   25,326,821-25,359,568
@@ -170,7 +171,7 @@ grouped by a tag the agent writes from that classification.
 | The chain search is instant              | `sv_multihop.py chains --min-hops 3`, 0.7 s, chain 1 as listed             |
 | No 3 GB reference is needed              | remote `faidx` of chr3, chr10, chr12 in 30 s; CRAM slice decodes on it     |
 | The EBI MD5 fallback does not replace it | `REF_PATH` to ebi.ac.uk decoded 0 reads and cached nothing                 |
-| 29 spanning reads are in the slice       | `SA` tags touching all three chromosomes, matching `SV_MULTIHOP.md`        |
+| 29 spanning reads are in the slice       | `SA` tags touching all three chromosomes, matching that doc                |
 | The per-allele counts                    | competitive alignment of all 2,089 locus reads, 2026-10-19                 |
 | `samtools consensus` exists here         | samtools 1.23                                                              |
 | The config opens in Desktop              | `open` on the `--jbrowse-out` config plus the synteny spec above, over MCP |
