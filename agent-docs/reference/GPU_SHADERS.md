@@ -8,33 +8,22 @@ kind: spec
 
 ## Shaders (Slang codegen)
 
-`packages/shader-tools/src/build-shaders.ts` compiles each `.slang` (its header
-documents the flags); SPIRV-Cross was declined in
+Edit the `.slang` and run `pnpm gen:shaders`, never the `*.generated.ts`; the
+header of `packages/shader-tools/src/build-shaders.ts` documents the directives.
+Conventions and declines:
+[ADR-005](../architecture-decision-records/adr-005-shader-codegen-slang.md),
 [ADR-061](../architecture-decision-records/adr-061-webgl2-glsl-comes-from-the-regex-adapter.md).
-Authoring conventions: [ADR-005](../architecture-decision-records/adr-005-shader-codegen-slang.md).
-Edit the `.slang` and run `pnpm gen:shaders`, never the `*.generated.ts`.
-`gen:shaders --check` (run by `pnpm verify`) names every stale shader without
-slangc, including one whose compile failed and left the old artifacts in place.
-
-**One suffix, one meaning: `_BYTES` / `_WORDS` are units; `_F32` / `_U32` /
-`_I32` are typed-array views.** `INSTANCE_OFFSET_F32` / `_U32` / `_I32` each hold
-only fields of that Slang type, so writing a `uint` field through the f32 view does
-not compile. A package that cannot import the plugin owning the `.slang`
-(`alignments-core`) gets typed layouts through `layout-out`.
 
 ### WGSL validates what GLSL waves through
 
-A shader can compile for WebGL2 and fail `createShaderModule` on WebGPU.
-`gen:shaders` runs Tint, the validator inside Chrome; naga accepts both
-violations below where Tint refuses the first.
+A shader can compile for WebGL2 and fail `createShaderModule` on WebGPU, so
+`gen:shaders` runs Tint, the validator inside Chrome.
 
 - **Derivatives (`ddx`/`ddy`/`fwidth`) must sit in uniform control flow.**
   Branching on a varying and taking a derivative inside the branch fails. Pick
   only the SDF per branch and run the derivative and ramp once after it
   (`pointMark.slang`), or branch only on a uniform (`wiggleScatter.slang`'s
   disc or square).
-- **A `max` blend takes no factors.** `BlendState` makes `{ op: 'max' }` a variant
-  with no factor fields.
 
 ## Scoring a pass's pixels on a real GPU
 
@@ -55,27 +44,15 @@ pass draws at one sample without a visual trade, the question
 
 ## Canvas scaling & hi-DPI
 
-**GPU canvases (HAL-managed):** uniforms are in CSS pixels and the HAL sets the
-backing store to `round(css × dpr)`. Do not scale by `devicePixelRatio`.
-
-**2D overlay canvases** (`MafRowOverlays` and the like) go through
-`prepareCanvas` (`packages/render-core/src/canvas2dUtils.ts`), which sizes the
-store and the box and scales the context. Skipping it blurs on Retina.
-
-**The CSS box is the store over the dpr** (`syncCanvasSize`), within half a
-device px of the extent asked for. A box spanning a fractional number of device
-px (1266 CSS px at dpr 1.25 is 1582.5) makes Chrome stretch the 1583 px store
-into it, resampling every column. The box goes in `min-`/`max-` too, so a
-component's own React `width` cannot undo it. Renderers still lay out against the
-extent, so at the far edge Canvas2D half-paints the last device px and the GPU
-spreads the extent over the whole store, a drift under half a device px that we
-accept. A box past its extent counts as scrollable overflow (seen below dpr 0.9),
-so a canvas ending at a scroll container's content edge needs an ancestor that
-clips (track canvases have `contain: strict`, view roots `overflow: hidden`).
-
-**A reaction reading `getDpr()` re-runs when the ratio changes**, as when the
-window moves to another screen with no CSS resize: a `matchMedia` resolution
-query wakes it while some reaction observes the ratio.
+- **GPU canvases:** uniforms are in CSS pixels and the HAL sizes the backing
+  store. Do not scale by `devicePixelRatio`.
+- **2D overlay canvases** go through `prepareCanvas`; skipping it blurs on
+  Retina.
+- **The CSS box is the store over the dpr** (`canvasAxis` says why), so at the
+  far edge Canvas2D half-paints the last device px and the GPU spreads the
+  extent over the whole store, under half a device px, which we accept. A box
+  past its extent counts as scrollable overflow (seen below dpr 0.9), so a canvas
+  ending at a scroll container's content edge needs an ancestor that clips.
 
 ## Antialiasing ramps: how wide, and where the width comes from
 
@@ -97,8 +74,8 @@ The right width depends on what the SDF is measured in:
   **A varying set from the same screen y the vertex converts to clip is in this
   case** (`vertCoverage`, `barInkPx`).
 - **Not a perpendicular distance in known units** (quad-local SDFs whose scale
-  differs per shape, as in `pointGlyph` and manhattan): measure with
-  `aaGradient`, taken as the **full** width.
+  differs per shape, as in `pointGlyph`): measure with `aaGradient`, taken as the
+  **full** width.
 - **Tiled cells** (hi-C bins): no per-quad AA at all, deliberately. Bins share
   exact edges, so antialiasing each produces seams. The same refusal covers marks
   that STACK (wiggle step-line quads, the coverage band's SNP/modification

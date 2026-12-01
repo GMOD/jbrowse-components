@@ -11,9 +11,8 @@ kind: spec
 - `make-pif` writes a fine tier (`t`/`q`, CIGAR) and a coarse one (`T`/`Q`, the
   CIGAR folded into `cr:Z:`, ADR-104). A tagless coarse row reads as one run
   within the header's `--coarse` bound.
-- A row carries `cg:Z:` and never `cs:Z:`. The reader prefers `cs`, so one left
-  unflipped beside a flipped `cg` draws every indel with reversed sense. A
-  second alignment string needs a reorienter that reverses op order and
+- A row carries `cg:Z:` and never `cs:Z:` (`foldCsIntoCg` says why). A second
+  alignment string needs a reorienter that reverses op order and
   reverse-complements the bases.
 - Nothing user-visible may key off which tier is loaded. `make-pif` must not
   restate a coarse row's `de:f:` through its own identity chain, and divergence

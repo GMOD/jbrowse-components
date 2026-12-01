@@ -43,8 +43,6 @@ dropped, since a masked bin read as 0 paints a huge ratio (`joinControl.ts`).
   are stored per type, chromosome, unit and binsize. The menu ticks the applied
   one, and resolving is a pure getter: a resolver that wrote would edit the
   session on opening a file that lacks the selection.
-- **The binsize override is an offset from the automatic pick**, so it follows
-  zoom rather than pinning the finest matrix at whole-genome scale.
 - **An empty binsize list is an error.** The fetch is gated on it, so without
   one the display sits on the scrim and `svgReady` never settles, hanging the
   view's export.
@@ -59,5 +57,3 @@ dropped, since a masked bin read as 0 paints a huge ratio (`joinControl.ts`).
   histogram buckets drop nearly every count into the first one.
 - **The invisibility cutoff is exported from the shader**, so the bins missing
   on screen are the bins missing from the export.
-- **A control whose shared chromosomes mostly differ in length is refused**
-  (`controlChromosomes.ts`), since two builds share names and not coordinates.

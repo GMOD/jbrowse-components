@@ -13,9 +13,9 @@ alignment empties one lane.
 
 ## What a lane draws
 
-- A gutter draws only what its source states. A source that answers no lane
-  pairs, or whose header sets `lanesReadAgainstAnchor`, holds every lane against
-  the anchor (`rowsVsAnchor`).
+- A gutter draws only what its source states. A source that names an anchor and
+  answers no lane pairs, or whose header sets `lanesReadAgainstAnchor`, holds
+  every lane against the anchor, and copy lanes always are (`rowsVsAnchor`).
 - Composing a lane pair through the anchor was built and removed. It draws what
   no source states, and through GRCh38 it loses 32,767 of 182,945 bp at C4 and
   74,291 of 231,857 at KIR.
@@ -71,8 +71,8 @@ alignment empties one lane.
 
 ## Lane fit
 
-A lane draws one block of its contig (`blocksOf`) and the rung rounds up its
-extent. A block gap of 1.5 windows was measured and drew more wide steps.
+A lane draws one block of its contig (`blocksOf`), a piece lane the whole piece,
+and the rung rounds up its extent. A block gap of 1.5 windows was measured and drew more wide steps.
 
 <!-- BEGIN GENERATED MEASUREMENT multiway-lane-fit -->
 

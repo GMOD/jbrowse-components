@@ -44,10 +44,9 @@ has it. One row per variant.
 - The Why column is the `why` of the path's entry in
   `scripts/configSpellingRulings.ts`, printed on the path's first row.
 - `pnpm autogen` refuses to write the table, and
-  `scripts/configSpellingRulings.test.ts` fails, on a differing path with no
-  entry, on a path whose variants' members or values change from the
-  `shapes` its entry pins, and on an entry whose path no longer differs. A
-  display that moves between two existing variants passes.
+  `scripts/configSpellingRulings.test.ts` fails, on a path whose variants
+  changed, differ with no entry, or no longer differ. A display that moves
+  between two existing variants passes.
 - Outside the table: any other word under a part, which meets only its own
   full path (`rows.color.scale` never meets `encoding.color.scale`, and a
   part's own `encoding` never meets the display's); which string shorthands a

@@ -15,17 +15,10 @@ container owning a canvas that several children draw on.
 
 ## A keyed fetch onto a canvas the view owns
 
-`LinearSyntenyDisplay` and `DotplotDisplay` compose `BaseDisplay` +
-`ComparativeFetchMixin` (`@jbrowse/synteny-core`) over `KeyedFetchMixin`
-(`@jbrowse/display-kit`).
-[ADR-054](../architecture-decision-records/adr-054-comparative-displays-keep-their-own-fetch.md)
-kept the separate fetch and
-[ADR-105](../architecture-decision-records/adr-105-the-comparative-displays-compose-fetchmixin.md)
-records why each ground lapsed. `installComparativeFetchAutorun` is a declaration
-over the shared `installFetch` skeleton ([FETCH_KEYS.md](FETCH_KEYS.md#the-fetch-skeleton-one-latest-wins-machine-one-phase-contract));
-each display supplies three `FetchPhases`. Its autorun body is synchronous and
-kicks the awaits into their own function, since an async body stops tracking at
-its first await.
+`LinearSyntenyDisplay` and `DotplotDisplay` compose `ComparativeFetchMixin`
+(`@jbrowse/synteny-core`) over `KeyedFetchMixin` (ADR-054, ADR-105). Each
+autorun body is synchronous and kicks its awaits into their own function, since
+an async body stops tracking at its first await.
 
 **A comparative cancel is durable until Retry**, the one deliberate difference from
 the LGV families: these displays sit on single RPCs that run for minutes, and their
@@ -38,10 +31,9 @@ more reads are tracked before `prepare()`'s bail-outs, and only a user gesture
 moves either:
 
 - `reloadCounter`: after a failure every input is unchanged, so without it Retry
-  is inert ([FETCH_KEYS.md](FETCH_KEYS.md#the-global-fetch-trigger-list-must-be-read-unconditionally)).
-- `fetchCanceled`, which closes the gate while a cancel stands. `reload()` is the
-  only thing that reopens it, so a `reload()` that bumps the counter without
-  clearing the flag wakes the autorun into a refused run.
+  is inert.
+- `fetchCanceled`: a `reload()` that bumps the counter without clearing the flag
+  wakes the autorun into a refused run.
 
 **Nothing fetch-derived may join those reads, and `error` is the one that will be
 reached for**: the skeleton clears it at every fetch start and sets it on failure,
@@ -89,8 +81,6 @@ to this.
 ## Readiness is a required prop, not a selector list
 
 Both views publish `settled` as `data-display-drawn`, a required prop on
-`RenderCanvas` (ADR-065). `PENDING_DISPLAYS` (`@jbrowse/browser-test-utils`) waits
-on that attribute. A readiness signal published as a required prop cannot forget a
-view; a hand-kept selector list can. `canvasDrawn` means "a block drew"
-([ADR-009](../architecture-decision-records/adr-009-canvas-drawn-reliability.md));
-data-readiness rides separately through `displaysSettled`.
+`RenderCanvas` (ADR-065), so no view can be forgotten as a hand-kept selector
+list forgets one. `canvasDrawn` means "a block drew" (ADR-009); data-readiness
+rides separately through `displaysSettled`.

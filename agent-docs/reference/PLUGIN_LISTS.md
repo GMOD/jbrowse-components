@@ -17,7 +17,8 @@ kind: spec
   since jbrowse.org serves every pinned version from one and a plugin would load
   into builds of another ABI; not the raw `?config=`, which is relative; nothing
   else from the query, where `adminKey` and `password` live.
-- Only a click in the plugin store writes a permanent or global list, which is
+- Only a click (the plugin store's Installed list, or Desktop's global plugins
+  dialog) writes a permanent or global list, which is
   why it skips the trust gate. A new way to write it from a url must bring the
   gate, since the plugin then runs on every visit.
 - Crash marker (`createPluginCrashMarker`, called at module scope): arm it after
@@ -37,6 +38,8 @@ kind: spec
   name.
 - Uninstall through `uninstallPlugin`, which also removes a session copy the
   loader shadowed; that copy would load on the rebuild.
-- A definition's identity is its url, never `pluginUrl`'s `'unknown url'`
-  placeholder, which makes every unloadable definition one plugin. Use
-  `maybePluginUrl`, `isPluginUrl` or `samePlugin`.
+- Compare definitions with `samePlugin` (store name, name, then url),
+  `holdsPlugin` or `isPluginUrl`, and key a trust decision on
+  `resolvedPluginUrl`, since a relative url names another file per config. Never
+  compare `pluginUrl`, whose `'unknown url'` makes every unloadable definition
+  one plugin.
