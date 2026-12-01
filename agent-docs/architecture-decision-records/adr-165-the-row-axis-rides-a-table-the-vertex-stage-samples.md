@@ -9,7 +9,7 @@ summary: "A mark's `row` lane is a stable row key, and the vertex stage samples 
 
 Accepted (2026-09-24). The mark display drives it, under `rows` and `facet`, and
 the multi-row feature display through it
-([ADR-249](adr-249-the-multi-row-feature-display-is-the-mark-display.md)).
+([ADR-249](adr-249-the-multi-row-display-is-the-mark-display-with-a-paintings-default-plot.md)).
 
 ## Context
 
