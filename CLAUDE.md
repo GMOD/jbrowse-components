@@ -54,8 +54,8 @@ exists, the rule leaves this file — lint (`no-restricted-syntax` in
 
 - **`pnpm verify`, then the changed code's own suites.** `npx jest <file>` for a
   named test file or two; `pnpm test-related` when you cannot name the blast
-  radius, or `jb-test` where it is installed, since a hook refuses
-  `test-related` there. `reference/TEST_INFRASTRUCTURE.md`.
+  radius, reading `-- --listTests` first, or `jb-test` where it is installed,
+  since a hook refuses `test-related` there. `reference/TEST_INFRASTRUCTURE.md`.
 - **The `jbrowse-web` jest project is CI's**, snapshot changes included —
   `pnpm test-ci` runs it on push, and a red there gets fixed forward.
 - **Prove a memo sabotage with `NO_RC=1 npx jest <file>`** — the React Compiler
