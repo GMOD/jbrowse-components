@@ -370,6 +370,58 @@ export const hostedConfigs: Record<string, HostedConfig> = {
         ]
       },
       {
+        "trackId": "hg38-1KGP_3202.Illumina_ensemble_callset.freeze_V1",
+        "name": "1000 Genomes SVs, Illumina high coverage (3,202 samples)",
+        "type": "VariantTrack",
+        "adapter": {
+          "type": "VcfTabixAdapter"
+        },
+        "displays": [
+          {
+            "type": "LinearVariantDisplay"
+          }
+        ]
+      },
+      {
+        "trackId": "hg38-HGSVC3-sv-insdel",
+        "name": "HGSVC3 SVs, 65 phased assemblies",
+        "type": "VariantTrack",
+        "adapter": {
+          "type": "VcfTabixAdapter"
+        },
+        "displays": [
+          {
+            "type": "LinearVariantDisplay"
+          }
+        ]
+      },
+      {
+        "trackId": "hg38-hprcArrInvBedV1",
+        "name": "HPRC inversions (UCSC)",
+        "type": "FeatureTrack",
+        "adapter": {
+          "type": "BigBedAdapter"
+        },
+        "displays": [
+          {
+            "type": "LinearBasicDisplay"
+          }
+        ]
+      },
+      {
+        "trackId": "hg38-hprcArrDupBedV1",
+        "name": "HPRC duplications (UCSC)",
+        "type": "FeatureTrack",
+        "adapter": {
+          "type": "BigBedAdapter"
+        },
+        "displays": [
+          {
+            "type": "LinearBasicDisplay"
+          }
+        ]
+      },
+      {
         "trackId": "hprc_v2_1_walk_lanes",
         "name": "HPRC release 2 haplotypes vs GRCh38, read from the haplotype walk files",
         "type": "GraphTrack",
@@ -1461,6 +1513,8 @@ export const hostedConfigs: Record<string, HostedConfig> = {
       "hg38-1KGP_3202.Illumina_ensemble_callset.freeze_V1",
       "hg38-1KGP_3202.gatksv_svtools_novelins.freeze_V3.wAF",
       "hg38-ALFA_populations",
+      "hg38-HGSVC3-sv-insdel",
+      "hg38-HGSVC3-sv-inv",
       "hg38-Max_counts_multiwig",
       "hg38-ReMapDensity",
       "hg38-ReMapTFs",
