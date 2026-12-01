@@ -115,6 +115,10 @@ Press **Open in JBrowse**. Under **NCBI RefSeq genes (hg38)**:
   degeneration hits sit one on either side of the deletion
 - the matrix under **HPRC v2.1 graph (rGFA segments)** marks the deletion in the
   row of each haplotype with it
+- below the matrix, **1000 Genomes SVs, Illumina high coverage (3,202 samples)**
+  and **HGSVC3 SVs, 65 phased assemblies** each call the deletion, about 3 and
+  10.5 kb left of where the graph starts it. **HPRC inversions (UCSC)** and
+  **HPRC duplications (UCSC)** have nothing in this window
 
 <Figure caption="The CFH / CFHR launch: the Known alleles and GWAS Catalog rows under the genes, the graph track, the variant matrix, one row per haplotype, and the structural variants called outside the graph. The red block at the foot of the matrix marks the haplotypes with the deletion." src="/img/pangenome/hprc_cfh_graph_launch.png" />
 

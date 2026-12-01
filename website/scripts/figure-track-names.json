@@ -177,6 +177,10 @@
   "https://jbrowse.org/hubs/genark/GCF/040/938/575/GCF_040938575.1/config.json": {},
   "https://jbrowse.org/pangenome/hprc-grch38/config.json": {
     "hg38_ncbiRefSeq_ucsc": "NCBI RefSeq genes (hg38)",
+    "hg38-1KGP_3202.Illumina_ensemble_callset.freeze_V1": "1000 Genomes SVs, Illumina high coverage (3,202 samples)",
+    "hg38-HGSVC3-sv-insdel": "HGSVC3 SVs, 65 phased assemblies",
+    "hg38-hprcArrDupBedV1": "HPRC duplications (UCSC)",
+    "hg38-hprcArrInvBedV1": "HPRC inversions (UCSC)",
     "hprc_bubble_score": "HPRC release 2 graph: variability (segments per bubble)",
     "hprc_minigraph_bubbles": "HPRC release 2 bubbles",
     "hprc_minigraph_segments": "HPRC v2.1 graph (rGFA segments)",
