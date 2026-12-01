@@ -1,15 +1,12 @@
 # Features plugin
 
-- **Keep a layout region's key and bounds (`regionKey`, `regionStart`,
-  `regionEnd`) on `LayoutRegionData`**, stapled at fetch time. Regions sharing
-  assemblyName + refName share a layout, so a feature spanning them gets one Y.
-  In a parallel map, a missing region falls into one group with every other
-  missing region and mis-stacks; derived from `loadedRegions`, they vanish
-  during the refetch window the display paints through.
+- **Keep a layout region's key and bounds on `LayoutRegionData`**, stapled at
+  fetch time. Derived from `loadedRegions`, they vanish during the refetch
+  window the display paints through. Regions sharing assemblyName + refName
+  share a layout, so a feature spanning them gets one Y.
 - **Map anything new the packer reads through the group's drawn axis**
-  (`drawnAxis.ts`). The packer cuts the stretches hidden between a group's
-  regions, so a raw genomic bp lets two features meeting at a collapsed-intron
-  seam share a row again and read as one.
+  (`drawnAxis.ts`), since raw genomic bp packs two features meeting at a
+  collapsed-intron seam into one row.
 - **`renderedLabelSet` (`LinearBasicDisplay/components/labelPositioning.ts`) is
   the only predicate for which labels render** — the packer's reservation, the
   walker and the positioner all read it. A disagreeing copy fails silently, as

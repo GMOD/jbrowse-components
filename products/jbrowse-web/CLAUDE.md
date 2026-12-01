@@ -1,8 +1,8 @@
 # jbrowse-web
 
 **Measure load cost as JS bytes over the wire on the initial load**, page and
-workers together (`browser-tests/measure-load.ts`, `worker-smoke.ts`), not
-bundle size; round trips: `measure-load-latency.ts`.
+workers together (`browser-tests/measure-load.ts`), not bundle size; round
+trips: `measure-load-latency.ts`.
 
 ## Browser (e2e) tests
 
@@ -22,7 +22,7 @@ Harness, goldens and readiness signals:
   where the existing ones were shot; never `-u` them elsewhere.
 - **A `-u` run rewrites every golden past the 0.5% gate**, not only the ones
   your change moved. Diff your captures against the same suites at the base
-  commit (`probe-bar-top-aa.ts`) before calling an update yours.
+  commit before calling an update yours.
 - **Run one `runner.ts` per worktree at a time**; two take each other down.
   Check `ps -Ao command | grep runner.ts` first.
 - **Key a probe against the built app off behavior**, not `constructor.name`,

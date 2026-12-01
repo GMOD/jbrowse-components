@@ -23,7 +23,7 @@ Adapter seams and array-shape measurements:
   view). `groupReadsByName` hashing slices is a priced-in cost.
 - **Walk the SA tags whatever `readConnections` says.** Linked reads, curved
   connectors and the breakpoint split view read the same tags under their own
-  settings; `readConnections` stays out of `rpcProps` (`fetchAutorun.test.ts`).
+  settings.
 
 ## BAM/CRAM hot path
 

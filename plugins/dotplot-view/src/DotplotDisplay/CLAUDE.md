@@ -3,8 +3,8 @@
 - **Change the AA ramp and the quad padding together.** The ramp is `0.5/dpr`
   CSS px and `capsuleCorner` pads the quad by the same amount; a ramp the quad
   doesn't contain crops at 50% alpha. Coverage is analytic, not `fwidth`, which
-  overshoots on diagonals. Run `shaders/dotplotCapsulePad.test.ts` after
-  touching either half.
+  overshoots on diagonals. `shaders/dotplotCapsulePad.test.ts` models the quad
+  by hand, so change it with either half.
 - The pick answers **nearest**, measured in px, and its tie-break is the order
   `visibleSegments` offers candidates (later segment first). **Pad a pick
   fixture past Flatbush's `nodeSize`** (`dotplotPickEngine.test.ts` pads to 24);
