@@ -4,8 +4,11 @@ Top level is `ARCHITECTURE.md`, `TODO.md` and this file. `ARCHITECTURE.md` is a
 map that routes to subsystem docs; depth goes in those. Everything else is
 filed:
 
-- `reference/`: settled. How a subsystem works or is operated, a measurement,
-  the datasets behind the figures.
+- `reference/`: what the code cannot say. A rule that fails silently across
+  files, how something is operated, a contract with another repo, a fact about
+  outside data, a decline with its number. Not a tour of a subsystem, a list a
+  type states, or a change log: a site rule goes in JSDoc or the nearest
+  `CLAUDE.md`, and a change that breaks no sentence here edits none.
 - `mechanisms/`: a built, load-bearing technique stated so it travels;
   [mechanisms/README.md](mechanisms/README.md) has the admission test.
 - `ideas/`: one parked proposal per file, real bugs included, in the subfolder
