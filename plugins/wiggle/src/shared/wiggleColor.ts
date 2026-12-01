@@ -161,7 +161,10 @@ export function wiggleColorEncoding(color: ColorSetting) {
   return colorEncodingOf(color, WIGGLE_FIELD_PRESETS)
 }
 
-/** The white a heatmap fades from at the `origin`. */
+/**
+ * The white a heatmap fades from at the `origin`, in both themes: a dark one was
+ * declined, since it costs the data colors their readability.
+ */
 export const WIGGLE_RECT_MIDDLE = '#ffffff'
 
 /**
