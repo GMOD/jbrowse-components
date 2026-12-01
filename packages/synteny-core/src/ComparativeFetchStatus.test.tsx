@@ -104,8 +104,8 @@ test('an idle display draws neither', () => {
 // The cancel and the retry, which this binding passed neither of for as long as
 // it existed — so these were the only two displays in the product with no way
 // to stop a slow load, while the component underneath supported both the whole
-// time (ADR-054 §2 recorded it as a feature gap). Both sets get them, because
-// both read the same three members off the same model.
+// time. Both sets get them, because both read the same three members off the
+// same model.
 //
 // Which button each test drives is a matter of which delay it can avoid, not of
 // which set is interesting: the plain set draws its Cancel the moment the

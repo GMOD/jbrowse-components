@@ -127,6 +127,6 @@ untouched.
 
 ## Related
 
-- ADR-010 (synteny/dotplot pixel offsets)
+- ADR-067 (synteny/dotplot window-relative corners)
 - ADR-012 (synteny worker output split)
 - ADR-033 (synteny/dotplot LOD — prune at data layer)

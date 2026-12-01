@@ -66,7 +66,7 @@ choice (which pos/neg color split the user picked) and adapters had no business
 knowing about it.
 
 The split moved to the executor's `processFeaturesFromArrays`, and then off the
-worker entirely (ADR-016, superseded), so `bicolorPivot` reaches no adapter and
+worker entirely (ADR-144), so `bicolorPivot` reaches no adapter and
 no RPC. Adapters return `RawFeatureArrays`; display-side transformations stay on
 the display side of the wire.
 

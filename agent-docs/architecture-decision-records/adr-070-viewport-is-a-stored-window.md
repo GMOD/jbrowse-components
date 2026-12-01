@@ -97,9 +97,8 @@ honors the window and a later measure that does not is two rules for one event.
 - A resize is now a zoom, and a zoom is a solved case: `FetchVisibleRegions`'
   300ms debounce coalesces the gesture into one refetch, its in-flight guard
   caps concurrent batches at one, and `rpcDataMap` is overwritten in place
-  rather than cleared, so nothing blanks. ADR-008 accepted per-zoom refetch and
-  ADR-006 is why it does not flicker; this change adds no new failure mode to
-  either, it routes a second gesture through them.
+  rather than cleared, so nothing blanks. ADR-006 is why it does not flicker; this change routes a second gesture
+  through it.
 - `bpPerPx` is derived, so it carries a ULP of division residue and is not the
   literal a caller passed to `zoomTo`. Every consumer that compares it —
   `isCacheValid` in wiggle and variants, the coarse-block gate — compares

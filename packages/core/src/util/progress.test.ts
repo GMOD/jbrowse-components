@@ -845,7 +845,7 @@ describe('aggregateStatus', () => {
     expect(statusFraction(agg)).toBeCloseTo(0.455)
   })
 
-  // ADR-072. The regions of one fan-out cross phase boundaries at different
+  // ADR-080. The regions of one fan-out cross phase boundaries at different
   // times, and the phases do not measure the same thing: the canvas RPC
   // downloads bytes and then lays out features, so a summed bar was scaled by
   // whichever slot happened to hold the bigger raw total. 400kb of bytes beside
@@ -1019,7 +1019,7 @@ describe('createStatusFanOut', () => {
 
   // a slot moving to its next phase is not a slot that finished the batch, and
   // the phases are incommensurable anyway — bytes summed with features is the
-  // reading ADR-072 removed
+  // reading ADR-080 removed
   it('does not charge a finished phase against a different one', () => {
     const seen: RpcStatus[] = []
     const slot = createStatusFanOut(s => seen.push(s))
@@ -1454,7 +1454,7 @@ describe('a fan-out behind one window stream', () => {
   // configuration of every fan-out over like files — `fetchAndMaybeUnzip`'s
   // default "Downloading file", the comparative adapters' N PAFs, a
   // MultiWiggle's subadapters. Given a label per file the dead slot leaves the
-  // winning phase altogether and its charge stops mattering (ADR-072).
+  // winning phase altogether and its charge stops mattering (ADR-080).
   //
   // The rejecting file is charged the 100 bytes it read, so what the three
   // survivors are still driving reads 1100 of 3100. Charged its full 1000 it

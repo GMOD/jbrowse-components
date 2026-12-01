@@ -49,11 +49,11 @@ not.
   extreme (`wiggleLayers.ts`). A mark takes one flat set of channels a region,
   and render-core's channel functions only pick fields, so a thousand sources
   would be joined at encode time and kept. That retained copy is what
-  [ADR-127](adr-127-line-stays-wiggles.md) and
+  [ADR-184](adr-184-a-line-is-a-mark.md) and
   [ADR-152](adr-152-wiggle-stays-off-the-column-encoder-until-two-lanes-go.md)
   measured and refused.
 - **The painters' speed.** A declared form lands at 1.00x the hand-written
-  path (GRAMMAR_OF_GRAPHICS.md, rule 3). ADR-127 measured the shared line's
+  path (GRAMMAR_OF_GRAPHICS.md, rule 3). ADR-184 measured the shared line's
   Canvas2D paint at 1.08-1.12x, and `barMark.paintBlock` does the same
   per-instance row and color work; no plan reached 1.00x. `pointMark`'s
   record is 24 bytes against wiggle's 20, about 17% off scatter's zoom

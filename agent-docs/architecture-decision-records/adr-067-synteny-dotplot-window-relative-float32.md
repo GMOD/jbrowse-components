@@ -1,15 +1,13 @@
 ---
 status: Accepted
-summary: "Synteny and dotplot corners are window-relative Float32 against a fetch-time base (supersedes ADR-010 and ADR-018)"
+summary: "Synteny and dotplot corners are window-relative Float32 against a fetch-time base"
 ---
 
 # ADR-067: Synteny and dotplot corners are window-relative Float32
 
 ## Status
 
-Accepted. Supersedes ADR-010 (pre-projected pixel offsets) and ADR-018 (hi/lo
-Float32), and moots ADR-023, whose subject — per-instance `padTop`/`padBottom` —
-no longer exists.
+Accepted.
 
 ## Context
 
@@ -18,10 +16,9 @@ own `bpPerPx` and region ordering. So a corner is **cumulative bp across the
 whole axis**, not the chromosome-local uint32 LGV emits — Gbp scale, past
 Float32's mantissa and past uint32 on large assemblies.
 
-ADR-010 stored pre-projected pixels (drifted on zoom, ULP floor in the format).
-ADR-018 stored a 4096-aligned hi/lo Float32 pair (8 bytes/corner, exact only
-below `2³⁶ ≈ 68.7 Gbp`). Both were answering "how do we fit a genome-scale
-magnitude into Float32." We never have to.
+Pre-projected pixels drift on zoom, and a 4096-aligned hi/lo Float32 pair costs
+8 bytes a corner and is exact only below `2³⁶ ≈ 68.7 Gbp`. Both answer "how do
+we fit a genome-scale magnitude into Float32." We never have to.
 
 ## Decision
 
@@ -97,9 +94,7 @@ anyway, since a corner is cumBp rather than chromosome-local bp.
 ## Consequences
 
 - No whole-assembly size ceiling.
-- 4 bytes per corner. `padTop`/`padBottom`, the `viewPad0`/`viewPad1` uniforms
-  and `hpmath.slang`'s `hpCornerScreenX` are all gone. The LGV
-  `hpSplitUint`/`hpToClipX` path is untouched.
+- 4 bytes per corner, and no per-instance padding.
 - Pan and zoom within a fetch window stay uniform-only updates.
 - **So a rule that reads the pan cannot be answered where the geometry is
   built.** The geometry outlives the pan by design, and `panPx` is the only thing
@@ -133,13 +128,16 @@ anyway, since a corner is cumBp rather than chromosome-local bp.
 
 ## Rejected alternatives
 
-- **hi/lo Float32 (ADR-018)** — twice the bytes and a 68.7 Gbp ceiling, for a
-  problem the base subtraction removes for free.
-- **Pre-projected pixels (ADR-010)** — zoom-dependent, ULP floor in the format.
-- **Per-region uniform table / per-region-pair draws / 1D-texture table** —
-  rejected in ADR-010 and again in ADR-018 for `MAX_REGIONS`, O(N×M) draw
-  scaling, and parallel-data-path cost. The base subtraction sidesteps
-  per-region addressing entirely.
+- **hi/lo Float32** — twice the bytes and a 68.7 Gbp ceiling, for a problem the
+  base subtraction removes for free.
+- **Pre-projected pixels** — zoom-dependent, ULP floor in the format. A single
+  Float32 of absolute cumBp has the same floor: its ULP at 8e8 is about 64.
+- **One draw per region pair** — O(N×M), and fragmented assemblies reach
+  1000×1000 pairs.
+- **A per-region uniform table** — a hard `MAX_REGIONS`, and the shader codegen
+  would need array fields. A 1D-texture table lifts the cap with a parallel data
+  path for what is a uniform write. The base subtraction sidesteps per-region
+  addressing entirely.
 - **Absolute Float64 across synteny's RPC, for consistency with dotplot** —
   declined; see above and `reference/BP_PRECISION.md` for the conditions that
   would change the verdict. Converting on arrival instead is the worst of both:

@@ -52,7 +52,7 @@ proportion (allelic balance, LOH, allele-specific patterns at a glance). Make
 coverage-summary-mode a setting that *defaults to following* color-by where a mapping
 exists, rather than welding them. Caveats: each mode is a compute+pack+draw+shader
 quadruple (maintenance); coverage meaning different things per mode needs a clear
-axis/legend that changes with it; per ADR-016 it belongs in the worker (mode changes
+axis/legend that changes with it; per ADR-144's general rule it belongs in the worker (mode changes
 infrequently, per-base pass is cheap → rpcProps). Start with MAPQ/discordancy as the
 proof point. Cross-ref [bigly](https://github.com/brentp/bigly).
 

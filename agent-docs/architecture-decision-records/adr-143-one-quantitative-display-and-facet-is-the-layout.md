@@ -12,8 +12,7 @@ Accepted (2026-09-19). Follows
 [ADR-142](adr-142-one-value-scale-object.md). Extends
 [ADR-130](adr-130-a-facet-is-the-displays-and-splits-before-each-layers-steps.md)
 and [ADR-131](adr-131-a-categorical-channel-is-one-config-object.md)'s `facet`
-object to the quantitative display; ADR-016's pos/neg color split is already
-superseded and untouched here.
+object to the quantitative display.
 [ADR-157](adr-157-a-row-displays-arrangement-is-the-rows-config-object.md)
 supersedes the `facet` half: the layout is `rows: 'source'`, and the row order
 is `rows.domain`.

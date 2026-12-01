@@ -49,8 +49,8 @@ adapter dropped it in silence. Three reviews of that state found:
   a namespace whole before any member lands. Each leans on the throw, so
   `'warn'` on the channel objects would have turned a typo in an edit into a
   console line and a write of nothing.
-- **Adapters stayed open for a reason that was not the stated one.** ADR-214
-  blamed the pluggable union's snapshot processor. The adapter `uri` shorthand
+- **Adapters stayed open for a reason that was not the stated one.** The first
+  closed-schema build blamed the pluggable union's snapshot processor. The adapter `uri` shorthand
   already ran in each adapter's own `preProcessSnapshot`; `fillLocations` put
   the shorthand's keys back on the snapshot, so a closed adapter met `uri`.
   With every track schema closed and adapters open, the loose track form,

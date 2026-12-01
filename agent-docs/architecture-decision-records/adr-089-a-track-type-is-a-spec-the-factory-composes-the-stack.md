@@ -75,7 +75,7 @@ nothing about alignments, the comparative views or the circular view.
 ## Rejected alternatives
 
 **Thin the mixins further.** At the inference ceiling; every consolidation
-proposal on record was declined on real grounds (ADR-041, ADR-054).
+proposal on record was declined on real grounds (ADR-041).
 
 **A DSL that also derives the shader.** ADR-051 stands: a draw stage is not
 transpiled. The `gpu` block is hand-written per shape; a mark library on top

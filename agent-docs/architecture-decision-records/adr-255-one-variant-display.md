@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "The multi-sample display, records band included, is registered as `LinearVariantDisplay`; the feature-based one is retired and v4 configs re-root under `records`. Supersedes ADR-250; amends ADR-168, ADR-232 and ADR-254"
+summary: "The multi-sample display, records band included, is registered as `LinearVariantDisplay`; the feature-based one is retired and v4 configs re-root under `records`. Amends ADR-168, ADR-232 and ADR-254"
 ---
 
 # ADR-255: One variant display

@@ -134,5 +134,4 @@ coordination once that work lands.
 
 - ADR-005 (shader codegen — never hand-edit `*.generated.ts`)
 - ADR-012 (synteny worker output split)
-- ADR-023 (synteny per-instance pad memory)
 - ADR-024 (per-backend snapshots on real GPU — the verification harness used here)

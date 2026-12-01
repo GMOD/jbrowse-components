@@ -74,12 +74,11 @@ export const noUncancellableRpcCall = {
 // itself. `attachRenderingBackend` keeps the callbacks from its FIRST call, so
 // everything they close over has to be built inside the setup thunk — and eight
 // displays each hand-rolling the attach was eight places for that to go wrong
-// silently, since a later call just drops what it allocated. See ADR-079 and
-// ADR-088.
+// silently, since a later call just drops what it allocated. See ADR-088.
 export const noHandRolledAttach = {
   selector: "CallExpression[callee.property.name='attachRenderingBackend']",
   message:
-    'Call installUpload rather than attachRenderingBackend. The mixin keeps the callbacks from the first call only, so an upload diff’s memo has to live in the setup thunk — the installer owns that, and a hand-rolled attach rebuilds and drops it on every context-loss recovery. A backend that takes one batch rather than keyed cells has no installUpload form: build everything its callbacks close over inside the setup thunk and disable this line saying so. See ADR-079.',
+    'Call installUpload rather than attachRenderingBackend. The mixin keeps the callbacks from the first call only, so an upload diff’s memo has to live in the setup thunk — the installer owns that, and a hand-rolled attach rebuilds and drops it on every context-loss recovery. A backend that takes one batch rather than keyed cells has no installUpload form: build everything its callbacks close over inside the setup thunk and disable this line saying so. See ADR-088.',
 }
 
 // `initialized` and `ready` are one-sided: neither ever goes true on the error

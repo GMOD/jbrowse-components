@@ -529,16 +529,8 @@ const DOC_ABSENT_ON_PURPOSE = new Set([
   // reference/FETCH_KEYS.md §"Theme-derived render inputs are session getters": the
   // volatile-plus-useEffect shape it rules out, contrasted with the getter.
   'setColorPalette',
-  // adr-068 §"What this bought" and adr-057, which name the two halves of the
-  // dockview seam they respectively removed and defended: the suppression flag
-  // that was unenforceable, and the layout-echo comparison. An ADR recording
-  // what a decision deleted is the one place naming an absent symbol is the
-  // point rather than a mistake.
-  //
-  // Both were also quoted by packages/app-core/CLAUDE.md until that file was
-  // trimmed to the rules and the archaeology was left to the ADRs. If a third
-  // doc ever needs one of these, that is the signal the story is being retold
-  // rather than cited.
+  // adr-068, which names the two halves of the dockview seam it removed: the
+  // suppression flag that was unenforceable, and the layout-echo comparison.
   'withSuppressedPanelRemoval',
   'layoutsEqual',
   // adr-007:

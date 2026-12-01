@@ -29,7 +29,7 @@ Each packer takes `SourceRenderData[]`, which is what `buildSourceRenderData` re
 the wire, which is the thing being avoided. And `buildSourceRenderData` is where
 the pivot lives: `makeSummaryLayers` colors every band around it, which is why
 the resolved color and its `origin` sit in **`gpuProps`** and, since the
-worker-side split was deleted (ADR-016, superseded), nowhere else. The ENCODER is what needs the
+worker-side split was deleted (ADR-144), nowhere else. The ENCODER is what needs the
 value — the SVG export encodes through `encodeWiggleRegions`
 (`LinearWiggleDisplay/renderSvg.tsx`) and would otherwise color its bands
 around nothing. A worker-side pack would have to be handed the pivot as a pack
@@ -45,14 +45,11 @@ most of what moves it — color, plot type, summary score mode, re-sort — does
 a second encoder rather than relocating the first, and the two must agree
 forever.
 
-That O(N cached regions x K) main-thread re-encode is exactly the cost
-[ADR-016](../../architecture-decision-records/adr-016-bicolorpivot-stays-in-worker.md)
-measured when the proposal was to move the pos/neg split the OTHER way,
-main-thread-ward. That ADR is superseded — the split was deleted rather than
-moved — but it does not forbid this move, and its argument runs in its favour, since a worker-side encode is the O(K)-per-region side it preferred
-— but it is the same accounting, and its rule ("only move worker computation to
-`gpuProps` when the setting changes frequently AND the per-feature work is cheap
-or expressible as a uniform") is what a reader should apply here.
+That O(N cached regions x K) main-thread re-encode is the cost
+[ADR-144](../../architecture-decision-records/adr-144-one-color-object-on-the-quantitative-display.md)'s
+general rule prices (move worker computation to `gpuProps` only when the setting
+changes often and the per-feature work is cheap or expressible as a uniform). A
+worker-side encode is the O(K)-per-region side that rule prefers.
 
 **The blocker nobody listed is retention.** Today the packed buffer is
 transient — pack, upload, garbage. In the upload payload it is resident for the

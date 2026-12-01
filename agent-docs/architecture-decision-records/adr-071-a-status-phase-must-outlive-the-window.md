@@ -132,7 +132,7 @@ a change to a helper every status consumer shares.
   fixing it: `aggregateStatus` summed `current`/`total` across slots in different
   phases, so a fan-out where one region downloaded bytes while another laid out
   features produced a fraction scaled by whichever slot held the larger raw
-  total. ADR-072 addresses that separately.
+  total. ADR-080 addresses that separately.
 
 ## Revisit if
 

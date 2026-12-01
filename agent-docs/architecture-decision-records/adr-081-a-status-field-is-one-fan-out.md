@@ -103,7 +103,7 @@ arithmetic to drift.
 
 ### What a two-operation aggregate means
 
-ADR-072's rule is that only operations in the same phase are summable, and a
+ADR-080's rule is that only operations in the same phase are summable, and a
 sources fetch and a region fetch are never in the same phase. So the aggregate
 is always the rank rule picking one: whichever operation reached its phase
 first holds the label, and the bar under it is that phase's own. That is not a

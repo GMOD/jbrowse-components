@@ -22,9 +22,8 @@ priced canvas's packer against the encoder at 3.11x,
 [ADR-118](adr-118-the-packers-share-a-rule-not-a-step.md)
 priced the pileup's layout against the `pileup` step at 4.23x and said in as many
 words that "the packing is not what costs — the `Feature[]` on both sides of it
-is", and
-[ADR-127](adr-127-line-stays-wiggles.md)
-refused a `line` shape over 16 retained bytes a feature rather than over speed.
+is", and a `line` shape was refused over 16 retained bytes a feature rather than over
+speed ([ADR-184](adr-184-a-line-is-a-mark.md)).
 
 Wiggle's main path never builds a `Feature`. `processFeaturesFromArrays` copies
 `RawFeatureArrays {starts, ends, scores}` into interleaved positions and a score

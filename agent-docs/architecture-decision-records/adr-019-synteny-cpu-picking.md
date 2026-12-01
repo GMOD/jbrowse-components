@@ -96,8 +96,8 @@ This duplication was already required because `Canvas2DSyntenyRenderer` is
 the SVG-export path — `renderSvg.tsx` reuses `drawSyntenyTrack`, so the JS
 geometry math must already match the shader. Picking just consumes the
 existing duplicate. The `// SYNC:` comment markers flag the matched pairs
-explicitly. ADR-018 (cumulative-bp + hp-math storage) already documented
-the bp-space contract that both paths honor.
+explicitly. ADR-067 states
+the bp-space contract both paths honor.
 
 ## When this might not generalize
 

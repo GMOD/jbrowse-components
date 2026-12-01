@@ -158,8 +158,8 @@ export default function FetchMixin() {
        * The latest-wins machine `runFetch` wraps: abort rotation, the
        * `isCurrent` guard, the status slot and the supersede-versus-end rule
        * (ADR-080, ADR-081). A second concurrent fetch on the same display
-       * holds its own rotation (ADR-054 §1, which ADR-105 keeps). It takes a slot on this
-       * display's `statusWindow` rather than opening a second window.
+       * holds its own rotation (ADR-105). It takes a slot on this display's
+       * `statusWindow` rather than opening a second window.
        */
       fetchRotation: createAbortRotation(self, {
         statusWindow: self.statusWindow,

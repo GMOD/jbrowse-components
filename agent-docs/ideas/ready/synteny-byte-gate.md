@@ -52,7 +52,7 @@ banners the display's ordinary use. The budget needs:
 ## Also in scope when picked up
 
 The plain `LinearSyntenyDisplay` / dotplot fetches read the same files with no
-gate at all (ADR-054 family, no `RegionTooLargeMixin`); whether they want one is
+gate at all (ADR-105 family, no `RegionTooLargeMixin`); whether they want one is
 a separate question — their LOD tiering already bounds the common case, which
 is why this file is only about the LGV-hosted display where the opt-in is
 already composed and silently inert.

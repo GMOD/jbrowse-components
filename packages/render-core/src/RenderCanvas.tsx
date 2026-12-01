@@ -25,7 +25,7 @@ export interface RenderCanvasHandle {
  * 2D context not available" — and more generally a canvas's context kind is
  * permanent, so a re-init whose HAL ladder lands on a different rung than last
  * time cannot bind at all. These consumers keep their canvas mounted through an
- * error by design (ADR-025), so they must key it; `DisplayChromeBase` keys its
+ * error by design (ADR-026), so they must key it; `DisplayChromeBase` keys its
  * render-prop body on the same value for the displays on the chrome, which it
  * does *not* get for free from the `renderError` unmount (that covers only a
  * reported loss — see the `canvasKey` note in useRenderingBackend.ts).

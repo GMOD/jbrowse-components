@@ -217,7 +217,7 @@ second texture, and the painters reading the table where they read
 `source.color`. Whiskers scatter's per-instance tints (`colorsAbgr`) need a
 band index in the row word, or they keep a color lane.
 
-### 4. ADR-016, re-measured: don't move the split, delete it — landed
+### 4. The sign split, re-measured: don't move it, delete it — landed
 
 **Landed 2026-09-19.** The worker no longer partitions, the six `pos*`/`neg*`
 fields are off `WiggleFeatureArrays`, and the color settings left `rpcProps`
@@ -238,7 +238,7 @@ identical.
 Moving it into `buildSourceRenderData` as the parked idea proposes puts those
 57-85ms on the main thread per region arrival. Under `createEncodeMemo` the
 split also re-runs on every `gpuProps` change (color, sort, plot type) unless
-it gets its own memo. ADR-016's rule already names the better exit: work
+it gets its own memo. ADR-144's general rule already names the better exit: work
 "expressible as a uniform". `origin` is already a uniform, so with #3 the GPU
 colors by sign and the split disappears instead of moving, and a change to the
 cut costs no refetch and no re-encode.

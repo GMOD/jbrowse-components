@@ -38,6 +38,34 @@ const STATUSES = [
 // Numbers whose ADRs were deleted. They keep a row so the gap is explained and
 // nobody reuses the number.
 const REMOVED: { range: string; sortKey: number; note: string }[] = [
+  ...Object.entries({
+    '001': 'Folded into ADR-060',
+    '002': 'Folded into ADR-004',
+    '003': 'Folded into ADR-006',
+    '008': 'Folded into ADR-125',
+    '010': 'Folded into ADR-067',
+    '016': 'Folded into ADR-144',
+    '017': 'Folded into ADR-078',
+    '018': 'Folded into ADR-067',
+    '023': 'Folded into ADR-067',
+    '025': 'Folded into ADR-026',
+    '042': 'Folded into ADR-045',
+    '046–048': 'Folded into ADR-111',
+    '054': 'Folded into ADR-105',
+    '057': 'Folded into ADR-068',
+    '063': 'Folded into ADR-111',
+    '072': 'Folded into ADR-080',
+    '075': 'Folded into ADR-092',
+    '079': 'Folded into ADR-088',
+    '127': 'Folded into ADR-184',
+    '214': 'Folded into ADR-217',
+    '242': 'Folded into ADR-245',
+    '250': 'Folded into ADR-255',
+  }).map(([range, note]) => ({
+    range,
+    sortKey: Number.parseInt(range, 10),
+    note,
+  })),
   {
     range: '013–015',
     sortKey: 13,

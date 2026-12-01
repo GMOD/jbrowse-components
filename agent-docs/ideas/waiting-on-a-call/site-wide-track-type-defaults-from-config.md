@@ -23,9 +23,9 @@ same site with the same `config.json`, so nothing has to be baked.
 
 Two lessons still bind it:
 
-- At-default and unset are the same bytes once stripped (ADR-063). A default
+- At-default and unset are the same bytes once stripped (ADR-111). A default
   that is not the schema's own default cannot survive a round trip.
-- No read-time cascade in `getConf` (ADR-046 measured ~60% on every read).
+- No read-time cascade in `getConf` (ADR-111 measured ~60% on every read).
 
 ## Declined: a `Core-preProcessTrackConfig` plugin
 

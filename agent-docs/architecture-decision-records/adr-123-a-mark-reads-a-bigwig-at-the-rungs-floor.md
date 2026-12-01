@@ -38,9 +38,8 @@ scale falls to 1, and the only tier that can win is one reduced to 2 bp. A
 made that visible: the display resolved a width on the 1/2/5 ladder and then
 binned full-resolution rows in the worker over a file that held the coarse
 answer already. Correct, and paid for twice. The wiggle display has never had
-the problem: it sends the view's `bpPerPx` through `zoomFetchArgs()` and
-refetches on every zoom step under
-[ADR-008](adr-008-wiggle-strict-bpperpx-equality.md)'s strict equality.
+the problem: it sends the view's `bpPerPx` and refetched on every zoom step
+until [ADR-125](adr-125-the-adapter-declares-the-zoom-range-its-answer-serves.md).
 
 Two things stood between the mark display and the same call.
 
@@ -71,7 +70,7 @@ argument are one fact, the way `fetchInputs.ts` asks.
 **The value is the view's `bpPerPx`, as wiggle sends it.** bbi then picks the
 finest tier whose reduction level fits twice into a pixel, so the mark display
 and the wiggle display read the same tier at the same zoom, and tier rows are
-at most two pixels wide. A zoom step refetches, under ADR-008, for the BigWig
+at most two pixels wide. A zoom step refetches for the BigWig
 alone; a BAM under the same display sends nothing and refetches only where an
 `auto` bin crosses a rung. Refetching per step is the cost this ADR accepts
 until the adapter declares the zoom range its answer serves, which retires

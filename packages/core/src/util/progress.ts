@@ -8,8 +8,8 @@ declare const process: { env: { NODE_ENV?: string } }
 
 // The out-of-band progress channel, from a worker's phase helpers to the one
 // status field a loading indicator reads. Why it is shaped this way:
-// ADR-071 (every status goes through the window), ADR-072 (only one phase at a
-// time is summable), ADR-080 (a phase ends when its slot stops reporting it),
+// ADR-071 (every status goes through the window), ADR-080 (only one phase at a
+// time is summable, and a phase ends when its slot stops reporting it),
 // ADR-087 (a phase's retire says how it ended). Those hold the defects each rule
 // was written against; this file states the rules.
 //
@@ -165,7 +165,7 @@ type PhaseOutcome = 'completed' | 'failed'
  * the wire. A phase clear and a phase that threw arrive as the same `''`, and on
  * the per-region fetch path a clear *is* a completion — charging it less than
  * its total is what made the shared bar run backwards as a batch landed
- * (ADR-072, and `FetchMixin.test.ts` pins it by name). So the outcome travels as
+ * (ADR-080, and `FetchMixin.test.ts` pins it by name). So the outcome travels as
  * a value the `finally` writes, and the credit follows the value.
  *
  * **A value rather than a second callback argument**, because it has to survive
@@ -826,7 +826,7 @@ function measurable(vote: PhaseVote) {
  * **Only operations in the same phase are summed.** `current`/`total` are
  * additive within a phase — bytes with bytes, features with features — and
  * incommensurable across one, so one phase wins and the rest are charged below
- * (ADR-072). A fan-out whose slots share one phase, the common case, is a plain
+ * (ADR-080). A fan-out whose slots share one phase, the common case, is a plain
  * Σcurrent/Σtotal.
  *
  * **The phase that wins is the earliest one the batch is still in** (ADR-080). A

@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "A display given a config key it does not declare draws without it and names the key on the console, and `DisplayType` registers any schema. Supersedes ADR-214's refusal; ADR-221 replaces `closed: 'warn'` with a boolean"
+summary: "A display given a config key it does not declare draws without it and names the key on the console, and `DisplayType` registers any schema. ADR-221 replaces `closed: 'warn'` with a boolean"
 ---
 
 # ADR-217: A display names a key it does not declare, and draws
@@ -11,17 +11,14 @@ Accepted (2026-10-07).
 [ADR-221](adr-221-a-closed-schema-warns-on-load-and-refuses-on-a-write.md)
 supersedes the `'warn'` value and the third decision bullet: `closed` is a
 boolean, a load warns and a write refuses, and a display is closed by
-construction. Supersedes the refusal and the registration check of
-[ADR-214](adr-214-a-display-refuses-a-key-it-does-not-declare.md).
-[ADR-133](adr-133-a-channel-objects-slots-are-each-valid-alone.md)'s closed
-channel objects are unchanged.
+construction. [ADR-133](adr-133-a-channel-objects-slots-are-each-valid-alone.md)'s
+closed channel objects are unchanged.
 
 ## Context
 
-ADR-214 closed every display's config schema, so a key a display did not
-declare failed the track's load, and made `DisplayType` throw on a schema that
-was not closed. A review the same day found the rule cost more than the typo it
-caught:
+Closing every display's schema, so that an undeclared key failed the track's
+load, and making `DisplayType` throw on an open one, was built and reversed the
+same day. It cost more than the typo it caught:
 
 - **One plugin display stopped the app.** `createPluggableElements` does not
   isolate a plugin, so the hosted graph plugin's `LinearGraphDisplay`, built
@@ -61,6 +58,9 @@ caught:
 
 - **Refuse in-tree, warn for plugins.** It fixes the outage and keeps the
   version problem.
+- **`DisplayType` closing the schema it is handed.** A derived schema built
+  before registration copies its base's options at construction, so a flag set
+  later misses it.
 - **A notice on screen for every door.** The check runs while a snapshot is
   preprocessed, before a session exists to notify, and the `displayDefaults`
   door already answers on the console.

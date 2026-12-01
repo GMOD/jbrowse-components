@@ -59,7 +59,7 @@ the move:
    main-thread. Rows baked in the worker would be stale in exactly the frames
    that ADR exists to cover.
 
-ADR-035 records a fifth consequence already relied on elsewhere: the worker
+ADR-035 relies on a fifth consequence: the worker
 cannot know which reads overflow the row cap, because it does not know the rows.
 
 ## What to attack instead

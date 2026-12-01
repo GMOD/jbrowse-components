@@ -98,7 +98,7 @@ const DotplotCanvas = observer(function DotplotCanvas({
       />
       {/* `onReset` is not optional in practice here, though the prop is. This
         is a drop-to-primitive consumer: the canvas stays mounted through the
-        error (ADR-025), so nothing unmounts it to force a re-init the way
+        error (ADR-026), so nothing unmounts it to force a re-init the way
         DisplayChrome's `renderError` phase does. `useRenderingBackend`'s
         auto-recovery gives a context loss two attempts on a backoff and then
         stops "leaving the manual Retry button" — so without this the display

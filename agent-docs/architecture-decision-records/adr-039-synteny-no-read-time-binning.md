@@ -123,4 +123,4 @@ the deferred binned tier is still the only N→M lever and still deferred.
 
 - ADR-033 (synteny/dotplot LOD — the tier taxonomy this builds on)
 - ADR-012 (synteny worker output split)
-- ADR-018 (synteny cumulative-bp storage)
+- ADR-067 (synteny window-relative corners)

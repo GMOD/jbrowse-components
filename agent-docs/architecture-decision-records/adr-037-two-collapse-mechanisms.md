@@ -132,12 +132,7 @@ features per pixel and this counts depth, so 25 records called at one bp pass th
 gate and pile 25 deep. It is a promise about the picture: what collapses is a
 column no stack could have shown.
 
-**A fixed-height density band once opted out of rows.** The multi-sample variant
-lane packed every feature onto row 0 like `displayMode: 'collapsed'`, but kept
-its labels: a record kept its name and description only where their strip
-cleared every strip already kept, and the packer dropped the rest. ADR-250
-removed the lane and that opt-out (`flattenRows`) with it. A `displayMode:
-'collapsed'` that keeps its names generally is
+A `displayMode: 'collapsed'` that keeps its names is
 `ideas/waiting-on-a-call/collapsed-mode-labels.md`, still parked.
 
 **2. Explicit `displayMode: 'collapsed'` (whole-track, user-chosen).** A

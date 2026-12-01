@@ -10,7 +10,7 @@ import {
 import type { TestCase, TestSuite } from '../types.ts'
 import type { Page } from 'puppeteer'
 
-// Exercises the DisplayChrome force-load cycle (ADR-025): a too-large region
+// Exercises the DisplayChrome force-load cycle (ADR-026): a too-large region
 // early-returns TooLargeMessage instead of the canvas body, force-load remounts
 // the body, and the GPU canvas must re-init and paint cleanly — proving the old
 // `visibility:hidden` special-casing the variant displays used to need was

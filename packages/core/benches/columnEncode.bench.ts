@@ -13,8 +13,8 @@
 // (14000, the multi-wiggle shape), --reads (200000, the pileup), --allow-diff.
 //
 // THE QUESTION. ADR-114 refused the feature display's packer at 3.11x, ADR-118 refused the
-// pileup's layout at 4.23x and ADR-127 refused a `line` shape over 16 retained
-// bytes a feature. All three attribute the cost to the `Feature[]` on one or
+// pileup's layout at 4.23x and a `line` shape was refused over 16 retained
+// bytes a feature (ADR-184). All three attribute the cost to the `Feature[]` on one or
 // both sides of the encoder, not to the grammar's rule. Wiggle's main path
 // never builds a `Feature`: `RawFeatureArrays {starts, ends, scores}` goes
 // straight into interleaved instance records, `EncodedChannels` is already a

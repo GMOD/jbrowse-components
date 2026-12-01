@@ -16,9 +16,9 @@ container owning a canvas that several children draw on.
 ## A keyed fetch onto a canvas the view owns
 
 `LinearSyntenyDisplay` and `DotplotDisplay` compose `ComparativeFetchMixin`
-(`@jbrowse/synteny-core`) over `KeyedFetchMixin` (ADR-054, ADR-105). Each
-autorun body is synchronous and kicks its awaits into their own function, since
-an async body stops tracking at its first await.
+(`@jbrowse/synteny-core`) over `KeyedFetchMixin` (ADR-105). Each autorun body is
+synchronous and kicks its awaits into their own function, since an async body
+stops tracking at its first await.
 
 **A comparative cancel is durable until Retry**, the one deliberate difference from
 the LGV families: these displays sit on single RPCs that run for minutes, and their

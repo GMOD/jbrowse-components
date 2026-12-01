@@ -346,7 +346,7 @@ export function RenderLifecycleMixin() {
               // DisplayChrome consumers setting `renderError` unmounts the
               // canvas and disposes the backend, so this can't re-fire into a
               // loop; a shared-canvas consumer (dotplot, synteny) keeps the
-              // canvas mounted through an error (ADR-025), so there the only
+              // canvas mounted through an error (ADR-026), so there the only
               // pacing is that autoruns re-fire on dep changes — a
               // deterministically-throwing callback re-throws once per change,
               // each landing on `setRenderError`'s identity guard.

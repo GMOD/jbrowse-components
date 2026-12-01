@@ -603,7 +603,7 @@ describe('FetchMixin: two operations on one field', () => {
     }
   })
 
-  // Only one phase is summable (ADR-072), so what a two-operation aggregate
+  // Only one phase is summable (ADR-080), so what a two-operation aggregate
   // does is pick: the phase the display reached first holds the label, and the
   // bar under it is that phase's own.
   it('the earlier phase holds the label while both are reporting', () => {
