@@ -26,7 +26,7 @@ directly, the global and comparative families through `KeyedFetchMixin`.
 | <span id="volatile-statusmessage">**statusMessage**</span><br><code>string &#124; undefined</code> | work-in-progress status string |
 | <span id="volatile-statusprogress">**statusProgress**</span><br><code>number &#124; undefined</code> | determinate progress fraction [0,1] for the current status, or undefined when the in-flight phase is indeterminate |
 | <span id="volatile-fetchcanceled">**fetchCanceled**</span><br><code>boolean</code> | True after the user cancels a load from the loading overlay. Unlike `cancelFetch` it does not retrigger the fetch autoruns, so the load stays stopped until `reload` or a viewport change; any new fetch clears it. |
-| <span id="volatile-fetchrotation">**fetchRotation**</span><br><code>{ begin(): ActiveFetch; cancel: () =&gt; void; dispose(): void; }</code> | The latest-wins machine `runFetch` wraps: abort rotation, the `isCurrent` guard, the status slot and the supersede-versus-end rule (ADR-080, ADR-081). A second concurrent fetch on the same display holds its own rotation (ADR-054 §1, which ADR-105 keeps). It takes a slot on this display's `statusWindow` rather than opening a second window. |
+| <span id="volatile-fetchrotation">**fetchRotation**</span><br><code>{ begin(): ActiveFetch; cancel: () =&gt; void; dispose(): void; }</code> | The latest-wins machine `runFetch` wraps: abort rotation, the `isCurrent` guard, the status slot and the supersede-versus-end rule (ADR-080, ADR-081). A second concurrent fetch on the same display holds its own rotation (ADR-105). It takes a slot on this display's `statusWindow` rather than opening a second window. |
 
 ## Getters
 
