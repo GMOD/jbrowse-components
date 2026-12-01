@@ -218,7 +218,8 @@ a host drawing a VCF's records as the variant display's records band does
 
 A record `ids` lists more than once, as a feature table lists one crossing
 regions in each, has its `samples` and `annotations` rows once, `feature` its
-first index.
+first index. More `samples` rows than `rowLimit` are refused before any sample
+is decoded.
 
 ```ts
 import { variantRecordTables } from '@jbrowse/plugin-variants/tables'
@@ -230,6 +231,7 @@ function variantRecordTables(
     sequenceAdapter?: Record<string, unknown>
     regions: { refName: string; start: number; end: number }[]
     ids: readonly string[]
+    rowLimit?: number
   },
 ): Promise<{
   samples: { feature: number[]; sample: string[] }

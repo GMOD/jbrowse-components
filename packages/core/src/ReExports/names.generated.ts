@@ -158,7 +158,7 @@ const names: Record<string, string[]> = {
   '@jbrowse/core/data_adapters/getFeatureAdapter': ['getFeatureAdapter', 'getFeatureAdapterOrThrow', 'tablesAdapter', 'tablesFeatureAdapter'],
   '@jbrowse/core/data_adapters/getSequenceSubAdapter': ['getSequenceSubAdapter'],
   '@jbrowse/core/data_adapters/intervalTreeFeatures': ['buildPairedIntervalTree', 'intervalTreeFeatures'],
-  '@jbrowse/core/data_adapters/tables': ['DEFAULT_BYTE_LIMIT', 'joinTables', 'lociOf', 'numberByFirstAppearance', 'overByteLimitError'],
+  '@jbrowse/core/data_adapters/tables': ['DEFAULT_BYTE_LIMIT', 'joinTables', 'lociOf', 'numberByFirstAppearance', 'overByteLimitError', 'overRowLimitError'],
   '@jbrowse/core/pluggableElementTypes': ['AdapterType', 'AddTrackWorkflowType', 'BaseConnectionModelFactory', 'BaseDisplay', 'BaseInternetAccountConfig', 'BaseViewModel', 'ConnectionType', 'DisplayType', 'InternetAccount', 'InternetAccountType', 'RpcMethodType', 'RpcMethodTypeWithRenameRegion', 'RpcMethodTypeWithRenameRegions', 'TextSearchAdapterType', 'TrackType', 'ViewType', 'WidgetType', 'addDisplayMenuItems', 'addViewMenuItems', 'baseConnectionConfig', 'createBaseTrackConfig', 'createBaseTrackModel', 'extendDisplayType', 'extendViewType', 'preprocessTrackConfigSnapshot'],
   '@jbrowse/core/pluggableElementTypes/AdapterType': ['default'],
   '@jbrowse/core/pluggableElementTypes/ConnectionType': ['default'],

@@ -1098,7 +1098,8 @@
         "joinTables",
         "lociOf",
         "numberByFirstAppearance",
-        "overByteLimitError"
+        "overByteLimitError",
+        "overRowLimitError"
       ],
       "worker": "real"
     },
