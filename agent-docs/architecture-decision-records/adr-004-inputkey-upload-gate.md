@@ -40,6 +40,6 @@ gap and mismatch packs depend on main-thread `readYs` and cannot move.
 - For an "uploads every frame" symptom, log autorun fires beside uploads and
   skips (`mobx.trace()`) before suspecting the gate.
 - The variant display's fetch stays one batch over every visible region:
-  `maxPloidy` and `hasPhased` set row count and color for the whole view, so
-  regions cannot disagree about them. Returning both per region and aggregating
-  on the main thread is the change that would let it stream.
+  ploidy and phasing set row count and color for the whole view, so regions
+  cannot disagree about them. Returning both per region and aggregating on the
+  main thread is the change that would let it stream.

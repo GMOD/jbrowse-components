@@ -1,40 +1,33 @@
 ---
 status: Accepted
-summary: "Preserve stale `rpcDataMap` through a refetch"
+summary: "A refetch keeps the stale per-region data drawn; only a payload whose shape the change decides is dropped"
 ---
 
-# ADR-006: Preserve stale `rpcDataMap` through a refetch
+# ADR-006: Preserve stale region data across a refetch
 
 ## Status
 
-Accepted. A settings change preserves data on every per-region display: the
-settings and adapter axes are in `regionFetchKey`, so a held region reads stale
-and is refetched under the `staleSettingsDrawn` scrim. The test below governs
-`clearDisplaySpecificData`, which runs on a displayed-regions change and on
-`reload()`.
+Accepted. The data is the `loadedRegions` store, bounded by `evictRegionStore`.
 
 ## Context
 
-Clearing `rpcDataMap` on every settings change, pan and reload blanked labels
-and glyphs for about 300 ms plus the RPC. It was defended as "honest feedback"
-and read as a bug; the spinner already says loading.
+Clearing a display's region data on every settings change, pan and reload
+blanked labels and glyphs for about 300 ms plus the RPC. It was defended as
+"honest feedback" and read as a bug; the spinner already says loading.
 
 ## Decision
 
-**Preserve** a display's per-region data where it can be drawn at another
-`bpPerPx` than it was fetched at and still be trusted (canvas features: bp-space
-coordinates, layout re-derived on the main thread). **Clear** it where it is
-baked at the fetch zoom (alignments' compact-zoom glyph pixels).
-
-The test is per display, not per plugin: `LinearBasicDisplay` preserves and
-`LinearMultiRowFeatureDisplay` clears. A display that preserves caps growth by
-pruning out-of-viewport regions before it fetches
-(`pruneRpcDataMapToVisible`). What a settings change may still drop is a payload
-whose shape the setting decides, through `clearSettingsBakedData`.
-
-One keyed invalidation covers a display's settings (`rpcProps()`), with no guard
-on whether data is loaded: a guard on `loadedRegions.size` dropped every setting
-changed during a fetch.
+- **A settings change clears nothing.** `invalidateSettings` supersedes the
+  fetch; every held region then fails `isCacheValid` on its `fetchInputs` and is
+  refetched while it draws under the `staleSettingsDrawn` scrim.
+- **A display drops what is wrong rather than stale** through
+  `clearSettingsBakedData`: the variant matrix's cell payload is one matrix over
+  every visible region.
+- **A displayed-regions change and `reload()`** empty the store
+  (`clearAllRpcData`).
+- One keyed invalidation covers a display's settings (`rpcProps()`), with no
+  guard on whether data is loaded: a guard on `loadedRegions.size` dropped every
+  setting changed during a fetch.
 
 ## Rejected
 
@@ -43,8 +36,8 @@ changed during a fetch.
   only because the object is always fresh.
 - **Keeping the clear so that "Show only genes" never shows a stale feature.**
   Most settings restyle rather than refilter, and their stale frame is right.
-- **Preserving alignments arcs.** They are computed from the pileup, which must
-  clear, so they would float over an empty track.
+- **Preserving alignments arcs alone while the pileup clears.** They would float
+  over an empty track.
 
 ## Revisit if
 

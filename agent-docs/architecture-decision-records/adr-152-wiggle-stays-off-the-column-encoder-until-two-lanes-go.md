@@ -1,17 +1,15 @@
 ---
 status: Rejected
-summary: "Rejected moving wiggle onto an `encodeColumns` column encoder: it matched the hand packer's speed but `EncodedChannels` retains more bytes per feature. Reopens once `EncodedChannels` can decline `featureIndex` and a constant color rides as a scalar"
+summary: "Rejected moving wiggle onto an `encodeColumns` column encoder: it matched the hand packer's speed but `EncodedChannels` retains more bytes per feature. Two reopening conditions are met (ADR-193, ADR-198); ADR-227 declines the port that asked for the third"
 ---
 
 # ADR-152: Wiggle stays off the column encoder until two lanes go
 
 ## Status
 
-Rejected (2026-09-19). Measured on branch `worktree-agent-a57482aeda0007067`
-from the spike `packages/core/benches/columnTable.ts` and the bench
+Rejected (2026-09-19), from the spike `packages/core/benches/columnTable.ts` and
 `packages/core/benches/columnEncode.bench.ts`, whose header states four kill
-criteria before the run. One fired. The spike is bench-only; no production code
-moved.
+criteria before the run. One fired.
 
 ## Context
 
@@ -126,58 +124,25 @@ one fired, and it is the one about retained bytes:
 - **`columns-cursor-jexl` above 1.2x `features-jexl`** — did not fire.
   0.26-0.40x<!--m:column-encode-jexl.cursorVsFeatures.range-->.
 
-## Consequences for ADR-114, ADR-118 and ADR-127
+## Consequences
 
-**The `features` arm builds a `SimpleFeature` per row from typed arrays, and no
-display runs that path.** A BAM, CRAM or VCF adapter hands the encoder its own
-feature objects, a BED adapter a `SimpleFeature` it built from the parsed line,
-and the encoder reads `feature.get(field)` off them. The BigWig adapter hands it
-one `BigWigFeature` per row (`plugins/wiggle/src/BigWigAdapter/BigWigAdapter.ts`),
-@gmod/bbi's two-field object over the array view it already holds: lazy, but an
-allocation per row rather than the one moving cursor the spike builds. So the
-5.09-9.99x<!--m:column-encode.featuresVsWiggle.range--> in the encode table prices building
-a `SimpleFeature` per row. The shipping mark display over a BigWig is measured
-at screen scale, 1.25-2.67x wiggle, and unmeasured at this bench's 500,000 to 14 million rows; a
-`BigWigFeature` arm comes before this figure is quoted anywhere else.
-
-**ADR-114's number was the `Feature[]` and the lane mismatch, and its decision
-was neither.** The `SimpleFeature` encode runs
-5.09-9.99x<!--m:column-encode.featuresVsWiggle.range--> the hand packer here,
-which is ADR-114's 3.11x met again on a path with five lanes rather than
-twenty-nine; the column encode runs at parity. What that does not touch is the
-half of ADR-114 that has no number in it — seventeen lanes with no channel, a
-window rule that is closed at both ends for a degenerate span, and four side
-outputs the walk emits as it goes. Canvas's packer stays hand-written for those,
-and a column table changes none of them.
-
-**ADR-118's own explanation is confirmed, and its audit still stands.** The step
-costs 4.35x<!--m:column-kernels.pileup-pileup.vsBase--> the layout with the
-`SimpleFeature` construction inside the timing, and
-2.18x<!--m:column-kernels.pileup-step.vsBase--> over a prebuilt list, which is
-the row a BAM's own feature objects put a declared pileup on; the column
-kernel costs
-1.22x<!--m:column-kernels.pileup-pileup-columns.vsBase-->, so the representation
-was indeed the whole of the gap: the packing rule is the same rule either way.
-The `bin` and `coverage` kernels say it louder —
-0.20x<!--m:column-kernels.transforms-bin-count-columns.vsBase--> and
-1.72x<!--m:column-kernels.transforms-coverage-columns.vsBase--> of the bare
-encode against
-3.73x<!--m:column-kernels.transforms-bin-count.vsBase--> and
-6.55x<!--m:column-kernels.transforms-coverage.vsBase--> for the Feature-typed
-steps. But ADR-118 refused the port on an audit, not on the ratio: caps,
-comparators, cross-region grouping, label widths and a frame-seeded layout are
-display state a worker step is never told, and a faster kernel does not tell it.
-The ADR's conclusion is unchanged; only its arithmetic moves.
-
-**ADR-127's premise is the one that survives intact, and it is the criterion
-that fired.** ADR-127 read the cost as the lens — "`x`, `x2`, a color lane and
-a row lane are 16 bytes a feature held per region beside the 40-byte record" —
-and predicted the shape would come free "for the day wiggle's payload is
-per-instance lanes". This bench is that day, and the day costs eight bytes a
-feature: four for `featureIndex`, which is the identity permutation whenever no
-feature is skipped, and four for a per-instance color lane, which wiggle
-carries once per source. Speed was never ADR-127's kill and is not this one's
-either.
+- **The `features` arm builds a `SimpleFeature` per row, and no display runs
+  that path**: a BAM, CRAM or VCF adapter hands over its own objects and the
+  BigWig adapter one `BigWigFeature` per row. Measure a `BigWigFeature` arm
+  before quoting 5.09-9.99x<!--m:column-encode.featuresVsWiggle.range-->
+  elsewhere. The shipping mark display over a BigWig is 1.25-2.67x wiggle at
+  screen scale.
+- **ADR-114 stands.** Canvas's packer stays hand-written for what a column table
+  does not touch: seventeen lanes with no channel, a window rule closed at both
+  ends for a degenerate span, and four side outputs of the walk.
+- **ADR-118 stands.** The representation was the gap: the step costs
+  2.18x<!--m:column-kernels.pileup-step.vsBase--> over a prebuilt list and the
+  column kernel 1.22x<!--m:column-kernels.pileup-pileup-columns.vsBase-->. It
+  was refused on an audit, though: caps, comparators, cross-region grouping,
+  label widths and a frame-seeded layout are display state a worker step is
+  never told.
+- The eight bytes are `featureIndex`, the identity where no feature is skipped,
+  and a per-instance color lane, which wiggle carries once per source.
 
 ## Revisit if
 
@@ -205,12 +170,6 @@ with `y2` are on, on four conditions the numbers name:
   1.22x<!--m:column-kernels.pileup-pileup-columns.vsBase--> and
   2.31x<!--m:column-kernels.pileup-pileup-columns-cmp.vsBase-->.
 
-Meet the first two and the encoder's payload is wiggle's 12 bytes a feature at
-wiggle's speed, and the line, the density band and the whiskers band become
-shape questions rather than byte questions. Leave them and the mark grammar
-draws a thousand-source multi-wiggle at two thirds of wiggle's worker time while
-shipping and holding two thirds more bytes than wiggle does, which is the trade
-ADR-127 already declined once.
 
 ## Amended 2026-09-28: the first two conditions are met
 

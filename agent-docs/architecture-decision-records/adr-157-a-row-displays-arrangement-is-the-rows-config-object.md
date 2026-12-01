@@ -7,353 +7,68 @@ summary: "A row display's arrangement (order, labels, cluster tree, clade focus)
 
 ## Status
 
-Accepted (2026-09-23). Step 3 of
-the one-row-model plan:
-the quantitative display moves first, the multi-sample variant displays
-second, the multi-row feature display third and MAF fourth, each gated on a
-zero image diff. The mark display moves fifth, which is step 6 for bar and
-point marks. Supersedes
-[ADR-143](adr-143-one-quantitative-display-and-facet-is-the-layout.md)'s
-"`facet` is the layout" and its `facet.domain` row order; the rest of ADR-143
-stands. Builds on `130e41de08`, which made every product edit a track's config
-as a session delta.
-[packages/tree-sidebar/CLAUDE.md](../../packages/tree-sidebar/CLAUDE.md) and
-[plugins/wiggle/src/CLAUDE.md](../../plugins/wiggle/src/CLAUDE.md) are the
-operational docs.
-
-Amended 2026-10-09: the plan's last open item, `facet.hidden`, landed as the
-`SectionFacet` hide-set on the displays that stack sections (the canvas
-feature displays, alignments and the mark display), applied only while the
-stack groups by the facet's own field, and the plan doc closed with it.
-
-Amended 2026-11-16 by
-[ADR-270](adr-270-a-wiggle-row-per-source-attribute-overlays-its-sources.md):
-the quantitative display's `rows.field` names any source attribute, a row per
-value with its sources overlaid, where it admitted `source` alone.
-
-Amended 2026-10-27 by [ADR-237](adr-237-a-facet-takes-two-writes.md)'s
-amendment: a multi-row field change drops the arrangement. Kept, as the third
-step below says, it relabeled, hid or drew a tree over the new field's rows
-wherever the two fields share a value.
+Accepted (2026-09-23). Supersedes ADR-143's "`facet` is the layout". The members
+are spelled, and written, as
+[ADR-257](adr-257-the-row-axis-owns-its-settings.md) has them (`domain` is
+`sort`, `rowColor` is `rows.colors` and `rows.color`); `rows.field` names any
+source attribute on the quantitative display
+([ADR-270](adr-270-a-wiggle-row-per-source-attribute-overlays-its-sources.md)),
+and a field change drops the arrangement.
 
 ## Context
 
-The tree-sidebar displays kept a reader's arrangement in display state:
-`layout` (the rows in order, each a whole record carrying its label and
-colors), `clusterTree`, `clusterProvenance` and `subtreeFilter`, all MST props
-on the display instance. The declared order sat apart from it in config —
-`facet.domain` on the quantitative display, a `domain` slot on the others — so
-one row order had two stores, a seed and a runtime copy written over it.
-
-Display state cost an arrangement what config gives any other setting:
-
-- **It died with the display instance.** Unticking and reticking a track
-  dropped it, which is why `treeAreaWidth` was already config.
-- **An author could not write it** in a config file or `displayDefaults`, and a
-  session pinning rows wrote whole `layout` records.
-- **The session's track-settings machinery never saw it.** Since `130e41de08`
-  every product edits a track's config as a delta in the session
-  (`trackConfigDeltas`), so the changes table, its reset and Admin → Save track
-  settings to config reach a config member, and nothing in display state.
-
-The tree has to move with the order. Held apart — tree in display state, order
-in config — one clustering run is two undo steps, and a second view clustering
-the same track leaves the first view's dendrogram describing rows it no longer
-has.
-
-The design doc was reviewed three times, and the third review named what a
-move to config requires. An arrangement writer has to flush to the session
-synchronously: the track's persist reaction waits 400 ms, and until it fires
-the arrangement is not in the session, so a ctrl+z in that window undoes the
-previous change instead. A reset has to compare against the base config, or a
-reader's reset writes a `null` delta that erases the admin's declared order for
-that reader (`trackConfigDelta.ts`). And the changes table has to summarise an
-array rather than print a 2,500-sample order.
-
-`facet` also meant two things. On the quantitative display it named the rows
-themselves; on the variant displays it names bands of rows, and on the feature,
-mark and alignments displays labelled sections. The design splits the two
-levels: `facet` for labelled bands, `rows` for one row per value.
+The tree-sidebar displays kept a reader's arrangement in display state (order,
+labels, colors, cluster tree, focus) beside a declared order in config, so one
+row order had two stores. Display state died with the display instance, could
+not be written by an author, and was invisible to undo, the changes table, share
+links and "Save track settings".
 
 ## Decision
 
-**`rows` is one config object**, display-kit's `rowsConfigSchema`:
-`field | { field, domain, labels, tree, treeProvenance, kept }`, with
-`shorthand: 'field'` and `closed`, so `rows: 'source'` lifts to
-`{ field: 'source' }`.
+**`rows` is one config object**, written as session deltas through one mixin
+(`TreeSidebarMixin`), on the quantitative, variant, multi-row, MAF and mark
+displays.
 
-| member           | holds                                                                                  | written by                                                        |
-| ---------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `field`          | the field each value of which takes a row; empty draws no rows                         | the config, the Plot type menu                                    |
-| `domain`         | the row order: the values listed lead, the rest keep the order they arrived in         | a clustering run, the arrangement dialog, Sort rows by score here |
-| `labels`         | a label drawn in place of a row's value, by value                                      | the arrangement dialog                                            |
-| `tree`           | the dendrogram, as newick; under bands one forest of band trees (ADR-169)              | a clustering run, beside the order it produced                    |
-| `treeProvenance` | the locus and settings `tree` was computed from; unset for a tree that arrived as data | a clustering run                                                  |
-| `kept`           | the focus, by value; empty, or naming no current row, shows every row                  | a tree click, a key row                                           |
-
-`labels` is core's new `stringMap` slot type, which the config editor edits
-with a map editor of its own.
-
-**One mixin.** `TreeSidebarMixin` is the arrangement over `rows`, with the
-toggles, `treeAreaWidth`, the `runClustering` / `clusterRegion` / `sortRowsBy`
-launch specs and the hover and canvas volatiles beside it. Its API —
-`rowDomain`, `rowLabels`, `rowTree`, `rowTreeProvenance`, `rowFocus`,
-`rowArrangementIsCustom`, `rowOrderWillDropTree`, `setRowOrder`,
-`setRowLabels`, `setRowFocus`, `resetRowArrangement` and `root` — is what the
-sidebar, clustering, the column sort and the menus read. It holds the
-`rowColor` pairs too (`rowColors`, `baseRowColor`, `rowStylingIsCustom`,
-`resetRowStyling`) and the dialog's submit, `applyRowEdits`, and it derives
-the rows every display used to build its own way: `editableSources`, the
-arranged rows the dialog edits, and `clusterableSources`, those narrowed to the
-focus, over one pure `arrangeRows`. A display supplies `discoveredRows` and the
-hooks its rows need — `expandRows` and `rowAlias` (the variant displays'
-haplotypes, each answering to its sample), `identityChannel`,
-`unlistedRowsSort` and `rowOrder` — and keeps its palette, bands and
-`focusLegendEntry`. What a submit writes, `rowEdits` computes: an entry the
-config holds stands unless the reader changed that row, a value changed back
-to what the row shows with no entry of its own removes the entry, and a row the
-dialog never showed keeps its entry; an order that moves no row is not
-written. `LayoutTreeSidebarMixin`, which kept the arrangement in display state
-for the displays not yet ported, went once MAF, the last, had moved. The
-quantitative display, `MultiSampleVariantBaseModel`, the multi-row feature
-display and MAF declare `rows` and `rowColor` and compose `TreeSidebarMixin`.
-
-**Every arrangement writer flushes to the session.** `BaseTrackModel` gains
-`persistConfigurationNow()`, and each `TreeSidebarMixin` action calls it after
-writing, so a run's order, tree and provenance reach the session in one write:
-one undo step, undoable the moment its tree appears
-(`RowArrangementUndo.test.tsx`). The debounced saver reads the config when it
-fires rather than when it was scheduled, the simpler form; an undo inside the
-wait was already safe, since it re-resolves the config node and re-arms the
-saver with what it finds.
-
-**A reorder keeps the names it did not show.** `setRowOrder` writes the rows
-it was handed ahead of every name the current order carries beyond them, so a
-declared row no loaded region holds yet keeps its place behind the rows on
-screen, and `rowOrderWillDropTree` compares the same merged order.
-
-**Reset row order returns to the base config.** The session's
-`baseTrackConfig(trackId)` hands back the entry a track's delta edits over,
-hydrated: the config.json entry, or the `sessionTracks` entry for a track the
-session owns (ADR-158). `baseDisplayConfig(self)` finds the display's entry in
-it. `resetRowArrangement` writes every arrangement member back to that entry's
-value and never touches `rows.field`. `rowArrangementIsCustom`, which offers the reset, compares the
-order, labels, tree and provenance against the same entry. The focus does not
-count, because it has a clear of its own, but a reset takes it with the rest.
-
-**The quantitative display moves first.** `facet: 'source'` is
-`rows: 'source'`, which `MultiQuantitativeTrack` seeds; `rows: ''` is every
-source in one plot box. `rows.field` admits `source` alone (`checkRowsField`). Amended 2026-09-26: a
-`facet` left in a `LinearWiggleDisplay` config had failed the load naming
-`rows: "source"`, and that refusal is gone, since only v5 betas wrote `facet`
-there. The model's `facet`, `isFaceted` and `setFaceted` are
-`rows`, `isRowLayout` and `setRowLayout`, and `gpuProps`' `faceted` is
-`rowLayout`. `setRowLayout` writes the field alone, so the arrangement survives
-a trip through the shared plot.
-
-**`rowColor` holds a reader's color for a subtrack.**
-`rowColor: { domain, range }` (`RowColor`, closed) pairs subtrack names
-with CSS colors. Each lands on the row's identity channel for the mode, ahead
-of the adapter's color and the palette: `color`, the plot, or `labelColor`, the
-tint beside the label, wherever a score gradient paints (density, and bars or
-points under a `linear` or `log` color). The arrangement dialog's Track color
-and Label color columns are one Color column editing that channel. Its submit
-writes the order and labels to `rows` and the colors to `rowColor` over the
-entries the config holds, and the bulk editor no longer writes `group`, an
-adapter attribute with no config home. The
-`color: { field: 'source' }` overlay palette, the legend and the dealer are
-unchanged; converging row color is the design's step 4.
-
-**The multi-sample variant displays move second.** Their rows are the samples,
-so `rows` there is display-kit's `RowArrangement`, the five members with no
-field and no shorthand, which `Rows` extends with `field`; `TreeSidebarMixin`'s
-host is typed on the intrinsic one and reads either. The names are at the
-rendering mode's granularity — a sample in allele-count mode, `"<sample> HP<n>"`
-in phased mode, where a sample's name stands for its haplotypes — and
-`parseRowName`, beside `expandSourcesToHaplotypes`, reads a haplotype name back
-to its sample, so a focus naming haplotypes still asks the fetch for samples
-without reading `samplePloidy`. Phased rows are the ploidy `samplePloidy` reports
-plus any haplotype the order names, which stand in for the ploidy until it
-lands. `rowColor` is `field | { field, domain, range }` (`VariantRowColor`):
-the field is the samplesTsv attribute whose palette tints every row, as the
-string was, ~~and the pairs hold the dialog's per-row tints, which the palette
-still beats~~ and since
-[ADR-160](adr-160-a-rows-color-is-one-categorical-channel-on-the-row-axis.md)
-the dialog's per-row tints are the entries of `field: "name"`, one keyspace per
-object, so a tint set under the attribute palette turns every row's color into
-one.
-
-**The multi-row feature display moves third.** Its rows are the values of a
-feature attribute, so `rows` is the field-keyed `Rows` wiggle declares.
-`rows.field` is what `partitionField` was: empty still picks an attribute off
-the data, a `jexl:` expression derives one, and the display reads it raw into
-the fetch, since a resolving read evaluates the expression against no feature
-(ADR-066). `setRowsField` writes it and clears the legend's hidden categories;
-the arrangement and the row colors stay, since a name keyed on another field
-matches nothing and comes back with the field. The rows the config
-does not list still sort, digits by magnitude, since discovered values arrive
-in no order of their own. `rowColor: { domain, range }` (`RowColor`)
-holds what `sampleColorMap` and the dialog's per-row `color` held: one map, so
-the dialog shows the config's colors and writes its own beside them. An entry
-paints the row's blocks; a row without one takes the palette where no `color`
-slot and no `itemRgb` paint, dealt over the rows in the config.json's declared
-order, so no arrangement recolors a row; ADR-239 deals in source order
-instead. The dialog stores a label only where it differs from the derived
-`(no <field>)` label. That dialog never had an Edit as JSON box.
-
-**MAF moves fourth.** Its rows are the species, so `rows` is the field-less
-`RowArrangement` the variant displays declare. The adapter's guide tree is
-data, re-supplied on every load, so it never enters `rows.tree`, where a stored
-copy would go stale behind an edited `.nh`: MAF overrides `rowTree` to answer a
-run's `rows.tree`, else the supplied newick while some rotation of it lists
-`rows.domain`'s species in that order, whoever wrote the domain. The guide tree
-is parsed rotated towards `rows.domain` (`rotateNewickByDomain`), which finds
-such a rotation whenever one exists, so the test is one pass over its leaves,
-and `rowOrderWillDropTree` asks it of the order a write would make. A reorder no
-rotation produces hides the tree and the rows follow `rows.domain`; one that
-only turns a clade, a relabel-only submit and a partial order keep it; a reset
-brings it back. The fetch key is the sorted `rows.kept`, read from config alone.
-The worker resolves a focus naming none of the species the adapter lists to
-every species and applies it as given on a track that discovers its species
-from the blocks, and `sources` narrows the same way (`keptRows`,
-`filterRowsBySubtree`), so the key reads no fetch result and the rows drawn are
-the rows shipped.
-`rowColor: { domain, range }` (`RowColor`) holds the label tint a reader sets,
-over the adapter's `samples[].color`, and the arrangement dialog's color column
-edits that tint, where it had edited a `color` no renderer read.
-
-**The mark display moves fifth.** Its rows are a field's values, so `rows`
-is the field-keyed `Rows`, beside `facet`, which keeps the labelled sections
-with their chips, cap and hide. The worker splits on `rows.field` exactly as
-on `facet.field`, the request naming it `facet`, and the display lays the
-answer out one row per value in the arrangement narrowed to the focus
-(`rowsLayout`); the row lane, `markRowHeightPx` and `bandTops` draw it
-unchanged, so `rows: 'source'` draws what `facet: 'source'` drew
-(`rowDerivation.test.ts`). `discoveredRows` are the keys the loaded regions'
-section tables name, sorted as sections are, and under `rows: 'source'` every
-source an adapter lists without reading a region (a multi-BigWig's files, one
-`MarkGetRowSources` call per adapter config) with its label and color, so a
-file with nothing in the window keeps its row as on the quantitative display; `identityChannel` is
-`labelColor`, since each mark paints the plot in its own color; and a
-clustering run compares the values the first drawing bar or point stands at,
-binned in the worker by the quantitative display's rule, a column per pixel
-averaging every instance over it and a narrower one counted in the column it
-starts in (`binSpan`, `MarkClusterRows`). Beside a `facet`
-the facet draws: on the same field that is the whole picture, and on another
-it asks for bands of rows, which step 5 draws, so until then a notice says so.
-A pileup or `row` field under `rows` is reported, its packed rows sharing their
-value's row. An explicit `rows` on a mark display is one row per value, and
-the display honours no other: a quantitative track's preprocessor writes
-`displayDefaults.rows`, the `MultiQuantitativeTrack` seed `rows: 'source'`
-included, onto the quantitative display's entry alone, so ADR-134 never
-routes it to the mark display.
-Over a multi-BigWig the mark display therefore draws every source overlaid in
-one band until Plot field's default writes `rows: 'source'` where nothing
-already splits the features, and a `displayDefaults.rows` on another field
-fails the load with the quantitative display's reason. Amended 2026-09-25 on
-Colin's answer to call 10 of the row-model handoff: that default had been
-`facet: 'source'`, a chip section per source. Bars over a
-multi-BigWig pack nothing, so each such section held exactly one row, which is
-the row axis; a facet is for bands holding more than one row.
-
-**Edit as JSON speaks `rows`.** Superseded by ADR-204: "Edit plot..." shows
-and writes `rows` whole through `applyPlot`, and `ChannelSpec` and
-`setRowsSpec` are gone. As first built, `ChannelSpec` took
-`rows: field | { field, domain }` beside `facet`, `color` and `filter`, and
-`ChannelSpecDialog` refused `facet` on a display with no facet and `rows` on
-one with no rows. The box wrote only the channels it changed, and `rows`
-through the display's `setRowsSpec` — the field, then the order as a reorder
-writes it — so the labels, the focus and a tree the order still describes
-survived an edit to the color beside them.
-
-**A session spec writes the arrangement as config.** A quantitative track
-entry's `rows` is a config slot, so it lands on the display config, and like any
-channel with a shorthand it replaces the object whole, so it names `field` too.
-`runClustering`, `clusterRegion` and `sortRowsBy` stay display props: each is a
-one-shot trigger that clears itself.
+- **Every arrangement writer flushes to the session at once**
+  (`persistConfigurationNow`). The debounced saver waits 400 ms, and an undo in
+  that window undid the previous change. A run's order, tree and provenance are
+  one write and one undo step.
+- **A reorder keeps the names it did not show**, behind the rows on screen.
+- **Reset row order returns to the base config** (`baseTrackConfig`), so it
+  never writes a `null` delta over an admin's declared order.
+- **An arrangement write is by row name.** Discovered values sort, digits by
+  magnitude.
+- **MAF's guide tree is data** and never enters `rows.tree`. It draws while some
+  rotation of it lists the declared order, whoever wrote that order, and a
+  reorder no rotation produces hides it. The fetch key is the sorted `rows.kept`
+  off config alone.
+- **The mark display lays out one row per value of `rows.field`**, beside
+  `facet`, which keeps sections with their chips. Under `rows: 'source'` a file
+  with nothing in the window keeps its row.
+- A clustering run or reorder turns its tree towards the declared order;
+  provenance marks a tree as a run's, already rotated.
+- `rows.kept` is a show-set and `facet.hidden` a hide-set: a newly discovered
+  key is hidden by the first and shown by the second.
 
 ## Consequences
 
-- Two views of one track share the order, the tree and the focus, because
-  config is per track. A run in one view rearranges the other, with the tree
-  that describes it.
-- `rows.domain` is both the declared seed and the arrangement. A reorder writes
-  it, and a later run rotates its dendrogram towards it (`rotateClusterRun`
-  reads `rowDomain`), so a run after a hand reorder keeps those rows as early as
-  the topology allows. At parse, provenance alone decides rotation: a tree
-  carrying it is a run's and already rotated, and one without arrived as data
-  and turns towards `rows.domain`.
-- An arrangement write is undoable at once rather than 400 ms later.
-- An arrangement survives unticking, can be written in a config file or
-  `displayDefaults`, shows in the track's changes table, and an admin publishes
-  one through Admin → Save track settings to config.
-- A focus naming no current row shows every row (`keptRows`), so the "No
-  subtracks match the current subtree filter" hint and its button are gone.
-- The changes table summarises a long list, map or string by its count and
-  its head (`formatSettingValue` in `SettingsChangesTable.tsx`), so a
-  cohort's `rows.domain`, its `rows.labels` and its `rows.tree` each take one
-  line rather than printing every sample.
-- A variant arrangement is by row name, so a clustering run after a hand
-  reorder rotates its tree towards that reorder, as on the quantitative display,
-  where it rotated only towards the declared `domain` before. A focus naming no
-  current row shows every row, and in phased mode a legend focus names the
-  haplotypes drawn; before, a group focused and then clustered in phased mode
-  drew nothing, since the focus named samples and the rows haplotypes.
-- gccontent composes this model and extends this schema, so its displays carry
-  `rows` and `rowColor` where they carried `facet`, as dead there as `facet` was
-  (ADR-143).
-- No migration (v5 breaks compat) for configs; a v4 session's `layout`,
-  `clusterTree` and `subtreeFilter` move into `rows` and `rowColor` on the
-  wiggle and multi-sample variant displays, and a jbrowse-plugin-mafviewer
-  session's `subtreeFilter` on MAF
-  ([ADR-168](adr-168-a-retired-display-is-declared-on-its-successor.md)).
-  Amended 2026-09-26: the refusals of these props, of `clusterProvenance`, and
-  of the config slots `partitionField`, `sampleColorMap` and `domain` are gone,
-  since only v5 betas wrote them, and MST drops such a key like any other it
-  does not declare.
-- On the multi-row feature display a reorder or a dialog submit sees only the
-  rows the loaded regions hold, and the names and entries it did not see stand
-  behind them, so a declared order or color map keeps the rows a window has
-  not revealed. The arrangement dialog's bulk editor keeps only labels and
-  colors, where `layout` kept any column pasted into it.
-- MAF's guide tree draws while some rotation of it lists `rows.domain`'s
-  species in that order, whoever wrote the domain, so a track the session owns,
-  a relabel-only submit and a partial order written in the session keep it, and
-  a reorder that only turns a clade keeps it where `layout` had dropped it. The
-  one trade: a config.json `rows.domain` no rotation produces hides the tree and
-  the rows follow the domain, where the `domain` slot kept the tree and let its
-  leaves win. A MAF focus naming no current species shows every row on a track
-  that lists its species; on one that discovers them from the blocks it applies
-  as given, on the worker and in `sources` alike, since such a track lists no
-  species before it reads, so a focus naming none the blocks hold draws no rows.
-- A clustered tree lives in the track's config now, where it was display
-  state. The session snapshot already carried display state into every
-  autosave and share link, so the size is not new, only now in config. hclust
-  writes `name:length` at four decimals, about 16 bytes a leaf and 10 an
-  internal node, so a clustered 2,500-sample track carries about 65 KB of
-  newick and 25 KB of `rows.domain`, about 90 KB, and phased, with 5,000 quoted
-  haplotype rows, about 230 KB. The
-  session's `current` copy is rewritten 400 ms after each change under a 5 MB
-  cap, which one such track takes 2–4 % of; a share link deflates it 2–3×.
-- A track the session owns has its `sessionTracks` entry as its base
-  (ADR-158), so its palette is dealt over the `rows.domain` it was added with,
-  and "Reset row order" returns to the arrangement and colors it was added
-  with, as a config.json track returns to its declared ones.
+- Two views of one track share order, tree and focus.
+- A clustered 2,500-sample track carries about 90 KB of newick and order, and a
+  phased one about 230 KB, in autosave and share links. The session's `current`
+  copy has a 5 MB cap.
+- A track the session owns has its `sessionTracks` entry as base (ADR-158).
+- A quantitative track's `displayDefaults.rows` reaches its wiggle display
+  alone.
 
 ## Rejected alternatives
 
-- **Arrangement in display state**, `layout` for rows and section order moved
-  to match. An arrangement is lost on untick, and a section order held apart
-  from its field outlives it.
-- **The order in config and the tree in display state.** One clustering run is
-  two undo steps, and a second view clustering the same track leaves the first
-  view's dendrogram describing rows it no longer has.
-- **A `layout` config slot carrying whole row records.** The order, the labels
-  and the colors each have a home: `rows.domain`, `rows.labels` and a color
-  object.
-- **Keeping `facet` for the quantitative display's rows.** `facet` names
-  labelled bands on every other display, so wiggle's rows would have left no
-  word for a band of subtracks — `group`, which ADR-143 anticipated.
-- **One hide mechanism for sections and rows.** `rows.kept` is a show-set and
-  the design's `facet.hidden` a hide-set, because the two treat a newly
-  discovered key oppositely: a show-set hides it and a hide-set shows it.
+- **Arrangement in display state.** Lost on untick, and an order held apart from
+  its field outlives it.
+- **The order in config and the tree in display state.** One run is two undo
+  steps, and a second view clustering the track leaves a stale dendrogram.
+- **A `layout` slot of whole row records.** Order, labels and colors each have a
+  home.
+- **`facet` for the quantitative display's rows.** It names labelled bands
+  everywhere else.
+- **One hide mechanism for sections and rows.** The two treat a new key
+  oppositely.

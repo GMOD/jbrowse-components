@@ -98,7 +98,7 @@ their definition.
   Canvas2D factory, the pivot is white exactly on both backends, and the far
   domain end is the track color exactly on the GPU side. This is the gate the
   tree's history demands — the GPU/Canvas2D/SVG seam is where composition has
-  actually broken here (ADR-051's "drawn and exported are one boundary").
+  actually broken here (ADR-051).
 - **The named-ramp gauge — a named ramp without a new shader.** Viridis on a
   density track is the `densityColorRamp` config slot: one uniform flag plus
   one 1024-byte LUT upload through the shared path, zero new shaders. The
