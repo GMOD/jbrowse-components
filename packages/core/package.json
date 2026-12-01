@@ -378,7 +378,7 @@
     "mobx": "catalog:",
     "mobx-react": "catalog:",
     "rxjs": "catalog:",
-    "source-map-js": "^1.2.4"
+    "source-map-js": "^1.3.0"
   },
   "peerDependencies": {
     "react": ">=19.0.0",

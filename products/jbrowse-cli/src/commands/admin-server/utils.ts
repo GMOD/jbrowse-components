@@ -34,9 +34,11 @@ export function parsePort({
   }
 
   const parsedPort = Number(portStr)
-  if (
-    !(Number.isInteger(parsedPort) && parsedPort > 0 && parsedPort <= 65535)
-  ) {
+  if (!(
+    Number.isInteger(parsedPort) &&
+    parsedPort > 0 &&
+    parsedPort <= 65535
+  )) {
     throw new Error(`${portStr} is not a valid port`)
   }
 

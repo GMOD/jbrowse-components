@@ -242,20 +242,18 @@ function parseOffsetsB(line: string): Row {
   const t8 = line.indexOf('\t', t7 + 1)
   const t9 = line.indexOf('\t', t8 + 1)
   const t10 = line.indexOf('\t', t9 + 1)
-  if (
-    !(
-      t0 < t1 &&
-      t1 < t2 &&
-      t2 < t3 &&
-      t3 < t4 &&
-      t4 < t5 &&
-      t5 < t6 &&
-      t6 < t7 &&
-      t7 < t8 &&
-      t8 < t9 &&
-      t9 < t10
-    )
-  ) {
+  if (!(
+    t0 < t1 &&
+    t1 < t2 &&
+    t2 < t3 &&
+    t3 < t4 &&
+    t4 < t5 &&
+    t5 < t6 &&
+    t6 < t7 &&
+    t7 < t8 &&
+    t8 < t9 &&
+    t9 < t10
+  )) {
     return parseSplitA(line)
   }
   let t11 = line.indexOf('\t', t10 + 1)

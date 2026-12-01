@@ -44,9 +44,9 @@ const DraggableDialog = observer(function DraggableDialog(
         ...drag,
         className: classes.title,
         onPointerDown: event => {
-          if (
-            !(event.target instanceof Element && event.target.closest('button'))
-          ) {
+          if (!(
+            event.target instanceof Element && event.target.closest('button')
+          )) {
             drag.onPointerDown(event)
           }
         },

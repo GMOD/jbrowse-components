@@ -255,13 +255,11 @@ function indexedBlocks(model: BlockLayoutInput, cum: Float64Array) {
         ? r.end - leftBp
         : Math.min(r.end, r.start + rightBp)
       const widthPx = (end - start) * invBpPerPx
-      if (
-        !(
-          regionWidthPx < minimumBlockWidth &&
-          idx !== last &&
-          blocks.growElidedRun(widthPx)
-        )
-      ) {
+      if (!(
+        regionWidthPx < minimumBlockWidth &&
+        idx !== last &&
+        blocks.growElidedRun(widthPx)
+      )) {
         emitRegionBlock(
           blocks,
           r,
