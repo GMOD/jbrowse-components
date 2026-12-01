@@ -59,6 +59,9 @@ export interface GetCellDataArgs extends BaseVariantRpcArgs, GatedFetchArgs {
   // The density budget at `bpPerPx`, sent only while the display's density
   // gate may act (no genotype rows). Not in `rpcProps()`, so no cache key.
   maxFeatureDensity?: number
+  // The heap a tables host gives the records (`VariantTablesArgs.heapLimit`).
+  // A display sends none.
+  heapLimit?: number
 }
 
 export interface MultiSampleVariantGetSourcesArgs {

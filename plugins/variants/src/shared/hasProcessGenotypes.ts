@@ -15,6 +15,14 @@ export function hasSampleCount(f: Feature): f is SampleCountFeatureLike {
   )
 }
 
+interface HeapBytesFeatureLike extends Feature {
+  heapBytes(): number
+}
+
+export function hasHeapBytes(f: Feature): f is HeapBytesFeatureLike {
+  return typeof (f as Partial<HeapBytesFeatureLike>).heapBytes === 'function'
+}
+
 interface FormatFieldFeatureLike extends Feature {
   processFormatFields(keys: string[], cb: FormatFieldsCallback): void
 }

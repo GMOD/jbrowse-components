@@ -588,6 +588,22 @@ test('a read past its row limit is refused, naming the table to read a region of
   ).resolves.toBeDefined()
 })
 
+test('a VCF’s records past the heap limit are refused, and read under it', async () => {
+  const { adapterConfig, region } = DOG_VCF
+  const read = (heapLimit: number) => [
+    engine.variants({ adapterConfig, region, heapLimit }),
+    engine.features({ adapterConfig, region, bpPerPx: 10, heapLimit }),
+  ]
+  for (const refused of read(1000)) {
+    await expect(refused).rejects.toThrow(
+      /^the records of chr30:.* pass the 1000-byte heap limit; read a smaller region$/,
+    )
+  }
+  for (const kept of read(1e9)) {
+    await expect(kept).resolves.toBeDefined()
+  }
+})
+
 test('samples past the row limit are refused before any is decoded', async () => {
   const { adapterConfig, region } = DOG_VCF
   const { vcf } = await engine.features({ adapterConfig, region, bpPerPx: 10 })

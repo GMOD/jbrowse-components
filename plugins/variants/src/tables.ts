@@ -330,6 +330,12 @@ export interface VariantTablesArgs {
    * index before any record is fetched.
    */
   byteLimit?: number
+  /**
+   * The most heap the records may fill, as `VcfFeature.heapBytes` estimates
+   * it, for a host whose heap is fixed and whose process ends with it. Unset,
+   * none.
+   */
+  heapLimit?: number
 }
 
 /** What a tables host learns of the samples before it fetches. */
@@ -358,6 +364,7 @@ async function fetchCellPayload(
     regions,
     displayedRegions,
     byteLimit = DEFAULT_BYTE_LIMIT,
+    heapLimit,
   }: Omit<VariantTablesArgs, 'display'>,
   {
     what,
@@ -392,6 +399,7 @@ async function fetchCellPayload(
         sessionId: 'tables',
         adapterConfig,
         regions: fetchRegions,
+        heapLimit,
         ...host.rpcProps(),
         statusCallback: () => {},
       })),

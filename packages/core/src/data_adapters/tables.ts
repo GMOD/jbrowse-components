@@ -56,6 +56,16 @@ export function overRowLimitError(
   )
 }
 
+/** The refusal of a read whose records fill more heap than `heapLimit`. */
+export function overHeapLimitError(
+  regions: readonly { refName: string; start: number; end: number }[],
+  heapLimit: number,
+) {
+  return new Error(
+    `the records of ${lociOf(regions)} pass the ${heapLimit}-byte heap limit; read a smaller region`,
+  )
+}
+
 type Columns = Record<string, ArrayLike<unknown>>
 
 type Joined<

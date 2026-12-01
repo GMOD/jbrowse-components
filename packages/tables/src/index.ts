@@ -159,7 +159,12 @@ export type MultiWayTablesArgs = Omit<MultiWayReadArgs, 'laneAssemblyOf'> & {
 type ArgKeys<A> = Record<keyof A, true>
 
 export type AlignmentTablesArgs = HostArgs<AlignmentReadArgs>
-export type FeatureTablesArgs = HostArgs<FeatureReadArgs>
+/**
+ * A feature read's args, whose `heapLimit` bounds a VCF's records and no other
+ * format's.
+ */
+type FeatureRecordArgs = FeatureReadArgs & Pick<VariantReadArgs, 'heapLimit'>
+export type FeatureTablesArgs = HostArgs<FeatureRecordArgs>
 export type WiggleTablesArgs = HostArgs<WiggleReadArgs>
 export type VariantTablesArgs = HostArgs<VariantReadArgs>
 
@@ -233,6 +238,7 @@ const FEATURES_ARGS = {
   aminoAcids: true,
   geneticCodeId: true,
   byteLimit: true,
+  heapLimit: true,
 } satisfies ArgKeys<FeatureTablesArgs>
 
 const WIGGLE_ARGS = {
@@ -245,6 +251,7 @@ const VARIANTS_ARGS = {
   ...REGION_READ_ARGS,
   sequenceAdapter: true,
   byteLimit: true,
+  heapLimit: true,
 } satisfies ArgKeys<VariantTablesArgs>
 
 const SYNTENY_ARGS = {
@@ -454,7 +461,7 @@ async function missingContigs(
  */
 async function featureAndRecordTables(
   pluginManager: PluginManager,
-  args: FeatureReadArgs,
+  args: FeatureRecordArgs,
   rowLimit: number | undefined,
 ) {
   const vcf = VCF_ADAPTER_TYPES.includes(String(args.adapterConfig.type))
@@ -685,7 +692,7 @@ export function createTablesEngine() {
     features: regionRead(
       'features',
       FEATURES_ARGS,
-      (pm, args: FeatureReadArgs, assembly, rowLimit) =>
+      (pm, args: FeatureRecordArgs, assembly, rowLimit) =>
         featureAndRecordTables(
           pm,
           { ...args, assemblyGeneticCodeId: assembly?.geneticCodeId },

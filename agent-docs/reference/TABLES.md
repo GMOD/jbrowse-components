@@ -43,8 +43,9 @@ no compiler between them.
   and decoding no sample.
 - `byteLimit` and `spanLimit` refuse, naming the regions asked for; `rowLimit`
   refuses a read with no region, naming the table. A VCF's `samples` are counted
-  before any is decoded. Its records are held by then, whose lines alone fill
-  V8's heap somewhere between 0.8 and 1.6 GB of text, which ends the process.
+  before any is decoded. `heapLimit` refuses a
+  VCF's records as they stream in, on an estimate of the heap they fill. A plain
+  VCF is parsed whole first, so the limit comes too late for one.
 - The header decides a column's shape, never the data: a VCF `Number=1` key is a
   value, any other an array per record, a flag a boolean. A region of biallelic
   sites then types `AC` as any other does.

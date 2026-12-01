@@ -1,10 +1,43 @@
+import { overHeapLimitError } from '@jbrowse/core/data_adapters/tables'
 import { updateStatus } from '@jbrowse/core/util'
+
+import { hasHeapBytes } from '../shared/hasProcessGenotypes.ts'
 
 import type {
   BaseFeatureDataAdapter,
   BaseOptions,
 } from '@jbrowse/core/data_adapters/BaseAdapter'
 import type { Feature, Region, StatusCallback } from '@jbrowse/core/util'
+
+/**
+ * Every record overlapping `regions`, refused once those read pass
+ * `heapLimit`, which stops the read there.
+ */
+async function featuresWithin(
+  adapter: BaseFeatureDataAdapter,
+  regions: Region[],
+  opts: BaseOptions,
+  heapLimit: number,
+) {
+  const stop = new AbortController()
+  const features: Feature[] = []
+  let held = 0
+  try {
+    await adapter
+      .getFeaturesInMultipleRegions(regions, { ...opts, signal: stop.signal })
+      .forEach(feature => {
+        held += hasHeapBytes(feature) ? feature.heapBytes() : 0
+        if (held > heapLimit) {
+          throw overHeapLimitError(regions, heapLimit)
+        }
+        features.push(feature)
+      })
+  } catch (error) {
+    stop.abort()
+    throw error
+  }
+  return features
+}
 
 /**
  * Every record overlapping `regions`, each once. `getFeaturesInMultipleRegions`
@@ -15,12 +48,18 @@ import type { Feature, Region, StatusCallback } from '@jbrowse/core/util'
 export async function fetchVariantFeatures(
   adapter: BaseFeatureDataAdapter,
   regions: Region[],
-  opts: BaseOptions & { statusCallback?: StatusCallback },
+  {
+    heapLimit,
+    ...opts
+  }: BaseOptions & { statusCallback?: StatusCallback; heapLimit?: number },
 ) {
   const features = await updateStatus(
     'Downloading features',
     opts.statusCallback,
-    () => adapter.getFeaturesInMultipleRegionsArray(regions, opts),
+    () =>
+      heapLimit === undefined
+        ? adapter.getFeaturesInMultipleRegionsArray(regions, opts)
+        : featuresWithin(adapter, regions, opts, heapLimit),
   )
   if (regions.length < 2) {
     return features

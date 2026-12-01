@@ -138,6 +138,15 @@ export default class VCFFeature implements Feature {
     return this.variant.FORMAT ? this.variant.sampleNames.length : 0
   }
 
+  /**
+   * Roughly the heap a host holds for the record and the table rows it makes:
+   * its line, and what each record and each INFO field parses to.
+   */
+  heapBytes() {
+    const { line, INFO } = this.variant
+    return 800 + 100 * Object.keys(INFO).length + line.length
+  }
+
   processGenotypes(callback: GenotypeCallback) {
     this.variant.processGenotypes(callback)
   }

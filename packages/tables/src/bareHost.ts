@@ -185,14 +185,18 @@ class AbortSignalShim {
   reason: unknown
   addEventListener() {}
   removeEventListener() {}
-  throwIfAborted() {}
+  throwIfAborted() {
+    if (this.aborted) {
+      throw this.reason
+    }
+  }
 }
 
 class AbortControllerShim {
   signal = new AbortSignalShim()
   abort(reason?: unknown) {
     this.signal.aborted = true
-    this.signal.reason = reason
+    this.signal.reason = reason ?? new Error('aborted')
   }
 }
 
