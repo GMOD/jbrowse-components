@@ -251,6 +251,13 @@ convert one back):
   focus, and only a real pointer sequence focuses `tracksContainer`.
 - **MUI Autocomplete.** It opens its listbox off the focus/pointer sequence.
 
+## Image snapshots
+
+**Don't enable jest-image-snapshot's obsolete reporter**
+(`JEST_IMAGE_SNAPSHOT_TRACK_OBSOLETE` with the reporter): it deletes every
+`-snap.png` in a touched directory that the run did not write, filtered runs
+included.
+
 ## Tests that pass while testing nothing
 
 jsdom and React Testing Library:

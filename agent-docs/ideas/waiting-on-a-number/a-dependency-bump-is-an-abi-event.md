@@ -5,8 +5,8 @@ description: Moving the `@jbrowse/mobx-state-tree` or `@mui/material` range brea
 
 # A dependency bump is an ABI event, and no checker sees it
 
-`reference/PLUGIN_ABI_STABILITY.md` §"Measured: what v5 cost one out-of-tree
-plugin" typechecked Apollo against its own pin and against main ~5,200 commits
+A 2026 measurement (`git show 0fab927ea2:agent-docs/reference/PLUGIN_ABI_STABILITY.md`)
+typechecked Apollo against its own pin and against main ~5,200 commits
 later. The renamed exports, the moved extension points, the removed component
 props — all of it came to **24 errors**, each naming its cause.
 
@@ -44,7 +44,7 @@ enough to name: `@jbrowse/mobx-state-tree`, `@mui/material`, `react`, `mobx`,
 
 So the question is not "how do we check every dependency" — it is "which
 dependencies are part of the contract", which is the same question
-[the `@public` set](../../reference/PLUGIN_ABI_STABILITY.md#the-real-cure-bound-what-external-plugins-can-reach)
+the `@public` set
 asks about exports, one level down. Three directions, and they are not
 exclusive:
 

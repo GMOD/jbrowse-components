@@ -11,8 +11,6 @@ layer, facet, coordinates. The decisions that built the layer are ADR-095
 §"The grammar position", ADR-106 through ADR-119, ADR-150, ADR-153 and ADR-162;
 each position below points at the record that holds its measurement.
 
-![The grammar's eight stages, and where the tree answers each](diagrams/grammar-pipeline.svg)
-
 ## Four rules for how far to take it
 
 **1. The parser's output is the data.** The grammar reads each record where the

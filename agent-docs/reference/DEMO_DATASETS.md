@@ -20,7 +20,8 @@ hosting is [HOSTING.md](HOSTING.md). This page keeps what those do not say.
 - **A `-` strand chain stores query coordinates in reverse-complement space**
   (forward = `qSize - qEnd .. qSize - qStart`).
 - **A `plink --maf` floor decides what an LD panel can say.** Both Anopheles 2La
-  panels use 0.2, below Gabon's inverted arrangement.
+  panels use 0.2, and Gabon's inverted arrangement is 5 of 138 haplotypes, so
+  its tag variants fall below the floor.
 - **The T2T apes Cactus chains are unnetted and nest**, so a span census reports
   both strands for every ape; count CIGAR-aligned bases.
 - **The v2.1 HPRC MAF gives a haplotype one row per copy** (amylase repeats one
@@ -85,6 +86,9 @@ hosting is [HOSTING.md](HOSTING.md). This page keeps what those do not say.
 - **COLO829 chain 1** (RARB, BICC1, TRHDE) is confirmed independently only by the
   Valle-Inclan 2022 truth set (`truthset_8`, `_43`, `_7`); every other line of
   evidence reads the same ONT molecules.
+- **Two hosted HPRC configs come from two repos**: `demos/hprc/config.json` from
+  here, `pangenome/hprc-grch38/config.json` from jb2hubs. No gate sees one go
+  stale, so fetch the live one before calling it out of date.
 - **A third-party URL in `demos/*/config.json` has nothing watching it.** Name
   the gate that catches a break before adding one.
 

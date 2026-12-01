@@ -1,6 +1,6 @@
 ---
 name: gpu-rendering
-description: Where do I read about GPU rendering — which doc covers the display lifecycle and uploads, the backends, the HAL, or shaders and antialiasing — and what are the frame loop, the region key and the checklist for a new GPU display?
+description: Where do I read about GPU rendering — which doc covers the display lifecycle and uploads, the backends, the HAL, or shaders and antialiasing — and what is the region key?
 kind: spec
 ---
 

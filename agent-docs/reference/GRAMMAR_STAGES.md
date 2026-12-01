@@ -22,8 +22,6 @@ a feature. [MARK_ENCODING.md](MARK_ENCODING.md) has the encoder's traps, and
 [CONFIG_SPELLINGS.md](CONFIG_SPELLINGS.md) has every word, the paths it sits
 under and how many displays take it.
 
-![The grammar's eight stages, and where the tree answers each](diagrams/grammar-pipeline.svg)
-
 ## One object per concept
 
 The rule that organizes everything below: color, the value scale, the facet,

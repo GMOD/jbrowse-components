@@ -33,8 +33,8 @@ Any assembly name from a track config's `assemblyNames` reaching an
 **`AssemblySelector` value** or a **view's launch input** must be:
 
 - **canonical** — `canonicalAssemblyNames` (`@jbrowse/core/util/tracks`).
-  `AssemblySelector` silently blanks a value that is not one of the session's
-  own `assemblyNames`.
+  `AssemblySelector` silently blanks a name the assembly manager cannot
+  resolve.
 - **present** — `assemblyManager.has`, never
   `getCanonicalAssemblyName(...) !== undefined`. A missing name sets the view's
   error, and `showImportForm` replaces the user's stack with an import form.

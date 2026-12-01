@@ -36,8 +36,8 @@ filed:
   [reference/GENERATED_DOC_BLOCKS.md](reference/GENERATED_DOC_BLOCKS.md).
 - Docs cite `ideas/` by `<folder>/<filename>` and nothing checks those, so grep
   before renaming or moving a proposal between folders.
-- A diagram is a `.dot` under a `diagrams/` directory with its `.svg` committed
-  beside it (`pnpm diagrams`). A fenced `dot` block renders nowhere.
+- No hand-drawn diagrams or flowcharts here: generate one from the code or leave
+  it out.
 
 ## Public counterparts
 

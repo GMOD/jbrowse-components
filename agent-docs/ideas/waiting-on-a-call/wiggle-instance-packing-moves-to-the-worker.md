@@ -7,8 +7,7 @@ description: "Wiggle's instance packers (`packFillInstances` and its siblings) r
 
 Split out of the zoom-perf follow-ups collection on 2026-09-27; its measured
 findings are in
-[reference/INTERACTION_PERF.md](../../reference/INTERACTION_PERF.md) §"Count the
-renders in jsdom before you profile a build".
+[reference/INTERACTION_PERF.md](../../reference/INTERACTION_PERF.md).
 [wiggle-instance-records-carry-per-row-constants](../ready/wiggle-instance-records-carry-per-row-constants.md)
 shrinks the same buffer.
 

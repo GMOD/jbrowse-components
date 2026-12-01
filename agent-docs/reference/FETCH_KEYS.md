@@ -27,7 +27,7 @@ power of two). The alignments worker's `perBaseBinBp` rides the RPC call site in
 `dataAdapterCache` keys on the config object (`adapterConfigCacheKey`), so a key the
 adapter never reads still forks the cache: the decorating display gets its own adapter
 instance and file parse, and nothing raises an error. Pass a worker-side value that is
-not the adapter's as a sibling RPC arg, the way `sequenceAdapter` is passed.
+not the adapter's as a sibling RPC arg.
 
 **A fetch key needs a reader.** When a setting splits in two, re-check every
 "X is a fetch key because Y" comment beside it, and grep the adapter and its

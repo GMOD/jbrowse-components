@@ -132,8 +132,7 @@ table says `pinned`, and a pinned ramp is every region's whatever they hold.
 
 - **The encoder got cheaper, not dearer.** Shipping the values raw
   (`ramp-value`, 1.04x native) against resolving them per feature in the
-  worker (`ramp-color`, 1.22x) is 305 → 259 ns per feature, and the whole
-  table is in `reference/MARK_ENCODING.md` §"The jexl channel, measured". A
+  worker (`ramp-color`, 1.22x) is 305 → 259 ns per feature. A
   ramp is now the cheapest declared scale the encoder has.
 - **The Canvas2D repaint is unchanged in the steady state.**
   `packages/render-core/benches/markRampPaint.bench.ts`, 200,000 bars, min of

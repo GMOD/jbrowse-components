@@ -17,10 +17,10 @@ arcs mark's name in the UI and "Aggregate arcs" the junctions band's.
 - The floor exists only for interchromosomal mate links, counted over a fragment
   length (`clusteredInterchromSupport`) and over every lane. At a coordinate the
   count is 1 for nearly every pair.
-- They draw only between records placed above MAPQ 0 (`shared/placedReads.ts`).
-  On HG008-T at 195x every tick over "No SV evidence" was a MAPQ-0 read, 173 at
-  CDKN2A. MAPQ 20 was declined: it hides real short supplementaries (COLO829's
-  der(3)).
+- An interchromosomal connection, split or mate, draws only between records
+  placed above MAPQ 0 (`shared/placedReads.ts`). On HG008-T at 195x every tick
+  over "No SV evidence" was a MAPQ-0 read, 173 at CDKN2A. MAPQ 20 was declined:
+  it hides real short supplementaries (COLO829's der(3)).
 - Support counts fragments: a mate link repeating another's unclipped 5' ends is
   a copy. Split junctions never are. A supplementary with no primary in view
   draws no mate link.
@@ -33,8 +33,8 @@ arcs mark's name in the UI and "Aggregate arcs" the junctions band's.
   loaded region: a placement test on the loaded list, not a span threshold and
   not `displayedRegions`. The cluster key keeps the true endpoints (`keyFeet`),
   and `plotsOnInsertSizeAxis`, not `isFlatArcShape`, sizes the axis.
-- Only an arc that states a junction draws feet (`drawsFeet`); a tick is a
-  breakend, keyed on position and kept side.
+- Only an arc that states a junction draws feet (`drawsFeet`); a tick draws the
+  one at its own end and is a breakend, keyed on position and kept side.
 - No mark is dashed. A tick can hide behind an arc's foot and stays solid by
   Colin's call.
 - **Colors derive** from `ARC_SLOT_CATEGORY`; add a meaning, not a color or a

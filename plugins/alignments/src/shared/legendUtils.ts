@@ -861,7 +861,7 @@ export function overlapLegendRows(chain: boolean, kinds: ReadonlySet<number>) {
  *
  * **Collapsed group rows: two swatches, "this but tinted".** There the mark IS
  * a modifier — unrelated reads deliberately share a row, spans are not merged
- * (`collapsedLayout`, and the `mergeSpans` note in
+ * (`collapsedLayout`, and the note in
  * LinearAlignmentsDisplay/CLAUDE.md), so the tint stacks and the strength
  * is the depth. The neutral read color and that same color tinted is the only
  * honest form, and `LegendItem.swatches` exists for exactly this.

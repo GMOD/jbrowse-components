@@ -16,8 +16,7 @@ import type { AggregateOpName } from './stepOutputs.ts'
  * #api
  * Where a channel's value comes from: a feature field name, read natively
  * (`feature.get(name)`), or a `jexl:` expression over `feature` — the opt-in
- * escape, measured at 1.5x to 2.0x native per feature (MARK_ENCODING.md
- * "The jexl channel, measured").
+ * escape, measured at 1.5x to 2.0x native per feature.
  */
 export type FieldRef = string
 

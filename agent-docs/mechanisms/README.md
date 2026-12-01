@@ -47,10 +47,6 @@ Three tests, all of them:
 
 ## Conventions
 
-- **A diagram is a `.dot` under `diagrams/` with its rendered `.svg` committed
-  beside it**, per [agent-docs/CLAUDE.md](../CLAUDE.md). **A node label is a
-  name**, not an argument; what the branch is *for* goes in the prose under the
-  picture, where it can be a sentence.
 - **The filename is the `name:` slug**, kebab-case, `.md`. One string, so a
   citation and an index row cannot spell the doc differently.
   `generate-doc-indexes.ts` fails on a mismatch — that rule is checked only for

@@ -252,8 +252,9 @@ Whichever way, publish it as `hoveredFeature` — `BaseDisplay`'s hook, and what
   it. Pass `model.setPointer` as the chrome's `onPointerPosition`, and gate
   `hoverHitAt` while loading.
 - **Store** through `StoredHoverMixin` where it is not, composed after
-  `BaseDisplay`, and override `clearHoveredFeature`. A volatile named
-  `hoveredFeature` cannot instantiate over the base's computed.
+  `BaseDisplay`; it supplies `clearHoveredFeature`, which a display storing a hit
+  any other way overrides. A volatile named `hoveredFeature` cannot instantiate
+  over the base's computed.
 - **Clearing only on pointer events is the one wrong choice**, since none of
   these four fires one.
 
@@ -341,7 +342,7 @@ MST view methods (not getters), so subclasses extend them via super-capture:
 | `renderState` | `backend.render(state)` per frame | Render callback reads it — repaint |
 
 `rpcProps()` returns **user-controlled settings only**. Structural args
-(`adapterConfig`, `sequenceAdapter`, `region(s)`, `bpPerPx`, `signal`) are
+(`adapterConfig`, `region(s)`, `bpPerPx`, `signal`) are
 spread in at the RPC call site, and `sessionId` is the first argument alone.
 
 ```ts
@@ -403,7 +404,7 @@ in four docs:
 | GPU_BACKENDS.md: Keeping the two backends in parity / Renderers stay stateless | Touching either a `.slang` or a Canvas2D draw fn, or renderer state |
 | [GPU_HAL.md](GPU_HAL.md): The HAL / What this architecture deliberately does not have | Touching `packages/render-core/src/hal/`; before proposing a render graph, indirect draws, GPU culling, or SSBOs |
 | [GPU_SHADERS.md](GPU_SHADERS.md): Shaders (Slang codegen) / Canvas scaling & hi-DPI | Editing a `.slang` or a generated module; blurry canvases |
-| GPU_RENDERING.md: `displayedRegionIndex` / Adding a new GPU display type | Region↔buffer join keys; the end-to-end checklist |
+| GPU_RENDERING.md: `displayedRegionIndex` | Region↔buffer join keys |
 
 The chrome around the canvas — phase precedence, the retry contract, why a
 terminal state early-returns its own root — is

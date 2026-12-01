@@ -94,7 +94,7 @@ prebuilt bundle.
 **The GPU stack is not ABI until v5.0.0 ships.** render-core, display-kit, the
 fetch mixins, the display hook table, `RenderLifecycleMixin`, `installUpload`,
 the `GpuXxxRenderer` / `Canvas2DXxxRenderer` pairs and the `rpcProps` /
-`zoomFetchKey` stamps are on npm only under the `next` beta tag, and only our
+`zoomFetchArgs` stamps are on npm only under the `next` beta tag, and only our
 own plugins (jb2plugins included) build against them. Weigh a redesign there on
 in-tree cost alone, and prefer the design that would be right to publish over
 the one that keeps what is there.

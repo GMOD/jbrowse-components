@@ -64,6 +64,11 @@ in [TEST_INFRASTRUCTURE.md](TEST_INFRASTRUCTURE.md); plugin-facing names are in
   `audit-*` script before and after, and lower the baseline; take the number
   from the script, not from a handoff. `audit-config-read-types.ts --write` also
   rewrites `agent-docs/measurements/config-read-*.json`, which docs embed.
+- **A converged twin owes a corpus pair.** Two readers of one format, or a site
+  moved onto a shared filename predicate, are held together only by
+  `adapterCorpus.test.ts` and `fileNameCorpus.test.ts`
+  (`products/jbrowse-web/src/schemaTests`), so a convergence or a one-twin fix
+  adds its entry there.
 - **A mirror test spells the constant it copies.** After unifying one, grep for
   the old literal, and make the survivor importable (`//! export-consts` for a
   shader constant, ADR-051).

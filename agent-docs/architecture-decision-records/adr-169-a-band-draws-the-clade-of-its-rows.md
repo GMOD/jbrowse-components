@@ -17,8 +17,8 @@ on Colin's answers to calls 6, 7 and 8 of the row-model handoff. Builds on
 whose `rows.tree` this gives a second shape, and
 [ADR-160](adr-160-a-rows-color-is-one-categorical-channel-on-the-row-axis.md),
 whose dealer deals over the unbanded rows, so a band recolors nothing.
-[packages/tree-sidebar/CLAUDE.md](../../packages/tree-sidebar/CLAUDE.md)
-§"A tree per band" is the operational doc.
+[packages/tree-sidebar/CLAUDE.md](../../packages/tree-sidebar/CLAUDE.md) holds
+the rules.
 
 ## Context
 

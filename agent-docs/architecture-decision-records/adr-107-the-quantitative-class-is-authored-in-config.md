@@ -65,7 +65,7 @@ Four moves, one class:
   rather than to color: `glyph` takes the same categorical form with a
   `range` of glyph names, resolved through the one categorical arm, and ships
   its own table for the legend (2026-09-09; the scale is a fraction of the
-  jexl ternary's cost, `MARK_ENCODING.md` §"The jexl channel, measured").
+  jexl ternary's cost).
   `CoreGetEncodedLayers` takes
   `{ adapterConfig, region, layers[], filters?, byteLimit? }` — a layer is an
   encoding and the **lanes** its shape reads — runs `encodeFeatures` per layer

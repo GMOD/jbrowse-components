@@ -27,7 +27,8 @@ kind: spec
 - After an install the replacement app restores from the snapshot passed to the
   callback, not from sessionStorage. Keep the reload request outside the
   mirror's `try`, or an exceeded quota eats it.
-- That snapshot's `sessionPlugins` go through the trust gate again. Being in the
+- That snapshot's `sessionPlugins` go through the trust gate again, except urls
+  the replaced app had loaded (`previouslyLoadedPlugins`). Being in the
   live session is not being vetted: the dedupe drops a shadowed entry unvetted.
 - `newPluginHome` answers where a new install goes, not where an existing one
   is. Ask `installedPluginInfo(...).home` (the list the loader recorded, since

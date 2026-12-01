@@ -11,8 +11,6 @@ before downloading. Over budget refuses and shows the "region too large"
 banner; canvas adds a feature-density axis on the same banner. Force-load turns
 both off for the track.
 
-![What one gated fetch decides, and what the first refusal does to the batch](diagrams/region-too-large-gate.svg)
-
 ## How the verdict is built
 
 **Neither budget is an RPC cache key.** `resolvedByteLimit()` and the feature display's
@@ -43,7 +41,7 @@ unconditionally freezes the estimate; never skipping spins on the
 `LinearBasicDisplay` defaults to 10, so a whole bacterial genome draws (E. coli
 K-12's 4,751 top-level features over 4.6 Mb are 3.2/px at 1,500 px); the
 variant display's records band keeps 1 (ADR-037). At 10, human RefSeq GFF3 at
-whole-chromosome zoom passes the density axis (table below) and only the byte
+whole-chromosome zoom passes the density axis and only the byte
 gate refuses it: chr1 is 5.5 MB by the index, over `fetchSizeLimit`'s 5 MB,
 while chr10 and chr17 are 2.8 MB and draw.
 
@@ -52,11 +50,9 @@ the region. `densityProbeGate` can stop it once an *admitted* count reads
 `DENSITY_SETTLE_MARGIN` times over budget; growth still tests the raw count, so
 a filtered view is not refused on a population it filters away. A budget that
 cannot size a window (`0`, NaN from jexl) yields no gate. One window is one draw
-from a clumpy distribution:
-
-The settling column is at a budget of 1. At `LinearBasicDisplay`'s 10 a window
-settles only past 40/px, which no whole-chromosome row reaches, so those fall
-through to the ladder and the exact count.
+from a clumpy distribution. At a budget of 10 a window settles only past 40/px,
+which whole-chromosome RefSeq never reaches, so it falls through to the ladder
+and the exact count.
 
 ## The sub-floor budget tier
 
@@ -197,4 +193,5 @@ Adapters with no `fetchSizeLimit` of their own, which therefore take whichever d
 
 <!-- END GENERATED GATED_BUDGETS -->
 
-**The byte axis has no floor.** Where the estimate goes flat is a property of the file:
+**The byte axis has no floor.** Where the estimate goes flat is a property of the
+file: 100 kb for a volvox MAF, 7.8 Mb for a sparse SV VCF.

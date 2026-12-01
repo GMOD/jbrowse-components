@@ -9,8 +9,7 @@ summary: "The `bar` and `point` shapes take a `row` lane, each row a `rowHeight`
 
 Accepted (2026-09-16). Step 2 of the 2026-09-16 grammar handoff, after
 [ADR-125](adr-125-the-adapter-declares-the-zoom-range-its-answer-serves.md) and
-the measurement under `reference/MARK_ENCODING.md` §"The mark display over a
-BigWig, measured" cleared the path.
+a measurement of the mark display over a BigWig cleared the path.
 
 ## Context
 

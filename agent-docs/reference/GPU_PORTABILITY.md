@@ -1,12 +1,12 @@
 ---
 name: gpu-portability
-description: What does a GPU guarantee beyond the one laptop we measured — hardcoded limits the code assumes, MSAA target size, and the 16-context WebGL2 ceiling with the software-rendering ladder?
+description: What does a GPU guarantee beyond the machines we measured — MSAA target size, and the 16-context WebGL2 ceiling with the software-rendering ladder?
 kind: spec
 ---
 
 # GPU portability: what is guaranteed, and what is one laptop
 
-Every GPU number this repo records comes from one integrated-GPU machine
+Most GPU numbers this repo records come from one integrated-GPU machine
 ([ARCHITECTURAL_LIMITS.md](ARCHITECTURAL_LIMITS.md) says so per entry). This doc
 covers what holds on hardware we have never seen. Check spec floors against
 current spec text before resting a decision on one, because WebGPU has renamed
@@ -58,6 +58,10 @@ shader precision fix on the real GPU against Canvas2D at the same view, and
 answer the arithmetic question with the compiled shader
 ([SHADER_JS_CODEGEN.md](SHADER_JS_CODEGEN.md) §"Probing one function in real
 float32").
+
+**On ada's RTX A6000, headless Chrome through ANGLE's gl-egl drops whole draws
+at random** (35 of 50 loads of the two-line `marks_line` track). Take a line or
+wiggle picture there from SwiftShader, or require several loads to agree.
 
 **A pin always wins, because two consumers render on SwiftShader:**
 

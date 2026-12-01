@@ -44,8 +44,10 @@ the next block of CPU start.
 
 Cold loads at 80 ms RTT unless stated.
 
-- **Preloading the view, workspace or display chunks of a BAM load**: no faster
-  at any RTT, since the view's UI is not on the path to the first data request.
+- **Preloading the view and workspace chunks of a BAM load**: no faster at any
+  RTT, since the view's UI is not on the path to the first data request. View
+  and display chunks with the registry were no faster either; an experiment
+  preloading every chunk a load uses gained about 140 ms.
 - **Starting the assembly's `.2bit` read when the config arrives.** It moved the
   read from about 570 to 280 ms and ready not at all; importing `openLocation`
   from `main.js` grew it from 129 to 189 KB gzipped and lost about 80 ms. With

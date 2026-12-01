@@ -18,8 +18,7 @@ on their own — 40 pairs, 8 over threshold before and 0 after, max 0.91%, with
 every canvas2d-vs-webgl figure in the same runs unchanged to the decimal. No
 threshold override. `pnpm test:browser:gate` drops `--skip-webgpu` as of
 2026-08-26. Numbers and mechanism:
-[reference/CROSS_BACKEND_GATE.md](../../reference/CROSS_BACKEND_GATE.md) §"Alignments
-under webgpu" and
+[reference/CROSS_BACKEND_GATE.md](../../reference/CROSS_BACKEND_GATE.md) and
 [reference/FIGURE_CAPTURE.md](../../reference/FIGURE_CAPTURE.md)
 §"The third one".
 

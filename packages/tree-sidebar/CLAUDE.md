@@ -9,7 +9,8 @@
 - A truncated WebGPU dispatch raises no error and leaves zeros, so
   `distanceSpotCheck.ts` stays. Check the kernel on fractional input
   (`probe-gpu-distance-matrix.ts --fractional`): integer dosages match f64
-  whatever it does, imputed means drift 3.6e-5 at 20,000 columns.
+  whatever it does, without the Kahan sum imputed means drift 3.6e-5 at 20,000
+  columns.
 - Leaf _i_ draws on row _i_. Every action that moves rows goes through
   `setRowOrder`, and `computeClusterHierarchy` takes `drawnRows` and
   `rowsContentHeight`, never the viewport, or a plausible dendrogram labels the

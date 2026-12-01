@@ -15,10 +15,10 @@
   of `CHAIN_LEVELS`: a `range` with no `domain` indexes it.
 - A lane's answers are fields (`buildLanes`), not a by-key collection. Never
   gate first paint on a laid-out map: an empty grouped fetch has zero lanes.
-- The collapsed path must not run `mergeSpans`; its overlap tint carries depth.
+- The collapsed path must not merge spans; its overlap tint carries depth.
 - `renderBlocks` reports paint off the synced region, never off a band with
   pixels, or an empty window stays at "Loading".
-- `hiddenGroupKeys` filters coverage stats, legend, junctions and arcs (before
+- `hiddenGroups` filters coverage stats, legend, junctions and arcs (before
   `poolArcScale`) too.
 - Read `configuredHeight`, not `height`: unset is 250 px, 100 with the pileup
   hidden, and a `number` default would lose a written 250 to `stripDefault`. A
@@ -35,5 +35,5 @@
   feature go after, through `withContextMenuFeature`.
 - Chain layout gets no `sort`. `placeRect` cannot assume start order. Ask
   `drawsJunctions` and `drawsConnectors`, not the `show` settings.
-- Overlay geometry: `bpToClipX`, never `hpClipX(hpSplitUint(…))`; screen x is
-  not start/end ordered. Junction count labels alone stay an SVG overlay.
+- In shaders, `bpToClipX`, never `hpClipX(hpSplitUint(…))`; screen x is not
+  start/end ordered. Junction count labels alone stay an SVG overlay.

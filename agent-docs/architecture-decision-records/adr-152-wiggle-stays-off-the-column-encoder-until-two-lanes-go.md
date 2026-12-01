@@ -138,9 +138,7 @@ one `BigWigFeature` per row (`plugins/wiggle/src/BigWigAdapter/BigWigAdapter.ts`
 allocation per row rather than the one moving cursor the spike builds. So the
 5.09-9.99x<!--m:column-encode.featuresVsWiggle.range--> in the encode table prices building
 a `SimpleFeature` per row. The shipping mark display over a BigWig is measured
-at screen scale, 1.25-2.67x wiggle
-([MARK_ENCODING.md](../reference/MARK_ENCODING.md) §"The mark display over a
-BigWig, measured"), and unmeasured at this bench's 500,000 to 14 million rows; a
+at screen scale, 1.25-2.67x wiggle, and unmeasured at this bench's 500,000 to 14 million rows; a
 `BigWigFeature` arm comes before this figure is quoted anywhere else.
 
 **ADR-114's number was the `Feature[]` and the lane mismatch, and its decision

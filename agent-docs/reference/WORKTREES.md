@@ -49,10 +49,6 @@ nothing refuses.
   `products/jbrowse-web/browser-tests/__snapshots__`. Symlink the primary's
   (`ln -s <primary>/website/static/img website/static/img`) or `pnpm
   figures:pull`. Without them pre-push skips the figure-dependent generators.
-- **`pnpm diagrams` dies before the agent-docs half** when `website/static/img`
-  is missing, since it renders the website corpus first. `mkdir -p
-  website/static/img`, run it, then `git checkout website/diagrams/diagrams.lock`
-  and commit only the agent-docs `.dot` and `.svg`.
 - **Write a probe into your worktree.** An untracked file in the primary, such
   as a `website/scripts/tmp-probe-*.ts`, enters every session's `pnpm verify`.
 

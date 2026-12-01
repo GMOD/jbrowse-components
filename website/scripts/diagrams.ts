@@ -46,9 +46,9 @@
 // the fix for the failure is the fix for the bug.
 import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { dirname, join, relative } from 'node:path'
+import { join } from 'node:path'
 
-import { isFile, walkFiles } from './check-utils.ts'
+import { isFile } from './check-utils.ts'
 import { readManifest, repoRoot } from './figure-paths.ts'
 import { figureName, hashBuffer } from './figure-store.ts'
 
@@ -239,115 +239,8 @@ function check(): string[] {
   return problems
 }
 
-// ## The other corpus: agent-docs
-//
-// `agent-docs/**/diagrams/*.dot` renders to a committed SVG beside its source
-// rather than to a figure in the store, because these docs are read as files —
-// on GitHub, in an editor — and not served by any build. A `dot` fence in the
-// markdown is a code block wherever the doc is opened, which is a diagram
-// nobody sees.
-//
-// Committed output means the drift gate needs no lock file: the SVG carries the
-// hash of the source it came from, so the artifact states its own provenance
-// and `check` is a comparison between two files this commit already has. What
-// that cannot see is a hand-edited SVG that keeps the stamp, which the website
-// corpus's separate lock CAN see — the trade is one file fewer for one failure
-// mode nobody has hit, and the render path is the only thing that writes a
-// stamp.
-const AGENT_DOCS = join(repoRoot, 'agent-docs')
-const STAMP = 'diagram-source-sha256'
-
-// Repo-relative paths of every `*<ext>` under an `agent-docs/**/diagrams/` dir.
-function agentDiagramFiles(ext: string) {
-  return walkFiles(AGENT_DOCS, name => name.endsWith(ext))
-    .filter(path => dirname(path).endsWith('/diagrams'))
-    .map(path => relative(repoRoot, path))
-}
-
-const agentSources = () => agentDiagramFiles('.dot')
-
-const agentFigureFor = (source: string) => source.replace(/\.dot$/, '.svg')
-
-// The markdown that could embed one. Every doc under agent-docs, so a diagram
-// may be read by a doc in a sibling directory.
-function agentDocFiles(): string[] {
-  return walkFiles(AGENT_DOCS, name => name.endsWith('.md'))
-}
-
-// The stamp makes the same skip available here, with no lock to consult: an
-// SVG carrying the current source's hash is already the picture this source
-// renders to.
-function agentIsCurrent(source: string) {
-  try {
-    const svg = readFileSync(join(repoRoot, agentFigureFor(source)), 'utf8')
-    const stamped = new RegExp(`${STAMP} ([0-9a-f]+)`).exec(svg)?.[1]
-    return stamped === hashBuffer(readFileSync(join(repoRoot, source)))
-  } catch {
-    return false
-  }
-}
-
-function renderAgentDiagrams() {
-  const sources = agentSources().filter(s => !agentIsCurrent(s))
-  for (const source of sources) {
-    const svg = execFileSync('dot', ['-Tsvg', join(repoRoot, source)], {
-      encoding: 'utf8',
-    })
-    const sha = hashBuffer(readFileSync(join(repoRoot, source)))
-    writeFileSync(
-      join(repoRoot, agentFigureFor(source)),
-      svg.replace('</svg>', `<!-- ${STAMP} ${sha} -->\n</svg>`),
-    )
-    console.log(`  ${source} -> ${agentFigureFor(source)}`)
-  }
-  return sources.length
-}
-
-function checkAgentDiagrams(): string[] {
-  const problems: string[] = []
-  const docs = agentDocFiles().map(f => readFileSync(f, 'utf8'))
-  for (const source of agentSources()) {
-    const figure = agentFigureFor(source)
-    let svg
-    try {
-      svg = readFileSync(join(repoRoot, figure), 'utf8')
-    } catch {
-      problems.push(`${source}: never rendered — run \`pnpm diagrams\``)
-      continue
-    }
-    const stamped = new RegExp(`${STAMP} ([0-9a-f]+)`).exec(svg)?.[1]
-    const sha = hashBuffer(readFileSync(join(repoRoot, source)))
-    if (stamped !== sha) {
-      problems.push(
-        `${source}: edited since it was last rendered, so the doc still shows ` +
-          `the old picture — run \`pnpm diagrams\``,
-      )
-    }
-    // A diagram no doc embeds is one whose last reader was deleted or renamed;
-    // it renders, it passes, and nobody sees it. Same rule gen-diagram-usage
-    // holds the website corpus to.
-    const name = figure.slice(figure.lastIndexOf('/') + 1)
-    if (!docs.some(text => text.includes(name))) {
-      problems.push(`${source}: no agent-docs page embeds ${name}`)
-    }
-  }
-  return problems
-}
-
-// A committed SVG whose source is gone is a picture nothing can regenerate.
-function checkOrphanedFigures(): string[] {
-  const rendered = new Set(agentSources().map(agentFigureFor))
-  return agentDiagramFiles('.svg')
-    .filter(f => !rendered.has(f))
-    .map(f => `${f}: no .dot source — delete it, or restore the source`)
-}
-
 if (process.argv.includes('--check')) {
-  const problems = [
-    ...check(),
-    ...checkAgentDiagrams(),
-    ...checkOrphanedFigures(),
-  ]
+  const problems = check()
   if (problems.length) {
     console.error(`${problems.length} diagram problem(s):`)
     for (const p of problems) {
@@ -355,15 +248,7 @@ if (process.argv.includes('--check')) {
     }
     process.exit(1)
   }
-  console.log(
-    `${listSources().length} website and ${agentSources().length} agent-docs diagram(s) match their sources`,
-  )
+  console.log(`${listSources().length} diagram(s) match their sources`)
 } else {
   render()
-  const n = renderAgentDiagrams()
-  console.log(
-    n
-      ? `rendered ${n} agent-docs diagram(s); commit the .svg beside each source.`
-      : 'every agent-docs diagram was already current',
-  )
 }
