@@ -116,7 +116,7 @@ Press **Open in JBrowse**. Under **NCBI RefSeq genes (hg38)**:
 - the matrix under **HPRC v2.1 graph (rGFA segments)** marks the deletion in the
   row of each haplotype with it
 
-<Figure caption="The CFH / CFHR Graph launch: the Known alleles and GWAS Catalog rows under the genes, the graph track, and the variant matrix, one row per haplotype. The red block at the foot of the matrix marks the haplotypes with the deletion." src="/img/pangenome/hprc_cfh_graph_launch.png" />
+<Figure caption="The CFH / CFHR launch: the Known alleles and GWAS Catalog rows under the genes, the graph track, the variant matrix, one row per haplotype, and the structural variants called outside the graph. The red block at the foot of the matrix marks the haplotypes with the deletion." src="/img/pangenome/hprc_cfh_graph_launch.png" />
 
 ## Open chr1 with small variants folded {#a-chromosome-and-back}
 
@@ -330,8 +330,7 @@ mislead in these cases:
 
 - **Near-identical duplications are drawn as a single thread.** The graph puts
   the copies of SMN1 / SMN2, SRGAP2 and the 8p23.1 beta-defensin cluster on one
-  path, so those examples offer no **Graph** launch. A gene-level graph shows
-  copy number there.
+  path. A gene-level graph shows copy number there.
 - **The graph does not align every haplotype everywhere.** A haplotype the graph
   does not align across a window gets no lane, and the page counts them. At FLNA
   / EMD those are the haplotypes without an X chromosome; elsewhere the sequence

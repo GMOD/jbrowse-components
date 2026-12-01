@@ -71,7 +71,8 @@ interface LaunchSession {
   sessionTracks?: object[]
 }
 
-// A launch as the HPRC page builds it, saved by scripts/fetch-hprc-launches.ts.
+// A launch as the HPRC page builds it, saved by scripts/fetch-hprc-launches.ts;
+// `haplotypes` is a launch the page has dropped.
 export function portalLaunchSession(
   locus: string,
   launch: string,

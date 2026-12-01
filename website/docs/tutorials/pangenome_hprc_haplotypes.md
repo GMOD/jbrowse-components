@@ -17,10 +17,9 @@ We look at _CFH_, where some haplotypes lack two genes; _GSTT1_, a gene GRCh38's
 chromosome lacks; _FLNA_ / _EMD_, two genes some haplotypes have in the opposite
 order; and IGL, where we pick lanes by name. We:
 
-- open the lanes from the HPRC page's **Haplotypes** launch at _CFH_ and
-  _GSTT1_, which stacks them by structure, and read each lane's genes from the
-  annotation of that haplotype's assembly
-- add the graph's bubbles track at _FLNA_ / _EMD_ and filter it to inversions
+- open saved lanes at _CFH_ and _GSTT1_, stacked by structure, and read each
+  lane's genes from the annotation of that haplotype's assembly
+- read the graph's bubbles at _FLNA_ / _EMD_, filtered to inversions
 - choose lanes by name from the **Lanes** menu at IGL
 - configure the haplotype lanes track for a graph of your own
 
@@ -39,13 +38,13 @@ lane as a deletion.
 ## Prerequisites
 
 - the GraphGenomeView plugin, for the `GraphTrack` below. In your own JBrowse,
-  [install it from the plugin store](/docs/user_guides/plugin_store); the HPRC
-  page's launches and the hosted config already load it
+  [install it from the plugin store](/docs/user_guides/plugin_store); the hosted
+  config and the figures' live links already load it
 
 ## The data
 
-You don't need these files to follow the page: the HPRC launches read the hosted
-tabix indexes, built from these files of
+You don't need these files to follow the page: the figures' live links read the
+hosted tabix indexes, built from these files of
 [HPRC release 2](https://doi.org/10.64898/2026.07.21.739710).
 [Reproduce it end to end](#reproduce-it-end-to-end) names the build, and
 [Configure the haplotype lanes track](#configure-the-haplotype-lanes-track) has
@@ -66,19 +65,18 @@ the config to adapt for your own graph.
 
 </details>
 
-## Open the CFH lanes from the Haplotypes launch
+## Open the CFH lanes
 
-Open the [HPRC page](https://genomes.jbrowse.org/pangenomes/hprc) and click the
-**CFH / CFHR** example, the complement factor H gene cluster. Under **More about
-this window**, click **Haplotypes**, which opens the lanes under the NCBI RefSeq
-genes (hg38), **Known alleles** and **GWAS Catalog (NHGRI-EBI)** tracks:
+Open the live link of the figure below, at the complement factor H gene cluster.
+It opens the lanes under the NCBI RefSeq genes (hg38), **Known alleles** and
+**GWAS Catalog (NHGRI-EBI)** tracks:
 
 - **Each structural form gets lanes**, more for a commoner form, and each lane's
   header shows the number of haplotypes that share its form.
 - **A lane missing _CFHR3_ and _CFHR1_** (Hughes et al. 2006) has a gap across
   both, under the **Known alleles** row naming the deletion.
 
-<Figure caption="The CFH cluster from the Haplotypes launch. The lanes missing CFHR3 and CFHR1 have a gap across both." src="/img/pangenome/hprc_cfhr_lanes.png" />
+<Figure caption="The CFH cluster in haplotype lanes. The lanes missing CFHR3 and CFHR1 have a gap across both." src="/img/pangenome/hprc_cfhr_lanes.png" />
 
 Each lane draws the genes annotated on that haplotype's assembly
 ([where they come from](#haplotype-genes)):
@@ -93,8 +91,7 @@ Each lane draws the genes annotated on that haplotype's assembly
 ## Find GSTT1 in the lanes that carry it
 
 GRCh38's chromosome 22 has the common _GSTT1_ deletion, so the gene sits on an
-alternate contig and no chr22 track draws it. Click the **GSTT1** example on the
-HPRC page, then **Haplotypes** beside **Open in JBrowse**:
+alternate contig and no chr22 track draws it. Open the figure's live link:
 
 - **The lanes stack by structure**, each beside the one whose deletions and
   insertions against GRCh38 are most alike, so the lanes of one form sit
@@ -102,36 +99,34 @@ HPRC page, then **Haplotypes** beside **Open in JBrowse**:
 - **The band between two lanes** connects the two haplotypes at the nodes both
   walks share, and widens where the lower lane has sequence the upper lacks.
 
-<Figure caption="GSTT1 from the Haplotypes launch, its lanes stacked by structure." src="/img/multiway_synteny/hprc_gstt1_lanes.png" />
+<Figure caption="GSTT1 in haplotype lanes stacked by structure." src="/img/multiway_synteny/hprc_gstt1_lanes.png" />
 
 ## Filter the bubbles to inversions at FLNA / EMD {#inversions}
 
 _FLNA_ and _EMD_ sit between two inverted repeats on Xq28, and the block between
-them is inverted on many X chromosomes (Small et al. 1997). Click the **FLNA /
-EMD** example on the HPRC page, then **Haplotypes** under **More about this
-window**. Then:
+them is inverted on many X chromosomes (Small et al. 1997). Open the figure's
+live link, whose bubbles track is already added and filtered:
 
 - **The band between two lanes** crosses itself, in blue, where the lower lane
   runs the block in the other direction, and an inverted lane's header names the
   inversion.
-- **HPRC release 2 bubbles** in the track selector adds the graph's bubbles.
-  `gfatools bubble` flags one as `inversion` when its paths disagree about
-  orientation.
-- **Filter by → Edit filters...** on that track keeps the flagged ones with this
-  filter:
+- **HPRC release 2 bubbles** draws the graph's bubbles. `gfatools bubble` flags
+  one as `inversion` when its paths disagree about orientation.
+- **Filter by → Edit filters...** on that track holds the filter that keeps the
+  flagged ones:
 
   ```jexl
   jexl:feature.inversion
   ```
 
-<Figure caption="FLNA / EMD from the Haplotypes launch, with the bubbles track filtered to inversions. The band crosses in blue where the inverted lanes meet the lanes in GRCh38's orientation." src="/img/pangenome/hprc_inversion.png" />
+<Figure caption="FLNA / EMD in haplotype lanes, with the bubbles track filtered to inversions. The band crosses in blue where the inverted lanes meet the lanes in GRCh38's orientation." src="/img/pangenome/hprc_inversion.png" />
 
 ## Choose lanes by name at IGL
 
-**Lanes → Choose lanes...** picks lanes by name, for a haplotype the launch did
-not place in a lane. At IGL, from any **Haplotypes** launch, type
-`chr22:22,800,001-22,850,000` and choose `HG00099.1`, `HG002.1`, `HG00097.1`,
-`HG002.2` and `HG01074.1`, which puts two rows with no ribbons at the foot.
+**Lanes → Choose lanes...** picks lanes by name, for a haplotype the saved lanes
+leave out. In any of the sessions above, type `chr22:22,800,001-22,850,000` and
+choose `HG00099.1`, `HG002.1`, `HG00097.1`, `HG002.2` and `HG01074.1`, which
+puts two rows with no ribbons at the foot.
 
 <Figure caption="IGL in five lanes. HG002 haplotype 2 and HG01074 haplotype 1 have no step on the reference across the window, so their rows at the foot draw no ribbons and are headed with the length of the stretch." src="/img/pangenome/hprc_igl_deletion_lanes.png" />
 
@@ -156,8 +151,8 @@ Rows like those are one of several cases where the lanes are easy to misread:
 ## Configure the haplotype lanes track
 
 One track draws the lanes, reading each haplotype's walk from indexed files we
-built from the release's graph. The HPRC page's **Haplotypes** launch adds it,
-and the config below is the one to adapt for your own graph:
+built from the release's graph. The hosted config holds it, and the config below
+is the one to adapt for your own graph:
 
 - **A lane** is one haplotype's walk, which lists in order the nodes that
   haplotype passes through.

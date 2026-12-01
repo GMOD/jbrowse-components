@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 /**
- * fetch-hprc-launches.ts — save the sessions genomes.jbrowse.org's HPRC page
+ * fetch-hprc-launches.ts — save the session genomes.jbrowse.org's HPRC page
  * launches, so the pangenome figures draw what a reader's click opens.
  *
  *   node scripts/fetch-hprc-launches.ts
  *
- * The page reads each window's walks in the browser to choose its lanes, so the
- * lane set can only be read off the rendered page. Each launch becomes
- * `specs/hprc_<locus>_<launch>.session.json`. Rerun after the page changes how
- * it allots lanes or which rows a launch opens, then reshoot the figures that
- * read the files.
+ * The page orders the matrix rows from the window's walks in the browser, so
+ * the session can only be read off the rendered page. Each launch becomes
+ * `specs/hprc_<locus>_graph.session.json`. Rerun after the page changes which
+ * rows a launch opens, then reshoot the figures that read the files. The
+ * `_haplotypes` sessions are from a launch the page has dropped.
  */
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -18,24 +18,7 @@ import { launch } from 'puppeteer'
 
 const HPRC_PAGE = 'https://genomes.jbrowse.org/pangenomes/hprc/'
 
-const LAUNCHES = [
-  { locus: 'cfh', region: 'chr1:196,740,001-196,850,000', launch: 'Graph' },
-  {
-    locus: 'cfh',
-    region: 'chr1:196,740,001-196,850,000',
-    launch: 'Haplotypes',
-  },
-  {
-    locus: 'gstt1',
-    region: 'chr22:23,940,001-24,070,000',
-    launch: 'Haplotypes',
-  },
-  {
-    locus: 'flna',
-    region: 'chrX:154,340,001-154,440,000',
-    launch: 'Haplotypes',
-  },
-]
+const LAUNCHES = [{ locus: 'cfh', region: 'chr1:196,740,001-196,850,000' }]
 
 interface LaunchTrack {
   type?: string
@@ -72,28 +55,25 @@ function sessionOf(href: string) {
 
 const browser = await launch({ args: ['--no-sandbox'] })
 const page = await browser.newPage()
-for (const { locus, region, launch: label } of LAUNCHES) {
+for (const { locus, region } of LAUNCHES) {
   await page.goto(`${HPRC_PAGE}?region=${encodeURIComponent(region)}`, {
     waitUntil: 'networkidle2',
     timeout: 180_000,
   })
   await page.waitForSelector('.ui-lanes', { timeout: 180_000 })
   const href = await page.evaluate(
-    text =>
-      [...document.querySelectorAll('a')].find(
-        a => a.textContent.trim() === text,
-      )?.href,
-    label,
+    () =>
+      document.querySelector<HTMLAnchorElement>('.ui-actions a.ui-btn')?.href,
   )
   if (href) {
-    const file = `specs/hprc_${locus}_${label.toLowerCase()}.session.json`
+    const file = `specs/hprc_${locus}_graph.session.json`
     writeFileSync(
       fileURLToPath(new URL(file, import.meta.url)),
       `${JSON.stringify(sessionOf(href), null, 2)}\n`,
     )
     console.log(`${file}: ${region}`)
   } else {
-    console.error(`no ${label} launch at ${region}`)
+    console.error(`no launch at ${region}`)
     process.exitCode = 1
   }
 }

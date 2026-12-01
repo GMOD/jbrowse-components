@@ -101,9 +101,9 @@ _LPA_ contains a tandem array of kringle IV type 2 (KIV-2) copies, tied to
 lipoprotein(a) levels, a heart-disease risk factor (Schmidt et al. 2016). We'll
 open it from the HPRC page:
 
-- Open the [HPRC page](https://genomes.jbrowse.org/pangenomes/hprc), click the
-  **LPA** example, and press **Open in JBrowse**. JBrowse opens on
-  `chr6:160,525,000-160,655,000`.
+- Open the [HPRC page](https://genomes.jbrowse.org/pangenomes/hprc), type
+  `chr6:160,525,000-160,655,000` into the **Gene or region** box, press
+  **Show**, then **Open in JBrowse**.
 - Tick **Show → Show bubble halos** in the graph track's menu.
 
 <Figure caption="LPA over the force-directed graph track. The KIV-2 array is the haloed knot of loops on the right." src="/img/pangenome/hprc_lpa_kiv2.png" />
@@ -405,9 +405,11 @@ A gene array varies the same way a tandem repeat does, in whole gene copies. We
 draw haplotypes' routes through the salivary amylase array as walk rows, one per
 structure:
 
-- On the [HPRC page](https://genomes.jbrowse.org/pangenomes/hprc), click the
-  **AMY1** example, then **Haplotypes** beside **Open in JBrowse**.
-- **Display types → Graph** in the track menu.
+- On the [HPRC page](https://genomes.jbrowse.org/pangenomes/hprc), type
+  `chr1:103,610,001-103,760,000` into the **Gene or region** box, press
+  **Show**, then **Open in JBrowse**.
+- Turn on **HPRC release 2 haplotypes vs GRCh38, read from the haplotype walk
+  files** in the track selector.
 - Enter `HG01361.1`, `HG00133.2`, `HG00133.1`, `NA18608.2` and `HG00232.1` in
   **Graph settings... → Haplotypes**.
 - **Walk rows** under the **Layout** row and **Uniform** under the **Color** row
