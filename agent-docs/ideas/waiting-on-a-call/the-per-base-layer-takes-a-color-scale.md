@@ -1,6 +1,6 @@
 ---
 name: the-per-base-layer-takes-a-color-scale
-description: "`pileup.bases.encoding.color` holds a `field` alone, so no config recolors a modification type or moves the end of the base-quality ramp. A scale there waits on a request or on the dark-theme palette call. Two reviews corrected the mechanism, recorded here so it is not re-derived."
+description: "`pileup.bases.encoding.color` holds a `field` alone, so no config recolors a modification type or moves the end of the base-quality ramp. A scale there waits on a request. Two reviews corrected the mechanism, recorded here so it is not re-derived."
 ---
 
 # The per-base layer takes a color scale
@@ -9,8 +9,7 @@ description: "`pileup.bases.encoding.color` holds a `field` alone, so no config 
 (ADR-149). Modification colors come from a fixed table the worker packs
 (`getColorForModification`); base quality paints cividis to
 `BASE_QUALITY_RAMP_MAX`. Two reviews on 2026-11-17 said park it until someone
-asks to recolor modifications or move the ramp's end, or
-[dark-theme-palette-gaps](dark-theme-palette-gaps.md) is answered "relight".
+asks to recolor modifications or move the ramp's end.
 
 ## The surface
 

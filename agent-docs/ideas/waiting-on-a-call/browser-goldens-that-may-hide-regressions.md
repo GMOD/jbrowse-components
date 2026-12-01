@@ -1,33 +1,26 @@
 ---
 name: browser-goldens-that-may-hide-regressions
-description: Failing canvas2d browser tests whose new capture looks like a regression rather than a stale golden, plus failing asserts. Each needs its owner to rule on the new picture before anyone runs -u.
+description: "Failing canvas2d browser tests from a 2026-10-25 sweep whose new capture may be a regression. Re-run the sweep once at the release candidate and rule on what still fails, before anyone runs -u."
 ---
 
 # Browser goldens that may hide regressions
 
-A `node browser-tests/runner.ts --backend=canvas2d` sweep at 2de7afca18 and
-9e24a41973 failed the same 37 tests; 20 plain improvements were reshot. Each below
-needs its owner's ruling on the new picture before `-u`. Goldens run on no CI, so
-re-run first.
+A `node browser-tests/runner.ts --backend=canvas2d` sweep at 9e24a41973
+(2026-10-25) left these failing. No CI runs the goldens, and the list is too old
+to rule on. **Recommended: re-run the sweep once on the release candidate, look
+at these first, then `-u` the rest and delete this.**
 
-Pictures that look wrong:
-
-- `BAM track screenshot`, `color by mapping quality`: reads go to bright yellow.
-- `inversion paired BAM coverage-only`, `inversion pbsim coverage-only`: reads
-  draw under the coverage.
-- `structural variant VCF track renders`: breakend ALT labels gone.
-- `assembly aliases VCF track`: variant labels gone.
-- `color by identity shows viridis ramp + dismissible legend`: blue-grey with a
-  red-to-blue key.
-- `MultiBigWig grouped rows, density`: rows lose their colors.
-- `SARS-CoV2 demo screenshot`: layout, 100 to 280 px.
-- `GFF3 track rendering`: expanded, no labels.
-- `can add Linear genome view from menu`: the workspace tab bar is gone.
-- `volvox inversion breakpoint split view`: 30% against 10%, not looked at.
-
-Asserts that fail:
-
-- `interchromosomal arcs (both feet displayed)`: `drawnAcross` 0, expected 9.
-- `a squeezed fit drops the subfeature labels it shrank`: draws `EDEN.1`.
-- `exports SVG with gene track (peptide labels)`, and across an alias: no
-  monospace font-family; the alias case misses `originalRefName`.
+- Pictures: `inversion paired BAM coverage-only` and `inversion pbsim
+  coverage-only` (reads under the coverage), `structural variant VCF track
+  renders` (no breakend ALT labels), `assembly aliases VCF track` (no labels),
+  `MultiBigWig grouped rows, density` (rows lose their colors), `GFF3 track
+  rendering` (expanded, no labels), `SARS-CoV2 demo screenshot` (100 to 280 px),
+  `volvox inversion breakpoint split view` (not looked at).
+- Asserts: `interchromosomal arcs (both feet displayed)` (`drawnAcross` 0, not 9),
+  `a squeezed fit drops the subfeature labels it shrank` (its own comment says the
+  premise is unproven), `exports SVG with gene track (peptide labels)` and its
+  alias twin (no monospace text).
+- Explained by a decision, so `-u`: `color by mapping quality` (MAPQ 30+ is
+  cividis's yellow end), `color by identity shows viridis ramp` (red-grey-blue
+  now, and the name is stale), `can add Linear genome view from menu` (ADR-213
+  hides a lone tab's strip).
