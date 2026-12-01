@@ -1,53 +1,38 @@
 ---
 name: test-infrastructure
-description: Browser and unit tests and WebGPU CI, which suites a change selects and which it misses, running jest by hand, and the jsdom, MST and fixture shapes that pass while testing nothing. Read when running or writing tests.
+description: Browser and unit tests and WebGPU CI, which suites `pnpm test-related` misses, running jest by hand, and the jsdom, MST and fixture shapes that pass while testing nothing. Read when running or writing tests.
 audience: internal
 kind: operations
 ---
 
 # Test Infrastructure
 
-Browser tests (Puppeteer) in `products/jbrowse-web/browser-tests/` (suites in
-`suites/`, run with `node browser-tests/runner.ts`, flags `--backend`,
-`--filter`, `--headed`, `--update-snapshots`; build first with
-`pnpm --filter @jbrowse/web build`); unit tests (Jest) co-located as
-`*.test.ts`.
+Browser tests (Puppeteer) are in `products/jbrowse-web/browser-tests/`, whose
+README covers running, goldens and adding a suite. Unit tests (Jest) sit beside
+their source as `*.test.ts`.
 
 ## Browser tests
 
-### Golden snapshots
-
-Visual regression via pixelmatch, stored per backend in
-`browser-tests/__snapshots__/{canvas2d,webgl,webgpu}/`. The directory is
-untracked: git holds `browser-tests/snapshots.lock`, and the bytes live in the
-`jb2-snapshots/` store. **Look at `__snapshots__/<backend>/<name>.diff.png`
-before believing a number and before running `-u`.** Goldens carry ordinary
-drift from unrelated commits, so a diff percentage alone attributes nothing;
-check whether your change can reach those pixels. Two goldens
-(`canvas2d/fullpage_methylation.png`, `fullpage_modifications.png`) are blank
-pages that `fullPage: true` froze in. `pageSnapshot` captures the viewport
-instead; a view that needs more room gets a bigger viewport, never `fullPage`.
-
-**Goldens never run in CI** (they encode one machine's rendering). The
-blocking cross-backend gate does run: `pnpm --filter @jbrowse/web
-test:browser:gate:ci` diffs canvas2d against swiftshader webgl and needs no
-baseline ([CROSS_BACKEND_GATE.md](CROSS_BACKEND_GATE.md) before widening it).
+**Look at `__snapshots__/<backend>/<name>.diff.png` before believing a golden's
+diff percentage and before running `-u`.** Goldens never run in CI and carry
+drift from unrelated commits, so a percentage alone attributes nothing; check
+whether your change can reach those pixels. The directory is untracked: git
+holds `browser-tests/snapshots.lock`, and the bytes live in the `jb2-snapshots/`
+store. Read [CROSS_BACKEND_GATE.md](CROSS_BACKEND_GATE.md) before widening the
+blocking cross-backend gate.
 
 ### WebGPU
 
-**A webgpu run fails ~17 tests unrelated to rendering, because it is the Firefox
-run.** Read the names before chasing any: SVG Export (the download behavior only
-CDP sets), FetchCancellation (`page.createCDPSession()` is Chrome-only),
-TransferListDiagnostics (reads Chrome's `DataCloneError` wording), and two
-unexplained DOM/text assertions (a canvas label-squeeze check and a dotplot
-tooltip). None are goldens, so `--update-snapshots` leaves them alone. Judge a
-run by whether failures are on that list, not the tally.
-
-**The webgpu window has to stay in the FOREGROUND.** A backgrounded headed
-Firefox throttles rAF, and `page.waitForFunction` polls on **rAF by default**, so
-the wait burns its whole timeout on a test that is not broken. Pass `polling:
-'mutation'` and give a wait an explicit failure dump. Wall-clock numbers from a
-backgrounded run are untrustworthy.
+- **A webgpu run is the Firefox run, so some tests fail in it that have nothing
+  to do with rendering**: SVG Export (the download behavior only CDP sets),
+  FetchCancellation (`page.createCDPSession()` is Chrome-only) and
+  TransferListDiagnostics (reads Chrome's `DataCloneError` wording). Read the
+  names before chasing any. None are goldens, so `--update-snapshots` leaves
+  them alone.
+- **The webgpu window has to stay in the foreground.** A backgrounded headed
+  Firefox throttles rAF, and `page.waitForFunction` polls on rAF by default, so
+  the wait burns its whole timeout on a test that is not broken. Pass `polling:
+  'mutation'`. Wall-clock numbers from a backgrounded run are untrustworthy.
 
 ### A fractional dpr needs Chrome's real device scale
 
@@ -76,74 +61,35 @@ and a half.
 
 ## Unit tests
 
-Jest, co-located, `pnpm test-ci`. Node-based and fast: use for logic, config, RPC
-and buffer packing; browser tests for rendering and UI.
-
 **A jbrowse-web suite that boots no app goes in
-`products/jbrowse-web/src/schemaTests`.** `pnpm test` leaves the `jbrowse-web`
-jest project to remote CI, since its suites boot the app and took 47% of the
-suite clock. The suites under `schemaTests` only build a `PluginManager` over
-`corePlugins` and read the schemas it registers (slot defaults and enum
-vocabularies, the plot examples, `displayDefaults` routing) or read fixtures
-through the adapters it registers (`adapterCorpus.test.ts`), seconds together,
-so they run in the default project and `pnpm test-related` selects them like
-any other suite. A suite that creates a session or a view stays in
-`src/tests`. `schemaTests/PlotExamples.test.ts` requires a top-level display
+`products/jbrowse-web/src/schemaTests`**, which runs in the default project;
+one that creates a session or a view stays in `src/tests`, which `pnpm test`
+leaves to CI. `schemaTests/PlotExamples.test.ts` requires a top-level display
 key to be one kind (slot, object, list) and one `plot` flag on every display
 declaring it, so match the kind (`git grep -n "^\s*<key>: "` over the schemas)
 before naming or reshaping one, and run it on the first reshaping commit.
 
-**A `*.ci.test.*` suite is remote-only too.** It is for a suite whose cost buys
-nothing at a desk: one that needs a tool a dev box may lack
-(`rScriptRun.ci.test.ts`, which its own `R export` workflow runs with R
-required), or the exhaustive tier of something a fast suite already samples.
-`config/jest/remoteSuites.cjs` names the remote set for `jest.config.js` and
-`scripts/test-related.ts` both. `pnpm test` sets `JEST_SCOPE=local`, which drops
-the remote projects in the config; `npx jest <path>` still runs one, as
-does `pnpm test-related --with-remote`.
+**A `*.ci.test.*` suite is remote-only too**: one that needs a tool a dev box may
+lack (`rScriptRun.ci.test.ts`, which its own `R export` workflow runs), or the
+exhaustive tier of something a fast suite already samples. `npx jest <path>`
+still runs one, as does `pnpm test-related --with-remote`.
 
-### Which suites a change runs
+### What `pnpm test-related` misses
 
-`pnpm test-related` selects by **footprint**: every jest run records, per suite,
-the repo files it loaded through jest's module system or read through `fs`
-(`config/jest/footprintRuntime.cjs`), and a suite runs when its footprint holds a
-changed file. The `fs` reads select a suite that scans the repo, such as a
-public-API snapshot reading `package.json`. A directory the suite listed
-selects it when a file there is added or removed. A file a suite reads in a
-subprocess stays in no footprint. A changed file whose `@babel/preset-typescript` output is
-unchanged (comment, type, reflow) selects nothing. `jest.config.js`,
-`babel.config.cjs`, `pnpm-lock.yaml` and the `.cjs` files under `config/jest/`
-are in no footprint, so a change to one reports a pointer to `pnpm test`. The
-static graph (`--findRelatedTests`) is the fallback for a suite with no footprint
-yet and cannot discriminate (every jbrowse-web suite imports `corePlugins`).
+It selects a suite when a file the suite loaded or read through `fs` on its last
+run changed, or a directory it listed gained or lost a file
+(`scripts/test-related.ts`). It cannot see:
 
-**A suite that judges your change against files it did not touch is never
-selected**, by `test-related` or `jb-test`. Run these by name:
-
-- **A new or removed package export**: that package's `publicApi.test.ts`, and
-  the `packages/core/src/ReExports` tests when the ReExports list moved.
-- **A `TreeSidebarMixin` member a display now overrides**:
-  `packages/tree-sidebar/src/declaredHooks.test.ts`, which refuses an override
-  not documented "Overridable hook".
-- **An import moved through a barrel**: `scripts/moduleClosure.test.ts`, which
-  `pnpm verify` does not run either.
-- **A new module**: its package's whole `src`, since a package guard reads
-  every file. `packages/display-ui/src/muiFree.test.ts` and
-  `packages/core/src/util/tss-react/muiFree.test.ts` refuse a
-  `@jbrowse/core/ui` barrel import in a new module.
-- **A color object, preset, mark rule or key**: the whole plugin directory and
-  `products/jbrowse-cli/src/commands/validate`
-  (`jb-test -- <plugin dir> products/jbrowse-cli/src/commands/validate`).
-  `pnpm autogen` copies the rule modules into the CLI's `markRules/`, where
-  `markDisplays.test.ts` wants a case reaching every rule, and a sibling suite
-  often pins the old behaviour (MAF's `colorObject.test.ts` beside
-  `legendKeys.test.ts`).
+- **A file a suite reads in a subprocess.**
+- **A suite with no recorded run**, for which the static import graph stands in:
+  that finds no suite that scans the repo through `fs`.
+- **A mark rule, color object or preset before `pnpm autogen` copies it** into
+  the CLI's `markRules/`: the CLI suites read the copies. Run
+  `products/jbrowse-cli/src/commands/validate` by name after autogen;
+  `markDisplays.test.ts` there wants a case reaching every rule.
 - **An SVG export path**: jbrowse-web's export snapshots are a remote project,
   so grep `products/jbrowse-web/src/tests/__snapshots__/` for the markup you
   changed.
-
-The pre-push hook runs the four package.json readers (`declaredDependencies`
-and its siblings) itself when a push touches a manifest or an import.
 
 ### Running jest by hand
 
@@ -160,9 +106,9 @@ and its siblings) itself when a push touches a manifest or an import.
   per-test lines whenever more than one file runs. A script counting `✕` passes
   `--verbose` or reads the `Tests:` line; `--reporters=default` shows console
   output.
-- **A pasted jbrowse-cli failure may need a TTY to reproduce.** Piped output
-  and jest's workers hide TTY-only stderr (a progress bar once landed in
-  `error`): `script -qec "npx jest <path> --runInBand" /dev/null 2>&1`.
+- **A pasted jbrowse-cli failure may need a TTY to reproduce**, since piped
+  output and jest's workers hide TTY-only stderr: `script -qec "npx jest <path>
+  --runInBand" /dev/null 2>&1`.
 - **A microtask-only loop hangs jest past its own `testTimeout`**, whose timer
   never gets a turn: a MobX reaction that renavigates the view, or a mocked
   endless `ReadableStream` whose `pull` enqueues synchronously. Wrap a
@@ -175,11 +121,9 @@ and its siblings) itself when a push touches a manifest or an import.
 ### A display harness is `createDisplayTestEnvironment`
 
 One builder in `@jbrowse/display-test-utils`; a plugin's `testEnv.ts` names its
-track type, display type and the two factories. **Don't hand-roll one**:
-hand-rolled copies muted every display-contract check with a copied
-`console.error = jest.fn()`, left `palette` out of two harnesses while every
-model color getter reads it, and left `displays[0]` un-annotated so suites
-asserted against `any`.
+track type, display type and the two factories. **Don't hand-roll one, and don't
+mute `console.error` in one**: it is the channel every display-contract check
+reports on.
 
 - **`displayConfig`** carries display config **slots**. The builder writes them
   into the track config's own `displays` entry and references it by id, because
@@ -230,33 +174,21 @@ DOM at `opacity:0`, so a `textContent` check is always true.
   pixel-match the canvas wait with `findDisplayPainted`, then read the inner
   `<canvas>`'s static selector; `canvasSnapshot` takes the exact selector.
 
-## What a `createView()` costs
+## jbrowse-web suites
 
-`volvoxConfigWithTracks(['...'])` (`products/jbrowse-web/src/tests/util.tsx`) is
-the lever: a suite names the tracks it opens and stops paying for the rest. It
-throws on an unknown trackId but not on an assembly's own sequence track.
-**Don't trim a suite that reads the track list itself** (categories, filter text,
-counts, picking a track by name, asserting what is *not* shown): `LGVSynteny`,
-`SVInspector`'s "Open from track", `CopyAndDelete`'s delete path,
-`BasicLinearGenomeView`'s selector and reorder tests.
-
-### `fireEvent`, not `userEvent`
-
-`userEvent.click` replays a whole pointer sequence, each step in `act()` against
-a mounted app, far slower than `fireEvent.click`. Two cases need `userEvent`,
-and the full-suite run finds them (expect a failure, not a slow test, if you
-convert one back):
-
-- **A focus guard.** `GridBookmarkWidget`'s hotkeys fire only when the view has
-  focus, and only a real pointer sequence focuses `tracksContainer`.
-- **MUI Autocomplete.** It opens its listbox off the focus/pointer sequence.
-
-## Image snapshots
-
-**Don't enable jest-image-snapshot's obsolete reporter**
-(`JEST_IMAGE_SNAPSHOT_TRACK_OBSOLETE` with the reporter): it deletes every
-`-snap.png` in a touched directory that the run did not write, filtered runs
-included.
+- **Name the tracks a suite opens** with `volvoxConfigWithTracks(['...'])`
+  (`products/jbrowse-web/src/tests/util.tsx`), which stops it paying for the
+  rest. Don't trim a suite that reads the track list itself: categories, filter
+  text, counts, picking a track by name, asserting what is *not* shown.
+- **`fireEvent.click`, not `userEvent.click`**, which replays a whole pointer
+  sequence, each step in `act()` against a mounted app. Two cases need
+  `userEvent`: a focus guard (`GridBookmarkWidget`'s hotkeys fire only once a
+  real pointer sequence focuses the view) and MUI Autocomplete, which opens its
+  listbox off that sequence.
+- **Don't enable jest-image-snapshot's obsolete reporter**
+  (`JEST_IMAGE_SNAPSHOT_TRACK_OBSOLETE` with the reporter): it deletes every
+  `-snap.png` in a touched directory that the run did not write, filtered runs
+  included.
 
 ## Tests that pass while testing nothing
 

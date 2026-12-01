@@ -104,8 +104,8 @@ grows a track to its whole content.
 
 - **Chrome shrinks a WebGL drawing buffer resized past 7680x4320 px of area**
   and leaves `canvas.width/height` at the requested size. A canvas sized before
-  `getContext` escapes the cap, so a repro that does that shows no shrink
-  (`GPU_PORTABILITY.md`). `WebGL2Hal.resize` therefore reports the scale from
+  `getContext` escapes the cap, so a repro that does that shows no shrink.
+  `WebGL2Hal.resize` therefore reports the scale from
   the drawing buffer. Capping area for every backend was tried and dropped: it
   cost WebGPU and Canvas2D resolution they never lacked, below 1 device px per
   CSS px on windows past ~4050 CSS px.
@@ -122,18 +122,13 @@ grows a track to its whole content.
   is the store over the dpr, so the browser draws the store 1:1
   (GPU_SHADERS.md §"Canvas scaling & hi-DPI").
 - **A DOM overlay over a canvas lands on the device grid when its offset from
-  the canvas is whole device px**, as the variant row separators' is
-  (`RowSeparatorLines` with `dpr`). The page offset above the canvas need not
-  be: Chrome and Firefox snap the canvas and its overlays together
-  (TEST_INFRASTRUCTURE.md §"A fractional dpr needs Chrome's real device
-  scale").
+  the canvas is whole device px** (`RowSeparatorLines` with `dpr`); the page
+  offset above the canvas need not be.
 - **A shader that rebuilds device px from the dpr breaks this.** The variant
   matrix did, and painted 0.2% of its columns on a shrunk buffer. The `dpr`
   uniforms that remain size antialias ramps and minimum stroke widths
   (`flooredStrokeWidthPx`), so a hairline can break into dashes once
   the reported scale falls well below the dpr.
-- **`MockHal.reportedScale`** is how a backend test sees a capped scale; the
-  default reports `getDpr()`.
 
 `getDpr()` caps at `MAX_DPR`. **Reading the global `devicePixelRatio` directly
 re-opens the split.** Two sites diverge on purpose: `createSvgRasterCanvas`

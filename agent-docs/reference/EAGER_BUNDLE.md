@@ -40,12 +40,7 @@ never used. Pin 6 was measured on Desktop in raw bytes, so it has no row here.
 
 The budget check banks that page's up-front modules by directory in
 `examples-site/eagerFloor.json`, and a failure prints the directories that
-moved since the bank. A rise every page shares is not therefore drift: from
-2026-09-15 to 2026-11-02 the floor went from 373 to 509 KB gzip in 5-10 KB
-re-banks, mostly from worker-side helpers (`featureTransforms`,
-`binnedAggregate`, `svAlt`, RPC bodies) and generated tables named at module
-scope by a plugin's `index.ts`, its RPC method classes or a model's
-`afterAttach`.
+moved since the bank.
 
 ## Where it went
 
@@ -156,8 +151,8 @@ What taking it costs:
 Interning `ConfigSlot` types: the duplicates go and registration time does not
 move.
 
-**jbrowse-web's first-load fetch, audited 2026-10-08** (gzip -9, page plus
-worker, on a build 288 commits behind main). Declined, each measured:
+**jbrowse-web's first-load fetch** (gzip -9, page plus worker). Declined, each
+measured:
 
 - **The 15 rarely-used plugins on demand.** At most 26 KB, twelve more chunks,
   silent pruning of a missing type by `pruneUnbuildableNodes`, and lost menu
@@ -179,16 +174,11 @@ worker, on a build 288 commits behind main). Declined, each measured:
   synchronous `jb.describeSlots` and desktop's MCP read them; jest never runs a
   babel pass, so a key mismatch would drop helper text with no red test.
 
-**`splitChunks: { chunks: 'all' }` is on for jbrowse-web** (web only; desktop
-shares the base config). Measured 2026-11-18 it took 41 KB gzipped off the empty
-volvox page (1128 to 1087 KB) and 42 KB off four tracks (1539 to 1497 KB),
-because the worker had its own copy of the vendor modules. It adds four chunks
-and no measurable time: over HTTP/2 with gzip and immutable caching, with 0 or
-150 ms per response or Chrome on four cores shared with eight busy loops, the
-medians moved within run-to-run spread (two 150 ms runs of 7 and 15 loads each
-put it 118 ms behind and 143 ms ahead on four tracks).
-`measure-web-bundle --time` cannot judge such a change: its server is HTTP/1.1
-and uncompressed, and its CDP throttle may not reach the worker.
+**`splitChunks: { chunks: 'all' }` is on for jbrowse-web** (web only): it took
+about 41 KB gzipped off a load, because the worker had its own copy of the vendor
+modules, and moved no time measurably. `measure-web-bundle --time` cannot judge
+such a change: its server is HTTP/1.1 and uncompressed, and its CDP throttle may
+not reach the worker.
 
 What did measure is filed under `ideas/`:
 [lazy-rpc-method-bodies](../ideas/ready/lazy-rpc-method-bodies.md)

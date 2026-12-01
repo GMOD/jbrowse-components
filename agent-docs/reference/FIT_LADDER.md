@@ -7,19 +7,10 @@ kind: spec
 
 # The feature track's fit ladder
 
-Where the display fits to height, the first rung of `FIT_LADDER`
-(`plugins/features/src/LinearBasicDisplay/fitLadderOrder.ts`) that fits wins,
-each laid out lazily, and the last always returns. The policy is **names before
-isoforms** and **names before height**.
-
-- `full`: names and descriptions.
-- `labels`: descriptions dropped.
-- `isoforms`: each gene trimmed to the most transcripts whose named pack fits;
-  skipped under `geneGlyphMode: 'all'`.
-- `thinned`: every name kept, bodies shortened to a floor.
-- `decimated`: a name only where it is isolated, then bodies grow back.
-- `bodies`: no names or descriptions.
-- `bare`: part labels dropped too, where rows below are reserved for them.
+The first rung of `FIT_LADDER`
+(`plugins/features/src/LinearBasicDisplay/fitLadderOrder.ts`) that fits wins, and
+the last always returns. The policy is **names before isoforms** and **names
+before height**.
 
 Rules the rungs depend on:
 

@@ -57,13 +57,10 @@ specific to benchmarking the inflate pool.
   row**, and treat zero as a broken fixture.
 
 - **A latency fix that removes one serial round trip can A/B as zero at one
-  RTT** when a parallel chain is as long: moving the BAM header read beside its
-  index measured nothing at 80 ms and 195–200 ms at 200 ms, because the main
-  thread's chain (the `.2bit` fetch plus its CPU) met the shortened worker
-  chain. Read `--waterfall` for what the critical request waited on, rerun
-  `measure-load-latency.ts --latency=200` before calling it worthless, and A/B
-  on ada with the order swapped once, since run order can flip a 100 ms
-  difference on a loaded box.
+  RTT** when a parallel chain is as long (moving the BAM header read beside its
+  index measured nothing at 80 ms and 195–200 ms at 200 ms). Read `--waterfall`
+  for what the critical request waited on and rerun `measure-load-latency.ts
+  --latency=200` before calling it worthless.
 
 ### Tools that cannot see what you are asking
 

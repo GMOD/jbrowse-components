@@ -16,20 +16,16 @@ in [TEST_INFRASTRUCTURE.md](TEST_INFRASTRUCTURE.md); plugin-facing names are in
 ## Whose red is it
 
 - **A rebased branch's scoped suites stay green; its repo-wide gates move.**
-  After rebasing a stale branch, rerun the pre-push gates (`pnpm typecheck`,
-  `lint:eslint`, `build:esm`, `autogen --check`, `gen:shaders`,
-  `scripts/check-docs.ts`) and fold each fix into the commit that caused it. A
-  branch merged from parallel slice agents also reddens suites no slice owns:
-  jbrowse-web `schemaTests`, a `publicApi` snapshot, a CLI test.
-- **After back-to-back landings**, scan `git diff --stat <base>..HEAD` for a doc
-  emptied to zero lines and for a reused ADR number.
+  After rebasing a stale branch, rerun `pnpm verify --full`, `pnpm autogen
+  --check` and `pnpm gen:shaders`. A branch merged from parallel slice agents
+  also reddens suites no slice owns: jbrowse-web `schemaTests`, a `publicApi`
+  snapshot, a CLI test.
 - **A failed CI step hides the steps after it, and `needs:` jobs show
   `skipped`.** In `.github/workflows/push.yml`, "Build and pack artifacts" runs
   `check-declaration-leaks` before `check-extension-point-reachability`, and
-  three jobs need its packed artifacts. Run the rest of the job's `steps:`
-  locally after a fix; read `gh run view --json jobs` for skipped jobs.
-- **A red the change does not touch:** `git diff --name-only main...HEAD`
-  against the files the failing check reads settles whose it is.
+  the two component-test jobs need its packed artifacts. Run the rest of the
+  job's `steps:` locally after a fix; read `gh run view --json jobs` for skipped
+  jobs.
 
 ## Does a green suite cover it
 
@@ -42,18 +38,15 @@ in [TEST_INFRASTRUCTURE.md](TEST_INFRASTRUCTURE.md); plugin-facing names are in
 - **A jbrowse-web red on a security tightening means a case was removed.**
   `Authentication.test.tsx` pins an explicit `internetAccountId` on a relative
   uri, the shape a config with relative data paths needs.
-- **A suite that judges a change against files it did not touch** (a package
-  guard, a `publicApi` snapshot, `moduleClosure`) is never selected; the list is
-  [TEST_INFRASTRUCTURE.md](TEST_INFRASTRUCTURE.md) §"Which suites a change
-  runs".
 - **`session.getTrackById` resolves from several stores**: the track list,
   `sessionTracks`, each assembly's and temporary assembly's `sequence`, a
   connection's `tracks` and persisted connection-track configs, plus inline
   display configs (ADR-084). An id none of them has resolves to the track
-  listing it in `aliases` (`canonicalTrackId`). A change to config reads or writes gets a probe
-  writing through each, asserting the read-back and where it was saved. A
-  display snapshot without `configuration: '<trackId>-<DisplayType>'` gets an
-  inline config, so the probe passes on both arms.
+  listing it in `aliases` (`canonicalTrackId`). A change to config reads or
+  writes gets a probe writing through each, asserting the read-back and where it
+  was saved. A display snapshot without `configuration:
+  '<trackId>-<DisplayType>'` gets an inline config, so the probe passes on both
+  arms.
 - **A hand-built hub fixture holds only the types its author expected.** The
   hosted `https://jbrowse.org/ucsc/hg38/config.json` carries two-assembly
   `SyntenyTrack`s that an embedded LGV registers no type for. A change to how a
@@ -75,7 +68,7 @@ in [TEST_INFRASTRUCTURE.md](TEST_INFRASTRUCTURE.md); plugin-facing names are in
 
 ## Where a rename or removal sweep misses
 
-Typecheck, `test-related` and `verify` see none of these homes.
+`pnpm typecheck` and `test-related` see none of these homes.
 
 - **Configs and generators.** `git grep -l '\b<old>\b'` over the whole tree,
   excluding `*.generated.*`, `website/docs/config`, `website/docs/models` and
@@ -84,8 +77,8 @@ Typecheck, `test-related` and `verify` see none of these homes.
   `pnpm autogen`, `website/scripts/audit-figures.ts`,
   `website/scripts/check-spec-recipes.ts`, and `ConfigSlotDefaults.test.ts -u`.
 - **`website/src`.** `website/src/lib/spec-recipe/fields.ts` imports plugin menu
-  constants by relative path, outside the workspace typecheck, and spells menu
-  paths; only `pnpm autogen` fails on it.
+  constants by relative path, outside `pnpm typecheck` (`pnpm verify` runs the
+  website's own), and spells menu paths, which only `pnpm autogen` checks.
 - **The four `products/*/examples-site` trees** and
   `products/jbrowse-img/README.md` prose.
 - **A retired enum value**, not just a key: `jbrowse validate` errors on it

@@ -39,8 +39,8 @@ no compiler between them.
 - A contig the file does not list gives empty tables and a `missingContigs`
   entry. `fileRegions` gives `hasData` null where the index cannot tell, and
   drops no contig.
-- `byteLimit` (200 MB), `spanLimit` (10 Mb) and `rowLimit` refuse, naming the
-  regions asked for.
+- `byteLimit` and `spanLimit` refuse, naming the regions asked for; `rowLimit`
+  refuses a read with no region, naming the table.
 - The header decides a column's shape, never the data: a VCF `Number=1` key is a
   value, any other an array per record, a flag a boolean. A region of biallelic
   sites then types `AC` as any other does.
@@ -93,10 +93,9 @@ session, view or autoruns (`wiggleStaticHost.ts`, `featureStaticHost.ts`,
 - `sideEffects` names `hostGlobals.*` and `bundle.*`; with `false`, esbuild
   drops the import that installs the globals. The output is printable ASCII,
   since control bytes in the inlined wasm broke R's Windows check.
-- The cache pools are in `packages/tables/README.md`. Measured bytes held per
-  uncompressed byte, behind `cache.ts`' weights: BAI and CRAI 3.6x to 4.3x, TBI
-  1.0x to 3.9x, CSI 1.2x, VCF 9.4x, GFF3 2.0x. A working set wider than `limit`
-  misses on every chunk of the next pass.
+- Measured bytes held per uncompressed byte, behind `cache.ts`' weights: BAI and
+  CRAI 3.6x to 4.3x, TBI 1.0x to 3.9x, CSI 1.2x, VCF 9.4x, GFF3 2.0x. A working
+  set wider than `limit` misses on every chunk of the next pass.
 
 ## Who notices a break
 

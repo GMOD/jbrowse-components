@@ -19,19 +19,16 @@ Origin `s3://jbrowse.org`, fronted by CloudFront `E13LGELJOT4GQO`.
   `update-distribution` with `DefaultCacheBehavior.ForwardedValues` holding that
   key and those TTLs, no `CachePolicyId`, and `HttpVersion` `http2`.
 - **Run CloudFront commands as `uvx --from awscli aws cloudfront …`**: an old
-  aws CLI lacks `create-cache-policy`, and its `get-distribution-config` can
-  drop newer fields.
+  aws CLI's `get-distribution-config` can drop newer fields.
 - **An rclone upload of a key the bucket has never held** needs `rclone copyto
   --s3-no-check-bucket`.
 - **CloudFront allows 15 wildcard invalidations in progress**, so a bulk upload
   invalidates exact paths.
 
-**An upload is not a publish.** After `aws s3 cp` the plain URL keeps serving the
-cached object, and the app and screenshot generator use the plain URL, so the old
-config loads silently ("Could not resolve identifier `<new_trackId>`" over an empty
-band). `scripts/deploy-demo.sh <local-file> <demos-relative-path>` copies,
-invalidates and sets the JSON content-type. Wait for the plain URL to reflect the
-change before regenerating anything that reads it.
+**An upload is not a publish.** The plain URL keeps serving the cached object, so
+the app and the screenshot generator load the old config silently.
+`scripts/deploy-demo.sh` invalidates after copying; wait for the plain URL to
+reflect the change before regenerating anything that reads it.
 
 ## genomes.jbrowse.org
 
@@ -71,15 +68,10 @@ into issues and papers. There is deliberately no `gc`.
 
 ## Hosted genomes and the launch surface
 
-- **The hosted UCSC hg19 hub already carries the usual annotation tracks**,
-  referenced by `trackId` with no session track. Check
-  `jbrowse.org/ucsc/hg19/config.json` before adding one to a spec.
 - **UCSC downloads are `hgdownload.soe.ucsc.edu`, never `hgdownload.cse.ucsc.edu`.**
   UCSC's reissued cert dropped the `cse` SAN, so HTTPS fails
   `ERR_CERT_COMMON_NAME_INVALID` and an assembly refuses to load ("Failed to fetch
   … chromAlias.txt").
-- **`&loc=` accepts a gene name; a session spec's `init.loc` does not.** The URL
-  param routes through text search; `navToLocString` rejects a non-locstring.
 - **A rebuilt UCSC aggregate index (`jbrowse.org/ucsc/<asm>/trix/`) ships only
   once FANCS and BRCA search clean.** The CLI indexes each GFF3 value on the
   feature that owns it (hg38 FANCS 369 records to 2); a build from a CLI older

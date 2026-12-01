@@ -13,10 +13,9 @@ local `main` and installs; the branch lands on `main` as a fast-forward. Local
 `main` runs ahead of `origin/main` until someone pushes.
 
 The hooks refuse the loud mistakes and explain themselves when they fire:
-`refuse-commands.sh` blocks `git stash`, a piped `git merge` and removing a
-worktree that holds commits `main` lacks; `.githooks/pre-merge-commit` blocks a
-`--no-ff` merge that could have been a fast-forward. What follows is what
-nothing refuses.
+`.claude/hooks/refuse-commands.sh` (`git stash`, a piped `git merge`, removing a
+worktree that holds commits `main` lacks) and `.githooks/pre-merge-commit`. What
+follows is what nothing refuses.
 
 ## A fresh worktree
 
@@ -27,11 +26,9 @@ nothing refuses.
   missing and every install answers "Already up to date", `rm -rf node_modules`
   and `CI=true pnpm install --frozen-lockfile`.
 - **Check what the worktree branched from before trusting a gate.**
-  `setup-worktree.sh` branches from local `main` on purpose, since `origin/main`
-  lags it by dozens of commits; a worktree made another way can predate a fix
-  and fail a gate on it. `git merge-base --is-ancestor main HEAD` tells you,
-  `git rebase main` fixes it, and a `git diff main` naming files you never
-  opened is the tell.
+  `setup-worktree.sh` branches from local `main`; a worktree made another way can
+  predate a fix and fail a gate on it. `git merge-base --is-ancestor main HEAD`
+  tells you and `git rebase main` fixes it.
 - **A hand-made worktree is not an installed one.** `git worktree add` installs
   nothing, and typecheck dies without the gitignored `buildInfo.ts`. Install it
   with `pnpm install --frozen-lockfile` rather than symlinking the primary's
@@ -152,27 +149,6 @@ nothing refuses.
   closed by remote host", exit 141, nothing pushed), since git connects before
   the hook runs. Push with `GIT_SSH_COMMAND="ssh -o ServerAliveInterval=20 -o
   ServerAliveCountMax=60"`.
-- **A "rejected" push can have landed**: `cannot lock ref 'refs/heads/main'`
-  after the hook pushed its own autofix commit. Compare `git ls-remote origin
-  refs/heads/main` with `git rev-parse main` before retrying.
-
-## Moving a swept-in file between commits
-
-Without `rebase -i`, rebuild the later commit from its own tree so nothing
-conflicts:
-
-```sh
-git branch backup-x HEAD
-git checkout --detach <earlier>
-git checkout <earlier>^ -- <swept-in paths>
-git commit --amend --no-edit --no-verify
-git checkout <later> -- .
-git commit -C <later> --no-verify
-git rebase --onto HEAD <later> <branch>
-```
-
-`git diff --stat backup-x HEAD` must print nothing: the final content is
-unchanged and only attribution moved, so no gate needs re-running.
 
 ## Removing a worktree
 
@@ -191,16 +167,9 @@ re-derive it rather than trusting a written list.
   goldens in `__snapshots__` included, and nothing downstream notices a lost
   golden. Push them (`pnpm --filter @jbrowse/web snapshots push --filter
   <name>`) or copy them out first.
-- **Kill a capture's leftover Chrome or Xvfb by PID** (`ls -l /proc/[0-9]*/cwd
-  | grep <wt>`), not by name.
-- **Landing does not need the branch's own worktree**: `git worktree add <tmp>
-  <branch>`, install, rebase, test, land from the primary.
 - **`git branch -d` refuses a rebased branch that was ever pushed.** That is no
-  reason for `-D`; leave it and decide the origin branch. There, `git cherry`
-  is the screen: confirm a `-` by finding the commit on `main` with the same
-  `git patch-id --stable`, and treat a `+` whose files `git merge-tree` reports
-  as add/add conflicts as already on `main`. Merged into local `main` is not on
-  `origin`, so deleting the remote branch can leave no remote copy.
+  reason for `-D`: merged into local `main` is not on `origin`, so deleting the
+  remote branch can leave no remote copy.
 
 ## A worktree directory can vanish
 

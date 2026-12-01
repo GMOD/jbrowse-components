@@ -7,24 +7,10 @@ kind: spec
 
 # Track registration: session, catalog, delta
 
-A track config reaches a session by one of three routes, and which one it takes
-depends on who is asking and what already exists.
-
-| Code | Path |
-| --- | --- |
-| The full routing mixin (session/catalog/delta, web) | `packages/product-core/src/Session/SessionTracks.ts` |
-| The base mixin (catalog only, desktop) | `packages/product-core/src/Session/Tracks.ts` |
-| Shared track-menu actions and gating | `packages/product-core/src/Session/TrackMenu.ts` |
-| Catalog write with no dedupe | `packages/app-core/src/JBrowseModel/index.ts` `addTrackConf` |
-| Contract check on every add path; reports through `reportContractViolation`, never throws | `packages/product-core/src/Session/temporaryAssemblyTracks.ts` |
-| Capability guards | `isSessionWithAddSessionTrack`, `isSessionWithPublishTrackConf`, `isSessionWithSessionTracks`, `isSessionWithAddTracks` in `packages/core/src/util/types/index.ts` |
-| Temporary-assembly refusal | [ADR-084](../architecture-decision-records/adr-084-a-view-local-track-config-rides-on-its-track.md) |
-| Working invariants (delta caching, reset-not-delete) | `packages/product-core/src/Session/SessionTracks.ts` |
-
-`UpdateTrackConfiguration.test.ts` is the canary for the delta model,
-`TrackConfigWorkingCopy.test.ts` pins a slot reset holding on screen, and
-`pluginFacingSessionApi.test.ts` pins the deprecated `addTrackConf` alias that
-two prebuilt plugin bundles still call by name.
+The routing is `packages/product-core/src/Session/SessionTracks.ts` (web) over
+`Tracks.ts` (catalog only, desktop). `pluginFacingSessionApi.test.ts` pins the
+deprecated `addTrackConf` alias that two prebuilt plugin bundles still call by
+name.
 
 ## The three destinations
 

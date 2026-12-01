@@ -23,19 +23,6 @@ films what the load shows. **A/B two builds by alternating whole invocations**
 and swap the order once: on a loaded laptop a 100 ms difference flipped sign
 with the order.
 
-## What the load already does
-
-- `BootChunksPlugin` names the Loader group and the worker's chunks in the HTML,
-  so they download beside `main.js`, and marks the boot chunks
-  `//# allFunctionsCalledOnLoad` so V8 compiles them while they download.
-- `index.html`'s `early-config` script requests the config as the page parses,
-  and preloads the re-export loader map and the named bundles once the config
-  names a plugin ([ADR-274](../architecture-decision-records/adr-274-a-plugin-page-publishes-only-the-keys-its-bundles-read.md)).
-  `earlyStart.ts` makes a share link's request as that config arrives.
-- A launching track loads its display's render-RPC code beside its adapter's,
-  and the BAM, CRAM and tabix adapters read header and region together.
-- `index.html` paints the app's first frame (`#boot-shell`) before any script.
-
 Boot CPU is diffuse: no app function is above about 20 ms, so the main-thread
 boot has no hot spot to optimize, and a network wait that ends early mostly lets
 the next block of CPU start.

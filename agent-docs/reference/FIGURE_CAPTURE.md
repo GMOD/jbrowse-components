@@ -7,29 +7,22 @@ kind: operations
 
 # Capturing a figure
 
-Five ways a committed web PNG disagrees with what you meant, all in
-`website/scripts/generate-screenshots.ts` and the browser-test suite rather than
-the app: a callout resolves somewhere unintended, the capture lands before the
-data arrived, the capture path returns something the renderer never drew, every
-WebGL draw runs on the CPU, or the app that drew it was built from older source. **A figure that looks wrong is a harness bug
-until the render is ruled out.** The desktop figures come from a separate
-selenium harness over the packaged Electron app ("Desktop figures").
+**A figure that looks wrong is a harness bug until the render is ruled out.** The
+web harness is `website/scripts/generate-screenshots.ts`; the desktop figures
+come from a separate selenium harness over the packaged Electron app ("Desktop
+figures").
 
 ## Where a callout lands
 
 Never hand-measure a callout position: every annotation `anchor`s, and a click
-anchors too. The vocabulary is
-`AnnotationAnchor` in `products/jbrowse-capture/src/annotationOverlay.ts`,
-shared with the desktop harness; prefer `trackId`+`loc`, then `graphNode`,
-`selector`, `text`. `check-specs.ts` ratchets what is left unanchored.
+anchors too (`AnnotationAnchor` in
+`products/jbrowse-capture/src/annotationOverlay.ts`). Prefer `trackId`+`loc`,
+then `graphNode`, `selector`, `text`.
 
 Each of these produces a plausible figure rather than an error:
 
 - **A label that points at something is one annotation**: `leader: true` on a
-  `text` annotation. A pill's width is known only once its text is measured in the
-  page, so a text plus a separate arrow can only guess it. `countDetachableLabels`
-  (`screenshot-spec-rules.ts`) ratchets such pairs; lower `LEADER_BASELINE` when
-  converting one.
+  `text` annotation, since a separate arrow can only guess the pill's width.
 - **A caption parked in a corner or margin points at nothing**; anchoring
   relocates it. Anchor a caption and its tail both or neither.
 - **A callout or click on a feature, record or row names it**
@@ -46,12 +39,9 @@ Each of these produces a plausible figure rather than an error:
   entries too (`['geneLike', "jexl:…"]`, as `website/scripts/specs/ui.ts`
   does); nothing compares a spec's filter with its track's.
 - **A spec anchor that lands on the wrong thing: sweep the coordinate before
-  tuning it.** ~20 lines on `website/scripts/probe-app-settled.ts`'s scaffold
-  (`createTestServer` + `captureUrl` + capture's `resolveAnchor`), dumping
-  `[role="menuitem"]` per step; if no value works the hit test is wrong, not the
-  anchor. Read `display.contextMenuHit` (`genomicPos`, the block's `rpcData`): a
-  non-integer `genomicPos` beside integer `mismatchPositions` was a `bpAtPx`
-  regression.
+  tuning it**, on `website/scripts/probe-app-settled.ts`'s scaffold, dumping
+  `[role="menuitem"]` per step. If no value works the hit test is wrong, not the
+  anchor; read `display.contextMenuHit`.
 
 ### Steps that report success and act on nothing
 
@@ -78,27 +68,15 @@ Each of these produces a plausible figure rather than an error:
 - `--cover` proves every type still paints, never that a figure is current.
   After rebuilding hosted data, `python3 website/scripts/report-stale-figures.py`
   lists the figures shot before a file they draw changed.
-- **A staleness entry can close without naming a figure**, when a bulk publish
-  rewrites `figures.lock` wholesale. Before spending the pipeline on one,
-  compare three dates: the entry's last commit, the figure's lock line
-  (`git log -1 -S<hash> -- figures.lock`), and its `reviewedAt` in
-  `website/scripts/screenshot-review.json`. A re-shoot newer than the entry
-  leaves a look, not a capture.
 - **A renamed UI string leaves stale figures no grep finds**: a figure shows a
-  menu row because its capture left the menu open. Every figure is shot at
-  `DEVICE_SCALE_FACTOR` 2 against one stylesheet, so template-match the old
-  label: binarise its crop (from a store copy still carrying it) and each
-  figure at mid-grey, cross-correlate the ±1 masks (`scipy.signal.fftconvolve`)
-  and score at ~97% of the template's pixel count, not 100%, since sub-pixel
-  glyph placement moves a few pixels. Sabotage the scanner before believing a
-  zero. For tours, grep `website/static/media/**/*.vtt`.
-- **Regenerating that figure needs `--filter`**, which is what sets
-  `forceCommit`: an unfiltered sweep's 0.5% diff gate is wider than one word in
-  a 3000 px figure. A `mode: 'compose'` figure recomposes from its parts, so
-  filter on the parts.
-- **Recapture after any fix that changes the screen**, and read `git status`
-  after a green suite: a golden shot mid-fix keeps the bug as the reference,
-  and one a run keeps rewriting no longer matches intent.
+  menu row because its capture left the menu open. Template-match a crop of the
+  old label against the corpus (every figure is shot at `DEVICE_SCALE_FACTOR`
+  against one stylesheet; score near 97% of the template's pixels, since
+  sub-pixel glyph placement moves a few), and sabotage the scanner before
+  believing a zero. For tours, grep `website/static/media/**/*.vtt`.
+- **Regenerating that figure needs `--filter`**: an unfiltered sweep's 0.5% diff
+  gate is wider than one word in a 3000 px figure. A `mode: 'compose'` figure
+  recomposes from its parts, so filter on the parts.
 
 ### Reading a reshoot
 
@@ -108,59 +86,38 @@ Each of these produces a plausible figure rather than an error:
   the figure it replaced from the store by its `figures.lock` hash
   ([HOSTING.md](HOSTING.md) §"Figure and media stores", which also says why a
   shared primary takes a plain `pull`) and read the two side by side.
-- **A run's `updated` list is relative to that run's disk**, not to the store,
-  so a figure an earlier run already wrote there drops off it. Build a publish
-  list from every name shot and let `figures:push --filter … --exact` skip the
-  unchanged bytes.
+- **A run's `updated` list and `figures.ts status` "modified" are not "stale"**:
+  the first is relative to that run's disk, and `--filter` implies `--force`, so
+  every matched PNG is rewritten. Copy the published set aside after `figures
+  pull`, shoot, and `compare -metric AE -fuzz 5% old new diff.png` per file. Read
+  `diff.png` for any nonzero count: antialiasing is specks along existing edges,
+  a real change is a cluster, and a new line of label text is only a few
+  thousand pixels. Publish only what moved, `push --exact --filter`.
 - **A whole view captured as its title bar over white**, with the model loaded
   and no page error, is usually a flaky capture. Retake once and record
   `page.on('console')` as well as `pageerror`; only a blank that repeats with
   an error is a bug.
 - **To prove a setting paints nothing**, capture one spec with and without it
-  against one build and compare `sha256sum`s; an identical hash is the whole
-  argument. Put each arm in its own session or trackId, since a display config
-  slot lives on the shared track config.
+  against one build and compare `sha256sum`s. Put each arm in its own session or
+  trackId, since a display config slot lives on the shared track config.
 - **Judge a reshoot against a baseline shoot, not the published copy**, which
-  mixes every commit and hosted-data change since its last publish. `git
-  worktree add --detach <path> <pre-change-sha>` and shoot the same names there
-  (`jb-shoot --get <names>` on ada, own `SCRATCH`).
-  - Pair with `convert … +append` and rank with `compare -metric AE -fuzz 5%`
-    (8% for the highlight map; the store PNGs are 256-colour, so zero fuzz
-    flags palette re-quantisation).
-  - A multi-region pileup's row order can differ between two shoots of one
-    build, so shoot the baseline twice before blaming a row shuffle. A graph
-    pane differing between shoots minutes apart usually means the hosted
-    plugin's `latest/` moved.
-  - A baseline `--get` including a `jbrowse-img/*` spec runs `build:esm` first;
-    if that fails it shoots nothing yet still fetches the published copies (log
-    says `pnpm build:esm failed`).
-  - A hosted-UCSC-hub spec needing hg38 sequence stalls on hgdownload's
-    hg38.2bit; put it on a demo config whose sequence jbrowse.org serves
-    (demos/cancer_sv's assembly block).
-- **`figures.ts status` "modified" is not stale.** `--filter` implies `--force`
-  (`screenshot-options.ts`), so every matched PNG is rewritten and listed as
-  modified. Copy the published set aside after `figures pull`, shoot, and
-  `compare -metric AE -fuzz 5% old new diff.png` per file. A layout change runs
-  to millions of differing pixels on a 3000 px figure and zero means unchanged,
-  but a small count does not mean antialiasing: a new line of label text or a
-  reworded chip is a few thousand pixels (the RefSeq description lines,
-  2026-11-27). Read `diff.png` for any nonzero count: antialiasing is specks
-  along existing edges, a real change is a cluster. Publish only what moved,
-  `push --exact --filter`.
+  mixes every commit and hosted-data change since its last publish: shoot the
+  same names from a worktree at the pre-change sha. A multi-region pileup's row
+  order can differ between two shoots of one build, so shoot the baseline twice
+  before blaming a row shuffle; a graph pane differing between shoots minutes
+  apart usually means the hosted plugin's `latest/` moved.
+- **A hosted-UCSC-hub spec needing hg38 sequence stalls** on hgdownload's
+  hg38.2bit; put it on a demo config whose sequence jbrowse.org serves
+  (demos/cancer_sv's assembly block).
 
 ### Verifying
 
-`node website/scripts/generate-screenshots.ts --check
---filter <spec> --exact --localport <free port>` renders twice and touches no
-committed file; `drawAnnotations` throws on an anchor resolving to nothing. Always
-pass `--localport`: another run holding the default port shows up as a blank page
-and a ready-gate timeout long before `EADDRINUSE`. A clean run does **not** prove
-the callout is in the picture, since one that resolves and then draws off-frame is
+`node website/scripts/generate-screenshots.ts --check --filter <spec> --exact
+--localport <free port>` renders twice and touches no committed file. Always
+pass `--localport`: another run holding the default port shows up as a blank
+page and a ready-gate timeout long before `EADDRINUSE`. A clean run does **not**
+prove the callout is in the picture, since an anchor that resolves off-frame is
 silent.
-
-Don't regenerate a figure to prove a conversion. A worktree carries other agents'
-unlanded display edits; land the spec change and let the weekly sweep render it
-on a clean runner.
 
 - **Before a bulk publish, grep `agent-docs/handoffs/` for each figure name**
   and drop any another session declined; a diff gate says a figure changed, not
@@ -183,61 +140,37 @@ DisplayChrome element has height 0. Pick a drawn element.
 - **A run that logs a context loss is not a run whose figures you may commit.**
   Grep the log for `context LOST` before `figures:push` and re-shoot the specs it
   names ([GPU_PORTABILITY.md](GPU_PORTABILITY.md) §"The WebGL2 context budget").
-- **Concurrency is the lever.** The generator runs four specs at once, each a
-  browser with its own contexts, so a figure stacking GPU displays loses them
-  under a sweep and keeps them alone. Run such a spec on its own.
+- **Concurrency is the lever.** A sweep runs several browsers at once
+  (`--concurrency`), each with its own contexts, so a figure stacking GPU
+  displays loses them under a sweep and keeps them alone. Run such a spec on its
+  own.
 
 ## Slow figures are SwiftShader, not the app
 
-To regenerate a slow figure use `--headed` (or `xvfb-run`); capture geometry is
-unaffected. Don't raise timeouts first. `tcga/cohort_cnv_genome.png` is the only
-GPU-rendered committed figure, and switching the default would rewrite every PNG
-once. A spec dying on data volume says something about SwiftShader, not the
-product, and stays out of captions.
+To regenerate a slow figure use `--headed` (or `xvfb-run`) before raising
+timeouts; capture geometry is unaffected. Switching the default would rewrite
+every PNG once. A spec dying on data volume says something about SwiftShader,
+not the product, and stays out of captions.
 
 ## A build older than the checkout draws the old app
 
-`build/` is replaced in place, so a build from last week looks exactly like one
-from this minute. Before it compiles, the build snapshots the app sources on
-disk as a git tree, uncommitted and untracked files included
-(`products/jbrowse-web/scripts/sourceSnapshot.ts`), and stamps it into
-`build/build-info.json`. The generator diffs that tree against a fresh snapshot
-before it captures anything, and prints `FIGURES CAPTURED AGAINST A STALE APP
-BUILD` with the files that differ.
+The generator diffs `build/`'s source snapshot against the checkout, rebuilds a
+stale local build and reports what it cannot rebuild. What it does not catch:
 
-- Committing the edits a build compiled leaves it current; discarding them
-  makes it stale.
-- The snapshot uses a scratch index, so it never touches the checkout's index
-  or the shared stash list.
-
-- The run rebuilds a stale local build before capturing; `--allow-stale` skips
-  that. An app behind `--port` cannot be rebuilt from here, so the run reports
-  it and keeps going, and `--strict-build` stops it instead.
-- The loud version of the bug fails the spec: a build older than a respelling
-  rejects the new key ("AlignmentsSort takes type, pos, refName, tag and
-  within, not field"). The quiet version draws the old behavior and commits it.
-- `--port <n>` proxies to a server this run did not start, so the report is
-  `NO BUILD PROVENANCE` unless that server serves a stamped build. A
-  `pnpm start` dev server serves the current source and needs no rebuild; one
-  started from another checkout reports `DEV SERVER FROM ANOTHER CHECKOUT`.
-- An edit under `products/jbrowse-web/test_data` leaves the build current: the
-  capture server serves test_data from the checkout, not from `build/`.
-
+- **An app behind `--port`** that serves no stamped build is `NO BUILD
+  PROVENANCE` and captured anyway unless `--strict-build`.
 - **A `website/scripts/probe-*.ts` or ad-hoc puppeteer script checks no build
-  staleness**, unlike the generator. It draws whatever its URL serves: some
-  probes (`probe-rows.ts`) open the hosted build, others a local
-  `products/jbrowse-web/build`, which needs `pnpm --filter @jbrowse/web build`
-  (~7 min) after a source change; a `pnpm start` dev server needs none. A
-  changed default or threshold renders a plausible old picture and nothing
-  errors. If a sweep ran stale anyway, `node website/scripts/figures.ts pull
-  --force` in your worktree restores the corpus from `figures.lock`
-  ([HOSTING.md](HOSTING.md) §"Figure and media stores" for a shared primary).
+  staleness.** It draws whatever its URL serves, and a changed default renders a
+  plausible old picture with no error. If a sweep ran stale anyway, `node
+  website/scripts/figures.ts pull --force` in your worktree restores the corpus
+  from `figures.lock` ([HOSTING.md](HOSTING.md) §"Figure and media stores" for a
+  shared primary).
 - **Graph figures render the hosted plugin, not the checkout.** They load
   `jbrowse.org/plugins/jbrowse-plugin-graphgenomeviewer/latest/`, and `pnpm
   check-live-configs` refuses any other URL; a release reaches `latest/` only
   through the store step, so check the hosted `latest/package.json` before
-  calling a fix unreleased. A store step that moves the graph plugin stales ~40
-  figures at once with nothing reporting it: sweep the figures whose session
+  calling a fix unreleased. A store step that moves the graph plugin stales every
+  graph figure at once with nothing reporting it: sweep the figures whose session
   holds `GraphGenomeView` (`liveLinks.generated.ts`) intersected with
   `figures.lock`.
 
@@ -256,12 +189,9 @@ bugs already fixed in source.
 no content-stable gate, so it is all that keeps a regen from re-encoding every
 other figure. **Bundled data first, network last**: opening a genome after an
 hg19 session was torn down hangs the import form with the assembly stuck
-`initialized: false` and no error. Under heavy load the same report can come
-from the first volvox open, with MST dead-node warnings at
-`/assemblyManager/assemblies/0` and a failure screenshot showing volvox loaded:
-the harness read a replaced root, and a quieter box passes.
-`openVolvoxGenome` logs whether `window.JBrowseRootModel` and
-`window.JBrowseSession` are alive and agree when it fails.
+`initialized: false` and no error. Under heavy
+load the first volvox open can report the same while showing volvox loaded; a
+quieter box passes.
 
 - **`desktop-cli-config.png`** runs the real `@jbrowse/cli` (build it first) and
   opens that `config.json`. **It launches through a wrapper script**
@@ -278,10 +208,9 @@ the harness read a replaced root, and a quieter box passes.
 - **The implicit wait dominates a run.** `setTimeouts({ implicit: 30000 })` makes
   every `findElements` that returns nothing cost 30 seconds. Existence checks go
   through `countElements`; keep new waits off `findElements`.
-- **Send a plain `.fa` only with its `.fai`.** Alone it becomes `FastaAdapter`, which
-  indexes through the `indexFasta` IPC handler, and that step hangs silently. The
-  figures send `volvox.2bit`, which needs no index; `openVolvoxGenome` gates on the
-  assembly manager.
+- **Send a plain `.fa` only with its `.fai`.** Alone it becomes `FastaAdapter`,
+  which indexes through the `indexFasta` IPC handler, and that step hangs
+  silently often enough to fail a run.
 - **`sendKeys` appends to what the app already put in a field.** `UrlChooser`
   is uncontrolled, so a URL typed into a field add-track already filled
   concatenates onto it and 404s. `clearInput` first, or stop typing what the

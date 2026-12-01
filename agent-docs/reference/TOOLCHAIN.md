@@ -14,8 +14,8 @@ The dev loop runs three TypeScript versions and two linters on purpose. Don't
 
 - **The eslint backstop needs 6.x.** `pnpm lint` is oxlint, type-aware through
   tsgolint, which uses its own TS7-based checker and ignores the ambient
-  `typescript`. `pnpm lint:eslint` parses with `@typescript-eslint`, whose
-  `ts-api-utils` peer range is `<6.1.0`, so bumping the ambient `typescript` breaks it.
+  `typescript`. `pnpm lint:eslint` parses with `@typescript-eslint/parser`, whose
+  `typescript` peer range is `<6.1.0`, so bumping the ambient one breaks it.
 - **Typecheck and `build:esm` want 7.x for speed.** `pnpm typecheck` runs tsrs,
   the Rust port of tsc at TypeScript 7.1, by path (`scripts/typecheck.ts`);
   `build:esm` emits with the aliased `typescript7` (7.0) devDependency. Use `pnpm
@@ -26,13 +26,8 @@ The dev loop runs three TypeScript versions and two linters on purpose. Don't
 The versions write **incompatible** `.tsbuildinfo` and each discards the
 other's, so don't share a `.tsbuildinfo` CI cache between them.
 
-Measured on ada (24 cores, idle) on 2026-11-07, cold medians of 3: typecheck of
-`.` takes tsgo 7.0.2 9.2 s and 6.0 GB, tsgo 7.1-beta 5.5 s and 3.8 GB, tsrs
-1.9 s and 1.6 GB (`--fast` 1.2 s); `oxlint --type-aware` 9.0 s and 6.8 GB with
-tsgolint, 3.8 s and 3.4 GB with tsrs-lint; oxlint alone 0.5 s; eslint about
-31 s and 360 CPU-s. **`oxlint --type-check` cannot stand in for `pnpm
-typecheck`**: it also checks loose files outside the root tsconfig (website,
-examples-site).
+**`oxlint --type-check` cannot stand in for `pnpm typecheck`**: it also checks
+loose files outside the root tsconfig (website, examples-site).
 
 ## Incremental builds trust `.tsbuildinfo`
 
@@ -60,10 +55,8 @@ or `package.json`, and an error it replays names the stale type, not the cache.
   and jest resolves through root `node_modules`, so both stay green; only `pnpm
   build:esm` compiles each package against its own deps, and only with the
   dependent's `tsconfig.build.esm.tsbuildinfo` deleted.
-- **`website/`.** The docs generators check under `pnpm typecheck
-  website/scripts/api-docs` (its own stricter tsconfig, which pulls in what it
-  imports), and `.oxlintrc.json` ignores that directory too. Run it after
-  editing anything under `website/scripts`.
+- **`website/`.** `pnpm verify` runs its typecheck when the change reaches it.
+  `.oxlintrc.json` ignores `website/scripts/api-docs`.
 
 ## TS7056 names the factory, not the cause
 
@@ -93,12 +86,13 @@ A factory with no annotated return type writes its inferred type into its own
 emit has to name every type the base model's members mention, through that
 package's entry. A missing name fails one of two ways:
 
-- **The base package has an `exports` map**: `build:esm` fails with TS2883 in
-  the composing package. Export the type from a subpath the map lists.
-- **It has none** (`main` only, as in plugin-linear-genome-view): the build
-  passes and the `.d.ts` names `@jbrowse/<pkg>/src/…`, which tarballs don't
-  ship. `pnpm check-declaration-leaks` catches it after `build:esm`. Re-export
-  the type from the entry `index.ts`.
+- **The base package has a workspace `exports` map**: `build:esm` fails with
+  TS2883 in the composing package. Export the type from a subpath the map lists.
+- **It has none** (`main` only outside `publishConfig`, as in
+  plugin-linear-genome-view): the build passes and the `.d.ts` names
+  `@jbrowse/<pkg>/src/…`, which tarballs don't ship. `pnpm
+  check-declaration-leaks` catches it after `build:esm`. Re-export the type from
+  the entry `index.ts`.
 
 `pnpm typecheck` sees neither. Post-merge runs both checks, and pre-push runs
 `build:esm`. Such an export has no importer outside its package, so a tidy-up
@@ -119,23 +113,17 @@ callback, or `contributeToExtensionPoint` rejecting the name outright.
 
 - **Type-aware oxlint runs tsgolint by name.** Given no `OXLINT_TSGOLINT_PATH`,
   oxlint prefers `tsrs-lint` to `tsgolint`, and the `tsrs` package that `pnpm
-  typecheck` uses installs it. On 2026-11-08 the two disagreed on 23 sites and an
-  `any`: generic calls cast with `as` where tsrs-lint wants the type argument
-  (`getSnapshot<T>(x)`, `querySelector<HTMLElement>(s)!`), and a DataGrid cell
-  value tsgolint missed (its type-argument check, tsgolint#1333, is merged but
-  not in 7.0.2006). typescript-eslint agreed with tsrs-lint on each, the
-  sites are fixed, and both report nothing. The pin keeps lint on the released
-  tool while tsrs is a beta; switching is deleting the variable from `pnpm
-  lint`, the pre-commit hook, `verify.ts` and `check-unsafe-any.ts`.
+  typecheck` uses installs it. The pin keeps lint on the released tool while tsrs
+  is a beta; switching is deleting the variable from `pnpm lint`, the pre-commit
+  hook, `verify.ts` and `check-unsafe-any.ts`.
 - **`non-nullable-type-assertion-style`'s `!` fix breaks
   `querySelector(...) as HTMLElement`** (TS2339). tsgolint leaves that cast
   alone only while `no-unnecessary-type-assertion` is also on; with the rule
   alone both backends flag it (oxc-project/tsrs#943).
 - **`.oxlintrc.json` cannot carry comments.** `eslint.config.mjs` imports it with
-  `with { type: 'json' }`, a strict `JSON.parse`, so a `//` comment breaks `pnpm
-  lint:eslint` with an error that does not name the comment. A `"//key"` entry fails
-  too, since oxlint reads every key under `rules` as a rule name. Rationale for an
-  oxlint rule goes in its commit message.
+  `with { type: 'json' }`, so a `//` comment breaks `pnpm lint:eslint` with an
+  error that does not name the comment, and oxlint reads a `"//key"` entry as a
+  rule name.
 - **Neither linter reports unused disable directives.** Both read the same
   `eslint-disable` comments and each runs only part of the rule set, so suppressions
   that suppress nothing accumulate.
@@ -150,36 +138,18 @@ callback, or `contributeToExtensionPoint` rejecting the name outright.
   conflict). Run `pnpm verify` after the last rebase, and `pnpm verify --all`
   after changing a widely read type: type-aware oxlint then flags redundant
   casts in files you never opened.
-- **Whole-tree type-aware typescript-eslint dies near 17 GB** on the default
-  `vm.max_map_count` (65530), whatever `--max-old-space-size` says, and
-  `--concurrency` workers share that one process. Shard the file list into
-  separate processes (`xargs -P`).
 
-## The pre-push hook's fixes are checked by `build:esm` only
+## The pre-push hook's fixes are not tested
 
 `.githooks/pre-push` commits what its linters, formatter and `autogen
---fix-stale` rewrote, and only `build:esm` runs after them, so a fix that
-breaks website types (`.dataset` on a `querySelector` `Element`) or a jsdom
-test (`CSS.escape`) lands unread. After a push whose hook reported fixes,
+--fix-stale` rewrote, and only `build:esm` and whole-tree oxlint run after them,
+so a fix that breaks website types (`.dataset` on a `querySelector` `Element`) or
+a jsdom test (`CSS.escape`) lands unread. After a push whose hook reported fixes,
 re-run the touched suites and `pnpm --filter @jbrowse/website-astro
 typecheck`, then repair so the rule has nothing left to fix
 (`querySelector<HTMLElement>`), since a revert is re-fixed on the next push.
 
-**It commits by pathspec, so it cannot add a new generated file.** A schema
-change that creates a `website/docs/config` page blocks the push with
-"pathspec … did not match any file(s) known to git". Regenerate first
-(`scripts/generateConfigManifest.ts`, then `website/scripts/api-docs/generate.ts`,
-then `scripts/check-docs.ts`, each under `node`) and
-commit `website/docs/config`, `website/docs/models`, `typeDocs.generated.json`
-and `coverage-gaps.txt` before pushing.
-
 ## Formatting
-
-A worktree's install, its base and `TS2307`: [WORKTREES.md](WORKTREES.md) §"A
-fresh worktree".
-
-`pnpm format` is safe bare. But `agent-docs` is on `.prettierignore` and **naming it
-explicitly overrides that**, rewrapping thousands of lines of prose.
 
 **oxfmt strips the `<T,>` comma from a generic arrow in a `.ts` file**, and
 babel parses `.ts` with JSX on, so the suite then fails to parse. Write generic
@@ -238,33 +208,14 @@ README.
 
 ## A `dependencies` entry can be load-bearing without being imported
 
-When one goes:
+`declaredDependencies.test.ts` and `unusedDependencies.test.ts` hold both
+directions for shipped source. They do not see a dep only an emitted `.d.ts`
+names, which `namedByDeclarations` in the second lists by hand: `getFeatures`'s
+inferred `Observable` lands there as `import("rxjs")`, and a name that resolves
+off no direct dependency is TS2883 from declaration emit alone.
 
-- Re-run `scripts/generate-tsconfig-references.ts`: a workspace dependency has a
-  derived project reference.
-- Grep the importers and confirm each declares it; removing a dep another package
-  imports without declaring turns a working install into a hoisting accident.
+- **Confirm the prune before believing a green check.** Typecheck fails on a
+  removed dep only once its per-package `node_modules` symlink is gone. `ls -d`
+  the removed link and a kept dep as a control; an empty first result means
+  nothing unless the control is still linked.
 - Use `pnpm install --lockfile-only` in a shared worktree.
-- **Confirm the prune before believing a green typecheck.** Typecheck fails on a
-  removed dep only once its per-package `node_modules` symlink is gone. `ls -d` the
-  removed link and a kept dep as a control; an empty first result means nothing unless
-  the control is still linked.
-
-`scripts/unusedDependencies.test.ts` flags an entry nothing shipped imports.
-It passes a peer a dependency asks for, and holds the declaration-emit cases
-below in `namedByDeclarations`. A dep with no textual mention in its package is
-still needed in five cases:
-
-- **`@mui/system` in `packages/core`**: `ReExports/MuiStylesReExports.ts`'s
-  inferred type reaches into it, and with `declaration: true` the name must
-  resolve off a direct dependency or tsc raises TS2883. Any `ReExports/*` file
-  can do this, and only declaration emit shows it.
-- **`rxjs` in the adapter plugins**, and a workspace package whose model type
-  another names: `getFeatures`'s inferred `Observable` lands in the emitted
-  `.d.ts` as `import("rxjs")`.
-- **`mobx` in about 14 plugins**, supplied to the bundle as an external.
-- **`@emotion/react` and `@emotion/styled` in the embedded products**: MUI's
-  optional peers, supplied by the app. `@emotion/cache` comes from core.
-- **`.astro` consumers** (`astro`, `@astrojs/react`, `react-dom` in the
-  examples-sites), invisible to a `.ts`/`.tsx` scanner; likewise `react` under
-  `jsx: react-jsx`, imported through `react/jsx-runtime`.

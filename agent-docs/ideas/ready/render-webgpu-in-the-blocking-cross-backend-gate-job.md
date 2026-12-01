@@ -19,8 +19,7 @@ every canvas2d-vs-webgl figure in the same runs unchanged to the decimal. No
 threshold override. `pnpm test:browser:gate` drops `--skip-webgpu` as of
 2026-08-26. Numbers and mechanism:
 [reference/CROSS_BACKEND_GATE.md](../../reference/CROSS_BACKEND_GATE.md) and
-[reference/FIGURE_CAPTURE.md](../../reference/FIGURE_CAPTURE.md)
-§"The third one".
+[reference/FIGURE_CAPTURE.md](../../reference/FIGURE_CAPTURE.md).
 
 **What is left is the CI runner, not the pixels.** `pnpm test:browser:gate:ci`
 still passes `--skip-webgpu`, so the blocking `cross_backend_gate` job renders

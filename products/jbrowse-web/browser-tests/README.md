@@ -56,7 +56,7 @@ node browser-tests/runner.ts --backend=all --swiftshader --gate-only
 # otherwise) re-runs a failing test in a fresh browser and names it in the
 # summary. It still skips webgpu, which the hand run above does not: that backend
 # is Firefox Nightly, headed, and the ubuntu-latest job has neither it nor a
-# display. See CROSS_BACKEND_GATE.md, "Widening the gate scripts".
+# display. See CROSS_BACKEND_GATE.md.
 node browser-tests/runner.ts --backend=all --skip-webgpu --swiftshader --gate-only --ci-gate
 
 # The same set on the machine's real GPU. Use --real-gpu; do NOT just drop

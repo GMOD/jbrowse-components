@@ -50,11 +50,11 @@ for them is code every read pays for.
 
 - `MN` against `l_qseq`: htslib errors; `getModTag` drops the MM tag on mismatch.
 - A run-over: htslib errors on a reverse read and warns on a forward one; we clamp
-  silently. Rejecting the read was built and declined on 2026-11-03: catching a
+  silently. Rejecting the read was built and declined: catching a
   run-over past the window needs a count of the base beyond it, and counting
   the whole read measured 0.62x at a 1 kb view in `modWindow.bench.ts`.
 - ML length against MM's call count, including an absent ML: htslib errors on a
   mismatch; we read a missing value as byte 0, which the two-color view paints
-  as a confident unmodified call. A check was built and declined the same day.
+  as a confident unmodified call. A check was built and declined.
 - `HTS_MOD_REPORT_UNCHECKED` (explicit `?` tags, "not looked for" vs "not found"): we carry
   `unknownSkip` but nothing exposes the third state.

@@ -309,8 +309,8 @@ async function runOneTest(
 // Run all selected suites, launching a fresh browser per test. A clean browser
 // each time is what keeps long runs stable: headless Chrome on swiftshader and
 // Firefox/WebGPU both accumulate per-context GPU/worker memory across tabs that
-// never returns to the OS (see agent-docs/reference/TEST_INFRASTRUCTURE.md), and
-// the ~2s relaunch is far cheaper than the 15-30s penalty from that buildup.
+// never returns to the OS (ADR-024), and the ~2s relaunch is far cheaper than
+// the 15-30s penalty from that buildup.
 async function runSuites(
   launchBrowser: () => Promise<Browser>,
   suites: TestSuite[],

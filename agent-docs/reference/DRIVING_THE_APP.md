@@ -14,21 +14,15 @@ reading it back out, when no test does.
 
 ## Start from the blankest session
 
-A full session spec hides which half is broken. The ladder, blankest first:
+A full session spec hides which half is broken. The useful rung is
+**`?config=<url>&session=spec-{"views":[]}`**: the config's assemblies and track
+catalog load with zero views. It outranks both the config's `defaultSession` and
+a `hubURL` still in the address bar (`SessionLoader.test.ts`).
+`sessionSpec(cfg, { views: [] })` writes it.
 
-- **No `config`**: `NoConfigMessage` and its sample-data links. Proves the app
-  boots, nothing more.
-- **`?config=<url>&session=spec-{"views":[]}`**, the useful rung: the config's
-  assemblies and track catalog load with zero views. It outranks both the
-  config's `defaultSession` and a `hubURL` still in the address bar
-  (`SessionLoader.test.ts`). `sessionSpec(cfg, { views: [] })` writes it.
-- **`?config=<url>`**: the config's own `defaultSession`.
-- **A full `session=spec-{…}`**: what every figure spec does.
-
-Load a misbehaving config, demo or capture at the second rung and add back one
-track at a time: a figure can still draw while a track it does not need is
-broken, and one track on a blank session puts that error first on screen. The
-same rung makes the better live link for a tour.
+Load a misbehaving config, demo or capture there and add back one track at a
+time: a figure can still draw while a track it does not need is broken, and one
+track on a blank session puts that error first on screen.
 
 ## The dev server serves current source
 
@@ -46,9 +40,9 @@ change skips the build. `openJBrowse` from
   `products/jbrowse-capture/src/`, or `products/jbrowse-web/browser-tests/tmp-*.ts`
   (gitignored). A scratchpad script cannot resolve workspace packages. Delete
   it after.
-- **It can serve the old module across a `git checkout`**, and deleting
-  `node_modules/.vite` does not help. Restart it for each A/B arm and put a
-  positive marker in the probe, so a stale module cannot read as a null result.
+- **It can serve the old module across a `git checkout`.** Restart it for each
+  A/B arm and put a positive marker in the probe, so a stale module cannot read
+  as a null result.
 - Closing a view, then changing something its components observed, logs MST
   `no longer part of a state tree` warnings from StrictMode's uncommitted
   double renders, disposed about 10 s later. Delaying the write 15 s makes them
@@ -60,7 +54,7 @@ Check `products/jbrowse-web/browser-tests/suites` for a suite that enters the
 mode first. If none does, write a ~40-line `browser-tests/tmp-<name>.ts` with
 `startServerOnFreePort` + `setPort`, `navigateWithSessionSpec` and
 `waitForDataLoaded`, and drive `window.JBrowseSession` (for example
-`views[0].tracks[0].displays[0].setGroupBy({ type: 'strand' })`).
+`views[0].tracks[0].displays[0].facetByField('strand')`).
 
 - **Read the model's derivation back beside the screenshot** (for lanes,
   `display.lanes.map(l => ({ key, label, maxY, regions: l.laidOutPileupMap.size }))`),
@@ -87,9 +81,7 @@ mode first. If none does, write a ~40-line `browser-tests/tmp-<name>.ts` with
   `tag === 13` and non-null `memoizedState`
   (`probe-coldload-phases.ts --arms=suspense`). What it waits on: patch
   `Promise.prototype.then` for calls whose two arguments are one function
-  (React's `wakeable.then(ping, ping)`). A main thread idling mid-boot with a
-  `TimerInstall` of at most 300 ms from `performWorkOnRoot` is React 19's
-  reveal throttle ([COLD_LOAD_PROFILE.md](COLD_LOAD_PROFILE.md)).
+  (React's `wakeable.then(ping, ping)`).
 - **Without a browser**: from a display's `testEnv.ts`, mock the RPC data,
   `renderToString(renderSvg(display))` inside a white-backed `<svg>`,
   `rsvg-convert`, and read the PNG.
@@ -114,8 +106,7 @@ mode first. If none does, write a ~40-line `browser-tests/tmp-<name>.ts` with
 - **A hosted multi-way star** captures without a build:
   `node products/jbrowse-capture/src/bin.ts --instance https://jbrowse.org/code/jb2/main --config https://jbrowse.org/ucsc/mm39/config-staging.json --spec spec.json -o out.png --timeout 300000`,
   with the session the genomes portal's gene page writes for its star link (a
-  `MultiWaySyntenyDisplay` with `laneFilter`, `domain` and a height of
-  34 px per lane plus one).
+  `MultiWaySyntenyDisplay`).
 - **An unreleased plugin in a real figure session**: copy the hosted
   `ucsc/hg38/config.json` and rewrite every relative path against its URL, not
   only `uri` keys (a relative `chromSizes` breaks the assembly, and every

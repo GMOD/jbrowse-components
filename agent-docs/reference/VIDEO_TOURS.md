@@ -10,9 +10,7 @@ kind: operations
 A tour is a spec under `website/scripts/videos/` that `generate-video.ts` films.
 What a clip is for, and when a figure serves better:
 [WEBSITE_WRITING.md](WEBSITE_WRITING.md) §"Videos". `check-video-specs`
-(`video-spec-rules.ts`) holds the story shape: a goal line, at most five
-captions, a payoff `delay` after the last action. This doc is what it cannot
-see.
+(`video-spec-rules.ts`) holds the story shape. This doc is what it cannot see.
 
 ## Framing
 
@@ -67,9 +65,10 @@ see.
   carry the old one.
 - A tour that adds a track starts from a config without it, and films the
   display's defaults rather than the figures' settings.
-- An action can write a second setting (`setUnit` sets `colorBy`), so a later
-  click can change nothing and still report success. A radio already selected in
-  the frame before the click is the tell; fix the order on the page too.
+- An action can write a second setting (`setUnit('read')` drops an
+  `insertSizeAndOrientation` color), so a later click can change nothing and
+  still report success. A radio already selected in the frame before the click
+  is the tell; fix the order on the page too.
 - Write the menu path the page prints, not the one verified in source, and let
   the run disagree.
 - Keep tours on light tracks: data volume, not display type, starves
