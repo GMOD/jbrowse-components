@@ -36,5 +36,11 @@ Composition and fetch rules a display must not break:
 - Fetch through `fetchEachRegion`, `fetchAllRegions` or `fetchRegionsBatched`,
   which own `ctx.isStale()`. Mark a region with `ctx.commitRegion` where its
   payload is stored; loaded with nothing in it, it freezes until a reload.
+- **State that outlives a data commit (a click, a pin) holds a key and
+  re-resolves it**, never an index into the committed arrays: a click opens the
+  drawer, which resizes the view and refetches. The key is a feature id only
+  while the session lives. A saved one is what the record states
+  (`SyntenyRecordKey`), since adapters build ids from row numbers and file
+  offsets that move when the file is rewritten.
 - Filter block lists through `onTrackAssembly` at each fetch and cover check. A
   view can show genomes the track lacks, and one alone reads the wrong file.

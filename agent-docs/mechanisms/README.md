@@ -12,62 +12,19 @@ description: Index of every doc in mechanisms/, with the transferable idea each 
 > CI on a stale table, a doc carrying no frontmatter, or a filename that is not
 > its `name:` slug.
 
-A **mechanism** is a technique this repo settled on, stated so that a reader
-with no genomics could adopt it. The JBrowse code is the evidence; the idea is
-the subject. That is the whole difference from `reference/`, where a subsystem
-is the subject and the technique is incidental to explaining it.
+A **mechanism** is a technique this repo settled on, stated so a reader with
+no genomics could adopt it. The technique is the subject; in `reference/` a
+subsystem is.
 
-This directory exists because
-[ideas/waiting-on-a-call/upstreamable-ideas.md](../ideas/waiting-on-a-call/upstreamable-ideas.md) sets the goal —
-other libraries copying the ideas, not more people installing JBrowse — and
-names the failure case: the ideas do not die with the code, they die *in the
-repo*, spread across 200 files addressed to agents editing this tree. A
-mechanism scattered through the subsystem doc that happens to use it is not
-findable by anyone who does not already know the subsystem.
+A doc belongs here when all three hold:
 
-One family here is the **subsystem** a track type sits on top of rather
-than one a display runs — a pipeline several plugins share, stated for someone
-who does not know which plugin owns it.
-[split-read-chains](split-read-chains.md) is the one that exists.
+- It names the idea without naming the plugin.
+- It is built and load-bearing, not proposed.
+- It carries the failure it prevents.
 
-## What belongs here
-
-Three tests, all of them:
-
-- **Name the idea without naming the plugin.** "Classify once into a named
-  vocabulary, paint from a table" survives the trip; "how the pileup colors
-  reads" does not. A doc that cannot state its idea that way is a subsystem
-  writeup and belongs in `reference/`.
-- **It is built, not proposed.** A shape that exists in the tree and has been
-  load-bearing long enough to have a failure story. Something that would be
-  good is a parked proposal — `ideas/`, one per file.
-- **It carries the failure it prevents.** A technique with no failure story is
-  a preference. The failure is what makes the reader recognize their own
-  version of the problem, and it is the part that travels furthest.
-
-## Conventions
-
-- **The filename is the `name:` slug**, kebab-case, `.md`. One string, so a
-  citation and an index row cannot spell the doc differently.
-  `generate-doc-indexes.ts` fails on a mismatch — that rule is checked only for
-  this directory, since `reference/` predates it.
-- These docs describe the tree as it stands, so their references are checked:
-  `check-doc-imports` resolves every repo path and cross-doc link, and
-  `check-doc-removed-symbols` fails on a backticked name that used to be ours
-  and is not any more (`reference/` is in that scan too; `ideas/` and the ADRs
-  are deliberately not, since they name proposed and superseded symbols on
-  purpose). Moving a proposal here means its code references become checked.
-- The depth stays where it already is. A mechanism doc points at the
-  `reference/` doc or ADR that owns the detail rather than restating it —
-  duplicated depth is the drift this repo keeps getting bitten by.
-- **A finished extraction names its audience.** `upstreamable-ideas.md` holds
-  the test: an extraction is done when the idea has a name outside its JBrowse
-  spelling and a reader it reaches. This directory is where that name lives;
-  the publishing plan stays over there.
-
-A mechanism's `description:` is its row here, and it is read by someone who may
-not know which subsystem demonstrates the idea — so name the idea, not the
-plugin it came out of.
+A rule that fits a sentence goes in the nearest `CLAUDE.md` or JSDoc instead.
+The filename is the `name:` slug, which the generator checks. Every path, link
+and backticked symbol is checked too, and the `description:` is the row below.
 
 <!-- BEGIN GENERATED MECHANISMS_INDEX -->
 

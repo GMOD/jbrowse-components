@@ -191,8 +191,7 @@ test('a new selection re-uploads the outline and nothing else', async () => {
 }, 20000)
 
 // The click's own side effect causes the commit: the details drawer narrows the
-// view, which moves the snapped fetch window. See
-// `agent-docs/mechanisms/ui-state-holds-keys-not-indices.md`.
+// view, which moves the snapped fetch window.
 test('a refetch still carrying the feature keeps the outline on it', async () => {
   const { display } = await openSelectedRibbon()
   expect(display.clickedFeatureId).toBe(1)

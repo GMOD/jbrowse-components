@@ -124,7 +124,7 @@ function entrySeg(entry: ReadEntry): SegAln {
 // its SA-tag twin. The clip at start of read is part of it, so passes of a read
 // over one locus (circles, tandem repeats) stay apart. Sound only because every
 // SegAln refName is canonical and `readPositions` carries the read's true,
-// unclipped start (split-read-chains.md section 4).
+// unclipped start.
 function segLocusKey(seg: SegAln) {
   return `${seg.refName}:${seg.start}:${seg.clipAtStart}`
 }
@@ -163,7 +163,7 @@ function saSegments(
 // The read's complete segment chain: every fetched segment plus any segment
 // named only in a sibling's SA tag, deduplicated by `segLocusKey` and sorted
 // into read order by clip at start of read. What every consumer of a chain owes
-// is `agent-docs/mechanisms/split-read-chains.md`. `entries` arrives deduped and
+// is in `plugins/alignments/src/CLAUDE.md`. `entries` arrives deduped and
 // without secondaries (`resolveReadGroup`). Takes only the normalizer: the SA
 // walk always runs, and the filters decide only which junctions are drawn.
 export function unpairedReadChain(

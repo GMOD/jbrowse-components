@@ -25,6 +25,25 @@ Adapter seams and array-shape measurements:
   connectors and the breakpoint split view read the same tags under their own
   settings.
 
+## Rebuilding a split read
+
+Every join of records into a read (`unpairedReadChain`, `splitJunctions`,
+`attachChainFields`, `getVariantJunctions`) owes these:
+
+- **Join across regions on the read name**, never a per-fetch chain number. A
+  nameless feature joins nothing, and a secondary is not part of the chain.
+- **Order segments by clip at the start of the read**, not genomic start, and
+  measure the record in the frame its SA entries are in (`featurizeSA`'s
+  `normalize`).
+- **Key a segment on locus and read position** (`segLocusKey`), on the true
+  unclipped start; locus alone folds the passes of a circle or tandem repeat.
+- **A segment no region fetched still exists.** A connector draws the junction
+  and names what it skipped (`hiddenSegmentsBetween`); an aggregate emits
+  nothing. Joining the fetched pieces drew a false inversion.
+- **Answer about a chain from the union of regions and lanes** (ADR-188).
+- **Two features naming each other key on the sorted pair of ends**, never the
+  adapter's uniqueId, whose halves share no field.
+
 ## BAM/CRAM hot path
 
 - `extractFeatureArrays` runs per read: keep `seq`, `convertTagsToPlainArrays`

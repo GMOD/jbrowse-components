@@ -19,7 +19,7 @@ fixed, and the multiway display is now the fullest of the three.
 The model-side interaction channels every canvas display repeats:
 
 - `hoveredTarget` / `clickedTarget` volatiles, on the keys-not-indices
-  lifecycle ([mechanisms/ui-state-holds-keys-not-indices.md](../../mechanisms/ui-state-holds-keys-not-indices.md)):
+  lifecycle (`packages/display-kit/CLAUDE.md`):
   a semantic key where one exists, clear-on-commit stated at the commit where
   none does.
 - The resolved `hoveredFeatureId` / `clickedFeatureId` getters the render

@@ -21,6 +21,8 @@ const TYPE_GLYPHS: Record<string, (args: LayoutArgs) => FeatureLayout> = {
   motif: layoutCrisprGuide,
 }
 
+// A per-type record of layout and emit was declined: precedence is a statement
+// between glyphs, and `glyphs/` imports no rendering code.
 export function findGlyph(
   feature: Feature,
   config: DisplayConfig,
