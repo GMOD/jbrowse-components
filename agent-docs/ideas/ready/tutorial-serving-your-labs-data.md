@@ -19,9 +19,7 @@ is the walkthrough that turns those into one path, ending at a URL a
 collaborator can open. Reuse `quickstart_web.md` for file prep rather than
 restating bgzip/tabix.
 
-Low support counts on hosting and CORS
-([TUTORIAL_DEMAND.md](../../reference/TUTORIAL_DEMAND.md)) are not evidence of
-low value: those questions have FAQ entries that rank in search, and someone who
+Low support counts on hosting and CORS are not evidence of low value: those questions have FAQ entries that rank in search, and someone who
 finds the answer never files.
 
 The genome-portal operator — hundreds or thousands of tracks, categories and

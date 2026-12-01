@@ -27,8 +27,7 @@ docs.
 
 ## Context
 
-[rendering-decisions](../reference/RENDERING_DECISIONS.md) states
-the rule every plugin kept by hand: color is resolved in exactly one place and
+The rule every plugin kept by hand: color is resolved in exactly one place and
 the legend reads the same answer. The shared half already existed —
 `LegendSpec`, `FloatingLegend`, `SvgColorLegend`, `SvgGradientLegend`,
 `LegendMixin`'s `showLegend` — and what every display still wrote twice was the

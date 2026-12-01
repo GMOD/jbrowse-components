@@ -25,12 +25,7 @@ repo*, spread across 200 files addressed to agents editing this tree. A
 mechanism scattered through the subsystem doc that happens to use it is not
 findable by anyone who does not already know the subsystem.
 
-The per-plugin decision trees live in `reference/`, entered through
-[RENDERING_DECISIONS](../reference/RENDERING_DECISIONS.md): the decision
-sequence every display runs, and the one table saying what a row and a color
-mean in each plugin. They map a plugin, so they fail the first test below.
-
-The other family here is the **subsystem** a track type sits on top of rather
+One family here is the **subsystem** a track type sits on top of rather
 than one a display runs — a pipeline several plugins share, stated for someone
 who does not know which plugin owns it.
 [split-read-chains](split-read-chains.md) is the one that exists.

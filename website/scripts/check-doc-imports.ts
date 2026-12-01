@@ -542,13 +542,6 @@ const DOC_ABSENT_ON_PURPOSE = new Set([
   // rather than cited.
   'withSuppressedPanelRemoval',
   'layoutsEqual',
-  // reference/DISPLAY_HOVER.md: the per-family name the container used
-  // to read, quoted to say why a base-declared getter replaced it — three
-  // display families spelled it three ways, so the channel carried a third of
-  // the hovers and nothing said which. Two source comments telling the same
-  // story kept it in the symbol set until `codeOf` stopped collecting from
-  // comments.
-  'featureUnderMouse',
   // adr-007:
   // the second global foundation, named to say it is gone and why the argument
   // for splitting the family in two did not survive. `GlobalFetchMixin` is the
@@ -602,11 +595,6 @@ const DOC_THIRD_PARTY = new Set([
   // class an embedder would find in their bundle. The entry is about what
   // reaches an embedder's page, so the emitted class name is the evidence.
   'MuiLinearProgress',
-  // reference/GPU_GLOSSARY.md, the compute-dispatch row: the WebGPU limit a 2D
-  // workgroup grid exists to clear. The row says outright that the tree has no
-  // compute pass since the LD kernels went, so the limit is the browser's and
-  // naming it is what makes the row worth keeping for the next one.
-  'maxComputeWorkgroupsPerDimension',
 ])
 
 // Build output, which must not contribute symbols. `esm/` holds a `.d.ts` per

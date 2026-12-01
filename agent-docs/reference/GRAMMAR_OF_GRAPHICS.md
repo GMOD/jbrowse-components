@@ -219,42 +219,6 @@ Declined on 2026-09-30: track- or view-level facets, and a free y per section.
   1.22x<!--m:column-kernels.pileup-pileup-columns.vsBase--> over typed
   columns.
 
-## What the 2026-10-07 release audit checked and found agreeing
-
-Five read-only audits ran over the vocabulary, the JSON schema, the mark
-pipeline, the plot write paths and the docs before v5.0.0, and their findings
-landed as ADR-214 to ADR-220. What they checked and found in order is as much
-the result, since it is what a later audit need not redo:
-
-- Every color object carries ADR-151's members, and a written `field` paints
-  on each. The audit checked `scale: 'none'`, which ADR-240 has since retired:
-  the field a pick leaves is display state (`ParkedColorMixin`). Alignments'
-  `pileup.bases.encoding.color` is the exception by design: it names a field
-  alone, since each field paints a vocabulary of its own (ADR-149). The read
-  connections have no color channel: they paint `insertSizeAndOrientation`'s
-  levels and borrow `encoding.color`'s `scale.range` by category.
-- `fieldPresets` names agree across displays: `strand`, `identity`, `mapq`,
-  `count`, `r2`, `dprime`.
-- Every shorthand has its schema branch, and a `null` reset agrees across the
-  write paths on a typed slot.
-- Each display's `plotExamples` round-tripped through `plot`, `applyPlot`, a
-  session delta and a reload unchanged, 47 examples on 14 displays that day.
-- The CLI's copy of the mark rule list is byte-identical to the live one, and
-  `pnpm autogen` holds it there.
-- SVG export shares the Canvas2D painters, so no mark lacks a twin.
-- A new mark, step type, scale kind, color member or display type is additive
-  in the JSON schema: its `if/then` dispatch passes a type it does not know.
-- `displayDefaults` expand into the display config, so `plot` and "Reset track
-  settings" see them.
-- Alignments `sort` is not a second spelling of
-  `rows.sort`, since pileup rows have no keys; `displayMode`, `data.resolution`
-  and `heightMode` are layout or fetch modes, not marks, and MAF's
-  `conservation.unit` is what one bar stands for.
-
-The audit left the cookbook's whole-config recipe on a jexl callback, on
-purpose: it paints SNVs one color and every other variant another, which a
-color object has no member for.
-
 ## Where a proposal lands
 
 A new channel or scale kind is the encoder's (`markEncodingTypes.ts`) and needs a

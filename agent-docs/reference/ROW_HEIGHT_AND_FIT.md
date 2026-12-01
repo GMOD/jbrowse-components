@@ -11,8 +11,8 @@ fit the rows to the track's height, and a **resolved height** that consumers
 divide by and draw with.
 
 This page covers row fit. The annotation track's fit heuristic (a gene gives up
-descriptions, then isoforms, then label room) is the fit ladder in
-[FEATURE_TRACK_DECISION_TREE](FEATURE_TRACK_DECISION_TREE.md#how-much-fits).
+descriptions, then isoforms, then label room) is the
+[fit ladder](FIT_LADDER.md).
 
 ## The convention
 

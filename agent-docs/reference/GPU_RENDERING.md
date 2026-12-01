@@ -19,7 +19,6 @@ both the on-screen and export paths composes none of it.
 | What does a plugin declare, why is Canvas2D the floor, how do the two backends stay in parity? | [GPU_BACKENDS.md](GPU_BACKENDS.md) |
 | What does a HAL call do on WebGPU versus WebGL2, and which techniques does the path omit? | [GPU_HAL.md](GPU_HAL.md) |
 | How is a shader authored, validated and antialiased? | [GPU_SHADERS.md](GPU_SHADERS.md) |
-| What is a pass, a UBO, MSAA? | [GPU_GLOSSARY.md](GPU_GLOSSARY.md) |
 | How many WebGL2 contexts, and what limits does a GPU guarantee? | [GPU_PORTABILITY.md](GPU_PORTABILITY.md) |
 
 ## Package map

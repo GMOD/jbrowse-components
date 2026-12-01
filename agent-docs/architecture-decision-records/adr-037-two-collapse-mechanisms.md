@@ -72,7 +72,7 @@ not any display-mode setting. The chain:
   was planned for a 16-row column of snoRNA genes (hg19 RefSeq, GAS5, 100 px
   track) and not built: it would hide 11 genes behind one mark, while solving
   gene names over bodies at `fitMinScale` fits the column unfolded at 95 px and
-  keeps the view's isolated gene names (`FEATURE_TRACK_DECISION_TREE.md`).
+  keeps the view's isolated gene names (`FIT_LADDER.md`).
 
   Candidacy once also excluded any mark overlapping a wide or labeled ("solid")
   feature. That guard predates the pile booking, from when a collapsed mark took

@@ -10,8 +10,7 @@ tracks left unwritten. The four ideas Colin ranked first have their own files:
 [serving your lab's data](../ready/tutorial-serving-your-labs-data.md),
 [variant interpretation](../ready/tutorial-variant-interpretation.md),
 [notebooks](../ready/tutorial-notebooks-python-and-r.md) and
-[exporting figures](../ready/tutorial-exporting-figures.md). What people ask for
-is [TUTORIAL_DEMAND.md](../../reference/TUTORIAL_DEMAND.md).
+[exporting figures](../ready/tutorial-exporting-figures.md).
 
 **The corpus has more than doubled since the audit**, so a gap named below may
 have been filled; check `website/docs/tutorials/` before writing to it.

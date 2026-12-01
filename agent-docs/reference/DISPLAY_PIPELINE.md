@@ -141,8 +141,7 @@ is declared in `STATES_NO_RULES`.
   inputs](FETCH_KEYS.md#theme-derived-render-inputs-are-session-getters-not-pushed-volatiles).
 - Don't store a hover without clearing it on viewport change, or publish it
   under any name but `hoveredFeature`. See [a stored
-  hover](#a-stored-hover-is-a-volatile-the-viewport-can-invalidate) and
-  [DISPLAY_HOVER.md](DISPLAY_HOVER.md).
+  hover](#a-stored-hover-is-a-volatile-the-viewport-can-invalidate).
 
 ### Backends
 
@@ -263,9 +262,17 @@ on naming what used to be there. Both LGV foundations install the clear
 them owes its own (`installClearHoverOnSurfaceMove`, `@jbrowse/core/util`).
 Deriving the hit from the live pointer instead, as MAF's tooltip does, needs none of it.
 Whichever way, publish it as `hoveredFeature` — `BaseDisplay`'s hook, and what
-`LinearGenomeViewContainer` reads to feed `session.hovered`. Which displays
-store, which derive, and the axes each installer covers:
-[reference/DISPLAY_HOVER.md](DISPLAY_HOVER.md).
+`LinearGenomeViewContainer` reads to feed `session.hovered`.
+
+- **Derive** through `PointerHoverMixin` where the hit test is cheap: it stores
+  the pointer and re-resolves `hoverHitAt` on every change, so nothing clears
+  it. Pass `model.setPointer` as the chrome's `onPointerPosition`, and gate
+  `hoverHitAt` while loading.
+- **Store** through `StoredHoverMixin` where it is not, composed after
+  `BaseDisplay`, and override `clearHoveredFeature`. A volatile named
+  `hoveredFeature` cannot instantiate over the base's computed.
+- **Clearing only on pointer events is the one wrong choice**, since none of
+  these four fires one.
 
 ## Data fetching pipeline
 

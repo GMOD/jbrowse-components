@@ -111,7 +111,7 @@ The two walkthroughs below use `MultiRegionDisplayMixin`, the common case. The
 goes further into why fetch and render are split.
 
 If your display holds onto what the pointer is over, read
-[the hover rules](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/DISPLAY_HOVER.md)
+[the hover rules](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/DISPLAY_PIPELINE.md#a-stored-hover-is-a-volatile-the-viewport-can-invalidate)
 first: a zoom, a side-scroll, an internal scroll and the region-too-large banner
 all move content under a stationary cursor without firing a pointer event, so a
 stored hit keeps naming the content that was there before.

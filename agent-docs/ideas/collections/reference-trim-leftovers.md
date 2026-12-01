@@ -10,7 +10,7 @@ open work rather than reference. Each still held on 2026-11-27.
 
 - **`renameRegionIfNeeded`** (`packages/core/src/util/renameRegions.ts`)
   returns a dead MST node as is, typed as a live `Region`, where a live one is
-  copied out with `getSnapshot` (CORE_UTIL_AUDIT).
+  copied out with `getSnapshot`.
 - **No Canvas2D fallback after repeated context losses.** Once
   `RecoveryBudget` (`packages/render-core/src/recoveryBudget.ts`) gives up, a
   display waits on the manual Retry button; dropping that display to Canvas2D

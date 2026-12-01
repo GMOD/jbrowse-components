@@ -31,7 +31,6 @@ variant in a constrained versus an unconstrained gene. The UniProt domain tracks
 on the same hub (`hg38-unipDomain` and fourteen more) let a variant land in a
 named domain, with a variant in an unannotated loop as its control.
 
-Variant interpretation has zero support demand
-([TUTORIAL_DEMAND.md](../../reference/TUTORIAL_DEMAND.md)), which makes it a
+Variant interpretation has zero support demand, which makes it a
 capability play rather than a support fix; AlphaGenome is what would make it
 one. Judge it on whether the figure is compelling.
