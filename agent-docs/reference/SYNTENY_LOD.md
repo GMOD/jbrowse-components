@@ -71,13 +71,14 @@ screen while `dataCurrent` reports fresh.
 
 ### The file has the last word
 
-- The file's `PifFile.info()` corrects the slot (`effectiveCoarseThreshold`):
-  no coarse tier pins `'fine'` under every mode, and a header bound above the
-  slot raises the threshold. The clamp only goes up.
-- Until the info lands, and when it fails, the slot is trusted. The primary
+- The file's header (the adapter's `getHeader`) corrects the slot
+  (`effectiveCoarseThreshold`): no coarse tier pins `'fine'` under every mode,
+  and a header bound above the slot raises the threshold. The clamp only goes
+  up.
+- Until the header lands, and when it fails, the slot is trusted. The primary
   fetch is not gated on it; a gate costs a round trip before every first paint.
-- `MultiPairwiseSyntenyAdapter` folds its children's headers, so one tierless
-  child pins the whole star to fine.
+- `MultiPairwiseSyntenyAdapter` folds the headers of the children it fetches, so
+  one tierless child pins the whole star to fine.
 
 ## Off-screen mates
 

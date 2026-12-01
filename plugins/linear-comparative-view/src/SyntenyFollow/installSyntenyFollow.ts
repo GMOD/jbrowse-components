@@ -109,7 +109,7 @@ function navSignature(
 
 /**
  * Keep the non-anchor genome rows on the region that aligns to the anchor
- * row's window. See agent-docs/reference/SYNTENY_FOLLOW.md.
+ * row's window.
  */
 export function installSyntenyFollow(self: SyntenyFollowHost) {
   const levelStates = createFollowLevelStates<FollowLevel>()
