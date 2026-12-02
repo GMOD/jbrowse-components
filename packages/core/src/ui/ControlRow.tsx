@@ -26,7 +26,7 @@ const outsideInputs = (selector: string) =>
   `& ${selector}:not(.${inputBaseClasses.root} *)`
 
 const buttons = [
-  buttonClasses.root,
+  `${buttonClasses.root}:not(.${buttonClasses.contained})`,
   iconButtonClasses.root,
   toggleButtonClasses.root,
 ].map(cls => outsideInputs(`.${cls}`))
@@ -78,12 +78,14 @@ const useStyles = makeStyles()(theme => ({
 }))
 
 /**
- * A row of controls drawn at one height. Buttons, icon buttons, toggle buttons
- * and single-line outlined fields inside it are all 2rem tall with no vertical
- * margin, and an icon button is round, whatever MUI size or class each one
- * has: the row's rules outrank a child's own. A field's floating label and
- * helper text hang above and below it in room the row reserves, between
- * wrapped lines too, so centering the row lines every control up.
+ * A row of controls lined up on one centre line. Outlined and text buttons,
+ * icon buttons, toggle buttons and single-line outlined fields inside it are
+ * all 2rem tall with no vertical margin, and an icon button is round, whatever
+ * MUI size or class each one has: the row's rules outrank a child's own. A
+ * contained button keeps its own shorter height, centred on the fields. A
+ * field's floating label and helper text hang above and below it in room the
+ * row reserves, between wrapped lines too, so centering the row lines every
+ * control up.
  */
 const ControlRow = observer(function ControlRow({
   className,
