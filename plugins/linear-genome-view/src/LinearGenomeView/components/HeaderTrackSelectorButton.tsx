@@ -41,6 +41,7 @@ const HeaderTrackSelectorButton = observer(function HeaderTrackSelectorButton({
         isTrackSelectorOpen ? 'Close track selector' : 'Open track selector'
       }
       value="track_select"
+      data-testid="track-select"
     >
       <TrackSelectorIcon />
     </IconButton>

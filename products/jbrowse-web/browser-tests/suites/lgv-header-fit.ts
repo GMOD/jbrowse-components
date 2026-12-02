@@ -70,7 +70,7 @@ async function openNarrow(page: Page, width: number, loc = 'ctgA:1-20000') {
 function readRow(page: Page) {
   return page.evaluate(() => {
     const bar = document.querySelector<HTMLElement>(
-      'button[value="track_select"]',
+      '[data-testid="track-select"]',
     )!.parentElement!
     const search = document.querySelector<HTMLElement>(
       '[data-testid="autocomplete"]',

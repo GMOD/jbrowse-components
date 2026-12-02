@@ -348,8 +348,7 @@ export const svSpecs: ScreenshotSpec[] = [
     actions: [
       {
         type: 'type',
-        selector:
-          '[data-testid="spreadsheet-toolbar"] input:not([aria-hidden])',
+        selector: '[data-testid="spreadsheet-search"]',
         value: 'X',
         clear: true,
       },

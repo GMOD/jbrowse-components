@@ -24,6 +24,7 @@ interface SearchFieldProps {
   /** a few words drawn before the clear button, such as a match count */
   status?: string
   inputRef?: Ref<HTMLInputElement>
+  inputTestId?: string
   /**
    * no box, no floating label and no clear button until there is text to
    * clear, for a search that sits beside what it searches; `label` becomes
@@ -47,6 +48,7 @@ export const SearchField = observer(function SearchField({
   size,
   status,
   inputRef,
+  inputTestId,
   quiet,
 }: SearchFieldProps) {
   return (
@@ -64,6 +66,7 @@ export const SearchField = observer(function SearchField({
       }}
       slotProps={{
         htmlInput: {
+          'data-testid': inputTestId,
           spellCheck: false,
           'aria-label': quiet ? label : undefined,
         },

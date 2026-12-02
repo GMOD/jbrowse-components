@@ -38,13 +38,13 @@ async function main() {
   const page = await browser.newPage()
   const url = `http://localhost:${port}/?config=test_data/volvox/config.json&session=${encodeURIComponent(`spec-${JSON.stringify(spec)}`)}&sessionName=HeaderFit`
   await page.goto(url, { waitUntil: 'networkidle2', timeout: 120000 })
-  await page.waitForSelector('button[value="track_select"]', { timeout: 90000 })
+  await page.waitForSelector('[data-testid="track-select"]', { timeout: 90000 })
   await delay(6000)
 
   const read = () =>
     page.evaluate(() => {
       const anchor = document.querySelector<HTMLElement>(
-        'button[value="track_select"]',
+        '[data-testid="track-select"]',
       )!
       const bar = anchor.parentElement!
       const label = (el: Element) => {

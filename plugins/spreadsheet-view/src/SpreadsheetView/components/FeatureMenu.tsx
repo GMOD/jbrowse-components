@@ -45,6 +45,7 @@ const FeatureMenu = observer(function FeatureMenu({
     <CascadingMenuButton
       size="small"
       sx={{ padding: 0 }}
+      data-testid="spreadsheet-row-menu"
       menuItems={[
         {
           label: 'Open in linear genome view',

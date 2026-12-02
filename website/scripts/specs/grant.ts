@@ -19,7 +19,7 @@ import type {
   SessionUrlSpec,
 } from '../screenshot-spec-types.ts'
 
-const CHROME = ['header.MuiAppBar-root']
+const CHROME = ['[data-testid="app-bar"]']
 const APP_BAR_HEIGHT = 48
 const SIZE = { viewportWidth: 1100, viewportHeight: 832 }
 const LEGEND = '[data-testid="floating-legend"]'

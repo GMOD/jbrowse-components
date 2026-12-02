@@ -17,7 +17,7 @@ const CALLS_VCF = `${CGIAB}/GRCh38_HG008-T-V0.5_somatic-stvar_PASS.draftbenchmar
 const HIFI = 'hg008_t_hifi_chains'
 const ILLUMINA_ARCS = 'hg008_t_illumina_arcs'
 const ILLUMINA_PAIRS = 'hg008_t_illumina_pairs'
-const APP_BAR = 'header.MuiAppBar-root'
+const APP_BAR = '[data-testid="app-bar"]'
 
 const bamTrack = (trackId: string, name: string, uri: string) => ({
   type: 'AlignmentsTrack',

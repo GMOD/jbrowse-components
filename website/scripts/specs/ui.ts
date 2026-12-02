@@ -1052,13 +1052,13 @@ export const uiSpecs: ScreenshotSpec[] = [
         annotations: [
           {
             type: 'circle',
-            anchor: { selector: 'button[value="track_select"]' },
+            anchor: { selector: '[data-testid="track-select"]' },
           },
         ],
       },
       {
         actions: [
-          { type: 'click', selector: 'button[value="track_select"]' },
+          { type: 'click', selector: '[data-testid="track-select"]' },
           {
             type: 'waitForSelector',
             selector: '[data-testid="hierarchical_track_selector"]',

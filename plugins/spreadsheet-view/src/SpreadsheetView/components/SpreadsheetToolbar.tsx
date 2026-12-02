@@ -75,6 +75,7 @@ const SpreadsheetToolbar = observer(function SpreadsheetToolbar({
         variant="outlined"
         size="small"
         label="Search rows"
+        inputTestId="spreadsheet-search"
         value={model.filterText ?? ''}
         status={shown === total ? `${total} rows` : `${shown} of ${total}`}
         onChange={value => {

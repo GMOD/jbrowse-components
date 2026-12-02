@@ -21,7 +21,7 @@ const CRISPR_GUIDE = 'CGCTCGATCAAACTCATCAT'
 
 const ROW_FOCUS_HINT = '[data-testid="row_focus_hint"]'
 
-const CONSENSUS_FIELD = '.MuiDialog-paper textarea:not([aria-hidden])'
+const CONSENSUS_FIELD = '[data-testid="consensus-sequence"]'
 
 // Samples from five of ld_human's six populations, each labelled with its own.
 const CLUSTERED_SAMPLES = {
@@ -182,13 +182,13 @@ export const userGuideSpecs: ScreenshotSpec[] = [
       ],
     }),
     formAssembly: true,
-    readySelector: '[data-testid="spreadsheet-view-data-grid"] tbody tr button',
+    readySelector: '[data-testid="spreadsheet-row-menu"]',
     readyTimeout: 60000,
     viewportHeight: 500,
     actions: [
       {
         type: 'click',
-        selector: '[data-testid="spreadsheet-view-data-grid"] tbody tr button',
+        selector: '[data-testid="spreadsheet-row-menu"]',
       },
       { type: 'waitForText', text: 'Open in breakpoint split view' },
     ],

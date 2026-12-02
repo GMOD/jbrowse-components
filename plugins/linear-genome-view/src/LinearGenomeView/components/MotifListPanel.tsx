@@ -92,7 +92,12 @@ const MotifListPanel = observer(function MotifListPanel({
         onChange={event => {
           setText(event.target.value)
         }}
-        slotProps={{ htmlInput: { style: { fontFamily: 'monospace' } } }}
+        slotProps={{
+          htmlInput: {
+            'data-testid': 'motif-list-input',
+            style: { fontFamily: 'monospace' },
+          },
+        }}
       />
       {errors.length > 0 ? (
         <Typography color="error" variant="body2">

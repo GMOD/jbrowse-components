@@ -57,7 +57,7 @@ export const paperEcoliSpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 120000,
     hideSelectors: [
-      'header.MuiAppBar-root',
+      '[data-testid="app-bar"]',
       '[data-testid="lgv-mini-controls"]',
     ],
   },

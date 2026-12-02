@@ -293,7 +293,7 @@ export const uiVideos: VideoSpec[] = [
       { type: 'delay', ms: 1500 },
       {
         type: 'type',
-        selector: 'textarea[rows="12"]',
+        selector: '[data-testid="motif-list-input"]',
         value: motifSearchList,
         clear: true,
         say: 'Keep three of them: EcoRI, BamHI and HindIII',

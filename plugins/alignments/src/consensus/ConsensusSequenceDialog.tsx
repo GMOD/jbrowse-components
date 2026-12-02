@@ -332,6 +332,7 @@ const ConsensusSequenceDialog = observer(function ConsensusSequenceDialog({
         <MonospaceTextField
           fullWidth
           readOnly
+          inputTestId="consensus-sequence"
           minRows={5}
           maxRows={10}
           disabled={sequenceTooLarge}

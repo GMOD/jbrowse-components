@@ -102,8 +102,7 @@ export const svVideos: VideoSpec[] = [
       // and the tour ended on "No results found".
       {
         type: 'type',
-        selector:
-          '[data-testid="spreadsheet-toolbar"] input:not([aria-hidden])',
+        selector: '[data-testid="spreadsheet-search"]',
         value: 'X',
         clear: true,
         say: 'Filter the table to chromosome X',

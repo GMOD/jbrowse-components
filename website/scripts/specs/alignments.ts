@@ -502,7 +502,7 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
       { type: 'click', text: 'More filters...' },
       { type: 'waitForText', text: 'Add tag filter' },
       // the tag box, then Tab to its value box
-      { type: 'type', selector: 'input[maxlength="2"]', value: 'HP' },
+      { type: 'type', selector: '[aria-label="Tag name"]', value: 'HP' },
       { type: 'press', key: 'Tab' },
     ],
   },

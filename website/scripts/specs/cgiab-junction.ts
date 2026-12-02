@@ -16,7 +16,7 @@ const HG008T = 'HG008T_v3.2'
 const SCAFFOLD = 'chr3_chr13_hap1'
 const WIDTH = 1800
 const FONT = 19
-const APP_BAR = 'header.MuiAppBar-root'
+const APP_BAR = '[data-testid="app-bar"]'
 const APP_BAR_HEIGHT = 48
 // the view's title bar and the synteny view's toolbar
 const VIEW_HEADER = [
