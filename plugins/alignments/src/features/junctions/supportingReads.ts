@@ -126,120 +126,98 @@ function gapReads(
   return reads
 }
 
-// The reads whose segment makes this split junction with a read neighbour,
-// each read once.
+// The reads, each once, with a split segment `matches` reports true for.
+function readsWithSegment(
+  data: ReadFields,
+  isHere: (refName: AdapterRefName) => boolean,
+  matches: {
+    join?: (start: number, end: number, split: ArcSplitCategory) => boolean
+    cross?: (
+      bp: number,
+      foot: number,
+      partnerRefName: AdapterRefName,
+      partnerBp: number,
+      partnerFoot: number,
+    ) => boolean
+  },
+) {
+  const {
+    readSuppAlignments,
+    readClipAtStart,
+    readAlignedBases,
+    readPositions,
+    readStrands,
+  } = data
+  const reads: number[] = []
+  if (readSuppAlignments && readClipAtStart) {
+    let read = -1
+    const note = (hit: boolean | undefined) => {
+      if (hit && reads.at(-1) !== read) {
+        reads.push(read)
+      }
+    }
+    for (let i = 0; i < readSuppAlignments.length; i++) {
+      const sa = readSuppAlignments[i]
+      if (sa && !(data.readFlags[i]! & SAM_FLAG_SECONDARY)) {
+        read = i
+        forEachSplitJunction(
+          {
+            start: readPositions[i * 2]!,
+            end: readPositions[i * 2 + 1]!,
+            strand: readStrands[i]!,
+            clip: readClipAtStart[i]!,
+            alignedBases: readAlignedBases?.[i] ?? 0,
+            placed: data.readMapqs[i] !== 0,
+          },
+          sa,
+          isHere,
+          (start, end, split) => {
+            note(matches.join?.(start, end, split))
+          },
+          (...args) => {
+            note(matches.cross?.(...args))
+          },
+        )
+      }
+    }
+  }
+  return reads
+}
+
+// The reads whose segment makes this split junction with a read neighbour.
 function splitReads(
   data: ReadFields,
   junction: HoveredJunction,
   split: ArcSplitCategory,
   canonicalRefName: CanonicalRefName,
 ) {
-  const {
-    readSuppAlignments,
-    readClipAtStart,
-    readAlignedBases,
-    readPositions,
-    readStrands,
-  } = data
-  const reads: number[] = []
-  if (!readSuppAlignments || !readClipAtStart) {
-    return reads
-  }
-  const isHere = (refName: AdapterRefName) =>
-    canonicalRefName(refName) === junction.refName
-  let read = -1
-  const visit = (start: number, end: number, joinSplit: ArcSplitCategory) => {
-    if (
-      start === junction.start &&
-      end === junction.end &&
-      joinSplit === split &&
-      reads.at(-1) !== read
-    ) {
-      reads.push(read)
-    }
-  }
-  for (let i = 0; i < readSuppAlignments.length; i++) {
-    const sa = readSuppAlignments[i]
-    if (sa && !(data.readFlags[i]! & SAM_FLAG_SECONDARY)) {
-      read = i
-      forEachSplitJunction(
-        {
-          start: readPositions[i * 2]!,
-          end: readPositions[i * 2 + 1]!,
-          strand: readStrands[i]!,
-          clip: readClipAtStart[i]!,
-          alignedBases: readAlignedBases?.[i] ?? 0,
-          placed: data.readMapqs[i] !== 0,
-        },
-        sa,
-        isHere,
-        visit,
-      )
-    }
-  }
-  return reads
+  return readsWithSegment(
+    data,
+    refName => canonicalRefName(refName) === junction.refName,
+    {
+      join: (start, end, joinSplit) =>
+        start === junction.start && end === junction.end && joinSplit === split,
+    },
+  )
 }
 
 // The reads whose segment in a region on `here` makes this join to another
-// reference, each read once: the join's end on `here` is `bp` with its foot
-// `foot`, and its partner end `partnerBp` on `partner` with `partnerFoot`.
+// reference: the join's end on `here` is `bp` with its foot `foot`, and its
+// partner end `partnerBp` on `partner` with `partnerFoot`.
 function crossReads(
   data: ReadFields,
   here: { bp: number; foot: number },
   partner: { refName: string; bp: number; foot: number },
   canonicalRefName: CanonicalRefName,
 ) {
-  const {
-    readSuppAlignments,
-    readClipAtStart,
-    readAlignedBases,
-    readPositions,
-    readStrands,
-  } = data
-  const reads: number[] = []
-  if (!readSuppAlignments || !readClipAtStart) {
-    return reads
-  }
-  let read = -1
-  const visitCross = (
-    bp: number,
-    foot: number,
-    partnerRefName: AdapterRefName,
-    partnerBp: number,
-    partnerFoot: number,
-  ) => {
-    if (
+  return readsWithSegment(data, () => false, {
+    cross: (bp, foot, partnerRefName, partnerBp, partnerFoot) =>
       bp === here.bp &&
       foot === here.foot &&
       partnerBp === partner.bp &&
       partnerFoot === partner.foot &&
-      canonicalRefName(partnerRefName) === partner.refName &&
-      reads.at(-1) !== read
-    ) {
-      reads.push(read)
-    }
-  }
-  for (let i = 0; i < readSuppAlignments.length; i++) {
-    const sa = readSuppAlignments[i]
-    if (sa && !(data.readFlags[i]! & SAM_FLAG_SECONDARY)) {
-      read = i
-      forEachSplitJunction(
-        {
-          start: readPositions[i * 2]!,
-          end: readPositions[i * 2 + 1]!,
-          strand: readStrands[i]!,
-          clip: readClipAtStart[i]!,
-          alignedBases: readAlignedBases?.[i] ?? 0,
-          placed: data.readMapqs[i] !== 0,
-        },
-        sa,
-        () => false,
-        () => {},
-        visitCross,
-      )
-    }
-  }
-  return reads
+      canonicalRefName(partnerRefName) === partner.refName,
+  })
 }
 
 /**
