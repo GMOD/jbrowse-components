@@ -1,11 +1,10 @@
 ---
 name: linked-view-foldbacks
 description:
-  "SVs drawn straight from a BAM. Landed and pushed: evidence-first linked rows,
-  split-read tints, per-read arc order and feet, the split arc floor, aggregate
-  arcs above coverage, their 53 figures, and the feet and paint order in the
-  tables ggjbrowse draws. Open: three webgpu goldens, ggjbrowse's fixture gaps
-  and interchromosomal ticks, a parked pair arc."
+  "SVs drawn from a BAM. Landed: evidence-first linked rows, split-read tints,
+  per-read arc order and feet, the split arc floor, aggregate arcs, 53 figures,
+  and the tables' feet and paint order. Open: three webgpu goldens, ggjbrowse's
+  fixture gaps and interchromosomal ticks, a parked pair arc."
 ---
 
 # SVs in the alignments track
