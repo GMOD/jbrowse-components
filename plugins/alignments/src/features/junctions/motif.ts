@@ -48,12 +48,14 @@ function motifName(code: number) {
 }
 
 // The motif as a junction's hover and widget name it beside its strand: where
-// the reads' tags state the strand opposite the motif's, it names both, since
-// the motif alone named on the reads' strand would be false.
+// the strand is not the motif's, a tie included, it names the motif's, since
+// the motif named beside another strand would read as on it, and the reads'
+// where they resolved one.
 export function junctionMotifLabel(code: number, strand: number) {
   const implied = spliceMotifStrand(code)
-  return implied !== 0 && strand !== 0 && strand !== implied
-    ? `${motifName(code)} on the ${strandSign(implied)} strand (canonical); reads tagged ${strandSign(strand)}`
+  const reads = strand === 0 ? '' : `; reads tagged ${strandSign(strand)}`
+  return implied !== 0 && strand !== implied
+    ? `${motifName(code)} on the ${strandSign(implied)} strand (canonical)${reads}`
     : spliceMotifLabel(code)
 }
 

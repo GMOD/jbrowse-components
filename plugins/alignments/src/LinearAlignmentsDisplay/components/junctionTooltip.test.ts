@@ -7,6 +7,10 @@ import {
   kindFootDirections,
   splitClassOf,
 } from '../../features/junctions/junctionClass.ts'
+import {
+  SPLICE_MOTIF_NON_CANONICAL,
+  SPLICE_MOTIF_UNKNOWN,
+} from '../../features/junctions/motif.ts'
 import { junctionWidgetFeature } from './detailWidgets.ts'
 import { formatJunctionTooltip } from './tooltipUtils.ts'
 
@@ -137,13 +141,18 @@ describe('a split read joining two chromosomes', () => {
   })
 })
 
-describe('a splice motif the tagged strand contradicts', () => {
-  // CT...AC on the reference is GT-AG read on the minus strand (code 2).
+describe('a splice motif the tagged strand contradicts or ties', () => {
+  // CT...AC on the reference is GT-AG read on the minus strand (code 2). A
+  // strand of 0 on a canonical motif is a tie: no votes fall back to the motif.
   const cases = [
     [2, 1, 'GT-AG on the - strand (canonical); reads tagged +'],
     [1, -1, 'GT-AG on the + strand (canonical); reads tagged -'],
+    [2, 0, 'GT-AG on the - strand (canonical)'],
+    [1, 0, 'GT-AG on the + strand (canonical)'],
     [2, -1, 'GT-AG (canonical)'],
-    [2, 0, 'GT-AG (canonical)'],
+    [1, 1, 'GT-AG (canonical)'],
+    [SPLICE_MOTIF_NON_CANONICAL, 1, 'non-canonical'],
+    [SPLICE_MOTIF_UNKNOWN, 1, undefined],
   ] as const
 
   it('names the motif on its own strand and the reads on theirs in the tooltip', () => {
@@ -156,9 +165,13 @@ describe('a splice motif the tagged strand contradicts', () => {
 
   it('names the motif on its own strand and the reads on theirs in the widget', () => {
     for (const [motif, strand, label] of cases) {
-      expect(
-        junctionWidgetFeature({ ...junction('splice'), motif, strand }, 'g'),
-      ).toMatchObject({ splice_motif: label })
+      const feature = junctionWidgetFeature(
+        { ...junction('splice'), motif, strand },
+        'g',
+      )
+      expect('splice_motif' in feature ? feature.splice_motif : undefined).toBe(
+        label,
+      )
     }
   })
 })
