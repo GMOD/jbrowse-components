@@ -1,9 +1,14 @@
+import { displayPainted } from '@jbrowse/browser-test-utils'
+
 import { sessionSpec } from '../screenshot-spec-helpers.ts'
 import { GRAPH_DRAWN, cutNear, graphTrack, local } from './graph-fixtures.ts'
 
 import type { Annotation, ScreenshotSpec } from '../screenshot-spec-types.ts'
 
 const CONFIG = local('test_data/graphgenomeview/pangenome_nonhuman.json')
+const HAIRPIN_CONFIG = local(
+  'test_data/graphgenomeview/celegans_n2_hairpin.json',
+)
 
 interface Species {
   assembly: string
@@ -164,7 +169,9 @@ const CYP28D1_RECORD = 'chr2L:5,211,800'
 const PEEL1_RECORD = 'chrI:2,348,000'
 const SUP35_RECORD = 'chrIII:11,120,000'
 const GLC1_RECORD = 'chrV:16,207,000'
-const HAIRPIN_RECORD = 'chrV:16,650,000'
+const CHRII_HYPERDIVERGENT_RECORD = 'chrII:1,630,000'
+const HAIRPIN_LEFT_ARM = 'chrV:16,653,000'
+const HAIRPIN_RIGHT_ARM = 'chrV:16,662,000'
 
 export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   // The 383 bp record is the sd1-d allele, from inside exon 1 into exon 2's
@@ -357,19 +364,106 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
         refName: 'chrV',
         start: 16_649_582,
         end: 16_657_297,
-        label: 'arm, reversed',
+        label: 'left arm',
       },
       {
         assemblyName: 'ce11',
         refName: 'chrV',
         start: 16_658_238,
         end: 16_665_875,
-        label: 'arm',
+        label: 'right arm, the left reversed',
       },
     ],
     annotations: [
-      rowCallout(worm, HAIRPIN_RECORD, 'CB4856', 'one arm, reversed', 300),
-      rowCallout(worm, HAIRPIN_RECORD, 'KR314', 'one arm', 300),
+      rowCallout(
+        worm,
+        HAIRPIN_LEFT_ARM,
+        'CB4856',
+        'one arm, facing as the left',
+        320,
+      ),
+      rowCallout(
+        worm,
+        HAIRPIN_RIGHT_ARM,
+        'KR314',
+        'one arm, facing as the right',
+        -380,
+      ),
     ],
   }),
+  // Twenty-five alleles of 48 to 144 kb in one hyperdivergent record, no
+  // graph pane: they knot at any spread. DL238's 144 kb (allele 18) holds,
+  // reversed, a 17.7 kb copy of ce11 chrI:10,303,482-10,319,657, which
+  // MY2693's 77 kb (allele 10) does not.
+  locusSpec({
+    name: 'pangenome/worm_chrII_hyperdivergent',
+    species: worm,
+    loc: 'chrII:1,605,001-1,675,000',
+    sortAt: 1_630_000,
+    annotations: [
+      rowCallout(
+        worm,
+        CHRII_HYPERDIVERGENT_RECORD,
+        'DL238',
+        'DL238: 144 kb',
+        300,
+      ),
+      rowCallout(
+        worm,
+        CHRII_HYPERDIVERGENT_RECORD,
+        'MY2693',
+        'MY2693: 77 kb',
+        300,
+      ),
+    ],
+  }),
+  // DL238 above ce11, CB4856 below. Each strain's one arm aligns forward to
+  // one ce11 copy and reversed to the other: DL238's to the right copy
+  // forward, CB4856's to the left.
+  {
+    mode: 'url',
+    name: 'pangenome/worm_n2_hairpin_synteny',
+    url: sessionSpec(HAIRPIN_CONFIG, {
+      views: [
+        {
+          type: 'LinearSyntenyView',
+          views: [
+            {
+              assembly: 'DL238',
+              loc: 'CAWUDZ010000005.1:17,286,001-17,328,000',
+            },
+            {
+              assembly: 'ce11',
+              loc: 'chrV:16,636,001-16,678,000',
+              tracks: [{ trackId: worm.genes, height: 90 }],
+              highlight: [
+                {
+                  assemblyName: 'ce11',
+                  refName: 'chrV',
+                  start: 16_649_582,
+                  end: 16_657_297,
+                  label: 'left arm',
+                },
+                {
+                  assemblyName: 'ce11',
+                  refName: 'chrV',
+                  start: 16_658_238,
+                  end: 16_665_875,
+                  label: 'right arm',
+                },
+              ],
+            },
+            { assembly: 'CB4856', loc: 'CP116376.1:16,518,001-16,558,000' },
+          ],
+          tracks: [['DL238_vs_ce11'], ['CB4856_vs_ce11']],
+          levelHeights: [220, 220],
+          encoding: { color: 'strand' },
+        },
+      ],
+    }),
+    readySelector: displayPainted('synteny_canvas'),
+    readyTimeout: 120000,
+    viewportWidth: 1400,
+    viewportHeight: 900,
+  },
 ]

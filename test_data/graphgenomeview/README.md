@@ -5,7 +5,7 @@ Backs the `pangenome/graph_rgfa` screenshot spec
 [jbrowse-plugin-graphgenomeviewer](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer)
 (view type `GraphGenomeView`) — not bundled in JBrowse Web.
 
-Four configs live here:
+Five configs live here:
 
 - `config.json` — K12 only, the minimal graph fixture. It is also the start
   state of both E. coli paste tours (`pangenome/pggb_subgraph_launch` and
@@ -22,6 +22,9 @@ Four configs live here:
   of the strains that contribute to it. Derived from the hosted
   `demos/ecoli_pangenome/config.json` by keeping the assemblies, genes and
   `ecoli_pggb_ava`, and adding the plugin plus the rGFA track.
+- `celegans_n2_hairpin.json` — ce11 with DL238's and CB4856's chrV and their
+  alignments to ce11 at N2's chrV inverted duplication, from
+  `scripts/build_celegans_n2_hairpin.sh`.
 - `pangenome_nonhuman.json` — mm39, bosTau9, rice AGIS-1.0, dm6 and ce11 with
   the mouse, bovine, rice, fly and C. elegans minigraph graphs, their bubble
   tiers, bubbles and alleles, and the rice, fly and C. elegans
