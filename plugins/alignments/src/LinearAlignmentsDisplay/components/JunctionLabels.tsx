@@ -1,5 +1,4 @@
 import { usePalette } from '@jbrowse/core/ui/PaletteContext'
-import { measureText } from '@jbrowse/core/util'
 import { SvgHaloText, TEXT_BASELINE_RATIO } from '@jbrowse/display-ui'
 import { abgrToCssRgba } from '@jbrowse/render-core/marks'
 
@@ -27,7 +26,7 @@ export default function JunctionLabels({
   const palette = usePalette()
   return labels.map(label => {
     const baseline = label.y + BASELINE_OFFSET
-    const width = measureText(label.count, JUNCTION_LABEL_FONT_SIZE)
+    const { width } = label
     return (
       <g key={label.key} style={{ pointerEvents: 'none', userSelect: 'none' }}>
         <SvgHaloText

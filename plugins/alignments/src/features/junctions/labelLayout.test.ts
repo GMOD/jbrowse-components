@@ -85,7 +85,13 @@ function keysOf(anchors: JunctionCountAnchor[]) {
 function unmoved(anchors: readonly JunctionCountAnchor[]) {
   return [...anchors]
     .sort((a, b) => a.x - b.x || a.y - b.y)
-    .map(({ key, x, y, count }) => ({ key, x, y, count }))
+    .map(({ key, x, y, count }) => ({
+      key,
+      x,
+      y,
+      count,
+      width: width(count),
+    }))
 }
 
 test('green 54 at 1000, blue 33 at 1005 and blue 20 at 1016 all show in anchor order, none overprinting', () => {
@@ -164,8 +170,8 @@ test('a count under a chip row at its level stands just right of the row; one at
     chips,
   )
   expect(placed).toEqual([
-    { key: 'under', x: 107 + width(2) / 2, y: 40, count: 2 },
-    { key: 'below', x: 93, y: 60, count: 7 },
+    { key: 'under', x: 107 + width(2) / 2, y: 40, count: 2, width: width(2) },
+    { key: 'below', x: 93, y: 60, count: 7, width: width(7) },
   ])
 })
 
@@ -175,12 +181,13 @@ test('two counts 1px apart are set the gap apart, both marked', () => {
     label('b', 100 + (width(33) + width(54)) / 2 + 1, 54, { color: GREEN }),
   ])
   expect(placed).toEqual([
-    { key: 'a', x: 100, y: 40, count: 33, mark: BLUE },
+    { key: 'a', x: 100, y: 40, count: 33, width: width(33), mark: BLUE },
     {
       key: 'b',
       x: 100 + (width(33) + width(54)) / 2 + JUNCTION_LABEL_GAP_PX,
       y: 40,
       count: 54,
+      width: width(54),
       mark: GREEN,
     },
   ])
@@ -202,9 +209,9 @@ test('a count that overprints nothing, 5px clear of a pushed count, stands at it
       label('lone', 502, 7, { color: ORANGE, y: 54 }),
     ]),
   ).toEqual([
-    { key: 'g', x: 500, y: 40, count: 54, mark: GREEN },
-    { key: 'b', x: 514.484375, y: 46, count: 33, mark: BLUE },
-    { key: 'lone', x: 502, y: 54, count: 7 },
+    { key: 'g', x: 500, y: 40, count: 54, width: width(54), mark: GREEN },
+    { key: 'b', x: 514.484375, y: 46, count: 33, width: width(33), mark: BLUE },
+    { key: 'lone', x: 502, y: 54, count: 7, width: width(7) },
   ])
 })
 
@@ -224,6 +231,7 @@ test('a count pushed against a narrow region right edge and pulled back, its blo
       x: 725 - JUNCTION_LABEL_DIVIDER_CLEARANCE_PX - width(54) / 2,
       y: 40,
       count: 54,
+      width: width(54),
       mark: GREEN,
     },
   ])
@@ -235,7 +243,9 @@ test('a wide count whose narrow neighbour is pushed past its reach and dropped s
       label('wide', 500, 12_345_678),
       label('narrow', 501, 7, { color: GREEN }),
     ]),
-  ).toEqual([{ key: 'wide', x: 500, y: 40, count: 12_345_678 }])
+  ).toEqual([
+    { key: 'wide', x: 500, y: 40, count: 12_345_678, width: width(12_345_678) },
+  ])
 })
 
 test('counts either side of a divider keep their own region, off the divider', () => {
@@ -245,8 +255,8 @@ test('counts either side of a divider keep their own region, off the divider', (
       TWO_REGIONS,
     ),
   ).toEqual([
-    { key: 'rr', x: 690.5078125, y: 40, count: 33 },
-    { key: 'll', x: 709.4921875, y: 40, count: 54 },
+    { key: 'rr', x: 690.5078125, y: 40, count: 33, width: width(33) },
+    { key: 'll', x: 709.4921875, y: 40, count: 54, width: width(54) },
   ])
 })
 

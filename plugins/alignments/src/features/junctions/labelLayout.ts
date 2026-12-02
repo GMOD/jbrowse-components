@@ -28,6 +28,7 @@ export interface JunctionLabel {
   x: number
   y: number
   count: number
+  width: number
   mark?: number
 }
 
@@ -236,8 +237,9 @@ export function layOutJunctionCounts(
   const marked = new Set(pairs.filter(([, moved]) => shown.has(moved)).flat())
   return [...shown].sort(byAnchor).map(label => {
     const { key, y, count, color } = label.anchor
+    const { width } = label
     return marked.has(label)
-      ? { key, x: label.x, y, count, mark: color }
-      : { key, x: label.x, y, count }
+      ? { key, x: label.x, y, count, width, mark: color }
+      : { key, x: label.x, y, count, width }
   })
 }
