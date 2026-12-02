@@ -165,9 +165,11 @@ the reshot `cancer_sv/k562_fusion_inspector_reads` hold it.
   Two arcs of different colors sharing a foot across a seam can stack the other
   way in R; no test compares order across regions.
 - **A within-reference split junction counts in both lanes of a facet that
-  puts its read's pieces in two**, when its two feet lie in two loaded regions.
-  `computeSplitJunctions`' stand-in copy (`countsHere`) cannot know the earlier
-  piece is counted in another lane, so each lane draws the full count:
+  puts its read's pieces in two**, when its pieces are fetched by different
+  regions. This contradicts ADR-297's "A join within one reference is filed in
+  the lane of one piece". `computeSplitJunctions`' stand-in copy (`countsHere`)
+  cannot know the earlier piece is counted in another lane, so each lane draws
+  the full count:
   - Probe: two regions gave the fwd lane `splitInvLL` 6 and the rev lane 6; one
     region gave fwd 6 and rev none.
   - Joins between references were fixed this way by `joinEnds` (ADR-297).
