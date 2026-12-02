@@ -1095,12 +1095,15 @@
       "package": "@jbrowse/core",
       "names": [
         "DEFAULT_BYTE_LIMIT",
+        "TablesLimitError",
         "joinTables",
         "lociOf",
         "numberByFirstAppearance",
         "overByteLimitError",
         "overHeapLimitError",
-        "overRowLimitError"
+        "overRowLimitError",
+        "overSpanLimitError",
+        "pileupRowsError"
       ],
       "worker": "real"
     },
