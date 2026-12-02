@@ -1,6 +1,6 @@
 ---
 name: a-coverage-probe-that-maps-unused-bytes-to-source-files
-description: "Which source files ship bytes that never run? Chrome's precise coverage on the page and every worker, mapped through the source maps and unioned over several loads, answers it; analyze-loaded-bundles and Lighthouse stop at the page or the chunk."
+description: "Which source files ship bytes that never run? Chrome's precise coverage on the page and every worker, mapped through the source maps and unioned over several loads, answers it; analyze-loaded-bundles stops at the page or the chunk."
 ---
 
 # A coverage probe that maps unused bytes to source files

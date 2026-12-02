@@ -15,7 +15,10 @@
  *                      (e.g. plugins/ or packages/core/) by estimated gzip share
  *   --time             time to the app-ready marker and to the drawn displays,
  *                      median of five loads, over an emulated 4 Mbps / 40 ms
- *                      link — the bytes only matter through this number
+ *                      link — the bytes only matter through this number.
+ *                      Lighthouse was retired for it: it waits for a
+ *                      network-quiet window this app never gives, and ran past
+ *                      400 s on the empty page
  *   --build <dir>      measure another build directory (a second checkout)
  *   --worker           split the fetched chunks by realm. A dedicated worker's
  *                      requests reach the page's own network events, so
