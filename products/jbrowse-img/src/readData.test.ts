@@ -149,6 +149,17 @@ describe('readData with a config', () => {
     expect(data.defaultSession).toMatchObject({ name: 'inline' })
   })
 
+  test('a FASTA given as --config fails as JSON, then points at --fasta', () => {
+    const fasta = path.join(tmpDir, 'g.fa')
+    fs.writeFileSync(fasta, '>ctgA\nACGT\n')
+    expect(() => readData({ config: fasta })).toThrow(
+      `Failed to parse ${fasta} as JSON, use --fasta if you mean to pass a FASTA file`,
+    )
+    expect(() => readData({ config: '{bad' })).toThrow(
+      'Failed to parse --config as JSON, use --fasta if you mean to pass a FASTA file',
+    )
+  })
+
   test('a --config path that is not there says so, rather than reading as bad JSON', () => {
     expect(() => readData({ config: path.join(tmpDir, 'nope.json') })).toThrow(
       /^--config ".*nope\.json": no such file/,

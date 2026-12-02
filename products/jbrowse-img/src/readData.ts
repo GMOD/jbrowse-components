@@ -38,17 +38,17 @@ function read(flag: string, value: string, hint = '') {
   const { text, file } = jsonInput(`--${flag}`, value)
   const name = file ?? (value === STDIN_ARG ? 'stdin' : `--${flag}`)
   return {
-    data: parseJson(text, `${name}${hint}`),
+    data: parseJson(text, name, hint),
     name,
     baseDir: file ? path.dirname(path.resolve(file)) : process.cwd(),
   }
 }
 
-function parseJson(text: string, what: string): unknown {
+function parseJson(text: string, name: string, hint: string): unknown {
   try {
     return JSON.parse(text)
   } catch (e) {
-    throw new Error(`Failed to parse ${what} as JSON`, { cause: e })
+    throw new Error(`Failed to parse ${name} as JSON${hint}`, { cause: e })
   }
 }
 
