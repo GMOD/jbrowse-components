@@ -220,6 +220,7 @@ const TourPlayer = observer(function TourPlayer({
         elevation={8}
         role="status"
         data-testid="tour-card"
+        data-tour-step={step ? index : 'done'}
         className={classes.card}
         style={low ? { top: 16 } : { bottom: 16 }}
       >

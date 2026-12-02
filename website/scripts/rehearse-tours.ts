@@ -1,0 +1,146 @@
+// Walks each in-app tour the way a reader would, against the local jbrowse-web
+// build: acts where the app's own ring is, and expects the tour to move on.
+// A renamed menu item or a control that lost its selector fails here by step,
+// with no camera running.
+//
+//   node scripts/rehearse-tours.ts                      every tour
+//   node scripts/rehearse-tours.ts --filter ui/         the ones whose name matches
+//   node scripts/rehearse-tours.ts --shots /tmp/tours   a PNG of each step
+//   node scripts/rehearse-tours.ts --port 3391
+import { mkdirSync } from 'node:fs'
+import path from 'node:path'
+import { parseArgs } from 'node:util'
+
+import { parseTour } from '../../products/jbrowse-web/src/tour/tour.ts'
+import {
+  videoFrames,
+  videoLiveRefs,
+  videoTours,
+} from '../src/lib/liveLinks.generated.ts'
+import { withHarness } from './dev-harness.ts'
+
+import type { TourStep } from '../../products/jbrowse-web/src/tour/tour.ts'
+import type { Page } from 'puppeteer'
+
+const { values } = parseArgs({
+  options: {
+    filter: { type: 'string' },
+    shots: { type: 'string' },
+    port: { type: 'string', default: '3391' },
+  },
+})
+const port = Number(values.port)
+const STEP_TIMEOUT = 60000
+const CARD = '[data-testid="tour-card"]'
+const RING = '[data-testid="tour-ring"]'
+
+const ringCentres = (page: Page) =>
+  page.$$eval(RING, rings =>
+    rings.map(ring => {
+      const r = ring.getBoundingClientRect()
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+    }),
+  )
+
+const atStep = (page: Page, step: string) =>
+  page.waitForFunction(
+    (card, want) =>
+      document.querySelector(card)?.getAttribute('data-tour-step') === want,
+    { timeout: STEP_TIMEOUT },
+    CARD,
+    step,
+  )
+
+async function act(page: Page, step: TourStep) {
+  if (step.type === 'press') {
+    await page.keyboard.press(
+      step.key as Parameters<Page['keyboard']['press']>[0],
+    )
+  } else {
+    const wanted = step.type === 'drag' ? 2 : 1
+    await page.waitForFunction(
+      (ring, n) => document.querySelectorAll(ring).length === n,
+      { timeout: STEP_TIMEOUT },
+      RING,
+      wanted,
+    )
+    const [at, to] = await ringCentres(page)
+    if (step.type === 'drag') {
+      await page.mouse.move(at!.x, at!.y)
+      await page.mouse.down()
+      await page.mouse.move(to!.x, to!.y, { steps: 12 })
+      await page.mouse.up()
+    } else if (step.type === 'hover') {
+      await page.mouse.move(at!.x, at!.y)
+    } else if (step.type === 'type') {
+      await page.mouse.click(at!.x, at!.y, { count: 3 })
+      await page.keyboard.type(step.value)
+    } else {
+      await page.mouse.click(at!.x, at!.y, {
+        button: step.type === 'rightclick' ? 'right' : 'left',
+      })
+    }
+  }
+}
+
+async function rehearse(name: string) {
+  const tour = parseTour(videoTours[name]!)!
+  const frame = videoFrames[name] ?? { width: 1500, height: 800 }
+  const shotDir = values.shots
+    ? path.join(values.shots, name.replaceAll('/', '_'))
+    : undefined
+  if (shotDir) {
+    mkdirSync(shotDir, { recursive: true })
+  }
+  const shot = async (page: Page, label: string) => {
+    if (shotDir) {
+      await page.screenshot({ path: path.join(shotDir, `${label}.png`) })
+    }
+  }
+  return withHarness(
+    { port, viewport: { ...frame, deviceScaleFactor: 1 } },
+    async ({ page }) => {
+      await page.goto(
+        `http://localhost:${port}/${videoLiveRefs[name]}&tour=${encodeURIComponent(videoTours[name]!)}`,
+      )
+      for (const [i, step] of tour.steps.entries()) {
+        const where = `step ${i + 1} of ${tour.steps.length} (${step.type} ${
+          'text' in step && step.text
+            ? step.text
+            : 'selector' in step && step.selector
+              ? step.selector
+              : ''
+        })`
+        try {
+          await atStep(page, String(i))
+          if (step.type !== 'press') {
+            await page.waitForSelector(RING, { timeout: STEP_TIMEOUT })
+          }
+          await shot(page, String(i + 1).padStart(2, '0'))
+          await act(page, step)
+          await atStep(page, i + 1 < tour.steps.length ? String(i + 1) : 'done')
+        } catch (error) {
+          await shot(page, `${String(i + 1).padStart(2, '0')}-stuck`)
+          throw new Error(`${where}: ${error}`, { cause: error })
+        }
+      }
+      await shot(page, 'done')
+    },
+  )
+}
+
+const names = Object.keys(videoTours).filter(
+  name => !values.filter || name.includes(values.filter),
+)
+const failures: string[] = []
+for (const name of names) {
+  try {
+    await rehearse(name)
+    console.log(`✓ ${name}`)
+  } catch (error) {
+    failures.push(name)
+    console.log(`✗ ${name}: ${error}`)
+  }
+}
+console.log(`\n${names.length - failures.length} of ${names.length} tours walk`)
+process.exit(failures.length > 0 ? 1 : 0)
