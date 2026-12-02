@@ -2,10 +2,9 @@
 name: linked-view-foldbacks
 description:
   "SVs drawn from a BAM. Landed: evidence-first linked rows, split-read tints,
-  per-read arc order, the split floor, aggregate arcs and their joins between
-  chromosomes, 60 figures, table feet; no per-read feet. Open: webgpu goldens,
-  the trio and paper figures, alias gaps, ggjbrowse ticks, a faceted split
-  junction counted in two lanes."
+  per-read arc order, the split floor, aggregate arcs, table feet; no per-read
+  feet. Open: webgpu goldens, the trio and paper figures, alias gaps, ggjbrowse
+  ticks, a split junction counted in two facet lanes."
 ---
 
 # SVs in the alignments track
