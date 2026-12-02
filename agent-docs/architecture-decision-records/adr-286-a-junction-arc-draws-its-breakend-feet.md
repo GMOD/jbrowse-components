@@ -24,20 +24,11 @@ feet rests on the same premise from the other side ("the fan over a
 well-supported junction is already dense"), and there it holds; no feet draw on
 that fan, since gap deletions take none. Split junctions keep their feet.
 
-Amended 2026-11-29: in the read-connections band only a split join draws
-feet, where every curve with a category did. Colin asked whether per-read arcs
-should have feet at all on seeing a short-read deletion
-(HG008-T Illumina chr9:21,930,000-21,990,000), where the feet of each
-long-insert pair piled into a red bar at both ends of the arc, and left the
-rule to judgment. A split join states its breakends to the base and coalesces
-into one arc with one pair of feet; a mate link ends where its reads sit,
-never coalesces, and says its orientation in its color and its reads'
-arrowheads. The Decision's first bullet reads `drawsFeet` as a curved split
-join (`isArcSplitCategory`), and the Rejected row on concordant pairs now
-holds for every pair on one chromosome; an arc crossing chromosomes keeps its
-feet. A split insertion draws none in this band either, as the summary
-already said and the band did not do. Two long-read loci shot before and after are identical
-to the pixel.
+Amended 2026-11-29: in the read-connections band only a split join drew
+feet, after Colin asked whether per-read arcs should have feet at all on seeing
+the long-insert pairs of a short-read deletion (HG008-T Illumina
+chr9:21,930,000-21,990,000) pile their feet into a red bar. The 2026-12-02
+amendment replaces it.
 
 Amended 2026-12-02: no arc in the read-connections (Per-read arcs) band draws
 feet, a split join or an arc between chromosomes alike. The junctions
@@ -49,9 +40,10 @@ premise, that a split join coalesces into one arc with one pair of feet, does
 not hold: the reads of one junction end a few bases apart, and their feet,
 stroked at each arc's read-count width, stacked. They drew stepped slabs at an
 ONT inversion (HG00151 chr1:197,785,500-197,791,000) and the COLO829 fold-back
-(chr3:26,621,800-26,623,600), bars about 3 px tall at a short-read inverted duplication
-(HG02768 chr1:39,658,200-39,661,800), a continuous lid over the K562
-NUP214-XKR3 Iso-Seq fusion arcs, and bars about 4 px tall at each breakend of the COLO829
+(chr3:26,621,800-26,623,600), bars about 3 CSS px tall at a short-read inverted duplication
+(HG02768 chr1:39,658,200-39,661,800), a near-continuous lid over the K562
+NUP214-XKR3 Iso-Seq fusion arcs (the interchromosomal ticks' feet, which stay,
+draw part of it), and bars about 4 CSS px tall at each breakend of the COLO829
 chain (chr3, chr10 and chr12). Where they did not stack, they repeated the
 junctions band's feet, which it draws once per junction. The cost: at an
 interchromosomal chain no aggregate arc draws, since junctions merge within

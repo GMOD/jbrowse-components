@@ -91,10 +91,10 @@ the reshot `cancer_sv/k562_fusion_inspector_reads` hold it.
   lost its feet but also carries another unpublished change.
   `cancer_sv/k562_fusion_inspector_reads` and `k562_bcr_abl_split` gain an
   "Exon < 1 px, widened" key row (`1e5b12f996`), whose grey swatch matches
-  "Deletion"'s; `sv_channels_long_reads` loses an insertion triangle;
+  "Deletion"'s; `sv_channels_long_reads` loses a red hard-clip marker;
   `alignments/select_arc_display` a shorter soft-clip mark;
-  `cancer_sv/derivative_inserts` a darker mismatch tick. The video tour in
-  `videos/config.ts` turns Per-read arcs on and was not refilmed.
+  `cancer_sv/derivative_inserts` a darker mismatch tick. None of the last three
+  is traced to a commit. `multi-sv-trio`, held below, lost its feet too.
 - **Held figures, each with its reason** (`round7-widest/figures/`): six
   that carry an earlier unpublished change
   (`multi-sv-trio`, `alignments_soft_clipped`, `alignments/strand_split_depth`,
@@ -106,9 +106,27 @@ the reshot `cancer_sv/k562_fusion_inspector_reads` hold it.
 - **ggjbrowse**: its tests have two gaps for lack of a bundled file, no
   junction under 1% of depth and no RR-type split read. It draws an
   interchromosomal tick as a line the height of the band where the band draws
-  a stem and a 6 px foot (`ARC_TICK_FOOT_PX`); `arcTicks` carries neither, and
-  no fixture in either repo holds a tick
+  a stem and a 6 px foot (`ARC_TICK_FOOT_PX`); `arcTicks` carries neither
   ([its engine-owns-display-decisions doc](https://github.com/GMOD/ggjbrowse/blob/main/agent-docs/engine-owns-display-decisions.md)).
+  Its own `long_reads_sv` gallery pair shows the difference: a hook in the
+  JBrowse half, a bare line in the R half. Now that the tick is the only
+  per-read mark with a foot, a direction column on `arcTicks` is cheap.
+- **Split reads between chromosomes draw no aggregate arc**:
+  `forEachSplitJunction` (`features/junctions/splitJunctions.ts`) drops a piece
+  on another chromosome, so at the COLO829 chain (chr3/chr10/chr12) nothing on
+  screen shows a join's orientation now that per-read feet are gone. Split
+  reads give both breakpoints to the base, so the junctions band's exact merge
+  would work there unchanged; only the mate-pair half waits on
+  `ideas/waiting-on-a-call/one-mark-per-interchromosomal-cluster.md`. Land the
+  ready legend idea below first, since this makes unhangable junctions common.
+- **Per-read arcs taller than their band are cut at its bottom edge**, and their
+  legs read as a picket fence, beside ticks of the same height (delpairs flanks,
+  K562; `round10-perread-feet/shots/`). The blind reviewer rated it worse for
+  legibility than the feet were.
+- **Across regions the `junctions` table's order differs from the display's**:
+  the renderers paint region by region, the tables sort all junctions by count.
+  Two arcs of different colors sharing a foot across a seam can stack the other
+  way in R; no test compares order across regions.
 - **The display keys and may chip a junction it cannot hang**:
   `ideas/ready/a-junction-the-band-cannot-hang-still-keys-the-legend.md`.
 - **A counted arc for discordant pairs** is parked with its measurement and
@@ -136,11 +154,12 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
 
 ## Worth fixing
 
-- **The webgpu copies of three goldens are stale**:
+- **Three goldens are stale on every backend**:
   `alignments-long-reads-sv-linked`, `inversion-pbsim-linked` and
-  `inversion-simple-bam-linked` predate the arc strip and the band chips
-  (canvas2d and webgl were retaken 2026-12-01). webgpu shoots in a headed
-  Firefox Nightly on the laptop's display, which needs Colin's OK.
+  `inversion-simple-bam-linked`. The canvas2d and webgl copies retaken
+  2026-12-01 still draw per-read feet; the webgpu copies also predate the arc
+  strip and band chips, and shoot in a headed Firefox Nightly on the laptop's
+  display, which needs Colin's OK.
 - **An interchromosomal join has no mark in the default track**; only the linked
   view connects the windows.
   `ideas/waiting-on-a-call/one-mark-per-interchromosomal-cluster.md` holds the
@@ -173,8 +192,8 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
   `band-names` and `sv-combined` spikes included. Each tip main lacked is
   kept as `refs/archive/worktrees/<branch or worktree name>`. The pair arc
   spike is unfinished and parked as an idea.
-- `~/src/ggjbrowse-canary` (ggjbrowse branch `gallery-halves`, landed as
-  `95e5675`) still stands.
+- `~/src/ggjbrowse-canary` (ggjbrowse branch `no-perread-feet`, landed as
+  `a6f8c5d`) still stands.
 
 ## Captures
 
@@ -203,6 +222,9 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
   gallery halves before and after with each pair stacked (`ggjbrowse/`), the
   golden runs, the reviewer's diff, the gate and push logs, and the tutorial
   figures before (`ggjbrowse/tut-before/`) and stacked (`ggjbrowse/tutcmp/`).
+  `round10-perread-feet/` is 2026-12-02: the per-read feet A/B shots and
+  crops, the blind review (`review/`), the gates, the figure reshoot
+  (`figures/`), the ggjbrowse redraw and the final reviews (`final-review/`).
 - **The pick pages**, private to Colin, with his saved picks:
   row order https://claude.ai/artifact/9DHrJMrz9D9VtvsCWgx14i, follow-ups
   https://claude.ai/artifact/PixCrmYt7jQMtYnJHEqoXu, arc style, feet and the

@@ -320,9 +320,7 @@ track. The view shows:
   red and its reverse-strand arm in blue. The reads are grouped by **Split
   reads** with the Not split group hidden by the hide button on its label chip,
   so the coverage counts the split reads alone
-- each junction drawn once as an arc, with a tick at each end over the sequence
-  retained there. Ticks pointing apart mark a deletion-type join, ticks pointing
-  toward each other a duplication-type join, and parallel ticks an inversion.
+- each junction drawn once as an arc between the two loci it joins
 
 <Figure caption="The reconstructed derivative against its three source loci, each junction drawn once as an arc, and the annotation projected onto the allele below." src="/img/cancer_sv/derivative_synteny.png" />
 
