@@ -1,6 +1,6 @@
 ---
 name: the-row-arrangement-dialog-becomes-a-drawer
-description: "\"Edit colors/arrangement...\" is a modal over the rows it edits, with a draft, a Submit and three controls that break the draft. A drawer that writes `rows.*` live, with a Revert to what it opened on, a checkbox that means shown, and a show toggle on each attribute value, drops the draft and gives `rows.filter` a UI (#3846); the open call is Colin's OK on the checkbox and on Revert over Cancel."
+description: "\"Edit colors/arrangement...\" is a modal with a draft that three controls break. A drawer writing `rows.*` live, with Revert, a checkbox meaning shown and a per-value show toggle, gives `rows.filter` a UI (#3846); waits on Colin's OK on the checkbox and Revert."
 ---
 
 # The row arrangement dialog becomes a drawer
