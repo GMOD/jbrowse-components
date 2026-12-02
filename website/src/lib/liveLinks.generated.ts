@@ -1818,7 +1818,7 @@ export const figureFrames: Record<
   },
   "multi-sv-trio": {
     "width": 1500,
-    "height": 974,
+    "height": 1172,
     "timeout": 90000
   },
   "link_to_split_view": {
@@ -2262,11 +2262,11 @@ export const figureFrames: Record<
   },
   "cancer_sv/derivative_synteny": {
     "width": 1600,
-    "height": 1012
+    "height": 1052
   },
   "cancer_sv/derivative_inserts": {
     "width": 1600,
-    "height": 1625
+    "height": 1745
   },
   "cancer_sv/split_view_from_breakend": {
     "width": 900,
