@@ -51,7 +51,7 @@ const ringCentres = (page: Page) =>
 const atStep = (page: Page, step: string) =>
   page.waitForFunction(
     (card, want) =>
-      document.querySelector(card)?.getAttribute('data-tour-step') === want,
+      document.querySelector<HTMLElement>(card)?.dataset.tourStep === want,
     { timeout: STEP_TIMEOUT },
     CARD,
     step,

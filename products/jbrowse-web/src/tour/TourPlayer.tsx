@@ -210,16 +210,19 @@ const TourPlayer = observer(function TourPlayer({
 
   const spots = found.index === index ? found.spots : []
   const [from, to] = spots
+  const rings = [
+    { end: 'from', spot: from },
+    { end: 'to', spot: to },
+  ].flatMap(({ end, spot }) => (spot ? [{ end, spot }] : []))
   const low = spots.some(
     spot => spot.top + spot.height > window.innerHeight - CARD_ROOM,
   )
   return createPortal(
     <div id={TOUR_ROOT_ID} className={classes.root}>
       {step
-        ? spots.map((spot, i) => (
+        ? rings.map(({ end, spot }) => (
             <div
-              // eslint-disable-next-line react/no-array-index-key
-              key={i}
+              key={end}
               data-testid="tour-ring"
               className={cx(classes.ring, isPoint(spot) && classes.marker)}
               style={ringStyle(spot)}
