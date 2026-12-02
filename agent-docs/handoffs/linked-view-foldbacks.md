@@ -3,8 +3,8 @@ name: linked-view-foldbacks
 description:
   "SVs drawn from a BAM. Landed: evidence-first linked rows, split-read tints,
   per-read arc order, the split arc floor, aggregate arcs, 53 figures, and the
-  tables' feet and paint order. Open: three webgpu goldens, ggjbrowse's
-  fixture gaps, interchromosomal ticks and per-read feet, a parked pair arc."
+  tables' feet and paint order; per-read arcs draw no feet. Open: three
+  webgpu goldens, five held figures, ggjbrowse's fixture gaps and ticks."
 ---
 
 # SVs in the alignments track
@@ -16,7 +16,7 @@ chr19:1,201,271-1,232,962). His aim: the default track, or the default plus one
 Read connections switch, draws an SV well with nothing hand-tuned, and "i need
 users to really intuitively understand our visuals".
 
-## State on 2026-12-01
+## State on 2026-12-02
 
 - **jbrowse-components main** carries everything under Landed. Since
   2026-11-29 that includes the tables' side: `junctions` states each breakend
@@ -24,12 +24,15 @@ users to really intuitively understand our visuals".
   in the band's paint order, and a junction with a foot on no displayed region
   is not `shown`. `alignmentsGeometry.parity.test.ts` reads all three off the
   band's marks.
-- **ggjbrowse main `95e5675`** has the engine from `ce2c0af1ff` and draws the
-  feet, per-read arcs' included, from the `arcs` table's `startFoot` and
-  `endFoot`, which the engine dropped on 2026-12-02 (ADR-286). The R halves of
-  the alignments gallery come from that engine, the JBrowse halves from
-  `7ebde3121a`, which draws the same marks. The RNA-seq tutorial's junction
-  tables print in paint order, fewest reads first.
+- **Per-read arcs draw no breakend feet** (`2458675387`, ADR-286's
+  2026-12-02 amendment); the junctions band keeps them. Ten published figures
+  were reshot without them (`figures.lock`); the pick page is
+  https://claude.ai/artifact/8FAG4HcqhxGoZe4XHg6HJz.
+- **ggjbrowse main `a6f8c5d`** has the engine from `001ae7dde9`: junction feet
+  in paint order, no per-read feet. Its R and JBrowse halves of `long_reads_sv`
+  and `inversion` and the cancer SV chain figure come from that engine; the
+  other alignments halves are from `7ebde3121a`, which draws the same marks.
+  The downstream canary is green on `001ae7dde9`.
 - **The 53 reshot figures are published** (`figures.lock` on main; 48 moved,
   five compose parts were unchanged).
 
@@ -84,6 +87,14 @@ the reshot `cancer_sv/k562_fusion_inspector_reads` hold it.
 
 ## Next
 
+- **Five per-read-arc figures held** (`round10-perread-feet/figures/`): each
+  lost its feet but also carries another unpublished change.
+  `cancer_sv/k562_fusion_inspector_reads` and `k562_bcr_abl_split` gain an
+  "Exon < 1 px, widened" key row (`1e5b12f996`), whose grey swatch matches
+  "Deletion"'s; `sv_channels_long_reads` loses an insertion triangle;
+  `alignments/select_arc_display` a shorter soft-clip mark;
+  `cancer_sv/derivative_inserts` a darker mismatch tick. The video tour in
+  `videos/config.ts` turns Per-read arcs on and was not refilmed.
 - **Held figures, each with its reason** (`round7-widest/figures/`): six
   that carry an earlier unpublished change
   (`multi-sv-trio`, `alignments_soft_clipped`, `alignments/strand_split_depth`,
