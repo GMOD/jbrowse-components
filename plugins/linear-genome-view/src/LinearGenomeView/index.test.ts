@@ -3449,6 +3449,20 @@ describe('declarative launch: highlight, nav, unknown keys', () => {
     ])
   })
 
+  test('the empty-track note waits out the init tracks, and shows if none open', async () => {
+    const model = makeModel({
+      assembly: 'volvox',
+      loc: 'ctgA:1-1000',
+      tracks: ['unresolvable'],
+    })
+    expect(model.awaitingInitTracks).toBe(true)
+    await waitFor(() => {
+      expect(model.pendingLaunch).toBeUndefined()
+    })
+    expect(model.tracks).toEqual([])
+    expect(model.awaitingInitTracks).toBe(false)
+  })
+
   // parseLocString throws on an unknown refName, and that throw escaped the
   // async autorun as an unhandled rejection, dropping every later entry
   test('a bad init.highlight entry is reported and the rest still apply', async () => {

@@ -1025,6 +1025,15 @@ export function stateModelFactory(pluginManager: PluginManager) {
 
       /**
        * #getter
+       * a launch still has tracks to open, so the view's empty track list is
+       * not yet the user's to fill
+       */
+      get awaitingInitTracks() {
+        return !!self.pendingLaunch?.tracks?.length
+      },
+
+      /**
+       * #getter
        * Whether to show a loading indicator instead of the import form or view
        */
       get showLoading() {

@@ -22,10 +22,10 @@ const NoTracksActiveButton = observer(function NoTracksActiveButton({
   model: LinearGenomeViewModel
 }) {
   const { classes } = useStyles()
-  const { hideNoTracksActive } = model
+  const { hideNoTracksActive, awaitingInitTracks } = model
   return (
     <Paper className={classes.note}>
-      {!hideNoTracksActive ? (
+      {!hideNoTracksActive && !awaitingInitTracks ? (
         <>
           <Typography>No tracks active.</Typography>
           <Button
