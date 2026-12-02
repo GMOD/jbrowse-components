@@ -2246,6 +2246,76 @@ describe('a displayed region spelled by an alias', () => {
       [0, 1],
     ])
   })
+
+  // Two regions of one read each, the first spelled `refName`, the second ctgA
+  function connectorFeeds(
+    refName: string,
+    spans: { start: number; end: number }[],
+    data: (i: number, span: { start: number }) => Partial<WorkerPileupData>,
+  ) {
+    const display = createDisplay()
+    const regions = spans.map((span, i) => ({
+      ...chrA,
+      ...span,
+      refName: i === 0 ? refName : 'ctgA',
+    }))
+    display.view.setDisplayedRegions(regions)
+    for (const [i, region] of regions.entries()) {
+      display.setRpcData(
+        i,
+        one({ ...baseWorkerPileupData(1), ...data(i, region) }),
+        region,
+      )
+    }
+    display.setShowConnectors(true)
+    return display.themed.connectorFeedsByGroup.get('')!
+  }
+
+  test('a discordant connector from it to its canonical spelling dips as one within a chromosome', () => {
+    const dips = (refName: string) =>
+      [
+        ...connectorFeeds(
+          refName,
+          [
+            { start: 0, end: 1000 },
+            { start: 2000, end: 3000 },
+          ],
+          (i, span) => ({
+            ...namesToBlock(['pair']),
+            readKeys: [`pair-${i}`],
+            readPositions: new Uint32Array([
+              span.start + 300,
+              span.start + 400,
+            ]),
+            readFlags: new Uint16Array([i === 0 ? readOne : readTwo]),
+            readStrands: new Int8Array([i === 0 ? -1 : 1]),
+            readPairOrientations: new Uint8Array([PAIR_DIRECTION_NUM.RL]),
+          }),
+        ).values(),
+      ].flatMap(f => [...f.channels.bend])
+    expect(dips('chrA')).toHaveLength(1)
+    expect(dips('chrA')).toEqual(dips('ctgA'))
+  })
+
+  test("a read's end past it lands in the next region, spelled canonically", () => {
+    const feeds = connectorFeeds(
+      'chrA',
+      [
+        { start: 0, end: 1000 },
+        { start: 1000, end: 2000 },
+      ],
+      i => ({
+        ...namesToBlock(['del']),
+        readKeys: [`del-${i}`],
+        readPositions: new Uint32Array(i === 0 ? [900, 1100] : [1500, 1600]),
+        readFlags: new Uint16Array([i === 0 ? 0 : SAM_FLAG_SUPPLEMENTARY]),
+        readStrands: new Int8Array([1]),
+      }),
+    )
+    expect([...feeds].map(([region, f]) => [region, ...f.channels.x])).toEqual([
+      [1, 1100],
+    ])
+  })
 })
 
 test('a region arrival invalidates renderState, not just the size gate', () => {

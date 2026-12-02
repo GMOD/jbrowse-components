@@ -184,10 +184,11 @@ const none = () => undefined
 
 /**
  * Regions with each refName as the assembly names it (`canonical`), as a
- * junction's ends are named: a view can spell a displayed region by an alias.
+ * read's or junction's ends are named: a view can spell a displayed region by
+ * an alias.
  */
-export function canonicalRegions(
-  regions: readonly RegionInfo[],
+export function canonicalRegions<R extends { refName: string }>(
+  regions: readonly R[],
   canonical: (refName: string) => string,
 ) {
   return regions.map(r => ({ ...r, refName: canonical(r.refName) }))

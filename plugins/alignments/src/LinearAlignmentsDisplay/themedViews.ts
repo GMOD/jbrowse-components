@@ -2,7 +2,10 @@ import { getPaletteHost } from '@jbrowse/core/util'
 import { computed } from 'mobx'
 
 import { buildArcBandFeeds } from '../features/arcs/bandFeed.ts'
-import { buildJunctionsBandFeeds } from '../features/junctions/bandFeed.ts'
+import {
+  buildJunctionsBandFeeds,
+  canonicalRegions,
+} from '../features/junctions/bandFeed.ts'
 import { buildConnectorFeeds } from '../features/linkedReads/connectorFeed.ts'
 import { connectorStyler } from '../features/linkedReads/connectorStyle.ts'
 import {
@@ -70,6 +73,7 @@ export interface ThemedHost extends IStateTreeNode {
   junctionSections: JunctionViews['junctionSections']
   effectiveJunctionsPlacement: JunctionsPlacement
   view: { displayedRegions: ConnectorFeedArgs['displayedRegions'] }
+  canonicalViewRefName: (refName: string) => string
   connectorPairSections: readonly {
     groupKey: string
     pairs: ConnectorFeedArgs['pairs']
@@ -138,7 +142,10 @@ export function themedViews(self: ThemedHost) {
       )
     })
     const connectorFeedsByGroup = computed(() => {
-      const { displayedRegions } = self.view
+      const displayedRegions = canonicalRegions(
+        self.view.displayedRegions,
+        self.canonicalViewRefName,
+      )
       return new Map(
         self.connectorPairSections.map(sec => [
           sec.groupKey,
