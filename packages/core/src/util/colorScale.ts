@@ -104,7 +104,7 @@ export interface ColorScaleSlots {
 }
 
 /**
- * A channel's `legend` as written. `legend.values` and `legend.missingLabel`
+ * A channel's `legend` as written. `legend.values` and `legend.invalid`
  * join a color object only where its key reads them, so they stay on the mark
  * display's color (`markColorConfigSchema.ts`); protein3d declares its own.
  */

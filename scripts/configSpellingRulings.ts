@@ -33,12 +33,8 @@ export const RULINGS: Record<string, Ruling> = {
     why: "LD and Hi-C paint through MatrixRampMixin's ramp, which has no constant (ldColorConfigSchema.ts, hicColorConfigSchema.ts); a UTR takes a `value` alone (ADR-238); a bases layer declares a `field` alone",
   },
   'encoding.color.legend': {
-    shapes: [
-      'descending title',
-      'title',
-      'descending missingLabel title values',
-    ],
-    why: "a color object declares `descending` only where its key reads it (colorConfigSchema.ts), so Hi-C and MAF take `title` alone and wiggle builds its own key (wiggleColorConfigSchema.ts); `values` and `missingLabel` are the mark display's (ADR-178)",
+    shapes: ['descending title', 'title', 'descending invalid title values'],
+    why: "a color object declares `descending` only where its key reads it (colorConfigSchema.ts), so Hi-C and MAF take `title` alone and wiggle builds its own key (wiggleColorConfigSchema.ts); `values` and `invalid` are the mark display's (ADR-178)",
   },
   'encoding.color.scale': {
     shapes: [

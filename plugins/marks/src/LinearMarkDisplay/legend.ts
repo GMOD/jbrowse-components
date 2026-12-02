@@ -123,7 +123,7 @@ export function keySettingOf(
       names: [...(scale.names ?? [])],
       values: [...color.legend.values],
       descending: legend.descending,
-      missingLabel: color.legend.missingLabel,
+      invalidName: color.legend.invalid,
       unknown: scale.unknown,
       invalid: scale.invalid,
       ...(hiddenValues.length > 0 ? { hidden: hiddenValues } : {}),
@@ -135,7 +135,7 @@ export function keySettingOf(
     title: legend.title,
     names: [...scale.names],
     values: [...legend.values],
-    missingLabel: legend.missingLabel,
+    invalidName: legend.invalid,
     ...(swatchColor === undefined ? {} : { swatchColor }),
   }
 }
@@ -163,7 +163,7 @@ export interface MarkKeySetting {
   names?: readonly string[]
   values?: readonly string[]
   descending?: boolean
-  missingLabel?: string
+  invalidName?: string
   swatchColor?: string
   /** The color `unknown` paints the values the domain leaves out, one row named Other. */
   unknown?: string
@@ -443,10 +443,10 @@ function keyField(
 }
 
 // A key's rows as its channel lists them: only the values `legend.values` names, in
-// its order, where it names any, and the no-value row under `legend.missingLabel`.
+// its order, where it names any, and the no-value row under `legend.invalid`.
 function listedRows(
   entries: CategoricalEntry[],
-  { values = [], missingLabel }: MarkKeySetting,
+  { values = [], invalidName }: MarkKeySetting,
 ) {
   const rows =
     values.length === 0
@@ -458,9 +458,9 @@ function listedRows(
             ),
           ),
         ]
-  return missingLabel === undefined
+  return invalidName === undefined
     ? rows
-    : rows.map(e => (e.missing ? { ...e, label: missingLabel } : e))
+    : rows.map(e => (e.missing ? { ...e, label: invalidName } : e))
 }
 
 function listedKey(scale: CategoricalScale, key: MarkKeySetting) {
@@ -504,7 +504,7 @@ function shapeKey(
 // the rows for no value and not a number stay last either way.
 function thresholdRows(
   scale: Extract<ScaleTable, { kind: 'threshold' }>,
-  { names, descending, missingLabel }: MarkKeySetting,
+  { names, descending, invalidName }: MarkKeySetting,
 ) {
   const rows = thresholdKeyEntries(
     scale.domain,
@@ -518,7 +518,7 @@ function thresholdRows(
     descending
       ? [...rows.slice(0, intervals).reverse(), ...rows.slice(intervals)]
       : rows,
-    { missingLabel },
+    { invalidName },
   )
 }
 
@@ -673,7 +673,7 @@ export function markColorScales(
           ...rampGapScales(`${id}-gaps`, scale, scale.invalid).map(gaps => ({
             ...gaps,
             entries: listedRows(gaps.entries, {
-              missingLabel: key.missingLabel,
+              invalidName: key.invalidName,
             }),
           })),
         ]
@@ -741,7 +741,7 @@ export function shapeSection(sections: MarkLegendSection[], markIndex: number) {
 }
 
 // A value as a hover names it: as the key row does, the no-value row under
-// `legend.missingLabel` where written.
+// `legend.invalid` where written.
 function keyLabel(
   scale: { field: string; domain: string[] },
   key: MarkKeySetting,
@@ -750,9 +750,9 @@ function keyLabel(
     domain: scale.domain,
     names: key.names,
   })
-  const { missingLabel } = key
+  const { invalidName } = key
   return (value: string) =>
-    value === '' && missingLabel !== undefined ? missingLabel : label(value)
+    value === '' && invalidName !== undefined ? invalidName : label(value)
 }
 
 /**
@@ -799,7 +799,7 @@ export function valueRow(
         [],
         scale.invalid,
       ).slice(1),
-      { missingLabel: key.missingLabel },
+      { invalidName: key.invalidName },
     )
     return gaps.find(e => !!e.missing === missing)
   }

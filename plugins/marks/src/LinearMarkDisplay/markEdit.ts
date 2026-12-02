@@ -63,7 +63,13 @@ export interface ChannelEdit {
 const UNSET: ChannelEdit = { value: '', beyond: false }
 
 /** The members of a channel's `legend` that a control shows one at a time. */
-const KEY_MEMBERS = ['title', 'descending', 'missingLabel'] as const
+const KEY_MEMBERS = ['title', 'descending', 'invalidName'] as const
+
+// A member's slot in its part: `invalidName` is the key's `legend.invalid`,
+// apart from the scale's `invalid` color in the one list of controls.
+function slotOf(member: string) {
+  return member === 'invalidName' ? 'invalid' : member
+}
 
 /**
  * The single-valued members a control shows beside a channel's field: under
@@ -142,7 +148,7 @@ const PICKABLE_PART_MEMBERS = {
     'type',
     ...[...SCALE_MEMBERS, ...LIST_MEMBERS].filter(m => partOf(m) === 'scale'),
   ]),
-  legend: LEGEND_MEMBERS,
+  legend: new Set([...LEGEND_MEMBERS].map(slotOf)),
 }
 
 // The field a channel object paints through, '' where it names none.
@@ -226,7 +232,7 @@ function partOfChannel(
 }
 
 function memberOf(mark: DraftMark, channel: EditChannel, member: string) {
-  return partOfChannel(mark, channel, partOf(member))[member]
+  return partOfChannel(mark, channel, partOf(member))[slotOf(member)]
 }
 
 // The scale a channel's field reads through where the declaration names none.
@@ -352,7 +358,7 @@ export function withChannelScale(
     },
     legend: pick(
       partOfChannel(mark, channel, 'legend'),
-      scale === IDENTITY_SCALE ? ['title'] : ['title', 'missingLabel'],
+      scale === IDENTITY_SCALE ? ['title'] : ['title', 'invalid'],
     ),
   })
 }
@@ -367,7 +373,7 @@ function withMember(
   const part = partOf(member)
   return writeChannel(mark, channel, {
     ...channelObject(mark, channel),
-    [part]: { ...partOfChannel(mark, channel, part), [member]: held },
+    [part]: { ...partOfChannel(mark, channel, part), [slotOf(member)]: held },
   })
 }
 
@@ -388,7 +394,7 @@ export function withScaleMember(
         ? value === 'true'
         : member === 'scheme' ||
             member === 'title' ||
-            member === 'missingLabel' ||
+            member === 'invalidName' ||
             member === 'unknown' ||
             member === 'invalid'
           ? value

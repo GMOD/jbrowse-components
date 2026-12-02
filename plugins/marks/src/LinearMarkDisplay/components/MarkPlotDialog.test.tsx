@@ -303,7 +303,7 @@ describe('a scale beside its field', () => {
     })
     expect(screen.getByTestId('scale-color')).toHaveValue('identity')
     expect(screen.queryByTestId('range-color')).toBeNull()
-    expect(screen.queryByTestId('missingLabel-color')).toBeNull()
+    expect(screen.queryByTestId('invalidName-color')).toBeNull()
     fireEvent.change(screen.getByTestId('domain-color'), {
       target: { value: '#d73027' },
     })
@@ -330,7 +330,7 @@ describe('a scale beside its field', () => {
     )
     expect(options).toEqual(['identity'])
     expect(screen.getByTestId('domain-color')).toHaveValue('#d73027')
-    expect(screen.queryByTestId('missingLabel-color')).toBeNull()
+    expect(screen.queryByTestId('invalidName-color')).toBeNull()
     fireEvent.change(channel('color'), { target: { value: 'strand' } })
     fireEvent.click(apply())
     expect(written.mock.calls[0]![0].marks[0].encoding.color).toEqual({
@@ -348,17 +348,17 @@ describe('a scale beside its field', () => {
             color: {
               field: 'color',
               scale: { type: 'identity', domain: ['#d73027'] },
-              legend: { missingLabel: 'none' },
+              legend: { invalid: 'none' },
             },
           },
         },
       ],
     })
-    expect(screen.getByTestId('missingLabel-color')).toHaveValue('none')
-    fireEvent.change(screen.getByTestId('missingLabel-color'), {
+    expect(screen.getByTestId('invalidName-color')).toHaveValue('none')
+    fireEvent.change(screen.getByTestId('invalidName-color'), {
       target: { value: '' },
     })
-    expect(screen.queryByTestId('missingLabel-color')).toBeNull()
+    expect(screen.queryByTestId('invalidName-color')).toBeNull()
     fireEvent.click(apply())
     expect(written.mock.calls[0]![0].marks[0].encoding.color).toEqual({
       field: 'color',

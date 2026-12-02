@@ -969,6 +969,6 @@ test("a color's legend.values and scale.names edit the key without a fetch", () 
   const { color } = display.conf.marks[0]!.encoding
   setConf(color, ['scale', 'names'], ['First'])
   setConf(color, ['legend', 'values'], ['a'])
-  setConf(color, ['legend', 'missingLabel'], 'none')
+  setConf(color, ['legend', 'invalid'], 'none')
   expect(display.rpcProps()).toEqual(fetched)
 })

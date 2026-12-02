@@ -579,7 +579,7 @@ describe('an identity color naming no field', () => {
       withScaleMember(
         { encoding: { color: { field: 'strand' } } },
         'color',
-        'missingLabel',
+        'invalidName',
         'none',
       ),
       'color',
@@ -595,7 +595,7 @@ describe('an identity color naming no field', () => {
     })
     expect(
       withChannelScale(named, 'color', 'ordinal').encoding?.color,
-    ).toMatchObject({ legend: { title: 'Strand', missingLabel: 'none' } })
+    ).toMatchObject({ legend: { title: 'Strand', invalid: 'none' } })
   })
 })
 
@@ -653,7 +653,7 @@ test('a channel shaping its key stays in the form, and each key member round-tri
       color: {
         field: 'r2',
         scale: { type: 'threshold', domain: ['0.5'], range: ['blue', 'red'] },
-        legend: { descending: true, missingLabel: 'No LD data' },
+        legend: { descending: true, invalid: 'No LD data' },
       },
       shape: {
         field: 'ld_role',
@@ -671,12 +671,14 @@ test('a channel shaping its key stays in the form, and each key member round-tri
     withScaleMember(mark, 'color', 'descending', '').encoding?.color,
   ).not.toHaveProperty('legend.descending')
   expect(
-    withScaleMember(mark, 'color', 'missingLabel', 'unjoined').encoding?.color,
-  ).toMatchObject({ legend: { missingLabel: 'unjoined' } })
+    withScaleMember(mark, 'color', 'invalidName', 'unjoined').encoding?.color,
+  ).toMatchObject({ legend: { invalid: 'unjoined' } })
+  expect(scaleMember(mark, 'color', 'invalidName')).toBe('No LD data')
+  expect(scaleMember(mark, 'color', 'invalid')).toBe('')
   expect(
     withListMember(mark, 'shape', 'values', 'index, other').encoding?.shape,
   ).toMatchObject({ legend: { values: ['index', 'other'], title: '' } })
   expect(
     withChannelScale(mark, 'color', 'ordinal').encoding?.color,
-  ).toMatchObject({ legend: { missingLabel: 'No LD data' } })
+  ).toMatchObject({ legend: { invalid: 'No LD data' } })
 })

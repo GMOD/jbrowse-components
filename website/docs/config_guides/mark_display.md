@@ -358,8 +358,9 @@ title, and share a ramp only with both ends pinned.
 
 Three more `legend` members shape the key and paint nothing. `values` lists the
 values it names, in that order, and every value still takes its color.
-`descending` lists a threshold's intervals from the highest down. `missingLabel`
-names the grey row for features with nothing in the field.
+`descending` lists a threshold's intervals from the highest down. `invalid`
+names the row for features with nothing in the field, the ones `scale.invalid`
+colors.
 
 ## Shape scales
 

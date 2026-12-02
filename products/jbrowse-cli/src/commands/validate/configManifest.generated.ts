@@ -6507,7 +6507,7 @@ export const configManifest: ConfigManifest = {
                               "liftsNumbers": true
                             },
                             {
-                              "name": "missingLabel",
+                              "name": "invalid",
                               "type": "(string | undefined)"
                             }
                           ],
@@ -6585,7 +6585,7 @@ export const configManifest: ConfigManifest = {
                               "liftsNumbers": true
                             },
                             {
-                              "name": "missingLabel",
+                              "name": "invalid",
                               "type": "(string | undefined)"
                             }
                           ],
@@ -9491,7 +9491,7 @@ export const configManifest: ConfigManifest = {
                           "liftsNumbers": true
                         },
                         {
-                          "name": "missingLabel",
+                          "name": "invalid",
                           "type": "(string | undefined)"
                         }
                       ],
@@ -9569,7 +9569,7 @@ export const configManifest: ConfigManifest = {
                           "liftsNumbers": true
                         },
                         {
-                          "name": "missingLabel",
+                          "name": "invalid",
                           "type": "(string | undefined)"
                         }
                       ],
@@ -10243,7 +10243,7 @@ export const configManifest: ConfigManifest = {
                       "liftsNumbers": true
                     },
                     {
-                      "name": "missingLabel",
+                      "name": "invalid",
                       "type": "(string | undefined)"
                     }
                   ],
@@ -10575,7 +10575,7 @@ export const configManifest: ConfigManifest = {
                           "liftsNumbers": true
                         },
                         {
-                          "name": "missingLabel",
+                          "name": "invalid",
                           "type": "(string | undefined)"
                         }
                       ],
@@ -10653,7 +10653,7 @@ export const configManifest: ConfigManifest = {
                           "liftsNumbers": true
                         },
                         {
-                          "name": "missingLabel",
+                          "name": "invalid",
                           "type": "(string | undefined)"
                         }
                       ],
@@ -11319,7 +11319,7 @@ export const configManifest: ConfigManifest = {
                       "liftsNumbers": true
                     },
                     {
-                      "name": "missingLabel",
+                      "name": "invalid",
                       "type": "(string | undefined)"
                     }
                   ],
@@ -11658,7 +11658,7 @@ export const configManifest: ConfigManifest = {
                           "liftsNumbers": true
                         },
                         {
-                          "name": "missingLabel",
+                          "name": "invalid",
                           "type": "(string | undefined)"
                         }
                       ],
@@ -11736,7 +11736,7 @@ export const configManifest: ConfigManifest = {
                           "liftsNumbers": true
                         },
                         {
-                          "name": "missingLabel",
+                          "name": "invalid",
                           "type": "(string | undefined)"
                         }
                       ],
@@ -12408,7 +12408,7 @@ export const configManifest: ConfigManifest = {
                       "liftsNumbers": true
                     },
                     {
-                      "name": "missingLabel",
+                      "name": "invalid",
                       "type": "(string | undefined)"
                     }
                   ],

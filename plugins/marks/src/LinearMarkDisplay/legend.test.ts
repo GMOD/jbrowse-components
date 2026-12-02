@@ -138,7 +138,7 @@ test('a hovered value names its interval and its gap as the key does', () => {
   const [section] = buildMarkLegend(
     [region({ ...thresholdTable(), missing: true })],
     undefined,
-    () => ({ names: ['low', 'mid', 'high'], missingLabel: 'untested' }),
+    () => ({ names: ['low', 'mid', 'high'], invalidName: 'untested' }),
   )
   expect(valueRow(section!, 0.7)?.label).toBe('high')
   expect(valueRow(section!, Number.NaN, true)?.label).toBe('untested')
@@ -650,7 +650,7 @@ test('a key lists the values its legend.values name, highest first where it desc
       markColorScales(
         buildMarkLegend([region(r2)], undefined, () => ({
           descending: true,
-          missingLabel: 'No LD data',
+          invalidName: 'No LD data',
         })),
       ),
     ),
@@ -675,7 +675,7 @@ test('a key lists the values its legend.values name, highest first where it desc
     rowLabels(
       markColorScales(
         buildMarkLegend([roles], undefined, () => ({
-          missingLabel: 'unjoined',
+          invalidName: 'unjoined',
         })),
       ),
     ),
@@ -683,7 +683,7 @@ test('a key lists the values its legend.values name, highest first where it desc
 })
 
 test('a hover names the no-value row as the key does', () => {
-  const untested = () => ({ missingLabel: 'untested' })
+  const untested = () => ({ invalidName: 'untested' })
   const r2: ColorScaleTable = { ...thresholdTable(), missing: true }
   expect(
     categoryLabel(

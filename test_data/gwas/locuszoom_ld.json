@@ -101,7 +101,7 @@
                   "legend": {
                     "title": "r² to index SNP",
                     "descending": true,
-                    "missingLabel": "No LD data"
+                    "invalid": "No LD data"
                   }
                 },
                 "size": 8

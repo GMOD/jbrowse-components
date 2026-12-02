@@ -26,7 +26,7 @@ const MEMBER_LABELS: Partial<Record<ScaleMember, string>> = {
   domainMid: 'middle',
   domainQuantile: 'quantile',
   title: 'key title',
-  missingLabel: 'key name for no value',
+  invalidName: 'key name for no value',
   unknown: 'color for values not listed',
   invalid: 'color for no value',
 }
@@ -281,11 +281,11 @@ const MarkScaleRow = observer(function MarkScaleRow({
       ) : null}
       {(channel === 'color' || channel === 'shape') &&
       (scale !== IDENTITY_SCALE ||
-        scaleMember(mark, channel, 'missingLabel') !== '') ? (
+        scaleMember(mark, channel, 'invalidName') !== '') ? (
         <MemberField
           mark={mark}
           channel={channel}
-          member="missingLabel"
+          member="invalidName"
           onMember={onMember}
         />
       ) : null}

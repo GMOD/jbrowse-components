@@ -218,12 +218,12 @@ export const markColorSchema = ConfigurationSchema(
           description: 'values the key lists; empty lists every value met',
         },
         /**
-         * #slot legend.missingLabel
-         * The key's name for a feature with nothing in `field`; unset is
-         * "(no value)". Vega-Lite's legend has no such member, so it keeps
-         * its JBrowse name.
+         * #slot legend.invalid
+         * The key's name for a feature with nothing in `field`, the records
+         * `scale.invalid` colors: the scale gives them their color and the
+         * key their name. Unset is "(no value)".
          */
-        missingLabel: {
+        invalid: {
           type: 'maybeString',
           description: 'key row for a feature with no value',
         },

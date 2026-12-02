@@ -10556,7 +10556,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             ]
           }
         },
-        "missingLabel": {
+        "invalid": {
           "description": "key row for a feature with no value.",
           "if": {
             "type": "null"
@@ -10783,7 +10783,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             ]
           }
         },
-        "missingLabel": {
+        "invalid": {
           "description": "key row for a feature with no value.",
           "if": {
             "type": "null"

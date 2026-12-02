@@ -28,5 +28,5 @@ mark display has none, so this reserves the name and shape.
 
 **The call**: whether the mark display wants a join, and which source forms.
 Additive, after 5.0.0. The plugin's other ask, `legend.values` and
-`legend.missingLabel` beyond the mark display, was declined at
+`legend.invalid` (then `missingLabel`) beyond the mark display, was declined at
 `ColorLegendSlots` (`colorScale.ts`).

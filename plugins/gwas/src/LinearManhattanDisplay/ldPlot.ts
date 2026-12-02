@@ -24,7 +24,7 @@ export const LD_COLOR = {
   legend: {
     title: 'r² to index SNP',
     descending: true,
-    missingLabel: 'No LD data',
+    invalid: 'No LD data',
   },
 }
 

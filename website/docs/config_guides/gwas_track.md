@@ -124,7 +124,7 @@ right-clicking a point pins it as the index
             "legend": {
               "title": "r² to index SNP",
               "descending": true,
-              "missingLabel": "No LD data"
+              "invalid": "No LD data"
             }
           }
         }
