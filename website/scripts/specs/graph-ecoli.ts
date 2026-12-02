@@ -135,7 +135,7 @@ const PGGB_SAMPLE_ROWS_WINDOW = 'chr:1,004,651-1,004,740'
 
 const PGGB_STRAIN_GRAPH = graphTrack(PGGB_SEGMENTS_TRACK, {
   layoutMode: 'force',
-  color: { field: 'rank' },
+  encoding: { color: { field: 'rank' } },
   maxRegionBp: cutNear(PGGB_ROWS_LOCUS),
   paneHeight: 420,
   // bubble halos ran off the pane's edges
@@ -328,7 +328,7 @@ function ecoliHoverSession() {
           // The halos and exon bars hid the reference nodes' hues.
           graphTrack(ECOLI_SEGMENTS_TRACK, {
             layoutMode: 'force',
-            color: { field: 'position' },
+            encoding: { color: { field: 'position' } },
             layers: { bubbles: false, genes: false },
             size: { field: 'depth', value: 10 },
             paneHeight: 420,
@@ -414,10 +414,12 @@ function pggbLocusSession(
           graphTrack(PGGB_SEGMENTS_TRACK, {
             layoutMode,
             paneHeight,
-            color: {
-              field: 'position',
-              domainMin: region.start,
-              domainMax: region.end,
+            encoding: {
+              color: {
+                field: 'position',
+                domainMin: region.start,
+                domainMax: region.end,
+              },
             },
             maxRegionBp: cutNear(region),
             ...(bubbleSpread ? { bubbleSpread } : {}),
@@ -486,7 +488,7 @@ function graphContextPartSpecs(): ScreenshotSpec[] {
             graphTrack(ECOLI_SEGMENTS_TRACK, {
               layoutMode: 'force',
               paneHeight: 600,
-              color: { field: 'position' },
+              encoding: { color: { field: 'position' } },
               maxRegionBp: cutNear(PAA_REGION),
               subgraphContext,
               // draws the 21.8 kb island as an arc, not a ring
@@ -839,10 +841,12 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
             graphTrack(ECOLI_SEGMENTS_TRACK, {
               layoutMode: 'force',
               paneHeight: 600,
-              color: {
-                field: 'position',
-                domainMin: ECOLI_REGION.start,
-                domainMax: ECOLI_REGION.end,
+              encoding: {
+                color: {
+                  field: 'position',
+                  domainMin: ECOLI_REGION.start,
+                  domainMax: ECOLI_REGION.end,
+                },
               },
               maxRegionBp: cutNear(ECOLI_REGION),
             }),
@@ -1307,7 +1311,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
             graphTrack(ECOLI_SEGMENTS_TRACK, {
               layoutMode: 'force',
               paneHeight: 600,
-              color: { field: 'rank' },
+              encoding: { color: { field: 'rank' } },
               maxRegionBp: cutNear(PKS_REGION),
             }),
           ],

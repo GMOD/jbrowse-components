@@ -283,7 +283,7 @@ const nntHalosSpec: ScreenshotSpec = {
           },
           graphTrack('mouse_minigraph_segments', {
             layoutMode: 'force',
-            color: { field: 'position' },
+            encoding: { color: { field: 'position' } },
             paneHeight: 420,
             layers: { bubbles: true },
           }),

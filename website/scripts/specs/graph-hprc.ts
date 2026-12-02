@@ -275,7 +275,7 @@ function abca7View({
       },
       graphTrack('hprc_v2_1_walk_lanes', {
         layoutMode: 'walkrows',
-        color: 'uniform',
+        encoding: { color: { value: 'uniform' } },
         subgraphHaplotypes: [],
         repeatTrackId: 'hprc_abca7_trgt',
         repeatKey: ABCA7_REPEAT_KEY,
@@ -954,7 +954,7 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
             AMYLASE_LANES.tracks[0]!,
             graphTrack('hprc_v2_1_walk_lanes', {
               layoutMode: 'walkrows',
-              color: 'uniform',
+              encoding: { color: { value: 'uniform' } },
               subgraphHaplotypes: PORTAL_LOCI.amylase.lanes,
               // six bars and the key; 380 left a third of the pane blank
               paneHeight: 220,

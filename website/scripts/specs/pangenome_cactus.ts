@@ -121,7 +121,7 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
               // 600 leaves 330 px blank above the drawing; 320 pushes the
               // callout past the frame's bottom.
               paneHeight: 400,
-              color: { field: 'position' },
+              encoding: { color: { field: 'position' } },
               // On, bubbles draw a SNP halo on every backbone joint.
               layers: { bubbles: false },
               // Wider braids the drawing.
