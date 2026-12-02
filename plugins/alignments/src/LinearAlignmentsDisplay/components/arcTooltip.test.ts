@@ -403,12 +403,18 @@ describe('a mate link between two chromosomes', () => {
 // A pair within one reference prints a range, from the base its read holds to
 // the base its mate holds: a fetched mate's outermost, an unfetched one's PNEXT.
 describe('a mate link within one reference', () => {
-  // ctgA:1,001-1,100 forward, its mate at ctgA:3,001-3,100, fetched or not.
-  const reads = (mateReverse: boolean, fetched: boolean) => {
+  // ctgA:1,001-1,100, forward unless `readReverse`, its mate at
+  // ctgA:3,001-3,100, fetched or not.
+  const reads = (
+    mateReverse: boolean,
+    fetched: boolean,
+    readReverse = false,
+  ) => {
     const read = oneReadWithMate(3000)
     const readFlag =
       SAM_FLAG_PAIRED |
       SAM_FLAG_FIRST_IN_PAIR |
+      (readReverse ? SAM_FLAG_REVERSE : 0) |
       (mateReverse ? SAM_FLAG_MATE_REVERSE : 0)
     return fetched
       ? {
@@ -418,10 +424,15 @@ describe('a mate link within one reference', () => {
           readPositions: new Uint32Array([1000, 1100, 3000, 3100]),
           readFlags: new Uint16Array([
             readFlag,
-            SAM_FLAG_PAIRED | (mateReverse ? SAM_FLAG_REVERSE : 0),
+            SAM_FLAG_PAIRED |
+              (mateReverse ? SAM_FLAG_REVERSE : 0) |
+              (readReverse ? SAM_FLAG_MATE_REVERSE : 0),
           ]),
           readMapqs: new Uint8Array([60, 60]),
-          readStrands: new Int8Array([1, mateReverse ? -1 : 1]),
+          readStrands: new Int8Array([
+            readReverse ? -1 : 1,
+            mateReverse ? -1 : 1,
+          ]),
           readInsertSizes: new Float32Array([2100, -2100]),
           readPairOrientations: new Uint8Array([1, 1]),
           ...nextRefsToTable(['ctgA', 'ctgA']),
@@ -430,7 +441,7 @@ describe('a mate link within one reference', () => {
       : { ...read, readFlags: new Uint16Array([readFlag]) }
   }
 
-  function hovers(ctgA: WorkerPileupData) {
+  function arcHovers(ctgA: WorkerPileupData) {
     const { display } = createTestAlignmentsDisplay({
       config: { readConnections: { show: true } },
       view: { bpPerPx: 40, offsetPx: 0 },
@@ -438,15 +449,31 @@ describe('a mate link within one reference', () => {
     })
     return [...display.themed.sourceSections[0]!.arcFeeds.values()].flatMap(
       feed =>
-        feed.linkHits.map(hit => {
-          const arc =
-            hit.kind === 'arc'
-              ? formatArcTooltip(hit, 'ctgA', undefined)
-              : undefined
-          return arc && formatLocationRange('ctgA', arc.start, arc.end)
-        }),
+        feed.linkHits.flatMap(hit =>
+          hit.kind === 'arc' ? [formatArcTooltip(hit, 'ctgA', undefined)] : [],
+        ),
     )
   }
+
+  const hovers = (ctgA: WorkerPileupData) =>
+    arcHovers(ctgA).map(arc => formatLocationRange('ctgA', arc.start, arc.end))
+
+  // The Distance row, the inclusive length of the printed range: TLEN for FR.
+  test.each([
+    [false, false, 2001],
+    [false, true, 2100],
+    [true, false, 1902],
+    [true, true, 2001],
+  ])(
+    'a read reverse %s and its mate reverse %s are %d bp apart',
+    (readReverse, mateReverse, distance) => {
+      expect(
+        arcHovers(reads(mateReverse, true, readReverse)).map(
+          arc => arc.end - arc.start,
+        ),
+      ).toEqual([distance])
+    },
+  )
 
   test.each([
     [false, 'ctgA:1,001-3,001'],
