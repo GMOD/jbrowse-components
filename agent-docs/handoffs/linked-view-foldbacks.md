@@ -3,8 +3,9 @@ name: linked-view-foldbacks
 description:
   "SVs drawn straight from a BAM. Landed and pushed: evidence-first linked rows,
   split-read tints, per-read arc order and feet, the split arc floor, aggregate
-  arcs above coverage, and their 53 figures. Open: six ggjbrowse gallery halves
-  and its next engine, a parked pair arc."
+  arcs above coverage, their 53 figures, and the feet and paint order in the
+  tables ggjbrowse draws. Open: three webgpu goldens, ggjbrowse's fixture gaps
+  and interchromosomal ticks, a parked pair arc."
 ---
 
 # SVs in the alignments track
@@ -16,17 +17,20 @@ chr19:1,201,271-1,232,962). His aim: the default track, or the default plus one
 Read connections switch, draws an SV well with nothing hand-tuned, and "i need
 users to really intuitively understand our visuals".
 
-## State on 2026-11-29, end of day
+## State on 2026-12-01
 
-- **jbrowse-components main** carries everything under Landed. CI's Push
-  workflow and the downstream canary were green at `1d8bf387cd`; the
-  junction-count keepout (`Keepout` in `features/junctions/labelLayout.ts`) went
-  out after it.
-- **ggjbrowse main `e28f186`** has the engine from `1d8bf387cd`, its tests and
-  the R halves of its figures. It lacks that keepout.
+- **jbrowse-components main** carries everything under Landed. Since
+  2026-11-29 that includes the tables' side: `junctions` and `arcs` state each
+  breakend foot (`startFoot`, `endFoot`, `glyph.footPx`), `junctions` rows come
+  in the band's paint order, and a junction with a foot on no displayed region
+  is not `shown`. `alignmentsGeometry.parity.test.ts` reads all three off the
+  band's marks.
+- **ggjbrowse main `95e5675`** has the engine from `ce2c0af1ff` and draws the
+  feet. The R halves of the alignments gallery come from that engine, the
+  JBrowse halves from `7ebde3121a`, which draws the same marks. The RNA-seq
+  tutorial's junction tables print in paint order, fewest reads first.
 - **The 53 reshot figures are published** (`figures.lock` on main; 48 moved,
-  five compose parts were unchanged). The four shot after the tightest-first
-  fix were checked against their published copies first.
+  five compose parts were unchanged).
 
 ## Landed
 
@@ -69,6 +73,13 @@ the reshot `cancer_sv/k562_fusion_inspector_reads` hold it.
   meet, and a back-splice belongs beside the splices it relates to.
 - **A written solid color does not survive the linked view** (ADR-292,
   Rejected): Colin kept the pair colors taking over on 2026-11-08.
+- **In R, `a$junctions$shown <- …` brings back a junction the band left out**,
+  drawn to its region's edge. `shown` is the one column the geom obeys
+  (`reference/TABLES.md`), so an override is the caller's; a second column for
+  the foot rule was declined.
+- **An R export of a view zoomed inside several displayed regions drops a
+  junction whose foot is off screen**: the tables read several regions as the
+  displayed regions, as jb2export does several `--loc`.
 
 ## Next
 
@@ -80,21 +91,17 @@ the reshot `cancer_sv/k562_fusion_inspector_reads` hold it.
   before today, which today's changes did not move.
   `embed_linear_genome_view/final` was not shot: ada has no embedded UMD
   build.
-- **ggjbrowse**: the JBrowse halves of six gallery pairs are stale beside
-  their redrawn R halves (`genes_and_reads`, `two_regions`, `deletion`,
-  `compact_reads`, `base_zoom`, `inversion`); they need `pnpm build` in
-  `~/src/jbrowse-components-cifix` or ada, then ggjbrowse's gallery script
-  run for those names without its R-only flag. It also follows the
-  tightest-first fix: rebuild the engine, rerun its check-against-jbrowse
-  script, redraw the cancer SV chain figure. Its new tests have two gaps for lack of a
-  bundled file: no junction under 1% of depth, and no RR-type split read.
+- **ggjbrowse**: its tests have two gaps for lack of a bundled file, no
+  junction under 1% of depth and no RR-type split read. It draws an
+  interchromosomal tick as a line the height of the band where the band draws
+  a stem and a 6 px foot (`ARC_TICK_FOOT_PX`); `arcTicks` carries neither, and
+  no fixture in either repo holds a tick
+  (its `agent-docs/engine-owns-display-decisions.md`).
+- **The display keys and may chip a junction it cannot hang**:
+  `ideas/ready/a-junction-the-band-cannot-hang-still-keys-the-legend.md`.
 - **A counted arc for discordant pairs** is parked with its measurement and
   spike branch:
   `ideas/waiting-on-a-number/a-counted-arc-per-cluster-of-discordant-pairs.md`.
-- **A seam-crossing elbow in the tables API**: `alignmentConnectorCurves`
-  takes one `reversed` and says both ends lie in one region, so a host drawing
-  an `elbowAlongRow` across a seam has to map the corner through `endRegion`
-  itself; the function's doc does not say how.
 - **A change to a `.slang` file or a uniform layout needs the shader pixel
   check by hand** before landing: `node --experimental-transform-types
   scripts/gpu-pixels/run.ts --adapter=llvmpipe alignments`. No jest gate runs
@@ -117,10 +124,11 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
 
 ## Worth fixing
 
-- **Three browser-test goldens are stale**: `alignments-long-reads-sv-linked`,
-  `inversion-pbsim-linked` and `inversion-simple-bam-linked`, in every backend
-  directory, predate the linked view's derived colour and the fold order.
-  Goldens run on no CI; refresh them after reading each diff.
+- **The webgpu copies of three goldens are stale**:
+  `alignments-long-reads-sv-linked`, `inversion-pbsim-linked` and
+  `inversion-simple-bam-linked` predate the arc strip and the band chips
+  (canvas2d and webgl were retaken 2026-12-01). webgpu shoots in a headed
+  Firefox Nightly on the laptop's display, which needs Colin's OK.
 - **An interchromosomal join has no mark in the default track**; only the linked
   view connects the windows.
   `ideas/waiting-on-a-call/one-mark-per-interchromosomal-cluster.md` holds the
@@ -156,9 +164,11 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
 - From before: `~/src/jbrowse-components-band-names` (the `band-names` spike)
   and `~/src/jbrowse-components-sv-combined` (the `sv-combined` picture
   branch), both with commits main lacks.
-- `~/src/ggjbrowse-canary` (ggjbrowse branch `engine-check`, pushed as
-  ggjbrowse main `e28f186`) and `~/src/jbrowse-components-cifix`, the
-  installed engine it checked against, detached at `1d8bf387cd`.
+- `~/src/ggjbrowse-canary` (ggjbrowse branch `gallery-halves`, landed as
+  `95e5675`) and
+  `~/src/jbrowse-components-cifix` (branch `foldback-followups`, landed), the
+  built tree the gallery's JBrowse halves were drawn from. It holds a copy of
+  a jbrowse-web `build/` and every golden, about 1 GB.
 
 ## Captures
 
@@ -183,7 +193,10 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
   and push logs, `measure/` the depth-share and pair-cluster measurements with
   their scripts, `figures/` the reshoot, `ggjbrowse/` its before and after
   figures, and `arcs-page/`, `floor-page/`, `followups-page/` and `page/` the
-  four pick pages as published.
+  four pick pages as published. `round9-followups/` is 2026-12-01: the
+  gallery halves before and after with each pair stacked (`ggjbrowse/`), the
+  golden runs, the reviewer's diff, the gate and push logs, and the tutorial
+  figures before (`ggjbrowse/tut-before/`) and stacked (`ggjbrowse/tutcmp/`).
 - **The pick pages**, private to Colin, with his saved picks:
   row order https://claude.ai/artifact/9DHrJMrz9D9VtvsCWgx14i, follow-ups
   https://claude.ai/artifact/PixCrmYt7jQMtYnJHEqoXu, arc style, feet and the
