@@ -1,6 +1,7 @@
 import { getConf } from '@jbrowse/core/configuration'
 import { IDENTITY_SCALE } from '@jbrowse/core/util/colorScale'
 import { groupKeySpaceOf } from '@jbrowse/core/util/groupKeys'
+import { DEFAULT_MARK_COLOR } from '@jbrowse/core/util/markEncoding'
 import { FIT_ROWS } from '@jbrowse/core/util/resolveRowHeight'
 import {
   colorSettingOf,
@@ -329,6 +330,21 @@ export function markFacetViews(self: MarkChannelHost) {
             source.encoding.field === self.rowsField)
         )
       })
+    },
+    /**
+     * #getter
+     * The color a row with none of its own draws in, for the row arrangement
+     * drawer's swatch: the default mark color where some mark names no color
+     * under a display naming none, and none where the file's colors or a
+     * scale paint.
+     */
+    get uncoloredRowColor(): string | undefined {
+      const { marks, encoding } = self.configuration
+      return self.unsetColor === undefined &&
+        !saysColor(encoding.color) &&
+        marks.some(m => !saysColor(m.encoding.color))
+        ? DEFAULT_MARK_COLOR
+        : undefined
     },
     /**
      * #getter

@@ -585,6 +585,18 @@ describe('a click on an entry', () => {
     expect(display.scrollTop).toBe(0)
   })
 
+  it('writes nothing where the filter or the hides leave none of its rows, so no click empties the track', () => {
+    const filtered = makeDisplay({
+      rows: { color: 'group', filter: [{ field: 'group', noneOf: ['x'] }] },
+    })
+    filtered.focusLegendEntry('rows.color', 'x')
+    expect(filtered.rowFocus).toBeUndefined()
+    const hidden = makeDisplay({ rows: { color: 'group', hidden: ['a', 'c'] } })
+    hidden.focusLegendEntry('rows.color', 'x')
+    expect(hidden.rowFocus).toBeUndefined()
+    expect(hidden.shownRows.map(row => row.name)).toContain('b')
+  })
+
   it('reaches the rows the previous click hid', () => {
     const display = makeDisplay({ rows: { color: 'group' } })
     display.focusLegendEntry('rows.color', 'x')

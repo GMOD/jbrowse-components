@@ -1,6 +1,6 @@
 import { ConfigurationSchema } from '@jbrowse/core/configuration'
 import { rowsConfigSchema } from '@jbrowse/display-kit/rowsConfigSchema'
-import { types } from '@jbrowse/mobx-state-tree'
+import { detach, types } from '@jbrowse/mobx-state-tree'
 
 import { TreeSidebarMixin } from '../TreeSidebarMixin.ts'
 import { ROW_ARRANGEMENT_WIDGET_ID } from './constants.ts'
@@ -160,4 +160,32 @@ test('a pending hide never lands on a track it was not made on', () => {
   jest.runAllTimers()
   expect(session.second.rowHidden).toEqual([])
   jest.useRealTimers()
+})
+
+test('a pending hide lands when the drawer closes before the clicks pause', () => {
+  const root = types
+    .model({ display: Display, widgets: types.map(Widget) })
+    .volatile(() => ({ rpcManager: {}, configuration: {} }))
+    .actions(self => ({
+      close() {
+        detach(self.widgets.get('w')!)
+      },
+    }))
+    .create({
+      display: { id: 'd', type: 'DrawerTestDisplay', configuration: {} },
+      widgets: { w: { id: 'w', type: 'RowArrangementWidget', display: 'd' } },
+    })
+  root.widgets.get('w')!.toggleHidden('b')
+  root.close()
+  expect(root.display.rowHidden).toEqual(['b'])
+})
+
+test('a filter written elsewhere voids the pending hides, so none lands on top of it', () => {
+  const { display, widget } = setup()
+  widget.toggleHidden('a')
+  widget.toggleHidden('c')
+  display.setRowFilter([{ field: 'group', noneOf: ['y'] }])
+  widget.flushHidden()
+  expect(display.rowHidden).toEqual([])
+  expect(display.shownRows.map(row => row.name)).toEqual(['a', 'c'])
 })

@@ -202,6 +202,7 @@ function valueMenuItems(
         ? 'Every shown row has this value'
         : `The track's rows.filter keeps rows where ${configText}`,
       onClick: () => {
+        model.flushHidden()
         display.setRowFilter(
           toggledValue(display.rowFilter, field, value).map(predicateSnapshot),
         )

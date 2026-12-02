@@ -1,3 +1,5 @@
+import { DEFAULT_MARK_COLOR } from '@jbrowse/core/util/markEncoding'
+
 import { REGION, createLoadedDisplay, features } from './testEnv.ts'
 
 const FAMILY = features([
@@ -42,6 +44,11 @@ it("the row color paints the marks while some mark takes it, and only the label 
   expect(loaded(undefined, MOM_DAD).rowColorPaintsMarks).toBe(true)
   expect(loaded({ value: '#00ff00' }, MOM_DAD).rowColorPaintsMarks).toBe(false)
   expect(loaded('score', MOM_DAD).rowColorPaintsMarks).toBe(false)
+})
+
+it('a row with no color shows the default mark color where a mark names none, and nothing under a scale', () => {
+  expect(loaded(undefined).uncoloredRowColor).toBe(DEFAULT_MARK_COLOR)
+  expect(loaded('source').uncoloredRowColor).toBeUndefined()
 })
 
 it("a row color beats the mark's own range, which colors the rows with none", () => {

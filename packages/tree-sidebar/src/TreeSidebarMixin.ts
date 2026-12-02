@@ -14,6 +14,7 @@ import { ROW_COLOR_SCALE_ID, rowColorKeyValue } from './color/rowColorKey.ts'
 import { rowColorViews } from './color/rowColorViews.ts'
 import { baseRows, liveRows, present } from './rows/baseRows.ts'
 import { focusRows } from './rows/focusRows.ts'
+import { narrowRows } from './rows/narrowRows.ts'
 import { rowNoticeViews } from './rows/rowNoticeViews.ts'
 import {
   hierarchyViews,
@@ -650,8 +651,9 @@ export function TreeSidebarMixin<S extends Row = Row>() {
        * #action
        * `LegendHost`'s hook: a click on a row color key entry narrows the
        * rows to those it lists, writing `rows.kept` alone; `rows.filter` and
-       * `rows.hidden` still apply on top. Every other scale's entries name
-       * colors, not rows, and stay inert.
+       * `rows.hidden` still apply on top, and where they leave none of its
+       * rows it writes nothing, so no click empties the track. Every other
+       * scale's entries name colors, not rows, and stay inert.
        */
       focusLegendEntry(scaleId: string, value: string) {
         const key = self.rowColorKeyInputs
@@ -661,7 +663,14 @@ export function TreeSidebarMixin<S extends Row = Row>() {
                 .filter(row => rowColorKeyValue(row, key) === value)
                 .map(row => row.name)
             : []
-        if (names.length > 0) {
+        const leavesSome =
+          narrowRows(self.arrangedRows, {
+            kept: names,
+            hidden: self.rowHidden,
+            filter: self.rowFilter,
+            rowAlias: self.rowAlias,
+          }).length > 0
+        if (names.length > 0 && leavesSome) {
           focusRows(
             {
               setRowFocus: self.setRowFocus,

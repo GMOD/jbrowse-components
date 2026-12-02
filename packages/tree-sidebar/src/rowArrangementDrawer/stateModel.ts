@@ -21,11 +21,18 @@ interface HideDraft {
   base: string
 }
 
-// What pending hides were made against: the display, its `rows.hidden`, and
-// its count of the Show alls and resets that rewrite it, any of which voids them
+// What pending hides were made against: the display, everything narrowing
+// its rows, and its count of the Show alls and resets that rewrite them. A
+// move in any voids them, an undo from the menu included.
 function hiddenBase(display: RowArrangementDisplay | undefined) {
   return display
-    ? `${display.id} ${display.rowNarrowingResets} ${JSON.stringify(display.rowHidden)}`
+    ? JSON.stringify([
+        display.id,
+        display.rowNarrowingResets,
+        display.rowHidden,
+        display.rowFilter,
+        display.rowFocus,
+      ])
     : ''
 }
 
@@ -201,6 +208,11 @@ export function widgetModelOver<T extends IAnyComplexType>(displayType: T) {
         addDisposer(self, () => {
           window.removeEventListener('keydown', flushBeforeHistory, true)
         })
+      },
+      // Closing the drawer detaches the widget, after which its display no
+      // longer resolves, so the pending hides land while it still does
+      beforeDetach() {
+        self.flushHidden()
       },
       beforeDestroy() {
         self.flushHidden()
