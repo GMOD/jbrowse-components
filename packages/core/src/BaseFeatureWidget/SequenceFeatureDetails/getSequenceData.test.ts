@@ -1,3 +1,5 @@
+import { convertCodingSequenceToPeptides } from '../../util/convertCodingSequenceToPeptides.ts'
+import { getGeneticCode } from '../../util/geneticCodes.ts'
 import {
   filterSuccessiveElementsWithSameStartAndEndCoord,
   getSequenceData,
@@ -59,6 +61,32 @@ describe('getSequenceData for a polyprotein CDS', () => {
 describe('getSequenceData for a CDS with no child rows', () => {
   it('reads the whole CDS as one coding block', () => {
     expect(cdsBlocks([])).toEqual([[0, 60]])
+  })
+
+  it.each([
+    [1, 'GGATGAAATAA'],
+    [-1, 'TTATTTCATCC'],
+  ])('translates in the frame its phase states (strand %i)', (strand, seq) => {
+    const { cds, seq: stranded } = getSequenceData({
+      feature: {
+        uniqueId: 'segment',
+        refName: 'ctgA',
+        type: 'CDS',
+        start: 100,
+        end: 111,
+        strand,
+        phase: 2,
+      },
+      sequence: { seq },
+      revcomp: false,
+    })
+    expect(
+      convertCodingSequenceToPeptides({
+        cds,
+        sequence: stranded,
+        codonTable: getGeneticCode(1).codonTable,
+      }),
+    ).toBe('&MK*')
   })
 })
 

@@ -46,8 +46,16 @@ function processFeatureData(
   const wholeFeatureIsCoding =
     featureType === 'mature_protein_region_of_cds' ||
     (featureType === 'cds' && codingRows.length === 0)
+  const { phase } = feature
   const cds = wholeFeatureIsCoding
-    ? [{ start: 0, end: feature.end - feature.start, type: 'CDS' }]
+    ? [
+        {
+          start: 0,
+          end: feature.end - feature.start,
+          type: 'CDS',
+          phase: typeof phase === 'number' ? phase : undefined,
+        },
+      ]
     : filterSuccessiveElementsWithSameStartAndEndCoord(codingRows)
   const exons = filterSuccessiveElementsWithSameStartAndEndCoord(ofType('exon'))
   // annotated UTRs are deliberately not read: a UTR is just the exonic sequence
