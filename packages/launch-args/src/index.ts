@@ -57,6 +57,7 @@ export {
   type LaunchViewType,
   type LinearLaunchPlan,
   type ShowTrack,
+  configTrack,
   exportBooleanFlags,
   launchFlags,
   launchPlan,

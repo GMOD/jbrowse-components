@@ -2,6 +2,7 @@ import {
   FILE_FLAG,
   buildComparative,
   checkComparativeRows,
+  configTrack,
   hasComparativeArgs,
   isDataFile,
   launchViewType,
@@ -10,7 +11,6 @@ import {
   takesFile,
   viewSettings,
 } from '@jbrowse/launch-args'
-import { checkModifiers } from '@jbrowse/launch-args/displaySettings'
 
 import type { HostedComparative } from './hostedComparative.ts'
 import type { SpecTrack } from './url.ts'
@@ -162,19 +162,16 @@ function checkFlag(command: ParsedArgs['command'], [key, values]: Entry) {
   return flag
 }
 
-// the page applies the modifiers as it opens the track, so a bad one fails here
-function captureTrack(trackId: string, modifiers: string[]): SpecTrack {
-  try {
-    checkModifiers(modifiers)
-  } catch (e) {
+// the page opens a track the config holds, where a file track's modifier
+// would reach nothing
+function captureTrack(trackId: string, mods: string[]): SpecTrack {
+  const { show, ignored } = configTrack(trackId, mods)
+  if (ignored.length) {
     throw new Error(
-      `--track ${trackId}: ${e instanceof Error ? e.message : e}`,
-      {
-        cause: e,
-      },
+      `--track ${trackId}: ${ignored.join(' ')} ${ignored.length > 1 ? 'apply' : 'applies'} only to a track opened from a file`,
     )
   }
-  return modifiers.length ? { trackId, modifiers } : trackId
+  return show.modifiers.length ? show : trackId
 }
 
 function listArgs(tokens: string[]) {
@@ -306,9 +303,7 @@ export function parseArgs(argv: string[]): ParsedArgs {
     loc: string('loc'),
     tracks: named
       .filter(([key]) => key === 'track')
-      .map(([, [trackId = '', ...modifiers]]) =>
-        captureTrack(trackId, modifiers),
-      ),
+      .map(([, [trackId = '', ...mods]]) => captureTrack(trackId, mods)),
     view: viewSettings(named.find(([key]) => key === 'view')?.[1] ?? []),
     spec: string('spec'),
     session: string('session'),

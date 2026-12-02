@@ -105,15 +105,29 @@ export interface ShowTrack {
 }
 
 // the app applies modifiers once the track is open, so a bad one fails here
-function showTrack(trackId: string, modifiers: string[]): ShowTrack {
+function showTrack(
+  label: string,
+  trackId: string,
+  modifiers: string[],
+): ShowTrack {
   try {
     checkModifiers(modifiers)
   } catch (e) {
-    throw new Error(`${trackId}: ${e instanceof Error ? e.message : e}`, {
+    throw new Error(`${label}: ${e instanceof Error ? e.message : e}`, {
       cause: e,
     })
   }
   return { trackId, modifiers }
+}
+
+/**
+ * A `--track` naming a track the config holds: the track to show with its
+ * display modifiers, and the modifiers only a file's track takes, which reach
+ * nothing here.
+ */
+export function configTrack(trackId: string, mods: string[]) {
+  const { modifiers, ignored } = configTrackModifiers(mods)
+  return { show: showTrack(`--track ${trackId}`, trackId, modifiers), ignored }
 }
 
 export const launchFlags: ReadonlySet<string> = new Set([
@@ -303,14 +317,14 @@ function linearPlan(
       if (!first) {
         throw new Error('--track requires a trackId')
       }
-      const { modifiers, ignored } = configTrackModifiers(mods)
-      show.push(showTrack(first, modifiers))
-      unapplied.push(...ignored.map(mod => `--track ${first} ${mod}`))
+      const track = configTrack(first, mods)
+      show.push(track.show)
+      unapplied.push(...track.ignored.map(mod => `--track ${first} ${mod}`))
     } else if (opensTrack(key)) {
       const track = fileTrack(key, entry[1], assemblyName)
       track.trackId = uniqueId(used, track.trackId)
       tracks.push(track)
-      show.push(showTrack(track.trackId, mods))
+      show.push(showTrack(track.trackId, track.trackId, mods))
     } else {
       unapplied.push(...mods.map(extra => `--${key} ${extra}`))
     }

@@ -212,6 +212,21 @@ test('every modifier reaches the page, and a bad one fails at the command line',
   )
 })
 
+test("a file track's modifier on a config track is an error, not a no-op", () => {
+  expect(() =>
+    parseArgs([
+      '--genome',
+      'hg38',
+      '--track',
+      'ncbiRefSeqCurated',
+      'name:Genes',
+      'height:80',
+    ]),
+  ).toThrow(
+    '--track ncbiRefSeqCurated: name:Genes applies only to a track opened from a file',
+  )
+})
+
 test('--loc takes several regions, unquoted', () => {
   expect(
     parseArgs(['--loc', 'chr3:25,325,000-25,361,000', 'chr10:1-100']).loc,

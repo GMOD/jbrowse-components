@@ -116,6 +116,12 @@ test("a config track's name: and index: are reported, the rest applied", () => {
   ])
 })
 
+test("a config track's display modifiers are checked under its --track", () => {
+  expect(() => plan('--genome hg38 --track genes height:abc')).toThrow(
+    '--track genes: Invalid height value "abc"',
+  )
+})
+
 test('--loc takes every region after it', () => {
   const p = plan('--genome hg38 --loc chr1:1-100 chr2:5-9')
   expect(p.loc).toBe('chr1:1-100 chr2:5-9')
