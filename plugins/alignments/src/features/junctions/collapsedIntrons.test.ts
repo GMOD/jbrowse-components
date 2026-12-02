@@ -141,9 +141,7 @@ test('a junction split across two regions is still classified and tinted', () =>
       junctions([ADJACENT_A]),
     ]),
   )
-  expect(spliceMotifLabel(arcs[0]!.motif, arcs[0]!.strand)).toBe(
-    'GT-AG (canonical)',
-  )
+  expect(spliceMotifLabel(arcs[0]!.motif)).toBe('GT-AG (canonical)')
   // and an untagged junction takes the strand that motif implies
   expect(arcs[0]!.strand).toBe(1)
 })
@@ -152,7 +150,7 @@ test('a junction no region could read either end of stays unlabelled', () => {
   const arcs = computeJunctionArcs(
     collapsedOpts([junctions([ADJACENT_A]), junctions([ADJACENT_A])]),
   )
-  expect(spliceMotifLabel(arcs[0]!.motif, arcs[0]!.strand)).toBeUndefined()
+  expect(spliceMotifLabel(arcs[0]!.motif)).toBeUndefined()
 })
 
 test('a collapsed intron leaves its junction a narrow arc, not a zero-width spike', () => {

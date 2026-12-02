@@ -22,7 +22,7 @@ import {
   junctionName,
 } from '../../features/junctions/junctionClass.ts'
 import {
-  spliceMotifLabel,
+  junctionMotifLabel,
   strandSign,
   strandVotes,
 } from '../../features/junctions/motif.ts'
@@ -91,7 +91,7 @@ export interface JunctionTooltipPayload {
   endRefName?: string
   // 'GT-AG (canonical)' / 'GC-AG (canonical)' / 'AT-AC (canonical)' /
   // 'non-canonical', naming the motif's strand where the reads state the other
-  // (`spliceMotifLabel`); absent when neither end was ever read off the
+  // (`junctionMotifLabel`); absent when neither end was ever read off the
   // reference
   motif?: string
 }
@@ -492,7 +492,7 @@ export function formatJunctionTooltip(
             strand === 0 ? 'unknown' : strandSign(strand),
             strandVotes(junction.fwd, junction.rev),
           ),
-          motif: spliceMotifLabel(motif, strand),
+          motif: junctionMotifLabel(motif, strand),
         }
       : {}),
   }

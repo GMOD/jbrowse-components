@@ -33,23 +33,28 @@ export function isNonCanonicalSpliceMotif(code: number) {
 // since the strand is reported beside it, and saying outright that the pair is a
 // canonical one: 'GT-AG' alone left the reader to remember which three of the
 // sixteen dinucleotide pairs the non-canonical label is the complement of.
-// Where the reads' tags state the strand opposite the motif's, the label names
-// both, since the motif alone named on the reads' strand would be false.
 // Undefined when never looked up, so a tooltip can omit the line rather than
 // print "unknown".
-export function spliceMotifLabel(code: number, strand: number) {
-  const implied = spliceMotifStrand(code)
+export function spliceMotifLabel(code: number) {
   return code === SPLICE_MOTIF_NON_CANONICAL
     ? 'non-canonical'
     : code === SPLICE_MOTIF_UNKNOWN
       ? undefined
-      : strand !== 0 && strand !== implied
-        ? `${motifName(code)} on the ${strandSign(implied)} strand (canonical); reads tagged ${strandSign(strand)}`
-        : `${motifName(code)} (canonical)`
+      : `${motifName(code)} (canonical)`
 }
 
 function motifName(code: number) {
   return MOTIF_LABELS[Math.floor((code - 1) / 2)]
+}
+
+// The motif as a junction's hover and widget name it beside its strand: where
+// the reads' tags state the strand opposite the motif's, it names both, since
+// the motif alone named on the reads' strand would be false.
+export function junctionMotifLabel(code: number, strand: number) {
+  const implied = spliceMotifStrand(code)
+  return implied !== 0 && strand !== 0 && strand !== implied
+    ? `${motifName(code)} on the ${strandSign(implied)} strand (canonical); reads tagged ${strandSign(strand)}`
+    : spliceMotifLabel(code)
 }
 
 export function strandSign(strand: number) {

@@ -220,7 +220,7 @@ describe('splice motifs', () => {
   test('reads the donor and acceptor dinucleotides off the reference', () => {
     const [j] = merged(skips(rep(3, 1004, 1016, 0)), plus)
     expect(j!.motif).toBe(1)
-    expect(spliceMotifLabel(j!.motif, j!.strand)).toBe('GT-AG (canonical)')
+    expect(spliceMotifLabel(j!.motif)).toBe('GT-AG (canonical)')
     // untagged reads take the strand the motif implies
     expect(j!.strand).toBe(1)
   })
@@ -230,7 +230,7 @@ describe('splice motifs', () => {
     const minus = { sequence: 'ACCACTAAGTCCCTACCCTT', start: 1000 }
     const [j] = merged(skips(rep(3, 1004, 1016, 0)), minus)
     expect(j!.motif).toBe(2)
-    expect(spliceMotifLabel(j!.motif, j!.strand)).toBe('GT-AG (canonical)')
+    expect(spliceMotifLabel(j!.motif)).toBe('GT-AG (canonical)')
     expect(j!.strand).toBe(-1)
   })
 
@@ -244,7 +244,7 @@ describe('splice motifs', () => {
       start: 1000,
     })
     expect(j!.motif).toBe(SPLICE_MOTIF_NON_CANONICAL)
-    expect(spliceMotifLabel(j!.motif, j!.strand)).toBe('non-canonical')
+    expect(spliceMotifLabel(j!.motif)).toBe('non-canonical')
   })
 
   test('an end outside the fetched sequence leaves that half unknown', () => {
@@ -283,6 +283,6 @@ describe('splice motifs', () => {
     expect(merged(skips(rep(1, 1004, 1016, 0)))[0]!.motif).toBe(
       SPLICE_MOTIF_UNKNOWN,
     )
-    expect(spliceMotifLabel(SPLICE_MOTIF_UNKNOWN, 0)).toBeUndefined()
+    expect(spliceMotifLabel(SPLICE_MOTIF_UNKNOWN)).toBeUndefined()
   })
 })

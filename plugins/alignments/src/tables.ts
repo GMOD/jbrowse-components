@@ -86,7 +86,10 @@ import {
   junctionSource,
 } from './features/junctions/junctionClass.ts'
 import { passesJunctionFilter } from './features/junctions/junctions.ts'
-import { spliceMotifLabel } from './features/junctions/motif.ts'
+import {
+  spliceMotifLabel,
+  spliceMotifStrand,
+} from './features/junctions/motif.ts'
 import { effectiveBaseColors } from './features/mismatch/baseColors.ts'
 import { byOverlapKind } from './features/overlap/types.ts'
 import {
@@ -609,10 +612,10 @@ function interbase(d: WorkerPileupData, paint: MarkColors) {
  * `junction` fields name them, a split junction's `level` (the
  * `insertSizeAndOrientation` level its color paints, '' for any other), the
  * strand its reads' tags or its splice motif give a splice junction (0 where
- * neither says, and for any other), `fwd` and `rev` the reads tagged on
- * each strand that strand was voted from, and the motif where the reference
- * was read, naming its own strand where the reads' tags state the other
- * (`spliceMotifLabel`). Every junction, down to a single
+ * neither says, and for any other), `forward` and `reverse` the reads tagged
+ * on each strand that strand was voted from, the motif where the reference
+ * was read (`spliceMotifLabel`), and `motifStrand` the strand it implies,
+ * 1, -1 or 0. Every junction, down to a single
  * read, with `shown` false where the display's `junction` filter fields hide it; a
  * junction whose motif was never read counts as canonical, as the display
  * counts it. `arcHeight` is the apex as a fraction
@@ -657,9 +660,10 @@ export function junctionColumns(
     ),
     source: merged.map(j => junctionSource(j.kind)),
     strand: merged.map(j => j.strand),
-    fwd: merged.map(j => j.fwd),
-    rev: merged.map(j => j.rev),
-    motif: merged.map(j => spliceMotifLabel(j.motif, j.strand) ?? ''),
+    forward: merged.map(j => j.fwd),
+    reverse: merged.map(j => j.rev),
+    motif: merged.map(j => spliceMotifLabel(j.motif) ?? ''),
+    motifStrand: merged.map(j => spliceMotifStrand(j.motif)),
     color: merged.map(j => paint.junction(j)),
     shown: merged.map(
       j => passesJunctionFilter(j, thresholds.junctions) && hangs(j),
