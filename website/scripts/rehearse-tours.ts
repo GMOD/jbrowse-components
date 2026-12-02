@@ -47,6 +47,11 @@ const { values } = parseArgs({
 })
 const port = Number(values.port)
 const STEP_TIMEOUT = 60000
+// A hosted config's page analytics: third-party, and no tour's step waits on it.
+const ANALYTICS = new Set([
+  'www.google-analytics.com',
+  'www.googletagmanager.com',
+])
 const CARD = '[data-testid="tour-card"]'
 const RING = '[data-testid="tour-ring"]'
 
@@ -126,11 +131,12 @@ async function rehearse(name: string, json: string, outside: Set<string>) {
     { port, viewport: { ...frame, deviceScaleFactor: 1 } },
     async ({ page }) => {
       page.on('request', request => {
-        const { host, pathname } = new URL(request.url())
+        // `hostname`, since the local server's port is not part of who runs it
+        const { hostname, pathname } = new URL(request.url())
         const other = request.url().startsWith('http')
-          ? thirdPartyHost(host, pathname)
+          ? thirdPartyHost(hostname, pathname)
           : undefined
-        if (other) {
+        if (other && !ANALYTICS.has(other)) {
           outside.add(other)
         }
       })
