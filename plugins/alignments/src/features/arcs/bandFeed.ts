@@ -24,14 +24,10 @@ export interface ArcHit {
   shapeType: number
   /** |TLEN|, the breakpoint gap or the genomic radius: never the jittered y. */
   spanBp: number
-  /** A connection between two chromosomes, absent for one within one. */
-  join?: ArcJoin
-}
-
-/** The far foot's chromosome, and the base the read holds at each end. */
-export interface ArcJoin {
-  endRefName: string
+  /** The base the read holds at each end (`ComputedArc.bases`). */
   bases: readonly [number, number]
+  /** The far foot's chromosome, where it differs from the region's. */
+  endRefName?: string
 }
 
 /** An interchromosomal breakpoint whose partner the view does not show. */
@@ -255,7 +251,7 @@ export function buildArcBandFeeds({
     const color = colorOf(colorType, shapeType)
     const target = clipped
       ? l.clippedLinks
-      : hit.join === undefined
+      : hit.endRefName === undefined
         ? l.links
         : l.crossLinks
     target.push(x, x2, x2Region, yBp, support, color, hit)
@@ -313,6 +309,7 @@ export function buildArcBandFeeds({
           colorType: data.arcColorTypes[i]!,
           shapeType: data.arcShapeTypes[i]!,
           spanBp: data.arcSpanBp[i]!,
+          bases: [data.arcBase1[i]!, data.arcBase2[i]!],
         },
       )
     }
@@ -338,14 +335,8 @@ export function buildArcBandFeeds({
         colorType: arc.colorType,
         shapeType: arc.shapeType,
         spanBp: arc.spanBp,
-        ...(crossesChromosomes
-          ? {
-              join: {
-                endRefName: arc.p2.refName,
-                bases: arc.bases,
-              },
-            }
-          : {}),
+        bases: arc.bases,
+        ...(crossesChromosomes ? { endRefName: arc.p2.refName } : {}),
       },
     )
   }

@@ -37,7 +37,7 @@ import { getCoverageBin, getInterbaseBin } from './positionStats.ts'
 
 import type { PileupDataResult } from '../../RenderAlignmentDataRPC/types'
 import type { PartnerLocus } from '../../features/arcs/arcTypes.ts'
-import type { ArcHit, ArcJoin, TickHit } from '../../features/arcs/bandFeed.ts'
+import type { ArcHit, TickHit } from '../../features/arcs/bandFeed.ts'
 import type { MergedJunction } from '../../features/junctions/junctions.ts'
 import type { ConnectorHit } from '../../features/linkedReads/connectorFeed.ts'
 import type { ModificationHitResult } from '../../features/modification/hitTest.ts'
@@ -514,14 +514,20 @@ export function formatJunctionTooltip(
 export function formatArcTooltip(
   hit: Pick<
     ArcHit,
-    'x1' | 'x2' | 'support' | 'shapeType' | 'spanBp' | 'colorType'
+    | 'x1'
+    | 'x2'
+    | 'support'
+    | 'shapeType'
+    | 'spanBp'
+    | 'colorType'
+    | 'bases'
+    | 'endRefName'
   >,
   refName: string,
   category: string | undefined,
-  join?: ArcJoin,
 ): ArcTooltipPayload {
-  if (join !== undefined && join.endRefName !== refName) {
-    const { endRefName, bases } = join
+  const { endRefName, bases } = hit
+  if (endRefName !== undefined && endRefName !== refName) {
     return {
       type: 'arc',
       refName,
@@ -542,8 +548,8 @@ export function formatArcTooltip(
     return {
       type: 'arc',
       refName,
-      start: hit.x1,
-      end: hit.x1,
+      start: bases[0],
+      end: bases[0],
       support: hit.support,
       category,
       unplacedPartnerBp: hit.spanBp,

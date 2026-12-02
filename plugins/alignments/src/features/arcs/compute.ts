@@ -470,6 +470,7 @@ function resolveArcs(
     const foot = keepP1
       ? { refName: p1Ref, bp: p1Bp }
       : { refName: p2Ref, bp: p2Bp }
+    const footBase = keepP1 ? arc.p1Base : arc.p2Base
     const unplaced = shape.shapeType === ARC_SHAPE_FLAT_UNPLACED
     const p1 = unplaced ? foot : { refName: p1Ref, bp: p1Bp }
     const p2 = unplaced ? foot : { refName: p2Ref, bp: p2Bp }
@@ -483,7 +484,7 @@ function resolveArcs(
         p2,
         colorType,
         ...shape,
-        bases: [arc.p1Base, arc.p2Base],
+        bases: unplaced ? [footBase, footBase] : [arc.p1Base, arc.p2Base],
       },
       unplaced ? footRegionIndex : p1RegionIndex,
       unplaced ? footRegionIndex : p2RegionIndex,

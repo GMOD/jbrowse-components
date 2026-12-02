@@ -285,7 +285,6 @@ export function useAlignmentsBase(model: LinearAlignmentsDisplayModel) {
               hit,
               refName,
               model.arcCategoryLabel(arcSlotCategory(hit.colorType)),
-              hit.join,
             ),
       highlight,
       junction: arcSplitJunction(

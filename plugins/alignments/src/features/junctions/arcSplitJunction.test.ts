@@ -219,6 +219,7 @@ describe('arcSplitJunction', () => {
     colorType: ARC_COLOR_SPLIT_FORWARD,
     shapeType: ARC_SHAPE_ARC,
     spanBp: 300,
+    bases: [499, 200],
   }
 
   test('a split arc names its junction low foot first', () => {
@@ -238,10 +239,7 @@ describe('arcSplitJunction', () => {
 
   test('an arc to another chromosome names nothing', () => {
     expect(
-      arcSplitJunction(
-        { ...arc, join: { endRefName: 'chr2', feet: [-1, 1], split: true } },
-        'chr1',
-      ),
+      arcSplitJunction({ ...arc, endRefName: 'chr2' }, 'chr1'),
     ).toBeUndefined()
   })
 })

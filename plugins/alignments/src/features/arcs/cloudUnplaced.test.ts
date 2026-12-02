@@ -1,7 +1,8 @@
-import { namesToBlock } from '@jbrowse/alignments-core'
+import { formatBandLocation, namesToBlock } from '@jbrowse/alignments-core'
 import { SAM_FLAG_PAIRED, SAM_FLAG_SUPPLEMENTARY } from '@jbrowse/cigar-utils'
 import { LINK_LINE_MIN_PX } from '@jbrowse/render-core/shaders/linkMarkConsts'
 
+import { formatArcTooltip } from '../../LinearAlignmentsDisplay/components/tooltipUtils.ts'
 import {
   ARC_BAND_INSET_PX,
   ARC_LINK_MARKS,
@@ -421,6 +422,51 @@ describe('an unplaced connection resolves to a minimum-width mark on the anchor'
     )
     // and both squares on the one foot
     expect(feed.markers.x[0]).toBe(feed.markers.x[1])
+  })
+})
+
+// The one place the mark stands is its kept end, and the hover names the base
+// the read holds there: the reverse read's last, and the trailing piece's when
+// the leading one is the end the view cannot place.
+describe('an unplaced connection hovers at the base its read holds', () => {
+  function hovered(data: PileupDataResult) {
+    const r = region(0, 20_000, 0)
+    const hit = buildArcBandFeeds({
+      byRegion: arcsToRegionMap(runCloud(data, [r]), [r]),
+      crossRegion: [],
+      displayed: [r],
+      colors: makeTestPalette(),
+    }).get(0)!.linkHits[0]!
+    return hit.kind === 'arc'
+      ? formatBandLocation(
+          'chr1',
+          formatArcTooltip(hit, 'chr1', undefined).start,
+        )
+      : undefined
+  }
+
+  test('a reverse read whose mate is off screen prints its own last base', () => {
+    expect(
+      hovered({
+        ...loneMateAt(50_001_000, 50_000_000),
+        readStrands: new Int8Array([-1]),
+      }),
+    ).toBe('chr1:1,150')
+  })
+
+  test('a split junction whose leading segment is off screen prints the trailing piece’s base', () => {
+    expect(
+      hovered(
+        pairData({
+          readPositions: new Uint32Array([5_000_001, 5_000_201, 1000, 1500]),
+          readFlags: new Uint16Array([0, SAM_FLAG_SUPPLEMENTARY]),
+          readStrands: new Int8Array([1, 1]),
+          readInsertSizes: new Float32Array([0, 0]),
+          readPairOrientations: new Uint8Array([0, 0]),
+          ...namesToBlock(['readA', 'readA']),
+        }),
+      ),
+    ).toBe('chr1:1,001')
   })
 })
 

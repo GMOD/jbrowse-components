@@ -38,11 +38,15 @@ function hit(
     x2 = 2000,
     spanBp = 500,
     shapeType = ARC_SHAPE_ARC,
+    bases = [x1, x2] as const,
+    endRefName,
   }: {
     x1?: number
     x2?: number
     spanBp?: number
     shapeType?: number
+    bases?: readonly [number, number]
+    endRefName?: string
   } = {},
 ): ArcHit {
   return {
@@ -53,6 +57,8 @@ function hit(
     colorType: 0,
     shapeType,
     spanBp,
+    bases,
+    ...(endRefName === undefined ? {} : { endRefName }),
   }
 }
 
@@ -140,10 +146,9 @@ describe('formatArcTooltip', () => {
   // the one fact it was worth more than an arc's for.
   test('an interchromosomal arc reports two positions, in their own order', () => {
     const payload = formatArcTooltip(
-      hit(26, { x1: 23290313, x2: 130853964 }),
+      hit(26, { x1: 23290313, x2: 130853964, endRefName: 'chr9' }),
       'chr22',
       'Interchromosomal',
-      { endRefName: 'chr9', bases: [23290313, 130853964] },
     )
     expect(payload.endRefName).toBe('chr9')
     // NOT swapped to ascending: `start` belongs to chr22 and `end` to chr9, so
@@ -159,10 +164,9 @@ describe('formatArcTooltip', () => {
     // arc, most of which are on ONE chromosome — two windows either side of a
     // breakpoint. Those must keep reading as a range.
     const payload = formatArcTooltip(
-      hit(3, { x1: 2000, x2: 1000 }),
+      hit(3, { x1: 2000, x2: 1000, endRefName: 'chr1' }),
       'chr1',
       undefined,
-      { endRefName: 'chr1', bases: [1999, 1000] },
     )
     expect(payload.endRefName).toBeUndefined()
     expect([payload.start, payload.end]).toEqual([1000, 2000])
@@ -250,7 +254,7 @@ function tickEnds(hit: TickHit) {
 }
 
 function arcEnds(hit: ArcHit) {
-  const arc = formatArcTooltip(hit, 'ctgA', undefined, hit.join)
+  const arc = formatArcTooltip(hit, 'ctgA', undefined)
   return `${formatBandLocation('ctgA', arc.start)} ↔ ${formatBandLocation(arc.endRefName ?? 'ctgA', arc.end)}`
 }
 

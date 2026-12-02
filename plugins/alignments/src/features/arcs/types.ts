@@ -20,6 +20,10 @@ export interface ArcsUploadData {
   // folded into it, always >= 1. The three draw paths turn it into stroke width
   // through `arcStrokeScale` — none of them may re-derive that curve.
   arcSupport: Uint32Array
+  // The base the read holds at each end (`ComputedArc.bases`), which the hover
+  // prints.
+  arcBase1: Uint32Array
+  arcBase2: Uint32Array
   numArcs: number
   // The largest insert size among the flat (read-cloud) shapes, precomputed so
   // the `arcsYDomainBp` view reduces over regions rather than over every arc.
@@ -83,6 +87,8 @@ export function emptyArcsUploadData(): ArcsUploadData {
     arcYBp: new Uint32Array(0),
     arcSpanBp: new Uint32Array(0),
     arcSupport: new Uint32Array(0),
+    arcBase1: new Uint32Array(0),
+    arcBase2: new Uint32Array(0),
     numArcs: 0,
     maxFlatArcSpanBp: 0,
     arcLinePositions: new Uint32Array(0),

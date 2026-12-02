@@ -108,6 +108,8 @@ export function arcsToRegionResult(
   const arcYBp = new Uint32Array(regionArcs.length)
   const arcSpanBp = new Uint32Array(regionArcs.length)
   const arcSupport = new Uint32Array(regionArcs.length)
+  const arcBase1 = new Uint32Array(regionArcs.length)
+  const arcBase2 = new Uint32Array(regionArcs.length)
 
   // The reported span, not the jittered `yBp`: the cloud's Y axis autoscales to
   // and labels its top tick with this.
@@ -121,6 +123,8 @@ export function arcsToRegionResult(
     arcYBp[i] = arc.yBp
     arcSpanBp[i] = arc.spanBp
     arcSupport[i] = arc.support
+    arcBase1[i] = arc.bases[0]
+    arcBase2[i] = arc.bases[1]
     // Not `isFlatArcShape`: an unplaced bar is drawn at the anchor because its
     // span has no place on the axis.
     if (plotsOnInsertSizeAxis(arc.shapeType) && arc.spanBp > maxFlatArcSpanBp) {
@@ -152,6 +156,8 @@ export function arcsToRegionResult(
     arcYBp,
     arcSpanBp,
     arcSupport,
+    arcBase1,
+    arcBase2,
     numArcs: regionArcs.length,
     maxFlatArcSpanBp,
     arcLinePositions,

@@ -188,7 +188,8 @@ test('an interchromosomal cross-region arc draws from its first foot in its own 
     900, 10, 2,
   ])
   expect(crossLinkHits[0]).toMatchObject({
-    join: { endRefName: 'chr2', bases: [899, 10] },
+    endRefName: 'chr2',
+    bases: [899, 10],
     x1: 900,
     x2: 10,
   })
