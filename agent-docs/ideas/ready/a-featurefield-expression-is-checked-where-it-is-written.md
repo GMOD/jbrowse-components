@@ -1,6 +1,6 @@
 ---
 name: a-featurefield-expression-is-checked-where-it-is-written
-description: The feature display names a plot's bad `jexl:` expression in its notices (`plotJexlProblems`), but other displays, `jbrowse validate` and the config editor do not, so there a typo surfaces only when a worker compiles it. Lift the walk into the base display and check syntax in validate.
+description: The feature display names a plot's bad `jexl:` expression in its notices (`plotJexlProblems`), but other displays, `jbrowse validate` and the config editor do not, so a typo surfaces only when a worker compiles it. Lift the walk into the base display and into validate.
 ---
 
 # A featureField expression is checked where it is written
