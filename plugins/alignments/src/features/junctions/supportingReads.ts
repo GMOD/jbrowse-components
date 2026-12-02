@@ -150,6 +150,7 @@ function readsWithSegment(
   } = data
   const reads: number[] = []
   if (readSuppAlignments && readClipAtStart) {
+    const { join, cross } = matches
     let read = -1
     const note = (hit: boolean | undefined) => {
       if (hit && reads.at(-1) !== read) {
@@ -172,13 +173,12 @@ function readsWithSegment(
           sa,
           isHere,
           (start, end, split) => {
-            note(matches.join?.(start, end, split))
+            note(join?.(start, end, split))
           },
-          (bp, foot, partnerRefName, partnerBp, partnerFoot) => {
-            note(
-              matches.cross?.(bp, foot, partnerRefName, partnerBp, partnerFoot),
-            )
-          },
+          cross &&
+            ((bp, foot, partnerRefName, partnerBp, partnerFoot) => {
+              note(cross(bp, foot, partnerRefName, partnerBp, partnerFoot))
+            }),
         )
       }
     }

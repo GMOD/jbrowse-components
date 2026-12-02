@@ -324,7 +324,7 @@ export interface WorkerPileupData {
   junctionDonors: Uint8Array // encoded donor dinucleotide (features/junctions/motif.ts)
   junctionAcceptors: Uint8Array // encoded acceptor dinucleotide
   junctionSplitClass: Uint8Array // a JUNCTION_KINDS index (features/junctions/junctionClass.ts)
-  junctionDepths: Uint32Array // coverage depth at the feet in this region, 0 when neither is in it
+  junctionDepths: Uint32Array // a split junction's coverage depth at its feet in this region, 0 when neither is in it or no split read made it
   junctionPartnerIndices: Uint32Array // the junctions joining another reference, by index
   junctionPartnerRefNames: string[] // each one's partner refName, as the SA tag spells it
   junctionPartnerFeet: Int8Array // two per join, the way its start's and end's feet run (1 forward, -1 back)

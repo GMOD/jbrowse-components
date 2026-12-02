@@ -75,6 +75,8 @@ export const JUNCTION_WIDEST_OPACITY = 0.55
 
 /**
  * A junction's stroke in CSS px: a thinner one can be neither seen nor hovered.
+ * Not configurable as `readConnections.encoding.strokeWidth` is: no reader has
+ * asked, and the 1 px floor would stay under any written scale (ADR-295).
  */
 export function junctionStrokeWidth(count: number) {
   return Math.min(
