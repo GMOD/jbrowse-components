@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "The junctions band counts a split read joining two references as one junction, `junction.class: translocation`, filed in the lane of its piece on the lesser refName and drawn once loaded regions hold both breakends: feet from its pieces' strands, the inter-chromosomal color, a dome half as tall as its feet are apart. Amends ADR-286 and ADR-296"
+summary: "The junctions band counts a split read joining two references as one junction, filed in its lesser-refName piece's lane and drawn once loaded regions hold both breakends, with feet from its pieces' strands and the inter-chromosomal color. Amends ADR-286 and ADR-296"
 ---
 
 # ADR-297: The junctions band joins split reads between chromosomes
