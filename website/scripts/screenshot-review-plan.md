@@ -684,13 +684,13 @@ reports `instanceData.alignmentLengths` instead of `index 19`.
 
 ## Pangenome graph figures: the plugin publish loop
 
-The plugin lives in `~/src/jb2plugins/jbrowse-plugin-graphgenomeviewer`, and the
+The plugin lives in `~/src/jbrowse-plugin-graphgenomeviewer`, and the
 `test_data/graphgenomeview/*.json` configs name the plugin's unversioned npm url
 on unpkg, so **a plugin change reaches no figure until it is published**. The
 loop:
 
 ```bash
-cd ~/src/jb2plugins/jbrowse-plugin-graphgenomeviewer && pnpm version patch   # CI publishes the tag to npm
+cd ~/src/jbrowse-plugin-graphgenomeviewer && pnpm version patch   # CI publishes the tag to npm
 cd website && node scripts/generate-screenshots.ts --force --filter pangenome/
 ```
 
