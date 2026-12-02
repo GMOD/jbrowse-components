@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "\"Edit colors/arrangement...\" opens a drawer on the wiggle, variant, MAF and mark displays that writes `rows.*` live: one Color by select and one row table whose checkbox writes `rows.hidden` and whose header ▾ sorts and writes `rows.filter` with `noneOf`. The modal dialog, its draft and the bulk CSV editor are deleted; a swatch is a bar where the row color only marks the label. Amends ADR-160, 164, 207, 209, 219 and 251"
+summary: "\"Edit colors/arrangement...\" opens a drawer on the wiggle, variant, MAF and mark displays that writes `rows.*` live, with a row checkbox writing `rows.hidden` and a header ▾ writing `rows.filter`; the modal dialog and its draft are deleted. Amends ADR-160, 164, 207, 209, 219, 251"
 ---
 
 # ADR-298: The row arrangement dialog is a drawer that writes live

@@ -25,6 +25,9 @@ const preservedExports = [
   '@jbrowse/core/configuration/configurationSchema',
   // an app bar's menus are a MenuBar now; plugins may still import the button
   '@jbrowse/core/ui/DropDownMenu',
+  // its last in-repo importer, the row arrangement dialog, became a drawer;
+  // plugins have imported it since 4.x
+  '@jbrowse/core/ui/DraggableDialog',
   // Served to plugins since 4.x and reached in-repo only by relative path, so
   // the scan never sees either. mst-reflection left `exports` that way once,
   // and every plugin's import of it failed to resolve.
