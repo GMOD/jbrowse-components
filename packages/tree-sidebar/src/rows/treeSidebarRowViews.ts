@@ -56,14 +56,12 @@ import type {
 import type { RowAlias, RowParent } from './arrangeRows.ts'
 import type { RowBand, RowBanding } from './bandRows.ts'
 import type { RowNarrowing } from './narrowRows.ts'
-import type {
-  AnyConfigurationModel,
-  ConfigModelForFields,
-} from '@jbrowse/core/configuration'
+import type { ConfigModelForFields } from '@jbrowse/core/configuration'
 import type { CategoricalScale } from '@jbrowse/core/ui/colorScale'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 import type { SvgControlsStrip } from '@jbrowse/display-kit/renderDisplaySvg'
 import type { rowArrangementConfigSchema } from '@jbrowse/display-kit/rowArrangementConfigSchema'
+import type { rowsConfigSchema } from '@jbrowse/display-kit/rowsConfigSchema'
 import type { IModelType, ModelProperties } from '@jbrowse/mobx-state-tree'
 
 /**
@@ -74,6 +72,16 @@ import type { IModelType, ModelProperties } from '@jbrowse/mobx-state-tree'
 export type TreeSidebarConfigModel = ConfigModelForFields<{
   rows: typeof rowArrangementConfigSchema
 }>
+
+type RowsConfigModel = ConfigModelForFields<{
+  rows: typeof rowsConfigSchema
+}>
+
+function hiddenRowsOf(
+  rows: TreeSidebarConfigModel['rows'] | RowsConfigModel['rows'],
+) {
+  return 'hidden' in rows ? readConfObject(rows, 'hidden') : []
+}
 
 /**
  * What the row config views read: a display, or a plain host carrying a
@@ -140,13 +148,7 @@ export function treeSidebarRowsConfigViews(self: TreeSidebarRowsConfigHost) {
      * the display's `rows` declares none (MAF's).
      */
     get rowHidden(): readonly string[] {
-      const rows: AnyConfigurationModel = self.configuration.rows
-      const hidden: unknown = Reflect.has(rows, 'hidden')
-        ? readConfObject(rows, 'hidden')
-        : []
-      return Array.isArray(hidden)
-        ? hidden.filter(name => typeof name === 'string')
-        : []
+      return hiddenRowsOf(self.configuration.rows)
     },
     /**
      * #getter
