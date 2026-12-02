@@ -60,7 +60,7 @@ import type { KeyWindow } from '@jbrowse/display-kit/keyWindows'
 export interface AlignmentsColorHost {
   colorEncoding: AlignmentsColorEncoding
   colorField: string | undefined
-  colorLabels: readonly string[]
+  colorNames: readonly string[]
   colorKeyDescending: boolean | undefined
   bodyColorKind: ColorFieldKind
   baseLayer: BaseLayer | undefined
@@ -325,7 +325,7 @@ export function alignmentsColorViews(self: AlignmentsColorHost) {
      * every key row, hover and connection curve names a bucket by.
      */
     get declaredReadLabels(): DeclaredReadLabels {
-      return declaredReadLabels(self.colorEncoding, self.colorLabels)
+      return declaredReadLabels(self.colorEncoding, self.colorNames)
     },
 
     /**
@@ -406,7 +406,7 @@ export function alignmentsColorViews(self: AlignmentsColorHost) {
             bakedScale: this.bakedColorScale,
             linearFieldExtent: this.linearFieldExtent,
             baseQualityExtent: this.baseQualitySpan.extent,
-            names: self.colorLabels,
+            names: self.colorNames,
           })
         : []
     },

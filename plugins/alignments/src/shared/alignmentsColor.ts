@@ -494,13 +494,13 @@ export function declaredReadLabels(
     typeof encoding === 'object' && 'names' in encoding
       ? encoding.names
       : undefined
-  const labels = written.length > 0 ? written : (preset ?? written)
-  if (typeof encoding !== 'object' || labels.length === 0) {
+  const names = written.length > 0 ? written : (preset ?? written)
+  if (typeof encoding !== 'object' || names.length === 0) {
     return { categories: {}, values: new Map() }
   }
   const { order, categoryOf } = declaredLevels(encoding)
   const categories: Partial<Record<ReadColorCategory, string>> = {}
-  for (const [value, name] of keyNames(order, labels)) {
+  for (const [value, name] of keyNames(order, names)) {
     const category = categoryOf.get(value)
     if (category) {
       categories[category] ??= name
@@ -509,7 +509,7 @@ export function declaredReadLabels(
   return {
     categories,
     values: isBakedField(readColorFieldOf(encoding))
-      ? keyNames(bakedKeys(encoding), labels)
+      ? keyNames(bakedKeys(encoding), names)
       : new Map(),
   }
 }

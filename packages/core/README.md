@@ -457,7 +457,7 @@ function canonicalSpelling(
 
 ### categoricalField
 
-`labels` names the `domain`'s values in a key, one each in order, where a config
+`names` names the `domain`'s values in a key, one each in order, where a config
 spells them for a reader rather than as the data does. `held` deals each key the
 domain does not list a color when the key first appears (`categoricalScale`);
 the caller keeps it for as long as the colors should hold. `unknown` paints
@@ -473,7 +473,7 @@ function categoricalField(
   opts?: {
     domain?: readonly string[]
     range?: readonly string[]
-    labels?: readonly string[]
+    names?: readonly string[]
     held?: HeldSlots
     unknown?: string
     invalid?: string
@@ -673,8 +673,9 @@ as HiGlass does; `reds` and `blues` are ColorBrewer's, from white; `redblue` and
 `purpleorange` diverge through white, ColorBrewer's RdBu and PuOr; `redgreyblue`
 diverges through a grey middle, which stays visible on a white page where a
 white middle would not, as `identity` paints; `redyellowblue` is ColorBrewer's
-RdYlBu through a pale yellow middle, Vega's name and direction; `dnds` turns it
-round so low reads cool and high hot.
+RdYlBu through a pale yellow middle, Vega's name and direction, which the `dnds`
+field preset (`MEASURE_FIELD_PRESETS`) paints with `reverse: true` so low reads
+cool and high hot.
 
 ```ts
 import { COLOR_SCHEMES } from '@jbrowse/core/util/colorSchemes'
@@ -2030,17 +2031,17 @@ function keyedWritesAt(
 
 ### keyNames
 
-The display name of each of `keys`, from a color object's `labels`: one each in
-order, and the key itself where an entry is empty or missing. Every key that
-takes `labels` reads them through this, so a config means one thing by them
-everywhere.
+The display name of each of `keys`, from a color object's `scale.names`: one
+each in order, and the key itself where an entry is empty or missing. Every key
+that takes `scale.names` reads them through this, so a config means one thing by
+them everywhere.
 
 ```ts
 import { keyNames } from '@jbrowse/core/util/categoricalField'
 
 function keyNames(
   keys: readonly unknown[],
-  labels?: readonly string[],
+  names?: readonly string[],
 ): ReadonlyMap<string, string>
 ```
 
@@ -3651,7 +3652,7 @@ function thresholdCuts(domain: readonly (string | number)[]): number[]
 A threshold scale read the way every categorical channel reads its field: a
 value files under the label of the bin it falls in, a feature with no value
 under `''`, and text that is no number under NOT_A_NUMBER_LABEL. The bins are
-the whole domain, so a key lists each one. `labels` names the bins in a key, one
+the whole domain, so a key lists each one. `names` names the bins in a key, one
 each from the lowest, where a config spells them for a reader; a bin's key stays
 its interval. `descending` orders the domain from the highest bin, the no-value
 and not-a-number rows staying last. `invalid` paints the no-value key in place
@@ -3665,7 +3666,7 @@ function thresholdField(
   opts?: {
     domain?: readonly string[]
     range?: readonly string[]
-    labels?: readonly string[]
+    names?: readonly string[]
     descending?: boolean
     invalid?: string
   },

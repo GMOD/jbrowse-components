@@ -399,9 +399,6 @@ export const colorNamesSlot = {
   },
 } as const
 
-/** @deprecated `colorNamesSlot`; see `colorChannelSlots` */
-export const colorLabelsSlot = { labels: colorNamesSlot.names } as const
-
 /**
  * A threshold key's direction, the way a vertical stepped legend stands. A
  * color object declares it only where its display's key reads it.
@@ -982,7 +979,7 @@ export function categoricalColorField(
     ? categoricalField(encoding.field, {
         domain: encoding.domain?.map(String),
         range: encoding.range,
-        labels: encoding.names,
+        names: encoding.names,
         held,
         unknown: encoding.unknown,
         invalid: encoding.invalid,
@@ -1003,7 +1000,7 @@ export function colorFieldOf(
     ? thresholdField(encoding.field, {
         domain: encoding.domain?.map(String),
         range: encoding.range,
-        labels: encoding.names,
+        names: encoding.names,
         descending: encoding.descending,
         invalid: encoding.invalid,
       })

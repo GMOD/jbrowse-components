@@ -454,7 +454,7 @@ export function configSlotViews(
      * `colorSetting`, which every color tier keys on, so renaming a key entry
      * re-bakes no read.
      */
-    get colorLabels(): readonly string[] {
+    get colorNames(): readonly string[] {
       return getConf(self, ['encoding', 'color', 'scale', 'names'])
     },
     /**

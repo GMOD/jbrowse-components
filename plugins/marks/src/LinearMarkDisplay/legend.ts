@@ -406,7 +406,7 @@ function keyField(
 ) {
   const own = categoricalField(scale.field, {
     domain: scale.domain,
-    labels: key.names,
+    names: key.names,
     unknown: key.unknown,
   })
   return facet?.field === scale.field
@@ -519,7 +519,7 @@ function identityRows(
 ): CategoricalEntry[] {
   const { label } = categoricalField('', {
     domain: scale.domain,
-    labels: key.names,
+    names: key.names,
   })
   return scale.entries.length === 0
     ? []
@@ -720,7 +720,7 @@ function keyLabel(
 ) {
   const { label } = categoricalField(scale.field, {
     domain: scale.domain,
-    labels: key.names,
+    names: key.names,
   })
   const { missingLabel } = key
   return (value: string) =>

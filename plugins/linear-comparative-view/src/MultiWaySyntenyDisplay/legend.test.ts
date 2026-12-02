@@ -143,10 +143,10 @@ test('the gene color config carries unknown to the field it paints through', () 
   expect(field?.color('psbA')).toBe('#cccccc')
 })
 
-test("color's title and labels head and name the field's key", () => {
+test("color's title and names head and name the field's key", () => {
   const field = categoricalField('cluster', {
     domain: ['rbcL'],
-    labels: ['RuBisCO'],
+    names: ['RuBisCO'],
   })
   const [scale] = laneFieldKey(
     [

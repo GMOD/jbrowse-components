@@ -11,7 +11,8 @@
  * middle, which stays visible on a white page where a white middle would
  * not, as `identity` paints;
  * `redyellowblue` is ColorBrewer's RdYlBu through a pale yellow middle, Vega's
- * name and direction; `dnds` turns it round so low reads cool and high hot.
+ * name and direction, which the `dnds` field preset (`MEASURE_FIELD_PRESETS`)
+ * paints with `reverse: true` so low reads cool and high hot.
  */
 export const COLOR_SCHEMES = [
   'viridis',

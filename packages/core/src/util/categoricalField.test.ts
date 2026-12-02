@@ -112,13 +112,13 @@ test('labels name their keys in order, an empty or missing one keeping the own n
   expect(
     categoricalField('group', {
       domain: ['x', 'y'],
-      labels: ['', 'Why'],
+      names: ['', 'Why'],
     }).label('x'),
   ).toBe('x')
 })
 
-test("strand's labels pair with strand's own order while no domain is written", () => {
-  const strand = categoricalField('strand', { labels: ['Plus', 'Minus'] })
+test("strand's names pair with strand's own order while no domain is written", () => {
+  const strand = categoricalField('strand', { names: ['Plus', 'Minus'] })
   expect(strand.label('1')).toBe('Plus')
   expect(strand.label('-1')).toBe('Minus')
   expect(strand.label('0')).toBe('No strand')

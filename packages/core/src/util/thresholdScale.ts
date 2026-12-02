@@ -160,7 +160,7 @@ export function rampGapScales(
  * A threshold scale read the way every categorical channel reads its field: a
  * value files under the label of the bin it falls in, a feature with no value
  * under `''`, and text that is no number under {@link NOT_A_NUMBER_LABEL}.
- * The bins are the whole domain, so a key lists each one. `labels` names the
+ * The bins are the whole domain, so a key lists each one. `names` names the
  * bins in a key, one each from the lowest, where a config spells them for a
  * reader; a bin's key stays its interval. `descending` orders the domain from
  * the highest bin, the no-value and not-a-number rows staying last. `invalid`
@@ -171,13 +171,13 @@ export function thresholdField(
   {
     domain = [],
     range = [],
-    labels: names = [],
+    names = [],
     descending = false,
     invalid,
   }: {
     domain?: readonly string[]
     range?: readonly string[]
-    labels?: readonly string[]
+    names?: readonly string[]
     descending?: boolean
     invalid?: string
   } = {},

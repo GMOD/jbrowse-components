@@ -70,24 +70,24 @@ export interface CategoricalField {
 
 /**
  * #api
- * The display name of each of `keys`, from a color object's `labels`: one each
- * in order, and the key itself where an entry is empty or missing. Every key
- * that takes `labels` reads them through this, so a config means one thing by
- * them everywhere.
+ * The display name of each of `keys`, from a color object's `scale.names`: one
+ * each in order, and the key itself where an entry is empty or missing. Every
+ * key that takes `scale.names` reads them through this, so a config means one
+ * thing by them everywhere.
  */
 export function keyNames(
   keys: readonly unknown[],
-  labels: readonly string[] = [],
+  names: readonly string[] = [],
 ): ReadonlyMap<string, string> {
-  const names = new Map<string, string>()
+  const named = new Map<string, string>()
   keys.forEach((key, i) => {
-    const name = labels[i]
+    const name = names[i]
     const text = String(key)
-    if (name && !names.has(text)) {
-      names.set(text, name)
+    if (name && !named.has(text)) {
+      named.set(text, name)
     }
   })
-  return names
+  return named
 }
 
 // The keys a field with colors of its own pairs, colored ones first: each
@@ -114,7 +114,7 @@ function withOwnColors(
 
 /**
  * #api
- * `labels` names the `domain`'s values in a key, one each in order, where a
+ * `names` names the `domain`'s values in a key, one each in order, where a
  * config spells them for a reader rather than as the data does. `held` deals
  * each key the domain does not list a color when the key first appears
  * (`categoricalScale`); the caller keeps it for as long as the colors should
@@ -128,14 +128,14 @@ export function categoricalField(
   {
     domain = [],
     range = [],
-    labels = [],
+    names = [],
     held,
     unknown,
     invalid,
   }: {
     domain?: readonly string[]
     range?: readonly string[]
-    labels?: readonly string[]
+    names?: readonly string[]
     held?: HeldSlots
     unknown?: string
     invalid?: string
@@ -149,7 +149,7 @@ export function categoricalField(
   const [paired, colors] = vocabulary
     ? withOwnColors(order, range, ownOrder, vocabulary.scale.range ?? [])
     : [order, range]
-  const declared = keyNames(order, labels)
+  const declared = keyNames(order, names)
   const own = vocabulary && keyNames(ownOrder, vocabulary.scale.names)
   const named = (key: string) => declared.get(key) ?? own?.get(key)
   const label = (key: string) =>
