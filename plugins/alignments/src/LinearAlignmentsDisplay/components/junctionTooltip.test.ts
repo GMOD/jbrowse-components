@@ -4,6 +4,7 @@ import {
 } from '@jbrowse/alignments-core'
 
 import {
+  JUNCTION_KINDS,
   kindFootDirections,
   splitClassOf,
 } from '../../features/junctions/junctionClass.ts'
@@ -84,6 +85,27 @@ test('a split junction states its share of the depth at its feet', () => {
     }).depthShare,
   ).toBe('1%')
   expect(formatJunctionTooltip(junction('splice')).depthShare).toBeUndefined()
+})
+
+// No loaded region holds either foot of a split junction within one
+// reference, so its count is the reads whose pieces reach the window.
+test('a split junction counted with neither breakpoint loaded says so, and no other junction does', () => {
+  const noted = JUNCTION_KINDS.filter(
+    kind => formatJunctionTooltip(junction(kind)).countNote !== undefined,
+  )
+  expect(noted).toEqual([
+    'splitForward',
+    'splitBack',
+    'splitInvLL',
+    'splitInvRR',
+  ])
+  expect(formatJunctionTooltip(junction('splitInvLL')).countNote).toBe(
+    'Counted without either breakpoint loaded; zoom out to a breakpoint for every read',
+  )
+  expect(
+    formatJunctionTooltip({ ...junction('splitInvLL'), splitFraction: 0.5 })
+      .countNote,
+  ).toBeUndefined()
 })
 
 describe('a split read joining two chromosomes', () => {

@@ -1,7 +1,10 @@
 import { render } from '@testing-library/react'
 
 import AlignmentsTooltip from './AlignmentsTooltip.tsx'
-import { formatConnectorTooltip } from './tooltipUtils.ts'
+import {
+  formatConnectorTooltip,
+  formatJunctionTooltip,
+} from './tooltipUtils.ts'
 
 import type { ColorPalette } from '../../shaders/colors.ts'
 import type { TooltipPayload } from './tooltipUtils.ts'
@@ -74,6 +77,29 @@ test('a tick names its partner chromosomes, not mates', () => {
   expect(text).toContain('Partner chromosomes: chr7, chr9')
   expect(text).not.toContain('Mate')
   expect(text).not.toContain('Translocation')
+})
+
+test('a split junction counted with neither breakpoint loaded prints how', () => {
+  const { getByRole } = renderTip(
+    formatJunctionTooltip({
+      refName: 'chr1',
+      start: 1000,
+      endRefName: 'chr1',
+      end: 9000,
+      feet: [-1, -1],
+      count: 6,
+      fwd: 0,
+      rev: 0,
+      strand: 0,
+      motif: 0,
+      kind: 'splitInvLL',
+      split: 'splitInvLL',
+      splitFraction: undefined,
+    }),
+  )
+  expect(getByRole('tooltip', { hidden: true }).textContent).toContain(
+    'Counted without either breakpoint loaded; zoom out to a breakpoint for every read',
+  )
 })
 
 // Two clusters reaching one tick can land on one base, each a row.

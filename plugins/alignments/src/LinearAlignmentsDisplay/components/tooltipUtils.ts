@@ -20,6 +20,7 @@ import {
   breakendBase,
   junctionCountLabel,
   junctionName,
+  splitClassOf,
 } from '../../features/junctions/junctionClass.ts'
 import {
   junctionMotifLabel,
@@ -82,6 +83,9 @@ export interface JunctionTooltipPayload {
   score: number
   countLabel: string
   depthShare?: string
+  // How a split junction's count was taken where no loaded region holds a
+  // foot: from the reads whose pieces reach the window, which can be short
+  countNote?: string
   // a splice's alone, the one kind a transcript strand votes on
   strand?: string
   refName: string
@@ -452,6 +456,9 @@ export function formatModificationTooltip(
   return { type: 'modification', ...hit, refName, snpBase }
 }
 
+const COUNTED_WITHOUT_BREAKPOINT =
+  'Counted without either breakpoint loaded; zoom out to a breakpoint for every read'
+
 function withVotes(strand: string, votes: string | undefined) {
   return votes === undefined ? strand : `${strand} (${votes})`
 }
@@ -482,7 +489,9 @@ export function formatJunctionTooltip(
     score: count,
     countLabel: junctionCountLabel(kind),
     ...(splitFraction === undefined
-      ? {}
+      ? splitClassOf(kind) === undefined
+        ? {}
+        : { countNote: COUNTED_WITHOUT_BREAKPOINT }
       : { depthShare: `${Number((splitFraction * 100).toPrecision(2))}%` }),
     refName,
     ...(joinsReferences ? { endRefName } : {}),
