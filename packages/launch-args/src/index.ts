@@ -36,7 +36,10 @@ export { mergeSettings, viewSettings } from './slotPath.ts'
 export { parseBool } from './modifierValues.ts'
 export {
   resolveTrackId,
+  sequenceTrack,
+  sequenceTrackId,
   trackAliases,
+  trackCandidates,
   trackMatches,
   trackName,
   trackType,

@@ -415,3 +415,20 @@ test("name: and index: on a config's track are reported and draw the same", asyn
   )
   expect(renamed).toBe(await exportTrack(config))
 }, 60000)
+
+// as in jb2capture and Desktop, the app's default id for the sequence track
+// names it whatever trackId the config gives it
+test('--track ReferenceSequenceTrack opens a sequence track the config gives its own id', async () => {
+  const config = configWith(basic)
+  const exportSequence = (trackId: string) =>
+    renderRegion({
+      config,
+      loc: 'ctgA:1-200',
+      showTracks: [['track', [trackId]]],
+      noRasterize: true,
+      width: 800,
+    })
+  const svg = await exportSequence('volvox_refseq')
+  expect(await exportSequence('ReferenceSequenceTrack')).toBe(svg)
+  expect(await exportSequence('volvox-ReferenceSequenceTrack')).toBe(svg)
+}, 60000)

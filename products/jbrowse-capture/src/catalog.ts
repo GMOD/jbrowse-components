@@ -5,7 +5,9 @@ import {
   findAssembly,
   genomeConfigUrl,
   resolveTrackId,
+  sequenceTrack,
   trackAliases,
+  trackCandidates,
 } from '@jbrowse/launch-args'
 
 import { resolveHostedComparative } from './hostedComparative.ts'
@@ -43,15 +45,6 @@ interface SpecDeclarations {
 const assembliesOf = (catalog: Catalog) =>
   catalog.assemblies ?? (catalog.assembly ? [catalog.assembly] : [])
 
-const defaultSequenceId = (a: CatalogAssembly) =>
-  `${a.name}-ReferenceSequenceTrack`
-
-// under the id the app fills in when the config omits one
-const sequenceTrack = (a: CatalogAssembly) => ({
-  trackId: a.sequence?.trackId ?? defaultSequenceId(a),
-  type: 'ReferenceSequenceTrack',
-})
-
 /**
  * Every track a session can open by id: each assembly's sequence track, then
  * the config's tracks and the spec's own.
@@ -63,21 +56,6 @@ function openableTracks(catalog: Catalog, spec: SpecDeclarations = {}) {
     ),
     ...(catalog.tracks ?? []),
     ...(spec.sessionTracks ?? []),
-  ]
-}
-
-/**
- * What a `--track` token can name in a view of one assembly: that assembly's
- * sequence track, which also answers to the app's default id for one, and the
- * config's tracks. The URL carries the id this resolves to, so the default id
- * reaches the app as the id the config gave the track.
- */
-function viewTracks(catalog: Catalog, assemblyName: string | undefined) {
-  return [
-    ...assembliesOf(catalog)
-      .filter(a => a.name === assemblyName)
-      .map(a => ({ ...sequenceTrack(a), aliases: [defaultSequenceId(a)] })),
-    ...(catalog.tracks ?? []),
   ]
 }
 
@@ -154,8 +132,12 @@ export async function resolveAgainstConfig(
   const assemblyName = wanted
     ? resolveAssemblyName(catalog, wanted)
     : assembliesOf(catalog)[0]?.name
+  const candidates = trackCandidates(
+    catalog.tracks ?? [],
+    assembliesOf(catalog).find(a => a.name === assemblyName),
+  )
   const resolve = (id: string) =>
-    resolveTrackId(viewTracks(catalog, assemblyName), id, assemblyName ?? '')
+    resolveTrackId(candidates, id, assemblyName ?? '')
   return {
     ...options,
     // a session spec names its assembly, where the URL parameters may leave

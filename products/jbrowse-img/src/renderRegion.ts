@@ -14,6 +14,8 @@ import {
   configTrackModifiers,
   hasComparativeArgs,
   resolveTrackId,
+  sequenceTrackId,
+  trackCandidates,
   trackType,
 } from '@jbrowse/launch-args'
 import {
@@ -363,25 +365,11 @@ function wrongViewTypeError(opts: Opts, suppliedType: string) {
   )
 }
 
-function sequenceTrackId({ name, sequence }: Config['assembly']) {
-  return typeof sequence.trackId === 'string'
-    ? sequence.trackId
-    : `${name}-ReferenceSequenceTrack`
-}
-
-// The sequence track lives on the assembly, not in `tracks`
-function trackCandidates(data: Config): Track[] {
-  return [
-    ...data.tracks,
-    { ...data.assembly.sequence, trackId: sequenceTrackId(data.assembly) },
-  ]
-}
-
 function resolvedShowTracks(
   showTracks: Entry[] | undefined,
   data: Config,
 ): OpenTrack[] {
-  const candidates = trackCandidates(data)
+  const candidates = trackCandidates(data.tracks, data.assembly)
   return (showTracks ?? []).map(([, [trackInput, ...mods]]) => {
     if (!trackInput) {
       throw new Error(
@@ -674,7 +662,7 @@ function circularInit(ctx: ModeContext): CircularViewCommands {
   const open = named.length
     ? named
     : data.tracks.map(({ trackId }) => ({ trackId, opts: [] }))
-  const candidates = trackCandidates(data)
+  const candidates = trackCandidates(data.tracks, data.assembly)
   const drawable = circularDrawable(model, candidates, open)
   return {
     assembly: data.assembly.name,

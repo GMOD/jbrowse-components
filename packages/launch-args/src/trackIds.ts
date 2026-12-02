@@ -29,6 +29,46 @@ export function uniqueId(used: Set<string>, base: string) {
   return id
 }
 
+interface SequenceAssembly {
+  name: string
+  sequence?: Record<string, unknown>
+}
+
+const defaultSequenceId = (assembly: SequenceAssembly) =>
+  `${assembly.name}-ReferenceSequenceTrack`
+
+/** The id of an assembly's sequence track: its own, else the app's default. */
+export function sequenceTrackId(assembly: SequenceAssembly) {
+  const id = assembly.sequence?.trackId
+  return typeof id === 'string' ? id : defaultSequenceId(assembly)
+}
+
+/** An assembly's sequence track, as a track list holds one. */
+export function sequenceTrack(assembly: SequenceAssembly): Track {
+  return {
+    ...assembly.sequence,
+    trackId: sequenceTrackId(assembly),
+    type: 'ReferenceSequenceTrack',
+  }
+}
+
+/**
+ * What a `--track` token can name in a view of `assembly`: `tracks`, then the
+ * assembly's sequence track, which lives on the assembly rather than in a
+ * track list and answers to the app's default id for one too.
+ */
+export function trackCandidates(
+  tracks: Track[],
+  assembly: SequenceAssembly | undefined,
+) {
+  return assembly
+    ? [
+        ...tracks,
+        { ...sequenceTrack(assembly), aliases: [defaultSequenceId(assembly)] },
+      ]
+    : tracks
+}
+
 export function trackAliases(track: Track): unknown[] {
   return Array.isArray(track.aliases) ? track.aliases : []
 }

@@ -10,7 +10,11 @@ import { shareEndpoint } from '@jbrowse/core/util'
 import { linkConfigRefusal } from '@jbrowse/core/util/jbrowseProtocol'
 import { assemblyNamed } from '@jbrowse/launch-args/assemblyName'
 import { hostedComparative } from '@jbrowse/launch-args/hostedGenomes'
-import { resolveTrackId, uniqueId } from '@jbrowse/launch-args/trackIds'
+import {
+  resolveTrackId,
+  trackCandidates,
+  uniqueId,
+} from '@jbrowse/launch-args/trackIds'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { decodeSessionFromUrl } from '@jbrowse/product-core'
 
@@ -243,10 +247,13 @@ async function launchLinearPlan(
   const fileIds = new Map(
     plan.tracks.map(({ trackId }) => [trackId, uniqueId(used, trackId)]),
   )
+  const candidates = trackCandidates(
+    configTracks,
+    plan.assembly ?? config?.assemblies?.find(a => a.name === assembly),
+  )
   // a file's trackId is exact; a --track token gets jb2export's leniency
   const shownTracks = plan.show.map(({ trackId: token, modifiers }) => ({
-    trackId:
-      fileIds.get(token) ?? resolveTrackId(configTracks, token, assembly),
+    trackId: fileIds.get(token) ?? resolveTrackId(candidates, token, assembly),
     modifiers,
   }))
   const pluginManager = await createPluginManager(config)

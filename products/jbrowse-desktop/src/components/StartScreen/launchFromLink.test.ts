@@ -744,6 +744,61 @@ describe('a command-line plan', () => {
     expect(d.createPluginManager).not.toHaveBeenCalled()
   })
 
+  test('a --track naming the sequence track opens it, by its own id or the default one', async () => {
+    const d = {
+      ...deps(),
+      readConfigFile: jest.fn().mockResolvedValue({
+        ...config,
+        assemblies: [
+          { name: 'volvox', sequence: { trackId: 'volvox_refseq' } },
+        ],
+      }),
+    }
+    await launchFromPlan(
+      {
+        type: 'LinearGenomeView',
+        config: '/proj/config.json',
+        view: {},
+        tracks: [],
+        show: [
+          { trackId: 'ReferenceSequenceTrack', modifiers: [] },
+          { trackId: 'volvox_refseq', modifiers: ['height:40'] },
+        ],
+        unapplied: [],
+      },
+      d,
+    )
+    await launchFromPlan(
+      {
+        type: 'LinearGenomeView',
+        assembly: { name: 'ref.fa', sequence: {} },
+        assemblyName: 'ref.fa',
+        view: {},
+        tracks: [],
+        show: [{ trackId: 'ref.fa-ReferenceSequenceTrack', modifiers: [] }],
+        unapplied: [],
+      },
+      d,
+    )
+    const viewTracks = (tracks: { trackId: string; modifiers: string[] }[]) =>
+      expect.objectContaining({
+        views: [expect.objectContaining({ tracks })],
+      })
+    expect(mockLoadSessionSpec).toHaveBeenNthCalledWith(
+      1,
+      viewTracks([
+        { trackId: 'volvox_refseq', modifiers: [] },
+        { trackId: 'volvox_refseq', modifiers: ['height:40'] },
+      ]),
+      pluginManager,
+    )
+    expect(mockLoadSessionSpec).toHaveBeenNthCalledWith(
+      2,
+      viewTracks([{ trackId: 'ref.fa-ReferenceSequenceTrack', modifiers: [] }]),
+      pluginManager,
+    )
+  })
+
   test('reads a local config from disk, not over the network', async () => {
     const d = deps()
     await launchFromPlan(

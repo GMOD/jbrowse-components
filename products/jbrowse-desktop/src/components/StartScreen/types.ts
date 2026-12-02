@@ -24,7 +24,11 @@ export interface InternetAccount {
 }
 export interface JBrowseConfig {
   internetAccounts: InternetAccount[]
-  assemblies: { name: string; aliases?: string[] }[]
+  assemblies: {
+    name: string
+    aliases?: string[]
+    sequence?: Record<string, unknown>
+  }[]
   tracks: { trackId: string }[]
   connections?: { connectionId: string }[]
   aggregateTextSearchAdapters?: Record<string, unknown>[]
