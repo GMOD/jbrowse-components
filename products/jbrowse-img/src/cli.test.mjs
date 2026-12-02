@@ -42,3 +42,9 @@ test('two flags cannot both read stdin', () => {
   assert.equal(status, 1)
   assert.match(stderr, /--config and --spec cannot both read stdin/)
 })
+
+test('list refuses a flag rather than fetching a genome named after it', () => {
+  const { status, stderr } = run('list', '--genome', 'hg38')
+  assert.equal(status, 1)
+  assert.match(stderr, /takes no flags, so --genome applies to nothing/)
+})

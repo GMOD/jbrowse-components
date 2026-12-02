@@ -73,11 +73,19 @@ async function fetchHostedList() {
 /**
  * What `list [genome] [filter]` prints: the hosted genomes, or one genome's
  * tracks matching the filter, with `matched` 0 when none did, which exits 1.
+ * A flag or a third word throws, rather than naming a genome no host serves.
  */
-export async function hostedListing(
-  [genome, filter]: string[],
-  listing: ListingCommand,
-) {
+export async function hostedListing(words: string[], listing: ListingCommand) {
+  const usage = `"${listing.command} list [genome] [filter]"`
+  const flag = words.find(word => word.startsWith('-'))
+  const [genome, filter, ...extra] = words
+  if (flag) {
+    throw new Error(`${usage} takes no flags, so ${flag} applies to nothing`)
+  } else if (extra.length) {
+    throw new Error(
+      `${usage} takes two words at most, so "${extra.join(' ')}" applies to nothing`,
+    )
+  }
   return genome
     ? formatHostedTracks(
         genome,

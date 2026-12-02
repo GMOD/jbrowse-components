@@ -89,3 +89,17 @@ test('list fetches the hosted genomes, or one genome and its tracks', async () =
   ).resolves.toMatchObject({ matched: 0 })
   jest.restoreAllMocks()
 })
+
+test('list refuses a flag and a third word before fetching anything', async () => {
+  const fetch = jest.spyOn(globalThis, 'fetch')
+  await expect(hostedListing(['--genome', 'hg38'], jb2export)).rejects.toThrow(
+    '"jb2export list [genome] [filter]" takes no flags, so --genome applies to nothing',
+  )
+  await expect(
+    hostedListing(['hg38', 'genes', 'extra'], jb2export),
+  ).rejects.toThrow(
+    '"jb2export list [genome] [filter]" takes two words at most, so "extra" applies to nothing',
+  )
+  expect(fetch).not.toHaveBeenCalled()
+  jest.restoreAllMocks()
+})
