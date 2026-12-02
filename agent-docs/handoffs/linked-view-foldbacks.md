@@ -95,7 +95,7 @@ the reshot `cancer_sv/k562_fusion_inspector_reads` hold it.
   interchromosomal tick as a line the height of the band where the band draws
   a stem and a 6 px foot (`ARC_TICK_FOOT_PX`); `arcTicks` carries neither, and
   no fixture in either repo holds a tick
-  (its `agent-docs/engine-owns-display-decisions.md`).
+  ([its engine-owns-display-decisions doc](https://github.com/GMOD/ggjbrowse/blob/main/agent-docs/engine-owns-display-decisions.md)).
 - **The display keys and may chip a junction it cannot hang**:
   `ideas/ready/a-junction-the-band-cannot-hang-still-keys-the-legend.md`.
 - **A counted arc for discordant pairs** is parked with its measurement and
@@ -200,7 +200,9 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
   row order https://claude.ai/artifact/9DHrJMrz9D9VtvsCWgx14i, follow-ups
   https://claude.ai/artifact/PixCrmYt7jQMtYnJHEqoXu, arc style, feet and the
   pair arc https://claude.ai/artifact/EUWndhUzhA5SwTUDWFHqY8, the split arc
-  floor https://claude.ai/artifact/N1XVEMTixy4kNDrz7Uiu2K.
+  floor https://claude.ai/artifact/N1XVEMTixy4kNDrz7Uiu2K. The 2026-12-01
+  follow-ups' before and after: https://claude.ai/artifact/9ujaWFNwbyi3dsWvQqwDFk
+  (built from `round9-followups/page/`).
 - **Keep all of it out of `~/.cache` and out of the session scratchpad**: each
   was emptied mid-session by something unknown, once.
 - **ada ports 3917, 3961 and 3962 hold long-running servers**; a capture
