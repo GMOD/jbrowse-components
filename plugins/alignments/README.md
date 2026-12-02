@@ -226,7 +226,13 @@ function alignmentTables(
     start: number[]
     end: number[]
     count: number[]
-    class: ('deletion' | 'duplication' | 'inversion' | 'splice')[]
+    class: (
+      | 'deletion'
+      | 'duplication'
+      | 'inversion'
+      | 'splice'
+      | 'translocation'
+    )[]
     level: string[]
     source: ('gap' | 'split')[]
     strand: number[]
@@ -238,10 +244,11 @@ function alignmentTables(
     opacity: number[]
     band: JunctionBand[]
     refName: string[]
+    endRefName: string[]
     startRegion: number[]
     endRegion: number[]
-    startFoot: (0 | 1 | -1)[]
-    endFoot: (0 | 1 | -1)[]
+    startFoot: number[]
+    endFoot: number[]
   } & { section: string[] }
   arcs: {
     start: number[]
