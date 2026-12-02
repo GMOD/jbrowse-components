@@ -1048,7 +1048,9 @@ function checkChannels(
       ),
       slot.impliedField,
     )
-    for (const problem of colorProblems(color, slot.fieldPresets)) {
+    for (const problem of colorProblems(color, slot.fieldPresets, {
+      declaresName: !!slot.subSlots?.some(s => s.name === 'name'),
+    })) {
       warn(where, problem)
     }
     if (

@@ -950,6 +950,22 @@ describe('validateConfig', () => {
       )
     })
 
+    it('says a legend beside a constant is unread, naming name only where the color declares it', () => {
+      const track = {
+        type: 'FeatureTrack',
+        adapter: { type: 'Gff3TabixAdapter', uri: 'x.gff3.gz' },
+        ...display('LinearBasicDisplay', {
+          value: 'red',
+          legend: { title: 'Genes' },
+        }),
+      }
+      expect(
+        warningsOf(onTrack(track)).map(p => `${p.rule}: ${p.message}`),
+      ).toEqual([
+        'legend-beside-value: a constant value draws no key, so legend.title is unread; remove it',
+      ])
+    })
+
     it("checks a feature track's threshold color", () => {
       const track = {
         type: 'FeatureTrack',

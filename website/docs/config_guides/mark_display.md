@@ -997,7 +997,7 @@ each reported under its id:
 | `unknown-scale` | warning | A `scale.unknown` on a color painting through no ordinal scale, so nothing reads it. |
 | `invalid-scale` | warning | A `scale.invalid` on a color mapping no field, or under an identity scale, which no painter reads it under. |
 | `invalid-color` | warning | A `scale.invalid` spelling a `scale.range` color or the not-a-number grey, so the key cannot tell no value from a value. |
-| `legend-beside-value` | warning | A color's `legend` member beside a constant `value`, which draws no scale's key; `name` is the constant's key entry. |
+| `legend-beside-value` | warning | A color's `legend` member beside a constant `value` and no `field`, which draws no key; `name` is the constant's key entry. |
 | `name-beside-field` | warning | A color's `name` beside a `field`, whose scale's key names its values. |
 | `value-beside-field` | warning | A text channel writing both a constant `value` and a `field`, which the value leaves unread. |
 | `equal-and-oneof` | warning | A `filter` entry writing both `equal` and `oneOf`, which must both pass, so the pair is redundant or admits nothing. |

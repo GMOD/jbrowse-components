@@ -641,6 +641,7 @@ function underScale(problem: ScaleProblem): ScaleProblem {
 export function colorProblems(
   written: ColorSlots,
   presets: FieldPresets<string>,
+  { declaresName = false }: { declaresName?: boolean } = {},
 ): ScaleProblem[] {
   const color = withPreset(written, presets)
   const { domain = [], names = [] } = color.scale ?? {}
@@ -816,7 +817,7 @@ export function colorProblems(
     problems.push({
       rule: 'legend-beside-value',
       slot: 'legend',
-      message: `a constant value draws no scale's key, so ${legendMembers.join(' and ')} ${legendMembers.length === 1 ? 'is' : 'are'} unread; name gives the constant its key entry`,
+      message: `a constant value draws no key, so ${legendMembers.join(' and ')} ${legendMembers.length === 1 ? 'is unread; remove it' : 'are unread; remove them'}${declaresName ? ', or give the constant a key entry with name' : ''}`,
     })
   }
   if (written.name !== undefined && written.field) {

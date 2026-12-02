@@ -423,7 +423,8 @@ export function schemaPlotProblems(lifted: AnyConfigurationModel): string[] {
       ? [
           ...nodesWith(node, key, o => o.fieldPresets).flatMap(
             ([path, channel]) => {
-              const { options } = getConfigurationSchemaMetadata(channel)!
+              const { options, definition } =
+                getConfigurationSchemaMetadata(channel)!
               return noticeLines(
                 path,
                 colorProblems(
@@ -432,6 +433,7 @@ export function schemaPlotProblems(lifted: AnyConfigurationModel): string[] {
                     options.impliedField,
                   ),
                   options.fieldPresets!,
+                  { declaresName: Object.hasOwn(definition, 'name') },
                 ),
               )
             },

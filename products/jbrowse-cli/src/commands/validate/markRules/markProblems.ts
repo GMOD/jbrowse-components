@@ -104,7 +104,7 @@ export const MARK_RULES = {
   'invalid-scale': 'warning',
   /** A `scale.invalid` spelling a `scale.range` color or the not-a-number grey, so the key cannot tell no value from a value. */
   'invalid-color': 'warning',
-  /** A color's `legend` member beside a constant `value`, which draws no scale's key; `name` is the constant's key entry. */
+  /** A color's `legend` member beside a constant `value` and no `field`, which draws no key; `name` is the constant's key entry. */
   'legend-beside-value': 'warning',
   /** A color's `name` beside a `field`, whose scale's key names its values. */
   'name-beside-field': 'warning',
@@ -688,6 +688,7 @@ function colorChannelProblems(
   for (const { rule, slot, message } of colorProblems(
     color,
     FEATURE_FIELD_PRESETS,
+    { declaresName: true },
   )) {
     out.push(found(rule, `encoding.color.${slot}`, message))
   }

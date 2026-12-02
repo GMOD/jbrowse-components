@@ -146,8 +146,17 @@ test('a legend beside a constant value is unread, and a name beside a field', ()
   ])
   expect(
     colorProblems({ value: 'red', legend: { title: 'Sites' } }, {})[0]?.message,
+  ).toBe('a constant value draws no key, so legend.title is unread; remove it')
+  expect(
+    colorProblems(
+      { value: 'red', legend: { title: 'Sites' } },
+      {},
+      {
+        declaresName: true,
+      },
+    )[0]?.message,
   ).toBe(
-    "a constant value draws no scale's key, so legend.title is unread; name gives the constant its key entry",
+    'a constant value draws no key, so legend.title is unread; remove it, or give the constant a key entry with name',
   )
   expect(rules({ field: 'type', legend: { title: 'Type' } })).toEqual([])
   expect(
