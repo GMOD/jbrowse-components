@@ -57,3 +57,4 @@ Median new arcs a Mb: 3.75 on HG002 ONT, 2.25 on HiFi, 0 on 60x Illumina.
 | A default depth-relative floor | It hides a low-fraction somatic deletion. [ADR-296](adr-296-a-split-junction-draws-on-a-share-of-the-depth-at-its-feet.md) sets 1% for split junctions and none here |
 | A split class with an `inRead` flag | Six derivations would each check it, and one that missed it would mislabel the junction |
 | Dropping end ticks by pixel width | A gap deletion draws no feet by kind, and split feet would flicker with the zoom |
+| Excluding secondaries from splice counts, as gap deletions and split junctions do | IGV's sashimi counts them, and a STAR multimapper's secondary is a junction seen at another locus |
