@@ -651,7 +651,7 @@ export function formatArcLineTooltip(
     refName,
     locations: tickLocations(hit.partnerLoci),
     partnerRefNames: hit.partnerRefNames,
-    partnerLoci: hit.partnerLoci.map(locus => ({ ...locus, bp: locus.base })),
+    partnerLoci: hit.partnerLoci,
     support: hit.support,
     partnerOffView,
   }

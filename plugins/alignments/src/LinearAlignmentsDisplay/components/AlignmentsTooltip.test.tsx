@@ -110,7 +110,6 @@ test('a tick lists two landing sites at one base as two rows', () => {
   const error = jest.spyOn(console, 'error').mockImplementation(() => {})
   const locus = {
     refName: 'chr7',
-    bp: 5000,
     base: 5000,
     nearBase: 1000,
     split: false,

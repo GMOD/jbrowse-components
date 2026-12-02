@@ -227,7 +227,6 @@ function resolveArcs(
     dir: number,
     base: number,
     partnerRef: string,
-    partnerBp: number,
     partnerBase: number,
     cluster: number,
     clusterSupport: number,
@@ -239,7 +238,6 @@ function resolveArcs(
     const seen = byLineKey.get(key)
     const locus = {
       refName: partnerRef,
-      bp: partnerBp,
       support: clusterSupport,
       base: partnerBase,
       nearBase: base,
@@ -401,7 +399,6 @@ function resolveArcs(
           arc.p1Dir,
           arc.p1Base,
           p2Ref,
-          p2Bp,
           arc.p2Base,
           cluster,
           support,
@@ -413,7 +410,6 @@ function resolveArcs(
           arc.p2Dir,
           arc.p2Base,
           p1Ref,
-          p1Bp,
           arc.p1Base,
           cluster,
           support,
@@ -522,7 +518,7 @@ function resolveArcs(
       (a, b) =>
         b.support - a.support ||
         a.refName.localeCompare(b.refName) ||
-        a.bp - b.bp,
+        a.base - b.base,
     )
   }
 

@@ -323,7 +323,7 @@ const AlignmentsTooltip = observer(function AlignmentsTooltip({
                 {shownLoci.map((locus, i) => (
                   // eslint-disable-next-line @eslint-react/no-array-index-key -- two clusters can land on one base, and the list is rebuilt per hover, never reordered
                   <div key={i}>
-                    {formatBandLocation(locus.refName, locus.bp)} (
+                    {formatBandLocation(locus.refName, locus.base)} (
                     {readCount(locus.support)})
                   </div>
                 ))}

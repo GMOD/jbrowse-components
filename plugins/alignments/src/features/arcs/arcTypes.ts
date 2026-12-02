@@ -121,7 +121,6 @@ export interface CrossRegionArc extends ComputedArc {
 // a windowed cluster reached, and the cluster's size.
 export interface PartnerLocus {
   refName: string
-  bp: number
   support: number
   // The base that read holds there (`PendingArcEndpoints.p1Base`).
   base: number

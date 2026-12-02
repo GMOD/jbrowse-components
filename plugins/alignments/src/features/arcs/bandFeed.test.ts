@@ -154,7 +154,6 @@ test('ticks are stems in the interchromosomal color, a mark of their own, with t
         partnerLoci: [
           {
             refName: 'chr9',
-            bp: 5,
             support: 3,
             base: 5,
             nearBase: 699,

@@ -210,7 +210,6 @@ describe('computeArcsFromPileupData', () => {
         partnerLoci: [
           {
             refName: 'chr2',
-            bp: 5000,
             support: 3,
             base: 5000,
             nearBase: 1000,
@@ -226,7 +225,6 @@ describe('computeArcsFromPileupData', () => {
         partnerLoci: [
           {
             refName: 'chr1',
-            bp: 1000,
             support: 3,
             base: 1000,
             nearBase: 5000,
@@ -262,7 +260,9 @@ describe('computeArcsFromPileupData', () => {
 
     const donor = result.lines.find(l => l.x.refName === 'chr1')!
     expect(donor.support).toBe(3)
-    expect(donor.partnerLoci.map(({ bp, support }) => [bp, support])).toEqual([
+    expect(
+      donor.partnerLoci.map(({ base, support }) => [base, support]),
+    ).toEqual([
       [900_000, 2],
       [5000, 1],
     ])
@@ -361,7 +361,9 @@ describe('computeArcsFromPileupData', () => {
         { base: 1000, family: 'pairs' },
       ])
       expect(
-        hover.partnerLoci.map(({ refName, bp }) => `${refName}:${bp}`).sort(),
+        hover.partnerLoci
+          .map(({ refName, base }) => `${refName}:${base}`)
+          .sort(),
       ).toEqual(['chr2:5000', 'chr2:5000'])
     })
   })

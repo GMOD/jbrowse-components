@@ -4,6 +4,7 @@ import {
   namesToBlock,
 } from '@jbrowse/alignments-core'
 import {
+  getClip,
   SAM_FLAG_FIRST_IN_PAIR,
   SAM_FLAG_MATE_REVERSE,
   SAM_FLAG_PAIRED,
@@ -19,7 +20,12 @@ import {
   ARC_SHAPE_FLAT,
   ARC_SHAPE_FLAT_SPLIT,
 } from '../../features/arcs/shapes.ts'
-import { crossJoin } from '../../features/junctions/splitJunctions.ts'
+import { computeJunctions } from '../../features/junctions/compute.ts'
+import { mergeJunctions } from '../../features/junctions/junctions.ts'
+import {
+  computeSplitJunctions,
+  fetchedSplitSegments,
+} from '../../features/junctions/splitJunctions.ts'
 import { nextRefsToTable } from '../../shared/readNextRefs.ts'
 import { pileupDataFromSamRecords } from '../samRecord.fixture.ts'
 import {
@@ -198,7 +204,6 @@ describe('formatArcLineTooltip', () => {
     partnerLoci: [
       {
         refName: 'chr9',
-        bp: 130_780_368,
         support: 37,
         base: 130_780_368,
         nearBase: 23290412,
@@ -261,7 +266,7 @@ function tickEnds(hit: TickHit) {
   const tick = formatArcLineTooltip(hit, 'ctgA', true)
   const far = tick.partnerLoci[0]!
   const [near] = tick.locations
-  return `${formatBandLocation('ctgA', near!.base)} ↔ ${formatBandLocation(far.refName, far.bp)}`
+  return `${formatBandLocation('ctgA', near!.base)} ↔ ${formatBandLocation(far.refName, far.base)}`
 }
 
 function arcEnds(hit: ArcHit) {
@@ -270,52 +275,63 @@ function arcEnds(hit: ArcHit) {
 }
 
 // One split read leaving ctgA and entering ctgB, as each family's producer
-// places its ends: the junctions band through `crossJoin`, the per-read arc
-// and tick through the arc pass.
+// places its ends: the junctions band through `computeSplitJunctions` and
+// `mergeJunctions`, the per-read arc and tick through the arc pass.
 describe('a join between two chromosomes', () => {
-  const pieces = (s1: number, s2: number) =>
-    [
-      { start: 4000, end: 4200, strand: s1, clip: 0 },
-      { start: 6000, end: 6200, strand: s2, clip: 200 },
-    ].map(p => ({ ...p, alignedBases: 200 }))
+  function record(s1: number, s2: number) {
+    const trailing = s2 === 1 ? '200S200M' : '200M200S'
+    return {
+      name: 'splitRead',
+      flag: s1 === 1 ? 0 : SAM_FLAG_REVERSE,
+      strand: s1,
+      pos: 4001,
+      CIGAR: s1 === 1 ? '200M200S' : '200S200M',
+      SA: `ctgB,6001,${s2 === 1 ? '+' : '-'},${trailing},60,0;`,
+    }
+  }
 
   function splitRead(s1: number, s2: number) {
-    const leading = s1 === 1 ? '200M200S' : '200S200M'
-    const trailing = s2 === 1 ? '200S200M' : '200M200S'
-    return pileupDataFromSamRecords([
-      {
-        name: 'splitRead',
-        flag: s1 === 1 ? 0 : 16,
-        strand: s1,
-        pos: 4001,
-        CIGAR: leading,
-        SA: `ctgB,6001,${s2 === 1 ? '+' : '-'},${trailing},60,0;`,
-      },
-    ])
+    return pileupDataFromSamRecords([record(s1, s2)])
   }
 
   function aggregate(s1: number, s2: number) {
-    const [a, b] = pieces(s1, s2)
-    const { bp1, foot1, bp2, foot2 } = crossJoin(a!, b!)!
-    const { start, end } = formatJunctionTooltip(
-      {
-        refName: 'ctgA',
-        start: bp1,
-        endRefName: 'ctgB',
-        end: bp2,
-        feet: [foot1, foot2],
-        count: 1,
-        fwd: 0,
-        rev: 0,
-        strand: 0,
-        motif: 0,
-        kind: 'splitInterchrom',
-        split: undefined,
-        splitFraction: undefined,
-      },
-      [],
+    const { name, flag, strand, CIGAR, SA } = record(s1, s2)
+    const records = {
+      features: [
+        {
+          id: 0,
+          start: 4000,
+          end: 4200,
+          flags: flag,
+          mapq: 60,
+          insertSize: 0,
+          pairOrientation: 0,
+          strand,
+        },
+      ],
+      suppAlignments: [SA],
+      clipAtStart: [getClip(CIGAR, strand)],
+      alignedBases: [200],
+      readNames: namesToBlock([name]),
+    }
+    const splitJunctions = computeSplitJunctions({
+      refName: 'ctgA',
+      ...records,
+      fetched: fetchedSplitSegments([records]),
+    })
+    const merged = mergeJunctions(
+      [
+        {
+          refName: 'ctgA',
+          data: computeJunctions([], undefined, splitJunctions),
+        },
+      ],
+      { minReads: 0 },
     )
-    return `${formatBandLocation('ctgA', start)} ↔ ${formatBandLocation('ctgB', end)}`
+    return [...merged.values()].map(junction => {
+      const { start, end, endRefName } = formatJunctionTooltip(junction, [])
+      return `${formatBandLocation('ctgA', start)} ↔ ${formatBandLocation(endRefName ?? 'ctgA', end)}`
+    })
   }
 
   test.each([
@@ -326,7 +342,7 @@ describe('a join between two chromosomes', () => {
   ])(
     'the aggregate arc, the per-read arc and its tick print one base at each end, strands %i %i',
     (s1, s2, location) => {
-      expect(aggregate(s1, s2)).toBe(location)
+      expect(aggregate(s1, s2)).toEqual([location])
       expect(perReadHovers({ ctgA: splitRead(s1, s2) })).toEqual([location])
       expect(
         perReadHovers({ ctgA: splitRead(s1, s2), withCtgB: false }),
