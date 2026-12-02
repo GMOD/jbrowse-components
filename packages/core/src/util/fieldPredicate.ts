@@ -138,11 +138,9 @@ function membersTest(
 function valueTest(p: FieldPredicate): (raw: unknown) => boolean {
   const listed = equalsOf(p)
   const inBounds = boundsOf(p, n => n)
-  const tests = listed.map(membersTest)
+  const [first, second] = listed.map(membersTest)
   const members =
-    tests.length < 2
-      ? tests[0]
-      : (raw: unknown) => tests.every(admits => admits(raw))
+    second === undefined ? first : (raw: unknown) => first!(raw) && second(raw)
   const { valid } = p
   if (!inBounds && members && valid === undefined) {
     // a missing value reads as NaN, which no number member holds
@@ -178,8 +176,11 @@ function numberTest(p: FieldPredicate, values: ArrayLike<number>): Test {
           .map(round),
       ),
   )
+  const [first, second] = sets
   const members =
-    sets.length === 0 ? undefined : (v: number) => sets.every(s => s.has(v))
+    second === undefined
+      ? first
+      : new Set([...first!].filter(v => second.has(v)))
   const { valid } = p
   return index => {
     const v = values[index]!
@@ -191,7 +192,7 @@ function numberTest(p: FieldPredicate, values: ArrayLike<number>): Test {
     if (missing) {
       return valid === false && !inBounds && !members
     }
-    return (!inBounds || inBounds(v)) && (!members || members(v))
+    return (!inBounds || inBounds(v)) && (!members || members.has(v))
   }
 }
 
