@@ -86,6 +86,26 @@
           "uri": "https://jbrowse.org/ucsc/dm6/dm6.chromAlias.txt"
         }
       }
+    },
+    {
+      "name": "ce11",
+      "displayName": "C. elegans (ce11)",
+      "aliases": ["WBcel235"],
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "ce11-refseq",
+        "adapter": {
+          "type": "TwoBitAdapter",
+          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.2bit",
+          "chromSizes": "https://jbrowse.org/ucsc/ce11/ce11.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "adapter": {
+          "type": "RefNameAliasAdapter",
+          "uri": "https://jbrowse.org/ucsc/ce11/ce11.chromAlias.txt"
+        }
+      }
     }
   ],
   "tracks": [
@@ -560,6 +580,94 @@
         {
           "type": "LinearVariantDisplay",
           "displayId": "fly_pangenome_vcf-LinearVariantDisplay",
+          "rows": {
+            "field": "haplotype"
+          },
+          "records": {
+            "labels": {
+              "name": {
+                "show": false
+              },
+              "description": "jexl:feature.INFO.ALEN + ' bp'"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "ce11_ncbiRefSeq_ucsc",
+      "name": "NCBI RefSeq genes (ce11)",
+      "assemblyNames": ["ce11"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "https://jbrowse.org/ucsc/ce11/ncbiRefSeq.gff.gz",
+        "csi": true
+      }
+    },
+    {
+      "type": "GraphTrack",
+      "trackId": "celegans_minigraph_segments",
+      "name": "C. elegans pangenome (rGFA segments)",
+      "assemblyNames": ["ce11"],
+      "adapter": {
+        "type": "GfaTabixAdapter",
+        "uri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph",
+        "format": 2,
+        "assemblyNameToPanSN": {
+          "ce11": "ce11"
+        },
+        "coarse": {
+          "uri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.fold10000",
+          "format": 2,
+          "aboveBpPerPx": 1000
+        }
+      },
+      "displays": [
+        {
+          "type": "LinearGraphDisplay",
+          "displayId": "celegans_minigraph_segments-LinearGraphDisplay"
+        },
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "celegans_minigraph_segments-LinearBasicDisplay"
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "celegans_minigraph_bubbles",
+      "name": "C. elegans pangenome bubbles",
+      "assemblyNames": ["ce11"],
+      "adapter": {
+        "type": "MinigraphBubbleAdapter",
+        "uri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.bubbles.bed.gz",
+        "csi": true,
+        "assemblyNameToPanSN": {
+          "ce11": "ce11"
+        }
+      },
+      "displayDefaults": {
+        "encoding": {
+          "color": {
+            "value": "rgb(130,130,130)"
+          }
+        }
+      }
+    },
+    {
+      "type": "VariantTrack",
+      "trackId": "celegans_pangenome_vcf",
+      "name": "C. elegans pangenome callset",
+      "assemblyNames": ["ce11"],
+      "adapter": {
+        "type": "VcfTabixAdapter",
+        "uri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearVariantDisplay",
+          "displayId": "celegans_pangenome_vcf-LinearVariantDisplay",
           "rows": {
             "field": "haplotype"
           },

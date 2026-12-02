@@ -29,6 +29,14 @@ const fly: Species = {
   vcfHeight: 560,
 }
 
+const worm: Species = {
+  assembly: 'ce11',
+  genes: 'ce11_ncbiRefSeq_ucsc',
+  vcf: 'celegans_pangenome_vcf',
+  graph: 'celegans_minigraph_segments',
+  vcfHeight: 640,
+}
+
 interface Locus {
   name: string
   species: Species
@@ -152,6 +160,9 @@ const SD1_RECORD = 'chr1:39,013,200'
 const QSW5_RECORD = 'chr5:5,380,100'
 const PUP1_RECORD = 'chr12:15,866,630'
 const CYP28D1_RECORD = 'chr2L:5,211,800'
+const PEEL1_RECORD = 'chrI:2,348,000'
+const SUP35_RECORD = 'chrIII:11,120,000'
+const GLC1_RECORD = 'chrV:16,207,000'
 
 export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   // The 383 bp record is the sd1-d allele, from inside exon 1 into exon 2's
@@ -268,6 +279,63 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
         -60,
         -50,
       ),
+    ],
+  }),
+  // ALEN 19114 (ce11, the element: segment s3558), then eight paths of 1,078
+  // to 3,586 bp, each a strain group's haplotype without it; CB4856's is the
+  // 2,610 bp allele 4.
+  locusSpec({
+    name: 'pangenome/worm_peel1',
+    species: worm,
+    loc: 'chrI:2,336,001-2,360,000',
+    sortAt: 2_348_000,
+    graphSpan: 24_000,
+    annotations: [
+      geneCallout(worm, 'zeel-1', 'zeel-1'),
+      geneCallout(worm, 'peel-1', 'peel-1'),
+      rowCallout(worm, PEEL1_RECORD, 'CB4856', 'Hawaiian: no element', 300),
+      graphCallout(worm, 's3558', "N2's 19 kb element", 200, -60),
+    ],
+  }),
+  // ALEN 8869 (ce11, the Cer1: segment s37378), 1 and 1: the plugging
+  // strains step from s37377 to s37379 past it.
+  locusSpec({
+    name: 'pangenome/worm_plg1',
+    species: worm,
+    loc: 'chrIII:8,849,001-8,865,000',
+    sortAt: 8_857_000,
+    graphSpan: 16_000,
+    annotations: [
+      geneCallout(worm, 'plg-1', 'plg-1'),
+      graphCallout(worm, 's37378', 'Cer1, 8.9 kb, in N2', 200, -60),
+    ],
+  }),
+  // ALEN 36977 (ce11) and ten others; the five shortest, 6,480 to 27,047
+  // bp, are DL238, ECA396, ECA36 with QX1211, and XZ1516.
+  locusSpec({
+    name: 'pangenome/worm_sup35_pha1',
+    species: worm,
+    loc: 'chrIII:11,100,001-11,145,000',
+    sortAt: 11_120_000,
+    graphSpan: 45_000,
+    annotations: [
+      geneCallout(worm, 'sup-35', 'sup-35'),
+      geneCallout(worm, 'pha-1', 'pha-1'),
+      rowCallout(worm, SUP35_RECORD, 'DL238', 'DL238: 6.5 kb', 300),
+    ],
+  }),
+  // ALEN 8980 (ce11), 1073 (the deletion of F11A5.18, irld-26, oac-15 and
+  // F11A5.16: CB4856's segment s101846), and five paths that keep the genes.
+  locusSpec({
+    name: 'pangenome/worm_glc1',
+    species: worm,
+    loc: 'chrV:16,200,001-16,223,000',
+    sortAt: 16_207_000,
+    graphSpan: 23_000,
+    annotations: [
+      geneCallout(worm, 'glc-1', 'glc-1'),
+      rowCallout(worm, GLC1_RECORD, 'CB4856', 'four genes deleted', 300),
+      graphCallout(worm, 's101846', 'the deletion, 1.1 kb', 200, 60),
     ],
   }),
 ]

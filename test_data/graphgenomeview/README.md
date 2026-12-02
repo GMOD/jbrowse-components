@@ -22,9 +22,10 @@ Four configs live here:
   of the strains that contribute to it. Derived from the hosted
   `demos/ecoli_pangenome/config.json` by keeping the assemblies, genes and
   `ecoli_pggb_ava`, and adding the plugin plus the rGFA track.
-- `pangenome_nonhuman.json` — mm39, bosTau9, rice AGIS-1.0 and dm6 with the
-  mouse, bovine, rice and fly minigraph graphs, their bubble tiers, bubbles and
-  alleles, and the rice and fly `minigraph --call` callsets.
+- `pangenome_nonhuman.json` — mm39, bosTau9, rice AGIS-1.0, dm6 and ce11 with
+  the mouse, bovine, rice, fly and C. elegans minigraph graphs, their bubble
+  tiers, bubbles and alleles, and the rice, fly and C. elegans
+  `minigraph --call` callsets.
 
 Every `GfaTabixAdapter` track here lists `LinearGraphDisplay` first, so turning
 it on opens the graph, and `LinearBasicDisplay` second, the segments lane the
