@@ -371,7 +371,7 @@ export function videoRecipeDialogHtml(
     kind: 'video',
     body: [
       note(
-        `<a href="${escapeAttr(href)}" target="_blank" rel="noopener noreferrer">Open the session the video starts in ↗</a>, then take the steps it shows:`,
+        `<a href="${escapeAttr(href)}" target="_blank" rel="noopener noreferrer">Open the session the video starts in ↗</a>${video.tour ? ', where JBrowse points out each of these steps in turn' : ', then take the steps it shows'}:`,
       ),
       `<ol class="spec-steps">${video.steps
         .map(

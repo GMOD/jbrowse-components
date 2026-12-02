@@ -79,3 +79,19 @@ test('a video starting from a snapshot session keeps its walkthrough', () => {
   expect(html).toContain('Hover the codon')
   expect(html).not.toContain('>Session</label>')
 })
+
+test('a video whose route the app can walk says so beside its link', () => {
+  const opens = openRecipe(
+    'https://jbrowse.org/code/jb2/main/?config=test_data/volvox/config.json',
+  )
+  const steps = ['Open the menu']
+  const toured = videoRecipeDialogHtml(opens, 'v', {
+    steps,
+    tour: '{"goal":"g","steps":[]}',
+  })
+  expect(toured).toContain('tour=%7B%22goal%22')
+  expect(toured).toContain('where JBrowse points out each of these steps')
+  const plain = videoRecipeDialogHtml(opens, 'v', { steps })
+  expect(plain).not.toContain('tour=')
+  expect(plain).toContain('then take the steps it shows')
+})
