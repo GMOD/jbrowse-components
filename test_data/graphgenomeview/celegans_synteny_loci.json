@@ -3,9 +3,7 @@
     {
       "name": "ce11",
       "displayName": "C. elegans (ce11)",
-      "aliases": [
-        "WBcel235"
-      ],
+      "aliases": ["WBcel235"],
       "sequence": {
         "type": "ReferenceSequenceTrack",
         "trackId": "ce11-refseq",
@@ -76,9 +74,7 @@
       "type": "FeatureTrack",
       "trackId": "ce11_ncbiRefSeq_ucsc",
       "name": "NCBI RefSeq genes (ce11)",
-      "assemblyNames": [
-        "ce11"
-      ],
+      "assemblyNames": ["ce11"],
       "adapter": {
         "type": "Gff3TabixAdapter",
         "uri": "https://jbrowse.org/ucsc/ce11/ncbiRefSeq.gff.gz",
@@ -89,10 +85,7 @@
       "type": "SyntenyTrack",
       "trackId": "DL238_vs_ce11",
       "name": "DL238 vs ce11 (minimap2 asm20)",
-      "assemblyNames": [
-        "DL238",
-        "ce11"
-      ],
+      "assemblyNames": ["DL238", "ce11"],
       "adapter": {
         "type": "PAFAdapter",
         "uri": "https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/DL238_vs_ce11.paf",
@@ -104,10 +97,7 @@
       "type": "SyntenyTrack",
       "trackId": "CB4856_vs_ce11",
       "name": "CB4856 vs ce11 (minimap2 asm20)",
-      "assemblyNames": [
-        "CB4856",
-        "ce11"
-      ],
+      "assemblyNames": ["CB4856", "ce11"],
       "adapter": {
         "type": "PAFAdapter",
         "uri": "https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/CB4856_vs_ce11.paf",
@@ -119,10 +109,7 @@
       "type": "SyntenyTrack",
       "trackId": "DL238_CLR_vs_MY2693",
       "name": "DL238 contig 11 vs MY2693 contig 5 (minimap2 asm20)",
-      "assemblyNames": [
-        "DL238_CLR",
-        "MY2693"
-      ],
+      "assemblyNames": ["DL238_CLR", "MY2693"],
       "adapter": {
         "type": "PAFAdapter",
         "uri": "https://jbrowse.org/demos/celegans_pangenome/chrII_bubble/DL238_vs_MY2693.paf",
@@ -134,9 +121,7 @@
       "type": "FeatureTrack",
       "trackId": "DL238_bubble_matches_in_MY2693",
       "name": "Bubble sequence that matches MY2693 elsewhere",
-      "assemblyNames": [
-        "DL238_CLR"
-      ],
+      "assemblyNames": ["DL238_CLR"],
       "adapter": {
         "type": "BedAdapter",
         "uri": "https://jbrowse.org/demos/celegans_pangenome/chrII_bubble/bubble_matches_in_MY2693.bed"
