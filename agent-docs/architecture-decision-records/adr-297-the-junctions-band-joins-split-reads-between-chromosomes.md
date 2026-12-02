@@ -87,8 +87,10 @@ draws in one lane under a facet, and only once loaded regions hold both feet.
 
 - At the der(3) chain the band draws the joins between chr3, chr10 and chr12
   with their feet and counts, Per-read arcs off; captures in
-  `~/jb-sv-panel-2026-11-28/round11-interchrom/`, and under a strand facet in
-  `round12-adr297-fixes/`.
+  `~/jb-sv-panel-2026-11-28/round11-interchrom/`. Its joins are all `++` or
+  `--`, so a strand facet keeps each read's pieces in one lane; under the
+  `pairing` facet the chr3 primaries and their supplementaries part, and
+  before this revision both lanes drew the joins (`round12-adr297-fixes/`).
 - **A join to a partner whose window has not been fetched draws nothing**,
   whether or not the view displays that partner: a single-locus view of a
   breakpoint, and a view of whole chromosomes zoomed to one breakend, draw and

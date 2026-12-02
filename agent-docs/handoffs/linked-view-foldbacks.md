@@ -231,8 +231,8 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
   (`figures/`), the ggjbrowse redraw and the final reviews (`final-review/`).
   `round11-interchrom/` is ADR-297's first landing, `fable-review/` its
   independent review, and `round12-adr297-fixes/` the fixes: sabotage and ada
-  logs (`gates/`), specs, shots and crops of the der(3) chain under a strand
-  facet and of two whole chromosomes zoomed to one breakend.
+  logs (`gates/`), specs, shots and crops of the der(3) chain under strand and pairing
+  facets and of two whole chromosomes zoomed to one breakend.
 - **The pick pages**, private to Colin, with his saved picks:
   row order https://claude.ai/artifact/9DHrJMrz9D9VtvsCWgx14i, follow-ups
   https://claude.ai/artifact/PixCrmYt7jQMtYnJHEqoXu, arc style, feet and the
