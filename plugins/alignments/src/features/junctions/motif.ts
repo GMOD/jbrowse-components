@@ -56,6 +56,12 @@ export function strandSign(strand: number) {
   return strand === -1 ? '-' : '+'
 }
 
+// A split strand vote, e.g. '4 +, 1 -'; undefined where the reads agree or
+// none was tagged.
+export function strandVotes(fwd: number, rev: number) {
+  return fwd > 0 && rev > 0 ? `${fwd} +, ${rev} -` : undefined
+}
+
 // One end's dinucleotide as a byte, 0 when it was never read.
 //
 // Encoded per END rather than per junction because a junction's two ends

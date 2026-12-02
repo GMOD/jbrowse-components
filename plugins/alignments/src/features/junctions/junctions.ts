@@ -74,6 +74,9 @@ export interface MergedJunction {
    */
   feet: readonly [number, number]
   count: number
+  /** The heaviest copy's reads tagged on the forward and reverse strand. */
+  fwd: number
+  rev: number
   strand: number
   motif: number
   kind: JunctionKind
@@ -424,6 +427,8 @@ export function mergeJunctions(
         end,
         feet,
         count,
+        fwd,
+        rev,
         strand: kind === 'splice' ? junctionStrand(fwd, rev, motif) : 0,
         motif,
         kind,

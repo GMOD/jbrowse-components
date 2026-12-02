@@ -11,7 +11,10 @@ import {
   junctionCountLabel,
   junctionName,
 } from '../../features/junctions/junctionClass.ts'
-import { spliceMotifLabel } from '../../features/junctions/motif.ts'
+import {
+  spliceMotifLabel,
+  strandVotes,
+} from '../../features/junctions/motif.ts'
 import { getModificationCallName } from '../../shared/modificationData.ts'
 import { getCigarTypeLabel, isInterbaseType } from '../../shared/types.ts'
 import { junctionFeatureId } from './junctionArcs.ts'
@@ -142,6 +145,7 @@ export function junctionWidgetFeature(
         }
   const scored = { ...location, score: junction.count }
   const motif = spliceMotifLabel(junction.motif, junction.strand)
+  const votes = strandVotes(junction.fwd, junction.rev)
   // Named like its siblings (openIndicatorWidget, openCigarWidget) so the
   // widget has a heading; without one it opened titled by nothing, leaving the
   // bare `type: 'skip'` to explain what had been clicked.
@@ -151,6 +155,7 @@ export function junctionWidgetFeature(
         name: 'Splice junction',
         type: 'skip',
         strand: junction.strand,
+        ...(votes === undefined ? {} : { strand_votes: votes }),
         ...(motif === undefined ? {} : { splice_motif: motif }),
       }
     : kind === 'gapDeletion'

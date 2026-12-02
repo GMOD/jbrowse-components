@@ -33,6 +33,8 @@ function junction(kind: JunctionKind) {
     end: 185,
     feet: kindFootDirections(kind),
     count: 5,
+    fwd: 0,
+    rev: 0,
     strand: 0,
     motif: 0,
     kind,
@@ -157,6 +159,36 @@ describe('a splice motif the tagged strand contradicts', () => {
       expect(
         junctionWidgetFeature({ ...junction('splice'), motif, strand }, 'g'),
       ).toMatchObject({ splice_motif: label })
+    }
+  })
+})
+
+describe('a split strand vote', () => {
+  const votes = [
+    [4, 1, 1, '+ (4 +, 1 -)', '4 +, 1 -'],
+    [3, 3, 0, 'unknown (3 +, 3 -)', '3 +, 3 -'],
+    [5, 0, 1, '+', undefined],
+    [0, 0, 0, 'unknown', undefined],
+  ] as const
+
+  it('states both counts beside the strand in the tooltip', () => {
+    for (const [fwd, rev, strand, printed] of votes) {
+      expect(
+        formatJunctionTooltip({ ...junction('splice'), fwd, rev, strand })
+          .strand,
+      ).toBe(printed)
+    }
+  })
+
+  it('states both counts in the widget', () => {
+    for (const [fwd, rev, strand, , stated] of votes) {
+      const feature = junctionWidgetFeature(
+        { ...junction('splice'), fwd, rev, strand },
+        'g',
+      )
+      expect('strand_votes' in feature ? feature.strand_votes : undefined).toBe(
+        stated,
+      )
     }
   })
 })

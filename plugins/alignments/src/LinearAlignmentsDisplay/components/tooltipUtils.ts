@@ -21,7 +21,11 @@ import {
   junctionCountLabel,
   junctionName,
 } from '../../features/junctions/junctionClass.ts'
-import { spliceMotifLabel, strandSign } from '../../features/junctions/motif.ts'
+import {
+  spliceMotifLabel,
+  strandSign,
+  strandVotes,
+} from '../../features/junctions/motif.ts'
 import { forEachSAEntry } from '../../features/junctions/splitJunctions.ts'
 import { arcSlotCategory } from '../../shaders/palettes.ts'
 import { classifyInsertSize } from '../../shared/insertSizeStats.ts'
@@ -446,6 +450,10 @@ export function formatModificationTooltip(
   return { type: 'modification', ...hit, refName, snpBase }
 }
 
+function withVotes(strand: string, votes: string | undefined) {
+  return votes === undefined ? strand : `${strand} (${votes})`
+}
+
 // The hover of a junction the junctions marks' hit test found
 // (`resolveJunctionHover`).
 export function formatJunctionTooltip(
@@ -478,7 +486,10 @@ export function formatJunctionTooltip(
     ...(joinsReferences ? { endRefName } : {}),
     ...(kind === 'splice'
       ? {
-          strand: strand === 0 ? 'unknown' : strandSign(strand),
+          strand: withVotes(
+            strand === 0 ? 'unknown' : strandSign(strand),
+            strandVotes(junction.fwd, junction.rev),
+          ),
           motif: spliceMotifLabel(motif, strand),
         }
       : {}),

@@ -24,6 +24,8 @@ function junction(start: number, end: number, count = 5): MergedJunction {
     end,
     feet: [0, 0],
     count,
+    fwd: 0,
+    rev: 0,
     strand: 1,
     motif: 0,
     kind: 'splice',

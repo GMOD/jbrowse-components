@@ -86,16 +86,16 @@ test('a junction the band cannot hang is not shown, whatever the filter passes',
   expect(shown).toContain(false)
 })
 
-test('the motif column names the motif on its own strand where the tags state the other', () => {
+test('the motif column names the motif on its own strand where the tags state the other, and fwd and rev the votes', () => {
   const ctac = { donor: 'CT', acceptor: 'AC' }
-  const { motif, strand } = junctionColumns(
+  const { motif, strand, fwd, rev } = junctionColumns(
     [
       ...mergeJunctions(
         [
           {
             refName: 'chr1',
             data: junctionData([
-              { start: 100, end: 1100, count: 5, fwd: 5, ...ctac },
+              { start: 100, end: 1100, count: 5, fwd: 4, rev: 1, ...ctac },
               { start: 2000, end: 3000, count: 5, ...ctac },
             ]),
           },
@@ -109,8 +109,10 @@ test('the motif column names the motif on its own strand where the tags state th
     () => 'coverage',
     () => true,
   )
-  expect([motif, strand]).toEqual([
+  expect([motif, strand, fwd, rev]).toEqual([
     ['GT-AG on the - strand (canonical); reads tagged +', 'GT-AG (canonical)'],
     [1, -1],
+    [4, 0],
+    [1, 0],
   ])
 })

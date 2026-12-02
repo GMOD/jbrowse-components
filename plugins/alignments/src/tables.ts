@@ -609,7 +609,8 @@ function interbase(d: WorkerPileupData, paint: MarkColors) {
  * `junction` fields name them, a split junction's `level` (the
  * `insertSizeAndOrientation` level its color paints, '' for any other), the
  * strand its reads' tags or its splice motif give a splice junction (0 where
- * neither says, and for any other), and the motif where the reference
+ * neither says, and for any other), `fwd` and `rev` the reads tagged on
+ * each strand that strand was voted from, and the motif where the reference
  * was read, naming its own strand where the reads' tags state the other
  * (`spliceMotifLabel`). Every junction, down to a single
  * read, with `shown` false where the display's `junction` filter fields hide it; a
@@ -656,6 +657,8 @@ export function junctionColumns(
     ),
     source: merged.map(j => junctionSource(j.kind)),
     strand: merged.map(j => j.strand),
+    fwd: merged.map(j => j.fwd),
+    rev: merged.map(j => j.rev),
     motif: merged.map(j => spliceMotifLabel(j.motif, j.strand) ?? ''),
     color: merged.map(j => paint.junction(j)),
     shown: merged.map(

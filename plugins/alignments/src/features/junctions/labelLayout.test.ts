@@ -438,6 +438,8 @@ function junction(
     end,
     feet: kindFootDirections(kind),
     count,
+    fwd: 0,
+    rev: 0,
     strand,
     motif: 0,
     kind,
