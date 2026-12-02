@@ -243,5 +243,9 @@
   "prokka": {
     "conda": "prokka=1.15.6",
     "condaEnv": "prokka"
+  },
+  "purge_dups": {
+    "conda": "purge_dups",
+    "bins": ["purge_dups", "pbcstat", "calcuts", "split_fa", "get_seqs"]
   }
 }

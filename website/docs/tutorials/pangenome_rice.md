@@ -456,6 +456,7 @@ Point each track's `uri` at the files it writes to open your own run.
 - [](/docs/tutorials/pangenome_fly)
 - [](/docs/tutorials/pangenome_cattle)
 - [](/docs/tutorials/pangenome_prepare_graph)
+- [](/docs/tutorials/pangenome_celegans)
 
 ## Citations
 

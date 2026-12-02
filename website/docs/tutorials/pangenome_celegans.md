@@ -1,0 +1,546 @@
+---
+title: Pangenome (C. elegans)
+description:
+  Load a pangenome graph of wild C. elegans strains and a callset with one row
+  per strain, then read two toxin-antidote elements, the transposon that stops
+  N2 males plugging their mates and a deletion beside an anthelmintic
+  resistance gene
+guide_category: Tutorials
+tutorial_category: Pangenomes
+tutorial_subcategory: Other species
+---
+
+Wild strains of the nematode _Caenorhabditis elegans_ differ from the
+laboratory strain N2 in structural variants behind traits that geneticists have
+mapped: two selfish toxin-antidote elements that kill part of the progeny of a
+cross between strains, a retrotransposon that stops N2 males from leaving a
+copulatory plug on their mates, and a deletion of four genes beside _glc-1_ in
+strains resistant to the anthelmintic abamectin. We find each one in long-read
+assemblies of 39 wild isolates, one per isotype (CaeNDR's grouping of strains
+that share a genome), aligned with `minigraph` into a graph on ce11, the N2
+reference. The graph track draws each bubble, a place where the strains'
+sequences split and rejoin, and a callset made by mapping every assembly back
+onto the graph lists which allele each strain has there, one VCF column per
+strain. N2 is itself a laboratory strain, so where it has an insertion, the strains
+without one appear as a deletion. We:
+
+- load ce11 with its RefSeq genes, the graph, its bubbles and the callset as
+  tracks in JBrowse
+- sort the callset's rows by genotype at the two toxin-antidote elements,
+  _peel-1_ with _zeel-1_ and _sup-35_ with _pha-1_
+- find the strains without N2's retrotransposon in _plg-1_
+- find the four-gene deletion beside _glc-1_
+- check the assemblies, then build the graph and the callset from them
+
+:::caution Experimental
+
+The graph view is a beta plugin. We welcome your [feedback](/contact).
+
+:::
+
+## Prerequisites
+
+- the GraphGenomeView plugin, for the `GraphTrack` below, which needs JBrowse 5;
+  until JBrowse 5 ships, that is the
+  [development build](https://jbrowse.org/code/jb2/main/). In your own JBrowse,
+  [install it from the plugin store](/docs/user_guides/plugin_store)
+- to build the graph and the callset: [`minigraph`](https://github.com/lh3/minigraph),
+  the `k8` JavaScript shell that runs minigraph's `mgutils` scripts, bcftools,
+  htslib (`bgzip`, `tabix`), gfatools,
+  [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) 5.0.0 or later and
+  NCBI's `datasets`
+- to check the assemblies first: minimap2,
+  [`purge_dups`](https://github.com/dfguan/purge_dups) and the SRA toolkit, for
+  the reads purge_dups reads
+
+<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets,minimap2,purge_dups,sra-tools -->
+<!-- END GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets,minimap2,purge_dups,sra-tools -->
+
+## The data
+
+The reference is ce11, which the build takes from NCBI as GCF_000002985.6 and
+JBrowse reads as UCSC's copy. The assemblies are NCBI GenBank records from
+four groups (Lee et al. 2021, Konan University, the Wellcome Sanger Institute
+and two single submissions), listed with their accessions and the input checks
+in the [README](https://jbrowse.org/demos/celegans_pangenome/README.txt) beside
+the files.
+
+Nothing to download: the track configs below read the files by URL.
+[Check the assemblies](#check-the-assemblies-before-building-the-graph),
+[Build the C. elegans graph](#build-the-c-elegans-graph) and
+[Make the callset](#make-the-callset) build them from assemblies of your own.
+
+<details>
+<summary>Read by URL (no download needed)</summary>
+
+| What it is                                                                         | File                                                                                                                                           |
+| ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| ce11 (WBcel235), as 2bit                                                           | [ce11.2bit](https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.2bit)                                                                 |
+| The graph, as rGFA                                                                 | [celegans-ce11-minigraph.rgfa.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.rgfa.gz)                               |
+| Segments and links, the graph's nodes and edges at their reference coordinates     | [celegans-ce11-minigraph.graph.bed.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.graph.bed.gz)                     |
+| Bubbles, where the strains' paths split and rejoin                                 | [celegans-ce11-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.bubbles.bed.gz)                 |
+| The whole-chromosome overview, with variants under 10 kb folded into the reference | [celegans-ce11-minigraph.fold10000.graph.bed.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.fold10000.graph.bed.gz) |
+| The callset, each strain's allele at every bubble                                  | [celegans-ce11-minigraph.vcf.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz)                                 |
+
+</details>
+
+## Load the genome, the graph and the callset
+
+We'll load ce11 and its RefSeq genes from the UCSC hub on jbrowse.org, whose
+alias table maps ce11's NCBI names onto `chrI` and the rest:
+
+```json addassembly genome=ce11
+{
+  "name": "ce11",
+  "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.2bit",
+  "refNameAliases": {
+    "uri": "https://jbrowse.org/ucsc/ce11/ce11.chromAlias.txt"
+  }
+}
+```
+
+```json addtrack
+{
+  "type": "FeatureTrack",
+  "trackId": "ce11_ncbiRefSeq_ucsc",
+  "name": "NCBI RefSeq genes (ce11)",
+  "assemblyNames": ["ce11"],
+  "adapter": {
+    "type": "Gff3TabixAdapter",
+    "uri": "https://jbrowse.org/ucsc/ce11/ncbiRefSeq.gff.gz",
+    "csi": true
+  }
+}
+```
+
+The graph track's `uri` is the file prefix of the segment index and its
+overview. The graph names the reference's sequences `ce11#1#chrI`, so
+`assemblyNameToPanSN` maps the assembly to that prefix. Swap the `uri`s for your
+own build's:
+
+```json addtrack
+{
+  "type": "GraphTrack",
+  "trackId": "celegans_minigraph_segments",
+  "name": "C. elegans pangenome (rGFA segments)",
+  "assemblyNames": ["ce11"],
+  "adapter": {
+    "type": "GfaTabixAdapter",
+    "uri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph",
+    "format": 2,
+    "assemblyNameToPanSN": { "ce11": "ce11" },
+    "coarse": {
+      "uri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.fold10000",
+      "format": 2,
+      "aboveBpPerPx": 1000
+    }
+  },
+  "displays": [
+    { "type": "LinearGraphDisplay" },
+    { "type": "LinearBasicDisplay" }
+  ]
+}
+```
+
+```json addtrack
+{
+  "type": "FeatureTrack",
+  "trackId": "celegans_minigraph_bubbles",
+  "name": "C. elegans pangenome bubbles",
+  "assemblyNames": ["ce11"],
+  "adapter": {
+    "type": "MinigraphBubbleAdapter",
+    "uri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.bubbles.bed.gz",
+    "csi": true,
+    "assemblyNameToPanSN": { "ce11": "ce11" }
+  }
+}
+```
+
+The callset has a record for each bubble where ce11's own call is the reference
+allele, and one haploid genotype per strain, since _C. elegans_ is a selfing
+hermaphrodite and each wild strain is inbred. Its alleles are symbolic
+(`<X:1>`, `<X:2>`), and the `ALEN` field lists each allele's length, the
+reference's first. The display config:
+
+- `rows.field: "haplotype"` draws one row per strain, a color per allele
+- `records.labels.name.show: false` hides each record's ID, which names the
+  bubble's end segments
+- `records.labels.description` writes the allele lengths on each record in the
+  band above the rows, followed by the share of the strains with an alternate
+  allele
+
+```json addtrack loc=chrI:2,336,001-2,360,000
+{
+  "type": "VariantTrack",
+  "trackId": "celegans_pangenome_vcf",
+  "name": "C. elegans pangenome callset",
+  "assemblyNames": ["ce11"],
+  "adapter": {
+    "type": "VcfTabixAdapter",
+    "uri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz"
+  },
+  "displays": [
+    {
+      "type": "LinearVariantDisplay",
+      "rows": { "field": "haplotype" },
+      "records": {
+        "labels": {
+          "name": { "show": false },
+          "description": "jexl:feature.INFO.ALEN + ' bp'"
+        }
+      }
+    }
+  ]
+}
+```
+
+## Sort the callset by genotype at peel-1 and zeel-1
+
+Seidel et al. (2008) found that crosses between N2 and the Hawaiian strain
+CB4856 kill embryos through a genetic incompatibility on chromosome I, and
+Seidel et al. (2011) traced it to a 19 kb insertion in N2 carrying two genes: a
+sperm-delivered toxin, _peel-1_, and its zygotic antidote, _zeel-1_. An embryo
+whose father carries the element and who inherits no _zeel-1_ dies. CB4856 has
+a 19 kb deficiency there, which the other strains without the element share.
+Lee et al. (2021) found the element inside a block of hyper-divergent sequence,
+where wild haplotypes differ from N2's at many sites.
+
+- Type `chrI:2,336,001-2,360,000` into the location box and turn on the gene
+  track, the callset and the graph track.
+- Right-click the record over _zeel-1_ and _peel-1_ and pick **Sort rows by
+  genotype here**, which groups the rows by allele.
+- In the graph track's menu, open **Graph settings...** and set **Bubble
+  spread** to **Compress lengths**, so the kb and bp segments fit one pane.
+
+<Figure caption="peel-1 and zeel-1 with the callset sorted at its record over the element, above the graph track. The callout marks N2's element, the arc the strains without it skip." src="/img/pangenome/worm_peel1.png" />
+
+Each strain without the element takes a path of 1 to 4 kb through the
+hyper-divergent block, and the paths differ among strain groups, so the callset
+gives them several alleles.
+
+## Read the sup-35 and pha-1 alleles
+
+Ben-David et al. (2017) found a second toxin-antidote element on chromosome
+III: a mother carrying it loads the toxin SUP-35 into every egg, and an embryo
+that inherits no _pha-1_, the antidote, dies with a malformed pharynx. In N2
+crossed with DL238 about a quarter of the F2 die this way. DL238, QX1211 and
+ECA36 keep the region's ancestral arrangement, without the inversion N2 has, and
+the element is pseudogenized in all three; DL238 also lacks _pha-1_.
+
+- Type `chrIII:11,100,001-11,145,000` into the location box.
+- Right-click the record over _sup-35_ and _pha-1_ and pick **Sort rows by
+  genotype here**.
+
+<Figure caption="sup-35 and pha-1 with the callset sorted at its record over both genes. Each color is one allele; the lengths are written over the record." src="/img/pangenome/worm_sup35_pha1.png" />
+
+The shortest alleles are DL238's, ECA396's, XZ1516's and the one ECA36 shares
+with QX1211, the strains that Ben-David et al. (2017) and Liu and Zheng (2026)
+found with a broken or missing element.
+
+## Find the strains without N2's retrotransposon in plg-1
+
+Palopoli et al. (2008) found that males of many wild strains leave a gelatinous
+plug over their mate's vulva and N2 males do not, because a Cer1 retrotransposon
+sits in an exon of the mucin gene _plg-1_ in N2. The insertion arose once and
+spread worldwide. ce11 has the Cer1, so the plugging strains have a deletion in
+the callset.
+
+- Type `chrIII:8,850,501-8,862,500` into the location box.
+- Right-click the record over _plg-1_ and pick **Sort rows by genotype here**.
+
+<Figure caption="plg-1 with the callset sorted at the record over the Cer1. On the graph track, the callout marks the Cer1, the arc over the short path the plugging strains take." src="/img/pangenome/worm_plg1.png" />
+
+The record's two alternate alleles are both 1 bp, each stepping past the Cer1
+from a different flanking segment, so both mean the strain lacks the
+insertion.[^ju310]
+
+## Find the four-gene deletion beside glc-1
+
+Ghosh et al. (2012) traced CB4856's resistance to abamectin to _glc-1_, a
+glutamate-gated chloride channel subunit, whose resistant allele sits on a
+divergent haplotype that balancing selection keeps in the species. O'Connor et
+al. (2026), in a preprint, found that resistant strains also lack four genes
+upstream of _glc-1_: _F11A5.18_, _irld-26_, _oac-15_ and _F11A5.16_.
+
+- Type `chrV:16,200,001-16,223,000` into the location box.
+- Right-click the record over the four genes and pick **Sort rows by genotype
+  here**.
+
+<Figure caption="glc-1 and the four genes upstream of it, with the callset sorted at the record over those genes. The callout on the graph track marks the path that skips them." src="/img/pangenome/worm_glc1.png" />
+
+## Check the assemblies before building the graph
+
+Each assembly is checked before `minigraph` reads it, because a duplicated
+contig in an input becomes a false allele in the callset. `minigraph` needs no
+masking, and the Minigraph-Cactus documentation advises against hard-masking,
+so the inputs stay unmasked. Two assemblies in the panel, JU310 and QX1794, hold
+both copies of some regions in separate contigs. purge_dups tells such a
+copy from a real duplication by read depth, so it needs the reads the assembly
+was built from. It maps them onto the assembly:
+
+<!-- from: scripts/build_celegans_pangenome.sh -->
+
+```bash
+# -x map-pb: PacBio CLR reads; map-hifi for HiFi
+minimap2 -t 8 -x map-pb asm.fa reads.fa | gzip > reads.paf.gz
+```
+
+Then it reads the depth, aligns the assembly to itself and marks the
+duplicated stretches:
+
+<!-- from: scripts/build_celegans_pangenome.sh -->
+
+```bash
+# pbcstat: per-base read depth (PB.base.cov) and its histogram (PB.stat)
+pbcstat reads.paf.gz
+# calcuts: the depth cutoffs, from the histogram
+calcuts PB.stat > cutoffs
+# split_fa: split the assembly at its gaps
+split_fa asm.fa > split.fa
+# -DP: all-vs-all, keeping every self-overlap
+minimap2 -t 8 -x asm5 -DP split.fa split.fa | gzip > split.self.paf.gz
+# -2: a second round of chaining, to catch duplicates split across contigs
+purge_dups -2 -T cutoffs -c PB.base.cov split.self.paf.gz > dups.bed
+# -e: remove duplicates at contig ends only, never splitting a contig;
+#   writes purged.fa and the removed copies to hap.fa
+get_seqs -e dups.bed asm.fa
+```
+
+Aligning each assembly to the reference finds the rest:
+
+<!-- from: scripts/build_celegans_pangenome.sh -->
+
+```bash
+# -x asm20: assembly to a reference up to about 20% divergent
+# --secondary=no: each contig's best placement only
+minimap2 -t 8 -cx asm20 --secondary=no ce11.fa asm.fa > asm.vsref.paf
+```
+
+From that alignment and an alignment of each assembly's contigs under 2 Mb to
+the whole assembly, the build script drops:
+
+- homopolymer contigs, under 5% or over 95% GC, found in some PacBio CLR
+  assemblies
+- mitochondrial contigs, which only some assemblies include, a few as
+  concatemers
+- contigs lying within a longer contig of the same assembly at 97% identity or
+  more
+
+`qc.dropped.tsv` beside the hosted files lists each dropped contig with its
+reason.
+
+## Build the C. elegans graph
+
+We'll rename each assembly's sequences to PanSN, `sample#haplotype#contig`, so
+the graph's segments name the strain they came from:
+
+```bash
+# prefix every sequence name in CB4856.fa with CB4856#1#
+sed 's/^>/>CB4856#1#/' CB4856.fa > CB4856.pansn.fa
+```
+
+JBrowse and the callset below strip the reference's prefix from the graph's
+sequence names, and the names left (`chrI`) must be sequence names or aliases
+of the JBrowse assembly. The build script renames from each assembly's NCBI
+sequence report, so the reference's chromosomes read `chrI` to `chrX` and
+`chrM`, and a contig-level assembly's contigs keep their GenBank accessions.
+
+One `minigraph` run builds the graph over every chromosome at once, reference
+first so that its segments take rank 0, the earliest build order:
+
+<!-- from: scripts/build_celegans_pangenome.sh -->
+
+```bash
+# -xggs: incremental graph construction, adding each genome in turn
+# -c: base-level alignment, which minigraph recommends for graph generation
+minigraph -cxggs -t 8 ce11.pansn.fa CB4856.pansn.fa KR314.pansn.fa ... JU1395.pansn.fa > worm.rgfa
+```
+
+`gfa-to-tabix` and `minigraph --call` read the graph bgzipped, and `gfatools`
+reads it plain:
+
+<!-- from: scripts/build_celegans_pangenome.sh -->
+
+```bash
+# -k: keep worm.rgfa beside worm.rgfa.gz
+bgzip -k worm.rgfa
+```
+
+Three commands then write the files the tracks read. `gfa-to-tabix` writes the
+segment and link index, with each segment at its coordinate on the reference:
+
+<!-- from: scripts/build_celegans_pangenome.sh -->
+
+```bash
+# --layout contig: each segment at its SN/SO coordinate; writes
+#   worm.graph.bed.gz and its .tbi
+gfa-to-tabix worm.rgfa.gz --layout contig -o worm
+```
+
+The bubbles come from gfatools:
+
+<!-- from: scripts/build_celegans_pangenome.sh -->
+
+```bash
+gfatools bubble worm.rgfa | sort -k1,1 -k2,2n | bgzip > worm.bubbles.bed.gz
+tabix -C -p bed worm.bubbles.bed.gz
+```
+
+The overview folds every variant under 10 kb into the reference, for whole
+chromosomes:
+
+<!-- from: scripts/build_celegans_pangenome.sh -->
+
+```bash
+# --below: the size to fold under; --layout matches the index's
+gfa-to-tabix fold worm.rgfa.gz --below 10000 --layout contig -o worm.fold10000
+```
+
+## Make the callset
+
+The callset comes from mapping each assembly back onto the graph, whose rGFA
+holds no path lines. `minigraph --call` writes the walk one assembly takes
+through every bubble. Run it once per assembly, the reference included, since
+the merge below reads the reference's own call as allele 0:
+
+<!-- from: scripts/build_celegans_pangenome.sh -->
+
+```bash
+# -c: base-level alignment, which --call reads
+# -xasm: the assembly-to-graph preset
+# --call: one line per bubble, in the same order for every assembly
+minigraph -cxasm --call -t 8 worm.rgfa.gz CB4856.pansn.fa > CB4856.call.bed
+```
+
+Two scripts in minigraph's
+[`misc/`](https://github.com/lh3/minigraph/tree/master/misc) folder, which the
+bioconda package leaves out, merge the calls into a VCF. We'll fetch them at the
+revision the hosted callset was built with:
+
+```bash
+MGUTILS=https://raw.githubusercontent.com/lh3/minigraph/2f569ebe3071fcb242f1bf0eabbb917941b47239/misc
+curl -fsSL -o mgutils.js "$MGUTILS/mgutils.js"
+curl -fsSL -o mgutils-es6.js "$MGUTILS/mgutils-es6.js"
+```
+
+`merge2vcf` copies the `##` lines of its input into the VCF header. Those lines
+go in `header.txt`: a `##contig` line per reference chromosome, and the `END`
+and `AN` tags `merge2vcf` writes without declaring them, which
+`bcftools view -s` otherwise stops on with "Undefined tags in the header".
+`ref.chrom.sizes` lists each reference chromosome's name, as the VCF spells it,
+and its length:
+
+```bash
+# from the reference's FASTA before the PanSN rename
+awk '/^>/ { if (n) print n "\t" len; n = substr($1, 2); len = 0; next }
+  { len += length($0) } END { print n "\t" len }' ce11.fa > ref.chrom.sizes
+```
+
+<!-- from: scripts/build_celegans_pangenome.sh -->
+
+```bash
+{
+  awk '{ printf "##contig=<ID=%s,length=%d>\n", $1, $2 }' ref.chrom.sizes
+  echo '##INFO=<ID=END,Number=1,Type=Integer,Description="End of the bubble">'
+  echo '##INFO=<ID=AN,Number=1,Type=Integer,Description="Number of called alleles">'
+} > header.txt
+```
+
+`mgutils.js merge` pastes the call files into one row per bubble, behind the
+header:
+
+<!-- from: scripts/build_celegans_pangenome.sh -->
+
+```bash
+# samples.txt: one name per line, in the order of the call files, the
+#   reference's first
+# sed: drop the PanSN prefix on the graph's sequence names, so CHROM is chrI
+paste ce11.call.bed CB4856.call.bed KR314.call.bed \
+  | k8 mgutils.js merge -s samples.txt - \
+  | sed 's/^ce11#1#//' | cat header.txt - > merged.bed
+```
+
+`mgutils-es6.js merge2vcf` turns that into the VCF, with the reference's column
+as allele 0:
+
+<!-- from: scripts/build_celegans_pangenome.sh -->
+
+```bash
+# -r0: the first column is the reference
+# -a: the most alternate alleles a record lists, here one per assembly; a
+#   smaller cap merges the rarer alleles into the last one
+# annotate --set-id: the bubble's end segments as the record ID
+# view -i: keep the records where the reference's own call is allele 0
+# view -s ^ce11: drop the reference's own column
+k8 mgutils-es6.js merge2vcf -r0 -a "$(wc -l < samples.txt)" merged.bed \
+  | bcftools annotate --set-id '%INFO/VS%INFO/VE' -Ou \
+  | bcftools view -i 'GT[0]="ref"' -Ou \
+  | bcftools view -s ^ce11 -Ou \
+  | bcftools sort -Oz -o worm.vcf.gz
+tabix -p vcf worm.vcf.gz
+```
+
+A strain whose assembly has no contig across a bubble gets a no-call there.
+
+## Reproduce it end to end
+
+[`build_celegans_pangenome.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_celegans_pangenome.sh)
+runs every step on this page. It runs on Linux, since it needs GNU tools, and
+takes about three hours on 16 threads: an hour of `minigraph`, an hour and a
+half of calls, and the purge, which downloads 12 GB of PacBio reads. The
+script:
+
+- downloads ce11 and one assembly per wild isotype from NCBI with their
+  sequence reports, and renames their sequences to PanSN
+- purges JU310 and QX1794 with their reads, drops junk, mitochondrial and
+  contained contigs from every assembly, and stops unless each is 95 to 110 Mb
+- builds the graph and stops if a segment's `SN` tag names no kept sequence,
+  if a segment id repeats, or if the rank-0 segments are not ce11's seven
+  sequences at their full length
+- writes the segment index, the bubbles and the overview, then maps each
+  assembly back onto the graph and merges the calls into the callset
+
+```bash
+curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_celegans_pangenome.sh
+bash build_celegans_pangenome.sh celegans_pangenome   # writes ./celegans_pangenome/
+```
+
+Point each track's `uri` at the files it writes to open your own run.
+
+## See also
+
+- [](/docs/tutorials/pangenome_fly)
+- [](/docs/tutorials/pangenome_rice)
+- [](/docs/tutorials/pangenome_prepare_graph)
+
+## Citations
+
+- Li et al. (2020).
+  [The design and construction of reference pangenome graphs with minigraph](https://doi.org/10.1186/s13059-020-02168-z)
+- Guan et al. (2020).
+  [Identifying and removing haplotypic duplication in primary genome assemblies](https://doi.org/10.1093/bioinformatics/btaa025)
+- Lee et al. (2021).
+  [Balancing selection maintains hyper-divergent haplotypes in Caenorhabditis elegans](https://doi.org/10.1038/s41559-021-01435-x)
+- Seidel et al. (2008).
+  [Widespread genetic incompatibility in C. elegans maintained by balancing selection](https://doi.org/10.1126/science.1151107)
+- Seidel et al. (2011).
+  [A novel sperm-delivered toxin causes late-stage embryo lethality and transmission ratio distortion in C. elegans](https://doi.org/10.1371/journal.pbio.1001115)
+- Palopoli et al. (2008).
+  [Molecular basis of the copulatory plug polymorphism in Caenorhabditis elegans](https://doi.org/10.1038/nature07171)
+- Blevins et al. (2026).
+  [A male expressed copulatory plug increases female fertility in Caenorhabditis nematodes](https://doi.org/10.64898/2026.06.29.735219)
+  (preprint)
+- Ben-David et al. (2017).
+  [A maternal-effect selfish genetic element in Caenorhabditis elegans](https://doi.org/10.1126/science.aan0621)
+- Liu and Zheng (2026).
+  [sept-1/zina-1 is an ancient toxin-antidote system in Caenorhabditis elegans](https://doi.org/10.1371/journal.pbio.3003563)
+- Ghosh et al. (2012).
+  [Natural variation in a chloride channel subunit confers avermectin resistance in C. elegans](https://doi.org/10.1126/science.1214318)
+- O'Connor et al. (2026).
+  [The Caenorhabditis elegans pangenome elucidates hyper-divergent region gene content to reveal extensive gene copy-number variation and a novel anthelmintic resistance locus](https://doi.org/10.64898/2026.11.17.767430)
+  (preprint)
+
+[^ju310]:
+    JU310's assembly has the whole Cer1 within one contig, flanks included,
+    while Blevins et al. (2026) call JU310 plugging from short reads.

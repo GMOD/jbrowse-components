@@ -482,6 +482,14 @@ export const TUTORIAL_THUMB_SPECS: Record<string, ThumbSpec> = {
     xband: [0.3, 0.85],
     position: 'center',
   },
+  pangenome_celegans: {
+    // peel-1 and zeel-1 over the callset's alleles without the element, row
+    // labels cut.
+    src: 'pangenome/worm_peel1.png',
+    band: [0.1, 0.45],
+    xband: [0.1, 0.9],
+    position: 'center',
+  },
   pangenome_hprc_haplotypes: {
     // The haplotype lanes across the whole window, down to where the CFHR3
     // form gives way to the deletion's.
