@@ -375,8 +375,7 @@ export function extractBisulfite(
           callCounts.set(genomicPos, (callCounts.get(genomicPos) ?? 0) + 1)
         }
         // Single-color mode (twoColor false) draws only the methylated
-        // (protected) sites and leaves the unmethylated ones blank, like
-        // IGV's non-2-color bisulfite view.
+        // (protected) sites and leaves the unmethylated ones blank.
         if (methylated || (unmethylated && twoColor)) {
           // Bisulfite is a binary call (converted vs protected), not a
           // likelihood — full confidence either way. Methylated paints the

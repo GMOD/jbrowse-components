@@ -206,6 +206,8 @@ In [grammar-of-graphics](/docs/config_guides/mark_display) terms, `pileup.bases`
 is a color channel for each base, here set from the `bisulfite` field. The
 `context` entry in its [`filter`](/docs/config/pileupbases/#slot-filter) takes
 `CG`, `CHG` or `CHH`, and `{ "field": "context" }` paints every context.
+[`"unmodified": { "show": true }`](/docs/config/pileupbases/#slot-unmodified)
+beside `encoding` also paints each converted, unmethylated cytosine blue.
 
 ## Summarize methylation per context with MethylDackel
 
@@ -283,9 +285,10 @@ cytosines red. Two more rows refine it:
 
 - **Color by → Cytosine context** picks **CpG**, **CHG**, **CHH** or **All
   cytosines**
-- **Color by → Show unmethylated in blue** also paints converted sites blue,
-  separating an unmethylated cytosine from a position with no cytosine. The
-  figure and clip further down leave it off
+- **Color by → Show unmethylated in blue** also paints converted sites blue.
+  Without it an unmethylated cytosine draws nothing, like a position with no
+  cytosine, so a read with no red cannot be told from a read with no cytosine in
+  that context. The figure and clip further down leave it off
 
 Plants run two unrelated methylation programs, which differ in the contexts they
 methylate:
