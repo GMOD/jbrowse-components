@@ -21,11 +21,7 @@ const useStyles = makeStyles()(theme => ({
   },
 }))
 
-/**
- * The display's own color, on one line above the rows: the two colors its
- * plot is drawn in, either side of where it parts. One line rather than a panel
- * because the rows below are what a reader opens this dialog for.
- */
+/** The two colors the plot is drawn in, either side of where it parts. */
 const PlotColorRow = observer(function PlotColorRow({
   above,
   below,

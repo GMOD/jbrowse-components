@@ -6,14 +6,12 @@ import { types } from '@jbrowse/mobx-state-tree'
 import { compareStructural } from 'mobx'
 
 import {
-  liftRowColor,
   rowColorMembers,
   rowColorResetTarget,
   sameRowColor,
 } from './color/rowColorChoice.ts'
 import { ROW_COLOR_SCALE_ID, rowColorKeyValue } from './color/rowColorKey.ts'
 import { rowColorViews } from './color/rowColorViews.ts'
-import { labelEdits } from './rows/arrangeRows.ts'
 import { baseRows, liveRows, present } from './rows/baseRows.ts'
 import { focusRows } from './rows/focusRows.ts'
 import { rowNoticeViews } from './rows/rowNoticeViews.ts'
@@ -37,7 +35,6 @@ import { buildTree } from './tree/newick.ts'
 import { buildSpatialIndex } from './tree/spatialIndex.ts'
 
 import type { ClusterProvenance } from './clustering/clusterProvenance.ts'
-import type { RowColorEdits } from './color/rowColorChoice.ts'
 import type { RowColorSetting } from './color/rowColors.ts'
 import type { ArrangementMember } from './rows/baseRows.ts'
 import type { RowSortSpec } from './rows/rowSort.ts'
@@ -111,22 +108,6 @@ function rotationLists(newick: string, order: readonly string[]) {
   return listsInOrder(getLeafNames(buildTree(newick, order)), order)
 }
 
-/**
- * Whether the dialog's rows keep the order they have among the current rows,
- * so a row a region added while the dialog was open reads as no move.
- */
-function movesNoRow(
-  dialog: readonly { name: string }[],
-  current: readonly { name: string }[],
-) {
-  const named = new Set(dialog.map(row => row.name))
-  const among = current.filter(row => named.has(row.name))
-  return (
-    among.length === dialog.length &&
-    among.every((row, i) => row.name === dialog[i]!.name)
-  )
-}
-
 /** A clustering run's result, landed beside the order it produced. */
 export interface ClusterRun {
   tree?: string
@@ -136,7 +117,7 @@ export interface ClusterRun {
 /**
  * #stateModel TreeSidebarMixin
  * #category display
- * #crossCuttingMixin Row set with a dendrogram sidebar, its arrangement and its row colors the display's `rows` config object (`rows.colors` pinned on rows, `rows.color` mapped from an attribute), each written as a session edit to the track's config so undo, reset and a share link reach it and it survives unticking the track. Brings the sidebar toggles, the `runClustering` / `clusterRegion` and `sortRowsBy` declarative launch specs `setupTreeSidebarAutoruns` consumes, the row arrangement every shared consumer goes through, the rows derived from it (`arrangedRows`, `shownRows`) with the arrangement dialog's `applyRowEdits`, the `root` getter, and the tree-hover and canvas-ref volatiles the shared sidebar draws through. A display supplies `discoveredRows`, and `guideTreeNewick` where its adapter has a tree, and overrides the hooks its rows need
+ * #crossCuttingMixin Row set with a dendrogram sidebar, its arrangement and its row colors the display's `rows` config object (`rows.colors` pinned on rows, `rows.color` mapped from an attribute), each written as a session edit to the track's config so undo, reset and a share link reach it and it survives unticking the track. Brings the sidebar toggles, the `runClustering` / `clusterRegion` and `sortRowsBy` declarative launch specs `setupTreeSidebarAutoruns` consumes, the row arrangement every shared consumer goes through, the rows derived from it (`arrangedRows`, `shownRows`), the `root` getter, and the tree-hover and canvas-ref volatiles the shared sidebar draws through. A display supplies `discoveredRows`, and `guideTreeNewick` where its adapter has a tree, and overrides the hooks its rows need
  *
  * The rows are derived in stages, each a separate computed: the display's
  * `discoveredRows`, then `expandedRows` (`expandRows`: a variant display's
@@ -243,7 +224,7 @@ export function TreeSidebarMixin<S extends Row = Row>() {
       /**
        * #getter
        * Overridable hook: the row fields that are display plumbing,
-       * which the arrangement dialog never lists as a column.
+       * which the arrangement drawer never lists as a column.
        */
       get internalRowFields(): readonly string[] {
         return []
@@ -311,17 +292,6 @@ export function TreeSidebarMixin<S extends Row = Row>() {
       },
     }))
     .views(self => ({
-      /**
-       * #method
-       * Whether the arrangement dialog's submit of `next` drops the tree: an
-       * order that moves no row is not written, so it drops nothing.
-       */
-      rowOrderWillDropTree(next: readonly { name: string }[]) {
-        return (
-          !movesNoRow(next, self.arrangedRows) &&
-          self.orderDropsRowTree(orderOver(self.rowSort, next))
-        )
-      },
       /**
        * #getter
        * Overridable hook: whether the declarative `runClustering` run may
@@ -581,46 +551,6 @@ export function TreeSidebarMixin<S extends Row = Row>() {
             'hidden',
             self.rowHidden.filter(n => n !== name && n !== sample),
           )
-          persist()
-        },
-        /**
-         * #action
-         * The arrangement dialog's submit: the rows in their new order, each
-         * with the label the reader left on it, and the colors the dialog
-         * shows, `rows.colors` and `rows.color`, each written where it
-         * differs from the config's. The labels go to `rows` by the rule
-         * `labelEdits` states, and the order to `rows.sort` unless it moves
-         * no row, so a submit that changes nothing writes nothing.
-         */
-        applyRowEdits(
-          rows: readonly S[],
-          { color, colors }: RowColorEdits = {},
-        ) {
-          if (
-            color &&
-            !sameRowColor(liftRowColor(color), self.rowColorChannel)
-          ) {
-            writeRowColor(liftRowColor(color))
-          }
-          if (
-            colors &&
-            !compareStructural(colors, Object.fromEntries(self.rowColorPins))
-          ) {
-            write('colors', { ...colors })
-          }
-          write(
-            'labels',
-            labelEdits({
-              rows,
-              shown: self.arrangedRows,
-              adapter: self.expandedRows,
-              labels: self.rowLabels,
-              rowParent: row => self.rowParent(row),
-            }),
-          )
-          if (!movesNoRow(rows, self.arrangedRows)) {
-            writeOrder(rows)
-          }
           persist()
         },
         /**

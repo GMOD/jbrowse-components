@@ -54,7 +54,10 @@ export function isHiddenRow(
   hidden: ReadonlySet<string>,
   rowAlias?: RowAlias,
 ) {
-  return hidden.has(name) || hidden.has(rowAlias?.(name) ?? name)
+  return (
+    hidden.size > 0 &&
+    (hidden.has(name) || hidden.has(rowAlias?.(name) ?? name))
+  )
 }
 
 /**

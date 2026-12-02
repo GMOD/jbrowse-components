@@ -3,7 +3,6 @@ import { workCensus } from '@jbrowse/display-test-utils'
 import { runGenotypeClustering } from '../shared/runGenotypeClustering.ts'
 import { RECORDS_BAND_OFF, createTestEnvironment } from './testEnv.ts'
 
-import type { ProcessedSource } from '../shared/types.ts'
 import type { LinearVariantDisplayModel } from './model.ts'
 
 type Display = LinearVariantDisplayModel
@@ -70,10 +69,6 @@ test('what each row step recomputes, phased', async () => {
   const { display, view } = createTestEnvironment({
     displayConfig: { ...RECORDS_BAND_OFF, rows: { field: 'haplotype' } },
   }).createDisplay()
-  const firstEdited = (edit: Partial<ProcessedSource>) => {
-    const [first, ...rest] = display.arrangedRows
-    return [{ ...first!, ...edit }, ...rest]
-  }
   const table = await workCensus(display, [
     {
       name: 'initial load',
@@ -110,17 +105,14 @@ test('what each row step recomputes, phased', async () => {
     {
       name: 'relabel',
       run: () => {
-        display.applyRowEdits(firstEdited({ label: 'Renamed' }))
+        display.setRowLabels({ [display.arrangedRows[0]!.name]: 'Renamed' })
       },
     },
     {
       name: 'recolor',
       run: () => {
         const [first] = display.arrangedRows
-        display.applyRowEdits(display.arrangedRows, {
-          color: { field: 'name' },
-          colors: { [first!.name]: '#123456' },
-        })
+        display.setRowColorPins(new Map([[first!.name, '#123456']]))
       },
     },
     {

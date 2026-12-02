@@ -22,7 +22,7 @@ const GROUPED = [
 ] as WiggleSourceData[]
 
 function byGroup(display: ReturnType<typeof makeDisplay>) {
-  display.applyRowEdits(display.arrangedRows, { color: { field: 'group' } })
+  display.setRowColorChoice('group')
 }
 
 const rowColorKey = (display: ReturnType<typeof makeDisplay>) =>

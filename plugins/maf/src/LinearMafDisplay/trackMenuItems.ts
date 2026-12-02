@@ -41,7 +41,7 @@ import type { CoverageMenuModel } from '@jbrowse/alignments-core/coverageMenuIte
 import type { MenuItem } from '@jbrowse/core/ui'
 import type { ColorSchemeName } from '@jbrowse/core/util/colorSchemes'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
-import type { RowArrangementModel } from '@jbrowse/tree-sidebar'
+import type { RowOrderModel } from '@jbrowse/tree-sidebar'
 
 const MafClusterDialog = lazy(() => import('./components/MafClusterDialog.tsx'))
 
@@ -61,11 +61,7 @@ export function zoomGatedItem(item: MenuItem, hint: string | undefined) {
 }
 
 interface MafMenuSelf
-  extends
-    IStateTreeNode,
-    MafClusterSelf,
-    RowArrangementModel<MafRow>,
-    CoverageMenuModel {
+  extends IStateTreeNode, MafClusterSelf, RowOrderModel, CoverageMenuModel {
   hasLegendKey: boolean
   showLegend: boolean
   setShowLegend: (arg: boolean) => void
@@ -336,7 +332,7 @@ export function buildMafTrackMenuItems(self: MafMenuSelf): MenuItem[] {
     ...conservationResolutionMenuItems(self),
     ...makeShowSubMenu(showMenuItems(self)),
     ...rowOrderMenuItems(self, {
-      arrangement: { ready: !!self.arrangedRows.length },
+      ready: !!self.arrangedRows.length,
       cluster: {
         runItem: {
           label: 'Cluster rows by identity...',

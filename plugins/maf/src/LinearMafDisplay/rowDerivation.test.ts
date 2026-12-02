@@ -179,24 +179,20 @@ test('hiding the reference row prunes it from the rows and the tree', () => {
   expect(derived(display)).toMatchSnapshot()
 })
 
-test('a dialog reorder to a rotation keeps the supplied tree beside a relabel and a recolor, and a reset returns', () => {
+test('a reorder to a rotation keeps the supplied tree beside a relabel and a recolor, and a reset returns', () => {
   const display = loaded({ tree: true })
   const [hg38, panTro4, mm10] = display.arrangedRows
-  display.applyRowEdits([{ ...mm10!, label: 'House mouse' }, hg38!, panTro4!], {
-    color: { field: 'name' },
-    colors: { panTro4: '#123456' },
-  })
+  display.setRowColorPins(new Map([['panTro4', '#123456']]))
+  display.setRowLabels({ [mm10!.name]: 'House mouse' })
+  display.setRowOrder([mm10!, hg38!, panTro4!])
   expect(derived(display)).toMatchSnapshot()
   display.resetRowArrangement()
   expect(derived(display)).toMatchSnapshot()
 })
 
-test('a dialog recolor over an adapter color, in place', () => {
+test('a recolor over an adapter color, in place', () => {
   const display = loaded()
-  display.applyRowEdits(display.arrangedRows, {
-    color: { field: 'name' },
-    colors: { hg38: '#00ff00' },
-  })
+  display.setRowColorPins(new Map([['hg38', '#00ff00']]))
   expect(derived(display)).toMatchSnapshot()
 })
 

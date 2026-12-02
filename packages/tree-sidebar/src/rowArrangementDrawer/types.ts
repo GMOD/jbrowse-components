@@ -2,13 +2,24 @@ import { ROW_ARRANGEMENT_WIDGET } from './constants.ts'
 
 import type { ClusterRun } from '../TreeSidebarMixin.ts'
 import type { RowColorSetting } from '../color/rowColors.ts'
-import type { PlotColorControl } from '../rowArrangementDialog/RowArrangementDialog.tsx'
 import type { RowAlias } from '../rows/arrangeRows.ts'
 import type { Row } from '../types.ts'
 import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
 import type { Widget } from '@jbrowse/core/util'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
+
+export interface PlotColorControl {
+  above: string
+  below: string
+  /** Where the plot's color parts. */
+  cut: number
+  // `read` shows the pair beside `reason` and offers no edit, for a picture two
+  // colors cannot say.
+  mode: 'edit' | 'read'
+  reason?: string
+  onSubmit: (next: { above: string; below: string }) => void
+}
 
 /** The slice of a `TreeSidebarMixin` display the drawer reads and writes. */
 export interface RowArrangementDisplay extends IStateTreeNode {

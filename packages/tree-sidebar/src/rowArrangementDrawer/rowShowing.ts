@@ -24,6 +24,27 @@ export function listedRows(
 }
 
 /**
+ * Whether the drawer lists rows, which it does unless one row or none has a
+ * plot color to show in their place.
+ */
+export function showsRowTable(
+  display: Pick<
+    RowArrangementDisplay,
+    'discoveredRows' | 'rowArrangementPlotColor'
+  >,
+) {
+  return display.discoveredRows.length > 1 || !display.rowArrangementPlotColor
+}
+
+/** Whether the display's `rows` declares `member`; MAF's has no hides. */
+export function hasRowsMember(
+  display: Pick<RowArrangementDisplay, 'configuration'>,
+  member: 'hidden' | 'filter',
+) {
+  return Reflect.has(display.configuration.rows, member)
+}
+
+/**
  * Whether the table shows its swatch column: while some row draws a color or
  * has a pin, so rows with no color to show draw no empty boxes beside their
  * checkboxes. The row ⋮ sets a color while it is hidden.

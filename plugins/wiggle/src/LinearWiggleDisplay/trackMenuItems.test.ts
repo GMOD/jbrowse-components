@@ -1,6 +1,6 @@
 import { resolveSubMenu, staysOpenOnClick } from '@jbrowse/core/ui'
-import { openRowArrangementDrawer } from '@jbrowse/tree-sidebar/rowArrangementWidget'
 
+import { openRowArrangementDrawer } from '../../../../packages/tree-sidebar/src/rowArrangementDrawer/openRowArrangementDrawer.ts'
 import {
   createLoadedDisplay,
   createTestEnvironment,
@@ -10,9 +10,12 @@ import {
 import type { WiggleMark } from '../util.ts'
 import type { MenuItem } from '@jbrowse/core/ui'
 
-jest.mock('@jbrowse/tree-sidebar/rowArrangementWidget', () => ({
-  openRowArrangementDrawer: jest.fn(),
-}))
+jest.mock(
+  '../../../../packages/tree-sidebar/src/rowArrangementDrawer/openRowArrangementDrawer.ts',
+  () => ({
+    openRowArrangementDrawer: jest.fn(),
+  }),
+)
 
 // Driven off a real display instance rather than a structural stand-in: the menu
 // is built inline in the model's `trackMenuItems`, and its gates read getters

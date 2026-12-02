@@ -141,7 +141,7 @@ describe('variant display colorBy', () => {
     model.setSources(sources)
     expect(model.rowPaletteDeals).toBe(false)
     expect(model.rowColorChoice).toBe('')
-    model.applyRowEdits(model.arrangedRows, { colors: { HG001: '#123456' } })
+    model.setRowColorPins(new Map([['HG001', '#123456']]))
     expect(model.rowColorChoice).toBe('')
     expect(model.drawnRows[0]!.rowColor).toBe('#123456')
     expect(model.drawnRows[1]!.rowColor).toBeUndefined()

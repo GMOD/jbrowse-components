@@ -64,7 +64,7 @@ export type {
   RowColorSetting,
 } from './color/rowColors.ts'
 export { rowColorChoiceLabel } from './color/rowColorChoice.ts'
-export type { RowColorEdits, RowColorSnapshot } from './color/rowColorChoice.ts'
+export type { RowColorSnapshot } from './color/rowColorChoice.ts'
 export type {
   RowAnnotationDeal,
   RowAnnotationDrawn,
@@ -95,17 +95,14 @@ export {
   treeSidebarShowMenuItems,
 } from './menus/treeMenuItems.ts'
 export { rowOrderMenuItems } from './menus/rowArrangementMenuItem.ts'
+export type { RowOrderModel } from './menus/rowArrangementMenuItem.ts'
 export { RowHeightMixin } from './rowHeight/RowHeightMixin.ts'
 export { rowHeightMenuItem } from './rowHeight/rowHeightMenu.ts'
 export type {
   RowHeightModel,
   RowHeightPreset,
 } from './rowHeight/rowHeightMenu.ts'
-export type {
-  PlotColorControl,
-  RowArrangementDialogProps,
-  RowArrangementModel,
-} from './rowArrangementDialog/RowArrangementDialog.tsx'
+export type { PlotColorControl } from './rowArrangementDrawer/types.ts'
 // Displays reach the layout through `TreeSidebarMixin`'s `hierarchy`;
 // `clusterLayout` stays public only for SVG-export tests.
 export { clusterLayout } from './tree/hierarchy.ts'

@@ -7,19 +7,10 @@ import type { RowAnnotationSetting } from './rowAnnotations.ts'
 import type { RowColorScaleSetting, RowColorSetting } from './rowColors.ts'
 import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
 
-/** The `rows.color` object as a config or the dialog writes it. */
+/** The `rows.color` object as a config or the drawer writes it. */
 export interface RowColorSnapshot {
   field?: string
   scale?: Partial<RowColorScaleSetting>
-}
-
-/**
- * What the arrangement dialog's submit writes of the colors, each where
- * given: `rows.color`, and `rows.colors`, the colors pinned on rows by name.
- */
-export interface RowColorEdits {
-  color?: RowColorSnapshot
-  colors?: Readonly<Record<string, string>>
 }
 
 /**

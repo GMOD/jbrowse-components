@@ -61,11 +61,7 @@ describe('LinearWiggleDisplay clears its hover when the content moves', () => {
     }
     display.setHoveredFeature(rowHover)
 
-    display.applyRowEdits(
-      display.arrangedRows.map((s, i) =>
-        i === 0 ? { ...s, label: 'Renamed' } : s,
-      ),
-    )
+    display.setRowLabels({ [display.arrangedRows[0]!.name]: 'Renamed' })
     expect(display.hoveredFeature).toEqual(rowHover)
 
     display.setRowOrder([{ name: 'b' }, { name: 'a' }])

@@ -8,8 +8,6 @@ import {
   workerResult,
 } from './testEnv.ts'
 
-import type { Row } from '@jbrowse/tree-sidebar'
-
 beforeEach(() => {
   jest.useFakeTimers()
 })
@@ -38,10 +36,6 @@ test('what each row step recomputes', async () => {
     REGIONS,
   ).createDisplay()
   view.zoomTo(view.bpPerPx / 2)
-  const firstEdited = (edit: Partial<Row>) => {
-    const [first, ...rest] = display.arrangedRows
-    return [{ ...first!, ...edit }, ...rest]
-  }
   const table = await workCensus(display, [
     {
       name: 'initial load',
@@ -77,17 +71,14 @@ test('what each row step recomputes', async () => {
     {
       name: 'relabel',
       run: () => {
-        display.applyRowEdits(firstEdited({ label: 'Renamed' }))
+        display.setRowLabels({ [display.arrangedRows[0]!.name]: 'Renamed' })
       },
     },
     {
       name: 'recolor',
       run: () => {
         const [first] = display.arrangedRows
-        display.applyRowEdits(display.arrangedRows, {
-          color: { field: 'name' },
-          colors: { [first!.name]: '#123456' },
-        })
+        display.setRowColorPins(new Map([[first!.name, '#123456']]))
       },
     },
     {

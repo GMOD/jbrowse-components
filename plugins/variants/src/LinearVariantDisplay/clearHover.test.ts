@@ -86,11 +86,7 @@ test('a row reorder clears the hover, a relabel does not', () => {
   display.setCellData(cellDataOf({ rowNames: ['S0', 'S1'] }))
   display.setHoveredFeature(HOVER)
 
-  display.applyRowEdits(
-    display.arrangedRows.map((s, i) =>
-      i === 0 ? { ...s, label: 'Renamed' } : s,
-    ),
-  )
+  display.setRowLabels({ [display.arrangedRows[0]!.name]: 'Renamed' })
   expect(display.hoveredFeature).toEqual(HOVER)
 
   display.setRowOrder([{ name: 'S1' }, { name: 'S0' }])

@@ -100,7 +100,11 @@ const RowColorSection = observer(function RowColorSection({
   const byField = choice !== '' && choice !== 'name' ? choice : undefined
   const offersEachRow = display.sharesPanel || choice === 'name'
   const labelId = useId()
-  return (
+  const offersNothing =
+    choice === '' &&
+    !offersEachRow &&
+    display.rowColorFieldsOffered.length === 0
+  return offersNothing ? null : (
     <>
       <div className={classes.choice}>
         <Typography variant="body2" id={labelId}>

@@ -38,7 +38,6 @@ import {
   sortRowsHereMenuItem,
   treeSidebarShowMenuItems,
 } from '@jbrowse/tree-sidebar'
-import { openRowArrangementDrawer } from '@jbrowse/tree-sidebar/rowArrangementWidget'
 import {
   SCORE_RANGE_LABEL,
   YFieldConfigMixin,
@@ -662,15 +661,9 @@ export default function stateModelFactory(
           ...makeShowSubMenu(showItems),
           ...makeMarkSizeMenuItems(self),
           ...rowOrderMenuItems(self, {
-            // `ready: true`: a swatch waits for no row list, and a gate would
-            // grey out the only color route on a plain BigWig until a fetch
-            // lands
-            arrangement: {
-              ready: true,
-              onOpen: () => {
-                openRowArrangementDrawer(self)
-              },
-            },
+            // a swatch waits for no row list, and a gate would grey out the
+            // only color route on a plain BigWig until a fetch lands
+            ready: true,
             // a row order exists only once the sources are on rows of their
             // own: a tree over the sources has no leaf per grouped row
             cluster:

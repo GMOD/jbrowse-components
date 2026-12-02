@@ -3,8 +3,6 @@ import { workCensus } from '@jbrowse/display-test-utils'
 import { runWiggleClustering } from './runWiggleClustering.ts'
 import { createTestEnvironment, makeMultiWiggleData } from './testEnv.ts'
 
-import type { Source } from '../util.ts'
-
 beforeEach(() => {
   jest.useFakeTimers()
 })
@@ -24,10 +22,6 @@ test('what each row step recomputes', async () => {
     displayConfig: { rows: 'source', defaultRendering: 'line' },
   })
   const { display, view } = createDisplay()
-  const firstEdited = (edit: Partial<Source>) => {
-    const [first, ...rest] = display.arrangedRows
-    return [{ ...first!, ...edit }, ...rest]
-  }
   const table = await workCensus(display, [
     {
       name: 'initial load',
@@ -67,17 +61,14 @@ test('what each row step recomputes', async () => {
     {
       name: 'relabel',
       run: () => {
-        display.applyRowEdits(firstEdited({ label: 'Renamed' }))
+        display.setRowLabels({ [display.arrangedRows[0]!.name]: 'Renamed' })
       },
     },
     {
       name: 'recolor',
       run: () => {
         const [first] = display.arrangedRows
-        display.applyRowEdits(display.arrangedRows, {
-          color: { field: 'name' },
-          colors: { [first!.name]: '#123456' },
-        })
+        display.setRowColorPins(new Map([[first!.name, '#123456']]))
       },
     },
     {

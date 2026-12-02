@@ -108,11 +108,9 @@ describe('variant display row placement', () => {
       void display.perRegionCellMap
     })
     const before = display.perRegionCellMap.get(0)
-    display.applyRowEdits(
-      display.arrangedRows.map((s, i) =>
-        i === 0 ? { ...s, label: 'Renamed' } : s,
-      ),
-      { colors: { [display.arrangedRows[0]!.name]: '#123456' } },
+    display.setRowLabels({ [display.arrangedRows[0]!.name]: 'Renamed' })
+    display.setRowColorPins(
+      new Map([[display.arrangedRows[0]!.name, '#123456']]),
     )
     expect(display.perRegionCellMap.get(0)).toBe(before)
     display.setRowOrder([{ name: 'S1' }, { name: 'S0' }, { name: 'S2' }])

@@ -5,7 +5,6 @@ import { emptyMafCoverage } from './components/coverage.fixture.ts'
 import { runMafClustering } from './runMafClustering.ts'
 import { createMafTestEnvironment, stageDetailRegion } from './testEnv.ts'
 
-import type { MafRow } from '../types.ts'
 import type { LinearMafDisplayModel } from './stateModel.ts'
 
 beforeEach(() => {
@@ -56,10 +55,6 @@ test('what each row step recomputes', async () => {
   const { display, view } = createMafTestEnvironment().createDisplay({
     regions: REGIONS,
   })
-  const firstEdited = (edit: Partial<MafRow>) => {
-    const [first, ...rest] = display.arrangedRows
-    return [{ ...first!, ...edit }, ...rest]
-  }
   const table = await workCensus(display, [
     {
       name: 'initial load',
@@ -95,17 +90,14 @@ test('what each row step recomputes', async () => {
     {
       name: 'relabel',
       run: () => {
-        display.applyRowEdits(firstEdited({ label: 'Renamed' }))
+        display.setRowLabels({ [display.arrangedRows[0]!.name]: 'Renamed' })
       },
     },
     {
       name: 'recolor',
       run: () => {
         const [first] = display.arrangedRows
-        display.applyRowEdits(display.arrangedRows, {
-          color: { field: 'name' },
-          colors: { [first!.name]: '#123456' },
-        })
+        display.setRowColorPins(new Map([[first!.name, '#123456']]))
       },
     },
     {

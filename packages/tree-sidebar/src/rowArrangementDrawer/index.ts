@@ -9,8 +9,6 @@ import { stateModelFactory } from './stateModel.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
 
-export { openRowArrangementDrawer } from './openRowArrangementDrawer.ts'
-
 /**
  * #api
  * Registers the drawer widget the row displays' "Edit colors/arrangement..."

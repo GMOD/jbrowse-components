@@ -11,7 +11,7 @@ import { getSnapshot, types } from '@jbrowse/mobx-state-tree'
 import { autorun } from 'mobx'
 
 import { TreeSidebarMixin } from './TreeSidebarMixin.ts'
-import { withPair } from './color/rowColorChoice.ts'
+import { liftRowColor, withPair } from './color/rowColorChoice.ts'
 import {
   SIDEBAR_HINT_LINE_PX,
   TREE_RESIZE_HANDLE_WIDTH,
@@ -572,7 +572,7 @@ describe('a guide tree the display supplies', () => {
   it('draws while the domain honours a rotation of it', () => {
     const display = makeGuided()
     expect(display.rowTree).toBe(GUIDE)
-    expect(display.rowOrderWillDropTree(named(['c', 'b', 'a']))).toBe(false)
+    expect(display.orderDropsRowTree(['c', 'b', 'a'])).toBe(false)
     display.setRowOrder(named(['c', 'b', 'a']))
     expect(display.rowTree).toBe(GUIDE)
     expect(getLeafNames(display.parsedTree!)).toEqual(['c', 'b', 'a'])
@@ -580,7 +580,7 @@ describe('a guide tree the display supplies', () => {
 
   it('hides under an order no rotation produces, and returns on reset', () => {
     const display = makeGuided()
-    expect(display.rowOrderWillDropTree(named(['a', 'c', 'b']))).toBe(true)
+    expect(display.orderDropsRowTree(['a', 'c', 'b'])).toBe(true)
     display.setRowOrder(named(['a', 'c', 'b']))
     expect(display.rowTree).toBeUndefined()
     expect(display.parsedTree).toBeUndefined()
@@ -600,7 +600,7 @@ describe('a guide tree the display supplies', () => {
     })
     expect(display.guideTreeHonoursDomain).toBe(true)
     expect(display.rowTree).toBe(runTree)
-    expect(display.rowOrderWillDropTree(named(['c', 'b', 'a']))).toBe(true)
+    expect(display.orderDropsRowTree(['c', 'b', 'a'])).toBe(true)
     display.resetRowArrangement()
     expect(display.rowTree).toBe(GUIDE)
   })
@@ -687,7 +687,7 @@ describe('a tree the config supplies in `rows.tree`', () => {
 
   it('rotates under an order some rotation lists', () => {
     const display = makeSupplied()
-    expect(display.rowOrderWillDropTree(named(['c', 'b', 'a']))).toBe(false)
+    expect(display.orderDropsRowTree(['c', 'b', 'a'])).toBe(false)
     display.setRowOrder(named(['c', 'b', 'a']))
     expect(display.rowTree).toBe(TREE)
     expect(getLeafNames(display.parsedTree!)).toEqual(['c', 'b', 'a'])
@@ -695,7 +695,7 @@ describe('a tree the config supplies in `rows.tree`', () => {
 
   it('drops under an order no rotation lists', () => {
     const display = makeSupplied()
-    expect(display.rowOrderWillDropTree(named(['a', 'c', 'b']))).toBe(true)
+    expect(display.orderDropsRowTree(['a', 'c', 'b'])).toBe(true)
     display.setRowOrder(named(['a', 'c', 'b']))
     expect(display.rowTree).toBeUndefined()
   })
@@ -787,46 +787,6 @@ describe('a focus written against a row alias', () => {
     expect(display.drawnRows.map(r => r.name)).toEqual(['A HP1', 'A HP2'])
     expect(getLeafNames(display.root!)).toEqual(['A HP1', 'A HP2'])
     expect(display.hierarchy).toBeDefined()
-  })
-})
-
-describe('a dialog submit after a region adds a row', () => {
-  function makeGrowing() {
-    return types
-      .compose(
-        'GrowingTreeDisplay',
-        TreeSidebarMixin(),
-        types.model({
-          type: types.literal('GrowingTreeDisplay'),
-          configuration: configSchema,
-        }),
-      )
-      .volatile(() => ({ names: ['b', 'c'] }))
-      .views(self => ({
-        get discoveredRows() {
-          return self.names.map(name => ({ name }))
-        },
-      }))
-      .actions(self => ({
-        reveal(name: string) {
-          self.names = [...self.names, name]
-        },
-      }))
-      .create({
-        type: 'GrowingTreeDisplay',
-        configuration: { rows: { tree: '(b:1,c:1);' } },
-      })
-  }
-
-  it('reads the rows left in place as no move', () => {
-    const display = makeGrowing()
-    const dialog = display.arrangedRows
-    display.reveal('a')
-    expect(display.rowOrderWillDropTree(dialog)).toBe(false)
-    display.applyRowEdits(dialog)
-    expect(display.rowSort).toEqual([])
-    expect(display.rowTree).toBe('(b:1,c:1);')
-    expect(display.arrangedRows.map(r => r.name)).toEqual(['b', 'c', 'a'])
   })
 })
 
@@ -1132,9 +1092,7 @@ describe('the row palette', () => {
     const palette = display.resolvedRowColors
     display.setRowOrder([{ name: 'c' }, { name: 'b' }, { name: 'a' }])
     display.setRowFocus(['a'])
-    display.applyRowEdits(
-      display.arrangedRows.map(r => ({ ...r, label: r.name.toUpperCase() })),
-    )
+    display.setRowLabels({ a: 'A', b: 'B', c: 'C' })
     expect(display.rowLabels).toEqual({ a: 'A', b: 'B', c: 'C' })
     expect(display.resolvedRowColors).toBe(palette)
     stop()
@@ -1151,36 +1109,26 @@ describe('the row palette', () => {
   })
 })
 
-// The dialog shows `rows.color` and the pins `rows.colors` and submits them;
-// the rows carry only their order and labels.
-describe('a dialog submit of the row colors', () => {
+// The drawer writes `rows.color` and the pins `rows.colors`; the rows carry
+// only their order and labels.
+describe('a write of the row colors', () => {
   const makeGrouped = (configuration: Record<string, unknown> = {}) =>
     makeRowDisplay(configuration, { shared: true })
 
-  it('reads no color off the rows', () => {
+  it("writes an attribute's colors as written", () => {
     const display = makeGrouped({ rows: { color: 'group' } })
-    const before = colorsOf(display)
-    const [a, b, c] = display.arrangedRows
-    display.applyRowEdits([a!, { ...b!, rowColor: '#123456' }, c!])
-    expect(display.rowColorChoice).toBe('group')
-    expect(colorsOf(display)).toEqual(before)
-  })
-
-  it("writes an attribute's colors as the dialog shows them", () => {
-    const display = makeGrouped({ rows: { color: 'group' } })
-    display.applyRowEdits(display.arrangedRows, {
-      color: { field: 'group', scale: { domain: ['y'], range: ['#abcdef'] } },
+    display.setRowColorChannel({
+      field: 'group',
+      scale: { domain: ['y'], range: ['#abcdef'] },
     })
     expect(display.resolvedRowColors.get('b')).toBe('#abcdef')
     expect(display.resolvedRowColors.get('a')).toBe(p(0))
   })
 
-  it("writes Each row's picks as the dialog shows them", () => {
+  it("writes Each row's picks as written", () => {
     const display = makeGrouped({ rows: { color: 'group' } })
-    display.applyRowEdits(display.arrangedRows, {
-      color: { field: 'name' },
-      colors: { b: '#123456' },
-    })
+    display.setRowColorChannel(liftRowColor({ field: 'name' }))
+    display.setRowColorPins(new Map([['b', '#123456']]))
     expect(display.rowColorChoice).toBe('name')
     expect(
       Object.fromEntries(pairedColorsOf(display.rowColorSetting.scale)),
@@ -1213,10 +1161,8 @@ describe('a dialog submit of the row colors', () => {
   // None is rows.color alone: it colors no row but the pins.
   it('paints only the pins under None', () => {
     const display = makeGrouped()
-    display.applyRowEdits(display.arrangedRows, {
-      color: { field: 'name', scale: { unknown: '' } },
-      colors: { b: '#123456' },
-    })
+    display.setRowColorChannel(liftRowColor({ scale: { unknown: '' } }))
+    display.setRowColorPins(new Map([['b', '#123456']]))
     expect(display.rowColorChoice).toBe('')
     expect(colorsOf(display)).toEqual({ b: '#123456' })
   })
@@ -1224,41 +1170,15 @@ describe('a dialog submit of the row colors', () => {
   it('None colors no row', () => {
     const display = makeGrouped({ rows: { colors: { b: '#00f' } } })
     expect(display.resolvedRowColors.size).toBe(3)
-    display.applyRowEdits(display.arrangedRows, {
-      color: { field: 'name', scale: { unknown: '' } },
-      colors: {},
-    })
+    display.setRowColorChannel(liftRowColor({ scale: { unknown: '' } }))
+    display.setRowColorPins(new Map())
     expect(display.rowColorChoice).toBe('')
     expect(display.resolvedRowColors.size).toBe(0)
   })
 
-  it("a submit with no color object keeps an attribute's unknown: ''", () => {
-    const listed = {
-      field: 'group',
-      scale: { domain: ['y'], range: ['#abcdef'], unknown: '' },
-    }
-    const display = makeGrouped({ rows: { color: listed } })
-    display.applyRowEdits([...display.arrangedRows].reverse())
-    expect(display.rowColorSetting).toEqual(listed)
-    expect(display.rowColorChoice).toBe('group')
-  })
-
-  it("a submit with no color object keeps unknown: '#ccc'", () => {
-    const display = makeGrouped({
-      rows: { colors: { b: '#00f' }, color: { scale: { unknown: '#ccc' } } },
-    })
-    display.applyRowEdits(
-      display.arrangedRows.map(r => ({ ...r, label: r.name.toUpperCase() })),
-    )
-    expect(display.rowColorSetting.scale.unknown).toBe('#ccc')
-    expect(colorsOf(display)).toEqual({ a: '#ccc', b: '#00f', c: '#ccc' })
-  })
-
   it('counts None as no custom arrangement, which a reset keeps', () => {
     const display = makeGrouped()
-    display.applyRowEdits(display.arrangedRows, {
-      color: { field: 'name', scale: { unknown: '' } },
-    })
+    display.setRowColorChannel(liftRowColor({ scale: { unknown: '' } }))
     expect(display.resolvedRowColors.size).toBe(0)
     expect(display.rowColorIsCustom).toBe(false)
     display.resetRowArrangement()
@@ -1267,9 +1187,7 @@ describe('a dialog submit of the row colors', () => {
 
   it('counts a pick under Each row as custom, and a reset deals the palette again', () => {
     const display = makeGrouped()
-    display.applyRowEdits(display.arrangedRows, {
-      colors: { b: '#123456' },
-    })
+    display.setRowColorPins(new Map([['b', '#123456']]))
     expect(display.rowColorIsCustom).toBe(false)
     expect(display.rowArrangementIsCustom).toBe(true)
     display.resetRowArrangement()
@@ -1279,31 +1197,16 @@ describe('a dialog submit of the row colors', () => {
 
   it('counts a value recolor as custom, and a reset keeps the color by', () => {
     const display = makeGrouped()
-    display.applyRowEdits(display.arrangedRows, {
-      color: { field: 'group' },
-    })
+    display.setRowColorChannel(liftRowColor('group'))
     expect(display.rowColorIsCustom).toBe(false)
-    display.applyRowEdits(display.arrangedRows, {
-      color: { field: 'group', scale: { domain: ['y'], range: ['#abcdef'] } },
+    display.setRowColorChannel({
+      field: 'group',
+      scale: { domain: ['y'], range: ['#abcdef'] },
     })
     expect(display.rowColorIsCustom).toBe(true)
     display.resetRowArrangement()
     expect(display.rowColorChoice).toBe('group')
     expect(display.resolvedRowColors.get('b')).toBe(p(1))
-  })
-
-  it('writes nothing on a submit that changes nothing', () => {
-    const display = makeGrouped({
-      rows: {
-        color: { field: 'group', scale: { domain: ['y'], range: ['#abcdef'] } },
-      },
-    })
-    const before = getSnapshot(display.configuration)
-    display.applyRowEdits(display.arrangedRows, {
-      color: { field: 'group', scale: { domain: ['y'], range: ['#abcdef'] } },
-      colors: {},
-    })
-    expect(getSnapshot(display.configuration)).toBe(before)
   })
 })
 

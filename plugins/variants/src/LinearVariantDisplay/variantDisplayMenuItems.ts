@@ -40,7 +40,6 @@ import {
   sortRowsHereMenuItem,
   treeSidebarShowMenuItems,
 } from '@jbrowse/tree-sidebar'
-import { openRowArrangementDrawer } from '@jbrowse/tree-sidebar/rowArrangementWidget'
 import MenuOpenIcon from '@mui/icons-material/MenuOpen'
 import SplitscreenIcon from '@mui/icons-material/Splitscreen'
 import ViewQuiltIcon from '@mui/icons-material/ViewQuilt'
@@ -480,12 +479,7 @@ export function variantTrackMenuItems(
     ...recordsHeightMenuItems(self),
     ...(self.drawsGenotypeRows
       ? rowOrderMenuItems(self, {
-          arrangement: {
-            ready: self.clusteringReady,
-            onOpen: () => {
-              openRowArrangementDrawer(self)
-            },
-          },
+          ready: self.clusteringReady,
           cluster: {
             runItem: {
               label: 'Cluster rows by genotype...',

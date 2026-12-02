@@ -61,7 +61,7 @@ function rowsMenuItems(self: LinearMarkDisplayModel): MenuItem[] {
   return [
     rowHeightMenuItem(self, ROW_HEIGHT_PRESETS),
     ...rowOrderMenuItems(self, {
-      arrangement: { ready: self.arrangedRows.length > 0 },
+      ready: self.arrangedRows.length > 0,
       cluster: {
         runItem: {
           label: 'Cluster rows by similarity...',

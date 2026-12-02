@@ -399,197 +399,6 @@ exports[`a declared order rotates a supplied tree 2`] = `
 }
 `;
 
-exports[`a dialog recolor over an adapter color, in place 1`] = `
-{
-  "arrangedRows": [
-    {
-      "label": "Human",
-      "name": "hg38",
-      "rowColor": "#00ff00",
-    },
-    {
-      "label": "Chimp",
-      "name": "panTro4",
-      "rowColor": undefined,
-    },
-    {
-      "label": "Mouse",
-      "name": "mm10",
-      "rowColor": "#0000aa",
-    },
-  ],
-  "drawnRows": [
-    {
-      "label": "Human",
-      "name": "hg38",
-      "rowColor": "#00ff00",
-    },
-    {
-      "label": "Chimp",
-      "name": "panTro4",
-      "rowColor": undefined,
-    },
-    {
-      "label": "Mouse",
-      "name": "mm10",
-      "rowColor": "#0000aa",
-    },
-  ],
-  "rowArrangementIsCustom": true,
-  "rowFocusKey": undefined,
-  "rowTree": undefined,
-  "rpcProps": {
-    "interbaseIndicators": {
-      "count": {
-        "min": 4,
-        "strict": false,
-      },
-      "depth": {
-        "min": 8,
-        "strict": false,
-      },
-      "fraction": {
-        "min": 0.3,
-        "strict": true,
-      },
-    },
-    "rowFocus": undefined,
-  },
-  "treeDrawn": false,
-  "treeLeaves": undefined,
-}
-`;
-
-exports[`a dialog reorder to a rotation keeps the supplied tree beside a relabel and a recolor, and a reset returns 1`] = `
-{
-  "arrangedRows": [
-    {
-      "label": "House mouse",
-      "name": "mm10",
-      "rowColor": "#0000aa",
-    },
-    {
-      "label": "Human",
-      "name": "hg38",
-      "rowColor": "#aa0000",
-    },
-    {
-      "label": "Chimp",
-      "name": "panTro4",
-      "rowColor": "#123456",
-    },
-  ],
-  "drawnRows": [
-    {
-      "label": "House mouse",
-      "name": "mm10",
-      "rowColor": "#0000aa",
-    },
-    {
-      "label": "Human",
-      "name": "hg38",
-      "rowColor": "#aa0000",
-    },
-    {
-      "label": "Chimp",
-      "name": "panTro4",
-      "rowColor": "#123456",
-    },
-  ],
-  "rowArrangementIsCustom": true,
-  "rowFocusKey": undefined,
-  "rowTree": "((hg38,panTro4),mm10);",
-  "rpcProps": {
-    "interbaseIndicators": {
-      "count": {
-        "min": 4,
-        "strict": false,
-      },
-      "depth": {
-        "min": 8,
-        "strict": false,
-      },
-      "fraction": {
-        "min": 0.3,
-        "strict": true,
-      },
-    },
-    "rowFocus": undefined,
-  },
-  "treeDrawn": true,
-  "treeLeaves": [
-    "mm10",
-    "hg38",
-    "panTro4",
-  ],
-}
-`;
-
-exports[`a dialog reorder to a rotation keeps the supplied tree beside a relabel and a recolor, and a reset returns 2`] = `
-{
-  "arrangedRows": [
-    {
-      "label": "Human",
-      "name": "hg38",
-      "rowColor": "#aa0000",
-    },
-    {
-      "label": "Chimp",
-      "name": "panTro4",
-      "rowColor": undefined,
-    },
-    {
-      "label": "Mouse",
-      "name": "mm10",
-      "rowColor": "#0000aa",
-    },
-  ],
-  "drawnRows": [
-    {
-      "label": "Human",
-      "name": "hg38",
-      "rowColor": "#aa0000",
-    },
-    {
-      "label": "Chimp",
-      "name": "panTro4",
-      "rowColor": undefined,
-    },
-    {
-      "label": "Mouse",
-      "name": "mm10",
-      "rowColor": "#0000aa",
-    },
-  ],
-  "rowArrangementIsCustom": false,
-  "rowFocusKey": undefined,
-  "rowTree": "((hg38,panTro4),mm10);",
-  "rpcProps": {
-    "interbaseIndicators": {
-      "count": {
-        "min": 4,
-        "strict": false,
-      },
-      "depth": {
-        "min": 8,
-        "strict": false,
-      },
-      "fraction": {
-        "min": 0.3,
-        "strict": true,
-      },
-    },
-    "rowFocus": undefined,
-  },
-  "treeDrawn": true,
-  "treeLeaves": [
-    "hg38",
-    "panTro4",
-    "mm10",
-  ],
-}
-`;
-
 exports[`a discovered row joins after a reorder 1`] = `
 {
   "arrangedRows": [
@@ -985,6 +794,67 @@ exports[`a focused cluster run keeps the hidden row after the clade 2`] = `
 }
 `;
 
+exports[`a recolor over an adapter color, in place 1`] = `
+{
+  "arrangedRows": [
+    {
+      "label": "Human",
+      "name": "hg38",
+      "rowColor": "#00ff00",
+    },
+    {
+      "label": "Chimp",
+      "name": "panTro4",
+      "rowColor": undefined,
+    },
+    {
+      "label": "Mouse",
+      "name": "mm10",
+      "rowColor": "#0000aa",
+    },
+  ],
+  "drawnRows": [
+    {
+      "label": "Human",
+      "name": "hg38",
+      "rowColor": "#00ff00",
+    },
+    {
+      "label": "Chimp",
+      "name": "panTro4",
+      "rowColor": undefined,
+    },
+    {
+      "label": "Mouse",
+      "name": "mm10",
+      "rowColor": "#0000aa",
+    },
+  ],
+  "rowArrangementIsCustom": true,
+  "rowFocusKey": undefined,
+  "rowTree": undefined,
+  "rpcProps": {
+    "interbaseIndicators": {
+      "count": {
+        "min": 4,
+        "strict": false,
+      },
+      "depth": {
+        "min": 8,
+        "strict": false,
+      },
+      "fraction": {
+        "min": 0.3,
+        "strict": true,
+      },
+    },
+    "rowFocus": undefined,
+  },
+  "treeDrawn": false,
+  "treeLeaves": undefined,
+}
+`;
+
 exports[`a reorder no rotation of the supplied tree produces drops it, and a reset restores it 1`] = `
 {
   "arrangedRows": [
@@ -1107,6 +977,136 @@ exports[`a reorder no rotation of the supplied tree produces drops it, and a res
     "mm10",
     "hg38",
     "panTro4",
+  ],
+}
+`;
+
+exports[`a reorder to a rotation keeps the supplied tree beside a relabel and a recolor, and a reset returns 1`] = `
+{
+  "arrangedRows": [
+    {
+      "label": "House mouse",
+      "name": "mm10",
+      "rowColor": "#0000aa",
+    },
+    {
+      "label": "Human",
+      "name": "hg38",
+      "rowColor": "#aa0000",
+    },
+    {
+      "label": "Chimp",
+      "name": "panTro4",
+      "rowColor": "#123456",
+    },
+  ],
+  "drawnRows": [
+    {
+      "label": "House mouse",
+      "name": "mm10",
+      "rowColor": "#0000aa",
+    },
+    {
+      "label": "Human",
+      "name": "hg38",
+      "rowColor": "#aa0000",
+    },
+    {
+      "label": "Chimp",
+      "name": "panTro4",
+      "rowColor": "#123456",
+    },
+  ],
+  "rowArrangementIsCustom": true,
+  "rowFocusKey": undefined,
+  "rowTree": "((hg38,panTro4),mm10);",
+  "rpcProps": {
+    "interbaseIndicators": {
+      "count": {
+        "min": 4,
+        "strict": false,
+      },
+      "depth": {
+        "min": 8,
+        "strict": false,
+      },
+      "fraction": {
+        "min": 0.3,
+        "strict": true,
+      },
+    },
+    "rowFocus": undefined,
+  },
+  "treeDrawn": true,
+  "treeLeaves": [
+    "mm10",
+    "hg38",
+    "panTro4",
+  ],
+}
+`;
+
+exports[`a reorder to a rotation keeps the supplied tree beside a relabel and a recolor, and a reset returns 2`] = `
+{
+  "arrangedRows": [
+    {
+      "label": "Human",
+      "name": "hg38",
+      "rowColor": "#aa0000",
+    },
+    {
+      "label": "Chimp",
+      "name": "panTro4",
+      "rowColor": undefined,
+    },
+    {
+      "label": "Mouse",
+      "name": "mm10",
+      "rowColor": "#0000aa",
+    },
+  ],
+  "drawnRows": [
+    {
+      "label": "Human",
+      "name": "hg38",
+      "rowColor": "#aa0000",
+    },
+    {
+      "label": "Chimp",
+      "name": "panTro4",
+      "rowColor": undefined,
+    },
+    {
+      "label": "Mouse",
+      "name": "mm10",
+      "rowColor": "#0000aa",
+    },
+  ],
+  "rowArrangementIsCustom": false,
+  "rowFocusKey": undefined,
+  "rowTree": "((hg38,panTro4),mm10);",
+  "rpcProps": {
+    "interbaseIndicators": {
+      "count": {
+        "min": 4,
+        "strict": false,
+      },
+      "depth": {
+        "min": 8,
+        "strict": false,
+      },
+      "fraction": {
+        "min": 0.3,
+        "strict": true,
+      },
+    },
+    "rowFocus": undefined,
+  },
+  "treeDrawn": true,
+  "treeLeaves": [
+    "hg38",
+    "panTro4",
+    "mm10",
   ],
 }
 `;

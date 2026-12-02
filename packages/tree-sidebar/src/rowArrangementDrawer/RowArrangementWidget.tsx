@@ -3,14 +3,13 @@ import { makeStyles } from '@jbrowse/core/util/tss-react'
 import { Link, Typography } from '@mui/material'
 import { observer } from 'mobx-react'
 
-import PlotColorRow from '../rowArrangementDialog/PlotColorRow.tsx'
+import PlotColorRow from './PlotColorRow.tsx'
 import RowColorSection from './RowColorSection.tsx'
 import RowShowTable from './RowShowTable.tsx'
-import { listedRows } from './rowShowing.ts'
+import { listedRows, showsRowTable } from './rowShowing.ts'
 
-import type { PlotColorControl } from '../rowArrangementDialog/RowArrangementDialog.tsx'
 import type { RowArrangementWidgetModel } from './stateModel.ts'
-import type { RowArrangementDisplay } from './types.ts'
+import type { PlotColorControl, RowArrangementDisplay } from './types.ts'
 
 const useStyles = makeStyles()(theme => ({
   root: {
@@ -99,7 +98,7 @@ const DrawerBody = observer(function DrawerBody({
       className={classes.root}
       style={{ height: `calc(100% - ${toolbarHeight}px)` }}
     >
-      {display.discoveredRows.length > 1 ? (
+      {showsRowTable(display) ? (
         <>
           <RowColorSection display={display} />
           <NarrowingLine model={model} display={display} />

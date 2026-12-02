@@ -1,5 +1,6 @@
 import { ConfigurationSchema } from '@jbrowse/core/configuration'
 import { createJBrowseTheme } from '@jbrowse/core/ui/theme'
+import { rowArrangementConfigSchema } from '@jbrowse/display-kit/rowArrangementConfigSchema'
 import { rowsConfigSchema } from '@jbrowse/display-kit/rowsConfigSchema'
 import { types } from '@jbrowse/mobx-state-tree'
 import { ThemeProvider } from '@mui/material'
@@ -84,6 +85,32 @@ function listed() {
     .getAllByRole('checkbox', { name: /^Show [a-z]$/, hidden: true })
     .map(box => box.getAttribute('aria-label'))
 }
+
+test("a display whose rows has no `hidden`, as MAF's, gets no checkboxes", () => {
+  const SpeciesDisplay = Display.named('SpeciesDisplay').props({
+    configuration: ConfigurationSchema('SpeciesDisplay', {
+      rows: rowArrangementConfigSchema,
+    }),
+  })
+  const root = types
+    .model({ display: SpeciesDisplay, widget: widgetModelOver(SpeciesDisplay) })
+    .volatile(() => ({ rpcManager: {}, configuration: {} }))
+    .create({
+      display: {
+        id: 'd',
+        type: 'ShowTableTestDisplay',
+        configuration: { rows: {} },
+      },
+      widget: { id: 'w', type: 'RowArrangementWidget', display: 'd' },
+    })
+  render(
+    <ThemeProvider theme={createJBrowseTheme()}>
+      <RowShowTable model={root.widget} display={root.display} />
+    </ThemeProvider>,
+  )
+  expect(screen.getByRole('button', { name: 'a menu' })).toBeTruthy()
+  expect(screen.queryAllByRole('checkbox')).toEqual([])
+})
 
 describe('the filter box', () => {
   it('narrows the listed rows by name or attribute text where they overflow, writing nothing', () => {

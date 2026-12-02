@@ -280,10 +280,9 @@ test('rows, line: dialog edits reorder, recolor the plot and relabel', async () 
     defaultRendering: 'line',
   })
   const [g1, g2, g3, g4] = display.arrangedRows
-  display.applyRowEdits([{ ...g3!, label: 'Liver 3' }, g2!, g4!, g1!], {
-    color: { field: 'name' },
-    colors: { [g2!.name]: '#00f' },
-  })
+  display.setRowColorPins(new Map([[g2!.name, '#00f']]))
+  display.setRowLabels({ [g3!.name]: 'Liver 3' })
+  display.setRowOrder([g3!, g2!, g4!, g1!])
   expect(derived(display)).toMatchSnapshot()
   display.resetRowArrangement()
   expect(derived(display)).toMatchSnapshot()
@@ -295,10 +294,7 @@ test('rows, density: a dialog edit tints the label', async () => {
     defaultRendering: 'density',
   })
   const [, g2] = display.arrangedRows
-  display.applyRowEdits(display.arrangedRows, {
-    color: { field: 'name' },
-    colors: { [g2!.name]: '#00f' },
-  })
+  display.setRowColorPins(new Map([[g2!.name, '#00f']]))
   expect(derived(display)).toMatchSnapshot()
 })
 
@@ -315,8 +311,12 @@ test('rows: a run lands its tree, a reorder drops it, a reset returns to the see
   })
   expect(derived(display)).toMatchSnapshot()
   expect(display.rowTreeProvenance).toEqual(provenance)
-  expect(display.rowOrderWillDropTree([g1!, g2!, g3!, g4!])).toBe(true)
-  expect(display.rowOrderWillDropTree([g2!, g1!, g3!, g4!])).toBe(false)
+  expect(display.orderDropsRowTree([g1!, g2!, g3!, g4!].map(r => r.name))).toBe(
+    true,
+  )
+  expect(display.orderDropsRowTree([g2!, g1!, g3!, g4!].map(r => r.name))).toBe(
+    false,
+  )
 
   display.setRowOrder([g1!, g2!, g3!, g4!])
   expect(derived(display)).toMatchSnapshot()
@@ -329,10 +329,7 @@ test('rows: a run lands its tree, a reorder drops it, a reset returns to the see
 // on `rows.colors` and paints no strip; an overlaid heatmap says to use rows.
 test('overlay, density: a dialog edit is kept and paints no strip', async () => {
   const display = await loaded(GROUPED, { defaultRendering: 'density' })
-  display.applyRowEdits(display.arrangedRows, {
-    color: { field: 'name' },
-    colors: { Grain1: '#00f' },
-  })
+  display.setRowColorPins(new Map([['Grain1', '#00f']]))
   expect(display.markSources[0]).toEqual({
     name: 'Grain1',
     color: undefined,
@@ -350,7 +347,7 @@ test('overlay, density: a dialog edit is kept and paints no strip', async () => 
 test('rows: the plot box writes the members it names', async () => {
   const display = await loaded(GROUPED, rowsPerSource())
   const [g1, g2, g3, g4] = display.arrangedRows
-  display.applyRowEdits([{ ...g1!, label: 'One' }, g2!, g3!, g4!])
+  display.setRowLabels({ [g1!.name]: 'One' })
   display.setRowFocus(['Grain1', 'Grain2'])
   display.setRowOrder([g1!, g2!, g3!, g4!], {
     tree: '((Grain1,Grain2),(Grain3,Grain4));',
@@ -392,7 +389,7 @@ test('rows: a reorder keeps the declared rows.colors as they were', async () => 
   })
   expect(display.rowColorIsCustom).toBe(false)
   const [g1, g2, g3, g4] = display.arrangedRows
-  display.applyRowEdits([g1!, g3!, g2!, g4!])
+  display.setRowOrder([g1!, g3!, g2!, g4!])
   expect(getConf(display, ['rows', 'colors'])).toEqual({
     Grain3: '#0f0',
     Grain1: '#00f',

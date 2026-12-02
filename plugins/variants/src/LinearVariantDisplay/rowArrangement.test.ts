@@ -662,11 +662,8 @@ describe('sorting by genotype keeps what the arrangement put on the rows', () =>
   // row.
   it('keeps a hand-set label and color through a sort', () => {
     const display = sortableDisplay()
-    const [s0, s1, s2] = display.arrangedRows
-    display.applyRowEdits([{ ...s0!, label: 'first' }, s1!, s2!], {
-      color: { field: 'name' },
-      colors: { S0: 'red' },
-    })
+    display.setRowColorPins(new Map([['S0', 'red']]))
+    display.setRowLabels({ S0: 'first' })
 
     display.sortByGenotype('v1')
 
@@ -785,19 +782,5 @@ describe('haplotype row labels', () => {
       ['S0 HP2', 'Mom HP2'],
       ['S1 HP1', 'Dad'],
     ])
-  })
-
-  it('a label edited back to the composed file label writes no entry', () => {
-    const display = phased(
-      [{ name: 'S0', label: 'Mom' }, { name: 'S1' }],
-      {},
-      { S0: 2, S1: 2 },
-    )
-    const [hp1, ...rest] = display.arrangedRows
-    display.applyRowEdits([{ ...hp1!, label: 'paternal' }, ...rest])
-    expect(display.rowLabels).toEqual({ 'S0 HP1': 'paternal' })
-    const [edited, ...others] = display.arrangedRows
-    display.applyRowEdits([{ ...edited!, label: 'Mom HP1' }, ...others])
-    expect(display.rowLabels).toEqual({})
   })
 })

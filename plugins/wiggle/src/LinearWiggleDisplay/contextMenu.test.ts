@@ -91,10 +91,7 @@ test('acts on the column the menu was opened over, not the one it is closed from
 
 test('keeps a per-source color across the reorder', () => {
   const display = makeDisplay({ a: 1, b: 5 })
-  display.applyRowEdits([{ name: 'a' }, { name: 'b' }], {
-    color: { field: 'name' },
-    colors: { a: 'red' },
-  })
+  display.setRowColorPins(new Map([['a', 'red']]))
   display.openContextMenu({
     clientX: 0,
     clientY: 0,

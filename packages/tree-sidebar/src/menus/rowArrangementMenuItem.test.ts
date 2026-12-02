@@ -11,7 +11,7 @@ function labels(rowArrangementIsCustom: boolean, cluster: boolean) {
     setScrollTop: () => {},
   } as unknown as Model
   return rowOrderMenuItems(model, {
-    arrangement: { ready: true, onOpen: () => {} },
+    ready: true,
     cluster: cluster
       ? { runItem: { label: 'Cluster...', onClick: () => {} }, rowCount: 2 }
       : undefined,

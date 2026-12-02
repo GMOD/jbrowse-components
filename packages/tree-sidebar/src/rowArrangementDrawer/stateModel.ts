@@ -7,6 +7,7 @@ import {
 } from '@jbrowse/mobx-state-tree'
 
 import { narrowRows } from '../rows/narrowRows.ts'
+import { showsRowTable } from './rowShowing.ts'
 import { isRowArrangementDisplay } from './types.ts'
 
 import type { RowArrangementDisplay } from './types.ts'
@@ -258,7 +259,7 @@ export function widgetModelOver<T extends IAnyComplexType>(displayType: T) {
         const display = self.liveDisplay()
         const custom =
           !!display &&
-          display.discoveredRows.length > 1 &&
+          showsRowTable(display) &&
           (display.rowArrangementIsCustom ||
             display.rowNarrowingClears ||
             display.rowColorChoiceIsCustom)

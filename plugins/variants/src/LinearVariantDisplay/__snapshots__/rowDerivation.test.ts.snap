@@ -1341,7 +1341,7 @@ exports[`allele count a switch to phased mode keeps the arrangement 2`] = `
 }
 `;
 
-exports[`allele count dialog edits relabel, recolor and reorder, and a reset returns 1`] = `
+exports[`allele count edits relabel, recolor and reorder, and a reset returns 1`] = `
 {
   "arrangedRows": [
     {
@@ -1432,7 +1432,7 @@ exports[`allele count dialog edits relabel, recolor and reorder, and a reset ret
 }
 `;
 
-exports[`allele count dialog edits relabel, recolor and reorder, and a reset returns 2`] = `
+exports[`allele count edits relabel, recolor and reorder, and a reset returns 2`] = `
 {
   "arrangedRows": [
     {

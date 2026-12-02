@@ -151,10 +151,9 @@ describe('the guide tree draws while a rotation of it lists `rows.sort`', () => 
 
   // A submit that moves no row writes no order, so the relabel is all it
   // leaves behind.
-  it('keeps drawing after a relabel-only dialog submit', () => {
+  it('keeps drawing after a relabel', () => {
     const display = treedDisplay()
-    const [hg38, ...rest] = display.arrangedRows
-    display.applyRowEdits([{ ...hg38!, label: 'Human' }, ...rest])
+    display.setRowLabels({ hg38: 'Human' })
 
     expect(display.rowSort).toEqual([])
     expect(display.rowLabels).toEqual({ hg38: 'Human' })
@@ -165,13 +164,9 @@ describe('the guide tree draws while a rotation of it lists `rows.sort`', () => 
   it('warns of a drop only for an order no rotation produces', () => {
     const display = treedDisplay()
 
-    expect(
-      display.rowOrderWillDropTree(named(['mm10', 'panTro4', 'hg38'])),
-    ).toBe(false)
-    expect(display.rowOrderWillDropTree(named(['panTro4']))).toBe(false)
-    expect(
-      display.rowOrderWillDropTree(named(['hg38', 'mm10', 'panTro4'])),
-    ).toBe(true)
+    expect(display.orderDropsRowTree(['mm10', 'panTro4', 'hg38'])).toBe(false)
+    expect(display.orderDropsRowTree(['panTro4'])).toBe(false)
+    expect(display.orderDropsRowTree(['hg38', 'mm10', 'panTro4'])).toBe(true)
   })
 
   it('draws a run tree over the guide tree, and a reset returns to it', () => {
@@ -185,9 +180,7 @@ describe('the guide tree draws while a rotation of it lists `rows.sort`', () => 
     expect(display.rowTree).toBe(runTree)
     expect(display.hierarchy).toBeDefined()
     expect(rowNames(display)).toEqual(['hg38', 'mm10', 'panTro4'])
-    expect(
-      display.rowOrderWillDropTree(named(['mm10', 'hg38', 'panTro4'])),
-    ).toBe(true)
+    expect(display.orderDropsRowTree(['mm10', 'hg38', 'panTro4'])).toBe(true)
 
     display.resetRowArrangement()
 
@@ -385,9 +378,12 @@ describe('rows.colors tints a row over the adapter color', () => {
 
   it('writes the colors submitted over the declared ones, and a reset returns', () => {
     const display = tinted({ hg38: '#00ff00' })
-    display.applyRowEdits(display.arrangedRows, {
-      colors: { hg38: 'red', mm10: '#0000ff' },
-    })
+    display.setRowColorPins(
+      new Map([
+        ['hg38', 'red'],
+        ['mm10', '#0000ff'],
+      ]),
+    )
     expect(getConf(display, ['rows', 'colors'])).toEqual({
       hg38: 'red',
       mm10: '#0000ff',
@@ -404,28 +400,6 @@ describe('rows.colors tints a row over the adapter color', () => {
     const display = tinted()
     setConf(display, ['rows', 'colors'], { mm10: '#0000ff' })
     expect(display.rowArrangementIsCustom).toBe(true)
-  })
-
-  // A config.json entry repeating the adapter's value is the admin's, so a
-  // submit that changes nothing keeps it and offers no reset.
-  it('keeps a declared entry equal to the adapter value through an unchanged submit', () => {
-    const { display } = createMafTestEnvironment({
-      displayConfig: {
-        rows: { labels: { hg38: 'Human' }, colors: { hg38: 'red' } },
-      },
-    }).createDisplay()
-    display.setSamples({
-      samples: SAMPLES,
-      treeNewick: undefined,
-      samplesCanonical: true,
-    })
-    expect(display.rowArrangementIsCustom).toBe(false)
-
-    display.applyRowEdits(display.arrangedRows)
-
-    expect(display.rowLabels).toEqual({ hg38: 'Human' })
-    expect(getConf(display, ['rows', 'colors'])).toEqual({ hg38: 'red' })
-    expect(display.rowArrangementIsCustom).toBe(false)
   })
 })
 

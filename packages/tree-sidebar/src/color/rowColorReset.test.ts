@@ -3,6 +3,7 @@ import { rowsConfigSchema } from '@jbrowse/display-kit/rowsConfigSchema'
 import { types } from '@jbrowse/mobx-state-tree'
 
 import { TreeSidebarMixin } from '../TreeSidebarMixin.ts'
+import { liftRowColor } from './rowColorChoice.ts'
 
 // A bare model has no track and so no base; the base is what a reset returns
 // to, so this file stands one in.
@@ -47,11 +48,9 @@ test("one reset returns a value recolor to the base's grey", () => {
     rows: { color: { field: 'group', scale: { unknown: '#ccc' } } },
   })
   expect(display.rowColorIsCustom).toBe(false)
-  display.applyRowEdits(display.arrangedRows, {
-    color: {
-      field: 'group',
-      scale: { domain: ['y'], range: ['#abcdef'], unknown: '#ccc' },
-    },
+  display.setRowColorChannel({
+    field: 'group',
+    scale: { domain: ['y'], range: ['#abcdef'], unknown: '#ccc' },
   })
   expect(display.rowColorIsCustom).toBe(true)
   expect(colorsOf(display)).toEqual({ a: '#ccc', b: '#abcdef', c: '#ccc' })
@@ -67,9 +66,7 @@ test('a color by picked over name pairs survives a reset', () => {
   const display = makeDisplay({
     rows: { colors: { a: '#f00' } },
   })
-  display.applyRowEdits(display.arrangedRows, {
-    color: { field: 'group' },
-  })
+  display.setRowColorChannel(liftRowColor('group'))
   expect(display.rowColorIsCustom).toBe(false)
 
   display.resetRowArrangement()
@@ -81,9 +78,12 @@ test("a row recolored under name resets to the base's pairs", () => {
   const display = makeDisplay({
     rows: { colors: { a: '#f00' } },
   })
-  display.applyRowEdits(display.arrangedRows, {
-    colors: { a: '#f00', b: '#00f' },
-  })
+  display.setRowColorPins(
+    new Map([
+      ['a', '#f00'],
+      ['b', '#00f'],
+    ]),
+  )
   expect(display.rowArrangementIsCustom).toBe(true)
 
   display.resetRowArrangement()

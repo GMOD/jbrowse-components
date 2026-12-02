@@ -410,7 +410,7 @@ const libs: Record<string, unknown> = {
   '@jbrowse/core/ui/useSearchHighlight': m146,
   '@jbrowse/core/ui/VerticalScrollbar': { ...m147, __esModule: true },
   '@jbrowse/core/ui/ViewMenuButton': uiStub,
-  '@jbrowse/core/ui/VirtualTable': uiNamespace(['CELL_PADDING', 'CHECKBOX_WIDTH', 'CellOverhang', 'CellTextInput', 'DEFAULT_COL_WIDTH', 'EditableTextCell', 'HEADER_HEIGHT', 'ROW_HEIGHT', 'TABLE_BORDER_WIDTH', 'TableCheckbox', 'checkboxLeading', 'default', 'useTableSort'], true),
+  '@jbrowse/core/ui/VirtualTable': uiNamespace(['CELL_PADDING', 'CHECKBOX_WIDTH', 'CellOverhang', 'CellTextInput', 'DEFAULT_COL_WIDTH', 'EditableTextCell', 'HEADER_HEIGHT', 'ROW_HEIGHT', 'TABLE_BORDER_WIDTH', 'TableCheckbox', 'checkboxLeading', 'columnFloor', 'columnsThatFit', 'default', 'fitColumnWidths', 'useTableSort'], true),
   '@jbrowse/core/ui/zIndexes': m150,
   '@jbrowse/core/util': m151,
   '@jbrowse/core/util/aborting': m152,

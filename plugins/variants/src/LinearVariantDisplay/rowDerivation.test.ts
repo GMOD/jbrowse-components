@@ -169,13 +169,17 @@ describe('allele count', () => {
     expect(derived(display)).toMatchSnapshot()
   })
 
-  test('dialog edits relabel, recolor and reorder, and a reset returns', () => {
+  test('edits relabel, recolor and reorder, and a reset returns', () => {
     const display = loaded()
     const [s0, s1, s2, s3] = display.arrangedRows
-    display.applyRowEdits([{ ...s2!, label: 'Two' }, s0!, s3!, s1!], {
-      color: { field: 'name' },
-      colors: { [s3!.name]: '#123456', [s1!.name]: '#654321' },
-    })
+    display.setRowColorPins(
+      new Map([
+        [s3!.name, '#123456'],
+        [s1!.name, '#654321'],
+      ]),
+    )
+    display.setRowLabels({ [s2!.name]: 'Two' })
+    display.setRowOrder([s2!, s0!, s3!, s1!])
     expect(derived(display)).toMatchSnapshot()
     display.resetRowArrangement()
     expect(derived(display)).toMatchSnapshot()
@@ -183,20 +187,11 @@ describe('allele count', () => {
 
   // Under a color by population the dialog edits a population's color, and
   // the rows' own swatches are not read: the Color by and its legend stay.
-  test("a dialog recolors a population's rows, and keeps the Color by", () => {
+  test("a write recolors a population's rows, and keeps the Color by", () => {
     const display = loaded({ color: 'population' })
-    const [s0, s1, ...rest] = display.arrangedRows
-    display.applyRowEdits([s0!, { ...s1!, rowColor: '#123456' }, ...rest])
-    expect(display.rowColorChoice).toBe('population')
-    expect(display.drawnRows.find(s => s.name === s1!.name)!.rowColor).not.toBe(
-      '#123456',
-    )
-
-    display.applyRowEdits(display.arrangedRows, {
-      color: {
-        field: 'population',
-        scale: { domain: ['AFR'], range: ['#123456'] },
-      },
+    display.setRowColorChannel({
+      field: 'population',
+      scale: { domain: ['AFR'], range: ['#123456'] },
     })
     const afr = display.drawnRows.filter(s => s.population === 'AFR')
     expect(afr.length).toBeGreaterThan(1)
@@ -241,7 +236,8 @@ describe('allele count', () => {
   test('a switch to phased mode keeps the arrangement', async () => {
     const display = loaded({ domain: ['S3'] })
     const [s3, s0, s1, s2] = display.arrangedRows
-    display.applyRowEdits([s0!, { ...s1!, label: 'One' }, s2!, s3!])
+    display.setRowLabels({ [s1!.name]: 'One' })
+    display.setRowOrder([s0!, s1!, s2!, s3!])
     landCells(display)
     await cluster(display, [2, 0, 3, 1], '((S2,S0),(S3,S1));')
     display.setRowsField('haplotype')
@@ -260,9 +256,7 @@ describe('phased', () => {
     color => {
       const display = loaded({ phased: true, color })
       landCells(display)
-      display.applyRowEdits(display.arrangedRows, {
-        colors: { S1: '#123456' },
-      })
+      display.setRowColorPins(new Map([['S1', '#123456']]))
       const s1 = display.drawnRows.filter(s => s.name.startsWith('S1 '))
       expect(s1.map(s => s.name)).toEqual(['S1 HP1', 'S1 HP2'])
       expect(s1.map(s => s.rowColor)).toEqual(['#123456', '#123456'])
@@ -277,10 +271,11 @@ describe('phased', () => {
   test("a sample's pin beats the unknown color its haplotype rows' names are dealt", () => {
     const display = loaded({ phased: true })
     landCells(display)
-    display.applyRowEdits(display.arrangedRows, {
-      color: { scale: { unknown: '#cccccc' } },
-      colors: { S1: '#123456' },
+    display.setRowColorChannel({
+      field: 'name',
+      scale: { domain: [], range: [], unknown: '#cccccc' },
     })
+    display.setRowColorPins(new Map([['S1', '#123456']]))
     expect(
       display.drawnRows
         .filter(s => s.name.startsWith('S1 '))
@@ -319,10 +314,9 @@ describe('phased', () => {
     const display = loaded({ phased: true })
     landCells(display)
     const [h0, h1, h2, h3, h4, h5, h6] = display.arrangedRows
-    display.applyRowEdits(
-      [h6!, { ...h1!, label: 'Zero, second' }, h0!, h4!, h2!, h3!, h5!],
-      { color: { field: 'name' }, colors: { [h4!.name]: '#123456' } },
-    )
+    display.setRowColorPins(new Map([[h4!.name, '#123456']]))
+    display.setRowLabels({ [h1!.name]: 'Zero, second' })
+    display.setRowOrder([h6!, h1!, h0!, h4!, h2!, h3!, h5!])
     expect(derived(display)).toMatchSnapshot()
     display.resetRowArrangement()
     expect(derived(display)).toMatchSnapshot()

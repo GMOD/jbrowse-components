@@ -40,6 +40,7 @@ import {
 import {
   firstSeenValues,
   hiddenValues,
+  hasRowsMember,
   listedRows,
   predicateSnapshot,
   showsSwatches,
@@ -62,7 +63,7 @@ const MIN_TABLE_HEIGHT = 120
 const useStyles = makeStyles()(theme => ({
   table: {
     flex: '0 1 auto',
-    '& tbody tr:has(td:first-of-type input:not(:checked)) td:not(:first-of-type)':
+    '& tbody tr:has(td:first-of-type input[type="checkbox"]:not(:checked)) td:not(:first-of-type)':
       { opacity: 0.55 },
   },
   cell: {
@@ -420,7 +421,7 @@ const NameCell = observer(function NameCell({
 
 /**
  * The rows `rows.kept` and `rows.filter` leave, each with a checkbox meaning
- * shown (`rows.hidden`), the swatch of the color it draws in, which picks its
+ * shown where the display has `rows.hidden`, the swatch of the color it draws in, which picks its
  * own, its name, attributes and a menu. Each header's ▾ menu sorts the rows
  * by its column once, and an attribute's lists the values to filter by. A
  * table taller than its room gets a filter box narrowing the rows it lists by
@@ -549,7 +550,7 @@ const RowShowTable = observer(function RowShowTable({
                 )
               },
             },
-            ...(Reflect.has(display.configuration.rows, 'filter')
+            ...(hasRowsMember(display, 'filter')
               ? [
                   { type: 'divider' as const },
                   ...valueMenuItems(model, display, field),
@@ -630,7 +631,7 @@ const RowShowTable = observer(function RowShowTable({
         <VirtualTable
           rows={tableRows}
           columns={columns}
-          leading={leading}
+          leading={hasRowsMember(display, 'hidden') ? leading : undefined}
           widths={available =>
             fitColumnWidths(measured, available, id =>
               id === 'swatch'

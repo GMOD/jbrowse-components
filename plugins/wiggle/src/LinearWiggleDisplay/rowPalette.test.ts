@@ -124,19 +124,15 @@ describe('a row per subtrack deals no palette', () => {
 
   it('plots a color set on one subtrack, the rest unchanged', () => {
     const display = makeDisplay()
-    display.applyRowEdits(display.arrangedRows, {
-      color: { field: 'name' },
-      colors: { b: '#123456' },
-    })
+    display.setRowColorPins(new Map([['b', '#123456']]))
     expect(rowColors(display)).toEqual([undefined, '#123456', undefined])
     expect(display.rowColorChoice).toBe('')
   })
 })
 
-// A drag passes no color object, so the config's own stands.
 it('a reorder writes no color', () => {
   const display = makeDisplay({ rows: false })
-  display.applyRowEdits([...display.arrangedRows].reverse())
+  display.setRowOrder([...display.arrangedRows].reverse())
   expect(display.rowColorIsCustom).toBe(false)
   expect(display.markSources.map(s => s.color)).toEqual([...TABLEAU].reverse())
 })

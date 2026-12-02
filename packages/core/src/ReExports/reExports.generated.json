@@ -2464,7 +2464,10 @@
         "TABLE_BORDER_WIDTH",
         "TableCheckbox",
         "checkboxLeading",
+        "columnFloor",
+        "columnsThatFit",
         "default",
+        "fitColumnWidths",
         "useTableSort"
       ],
       "worker": "stub",
@@ -3511,6 +3514,7 @@
         "useDebounce",
         "useFinalUnmount",
         "useFocusOnInteraction",
+        "useLiveDraft",
         "useLocalStorage",
         "useScrollPortHeightVar",
         "useScrollPortOverflow",
@@ -5482,6 +5486,7 @@
     "@jbrowse/display-kit/rowsConfigSchema": {
       "package": "@jbrowse/display-kit",
       "names": [
+        "ROWS_MEMBERS",
         "ROWS_WRITES",
         "rowsConfigSchema",
         "rowsForField"

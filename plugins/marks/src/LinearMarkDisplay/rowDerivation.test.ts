@@ -300,7 +300,8 @@ test('a region arriving with a new value adds its row, and the arranged rows kee
   })
   display.setRpcData(0, workerResult(display, FAMILY), REGION)
   const [dad, mom, s2, s10] = display.arrangedRows
-  display.applyRowEdits([s10!, { ...mom!, label: 'Mother' }, dad!, s2!])
+  display.setRowLabels({ [mom!.name]: 'Mother' })
+  display.setRowOrder([s10!, mom!, dad!, s2!])
   const before = display.discoveredRows
   display.setRpcData(0, workerResult(display, FAMILY), REGION)
   expect(display.discoveredRows).toBe(before)
@@ -526,10 +527,9 @@ test('a reset returns the order, labels, tree and focus to the config', async ()
   const display = loaded(seed)
   await clusterRun(display, '((dad,s2),(mom,s10));')
   const [first, ...rest] = display.arrangedRows
-  display.applyRowEdits([...rest, { ...first!, label: 'Last' }], {
-    color: { field: 'name' },
-    colors: { [first!.name]: '#0000ff' },
-  })
+  display.setRowColorPins(new Map([[first!.name, '#0000ff']]))
+  display.setRowLabels({ [first!.name]: 'Last' })
+  display.setRowOrder([...rest, first!])
   display.setRowFocus(['mom'])
   expect(display.rowArrangementIsCustom).toBe(true)
   display.resetRowArrangement()
