@@ -58,13 +58,14 @@ test('an unrelated miss throws without suggestions', () => {
   )
 })
 
-test("the sequence track answers to its own id, the app's default and the default unprefixed", () => {
+test("the sequence track answers to its own id and aliases, the app's default and the default unprefixed", () => {
   const candidates = trackCandidates(tracks, {
     name: 'hg19',
-    sequence: { trackId: 'refseq' },
+    sequence: { trackId: 'refseq', aliases: ['dna'] },
   })
   for (const token of [
     'refseq',
+    'dna',
     'hg19-ReferenceSequenceTrack',
     'ReferenceSequenceTrack',
   ]) {

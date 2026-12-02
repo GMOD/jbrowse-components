@@ -61,12 +61,15 @@ export function trackCandidates(
   tracks: Track[],
   assembly: SequenceAssembly | undefined,
 ) {
-  return assembly
-    ? [
-        ...tracks,
-        { ...sequenceTrack(assembly), aliases: [defaultSequenceId(assembly)] },
-      ]
-    : tracks
+  return assembly ? [...tracks, sequenceCandidate(assembly)] : tracks
+}
+
+function sequenceCandidate(assembly: SequenceAssembly) {
+  const track = sequenceTrack(assembly)
+  return {
+    ...track,
+    aliases: [...trackAliases(track), defaultSequenceId(assembly)],
+  }
 }
 
 export function trackAliases(track: Track): unknown[] {
