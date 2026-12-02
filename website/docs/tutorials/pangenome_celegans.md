@@ -214,6 +214,46 @@ first. The display config:
 }
 ```
 
+One more track follows each strain on its own. It draws each strain's assembly
+aligned to ce11 by `minimap2`, as a lane per strain under the genes, from the
+alignment the [assembly check](#check-the-assemblies-before-building-the-graph)
+makes, so it comes from an aligner other than the graph's. A
+`MultiPairwiseSyntenyAdapter` lists one indexed PAF per strain, and the track's
+`assemblyNames` are the lanes it opens with; the lane picker in its menu offers
+the others. Three of the 39 strains:
+
+```json addtrack
+{
+  "type": "SyntenyTrack",
+  "trackId": "celegans_strains_vs_ce11",
+  "name": "C. elegans strains vs ce11 (minimap2 -cx asm20)",
+  "assemblyNames": ["ce11", "CB4856", "DL238", "QX1211"],
+  "adapter": {
+    "type": "MultiPairwiseSyntenyAdapter",
+    "adapters": [
+      {
+        "type": "PairwiseIndexedPAFAdapter",
+        "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/CB4856_vs_ce11.pif.gz",
+        "csi": true,
+        "assemblyNames": ["CB4856", "ce11"]
+      },
+      {
+        "type": "PairwiseIndexedPAFAdapter",
+        "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/DL238_vs_ce11.pif.gz",
+        "csi": true,
+        "assemblyNames": ["DL238", "ce11"]
+      },
+      {
+        "type": "PairwiseIndexedPAFAdapter",
+        "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/QX1211_vs_ce11.pif.gz",
+        "csi": true,
+        "assemblyNames": ["QX1211", "ce11"]
+      }
+    ]
+  }
+}
+```
+
 ## Sort the callset by genotype at peel-1 and zeel-1
 
 Seidel et al. (2008) found that crosses between N2 and the Hawaiian strain
@@ -261,6 +301,17 @@ copy.
 
 The shortest alleles are DL238's, ECA396's, XZ1516's and the one ECA36 shares
 with QX1211. Liu and Zheng (2026) found _pha-1_ split in XZ1516.
+
+Each strain's own assembly gives a second reading of the same alleles:
+
+- Turn on **C. elegans strains vs ce11 (minimap2 -cx asm20)**, which opens with
+  a lane each for CB4856, DL238 and QX1211.
+
+<Figure caption="sup-35 and pha-1 with CB4856's, DL238's and QX1211's assemblies aligned to ce11 by minimap2, a lane each. CB4856's lane runs straight through; DL238's and QX1211's headers read 37 kb replaced by 6.4 kb and 27 kb replaced by 7.9 kb." src="/img/pangenome/worm_sup35_lanes.png" />
+
+CB4856 has ce11's allele in the callset, and its lane runs collinear with ce11
+across the window. DL238's lane holds 6.4 kb where ce11 has 37 kb, as its 6.5 kb
+allele does, and none of it aligns over _pha-1_.
 
 ## Find the strains without N2's retrotransposon in plg-1
 

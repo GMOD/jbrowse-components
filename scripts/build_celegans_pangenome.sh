@@ -3,7 +3,8 @@
 # A Caenorhabditis elegans pangenome on UCSC ce11: a minigraph graph built here
 # from 39 long-read assemblies of wild isolates and the ce11 reference (N2,
 # WBcel235, GCF_000002985.6), plus the tabix projections JBrowse queries a
-# locus from. Hosted under https://jbrowse.org/demos/celegans_pangenome/.
+# locus from and each assembly's alignment to ce11, indexed as a lane. Hosted
+# under https://jbrowse.org/demos/celegans_pangenome/.
 #
 # The panel is one assembly per wild isotype (CaeNDR's grouping of strains
 # that share a genome), the one with the highest contig N50 where NCBI has
@@ -48,7 +49,7 @@
 
 set -euo pipefail
 
-for tool in datasets unzip python3 awk sort gzip curl bgzip tabix minimap2 fasterq-dump pbcstat calcuts split_fa purge_dups get_seqs minigraph gfatools gfa-to-tabix k8 bcftools; do
+for tool in datasets unzip python3 awk sort gzip curl bgzip tabix minimap2 fasterq-dump pbcstat calcuts split_fa purge_dups get_seqs minigraph gfatools gfa-to-tabix k8 bcftools jbrowse; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "error: '$tool' not found on PATH" >&2
     exit 1
@@ -441,6 +442,20 @@ if [ ! -s "$GRAPH.vcf.gz" ]; then
   tabix -f -p vcf "$GRAPH.vcf.gz"
   rm calls/merged.bed
 fi
+
+# THE LANES: the QC stage's alignment of each assembly to ce11, minimap2 rather
+# than minigraph, with the PanSN prefixes dropped, so a lane names its own
+# contigs, indexed as one PIF per strain.
+mkdir -p vsref
+while read -r _ name; do
+  [ "$name" = "$REF" ] && continue
+  pif="vsref/${name}_vs_$REF.pif.gz"
+  [ -s "$pif" ] && continue
+  awk -v OFS='\t' '{ sub(/^[^#]*#[^#]*#/, "", $1); sub(/^[^#]*#[^#]*#/, "", $6); print }' \
+    "qc/$name.vsref.paf" >"vsref/${name}_vs_$REF.paf"
+  jbrowse make-pif "vsref/${name}_vs_$REF.paf" --out "$pif" --csi
+  rm "vsref/${name}_vs_$REF.paf"
+done <panel.tsv
 
 echo
 echo "Built in $PWD:"

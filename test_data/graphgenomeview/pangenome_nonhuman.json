@@ -681,6 +681,251 @@
           }
         }
       ]
+    },
+    {
+      "type": "SyntenyTrack",
+      "trackId": "celegans_strains_vs_ce11",
+      "name": "C. elegans strains vs ce11 (minimap2 -cx asm20)",
+      "assemblyNames": ["ce11", "CB4856", "DL238", "QX1211"],
+      "adapter": {
+        "type": "MultiPairwiseSyntenyAdapter",
+        "adapters": [
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/CB4856_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["CB4856", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/KR314_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["KR314", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/CB4858_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["CB4858", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/RC301_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["RC301", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/AB1_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["AB1", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/CB4857_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["CB4857", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/CB4853_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["CB4853", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/CB4932_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["CB4932", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/CB4852_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["CB4852", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/DL226_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["DL226", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/QX1794_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["QX1794", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/MY2693_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["MY2693", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/NIC526_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["NIC526", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/XZ1516_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["XZ1516", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/NIC2_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["NIC2", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/MY2147_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["MY2147", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/JU2600_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["JU2600", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/JU310_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["JU310", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/JU2526_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["JU2526", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/EG4725_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["EG4725", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/JU1400_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["JU1400", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/ECA396_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["ECA396", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/ECA36_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["ECA36", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/QX1791_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["QX1791", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/GXW1_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["GXW1", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/DL238_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["DL238", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/DL200_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["DL200", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/PB306_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["PB306", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/JU775_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["JU775", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/LKC34_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["LKC34", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/QX1211_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["QX1211", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/PS2025_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["PS2025", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/JT11398_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["JT11398", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/JU751_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["JU751", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/ECA248_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["ECA248", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/EG4946_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["EG4946", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/JU394_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["JU394", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/MY23_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["MY23", "ce11"]
+          },
+          {
+            "type": "PairwiseIndexedPAFAdapter",
+            "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/JU1395_vs_ce11.pif.gz",
+            "csi": true,
+            "assemblyNames": ["JU1395", "ce11"]
+          }
+        ]
+      }
     }
   ]
 }

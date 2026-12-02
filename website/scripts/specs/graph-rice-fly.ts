@@ -1,4 +1,4 @@
-import { displayPainted } from '@jbrowse/browser-test-utils'
+import { displayPainted, displaySettled } from '@jbrowse/browser-test-utils'
 
 import { sessionSpec } from '../screenshot-spec-helpers.ts'
 import { GRAPH_DRAWN, cutNear, graphTrack, local } from './graph-fixtures.ts'
@@ -511,5 +511,35 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportWidth: 1400,
     viewportHeight: 730,
+  },
+  // Each strain's own assembly aligned to ce11 by minimap2, the build's QC
+  // alignment, as lanes under the genes: an aligner other than minigraph.
+  {
+    mode: 'url',
+    name: 'pangenome/worm_sup35_lanes',
+    url: sessionSpec(CONFIG, {
+      views: [
+        {
+          type: 'LinearGenomeView',
+          id: 'worm-sup35-lanes',
+          assembly: 'ce11',
+          loc: 'chrIII:11,100,001-11,145,000',
+          tracks: [
+            { trackId: worm.genes, height: 90 },
+            {
+              trackId: 'celegans_strains_vs_ce11',
+              type: 'MultiWaySyntenyDisplay',
+              rows: { sort: ['CB4856', 'DL238', 'QX1211'] },
+              height: 420,
+            },
+          ],
+        },
+      ],
+    }),
+    readySelector: displaySettled('multiway-synteny-display'),
+    readyTimeout: 240000,
+    viewportWidth: 1400,
+    viewportHeight: 760,
+    tooltip: 'hide',
   },
 ]
