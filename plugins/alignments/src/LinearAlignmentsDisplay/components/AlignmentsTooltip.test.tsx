@@ -66,7 +66,7 @@ test('a tick names its partner chromosomes, not mates', () => {
   const { getByRole } = renderTip({
     type: 'arcLine',
     refName: 'chr1',
-    position: 1000,
+    locations: [{ base: 1000 }],
     partnerRefNames: ['chr7', 'chr9'],
     partnerLoci: [],
     support: 2,
@@ -105,11 +105,17 @@ test('a split junction counted with neither breakpoint loaded prints how', () =>
 // Two clusters reaching one tick can land on one base, each a row.
 test('a tick lists two landing sites at one base as two rows', () => {
   const error = jest.spyOn(console, 'error').mockImplementation(() => {})
-  const locus = { refName: 'chr7', bp: 5000, base: 5000 }
+  const locus = {
+    refName: 'chr7',
+    bp: 5000,
+    base: 5000,
+    nearBase: 1000,
+    split: false,
+  }
   const { getByRole } = renderTip({
     type: 'arcLine',
     refName: 'chr1',
-    position: 1000,
+    locations: [{ base: 1000 }],
     partnerRefNames: ['chr7'],
     partnerLoci: [
       { ...locus, support: 2 },

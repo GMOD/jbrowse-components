@@ -149,11 +149,18 @@ test('ticks are stems in the interchromosomal color, a mark of their own, with t
       {
         x: { refName: 'chr1', bp: 700 },
         dir: 1,
-        base: 699,
         support: 3,
         partnerRefNames: ['chr9'],
-        partnerLoci: [{ refName: 'chr9', bp: 5, support: 3, base: 5 }],
-        split: true,
+        partnerLoci: [
+          {
+            refName: 'chr9',
+            bp: 5,
+            support: 3,
+            base: 5,
+            nearBase: 699,
+            split: true,
+          },
+        ],
       },
     ],
   )
@@ -166,7 +173,6 @@ test('ticks are stems in the interchromosomal color, a mark of their own, with t
   expect(tickHits[0]).toMatchObject({
     kind: 'tick',
     bp: 700,
-    base: 699,
     support: 3,
   })
 })

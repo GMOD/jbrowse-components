@@ -147,9 +147,9 @@ export interface ArcTooltipPayload {
 export interface ArcLineTooltipPayload {
   type: 'arcLine'
   refName: string
-  // The base the read holds at the breakpoint (`PendingArcEndpoints.p1Base`),
-  // as each of `partnerLoci` is its far end's.
-  position: number
+  // The base the reads hold at the breakpoint (`PartnerLocus.nearBase`): one
+  // where every family agrees, else one per family, named.
+  locations: TickLocation[]
   // The chromosome(s) the reads through this breakpoint have their partners on,
   // sorted. Never empty. More than one is a genuinely complex rearrangement
   // rather than a formatting edge case, so the tooltip lists them all.
@@ -172,6 +172,11 @@ export interface ArcLineTooltipPayload {
   // finds the partner window, and has no way to learn that these particular
   // reads land outside it.
   partnerOffView: boolean
+}
+
+export interface TickLocation {
+  base: number
+  family?: 'split reads' | 'pairs'
 }
 
 // "Supported by 1 read" / "Supported by 12 reads". Singular at 1 so a lone
@@ -596,6 +601,22 @@ export function formatArcTooltip(
   }
 }
 
+function tickLocations(loci: PartnerLocus[]) {
+  const nearBases = new Set(loci.map(l => l.nearBase))
+  const families = new Map<string, TickLocation>()
+  for (const { nearBase, split } of loci) {
+    const family = split ? 'split reads' : 'pairs'
+    families.set(`${split}\0${nearBase}`, { base: nearBase, family })
+  }
+  return nearBases.size > 1
+    ? [...families.values()].sort(
+        (a, b) =>
+          Number(a.family === 'pairs') - Number(b.family === 'pairs') ||
+          a.base - b.base,
+      )
+    : [...nearBases].map(base => ({ base }))
+}
+
 // A connector tick's hover. `refName` is the region the tick is drawn in —
 // which the hit result cannot carry, since the feed is bucketed by refName and
 // each region's array holds only its own.
@@ -607,7 +628,7 @@ export function formatArcLineTooltip(
   return {
     type: 'arcLine',
     refName,
-    position: hit.base,
+    locations: tickLocations(hit.partnerLoci),
     partnerRefNames: hit.partnerRefNames,
     partnerLoci: hit.partnerLoci.map(locus => ({ ...locus, bp: locus.base })),
     support: hit.support,

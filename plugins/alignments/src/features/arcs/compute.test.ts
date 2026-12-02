@@ -10,6 +10,7 @@ import {
 } from '@jbrowse/cigar-utils'
 import { adapterRefNameText } from '@jbrowse/core/util'
 
+import { formatArcLineTooltip } from '../../LinearAlignmentsDisplay/components/tooltipUtils.ts'
 import { basePileupDataResult } from '../../RenderAlignmentDataRPC/pileupData.fixture.ts'
 import { arcSlotCategory } from '../../shaders/palettes.ts'
 import { nextRefsToTable } from '../../shared/readNextRefs.ts'
@@ -73,11 +74,9 @@ function tick(
   return {
     x: { refName, bp },
     dir: 1,
-    base: bp,
     support,
     partnerRefNames: [partner],
     partnerLoci: [],
-    split: false,
   }
 }
 
@@ -206,20 +205,34 @@ describe('computeArcsFromPileupData', () => {
       {
         x: { refName: 'chr1', bp: 1000 },
         dir: -1,
-        base: 1000,
         support: 3,
         partnerRefNames: ['chr2'],
-        partnerLoci: [{ refName: 'chr2', bp: 5000, support: 3, base: 5000 }],
-        split: false,
+        partnerLoci: [
+          {
+            refName: 'chr2',
+            bp: 5000,
+            support: 3,
+            base: 5000,
+            nearBase: 1000,
+            split: false,
+          },
+        ],
       },
       {
         x: { refName: 'chr2', bp: 5000 },
         dir: -1,
-        base: 5000,
         support: 3,
         partnerRefNames: ['chr1'],
-        partnerLoci: [{ refName: 'chr1', bp: 1000, support: 3, base: 1000 }],
-        split: false,
+        partnerLoci: [
+          {
+            refName: 'chr1',
+            bp: 1000,
+            support: 3,
+            base: 1000,
+            nearBase: 5000,
+            split: false,
+          },
+        ],
       },
     ])
   })
@@ -249,9 +262,9 @@ describe('computeArcsFromPileupData', () => {
 
     const donor = result.lines.find(l => l.x.refName === 'chr1')!
     expect(donor.support).toBe(3)
-    expect(donor.partnerLoci).toEqual([
-      { refName: 'chr2', bp: 900_000, support: 2, base: 900_000 },
-      { refName: 'chr2', bp: 5000, support: 1, base: 5000 },
+    expect(donor.partnerLoci.map(({ bp, support }) => [bp, support])).toEqual([
+      [900_000, 2],
+      [5000, 1],
     ])
   })
 
@@ -311,7 +324,7 @@ describe('computeArcsFromPileupData', () => {
     // A forward pair's outer edge at chr1:1000 and a forward split read's
     // piece ending there keep one side of one coordinate, but the pair's read
     // holds base 1000 and the split read's 999.
-    test('a split read and a pair on one base and side are two ticks, each printing its own base', () => {
+    test('a split read and a pair on one base and side are one tick, whose hover names both families', () => {
       const data = makePileupData({
         readPositions: new Uint32Array([1000, 1100, 800, 1000]),
         readFlags: new Uint16Array([SAM_FLAG_PAIRED, 0]),
@@ -327,19 +340,29 @@ describe('computeArcsFromPileupData', () => {
       })
       const ticks = computeArcsFromPileupData(new Map([[0, data]]), chr1, {
         filter: { minInterchromReads: 1 },
-      })
-        .lines.filter(l => l.x.refName === 'chr1')
-        .map(({ x, dir, base, split, support }) => ({
-          bp: x.bp,
-          dir,
-          base,
-          split,
-          support,
-        }))
-      expect(ticks).toEqual([
-        { bp: 1000, dir: -1, base: 1000, split: false, support: 1 },
-        { bp: 1000, dir: -1, base: 999, split: true, support: 1 },
+      }).lines.filter(l => l.x.refName === 'chr1')
+      expect(ticks.map(({ x, dir, support }) => [x.bp, dir, support])).toEqual([
+        [1000, -1, 2],
       ])
+      const [tick] = ticks
+      const hover = formatArcLineTooltip(
+        {
+          kind: 'tick',
+          bp: tick!.x.bp,
+          support: tick!.support,
+          partnerRefNames: tick!.partnerRefNames,
+          partnerLoci: tick!.partnerLoci,
+        },
+        'chr1',
+        true,
+      )
+      expect(hover.locations).toEqual([
+        { base: 999, family: 'split reads' },
+        { base: 1000, family: 'pairs' },
+      ])
+      expect(
+        hover.partnerLoci.map(({ refName, bp }) => `${refName}:${bp}`).sort(),
+      ).toEqual(['chr2:5000', 'chr2:5000'])
     })
   })
 

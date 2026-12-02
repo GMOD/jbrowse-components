@@ -34,8 +34,6 @@ export interface ArcHit {
 export interface TickHit {
   kind: 'tick'
   bp: number
-  /** The base the tick's reads hold at `bp`. */
-  base: number
   support: number
   partnerRefNames: string[]
   partnerLoci: PartnerLocus[]
@@ -274,7 +272,6 @@ export function buildArcBandFeeds({
       l.ticks.pushTick(bp, support, tickColor, data.arcLineDirs[i]!, {
         kind: 'tick',
         bp,
-        base: data.arcLineBases[i]!,
         support,
         partnerRefNames: data.arcLinePartnerRefNames[i]!,
         partnerLoci: data.arcLinePartnerLoci[i]!,

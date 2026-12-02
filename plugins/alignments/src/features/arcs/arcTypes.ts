@@ -125,6 +125,11 @@ export interface PartnerLocus {
   support: number
   // The base that read holds there (`PendingArcEndpoints.p1Base`).
   base: number
+  // The base its reads hold at the tick's own end, which split reads and pairs
+  // on one breakend can disagree on.
+  nearBase: number
+  // Whether split reads rather than pairs land here.
+  split: boolean
 }
 
 // A connector tick, one per breakend: a position and the side of it the
@@ -135,8 +140,6 @@ export interface ComputedLine {
   // part of the tick's identity: two junctions on one base keeping opposite
   // sides are two ticks.
   dir: number
-  // The base the reads hold at `x` (`PendingArcEndpoints.p1Base`).
-  base: number
   // Reads through this breakpoint, drawn through `arcStrokeScale` like an
   // arc's: the sum of the sizes of the distinct windowed clusters reaching this
   // coordinate, each once. `pushLine` has why, and `ComputedArc.support` the
@@ -149,10 +152,6 @@ export interface ComputedLine {
   // Where those reads land, one entry per cluster summed into `support`, most
   // reads first.
   partnerLoci: PartnerLocus[]
-  // Whether split reads rather than pairs reach this breakend, part of the
-  // tick's identity since the two hold different bases at one coordinate; it
-  // also exempts the tick from the floor (`clearsInterchromFloor`).
-  split: boolean
 }
 
 export interface PendingArcEndpoints {

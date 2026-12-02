@@ -125,11 +125,18 @@ describe('a band of ticks and no arcs', () => {
     {
       x: { refName: 'chr1', bp: 300 },
       dir: 1,
-      base: 300,
       support: 3,
       partnerRefNames: ['chr9'],
-      partnerLoci: [{ refName: 'chr9', bp: 5, support: 3, base: 5 }],
-      split: true,
+      partnerLoci: [
+        {
+          refName: 'chr9',
+          bp: 5,
+          support: 3,
+          base: 5,
+          nearBase: 300,
+          split: true,
+        },
+      ],
     },
   ]
 

@@ -184,7 +184,6 @@ describe('formatArcLineTooltip', () => {
     kind: 'tick' as const,
     index: 0,
     bp: 23290412,
-    base: 23290412,
     support: 37,
     partnerRefNames: ['chr9'],
     partnerLoci: [
@@ -193,6 +192,8 @@ describe('formatArcLineTooltip', () => {
         bp: 130_780_368,
         support: 37,
         base: 130_780_368,
+        nearBase: 23290412,
+        split: false,
       },
     ],
   }
@@ -250,7 +251,8 @@ function perReadHovers({
 function tickEnds(hit: TickHit) {
   const tick = formatArcLineTooltip(hit, 'ctgA', true)
   const far = tick.partnerLoci[0]!
-  return `${formatBandLocation('ctgA', tick.position)} ↔ ${formatBandLocation(far.refName, far.bp)}`
+  const [near] = tick.locations
+  return `${formatBandLocation('ctgA', near!.base)} ↔ ${formatBandLocation(far.refName, far.bp)}`
 }
 
 function arcEnds(hit: ArcHit) {

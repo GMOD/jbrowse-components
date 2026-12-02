@@ -271,7 +271,7 @@ const AlignmentsTooltip = observer(function AlignmentsTooltip({
     case 'arcLine': {
       const {
         refName,
-        position,
+        locations,
         partnerRefNames,
         partnerLoci,
         support,
@@ -285,7 +285,16 @@ const AlignmentsTooltip = observer(function AlignmentsTooltip({
             <div>
               <strong>Inter-chromosomal breakpoint</strong>
             </div>
-            <div>Location: {formatBandLocation(refName, position)}</div>
+            <div>
+              Location:{' '}
+              {locations
+                .map(({ base, family }) =>
+                  family === undefined
+                    ? formatBandLocation(refName, base)
+                    : `${formatBandLocation(refName, base)} (${family})`,
+                )
+                .join(', ')}
+            </div>
             {/* The one thing the mark itself cannot show. A tick is a bare
                 vertical at a locus: without this the reader can see THAT the
                 reads here have partners elsewhere and not where elsewhere is.

@@ -32,11 +32,9 @@ function strokeFor(support: number, base: number) {
             {
               x: { refName: 'chr1', bp: 500 },
               dir: 0,
-              base: 500,
               support,
               partnerRefNames: ['chr2'],
               partnerLoci: [],
-              split: false,
             },
           ],
         ),
