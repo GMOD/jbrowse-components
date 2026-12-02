@@ -1,5 +1,5 @@
 import { regionFinder } from '../features/junctions/bandFeed.ts'
-import { buildJunctionsStripKeys } from './groupedDataMaps.ts'
+import { loadedJunctionsByGroup, stripKeysByGroup } from './groupedDataMaps.ts'
 import {
   boundLaneBandHeights,
   dragLaneBand,
@@ -48,9 +48,22 @@ export function junctionsStripViews(self: JunctionsStripHost) {
      * with navigation, never with pan.
      */
     get junctionsStripKeysByGroup() {
-      return buildJunctionsStripKeys(self.rpcDataMap, {
+      return stripKeysByGroup(
+        this.loadedJunctionsByGroup,
+        self.effectiveJunctionsPlacement,
+      )
+    },
+
+    /**
+     * #getter
+     * Per group, the junctions its loaded regions merge into that pass the
+     * junction filter and hang on displayed regions, by `junctionKey`: what
+     * the band may draw, whatever part of it is on screen, and what the
+     * strip is laid out for.
+     */
+    get loadedJunctionsByGroup() {
+      return loadedJunctionsByGroup(self.rpcDataMap, {
         filter: self.junctionFilter,
-        placement: self.effectiveJunctionsPlacement,
         refNameFor: i => self.loadedRegions.get(i)?.refName ?? `#${i}`,
         hidden: self.hiddenGroups,
         canonicalRefName: self.canonicalRefName,

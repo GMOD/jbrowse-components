@@ -94,9 +94,11 @@ export function gapDeletionJunctions(
 //
 // Split-read junctions arrive already counted (`computeSplitJunctions`) and
 // ship after the skip gaps' with their class in `junctionSplitClass`; they read no
-// motif. A join to another reference ships its partner's refName as the SA tag
-// spells it, which only the main thread can name canonically, and its feet;
-// its depth is the one at the foot this region holds.
+// motif. A join to another reference ships, in the partner lanes beside the
+// rest, its index, its partner's refName as the SA tag spells it, which only
+// the main thread can name canonically, and its feet; its depth is the one at
+// the foot this region holds. Joins are rare, so a spliced region ships three
+// empty lanes.
 //
 // Worker-side compute. SVG-overlay geometry (`projectJunctionArcs`) lives in
 // `./computeOverlay.ts`.
@@ -142,8 +144,11 @@ export function computeJunctions(
   const junctionAcceptors = new Uint8Array(n)
   const junctionSplitClass = new Uint8Array(n)
   const junctionDepths = new Uint32Array(n)
-  const junctionEndRefNames = new Array<string>(n).fill('')
-  const junctionFeet = new Int8Array(2 * n)
+  const partners = (splitJunctions ?? []).filter(j => j.partnerRefName)
+  const junctionPartnerIndices = new Uint32Array(partners.length)
+  const junctionPartnerRefNames = partners.map(j => j.partnerRefName)
+  const junctionPartnerFeet = new Int8Array(2 * partners.length)
+  let p = 0
 
   let i = 0
   for (const j of junctions.values()) {
@@ -174,9 +179,12 @@ export function computeJunctions(
     junctionDepths[i] = depths
       ? footDepth(depths, j.partnerRefName ? [j.start] : [j.start, j.end])
       : 0
-    junctionEndRefNames[i] = j.partnerRefName
-    junctionFeet[2 * i] = j.startFoot
-    junctionFeet[2 * i + 1] = j.endFoot
+    if (j.partnerRefName) {
+      junctionPartnerIndices[p] = i
+      junctionPartnerFeet[2 * p] = j.startFoot
+      junctionPartnerFeet[2 * p + 1] = j.endFoot
+      p++
+    }
     i++
   }
 
@@ -190,7 +198,8 @@ export function computeJunctions(
     junctionAcceptors,
     junctionSplitClass,
     junctionDepths,
-    junctionEndRefNames,
-    junctionFeet,
+    junctionPartnerIndices,
+    junctionPartnerRefNames,
+    junctionPartnerFeet,
   }
 }

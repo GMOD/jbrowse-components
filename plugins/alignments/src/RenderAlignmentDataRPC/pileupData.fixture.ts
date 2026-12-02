@@ -162,8 +162,9 @@ export function baseWorkerPileupData(numReads: number): WorkerPileupData {
     junctionAcceptors: new Uint8Array(0),
     junctionSplitClass: new Uint8Array(0),
     junctionDepths: new Uint32Array(0),
-    junctionEndRefNames: [],
-    junctionFeet: new Int8Array(0),
+    junctionPartnerIndices: new Uint32Array(0),
+    junctionPartnerRefNames: [],
+    junctionPartnerFeet: new Int8Array(0),
     numInsertions: 0,
     numSoftclips: 0,
     numHardclips: 0,
@@ -207,8 +208,15 @@ export function junctionData(junctions: readonly JunctionRecord[]) {
       junctions.map(j => JUNCTION_KINDS.indexOf(j.kind ?? 'splice')),
     ),
     junctionDepths: new Uint32Array(junctions.map(j => j.depth ?? 0)),
-    junctionEndRefNames: junctions.map(j => j.endRefName ?? ''),
-    junctionFeet: new Int8Array(junctions.flatMap(j => j.feet ?? [0, 0])),
+    junctionPartnerIndices: new Uint32Array(
+      junctions.flatMap((j, i) => (j.endRefName ? [i] : [])),
+    ),
+    junctionPartnerRefNames: junctions.flatMap(j =>
+      j.endRefName ? [j.endRefName] : [],
+    ),
+    junctionPartnerFeet: new Int8Array(
+      junctions.flatMap(j => (j.endRefName ? (j.feet ?? [0, 0]) : [])),
+    ),
   }
 }
 

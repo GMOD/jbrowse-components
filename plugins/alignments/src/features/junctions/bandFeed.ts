@@ -42,8 +42,11 @@ export const JUNCTION_HITS = {
  * the coverage histogram or in the strip above it, and `down` hanging in the
  * strip below it, and `crossUp` and `crossDown` the same for a join between
  * two references, each ascending by count so a heavy junction paints over,
- * and takes the hover from, a light one near it. `upHits[i]` and the other
- * hits are the junctions instance `i` of their lane draws.
+ * and takes the hover from, a light one near it in its lane. A side's joins
+ * paint after its junctions within one reference, whatever their counts: the
+ * two are separate marks, since only a join's dome is unvalued, a uniform of
+ * the whole pass. `upHits[i]` and the other hits are the junctions instance
+ * `i` of their lane draws.
  */
 export interface JunctionsBandFeed {
   up: LinkChannels
@@ -263,7 +266,7 @@ export interface JunctionsBandFeedInput {
  * references runs from one's region to the other's. A junction with a foot on
  * no displayed region is left out (`junctionFootRegions`). A join between
  * references has no span for its height to plot (`junctionArcHeightFraction`),
- * so its mark draws its dome as tall as its feet are apart on screen.
+ * so its mark draws its dome half as tall as its feet are apart on screen.
  */
 export function buildJunctionsBandFeeds({
   junctions,

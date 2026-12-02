@@ -25,9 +25,10 @@ const MAPQ = 60
 
 // Real reference bases, so the pileup under the arcs is clean and the arcs are
 // what the eye lands on. Each record's MD tag says so, so a reader with no
-// reference sequence (a test assembly of contig lengths alone) still draws it. Read straight out of volvox.fa rather than through
-// `samtools faidx` per read: same bases, one fewer subprocess per record, and
-// the same thing generate_snp_alignment.mjs does.
+// reference sequence (a test assembly of contig lengths alone) still draws it.
+// Read straight out of volvox.fa rather than through `samtools faidx` per
+// read: same bases, one fewer subprocess per record, and the same thing
+// generate_snp_alignment.mjs does.
 function parseFasta(text) {
   const seqs = {}
   let cur

@@ -51,7 +51,9 @@ whose floor now also applies to these joins.
   since it interleaves with nothing on one bp number line.
 - **Both pieces must be placed above MAPQ 0**, as every interchromosomal
   connection must (`shared/placedReads.ts`). Its share of depth (ADR-296) is
-  over the deeper of its two feet, each region reading the foot it holds.
+  over the deeper of its two feet, each region reading the foot it holds, and
+  the band takes that share from every loaded region's copy, so scrolling the
+  deeper foot off screen does not let a floored join draw.
 - **A junction with a foot on no displayed region reserves no strip**, as it
   already drew nothing and, since this ADR's first commit, keyed nothing: the
   layout's strip keys filter through the same test, which reads the displayed
@@ -73,11 +75,17 @@ whose floor now also applies to these joins.
 - Figures with the band on over two references move: the cancer_sv chain and
   K562 fusion figures, two-reference jb2export cards and
   `paper/sv_translocation`.
-- ggjbrowse reads `endRefName` to place the end, and draws the dome from the
-  feet's distance, as its read connections between contigs already do.
+- The `junctions` table gives a join its `endRefName`, the regions holding
+  its feet (`startRegion`, `endRegion`) and an `arcHeight` of 0. ggjbrowse
+  does not yet size a join's dome from its feet's distance, so it draws one
+  flat along the band's floor; that is a follow-up in ggjbrowse.
 - A junction with a foot outside every displayed region in a multi-region
   view, such as a splice to an exon no region shows, no longer reserves the
   junctions strip.
+- A side's joins paint after its junctions within one reference, whatever
+  their counts, so a light join over a heavy splice arc takes the hover: the
+  join's unvalued dome is a uniform of its pass, so the two cannot share one
+  mark without a shader change. Joins and splices rarely cross on screen.
 
 ## Rejected
 

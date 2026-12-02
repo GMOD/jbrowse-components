@@ -14,7 +14,10 @@ import type {
   WorkerPileupData,
 } from '../RenderAlignmentDataRPC/types.ts'
 import type { CanonicalRefName } from '../features/arcs/arcTypes.ts'
-import type { RegionJunctions } from '../features/junctions/junctions.ts'
+import type {
+  MergedJunction,
+  RegionJunctions,
+} from '../features/junctions/junctions.ts'
 import type { InsertSizeBand } from '../shared/insertSizeStats.ts'
 import type { ReadSlot } from '../shared/readSlot.ts'
 import type { JunctionFilter } from '../shared/types.ts'
@@ -44,9 +47,8 @@ export function* eachGroup(
   }
 }
 
-export interface JunctionSidesOpts {
+export interface LoadedJunctionsOpts {
   filter: JunctionFilter
-  placement: JunctionsPlacement
   // refName of the region each `rpcDataMap` key was fetched from — the display
   // reads it off `loadedRegions`, which is keyed the same way and updates with
   // the fetch, not with pan. Required rather than defaulted: without it every
@@ -63,6 +65,57 @@ export interface JunctionSidesOpts {
   regionHolding?: (refName: string, bp: number) => number | undefined
 }
 
+export interface JunctionSidesOpts extends LoadedJunctionsOpts {
+  placement: JunctionsPlacement
+}
+
+// Per group, the junctions its loaded regions' copies merge into and the
+// filter passes, by `junctionKey`, less any the band cannot hang. Genomic bp
+// over every *loaded* region, so it depends only on `rpcDataMap` and the
+// displayed regions, never on pan: what passes a filter here is what the
+// band may draw (`junctionSections`), and what lays the strip out.
+//
+// 'auto' pools a group's junctions across its regions before assigning sides,
+// so the merge pools the same way — a pair interleaving across two
+// collapsed-intron regions of one group still reserves the strip.
+export function loadedJunctionsByGroup(
+  rpcDataMap: ReadonlyMap<number, GroupedAlignmentsResult>,
+  opts: LoadedJunctionsOpts,
+) {
+  const { filter, refNameFor, hidden, canonicalRefName, regionHolding } = opts
+  const out = new Map<string, ReadonlyMap<string, MergedJunction>>()
+  for (const [key, regions] of junctionsRegionsByGroup(
+    rpcDataMap,
+    refNameFor,
+    hidden,
+  )) {
+    out.set(
+      key,
+      new Map(
+        [...mergeJunctions(regions, filter, canonicalRefName)].filter(
+          ([, j]) =>
+            !regionHolding ||
+            junctionFootRegions(j, regionHolding) !== undefined,
+        ),
+      ),
+    )
+  }
+  return out
+}
+
+/** Each group's strip keys off its loaded junctions. */
+export function stripKeysByGroup(
+  loaded: ReadonlyMap<string, ReadonlyMap<string, MergedJunction>>,
+  placement: JunctionsPlacement,
+) {
+  return new Map(
+    [...loaded].map(([key, junctions]) => [
+      key,
+      stripJunctionKeys(junctions.values(), placement),
+    ]),
+  )
+}
+
 // Per group, which of its junctions land in the junctions strip, keyed by
 // `junctionKey`. Two questions come off this one scan, and sharing the set is
 // what makes them agree: the LAYOUT asks whether a lane needs the strip reserved
@@ -70,40 +123,18 @@ export interface JunctionSidesOpts {
 // A strip-bound arc draws only in a strip the layout reserved, so any
 // under-reserving disagreement drops those arcs.
 //
-// Genomic-bp over every *loaded* region, so the layout keeps depending only on
-// `rpcDataMap`: projecting to screen px would re-lay-out the pileup on every pan
-// frame and flip an arc between bands as regions scroll in and out of view.
-// Interleaving survives any monotonic projection, so the answer is the same.
+// Over the loaded junctions (`loadedJunctionsByGroup`): projecting to screen
+// px would re-lay-out the pileup on every pan frame and flip an arc between
+// bands as regions scroll in and out of view. Interleaving survives any
+// monotonic projection, so the answer is the same.
 export function buildJunctionsStripKeys(
   rpcDataMap: ReadonlyMap<number, GroupedAlignmentsResult>,
   opts: JunctionSidesOpts,
 ) {
-  const {
-    filter,
-    placement,
-    refNameFor,
-    hidden,
-    canonicalRefName,
-    regionHolding,
-  } = opts
-  const out = new Map<string, ReadonlySet<string>>()
-  for (const [key, regions] of junctionsRegionsByGroup(
-    rpcDataMap,
-    refNameFor,
-    hidden,
-  )) {
-    // 'auto' pools a group's junctions across its regions before assigning
-    // sides, so the merge pools the same way — a pair interleaving across two
-    // collapsed-intron regions of one group still reserves the strip.
-    const merged = [
-      ...mergeJunctions(regions, filter, canonicalRefName).values(),
-    ].filter(
-      j =>
-        !regionHolding || junctionFootRegions(j, regionHolding) !== undefined,
-    )
-    out.set(key, stripJunctionKeys(merged, placement))
-  }
-  return out
+  return stripKeysByGroup(
+    loadedJunctionsByGroup(rpcDataMap, opts),
+    opts.placement,
+  )
 }
 
 // Each group's per-region junctions arrays, tagged with the refName they were

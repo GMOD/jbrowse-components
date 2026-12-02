@@ -158,8 +158,9 @@ export type JunctionFields = Pick<
   | 'junctionAcceptors'
   | 'junctionSplitClass'
   | 'junctionDepths'
-  | 'junctionEndRefNames'
-  | 'junctionFeet'
+  | 'junctionPartnerIndices'
+  | 'junctionPartnerRefNames'
+  | 'junctionPartnerFeet'
 >
 
 export interface RegionJunctions {
@@ -184,8 +185,11 @@ export interface RegionJunctions {
 //
 // Callers pass different region sets on purpose: the layout merges every LOADED
 // region (it must not depend on pan), the geometry merges the VISIBLE ones (a
-// junction only an off-screen region reported shouldn't draw at all). Loaded is
-// a superset of visible, so every drawn junction is one the layout also saw.
+// junction only an off-screen region reported shouldn't draw at all). A depth
+// share can fail on the loaded set and pass on a visible subset, which lacks
+// the deeper foot, so the geometry draws only a junction the loaded merge
+// passes, at its share (`junctionSections`): every drawn junction is one the
+// layout also saw.
 //
 // MERGE FIRST, CLASSIFY, FILTER AFTER, and the order is the whole reason this is
 // two loops. Both filters test a property of the JUNCTION and the merge is what
@@ -221,32 +225,37 @@ function accumulateJunctions(
       junctionAcceptors,
       junctionSplitClass,
       junctionDepths,
-      junctionEndRefNames,
-      junctionFeet,
+      junctionPartnerIndices,
+      junctionPartnerRefNames,
+      junctionPartnerFeet,
     } = data
+    const partnerOf = new Map(
+      Array.from(junctionPartnerIndices, (index, k) => [index, k]),
+    )
     for (let i = 0; i < junctionX1.length; i++) {
       const count = junctionCounts[i]!
       const donor = junctionDonors[i]!
       const acceptor = junctionAcceptors[i]!
       const depth = junctionDepths[i]!
       const kind = junctionKindOf(junctionSplitClass[i]!)
-      const partner = junctionEndRefNames[i]
-      const ends = partner
-        ? orderedEnds(
-            regionRefName,
-            junctionX1[i]!,
-            junctionFeet[2 * i]!,
-            canonicalRefName(adapterRefName(partner)),
-            junctionX2[i]!,
-            junctionFeet[2 * i + 1]!,
-          )
-        : {
-            refName: regionRefName,
-            start: junctionX1[i]!,
-            endRefName: regionRefName,
-            end: junctionX2[i]!,
-            feet: kindFootDirections(kind),
-          }
+      const k = partnerOf.get(i)
+      const ends =
+        k === undefined
+          ? {
+              refName: regionRefName,
+              start: junctionX1[i]!,
+              endRefName: regionRefName,
+              end: junctionX2[i]!,
+              feet: kindFootDirections(kind),
+            }
+          : orderedEnds(
+              regionRefName,
+              junctionX1[i]!,
+              junctionPartnerFeet[2 * k]!,
+              canonicalRefName(adapterRefName(junctionPartnerRefNames[k]!)),
+              junctionX2[i]!,
+              junctionPartnerFeet[2 * k + 1]!,
+            )
       const key = junctionKey({ ...ends, kind })
       const prev = out.get(key)
       if (prev === undefined) {

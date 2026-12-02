@@ -1712,6 +1712,110 @@ describe('junction score filter releases the reserved band', () => {
 // laid-out data, so this coupling is structural, not incidental — anything
 // claiming to retire that entry has to keep this test green while decoupling
 // the two autoruns' ordering.
+// Five split reads join ctgA:40,000 to ctgB:4,100, each foot shipped by the
+// region holding it with the depth there: shallow at ctgA, 600 deep, or 300,
+// at ctgB. The 1% floor answers from both feet whichever is on screen.
+describe('a join between chromosomes passes the split floor on both feet, whatever is on screen', () => {
+  function joinDisplay(ctgBDepth: number, placement?: 'below') {
+    const ctgA = {
+      assemblyName: 'volvox',
+      refName: 'ctgA',
+      start: 39_500,
+      end: 40_500,
+    }
+    const ctgB = {
+      assemblyName: 'volvox',
+      refName: 'ctgB',
+      start: 3500,
+      end: 4500,
+    }
+    const display = createDisplay({ regions: [ctgA, ctgB] })
+    display.setShowJunctions(true)
+    if (placement) {
+      display.setJunctionsPlacement(placement)
+    }
+    const copy = (
+      start: number,
+      end: number,
+      endRefName: string,
+      feet: [number, number],
+      depth: number,
+    ): WorkerPileupData => ({
+      ...makeEmptyPileupData(),
+      ...junctionData([
+        {
+          start,
+          end,
+          count: 5,
+          kind: 'splitInterchrom',
+          endRefName,
+          feet,
+          depth,
+        },
+      ]),
+    })
+    display.setRpcData(
+      0,
+      {
+        groups: [
+          { key: '', label: '', data: copy(40_000, 4100, 'ctgB', [1, -1], 30) },
+        ],
+      },
+      ctgA,
+    )
+    display.setRpcData(
+      1,
+      {
+        groups: [
+          {
+            key: '',
+            label: '',
+            data: copy(4100, 40_000, 'ctgA', [-1, 1], ctgBDepth),
+          },
+        ],
+      },
+      ctgB,
+    )
+    return display
+  }
+  // both regions on screen, then ctgA's alone, then ctgB's alone
+  const SCROLLS = [
+    [2.5, 0],
+    [1, 0],
+    [1, 1000],
+  ] as const
+  const drawnAt = (display: ReturnType<typeof joinDisplay>) =>
+    SCROLLS.map(([bpPerPx, offsetPx]) => {
+      display.view.setNewView(bpPerPx, offsetPx)
+      return {
+        visible: display.view.visibleRegions.map(r => r.refName),
+        drawn: display.junctionSections.flatMap(sec =>
+          sec.junctions.map(j => `${j.key} ${j.splitFraction}`),
+        ),
+      }
+    })
+
+  test('a join under 1% of its deeper foot draws in no scroll state', () => {
+    expect(drawnAt(joinDisplay(600))).toEqual([
+      { visible: ['ctgA', 'ctgB'], drawn: [] },
+      { visible: ['ctgA'], drawn: [] },
+      { visible: ['ctgB'], drawn: [] },
+    ])
+  })
+
+  test('a join over 1% of its deeper foot draws in every scroll state, at that share, and hangs where its placement sends it', () => {
+    const display = joinDisplay(300, 'below')
+    const key = 'ctgA:40000:ctgB:4100:splitInterchrom:1:-1'
+    const drawn = [`${key} ${5 / 300}`]
+    expect(drawnAt(display)).toEqual([
+      { visible: ['ctgA', 'ctgB'], drawn },
+      { visible: ['ctgA'], drawn },
+      { visible: ['ctgB'], drawn },
+    ])
+    expect([...display.junctionsStripKeysByGroup.get('')!]).toEqual([key])
+  })
+})
+
 test('a region arrival invalidates renderState, not just the size gate', () => {
   const display = createDisplay()
   let runs = 0
