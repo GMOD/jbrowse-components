@@ -3259,6 +3259,10 @@ export const configManifest: ConfigManifest = {
               "type": "((string | number | boolean)[] | undefined)"
             },
             {
+              "name": "noneOf",
+              "type": "((string | number | boolean)[] | undefined)"
+            },
+            {
               "name": "range",
               "type": "((number | null)[] | undefined)"
             },
@@ -3744,6 +3748,10 @@ export const configManifest: ConfigManifest = {
               "type": "((string | number | boolean)[] | undefined)"
             },
             {
+              "name": "noneOf",
+              "type": "((string | number | boolean)[] | undefined)"
+            },
+            {
               "name": "range",
               "type": "((number | null)[] | undefined)"
             },
@@ -4150,6 +4158,10 @@ export const configManifest: ConfigManifest = {
                       "type": "((string | number | boolean)[] | undefined)"
                     },
                     {
+                      "name": "noneOf",
+                      "type": "((string | number | boolean)[] | undefined)"
+                    },
+                    {
                       "name": "range",
                       "type": "((number | null)[] | undefined)"
                     },
@@ -4205,6 +4217,10 @@ export const configManifest: ConfigManifest = {
                     },
                     {
                       "name": "oneOf",
+                      "type": "((string | number | boolean)[] | undefined)"
+                    },
+                    {
+                      "name": "noneOf",
                       "type": "((string | number | boolean)[] | undefined)"
                     },
                     {
@@ -4408,6 +4424,10 @@ export const configManifest: ConfigManifest = {
                     },
                     {
                       "name": "oneOf",
+                      "type": "((string | number | boolean)[] | undefined)"
+                    },
+                    {
+                      "name": "noneOf",
                       "type": "((string | number | boolean)[] | undefined)"
                     },
                     {
@@ -4960,6 +4980,10 @@ export const configManifest: ConfigManifest = {
               "type": "((string | number | boolean)[] | undefined)"
             },
             {
+              "name": "noneOf",
+              "type": "((string | number | boolean)[] | undefined)"
+            },
+            {
               "name": "range",
               "type": "((number | null)[] | undefined)"
             },
@@ -5367,6 +5391,10 @@ export const configManifest: ConfigManifest = {
                       "type": "((string | number | boolean)[] | undefined)"
                     },
                     {
+                      "name": "noneOf",
+                      "type": "((string | number | boolean)[] | undefined)"
+                    },
+                    {
                       "name": "range",
                       "type": "((number | null)[] | undefined)"
                     },
@@ -5422,6 +5450,10 @@ export const configManifest: ConfigManifest = {
                     },
                     {
                       "name": "oneOf",
+                      "type": "((string | number | boolean)[] | undefined)"
+                    },
+                    {
+                      "name": "noneOf",
                       "type": "((string | number | boolean)[] | undefined)"
                     },
                     {
@@ -6236,6 +6268,10 @@ export const configManifest: ConfigManifest = {
                   "type": "((string | number | boolean)[] | undefined)"
                 },
                 {
+                  "name": "noneOf",
+                  "type": "((string | number | boolean)[] | undefined)"
+                },
+                {
                   "name": "range",
                   "type": "((number | null)[] | undefined)"
                 },
@@ -6749,6 +6785,10 @@ export const configManifest: ConfigManifest = {
                       "type": "((string | number | boolean)[] | undefined)"
                     },
                     {
+                      "name": "noneOf",
+                      "type": "((string | number | boolean)[] | undefined)"
+                    },
+                    {
                       "name": "range",
                       "type": "((number | null)[] | undefined)"
                     },
@@ -6953,6 +6993,10 @@ export const configManifest: ConfigManifest = {
               "type": "((string | number | boolean)[] | undefined)"
             },
             {
+              "name": "noneOf",
+              "type": "((string | number | boolean)[] | undefined)"
+            },
+            {
               "name": "range",
               "type": "((number | null)[] | undefined)"
             },
@@ -7116,6 +7160,10 @@ export const configManifest: ConfigManifest = {
                   "type": "((string | number | boolean)[] | undefined)"
                 },
                 {
+                  "name": "noneOf",
+                  "type": "((string | number | boolean)[] | undefined)"
+                },
+                {
                   "name": "range",
                   "type": "((number | null)[] | undefined)"
                 },
@@ -7128,6 +7176,12 @@ export const configManifest: ConfigManifest = {
               "shorthand": {
                 "string": "field"
               }
+            },
+            {
+              "name": "hidden",
+              "type": "string[]",
+              "liftsString": true,
+              "liftsNumbers": true
             },
             {
               "name": "annotations",
@@ -7194,7 +7248,8 @@ export const configManifest: ConfigManifest = {
               "labels",
               "colors",
               "tree",
-              "kept"
+              "kept",
+              "hidden"
             ],
             "refines": {
               "haplotype": "sample"
@@ -8012,6 +8067,10 @@ export const configManifest: ConfigManifest = {
                   "type": "((string | number | boolean)[] | undefined)"
                 },
                 {
+                  "name": "noneOf",
+                  "type": "((string | number | boolean)[] | undefined)"
+                },
+                {
                   "name": "range",
                   "type": "((number | null)[] | undefined)"
                 },
@@ -8024,6 +8083,12 @@ export const configManifest: ConfigManifest = {
               "shorthand": {
                 "string": "field"
               }
+            },
+            {
+              "name": "hidden",
+              "type": "string[]",
+              "liftsString": true,
+              "liftsNumbers": true
             },
             {
               "name": "annotations",
@@ -8086,7 +8151,8 @@ export const configManifest: ConfigManifest = {
               "labels",
               "colors",
               "tree",
-              "kept"
+              "kept",
+              "hidden"
             ],
             "valuesChange": false
           },
@@ -8835,6 +8901,10 @@ export const configManifest: ConfigManifest = {
                       "type": "((string | number | boolean)[] | undefined)"
                     },
                     {
+                      "name": "noneOf",
+                      "type": "((string | number | boolean)[] | undefined)"
+                    },
+                    {
                       "name": "range",
                       "type": "((number | null)[] | undefined)"
                     },
@@ -8890,6 +8960,10 @@ export const configManifest: ConfigManifest = {
                     },
                     {
                       "name": "oneOf",
+                      "type": "((string | number | boolean)[] | undefined)"
+                    },
+                    {
+                      "name": "noneOf",
                       "type": "((string | number | boolean)[] | undefined)"
                     },
                     {
@@ -9264,6 +9338,10 @@ export const configManifest: ConfigManifest = {
             },
             {
               "name": "oneOf",
+              "type": "((string | number | boolean)[] | undefined)"
+            },
+            {
+              "name": "noneOf",
               "type": "((string | number | boolean)[] | undefined)"
             },
             {
@@ -9733,6 +9811,10 @@ export const configManifest: ConfigManifest = {
                   "type": "((string | number | boolean)[] | undefined)"
                 },
                 {
+                  "name": "noneOf",
+                  "type": "((string | number | boolean)[] | undefined)"
+                },
+                {
                   "name": "range",
                   "type": "((number | null)[] | undefined)"
                 },
@@ -9956,6 +10038,10 @@ export const configManifest: ConfigManifest = {
                   "type": "((string | number | boolean)[] | undefined)"
                 },
                 {
+                  "name": "noneOf",
+                  "type": "((string | number | boolean)[] | undefined)"
+                },
+                {
                   "name": "range",
                   "type": "((number | null)[] | undefined)"
                 },
@@ -9968,6 +10054,12 @@ export const configManifest: ConfigManifest = {
               "shorthand": {
                 "string": "field"
               }
+            },
+            {
+              "name": "hidden",
+              "type": "string[]",
+              "liftsString": true,
+              "liftsNumbers": true
             },
             {
               "name": "annotations",
@@ -10049,7 +10141,8 @@ export const configManifest: ConfigManifest = {
               "labels",
               "colors",
               "tree",
-              "kept"
+              "kept",
+              "hidden"
             ]
           },
           "shorthand": {
@@ -10338,6 +10431,10 @@ export const configManifest: ConfigManifest = {
             },
             {
               "name": "oneOf",
+              "type": "((string | number | boolean)[] | undefined)"
+            },
+            {
+              "name": "noneOf",
               "type": "((string | number | boolean)[] | undefined)"
             },
             {
@@ -10817,6 +10914,10 @@ export const configManifest: ConfigManifest = {
                   "type": "((string | number | boolean)[] | undefined)"
                 },
                 {
+                  "name": "noneOf",
+                  "type": "((string | number | boolean)[] | undefined)"
+                },
+                {
                   "name": "range",
                   "type": "((number | null)[] | undefined)"
                 },
@@ -11032,6 +11133,10 @@ export const configManifest: ConfigManifest = {
                   "type": "((string | number | boolean)[] | undefined)"
                 },
                 {
+                  "name": "noneOf",
+                  "type": "((string | number | boolean)[] | undefined)"
+                },
+                {
                   "name": "range",
                   "type": "((number | null)[] | undefined)"
                 },
@@ -11044,6 +11149,12 @@ export const configManifest: ConfigManifest = {
               "shorthand": {
                 "string": "field"
               }
+            },
+            {
+              "name": "hidden",
+              "type": "string[]",
+              "liftsString": true,
+              "liftsNumbers": true
             },
             {
               "name": "annotations",
@@ -11125,7 +11236,8 @@ export const configManifest: ConfigManifest = {
               "labels",
               "colors",
               "tree",
-              "kept"
+              "kept",
+              "hidden"
             ]
           },
           "shorthand": {
@@ -11414,6 +11526,10 @@ export const configManifest: ConfigManifest = {
             },
             {
               "name": "oneOf",
+              "type": "((string | number | boolean)[] | undefined)"
+            },
+            {
+              "name": "noneOf",
               "type": "((string | number | boolean)[] | undefined)"
             },
             {
@@ -11900,6 +12016,10 @@ export const configManifest: ConfigManifest = {
                   "type": "((string | number | boolean)[] | undefined)"
                 },
                 {
+                  "name": "noneOf",
+                  "type": "((string | number | boolean)[] | undefined)"
+                },
+                {
                   "name": "range",
                   "type": "((number | null)[] | undefined)"
                 },
@@ -12120,6 +12240,10 @@ export const configManifest: ConfigManifest = {
                   "type": "((string | number | boolean)[] | undefined)"
                 },
                 {
+                  "name": "noneOf",
+                  "type": "((string | number | boolean)[] | undefined)"
+                },
+                {
                   "name": "range",
                   "type": "((number | null)[] | undefined)"
                 },
@@ -12132,6 +12256,12 @@ export const configManifest: ConfigManifest = {
               "shorthand": {
                 "string": "field"
               }
+            },
+            {
+              "name": "hidden",
+              "type": "string[]",
+              "liftsString": true,
+              "liftsNumbers": true
             },
             {
               "name": "annotations",
@@ -12213,7 +12343,8 @@ export const configManifest: ConfigManifest = {
               "labels",
               "colors",
               "tree",
-              "kept"
+              "kept",
+              "hidden"
             ],
             "unwritten": "type"
           },
@@ -12503,6 +12634,10 @@ export const configManifest: ConfigManifest = {
             },
             {
               "name": "oneOf",
+              "type": "((string | number | boolean)[] | undefined)"
+            },
+            {
+              "name": "noneOf",
               "type": "((string | number | boolean)[] | undefined)"
             },
             {

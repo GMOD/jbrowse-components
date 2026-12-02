@@ -4925,6 +4925,17 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                 }
               }
             },
+            "noneOf": {
+              "description": "the value must be none of these; a record with no value passes. Any JSON value: the slot is \`frozen\`, so its shape is not checked here.",
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "not": {
+                  "$ref": "#/$defs/JexlString"
+                }
+              }
+            },
             "range": {
               "description": "Vega-Lite's [min, max], both ends included and a null end open; it loads as gte and lte, the tighter bound winning where either is also written. Any JSON value: the slot is \`frozen\`, so its shape is not checked here.",
               "if": {
@@ -12596,6 +12607,17 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                 }
               }
             },
+            "noneOf": {
+              "description": "the value must be none of these; a record with no value passes. Any JSON value: the slot is \`frozen\`, so its shape is not checked here.",
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "not": {
+                  "$ref": "#/$defs/JexlString"
+                }
+              }
+            },
             "range": {
               "description": "Vega-Lite's [min, max], both ends included and a null end open; it loads as gte and lte, the tighter bound winning where either is also written. Any JSON value: the slot is \`frozen\`, so its shape is not checked here.",
               "if": {
@@ -12952,6 +12974,32 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                 "items": {
                   "$ref": "#/$defs/RowPredicate"
                 }
+              }
+            },
+            "hidden": {
+              "description": "the rows hidden, by name, whatever filter and kept say; a sample name hides its haplotype rows.",
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
               }
             },
             "annotations": {
@@ -14598,6 +14646,32 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                 "items": {
                   "$ref": "#/$defs/RowPredicate"
                 }
+              }
+            },
+            "hidden": {
+              "description": "the rows hidden, by name, whatever filter and kept say; a sample name hides its haplotype rows.",
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
               }
             },
             "annotations": {
@@ -16777,6 +16851,32 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                 }
               }
             },
+            "hidden": {
+              "description": "the rows hidden, by name, whatever filter and kept say; a sample name hides its haplotype rows.",
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            },
             "annotations": {
               "if": {
                 "type": "null"
@@ -17487,6 +17587,32 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                 "items": {
                   "$ref": "#/$defs/RowPredicate"
                 }
+              }
+            },
+            "hidden": {
+              "description": "the rows hidden, by name, whatever filter and kept say; a sample name hides its haplotype rows.",
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
               }
             },
             "annotations": {

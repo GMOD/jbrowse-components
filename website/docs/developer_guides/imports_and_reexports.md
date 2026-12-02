@@ -114,6 +114,7 @@ host serves a package or your build bundles it.
 | [`@jbrowse/modifications-utils`](/docs/api/modifications-utils) | Pure MM/ML base-modification tag parsers (methylation, etc.) | Bundled into your plugin; it imports no framework and not `@jbrowse/core` |
 | [`@jbrowse/sv-core`](/docs/api/sv-core) | VCF breakend / structural-variant parsing and the shared SV launch helpers | Bundled into your plugin; its imports of `@jbrowse/core`, `@jbrowse/mobx-state-tree`, `mobx`, `mobx-react`, `react`, `react-dom` stay external and resolve to the host's copies |
 | [`@jbrowse/synteny-core`](/docs/api/synteny-core) | Shared utilities for synteny and dotplot rendering | Bundled into your plugin; its imports of `@jbrowse/core`, `@jbrowse/mobx-state-tree`, `mobx`, `mobx-react`, `react`, `react-dom` stay external and resolve to the host's copies |
+| [`@jbrowse/tree-sidebar`](/docs/api/tree-sidebar) | Shared tree sidebar component for multi-sample displays | Bundled into your plugin; its imports of `@jbrowse/core`, `@jbrowse/mobx-state-tree`, `mobx`, `mobx-react`, `react`, `react-dom` stay external and resolve to the host's copies |
 | [`@jbrowse/wiggle-core`](/docs/api/wiggle-core) | Score-axis scale, autoscale, config mixins and plot chrome shared by wiggle, Manhattan, mark and coverage displays | Bundled into your plugin; its imports of `@jbrowse/core`, `@jbrowse/mobx-state-tree`, `mobx`, `mobx-react`, `react`, `react-dom` stay external and resolve to the host's copies |
 
 <!-- END GENERATED HELPER_PACKAGES -->
