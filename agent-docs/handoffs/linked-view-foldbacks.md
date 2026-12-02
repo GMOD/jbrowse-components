@@ -4,7 +4,7 @@ description:
   "SVs drawn from a BAM. Landed: evidence-first linked rows, split-read tints,
   per-read arc order, the split arc floor, aggregate arcs, 53 figures, and the
   tables' feet and paint order; per-read arcs draw no feet. Open: three
-  webgpu goldens, five held figures, ggjbrowse's fixture gaps and ticks."
+  webgpu goldens, five held figures, ggjbrowse gaps and ticks."
 ---
 
 # SVs in the alignments track
