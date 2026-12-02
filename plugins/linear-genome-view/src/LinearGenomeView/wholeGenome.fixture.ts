@@ -19,6 +19,27 @@ export const contigs = [
 
 export const salmonellaContigs = ['chromosome', 'pSLT', 'unplaced_1']
 
+export const scaffoldContigs = ['scaffold_1', 'scaffold_2', 'chrM']
+
+export const plasmidDraftContigs = ['contig_1', 'pA', 'contig_3']
+
+const lengths: Record<string, number> = {
+  chr1: 1_000_000,
+  chr1_KI270706v1_random: 175_055,
+  chr2: 900_000,
+  chrM: 16_569,
+  chrUn_GL000195v1: 182_896,
+  chr1_GL383518v1_alt: 182_439,
+  chromosome: 4_857_450,
+  pSLT: 93_939,
+  unplaced_1: 10_000,
+  scaffold_1: 2_000_000,
+  scaffold_2: 1_500_000,
+  contig_1: 3_000_000,
+  pA: 5_785,
+  contig_3: 2_500_000,
+}
+
 async function openView({
   name,
   refNames,
@@ -40,7 +61,7 @@ async function openView({
           refName,
           uniqueId: refName,
           start: 0,
-          end: 10_000,
+          end: lengths[refName] ?? 10_000,
         })),
       },
     },
@@ -77,5 +98,21 @@ export function openSalmonellaView() {
     name: 'LT2',
     refNames: salmonellaContigs,
     report: 'salmonella_sequence_report.tsv',
+  })
+}
+
+export function openScaffoldView() {
+  return openView({
+    name: 'scaffolds',
+    refNames: scaffoldContigs,
+    report: 'scaffold_sequence_report.tsv',
+  })
+}
+
+export function openPlasmidDraftView() {
+  return openView({
+    name: 'draft',
+    refNames: plasmidDraftContigs,
+    report: 'plasmid_draft_sequence_report.tsv',
   })
 }

@@ -73,9 +73,11 @@ through `NcbiSequenceReportAliasAdapter`. A sequence report also states each
 sequence's role, so a whole-genome view of that assembly opens its assembled
 molecules (chromosomes, plasmids, organelle genomes) and leaves out its
 unplaced, unlocalized, alt and patch scaffolds, which **Show all _N_ regions**
-in the view menu adds. [](/docs/developer_guides/refname_aliasing) has the
-adapters and how to see, in the reference track's About dialog, which names
-resolved.
+in the view menu adds. Where the assembled molecules hold less than half the
+bases, as in a scaffold-level assembly that assembled only its mitochondrion,
+the whole genome is every region. [](/docs/developer_guides/refname_aliasing)
+has the adapters and how to see, in the reference track's About dialog, which
+names resolved.
 
 ## Configuring alternative genetic codes (translation tables)
 

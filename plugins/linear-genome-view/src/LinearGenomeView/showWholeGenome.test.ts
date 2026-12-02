@@ -3,8 +3,12 @@ import { showWholeGenomeLabel } from './showWholeGenome.ts'
 import {
   contigs,
   openHg38View,
+  openPlasmidDraftView,
   openSalmonellaView,
+  openScaffoldView,
+  plasmidDraftContigs,
   salmonellaContigs,
+  scaffoldContigs,
 } from './wholeGenome.fixture.ts'
 
 import type { MenuItem } from '@jbrowse/core/ui'
@@ -65,6 +69,23 @@ test("a bacterium's whole genome keeps its plasmid and leaves out the unplaced s
     `Show all ${salmonellaContigs.length} regions`,
   ])
   expect(showWholeGenomeLabel(assembly)).toBe(show[0])
+})
+
+test('a scaffold-level assembly whose only assembled molecule is the mitochondrion shows every region as its whole genome', async () => {
+  const { view, assembly } = await openScaffoldView()
+  view.showAllRegionsInAssembly('scaffolds')
+  expect(view.displayedRegions.map(r => r.refName)).toEqual(scaffoldContigs)
+  const show = labels(subMenuOf(view.menuItems(), 'Show'))
+  expect(show[0]).toBe('Show whole genome')
+  expect(show).not.toContain(`Show all ${scaffoldContigs.length} regions`)
+  expect(showWholeGenomeLabel(assembly)).toBe('Show whole genome')
+})
+
+test('a draft bacterium whose only assembled molecule is a small plasmid shows every region as its whole genome', async () => {
+  const { view, assembly } = await openPlasmidDraftView()
+  view.showAllRegionsInAssembly('draft')
+  expect(view.displayedRegions.map(r => r.refName)).toEqual(plasmidDraftContigs)
+  expect(showWholeGenomeLabel(assembly)).toBe('Show whole genome')
 })
 
 test('the view menu offers every region beside the whole genome that leaves some out', async () => {

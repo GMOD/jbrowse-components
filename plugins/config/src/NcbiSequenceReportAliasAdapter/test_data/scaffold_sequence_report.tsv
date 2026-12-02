@@ -1,0 +1,4 @@
+Assembly Accession	GenBank seq accession	Molecule type	RefSeq seq accession	Role	Sequence name	UCSC style name
+GCF_000004335.2	GL192338.1	Chromosome	NW_003217338.1	unplaced-scaffold	scaffold_1	
+GCF_000004335.2	GL192339.1	Chromosome	NW_003217339.1	unplaced-scaffold	scaffold_2	
+GCF_000004335.2	FJ157339.1	Mitochondrion	NC_011112.1	assembled-molecule	MT	chrM

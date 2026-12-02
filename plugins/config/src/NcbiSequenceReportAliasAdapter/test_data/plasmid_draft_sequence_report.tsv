@@ -1,0 +1,4 @@
+Assembly Accession	GenBank seq accession	Molecule type	RefSeq seq accession	Role	Sequence name	UCSC style name
+GCF_026702995.1	JAPQHN010000001.1	Chromosome	NZ_JAPQHN010000001.1	unplaced-scaffold	contig_1	
+GCF_026702995.1	JAPQHN010000002.1	Plasmid	NZ_JAPQHN010000002.1	assembled-molecule	pA	
+GCF_026702995.1	JAPQHN010000003.1	Chromosome	NZ_JAPQHN010000003.1	unplaced-scaffold	contig_3	

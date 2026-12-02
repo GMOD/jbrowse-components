@@ -1,3 +1,4 @@
+import { isAssembledMolecule } from '@jbrowse/core/assemblyManager/refNameMaps'
 import { toLocale } from '@jbrowse/core/util'
 
 import type { MenuItem } from '@jbrowse/core/ui'
@@ -5,7 +6,7 @@ import type { MenuItem } from '@jbrowse/core/ui'
 interface WholeGenomeAssembly {
   regions?: readonly unknown[]
   wholeGenomeRegions: readonly { refName: string }[]
-  sequenceRoles?: ReadonlyMap<string, { molecule?: string }>
+  sequenceRoles?: ReadonlyMap<string, { role?: string; molecule?: string }>
 }
 
 function moleculeKind(molecule: string) {
@@ -15,16 +16,21 @@ function moleculeKind(molecule: string) {
 
 /**
  * The kinds of molecule the whole genome comprises, in assembly order, where
- * the assembly states them and they are more than chromosomes: `chromosomes,
- * plasmids` for a bacterium, `chromosomes, mitochondria` for a mammal.
+ * it is all assembled molecules and they are more than chromosomes:
+ * `chromosomes, plasmids` for a bacterium, `chromosomes, mitochondria` for a
+ * mammal.
  */
 function wholeGenomeMolecules(assembly: WholeGenomeAssembly) {
+  const sequences = assembly.wholeGenomeRegions.map(({ refName }) =>
+    assembly.sequenceRoles?.get(refName),
+  )
   const kinds = new Set(
-    assembly.wholeGenomeRegions
-      .map(({ refName }) => assembly.sequenceRoles?.get(refName)?.molecule)
+    sequences
+      .map(sequence => sequence?.molecule)
       .filter(molecule => molecule !== undefined),
   )
-  return [...kinds].some(m => m !== 'Chromosome')
+  return sequences.every(isAssembledMolecule) &&
+    [...kinds].some(m => m !== 'Chromosome')
     ? [...kinds].map(moleculeKind).join(', ')
     : undefined
 }

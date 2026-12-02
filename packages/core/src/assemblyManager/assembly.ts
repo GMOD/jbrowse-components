@@ -579,8 +579,10 @@ export default function assemblyFactory(
        * #getter
        * what a view of the whole genome shows, in assembly order: the assembled
        * molecules (chromosomes, linkage groups, plasmids, organelle genomes,
-       * segments) where the alias source states each sequence's role, leaving
-       * out unplaced, unlocalized, alt and patch scaffolds; else every region.
+       * segments) where the alias source states each sequence's role and they
+       * hold most of the bases, leaving out unplaced, unlocalized, alt and
+       * patch scaffolds; else every region, as for a scaffold-level assembly
+       * whose only assembled molecules are its mitochondrion or plasmids.
        * Empty before the regions load.
        */
       get wholeGenomeRegions() {
@@ -589,7 +591,9 @@ export default function assemblyFactory(
         const molecules = roles
           ? regions.filter(r => isAssembledMolecule(roles.get(r.refName)))
           : []
-        return molecules.length ? molecules : regions
+        const bases = (rs: readonly BasicRegion[]) =>
+          rs.reduce((sum, r) => sum + r.end - r.start, 0)
+        return bases(molecules) * 2 > bases(regions) ? molecules : regions
       },
     }))
     .views(self => ({
