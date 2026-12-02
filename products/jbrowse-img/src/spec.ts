@@ -1,9 +1,6 @@
-import fs from 'node:fs'
-
-import { mergeSettings } from '@jbrowse/launch-args'
+import { jsonInput, mergeSettings } from '@jbrowse/launch-args'
 
 import { viewTypeModes } from './modes.ts'
-import { STDIN_ARG, isFile, readStdin } from './util.ts'
 
 import type { ViewMode } from './modes.ts'
 
@@ -13,26 +10,9 @@ export interface ViewSpec {
   [key: string]: unknown
 }
 
-// Inline JSON opens with a brace or a bracket, so anything else that is not a
-// file is a missing path rather than malformed JSON.
-function specText(spec: string) {
-  if (spec === STDIN_ARG) {
-    return readStdin()
-  }
-  if (isFile(spec)) {
-    return fs.readFileSync(spec, 'utf8')
-  }
-  if (!/^\s*[[{]/.test(spec)) {
-    throw new Error(
-      `--spec "${spec}": no such file. Pass a path to a .json, the JSON itself, or "-" to read it from stdin`,
-    )
-  }
-  return spec
-}
-
 // Takes a bare view or the `{ views: [...] }` wrapper a `&session=spec-` URL has
 export function parseSpec(spec: string): ViewSpec {
-  const raw = specText(spec)
+  const raw = jsonInput('--spec', spec).text
   const obj = JSON.parse(raw) as Record<string, unknown>
   const view =
     typeof obj.type === 'string'

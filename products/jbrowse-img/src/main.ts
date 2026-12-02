@@ -2,6 +2,7 @@ import fs from 'node:fs'
 
 import {
   checkFlagValue,
+  checkOneStdinReader,
   exportBooleanFlags,
   hasComparativeArgs,
   isDataFile,
@@ -32,7 +33,7 @@ import {
   getTrackLabels,
   knownOptions,
 } from './options.ts'
-import { STDIN_ARG, outFormat, writeRendered } from './util.ts'
+import { outFormat, writeRendered } from './util.ts'
 
 import type { Entry } from '@jbrowse/launch-args'
 
@@ -100,14 +101,12 @@ async function main() {
       checkFlagValue(entry, exportBooleanFlags)
     }
 
-    const fromStdin = ['config', 'session', 'trackConfigs', 'spec'].filter(
-      key => rest[key] === STDIN_ARG,
+    checkOneStdinReader(
+      ['config', 'session', 'trackConfigs', 'spec'].map(key => [
+        `--${key}`,
+        rest[key],
+      ]),
     )
-    if (fromStdin.length > 1) {
-      throw new Error(
-        `${fromStdin.map(key => `--${key}`).join(' and ')} cannot both read stdin (-)`,
-      )
-    }
 
     if (first !== 'batch') {
       const batchOnly = batchOptionNames.filter(name => name in rest)

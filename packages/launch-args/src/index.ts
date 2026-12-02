@@ -22,6 +22,12 @@ export {
 export { assemblyNamed, findAssembly } from './assemblyName.ts'
 export { genomeConfigUrl, isGenArkAccession } from './genome.ts'
 export { HOSTED_HINT, fetchJson } from './fetchJson.ts'
+export {
+  STDIN_ARG,
+  checkOneStdinReader,
+  jsonInput,
+  readStdin,
+} from './jsonInput.ts'
 export { fetchHostedConfig } from './hostedConfig.ts'
 export { type HostedConfig, hostedComparative } from './hostedGenomes.ts'
 export {

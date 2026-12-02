@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url'
 import { expandAssemblySequence } from '@jbrowse/core/assemblyManager/assemblyConfigSchema'
 import { addRelativeUris } from '@jbrowse/core/util/addRelativeUris'
 import {
+  STDIN_ARG,
   assemblyNamed,
   buildComparative,
   comparativeRole,
@@ -11,12 +12,12 @@ import {
   genomeAssembly,
   hasComparativeArgs,
   hostedComparative,
+  jsonInput,
   modifierValue,
   uniqueId,
 } from '@jbrowse/launch-args'
 
 import { makeMultiWiggleTrackConfig } from './makeConfigs.ts'
-import { STDIN_ARG, readTextInput } from './util.ts'
 
 import type {
   Assembly,
@@ -29,23 +30,26 @@ import type {
 } from './types.ts'
 import type { ComparativeRow, Entry, HostedConfig } from '@jbrowse/launch-args'
 
-function inputName(file: string) {
-  return file === STDIN_ARG ? 'stdin' : file
-}
+const FASTA_HINT = ', use --fasta if you mean to pass a FASTA file'
 
-function read(file: string): unknown {
-  try {
-    return JSON.parse(readTextInput(file)) as unknown
-  } catch (e) {
-    throw new Error(
-      `Failed to parse ${inputName(file)} as JSON, use --fasta if you mean to pass a FASTA file`,
-      { cause: e },
-    )
+// a flag's JSON, from stdin, a file or the value itself, with the directory
+// the paths inside it resolve against
+function read(flag: string, value: string, hint = '') {
+  const { text, file } = jsonInput(`--${flag}`, value)
+  const name = file ?? (value === STDIN_ARG ? 'stdin' : `--${flag}`)
+  return {
+    data: parseJson(text, `${name}${hint}`),
+    name,
+    baseDir: file ? path.dirname(path.resolve(file)) : process.cwd(),
   }
 }
 
-function baseDirOf(file: string) {
-  return file === STDIN_ARG ? process.cwd() : path.dirname(path.resolve(file))
+function parseJson(text: string, what: string): unknown {
+  try {
+    return JSON.parse(text)
+  } catch (e) {
+    throw new Error(`Failed to parse ${what} as JSON`, { cause: e })
+  }
 }
 
 // A comma-separated URL list, or a `.json` array of URLs or subadapter objects
@@ -56,18 +60,13 @@ function readMultiWiggleSources(file: string): unknown[] {
       .map(s => s.trim())
       .filter(Boolean)
   }
-  let data: unknown
-  try {
-    data = JSON.parse(readTextInput(file))
-  } catch (e) {
-    throw new Error(`Failed to parse ${inputName(file)} as JSON`, { cause: e })
-  }
+  const { data, name, baseDir } = read('multiwig', file)
   if (!Array.isArray(data)) {
     throw new Error(
-      `${inputName(file)}: expected a JSON array of BigWig URLs or subadapter objects`,
+      `${name}: expected a JSON array of BigWig URLs or subadapter objects`,
     )
   }
-  resolveLocalPaths(data, baseDirOf(file))
+  resolveLocalPaths(data, baseDir)
   return data
 }
 
@@ -86,12 +85,11 @@ function resolveLocalPaths(value: unknown, baseDir: string) {
 }
 
 function readTrackArray(file: string): Track[] {
-  const data = read(file)
+  const { data, name, baseDir } = read('trackConfigs', file, FASTA_HINT)
   if (!Array.isArray(data)) {
-    throw new Error(`${inputName(file)}: expected a JSON array of tracks`)
+    throw new Error(`${name}: expected a JSON array of tracks`)
   }
   const tracks = data as Track[]
-  const baseDir = baseDirOf(file)
   for (const track of tracks) {
     resolveLocalPaths(track, baseDir)
   }
@@ -110,8 +108,8 @@ function uniqueTrackId(used: Set<string>, base: string) {
 }
 
 function readConfigFile(file: string) {
-  const config = read(file) as ConfigFile
-  const baseDir = baseDirOf(file)
+  const { data, baseDir } = read('config', file, FASTA_HINT)
+  const config = data as ConfigFile
   resolveLocalPaths(config, baseDir)
   addRelativeUris(config, pathToFileURL(`${baseDir}${path.sep}`))
   return config
@@ -120,7 +118,7 @@ function readConfigFile(file: string) {
 // A raw session or an exported `{ session }`. A session from the LGV-only host
 // holds its one view as `view`.
 function readSession(file: string) {
-  const raw = read(file) as Record<string, unknown>
+  const raw = read('session', file, FASTA_HINT).data as Record<string, unknown>
   const session = (raw.session ?? raw) as Record<string, unknown>
   const { view, ...rest } = session
   const views: unknown[] = Array.isArray(session.views)

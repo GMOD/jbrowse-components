@@ -3,6 +3,7 @@ import {
   buildComparative,
   checkComparativeRows,
   checkFlagValue,
+  checkOneStdinReader,
   configTrack,
   flagText,
   hasComparativeArgs,
@@ -283,15 +284,12 @@ export function parseArgs(argv: string[]): ParsedArgs {
     }
     return value === true || value === 'true'
   }
-  const fromStdin = [
-    ...(command === 'batch' && positionals[0] === '-' ? ['the manifest'] : []),
-    ...(['spec', 'session', 'annotations'] as const)
-      .filter(flag => string(flag) === '-')
-      .map(flag => `--${flag}`),
-  ]
-  if (fromStdin.length > 1) {
-    throw new Error(`${fromStdin.join(' and ')} cannot both read stdin (-)`)
-  }
+  checkOneStdinReader([
+    ['the manifest', command === 'batch' ? positionals[0] : undefined],
+    ...(['spec', 'session', 'annotations'] as const).map(
+      (flag): [string, unknown] => [`--${flag}`, string(flag)],
+    ),
+  ])
   return {
     command,
     genome: string('genome'),

@@ -8,31 +8,6 @@ import {
 
 import { DEFAULT_WIDTH } from './options.ts'
 
-export const STDIN_ARG = '-'
-
-let stdinConsumed = false
-
-export function readStdin() {
-  // a second read of fd 0 yields nothing, which would surface as a JSON error
-  if (stdinConsumed) {
-    throw new Error('stdin ("-") can only be read once per command')
-  }
-  stdinConsumed = true
-  return fs.readFileSync(0, 'utf8')
-}
-
-export function readTextInput(file: string) {
-  return file === STDIN_ARG ? readStdin() : fs.readFileSync(file, 'utf8')
-}
-
-export function isFile(file: string) {
-  try {
-    return fs.statSync(file, { throwIfNoEntry: false })?.isFile() === true
-  } catch {
-    return false
-  }
-}
-
 // eslint-disable-next-line no-restricted-syntax -- the image file jbrowse-img writes
 const OUT_FORMAT = /\.(svg|png|pdf)$/i
 

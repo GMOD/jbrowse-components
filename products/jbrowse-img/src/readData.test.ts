@@ -132,6 +132,29 @@ describe('readData with a config', () => {
     )
   })
 
+  // as --spec and jb2capture's JSON flags take it
+  test('--config, --trackConfigs and --session take their JSON inline too', () => {
+    const config = JSON.stringify({
+      assemblies: [{ name: 'vv', uri: 'vv.fa' }],
+      tracks: [{ trackId: 'genes', type: 'FeatureTrack' }],
+      defaultSession: { name: 'from the config' },
+    })
+    const data = readData({
+      config,
+      trackConfigs: '[{"trackId":"variants","type":"VariantTrack"}]',
+      session: '{"session":{"name":"inline","views":[]}}',
+    })
+    expect(data.assembly.name).toBe('vv')
+    expect(data.tracks.map(t => t.trackId)).toEqual(['genes', 'variants'])
+    expect(data.defaultSession).toMatchObject({ name: 'inline' })
+  })
+
+  test('a --config path that is not there says so, rather than reading as bad JSON', () => {
+    expect(() => readData({ config: path.join(tmpDir, 'nope.json') })).toThrow(
+      /^--config ".*nope\.json": no such file/,
+    )
+  })
+
   test('--assembly finds an assembly by one of its aliases', () => {
     const aliased = path.join(tmpDir, 'aliased.json')
     fs.writeFileSync(

@@ -1,23 +1,17 @@
-import { readFileSync } from 'node:fs'
+import { jsonInput } from '@jbrowse/launch-args'
 
 import type { Annotation } from './annotationOverlay.ts'
 import type { CaptureOptions } from './capture.ts'
 import type { SpecTrack } from './url.ts'
 
-// inline JSON, `-` for stdin, or a path
 function parseJson(flag: string, value: string): unknown {
+  const label = flag.includes(' ') ? flag : `--${flag}`
+  const { text } = jsonInput(label, value)
   try {
-    const inline = /^\s*[[{]/.test(value)
-    return JSON.parse(
-      value === '-'
-        ? readFileSync(0, 'utf8')
-        : inline
-          ? value
-          : readFileSync(value, 'utf8'),
-    )
+    return JSON.parse(text)
   } catch (error) {
     throw new Error(
-      `${flag.includes(' ') ? flag : `--${flag}`}: ${error instanceof Error ? error.message : error}`,
+      `${label}: ${error instanceof Error ? error.message : error}`,
       { cause: error },
     )
   }

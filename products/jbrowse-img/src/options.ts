@@ -81,9 +81,13 @@ const optionDefs: OptionDef[] = [
   },
   {
     name: 'config',
-    description: 'Path to JBrowse config.json (path, URL, or "-" for stdin)',
+    description:
+      'JBrowse config.json (path, URL, the JSON inline, or "-" for stdin)',
   },
-  { name: 'session', description: 'Path to session JSON (or "-" for stdin)' },
+  {
+    name: 'session',
+    description: 'Session JSON (path, the JSON inline, or "-" for stdin)',
+  },
   {
     name: 'loc',
     modes: ['linear', 'breakpoint'],
@@ -132,7 +136,7 @@ const optionDefs: OptionDef[] = [
   {
     name: 'trackConfigs',
     description:
-      'Path to JSON file with an array of track configs (or "-" for stdin); added to the config\'s tracks, replacing any with the same trackId',
+      'JSON array of track configs (path, the JSON inline, or "-" for stdin); added to the config\'s tracks, replacing any with the same trackId',
   },
   {
     name: 'themeName',

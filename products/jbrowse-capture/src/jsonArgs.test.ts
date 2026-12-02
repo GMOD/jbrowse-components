@@ -1,3 +1,5 @@
+import fs from 'node:fs'
+
 import {
   batchCapture,
   readAnnotations,
@@ -31,6 +33,28 @@ test('a JSON syntax error names the flag', () => {
   expect(() => readJson('spec', '{bad')).toThrow(/^--spec: /)
   expect(() => readJson('session', '{bad')).toThrow(/^--session: /)
   expect(() => readAnnotations('[bad')).toThrow(/^--annotations: /)
+})
+
+// a second read of fd 0 yields nothing, which read as a JSON syntax error
+test('a batch entry reading stdin after a manifest from stdin is refused', () => {
+  const readFileSync = jest
+    .spyOn(fs, 'readFileSync')
+    .mockReturnValue('[{"out":"a.png","spec":"-"}]')
+  const [entry] = readBatch('-')
+  expect(() => batchCapture({}, entry!)).toThrow(
+    'stdin ("-") can only be read once per command',
+  )
+  readFileSync.mockRestore()
+})
+
+// as jb2export's JSON flags read it
+test('a path that is not there says so, rather than reading as bad JSON', () => {
+  expect(() => readJson('spec', 'spce.json')).toThrow(
+    '--spec "spce.json": no such file. Pass a path to a .json, the JSON itself, or "-" to read it from stdin',
+  )
+  expect(() => readBatch('captures.jsno')).toThrow(
+    /^batch manifest "captures\.jsno": no such file/,
+  )
 })
 
 test('a batch manifest is an array whose every capture names its image', () => {

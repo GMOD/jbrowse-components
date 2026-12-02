@@ -6,7 +6,7 @@ import readline from 'node:readline'
 import zlib from 'node:zlib'
 
 import { fileNameOf, matchFormat } from '@jbrowse/add-track-core'
-import { comparativeRole } from '@jbrowse/launch-args'
+import { STDIN_ARG, comparativeRole } from '@jbrowse/launch-args'
 
 import {
   eventOutputName,
@@ -21,7 +21,7 @@ import {
 import { batchRefusedOptions, DEFAULT_WIDTH } from './options.ts'
 import { createProgress } from './progress.ts'
 import { resolveConfigObject } from './resolveHub.ts'
-import { STDIN_ARG, writeRendered } from './util.ts'
+import { writeRendered } from './util.ts'
 import { parseVcfJunctions } from './vcfJunctions.ts'
 
 import type { BatchRecord } from './batch.ts'

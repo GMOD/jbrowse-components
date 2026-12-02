@@ -1417,12 +1417,15 @@ A data file (local path or URL) opens as a track of the type its name says, e.g.
 ### Config file params (optional)
 
 - `--assembly` — the name of an assembly in `--config` or `--genome` to open
-- `--trackConfigs` — path to a JSON file containing an array of JBrowse 2 track
-  configs (e.g. [data/tracks.json](data/tracks.json))
-- `--session` — path to a JBrowse 2 session JSON exported from File → Export
-  session
-- `--config` — path or URL to a full JBrowse 2 config.json (e.g.
+- `--trackConfigs` — an array of JBrowse 2 track configs (e.g.
+  [data/tracks.json](data/tracks.json))
+- `--session` — a JBrowse 2 session JSON exported from File → Export session
+- `--config` — a full JBrowse 2 config.json, or its URL (e.g.
   [data/config.json](data/config.json))
+
+Each of the three, like `--spec`, takes a path to the JSON, the JSON itself
+inline, or `-` to read it from stdin; only one flag can read stdin.
+
 - `--track` — show a trackId already in the config (from `--genome`/`--config`),
   e.g. `--track hg19-ncbiRefSeqCurated`; repeatable, and accepts the same
   display modifiers as the track-type flags
