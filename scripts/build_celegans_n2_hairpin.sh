@@ -16,11 +16,18 @@
 # lifted from the windows to its coordinates and ce11's.
 #
 # Requires: datasets (NCBI datasets CLI), unzip, samtools, bgzip, twoBitToFa,
-#           minimap2, awk
+#           minimap2, awk, sort
 # Usage:    bash scripts/build_celegans_n2_hairpin.sh [outdir]
 # Deploy:   scripts/deploy-demo.sh <outdir> celegans_pangenome/n2_hairpin
 
 set -euo pipefail
+
+for tool in datasets unzip samtools bgzip twoBitToFa minimap2 awk sort; do
+  command -v "$tool" >/dev/null 2>&1 || {
+    echo "error: '$tool' not found on PATH" >&2
+    exit 1
+  }
+done
 
 OUT="${1:-celegans_n2_hairpin}"
 mkdir -p "$OUT"

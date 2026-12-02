@@ -19,11 +19,18 @@
 #                                         coordinates, the repeat as one row
 #
 # Requires: datasets (NCBI datasets CLI), unzip, samtools, bgzip, minimap2,
-#           python3
+#           awk, sort, python3
 # Usage:    bash scripts/build_celegans_chrII_bubble.sh [outdir]
 # Deploy:   scripts/deploy-demo.sh <outdir> celegans_pangenome/chrII_bubble
 
 set -euo pipefail
+
+for tool in datasets unzip samtools bgzip minimap2 awk sort python3; do
+  command -v "$tool" >/dev/null 2>&1 || {
+    echo "error: '$tool' not found on PATH" >&2
+    exit 1
+  }
+done
 
 OUT="${1:-celegans_chrII_bubble}"
 mkdir -p "$OUT"
