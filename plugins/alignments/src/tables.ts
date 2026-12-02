@@ -610,7 +610,8 @@ function interbase(d: WorkerPileupData, paint: MarkColors) {
  * `insertSizeAndOrientation` level its color paints, '' for any other), the
  * strand its reads' tags or its splice motif give a splice junction (0 where
  * neither says, and for any other), and the motif where the reference
- * was read. Every junction, down to a single
+ * was read, naming its own strand where the reads' tags state the other
+ * (`spliceMotifLabel`). Every junction, down to a single
  * read, with `shown` false where the display's `junction` filter fields hide it; a
  * junction whose motif was never read counts as canonical, as the display
  * counts it. `arcHeight` is the apex as a fraction
@@ -655,7 +656,7 @@ export function junctionColumns(
     ),
     source: merged.map(j => junctionSource(j.kind)),
     strand: merged.map(j => j.strand),
-    motif: merged.map(j => spliceMotifLabel(j.motif) ?? ''),
+    motif: merged.map(j => spliceMotifLabel(j.motif, j.strand) ?? ''),
     color: merged.map(j => paint.junction(j)),
     shown: merged.map(
       j => passesJunctionFilter(j, thresholds.junctions) && hangs(j),

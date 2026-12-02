@@ -141,7 +141,7 @@ export function junctionWidgetFeature(
           mate: { refName: endRefName, ...baseAt(breakendBase(end, feet[1])) },
         }
   const scored = { ...location, score: junction.count }
-  const motif = spliceMotifLabel(junction.motif)
+  const motif = spliceMotifLabel(junction.motif, junction.strand)
   // Named like its siblings (openIndicatorWidget, openCigarWidget) so the
   // widget has a heading; without one it opened titled by nothing, leaving the
   // bare `type: 'skip'` to explain what had been clicked.

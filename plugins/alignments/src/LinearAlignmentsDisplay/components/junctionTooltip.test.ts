@@ -134,3 +134,29 @@ describe('a split read joining two chromosomes', () => {
     })
   })
 })
+
+describe('a splice motif the tagged strand contradicts', () => {
+  // CT...AC on the reference is GT-AG read on the minus strand (code 2).
+  const cases = [
+    [2, 1, 'GT-AG on the - strand (canonical); reads tagged +'],
+    [1, -1, 'GT-AG on the + strand (canonical); reads tagged -'],
+    [2, -1, 'GT-AG (canonical)'],
+    [2, 0, 'GT-AG (canonical)'],
+  ] as const
+
+  it('names the motif on its own strand and the reads on theirs in the tooltip', () => {
+    for (const [motif, strand, label] of cases) {
+      expect(
+        formatJunctionTooltip({ ...junction('splice'), motif, strand }).motif,
+      ).toBe(label)
+    }
+  })
+
+  it('names the motif on its own strand and the reads on theirs in the widget', () => {
+    for (const [motif, strand, label] of cases) {
+      expect(
+        junctionWidgetFeature({ ...junction('splice'), motif, strand }, 'g'),
+      ).toMatchObject({ splice_motif: label })
+    }
+  })
+})

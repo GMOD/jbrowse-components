@@ -33,14 +33,27 @@ export function isNonCanonicalSpliceMotif(code: number) {
 // since the strand is reported beside it, and saying outright that the pair is a
 // canonical one: 'GT-AG' alone left the reader to remember which three of the
 // sixteen dinucleotide pairs the non-canonical label is the complement of.
+// Where the reads' tags state the strand opposite the motif's, the label names
+// both, since the motif alone named on the reads' strand would be false.
 // Undefined when never looked up, so a tooltip can omit the line rather than
 // print "unknown".
-export function spliceMotifLabel(code: number) {
+export function spliceMotifLabel(code: number, strand: number) {
+  const implied = spliceMotifStrand(code)
   return code === SPLICE_MOTIF_NON_CANONICAL
     ? 'non-canonical'
     : code === SPLICE_MOTIF_UNKNOWN
       ? undefined
-      : `${MOTIF_LABELS[Math.floor((code - 1) / 2)]} (canonical)`
+      : strand !== 0 && strand !== implied
+        ? `${motifName(code)} on the ${strandSign(implied)} strand (canonical); reads tagged ${strandSign(strand)}`
+        : `${motifName(code)} (canonical)`
+}
+
+function motifName(code: number) {
+  return MOTIF_LABELS[Math.floor((code - 1) / 2)]
+}
+
+export function strandSign(strand: number) {
+  return strand === -1 ? '-' : '+'
 }
 
 // One end's dinucleotide as a byte, 0 when it was never read.

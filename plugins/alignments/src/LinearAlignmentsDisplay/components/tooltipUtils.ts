@@ -21,7 +21,7 @@ import {
   junctionCountLabel,
   junctionName,
 } from '../../features/junctions/junctionClass.ts'
-import { spliceMotifLabel } from '../../features/junctions/motif.ts'
+import { spliceMotifLabel, strandSign } from '../../features/junctions/motif.ts'
 import { forEachSAEntry } from '../../features/junctions/splitJunctions.ts'
 import { arcSlotCategory } from '../../shaders/palettes.ts'
 import { classifyInsertSize } from '../../shared/insertSizeStats.ts'
@@ -86,7 +86,9 @@ export interface JunctionTooltipPayload {
   // `start` and `end` are the bases its breakends name (`breakendBase`).
   endRefName?: string
   // 'GT-AG (canonical)' / 'GC-AG (canonical)' / 'AT-AC (canonical)' /
-  // 'non-canonical'; absent when neither end was ever read off the reference
+  // 'non-canonical', naming the motif's strand where the reads state the other
+  // (`spliceMotifLabel`); absent when neither end was ever read off the
+  // reference
   motif?: string
 }
 
@@ -476,8 +478,8 @@ export function formatJunctionTooltip(
     ...(joinsReferences ? { endRefName } : {}),
     ...(kind === 'splice'
       ? {
-          strand: strand === 1 ? '+' : strand === -1 ? '-' : 'unknown',
-          motif: spliceMotifLabel(motif),
+          strand: strand === 0 ? 'unknown' : strandSign(strand),
+          motif: spliceMotifLabel(motif, strand),
         }
       : {}),
   }
