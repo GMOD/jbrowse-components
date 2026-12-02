@@ -95,3 +95,32 @@ test('a skipped intron adds no depth, and an uncovered base no row', () => {
     }).split('\n'),
   ).toEqual(['ctgA\t10\t15\t1', 'ctgA\t25\t30\t1', 'ctgA\t40\t45\t1'])
 })
+
+test('a region the view spells by an alias counts its reads', () => {
+  const aliased = {
+    assemblyManager: {
+      get: () => ({
+        getCanonicalRefName2: (refName: string) =>
+          refName === 'chrA' ? 'ctgA' : refName,
+      }),
+    },
+  } as unknown as AssemblyHost
+  expect(
+    stringifyCoverageBedGraph({
+      features: [
+        new SimpleFeature({
+          uniqueId: 'r',
+          refName: 'ctgA',
+          start: 10,
+          end: 15,
+          CIGAR: '5M',
+        }),
+      ],
+      regions: [
+        { assemblyName: 'volvox', refName: 'chrA', start: 0, end: 100 },
+      ],
+      session: aliased,
+      assemblyName: 'volvox',
+    }),
+  ).toBe('ctgA\t10\t15\t1')
+})

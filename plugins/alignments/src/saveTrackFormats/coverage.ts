@@ -48,9 +48,8 @@ export function stringifyCoverageBedGraph({
     assembly?.getCanonicalRefName2(refName) ?? refName
   const rows: string[] = []
   for (const region of regions) {
-    const reads = features.filter(
-      f => canonical(f.get('refName')) === region.refName,
-    )
+    const refName = canonical(region.refName)
+    const reads = features.filter(f => canonical(f.get('refName')) === refName)
     const { depths, startPos } = computeCoverage(
       reads.map(f => ({ start: f.get('start'), end: f.get('end') })),
       reads.flatMap(f => gapsOf(f)),
@@ -66,9 +65,7 @@ export function stringifyCoverageBedGraph({
         j++
       }
       if (depth > 0) {
-        rows.push(
-          `${region.refName}\t${startPos + i}\t${startPos + j}\t${depth}`,
-        )
+        rows.push(`${refName}\t${startPos + i}\t${startPos + j}\t${depth}`)
       }
       i = j
     }
