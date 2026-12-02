@@ -105,3 +105,10 @@ test('the row-noun choice is not offered where each row has its own panel', () =
   setup({})
   expect(choices()).toEqual(['None', 'Group'])
 })
+
+test('the value swatches are bars where the row color only marks the label', () => {
+  setup({ color: 'group' }, { rowColorPaintsMarks: false })
+  expect(
+    screen.getByRole('button', { name: 'Color of g1' }).dataset.shape,
+  ).toBe('bar')
+})

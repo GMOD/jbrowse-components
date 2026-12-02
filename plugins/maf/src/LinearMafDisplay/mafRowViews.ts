@@ -147,6 +147,14 @@ export function mafRowViews(self: MafRowHost) {
     },
     /**
      * #getter
+     * `TreeSidebarMixin`'s hook: never, since the cells paint by base and a
+     * row's color shows only on its label bar.
+     */
+    get rowColorPaintsMarks(): boolean {
+      return false
+    },
+    /**
+     * #getter
      * `TreeSidebarMixin`'s hook: none, since a species row has no
      * attribute to color it by.
      */

@@ -42,6 +42,7 @@ export interface RowArrangementDisplay extends IStateTreeNode {
   rowColorFieldsOffered: readonly string[]
   rowColorPins: ReadonlyMap<string, string>
   rowPaletteDeals: boolean
+  rowColorPaintsMarks: boolean
   sharesPanel: boolean
   rowNoun: string
   /** The color a row no row color reaches draws in, where the display says. */

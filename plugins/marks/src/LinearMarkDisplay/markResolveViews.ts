@@ -39,7 +39,6 @@ import {
   sectionsOn,
   unsplitRegion,
 } from './facet.ts'
-import { saysColor } from './inheritedColor.ts'
 import { regionsKeyOnScreen } from './keyOnScreen.ts'
 import {
   buildMarkLegend,
@@ -273,6 +272,7 @@ export type MarkKeySpaceHost = MarkRegionsHost &
     drawnRows: Row[]
     hiddenGroups: ReadonlySet<string>
     rowColorPaintsMarks: boolean
+    marksTakingRowColor: boolean[]
     resolvedRowColors: ReadonlyMap<string, string>
     canonicalRefName: (assemblyName: string, refName: string) => string
     isTrackAssembly: (assemblyName: string) => boolean
@@ -324,19 +324,9 @@ export function markRegionViews(self: MarkKeySpaceHost) {
     if (!self.drawsRows || !self.rowColorPaintsMarks) {
       return undefined
     }
-    const field = self.rowsField
-    const { marks, encoding } = self.configuration
-    const declared = saysColor(encoding.color)
-    const painted = marks.map((m, i) => {
-      const source = self.markColors[i]
-      return (
-        (!declared && !saysColor(m.encoding.color)) ||
-        (source?.kind === 'categories' && source.encoding.field === field)
-      )
-    })
     const colors = self.resolvedRowColors
-    return painted.includes(true) && colors.size > 0
-      ? { marks: painted, colors, field }
+    return colors.size > 0
+      ? { marks: self.marksTakingRowColor, colors, field: self.rowsField }
       : undefined
   })
   const rowColored = createEncodeMemo(

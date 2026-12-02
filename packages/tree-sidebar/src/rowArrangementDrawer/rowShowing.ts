@@ -44,18 +44,39 @@ export function hasRowsMember(
   return Reflect.has(display.configuration.rows, member)
 }
 
+type SwatchDisplay = Pick<
+  RowArrangementDisplay,
+  'rowColorPaintsMarks' | 'uncoloredRowColor'
+>
+
+/**
+ * What a swatch draws as: a square where a row's color paints its plot, and
+ * where it only marks the label, the thin bar it draws there.
+ */
+export function swatchShape(display: SwatchDisplay) {
+  return display.rowColorPaintsMarks ? 'square' : 'bar'
+}
+
+/**
+ * The color rows with none of their own show: the one their plot draws in,
+ * and none where a row's color only marks its label, which then has no bar.
+ */
+export function uncoloredSwatch(display: SwatchDisplay) {
+  return display.rowColorPaintsMarks ? display.uncoloredRowColor : undefined
+}
+
 /**
  * Whether the table shows its swatch column: while some row draws a color or
  * has a pin, so rows with no color to show draw no empty boxes beside their
  * checkboxes. The row ⋮ sets a color while it is hidden.
  */
 export function showsSwatches(
-  display: Pick<RowArrangementDisplay, 'arrangedRows' | 'uncoloredRowColor'>,
+  display: SwatchDisplay & Pick<RowArrangementDisplay, 'arrangedRows'>,
   pins: ReadonlyMap<string, string>,
 ) {
   return (
     pins.size > 0 ||
-    display.uncoloredRowColor !== undefined ||
+    uncoloredSwatch(display) !== undefined ||
     display.arrangedRows.some(row => row.rowColor !== undefined)
   )
 }

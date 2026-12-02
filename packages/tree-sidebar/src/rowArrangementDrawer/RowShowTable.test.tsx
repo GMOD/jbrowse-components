@@ -47,8 +47,6 @@ const Display = types
     clearHoveredFeature() {},
   }))
 
-const Widget = widgetModelOver(Display)
-
 // The room the table's box measures at: the shared mock's is unbounded
 const mockTableRoom = { height: 100000 }
 jest.mock('@jbrowse/core/util/useMeasure', () => ({
@@ -60,9 +58,9 @@ beforeAll(() => {
   jest.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(400)
 })
 
-function setup(rows: Record<string, unknown> = {}) {
+function setup(rows: Record<string, unknown> = {}, DisplayType = Display) {
   const root = types
-    .model({ display: Display, widget: Widget })
+    .model({ display: DisplayType, widget: widgetModelOver(DisplayType) })
     .volatile(() => ({ rpcManager: {}, configuration: {} }))
     .create({
       display: {
@@ -204,6 +202,46 @@ test('with no color drawn the table has no swatch column, and a pin set from the
   fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Escape' })
   fireEvent.click(screen.getByRole('button', { name: 'b menu' }))
   expect(screen.queryByRole('menuitem', { name: 'Set color...' })).toBeNull()
+})
+
+const shapeOf = (name: string) =>
+  screen.getByRole('button', { name: `Color of ${name}` }).dataset.shape
+
+test('a swatch is a square where the row color paints the plot, showing the plot color on a row with none', () => {
+  const Painted = Display.views(() => ({
+    get uncoloredRowColor() {
+      return '#0000ff'
+    },
+  }))
+  setup({}, Painted)
+  expect(shapeOf('a')).toBe('square')
+  expect(
+    screen.getByRole('button', { name: 'Color of a' }).style.backgroundColor,
+  ).toBe('rgb(0, 0, 255)')
+})
+
+describe('where the row color only marks the label', () => {
+  const LabelOnly = Display.views(() => ({
+    get rowColorPaintsMarks() {
+      return false
+    },
+    get uncoloredRowColor() {
+      return '#0000ff'
+    },
+  }))
+
+  test('a swatch is a bar, empty on a row with no color since its label has no bar', () => {
+    setup({ colors: { b: '#ff0000' } }, LabelOnly)
+    expect(shapeOf('b')).toBe('bar')
+    expect(
+      screen.getByRole('button', { name: 'Color of a' }).style.backgroundColor,
+    ).toBe('transparent')
+  })
+
+  test('no row colored leaves the swatch column out, whatever the plot color', () => {
+    setup({}, LabelOnly)
+    expect(screen.queryByRole('button', { name: 'Color of a' })).toBeNull()
+  })
 })
 
 test('the ▾ menu counts the pending checkbox hides as hidden', () => {

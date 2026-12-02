@@ -6,14 +6,24 @@ import { makeStyles } from '../util/tss-react/index.ts'
 import { ColorPopover } from './ColorPicker.tsx'
 import { triggerSwatchStyle } from './colorSwatchStyle.ts'
 
+import type { SwatchShape } from './colorSwatchStyle.ts'
+
+const TRIGGER = {
+  display: 'block',
+  padding: 0,
+  background: 'none',
+  cursor: 'pointer',
+} as const
+
 const useStyles = makeStyles()(theme => ({
   picker: { position: 'relative' },
-  swatch: {
+  square: {
     ...triggerSwatchStyle(theme.palette.tableBorder),
-    display: 'block',
-    padding: 0,
-    background: 'none',
-    cursor: 'pointer',
+    ...TRIGGER,
+  },
+  bar: {
+    ...triggerSwatchStyle(theme.palette.tableBorder, 'bar'),
+    ...TRIGGER,
   },
 }))
 
@@ -25,6 +35,7 @@ const PopoverPicker = observer(function PopoverPicker({
   unset,
   onUnset,
   tooltip,
+  shape = 'square',
 }: {
   /** what the swatch colors, which a screen reader announces */
   label: string
@@ -40,6 +51,8 @@ const PopoverPicker = observer(function PopoverPicker({
    * native title; '' for none
    */
   tooltip?: string
+  /** a bar where the color marks a row's label and paints no plot */
+  shape?: SwatchShape
 }) {
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null)
   const { classes } = useStyles()
@@ -49,7 +62,8 @@ const PopoverPicker = observer(function PopoverPicker({
       <button
         type="button"
         aria-label={label}
-        className={classes.swatch}
+        className={classes[shape]}
+        data-shape={shape}
         style={{ backgroundColor: isAuto ? 'transparent' : color }}
         title={
           tooltip === undefined && unset

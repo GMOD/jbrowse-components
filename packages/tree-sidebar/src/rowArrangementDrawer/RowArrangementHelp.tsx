@@ -7,9 +7,11 @@ import { isRowArrangementWidget } from './types.ts'
 const RowsHelp = observer(function RowsHelp({
   hides,
   filters,
+  labelOnly,
 }: {
   hides: boolean
   filters: boolean
+  labelOnly: boolean
 }) {
   return (
     <>
@@ -21,6 +23,9 @@ const RowsHelp = observer(function RowsHelp({
         change its color. A row's own swatch gives that row a color of its own,
         which holds under every choice until Automatic in its picker or Reset to
         defaults in the ⋮ menu.
+        {labelOnly
+          ? ' A thin bar for a swatch colors only the bar beside the row label, and the plot keeps its own colors.'
+          : null}
       </Typography>
       <Typography gutterBottom>
         {hides ? 'A checkbox shows or hides its row. ' : null}A column header's
@@ -47,6 +52,7 @@ export default function rowArrangementHelp(widget: unknown) {
     <RowsHelp
       hides={!!display && hasRowsMember(display, 'hidden')}
       filters={!!display && hasRowsMember(display, 'filter')}
+      labelOnly={!!display && !display.rowColorPaintsMarks}
     />
   )
 }

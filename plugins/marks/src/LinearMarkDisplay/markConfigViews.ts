@@ -314,6 +314,31 @@ export function markFacetViews(self: MarkChannelHost) {
     },
     /**
      * #getter
+     * Which marks paint each row in the row's color: a mark naming no color
+     * under a display naming none, and a categorical color over the rows'
+     * own field (ADR-251).
+     */
+    get marksTakingRowColor(): boolean[] {
+      const { marks, encoding } = self.configuration
+      const declared = saysColor(encoding.color)
+      return marks.map((m, i) => {
+        const source = this.markColors[i]
+        return (
+          (!declared && !saysColor(m.encoding.color)) ||
+          (source?.kind === 'categories' &&
+            source.encoding.field === self.rowsField)
+        )
+      })
+    },
+    /**
+     * #getter
+     * `TreeSidebarMixin`'s hook: while some mark takes the row's color.
+     */
+    get rowColorPaintsMarks(): boolean {
+      return this.marksTakingRowColor.includes(true)
+    },
+    /**
+     * #getter
      * The facet's own steps as the worker takes them, run over each section
      * before any mark's; with no field to split on they run over the one
      * section there is, after the display's own steps.

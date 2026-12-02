@@ -37,6 +37,13 @@ it('a color over the rows field paints each row its row color', () => {
   })
 })
 
+it("the row color paints the marks while some mark takes it, and only the label under a mark's own color", () => {
+  expect(loaded('source', MOM_DAD).rowColorPaintsMarks).toBe(true)
+  expect(loaded(undefined, MOM_DAD).rowColorPaintsMarks).toBe(true)
+  expect(loaded({ value: '#00ff00' }, MOM_DAD).rowColorPaintsMarks).toBe(false)
+  expect(loaded('score', MOM_DAD).rowColorPaintsMarks).toBe(false)
+})
+
 it("a row color beats the mark's own range, which colors the rows with none", () => {
   const display = loaded(
     {

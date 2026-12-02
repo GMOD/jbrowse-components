@@ -44,6 +44,8 @@ import {
   listedRows,
   predicateSnapshot,
   showsSwatches,
+  swatchShape,
+  uncoloredSwatch,
   toggledValue,
   valueShows,
 } from './rowShowing.ts'
@@ -478,7 +480,8 @@ const RowShowTable = observer(function RowShowTable({
         <div className={classes.swatchCell}>
           <PopoverPicker
             label={`Color of ${row.name}`}
-            color={pin ?? row.rowColor ?? display.uncoloredRowColor ?? 'auto'}
+            color={pin ?? row.rowColor ?? uncoloredSwatch(display) ?? 'auto'}
+            shape={swatchShape(display)}
             unset={pin === undefined}
             tooltip={pin === undefined ? '' : `${label}: hand-picked color`}
             onChange={next => {

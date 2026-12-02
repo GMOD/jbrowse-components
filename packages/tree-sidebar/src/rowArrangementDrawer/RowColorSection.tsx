@@ -9,7 +9,7 @@ import { MenuItem, TextField, Typography } from '@mui/material'
 import { observer } from 'mobx-react'
 
 import { withPair, withoutPair } from '../color/rowColorChoice.ts'
-import { firstSeenValues } from './rowShowing.ts'
+import { firstSeenValues, swatchShape, uncoloredSwatch } from './rowShowing.ts'
 
 import type { RowArrangementDisplay } from './types.ts'
 
@@ -42,7 +42,7 @@ function fieldValues(display: RowArrangementDisplay, field: string) {
   const pairs = pairedColorsOf(display.rowColorChannel.scale)
   return firstSeenValues(display.expandedRows, field).map(value => ({
     value,
-    color: dealt.get(value) ?? display.uncoloredRowColor,
+    color: dealt.get(value) ?? uncoloredSwatch(display),
     paired: pairs.has(value),
   }))
 }
@@ -65,6 +65,7 @@ const ValueLine = observer(function ValueLine({
               label={`Color of ${label}`}
               color={color ?? 'auto'}
               unset={!paired}
+              shape={swatchShape(display)}
               tooltip=""
               onChange={next => {
                 display.setRowColorChannel(
