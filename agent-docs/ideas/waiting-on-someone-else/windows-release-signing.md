@@ -1,6 +1,6 @@
 ---
 name: windows-release-signing
-description: "v5 prereleases ship Linux and Mac only until SignPath's release-signing policy and production certificate exist; then set `WINDOWS_RELEASE_SIGNING` and put the signer's exact CN in `WINDOWS_PUBLISHER_NAMES`. Test-signing already works end to end."
+description: "v5 prereleases ship Linux and Mac only until SignPath's release-signing policy and production certificate exist; then set `WINDOWS_RELEASE_SIGNING` and check the certificate's CN against `WINDOWS_PUBLISHER_NAMES`. Test-signing already works end to end."
 ---
 
 # Windows release signing
@@ -12,9 +12,9 @@ review** for the `release-signing` policy and certificate. Until then `release.y
 builds Windows only for a stable tag, failing if it cannot sign, or with
 `WINDOWS_RELEASE_SIGNING` `'true'`.
 
-**Then**: set that variable and put the certificate's exact CN in
-`WINDOWS_PUBLISHER_NAMES` (`appUpdateYml` writes `publisherName` only when names
-are supplied). A beta prerelease is safe for v4.3.0 installs, which resolve
+**Then**: set that repo variable and check the certificate's exact CN against
+`WINDOWS_PUBLISHER_NAMES` (`products/jbrowse-desktop/scripts/packaging/config.ts`),
+which lists `SignPath Foundation` already; a CN it lacks fails the build. A beta prerelease is safe for v4.3.0 installs, which resolve
 `/releases/latest`.
 
 **If SignPath stalls**: Berkeley's InCommon/Sectigo certificate (KB0014601, an

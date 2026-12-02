@@ -19,5 +19,5 @@ right-click. Waits on an embedder asking.
   elements to `MUI_BUDGET`, and cannot reach this menu, which needs a
   right-click. `LoadingOverlay`'s cancel and retry are Material `IconButton`s
   that appear only when a caller passes the handlers.
-- It buys the look, not bytes: that page has 105 eager modules importing
-  Material ([EAGER_BUNDLE](../../reference/EAGER_BUNDLE.md)).
+- It buys the look, not bytes: `@mui/material` is on that site's eager floor
+  (`examples-site/eagerFloor.json`, [EAGER_BUNDLE](../../reference/EAGER_BUNDLE.md)).
