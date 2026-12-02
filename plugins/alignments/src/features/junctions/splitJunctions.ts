@@ -311,7 +311,7 @@ interface SplitRecords {
 
 // Which read of a pair a record is, 0 when unpaired: SA entries name the
 // segments of one mate only.
-function mateOf(flags: number) {
+export function mateOf(flags: number) {
   return (
     (flags & SAM_FLAG_FIRST_IN_PAIR ? 1 : 0) +
     (flags & SAM_FLAG_SECOND_IN_PAIR ? 2 : 0)
@@ -358,7 +358,8 @@ export function fetchedSplitSegments(groups: Iterable<SplitRecords>) {
  * junction lands in the group holding its earlier segment, and every region
  * holding a junction foot sees its full count; a join to a piece on another
  * reference, which no fetch of this region holds, counts in the region of
- * either end. Secondary alignments are another mapping of the same bases and
+ * either end, in the group of its piece there, and the merge files it by one
+ * end (`joinEnds`). Secondary alignments are another mapping of the same bases and
  * join nothing, and an insertion junction spans no reference to draw an arc
  * over.
  */

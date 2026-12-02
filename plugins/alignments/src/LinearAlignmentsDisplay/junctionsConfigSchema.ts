@@ -20,9 +20,10 @@ import { junctionLabelsConfigSchema } from './junctionLabelsConfigSchema.ts'
  * `translocation` between two), once per pair of read-adjacent segments as
  * the read arcs count support. One junction is one exact span of one kind,
  * so a gapped and a split deletion on the same span count apart. A join
- * between two references draws only where displayed regions hold both of its
- * breakends and both segments are placed above MAPQ 0, as a dome half as
- * tall as its feet are apart, held at the band's reach. A split junction
+ * between two references draws only once the fetched regions hold both of
+ * its breakends and both segments are placed above MAPQ 0, as a dome half as
+ * tall as its feet are apart, held at the band's reach; under a `facet` it
+ * draws in the section of its piece on the lesser refName. A split junction
  * takes its class's read-arc color, a join between references the
  * inter-chromosomal one, and a gapped deletion the deletion-type one. Which
  * junctions draw is the

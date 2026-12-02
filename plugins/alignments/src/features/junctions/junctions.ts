@@ -189,7 +189,9 @@ export interface RegionJunctions {
 // share can fail on the loaded set and pass on a visible subset, which lacks
 // the deeper foot, so the geometry draws only a junction the loaded merge
 // passes, at its share (`junctionSections`): every drawn junction is one the
-// layout also saw.
+// layout also saw. A join between references draws the loaded merge's
+// junction itself wherever a region on screen holds a foot, since its copy at
+// the start may be off screen.
 //
 // MERGE FIRST, CLASSIFY, FILTER AFTER, and the order is the whole reason this is
 // two loops. Both filters test a property of the JUNCTION and the merge is what
@@ -208,16 +210,17 @@ export interface RegionJunctions {
 // A join between two references arrives from each end's region starting at
 // its own breakend, its partner's refName as the SA tag spells it. Named
 // through `canonicalRefName` and put in one order, the end on the lesser
-// refName first, the two copies are one junction.
+// refName first, the two copies are one junction, filed by `joins`: counted
+// from the copies at its start, and the deepest foot read at either end.
 function accumulateJunctions(
-  regions: Iterable<RegionJunctions>,
+  regions: readonly RegionJunctions[],
   canonicalRefName: CanonicalRefName,
+  joins: JoinEnds,
 ) {
   const out = new Map<string, JunctionAccumulator>()
   for (const { refName: regionRefName, data } of regions) {
     const {
       junctionX1,
-      junctionX2,
       junctionCounts,
       junctionFwd,
       junctionRev,
@@ -226,70 +229,131 @@ function accumulateJunctions(
       junctionSplitClass,
       junctionDepths,
       junctionPartnerIndices,
-      junctionPartnerRefNames,
-      junctionPartnerFeet,
     } = data
     const partnerOf = new Map(
       Array.from(junctionPartnerIndices, (index, k) => [index, k]),
     )
     for (let i = 0; i < junctionX1.length; i++) {
-      const count = junctionCounts[i]!
-      const donor = junctionDonors[i]!
-      const acceptor = junctionAcceptors[i]!
-      const depth = junctionDepths[i]!
       const kind = junctionKindOf(junctionSplitClass[i]!)
-      const k = partnerOf.get(i)
-      const ends =
-        k === undefined
-          ? {
-              refName: regionRefName,
-              start: junctionX1[i]!,
-              endRefName: regionRefName,
-              end: junctionX2[i]!,
-              feet: kindFootDirections(kind),
-            }
-          : orderedEnds(
-              regionRefName,
-              junctionX1[i]!,
-              junctionPartnerFeet[2 * k]!,
-              canonicalRefName(adapterRefName(junctionPartnerRefNames[k]!)),
-              junctionX2[i]!,
-              junctionPartnerFeet[2 * k + 1]!,
-            )
+      const ends = copyEnds(
+        regionRefName,
+        data,
+        i,
+        partnerOf.get(i),
+        kind,
+        canonicalRefName,
+      )
       const key = junctionKey({ ...ends, kind })
-      const prev = out.get(key)
-      if (prev === undefined) {
-        out.set(key, {
-          key,
-          ...ends,
-          count,
-          fwd: junctionFwd[i]!,
-          rev: junctionRev[i]!,
-          donor,
-          acceptor,
-          depth,
-          kind,
-        })
-      } else {
-        // A dinucleotide is a property of the coordinate, so every copy that
-        // read it agrees; a copy whose end fell outside its region's sequence
-        // reports unknown, and any other copy's answer fills that end in.
-        if (prev.donor === DINUCLEOTIDE_UNKNOWN) {
-          prev.donor = donor
-        }
-        if (prev.acceptor === DINUCLEOTIDE_UNKNOWN) {
-          prev.acceptor = acceptor
-        }
-        prev.depth = Math.max(prev.depth, depth)
-        if (count > prev.count) {
-          prev.count = count
-          prev.fwd = junctionFwd[i]!
-          prev.rev = junctionRev[i]!
+      if (ends.refName === regionRefName || !joins.started.has(key)) {
+        const count = junctionCounts[i]!
+        const donor = junctionDonors[i]!
+        const acceptor = junctionAcceptors[i]!
+        const depth = Math.max(
+          junctionDepths[i]!,
+          joins.endDepths.get(key) ?? 0,
+        )
+        const prev = out.get(key)
+        if (prev === undefined) {
+          out.set(key, {
+            key,
+            ...ends,
+            count,
+            fwd: junctionFwd[i]!,
+            rev: junctionRev[i]!,
+            donor,
+            acceptor,
+            depth,
+            kind,
+          })
+        } else {
+          // A dinucleotide is a property of the coordinate, so every copy that
+          // read it agrees; a copy whose end fell outside its region's sequence
+          // reports unknown, and any other copy's answer fills that end in.
+          if (prev.donor === DINUCLEOTIDE_UNKNOWN) {
+            prev.donor = donor
+          }
+          if (prev.acceptor === DINUCLEOTIDE_UNKNOWN) {
+            prev.acceptor = acceptor
+          }
+          prev.depth = Math.max(prev.depth, depth)
+          if (count > prev.count) {
+            prev.count = count
+            prev.fwd = junctionFwd[i]!
+            prev.rev = junctionRev[i]!
+          }
         }
       }
     }
   }
   return out
+}
+
+// Copy `i`'s ends as the merge names them: a join's (partner lane `k`) with
+// the end on the lesser refName first, so a copy whose `refName` is not its
+// region's came from the region holding the join's end.
+function copyEnds(
+  regionRefName: string,
+  data: JunctionFields,
+  i: number,
+  k: number | undefined,
+  kind: JunctionKind,
+  canonicalRefName: CanonicalRefName,
+) {
+  return k === undefined
+    ? {
+        refName: regionRefName,
+        start: data.junctionX1[i]!,
+        endRefName: regionRefName,
+        end: data.junctionX2[i]!,
+        feet: kindFootDirections(kind),
+      }
+    : orderedEnds(
+        regionRefName,
+        data.junctionX1[i]!,
+        data.junctionPartnerFeet[2 * k]!,
+        canonicalRefName(adapterRefName(data.junctionPartnerRefNames[k]!)),
+        data.junctionX2[i]!,
+        data.junctionPartnerFeet[2 * k + 1]!,
+      )
+}
+
+/**
+ * What merging one lane's joins between references needs from every lane's,
+ * hidden ones included: which joins some lane holds a copy of at their start,
+ * the end on the lesser refName, and the deepest depth a copy at their end
+ * read. A join is filed in the lane of its piece at the start, as a join
+ * within one reference is filed in the lane of one piece, its earlier, so a
+ * read whose two pieces a facet puts in two lanes draws once; a copy at the
+ * end lends the floor its foot's depth, and stands in only where no lane
+ * holds the start.
+ */
+export interface JoinEnds {
+  started: ReadonlySet<string>
+  endDepths: ReadonlyMap<string, number>
+}
+
+export function joinEnds(
+  regions: readonly RegionJunctions[],
+  canonicalRefName: CanonicalRefName = adapterRefNameText,
+): JoinEnds {
+  const started = new Set<string>()
+  const endDepths = new Map<string, number>()
+  for (const { refName: regionRefName, data } of regions) {
+    data.junctionPartnerIndices.forEach((i, k) => {
+      const kind = junctionKindOf(data.junctionSplitClass[i]!)
+      const ends = copyEnds(regionRefName, data, i, k, kind, canonicalRefName)
+      const key = junctionKey({ ...ends, kind })
+      if (ends.refName === regionRefName) {
+        started.add(key)
+      } else {
+        endDepths.set(
+          key,
+          Math.max(endDepths.get(key) ?? 0, data.junctionDepths[i]!),
+        )
+      }
+    })
+  }
+  return { started, endDepths }
 }
 
 // What the merge drops: junctions under the read-support floor, those of a
@@ -348,12 +412,15 @@ function orderedEnds(
 /**
  * The regions' junctions merged as `accumulateJunctions` says and filtered.
  * `canonicalRefName` names a join's partner reference, which the worker ships
- * as its SA tag spells it.
+ * as its SA tag spells it, and `joins` files a join between references, by
+ * default as these regions alone hold it; a lane of a faceted track passes
+ * every lane's.
  */
 export function mergeJunctions(
-  regions: Iterable<RegionJunctions>,
+  regions: readonly RegionJunctions[],
   filter: JunctionFilter,
   canonicalRefName: CanonicalRefName = adapterRefNameText,
+  joins: JoinEnds = joinEnds(regions, canonicalRefName),
 ) {
   const out = new Map<string, MergedJunction>()
   for (const {
@@ -370,7 +437,7 @@ export function mergeJunctions(
     acceptor,
     depth,
     kind,
-  } of accumulateJunctions(regions, canonicalRefName).values()) {
+  } of accumulateJunctions(regions, canonicalRefName, joins).values()) {
     const motif = classifyEncodedSpliceMotif(donor, acceptor)
     const split = splitClassOf(kind)
     const splitFraction =

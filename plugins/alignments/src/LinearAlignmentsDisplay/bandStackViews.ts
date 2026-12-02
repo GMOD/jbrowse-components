@@ -1,4 +1,4 @@
-import { regionFinder } from '../features/junctions/bandFeed.ts'
+import { junctionHangs } from '../features/junctions/bandFeed.ts'
 import { loadedJunctionsByGroup, stripKeysByGroup } from './groupedDataMaps.ts'
 import {
   boundLaneBandHeights,
@@ -30,6 +30,7 @@ export interface JunctionsStripHost {
   hiddenGroups: ReadonlySet<string>
   canonicalRefName: CanonicalRefName | undefined
   displayedRegionInfos: readonly RegionInfo[]
+  loadedRegionInfos: readonly RegionInfo[]
 }
 
 /** Which junctions draw in the junctions strip, per lane. */
@@ -43,9 +44,10 @@ export function junctionsStripViews(self: JunctionsStripHost) {
      * feeds to place each arc. refNames come from `loadedRegions`, keeping this
      * a tier-1 (fetch) derivation. A region not yet loaded gets a unique
      * key, so regions not proven to share a chromosome never pool onto
-     * one bp line. A junction with a foot on no displayed region, which
-     * the band leaves out, reserves nothing; the displayed regions change
-     * with navigation, never with pan.
+     * one bp line. A junction the band cannot hang (`junctionHangs`), a
+     * foot on no displayed region or a join's on no loaded one, reserves
+     * nothing; the displayed and loaded regions change with navigation and
+     * the fetch, never with pan.
      */
     get junctionsStripKeysByGroup() {
       return stripKeysByGroup(
@@ -57,7 +59,7 @@ export function junctionsStripViews(self: JunctionsStripHost) {
     /**
      * #getter
      * Per group, the junctions its loaded regions merge into that pass the
-     * junction filter and hang on displayed regions, by `junctionKey`: what
+     * junction filter and the band can hang, by `junctionKey`: what
      * the band may draw, whatever part of it is on screen, and what the
      * strip is laid out for.
      */
@@ -67,7 +69,7 @@ export function junctionsStripViews(self: JunctionsStripHost) {
         refNameFor: i => self.loadedRegions.get(i)?.refName ?? `#${i}`,
         hidden: self.hiddenGroups,
         canonicalRefName: self.canonicalRefName,
-        regionHolding: regionFinder(self.displayedRegionInfos),
+        hangs: junctionHangs(self.displayedRegionInfos, self.loadedRegionInfos),
       })
     },
 

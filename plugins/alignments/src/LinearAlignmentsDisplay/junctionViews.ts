@@ -1,12 +1,16 @@
 import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
 
+import { regionFinder } from '../features/junctions/bandFeed.ts'
 import { visibleRegionJunctions } from '../features/junctions/computeOverlay.ts'
 import { mergeJunctions } from '../features/junctions/junctions.ts'
-import { junctionSupportingReadSlots } from '../features/junctions/supportingReads.ts'
+import {
+  joinSupportingReadSlots,
+  junctionSupportingReadSlots,
+} from '../features/junctions/supportingReads.ts'
 import { bandChips } from './bandChips.ts'
 import { junctionKeyOf } from './keyWindows.ts'
 
-import type { CanonicalRefName } from '../features/arcs/arcTypes.ts'
+import type { CanonicalRefName, RegionInfo } from '../features/arcs/arcTypes.ts'
 import type { MergedJunction } from '../features/junctions/junctions.ts'
 import type { HoveredJunction } from '../features/junctions/supportingReads.ts'
 import type { JunctionFilter } from '../shared/types.ts'
@@ -27,6 +31,7 @@ export interface JunctionViewsHost {
   showLegend: boolean
   keyWindows: readonly KeyWindow[]
   loadedRegions: ReadonlyMap<number, { refName: string }>
+  loadedRegionInfos: readonly RegionInfo[]
   loadedJunctionsByGroup: ReadonlyMap<
     string,
     ReadonlyMap<string, MergedJunction>
@@ -58,7 +63,10 @@ export function junctionViews(self: JunctionViewsHost) {
      * in stacking order: those its loaded regions' merge passes
      * (`loadedJunctionsByGroup`), so what is on screen never decides
      * whether a junction passes the filter or can hang, and a split
-     * junction's share of depth is the loaded merge's. The band, its chips
+     * junction's share of depth is the loaded merge's. A join between
+     * references is the loaded merge's own, drawn where a loaded region on
+     * screen holds a foot, as its copy at the start, which files it, may
+     * be off screen. The band, its chips
      * and the key all read this one list. A gesture owes none of it: it reads
      * loaded data, the on-screen region set and the junction filters, and
      * only the count labels (`junctionLabels`) read the pan. Not a lane
@@ -72,23 +80,36 @@ export function junctionViews(self: JunctionViewsHost) {
       }
       const unfloored = { ...self.junctionFilter, minSplitFraction: undefined }
       const regions = junctionRegions.get()
+      const visible = new Set(regions.map(r => r.displayedRegionIndex))
+      const onScreen = regionFinder(
+        self.loadedRegionInfos.filter(r => visible.has(r.displayedRegionIndex)),
+      )
+      const footOnScreen = (j: MergedJunction) =>
+        onScreen(j.refName, j.start) !== undefined ||
+        onScreen(j.endRefName, j.end) !== undefined
       return self.renderSections.map(sec => {
         const loaded = self.loadedJunctionsByGroup.get(sec.groupKey)
         return {
           groupKey: sec.groupKey,
           junctionsStripKeys: sec.junctionsStripKeys,
           junctions: [
-            ...mergeJunctions(
-              visibleRegionJunctions(sec.rawPileupMap, regions),
-              unfloored,
-              self.canonicalRefName,
-            ).values(),
-          ].flatMap(j => {
-            const passing = loaded?.get(j.key)
-            return passing
-              ? [{ ...j, splitFraction: passing.splitFraction }]
-              : []
-          }),
+            ...[
+              ...mergeJunctions(
+                visibleRegionJunctions(sec.rawPileupMap, regions),
+                unfloored,
+                self.canonicalRefName,
+              ).values(),
+            ].flatMap(j => {
+              const passing =
+                j.endRefName === j.refName ? loaded?.get(j.key) : undefined
+              return passing
+                ? [{ ...j, splitFraction: passing.splitFraction }]
+                : []
+            }),
+            ...[...(loaded?.values() ?? [])].filter(
+              j => j.endRefName !== j.refName && footOnScreen(j),
+            ),
+          ],
         }
       })
     },
@@ -143,25 +164,34 @@ export function junctionViews(self: JunctionViewsHost) {
     /**
      * #method
      * The slots of the reads that support the junction, in its lane, or
-     * in every drawn lane for a junction naming none.
+     * in every drawn lane for a junction naming none. A join between
+     * references lights its reads' pieces at its end in whichever lane
+     * holds them (`joinSupportingReadSlots`).
      */
     junctionSupportingReadSlots(junction: HoveredJunction) {
-      return self.renderSections
-        .filter(
-          s =>
-            junction.groupKey === undefined || s.groupKey === junction.groupKey,
-        )
-        .flatMap(sec =>
-          junctionSupportingReadSlots(
-            [...sec.laidOutPileupMap].map(([i, data]) => ({
-              displayedRegionIndex: i,
-              refName: self.loadedRegions.get(i)?.refName,
-              data,
-            })),
-            { ...junction, groupKey: sec.groupKey },
+      const { groupKey } = junction
+      const regionsOf = (sec: LaneSection) =>
+        [...sec.laidOutPileupMap].map(([i, data]) => ({
+          groupKey: sec.groupKey,
+          displayedRegionIndex: i,
+          refName: self.loadedRegions.get(i)?.refName,
+          data,
+        }))
+      return junction.kind === 'splitInterchrom' && groupKey !== undefined
+        ? joinSupportingReadSlots(
+            self.renderSections.flatMap(regionsOf),
+            { ...junction, groupKey },
             self.canonicalRefName,
-          ),
-        )
+          )
+        : self.renderSections
+            .filter(s => groupKey === undefined || s.groupKey === groupKey)
+            .flatMap(sec =>
+              junctionSupportingReadSlots(
+                regionsOf(sec),
+                { ...junction, groupKey: sec.groupKey },
+                self.canonicalRefName,
+              ),
+            )
     },
   }
 }

@@ -57,6 +57,7 @@ import {
   MAX_LAYOUT_ROWS,
   groupClipSource,
 } from './LinearAlignmentsDisplay/groupLayout.ts'
+import { buildRawDataByGroup } from './LinearAlignmentsDisplay/groupedDataMaps.ts'
 import { junctionKeyOf } from './LinearAlignmentsDisplay/keyWindows.ts'
 import {
   intronAlpha,
@@ -76,10 +77,9 @@ import {
   inPaintOrder,
   junctionColor,
   junctionArcHeightFraction,
-  junctionFootRegions,
+  junctionHangs,
   junctionOpacity,
   junctionStrokeWidth,
-  regionFinder,
 } from './features/junctions/bandFeed.ts'
 import { visibleRegionJunctions } from './features/junctions/computeOverlay.ts'
 import {
@@ -87,6 +87,7 @@ import {
   junctionSource,
 } from './features/junctions/junctionClass.ts'
 import {
+  joinEnds,
   mergeJunctions,
   passesJunctionFilter,
 } from './features/junctions/junctions.ts'
@@ -134,6 +135,7 @@ import type {
 } from './RenderAlignmentDataRPC/types.ts'
 import type { CanonicalRefName, RegionInfo } from './features/arcs/arcTypes.ts'
 import type {
+  JoinEnds,
   MergedJunction,
   RegionJunctions,
 } from './features/junctions/junctions.ts'
@@ -631,9 +633,12 @@ function interbase(d: WorkerPileupData, paint: MarkColors) {
  * `band` is the band its arc draws in (`junctionBandOf`).
  * A junction the reads of several regions show is merged once, as the
  * junctions band merges it, and `startRegion` and `endRegion` name the region
- * holding each foot, -1 where none does. `shown` is false too for a junction
- * `hangs` refuses, one with a foot on no region the view displays, which the
- * band leaves out. `startFoot` and `endFoot` are the way its breakend feet
+ * holding each foot, -1 where none does. A join is in the section of its read
+ * pieces at its start, so a read whose pieces a strand facet splits is one
+ * row. `shown` is false too for a junction `hangs` refuses
+ * (`junctionHangs`): one with a foot on no region the view displays, or a
+ * join with a foot no fetched region holds, which the band leaves out.
+ * `startFoot` and `endFoot` are the way its breakend feet
  * run along the genome from its two ends, 1 forward and -1 back, 0 for a
  * junction that draws none (`MergedJunction.feet`); a foot is
  * `glyph.footPx` long and stops at its region's edge.
@@ -684,18 +689,24 @@ export function junctionColumns(
 
 /**
  * Every junction the regions' reads support, down to a single read, merged
- * once as the junctions band merges them, in the order the band paints them
- * on a side (`inPaintOrder`): those within one reference, then the joins
- * between two, each the fewest reads first, so a host drawing the rows in
- * turn leaves the best supported of two arcs on one pair of feet on top, as
- * the band does.
+ * once as the junctions band merges them, a join between references filed
+ * by every lane's `joins`, in the order the band paints them on a side
+ * (`inPaintOrder`): those within one reference, then the joins between two,
+ * each the fewest reads first, so a host drawing the rows in turn leaves the
+ * best supported of two arcs on one pair of feet on top, as the band does.
  */
 function mergedJunctions(
   perRegion: RegionJunctions[],
   canonicalRefName: CanonicalRefName,
+  joins: JoinEnds,
 ) {
   return inPaintOrder([
-    ...mergeJunctions(perRegion, { minReads: 0 }, canonicalRefName).values(),
+    ...mergeJunctions(
+      perRegion,
+      { minReads: 0 },
+      canonicalRefName,
+      joins,
+    ).values(),
   ])
 }
 
@@ -1158,18 +1169,23 @@ function laidOutTables(
         : []
     }),
   )
+  const joins = joinEnds(
+    [...buildRawDataByGroup(host.rpcDataMap).values()].flatMap(lane =>
+      visibleRegionJunctions(lane, regionInfos),
+    ),
+    host.canonicalRefName,
+  )
   const junctionsBySection = new Map(
     order.map(({ key }) => [
       key,
       mergedJunctions(
         visibleRegionJunctions(sectionData.get(key)!, regionInfos),
         host.canonicalRefName,
+        joins,
       ),
     ]),
   )
-  const frameHolding = regionFinder(host.frames)
-  const hangs = (j: MergedJunction) =>
-    junctionFootRegions(j, frameHolding) !== undefined
+  const hangs = junctionHangs(host.frames, host.loadedRegionInfos)
   const tables = drawnBands(host, {
     ...denseKeys(joinTables(pileups, { read: 'reads' })),
     ...joinTables(

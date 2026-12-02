@@ -51,7 +51,7 @@ import {
   SPLIT_INVERSION_GAP,
   SV_READS,
 } from '../volvox.fixture.ts'
-import { VOLVOX_CONTIGS, standUpDisplay } from './testEnv.ts'
+import { VOLVOX_CONTIGS, standUpDisplay, until } from './testEnv.ts'
 import { parityCases } from './testUtils.ts'
 
 import type { AlignmentTables } from '../index.ts'
@@ -704,6 +704,100 @@ test('a split join whose partner contig no window shows draws nothing, keys noth
   expect(kinds).toEqual([])
   expect(stripLanes).toBe(0)
   expect(t.junctionLegend.label).toEqual([])
+}, 60_000)
+
+/**
+ * volvox-split-joins: three `+-` reads leave ctgA at 20,100 forward and enter
+ * ctgB at 2,100 reverse, and five `--` reads join ctgA:40,000 to ctgB:4,100,
+ * where 600 unsplit reads pile up.
+ */
+const SPLIT_JOINS = volvoxBam('volvox-split-joins.bam')
+
+test('under a strand facet a join whose pieces sit in two lanes draws once, in the lane of its piece at the start, lighting its pieces in both lanes, and is one table row', async () => {
+  const regions = [
+    { refName: 'ctgA', start: 19_500, end: 20_500 },
+    { refName: 'ctgB', start: 1500, end: 2500 },
+  ]
+  const display = { ...TALL, facet: 'strand' }
+  const { display: m, dispose } =
+    await standUpDisplay<LinearAlignmentsDisplayModel>({
+      plugins: [new AlignmentsPlugin()],
+      track: { type: 'AlignmentsTrack', adapter: SPLIT_JOINS },
+      displayType: 'LinearAlignmentsDisplay',
+      isDisplay: isLinearAlignmentsDisplay,
+      displayConfig: display,
+      regions,
+      contigLengths: VOLVOX_CONTIGS,
+      bpPerPx: 2,
+    })
+  const drawn = m.junctionSections.flatMap(sec =>
+    sec.junctions.map(j => `${sec.groupKey} ${j.key} ${j.count}`),
+  )
+  const stripLanes = [...m.junctionsStripLanes]
+  const lit = m
+    .junctionSupportingReadSlots({
+      ...m.junctionSections.flatMap(sec => sec.junctions)[0]!,
+      groupKey: '1',
+    })
+    .map(s => `${s.groupKey} ${s.displayedRegionIndex}`)
+  dispose()
+  const t = await engine.alignments({
+    adapterConfig: SPLIT_JOINS,
+    regions,
+    display,
+  })
+  const rows = t.junctions.endRefName.flatMap((endRefName, i) =>
+    endRefName === 'ctgB'
+      ? [
+          `${t.junctions.section[i]} ${t.junctions.count[i]} ${t.junctions.shown[i]}`,
+        ]
+      : [],
+  )
+  expect(drawn).toEqual(['1 ctgA:20100:ctgB:2100:splitInterchrom:-1:-1 3'])
+  expect(stripLanes).toEqual(['1'])
+  expect(lit.sort()).toEqual(['-1 1', '-1 1', '-1 1', '1 0', '1 0', '1 0'])
+  expect(rows).toEqual(['Forward strand 3 true'])
+}, 60_000)
+
+test('with both contigs displayed whole and the view zoomed to one breakend, a join draws only while the loaded regions hold both its feet', async () => {
+  const {
+    display: m,
+    view,
+    dispose,
+  } = await standUpDisplay<LinearAlignmentsDisplayModel>({
+    plugins: [new AlignmentsPlugin()],
+    track: { type: 'AlignmentsTrack', adapter: SPLIT_JOINS },
+    displayType: 'LinearAlignmentsDisplay',
+    isDisplay: isLinearAlignmentsDisplay,
+    displayConfig: TALL,
+    regions: [
+      { refName: 'ctgA', start: 0, end: 50_000 },
+      { refName: 'ctgB', start: 0, end: 6000 },
+    ],
+    contigLengths: VOLVOX_CONTIGS,
+    bpPerPx: 50,
+  })
+  m.setShowLegend(true)
+  const state = () => ({
+    drawn: m.junctionSections.flatMap(sec => sec.junctions.map(j => j.key)),
+    strip: m.junctionsStripLanes.size,
+    keyed: [...m.junctionLegendKeys.kinds],
+  })
+  const whole = state()
+  view.setNewView(0.8, 39_600 / 0.8)
+  await until(
+    () => m.svgReady,
+    () => 'the zoomed view',
+  )
+  m.dropLoadedRegion(1)
+  const evicted = state()
+  dispose()
+  expect(whole).toEqual({
+    drawn: ['ctgA:20100:ctgB:2100:splitInterchrom:-1:-1'],
+    strip: 1,
+    keyed: ['splitInterchrom'],
+  })
+  expect(evicted).toEqual({ drawn: [], strip: 0, keyed: [] })
 }, 60_000)
 
 describe('two loci of volvox reads on ctgA, end to end', () => {

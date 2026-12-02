@@ -1,6 +1,11 @@
 import { junctionData } from '../../RenderAlignmentDataRPC/pileupData.fixture.ts'
 import { junctionFilterOf, mergeFilter } from '../../shared/alignmentsFilter.ts'
-import { junctionKey, mergeJunctions, stripJunctionKeys } from './junctions.ts'
+import {
+  joinEnds,
+  junctionKey,
+  mergeJunctions,
+  stripJunctionKeys,
+} from './junctions.ts'
 import { SPLICE_MOTIF_NON_CANONICAL } from './motif.ts'
 
 import type { JunctionRecord } from '../../RenderAlignmentDataRPC/pileupData.fixture.ts'
@@ -145,6 +150,38 @@ describe('a split read joining two chromosomes', () => {
         filter,
       ).size,
     ).toBe(1)
+  })
+
+  test("counts it from the copy at its start, the end lending its foot's depth", () => {
+    expect(
+      [
+        ...mergeJunctions(
+          [joinFrom('chrA', 4, 30), joinFrom('chrB', 6, 300)],
+          keep(),
+        ).values(),
+      ].map(j => [j.count, j.splitFraction]),
+    ).toEqual([[4, 4 / 300]])
+  })
+
+  test('counts it from the copy at its end where no region holds the start', () => {
+    expect(
+      [...mergeJunctions([joinFrom('chrB', 6, 300)], keep()).values()].map(
+        j => [j.refName, j.start, j.endRefName, j.end, j.count],
+      ),
+    ).toEqual([['chrA', 20_000, 'chrB', 3000, 6]])
+  })
+
+  test('files it in the lane holding its start, on the deeper foot of either lane', () => {
+    const forward = [joinFrom('chrA', 4, 30)]
+    const reverse = [joinFrom('chrB', 4, 300)]
+    const joins = joinEnds([...forward, ...reverse])
+    expect(
+      [...mergeJunctions(forward, keep(), undefined, joins).values()].map(j => [
+        j.count,
+        j.splitFraction,
+      ]),
+    ).toEqual([[4, 4 / 300]])
+    expect(mergeJunctions(reverse, keep(), undefined, joins).size).toBe(0)
   })
 
   test('stands up under auto, crossing nothing, and hangs under below', () => {

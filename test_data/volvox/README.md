@@ -31,6 +31,20 @@ and what the read cloud's arc/tick decision turns on.
 third being the single-region control, without which the other two are also
 satisfied by an overlay that draws everything.
 
+# Split reads joining contigs (`volvox-split-joins.bam`)
+
+```
+node generate_split_joins_bam.mjs   # requires samtools on PATH
+```
+
+Split reads joining ctgA to ctgB in the strand pairs `volvox-translocation.bam`
+lacks, for the junctions band's joins between chromosomes:
+
+| what                                                                              | records     | for                                                      |
+| --------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------- |
+| `+-` join, ctgA:20,100 to ctgB:2,100                                              | 3 × 2       | a strand facet puts each read's two pieces in two lanes  |
+| `--` join, ctgA:40,000 to ctgB:4,100, and 600 unsplit reads over ctgB:4,051-4,150 | 5 × 2 + 600 | under 1% of its ctgB foot's depth, so the floor drops it |
+
 # SNP self-alignment (`volvox_snp.fa` / `volvox_snp.paf`)
 
 ```

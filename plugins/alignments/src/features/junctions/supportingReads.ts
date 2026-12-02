@@ -1,3 +1,4 @@
+import { readNameAt } from '@jbrowse/alignments-core'
 import { SAM_FLAG_SECONDARY } from '@jbrowse/cigar-utils'
 import { adapterRefNameText } from '@jbrowse/core/util'
 
@@ -7,7 +8,7 @@ import {
   GAP_SKIP,
 } from '../../shaders/slang/gap.consts.generated.ts'
 import { isArcSplitCategory } from '../arcs/arcSplitCategory.ts'
-import { forEachSplitJunction } from './splitJunctions.ts'
+import { forEachSplitJunction, mateOf } from './splitJunctions.ts'
 
 import type { WorkerPileupData } from '../../RenderAlignmentDataRPC/types.ts'
 import type { ReadSlot } from '../../shared/readSlot.ts'
@@ -15,6 +16,7 @@ import type { ArcSplitCategory } from '../arcs/arcSplitCategory.ts'
 import type { CanonicalRefName } from '../arcs/arcTypes.ts'
 import type { ArcBandHit } from '../arcs/bandFeed.ts'
 import type { JunctionKind, JunctionSplitClass } from './junctionClass.ts'
+import type { ReadNames } from '@jbrowse/alignments-core'
 import type { AdapterRefName } from '@jbrowse/core/util'
 
 /** A junction as one lane draws it: what a hovered junction arc names. */
@@ -240,38 +242,13 @@ function crossReads(
   return reads
 }
 
-// The reads supporting a join between two references in a region on
-// `refName`, from the end it holds.
-function joinReads(
-  data: ReadFields,
-  refName: string,
-  junction: HoveredJunction,
-  canonicalRefName: CanonicalRefName,
-) {
-  const [startFoot = 0, endFoot = 0] = junction.feet ?? []
-  const start = {
-    refName: junction.refName,
-    bp: junction.start,
-    foot: startFoot,
-  }
-  const end = {
-    refName: junction.endRefName ?? junction.refName,
-    bp: junction.end,
-    foot: endFoot,
-  }
-  return refName === start.refName
-    ? crossReads(data, start, end, canonicalRefName)
-    : crossReads(data, end, start, canonicalRefName)
-}
-
 /**
  * The slots of the reads supporting this junction, in every region of its
  * lane on its refName: those whose skip gap it is, the primary and
  * supplementary records whose deletion gap it is, or for a split junction
  * those whose segment it joins to the next. A read reaching two regions has a
  * slot in each, so a junction spanning two collapsed-intron exons lights both
- * halves, and a join between two references lights its pieces in the regions
- * of both.
+ * halves. A join between references is `joinSupportingReadSlots`'.
  */
 export function junctionSupportingReadSlots(
   regions: Iterable<{
@@ -285,15 +262,7 @@ export function junctionSupportingReadSlots(
   const { groupKey, start, end, split, kind } = junction
   const slots: ReadSlot[] = []
   for (const { displayedRegionIndex, refName, data } of regions) {
-    if (
-      kind === 'splitInterchrom' &&
-      refName !== undefined &&
-      (refName === junction.refName || refName === junction.endRefName)
-    ) {
-      for (const idx of joinReads(data, refName, junction, canonicalRefName)) {
-        slots.push({ displayedRegionIndex, groupKey, idx })
-      }
-    } else if (refName === junction.refName) {
+    if (refName === junction.refName) {
       for (const idx of kind === 'gapDeletion'
         ? gapReads(data, start, end, GAP_DELETION)
         : split
@@ -304,4 +273,58 @@ export function junctionSupportingReadSlots(
     }
   }
   return slots
+}
+
+// A read across the regions of one fetch: its name and which mate it is.
+function readOf(data: Pick<ReadFields, 'readFlags'> & ReadNames, i: number) {
+  return `${readNameAt(data, i)}:${mateOf(data.readFlags[i]!)}`
+}
+
+/**
+ * The slots of the reads supporting a join between references in the lane
+ * it is filed in (`joinEnds`), its pieces at the join's start in that lane,
+ * and the same reads' pieces at its end in whichever lane holds them, as a
+ * facet can put a read's two pieces in two lanes.
+ */
+export function joinSupportingReadSlots(
+  regions: readonly {
+    groupKey: string
+    displayedRegionIndex: number
+    refName: string | undefined
+    data: ReadFields & ReadNames
+  }[],
+  junction: HoveredJunction & { groupKey: string },
+  canonicalRefName: CanonicalRefName = adapterRefNameText,
+) {
+  const [startFoot = 0, endFoot = 0] = junction.feet ?? []
+  const start = {
+    refName: junction.refName,
+    bp: junction.start,
+    foot: startFoot,
+  }
+  const end = {
+    refName: junction.endRefName ?? junction.refName,
+    bp: junction.end,
+    foot: endFoot,
+  }
+  const starts = regions
+    .filter(
+      r => r.groupKey === junction.groupKey && r.refName === start.refName,
+    )
+    .flatMap(r =>
+      crossReads(r.data, start, end, canonicalRefName).map(idx => ({ r, idx })),
+    )
+  const reads = new Set(starts.map(({ r, idx }) => readOf(r.data, idx)))
+  const ends = regions
+    .filter(r => r.refName === end.refName)
+    .flatMap(r =>
+      crossReads(r.data, end, start, canonicalRefName)
+        .filter(idx => reads.has(readOf(r.data, idx)))
+        .map(idx => ({ r, idx })),
+    )
+  return [...starts, ...ends].map(({ r, idx }): ReadSlot => ({
+    displayedRegionIndex: r.displayedRegionIndex,
+    groupKey: r.groupKey,
+    idx,
+  }))
 }

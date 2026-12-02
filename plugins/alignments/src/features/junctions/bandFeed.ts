@@ -228,6 +228,27 @@ export function junctionFootRegions(
   return own !== undefined && far !== undefined ? { own, far } : undefined
 }
 
+/**
+ * Whether the band hangs a junction: one within a reference where displayed
+ * regions hold both its feet, and a join between references where loaded
+ * regions do, so the floor has read the depth at each. A partner the view
+ * displays but has not fetched draws nothing, as one it does not display.
+ */
+export function junctionHangs(
+  displayed: readonly RegionInfo[],
+  loaded: readonly RegionInfo[],
+) {
+  const onDisplayed = regionFinder(displayed)
+  const onLoaded = regionFinder(loaded)
+  return (
+    j: Pick<MergedJunction, 'refName' | 'start' | 'endRefName' | 'end'>,
+  ) =>
+    junctionFootRegions(
+      j,
+      j.endRefName === j.refName ? onDisplayed : onLoaded,
+    ) !== undefined
+}
+
 /** The lane a junction draws in, on the side the placement gives it. */
 function laneOf(
   j: Pick<MergedJunction, 'refName' | 'endRefName'>,

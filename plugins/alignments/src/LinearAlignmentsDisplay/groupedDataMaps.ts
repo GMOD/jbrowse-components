@@ -2,8 +2,8 @@ import { readIdAt } from '@jbrowse/alignments-core'
 import { OVERFLOW_GROUP_KEY, overflowLabel } from '@jbrowse/core/util/groupKeys'
 import { NO_HIDDEN_GROUPS } from '@jbrowse/display-kit/HiddenGroupsMixin'
 
-import { junctionFootRegions } from '../features/junctions/bandFeed.ts'
 import {
+  joinEnds,
   mergeJunctions,
   stripJunctionKeys,
 } from '../features/junctions/junctions.ts'
@@ -58,11 +58,10 @@ export interface LoadedJunctionsOpts {
   hidden?: ReadonlySet<string>
   // names a split read's partner reference, as the geometry's merge names it
   canonicalRefName?: CanonicalRefName
-  // The displayed region holding a bp, which changes with navigation and not
-  // with pan: a junction with a foot on none hangs nowhere and reserves
-  // nothing, as the band leaves it out (`junctionFootRegions`). Every
-  // junction may hang when absent.
-  regionHolding?: (refName: string, bp: number) => number | undefined
+  // Whether the band can hang a junction (`junctionHangs`), which changes
+  // with navigation and the fetch and not with pan: one it cannot hangs
+  // nowhere and reserves nothing. Every junction may hang when absent.
+  hangs?: (j: MergedJunction) => boolean
 }
 
 export interface JunctionSidesOpts extends LoadedJunctionsOpts {
@@ -77,28 +76,28 @@ export interface JunctionSidesOpts extends LoadedJunctionsOpts {
 //
 // 'auto' pools a group's junctions across its regions before assigning sides,
 // so the merge pools the same way — a pair interleaving across two
-// collapsed-intron regions of one group still reserves the strip.
+// collapsed-intron regions of one group still reserves the strip. A join
+// between references is filed over every lane, hidden ones included
+// (`joinEnds`), so a read whose pieces a facet splits draws in one lane.
 export function loadedJunctionsByGroup(
   rpcDataMap: ReadonlyMap<number, GroupedAlignmentsResult>,
   opts: LoadedJunctionsOpts,
 ) {
-  const { filter, refNameFor, hidden, canonicalRefName, regionHolding } = opts
+  const { filter, refNameFor, hidden, canonicalRefName, hangs } = opts
+  const byGroup = junctionsRegionsByGroup(rpcDataMap, refNameFor)
+  const joins = joinEnds([...byGroup.values()].flat(), canonicalRefName)
   const out = new Map<string, ReadonlyMap<string, MergedJunction>>()
-  for (const [key, regions] of junctionsRegionsByGroup(
-    rpcDataMap,
-    refNameFor,
-    hidden,
-  )) {
-    out.set(
-      key,
-      new Map(
-        [...mergeJunctions(regions, filter, canonicalRefName)].filter(
-          ([, j]) =>
-            !regionHolding ||
-            junctionFootRegions(j, regionHolding) !== undefined,
+  for (const [key, regions] of byGroup) {
+    if (!hidden?.has(key)) {
+      out.set(
+        key,
+        new Map(
+          [...mergeJunctions(regions, filter, canonicalRefName, joins)].filter(
+            ([, j]) => !hangs || hangs(j),
+          ),
         ),
-      ),
-    )
+      )
+    }
   }
   return out
 }
@@ -138,17 +137,13 @@ export function buildJunctionsStripKeys(
 }
 
 // Each group's per-region junctions arrays, tagged with the refName they were
-// fetched from.
+// fetched from, hidden groups included.
 function junctionsRegionsByGroup(
   rpcDataMap: ReadonlyMap<number, GroupedAlignmentsResult>,
   refNameFor: (displayedRegionIndex: number) => string,
-  hidden?: ReadonlySet<string>,
 ) {
   const byGroup = new Map<string, RegionJunctions[]>()
-  for (const { displayedRegionIndex, key, data } of eachGroup(
-    rpcDataMap,
-    hidden,
-  )) {
+  for (const { displayedRegionIndex, key, data } of eachGroup(rpcDataMap)) {
     getOrCreate(byGroup, key, () => []).push({
       refName: refNameFor(displayedRegionIndex),
       data,

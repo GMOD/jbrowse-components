@@ -1816,6 +1816,189 @@ describe('a join between chromosomes passes the split floor on both feet, whatev
   })
 })
 
+// The same five reads with ctgA and ctgB displayed whole and the view on the
+// ctgA breakend: a region is loaded where its window was fetched.
+describe('a join between chromosomes draws only while loaded regions hold both its feet', () => {
+  const whole = (refName: 'ctgA' | 'ctgB', end: number) => ({
+    assemblyName: 'volvox',
+    refName,
+    start: 0,
+    end,
+  })
+  const window = (refName: 'ctgA' | 'ctgB', start: number, end: number) => ({
+    assemblyName: 'volvox',
+    refName,
+    start,
+    end,
+  })
+  const join = (
+    start: number,
+    end: number,
+    endRefName: string,
+    feet: [number, number],
+    depth: number,
+  ): WorkerPileupData => ({
+    ...makeEmptyPileupData(),
+    ...junctionData([
+      {
+        start,
+        end,
+        count: 5,
+        kind: 'splitInterchrom',
+        endRefName,
+        feet,
+        depth,
+      },
+    ]),
+  })
+  const ctgACopy = join(40_000, 4100, 'ctgB', [1, -1], 30)
+  const ctgBCopy = (depth: number) => join(4100, 40_000, 'ctgA', [-1, 1], depth)
+  const shown = (display: ReturnType<typeof createDisplay>) => ({
+    drawn: display.junctionSections.flatMap(sec =>
+      sec.junctions.map(j => `${j.key} ${j.splitFraction}`),
+    ),
+    strip: [...(display.junctionsStripKeysByGroup.get('') ?? [])],
+    keyed: [...display.junctionLegendKeys.kinds],
+  })
+  const NOTHING = { drawn: [], strip: [], keyed: [] }
+  function zoomedDisplay() {
+    const display = createDisplay({
+      regions: [whole('ctgA', 50_000), whole('ctgB', 6079)],
+    })
+    display.setShowJunctions(true)
+    display.setShowLegend(true)
+    display.setJunctionsPlacement('below')
+    display.view.setNewView(1, 39_600)
+    display.setRpcData(
+      0,
+      { groups: [{ key: '', label: '', data: ctgACopy }] },
+      window('ctgA', 39_000, 41_000),
+    )
+    return display
+  }
+
+  test('a displayed partner no fetch has read draws, keys and reserves nothing', () => {
+    expect(shown(zoomedDisplay())).toEqual(NOTHING)
+  })
+
+  test('the join draws once its partner window loads, on the share of its deeper foot, and goes when that window is evicted', () => {
+    const display = zoomedDisplay()
+    const key = 'ctgA:40000:ctgB:4100:splitInterchrom:1:-1'
+    display.setRpcData(
+      1,
+      { groups: [{ key: '', label: '', data: ctgBCopy(300) }] },
+      window('ctgB', 3500, 4500),
+    )
+    expect(shown(display)).toEqual({
+      drawn: [`${key} ${5 / 300}`],
+      strip: [key],
+      keyed: ['splitInterchrom'],
+    })
+    display.dropLoadedRegion(1)
+    expect(shown(display)).toEqual(NOTHING)
+  })
+
+  test('a join the floor drops on its partner foot stays dropped once that window is evicted', () => {
+    const display = zoomedDisplay()
+    display.setRpcData(
+      1,
+      { groups: [{ key: '', label: '', data: ctgBCopy(600) }] },
+      window('ctgB', 3500, 4500),
+    )
+    expect(shown(display)).toEqual(NOTHING)
+    display.dropLoadedRegion(1)
+    expect(shown(display)).toEqual(NOTHING)
+  })
+})
+
+// Under a strand facet the five reads' ctgA pieces are forward and their ctgB
+// pieces reverse, so each lane ships the copy of the foot it holds.
+describe('a join whose pieces a facet puts in two lanes is filed in the lane of its piece at the start', () => {
+  function facetedDisplay(ctgBDepth: number) {
+    const ctgA = {
+      assemblyName: 'volvox',
+      refName: 'ctgA',
+      start: 39_500,
+      end: 40_500,
+    }
+    const ctgB = {
+      assemblyName: 'volvox',
+      refName: 'ctgB',
+      start: 3500,
+      end: 4500,
+    }
+    const display = createDisplay({ regions: [ctgA, ctgB] })
+    display.setShowJunctions(true)
+    const copy = (
+      start: number,
+      end: number,
+      endRefName: string,
+      feet: [number, number],
+      depth: number,
+    ): WorkerPileupData => ({
+      ...makeEmptyPileupData(),
+      ...junctionData([
+        {
+          start,
+          end,
+          count: 5,
+          kind: 'splitInterchrom',
+          endRefName,
+          feet,
+          depth,
+        },
+      ]),
+    })
+    const lanes = (data: WorkerPileupData, lane: string) => ({
+      groups: [
+        {
+          key: '1',
+          label: 'Forward strand',
+          data: lane === '1' ? data : makeEmptyPileupData(),
+        },
+        {
+          key: '-1',
+          label: 'Reverse strand',
+          data: lane === '-1' ? data : makeEmptyPileupData(),
+        },
+      ],
+    })
+    display.setRpcData(
+      0,
+      lanes(copy(40_000, 4100, 'ctgB', [-1, -1], 30), '1'),
+      ctgA,
+    )
+    display.setRpcData(
+      1,
+      lanes(copy(4100, 40_000, 'ctgA', [-1, -1], ctgBDepth), '-1'),
+      ctgB,
+    )
+    display.view.setNewView(2.5, 0)
+    return display
+  }
+  const drawnByLane = (display: ReturnType<typeof facetedDisplay>) =>
+    Object.fromEntries(
+      display.junctionSections.map(sec => [
+        sec.groupKey,
+        sec.junctions.map(j => `${j.key} ${j.count} ${j.splitFraction}`),
+      ]),
+    )
+
+  test('it draws in that lane alone, on the share of its deeper foot, which the other lane read', () => {
+    const display = facetedDisplay(300)
+    const key = 'ctgA:40000:ctgB:4100:splitInterchrom:-1:-1'
+    expect(drawnByLane(display)).toEqual({
+      '1': [`${key} 5 ${5 / 300}`],
+      '-1': [],
+    })
+    expect([...display.junctionsStripLanes]).toEqual(['1'])
+  })
+
+  test('the floor drops it on the depth the other lane read at its end', () => {
+    expect(drawnByLane(facetedDisplay(600))).toEqual({ '1': [], '-1': [] })
+  })
+})
+
 test('a region arrival invalidates renderState, not just the size gate', () => {
   const display = createDisplay()
   let runs = 0
