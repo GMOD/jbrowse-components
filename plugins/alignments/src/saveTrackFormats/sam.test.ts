@@ -2,14 +2,14 @@ import SimpleFeature from '@jbrowse/core/util/simpleFeature'
 
 import { stringifySAM } from './sam.ts'
 
-import type { AssemblyHost } from '@jbrowse/core/util'
+import type { SamAssemblyHost } from './sam.ts'
 
 // A BAM spelling its contigs `1`, `2` on an assembly whose canonical names are
 // `chr1`, `chr2`: the header lists the assembly's, so the records must too, or
 // samtools rejects every one as naming a reference the header lacks.
 test('records name their references the way the header does', () => {
   const aliases: Record<string, string> = { '1': 'chr1', '2': 'chr2' }
-  const session = {
+  const session: SamAssemblyHost = {
     assemblyManager: {
       get: () => ({
         regions: [
@@ -19,7 +19,7 @@ test('records name their references the way the header does', () => {
         getCanonicalRefName2: (refName: string) => aliases[refName] ?? refName,
       }),
     },
-  } as unknown as AssemblyHost
+  }
   const feature = new SimpleFeature({
     uniqueId: 'r1',
     refName: '1',
@@ -46,9 +46,9 @@ test('records name their references the way the header does', () => {
 // the tags as a serialized volvox read carries them, plus the shapes it does
 // not: a B array, a float, a one-letter Z, and two values SAM has no type for
 test('optional tags follow the eleven columns, typed by their values', () => {
-  const session = {
+  const session: SamAssemblyHost = {
     assemblyManager: { get: () => undefined },
-  } as unknown as AssemblyHost
+  }
   const feature = new SimpleFeature({
     uniqueId: 'r1',
     refName: 'ctgA',

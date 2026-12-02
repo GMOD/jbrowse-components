@@ -10,11 +10,11 @@ import {
 } from '../CramAdapter/CramTestAdapters.fixture.ts'
 import { stringifyCoverageBedGraph } from './coverage.ts'
 
-import type { AssemblyHost } from '@jbrowse/core/util'
+import type { CanonicalNamesHost } from './coverage.ts'
 
-const session = {
+const session: CanonicalNamesHost = {
   assemblyManager: { get: () => undefined },
-} as unknown as AssemblyHost
+}
 
 // `samtools depth -r ctgA:3840-3880` over the same file, as bedGraph runs:
 // samtools leaves a deletion out of the depth as the coverage band does, and
@@ -97,14 +97,14 @@ test('a skipped intron adds no depth, and an uncovered base no row', () => {
 })
 
 test('a region the view spells by an alias counts its reads', () => {
-  const aliased = {
+  const aliased: CanonicalNamesHost = {
     assemblyManager: {
       get: () => ({
         getCanonicalRefName2: (refName: string) =>
           refName === 'chrA' ? 'ctgA' : refName,
       }),
     },
-  } as unknown as AssemblyHost
+  }
   expect(
     stringifyCoverageBedGraph({
       features: [

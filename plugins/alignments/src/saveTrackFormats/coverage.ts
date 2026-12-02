@@ -1,7 +1,7 @@
 import { computeCoverage } from '@jbrowse/alignments-core'
 
 import type { CoverageGap } from '@jbrowse/alignments-core'
-import type { AssemblyHost, Feature, Region } from '@jbrowse/core/util'
+import type { Feature, Region } from '@jbrowse/core/util'
 
 // The stretches of the reference a read spans without covering: a deletion and
 // a skipped intron, which the coverage band carves out of its depth too
@@ -27,6 +27,15 @@ function gapsOf(read: Feature): CoverageGap[] {
   return gaps
 }
 
+/** What the export asks of the session: the assembly's name for a refName. */
+export interface CanonicalNamesHost {
+  assemblyManager: {
+    get: (
+      assemblyName: string,
+    ) => { getCanonicalRefName2: (refName: string) => string } | undefined
+  }
+}
+
 /**
  * The depth at every base of each exported region, run-length encoded as
  * bedGraph rows, over the reads the coverage band counts and by its rule. Bases no read covers are left out, as `bedtools genomecov -bg` does.
@@ -40,7 +49,7 @@ export function stringifyCoverageBedGraph({
 }: {
   features: Feature[]
   regions: Region[]
-  session: AssemblyHost
+  session: CanonicalNamesHost
   assemblyName: string
 }) {
   const assembly = session.assemblyManager.get(assemblyName)

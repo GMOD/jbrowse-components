@@ -1,4 +1,4 @@
-import type { AssemblyHost, Feature } from '@jbrowse/core/util'
+import type { Feature } from '@jbrowse/core/util'
 
 function qualToPhred(qual: string | undefined): string {
   if (!qual) {
@@ -59,13 +59,28 @@ function samTags(feature: Feature) {
   })
 }
 
+/**
+ * What the export asks of the session: the assembly's sequences for the
+ * header and its name for a refName.
+ */
+export interface SamAssemblyHost {
+  assemblyManager: {
+    get: (assemblyName: string) =>
+      | {
+          regions: readonly { refName: string; end: number }[] | undefined
+          getCanonicalRefName2: (refName: string) => string
+        }
+      | undefined
+  }
+}
+
 export function stringifySAM({
   features,
   session,
   assemblyName,
 }: {
   features: Feature[]
-  session: AssemblyHost
+  session: SamAssemblyHost
   assemblyName: string
 }) {
   const lines: string[] = ['@HD\tVN:1.6\tSO:unsorted']
