@@ -48,6 +48,23 @@ export function LegendSwatchGlyph({
 }) {
   return swatch.shape ? (
     <path d={glyphPathData(swatch.shape, size, x, y)} fill={swatch.color} />
+  ) : swatch.line ? (
+    <>
+      <rect
+        x={x}
+        y={y + size / 2 - 0.5}
+        width={size}
+        height={1}
+        fill={swatch.line}
+      />
+      <rect
+        x={x + size / 3}
+        y={y}
+        width={size / 3}
+        height={size}
+        fill={swatch.color}
+      />
+    </>
   ) : (
     <rect x={x} y={y} width={size} height={size} fill={swatch.color} />
   )

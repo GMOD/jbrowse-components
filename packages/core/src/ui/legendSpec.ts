@@ -6,6 +6,9 @@ import type { RampStop } from './colorScale.ts'
 export interface LegendSwatch {
   color: string
   shape?: ShapeName
+  // A rule through the box in this color, `color` a block on it: an exon on
+  // its intron line.
+  line?: string
 }
 
 // A continuous bar in place of a swatch: the ramp a scalar is painted

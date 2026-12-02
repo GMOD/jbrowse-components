@@ -249,6 +249,31 @@ test('a shape swatch is the point shape drawn as a path, in the row color', () =
   )
 })
 
+test('a line swatch is a block on a rule through its box', () => {
+  const { container } = renderSvg(
+    <SvgColorLegend
+      canvasWidth={500}
+      entries={[
+        {
+          key: 'exon',
+          label: 'Exon',
+          swatches: [{ color: 'black', line: 'teal' }],
+        },
+      ]}
+    />,
+  )
+  const box = (selector: string) => {
+    const r = container.querySelector(selector)!
+    return ['x', 'y', 'width', 'height'].map(a => Number(r.getAttribute(a)))
+  }
+  const [ruleX, ruleY, ruleWidth, ruleHeight] = box('rect[fill="teal"]')
+  const [blockX, blockY, blockWidth, blockHeight] = box('rect[fill="black"]')
+  expect([ruleWidth, ruleHeight]).toEqual([10, 1])
+  expect([blockWidth, blockHeight]).toEqual([10 / 3, 10])
+  expect(blockX).toBeCloseTo(ruleX! + 10 / 3)
+  expect(ruleY).toBe(blockY! + 4.5)
+})
+
 // DejaVu Sans Mono and Courier advance every glyph 0.6em, where the Helvetica
 // table has `i` at 0.22em
 const MONOSPACE_ADVANCE_EM = 0.6

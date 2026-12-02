@@ -7,6 +7,7 @@ import {
   READ_COLOR_CATEGORY_BY_INDEX,
   buildReadColorCategories,
   rgb255,
+  rgba255,
 } from '../LinearAlignmentsDisplay/colorUtils.ts'
 import { makeTestPalette } from '../LinearAlignmentsDisplay/testUtils.ts'
 import { qualityRampCss } from '../features/perBaseQuality/colors.ts'
@@ -1669,7 +1670,7 @@ describe('the alignment marks section', () => {
     expect(items[1]!.color).toBe(rgb255(palette.colorMutedSnpBase))
   })
 
-  test('keys a widened exon last, in the plain fill at its darkest shade', () => {
+  test('keys a widened exon last, as the plain fill at its darkest shade on an intron line', () => {
     const items = cigarMarkLegendItems(
       new Set(['insertion'] as const),
       palette,
@@ -1677,8 +1678,12 @@ describe('the alignment marks section', () => {
     )
     const [r, g, b] = palette.readCategoryColors.plain
     const shade = 1 - FLOORED_EXON_MAX_DARKEN
+    const exon = rgb255([r * shade, g * shade, b * shade])
     expect(items.map(i => i.label)).toEqual(['Insertion', WIDENED_EXON_LABEL])
-    expect(items[1]!.color).toBe(rgb255([r * shade, g * shade, b * shade]))
+    expect(items[1]!.color).toBe(exon)
+    expect(items[1]!.swatches).toEqual([
+      { color: exon, line: rgba255(palette.colorSkip, 0.5) },
+    ])
   })
 
   test('keys a deletion while the pileup draws it, a mismatch only under the modification mute', () => {

@@ -24,6 +24,7 @@ import {
 import {
   categorySwatchColor,
   rgb255,
+  rgba255,
 } from '../LinearAlignmentsDisplay/colorUtils.ts'
 import {
   ARC_SPLIT_LABELS,
@@ -45,6 +46,7 @@ import {
   splitClassOf,
 } from '../features/junctions/junctionClass.ts'
 import { arcCategoryColor } from '../shaders/palettes.ts'
+import { intronAlpha } from '../shaders/slang/gap.js.generated.ts'
 import {
   OVERLAP_ALPHA,
   OVERLAP_MATES,
@@ -246,6 +248,9 @@ export function keyedCigarMarks(
  * their own rather than joining the read colors they can collide with (a soft
  * clip's blue beside "Unmethylated"). A mismatch is keyed only in its muted
  * grey, beside the deletion's near twin, so a grey tick names both readings.
+ * A widened exon keys as the block it draws on its intron line, which no
+ * square swatch beside it can be mistaken for: its shade darkens whatever fill
+ * the read has, so the plain fill stands for them all.
  */
 export function cigarMarkLegendItems(
   present: ReadonlySet<CigarMarkKind>,
@@ -254,6 +259,7 @@ export function cigarMarkLegendItems(
 ): LegendItem[] {
   const [r, g, b] = palette.readCategoryColors.plain
   const shade = 1 - FLOORED_EXON_MAX_DARKEN
+  const exon = rgb255([r * shade, g * shade, b * shade])
   return [
     ...CIGAR_MARK_COLORS.filter(([kind]) => present.has(kind)).map(
       ([kind, key]) => ({
@@ -264,7 +270,13 @@ export function cigarMarkLegendItems(
     ...(widenedExons
       ? [
           {
-            color: rgb255([r * shade, g * shade, b * shade]),
+            color: exon,
+            swatches: [
+              {
+                color: exon,
+                line: rgba255(palette.colorSkip, intronAlpha(Infinity)),
+              },
+            ],
             label: WIDENED_EXON_LABEL,
           },
         ]
