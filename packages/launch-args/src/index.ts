@@ -46,6 +46,7 @@ export {
   type ComparativeRow,
   type SyntenyFlag,
   buildComparative,
+  checkComparativeRows,
   comparativeRole,
   hasComparativeArgs,
   syntenyFlags,

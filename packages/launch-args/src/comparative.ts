@@ -73,6 +73,18 @@ export function comparativeRole([key, [file]]: Entry) {
         : undefined
 }
 
+/** A dotplot takes two genomes, and a synteny view two or more. */
+export function checkComparativeRows(
+  type: 'LinearSyntenyView' | 'DotplotView',
+  count: number,
+) {
+  if (type === 'DotplotView' ? count !== 2 : count < 2) {
+    throw new Error(
+      `${type === 'DotplotView' ? 'a dotplot compares two genomes' : 'a synteny view compares two genomes or more'}, and this command line names ${count}`,
+    )
+  }
+}
+
 /**
  * Whether a command line describes a comparative view: a second genome, or a
  * comparison file. A lone genome is a linear view.

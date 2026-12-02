@@ -20,28 +20,39 @@ function config(assemblies: Assembly[], tracks: Track[] = []): Config {
 
 describe('comparativeViews', () => {
   test('throws when fewer than two assemblies were supplied', () => {
-    expect(() => comparativeViews(config([asm('a')]))).toThrow(
-      /at least two assemblies/,
-    )
+    expect(() =>
+      comparativeViews(config([asm('a')]), 'LinearSyntenyView'),
+    ).toThrow(/at least two assemblies/)
   })
 
   test('stacks the assemblies whole when no rows were given', () => {
-    expect(comparativeViews(config([asm('a'), asm('b')]))).toEqual([
-      { assembly: 'a' },
-      { assembly: 'b' },
-    ])
+    expect(
+      comparativeViews(config([asm('a'), asm('b')]), 'LinearSyntenyView'),
+    ).toEqual([{ assembly: 'a' }, { assembly: 'b' }])
   })
 
   test('takes the command line rows, one assembly twice for a self pair', () => {
     const rows = [{ assembly: 'a', loc: 'chr1' }, { assembly: 'a' }]
     const data = { ...config([asm('a')]), comparativeRows: rows }
-    expect(comparativeViews(data)).toEqual(rows)
+    expect(comparativeViews(data, 'LinearSyntenyView')).toEqual(rows)
     expect(dotplotInit(data).views).toEqual(rows)
   })
 })
 
+test('a dotplot of three genomes the command line named throws, rather than drawing two', () => {
+  const rows = [{ assembly: 'a' }, { assembly: 'b' }, { assembly: 'c' }]
+  const data = {
+    ...config([asm('a'), asm('b'), asm('c')]),
+    comparativeRows: rows,
+  }
+  expect(() => dotplotInit(data)).toThrow(
+    'a dotplot compares two genomes, and this command line names 3',
+  )
+  expect(syntenyInit(data).views).toEqual(rows)
+})
+
 describe('dotplotInit', () => {
-  test('takes only the first two assemblies and the comparisons between them', () => {
+  test("takes a config's first two assemblies and the comparisons between them", () => {
     const data = config(
       [asm('a'), asm('b'), asm('c')],
       [syntenyTrack('a_b', ['a', 'b']), syntenyTrack('b_c', ['b', 'c'])],

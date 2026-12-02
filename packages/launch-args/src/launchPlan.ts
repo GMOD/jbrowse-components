@@ -2,6 +2,7 @@ import path from 'node:path'
 
 import {
   buildComparative,
+  checkComparativeRows,
   comparativeRole,
   hasComparativeArgs,
   isSyntenyFlag,
@@ -211,19 +212,13 @@ function comparativePlan(
   entries: Entry[],
   type: ComparativeLaunchPlan['type'],
 ): ComparativeLaunchPlan {
-  const viewName = VIEW_NAMES[type]
   if (entries.some(([key]) => key === 'config')) {
     throw new Error(
-      `${viewName} opens one row per genome, and --config names a config; pass --genome names or FASTA, 2bit or .chrom.sizes files`,
+      `${VIEW_NAMES[type]} opens one row per genome, and --config names a config; pass --genome names or FASTA, 2bit or .chrom.sizes files`,
     )
   }
   const data = buildComparative(entries)
-  const count = data.rows.length
-  if (type === 'DotplotView' ? count !== 2 : count < 2) {
-    throw new Error(
-      `${viewName} compares ${type === 'DotplotView' ? 'two genomes' : 'two genomes or more'}, and this command line names ${count}`,
-    )
-  }
+  checkComparativeRows(type, data.rows.length)
   const used = new Set<string>()
   for (const track of data.syntenyTracks) {
     track.trackId = uniqueId(used, track.trackId)

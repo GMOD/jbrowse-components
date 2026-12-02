@@ -1,6 +1,7 @@
 import {
   FILE_FLAG,
   buildComparative,
+  checkComparativeRows,
   hasComparativeArgs,
   isDataFile,
   launchViewType,
@@ -227,11 +228,7 @@ function hostedComparativeOf(
     return undefined
   }
   const { rows, hosted } = buildComparative(named)
-  if (type === 'DotplotView' ? rows.length !== 2 : rows.length < 2) {
-    throw new Error(
-      `${type === 'DotplotView' ? 'a dotplot compares two genomes' : 'a synteny view compares two genomes or more'}, and this command line names ${rows.length}; give one --genome per row`,
-    )
-  }
+  checkComparativeRows(type, rows.length)
   return { type, rows, hosted }
 }
 
