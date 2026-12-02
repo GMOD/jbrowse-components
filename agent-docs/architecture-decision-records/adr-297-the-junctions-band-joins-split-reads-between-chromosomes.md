@@ -122,6 +122,27 @@ draws in one lane under a facet, and only once loaded regions hold both feet.
   between them, and appears whole when either foot scrolls in.
 - With Per-read arcs on, a join draws twice, once counted here and once per read
   in that band, as ADR-296 accepts for split joins within one reference.
+- **Once any lane holds a copy at the start, the copies at the end no longer
+  count.** A read filter that keeps a read's pieces unevenly undercounts: at
+  a `++` join under a supplementary-only filter, 3 pieces at the start and 4
+  at the end pass, and the join shows 3 where taking the larger copy
+  showed 4.
+- **Under a facet the end's depth is the deepest any lane read there**, so a
+  thin lane's join can take its share against a deeper sibling lane's depth,
+  where a junction within one reference takes its own lane's.
+- **The lane that owns a join follows refName order**, which nothing on
+  screen shows: hiding the lane of its pieces at the start removes it from
+  every lane, and hiding the lane of its pieces at the end keeps it, lighting
+  only the pieces at the start.
+- **The strip appears when the partner's fetch lands and goes when it is
+  evicted**, so the track's layout moves at those moments. "On screen" for a
+  join is per loaded region, not per pixel: in a region loaded whole, a join
+  with both feet outside the viewport stays drawn and keeps the strip, as a
+  junction within one reference does.
+- A displayed region spelled by an alias is named as the assembly names it
+  (`canonicalViewRefName`) wherever the band compares it with a junction's
+  ends; before, its joins keyed apart from their partner copies and a split
+  junction within it lit no reads on hover.
 
 ## Rejected
 
