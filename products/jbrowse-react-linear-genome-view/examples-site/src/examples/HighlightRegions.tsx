@@ -18,14 +18,20 @@ export default function HighlightRegions() {
         },
       ]}
       view={{
-        loc: 'chr1:11,106,077-11,261,675',
-        tracks: ['ncbi-refseq-genes'],
-        highlight: [
-          'chr1:11,130,000-11,145,000',
+        loc: 'chr12:25,150,000-25,400,000',
+        tracks: [
           {
-            refName: 'chr1',
-            start: 11_200_000,
-            end: 11_220_000,
+            trackId: 'ncbi-refseq-genes',
+            height: 220,
+            featureHighlights: [{ refName: 'chr12', name: 'KRAS' }],
+          },
+        ],
+        highlight: [
+          'chr12:25,255,000-25,270,000',
+          {
+            refName: 'chr12',
+            start: 25_300_000,
+            end: 25_340_000,
             color: 'rgba(0, 128, 255, 0.25)',
             label: 'Region of interest',
           },

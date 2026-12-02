@@ -10,7 +10,8 @@ export const pages: ExamplePage[] = [
   {
     slug: 'track-shorthand',
     title: 'Tracks as an id and a uri',
-    description: 'The extension picks the track type and the adapter.',
+    description:
+      'The extension picks the track type and adapter; spell them out for an option.',
     group: 'Getting started',
   },
   {
@@ -33,33 +34,16 @@ export const pages: ExamplePage[] = [
     group: 'Tracks',
   },
   {
-    slug: 'feature-highlights',
-    title: 'Highlight a feature, and sort it to the top',
-    description: 'featureHighlights boxes one feature and pins its row.',
-    group: 'Tracks',
-  },
-  {
-    slug: 'group-by-tag',
-    title: 'Group alignments by tag',
-    description: 'facet splits the pileup into labeled lanes.',
+    slug: 'methylation-by-haplotype',
+    title: 'Reads grouped by haplotype',
+    description:
+      'Nanopore reads at SNRPN: one haplotype methylated, the other not.',
     group: 'Tracks',
   },
   {
     slug: 'reads-as-marks',
     title: 'Haplotagged reads, declared as marks',
     description: 'A formula, a facet and a span mark over haplotagged reads.',
-    group: 'Tracks',
-  },
-  {
-    slug: 'wiggle-track',
-    title: 'Quantitative (BigWig) track',
-    description: 'A wiggle display, configured through displayDefaults.',
-    group: 'Tracks',
-  },
-  {
-    slug: 'gtf-track',
-    title: 'GTF gene model track',
-    description: 'Genes and transcripts built from per-feature lines.',
     group: 'Tracks',
   },
   {
@@ -83,12 +67,6 @@ export const pages: ExamplePage[] = [
     group: 'Navigation and search',
   },
   {
-    slug: 'show-track',
-    title: 'Show a track programmatically',
-    description: 'Show and hide a track from your own button.',
-    group: 'Navigation and search',
-  },
-  {
     slug: 'track-list',
     title: 'Your own track list',
     description: 'Checkboxes beside the view open and close its tracks.',
@@ -96,8 +74,9 @@ export const pages: ExamplePage[] = [
   },
   {
     slug: 'highlight-regions',
-    title: 'Highlight regions',
-    description: 'view.highlight shades regions, with a color and label each.',
+    title: 'Highlight regions and features',
+    description:
+      'view.highlight shades regions; featureHighlights boxes a gene.',
     group: 'Navigation and search',
   },
   {
@@ -145,27 +124,17 @@ export const pages: ExamplePage[] = [
     group: 'Sessions',
   },
   {
-    slug: 'custom-theme',
-    title: 'Custom theme',
-    description: 'Four named palette colors drive most of the chrome.',
-    group: 'Theming',
-  },
-  {
     slug: 'dark-theme',
-    title: 'Dark theme',
-    description: 'palette.mode: dark.',
+    title: 'Dark theme and your own colors',
+    description:
+      'palette.mode: dark, and four named colors that drive the chrome.',
     group: 'Theming',
-  },
-  {
-    slug: 'disable-add-track',
-    title: 'Disable the add-track UI',
-    description: 'Hide the "add track" UI for a locked-down embed.',
-    group: 'Integration',
   },
   {
     slug: 'fixed-height',
-    title: 'A fixed height, with a side drawer',
-    description: 'The height prop bounds the view and the drawer beside it.',
+    title: 'A fixed height, with a locked track list',
+    description:
+      'height bounds the view and its drawer; disableAddTracks locks the list.',
     group: 'Integration',
   },
   {
@@ -225,13 +194,6 @@ export const pages: ExamplePage[] = [
     description:
       'createLinearGenomeView mounts into an element and hands back a controller.',
     group: 'Integration',
-  },
-  {
-    slug: 'methylation-by-haplotype',
-    title: 'Methylation by haplotype',
-    description:
-      'Nanopore reads at SNRPN: one haplotype methylated, the other not.',
-    group: 'Real-world demos',
   },
   {
     slug: 'nextstrain-pathogens',

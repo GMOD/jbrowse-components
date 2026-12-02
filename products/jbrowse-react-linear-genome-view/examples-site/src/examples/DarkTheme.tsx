@@ -22,8 +22,16 @@ export default function DarkTheme() {
         theme: {
           palette: {
             mode: 'dark',
-            primary: { main: '#333' },
-            secondary: { main: '#444' },
+            primary: { main: '#7e57c2' },
+            secondary: { main: '#0097a7' },
+            tertiary: { main: '#f57c00' },
+            quaternary: { main: '#d50000' },
+            bases: {
+              A: { main: '#98FB98' },
+              C: { main: '#87CEEB' },
+              G: { main: '#DAA520' },
+              T: { main: '#DC143C' },
+            },
           },
         },
       }}

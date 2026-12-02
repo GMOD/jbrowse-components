@@ -70,7 +70,7 @@ export default function FixedHeight() {
 
 Code that opens a widget holds the engine, so it needs the `useCreateViewState`
 form — the same object either way, see
-[Show a track programmatically](https://jbrowse.org/storybook/lgv/show-track/).
+[Your own track list](https://jbrowse.org/storybook/lgv/track-list/).
 
 Every drawer action is on the session, so they read
 `state.session.setDrawerPosition('left')` and so on:

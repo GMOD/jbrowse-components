@@ -36,6 +36,7 @@ export default function FixedHeight() {
         ],
         tracklist: true,
       }}
+      disableAddTracks
     />
   )
 }
