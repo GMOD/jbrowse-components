@@ -150,7 +150,7 @@ const kiv2WalkRowsSpec: ScreenshotSpec = {
           hprcBubblesLane(80),
           kiv2WalksGraphTrack({
             layoutMode: 'walkrows',
-            color: 'uniform',
+            encoding: { color: { value: 'uniform' } },
             subgraphHaplotypes: [],
             // At depth width GRCh38's nodes swell and thin by carriage.
             size: 12,
