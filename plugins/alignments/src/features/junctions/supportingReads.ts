@@ -174,8 +174,10 @@ function readsWithSegment(
           (start, end, split) => {
             note(matches.join?.(start, end, split))
           },
-          (...args) => {
-            note(matches.cross?.(...args))
+          (bp, foot, partnerRefName, partnerBp, partnerFoot) => {
+            note(
+              matches.cross?.(bp, foot, partnerRefName, partnerBp, partnerFoot),
+            )
           },
         )
       }

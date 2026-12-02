@@ -8,7 +8,9 @@ function renderTexts() {
   const { container } = render(
     <ThemeProvider theme={createJBrowseTheme()}>
       <svg>
-        <JunctionLabels labels={[{ key: 'j1', x: 100, y: 20, count: 42 }]} />
+        <JunctionLabels
+          labels={[{ key: 'j1', x: 100, y: 20, count: 42, width: 14 }]}
+        />
       </svg>
     </ThemeProvider>,
   )
@@ -31,8 +33,15 @@ test('a count moved aside keeps the text color and gets an underline in its arc 
       <svg>
         <JunctionLabels
           labels={[
-            { key: 'moved', x: 100, y: 20, count: 42, mark: 0xff00ff00 },
-            { key: 'still', x: 300, y: 20, count: 7 },
+            {
+              key: 'moved',
+              x: 100,
+              y: 20,
+              count: 42,
+              width: 14,
+              mark: 0xff00ff00,
+            },
+            { key: 'still', x: 300, y: 20, count: 7, width: 7 },
           ]}
         />
       </svg>

@@ -37,7 +37,9 @@ function width(count: number) {
   return measureText(count, JUNCTION_LABEL_FONT_SIZE)
 }
 
-function overprintingPairs(labels: readonly JunctionLabel[]) {
+function overprintingPairs(
+  labels: readonly Pick<JunctionLabel, 'key' | 'x' | 'y' | 'count'>[],
+) {
   return labels.flatMap((a, i) =>
     labels
       .slice(i + 1)

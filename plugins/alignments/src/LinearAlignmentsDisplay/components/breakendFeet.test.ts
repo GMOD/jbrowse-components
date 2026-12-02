@@ -129,7 +129,7 @@ function paintedJunctions(display: Display) {
   let count = 0
   for (const [regionIdx, feed] of display.themed.sourceSections[0]!
     .junctionFeeds) {
-    count += feed.up.count
+    count += feed.up.channels.count
     JUNCTION_MARK.up.paintBlock(
       recorder.ctx,
       feed,

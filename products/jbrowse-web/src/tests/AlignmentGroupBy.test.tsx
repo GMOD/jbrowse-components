@@ -180,7 +180,10 @@ test('group draws per-section junction arcs', async () => {
       const drawn = (key: string) =>
         [
           ...(display.themed.junctionFeedsByGroup.get(key)?.values() ?? []),
-        ].reduce((n, feed) => n + feed.up.count + feed.down.count, 0)
+        ].reduce(
+          (n, feed) => n + feed.up.channels.count + feed.down.channels.count,
+          0,
+        )
       expect(drawn('1')).toBe(0)
       expect(drawn('-1')).toBe(reverse!.junctions.length)
     },
