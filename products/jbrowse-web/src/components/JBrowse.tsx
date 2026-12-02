@@ -7,7 +7,6 @@ import {
   drainPageErrors,
   readQueryParams,
   setQueryParams,
-  watchPageErrors,
   webFileDropRoutes,
 } from '@jbrowse/app-core'
 import { StyleThemeProvider } from '@jbrowse/core/ui/PaletteContext'
@@ -73,7 +72,6 @@ const JBrowse = observer(function JBrowse({
     // through the plugin manager on every call rather than capturing the one
     // above, so it survives a session swap; reassigning here rather than
     // memoizing is what keeps it in step with the two globals beside it.
-    watchPageErrors()
     window.jb = createJbApi(pluginManager, {
       reExports: () => import('../reExports.generated.ts'),
       pageErrors: drainPageErrors,

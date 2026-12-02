@@ -73,10 +73,24 @@ it('keeps the newest entries and leads with how many it dropped', () => {
   expect(drained[0]).toMatchObject({
     source: 'dropped',
     message: '5 earlier page error(s) dropped',
-    count: 5,
   })
   expect(drained[1]!.message).toBe('Error: e5')
   expect(drained.at(-1)!.message).toBe('Error: e24')
+})
+
+it('counts every occurrence of a folded entry it evicts', () => {
+  for (let i = 0; i < 3; i++) {
+    raise('error', { error: new Error('folded') })
+  }
+  for (let i = 0; i < 20; i++) {
+    raise('error', { error: new Error(`e${i}`) })
+  }
+  const drained = drainPageErrors()
+  expect(drained).toHaveLength(21)
+  expect(drained[0]).toEqual({
+    source: 'dropped',
+    message: '3 earlier page error(s) dropped',
+  })
 })
 
 it('folds a repeat into one entry, so a cascade keeps its first cause', () => {

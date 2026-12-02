@@ -3,6 +3,7 @@ import {
   loadLinkSpec,
   preloadAppFrame,
   preloadAppShell,
+  watchPageErrors,
 } from '@jbrowse/app-core'
 import PluginManager, {
   corePluginRecords,
@@ -66,6 +67,7 @@ export async function createPluginManager(
     sessionSnapshot: Record<string, unknown>,
   ) => void,
 ) {
+  watchPageErrors()
   const pluginManager = new PluginManager([
     ...corePluginRecords(corePlugins),
     ...runtimePluginRecords(model.runtimePlugins ?? []),

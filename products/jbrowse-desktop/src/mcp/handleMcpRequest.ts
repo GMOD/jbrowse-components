@@ -262,7 +262,7 @@ function notificationsText(
 
 function pageErrorsText(pageErrors: PageError[]) {
   return pageErrors.length > 0
-    ? `\npage errors raised before the error:\n${pageErrors.map(p => `- ${p.source}: ${p.message}`).join('\n')}`
+    ? `\npage errors raised before the error:\n${pageErrors.map(p => `- ${p.source}: ${p.message}${'count' in p && p.count > 1 ? ` (×${p.count})` : ''}`).join('\n')}`
     : ''
 }
 

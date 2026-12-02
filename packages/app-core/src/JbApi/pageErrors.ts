@@ -1,33 +1,22 @@
 import { onReactionError } from 'mobx'
 
 /**
- * Errors the page raised that nothing else an agent reads carries.
+ * Uncaught throws, unawaited rejections and dead mobx reactions: errors that
+ * raise no toast and mark no display, so a session settles clean and draws one
+ * track short. mobx reports a reaction's throw to `onReactionError` alone.
  *
- * `notifications` holds only what someone chose to raise, and `notReady` only
- * what a display recorded on itself. An uncaught throw, a rejected promise
- * nobody awaited, and a mobx reaction that threw all reach devtools and stop
- * there — the class that settles clean and screenshots as a browser with one
- * track quietly missing. mobx reports a reaction's throw to `onReactionError`
- * and to no caller, which is why this imports mobx.
- *
- * The newest entries are kept, since a tab nobody drained since boot would
- * otherwise answer an agent's first read with stale errors and drop its own.
- * A repeat folds into its entry's `count`, so a reaction throwing on every
- * frame cannot evict the error that started it. `ageMs` is how long ago the
- * entry last fired, which separates what predates the reader from what its own
- * call raised.
+ * The newest entries are kept and a repeat folds into its entry's `count`, so
+ * a tab nobody drained since boot, or a reaction throwing every frame, cannot
+ * push out the error an agent's own call raised.
  */
 const MAX_ENTRIES = 20
 const MAX_CHARS = 500
 
 type PageErrorSource = 'uncaught' | 'unhandledRejection' | 'reaction'
 
-export interface PageError {
-  source: PageErrorSource | 'dropped'
-  message: string
-  count: number
-  ageMs: number
-}
+export type PageError =
+  | { source: PageErrorSource; message: string; count: number; ageMs: number }
+  | { source: 'dropped'; message: string }
 
 interface Entry {
   source: PageErrorSource
@@ -38,7 +27,6 @@ interface Entry {
 
 let buffered: Entry[] = []
 let dropped = 0
-let lastDroppedAt = 0
 
 function messageOf(value: unknown) {
   const text =
@@ -48,7 +36,7 @@ function messageOf(value: unknown) {
 
 function record(source: PageErrorSource, value: unknown) {
   const message = messageOf(value)
-  const now = Date.now()
+  const now = performance.now()
   const repeat = buffered.find(
     e => e.source === source && e.message === message,
   )
@@ -57,17 +45,15 @@ function record(source: PageErrorSource, value: unknown) {
     repeat.lastAt = now
   } else {
     buffered.push({ source, message, count: 1, lastAt: now })
-    if (buffered.length > MAX_ENTRIES) {
-      const evicted = buffered.shift()!
+    for (const evicted of buffered.slice(0, -MAX_ENTRIES)) {
       dropped += evicted.count
-      lastDroppedAt = evicted.lastAt
     }
+    buffered = buffered.slice(-MAX_ENTRIES)
   }
 }
 
 let watching = false
 
-/** Idempotent; installs nothing on import, only where a product calls it. */
 export function watchPageErrors() {
   if (!watching && typeof window !== 'undefined') {
     watching = true
@@ -83,17 +69,14 @@ export function watchPageErrors() {
   }
 }
 
-/** Delivered once each, to whichever reader drains first. */
 export function drainPageErrors(): PageError[] {
-  const now = Date.now()
-  const errors = [
+  const now = performance.now()
+  const errors: PageError[] = [
     ...(dropped > 0
       ? [
           {
             source: 'dropped' as const,
             message: `${dropped} earlier page error(s) dropped`,
-            count: dropped,
-            ageMs: now - lastDroppedAt,
           },
         ]
       : []),
@@ -101,7 +84,7 @@ export function drainPageErrors(): PageError[] {
       source,
       message,
       count,
-      ageMs: now - lastAt,
+      ageMs: Math.round(now - lastAt),
     })),
   ]
   buffered = []

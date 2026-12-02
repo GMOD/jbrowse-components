@@ -9,8 +9,7 @@ description:
 Desktop's `run_javascript` MCP tool runs an async JavaScript function body
 inside the app's renderer and serializes what you `return`. A browser agent on
 JBrowse Web runs the same code in the page, where the value is the last
-expression. In scope on Desktop (a browser tab has less; the guide's last
-section says what):
+expression. In scope on Desktop:
 
 - `session`, the live MST session model: views, tracks, assemblies, dialogs
 - `rootModel`, its parent: the jbrowse config, menus, `session` itself
@@ -563,7 +562,8 @@ JBrowse Web publishes `window.jb` beside `window.JBrowseSession` and
   line numbers and no `signal`. A settle result (`jb.waitReady` and the helpers
   that settle) carries `notifications`, `notReady` and `pageErrors`, each page
   error with `count` and `ageMs`, how long ago it last fired; one older than
-  your call predates it.
+  your call predates it. A settle you do not read still consumes them, so read
+  every one.
 
 The Claude in Chrome extension changes the calling convention:
 
