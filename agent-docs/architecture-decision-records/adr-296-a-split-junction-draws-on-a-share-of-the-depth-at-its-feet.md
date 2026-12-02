@@ -21,6 +21,10 @@ Amended 2026-12-02 by
 a split read joining two references is a split junction too and takes the
 floor over the deeper of its two feet, each region reading the foot it holds.
 
+Amended 2026-12-02: a split junction counted with neither foot loaded keeps its
+arc and count, and its tooltip says how the count was taken. Colin left the
+call to judgment after seeing the seven-locus panel under Consequences.
+
 ## Context
 
 - The junctions band drew any junction two or more reads agree on
@@ -92,10 +96,16 @@ floor over the deeper of its two feet, each region reading the foot it holds.
 - In a thin window two reads are a large share, and the count floor is all
   that applies.
 - Zoomed in between the feet of an inversion, duplication or back-splice, with
-  neither foot in the fetched window, the junction carries no share and draws.
-  In the review's fixture a 0.5% junction was hidden in a window holding a
-  foot and drawn in one between the feet; at GAPDH that is about six 2- to
-  4-read arcs whose feet are 400 bp or more apart.
+  neither foot in the fetched window, the junction carries no share and draws,
+  and its count is only the reads whose pieces reach the fetched window, so it
+  can be short. Its tooltip says it was counted without either breakpoint
+  loaded. In the review's fixture a 0.5% junction was hidden in a window
+  holding a foot and drawn in one between the feet; at GAPDH that is about six
+  2- to 4-read arcs whose feet are 400 bp or more apart. On a panel of seven
+  real loci (HG008-T HiFi, COLO829 ONT, HG02768 Illumina;
+  https://claude.ai/artifact/WGZRQTm9G94nYUj7upMmwr) the count between the feet
+  was exact at six and short at one, the HG008-T HiFi RR inversion at
+  chr19:11,208,273-11,217,804 (15 of 17).
 - Each section of a faceted track takes its share against its own depth.
 - The worker reads four depths per split or gap-deletion junction per region,
   about 1 ms for 5,000 junctions, and nothing per read.
@@ -111,4 +121,6 @@ floor over the deeper of its two feet, each region reading the foot it holds.
 | The floor on splices and gap deletions too | A minor isoform at 0.5% of GAPDH is 110 reads, and ADR-288 declined it for a deletion carried in the reads |
 | Two bands, splices in one and split and gap-deletion junctions in the other | A second strip of height on an RNA track that has both, a back-splice drawn apart from the splices it relates to, and the chimeras still fill the second band without a floor |
 | Leaving split junctions out of the band where the reads are spliced | The display would be guessing the library, and a circRNA back-splice is a split junction the RNA-seq tutorial reads there |
+| Draw a split junction only once a fetched region holds a foot (exact counts) | It hid four arcs between the feet on the seven-locus panel, three of them exact (prototype `refs/archive/worktrees/proto-partial-A`) |
+| Label a count taken with no foot loaded as `≥N` | It called three exact counts on the panel lower bounds (prototype `refs/archive/worktrees/proto-partial-B`) |
 | The depth at the fetched base nearest a foot no region holds (from the review) | It stops the arcs that draw between a junction's feet, and a region far from both feet would then add a depth that is not the feet's to the deepest-across-regions merge, which can hide an arc the regions holding the feet draw |
