@@ -80,7 +80,7 @@ export function checkComparativeRows(
 ) {
   if (type === 'DotplotView' ? count !== 2 : count < 2) {
     throw new Error(
-      `${type === 'DotplotView' ? 'a dotplot compares two genomes' : 'a synteny view compares two genomes or more'}, and this command line names ${count}`,
+      `${type === 'DotplotView' ? 'a dotplot compares two genomes' : 'a synteny view compares two genomes or more'}, and this command line names ${count}; give one genome per row`,
     )
   }
 }

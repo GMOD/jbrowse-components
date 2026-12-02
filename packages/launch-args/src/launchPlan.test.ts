@@ -243,7 +243,7 @@ describe('comparative plans', () => {
     const as = (type: 'DotplotView' | 'LinearSyntenyView', line: string) =>
       launchPlan(parseArgv(line.split(' ')), '/w', type)
     expect(() => as('DotplotView', 'a.fa b.fa c.fa')).toThrow(
-      'a dotplot compares two genomes, and this command line names 3',
+      'a dotplot compares two genomes, and this command line names 3; give one genome per row',
     )
     expect(() => as('LinearSyntenyView', 'a.fa')).toThrow(
       'a synteny view compares two genomes or more, and this command line names 1',

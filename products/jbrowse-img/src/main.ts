@@ -91,14 +91,14 @@ async function main() {
     )
     const showTracks = parsed.filter(([key]) => key === 'track')
 
+    for (const entry of typed) {
+      checkFlagValue(entry, exportBooleanFlags)
+    }
     const unknown = Object.keys(rest).filter(key => !knownOptions.has(key))
     if (unknown.length) {
       throw new Error(
         `unknown option ${unknown.map(key => `--${key}`).join(', ')}; "${scriptName} --help" lists them`,
       )
-    }
-    for (const entry of typed) {
-      checkFlagValue(entry, exportBooleanFlags)
     }
 
     checkOneStdinReader(

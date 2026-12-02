@@ -3,7 +3,7 @@ import {
   isBrowserConsoleNoise,
   waitForFrame,
 } from '@jbrowse/capture'
-import puppeteer, { TimeoutError } from 'puppeteer'
+import puppeteer from 'puppeteer'
 
 import { BASE_CHROME_ARGS } from './chromeArgs.ts'
 import { serveExamplesSite } from './examplesSiteServer.ts'
@@ -57,7 +57,8 @@ const DISPLAY_ERROR = 'not ready for capture: display(s) showing an error:'
  * Wait until every demo on the page has filled and drawn. Mounting is not
  * drawing: a page whose engines publish `[data-app-phase]` within
  * `MOUNT_TIMEOUT_MS` is held to the contract @jbrowse/capture waits on, and
- * one publishing none, such as a JBrowse inside a shadow root, gets `settleMs`
+ * one publishing none, such as a JBrowse inside a shadow root or a page whose
+ * renderer died, gets `settleMs`
  * more. Returns what the readiness report still lists as unsettled.
  */
 export async function waitForDemosDrawn(page: Page, settleMs: number) {
@@ -65,12 +66,7 @@ export async function waitForDemosDrawn(page: Page, settleMs: number) {
     .waitForSelector('[data-app-phase]', { timeout: MOUNT_TIMEOUT_MS })
     .then(
       () => true,
-      (error: unknown) => {
-        if (error instanceof TimeoutError) {
-          return false
-        }
-        throw error
-      },
+      () => false,
     )
   if (hasMarker) {
     const { unsettled } = await waitForFrame(page, {

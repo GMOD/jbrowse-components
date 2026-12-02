@@ -57,3 +57,12 @@ test('list refuses a flag rather than fetching a genome named after it', () => {
   assert.equal(status, 1)
   assert.match(stderr, /takes no flags, so --genome applies to nothing/)
 })
+
+test('a value that starts with a dash gets the = hint, not an unknown-option error', () => {
+  const { status, stderr } = run('--loc', '-1')
+  assert.equal(status, 1)
+  assert.match(
+    stderr,
+    /--loc needs a value; write one that starts with a dash as --loc=<value>/,
+  )
+})
