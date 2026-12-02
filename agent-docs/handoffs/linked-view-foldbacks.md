@@ -3,8 +3,8 @@ name: linked-view-foldbacks
 description:
   "SVs drawn from a BAM. Landed: evidence-first linked rows, split-read tints,
   per-read arc order, the split floor, aggregate arcs and their joins between
-  chromosomes, 53 figures, table feet; no per-read feet. Open: goldens, five
-  held figures, alias gaps, ggjbrowse ticks."
+  chromosomes, 60 figures, table feet; no per-read feet. Open: webgpu goldens,
+  the trio and paper figures, alias gaps, ggjbrowse ticks."
 ---
 
 # SVs in the alignments track
@@ -92,17 +92,33 @@ the reshot `cancer_sv/k562_fusion_inspector_reads` hold it.
 
 ## Next
 
-- **Five per-read-arc figures held** (`round10-perread-feet/figures/`): each
-  lost its feet but also carries another unpublished change.
-  `cancer_sv/k562_fusion_inspector_reads` and `k562_bcr_abl_split` gain an
-  "Exon < 1 px, widened" key row (`1e5b12f996`), whose grey swatch matches
-  "Deletion"'s; `sv_channels_long_reads` loses a red hard-clip marker;
-  `alignments/select_arc_display` a shorter soft-clip mark;
-  `cancer_sv/derivative_inserts` a darker mismatch tick. None of the last three
-  is traced to a commit. `multi-sv-trio`, held below, lost its feet too.
-- **Held figures, each with its reason** (`round7-widest/figures/`): six
+- **Seven figures published from `e18364cd13`** (`round14-figures/`, stacked
+  pairs in `cmp-final-vs-published/stacked/`), every change traced:
+  `sv_channels_long_reads` and `alignments/select_arc_display` lose their
+  feet and the clip and insertion triangles under four events (`71e2a38041`,
+  shot either side of it); the K562 pair takes the widened-exon key block
+  (`73358747cf`) and per-read arcs resolved over canonical regions
+  (`33caf7eaa4`, the one commit in the window that touches them, since hg38
+  spells `22` and the views `chr22`); `sv_cgiab/junction_synteny`,
+  `cancer_sv/derivative_synteny` and `derivative_inserts` draw ADR-297's
+  joins, and the two derivative frames grew 40 and 120 px for what the strip
+  pushed below the fold. `derivative_inserts`' "darker mismatch tick" was row
+  order at the fold, which differs between two shoots of one build.
+- **Held**: `paper/sv_junction_scaffold` and its compose `paper/sv_translocation`,
+  because the Aggregate arcs strip moves every band under `bandLabel`'s fixed
+  `dy` (56, 143, 212), so "split reads" covers the Per-read arcs and Pileup
+  chips; which band "aggregate read links" names now that there are two is
+  Colin's call, and the paper caption speaks of the per-read curves.
+  `multi-sv-trio` (frame raised to 1172 so the father shows): its feet
+  (`2458675387`) and lost aggregate arcs (`7c37f9b349`, junctions off) are
+  traced; the variant track's Records and Genotypes chip rows and taller
+  matrix, the alignments band chips and the lost left-edge `HGSV_2769` label
+  are not. Sweep worktrees `r14-trio-*` (11-08 to 11-29) are ready to shoot.
+- **Main moved past the shot**: `4413139ece` and `933e03c4e5` change what the
+  junctions band draws and the junction key's colors, unshot in any figure.
+- **Held figures, each with its reason** (`round7-widest/figures/`): those
   that carry an earlier unpublished change
-  (`multi-sv-trio`, `alignments_soft_clipped`, `alignments/strand_split_depth`,
+  (`alignments_soft_clipped`, `alignments/strand_split_depth`,
   `display_settings_url_snapshot`, `pangenome_cactus/reads`,
   `protein/ccr5_delta32` and its combo); 49 alignments figures stale from
   before today, which today's changes did not move.
@@ -122,8 +138,10 @@ the reshot `cancer_sv/k562_fusion_inspector_reads` hold it.
   on a false-tick rate over ordinary windows (the tables list such joins with
   `shown` false, `class` translocation), and mate pairs on
   `ideas/waiting-on-a-call/one-mark-per-interchromosomal-cluster.md`.
-  Figures with the band on over two references (cancer_sv chain and K562
-  figures, `paper/sv_translocation`) are not reshot. Before and after: https://claude.ai/artifact/M8Qz8XPukDZVYrtWAKACco
+  The published figures with the band on over two references are
+  `sv_cgiab/junction_synteny`, the two derivative figures and the paper pair
+  (`round14-figures/search/find-multiref.ts` lists them from every spec);
+  the K562 pair turns the band off. Before and after: https://claude.ai/artifact/M8Qz8XPukDZVYrtWAKACco
 - **Alias spellings left after `33caf7eaa4`** (chain mode, sort, per-read
   arcs, connectors and the bedGraph export now compare canonically):
   `connectorKeyInWindows` places connector ends by the view's spelling; the
@@ -170,12 +188,14 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
 
 ## Worth fixing
 
-- **Three goldens are stale on every backend**:
+- **The webgpu copies of three goldens are stale**:
   `alignments-long-reads-sv-linked`, `inversion-pbsim-linked` and
-  `inversion-simple-bam-linked`. The canvas2d and webgl copies retaken
-  2026-12-01 still draw per-read feet; the webgpu copies also predate the arc
-  strip and band chips, and shoot in a headed Firefox Nightly on the laptop's
-  display, which needs Colin's OK.
+  `inversion-simple-bam-linked` predate the arc strip and band chips, and
+  shoot in a headed Firefox Nightly on the laptop's display, which needs
+  Colin's OK. The canvas2d and webgl copies were retaken at `e09f29734f`
+  (`snapshots.lock`): the inversion pair lost only its per-read feet, under
+  the 1% gate, so it took `--force-snapshots`; the long-reads one drew no
+  per-read arcs and did not move.
 - **An interchromosomal join whose partner's window is not loaded has no
   mark in the default track**; split reads draw since ADR-297 once both
   windows are loaded.
@@ -246,6 +266,10 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
   independent review, and `round12-adr297-fixes/` the fixes: sabotage and ada
   logs (`gates/`), specs, shots and crops of the der(3) chain under strand and pairing
   facets and of two whole chromosomes zoomed to one breakend.
+  `round14-figures/` is the reshoot after ADR-297 and the alias fixes: the
+  shoots at main (`final/`) and at each traced commit (`base-*/`), the stacked
+  pairs and crops, the publish log and the goldens (`goldens/`, before, after
+  and their diffs).
 - **The pick pages**, private to Colin, with his saved picks:
   row order https://claude.ai/artifact/9DHrJMrz9D9VtvsCWgx14i, follow-ups
   https://claude.ai/artifact/PixCrmYt7jQMtYnJHEqoXu, arc style, feet and the
