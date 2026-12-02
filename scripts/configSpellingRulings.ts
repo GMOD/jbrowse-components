@@ -163,12 +163,12 @@ export const RULINGS: Record<string, Ruling> = {
   rows: {
     shapes: [
       'axis color colors kept labels sort tree',
-      'annotations axis color colors field filter groups kept labels sort step subtitle tree',
-      'annotations axis color colors field filter kept labels sort step subtitle tree',
-      'annotations axis color colors field filter kept labels sort subtitle tree',
+      'annotations axis color colors field filter groups hidden kept labels sort step subtitle tree',
+      'annotations axis color colors field filter hidden kept labels sort step subtitle tree',
+      'annotations axis color colors field filter hidden kept labels sort subtitle tree',
       'colors field kept labels sort',
     ],
-    why: "`step` where rows scroll and `groups` on the mark family (ADR-257); `field`, `filter`, `annotations` and `subtitle` are `Rows`', whose rows are a field's values carrying attributes, so not MAF's RowArrangement (ADR-257, ADR-260, ADR-279); multi-way's rows are its lanes: a `field` picking genome or copy lanes (ADR-278), a `kept` that selects and can add a lane where a row display's narrows, and no tree, axis or row color (laneRowsConfigSchema.ts)",
+    why: "`step` where rows scroll and `groups` on the mark family (ADR-257); `field`, `filter`, `annotations` and `subtitle` are `Rows`', whose rows are a field's values carrying attributes, so not MAF's RowArrangement (ADR-257, ADR-260, ADR-279); `hidden` is `Rows`' too, the hide-list by row name the arrangement drawer's row checkbox writes, keyed like `kept`, and MAF's drawer draws no checkbox (ADR-298); multi-way's rows are its lanes: a `field` picking genome or copy lanes (ADR-278), a `kept` that selects and can add a lane where a row display's narrows, no `hidden`, since a menu-hidden lane stays the session's `hiddenLaneNames` (ADR-219), and no tree, axis or row color (laneRowsConfigSchema.ts)",
   },
   'rows.axis': {
     shapes: [
