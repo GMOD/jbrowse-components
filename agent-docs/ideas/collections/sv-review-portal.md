@@ -56,7 +56,7 @@ session spec, URL parameter, `jb` call or `jb2export` mode reaches it.
 The piece is a `LinearSyntenyView` launch named by a track, a record name and a
 locus to find the record at; the SV inspector's row menu, the portal and an
 agent all take it from there.
-[route-as-a-launch-input](route-as-a-launch-input.md) stays the answer for a
+[route-as-a-launch-input](../ready/route-as-a-launch-input.md) stays the answer for a
 structure with no sequence behind it. HG008-T (HiFi) is the sawfish driver. A
 contig through segmental duplication draws like a unique one unless the row
 colors by MAPQ.

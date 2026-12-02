@@ -63,7 +63,7 @@ also ignores `SVCLAIM`, so a depth-only deletion draws like a junction-backed
 one, and the breakend walk ignores `EVENTTYPE`.
 
 A route with a sequence behind it takes
-[sv-review-portal](sv-review-portal.md)'s read-vs-ref launch instead. Nothing
+[sv-review-portal](../collections/sv-review-portal.md)'s read-vs-ref launch instead. Nothing
 here computes a route from reads: projecting reads onto the allele was reverted
 (`e7b4f2b29b`).
 

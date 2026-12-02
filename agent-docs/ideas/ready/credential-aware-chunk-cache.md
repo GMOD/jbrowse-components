@@ -6,8 +6,9 @@ description: The chunk cache keys on URL alone, so two tracks on one URL behind 
 # The chunk cache does not know whose credentials fetched a chunk
 
 `InternetAccountModel.openLocation` gives each handle its own fetcher, but the
-cache keys on the URL alone and `fetchRun` binds whichever handle planned the
-run. Two tracks on one URL with different accounts cross tokens, and nothing
+cache keys on the URL alone and each gap a turn fetches goes through the
+handle that planned it (`Gap.doFetch` in `@gmod/range-cache-filehandle`'s
+`extentCache.ts`). Two tracks on one URL with different accounts cross tokens, and nothing
 calls `clearCacheFor`, so a credential change goes unnoticed until the idle
 sweep. (Reader reference counting is correct.)
 

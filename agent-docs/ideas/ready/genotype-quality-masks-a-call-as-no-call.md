@@ -18,4 +18,4 @@ takes.
   `computeVariantCells.ts`; a slider in `filterMenuItems` with presets 20 and 30.
 
 Deferred: whether a masked het counts toward the MAF filter; VAF coloring from AD.
-Reviewing a `deNovoCandidate` site (ADR-279) waits on this.
+Reviewing a site bcftools' `INFO/MERR` flags (ADR-279) waits on this.
