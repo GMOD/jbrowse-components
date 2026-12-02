@@ -20,6 +20,12 @@ function tick() {
   })
 }
 
+function press(el: Element, at: { clientX: number; clientY: number }) {
+  fireEvent.mouseDown(el, at)
+  fireEvent.mouseUp(el, at)
+  fireEvent.click(el, at)
+}
+
 const instruction = () => screen.getByTestId('tour-instruction').textContent
 
 const theme = createJBrowseTheme()
@@ -97,17 +103,17 @@ test('a tour rings each target and moves on as the reader takes the step', () =>
   expect(screen.getByTestId('tour-ring').style.top).toBe('6px')
 
   // a click elsewhere is not the step
-  fireEvent.click(screen.getByTestId('label'), { clientX: 50, clientY: 130 })
+  press(screen.getByTestId('label'), { clientX: 50, clientY: 130 })
   expect(instruction()).toBe('Click “View menu”')
 
-  fireEvent.click(screen.getByTestId('menu'), { clientX: 50, clientY: 20 })
+  press(screen.getByTestId('menu'), { clientX: 50, clientY: 20 })
   expect(instruction()).toBe('Click “Highlights”')
   // the phase line stands until a later step replaces it
   expect(screen.getByTestId('tour-card').textContent).toContain('Open it')
   tick()
   // the card quotes the label, and the ring is on the menu item, not the card
   expect(screen.getByTestId('tour-ring').style.top).toBe('56px')
-  fireEvent.click(screen.getByText('Highlights'), { clientX: 50, clientY: 70 })
+  press(screen.getByText('Highlights'), { clientX: 50, clientY: 70 })
 
   expect(instruction()).toBe('Type “PTEN” into the highlighted field')
   fireEvent.input(screen.getByTestId('label'), { target: { value: 'PT' } })
@@ -128,7 +134,7 @@ test('going straight to the next target takes both steps', () => {
   fireEvent.click(screen.getByTestId('shortcut'))
   tick()
   expect(instruction()).toBe('Click “View menu”')
-  fireEvent.click(screen.getByText('Highlights'), { clientX: 50, clientY: 70 })
+  press(screen.getByText('Highlights'), { clientX: 50, clientY: 70 })
   expect(instruction()).toBe('Type “PTEN” into the highlighted field')
 })
 

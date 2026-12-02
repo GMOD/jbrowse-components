@@ -5,7 +5,13 @@ import { Button, Paper, Typography } from '@mui/material'
 import { observer } from 'mobx-react'
 import { createPortal } from 'react-dom'
 
-import { TOUR_ROOT_ID, instructionFor, spotHolds, stepSpots } from './spots.ts'
+import {
+  TOUR_ROOT_ID,
+  instructionFor,
+  isLong,
+  spotHolds,
+  stepSpots,
+} from './spots.ts'
 import { sayAt } from './tour.ts'
 
 import type { Spot } from './spots.ts'
@@ -48,6 +54,12 @@ const useStyles = makeStyles()(theme => ({
     maxWidth: 'calc(100vw - 32px)',
     padding: theme.spacing(1.5, 2),
     pointerEvents: 'auto',
+  },
+  value: {
+    margin: theme.spacing(0.5, 0, 0),
+    maxHeight: 96,
+    overflow: 'auto',
+    fontSize: 11,
   },
   buttons: {
     display: 'flex',
@@ -128,20 +140,41 @@ const TourPlayer = observer(function TourPlayer({
       )
     }, POLL_MS)
 
-    const hits = (
-      candidate: TourStep | undefined,
-      wanted: TourStep['type'],
-      event: MouseEvent,
-    ) => candidate?.type === wanted && spotHolds(stepSpots(candidate)[0], event)
-    // A reader who goes straight to the next step's target has taken this one
-    // another way: a submenu that opened on hover, a shortcut.
-    const onPoint = (wanted: TourStep['type']) => (event: MouseEvent) => {
-      if (step && !inTour(event.target)) {
-        if (hits(step, wanted, event)) {
-          advance()
-        } else if (wanted !== 'hover' && hits(next, wanted, event)) {
-          advance(2)
-        }
+    const holds = (candidate: TourStep | undefined, event: MouseEvent) =>
+      !!candidate &&
+      candidate.type !== 'press' &&
+      spotHolds(stepSpots(candidate)[0], event)
+    // Judged at the press, not the click: a select opens under the pointer
+    // before the button comes up, and the label then names a menu item.
+    // A press on the next step's target counts for both, since the reader took
+    // this one another way: a submenu that opened on hover, a shortcut.
+    let pressed: { type: TourStep['type']; by: number } | undefined
+    let pressedOnStrip = false
+    const onDown = (event: MouseEvent) => {
+      const strip = step?.type === 'drag' ? stepSpots(step)[0] : undefined
+      pressedOnStrip = !!strip && Math.abs(event.clientY - strip.y) < 24
+      pressed =
+        !step || inTour(event.target)
+          ? undefined
+          : holds(step, event)
+            ? { type: step.type, by: 1 }
+            : next && holds(next, event)
+              ? { type: next.type, by: 2 }
+              : undefined
+    }
+    const onUp = () => {
+      if (pressedOnStrip) {
+        advance()
+      }
+    }
+    const onButton = (wanted: TourStep['type']) => () => {
+      if (pressed?.type === wanted) {
+        advance(pressed.by)
+      }
+    }
+    const onMove = (event: MouseEvent) => {
+      if (step?.type === 'hover' && holds(step, event)) {
+        advance()
       }
     }
     const onKey = (event: KeyboardEvent) => {
@@ -157,20 +190,11 @@ const TourPlayer = observer(function TourPlayer({
         advance()
       }
     }
-    const onDown = (event: MouseEvent) => {
-      const strip = step?.type === 'drag' ? stepSpots(step)[0] : undefined
-      pressedOnStrip = !!strip && Math.abs(event.clientY - strip.y) < 24
-    }
-    const onUp = () => {
-      if (pressedOnStrip) {
-        advance()
-      }
-    }
 
     const disposers = [
-      listen('click', onPoint('click')),
-      listen('contextmenu', onPoint('rightclick')),
-      listen('mousemove', onPoint('hover')),
+      listen('click', onButton('click')),
+      listen('contextmenu', onButton('rightclick')),
+      listen('mousemove', onMove),
       listen('mousedown', onDown),
       listen('mouseup', onUp),
       listen('keydown', onKey),
@@ -233,7 +257,21 @@ const TourPlayer = observer(function TourPlayer({
             {instructionFor(step)}
           </Typography>
         ) : null}
+        {step?.type === 'type' && isLong(step.value) ? (
+          <pre className={classes.value}>{step.value}</pre>
+        ) : null}
         <div className={classes.buttons}>
+          {step?.type === 'type' && isLong(step.value) ? (
+            <Button
+              size="small"
+              onClick={() => {
+                // a refused clipboard leaves the text on the card to select
+                navigator.clipboard.writeText(step.value).catch(() => {})
+              }}
+            >
+              Copy
+            </Button>
+          ) : null}
           {step ? (
             <>
               <Button

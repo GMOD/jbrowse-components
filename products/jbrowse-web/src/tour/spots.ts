@@ -137,6 +137,10 @@ const VERB = {
   hover: 'Point at',
 }
 
+// A value the card shows as a block to copy and paste, not to retype.
+export const isLong = (value: string) =>
+  value.length > 40 || value.includes('\n')
+
 export function instructionFor(step: TourStep) {
   if (step.type === 'press') {
     return `Press ${step.key}`
@@ -146,8 +150,11 @@ export function instructionFor(step: TourStep) {
     const label =
       step.text ?? (step.selector ? controlLabel(step.selector) : undefined)
     const named = label ? `“${label}”` : 'the highlighted spot'
+    const field = label ? named : 'the highlighted field'
     return step.type === 'type'
-      ? `Type “${step.value}” into ${label ? named : 'the highlighted field'}`
+      ? isLong(step.value)
+        ? `Paste this into ${field}`
+        : `Type “${step.value}” into ${field}`
       : `${VERB[step.type]} ${named}`
   }
 }

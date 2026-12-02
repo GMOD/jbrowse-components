@@ -22,6 +22,12 @@ import { withHarness } from './dev-harness.ts'
 import type { TourStep } from '../../products/jbrowse-web/src/tour/tour.ts'
 import type { KeyInput, Page } from 'puppeteer'
 
+declare global {
+  interface Window {
+    jb?: { waitReady: (timeoutMs: number) => Promise<unknown> }
+  }
+}
+
 const { values } = parseArgs({
   options: {
     filter: { type: 'string' },
@@ -74,7 +80,10 @@ async function act(page: Page, step: TourStep) {
       await page.mouse.move(at.x, at.y)
     } else if (step.type === 'type') {
       await page.mouse.click(at.x, at.y, { count: 3 })
-      await page.keyboard.type(step.value)
+      // a tab or a newline typed as a key leaves the field or submits it
+      await (/[\t\n]/.test(step.value)
+        ? page.keyboard.sendCharacter(step.value)
+        : page.keyboard.type(step.value))
     } else {
       await page.mouse.click(at.x, at.y, {
         button: step.type === 'rightclick' ? 'right' : 'left',
@@ -116,6 +125,8 @@ async function rehearse(name: string, json: string) {
         })`
         try {
           await atStep(page, String(i))
+          // a patient reader: the video waits for the app before each step too
+          await page.evaluate(() => window.jb?.waitReady(120_000))
           if (step.type !== 'press') {
             await page.waitForSelector(RING, { timeout: STEP_TIMEOUT })
           }
