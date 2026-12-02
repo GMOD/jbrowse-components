@@ -19,7 +19,10 @@ export {
   markColorsOf,
   withMarkColor,
 } from './LinearMarkDisplay/markColor.ts'
-export { paintScalesOver } from './LinearMarkDisplay/legend.ts'
+export {
+  constantKeyScales,
+  paintScalesOver,
+} from './LinearMarkDisplay/legend.ts'
 export {
   layerRequestsOf,
   markChannelsOf,

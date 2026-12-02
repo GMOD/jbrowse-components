@@ -729,6 +729,16 @@ describe('a marks list in a config file', () => {
     ])
   })
 
+  it("warns on a mark's name with no constant to key", () => {
+    expect(
+      found([{ mark: 'rect', encoding: { color: { name: 'Peaks' } } }], {
+        encoding: { color: { field: 'type' } },
+      }),
+    ).toEqual([
+      `warning name-without-constant ${DISPLAY}.marks[0].encoding.color.name`,
+    ])
+  })
+
   it('warns on a filter entry writing equal beside oneOf', () => {
     expect(
       found([{ mark: 'rect' }], {

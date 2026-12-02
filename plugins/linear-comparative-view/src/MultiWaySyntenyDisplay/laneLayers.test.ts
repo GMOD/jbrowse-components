@@ -703,3 +703,22 @@ test('a lane layer height must be positive', () => {
   setConf(display, 'laneLayers', [{ height: 12 }])
   expect(display.laneLayerHeights).toEqual([12])
 })
+
+test("a lane mark's named constant color draws its key entry", () => {
+  const display = createDisplay()
+  setConf(display, 'laneLayers', [
+    {
+      marks: [
+        {
+          mark: 'bar',
+          encoding: { y: 'score', color: { value: 'teal', name: 'Coverage' } },
+        },
+      ],
+    },
+  ])
+  expect(display.colorScales.at(-1)).toEqual({
+    kind: 'categorical',
+    id: 'mark-constants',
+    entries: [{ value: 'Coverage', label: 'Coverage', color: 'teal' }],
+  })
+})

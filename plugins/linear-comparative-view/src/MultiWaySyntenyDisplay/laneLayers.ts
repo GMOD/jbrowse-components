@@ -117,6 +117,13 @@ export function laneLayerSourcesOf({
   })
 }
 
+/** Every lane layer's marks, in layer order. */
+export function laneLayerMarks(
+  layers: readonly { marks: readonly MarkConfig[] }[],
+) {
+  return layers.flatMap(layer => layer.marks)
+}
+
 export interface LaneLayerReadsInputs {
   layers: readonly { marks: readonly MarkConfig[] }[]
   sources: readonly Map<string, LaneLayerSource>[]

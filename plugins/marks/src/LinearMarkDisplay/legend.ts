@@ -69,6 +69,7 @@ export function constantColorOf(
 /**
  * The key entries of the marks painting a constant color under a `name`, one
  * per name in the first such mark's color, as one key after the scaled ones.
+ * A mark's own `name` keys the constant it inherits from `inherited` too.
  */
 export function constantKeyScales(
   marks: readonly MarkConfig[],
@@ -77,7 +78,8 @@ export function constantKeyScales(
 ): ColorScale[] {
   const entries = new Map<string, CategoricalEntry>()
   marks.forEach((mark, i) => {
-    const { name } = paintedColorNode(mark, inherited)
+    const name =
+      mark.encoding.color.name ?? paintedColorNode(mark, inherited).name
     const color = name ? constantColorOf(mark, inherited) : undefined
     if (name && color !== undefined && showsMark(i) && !entries.has(name)) {
       entries.set(name, { value: name, label: name, color })

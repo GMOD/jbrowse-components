@@ -64,6 +64,7 @@ import { isAlive, isStateTreeNode, types } from '@jbrowse/mobx-state-tree'
 import { FEATURE_NAME_FIELD, getFeatureName } from '@jbrowse/plugin-features'
 import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
 import {
+  constantKeyScales,
   markChannelsOf,
   markColorsOf,
   paintScalesOver,
@@ -149,6 +150,7 @@ import {
   coloredLaneLayer,
   laneLayerCellsOf,
   laneLayerDomains,
+  laneLayerMarks,
   laneLayerPlacementsOf,
   laneLayerReadsOf,
   laneLayerSourcesOf,
@@ -2633,10 +2635,16 @@ export function stateModelFactory(
             },
           ),
         ]
-        return drawnRibbonScales(
-          [...scales, ...this.laneSequenceScales],
-          self.ribbonGeometry.colors,
-        ).filter(scale => !colorScaleIsEmpty(scale))
+        return [
+          ...drawnRibbonScales(
+            [...scales, ...this.laneSequenceScales],
+            self.ribbonGeometry.colors,
+          ).filter(scale => !colorScaleIsEmpty(scale)),
+          ...constantKeyScales(
+            laneLayerMarks(self.configuration.laneLayers),
+            () => true,
+          ),
+        ]
       },
       /**
        * #getter

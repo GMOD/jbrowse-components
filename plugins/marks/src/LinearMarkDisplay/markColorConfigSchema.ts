@@ -156,8 +156,10 @@ export const markColorSchema = ConfigurationSchema(
      * The key entry a constant `value` draws, its text, as `scale.names`
      * gives a scaled value its text. Marks whose constants share a name share
      * one entry, in the first one's color, listed after the scaled keys. A
-     * constant with no name draws no key, and a name beside a `field` is
-     * unread, since the scale's key names its values.
+     * mark writing `name` alone keys the constant it inherits from the
+     * display. A constant with no name draws no key; a name beside a `field`,
+     * a jexl `value` or an inherited field is unread, since no one entry
+     * stands for it.
      */
     name: {
       type: 'maybeString',

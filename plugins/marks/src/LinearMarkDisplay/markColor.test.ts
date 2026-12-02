@@ -452,6 +452,23 @@ test('a named constant draws one key entry, marks sharing the name sharing it in
   expect(display.configProblems).toEqual([])
 })
 
+test("a mark's name keys the constant it inherits from the display", () => {
+  const { display } = createLoadedDisplay({
+    config: {
+      encoding: { color: { value: 'red' } },
+      marks: [{ mark: 'rect', encoding: { color: { name: 'Peaks' } } }],
+    },
+    regions: [{ ...REGION, features: SCORES }],
+  })
+  expect(display.colorScales).toEqual([
+    {
+      kind: 'categorical',
+      id: 'mark-constants',
+      entries: [{ value: 'Peaks', label: 'Peaks', color: 'red' }],
+    },
+  ])
+})
+
 test('a constant with no name keys nothing, as before', () => {
   expect(
     loaded([{ mark: 'rect', encoding: { color: { value: 'teal' } } }])

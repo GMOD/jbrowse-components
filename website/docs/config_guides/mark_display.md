@@ -999,6 +999,7 @@ each reported under its id:
 | `invalid-color` | warning | A `scale.invalid` spelling a `scale.range` color or the not-a-number grey, so the key cannot tell no value from a value. |
 | `legend-beside-value` | warning | A color's `legend` member beside a constant `value` and no `field`, which draws no key; `name` is the constant's key entry. |
 | `name-beside-field` | warning | A color's `name` beside a `field`, whose scale's key names its values. |
+| `name-without-constant` | warning | A mark's color `name` where the mark paints no constant: a jexl `value`, or nothing of its own under a display color mapping a field. |
 | `value-beside-field` | warning | A text channel writing both a constant `value` and a `field`, which the value leaves unread. |
 | `equal-and-oneof` | warning | A `filter` entry writing both `equal` and `oneOf`, which must both pass, so the pair is redundant or admits nothing. |
 | `window-frame` | warning | A `window`'s `frame` other than two whole row offsets or `null`, the first not past the second, so the step reads its default. |

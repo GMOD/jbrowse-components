@@ -108,6 +108,8 @@ export const MARK_RULES = {
   'legend-beside-value': 'warning',
   /** A color's `name` beside a `field`, whose scale's key names its values. */
   'name-beside-field': 'warning',
+  /** A mark's color `name` where the mark paints no constant: a jexl `value`, or nothing of its own under a display color mapping a field. */
+  'name-without-constant': 'warning',
   /** A text channel writing both a constant `value` and a `field`, which the value leaves unread. */
   'value-beside-field': 'warning',
   /** A `filter` entry writing both `equal` and `oneOf`, which must both pass, so the pair is redundant or admits nothing. */
@@ -261,6 +263,18 @@ export type MarkSnapshot = {
 
 function found(rule: MarkRuleId, slot: string, message: string): OwnProblem {
   return { rule, level: MARK_RULES[rule], slot, message }
+}
+
+// Whether a color paints one plain constant: its own value, else with nothing
+// of its own the display's `inherited`, else the default blue
+function paintsConstant(color: ColorSlots, inherited?: ColorSlots): boolean {
+  return color.value !== undefined
+    ? !isJexl(color.value)
+    : color.field || color.scale?.type
+      ? false
+      : inherited
+        ? paintsConstant(inherited)
+        : true
 }
 
 function isPredicate(entry: unknown): entry is FieldPredicate {
@@ -1032,6 +1046,23 @@ export function markProblems({
           }))
         : [],
     ),
+    ...marks.flatMap((mark, i) => {
+      const own = mark?.encoding?.color
+      return own?.name !== undefined &&
+        !own.field &&
+        !paintsConstant(own, color)
+        ? [
+            {
+              mark: i,
+              ...found(
+                'name-without-constant',
+                'encoding.color.name',
+                "name is the key entry of a constant color, and this mark paints through a jexl callback or the display color's field, which one key entry cannot stand for",
+              ),
+            },
+          ]
+        : []
+    }),
   ]
   for (const [i, mark] of marks.entries()) {
     for (const [j, other] of marks.entries()) {

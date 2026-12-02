@@ -906,6 +906,35 @@ test('a legend beside a constant color is unread, as a name beside a field is', 
   ])
 })
 
+test("a mark's name with no constant to key is named, under a callback or a display's field", () => {
+  const problemsUnder = (
+    display: Record<string, unknown> | undefined,
+    color: Record<string, unknown>,
+  ) => {
+    const conf = schema.create({
+      displayId: 'd',
+      ...(display ? { encoding: { color: display } } : {}),
+      marks: [{ mark: 'rect', encoding: { color } }],
+    })
+    const problems = markProblems(markPlotSettingsOf(conf))
+    for (const { rule } of problems) {
+      reached.add(rule)
+    }
+    return problems.map(p => `${p.rule} mark ${p.mark} ${p.slot}`)
+  }
+  expect(problemsUnder({ value: 'red' }, { name: 'Peaks' })).toEqual([])
+  expect(problemsUnder(undefined, { name: 'Peaks' })).toEqual([])
+  expect(problemsUnder({ field: 'type' }, { name: 'Peaks' })).toEqual([
+    'name-without-constant mark 0 encoding.color.name',
+  ])
+  expect(
+    problemsUnder(undefined, {
+      value: "jexl:get(feature,'score') > 5 ? 'red' : 'blue'",
+      name: 'Peaks',
+    }),
+  ).toEqual(['name-without-constant mark 0 encoding.color.name'])
+})
+
 test('a scheme on an ordinal color samples a listed domain, and warns with none', () => {
   const colored = (scale: Record<string, unknown>) => [
     {
