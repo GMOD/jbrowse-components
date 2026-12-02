@@ -4,7 +4,11 @@ import {
   isCallbackValue,
   readConfObject,
 } from '@jbrowse/core/configuration'
-import { paletteFromSpec, rowPaletteColorAt } from '@jbrowse/core/ui/colors'
+import {
+  categoricalSchemeColors,
+  paletteFromSpec,
+  rowPaletteColorAt,
+} from '@jbrowse/core/ui/colors'
 import { categoricalField, keyNames } from '@jbrowse/core/util/categoricalField'
 import {
   darkAtLowEnd,
@@ -13,10 +17,12 @@ import {
 } from '@jbrowse/core/util/colorRamp'
 import {
   CATEGORICAL_FIELD_PRESETS,
+  CATEGORICAL_SCHEMES,
   FEATURE_FIELD_PRESETS,
   IDENTITY_SCALE,
   RAMP_SCALES,
   fieldScaleOf,
+  isCategoricalScheme,
   paintedScale,
   withPreset,
 } from '@jbrowse/core/util/colorScale'
@@ -34,6 +40,7 @@ import type {
 } from '@jbrowse/core/configuration'
 import type { HeldSlots } from '@jbrowse/core/ui/colors'
 import type {
+  CategoricalSchemeName,
   ColorScaleName,
   ColorSlots,
   FieldPresets,
@@ -86,7 +93,7 @@ export interface ColorScaleSetting {
   domain: readonly string[]
   range: readonly string[]
   names?: readonly string[]
-  scheme?: ColorSchemeName | undefined
+  scheme?: ColorSchemeName | CategoricalSchemeName | undefined
   reverse?: boolean
   domainMin?: number | undefined
   domainMax?: number | undefined
@@ -513,9 +520,12 @@ export const colorReverseSlot = {
 export const colorRampSlots = {
   scheme: {
     type: 'maybeStringEnum',
-    model: types.enumeration('ColorScheme', [...COLOR_SCHEMES]),
+    model: types.enumeration('ColorScheme', [
+      ...COLOR_SCHEMES,
+      ...CATEGORICAL_SCHEMES,
+    ]),
     description:
-      "a named ramp: a ramp scale colors along it; a threshold scale that writes cuts gives each interval one color from end to end; an ordinal scale that lists a domain gives each value one color; range's colors, where it lists any, win over it",
+      "a named ramp or categorical scheme: a ramp scale colors along a ramp; a threshold scale that writes cuts gives each interval one color from a ramp, end to end; an ordinal scale that lists a domain gives each value one color sampled from a ramp, and a categorical scheme (tableau10, tableau20, category10, set1, set2, dark2, okabeito, tolbright, tolmuted) deals its colors in order, with or without a domain, re-lit past its end; a ramp scale or threshold under a categorical scheme paints its default ramp; range's colors, where it lists any, win over it",
   },
   ...colorReverseSlot,
   domainMid: {
@@ -530,7 +540,7 @@ export const colorDiscreteSchemeSlots = {
   scheme: {
     ...colorRampSlots.scheme,
     description:
-      "a named ramp sampled end to end: an ordinal scale that lists a domain takes one color per value, and a threshold that writes cuts one per interval; range's colors, where it lists any, win over it",
+      "a named ramp sampled end to end: an ordinal scale that lists a domain takes one color per value, and a threshold that writes cuts one per interval; or a categorical scheme (tableau10, tableau20, category10, set1, set2, dark2, okabeito, tolbright, tolmuted), whose colors an ordinal scale deals in order, with or without a domain, and under which a threshold paints its default ramp; range's colors, where it lists any, win over it",
   },
   ...colorReverseSlot,
 } as const
@@ -662,16 +672,22 @@ function listed(values: readonly string[]) {
  * The colors of a scale with a `domain`, one per ordinal value or threshold
  * interval: each listed `range` color, and where the list runs out, its
  * `scheme` (the written one or its field preset's) sampled from end to end
- * into `count` colors. Without a scheme the listed colors stand alone and the
- * display's own defaults fill the rest.
+ * into `count` colors. An ordinal scale (`deals`) under a categorical scheme
+ * takes its colors in order, re-lit past the end, with or without a domain;
+ * a threshold under one samples nothing. Without a scheme the listed colors
+ * stand alone and the display's own defaults fill the rest.
  */
 function schemeRange(
   scale: Pick<ColorScaleSetting, 'domain' | 'range' | 'scheme' | 'reverse'>,
   count: number,
+  deals: boolean,
 ) {
   const { domain, range, scheme, reverse } = scale
-  const sampled =
-    domain.length > 0 && scheme !== undefined
+  const sampled = isCategoricalScheme(scheme)
+    ? deals
+      ? categoricalSchemeColors(scheme, count)
+      : []
+    : domain.length > 0 && scheme !== undefined
       ? stopsFromRampLut(rampLutOf({ scheme, reverse }), count).map(
           stop => stop.color,
         )
@@ -697,7 +713,9 @@ export function ordinalRange({
 }: Partial<
   Pick<ColorScaleSetting, 'domain' | 'range' | 'scheme' | 'reverse'>
 >): readonly string[] {
-  return schemeRange({ domain, range, scheme, reverse }, domain.length) ?? []
+  return (
+    schemeRange({ domain, range, scheme, reverse }, domain.length, true) ?? []
+  )
 }
 
 /** A color that maps a field: every form of {@link ColorEncoding} but the constant. */
@@ -728,7 +746,7 @@ export function colorEncodingOf<V extends string | undefined>(
         field,
         scale,
         domain: listed(s.domain),
-        range: schemeRange(s, s.domain.length),
+        range: schemeRange(s, s.domain.length, true),
         names: listed(s.names ?? []),
         unknown: s.unknown,
         invalid: s.invalid,
@@ -738,7 +756,7 @@ export function colorEncodingOf<V extends string | undefined>(
         field,
         scale,
         domain: [...s.domain],
-        range: schemeRange(s, s.domain.length + 1),
+        range: schemeRange(s, s.domain.length + 1, false),
         names: listed(s.names ?? []),
         descending: color.legend.descending,
         invalid: s.invalid,
@@ -753,7 +771,7 @@ export function colorEncodingOf<V extends string | undefined>(
         domainMax: s.domainMax,
         domainMid: s.domainMid,
         range: listed(s.range),
-        scheme: s.scheme,
+        scheme: isCategoricalScheme(s.scheme) ? undefined : s.scheme,
         reverse: s.reverse ?? false,
         domainQuantile: s.domainQuantile,
         invalid: s.invalid,

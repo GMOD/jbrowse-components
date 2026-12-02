@@ -572,6 +572,17 @@ describe('a marks list in a config file', () => {
       found(colored('bar', { field: 'type', scale: { scheme: 'viridis' } })),
     ).toEqual([`warning scheme-domain ${color}.scheme`])
     expect(
+      found(colored('bar', { field: 'type', scale: { scheme: 'tableau10' } })),
+    ).toEqual([])
+    expect(
+      found(
+        colored('bar', {
+          field: 'score',
+          scale: { type: 'linear', scheme: 'category10' },
+        }),
+      ),
+    ).toEqual([`warning categorical-scheme ${color}.scheme`])
+    expect(
       found(
         colored('bar', {
           field: 'type',

@@ -1,9 +1,12 @@
 import * as convert from '../util/color-bits/convert.ts'
 import { NO_CATEGORY_COLOR, relight } from '../util/color/index.ts'
 import { cssColorToNormalizedRgb } from '../util/colorBits.ts'
+import { CATEGORICAL_SCHEMES } from '../util/colorScale.ts'
 import { isCssColor } from '../util/cssColorParse.ts'
 import { valueText } from '../util/groupKeys.ts'
 import { hashCode } from '../util/hashCode.ts'
+
+import type { CategoricalSchemeName } from '../util/colorScale.ts'
 
 const category10 = [
   '#1f77b4',
@@ -743,17 +746,73 @@ export function annotationPaletteColorAt(column: number, position: number) {
   )
 }
 
-/** The palettes a capture run can deal the rows from by name (`paletteFromSpec`). */
+// ColorBrewer Set1 (Cynthia Brewer, colorbrewer2.org) in its published order,
+// as Vega's `set1` and d3-scale-chromatic's schemeSet1 list it; `set1` above
+// leads with the blue
+const set1Published = [
+  '#e41a1c',
+  '#377eb8',
+  '#4daf4a',
+  '#984ea3',
+  '#ff7f00',
+  '#ffff33',
+  '#a65628',
+  '#f781bf',
+  '#999999',
+]
+
+const schemePalettes: Readonly<
+  Record<CategoricalSchemeName, readonly string[]>
+> = {
+  tableau10,
+  tableau20,
+  category10,
+  set1: set1Published,
+  set2,
+  dark2,
+  okabeito: okabeIto,
+  tolbright: tolBright,
+  tolmuted: tolMuted,
+}
+
+/**
+ * The colors an ordinal scale's categorical `scheme` deals, in order: the
+ * scheme's own, then re-lit laps of it as the row palette's are, `count` of
+ * them and never fewer than every lap, so a scale with no domain deals from
+ * the scheme alone.
+ */
+export function categoricalSchemeColors(
+  scheme: CategoricalSchemeName,
+  count: number,
+): readonly string[] {
+  const hexes = schemePalettes[scheme]
+  const length = Math.max(count, hexes.length * PALETTE_LAP_TONES.length)
+  let laps = schemeLaps.get(scheme)
+  if (!laps || laps.length < length) {
+    laps = Array.from({ length }, (_, i) =>
+      lapColorAt(hexes, i, ROW_MAX_LIGHTNESS),
+    )
+    schemeLaps.set(scheme, laps)
+  }
+  return laps.length === length ? laps : laps.slice(0, length)
+}
+
+const schemeLaps = new Map<CategoricalSchemeName, readonly string[]>()
+
+/**
+ * The palettes a capture run can deal the rows from by name
+ * (`paletteFromSpec`): each categorical scheme, and the spellings this hook
+ * took before them.
+ */
 const namedPalettes: Readonly<Record<string, () => readonly string[]>> = {
-  set1: () => set1,
+  ...Object.fromEntries(
+    CATEGORICAL_SCHEMES.map(name => [name, () => schemePalettes[name]]),
+  ),
   categoricalPalette: () => categoricalPalette,
-  tableau10: () => tableau10,
-  // ColorBrewer Set2, which d3-scale-chromatic publishes as schemeSet2
   schemeSet2: () => set2,
   okabeIto: () => okabeIto,
   tolBright: () => tolBright,
   tolMuted: () => tolMuted,
-  tableau20: () => tableau20,
   // every lap `refNamePaletteColorAt` re-lights category10 through
   relit: () =>
     Array.from(

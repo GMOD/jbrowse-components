@@ -5114,7 +5114,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "scheme": {
-          "description": "a named ramp: a ramp scale colors along it; a threshold scale that writes cuts gives each interval one color from end to end; an ordinal scale that lists a domain gives each value one color; range's colors, where it lists any, win over it.",
+          "description": "a named ramp or categorical scheme: a ramp scale colors along a ramp; a threshold scale that writes cuts gives each interval one color from a ramp, end to end; an ordinal scale that lists a domain gives each value one color sampled from a ramp, and a categorical scheme (tableau10, tableau20, category10, set1, set2, dark2, okabeito, tolbright, tolmuted) deals its colors in order, with or without a domain, re-lit past its end; a ramp scale or threshold under a categorical scheme paints its default ramp; range's colors, where it lists any, win over it.",
           "if": {
             "type": "null"
           },
@@ -5131,7 +5131,16 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               "redblue",
               "purpleorange",
               "redgreyblue",
-              "redyellowblue"
+              "redyellowblue",
+              "tableau10",
+              "tableau20",
+              "category10",
+              "set1",
+              "set2",
+              "dark2",
+              "okabeito",
+              "tolbright",
+              "tolmuted"
             ]
           }
         },
@@ -6282,7 +6291,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "scheme": {
-          "description": "a named ramp: a ramp scale colors along it; a threshold scale that writes cuts gives each interval one color from end to end; an ordinal scale that lists a domain gives each value one color; range's colors, where it lists any, win over it.",
+          "description": "a named ramp or categorical scheme: a ramp scale colors along a ramp; a threshold scale that writes cuts gives each interval one color from a ramp, end to end; an ordinal scale that lists a domain gives each value one color sampled from a ramp, and a categorical scheme (tableau10, tableau20, category10, set1, set2, dark2, okabeito, tolbright, tolmuted) deals its colors in order, with or without a domain, re-lit past its end; a ramp scale or threshold under a categorical scheme paints its default ramp; range's colors, where it lists any, win over it.",
           "if": {
             "type": "null"
           },
@@ -6299,7 +6308,16 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               "redblue",
               "purpleorange",
               "redgreyblue",
-              "redyellowblue"
+              "redyellowblue",
+              "tableau10",
+              "tableau20",
+              "category10",
+              "set1",
+              "set2",
+              "dark2",
+              "okabeito",
+              "tolbright",
+              "tolmuted"
             ]
           }
         },
@@ -8052,7 +8070,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "scheme": {
-          "description": "a named ramp sampled end to end: an ordinal scale that lists a domain takes one color per value, and a threshold that writes cuts one per interval; range's colors, where it lists any, win over it.",
+          "description": "a named ramp sampled end to end: an ordinal scale that lists a domain takes one color per value, and a threshold that writes cuts one per interval; or a categorical scheme (tableau10, tableau20, category10, set1, set2, dark2, okabeito, tolbright, tolmuted), whose colors an ordinal scale deals in order, with or without a domain, and under which a threshold paints its default ramp; range's colors, where it lists any, win over it.",
           "if": {
             "type": "null"
           },
@@ -8069,7 +8087,16 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               "redblue",
               "purpleorange",
               "redgreyblue",
-              "redyellowblue"
+              "redyellowblue",
+              "tableau10",
+              "tableau20",
+              "category10",
+              "set1",
+              "set2",
+              "dark2",
+              "okabeito",
+              "tolbright",
+              "tolmuted"
             ]
           }
         },
@@ -9245,7 +9272,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "scheme": {
-          "description": "a named ramp: a ramp scale colors along it; a threshold scale that writes cuts gives each interval one color from end to end; an ordinal scale that lists a domain gives each value one color; range's colors, where it lists any, win over it.",
+          "description": "a named ramp or categorical scheme: a ramp scale colors along a ramp; a threshold scale that writes cuts gives each interval one color from a ramp, end to end; an ordinal scale that lists a domain gives each value one color sampled from a ramp, and a categorical scheme (tableau10, tableau20, category10, set1, set2, dark2, okabeito, tolbright, tolmuted) deals its colors in order, with or without a domain, re-lit past its end; a ramp scale or threshold under a categorical scheme paints its default ramp; range's colors, where it lists any, win over it.",
           "if": {
             "type": "null"
           },
@@ -9262,7 +9289,16 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               "redblue",
               "purpleorange",
               "redgreyblue",
-              "redyellowblue"
+              "redyellowblue",
+              "tableau10",
+              "tableau20",
+              "category10",
+              "set1",
+              "set2",
+              "dark2",
+              "okabeito",
+              "tolbright",
+              "tolmuted"
             ]
           }
         },
@@ -9621,7 +9657,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "scheme": {
-          "description": "a named ramp: a ramp scale colors along it; a threshold scale that writes cuts gives each interval one color from end to end; an ordinal scale that lists a domain gives each value one color; range's colors, where it lists any, win over it.",
+          "description": "a named ramp or categorical scheme: a ramp scale colors along a ramp; a threshold scale that writes cuts gives each interval one color from a ramp, end to end; an ordinal scale that lists a domain gives each value one color sampled from a ramp, and a categorical scheme (tableau10, tableau20, category10, set1, set2, dark2, okabeito, tolbright, tolmuted) deals its colors in order, with or without a domain, re-lit past its end; a ramp scale or threshold under a categorical scheme paints its default ramp; range's colors, where it lists any, win over it.",
           "if": {
             "type": "null"
           },
@@ -9638,7 +9674,16 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               "redblue",
               "purpleorange",
               "redgreyblue",
-              "redyellowblue"
+              "redyellowblue",
+              "tableau10",
+              "tableau20",
+              "category10",
+              "set1",
+              "set2",
+              "dark2",
+              "okabeito",
+              "tolbright",
+              "tolmuted"
             ]
           }
         },
@@ -10411,7 +10456,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "scheme": {
-          "description": "a named ramp: a ramp scale colors along it; a threshold scale that writes cuts gives each interval one color from end to end; an ordinal scale that lists a domain gives each value one color; range's colors, where it lists any, win over it.",
+          "description": "a named ramp or categorical scheme: a ramp scale colors along a ramp; a threshold scale that writes cuts gives each interval one color from a ramp, end to end; an ordinal scale that lists a domain gives each value one color sampled from a ramp, and a categorical scheme (tableau10, tableau20, category10, set1, set2, dark2, okabeito, tolbright, tolmuted) deals its colors in order, with or without a domain, re-lit past its end; a ramp scale or threshold under a categorical scheme paints its default ramp; range's colors, where it lists any, win over it.",
           "if": {
             "type": "null"
           },
@@ -10428,7 +10473,16 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               "redblue",
               "purpleorange",
               "redgreyblue",
-              "redyellowblue"
+              "redyellowblue",
+              "tableau10",
+              "tableau20",
+              "category10",
+              "set1",
+              "set2",
+              "dark2",
+              "okabeito",
+              "tolbright",
+              "tolmuted"
             ]
           }
         },
@@ -13066,7 +13120,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "scheme": {
-          "description": "a named ramp: a ramp scale colors along it; a threshold scale that writes cuts gives each interval one color from end to end; an ordinal scale that lists a domain gives each value one color; range's colors, where it lists any, win over it.",
+          "description": "a named ramp or categorical scheme: a ramp scale colors along a ramp; a threshold scale that writes cuts gives each interval one color from a ramp, end to end; an ordinal scale that lists a domain gives each value one color sampled from a ramp, and a categorical scheme (tableau10, tableau20, category10, set1, set2, dark2, okabeito, tolbright, tolmuted) deals its colors in order, with or without a domain, re-lit past its end; a ramp scale or threshold under a categorical scheme paints its default ramp; range's colors, where it lists any, win over it.",
           "if": {
             "type": "null"
           },
@@ -13083,7 +13137,16 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               "redblue",
               "purpleorange",
               "redgreyblue",
-              "redyellowblue"
+              "redyellowblue",
+              "tableau10",
+              "tableau20",
+              "category10",
+              "set1",
+              "set2",
+              "dark2",
+              "okabeito",
+              "tolbright",
+              "tolmuted"
             ]
           }
         },
@@ -14619,7 +14682,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "scheme": {
-          "description": "a named ramp: a ramp scale colors along it; a threshold scale that writes cuts gives each interval one color from end to end; an ordinal scale that lists a domain gives each value one color; range's colors, where it lists any, win over it.",
+          "description": "a named ramp or categorical scheme: a ramp scale colors along a ramp; a threshold scale that writes cuts gives each interval one color from a ramp, end to end; an ordinal scale that lists a domain gives each value one color sampled from a ramp, and a categorical scheme (tableau10, tableau20, category10, set1, set2, dark2, okabeito, tolbright, tolmuted) deals its colors in order, with or without a domain, re-lit past its end; a ramp scale or threshold under a categorical scheme paints its default ramp; range's colors, where it lists any, win over it.",
           "if": {
             "type": "null"
           },
@@ -14636,7 +14699,16 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               "redblue",
               "purpleorange",
               "redgreyblue",
-              "redyellowblue"
+              "redyellowblue",
+              "tableau10",
+              "tableau20",
+              "category10",
+              "set1",
+              "set2",
+              "dark2",
+              "okabeito",
+              "tolbright",
+              "tolmuted"
             ]
           }
         },
@@ -28771,7 +28843,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "scheme": {
-          "description": "a named ramp: a ramp scale colors along it; a threshold scale that writes cuts gives each interval one color from end to end; an ordinal scale that lists a domain gives each value one color; range's colors, where it lists any, win over it.",
+          "description": "a named ramp or categorical scheme: a ramp scale colors along a ramp; a threshold scale that writes cuts gives each interval one color from a ramp, end to end; an ordinal scale that lists a domain gives each value one color sampled from a ramp, and a categorical scheme (tableau10, tableau20, category10, set1, set2, dark2, okabeito, tolbright, tolmuted) deals its colors in order, with or without a domain, re-lit past its end; a ramp scale or threshold under a categorical scheme paints its default ramp; range's colors, where it lists any, win over it.",
           "if": {
             "type": "null"
           },
@@ -28788,7 +28860,16 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               "redblue",
               "purpleorange",
               "redgreyblue",
-              "redyellowblue"
+              "redyellowblue",
+              "tableau10",
+              "tableau20",
+              "category10",
+              "set1",
+              "set2",
+              "dark2",
+              "okabeito",
+              "tolbright",
+              "tolmuted"
             ]
           }
         },

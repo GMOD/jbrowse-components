@@ -2,6 +2,7 @@ import {
   colorNotices,
   colorProblems,
   fieldScaleOf,
+  isCategoricalScheme,
   scaleEndsOf,
   withPreset,
 } from './colorScale.ts'
@@ -265,6 +266,18 @@ test("a preset's domain is the order names follow, and a threshold with no cuts 
   expect(
     problems(scaled({ domain: ['5'], names: ['a', 'b', 'c'] }, 'band')),
   ).toEqual(['names-domain'])
+})
+
+test('a categorical scheme deals an ordinal scale with no domain, and is named under a ramp or threshold', () => {
+  expect(rules(scaled({ scheme: 'set2' }, 'type'))).toEqual([])
+  expect(rules(scaled({ scheme: 'set2' }, 'score'), 'linear')).toEqual([
+    'categorical-scheme',
+  ])
+  expect(
+    rules(scaled({ scheme: 'dark2', domain: [1] }, 'score'), 'threshold'),
+  ).toEqual(['categorical-scheme'])
+  expect(isCategoricalScheme('tolmuted')).toBe(true)
+  expect(isCategoricalScheme('viridis')).toBe(false)
 })
 
 test('an ordinal scheme with no domain paints the default palette', () => {

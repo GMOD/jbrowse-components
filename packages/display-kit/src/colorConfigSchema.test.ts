@@ -1,6 +1,10 @@
 import PluginManager from '@jbrowse/core/PluginManager'
 import { ConfigurationSchema } from '@jbrowse/core/configuration'
-import { paletteColors, rowPaletteColorAt } from '@jbrowse/core/ui/colors'
+import {
+  paletteColors,
+  paletteFromSpec,
+  rowPaletteColorAt,
+} from '@jbrowse/core/ui/colors'
 import { compareStructural } from 'mobx'
 
 import {
@@ -189,6 +193,38 @@ test('an ordinal scale listing its domain and no range samples its scheme per va
   expect(rangeOf({ scheme: 'viridis' })).toBeUndefined()
   expect(rangeOf({ domain: ['a'], scheme: 'viridis', range: ['red'] })).toEqual(
     ['red'],
+  )
+})
+
+test('an ordinal scale deals a categorical scheme in order, re-lit past its end, with or without a domain', () => {
+  const encoded = (scale: Record<string, unknown>, field = 'x') =>
+    encodingOf({ field, scale })
+  const rangeOf = (scale: Record<string, unknown>) => {
+    const encoding = encoded({ type: 'ordinal', ...scale })
+    return typeof encoding === 'object' && 'range' in encoding
+      ? encoding.range
+      : undefined
+  }
+  const okabe = paletteFromSpec('okabeito')!
+  const listed = rangeOf({
+    domain: okabe.map((_, i) => `v${i}`).concat('past'),
+    scheme: 'okabeito',
+  })
+  expect(listed?.slice(0, okabe.length)).toEqual(okabe)
+  expect(listed?.[okabe.length]).not.toBe(okabe[0])
+  expect(rangeOf({ scheme: 'tableau10' })?.slice(0, 2)).toEqual(
+    paletteFromSpec('tableau10')!.slice(0, 2),
+  )
+  expect(rangeOf({ domain: ['a'], scheme: 'set2', range: ['red'] })?.[0]).toBe(
+    'red',
+  )
+  const ramp = encoded({ type: 'linear', scheme: 'set2' }, 'score')
+  expect(typeof ramp === 'object' && 'scheme' in ramp && ramp.scheme).toBe(
+    undefined,
+  )
+  const bins = encoded({ type: 'threshold', domain: ['1'], scheme: 'set2' })
+  expect(typeof bins === 'object' && 'range' in bins && bins.range).toBe(
+    undefined,
   )
 })
 

@@ -677,7 +677,8 @@ diverges through a grey middle, which stays visible on a white page where a
 white middle would not, as `identity` paints; `redyellowblue` is ColorBrewer's
 RdYlBu through a pale yellow middle, Vega's name and direction, which the `dnds`
 field preset (`MEASURE_FIELD_PRESETS`) paints with `reverse: true` so low reads
-cool and high hot.
+cool and high hot. `scale.scheme` also names the categorical schemes an ordinal
+scale deals (`CATEGORICAL_SCHEMES`, `colorScale.ts`).
 
 ```ts
 import { COLOR_SCHEMES } from '@jbrowse/core/util/colorSchemes'

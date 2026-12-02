@@ -27,6 +27,7 @@ import type {
 } from './syntenyColorConfigSchema.ts'
 import type { ConfigModelForFields } from '@jbrowse/core/configuration'
 import type { ColorRampStop } from '@jbrowse/core/util/colorRamp'
+import type { CategoricalSchemeName } from '@jbrowse/core/util/colorScale'
 import type { ColorSchemeName } from '@jbrowse/core/util/colorSchemes'
 
 // How the synteny, dotplot, circular and multi-way views paint a number: a
@@ -103,7 +104,7 @@ export interface SyntenyColorPaint {
   type?: SyntenyColorScale
   domain?: readonly string[]
   range?: readonly string[]
-  scheme?: ColorSchemeName
+  scheme?: ColorSchemeName | CategoricalSchemeName
   reverse?: boolean
   domainMin?: number
   domainMax?: number

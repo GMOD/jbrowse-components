@@ -75,6 +75,7 @@ one.
 | a value computed on the way in | `mutate()` before the plot | `{"calculate": …, "as": …}` | `{"type": "formula", "expr": …, "as": …}` |
 | a color per category | `aes(fill = strand)` | `"color": {"field": "strand", "type": "nominal"}` | `"color": {"field": "strand", "scale": {"type": "ordinal"}}` |
 | which colors, in which order | `scale_fill_manual(values, breaks)` | `"scale": {"domain": […], "range": […]}` | `scale.domain` and `scale.range` on the color |
+| a named categorical palette | `scale_fill_brewer(palette = "Set2")` | `"scale": {"scheme": "set2"}` | `"scale": {"scheme": "set2"}` on an ordinal color: `tableau10`, `tableau20`, `category10`, `set1`, `set2`, `dark2`, `okabeito`, `tolbright` or `tolmuted` |
 | a color ramp over a number | `scale_fill_viridis_c()`, `scale_fill_gradientn(colors)` | `"type": "quantitative"`, `"scale": {"scheme"}` | `"scale": {"type": "linear"}` with `scheme` or `range` |
 | the ramp's middle stop at a value | `scale_fill_gradient2(midpoint)` | `"scale": {"domainMid"}` | `scale.domainMid` on the color |
 | a color per interval of a number | `cut()` into `scale_fill_manual(values)` | `"scale": {"type": "threshold", "domain", "range"}` | `"scale": {"type": "threshold"}`, `domain` holding the cuts |
@@ -989,7 +990,8 @@ each reported under its id:
 | `field-spells-constant` | warning | A color's or a shape's `field` spelling a CSS color or a shape name, which is a constant written `{ value }`. |
 | `names-domain` | warning | A color's or a shape's `scale.names` naming values its `scale.domain` does not list, more than a ramp's two ends, or no scale's. |
 | `unknown-domain` | warning | An ordinal color's `scale.unknown` with no `scale.domain`, so it paints every value. |
-| `scheme-domain` | warning | An ordinal color's `scale.scheme` with no `scale.domain` or `scale.range`, so the default palette paints. |
+| `scheme-domain` | warning | An ordinal color's ramp `scale.scheme` with no `scale.domain` or `scale.range`, so the default palette paints; a categorical scheme deals with none. |
+| `categorical-scheme` | warning | A categorical `scale.scheme` on a linear, log, symlog or threshold color, which reads a ramp, so the default ramp paints. |
 | `domain-levels` | warning | An ordinal color's `scale.domain` naming a value outside a closed field's levels, such as `+` on `strand`, whose levels are `1`, `-1` and `0`. |
 | `unknown-scale` | warning | A `scale.unknown` on a color painting through no ordinal scale, so nothing reads it. |
 | `invalid-scale` | warning | A `scale.invalid` on a color mapping no field, or under an identity scale, which no painter reads it under. |

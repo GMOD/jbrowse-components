@@ -917,6 +917,10 @@ test('a scheme on an ordinal color samples a listed domain, and warns with none'
   expect(found(colored({ scheme: 'viridis' }))).toEqual([
     'warning scheme-domain mark 0 encoding.color.scale.scheme',
   ])
+  expect(found(colored({ scheme: 'tableau10' }))).toEqual([])
+  expect(found(colored({ type: 'linear', scheme: 'okabeito' }))).toEqual([
+    'warning categorical-scheme mark 0 encoding.color.scale.scheme',
+  ])
 })
 
 test("a domain naming a value outside strand's levels warns", () => {

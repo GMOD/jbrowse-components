@@ -51,6 +51,34 @@ export type ColorScaleName =
   | (typeof COLOR_SCALES)[number]
   | typeof IDENTITY_SCALE
 
+/**
+ * The categorical schemes `scale.scheme` names beside the ramps
+ * (`colorSchemes.ts`), Vega's names lowercased: an ordinal scale deals their
+ * colors in order, each lap past the end re-lit, where a ramp is sampled once
+ * per value. A linear, log, symlog or threshold scale reads a ramp, and paints
+ * its default under one of these.
+ */
+export const CATEGORICAL_SCHEMES = [
+  'tableau10',
+  'tableau20',
+  'category10',
+  'set1',
+  'set2',
+  'dark2',
+  'okabeito',
+  'tolbright',
+  'tolmuted',
+] as const
+
+export type CategoricalSchemeName = (typeof CATEGORICAL_SCHEMES)[number]
+
+/** Whether `scheme` names a categorical scheme rather than a ramp. */
+export function isCategoricalScheme(
+  scheme: unknown,
+): scheme is CategoricalSchemeName {
+  return CATEGORICAL_SCHEMES.some(name => name === scheme)
+}
+
 /** A channel's `scale` as written, Vega-Lite's scale object. */
 export interface ColorScaleSlots {
   type?: string
@@ -411,6 +439,7 @@ export interface ScaleProblem {
     | 'invalid-color'
     | 'legend-beside-value'
     | 'name-beside-field'
+    | 'categorical-scheme'
   /** the slot to look at, relative to the object that holds the scale */
   slot: string
   message: string
@@ -687,17 +716,28 @@ export function colorProblems(
       })
     }
   }
+  const scheme = written.scale?.scheme
   if (
     scale === 'ordinal' &&
-    written.scale?.scheme !== undefined &&
+    scheme !== undefined &&
+    !isCategoricalScheme(scheme) &&
     range.length === 0 &&
     domain.length === 0
   ) {
     problems.push({
       rule: 'scheme-domain',
       slot: 'scale.scheme',
-      message:
-        'an ordinal scale samples its scheme once per domain value, and with no domain it paints the default palette; list the values in domain, or set type to linear for a ramp',
+      message: `an ordinal scale samples a ramp once per domain value, and with no domain it paints the default palette; list the values in domain, name a categorical scheme (${CATEGORICAL_SCHEMES.join(', ')}), which deals its colors with no domain, or set type to linear for a ramp`,
+    })
+  }
+  if (
+    isCategoricalScheme(scheme) &&
+    (isRampScale(scale) || scale === 'threshold')
+  ) {
+    problems.push({
+      rule: 'categorical-scheme',
+      slot: 'scale.scheme',
+      message: `${scheme} is a categorical scheme, which an ordinal scale deals, and a ${scale} scale reads a ramp, so it paints the default ramp; name a ramp, or set type to ordinal`,
     })
   }
   const preset = presetOf(presets, written.field ?? '')

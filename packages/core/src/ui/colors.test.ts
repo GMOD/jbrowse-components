@@ -310,8 +310,12 @@ describe('categoricalColor', () => {
 })
 
 describe('paletteFromSpec', () => {
-  it('names a palette', () => {
-    expect(paletteFromSpec('set1')).toBe(set1)
+  it('names a palette by its scheme name, or the spelling this hook took before', () => {
+    expect(paletteFromSpec('set1')?.slice(0, 2)).toEqual(['#e41a1c', '#377eb8'])
+    expect(set1.slice(0, 2)).toEqual(['#377eb8', '#e41a1c'])
+    expect(paletteFromSpec('okabeito')).toBe(paletteFromSpec('okabeIto'))
+    expect(paletteFromSpec('tolbright')).toBe(paletteFromSpec('tolBright'))
+    expect(paletteFromSpec('set2')).toBe(paletteFromSpec('schemeSet2'))
     expect(paletteFromSpec('relit')).toHaveLength(27)
   })
 
