@@ -9,7 +9,7 @@ import type {
 import type { ReadDimension } from './readFieldLevels.ts'
 import type { FieldPredicate, Floor } from '@jbrowse/core/util/fieldPredicate'
 import type { CategoryFilter } from '@jbrowse/display-kit/categoryFilter'
-import type { CytosineContext } from '@jbrowse/modifications-utils'
+import type { CytosineContextLevel } from '@jbrowse/modifications-utils'
 
 export type { CategoryFilter }
 
@@ -20,8 +20,9 @@ export type { CategoryFilter }
 export interface BasesFilter {
   // the floor a call's `probability` must clear in the by-type view
   probability: Floor
-  // the cytosines the methylation fill and bisulfite read
-  context: CytosineContext
+  // the cytosines the methylation fill and bisulfite read, all three levels
+  // being every cytosine (`CytosineContexts`)
+  context: readonly CytosineContextLevel[]
   // the `code`s drawn, every one while unset or empty, so a type first seen
   // as more reads stream in shows up; the menu hides the layer in place of
   // an empty list

@@ -8,7 +8,10 @@ import {
   DEFAULT_BASES_FILTER,
   contextEntries,
 } from '../../shared/basesFilter.ts'
-import { cytosineContextOptions } from '../../shared/modificationData.ts'
+import {
+  cytosineContextOptionOf,
+  cytosineContextOptions,
+} from '../../shared/modificationData.ts'
 import {
   CYTOSINE_CONTEXT_LABEL,
   MODIFICATIONS_LABEL,
@@ -58,6 +61,10 @@ export function unmodifiedInBlueItems(model: {
     : []
 }
 
+const DEFAULT_CONTEXT_KEY = cytosineContextOptionOf(
+  DEFAULT_BASES_FILTER.context,
+)?.value
+
 /**
  * Which cytosines the methylation coloring scores, while a coloring reads it:
  * bisulfite always, and the blue view of 5mC/5hmC calls, which paints every
@@ -69,7 +76,7 @@ export function cytosineContextItems(
   model: ModificationsMenuModel & { modificationsReady: boolean },
 ): MenuItem[] {
   const layer = model.baseLayer
-  const { context } = model.basesFilter
+  const contextKey = cytosineContextOptionOf(model.basesFilter.context)?.value
   const cytosineCalls = model.detectedModificationTypes.some(
     k => k === 'm' || k === 'h',
   )
@@ -79,20 +86,21 @@ export function cytosineContextItems(
       layer.unmodified &&
       (cytosineCalls ||
         !model.modificationsReady ||
-        context !== DEFAULT_BASES_FILTER.context))
+        contextKey !== DEFAULT_CONTEXT_KEY))
   return applies
     ? [
         makeRadioSubMenu({
           label: CYTOSINE_CONTEXT_LABEL,
-          value: context,
+          value: contextKey,
           options: cytosineContextOptions.map(o => [o.value, o.label] as const),
           onChange: next => {
+            const option = cytosineContextOptions.find(o => o.value === next)
             model.setBases({
               filter: {
                 context:
-                  next === DEFAULT_BASES_FILTER.context
+                  !option || option.value === DEFAULT_CONTEXT_KEY
                     ? undefined
-                    : contextEntries(next),
+                    : contextEntries(option.contexts),
               },
             })
           },

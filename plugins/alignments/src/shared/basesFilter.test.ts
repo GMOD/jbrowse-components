@@ -27,7 +27,7 @@ const basesFilterOfConf = (conf: ReturnType<typeof create>) =>
 test('an unwritten field reads at its default', () => {
   expect(basesFilterOf([])).toEqual({
     probability: { min: 0.1, strict: false },
-    context: 'CG',
+    context: ['CG'],
   })
   expect(
     basesFilterOf([
@@ -37,7 +37,7 @@ test('an unwritten field reads at its default', () => {
     ]),
   ).toEqual({
     probability: { min: 0.25, strict: false },
-    context: 'CHH',
+    context: ['CHH'],
     codes: ['a'],
   })
 })
@@ -50,11 +50,32 @@ test('an entry writing equal and oneOf draws the codes both admit', () => {
 })
 
 test('a bare field drops its default', () => {
-  expect(basesFilterOf([{ field: 'context' }]).context).toBe('all')
+  expect(basesFilterOf([{ field: 'context' }]).context).toEqual([
+    'CG',
+    'CHG',
+    'CHH',
+  ])
   expect(basesFilterOf([{ field: 'probability' }]).probability).toEqual({
     min: 0,
     strict: false,
   })
+})
+
+test('a context takes any set of levels, and unwritten is CpG', () => {
+  expect(
+    basesFilterOf([{ field: 'context', oneOf: ['CHH', 'CHG'] }]).context,
+  ).toEqual(['CHG', 'CHH'])
+  expect(
+    basesFilterOf([{ field: 'context', oneOf: ['CG', 'CHG'] }]).context,
+  ).toEqual(['CG', 'CHG'])
+  expect(
+    basesFilterProblems([
+      { field: 'context', oneOf: ['CG', 'CHG'] },
+      { field: 'context', oneOf: ['CHG', 'CHH'] },
+      { field: 'context', oneOf: ['CG', 'CHG', 'CHH'] },
+    ]),
+  ).toEqual([])
+  expect(basesFilterOf([]).context).toEqual(['CG'])
 })
 
 test('a probability floor written gt excludes the call at it', () => {
@@ -74,10 +95,10 @@ test('a write at the default leaves the field unwritten', () => {
   expect(
     withBasesFields([], { probability: [{ field: 'probability', gte: 0.1 }] }),
   ).toEqual([])
-  expect(withBasesFields([], { context: contextEntries('CG') })).toEqual([])
-  expect(withBasesFields([], { context: contextEntries('all') })).toEqual([
-    { field: 'context' },
-  ])
+  expect(withBasesFields([], { context: contextEntries(['CG']) })).toEqual([])
+  expect(
+    withBasesFields([], { context: contextEntries(['CG', 'CHG', 'CHH']) }),
+  ).toEqual([{ field: 'context' }])
   expect(
     withBasesFields([{ field: 'probability', gte: 0.5 }], {
       probability: undefined,
@@ -85,7 +106,7 @@ test('a write at the default leaves the field unwritten', () => {
   ).toEqual([])
   expect(basesFilterOf(withBasesFields([], { context: [] }))).toEqual({
     ...DEFAULT_BASES_FILTER,
-    context: 'all',
+    context: ['CG', 'CHG', 'CHH'],
   })
 })
 
@@ -105,9 +126,12 @@ test('a test the per-base layer cannot apply is named', () => {
     'pileup.bases.filter: probability takes gte or gt, not {"field":"probability","lte":0.5}',
   ])
   expect(
-    basesFilterProblems([{ field: 'context', oneOf: ['CG', 'CHG'] }]),
+    basesFilterProblems([{ field: 'context', oneOf: ['CHG', 'CPG'] }]),
   ).toEqual([
-    'pileup.bases.filter: context takes one of CG, CHG, CHH, or none to take all three, not ["CG","CHG"]',
+    'pileup.bases.filter: context takes any of CG, CHG, CHH, or none to take all three, not ["CHG","CPG"]',
+  ])
+  expect(basesFilterProblems([{ field: 'context', oneOf: [] }])).toEqual([
+    'pileup.bases.filter: context takes any of CG, CHG, CHH, or none to take all three, not []',
   ])
   expect(basesFilterProblems([{ field: 'mapq', gte: 1 }])).toEqual([
     'pileup.bases.filter: no field "mapq"; it takes probability, context, code',

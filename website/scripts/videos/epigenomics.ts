@@ -44,7 +44,7 @@ const pickContext = (label: string): VideoStep[] => [
   { type: 'waitForSelector', selector: COLOR_BY },
   { type: 'click', selector: COLOR_BY, hold: 700 },
   { type: 'waitForSelector', selector: CYTOSINE_CONTEXT },
-  // the four contexts with the current one checked
+  // the five contexts with the current one checked
   { type: 'click', selector: CYTOSINE_CONTEXT, hold: 1300 },
   { type: 'waitForSelector', selector: CONTEXT(label) },
   // The radio mark moving, before the menu goes: that is the only frame saying

@@ -8,7 +8,7 @@ import type {
   MismatchData,
   ModificationEntry,
 } from '../../shared/webglRpcTypes.ts'
-import type { CytosineContext } from '@jbrowse/modifications-utils'
+import type { CytosineContexts } from '@jbrowse/modifications-utils'
 
 // reference (lowercase, as the worker lowercases it). Cytosine contexts:
 //   index: 0 1 2 3 4 5 6 7 8 9 10 11
@@ -24,7 +24,7 @@ const isMeth = (e: ModificationEntry) => e.color === METH_COLOR
 
 function run(
   opts: { strand: number; flags: number; seq: string },
-  context: CytosineContext,
+  context: CytosineContexts,
   twoColor = true,
   callCounts = new Map<number, number>(),
 ) {
@@ -80,6 +80,14 @@ describe('extractBisulfite forward read (examines reference C)', () => {
 
   test('all contexts: three calls', () => {
     expect(run(fwd, 'all').map(e => e.position)).toEqual([1, 4, 8])
+  })
+
+  test('a set of contexts calls each of its levels', () => {
+    expect(run(fwd, ['CHG', 'CHH']).map(e => e.position)).toEqual([4, 8])
+    expect(run(fwd, ['CG', 'CHH']).map(e => e.position)).toEqual([1, 8])
+    expect(run(fwd, ['CG', 'CHG', 'CHH']).map(e => e.position)).toEqual([
+      1, 4, 8,
+    ])
   })
 })
 

@@ -1,6 +1,7 @@
 import { basesFilterOf, withBasesFields } from '../../shared/basesFilter.ts'
 import { declaredFiltersOf } from '../dialogs/layerFilters.ts'
-import { clickMenuItem } from '../testUtils.ts'
+import { clickMenuItem, menuSubItems } from '../testUtils.ts'
+import { CYTOSINE_CONTEXT_LABEL } from './baseLayerLabels.ts'
 import { basesFilterNarrowing } from './basesFilterMenu.ts'
 import { cytosineContextItems } from './modificationsMenu.ts'
 
@@ -148,10 +149,69 @@ describe('the Cytosine context row in Color by', () => {
   test('picking a context writes it, and CpG returns to the default', () => {
     const { model, rows } = rowsFor('bisulfite')
     clickMenuItem(rows(), 'CHH')
-    expect(model.basesFilter.context).toBe('CHH')
+    expect(model.basesFilter.context).toEqual(['CHH'])
     expect(model.bases.filter).toEqual([{ field: 'context', oneOf: ['CHH'] }])
     clickMenuItem(rows(), 'CpG')
-    expect(model.basesFilter.context).toBe('CG')
+    expect(model.basesFilter.context).toEqual(['CG'])
     expect(model.bases.filter).toEqual([])
+  })
+
+  const checkedContexts = (rows: ReturnType<typeof cytosineContextItems>) =>
+    menuSubItems(rows, CYTOSINE_CONTEXT_LABEL).flatMap(item =>
+      item.type === 'radio' && item.checked ? [item.label] : [],
+    )
+
+  test('non-CpG writes both non-CpG levels, and All cytosines the bare field', () => {
+    const { model, rows } = rowsFor('bisulfite')
+    clickMenuItem(rows(), 'Non-CpG (CHG + CHH)')
+    expect(model.bases.filter).toEqual([
+      { field: 'context', oneOf: ['CHG', 'CHH'] },
+    ])
+    expect(checkedContexts(rows())).toEqual(['Non-CpG (CHG + CHH)'])
+    clickMenuItem(rows(), 'All cytosines')
+    expect(model.bases.filter).toEqual([{ field: 'context' }])
+    expect(checkedContexts(rows())).toEqual(['All cytosines'])
+  })
+
+  test('a written set checks the option naming it in any order, and a set no option names checks none', () => {
+    expect(
+      checkedContexts(
+        rowsFor('bisulfite', {
+          filter: [{ field: 'context', oneOf: ['CHH', 'CHG'] }],
+        }).rows(),
+      ),
+    ).toEqual(['Non-CpG (CHG + CHH)'])
+    expect(
+      checkedContexts(
+        rowsFor('bisulfite', {
+          filter: [{ field: 'context', oneOf: ['CHG', 'CHH', 'CG'] }],
+        }).rows(),
+      ),
+    ).toEqual(['All cytosines'])
+    expect(
+      checkedContexts(
+        rowsFor('bisulfite', {
+          filter: [{ field: 'context', oneOf: ['CG', 'CHG'] }],
+        }).rows(),
+      ),
+    ).toEqual([])
+  })
+
+  test('the blue view keeps the row for a written set no option names', () => {
+    expect(
+      rowsFor('modifications', {
+        unmodified: true,
+        types: ['a'],
+        filter: [{ field: 'context', oneOf: ['CG', 'CHG'] }],
+      }).rows(),
+    ).toHaveLength(1)
+  })
+
+  test('a non-CpG context is not a filter either', () => {
+    const context = { field: 'context', oneOf: ['CHG', 'CHH'] }
+    const narrowing = basesFilterNarrowing(
+      makeModel('bisulfite', { filter: [context] }),
+    )
+    expect(narrowing.count).toBe(0)
   })
 })

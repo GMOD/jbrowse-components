@@ -6,6 +6,7 @@ import {
 } from '@jbrowse/core/ui/palette'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import {
+  cytosineContextMask,
   getMethBins,
   getModPositions,
   getModProbabilities,
@@ -13,7 +14,7 @@ import {
   getModTag,
   getModTypes,
   isMethylationFillType,
-  matchesCytosineContext,
+  matchesCytosineContextMask,
 } from '@jbrowse/modifications-utils'
 
 import { forEachMaxProbMod } from '../../shared/getMaxProbModAtEachPosition.ts'
@@ -32,7 +33,7 @@ import type {
 } from '../../shared/webglRpcTypes.ts'
 import type { Feature, Region } from '@jbrowse/core/util'
 import type {
-  CytosineContext,
+  CytosineContexts,
   ModificationType,
   ParsedModData,
 } from '@jbrowse/modifications-utils'
@@ -332,7 +333,7 @@ export function extractBisulfite(
   region: Region,
   regionSequence: string,
   regionSequenceStart: number,
-  context: CytosineContext,
+  context: CytosineContexts,
   twoColor: boolean,
   modificationsData: ModificationEntry[],
   callCounts: Map<number, number>,
@@ -354,6 +355,7 @@ export function extractBisulfite(
   const unmethRead = flip ? 'A' : 'T'
   const methStrand = isReverse ? -1 : 1
   const refLen = regionSequence.length
+  const contextMask = cytosineContextMask(context)
 
   forEachAlignedBaseInRegion(
     cigarOps,
@@ -366,7 +368,7 @@ export function extractBisulfite(
         ri >= 0 &&
         ri < refLen &&
         regionSequence[ri] === wantRef &&
-        matchesCytosineContext(regionSequence, ri, flip, context)
+        matchesCytosineContextMask(regionSequence, ri, flip, contextMask)
       ) {
         const readBase = seq[queryOffset]?.toUpperCase()
         const methylated = readBase === methRead

@@ -4,11 +4,11 @@ import { entriesOn, mergeFilter, withFields } from './alignmentsFilter.ts'
 import {
   CODE,
   CONTEXT,
-  CONTEXTS,
   PROBABILITY,
   basesEntryProblems,
   valuesOf,
 } from './basesFilterRules.ts'
+import { EVERY_CONTEXT } from './modificationData.ts'
 
 import type { BasesFilter } from './types.ts'
 import type {
@@ -16,7 +16,7 @@ import type {
   FieldsPatch,
   Floor,
 } from '@jbrowse/core/util/fieldPredicate'
-import type { CytosineContext } from '@jbrowse/modifications-utils'
+import type { CytosineContextLevel } from '@jbrowse/modifications-utils'
 
 export { CODE, CONTEXT, PROBABILITY } from './basesFilterRules.ts'
 
@@ -30,12 +30,10 @@ export const BASES_FILTER_DEFAULTS: readonly FieldPredicate[] = [
   { field: CONTEXT, oneOf: ['CG'] },
 ]
 
-function contextOf(entries: FieldPredicate[]): CytosineContext {
-  const values = new Set(valuesOf(entries))
-  const [only] = values
-  return (
-    values.size === 1 && CONTEXTS.includes(only!) ? only : 'all'
-  ) as CytosineContext
+function contextOf(entries: FieldPredicate[]) {
+  const values = valuesOf(entries)
+  const named = EVERY_CONTEXT.filter(level => values?.includes(level))
+  return named.length > 0 ? named : EVERY_CONTEXT
 }
 
 /** A written `pileup.bases.filter` list over its defaults, as the extract reads it. */
@@ -62,9 +60,13 @@ export function withBasesFields(
   return withFields(written, patch, BASES_FILTER_DEFAULTS)
 }
 
-/** The `context` entries for one context, none for every cytosine. */
-export function contextEntries(context: CytosineContext): FieldPredicate[] {
-  return context === 'all' ? [] : [{ field: CONTEXT, oneOf: [context] }]
+/** The `context` entries naming `contexts`, none for every cytosine. */
+export function contextEntries(
+  contexts: readonly CytosineContextLevel[],
+): FieldPredicate[] {
+  return EVERY_CONTEXT.every(level => contexts.includes(level))
+    ? []
+    : [{ field: CONTEXT, oneOf: [...contexts] }]
 }
 
 /** The `code` entries drawing `codes`; every code while unset or empty. */

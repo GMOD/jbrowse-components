@@ -79,7 +79,7 @@ describe('baseLayerOf', () => {
     expect(layerOf(shown('modifications', rest))).toEqual({
       field: 'modifications',
       unmodified: true,
-      filter: { probability: { min: 0.5, strict: false }, context: 'CG' },
+      filter: { probability: { min: 0.5, strict: false }, context: ['CG'] },
     })
     expect(layerOf(shown('baseQuality', rest))).toEqual({
       field: 'baseQuality',

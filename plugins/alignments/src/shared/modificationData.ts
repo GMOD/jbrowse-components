@@ -1,6 +1,6 @@
 import { methylated5hmC, methylated5mC } from '@jbrowse/core/ui/palette'
 
-import type { CytosineContext } from '@jbrowse/modifications-utils'
+import type { CytosineContextLevel } from '@jbrowse/modifications-utils'
 
 export interface ModificationData {
   color: string
@@ -11,17 +11,36 @@ export interface ModificationData {
   base: string
 }
 
-// Cytosine contexts offered wherever methylation is colored (the fill-unmarked
-// view and bisulfite). CpG is the default; CHG/CHH cover plant methylation.
-export const cytosineContextOptions: {
-  value: CytosineContext
-  label: string
-}[] = [
-  { value: 'CG', label: 'CpG' },
-  { value: 'CHG', label: 'CHG' },
-  { value: 'CHH', label: 'CHH' },
-  { value: 'all', label: 'All cytosines' },
+export const EVERY_CONTEXT: readonly CytosineContextLevel[] = [
+  'CG',
+  'CHG',
+  'CHH',
 ]
+
+// Cytosine contexts offered wherever methylation is colored (the fill-unmarked
+// view and bisulfite). CpG is the default; CHG/CHH cover plant methylation, and
+// non-CpG both plant CHG + CHH and neuronal mCH.
+export const cytosineContextOptions = [
+  { value: 'CG', label: 'CpG', contexts: ['CG'] },
+  { value: 'CHG', label: 'CHG', contexts: ['CHG'] },
+  { value: 'CHH', label: 'CHH', contexts: ['CHH'] },
+  { value: 'CH', label: 'Non-CpG (CHG + CHH)', contexts: ['CHG', 'CHH'] },
+  { value: 'all', label: 'All cytosines', contexts: ['CG', 'CHG', 'CHH'] },
+] as const satisfies readonly {
+  value: string
+  label: string
+  contexts: readonly CytosineContextLevel[]
+}[]
+
+/** The option naming exactly `contexts`, none for a set the menu does not offer. */
+export function cytosineContextOptionOf(contexts: readonly string[]) {
+  const written = new Set(contexts)
+  return cytosineContextOptions.find(
+    o =>
+      o.contexts.length === written.size &&
+      o.contexts.every(level => written.has(level)),
+  )
+}
 
 // Adapted from IGV
 // https://github.com/igvteam/igv/blob/af07c3b1be8806cfd77343ee04982aeff17d2beb/src/main/resources/org/broad/igv/prefs/preferences.tab#L230-L242

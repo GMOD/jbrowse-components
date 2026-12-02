@@ -103,7 +103,8 @@ Modifications** paints them in two modes:
 - **Color by → Show unmethylated in blue** (IGV's "2-color") paints unmethylated
   cytosines blue: every CpG in context, including ones the basecaller left
   implicit. Other modification types, such as 6mA, draw as they do by type.
-  **Color by → Cytosine context** picks CpG, CHG or CHH
+  **Color by → Cytosine context** picks CpG, CHG, CHH, non-CpG (CHG and CHH
+  together) or all cytosines
 
 See the [methylation tutorial](/docs/tutorials/methylation) for an end-to-end
 modified-base workflow.
@@ -123,9 +124,10 @@ conversion itself. **Color by → Bisulfite / EM-seq** reads it off the aligned
 bases against the reference, so a plain BAM from a bisulfite-aware aligner
 colors without a methylation caller. Methylated cytosines paint red, **Color by
 → Show unmethylated in blue** paints the converted sites too, and **Color by →
-Cytosine context** picks which cytosines it scores: CpG, CHG, CHH or all of
-them, since plant genomes methylate in all three. The
-[bisulfite tutorial](/docs/tutorials/bisulfite) runs it on _Arabidopsis_ data.
+Cytosine context** picks which cytosines it scores: CpG, CHG, CHH, non-CpG (CHG
+and CHH together) or all of them, since plant genomes methylate in all three and
+neurons methylate CpH. The [bisulfite tutorial](/docs/tutorials/bisulfite) runs
+it on _Arabidopsis_ data.
 
 ### Pair orientation and insert size
 

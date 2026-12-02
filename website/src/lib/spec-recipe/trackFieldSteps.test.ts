@@ -392,3 +392,23 @@ test('a per-base methylation layer is one Color by radio, its filter Filter by r
     ])
   }
 })
+
+test('a written context set names the radio holding the same set', () => {
+  const contextStep = (context: Record<string, unknown>) =>
+    stepPaths(
+      'pileup.bases',
+      {
+        show: true,
+        encoding: { color: 'bisulfite' },
+        filter: [{ field: 'context', ...context }],
+      },
+      'LinearAlignmentsDisplay',
+    ).slice(1)
+  expect(contextStep({ oneOf: ['CHH', 'CHG'] })).toEqual([
+    'Track menu → Color by → Cytosine context → Non-CpG (CHG + CHH)',
+  ])
+  expect(contextStep({ equal: 'CHH' })).toEqual([
+    'Track menu → Color by → Cytosine context → CHH',
+  ])
+  expect(contextStep({ oneOf: ['CG', 'CHG'] })).toEqual([])
+})

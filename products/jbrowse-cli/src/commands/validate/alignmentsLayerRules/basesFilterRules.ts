@@ -39,12 +39,9 @@ export function basesEntryProblems(entries: readonly FieldPredicate[]) {
       [CODE]: { tests: ['oneOf', 'equal'] },
     }),
     ...(contexts &&
-    !(
-      contexts.every(c => CONTEXTS.includes(c)) &&
-      (new Set(contexts).size === 1 || new Set(contexts).size === 3)
-    )
+    !(contexts.length > 0 && contexts.every(c => CONTEXTS.includes(c)))
       ? [
-          `${PATH}: context takes one of ${CONTEXTS.join(', ')}, or none to take all three, not ${JSON.stringify(contexts)}`,
+          `${PATH}: context takes any of ${CONTEXTS.join(', ')}, or none to take all three, not ${JSON.stringify(contexts)}`,
         ]
       : []),
   ]

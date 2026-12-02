@@ -183,7 +183,7 @@ async function loadOld(ref: string): Promise<Arm> {
 const marksLayer: ModificationLayer = {
   field: 'modifications',
   unmodified: false,
-  filter: { probability: { min: 0.5, strict: false }, context: 'CG' },
+  filter: { probability: { min: 0.5, strict: false }, context: ['CG'] },
 }
 const fillLayer: ModificationLayer = {
   field: 'modifications',
