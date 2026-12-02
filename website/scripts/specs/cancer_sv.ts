@@ -345,7 +345,7 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'cancer_sv/derivative_synteny',
-    viewportHeight: 1012,
+    viewportHeight: 1052,
     viewportWidth: 1600,
     url: sessionSpec(CONFIG, {
       sessionTracks: [DER3_GENES_TRACK, TRUTH_SET_TRACK],
@@ -461,7 +461,7 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'cancer_sv/derivative_inserts',
-    viewportHeight: 1625,
+    viewportHeight: 1745,
     viewportWidth: 1600,
     url: sessionSpec(CONFIG, {
       sessionTracks: [DER3_GENES_TRACK, TRUTH_SET_TRACK],

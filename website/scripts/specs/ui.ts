@@ -781,7 +781,7 @@ export const uiSpecs: ScreenshotSpec[] = [
     }),
     readyText: 'HG02030',
     readyTimeout: 90000,
-    viewportHeight: 974,
+    viewportHeight: 1172,
   },
 
   {
