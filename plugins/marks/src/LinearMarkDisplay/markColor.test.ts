@@ -432,6 +432,33 @@ test('an identity color under a constant value paints the constant and keys noth
   expect(legendMenuItems(display)).toEqual([])
 })
 
+test('a named constant draws one key entry, marks sharing the name sharing it in the first color', () => {
+  const display = loaded([
+    { mark: 'rect', encoding: { color: { value: 'crimson', name: 'Site' } } },
+    { mark: 'rect', encoding: { color: { value: 'navy', name: 'Site' } } },
+    { mark: 'rect', encoding: { color: { value: 'gold', name: 'Domain' } } },
+    { mark: 'rect', encoding: { color: { value: 'teal' } } },
+  ])
+  expect(display.colorScales).toEqual([
+    {
+      kind: 'categorical',
+      id: 'mark-constants',
+      entries: [
+        { value: 'Site', label: 'Site', color: 'crimson' },
+        { value: 'Domain', label: 'Domain', color: 'gold' },
+      ],
+    },
+  ])
+  expect(display.configProblems).toEqual([])
+})
+
+test('a constant with no name keys nothing, as before', () => {
+  expect(
+    loaded([{ mark: 'rect', encoding: { color: { value: 'teal' } } }])
+      .colorScales,
+  ).toEqual([])
+})
+
 test('a threshold over the plotted field ships no color lane and is not a fetch input', () => {
   const display = loaded([
     {

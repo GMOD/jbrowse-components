@@ -67,6 +67,34 @@ export function constantColorOf(
 }
 
 /**
+ * The key entries of the marks painting a constant color under a `name`, one
+ * per name in the first such mark's color, as one key after the scaled ones.
+ */
+export function constantKeyScales(
+  marks: readonly MarkConfig[],
+  showsMark: (markIndex: number) => boolean,
+  inherited?: MarkColorConfig,
+): ColorScale[] {
+  const entries = new Map<string, CategoricalEntry>()
+  marks.forEach((mark, i) => {
+    const { name } = paintedColorNode(mark, inherited)
+    const color = name ? constantColorOf(mark, inherited) : undefined
+    if (name && color !== undefined && showsMark(i) && !entries.has(name)) {
+      entries.set(name, { value: name, label: name, color })
+    }
+  })
+  return entries.size > 0
+    ? [
+        {
+          kind: 'categorical',
+          id: 'mark-constants',
+          entries: [...entries.values()],
+        },
+      ]
+    : []
+}
+
+/**
  * What a mark's channel says of its key: its guide members, copied out of the
  * config so a section holds plain values, and for a color the values of its
  * field that `hidden` names.

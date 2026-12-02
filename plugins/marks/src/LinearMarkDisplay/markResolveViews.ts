@@ -44,6 +44,7 @@ import { regionsKeyOnScreen } from './keyOnScreen.ts'
 import {
   buildMarkLegend,
   colorSection,
+  constantKeyScales,
   keySettingOf,
   markColorScales,
   paintScaleOf,
@@ -846,6 +847,11 @@ export function markDomainViews(self: MarkAutoscaleHost) {
                   domain: self.arrangedRows.map(row => row.name),
                 })
               : undefined,
+        ),
+        ...constantKeyScales(
+          self.configuration.marks,
+          i => !!self.markView.visible[i],
+          self.configuration.encoding.color,
         ),
         ...self.rowColorScales,
       ]

@@ -102,6 +102,10 @@ export const MARK_RULES = {
   'invalid-scale': 'warning',
   /** A `scale.invalid` spelling a `scale.range` color or the not-a-number grey, so the key cannot tell no value from a value. */
   'invalid-color': 'warning',
+  /** A color's `legend` member beside a constant `value`, which draws no scale's key; `name` is the constant's key entry. */
+  'legend-beside-value': 'warning',
+  /** A color's `name` beside a `field`, whose scale's key names its values. */
+  'name-beside-field': 'warning',
   /** A `filter` entry writing both `equal` and `oneOf`, which must both pass, so the pair is redundant or admits nothing. */
   'equal-and-oneof': 'warning',
   /** A `minBpPerPx` not below the mark's `maxBpPerPx`, so the mark never draws. */

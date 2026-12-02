@@ -89,10 +89,12 @@ export interface ColorLegendSlots {
 
 /**
  * A color channel as written, Vega-Lite's channel object: the constant
- * `value`, or the `field` it maps through `scale`, with the key it draws.
+ * `value`, or the `field` it maps through `scale`, with the key it draws:
+ * a constant's one entry, named `name`, or a scale's `legend`.
  */
 export interface ColorSlots {
   value?: string
+  name?: string
   field?: string
   scale?: ColorScaleSlots
   legend?: ColorLegendSlots
@@ -407,6 +409,8 @@ export interface ScaleProblem {
     | 'unknown-scale'
     | 'invalid-scale'
     | 'invalid-color'
+    | 'legend-beside-value'
+    | 'name-beside-field'
   /** the slot to look at, relative to the object that holds the scale */
   slot: string
   message: string
@@ -521,9 +525,15 @@ export function colorSlotsOf(
   read: (path: readonly string[]) => unknown,
 ): ColorSlots {
   const member = (name: string) => read(['scale', name])
+  const descending = read(['legend', 'descending'])
   return {
     value: stringOf(read(['value'])),
+    name: stringOf(read(['name'])),
     field: stringOf(read(['field'])) ?? '',
+    legend: {
+      title: stringOf(read(['legend', 'title'])),
+      descending: typeof descending === 'boolean' ? descending : undefined,
+    },
     scale: {
       ...scaleEndsOf(member),
       domain: listOf(member('domain')),
@@ -752,6 +762,24 @@ export function colorProblems(
           : isRampScale(scale)
             ? `names gives a ramp's two ends their names in the key, domainMin's then domainMax's, and ${names.length} names meet 2 ends: a name past them names nothing, since a ramp names no middle`
             : `names gives one ${what} each its name in the key, and ${names.length} ${names.length === 1 ? 'name meets' : 'names meet'} ${named} ${named === 1 ? what : `${what}s`}: a name past them names nothing`,
+    })
+  }
+  const legendMembers = Object.entries(written.legend ?? {})
+    .filter(([, v]) => v !== undefined && !(Array.isArray(v) && v.length === 0))
+    .map(([member]) => `legend.${member}`)
+  if (written.value !== undefined && legendMembers.length > 0) {
+    problems.push({
+      rule: 'legend-beside-value',
+      slot: 'legend',
+      message: `a constant value draws no scale's key, so ${legendMembers.join(' and ')} ${legendMembers.length === 1 ? 'is' : 'are'} unread; name gives the constant its key entry`,
+    })
+  }
+  if (written.name !== undefined && written.field) {
+    problems.push({
+      rule: 'name-beside-field',
+      slot: 'name',
+      message:
+        "name is the key entry of a constant value, and this color maps a field, whose scale's key names its values; write scale.names for those",
     })
   }
   return problems

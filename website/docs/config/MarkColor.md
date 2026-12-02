@@ -17,13 +17,21 @@ ramps on both sides) or a `threshold` scale (a `range` color per interval
 between the cut points `domain` lists). An `identity` scale paints each
 feature the CSS color its `field` holds, or with no field the BED color it
 carries. A string is the field, as
-every channel's is inside `encoding`; a constant is `{ value }`. `legend`
-shapes the key the scale draws.
+every channel's is inside `encoding`; a constant is `{ value }`, and
+`{ value, name }` gives it a key entry. `legend` shapes the key the scale
+draws.
 
 ## Example usage
 
 ```js
 { mark: 'bar', encoding: { y: 'score', color: { value: 'steelblue' } } }
+```
+
+```js
+{
+  mark: 'rect',
+  encoding: { color: { value: 'crimson', name: 'Active site' } },
+}
 ```
 
 ```js
@@ -130,6 +138,7 @@ A setting written to it replaces it whole: a member left out returns to its defa
 | Slot | Description |
 | --- | --- |
 | <span id="slot-value">**value**</span><br>[`maybeColor`](/docs/config_guides/slot_types#the-maybe-types) | A CSS color, or a jexl callback over `feature` returning one, for a mark whose color is not a scale. Unset, a mark paints in the default blue, `#0068d1`, and a text mark prints in the page's text color.<br>_callback args:_ `feature` |
+| <span id="slot-name">**name**</span><br>[`maybeString`](/docs/config_guides/slot_types#the-maybe-types) | The key entry a constant `value` draws, its text, as `scale.names` gives a scaled value its text. Marks whose constants share a name share one entry, in the first one's color, listed after the scaled keys. A constant with no name draws no key, and a name beside a `field` is unread, since the scale's key names its values. |
 | <span id="slot-scale">**scale**</span><br>[MarkColorScale sub-schema](#slot-scaletype) | How the field's values map to colors, Vega-Lite's scale object. |
 | <span id="slot-legend">**legend**</span><br>[MarkColorLegend sub-schema](#slot-legendvalues) | The key this channel's scale draws. |
 | <span id="slot-legendvalues">**legend.values**</span><br>[`stringArray`](/docs/config_guides/slot_types#stringarray) of strings or numbers = <code>[]</code> | The values an ordinal key lists, in this order; empty lists every value the loaded regions met. A value left out still paints, as Vega-Lite's `legend.values` and ggplot2's `breaks` leave it. |

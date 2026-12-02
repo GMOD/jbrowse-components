@@ -455,7 +455,7 @@ describe('a marks list in a config file', () => {
       messages(point({ color: { field: 'strand', palette: ['red'] } })),
     ).toEqual([
       expect.stringMatching(
-        /encoding\.color\.palette: unknown slot "palette" — MarkColor takes value, field, /,
+        /encoding\.color\.palette: unknown slot "palette" — MarkColor takes value, name, field, /,
       ),
     ])
   })
@@ -681,6 +681,22 @@ describe('a marks list in a config file', () => {
       found([{ mark: 'point', encoding: { y: 'score', shape: 'circle' } }]),
     ).toEqual([
       `warning field-spells-constant ${DISPLAY}.marks[0].encoding.shape.field`,
+    ])
+  })
+
+  it('warns on a legend beside a constant color and a name beside a field', () => {
+    expect(
+      found([
+        {
+          mark: 'rect',
+          encoding: { color: { value: 'red', legend: { title: 'Sites' } } },
+        },
+        { mark: 'rect', encoding: { color: { field: 'type', name: 'Type' } } },
+        { mark: 'rect', encoding: { color: { value: 'red', name: 'Site' } } },
+      ]),
+    ).toEqual([
+      `warning legend-beside-value ${DISPLAY}.marks[0].encoding.color.legend`,
+      `warning name-beside-field ${DISPLAY}.marks[1].encoding.color.name`,
     ])
   })
 

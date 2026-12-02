@@ -6424,6 +6424,10 @@ export const configManifest: ConfigManifest = {
                           "type": "(JexlString | (CssColor | undefined))"
                         },
                         {
+                          "name": "name",
+                          "type": "(string | undefined)"
+                        },
+                        {
                           "name": "field",
                           "type": "string"
                         },
@@ -9343,6 +9347,10 @@ export const configManifest: ConfigManifest = {
                       "type": "(JexlString | (CssColor | undefined))"
                     },
                     {
+                      "name": "name",
+                      "type": "(string | undefined)"
+                    },
+                    {
                       "name": "field",
                       "type": "string"
                     },
@@ -10030,6 +10038,10 @@ export const configManifest: ConfigManifest = {
                   "type": "(JexlString | (CssColor | undefined))"
                 },
                 {
+                  "name": "name",
+                  "type": "(string | undefined)"
+                },
+                {
                   "name": "field",
                   "type": "string"
                 },
@@ -10356,6 +10368,10 @@ export const configManifest: ConfigManifest = {
                     {
                       "name": "value",
                       "type": "(JexlString | (CssColor | undefined))"
+                    },
+                    {
+                      "name": "name",
+                      "type": "(string | undefined)"
                     },
                     {
                       "name": "field",
@@ -11037,6 +11053,10 @@ export const configManifest: ConfigManifest = {
                   "type": "(JexlString | (CssColor | undefined))"
                 },
                 {
+                  "name": "name",
+                  "type": "(string | undefined)"
+                },
+                {
                   "name": "field",
                   "type": "string"
                 },
@@ -11370,6 +11390,10 @@ export const configManifest: ConfigManifest = {
                     {
                       "name": "value",
                       "type": "(JexlString | (CssColor | undefined))"
+                    },
+                    {
+                      "name": "name",
+                      "type": "(string | undefined)"
                     },
                     {
                       "name": "field",
@@ -12055,6 +12079,10 @@ export const configManifest: ConfigManifest = {
                 {
                   "name": "value",
                   "type": "(JexlString | (CssColor | undefined))"
+                },
+                {
+                  "name": "name",
+                  "type": "(string | undefined)"
                 },
                 {
                   "name": "field",

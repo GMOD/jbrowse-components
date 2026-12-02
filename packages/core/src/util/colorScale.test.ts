@@ -137,6 +137,21 @@ const scaled = (scale: ColorScaleSlots, field = 'x'): ColorSlots => ({
   scale,
 })
 
+test('a legend beside a constant value is unread, and a name beside a field', () => {
+  expect(rules({ value: 'red' })).toEqual([])
+  expect(rules({ value: 'red', name: 'Active site' })).toEqual([])
+  expect(rules({ value: 'red', legend: { title: 'Sites' } })).toEqual([
+    'legend-beside-value',
+  ])
+  expect(
+    colorProblems({ value: 'red', legend: { title: 'Sites' } }, {})[0]?.message,
+  ).toBe(
+    "a constant value draws no scale's key, so legend.title is unread; name gives the constant its key entry",
+  )
+  expect(rules({ field: 'type', legend: { title: 'Type' } })).toEqual([])
+  expect(rules({ field: 'type', name: 'Type' })).toEqual(['name-beside-field'])
+})
+
 test('a color with no field says nothing', () => {
   expect(
     rules({ scale: { domain: ['b', 'a'], range: ['red'] } }, 'threshold'),

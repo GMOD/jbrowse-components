@@ -29,10 +29,12 @@ it takes, and which members of each.
 ## Color
 
 `encoding.color` is in one of three states. Unset, the track paints its own
-default. A `value` paints every feature one color. A `field` paints each feature
-by its value through a `scale`, and the track's key comes from the same object.
-A bare field name is short for `{ "field": … }`. The same threshold object
-applies to mapping quality on reads and to score on genes:
+default. A `value` paints every feature one color; on the mark display a `name`
+beside it gives that color an entry in the key, and marks sharing a name share
+the entry. A `field` paints each feature by its value through a `scale`, and the
+track's key comes from the same object, under its `legend`. A bare field name is
+short for `{ "field": … }`. The same threshold object applies to mapping quality
+on reads and to score on genes:
 
 ```json addtrack
 {

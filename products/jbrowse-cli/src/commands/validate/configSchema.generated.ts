@@ -10553,6 +10553,15 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                 "$ref": "#/$defs/CssColorOrJexl"
               }
             },
+            "name": {
+              "description": "the key entry a constant value draws; unset draws none.",
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "$ref": "#/$defs/PlainString"
+              }
+            },
             "field": {
               "description": "the feature field a scale reads, or a jexl expression over feature, which is slower per feature.",
               "default": "",

@@ -42,12 +42,19 @@ export const markLegendOptions = {
  * between the cut points `domain` lists). An `identity` scale paints each
  * feature the CSS color its `field` holds, or with no field the BED color it
  * carries. A string is the field, as
- * every channel's is inside `encoding`; a constant is `{ value }`. `legend`
- * shapes the key the scale draws.
+ * every channel's is inside `encoding`; a constant is `{ value }`, and
+ * `{ value, name }` gives it a key entry. `legend` shapes the key the scale
+ * draws.
  *
  * #example
  * ```js
  * { mark: 'bar', encoding: { y: 'score', color: { value: 'steelblue' } } }
+ * ```
+ * ```js
+ * {
+ *   mark: 'rect',
+ *   encoding: { color: { value: 'crimson', name: 'Active site' } },
+ * }
  * ```
  * ```js
  * { mark: 'point', encoding: { y: 'score', color: 'type' } }
@@ -144,6 +151,18 @@ export const markColorSchema = ConfigurationSchema(
       contextVariable: ['feature'],
     },
     // #endregion
+    /**
+     * #slot name
+     * The key entry a constant `value` draws, its text, as `scale.names`
+     * gives a scaled value its text. Marks whose constants share a name share
+     * one entry, in the first one's color, listed after the scaled keys. A
+     * constant with no name draws no key, and a name beside a `field` is
+     * unread, since the scale's key names its values.
+     */
+    name: {
+      type: 'maybeString',
+      description: 'the key entry a constant value draws; unset draws none',
+    },
     ...colorFieldSlot({
       fieldType: 'featureField',
       field:

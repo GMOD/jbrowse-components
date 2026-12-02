@@ -875,6 +875,19 @@ test('invalid on a constant color is named, since no feature lacks its value', (
   ).toEqual(['warning invalid-scale mark 0 encoding.color.scale.invalid'])
 })
 
+test('a legend beside a constant color is unread, as a name beside a field is', () => {
+  const colored = (color: Record<string, unknown>) => [
+    { mark: 'rect', encoding: { color } },
+  ]
+  expect(found(colored({ value: 'red', name: 'Active site' }))).toEqual([])
+  expect(found(colored({ value: 'red', legend: { title: 'Sites' } }))).toEqual([
+    'warning legend-beside-value mark 0 encoding.color.legend',
+  ])
+  expect(found(colored({ field: 'type', name: 'Type' }))).toEqual([
+    'warning name-beside-field mark 0 encoding.color.name',
+  ])
+})
+
 test('a scheme on an ordinal color samples a listed domain, and warns with none', () => {
   const colored = (scale: Record<string, unknown>) => [
     {

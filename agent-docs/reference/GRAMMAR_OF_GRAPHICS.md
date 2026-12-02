@@ -73,7 +73,11 @@ viridis, magma, inferno and cividis (`darkAtLowEnd`, `matrixColorEncodingOf`),
 since such a ramp paints every sparse cell a dark speck. The list is named, not
 measured: a luminance test also reversed every diverging ramp, whose light color
 is its middle. An unset color is the display's `unsetColor`, never written into
-the config (ADR-265).
+the config (ADR-265). A constant's key entry is `{ value, name }`, not
+Vega-Lite's `datum`: `datum` would put a data value through the scale, so a
+named constant would need a scale beside it to say its color, where `name`
+leaves the color in `value` and the text in one member, as `scale.names` holds
+a scaled value's. Constants sharing a `name` share the entry.
 
 ## The facet stage
 
