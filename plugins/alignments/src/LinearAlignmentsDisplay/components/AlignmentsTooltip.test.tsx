@@ -75,3 +75,26 @@ test('a tick names its partner chromosomes, not mates', () => {
   expect(text).not.toContain('Mate')
   expect(text).not.toContain('Translocation')
 })
+
+// Two clusters reaching one tick can land on one base, each a row.
+test('a tick lists two landing sites at one base as two rows', () => {
+  const error = jest.spyOn(console, 'error').mockImplementation(() => {})
+  const locus = { refName: 'chr7', bp: 5000, base: 5000 }
+  const { getByRole } = renderTip({
+    type: 'arcLine',
+    refName: 'chr1',
+    position: 1000,
+    partnerRefNames: ['chr7'],
+    partnerLoci: [
+      { ...locus, support: 2 },
+      { ...locus, support: 1 },
+    ],
+    support: 3,
+    partnerOffView: true,
+  })
+  const text = getByRole('tooltip', { hidden: true }).textContent
+  expect(text).toContain('chr7:5,001 (2 reads)')
+  expect(text).toContain('chr7:5,001 (1 read)')
+  expect(error).not.toHaveBeenCalled()
+  error.mockRestore()
+})
