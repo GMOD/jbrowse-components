@@ -12,12 +12,13 @@ import {
   sectionOrder,
 } from '../shared/groupFeatures.ts'
 import {
-  buildJunctionsStripKeys,
   buildRawDataByGroup,
   buildReadIdIndex,
   hasNamedGroups,
+  loadedJunctionsByGroup,
   orderedGroups,
   splitOverflowKeys,
+  stripKeysByGroup,
 } from './groupedDataMaps.ts'
 
 import type { JunctionRecord } from '../RenderAlignmentDataRPC/pileupData.fixture.ts'
@@ -491,15 +492,17 @@ const crossing: JunctionRecord[] = [
 // Every region of these fixtures is on one chromosome; the per-refName partition
 // itself is covered in features/junctions/junctions.test.ts.
 function downKeys(
-  rpcDataMap: Parameters<typeof buildJunctionsStripKeys>[0],
+  rpcDataMap: Parameters<typeof loadedJunctionsByGroup>[0],
   minReads: number,
   placement: 'overlay' | 'below' | 'auto',
 ) {
-  return buildJunctionsStripKeys(rpcDataMap, {
-    filter: { minReads },
+  return stripKeysByGroup(
+    loadedJunctionsByGroup(rpcDataMap, {
+      filter: { minReads },
+      refNameFor: () => 'chr1',
+    }),
     placement,
-    refNameFor: () => 'chr1',
-  })
+  )
 }
 
 // The lanes the strip is reserved for: the keys whose set is non-empty, which is
@@ -560,7 +563,7 @@ test('auto pools a group across regions, but not across groups', () => {
 
 // A lane with no junction must be named as not needing the
 // strip, so `computeStackedSections` can drop it rather than leaving dead space.
-test('buildJunctionsStripKeys: names only the lanes needing the strip', () => {
+test('stripKeysByGroup: names only the lanes needing the strip', () => {
   const m = new Map([
     [
       0,
@@ -582,7 +585,7 @@ test('buildJunctionsStripKeys: names only the lanes needing the strip', () => {
   expect(lanes(m, 0, 'overlay')).toEqual([])
 })
 
-test('buildJunctionsStripKeys: auto names only the lane whose junctions cross', () => {
+test('stripKeysByGroup: auto names only the lane whose junctions cross', () => {
   const m = new Map([
     [
       0,
@@ -601,17 +604,16 @@ test('buildJunctionsStripKeys: auto names only the lane whose junctions cross', 
   expect(lanes(m, 0, 'auto')).toEqual(['crossing'])
 })
 
-test('buildJunctionsStripKeys: the keys name the junctions the overlay will look up', () => {
-  // The set is the whole junctions side decision — the layout reserves off its
-  // size and `projectJunctionArcs` places each arc off its membership, so a lane
-  // has to name WHICH junction goes down, not just that one does.
+test('stripKeysByGroup: the keys name the junctions the overlay will look up', () => {
+  // The layout reserves off the set's size and the band feed places each arc
+  // off its membership, so a lane names WHICH junction goes down.
   const m = new Map([
     [0, grouped([{ key: '', data: junctionResult(crossing) }])],
   ])
   expect([...downKeys(m, 0, 'auto').get('')!]).toEqual(['chr1:300:700'])
 })
 
-test('buildJunctionsStripKeys: a hidden lane is never named', () => {
+test('stripKeysByGroup: a hidden lane is never named', () => {
   const m = new Map([
     [
       0,
@@ -624,12 +626,14 @@ test('buildJunctionsStripKeys: a hidden lane is never named', () => {
       ]),
     ],
   ])
-  const keys = buildJunctionsStripKeys(m, {
-    filter: { minReads: 0 },
-    placement: 'below',
-    refNameFor: () => 'chr1',
-    hidden: new Set(['self']),
-  })
+  const keys = stripKeysByGroup(
+    loadedJunctionsByGroup(m, {
+      filter: { minReads: 0 },
+      refNameFor: () => 'chr1',
+      hidden: new Set(['self']),
+    }),
+    'below',
+  )
   expect([...keys.keys()]).toEqual(['shown'])
 })
 

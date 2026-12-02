@@ -1,25 +1,9 @@
-// The junction set behind junction arcs, and which sub-band each junction lands
-// in. Both questions are answered here, in genomic bp, from the worker's
-// `rpcDataMap` alone:
-//
-//   - the LAYOUT asks whether a lane needs the junctions strip reserved
-//     (`junctionsStripKeysByGroup` -> non-empty set), and must not depend on
-//     pan/zoom or the pileup would re-lay-out on every frame;
-//   - the OVERLAY/EXPORT asks which side to draw each arc on
-//     (`projectJunctionArcs`, which looks its arcs up in the same set).
-//
-// They used to be two separate O(n^2) crossing passes — a genomic one over every
-// loaded region for the layout, a screen-space one over the visible ones for the
-// geometry — that were only *argued* to agree ("it only ever over-reserves").
-// Nothing enforced it, and under-reservation is the bad direction: the down
-// sub-band draws only in a strip the layout reserved, so an arc sent down in a
-// lane that reserved none drew nowhere. One decision, read by both, cannot
-// disagree with itself.
-//
-// Genomic bp rather than screen px is also the more stable answer: interleaving
-// survives any monotonic projection, so within a region it matches what a
-// screen-space assignment would decide, and it doesn't flip an arc between bands
-// as regions scroll in and out of view.
+// The junction set behind junction arcs, and which band each junction lands
+// in, decided in genomic bp from the worker's `rpcDataMap` alone. The layout
+// reserves the strip off the same set the band feed places arcs by
+// (`junctionsStripKeysByGroup`), so the two cannot disagree, and interleaving
+// survives any monotonic projection, so a pan neither re-lays out the pileup
+// nor flips an arc between bands.
 
 import { adapterRefName, adapterRefNameText } from '@jbrowse/core/util'
 import { passesFloor } from '@jbrowse/core/util/fieldPredicate'
@@ -57,15 +41,12 @@ export const JUNCTIONS_PLACEMENTS = [
 ] as const
 export type JunctionsPlacement = (typeof JUNCTIONS_PLACEMENTS)[number]
 
-// A junction's identity, and the ONE spelling of it. The layout's side
-// assignment and the geometry's cross-region merge both key on this, so a
-// mismatch between them is not expressible. refName is part of the key because
-// two chromosomes on screen at once (a fusion view) share nothing but a bp
-// number line — without it, chr1:10k-50k and chr2:30k-70k read as one junction's
-// worth of interleaving and reserved a strip no arc was ever bound for. A
-// junction other than a splice keys its kind too, so junctions of two kinds
-// over one span stay two junctions, and a join between two references keys
-// its end's refName and the way each foot runs, which no kind names there.
+// A junction's identity. refName is part of it because two chromosomes on
+// screen share nothing but a bp number line. A junction other than a splice
+// keys its kind too, so junctions of two kinds over one span stay two
+// junctions, and a join between two references keys its end's refName and the
+// way each foot runs, which no kind names there. The strand stays out: the
+// heaviest copy decides it, so a region loading later can change it.
 export function junctionKey(
   j: Pick<MergedJunction, 'refName' | 'start' | 'end'> &
     Partial<Pick<MergedJunction, 'kind' | 'endRefName' | 'feet'>>,
@@ -186,17 +167,13 @@ export interface RegionJunctions {
 //
 // The display merges every LOADED region once (`loadedJunctionsByGroup`), and
 // the band draws those junctions that touch a region on screen
-// (`junctionSections`): a subset of the regions could only count fewer reads
-// and miss the deeper foot.
+// (`junctionSections`).
 //
 // MERGE FIRST, CLASSIFY, FILTER AFTER, and the order is the whole reason this is
 // two loops. Both filters test a property of the JUNCTION and the merge is what
 // resolves it: the count is the max over the copies, and each motif half is
-// whichever copy managed to read it. Dropping a copy on the way in threw its
-// answer away with it — a junction reported non-canonical/40 by the region whose
-// sequence window covers the intron and unknown/3 by one whose window stops
-// short survived, under "Hide non-canonical junctions", as a 3-read untinted
-// arc. Order-independent, so neither copy arriving first made it visible.
+// whichever copy managed to read it, so a copy filtered on the way in would
+// take its answer with it.
 //
 // The halves merge SEPARATELY, which is what makes the motif resolvable at all
 // when no single region holds both ends — the collapsed-intron layout, where

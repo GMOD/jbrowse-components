@@ -6,7 +6,7 @@ import { junctionKey } from '../../features/junctions/junctions.ts'
 import { drawAlignmentsToCtx } from '../renderers/Canvas2DAlignmentsRenderer.ts'
 import { junctionsBandsOf, junctionLabels } from '../renderers/junctionMarks.ts'
 import { makeTestPalette, makeTestRenderState } from '../testUtils.ts'
-import { junctionArcKey, junctionFeatureId } from './junctionArcs.ts'
+import { junctionFeatureId } from './junctionArcs.ts'
 import {
   resolveJunctionHover,
   selectedJunctionHighlight,
@@ -415,9 +415,11 @@ describe('the painter', () => {
   })
 })
 
-describe('junctionArcKey', () => {
+describe('junctionFeatureId', () => {
   it('names a junction by where it is', () => {
-    expect(junctionArcKey(junction(1000, 2000))).toBe('chr1:1000:2000')
+    expect(junctionFeatureId('', junction(1000, 2000))).toBe(
+      'junctions--chr1:1000:2000',
+    )
   })
 
   it('scopes a selection to its group', () => {

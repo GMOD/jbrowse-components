@@ -96,7 +96,7 @@ function collapsedOpts(
 }
 
 // The side assignment the display would hand these regions in 'auto': merged in
-// genomic bp over every loaded region, exactly as `buildJunctionsStripKeys` does it
+// genomic bp over every loaded region, exactly as `loadedJunctionsByGroup` does it
 // for the layout. Used where a test is about the two agreeing.
 function autoDownKeys(perRegion: PileupDataResult[]) {
   return stripJunctionKeys(

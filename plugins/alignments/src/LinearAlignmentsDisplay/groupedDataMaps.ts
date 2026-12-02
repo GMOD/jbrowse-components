@@ -64,10 +64,6 @@ export interface LoadedJunctionsOpts {
   hangs?: (j: MergedJunction) => boolean
 }
 
-export interface JunctionSidesOpts extends LoadedJunctionsOpts {
-  placement: JunctionsPlacement
-}
-
 // Per group, the junctions its loaded regions' copies merge into and the
 // filter passes, by `junctionKey`, less any the band cannot hang. Genomic bp
 // over every *loaded* region, so it depends only on `rpcDataMap` and the
@@ -112,27 +108,6 @@ export function stripKeysByGroup(
       key,
       stripJunctionKeys(junctions.values(), placement),
     ]),
-  )
-}
-
-// Per group, which of its junctions land in the junctions strip, keyed by
-// `junctionKey`. Two questions come off this one scan, and sharing the set is
-// what makes them agree: the LAYOUT asks whether a lane needs the strip reserved
-// at all (a non-empty set), and the OVERLAY asks which side to draw each arc on.
-// A strip-bound arc draws only in a strip the layout reserved, so any
-// under-reserving disagreement drops those arcs.
-//
-// Over the loaded junctions (`loadedJunctionsByGroup`): projecting to screen
-// px would re-lay-out the pileup on every pan frame and flip an arc between
-// bands as regions scroll in and out of view. Interleaving survives any
-// monotonic projection, so the answer is the same.
-export function buildJunctionsStripKeys(
-  rpcDataMap: ReadonlyMap<number, GroupedAlignmentsResult>,
-  opts: JunctionSidesOpts,
-) {
-  return stripKeysByGroup(
-    loadedJunctionsByGroup(rpcDataMap, opts),
-    opts.placement,
   )
 }
 
