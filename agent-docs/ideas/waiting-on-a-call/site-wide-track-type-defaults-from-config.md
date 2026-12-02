@@ -1,12 +1,12 @@
 ---
 name: site-wide-track-type-defaults-from-config
-description: An admin cannot set a config.json default for every track of a type, only per-track `displayDefaults`. A static `configuration.trackTypeDefaults` is feasible and waits on whether the need is real.
+description: An admin cannot set a config.json default for every track of a type, only per-track `displayDefaults`. A static `configuration.trackTypeDefaults` is feasible; the call is the admin key.
 ---
 
 # Site-wide track-type defaults from config
 
 An admin cannot set a `config.json` default for every track of a type, only a
-track's own `displayDefaults`. Waits on whether the need is real. ADR-111 backed
+track's own `displayDefaults`. The call is the admin key. ADR-111 backed
 out a user-editable layer; a static admin tier needs none of that machinery,
 since a share link opens on the same `config.json`. Two lessons bind it:
 at-default and unset are the same bytes, and no read-time cascade in `getConf`

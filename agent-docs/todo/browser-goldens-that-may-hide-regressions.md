@@ -1,14 +1,19 @@
 ---
 name: browser-goldens-that-may-hide-regressions
 description: "Failing canvas2d browser tests from a 2026-10-25 sweep whose new capture may be a regression. Re-run the sweep once at the release candidate and rule on what still fails, before anyone runs -u."
+metadata:
+  area: browser-tests
+  category: ready
+  order: 2
+  first_move: "on the release candidate, run `node browser-tests/runner.ts --backend=canvas2d` from `products/jbrowse-web` and read each listed test's `.diff-visual.png` first"
 ---
 
 # Browser goldens that may hide regressions
 
 A `node browser-tests/runner.ts --backend=canvas2d` sweep at 9e24a41973
 (2026-10-25) left these failing. No CI runs the goldens, and the list is too old
-to rule on. **Recommended: re-run the sweep once on the release candidate, look
-at these first, then `-u` the rest and delete this.**
+to rule on. **The release candidate is the moment. Re-run the sweep once on
+it, look at these first, then `-u` the rest and delete this.**
 
 - Pictures: `inversion paired BAM coverage-only` and `inversion pbsim
   coverage-only` (reads under the coverage), `structural variant VCF track

@@ -9,7 +9,7 @@ import type React from 'react'
 // point of the split is the other direction. A module that only issues RPCs
 // takes an `RpcHost` and its type graph stops at the RPC registry, where taking
 // a whole session put `PluginManager`, the configuration schemas and every
-// widget in it — see `agent-docs/ideas/waiting-on-a-call/lightweight-toolkit.md` and
+// widget in it — see `agent-docs/ideas/ready/plugin-code-names-a-session-slice-not-the-application.md` and
 // `scripts/moduleClosure.ts` for the number.
 //
 // Nothing app-shaped may be imported here. `AssemblyManager` is the service

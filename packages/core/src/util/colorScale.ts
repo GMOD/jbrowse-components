@@ -75,7 +75,11 @@ export interface ColorScaleSlots {
   invalid?: string
 }
 
-/** A channel's `legend` as written. */
+/**
+ * A channel's `legend` as written. `legend.values` and `legend.missingLabel`
+ * join a color object only where its key reads them, so they stay on the mark
+ * display's color (`markColorConfigSchema.ts`); protein3d declares its own.
+ */
 export interface ColorLegendSlots {
   title?: string
   /** A threshold key's direction: its highest interval first. */

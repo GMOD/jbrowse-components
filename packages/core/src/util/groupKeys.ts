@@ -12,7 +12,9 @@ export const OVERFLOW_GROUP_KEY = '\u0000overflow'
 // Hard ceiling on the sections an alignments grouping may stack, since each
 // runs its own coverage pipeline; the tail past it merges into the overflow
 // section. The feature and mark facets stack every value. Also the point past
-// which a value scan stops counting a field's distinct values.
+// which a value scan stops counting a field's distinct values. Coalescing the
+// per-lane depth buffers saves nothing (40 lanes over 100 kb is 48 MB either
+// way, strands tracked); a binned depth sweep would make this a policy number.
 export const MAX_GROUPS = 40
 
 /**

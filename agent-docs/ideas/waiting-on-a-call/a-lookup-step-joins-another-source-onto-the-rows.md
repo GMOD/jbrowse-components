@@ -27,6 +27,6 @@ mark display has none, so this reserves the name and shape.
   field.
 
 **The call**: whether the mark display wants a join, and which source forms.
-Additive, after 5.0.0.
-[every-color-object-takes-breaks-and-a-missing-label](every-color-object-takes-breaks-and-a-missing-label.md)
-is the plugin's other ask.
+Additive, after 5.0.0. The plugin's other ask, `legend.values` and
+`legend.missingLabel` beyond the mark display, was declined at
+`ColorLegendSlots` (`colorScale.ts`).

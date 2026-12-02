@@ -8,8 +8,10 @@ description: An RF mate-pair library's true pairs point outward, but the alignme
 Long-insert mate-pair libraries (2–10 kb) read outward, so a true pair is RL. LR
 is normal throughout (`pairCategory.ts`, `isConcordantFRPair`,
 `isConcordantPairRead`), so every true pair paints RL and stays as an arc.
-NxTrim BAMs are already FR. Keep parked: the Nextera kit is discontinued and the
-value is legacy SRA and GIAB data. Test BAM: GIAB HG002 6 kb Nextera mate pair
+NxTrim BAMs are already FR. The call is whether an `auto | fr | rf` setting
+ships; internally option (c) is ruled. The Nextera kit is discontinued, no demo
+or test config holds mate-pair data, and the value is legacy SRA and GIAB data.
+Test BAM: GIAB HG002 6 kb Nextera mate pair
 (`ftp-trace.ncbi.nlm.nih.gov/giab/ftp/data/AshkenazimTrio/HG002_NA24385_son/NIST_Stanford_Illumina_6kb_matepair/bams/`),
 every proper pair RL.
 

@@ -1,6 +1,6 @@
 ---
 name: lightweight-toolkit
-description: Someone who wants the JBrowse engine without the app has nothing to install, since bring-your-own is a docs site. Covers the silent failures on the way to one track and the session interface that blocks a small host.
+description: Someone who wants the JBrowse engine without the app has nothing to install, since bring-your-own is a docs site. Covers the silent failures on the way to one track, naming the engine a small host composes, and `queueDialog` leaking the application.
 ---
 
 # JBrowse as a lightweight toolkit
@@ -36,22 +36,8 @@ own display is `plotting_features.md`. Not a bundle-size argument
   recovery) is on npm with the right dependency shape; offering it is packaging
   and naming.
 
-## Keeping the session interface split
+The call is the engine's package name and whether `requestSettings` joins the
+plugin API.
 
-`getSession(self)` hands a caller the whole application. The slices in
-`util/types/services.ts` (`RpcHost`, `PaletteHost`, `NotificationSink`,
-`DialogHost`) and `renderingServices.ts` (`AssemblyHost`) let a display name what
-it needs, and `scripts/moduleClosure.test.ts` holds the type closures.
-
-- **Cheap and dear slices live in separate files.** `AssemblyManager` and
-  `TrackCatalog` drag ~370 files into any caller's type graph; the other four
-  cost nothing.
-- **Displays and menus name `AbstractSessionModel` again**: the Hi-C comparison
-  menu, the multi-way display's `afterAttach.ts` and `laneHolders.ts`,
-  `trackTableModel.ts`, `TrackLabelRefNameWarning.tsx`. Each wants a member or
-  two. A lint rule refusing the name outside an allow-list is what keeps it from
-  leaking; the administration UI is correctly on that list.
-- **The `SessionWithX` family still `extends AbstractSessionModel`**, so naming
-  one names the application. Cutting the base gave 44 errors, all in
-  `packages/app-core`, which uses `SessionWithDrawerWidgets` for the whole
-  session; the fix belongs there.
+Keeping the session interface split is ruled work:
+[plugin-code-names-a-session-slice-not-the-application](../ready/plugin-code-names-a-session-slice-not-the-application.md).
