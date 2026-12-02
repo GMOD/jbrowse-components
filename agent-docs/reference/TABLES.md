@@ -70,6 +70,12 @@ no compiler between them.
   `arcHeight` is 0: the display draws its dome half as tall as its feet are
   apart on screen, held at the band's reach, and a host draws it the same.
   `endRefName` keeps the SA tag's spelling, as a mate's contig does.
+- An `arcTicks` row is the read-connection band's stem at a breakend whose
+  partner is on another contig: the band's height (`arcScale.heightPx`) from
+  the baseline its arcs rise from, with a foot `glyph.tickFootPx` long along
+  that baseline, running `foot` (1 forward, -1 back along the genome, the side
+  its junction keeps) and stopping at its region's edge. `foot` is read off
+  the tick the display draws (`alignmentsGeometry.parity.test.ts`).
 - `junctions` rows come by section, then the junctions within one reference
   before the joins between two, each the fewest reads first (`inPaintOrder`).
   The display paints region by region in that order, so across regions the

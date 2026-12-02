@@ -172,6 +172,7 @@ function sectionConnections(
         paint.slotColor[ARC_COLOR_INTERCHROM]!,
       ),
       width: Array.from(own.arcLineSupport.subarray(0, ticks), paint.widthOf),
+      foot: Array.from(own.arcLineDirs.subarray(0, ticks), Math.sign),
     },
   }
 }
@@ -202,7 +203,11 @@ function connectionsInWindow(
  * arc's genomic radius, or the read cloud's |TLEN| jittered as the display
  * jitters it so coincident pairs separate; `span` is the distance itself. An
  * arc is listed once, under the region holding its near foot, else its far
- * one, else the first its span crosses. An arc draws no breakend feet.
+ * one, else the first its span crosses. An arc draws no breakend feet; a
+ * tick draws one, a stem the band's height standing on the baseline the
+ * arcs rise from, with a foot `glyph.tickFootPx` long along that baseline,
+ * running `foot` (1 forward, -1 back along the genome, the side its junction
+ * keeps) from `position` and stopping at its region's edge.
  */
 export function readConnectionTables(
   host: AlignmentsTablesHostModel,

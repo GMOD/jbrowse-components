@@ -11,6 +11,7 @@ import AlignmentsPlugin, {
   isLinearAlignmentsDisplay,
 } from '@jbrowse/plugin-alignments'
 
+import { ARC_TICK_FOOT_PX } from '../../../../plugins/alignments/src/LinearAlignmentsDisplay/renderers/arcMarks.ts'
 import { sectionDipFloor } from '../../../../plugins/alignments/src/LinearAlignmentsDisplay/sectionLayout.ts'
 import { makeTestPalette } from '../../../../plugins/alignments/src/LinearAlignmentsDisplay/testUtils.ts'
 import { makePileupDataResult } from '../../../../plugins/alignments/src/RenderAlignmentDataRPC/pileupData.fixture.ts'
@@ -69,6 +70,7 @@ const GEOMETRY_DECISIONS = [
   'connectors',
   'junctions',
   'arcs',
+  'arcTicks',
   'mismatchColors',
 ] as const
 
@@ -288,6 +290,18 @@ function modelGeometry(
   )
   const arcSlotColor = buildArcColorPalette(palette).map(normalizedRgbToHex)
   const baseColors = effectiveBaseColors(m.renderState)
+  const arcTicks = [...m.themed.arcFeedsByGroup].flatMap(([key, byRegion]) =>
+    [...byRegion.values()].flatMap(({ ticks, tickHits }) =>
+      tickHits.flatMap((hit, i) =>
+        hit.kind === 'tick' &&
+        windows.some(w => hit.bp >= w.start && hit.bp < w.end)
+          ? [
+              `${labelOf.get(key)} ${hit.bp} ${hit.support} ${hit.partnerRefNames.join(',')} foot ${linkFootDir(ticks.feet?.[i] ?? 0, 0)}`,
+            ]
+          : [],
+      ),
+    ),
+  )
   return {
     sections: sections.map(s => s.label),
     rows: m.showPileup ? readRows(sections, shown) : {},
@@ -312,6 +326,7 @@ function modelGeometry(
         ),
       ),
     ]),
+    arcTicks: sorted(arcTicks),
     mismatchColors:
       m.showPileup && m.showMismatches
         ? Object.fromEntries(
@@ -378,6 +393,12 @@ function exportGeometry(t: AlignmentTables) {
       t.arcs.start.map(
         (start, i) =>
           `${t.arcs.section[i]} ${start}-${t.arcs.end[i]} ${t.arcs.color[i]}`,
+      ),
+    ),
+    arcTicks: sorted(
+      t.arcTicks.position.map(
+        (position, i) =>
+          `${t.arcTicks.section[i]} ${position} ${t.arcTicks.support[i]} ${t.arcTicks.partners[i]} foot ${t.arcTicks.foot[i]}`,
       ),
     ),
     mismatchColors: Object.fromEntries(
@@ -610,6 +631,41 @@ describe('split reads joining two contigs, each breakend in a window', () => {
     },
   ])
 })
+
+const EACH_BREAKEND = TRANSLOCATION_LOCI.regions.map(region => ({
+  adapterConfig: TRANSLOCATION_LOCI.adapterConfig,
+  regions: [region],
+}))
+
+describe.each(EACH_BREAKEND)(
+  'split reads leaving $regions.0.refName, the one displayed contig, under read connections',
+  fixture => {
+    parityCases(geometryParity(fixture), [
+      {
+        name: 'read connections',
+        config: { ...TALL, readConnections: { show: true } },
+      },
+      {
+        name: 'facet by strand, read connections',
+        config: { ...TALL, facet: 'strand', readConnections: { show: true } },
+      },
+    ])
+  },
+)
+
+test('a tick for a partner off screen carries the foot the band draws it with, back where the reads leave ctgA and forward where they enter ctgB', async () => {
+  const feet = await Promise.all(
+    EACH_BREAKEND.map(async fixture => {
+      const t = await engine.alignments({
+        ...fixture,
+        display: { ...TALL, readConnections: { show: true } },
+      })
+      expect(t.glyph.tickFootPx).toBe(ARC_TICK_FOOT_PX)
+      return [...new Set(t.arcTicks.foot)]
+    }),
+  )
+  expect(feet).toEqual([[-1], [1]])
+}, 60_000)
 
 async function translocationDisplay(regions: TablesRegion[]) {
   const { display: m, dispose } =

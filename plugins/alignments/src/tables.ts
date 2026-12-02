@@ -59,6 +59,7 @@ import {
 } from './LinearAlignmentsDisplay/groupLayout.ts'
 import { loadedJunctionsByGroup } from './LinearAlignmentsDisplay/groupedDataMaps.ts'
 import { junctionKeyOf } from './LinearAlignmentsDisplay/keyWindows.ts'
+import { ARC_TICK_FOOT_PX } from './LinearAlignmentsDisplay/renderers/arcMarks.ts'
 import {
   intronAlpha,
   shouldDrawOverlaps,
@@ -1229,6 +1230,7 @@ function laidOutTables(
       coverageInset: YSCALEBAR_LABEL_OFFSET,
       interbaseTop: interbaseEdgePx(0, 0, 0),
       footPx: LINK_FOOT_PX,
+      tickFootPx: ARC_TICK_FOOT_PX,
     },
     readPitch: {
       featureHeight,

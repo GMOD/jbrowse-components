@@ -23,6 +23,7 @@ exports[`each call answers the tables and columns a host reads by name 1`] = `
     "arcSpanMax": "number",
     "arcTicks": {
       "color": "array",
+      "foot": "array",
       "partners": "array",
       "position": "array",
       "region": "array",
@@ -141,6 +142,7 @@ exports[`each call answers the tables and columns a host reads by name 1`] = `
       "interbaseTop": "number",
       "intronAlpha": "number",
       "label": "object",
+      "tickFootPx": "number",
     },
     "indicators": {
       "color": "array",
@@ -312,6 +314,7 @@ exports[`each call answers the tables and columns a host reads by name 1`] = `
     "arcSpanMax": "number",
     "arcTicks": {
       "color": "array",
+      "foot": "array",
       "partners": "array",
       "position": "array",
       "region": "array",
@@ -430,6 +433,7 @@ exports[`each call answers the tables and columns a host reads by name 1`] = `
       "interbaseTop": "number",
       "intronAlpha": "number",
       "label": "object",
+      "tickFootPx": "number",
     },
     "indicators": {
       "color": "array",
