@@ -64,15 +64,25 @@ export function strandSign(strand: number) {
 }
 
 // The strand vote, e.g. '4 +, 1 -', or '1 +, 0 -, 9 untagged' where fewer
-// reads were tagged than counted; undefined where every read was tagged on one
-// strand.
-export function strandVotes(fwd: number, rev: number, count: number) {
+// reads were tagged than counted; 'from the splice motif' where no read was
+// tagged and the motif gave the strand; undefined where every read was tagged
+// on one strand, or none was and no motif was read.
+export function strandVotes(
+  fwd: number,
+  rev: number,
+  count: number,
+  strand: number,
+) {
   const untagged = count - fwd - rev
-  return untagged > 0
-    ? `${fwd} +, ${rev} -, ${untagged} untagged`
-    : fwd > 0 && rev > 0
-      ? `${fwd} +, ${rev} -`
-      : undefined
+  return fwd + rev === 0
+    ? strand === 0
+      ? undefined
+      : 'from the splice motif'
+    : untagged > 0
+      ? `${fwd} +, ${rev} -, ${untagged} untagged`
+      : fwd > 0 && rev > 0
+        ? `${fwd} +, ${rev} -`
+        : undefined
 }
 
 // One end's dinucleotide as a byte, 0 when it was never read.

@@ -145,7 +145,12 @@ export function junctionWidgetFeature(
         }
   const scored = { ...location, score: junction.count }
   const motif = junctionMotifLabel(junction.motif, junction.strand)
-  const votes = strandVotes(junction.fwd, junction.rev, junction.count)
+  const votes = strandVotes(
+    junction.fwd,
+    junction.rev,
+    junction.count,
+    junction.strand,
+  )
   // Named like its siblings (openIndicatorWidget, openCigarWidget) so the
   // widget has a heading; without one it opened titled by nothing, leaving the
   // bare `type: 'skip'` to explain what had been clicked.

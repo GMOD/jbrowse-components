@@ -206,7 +206,8 @@ describe('a strand vote', () => {
     [3, 3, 6, 0, 'unknown (3 +, 3 -)', '3 +, 3 -'],
     [5, 0, 5, 1, '+', undefined],
     [1, 0, 10, 1, '+ (1 +, 0 -, 9 untagged)', '1 +, 0 -, 9 untagged'],
-    [0, 0, 5, 0, 'unknown (0 +, 0 -, 5 untagged)', '0 +, 0 -, 5 untagged'],
+    [0, 0, 5, 0, 'unknown', undefined],
+    [0, 0, 5, -1, '- (from the splice motif)', 'from the splice motif'],
   ] as const
 
   it('states the counts beside the strand in the tooltip, the untagged reads too', () => {
