@@ -1422,14 +1422,14 @@ A data file (local path or URL) opens as a track of the type its name says, e.g.
 - `--session` — a JBrowse 2 session JSON exported from File → Export session
 - `--config` — a full JBrowse 2 config.json, or its URL (e.g.
   [data/config.json](data/config.json))
-
-Each of the three, like `--spec`, takes a path to the JSON, the JSON itself
-inline, or `-` to read it from stdin; only one flag can read stdin.
-
 - `--track` — show a trackId already in the config (from `--genome`/`--config`),
   e.g. `--track hg19-ncbiRefSeqCurated`; repeatable, and accepts the same
   display modifiers as the track-type flags
 - `--defaultSession` — use the `defaultSession` embedded in `--config`
+
+`--trackConfigs`, `--session` and `--config`, like `--spec`, each take a path to
+the JSON, the JSON itself inline, or `-` to read it from stdin; only one flag
+can read stdin.
 
 ### Output params
 
