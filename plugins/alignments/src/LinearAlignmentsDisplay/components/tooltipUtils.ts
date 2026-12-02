@@ -101,8 +101,8 @@ export interface ArcTooltipPayload {
   refName: string
   // The two endpoints in absolute genomic bp, ordered left-to-right — UNLESS
   // `endRefName` is set, where they are the bases the read holds at
-  // `refName`'s end and `endRefName`'s end (`connectionEndBase`), in that order
-  // and ordering them would be meaningless.
+  // `refName`'s end and `endRefName`'s end (`PendingArcEndpoints.p1Base`), in
+  // that order and ordering them would be meaningless.
   start: number
   end: number
   // The far end's chromosome, present only when it differs from `refName`. An
@@ -143,8 +143,8 @@ export interface ArcTooltipPayload {
 export interface ArcLineTooltipPayload {
   type: 'arcLine'
   refName: string
-  // The base the read holds at the breakpoint (`connectionEndBase`), as each
-  // of `partnerLoci` is its far end's.
+  // The base the read holds at the breakpoint (`PendingArcEndpoints.p1Base`),
+  // as each of `partnerLoci` is its far end's.
   position: number
   // The chromosome(s) the reads through this breakpoint have their partners on,
   // sorted. Never empty. More than one is a genuinely complex rearrangement
@@ -521,14 +521,15 @@ export function formatArcTooltip(
   join?: ArcJoin,
 ): ArcTooltipPayload {
   if (join !== undefined && join.endRefName !== refName) {
-    const { endRefName, feet, split } = join
+    const { endRefName, bases } = join
     return {
       type: 'arc',
       refName,
-      // NOT ordered: `x1` belongs to `refName` and `x2` to `endRefName`, and
-      // swapping them would put each coordinate under the other's chromosome.
-      start: connectionEndBase(hit.x1, feet[0], split),
-      end: connectionEndBase(hit.x2, feet[1], split),
+      // NOT ordered: the first base belongs to `refName` and the second to
+      // `endRefName`, and swapping them would put each coordinate under the
+      // other's chromosome.
+      start: bases[0],
+      end: bases[1],
       endRefName,
       support: hit.support,
       category,
@@ -583,16 +584,6 @@ export function formatArcTooltip(
 // A connector tick's hover. `refName` is the region the tick is drawn in —
 // which the hit result cannot carry, since the feed is bucketed by refName and
 // each region's array holds only its own.
-/**
- * The base the read holds at a connection's end, as the junctions band prints
- * a join's (`breakendBase`). A split read's piece lies along its foot; a
- * pair's end is its read's outer edge, whose foot points away from the read
- * (`pairOuterDir`), so the read lies against it.
- */
-export function connectionEndBase(bp: number, foot: number, split: boolean) {
-  return breakendBase(bp, split ? foot : -foot)
-}
-
 export function formatArcLineTooltip(
   hit: TickHit,
   refName: string,
@@ -601,12 +592,9 @@ export function formatArcLineTooltip(
   return {
     type: 'arcLine',
     refName,
-    position: connectionEndBase(hit.bp, hit.foot, hit.split),
+    position: hit.base,
     partnerRefNames: hit.partnerRefNames,
-    partnerLoci: hit.partnerLoci.map(locus => ({
-      ...locus,
-      bp: connectionEndBase(locus.bp, locus.foot, locus.split),
-    })),
+    partnerLoci: hit.partnerLoci.map(locus => ({ ...locus, bp: locus.base })),
     support: hit.support,
     partnerOffView,
   }

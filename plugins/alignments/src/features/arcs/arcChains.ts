@@ -24,6 +24,7 @@ import { adapterRefName } from '@jbrowse/core/util'
 import { isMatePlacedRead, isPlacedRead } from '../../shared/placedReads.ts'
 import { nextRefAt } from '../../shared/readNextRefs.ts'
 import { getOrCreate } from '../../shared/util.ts'
+import { breakendBase } from '../junctions/junctionClass.ts'
 import { MATE_CLIP_UNKNOWN } from './arcTypes.ts'
 
 import type { WorkerPileupData } from '../../RenderAlignmentDataRPC/types.ts'
@@ -207,10 +208,12 @@ function splitJunctionArc(
     p1Bp: bp1,
     p1Strand: a1.strand,
     p1Dir: dir1,
+    p1Base: breakendBase(bp1, dir1),
     p2Ref: a2.refName,
     p2Bp: bp2,
     p2Strand: a2.strand,
     p2Dir: dir2,
+    p2Base: breakendBase(bp2, dir2),
     isSplit: true,
     readGap: a2.clipAtStart - (a1.clipAtStart + a1.alignedBases),
     offScreen,
@@ -264,6 +267,12 @@ export function pairOuterDir(entry: ReadEntry) {
   return readTrailingBodyDir(strandOf(entry))
 }
 
+/** The base the read holds at `pairOuterBp`'s edge, its outermost. */
+export function pairOuterBase(entry: ReadEntry) {
+  const { start, end } = spanOf(entry)
+  return strandOf(entry) === -1 ? end - 1 : start
+}
+
 // The mate link between the two reads of one pair, with orientation, TLEN and
 // flags from the primary `pairFieldEntry` picks, and each end at its read's
 // outer edge (`pairOuterBp`). Split junctions go through `splitJunctionArc`.
@@ -274,10 +283,12 @@ export function mateLinkArc(e1: ReadEntry, e2: ReadEntry): PairedPendingArc {
     p1Bp: pairOuterBp(e1),
     p1Strand: strandOf(e1),
     p1Dir: pairOuterDir(e1),
+    p1Base: pairOuterBase(e1),
     p2Ref: e2.refName,
     p2Bp: pairOuterBp(e2),
     p2Strand: strandOf(e2),
     p2Dir: pairOuterDir(e2),
+    p2Base: pairOuterBase(e2),
     isSplit: false,
     pairOrientationNum: src.data.readPairOrientations[src.readIdx]!,
     tlen: src.data.readInsertSizes[src.readIdx]!,
@@ -332,12 +343,16 @@ export function offScreenMateArcs(
       p1Bp: pairOuterBp(entry),
       p1Strand: strand,
       p1Dir: pairOuterDir(entry),
+      p1Base: pairOuterBase(entry),
       p2Ref: mateCanonRef,
       p2Bp: mateBp,
       p2Strand: mateStrand,
       // Carries the same read-length approximation as `p2Bp`; omitting it would
       // lose the orientation, all an interchromosomal pair's mark has to say.
       p2Dir: readTrailingBodyDir(mateStrand),
+      // PNEXT itself whatever the mate's strand: the one base it is known to
+      // hold, where a reverse mate's outermost is a read length to its right.
+      p2Base: mateBp,
       pairOrientationNum: data.readPairOrientations[readIdx]!,
       tlen: data.readInsertSizes[readIdx]!,
       interchrom: interchromOf(entry),

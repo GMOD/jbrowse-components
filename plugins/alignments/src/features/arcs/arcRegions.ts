@@ -130,7 +130,7 @@ export function arcsToRegionResult(
 
   const arcLinePositions = new Uint32Array(regionLines.length)
   const arcLineDirs = new Int8Array(regionLines.length)
-  const arcLineSplit = new Uint8Array(regionLines.length)
+  const arcLineBases = new Uint32Array(regionLines.length)
   const arcLineSupport = new Uint32Array(regionLines.length)
   const arcLinePartnerRefNames: string[][] = []
   const arcLinePartnerLoci: PartnerLocus[][] = []
@@ -138,7 +138,7 @@ export function arcsToRegionResult(
     const line = regionLines[i]!
     arcLinePositions[i] = line.x.bp
     arcLineDirs[i] = line.dir
-    arcLineSplit[i] = line.split ? 1 : 0
+    arcLineBases[i] = line.base
     arcLineSupport[i] = line.support
     arcLinePartnerRefNames.push(line.partnerRefNames)
     arcLinePartnerLoci.push(line.partnerLoci)
@@ -156,7 +156,7 @@ export function arcsToRegionResult(
     maxFlatArcSpanBp,
     arcLinePositions,
     arcLineDirs,
-    arcLineSplit,
+    arcLineBases,
     arcLineSupport,
     arcLinePartnerRefNames,
     arcLinePartnerLoci,

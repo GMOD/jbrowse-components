@@ -44,8 +44,7 @@ function arc(p1: number, p2: number, over: Partial<ComputedArc> = {}) {
     spanBp: Math.abs(p2 - p1) / 2,
     support: 5,
     key: `${p1}-${p2}`,
-    feet: [0, 0] as const,
-    split: false,
+    bases: [0, 0] as const,
     ...over,
   }
 }
@@ -126,11 +125,10 @@ describe('a band of ticks and no arcs', () => {
     {
       x: { refName: 'chr1', bp: 300 },
       dir: 1,
+      base: 300,
       support: 3,
       partnerRefNames: ['chr9'],
-      partnerLoci: [
-        { refName: 'chr9', bp: 5, support: 3, foot: 1, split: true },
-      ],
+      partnerLoci: [{ refName: 'chr9', bp: 5, support: 3, base: 5 }],
       split: true,
     },
   ]

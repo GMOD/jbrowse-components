@@ -51,8 +51,7 @@ function arc(
     spanBp: 310,
     support: 4,
     key: `${p1}-${p2}-${shapeType}`,
-    feet: [0, 0],
-    split: false,
+    bases: [0, 0],
     ...over,
   }
 }
@@ -150,11 +149,10 @@ test('ticks are stems in the interchromosomal color, a mark of their own, with t
       {
         x: { refName: 'chr1', bp: 700 },
         dir: 1,
+        base: 699,
         support: 3,
         partnerRefNames: ['chr9'],
-        partnerLoci: [
-          { refName: 'chr9', bp: 5, support: 3, foot: 1, split: true },
-        ],
+        partnerLoci: [{ refName: 'chr9', bp: 5, support: 3, base: 5 }],
         split: true,
       },
     ],
@@ -168,8 +166,7 @@ test('ticks are stems in the interchromosomal color, a mark of their own, with t
   expect(tickHits[0]).toMatchObject({
     kind: 'tick',
     bp: 700,
-    foot: 1,
-    split: true,
+    base: 699,
     support: 3,
   })
 })
@@ -179,8 +176,7 @@ test('an interchromosomal cross-region arc draws from its first foot in its own 
     ...arc(900, 10, ARC_SHAPE_ARC, {
       p2: { refName: 'chr2', bp: 10 },
       colorType: ARC_COLOR_INTERCHROM,
-      feet: [-1, 1],
-      split: true,
+      bases: [899, 10],
     }),
     p1RegionIndex: 0,
     p2RegionIndex: 2,
@@ -192,7 +188,7 @@ test('an interchromosomal cross-region arc draws from its first foot in its own 
     900, 10, 2,
   ])
   expect(crossLinkHits[0]).toMatchObject({
-    join: { endRefName: 'chr2', feet: [-1, 1], split: true },
+    join: { endRefName: 'chr2', bases: [899, 10] },
     x1: 900,
     x2: 10,
   })

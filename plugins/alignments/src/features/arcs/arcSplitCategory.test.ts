@@ -34,10 +34,12 @@ function junction([start1, end1, s1]: Segment, [start2, end2, s2]: Segment) {
     p1Bp: bp1,
     p1Strand: s1,
     p1Dir: dir1,
+    p1Base: bp1,
     p2Ref: 'chr1',
     p2Bp: bp2,
     p2Strand: s2,
     p2Dir: dir2,
+    p2Base: bp2,
     isSplit: true,
     readGap: 0,
   } satisfies PendingArc

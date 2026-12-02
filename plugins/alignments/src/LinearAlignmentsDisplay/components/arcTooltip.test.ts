@@ -1,5 +1,10 @@
 import { formatBandLocation } from '@jbrowse/alignments-core'
-import { connectionEndpointBps } from '@jbrowse/cigar-utils'
+import {
+  SAM_FLAG_FIRST_IN_PAIR,
+  SAM_FLAG_MATE_REVERSE,
+  SAM_FLAG_PAIRED,
+  SAM_FLAG_REVERSE,
+} from '@jbrowse/cigar-utils'
 
 import {
   ARC_COLOR_SPLIT_INSERTION,
@@ -11,6 +16,11 @@ import {
   ARC_SHAPE_FLAT_SPLIT,
 } from '../../features/arcs/shapes.ts'
 import { crossJoin } from '../../features/junctions/splitJunctions.ts'
+import { pileupDataFromSamRecords } from '../samRecord.fixture.ts'
+import {
+  createTestAlignmentsDisplay,
+  oneReadWithInterchromMate,
+} from '../testUtils.ts'
 import {
   formatArcLineTooltip,
   formatArcTooltip,
@@ -18,7 +28,8 @@ import {
   supportLabel,
 } from './tooltipUtils.ts'
 
-import type { ArcHit } from '../../features/arcs/bandFeed.ts'
+import type { WorkerPileupData } from '../../RenderAlignmentDataRPC/types.ts'
+import type { ArcHit, TickHit } from '../../features/arcs/bandFeed.ts'
 
 function hit(
   support: number,
@@ -132,7 +143,7 @@ describe('formatArcTooltip', () => {
       hit(26, { x1: 23290313, x2: 130853964 }),
       'chr22',
       'Interchromosomal',
-      { endRefName: 'chr9', feet: [1, 1], split: true },
+      { endRefName: 'chr9', bases: [23290313, 130853964] },
     )
     expect(payload.endRefName).toBe('chr9')
     // NOT swapped to ascending: `start` belongs to chr22 and `end` to chr9, so
@@ -151,7 +162,7 @@ describe('formatArcTooltip', () => {
       hit(3, { x1: 2000, x2: 1000 }),
       'chr1',
       undefined,
-      { endRefName: 'chr1', feet: [-1, 1], split: true },
+      { endRefName: 'chr1', bases: [1999, 1000] },
     )
     expect(payload.endRefName).toBeUndefined()
     expect([payload.start, payload.end]).toEqual([1000, 2000])
@@ -169,8 +180,7 @@ describe('formatArcLineTooltip', () => {
     kind: 'tick' as const,
     index: 0,
     bp: 23290412,
-    foot: 1,
-    split: true,
+    base: 23290412,
     support: 37,
     partnerRefNames: ['chr9'],
     partnerLoci: [
@@ -178,8 +188,7 @@ describe('formatArcLineTooltip', () => {
         refName: 'chr9',
         bp: 130_780_368,
         support: 37,
-        foot: 1,
-        split: true,
+        base: 130_780_368,
       },
     ],
   }
@@ -201,23 +210,82 @@ describe('formatArcLineTooltip', () => {
   })
 })
 
-// One split read leaving chr3 and entering chr10, as each family's producer
+// One region's per-read band, hovered: every arc and tick it draws, printed as
+// its tooltip prints the two ends. ctgA is fetched; ctgB is displayed beside it
+// when `withCtgB`, fetched only if `ctgB` holds reads.
+function perReadHovers({
+  ctgA,
+  ctgB,
+  withCtgB = true,
+}: {
+  ctgA: WorkerPileupData
+  ctgB?: WorkerPileupData
+  withCtgB?: boolean
+}) {
+  const { display } = createTestAlignmentsDisplay({
+    config: {
+      readConnections: { show: true },
+      filter: [{ field: 'breakpoint.reads', gte: 1 }],
+    },
+    view: { bpPerPx: 40, offsetPx: 0 },
+    regions: [
+      { refName: 'ctgA', groups: [{ data: ctgA }] },
+      ...(withCtgB
+        ? [{ refName: 'ctgB', groups: [{ data: ctgB ?? {} }] }]
+        : []),
+    ],
+  })
+  return [...display.themed.sourceSections[0]!.arcFeeds.values()].flatMap(
+    feed =>
+      [...feed.tickHits, ...feed.crossLinkHits].map(hit =>
+        hit.kind === 'tick' ? tickEnds(hit) : arcEnds(hit),
+      ),
+  )
+}
+
+function tickEnds(hit: TickHit) {
+  const tick = formatArcLineTooltip(hit, 'ctgA', true)
+  const far = tick.partnerLoci[0]!
+  return `${formatBandLocation('ctgA', tick.position)} ↔ ${formatBandLocation(far.refName, far.bp)}`
+}
+
+function arcEnds(hit: ArcHit) {
+  const arc = formatArcTooltip(hit, 'ctgA', undefined, hit.join)
+  return `${formatBandLocation('ctgA', arc.start)} ↔ ${formatBandLocation(arc.endRefName ?? 'ctgA', arc.end)}`
+}
+
+// One split read leaving ctgA and entering ctgB, as each family's producer
 // places its ends: the junctions band through `crossJoin`, the per-read arc
-// through `connectionEndpointBps`.
+// and tick through the arc pass.
 describe('a join between two chromosomes', () => {
   const pieces = (s1: number, s2: number) =>
     [
-      { start: 25_358_800, end: 25_359_000, strand: s1, clip: 0 },
-      { start: 58_717_500, end: 58_717_700, strand: s2, clip: 200 },
+      { start: 4000, end: 4200, strand: s1, clip: 0 },
+      { start: 6000, end: 6200, strand: s2, clip: 200 },
     ].map(p => ({ ...p, alignedBases: 200 }))
 
-  function printed(s1: number, s2: number) {
+  function splitRead(s1: number, s2: number) {
+    const leading = s1 === 1 ? '200M200S' : '200S200M'
+    const trailing = s2 === 1 ? '200S200M' : '200M200S'
+    return pileupDataFromSamRecords([
+      {
+        name: 'splitRead',
+        flag: s1 === 1 ? 0 : 16,
+        strand: s1,
+        pos: 4001,
+        CIGAR: leading,
+        SA: `ctgB,6001,${s2 === 1 ? '+' : '-'},${trailing},60,0;`,
+      },
+    ])
+  }
+
+  function aggregate(s1: number, s2: number) {
     const [a, b] = pieces(s1, s2)
     const { bp1, foot1, bp2, foot2 } = crossJoin(a!, b!)!
-    const aggregate = formatJunctionTooltip({
-      refName: 'chr3',
+    const { start, end } = formatJunctionTooltip({
+      refName: 'ctgA',
       start: bp1,
-      endRefName: 'chr10',
+      endRefName: 'ctgB',
       end: bp2,
       feet: [foot1, foot2],
       count: 1,
@@ -229,78 +297,73 @@ describe('a join between two chromosomes', () => {
       split: undefined,
       splitFraction: undefined,
     })
-    const ends = connectionEndpointBps({
-      s1,
-      start1: a!.start,
-      end1: a!.end,
-      s2,
-      start2: b!.start,
-      end2: b!.end,
-      isSplit: true,
-    })
-    const arc = formatArcTooltip(
-      { ...hit(1), x1: ends.bp1, x2: ends.bp2 },
-      'chr3',
-      'Interchromosomal',
-      { endRefName: 'chr10', feet: [ends.dir1, ends.dir2], split: true },
-    )
-    const tick = formatArcLineTooltip(
-      {
-        kind: 'tick',
-        bp: ends.bp1,
-        foot: ends.dir1,
-        split: true,
-        support: 1,
-        partnerRefNames: ['chr10'],
-        partnerLoci: [
-          {
-            refName: 'chr10',
-            bp: ends.bp2,
-            foot: ends.dir2,
-            split: true,
-            support: 1,
-          },
-        ],
-      },
-      'chr3',
-      true,
-    )
-    return [
-      [aggregate.start, aggregate.end],
-      [arc.start, arc.end],
-      [tick.position, tick.partnerLoci[0]!.bp],
-    ].map(
-      ([start, end]) =>
-        `${formatBandLocation('chr3', start!)} ↔ ${formatBandLocation('chr10', end!)}`,
-    )
+    return `${formatBandLocation('ctgA', start)} ↔ ${formatBandLocation('ctgB', end)}`
   }
 
   test.each([
-    [1, 1, 'chr3:25,359,000 ↔ chr10:58,717,501'],
-    [1, -1, 'chr3:25,359,000 ↔ chr10:58,717,700'],
-    [-1, 1, 'chr3:25,358,801 ↔ chr10:58,717,501'],
-    [-1, -1, 'chr3:25,358,801 ↔ chr10:58,717,700'],
+    [1, 1, 'ctgA:4,200 ↔ ctgB:6,001'],
+    [1, -1, 'ctgA:4,200 ↔ ctgB:6,200'],
+    [-1, 1, 'ctgA:4,001 ↔ ctgB:6,001'],
+    [-1, -1, 'ctgA:4,001 ↔ ctgB:6,200'],
   ])(
     'the aggregate arc, the per-read arc and its tick print one base at each end, strands %i %i',
     (s1, s2, location) => {
-      expect(printed(s1, s2)).toEqual([location, location, location])
+      expect(aggregate(s1, s2)).toBe(location)
+      expect(perReadHovers({ ctgA: splitRead(s1, s2) })).toEqual([location])
+      expect(
+        perReadHovers({ ctgA: splitRead(s1, s2), withCtgB: false }),
+      ).toEqual([location])
     },
   )
+})
 
-  // A pair's end is its read's outer edge, its foot pointing away from the
-  // read (`pairOuterDir`): a forward read at [1000, 1150) and a reverse mate
-  // at [5000, 5150) print their own outermost bases.
-  test('a mate link prints the outermost base of each read', () => {
-    const arc = formatArcTooltip(
-      { ...hit(1), x1: 1000, x2: 5150 },
-      'chr3',
-      'Interchromosomal',
-      { endRefName: 'chr10', feet: [-1, 1], split: false },
-    )
-    expect(
-      `${formatBandLocation('chr3', arc.start)} ↔ ${formatBandLocation('chr10', arc.end)}`,
-    ).toBe('chr3:1,001 ↔ chr10:5,150')
+// A pair's end is its read's outermost base. A fetched mate's is known; an
+// unfetched mate is known only by PNEXT, its leftmost base, which is the one
+// base it is sure to hold whichever strand it reads.
+describe('a mate link between two chromosomes', () => {
+  // ctgA:1,001-1,100 forward, its mate at ctgB:2,001-2,100.
+  const read = (mateReverse: boolean) => ({
+    ...oneReadWithInterchromMate({
+      mateRefName: 'ctgB',
+      mateBp: 2000,
+      mateReverse,
+    }),
+    readFlags: new Uint16Array([
+      SAM_FLAG_PAIRED |
+        SAM_FLAG_FIRST_IN_PAIR |
+        (mateReverse ? SAM_FLAG_MATE_REVERSE : 0),
+    ]),
   })
+  const mate = (mateReverse: boolean) => ({
+    ...oneReadWithInterchromMate({
+      mateRefName: 'ctgA',
+      mateBp: 1000,
+      strand: mateReverse ? -1 : 1,
+    }),
+    readKeys: ['r1'],
+    readPositions: new Uint32Array([2000, 2100]),
+    readFlags: new Uint16Array([
+      SAM_FLAG_PAIRED | (mateReverse ? SAM_FLAG_REVERSE : 0),
+    ]),
+  })
+
+  test.each([
+    [false, 'ctgA:1,001 ↔ ctgB:2,001'],
+    [true, 'ctgA:1,001 ↔ ctgB:2,100'],
+  ])('a fetched mate, reverse %s, prints its outermost base', (rev, where) => {
+    expect(perReadHovers({ ctgA: read(rev), ctgB: mate(rev) })).toEqual([where])
+  })
+
+  test.each([false, true])(
+    'an unfetched mate, reverse %s, prints PNEXT on the arc and the tick',
+    rev => {
+      const where = 'ctgA:1,001 ↔ ctgB:2,001'
+      expect(perReadHovers({ ctgA: read(rev) })).toEqual([where])
+      expect(perReadHovers({ ctgA: read(rev), withCtgB: false })).toEqual([
+        where,
+      ])
+    },
+  )
 })
 
 describe('supportLabel', () => {

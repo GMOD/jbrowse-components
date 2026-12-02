@@ -73,6 +73,7 @@ function tick(
   return {
     x: { refName, bp },
     dir: 1,
+    base: bp,
     support,
     partnerRefNames: [partner],
     partnerLoci: [],
@@ -205,21 +206,19 @@ describe('computeArcsFromPileupData', () => {
       {
         x: { refName: 'chr1', bp: 1000 },
         dir: -1,
+        base: 1000,
         support: 3,
         partnerRefNames: ['chr2'],
-        partnerLoci: [
-          { refName: 'chr2', bp: 5000, support: 3, foot: -1, split: false },
-        ],
+        partnerLoci: [{ refName: 'chr2', bp: 5000, support: 3, base: 5000 }],
         split: false,
       },
       {
         x: { refName: 'chr2', bp: 5000 },
         dir: -1,
+        base: 5000,
         support: 3,
         partnerRefNames: ['chr1'],
-        partnerLoci: [
-          { refName: 'chr1', bp: 1000, support: 3, foot: -1, split: false },
-        ],
+        partnerLoci: [{ refName: 'chr1', bp: 1000, support: 3, base: 1000 }],
         split: false,
       },
     ])
@@ -251,8 +250,8 @@ describe('computeArcsFromPileupData', () => {
     const donor = result.lines.find(l => l.x.refName === 'chr1')!
     expect(donor.support).toBe(3)
     expect(donor.partnerLoci).toEqual([
-      { refName: 'chr2', bp: 900_000, support: 2, foot: -1, split: false },
-      { refName: 'chr2', bp: 5000, support: 1, foot: -1, split: false },
+      { refName: 'chr2', bp: 900_000, support: 2, base: 900_000 },
+      { refName: 'chr2', bp: 5000, support: 1, base: 5000 },
     ])
   })
 
@@ -2969,8 +2968,7 @@ describe('groupArcsByRef', () => {
         spanBp: 200,
         support: 1,
         key: 'chr1\u00001100\u0000chr1\u00001500\u00000\u00000',
-        feet: [0, 0] as const,
-        split: false,
+        bases: [0, 0] as const,
       },
       {
         p1: { refName: 'chr2', bp: 5000 },
@@ -2981,8 +2979,7 @@ describe('groupArcsByRef', () => {
         spanBp: 500,
         support: 1,
         key: 'chr2\u00005000\u0000chr2\u00006000\u00001\u00001',
-        feet: [0, 0] as const,
-        split: false,
+        bases: [0, 0] as const,
       },
     ]
     const lines = [tick('chr1', 1200, 'chr2'), tick('chr2', 5500, 'chr1')]
@@ -3038,8 +3035,7 @@ describe('arcsToRegionResult', () => {
         spanBp: 200,
         support: 1,
         key: 'chr1\u00001100\u0000chr1\u00001500\u00000\u00000',
-        feet: [0, 0] as const,
-        split: false,
+        bases: [0, 0] as const,
       },
     ]
     const regionLines = [tick('chr1', 1200, 'chr2')]
@@ -3084,8 +3080,7 @@ describe('arcsToRegionResult', () => {
       spanBp,
       support: 1,
       key: `k${spanBp}`,
-      feet: [0, 0] as const,
-      split: false,
+      bases: [0, 0] as const,
     })
     // The widest pair jitters DOWN and a narrower one jitters UP, so the two
     // maxima disagree in both directions at once: 10000 is the answer, 10500 is
@@ -3112,8 +3107,7 @@ describe('arcsToRegionResult', () => {
           spanBp: 44500,
           support: 1,
           key: 'curve',
-          feet: [0, 0] as const,
-          split: false,
+          bases: [0, 0] as const,
         },
       ],
       [],

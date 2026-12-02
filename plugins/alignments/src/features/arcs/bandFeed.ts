@@ -28,20 +28,18 @@ export interface ArcHit {
   join?: ArcJoin
 }
 
-/** The far foot's chromosome, and each end's foot and family (`ComputedArc`). */
+/** The far foot's chromosome, and the base the read holds at each end. */
 export interface ArcJoin {
   endRefName: string
-  feet: readonly [number, number]
-  split: boolean
+  bases: readonly [number, number]
 }
 
 /** An interchromosomal breakpoint whose partner the view does not show. */
 export interface TickHit {
   kind: 'tick'
   bp: number
-  /** The tick's own foot and family, as `ArcJoin`'s. */
-  foot: number
-  split: boolean
+  /** The base the tick's reads hold at `bp`. */
+  base: number
   support: number
   partnerRefNames: string[]
   partnerLoci: PartnerLocus[]
@@ -280,8 +278,7 @@ export function buildArcBandFeeds({
       l.ticks.pushTick(bp, support, tickColor, data.arcLineDirs[i]!, {
         kind: 'tick',
         bp,
-        foot: data.arcLineDirs[i]!,
-        split: data.arcLineSplit[i] === 1,
+        base: data.arcLineBases[i]!,
         support,
         partnerRefNames: data.arcLinePartnerRefNames[i]!,
         partnerLoci: data.arcLinePartnerLoci[i]!,
@@ -345,8 +342,7 @@ export function buildArcBandFeeds({
           ? {
               join: {
                 endRefName: arc.p2.refName,
-                feet: arc.feet,
-                split: arc.split,
+                bases: arc.bases,
               },
             }
           : {}),

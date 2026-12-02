@@ -34,6 +34,8 @@ function arcCategory(
       // an FR pair's feet, which coloring never consults either
       p1Dir: 1,
       p2Dir: -1,
+      p1Base: 0,
+      p2Base: 999,
       pairOrientationNum,
       tlen,
       interchrom,

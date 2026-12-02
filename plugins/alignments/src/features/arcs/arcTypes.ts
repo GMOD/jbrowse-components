@@ -93,11 +93,9 @@ export interface ComputedArc {
   // The `arcKey` this arc was deduped under, unique across the array; the paint
   // sort's tie-break, independent of read arrival order.
   key: string
-  // The way each end's kept arm runs (`PendingArcEndpoints.p1Dir`), and whether
-  // a split read made the connection rather than a pair, which with `feet`
-  // places the read's own base at each end (`connectionEndBase`).
-  feet: readonly [number, number]
-  split: boolean
+  // The base the read holds at each end (`PendingArcEndpoints.p1Base`), which
+  // the hover prints.
+  bases: readonly [number, number]
 }
 
 /**
@@ -125,9 +123,8 @@ export interface PartnerLocus {
   refName: string
   bp: number
   support: number
-  // The far end's foot and family, as `ComputedArc.feet` and `split`.
-  foot: number
-  split: boolean
+  // The base that read holds there (`PendingArcEndpoints.p1Base`).
+  base: number
 }
 
 // A connector tick, one per breakend: a position and the side of it the
@@ -138,6 +135,8 @@ export interface ComputedLine {
   // part of the tick's identity: two junctions on one base keeping opposite
   // sides are two ticks.
   dir: number
+  // The base the reads hold at `x` (`PendingArcEndpoints.p1Base`).
+  base: number
   // Reads through this breakpoint, drawn through `arcStrokeScale` like an
   // arc's: the sum of the sizes of the distinct windowed clusters reaching this
   // coordinate, each once. `pushLine` has why, and `ComputedArc.support` the
@@ -166,10 +165,16 @@ export interface PendingArcEndpoints {
   // whose endpoint is the fragment's outer edge (`pairOuterDir`). Set by the
   // producer that chose the bp and never re-derived from the strand.
   p1Dir: number
+  // The 0-based base the read holds at each end, which the hover prints. Set by
+  // the producer, which alone knows what its bp means: a split junction's is
+  // the last base its arm keeps, a pair's its read's outermost base, and an
+  // unfetched mate's PNEXT, the one base it is known to hold.
+  p1Base: number
   p2Ref: string
   p2Bp: number
   p2Strand: number
   p2Dir: number
+  p2Base: number
   // Whether the connection reaches a partner this view has not loaded
   // (`offScreenMateArcs`, a split junction touching an off-screen segment): the
   // `offscreenMates` category on the same chromosome.
