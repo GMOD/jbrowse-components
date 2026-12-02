@@ -114,6 +114,43 @@ test('a graph node anchor is resolved out here, against the view layout', async 
   expect(boxes()).toEqual([[15, 57, 200, 0]])
 })
 
+// the tail end used to resolve as a point, so the union cut its node in half
+test('a box from one graph node to another wraps both whole nodes', async () => {
+  element(
+    element(document.body, 'view-container-g', {}),
+    'graph-genome-canvas',
+    { left: 10, top: 50, width: 800, height: 300 },
+  )
+  ;(window as unknown as { JBrowseSession: unknown }).JBrowseSession = {
+    views: [
+      {
+        id: 'g',
+        nodePositions: {
+          's1+': [
+            { x: 0, y: 0 },
+            { x: 100, y: 0 },
+            { x: 100, y: 10 },
+          ],
+          's2+': [
+            { x: 200, y: 20 },
+            { x: 300, y: 20 },
+          ],
+        },
+      },
+    ],
+  }
+  await drawAnnotations(fakePage(), [
+    {
+      type: 'box',
+      anchor: { graphNode: 's2' },
+      fromAnchor: { graphNode: 's1' },
+      pad: 0,
+      strokeWidth: 0,
+    },
+  ])
+  expect(boxes()).toEqual([[10, 50, 300, 20]])
+})
+
 test('a box on one base of a dotplot axis wraps that base', async () => {
   element(
     element(document.body, 'view-container-d', {}),

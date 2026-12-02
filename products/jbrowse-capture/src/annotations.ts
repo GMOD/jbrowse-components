@@ -110,14 +110,15 @@ export async function drawAnnotations(page: Page, annotations: Annotation[]) {
   assertValidAnnotations(annotations)
   await clearAnnotations(page)
   const items: PayloadAnnotation[] = await Promise.all(
-    annotations.map(async a => ({
-      ...a,
-      // only a box wants the drawn bounds — of a graph node, or of the base a
-      // one-coordinate locus names; a ring/arrow/label wants a point on it, and
-      // an arrow's tail always does
-      anchor: await optionalRegion(page, a.anchor, a.type === 'box'),
-      fromAnchor: await optionalRegion(page, a.fromAnchor, false),
-    })),
+    annotations.map(async a => {
+      // a box or trapezoid wraps both its ends; a ring, arrow or label points
+      const wantBounds = a.type === 'box' || a.type === 'trapezoid'
+      return {
+        ...a,
+        anchor: await optionalRegion(page, a.anchor, wantBounds),
+        fromAnchor: await optionalRegion(page, a.fromAnchor, wantBounds),
+      }
+    }),
   )
   assertOverlayDrawn(
     await page.evaluate(drawAnnotationOverlay, items, ANNOTATION_OVERLAY_ID),
