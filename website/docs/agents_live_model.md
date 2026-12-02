@@ -9,7 +9,8 @@ description:
 Desktop's `run_javascript` MCP tool runs an async JavaScript function body
 inside the app's renderer and serializes what you `return`. A browser agent on
 JBrowse Web runs the same code in the page, where the value is the last
-expression. In scope either way:
+expression. In scope on Desktop (a browser tab has less; the guide's last
+section says what):
 
 - `session`, the live MST session model: views, tracks, assemblies, dialogs
 - `rootModel`, its parent: the jbrowse config, menus, `session` itself
@@ -113,9 +114,9 @@ State persists between calls in one app run: stash helpers on `globalThis`. The
 and never cache it. `open` from the start screen loads a new page, emptying
 `globalThis`.
 
-`value` is your return as JSON: a model node as its snapshot, a `Map` as an
-array of its `[key, value]` entries, a `Set` or typed array as an array, an
-`Error` as its `name` and `message`. Besides `value`, a call returns:
+On Desktop, `value` is your return as JSON: a model node as its snapshot, a
+`Map` as an array of its `[key, value]` entries, a `Set` or typed array as an
+array, an `Error` as its `name` and `message`. Besides `value`, a call returns:
 
 - `logs`, the console output in order. Print intermediate state instead of
   returning it.
@@ -556,6 +557,13 @@ JBrowse Web publishes `window.jb` beside `window.JBrowseSession` and
 - **`jb.loadSessionSpec` also rewrites the URL** and stores a new session, and
   the one it replaced is not recoverable from the page. Prefer adding to the
   open session where that will do.
+- **Only `jb` and `window` are in scope.** Read the session as `jb.session` and
+  the root model as `jb.rootModel`, after a spec load too; there is no
+  `pluginManager`. Nothing wraps the snippet, so there are no `logs`, no code
+  line numbers and no `signal`. A settle result (`jb.waitReady` and the helpers
+  that settle) carries `notifications`, `notReady` and `pageErrors`, each page
+  error with `count` and `ageMs`, how long ago it last fired; one older than
+  your call predates it.
 
 The Claude in Chrome extension changes the calling convention:
 

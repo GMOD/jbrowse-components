@@ -1,9 +1,10 @@
 import { useEffect } from 'react'
 
+import { watchPageErrors } from '@jbrowse/app-core'
+
 import { invokeIpc } from '../ipc.ts'
 import { useIpc } from '../useIpc.ts'
 import { handleMcpRequest } from './handleMcpRequest.ts'
-import { watchPageErrors } from './pageErrors.ts'
 
 import type { McpReadyState } from '../../electron/ipc/channelTypes.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'

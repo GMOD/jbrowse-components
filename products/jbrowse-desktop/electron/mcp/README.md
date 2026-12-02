@@ -97,7 +97,8 @@ throw the line and column in the submitted code plus the output printed before
 it. A call outliving `timeoutMs` answers with that and keeps running with its
 `signal` argument aborted; the bridge budgets its relay from the same number.
 
-`pageErrors` (`src/mcp/pageErrors.ts`) is the class the other two miss.
+`pageErrors` (`packages/app-core/src/JbApi/pageErrors.ts`, which jbrowse-web
+also drains into `window.jb`'s settle results) is the class the other two miss.
 `notifications` holds what someone chose to raise and `notReady` what a display
 recorded on itself, so an uncaught throw, a rejection nobody awaited and a mobx
 reaction that died reached devtools and stopped there — a session that settles

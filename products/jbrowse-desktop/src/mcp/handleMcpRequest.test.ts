@@ -1,3 +1,4 @@
+import { drainPageErrors, watchPageErrors } from '@jbrowse/app-core'
 import {
   getReExportRegistry,
   setReExportRegistry,
@@ -9,7 +10,6 @@ import {
   codePositions,
   handleMcpRequest,
 } from './handleMcpRequest.ts'
-import { drainPageErrors, watchPageErrors } from './pageErrors.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
 

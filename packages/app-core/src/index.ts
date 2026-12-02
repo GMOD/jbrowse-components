@@ -89,13 +89,15 @@ export type { AgentRoute, AgentSnippet } from './ConnectAgent/index.ts'
 // run_javascript over MCP, web hands it to the page as window.jb
 export {
   createJbApi,
+  drainPageErrors,
   ensureReExports,
   safeJson,
   sessionOf,
   undeliveredNotifications,
   waitReady,
+  watchPageErrors,
 } from './JbApi/index.ts'
-export type { JbApi } from './JbApi/index.ts'
+export type { JbApi, PageError } from './JbApi/index.ts'
 export { default as AppWidgetsPlugin } from './AppWidgets/index.ts'
 export {
   aboutMenuItem,

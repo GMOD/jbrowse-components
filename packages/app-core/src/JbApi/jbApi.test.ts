@@ -21,6 +21,7 @@ import {
   undeliveredNotifications,
   waitReady,
 } from './jbApi.ts'
+import { drainPageErrors, watchPageErrors } from './pageErrors.ts'
 
 import type { AbstractSessionModel } from '@jbrowse/core/util/types'
 
@@ -490,6 +491,68 @@ describe('waitReady', () => {
     expect(consumed).toEqual([{ level: 'error', message: 'track x failed' }])
     // and the toast is spent either way, so nothing double-reports it
     expect(undeliveredNotifications(noisy)).toEqual([])
+  })
+
+  describe('page errors', () => {
+    const quiet = {
+      views: [],
+      snackbarMessages: [],
+    } as unknown as AbstractSessionModel
+
+    function killAReaction() {
+      const box = mobx.observable.box(0)
+      const dispose = mobx.autorun(() => {
+        if (box.get() > 0) {
+          throw new Error('the view died in a reaction')
+        }
+      })
+      const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
+      mobx.runInAction(() => {
+        box.set(1)
+      })
+      spy.mockRestore()
+      dispose()
+    }
+
+    beforeAll(() => {
+      watchPageErrors()
+    })
+
+    beforeEach(() => {
+      document.body.innerHTML = '<div data-app-phase="ready"></div>'
+      drainPageErrors()
+    })
+
+    // a browser agent reads nothing but the settle, so a reaction that died
+    // there reached devtools and stopped
+    it('carries a dead reaction on the settle of a jb given the source', async () => {
+      const jb = createJbApi(
+        { rootModel: { session: quiet } } as unknown as PluginManager,
+        { pageErrors: drainPageErrors },
+      )
+      killAReaction()
+      expect(await drained(jb.waitReady(5000))).toMatchObject({
+        settled: true,
+        pageErrors: [
+          {
+            source: 'reaction',
+            message: 'Error: the view died in a reaction',
+            count: 1,
+          },
+        ],
+      })
+      expect(drainPageErrors()).toEqual([])
+    })
+
+    // Desktop's envelope drains them itself, so its jb must leave them there
+    it('leaves the buffer alone for a jb given no source', async () => {
+      const jb = createJbApi({
+        rootModel: { session: quiet },
+      } as unknown as PluginManager)
+      killAReaction()
+      expect(await drained(jb.waitReady(5000))).not.toHaveProperty('pageErrors')
+      expect(drainPageErrors()).toMatchObject([{ source: 'reaction' }])
+    })
   })
 
   // renderError is its own volatile and outranks every other phase term, so a

@@ -1,5 +1,6 @@
 import {
   createJbApi,
+  drainPageErrors,
   ensureReExports,
   safeJson,
   sessionOf,
@@ -8,10 +9,9 @@ import {
 } from '@jbrowse/app-core'
 
 import { codeTimeout } from '../../electron/mcp/budgets.ts'
-import { drainPageErrors } from './pageErrors.ts'
 
 import type { McpBridgeRequest } from '../../electron/ipc/channelTypes.ts'
-import type { PageError } from './pageErrors.ts'
+import type { PageError } from '@jbrowse/app-core'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { AbstractSessionModel } from '@jbrowse/core/util/types'
 
