@@ -86,6 +86,16 @@ whose floor now also applies to these joins.
   their counts, so a light join over a heavy splice arc takes the hover: the
   join's unvalued dome is a uniform of its pass, so the two cannot share one
   mark without a shader change. Joins and splices rarely cross on screen.
+- The 1% floor reads each foot's depth from the regions loaded so far, so a
+  foot no loaded region has read is judged without its depth: a join to a deep
+  partner the view displays but has not fetched draws until that region loads,
+  and can draw again once the region is evicted. Withholding a join until both
+  feet are loaded would stop drawing one to a displayed, unfetched partner.
+- The count a drawn join shows comes from the on-screen merge and its share
+  from the loaded merge, so where an off-screen loaded region also spans the
+  join the tooltip's count and share can disagree.
+- With Per-read arcs on, a join draws twice, once counted here and once per read
+  in that band, as ADR-296 accepts for split joins within one reference.
 
 ## Rejected
 
