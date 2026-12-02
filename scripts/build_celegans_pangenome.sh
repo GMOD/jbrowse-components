@@ -309,7 +309,10 @@ PY
   awk -v n="$name" '{ c[$3]++; b[$3] += $2 }
     END { printf "  %-8s", n; for (r in c) printf " %s %d (%.0f kb)", r, c[r], b[r] / 1000; print "" }' "qc/$name.dropped.tsv"
 done <panel.tsv
-cat qc/*.dropped.tsv | awk '{ c[$3]++; b[$3] += $2 } END { for (r in c) printf "  all: %s %d contigs, %.1f Mb\n", r, c[r], b[r] / 1e6 }'
+while read -r _ name; do
+  [ -f "qc/$name.dropped.tsv" ] && awk -v n="$name" '{ print n "\t" $0 }' "qc/$name.dropped.tsv"
+done <panel.tsv >qc.dropped.tsv
+awk '{ c[$4]++; b[$4] += $3 } END { for (r in c) printf "  all: %s %d contigs, %.1f Mb\n", r, c[r], b[r] / 1e6 }' qc.dropped.tsv
 
 echo "== audit: every assembly is 95 to 110 Mb; ce11 is UCSC's"
 sizes_ok=1
@@ -434,10 +437,10 @@ fi
 echo
 echo "Built in $PWD:"
 ls -l "$GRAPH".*
-sha256sum "$GRAPH".* | tee checksums.sha256
+sha256sum "$GRAPH".* qc.dropped.tsv sources.sha256.tsv | tee checksums.sha256
 cat <<'NOTES'
 
-Publish under demos/celegans_pangenome/ with a README.txt beside the data,
-never a bare `aws s3 cp` over an existing object: the bucket has no
-versioning.
+Publish under demos/celegans_pangenome/ with demos/celegans_pangenome/README.txt
+(in GMOD/jbrowse-components) beside the data, never a bare `aws s3 cp` over an
+existing object: the bucket has no versioning.
 NOTES
