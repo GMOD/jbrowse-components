@@ -1287,9 +1287,9 @@ test('the glyph hands R the splice line’s fade at the read height, and the siz
     ...SPLICED,
     display: { pileup: { mark: { height: 3 } } },
   })
-  expect(tall.glyph.intronAlpha).toBe(1)
+  expect(tall.glyph.intronAlpha).toBe(0.5)
   expect(compact.glyph.intronAlpha).toBeGreaterThan(0.25)
-  expect(compact.glyph.intronAlpha).toBeLessThan(1)
+  expect(compact.glyph.intronAlpha).toBeLessThan(0.5)
   const { minHeight, minPxPerBp, digitPx, fadeLo, fadeHi, fadeFloor } =
     tall.glyph.label
   expect(minHeight).toBeGreaterThan(3)

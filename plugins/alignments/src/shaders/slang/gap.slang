@@ -21,10 +21,10 @@ static const uint GAP_SKIP     = 1u;
 static const uint GAP_ROW_BITS = 16u;
 static const uint GAP_ROW_MASK = (1u << GAP_ROW_BITS) - 1u;
 
-// Introns (skip/N gaps) draw as 1px centerlines; once reads get compact the
-// per-row centerlines pack together into a solid smear. Fade them toward
-// INTRON_MIN_ALPHA as the read height shrinks so dense splice pileups stay
-// legible — full opacity at the default 7px, fading only at the compact end.
+// Introns (skip/N gaps) draw as 1px centerlines at INTRON_MAX_ALPHA, so a long
+// read's line spanning the whole gene stays lighter than its exons. Once reads
+// get compact the per-row centerlines pack together into a solid smear, so they
+// fade further toward INTRON_MIN_ALPHA as the read height shrinks.
 //
 // `//! js-export`ed: the Canvas2D path draws the same centerlines and had this
 // open-coded, down to a hand-expanded smoothstep, under comments on both sides
@@ -32,10 +32,11 @@ static const uint GAP_ROW_MASK = (1u << GAP_ROW_BITS) - 1u;
 static const float INTRON_FADE_MIN_PX = 1.0;
 static const float INTRON_FADE_MAX_PX = 4.0;
 static const float INTRON_MIN_ALPHA   = 0.25;
+static const float INTRON_MAX_ALPHA   = 0.5;
 
 float intronAlpha(float featHeight) {
   return INTRON_MIN_ALPHA
-    + (1.0 - INTRON_MIN_ALPHA)
+    + (INTRON_MAX_ALPHA - INTRON_MIN_ALPHA)
       * smoothstep(INTRON_FADE_MIN_PX, INTRON_FADE_MAX_PX, featHeight);
 }
 

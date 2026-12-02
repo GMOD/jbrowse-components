@@ -14,10 +14,6 @@ import { intronAlpha } from '../../shaders/slang/gap.js.generated.ts'
 // *around* that lerp, which stayed hand-written on both sides a while longer —
 // and is where the interesting bugs were, since dropping one of its three facts
 // still produces a plausible number.
-//
-// `intronAlpha` is the sharper case: the shader called `smoothstep(1, 4, h)`
-// and the TS hand-expanded the polynomial, with a comment on *each* side asking
-// whoever edited it to go change the other. That is a note, not a mechanism.
 
 // The retired implementation, verbatim.
 function retiredFrequencyAlpha(base: number, frequency: number) {
@@ -99,28 +95,10 @@ test('the fade gate is off unless the toggle is on', () => {
   expect(frequencyFadeGate(1, 0, true)).toBe(1)
 })
 
-// The retired intron fade, verbatim: the smoothstep expanded by hand, with the
-// bounds and floor as local consts.
-function retiredIntronAlpha(featureHeight: number) {
-  const t = Math.min(1, Math.max(0, (featureHeight - 1) / (4 - 1)))
-  return 0.25 + 0.75 * (t * t * (3 - 2 * t))
-}
-
-test('intronAlpha matches the hand-expanded smoothstep it replaced', () => {
-  // Quarter-pixel steps across every read height the fit ladder can produce,
-  // including both ends of the ramp and well past it.
-  for (let i = 0; i <= 80; i++) {
-    const h = i * 0.25
-    expect(intronAlpha(h)).toBeCloseTo(retiredIntronAlpha(h), 9)
-  }
-})
-
-test('introns fade only at the compact end', () => {
-  // Full opacity at and above the 4px knee — the default 7px read must not be
-  // faded at all, or every splice line in a normal pileup dims.
-  expect(intronAlpha(4)).toBe(1)
-  expect(intronAlpha(7)).toBe(1)
-  expect(intronAlpha(20)).toBe(1)
+test('introns draw at half strength, fading further only at the compact end', () => {
+  expect(intronAlpha(4)).toBe(0.5)
+  expect(intronAlpha(7)).toBe(0.5)
+  expect(intronAlpha(20)).toBe(0.5)
   // Floored at the bottom: a 1px read's introns are faint, never invisible.
   expect(intronAlpha(1)).toBeCloseTo(0.25, 9)
   expect(intronAlpha(0)).toBeCloseTo(0.25, 9)
