@@ -70,12 +70,12 @@ region on the main thread.
 - **A wiggle-only `densityColorRamp` enum.** Two members, one meaning "no ramp".
 - **The sign split moved to the main thread.** O(cached regions x features) on
   every region arrival.
-- **Wiggle's instance packers moved to the worker.** They cost about 8 ms a
-  fetch round at ordinary size and 9-515 ms a region at 1000 sources, but color,
-  plot type, summary mode and re-sort re-encode without a refetch, so the main
-  thread keeps an encoder and the worker's would be a second one that must agree
-  with it. The packed buffer would also stay resident in the upload payload for
-  the region's life, and a source's `rowIndex` is known only on the main thread.
-  The 1000-source cost is
-  [wiggle-instance-records-carry-per-row-constants](../ideas/ready/wiggle-instance-records-carry-per-row-constants.md)'s
-  to cut.
+- **Wiggle's instance packers moved to the worker.** The packers cost 9-515 ms a
+  region at 1000 sources, but color, plot type, summary mode and re-sort re-pack
+  without a refetch, so the main thread keeps the packers and the score arrays
+  they read, and a worker-packed buffer would stay resident beside them for the
+  region's life, packed under whatever color and row order held at the fetch.
+  Cutting the 1000-source cost is
+  [wiggle-instance-records-carry-per-row-constants](../ideas/ready/wiggle-instance-records-carry-per-row-constants.md)'s:
+  its row table makes a recolor one upload, and literal word offsets are its
+  encode lever.

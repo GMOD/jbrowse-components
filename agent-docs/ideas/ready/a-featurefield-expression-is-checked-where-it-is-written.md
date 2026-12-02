@@ -10,8 +10,10 @@ config editor pass a bad `jexl:` expression. The feature display names one
 (`plotJexlProblems` over `jexlProblems`); elsewhere the worker finds it, except the
 multi-way `text`, which logs and falls back to the name (`geneTextOf`).
 
-The fix: lift the plot walk into `BaseDisplayModel.configProblemsOf`, and run
-`jexlProblems` against a bare jexl in `validate`.
+The fix: lift the plot walk into `BaseDisplayModel.configProblemsOf`, and parse
+each `jexl:` string with core's jexl in `validate` and report only a syntax error
+(`jexlProblems`' `check` would call every plugin function, and `get` under a bare
+jexl, `no function`).
 
 **Ruling: build both.** `jbrowse validate` is the check an agent runs on a config
 it wrote, and a syntax error it passes reaches the user only from a worker, or

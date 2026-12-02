@@ -119,9 +119,7 @@ Interning `ConfigSlot` types: the duplicates go and registration time does not m
 (at most 26 KB, and a missing type is pruned silently); core utility tidy (6 KB);
 lazy HAL classes (0-6 KB for a round trip before the first frame); terser with
 unsafe options (3 KB); `unzip`, bgzf and pako (28 KB, but most sessions load zipped
-data); async menu items (24.6 KB, a plugin-facing change); the in-tree tooltip
-and color picker made lazy (7.3 KB of `@floating-ui` and 2.9 KB of
-`react-colorful`, for a first hover or picker open a chunk late); stripping slot
+data); async menu items (24.6 KB, a plugin-facing change); stripping slot
 `description` strings (12 KB, and "Edit plot", `jb.describeSlots` and desktop's MCP
 read them). `splitChunks: { chunks: 'all' }` is on: 41 KB off a load, no time.
 

@@ -12,6 +12,6 @@ racing calls leave two catalog entries with one id. The session's
 `addTrackConf` dedupes; the catalog action it calls through does not.
 
 **Ruling**: do what the session's `addToSession` (`SessionTracks.ts`) does with
-an id it already resolves: return the existing entry when the new config matches
+an id already in `sessionTracks`: return the existing entry when the new config matches
 it, and throw when it differs (`assertNotReaddedDifferently`). Pin both in a
 test.
