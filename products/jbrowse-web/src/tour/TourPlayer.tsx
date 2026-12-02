@@ -78,9 +78,6 @@ function ringStyle(spot: Spot) {
 const sameSpots = (a: Spot[], b: Spot[]) =>
   JSON.stringify(a) === JSON.stringify(b)
 
-const appears = (step: TourStep | undefined) =>
-  !!step && stepSpots(step).length > 0
-
 const typedInto = (target: EventTarget | null) =>
   target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement
     ? target.value.trim().toLowerCase()
@@ -118,34 +115,33 @@ const TourPlayer = observer(function TourPlayer({
 
   useEffect(() => {
     const next = steps[index + 1]
-    const advance = () => {
-      setIndex(index + 1)
+    const advance = (by = 1) => {
+      setIndex(index + by)
     }
-    // A step whose result is the next target showing up (a menu opening, a
-    // drag raising its menu) is done when that happens, however it was done.
-    const nextWasAbsent = !!next && next.type !== 'press' && !appears(next)
-    let pressedOnStrip = false
 
     const poll = setInterval(() => {
-      if (nextWasAbsent && appears(next)) {
-        advance()
-      } else {
-        const now = step ? stepSpots(step) : []
-        setFound(prev =>
-          prev.index === index && sameSpots(prev.spots, now)
-            ? prev
-            : { index, spots: now },
-        )
-      }
+      const now = step ? stepSpots(step) : []
+      setFound(prev =>
+        prev.index === index && sameSpots(prev.spots, now)
+          ? prev
+          : { index, spots: now },
+      )
     }, POLL_MS)
 
+    const hits = (
+      candidate: TourStep | undefined,
+      wanted: TourStep['type'],
+      event: MouseEvent,
+    ) => candidate?.type === wanted && spotHolds(stepSpots(candidate)[0], event)
+    // A reader who goes straight to the next step's target has taken this one
+    // another way: a submenu that opened on hover, a shortcut.
     const onPoint = (wanted: TourStep['type']) => (event: MouseEvent) => {
-      if (
-        step?.type === wanted &&
-        !inTour(event.target) &&
-        spotHolds(stepSpots(step)[0], event)
-      ) {
-        advance()
+      if (step && !inTour(event.target)) {
+        if (hits(step, wanted, event)) {
+          advance()
+        } else if (wanted !== 'hover' && hits(next, wanted, event)) {
+          advance(2)
+        }
       }
     }
     const onKey = (event: KeyboardEvent) => {

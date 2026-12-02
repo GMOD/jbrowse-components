@@ -68,3 +68,20 @@ test('a tour with a step the app cannot ring is no tour', () => {
     tourOf(spec([{ type: 'click', from: { x: 10, y: 10 } }])),
   ).toBeUndefined()
 })
+
+test('a puppeteer text selector crosses as a selector and its text', () => {
+  expect(
+    tourOf(
+      spec([
+        { type: 'click', selector: 'button::-p-text(Run clustering)' },
+        { type: 'click', selector: '::-p-text(Open)' },
+      ]),
+    )?.steps,
+  ).toEqual([
+    { type: 'click', selector: 'button', text: 'Run clustering' },
+    { type: 'click', text: 'Open' },
+  ])
+  expect(
+    tourOf(spec([{ type: 'click', selector: '::-p-aria(Close)' }])),
+  ).toBeUndefined()
+})

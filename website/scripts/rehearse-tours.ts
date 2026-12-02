@@ -124,7 +124,24 @@ async function rehearse(name: string, json: string) {
           await atStep(page, i + 1 < tour.steps.length ? String(i + 1) : 'done')
         } catch (error) {
           await shot(page, `${String(i + 1).padStart(2, '0')}-stuck`)
-          throw new Error(`${where}: ${error}`, { cause: error })
+          const seen = await page.evaluate(
+            (card, selector) => ({
+              card: document.querySelector(card)?.textContent,
+              matches: selector
+                ? [...document.querySelectorAll(selector)].map(el => {
+                    const r = el.getBoundingClientRect()
+                    return `${Math.round(r.width)}x${Math.round(r.height)}`
+                  })
+                : undefined,
+            }),
+            CARD,
+            'selector' in step && !step.selector?.includes('::')
+              ? step.selector
+              : undefined,
+          )
+          throw new Error(`${where}: ${error} ${JSON.stringify(seen)}`, {
+            cause: error,
+          })
         }
       }
       await shot(page, 'done')

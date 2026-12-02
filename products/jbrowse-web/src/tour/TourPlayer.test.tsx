@@ -122,13 +122,31 @@ test('a tour rings each target and moves on as the reader takes the step', () =>
   expect(onClose).toHaveBeenCalled()
 })
 
-test('a step is done when its result shows up, however it was reached', () => {
+test('going straight to the next target takes both steps', () => {
   render(<Page />)
   tick()
   fireEvent.click(screen.getByTestId('shortcut'))
-  expect(instruction()).toBe('Click “View menu”')
   tick()
-  expect(instruction()).toBe('Click “Highlights”')
+  expect(instruction()).toBe('Click “View menu”')
+  fireEvent.click(screen.getByText('Highlights'), { clientX: 50, clientY: 70 })
+  expect(instruction()).toBe('Type “PTEN” into the highlighted field')
+})
+
+test('a selector the browser rejects rings nothing and breaks nothing', () => {
+  const broken = parseTour(
+    JSON.stringify({
+      goal: 'x',
+      steps: [{ type: 'click', selector: 'button::-p-text(Go)' }],
+    }),
+  )!
+  render(
+    <ThemeProvider theme={theme}>
+      <TourPlayer tour={broken} onClose={onClose} />
+    </ThemeProvider>,
+  )
+  tick()
+  expect(instruction()).toBe('Click the highlighted spot')
+  expect(screen.queryByTestId('tour-ring')).toBeNull()
 })
 
 test('a tour with a step this build cannot read is not played', () => {

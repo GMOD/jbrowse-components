@@ -34,6 +34,22 @@ function tourAnchor(anchor: ActionAnchor): TourAnchor | undefined {
     : undefined
 }
 
+// The app resolves a selector with querySelectorAll, which has no
+// `::-p-text()`: `button::-p-text(Launch)` crosses as the selector and the
+// text it has to carry. Puppeteer's other pseudo-elements have no such split.
+const P_TEXT = '::-p-text('
+const PUPPETEER_ONLY = '::-p-'
+
+function cssTarget(selector: string | undefined, text: string | undefined) {
+  const at = selector?.indexOf(P_TEXT) ?? -1
+  return selector !== undefined && at !== -1 && selector.endsWith(')')
+    ? {
+        selector: selector.slice(0, at) || undefined,
+        text: selector.slice(at + P_TEXT.length, -1),
+      }
+    : { selector, text }
+}
+
 type Projected =
   | { kind: 'step'; step: TourStep }
   | { kind: 'camera' }
@@ -58,13 +74,15 @@ function project(step: VideoStep): Projected {
     step.type === 'hover' ||
     step.type === 'type'
   ) {
-    const { selector, text } = step
     const anchor = step.anchor && tourAnchor(step.anchor)
-    const target = { selector, text, anchor }
-    const named = selector !== undefined || text !== undefined || !!anchor
-    return step.type === 'hover' && selector === PARK_CURSOR.selector
+    const target = { ...cssTarget(step.selector, step.text), anchor }
+    const named =
+      target.selector !== undefined || target.text !== undefined || !!anchor
+    return step.type === 'hover' && step.selector === PARK_CURSOR.selector
       ? CAMERA
-      : !named || (step.anchor && !anchor)
+      : !named ||
+          (step.anchor && !anchor) ||
+          target.selector?.includes(PUPPETEER_ONLY)
         ? UNPLAYABLE
         : step.type === 'type'
           ? played({ type: 'type', value: step.value, ...target })

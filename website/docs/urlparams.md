@@ -33,8 +33,8 @@ One linear genome view, from a handful of parameters:
   `&highlight=`, `&sessionTracks=` and `&extendSession=` apply only to this
   launch. Every other launch type holds the same settings inside the session it
   loads.
-- `?config=`, `&sessionName=`, `&hubURL=`, `&renderer=` and `&session=` work for
-  any launch type.
+- `?config=`, `&sessionName=`, `&hubURL=`, `&renderer=`, `&tour=` and
+  `&session=` work for any launch type.
 - `&password=` holds an older [`&session=share-`](#sessionshare-) link's key,
   and `&adminKey=` belongs to [](/docs/quickstart_adminserver).
 
@@ -170,6 +170,39 @@ whose value pretty-printed is:
 `&sessionName=My%20Custom%20Session` names the session in the header bar, for
 any launch type. Without it the name is generated with a timestamp, except for a
 [`&hubURL=`](#huburl) link, which is named after its first hub.
+
+### &tour=
+
+`&tour=` holds a route through the app as JSON: a `goal`, and `steps` that each
+name what to act on. JBrowse rings each step's target, says what to do there,
+and moves to the next step once it is done.
+
+```json
+{
+  "goal": "Highlight a region",
+  "steps": [
+    {
+      "type": "click",
+      "selector": "[data-testid=\"view_menu_icon\"]",
+      "say": "Open the view menu"
+    },
+    { "type": "click", "text": "Highlights" },
+    { "type": "type", "text": "Add label...", "value": "PTEN" },
+    { "type": "press", "key": "Enter" }
+  ],
+  "done": "The highlight is named"
+}
+```
+
+- A step's `type` is `click`, `rightclick`, `hover`, `type` (with a `value`),
+  `press` (with a `key`) or `drag`.
+- A target is a CSS `selector`, a control's visible `text`, or an `anchor` at a
+  locus: `{ "loc": "chr10:89,620,000", "trackId": "genes" }`. A `drag` takes a
+  `fromAnchor` and a `toAnchor`.
+- `say` is shown from its step until a later one replaces it, and `done` after
+  the last step.
+- The **Open and follow along** link under a video in these docs opens its
+  session with the video's route as the tour.
 
 ### &hubURL=
 

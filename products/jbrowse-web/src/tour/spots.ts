@@ -34,16 +34,23 @@ function resolve({ band: _band, ...anchor }: TourAnchor) {
 }
 
 // The first match that is on screen: a data grid keeps zero-size cells of the
-// same selector ahead of the one the reader sees.
-function visibleMatch(selector: string) {
+// same selector ahead of the one the reader sees. With `text`, the match also
+// has to carry it, which is how a tour names one button among several.
+function visibleMatch(selector: string, text?: string) {
+  const want = text?.trim().toLowerCase()
   return [...document.querySelectorAll(selector)].find(el => {
     const rect = el.getBoundingClientRect()
-    return rect.width > 0 && rect.height > 0 && !el.closest(`#${TOUR_ROOT_ID}`)
+    return (
+      rect.width > 0 &&
+      rect.height > 0 &&
+      !el.closest(`#${TOUR_ROOT_ID}`) &&
+      (want === undefined || el.textContent.toLowerCase().includes(want))
+    )
   })
 }
 
-function selectorSpot(selector: string): Spot | undefined {
-  const rect = visibleMatch(selector)?.getBoundingClientRect()
+function selectorSpot(selector: string, text?: string): Spot | undefined {
+  const rect = visibleMatch(selector, text)?.getBoundingClientRect()
   return rect
     ? {
         x: rect.left + rect.width / 2,
@@ -60,7 +67,7 @@ function anchorSpot(anchor: TourAnchor): Spot | undefined {
   try {
     const at =
       anchor.selector !== undefined && anchor.view === undefined
-        ? selectorSpot(anchor.selector)
+        ? selectorSpot(anchor.selector, anchor.text)
         : resolve(anchor)
     const strip =
       anchor.band === undefined
@@ -112,12 +119,16 @@ export function spotHolds(
 
 // What the control a selector names calls itself, for the instruction line.
 function controlLabel(selector: string) {
-  const el = visibleMatch(selector)
-  const label =
-    el?.getAttribute('aria-label') ??
-    el?.getAttribute('title') ??
-    el?.textContent.trim()
-  return label && label.length <= 40 ? label : undefined
+  try {
+    const el = visibleMatch(selector)
+    const label =
+      el?.getAttribute('aria-label') ??
+      el?.getAttribute('title') ??
+      el?.textContent.trim()
+    return label && label.length <= 40 ? label : undefined
+  } catch {
+    return undefined
+  }
 }
 
 const VERB = {
