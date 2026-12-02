@@ -70,6 +70,12 @@ no compiler between them.
   `arcHeight` is 0: the display draws its dome half as tall as its feet are
   apart on screen, held at the band's reach, and a host draws it the same.
   `endRefName` keeps the SA tag's spelling, as a mate's contig does.
+- `junctions` rows come by section, then the junctions within one reference
+  before the joins between two, each the fewest reads first (`inPaintOrder`).
+  The display paints region by region in that order, so across regions the
+  rows' order is not the paint order: two arcs of different colors sharing a
+  foot at a seam can stack the other way in a host. No test compares order
+  across regions.
 
 ## The static hosts
 
