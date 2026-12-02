@@ -163,12 +163,13 @@ function checkFlag(command: ParsedArgs['command'], entry: Entry) {
 // would reach nothing
 function captureTrack(trackId: string, mods: string[]): SpecTrack {
   const { show, ignored } = configTrack(trackId, mods)
+  const { modifiers } = show
   if (ignored.length) {
     throw new Error(
       `--track ${trackId}: ${ignored.join(' ')} ${ignored.length > 1 ? 'apply' : 'applies'} only to a track opened from a file`,
     )
   }
-  return show.modifiers.length ? show : trackId
+  return modifiers.length ? { trackId, modifiers } : trackId
 }
 
 function listArgs(tokens: string[]) {
