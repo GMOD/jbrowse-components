@@ -21,7 +21,6 @@ import {
   classifyEncodedSpliceMotif,
   DINUCLEOTIDE_UNKNOWN,
   isNonCanonicalSpliceMotif,
-  SPLICE_MOTIF_NON_CANONICAL,
   spliceMotifStrand,
 } from './motif.ts'
 
@@ -125,13 +124,6 @@ function junctionStrand(fwd: number, rev: number, motif: number) {
       : fwd === 0
         ? spliceMotifStrand(motif)
         : 0
-}
-
-// A motif canonical only on the other strand, e.g. CT-AC under + tags, is no
-// canonical splice on the strand the reads state.
-function contradicts(strand: number, motif: number) {
-  const implied = spliceMotifStrand(motif)
-  return strand !== 0 && implied !== 0 && implied !== strand
 }
 
 // The junctions slice of a worker result. Narrowed to what the merge reads so the
@@ -340,8 +332,7 @@ export function joinEnds(
 // What the merge drops: junctions under the read-support floor, those of a
 // class `classes` or a source `sources` leaves out, and those the
 // `nonCanonical` category filters, a junction's motif being non-canonical
-// only where it is known to be none of GT-AG / GC-AG / AT-AC on the strand its
-// reads state (`mergeJunctions` resolves that first). An unread motif
+// only where it is known to be none of GT-AG / GC-AG / AT-AC. An unread motif
 // counts as canonical, so `nonCanonical: 'only'` drops it: with no sequence
 // adapter every junction goes, and with one, any junction whose donor or
 // acceptor lies past the fetched reference. A junction other than a splice
@@ -420,9 +411,7 @@ export function mergeJunctions(
     depth,
     kind,
   } of accumulateJunctions(regions, canonicalRefName, joins).values()) {
-    const read = classifyEncodedSpliceMotif(donor, acceptor)
-    const strand = kind === 'splice' ? junctionStrand(fwd, rev, read) : 0
-    const motif = contradicts(strand, read) ? SPLICE_MOTIF_NON_CANONICAL : read
+    const motif = classifyEncodedSpliceMotif(donor, acceptor)
     const split = splitClassOf(kind)
     const splitFraction =
       junctionSource(kind) === 'split' && depth > 0 ? count / depth : undefined
@@ -435,7 +424,7 @@ export function mergeJunctions(
         end,
         feet,
         count,
-        strand,
+        strand: kind === 'splice' ? junctionStrand(fwd, rev, motif) : 0,
         motif,
         kind,
         split,

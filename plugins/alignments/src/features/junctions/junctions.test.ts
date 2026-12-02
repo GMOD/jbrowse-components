@@ -357,28 +357,20 @@ describe('mergeJunctions', () => {
     ).toBe(-1)
   })
 
-  test('a motif canonical only on the strand the tags contradict is non-canonical', () => {
+  // The motif is a fact about the reference: CT-AC is GT-AG on the minus
+  // strand whatever the tags say, as on data whose tags run against the
+  // sequence (minimap2 -uf on unstranded cDNA).
+  test('a motif canonical on the strand the tags contradict stays canonical', () => {
     const regions = [
-      region('chr1', [
-        [100, 1100, 5, { fwd: 5, donor: 'CT', acceptor: 'AC' }],
-        [2000, 3000, 5, { donor: 'CT', acceptor: 'AC' }],
-        [4000, 5000, 6, { fwd: 3, rev: 3, donor: 'CT', acceptor: 'AC' }],
-      ]),
+      region('chr1', [[100, 1100, 5, { fwd: 5, donor: 'CT', acceptor: 'AC' }]]),
     ]
     expect(
-      [...mergeJunctions(regions, keep()).values()].map(j => [
+      [...mergeJunctions(regions, keep(0, 'exclude')).values()].map(j => [
         j.key,
         j.strand,
         j.motif,
       ]),
-    ).toEqual([
-      ['chr1:100:1100', 1, SPLICE_MOTIF_NON_CANONICAL],
-      ['chr1:2000:3000', -1, 2],
-      ['chr1:4000:5000', 0, 2],
-    ])
-    expect([...mergeJunctions(regions, keep(0, 'only')).keys()]).toEqual([
-      'chr1:100:1100',
-    ])
+    ).toEqual([['chr1:100:1100', 1, 2]])
   })
 
   test('a region reporting only a clipped count cannot lower the merged one', () => {
