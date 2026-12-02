@@ -299,7 +299,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     ],
   }),
   // ALEN 8869 (ce11, the Cer1: segment s37378), 1 and 1: the plugging
-  // strains step from s37377 to s37379 past it.
+  // strains take the links s37377 to s37380 or s37376 to s37379 past it.
   locusSpec({
     name: 'pangenome/worm_plg1',
     species: worm,
@@ -311,8 +311,9 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       graphCallout(worm, 's37378', 'Cer1, 8.9 kb, in N2', 200, -60),
     ],
   }),
-  // ALEN 36977 (ce11) and ten others; the five shortest, 6,480 to 27,047
-  // bp, are DL238, ECA396, ECA36 with QX1211, and XZ1516. No graph pane:
+  // ALEN 36977 (ce11) and ten others; the four shortest, 6,480 to 27,047
+  // bp, are DL238's, ECA396's, the one ECA36 and QX1211 share, and XZ1516's.
+  // The rarest alleles share the legend's last color. No graph pane:
   // eleven alleles of 6 to 85 kb draw as a knot at any spread.
   locusSpec({
     name: 'pangenome/worm_sup35_pha1',

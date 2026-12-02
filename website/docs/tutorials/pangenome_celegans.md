@@ -59,9 +59,9 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 ## The data
 
 The reference is ce11, which the build takes from NCBI as GCF_000002985.6 and
-JBrowse reads as UCSC's copy. The assemblies are NCBI GenBank records from
-four groups (Lee et al. 2021, Konan University, the Wellcome Sanger Institute
-and two single submissions), listed with their accessions and the input checks
+JBrowse reads as UCSC's copy. The assemblies are NCBI GenBank records: three
+panels (Lee et al. 2021, Konan University and the Wellcome Sanger Institute) and
+three single submissions, listed with their accessions and the input checks
 in the [README](https://jbrowse.org/demos/celegans_pangenome/README.txt) beside
 the files.
 
@@ -215,9 +215,9 @@ where wild haplotypes differ from N2's at many sites.
 
 <Figure caption="peel-1 and zeel-1 with the callset sorted at its record over the element, above the graph track. The callout marks N2's element, the arc the strains without it skip." src="/img/pangenome/worm_peel1.png" />
 
-Each strain without the element takes a path of 1 to 4 kb through the
-hyper-divergent block, and the paths differ among strain groups, so the callset
-gives them several alleles.
+Each strain without the element takes a short path through the hyper-divergent
+block, and the paths differ among strain groups, so the callset gives them
+several alleles.
 
 ## Read the sup-35 and pha-1 alleles
 
@@ -228,15 +228,16 @@ crossed with DL238 about a quarter of the F2 die this way. DL238, QX1211 and
 ECA36 keep the region's ancestral arrangement, without the inversion N2 has, and
 the element is pseudogenized in all three; DL238 also lacks _pha-1_.
 
-- Type `chrIII:11,100,001-11,145,000` into the location box.
+- Type `chrIII:11,100,001-11,145,000` into the location box and turn off the
+  graph track, whose eleven alleles here draw as one knot.
 - Right-click the record over _sup-35_ and _pha-1_ and pick **Sort rows by
   genotype here**.
 
-<Figure caption="sup-35 and pha-1 with the callset sorted at its record over both genes. Each color is one allele; the lengths are written over the record." src="/img/pangenome/worm_sup35_pha1.png" />
+<Figure caption="sup-35 and pha-1 with the callset sorted at its record over both genes, which groups the rows by allele. The lengths are written over the record." src="/img/pangenome/worm_sup35_pha1.png" />
 
 The shortest alleles are DL238's, ECA396's, XZ1516's and the one ECA36 shares
 with QX1211, the strains that Ben-David et al. (2017) and Liu and Zheng (2026)
-found with a broken or missing element.
+found without a working _pha-1_.
 
 ## Find the strains without N2's retrotransposon in plg-1
 
@@ -260,8 +261,9 @@ insertion.[^ju310]
 Ghosh et al. (2012) traced CB4856's resistance to abamectin to _glc-1_, a
 glutamate-gated chloride channel subunit, whose resistant allele sits on a
 divergent haplotype that balancing selection keeps in the species. O'Connor et
-al. (2026), in a preprint, found that resistant strains also lack four genes
-upstream of _glc-1_: _F11A5.18_, _irld-26_, _oac-15_ and _F11A5.16_.
+al. (2026), in a preprint, found that resistant strains other than ECA36 also
+lack four genes upstream of _glc-1_: _F11A5.18_, _irld-26_, _oac-15_ and
+_F11A5.16_. ECA36 has the genes, diverged.
 
 - Type `chrV:16,200,001-16,223,000` into the location box.
 - Right-click the record over the four genes and pick **Sort rows by genotype
@@ -495,8 +497,8 @@ script:
   sequence reports, and renames their sequences to PanSN
 - purges JU310 and QX1794 with their reads, drops junk, mitochondrial and
   contained contigs from every assembly, and stops unless each is 95 to 110 Mb
-- builds the graph and stops if a segment's `SN` tag names no kept sequence,
-  if a segment id repeats, or if the rank-0 segments are not ce11's seven
+- builds the graph and stops if a segment's `SN` tag is not a PanSN name, if a
+  segment id repeats, or if the rank-0 segments are not ce11's seven
   sequences at their full length
 - writes the segment index, the bubbles and the overview, then maps each
   assembly back onto the graph and merges the calls into the callset

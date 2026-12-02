@@ -60,7 +60,9 @@ Assemblies
 
   That order, the reference first, is the order the genomes were folded into
   the graph. ce11, CB4856 and DL226 have assembled molecules, kept and renamed
-  <name>#1#chr<chrName> (PanSN; MT became chrM, UCSC's spelling). The rest are
+  <name>#1#chr<chrName> (PanSN; MT became chrM, UCSC's spelling); as in the
+  fly and rice builds, such an assembly's unplaced scaffolds are left out
+  (DL226's 15, 0.4 Mb) before the QC, so qc.dropped.tsv does not list them. The rest are
   contig or scaffold level with no molecule placed, and every sequence is kept
   as <name>#1#<GenBank accession>. sources.sha256.tsv beside this file holds
   the SHA-256 of every genomic.fna as NCBI served it.
@@ -81,7 +83,7 @@ Input QC
   - every assembly was aligned to ce11 (minimap2 -cx asm20) and its contigs
     under 2 Mb to itself (-cx asm5), and three kinds of contig dropped, each
     listed with its reason in qc.dropped.tsv:
-      lowgc      under 5% or over 95% GC: 18 homopolymer contigs of 30 to
+      lowgc      under 5% or over 95% GC: 18 homopolymer contigs of up to
                  80 kb in the Lee et al. assemblies (0.8 Mb)
       mito       most aligned bases on chrM: 19 contigs, one a 27 kb
                  concatemer, so the graph's chrM is ce11's alone (0.2 Mb)

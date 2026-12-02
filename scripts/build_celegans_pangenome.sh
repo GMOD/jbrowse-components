@@ -30,7 +30,8 @@
 #
 # Sequence names: an assembly with assembled molecules (ce11, CB4856, DL226)
 # keeps those, renamed <name>#1#chr<chrName>, MT becoming chrM, UCSC's
-# spelling. The rest are contig or scaffold level with no molecule placed, so
+# spelling, and leaves its unplaced scaffolds out, as the fly and rice builds
+# do. The rest are contig or scaffold level with no molecule placed, so
 # every sequence is kept as <name>#1#<GenBank accession>.
 #
 # Requires: datasets (NCBI datasets CLI), unzip, python3, gawk (as `awk`),
@@ -39,7 +40,7 @@
 #           gfa-to-tabix (5.0 or later), k8, bcftools
 # Usage:    bash scripts/build_celegans_pangenome.sh [outdir]
 #           THREADS=8 bash scripts/build_celegans_pangenome.sh /mnt/sdb/worm
-#           FETCH_ONLY=1 ... downloads, runs the QC and writes
+#           FETCH_ONLY=1 ... downloads, purges, runs the QC and writes
 #           graph/*.pansn.fa, then stops before minigraph
 #           CALL_MAX_GB=16 caps the memory of each minigraph --call
 #
@@ -147,6 +148,10 @@ echo "== rename each assembly's sequences into PanSN"
 while read -r acc name; do
   dir="ncbi/$acc"
   out="graph/$name.raw.fa"
+  # a strain whose PANEL accession changed starts over from its new assembly
+  if [ "$(cat "graph/$name.acc" 2>/dev/null)" != "$acc" ]; then
+    rm -rf "graph/$name".* "qc/$name".* "purge/$name"
+  fi
   [ -s "$out" ] && continue
   # seqid -> new name, from both the GenBank and the RefSeq accession, since
   # the FASTA of a GCF_ assembly names its sequences by RefSeq accession
@@ -168,10 +173,11 @@ for r in molecules or records:
             print(f"{r[key]}\t{name}")
 PY
   awk -v name="$name" '
-    NR == FNR { seq[$1] = $2; next }
+    FILENAME == ARGV[1] { seq[$1] = $2; next }
     /^>/ { id = substr($1, 2); keep = (id in seq); if (keep) print ">" name "#1#" seq[id]; next }
     keep { print }' "$dir/chrommap.tsv" "$dir/genomic.fna" >"$out.tmp"
   mv "$out.tmp" "$out"
+  echo "$acc" >"graph/$name.acc"
 done <panel.tsv
 
 # Two Lee et al. assemblies hold allelic duplicates at 90 to 97% identity:
@@ -188,14 +194,16 @@ while read -r name run; do
   dir="purge/$name"
   [ -s "graph/$name.purged.fa" ] && continue
   mkdir -p "$dir"
-  if [ ! -s "$dir/reads.fa" ]; then
+  if [ ! -s "$dir/reads.paf.gz" ] && [ ! -s "$dir/reads.fa" ]; then
     curl -fsSL -o "$dir/$run.sra" "https://sra-pub-run-odp.s3.amazonaws.com/sra/$run/$run"
     fasterq-dump --fasta-unsorted -e "$THREADS" -t "$dir" -o "$dir/reads.fa.tmp" "$dir/$run.sra"
     mv "$dir/reads.fa.tmp" "$dir/reads.fa"
     rm "$dir/$run.sra"
   fi
-  [ -s "$dir/reads.paf.gz" ] ||
-    minimap2 -t "$THREADS" -x map-pb "graph/$name.raw.fa" "$dir/reads.fa" 2>/dev/null | gzip >"$dir/reads.paf.gz"
+  if [ ! -s "$dir/reads.paf.gz" ]; then
+    minimap2 -t "$THREADS" -x map-pb "graph/$name.raw.fa" "$dir/reads.fa" 2>/dev/null | gzip >"$dir/reads.paf.gz.tmp"
+    mv "$dir/reads.paf.gz.tmp" "$dir/reads.paf.gz"
+  fi
   (
     cd "$dir"
     pbcstat reads.paf.gz
@@ -207,15 +215,15 @@ while read -r name run; do
   )
   mv "$dir/purged.fa" "graph/$name.purged.fa"
   awk -v n="$name" '{ c[$4]++; b[$4] += $3 - $2 } END { printf "  %-8s", n; for (t in c) printf " %s %d (%.2f Mb)", t, c[t], b[t] / 1e6; print "" }' "$dir/dups.bed"
-  rm "$dir/reads.fa"
+  rm -f "$dir/reads.fa"
 done < <(printf '%s\n' "$PURGE")
 
 # Input QC. Minigraph-Cactus ignores soft-masking and advises against
 # hard-masking, and minigraph needs neither, so nothing is masked. Each
 # assembly is aligned to ce11, and its contigs under 2 Mb to itself, and three
 # kinds of contig are dropped, each listed in qc/<name>.dropped.tsv:
-#   - lowgc: under 5% or over 95% GC, the homopolymer contigs of 30 to 80 kb
-#     that several PacBio CLR assemblies carry and no genome has
+#   - lowgc: under 5% or over 95% GC, the homopolymer contigs of up to 80 kb
+#     that several PacBio CLR assemblies hold and no genome has
 #   - mito: most of its aligned bases on chrM. Only some assemblies carry one,
 #     some as concatemers, so the graph's chrM is ce11's alone
 #   - contained: 90% of it inside a longer contig of the same assembly at 97%
