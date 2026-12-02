@@ -46,21 +46,22 @@ export function LegendSwatchGlyph({
   x?: number
   y?: number
 }) {
+  const block = Math.round(size / 3)
   return swatch.shape ? (
     <path d={glyphPathData(swatch.shape, size, x, y)} fill={swatch.color} />
   ) : swatch.line ? (
     <>
       <rect
         x={x}
-        y={y + size / 2 - 0.5}
+        y={y + Math.floor((size - 1) / 2)}
         width={size}
         height={1}
         fill={swatch.line}
       />
       <rect
-        x={x + size / 3}
+        x={x + Math.floor((size - block) / 2)}
         y={y}
-        width={size / 3}
+        width={block}
         height={size}
         fill={swatch.color}
       />

@@ -271,7 +271,7 @@ export default function SvgColorLegend({
     rowTops,
     bottom: y,
   } = legendBox(entries, maxHeight, fontFamily)
-  const left = x ?? Math.max(0, canvasWidth - totalWidth - 4)
+  const left = Math.round(x ?? Math.max(0, canvasWidth - totalWidth - 4))
   return shown.length ? (
     <g transform={`translate(${left} 0)`} data-testid={testid}>
       {shown.map((entry, idx) => (

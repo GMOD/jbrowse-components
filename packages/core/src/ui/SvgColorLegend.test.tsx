@@ -2,6 +2,7 @@ import { cleanup, render } from '@testing-library/react'
 
 import { ExportFontFamilyContext } from '../svg/constants.ts'
 import { serializeSvg } from '../svg/serializeSvg.ts'
+import { LegendSwatchGlyph } from './LegendSwatchGlyph.tsx'
 import SvgColorLegend, { svgColorLegendWidth } from './SvgColorLegend.tsx'
 
 afterEach(cleanup)
@@ -249,10 +250,17 @@ test('a shape swatch is the point shape drawn as a path, in the row color', () =
   )
 })
 
-test('a line swatch is a block on a rule through its box', () => {
+function rectBox(container: HTMLElement, fill: string) {
+  const r = [...container.querySelectorAll('rect')].find(
+    rect => rect.getAttribute('fill') === fill,
+  )!
+  return ['x', 'y', 'width', 'height'].map(a => Number(r.getAttribute(a)))
+}
+
+test('a line swatch is a block on a rule through its box, on whole pixels of an export at any canvas width', () => {
   const { container } = renderSvg(
     <SvgColorLegend
-      canvasWidth={500}
+      canvasWidth={500.4}
       entries={[
         {
           key: 'exon',
@@ -262,17 +270,35 @@ test('a line swatch is a block on a rule through its box', () => {
       ]}
     />,
   )
-  const box = (selector: string) => {
-    const r = container.querySelector(selector)!
-    return ['x', 'y', 'width', 'height'].map(a => Number(r.getAttribute(a)))
-  }
-  const [ruleX, ruleY, ruleWidth, ruleHeight] = box('rect[fill="teal"]')
-  const [blockX, blockY, blockWidth, blockHeight] = box('rect[fill="black"]')
+  const left = /translate\(([^ ]+) /.exec(
+    container.querySelector('g')!.getAttribute('transform')!,
+  )![1]
+  const [ruleX, ruleY, ruleWidth, ruleHeight] = rectBox(container, 'teal')
+  const [blockX, blockY, blockWidth, blockHeight] = rectBox(container, 'black')
+  expect(Number.isInteger(Number(left))).toBe(true)
   expect([ruleWidth, ruleHeight]).toEqual([10, 1])
-  expect([blockWidth, blockHeight]).toEqual([10 / 3, 10])
-  expect(blockX).toBeCloseTo(ruleX! + 10 / 3)
-  expect(ruleY).toBe(blockY! + 4.5)
+  expect([blockWidth, blockHeight]).toEqual([3, 10])
+  expect(blockX).toBe(ruleX! + 3)
+  expect(ruleY).toBe(blockY! + 4)
 })
+
+test.each([10, 12])(
+  'a line swatch %ipx wide draws its rule and block on whole pixels, the block centred',
+  size => {
+    const { container } = renderSvg(
+      <LegendSwatchGlyph
+        swatch={{ color: 'black', line: 'teal' }}
+        size={size}
+      />,
+    )
+    const rule = rectBox(container, 'teal')
+    const block = rectBox(container, 'black')
+    expect([...rule, ...block].every(Number.isInteger)).toBe(true)
+    const [blockX, , blockWidth] = block
+    expect(Math.abs(2 * blockX! + blockWidth! - size)).toBeLessThanOrEqual(1)
+    expect(Math.abs(blockWidth! - size / 3)).toBeLessThan(1)
+  },
+)
 
 // DejaVu Sans Mono and Courier advance every glyph 0.6em, where the Helvetica
 // table has `i` at 0.22em
