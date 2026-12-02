@@ -1,7 +1,7 @@
 import { getEnv } from '@jbrowse/core/util'
 import { preloadComponent } from '@jbrowse/core/util/preloadComponent'
 
-import { DrawerWidget, WorkspaceContainer } from './lazyParts.ts'
+import { DrawerWidget, ViewLauncher, WorkspaceContainer } from './lazyParts.ts'
 
 import type { AppSession } from './types.ts'
 
@@ -20,14 +20,18 @@ export async function preloadAppFrame() {
 
 /**
  * Request the app frame's lazy parts that `session` will show (its views
- * container, the drawer and the widget open in it) as soon as the session
- * exists. Rendering asks for each only when it reaches it, a round trip apiece.
+ * container or view launcher, the drawer and the widget open in it) as soon as
+ * the session exists. Rendering asks for each only when it reaches it, a round
+ * trip apiece. Settles when a session with no views has its view launcher,
+ * which preloadAppFrame does not load.
  */
-export function preloadAppShell(session: AppSession) {
-  if (session.views.length > 0) {
+export async function preloadAppShell(session: AppSession) {
+  const { views, drawerVisible, visibleWidget } = session
+  const launcher =
+    views.length > 0 ? undefined : ViewLauncher.preload().catch(() => {})
+  if (views.length > 0) {
     preloadComponent(WorkspaceContainer)
   }
-  const { drawerVisible, visibleWidget } = session
   if (drawerVisible) {
     preloadComponent(DrawerWidget)
   }
@@ -41,4 +45,5 @@ export function preloadAppShell(session: AppSession) {
       // an unknown widget type is reported when the drawer renders it
     }
   }
+  await launcher
 }

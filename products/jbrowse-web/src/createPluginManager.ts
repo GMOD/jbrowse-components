@@ -106,9 +106,9 @@ export async function createPluginManager(
   await pluginManager.preloadSessionTypes(model.configSnapshot?.defaultSession)
   await nextTask()
   initSession(rootModel, pluginManager, model)
-  if (rootModel.session) {
-    preloadAppShell(rootModel.session)
-  }
+  const appShell = rootModel.session
+    ? preloadAppShell(rootModel.session)
+    : undefined
   // after initSession: there is no session to notify on before it
   notifyPluginLoadFailures(rootModel.session, [
     ...(model.pluginLoadFailures ?? []),
@@ -120,7 +120,7 @@ export async function createPluginManager(
   // items and extension points, and where one that throws takes the app down
   // just as thoroughly as one that throws while its module is evaluated.
   markPermanentPluginLoadFinished()
-  await appFrame
+  await Promise.all([appFrame, appShell])
   await nextTask()
   return pluginManager
 }
