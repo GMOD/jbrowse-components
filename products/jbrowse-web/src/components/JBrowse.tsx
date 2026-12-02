@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 
 import {
   App,
   createJbApi,
+  deleteQueryParams,
   readQueryParams,
   setQueryParams,
   webFileDropRoutes,
@@ -15,12 +16,15 @@ import { observer } from 'mobx-react'
 import { clearCrashedSession } from '../crashedSession.ts'
 import { rememberBootShell } from '../rememberBootShell.ts'
 import { configForAdminSave } from '../resolveConfigPath.ts'
+import { parseTour } from '../tour/tour.ts'
 import FileHandleRestoreBanner from './FileHandleRestoreBanner.tsx'
 import ShareButton from './ShareButton.tsx'
 import { adminServerErrorMessage } from './adminServerError.ts'
 
 import type { WebSessionModel } from '../sessionModel/index.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
+
+const TourPlayer = lazy(() => import('../tour/TourPlayer.tsx'))
 
 const JBrowse = observer(function JBrowse({
   pluginManager,
@@ -34,6 +38,16 @@ const JBrowse = observer(function JBrowse({
   const { error, jbrowse, session: s } = rootModel!
   const session = s as WebSessionModel
   const { id, theme, styleTheme } = session
+
+  // Read once and taken out of the address bar: the session moves on as the
+  // reader takes the steps, so a reload could not resume the route.
+  const [tour, setTour] = useState(() => {
+    const text = readQueryParams(['tour']).tour
+    return text ? parseTour(text) : undefined
+  })
+  useEffect(() => {
+    deleteQueryParams(['tour'])
+  }, [])
 
   useEffect(() => {
     setQueryParams({ session: `local-${id}` })
@@ -129,6 +143,16 @@ const JBrowse = observer(function JBrowse({
           HeaderButtons={<ShareButton session={session} />}
           fileDrop={webFileDropRoutes(session)}
         />
+        {tour ? (
+          <Suspense fallback={null}>
+            <TourPlayer
+              tour={tour}
+              onClose={() => {
+                setTour(undefined)
+              }}
+            />
+          </Suspense>
+        ) : null}
       </StyleThemeProvider>
     </ThemeProvider>
   )

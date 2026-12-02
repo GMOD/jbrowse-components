@@ -1,0 +1,139 @@
+import { useState } from 'react'
+
+import { createJBrowseTheme } from '@jbrowse/core/ui'
+import { ThemeProvider } from '@mui/material'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+
+import TourPlayer from './TourPlayer.tsx'
+import { parseTour } from './tour.ts'
+
+const POLL = 200
+
+function place(el: Element, left: number, top: number) {
+  el.getBoundingClientRect = () =>
+    DOMRect.fromRect({ x: left, y: top, width: 100, height: 30 })
+}
+
+function tick() {
+  act(() => {
+    jest.advanceTimersByTime(POLL)
+  })
+}
+
+const instruction = () => screen.getByTestId('tour-instruction').textContent
+
+const theme = createJBrowseTheme()
+const onClose = jest.fn()
+
+function Page() {
+  return (
+    <ThemeProvider theme={theme}>
+      <App />
+      <TourPlayer tour={tour} onClose={onClose} />
+    </ThemeProvider>
+  )
+}
+
+function App() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const open = () => {
+    setMenuOpen(true)
+  }
+  return (
+    <div>
+      <button
+        data-testid="menu"
+        aria-label="View menu"
+        ref={placeAt(10, 10)}
+        onClick={open}
+      >
+        ...
+      </button>
+      <button data-testid="shortcut" onClick={open}>
+        shortcut
+      </button>
+      {menuOpen ? <span ref={placeAt(10, 60)}>Highlights</span> : null}
+      <input data-testid="label" ref={placeAt(10, 120)} />
+    </div>
+  )
+}
+
+const placeAt = (left: number, top: number) => (el: Element | null) => {
+  if (el) {
+    place(el, left, top)
+  }
+}
+
+const tour = parseTour(
+  JSON.stringify({
+    goal: 'Name a highlight',
+    steps: [
+      { type: 'click', selector: '[data-testid="menu"]', say: 'Open it' },
+      { type: 'click', text: 'Highlights' },
+      {
+        type: 'type',
+        selector: '[data-testid="label"]',
+        value: 'PTEN',
+        say: 'Name it',
+      },
+      { type: 'press', key: 'Enter' },
+    ],
+    done: 'Named',
+  }),
+)!
+
+beforeEach(() => {
+  jest.useFakeTimers()
+})
+afterEach(() => {
+  jest.useRealTimers()
+})
+
+test('a tour rings each target and moves on as the reader takes the step', () => {
+  render(<Page />)
+  tick()
+  expect(instruction()).toBe('Click “View menu”')
+  expect(screen.getByTestId('tour-card').textContent).toContain('Open it')
+  expect(screen.getByTestId('tour-ring').style.top).toBe('6px')
+
+  // a click elsewhere is not the step
+  fireEvent.click(screen.getByTestId('label'), { clientX: 50, clientY: 130 })
+  expect(instruction()).toBe('Click “View menu”')
+
+  fireEvent.click(screen.getByTestId('menu'), { clientX: 50, clientY: 20 })
+  expect(instruction()).toBe('Click “Highlights”')
+  // the phase line stands until a later step replaces it
+  expect(screen.getByTestId('tour-card').textContent).toContain('Open it')
+  tick()
+  // the card quotes the label, and the ring is on the menu item, not the card
+  expect(screen.getByTestId('tour-ring').style.top).toBe('56px')
+  fireEvent.click(screen.getByText('Highlights'), { clientX: 50, clientY: 70 })
+
+  expect(instruction()).toBe('Type “PTEN” into the highlighted field')
+  fireEvent.input(screen.getByTestId('label'), { target: { value: 'PT' } })
+  expect(instruction()).toBe('Type “PTEN” into the highlighted field')
+  fireEvent.input(screen.getByTestId('label'), { target: { value: 'pten' } })
+
+  expect(instruction()).toBe('Press Enter')
+  fireEvent.keyDown(document.body, { key: 'Enter' })
+  expect(screen.getByTestId('tour-card').textContent).toContain('Named')
+
+  fireEvent.click(screen.getByText('Close'))
+  expect(onClose).toHaveBeenCalled()
+})
+
+test('a step is done when its result shows up, however it was reached', () => {
+  render(<Page />)
+  tick()
+  fireEvent.click(screen.getByTestId('shortcut'))
+  expect(instruction()).toBe('Click “View menu”')
+  tick()
+  expect(instruction()).toBe('Click “Highlights”')
+})
+
+test('a tour with a step this build cannot read is not played', () => {
+  expect(
+    parseTour(JSON.stringify({ goal: 'x', steps: [{ type: 'teleport' }] })),
+  ).toBeUndefined()
+  expect(parseTour('not json')).toBeUndefined()
+})

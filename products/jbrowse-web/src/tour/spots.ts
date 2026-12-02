@@ -1,0 +1,116 @@
+import {
+  drawAnnotationOverlay,
+  parseAnnotationLocus,
+} from '@jbrowse/capture/annotationOverlay'
+
+import type { TourAnchor, TourStep } from './tour.ts'
+import type { PayloadAnnotation } from '@jbrowse/capture/annotationOverlay'
+
+// The tour's own card quotes the labels it asks for, so a text lookup has to
+// look past it.
+export const TOUR_ROOT_ID = 'jbrowse-tour'
+
+export interface Spot {
+  x: number
+  y: number
+  left: number
+  top: number
+  width: number
+  height: number
+}
+
+// The same resolution a figure's callout and a filmed click get, so a ring
+// lands where the video's cursor went.
+function resolve({ band: _band, ...anchor }: TourAnchor) {
+  const probe: PayloadAnnotation = {
+    type: 'circle',
+    anchor: {
+      ...anchor,
+      region: anchor.loc ? parseAnnotationLocus(anchor.loc, true) : undefined,
+    },
+  }
+  const target = drawAnnotationOverlay([probe], TOUR_ROOT_ID, false).targets[0]
+  return target ? { x: target.x, y: target.y, ...target.rect } : undefined
+}
+
+function anchorSpot(anchor: TourAnchor): Spot | undefined {
+  try {
+    const at = resolve(anchor)
+    const strip =
+      anchor.band === undefined
+        ? undefined
+        : resolve({ selector: anchor.band, view: anchor.view ?? 0 })
+    return anchor.band === undefined
+      ? at
+      : at && strip
+        ? {
+            x: at.x,
+            y: strip.top + (anchor.fracY ?? 0.5) * strip.height,
+            left: at.x,
+            top: strip.top,
+            width: 0,
+            height: strip.height,
+          }
+        : undefined
+  } catch {
+    return undefined
+  }
+}
+
+// Where a step's targets are on screen now: none for a key press or a target
+// not yet drawn, two for a drag.
+export function stepSpots(step: TourStep) {
+  const anchors =
+    step.type === 'press'
+      ? []
+      : step.type === 'drag'
+        ? [step.fromAnchor, step.toAnchor]
+        : [step.anchor ?? { selector: step.selector, text: step.text }]
+  const spots = anchors.map(anchorSpot).filter(spot => spot !== undefined)
+  return spots.length === anchors.length ? spots : []
+}
+
+export function spotHolds(
+  spot: Spot | undefined,
+  point: { clientX: number; clientY: number },
+  pad = 8,
+) {
+  return (
+    !!spot &&
+    point.clientX >= spot.left - pad &&
+    point.clientX <= spot.left + spot.width + pad &&
+    point.clientY >= spot.top - pad &&
+    point.clientY <= spot.top + spot.height + pad
+  )
+}
+
+// What the control a selector names calls itself, for the instruction line.
+function controlLabel(selector: string) {
+  const el = document.querySelector(selector)
+  const label =
+    el?.getAttribute('aria-label') ??
+    el?.getAttribute('title') ??
+    el?.textContent.trim()
+  return label && label.length <= 40 ? label : undefined
+}
+
+const VERB = {
+  click: 'Click',
+  rightclick: 'Right-click',
+  hover: 'Point at',
+}
+
+export function instructionFor(step: TourStep) {
+  if (step.type === 'press') {
+    return `Press ${step.key}`
+  } else if (step.type === 'drag') {
+    return 'Drag from the first marker to the second'
+  } else {
+    const label =
+      step.text ?? (step.selector ? controlLabel(step.selector) : undefined)
+    const named = label ? `“${label}”` : 'the highlighted spot'
+    return step.type === 'type'
+      ? `Type “${step.value}” into ${label ? named : 'the highlighted field'}`
+      : `${VERB[step.type]} ${named}`
+  }
+}

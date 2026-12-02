@@ -2885,6 +2885,9 @@ importers:
       '@jbrowse/app-core':
         specifier: workspace:^
         version: link:../../packages/app-core
+      '@jbrowse/capture':
+        specifier: workspace:^
+        version: link:../jbrowse-capture
       '@jbrowse/core':
         specifier: workspace:^
         version: link:../../packages/core
