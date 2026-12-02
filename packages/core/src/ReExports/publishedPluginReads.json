@@ -195,6 +195,7 @@
     "@jbrowse/mobx-state-tree#applySnapshot",
     "@jbrowse/mobx-state-tree#cast",
     "@jbrowse/mobx-state-tree#destroy",
+    "@jbrowse/mobx-state-tree#getPropertyMembers",
     "@jbrowse/mobx-state-tree#getSnapshot",
     "@jbrowse/mobx-state-tree#isAlive",
     "@jbrowse/mobx-state-tree#isStateTreeNode",
