@@ -257,6 +257,18 @@ describe('data files on the command line', () => {
     })
   })
 
+  test("jb2export's -v and --help take no value, so the file after one still opens", () => {
+    for (const flag of ['-v', '-h', '--help']) {
+      expect(target('ref.fa', flag, 'reads.bam')).toMatchObject({
+        type: 'plan',
+        plan: {
+          show: [{ trackId: 'reads.bam', modifiers: [] }],
+          unapplied: [flag],
+        },
+      })
+    }
+  })
+
   test('a launch flag given no value says so, rather than reading as unset', () => {
     expect(target('--genome', 'hg38', '--assembly', '--loc', 'chr1')).toEqual({
       type: 'invalid',

@@ -168,6 +168,13 @@ const DESKTOP_FLAGS = new Map([
   ['mcp', false],
 ])
 
+// jb2export's flags that take no value, its --help and --version among them
+const EXPORT_BOOLEANS: ReadonlySet<string> = new Set([
+  ...exportBooleanFlags,
+  'help',
+  'version',
+])
+
 /**
  * Splits argv into the shared launch grammar and the flags Desktop leaves out.
  *
@@ -178,8 +185,8 @@ const DESKTOP_FLAGS = new Map([
  * - Any other flag is one of jb2export's that Desktop does not take (`--width
  *   1400`, `--multiwig a.bw,b.bw`, `-o out.png`): it goes with its value and
  *   the modifiers after it, and is reported, so none of them reads as a file
- *   of its own or attaches to the entry before it. A boolean one (`--refseq`)
- *   takes only `true` or `false`.
+ *   of its own or attaches to the entry before it. A boolean one (`--refseq`,
+ *   `-v`) takes only `true` or `false`.
  * - A bare config.json is the config the files open on, so `jbrowse-desktop
  *   project/config.json reads.bam` reads as `--config`.
  */
@@ -215,7 +222,7 @@ function launchArgs(args: readonly string[]) {
       const given = [arg]
       if (
         takesNext &&
-        (!exportBooleanFlags.has(name) || next === 'true' || next === 'false')
+        (!EXPORT_BOOLEANS.has(name) || next === 'true' || next === 'false')
       ) {
         given.push(next)
         i++
