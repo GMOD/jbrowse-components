@@ -4,6 +4,7 @@ import AlignmentsTooltip from './AlignmentsTooltip.tsx'
 import {
   formatConnectorTooltip,
   formatJunctionTooltip,
+  landingRows,
 } from './tooltipUtils.ts'
 
 import type { ColorPalette } from '../../shaders/colors.ts'
@@ -131,4 +132,65 @@ test('a tick lists two landing sites at one base as two rows', () => {
   expect(text).toContain('chr7:5,001 (1 read)')
   expect(error).not.toHaveBeenCalled()
   error.mockRestore()
+})
+
+// Sorted by reads, the split read's lone site was the one the cap cut.
+test('a tick with split reads and pairs names each landing row’s family, split sites first', () => {
+  const pair = (base: number, support: number) => ({
+    refName: 'chr7',
+    base,
+    support,
+    nearBase: 1000,
+    split: false,
+  })
+  const { getByRole } = renderTip({
+    type: 'arcLine',
+    refName: 'chr1',
+    locations: [
+      { base: 999, family: 'split reads' },
+      { base: 1000, family: 'pairs' },
+    ],
+    partnerRefNames: ['chr7', 'chr9'],
+    partnerLoci: [
+      pair(7000, 5),
+      pair(8000, 4),
+      pair(9000, 3),
+      { refName: 'chr9', base: 5000, support: 1, nearBase: 999, split: true },
+    ],
+    support: 13,
+    partnerOffView: true,
+  })
+  const rows = [
+    ...getByRole('tooltip', { hidden: true }).querySelectorAll(
+      'div > div > div',
+    ),
+  ]
+    .map(row => row.textContent)
+    .filter(row => /^chr|^and/.test(row))
+  expect(rows).toEqual([
+    'chr9:5,001 (split reads, 1)',
+    'chr7:7,001 (pairs, 5)',
+    'chr7:8,001 (pairs, 4)',
+    'and 1 more',
+  ])
+})
+
+test('the landing rows’ cap cuts only pairs', () => {
+  const site = (base: number, split: boolean) => ({
+    refName: 'chr7',
+    base,
+    support: 1,
+    nearBase: 1000,
+    split,
+  })
+  const { rows, more } = landingRows([
+    site(5000, false),
+    site(6000, true),
+    site(7000, true),
+    site(8000, true),
+    site(9000, true),
+  ])
+  expect(rows).toHaveLength(4)
+  expect(rows.every(row => row.includes('split reads'))).toBe(true)
+  expect(more).toBe(1)
 })

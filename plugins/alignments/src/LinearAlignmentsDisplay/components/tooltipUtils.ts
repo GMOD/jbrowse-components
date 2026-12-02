@@ -1,4 +1,5 @@
 import {
+  formatBandLocation,
   formatInsertionLabel,
   formatLocationRange,
   readNameAt,
@@ -622,12 +623,18 @@ export function formatArcTooltip(
   }
 }
 
+function familyOf(split: boolean) {
+  return split ? 'split reads' : 'pairs'
+}
+
 function tickLocations(loci: PartnerLocus[]) {
   const nearBases = new Set(loci.map(l => l.nearBase))
   const families = new Map<string, TickLocation>()
   for (const { nearBase, split } of loci) {
-    const family = split ? 'split reads' : 'pairs'
-    families.set(`${split}\0${nearBase}`, { base: nearBase, family })
+    families.set(`${split}\0${nearBase}`, {
+      base: nearBase,
+      family: familyOf(split),
+    })
   }
   return nearBases.size > 1
     ? [...families.values()].sort(
@@ -636,6 +643,28 @@ function tickLocations(loci: PartnerLocus[]) {
           a.base - b.base,
       )
     : [...nearBases].map(base => ({ base }))
+}
+
+const LANDING_ROWS = 3
+
+// A tick's "Reads land at" rows, capped, every split-read site first and never
+// cut, each naming its family where split reads and pairs share the tick.
+export function landingRows(loci: PartnerLocus[]) {
+  const split = loci.filter(l => l.split)
+  const pairs = loci.filter(l => !l.split)
+  const mixed = split.length > 0 && pairs.length > 0
+  const shown = [...split, ...pairs].slice(
+    0,
+    Math.max(LANDING_ROWS, split.length),
+  )
+  return {
+    rows: shown.map(({ refName, base, support, split }) =>
+      mixed
+        ? `${formatBandLocation(refName, base)} (${familyOf(split)}, ${toLocale(support)})`
+        : `${formatBandLocation(refName, base)} (${readCount(support)})`,
+    ),
+    more: loci.length - shown.length,
+  }
 }
 
 // A connector tick's hover. `refName` is the region the tick is drawn in —

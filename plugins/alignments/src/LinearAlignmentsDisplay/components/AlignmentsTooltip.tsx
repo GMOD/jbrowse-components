@@ -15,7 +15,7 @@ import { observer } from 'mobx-react'
 import { buildBaseCssMap } from '../../features/mismatch/baseColors.ts'
 import { getModificationCallName } from '../../shared/modificationData.ts'
 import { getCigarTypeLabel } from '../../shared/types.ts'
-import { readCount, supportLabel } from './tooltipUtils.ts'
+import { landingRows, supportLabel } from './tooltipUtils.ts'
 
 import type { ColorPalette } from '../../shaders/colors.ts'
 import type { BaseLayerField } from '../../shared/types.ts'
@@ -277,8 +277,7 @@ const AlignmentsTooltip = observer(function AlignmentsTooltip({
         support,
         partnerOffView,
       } = tooltipData
-      const shownLoci = partnerLoci.slice(0, 3)
-      const moreLoci = partnerLoci.length - shownLoci.length
+      const landing = landingRows(partnerLoci)
       return (
         <BaseTooltip clientPoint={{ x, y }}>
           <div className={classes.tooltipContent}>
@@ -317,17 +316,14 @@ const AlignmentsTooltip = observer(function AlignmentsTooltip({
                 these reads land outside it. See `partnerOffView` for why the
                 claim is safe to make unconditionally in arc mode. */}
             {partnerOffView ? <div>Outside the displayed regions</div> : null}
-            {shownLoci.length === 0 ? null : (
+            {landing.rows.length === 0 ? null : (
               <div>
                 Reads land at:
-                {shownLoci.map((locus, i) => (
+                {landing.rows.map((row, i) => (
                   // eslint-disable-next-line @eslint-react/no-array-index-key -- two clusters can land on one base, and the list is rebuilt per hover, never reordered
-                  <div key={i}>
-                    {formatBandLocation(locus.refName, locus.base)} (
-                    {readCount(locus.support)})
-                  </div>
+                  <div key={i}>{row}</div>
                 ))}
-                {moreLoci > 0 ? <div>and {moreLoci} more</div> : null}
+                {landing.more > 0 ? <div>and {landing.more} more</div> : null}
               </div>
             )}
             <div>{supportLabel(support)}</div>
