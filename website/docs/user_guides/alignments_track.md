@@ -377,6 +377,14 @@ reads carrying exactly that gap, so reads that agree to the base share one arc.
 In a repeat the reads can place the gap at different positions, and several arcs
 draw over one deletion; the coverage dip under them shows it as one.
 
+A split read's arc ends in two short **feet**, one at each breakend, each
+running along the stretch of genome the read keeps beyond it. Feet pointing away
+from each other mark a deletion-type join, feet pointing toward each other a
+duplication-type join, and feet pointing the same way an inversion. A split read
+joining two chromosomes the view displays draws one arc between its two
+breakends in the inter-chromosomal color, once both breakends have been loaded,
+and its feet give its orientation.
+
 **Show → Show aggregate arcs** turns them on and off, and **Show → Show
 aggregate arc counts** prints each junction's supporting-read count on its arc.
 While the arcs draw:

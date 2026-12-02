@@ -2,7 +2,7 @@
 name: linked-view-foldbacks
 description:
   "SVs drawn from a BAM. Landed: evidence-first linked rows, split-read tints,
-  per-read arc order, the split arc floor, aggregate arcs, 53 figures, and the
+  per-read arc order, the split arc floor, aggregate arcs and their joins between chromosomes, 53 figures, and the
   tables' feet and paint order; per-read arcs draw no feet. Open: three
   webgpu goldens, five held figures, ggjbrowse gaps and ticks."
 ---
@@ -35,11 +35,16 @@ users to really intuitively understand our visuals".
   drawing the same marks. The downstream canary is green on `79485e7d41`.
 - **The 53 reshot figures are published** (`figures.lock` on main; 48 moved,
   five compose parts were unchanged).
+- **The junctions band joins split reads between chromosomes** (ADR-297),
+  revised after the review in `~/jb-sv-panel-2026-11-28/fable-review/`: a
+  join is filed in the lane of its piece on the lesser refName, so a strand
+  facet draws it once, and it draws only once loaded regions hold both feet.
+  Tests, sabotage logs and captures are in `round12-adr297-fixes/`.
 
 ## Landed
 
 Each ADR holds the rule, its costs and what was declined: ADR-286 (amended), 289,
-290, 292, 293 (amended), 294, 295 and 296. The one-line "tightest first" fix for
+290, 292, 293 (amended), 294, 295, 296 and 297. The one-line "tightest first" fix for
 molecules in several regions (ADR-293) had no reviewer; the related suites and
 the reshot `cancer_sv/k562_fusion_inspector_reads` hold it.
 
@@ -111,10 +116,11 @@ the reshot `cancer_sv/k562_fusion_inspector_reads` hold it.
   Its own `long_reads_sv` gallery pair shows the difference: a hook in the
   JBrowse half, a bare line in the R half. Now that the tick is the only
   per-read mark with a foot, a direction column on `arcTicks` is cheap.
-- **Split reads between chromosomes**: the junctions band draws a join whose
-  two breakends are on displayed regions (ADR-297). A partner on no displayed
-  region draws nothing yet; a counted tick there waits on a false-tick rate
-  over ordinary windows, and mate pairs on
+- **Split reads between chromosomes**: the junctions band draws a join once
+  loaded regions hold both its breakends (ADR-297). A partner whose window is
+  not loaded draws nothing yet, displayed or not; a counted tick there waits
+  on a false-tick rate over ordinary windows (the tables list such joins with
+  `shown` false, `class` translocation), and mate pairs on
   `ideas/waiting-on-a-call/one-mark-per-interchromosomal-cluster.md`.
   Figures with the band on over two references (cancer_sv chain and K562
   figures, `paper/sv_translocation`) are not reshot. Before and after: https://claude.ai/artifact/M8Qz8XPukDZVYrtWAKACco
@@ -157,8 +163,9 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
   2026-12-01 still draw per-read feet; the webgpu copies also predate the arc
   strip and band chips, and shoot in a headed Firefox Nightly on the laptop's
   display, which needs Colin's OK.
-- **An interchromosomal join whose partner is off screen has no mark in the
-  default track**; split reads between displayed regions draw since ADR-297.
+- **An interchromosomal join whose partner's window is not loaded has no
+  mark in the default track**; split reads draw since ADR-297 once both
+  windows are loaded.
   `ideas/waiting-on-a-call/one-mark-per-interchromosomal-cluster.md` holds the
   open call for mate pairs and off-screen partners.
 
@@ -222,6 +229,10 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
   `round10-perread-feet/` is 2026-12-02: the per-read feet A/B shots and
   crops, the blind review (`review/`), the gates, the figure reshoot
   (`figures/`), the ggjbrowse redraw and the final reviews (`final-review/`).
+  `round11-interchrom/` is ADR-297's first landing, `fable-review/` its
+  independent review, and `round12-adr297-fixes/` the fixes: sabotage and ada
+  logs (`gates/`), specs, shots and crops of the der(3) chain under a strand
+  facet and of two whole chromosomes zoomed to one breakend.
 - **The pick pages**, private to Colin, with his saved picks:
   row order https://claude.ai/artifact/9DHrJMrz9D9VtvsCWgx14i, follow-ups
   https://claude.ai/artifact/PixCrmYt7jQMtYnJHEqoXu, arc style, feet and the
