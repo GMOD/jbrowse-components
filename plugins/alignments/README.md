@@ -12,14 +12,18 @@ Auto-generated from `#api` JSDoc tags in this package. Do not edit by hand.
 
 Each connector of a `connectors` table as the pileup places its cubic at
 `pxPerBp`, through the connector mark's own placement, for a host drawing the
-table at its figure's scale. Both ends lie in one region, `reversed` where it is
-flipped; `featureHeight` and `featureSpacing` are `readPitch`'s. Returns each
-curve's two control points, `handle` and `endHandle` in bp with `handleRow` and
-`endHandleRow` in rows as `row` counts them, a straight connector's at its ends
-and both of an elbow's at its corner (`elbowAlongRow` on `row` over `end`,
-`elbowAlongEndRow` on `endRow` over `start`); and, where an arrowhead fits at
-this scale, `arrow` true and `arrowBack`, the bp its arms reach back to, which
-stand `arrowRows` rows off the row.
+table at its figure's scale. `start` and `end` are positions on one axis,
+`reversed` where it runs right to left: a host laying several regions side by
+side places each `start` in the connector's own region and each `end` in its
+`endRegion` first, and reads the handles back on that axis, so an elbow between
+two regions turns where its placed end lies. `featureHeight` and
+`featureSpacing` are `readPitch`'s. Returns each curve's two control points,
+`handle` and `endHandle` in bp with `handleRow` and `endHandleRow` in rows as
+`row` counts them, a straight connector's at its ends and both of an elbow's at
+its corner (`elbowAlongRow` on `row` over `end`, `elbowAlongEndRow` on `endRow`
+over `start`); and, where an arrowhead fits at this scale, `arrow` true and
+`arrowBack`, the bp its arms reach back to, which stand `arrowRows` rows off the
+row.
 
 ```ts
 import { alignmentConnectorCurves } from '@jbrowse/plugin-alignments/tables'
@@ -131,10 +135,12 @@ their linear domain is `[0, reachPx / pxPerBp]` at the host's own scale, and the
 band they draw in. `bandStack` is where each band sits: the bands a section
 stacks above its pileup, top to bottom, with the px each reserves, so a
 read-connection or junctions strip listed before `coverage` sits above it, its
-arcs rising from its floor, and one after it sits below. `warnings` names what
-the config asked for that the tables dropped. For a host that draws them itself,
-such as R through V8. The adapters must be registered on `pluginManager`
-(`registerAlignmentsAdapters`).
+arcs rising from its floor, and one after it sits below. `junctions` come in the
+order the band paints them, the best supported last, and a junction's or an
+arc's `startFoot` and `endFoot` say which way its breakend feet run from its two
+ends, each `glyph.footPx` long. `warnings` names what the config asked for that
+the tables dropped. For a host that draws them itself, such as R through V8. The
+adapters must be registered on `pluginManager` (`registerAlignmentsAdapters`).
 
 ```ts
 import { alignmentTables } from '@jbrowse/plugin-alignments/tables'
@@ -205,6 +211,7 @@ function alignmentTables(
     indicatorHeight: number
     coverageInset: number
     interbaseTop: number
+    footPx: number
   }
   readPitch: { featureHeight: number; featureSpacing: number }
   config: Record<string, unknown>
@@ -233,6 +240,8 @@ function alignmentTables(
     refName: string[]
     startRegion: number[]
     endRegion: number[]
+    startFoot: (0 | 1 | -1)[]
+    endFoot: (0 | 1 | -1)[]
   } & { section: string[] }
   arcs: {
     start: number[]
@@ -248,6 +257,8 @@ function alignmentTables(
     width: number[]
     startRegion: number[]
     endRegion: number[]
+    startFoot: number[]
+    endFoot: number[]
   } & { section: string[]; region: number[] }
   arcTicks: {
     position: number[]
