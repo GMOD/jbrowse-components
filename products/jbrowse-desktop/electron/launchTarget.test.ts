@@ -257,6 +257,14 @@ describe('data files on the command line', () => {
     })
   })
 
+  test('a launch flag given no value says so, rather than reading as unset', () => {
+    expect(target('--genome', 'hg38', '--assembly', '--loc', 'chr1')).toEqual({
+      type: 'invalid',
+      message:
+        '--assembly needs a value; write one that starts with a dash as --assembly=<value>',
+    })
+  })
+
   test("jb2export's boolean flags leave the file after them", () => {
     expect(target('ref.fa', '--refseq', 'reads.bam')).toMatchObject({
       type: 'plan',

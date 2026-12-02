@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 
 import {
+  checkFlagValue,
   exportBooleanFlags,
   hasComparativeArgs,
   isDataFile,
@@ -71,9 +72,8 @@ async function main() {
   } else if (first === 'list') {
     console.log(await runList(argv.slice(1)))
   } else {
-    const parsed = parseArgv(args, { booleans: exportBooleanFlags }).map(
-      ([key, values]): Entry => [longFlag(key), values],
-    )
+    const typed = parseArgv(args, { booleans: exportBooleanFlags })
+    const parsed = typed.map(([key, values]): Entry => [longFlag(key), values])
     // a comparative view's --genome rows are read from the entries
     const { trackList, ...rest } = standardizeArgv(
       parsed,
@@ -95,6 +95,9 @@ async function main() {
       throw new Error(
         `unknown option ${unknown.map(key => `--${key}`).join(', ')}; "${scriptName} --help" lists them`,
       )
+    }
+    for (const entry of typed) {
+      checkFlagValue(entry, exportBooleanFlags)
     }
 
     const fromStdin = ['config', 'session', 'trackConfigs', 'spec'].filter(

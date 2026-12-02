@@ -2,6 +2,7 @@ import {
   FILE_FLAG,
   buildComparative,
   checkComparativeRows,
+  checkFlagValue,
   configTrack,
   flagText,
   hasComparativeArgs,
@@ -138,14 +139,14 @@ function positive(name: string, raw: string | undefined) {
 
 // a key no capture reads, or one this command does not use; a data file or a
 // track-file flag is jb2export's and Desktop's
-function checkFlag(command: ParsedArgs['command'], [key, values]: Entry) {
+function checkFlag(command: ParsedArgs['command'], entry: Entry) {
+  const [key, values] = entry
+  const flag = longFlag(key)
   if (key === FILE_FLAG) {
     throw new Error(`${values[0]} is a data file. ${DATA_FILE_HINT}`)
   } else if (takesFile(key)) {
     throw new Error(`--${key} opens a data file. ${DATA_FILE_HINT}`)
-  }
-  const flag = longFlag(key)
-  if (!FLAGS.has(flag)) {
+  } else if (!FLAGS.has(flag)) {
     throw new Error(`Unknown option '${flagText(key)}'`)
   } else if (!SUBCOMMAND_FLAGS[command].has(flag)) {
     throw new Error(
@@ -153,11 +154,8 @@ function checkFlag(command: ParsedArgs['command'], [key, values]: Entry) {
         ? `${flagText(key)} applies only to \`jb2capture batch\``
         : `${flagText(key)} does not apply to \`jb2capture ${command}\``,
     )
-  } else if (!BOOLEAN_FLAGS.has(flag) && !values[0]) {
-    throw new Error(
-      `${flagText(key)} needs a value; write one that starts with a dash as ${flagText(key)}=<value>`,
-    )
   }
+  checkFlagValue(entry, BOOLEAN_FLAGS)
   return flag
 }
 

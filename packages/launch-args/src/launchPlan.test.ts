@@ -122,6 +122,14 @@ test("a config track's display modifiers are checked under its --track", () => {
   )
 })
 
+test('a flag given no value throws, rather than reading as unset', () => {
+  expect(() => plan('--genome hg38 --assembly --loc chr1')).toThrow(
+    '--assembly needs a value; write one that starts with a dash as --assembly=<value>',
+  )
+  expect(() => plan('ref.fa --track')).toThrow('--track needs a value')
+  expect(() => plan('ref.fa --bam=')).toThrow('--bam needs a value')
+})
+
 test('--loc takes every region after it', () => {
   const p = plan('--genome hg38 --loc chr1:1-100 chr2:5-9')
   expect(p.loc).toBe('chr1:1-100 chr2:5-9')

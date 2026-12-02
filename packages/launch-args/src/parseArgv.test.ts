@@ -1,4 +1,5 @@
 import {
+  checkFlagValue,
   longFlag,
   modifierValue,
   parseArgv,
@@ -193,6 +194,32 @@ test('standardizeArgv leaves a repeatable flag to the entries', () => {
 test('the last of a repeated modifier wins', () => {
   expect(modifierValue(['name:a', 'height:9', 'name:b'], 'name')).toBe('b')
   expect(modifierValue(['height:9'], 'name')).toBeUndefined()
+})
+
+test('a flag outside the booleans needs a value, and an empty one is none', () => {
+  const booleans = new Set(['refseq', 'help'])
+  expect(() => {
+    checkFlagValue(['out', []], booleans)
+  }).toThrow(
+    '--out needs a value; write one that starts with a dash as --out=<value>',
+  )
+  expect(() => {
+    checkFlagValue(['track', ['']], booleans)
+  }).toThrow('--track needs a value')
+  expect(() => {
+    checkFlagValue(['o', []], booleans)
+  }).toThrow(
+    '-o needs a value; write one that starts with a dash as -o=<value>',
+  )
+  expect(() => {
+    checkFlagValue(['refseq', []], booleans)
+  }).not.toThrow()
+  expect(() => {
+    checkFlagValue(['h', []], booleans)
+  }).not.toThrow()
+  expect(() => {
+    checkFlagValue(['out', ['-']], booleans)
+  }).not.toThrow()
 })
 
 test('a one-letter flag stands for its long one, and takes what that takes', () => {

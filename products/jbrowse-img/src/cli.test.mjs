@@ -43,6 +43,15 @@ test('two flags cannot both read stdin', () => {
   assert.match(stderr, /--config and --spec cannot both read stdin/)
 })
 
+test('a string flag given no value fails the run, rather than writing to stdout', () => {
+  const { status, stderr } = run('--loc', 'chr1:1-100', '--out')
+  assert.equal(status, 1)
+  assert.equal(
+    stderr.trim(),
+    'jb2export: --out needs a value; write one that starts with a dash as --out=<value>',
+  )
+})
+
 test('list refuses a flag rather than fetching a genome named after it', () => {
   const { status, stderr } = run('list', '--genome', 'hg38')
   assert.equal(status, 1)

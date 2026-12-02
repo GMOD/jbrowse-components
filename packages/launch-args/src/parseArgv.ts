@@ -55,6 +55,22 @@ export function flagText(key: string) {
 }
 
 /**
+ * A flag outside `booleans` given no value, or an empty one, throws rather than
+ * reading as unset, which sent `--out` with no file to stdout.
+ */
+export function checkFlagValue(
+  [key, values]: Entry,
+  booleans: ReadonlySet<string> = new Set(),
+) {
+  if (!booleans.has(longFlag(key)) && !values[0]) {
+    const flag = flagText(key)
+    throw new Error(
+      `${flag} needs a value; write one that starts with a dash as ${flag}=<value>`,
+    )
+  }
+}
+
+/**
  * Split a command line into `[flag, values]` entries, in order.
  *
  * - A `-`-prefixed token opens an entry, and `--key=value` seeds it with

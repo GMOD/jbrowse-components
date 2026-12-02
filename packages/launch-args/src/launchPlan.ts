@@ -19,7 +19,13 @@ import {
   trackFlags,
 } from './fileInput.ts'
 import { genomeConfigUrl } from './genome.ts'
-import { FILE_FLAG, isUrl, locValue, splitModifier } from './parseArgv.ts'
+import {
+  FILE_FLAG,
+  checkFlagValue,
+  isUrl,
+  locValue,
+  splitModifier,
+} from './parseArgv.ts'
 import { viewSettings } from './slotPath.ts'
 import { uniqueId } from './trackIds.ts'
 
@@ -186,20 +192,19 @@ export function launchPlan(
   cwd: string,
   viewType?: LaunchViewType,
 ): LaunchPlan {
+  for (const entry of entries) {
+    checkFlagValue(entry)
+  }
   const abs = (file: string) => (isUrl(file) ? file : path.resolve(cwd, file))
   const absMod = (mod: string) => {
     const [name, value] = splitModifier(mod) ?? []
     return name && PATH_MODIFIERS.has(name) ? `${name}:${abs(value!)}` : mod
   }
   const resolved = entries.map(([key, values]): Entry => {
-    const [file, ...mods] = values
-    if (!takesFile(key)) {
-      return [key, values]
-    } else if (!file) {
-      throw new Error(`--${key} requires a file argument`)
-    } else {
-      return [key, [abs(file), ...mods.map(absMod)]]
-    }
+    const [file = '', ...mods] = values
+    return takesFile(key)
+      ? [key, [abs(file), ...mods.map(absMod)]]
+      : [key, values]
   })
   const type =
     viewType ??
@@ -310,13 +315,10 @@ function linearPlan(
   const tracks: Track[] = []
   const show: ShowTrack[] = []
   for (const entry of resolved) {
-    const [key, [first, ...mods]] = entry
+    const [key, [first = '', ...mods]] = entry
     if (entry === genomeFile || key === 'loc' || key === 'view') {
       continue
     } else if (key === 'track') {
-      if (!first) {
-        throw new Error('--track requires a trackId')
-      }
       const track = configTrack(first, mods)
       show.push(track.show)
       unapplied.push(...track.ignored.map(mod => `--track ${first} ${mod}`))

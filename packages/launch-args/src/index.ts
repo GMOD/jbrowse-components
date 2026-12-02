@@ -67,6 +67,7 @@ export {
 export {
   type Entry,
   FILE_FLAG,
+  checkFlagValue,
   flagText,
   isDataFile,
   isModifier,
