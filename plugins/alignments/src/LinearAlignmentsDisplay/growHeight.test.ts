@@ -24,6 +24,7 @@ function createEnv() {
       { refName: 'ctgA', start: 0, end: 50_000, assemblyName: 'volvox' },
     ],
     getCanonicalRefName: (refName: string) => refName,
+    getCanonicalRefName2: (refName: string) => refName,
   }
   const Session = baseSession.volatile(() => ({
     rpcManager: {
