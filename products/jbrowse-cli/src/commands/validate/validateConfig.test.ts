@@ -311,14 +311,14 @@ describe('validateConfig', () => {
       ],
       displayDefaults: {
         pileup: {
-          bases: { filter: [{ field: 'context', oneOf: ['CG', 'CHG'] }] },
+          bases: { filter: [{ field: 'context', oneOf: ['CG', 'CPG'] }] },
         },
       },
     })
     expect(
       warningsOf(config).map(p => `${p.rule} ${p.where}: ${p.message}`),
     ).toEqual([
-      'alignments-layer-filter tracks[0].displayDefaults.pileup.bases.filter: pileup.bases.filter: context takes one of CG, CHG, CHH, or none to take all three, not ["CG","CHG"]',
+      'alignments-layer-filter tracks[0].displayDefaults.pileup.bases.filter: pileup.bases.filter: context takes any of CG, CHG, CHH, or none to take all three, not ["CG","CPG"]',
       'alignments-layer-filter tracks[0].displays[0].coverage.interbase.filter: coverage.interbase.filter: depth takes gte or gt, not {"field":"depth","lte":4}',
       'alignments-layer-filter tracks[0].displays[0].coverage.interbase.filter: coverage.interbase.filter: fraction runs from 0 to 1, not {"field":"fraction","gte":30}',
       'alignments-layer-filter tracks[0].displays[0].coverage.alleles.filter: coverage.alleles.filter: fraction takes gte, not {"field":"fraction","gt":0.2}',
