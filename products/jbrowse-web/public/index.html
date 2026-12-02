@@ -33,6 +33,11 @@
       .no-boot-shell #boot-shell {
         display: none;
       }
+      /* the parser can yield mid-shell, and a paint then shows a toolbar with
+         one menu; the dots close the shell */
+      #boot-shell:not(:has(.boot-shell-dots)) > * {
+        visibility: hidden;
+      }
       .boot-shell-dark #boot-shell,
       .boot-shell-dark .boot-shell-view > div:last-child {
         background: #121212;
