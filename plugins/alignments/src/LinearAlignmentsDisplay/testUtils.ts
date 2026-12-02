@@ -701,16 +701,13 @@ export function oneReadWithMate(
 
 /**
  * The same read with its mate on ANOTHER contig — the interchromosomal
- * connection, which is the only family the band draws breakend feet for, and
- * which `oneReadWithMate` cannot express because it names `ctgA`.
+ * connection, which `oneReadWithMate` cannot express because it names `ctgA`.
  *
- * `strand` and `mateReverse` are the two inputs those feet are derived from. A
- * foot points along the ARM its junction keeps, and this family's endpoints are
- * the fragment's OUTER edges, so the direction is each read's own reading
- * direction negated (`pairOuterDir`, features/arcs/arcChains.ts): a case that
- * wants outward feet asks for a forward read with a reverse mate — the FR,
- * deletion-type signature — and one that wants parallel feet asks for two
- * forward.
+ * `strand` and `mateReverse` are the two inputs a tick's breakend foot is
+ * derived from. A foot points along the ARM its junction keeps, and this
+ * family's endpoints are the fragment's OUTER edges, so the direction is each
+ * read's own reading direction negated (`pairOuterDir`,
+ * features/arcs/arcChains.ts).
  */
 export function oneReadWithInterchromMate({
   mateRefName,

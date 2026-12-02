@@ -5,13 +5,9 @@ import {
 import { LINK_NO_REGION, linkFeet } from '@jbrowse/render-core/marks'
 import { GLYPH_SQUARE } from '@jbrowse/render-core/shaders/pointMarkConsts'
 
-import {
-  arcSlotCategory,
-  buildArcColorPalette,
-} from '../../shaders/palettes.ts'
+import { buildArcColorPalette } from '../../shaders/palettes.ts'
 import { ARC_COLOR_INTERCHROM, arcColorSlot } from './arcColors.ts'
-import { isArcSplitCategory } from './arcSplitCategory.ts'
-import { ARC_SHAPE_ARC, isFlatArcShape } from './shapes.ts'
+import { isFlatArcShape } from './shapes.ts'
 
 import type { ColorPalette } from '../../shaders/colors.ts'
 import type { CrossRegionArc, PartnerLocus, RegionInfo } from './arcTypes.ts'
@@ -78,7 +74,6 @@ class LinkLanes {
   y: number[] = []
   size: number[] = []
   color: number[] = []
-  feet: number[] = []
   hits: ArcBandHit[] = []
 
   push(
@@ -88,7 +83,6 @@ class LinkLanes {
     y: number,
     support: number,
     color: number,
-    feet: number,
     hit: ArcBandHit,
   ) {
     this.x.push(x)
@@ -97,7 +91,6 @@ class LinkLanes {
     this.y.push(y)
     this.size.push(support)
     this.color.push(color)
-    this.feet.push(feet)
     this.hits.push(hit)
   }
 
@@ -109,9 +102,27 @@ class LinkLanes {
       y: Float32Array.from(this.y),
       size: Float32Array.from(this.size),
       color: Uint32Array.from(this.color),
-      feet: Uint8Array.from(this.feet),
       count: this.x.length,
     }
+  }
+}
+
+class TickLanes extends LinkLanes {
+  feet: number[] = []
+
+  pushTick(
+    bp: number,
+    support: number,
+    color: number,
+    dir: number,
+    hit: TickHit,
+  ) {
+    this.push(bp, bp, LINK_NO_REGION, 0, support, color, hit)
+    this.feet.push(linkFeet(dir, 0))
+  }
+
+  override channels(): LinkChannels {
+    return { ...super.channels(), feet: Uint8Array.from(this.feet) }
   }
 }
 
@@ -142,7 +153,7 @@ class MarkerLanes {
 }
 
 class RegionLanes {
-  ticks = new LinkLanes()
+  ticks = new TickLanes()
   links = new LinkLanes()
   crossLinks = new LinkLanes()
   clippedLinks = new LinkLanes()
@@ -162,22 +173,6 @@ class RegionLanes {
       markerHits: this.markers.hits,
     }
   }
-}
-
-/**
- * Whether an arc draws its breakend feet: a curved split join. The feet show
- * the junction's type by shape, outward a deletion, inward a duplication,
- * parallel an inversion or foldback. A mate link ends where its reads sit and
- * states no breakend, a read-cloud bar plots a size, and a split insertion's
- * two feet share about one base, where they would draw a bar through it.
- */
-export function drawsFeet(shapeType: number, colorType: number) {
-  const category = arcSlotCategory(colorType)
-  return (
-    shapeType === ARC_SHAPE_ARC &&
-    isArcSplitCategory(category) &&
-    category !== 'splitInsertion'
-  )
 }
 
 function contains(region: RegionInfo | undefined, bp: number) {
@@ -246,7 +241,6 @@ export function buildArcBandFeeds({
     shapeType: number,
     colorType: number,
     support: number,
-    feet: number,
     hit: ArcHit,
   ) => {
     const l = lanesOf(own)
@@ -256,7 +250,7 @@ export function buildArcBandFeeds({
       : hit.endRefName === undefined
         ? l.links
         : l.crossLinks
-    target.push(x, x2, x2Region, yBp, support, color, feet, hit)
+    target.push(x, x2, x2Region, yBp, support, color, hit)
     if (isFlatArcShape(shapeType)) {
       const square = palette[arcColorSlot(colorType)]!
       l.markers.push(x, yBp, square, hit)
@@ -273,22 +267,13 @@ export function buildArcBandFeeds({
     for (let i = 0; i < data.numArcLines; i++) {
       const bp = data.arcLinePositions[i]!
       const support = data.arcLineSupport[i]!
-      l.ticks.push(
+      l.ticks.pushTick(bp, support, tickColor, data.arcLineDirs[i]!, {
+        kind: 'tick',
         bp,
-        bp,
-        LINK_NO_REGION,
-        0,
         support,
-        tickColor,
-        linkFeet(data.arcLineDirs[i]!, 0),
-        {
-          kind: 'tick',
-          bp,
-          support,
-          partnerRefNames: data.arcLinePartnerRefNames[i]!,
-          partnerLoci: data.arcLinePartnerLoci[i]!,
-        },
-      )
+        partnerRefNames: data.arcLinePartnerRefNames[i]!,
+        partnerLoci: data.arcLinePartnerLoci[i]!,
+      })
     }
     for (let i = 0; i < data.numArcs; i++) {
       const x1 = data.arcX1[i]!
@@ -301,8 +286,6 @@ export function buildArcBandFeeds({
           ? farRegionOf(index, own.refName, far)
           : LINK_NO_REGION
       const clipped = farRegion === LINK_NO_REGION
-      const nearDir = swap ? data.arcX2Dirs[i]! : data.arcX1Dirs[i]!
-      const farDir = swap ? data.arcX1Dirs[i]! : data.arcX2Dirs[i]!
       pushArc(
         index,
         near,
@@ -313,9 +296,6 @@ export function buildArcBandFeeds({
         data.arcShapeTypes[i]!,
         data.arcColorTypes[i]!,
         data.arcSupport[i]!,
-        drawsFeet(data.arcShapeTypes[i]!, data.arcColorTypes[i]!)
-          ? linkFeet(nearDir, farDir)
-          : 0,
         {
           kind: 'arc',
           x1,
@@ -341,9 +321,6 @@ export function buildArcBandFeeds({
       arc.shapeType,
       arc.colorType,
       arc.support,
-      crossesChromosomes || drawsFeet(arc.shapeType, arc.colorType)
-        ? linkFeet(arc.p1Dir, arc.p2Dir)
-        : 0,
       {
         kind: 'arc',
         x1: arc.p1.bp,

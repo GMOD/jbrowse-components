@@ -301,26 +301,6 @@ describe('computeArcsFromPileupData', () => {
       ).lines.filter(l => l.x.refName === 'chr1')
       expect(lines.map(l => [l.dir, l.support])).toEqual([[-1, 2]])
     })
-
-    test('each tick keeps the side the arc for its connection keeps there', () => {
-      const both = [
-        ...chr1,
-        { refName: 'chr2', start: 0, end: 1_000_000, displayedRegionIndex: 1 },
-      ]
-      const data = new Map([[0, atOneBase(-1)]])
-      const settings = { filter: { minInterchromReads: 1 } }
-      const arcs = computeArcsFromPileupData(data, chr1, settings, both)
-      const ticks = computeArcsFromPileupData(data, chr1, settings)
-      const arcDirs = arcs.crossRegion
-        .map(a => ({ bp: a.p1.bp, dir: a.p1Dir }))
-        .sort((a, b) => a.dir - b.dir)
-      const tickDirs = ticks.lines
-        .filter(l => l.x.refName === 'chr1')
-        .map(l => ({ bp: l.x.bp, dir: l.dir }))
-        .sort((a, b) => a.dir - b.dir)
-      expect(arcDirs).toHaveLength(2)
-      expect(tickDirs).toEqual(arcDirs)
-    })
   })
 
   // A mate-pair breakpoint is not localized to a base: the mates straddle it, so
@@ -2982,8 +2962,6 @@ describe('groupArcsByRef', () => {
         spanBp: 200,
         support: 1,
         key: 'chr1\u00001100\u0000chr1\u00001500\u00000\u00000',
-        p1Dir: -1,
-        p2Dir: 1,
       },
       {
         p1: { refName: 'chr2', bp: 5000 },
@@ -2994,8 +2972,6 @@ describe('groupArcsByRef', () => {
         spanBp: 500,
         support: 1,
         key: 'chr2\u00005000\u0000chr2\u00006000\u00001\u00001',
-        p1Dir: -1,
-        p2Dir: 1,
       },
     ]
     const lines = [tick('chr1', 1200, 'chr2'), tick('chr2', 5500, 'chr1')]
@@ -3051,8 +3027,6 @@ describe('arcsToRegionResult', () => {
         spanBp: 200,
         support: 1,
         key: 'chr1\u00001100\u0000chr1\u00001500\u00000\u00000',
-        p1Dir: -1,
-        p2Dir: 1,
       },
     ]
     const regionLines = [tick('chr1', 1200, 'chr2')]
@@ -3097,8 +3071,6 @@ describe('arcsToRegionResult', () => {
       spanBp,
       support: 1,
       key: `k${spanBp}`,
-      p1Dir: -1,
-      p2Dir: 1,
     })
     // The widest pair jitters DOWN and a narrower one jitters UP, so the two
     // maxima disagree in both directions at once: 10000 is the answer, 10500 is
@@ -3125,8 +3097,6 @@ describe('arcsToRegionResult', () => {
           spanBp: 44500,
           support: 1,
           key: 'curve',
-          p1Dir: -1,
-          p2Dir: 1,
         },
       ],
       [],

@@ -257,9 +257,9 @@ export function pairOuterBp(entry: ReadEntry) {
 // A split junction's endpoint is the junction, so there the arm and the
 // segment's body are one ray; a mate link's endpoint is the fragment's outer
 // edge, from which the read's body points back at the junction, the opposite
-// ray. Using the read's own direction makes an FR pair draw inward
-// (duplication) feet while a split read over the same junction draws outward.
-// `arcBreakendFeet.test.ts` pins the two families against each other.
+// ray. Using the read's own direction makes an FR pair's tick point the other
+// way from a split read's over the same junction. `tickFoot.test.ts` pins the
+// two families against each other.
 export function pairOuterDir(entry: ReadEntry) {
   return readTrailingBodyDir(strandOf(entry))
 }

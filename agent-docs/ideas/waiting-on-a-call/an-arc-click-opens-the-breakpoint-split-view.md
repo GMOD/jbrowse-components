@@ -12,8 +12,8 @@ The call is whether an arc is clickable at all.
 - **Left click.** `ArcHit` carries `x1`, `x2` and support, `TickHit` its `bp` and
   partner refNames; either becomes `buildPairedEndMateFeature`'s feature and
   `launchBreakpointSplitView` takes it. Missing from the hit: breakend
-  orientation (only `CrossRegionArc` has `p1Dir`/`p2Dir`, and a tick coalesces
-  junctions), the junction for a mate link (its ends are fragment edges, an
+  orientation (no arc carries `p1Dir`/`p2Dir`, which stop at
+  `PendingArcEndpoints`, and a tick coalesces junctions), the junction for a mate link (its ends are fragment edges, an
   insert off), and read ids.
 - **Right click.** Centre on the mate, open the far side, copy the junction:
   decide the item set first. `ArcMarkHit` drops the `ArcBandHit`, and

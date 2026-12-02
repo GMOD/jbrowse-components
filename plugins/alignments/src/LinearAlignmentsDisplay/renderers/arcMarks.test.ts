@@ -35,8 +35,6 @@ function clampedDomeInk(down: boolean, width: number) {
               spanBp: 800,
               support: 1000,
               key: 'wide',
-              p1Dir: -1,
-              p2Dir: 1,
             },
           ],
           [],
@@ -93,8 +91,6 @@ function crossChromosomeInk(gapPx: number) {
         key: 'join',
         p1RegionIndex: 0,
         p2RegionIndex: 1,
-        p1Dir: 1,
-        p2Dir: -1,
       },
     ],
     displayed: [

@@ -33,10 +33,9 @@ arcs mark's name in the UI and "Aggregate arcs" the junctions band's.
   loaded region: a placement test on the loaded list, not a span threshold and
   not `displayedRegions`. The cluster key keeps the true endpoints (`keyFeet`),
   and `plotsOnInsertSizeAxis`, not `isFlatArcShape`, sizes the axis.
-- Only an arc that states a junction draws feet (`drawsFeet`); a tick draws the
-  one at its own end and is a breakend, keyed on position and kept side.
-- No mark is dashed. A tick can hide behind an arc's foot and stays solid by
-  Colin's call.
+- No arc draws feet (ADR-286); a tick draws the one at its own end and is a
+  breakend, keyed on position and kept side.
+- No mark is dashed. A tick an arc hides stays solid by Colin's call.
 - **Colors derive** from `ARC_SLOT_CATEGORY`; add a meaning, not a color or a
   `case`. Both sides classify `|TLEN|` through `pairCategory`: span-colored arcs
   went red over grey reads at TLEN 0. Test a caller with an all-distinct

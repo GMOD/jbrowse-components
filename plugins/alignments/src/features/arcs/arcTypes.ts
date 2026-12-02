@@ -93,15 +93,6 @@ export interface ComputedArc {
   // The `arcKey` this arc was deduped under, unique across the array; the paint
   // sort's tie-break, independent of read arrival order.
   key: string
-  // The genomic direction (+1 toward higher coordinates, -1 lower) of the arm
-  // this junction keeps, from each foot: the breakend orientation the feet
-  // draw (`buildArcBandFeeds`). It is the arm, not the segment's own aligned
-  // body: the two coincide for a split junction (`connectionEndpointBps`'
-  // `dir1`/`dir2`) and are opposite for a mate link, whose endpoint is the
-  // fragment's outer edge (`pairOuterDir`). A property of the junction, so
-  // safe on a coalesced arc (`readTrailingBodyDir`).
-  p1Dir: number
-  p2Dir: number
 }
 
 /**
@@ -135,9 +126,9 @@ export interface PartnerLocus {
 // junction keeps. No color: every tick is ARC_COLOR_INTERCHROM.
 export interface ComputedLine {
   x: ArcEndpoint
-  // The retained arm's genomic direction at `x` (`CrossRegionArc.p1Dir`), part
-  // of the tick's identity: two junctions on one base keeping opposite sides
-  // are two ticks.
+  // The retained arm's genomic direction at `x` (`PendingArcEndpoints.p1Dir`),
+  // part of the tick's identity: two junctions on one base keeping opposite
+  // sides are two ticks.
   dir: number
   // Reads through this breakpoint, drawn through `arcStrokeScale` like an
   // arc's: the sum of the sizes of the distinct windowed clusters reaching this
@@ -157,9 +148,12 @@ export interface PendingArcEndpoints {
   p1Ref: string
   p1Bp: number
   p1Strand: number
-  // Genomic direction of the retained arm at each foot (`CrossRegionArc.p1Dir`).
-  // Set by the producer that chose the bp and never re-derived from the strand,
-  // since which edge an endpoint is decides it (`pairOuterDir`).
+  // The genomic direction (+1 toward higher coordinates, -1 lower) of the arm
+  // this junction keeps at each end, which a tick's foot draws. It is the arm,
+  // not the segment's own aligned body: the two coincide for a split junction
+  // (`connectionEndpointBps`' `dir1`/`dir2`) and are opposite for a mate link,
+  // whose endpoint is the fragment's outer edge (`pairOuterDir`). Set by the
+  // producer that chose the bp and never re-derived from the strand.
   p1Dir: number
   p2Ref: string
   p2Bp: number

@@ -163,7 +163,7 @@ function junctionId(
  * row, every connector the line pass and the connector mark draw, the
  * junctions the junctions band draws, the alpha their arcs paint and the way
  * their breakend feet run, the arcs the read-connection band draws (those
- * joining two regions by its overlay) with their feet, and the color each
+ * joining two regions by its overlay), and the color each
  * mismatched base paints. The display
  * lays out the view's margin around a one-locus window too, which the window
  * does not show. A dip is the one the connector mark draws with the display
@@ -283,36 +283,6 @@ function modelGeometry(
     }),
   )
   const arcSlotColor = buildArcColorPalette(palette).map(normalizedRgbToHex)
-  // each arc's feet as its mark's lane packs them, the lane's `x` its near foot
-  const arcFeet = new Map<string, string>(
-    [...m.themed.arcFeedsByGroup].flatMap(([key, byRegion]) =>
-      [...byRegion.values()].flatMap(feed =>
-        (
-          [
-            ['links', 'linkHits'],
-            ['crossLinks', 'crossLinkHits'],
-            ['clippedLinks', 'clippedLinkHits'],
-          ] as const
-        ).flatMap(([lane, hits]) =>
-          feed[hits].flatMap((hit, i) => {
-            const packed = feed[lane].feet?.[i] ?? 0
-            const near = linkFootDir(packed, 0)
-            const far = linkFootDir(packed, 2)
-            return hit.kind === 'arc'
-              ? [
-                  [
-                    `${key} ${hit.x1}-${hit.x2} ${hit.colorType}`,
-                    feed[lane].x[i] === hit.x1
-                      ? `${near}/${far}`
-                      : `${far}/${near}`,
-                  ] as const,
-                ]
-              : []
-          }),
-        ),
-      ),
-    ),
-  )
   const baseColors = effectiveBaseColors(m.renderState)
   return {
     sections: sections.map(s => s.label),
@@ -325,7 +295,7 @@ function modelGeometry(
           Array.from({ length: a.numArcs }, (_, i) =>
             touches(windows, a.arcX1[i], a.arcX2[i])
               ? [
-                  `${labelOf.get(key)} ${a.arcX1[i]}-${a.arcX2[i]} ${arcSlotColor[arcColorSlot(a.arcColorTypes[i]!)]} feet ${arcFeet.get(`${key} ${a.arcX1[i]}-${a.arcX2[i]} ${a.arcColorTypes[i]}`)}`,
+                  `${labelOf.get(key)} ${a.arcX1[i]}-${a.arcX2[i]} ${arcSlotColor[arcColorSlot(a.arcColorTypes[i]!)]}`,
                 ]
               : [],
           ).flat(),
@@ -334,7 +304,7 @@ function modelGeometry(
       ...[...m.arcsResult.crossRegionByGroup].flatMap(([key, arcs]) =>
         arcs.map(
           a =>
-            `${labelOf.get(key)} ${a.p1.bp}-${a.p2.bp} ${arcSlotColor[arcColorSlot(a.colorType)]} feet ${arcFeet.get(`${key} ${a.p1.bp}-${a.p2.bp} ${a.colorType}`)}`,
+            `${labelOf.get(key)} ${a.p1.bp}-${a.p2.bp} ${arcSlotColor[arcColorSlot(a.colorType)]}`,
         ),
       ),
     ]),
@@ -403,7 +373,7 @@ function exportGeometry(t: AlignmentTables) {
     arcs: sorted(
       t.arcs.start.map(
         (start, i) =>
-          `${t.arcs.section[i]} ${start}-${t.arcs.end[i]} ${t.arcs.color[i]} feet ${t.arcs.startFoot[i]}/${t.arcs.endFoot[i]}`,
+          `${t.arcs.section[i]} ${start}-${t.arcs.end[i]} ${t.arcs.color[i]}`,
       ),
     ),
     mismatchColors: Object.fromEntries(
@@ -632,7 +602,7 @@ describe('split reads over an inversion, both breakpoints in one window', () => 
       config: { ...TALL, unit: 'chain' },
     },
     {
-      name: 'unit chain, read connections: each split join draws its feet',
+      name: 'unit chain, read connections',
       config: { ...TALL, unit: 'chain', readConnections: { show: true } },
     },
   ])
@@ -958,11 +928,6 @@ test('the cases decide over loops, curves, straight lines, junctions, and arcs w
       ),
     ),
   ).toEqual(new Set(['-1/-1', '1/1']))
-  expect(
-    new Set(
-      feet.arcs.startFoot.map((start, i) => `${start}/${feet.arcs.endFoot[i]}`),
-    ),
-  ).toEqual(new Set(['-1/-1', '-1/1', '1/-1', '1/1']))
   expect(
     splicedLoci.junctions.shown.some(
       (shown, i) =>

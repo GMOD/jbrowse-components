@@ -2,9 +2,9 @@
 name: linked-view-foldbacks
 description:
   "SVs drawn from a BAM. Landed: evidence-first linked rows, split-read tints,
-  per-read arc order and feet, the split arc floor, aggregate arcs, 53 figures,
-  and the tables' feet and paint order. Open: three webgpu goldens, ggjbrowse's
-  fixture gaps and interchromosomal ticks, a parked pair arc."
+  per-read arc order, the split arc floor, aggregate arcs, 53 figures, and the
+  tables' feet and paint order. Open: three webgpu goldens, ggjbrowse's
+  fixture gaps, interchromosomal ticks and per-read feet, a parked pair arc."
 ---
 
 # SVs in the alignments track
@@ -19,15 +19,17 @@ users to really intuitively understand our visuals".
 ## State on 2026-12-01
 
 - **jbrowse-components main** carries everything under Landed. Since
-  2026-11-29 that includes the tables' side: `junctions` and `arcs` state each
-  breakend foot (`startFoot`, `endFoot`, `glyph.footPx`), `junctions` rows come
+  2026-11-29 that includes the tables' side: `junctions` states each breakend
+  foot (`startFoot`, `endFoot`, `glyph.footPx`), `junctions` rows come
   in the band's paint order, and a junction with a foot on no displayed region
   is not `shown`. `alignmentsGeometry.parity.test.ts` reads all three off the
   band's marks.
 - **ggjbrowse main `95e5675`** has the engine from `ce2c0af1ff` and draws the
-  feet. The R halves of the alignments gallery come from that engine, the
-  JBrowse halves from `7ebde3121a`, which draws the same marks. The RNA-seq
-  tutorial's junction tables print in paint order, fewest reads first.
+  feet, per-read arcs' included, from the `arcs` table's `startFoot` and
+  `endFoot`, which the engine dropped on 2026-12-02 (ADR-286). The R halves of
+  the alignments gallery come from that engine, the JBrowse halves from
+  `7ebde3121a`, which draws the same marks. The RNA-seq tutorial's junction
+  tables print in paint order, fewest reads first.
 - **The 53 reshot figures are published** (`figures.lock` on main; 48 moved,
   five compose parts were unchanged).
 

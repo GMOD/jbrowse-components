@@ -10,8 +10,10 @@ summary: "The alignments read-connections band's private shapes become grammar m
 Accepted (2026-09-25), Colin's calls of 2026-09-25 on the second of the three
 decisions the arc band geometry round left, and his answers on the
 connector's color and the breakend feet. Amended by
-[ADR-286](adr-286-a-junction-arc-draws-its-breakend-feet.md), which gives a
-curved split join its feet; the rest stands.
+[ADR-286](adr-286-a-junction-arc-draws-its-breakend-feet.md), which replaces
+"Breakend feet stay on interchromosomal arcs": since 2026-12-02 no arc in this
+band draws feet, and only the interchromosomal tick keeps its foot. The rest
+stands.
 [GRAMMAR_OF_GRAPHICS.md](../reference/GRAMMAR_OF_GRAPHICS.md) carries the operational
 description. Continues
 [ADR-163](adr-163-a-link-is-a-mark-and-the-arc-plugin-is-gone.md), which named

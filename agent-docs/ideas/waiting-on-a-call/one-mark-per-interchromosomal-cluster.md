@@ -27,4 +27,9 @@ Either way the hover says `±window` and the arc arm matches the tick arm.
 
 Take it with `cancer_sv/k562_bcr_abl_split` and HG002 300x at 1:2,000,000 open; it changes every published
 translocation figure. The default track has no interchromosomal mark at all
-today; only the linked view connects the windows.
+today; only the linked view connects the windows. Since per-read arcs lost
+their feet (ADR-286, 2026-12-02), an arc between two displayed chromosomes
+shows no breakend orientation, and no aggregate arc draws there, as junctions
+merge within one refName, so at a chain such as COLO829's der(3)
+(chr3:25,358,900-25,359,700, chr10:58,717,400-58,717,700 and
+chr12:72,273,000-72,273,400) nothing on screen gives it.

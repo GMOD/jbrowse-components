@@ -267,11 +267,10 @@ function resolveArcs(
   // connection's two region indices. Two refNames cannot share a displayed
   // region, so an interchromosomal arc can only take the cross-region branch.
   function pushArc(
-    arc: Omit<ComputedArc, 'support' | 'key' | 'p1Dir' | 'p2Dir'>,
+    arc: Omit<ComputedArc, 'support' | 'key'>,
     p1RegionIndex: number | undefined,
     p2RegionIndex: number | undefined,
-    // The connection's index in `pendingArcs`, for its arm directions
-    // (`ComputedArc.p1Dir`) and the fragment it counts as.
+    // The connection's index in `pendingArcs`, for the fragment it counts as.
     pendingIndex: number,
     // The reads this connection already stands for when its family is
     // clustered (`ComputedArc.support`); absent means count one per fragment.
@@ -305,8 +304,6 @@ function resolveArcs(
       ...arc,
       support: clusterSupport ?? 1,
       key,
-      p1Dir: pendingArcs[pendingIndex]!.p1Dir,
-      p2Dir: pendingArcs[pendingIndex]!.p2Dir,
     }
     byKey.set(key, computed)
     // An arc with either foot in no displayed region is not cross-region: it

@@ -9,13 +9,7 @@ import {
   ARC_SLOT_CATEGORY,
   buildArcColorPalette,
 } from '../../shaders/palettes.ts'
-import {
-  ARC_COLOR_DEFAULT,
-  ARC_COLOR_INTERCHROM,
-  ARC_COLOR_LONG_INSERT,
-  ARC_COLOR_SPLIT_INSERTION,
-  ARC_COLOR_SPLIT_INV_LL,
-} from './arcColors.ts'
+import { ARC_COLOR_INTERCHROM, ARC_COLOR_LONG_INSERT } from './arcColors.ts'
 import { arcsToRegionMap } from './arcRegions.ts'
 import { CLOUD_LINE_ALPHA, buildArcBandFeeds } from './bandFeed.ts'
 import {
@@ -57,8 +51,6 @@ function arc(
     spanBp: 310,
     support: 4,
     key: `${p1}-${p2}-${shapeType}`,
-    p1Dir: -1,
-    p2Dir: 1,
     ...over,
   }
 }
@@ -171,7 +163,7 @@ test('ticks are stems in the interchromosomal color, a mark of their own, with t
   expect(tickHits[0]).toMatchObject({ kind: 'tick', bp: 700, support: 3 })
 })
 
-test('an interchromosomal cross-region arc draws from its first foot in its own unvalued lane, placing the second through its own region, with feet', () => {
+test('an interchromosomal cross-region arc draws from its first foot in its own unvalued lane, placing the second through its own region', () => {
   const cross: CrossRegionArc = {
     ...arc(900, 10, ARC_SHAPE_ARC, {
       p2: { refName: 'chr2', bp: 10 },
@@ -179,8 +171,6 @@ test('an interchromosomal cross-region arc draws from its first foot in its own 
     }),
     p1RegionIndex: 0,
     p2RegionIndex: 2,
-    p1Dir: 1,
-    p2Dir: -1,
   }
   const f = feeds([], [cross])
   const { links, crossLinks, crossLinkHits } = f.get(0)!
@@ -188,7 +178,6 @@ test('an interchromosomal cross-region arc draws from its first foot in its own 
   expect([crossLinks.x[0], crossLinks.x2[0], crossLinks.x2Region[0]]).toEqual([
     900, 10, 2,
   ])
-  expect(crossLinks.feet![0]).toBe(linkFeet(1, -1))
   expect(crossLinkHits[0]).toMatchObject({
     endRefName: 'chr2',
     x1: 900,
@@ -199,7 +188,7 @@ test('an interchromosomal cross-region arc draws from its first foot in its own 
 // A translocated mate's supplementary beside its partner paints
 // inter-chromosomal, but both feet share a chromosome, so it plots on the
 // band's axis like any pair: a read cloud bar at its span, not on the floor.
-test('a same-chromosome link in the inter-chromosomal color keeps the valued lane and, a mate link, draws no feet', () => {
+test('a same-chromosome link in the inter-chromosomal color keeps the valued lane', () => {
   const within = arc(100, 400, ARC_SHAPE_FLAT, {
     colorType: ARC_COLOR_INTERCHROM,
   })
@@ -207,41 +196,11 @@ test('a same-chromosome link in the inter-chromosomal color keeps the valued lan
     ...arc(900, 5100, ARC_SHAPE_ARC, { colorType: ARC_COLOR_INTERCHROM }),
     p1RegionIndex: 0,
     p2RegionIndex: 1,
-    p1Dir: 1,
-    p2Dir: -1,
   }
   const { links, crossLinks } = feeds([within], [across]).get(0)!
   expect(crossLinks.count).toBe(0)
   expect([...links.x]).toEqual([100, 900])
   expect([...links.y!]).toEqual([300, 300])
-  expect([...links.feet!]).toEqual([0, 0])
-})
-
-test('a split join draws its breakend feet, the near one first, and a discordant pair none', () => {
-  const inversion = arc(100, 400, ARC_SHAPE_ARC, {
-    colorType: ARC_COLOR_SPLIT_INV_LL,
-    p1Dir: -1,
-    p2Dir: -1,
-  })
-  const { links } = feeds([arc(500, 700), inversion]).get(0)!
-  expect([...links.feet!]).toEqual([0, linkFeet(-1, -1)])
-  const { clippedLinks } = feeds([
-    arc(3000, 5100, ARC_SHAPE_ARC, {
-      colorType: ARC_COLOR_SPLIT_INV_LL,
-      p1Dir: 1,
-      p2Dir: -1,
-    }),
-  ]).get(1)!
-  expect([...clippedLinks.feet!]).toEqual([linkFeet(-1, 1)])
-})
-
-test('a grey concordant pair, a read cloud bar and a split insertion draw no feet', () => {
-  const { links } = feeds([
-    arc(100, 400, ARC_SHAPE_ARC, { colorType: ARC_COLOR_DEFAULT }),
-    arc(500, 700, ARC_SHAPE_FLAT),
-    arc(800, 801, ARC_SHAPE_ARC, { colorType: ARC_COLOR_SPLIT_INSERTION }),
-  ]).get(0)!
-  expect([...links.feet!]).toEqual([0, 0, 0])
 })
 
 test('a cross-region bar puts its far square in the far region', () => {
@@ -249,13 +208,10 @@ test('a cross-region bar puts its far square in the far region', () => {
     ...arc(900, 5100, ARC_SHAPE_FLAT),
     p1RegionIndex: 0,
     p2RegionIndex: 1,
-    p1Dir: 1,
-    p2Dir: 1,
   }
   const f = feeds([], [cross])
   expect([...f.get(0)!.markers.x]).toEqual([900])
   expect([...f.get(1)!.markers.x]).toEqual([5100])
-  expect(f.get(0)!.links.feet![0]).toBe(0)
 })
 
 test('an arc with neither foot in the region it was filed under crosses it clipped', () => {
