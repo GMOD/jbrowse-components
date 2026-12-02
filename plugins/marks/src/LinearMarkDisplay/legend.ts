@@ -27,7 +27,7 @@ import {
 import { thresholdBandOf } from '@jbrowse/render-core/marks'
 import { rampMidNorm, scaleTypeCode } from '@jbrowse/render-core/scoreScale'
 
-import { paintedColorNode } from './inheritedColor.ts'
+import { paintedColorNode, saysColor } from './inheritedColor.ts'
 
 import type { MarkConfig } from './configSchema.ts'
 import type { MarkColorConfig } from './inheritedColor.ts'
@@ -70,17 +70,23 @@ export function constantColorOf(
  * The key entries of the marks painting a constant color under a `name`, one
  * per name in the first such mark's color, as one key after the scaled ones.
  * A mark's own `name` keys the constant it inherits from `inherited` too.
+ * Where `rowsPaint`, a mark naming no color under a display naming none is
+ * painted each row's color, and keys nothing.
  */
 export function constantKeyScales(
   marks: readonly MarkConfig[],
   showsMark: (markIndex: number) => boolean,
   inherited?: MarkColorConfig,
+  rowsPaint = false,
 ): ColorScale[] {
   const entries = new Map<string, CategoricalEntry>()
   marks.forEach((mark, i) => {
-    const name =
-      mark.encoding.color.name ?? paintedColorNode(mark, inherited).name
-    const color = name ? constantColorOf(mark, inherited) : undefined
+    const node = paintedColorNode(mark, inherited)
+    const name = mark.encoding.color.name ?? node.name
+    const constant =
+      node.scale.type === undefined && (!rowsPaint || saysColor(node))
+    const color =
+      name && constant ? constantColorOf(mark, inherited) : undefined
     if (name && color !== undefined && showsMark(i) && !entries.has(name)) {
       entries.set(name, { value: name, label: name, color })
     }

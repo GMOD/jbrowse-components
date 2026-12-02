@@ -930,6 +930,18 @@ test("a mark's name with no constant to key is named, under a callback or a disp
   expect(
     problemsUnder({ value: 'red', field: 'type' }, { name: 'Peaks' }),
   ).toEqual(['name-without-constant mark 0 encoding.color.name'])
+  const underRows = markProblems(
+    markPlotSettingsOf(
+      schema.create({
+        displayId: 'd',
+        rows: { field: 'sample' },
+        marks: [{ mark: 'rect', encoding: { color: { name: 'Peaks' } } }],
+      }),
+    ),
+  )
+  expect(underRows.map(p => `${p.rule} mark ${p.mark} ${p.slot}`)).toEqual([
+    'name-without-constant mark 0 encoding.color.name',
+  ])
   expect(
     problemsUnder(undefined, {
       value: "jexl:get(feature,'score') > 5 ? 'red' : 'blue'",

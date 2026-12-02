@@ -265,6 +265,12 @@ function found(rule: MarkRuleId, slot: string, message: string): OwnProblem {
   return { rule, level: MARK_RULES[rule], slot, message }
 }
 
+// Whether a color names a value, a field or a scale, as `saysColor` reads a
+// config node
+function saysColor({ value, field, scale }: ColorSlots) {
+  return value !== undefined || !!field || scale?.type !== undefined
+}
+
 // Whether a color paints one plain constant: a field or scale paints over any
 // value beside it, as the Color by menu writes one; else its own value, else
 // with nothing of its own the display's `inherited`, else the default blue
@@ -1068,16 +1074,20 @@ export function markProblems({
     ),
     ...marks.flatMap((mark, i) => {
       const own = mark?.encoding?.color
+      const rowPainted =
+        drawsRows && !saysColor(own ?? {}) && !saysColor(color ?? {})
       return own?.name !== undefined &&
         !own.field &&
-        !paintsConstant(own, color)
+        (rowPainted || !paintsConstant(own, color))
         ? [
             {
               mark: i,
               ...found(
                 'name-without-constant',
                 'encoding.color.name',
-                "name is the key entry of a constant color, and this mark paints through a jexl callback or the display color's field, which one key entry cannot stand for",
+                rowPainted
+                  ? "name is the key entry of a constant color, and this mark names no color under a display that names none, so each row paints it the row's color, which one key entry cannot stand for"
+                  : "name is the key entry of a constant color, and this mark paints through a jexl callback or the display color's field, which one key entry cannot stand for",
               ),
             },
           ]

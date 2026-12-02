@@ -469,6 +469,30 @@ test("a mark's name keys the constant it inherits from the display", () => {
   ])
 })
 
+test("a mark's name keys nothing where each row paints the mark its own color", () => {
+  const { display } = createLoadedDisplay({
+    config: {
+      rows: { field: 'type' },
+      marks: [{ mark: 'rect', encoding: { color: { name: 'Peaks' } } }],
+    },
+    regions: [{ ...REGION, features: SCORES }],
+  })
+  expect(
+    display.colorScales.filter(scale => scale.id === 'mark-constants'),
+  ).toEqual([])
+})
+
+test('a name on a color naming a scale and no field keys nothing, as its warning says', () => {
+  expect(
+    loaded([
+      {
+        mark: 'rect',
+        encoding: { color: { name: 'Peaks', scale: { type: 'ordinal' } } },
+      },
+    ]).colorScales.filter(scale => scale.id === 'mark-constants'),
+  ).toEqual([])
+})
+
 test('a constant with no name keys nothing, as before', () => {
   expect(
     loaded([{ mark: 'rect', encoding: { color: { value: 'teal' } } }])

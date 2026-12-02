@@ -852,6 +852,7 @@ export function markDomainViews(self: MarkAutoscaleHost) {
           self.configuration.marks,
           i => !!self.markView.visible[i],
           self.configuration.encoding.color,
+          self.drawsRows && self.rowColorPaintsMarks,
         ),
         ...self.rowColorScales,
       ]
