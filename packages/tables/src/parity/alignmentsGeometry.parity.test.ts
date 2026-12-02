@@ -546,6 +546,45 @@ describe('two loci of spliced reads, a junction to an exon no region shows left 
   ])
 })
 
+/** Two windows of the spliced reads holding no junction's two feet. */
+const SPLICED_FOOTLESS = {
+  adapterConfig: SPLICED.adapterConfig,
+  regions: [
+    { ...SPLICED.region, start: 400, end: 700 },
+    { ...SPLICED.region, start: 1000, end: 1300 },
+  ],
+}
+
+describe('two loci of spliced reads, each junction with a foot in neither', () => {
+  parityCases(geometryParity(SPLICED_FOOTLESS), [
+    { name: 'defaults', config: TALL },
+  ])
+})
+
+test('a junction with a foot on no displayed region draws nothing, so the display and the tables key none', async () => {
+  const { display: m, dispose } =
+    await standUpDisplay<LinearAlignmentsDisplayModel>({
+      plugins: [new AlignmentsPlugin()],
+      track: { type: 'AlignmentsTrack', adapter: SPLICED.adapterConfig },
+      displayType: 'LinearAlignmentsDisplay',
+      isDisplay: isLinearAlignmentsDisplay,
+      displayConfig: TALL,
+      regions: SPLICED_FOOTLESS.regions,
+      contigLengths: VOLVOX_CONTIGS,
+      bpPerPx: 1,
+    })
+  m.setShowLegend(true)
+  const { strands, kinds } = m.junctionLegendKeys
+  const draws = m.drawsJunctions
+  dispose()
+  const t = await engine.alignments({ ...SPLICED_FOOTLESS, display: TALL })
+  expect(t.junctions.start.length).toBeGreaterThan(0)
+  expect(t.junctions.shown).not.toContain(true)
+  expect(draws).toBe(false)
+  expect([...strands, ...kinds]).toEqual([])
+  expect(t.junctionLegend.label).toEqual([])
+}, 60_000)
+
 describe('two loci of volvox reads on ctgA, end to end', () => {
   parityCases(
     geometryParity({

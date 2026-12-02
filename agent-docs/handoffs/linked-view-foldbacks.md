@@ -117,8 +117,7 @@ the reshot `cancer_sv/k562_fusion_inspector_reads` hold it.
   screen shows a join's orientation now that per-read feet are gone. Split
   reads give both breakpoints to the base, so the junctions band's exact merge
   would work there unchanged; only the mate-pair half waits on
-  `ideas/waiting-on-a-call/one-mark-per-interchromosomal-cluster.md`. Land the
-  ready legend idea below first, since this makes unhangable junctions common.
+  `ideas/waiting-on-a-call/one-mark-per-interchromosomal-cluster.md`.
 - **Per-read arcs taller than their band are cut at its bottom edge**, and their
   legs read as a picket fence, beside ticks of the same height (delpairs flanks,
   K562; `round10-perread-feet/shots/`). The blind reviewer rated it worse for
@@ -127,8 +126,6 @@ the reshot `cancer_sv/k562_fusion_inspector_reads` hold it.
   the renderers paint region by region, the tables sort all junctions by count.
   Two arcs of different colors sharing a foot across a seam can stack the other
   way in R; no test compares order across regions.
-- **The display keys and may chip a junction it cannot hang**:
-  `ideas/ready/a-junction-the-band-cannot-hang-still-keys-the-legend.md`.
 - **A counted arc for discordant pairs** is parked with its measurement and
   spike branch:
   `ideas/waiting-on-a-number/a-counted-arc-per-cluster-of-discordant-pairs.md`.

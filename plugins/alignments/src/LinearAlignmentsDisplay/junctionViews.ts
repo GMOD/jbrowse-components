@@ -1,12 +1,16 @@
 import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
 
+import {
+  junctionFootRegions,
+  regionFinder,
+} from '../features/junctions/bandFeed.ts'
 import { visibleRegionJunctions } from '../features/junctions/computeOverlay.ts'
 import { mergeJunctions } from '../features/junctions/junctions.ts'
 import { junctionSupportingReadSlots } from '../features/junctions/supportingReads.ts'
 import { bandChips } from './bandChips.ts'
 import { junctionKeyOf } from './keyWindows.ts'
 
-import type { CanonicalRefName } from '../features/arcs/arcTypes.ts'
+import type { CanonicalRefName, RegionInfo } from '../features/arcs/arcTypes.ts'
 import type { HoveredJunction } from '../features/junctions/supportingReads.ts'
 import type { JunctionFilter } from '../shared/types.ts'
 import type { LaneSection } from './lanes.ts'
@@ -26,6 +30,7 @@ export interface JunctionViewsHost {
   showLegend: boolean
   keyWindows: readonly KeyWindow[]
   loadedRegions: ReadonlyMap<number, { refName: string }>
+  displayedRegionInfos: readonly RegionInfo[]
   canonicalRefName: CanonicalRefName | undefined
 }
 
@@ -50,9 +55,11 @@ export function junctionViews(self: JunctionViewsHost) {
     /**
      * #getter
      * The junctions each lane draws, merged and filtered, in stacking
-     * order. A gesture owes none of it: it reads loaded data, the on-screen
-     * region set and the junction filters, and only the count labels
-     * (`junctionLabels`) read the pan. Not a lane
+     * order, less any with a foot on no displayed region, which has no
+     * pixel to hang from (`junctionFootRegions`); the band, its chips and
+     * the key all read this one list. A gesture owes none of it: it reads
+     * loaded data, the on-screen region set and the junction filters, and
+     * only the count labels (`junctionLabels`) read the pan. Not a lane
      * field: a lane feeds the LAYOUT, which the on-screen region set must
      * never reach.
      */
@@ -63,6 +70,7 @@ export function junctionViews(self: JunctionViewsHost) {
       }
       const filter = self.junctionFilter
       const regions = junctionRegions.get()
+      const regionHolding = regionFinder(self.displayedRegionInfos)
       return self.renderSections.map(sec => ({
         groupKey: sec.groupKey,
         junctionsStripKeys: sec.junctionsStripKeys,
@@ -71,7 +79,7 @@ export function junctionViews(self: JunctionViewsHost) {
             visibleRegionJunctions(sec.rawPileupMap, regions),
             filter,
           ).values(),
-        ],
+        ].filter(j => junctionFootRegions(j, regionHolding) !== undefined),
       }))
     },
 

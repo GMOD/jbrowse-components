@@ -1186,7 +1186,9 @@ function laidOutTables(
         host.showJunctions
           ? [...junctionsBySection.values()]
               .flat()
-              .filter(j => passesJunctionFilter(j, thresholds.junctions))
+              .filter(
+                j => passesJunctionFilter(j, thresholds.junctions) && hangs(j),
+              )
           : [],
         host.keyWindows,
       ),
