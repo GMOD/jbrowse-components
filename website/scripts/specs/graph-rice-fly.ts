@@ -164,6 +164,7 @@ const CYP28D1_RECORD = 'chr2L:5,211,800'
 const PEEL1_RECORD = 'chrI:2,348,000'
 const SUP35_RECORD = 'chrIII:11,120,000'
 const GLC1_RECORD = 'chrV:16,207,000'
+const HAIRPIN_RECORD = 'chrV:16,650,000'
 
 export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   // The 383 bp record is the sd1-d allele, from inside exon 1 into exon 2's
@@ -338,6 +339,37 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       geneCallout(worm, 'glc-1', 'glc-1', -220),
       rowCallout(worm, GLC1_RECORD, 'CB4856', 'four genes deleted', 300),
       graphCallout(worm, 's101846', 'the deletion, 1.1 kb', 200, 60),
+    ],
+  }),
+  // ALEN 25912 (ce11: a 7.7 kb arm, a 941 bp spacer, then the arm again
+  // reversed, segments s75981 to s75999), then ten alleles of one arm each,
+  // so no wild strain walks ce11's path. CB4856's arm (allele 5) runs as
+  // ce11's left copy does, the rest as its right copy.
+  locusSpec({
+    name: 'pangenome/worm_n2_hairpin',
+    species: worm,
+    loc: 'chrV:16,636,001-16,670,000',
+    sortAt: 16_650_000,
+    graphSpan: 34_000,
+    highlight: [
+      {
+        assemblyName: 'ce11',
+        refName: 'chrV',
+        start: 16_649_582,
+        end: 16_657_297,
+        label: 'arm, reversed',
+      },
+      {
+        assemblyName: 'ce11',
+        refName: 'chrV',
+        start: 16_658_238,
+        end: 16_665_875,
+        label: 'arm',
+      },
+    ],
+    annotations: [
+      rowCallout(worm, HAIRPIN_RECORD, 'CB4856', 'one arm, reversed', 300),
+      rowCallout(worm, HAIRPIN_RECORD, 'KR314', 'one arm', 300),
     ],
   }),
 ]
