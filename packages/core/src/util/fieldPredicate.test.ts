@@ -102,6 +102,78 @@ test('oneOf and equal over a dictionary-coded lane', () => {
   ])
 })
 
+describe('an entry writing equal and oneOf admits what passes both', () => {
+  const group: PredicateLane = {
+    kind: 'labels',
+    ids: Int32Array.from([0, 1, -1, 2]),
+    labels: ['A1a', 'B1', 'C2'],
+  }
+  const n: PredicateLane = {
+    kind: 'number',
+    values: Float64Array.from([1, 2, Number.NaN, 3]),
+  }
+  const records = ['A1a', 'B1', undefined, 'C2']
+  const got: PredicateLane = { kind: 'get', get: i => records[i] }
+
+  test('on each lane kind', () => {
+    expect(
+      admitted(
+        [{ field: 'group', equal: 'A1a', oneOf: ['A1a', 'C2'] }],
+        { group },
+        4,
+      ),
+    ).toEqual([0])
+    expect(
+      admitted(
+        [{ field: 'group', equal: 'B1', oneOf: ['A1a', 'C2'] }],
+        { group },
+        4,
+      ),
+    ).toEqual([])
+    expect(
+      admitted([{ field: 'n', equal: 3, oneOf: [1, 3] }], { n }, 4),
+    ).toEqual([3])
+    expect(
+      admitted([{ field: 'n', equal: 2, oneOf: [1, 3] }], { n }, 4),
+    ).toEqual([])
+    expect(
+      admitted(
+        [{ field: 'got', equal: 'C2', oneOf: ['B1', 'C2'] }],
+        { got },
+        4,
+      ),
+    ).toEqual([3])
+  })
+
+  test('on the bits of a word, unfused', () => {
+    const flags = [0, 16]
+    const reverse: PredicateLane = {
+      kind: 'bits',
+      word: i => flags[i]!,
+      mask: 16,
+    }
+    expect(
+      admitted(
+        [{ field: 'reverse', equal: true, oneOf: [true, false] }],
+        { reverse },
+        2,
+      ),
+    ).toEqual([1])
+    expect(
+      admitted(
+        [{ field: 'reverse', equal: true, oneOf: [false] }],
+        { reverse },
+        2,
+      ),
+    ).toEqual([])
+  })
+
+  test('each alone admits as before', () => {
+    expect(admitted([{ field: 'n', equal: 2 }], { n }, 4)).toEqual([1])
+    expect(admitted([{ field: 'n', oneOf: [1, 3] }], { n }, 4)).toEqual([0, 3])
+  })
+})
+
 describe('a set lane', () => {
   const refNames: PredicateLane = {
     kind: 'sets',

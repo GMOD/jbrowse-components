@@ -63,11 +63,10 @@ function boundsOf(p: FieldPredicate, round: (n: number) => number) {
 }
 
 function equalsOf(p: FieldPredicate) {
-  const listed = [
-    ...(p.equal === undefined ? [] : [p.equal]),
-    ...(p.oneOf ?? []),
+  return [
+    ...(p.equal === undefined ? [] : [[p.equal]]),
+    ...(p.oneOf === undefined ? [] : [p.oneOf]),
   ]
-  return p.equal === undefined && p.oneOf === undefined ? undefined : listed
 }
 
 // A value as a number, `numericValue` with the two common types inline:
@@ -139,11 +138,15 @@ function membersTest(
 function valueTest(p: FieldPredicate): (raw: unknown) => boolean {
   const listed = equalsOf(p)
   const inBounds = boundsOf(p, n => n)
-  const members = listed && membersTest(listed)
+  const tests = listed.map(membersTest)
+  const members =
+    tests.length < 2
+      ? tests[0]
+      : (raw: unknown) => tests.every(admits => admits(raw))
   const { valid } = p
   if (!inBounds && members && valid === undefined) {
     // a missing value reads as NaN, which no number member holds
-    return listed.every(v => typeof v === 'number')
+    return listed.flat().every(v => typeof v === 'number')
       ? members
       : raw => !missingOf(raw) && members(raw)
   }
@@ -165,16 +168,18 @@ function valueTest(p: FieldPredicate): (raw: unknown) => boolean {
 function numberTest(p: FieldPredicate, values: ArrayLike<number>): Test {
   const round = values instanceof Float32Array ? Math.fround : (n: number) => n
   const inBounds = boundsOf(p, round)
-  const listed = equalsOf(p)
+  const sets = equalsOf(p).map(
+    listed =>
+      new Set(
+        listed
+          .map(numberOf)
+          // eslint-disable-next-line no-self-compare -- text is no number
+          .filter(n => n === n)
+          .map(round),
+      ),
+  )
   const members =
-    listed &&
-    new Set(
-      listed
-        .map(numberOf)
-        // eslint-disable-next-line no-self-compare -- text is no number
-        .filter(n => n === n)
-        .map(round),
-    )
+    sets.length === 0 ? undefined : (v: number) => sets.every(s => s.has(v))
   const { valid } = p
   return index => {
     const v = values[index]!
@@ -186,7 +191,7 @@ function numberTest(p: FieldPredicate, values: ArrayLike<number>): Test {
     if (missing) {
       return valid === false && !inBounds && !members
     }
-    return (!inBounds || inBounds(v)) && (!members || members.has(v))
+    return (!inBounds || inBounds(v)) && (!members || members(v))
   }
 }
 
@@ -260,8 +265,9 @@ function bitGet<T>(word: (item: T) => number, mask: number) {
 // A predicate on a bit lane that only asks for the bit set or clear, the
 // shape the fused mask compare takes
 function bitWanted(p: FieldPredicate) {
-  const listed = equalsOf(p)
-  return listed?.length === 1 &&
+  const [listed, ...rest] = equalsOf(p)
+  return rest.length === 0 &&
+    listed?.length === 1 &&
     typeof listed[0] === 'boolean' &&
     p.gt === undefined &&
     p.gte === undefined &&

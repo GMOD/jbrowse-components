@@ -148,21 +148,26 @@ export const REF_NAME_FIELDS: ReadonlySet<string> = new Set([
   'alignedRefNames',
 ])
 
-// An entry's listed values as one `oneOf`, each beside its other spelling
+// An entry's listed values as one `oneOf`, each beside its other spelling,
+// holding only what both an `equal` and a `oneOf` admit
 function withSpellings(
   { equal, oneOf, ...rest }: FieldPredicate,
   spell: (refName: string) => string,
 ): FieldPredicate {
-  const listed = [...(equal === undefined ? [] : [equal]), ...(oneOf ?? [])]
-  return {
-    ...rest,
-    oneOf: [
-      ...new Set(
+  const [first, ...others] = [
+    ...(equal === undefined ? [] : [[equal]]),
+    ...(oneOf === undefined ? [] : [oneOf]),
+  ].map(
+    listed =>
+      new Set(
         listed.flatMap<string | number | boolean>(v =>
           typeof v === 'boolean' ? [v] : [v, spell(String(v))],
         ),
       ),
-    ],
+  )
+  return {
+    ...rest,
+    oneOf: [...(first ?? [])].filter(v => others.every(s => s.has(v))),
   }
 }
 

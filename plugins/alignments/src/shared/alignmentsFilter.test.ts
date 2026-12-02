@@ -510,6 +510,22 @@ describe('the read dimensions', () => {
       { field: 'alignedRefNames', oneOf: ['chr9', '9', 'chr22'] },
     ])
   })
+
+  test('an entry writing equal and oneOf keeps the names both admit', () => {
+    const fileName = (name: string) => (name === 'chr9' ? '9' : name)
+    expect(
+      withRefNameSpellings(
+        [
+          { field: 'mateRefName', equal: 'chr9', oneOf: ['chr9', 'chr22'] },
+          { field: 'mateRefName', equal: 'chr9', oneOf: ['chr22'] },
+        ],
+        fileName,
+      ),
+    ).toEqual([
+      { field: 'mateRefName', oneOf: ['chr9', '9'] },
+      { field: 'mateRefName', oneOf: [] },
+    ])
+  })
 })
 
 test('the object form lifts member by member', () => {

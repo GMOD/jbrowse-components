@@ -9,14 +9,20 @@ export const CODE = 'code'
 export const CONTEXTS: readonly string[] = ['CG', 'CHG', 'CHH']
 const PATH = 'pileup.bases.filter'
 
-/** The values an `equal` or `oneOf` names, or undefined while none does. */
+/**
+ * The values an `equal` or `oneOf` names, or undefined while none does; an
+ * entry writing both names the values both admit.
+ */
 export function valuesOf(entries: readonly FieldPredicate[]) {
   const named = entries.filter(p => p.oneOf || p.equal !== undefined)
   return named.length > 0
-    ? named.flatMap(p => [
-        ...(p.oneOf ?? []).map(String),
-        ...(p.equal === undefined ? [] : [String(p.equal)]),
-      ])
+    ? named.flatMap(p =>
+        p.equal === undefined
+          ? (p.oneOf ?? []).map(String)
+          : !p.oneOf || p.oneOf.map(String).includes(String(p.equal))
+            ? [String(p.equal)]
+            : [],
+      )
     : undefined
 }
 

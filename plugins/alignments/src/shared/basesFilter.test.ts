@@ -42,6 +42,13 @@ test('an unwritten field reads at its default', () => {
   })
 })
 
+test('an entry writing equal and oneOf draws the codes both admit', () => {
+  expect(basesFilterOf([{ field: 'code', equal: 'a' }]).codes).toEqual(['a'])
+  expect(
+    basesFilterOf([{ field: 'code', equal: 'a', oneOf: ['a', 'h'] }]).codes,
+  ).toEqual(['a'])
+})
+
 test('a bare field drops its default', () => {
   expect(basesFilterOf([{ field: 'context' }]).context).toBe('all')
   expect(basesFilterOf([{ field: 'probability' }]).probability).toEqual({
