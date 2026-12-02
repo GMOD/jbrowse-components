@@ -1425,17 +1425,19 @@ A data file (local path or URL) opens as a track of the type its name says, e.g.
 ### Config file params (optional)
 
 - `--assembly` — the name of an assembly in `--config` or `--genome` to open
-- `--trackConfigs` — path to a JSON file containing an array of JBrowse 2 track
-  configs (e.g.
+- `--trackConfigs` — an array of JBrowse 2 track configs (e.g.
   [data/tracks.json](https://github.com/GMOD/jbrowse-components/blob/main/products/jbrowse-img/data/tracks.json))
-- `--session` — path to a JBrowse 2 session JSON exported from File → Export
-  session
-- `--config` — path or URL to a full JBrowse 2 config.json (e.g.
+- `--session` — a JBrowse 2 session JSON exported from File → Export session
+- `--config` — a full JBrowse 2 config.json, or its URL (e.g.
   [data/config.json](https://github.com/GMOD/jbrowse-components/blob/main/products/jbrowse-img/data/config.json))
 - `--track` — show a trackId already in the config (from `--genome`/`--config`),
   e.g. `--track hg19-ncbiRefSeqCurated`; repeatable, and accepts the same
   display modifiers as the track-type flags
 - `--defaultSession` — use the `defaultSession` embedded in `--config`
+
+`--trackConfigs`, `--session` and `--config`, like `--spec`, each take a path to
+the JSON, the JSON itself inline, or `-` to read it from stdin; only one flag
+can read stdin.
 
 ### Output params
 
@@ -1473,8 +1475,8 @@ Options:
   --assembly        Which of the config's assemblies to open, by name
   --genome          Pull a whole config from genomes.jbrowse.org: a UCSC db name (hg19, mm10) or GenArk accession (GCA_/GCF_...). Gives cytobands, refName aliasing, and hosted trackIds (see --track)
   --track           Show a trackId already in the config (from --genome/--config), e.g. --track hg19-ncbiRefSeqCurated (the hg19- prefix is optional). Repeatable; accepts the same display modifiers as track flags (height:, color:, ...)
-  --config          Path to JBrowse config.json (path, URL, or "-" for stdin)
-  --session         Path to session JSON (or "-" for stdin)
+  --config          JBrowse config.json (path, URL, the JSON inline, or "-" for stdin)
+  --session         Session JSON (path, the JSON inline, or "-" for stdin)
   --loc             Location to render (e.g., chr1:1-1000, or "all" for the whole genome: the chromosomes where an NCBI sequence report names them, else every sequence), or a gene name when the config has a text-search index (e.g. from --genome). Several regions draw side by side
   --view            Settings written on the view, by the names a session spec gives them: path=value or a JSON object, e.g. --view mark.interpolate=bump encoding.opacity=0.3 for a synteny view
   --out             Output file path, -o for short (SVG, PNG, or PDF by extension). Omit it to write the SVG to stdout
@@ -1483,7 +1485,7 @@ Options:
   --textSize        Point size the track labels print at in a --pageWidth figure; the ruler, axes and features scale with it [default: 7]
   --noRasterize     Disable rasterization of pileup/coverage [default: false]
   --defaultSession  Use default session from config [default: false]
-  --trackConfigs    Path to JSON file with an array of track configs (or "-" for stdin); added to the config's tracks, replacing any with the same trackId
+  --trackConfigs    JSON array of track configs (path, the JSON inline, or "-" for stdin); added to the config's tracks, replacing any with the same trackId
   --themeName       Palette for rendering: default, stock, or minimal
   --themeMode       Draw that palette light or dark
   --fontFamily      Font family for all text (serif, sans-serif, monospace, or a named family) [default: serif]
@@ -1522,14 +1524,14 @@ Options:
   --fasta           Genome FASTA or 2bit, for a name the file does not say; takes aliases: and cytobands: modifiers naming those files
   --chromSizes      Path to a chrom.sizes file (whole-genome assembly, no sequence). Repeat for each assembly in a comparative view
   --genome          Pull a whole config from genomes.jbrowse.org: a UCSC db name (hg19, mm10) or GenArk accession (GCA_/GCF_...). Gives cytobands, refName aliasing, and hosted trackIds (see --track)
-  --config          Path to JBrowse config.json (path, URL, or "-" for stdin)
-  --session         Path to session JSON (or "-" for stdin)
+  --config          JBrowse config.json (path, URL, the JSON inline, or "-" for stdin)
+  --session         Session JSON (path, the JSON inline, or "-" for stdin)
   --view            Settings written on the view, by the names a session spec gives them: path=value or a JSON object, e.g. --view mark.interpolate=bump encoding.opacity=0.3 for a synteny view
   --out             Output file path, -o for short (SVG, PNG, or PDF by extension). Omit it to write the SVG to stdout
   --width           Width of the view in pixels. An SVG adds its margins and label gutter to it; a PNG or PDF is the SVG scaled down to this width [default: 1500]
   --noRasterize     Disable rasterization of pileup/coverage [default: false]
   --defaultSession  Use default session from config [default: false]
-  --trackConfigs    Path to JSON file with an array of track configs (or "-" for stdin); added to the config's tracks, replacing any with the same trackId
+  --trackConfigs    JSON array of track configs (path, the JSON inline, or "-" for stdin); added to the config's tracks, replacing any with the same trackId
   --themeName       Palette for rendering: default, stock, or minimal
   --themeMode       Draw that palette light or dark
   --fontFamily      Font family for all text (serif, sans-serif, monospace, or a named family) [default: serif]
@@ -1555,8 +1557,8 @@ Options:
   --fasta           Genome FASTA or 2bit, for a name the file does not say; takes aliases: and cytobands: modifiers naming those files
   --chromSizes      Path to a chrom.sizes file (whole-genome assembly, no sequence). Repeat for each assembly in a comparative view
   --genome          Pull a whole config from genomes.jbrowse.org: a UCSC db name (hg19, mm10) or GenArk accession (GCA_/GCF_...). Gives cytobands, refName aliasing, and hosted trackIds (see --track)
-  --config          Path to JBrowse config.json (path, URL, or "-" for stdin)
-  --session         Path to session JSON (or "-" for stdin)
+  --config          JBrowse config.json (path, URL, the JSON inline, or "-" for stdin)
+  --session         Session JSON (path, the JSON inline, or "-" for stdin)
   --view            Settings written on the view, by the names a session spec gives them: path=value or a JSON object, e.g. --view mark.interpolate=bump encoding.opacity=0.3 for a synteny view
   --out             Output file path, -o for short (SVG, PNG, or PDF by extension). Omit it to write the SVG to stdout
   --width           Width of the view in pixels. An SVG adds its margins and label gutter to it; a PNG or PDF is the SVG scaled down to this width [default: 1500]
@@ -1564,7 +1566,7 @@ Options:
   --textSize        Point size the track labels print at in a --pageWidth figure; the ruler, axes and features scale with it [default: 7]
   --noRasterize     Disable rasterization of pileup/coverage [default: false]
   --defaultSession  Use default session from config [default: false]
-  --trackConfigs    Path to JSON file with an array of track configs (or "-" for stdin); added to the config's tracks, replacing any with the same trackId
+  --trackConfigs    JSON array of track configs (path, the JSON inline, or "-" for stdin); added to the config's tracks, replacing any with the same trackId
   --themeName       Palette for rendering: default, stock, or minimal
   --themeMode       Draw that palette light or dark
   --fontFamily      Font family for all text (serif, sans-serif, monospace, or a named family) [default: serif]
@@ -1594,14 +1596,14 @@ Options:
   --assembly        Which of the config's assemblies to open, by name
   --genome          Pull a whole config from genomes.jbrowse.org: a UCSC db name (hg19, mm10) or GenArk accession (GCA_/GCF_...). Gives cytobands, refName aliasing, and hosted trackIds (see --track)
   --track           Show a trackId already in the config (from --genome/--config), e.g. --track hg19-ncbiRefSeqCurated (the hg19- prefix is optional). Repeatable; accepts the same display modifiers as track flags (height:, color:, ...)
-  --config          Path to JBrowse config.json (path, URL, or "-" for stdin)
-  --session         Path to session JSON (or "-" for stdin)
+  --config          JBrowse config.json (path, URL, the JSON inline, or "-" for stdin)
+  --session         Session JSON (path, the JSON inline, or "-" for stdin)
   --view            Settings written on the view, by the names a session spec gives them: path=value or a JSON object, e.g. --view mark.interpolate=bump encoding.opacity=0.3 for a synteny view
   --out             Output file path, -o for short (SVG, PNG, or PDF by extension). Omit it to write the SVG to stdout
   --width           Width of the view in pixels. An SVG adds its margins and label gutter to it; a PNG or PDF is the SVG scaled down to this width [default: 1500]
   --noRasterize     Disable rasterization of pileup/coverage [default: false]
   --defaultSession  Use default session from config [default: false]
-  --trackConfigs    Path to JSON file with an array of track configs (or "-" for stdin); added to the config's tracks, replacing any with the same trackId
+  --trackConfigs    JSON array of track configs (path, the JSON inline, or "-" for stdin); added to the config's tracks, replacing any with the same trackId
   --themeName       Palette for rendering: default, stock, or minimal
   --themeMode       Draw that palette light or dark
   --fontFamily      Font family for all text (serif, sans-serif, monospace, or a named family) [default: serif]
@@ -1621,8 +1623,8 @@ Options:
   --assembly        Which of the config's assemblies to open, by name
   --genome          Pull a whole config from genomes.jbrowse.org: a UCSC db name (hg19, mm10) or GenArk accession (GCA_/GCF_...). Gives cytobands, refName aliasing, and hosted trackIds (see --track)
   --track           Show a trackId already in the config (from --genome/--config), e.g. --track hg19-ncbiRefSeqCurated (the hg19- prefix is optional). Repeatable; accepts the same display modifiers as track flags (height:, color:, ...)
-  --config          Path to JBrowse config.json (path, URL, or "-" for stdin)
-  --session         Path to session JSON (or "-" for stdin)
+  --config          JBrowse config.json (path, URL, the JSON inline, or "-" for stdin)
+  --session         Session JSON (path, the JSON inline, or "-" for stdin)
   --loc             Location to render (e.g., chr1:1-1000, or "all" for the whole genome: the chromosomes where an NCBI sequence report names them, else every sequence), or a gene name when the config has a text-search index (e.g. from --genome). Several regions draw side by side
   --view            Settings written on the view, by the names a session spec gives them: path=value or a JSON object, e.g. --view mark.interpolate=bump encoding.opacity=0.3 for a synteny view
   --out             Output file path, -o for short (SVG, PNG, or PDF by extension). Omit it to write the SVG to stdout
@@ -1631,7 +1633,7 @@ Options:
   --textSize        Point size the track labels print at in a --pageWidth figure; the ruler, axes and features scale with it [default: 7]
   --noRasterize     Disable rasterization of pileup/coverage [default: false]
   --defaultSession  Use default session from config [default: false]
-  --trackConfigs    Path to JSON file with an array of track configs (or "-" for stdin); added to the config's tracks, replacing any with the same trackId
+  --trackConfigs    JSON array of track configs (path, the JSON inline, or "-" for stdin); added to the config's tracks, replacing any with the same trackId
   --themeName       Palette for rendering: default, stock, or minimal
   --themeMode       Draw that palette light or dark
   --fontFamily      Font family for all text (serif, sans-serif, monospace, or a named family) [default: serif]
@@ -1685,14 +1687,14 @@ Options:
   --assembly        Which of the config's assemblies to open, by name
   --genome          Pull a whole config from genomes.jbrowse.org: a UCSC db name (hg19, mm10) or GenArk accession (GCA_/GCF_...). Gives cytobands, refName aliasing, and hosted trackIds (see --track)
   --track           Show a trackId already in the config (from --genome/--config), e.g. --track hg19-ncbiRefSeqCurated (the hg19- prefix is optional). Repeatable; accepts the same display modifiers as track flags (height:, color:, ...)
-  --config          Path to JBrowse config.json (path, URL, or "-" for stdin)
+  --config          JBrowse config.json (path, URL, the JSON inline, or "-" for stdin)
   --view            Settings written on the view, by the names a session spec gives them: path=value or a JSON object, e.g. --view mark.interpolate=bump encoding.opacity=0.3 for a synteny view
   --width           Width of the view in pixels. An SVG adds its margins and label gutter to it; a PNG or PDF is the SVG scaled down to this width [default: 1500]
   --pageWidth       Width of the whole figure with its unit, such as 183mm or 7in, in place of --width: the view is laid out to fill it, the SVG states that size, and a PNG or PDF is written at it (PNG at 300 dpi)
   --textSize        Point size the track labels print at in a --pageWidth figure; the ruler, axes and features scale with it [default: 7]
   --noRasterize     Disable rasterization of pileup/coverage [default: false]
   --defaultSession  Use default session from config [default: false]
-  --trackConfigs    Path to JSON file with an array of track configs (or "-" for stdin); added to the config's tracks, replacing any with the same trackId
+  --trackConfigs    JSON array of track configs (path, the JSON inline, or "-" for stdin); added to the config's tracks, replacing any with the same trackId
   --themeName       Palette for rendering: default, stock, or minimal
   --themeMode       Draw that palette light or dark
   --fontFamily      Font family for all text (serif, sans-serif, monospace, or a named family) [default: serif]
