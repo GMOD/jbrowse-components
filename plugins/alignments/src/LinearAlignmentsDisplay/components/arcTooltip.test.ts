@@ -1,4 +1,8 @@
-import { formatBandLocation } from '@jbrowse/alignments-core'
+import {
+  formatBandLocation,
+  formatLocationRange,
+  namesToBlock,
+} from '@jbrowse/alignments-core'
 import {
   SAM_FLAG_FIRST_IN_PAIR,
   SAM_FLAG_MATE_REVERSE,
@@ -16,10 +20,12 @@ import {
   ARC_SHAPE_FLAT_SPLIT,
 } from '../../features/arcs/shapes.ts'
 import { crossJoin } from '../../features/junctions/splitJunctions.ts'
+import { nextRefsToTable } from '../../shared/readNextRefs.ts'
 import { pileupDataFromSamRecords } from '../samRecord.fixture.ts'
 import {
   createTestAlignmentsDisplay,
   oneReadWithInterchromMate,
+  oneReadWithMate,
 } from '../testUtils.ts'
 import {
   formatArcLineTooltip,
@@ -65,7 +71,7 @@ function hit(
 describe('formatArcTooltip', () => {
   test('reports the arc, ordered left to right whichever mate came first', () => {
     const payload = formatArcTooltip(
-      hit(12, { x1: 2000, x2: 1000 }),
+      hit(12, { x1: 2000, x2: 1000, bases: [1999, 1000] }),
       'chr1',
       'Long insert',
     )
@@ -92,12 +98,15 @@ describe('formatArcTooltip', () => {
   // Distance lines. So the row was the same number twice, the second time under
   // a name a split read cannot carry.
   test('a split junction has no insert size — its span is the breakpoint gap', () => {
-    const split = hit(4, {
-      x1: 1000,
-      x2: 2700,
-      spanBp: 1700,
-      shapeType: ARC_SHAPE_FLAT_SPLIT,
-    })
+    const split = {
+      ...hit(4, {
+        x1: 1000,
+        x2: 2700,
+        spanBp: 1700,
+        shapeType: ARC_SHAPE_FLAT_SPLIT,
+      }),
+      colorType: ARC_COLOR_SPLIT_INV_LL,
+    }
     const payload = formatArcTooltip(split, 'chr1', 'Split inversion')
     expect(payload.insertSize).toBeUndefined()
     // And the thing it would have reported is precisely the span it already
@@ -164,7 +173,7 @@ describe('formatArcTooltip', () => {
     // arc, most of which are on ONE chromosome — two windows either side of a
     // breakpoint. Those must keep reading as a range.
     const payload = formatArcTooltip(
-      hit(3, { x1: 2000, x2: 1000, endRefName: 'chr1' }),
+      hit(3, { x1: 2000, x2: 1000, bases: [1999, 1000], endRefName: 'chr1' }),
       'chr1',
       undefined,
     )
@@ -368,6 +377,69 @@ describe('a mate link between two chromosomes', () => {
       expect(perReadHovers({ ctgA: read(rev), withCtgB: false })).toEqual([
         where,
       ])
+    },
+  )
+})
+
+// A pair within one reference prints a range, from the base its read holds to
+// the base its mate holds: a fetched mate's outermost, an unfetched one's PNEXT.
+describe('a mate link within one reference', () => {
+  // ctgA:1,001-1,100 forward, its mate at ctgA:3,001-3,100, fetched or not.
+  const reads = (mateReverse: boolean, fetched: boolean) => {
+    const read = oneReadWithMate(3000)
+    const readFlag =
+      SAM_FLAG_PAIRED |
+      SAM_FLAG_FIRST_IN_PAIR |
+      (mateReverse ? SAM_FLAG_MATE_REVERSE : 0)
+    return fetched
+      ? {
+          ...read,
+          readKeys: ['r0', 'r1'],
+          ...namesToBlock(['readA', 'readA']),
+          readPositions: new Uint32Array([1000, 1100, 3000, 3100]),
+          readFlags: new Uint16Array([
+            readFlag,
+            SAM_FLAG_PAIRED | (mateReverse ? SAM_FLAG_REVERSE : 0),
+          ]),
+          readMapqs: new Uint8Array([60, 60]),
+          readStrands: new Int8Array([1, mateReverse ? -1 : 1]),
+          readInsertSizes: new Float32Array([2100, -2100]),
+          readPairOrientations: new Uint8Array([1, 1]),
+          ...nextRefsToTable(['ctgA', 'ctgA']),
+          readNextPositions: new Uint32Array([3000, 1000]),
+        }
+      : { ...read, readFlags: new Uint16Array([readFlag]) }
+  }
+
+  function hovers(ctgA: WorkerPileupData) {
+    const { display } = createTestAlignmentsDisplay({
+      config: { readConnections: { show: true } },
+      view: { bpPerPx: 40, offsetPx: 0 },
+      regions: [{ refName: 'ctgA', groups: [{ data: ctgA }] }],
+    })
+    return [...display.themed.sourceSections[0]!.arcFeeds.values()].flatMap(
+      feed =>
+        feed.linkHits.map(hit => {
+          const arc =
+            hit.kind === 'arc'
+              ? formatArcTooltip(hit, 'ctgA', undefined)
+              : undefined
+          return arc && formatLocationRange('ctgA', arc.start, arc.end)
+        }),
+    )
+  }
+
+  test.each([
+    [false, 'ctgA:1,001-3,001'],
+    [true, 'ctgA:1,001-3,100'],
+  ])('a fetched mate, reverse %s, prints its outermost base', (rev, where) => {
+    expect(hovers(reads(rev, true))).toEqual([where])
+  })
+
+  test.each([false, true])(
+    'an unfetched mate, reverse %s, prints PNEXT',
+    rev => {
+      expect(hovers(reads(rev, false))).toEqual(['ctgA:1,001-3,001'])
     },
   )
 })

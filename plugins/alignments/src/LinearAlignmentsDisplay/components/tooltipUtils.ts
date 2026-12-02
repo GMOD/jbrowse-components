@@ -12,6 +12,7 @@ import { adapterRefNameText, toLocale } from '@jbrowse/core/util'
 import { throughHiddenLines } from '@jbrowse/sv-core'
 
 import { isChainData } from '../../RenderAlignmentDataRPC/types.ts'
+import { isArcSplitCategory } from '../../features/arcs/arcSplitCategory.ts'
 import {
   ARC_SHAPE_FLAT,
   isUnplacedArcShape,
@@ -569,11 +570,15 @@ export function formatArcTooltip(
       unplacedPartnerBp: hit.spanBp,
     }
   }
+  // A split arc spans its interval, as the aggregate arc does; a pair spans the
+  // bases its two reads hold, which for an unfetched mate is PNEXT.
+  const slot = arcSlotCategory(hit.colorType)
+  const split = isArcSplitCategory(slot)
   return {
     type: 'arc',
     refName,
-    start: Math.min(hit.x1, hit.x2),
-    end: Math.max(hit.x1, hit.x2),
+    start: split ? Math.min(hit.x1, hit.x2) : Math.min(...bases),
+    end: split ? Math.max(hit.x1, hit.x2) : Math.max(...bases) + 1,
     support: hit.support,
     category,
     // ARC_SHAPE_FLAT alone — the read cloud's placed MATE LINK, the one shape
@@ -595,9 +600,7 @@ export function formatArcTooltip(
     // position back reported that jittered number as the template length. The
     // hit no longer carries the drawn position at all.
     ...(hit.shapeType === ARC_SHAPE_FLAT ? { insertSize: hit.spanBp } : {}),
-    ...(arcSlotCategory(hit.colorType) === 'splitInsertion'
-      ? { omitDistance: true }
-      : {}),
+    ...(slot === 'splitInsertion' ? { omitDistance: true } : {}),
   }
 }
 
