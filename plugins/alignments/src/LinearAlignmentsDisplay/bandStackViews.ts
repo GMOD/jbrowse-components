@@ -29,8 +29,9 @@ export interface JunctionsStripHost {
   loadedRegions: ReadonlyMap<number, { refName: string }>
   hiddenGroups: ReadonlySet<string>
   canonicalRefName: CanonicalRefName | undefined
-  displayedRegionInfos: readonly RegionInfo[]
-  loadedRegionInfos: readonly RegionInfo[]
+  canonicalViewRefName: (refName: string) => string
+  canonicalDisplayedRegionInfos: readonly RegionInfo[]
+  canonicalLoadedRegionInfos: readonly RegionInfo[]
 }
 
 /** Which junctions draw in the junctions strip, per lane. */
@@ -41,8 +42,9 @@ export function junctionsStripViews(self: JunctionsStripHost) {
      * Per group, which junctions draw in the junctions strip (by
      * `junctionKey`): the one junctions side decision, read by
      * `junctionsStripLanes` to reserve the strip and `themed`'s junctions
-     * feeds to place each arc. refNames come from `loadedRegions`, keeping this
-     * a tier-1 (fetch) derivation. A region not yet loaded gets a unique
+     * feeds to place each arc. refNames come from `loadedRegions`, as the
+     * assembly names them (`canonicalViewRefName`), keeping this a tier-1
+     * (fetch) derivation. A region not yet loaded gets a unique
      * key, so regions not proven to share a chromosome never pool onto
      * one bp line. A junction the band cannot hang (`junctionHangs`), a
      * foot on no displayed region or a join's on no loaded one, reserves
@@ -66,10 +68,16 @@ export function junctionsStripViews(self: JunctionsStripHost) {
     get loadedJunctionsByGroup() {
       return loadedJunctionsByGroup(self.rpcDataMap, {
         filter: self.junctionFilter,
-        refNameFor: i => self.loadedRegions.get(i)?.refName ?? `#${i}`,
+        refNameFor: i => {
+          const region = self.loadedRegions.get(i)
+          return region ? self.canonicalViewRefName(region.refName) : `#${i}`
+        },
         hidden: self.hiddenGroups,
         canonicalRefName: self.canonicalRefName,
-        hangs: junctionHangs(self.displayedRegionInfos, self.loadedRegionInfos),
+        hangs: junctionHangs(
+          self.canonicalDisplayedRegionInfos,
+          self.canonicalLoadedRegionInfos,
+        ),
       })
     },
 

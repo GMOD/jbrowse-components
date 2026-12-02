@@ -263,6 +263,7 @@ export function useAlignmentsBase(model: LinearAlignmentsDisplayModel) {
     }
     const { hit, highlight } = hover
     const refName = view.displayedRegions[hover.regionIndex]?.refName ?? ''
+    const regionRefName = model.loadedRegions.get(hover.regionIndex)?.refName
     const arc: ArcMarkHit = {
       type: 'arc',
       // A tick reports what it points AT; an arc reports its span and color
@@ -289,7 +290,7 @@ export function useAlignmentsBase(model: LinearAlignmentsDisplayModel) {
       highlight,
       junction: arcSplitJunction(
         hit,
-        model.loadedRegions.get(hover.regionIndex)?.refName,
+        regionRefName && model.canonicalViewRefName(regionRefName),
       ),
     }
     return arc

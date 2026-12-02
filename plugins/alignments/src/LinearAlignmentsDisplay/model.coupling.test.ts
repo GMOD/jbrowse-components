@@ -1999,6 +1999,108 @@ describe('a join whose pieces a facet puts in two lanes is filed in the lane of 
   })
 })
 
+// The view spells ctgA by its alias chrA, as a saved session's displayed
+// regions can; the reads' SA tags spell it ctgA. The merge, the hang rule, the
+// feed, the key and the hover all name the region as the assembly does.
+describe('a displayed region spelled by an alias', () => {
+  const chrA = {
+    assemblyName: 'volvox',
+    refName: 'chrA',
+    start: 39_500,
+    end: 40_500,
+  }
+  const ctgB = {
+    assemblyName: 'volvox',
+    refName: 'ctgB',
+    start: 3500,
+    end: 4500,
+  }
+  const one = (data: WorkerPileupData) => ({
+    groups: [{ key: '', label: '', data }],
+  })
+
+  test('draws, keys and floors a join to another region on both feet', () => {
+    const display = createDisplay({ regions: [chrA, ctgB] })
+    display.setShowJunctions(true)
+    display.setShowLegend(true)
+    const copy = (
+      start: number,
+      end: number,
+      endRefName: string,
+      feet: [number, number],
+      depth: number,
+      count: number,
+    ): WorkerPileupData => ({
+      ...makeEmptyPileupData(),
+      ...junctionData([
+        {
+          start,
+          end,
+          count,
+          kind: 'splitInterchrom',
+          endRefName,
+          feet,
+          depth,
+        },
+      ]),
+    })
+    display.setRpcData(0, one(copy(40_000, 4100, 'ctgB', [1, -1], 30, 5)), chrA)
+    display.setRpcData(
+      1,
+      one(copy(4100, 40_000, 'ctgA', [-1, 1], 300, 4)),
+      ctgB,
+    )
+    display.view.setNewView(2.5, 0)
+    const key = 'ctgA:40000:ctgB:4100:splitInterchrom:1:-1'
+    expect(
+      display.junctionSections.flatMap(sec =>
+        sec.junctions.map(j => `${j.key} ${j.count} ${j.splitFraction}`),
+      ),
+    ).toEqual([`${key} 5 ${5 / 300}`])
+    expect([...display.junctionLegendKeys.kinds]).toEqual(['splitInterchrom'])
+    expect(
+      [...display.themed.junctionFeedsByGroup.get('')!].map(
+        ([region, feed]) => [region, feed.crossUpHits.map(j => j.key)],
+      ),
+    ).toEqual([[0, [key]]])
+  })
+
+  test('lights the reads of a split junction within it', () => {
+    const display = createDisplay({
+      regions: [{ ...chrA, start: 0, end: 10_000 }],
+    })
+    display.setShowJunctions(true)
+    display.setShowLegend(true)
+    const data: WorkerPileupData = {
+      ...baseWorkerPileupData(2),
+      readPositions: new Uint32Array([1000, 1100, 5000, 5100]),
+      readStrands: new Int8Array([1, 1]),
+      readFlags: new Uint16Array([0, SAM_FLAG_SUPPLEMENTARY]),
+      readClipAtStart: new Uint32Array([0, 100]),
+      readAlignedBases: new Uint32Array([100, 100]),
+      readSuppAlignments: [
+        'ctgA,5001,+,100S100M,60,0;',
+        'ctgA,1001,+,100M100S,60,0;',
+      ],
+      ...junctionData([
+        { start: 1100, end: 5000, count: 2, kind: 'splitForward', depth: 2 },
+      ]),
+    }
+    display.setRpcData(0, one(data), { ...chrA, start: 0, end: 10_000 })
+    display.view.setNewView(12.5, 0)
+    const drawn = display.junctionSections.flatMap(sec => sec.junctions)
+    expect(
+      drawn.map(j => ({
+        refName: j.refName,
+        lit: display
+          .junctionSupportingReadSlots({ ...j, groupKey: '' })
+          .map(s => s.idx),
+      })),
+    ).toEqual([{ refName: 'ctgA', lit: [0, 1] }])
+    expect([...display.junctionLegendKeys.kinds]).toEqual(['splitForward'])
+  })
+})
+
 test('a region arrival invalidates renderState, not just the size gate', () => {
   const display = createDisplay()
   let runs = 0

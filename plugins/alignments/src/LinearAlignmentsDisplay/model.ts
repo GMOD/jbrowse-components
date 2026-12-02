@@ -66,6 +66,7 @@ import { installUpload, oneCell } from '@jbrowse/render-core/installUpload'
 import { ScoreScaleMixin } from '@jbrowse/wiggle-core'
 import { autorun, observable } from 'mobx'
 
+import { canonicalRegions } from '../features/junctions/bandFeed.ts'
 import { withBasesFields } from '../shared/basesFilter.ts'
 import { paintsEveryBase } from '../shared/colorFieldDefs.ts'
 import {
@@ -583,6 +584,43 @@ function stateModelFactory(
                 displayedRegionIndex,
               }))
             : []
+        },
+
+        /**
+         * #getter
+         * A refName as the view spells it, named as the assembly names it,
+         * so a displayed region spelled by an alias meets the junctions,
+         * whose partner `canonicalRefName` names. Identity until the
+         * assembly's aliases load.
+         */
+        get canonicalViewRefName() {
+          const assembly = self.loadedAssembly
+          return (refName: string) =>
+            assembly ? assembly.getCanonicalRefName2(refName) : refName
+        },
+
+        /**
+         * #getter
+         * `displayedRegionInfos` named as the junctions are
+         * (`canonicalViewRefName`).
+         */
+        get canonicalDisplayedRegionInfos() {
+          return canonicalRegions(
+            this.displayedRegionInfos,
+            this.canonicalViewRefName,
+          )
+        },
+
+        /**
+         * #getter
+         * `loadedRegionInfos` named as the junctions are
+         * (`canonicalViewRefName`).
+         */
+        get canonicalLoadedRegionInfos() {
+          return canonicalRegions(
+            this.loadedRegionInfos,
+            this.canonicalViewRefName,
+          )
         },
       }))
       .views(self => arcViews(self))

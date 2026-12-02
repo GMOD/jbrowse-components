@@ -149,6 +149,15 @@ export const AlignmentsTablesHost = types
     get displayedRegionInfos() {
       return self.frames
     },
+    get canonicalViewRefName() {
+      return (refName: string) => refName
+    },
+    get canonicalDisplayedRegionInfos() {
+      return self.frames
+    },
+    get canonicalLoadedRegionInfos() {
+      return this.loadedRegionInfos
+    },
     get host() {
       return { displayedRegions: self.frames }
     },

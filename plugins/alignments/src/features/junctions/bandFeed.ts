@@ -182,6 +182,17 @@ export function regionFinder(displayed: readonly RegionInfo[]) {
 
 const none = () => undefined
 
+/**
+ * Regions with each refName as the assembly names it (`canonical`), as a
+ * junction's ends are named: a view can spell a displayed region by an alias.
+ */
+export function canonicalRegions(
+  regions: readonly RegionInfo[],
+  canonical: (refName: string) => string,
+) {
+  return regions.map(r => ({ ...r, refName: canonical(r.refName) }))
+}
+
 export type JunctionColors = Pick<
   ColorPalette,
   'colorFwdStrand' | 'colorRevStrand' | 'colorPairLR' | 'readCategoryColors'

@@ -31,7 +31,8 @@ export interface JunctionViewsHost {
   showLegend: boolean
   keyWindows: readonly KeyWindow[]
   loadedRegions: ReadonlyMap<number, { refName: string }>
-  loadedRegionInfos: readonly RegionInfo[]
+  canonicalViewRefName: (refName: string) => string
+  canonicalLoadedRegionInfos: readonly RegionInfo[]
   loadedJunctionsByGroup: ReadonlyMap<
     string,
     ReadonlyMap<string, MergedJunction>
@@ -46,16 +47,21 @@ export interface JunctionViewsHost {
 export function junctionViews(self: JunctionViewsHost) {
   // The regions on screen as a value a pan frame compares equal:
   // `view.visibleRegions` rebuilds fresh objects every frame, and the
-  // merge only needs which regions are on screen and what each is called.
+  // merge only needs which regions are on screen and what each is called,
+  // as the assembly calls it.
   const junctionRegions = stableIdentityComputed(() => {
     const view = self.view
     return view.initialized
       ? view.visibleRegions.map(r => ({
-          refName: r.refName,
+          refName: self.canonicalViewRefName(r.refName),
           displayedRegionIndex: r.displayedRegionIndex,
         }))
       : []
   })
+  const regionRefName = (i: number) => {
+    const region = self.loadedRegions.get(i)
+    return region && self.canonicalViewRefName(region.refName)
+  }
   return {
     /**
      * #getter
@@ -82,7 +88,9 @@ export function junctionViews(self: JunctionViewsHost) {
       const regions = junctionRegions.get()
       const visible = new Set(regions.map(r => r.displayedRegionIndex))
       const onScreen = regionFinder(
-        self.loadedRegionInfos.filter(r => visible.has(r.displayedRegionIndex)),
+        self.canonicalLoadedRegionInfos.filter(r =>
+          visible.has(r.displayedRegionIndex),
+        ),
       )
       const footOnScreen = (j: MergedJunction) =>
         onScreen(j.refName, j.start) !== undefined ||
@@ -157,7 +165,10 @@ export function junctionViews(self: JunctionViewsHost) {
         self.showLegend
           ? this.junctionSections.flatMap(sec => sec.junctions)
           : [],
-        self.keyWindows,
+        self.keyWindows.map(w => ({
+          ...w,
+          refName: self.canonicalViewRefName(w.refName),
+        })),
       )
     },
 
@@ -174,7 +185,7 @@ export function junctionViews(self: JunctionViewsHost) {
         [...sec.laidOutPileupMap].map(([i, data]) => ({
           groupKey: sec.groupKey,
           displayedRegionIndex: i,
-          refName: self.loadedRegions.get(i)?.refName,
+          refName: regionRefName(i),
           data,
         }))
       return junction.kind === 'splitInterchrom' && groupKey !== undefined

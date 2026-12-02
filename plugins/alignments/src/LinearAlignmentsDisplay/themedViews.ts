@@ -63,6 +63,9 @@ export interface ThemedHost extends IStateTreeNode {
   colorsIn: (theme: JBrowsePalette) => ColorPalette
   arcsResult: ArcsByGroupResult
   displayedRegionInfos: Parameters<typeof buildArcBandFeeds>[0]['displayed']
+  canonicalDisplayedRegionInfos: Parameters<
+    typeof buildJunctionsBandFeeds
+  >[0]['displayed']
   drawsJunctions: boolean
   junctionSections: JunctionViews['junctionSections']
   effectiveJunctionsPlacement: JunctionsPlacement
@@ -118,7 +121,7 @@ export function themedViews(self: ThemedHost) {
       if (!self.drawsJunctions) {
         return NO_JUNCTION_FEEDS_BY_GROUP
       }
-      const displayed = self.displayedRegionInfos
+      const displayed = self.canonicalDisplayedRegionInfos
       return new Map(
         self.junctionSections.map(sec => [
           sec.groupKey,
