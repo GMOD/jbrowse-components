@@ -61,8 +61,8 @@ samtools faidx "$MY2693_FA" $MY2693_CTG | bgzip >MY2693_ctg5.fa.gz
 samtools faidx DL238_ctg11.fa.gz
 samtools faidx MY2693_ctg5.fa.gz
 
-zcat DL238_ctg11.fa.gz >dl238.tmp.fa
-zcat MY2693_ctg5.fa.gz >my2693.tmp.fa
+gzip -dc DL238_ctg11.fa.gz >dl238.tmp.fa
+gzip -dc MY2693_ctg5.fa.gz >my2693.tmp.fa
 minimap2 -c -x asm20 my2693.tmp.fa dl238.tmp.fa | awk '$11 >= 1000' >contigs.tmp.paf
 
 samtools faidx "$DL238_FA" "$DL238_CTG:$((BUBBLE_START + 1))-$BUBBLE_END" >bubble.tmp.fa

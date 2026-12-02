@@ -52,6 +52,7 @@ interface Locus {
   genes?: boolean
   annotations?: Annotation[]
   highlight?: Record<string, unknown>[]
+  rowsPerSample?: boolean
 }
 
 // Every figure sorts the callset's rows at the locus's record, as "Sort rows
@@ -65,6 +66,7 @@ function locusSpec({
   genes = true,
   annotations,
   highlight,
+  rowsPerSample,
 }: Locus): ScreenshotSpec {
   const refName = loc.split(':')[0]!
   const graphHeight = 260
@@ -84,6 +86,7 @@ function locusSpec({
               trackId: species.vcf,
               height: species.vcfHeight,
               sortRowsBy: { refName, pos: sortAt },
+              ...(rowsPerSample ? { rows: { field: 'sample' } } : {}),
             },
             ...(graphSpan
               ? [
@@ -169,7 +172,7 @@ const CYP28D1_RECORD = 'chr2L:5,211,800'
 const PEEL1_RECORD = 'chrI:2,348,000'
 const SUP35_RECORD = 'chrIII:11,120,000'
 const GLC1_RECORD = 'chrV:16,207,000'
-const HAIRPIN_LEFT_ARM = 'chrV:16,653,000'
+const PLG1_RECORD = 'chrIII:8,857,000'
 const HAIRPIN_RIGHT_ARM = 'chrV:16,662,000'
 
 export const riceFlyGraphSpecs: ScreenshotSpec[] = [
@@ -291,36 +294,44 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   }),
   // ALEN 19114 (ce11, the element: segment s3558), then eight paths of 1,078
   // to 3,586 bp, each a strain group's haplotype without it; CB4856's is the
-  // 2,610 bp allele 4.
+  // 2,610 bp allele 4. Rows per sample paint all eight one color: 23 strains
+  // carry the element as N2 does, 16 lack it.
   locusSpec({
     name: 'pangenome/worm_peel1',
     species: worm,
+    rowsPerSample: true,
     loc: 'chrI:2,336,001-2,360,000',
     sortAt: 2_348_000,
     graphSpan: 24_000,
     annotations: [
       geneCallout(worm, 'zeel-1', 'zeel-1'),
       geneCallout(worm, 'peel-1', 'peel-1'),
-      rowCallout(worm, PEEL1_RECORD, 'CB4856', 'Hawaiian: no element', 300),
+      rowCallout(worm, PEEL1_RECORD, 'CB4856', '16 strains without it', 300),
+      rowCallout(worm, PEEL1_RECORD, 'AB1', "23 with N2's element", 300),
       graphCallout(worm, 's3558', "N2's 19 kb element", 200, -60),
     ],
   }),
   // ALEN 8869 (ce11, the Cer1: segment s37378), 1 and 1: the plugging
-  // strains take the links s37377 to s37380 or s37376 to s37379 past it.
+  // strains take the links s37377 to s37380 or s37376 to s37379 past it:
+  // 29 strains, against 10 with N2's Cer1.
   locusSpec({
     name: 'pangenome/worm_plg1',
     species: worm,
+    rowsPerSample: true,
     loc: 'chrIII:8,850,501-8,862,500',
     sortAt: 8_857_000,
     graphSpan: 12_000,
     annotations: [
       geneCallout(worm, 'plg-1', 'plg-1'),
       graphCallout(worm, 's37378', 'Cer1, 8.9 kb, in N2', 200, -60),
+      rowCallout(worm, PLG1_RECORD, 'CB4856', '29 strains without it', 300),
+      rowCallout(worm, PLG1_RECORD, 'AB1', "10 with N2's Cer1", 300),
     ],
   }),
   // ALEN 36977 (ce11) and ten others; the four shortest, 6,480 to 27,047
   // bp, are DL238's, ECA396's, the one ECA36 and QX1211 share, and XZ1516's.
-  // The rarest alleles share the legend's last color. No graph pane:
+  // The rarest alleles share the legend's last color: DL238's, JU775's
+  // 48,616 and JU751's 85,320, which the caption names. No graph pane:
   // eleven alleles of 6 to 85 kb draw as a knot at any spread.
   locusSpec({
     name: 'pangenome/worm_sup35_pha1',
@@ -330,11 +341,22 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     annotations: [
       geneCallout(worm, 'sup-35', 'sup-35'),
       geneCallout(worm, 'pha-1', 'pha-1'),
-      rowCallout(worm, SUP35_RECORD, 'DL238', 'DL238: 6.5 kb', 300),
+      rowCallout(worm, SUP35_RECORD, 'DL238', 'DL238: 6.5 kb', 300, 120),
+      rowCallout(worm, SUP35_RECORD, 'ECA396', 'ECA396: 10.5 kb', 300, 65),
+      rowCallout(
+        worm,
+        SUP35_RECORD,
+        'ECA36',
+        'ECA36, QX1211: 15.8 kb',
+        300,
+        -45,
+      ),
+      rowCallout(worm, SUP35_RECORD, 'XZ1516', 'XZ1516: 27.0 kb', 300, 10),
     ],
   }),
   // ALEN 8980 (ce11), 1073 (the deletion of F11A5.18, irld-26, oac-15 and
-  // F11A5.16: CB4856's segment s101846), and five paths that keep the genes.
+  // F11A5.16: CB4856's segment s101846, 9 strains), and five paths that
+  // keep the genes (7 strains), so each allele keeps its own hue here.
   locusSpec({
     name: 'pangenome/worm_glc1',
     species: worm,
@@ -343,17 +365,26 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     graphSpan: 23_000,
     annotations: [
       geneCallout(worm, 'glc-1', 'glc-1', -220),
-      rowCallout(worm, GLC1_RECORD, 'CB4856', 'four genes deleted', 300),
+      rowCallout(
+        worm,
+        GLC1_RECORD,
+        'CB4856',
+        '9 strains: four genes deleted',
+        300,
+      ),
+      rowCallout(worm, GLC1_RECORD, 'QX1794', '7 keep them, diverged', 300),
       graphCallout(worm, 's101846', 'the deletion, 1.1 kb', 200, 60),
     ],
   }),
   // ALEN 25912 (ce11: a 7.7 kb arm, a 941 bp spacer, then the arm again
   // reversed, segments s75981 to s75999), then ten alleles of one arm each,
   // so no wild strain walks ce11's path. CB4856's arm (allele 5) runs as
-  // ce11's left copy does, the rest as its right copy.
+  // ce11's left copy does, the rest as its right copy, which the synteny
+  // figure below shows; rows per sample say only that all 39 differ.
   locusSpec({
     name: 'pangenome/worm_n2_hairpin',
     species: worm,
+    rowsPerSample: true,
     loc: 'chrV:16,636,001-16,670,000',
     sortAt: 16_650_000,
     graphSpan: 34_000,
@@ -376,17 +407,10 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     annotations: [
       rowCallout(
         worm,
-        HAIRPIN_LEFT_ARM,
-        'CB4856',
-        'one arm, facing as the left',
-        320,
-      ),
-      rowCallout(
-        worm,
         HAIRPIN_RIGHT_ARM,
-        'KR314',
-        'one arm, facing as the right',
-        -380,
+        'CB4856',
+        "all 39 strains: not ce11's path",
+        -420,
       ),
     ],
   }),

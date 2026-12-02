@@ -179,7 +179,10 @@ hermaphrodite and each wild strain is inbred. Its alleles are symbolic (`<X:1>`,
 `<X:2>`), and the `ALEN` field lists each allele's length, the reference's
 first. The display config:
 
-- `rows.field: "haplotype"` draws one row per strain, a color per allele
+- `rows.field: "haplotype"` draws one row per strain, a color per allele, the
+  rarest sharing the last. The track menu's **Rows → Per sample** paints every
+  allele other than N2's one blue instead, for a locus where the question is
+  only whether a strain shares N2's allele
 - `records.labels.name.show: false` hides each record's ID, which names the
   bubble's end segments
 - `records.labels.description` writes the allele lengths on each record in the
@@ -217,56 +220,63 @@ Seidel et al. (2008) found that crosses between N2 and the Hawaiian strain
 CB4856 kill embryos through a genetic incompatibility on chromosome I, and
 Seidel et al. (2011) traced it to a 19 kb insertion in N2 carrying two genes: a
 sperm-delivered toxin, _peel-1_, and its zygotic antidote, _zeel-1_. An embryo
-whose father carries the element and who inherits no _zeel-1_ dies. CB4856 has a
-19 kb deficiency there, which the other strains without the element share. Lee
-et al. (2021) found the element inside a block of hyper-divergent sequence,
-where wild haplotypes differ from N2's at many sites.
+whose father carries the element and who inherits no _zeel-1_ dies. CB4856 lacks
+the 19 kb, as do 15 other strains, each on a short path of its own. Lee et al.
+(2021) found the element inside a block of hyper-divergent sequence, where wild
+haplotypes differ from N2's at many sites.
 
 - Type `chrI:2,336,001-2,360,000` into the location box and turn on the gene
   track, the callset and the graph track.
 - Right-click the record over _zeel-1_ and _peel-1_ and pick **Sort rows by
   genotype here**, which groups the rows by allele.
+- In the callset's track menu, choose **Rows → Per sample**, so every strain
+  without the element is one blue, whichever path it takes instead.
 - In the graph track's menu, open **Graph settings...** and set **Bubble
   spread** to **Compress lengths**, so the kb and bp segments fit one pane.
 
-<Figure caption="peel-1 and zeel-1 with the callset sorted at its record over the element, above the graph track. The callout marks N2's element, the arc the strains without it skip." src="/img/pangenome/worm_peel1.png" />
+<Figure caption="peel-1 and zeel-1 with the callset sorted at its record over the element, one row per strain: grey rows share N2's element, blue rows lack it. On the graph track, the callout marks the element, the arc the strains without it skip." src="/img/pangenome/worm_peel1.png" />
 
 Each strain without the element takes a short path through the hyper-divergent
-block, and the paths differ among strain groups, so the callset gives them
-several alleles.
+block, and the paths differ among strain groups, so the callset gives them eight
+alleles. **Rows → Per haplotype** gives each of those its own color.
 
 ## Read the sup-35 and pha-1 alleles
 
 Ben-David et al. (2017) found a second toxin-antidote element on chromosome III:
 a mother carrying it loads the toxin SUP-35 into every egg, and an embryo that
 inherits no _pha-1_, the antidote, dies with a malformed pharynx. In N2 crossed
-with DL238 about a quarter of the F2 die this way. DL238, QX1211 and ECA36 keep
-the region's ancestral arrangement, without the inversion N2 has, and the
-element is pseudogenized in all three; DL238 also lacks _pha-1_.
+with DL238 about a quarter of the F2 die this way. They assembled DL238 and
+QX1211 and found there the arrangement other _Caenorhabditis_ species share,
+without the inversion N2 has. DL238 lacks _pha-1_, and ECA36 carries a mutated
+copy.
 
 - Type `chrIII:11,100,001-11,145,000` into the location box and turn off the
-  graph track, whose eleven alleles here draw as one knot.
+  graph track, whose alleles here draw as one knot.
+- Choose **Rows → Per haplotype**, since the alleles' lengths are the point
+  here.
 - Right-click the record over _sup-35_ and _pha-1_ and pick **Sort rows by
   genotype here**.
 
-<Figure caption="sup-35 and pha-1 with the callset sorted at its record over both genes, which groups the rows by allele. The lengths are written over the record." src="/img/pangenome/worm_sup35_pha1.png" />
+<Figure caption="sup-35 and pha-1 with the callset sorted at its record over both genes, which groups the rows by allele. The callouts give the four shortest alleles' lengths. The rarest alleles share the last color: DL238's 6.5 kb, JU775's 48.6 kb and JU751's 85.3 kb." src="/img/pangenome/worm_sup35_pha1.png" />
 
 The shortest alleles are DL238's, ECA396's, XZ1516's and the one ECA36 shares
-with QX1211, the strains that Ben-David et al. (2017) and Liu and Zheng (2026)
-found without a working _pha-1_.
+with QX1211. Liu and Zheng (2026) found _pha-1_ split in XZ1516.
 
 ## Find the strains without N2's retrotransposon in plg-1
 
 Palopoli et al. (2008) found that males of many wild strains leave a gelatinous
 plug over their mate's vulva and N2 males do not, because a Cer1 retrotransposon
-sits in an exon of the mucin gene _plg-1_ in N2. The insertion arose once and
-spread worldwide. ce11 has the Cer1, so the plugging strains have a deletion in
-the callset.
+sits in an exon of the mucin gene _plg-1_ in N2. They found it at the same site
+and orientation in every non-plugging strain they examined, and inferred one
+mutation that spread. ce11 has the Cer1, so the plugging strains have a deletion
+in the callset.
 
-- Type `chrIII:8,850,501-8,862,500` into the location box.
+- Type `chrIII:8,850,501-8,862,500` into the location box and turn the graph
+  track back on.
 - Right-click the record over _plg-1_ and pick **Sort rows by genotype here**.
+- Choose **Rows → Per sample**.
 
-<Figure caption="plg-1 with the callset sorted at the record over the Cer1. On the graph track, the callout marks the Cer1, the arc over the short path the plugging strains take." src="/img/pangenome/worm_plg1.png" />
+<Figure caption="plg-1 with the callset sorted at the record over the Cer1, one row per strain: grey rows share N2's Cer1, blue rows lack it. On the graph track, the callout marks the Cer1, the arc over the short path the plugging strains take." src="/img/pangenome/worm_plg1.png" />
 
 The record's two alternate alleles are both 1 bp, each stepping past the Cer1
 from a different flanking segment, so both mean the strain lacks the
@@ -284,8 +294,13 @@ _F11A5.16_. ECA36 has the genes, diverged.
 - Type `chrV:16,200,001-16,223,000` into the location box.
 - Right-click the record over the four genes and pick **Sort rows by genotype
   here**.
+- Choose **Rows → Per haplotype**, which tells the deletion from the strains
+  that keep the genes on another path.
 
-<Figure caption="glc-1 and the four genes upstream of it, with the callset sorted at the record over those genes. The callout on the graph track marks the path that skips them." src="/img/pangenome/worm_glc1.png" />
+<Figure caption="glc-1 and the four genes upstream of it, with the callset sorted at the record over those genes: blue rows have the deletion, the other colors keep the genes on paths of their own. The callout on the graph track marks the path that skips them." src="/img/pangenome/worm_glc1.png" />
+
+CB4856 and JU751, both resistant in Ghosh et al. (2012), carry the deletion, and
+ECA36's allele keeps the genes.
 
 ## Check the assemblies before building the graph
 
@@ -450,9 +465,8 @@ and `AN` tags `merge2vcf` writes without declaring them, which
 and its length:
 
 ```bash
-# from the reference's FASTA before the PanSN rename
-awk '/^>/ { if (n) print n "\t" len; n = substr($1, 2); len = 0; next }
-  { len += length($0) } END { print n "\t" len }' ce11.fa > ref.chrom.sizes
+# UCSC's ce11 names and lengths, which the RefSeq sequences match
+curl -fsSL -o ref.chrom.sizes https://jbrowse.org/ucsc/ce11/ce11.chrom.sizes
 ```
 
 <!-- from: scripts/build_celegans_pangenome.sh -->
@@ -505,7 +519,7 @@ A strain whose assembly has no contig across a bubble gets a no-call there.
 
 [`build_celegans_pangenome.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_celegans_pangenome.sh)
 runs every step on this page. It runs on Linux, since it needs GNU tools, and
-takes about three hours on 16 threads: an hour of `minigraph`, an hour and a
+takes about three hours with `THREADS=16`: an hour of `minigraph`, an hour and a
 half of calls, and the purge, which downloads 12 GB of PacBio reads. The script:
 
 - downloads ce11 and one assembly per wild isotype from NCBI with their sequence
