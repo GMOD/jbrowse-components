@@ -1884,7 +1884,7 @@ describe('a junction draws as the loaded regions merge it, whichever of them is 
     const display = createDisplay({ regions: [near, mid, far] })
     display.setShowJunctions(true)
     display.setJunctionFilter({ minReads: 0 })
-    const lane = (spans: [number, number][]) => ({
+    const lane = (spans: [number, number, number][]) => ({
       groups: [
         {
           key: '',
@@ -1892,19 +1892,19 @@ describe('a junction draws as the loaded regions merge it, whichever of them is 
           data: {
             ...makeEmptyPileupData(),
             ...junctionData(
-              spans.map(([start, end]) => ({ start, end, count: 4 })),
+              spans.map(([start, end, count]) => ({ start, end, count })),
             ),
           },
         },
       ],
     })
-    display.setRpcData(0, lane([[900, 2100]]), near)
-    display.setRpcData(1, lane([]), mid)
+    display.setRpcData(0, lane([[900, 2100, 4]]), near)
+    display.setRpcData(1, lane([[900, 2100, 2]]), mid)
     display.setRpcData(
       2,
       lane([
-        [900, 2100],
-        [2200, 2800],
+        [900, 2100, 4],
+        [2200, 2800, 4],
       ]),
       far,
     )
@@ -1917,13 +1917,13 @@ describe('a junction draws as the loaded regions merge it, whichever of them is 
         return {
           visible: display.view.visibleRegions.map(r => r.displayedRegionIndex),
           drawn: display.junctionSections.flatMap(sec =>
-            sec.junctions.map(j => j.key),
+            sec.junctions.map(j => `${j.key} ${j.count}`),
           ),
         }
       }),
     ).toEqual([
-      { visible: [0], drawn: ['ctgA:900:2100'] },
-      { visible: [1], drawn: ['ctgA:900:2100'] },
+      { visible: [0], drawn: ['ctgA:900:2100 4'] },
+      { visible: [1], drawn: ['ctgA:900:2100 4'] },
     ])
   })
 })

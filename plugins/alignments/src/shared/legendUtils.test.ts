@@ -1444,7 +1444,7 @@ describe('junctionLegendItems', () => {
   test('keys the junction strands drawn, in strand order', () => {
     expect(
       junctionLegendItems(
-        junctionLegend(new Set([0, 1]), makeTestPalette()),
+        junctionLegend(new Set([0, 1]), makeTestPalette(), new Set()),
       ).map(i => i.label),
     ).toEqual(['Forward transcript strand', 'Transcript strand unknown'])
   })
@@ -1456,7 +1456,9 @@ describe('junctionLegendItems', () => {
       colorPairLR: [0.5, 0.5, 0.5],
     })
     expect(
-      junctionLegendItems(junctionLegend(new Set([1, -1, 0]), palette)),
+      junctionLegendItems(
+        junctionLegend(new Set([1, -1, 0]), palette, new Set()),
+      ),
     ).toEqual([
       { color: '#ff0000', label: 'Forward transcript strand' },
       { color: '#0000ff', label: 'Reverse transcript strand' },
@@ -1573,7 +1575,11 @@ describe('the junctions section', () => {
       legendItems: () => [],
       arcLegendTitle: 'Arc colors',
       arcLegendItems: () => [],
-      junctionLegend: junctionLegend(new Set([-1]), makeTestPalette()),
+      junctionLegend: junctionLegend(
+        new Set([-1]),
+        makeTestPalette(),
+        new Set(),
+      ),
     })
     expect(strandsOnly.find(s => s.id === 'junctions')).toMatchObject({
       id: 'junctions',
@@ -1721,7 +1727,7 @@ describe('the alignment marks section', () => {
         legendItems: () => [{ color: 'red', label: '5mC' }],
         arcLegendTitle: 'Arc colors',
         arcLegendItems: () => [],
-        junctionLegend: junctionLegend(new Set(), palette),
+        junctionLegend: junctionLegend(new Set(), palette, new Set()),
         cigarMarks,
       }).filter(s => s.kind === 'categorical' && s.entries.length > 0)
     expect(

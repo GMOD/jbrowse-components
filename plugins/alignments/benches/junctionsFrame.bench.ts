@@ -18,7 +18,7 @@
 // ARMS. Each is a whole frame's worth for ONE lane, written out longhand — a
 // shared driver goes polymorphic and puts the control off 1.00.
 //
-//   whole    what shipped: `mergeJunctions` then `projectJunctionArcs`
+//   whole    the frame before the split: `mergeJunctions` then `projectJunctionArcs`
 //   project  what a frame owes: `projectJunctionArcs` off a merge held elsewhere
 //   control  a second, separately-declared driver over the same two calls
 //
@@ -346,7 +346,7 @@ const projectOpts = {
 
 const mergeOpts = { minReads: 2 }
 
-// ARM 1: whole — what shipped. Merges the visible regions, then projects.
+// ARM 1: whole — the frame before the split. Merges the visible regions, then projects.
 function frameWhole(
   rpcDataMap: ReadonlyMap<number, WorkerPileupData>,
   visibleRegions: { refName: string; displayedRegionIndex: number }[],

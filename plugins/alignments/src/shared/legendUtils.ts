@@ -491,7 +491,7 @@ const JUNCTION_ROW_COLOR_CLASSES = [
 export function junctionLegend(
   strands: ReadonlySet<number>,
   palette: JunctionColors,
-  kinds: ReadonlySet<JunctionKind> = new Set(),
+  kinds: ReadonlySet<JunctionKind>,
 ): JunctionLegend {
   return {
     strands: JUNCTION_STRAND_LABELS.filter(([strand]) =>
