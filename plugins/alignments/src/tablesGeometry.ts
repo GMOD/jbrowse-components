@@ -95,8 +95,12 @@ function markColumns<N extends string>(
  * #api
  * Each connector of a `connectors` table as the pileup places its cubic at
  * `pxPerBp`, through the connector mark's own placement, for a host drawing
- * the table at its figure's scale. Both ends lie in one region, `reversed`
- * where it is flipped; `featureHeight` and `featureSpacing` are `readPitch`'s.
+ * the table at its figure's scale. `start` and `end` are positions on one
+ * axis, `reversed` where it runs right to left: a host laying several regions
+ * side by side places each `start` in the connector's own region and each
+ * `end` in its `endRegion` first, and reads the handles back on that axis, so
+ * an elbow between two regions turns where its placed end lies.
+ * `featureHeight` and `featureSpacing` are `readPitch`'s.
  * Returns each curve's two control points, `handle` and `endHandle` in bp
  * with `handleRow` and `endHandleRow` in rows as `row` counts them, a
  * straight connector's at its ends and both of an elbow's at its corner

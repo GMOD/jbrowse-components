@@ -1,4 +1,10 @@
 import { bezierConnectorPath } from '@jbrowse/core/util'
+import { connectorPlacement } from '@jbrowse/render-core/marks/connectorPlacement'
+import {
+  CONNECTOR_RUN_FIRST,
+  CONNECTOR_RUN_LAST,
+  CONNECTOR_STRAIGHT,
+} from '@jbrowse/render-core/shaders/connectorMarkConsts'
 
 import { connectorArrowPx } from './features/linkedReads/connectorFeed.ts'
 import { alignmentConnectorCurves } from './tables.ts'
@@ -202,6 +208,97 @@ test('a dip flattens as the figure zooms out, to a quarter of its ends’ spread
   const depth = (c: ReturnType<typeof one>) => (c.handleRow - 2) * pitch
   expect(depth(zoomedOut)).toBeLessThan(depth(zoomedIn))
   expect(depth(zoomedOut) * 0.75).toBeLessThanOrEqual(600 * 0.01 * 0.25 + 1e-6)
+})
+
+// Two regions as a view lays them, a gap between: the second starts 320 px
+// in, where the first's 1000-1400 bp took 200 px.
+const seam = [
+  { anchorPx: 0, anchorBp: 1000, signedPxPerBp: 0.5 },
+  { anchorPx: 320, anchorBp: 90_000, signedPxPerBp: 0.5 },
+]
+const onSeamAxis = (region: 0 | 1, bp: number) =>
+  seam[region]!.anchorPx / 0.5 + bp - seam[region]!.anchorBp
+
+test.each([
+  { kind: 'curve', bits: 0 },
+  { kind: 'straight', bits: CONNECTOR_STRAIGHT },
+  { kind: 'elbowAlongRow', bits: CONNECTOR_RUN_FIRST },
+  { kind: 'elbowAlongEndRow', bits: CONNECTOR_RUN_LAST },
+] as const)(
+  'a $kind between two regions is the mark’s own, once each end is placed on one axis in its region',
+  ({ kind, bits }) => {
+    const start = 1400
+    const end = 90_300
+    const row = 1
+    const endRow = 4
+    const dip = 20
+    const placed = connectorPlacement(
+      {
+        x: Uint32Array.of(start),
+        x2: Uint32Array.of(end),
+        x2Region: Uint32Array.of(1),
+        row: Uint32Array.of(row),
+        row2: Uint32Array.of(endRow),
+        bend: Float32Array.of(dip),
+        width: Float32Array.of(1),
+        color: Uint32Array.of(0),
+        bits: Uint8Array.of(bits),
+        count: 1,
+      },
+      {
+        regions: seam,
+        rowOffsetPx: 0,
+        rowPitchPx: pitch,
+        arrowPx: connectorArrowPx(featureHeight),
+      },
+      0,
+      0,
+    )!
+    const curves = alignmentConnectorCurves({
+      pxPerBp: 0.5,
+      featureHeight,
+      featureSpacing,
+      connectors: {
+        start: [onSeamAxis(0, start)],
+        end: [onSeamAxis(1, end)],
+        row: [row],
+        endRow: [endRow],
+        kind: [kind],
+        dip: [dip],
+        strand: [1],
+        endStrand: [1],
+        leading: [false],
+        arrow: [false],
+      },
+    })
+    expect(curves.handle[0]! * 0.5).toBeCloseTo(placed.x1, 6)
+    expect(curves.handleRow[0]! * pitch).toBeCloseTo(placed.y1, 6)
+    expect(curves.endHandle[0]! * 0.5).toBeCloseTo(placed.x2, 6)
+    expect(curves.endHandleRow[0]! * pitch).toBeCloseTo(placed.y2, 6)
+    expect(placed.x3).toBe(onSeamAxis(1, end) * 0.5)
+  },
+)
+
+test('an elbow along its first row turns over its end in the second region', () => {
+  const curves = alignmentConnectorCurves({
+    pxPerBp: 0.5,
+    featureHeight,
+    featureSpacing,
+    connectors: {
+      start: [onSeamAxis(0, 1400)],
+      end: [onSeamAxis(1, 90_300)],
+      row: [1],
+      endRow: [4],
+      kind: ['elbowAlongRow'],
+      dip: [0],
+      strand: [1],
+      endStrand: [1],
+      leading: [false],
+      arrow: [false],
+    },
+  })
+  expect(curves.handle[0]).toBe(onSeamAxis(1, 90_300))
+  expect(curves.handleRow[0]).toBe(1)
 })
 
 test('pxPerBp must be a finite positive number', () => {
