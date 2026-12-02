@@ -139,8 +139,9 @@ scale, and the band they draw in. `bandStack` is where each band sits: the
 bands a section stacks above its pileup, top to bottom, with the px each
 reserves, so a read-connection or junctions strip listed before `coverage`
 sits above it, its arcs rising from its floor, and one after it sits below.
-`junctions` come in the order the band paints them, the best supported
-last, and a junction's `startFoot` and `endFoot` say which way its
+`junctions` come in the order the band paints them on a side, the best
+supported last, those within one reference before the joins between two,
+and a junction's `startFoot` and `endFoot` say which way its
 breakend feet run from its two ends, each `glyph.footPx` long.
 `warnings` names what the config asked
 for that the tables dropped. For a host that draws them itself, such as R
