@@ -164,6 +164,9 @@ describe('readData with a config', () => {
     expect(() => readData({ config: path.join(tmpDir, 'nope.json') })).toThrow(
       /^--config ".*nope\.json": no such file/,
     )
+    expect(() => readData({ config: tmpDir })).toThrow(
+      `--config "${tmpDir}" is a directory`,
+    )
   })
 
   test('--assembly finds an assembly by one of its aliases', () => {

@@ -17,20 +17,22 @@ export function readStdin() {
 }
 
 // inline JSON can be too long to be a path, which stat throws on
-function isFile(value: string) {
+function statOf(value: string) {
   try {
-    return fs.statSync(value, { throwIfNoEntry: false })?.isFile() === true
+    return fs.statSync(value, { throwIfNoEntry: false })
   } catch {
-    return false
+    return undefined
   }
 }
+
+const isFile = (value: string) => statOf(value)?.isFile() === true
 
 const looksLikeJson = (value: string) => /^\s*[[{]/.test(value)
 
 /**
  * The JSON text a flag's value names: stdin for `-`, a file's contents, or
  * the value itself when it opens with a brace or a bracket. Anything else is a
- * path that is not there. `file` is the path the text came from, against
+ * path that is not there, or a directory. `file` is the path the text came from, against
  * which the paths inside it resolve.
  */
 export function jsonInput(flag: string, value: string) {
@@ -44,8 +46,11 @@ export function jsonInput(flag: string, value: string) {
 }
 
 function missingFile(flag: string, value: string): never {
+  const problem = statOf(value)?.isDirectory()
+    ? ' is a directory'
+    : ': no such file'
   throw new Error(
-    `${flag} "${value}": no such file. Pass a path to a .json, the JSON itself, or "-" to read it from stdin`,
+    `${flag} "${value}"${problem}. Pass a path to a .json, the JSON itself, or "-" to read it from stdin`,
   )
 }
 

@@ -27,13 +27,15 @@ test('a value opening with a brace or bracket is the JSON itself, however long',
   expect(jsonInput('--spec', long).text).toBe(long)
 })
 
-test('anything else is a path that is not there, a directory included', () => {
+test('anything else is a path that is not there, and a directory says so', () => {
   expect(() => jsonInput('--session', 'sesion.json')).toThrow(
     '--session "sesion.json": no such file. Pass a path to a .json, the JSON itself, or "-" to read it from stdin',
   )
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'json-input-'))
   try {
-    expect(() => jsonInput('--config', dir)).toThrow(/no such file/)
+    expect(() => jsonInput('--config', dir)).toThrow(
+      `--config "${dir}" is a directory. Pass a path to a .json, the JSON itself, or "-" to read it from stdin`,
+    )
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }

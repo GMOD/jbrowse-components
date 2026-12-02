@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import os from 'node:os'
 
 import {
   batchCapture,
@@ -54,6 +55,9 @@ test('a path that is not there says so, rather than reading as bad JSON', () => 
   )
   expect(() => readBatch('captures.jsno')).toThrow(
     /^batch manifest "captures\.jsno": no such file/,
+  )
+  expect(() => readJson('session', os.tmpdir())).toThrow(
+    `--session "${os.tmpdir()}" is a directory`,
   )
 })
 
