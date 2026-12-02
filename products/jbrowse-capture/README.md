@@ -230,10 +230,10 @@ Here every stage reports its outcome, and an unsettled one throws by default,
 naming the gate:
 
 ```text
-gave up waiting after 60000ms: the app never held itself ready; display(s)
-never painted: LinearAlignmentsDisplay (volvox_cram-LinearAlignmentsDisplay) is
-loading. Raise the timeout, or pass allowUnsettled (--allowUnsettled) to capture
-the frame as it stands.
+gave up waiting after 60000ms: the app never held itself ready (last blocked by
+an app still loading); display(s) never painted: pileup-display
+(volvox_cram-LinearAlignmentsDisplay) is loading. Raise the timeout, or pass
+allowUnsettled (--allowUnsettled) to capture the frame as it stands.
 ```
 
 `allowUnsettled` (`--allowUnsettled`) takes the frame as it stands instead, and

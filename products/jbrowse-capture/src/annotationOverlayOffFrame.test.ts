@@ -198,6 +198,25 @@ describe('a text pill', () => {
   })
 })
 
+// a clamp that inverts the box gives it a negative size, which a browser
+// draws as nothing and measures at the clamped edge, inside the frame
+test.each([
+  ['left of', { left: -900, top: 100 }, 'left'],
+  ['above', { left: 400, top: -900 }, 'top'],
+] as const)(
+  'reports a box wholly %s the frame where it lies',
+  (_name, at, edge) => {
+    const { offFrame } = draw([
+      {
+        type: 'box',
+        anchor: { graphNode: 'n', rect: { ...at, width: 200, height: 50 } },
+      },
+    ])
+    expect(offFrame).toHaveLength(1)
+    expect(JSON.parse(offFrame.join('')).drawn[edge]).toBeLessThan(0)
+  },
+)
+
 test('says nothing about a box clamped to the frame edge', () => {
   const { offFrame } = draw([
     {

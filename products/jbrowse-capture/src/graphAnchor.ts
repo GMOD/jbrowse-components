@@ -97,7 +97,7 @@ export function locateGraphPaneInPage(
     const display = track?.displays?.find(paneOf)
     pane = display ? paneOf(display) : undefined
     const id = track?.configuration?.trackId ?? ''
-    scope = `${container} [data-testid="trackRenderingContainer-${CSS.escape(view.id)}-${CSS.escape(id)}"] [data-testid="linear-graph-display"]`
+    scope = `[data-testid="trackRenderingContainer-${CSS.escape(view.id)}-${CSS.escape(id)}"] [data-testid="linear-graph-display"]`
   }
   const canvas = document.querySelector(
     `${scope} [data-testid="graph-genome-canvas"]`,

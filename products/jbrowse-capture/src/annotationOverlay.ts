@@ -282,9 +282,9 @@ export function parseAnnotationLocus(
   wrap = false,
 ): AnnotationRegion {
   const { refName, start, end } = parseAnchorLocus(locus, wrap)
-  if (start === undefined || end === undefined) {
+  if (start === undefined || end === undefined || start < 0 || end < start) {
     throw new Error(
-      `annotation anchor loc "${locus}" is not <refName>:<start>[-<end>]`,
+      `annotation anchor loc "${locus}" is not <refName>:<start>[-<end>], 1-based with start before end`,
     )
   }
   return { refName, start, end }
@@ -597,15 +597,24 @@ export function drawAnnotationOverlay(
     // edges, a red line hovering in the page margin with nothing to read it
     // against. Clamped to the stroke's own half-width so the whole line lands.
     const inset = (a.strokeWidth ?? 5) / 2
-    const boxLeft = Math.max(inset, r.left - pad + dx)
-    const boxTop = Math.max(inset, r.top - pad + dy)
-    const boxRight = Math.min(
-      window.innerWidth - inset,
+    // A box wholly past an edge keeps its place, so it is reported off frame.
+    const clamp = (
+      start: number,
+      end: number,
+      limit: number,
+    ): [number, number] =>
+      end > inset && start < limit - inset
+        ? [Math.max(inset, start), Math.min(limit - inset, end)]
+        : [start, end]
+    const [boxLeft, boxRight] = clamp(
+      r.left - pad + dx,
       r.left + r.width + pad + dx,
+      window.innerWidth,
     )
-    const boxBottom = Math.min(
-      window.innerHeight - inset,
+    const [boxTop, boxBottom] = clamp(
+      r.top - pad + dy,
       r.top + r.height + pad + dy,
+      window.innerHeight,
     )
     return {
       ...a,

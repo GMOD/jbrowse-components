@@ -38,6 +38,34 @@ test.each<[string, Annotation, string]>([
     { type: 'squiggle' } as unknown as Annotation,
     'type "squiggle" is not one of arrow, box',
   ],
+  [
+    'an arrow whose head has no y',
+    {
+      type: 'arrow',
+      from: { x: 1, y: 1 },
+      to: { x: 9 },
+    } as unknown as Annotation,
+    'a head and a tail',
+  ],
+  [
+    'an arrow whose tail has no y',
+    {
+      type: 'arrow',
+      from: { x: 1 },
+      to: { x: 9, y: 9 },
+    } as unknown as Annotation,
+    'a head and a tail',
+  ],
+  [
+    'a locus at base 0',
+    { type: 'box', anchor: { loc: 'ctgA:0' } },
+    '1-based with start before end',
+  ],
+  [
+    'a locus that runs backwards',
+    { type: 'box', anchor: { loc: 'ctgA:200-100' } },
+    '1-based with start before end',
+  ],
   ['a text with no words', { type: 'text', anchor }, 'a text needs'],
   ['a legend with no entries', { type: 'legend', anchor }, 'a legend needs'],
   ['a trapezoid with one end', { type: 'trapezoid', anchor }, 'both anchor'],

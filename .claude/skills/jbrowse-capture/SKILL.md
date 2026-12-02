@@ -120,20 +120,23 @@ await page.waitForFunction(
 A 404ing config URL, a trackId the config does not define, and a wrong assembly
 name all fail there and nowhere else.
 
-Then the negative signals, in this order — each is only meaningful once the
-previous has passed:
+Then the app's own verdict, `[data-app-phase="ready"]`, **held for a second**
+with none of these on the page. It has to hold: a display drops to ready in the
+gap between one fetch finishing and the debounced next one starting.
 
-| Wait until absent                 | Means                                                                                                          |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `[data-view-phase="loading"]`     | no view still resolving its assembly (until then it has mounted no displays and every row below is silent)     |
-| `[data-view-component-pending]`   | no view still waiting on its lazy React component                                                              |
-| `[data-testid="loading-overlay"]` | no track still fetching                                                                                        |
-| `[data-display-phase="loading"]`  | no display still in its own fetch (`canceled` is finished; the capture census fails on it rather than waiting) |
-| `[data-display-drawn="false"]`    | every display has painted — flips on FIRST paint, so it proves nothing until the fetch rows above have cleared |
+| Must be absent during the hold    | Means                                             |
+| --------------------------------- | ------------------------------------------------- |
+| `[data-app-phase="loading"]`      | a view resolving its assembly, a display fetching |
+| `[data-display-phase="loading"]`  | a display in its own fetch                        |
+| `[data-busy="true"]`              | a view body, panel or dialog still loading        |
+| `[data-display-animating="true"]` | a display between a morph's two pictures          |
 
-These attributes are absent on older deployments, which publish only the loading
-overlay; there the display rows are unfalsifiable rather than satisfied, and a
-bounded settle is all you have.
+After the hold, `[data-display-drawn="false"]` and
+`[data-display-phase="error"]`, `"renderError"` or `"canceled"` name a display
+that is not showing its data, which is a failed capture, not a wait.
+
+A JBrowse older than v5 publishes no `[data-app-phase]`, and nothing positive
+exists to wait on there.
 
 ## Use the library instead
 

@@ -17,9 +17,8 @@ import { join } from 'node:path'
 // reads as "still loading" rather than as a broken build.
 //
 // So this pins the strings, not the logic. The differences BELOW the contract
-// are deliberate and are not checked here: capture's pending census is the DOM
-// and cannot see `tooLarge`; jb's is the session model and can. Neither is a
-// bug in the other.
+// are deliberate and are not checked here: capture's pending census is the
+// DOM, jb's is the session model. Neither is a bug in the other.
 //
 // What this CANNOT see, being a grep over source text, is a predicate quietly
 // losing a term — and that is the drift that actually shipped. AppReadyMarker
@@ -88,6 +87,54 @@ describe('the readiness contract', () => {
     expect(read('products/jbrowse-capture/src/sessionGate.ts')).toContain(
       "'[data-app-error]'",
     )
+  })
+
+  // Each is an absence capture waits out or a message it fails on; renamed on
+  // one side, the hold passes over a busy page or an error goes unreported
+  it('the settle blockers and on-screen messages are published under the names capture reads', () => {
+    const waits = read('products/jbrowse-capture/src/waits.ts')
+    const gate = read('products/jbrowse-capture/src/sessionGate.ts')
+    for (const [published, attr, reader, selector] of [
+      [
+        'packages/core/src/ui/LoadingEllipses.tsx',
+        'data-busy=',
+        waits,
+        '[data-busy="true"]',
+      ],
+      [
+        'packages/display-kit/src/DisplayChromeBase.tsx',
+        'data-display-animating=',
+        waits,
+        '[data-display-animating="true"]',
+      ],
+      [
+        'packages/display-kit/src/DisplayChromeBase.tsx',
+        'data-display-phase=',
+        waits,
+        '[data-display-phase="loading"]',
+      ],
+      [
+        'packages/display-kit/src/DisplayChromeBase.tsx',
+        'data-display-drawn=',
+        gate,
+        '[data-display-drawn="false"]',
+      ],
+      [
+        'packages/core/src/ui/SnackbarContents.tsx',
+        'data-testid={`snackbar-${level}`}',
+        gate,
+        '[data-testid="snackbar-error"]',
+      ],
+      [
+        'packages/core/src/ui/RedErrorMessageBox.tsx',
+        'data-testid="error-message-box"',
+        gate,
+        '[data-testid="error-message-box"]',
+      ],
+    ] as const) {
+      expect(read(published)).toContain(attr)
+      expect(reader).toContain(selector)
+    }
   })
 
   // capture's fullPage measures the session by these two, the way jb's

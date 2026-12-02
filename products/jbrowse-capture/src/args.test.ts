@@ -268,6 +268,26 @@ test("batch's manifest comes right after the word", () => {
   ).toThrow('--genome takes one value, so "captures.json" applies to nothing')
 })
 
+test('a view word still prints help', () => {
+  expect(parseArgs(['synteny', '--help']).help).toBe(true)
+  expect(parseArgs(['--genome', 'hg38', '--help=false']).genome).toBe('hg38')
+  expect(
+    parseArgs(['dotplot', '--genome', 'hg38', '--genome', 'mm39', '-h']).help,
+  ).toBe(true)
+})
+
+test('a flag given an empty value needs one', () => {
+  expect(() => parseArgs(['--genome', 'hg38', '--track='])).toThrow(
+    '--track needs a value',
+  )
+})
+
+test("batch's manifest and a flag cannot both read stdin", () => {
+  expect(() => parseArgs(['batch', '-', '--spec', '-'])).toThrow(
+    'the manifest and --spec cannot both read stdin (-)',
+  )
+})
+
 test('--json shapes a capture or a batch, and has nothing to shape in url', () => {
   expect(parseArgs(['--json', '-o', 'a.png']).json).toBe(true)
   expect(parseArgs(['batch', '[]', '--json']).json).toBe(true)

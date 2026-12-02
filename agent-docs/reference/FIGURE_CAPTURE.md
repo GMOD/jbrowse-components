@@ -90,9 +90,9 @@ Each of these produces a plausible figure rather than an error:
 `node website/scripts/generate-screenshots.ts --check --filter <spec> --exact
 --localport <free port>` renders twice and touches no committed file. Always
 pass `--localport`: another run holding the default port shows up as a blank
-page and a ready-gate timeout long before `EADDRINUSE`. A clean run does **not**
-prove the callout is in the picture, since an anchor that resolves off-frame is
-silent.
+page and a ready-gate timeout long before `EADDRINUSE`. A callout drawn wholly
+outside the frame fails the run; one partly clipped at an edge does not, except a text label, which fails if any
+of it is cut.
 
 - **Before a bulk publish, grep `agent-docs/handoffs/` for each figure name**
   and drop any another session declined; a diff gate says a figure changed, not

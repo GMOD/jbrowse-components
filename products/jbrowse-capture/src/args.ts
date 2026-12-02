@@ -153,7 +153,7 @@ function checkFlag(command: ParsedArgs['command'], [key, values]: Entry) {
         ? `${rawName(key)} applies only to \`jb2capture batch\``
         : `${rawName(key)} does not apply to \`jb2capture ${command}\``,
     )
-  } else if (!BOOLEAN_FLAGS.has(flag) && !values.length) {
+  } else if (!BOOLEAN_FLAGS.has(flag) && !values[0]) {
     throw new Error(
       `${rawName(key)} needs a value; write one that starts with a dash as ${rawName(key)}=<value>`,
     )
@@ -260,11 +260,20 @@ export function parseArgs(argv: string[]): ParsedArgs {
     const flag = checkFlag(command, entry)
     return [flag, entry[1]] satisfies Entry
   })
-  const comparative = hostedComparativeOf(named, viewType)
+  const informational = named.some(
+    ([key, [value]]) =>
+      (key === 'help' || key === 'version') && value !== 'false',
+  )
+  const comparative = informational
+    ? undefined
+    : hostedComparativeOf(named, viewType)
   const { trackList: _, ...values } = standardizeArgv(
     named.filter(([key]) => key !== 'track'),
     [],
-    { repeatable: comparative ? ['genome'] : [], withModifiers: ['view'] },
+    {
+      repeatable: comparative || informational ? ['genome'] : [],
+      withModifiers: ['view'],
+    },
   )
   const string = (flag: (typeof STRINGS)[number]) => {
     const value = values[flag]
@@ -282,13 +291,14 @@ export function parseArgs(argv: string[]): ParsedArgs {
     }
     return value === true || value === 'true'
   }
-  const fromStdin = (['spec', 'session', 'annotations'] as const).filter(
-    flag => string(flag) === '-',
-  )
+  const fromStdin = [
+    ...(command === 'batch' && positionals[0] === '-' ? ['the manifest'] : []),
+    ...(['spec', 'session', 'annotations'] as const)
+      .filter(flag => string(flag) === '-')
+      .map(flag => `--${flag}`),
+  ]
   if (fromStdin.length > 1) {
-    throw new Error(
-      `${fromStdin.map(f => `--${f}`).join(' and ')} cannot both read stdin (-)`,
-    )
+    throw new Error(`${fromStdin.join(' and ')} cannot both read stdin (-)`)
   }
   return {
     command,

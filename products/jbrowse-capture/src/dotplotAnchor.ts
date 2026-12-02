@@ -71,13 +71,11 @@ export async function dotplotAnchorRect(
       // The canvas IS the plot area — it is styled to viewWidth/viewHeight, i.e.
       // the frame less the two axis borders — so its own rect is the box the
       // layout offsets below are measured in, and the borders need no arithmetic
-      // here. The testid carries a `_done` suffix once the view settles, hence
-      // the prefix match. Scoped to the view container when there is one, so a
-      // page with two dotplots anchors against the one the spec named.
-      const canvas =
-        document.querySelector(
-          `[data-testid="view-container-${CSS.escape(view.id)}"] [data-testid^="dotplot_webgl_canvas"]`,
-        ) ?? document.querySelector('[data-testid^="dotplot_webgl_canvas"]')
+      // here. Scoped to the view container, so a page with two dotplots anchors
+      // against the one the spec named.
+      const canvas = document.querySelector(
+        `[data-testid="view-container-${CSS.escape(view.id)}"] [data-testid="dotplot_webgl_canvas"]`,
+      )
       if (!canvas) {
         return undefined
       }

@@ -121,4 +121,9 @@ test('view settings keep a synteny view the command line opened', () => {
   expect(() => {
     assertCoherentOptions(capture)
   }).not.toThrow()
+  expect(() => {
+    assertCoherentOptions(
+      batchCapture({ comparative }, { out: 'a.png', loc: 'chr1:1-1000' }),
+    )
+  }).toThrow('--loc applies to a linear view')
 })

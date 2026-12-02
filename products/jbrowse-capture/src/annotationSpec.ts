@@ -72,9 +72,12 @@ function missing(a: Annotation) {
   const placed = !!a.anchor || (isNumber(a.x) && isNumber(a.y))
   switch (a.type) {
     case 'arrow': {
-      const head = !!a.anchor || isNumber(a.to?.x)
-      const tail = !!a.fromAnchor || isNumber(a.from?.x)
-      return head && tail ? undefined : 'an arrow needs a head and a tail'
+      const head = !!a.anchor || (isNumber(a.to?.x) && isNumber(a.to?.y))
+      const tail =
+        !!a.fromAnchor || (isNumber(a.from?.x) && isNumber(a.from?.y))
+      return head && tail
+        ? undefined
+        : 'an arrow needs a head and a tail, each an anchor or an x and y'
     }
     case 'box':
       return !!a.anchor || (placed && isNumber(a.width) && isNumber(a.height))
