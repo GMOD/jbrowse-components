@@ -28,11 +28,11 @@ users to really intuitively understand our visuals".
   2026-12-02 amendment); the junctions band keeps them. Ten published figures
   were reshot without them (`figures.lock`); the pick page is
   https://claude.ai/artifact/8FAG4HcqhxGoZe4XHg6HJz.
-- **ggjbrowse main `a6f8c5d`** has the engine from `001ae7dde9`: junction feet
-  in paint order, no per-read feet. Its R and JBrowse halves of `long_reads_sv`
-  and `inversion` and the cancer SV chain figure come from that engine; the
-  other alignments halves are from `7ebde3121a`, which draws the same marks.
-  The downstream canary is green on `001ae7dde9`.
+- **ggjbrowse main `ed263cc`** has the engine from `ff818c2eec`: junction feet
+  in paint order, no per-read feet, and joins between contigs drawn as the
+  band draws them. Its R and JBrowse halves of `long_reads_sv` and `inversion`
+  come from `001ae7dde9`, the other alignments halves from `7ebde3121a`, both
+  drawing the same marks. The downstream canary is green on `79485e7d41`.
 - **The 53 reshot figures are published** (`figures.lock` on main; 48 moved,
   five compose parts were unchanged).
 
@@ -116,10 +116,8 @@ the reshot `cancer_sv/k562_fusion_inspector_reads` hold it.
   region draws nothing yet; a counted tick there waits on a false-tick rate
   over ordinary windows, and mate pairs on
   `ideas/waiting-on-a-call/one-mark-per-interchromosomal-cluster.md`.
-  ggjbrowse draws such a join flat until it sizes the dome from `endRefName`
-  and the feet's regions. Figures with the band on over two references
-  (cancer_sv chain and K562 figures, `paper/sv_translocation`) are not
-  reshot. Before and after: https://claude.ai/artifact/M8Qz8XPukDZVYrtWAKACco
+  Figures with the band on over two references (cancer_sv chain and K562
+  figures, `paper/sv_translocation`) are not reshot. Before and after: https://claude.ai/artifact/M8Qz8XPukDZVYrtWAKACco
 - **Per-read arcs taller than their band are cut at its bottom edge**, and their
   legs read as a picket fence, beside ticks of the same height (delpairs flanks,
   K562; `round10-perread-feet/shots/`). The blind reviewer rated it worse for
