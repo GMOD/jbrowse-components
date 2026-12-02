@@ -38,6 +38,7 @@ import {
   sortRowsHereMenuItem,
   treeSidebarShowMenuItems,
 } from '@jbrowse/tree-sidebar'
+import { openRowArrangementDrawer } from '@jbrowse/tree-sidebar/rowArrangementWidget'
 import {
   SCORE_RANGE_LABEL,
   YFieldConfigMixin,
@@ -50,6 +51,7 @@ import { renderingOf } from '../renderingTypes.ts'
 import { installWiggleRenderingBackend } from '../shared/installWiggleRenderingBackend.ts'
 import { clampResolution } from '../shared/resolution.ts'
 import {
+  UNCOLORED_ROW,
   wiggleColorProblems,
   wiggleColorSettingOf,
 } from '../shared/wiggleColor.ts'
@@ -72,6 +74,7 @@ import {
 import { WIGGLE_Y_PATHS } from '../shared/wiggleYPaths.ts'
 import { WIGGLE_PLOTS } from '../util.ts'
 import { exportedWiggleFeatures } from './exportedFeatures.ts'
+import { plotColorOf } from './plotColorLine.ts'
 import { sortSourcesByScoreAt } from './sortSourcesByScoreAt.ts'
 import { sourceWarnings } from './sourcesLogic.ts'
 
@@ -88,15 +91,13 @@ import type { Feature, Region } from '@jbrowse/core/util'
 import type { IndexedRegion } from '@jbrowse/display-kit/planRegionFetch'
 import type { ExportSvgDisplayOptions } from '@jbrowse/display-kit/types'
 import type { Instance } from '@jbrowse/mobx-state-tree'
+import type { PlotColorControl } from '@jbrowse/tree-sidebar'
 import type {
   Extent,
   WiggleDataResult,
   WiggleRenderingBackend,
 } from '@jbrowse/wiggle-core'
 
-const RowArrangementDialog = lazy(
-  () => import('./components/RowArrangementDialog.tsx'),
-)
 const WiggleClusterDialog = lazy(
   () => import('./components/WiggleClusterDialog.tsx'),
 )
@@ -582,6 +583,59 @@ export default function stateModelFactory(
       },
     }))
     .views(self => ({
+      /**
+       * #getter
+       * The plot color line the row arrangement drawer shows above the rows,
+       * writing each pick at once. Where subtrack colors paint it says so,
+       * and a pick there paints the plot its own color again.
+       */
+      get rowArrangementPlotColor(): PlotColorControl {
+        const { line, edit, parkable } = plotColorOf(self)
+        return {
+          above: line.above,
+          below: line.below,
+          cut: line.cut,
+          mode: line.mode === 'hide' ? 'edit' : line.mode,
+          reason:
+            line.mode === 'hide'
+              ? 'row colors paint the plot; a pick here replaces them'
+              : line.reason,
+          onSubmit: next => {
+            const color = edit(next)
+            self.parkColor('color', parkable, color)
+            self.applyPlot({ encoding: { color } })
+          },
+        }
+      },
+      /**
+       * #getter
+       * The color a subtrack no row color reaches draws in: the grey beside
+       * dealt ones in a shared panel, else the plot's own.
+       */
+      get uncoloredRowColor(): string {
+        return self.rowPaletteDeals && self.resolvedRowColors.size > 0
+          ? UNCOLORED_ROW
+          : self.wiggleColor.posColor
+      },
+      /**
+       * #getter
+       * Where a written plot color keeps the row colors off bars, points and
+       * lines: `paintRowColors` parks it and writes none, so each subtrack
+       * paints its row color, as the drawer's Color by does.
+       */
+      get rowColorOverride() {
+        const { parkable } = plotColorOf(self)
+        return !self.isDensityMode && !self.rowColorPaintsMarks
+          ? {
+              paintRowColors: () => {
+                self.parkColor('color', parkable, {})
+                self.applyPlot({ encoding: { color: {} } })
+              },
+            }
+          : undefined
+      },
+    }))
+    .views(self => ({
       trackMenuItems() {
         const showItems: MenuItem[] = [
           // the tree, row labels and row separators only render in multi-row
@@ -614,10 +668,7 @@ export default function stateModelFactory(
             arrangement: {
               ready: true,
               onOpen: () => {
-                getDialogHost(self).queueDialog(handleClose => [
-                  RowArrangementDialog,
-                  { model: self, handleClose },
-                ])
+                openRowArrangementDrawer(self)
               },
             },
             // a row order exists only once the sources are on rows of their

@@ -1,4 +1,4 @@
-import { DEFAULT_COL_WIDTH } from '@jbrowse/core/ui/VirtualTable'
+import { DEFAULT_COL_WIDTH } from './tableStyles.ts'
 
 const NAME_SHARE = 2 / 3
 

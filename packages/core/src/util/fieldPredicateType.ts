@@ -6,7 +6,8 @@
  * Vega-Lite's field predicate (ADR-238): the `field` of each record and the
  * tests its value must pass, every one given. A value is missing as a color
  * key reads it (`isMissing`: absent, empty, or a VCF's `DP=.`), and
- * `valid: false` selects exactly those. A comparison reads the value as a
+ * `valid: false` selects exactly those. `noneOf` admits every value it does
+ * not list, a missing value included. A comparison reads the value as a
  * number (`numericValue`), so a missing value and text that is no number
  * both fail it.
  *
@@ -26,6 +27,7 @@ export interface FieldPredicate {
   gt?: number
   gte?: number
   oneOf?: readonly (string | number | boolean)[]
+  noneOf?: readonly (string | number | boolean)[]
   valid?: boolean
 }
 
@@ -55,6 +57,7 @@ export function testsSomething(p: FieldPredicate) {
     p.gt !== undefined ||
     p.gte !== undefined ||
     p.oneOf !== undefined ||
+    p.noneOf !== undefined ||
     p.valid !== undefined
   )
 }

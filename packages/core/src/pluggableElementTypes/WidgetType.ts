@@ -9,6 +9,11 @@ type WidgetComponentType = LazyExoticComponent<React.FC<any>> | React.FC<any>
 
 type HeadingComponentType = ComponentType<{ model: IAnyStateTreeNode }>
 
+/** The drawer's ? text, or the text for the widget it is open on */
+type HelpText =
+  | React.ReactNode
+  | ((model: IAnyStateTreeNode) => React.ReactNode)
+
 export default class WidgetType extends PluggableElementBase {
   heading?: string
 
@@ -20,13 +25,16 @@ export default class WidgetType extends PluggableElementBase {
 
   stateModel: IAnyModelType
 
-  helpText?: React.ReactNode
+  helpText?: HelpText
 
   /**
    * Closing the widget removes it from the session rather than hiding it, so
    * what it holds stops riding along in every saved and shared session (#3538)
    */
   discardOnClose: boolean
+
+  /** The drawer header offers help, its ⋮ menu and close, no pop-out or minimize */
+  minimalHeader: boolean
 
   constructor(stuff: {
     name: string
@@ -35,8 +43,9 @@ export default class WidgetType extends PluggableElementBase {
     configSchema: AnyConfigurationSchemaType
     stateModel: IAnyModelType
     ReactComponent: WidgetComponentType
-    helpText?: React.ReactNode
+    helpText?: HelpText
     discardOnClose?: boolean
+    minimalHeader?: boolean
   }) {
     super(stuff)
     this.heading = stuff.heading
@@ -46,5 +55,6 @@ export default class WidgetType extends PluggableElementBase {
     this.ReactComponent = stuff.ReactComponent
     this.helpText = stuff.helpText
     this.discardOnClose = stuff.discardOnClose ?? false
+    this.minimalHeader = stuff.minimalHeader ?? false
   }
 }

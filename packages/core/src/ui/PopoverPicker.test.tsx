@@ -19,3 +19,31 @@ test('the swatch is a button named by its label, which opens the picker', () => 
   fireEvent.click(swatch)
   expect(screen.getByRole('presentation')).toBeTruthy()
 })
+
+function renderPicker(unset: boolean) {
+  const onUnset = jest.fn()
+  render(
+    <ThemeProvider theme={createJBrowseTheme()}>
+      <PopoverPicker
+        label="Color of g1"
+        color="red"
+        unset={unset}
+        onChange={() => {}}
+        onUnset={onUnset}
+      />
+    </ThemeProvider>,
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Color of g1' }))
+  return onUnset
+}
+
+test('Automatic unsets a set color and closes the picker', () => {
+  const onUnset = renderPicker(false)
+  fireEvent.click(screen.getByRole('button', { name: 'Automatic' }))
+  expect(onUnset).toHaveBeenCalledTimes(1)
+})
+
+test('an automatic color offers no Automatic', () => {
+  renderPicker(true)
+  expect(screen.queryByRole('button', { name: 'Automatic' })).toBeNull()
+})

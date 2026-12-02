@@ -199,7 +199,7 @@ const TreeSidebar = observer(function TreeSidebar({
     model.setHoveredTreeNode(undefined)
   }
 
-  function applyFilter(names?: string[]) {
+  function applyFilter(names: string[]) {
     focusRows(model, names)
     closeMenu()
   }
@@ -216,10 +216,12 @@ const TreeSidebar = observer(function TreeSidebar({
         menuAnchor ? { top: menuAnchor.y, left: menuAnchor.x } : undefined
       }
     >
-      {model.rowFocus?.length ? (
+      {model.rowNarrowingClears ? (
         <MenuItem
           onClick={() => {
-            applyFilter(undefined)
+            model.showAllRows()
+            model.setScrollTop(0)
+            closeMenu()
           }}
         >
           Show all rows

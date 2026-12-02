@@ -1,4 +1,5 @@
 import { resolveSubMenu, staysOpenOnClick } from '@jbrowse/core/ui'
+import { openRowArrangementDrawer } from '@jbrowse/tree-sidebar/rowArrangementWidget'
 
 import {
   createLoadedDisplay,
@@ -8,6 +9,10 @@ import {
 
 import type { WiggleMark } from '../util.ts'
 import type { MenuItem } from '@jbrowse/core/ui'
+
+jest.mock('@jbrowse/tree-sidebar/rowArrangementWidget', () => ({
+  openRowArrangementDrawer: jest.fn(),
+}))
 
 // Driven off a real display instance rather than a structural stand-in: the menu
 // is built inline in the model's `trackMenuItems`, and its gates read getters
@@ -167,15 +172,15 @@ describe('the wiggle display Clustering submenu', () => {
 })
 
 describe('the wiggle display track menu', () => {
-  it('opens the color editor on the display itself', () => {
+  it('opens the row arrangement drawer on the display itself', () => {
     const { display, session } = makeDisplay()
     const item = itemIn(display.trackMenuItems(), 'Edit colors/arrangement...')
     if ('onClick' in item) {
       item.onClick()
     }
 
-    expect(session.queuedDialogs).toHaveLength(1)
-    expect(session.queuedDialogs[0]![1]).toMatchObject({ model: display })
+    expect(session.queuedDialogs).toHaveLength(0)
+    expect(openRowArrangementDrawer).toHaveBeenCalledWith(display)
   })
 
   // The one color row, whatever the track: with subtracks the dialog is the

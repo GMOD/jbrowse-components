@@ -234,6 +234,14 @@ export function variantDrawnRowViews(self: VariantDrawnRowHost) {
     },
     /**
      * #getter
+     * `rows.hidden` while genotype rows draw, as `rowFocus` reads
+     * `rows.kept`. Overrides `TreeSidebarMixin.rowHidden`.
+     */
+    get rowHidden(): readonly string[] {
+      return self.drawsGenotypeRows ? getConf(self, ['rows', 'hidden']) : []
+    },
+    /**
+     * #getter
      * `rows.filter` while genotype rows draw, as `rowFocus` reads
      * `rows.kept`. Overrides `TreeSidebarMixin.rowFilter`.
      */
@@ -357,6 +365,7 @@ export function variantRowHookViews(self: VariantRowHookHost) {
  */
 export interface VariantFetchHost extends VariantDrawnRowHost, IStateTreeNode {
   rowFocus: readonly string[] | undefined
+  rowHidden: readonly string[]
   rowFilter: readonly FieldPredicate[]
 }
 
@@ -369,7 +378,7 @@ export function variantFetchViews(self: VariantFetchHost) {
     /**
      * #getter
      * The adapter's samples narrowed by `rows.filter` over their samplesTsv
-     * attributes and then `rows.kept`, none while no row draws: the row set
+     * attributes, `rows.kept` and `rows.hidden`, none while no row draws: the row set
      * the fetch asks for, so it must not read `samplePloidy`. The attributes
      * arrive with the sample list, so the filter never runs ahead of them.
      * `undefined` until the samples land; that transition wakes the fetch
@@ -382,6 +391,7 @@ export function variantFetchViews(self: VariantFetchHost) {
         (self.drawsGenotypeRows
           ? narrowRows(sources, {
               kept: self.rowFocus ?? [],
+              hidden: self.rowHidden,
               filter: self.rowFilter,
               rowAlias: entryAliasOf(sources),
             })

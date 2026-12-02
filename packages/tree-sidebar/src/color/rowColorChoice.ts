@@ -170,6 +170,13 @@ export function withPair(
   )
 }
 
+/** `setting` with `value`'s pair gone, so it takes its dealt color again. */
+export function withoutPair(setting: RowColorSetting, value: string) {
+  const pairs = new Map(pairedColorsOf(setting.scale))
+  pairs.delete(value)
+  return withPairs(setting, pairs)
+}
+
 /**
  * What the dialog and a menu show `setting`, `rows.color`, as: its field,
  * `name` for Each row, or '' for None where it colors no row: `name` with a

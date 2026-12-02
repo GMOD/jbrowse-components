@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { MenuItem, Popover, Select, TextField } from '@mui/material'
+import { Button, MenuItem, Popover, Select, TextField } from '@mui/material'
 import { observer } from 'mobx-react'
 
 import { colord } from '../util/colord.ts'
@@ -26,6 +26,9 @@ const useStyles = makeStyles()({
     flexWrap: 'wrap',
   },
   swatch: swatchStyle,
+  unset: {
+    padding: '0 10px 10px',
+  },
 })
 
 const palettes = Object.keys(paletteColors)
@@ -40,6 +43,7 @@ export const ColorPopover = observer(function ColorPopover({
   anchorEl,
   onChange,
   onClose,
+  onUnset,
   color,
   presetAlpha,
 }: {
@@ -47,8 +51,11 @@ export const ColorPopover = observer(function ColorPopover({
   anchorEl: HTMLElement | null
   onChange: (val: string) => void
   onClose: () => void
+  /** Offers "Automatic", which gives the color back to whatever sets it unset */
+  onUnset?: () => void
   presetAlpha?: number
 }) {
+  const { classes } = useStyles()
   return (
     <Popover open={!!anchorEl} anchorEl={anchorEl} onClose={onClose}>
       <ColorPicker
@@ -56,6 +63,21 @@ export const ColorPopover = observer(function ColorPopover({
         onChange={onChange}
         presetAlpha={presetAlpha}
       />
+      {onUnset ? (
+        <div className={classes.unset}>
+          <Button
+            size="small"
+            variant="outlined"
+            color="inherit"
+            onClick={() => {
+              onUnset()
+              onClose()
+            }}
+          >
+            Automatic
+          </Button>
+        </div>
+      ) : null}
     </Popover>
   )
 })
@@ -119,11 +141,12 @@ const ColorPicker = observer(function ColorPicker({
               className={classes.swatch}
               style={{ background: presetColor }}
               onClick={() => {
-                handleChange(
+                const picked =
                   presetAlpha === undefined
                     ? presetColor
-                    : colord(presetColor).alpha(presetAlpha).toRgbString(),
-                )
+                    : colord(presetColor).alpha(presetAlpha).toRgbString()
+                setText(picked)
+                onChange(picked)
               }}
             />
           ))}

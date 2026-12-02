@@ -1,0 +1,163 @@
+import { ConfigurationSchema } from '@jbrowse/core/configuration'
+import { rowsConfigSchema } from '@jbrowse/display-kit/rowsConfigSchema'
+import { types } from '@jbrowse/mobx-state-tree'
+
+import { TreeSidebarMixin } from '../TreeSidebarMixin.ts'
+import { ROW_ARRANGEMENT_WIDGET_ID } from './constants.ts'
+import { openRowArrangementDrawer } from './openRowArrangementDrawer.ts'
+import { widgetModelOver } from './stateModel.ts'
+
+const configSchema = ConfigurationSchema('DrawerTestDisplay', {
+  rows: rowsConfigSchema,
+})
+
+const Display = types
+  .compose(
+    'DrawerTestDisplay',
+    TreeSidebarMixin(),
+    types.model({
+      id: types.identifier,
+      type: types.literal('DrawerTestDisplay'),
+      configuration: configSchema,
+    }),
+  )
+  .views(() => ({
+    get discoveredRows() {
+      return [
+        { name: 'a', group: 'x' },
+        { name: 'b', group: 'y' },
+        { name: 'c', group: 'x' },
+      ]
+    },
+  }))
+  .actions(() => ({
+    setScrollTop() {},
+    clearHoveredFeature() {},
+  }))
+
+const Widget = widgetModelOver(Display)
+
+// The root stands in for the session a reset reads its base through, which
+// keeps none here
+function setup() {
+  const root = types
+    .model({ display: Display, widget: Widget })
+    .volatile(() => ({ rpcManager: {}, configuration: {} }))
+    .create({
+      display: { id: 'd', type: 'DrawerTestDisplay', configuration: {} },
+      widget: { id: 'w', type: 'RowArrangementWidget', display: 'd' },
+    })
+  return { display: root.display, widget: root.widget }
+}
+
+function press(key: string) {
+  document.dispatchEvent(
+    new KeyboardEvent('keydown', { key, ctrlKey: true, bubbles: true }),
+  )
+}
+
+test('a pending hide lands before an undo the keyboard makes', () => {
+  const { display, widget } = setup()
+  let hiddenAtUndo: readonly string[] | undefined
+  const undo = (event: KeyboardEvent) => {
+    if (event.key === 'z') {
+      hiddenAtUndo = display.rowHidden
+    }
+  }
+  document.addEventListener('keydown', undo)
+  widget.toggleHidden('b')
+  expect(display.rowHidden).toEqual([])
+  press('z')
+  document.removeEventListener('keydown', undo)
+  expect(hiddenAtUndo).toEqual(['b'])
+})
+
+test('a Show all made elsewhere drops the pending hides', () => {
+  jest.useFakeTimers()
+  const { display, widget } = setup()
+  widget.toggleHidden('b')
+  expect(widget.hidden).toEqual(['b'])
+  display.showAllRows()
+  expect(widget.hidden).toEqual([])
+  jest.runAllTimers()
+  expect(display.rowHidden).toEqual([])
+  jest.useRealTimers()
+})
+
+test('the drawer ⋮ offers Reset to defaults only while a row is custom, and it clears every pin', () => {
+  const { display, widget } = setup()
+  const labels = () => widget.drawerMenuItems().map(item => item.label)
+  expect(labels()).toEqual([])
+  display.setRowColorPins(new Map([['a', '#ff0000']]))
+  expect(labels()).toEqual(['Reset to defaults'])
+  widget.toggleHidden('b')
+  widget.drawerMenuItems()[0]!.onClick()
+  expect(display.rowColorPins.size).toBe(0)
+  expect(widget.hidden).toEqual([])
+  expect(labels()).toEqual([])
+})
+
+test("the drawer ⋮'s Reset to defaults returns Color by to the config's choice", () => {
+  const { display, widget } = setup()
+  display.setRowColorChoice('group')
+  expect(widget.drawerMenuItems().map(item => item.label)).toEqual([
+    'Reset to defaults',
+  ])
+  widget.drawerMenuItems()[0]!.onClick()
+  expect(display.rowColorChoice).toBe('')
+  expect(widget.drawerMenuItems()).toEqual([])
+})
+
+// Two tracks and the session's one drawer slot, re-targeted as `openWidget`
+// does it: the map reconciles the same widget node onto the new display
+function setupTwo() {
+  const session = types
+    .model({
+      first: Display,
+      second: Display,
+      widgets: types.map(Widget),
+    })
+    .volatile(() => ({ rpcManager: {}, configuration: {} }))
+    .actions(self => ({
+      openWidget(
+        type: 'RowArrangementWidget',
+        id: string,
+        initialState: { display: string },
+      ) {
+        self.widgets.set(id, { ...initialState, id, type })
+        return self.widgets.get(id)!
+      },
+      showWidget() {},
+    }))
+    .create({
+      first: { id: 'first', type: 'DrawerTestDisplay', configuration: {} },
+      second: { id: 'second', type: 'DrawerTestDisplay', configuration: {} },
+    })
+  openRowArrangementDrawer(session.first)
+  const widget = session.widgets.get(ROW_ARRANGEMENT_WIDGET_ID)!
+  return { session, widget }
+}
+
+test('a pending hide lands on its own track when the drawer opens on another', () => {
+  jest.useFakeTimers()
+  const { session, widget } = setupTwo()
+  widget.toggleHidden('b')
+  openRowArrangementDrawer(session.second)
+  jest.runAllTimers()
+  expect(session.first.rowHidden).toEqual(['b'])
+  expect(session.second.rowHidden).toEqual([])
+  jest.useRealTimers()
+})
+
+test('a pending hide never lands on a track it was not made on', () => {
+  jest.useFakeTimers()
+  const { session, widget } = setupTwo()
+  widget.toggleHidden('b')
+  session.openWidget('RowArrangementWidget', ROW_ARRANGEMENT_WIDGET_ID, {
+    display: 'second',
+  })
+  expect(widget.hidden).toEqual([])
+  jest.runAllTimers()
+  expect(session.second.rowHidden).toEqual([])
+  jest.useRealTimers()
+})

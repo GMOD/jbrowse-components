@@ -122,13 +122,13 @@ describe('when the row color key shows', () => {
 })
 
 describe('the entries', () => {
-  it('list the pairs first, then the values in the order dealt', () => {
+  it('list the values in the order dealt, a pair in its place', () => {
     const display = makeDisplay({
       rows: {
         color: { field: 'group', scale: { domain: ['y'], range: ['#00f'] } },
       },
     })
-    expect(entriesOf(display).map(e => e.value)).toEqual(['y', 'x'])
+    expect(entriesOf(display).map(e => e.value)).toEqual(['x', 'y'])
   })
 
   it('list "(no value)" last where a pair colors the rows with none', () => {
@@ -315,8 +315,8 @@ describe('rows.annotations', () => {
         title: 'Sex',
         focusesRows: undefined,
         entries: [
-          ['m', '#00f'],
           ['f', a(1, 0)],
+          ['m', '#00f'],
         ],
       },
     ])
@@ -417,7 +417,7 @@ describe('rows.annotations', () => {
     expect(Object.fromEntries(display.rowAnnotationDeals[0]!.dealt)).toEqual({
       m: '#00f',
       f: '#0f0',
-      x: a(0, 0),
+      x: a(0, 1),
     })
   })
 

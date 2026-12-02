@@ -102,6 +102,7 @@ export type {
   RowHeightPreset,
 } from './rowHeight/rowHeightMenu.ts'
 export type {
+  PlotColorControl,
   RowArrangementDialogProps,
   RowArrangementModel,
 } from './rowArrangementDialog/RowArrangementDialog.tsx'

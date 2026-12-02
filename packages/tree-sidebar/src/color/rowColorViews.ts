@@ -96,6 +96,17 @@ export function rowColorViews(self: RowColorHost) {
       return rowColorChoiceOf(self.rowColorChannel, self.rowPaletteDeals)
     },
     /**
+     * #getter
+     * Whether the choice differs from the one the config declares, which
+     * the drawer's "Reset to defaults" returns to.
+     */
+    get rowColorChoiceIsCustom(): boolean {
+      return (
+        this.rowColorChoice !==
+        rowColorChoiceOf(this.baseRowColorChannel, self.rowPaletteDeals)
+      )
+    },
+    /**
      * #method
      * The `rows.color` object `choice` starts from (`startingRowColor`):
      * the current object's where it shows that choice, else the config's.

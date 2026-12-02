@@ -21,6 +21,7 @@ const TESTS = new Set([
   'gt',
   'gte',
   'oneOf',
+  'noneOf',
   'valid',
   'range',
 ])
@@ -178,6 +179,15 @@ export const fieldPredicateConfigSchema = ConfigurationSchema(
       type: 'maybeFrozen',
       model: types.maybe(types.array(Scalar)),
       description: 'the value must be one of these',
+    },
+    /**
+     * #slot
+     */
+    noneOf: {
+      type: 'maybeFrozen',
+      model: types.maybe(types.array(Scalar)),
+      description:
+        'the value must be none of these; a record with no value passes',
     },
     /**
      * #slot

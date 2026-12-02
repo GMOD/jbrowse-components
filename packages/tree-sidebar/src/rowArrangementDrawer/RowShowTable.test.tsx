@@ -1,0 +1,189 @@
+import { ConfigurationSchema } from '@jbrowse/core/configuration'
+import { createJBrowseTheme } from '@jbrowse/core/ui/theme'
+import { rowsConfigSchema } from '@jbrowse/display-kit/rowsConfigSchema'
+import { types } from '@jbrowse/mobx-state-tree'
+import { ThemeProvider } from '@mui/material'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
+
+import { TreeSidebarMixin } from '../TreeSidebarMixin.ts'
+import RowShowTable from './RowShowTable.tsx'
+import { widgetModelOver } from './stateModel.ts'
+
+const configSchema = ConfigurationSchema('ShowTableTestDisplay', {
+  rows: rowsConfigSchema,
+})
+
+const ROWS = [
+  { name: 'a', group: 'g1' },
+  { name: 'b', group: 'g2' },
+  { name: 'c', group: 'g1' },
+  { name: 'd' },
+]
+
+const Display = types
+  .compose(
+    'ShowTableTestDisplay',
+    TreeSidebarMixin(),
+    types.model({
+      id: types.identifier,
+      type: types.literal('ShowTableTestDisplay'),
+      configuration: configSchema,
+    }),
+  )
+  .views(() => ({
+    get discoveredRows() {
+      return ROWS
+    },
+  }))
+  .actions(() => ({
+    setScrollTop() {},
+    clearHoveredFeature() {},
+  }))
+
+const Widget = widgetModelOver(Display)
+
+// The room the table's box measures at: the shared mock's is unbounded
+const mockTableRoom = { height: 100000 }
+jest.mock('@jbrowse/core/util/useMeasure', () => ({
+  __esModule: true,
+  default: () => [{ current: null }, mockTableRoom],
+}))
+
+beforeAll(() => {
+  jest.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(400)
+})
+
+function setup(rows: Record<string, unknown> = {}) {
+  const root = types
+    .model({ display: Display, widget: Widget })
+    .volatile(() => ({ rpcManager: {}, configuration: {} }))
+    .create({
+      display: {
+        id: 'd',
+        type: 'ShowTableTestDisplay',
+        configuration: { rows },
+      },
+      widget: { id: 'w', type: 'RowArrangementWidget', display: 'd' },
+    })
+  render(
+    <ThemeProvider theme={createJBrowseTheme()}>
+      <RowShowTable model={root.widget} display={root.display} />
+    </ThemeProvider>,
+  )
+  return { display: root.display, widget: root.widget }
+}
+
+function listed() {
+  return within(screen.getByTestId('row-arrangement-drawer-rows'))
+    .getAllByRole('checkbox', { name: /^Show [a-z]$/, hidden: true })
+    .map(box => box.getAttribute('aria-label'))
+}
+
+describe('the filter box', () => {
+  it('narrows the listed rows by name or attribute text where they overflow, writing nothing', () => {
+    mockTableRoom.height = 60
+    const { display } = setup()
+    fireEvent.change(screen.getByRole('textbox', { name: 'Filter rows' }), {
+      target: { value: 'G1' },
+    })
+    expect(listed()).toEqual(['Show a', 'Show c'])
+    fireEvent.change(screen.getByRole('textbox', { name: 'Filter rows' }), {
+      target: { value: 'g1 c' },
+    })
+    expect(listed()).toEqual(['Show c'])
+    expect(display.rowFilter).toEqual([])
+    expect(display.rowHidden).toEqual([])
+    expect(display.shownRows.map(row => row.name)).toEqual(['a', 'b', 'c', 'd'])
+  })
+
+  it('is not shown where every row fits', () => {
+    mockTableRoom.height = 400
+    setup()
+    expect(screen.queryByRole('textbox', { name: 'Filter rows' })).toBeNull()
+  })
+})
+
+test("unticking a value in a header's ▾ menu writes rows.filter as noneOf, and (no value) as valid", () => {
+  const { display } = setup()
+  expect(screen.queryByTestId('filtered-Group')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Group menu' }))
+  expect(screen.getByText('Sort by group')).toBeTruthy()
+  fireEvent.click(screen.getByRole('menuitemcheckbox', { name: 'g2' }))
+  expect(display.rowFilter).toEqual([{ field: 'group', noneOf: ['g2'] }])
+  fireEvent.click(screen.getByRole('menuitemcheckbox', { name: '(no value)' }))
+  expect(display.rowFilter).toEqual([
+    { field: 'group', noneOf: ['g2'], valid: true },
+  ])
+  expect(listed()).toEqual(['Show a', 'Show c'])
+  expect(screen.getByTestId('filtered-Group')).toBeTruthy()
+  fireEvent.click(screen.getByRole('menuitemcheckbox', { name: 'g2' }))
+  expect(display.rowFilter).toEqual([{ field: 'group', valid: true }])
+})
+
+test('Sort by in the ▾ menu orders the rows once', () => {
+  const { display } = setup()
+  fireEvent.click(screen.getByRole('button', { name: 'Group menu' }))
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Sort by group' }))
+  expect(display.arrangedRows.map(r => r.name)).toEqual(['a', 'c', 'b', 'd'])
+})
+
+test("a hand-picked row's swatch says so in a styled tooltip, never a native title", () => {
+  setup({ colors: { b: '#ff0000' } })
+  const picked = screen.getByRole('button', { name: 'Color of b' })
+  const plain = screen.getByRole('button', { name: 'Color of a' })
+  expect(picked.dataset.tooltip).toBe('b: hand-picked color')
+  expect(picked.getAttribute('title')).toBeNull()
+  expect(plain.dataset.tooltip).toBeUndefined()
+  expect(plain.getAttribute('title')).toBeNull()
+})
+
+function valueItem(name: string) {
+  return screen.getByRole('menuitemcheckbox', { name })
+}
+
+test('the ▾ menu fixes ticked the value holding every shown row, so no untick empties the track', () => {
+  const { display } = setup()
+  fireEvent.click(screen.getByRole('button', { name: 'Group menu' }))
+  fireEvent.click(valueItem('g2'))
+  expect(valueItem('g1').getAttribute('aria-disabled')).toBeNull()
+  fireEvent.click(valueItem('(no value)'))
+  expect(valueItem('g1').getAttribute('aria-disabled')).toBe('true')
+  fireEvent.click(valueItem('g1'))
+  expect(display.rowFilter).toEqual([
+    { field: 'group', noneOf: ['g2'], valid: true },
+  ])
+})
+
+test('with no color drawn the table has no swatch column, and a pin set from the row ⋮ brings it back', async () => {
+  const { display } = setup()
+  expect(screen.queryByRole('button', { name: 'Color of a' })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'a menu' }))
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Set color...' }))
+  fireEvent.change(screen.getByRole('textbox'), {
+    target: { value: '#ff0000' },
+  })
+  expect(
+    screen.getByRole('button', { name: 'Color of a', hidden: true }),
+  ).toBeTruthy()
+  await waitFor(() => {
+    expect(display.rowColorPins.get('a')).toBe('rgb(255, 0, 0)')
+  })
+  fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Escape' })
+  fireEvent.click(screen.getByRole('button', { name: 'b menu' }))
+  expect(screen.queryByRole('menuitem', { name: 'Set color...' })).toBeNull()
+})
+
+test('the ▾ menu counts the pending checkbox hides as hidden', () => {
+  const { widget } = setup()
+  widget.toggleHidden('b')
+  widget.toggleHidden('d')
+  fireEvent.click(screen.getByRole('button', { name: 'Group menu' }))
+  expect(valueItem('g1').getAttribute('aria-disabled')).toBe('true')
+  expect(valueItem('g2').getAttribute('aria-disabled')).toBeNull()
+})

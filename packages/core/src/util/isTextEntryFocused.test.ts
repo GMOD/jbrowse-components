@@ -27,6 +27,13 @@ test('a text input keeps its own undo', () => {
   expect(isTextEntryFocused()).toBe(true)
 })
 
+test('a checkbox or radio leaves ctrl+z to session undo', () => {
+  focus('<input type="checkbox" />')
+  expect(isTextEntryFocused()).toBe(false)
+  focus('<input type="radio" />')
+  expect(isTextEntryFocused()).toBe(false)
+})
+
 // the regression this exists for: MUI's `multiline` TextField renders a
 // <textarea>, which the old INPUT-only check missed — so ctrl+z while editing a
 // config slot, a jexl callback, or a pasted config rolled back the session

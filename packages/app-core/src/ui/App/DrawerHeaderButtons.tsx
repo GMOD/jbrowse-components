@@ -17,23 +17,32 @@ const DrawerHeaderButtons = observer(function DrawerHeaderButtons({
   session: SessionWithFocusedViewAndDrawerWidgets
 }) {
   const { visibleWidget } = session
-  const helpText = visibleWidget
-    ? getEnv(session).pluginManager.getWidgetType(visibleWidget.type).helpText
+  const widgetType = visibleWidget
+    ? getEnv(session).pluginManager.getWidgetType(visibleWidget.type)
     : undefined
+  const help = widgetType?.helpText
+  const helpText =
+    typeof help === 'function'
+      ? visibleWidget
+        ? help(visibleWidget)
+        : undefined
+      : help
 
   return (
     <>
-      <Tooltip title="Open drawer in dialog">
-        <IconButton
-          color="inherit"
-          data-testid="drawer-popout"
-          onClick={() => {
-            session.popoutWidget()
-          }}
-        >
-          <LaunchIcon />
-        </IconButton>
-      </Tooltip>
+      {widgetType?.minimalHeader ? null : (
+        <Tooltip title="Open drawer in dialog">
+          <IconButton
+            color="inherit"
+            data-testid="drawer-popout"
+            onClick={() => {
+              session.popoutWidget()
+            }}
+          >
+            <LaunchIcon />
+          </IconButton>
+        </Tooltip>
+      )}
       {helpText ? (
         <Suspense fallback={null}>
           <DrawerHeaderHelpButton helpText={helpText} session={session} />

@@ -1,4 +1,6 @@
 import { plotWrites } from '@jbrowse/core/configuration'
+import TimeTraveller from '@jbrowse/core/util/TimeTraveller'
+import { getRoot } from '@jbrowse/mobx-state-tree'
 
 import { WIGGLE_NEG_COLOR_DEFAULT, WIGGLE_POS_COLOR_DEFAULT } from '../util.ts'
 import { plotColorEdit, plotColorOf } from './plotColorLine.ts'
@@ -346,4 +348,103 @@ test.each([
   expect(
     plotWrites(display.configuration, { encoding: { color: edit(line) } }),
   ).toEqual({})
+})
+
+describe('the drawer under subtrack colors', () => {
+  it('shows the plot color line, saying the row colors paint', () => {
+    const display = makeDisplay({ rows: false })
+    expect(display.rowArrangementPlotColor).toMatchObject({
+      mode: 'edit',
+      reason: 'row colors paint the plot; a pick here replaces them',
+    })
+  })
+
+  it('Color by an attribute clears a written plot color in the same action, and one undo restores both', () => {
+    jest.useFakeTimers()
+    const display = createLoadedDisplay({
+      config: {
+        rows: { field: '' },
+        encoding: { color: { value: '#C8B414' } },
+      },
+      regions: [
+        {
+          sources: [
+            { ...makeSource('a'), group: 'x' },
+            { ...makeSource('b'), group: 'y' },
+          ],
+        },
+      ],
+    }).display
+    // The app's history targets the session, which holds the track config
+    // the drawer writes; this bare harness keeps that config in a root of its
+    // own
+    const undo = TimeTraveller.create(
+      { undoIdx: -1, targetPath: '' },
+      { targetStore: getRoot(display.configuration) },
+    )
+    undo.initialize()
+    display.colorRowsBy('group')
+    expect(display.rowColorChoice).toBe('group')
+    expect(display.rowColorPaintsMarks).toBe(true)
+    expect(display.markSources.map(s => s.color)).toEqual(
+      ['x', 'y'].map(v => display.dealtValueColors.get(v)),
+    )
+    jest.advanceTimersByTime(300)
+    expect(undo.history).toHaveLength(2)
+    undo.undo()
+    expect(display.rowColorChoice).toBe('')
+    expect(display.rowColorPaintsMarks).toBe(false)
+    expect(display.colorSetting.value).toBe('#C8B414')
+    jest.useRealTimers()
+  })
+
+  it('Color by Subtrack clears a written plot color, and one undo restores both', () => {
+    jest.useFakeTimers()
+    const display = createLoadedDisplay({
+      config: {
+        rows: { field: '' },
+        encoding: { color: { value: '#C8B414' } },
+      },
+      regions: [{ sources: [makeSource('a'), makeSource('b')] }],
+    }).display
+    const undo = TimeTraveller.create(
+      { undoIdx: -1, targetPath: '' },
+      { targetStore: getRoot(display.configuration) },
+    )
+    undo.initialize()
+    expect(display.rowColorChoice).toBe('')
+    display.colorRowsBy('name')
+    expect(display.rowColorChoice).toBe('name')
+    expect(display.rowColorPaintsMarks).toBe(true)
+    jest.advanceTimersByTime(300)
+    expect(undo.history).toHaveLength(2)
+    undo.undo()
+    expect(display.rowColorChoice).toBe('')
+    expect(display.rowColorPaintsMarks).toBe(false)
+    expect(display.colorSetting.value).toBe('#C8B414')
+    jest.useRealTimers()
+  })
+
+  it("Reset to defaults after None brings back the overlay's subtrack colors", () => {
+    const display = makeDisplay({ rows: false })
+    expect(display.rowColorChoice).toBe('name')
+    display.colorRowsBy('')
+    expect(display.rowColorChoice).toBe('')
+    expect(display.rowColorChoiceIsCustom).toBe(true)
+    display.resetRowDefaults()
+    expect(display.rowColorChoice).toBe('name')
+    expect(display.rowColorChoiceIsCustom).toBe(false)
+  })
+
+  it('None leaves a written plot color alone', () => {
+    const display = createLoadedDisplay({
+      config: {
+        rows: { field: '', color: 'group' },
+        encoding: { color: { value: '#C8B414' } },
+      },
+      regions: [{ sources: [{ ...makeSource('a'), group: 'x' }] }],
+    }).display
+    display.colorRowsBy('')
+    expect(display.colorSetting.value).toBe('#C8B414')
+  })
 })

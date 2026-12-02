@@ -21,6 +21,11 @@ export interface VirtualTableColumn<R> {
   header: string
   /** the header's hover text, the header itself when unset */
   headerTitle?: string
+  /**
+   * drawn in the header cell in place of `header`, such as a menu button;
+   * a `data-clip` element in it shows its cut-off text in full on hover
+   */
+  headerControl?: React.ReactNode
   cell: (row: R) => React.ReactNode
   /** what a header click sorts by; without one the header is a plain label */
   sortValue?: (row: R) => unknown

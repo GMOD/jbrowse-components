@@ -1,10 +1,10 @@
 import {
   CHECKBOX_WIDTH,
   DEFAULT_COL_WIDTH,
+  columnsThatFit,
 } from '@jbrowse/core/ui/VirtualTable'
 
 import { isUnsupported } from '../../HierarchicalTrackSelectorWidget/util.ts'
-import { columnsThatFit } from './fitColumnWidths.ts'
 import { facetLabel } from './util.ts'
 
 import type { HierarchicalTrackSelectorModel } from '../../HierarchicalTrackSelectorWidget/model.ts'

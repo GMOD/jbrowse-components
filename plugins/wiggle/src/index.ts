@@ -1,4 +1,5 @@
 import Plugin from '@jbrowse/core/Plugin'
+import { registerRowArrangementWidget } from '@jbrowse/tree-sidebar/rowArrangementWidget'
 import { registerScoreAxisWidget } from '@jbrowse/wiggle-core/scoreAxisWidget'
 
 import BigWigAdapterF from './BigWigAdapter/index.ts'
@@ -33,6 +34,7 @@ export default class WigglePlugin extends Plugin {
     CreateMultiWiggleExtensionF(pm)
     RenderMultiWiggleDataRPCF(pm)
     registerScoreAxisWidget(pm)
+    registerRowArrangementWidget(pm)
 
     pm.addRpcMethod(() => new MultiWiggleGetScoreMatrix(pm))
     pm.addRpcMethod(() => new MultiWiggleClusterScoreMatrix(pm))

@@ -5,7 +5,6 @@ import SwapVertIcon from '@mui/icons-material/SwapVert'
 
 import { MIN_CLUSTER_ROWS } from '../clustering/clusterMatrix.ts'
 import { describeClusterProvenance } from '../clustering/clusterProvenance.ts'
-import { focusRows } from '../rows/focusRows.ts'
 import { MIN_SEPARATOR_ROW_PX } from '../sidebar/RowSeparatorLines.tsx'
 
 import type { ClusterProvenance } from '../clustering/clusterProvenance.ts'
@@ -124,25 +123,26 @@ export function treeSidebarShowMenuItems(
 }
 
 interface RowFocusMenuModel {
-  rowFocus?: readonly string[]
-  setRowFocus: (arg?: readonly string[]) => void
+  rowNarrowingClears: boolean
+  showAllRows: () => void
   setScrollTop: (scrollTop: number) => void
 }
 
-// "Show all rows", or nothing when no filter is set — spread, don't
-// insert. Every display that can focus a clade needs this escape hatch and needs
+// "Show all rows", or nothing while "Show all" has nothing to clear — spread,
+// don't insert. The same `showAllRows` the track chip and the drawer call. Every display that can focus a clade needs this escape hatch and needs
 // it to survive the tree: the filter is a set of row names, so it keeps hiding
 // rows after a reorder has invalidated the dendrogram whose node-click set it,
 // and the tree's own context menu is gone with the tree. Returned as a list so
 // the one label and the one gate are single-sourced across the clustering
 // submenu and any display that has no clustering submenu to put it in.
 function clearRowFocusMenuItems(self: RowFocusMenuModel): MenuItem[] {
-  return self.rowFocus?.length
+  return self.rowNarrowingClears
     ? [
         {
           label: 'Show all rows',
           onClick: () => {
-            focusRows(self)
+            self.showAllRows()
+            self.setScrollTop(0)
           },
         },
       ]

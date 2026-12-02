@@ -6,7 +6,8 @@ function labels(rowArrangementIsCustom: boolean, cluster: boolean) {
   const model = {
     rowArrangementIsCustom,
     resetRowArrangement: () => {},
-    setRowFocus: () => {},
+    rowNarrowingClears: false,
+    showAllRows: () => {},
     setScrollTop: () => {},
   } as unknown as Model
   return rowOrderMenuItems(model, {

@@ -1,0 +1,140 @@
+import { filteredRows, narrowRows } from '../rows/narrowRows.ts'
+import { rowFieldValue } from '../rows/rowFields.ts'
+
+import type { Row } from '../types.ts'
+import type { RowArrangementDisplay } from './types.ts'
+import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
+
+/**
+ * The rows the drawer lists: those `rows.kept` and `rows.filter` leave, with
+ * the rows a checkbox hides still listed, unticked.
+ */
+export function listedRows(
+  display: Pick<
+    RowArrangementDisplay,
+    'arrangedRows' | 'rowFocus' | 'rowFilter' | 'rowAlias'
+  >,
+) {
+  return narrowRows(display.arrangedRows, {
+    kept: display.rowFocus ?? [],
+    hidden: [],
+    filter: display.rowFilter,
+    rowAlias: display.rowAlias,
+  })
+}
+
+/**
+ * Whether the table shows its swatch column: while some row draws a color or
+ * has a pin, so rows with no color to show draw no empty boxes beside their
+ * checkboxes. The row ⋮ sets a color while it is hidden.
+ */
+export function showsSwatches(
+  display: Pick<RowArrangementDisplay, 'arrangedRows' | 'uncoloredRowColor'>,
+  pins: ReadonlyMap<string, string>,
+) {
+  return (
+    pins.size > 0 ||
+    display.uncoloredRowColor !== undefined ||
+    display.arrangedRows.some(row => row.rowColor !== undefined)
+  )
+}
+
+/**
+ * Each value of `field` among `rows` in the order they first list it, ''
+ * standing for "(no value)": the order the value swatches and a header's ▾
+ * list both show, which no pick or sort moves.
+ */
+export function firstSeenValues(rows: readonly Row[], field: string) {
+  return [...new Set(rows.map(row => rowFieldValue(row, field)))]
+}
+
+/** A predicate as `rows.filter` stores it, with no unset member. */
+export function predicateSnapshot(p: FieldPredicate) {
+  return Object.fromEntries(
+    Object.entries(p).filter(([, value]) => value !== undefined),
+  )
+}
+
+const MENU_KEYS = new Set(['field', 'noneOf', 'valid'])
+
+/**
+ * Whether `p` is the entry a header menu writes on `field`: values it hides
+ * (`noneOf`) and, for "(no value)", `valid: true`, and nothing else.
+ */
+function isMenuEntry(p: FieldPredicate, field: string) {
+  return (
+    p.field === field &&
+    (p.noneOf !== undefined || p.valid === true) &&
+    Object.entries(p).every(
+      ([key, value]) => value === undefined || MENU_KEYS.has(key),
+    )
+  )
+}
+
+/** The values of `field` the header menu hides, '' standing for "(no value)". */
+export function hiddenValues(
+  filter: readonly FieldPredicate[],
+  field: string,
+): string[] {
+  const p = filter.find(entry => isMenuEntry(entry, field))
+  return p
+    ? [...(p.noneOf ?? []).map(String), ...(p.valid === true ? [''] : [])]
+    : []
+}
+
+/**
+ * Whether a row whose `field` is `value` passes every `filter` entry on that
+ * field, the header menu's own and any other, '' being a row with no value.
+ */
+export function valueShows(
+  filter: readonly FieldPredicate[],
+  field: string,
+  value: string,
+) {
+  return (
+    filteredRows(
+      [{ name: '', [field]: value }],
+      filter.filter(p => p.field === field),
+    ).length > 0
+  )
+}
+
+/**
+ * `filter` with the header menu's entry on `field` hiding `hidden`: `noneOf` lists
+ * the values, and '' among them adds `valid: true`, which also drops the rows
+ * with no value. No entry while it hides none; the other entries stay.
+ */
+export function withHiddenValues(
+  filter: readonly FieldPredicate[],
+  field: string,
+  hidden: readonly string[],
+): FieldPredicate[] {
+  const values = hidden.filter(value => value !== '')
+  const entry: FieldPredicate = {
+    field,
+    ...(values.length > 0 ? { noneOf: values } : {}),
+    ...(hidden.includes('') ? { valid: true } : {}),
+  }
+  const at = filter.findIndex(p => isMenuEntry(p, field))
+  const rest = filter.filter((_, i) => i !== at)
+  const written = hidden.length > 0 ? [entry] : []
+  return at === -1
+    ? [...rest, ...written]
+    : [...rest.slice(0, at), ...written, ...rest.slice(at)]
+}
+
+/** `filter` with `value` of `field` hidden or shown in turn. */
+export function toggledValue(
+  filter: readonly FieldPredicate[],
+  field: string,
+  value: string,
+) {
+  const hidden = hiddenValues(filter, field)
+  return withHiddenValues(
+    filter,
+    field,
+    hidden.includes(value)
+      ? hidden.filter(v => v !== value)
+      : [...hidden, value],
+  )
+}

@@ -11,27 +11,28 @@ import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 
 /**
  * What narrows the rows shown: `rows.filter`'s predicates over row
- * attributes, then `rows.kept`'s names, a name keeping every row answering to
- * it through `rowAlias`.
+ * attributes, `rows.kept`'s names and `rows.hidden`'s names, a name standing
+ * for every row answering to it through `rowAlias`.
  */
 export interface RowNarrowing {
   kept: readonly string[]
+  hidden: readonly string[]
   filter: readonly FieldPredicate[]
   rowAlias?: RowAlias
 }
 
 /**
- * Whether `narrowing` narrows anything: a name kept, or a predicate stating
- * a test, since one stating none admits every row.
+ * Whether `narrowing` narrows anything: a name kept or hidden, or a predicate
+ * stating a test, since one stating none admits every row.
  */
-export function narrows({ kept, filter }: RowNarrowing) {
-  return kept.length > 0 || filter.some(testsSomething)
+export function narrows({ kept, hidden, filter }: RowNarrowing) {
+  return kept.length > 0 || hidden.length > 0 || filter.some(testsSomething)
 }
 
 /**
  * The rows every `filter` predicate admits, each reading the row attribute
  * its field names; a row missing it (absent or '') fails every test but
- * `valid: false`.
+ * `valid: false` and `noneOf`.
  */
 export function filteredRows<T extends { name: string }>(
   rows: T[],
@@ -45,14 +46,40 @@ export function filteredRows<T extends { name: string }>(
 }
 
 /**
- * The one narrowing every reader of the shown rows goes through: `filter`,
- * then `kept`. The rows themselves while neither narrows.
+ * Whether `hidden` names `name`, by itself or by the row it answers to, so a
+ * sample's name hides its haplotype rows and a haplotype's hides that row.
+ */
+export function isHiddenRow(
+  name: string,
+  hidden: ReadonlySet<string>,
+  rowAlias?: RowAlias,
+) {
+  return hidden.has(name) || hidden.has(rowAlias?.(name) ?? name)
+}
+
+/**
+ * The one narrowing every reader of the shown rows goes through. A row shows
+ * when it passes every `filter` predicate, `kept` is empty or keeps it, and
+ * `hidden` does not name it; each test reads the row alone, so the three
+ * apply in any order. The rows themselves while nothing narrows.
  */
 export function narrowRows<T extends { name: string }>(
   rows: T[],
-  { kept, filter, rowAlias }: RowNarrowing,
+  narrowing: RowNarrowing,
 ): T[] {
-  return keptRows(filteredRows(rows, filter), kept, rowAlias)
+  const { kept, hidden, filter, rowAlias } = narrowing
+  if (!narrows(narrowing)) {
+    return rows
+  }
+  const admitted = new Set(filteredRows(rows, filter))
+  const keeps = new Set(keptRows(rows, kept, rowAlias))
+  const hides = new Set(hidden)
+  return rows.filter(
+    row =>
+      admitted.has(row) &&
+      keeps.has(row) &&
+      !isHiddenRow(row.name, hides, rowAlias),
+  )
 }
 
 /** The `kept` names no row answers to, by its own name or its alias. */
@@ -78,6 +105,7 @@ function testWords(p: FieldPredicate) {
   return [
     ...(p.equal === undefined ? [] : [`is ${String(p.equal)}`]),
     ...(p.oneOf === undefined ? [] : [`is one of ${p.oneOf.join(', ')}`]),
+    ...(p.noneOf === undefined ? [] : [`is none of ${p.noneOf.join(', ')}`]),
     ...(p.gt === undefined ? [] : [`> ${p.gt}`]),
     ...(p.gte === undefined ? [] : [`≥ ${p.gte}`]),
     ...(p.lt === undefined ? [] : [`< ${p.lt}`]),

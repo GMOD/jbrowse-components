@@ -3,6 +3,8 @@ import { useId } from 'react'
 import VirtualTable, {
   CHECKBOX_WIDTH,
   DEFAULT_COL_WIDTH,
+  columnFloor,
+  fitColumnWidths,
 } from '@jbrowse/core/ui/VirtualTable'
 import { coarseStripHTML } from '@jbrowse/core/util'
 import { highlightPatterns } from '@jbrowse/core/util/searchText'
@@ -11,7 +13,6 @@ import { observer } from 'mobx-react'
 import CheckboxLite from '../../HierarchicalTrackSelectorWidget/components/tree/CheckboxLite.tsx'
 import { isUnsupported } from '../../HierarchicalTrackSelectorWidget/util.ts'
 import { getShowAllState } from '../tableSelection.ts'
-import { columnFloor, fitColumnWidths } from './fitColumnWidths.ts'
 import { getTableColumns } from './getTableColumns.tsx'
 import { useTableStyles } from './tableStyles.ts'
 import { noMatchingTracksMessage } from './util.ts'

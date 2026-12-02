@@ -581,6 +581,8 @@ export interface Widget extends IStateTreeNode {
   setPreferredDrawerWidth?: (width: number) => void
   /** a width the drawer slides out to over the views, which keep theirs */
   overlayDrawerWidth?: number
+  /** the widget's own rows atop the drawer header's ⋮ menu */
+  drawerMenuItems?: () => readonly { label: string; onClick: () => void }[]
 }
 
 /** Minimal map interface compatible with both native Map and MST IMSTMap */

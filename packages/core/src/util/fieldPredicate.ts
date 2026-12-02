@@ -134,21 +134,23 @@ function membersTest(
 }
 
 // The whole test on one value read off a record, the reference every lane
-// kind agrees with
+// kind agrees with. A missing value fails a bound and a member list, and
+// passes `noneOf`.
 function valueTest(p: FieldPredicate): (raw: unknown) => boolean {
   const listed = equalsOf(p)
   const inBounds = boundsOf(p, n => n)
   const [first, second] = listed.map(membersTest)
   const members =
     second === undefined ? first : (raw: unknown) => first!(raw) && second(raw)
+  const excluded = p.noneOf && membersTest(p.noneOf)
   const { valid } = p
-  if (!inBounds && members && valid === undefined) {
+  if (!inBounds && members && !excluded && valid === undefined) {
     // a missing value reads as NaN, which no number member holds
     return listed.flat().every(v => typeof v === 'number')
       ? members
       : raw => !missingOf(raw) && members(raw)
   }
-  if (!inBounds && !members && valid !== undefined) {
+  if (!inBounds && !members && !excluded && valid !== undefined) {
     return raw => missingOf(raw) !== valid
   }
   return raw => {
@@ -157,30 +159,38 @@ function valueTest(p: FieldPredicate): (raw: unknown) => boolean {
       return false
     }
     if (missing) {
-      return valid === false && !inBounds && !members
+      return !inBounds && !members
     }
-    return (!inBounds || inBounds(numberOf(raw))) && (!members || members(raw))
+    return (
+      (!inBounds || inBounds(numberOf(raw))) &&
+      (!members || members(raw)) &&
+      (!excluded || !excluded(raw))
+    )
   }
+}
+
+function numberSet(
+  listed: readonly (string | number | boolean)[],
+  round: (n: number) => number,
+) {
+  return new Set(
+    listed
+      .map(numberOf)
+      // eslint-disable-next-line no-self-compare -- text is no number
+      .filter(n => n === n)
+      .map(round),
+  )
 }
 
 function numberTest(p: FieldPredicate, values: ArrayLike<number>): Test {
   const round = values instanceof Float32Array ? Math.fround : (n: number) => n
   const inBounds = boundsOf(p, round)
-  const sets = equalsOf(p).map(
-    listed =>
-      new Set(
-        listed
-          .map(numberOf)
-          // eslint-disable-next-line no-self-compare -- text is no number
-          .filter(n => n === n)
-          .map(round),
-      ),
-  )
-  const [first, second] = sets
+  const [first, second] = equalsOf(p).map(listed => numberSet(listed, round))
   const members =
     second === undefined
       ? first
       : new Set([...first!].filter(v => second.has(v)))
+  const excluded = p.noneOf && numberSet(p.noneOf, round)
   const { valid } = p
   return index => {
     const v = values[index]!
@@ -190,9 +200,13 @@ function numberTest(p: FieldPredicate, values: ArrayLike<number>): Test {
       return false
     }
     if (missing) {
-      return valid === false && !inBounds && !members
+      return !inBounds && !members
     }
-    return (!inBounds || inBounds(v)) && (!members || members.has(v))
+    return (
+      (!inBounds || inBounds(v)) &&
+      (!members || members.has(v)) &&
+      (!excluded || !excluded.has(v))
+    )
   }
 }
 
@@ -236,7 +250,13 @@ function getTest<T>(p: FieldPredicate, get: (item: T) => unknown): Test<T> {
   const inBounds = boundsOf(p, n => n)
   // the common case, a bound on a number field, reads a number straight
   // into the bounds
-  if (inBounds && p.equal === undefined && !p.oneOf && p.valid === undefined) {
+  if (
+    inBounds &&
+    p.equal === undefined &&
+    !p.oneOf &&
+    !p.noneOf &&
+    p.valid === undefined
+  ) {
     const { gte } = p
     if (
       gte !== undefined &&
@@ -274,6 +294,7 @@ function bitWanted(p: FieldPredicate) {
     p.gte === undefined &&
     p.lt === undefined &&
     p.lte === undefined &&
+    p.noneOf === undefined &&
     p.valid === undefined
     ? listed[0]
     : undefined
@@ -379,7 +400,7 @@ export function compilePredicates<T = number>(
  * The fields `predicates` test that `holdsValue` says no record carries: a
  * typo, or a column the track's records lack. Each one hides every record, so
  * a display asks only once a filter has emptied a region that held records.
- * An entry selecting missing values, or testing nothing, is never unread.
+ * An entry admitting a missing value, or testing nothing, is never unread.
  */
 export function unreadFields(
   predicates: readonly FieldPredicate[],
@@ -388,7 +409,7 @@ export function unreadFields(
   return [
     ...new Set(
       predicates
-        .filter(p => testsSomething(p) && p.valid !== false)
+        .filter(p => testsSomething(p) && !valueTest(p)(undefined))
         .map(p => p.field),
     ),
   ].filter(field => !holdsValue(field))

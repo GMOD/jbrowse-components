@@ -488,12 +488,28 @@ describe('dealRowColors', () => {
     })
   })
 
-  it('pairs a listed value with its range color, which takes no turn', () => {
+  it('pairs a listed value with its range color, which spends its turn', () => {
     expect(deal(['a', 'b', 'c'], { domain: ['b'], range: ['#00f'] })).toEqual({
       a: p0,
       b: '#00f',
-      c: p1,
+      c: p2,
     })
+  })
+
+  it('pairing a value recolors and reorders no other', () => {
+    const order = ['a', 'b', 'c', 'd']
+    const before = [...dealRowColors(order, { domain: [], range: [] })]
+    const after = [...dealRowColors(order, { domain: ['c'], range: ['#f00'] })]
+    expect(after.map(([value]) => value)).toEqual(order)
+    expect(after.filter(([value]) => value !== 'c')).toEqual(
+      before.filter(([value]) => value !== 'c'),
+    )
+  })
+
+  it('lists a pair no value in the order carries after the dealt values', () => {
+    expect([
+      ...dealRowColors(['a'], { domain: ['z'], range: ['#f00'] }).keys(),
+    ]).toEqual(['a', 'z'])
   })
 
   it('spends the range past the domain before the palette', () => {

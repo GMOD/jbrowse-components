@@ -77,7 +77,11 @@ describe('resetRowOrderMenuItems', () => {
 // let one row through. Passing `rowCount` moves the menu half of it here.
 describe('clusteringMenuItem', () => {
   const runItem = { label: 'Cluster rows by score...', onClick: () => {} }
-  const model = { setRowFocus: () => {}, setScrollTop: () => {} }
+  const model = {
+    rowNarrowingClears: false,
+    showAllRows: () => {},
+    setScrollTop: () => {},
+  }
   const subMenuOf = (item: ReturnType<typeof clusteringMenuItem>) =>
     'subMenu' in item ? resolveSubMenu(item) : []
 
@@ -104,10 +108,10 @@ describe('clusteringMenuItem', () => {
     })
   })
 
-  it('clears the focus and the scroll offset the focused rows left', () => {
+  it('calls the one Show all, and clears the scroll offset the narrowed rows left', () => {
     const focused = {
-      rowFocus: ['a'],
-      setRowFocus: jest.fn(),
+      rowNarrowingClears: true,
+      showAllRows: jest.fn(),
       setScrollTop: jest.fn(),
     }
     const clear = subMenuOf(clusteringMenuItem(focused, runItem, 2)).find(
@@ -117,7 +121,7 @@ describe('clusteringMenuItem', () => {
       throw new Error('no "Show all rows" item')
     }
     ;(clear.onClick as () => void)()
-    expect(focused.setRowFocus).toHaveBeenCalledWith(undefined)
+    expect(focused.showAllRows).toHaveBeenCalled()
     expect(focused.setScrollTop).toHaveBeenCalledWith(0)
   })
 })

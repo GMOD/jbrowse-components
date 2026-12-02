@@ -21,6 +21,17 @@ test('typing an unparseable partial value does not commit black', () => {
   expect(onChange).not.toHaveBeenCalled()
 })
 
+test('a palette swatch commits its color as the palette writes it', () => {
+  const onChange = jest.fn()
+  const { container } = render(<ColorPicker color="red" onChange={onChange} />)
+  const swatch = container.querySelector('button')
+  if (!swatch) {
+    throw new Error('no swatch')
+  }
+  fireEvent.click(swatch)
+  expect(onChange).toHaveBeenCalledWith(expect.stringMatching(/^#[0-9a-f]+$/))
+})
+
 test('typing a parseable value commits it as rgb', () => {
   const { onChange, input } = renderPicker()
   fireEvent.change(input, { target: { value: '#ff0000' } })

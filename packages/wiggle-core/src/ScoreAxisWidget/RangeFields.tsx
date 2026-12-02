@@ -1,8 +1,8 @@
+import { useLiveDraft } from '@jbrowse/core/util/hooks'
 import { FormHelperText, TextField } from '@mui/material'
 import { observer } from 'mobx-react'
 
 import { toP } from '../formatNumber.ts'
-import { useLiveDraft } from './useLiveDraft.ts'
 
 import type { ScoreAxisDisplay } from './types.ts'
 import type { ScaleType } from '@jbrowse/display-ui/yAxisConstants'

@@ -10,6 +10,7 @@ import {
   filteredRows,
   keptRows,
   listedNames,
+  narrowRows,
   rowFilterText,
   unmatchedKeptNames,
   unreadRowFields,
@@ -88,15 +89,15 @@ export function rowNoticeViews<S extends Row>(self: RowNoticeHost<S>) {
     /**
      * #getter
      * Whether "Show all" has anything to clear: `rows.kept` names rows, or
-     * `rows.filter` differs from the config's.
+     * `rows.filter` or `rows.hidden` differs from the config's.
      */
     get rowNarrowingClears(): boolean {
+      const live = liveRows(self)
+      const base = baseRows(self)
       return (
         (self.rowFocus?.length ?? 0) > 0 ||
-        !compareStructural(
-          present(liveRows(self).filter),
-          present(baseRows(self).filter),
-        )
+        !compareStructural(present(live.filter), present(base.filter)) ||
+        !compareStructural(present(live.hidden), present(base.hidden))
       )
     },
     /**
@@ -114,9 +115,11 @@ export function rowNoticeViews<S extends Row>(self: RowNoticeHost<S>) {
         rows.length > 0 && self.shownRows.length === 0
           ? filteredRows(rows, narrowing.filter).length === 0
             ? 'filter'
-            : keptRows(rows, narrowing.kept, narrowing.rowAlias).length > 0
-              ? 'hidden'
-              : 'kept'
+            : keptRows(rows, narrowing.kept, narrowing.rowAlias).length === 0
+              ? 'kept'
+              : narrowRows(rows, { ...narrowing, hidden: [] }).length === 0
+                ? 'keptFiltered'
+                : 'hidden'
           : undefined
       const filterText = rowFilterText(narrowing.filter)
       const unmatched = self.rowsListedUpFront
@@ -134,10 +137,13 @@ export function rowNoticeViews<S extends Row>(self: RowNoticeHost<S>) {
             ...(emptiedBy === 'filter' && unread.length === 0
               ? [`Every row is filtered out by rows.filter (${filterText})`]
               : []),
-            ...(emptiedBy === 'hidden'
+            ...(emptiedBy === 'keptFiltered'
               ? [
                   `Every row rows.kept names is hidden by rows.filter (${filterText})`,
                 ]
+              : []),
+            ...(emptiedBy === 'hidden'
+              ? ['rows.hidden names every row left, so no row shows']
               : []),
             ...(emptiedBy === 'kept'
               ? [

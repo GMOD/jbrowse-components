@@ -4,17 +4,24 @@ import { rowAnnotationList } from './rowAnnotationConfigSchema.ts'
 import {
   ROW_ARRANGEMENT_MEMBERS,
   rowArrangementConfigSchema,
+  stringList,
 } from './rowArrangementConfigSchema.ts'
 import { rowAxisWithGridConfigSchema } from './rowAxisWithGridConfigSchema.ts'
 import { rowFilterList } from './rowPredicateConfigSchema.ts'
 
 /**
- * How `rows` is written: the arrangement members name the values of `field`,
- * so a write changing it clears them.
+ * The members of `Rows` naming a row by its name: the arrangement's, and
+ * `hidden`, which only `Rows` declares.
+ */
+export const ROWS_MEMBERS = [...ROW_ARRANGEMENT_MEMBERS, 'hidden'] as const
+
+/**
+ * How `rows` is written: the members naming rows name the values of
+ * `field`, so a write changing it clears them.
  */
 export const ROWS_WRITES = {
   keyedBy: 'field',
-  keyed: ROW_ARRANGEMENT_MEMBERS,
+  keyed: ROWS_MEMBERS,
 } as const
 
 /**
@@ -82,6 +89,19 @@ export const rowsConfigSchema = ConfigurationSchema(
      */
     filter: rowFilterList(),
     /**
+     * #slot hidden
+     * The rows hidden, by name, whatever `filter` and `kept` say: a row
+     * shows when `filter` admits it, `kept` is empty or names it, and
+     * `hidden` does not name it. A sample's name hides its haplotype rows.
+     * Keyed: a write changing `field` clears it.
+     */
+    hidden: {
+      type: 'stringArray',
+      defaultValue: [],
+      description:
+        'the rows hidden, by name, whatever filter and kept say; a sample name hides its haplotype rows',
+    },
+    /**
      * #slot annotations
      * Extra color columns beside the row labels, one per row attribute, as
      * ggtree's `gheatmap` and ComplexHeatmap's row annotation draw them: a
@@ -135,7 +155,11 @@ export const rowsConfigSchema = ConfigurationSchema(
     baseConfiguration: rowArrangementConfigSchema,
     shorthand: 'field',
     writes: ROWS_WRITES,
-    preProcessSnapshot: snap => ({ ...snap, ...annotationList(snap) }),
+    preProcessSnapshot: snap => ({
+      ...snap,
+      ...annotationList(snap),
+      ...stringList(snap, 'hidden', 'rows'),
+    }),
   },
 )
 

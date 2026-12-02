@@ -23,6 +23,8 @@ const PopoverPicker = observer(function PopoverPicker({
   onChange,
   presetAlpha,
   unset,
+  onUnset,
+  tooltip,
 }: {
   /** what the swatch colors, which a screen reader announces */
   label: string
@@ -31,6 +33,13 @@ const PopoverPicker = observer(function PopoverPicker({
   presetAlpha?: number
   /** the color is automatic, which the swatch's hover title says */
   unset?: boolean
+  /** offers "Automatic" in the picker while the color is set */
+  onUnset?: () => void
+  /**
+   * hover text for a surrounding `DelegatedTooltip`, given in place of the
+   * native title; '' for none
+   */
+  tooltip?: string
 }) {
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null)
   const { classes } = useStyles()
@@ -42,7 +51,12 @@ const PopoverPicker = observer(function PopoverPicker({
         aria-label={label}
         className={classes.swatch}
         style={{ backgroundColor: isAuto ? 'transparent' : color }}
-        title={unset ? 'Automatic — click to set a custom color' : undefined}
+        title={
+          tooltip === undefined && unset
+            ? 'Automatic — click to set a custom color'
+            : undefined
+        }
+        data-tooltip={tooltip || undefined}
         onClick={event => {
           setAnchorEl(event.currentTarget)
         }}
@@ -54,6 +68,7 @@ const PopoverPicker = observer(function PopoverPicker({
         }}
         color={isAuto ? 'blue' : color}
         onChange={onChange}
+        onUnset={unset ? undefined : onUnset}
         presetAlpha={presetAlpha}
       />
     </div>

@@ -13,6 +13,11 @@ export {
   TABLE_BORDER_WIDTH,
 } from './tableStyles.ts'
 export { useTableSort } from './useTableSort.ts'
+export {
+  columnFloor,
+  columnsThatFit,
+  fitColumnWidths,
+} from './fitColumnWidths.ts'
 
 export type {
   VirtualTableColumn,

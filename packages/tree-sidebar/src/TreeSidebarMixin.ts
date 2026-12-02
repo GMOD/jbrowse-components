@@ -1,7 +1,7 @@
 import { setConf } from '@jbrowse/core/configuration'
 import { persistTrackConfigNow } from '@jbrowse/core/util'
 import { installClearHoverOnSurfaceMove } from '@jbrowse/core/util/installClearHoverOnSurfaceMove'
-import { ROW_ARRANGEMENT_MEMBERS } from '@jbrowse/display-kit/rowArrangementConfigSchema'
+import { ROWS_MEMBERS } from '@jbrowse/display-kit/rowsConfigSchema'
 import { types } from '@jbrowse/mobx-state-tree'
 import { compareStructural } from 'mobx'
 
@@ -16,7 +16,6 @@ import { rowColorViews } from './color/rowColorViews.ts'
 import { labelEdits } from './rows/arrangeRows.ts'
 import { baseRows, liveRows, present } from './rows/baseRows.ts'
 import { focusRows } from './rows/focusRows.ts'
-import { filteredRows } from './rows/narrowRows.ts'
 import { rowNoticeViews } from './rows/rowNoticeViews.ts'
 import {
   hierarchyViews,
@@ -65,13 +64,15 @@ export interface TreeSidebarHost {
   height: number
   setScrollTop(top: number): void
   clearHoveredFeature(): void
+  /** Where the plot's own color keeps the row colors off the marks. */
+  rowColorOverride?: { paintRowColors: () => void }
 }
 
 const host = <T extends object>(self: T) => self as T & TreeSidebarHost
 
 // What "Reset row order" is offered on: the shown rows have a clear of their
 // own, the chip's "Show all", and a reset still takes them with the rest.
-const ORDER_MEMBERS = ROW_ARRANGEMENT_MEMBERS.filter(m => m !== 'kept')
+const ORDER_MEMBERS = ROWS_MEMBERS.filter(m => m !== 'kept' && m !== 'hidden')
 
 /**
  * The order a reorder writes: the rows it named lead, and the names the
@@ -203,6 +204,12 @@ export function TreeSidebarMixin<S extends Row = Row>() {
       // #endregion
     })
     .volatile(() => ({
+      /**
+       * #volatile
+       * How many times "Show all" or a reset has rewritten the narrowing, so
+       * an edit pending against the narrowing it read can tell it is stale.
+       */
+      rowNarrowingResets: 0,
       hoveredTreeNode: undefined as HoveredTreeNode | undefined,
       treeCanvas: null as HTMLCanvasElement | null,
       mouseoverCanvas: null as HTMLCanvasElement | null,
@@ -468,7 +475,10 @@ export function TreeSidebarMixin<S extends Row = Row>() {
     }))
     .actions(self => {
       function write(member: ArrangementMember, value: unknown) {
-        setConf(host(self), ['rows', member], value)
+        const rows: AnyConfigurationModel = host(self).configuration.rows
+        if (Reflect.has(rows, member)) {
+          setConf(rows, member, value)
+        }
       }
       function persist() {
         persistTrackConfigNow(self)
@@ -530,12 +540,47 @@ export function TreeSidebarMixin<S extends Row = Row>() {
         },
         /**
          * #action
-         * The chip's "Show all": clears `rows.kept` and returns `rows.filter`
-         * to the config's, so a filter the config states shows through.
+         * The rows hidden by name, `rows.hidden`, whole.
+         */
+        setRowHidden(names: readonly string[]) {
+          write('hidden', [...names])
+          persist()
+        },
+        /**
+         * #action
+         * `rows.filter`, whole, where the display declares one.
+         */
+        setRowFilter(filter: readonly unknown[]) {
+          writeRowFilter(filter)
+          persist()
+        },
+        /**
+         * #action
+         * "Show all", wherever it is offered: clears `rows.kept` and returns
+         * `rows.filter` and `rows.hidden` to the config's, so a narrowing the
+         * config states shows through.
          */
         showAllRows() {
+          self.rowNarrowingResets++
+          const base = baseRows(host(self))
           write('kept', [])
-          writeRowFilter(baseRows(host(self)).filter)
+          write('hidden', base.hidden ?? [])
+          writeRowFilter(base.filter)
+          persist()
+        },
+        /**
+         * #action
+         * Narrow the rows to `name` alone: `rows.kept` names it, and
+         * `rows.hidden` lets it go, by its own name and the row it answers
+         * to.
+         */
+        showOnlyRow(name: string) {
+          const sample = self.rowAlias?.(name)
+          write('kept', [name])
+          write(
+            'hidden',
+            self.rowHidden.filter(n => n !== name && n !== sample),
+          )
           persist()
         },
         /**
@@ -588,8 +633,9 @@ export function TreeSidebarMixin<S extends Row = Row>() {
          * config's name the old field's rows.
          */
         resetRowArrangement() {
+          self.rowNarrowingResets++
           const base = baseRows(host(self))
-          for (const member of ROW_ARRANGEMENT_MEMBERS) {
+          for (const member of ROWS_MEMBERS) {
             write(member, base[member])
           }
           writeRowFilter(base.filter)
@@ -601,6 +647,34 @@ export function TreeSidebarMixin<S extends Row = Row>() {
           if (target) {
             writeRowColor(target)
           }
+          persist()
+        },
+        /**
+         * #action
+         * The whole `rows.color` object, as the drawer edits it live.
+         */
+        setRowColorChannel(setting: RowColorSetting) {
+          if (!sameRowColor(setting, self.rowColorChannel)) {
+            writeRowColor(setting)
+            persist()
+          }
+        },
+        /**
+         * #action
+         * The colors pinned on rows by name, `rows.colors`, whole.
+         */
+        setRowColorPins(pins: ReadonlyMap<string, string>) {
+          write('colors', Object.fromEntries(pins))
+          persist()
+        },
+        /**
+         * #action
+         * The order and tree a reorder replaced, written back, as the
+         * snackbar's Undo after a reorder dropped the tree does.
+         */
+        restoreRowOrder({ sort, tree }: { sort: unknown; tree: unknown }) {
+          write('sort', sort ?? [])
+          write('tree', tree ?? null)
           persist()
         },
         /**
@@ -621,16 +695,39 @@ export function TreeSidebarMixin<S extends Row = Row>() {
     .actions(self => ({
       /**
        * #action
+       * The drawer's Color by: `setRowColorChoice`, and for any choice but
+       * None, the plot color that keeps the row colors off the marks
+       * (`rowColorOverride`) cleared in the same action, so the colors chosen
+       * paint and one undo takes both back.
+       */
+      colorRowsBy(choice: string) {
+        if (choice !== '') {
+          host(self).rowColorOverride?.paintRowColors()
+        }
+        self.setRowColorChoice(choice)
+      },
+      /**
+       * #action
+       * The drawer's "Reset to defaults": `resetRowArrangement`, and the
+       * Color by choice returned to the config's with its colors, in one
+       * action. "Reset row order" keeps the choice.
+       */
+      resetRowDefaults() {
+        self.resetRowArrangement()
+        self.setRowColorChannel(self.baseRowColorChannel)
+      },
+      /**
+       * #action
        * `LegendHost`'s hook: a click on a row color key entry narrows the
-       * rows to those it lists that `rows.filter` admits, so the focus names
-       * no row the filter would hide. Every other scale's entries name
+       * rows to those it lists, writing `rows.kept` alone; `rows.filter` and
+       * `rows.hidden` still apply on top. Every other scale's entries name
        * colors, not rows, and stay inert.
        */
       focusLegendEntry(scaleId: string, value: string) {
         const key = self.rowColorKeyInputs
         const names =
           scaleId === ROW_COLOR_SCALE_ID
-            ? filteredRows(self.arrangedRows, self.rowFilter)
+            ? self.arrangedRows
                 .filter(row => rowColorKeyValue(row, key) === value)
                 .map(row => row.name)
             : []

@@ -1,5 +1,6 @@
 import { Suspense, lazy } from 'react'
 
+import { useLiveDraft } from '@jbrowse/core/util/hooks'
 import { DEFAULT_RULE_COLOR } from '@jbrowse/display-ui/yAxisConstants'
 import AddIcon from '@mui/icons-material/Add'
 import DeleteIcon from '@mui/icons-material/Delete'
@@ -7,7 +8,6 @@ import { IconButton, TextField } from '@mui/material'
 import { observer } from 'mobx-react'
 
 import Section from './Section.tsx'
-import { useLiveDraft } from './useLiveDraft.ts'
 
 import type { ScoreAxisDisplay } from './types.ts'
 import type { ValueScaleRule } from '@jbrowse/display-ui'

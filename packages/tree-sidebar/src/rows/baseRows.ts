@@ -13,9 +13,9 @@ import type {
   AnyConfigurationModel,
   KeyedWrites,
 } from '@jbrowse/core/configuration'
-import type { ROW_ARRANGEMENT_MEMBERS } from '@jbrowse/display-kit/rowArrangementConfigSchema'
+import type { ROWS_MEMBERS } from '@jbrowse/display-kit/rowsConfigSchema'
 
-export type ArrangementMember = (typeof ROW_ARRANGEMENT_MEMBERS)[number]
+export type ArrangementMember = (typeof ROWS_MEMBERS)[number]
 
 export type RowsMembers = Partial<
   Record<ArrangementMember | 'filter' | 'color', unknown>

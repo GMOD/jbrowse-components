@@ -230,6 +230,7 @@ export interface FilterEntry {
   gt?: number
   gte?: number
   oneOf?: Scalar[]
+  noneOf?: Scalar[]
   valid?: boolean
 }
 
@@ -247,6 +248,7 @@ const FILTER_TESTS: Record<
   gt: isNumber,
   gte: isNumber,
   oneOf: v => Array.isArray(v) && v.every(isScalar),
+  noneOf: v => Array.isArray(v) && v.every(isScalar),
   valid: v => typeof v === 'boolean',
 }
 

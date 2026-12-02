@@ -460,12 +460,14 @@ function deckColorAt(position: number) {
 }
 
 /**
- * A color for every value in `order`, as d3's ordinal scale over the row
- * palette deals them: a value `domain` lists takes its `range` entry, and
- * every other value, first seen first, takes the next entry of one cursor over
- * the `range` entries past the domain and then `rowPaletteColorAt`. A set
- * `unknown` takes the cursor's place: every other value takes it, or none
- * where it is `''`. `deck` deals in the row palette's place, as an
+ * A color for every value in `order`, listed first seen first and then the
+ * paired values `order` lacks, as d3's ordinal scale over the row palette
+ * deals them: a value `domain` lists takes its `range` entry, and every other
+ * value takes the entry of one cursor at its place among the distinct values,
+ * over the `range` entries past the domain and then `rowPaletteColorAt`. A
+ * paired value spends its turn too, so pairing one value recolors no other.
+ * A set `unknown` takes the cursor's place: every other value takes it, or
+ * none where it is `''`. `deck` deals in the row palette's place, as an
  * annotation's own palette does.
  */
 export function dealRowColors(
@@ -477,27 +479,30 @@ export function dealRowColors(
   },
   deck = deckColorAt,
 ): ReadonlyMap<string, string> {
-  const colors = new Map(pairedColorsOf(entries))
+  const pairs = pairedColorsOf(entries)
   const { unknown } = entries
-  if (unknown !== undefined) {
-    if (unknown !== '') {
-      for (const value of order) {
-        if (!colors.has(value)) {
-          colors.set(value, unknown)
-        }
+  const spare = entries.range.slice(entries.domain.length)
+  const seen = new Set<string>()
+  const colors = new Map<string, string>()
+  for (const value of order) {
+    if (!seen.has(value)) {
+      const turn = seen.size
+      seen.add(value)
+      const color =
+        pairs.get(value) ??
+        (unknown === undefined
+          ? turn < spare.length
+            ? spare[turn]!
+            : deck(turn - spare.length)
+          : unknown || undefined)
+      if (color !== undefined) {
+        colors.set(value, color)
       }
     }
-    return colors
   }
-  const spare = entries.range.slice(entries.domain.length)
-  let next = 0
-  for (const value of order) {
-    if (!colors.has(value)) {
-      colors.set(
-        value,
-        next < spare.length ? spare[next]! : deck(next - spare.length),
-      )
-      next++
+  for (const [value, color] of pairs) {
+    if (!seen.has(value)) {
+      colors.set(value, color)
     }
   }
   return colors

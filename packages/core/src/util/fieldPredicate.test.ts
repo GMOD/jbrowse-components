@@ -57,6 +57,13 @@ test('a field no lane carries is missing on every record', () => {
   expect(admitted([{ field: 'dnds', valid: false }], {}, 3)).toEqual([0, 1, 2])
 })
 
+test('noneOf on a number lane admits NaN and drops the members', () => {
+  expect(
+    admitted([{ field: 'identity', noneOf: [0.9] }], { identity }, 4),
+  ).toEqual([0, 2, 3])
+  expect(admitted([{ field: 'dnds', noneOf: [1] }], {}, 3)).toEqual([0, 1, 2])
+})
+
 test('gt and lt are open, gte and lte closed, and both ends hold', () => {
   const lane: PredicateLane = {
     kind: 'number',
@@ -326,6 +333,26 @@ describe('a value no number reads as fails every comparison', () => {
     expect(admits({ field: 'v', oneOf: [5, 'NA'] })).toEqual([5, 'NA', '5'])
   })
 
+  test('noneOf admits every value it does not list, a missing one included', () => {
+    expect(admits({ field: 'v', noneOf: [5, 'NA'] })).toEqual([
+      0,
+      '',
+      ' ',
+      [],
+      [undefined],
+      null,
+    ])
+  })
+
+  test('noneOf with valid: true drops the missing values too', () => {
+    expect(admits({ field: 'v', noneOf: ['NA'], valid: true })).toEqual([
+      5,
+      0,
+      ' ',
+      '5',
+    ])
+  })
+
   test('equal: false admits false, not a missing value or 0', () => {
     const flags = [false, 'false', true, 0, '', undefined]
     expect(
@@ -353,6 +380,8 @@ describe('a value no number reads as fails every comparison', () => {
       { field: 'v', valid: false },
       { field: 'v', valid: true },
       { field: 'v', oneOf: [0, 'NA'] },
+      { field: 'v', noneOf: [0, 'NA'] },
+      { field: 'v', noneOf: ['NA'], valid: true },
     ]) {
       expect(admitted([p], { v: labelsLane }, 6)).toEqual(
         admitted([p], { v: getLane }, 6),
@@ -370,7 +399,7 @@ describe('a value no number reads as fails every comparison', () => {
   })
 })
 
-test('a field no record holds is unread, unless its entry selects missing values or tests nothing', () => {
+test('a field no record holds is unread, unless its entry admits a missing value or tests nothing', () => {
   const held = new Set(['score'])
   expect(
     unreadFields(
@@ -379,6 +408,7 @@ test('a field no record holds is unread, unless its entry selects missing values
         { field: 'scroe', gt: 5 },
         { field: 'scroe', lt: 9 },
         { field: 'strand', valid: false },
+        { field: 'group', noneOf: ['x'] },
         { field: 'name' },
       ],
       field => held.has(field),

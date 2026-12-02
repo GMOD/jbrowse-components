@@ -11,6 +11,7 @@ import { getSnapshot, types } from '@jbrowse/mobx-state-tree'
 import { autorun } from 'mobx'
 
 import { TreeSidebarMixin } from './TreeSidebarMixin.ts'
+import { withPair } from './color/rowColorChoice.ts'
 import {
   SIDEBAR_HINT_LINE_PX,
   TREE_RESIZE_HANDLE_WIDTH,
@@ -387,15 +388,63 @@ describe('rows.kept and rows.filter narrow the rows', () => {
     ).toEqual(['rows.kept names no row (zz), so no row shows'])
   })
 
-  // A key entry's rows the filter hides would be a focus naming rows that
-  // never show.
-  it('a key click focuses only the rows the filter admits', () => {
+  // The visibility rule is order-free, so the focus records the click and
+  // the filter still applies on top of it.
+  it('a key click writes kept alone, and the filter still narrows on top', () => {
     const display = makeFiltered({
       color: 'population',
       filter: [{ field: 'sex', equal: 'M' }],
     })
     display.focusLegendEntry('rows.color', 'EUR')
-    expect(getConf(display, ['rows', 'kept'])).toEqual(['c'])
+    expect(getConf(display, ['rows', 'kept'])).toEqual(['a', 'c'])
+    expect(namesOf(display.shownRows)).toEqual(['c'])
+    display.setRowFilter([])
+    expect(namesOf(display.shownRows)).toEqual(['a', 'c'])
+  })
+
+  it('rows.hidden hides the rows it names, whatever kept and filter say', () => {
+    const display = makeFiltered({ kept: ['a', 'b', 'c'], hidden: ['b'] })
+    expect(namesOf(display.shownRows)).toEqual(['a', 'c'])
+    expect(display.rowNarrowingHint?.text).toBe(
+      'Showing 2 of 4 rows · Show all',
+    )
+  })
+
+  it('a checkbox writes one name to rows.hidden, not the rows left', () => {
+    const display = makeFiltered({})
+    display.setRowHidden(['b'])
+    expect(getConf(display, ['rows', 'hidden'])).toEqual(['b'])
+    expect(getConf(display, ['rows', 'kept'])).toEqual([])
+    expect(display.rowNarrowingClears).toBe(true)
+  })
+
+  it('Show all clears kept, hidden and filter alike', () => {
+    const display = makeFiltered({
+      kept: ['a', 'b'],
+      hidden: ['a'],
+      filter: [{ field: 'sex', noneOf: ['F'] }],
+    })
+    expect(namesOf(display.shownRows)).toEqual(['b'])
+    display.showAllRows()
+    expect(getConf(display, ['rows', 'kept'])).toEqual([])
+    expect(getConf(display, ['rows', 'hidden'])).toEqual([])
+    expect(display.rowFilter).toEqual([])
+    expect(namesOf(display.shownRows)).toEqual(['a', 'b', 'c', 'd'])
+    expect(display.rowNarrowingClears).toBe(false)
+  })
+
+  it('Show only this row keeps it and lets its hide go', () => {
+    const display = makeFiltered({ hidden: ['a', 'b'] })
+    display.showOnlyRow('a')
+    expect(getConf(display, ['rows', 'kept'])).toEqual(['a'])
+    expect(getConf(display, ['rows', 'hidden'])).toEqual(['b'])
+    expect(namesOf(display.shownRows)).toEqual(['a'])
+  })
+
+  it('names rows.hidden where it hides every row left', () => {
+    expect(
+      makeFiltered({ hidden: ['a', 'b', 'c', 'd'] }).rowNarrowingNotices,
+    ).toEqual(['rows.hidden names every row left, so no row shows'])
   })
 
   it('names a filter field no row carries', () => {
@@ -429,14 +478,16 @@ describe('rows.kept and rows.filter narrow the rows', () => {
 
   // `filter` names an attribute, which the new field's rows may carry too;
   // `kept` names the old field's values.
-  it('a field change clears kept and keeps filter', () => {
+  it('a field change clears kept and hidden and keeps filter', () => {
     const display = makeFiltered({
       field: 'sample',
       kept: ['a'],
+      hidden: ['b'],
       filter: [{ field: 'population', equal: 'EUR' }],
     })
     setConf(display, ['rows', 'field'], 'source')
     expect(getConf(display, ['rows', 'kept'])).toEqual([])
+    expect(getConf(display, ['rows', 'hidden'])).toEqual([])
     expect(display.rowFilter).toEqual([{ field: 'population', equal: 'EUR' }])
   })
 
@@ -665,6 +716,39 @@ describe('a tree the config supplies in `rows.tree`', () => {
 // narrows to the same leaves.
 describe('a focus written against a row alias', () => {
   const HAPLOTYPES = ['A HP1', 'A HP2', 'B HP1', 'B HP2']
+
+  function makeAliased(rows: Record<string, unknown>) {
+    return types
+      .compose(
+        'AliasDisplay',
+        TreeSidebarMixin(),
+        types.model({
+          type: types.literal('AliasDisplay'),
+          configuration: configSchema,
+        }),
+      )
+      .views(() => ({
+        get discoveredRows() {
+          return HAPLOTYPES.map(name => ({ name }))
+        },
+        get rowAlias() {
+          return (name: string) => name.split(' ')[0]
+        },
+      }))
+      .create({ type: 'AliasDisplay', configuration: { rows } })
+  }
+
+  it('rows.hidden naming a sample hides its haplotype rows, and naming one haplotype hides that row', () => {
+    expect(namesOf(makeAliased({ hidden: ['A'] }).shownRows)).toEqual([
+      'B HP1',
+      'B HP2',
+    ])
+    expect(namesOf(makeAliased({ hidden: ['A HP2'] }).shownRows)).toEqual([
+      'A HP1',
+      'B HP1',
+      'B HP2',
+    ])
+  })
 
   it('narrows the tree to the rows it keeps', () => {
     const display = types
@@ -1030,9 +1114,9 @@ describe('the row palette', () => {
   const makePalette = (configuration: Record<string, unknown> = {}) =>
     makeRowDisplay(configuration, { shared: true })
 
-  it('deals the unlisted rows tableau10 in source order', () => {
+  it('deals the rows tableau10 in source order, a pinned row spending its turn', () => {
     const display = makePalette({ rows: { colors: { b: '#00f' } } })
-    expect(colorsOf(display)).toEqual({ a: p(0), b: '#00f', c: p(1) })
+    expect(colorsOf(display)).toEqual({ a: p(0), b: '#00f', c: p(2) })
   })
 
   it('deals by another row attribute, first seen first', () => {
@@ -1220,5 +1304,22 @@ describe('a dialog submit of the row colors', () => {
       colors: {},
     })
     expect(getSnapshot(display.configuration)).toBe(before)
+  })
+})
+
+describe('a choice switch', () => {
+  it("returns to an attribute with the config's value colors, the pin standing throughout", () => {
+    const display = makeRowDisplay({ rows: { color: 'group' } })
+    display.setRowColorChannel(
+      withPair(display.rowColorChannel, 'y', '#abcdef'),
+    )
+    display.setRowColorPins(new Map([['a', '#123456']]))
+    display.setRowColorChoice('letter')
+    display.setRowColorChoice('')
+    expect(display.resolvedRowColors.get('b')).toBeUndefined()
+    expect(display.resolvedRowColors.get('a')).toBe('#123456')
+    display.setRowColorChoice('group')
+    expect(display.resolvedRowColors.get('b')).toBe(p(1))
+    expect(display.resolvedRowColors.get('a')).toBe('#123456')
   })
 })

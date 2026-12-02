@@ -1,4 +1,8 @@
-import { getConf, isConfigurationModel } from '@jbrowse/core/configuration'
+import {
+  getConf,
+  isConfigurationModel,
+  readConfObject,
+} from '@jbrowse/core/configuration'
 import { annotationPaletteColorAt } from '@jbrowse/core/ui/colors'
 import { capitalizeFirst } from '@jbrowse/core/util'
 import { predicatesOf } from '@jbrowse/core/util/fieldPredicate'
@@ -52,7 +56,10 @@ import type {
 import type { RowAlias, RowParent } from './arrangeRows.ts'
 import type { RowBand, RowBanding } from './bandRows.ts'
 import type { RowNarrowing } from './narrowRows.ts'
-import type { ConfigModelForFields } from '@jbrowse/core/configuration'
+import type {
+  AnyConfigurationModel,
+  ConfigModelForFields,
+} from '@jbrowse/core/configuration'
 import type { CategoricalScale } from '@jbrowse/core/ui/colorScale'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 import type { SvgControlsStrip } from '@jbrowse/display-kit/renderDisplaySvg'
@@ -126,6 +133,20 @@ export function treeSidebarRowsConfigViews(self: TreeSidebarRowsConfigHost) {
     get rowFocus(): readonly string[] | undefined {
       const kept = getConf(self, ['rows', 'kept'])
       return kept.length ? kept : undefined
+    },
+    /**
+     * #getter
+     * Overridable hook: `rows.hidden`, the rows hidden by name, none where
+     * the display's `rows` declares none (MAF's).
+     */
+    get rowHidden(): readonly string[] {
+      const rows: AnyConfigurationModel = self.configuration.rows
+      const hidden: unknown = Reflect.has(rows, 'hidden')
+        ? readConfObject(rows, 'hidden')
+        : []
+      return Array.isArray(hidden)
+        ? hidden.filter(name => typeof name === 'string')
+        : []
     },
     /**
      * #getter
@@ -593,20 +614,21 @@ export function arrangedRowViews<S extends Row>(
   return {
     /**
      * #getter
-     * What narrows the rows shown: `rowFilter`, then `rowFocus`, through
-     * `rowAlias`. The one narrowing the rows drawn, the rows a run
+     * What narrows the rows shown: `rowFilter`, `rowFocus` and `rowHidden`,
+     * through `rowAlias`. The one narrowing the rows drawn, the rows a run
      * clusters, the tree, a fetch's samples and an export all read.
      */
     get rowNarrowing(): RowNarrowing {
       return {
         kept: self.rowFocus ?? [],
+        hidden: self.rowHidden,
         filter: self.rowFilter,
         rowAlias: self.rowAlias,
       }
     },
     /**
      * #method
-     * `rows` narrowed by `rowNarrowing`: `filter`, then `kept`.
+     * `rows` narrowed by `rowNarrowing`.
      */
     narrowRows<T extends { name: string }>(rows: T[]): T[] {
       return narrowRows(rows, this.rowNarrowing)

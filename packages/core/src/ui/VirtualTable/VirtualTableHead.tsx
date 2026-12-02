@@ -66,7 +66,9 @@ const VirtualTableHead = observer(function VirtualTableHead<R>({
                   : undefined
               }
             >
-              {col.sortValue && onSort ? (
+              {col.headerControl ? (
+                <div className={headerClass}>{col.headerControl}</div>
+              ) : col.sortValue && onSort ? (
                 <button
                   type="button"
                   className={cx(headerClass, classes.sortButton)}
