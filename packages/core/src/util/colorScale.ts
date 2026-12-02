@@ -79,7 +79,8 @@ export type CategoricalSchemeName = (typeof CATEGORICAL_SCHEMES)[number]
 export function isCategoricalScheme(
   scheme: unknown,
 ): scheme is CategoricalSchemeName {
-  return CATEGORICAL_SCHEMES.some(name => name === scheme)
+  const names: readonly unknown[] = CATEGORICAL_SCHEMES
+  return names.includes(scheme)
 }
 
 /** A channel's `scale` as written, Vega-Lite's scale object. */

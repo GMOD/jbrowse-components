@@ -225,9 +225,9 @@ describe('an ordinal scale under a categorical scheme', () => {
     expect(paletteFromSpec('dark2')).not.toContain(past)
     const listedTwo = painted({ scheme: 'set1', domain: ['a', 'b'] })
     expect(listedTwo(['a', 'b'])).toEqual(set1.slice(0, 2))
-    const others = categoricalPalette.filter(c => !set1.includes(c))
+    const others = new Set(categoricalPalette.filter(c => !set1.includes(c)))
     const unlisted = listedTwo(Array.from({ length: 20 }, (_, i) => `u${i}`))
-    expect(unlisted.filter(c => others.includes(c))).toEqual([])
+    expect(unlisted.filter(c => others.has(c))).toEqual([])
   })
 
   test('reverse turns the scheme round', () => {
