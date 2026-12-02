@@ -371,3 +371,35 @@ test('a mismatched --spec fails the run', async () => {
     }),
   ).rejects.toThrow(/render it with "jb2export synteny"/)
 })
+
+// the app reads a spec's assembly name exactly, so another case is a name the
+// config lacks, said before a render
+test('a --spec naming its assembly in another case fails as one the config lacks', async () => {
+  const config = JSON.stringify({
+    assemblies: [
+      {
+        name: 'volvox',
+        sequence: {
+          type: 'ReferenceSequenceTrack',
+          trackId: 'volvox_refseq',
+          adapter: {
+            type: 'TwoBitAdapter',
+            twoBitLocation: {
+              localPath: path.join(dataDir, 'volvox', 'volvox.2bit'),
+            },
+          },
+        },
+      },
+    ],
+  })
+  await expect(
+    renderRegion({
+      config,
+      loc: 'ctgA:1-100',
+      noRasterize: true,
+      spec: JSON.stringify({ type: 'LinearGenomeView', assembly: 'VOLVOX' }),
+    }),
+  ).rejects.toThrow(
+    '--spec opens assembly "VOLVOX", which is not in the config; it has volvox',
+  )
+}, 60000)

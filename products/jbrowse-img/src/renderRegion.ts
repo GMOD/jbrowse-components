@@ -12,6 +12,7 @@ import {
   buildComparative,
   comparativeRole,
   configTrackModifiers,
+  exactAssembly,
   hasComparativeArgs,
   resolveTrackId,
   sequenceTrackId,
@@ -867,6 +868,16 @@ export async function renderRegionReport(
       hasComparativeArgs(argv) ? buildComparative(argv).hosted : [],
     ),
   )
+  // the view opens the spec's name as written, which the app matches exactly
+  if (
+    specAssembly &&
+    !opts.assembly &&
+    !exactAssembly(data.assemblies, specAssembly)
+  ) {
+    throw new Error(
+      `--spec opens assembly "${specAssembly}", which is not in the config; it has ${data.assemblies.map(a => a.name).join(', ')}`,
+    )
+  }
   warnOptionsWithoutEffect(mode, opts)
   const model = await createModel(data)
   printSkippedSvgNotices(model.session)
