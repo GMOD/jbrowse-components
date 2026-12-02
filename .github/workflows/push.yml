@@ -739,6 +739,39 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+  # Walks each in-app tour the docs hand to jbrowse-web (the `tour` URL param)
+  # against this commit's build, acting where the app's own ring is. A renamed
+  # menu item or a control that lost its selector breaks a tour for a reader and
+  # nothing else in CI opens one, so this is the only place it turns up.
+  #
+  # BLOCKING, and scoped the way the cross-backend gate is so that its verdict
+  # can count: --ci reports, without failing, a tour that fetched from a server
+  # we do not run (website/scripts/rehearse-tours.ts).
+  tour_rehearsal:
+    name: In-app tour rehearsal
+    if: ${{ !contains(github.event.head_commit.message, '[update docs only]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Build jbrowse-web
+        uses: ./.github/actions/build-jbrowse-web
+      - name: Rehearse the tours
+        run: pnpm rehearse-tours --ci --shots /tmp/tour-shots
+        working-directory: website
+      # one PNG per step, and `-stuck` on the step a tour stopped at
+      - name: Upload the frames of a failed rehearsal
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: tour-shots
+          path: /tmp/tour-shots
+          retention-days: 7
+          if-no-files-found: ignore
+
   buildwebsite:
     name: Build website
     if: ${{ !contains(github.event.head_commit.message, '[update docs only]') }}

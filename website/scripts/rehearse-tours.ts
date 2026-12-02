@@ -7,6 +7,14 @@
 //   node scripts/rehearse-tours.ts --filter ui/         the ones whose name matches
 //   node scripts/rehearse-tours.ts --shots /tmp/tours   a PNG of each step
 //   node scripts/rehearse-tours.ts --port 3391
+//   node scripts/rehearse-tours.ts --ci                 a tour that fetched from a
+//                                                       server we do not run is
+//                                                       reported, never failed
+//
+// --ci is what keeps this off somebody else's uptime: a tour over a hosted UCSC
+// hub pulls from hgdownload, which stalls often enough to fail a step that is
+// not broken. Such a tour still runs and still reports, and it starts gating
+// the day its data is mirrored onto jbrowse.org.
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
@@ -18,6 +26,7 @@ import {
   videoTours,
 } from '../src/lib/liveLinks.generated.ts'
 import { withHarness } from './dev-harness.ts'
+import { thirdPartyHost } from './our-hosts.ts'
 
 import type { TourStep } from '../../products/jbrowse-web/src/tour/tour.ts'
 import type { KeyInput, Page } from 'puppeteer'
@@ -33,6 +42,7 @@ const { values } = parseArgs({
     filter: { type: 'string' },
     shots: { type: 'string' },
     port: { type: 'string', default: '3391' },
+    ci: { type: 'boolean', default: false },
   },
 })
 const port = Number(values.port)
@@ -95,7 +105,7 @@ async function act(page: Page, step: TourStep) {
   }
 }
 
-async function rehearse(name: string, json: string) {
+async function rehearse(name: string, json: string, outside: Set<string>) {
   const tour = parseTour(json)
   if (!tour) {
     throw new Error('the app cannot read this tour')
@@ -115,6 +125,15 @@ async function rehearse(name: string, json: string) {
   return withHarness(
     { port, viewport: { ...frame, deviceScaleFactor: 1 } },
     async ({ page }) => {
+      page.on('request', request => {
+        const { host, pathname } = new URL(request.url())
+        const other = request.url().startsWith('http')
+          ? thirdPartyHost(host, pathname)
+          : undefined
+        if (other) {
+          outside.add(other)
+        }
+      })
       await page.goto(
         `http://localhost:${port}/${videoLiveRefs[name]}&tour=${encodeURIComponent(json)}`,
       )
@@ -166,15 +185,47 @@ async function rehearse(name: string, json: string) {
 const tours = Object.entries(videoTours).filter(
   ([name]) => !values.filter || name.includes(values.filter),
 )
-const failures: string[] = []
-for (const [name, json] of tours) {
+// One more try for a tour that only talks to our own hosts, since a loaded
+// runner can miss a step's timeout once without the tour being wrong.
+async function walks(name: string, json: string, outside: Set<string>) {
   try {
-    await rehearse(name, json)
+    await rehearse(name, json, outside)
+    return undefined
+  } catch (first) {
+    if (outside.size > 0) {
+      return first
+    }
+    try {
+      await rehearse(name, json, outside)
+      return undefined
+    } catch (second) {
+      return second
+    }
+  }
+}
+
+const failures: string[] = []
+const ungated: string[] = []
+for (const [name, json] of tours) {
+  const outside = new Set<string>()
+  const error = await walks(name, json, outside)
+  if (!error) {
     console.log(`✓ ${name}`)
-  } catch (error) {
+  } else if (values.ci && outside.size > 0) {
+    ungated.push(name)
+    console.log(
+      `~ ${name}: not gated, it fetches from ${[...outside].sort().join(', ')}: ${error}`,
+    )
+  } else {
     failures.push(name)
     console.log(`✗ ${name}: ${error}`)
   }
 }
-console.log(`\n${tours.length - failures.length} of ${tours.length} tours walk`)
+console.log(
+  `\n${tours.length - failures.length - ungated.length} of ${tours.length} tours walk${
+    ungated.length > 0
+      ? `, ${ungated.length} failed on data from a server we do not run`
+      : ''
+  }`,
+)
 process.exit(failures.length > 0 ? 1 : 0)
