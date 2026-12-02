@@ -392,9 +392,8 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     ],
   }),
   // Twenty-five alleles of 48 to 144 kb in one hyperdivergent record, no
-  // graph pane: they knot at any spread. DL238's 144 kb (allele 18) holds,
-  // reversed, a 17.7 kb copy of ce11 chrI:10,303,482-10,319,657, which
-  // MY2693's 77 kb (allele 10) does not.
+  // graph pane: they knot at any spread. DL238's is 144 kb (allele 18) and
+  // MY2693's 77 kb (allele 10), both in the rarest alleles' shared color.
   locusSpec({
     name: 'pangenome/worm_chrII_hyperdivergent',
     species: worm,
@@ -460,6 +459,6 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 120000,
     viewportWidth: 1400,
-    viewportHeight: 900,
+    viewportHeight: 790,
   },
 ]
