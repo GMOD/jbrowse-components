@@ -700,6 +700,18 @@ describe('a marks list in a config file', () => {
     ])
   })
 
+  it('warns on a text writing a constant beside a field, and takes either alone', () => {
+    expect(
+      found([
+        { mark: 'text', encoding: { text: { value: 'VHL', field: 'id' } } },
+        { mark: 'text', encoding: { text: { value: 'VHL' } } },
+        { mark: 'text', encoding: { text: 'id' } },
+      ]),
+    ).toEqual([
+      `warning value-beside-field ${DISPLAY}.marks[0].encoding.text.field`,
+    ])
+  })
+
   it('warns on a filter entry writing equal beside oneOf', () => {
     expect(
       found([{ mark: 'rect' }], {

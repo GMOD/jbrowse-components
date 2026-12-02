@@ -6601,7 +6601,22 @@ export const configManifest: ConfigManifest = {
                     },
                     {
                       "name": "text",
-                      "type": "string"
+                      "type": "MarkTextConfigurationSchema",
+                      "subSlots": [
+                        {
+                          "name": "value",
+                          "type": "(string | undefined)"
+                        },
+                        {
+                          "name": "field",
+                          "type": "string"
+                        }
+                      ],
+                      "schema": "MarkText",
+                      "writes": "whole",
+                      "shorthand": {
+                        "string": "field"
+                      }
                     },
                     {
                       "name": "size",
@@ -9524,7 +9539,22 @@ export const configManifest: ConfigManifest = {
                 },
                 {
                   "name": "text",
-                  "type": "string"
+                  "type": "MarkTextConfigurationSchema",
+                  "subSlots": [
+                    {
+                      "name": "value",
+                      "type": "(string | undefined)"
+                    },
+                    {
+                      "name": "field",
+                      "type": "string"
+                    }
+                  ],
+                  "schema": "MarkText",
+                  "writes": "whole",
+                  "shorthand": {
+                    "string": "field"
+                  }
                 },
                 {
                   "name": "size",
@@ -10547,7 +10577,22 @@ export const configManifest: ConfigManifest = {
                 },
                 {
                   "name": "text",
-                  "type": "string"
+                  "type": "MarkTextConfigurationSchema",
+                  "subSlots": [
+                    {
+                      "name": "value",
+                      "type": "(string | undefined)"
+                    },
+                    {
+                      "name": "field",
+                      "type": "string"
+                    }
+                  ],
+                  "schema": "MarkText",
+                  "writes": "whole",
+                  "shorthand": {
+                    "string": "field"
+                  }
                 },
                 {
                   "name": "size",
@@ -11569,7 +11614,22 @@ export const configManifest: ConfigManifest = {
                 },
                 {
                   "name": "text",
-                  "type": "string"
+                  "type": "MarkTextConfigurationSchema",
+                  "subSlots": [
+                    {
+                      "name": "value",
+                      "type": "(string | undefined)"
+                    },
+                    {
+                      "name": "field",
+                      "type": "string"
+                    }
+                  ],
+                  "schema": "MarkText",
+                  "writes": "whole",
+                  "shorthand": {
+                    "string": "field"
+                  }
                 },
                 {
                   "name": "size",

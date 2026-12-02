@@ -105,6 +105,8 @@ export const MARK_RULES = {
   'legend-beside-value': 'warning',
   /** A color's `name` beside a `field`, whose scale's key names its values. */
   'name-beside-field': 'warning',
+  /** A text channel writing both a constant `value` and a `field`, which the value leaves unread. */
+  'value-beside-field': 'warning',
   /** A `filter` entry writing both `equal` and `oneOf`, which must both pass, so the pair is redundant or admits nothing. */
   'equal-and-oneof': 'warning',
   /** A `minBpPerPx` not below the mark's `maxBpPerPx`, so the mark never draws. */
@@ -246,7 +248,7 @@ export type MarkSnapshot = {
     row?: string
     color?: ColorSlots
     shape?: unknown
-    text?: string
+    text?: string | { field?: string; value?: string }
     size?: WidthSnapshot
     strokeWidth?: WidthSnapshot
   }
@@ -293,7 +295,24 @@ function unwritten(value: unknown): boolean {
 // leaves off and a file may spell out: the two read alike, so a slot at its
 // default is no channel for a rule to find unread.
 function atDefault(channel: string, value: unknown) {
-  return channel === 'text' && value === DEFAULT_TEXT_FIELD
+  return (
+    channel === 'text' &&
+    (value === DEFAULT_TEXT_FIELD ||
+      (typeof value === 'object' &&
+        value !== null &&
+        'field' in value &&
+        value.field === DEFAULT_TEXT_FIELD &&
+        Object.keys(value).length === 1))
+  )
+}
+
+// The field a text channel prints, none where it prints a constant.
+function textFieldOf(text: NonNullable<MarkSnapshot['encoding']>['text']) {
+  return typeof text === 'object'
+    ? text.value === undefined
+      ? (text.field ?? DEFAULT_TEXT_FIELD)
+      : undefined
+    : (text ?? DEFAULT_TEXT_FIELD)
 }
 
 /** The channels a mark's encoding writes, less those at their default. */
@@ -630,15 +649,7 @@ function channelFields(
   spec: MarkSpec,
 ): [slot: string, field: string][] {
   const encoding = mark.encoding ?? {}
-  const {
-    x,
-    x2,
-    row,
-    color = {},
-    shape,
-    text = DEFAULT_TEXT_FIELD,
-    strokeWidth,
-  } = encoding
+  const { x, x2, row, color = {}, shape, text, strokeWidth } = encoding
   const reads = (channel: MarkChannel) => spec.channels.includes(channel)
   const named: [string, string | undefined][] = [
     ['encoding.x', x],
@@ -652,7 +663,7 @@ function channelFields(
         : undefined,
     ],
     ['encoding.shape.field', reads('shape') ? fieldOf(shape) : undefined],
-    ['encoding.text', reads('text') ? text : undefined],
+    ['encoding.text.field', reads('text') ? textFieldOf(text) : undefined],
     [
       'encoding.strokeWidth.field',
       reads('strokeWidth') ? sizeFieldOf(strokeWidth) : undefined,
@@ -718,6 +729,20 @@ function ownProblems(
         'mark-without-value',
         'encoding.y',
         `a ${type} stands at a value, and names no y field while no step before it writes one — a coverage, or an aggregate with one op — so it draws nothing`,
+      ),
+    )
+  }
+  const text = mark.encoding?.text
+  if (
+    typeof text === 'object' &&
+    text.value !== undefined &&
+    text.field !== undefined
+  ) {
+    problems.push(
+      found(
+        'value-beside-field',
+        'encoding.text.field',
+        `prints the constant value "${text.value}" at every instance, so the field ${text.field} is unread; write one of them`,
       ),
     )
   }

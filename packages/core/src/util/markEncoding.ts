@@ -165,7 +165,7 @@ export interface MarkEncodingInput {
   series?: ArrayLike<number>
   color?: MarkColorEncoding | ChannelReader<number>
   shape?: ShapeEncoding | ChannelReader<number>
-  text?: FieldRef | ChannelReader
+  text?: FieldRef | ChannelReader | { value: string }
   tooltip?: FieldRef
   size?: SizeEncoding
 }
@@ -834,6 +834,8 @@ function textLane(walk: LaneContext, textEncoding: MarkEncodingInput['text']) {
   const text = new Array<string>(count)
   if (textEncoding === undefined) {
     text.fill('')
+  } else if (typeof textEncoding === 'object') {
+    text.fill(textEncoding.value)
   } else {
     const read = textChannelReader(table, textEncoding, jexl)
     for (let k = 0; k < count; k++) {

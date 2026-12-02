@@ -170,6 +170,31 @@ const markShapeSchema = ConfigurationSchema(
   },
 )
 
+const markTextSchema = ConfigurationSchema(
+  'MarkText',
+  {
+    /**
+     * #slot marks.encoding.text.value
+     * The text every instance prints, in place of a field's.
+     */
+    value: {
+      type: 'maybeString',
+      description: 'text every instance prints',
+    },
+    /**
+     * #slot marks.encoding.text.field
+     * The feature field, or jexl expression over `feature`, each instance
+     * prints, `name` unset. A feature with nothing there prints nothing.
+     */
+    field: {
+      type: 'featureField',
+      defaultValue: DEFAULT_TEXT_FIELD,
+      description: 'text field, or jexl expression',
+    },
+  },
+  { shorthand: 'field', writes: 'whole', closed: true },
+)
+
 const markEncodingSchema = ConfigurationSchema(
   'MarkEncoding',
   {
@@ -239,14 +264,10 @@ const markEncodingSchema = ConfigurationSchema(
     shape: markShapeSchema,
     /**
      * #slot marks.encoding.text
-     * For a text mark: the feature field, or jexl expression over `feature`,
-     * it prints, `name` unset. A feature with nothing there prints nothing.
+     * For a text mark: what it prints, the `field` it reads, written bare or
+     * as an object, or a constant `{ value }` printed at every instance.
      */
-    text: {
-      type: 'featureField',
-      defaultValue: DEFAULT_TEXT_FIELD,
-      description: 'text field, or jexl expression',
-    },
+    text: markTextSchema,
     /**
      * #slot marks.encoding.size
      * A point's diameter in px. The track menu's Point size writes every

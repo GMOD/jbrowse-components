@@ -10814,6 +10814,47 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         }
       ]
     },
+    "MarkText": {
+      "title": "MarkText",
+      "anyOf": [
+        {
+          "description": "Shorthand for \`{ \\"field\\": ... }\`.",
+          "default": "name",
+          "$ref": "#/$defs/FeatureField",
+          "type": "string"
+        },
+        {
+          "title": "MarkText",
+          "type": "object",
+          "x-closed": true,
+          "properties": {
+            "value": {
+              "description": "text every instance prints.",
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "$ref": "#/$defs/PlainString"
+              }
+            },
+            "field": {
+              "description": "text field, or jexl expression.",
+              "default": "name",
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "$ref": "#/$defs/FeatureField"
+              }
+            }
+          },
+          "patternProperties": {
+            "^_+comment": {}
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
     "MarkSizeScale": {
       "title": "MarkSizeScale",
       "type": "object",
@@ -10992,13 +11033,11 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "text": {
-          "description": "text field, or jexl expression.",
-          "default": "name",
           "if": {
             "type": "null"
           },
           "else": {
-            "$ref": "#/$defs/FeatureField"
+            "$ref": "#/$defs/MarkText"
           }
         },
         "size": {

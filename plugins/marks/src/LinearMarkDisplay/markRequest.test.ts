@@ -50,6 +50,49 @@ test('only a mark with a far foot reaches the other end a mate step found', () =
   expect([...enc.x2]).toEqual([1000])
 })
 
+test('a text mark prints its field, written bare or as an object, or a constant value', () => {
+  const features = [
+    new SimpleFeature({
+      uniqueId: 'a',
+      refName: 'ctgA',
+      start: 0,
+      end: 10,
+      name: 'TP53',
+    }),
+    new SimpleFeature({
+      uniqueId: 'b',
+      refName: 'ctgA',
+      start: 20,
+      end: 30,
+      name: 'VHL',
+    }),
+  ]
+  const printed = (text?: unknown) => {
+    const { encoding, lanes } = markLayerRequest(
+      markOf({
+        mark: 'text',
+        ...(text === undefined ? {} : { encoding: { text } }),
+      }),
+      {},
+      1,
+    )
+    return {
+      encoding: encoding.text,
+      text: encodeFeatures(features, encoding, lanes).text,
+    }
+  }
+  expect(printed()).toEqual({ encoding: 'name', text: ['TP53', 'VHL'] })
+  expect(printed('name')).toEqual({ encoding: 'name', text: ['TP53', 'VHL'] })
+  expect(printed({ field: 'name' })).toEqual({
+    encoding: 'name',
+    text: ['TP53', 'VHL'],
+  })
+  expect(printed({ value: 'site' })).toEqual({
+    encoding: { value: 'site' },
+    text: ['site', 'site'],
+  })
+})
+
 test('a line asks for its series, split by a categorical color, and a stated gap', () => {
   const overlay = markLayerRequest(
     markOf({

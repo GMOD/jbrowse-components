@@ -103,7 +103,11 @@ export function encodingOf(
       markColorOf(mark, filled, undefined, [], inherited, unset),
     ),
     ...(reads('shape') ? { shape: shapeEncoding } : {}),
-    ...(reads('text') && text ? { text } : {}),
+    ...(reads('text') && text.value !== undefined
+      ? { text: { value: text.value } }
+      : reads('text') && text.field
+        ? { text: text.field }
+        : {}),
     // A link's stroke width crosses as the worker's `size`, the lane it
     // fills.
     ...(reads('strokeWidth') && strokeWidth.field !== ''

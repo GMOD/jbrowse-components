@@ -1606,7 +1606,11 @@ interface MarkEncoding {
   row?: FieldRef
   color?: MarkColorEncoding
   shape?: ShapeEncoding
-  text?: FieldRef
+  text?:
+    | FieldRef
+    | {
+        value: string
+      }
   tooltip?: FieldRef
   size?: SizeEncoding
 }
@@ -1633,7 +1637,12 @@ interface MarkEncodingInput {
   series?: ArrayLike<number>
   color?: MarkColorEncoding | ChannelReader<number>
   shape?: ShapeEncoding | ChannelReader<number>
-  text?: FieldRef | ChannelReader
+  text?:
+    | FieldRef
+    | ChannelReader
+    | {
+        value: string
+      }
   tooltip?: FieldRef
   size?: SizeEncoding
 }

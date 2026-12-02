@@ -196,8 +196,8 @@ export interface MarkEncoding {
   row?: FieldRef
   color?: MarkColorEncoding
   shape?: ShapeEncoding
-  /** The field a `text` mark prints, read by that mark alone. */
-  text?: FieldRef
+  /** The field a `text` mark prints, or the text it prints everywhere, read by that mark alone. */
+  text?: FieldRef | { value: string }
   /**
    * The field naming each instance's feature on the hover's first line, a
    * display's `tooltip.field`, read off the whole feature the instance draws.

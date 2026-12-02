@@ -200,6 +200,24 @@ test('a channel the mark does not read waits unread', () => {
   ).toEqual(['warning unread-channel mark 0 encoding.shape'])
 })
 
+test('a text channel takes a field or a constant value, and names the pair', () => {
+  expect(found([{ mark: 'text', encoding: { text: 'name' } }])).toEqual([])
+  expect(
+    found([{ mark: 'text', encoding: { text: { field: 'id' } } }]),
+  ).toEqual([])
+  expect(
+    found([{ mark: 'text', encoding: { text: { value: 'VHL' } } }]),
+  ).toEqual([])
+  expect(
+    found([
+      { mark: 'text', encoding: { text: { value: 'VHL', field: 'id' } } },
+    ]),
+  ).toEqual(['warning value-beside-field mark 0 encoding.text.field'])
+  expect(
+    found([{ mark: 'bar', encoding: { y: 'score', text: { value: 'VHL' } } }]),
+  ).toEqual(['warning unread-channel mark 0 encoding.text'])
+})
+
 test('a width on a mark that draws none waits unread, and a point or a rule reads a number alone', () => {
   expect(found([{ mark: 'rect', encoding: { size: 8 } }])).toEqual([
     'warning unread-size mark 0 encoding.size',
@@ -589,7 +607,7 @@ test('every channel reading a field the steps unmade is named, and the facet fie
         encoding: {},
       },
     ]),
-  ).toEqual(['warning unwritten-field mark 0 encoding.text'])
+  ).toEqual(['warning unwritten-field mark 0 encoding.text.field'])
   expect(found([{ ...depth({ x: 'thickStart', row: 'lane' }) }])).toEqual([
     'warning unwritten-field mark 0 encoding.x',
     'warning unwritten-field mark 0 encoding.row',
