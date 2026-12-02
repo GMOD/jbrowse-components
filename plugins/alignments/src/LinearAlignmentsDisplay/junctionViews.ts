@@ -1,8 +1,6 @@
 import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
 
 import { regionFinder } from '../features/junctions/bandFeed.ts'
-import { visibleRegionJunctions } from '../features/junctions/computeOverlay.ts'
-import { mergeJunctions } from '../features/junctions/junctions.ts'
 import {
   joinSupportingReadSlots,
   junctionSupportingReadSlots,
@@ -13,7 +11,6 @@ import { junctionKeyOf } from './keyWindows.ts'
 import type { CanonicalRefName, RegionInfo } from '../features/arcs/arcTypes.ts'
 import type { MergedJunction } from '../features/junctions/junctions.ts'
 import type { HoveredJunction } from '../features/junctions/supportingReads.ts'
-import type { JunctionFilter } from '../shared/types.ts'
 import type { LaneSection } from './lanes.ts'
 import type { KeyWindow } from '@jbrowse/display-kit/keyWindows'
 
@@ -21,10 +18,9 @@ import type { KeyWindow } from '@jbrowse/display-kit/keyWindows'
 export interface JunctionViewsHost {
   view: {
     initialized: boolean
-    visibleRegions: readonly { refName: string; displayedRegionIndex: number }[]
+    visibleRegions: readonly { displayedRegionIndex: number }[]
   }
   showJunctions: boolean
-  junctionFilter: JunctionFilter
   renderSections: readonly LaneSection[]
   showPileup: boolean
   showsGroupLabels: boolean
@@ -45,18 +41,16 @@ export interface JunctionViewsHost {
  * the reads supporting one.
  */
 export function junctionViews(self: JunctionViewsHost) {
-  // The regions on screen as a value a pan frame compares equal:
-  // `view.visibleRegions` rebuilds fresh objects every frame, and the
-  // merge only needs which regions are on screen and what each is called,
-  // as the assembly calls it.
-  const junctionRegions = stableIdentityComputed(() => {
+  const screenRegions = stableIdentityComputed(() => {
     const view = self.view
-    return view.initialized
-      ? view.visibleRegions.map(r => ({
-          refName: self.canonicalViewRefName(r.refName),
-          displayedRegionIndex: r.displayedRegionIndex,
-        }))
-      : []
+    const visible = new Set(
+      view.initialized
+        ? view.visibleRegions.map(r => r.displayedRegionIndex)
+        : [],
+    )
+    return self.canonicalLoadedRegionInfos.filter(r =>
+      visible.has(r.displayedRegionIndex),
+    )
   })
   const regionRefName = (i: number) => {
     const region = self.loadedRegions.get(i)
@@ -65,61 +59,24 @@ export function junctionViews(self: JunctionViewsHost) {
   return {
     /**
      * #getter
-     * The junctions each lane draws, merged over the regions on screen,
-     * in stacking order: those its loaded regions' merge passes
-     * (`loadedJunctionsByGroup`), so what is on screen never decides
-     * whether a junction passes the filter or can hang, and a split
-     * junction's share of depth is the loaded merge's. A join between
-     * references is the loaded merge's own, drawn where a loaded region on
-     * screen holds a foot, as its copy at the start, which files it, may
-     * be off screen. The band, its chips
-     * and the key all read this one list. A gesture owes none of it: it reads
-     * loaded data, the on-screen region set and the junction filters, and
-     * only the count labels (`junctionLabels`) read the pan. Not a lane
-     * field: a lane feeds the LAYOUT, which the on-screen region set must
-     * never reach.
+     * The junctions each lane draws: those its loaded regions' merge passes
+     * (`loadedJunctionsByGroup`), as that merge counts them, which touch a
+     * loaded region on screen. One within a reference touches it where its
+     * span meets the region, and a join between references where a foot
+     * lies in it. The band, its chips and the key all read this one list.
+     * It follows the loaded data, the filters and which regions are on
+     * screen, never the pan within them: only the count labels
+     * (`junctionLabels`) read that. Not a lane field: a lane feeds the
+     * LAYOUT, which the on-screen region set must never reach.
      */
     get junctionSections() {
-      const view = self.view
-      if (!self.showJunctions || !view.initialized) {
-        return []
-      }
-      const unfloored = { ...self.junctionFilter, minSplitFraction: undefined }
-      const regions = junctionRegions.get()
-      const visible = new Set(regions.map(r => r.displayedRegionIndex))
-      const onScreen = regionFinder(
-        self.canonicalLoadedRegionInfos.filter(r =>
-          visible.has(r.displayedRegionIndex),
-        ),
-      )
-      const footOnScreen = (j: MergedJunction) =>
-        onScreen(j.refName, j.start) !== undefined ||
-        onScreen(j.endRefName, j.end) !== undefined
-      return self.renderSections.map(sec => {
-        const loaded = self.loadedJunctionsByGroup.get(sec.groupKey)
-        return {
-          groupKey: sec.groupKey,
-          junctionsStripKeys: sec.junctionsStripKeys,
-          junctions: [
-            ...[
-              ...mergeJunctions(
-                visibleRegionJunctions(sec.rawPileupMap, regions),
-                unfloored,
-                self.canonicalRefName,
-              ).values(),
-            ].flatMap(j => {
-              const passing =
-                j.endRefName === j.refName ? loaded?.get(j.key) : undefined
-              return passing
-                ? [{ ...j, splitFraction: passing.splitFraction }]
-                : []
-            }),
-            ...[...(loaded?.values() ?? [])].filter(
-              j => j.endRefName !== j.refName && footOnScreen(j),
-            ),
-          ],
-        }
-      })
+      return self.showJunctions && self.view.initialized
+        ? sectionsOnScreen(
+            self.renderSections,
+            self.loadedJunctionsByGroup,
+            screenRegions.get(),
+          )
+        : []
     },
 
     /**
@@ -205,4 +162,27 @@ export function junctionViews(self: JunctionViewsHost) {
             )
     },
   }
+}
+
+function sectionsOnScreen(
+  sections: readonly LaneSection[],
+  loaded: ReadonlyMap<string, ReadonlyMap<string, MergedJunction>>,
+  screen: readonly RegionInfo[],
+) {
+  const holding = regionFinder(screen)
+  const touches = (j: MergedJunction) =>
+    j.endRefName === j.refName
+      ? screen.some(
+          r =>
+            r.refName === j.refName &&
+            Math.min(j.start, j.end) <= r.end &&
+            Math.max(j.start, j.end) >= r.start,
+        )
+      : holding(j.refName, j.start) !== undefined ||
+        holding(j.endRefName, j.end) !== undefined
+  return sections.map(sec => ({
+    groupKey: sec.groupKey,
+    junctionsStripKeys: sec.junctionsStripKeys,
+    junctions: [...(loaded.get(sec.groupKey)?.values() ?? [])].filter(touches),
+  }))
 }

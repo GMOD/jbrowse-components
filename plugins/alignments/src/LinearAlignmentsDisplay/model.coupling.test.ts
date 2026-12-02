@@ -1818,6 +1818,116 @@ describe('a join between chromosomes passes the split floor on both feet, whatev
   })
 })
 
+// One splice junction from ctgA:900 to ctgA:2100, its two feet in two displayed
+// regions. The region at its donor holds 3 reverse-tagged reads of it, the one
+// at its acceptor 10 forward-tagged.
+describe('a junction draws as the loaded regions merge it, whichever of them is on screen', () => {
+  const near = { assemblyName: 'volvox', refName: 'ctgA', start: 0, end: 1000 }
+  const far = {
+    assemblyName: 'volvox',
+    refName: 'ctgA',
+    start: 2000,
+    end: 3000,
+  }
+  const copy = (count: number, fwd: number, rev: number) => ({
+    groups: [
+      {
+        key: '',
+        label: '',
+        data: {
+          ...makeEmptyPileupData(),
+          ...junctionData([{ start: 900, end: 2100, count, fwd, rev }]),
+        },
+      },
+    ],
+  })
+  function splitDisplay(minReads: number) {
+    const display = createDisplay({ regions: [near, far] })
+    display.setShowJunctions(true)
+    display.setJunctionFilter({ minReads })
+    display.setRpcData(0, copy(3, 0, 3), near)
+    display.setRpcData(1, copy(10, 10, 0), far)
+    return display
+  }
+  const drawnAt = (display: ReturnType<typeof splitDisplay>) =>
+    [
+      [2.5, 0],
+      [1, 0],
+    ].map(([bpPerPx, offsetPx]) => {
+      display.view.setNewView(bpPerPx!, offsetPx!)
+      return {
+        visible: display.view.visibleRegions.map(r => r.displayedRegionIndex),
+        drawn: display.junctionSections.flatMap(sec =>
+          sec.junctions.map(j => `${j.key} ${j.count} ${j.strand}`),
+        ),
+      }
+    })
+
+  test('its count and strand are the deeper copy’s with that copy off screen', () => {
+    const drawn = ['ctgA:900:2100 10 1']
+    expect(drawnAt(splitDisplay(0))).toEqual([
+      { visible: [0, 1], drawn },
+      { visible: [0], drawn },
+    ])
+  })
+
+  test('a copy on screen under the read floor draws at the count that passed it', () => {
+    const drawn = ['ctgA:900:2100 10 1']
+    expect(drawnAt(splitDisplay(5))).toEqual([
+      { visible: [0, 1], drawn },
+      { visible: [0], drawn },
+    ])
+  })
+
+  test('a junction draws while its span meets a region on screen, a foot there or not', () => {
+    const mid = { ...near, start: 1400, end: 1600 }
+    const display = createDisplay({ regions: [near, mid, far] })
+    display.setShowJunctions(true)
+    display.setJunctionFilter({ minReads: 0 })
+    const lane = (spans: [number, number][]) => ({
+      groups: [
+        {
+          key: '',
+          label: '',
+          data: {
+            ...makeEmptyPileupData(),
+            ...junctionData(
+              spans.map(([start, end]) => ({ start, end, count: 4 })),
+            ),
+          },
+        },
+      ],
+    })
+    display.setRpcData(0, lane([[900, 2100]]), near)
+    display.setRpcData(1, lane([]), mid)
+    display.setRpcData(
+      2,
+      lane([
+        [900, 2100],
+        [2200, 2800],
+      ]),
+      far,
+    )
+    expect(
+      [
+        [1, 0],
+        [0.1, 10_500],
+      ].map(([bpPerPx, offsetPx]) => {
+        display.view.setNewView(bpPerPx!, offsetPx!)
+        return {
+          visible: display.view.visibleRegions.map(r => r.displayedRegionIndex),
+          drawn: display.junctionSections.flatMap(sec =>
+            sec.junctions.map(j => j.key),
+          ),
+        }
+      }),
+    ).toEqual([
+      { visible: [0], drawn: ['ctgA:900:2100'] },
+      { visible: [1], drawn: ['ctgA:900:2100'] },
+    ])
+  })
+})
+
 // The same five reads with ctgA and ctgB displayed whole and the view on the
 // ctgA breakend: a region is loaded where its window was fetched.
 describe('a join between chromosomes draws only while loaded regions hold both its feet', () => {

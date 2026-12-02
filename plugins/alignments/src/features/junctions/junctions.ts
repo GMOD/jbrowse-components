@@ -184,15 +184,10 @@ export interface RegionJunctions {
 // strict subset. Every region's count is a lower bound, so the largest is the
 // best available estimate, and the heavier copy wins the strand tint with it.
 //
-// Callers pass different region sets on purpose: the layout merges every LOADED
-// region (it must not depend on pan), the geometry merges the VISIBLE ones (a
-// junction only an off-screen region reported shouldn't draw at all). A depth
-// share can fail on the loaded set and pass on a visible subset, which lacks
-// the deeper foot, so the geometry draws only a junction the loaded merge
-// passes, at its share (`junctionSections`): every drawn junction is one the
-// layout also saw. A join between references draws the loaded merge's
-// junction itself wherever a region on screen holds a foot, since its copy at
-// the start may be off screen.
+// The display merges every LOADED region once (`loadedJunctionsByGroup`), and
+// the band draws those junctions that touch a region on screen
+// (`junctionSections`): a subset of the regions could only count fewer reads
+// and miss the deeper foot.
 //
 // MERGE FIRST, CLASSIFY, FILTER AFTER, and the order is the whole reason this is
 // two loops. Both filters test a property of the JUNCTION and the merge is what
