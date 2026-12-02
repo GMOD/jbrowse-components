@@ -2,6 +2,7 @@ import { getClip, getLengthSansClipping } from '@jbrowse/cigar-utils'
 
 import { PerBaseColumns } from '../features/alignedBaseWalk.ts'
 import {
+  dropBisulfiteConversions,
   extractBisulfite,
   extractMethylation,
   extractModifications,
@@ -225,6 +226,7 @@ export function extractFeatureArrays<T extends FeatureData>(
     // the CIGAR. Widened a base each side because the walk's window test is
     // half-open: an intron abutting the region, as every intron does when
     // collapsed-intron padding is 0, overlaps no base of it and was dropped.
+    const mismatchesBefore = cigarOutput.mismatches.length
     if (isMismatch) {
       extractCigarFeatures(
         feature,
@@ -278,6 +280,14 @@ export function extractFeatureArrays<T extends FeatureData>(
     }
 
     if (baseLayer?.field === 'bisulfite' && regionSequence !== undefined) {
+      dropBisulfiteConversions(
+        feature,
+        strand,
+        cigarOutput.mismatches,
+        mismatchesBefore,
+        regionSequence,
+        regionSequenceStart ?? region.start,
+      )
       extractBisulfite(
         feature,
         readIndex,

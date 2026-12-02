@@ -2,9 +2,12 @@ import { methylated5mC } from '@jbrowse/core/ui/theme'
 import { SimpleFeature } from '@jbrowse/core/util'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 
-import { extractBisulfite } from './extract.ts'
+import { dropBisulfiteConversions, extractBisulfite } from './extract.ts'
 
-import type { ModificationEntry } from '../../shared/webglRpcTypes.ts'
+import type {
+  MismatchData,
+  ModificationEntry,
+} from '../../shared/webglRpcTypes.ts'
 import type { CytosineContext } from '@jbrowse/modifications-utils'
 
 // reference (lowercase, as the worker lowercases it). Cytosine contexts:
@@ -143,5 +146,59 @@ describe('single-color mode (twoColor false) draws methylated only', () => {
       [8, 1],
     ])
     expect([...single]).toEqual([...two])
+  })
+})
+
+describe('dropBisulfiteConversions', () => {
+  const mismatch = (position: number, base: string): MismatchData => ({
+    readIndex: 0,
+    position,
+    base: base.charCodeAt(0),
+    strand: 1,
+    qual: 30,
+  })
+
+  const readFeature = (strand: number, flags: number) =>
+    new SimpleFeature({
+      uniqueId: 'r1',
+      refName: 'ctg',
+      start: 0,
+      end: REF.length,
+      strand,
+      flags,
+    })
+
+  function drop(strand: number, flags: number, mismatches: MismatchData[]) {
+    dropBisulfiteConversions(
+      readFeature(strand, flags),
+      strand,
+      mismatches,
+      0,
+      REF,
+      0,
+    )
+    return mismatches.map(m => m.position)
+  }
+
+  // pos4 c->T is the forward read's conversion; pos2 g->A and pos0 a->T are
+  // real differences on that strand
+  const reads = () => [mismatch(0, 'T'), mismatch(2, 'A'), mismatch(4, 'T')]
+
+  test('forward read 1 drops reference C read as T in every context', () => {
+    expect(drop(1, 0, reads())).toEqual([0, 2])
+  })
+
+  test('reverse read 1 drops reference G read as A instead', () => {
+    expect(drop(-1, 16, reads())).toEqual([0, 4])
+  })
+
+  test('forward read 2 converts the other strand, like a reverse read 1', () => {
+    expect(drop(1, 128, reads())).toEqual([0, 4])
+  })
+
+  test('leaves the mismatches of earlier reads alone', () => {
+    const mismatches = [mismatch(4, 'T'), ...reads()]
+    dropBisulfiteConversions(readFeature(1, 0), 1, mismatches, 1, REF, 0)
+    expect(mismatches.map(m => m.position)).toEqual([4, 0, 2])
   })
 })

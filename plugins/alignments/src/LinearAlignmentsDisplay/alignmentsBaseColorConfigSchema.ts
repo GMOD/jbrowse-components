@@ -12,8 +12,10 @@ import { BASE_COLOR_FIELDS } from '../shared/types.ts'
  * with. `modifications` paints the MM/ML calls and `bisulfite` the conversion
  * state against the reference, both through `pileup.bases.filter` and
  * `unmodified`; `baseQuality` and `base` paint every aligned base. A string is
- * the field. While a modification field paints, mismatches draw grey, and a
- * read that no `encoding.color` paints takes a pale strand tint.
+ * the field. While a modification field paints, mismatches draw grey, and
+ * under `bisulfite` a read's C→T (or G→A) conversion is its call rather than
+ * a mismatch and draws no mismatch mark. A read that no `encoding.color` paints takes a
+ * pale strand tint.
  *
  * #example
  * ```js

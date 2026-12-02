@@ -26,7 +26,10 @@ import {
 } from '../alignedBaseWalk.ts'
 
 import type { BaseLayer, BasesFilter } from '../../shared/types.ts'
-import type { ModificationEntry } from '../../shared/webglRpcTypes.ts'
+import type {
+  MismatchData,
+  ModificationEntry,
+} from '../../shared/webglRpcTypes.ts'
 import type { Feature, Region } from '@jbrowse/core/util'
 import type {
   CytosineContext,
@@ -275,6 +278,43 @@ export function extractMethylation(
   }
 }
 
+// Bisulfite converts only the read's own template strand, which is reverse XOR
+// second-of-pair (IGV's rule): true when the read sees the conversion as G->A.
+function bisulfiteReadsG(feature: Feature, strand: number) {
+  const isSecondOfPair = (getFlags(feature) & SAM_FLAG_SECOND_IN_PAIR) !== 0
+  return (strand === -1) !== isSecondOfPair
+}
+
+/**
+ * Under the bisulfite layer a conversion is the methylation call, not a
+ * variant: drops the read's mismatches from `from` on that are its strand's
+ * conversion (reference C read as T, or G read as A), in every cytosine
+ * context. Any other mismatch, a G->A on a C->T read included, stays.
+ */
+export function dropBisulfiteConversions(
+  feature: Feature,
+  strand: number,
+  mismatches: MismatchData[],
+  from: number,
+  regionSequence: string,
+  regionSequenceStart: number,
+) {
+  const flip = bisulfiteReadsG(feature, strand)
+  const ref = flip ? 'g' : 'c'
+  const converted = (flip ? 'A' : 'T').charCodeAt(0)
+  let kept = from
+  for (let i = from; i < mismatches.length; i++) {
+    const mm = mismatches[i]!
+    const isConversion =
+      mm.base === converted &&
+      regionSequence[mm.position - regionSequenceStart] === ref
+    if (!isConversion) {
+      mismatches[kept++] = mm
+    }
+  }
+  mismatches.length = kept
+}
+
 // Bisulfite/EM-seq has no MM/ML tags: methylation is read from C->T conversion
 // against the reference. Unmethylated C is converted (read T); methylated C is
 // protected (read C). Produces the same methylated/unmethylated marks as the
@@ -304,15 +344,11 @@ export function extractBisulfite(
   if (!cigarOps?.length || !seq) {
     return
   }
-  const flags = getFlags(feature)
   const isReverse = strand === -1
-  const isSecondOfPair = (flags & SAM_FLAG_SECOND_IN_PAIR) !== 0
-
-  // Bisulfite converts only the read's own template strand. That strand is
-  // reverse XOR second-of-pair (IGV's rule). On it we read genomic C as read
-  // C=methylated / T=unmethylated; otherwise genomic G as read G / A. The
-  // reference (regionSequence) is lowercased; read bases are uppercased.
-  const flip = isReverse !== isSecondOfPair
+  // On the converted strand genomic C reads C=methylated / T=unmethylated;
+  // otherwise genomic G reads G / A. The reference (regionSequence) is
+  // lowercased; read bases are uppercased.
+  const flip = bisulfiteReadsG(feature, strand)
   const wantRef = flip ? 'g' : 'c'
   const methRead = flip ? 'G' : 'C'
   const unmethRead = flip ? 'A' : 'T'
