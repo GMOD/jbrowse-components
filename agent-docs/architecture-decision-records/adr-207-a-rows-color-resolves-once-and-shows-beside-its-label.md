@@ -105,3 +105,10 @@ config naming it is refused, as any closed schema refuses an unknown member.
 
 What None means, what a choice starts from and what a reset writes are
 [ADR-209](adr-209-each-row-is-a-choice-like-an-attribute.md)'s.
+
+## Amended 2026-12-02: the dialog is a drawer, and its swatch can be the bar
+
+[ADR-298](adr-298-the-row-arrangement-dialog-is-a-drawer-that-writes-live.md) replaces the one dialog with one drawer. Its swatch reads
+`rowColorPaintsMarks`: a square where the row's color paints the marks, and
+the label's bar where it does not. MAF and the mark display answer the hook,
+MAF never and a mark display while some mark takes the row color.

@@ -217,8 +217,8 @@ track is configured with a Newick guide tree.
 
 - **Show → Show tree** toggles the dendrogram and **Show row labels** the
   species names, and **Show tree branch lengths** draws the tree to scale.
-- **Edit row arrangement...** reorders, relabels and recolors rows. The
-  arrangement is the display's
+- **Edit colors/arrangement...** opens a drawer that reorders, relabels and
+  recolors rows as you edit. The arrangement is the display's
   [`rows`](/docs/config/linearmafdisplay/#slot-rows) setting, so it survives
   unticking the track and an undo takes it back.
 - **Order with a tree:** a guide tree rotates so the species listed first come
@@ -231,10 +231,10 @@ track is configured with a Newick guide tree.
 
 ### Selecting a subtree
 
-Click an internal node of the tree to filter the track to that clade, or pick a
-set of species from **Edit row arrangement...**. The tree redraws as the pruned
-dendrogram of the kept species, and **Clustering → Show all rows** restores them
-all. The focus is stored in `rows.kept`.[^kept]
+Click an internal node of the tree to filter the track to that clade, or pick
+**Show only this row** from a species' ⋮ in **Edit colors/arrangement...**. The
+tree redraws as the pruned dendrogram of the kept species, and **Clustering →
+Show all rows** restores them all. The focus is stored in `rows.kept`.[^kept]
 
 ### Clustering rows by identity
 

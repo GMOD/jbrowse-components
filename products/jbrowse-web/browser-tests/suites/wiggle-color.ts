@@ -42,10 +42,18 @@ const suite: TestSuite = {
           10000,
         )
         await colorItem.click()
-        await delay(500)
+        await findByTestId(page, 'plot-color-row', 10000)
 
         // the two swatches say a constant and a cut; a ramp or several cuts is
-        // the plot box behind the same dialog
+        // the plot box behind the drawer's ⋮
+        const drawerMenu = await findByTestId(
+          page,
+          'drawer-position-button',
+          10000,
+        )
+        await drawerMenu.click()
+        await delay(300)
+
         const plotItem = await findByText(page, 'Edit plot...', 10000)
         await plotItem.click()
         await delay(500)

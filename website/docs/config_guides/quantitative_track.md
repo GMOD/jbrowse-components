@@ -160,7 +160,7 @@ puts every source back in one shared plot box, and
 order. The same object takes `labels`, a label per source by name, and
 [`colors`](/docs/config/quantitativerows/#slot-colors), a color per source.
 **Edit colors/arrangement...** in the track menu writes both, as settings a
-reader can undo or reset, and its "Color rows by" choice writes `rows.color`.
+reader can undo or reset, and its **Color by** choice writes `rows.color`.
 
 ### The subadapters form
 

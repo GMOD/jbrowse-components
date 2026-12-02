@@ -221,9 +221,10 @@ draws a line between rows once they are tall enough to hold one.
 Rows start sorted by value, digits by magnitude, with the row of features with
 no value last. To change the order:
 
-- **Edit colors/arrangement...** reorders, relabels or hand-picks rows in a
-  dialog, and `rows.sort` pins an explicit order in config: the values it lists
-  lead, and the rest sort.
+- **Edit colors/arrangement...** opens a drawer whose row ⋮ moves a row to the
+  top or bottom and renames it, and whose column headers sort the rows; a row's
+  checkbox shows or hides it. `rows.sort` pins an explicit order in config: the
+  values it lists lead, and the rest sort.
 - **Sort rows by _field_ here**, from a feature's right-click menu, orders rows
   by the value each has at that exact base, like an alignments track's
   sort-by-base. Rows compare on what colors the blocks, the same as clustering:

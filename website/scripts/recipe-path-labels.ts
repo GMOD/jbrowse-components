@@ -105,11 +105,11 @@ export const PATH_ROOTS = new Set([
 export const PATH_PROSE = new Set([
   // a drag on the ruler, before the selection menu's row
   'Drag a selection across the ruler',
-  // the tree sidebar's own drag/checkbox/swatch affordances, none of them menu
-  // rows
+  // the row arrangement drawer's checkbox and row ⋮ affordances, none of them
+  // menu rows
   'untick the rows you do not want',
-  'drag the rows into order',
-  // the arrangement dialog's one-line plot color, above the rows
+  "Move to top in each row's ⋮, from the last row up",
+  // the row arrangement drawer's one-line plot color
   'the plot color swatches',
   // a right-click on the data, before the context menu's row
   'Right-click the track at the column to sort on',

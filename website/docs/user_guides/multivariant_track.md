@@ -191,14 +191,14 @@ any attribute you supply. These slots configure it:
   attributes.
 - `rows.color` on the display takes one of those column names and tints the
   per-sample rows by that attribute, over any color the TSV gives a row. A
-  sample's swatch in the arrangement editor pins that row's color
-  (`rows.colors`) over both. **Color rows by → None** clears the attribute and
-  restores the TSV's colors, keeping pinned colors; **Reset row order** clears
-  the pins.
+  sample's swatch in the **Edit colors/arrangement...** drawer pins that row's
+  color (`rows.colors`) over both. **None** in its **Color by** clears the
+  attribute and restores the TSV's colors, keeping pinned colors; **Reset row
+  order** clears the pins.
 - `facet` bands the rows so each value of a column is contiguous: the column's
   name, or `{ "field": …, "sort": [...] }` with the band order. Each band's name
   runs up a strip beside the dendrogram. The bands override your arranged order,
-  so a sample dragged into another band snaps back, and clustering clusters each
+  so a sample moved into another band snaps back, and clustering clusters each
   band separately, with a dendrogram per band.
 - [`rows.sort`](/docs/config/rowarrangement/#slot-sort) names the samples that
   lead the rows; the rest keep the file's order, and a grouping attribute bands

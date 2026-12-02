@@ -83,15 +83,19 @@ reads a mappability track with **Minimum**, the worst position in each bin.
 
 ### Colors
 
-**Edit colors/arrangement...** opens the plot's two colors on one line, one
-above the baseline and one below; a flat plot uses one color for both.
+**Edit colors/arrangement...** opens a drawer beside the view. Each change
+redraws the track as you make it, and Ctrl+Z undoes it. On a single-source track
+the drawer holds the plot's two colors on one line, one above the baseline and
+one below; a flat plot uses one color for both.
 
-- **Subtracks** are listed beneath. **Color rows by → Each row** picks a
-  subtrack's color there, and on overlapping plots gives each subtrack a
-  separate palette entry.
-- **Edit plot...** in that dialog sets the rest: a ramp
+- **Subtracks** are listed in a table on a multi-source track, each with a
+  checkbox that shows or hides it and a swatch that picks its color. On
+  overlapping plots, **Color by → Subtrack** gives each subtrack a separate
+  palette entry.
+- **Edit plot...** in the drawer's ⋮ menu sets the rest: a ramp
   (`{ "field": "score", "scale": "linear", "scheme": "viridis" }`), the colors a
-  heatmap fades through, or several cut points with a color per band.
+  heatmap fades through, or several cut points with a color per band. On a
+  multi-source track it also holds the plot's two colors.
 
 The
 [quantitative track configuration](/docs/config_guides/quantitative_track#colors)

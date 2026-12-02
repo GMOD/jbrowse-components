@@ -460,9 +460,9 @@ the value the bars grow from.
 `bicolorPivot` do not migrate**: MST drops a snapshot key the model no longer
 declares, so a track that named one of them reopens in the default colors.
 `scale.domainMid` is new on the ramp. The track menu no longer has a color row:
-**Edit colors/arrangement...** offers the plot's two colors on one line, and
-**Edit plot...** opens the shared plot dialog on the same object a config file
-holds.
+**Edit colors/arrangement...** offers a single-source plot's two colors on one
+line, and **Edit plot...** opens the shared plot dialog on the same object a
+config file holds.
 
 [](/docs/config/wigglecolor) lists the members.
 

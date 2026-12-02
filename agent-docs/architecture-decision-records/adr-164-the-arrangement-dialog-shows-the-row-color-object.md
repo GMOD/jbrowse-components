@@ -128,6 +128,13 @@ gradient painting, the cases where it can turn the palette on.
 - A config writing `rowColor: 'group'` on wiggle now colors by group, where it
   did nothing before.
 
+## Amended 2026-12-02: the dialog is a drawer
+
+[ADR-298](adr-298-the-row-arrangement-dialog-is-a-drawer-that-writes-live.md) replaces the dialog with a drawer that writes each change at once, so the
+draft, Submit and Cancel are gone. A swatch's picker offers Automatic in place
+of the Clear buttons, and the Other swatch and its None state leave the UI.
+The row color object it shows is unchanged.
+
 ## Rejected
 
 - **Each row's color as a `name` pair, materialised on a recolor** (what

@@ -76,6 +76,14 @@ palette, and a reset was the way back to the config's value colors.
   it is the same object as None and the dialog reopens on None; on an
   overlay, Other on None with no pick does the same.
 
+## Amended 2026-12-02: the choices are a select, and Other leaves
+
+[ADR-298](adr-298-the-row-arrangement-dialog-is-a-drawer-that-writes-live.md) draws the choices as one "Color by" select: None, the attributes, and Each
+row under the key's own row noun, offered only where the rows share one panel
+or while it is the choice. The Other control leaves the UI; `scale.unknown`
+stays in the schema, and "(no value)" is an ordinary value whose swatch shows
+the color its rows draw in.
+
 ## Rejected
 
 - **Dropping hand-picked colors for attributes only**: hand-picked

@@ -301,8 +301,7 @@ and `encoding.color` is a `linear` color scale mapping the score across a
 }
 ```
 
-**Edit colors/arrangement... → Edit plot...** in the track menu changes the
-ramp's colors.
+**Advanced → Edit plot...** in the track menu changes the ramp's colors.
 
 Rings stack inward from the ideogram in the order the view's `tracks` lists
 them, and the ribbons draw inside the innermost ring, so the density entry goes

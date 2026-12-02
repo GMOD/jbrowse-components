@@ -46,6 +46,13 @@ two spellings of one idea.
 - A spec that wrote `laneFilter: { only: lanes }, domain: lanes` writes
   `rows: { domain: lanes, kept: lanes }`.
 
+## Amended 2026-12-02: `rows.hidden` on the row displays
+
+[ADR-298](adr-298-the-row-arrangement-dialog-is-a-drawer-that-writes-live.md) adds `rows.hidden` to `Rows` (wiggle, variant, marks), written by a row
+checkbox in its drawer. The rejection below was for menu hides with no editor,
+and it still holds for this display's lanes, whose hides stay in
+`hiddenLaneNames`.
+
 ## Rejected alternatives
 
 - **`rows.hidden` beside `rows.kept`.** A hide-set is interaction state the

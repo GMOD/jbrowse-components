@@ -103,6 +103,14 @@ there.
   (`scoreRampReplacesAxis`), so the y scale's one guide still shows its
   domain.
 
+## Amended 2026-12-02: the plot color line never hides
+
+Where subtrack colors paint, the plot color line still shows, says a pick
+there replaces them, and stays editable; on a multi-row wiggle it lives in
+Edit plot.... Where a written plot color keeps the row colors off the marks,
+a Color by choice parks it in the same action (`colorRowsBy`), and a row's
+swatch draws as the label's bar ([ADR-298](adr-298-the-row-arrangement-dialog-is-a-drawer-that-writes-live.md)).
+
 ## Rejected
 
 | Alternative | Why |

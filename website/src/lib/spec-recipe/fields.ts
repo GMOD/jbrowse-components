@@ -460,7 +460,7 @@ function colorStep(
         (asList(scale.domain) ?? []).length <= 1)
       ? {
           path: `${editor} → the plot color swatches`,
-          note: 'The two colors the plot is drawn in, above and below the baseline; both the same paints a flat plot.',
+          note: "The two colors the plot is drawn in, above and below the baseline; both the same paints a flat plot. A track with several subtracks holds them under Edit plot... in the drawer's ⋮.",
         }
       : {
           path: `${TRACK_MENU} → Advanced → Edit plot...`,
@@ -574,7 +574,7 @@ function rowsColorStep(
     : undefined
 }
 
-// `rows.colors`, each row's own swatch in the arrangement dialog.
+// `rows.colors`, each row's own swatch in the row arrangement drawer.
 function rowsColorsStep(
   value: unknown,
   { displayType }: FieldContext,
@@ -584,7 +584,7 @@ function rowsColorsStep(
   return editor && colors && Object.keys(colors).length > 0
     ? {
         path: `${TRACK_MENU} → ${editor}`,
-        note: 'The grid in that dialog has a Color column: set a color on each row you want tinted.',
+        note: 'The drawer lists each row with a swatch: pick a color on each row you want tinted, or Set color... in its ⋮ where no swatch shows.',
       }
     : undefined
 }
@@ -713,15 +713,15 @@ function rowHeightPath(step: number | 'fit', presets: readonly RowHeightPreset[]
       : `${TRACK_MENU} → Row height → Custom... → ${step}px`
 }
 
-// The one dialog that edits row order, labels and which rows are shown. Each
-// display names its menu item for what its own dialog covers.
+// The one drawer that edits row order, labels and which rows are shown. Each
+// display names its menu item for what its own drawer covers.
 const ROW_ARRANGEMENT_EDITORS: Record<string, string> = {
   LinearMafDisplay: 'Edit colors/arrangement...',
   LinearMultiRowFeatureDisplay: 'Edit colors/arrangement...',
   LinearVariantDisplay: 'Edit colors/arrangement...',
-  // On the quantitative display this is the only color row there is: the
-  // plot's own two colors ride above the rows, and the channel-spec box is a
-  // button inside rather than a row of its own.
+  // On the quantitative display this is the only color row there is: a
+  // single-source plot's two colors are the drawer's one line, and the
+  // channel-spec box is Edit plot... in the drawer's ⋮.
   LinearWiggleDisplay: 'Edit colors/arrangement...',
 }
 
@@ -1579,7 +1579,7 @@ export const trackFields: Record<string, FieldRecipe> = {
   // the label to click — except a `jexl:` partition, which that menu shows as a
   // disabled row it cannot write (rowsFieldMenuItems in the display's
   // trackMenuItems.ts). Otherwise the arrangement: a focus is the rows left
-  // ticked in the display's arrangement dialog, and an order the rows dragged
+  // ticked in the display's row arrangement drawer, and an order the rows moved
   // there. The multi-way display orders and picks its lanes from its Lanes
   // submenu, and the quantitative display's field is its layout.
   rows: (value, { displayType }) => {
@@ -1645,8 +1645,8 @@ export const trackFields: Record<string, FieldRecipe> = {
           }
         : editor && Array.isArray(sort)
           ? {
-              path: `${TRACK_MENU} → ${editor} → drag the rows into order`,
-              note: `The same dialog renames a row and recolors it, so a figure's ${sort.length} rows carry their order, any labels it shows, and any color it picked.`,
+              path: `${TRACK_MENU} → ${editor} → Move to top in each row's ⋮, from the last row up`,
+              note: `The same drawer renames a row and recolors it, so a figure's ${sort.length} rows carry their order, any labels it shows, and any color it picked.`,
             }
           : undefined
     const steps = [variantRows, layout, arrangement].filter(
