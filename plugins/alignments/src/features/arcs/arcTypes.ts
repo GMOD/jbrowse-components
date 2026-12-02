@@ -142,8 +142,8 @@ export interface ComputedLine {
   // Reads through this breakpoint, drawn through `arcStrokeScale` like an
   // arc's: the sum of the sizes of the distinct windowed clusters reaching this
   // coordinate, each once. `pushLine` has why, and `ComputedArc.support` the
-  // whole-junction case. Independent of `minInterchromReads`, which is applied
-  // to this total rather than to its addends.
+  // whole-junction case. `minInterchromReads` is applied to the pairs' total
+  // rather than to its addends, and split clusters are exempt.
   support: number
   // The refNames on the far side of this breakpoint, sorted and unique; plural
   // because a breakpoint in a complex rearrangement can reach several.

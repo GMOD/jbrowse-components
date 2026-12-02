@@ -52,6 +52,7 @@ import type {
   ComputedArc,
   ComputedLine,
   CrossRegionArc,
+  PartnerLocus,
   PendingArc,
   RegionInfo,
 } from './arcTypes.ts'
@@ -148,6 +149,40 @@ export interface ArcScale {
   stats: InsertSizeBand | undefined
 }
 
+interface BreakendSites {
+  x: ComputedLine['x']
+  dir: number
+  partnerLoci: PartnerLocus[]
+}
+
+function sumSupport(loci: PartnerLocus[]) {
+  return loci.reduce((sum, l) => sum + l.support, 0)
+}
+
+// A breakend's tick, or none below the floor. A split read keeps the tick
+// whatever the sum, but its pairs join it only where their own sum clears the
+// floor, which otherwise hides their connectors and arcs (`belowFloor`).
+function breakendLine(
+  { x, dir, partnerLoci: sites }: BreakendSites,
+  minInterchromReads: number,
+) {
+  const pairsClear = clearsInterchromFloor(
+    false,
+    sumSupport(sites.filter(l => !l.split)),
+    minInterchromReads,
+  )
+  const partnerLoci = pairsClear ? sites : sites.filter(l => l.split)
+  return partnerLoci.length > 0
+    ? {
+        x,
+        dir,
+        support: sumSupport(partnerLoci),
+        partnerRefNames: [...new Set(partnerLoci.map(l => l.refName))].sort(),
+        partnerLoci,
+      }
+    : undefined
+}
+
 function poolArcScale(inputs: ArcScale[]): ArcScale {
   return { stats: inputs.find(i => i.stats !== undefined)?.stats }
 }
@@ -194,16 +229,8 @@ function resolveArcs(
     fragmentsAt.set(key, fragments)
     return added
   }
-  // Each tick with the coalescing's bookkeeping: the clusters already counted
-  // into it and whether any is exempt from the floor (`pushLine`).
-  const byLineKey = new Map<
-    string,
-    {
-      line: ComputedLine
-      clusters: Set<number>
-      exempt: boolean
-    }
-  >()
+  // Each breakend's landing sites, and the clusters already counted into it.
+  const byLineKey = new Map<string, BreakendSites & { clusters: Set<number> }>()
 
   // One tick per breakend, a coordinate and the side it keeps, coalescing the
   // reads that agree on it as `arcKey` does for arcs, so support becomes a
@@ -217,10 +244,11 @@ function resolveArcs(
   // undercount two events sharing a base, the shape `partnerRefNames` is plural
   // for. Both coordinates of one event report the whole event, as an arc does.
   //
-  // `minInterchromReads` is applied to the sum after coalescing, not to each
-  // addend: gating the addends made the reported count follow the setting, and
-  // dropped two reads at one breakpoint whose partners landed apart as two
-  // clusters of 1.
+  // `minInterchromReads` is applied to the pairs' sum after coalescing, not to
+  // each addend: gating the addends made the reported count follow the
+  // setting, and dropped two reads at one breakpoint whose partners landed
+  // apart as two clusters of 1. Split clusters are exempt, but carry no pairs
+  // past the floor (`breakendLine`).
   function pushLine(
     refName: string,
     bp: number,
@@ -230,8 +258,6 @@ function resolveArcs(
     partnerBase: number,
     cluster: number,
     clusterSupport: number,
-    // Exempt from the floor (`clearsInterchromFloor`); one split cluster keeps
-    // the tick whatever the sum.
     split: boolean,
   ) {
     const key = `${refName}\0${bp}\0${dir}`
@@ -243,29 +269,17 @@ function resolveArcs(
       nearBase: base,
       split,
     }
-    if (seen) {
-      if (!seen.clusters.has(cluster)) {
-        seen.clusters.add(cluster)
-        seen.line.support += clusterSupport
-        seen.line.partnerLoci.push(locus)
-        seen.exempt ||= split
-      }
-      if (!seen.line.partnerRefNames.includes(partnerRef)) {
-        seen.line.partnerRefNames.push(partnerRef)
-      }
-      return
-    }
-    byLineKey.set(key, {
-      line: {
+    if (!seen) {
+      byLineKey.set(key, {
         x: { refName, bp },
         dir,
-        support: clusterSupport,
-        partnerRefNames: [partnerRef],
         partnerLoci: [locus],
-      },
-      clusters: new Set([cluster]),
-      exempt: split,
-    })
+        clusters: new Set([cluster]),
+      })
+    } else if (!seen.clusters.has(cluster)) {
+      seen.clusters.add(cluster)
+      seen.partnerLoci.push(locus)
+    }
   }
 
   // One arc per distinct junction, filed into the half that can draw it off the
@@ -499,11 +513,10 @@ function resolveArcs(
   // SVG document order is paint order, so the overlay's half is sorted too.
   crossRegion.sort(arcPaintOrder)
 
-  // The ticks' floor, applied to the summed support (`pushLine`).
-  const kept = [...byLineKey.values()].filter(e =>
-    clearsInterchromFloor(e.exempt, e.line.support, minInterchromReads),
-  )
-  const lines = kept.map(e => e.line)
+  const lines = [...byLineKey.values()].flatMap(sites => {
+    const line = breakendLine(sites, minInterchromReads)
+    return line ? [line] : []
+  })
 
   // Ticks are opaque and the hit test takes the later-drawn, so they paint
   // heaviest last; bp and side are unique within a refName, the only scope
@@ -513,7 +526,6 @@ function resolveArcs(
   )
   // Sorted, since first-seen order is arrival order and not stable.
   for (const line of lines) {
-    line.partnerRefNames.sort()
     line.partnerLoci.sort(
       (a, b) =>
         b.support - a.support ||

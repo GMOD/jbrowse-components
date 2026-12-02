@@ -366,6 +366,43 @@ describe('computeArcsFromPileupData', () => {
           .sort(),
       ).toEqual(['chr2:5000', 'chr2:5000'])
     })
+
+    // The split read keeps the tick under a floor of 2, but the 1-read pair's
+    // connector and arc are hidden, so the tick must not count it or list
+    // where it lands.
+    test('a pair cluster under the floor joins no split read’s tick', () => {
+      const data = makePileupData({
+        readPositions: new Uint32Array([1000, 1100, 800, 1000]),
+        readFlags: new Uint16Array([SAM_FLAG_PAIRED, 0]),
+        readStrands: new Int8Array([1, 1]),
+        readInsertSizes: new Float32Array([0, 0]),
+        readPairOrientations: new Uint8Array([1, 0]),
+        ...namesToBlock(['pair', 'split']),
+        ...nextRefsToTable(['chr3', '']),
+        readNextPositions: new Uint32Array([7000, 0]),
+        readClipAtStart: new Uint32Array([0, 0]),
+        readAlignedBases: new Uint32Array([100, 200]),
+        readSuppAlignments: ['', 'chr2,5001,+,200S100M,60,0;'],
+      })
+      const ticks = computeArcsFromPileupData(new Map([[0, data]]), chr1, {
+        filter: { minInterchromReads: 2 },
+      }).lines.filter(l => l.x.refName === 'chr1')
+      expect(
+        ticks.map(({ x, support, partnerRefNames, partnerLoci }) => ({
+          bp: x.bp,
+          support,
+          partnerRefNames,
+          sites: partnerLoci.map(l => `${l.refName}:${l.base}`),
+        })),
+      ).toEqual([
+        {
+          bp: 1000,
+          support: 1,
+          partnerRefNames: ['chr2'],
+          sites: ['chr2:5000'],
+        },
+      ])
+    })
   })
 
   // A mate-pair breakpoint is not localized to a base: the mates straddle it, so
