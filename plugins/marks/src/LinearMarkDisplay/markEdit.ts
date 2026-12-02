@@ -2,6 +2,7 @@ import {
   FEATURE_FIELD_PRESETS,
   IDENTITY_SCALE,
   fieldScaleOf,
+  isCategoricalScheme,
   isRampScale,
 } from '@jbrowse/core/util/colorScale'
 import { isCssColor } from '@jbrowse/core/util/cssColorParse'
@@ -350,11 +351,13 @@ export function withChannelScale(
     ...(scale === 'ordinal' ? ['unknown', 'invalid'] : []),
     ...(scale === 'threshold' ? ['invalid'] : []),
   ]
+  const kept = pick(partOfChannel(mark, channel, 'scale'), keptScale)
   return writeChannel(mark, channel, {
     field: channelField(mark, channel) || undefined,
     scale: {
       type: scale,
-      ...pick(partOfChannel(mark, channel, 'scale'), keptScale),
+      ...kept,
+      ...(isCategoricalScheme(kept.scheme) ? { scheme: undefined } : {}),
     },
     legend: pick(
       partOfChannel(mark, channel, 'legend'),

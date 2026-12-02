@@ -407,6 +407,21 @@ describe('the scale beside a field', () => {
     })
   })
 
+  it('drops a categorical scheme where the new kind reads a ramp', () => {
+    const dealt = {
+      encoding: {
+        color: { field: 'type', scale: { type: 'ordinal', scheme: 'set1' } },
+      },
+    }
+    expect(withChannelScale(dealt, 'color', 'linear').encoding!.color).toEqual({
+      field: 'type',
+      scale: { type: 'linear' },
+    })
+    expect(
+      withChannelScale(ramp, 'color', 'log').encoding!.color,
+    ).toMatchObject({ scale: { scheme: 'viridis' } })
+  })
+
   it("keeps an ordinal color's unknown only while it stays ordinal", () => {
     const other = {
       encoding: {
