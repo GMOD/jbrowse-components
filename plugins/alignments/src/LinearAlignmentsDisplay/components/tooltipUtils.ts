@@ -17,6 +17,7 @@ import {
   isUnplacedArcShape,
 } from '../../features/arcs/shapes.ts'
 import {
+  breakendBase,
   junctionCountLabel,
   junctionName,
 } from '../../features/junctions/junctionClass.ts'
@@ -81,7 +82,8 @@ export interface JunctionTooltipPayload {
   strand?: string
   refName: string
   // The end's chromosome, present only when a split read joins two: the
-  // location is then two positions, as an interchromosomal arc's is.
+  // location is then two positions, as an interchromosomal arc's is, and
+  // `start` and `end` are the bases its breakends name (`breakendBase`).
   endRefName?: string
   // 'GT-AG (canonical)' / 'GC-AG (canonical)' / 'AT-AC (canonical)' /
   // 'non-canonical'; absent when neither end was ever read off the reference
@@ -457,19 +459,21 @@ export function formatJunctionTooltip(
     motif,
     kind,
     splitFraction,
+    feet,
   } = junction
+  const joinsReferences = endRefName !== refName
   return {
     type: 'junctions',
     name: kind === 'splice' ? 'Intron/Skip' : junctionName(kind),
-    start,
-    end,
+    start: joinsReferences ? breakendBase(start, feet[0]) : start,
+    end: joinsReferences ? breakendBase(end, feet[1]) : end,
     score: count,
     countLabel: junctionCountLabel(kind),
     ...(splitFraction === undefined
       ? {}
       : { depthShare: `${Number((splitFraction * 100).toPrecision(2))}%` }),
     refName,
-    ...(endRefName === refName ? {} : { endRefName }),
+    ...(joinsReferences ? { endRefName } : {}),
     ...(kind === 'splice'
       ? {
           strand: strand === 1 ? '+' : strand === -1 ? '-' : 'unknown',

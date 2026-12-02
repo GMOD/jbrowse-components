@@ -105,6 +105,14 @@ export function kindFootDirections(kind: JunctionKind) {
           : NO_FEET
 }
 
+/**
+ * The 0-based base a breakend names, the last one its arm keeps, as a VCF BND
+ * does: a foot running back sits at its piece's exclusive end.
+ */
+export function breakendBase(bp: number, foot: number) {
+  return foot === -1 ? bp - 1 : bp
+}
+
 /** What the tooltip, feature widget and junction key call a split junction. */
 export const SPLIT_JUNCTION_NAMES: Record<JunctionSplitClass, string> = {
   splitForward: 'Split junction (deletion-type)',

@@ -1,4 +1,7 @@
-import { formatLocationRange } from '@jbrowse/alignments-core'
+import {
+  formatBandLocation,
+  formatLocationRange,
+} from '@jbrowse/alignments-core'
 
 import {
   kindFootDirections,
@@ -78,6 +81,9 @@ test('a split junction states its share of the depth at its feet', () => {
 })
 
 describe('a split read joining two chromosomes', () => {
+  // chr3's piece ends at 25,359,000 exclusive and runs back over the arm to
+  // its left, so its last kept base is 25,359,000 1-based; chr10's piece
+  // starts at 58,717,500 and runs forward, its first base 58,717,501.
   const join = {
     ...junction('splitInterchrom'),
     refName: 'chr3',
@@ -86,29 +92,45 @@ describe('a split read joining two chromosomes', () => {
     end: 58_717_500,
     feet: [-1, 1] as const,
   }
+  const flipped = { ...join, feet: [1, -1] as const }
 
   it('names both breakends in the tooltip, and no length', () => {
     const tooltip = formatJunctionTooltip(join)
     expect(tooltip).toMatchObject({
       name: 'Split junction (inter-chromosomal)',
       refName: 'chr3',
-      start: 25_359_000,
       endRefName: 'chr10',
-      end: 58_717_500,
     })
     expect(formatJunctionTooltip(junction('splitForward')).endRefName).toBe(
       undefined,
     )
   })
 
-  it('opens as a breakend and its mate', () => {
+  it('prints each breakend at the last base its arm keeps', () => {
+    for (const [j, location] of [
+      [join, 'chr3:25,359,000 ↔ chr10:58,717,501'],
+      [flipped, 'chr3:25,359,001 ↔ chr10:58,717,500'],
+    ] as const) {
+      const { refName, start, endRefName = '', end } = formatJunctionTooltip(j)
+      expect(
+        `${formatBandLocation(refName, start)} ↔ ${formatBandLocation(endRefName, end)}`,
+      ).toBe(location)
+    }
+  })
+
+  it('opens as a breakend and its mate, each at the last base its arm keeps', () => {
     expect(junctionWidgetFeature(join, 'g')).toMatchObject({
       name: 'Split junction (inter-chromosomal)',
       type: 'split_translocation',
       refName: 'chr3',
+      start: 25_358_999,
+      end: 25_359_000,
+      mate: { refName: 'chr10', start: 58_717_500, end: 58_717_501 },
+    })
+    expect(junctionWidgetFeature(flipped, 'g')).toMatchObject({
       start: 25_359_000,
       end: 25_359_001,
-      mate: { refName: 'chr10', start: 58_717_500, end: 58_717_501 },
+      mate: { refName: 'chr10', start: 58_717_499, end: 58_717_500 },
     })
   })
 })

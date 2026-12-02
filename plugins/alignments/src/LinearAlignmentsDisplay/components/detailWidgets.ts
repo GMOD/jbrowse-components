@@ -6,6 +6,7 @@ import {
 import { openFeatureWidget } from '@jbrowse/core/util'
 
 import {
+  breakendBase,
   junctionClass,
   junctionCountLabel,
   junctionName,
@@ -118,11 +119,15 @@ export function openCoverageWidget(
   openFeatureWidget(model, featureData)
 }
 
+function baseAt(bp: number) {
+  return { start: bp, end: bp + 1 }
+}
+
 export function junctionWidgetFeature(
   junction: Omit<MergedJunction, 'key'>,
   groupKey: string,
 ) {
-  const { kind, refName, start, endRefName, end } = junction
+  const { kind, refName, start, endRefName, end, feet } = junction
   const uniqueId = junctionFeatureId(groupKey, junction)
   // a join between two references is a breakend and its mate, as a VCF BND
   // reads, since a span from one to the other is no location
@@ -132,9 +137,8 @@ export function junctionWidgetFeature(
       : {
           uniqueId,
           refName,
-          start,
-          end: start + 1,
-          mate: { refName: endRefName, start: end, end: end + 1 },
+          ...baseAt(breakendBase(start, feet[0])),
+          mate: { refName: endRefName, ...baseAt(breakendBase(end, feet[1])) },
         }
   const scored = { ...location, score: junction.count }
   const motif = spliceMotifLabel(junction.motif)
