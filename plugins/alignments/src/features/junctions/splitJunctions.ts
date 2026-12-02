@@ -9,6 +9,7 @@ import {
 import { adapterRefName, adapterRefNameText } from '@jbrowse/core/util'
 
 import { arcSlotCategory } from '../../shaders/palettes.ts'
+import { getOrCreate } from '../../shared/util.ts'
 import { splitJunctionSlot } from '../arcs/arcColors.ts'
 import { isArcSplitCategory } from '../arcs/arcSplitCategory.ts'
 import { SPLIT_INTERCHROM_CODE, splitClassCode } from './junctionClass.ts'
@@ -335,12 +336,7 @@ export function fetchedSplitSegments(groups: Iterable<SplitRecords>) {
         const name = suppAlignments[i] ? readNameAt(readNames, i) : ''
         if (name && !(flags & SAM_FLAG_SECONDARY)) {
           const segment = clipAtStart[i]! * 4 + mateOf(flags)
-          const list = out.get(name)
-          if (list) {
-            list.push(segment)
-          } else {
-            out.set(name, [segment])
-          }
+          getOrCreate(out, name, () => []).push(segment)
         }
       }
     }
@@ -387,11 +383,7 @@ export function computeSplitJunctions({
       .get(readNameAt(readNames, record))
       ?.includes(predecessorClip * 4 + mate)
   const add = (junction: Omit<SplitJunction, 'n'>) => {
-    let list = byStart.get(junction.start)
-    if (!list) {
-      list = []
-      byStart.set(junction.start, list)
-    }
+    const list = getOrCreate(byStart, junction.start, () => [])
     const j = list.find(
       j =>
         j.end === junction.end &&

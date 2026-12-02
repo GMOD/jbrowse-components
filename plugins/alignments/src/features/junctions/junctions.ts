@@ -25,6 +25,7 @@ import { adapterRefName, adapterRefNameText } from '@jbrowse/core/util'
 import { passesFloor } from '@jbrowse/core/util/fieldPredicate'
 
 import { passesCategory } from '../../shared/readCategoryFilters.ts'
+import { getOrCreate } from '../../shared/util.ts'
 import {
   junctionClass,
   junctionKindOf,
@@ -517,12 +518,7 @@ function byRefName(junctions: Iterable<MergedJunction>) {
   const out = new Map<string, MergedJunction[]>()
   for (const j of junctions) {
     if (j.endRefName === j.refName) {
-      const list = out.get(j.refName)
-      if (list) {
-        list.push(j)
-      } else {
-        out.set(j.refName, [j])
-      }
+      getOrCreate(out, j.refName, () => []).push(j)
     }
   }
   return out
