@@ -928,6 +928,9 @@ test("a mark's name with no constant to key is named, under a callback or a disp
     'name-without-constant mark 0 encoding.color.name',
   ])
   expect(
+    problemsUnder({ value: 'red', field: 'type' }, { name: 'Peaks' }),
+  ).toEqual(['name-without-constant mark 0 encoding.color.name'])
+  expect(
     problemsUnder(undefined, {
       value: "jexl:get(feature,'score') > 5 ? 'red' : 'blue'",
       name: 'Peaks',

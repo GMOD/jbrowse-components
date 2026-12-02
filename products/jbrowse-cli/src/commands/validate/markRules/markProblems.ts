@@ -265,13 +265,14 @@ function found(rule: MarkRuleId, slot: string, message: string): OwnProblem {
   return { rule, level: MARK_RULES[rule], slot, message }
 }
 
-// Whether a color paints one plain constant: its own value, else with nothing
-// of its own the display's `inherited`, else the default blue
+// Whether a color paints one plain constant: a field or scale paints over any
+// value beside it, as the Color by menu writes one; else its own value, else
+// with nothing of its own the display's `inherited`, else the default blue
 function paintsConstant(color: ColorSlots, inherited?: ColorSlots): boolean {
-  return color.value !== undefined
-    ? !isJexl(color.value)
-    : color.field || color.scale?.type
-      ? false
+  return color.field || color.scale?.type
+    ? false
+    : color.value !== undefined
+      ? !isJexl(color.value)
       : inherited
         ? paintsConstant(inherited)
         : true
