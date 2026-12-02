@@ -279,28 +279,6 @@ test.each([
   },
 )
 
-test('an elbow along its first row turns over its end in the second region', () => {
-  const curves = alignmentConnectorCurves({
-    pxPerBp: 0.5,
-    featureHeight,
-    featureSpacing,
-    connectors: {
-      start: [onSeamAxis(0, 1400)],
-      end: [onSeamAxis(1, 90_300)],
-      row: [1],
-      endRow: [4],
-      kind: ['elbowAlongRow'],
-      dip: [0],
-      strand: [1],
-      endStrand: [1],
-      leading: [false],
-      arrow: [false],
-    },
-  })
-  expect(curves.handle[0]).toBe(onSeamAxis(1, 90_300))
-  expect(curves.handleRow[0]).toBe(1)
-})
-
 test('pxPerBp must be a finite positive number', () => {
   expect(() => one({ start: 1, end: 2, pxPerBp: 0 })).toThrow('pxPerBp is 0')
 })

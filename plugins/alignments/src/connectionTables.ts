@@ -35,7 +35,7 @@ import {
   ARC_SPLIT_SWATCH,
   isArcSplitCategory,
 } from './features/arcs/arcSplitCategory.ts'
-import { arcOpacity } from './features/arcs/bandFeed.ts'
+import { arcOpacity, drawsFeet } from './features/arcs/bandFeed.ts'
 import { emptyArcsUploadData } from './features/arcs/types.ts'
 import { junctionClass } from './features/junctions/junctionClass.ts'
 import {
@@ -108,11 +108,16 @@ export interface ArcPaint {
   widthOf: (support: number) => number
 }
 
-/** Arcs as the band paints them, each foot naming the region holding it. */
+/**
+ * Arcs as the band paints them, each foot naming the region holding it and
+ * the way its breakend foot runs along the genome, 0 for an arc `footed`
+ * leaves without one.
+ */
 function arcRows(
   a: ArcsUploadData,
   { slotColor, widthOf }: ArcPaint,
   feet: (arc: number) => readonly [number, number],
+  footed: (arc: number) => boolean,
 ) {
   const n = a.numArcs
   const start = Array.from(a.arcX1.subarray(0, n))
@@ -121,6 +126,8 @@ function arcRows(
   const colorSlot = Array.from(a.arcColorTypes.subarray(0, n), arcColorSlot)
   const support = Array.from(a.arcSupport.subarray(0, n))
   const arcFeet = start.map((_, i) => feet(i))
+  const footOf = (dirs: Int8Array) =>
+    start.map((_, i) => (footed(i) ? Math.sign(dirs[i]!) : 0))
   return {
     start,
     end,
@@ -135,6 +142,8 @@ function arcRows(
     width: support.map(widthOf),
     startRegion: arcFeet.map(f => f[0]),
     endRegion: arcFeet.map(f => f[1]),
+    startFoot: footOf(a.arcX1Dirs),
+    endFoot: footOf(a.arcX2Dirs),
   }
 }
 
@@ -149,13 +158,20 @@ function sectionConnections(
   ownFeet: (start: number, end: number) => [number, number],
   paint: ArcPaint,
 ) {
-  const ownArcs = arcRows(own, paint, i =>
-    ownFeet(own.arcX1[i]!, own.arcX2[i]!),
+  const ownArcs = arcRows(
+    own,
+    paint,
+    i => ownFeet(own.arcX1[i]!, own.arcX2[i]!),
+    i => drawsFeet(own.arcShapeTypes[i]!, own.arcColorTypes[i]!),
   )
-  const crossArcs = arcRows(arcsToRegionResult(crossing, []), paint, i => [
-    crossing[i]!.p1RegionIndex,
-    crossing[i]!.p2RegionIndex,
-  ])
+  const crossArcs = arcRows(
+    arcsToRegionResult(crossing, []),
+    paint,
+    i => [crossing[i]!.p1RegionIndex, crossing[i]!.p2RegionIndex],
+    i =>
+      crossing[i]!.p2.refName !== crossing[i]!.p1.refName ||
+      drawsFeet(crossing[i]!.shapeType, crossing[i]!.colorType),
+  )
   const ticks = own.numArcLines
   return {
     arcs: joinTables([
@@ -202,7 +218,11 @@ function connectionsInWindow(
  * arc's genomic radius, or the read cloud's |TLEN| jittered as the display
  * jitters it so coincident pairs separate; `span` is the distance itself. An
  * arc is listed once, under the region holding its near foot, else its far
- * one, else the first its span crosses.
+ * one, else the first its span crosses. `startFoot` and `endFoot` are the
+ * way an arc's breakend feet run along the genome from its two ends, 1
+ * forward and -1 back, 0 for an arc that draws none (`drawsFeet`, and any
+ * arc between two chromosomes). A foot is `glyph.footPx` long and stops at
+ * its region's edge.
  */
 export function readConnectionTables(
   host: AlignmentsTablesHostModel,

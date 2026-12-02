@@ -24,13 +24,17 @@ const merged = [
   ).values(),
 ]
 
-function columns(filter: Omit<JunctionFilter, 'minReads'>) {
+function columns(
+  filter: Omit<JunctionFilter, 'minReads'>,
+  hangs: Parameters<typeof junctionColumns>[5] = () => true,
+) {
   return junctionColumns(
     merged,
     [],
     { junction: () => '#000000' },
     { junctions: { minReads: 0, ...filter } },
     () => 'coverage',
+    hangs,
   )
 }
 
@@ -60,3 +64,24 @@ test.each(FILTERS)(
     )
   },
 )
+
+test('each split class states the way its two feet run, and a splice, a gap deletion and an insertion none', () => {
+  const { startFoot, endFoot } = columns({})
+  expect(
+    Object.fromEntries(
+      JUNCTION_KINDS.map((kind, i) => [kind, [startFoot[i], endFoot[i]]]),
+    ),
+  ).toEqual({
+    ...Object.fromEntries(JUNCTION_KINDS.map(kind => [kind, [0, 0]])),
+    splitForward: [-1, 1],
+    splitBack: [1, -1],
+    splitInvLL: [-1, -1],
+    splitInvRR: [1, 1],
+  })
+})
+
+test('a junction the band cannot hang is not shown, whatever the filter passes', () => {
+  const { shown } = columns({}, j => j.start !== 100)
+  expect(shown).toEqual(merged.map(j => j.start !== 100))
+  expect(shown).toContain(false)
+})

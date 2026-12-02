@@ -123,7 +123,7 @@ export const EMPTY_JUNCTIONS_BAND_FEED = feedOf(
 // The first displayed region holding `bp`, as `bpToPx` resolves a refName the
 // view shows twice. Indexed by refName, so a view of thousands of scaffolds
 // costs a junction the regions of its own.
-function regionFinder(displayed: readonly RegionInfo[]) {
+export function regionFinder(displayed: readonly RegionInfo[]) {
   const byRefName = new Map<string, RegionInfo[]>()
   for (const region of displayed) {
     const regions = byRefName.get(region.refName)
@@ -167,22 +167,56 @@ export function junctionColor(
   )
 }
 
+const FEET_OUTWARD = [-1, 1] as const
+const FEET_INWARD = [1, -1] as const
+const FEET_LEFT = [-1, -1] as const
+const FEET_RIGHT = [1, 1] as const
+const NO_FEET = [0, 0] as const
+
 /**
- * A split junction's breakend feet, from its class: the side each foot's
- * junction keeps, outward for a deletion-type, inward for a duplication-type,
- * both left or both right for an inversion. A splice and a gap deletion, whose
- * orientation is never in doubt, draw none.
+ * The way each of a split junction's breakend feet runs along the genome,
+ * its start's then its end's, from its class: over the arm its junction
+ * keeps, outward for a deletion-type, inward for a duplication-type, both
+ * left or both right for an inversion. A splice and a gap deletion, whose
+ * orientation is never in doubt, draw none, as 0.
  */
-export function junctionFeet(j: Pick<MergedJunction, 'kind'>) {
+export function junctionFootDirections(j: Pick<MergedJunction, 'kind'>) {
   return j.kind === 'splitForward'
-    ? linkFeet(-1, 1)
+    ? FEET_OUTWARD
     : j.kind === 'splitBack'
-      ? linkFeet(1, -1)
+      ? FEET_INWARD
       : j.kind === 'splitInvLL'
-        ? linkFeet(-1, -1)
+        ? FEET_LEFT
         : j.kind === 'splitInvRR'
-          ? linkFeet(1, 1)
-          : 0
+          ? FEET_RIGHT
+          : NO_FEET
+}
+
+/** A junction's feet as the link mark's `feet` lane packs them. */
+export function junctionFeet(j: Pick<MergedJunction, 'kind'>) {
+  const [start, end] = junctionFootDirections(j)
+  return linkFeet(start, end)
+}
+
+/**
+ * The displayed regions holding a junction's feet, its start's as `own` and
+ * its end's as `far`. Undefined with a foot on no displayed region: the
+ * junction has no pixel to hang from, and the band leaves it out.
+ */
+export function junctionFootRegions(
+  j: Pick<MergedJunction, 'refName' | 'start' | 'end'>,
+  regionHolding: (refName: string, bp: number) => number | undefined,
+) {
+  const own = regionHolding(j.refName, j.start)
+  const far = regionHolding(j.refName, j.end)
+  return own !== undefined && far !== undefined ? { own, far } : undefined
+}
+
+/** Junctions in the order the band paints them: the fewest reads first. */
+export function inPaintOrder<J extends Pick<MergedJunction, 'count'>>(
+  junctions: readonly J[],
+) {
+  return [...junctions].sort((a, b) => a.count - b.count)
 }
 
 export interface JunctionsBandFeedInput {
@@ -195,10 +229,11 @@ export interface JunctionsBandFeedInput {
 }
 
 /**
- * Every region's junctions feed. A junction draws from the displayed region
+ * Every region's junctions feed, the fewest reads first, so the best
+ * supported junction paints last. A junction draws from the displayed region
  * holding its start, its end placed through the displayed region that holds
  * it, so one crosses a collapsed intron whole. A junction with a foot on no
- * displayed region has no pixel to hang from and is left out.
+ * displayed region is left out (`junctionFootRegions`).
  */
 export function buildJunctionsBandFeeds({
   junctions,
@@ -208,21 +243,20 @@ export function buildJunctionsBandFeeds({
 }: JunctionsBandFeedInput): Map<number, JunctionsBandFeed> {
   const lanes = new Map<number, { up: SideLanes; down: SideLanes }>()
   const regionHolding = junctions.length > 0 ? regionFinder(displayed) : none
-  for (const j of [...junctions].sort((a, b) => a.count - b.count)) {
-    const own = regionHolding(j.refName, j.start)
-    const far = regionHolding(j.refName, j.end)
-    if (own !== undefined && far !== undefined) {
-      let region = lanes.get(own)
+  for (const j of inPaintOrder(junctions)) {
+    const held = junctionFootRegions(j, regionHolding)
+    if (held) {
+      let region = lanes.get(held.own)
       if (!region) {
         region = { up: new SideLanes(), down: new SideLanes() }
-        lanes.set(own, region)
+        lanes.set(held.own, region)
       }
       // 'up' reserves no strip, so it is the safe side for a junction the
       // layout's merge never saw
       const side = downJunctionKeys.has(j.key) ? region.down : region.up
       side.x.push(j.start)
       side.x2.push(j.end)
-      side.x2Region.push(far)
+      side.x2Region.push(held.far)
       side.y.push(junctionArcHeightFraction(Math.abs(j.end - j.start)))
       side.size.push(junctionStrokeWidth(j.count))
       side.color.push(

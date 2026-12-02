@@ -58,7 +58,8 @@ no compiler between them.
 - One region is a locus, framed as the browser frames one: it fetches half a
   window either side, since that decides rows, and lists what touches the
   window. Several regions are displayed regions, read as one view, where a read
-  crossing two is listed in each under one `key`.
+  crossing two is listed in each under one `key`, and a junction with a foot on
+  none of them is not `shown`, as the band leaves it out.
 - A host passes `assembly` and the engine renames, or it names both `refName`
   and `originalRefName`. `readAs` says what was read. A mate's or SA tag's
   contig keeps the file's spelling, so it can read as interchromosomal.

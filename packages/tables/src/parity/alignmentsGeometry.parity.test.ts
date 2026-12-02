@@ -16,10 +16,8 @@ import { makeTestPalette } from '../../../../plugins/alignments/src/LinearAlignm
 import { makePileupDataResult } from '../../../../plugins/alignments/src/RenderAlignmentDataRPC/pileupData.fixture.ts'
 import { connectorColumns } from '../../../../plugins/alignments/src/connectionTables.ts'
 import { arcColorSlot } from '../../../../plugins/alignments/src/features/arcs/arcColors.ts'
-import {
-  junctionColor,
-  junctionOpacity,
-} from '../../../../plugins/alignments/src/features/junctions/bandFeed.ts'
+import { junctionColor } from '../../../../plugins/alignments/src/features/junctions/bandFeed.ts'
+import { junctionSource } from '../../../../plugins/alignments/src/features/junctions/junctionClass.ts'
 import { enumerateConnectorPairs } from '../../../../plugins/alignments/src/features/linkedReads/computeOverlay.ts'
 import {
   connectorArrowPx,
@@ -40,6 +38,7 @@ import {
   CONNECTOR_BOW,
   CONNECTOR_STRAIGHT,
 } from '../../../render-core/src/shaders/connectorMark.consts.generated.ts'
+import { linkFootDir } from '../../../render-core/src/shaders/linkMark.js.generated.ts'
 import { createTablesEngine } from '../index.ts'
 import {
   BAM,
@@ -143,13 +142,29 @@ function readRows(
   return rows
 }
 
+// A junction as a section draws it. Two on one pair of feet differ in color,
+// an inversion's LL and RR, or in source, a deletion the reads carry as a gap
+// and as a split.
+function junctionId(
+  label: string | undefined,
+  j: Parameters<typeof junctionColor>[0] & {
+    refName: string
+    start: number
+    end: number
+  },
+  palette: Parameters<typeof junctionColor>[1],
+) {
+  return `${label} ${j.refName}:${j.start}-${j.end} ${junctionSource(j.kind)} ${abgrToHex(junctionColor(j, palette))}`
+}
+
 /**
  * What the alignments display draws of its pileup's geometry in `window`,
  * read off the model as its renderers read it: each drawn read's section and
  * row, every connector the line pass and the connector mark draw, the
- * junctions the junctions band draws and the color and alpha their arcs
- * paint, the arcs the read-connection band draws (those joining two regions
- * by its overlay), and the color each mismatched base paints. The display
+ * junctions the junctions band draws, the alpha their arcs paint and the way
+ * their breakend feet run, the arcs the read-connection band draws (those
+ * joining two regions by its overlay) with their feet, and the color each
+ * mismatched base paints. The display
  * lays out the view's margin around a one-locus window too, which the window
  * does not show. A dip is the one the connector mark draws with the display
  * scrolled to its end and its content taller than its track.
@@ -162,18 +177,21 @@ function modelGeometry(
   const labelOf = new Map(sections.map(s => [s.groupKey, s.label]))
   const palette = m.themed.colors
   // a junction with a foot on no displayed region is fed to no mark
-  const paintedAlpha = new Map<string, number>(
-    [...m.themed.junctionFeedsByGroup].flatMap(([groupKey, byRegion]) =>
+  const fedJunctions = [...m.themed.junctionFeedsByGroup].flatMap(
+    ([groupKey, byRegion]) =>
       [...byRegion.values()].flatMap(feed =>
-        (['up', 'down'] as const).flatMap(side =>
-          feed[side === 'up' ? 'upHits' : 'downHits'].map((j, i) => {
-            const { color } = feed[side]
+        (['up', 'down'] as const).flatMap(side => {
+          const { color, feet } = feed[side]
+          return feed[side === 'up' ? 'upHits' : 'downHits'].map((j, i) => {
             const c = typeof color === 'number' ? color : color![i]!
-            return [`${groupKey} ${j.key}`, abgrAlpha(c)] as const
-          }),
-        ),
+            const packed = feet?.[i] ?? 0
+            return [
+              junctionId(labelOf.get(groupKey), j, palette),
+              `${abgrAlpha(c)} feet ${linkFootDir(packed, 0)}/${linkFootDir(packed, 2)}`,
+            ] as const
+          })
+        }),
       ),
-    ),
   )
   const rowPitch = m.featureHeight + m.featureSpacing
   const arrows = connectorArrowPx(m.featureHeight) > 0
@@ -265,26 +283,49 @@ function modelGeometry(
     }),
   )
   const arcSlotColor = buildArcColorPalette(palette).map(normalizedRgbToHex)
+  // each arc's feet as its mark's lane packs them, the lane's `x` its near foot
+  const arcFeet = new Map<string, string>(
+    [...m.themed.arcFeedsByGroup].flatMap(([key, byRegion]) =>
+      [...byRegion.values()].flatMap(feed =>
+        (
+          [
+            ['links', 'linkHits'],
+            ['crossLinks', 'crossLinkHits'],
+            ['clippedLinks', 'clippedLinkHits'],
+          ] as const
+        ).flatMap(([lane, hits]) =>
+          feed[hits].flatMap((hit, i) => {
+            const packed = feed[lane].feet?.[i] ?? 0
+            const near = linkFootDir(packed, 0)
+            const far = linkFootDir(packed, 2)
+            return hit.kind === 'arc'
+              ? [
+                  [
+                    `${key} ${hit.x1}-${hit.x2} ${hit.colorType}`,
+                    feed[lane].x[i] === hit.x1
+                      ? `${near}/${far}`
+                      : `${far}/${near}`,
+                  ] as const,
+                ]
+              : []
+          }),
+        ),
+      ),
+    ),
+  )
   const baseColors = effectiveBaseColors(m.renderState)
   return {
     sections: sections.map(s => s.label),
     rows: m.showPileup ? readRows(sections, shown) : {},
     connectors: sorted([...straightLines, ...marked]),
-    junctions: Object.fromEntries(
-      m.junctionSections.flatMap(sec =>
-        sec.junctions.map(j => [
-          `${labelOf.get(sec.groupKey)} ${j.refName}:${j.start}-${j.end}`,
-          `${abgrToHex(junctionColor(j, palette))} ${paintedAlpha.get(`${sec.groupKey} ${j.key}`) ?? Math.round(255 * junctionOpacity(j.count))}`,
-        ]),
-      ),
-    ),
+    junctions: Object.fromEntries(fedJunctions),
     arcs: sorted([
       ...[...m.arcsResult.byGroup].flatMap(([key, byRegion]) =>
         [...byRegion.values()].flatMap(a =>
           Array.from({ length: a.numArcs }, (_, i) =>
             touches(windows, a.arcX1[i], a.arcX2[i])
               ? [
-                  `${labelOf.get(key)} ${a.arcX1[i]}-${a.arcX2[i]} ${arcSlotColor[arcColorSlot(a.arcColorTypes[i]!)]}`,
+                  `${labelOf.get(key)} ${a.arcX1[i]}-${a.arcX2[i]} ${arcSlotColor[arcColorSlot(a.arcColorTypes[i]!)]} feet ${arcFeet.get(`${key} ${a.arcX1[i]}-${a.arcX2[i]} ${a.arcColorTypes[i]}`)}`,
                 ]
               : [],
           ).flat(),
@@ -293,7 +334,7 @@ function modelGeometry(
       ...[...m.arcsResult.crossRegionByGroup].flatMap(([key, arcs]) =>
         arcs.map(
           a =>
-            `${labelOf.get(key)} ${a.p1.bp}-${a.p2.bp} ${arcSlotColor[arcColorSlot(a.colorType)]}`,
+            `${labelOf.get(key)} ${a.p1.bp}-${a.p2.bp} ${arcSlotColor[arcColorSlot(a.colorType)]} feet ${arcFeet.get(`${key} ${a.p1.bp}-${a.p2.bp} ${a.colorType}`)}`,
         ),
       ),
     ]),
@@ -319,6 +360,20 @@ function modelGeometry(
   }
 }
 
+/** The junctions the tables say the band draws, in their rows' order. */
+function shownJunctionIds({ junctions: j }: AlignmentTables) {
+  return j.start.flatMap((start, row) =>
+    j.shown[row]
+      ? [
+          {
+            id: `${j.section[row]} ${j.refName[row]}:${start}-${j.end[row]} ${j.source[row]} ${j.color[row]}`,
+            row,
+          },
+        ]
+      : [],
+  )
+}
+
 /** The same decisions as the tables state them. */
 function exportGeometry(t: AlignmentTables) {
   const idOfKey = new Map(t.reads.key.map((k, i) => [k, t.reads.id[i]!]))
@@ -340,21 +395,15 @@ function exportGeometry(t: AlignmentTables) {
       ),
     ),
     junctions: Object.fromEntries(
-      j.start.flatMap((start, i) =>
-        j.shown[i]
-          ? [
-              [
-                `${j.section[i]} ${j.refName[i]}:${start}-${j.end[i]}`,
-                `${j.color[i]} ${Math.round(255 * j.opacity[i]!)}`,
-              ],
-            ]
-          : [],
-      ),
+      shownJunctionIds(t).map(({ id, row }) => [
+        id,
+        `${Math.round(255 * j.opacity[row]!)} feet ${j.startFoot[row]}/${j.endFoot[row]}`,
+      ]),
     ),
     arcs: sorted(
       t.arcs.start.map(
         (start, i) =>
-          `${t.arcs.section[i]} ${start}-${t.arcs.end[i]} ${t.arcs.color[i]}`,
+          `${t.arcs.section[i]} ${start}-${t.arcs.end[i]} ${t.arcs.color[i]} feet ${t.arcs.startFoot[i]}/${t.arcs.endFoot[i]}`,
       ),
     ),
     mismatchColors: Object.fromEntries(
@@ -509,6 +558,24 @@ describe('spliced reads', () => {
   ])
 })
 
+/**
+ * Two windows of the spliced reads: one junction has both feet in the first,
+ * and one leaves the second for an exon no region shows.
+ */
+const SPLICED_LOCI = {
+  adapterConfig: SPLICED.adapterConfig,
+  regions: [
+    { ...SPLICED.region, end: 950 },
+    { ...SPLICED.region, start: 1000 },
+  ],
+}
+
+describe('two loci of spliced reads, a junction to an exon no region shows left out', () => {
+  parityCases(geometryParity(SPLICED_LOCI), [
+    { name: 'defaults', config: TALL },
+  ])
+})
+
 describe('two loci of volvox reads on ctgA, end to end', () => {
   parityCases(
     geometryParity({
@@ -548,6 +615,25 @@ describe('two loci of volvox pairs either side of an inversion', () => {
     {
       name: 'pileup connectors',
       config: { ...TALL, pileup: { connectors: { show: true } } },
+    },
+  ])
+})
+
+/** One window over both breakpoints, so each split junction hangs. */
+const SPLIT_INVERSION = {
+  adapterConfig: SPLIT_INVERSION_GAP.adapterConfig,
+  regions: [{ refName: 'ctgA', start: 18_000, end: 32_000 }],
+}
+
+describe('split reads over an inversion, both breakpoints in one window', () => {
+  parityCases(geometryParity(SPLIT_INVERSION), [
+    {
+      name: 'unit chain: each split junction draws its breakend feet',
+      config: { ...TALL, unit: 'chain' },
+    },
+    {
+      name: 'unit chain, read connections: each split join draws its feet',
+      config: { ...TALL, unit: 'chain', readConnections: { show: true } },
     },
   ])
 })
@@ -791,27 +877,102 @@ test('the display and the tables paint each connector the same color, a junction
   )
 }, 60_000)
 
+test.each([
+  { name: 'spliced reads', fixture: windowsOf(SPLICED), display: TALL },
+  {
+    name: 'split reads over an inversion',
+    fixture: SPLIT_INVERSION,
+    display: { ...TALL, unit: 'chain' },
+  },
+])(
+  "the tables list $name junctions in the order each of the band's marks paints them",
+  async ({ fixture, display }) => {
+    const { display: m, dispose } =
+      await standUpDisplay<LinearAlignmentsDisplayModel>({
+        plugins: [new AlignmentsPlugin()],
+        track: { type: 'AlignmentsTrack', adapter: fixture.adapterConfig },
+        displayType: 'LinearAlignmentsDisplay',
+        isDisplay: isLinearAlignmentsDisplay,
+        displayConfig: display,
+        regions: fixture.regions,
+        contigLengths: VOLVOX_CONTIGS,
+        bpPerPx:
+          fixture.regions.reduce((sum, r) => sum + r.end - r.start, 0) / 1000,
+      })
+    const t = await engine.alignments({ ...fixture, display })
+    const labelOf = new Map(m.renderSections.map(s => [s.groupKey, s.label]))
+    const palette = m.themed.colors
+    const painted = [...m.themed.junctionFeedsByGroup].flatMap(
+      ([groupKey, byRegion]) =>
+        [...byRegion.values()].flatMap(feed =>
+          [feed.upHits, feed.downHits].map(hits =>
+            hits.map(j => junctionId(labelOf.get(groupKey), j, palette)),
+          ),
+        ),
+    )
+    dispose()
+    const tabled = shownJunctionIds(t).map(({ id }) => id)
+    expect(painted.flat().length).toBeGreaterThan(1)
+    for (const mark of painted) {
+      const own = new Set(mark)
+      expect(tabled.filter(id => own.has(id))).toEqual(mark)
+    }
+  },
+  60_000,
+)
+
 test('the cases decide over loops, curves, straight lines, junctions, and arcs within and across regions', async () => {
-  const [loops, pairs, spliced, arcs, acrossLoci] = await Promise.all([
-    engine.alignments({ ...TANDEM_DUPLICATION, display: { unit: 'chain' } }),
-    engine.alignments({
-      ...PAIRED_INVERSION,
-      display: { pileup: { connectors: { show: true } } },
-    }),
-    engine.alignments({ ...SPLICED, display: {} }),
-    engine.alignments({
-      ...PAIRED_INVERSION,
-      display: { readConnections: { show: true } },
-    }),
-    engine.alignments({
-      ...INVERSION_LOCI,
-      display: { unit: 'chain', readConnections: { show: true } },
-    }),
-  ])
+  const [loops, pairs, spliced, arcs, acrossLoci, splicedLoci, feet] =
+    await Promise.all([
+      engine.alignments({ ...TANDEM_DUPLICATION, display: { unit: 'chain' } }),
+      engine.alignments({
+        ...PAIRED_INVERSION,
+        display: { pileup: { connectors: { show: true } } },
+      }),
+      engine.alignments({ ...SPLICED, display: {} }),
+      engine.alignments({
+        ...PAIRED_INVERSION,
+        display: { readConnections: { show: true } },
+      }),
+      engine.alignments({
+        ...INVERSION_LOCI,
+        display: { unit: 'chain', readConnections: { show: true } },
+      }),
+      engine.alignments({ ...SPLICED_LOCI, display: {} }),
+      engine.alignments({
+        ...SPLIT_INVERSION,
+        display: { unit: 'chain', readConnections: { show: true } },
+      }),
+    ])
   expect(loops.connectors.kind).toContain('loop')
   expect(pairs.connectors.kind).toContain('curve')
   expect(pairs.connectors.kind).toContain('straight')
   expect(spliced.junctions.shown).toContain(true)
+  expect(splicedLoci.junctions.shown).toContain(true)
+  expect(
+    new Set(
+      feet.junctions.startFoot.flatMap((start, i) =>
+        feet.junctions.shown[i]
+          ? [`${start}/${feet.junctions.endFoot[i]}`]
+          : [],
+      ),
+    ),
+  ).toEqual(new Set(['-1/-1', '1/1']))
+  expect(
+    new Set(
+      feet.arcs.startFoot.map((start, i) => `${start}/${feet.arcs.endFoot[i]}`),
+    ),
+  ).toEqual(new Set(['-1/-1', '-1/1', '1/-1', '1/1']))
+  expect(
+    splicedLoci.junctions.shown.some(
+      (shown, i) =>
+        !shown &&
+        Math.min(
+          splicedLoci.junctions.startRegion[i]!,
+          splicedLoci.junctions.endRegion[i]!,
+        ) < 0,
+    ),
+  ).toBe(true)
   expect(arcs.arcs.start.length).toBeGreaterThan(0)
   expect(
     acrossLoci.arcs.startRegion.some(

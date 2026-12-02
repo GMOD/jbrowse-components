@@ -41,6 +41,7 @@ import {
   regionBlocks,
   windowFrames,
 } from '@jbrowse/display-kit/regionHost'
+import { LINK_FOOT_PX } from '@jbrowse/render-core/shaders/linkMarkConsts'
 import { resolveSymlogConstant } from '@jbrowse/wiggle-core'
 import { YSCALEBAR_LABEL_OFFSET } from '@jbrowse/wiggle-core/constants'
 import { runInAction } from 'mobx'
@@ -72,10 +73,14 @@ import {
   connectorColumns,
 } from './connectionTables.ts'
 import {
+  inPaintOrder,
   junctionColor,
   junctionArcHeightFraction,
+  junctionFootDirections,
+  junctionFootRegions,
   junctionOpacity,
   junctionStrokeWidth,
+  regionFinder,
 } from './features/junctions/bandFeed.ts'
 import { visibleRegionJunctions } from './features/junctions/computeOverlay.ts'
 import {
@@ -623,7 +628,12 @@ function interbase(d: WorkerPileupData, paint: MarkColors) {
  * `band` is the band its arc draws in (`junctionBandOf`).
  * A junction the reads of several regions show is merged once, as the
  * junctions band merges it, and `startRegion` and `endRegion` name the region
- * holding each foot, -1 where none does.
+ * holding each foot, -1 where none does. `shown` is false too for a junction
+ * `hangs` refuses, one with a foot on no region the view displays, which the
+ * band leaves out. `startFoot` and `endFoot` are the way its breakend feet
+ * run along the genome from its two ends, 1 forward and -1 back, 0 for a
+ * junction that draws none (`junctionFootDirections`); a foot is
+ * `glyph.footPx` long and stops at its region's edge.
  */
 export function junctionColumns(
   merged: MergedJunction[],
@@ -631,7 +641,9 @@ export function junctionColumns(
   paint: Pick<MarkColors, 'junction'>,
   thresholds: Pick<MarkThresholds, 'junctions'>,
   bandOf: (junction: MergedJunction) => JunctionBand,
+  hangs: (junction: MergedJunction) => boolean,
 ) {
+  const feet = merged.map(junctionFootDirections)
   return {
     start: merged.map(j => j.start),
     end: merged.map(j => j.end),
@@ -642,7 +654,9 @@ export function junctionColumns(
     strand: merged.map(j => j.strand),
     motif: merged.map(j => spliceMotifLabel(j.motif) ?? ''),
     color: merged.map(j => paint.junction(j)),
-    shown: merged.map(j => passesJunctionFilter(j, thresholds.junctions)),
+    shown: merged.map(
+      j => passesJunctionFilter(j, thresholds.junctions) && hangs(j),
+    ),
     arcHeight: merged.map(j =>
       junctionArcHeightFraction(Math.abs(j.end - j.start)),
     ),
@@ -652,29 +666,19 @@ export function junctionColumns(
     refName: merged.map(j => j.refName),
     startRegion: merged.map(j => footRegion(regionInfos, j.refName, j.start)),
     endRegion: merged.map(j => footRegion(regionInfos, j.refName, j.end)),
+    startFoot: feet.map(f => f[0]),
+    endFoot: feet.map(f => f[1]),
   }
 }
 
 /**
  * Every junction the regions' reads support, down to a single read, merged
- * once as the junctions band merges them, in contig then position order.
+ * once as the junctions band merges them, in the order it paints them: the
+ * fewest reads first, so a host drawing the rows in turn leaves the best
+ * supported of two arcs on one pair of feet on top, as the band does.
  */
-function mergedJunctions(
-  perRegion: RegionJunctions[],
-  regionInfos: RegionInfo[],
-) {
-  const contigOrder = new Map<string, number>()
-  for (const { refName } of regionInfos) {
-    if (!contigOrder.has(refName)) {
-      contigOrder.set(refName, contigOrder.size)
-    }
-  }
-  return [...mergeJunctions(perRegion, { minReads: 0 }).values()].sort(
-    (a, b) =>
-      contigOrder.get(a.refName)! - contigOrder.get(b.refName)! ||
-      a.start - b.start ||
-      a.end - b.end,
-  )
+function mergedJunctions(perRegion: RegionJunctions[]) {
+  return inPaintOrder([...mergeJunctions(perRegion, { minReads: 0 }).values()])
 }
 
 type JunctionBand = 'coverage' | 'junctions'
@@ -930,6 +934,9 @@ function coverageScale(host: AlignmentsTablesHostModel) {
  * bands a section stacks above its pileup, top to bottom, with the px each
  * reserves, so a read-connection or junctions strip listed before `coverage`
  * sits above it, its arcs rising from its floor, and one after it sits below.
+ * `junctions` come in the order the band paints them, the best supported
+ * last, and a junction's or an arc's `startFoot` and `endFoot` say which way
+ * its breakend feet run from its two ends, each `glyph.footPx` long.
  * `warnings` names what the config asked
  * for that the tables dropped. For a host that draws them itself, such as R
  * through V8. The adapters must be registered on `pluginManager`
@@ -1137,10 +1144,12 @@ function laidOutTables(
       key,
       mergedJunctions(
         visibleRegionJunctions(sectionData.get(key)!, regionInfos),
-        regionInfos,
       ),
     ]),
   )
+  const frameHolding = regionFinder(host.frames)
+  const hangs = (j: MergedJunction) =>
+    junctionFootRegions(j, frameHolding) !== undefined
   const tables = drawnBands(host, {
     ...denseKeys(joinTables(pileups, { read: 'reads' })),
     ...joinTables(
@@ -1161,6 +1170,7 @@ function laidOutTables(
             paint,
             thresholds,
             junctionBandOf(host, key),
+            hangs,
           ),
         },
       })),
@@ -1210,6 +1220,7 @@ function laidOutTables(
       indicatorHeight: INDICATOR_TRIANGLE_H,
       coverageInset: YSCALEBAR_LABEL_OFFSET,
       interbaseTop: interbaseEdgePx(0, 0, 0),
+      footPx: LINK_FOOT_PX,
     },
     readPitch: {
       featureHeight,

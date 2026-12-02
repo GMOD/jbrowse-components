@@ -171,7 +171,7 @@ class RegionLanes {
  * states no breakend, a read-cloud bar plots a size, and a split insertion's
  * two feet share about one base, where they would draw a bar through it.
  */
-function drawsFeet(shapeType: number, colorType: number) {
+export function drawsFeet(shapeType: number, colorType: number) {
   const category = arcSlotCategory(colorType)
   return (
     shapeType === ARC_SHAPE_ARC &&
