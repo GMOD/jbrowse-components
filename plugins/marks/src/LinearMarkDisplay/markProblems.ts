@@ -133,7 +133,7 @@ export const MARK_RULES = {
   'step-field-expression': 'error',
   /** A `y` naming a field that no `aggregate` or `coverage` step before it writes. */
   'unwritten-y': 'error',
-  /** Another channel naming a field that no `aggregate` or `coverage` step before it writes, so it reads no value; the field a `facet` or `rows` splits on counts as written. */
+  /** Another channel, or a mark's `filter` entry, naming a field that no `aggregate` or `coverage` step before it writes, so it reads no value; the field a `facet` or `rows` splits on counts as written. */
   'unwritten-field': 'warning',
   /** A mark other than a rect drawn beside one that stacks rows, standing in the first of them. */
   'value-beside-rows': 'warning',
@@ -899,6 +899,25 @@ function ownProblems(
       if (!fields.has(field)) {
         problems.push(
           found('unwritten-field', slot, `reads "${field}", ${leaves}`),
+        )
+      }
+    }
+    for (const [i, entry] of (Array.isArray(mark.filter)
+      ? mark.filter
+      : []
+    ).entries()) {
+      if (
+        isPredicate(entry) &&
+        entry.valid !== false &&
+        !isJexl(entry.field) &&
+        !fields.has(entry.field)
+      ) {
+        problems.push(
+          found(
+            'unwritten-field',
+            `filter.${i}`,
+            `tests "${entry.field}", ${leaves}, so the filter hides every record`,
+          ),
         )
       }
     }

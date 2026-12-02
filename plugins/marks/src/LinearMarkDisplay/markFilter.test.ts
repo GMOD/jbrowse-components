@@ -62,6 +62,29 @@ test("a mark's filter entry writing equal beside oneOf is named on that mark", (
   ).toEqual(['equal-and-oneof mark 1 filter.0'])
 })
 
+test("a mark's filter testing a field its steps no longer carry is named", () => {
+  const { display } = createLoadedDisplay({
+    config: {
+      marks: [
+        {
+          mark: 'bar',
+          transform: [
+            { type: 'aggregate', groupby: ['type'], ops: [{ op: 'count' }] },
+          ],
+          filter: [
+            { field: 'count', gte: 2 },
+            { field: 'score', gte: 5 },
+            { field: 'name', valid: false },
+          ],
+        },
+      ],
+    },
+  })
+  expect(
+    display.configProblems.map(p => `${p.rule} mark ${p.mark} ${p.slot}`),
+  ).toEqual(['unwritten-field mark 0 filter.1'])
+})
+
 test('a mark writing no filter asks the worker for no step', () => {
   const { counts, transforms } = drawn({
     filter: [{ field: 'type', equal: 'gene' }],
