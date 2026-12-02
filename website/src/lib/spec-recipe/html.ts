@@ -358,15 +358,20 @@ export function agentDialogHtml(agent: AgentRecipe, id: string): string {
 export function videoRecipeDialogHtml(
   opens: Opens,
   id: string,
-  video: { steps: string[]; paste?: string },
+  video: { steps: string[]; paste?: string; tour?: string },
   recipe?: Recipe,
 ): string {
+  // an app that reads the param points out each step; one that does not opens
+  // the same session and ignores it
+  const href = video.tour
+    ? `${opens.liveUrl}&tour=${encodeURIComponent(video.tour)}`
+    : opens.liveUrl
   const walkthrough: Panel = {
     label: 'Video',
     kind: 'video',
     body: [
       note(
-        `<a href="${escapeAttr(opens.liveUrl)}" target="_blank" rel="noopener noreferrer">Open the session the video starts in ↗</a>, then take the steps it shows:`,
+        `<a href="${escapeAttr(href)}" target="_blank" rel="noopener noreferrer">Open the session the video starts in ↗</a>, then take the steps it shows:`,
       ),
       `<ol class="spec-steps">${video.steps
         .map(

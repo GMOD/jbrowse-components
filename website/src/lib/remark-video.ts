@@ -9,6 +9,7 @@ import {
   videoLiveRefs,
   videoPastes,
   videoSteps,
+  videoTours,
 } from './liveLinks.generated.ts'
 import { recipeButtonHtml, videoRecipeDialogHtml } from './spec-recipe/html.ts'
 import {
@@ -186,7 +187,7 @@ const remarkVideo: Plugin<[], Root> = () => {
               dialog: videoRecipeDialogHtml(
                 opens,
                 id,
-                { steps, paste: videoPastes[name] },
+                { steps, paste: videoPastes[name], tour: videoTours[name] },
                 recipe,
               ),
             }

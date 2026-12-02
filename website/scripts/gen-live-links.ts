@@ -19,6 +19,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { DEFAULT_TIMEOUT } from '../../products/jbrowse-capture/src/poll.ts'
+import { parseTour } from '../../products/jbrowse-web/src/tour/tour.ts'
 import { liveHref } from '../src/lib/code-base.ts'
 import { decodeSpecUrl } from '../src/lib/spec-recipe/decode.ts'
 import { checkOrWrite } from './check-utils.ts'
@@ -32,6 +33,7 @@ import {
 } from './screenshot-specs.ts'
 import { videoFrame } from './video-spec-rules.ts'
 import { externalClips, pastedTrackConfigs, videoSpecs } from './video-specs.ts'
+import { tourOf } from './video-tour.ts'
 
 import type { SessionUrlSpec } from './screenshot-specs.ts'
 
@@ -193,6 +195,21 @@ const videoSteps = Object.fromEntries(
     .filter(([, steps]) => steps.length > 0),
 )
 
+// The same route for the app to walk the reader through, as the `tour` param
+// the dialog's link carries. Only for a session this site's own build opens: a
+// hosted release or another site is not known to read the param. A tour the
+// app's reader would refuse is a generator bug, so it stops here.
+const videoTours = Object.fromEntries(
+  videoSpecs.flatMap(spec => {
+    const tour = spec.url.startsWith('?') ? tourOf(spec) : undefined
+    const json = JSON.stringify(tour)
+    if (tour && !parseTour(json)) {
+      throw new Error(`${spec.name}: the app cannot read its own tour`)
+    }
+    return tour ? [[spec.name, json] as const] : []
+  }),
+)
+
 // The config a tour adds to the app, verbatim, so the dialog hands over the
 // same characters the page's fence prints and check-paste-configs holds the
 // two together.
@@ -290,6 +307,10 @@ export const videoCaptioned: string[] = ${JSON.stringify(videoCaptioned, null, 2
 // Each tour's step captions in order, for the recipe dialog remark-video puts
 // beside the clip.
 export const videoSteps: Record<string, string[]> = ${JSON.stringify(videoSteps, null, 2)}
+
+// The same route as the app's own tour, each a JSON string for the tour URL
+// param.
+export const videoTours: Record<string, string> = ${perLine(videoTours)}
 
 // The track config a tour adds to the app, for the same dialog.
 export const videoPastes: Record<string, string> = ${JSON.stringify(videoPastes, null, 2)}
