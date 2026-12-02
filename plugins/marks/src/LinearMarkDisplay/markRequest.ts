@@ -4,6 +4,10 @@
  * a slot left at its default and one written at it are one fetch.
  */
 import { aggregateFieldName } from '@jbrowse/core/util/aggregateFieldName'
+import {
+  isExpressionEntry,
+  predicatesOf,
+} from '@jbrowse/core/util/fieldPredicate'
 import { isFieldPair } from '@jbrowse/core/util/stepOutputs'
 
 import { binStepWidth } from './autoBin.ts'
@@ -329,6 +333,21 @@ export function markEntryOf(
  * on the hover, which a mark answering hovers asks the `tooltip` lane for;
  * empty, none does.
  */
+/**
+ * A `filter` list as the worker's steps: each expression its own step, and
+ * the field tests one step of predicates; none for an empty list.
+ */
+export function filterStepsOf(list: unknown): TransformStep[] {
+  const entries = predicatesOf(list)
+  const predicates = entries.filter(p => !isExpressionEntry(p))
+  return [
+    ...entries
+      .filter(isExpressionEntry)
+      .map(p => ({ type: 'filter' as const, expr: p.field })),
+    ...(predicates.length > 0 ? [{ type: 'filter' as const, predicates }] : []),
+  ]
+}
+
 export function markLayerRequest(
   mark: MarkConfig,
   channels: StepChannels,
@@ -338,11 +357,10 @@ export function markLayerRequest(
   unset?: ColorSource,
   tooltip = '',
 ): LayerRequest {
-  const transform = stepsOf(
-    mark.transform,
-    zoomInRange(mark, bpPerPx),
-    binEdges,
-  )
+  const transform = [
+    ...stepsOf(mark.transform, zoomInRange(mark, bpPerPx), binEdges),
+    ...filterStepsOf(mark.filter),
+  ]
   const color = markColorOf(mark, channels, undefined, [], inherited, unset)
   const named = tooltip !== '' && answersHover(mark.mark.type)
   const lanes = markLanes(mark.mark.type, colorLanesOf(color)).filter(

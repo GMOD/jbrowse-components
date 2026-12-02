@@ -6717,6 +6717,52 @@ export const configManifest: ConfigManifest = {
                   "type": "(filterConfigurationSchema | formulaConfigurationSchema | binConfigurationSchema | aggregateConfigurationSchema | windowConfigurationSchema | coverageConfigurationSchema | flattenConfigurationSchema | cellsConfigurationSchema | pileupConfigurationSchema | mateConfigurationSchema)[]"
                 },
                 {
+                  "name": "filter",
+                  "type": "FieldPredicateConfigurationSchema[]",
+                  "subSlots": [
+                    {
+                      "name": "field",
+                      "type": "PredicateField"
+                    },
+                    {
+                      "name": "equal",
+                      "type": "((string | number | boolean) | undefined)"
+                    },
+                    {
+                      "name": "lt",
+                      "type": "(number | undefined)"
+                    },
+                    {
+                      "name": "lte",
+                      "type": "(number | undefined)"
+                    },
+                    {
+                      "name": "gt",
+                      "type": "(number | undefined)"
+                    },
+                    {
+                      "name": "gte",
+                      "type": "(number | undefined)"
+                    },
+                    {
+                      "name": "oneOf",
+                      "type": "((string | number | boolean)[] | undefined)"
+                    },
+                    {
+                      "name": "range",
+                      "type": "((number | null)[] | undefined)"
+                    },
+                    {
+                      "name": "valid",
+                      "type": "(boolean | undefined)"
+                    }
+                  ],
+                  "schema": "FieldPredicate",
+                  "shorthand": {
+                    "string": "field"
+                  }
+                },
+                {
                   "name": "minBpPerPx",
                   "type": "number"
                 },
@@ -9655,6 +9701,52 @@ export const configManifest: ConfigManifest = {
               "type": "(filterConfigurationSchema | formulaConfigurationSchema | binConfigurationSchema | aggregateConfigurationSchema | windowConfigurationSchema | coverageConfigurationSchema | flattenConfigurationSchema | cellsConfigurationSchema | pileupConfigurationSchema | mateConfigurationSchema)[]"
             },
             {
+              "name": "filter",
+              "type": "FieldPredicateConfigurationSchema[]",
+              "subSlots": [
+                {
+                  "name": "field",
+                  "type": "PredicateField"
+                },
+                {
+                  "name": "equal",
+                  "type": "((string | number | boolean) | undefined)"
+                },
+                {
+                  "name": "lt",
+                  "type": "(number | undefined)"
+                },
+                {
+                  "name": "lte",
+                  "type": "(number | undefined)"
+                },
+                {
+                  "name": "gt",
+                  "type": "(number | undefined)"
+                },
+                {
+                  "name": "gte",
+                  "type": "(number | undefined)"
+                },
+                {
+                  "name": "oneOf",
+                  "type": "((string | number | boolean)[] | undefined)"
+                },
+                {
+                  "name": "range",
+                  "type": "((number | null)[] | undefined)"
+                },
+                {
+                  "name": "valid",
+                  "type": "(boolean | undefined)"
+                }
+              ],
+              "schema": "FieldPredicate",
+              "shorthand": {
+                "string": "field"
+              }
+            },
+            {
               "name": "minBpPerPx",
               "type": "number"
             },
@@ -10693,6 +10785,52 @@ export const configManifest: ConfigManifest = {
               "type": "(filterConfigurationSchema | formulaConfigurationSchema | binConfigurationSchema | aggregateConfigurationSchema | windowConfigurationSchema | coverageConfigurationSchema | flattenConfigurationSchema | cellsConfigurationSchema | pileupConfigurationSchema | mateConfigurationSchema)[]"
             },
             {
+              "name": "filter",
+              "type": "FieldPredicateConfigurationSchema[]",
+              "subSlots": [
+                {
+                  "name": "field",
+                  "type": "PredicateField"
+                },
+                {
+                  "name": "equal",
+                  "type": "((string | number | boolean) | undefined)"
+                },
+                {
+                  "name": "lt",
+                  "type": "(number | undefined)"
+                },
+                {
+                  "name": "lte",
+                  "type": "(number | undefined)"
+                },
+                {
+                  "name": "gt",
+                  "type": "(number | undefined)"
+                },
+                {
+                  "name": "gte",
+                  "type": "(number | undefined)"
+                },
+                {
+                  "name": "oneOf",
+                  "type": "((string | number | boolean)[] | undefined)"
+                },
+                {
+                  "name": "range",
+                  "type": "((number | null)[] | undefined)"
+                },
+                {
+                  "name": "valid",
+                  "type": "(boolean | undefined)"
+                }
+              ],
+              "schema": "FieldPredicate",
+              "shorthand": {
+                "string": "field"
+              }
+            },
+            {
               "name": "minBpPerPx",
               "type": "number"
             },
@@ -11728,6 +11866,52 @@ export const configManifest: ConfigManifest = {
             {
               "name": "transform",
               "type": "(filterConfigurationSchema | formulaConfigurationSchema | binConfigurationSchema | aggregateConfigurationSchema | windowConfigurationSchema | coverageConfigurationSchema | flattenConfigurationSchema | cellsConfigurationSchema | pileupConfigurationSchema | mateConfigurationSchema)[]"
+            },
+            {
+              "name": "filter",
+              "type": "FieldPredicateConfigurationSchema[]",
+              "subSlots": [
+                {
+                  "name": "field",
+                  "type": "PredicateField"
+                },
+                {
+                  "name": "equal",
+                  "type": "((string | number | boolean) | undefined)"
+                },
+                {
+                  "name": "lt",
+                  "type": "(number | undefined)"
+                },
+                {
+                  "name": "lte",
+                  "type": "(number | undefined)"
+                },
+                {
+                  "name": "gt",
+                  "type": "(number | undefined)"
+                },
+                {
+                  "name": "gte",
+                  "type": "(number | undefined)"
+                },
+                {
+                  "name": "oneOf",
+                  "type": "((string | number | boolean)[] | undefined)"
+                },
+                {
+                  "name": "range",
+                  "type": "((number | null)[] | undefined)"
+                },
+                {
+                  "name": "valid",
+                  "type": "(boolean | undefined)"
+                }
+              ],
+              "schema": "FieldPredicate",
+              "shorthand": {
+                "string": "field"
+              }
             },
             {
               "name": "minBpPerPx",

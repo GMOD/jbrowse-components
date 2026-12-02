@@ -1,9 +1,5 @@
 import { getConf } from '@jbrowse/core/configuration'
 import { IDENTITY_SCALE } from '@jbrowse/core/util/colorScale'
-import {
-  isExpressionEntry,
-  predicatesOf,
-} from '@jbrowse/core/util/fieldPredicate'
 import { groupKeySpaceOf } from '@jbrowse/core/util/groupKeys'
 import { FIT_ROWS } from '@jbrowse/core/util/resolveRowHeight'
 import {
@@ -19,6 +15,7 @@ import { buildMarkList, markDrawsAt } from './markList.ts'
 import { rowAttributesOf } from './markPlot.ts'
 import { plotSplitOf } from './markProblems.ts'
 import {
+  filterStepsOf,
   lastBinEdges,
   layerRequestsOf,
   markChannelsOf,
@@ -187,16 +184,7 @@ export function markConfigViews(self: MarkConfHost) {
      * step, and the field tests one step of predicates.
      */
     get filterSteps(): TransformStep[] {
-      const entries = predicatesOf(self.configuration.filter)
-      const predicates = entries.filter(p => !isExpressionEntry(p))
-      return [
-        ...entries
-          .filter(isExpressionEntry)
-          .map(p => ({ type: 'filter' as const, expr: p.field })),
-        ...(predicates.length > 0
-          ? [{ type: 'filter' as const, predicates }]
-          : []),
-      ]
+      return filterStepsOf(self.configuration.filter)
     },
     /**
      * #getter

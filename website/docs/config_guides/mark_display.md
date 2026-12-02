@@ -898,7 +898,11 @@ before it wrote (the mark's, the facet's or the display's), so `"encoding": {}`
 draws the packing. The plot takes as many bands as the highest row needs, so
 rows thin as depth grows and the track keeps its height.
 
-The display's `filter` expressions run before every mark's steps.
+The display's `filter` expressions run before every mark's steps. A mark's own
+`filter`, the same list of field tests, runs after its steps and keeps the
+records that mark draws, so it can test a field a step wrote, as
+`"filter": [{ "field": "count", "gte": 5 }]` behind an `aggregate`; a jexl
+`filter` step stays the way to cut partway through the steps.
 
 ## A picture per zoom level
 

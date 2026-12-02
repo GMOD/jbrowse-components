@@ -341,6 +341,16 @@ const markSchema = ConfigurationSchema(
      */
     transform: types.array(markTransformStep),
     /**
+     * #slot marks.filter
+     * The records this mark draws, a list of [](/docs/config/fieldpredicate)
+     * entries each must pass, tested after this mark's own `transform`, so it
+     * reads the fields those steps write; the display's `filter` has already
+     * kept the features every mark draws. A threshold for drawing one layer's
+     * records is its filter, where a jexl `filter` step stays the tool for a
+     * cut partway through the steps.
+     */
+    filter: fieldPredicateList(),
+    /**
      * #slot marks.minBpPerPx
      * The mark draws when the view's bp per px is at least this value.
      * 0 sets no bound. With `maxBpPerPx` on another mark, one config shows

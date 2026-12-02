@@ -253,6 +253,7 @@ export type MarkSnapshot = {
     strokeWidth?: WidthSnapshot
   }
   transform?: StepSnapshot[]
+  filter?: unknown
 }
 
 function found(rule: MarkRuleId, slot: string, message: string): OwnProblem {
@@ -717,7 +718,7 @@ function ownProblems(
   split?: string,
 ) {
   const type = markTypeOf(mark)
-  const problems: OwnProblem[] = []
+  const problems: OwnProblem[] = [...filterProblems(mark.filter, 'filter')]
   const y = mark.encoding?.y
   if (
     readsValue(type) &&

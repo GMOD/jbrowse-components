@@ -11719,6 +11719,17 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             }
           }
         },
+        "filter": {
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/FieldPredicate"
+            }
+          }
+        },
         "minBpPerPx": {
           "description": "draw only at or above this bp/px.",
           "default": 0,
