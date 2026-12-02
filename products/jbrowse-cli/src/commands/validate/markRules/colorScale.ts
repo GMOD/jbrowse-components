@@ -53,10 +53,12 @@ export type ColorScaleName =
 
 /**
  * The categorical schemes `scale.scheme` names beside the ramps
- * (`colorSchemes.ts`), Vega's names lowercased: an ordinal scale deals their
- * colors in order, each lap past the end re-lit, where a ramp is sampled once
- * per value. A linear, log, symlog or threshold scale reads a ramp, and paints
- * its default under one of these.
+ * (`colorSchemes.ts`), Vega's names lowercased. An ordinal scale paints with
+ * their colors: `domain` values take them in order, and any other value one
+ * picked from itself, the same in every region, never leaving the scheme
+ * (its re-lit laps past its end), where a ramp is sampled once per domain
+ * value. A linear, log, symlog or threshold scale reads a ramp, and paints its
+ * default under one of these.
  */
 export const CATEGORICAL_SCHEMES = [
   'tableau10',
@@ -728,7 +730,7 @@ export function colorProblems(
     problems.push({
       rule: 'scheme-domain',
       slot: 'scale.scheme',
-      message: `an ordinal scale samples a ramp once per domain value, and with no domain it paints the default palette; list the values in domain, name a categorical scheme (${CATEGORICAL_SCHEMES.join(', ')}), which deals its colors with no domain, or set type to linear for a ramp`,
+      message: `an ordinal scale samples a ramp once per domain value, and with no domain it paints the default palette; list the values in domain, name a categorical scheme (${CATEGORICAL_SCHEMES.join(', ')}), which paints with its own colors with no domain, or set type to linear for a ramp`,
     })
   }
   if (
@@ -738,7 +740,7 @@ export function colorProblems(
     problems.push({
       rule: 'categorical-scheme',
       slot: 'scale.scheme',
-      message: `${scheme} is a categorical scheme, which an ordinal scale deals, and a ${scale} scale reads a ramp, so it paints the default ramp; name a ramp, or set type to ordinal`,
+      message: `${scheme} is a categorical scheme, which an ordinal scale paints with, and a ${scale} scale reads a ramp, so it paints the default ramp; name a ramp, or set type to ordinal`,
     })
   }
   const preset = presetOf(presets, written.field ?? '')

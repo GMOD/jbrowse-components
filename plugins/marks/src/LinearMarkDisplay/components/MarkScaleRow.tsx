@@ -1,7 +1,11 @@
 import { useState } from 'react'
 
 import { LabeledCheckbox } from '@jbrowse/core/ui'
-import { IDENTITY_SCALE, isRampScale } from '@jbrowse/core/util/colorScale'
+import {
+  CATEGORICAL_SCHEMES,
+  IDENTITY_SCALE,
+  isRampScale,
+} from '@jbrowse/core/util/colorScale'
 import { COLOR_SCHEMES } from '@jbrowse/core/util/colorSchemes'
 import { TextField } from '@mui/material'
 import { observer } from 'mobx-react'
@@ -158,6 +162,14 @@ const MarkScaleRow = observer(function MarkScaleRow({
   }
   const ramp = isRampScale(scale)
   const colorRamp = ramp && channel === 'color'
+  const schemes =
+    channel !== 'color'
+      ? undefined
+      : ramp
+        ? COLOR_SCHEMES
+        : scale === 'ordinal'
+          ? [...CATEGORICAL_SCHEMES, ...COLOR_SCHEMES]
+          : undefined
   return (
     <div
       style={{
@@ -185,7 +197,7 @@ const MarkScaleRow = observer(function MarkScaleRow({
           </option>
         ))}
       </TextField>
-      {colorRamp ? (
+      {schemes ? (
         <TextField
           select
           label="scheme"
@@ -199,7 +211,7 @@ const MarkScaleRow = observer(function MarkScaleRow({
           }}
         >
           <option value="" />
-          {COLOR_SCHEMES.map(name => (
+          {schemes.map(name => (
             <option key={name} value={name}>
               {name}
             </option>

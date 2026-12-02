@@ -5,6 +5,7 @@ import { groupKeyComparator, valueText } from './groupKeys.ts'
 import { isJexl } from './jexlStrings.ts'
 
 import type { CategoricalScaleFn, HeldSlots } from '../ui/colors.ts'
+import type { CategoricalSchemeName } from './colorScale.ts'
 
 /** #api */
 export const STRAND_FIELD = 'strand'
@@ -121,7 +122,7 @@ function withOwnColors(
  * hold. `unknown` paints every such key one color instead, `''` the
  * no-value grey, and `invalid` paints the no-value key, `''` or a preset's
  * missing level (strand's `0`), which keeps the grey or the level's own color
- * while unset.
+ * while unset. `scheme` is a categorical scheme the colors stay inside.
  */
 export function categoricalField(
   field: string,
@@ -132,6 +133,7 @@ export function categoricalField(
     held,
     unknown,
     invalid,
+    scheme,
   }: {
     domain?: readonly string[]
     range?: readonly string[]
@@ -139,6 +141,7 @@ export function categoricalField(
     held?: HeldSlots
     unknown?: string
     invalid?: string
+    scheme?: CategoricalSchemeName
   } = {},
 ): CategoricalField {
   // a field with a vocabulary of its own reads it on every channel, a facet's
@@ -191,14 +194,14 @@ export function categoricalField(
       if (unlisted(key)) {
         return other!
       }
-      colorOf ??= categoricalColorScale(paired, colors, held)
+      colorOf ??= categoricalColorScale(paired, colors, held, scheme)
       return noValueColor(key) ?? colorOf(key)
     },
     colorAmong: (key, batch) => {
       if (unlisted(key)) {
         return other!
       }
-      colorOf ??= categoricalColorScale(paired, colors, held)
+      colorOf ??= categoricalColorScale(paired, colors, held, scheme)
       return noValueColor(key) ?? colorOf.among(key, batch)
     },
   }

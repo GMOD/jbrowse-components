@@ -525,7 +525,7 @@ export const colorRampSlots = {
       ...CATEGORICAL_SCHEMES,
     ]),
     description:
-      "a named ramp or categorical scheme: a ramp scale colors along a ramp; a threshold scale that writes cuts gives each interval one color from a ramp, end to end; an ordinal scale that lists a domain gives each value one color sampled from a ramp, and a categorical scheme (tableau10, tableau20, category10, set1, set2, dark2, okabeito, tolbright, tolmuted) deals its colors in order, with or without a domain, re-lit past its end; a ramp scale or threshold under a categorical scheme paints its default ramp; range's colors, where it lists any, win over it",
+      "a named ramp or categorical scheme: a ramp scale colors along a ramp; a threshold scale that writes cuts gives each interval one color from a ramp, end to end; an ordinal scale that lists a domain gives each value one color sampled from a ramp, and a categorical scheme (tableau10, tableau20, category10, set1, set2, dark2, okabeito, tolbright, tolmuted) gives the domain's values its colors in order and any other value one picked from the value itself, alike in every region, never leaving the scheme (its re-lit laps past its end), reverse turning it round; a ramp scale or threshold under a categorical scheme paints its default ramp; range's colors, where it lists any, win over it",
   },
   ...colorReverseSlot,
   domainMid: {
@@ -540,7 +540,7 @@ export const colorDiscreteSchemeSlots = {
   scheme: {
     ...colorRampSlots.scheme,
     description:
-      "a named ramp sampled end to end: an ordinal scale that lists a domain takes one color per value, and a threshold that writes cuts one per interval; or a categorical scheme (tableau10, tableau20, category10, set1, set2, dark2, okabeito, tolbright, tolmuted), whose colors an ordinal scale deals in order, with or without a domain, and under which a threshold paints its default ramp; range's colors, where it lists any, win over it",
+      "a named ramp sampled end to end: an ordinal scale that lists a domain takes one color per value, and a threshold that writes cuts one per interval; or a categorical scheme (tableau10, tableau20, category10, set1, set2, dark2, okabeito, tolbright, tolmuted), which gives an ordinal scale's domain values its colors in order and any other value one picked from the value itself, never leaving the scheme, and under which a threshold paints its default ramp; range's colors, where it lists any, win over it",
   },
   ...colorReverseSlot,
 } as const
@@ -673,9 +673,11 @@ function listed(values: readonly string[]) {
  * interval: each listed `range` color, and where the list runs out, its
  * `scheme` (the written one or its field preset's) sampled from end to end
  * into `count` colors. An ordinal scale (`deals`) under a categorical scheme
- * takes its colors in order, re-lit past the end, with or without a domain;
- * a threshold under one samples nothing. Without a scheme the listed colors
- * stand alone and the display's own defaults fill the rest.
+ * takes the scheme's colors as published, turned round by `reverse`, and its
+ * painter continues past them into the scheme's re-lit laps
+ * (`categoricalColorScale`); a threshold under one samples nothing. Without
+ * a scheme the listed colors stand alone and the display's own defaults fill
+ * the rest.
  */
 function schemeRange(
   scale: Pick<ColorScaleSetting, 'domain' | 'range' | 'scheme' | 'reverse'>,
@@ -685,7 +687,9 @@ function schemeRange(
   const { domain, range, scheme, reverse } = scale
   const sampled = isCategoricalScheme(scheme)
     ? deals
-      ? categoricalSchemeColors(scheme, count)
+      ? reverse
+        ? categoricalSchemeColors(scheme).toReversed()
+        : categoricalSchemeColors(scheme)
       : []
     : domain.length > 0 && scheme !== undefined
       ? stopsFromRampLut(rampLutOf({ scheme, reverse }), count).map(
@@ -750,6 +754,7 @@ export function colorEncodingOf<V extends string | undefined>(
         names: listed(s.names ?? []),
         unknown: s.unknown,
         invalid: s.invalid,
+        scheme: isCategoricalScheme(s.scheme) ? s.scheme : undefined,
       }
     case 'threshold':
       return {
@@ -1001,6 +1006,7 @@ export function categoricalColorField(
         held,
         unknown: encoding.unknown,
         invalid: encoding.invalid,
+        scheme: encoding.scheme,
       })
     : undefined
 }

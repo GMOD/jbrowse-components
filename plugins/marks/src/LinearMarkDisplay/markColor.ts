@@ -318,6 +318,7 @@ function colorByKeys<L extends EncodedChannels>(
     held: own && held,
     unknown: own?.unknown,
     invalid: own?.invalid,
+    scheme: own?.scheme,
   })
   dealKeyColors(
     declared,

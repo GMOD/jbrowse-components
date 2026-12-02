@@ -13,7 +13,7 @@
  * `redyellowblue` is ColorBrewer's RdYlBu through a pale yellow middle, Vega's
  * name and direction, which the `dnds` field preset (`MEASURE_FIELD_PRESETS`)
  * paints with `reverse: true` so low reads cool and high hot. `scale.scheme`
- * also names the categorical schemes an ordinal scale deals
+ * also names the categorical schemes an ordinal scale paints with
  * (`CATEGORICAL_SCHEMES`, `colorScale.ts`).
  */
 export const COLOR_SCHEMES = [

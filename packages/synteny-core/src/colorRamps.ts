@@ -4,6 +4,7 @@ import { keyNames } from '@jbrowse/core/util/categoricalField'
 import { colorRampStops, rampDomain } from '@jbrowse/core/util/colorRamp'
 import {
   MEASURE_FIELD_PRESETS,
+  isCategoricalScheme,
   withPreset,
 } from '@jbrowse/core/util/colorScale'
 import { groupKeyComparator } from '@jbrowse/core/util/groupKeys'
@@ -275,6 +276,8 @@ export interface CategoricalMode {
   missing: boolean
   domain: readonly string[]
   palette: readonly string[]
+  /** the categorical scheme the colors stay inside, past `palette` too */
+  scheme?: CategoricalSchemeName
   /** the color every label `domain` leaves out paints, `''` the no-value grey */
   unknown?: string
 }
@@ -321,6 +324,7 @@ export function resolveCategoricalMode(
       missing: range.missing ?? false,
       domain: range.domain ?? [],
       palette: range.palette ?? [],
+      scheme: isCategoricalScheme(paint.scheme) ? paint.scheme : undefined,
       unknown: paint.unknown,
     }
   }
@@ -338,6 +342,7 @@ export function resolveCategoricalMode(
     missing: range.missing ?? false,
     domain,
     palette: ordinalRange(paint),
+    scheme: isCategoricalScheme(paint.scheme) ? paint.scheme : undefined,
     unknown: paint.unknown,
   }
 }

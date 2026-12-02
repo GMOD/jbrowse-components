@@ -262,7 +262,7 @@ export function makeNumericColorFunction(
 const dealtScales = new WeakMap<
   readonly string[],
   {
-    mode: Pick<CategoricalMode, 'domain' | 'palette' | 'colors'>
+    mode: Pick<CategoricalMode, 'domain' | 'palette' | 'scheme' | 'colors'>
     scale: (label: string) => string
   }
 >()
@@ -275,11 +275,17 @@ function dealtScale(mode: CategoricalMode) {
   if (
     cached?.mode.domain === mode.domain &&
     cached.mode.palette === mode.palette &&
+    cached.mode.scheme === mode.scheme &&
     cached.mode.colors === mode.colors
   ) {
     return cached.scale
   }
-  const scale = categoricalColorScale(mode.domain, mode.palette, new Map())
+  const scale = categoricalColorScale(
+    mode.domain,
+    mode.palette,
+    new Map(),
+    mode.scheme,
+  )
   for (const label of mode.seen) {
     if (label !== '' && mode.colors[label] === undefined) {
       scale(label)

@@ -366,6 +366,28 @@ describe('a scale beside its field', () => {
     })
   })
 
+  it('offers an ordinal color the categorical schemes beside the ramps', () => {
+    const { apply, written } = setup({
+      marks: [
+        {
+          mark: 'bar',
+          encoding: {
+            y: 'score',
+            color: { field: 'type', scale: { type: 'ordinal' } },
+          },
+        },
+      ],
+    })
+    fireEvent.change(screen.getByTestId('scheme-color'), {
+      target: { value: 'tableau10' },
+    })
+    fireEvent.click(apply())
+    expect(written.mock.calls[0]![0].marks[0].encoding.color).toEqual({
+      field: 'type',
+      scale: { type: 'ordinal', scheme: 'tableau10' },
+    })
+  })
+
   it('names a ramp its stops and pins its ends', () => {
     const { channel, apply, written } = setup(RAMP)
     fireEvent.change(screen.getByTestId('scheme-color'), {
@@ -402,7 +424,7 @@ describe('a scale beside its field', () => {
     fireEvent.change(screen.getByTestId('scale-color'), {
       target: { value: 'ordinal' },
     })
-    expect(screen.queryByTestId('scheme-color')).toBeNull()
+    expect(screen.getByTestId('scheme-color')).toHaveValue('')
     fireEvent.click(apply())
     expect(written.mock.calls[0]![0].marks[0].encoding.color).toEqual({
       field: 'score',

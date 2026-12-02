@@ -465,7 +465,8 @@ domain does not list a color when the key first appears (`categoricalScale`);
 the caller keeps it for as long as the colors should hold. `unknown` paints
 every such key one color instead, `''` the no-value grey, and `invalid` paints
 the no-value key, `''` or a preset's missing level (strand's `0`), which keeps
-the grey or the level's own color while unset.
+the grey or the level's own color while unset. `scheme` is a categorical scheme
+the colors stay inside.
 
 ```ts
 import { categoricalField } from '@jbrowse/core/util/categoricalField'
@@ -479,6 +480,7 @@ function categoricalField(
     held?: HeldSlots
     unknown?: string
     invalid?: string
+    scheme?: CategoricalSchemeName
   },
 ): CategoricalField
 ```
@@ -539,6 +541,7 @@ interface CategoricalRef {
   names?: string[]
   unknown?: string
   invalid?: string
+  scheme?: CategoricalSchemeName
 }
 ```
 
@@ -678,7 +681,7 @@ white middle would not, as `identity` paints; `redyellowblue` is ColorBrewer's
 RdYlBu through a pale yellow middle, Vega's name and direction, which the `dnds`
 field preset (`MEASURE_FIELD_PRESETS`) paints with `reverse: true` so low reads
 cool and high hot. `scale.scheme` also names the categorical schemes an ordinal
-scale deals (`CATEGORICAL_SCHEMES`, `colorScale.ts`).
+scale paints with (`CATEGORICAL_SCHEMES`, `colorScale.ts`).
 
 ```ts
 import { COLOR_SCHEMES } from '@jbrowse/core/util/colorSchemes'

@@ -191,7 +191,12 @@ export function bakedColorScale(
   const unknown =
     written === undefined ? undefined : written || NO_CATEGORY_COLOR
   if (domain.length > 0 || range?.length || unknown !== undefined) {
-    const color = categoricalColorScale(domain, range ?? TAG_PALETTE, held)
+    const color = categoricalColorScale(
+      domain,
+      range ?? TAG_PALETTE,
+      held,
+      scaled?.scale === 'ordinal' ? scaled.scheme : undefined,
+    )
     const listed = new Set(domain)
     return {
       kind: 'categorical',

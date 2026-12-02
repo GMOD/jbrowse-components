@@ -7,6 +7,7 @@
 // holds the ceiling.
 
 import type { ZoomRange } from '../data_adapters/BaseAdapter/zoomRange.ts'
+import type { CategoricalSchemeName } from './colorScale.ts'
 import type { ColorSchemeName } from './colorSchemes.ts'
 import type { FieldPredicate } from './fieldPredicateType.ts'
 import type { ShapeName } from './shapeNameList.ts'
@@ -45,6 +46,8 @@ export interface CategoricalRef {
   unknown?: string
   /** The color of a feature with no value, Vega-Lite's `invalid` */
   invalid?: string
+  /** The categorical scheme the colors stay inside, past `range` too. */
+  scheme?: CategoricalSchemeName
 }
 
 /**

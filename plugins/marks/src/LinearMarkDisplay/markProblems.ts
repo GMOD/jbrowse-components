@@ -91,7 +91,7 @@ export const MARK_RULES = {
   'names-domain': 'warning',
   /** An ordinal color's `scale.unknown` with no `scale.domain`, so it paints every value. */
   'unknown-domain': 'warning',
-  /** An ordinal color's ramp `scale.scheme` with no `scale.domain` or `scale.range`, so the default palette paints; a categorical scheme deals with none. */
+  /** An ordinal color's ramp `scale.scheme` with no `scale.domain` or `scale.range`, so the default palette paints; a categorical scheme paints with none. */
   'scheme-domain': 'warning',
   /** A categorical `scale.scheme` on a linear, log, symlog or threshold color, which reads a ramp, so the default ramp paints. */
   'categorical-scheme': 'warning',

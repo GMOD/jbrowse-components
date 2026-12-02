@@ -502,19 +502,26 @@ export function similarColors(a: string, b: string) {
  * empty) spent in `domain` order and continued into the wide palette, and an
  * unlisted value never on a listed value's color or one within
  * `DEAL_COLOR_DIFFERENCE` of it, nor, with `held`, on the color of a value
- * dealt with it.
+ * dealt with it. Under a categorical `scheme` the palette is the scheme's
+ * colors where empty, and continues into the scheme's re-lit laps rather than
+ * the wide palette, so no value leaves the scheme.
  */
 export function categoricalColorScale(
   domain: readonly (string | number)[] | undefined,
   palette: readonly string[] = [],
   held?: HeldSlots,
+  scheme?: CategoricalSchemeName,
 ) {
-  return categoricalScale(domain, palette, {
-    fallback: categoricalPalette,
-    isNear: dealNear,
-    distance: colorDifference,
-    held,
-  })
+  return categoricalScale(
+    domain,
+    scheme && palette.length === 0 ? schemePalettes[scheme] : palette,
+    {
+      fallback: scheme ? schemeLapColors(scheme) : categoricalPalette,
+      isNear: dealNear,
+      distance: colorDifference,
+      held,
+    },
+  )
 }
 
 const MAX_CACHED_SCALES = 16
@@ -775,29 +782,27 @@ const schemePalettes: Readonly<
   tolmuted: tolMuted,
 }
 
-/**
- * The colors an ordinal scale's categorical `scheme` deals, in order: the
- * scheme's own, then re-lit laps of it as the row palette's are, `count` of
- * them and never fewer than every lap, so a scale with no domain deals from
- * the scheme alone.
- */
-export function categoricalSchemeColors(
-  scheme: CategoricalSchemeName,
-  count: number,
-): readonly string[] {
-  const hexes = schemePalettes[scheme]
-  const length = Math.max(count, hexes.length * PALETTE_LAP_TONES.length)
-  let laps = schemeLaps.get(scheme)
-  if (!laps || laps.length < length) {
-    laps = Array.from({ length }, (_, i) =>
-      lapColorAt(hexes, i, ROW_MAX_LIGHTNESS),
-    )
-    schemeLaps.set(scheme, laps)
-  }
-  return laps.length === length ? laps : laps.slice(0, length)
+/** A categorical `scheme`'s own colors, as its source publishes them. */
+export function categoricalSchemeColors(scheme: CategoricalSchemeName) {
+  return schemePalettes[scheme]
 }
 
 const schemeLaps = new Map<CategoricalSchemeName, readonly string[]>()
+
+// The scheme's colors, then each re-lit lap of them as the row palette's
+// are: what an ordinal scale under the scheme continues into past them
+function schemeLapColors(scheme: CategoricalSchemeName) {
+  let laps = schemeLaps.get(scheme)
+  if (!laps) {
+    const hexes = schemePalettes[scheme]
+    laps = Array.from(
+      { length: hexes.length * PALETTE_LAP_TONES.length },
+      (_, i) => lapColorAt(hexes, i, ROW_MAX_LIGHTNESS),
+    )
+    schemeLaps.set(scheme, laps)
+  }
+  return laps
+}
 
 /**
  * The palettes a capture run can deal the rows from by name

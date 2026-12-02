@@ -1,6 +1,7 @@
 import PluginManager from '@jbrowse/core/PluginManager'
 import { ConfigurationSchema } from '@jbrowse/core/configuration'
 import {
+  categoricalPalette,
   paletteColors,
   paletteFromSpec,
   rowPaletteColorAt,
@@ -9,6 +10,7 @@ import { compareStructural } from 'mobx'
 
 import {
   COLOR_SCALES,
+  categoricalColorField,
   colorChannelOptions,
   colorChannelSlots,
   colorConfigSchema,
@@ -196,28 +198,57 @@ test('an ordinal scale listing its domain and no range samples its scheme per va
   )
 })
 
-test('an ordinal scale deals a categorical scheme in order, re-lit past its end, with or without a domain', () => {
+describe('an ordinal scale under a categorical scheme', () => {
+  const painted = (scale: Record<string, unknown>) => {
+    const field = categoricalColorField(
+      encodingOf({ field: 'x', scale: { type: 'ordinal', ...scale } }),
+    )!
+    return (values: string[]) => values.map(v => field.color(v))
+  }
+  const set1 = paletteFromSpec('set1')!
+
+  test('with no domain paints each value one of the scheme colors, alike in every region', () => {
+    const colors = painted({ scheme: 'set1' })(['a', 'b', 'c', 'd'])
+    expect(colors.every(c => set1.includes(c))).toBe(true)
+    expect(painted({ scheme: 'set1' })(['d', 'c', 'b', 'a'])).toEqual(
+      colors.toReversed(),
+    )
+  })
+
+  test('takes the scheme in domain order, and a value past the domain stays in the scheme', () => {
+    const okabe = paletteFromSpec('okabeito')!
+    const domain = okabe.map((_, i) => `v${i}`)
+    const paint = painted({ scheme: 'okabeito', domain })
+    expect(paint(domain)).toEqual(okabe)
+    const [past] = paint(['unlisted'])
+    expect(okabe).not.toContain(past)
+    expect(paletteFromSpec('dark2')).not.toContain(past)
+    const listedTwo = painted({ scheme: 'set1', domain: ['a', 'b'] })
+    expect(listedTwo(['a', 'b'])).toEqual(set1.slice(0, 2))
+    const others = categoricalPalette.filter(c => !set1.includes(c))
+    const unlisted = listedTwo(Array.from({ length: 20 }, (_, i) => `u${i}`))
+    expect(unlisted.filter(c => others.includes(c))).toEqual([])
+  })
+
+  test('reverse turns the scheme round', () => {
+    expect(
+      painted({ scheme: 'set1', domain: ['a'], reverse: true })(['a']),
+    ).toEqual([set1.at(-1)])
+  })
+
+  test('a written range wins over the scheme, which fills the rest', () => {
+    expect(
+      painted({ scheme: 'set2', domain: ['a', 'b'], range: ['red'] })([
+        'a',
+        'b',
+      ]),
+    ).toEqual(['red', paletteFromSpec('set2')![1]])
+  })
+})
+
+test('a ramp or threshold scale reads no categorical scheme', () => {
   const encoded = (scale: Record<string, unknown>, field = 'x') =>
     encodingOf({ field, scale })
-  const rangeOf = (scale: Record<string, unknown>) => {
-    const encoding = encoded({ type: 'ordinal', ...scale })
-    return typeof encoding === 'object' && 'range' in encoding
-      ? encoding.range
-      : undefined
-  }
-  const okabe = paletteFromSpec('okabeito')!
-  const listed = rangeOf({
-    domain: okabe.map((_, i) => `v${i}`).concat('past'),
-    scheme: 'okabeito',
-  })
-  expect(listed?.slice(0, okabe.length)).toEqual(okabe)
-  expect(listed?.[okabe.length]).not.toBe(okabe[0])
-  expect(rangeOf({ scheme: 'tableau10' })?.slice(0, 2)).toEqual(
-    paletteFromSpec('tableau10')!.slice(0, 2),
-  )
-  expect(rangeOf({ domain: ['a'], scheme: 'set2', range: ['red'] })?.[0]).toBe(
-    'red',
-  )
   const ramp = encoded({ type: 'linear', scheme: 'set2' }, 'score')
   expect(typeof ramp === 'object' && 'scheme' in ramp && ramp.scheme).toBe(
     undefined,

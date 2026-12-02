@@ -1071,6 +1071,7 @@ function ordinalColors(
   const colorField = categoricalField(ordinal.field, {
     domain: ordinal.domain?.map(String),
     range: ordinal.range,
+    scheme: ordinal.scheme,
   })
   const { entries, channel } = categoryColors(
     walk,
