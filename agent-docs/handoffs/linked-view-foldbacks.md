@@ -4,7 +4,8 @@ description:
   "SVs drawn from a BAM. Landed: evidence-first linked rows, split-read tints,
   per-read arc order, the split floor, aggregate arcs and their joins between
   chromosomes, 60 figures, table feet; no per-read feet. Open: webgpu goldens,
-  the trio and paper figures, alias gaps, ggjbrowse ticks."
+  the trio and paper figures, alias gaps, ggjbrowse ticks, a faceted split
+  junction counted in two lanes."
 ---
 
 # SVs in the alignments track
@@ -163,6 +164,15 @@ the reshot `cancer_sv/k562_fusion_inspector_reads` hold it.
   the renderers paint region by region, the tables sort all junctions by count.
   Two arcs of different colors sharing a foot across a seam can stack the other
   way in R; no test compares order across regions.
+- **A within-reference split junction counts in both lanes of a facet that
+  puts its read's pieces in two**, when its two feet lie in two loaded regions.
+  `computeSplitJunctions`' stand-in copy (`countsHere`) cannot know the earlier
+  piece is counted in another lane, so each lane draws the full count:
+  - Probe: two regions gave the fwd lane `splitInvLL` 6 and the rev lane 6; one
+    region gave fwd 6 and rev none.
+  - Joins between references were fixed this way by `joinEnds` (ADR-297).
+    Within one reference the per-lane max merge cannot tell a duplicate from a
+    real count without read identity.
 - **A counted arc for discordant pairs** is parked with its measurement and
   spike branch:
   `ideas/waiting-on-a-number/a-counted-arc-per-cluster-of-discordant-pairs.md`.
