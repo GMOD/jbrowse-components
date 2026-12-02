@@ -586,6 +586,20 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_cattle/
 - https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.vcf.gz
 - https://jbrowse.org/ucsc/bosTau9/ncbiRefSeq.gff.gz
 
+## Pangenome (C. elegans)
+
+Load a pangenome graph of wild C. elegans strains and a callset with one row per strain, then read two toxin-antidote elements, the transposon that stops N2 males plugging their mates and a deletion beside an anthelmintic resistance gene
+
+Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_celegans/
+
+- https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.2bit
+- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_nonhuman.json
+- https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.bubbles.bed.gz
+- https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.fold10000.graph.bed.gz
+- https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.graph.bed.gz
+- https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz
+- https://jbrowse.org/ucsc/ce11/ncbiRefSeq.gff.gz
+
 ## Pangenome (pggb)
 
 Build a pggb pangenome graph of several strains and load its linear projections plus the graph itself in JBrowse
