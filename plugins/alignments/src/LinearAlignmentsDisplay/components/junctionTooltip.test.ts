@@ -84,7 +84,7 @@ test('a split junction states its share of the depth at its feet', () => {
         count: 15,
         splitFraction: 15 / 1447,
       },
-      [],
+      [{ refName: 'chr3', start: 0, end: 1000, displayedRegionIndex: 0 }],
     ).depthShare,
   ).toBe('1%')
   expect(
@@ -125,8 +125,8 @@ describe('the count note asks the loaded regions, not the depth', () => {
   })
 
   // A region starting at a back-running foot's bp holds depth there from other
-  // reads, but not the base the arm keeps.
-  it('shows where a region starts at a back-running foot, depth or not', () => {
+  // reads, but not the base the arm keeps, so the share of it is no share.
+  it('shows where a region starts at a back-running foot, in place of a depth share', () => {
     const tooltip = formatJunctionTooltip(
       { ...junction('splitInvLL'), splitFraction: 0.5 },
       region(100, 150),
@@ -134,7 +134,7 @@ describe('the count note asks the loaded regions, not the depth', () => {
     expect(tooltip.countNote).toBe(
       'Counted without either breakpoint loaded; zoom out to a breakpoint for every read',
     )
-    expect(tooltip.depthShare).toBe('50%')
+    expect(tooltip.depthShare).toBeUndefined()
   })
 
   it('stays off where a region holds only the far foot', () => {

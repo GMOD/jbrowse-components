@@ -503,6 +503,10 @@ export function formatJunctionTooltip(
     feet,
   } = junction
   const joinsReferences = endRefName !== refName
+  const countedWithoutBreakpoint =
+    splitClassOf(kind) !== undefined &&
+    !holdsBreakend(loaded, refName, start, feet[0]) &&
+    !holdsBreakend(loaded, endRefName, end, feet[1])
   return {
     type: 'junctions',
     name: kind === 'splice' ? 'Intron/Skip' : junctionName(kind),
@@ -510,14 +514,12 @@ export function formatJunctionTooltip(
     end: joinsReferences ? breakendBase(end, feet[1]) : end,
     score: count,
     countLabel: junctionCountLabel(kind),
-    ...(splitFraction === undefined
-      ? {}
-      : { depthShare: `${Number((splitFraction * 100).toPrecision(2))}%` }),
-    ...(splitClassOf(kind) === undefined ||
-    holdsBreakend(loaded, refName, start, feet[0]) ||
-    holdsBreakend(loaded, endRefName, end, feet[1])
-      ? {}
-      : { countNote: COUNTED_WITHOUT_BREAKPOINT }),
+    // A share of the depth at feet no loaded region holds is not one.
+    ...(countedWithoutBreakpoint
+      ? { countNote: COUNTED_WITHOUT_BREAKPOINT }
+      : splitFraction === undefined
+        ? {}
+        : { depthShare: `${Number((splitFraction * 100).toPrecision(2))}%` }),
     refName,
     ...(joinsReferences ? { endRefName } : {}),
     ...(kind === 'splice'
