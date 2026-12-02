@@ -248,6 +248,15 @@ describe('data files on the command line', () => {
     })
   })
 
+  test("jb2export's -o is --out, which goes with its file rather than onto --loc", () => {
+    expect(
+      target('ref.fa', '--loc', 'chr1:1-100', '-o', 'out.png'),
+    ).toMatchObject({
+      type: 'plan',
+      plan: { loc: 'chr1:1-100', unapplied: ['-o out.png'] },
+    })
+  })
+
   test("jb2export's boolean flags leave the file after them", () => {
     expect(target('ref.fa', '--refseq', 'reads.bam')).toMatchObject({
       type: 'plan',

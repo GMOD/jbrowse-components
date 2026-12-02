@@ -4,6 +4,7 @@ import {
   exportBooleanFlags,
   hasComparativeArgs,
   isDataFile,
+  longFlag,
   parseArgv,
   standardizeArgv,
   viewSettings,
@@ -71,7 +72,7 @@ async function main() {
     console.log(await runList(argv.slice(1)))
   } else {
     const parsed = parseArgv(args, { booleans: exportBooleanFlags }).map(
-      ([key, values]): Entry => [key === 'o' ? 'out' : key, values],
+      ([key, values]): Entry => [longFlag(key), values],
     )
     // a comparative view's --genome rows are read from the entries
     const { trackList, ...rest } = standardizeArgv(

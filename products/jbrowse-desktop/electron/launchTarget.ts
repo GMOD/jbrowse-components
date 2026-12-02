@@ -11,6 +11,7 @@ import {
   launchFlags,
   launchPlan,
   launchViewType,
+  longFlag,
   parseArgv,
 } from '@jbrowse/launch-args'
 
@@ -175,10 +176,10 @@ const DESKTOP_FLAGS = new Map([
  *   Chromium, Electron or OS switch, which carries any value after an `=` and
  *   so takes nothing after it.
  * - Any other flag is one of jb2export's that Desktop does not take (`--width
- *   1400`, `--multiwig a.bw,b.bw`): it goes with its value and the modifiers
- *   after it, and is reported, so none of them reads as a file of its own or
- *   attaches to the entry before it. A boolean one (`--refseq`) takes only
- *   `true` or `false`.
+ *   1400`, `--multiwig a.bw,b.bw`, `-o out.png`): it goes with its value and
+ *   the modifiers after it, and is reported, so none of them reads as a file
+ *   of its own or attaches to the entry before it. A boolean one (`--refseq`)
+ *   takes only `true` or `false`.
  * - A bare config.json is the config the files open on, so `jbrowse-desktop
  *   project/config.json reads.bam` reads as `--config`.
  */
@@ -187,7 +188,8 @@ function launchArgs(args: readonly string[]) {
   const ignored: string[] = []
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]!
-    const name = flagName(arg)
+    const typed = flagName(arg)
+    const name = longFlag(typed)
     const next = args[i + 1]
     const takesNext = !arg.includes('=') && next !== undefined && !isFlag(next)
     if (!isFlag(arg)) {
@@ -206,7 +208,10 @@ function launchArgs(args: readonly string[]) {
       if (DESKTOP_FLAGS.get(name) && takesNext) {
         i++
       }
-    } else if (arg.startsWith('--') && !name.includes('-')) {
+    } else if (
+      name !== typed ||
+      (arg.startsWith('--') && !name.includes('-'))
+    ) {
       const given = [arg]
       if (
         takesNext &&

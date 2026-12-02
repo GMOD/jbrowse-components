@@ -67,9 +67,11 @@ export {
 export {
   type Entry,
   FILE_FLAG,
+  flagText,
   isDataFile,
   isModifier,
   isUrl,
+  longFlag,
   modifierValue,
   parseArgv,
   standardizeArgv,

@@ -3,9 +3,11 @@ import {
   buildComparative,
   checkComparativeRows,
   configTrack,
+  flagText,
   hasComparativeArgs,
   isDataFile,
   launchViewType,
+  longFlag,
   parseArgv,
   standardizeArgv,
   takesFile,
@@ -82,7 +84,6 @@ type Flag = (typeof STRINGS)[number] | (typeof BOOLEANS)[number]
 
 const FLAGS = new Set<string>([...STRINGS, ...BOOLEANS])
 const BOOLEAN_FLAGS: ReadonlySet<string> = new Set(BOOLEANS)
-const SHORT: Record<string, Flag> = { o: 'out', h: 'help', v: 'version' }
 
 const EVERY_COMMAND: Flag[] = ['help', 'version']
 
@@ -135,8 +136,6 @@ function positive(name: string, raw: string | undefined) {
   return n
 }
 
-const rawName = (key: string) => (key.length === 1 ? `-${key}` : `--${key}`)
-
 // a key no capture reads, or one this command does not use; a data file or a
 // track-file flag is jb2export's and Desktop's
 function checkFlag(command: ParsedArgs['command'], [key, values]: Entry) {
@@ -145,18 +144,18 @@ function checkFlag(command: ParsedArgs['command'], [key, values]: Entry) {
   } else if (takesFile(key)) {
     throw new Error(`--${key} opens a data file. ${DATA_FILE_HINT}`)
   }
-  const flag = SHORT[key] ?? key
+  const flag = longFlag(key)
   if (!FLAGS.has(flag)) {
-    throw new Error(`Unknown option '${rawName(key)}'`)
+    throw new Error(`Unknown option '${flagText(key)}'`)
   } else if (!SUBCOMMAND_FLAGS[command].has(flag)) {
     throw new Error(
       command === 'capture'
-        ? `${rawName(key)} applies only to \`jb2capture batch\``
-        : `${rawName(key)} does not apply to \`jb2capture ${command}\``,
+        ? `${flagText(key)} applies only to \`jb2capture batch\``
+        : `${flagText(key)} does not apply to \`jb2capture ${command}\``,
     )
   } else if (!BOOLEAN_FLAGS.has(flag) && !values[0]) {
     throw new Error(
-      `${rawName(key)} needs a value; write one that starts with a dash as ${rawName(key)}=<value>`,
+      `${flagText(key)} needs a value; write one that starts with a dash as ${flagText(key)}=<value>`,
     )
   }
   return flag

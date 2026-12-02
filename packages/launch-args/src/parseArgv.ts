@@ -38,6 +38,22 @@ export function isDataFile(token: string) {
   return !!entry && entry.spec.kind !== 'unsupported'
 }
 
+const SHORT_FLAGS = new Map([
+  ['o', 'out'],
+  ['h', 'help'],
+  ['v', 'version'],
+])
+
+/** The flag a one-letter one stands for: `-o` is `--out`. */
+export function longFlag(key: string) {
+  return SHORT_FLAGS.get(key) ?? key
+}
+
+/** A flag as it is typed: `-o` for one letter, `--out` otherwise. */
+export function flagText(key: string) {
+  return key.length === 1 ? `-${key}` : `--${key}`
+}
+
 /**
  * Split a command line into `[flag, values]` entries, in order.
  *
@@ -69,7 +85,7 @@ export function parseArgv(
       const key = (eq === -1 ? arg : arg.slice(0, eq)).replace(/^-+/, '')
       current = eq === -1 ? [] : [arg.slice(eq + 1)]
       entries.push([key, current])
-      isBoolean = booleans.has(key)
+      isBoolean = booleans.has(longFlag(key))
     } else if (
       current &&
       takesValues &&

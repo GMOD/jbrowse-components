@@ -1,4 +1,5 @@
 import {
+  longFlag,
   modifierValue,
   parseArgv,
   splitModifier,
@@ -192,4 +193,20 @@ test('standardizeArgv leaves a repeatable flag to the entries', () => {
 test('the last of a repeated modifier wins', () => {
   expect(modifierValue(['name:a', 'height:9', 'name:b'], 'name')).toBe('b')
   expect(modifierValue(['height:9'], 'name')).toBeUndefined()
+})
+
+test('a one-letter flag stands for its long one, and takes what that takes', () => {
+  expect(['o', 'h', 'v', 'w', 'loc'].map(longFlag)).toEqual([
+    'out',
+    'help',
+    'version',
+    'w',
+    'loc',
+  ])
+  expect(
+    parseArgv(['-h', 'reads.bam'], { booleans: new Set(['help']) }),
+  ).toEqual([
+    ['h', []],
+    ['file', ['reads.bam']],
+  ])
 })
