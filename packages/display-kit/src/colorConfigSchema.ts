@@ -521,7 +521,7 @@ export const colorRampSlots = {
       ...CATEGORICAL_SCHEMES,
     ]),
     description:
-      "a named ramp or categorical scheme: a ramp scale colors along a ramp; a threshold scale that writes cuts gives each interval one color from a ramp, end to end; an ordinal scale that lists a domain gives each value one color sampled from a ramp, and a categorical scheme (tableau10, tableau20, category10, set1, set2, dark2, okabeito, tolbright, tolmuted) gives the domain's values its colors in order and any other value one picked from the value itself, alike in every region, never leaving the scheme (its re-lit laps past its end), reverse turning it round; a ramp scale or threshold under a categorical scheme paints its default ramp; range's colors, where it lists any, win over it",
+      "a named ramp or categorical scheme: a ramp scale colors along a ramp; a threshold scale that writes cuts gives each interval one color from a ramp, end to end; an ordinal scale that lists a domain gives each value one color sampled from a ramp, and a categorical scheme (tableau10, tableau20, category10, set1, set2, dark2, okabeito, tolbright, tolmuted) gives the domain's values its colors in order and deals any other value one the first time it is met, so which one can follow the order values arrive in (list them in domain to pin them), never leaving the scheme (its re-lit laps past its end), reverse turning it round; a ramp scale or threshold under a categorical scheme paints its default ramp; range's colors, where it lists any, win over it",
   },
   ...colorReverseSlot,
   domainMid: {
@@ -536,7 +536,7 @@ export const colorDiscreteSchemeSlots = {
   scheme: {
     ...colorRampSlots.scheme,
     description:
-      "a named ramp sampled end to end: an ordinal scale that lists a domain takes one color per value, and a threshold that writes cuts one per interval; or a categorical scheme (tableau10, tableau20, category10, set1, set2, dark2, okabeito, tolbright, tolmuted), which gives an ordinal scale's domain values its colors in order and any other value one picked from the value itself, never leaving the scheme, and under which a threshold paints its default ramp; range's colors, where it lists any, win over it",
+      "a named ramp sampled end to end: an ordinal scale that lists a domain takes one color per value, and a threshold that writes cuts one per interval; or a categorical scheme (tableau10, tableau20, category10, set1, set2, dark2, okabeito, tolbright, tolmuted), which gives an ordinal scale's domain values its colors in order and deals any other value one the first time it is met (list them in domain to pin them), never leaving the scheme, and under which a threshold paints its default ramp; range's colors, where it lists any, win over it",
   },
   ...colorReverseSlot,
 } as const

@@ -54,11 +54,13 @@ export type ColorScaleName =
 /**
  * The categorical schemes `scale.scheme` names beside the ramps
  * (`colorSchemes.ts`), Vega's names lowercased. An ordinal scale paints with
- * their colors: `domain` values take them in order, and any other value one
- * picked from itself, the same in every region, never leaving the scheme
- * (its re-lit laps past its end), where a ramp is sampled once per domain
- * value. A linear, log, symlog or threshold scale reads a ramp, and paints its
- * default under one of these.
+ * their colors: `domain` values take them in order, and any other value is
+ * dealt one the first time the display meets it, as the default palette is,
+ * so which one can follow the order values arrive in; it never leaves the
+ * scheme (its re-lit laps past its end). Listing the values in `domain` pins
+ * each one's color. A ramp is sampled once per domain value instead. A
+ * linear, log, symlog or threshold scale reads a ramp, and paints its default
+ * under one of these.
  */
 export const CATEGORICAL_SCHEMES = [
   'tableau10',

@@ -207,7 +207,7 @@ describe('an ordinal scale under a categorical scheme', () => {
   }
   const set1 = paletteFromSpec('set1')!
 
-  test('with no domain paints each value one of the scheme colors, alike in every region', () => {
+  test('with no domain and no held deal paints each value one of the scheme colors, by the value', () => {
     const colors = painted({ scheme: 'set1' })(['a', 'b', 'c', 'd'])
     expect(colors.every(c => set1.includes(c))).toBe(true)
     expect(painted({ scheme: 'set1' })(['d', 'c', 'b', 'a'])).toEqual(
