@@ -20,7 +20,7 @@ import {
 import { withHarness } from './dev-harness.ts'
 
 import type { TourStep } from '../../products/jbrowse-web/src/tour/tour.ts'
-import type { Page } from 'puppeteer'
+import type { KeyInput, Page } from 'puppeteer'
 
 const { values } = parseArgs({
   options: {
@@ -53,9 +53,7 @@ const atStep = (page: Page, step: string) =>
 
 async function act(page: Page, step: TourStep) {
   if (step.type === 'press') {
-    await page.keyboard.press(
-      step.key as Parameters<Page['keyboard']['press']>[0],
-    )
+    await page.keyboard.press(step.key as KeyInput)
   } else {
     const wanted = step.type === 'drag' ? 2 : 1
     await page.waitForFunction(
@@ -65,26 +63,31 @@ async function act(page: Page, step: TourStep) {
       wanted,
     )
     const [at, to] = await ringCentres(page)
-    if (step.type === 'drag') {
-      await page.mouse.move(at!.x, at!.y)
+    if (!at) {
+      throw new Error('the ring went away before it could be acted on')
+    } else if (step.type === 'drag') {
+      await page.mouse.move(at.x, at.y)
       await page.mouse.down()
-      await page.mouse.move(to!.x, to!.y, { steps: 12 })
+      await page.mouse.move(to?.x ?? at.x, to?.y ?? at.y, { steps: 12 })
       await page.mouse.up()
     } else if (step.type === 'hover') {
-      await page.mouse.move(at!.x, at!.y)
+      await page.mouse.move(at.x, at.y)
     } else if (step.type === 'type') {
-      await page.mouse.click(at!.x, at!.y, { count: 3 })
+      await page.mouse.click(at.x, at.y, { count: 3 })
       await page.keyboard.type(step.value)
     } else {
-      await page.mouse.click(at!.x, at!.y, {
+      await page.mouse.click(at.x, at.y, {
         button: step.type === 'rightclick' ? 'right' : 'left',
       })
     }
   }
 }
 
-async function rehearse(name: string) {
-  const tour = parseTour(videoTours[name]!)!
+async function rehearse(name: string, json: string) {
+  const tour = parseTour(json)
+  if (!tour) {
+    throw new Error('the app cannot read this tour')
+  }
   const frame = videoFrames[name] ?? { width: 1500, height: 800 }
   const shotDir = values.shots
     ? path.join(values.shots, name.replaceAll('/', '_'))
@@ -101,7 +104,7 @@ async function rehearse(name: string) {
     { port, viewport: { ...frame, deviceScaleFactor: 1 } },
     async ({ page }) => {
       await page.goto(
-        `http://localhost:${port}/${videoLiveRefs[name]}&tour=${encodeURIComponent(videoTours[name]!)}`,
+        `http://localhost:${port}/${videoLiveRefs[name]}&tour=${encodeURIComponent(json)}`,
       )
       for (const [i, step] of tour.steps.entries()) {
         const where = `step ${i + 1} of ${tour.steps.length} (${step.type} ${
@@ -129,18 +132,18 @@ async function rehearse(name: string) {
   )
 }
 
-const names = Object.keys(videoTours).filter(
-  name => !values.filter || name.includes(values.filter),
+const tours = Object.entries(videoTours).filter(
+  ([name]) => !values.filter || name.includes(values.filter),
 )
 const failures: string[] = []
-for (const name of names) {
+for (const [name, json] of tours) {
   try {
-    await rehearse(name)
+    await rehearse(name, json)
     console.log(`✓ ${name}`)
   } catch (error) {
     failures.push(name)
     console.log(`✗ ${name}: ${error}`)
   }
 }
-console.log(`\n${names.length - failures.length} of ${names.length} tours walk`)
+console.log(`\n${tours.length - failures.length} of ${tours.length} tours walk`)
 process.exit(failures.length > 0 ? 1 : 0)

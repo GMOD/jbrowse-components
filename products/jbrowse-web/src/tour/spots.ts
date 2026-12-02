@@ -33,9 +33,35 @@ function resolve({ band: _band, ...anchor }: TourAnchor) {
   return target ? { x: target.x, y: target.y, ...target.rect } : undefined
 }
 
+// The first match that is on screen: a data grid keeps zero-size cells of the
+// same selector ahead of the one the reader sees.
+function visibleMatch(selector: string) {
+  return [...document.querySelectorAll(selector)].find(el => {
+    const rect = el.getBoundingClientRect()
+    return rect.width > 0 && rect.height > 0 && !el.closest(`#${TOUR_ROOT_ID}`)
+  })
+}
+
+function selectorSpot(selector: string): Spot | undefined {
+  const rect = visibleMatch(selector)?.getBoundingClientRect()
+  return rect
+    ? {
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height,
+      }
+    : undefined
+}
+
 function anchorSpot(anchor: TourAnchor): Spot | undefined {
   try {
-    const at = resolve(anchor)
+    const at =
+      anchor.selector !== undefined && anchor.view === undefined
+        ? selectorSpot(anchor.selector)
+        : resolve(anchor)
     const strip =
       anchor.band === undefined
         ? undefined
@@ -86,7 +112,7 @@ export function spotHolds(
 
 // What the control a selector names calls itself, for the instruction line.
 function controlLabel(selector: string) {
-  const el = document.querySelector(selector)
+  const el = visibleMatch(selector)
   const label =
     el?.getAttribute('aria-label') ??
     el?.getAttribute('title') ??
