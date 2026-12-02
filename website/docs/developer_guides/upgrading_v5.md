@@ -187,7 +187,7 @@ compatible whatever its state here.
 <!-- prettier-ignore -->
 | Plugin | What breaks |
 | --- | --- |
-| Apollo | `worker eval: ReferenceError: Cannot access 'su' before initialization` |
+| Apollo | `worker eval: ReferenceError: Cannot access 'wu' before initialization` |
 
 <!-- END GENERATED ABI_PLUGIN_BREAKS -->
 
