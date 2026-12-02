@@ -449,7 +449,9 @@ test('a named constant draws one key entry, marks sharing the name sharing it in
       ],
     },
   ])
-  expect(display.configProblems).toEqual([])
+  expect(display.configProblems.map(p => `${p.rule} mark ${p.mark}`)).toEqual([
+    'name-two-colors mark 1',
+  ])
 })
 
 test("a mark's name keys the constant it inherits from the display", () => {

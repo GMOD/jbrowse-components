@@ -739,6 +739,17 @@ describe('a marks list in a config file', () => {
     ])
   })
 
+  it('warns on two marks naming one key entry in two colors', () => {
+    expect(
+      found([
+        { mark: 'rect', encoding: { color: { value: 'red', name: 'Peaks' } } },
+        { mark: 'rect', encoding: { color: { value: 'blue', name: 'Peaks' } } },
+      ]),
+    ).toEqual([
+      `warning name-two-colors ${DISPLAY}.marks[1].encoding.color.name`,
+    ])
+  })
+
   it('warns on a filter entry writing equal beside oneOf', () => {
     expect(
       found([{ mark: 'rect' }], {

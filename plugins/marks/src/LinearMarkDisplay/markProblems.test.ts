@@ -950,6 +950,18 @@ test("a mark's name with no constant to key is named, under a callback or a disp
   ).toEqual(['name-without-constant mark 0 encoding.color.name'])
 })
 
+test('two marks naming one key entry in two colors are named', () => {
+  const marks = (second: Record<string, unknown>) => [
+    { mark: 'rect', encoding: { color: { value: 'red', name: 'Peaks' } } },
+    { mark: 'rect', encoding: { color: second } },
+  ]
+  expect(found(marks({ value: 'red', name: 'Peaks' }))).toEqual([])
+  expect(found(marks({ value: 'blue', name: 'Other' }))).toEqual([])
+  expect(found(marks({ value: 'blue', name: 'Peaks' }))).toEqual([
+    'warning name-two-colors mark 1 encoding.color.name',
+  ])
+})
+
 test('a scheme on an ordinal color samples a listed domain, and warns with none', () => {
   const colored = (scale: Record<string, unknown>) => [
     {

@@ -109,6 +109,8 @@ export const MARK_RULES = {
   'name-beside-field': 'warning',
   /** A mark's color `name` where the mark paints no constant: a jexl `value`, or nothing of its own under a display color mapping a field. */
   'name-without-constant': 'warning',
+  /** Two marks whose colors share a `name` and paint different constants, which the key's one entry shows in the first one's color. */
+  'name-two-colors': 'warning',
   /** A text channel writing both a constant `value` and a `field`, which the value leaves unread. */
   'value-beside-field': 'warning',
   /** A `filter` entry writing both `equal` and `oneOf`, which must both pass, so the pair is redundant or admits nothing. */
@@ -281,6 +283,44 @@ function paintsConstant(color: ColorSlots, inherited?: ColorSlots): boolean {
       : inherited
         ? paintsConstant(inherited)
         : true
+}
+
+// The constant a named color paints, its own value or the display's, `''`
+// for the default; undefined where it paints no one constant
+function namedConstant(own: ColorSlots, inherited?: ColorSlots) {
+  const source = saysColor(own) ? own : (inherited ?? {})
+  return paintsConstant(own, inherited)
+    ? (source.value ?? '').trim().toLowerCase()
+    : undefined
+}
+
+// Marks whose colors share a `name` and paint different constants: the key
+// draws one entry, in the first one's color
+function namedColorClashes(
+  marks: readonly (MarkSnapshot | undefined)[],
+  inherited?: ColorSlots,
+) {
+  const first = new Map<string, { mark: number; constant: string }>()
+  return marks.flatMap((mark, i) => {
+    const own = mark?.encoding?.color
+    const constant = own?.name ? namedConstant(own, inherited) : undefined
+    const earlier = own?.name === undefined ? undefined : first.get(own.name)
+    if (own?.name !== undefined && constant !== undefined && !earlier) {
+      first.set(own.name, { mark: i, constant })
+    }
+    return earlier && constant !== undefined && earlier.constant !== constant
+      ? [
+          {
+            mark: i,
+            ...found(
+              'name-two-colors',
+              'encoding.color.name',
+              `"${own?.name}" also names mark ${earlier.mark}'s color, and the key draws one entry, in mark ${earlier.mark}'s color; give each color a name of its own`,
+            ),
+          },
+        ]
+      : []
+  })
 }
 
 function isPredicate(entry: unknown): entry is FieldPredicate {
@@ -1092,6 +1132,7 @@ export function markProblems({
           ]
         : []
     }),
+    ...namedColorClashes(marks, color),
   ]
   for (const [i, mark] of marks.entries()) {
     for (const [j, other] of marks.entries()) {

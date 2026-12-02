@@ -1000,6 +1000,7 @@ each reported under its id:
 | `legend-beside-value` | warning | A color's `legend` member beside a constant `value` and no `field`, which draws no key; `name` is the constant's key entry. |
 | `name-beside-field` | warning | A color's `name` beside a `field`, whose scale's key names its values. |
 | `name-without-constant` | warning | A mark's color `name` where the mark paints no constant: a jexl `value`, or nothing of its own under a display color mapping a field. |
+| `name-two-colors` | warning | Two marks whose colors share a `name` and paint different constants, which the key's one entry shows in the first one's color. |
 | `value-beside-field` | warning | A text channel writing both a constant `value` and a `field`, which the value leaves unread. |
 | `equal-and-oneof` | warning | A `filter` entry writing both `equal` and `oneOf`, which must both pass, so the pair is redundant or admits nothing. |
 | `window-frame` | warning | A `window`'s `frame` other than two whole row offsets or `null`, the first not past the second, so the step reads its default. |
