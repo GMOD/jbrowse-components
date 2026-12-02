@@ -191,4 +191,11 @@ describe('a join between references lights the reads its lane files', () => {
       { displayedRegionIndex: 1, groupKey: 'F', idx: 0 },
     ])
   })
+
+  test('its pieces at the end in that lane, where no piece at the start is loaded', () => {
+    const ends = lanes.filter(l => l.refName === 'chrB')
+    expect(joinSupportingReadSlots(ends, { ...join, groupKey: 'R' })).toEqual([
+      { displayedRegionIndex: 1, groupKey: 'R', idx: 0 },
+    ])
+  })
 })

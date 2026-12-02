@@ -284,7 +284,9 @@ function readOf(data: Pick<ReadFields, 'readFlags'> & ReadNames, i: number) {
  * The slots of the reads supporting a join between references in the lane
  * it is filed in (`joinEnds`), its pieces at the join's start in that lane,
  * and the same reads' pieces at its end in whichever lane holds them, as a
- * facet can put a read's two pieces in two lanes.
+ * facet can put a read's two pieces in two lanes. A join its copies at the
+ * end stand in for, with no piece at its start, lights its pieces at the end
+ * in that lane.
  */
 export function joinSupportingReadSlots(
   regions: readonly {
@@ -316,10 +318,14 @@ export function joinSupportingReadSlots(
     )
   const reads = new Set(starts.map(({ r, idx }) => readOf(r.data, idx)))
   const ends = regions
-    .filter(r => r.refName === end.refName)
+    .filter(
+      r =>
+        r.refName === end.refName &&
+        (reads.size > 0 || r.groupKey === junction.groupKey),
+    )
     .flatMap(r =>
       crossReads(r.data, end, start, canonicalRefName)
-        .filter(idx => reads.has(readOf(r.data, idx)))
+        .filter(idx => reads.size === 0 || reads.has(readOf(r.data, idx)))
         .map(idx => ({ r, idx })),
     )
   return [...starts, ...ends].map(({ r, idx }): ReadSlot => ({
