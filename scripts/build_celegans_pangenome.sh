@@ -179,7 +179,8 @@ done <panel.tsv
 # other assembly covers 0.1 to 0.9 Mb twice. purge_dups tells such a copy from
 # a real duplication by read depth, so these two are purged with their own
 # PacBio reads (Lee et al.'s SRA runs), trimming duplicates at contig ends only
-# (get_seqs -e), as purge_dups advises.
+# (get_seqs -e), as purge_dups advises. get_seqs names each piece it keeps
+# <accession>_<n>.
 PURGE="JU310 SRR13448199
 QX1794 SRR13448206"
 echo "== purge_dups on the two assemblies with allelic duplicates"
@@ -347,8 +348,8 @@ cd graph
 gfatools stat "$GRAPH.rgfa" | tee "$GRAPH.stat.txt"
 awk '$1=="S"' "$GRAPH.rgfa" | grep -oP 'SN:Z:\K\S+' | sort | uniq -c >"$GRAPH.sn.counts.txt"
 bad=$(awk '{print $2}' "$GRAPH.sn.counts.txt" |
-  grep -vcE '^[A-Za-z0-9_.-]+#1#(chr(I|II|III|IV|V|X|M)|[A-Z]+[0-9]+\.[0-9]+)$' || true)
-[ "$bad" -eq 0 ] || { echo "refusing: $bad SN tags are neither <name>#1#chr<I-V|X|M> nor <name>#1#<accession>" >&2; exit 1; }
+  grep -vcE '^[A-Za-z0-9_.-]+#1#(chr(I|II|III|IV|V|X|M)|[A-Z]+[0-9]+\.[0-9]+(_[0-9]+)?)$' || true)
+[ "$bad" -eq 0 ] || { echo "refusing: $bad SN tags are neither <name>#1#chr<I-V|X|M> nor <name>#1#<accession>[_<piece>]" >&2; exit 1; }
 dups=$(awk '$1=="S"{print $2}' "$GRAPH.rgfa" | sort | uniq -d | awk 'NR<=5')
 [ -z "$dups" ] || { echo "refusing: duplicate segment ids: $dups" >&2; exit 1; }
 # rank 0 is ce11 alone, and each of its chromosomes sums to ce11's length
