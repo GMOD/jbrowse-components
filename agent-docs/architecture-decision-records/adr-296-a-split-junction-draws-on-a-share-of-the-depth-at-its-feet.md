@@ -23,7 +23,7 @@ floor over the deeper of its two feet, each region reading the foot it holds.
 
 Amended 2026-12-02: a split junction counted with neither foot loaded keeps its
 arc and count, and its tooltip says how the count was taken. Colin left the
-call to judgment after seeing the seven-locus panel under Consequences.
+call to judgment after seeing the eight-locus panel under Consequences.
 
 ## Context
 
@@ -101,7 +101,7 @@ call to judgment after seeing the seven-locus panel under Consequences.
   can be short. Its tooltip says it was counted without either breakpoint
   loaded. In the review's fixture a 0.5% junction was hidden in a window
   holding a foot and drawn in one between the feet; at GAPDH that is about six
-  2- to 4-read arcs whose feet are 400 bp or more apart. On a panel of seven
+  2- to 4-read arcs whose feet are 400 bp or more apart. On a panel of eight
   real loci (HG008-T HiFi, COLO829 ONT, HG02768 Illumina;
   https://claude.ai/artifact/WGZRQTm9G94nYUj7upMmwr), four junctions were
   counted with neither foot loaded: three were exact and one short, the HG008-T
@@ -121,6 +121,6 @@ call to judgment after seeing the seven-locus panel under Consequences.
 | The floor on splices and gap deletions too | A minor isoform at 0.5% of GAPDH is 110 reads, and ADR-288 declined it for a deletion carried in the reads |
 | Two bands, splices in one and split and gap-deletion junctions in the other | A second strip of height on an RNA track that has both, a back-splice drawn apart from the splices it relates to, and the chimeras still fill the second band without a floor |
 | Leaving split junctions out of the band where the reads are spliced | The display would be guessing the library, and a circRNA back-splice is a split junction the RNA-seq tutorial reads there |
-| Draw a split junction only once a fetched region holds a foot (exact counts) | It hid four arcs between the feet on the seven-locus panel, three of them exact (prototype `refs/archive/worktrees/proto-partial-A`) |
+| Draw a split junction only once a fetched region holds a foot (exact counts) | It hid four arcs between the feet on the eight-locus panel, three of them exact (prototype `refs/archive/worktrees/proto-partial-A`) |
 | Label a count taken with no foot loaded as `≥N` | It called three exact counts on the panel lower bounds (prototype `refs/archive/worktrees/proto-partial-B`) |
 | The depth at the fetched base nearest a foot no region holds (from the review) | It stops the arcs that draw between a junction's feet, and a region far from both feet would then add a depth that is not the feet's to the deepest-across-regions merge, which can hide an arc the regions holding the feet draw |
