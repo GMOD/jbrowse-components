@@ -2,9 +2,9 @@
 name: linked-view-foldbacks
 description:
   "SVs drawn from a BAM. Landed: evidence-first linked rows, split-read tints,
-  per-read arc order, the split floor, aggregate arcs, table feet; no per-read
-  feet. Open: webgpu goldens, the trio and paper figures, alias gaps, ggjbrowse
-  ticks, a split junction counted in two facet lanes."
+  per-read arc order, the split floor, aggregate arcs, table feet and tick
+  feet; no per-read feet. Open: webgpu goldens, the trio and paper figures,
+  ggjbrowse drawing the tick's foot."
 ---
 
 # SVs in the alignments track
@@ -89,6 +89,32 @@ the reshot `cancer_sv/k562_fusion_inspector_reads` hold it.
 - **An R export of a view zoomed inside several displayed regions drops a
   junction whose foot is off screen**: the tables read several regions as the
   displayed regions, as jb2export does several `--loc`.
+- **No counted mark for a split-read join whose partner is off screen**
+  (ADR-297, Measurements and a Rejected row): even a stem-only floor of 3
+  reads and 10% draws 0.04 to 0.20 per ordinary 60 kb window, against a bar
+  of well under 0.1. Mate pairs stay in
+  `ideas/waiting-on-a-call/one-mark-per-interchromosomal-cluster.md`.
+- **A split junction within one reference counted in both lanes of a facet**,
+  when different regions fetched its pieces, is an ADR-297 consequence: it
+  takes a facet, several regions and such a junction, and the per-lane merge
+  cannot tell a duplicate without read identity.
+- **The `junctions` table's order across regions stays as it is**:
+  `reference/TABLES.md` says rows come over all regions while the display
+  paints region by region.
+- **The alias leftovers after `33caf7eaa4` stay**: `connectorKeyInWindows`
+  places connector ends by the view's spelling, the breakpoint split view
+  compares two rows' refNames as each view spells them
+  (`BreakpointSplitView/model.ts` ~600), and `exportRegions`
+  (`fetchTrackData.ts` ~57) merges export regions by the view's spelling, so
+  `chrA:1-100` with `ctgA:50-150` writes the overlap twice. Each needs one
+  contig spelled two ways in one view, which no demo, test config or
+  tutorial does.
+- **The shader pixel check needs no new CI step**: the Shaders job in
+  `push.yml` has run `scripts/gpu-pixels/run.ts --adapter=llvmpipe` over every
+  fixture, the alignments ones included, on each push since `0f5a657812`
+  (about 4 minutes for the whole job), and that is the red ADR-294's uniform
+  slots turned. Running it by hand before landing a `.slang` or
+  uniform-layout change only finds the red sooner.
 
 ## Next
 
@@ -127,60 +153,25 @@ the reshot `cancer_sv/k562_fusion_inspector_reads` hold it.
 - **ggjbrowse**: its tests have two gaps for lack of a bundled file, no
   junction under 1% of depth and no RR-type split read. It draws an
   interchromosomal tick as a line the height of the band where the band draws
-  a stem and a 6 px foot (`ARC_TICK_FOOT_PX`); `arcTicks` carries neither
-  ([its engine-owns-display-decisions doc](https://github.com/GMOD/ggjbrowse/blob/main/agent-docs/engine-owns-display-decisions.md)).
-  Its own `long_reads_sv` gallery pair shows the difference: a hook in the
-  JBrowse half, a bare line in the R half. Now that the tick is the only
-  per-read mark with a foot, a direction column on `arcTicks` is cheap.
+  a stem and a 6 px foot. `arcTicks.foot` (1 or -1 along the genome) and
+  `glyph.tickFootPx` now carry it (`reference/TABLES.md`); ggjbrowse has to
+  draw the foot, with a tick fixture. Its own `long_reads_sv` gallery pair
+  shows the difference: a hook in the JBrowse half, a bare line in the R half.
 - **Split reads between chromosomes**: the junctions band draws a join once
   loaded regions hold both its breakends (ADR-297). A partner whose window is
-  not loaded draws nothing yet, displayed or not; a counted tick there waits
-  on a false-tick rate over ordinary windows (the tables list such joins with
-  `shown` false, `class` translocation), and mate pairs on
-  `ideas/waiting-on-a-call/one-mark-per-interchromosomal-cluster.md`.
+  not loaded draws nothing, displayed or not (decided above; the tables list
+  such joins with `shown` false, `class` translocation).
   The published figures with the band on over two references are
   `sv_cgiab/junction_synteny`, the two derivative figures and the paper pair
   (`round14-figures/search/find-multiref.ts` lists them from every spec);
   the K562 pair turns the band off. Before and after: https://claude.ai/artifact/M8Qz8XPukDZVYrtWAKACco
-- **Alias spellings left after `33caf7eaa4`** (chain mode, sort, per-read
-  arcs, connectors and the bedGraph export now compare canonically):
-  `connectorKeyInWindows` places connector ends by the view's spelling; the
-  breakpoint split view compares two rows' refNames as each view spells them
-  (`BreakpointSplitView/model.ts` ~600), so one chromosome spelled two ways
-  styles as inter-chromosomal (read, not reproduced); and `exportRegions`
-  (`fetchTrackData.ts` ~57) merges export regions by the view's spelling, so
-  exporting `chrA:1-100` with `ctgA:50-150` writes the overlap twice, which
-  `bedGraphToBigWig` rejects. All need one contig spelled two ways in one view.
-- **The widened-exon key swatch** (`73358747cf`) blurs at DPR 1: its 1 px
-  intron rule straddles two pixel rows and the block is 3.33 px wide
-  (`round13-alias-legend/shots/legend-k562-dpr1-crop-x4.png`). Left for Colin
-  to judge before snapping it.
 - **Per-read arcs taller than their band are cut at its bottom edge**, and their
   legs read as a picket fence, beside ticks of the same height (delpairs flanks,
   K562; `round10-perread-feet/shots/`). The blind reviewer rated it worse for
   legibility than the feet were.
-- **Across regions the `junctions` table's order differs from the display's**:
-  the renderers paint region by region, the tables sort all junctions by count.
-  Two arcs of different colors sharing a foot across a seam can stack the other
-  way in R; no test compares order across regions.
-- **A within-reference split junction counts in both lanes of a facet that
-  puts its read's pieces in two**, when its pieces are fetched by different
-  regions. This contradicts ADR-297's "A join within one reference is filed in
-  the lane of one piece". `computeSplitJunctions`' stand-in copy (`countsHere`)
-  cannot know the earlier piece is counted in another lane, so each lane draws
-  the full count:
-  - Probe: two regions gave the fwd lane `splitInvLL` 6 and the rev lane 6; one
-    region gave fwd 6 and rev none.
-  - Joins between references were fixed this way by `joinEnds` (ADR-297).
-    Within one reference the per-lane max merge cannot tell a duplicate from a
-    real count without read identity.
 - **A counted arc for discordant pairs** is parked with its measurement and
   spike branch:
   `ideas/waiting-on-a-number/a-counted-arc-per-cluster-of-discordant-pairs.md`.
-- **A change to a `.slang` file or a uniform layout needs the shader pixel
-  check by hand** before landing: `node --experimental-transform-types
-  scripts/gpu-pixels/run.ts --adapter=llvmpipe alignments`. No jest gate runs
-  it, and ADR-294's two new uniform slots turned CI's Shaders job red.
 
 ## What kero's track is
 
@@ -207,11 +198,10 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
   (`snapshots.lock`): the inversion pair lost only its per-read feet, under
   the 1% gate, so it took `--force-snapshots`; the long-reads one drew no
   per-read arcs and did not move.
-- **An interchromosomal join whose partner's window is not loaded has no
-  mark in the default track**; split reads draw since ADR-297 once both
-  windows are loaded.
+- **An interchromosomal mate-pair cluster has no counted mark in the
+  default track**:
   `ideas/waiting-on-a-call/one-mark-per-interchromosomal-cluster.md` holds the
-  open call for mate pairs and off-screen partners.
+  open call. Split reads draw since ADR-297 once both windows are loaded.
 
 ## Figures
 
@@ -280,7 +270,10 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
   `round14-figures/` is the reshoot after ADR-297 and the alias fixes: the
   shoots at main (`final/`) and at each traced commit (`base-*/`), the stacked
   pairs and crops, the publish log and the goldens (`goldens/`, before, after
-  and their diffs).
+  and their diffs). `round15-calls/` is the triage behind the 2026-12-02
+  entries under "Decided, nothing to build" (`notes.md`, the off-screen
+  partner measurement in `measure/`); `round16-decided/` carries them out:
+  the swatch before and after (`swatch/`), sabotage and gate logs.
 - **The pick pages**, private to Colin, with his saved picks:
   row order https://claude.ai/artifact/9DHrJMrz9D9VtvsCWgx14i, follow-ups
   https://claude.ai/artifact/PixCrmYt7jQMtYnJHEqoXu, arc style, feet and the
