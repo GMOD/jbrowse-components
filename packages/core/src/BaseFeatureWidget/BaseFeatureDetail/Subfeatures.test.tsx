@@ -44,13 +44,20 @@ function renderGene(
 ) {
   const pluginManager = new PluginManager([]).createPluggableElements()
   pluginManager.configure()
-  const Session = types.model({
-    rpcManager: types.optional(types.frozen(), {}),
-    configuration: ConfigurationSchema('test', {
-      formatDetails: FormatDetailsConfigSchemaFactory(),
-    }),
-    widget: stateModelFactory(pluginManager),
-  })
+  const dialogs: unknown[] = []
+  const Session = types
+    .model({
+      rpcManager: types.optional(types.frozen(), {}),
+      configuration: ConfigurationSchema('test', {
+        formatDetails: FormatDetailsConfigSchemaFactory(),
+      }),
+      widget: stateModelFactory(pluginManager),
+    })
+    .actions(() => ({
+      queueDialog(callback: (done: () => void) => [unknown, unknown]) {
+        dialogs.push(callback(() => {})[1])
+      },
+    }))
   const model = Session.create(
     {
       configuration: {
@@ -73,11 +80,15 @@ function renderGene(
     },
     { pluginManager },
   )
-  return render(
-    <ThemeProvider theme={createJBrowseTheme()}>
-      <BaseFeatureDetails model={model.widget} />
-    </ThemeProvider>,
-  )
+  return {
+    dialogs,
+    widget: model.widget,
+    ...render(
+      <ThemeProvider theme={createJBrowseTheme()}>
+        <BaseFeatureDetails model={model.widget} />
+      </ThemeProvider>,
+    ),
+  }
 }
 
 const threeTranscripts = () => [
@@ -218,4 +229,28 @@ test('a card shows its id as the data states it, even when it equals the name', 
   const card = within(getByTestId('BaseCard-EDEN.1 · mRNA'))
   expect(card.getByText('id')).toBeTruthy()
   expect(card.getAllByText('EDEN.1').length).toBeGreaterThan(1)
+})
+
+test("a part's row opens that part's sequence in a dialog, as the data states it and under the widget's settings", () => {
+  const { getByTestId, dialogs, widget } = renderGene(
+    [transcript('EDEN.1')],
+    "jexl:{source: 'rewritten'}",
+  )
+  const exons = getByTestId('BaseCard-EDEN.1 · exon (3)')
+  fireEvent.click(within(exons).getAllByRole('button')[0]!)
+  fireEvent.click(
+    within(exons).getAllByRole('button', { name: 'Show sequence' })[1]!,
+  )
+  expect(dialogs).toHaveLength(1)
+  expect(dialogs[0]).toMatchObject({
+    feature: {
+      uniqueId: 'g_0_1',
+      type: 'exon',
+      start: 40,
+      end: 50,
+      source: 'test',
+    },
+    hoverTarget: widget,
+  })
+  expect(dialogs[0]).toHaveProperty('settings', widget.sequenceFeatureDetails)
 })

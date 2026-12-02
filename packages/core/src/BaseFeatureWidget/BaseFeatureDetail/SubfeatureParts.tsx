@@ -1,4 +1,13 @@
-import { Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material'
+import BiotechIcon from '@mui/icons-material/Biotech'
+import {
+  IconButton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+  Tooltip,
+} from '@mui/material'
 import { observer } from 'mobx-react'
 
 import { parseTranslExceptSites } from '../../util/geneticCodes.ts'
@@ -37,6 +46,13 @@ const useStyles = makeStyles()(theme => ({
   },
   number: {
     width: '2.5em',
+  },
+  action: {
+    width: '1%',
+  },
+  actionButton: {
+    padding: 0,
+    fontSize: 16,
   },
   followed: {
     '& td': {
@@ -120,6 +136,7 @@ const SubfeatureParts = observer(function SubfeatureParts({
   owner,
   parent,
   locate,
+  showSequence,
   descriptions,
   formatter,
 }: {
@@ -128,6 +145,7 @@ const SubfeatureParts = observer(function SubfeatureParts({
   owner?: string
   parent: SimpleFeatureSerialized
   locate?: FeatureLocator
+  showSequence: (feature: SimpleFeatureSerialized) => void
   descriptions?: Descriptors
   formatter?: FeatureFormatter
 }) {
@@ -155,10 +173,11 @@ const SubfeatureParts = observer(function SubfeatureParts({
             <TableCell>Position</TableCell>
             <TableCell align="right">Length</TableCell>
             {phased ? <TableCell align="right">Phase</TableCell> : null}
+            <TableCell className={classes.action} />
           </TableRow>
         </TableHead>
         <TableBody>
-          {parts.map(({ feature: part, own }, idx) => {
+          {parts.map(({ feature: part, unformatted = part, own }, idx) => {
             const position = `${toLocale(part.start + 1)}-${toLocale(part.end)}`
             const go = locate?.(part)
             const hasOwn = Object.keys(own).length > 0
@@ -179,12 +198,25 @@ const SubfeatureParts = observer(function SubfeatureParts({
                     {part.phase == null ? '' : String(part.phase)}
                   </TableCell>
                 ) : null}
+                <TableCell className={classes.action}>
+                  <Tooltip title="Show sequence">
+                    <IconButton
+                      aria-label="Show sequence"
+                      className={classes.actionButton}
+                      onClick={() => {
+                        showSequence(unformatted)
+                      }}
+                    >
+                      <BiotechIcon fontSize="inherit" />
+                    </IconButton>
+                  </Tooltip>
+                </TableCell>
               </TableRow>,
               hasOwn ? (
                 <TableRow key={`${part.uniqueId}-own`}>
                   <TableCell />
                   <TableCell
-                    colSpan={2 + Number(phased)}
+                    colSpan={3 + Number(phased)}
                     className={classes.ownCell}
                   >
                     <OwnAttributes

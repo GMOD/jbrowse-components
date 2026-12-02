@@ -10,6 +10,8 @@ export interface SubfeatureCard {
 
 export interface Part {
   feature: SimpleFeatureSerialized
+  /** the same part before any `formatDetails` callback ran */
+  unformatted?: SimpleFeatureSerialized
   /** what this part carries that neither its group nor its parent says */
   own: Record<string, unknown>
 }
@@ -52,12 +54,15 @@ function sameValue(a: unknown, b: unknown) {
 
 function partsGroup(
   type: string,
-  members: SimpleFeatureSerialized[],
+  members: SubfeatureCard[],
   parent: SimpleFeatureSerialized,
 ): PartsGroup {
-  const sorted = members.toSorted((a, b) =>
-    parent.strand === -1 ? b.end - a.end : a.start - b.start,
+  const twins = members.toSorted((a, b) =>
+    parent.strand === -1
+      ? b.feature.end - a.feature.end
+      : a.feature.start - b.feature.start,
   )
+  const sorted = twins.map(twin => twin.feature)
   const ownKeys = (part: SimpleFeatureSerialized) =>
     Object.keys(part).filter(
       key =>
@@ -74,8 +79,9 @@ function partsGroup(
   const sharedKeys = new Set(keys.filter(isShared))
   return {
     type,
-    parts: sorted.map(feature => ({
+    parts: twins.map(({ feature, unformatted }) => ({
       feature,
+      unformatted,
       own: Object.fromEntries(
         ownKeys(feature)
           .filter(key => !sharedKeys.has(key))
@@ -116,32 +122,25 @@ export function subfeatureGroups(
   feature: SimpleFeatureSerialized,
   unformatted?: SimpleFeatureSerialized,
 ): Subfeatures {
-  const subs = (feature.subfeatures ?? []).map((sub, idx) => ({
-    ...sub,
-    uniqueId: `${feature.uniqueId}_${idx}`,
-  }))
   const raws = (unformatted ?? feature).subfeatures ?? []
   const isCard = (idx: number) => {
     const raw = raws[idx]
     return raw !== undefined && hasSubfeatures(raw)
   }
-  const cards = subs.flatMap((sub, idx) => {
+  const twins = (feature.subfeatures ?? []).map((sub, idx) => {
+    const uniqueId = `${feature.uniqueId}_${idx}`
     const raw = unformatted?.subfeatures?.[idx]
-    return isCard(idx)
-      ? [
-          {
-            feature: sub,
-            unformatted: raw ? { ...raw, uniqueId: sub.uniqueId } : undefined,
-          },
-        ]
-      : []
+    return {
+      feature: { ...sub, uniqueId },
+      unformatted: raw ? { ...raw, uniqueId } : undefined,
+    }
   })
   const leaves = Map.groupBy(
-    subs.filter((_, idx) => !isCard(idx)),
-    sub => sub.type ?? 'subfeature',
+    twins.filter((_, idx) => !isCard(idx)),
+    twin => twin.feature.type ?? 'subfeature',
   )
   return {
-    cards,
+    cards: twins.filter((_, idx) => isCard(idx)),
     groups: [...leaves]
       .map(([type, members]) => partsGroup(type, members, feature))
       .toSorted(byTranscriptionOrder(feature.strand)),

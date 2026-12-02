@@ -14,6 +14,7 @@ import BaseCard from './BaseCard.tsx'
 import CoreDetails, { shownByCoreDetails } from './CoreDetails.tsx'
 import SubfeatureParts from './SubfeatureParts.tsx'
 import { featureNavigator, spanLocator } from './featureNavigator.ts'
+import { featureSequenceOpener } from './featureSequenceOpener.ts'
 import { subfeatureGroups } from './subfeatureGroups.ts'
 import { generateTitle, readableName } from './util.ts'
 
@@ -164,6 +165,7 @@ const FeatureDetails = observer(function FeatureDetails(
               owner={readableName(feature)}
               parent={feature}
               locate={locate}
+              showSequence={featureSequenceOpener(model)}
               descriptions={descriptions}
               formatter={formatter}
             />

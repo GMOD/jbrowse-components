@@ -43,13 +43,14 @@ const PickedSequence = observer(function PickedSequence({
 // feature but no feature-detail widget open (e.g. a track's right-click menu).
 // `feature` is optional so a caller still fetching the full feature -- the
 // rendered track ships only slim arrays -- can mount the dialog immediately.
-// The settings model lives for as long as the dialog does: it holds no
-// snapshot and reads no tree, so nothing has to carry one around on the chance
-// a sequence panel is opened.
+// Without `settings` the settings model lives for as long as the dialog does:
+// it holds no snapshot and reads no tree, so nothing has to carry one around on
+// the chance a sequence panel is opened.
 const FeatureSequenceDialog = observer(function FeatureSequenceDialog({
   feature,
   error,
   session,
+  settings,
   assemblyName,
   hoverTarget,
   canonicalTranscripts,
@@ -58,12 +59,13 @@ const FeatureSequenceDialog = observer(function FeatureSequenceDialog({
   feature: SimpleFeatureSerialized | undefined
   error?: unknown
   session: AbstractSessionModel
+  settings?: SequenceFeatureDetailsModel
   assemblyName: string | undefined
   hoverTarget?: SequenceHoverTarget
   canonicalTranscripts?: CanonicalTranscripts
   handleClose: () => void
 }) {
-  const [model] = useState(() => SequenceFeatureDetailsF().create())
+  const [model] = useState(() => settings ?? SequenceFeatureDetailsF().create())
 
   return (
     <SequenceDialog feature={feature} handleClose={handleClose}>
