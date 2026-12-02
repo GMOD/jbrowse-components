@@ -364,11 +364,16 @@ data. Each splice arc has a strand and a splice motif:
 - **Strand:** from the aligner's strand tag. `XS` or `TS` give the transcript
   strand, and minimap2's `ts` is relative to the read and combined with the
   read's strand. A junction with no strand-tagged reads (default STAR output
-  without `--outSAMstrandField`) takes the strand its splice motif implies.
+  without `--outSAMstrandField`) takes the strand its splice motif implies. The
+  tooltip counts the reads tagged on each strand beside it, as in `+ (4 +, 1 -)`
+  or `+ (1 +, 0 -, 9 untagged)`, and an equal count on each strand reads
+  unknown.
 - **Motif:** JBrowse reads the two bases at each end of every intron off the
   reference and classifies the splice motif as GT-AG, GC-AG or AT-AC on either
   strand, or non-canonical, shown in the arc's tooltip. This needs a sequence
-  adapter on the assembly.
+  adapter on the assembly. Where the reads' strand is not the motif's, the
+  tooltip names the motif on its own strand, as in
+  `GT-AG on the - strand (canonical); reads tagged +`.
 
 A deletion of 50 bp or more that reads carry as a gap inside one alignment (`D`
 in the CIGAR) draws an arc too, gold as a deletion's split-read arc is and named

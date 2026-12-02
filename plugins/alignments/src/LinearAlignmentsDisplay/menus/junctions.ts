@@ -52,8 +52,8 @@ export function getJunctionFilterItems(model: JunctionFilterModel): MenuItem[] {
             exclude: 'Hide non-canonical junctions',
             helpText:
               'Junctions whose splice-site dinucleotides, read off the ' +
-              'reference, are none of GT-AG, GC-AG or AT-AC. A junction whose ' +
-              'ends were not read counts as canonical.',
+              'reference, are none of GT-AG, GC-AG or AT-AC on either strand. ' +
+              'A junction whose ends were not read counts as canonical.',
           },
           model.junctionFilter.nonCanonical,
           nonCanonical => {
