@@ -401,20 +401,15 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     loc: 'chrII:1,605,001-1,675,000',
     sortAt: 1_630_000,
     annotations: [
-      rowCallout(
-        worm,
-        CHRII_HYPERDIVERGENT_RECORD,
-        'DL238',
-        'DL238: 144 kb',
-        300,
-      ),
-      rowCallout(
-        worm,
-        CHRII_HYPERDIVERGENT_RECORD,
-        'MY2693',
-        'MY2693: 77 kb',
-        300,
-      ),
+      {
+        type: 'text',
+        text: 'one record: 25 alleles of 48 to 144 kb',
+        fontSize: 18,
+        leader: true,
+        anchor: { trackId: worm.vcf, loc: CHRII_HYPERDIVERGENT_RECORD },
+        dx: 200,
+        dy: -60,
+      },
     ],
   }),
   // DL238 above ce11, CB4856 below. Each strain's one arm aligns forward to
@@ -457,6 +452,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
           ],
           tracks: [['DL238_vs_ce11'], ['CB4856_vs_ce11']],
           levelHeights: [220, 220],
+          collapseEmptyRows: true,
           encoding: { color: 'strand' },
         },
       ],
