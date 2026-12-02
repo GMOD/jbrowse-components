@@ -309,6 +309,28 @@ describe('categoricalColor', () => {
   })
 })
 
+describe('a categorical scheme dealt to values', () => {
+  const dealt = (scheme: 'set1' | 'tableau10', count: number) => {
+    const palette = paletteFromSpec(scheme)!
+    const scale = categoricalColorScale(undefined, palette, new Map(), scheme)
+    return Array.from({ length: count }, (_, i) => scale(`v${i}`))
+  }
+
+  it('paints as many values as it has colors exactly its colors, near twins and all', () => {
+    expect(dealt('set1', 9).toSorted()).toEqual(
+      [...paletteFromSpec('set1')!].sort(),
+    )
+    expect(dealt('tableau10', 10).toSorted()).toEqual(
+      [...paletteFromSpec('tableau10')!].sort(),
+    )
+  })
+
+  it('past its colors deals re-lit laps, still keeping near twins apart', () => {
+    const colors = dealt('set1', 12)
+    expect(new Set(colors).size).toBe(12)
+  })
+})
+
 describe('paletteFromSpec', () => {
   it('names a palette by its scheme name, or the spelling this hook took before', () => {
     expect(paletteFromSpec('set1')?.slice(0, 2)).toEqual(['#e41a1c', '#377eb8'])

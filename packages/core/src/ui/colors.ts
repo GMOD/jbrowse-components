@@ -504,7 +504,9 @@ export function similarColors(a: string, b: string) {
  * `DEAL_COLOR_DIFFERENCE` of it, nor, with `held`, on the color of a value
  * dealt with it. Under a categorical `scheme` the palette is the scheme's
  * colors where empty, and continues into the scheme's re-lit laps rather than
- * the wide palette, so no value leaves the scheme.
+ * the wide palette, so no value leaves the scheme; two of the scheme's own
+ * colors are never near twins, since the reader chose them, so as many
+ * values as it has colors take every one.
  */
 export function categoricalColorScale(
   domain: readonly (string | number)[] | undefined,
@@ -512,12 +514,15 @@ export function categoricalColorScale(
   held?: HeldSlots,
   scheme?: CategoricalSchemeName,
 ) {
+  const own = scheme && new Set(schemePalettes[scheme])
   return categoricalScale(
     domain,
     scheme && palette.length === 0 ? schemePalettes[scheme] : palette,
     {
       fallback: scheme ? schemeLapColors(scheme) : categoricalPalette,
-      isNear: dealNear,
+      isNear: own
+        ? (a, b) => !(own.has(a) && own.has(b)) && dealNear(a, b)
+        : dealNear,
       distance: colorDifference,
       held,
     },
