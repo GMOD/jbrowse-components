@@ -103,9 +103,9 @@ call to judgment after seeing the seven-locus panel under Consequences.
   holding a foot and drawn in one between the feet; at GAPDH that is about six
   2- to 4-read arcs whose feet are 400 bp or more apart. On a panel of seven
   real loci (HG008-T HiFi, COLO829 ONT, HG02768 Illumina;
-  https://claude.ai/artifact/WGZRQTm9G94nYUj7upMmwr) the count between the feet
-  was exact at six and short at one, the HG008-T HiFi RR inversion at
-  chr19:11,208,273-11,217,804 (15 of 17).
+  https://claude.ai/artifact/WGZRQTm9G94nYUj7upMmwr), four junctions were
+  counted with neither foot loaded: three were exact and one short, the HG008-T
+  HiFi RR inversion at chr19:11,208,273-11,217,804 (fold19, 15 of 17).
 - Each section of a faceted track takes its share against its own depth.
 - The worker reads four depths per split or gap-deletion junction per region,
   about 1 ms for 5,000 junctions, and nothing per read.
