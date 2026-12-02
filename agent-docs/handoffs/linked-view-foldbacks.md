@@ -124,13 +124,19 @@ the reshot `cancer_sv/k562_fusion_inspector_reads` hold it.
   `ideas/waiting-on-a-call/one-mark-per-interchromosomal-cluster.md`.
   Figures with the band on over two references (cancer_sv chain and K562
   figures, `paper/sv_translocation`) are not reshot. Before and after: https://claude.ai/artifact/M8Qz8XPukDZVYrtWAKACco
-- **Chain mode, connectors and per-read arcs compare a region's alias with a
-  canonical name**: `pileupLayoutViews.ts` (`chainAttachment`,
-  `connectorFilter`, `connectorsByGroup`) and the per-read arcs' region lists
-  (`themedViews.ts`) read the view's spelling where the junctions band now
-  reads `canonicalViewRefName`. In a view spelled `chr3` over a file spelled
-  `3` they likely misjudge "same chromosome"; read, not reproduced. Each is a
-  one-line change to that getter, with an alias-spelled test.
+- **Alias spellings left after `33caf7eaa4`** (chain mode, sort, per-read
+  arcs, connectors and the bedGraph export now compare canonically):
+  `connectorKeyInWindows` places connector ends by the view's spelling; the
+  breakpoint split view compares two rows' refNames as each view spells them
+  (`BreakpointSplitView/model.ts` ~600), so one chromosome spelled two ways
+  styles as inter-chromosomal (read, not reproduced); and `exportRegions`
+  (`fetchTrackData.ts` ~57) merges export regions by the view's spelling, so
+  exporting `chrA:1-100` with `ctgA:50-150` writes the overlap twice, which
+  `bedGraphToBigWig` rejects. All need one contig spelled two ways in one view.
+- **The widened-exon key swatch** (`73358747cf`) blurs at DPR 1: its 1 px
+  intron rule straddles two pixel rows and the block is 3.33 px wide
+  (`round13-alias-legend/shots/legend-k562-dpr1-crop-x4.png`). Left for Colin
+  to judge before snapping it.
 - **Per-read arcs taller than their band are cut at its bottom edge**, and their
   legs read as a picket fence, beside ticks of the same height (delpairs flanks,
   K562; `round10-perread-feet/shots/`). The blind reviewer rated it worse for
