@@ -326,14 +326,6 @@ export function markEntryOf(
 }
 
 /**
- * One mark's worker request at `bpPerPx`: its encoding, its steps, and the
- * lanes its type reads. A mark that may plot a value but names none asks for
- * no `y` lane, so the worker fills no zeros for it to stand at; the same for
- * a stroke width no field feeds. `tooltip` is the field naming each feature
- * on the hover, which a mark answering hovers asks the `tooltip` lane for;
- * empty, none does.
- */
-/**
  * A `filter` list as the worker's steps: each expression its own step, and
  * the field tests one step of predicates; none for an empty list.
  */
@@ -348,6 +340,14 @@ export function filterStepsOf(list: unknown): TransformStep[] {
   ]
 }
 
+/**
+ * One mark's worker request at `bpPerPx`: its encoding, its steps (its own
+ * `transform`, then its `filter`), and the lanes its type reads. A mark that
+ * may plot a value but names none asks for no `y` lane, so the worker fills
+ * no zeros for it to stand at; the same for a stroke width no field feeds.
+ * `tooltip` is the field naming each feature on the hover, which a mark
+ * answering hovers asks the `tooltip` lane for; empty, none does.
+ */
 export function markLayerRequest(
   mark: MarkConfig,
   channels: StepChannels,

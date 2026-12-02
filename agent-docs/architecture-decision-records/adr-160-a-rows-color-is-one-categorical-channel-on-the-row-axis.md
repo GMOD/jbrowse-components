@@ -105,9 +105,11 @@ attribute return to that attribute.
 **The target stays a display fact**: `identityChannel`, as ADR-157 landed it.
 
 **A capture can swap the palette.** `dealRowColors` reads
-`window.jbrowseRowPalette` once, when its module loads: a palette name
-(`set1`, `categoricalPalette`, `tableau10`, `schemeSet2`, `okabeIto`,
-`tolBright`, `tolMuted`, `tableau20`, `relit`) or a comma-separated color list
+`window.jbrowseRowPalette` once, when its module loads: a palette name (a
+categorical `scale.scheme` name, `tableau10`, `tableau20`, `category10`,
+`set1` in ColorBrewer's red-first order, `set2`, `dark2`, `okabeito`,
+`tolbright` or `tolmuted`; `categoricalPalette` or `relit`; or the older
+`schemeSet2`, `okabeIto`, `tolBright` and `tolMuted`) or a comma-separated color list
 (`paletteFromSpec`). Every deal then takes that palette. A puppeteer capture
 sets it with `evaluateOnNewDocument`, which `generate-screenshots.ts` already
 calls for `freezeAnimations`; production pays one property read at load.

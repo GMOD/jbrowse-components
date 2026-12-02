@@ -130,7 +130,8 @@ const aggregateOpSchema = ConfigurationSchema(
      * #slot aggregate.ops.op
      * `count` needs no field; `sum`, `mean`, `min`, `max` and `distinct` read
      * one. `distinct` is the number of different values the field takes, a
-     * missing value not counted.
+     * missing value not counted; `1` and `'1'` count as two, as a `groupby`
+     * keys them.
      */
     op: {
       type: 'stringEnum',
