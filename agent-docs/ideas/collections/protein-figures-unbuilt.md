@@ -18,5 +18,3 @@ Rules the built ones follow:
   with the skipped exon colored on the fold.
 - **Figures the data supports**: VHL hydroxyproline pocket (1LM8 with VH032 4W9H,
   the SGE S111/H115 series), SOD1 H81R, DCLRE1C H35D.
-- **Occlusion** is subtle in software GL; a headed capture decides
-  `occlusion: true`.

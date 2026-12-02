@@ -25,8 +25,11 @@ Small, independent gaps from the 2026-11 export audit.
   `fitLayout`), so a long name clips in a square export.
 - **A ring always exports as raster** (`ringSvg.tsx`) and the dialog does not say
   so.
-- **Check `RenderErrorSources`' comment** (`jbrowse-img/src/renderRegion.ts`):
-  `CircularView.error` may fold assembly errors in already.
+- **`firstRenderError` scans the assembly manager** (`RenderErrorSources`,
+  `jbrowse-img/src/renderRegion.ts`) because its comment says nothing else
+  reports a circular view's failed assembly, but `CircularView`'s `error` getter
+  returns a launching assembly's error, and the linear and dotplot views have an
+  `error` getter too; reading each view's `error` would replace the scan.
 - **Colored indels have no key** on screen or in an export: they are opt-in
   (ADR-277), and `hasColorKey(undefined)` is false so a constant color gets no
   chip (3f0c2e0c2a). Keying them moves ggjbrowse's legend.

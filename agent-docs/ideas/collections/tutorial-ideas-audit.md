@@ -12,8 +12,7 @@ Colin's four first picks have their own files:
 [exporting figures](../ready/tutorial-exporting-figures.md). Check
 `website/docs/tutorials/` before writing to any of these.
 
-**Hosted tracks no page names**: 196 of `config_demo.json`'s 262 on 2026-08-06.
-On hg38 reach for the hub first (`jbrowse.org/ucsc/hg38/config.json`,
+**Hosted tracks no page names**: most of `config_demo.json`'s. On hg38 reach for the hub first (`jbrowse.org/ucsc/hg38/config.json`,
 `jb2export --genome hg38 --track hg38-<id>`; `mappability_qc.md` is the worked
 example). A `demos/<name>/config.json` is for a set the hub does not assemble.
 
@@ -43,7 +42,7 @@ example). A `demos/<name>/config.json` is for a set the hub does not assemble.
 
 - Index the tutorials by feature, generated, so a reader can find
   `LinearMultiRowFeatureDisplay` without knowing it lives in four pages.
-- The FAQ answer "more categories in the faceted track selector" is a workflow
+- The FAQ answer "How do I get (more) fields to filter tracks on" is a workflow
   for the serving tutorial.
 - Two bring-your-own examples nobody has written: linked views and base-level
   sequence ([lightweight-toolkit](../waiting-on-a-call/lightweight-toolkit.md)

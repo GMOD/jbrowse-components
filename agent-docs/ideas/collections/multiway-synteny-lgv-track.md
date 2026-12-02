@@ -14,8 +14,8 @@ Background:
   assembly twice; telling "compares wheat to itself on purpose" from "this record
   is a repeat" is unbuilt. `columnsFor` in MCScanBlocksAdapter carries the
   purposeful case once a grouped mate says its column.
-- **Match anchor scale.** One line in `computeRowFrame`: every lane spans the
-  anchor's and content runs off the edge.
+- **Match anchor scale.** `fitLane` (`laneDecision.ts`) fits each lane its own
+  span; this mode gives every lane the anchor's, and content runs off the edge.
 - **Collapse lanes that place nothing.** `collapseEmptyRows` has no lane
   counterpart; a stability walk showed 33 of 259 steps empty per lane. A lane
   `rows.kept` names stays through any collapse.
