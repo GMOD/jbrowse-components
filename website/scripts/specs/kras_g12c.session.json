@@ -76,14 +76,14 @@
         "up": [-0.3645, 0.0122, 0.9311],
         "mode": "orthographic"
       },
-      "silhouettes": true,
-      "occlusion": true,
+      "silhouettes": { "show": true },
+      "occlusion": { "show": true },
       "surface": { "encoding": { "opacity": { "value": 1 } } },
       "marks": [],
       "structures": [
         {
           "pdbId": "4obe",
-          "chains": ["A"],
+          "filter": [{ "field": "chain", "oneOf": ["A"] }],
           "feature": {
             "uniqueId": "NM_004985.5",
             "type": "mRNA",
@@ -180,14 +180,14 @@
         "up": [0.9822, -0.0245, 0.186],
         "mode": "orthographic"
       },
-      "silhouettes": true,
-      "occlusion": true,
+      "silhouettes": { "show": true },
+      "occlusion": { "show": true },
       "surface": { "encoding": { "opacity": { "value": 1 } } },
       "marks": [],
       "structures": [
         {
           "pdbId": "4ldj",
-          "chains": ["A"],
+          "filter": [{ "field": "chain", "oneOf": ["A"] }],
           "feature": {
             "uniqueId": "NM_004985.5",
             "type": "mRNA",
@@ -284,13 +284,13 @@
         "up": [0.3475, -0.1049, -0.9318],
         "mode": "orthographic"
       },
-      "silhouettes": true,
-      "occlusion": true,
+      "silhouettes": { "show": true },
+      "occlusion": { "show": true },
       "surface": { "encoding": { "opacity": { "value": 1 } } },
       "marks": [
         {
           "site": "A:303",
-          "mark": "spheres",
+          "mark": "sphere",
           "encoding": {
             "color": {
               "value": "#f28e2b"
@@ -301,7 +301,7 @@
       "structures": [
         {
           "pdbId": "6oim",
-          "chains": ["A"],
+          "filter": [{ "field": "chain", "oneOf": ["A"] }],
           "feature": {
             "uniqueId": "NM_004985.5",
             "type": "mRNA",

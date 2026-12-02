@@ -163,8 +163,8 @@ const HIGHLIGHTS = [
 
 // 2HBS holds two sickle tetramers at the fiber contact: Val6 of chain H (EFGH)
 // in the pocket Phe85 and Leu88 make on chain B (ABCD). A session highlight
-// lands on every listed chain that has its residue, so chains lists H alone and
-// its filter stops at residue 84: the teal highlights would otherwise put
+// lands on every chain the filter draws that has its residue, so the filter
+// keeps H alone and stops at residue 84: the teal highlights would otherwise put
 // spheres on H's own Phe85 and Leu88, the wrong side of the contact. The rest
 // of H draws as one-residue cartoon marks, every other chain as a chain mark.
 const cartoon = (site: string, color: string) => ({
@@ -172,9 +172,9 @@ const cartoon = (site: string, color: string) => ({
   mark: 'cartoon',
   encoding: { color: { value: color } },
 })
-const spheres = (site: string, color: string) => ({
+const sphere = (site: string, color: string) => ({
   site,
-  mark: 'spheres',
+  mark: 'sphere',
   encoding: { color: { value: color } },
 })
 const H_DRAWN = 84
@@ -184,9 +184,9 @@ const MARKS = [
   ...Array.from({ length: 146 - H_DRAWN }, (_, i) =>
     cartoon(`H:${H_DRAWN + 1 + i}`, GREY),
   ),
-  spheres('H:6', VAL6),
-  spheres('B:85', POCKET),
-  spheres('B:88', POCKET),
+  sphere('H:6', VAL6),
+  sphere('B:85', POCKET),
+  sphere('B:88', POCKET),
 ]
 
 // hbb_e6v_overview.py frames the zoom-out along the close-up's line of sight,
@@ -223,8 +223,10 @@ function sickle(view: ViewJson, id: string, displayName: string) {
     marks: MARKS,
     structures: (view.structures as object[]).map(s => ({
       ...s,
-      chains: ['H'],
-      filter: [{ field: 'residue', lte: H_DRAWN }],
+      filter: [
+        { field: 'chain', oneOf: ['H'] },
+        { field: 'residue', lte: H_DRAWN },
+      ],
     })),
   }
 }

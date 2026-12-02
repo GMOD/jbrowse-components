@@ -54,7 +54,7 @@
       "structures": [
         {
           "pdbId": "2xwr",
-          "chains": ["A"],
+          "filter": [{ "field": "chain", "oneOf": ["A"] }],
           "feature": {
             "uniqueId": "NM_000546.6",
             "type": "mRNA",
@@ -143,8 +143,8 @@
       "surface": { "encoding": { "opacity": { "value": 1 } } },
       "marks": [],
       "displayName": "Wild type (PDB 2XWR)",
-      "silhouettes": true,
-      "occlusion": true
+      "silhouettes": { "show": true },
+      "occlusion": { "show": true }
     },
     {
       "id": "protein-TP53-2j1x",
@@ -178,7 +178,7 @@
       "structures": [
         {
           "pdbId": "2j1x",
-          "chains": ["A"],
+          "filter": [{ "field": "chain", "oneOf": ["A"] }],
           "feature": {
             "uniqueId": "NM_000546.6",
             "type": "mRNA",
@@ -267,8 +267,8 @@
       "surface": { "encoding": { "opacity": { "value": 1 } } },
       "marks": [],
       "displayName": "Y220C, pocket empty (PDB 2J1X)",
-      "silhouettes": true,
-      "occlusion": true
+      "silhouettes": { "show": true },
+      "occlusion": { "show": true }
     },
     {
       "id": "protein-TP53-9s9o",
@@ -302,7 +302,7 @@
       "structures": [
         {
           "pdbId": "9s9o",
-          "chains": ["A"],
+          "filter": [{ "field": "chain", "oneOf": ["A"] }],
           "feature": {
             "uniqueId": "NM_000546.6",
             "type": "mRNA",
@@ -392,7 +392,7 @@
       "marks": [
         {
           "site": "A:402",
-          "mark": "spheres",
+          "mark": "sphere",
           "encoding": {
             "color": {
               "value": "#f28e2b"
@@ -401,8 +401,8 @@
         }
       ],
       "displayName": "Y220C with rezatapopt (PDB 9S9O)",
-      "silhouettes": true,
-      "occlusion": true
+      "silhouettes": { "show": true },
+      "occlusion": { "show": true }
     }
   ],
   "sessionTracks": [

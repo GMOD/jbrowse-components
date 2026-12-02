@@ -288,8 +288,8 @@
         "up": [-0.4028, 0.8353, -0.3742],
         "mode": "orthographic"
       },
-      "silhouettes": true,
-      "occlusion": true,
+      "silhouettes": { "show": true },
+      "occlusion": { "show": true },
       "marks": [
         {
           "site": "G:*",
@@ -305,7 +305,7 @@
         {
           "pdbId": "6meo",
           "assembly": "deposited",
-          "chains": ["B"],
+          "filter": [{ "field": "chain", "oneOf": ["B"] }],
           "feature": {
             "uniqueId": "NM_001394783.1",
             "type": "mRNA",
@@ -530,14 +530,13 @@
         "up": [-0.4028, 0.8353, -0.3742],
         "mode": "orthographic"
       },
-      "silhouettes": true,
-      "occlusion": true,
+      "silhouettes": { "show": true },
+      "occlusion": { "show": true },
       "marks": [],
       "structures": [
         {
           "pdbId": "6meo",
           "assembly": "deposited",
-          "chains": ["B"],
           "feature": {
             "uniqueId": "NM_001394783.1",
             "type": "mRNA",
@@ -559,6 +558,7 @@
           "userProvidedTranscriptSequence": "MDYQVSSPIYDINYYTSEPCQKINVKQIAARLLPPLYSLVFIFGFVGNMLVILILINCKRLKSMTDIYLLNLAISDLFFLLTVPFWAHYAAAQWDFGNTMCQLLTGLYFIGFFSGIFFIILLTIDRYLAVVHAVFALKARTVTFGVVTSVITWVVAVFASLPGIIFTRSQKEGLHYTCSSHFPYSQYQFWKNFQTLKIVILGLVLPLLVMVICYSGILKTLLRCRNEKKRHRAVRLIFTIMIVYFLFWAPYNIVLLLNTFQEFFGLNNCSSSNRLDQAMQVTETLGMTHCCINPIIYAFVGEKFRNYLLVFFQKHIAKRFCKCCSIFQQEAPERASSVYTRSTGEQEISVGL",
           "connectedViewId": "lgv-CCR5",
           "filter": [
+            { "field": "chain", "oneOf": ["B"] },
             {
               "field": "chain",
               "equal": "B"

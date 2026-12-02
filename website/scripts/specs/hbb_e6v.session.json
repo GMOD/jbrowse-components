@@ -58,12 +58,12 @@
         "up": [0.8212, 0.5052, 0.2656],
         "mode": "orthographic"
       },
-      "silhouettes": true,
-      "occlusion": true,
+      "silhouettes": { "show": true },
+      "occlusion": { "show": true },
       "marks": [
         {
           "site": "B:6",
-          "mark": "spheres",
+          "mark": "sphere",
           "encoding": {
             "color": {
               "value": "#d1007a"
@@ -75,7 +75,7 @@
         {
           "pdbId": "2hhb",
           "assembly": "deposited",
-          "chains": ["A", "B", "C", "D"],
+          "filter": [{ "field": "chain", "oneOf": ["A", "B", "C", "D"] }],
           "feature": {
             "uniqueId": "NM_000518.5",
             "type": "mRNA",
@@ -143,12 +143,12 @@
         "up": [-0.8249, 0.5233, 0.2139],
         "mode": "orthographic"
       },
-      "silhouettes": true,
-      "occlusion": true,
+      "silhouettes": { "show": true },
+      "occlusion": { "show": true },
       "marks": [
         {
           "site": "H:6",
-          "mark": "spheres",
+          "mark": "sphere",
           "encoding": {
             "color": {
               "value": "#d1007a"
@@ -157,7 +157,7 @@
         },
         {
           "site": "B:85",
-          "mark": "spheres",
+          "mark": "sphere",
           "encoding": {
             "color": {
               "value": "#009696"
@@ -166,7 +166,7 @@
         },
         {
           "site": "B:88",
-          "mark": "spheres",
+          "mark": "sphere",
           "encoding": {
             "color": {
               "value": "#009696"
@@ -178,7 +178,12 @@
         {
           "pdbId": "2hbs",
           "assembly": "deposited",
-          "chains": ["A", "B", "C", "D", "E", "F", "G", "H"],
+          "filter": [
+            {
+              "field": "chain",
+              "oneOf": ["A", "B", "C", "D", "E", "F", "G", "H"]
+            }
+          ],
           "feature": {
             "uniqueId": "NM_000518.5",
             "type": "mRNA",

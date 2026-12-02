@@ -44,7 +44,7 @@
       "height": 520,
       "zoomToBaseLevel": false,
       "showAlignment": false,
-      "silhouettes": true,
+      "silhouettes": { "show": true },
       "transform": [
         {
           "type": "lookup",
@@ -70,7 +70,7 @@
         {
           "pdbId": "1t15",
           "assembly": "deposited",
-          "chains": ["A", "B"],
+          "filter": [{ "field": "chain", "oneOf": ["A", "B"] }],
           "feature": {
             "uniqueId": "NM_007294.4",
             "type": "mRNA",
@@ -243,7 +243,7 @@
       "marks": [
         {
           "site": "A:1775",
-          "mark": "spheres",
+          "mark": "sphere",
           "encoding": {
             "color": {
               "value": "#d1007a"
@@ -252,7 +252,7 @@
         },
         {
           "site": "B:11",
-          "mark": "sticks",
+          "mark": "stick",
           "encoding": {
             "color": {
               "value": "#f28e2b"
@@ -267,7 +267,7 @@
         "up": [0.0789, 0.9925, -0.0935],
         "mode": "orthographic"
       },
-      "occlusion": true
+      "occlusion": { "show": true }
     },
     {
       "id": "protein-BRCA1-predicted",
@@ -276,13 +276,13 @@
       "height": 520,
       "zoomToBaseLevel": false,
       "showAlignment": false,
-      "silhouettes": true,
+      "silhouettes": { "show": true },
       "encoding": { "color": { "field": "alphaMissense" } },
       "structures": [
         {
           "pdbId": "1t15",
           "assembly": "deposited",
-          "chains": ["A", "B"],
+          "filter": [{ "field": "chain", "oneOf": ["A", "B"] }],
           "feature": {
             "uniqueId": "NM_007294.4",
             "type": "mRNA",
@@ -455,7 +455,7 @@
       "marks": [
         {
           "site": "A:1775",
-          "mark": "spheres",
+          "mark": "sphere",
           "encoding": {
             "color": {
               "value": "#d1007a"
@@ -464,7 +464,7 @@
         },
         {
           "site": "B:11",
-          "mark": "sticks",
+          "mark": "stick",
           "encoding": {
             "color": {
               "value": "#f28e2b"
@@ -479,7 +479,7 @@
         "up": [0.0789, 0.9925, -0.0935],
         "mode": "orthographic"
       },
-      "occlusion": true
+      "occlusion": { "show": true }
     }
   ],
   "sessionTracks": [

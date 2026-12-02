@@ -61,7 +61,7 @@
         {
           "pdbId": "1t15",
           "assembly": "deposited",
-          "chains": ["A", "B"],
+          "filter": [{ "field": "chain", "oneOf": ["A", "B"] }],
           "feature": {
             "uniqueId": "NM_007294.4",
             "type": "mRNA",
@@ -235,7 +235,7 @@
         {
           "site": "B:11",
           "structure": 0,
-          "mark": "sticks",
+          "mark": "stick",
           "encoding": {
             "color": {
               "value": "#f28e2b"
@@ -243,8 +243,8 @@
           }
         }
       ],
-      "silhouettes": true,
-      "occlusion": true
+      "silhouettes": { "show": true },
+      "occlusion": { "show": true }
     },
     {
       "id": "protein-BRCA1-1n5o",
@@ -280,7 +280,7 @@
         {
           "pdbId": "1n5o",
           "assembly": "deposited",
-          "chains": ["X"],
+          "filter": [{ "field": "chain", "oneOf": ["X"] }],
           "feature": {
             "uniqueId": "NM_007294.4",
             "type": "mRNA",
@@ -452,14 +452,14 @@
         {
           "pdbId": "1t15",
           "assembly": "deposited",
-          "chains": ["B"]
+          "filter": [{ "field": "chain", "oneOf": ["B"] }]
         }
       ],
       "marks": [
         {
           "site": "B:11",
           "structure": 1,
-          "mark": "sticks",
+          "mark": "stick",
           "encoding": {
             "color": {
               "value": "#f28e2b"
@@ -467,8 +467,8 @@
           }
         }
       ],
-      "silhouettes": true,
-      "occlusion": true
+      "silhouettes": { "show": true },
+      "occlusion": { "show": true }
     }
   ],
   "sessionTracks": [

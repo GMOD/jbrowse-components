@@ -50,13 +50,13 @@
         "up": [0.88, -0.4703, 0.0658],
         "mode": "orthographic"
       },
-      "silhouettes": true,
+      "silhouettes": { "show": true },
       "displayName": "Wild-type fibril, one layer seen end-on (PDB 6CU7)",
       "distances": [],
       "structures": [
         {
           "pdbId": "6cu7",
-          "chains": ["E"],
+          "filter": [{ "field": "chain", "oneOf": ["E"] }],
           "assembly": "deposited",
           "feature": {
             "uniqueId": "NM_000345.4",
@@ -108,7 +108,7 @@
           "connectedViewId": "lgv-SNCA"
         }
       ],
-      "occlusion": true
+      "occlusion": { "show": true }
     },
     {
       "id": "protein-SNCA-6ufr",
@@ -139,7 +139,7 @@
         "up": [-0.8901, 0.4478, 0.0849],
         "mode": "orthographic"
       },
-      "silhouettes": true,
+      "silhouettes": { "show": true },
       "displayName": "E46K fibril, one layer seen end-on (PDB 6UFR)",
       "distances": [
         {
@@ -155,7 +155,7 @@
       "structures": [
         {
           "pdbId": "6ufr",
-          "chains": ["A"],
+          "filter": [{ "field": "chain", "oneOf": ["A"] }],
           "assembly": "deposited",
           "feature": {
             "uniqueId": "NM_000345.4",
@@ -207,7 +207,7 @@
           "connectedViewId": "lgv-SNCA"
         }
       ],
-      "occlusion": true
+      "occlusion": { "show": true }
     }
   ],
   "sessionTracks": [

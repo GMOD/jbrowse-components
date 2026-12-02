@@ -135,7 +135,8 @@ function msaView(feature: object) {
 
 // 2HBS holds two sickle tetramers at the fiber contact: Val6 of chain H (EFGH)
 // in the pocket Phe85 and Leu88 make on chain B (ABCD). The neighbour draws in
-// its own color as cartoon marks, so chains lists the Val6 tetramer alone.
+// its own color as cartoon marks, so the chain filter keeps the Val6 tetramer
+// alone.
 // The other beta chain of each molecule's pair draws as a plain cartoon mark
 // too, so the session's E6V highlight and its label land on the marked chain
 // alone: Protein3d labels the copy nearest the viewer, which was out of frame.
@@ -165,10 +166,10 @@ const neighborMarks = [
   ...['A', 'C', 'D'].map(chain => cartoon(`${chain}:*`, NEIGHBOR)),
   ...neighborBeta,
   cartoon('F:*', GREY),
-  { site: 'H:6', mark: 'spheres', encoding: { color: { value: VAL6 } } },
+  { site: 'H:6', mark: 'sphere', encoding: { color: { value: VAL6 } } },
   ...['B:85', 'B:88'].map(site => ({
     site,
-    mark: 'spheres',
+    mark: 'sphere',
     encoding: { color: { value: POCKET } },
   })),
 ]
@@ -206,7 +207,10 @@ function sickle(view: ViewJson, id: string, displayName: string) {
       title: 'Color',
     }),
     marks: neighborMarks,
-    structures: structures.map(s => ({ ...s, chains: ['E', 'G', 'H'] })),
+    structures: structures.map(s => ({
+      ...s,
+      filter: [{ field: 'chain', oneOf: ['E', 'G', 'H'] }],
+    })),
   }
 }
 
@@ -233,7 +237,7 @@ function hbbMsaSession() {
     marks: [...(wild.marks as object[]), cartoon('D:*', GREY)],
     structures: (wild.structures as object[]).map(s => ({
       ...s,
-      chains: ['A', 'B', 'C'],
+      filter: [{ field: 'chain', oneOf: ['A', 'B', 'C'] }],
     })),
     camera: camera(wild, CLOSE_UP_UP['2hhb']),
   }

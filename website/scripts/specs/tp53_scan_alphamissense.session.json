@@ -44,7 +44,7 @@
       "height": 520,
       "zoomToBaseLevel": false,
       "showAlignment": false,
-      "silhouettes": true,
+      "silhouettes": { "show": true },
       "transform": [
         {
           "type": "lookup",
@@ -68,7 +68,7 @@
         {
           "pdbId": "3kmd",
           "assembly": "deposited",
-          "chains": ["A", "B", "E", "F"],
+          "filter": [{ "field": "chain", "oneOf": ["A", "B", "E", "F"] }],
           "feature": {
             "uniqueId": "NM_000546.6",
             "type": "mRNA",
@@ -157,7 +157,7 @@
       "marks": [
         {
           "site": "A:248",
-          "mark": "spheres",
+          "mark": "sphere",
           "encoding": {
             "color": {
               "value": "#d1007a"
@@ -172,7 +172,7 @@
         "up": [0.9293, 0.3694, 0.0033],
         "mode": "orthographic"
       },
-      "occlusion": true
+      "occlusion": { "show": true }
     },
     {
       "id": "protein-TP53-predicted",
@@ -181,13 +181,13 @@
       "height": 520,
       "zoomToBaseLevel": false,
       "showAlignment": false,
-      "silhouettes": true,
+      "silhouettes": { "show": true },
       "encoding": { "color": { "field": "alphaMissense" } },
       "structures": [
         {
           "pdbId": "3kmd",
           "assembly": "deposited",
-          "chains": ["A", "B", "E", "F"],
+          "filter": [{ "field": "chain", "oneOf": ["A", "B", "E", "F"] }],
           "feature": {
             "uniqueId": "NM_000546.6",
             "type": "mRNA",
@@ -276,7 +276,7 @@
       "marks": [
         {
           "site": "A:248",
-          "mark": "spheres",
+          "mark": "sphere",
           "encoding": {
             "color": {
               "value": "#d1007a"
@@ -291,7 +291,7 @@
         "up": [0.9293, 0.3694, 0.0033],
         "mode": "orthographic"
       },
-      "occlusion": true
+      "occlusion": { "show": true }
     }
   ],
   "sessionTracks": [
