@@ -227,6 +227,17 @@ describe('formatArcLineTooltip', () => {
   test('makes no such claim in read-cloud mode', () => {
     expect(formatArcLineTooltip(hit, 'chr22', false).partnerOffView).toBe(false)
   })
+
+  test('a single-family tick prints one unlabelled base', () => {
+    const second = { ...hit.partnerLoci[0]!, base: 130_790_000, support: 2 }
+    expect(
+      formatArcLineTooltip(
+        { ...hit, partnerLoci: [...hit.partnerLoci, second] },
+        'chr22',
+        true,
+      ).locations,
+    ).toEqual([{ base: 23290412 }])
+  })
 })
 
 // One region's per-read band, hovered: every arc and tick it draws, printed as

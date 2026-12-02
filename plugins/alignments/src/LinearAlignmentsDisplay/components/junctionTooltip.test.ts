@@ -118,10 +118,20 @@ describe('the count note asks the loaded regions, not the depth', () => {
 
   // Under a strand facet a lane's depth at a loaded foot can be 0, its pieces
   // in the other lane, so the split fraction is undefined.
-  it('stays off where a facet lane has no depth at a loaded foot', () => {
+  it('stays off where a region holds a foot and there is no depth share', () => {
     expect(
       formatJunctionTooltip(junction('splitInvLL'), region(0, 100)).countNote,
     ).toBeUndefined()
+  })
+
+  it('shows where only another chromosome is loaded at the feet’s coordinates', () => {
+    expect(
+      formatJunctionTooltip(junction('splitInvLL'), [
+        { refName: 'chr4', start: 0, end: 1000, displayedRegionIndex: 0 },
+      ]).countNote,
+    ).toBe(
+      'Counted without either breakpoint loaded; zoom out to a breakpoint for every read',
+    )
   })
 
   // A region starting at a back-running foot's bp holds depth there from other
