@@ -1,6 +1,14 @@
 export { modificationRegex, parseModHeader } from './consts.ts'
-export { matchesCytosineContext } from './cytosineContext.ts'
-export type { CytosineContext } from './cytosineContext.ts'
+export {
+  cytosineContextMask,
+  matchesCytosineContext,
+  matchesCytosineContextMask,
+} from './cytosineContext.ts'
+export type {
+  CytosineContext,
+  CytosineContextLevel,
+  CytosineContexts,
+} from './cytosineContext.ts'
 export { detectSimplexModifications } from './detectSimplexModifications.ts'
 export { forEachModRefPos } from './forEachModRefPos.ts'
 export { getMethBins, isMethylationFillType } from './getMethBins.ts'

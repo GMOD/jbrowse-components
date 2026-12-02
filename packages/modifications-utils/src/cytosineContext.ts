@@ -3,21 +3,31 @@
 // view. 'all' shows every cytosine regardless of neighbours.
 export type CytosineContext = 'CG' | 'CHG' | 'CHH' | 'all'
 
+/** A context the bases after a cytosine settle it into. */
+export type CytosineContextLevel = Exclude<CytosineContext, 'all'>
+
+/**
+ * Contexts as one key or as a set of levels. A set matches the cytosines the
+ * sequence settles into one of its levels, so `['CHG', 'CHH']` drops a C,H at
+ * the sequence's end or before an N. All three levels mean 'all': every
+ * cytosine, those whose context the sequence cannot settle included.
+ */
+export type CytosineContexts = CytosineContext | readonly CytosineContextLevel[]
+
 const A = 65
 const C = 67
 const G = 71
 const T = 84
-// The IUPAC A/C/T ambiguity code, which is what the H of CHG/CHH is.
-const H = 72
 
-// Template-strand base pattern per context, 5'->3', as upper-case char codes.
-// 'all' constrains only the cytosine itself.
-const CONTEXT_PATTERN: Record<CytosineContext, Uint8Array> = {
-  CG: Uint8Array.of(C, G),
-  CHG: Uint8Array.of(C, H, G),
-  CHH: Uint8Array.of(C, H, H),
-  all: Uint8Array.of(C),
+const LEVEL_BIT: Record<CytosineContextLevel, number> = {
+  CG: 1,
+  CHG: 2,
+  CHH: 4,
 }
+const NON_CPG = LEVEL_BIT.CHG | LEVEL_BIT.CHH
+const EVERY_LEVEL = LEVEL_BIT.CG | NON_CPG
+const UNSETTLED = 8
+const EVERY_CYTOSINE = EVERY_LEVEL | UNSETTLED
 
 const COMPLEMENT_CODE = new Int16Array(128).fill(-1)
 COMPLEMENT_CODE[A] = T
@@ -25,11 +35,63 @@ COMPLEMENT_CODE[T] = A
 COMPLEMENT_CODE[C] = G
 COMPLEMENT_CODE[G] = C
 
+// A non-ASCII character folds past the complement table, so it reads as -1,
+// a base no test admits.
+function templateCode(
+  seq: string,
+  pos: number,
+  isReverse: boolean,
+  offset: number,
+) {
+  const code = seq.charCodeAt(isReverse ? pos - offset : pos + offset) & ~0x20
+  return code > 127 ? -1 : isReverse ? COMPLEMENT_CODE[code]! : code
+}
+
+const isH = (code: number) => code === A || code === C || code === T
+
+// The bit of the context the bases after a cytosine settle it into. The third
+// base is read only when the mask could admit CHG or CHH, which keeps CpG to
+// the two bases its pattern names.
+function contextBit(
+  seq: string,
+  pos: number,
+  isReverse: boolean,
+  mask: number,
+) {
+  const second = templateCode(seq, pos, isReverse, 1)
+  return second === G
+    ? LEVEL_BIT.CG
+    : !isH(second)
+      ? UNSETTLED
+      : mask & NON_CPG
+        ? nonCpgBit(templateCode(seq, pos, isReverse, 2))
+        : 0
+}
+
+const nonCpgBit = (third: number) =>
+  third === G ? LEVEL_BIT.CHG : isH(third) ? LEVEL_BIT.CHH : UNSETTLED
+
 /**
  * #api
- * Whether the cytosine at read position `pos` sits in the given context.
+ * The mask `matchesCytosineContextMask` tests, built once per read or region
+ * rather than per base. See `CytosineContexts` for what a set of levels admits.
+ */
+export function cytosineContextMask(contexts: CytosineContexts) {
+  const mask =
+    typeof contexts === 'string'
+      ? contexts === 'all'
+        ? EVERY_CYTOSINE
+        : LEVEL_BIT[contexts]
+      : contexts.reduce((bits, level) => bits | LEVEL_BIT[level], 0)
+  return mask === EVERY_LEVEL ? EVERY_CYTOSINE : mask
+}
+
+/**
+ * #api
+ * Whether the cytosine at read position `pos` sits in a context `mask`
+ * (`cytosineContextMask`) admits, in one walk of at most three bases.
  *
- * The pattern is defined on the template (the strand the C is on), read 5'->3'.
+ * The context is read on the template (the strand the C is on), 5'->3'.
  * For forward reads the stored sequence is the template, so we read forward from
  * `pos`. getModPositions works reverse-strand reads in stored-sequence space,
  * where the template runs backwards and complemented, so we read backwards from
@@ -45,9 +107,28 @@ COMPLEMENT_CODE[G] = C
  * the phase this runs in, which differs from the saving in isolation.
  *
  * `charCodeAt` past either end of the string is NaN and `NaN & ~0x20` is 0 — an
- * index no pattern base equals and the complement table holds -1 at — so the
- * walk runs off the read as a non-match with no separate bounds test.
+ * index no base test admits and the complement table holds -1 at — so the
+ * walk runs off the read as an unsettled context with no separate bounds test.
  * `features/modCoverage/readBaseCounts.ts` folds case the same way and notes it.
+ */
+export function matchesCytosineContextMask(
+  seq: string,
+  pos: number,
+  isReverse: boolean,
+  mask: number,
+) {
+  return (
+    templateCode(seq, pos, isReverse, 0) === C &&
+    (mask === EVERY_CYTOSINE ||
+      (contextBit(seq, pos, isReverse, mask) & mask) !== 0)
+  )
+}
+
+/**
+ * #api
+ * Whether the cytosine at read position `pos` sits in the given context; a
+ * caller asking per base builds the mask once and calls
+ * `matchesCytosineContextMask`.
  */
 export function matchesCytosineContext(
   seq: string,
@@ -55,23 +136,10 @@ export function matchesCytosineContext(
   isReverse: boolean,
   context: CytosineContext,
 ) {
-  const pattern = CONTEXT_PATTERN[context]
-  for (let i = 0, len = pattern.length; i < len; i++) {
-    const code = seq.charCodeAt(isReverse ? pos - i : pos + i) & ~0x20
-    // A non-ASCII sequence character folds to something past the complement
-    // table rather than into it, and matches no pattern base either way.
-    if (code > 127) {
-      return false
-    }
-    const actual = isReverse ? COMPLEMENT_CODE[code]! : code
-    const expected = pattern[i]!
-    if (
-      expected === H
-        ? actual !== A && actual !== C && actual !== T
-        : actual !== expected
-    ) {
-      return false
-    }
-  }
-  return true
+  return matchesCytosineContextMask(
+    seq,
+    pos,
+    isReverse,
+    cytosineContextMask(context),
+  )
 }

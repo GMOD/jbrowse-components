@@ -1,4 +1,18 @@
-import { matchesCytosineContext } from './cytosineContext.ts'
+import {
+  cytosineContextMask,
+  matchesCytosineContext,
+  matchesCytosineContextMask,
+} from './cytosineContext.ts'
+
+import type { CytosineContexts } from './cytosineContext.ts'
+
+const matches = (
+  seq: string,
+  pos: number,
+  isReverse: boolean,
+  contexts: CytosineContexts,
+) =>
+  matchesCytosineContextMask(seq, pos, isReverse, cytosineContextMask(contexts))
 
 describe('matchesCytosineContext forward strand', () => {
   // seq index:  0123456
@@ -92,5 +106,60 @@ describe('matchesCytosineContext ambiguous bases', () => {
     expect(matchesCytosineContext('nn', 0, false, 'all')).toBe(false)
     expect(matchesCytosineContext('CN', 1, true, 'CG')).toBe(false)
     expect(matchesCytosineContext('NG', 1, true, 'CG')).toBe(false)
+  })
+})
+
+describe('a set of contexts', () => {
+  test('CHG + CHH matches both and not CpG, on either strand', () => {
+    const nonCpg = ['CHG', 'CHH'] as const
+    expect(matches('CAG', 0, false, nonCpg)).toBe(true)
+    expect(matches('CAT', 0, false, nonCpg)).toBe(true)
+    expect(matches('CGT', 0, false, nonCpg)).toBe(false)
+    expect(matches('CAG', 2, true, nonCpg)).toBe(true)
+    expect(matches('AAG', 2, true, nonCpg)).toBe(true)
+    expect(matches('CG', 1, true, nonCpg)).toBe(false)
+  })
+
+  test('CHG + CHH drops a C,H the sequence ends or Ns before the third base', () => {
+    expect(matches('CA', 0, false, ['CHG', 'CHH'])).toBe(false)
+    expect(matches('CAN', 0, false, ['CHG', 'CHH'])).toBe(false)
+    expect(matches('AG', 1, true, ['CHG', 'CHH'])).toBe(false)
+  })
+
+  test('all three take every cytosine, as all does, the unsettled ones included', () => {
+    const every = ['CG', 'CHG', 'CHH'] as const
+    expect(matches('CA', 0, false, every)).toBe(true)
+    expect(matches('CN', 0, false, every)).toBe(true)
+    expect(matches('C', 0, false, every)).toBe(true)
+    expect(matches('G', 0, true, every)).toBe(true)
+    expect(matches('NA', 0, false, every)).toBe(false)
+    expect(cytosineContextMask(every)).toBe(cytosineContextMask('all'))
+  })
+
+  test('a subset matches the union of its levels at every position', () => {
+    const seq = 'CGCAGCATCAcgcagcatCNCANCGNcA'
+    const subsets = [
+      ['CG'],
+      ['CHG'],
+      ['CHH'],
+      ['CG', 'CHG'],
+      ['CG', 'CHH'],
+      ['CHG', 'CHH'],
+    ] as const
+    for (const subset of subsets) {
+      for (const isReverse of [false, true]) {
+        for (let pos = 0; pos < seq.length; pos++) {
+          expect(matches(seq, pos, isReverse, subset)).toBe(
+            subset.some(level =>
+              matchesCytosineContext(seq, pos, isReverse, level),
+            ),
+          )
+        }
+      }
+    }
+  })
+
+  test('an empty set matches nothing', () => {
+    expect(matches('CG', 0, false, [])).toBe(false)
   })
 })

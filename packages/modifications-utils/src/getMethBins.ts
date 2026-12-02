@@ -8,10 +8,13 @@ import {
   CIGAR_X,
 } from '@jbrowse/cigar-utils'
 
-import { matchesCytosineContext } from './cytosineContext.ts'
+import {
+  cytosineContextMask,
+  matchesCytosineContextMask,
+} from './cytosineContext.ts'
 import { forEachModRefPos } from './forEachModRefPos.ts'
 
-import type { CytosineContext } from './cytosineContext.ts'
+import type { CytosineContexts } from './cytosineContext.ts'
 import type { ModWithPositions } from './getModPositions.ts'
 import type { ReadWindow } from '@jbrowse/cigar-utils'
 
@@ -55,8 +58,9 @@ export interface MethBins {
  * #api
  * Bins per-read base modifications and their probabilities onto the reference
  * offsets of `window` (the whole read without one), indexed from `refStart`.
- * Only cytosines in `context` are considered (default CpG); plants also use
- * CHG/CHH. A cytosine in context that the MM tag left implicit bins as
+ * Only cytosines in `context` are considered (default CpG), one key or a set
+ * of levels such as `['CHG', 'CHH']`: plants methylate CHG and CHH, and
+ * neurons CpH. A cytosine in context that the MM tag left implicit bins as
  * unmethylated (probability 0) where the tag allows it: no `?` skip flag
  * on a 5mC or 5hmC group that `isVisible` keeps. A hidden group drops out of
  * that check, since the fill then claims nothing about its type.
@@ -73,10 +77,11 @@ export function getMethBins(
     flen,
     window,
   }: ParsedModData,
-  context: CytosineContext = 'CG',
+  context: CytosineContexts = 'CG',
   isVisible: (type: string) => boolean = () => true,
 ): MethBins {
   const isReverse = fstrand === -1
+  const mask = cytosineContextMask(context)
   const lo = Math.max(0, window?.refStart ?? 0)
   const hi = Math.max(lo, Math.min(flen, window?.refEnd ?? flen))
   const size = hi - lo
@@ -96,11 +101,11 @@ export function getMethBins(
         isMeth &&
         ref >= lo &&
         ref < hi &&
-        matchesCytosineContext(
+        matchesCytosineContextMask(
           seq,
           positions[idx]!,
           isReverse !== (strand === '-'),
-          context,
+          mask,
         )
       ) {
         const at = ref - lo
@@ -160,8 +165,9 @@ export function getMethBins(
             rf >= lo &&
             rf < hi &&
             !methBins[rf - lo] &&
-            ((fillForward && matchesCytosineContext(seq, rp, false, context)) ||
-              (fillReverse && matchesCytosineContext(seq, rp, true, context)))
+            ((fillForward &&
+              matchesCytosineContextMask(seq, rp, false, mask)) ||
+              (fillReverse && matchesCytosineContextMask(seq, rp, true, mask)))
           ) {
             methBins[rf - lo] = 1
           }

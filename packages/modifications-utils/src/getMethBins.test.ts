@@ -3,7 +3,7 @@ import { parseCigar2 } from '@jbrowse/cigar-utils'
 import { getMethBins } from './getMethBins.ts'
 import { getModPositions } from './getModPositions.ts'
 
-import type { CytosineContext } from './cytosineContext.ts'
+import type { CytosineContexts } from './cytosineContext.ts'
 import type { ParsedModData } from './getMethBins.ts'
 
 function makeModData(
@@ -33,7 +33,7 @@ function bins(
   ml: number[],
   strand: 1 | -1 = 1,
   cigar = `${seq.length}M`,
-  context: CytosineContext = 'CG',
+  context: CytosineContexts = 'CG',
   isVisible?: (type: string) => boolean,
 ) {
   return getMethBins(
@@ -191,6 +191,16 @@ describe('getMethBins CpG filtering', () => {
     // seq CATAA: C@0 in CHH context (C,A,T)
     expect(bins('CATAA', 'C+m,0;', [200], 1, '5M', 'CHH').methBins[0]).toBe(1)
     expect(bins('CATAA', 'C+m,0;', [200]).methBins[0]).toBe(0)
+  })
+
+  test('a CHG + CHH set fills both non-CpG contexts and leaves CpG out', () => {
+    const { methBins } = bins('CAGCATCGAA', 'C+m,0;', [200], 1, '10M', [
+      'CHG',
+      'CHH',
+    ])
+    expect(methBins[0]).toBe(1)
+    expect(methBins[3]).toBe(1)
+    expect(methBins[6]).toBe(0)
   })
 
   test('CHG context on reverse strand', () => {
