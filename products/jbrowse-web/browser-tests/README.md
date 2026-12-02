@@ -234,9 +234,9 @@ It was never the cause of the golden drift, and the doubt recorded at the time
 was right: nothing was ever shown to reorder reads between two runs (`@gmod/bam`
 walks chunks in a sequential loop, CRAM record order is likewise deterministic),
 so the arrival-order hypothesis only ever had the symptom behind it. The symptom
-belonged to the capture, not the layout. Note also that `waitForMorphIdle` is
-vacuous for these tests — it waits on `data-display-animating`, which
-`LinearAlignmentsDisplay` never publishes.
+belonged to the capture, not the layout. Note also that the capture settle's
+`data-display-animating` term is vacuous for these tests, since
+`LinearAlignmentsDisplay` never publishes it.
 
 ## Reviewing Snapshots
 
@@ -337,9 +337,11 @@ interface Display extends Pick<LinearAlignmentsDisplayModel, 'setSort'> {
 - `zoomOut(page, times?)` - click the zoom-out button N times, then wait for the
   re-fetch to settle
 - `findByTestId(page, testId, timeout)` / `findByText(page, text, timeout)`
-- `waitForDataLoaded(page)` / `waitForLoadingToComplete(page)` - wait on the
-  `loading-overlay` test-id (data fetched). For canvas _paint_, wait on the
-  per-display `data-display-drawn` attribute (`canvasDrawn`).
+- `waitForDataLoaded(page, timeout?)` - capture's `waitForAppSettled`, throwing
+  on timeout: `[data-app-phase="ready"]` held for 1 s with nothing loading.
+  `waitForLoadingToComplete(page)` waits only for the `loading-overlay` test-id
+  to go. For canvas _paint_, wait on the per-display `data-display-drawn`
+  attribute (`canvasDrawn`).
 - `assertCanvasHasContent(page, selector, opts?)` - fail if a canvas is blank
 - `delay(ms)`
 

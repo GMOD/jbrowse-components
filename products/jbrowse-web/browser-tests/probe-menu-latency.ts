@@ -443,7 +443,7 @@ try {
   await page.waitForSelector('[data-testid="track_menu_icon"]', {
     timeout: 60000,
   })
-  await waitForDataLoaded(page, 60000).catch(() => {})
+  await waitForDataLoaded(page, 60000)
   await delay(1500)
   await installObservers(page)
   if (process.env.THROTTLE) {

@@ -142,7 +142,8 @@ reports on.
 DOM at `opacity:0`, so a `textContent` check is always true.
 
 - `data-testid="loading-overlay"` **absent** → data finished **fetching**
-  (`waitForLoadingToComplete` / `waitForDataLoaded`).
+  (`waitForLoadingToComplete`). `waitForDataLoaded` waits instead for
+  capture's `waitForAppSettled`, and throws when it times out.
 - `data-display-drawn="true"` → canvas finished **painting**. Don't hand-write the
   conjunction: `displayPainted(base)` / `displaySettled(base)` from
   `@jbrowse/capture`, `findDisplayPainted` / `findAnyDisplayPainted` in jest, which

@@ -3,9 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import {
-  describeDisplays,
-  displayCensusInPage,
-  waitForDisplayPhases,
+  waitForFrame,
   waitForSelectorAttributed,
 } from '@jbrowse/browser-test-utils'
 
@@ -206,87 +204,16 @@ export async function capturePageSnapshot(
   }
 }
 
-// LoadingOverlay always keeps the literal text "Loading" in the DOM (hidden via
-// opacity:0), so textContent can never distinguish visible from hidden — a
-// textContent.includes('Loading') wait always burns the full timeout. The
-// data-testid="loading-overlay" attribute is only present while visible, so
-// counting those elements is the reliable "still loading" signal. Mirrors
-// waitForLoadingToComplete in helpers.ts (inlined here to avoid a circular
-// import, since helpers.ts imports snapshotConfig from this file).
-async function waitForLoadingOverlayGone(page: Page, timeout: number) {
-  try {
-    await page.waitForFunction(
-      () =>
-        document.querySelectorAll('[data-testid="loading-overlay"]').length ===
-        0,
-      { timeout },
-    )
-  } catch {
-    // proceed with snapshot even if still loading after timeout — the image
-    // comparison is the real assertion
-  }
-}
-
-// Everything a capture has to wait on, in the order the signals actually settle:
-//
-//   1. the loading overlay is down          — the view has data to draw
-//   2. no display is in its `loading` phase — every fetch is finished and painted
-//   3. no display is animating              — every morph has landed
-//
-// (2) reads `data-display-phase`, which stays `loading` through the fetch and
-// until first paint. A wait on first paint instead ends on a partially-filled
-// canvas while later blocks are still fetching, which is how a cross-backend
-// pair ends up with one backend at full width and the other painted only
-// part-way across — the 2026-08-04 targeted_alignments-bam gate failure.
-//
-// All three are best-effort: a timeout proceeds to the capture, because the
-// pixel comparison (and `assertNonBlank`) is the real assertion and a loud
-// wrong image beats an opaque wait error.
-//
-// Which is exactly why each one is re-checked afterwards. Swallowing the timeout
-// makes "settled" and "gave up" indistinguishable, so a blank capture cannot be
-// attributed: a display that never painted and a display that painted nothing
-// look identical at this call site. The returned list names the signals still
-// unsettled at capture time, and the caller puts it in the failure message —
-// turning "looks blank" into either "blank after the waits genuinely settled"
-// (a display reporting done with nothing drawn — a real bug) or "blank because
-// we stopped waiting" (slowness). Those are different defects and were being
-// reported as one.
+// The settle a capture waits on, and what was still unsettled when it gave up.
+// It proceeds on a timeout because the pixel comparison is the real assertion,
+// and the list lets a blank capture say whether the waits settled — a display
+// that reported ready with nothing drawn — or the capture stopped waiting.
 async function waitForCaptureSettled(page: Page) {
-  await waitForLoadingOverlayGone(page, 30000)
-  await waitForDisplayPhases(page, { timeout: 30000 })
-  await waitForMorphIdle(page)
-
-  // Report-only, and re-read from the DOM here rather than off handles the waits
-  // held. Holding one across a re-render is what turned the previous attempt at
-  // timeout attribution into nine `Node is detached from document` errors and got
-  // it reverted (28c6ee6d90).
-  const pending = await page
-    .evaluate(displayCensusInPage)
-    .then(census => census.pending)
-    .catch(() => [])
-  return page
-    .evaluate(() => {
-      const unsettled: string[] = []
-      if (document.querySelectorAll('[data-testid="loading-overlay"]').length) {
-        unsettled.push('loading-overlay')
-      }
-      if (document.querySelector('[data-display-phase="loading"]')) {
-        unsettled.push('display-phase=loading')
-      }
-      return unsettled
-    })
-    .then(unsettled =>
-      pending.length
-        ? [
-            ...unsettled,
-            // the phase is what separates a slow fetch from a display that says
-            // it finished without painting, which no longer timeout will fix
-            `${pending.length} display(s) never reported done: ${describeDisplays(pending)}`,
-          ]
-        : unsettled,
-    )
-    .catch(() => [] as string[])
+  const { unsettled } = await waitForFrame(page, {
+    timeout: 30000,
+    allowUnsettled: true,
+  })
+  return unsettled
 }
 
 // What the canvas itself holds, read in-page, for a capture that came back
@@ -417,31 +344,6 @@ export async function pageSnapshot(page: Page, name: string, threshold = 0.1) {
   if (!result.passed) {
     throw new Error(result.message)
   }
-}
-
-// A morph — the feature display's rows, a multi-way lane re-aligning — draws frames
-// the settled layout never shows, and the `*-done`/canvasDrawn testid fires per
-// paint, so a capture can land mid-flight. Two independent browser runs catch
-// different frames, producing a false cross-backend diff. Wait until no display
-// publishes `data-display-animating="true"` (DisplayChromeBase, off the
-// display's own `animating` getter) before capturing. Best-effort: a display
-// type with no motion publishes nothing and reads as idle, and a timeout
-// proceeds anyway (the pixel comparison is still the real assertion).
-//
-// **This does nothing for an alignments display, so it is not the explanation
-// for the pileup gate flakiness** — a claim this comment used to make.
-// LinearAlignmentsDisplay has no `animating` getter, so the wait returns on the
-// first poll for exactly the displays that flake. The same overclaim was
-// corrected in browser-tests/README.md and crossBackendGate.ts by 8d8239d3ad
-// and had grown back here; whatever settles an alignments capture, it is not
-// this function.
-async function waitForMorphIdle(page: Page, timeout = 10000) {
-  await page
-    .waitForFunction(
-      () => document.querySelector('[data-display-animating="true"]') === null,
-      { timeout, polling: 100 },
-    )
-    .catch(() => {})
 }
 
 // Every element capture in this suite goes through here, because
