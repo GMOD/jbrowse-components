@@ -18,6 +18,10 @@ whose floor now also applies to these joins.
 Revised the same day after an independent review
 (`~/jb-sv-panel-2026-11-28/fable-review/`), with Colin's two calls: a join
 draws in one lane under a facet, and only once loaded regions hold both feet.
+Amended the same day after the round-15 triage
+(`~/jb-sv-panel-2026-11-28/round15-calls/`): a mark for a join whose partner
+is off screen was measured and declined, and a junction within one reference
+counted in two facet lanes is recorded under Consequences.
 
 ## Context
 
@@ -46,7 +50,7 @@ draws in one lane under a facet, and only once loaded regions hold both feet.
   every lane, hidden ones included: counted from the copies at the start, and
   a copy at the end only stands in where no lane holds the start. A join
   within one reference is filed in the lane of one piece, its earlier in read
-  order; between references neither region sees the other's pieces, and the
+  order, when one region fetched both (Consequences); between references neither region sees the other's pieces, and the
   merge keeps the larger of two copies, so one end has to count every
   read, and the start is the end every lane agrees on. A
   read whose pieces a strand facet puts in two lanes then draws once, and the
@@ -83,6 +87,44 @@ draws in one lane under a facet, and only once loaded regions hold both feet.
   reads' pieces at the end in whichever lane holds them. The `junctions` table
   gains `endRefName`, and a join's `arcHeight` is 0, since it has no span.
 
+## Measurements
+
+How often a counted mark for a join whose partner no displayed region holds
+would draw in an ordinary window
+(`~/jb-sv-panel-2026-11-28/round15-calls/measure/`, `README.md`,
+`results.txt` and the scripts):
+
+- `samtools view -F 0x604`, the display's default flag filter, over each
+  window. Joins to another reference are counted as `splitJunctions.ts`
+  counts them: each primary or supplementary record's SA neighbours just
+  before and after it in read order, both pieces above MAPQ 0, merged on
+  exact breakend, feet and partner position, a candidate when its own
+  breakend is in the window. The floor reads the depth at the one foot the
+  window holds, all a single-locus view can read.
+- Ordinary windows are the 25 60 kb windows of the discordant-pair
+  measurement; RNA, 60 kb around 15 expressed genes. HG008-N stands in for
+  the COLO829 normal, which the ONT open-data bucket does not hold.
+
+Joins per ordinary 60 kb window, mean (windows with one or more):
+
+| Data | Band default (1 read, 1%) | 2 reads, 1% | 3 reads, 10% |
+| --- | --- | --- | --- |
+| HG008-N ONT R10 41x | 12.1 (25 of 25) | 1.00 (12 of 25) | 0.04 (1 of 25) |
+| HG008-N HiFi 35x | 1.3 (14 of 25) | 0.20 (1 of 25) | 0.08 (1 of 25) |
+| HG02768 Illumina 30x | 16.9 (25 of 25) | 0.68 (11 of 25) | 0.20 (5 of 25) |
+| HG008-N Illumina 118x | 9.8 (25 of 25) | 2.96 (21 of 25) | 0.12 (3 of 25) |
+| K562 Iso-Seq, 15 genes | 16.9 (15 of 15) | 0.80 (7 of 15) | 0.13 (2 of 15) |
+
+- The bar set before measuring was a mean well under 0.1 per window; the
+  discordant-pair arc was declined at 2.8.
+- Known events pass every column: the six der(3) breakends in COLO829 tumor
+  ONT (26 to 30 reads, 15 to 54% of depth), BCR-ABL1 in K562 (147 reads) and
+  NUP214-XKR3 (252 reads).
+- What survives 3 reads and 10% is recurrent, not random: chr4:10,038,224 to
+  chr19, chr7:70,003,261 to chr3 and chr11:70,026,160 to chr8 pass in both
+  unrelated Illumina samples. MAPQ 20 on both pieces removes 9 of the 11
+  survivors, the floor Rejected below for hiding real short supplementaries.
+
 ## Consequences
 
 - At the der(3) chain the band draws the joins between chr3, chr10 and chr12
@@ -96,8 +138,10 @@ draws in one lane under a facet, and only once loaded regions hold both feet.
   breakpoint, and a view of whole chromosomes zoomed to one breakend, draw and
   key nothing new. This gives up the join to a displayed partner until the
   view has fetched the partner's window, and after that window is evicted.
-  A counted tick for an unfetched partner is a separate decision, waiting on
-  a false-tick rate.
+  A counted stem or tick for an unfetched partner was measured and declined
+  (Measurements, Rejected): the default track marks such a breakend by its
+  coverage step and clipped reads, and the Per-read arcs switch adds a stem
+  with a foot.
 - Between chromosomes in RNA, trans-splicing and cDNA chimeras rest on the 1%
   floor, as ADR-296's chimeras within one reference do.
 - Figures with the band on over two references move: the cancer_sv chain and
@@ -139,6 +183,16 @@ draws in one lane under a facet, and only once loaded regions hold both feet.
   join is per loaded region, not per pixel: in a region loaded whole, a join
   with both feet outside the viewport stays drawn and keeps the strip, as a
   junction within one reference does.
+- **A split junction within one reference counts in both lanes of a facet
+  that puts its read's pieces in two, when different regions fetched the
+  pieces.** Each region's `computeSplitJunctions` counts its piece's join as a
+  stand-in copy (`countsHere`), unable to see that the earlier piece is
+  counted in another lane, so each lane draws the full count: over two
+  regions an inversion drew `splitInvLL` 6 in the forward lane and 6 in the
+  reverse, over one region 6 and none. `joinEnds` settles this between
+  references; within one, the per-lane larger-copy merge cannot tell a
+  duplicate from a real count without read identity. It takes a facet,
+  several regions and a junction whose pieces different regions fetch.
 - A displayed region spelled by an alias is named as the assembly names it
   (`canonicalViewRefName`) wherever the band compares it with a junction's
   ends; before, its joins keyed apart from their partner copies and a split
@@ -155,4 +209,5 @@ draws in one lane under a facet, and only once loaded regions hold both feet.
 | MAPQ 20 for both pieces | It hides real short supplementaries, as the read arcs found at the der(3) chain |
 | Filing a join by its earlier piece in read order, as within one reference | Each end's region would count only the reads leaving it, so the copies would have to be added, and a refName displayed twice would count its reads twice |
 | Drawing a join in each lane holding a piece, the hover and floor pooled | A `+-` or `-+` join draws twice under a strand facet, and so looks twice as supported as a `++` one |
+| A counted stem or tick at a breakend whose partner is off screen, in the band | At the band's floor it draws in every ordinary 60 kb window on ONT and Illumina (10 to 17 per window); even a stem-only floor of 3 reads and 10% draws 0.04 to 0.20 per window, missing a bar of well under 0.1 (Measurements). It needs a second floor rule beside the band's, and IGV draws no such mark |
 | Drawing a join to a displayed partner before its window loads | Its floor reads one foot's depth, so a join the floor drops with both windows loaded draws again once the partner's is evicted |

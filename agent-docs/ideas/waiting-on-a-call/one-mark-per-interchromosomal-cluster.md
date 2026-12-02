@@ -1,6 +1,6 @@
 ---
 name: one-mark-per-interchromosomal-cluster
-description: An N-pair mate-pair translocation draws N arcs or ticks per side, each stroked as though it alone carried all N reads; one mark per cluster needs a position rule and changes every published translocation figure. Split reads between displayed regions are ADR-297's.
+description: An N-pair mate-pair translocation draws N arcs or ticks per side, each stroked as though it alone carried all N reads; one mark per cluster needs a position rule and changes every published translocation figure. Mate pairs only; split reads are ADR-297's.
 ---
 
 # One mark per interchromosomal cluster
@@ -26,9 +26,13 @@ Either way the hover says `±window` and the arc arm matches the tick arm.
   `formatArcTooltip`'s two exact bp, and members disagreeing on arm direction.
 
 Take it with `cancer_sv/k562_bcr_abl_split` and HG002 300x at 1:2,000,000 open; it changes every published
-translocation figure. Split reads between two displayed regions are covered:
-the junctions band draws each such join once, counted, with the feet its
-pieces keep ([ADR-297](../../architecture-decision-records/adr-297-the-junctions-band-joins-split-reads-between-chromosomes.md)).
-What waits here is the mate pairs, and a split read whose partner is on no
-displayed region: the default track draws no interchromosomal mark for either,
-and the per-read arcs give a mate link no orientation since ADR-286.
+translocation figure. What waits here is the mate pairs: the default track
+draws no interchromosomal mark for them, and the per-read arcs give a mate
+link no orientation since ADR-286.
+
+Split reads are decided in
+[ADR-297](../../architecture-decision-records/adr-297-the-junctions-band-joins-split-reads-between-chromosomes.md).
+The junctions band draws a join between two loaded regions once, counted,
+with the feet its pieces keep; a counted mark for one whose partner is off
+screen was measured and declined there (a Rejected row): it would draw in
+ordinary windows far more often than the bar allowed.
