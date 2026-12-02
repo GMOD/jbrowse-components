@@ -53,19 +53,16 @@ const pickContext = (label: string): VideoStep[] => [
   ...leaveMenu(COLOR_BY),
   // The recolor itself, on camera. Nothing is refetched — the reads are
   // loaded and the context is a render prop — so what plays here is the same
-  // pileup repainting, which is the whole claim three stacked panels cannot
-  // make.
+  // pileup repainting, which no still figure shows.
   { type: 'waitForAppSettled', timeout: 120000 },
   { type: 'delay', ms: 2000 },
 ]
 
 export const epigenomicsVideos: VideoSpec[] = [
-  // A RE-LAYOUT of the coloring rather than of the rows, and the one claim
-  // arabidopsis_wgbs_contexts cannot make. That figure stacks three copies of
-  // one CRAM, each pinned to a context, and its caption has to assert that they
-  // are the same pileup; a reader looking at three bands of 150bp reads has no
-  // way to check it, exactly as methylation/group_by_hp has none across its two
-  // halves. One track recoloring under one menu is the check.
+  // A RE-LAYOUT of the coloring rather than of the rows. The
+  // arabidopsis_wgbs_contexts figure draws its pileup at All cytosines, so its
+  // red carries no context; this tour pins each context in turn on that same
+  // pileup.
   //
   // The tri-context comparison is what the page is FOR — gene-body methylation
   // is CpG alone and RdDM silencing is all three — so the window carries one of

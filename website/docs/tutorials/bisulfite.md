@@ -22,7 +22,7 @@ _Arabidopsis thaliana_ WGBS run we:
 - load MethylDackel's per-context fractions as a multi-quantitative track
 - color each read's cytosines with **Color by → Bisulfite / EM-seq**, one
   context at a time
-- pin the CpG, CHG and CHH contexts in three copies of the reads track, beside
+- draw every context in one pileup under MethylDackel's per-context rows, beside
   gene and RepeatMasker tracks, to compare a gene with a transposon
 
 ## Prerequisites
@@ -322,31 +322,10 @@ retrotransposon:
 `jexl:feature.end-feature.start>1000` to keep repeats longer than 1 kb. The
 short simple repeats in the window drop out and the LTR element stays.
 
-The figure below shows the three contexts side by side as three tracks that
-share one file and differ in `trackId` and in the context their
-`displayDefaults` pin. The CHG copy looks like this; the CpG and CHH copies
-change the `trackId`, the name and the `context` entry:
+With **All cytosines** picked as the cytosine context, one pileup draws every
+context, and the aggregate track's rows say which:
 
-```json addtrack
-{
-  "trackId": "arabidopsis_wgbs_chg",
-  "name": "Per-read WGBS, CHG context",
-  "uri": "https://jbrowse.org/demos/bisulfite/arabidopsis_wgbs_bisulfite.cram",
-  "assemblyNames": ["GCF_000001735.4"],
-  "displayDefaults": {
-    "pileup": {
-      "bases": {
-        "show": true,
-        "encoding": { "color": "bisulfite" },
-        "filter": [{ "field": "context", "oneOf": ["CHG"] }]
-      }
-    },
-    "coverage": { "show": false }
-  }
-}
-```
-
-<Figure caption="RefSeq genes, RepeatMasker, the aggregate MethylDackel track and three copies of one WGBS pileup colored by CpG, CHG and CHH." src="/img/methylation/arabidopsis_wgbs_contexts.png" />
+<Figure caption="RefSeq genes, RepeatMasker, the aggregate MethylDackel track and the WGBS pileup at All cytosines. The red columns over AT1G12930 line up with the CpG row; over the transposon, every row is high." src="/img/methylation/arabidopsis_wgbs_contexts.png" />
 
 <Video src="/media/epigenomics/bisulfite_contexts.mp4" caption="One WGBS pileup recolored CpG, then CHG, then CHH from the track menu." />
 

@@ -40,7 +40,7 @@ export const demoCaptions: Record<string, string> = {
   methylation:
     'HG002 nanopore 5mC methylation at the SNRPN CpG island, grouped by haplotype.',
   bisulfite:
-    'Arabidopsis bisulfite reads over AT1G12930 and a Copia transposon, in CpG, CHG and CHH contexts.',
+    'Arabidopsis bisulfite reads over AT1G12930 and a Copia transposon, under CpG, CHG and CHH methylation rows.',
   chromhmm: 'ChromHMM chromatin states for the Roadmap epigenomes around PAX5.',
   scrna_pseudobulk:
     '10x PBMC single-cell RNA-seq at LYZ, grouped by cell type.',

@@ -122,10 +122,10 @@ export const TUTORIAL_THUMB_SPECS: Record<string, ThumbSpec> = {
     band: [0.25, 1],
   },
   bisulfite: {
-    // per-context Arabidopsis WGBS: CG/CHG/CHH stacked, below the two
-    // sentence callouts over the gene and the transposon
+    // Arabidopsis WGBS: the per-context aggregate rows over the all-context
+    // pileup, below the two sentence callouts and the RepeatMasker bar
     src: 'methylation/arabidopsis_wgbs_contexts.png',
-    band: [0.37, 0.98],
+    band: [0.43, 0.96],
     position: 'left',
   },
   chromhmm: {
