@@ -28,13 +28,16 @@ import { closure } from './moduleClosure.ts'
 // own header promises this check: it exists so `RpcRegistry.ts` can name
 // CoreGetEncodedLayers' wire shape without pulling render-core's graph through
 // it, and every leaf that reaches the registry pays for an edge added here.
-// Its six are itself, `BaseAdapter/zoomRange.ts`, which is a module for one
+// Its seven are itself, `BaseAdapter/zoomRange.ts`, which is a module for one
 // interface for this reason — `types.ts` beside it carries the status and
 // abort graph through `BaseOptions` — `colorSchemes.ts` and `shapeNameList.ts`,
 // modules for one list each for the same reason, the import-free
-// `stepOutputs.ts`, which holds the aggregate op list, and the import-free
+// `stepOutputs.ts`, which holds the aggregate op list, the import-free
 // `fieldPredicateType.ts`, whose `FieldPredicate` a filter step's `predicates`
-// takes.
+// takes, and the import-free `colorScale.ts`, whose `CategoricalSchemeName` an
+// ordinal color's `scheme` takes. That list cannot move to `colorSchemes.ts`:
+// `colorScale.ts` reads it, and `jbrowse validate` carries its copy only
+// while it imports nothing.
 
 const root = join(__dirname, '..')
 
@@ -82,23 +85,25 @@ const CEILINGS = [
   { entry: 'packages/core/src/ui/MenuTypes.ts', runtime: 5, types: 10 },
   // 7 runtime / 8 type
   { entry: 'packages/core/src/ui/menuItems.ts', runtime: 12, types: 15 },
-  // 1 runtime / 10 type
-  { entry: 'packages/core/src/ui/legendSpec.ts', runtime: 5, types: 11 },
-  // 1 runtime / 6 type
+  // 1 runtime / 12 type
+  { entry: 'packages/core/src/ui/legendSpec.ts', runtime: 5, types: 12 },
+  // 1 runtime / 7 type
   {
     entry: 'packages/core/src/util/markEncodingTypes.ts',
     runtime: 5,
-    types: 6,
+    types: 7,
   },
   // No headroom: `jbrowse validate` carries a copy of every file here
   // (scripts/generateMarkRules.ts), so an edge added to the rule list is a
   // file the CLI publishes. markSpecs.ts holds which channels a mark type
   // takes, the encoder's table, and stepChannels.ts which channels a step
-  // fills, the model's reading (ADR-173).
+  // fills, the model's reading (ADR-173). The import-free
+  // fieldPredicateType.ts holds the equal-and-oneof rule, which the alignments
+  // filter's field rules read too.
   {
     entry: 'plugins/marks/src/LinearMarkDisplay/markProblems.ts',
-    runtime: 11,
-    types: 11,
+    runtime: 12,
+    types: 12,
   },
   // No headroom, for the same reason: the alignments filter's field rules.
   {
