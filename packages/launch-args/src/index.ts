@@ -25,6 +25,7 @@ export { HOSTED_HINT, fetchJson } from './fetchJson.ts'
 export {
   STDIN_ARG,
   checkOneStdinReader,
+  jsonFile,
   jsonInput,
   readStdin,
 } from './jsonInput.ts'

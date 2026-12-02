@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-import { checkOneStdinReader, jsonInput } from './jsonInput.ts'
+import { checkOneStdinReader, jsonFile, jsonInput } from './jsonInput.ts'
 
 test('a file is read, and its path is where its own paths resolve', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'json-input-'))
@@ -39,6 +39,12 @@ test('anything else is a path that is not there, and a directory says so', () =>
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test('jsonFile reads a path or stdin and never takes the value as JSON', () => {
+  expect(() => jsonFile('--multiwig', '[1]')).toThrow(
+    '--multiwig "[1]": no such file. Pass a path to a .json, or "-" to read it from stdin',
+  )
 })
 
 // the module remembers that stdin was read, so these run in one test rather

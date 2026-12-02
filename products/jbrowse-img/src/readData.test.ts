@@ -169,6 +169,19 @@ describe('readData with a config', () => {
     )
   })
 
+  // a --multiwig value is a URL list unless it names a .json or stdin
+  test('a --multiwig .json that is not there offers a path or stdin, not inline JSON', () => {
+    const missing = path.join(tmpDir, 'bigwigs.json')
+    expect(() =>
+      readData({
+        config: configFile,
+        trackList: [['multiwig', [missing]]],
+      }),
+    ).toThrow(
+      `--multiwig "${missing}": no such file. Pass a path to a .json, or "-" to read it from stdin`,
+    )
+  })
+
   test('--assembly finds an assembly by one of its aliases', () => {
     const aliased = path.join(tmpDir, 'aliased.json')
     fs.writeFileSync(

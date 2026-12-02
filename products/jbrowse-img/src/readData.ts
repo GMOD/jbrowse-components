@@ -12,6 +12,7 @@ import {
   genomeAssembly,
   hasComparativeArgs,
   hostedComparative,
+  jsonFile,
   jsonInput,
   modifierValue,
   uniqueId,
@@ -34,8 +35,8 @@ const FASTA_HINT = ', use --fasta if you mean to pass a FASTA file'
 
 // a flag's JSON, from stdin, a file or the value itself, with the directory
 // the paths inside it resolve against
-function read(flag: string, value: string, hint = '') {
-  const { text, file } = jsonInput(`--${flag}`, value)
+function read(flag: string, value: string, hint = '', source = jsonInput) {
+  const { text, file } = source(`--${flag}`, value)
   const name = file ?? (value === STDIN_ARG ? 'stdin' : `--${flag}`)
   return {
     data: parseJson(text, name, hint),
@@ -60,7 +61,7 @@ function readMultiWiggleSources(file: string): unknown[] {
       .map(s => s.trim())
       .filter(Boolean)
   }
-  const { data, name, baseDir } = read('multiwig', file)
+  const { data, name, baseDir } = read('multiwig', file, '', jsonFile)
   if (!Array.isArray(data)) {
     throw new Error(
       `${name}: expected a JSON array of BigWig URLs or subadapter objects`,

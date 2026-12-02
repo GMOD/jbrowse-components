@@ -32,25 +32,34 @@ const looksLikeJson = (value: string) => /^\s*[[{]/.test(value)
 /**
  * The JSON text a flag's value names: stdin for `-`, a file's contents, or
  * the value itself when it opens with a brace or a bracket. Anything else is a
- * path that is not there, or a directory. `file` is the path the text came from, against
- * which the paths inside it resolve.
+ * path that is not there, or a directory. `file` is the path the text came
+ * from, against which the paths inside it resolve.
  */
 export function jsonInput(flag: string, value: string) {
+  return looksLikeJson(value) && !isFile(value)
+    ? { text: value, file: undefined }
+    : readable(flag, value, 'a path to a .json, the JSON itself, or "-"')
+}
+
+/** {@link jsonInput} for a flag whose value names a file or stdin, never JSON. */
+export function jsonFile(flag: string, value: string) {
+  return readable(flag, value, 'a path to a .json, or "-"')
+}
+
+function readable(flag: string, value: string, accepted: string) {
   return value === STDIN_ARG
     ? { text: readStdin(), file: undefined }
     : isFile(value)
       ? { text: fs.readFileSync(value, 'utf8'), file: value }
-      : looksLikeJson(value)
-        ? { text: value, file: undefined }
-        : missingFile(flag, value)
+      : unreadable(flag, value, accepted)
 }
 
-function missingFile(flag: string, value: string): never {
+function unreadable(flag: string, value: string, accepted: string): never {
   const problem = statOf(value)?.isDirectory()
     ? ' is a directory'
     : ': no such file'
   throw new Error(
-    `${flag} "${value}"${problem}. Pass a path to a .json, the JSON itself, or "-" to read it from stdin`,
+    `${flag} "${value}"${problem}. Pass ${accepted} to read it from stdin`,
   )
 }
 
