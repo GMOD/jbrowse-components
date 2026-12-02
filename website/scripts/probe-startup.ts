@@ -6,8 +6,8 @@
 import {
   delay,
   waitForDisplayPhases,
+  waitForAppSettled,
   waitForLoadingComplete,
-  waitForQuiescent,
 } from '@jbrowse/browser-test-utils'
 
 import { flagArg as arg, withHarness } from './dev-harness.ts'
@@ -23,6 +23,7 @@ const tracks = arg(
   'volvox_alignments,gff3tabix_genes,volvox_microarray',
 ).split(',')
 const PORT = 3343
+const FIRST_READY = { holdMs: 0, pollMs: 50 }
 const VIEWPORT = { width: 1280, height: 800, deviceScaleFactor: 1 }
 
 interface Probe {
@@ -241,7 +242,9 @@ await withHarness(
     const toView = Date.now() - t0
     await waitForLoadingComplete(page, { timeout: 60000 })
     await waitForDisplayPhases(page, { timeout: 60000 })
-    await waitForQuiescent(page, { timeout: 60000 })
+    if (!(await waitForAppSettled(page, { timeout: 60000, ...FIRST_READY }))) {
+      throw new Error('the app did not read ready within 60000ms')
+    }
     await delay(500)
     const probe = await page.evaluate(
       () => (window as unknown as { __probe: Probe }).__probe,

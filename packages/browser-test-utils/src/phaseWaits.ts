@@ -5,11 +5,6 @@ import type { Page } from 'puppeteer'
 // positive has passed, and none is a readiness gate on its own:
 // `waitForJBrowseReady` / `waitForAppSettled` in @jbrowse/capture are.
 
-export const delay = (ms: number) =>
-  new Promise<void>(resolve => {
-    setTimeout(resolve, ms)
-  })
-
 interface WaitOptions {
   timeout?: number
 }
@@ -17,19 +12,6 @@ interface WaitOptions {
 export const LOADING_OVERLAY = '[data-testid="loading-overlay"]'
 
 const LOADING_DISPLAYS = '[data-display-phase="loading"]'
-
-/** Everything the app publishes to say it is working, as one selector. */
-export const BUSY_SELECTOR = [
-  LOADING_OVERLAY,
-  '[data-busy="true"]',
-  LOADING_DISPLAYS,
-  '[data-view-phase="loading"]',
-  '[data-display-animating="true"]',
-].join(', ')
-
-export function isPageBusyInPage(busySelector: string) {
-  return document.querySelector(busySelector) !== null
-}
 
 function absent(page: Page, selector: string, timeout: number) {
   return page.waitForFunction(
@@ -54,14 +36,6 @@ export async function waitForLoadingComplete(
   { timeout = 30000 }: WaitOptions = {},
 ) {
   await absent(page, LOADING_OVERLAY, timeout)
-}
-
-/** Wait until nothing on the page reports itself busy. False on timeout. */
-export function waitForQuiescent(
-  page: Page,
-  { timeout = 30000 }: WaitOptions = {},
-) {
-  return settled(absent(page, BUSY_SELECTOR, timeout))
 }
 
 /** Wait until no display is fetching. False on timeout. */

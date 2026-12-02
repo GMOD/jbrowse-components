@@ -27,7 +27,7 @@ interface Props extends TypographyProps {
  * published by the component that knows, so a wait is one selector.
  *
  * Anything that renders its own in-flight banner instead of this component
- * should carry the attribute too — see `isPageBusyInPage` in
+ * should carry the attribute too — see `SETTLE_BLOCKERS` in
  * `@jbrowse/capture`, which is what reads it.
  */
 const LoadingEllipses = observer(function LoadingEllipses({

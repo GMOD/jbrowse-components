@@ -12,8 +12,8 @@ import path from 'node:path'
 import {
   delay,
   waitForDisplayPhases,
+  waitForAppSettled,
   waitForLoadingComplete,
-  waitForQuiescent,
 } from '@jbrowse/browser-test-utils'
 
 import { flagArg as arg, jbrowseWebRoot, withHarness } from './dev-harness.ts'
@@ -28,6 +28,7 @@ const buildJsDir = path.join(jbrowseWebRoot, 'build', 'static', 'js')
 
 const headed = process.argv.includes('--headed')
 const throttle = Number(arg('throttle', '1'))
+const FIRST_READY = { holdMs: 0, pollMs: 50 }
 const loc = arg('loc', 'ctgA:1-20,000')
 const tracks = arg(
   'tracks',
@@ -225,7 +226,9 @@ async function loadApp(page: Page, url: string) {
   const tView = Date.now() - t0
   await waitForLoadingComplete(page, { timeout: 45000 })
   await waitForDisplayPhases(page, { timeout: 120000 })
-  await waitForQuiescent(page, { timeout: 45000 })
+  if (!(await waitForAppSettled(page, { timeout: 45000, ...FIRST_READY }))) {
+    throw new Error('the app did not read ready within 45000ms')
+  }
   return { toViewMs: tView, toSettledMs: Date.now() - t0 }
 }
 

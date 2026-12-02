@@ -16,8 +16,8 @@ import {
   findChromeExecutable,
   delay,
   waitForDisplayPhases,
+  waitForAppSettled,
   waitForLoadingComplete,
-  waitForQuiescent,
 } from '@jbrowse/browser-test-utils'
 import { launch } from 'puppeteer'
 
@@ -26,6 +26,8 @@ import { VOLVOX, lgvSession } from './screenshot-spec-helpers.ts'
 const VOLVOX_DEFAULT = VOLVOX
 
 import type { Browser } from 'puppeteer'
+
+const FIRST_READY = { holdMs: 0, pollMs: 50 }
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const repoRoot = path.resolve(__dirname, '..', '..')
@@ -90,7 +92,9 @@ async function once(
   const toViewMs = Date.now() - t0
   await waitForLoadingComplete(page, { timeout: 60000 })
   await waitForDisplayPhases(page, { timeout: 60000 })
-  await waitForQuiescent(page, { timeout: 60000 })
+  if (!(await waitForAppSettled(page, { timeout: 60000, ...FIRST_READY }))) {
+    throw new Error('the app did not read ready within 60000ms')
+  }
   const toSettledMs = Date.now() - t0
   const probe = await page.evaluate(
     () =>

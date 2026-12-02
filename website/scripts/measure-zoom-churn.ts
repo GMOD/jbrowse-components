@@ -3,8 +3,8 @@
 // changes, runs the built bundle. Headed = real GPU (no swiftshader stall).
 //   node scripts/measure-zoom-churn.ts [--headed]
 import {
+  waitForAppSettled,
   waitForLoadingComplete,
-  waitForQuiescent,
 } from '@jbrowse/browser-test-utils'
 
 import { delay, textSelector, waitForVisible } from './actions.ts'
@@ -90,7 +90,11 @@ await withHarness(
     })
     await waitForVisible(page, textSelector('ctgA'))
     await waitForLoadingComplete(page)
-    await waitForQuiescent(page)
+    if (!(await waitForAppSettled(page))) {
+      throw new Error(
+        'the app did not hold itself ready within the default timeout',
+      )
+    }
     await delay(1500)
 
     await startObserver(page)

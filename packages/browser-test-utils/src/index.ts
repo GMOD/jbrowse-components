@@ -6,6 +6,7 @@ export {
   assemblyFromSession,
   assertValidAnnotations,
   clearAnnotations,
+  delay,
   describeDisplays,
   displayCensusInPage,
   displayPainted,
@@ -32,10 +33,8 @@ export {
 export { graphNodePoint, locateGraphPane } from '@jbrowse/capture/graphAnchor'
 
 export {
-  delay,
   waitForDisplayPhases,
   waitForLoadingComplete,
-  waitForQuiescent,
   waitForViewPhases,
 } from './phaseWaits.ts'
 
