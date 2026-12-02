@@ -460,6 +460,15 @@ describe('alignments settings a static export cannot reach any other way', () =>
     ])
   })
 
+  test('a tag value joins only what an entry writing equal and oneOf admits', () => {
+    expect(
+      filterOf([
+        '{"filter":[{"field":"tags.RG","equal":"a","oneOf":["a","b"]}]}',
+        'filterTag:RG:c',
+      ]),
+    ).toEqual([{ field: 'tags.RG', oneOf: ['a', 'c'] }])
+  })
+
   test("a tag filter's value keeps its colons", () => {
     expect(filterOf(['filterTag:RG:HG002:fc1:1'])).toEqual([
       { field: 'tags.RG', equal: 'HG002:fc1:1' },

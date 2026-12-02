@@ -422,6 +422,11 @@ test('an entry writing equal beside oneOf is named', () => {
   ).toEqual([
     'tags.HP: equal "1" and a oneOf listing it must both pass, so the oneOf adds nothing; write equal alone',
   ])
+  expect(
+    filterProblems([{ field: 'tags.NM', equal: 1, oneOf: ['1', '2'] }]),
+  ).toEqual([
+    'tags.NM: equal 1 and a oneOf listing "1" must both pass, and a number and text compare apart, so only a value reading as the text "1" passes; write that alone',
+  ])
 })
 
 describe('a flag field', () => {
@@ -536,6 +541,13 @@ describe('the read dimensions', () => {
       { field: 'mateRefName', oneOf: ['chr9', '9'] },
       { field: 'mateRefName', oneOf: [] },
     ])
+    const fileChr = (name: string) => (name === '9' ? 'chr9' : name)
+    expect(
+      withRefNameSpellings(
+        [{ field: 'mateRefName', equal: 9, oneOf: ['9'] }],
+        fileChr,
+      ),
+    ).toEqual([{ field: 'mateRefName', oneOf: ['9', 'chr9'] }])
   })
 })
 

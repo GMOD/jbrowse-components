@@ -148,8 +148,9 @@ export const REF_NAME_FIELDS: ReadonlySet<string> = new Set([
   'alignedRefNames',
 ])
 
-// An entry's listed values as one `oneOf`, each beside its other spelling,
-// holding only what both an `equal` and a `oneOf` admit
+// An entry's listed values as one `oneOf` of names, each beside its other
+// spelling, holding only what both an `equal` and a `oneOf` admit: a name is
+// text, so a number listed reads as its text before the two meet
 function withSpellings(
   { equal, oneOf, ...rest }: FieldPredicate,
   spell: (refName: string) => string,
@@ -160,8 +161,8 @@ function withSpellings(
   ].map(
     listed =>
       new Set(
-        listed.flatMap<string | number | boolean>(v =>
-          typeof v === 'boolean' ? [v] : [v, spell(String(v))],
+        listed.flatMap<string | boolean>(v =>
+          typeof v === 'boolean' ? [v] : [String(v), spell(String(v))],
         ),
       ),
   )

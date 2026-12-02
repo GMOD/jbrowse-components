@@ -410,11 +410,16 @@ function writeFilterFields(r: DisplaySettings, entries: FilterEntry[]) {
   ]
 }
 
+// The values entries admit by `equal` or `oneOf`, an entry writing both
+// admitting only its `equal`, and that only where its `oneOf` lists it
 function listedValues(entries: readonly FilterEntry[]) {
-  return entries.flatMap(p => [
-    ...(p.equal === undefined ? [] : [p.equal]),
-    ...(p.oneOf ?? []),
-  ])
+  return entries.flatMap(({ equal, oneOf }) =>
+    equal === undefined
+      ? (oneOf ?? [])
+      : !oneOf || oneOf.some(v => String(v) === String(equal))
+        ? [equal]
+        : [],
+  )
 }
 
 function setColor(r: DisplaySettings, color: ColorChannel) {

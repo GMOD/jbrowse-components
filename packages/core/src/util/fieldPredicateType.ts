@@ -35,11 +35,15 @@ export interface FieldPredicate {
  * not leaves no value passing. Undefined for an entry writing at most one.
  */
 export function equalAndOneOfProblem({ equal, oneOf }: FieldPredicate) {
+  const text = String(equal)
+  const alike = oneOf?.find(v => String(v) === text)
   return equal === undefined || oneOf === undefined
     ? undefined
-    : oneOf.some(v => String(v) === String(equal))
+    : alike === equal
       ? `equal ${JSON.stringify(equal)} and a oneOf listing it must both pass, so the oneOf adds nothing; write equal alone`
-      : `equal ${JSON.stringify(equal)} and a oneOf not listing it must both pass, so no value does; write one of them`
+      : alike !== undefined
+        ? `equal ${JSON.stringify(equal)} and a oneOf listing ${JSON.stringify(alike)} must both pass, and a number and text compare apart, so only a value reading as the text "${text}" passes; write that alone`
+        : `equal ${JSON.stringify(equal)} and a oneOf not listing it must both pass, so no value does; write one of them`
 }
 
 /** Whether a predicate states any test, which an empty `{ field }` does not. */
