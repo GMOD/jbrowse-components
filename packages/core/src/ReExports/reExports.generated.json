@@ -3149,6 +3149,7 @@
       "package": "@jbrowse/core",
       "names": [
         "CATEGORICAL_FIELD_PRESETS",
+        "CATEGORICAL_SCHEMES",
         "COLOR_SCALES",
         "FEATURE_FIELD_PRESETS",
         "IDENTITY_SCALE",
@@ -3161,6 +3162,7 @@
         "colorSlotsOf",
         "fieldScaleOf",
         "identityFieldOf",
+        "isCategoricalScheme",
         "isRampScale",
         "noticeLines",
         "paintedScale",
@@ -3379,6 +3381,7 @@
     "@jbrowse/core/util/fieldPredicateType": {
       "package": "@jbrowse/core",
       "names": [
+        "equalAndOneOfProblem",
         "testsSomething"
       ],
       "worker": "real"

@@ -7,7 +7,7 @@ import { numericValue } from './numericValue.ts'
 
 import type { FieldPredicate } from './fieldPredicateType.ts'
 
-export { equalAndOneOfProblem, testsSomething } from './fieldPredicateType.ts'
+export { testsSomething } from './fieldPredicateType.ts'
 export type { FieldPredicate } from './fieldPredicateType.ts'
 
 /**

@@ -4,11 +4,7 @@ import {
   isCallbackValue,
   readConfObject,
 } from '@jbrowse/core/configuration'
-import {
-  categoricalSchemeColors,
-  paletteFromSpec,
-  rowPaletteColorAt,
-} from '@jbrowse/core/ui/colors'
+import { paletteFromSpec, rowPaletteColorAt } from '@jbrowse/core/ui/colors'
 import { categoricalField, keyNames } from '@jbrowse/core/util/categoricalField'
 import {
   darkAtLowEnd,
@@ -688,8 +684,8 @@ function schemeRange(
   const sampled = isCategoricalScheme(scheme)
     ? deals
       ? reverse
-        ? categoricalSchemeColors(scheme).toReversed()
-        : categoricalSchemeColors(scheme)
+        ? (paletteFromSpec(scheme) ?? []).toReversed()
+        : (paletteFromSpec(scheme) ?? [])
       : []
     : domain.length > 0 && scheme !== undefined
       ? stopsFromRampLut(rampLutOf({ scheme, reverse }), count).map(

@@ -782,11 +782,6 @@ const schemePalettes: Readonly<
   tolmuted: tolMuted,
 }
 
-/** A categorical `scheme`'s own colors, as its source publishes them. */
-export function categoricalSchemeColors(scheme: CategoricalSchemeName) {
-  return schemePalettes[scheme]
-}
-
 const schemeLaps = new Map<CategoricalSchemeName, readonly string[]>()
 
 // The scheme's colors, then each re-lit lap of them as the row palette's
