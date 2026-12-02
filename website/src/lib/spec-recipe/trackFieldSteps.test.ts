@@ -372,4 +372,23 @@ test('a per-base methylation layer is one Color by radio, its filter Filter by r
     'Track menu → Color by → Bisulfite / EM-seq',
     'Track menu → Color by → Cytosine context → CHG',
   ])
+  for (const contextEntry of [
+    { field: 'context' },
+    { field: 'context', oneOf: ['CG', 'CHG', 'CHH'] },
+  ]) {
+    expect(
+      stepPaths(
+        'pileup.bases',
+        {
+          show: true,
+          encoding: { color: 'bisulfite' },
+          filter: [contextEntry],
+        },
+        'LinearAlignmentsDisplay',
+      ),
+    ).toEqual([
+      'Track menu → Color by → Bisulfite / EM-seq',
+      'Track menu → Color by → Cytosine context → All cytosines',
+    ])
+  }
 })

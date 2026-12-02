@@ -48,46 +48,6 @@ const ARABIDOPSIS_WGBS_CONFIG =
 const TAIR10 = 'GCF_000001735.4'
 const TAIR10_GENES = `${TAIR10}-ncbiRefSeq`
 
-const WGBS_CRAM_ADAPTER = {
-  type: 'CramAdapter',
-  uri: 'https://jbrowse.org/demos/bisulfite/arabidopsis_wgbs_bisulfite.cram',
-}
-function wgbsContextTrack(
-  context: 'CG' | 'CHG' | 'CHH',
-  displayOverrides: Record<string, unknown> = {},
-) {
-  const label = context === 'CG' ? 'CpG' : context
-  return {
-    track: {
-      type: 'AlignmentsTrack',
-      trackId: `arabidopsis_wgbs_${context.toLowerCase()}`,
-      name: `Per-read WGBS — ${label} context`,
-      assemblyNames: [TAIR10],
-      adapter: WGBS_CRAM_ADAPTER,
-    },
-    display: {
-      trackId: `arabidopsis_wgbs_${context.toLowerCase()}`,
-      coverage: {
-        show: false,
-      },
-      pileup: {
-        mark: { height: 3 },
-        bases: {
-          show: true,
-          encoding: { color: 'bisulfite' },
-          filter: [{ field: 'context', oneOf: [context] }],
-        },
-      },
-      heightMode: 'fixed',
-      height: 90,
-      ...displayOverrides,
-    },
-  }
-}
-const WGBS_CONTEXT_COPIES = (['CG', 'CHG', 'CHH'] as const).map(c =>
-  wgbsContextTrack(c),
-)
-
 // HP1's red and HP2's blue match the read lanes at this locus only.
 const SNRPN_MODKIT_MULTI_TRACK = pageTrack(
   'tutorials/methylation.md',
@@ -216,7 +176,7 @@ export const methylationVideoFixtures = {
   }),
 }
 
-// Taller lane and reads than the figure's copies: a video plays at
+// Taller lane and reads than the figure's: a video plays at
 // deviceScaleFactor 1, where a 3px read is three screen pixels.
 export const bisulfiteVideoFixtures = {
   wgbsTrackId: 'arabidopsis_wgbs',
@@ -244,7 +204,6 @@ export const methylationSpecs: ScreenshotSpec[] = [
     mode: 'url',
     name: 'methylation/arabidopsis_wgbs_contexts',
     url: sessionSpec(ARABIDOPSIS_WGBS_CONFIG, {
-      sessionTracks: WGBS_CONTEXT_COPIES.map(c => c.track),
       views: [
         {
           type: 'LinearGenomeView',
@@ -252,16 +211,27 @@ export const methylationSpecs: ScreenshotSpec[] = [
           loc: 'chr1:4,398,000-4,412,000',
           tracks: [
             ...ARABIDOPSIS_CONTEXT_LANES,
-            ...WGBS_CONTEXT_COPIES.map(c => c.display),
+            {
+              trackId: 'arabidopsis_wgbs',
+              coverage: { show: false },
+              pileup: {
+                mark: { height: 3 },
+                bases: {
+                  show: true,
+                  encoding: { color: 'bisulfite' },
+                  filter: [{ field: 'context' }],
+                },
+              },
+              heightMode: 'fixed',
+              height: 180,
+            },
           ],
         },
       ],
     }),
     readyText: 'MethylDackel',
     readyTimeout: 90000,
-    viewportHeight: 995,
-    // The aggregate track names its own CpG/CHG/CHH rows, so only the per-read
-    // copies, which have no row labels, carry a context pill.
+    viewportHeight: 860,
     annotations: [
       // TAIR10_Transposable_Elements.txt names the element AT1TE14315
       // (META1, LTR/Copia). Ensembl Plants' AT4TE22180 is a chr4 id, so take
@@ -291,21 +261,6 @@ export const methylationSpecs: ScreenshotSpec[] = [
           dy: -16,
         },
       },
-      ...(
-        [
-          ['cg', 'CpG'],
-          ['chg', 'CHG'],
-          ['chh', 'CHH'],
-        ] as const
-      ).map(([ctx, text]) => ({
-        type: 'text' as const,
-        anchor: {
-          selector: `[data-testid^="trackRenderingContainer-"][data-testid$="-arabidopsis_wgbs_${ctx}"]`,
-        },
-        dx: -690,
-        fontSize: 22,
-        text,
-      })),
     ],
   },
   // PAY22766 is the Hia5-treated sample, PBA15131 the no-enzyme control.

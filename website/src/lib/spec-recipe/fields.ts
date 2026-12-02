@@ -15,6 +15,7 @@ import {
 } from '../../../../plugins/alignments/src/shared/colorFieldDefs.ts'
 import { READ_CATEGORIES } from '../../../../plugins/alignments/src/shared/readCategoryFilters.ts'
 import { cytosineContextOptions } from '../../../../plugins/alignments/src/shared/modificationData.ts'
+import { basesFilterOf } from '../../../../plugins/alignments/src/shared/basesFilter.ts'
 import {
   BISULFITE_LABEL,
   CYTOSINE_CONTEXT_LABEL,
@@ -233,11 +234,10 @@ const basesStep: FieldRecipe = value => {
   }
   const unmodified = asRecord(bases?.unmodified)?.show === true
   const filter = Array.isArray(bases?.filter) ? bases.filter.map(asRecord) : []
-  const contexts = filter.find(p => p?.field === 'context')?.oneOf
-  // The context radios' labels are importable ('CpG' is not the 'CG' the spec
-  // stores).
-  const context = Array.isArray(contexts)
-    ? cytosineContextOptions.find(o => o.value === asString(contexts[0]))
+  const context = filter.some(p => p?.field === 'context')
+    ? cytosineContextOptions.find(
+        o => o.value === basesFilterOf(bases?.filter).context,
+      )
     : undefined
   const isMethylation = field === 'modifications' || field === 'bisulfite'
   const label = isMethylation
