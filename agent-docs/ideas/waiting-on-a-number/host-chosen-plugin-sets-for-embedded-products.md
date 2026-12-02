@@ -6,7 +6,7 @@ description: A bring-your-own host cannot ship only the plugins it uses: createM
 # Host-chosen plugin sets for embedded products
 
 A bring-your-own host cannot ship only the plugins it uses: `createModel`
-concatenates its `plugins` onto a static `corePlugins` list. A runtime allowlist
+concatenates its `runtimePlugins` onto a static `corePlugins` list. A runtime allowlist
 saves zero bytes, since size is the static module graph.
 
 The change is a parameter: an optional core-plugin array on `createModel`, and

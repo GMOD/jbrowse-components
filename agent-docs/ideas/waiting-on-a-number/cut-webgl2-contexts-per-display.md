@@ -6,8 +6,7 @@ description: the 16-context ceiling is measured and one 17-track view crosses it
 # Cut WebGL2 contexts per display
 
 The ceiling is 16 live contexts and one LGV with 17 GPU tracks crosses it
-([ARCHITECTURAL_LIMITS](../../reference/ARCHITECTURAL_LIMITS.md),
-[ARCHITECTURAL_LIMITS](../../reference/ARCHITECTURAL_LIMITS.md)), so track-level
+([ARCHITECTURAL_LIMITS](../../reference/ARCHITECTURAL_LIMITS.md)), so track-level
 mount/release, or sharing a context across displays, would be worth building.
 Contexts also cost each repeat visit: an 11-track volvox session on a UHD 630 opens
 12 and links 52 programs (131 ms in `getContext`, 120-310 ms of shader waits), since

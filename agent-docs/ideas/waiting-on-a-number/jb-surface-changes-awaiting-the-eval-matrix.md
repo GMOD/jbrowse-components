@@ -14,8 +14,8 @@ rebuilt ([mcp-docs-site-pages-and-always-load](mcp-docs-site-pages-and-always-lo
   `pluginManager`. The guide's bare `session.` does not run on Web and goes stale
   after `jb.loadSessionSpec`. Candidate: `jb.pluginManager` and `jb.session`
   everywhere.
-- **`jb.help` without the plot and `rows` grammar**, ~6 of 7.6 KB that
-  `jb.describeSlots` answers.
+- **`jb.help` without the plot and `rows` grammar**, which `jb.describeSlots`
+  answers.
 - **`applyDisplaySettings` throwing on an unknown key**, as `jb.addView` does.
 - **`jb.showTrack(trackId, …)` for catalog tracks**, leaving `jb.addTrack` to files
   ([ablate-the-jb-spellings-agents-stumbled-on](ablate-the-jb-spellings-agents-stumbled-on.md)).
