@@ -176,27 +176,35 @@ describe('a splice motif the tagged strand contradicts or ties', () => {
   })
 })
 
-describe('a split strand vote', () => {
+describe('a strand vote', () => {
+  // fwd, rev, count, the strand they resolve to, the tooltip's strand line
+  // and the widget's strand_votes
   const votes = [
-    [4, 1, 1, '+ (4 +, 1 -)', '4 +, 1 -'],
-    [3, 3, 0, 'unknown (3 +, 3 -)', '3 +, 3 -'],
-    [5, 0, 1, '+', undefined],
-    [0, 0, 0, 'unknown', undefined],
+    [4, 1, 5, 1, '+ (4 +, 1 -)', '4 +, 1 -'],
+    [3, 3, 6, 0, 'unknown (3 +, 3 -)', '3 +, 3 -'],
+    [5, 0, 5, 1, '+', undefined],
+    [1, 0, 10, 1, '+ (1 +, 0 -, 9 untagged)', '1 +, 0 -, 9 untagged'],
+    [0, 0, 5, 0, 'unknown (0 +, 0 -, 5 untagged)', '0 +, 0 -, 5 untagged'],
   ] as const
 
-  it('states both counts beside the strand in the tooltip', () => {
-    for (const [fwd, rev, strand, printed] of votes) {
+  it('states the counts beside the strand in the tooltip, the untagged reads too', () => {
+    for (const [fwd, rev, count, strand, printed] of votes) {
       expect(
-        formatJunctionTooltip({ ...junction('splice'), fwd, rev, strand })
-          .strand,
+        formatJunctionTooltip({
+          ...junction('splice'),
+          fwd,
+          rev,
+          count,
+          strand,
+        }).strand,
       ).toBe(printed)
     }
   })
 
-  it('states both counts in the widget', () => {
-    for (const [fwd, rev, strand, , stated] of votes) {
+  it('states the counts in the widget, the untagged reads too', () => {
+    for (const [fwd, rev, count, strand, , stated] of votes) {
       const feature = junctionWidgetFeature(
-        { ...junction('splice'), fwd, rev, strand },
+        { ...junction('splice'), fwd, rev, count, strand },
         'g',
       )
       expect('strand_votes' in feature ? feature.strand_votes : undefined).toBe(

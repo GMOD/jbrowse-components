@@ -63,10 +63,16 @@ export function strandSign(strand: number) {
   return strand === -1 ? '-' : '+'
 }
 
-// A split strand vote, e.g. '4 +, 1 -'; undefined where the reads agree or
-// none was tagged.
-export function strandVotes(fwd: number, rev: number) {
-  return fwd > 0 && rev > 0 ? `${fwd} +, ${rev} -` : undefined
+// The strand vote, e.g. '4 +, 1 -', or '1 +, 0 -, 9 untagged' where fewer
+// reads were tagged than counted; undefined where every read was tagged on one
+// strand.
+export function strandVotes(fwd: number, rev: number, count: number) {
+  const untagged = count - fwd - rev
+  return untagged > 0
+    ? `${fwd} +, ${rev} -, ${untagged} untagged`
+    : fwd > 0 && rev > 0
+      ? `${fwd} +, ${rev} -`
+      : undefined
 }
 
 // One end's dinucleotide as a byte, 0 when it was never read.

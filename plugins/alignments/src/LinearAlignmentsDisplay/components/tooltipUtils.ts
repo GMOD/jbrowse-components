@@ -490,7 +490,7 @@ export function formatJunctionTooltip(
       ? {
           strand: withVotes(
             strand === 0 ? 'unknown' : strandSign(strand),
-            strandVotes(junction.fwd, junction.rev),
+            strandVotes(junction.fwd, junction.rev, count),
           ),
           motif: junctionMotifLabel(motif, strand),
         }
