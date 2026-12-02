@@ -41,6 +41,10 @@ import type { SourceRenderData } from '@jbrowse/wiggle-core'
 // A record carries only what its own shader reads: every byte is multiplied by
 // features x sources in one allocation against a 256MB maxBufferSize floor, so
 // a field only another rendering reads lowers this one's zoom ceiling.
+//
+// The packers run on the main thread, 9-515 ms a region at 1000 sources; moving
+// them to the worker was declined (ADR-144's rejected alternatives), since a
+// recolor or re-sort re-encodes here without a refetch.
 
 function totalOf(sources: SourceRenderData[], band = false) {
   let total = 0

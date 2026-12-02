@@ -16,4 +16,10 @@ pinned to 0). One mixin would own:
 
 Picking stays per display (the mixin takes `hitTest`). Session selection is the
 chrome's `selectionInk`. Extract from `LinearSyntenyDisplay`,
-`MultiWaySyntenyDisplay` and `DotplotDisplay` (hover only). Not committed.
+`MultiWaySyntenyDisplay` and `DotplotDisplay` (hover only).
+
+**Ruling: build it.** The pinned `clickedFeatureId` is a bug each new canvas
+display can ship again, and a display composing the mixin gets every channel
+wired. Start with the two synteny displays, which already expose
+`hoveredFeatureId` and `clickedFeatureId` to their render state; the dotplot
+joins for hover, keyed by its segment index.

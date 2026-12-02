@@ -5,9 +5,9 @@ description: The refName-mismatch warning mounts only from the track label, so h
 
 # Where the refName-mismatch warning lives when there is no label
 
-`refNameMismatch` has one reader, `TrackLabelRefNameWarning.tsx`, mounted from the
-label, so with labels hidden, or in SVG export, a track whose file says `1`
-against `chr1` looks merely empty. `contigLengthMismatch` (a CRAM on the wrong
+`refNameMismatch` has one in-app reader, `TrackLabelRefNameWarning.tsx`, mounted
+from the label, so with labels hidden, or in SVG export, a track whose file says
+`1` against `chr1` looks merely empty. `contigLengthMismatch` (a CRAM on the wrong
 build, reads that look right) shares the gap. The release notes claim this is
 covered. The getter is fine; do not re-derive it.
 
