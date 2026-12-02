@@ -153,6 +153,10 @@ test('a config URL is fetched over http or https', () => {
 
 test('--assembly picks a config genome', () => {
   expect(plan('--config c.json --assembly volvox').assemblyName).toBe('volvox')
+  // the app names the files' tracks once the config spells the name
+  expect(
+    plan('--config c.json --assembly VOLVOX reads.bam').tracks[0],
+  ).not.toHaveProperty('assemblyNames')
   expect(plan('--config c.json').config).toBe('/work/c.json')
 })
 

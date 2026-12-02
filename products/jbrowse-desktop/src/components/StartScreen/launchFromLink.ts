@@ -8,6 +8,7 @@ import {
 } from '@jbrowse/app-core'
 import { shareEndpoint } from '@jbrowse/core/util'
 import { linkConfigRefusal } from '@jbrowse/core/util/jbrowseProtocol'
+import { assemblyNamed } from '@jbrowse/launch-args/assemblyName'
 import { hostedComparative } from '@jbrowse/launch-args/hostedGenomes'
 import { resolveTrackId, uniqueId } from '@jbrowse/launch-args/trackIds'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
@@ -273,9 +274,9 @@ async function launchLinearPlan(
 }
 
 /**
- * The config's own name for the assembly the plan asks for, so an alias on the
- * command line still matches `<assembly>-` trackIds and lands in track configs
- * as the canonical name.
+ * The config's own name for the assembly the plan asks for, so an alias or
+ * another case on the command line still matches `<assembly>-` trackIds and
+ * lands in track configs as the canonical name.
  */
 function canonicalAssembly(
   plan: LinearLaunchPlanJson,
@@ -285,17 +286,7 @@ function canonicalAssembly(
   if (!requested) {
     throw new Error(`${plan.config} has no assemblies`)
   }
-  if (!config) {
-    return requested
-  }
-  const configAssemblies = config.assemblies ?? []
-  const match = configAssemblies.find(
-    a => a.name === requested || a.aliases?.includes(requested),
-  )
-  if (!match) {
-    throw new Error(
-      `${plan.config} has no assembly ${requested}; it has ${configAssemblies.map(a => a.name).join(', ')}`,
-    )
-  }
-  return match.name
+  return config
+    ? assemblyNamed(config.assemblies ?? [], requested, plan.config).name
+    : requested
 }

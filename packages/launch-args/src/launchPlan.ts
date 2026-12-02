@@ -323,7 +323,7 @@ function linearPlan(
       show.push(track.show)
       unapplied.push(...track.ignored.map(mod => `--track ${first} ${mod}`))
     } else if (opensTrack(key)) {
-      const track = fileTrack(key, entry[1], assemblyName)
+      const track = fileTrack(key, entry[1], assembly?.name)
       track.trackId = uniqueId(used, track.trackId)
       tracks.push(track)
       show.push(showTrack(track.trackId, track.trackId, mods))

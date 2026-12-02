@@ -1,6 +1,8 @@
 import {
   HOSTED_HINT,
+  assemblyNamed,
   fetchJson,
+  findAssembly,
   genomeConfigUrl,
   resolveTrackId,
   trackAliases,
@@ -94,28 +96,8 @@ function canonicalTrackIds(tracks: Track[]) {
   return (id: string) => (ids.has(id) ? id : (byAlias.get(id) ?? id))
 }
 
-/**
- * The canonical name of the assembly `input` names by name or alias, ignoring
- * case: the name the app's census publishes.
- */
-const findAssembly = (catalog: Catalog, input: string) => {
-  const target = input.toLowerCase()
-  return assembliesOf(catalog).find(a =>
-    [a.name, ...(a.aliases ?? [])].some(n => n.toLowerCase() === target),
-  )
-}
-
 export function resolveAssemblyName(catalog: Catalog, input: string) {
-  const found = findAssembly(catalog, input)
-  if (!found) {
-    const names = assembliesOf(catalog)
-      .map(a => a.name)
-      .join(', ')
-    throw new Error(
-      `assembly "${input}" is not in the config, which has ${names || 'none'}`,
-    )
-  }
-  return found.name
+  return assemblyNamed(assembliesOf(catalog), input).name
 }
 
 async function fetchCatalog({
@@ -233,7 +215,8 @@ export async function sessionAgainstConfig(
   const catalog = await fetchCatalog(options)
   const named = assemblyFromSession(opens)
   const assembly =
-    (named && catalog && findAssembly(catalog, named)?.name) ?? named
+    (named && catalog && findAssembly(assembliesOf(catalog), named)?.name) ??
+    named
   const trackIds = trackIdsFromSession(opens)
   if (catalog && options.spec) {
     assertSpecTracks(catalog, options.spec, assembly ?? '')

@@ -19,6 +19,7 @@ export {
   makeLocation,
   trackFlags,
 } from './fileInput.ts'
+export { assemblyNamed, findAssembly } from './assemblyName.ts'
 export { genomeConfigUrl, isGenArkAccession } from './genome.ts'
 export { HOSTED_HINT, fetchJson } from './fetchJson.ts'
 export { fetchHostedConfig } from './hostedConfig.ts'

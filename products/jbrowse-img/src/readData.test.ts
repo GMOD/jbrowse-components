@@ -162,11 +162,27 @@ describe('readData with a config', () => {
     ).toBe('hg38')
   })
 
+  test('--assembly matches a name or alias ignoring case, unless two do', () => {
+    const assemblies = [
+      { name: 'hg38', aliases: ['GRCh38'], sequence: {} },
+      { name: 'mm39', aliases: ['MM39'], sequence: {} },
+      { name: 'Mm39', sequence: {} },
+    ]
+    const named = (assembly: string) =>
+      readData({ assembly }, { assemblies }).assembly.name
+    expect(named('HG38')).toBe('hg38')
+    expect(named('grch38')).toBe('hg38')
+    expect(named('Mm39')).toBe('Mm39')
+    expect(() => named('mM39')).toThrow(
+      'assembly "mM39" matches mm39 and Mm39 ignoring case; give its exact name',
+    )
+  })
+
   test('an --assembly naming a directory is a name to look up, not JSON to read', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hg38-'))
     try {
       expect(() => readData({ config: configFile, assembly: dir })).toThrow(
-        `assembly ${dir} not found in config`,
+        `assembly "${dir}" is not in the config`,
       )
     } finally {
       fs.rmSync(dir, { recursive: true, force: true })

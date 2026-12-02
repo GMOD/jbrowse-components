@@ -51,6 +51,16 @@ test('an alias resolves to the name the census publishes', () => {
   expect(resolveAssemblyName(catalog, 'grch38')).toBe('hg38')
 })
 
+test('an exact name wins over an earlier one matching ignoring case, and two of those are an error', () => {
+  const cased: Catalog = {
+    assemblies: [{ name: 'Mm39' }, { name: 'mm39' }],
+  }
+  expect(resolveAssemblyName(cased, 'mm39')).toBe('mm39')
+  expect(() => resolveAssemblyName(cased, 'MM39')).toThrow(
+    'assembly "MM39" matches Mm39 and mm39 ignoring case; give its exact name',
+  )
+})
+
 test('an assembly the config lacks names the ones it has', () => {
   expect(() => resolveAssemblyName(catalog, 'mm39')).toThrow(
     'assembly "mm39" is not in the config, which has hg38',

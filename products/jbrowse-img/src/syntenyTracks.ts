@@ -1,4 +1,4 @@
-import { findAssembly } from './assemblyName.ts'
+import { findAssembly } from '@jbrowse/launch-args'
 
 import type { Config, Track } from './types.ts'
 

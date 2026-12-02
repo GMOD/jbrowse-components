@@ -20,6 +20,7 @@
   "main": "src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./assemblyName": "./src/assemblyName.ts",
     "./trackIds": "./src/trackIds.ts",
     "./hostedGenomes": "./src/hostedGenomes.ts",
     "./displaySettings": "./src/displaySettings.ts",
@@ -48,6 +49,7 @@
     "types": "esm/index.d.ts",
     "exports": {
       ".": "./esm/index.js",
+      "./assemblyName": "./esm/assemblyName.js",
       "./trackIds": "./esm/trackIds.js",
       "./hostedGenomes": "./esm/hostedGenomes.js",
       "./displaySettings": "./esm/displaySettings.js",

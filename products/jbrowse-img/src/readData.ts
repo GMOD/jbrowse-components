@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url'
 import { expandAssemblySequence } from '@jbrowse/core/assemblyManager/assemblyConfigSchema'
 import { addRelativeUris } from '@jbrowse/core/util/addRelativeUris'
 import {
+  assemblyNamed,
   buildComparative,
   comparativeRole,
   fileTrack,
@@ -14,7 +15,6 @@ import {
   uniqueId,
 } from '@jbrowse/launch-args'
 
-import { findAssembly } from './assemblyName.ts'
 import { makeMultiWiggleTrackConfig } from './makeConfigs.ts'
 import { STDIN_ARG, readTextInput } from './util.ts'
 
@@ -149,12 +149,10 @@ function configAssemblies(
   asm: string | undefined,
 ): ResolvedAssemblies | undefined {
   const assemblies = (file.assemblies ?? []).map(expandAssemblySequence)
-  const assembly = asm ? findAssembly(assemblies, asm) : assemblies[0]
-  if (asm && assemblies.length > 0 && !assembly) {
-    throw new Error(
-      `assembly ${asm} not found in config, which has ${assemblies.map(a => a.name).join(', ')}`,
-    )
-  }
+  const assembly =
+    asm && assemblies.length > 0
+      ? assemblyNamed(assemblies, asm)
+      : assemblies[0]
   return assembly
     ? {
         assemblies,

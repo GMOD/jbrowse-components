@@ -164,7 +164,7 @@ describe('readData', () => {
   test('throws when named assembly not found in config', () => {
     expect(() =>
       readData({ config: configFile, assembly: 'nonexistent' }),
-    ).toThrow(/assembly nonexistent not found in config/)
+    ).toThrow('assembly "nonexistent" is not in the config, which has')
   })
 
   test('a genome file beside a config is refused', () => {

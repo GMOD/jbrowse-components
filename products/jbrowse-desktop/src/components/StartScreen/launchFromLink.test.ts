@@ -805,45 +805,48 @@ describe('a command-line plan', () => {
         deps(),
       ),
     ).rejects.toThrow(
-      '/proj/config.json has no assembly asm.json; it has volvox',
+      'assembly "asm.json" is not in /proj/config.json, which has volvox',
     )
   })
 
-  test("an --assembly alias opens as the config's own name", async () => {
-    const aliased = {
-      ...config,
-      assemblies: [{ name: 'hg38', aliases: ['GRCh38'] }],
-      tracks: [{ trackId: 'hg38-ncbiRefSeq', name: 'RefSeq' }],
-    }
-    const d = {
-      ...deps(),
-      readConfigFile: jest.fn().mockResolvedValue(aliased),
-    }
-    await launchFromPlan(
-      {
-        type: 'LinearGenomeView',
-        config: '/proj/config.json',
-        assemblyName: 'GRCh38',
-        view: {},
-        tracks: [bam],
-        show: [{ trackId: 'ncbiRefSeq', modifiers: [] }],
-        unapplied: [],
-      },
-      d,
-    )
-    expect(mockLoadSessionSpec).toHaveBeenCalledWith(
-      expect.objectContaining({
-        sessionTracks: [{ ...bam, assemblyNames: ['hg38'] }],
-        views: [
-          expect.objectContaining({
-            assembly: 'hg38',
-            tracks: [{ trackId: 'hg38-ncbiRefSeq', modifiers: [] }],
-          }),
-        ],
-      }),
-      pluginManager,
-    )
-  })
+  test.each(['GRCh38', 'HG38', 'grch38'])(
+    "an --assembly %s opens as the config's own name",
+    async assemblyName => {
+      const aliased = {
+        ...config,
+        assemblies: [{ name: 'hg38', aliases: ['GRCh38'] }],
+        tracks: [{ trackId: 'hg38-ncbiRefSeq', name: 'RefSeq' }],
+      }
+      const d = {
+        ...deps(),
+        readConfigFile: jest.fn().mockResolvedValue(aliased),
+      }
+      await launchFromPlan(
+        {
+          type: 'LinearGenomeView',
+          config: '/proj/config.json',
+          assemblyName,
+          view: {},
+          tracks: [bam],
+          show: [{ trackId: 'ncbiRefSeq', modifiers: [] }],
+          unapplied: [],
+        },
+        d,
+      )
+      expect(mockLoadSessionSpec).toHaveBeenCalledWith(
+        expect.objectContaining({
+          sessionTracks: [{ ...bam, assemblyNames: ['hg38'] }],
+          views: [
+            expect.objectContaining({
+              assembly: 'hg38',
+              tracks: [{ trackId: 'hg38-ncbiRefSeq', modifiers: [] }],
+            }),
+          ],
+        }),
+        pluginManager,
+      )
+    },
+  )
 
   test('a config track the loose way, with no trackId, is skipped by --track', async () => {
     const loose = {
