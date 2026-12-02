@@ -477,13 +477,15 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
           tracks: [['DL238_CLR_vs_MY2693']],
           levelHeights: [360],
           collapseEmptyRows: true,
-          encoding: { color: 'identity' },
+          encoding: {
+            color: { field: 'identity', scale: { domainMin: 0.75 } },
+          },
         },
       ],
     }),
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 120000,
     viewportWidth: 1400,
-    viewportHeight: 760,
+    viewportHeight: 730,
   },
 ]
