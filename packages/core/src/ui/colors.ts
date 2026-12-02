@@ -717,28 +717,6 @@ const tolMuted = [
   '#999933',
   '#aa4499',
 ]
-// Tableau 20, Tableau 10.0's paired palette (Maureen Stone, 2016)
-const tableau20 = [
-  '#4e79a7',
-  '#a0cbe8',
-  '#f28e2b',
-  '#ffbe7d',
-  '#59a14f',
-  '#8cd17d',
-  '#b6992d',
-  '#f1ce63',
-  '#499894',
-  '#86bcb6',
-  '#e15759',
-  '#ff9d9a',
-  '#d37295',
-  '#fabfd2',
-  '#b07aa1',
-  '#d4a6c8',
-  '#9d7660',
-  '#d7b5a6',
-]
-
 // None is tableau10, which the row color deals from, so a column beside the
 // row color shares no color with it.
 const annotationPalettes = [tolMuted, set2, okabeIto, set1, tolBright].map(
@@ -773,11 +751,26 @@ const set1Published = [
   '#999999',
 ]
 
+// Vega's tableau10 and tableau20 as vega-scale publishes them
+// (packages/vega-scale/src/palettes.js), greys included; `tableau10` above
+// is Tableau's own hexes, which the row palette deals
+const hexList = (packed: string) =>
+  Array.from(
+    { length: packed.length / 6 },
+    (_, i) => `#${packed.slice(i * 6, i * 6 + 6)}`,
+  )
+const vegaTableau10 = hexList(
+  '4c78a8f58518e4575672b7b254a24beeca3bb279a2ff9da69d755dbab0ac',
+)
+const vegaTableau20 = hexList(
+  '4c78a89ecae9f58518ffbf7954a24b88d27ab79a20f2cf5b43989483bcb6e45756ff9d9879706ebab0acd67195fcbfd2b279a2d6a5c99e765fd8b5a5',
+)
+
 const schemePalettes: Readonly<
   Record<CategoricalSchemeName, readonly string[]>
 > = {
-  tableau10,
-  tableau20,
+  tableau10: vegaTableau10,
+  tableau20: vegaTableau20,
   category10,
   set1: set1Published,
   set2,

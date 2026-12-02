@@ -331,6 +331,19 @@ describe('a categorical scheme dealt to values', () => {
   })
 })
 
+test('the tableau schemes are the lists Vega publishes under their names', () => {
+  expect(paletteFromSpec('tableau10')).toEqual(
+    '4c78a8f58518e4575672b7b254a24beeca3bb279a2ff9da69d755dbab0ac'
+      .match(/.{6}/g)!
+      .map(hex => `#${hex}`),
+  )
+  expect(paletteFromSpec('tableau20')).toHaveLength(20)
+  expect(paletteFromSpec('tableau20')?.slice(12, 14)).toEqual([
+    '#79706e',
+    '#bab0ac',
+  ])
+})
+
 describe('paletteFromSpec', () => {
   it('names a palette by its scheme name, or the spelling this hook took before', () => {
     expect(paletteFromSpec('set1')?.slice(0, 2)).toEqual(['#e41a1c', '#377eb8'])
