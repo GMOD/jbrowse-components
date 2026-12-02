@@ -115,7 +115,7 @@ const ADJACENT_B: [number, number, number] = [2000, 3000, 25]
 const EXON_SKIP: [number, number, number] = [1200, 3000, 4]
 
 // WHICH junctions draw, not in what order — `computeJunctionArcs` emits ascending
-// by score so the heaviest paints last, and that is `computeOverlay.test.ts`'s to
+// by score so the heaviest paints last, and that is `junctionArcs.test.ts`'s to
 // pin. The count is half the claim here: three distinct spans AND three arcs is
 // "each exactly once", where a set alone would hide a duplicate.
 test('every region re-emits the gene’s junctions; each draws exactly once', () => {

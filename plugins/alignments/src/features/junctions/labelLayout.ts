@@ -1,11 +1,27 @@
 import { measureText } from '@jbrowse/core/util'
 
-import {
-  JUNCTION_LABEL_FONT_SIZE,
-  JUNCTION_LABEL_HALO_WIDTH,
-} from './computeOverlay.ts'
-
 import type { JunctionClass } from './junctionClass.ts'
+
+export const JUNCTION_LABEL_FONT_SIZE = 9
+export const JUNCTION_LABEL_HALO_WIDTH = 2.5
+
+const MIN_LABEL_SPAN_PX = 22
+const LABEL_PADDING_PX = 6
+
+/** The narrowest arc, in px, a count stands on: its digits and some padding. */
+export function junctionLabelSpanPx(count: number) {
+  return Math.max(
+    MIN_LABEL_SPAN_PX,
+    measureText(count, JUNCTION_LABEL_FONT_SIZE) + LABEL_PADDING_PX,
+  )
+}
+
+/**
+ * Room a count needs past its arc's apex in a strip, which clips. An arc over
+ * coverage draws its count into the histogram's scalebar margin instead.
+ */
+export const JUNCTION_APEX_CLEARANCE_PX =
+  JUNCTION_LABEL_FONT_SIZE / 2 + JUNCTION_LABEL_HALO_WIDTH / 2
 
 /** A count label where its arc puts it, with that arc's half-span, class and packed ABGR color. */
 export interface JunctionCountAnchor {

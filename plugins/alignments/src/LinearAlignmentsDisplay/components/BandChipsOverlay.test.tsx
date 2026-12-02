@@ -16,7 +16,7 @@ import {
 } from '@testing-library/react'
 
 import { junctionData } from '../../RenderAlignmentDataRPC/pileupData.fixture.ts'
-import { JUNCTION_LABEL_FONT_SIZE } from '../../features/junctions/computeOverlay.ts'
+import { JUNCTION_LABEL_FONT_SIZE } from '../../features/junctions/labelLayout.ts'
 import { coverageBandTop } from '../sectionLayout.ts'
 import {
   createTestAlignmentsDisplay,

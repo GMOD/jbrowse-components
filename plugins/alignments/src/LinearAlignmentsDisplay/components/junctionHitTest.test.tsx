@@ -1,8 +1,8 @@
 import { YSCALEBAR_LABEL_OFFSET } from '@jbrowse/wiggle-core/constants'
 
 import { buildJunctionsBandFeeds } from '../../features/junctions/bandFeed.ts'
-import { JUNCTION_APEX_CLEARANCE_PX } from '../../features/junctions/computeOverlay.ts'
 import { junctionKey } from '../../features/junctions/junctions.ts'
+import { JUNCTION_APEX_CLEARANCE_PX } from '../../features/junctions/labelLayout.ts'
 import { drawAlignmentsToCtx } from '../renderers/Canvas2DAlignmentsRenderer.ts'
 import { junctionsBandsOf, junctionLabels } from '../renderers/junctionMarks.ts'
 import { makeTestPalette, makeTestRenderState } from '../testUtils.ts'

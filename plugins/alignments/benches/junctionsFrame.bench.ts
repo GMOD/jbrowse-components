@@ -42,7 +42,6 @@
 import { CUBIC_APEX_RATIO, measureText } from '@jbrowse/core/util'
 import { YSCALEBAR_LABEL_OFFSET } from '@jbrowse/wiggle-core/constants'
 
-import { visibleRegionJunctions } from '../src/features/junctions/computeOverlay.ts'
 import { mergeJunctions } from '../src/features/junctions/junctions.ts'
 import { encodeDinucleotide } from '../src/features/junctions/motif.ts'
 
@@ -326,6 +325,16 @@ const bpToScreenX = (_refName: string, bp: number) =>
   ((bp - FIRST_BP) / SPAN_BP) * VIEW_WIDTH_PX
 
 const NO_DOWN_KEYS: ReadonlySet<string> = new Set()
+
+function visibleRegionJunctions(
+  rpcDataMap: ReadonlyMap<number, WorkerPileupData>,
+  visibleRegions: { refName: string; displayedRegionIndex: number }[],
+) {
+  return visibleRegions.flatMap(region => {
+    const data = rpcDataMap.get(region.displayedRegionIndex)
+    return data ? [{ refName: region.refName, data }] : []
+  })
+}
 
 const projectOpts = {
   bpToScreenX,

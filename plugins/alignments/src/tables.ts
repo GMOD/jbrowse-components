@@ -57,7 +57,7 @@ import {
   MAX_LAYOUT_ROWS,
   groupClipSource,
 } from './LinearAlignmentsDisplay/groupLayout.ts'
-import { buildRawDataByGroup } from './LinearAlignmentsDisplay/groupedDataMaps.ts'
+import { loadedJunctionsByGroup } from './LinearAlignmentsDisplay/groupedDataMaps.ts'
 import { junctionKeyOf } from './LinearAlignmentsDisplay/keyWindows.ts'
 import {
   intronAlpha,
@@ -81,16 +81,11 @@ import {
   junctionOpacity,
   junctionStrokeWidth,
 } from './features/junctions/bandFeed.ts'
-import { visibleRegionJunctions } from './features/junctions/computeOverlay.ts'
 import {
   junctionClass,
   junctionSource,
 } from './features/junctions/junctionClass.ts'
-import {
-  joinEnds,
-  mergeJunctions,
-  passesJunctionFilter,
-} from './features/junctions/junctions.ts'
+import { passesJunctionFilter } from './features/junctions/junctions.ts'
 import { spliceMotifLabel } from './features/junctions/motif.ts'
 import { effectiveBaseColors } from './features/mismatch/baseColors.ts'
 import { byOverlapKind } from './features/overlap/types.ts'
@@ -133,12 +128,8 @@ import type {
   LaidOutPileupData,
   WorkerPileupData,
 } from './RenderAlignmentDataRPC/types.ts'
-import type { CanonicalRefName, RegionInfo } from './features/arcs/arcTypes.ts'
-import type {
-  JoinEnds,
-  MergedJunction,
-  RegionJunctions,
-} from './features/junctions/junctions.ts'
+import type { RegionInfo } from './features/arcs/arcTypes.ts'
+import type { MergedJunction } from './features/junctions/junctions.ts'
 import type { ColorPalette } from './shaders/colors.ts'
 import type {
   BaseLayer,
@@ -151,7 +142,6 @@ import type { AlignmentsTablesHostModel } from './tablesHost.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { TablesRegion } from '@jbrowse/core/data_adapters/tables'
 import type { RpcExecuteArgs } from '@jbrowse/core/rpc/RpcRegistry'
-import type { JBrowsePalette } from '@jbrowse/core/ui/palette'
 
 /**
  * #api
@@ -687,29 +677,6 @@ export function junctionColumns(
   }
 }
 
-/**
- * Every junction the regions' reads support, down to a single read, merged
- * once as the junctions band merges them, a join between references filed
- * by every lane's `joins`, in the order the band paints them on a side
- * (`inPaintOrder`): those within one reference, then the joins between two,
- * each the fewest reads first, so a host drawing the rows in turn leaves the
- * best supported of two arcs on one pair of feet on top, as the band does.
- */
-function mergedJunctions(
-  perRegion: RegionJunctions[],
-  canonicalRefName: CanonicalRefName,
-  joins: JoinEnds,
-) {
-  return inPaintOrder([
-    ...mergeJunctions(
-      perRegion,
-      { minReads: 0 },
-      canonicalRefName,
-      joins,
-    ).values(),
-  ])
-}
-
 type JunctionBand = 'coverage' | 'junctions'
 
 /**
@@ -1169,20 +1136,16 @@ function laidOutTables(
         : []
     }),
   )
-  const joins = joinEnds(
-    [...buildRawDataByGroup(host.rpcDataMap).values()].flatMap(lane =>
-      visibleRegionJunctions(lane, regionInfos),
-    ),
-    host.canonicalRefName,
-  )
+  const loadedJunctions = loadedJunctionsByGroup(host.rpcDataMap, {
+    filter: { minReads: 0 },
+    refNameFor: i => host.loadedRegions.get(i)?.refName ?? `#${i}`,
+    hidden: host.hiddenGroups,
+    canonicalRefName: host.canonicalRefName,
+  })
   const junctionsBySection = new Map(
     order.map(({ key }) => [
       key,
-      mergedJunctions(
-        visibleRegionJunctions(sectionData.get(key)!, regionInfos),
-        host.canonicalRefName,
-        joins,
-      ),
+      inPaintOrder([...(loadedJunctions.get(key)?.values() ?? [])]),
     ]),
   )
   const hangs = junctionHangs(host.frames, host.loadedRegionInfos)
@@ -1217,7 +1180,6 @@ function laidOutTables(
     ...markLegends(
       tables,
       paint,
-      host.theme,
       junctionKeyOf(
         host.showJunctions
           ? [...junctionsBySection.values()]
@@ -1366,7 +1328,6 @@ function markLegends(
     indicators: { type: InterbaseTypeName[] }
   },
   paint: MarkColors,
-  theme: JBrowsePalette,
   junctionKey: ReturnType<typeof junctionKeyOf>,
 ) {
   const bases = new Set([
@@ -1377,10 +1338,7 @@ function markLegends(
   ])
   const keyedBases = paint.muted ? [] : BASES.filter(b => bases.has(b))
   const junctionItems = junctionLegendItems(
-    junctionLegend(junctionKey.strands, theme.alignmentFill, {
-      kinds: junctionKey.kinds,
-      palette: paint.palette,
-    }),
+    junctionLegend(junctionKey.strands, paint.palette, junctionKey.kinds),
   )
   const events = new Set([
     ...tables.interbaseCoverage.type,

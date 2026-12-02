@@ -13,6 +13,7 @@ import {
   unmethylated5mC,
 } from '@jbrowse/core/ui/palette'
 import { OTHER_VALUES_LABEL } from '@jbrowse/core/util/categoricalField'
+import { abgrToHex } from '@jbrowse/core/util/colorBits'
 import { groupKeyComparator } from '@jbrowse/core/util/groupKeys'
 import { isMethylationFillType } from '@jbrowse/modifications-utils'
 import { THROUGH_HIDDEN_LABEL } from '@jbrowse/sv-core'
@@ -33,7 +34,7 @@ import {
   ARC_SPLIT_SWATCH,
   isArcSplitCategory,
 } from '../features/arcs/arcSplitCategory.ts'
-import { junctionArcColor } from '../features/junctions/computeOverlay.ts'
+import { junctionColor } from '../features/junctions/bandFeed.ts'
 import {
   GAP_AND_SPLIT_DELETION_NAME,
   GAP_DELETION_NAME,
@@ -77,6 +78,7 @@ import type {
   SwatchCategory,
 } from '../LinearAlignmentsDisplay/colorUtils.ts'
 import type { ReadConnectionsMode } from '../LinearAlignmentsDisplay/constants.ts'
+import type { JunctionColors } from '../features/junctions/bandFeed.ts'
 import type { JunctionKind } from '../features/junctions/junctionClass.ts'
 import type { ColorPalette, PaletteColorKey } from '../shaders/colors.ts'
 import type { ArcCategory } from '../shaders/palettes.ts'
@@ -88,7 +90,6 @@ import type {
   ColorScale,
   RampScale,
 } from '@jbrowse/core/ui/colorScale'
-import type { AlignmentFill } from '@jbrowse/core/ui/palette'
 
 export type { LegendItem } from '@jbrowse/core/ui'
 
@@ -489,27 +490,22 @@ const JUNCTION_ROW_COLOR_CLASSES = [
 
 export function junctionLegend(
   strands: ReadonlySet<number>,
-  fill: Pick<AlignmentFill, 'read'>,
-  other?: {
-    kinds: ReadonlySet<JunctionKind>
-    palette: Pick<ColorPalette, 'readCategoryColors'>
-  },
+  palette: JunctionColors,
+  kinds: ReadonlySet<JunctionKind> = new Set(),
 ): JunctionLegend {
   return {
     strands: JUNCTION_STRAND_LABELS.filter(([strand]) =>
       strands.has(strand),
     ).map(([strand, label]) => ({
-      color: junctionArcColor(strand, fill),
+      color: abgrToHex(junctionColor({ strand, kind: 'splice' }, palette)),
       label,
     })),
-    rows: other
-      ? JUNCTION_ROW_COLOR_CLASSES.map(c => ({
-          kinds: JUNCTION_KINDS.filter(
-            k => other.kinds.has(k) && junctionColorClass(k) === c,
-          ),
-          color: rgb255(arcCategoryColor(other.palette, c)),
-        })).filter(row => row.kinds.length > 0)
-      : [],
+    rows: JUNCTION_ROW_COLOR_CLASSES.map(c => ({
+      kinds: JUNCTION_KINDS.filter(
+        k => kinds.has(k) && junctionColorClass(k) === c,
+      ),
+      color: rgb255(arcCategoryColor(palette, c)),
+    })).filter(row => row.kinds.length > 0),
   }
 }
 

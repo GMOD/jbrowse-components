@@ -1444,15 +1444,24 @@ describe('junctionLegendItems', () => {
   test('keys the junction strands drawn, in strand order', () => {
     expect(
       junctionLegendItems(
-        junctionLegend(new Set([0, 1]), { read: '#d3d3d3' }),
+        junctionLegend(new Set([0, 1]), makeTestPalette()),
       ).map(i => i.label),
     ).toEqual(['Forward transcript strand', 'Transcript strand unknown'])
   })
 
-  test('takes the neutral from the theme it is given', () => {
+  test('keys each strand in the color the palette paints its arcs', () => {
+    const palette = makeTestPalette({
+      colorFwdStrand: [1, 0, 0],
+      colorRevStrand: [0, 0, 1],
+      colorPairLR: [0.5, 0.5, 0.5],
+    })
     expect(
-      junctionLegendItems(junctionLegend(new Set([0]), { read: '#b0b0b0' })),
-    ).toEqual([{ color: '#b0b0b0', label: 'Transcript strand unknown' }])
+      junctionLegendItems(junctionLegend(new Set([1, -1, 0]), palette)),
+    ).toEqual([
+      { color: '#ff0000', label: 'Forward transcript strand' },
+      { color: '#0000ff', label: 'Reverse transcript strand' },
+      { color: '#808080', label: 'Transcript strand unknown' },
+    ])
   })
 
   test('keys each split class drawn in its read arc color, by its junction name', () => {
@@ -1460,8 +1469,8 @@ describe('junctionLegendItems', () => {
     const items = junctionLegendItems(
       junctionLegend(
         new Set([1]),
-        { read: '#d3d3d3' },
-        { kinds: new Set(['splitBack', 'splitForward']), palette },
+        palette,
+        new Set(['splitBack', 'splitForward']),
       ),
     )
     const arcRows = getArcLegendItems(
@@ -1483,13 +1492,7 @@ describe('junctionLegendItems', () => {
   ] as const)('keys the deletion color once for %j, as %s', (kinds, label) => {
     const palette = makeTestPalette()
     expect(
-      junctionLegendItems(
-        junctionLegend(
-          new Set(),
-          { read: '#d3d3d3' },
-          { kinds: new Set(kinds), palette },
-        ),
-      ),
+      junctionLegendItems(junctionLegend(new Set(), palette, new Set(kinds))),
     ).toEqual([
       { color: rgb255(arcCategoryColor(palette, 'splitForward')), label },
     ])
@@ -1502,8 +1505,8 @@ describe('a split read joining two chromosomes', () => {
   })
   const junctions = junctionLegend(
     new Set(),
-    { read: '#d3d3d3' },
-    { kinds: new Set(['splitInterchrom', 'splitForward']), palette },
+    palette,
+    new Set(['splitInterchrom', 'splitForward']),
   )
   const interchrom = rgb255(arcCategoryColor(palette, 'interchrom'))
   const keyed = (arcs: LegendItem[]) =>
@@ -1545,8 +1548,8 @@ describe('the junctions section', () => {
   })
   const junctions = junctionLegend(
     new Set([-1]),
-    { read: '#d3d3d3' },
-    { kinds: new Set(['splitBack', 'splitForward']), palette },
+    palette,
+    new Set(['splitBack', 'splitForward']),
   )
   const scalesWith = (arcs: LegendItem[], junctionLegend = junctions) =>
     getAlignmentsColorScales({
@@ -1570,7 +1573,7 @@ describe('the junctions section', () => {
       legendItems: () => [],
       arcLegendTitle: 'Arc colors',
       arcLegendItems: () => [],
-      junctionLegend: junctionLegend(new Set([-1]), { read: '#d3d3d3' }),
+      junctionLegend: junctionLegend(new Set([-1]), makeTestPalette()),
     })
     expect(strandsOnly.find(s => s.id === 'junctions')).toMatchObject({
       id: 'junctions',
@@ -1606,11 +1609,7 @@ describe('the junctions section', () => {
   })
 
   test('keys gap deletions as their own whatever the read arcs key, and never as split reads', () => {
-    const gapped = junctionLegend(
-      new Set(),
-      { read: '#d3d3d3' },
-      { kinds: new Set(['gapDeletion']), palette },
-    )
+    const gapped = junctionLegend(new Set(), palette, new Set(['gapDeletion']))
     const forward = gapped.rows[0]!.color
     const withoutSplits = scalesWith(
       getArcLegendItems(new Set(['normalInsert']), palette),
@@ -1628,8 +1627,8 @@ describe('the junctions section', () => {
       getArcLegendItems(new Set(['splitForward']), palette),
       junctionLegend(
         new Set(),
-        { read: '#d3d3d3' },
-        { kinds: new Set(['gapDeletion', 'splitForward']), palette },
+        palette,
+        new Set(['gapDeletion', 'splitForward']),
       ),
     )
     expect(rows(withSplits, 'junctions')).toEqual([
@@ -1722,7 +1721,7 @@ describe('the alignment marks section', () => {
         legendItems: () => [{ color: 'red', label: '5mC' }],
         arcLegendTitle: 'Arc colors',
         arcLegendItems: () => [],
-        junctionLegend: junctionLegend(new Set(), { read: '#d3d3d3' }),
+        junctionLegend: junctionLegend(new Set(), palette),
         cigarMarks,
       }).filter(s => s.kind === 'categorical' && s.entries.length > 0)
     expect(

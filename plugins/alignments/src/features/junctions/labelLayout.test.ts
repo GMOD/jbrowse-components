@@ -7,11 +7,11 @@ import {
   makeTestRenderState,
 } from '../../LinearAlignmentsDisplay/testUtils.ts'
 import { buildJunctionsBandFeeds } from './bandFeed.ts'
-import { JUNCTION_LABEL_FONT_SIZE } from './computeOverlay.ts'
 import { kindFootDirections, splitClassOf } from './junctionClass.ts'
 import { junctionKey } from './junctions.ts'
 import {
   JUNCTION_LABEL_DIVIDER_CLEARANCE_PX,
+  JUNCTION_LABEL_FONT_SIZE,
   JUNCTION_LABEL_GAP_PX,
   JUNCTION_LABEL_REACH,
   layOutJunctionCounts,

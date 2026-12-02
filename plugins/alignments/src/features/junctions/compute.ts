@@ -76,9 +76,10 @@ export function gapDeletionJunctions(
 // typically small, so the string-key cost is negligible vs needing two parallel
 // maps.
 //
-// One arc per *junction*, not per (junction, strand): a per-strand split
-// stacked arcs with identical paths whose labels each showed one strand's
-// share (20 fwd/3 rev/2 untagged read as "20" on 25 reads). Mixed strands at one junction are ordinary:
+// One arc per *junction*, not per (junction, strand): an arc's geometry is its
+// start and end alone, so a per-strand split stacked arcs on one path whose
+// labels each showed one strand's share (20 fwd/3 rev/2 untagged read as "20"
+// on 25 reads). Mixed strands at one junction are ordinary:
 // `getEffectiveStrand` returns 0 for any read without an XS/TS/ts tag, so a
 // merged BAM, or minimap2 emitting `ts` only for recognized motifs, routinely
 // yields tagged and untagged reads on the same junction.

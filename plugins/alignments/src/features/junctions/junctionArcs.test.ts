@@ -1,21 +1,10 @@
 import {
-  colorFwdStrand,
-  colorPairLR,
-  colorPairLRDark,
-  colorRevStrand,
-  resolvePalette,
-} from '@jbrowse/core/ui/palette'
-
-import {
   junctionData,
   makePileupDataResult,
 } from '../../RenderAlignmentDataRPC/pileupData.fixture.ts'
-import {
-  JUNCTION_APEX_CLEARANCE_PX,
-  junctionArcColor,
-} from './computeOverlay.ts'
 import { computeJunctionArcs } from './junctionArcs.fixture.ts'
 import { junctionKey } from './junctions.ts'
+import { JUNCTION_APEX_CLEARANCE_PX } from './labelLayout.ts'
 
 import type { PileupDataResult } from '../../RenderAlignmentDataRPC/types.ts'
 import type { ComputeJunctionArcsOpts } from './junctionArcs.fixture.ts'
@@ -197,15 +186,6 @@ test('suppresses the count label when the digits, not the span, overflow', () =>
   const showByStart = new Map(arcs.map(a => [a.start, a.label !== undefined]))
   expect(showByStart.get(100)).toBe(true)
   expect(showByStart.get(500)).toBe(false)
-})
-
-test('tints arcs with the read-alignment strand colors, the neutral from the theme', () => {
-  const light = resolvePalette().alignmentFill
-  const dark = resolvePalette({ themeName: 'darkMinimal' }).alignmentFill
-  expect(junctionArcColor(1, light)).toBe(colorFwdStrand)
-  expect(junctionArcColor(-1, light)).toBe(colorRevStrand)
-  expect(junctionArcColor(0, light)).toBe(colorPairLR)
-  expect(junctionArcColor(0, dark)).toBe(colorPairLRDark)
 })
 
 test('places each arc on the side its junction key was assigned', () => {

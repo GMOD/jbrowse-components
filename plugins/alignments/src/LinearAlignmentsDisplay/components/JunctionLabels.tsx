@@ -5,7 +5,7 @@ import { abgrToCssRgba } from '@jbrowse/render-core/marks'
 import {
   JUNCTION_LABEL_FONT_SIZE,
   JUNCTION_LABEL_HALO_WIDTH,
-} from '../../features/junctions/computeOverlay.ts'
+} from '../../features/junctions/labelLayout.ts'
 
 import type { JunctionLabel } from '../../features/junctions/labelLayout.ts'
 

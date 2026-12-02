@@ -11,7 +11,6 @@ import {
   JUNCTION_LANE_SIDE,
   buildJunctionsBandFeeds,
 } from './bandFeed.ts'
-import { visibleRegionJunctions } from './computeOverlay.ts'
 import { mergeJunctions } from './junctions.ts'
 
 import type { WorkerPileupData } from '../../RenderAlignmentDataRPC/types.ts'
@@ -73,7 +72,10 @@ export function computeJunctionArcs(opts: ComputeJunctionArcsOpts) {
   const displayed = opts.displayed ?? ALL_OF_CHR1
   const junctions = [
     ...mergeJunctions(
-      visibleRegionJunctions(opts.rpcDataMap, opts.visibleRegions),
+      opts.visibleRegions.flatMap(r => {
+        const data = opts.rpcDataMap.get(r.displayedRegionIndex)
+        return data ? [{ refName: r.refName, data }] : []
+      }),
       opts,
     ).values(),
   ]

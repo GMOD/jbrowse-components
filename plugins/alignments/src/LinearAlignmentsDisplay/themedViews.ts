@@ -276,8 +276,8 @@ export function themedViews(self: ThemedHost) {
         arcLegendItems: () => self.connectionLegendItems(palette),
         junctionLegend: junctionLegend(
           self.junctionLegendKeys.strands,
-          theme.alignmentFill,
-          { kinds: self.junctionLegendKeys.kinds, palette },
+          palette,
+          self.junctionLegendKeys.kinds,
         ),
         cigarMarks: cigarMarkLegendItems(
           self.cigarMarkKinds,

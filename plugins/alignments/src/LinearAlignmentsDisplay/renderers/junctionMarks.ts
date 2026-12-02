@@ -13,12 +13,12 @@ import {
   JUNCTION_MAX_STROKE_PX,
   junctionColor,
 } from '../../features/junctions/bandFeed.ts'
+import { junctionClass } from '../../features/junctions/junctionClass.ts'
 import {
   JUNCTION_APEX_CLEARANCE_PX,
   junctionLabelSpanPx,
-} from '../../features/junctions/computeOverlay.ts'
-import { junctionClass } from '../../features/junctions/junctionClass.ts'
-import { layOutJunctionCounts } from '../../features/junctions/labelLayout.ts'
+  layOutJunctionCounts,
+} from '../../features/junctions/labelLayout.ts'
 import { sectionRenderState } from './rendererTypes.ts'
 
 import type {
