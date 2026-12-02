@@ -79,7 +79,10 @@ async function act(page: Page, step: TourStep) {
     } else if (step.type === 'hover') {
       await page.mouse.move(at.x, at.y)
     } else if (step.type === 'type') {
-      await page.mouse.click(at.x, at.y, { count: 3 })
+      await page.mouse.click(at.x, at.y)
+      await page.keyboard.down('Control')
+      await page.keyboard.press('a')
+      await page.keyboard.up('Control')
       // a tab or a newline typed as a key leaves the field or submits it
       await (/[\t\n]/.test(step.value)
         ? page.keyboard.sendCharacter(step.value)

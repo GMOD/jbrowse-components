@@ -153,7 +153,7 @@ export function instructionFor(step: TourStep) {
     const field = label ? named : 'the highlighted field'
     return step.type === 'type'
       ? isLong(step.value)
-        ? `Paste this into ${field}`
+        ? `Replace the text in ${field} with this`
         : `Type “${step.value}” into ${field}`
       : `${VERB[step.type]} ${named}`
   }

@@ -36,10 +36,9 @@ const {
 const SEQUENCE_TYPE = '[aria-label="Sequence type"]'
 const sequenceType = (mode: string) => `[data-testid="sequence_type_${mode}"]`
 
-// A highlight row's location cell, which is a link that navigates. The
-// `.MuiDataGrid-cell` prefix is what tells it from its column header, which
-// carries the same `data-field`.
-const LOCATION_LINK_CELL = '.MuiDataGrid-cell[data-field="locString"]'
+// A highlight row's location, which is a link that navigates and the only link
+// in the table's body.
+const LOCATION_LINK_CELL = '[data-testid="highlight-table"] tbody a'
 
 export const uiVideos: VideoSpec[] = [
   // A LOOP, which is what highlights.md is about and what neither of its two
