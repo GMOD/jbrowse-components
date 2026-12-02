@@ -199,8 +199,7 @@ and moves to the next step once it is done.
 - A target is a CSS `selector`, a control's visible `text`, or an `anchor` at a
   locus: `{ "loc": "chr10:89,620,000", "trackId": "genes" }`. A `drag` takes a
   `fromAnchor` and a `toAnchor`.
-- `say` is shown from its step until a later one replaces it, and `done` after
-  the last step.
+- `say` is shown with its step, and `done` after the last step.
 - The **Open and follow along** link under a video in these docs opens its
   session with the video's route as the tour.
 

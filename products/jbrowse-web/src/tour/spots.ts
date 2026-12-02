@@ -141,16 +141,33 @@ const VERB = {
 export const isLong = (value: string) =>
   value.length > 40 || value.includes('\n')
 
+// What an end of a drag is called: the locus, the label or the control it
+// names, so the line says what is being dragged where.
+function anchorName(anchor: TourAnchor) {
+  const label =
+    anchor.text ?? (anchor.selector ? controlLabel(anchor.selector) : undefined)
+  return anchor.loc ?? (label ? `“${label}”` : undefined)
+}
+
+// "Ringed", since "highlighted" is a JBrowse feature a tour can be about.
 export function instructionFor(step: TourStep) {
   if (step.type === 'press') {
     return `Press ${step.key}`
   } else if (step.type === 'drag') {
-    return 'Drag from the first marker to the second'
+    const from = anchorName(step.fromAnchor)
+    const to = anchorName(step.toAnchor)
+    const where =
+      step.fromAnchor.band === undefined ? '' : ' along the ringed strip'
+    return `Drag${where} from ${from ?? 'the first marker'} to ${to ?? 'the second'}`
   } else {
     const label =
       step.text ?? (step.selector ? controlLabel(step.selector) : undefined)
-    const named = label ? `“${label}”` : 'the highlighted spot'
-    const field = label ? named : 'the highlighted field'
+    const named = label
+      ? `“${label}”`
+      : step.anchor?.loc
+        ? `at ${step.anchor.loc}`
+        : 'the ringed control'
+    const field = label ? named : 'the ringed field'
     return step.type === 'type'
       ? isLong(step.value)
         ? `Replace the text in ${field} with this`

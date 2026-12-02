@@ -5,6 +5,7 @@ import { ThemeProvider } from '@mui/material'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 
 import TourPlayer from './TourPlayer.tsx'
+import { instructionFor } from './spots.ts'
 import { parseTour } from './tour.ts'
 
 const POLL = 200
@@ -108,16 +109,16 @@ test('a tour rings each target and moves on as the reader takes the step', () =>
 
   press(screen.getByTestId('menu'), { clientX: 50, clientY: 20 })
   expect(instruction()).toBe('Click “Highlights”')
-  // the phase line stands until a later step replaces it
-  expect(screen.getByTestId('tour-card').textContent).toContain('Open it')
+  // a line belongs to the step that carries it, so it cannot lag behind
+  expect(screen.getByTestId('tour-card').textContent).not.toContain('Open it')
   tick()
   // the card quotes the label, and the ring is on the menu item, not the card
   expect(screen.getByTestId('tour-ring').style.top).toBe('56px')
   press(screen.getByText('Highlights'), { clientX: 50, clientY: 70 })
 
-  expect(instruction()).toBe('Type “PTEN” into the highlighted field')
+  expect(instruction()).toBe('Type “PTEN” into the ringed field')
   fireEvent.input(screen.getByTestId('label'), { target: { value: 'PT' } })
-  expect(instruction()).toBe('Type “PTEN” into the highlighted field')
+  expect(instruction()).toBe('Type “PTEN” into the ringed field')
   fireEvent.input(screen.getByTestId('label'), { target: { value: 'pten' } })
 
   expect(instruction()).toBe('Press Enter')
@@ -135,7 +136,7 @@ test('going straight to the next target takes both steps', () => {
   tick()
   expect(instruction()).toBe('Click “View menu”')
   press(screen.getByText('Highlights'), { clientX: 50, clientY: 70 })
-  expect(instruction()).toBe('Type “PTEN” into the highlighted field')
+  expect(instruction()).toBe('Type “PTEN” into the ringed field')
 })
 
 test('a selector the browser rejects rings nothing and breaks nothing', () => {
@@ -151,8 +152,27 @@ test('a selector the browser rejects rings nothing and breaks nothing', () => {
     </ThemeProvider>,
   )
   tick()
-  expect(instruction()).toBe('Click the highlighted spot')
+  expect(instruction()).toBe('Click the ringed control')
   expect(screen.queryByTestId('tour-ring')).toBeNull()
+})
+
+test('a drag and a click on a locus say where', () => {
+  const steps = [
+    {
+      type: 'drag',
+      fromAnchor: { loc: 'chr10:100', band: '.strip' },
+      toAnchor: { loc: 'chr10:200', band: '.strip' },
+    },
+    { type: 'drag', fromAnchor: { text: 'lncRNA' }, toAnchor: {} },
+    { type: 'click', anchor: { trackId: 'genes', loc: 'chr10:150' } },
+  ]
+  expect(
+    parseTour(JSON.stringify({ goal: 'x', steps }))?.steps.map(instructionFor),
+  ).toEqual([
+    'Drag along the ringed strip from chr10:100 to chr10:200',
+    'Drag from “lncRNA” to the second',
+    'Click at chr10:150',
+  ])
 })
 
 test('a tour with a step this build cannot read is not played', () => {

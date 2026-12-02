@@ -12,7 +12,6 @@ import {
   spotHolds,
   stepSpots,
 } from './spots.ts'
-import { sayAt } from './tour.ts'
 
 import type { Spot } from './spots.ts'
 import type { Tour, TourStep } from './tour.ts'
@@ -252,9 +251,11 @@ const TourPlayer = observer(function TourPlayer({
             ? `${tour.goal} · step ${index + 1} of ${steps.length}`
             : tour.goal}
         </Typography>
-        <Typography>
-          {step ? sayAt(tour, index) : (tour.done ?? 'That is the whole route')}
-        </Typography>
+        {step && !step.say ? null : (
+          <Typography>
+            {step ? step.say : (tour.done ?? 'That is the whole route')}
+          </Typography>
+        )}
         {step ? (
           <Typography variant="subtitle2" data-testid="tour-instruction">
             {instructionFor(step)}

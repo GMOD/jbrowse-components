@@ -21,7 +21,7 @@ export interface TourTarget {
 }
 
 interface Said {
-  // what this phase of the tour is for, shown until a later step replaces it
+  // what the steps from this one on are for, shown with this step
   say?: string
 }
 
@@ -115,10 +115,4 @@ export function parseTour(text: string) {
   } catch {
     return undefined
   }
-}
-
-// The line a step shows is the last `say` at or before it.
-export function sayAt(tour: Tour, index: number) {
-  return tour.steps.slice(0, index + 1).findLast(step => step.say !== undefined)
-    ?.say
 }
