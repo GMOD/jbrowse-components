@@ -45,6 +45,30 @@
           "uri": "https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/CB4856_chrV.fa.gz"
         }
       }
+    },
+    {
+      "name": "DL238_CLR",
+      "displayName": "C. elegans DL238, Lee et al. 2021 contig 11 (GCA_016989505.1)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "DL238_CLR-refseq",
+        "adapter": {
+          "type": "BgzipFastaAdapter",
+          "uri": "https://jbrowse.org/demos/celegans_pangenome/chrII_bubble/DL238_ctg11.fa.gz"
+        }
+      }
+    },
+    {
+      "name": "MY2693",
+      "displayName": "C. elegans MY2693 contig 5 (GCA_016989105.1)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "MY2693-refseq",
+        "adapter": {
+          "type": "BgzipFastaAdapter",
+          "uri": "https://jbrowse.org/demos/celegans_pangenome/chrII_bubble/MY2693_ctg5.fa.gz"
+        }
+      }
     }
   ],
   "tracks": [
@@ -89,6 +113,33 @@
         "uri": "https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/CB4856_vs_ce11.paf",
         "queryAssembly": "CB4856",
         "targetAssembly": "ce11"
+      }
+    },
+    {
+      "type": "SyntenyTrack",
+      "trackId": "DL238_CLR_vs_MY2693",
+      "name": "DL238 contig 11 vs MY2693 contig 5 (minimap2 asm20)",
+      "assemblyNames": [
+        "DL238_CLR",
+        "MY2693"
+      ],
+      "adapter": {
+        "type": "PAFAdapter",
+        "uri": "https://jbrowse.org/demos/celegans_pangenome/chrII_bubble/DL238_vs_MY2693.paf",
+        "queryAssembly": "DL238_CLR",
+        "targetAssembly": "MY2693"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "DL238_bubble_matches_in_MY2693",
+      "name": "Bubble sequence that matches MY2693 elsewhere",
+      "assemblyNames": [
+        "DL238_CLR"
+      ],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "https://jbrowse.org/demos/celegans_pangenome/chrII_bubble/bubble_matches_in_MY2693.bed"
       }
     }
   ]

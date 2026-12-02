@@ -6,8 +6,8 @@ import { GRAPH_DRAWN, cutNear, graphTrack, local } from './graph-fixtures.ts'
 import type { Annotation, ScreenshotSpec } from '../screenshot-spec-types.ts'
 
 const CONFIG = local('test_data/graphgenomeview/pangenome_nonhuman.json')
-const HAIRPIN_CONFIG = local(
-  'test_data/graphgenomeview/celegans_n2_hairpin.json',
+const SYNTENY_LOCI_CONFIG = local(
+  'test_data/graphgenomeview/celegans_synteny_loci.json',
 )
 
 interface Species {
@@ -169,7 +169,6 @@ const CYP28D1_RECORD = 'chr2L:5,211,800'
 const PEEL1_RECORD = 'chrI:2,348,000'
 const SUP35_RECORD = 'chrIII:11,120,000'
 const GLC1_RECORD = 'chrV:16,207,000'
-const CHRII_HYPERDIVERGENT_RECORD = 'chrII:1,630,000'
 const HAIRPIN_LEFT_ARM = 'chrV:16,653,000'
 const HAIRPIN_RIGHT_ARM = 'chrV:16,662,000'
 
@@ -391,33 +390,13 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       ),
     ],
   }),
-  // Twenty-five alleles of 48 to 144 kb in one hyperdivergent record, no
-  // graph pane: they knot at any spread. DL238's is 144 kb (allele 18) and
-  // MY2693's 77 kb (allele 10), both in the rarest alleles' shared color.
-  locusSpec({
-    name: 'pangenome/worm_chrII_hyperdivergent',
-    species: worm,
-    loc: 'chrII:1,605,001-1,675,000',
-    sortAt: 1_630_000,
-    annotations: [
-      {
-        type: 'text',
-        text: 'one record: 25 alleles of 48 to 144 kb',
-        fontSize: 18,
-        leader: true,
-        anchor: { trackId: worm.vcf, loc: CHRII_HYPERDIVERGENT_RECORD },
-        dx: 200,
-        dy: -60,
-      },
-    ],
-  }),
   // DL238 above ce11, CB4856 below. Each strain's one arm aligns forward to
   // one ce11 copy and reversed to the other: DL238's to the right copy
   // forward, CB4856's to the left.
   {
     mode: 'url',
     name: 'pangenome/worm_n2_hairpin_synteny',
-    url: sessionSpec(HAIRPIN_CONFIG, {
+    url: sessionSpec(SYNTENY_LOCI_CONFIG, {
       views: [
         {
           type: 'LinearSyntenyView',
@@ -460,5 +439,51 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportWidth: 1400,
     viewportHeight: 790,
+  },
+  // DL238's ~83 kb (Lee et al. 2021's contig 11, 1,664,865-1,748,588) where
+  // MY2693's contig 5 has 135 bp: a two-strain graph draws it as DL238's
+  // alone. Ribbons by identity show its 78 to 91% matches back to MY2693's
+  // own locus, and the feature track the parts that match MY2693 on other
+  // contigs, among them a 1.6 kb repeat at 47 places.
+  {
+    mode: 'url',
+    name: 'pangenome/worm_chrII_bubble_synteny',
+    url: sessionSpec(SYNTENY_LOCI_CONFIG, {
+      views: [
+        {
+          type: 'LinearSyntenyView',
+          views: [
+            {
+              assembly: 'DL238_CLR',
+              loc: 'JAFETN010000011.1:1,630,001-1,790,000',
+              tracks: [
+                { trackId: 'DL238_bubble_matches_in_MY2693', height: 130 },
+              ],
+              highlight: [
+                {
+                  assemblyName: 'DL238_CLR',
+                  refName: 'JAFETN010000011.1',
+                  start: 1_664_864,
+                  end: 1_748_588,
+                  label: 'the 83 kb bubble',
+                },
+              ],
+            },
+            {
+              assembly: 'MY2693',
+              loc: 'JAFETW010000005.1:1,655,001-1,740,000',
+            },
+          ],
+          tracks: [['DL238_CLR_vs_MY2693']],
+          levelHeights: [360],
+          collapseEmptyRows: true,
+          encoding: { color: 'identity' },
+        },
+      ],
+    }),
+    readySelector: displayPainted('synteny_canvas'),
+    readyTimeout: 120000,
+    viewportWidth: 1400,
+    viewportHeight: 760,
   },
 ]
