@@ -76,6 +76,12 @@
       "https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bigWigToBedGraph"
     ]
   },
+  "twoBitToFa": {
+    "conda": "ucsc-twobittofa",
+    "download": [
+      "https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/twoBitToFa"
+    ]
+  },
   "datasets": {
     "conda": "ncbi-datasets-cli",
     "download": [
