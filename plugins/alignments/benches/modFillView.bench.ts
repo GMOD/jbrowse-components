@@ -6,7 +6,7 @@
 //   node --expose-gc plugins/alignments/benches/modFillView.bench.ts --skip-flag=.
 //
 // Flags: --rounds=<n> (default 20), --bam=<dir>, --file, --refName, --start,
-// --end, --skip-flag=<?|.>, --allow-diff
+// --end, --skip-flag=<?|.>, --allow-diff, --context=<CG|all|CHG,CHH|...>
 //
 // The harness rules (interleave, min-of-rounds, a control, an identity check
 // before any timing is believed) are in agent-docs/reference/BENCHMARKING.md.
@@ -44,6 +44,10 @@
 //                 and `expected.toLowerCase()` beside it
 //   charcode    — the predicate as it ships: `& ~0x20` on the char code
 //   control     — a THIRD, separately-declared copy of `charcode`
+//   shipped     — the real `extractMethylation`, under `--context` (CpG by
+//                 default). Run the file on two trees to price a change to
+//                 the shipped predicate, reading shipped against `charcode`,
+//                 which stays the same code in both
 //
 // Each arm carries its own longhand copy of the whole chain below the predicate
 // — the ref-pos walk, the binning, the winner selection — so no call site is
@@ -107,7 +111,7 @@ import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import { getModPositions } from '@jbrowse/modifications-utils'
 
 import { extractMethylation } from '../src/features/modification/extract.ts'
-import { DEFAULT_BASES_FILTER } from '../src/shared/basesFilter.ts'
+import { basesFilterOf } from '../src/shared/basesFilter.ts'
 
 import type { ModificationEntry } from '../src/shared/webglRpcTypes.ts'
 import type { BamRecord } from '@gmod/bam'
@@ -131,6 +135,14 @@ const END = Number(arg('end', '400000'))
 // '?' is the fixture's own flag; '.' doctors it into the fill-walk regime.
 const SKIP_FLAG = arg('skip-flag', '?')
 const ALLOW_DIFF = process.argv.includes('--allow-diff')
+// The shipped arm's context, written as a config would write it, so the same
+// flag reads on a tree from before context sets
+const CONTEXT = arg('context', 'CG')
+const SHIPPED_FILTER = basesFilterOf([
+  CONTEXT === 'all'
+    ? { field: 'context' }
+    : { field: 'context', oneOf: CONTEXT.split(',') },
+])
 
 const ABGR_5MC = cssColorToABGR(methylated5mC)
 const ABGR_UNMOD = cssColorToABGR(unmethylated5mC)
@@ -695,7 +707,7 @@ function driveShipped(reads: Read[], region: Region) {
       region,
       r.data,
       out,
-      DEFAULT_BASES_FILTER,
+      SHIPPED_FILTER,
     )
   }
   return out
@@ -833,10 +845,14 @@ async function main() {
   }
 
   const ref = lines(outChar)
+  // The copies score CpG, so the shipped arm under another context draws
+  // other marks by construction.
   for (const [name, out] of [
     ['string-ctx', outStr],
     ['control', outCtl],
-    ['shipped extractMethylation', outShipped],
+    ...(CONTEXT === 'CG'
+      ? [['shipped extractMethylation', outShipped] as const]
+      : []),
   ] as const) {
     const diff = firstDifference(lines(out), ref)
     if (diff) {
@@ -847,11 +863,16 @@ async function main() {
     }
   }
   console.log(
-    `identity: all arms agree on ${outChar.length.toLocaleString()} marks`,
+    `identity: all arms agree on ${outChar.length.toLocaleString()} marks; shipped under context ${CONTEXT} draws ${outShipped.length.toLocaleString()}`,
   )
 
-  const best = { 'string-ctx': Infinity, charcode: Infinity, control: Infinity }
-  const emitted = { 'string-ctx': 0, charcode: 0, control: 0 }
+  const best = {
+    'string-ctx': Infinity,
+    charcode: Infinity,
+    control: Infinity,
+    shipped: Infinity,
+  }
+  const emitted = { 'string-ctx': 0, charcode: 0, control: 0, shipped: 0 }
   for (let i = 0; i < ROUNDS; i++) {
     let out: ModificationEntry[] = []
     best['string-ctx'] = Math.min(
@@ -875,17 +896,32 @@ async function main() {
       }),
     )
     emitted.control = out.length
+    best.shipped = Math.min(
+      best.shipped,
+      time(() => {
+        out = driveShipped(reads, region)
+      }),
+    )
+    emitted.shipped = out.length
   }
 
   console.log(`\nmin of ${ROUNDS} rounds:`)
   console.log('  arm           ms      vs string-ctx   marks')
-  for (const name of ['string-ctx', 'charcode', 'control'] as const) {
+  for (const name of [
+    'string-ctx',
+    'charcode',
+    'control',
+    'shipped',
+  ] as const) {
     console.log(
       `  ${name.padEnd(12)} ${best[name].toFixed(1).padStart(7)}   ${(best['string-ctx'] / best[name]).toFixed(3).padStart(7)}x   ${emitted[name].toLocaleString().padStart(9)}`,
     )
   }
   console.log(
     `\ncontrol vs charcode: ${(best.charcode / best.control).toFixed(3)}x — a row whose control is far from 1.00 measured nothing`,
+  )
+  console.log(
+    `shipped vs charcode: ${(best.charcode / best.shipped).toFixed(3)}x — compare this line across two trees`,
   )
 }
 
