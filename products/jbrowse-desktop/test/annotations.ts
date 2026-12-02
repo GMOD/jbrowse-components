@@ -1,5 +1,6 @@
 import {
   ANNOTATION_OVERLAY_ID,
+  assertOverlayDrawn,
   assertValidAnnotations,
   drawAnnotationOverlay,
   parseAnnotationLocus,
@@ -59,17 +60,11 @@ export async function drawAnnotations(
     anchor: resolveAnchor(a.anchor),
     fromAnchor: resolveAnchor(a.fromAnchor),
   }))
-  const { unresolved, offFrame } = await driver.executeScript<
-    ReturnType<typeof drawAnnotationOverlay>
-  >(drawAnnotationOverlay, items, ANNOTATION_OVERLAY_ID)
-  if (unresolved.length > 0) {
-    throw new Error(
-      `annotation anchors resolved to nothing: ${unresolved.join(', ')}`,
-    )
-  }
-  if (offFrame.length > 0) {
-    throw new Error(
-      `annotations drew outside the capture: ${offFrame.join(', ')}`,
-    )
-  }
+  assertOverlayDrawn(
+    await driver.executeScript<ReturnType<typeof drawAnnotationOverlay>>(
+      drawAnnotationOverlay,
+      items,
+      ANNOTATION_OVERLAY_ID,
+    ),
+  )
 }

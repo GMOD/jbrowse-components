@@ -1,5 +1,11 @@
-import type { AnnotationAnchor } from './annotationOverlay.ts'
-import type { ViewportRect } from './graphAnchor.ts'
+import { withViewHandle } from './annotationOverlay.ts'
+
+import type {
+  AnchorTrack,
+  AnchorView,
+  AnnotationAnchor,
+  LocatedView,
+} from './annotationOverlay.ts'
 import type { Page } from 'puppeteer'
 
 // A residue of a protein view's Mol* structure, in viewport CSS px: where the
@@ -26,69 +32,61 @@ export function parseResidue(residue: string): ResidueId {
   return { chain: match[1]!, seq: Number(match[2]) }
 }
 
-// Page context: serialized whole, so it closes over nothing out here. The
-// interfaces are the structural slice of Mol* it reads, declared here because
-// `window.JBrowseSession` is untyped from a harness script.
-export function residueRectInPage(
-  viewPath: number[] | null,
-  id: ResidueId,
-  wantBounds: boolean,
-) {
-  interface Column<T> {
-    value: (i: number) => T
+interface Column<T> {
+  value: (i: number) => T
+}
+interface Unit {
+  kind: number
+  elements: ArrayLike<number>
+  conformation: {
+    position: (element: number, out: number[]) => number[]
   }
-  interface Unit {
-    kind: number
-    elements: ArrayLike<number>
-    conformation: {
-      position: (element: number, out: number[]) => number[]
-    }
-    model: {
-      atomicHierarchy: {
-        chainAtomSegments: { index: ArrayLike<number> }
-        residueAtomSegments: { index: ArrayLike<number> }
-        chains: { auth_asym_id: Column<string> }
-        residues: { auth_seq_id: Column<number> }
-        atoms: { label_atom_id: Column<string> }
-      }
+  model: {
+    atomicHierarchy: {
+      chainAtomSegments: { index: ArrayLike<number> }
+      residueAtomSegments: { index: ArrayLike<number> }
+      chains: { auth_asym_id: Column<string> }
+      residues: { auth_seq_id: Column<number> }
+      atoms: { label_atom_id: Column<string> }
     }
   }
-  interface Plugin {
-    canvas3d?: {
-      camera: { project: (out: number[], point: number[]) => number[] }
-      webgl: { gl: { canvas: HTMLCanvasElement } }
-    }
-    managers: {
-      structure: {
-        hierarchy: {
-          current: {
-            structures: {
-              cell: {
-                state?: { isHidden?: boolean }
-                obj?: { data: { units: Unit[] } }
-              }
-            }[]
-          }
+}
+interface Plugin {
+  canvas3d?: {
+    camera: { project: (out: number[], point: number[]) => number[] }
+    webgl: { gl: { canvas: HTMLCanvasElement } }
+  }
+  managers: {
+    structure: {
+      hierarchy: {
+        current: {
+          structures: {
+            cell: {
+              state?: { isHidden?: boolean }
+              obj?: { data: { units: Unit[] } }
+            }
+          }[]
         }
       }
     }
   }
-  interface View {
-    views?: View[]
-    molstarPluginContext?: Plugin
-  }
-  const session = (window as unknown as { JBrowseSession?: View })
-    .JBrowseSession
-  let view: View | undefined
-  if (viewPath) {
-    view = session
-    for (const i of viewPath) {
-      view = view?.views?.[i]
-    }
-  } else {
-    view = session?.views?.find(v => v.molstarPluginContext)
-  }
-  const plugin = view?.molstarPluginContext
+}
+interface StructureView extends AnchorView {
+  views?: StructureView[]
+  molstarPluginContext?: Plugin
+}
+
+// Page context: serialized whole, so it closes over nothing out here. The
+// interfaces are the structural slice of Mol* it reads. Without a `view` the
+// anchor is located at the session root, whose first protein view it takes.
+export function residueRectInPage(
+  { view }: LocatedView<AnchorTrack, StructureView>,
+  id: ResidueId,
+  wantBounds: boolean,
+) {
+  const plugin =
+    view?.molstarPluginContext ??
+    view?.views?.find(v => v.molstarPluginContext)?.molstarPluginContext
   const canvas3d = plugin?.canvas3d
   if (!plugin || !canvas3d) {
     return undefined
@@ -163,25 +161,20 @@ export function residueRectInPage(
 }
 
 /**
- * Where the protein view's camera drew `anchor.residue`: its atoms' bounds for
- * a box, else the centroid of its side chain (of every atom for a glycine). Undefined when no protein view, canvas or
- * residue is there, so the caller fails the spec by name.
+ * Where the protein view's camera drew `residue`: its atoms' bounds for a box,
+ * else the centroid of its side chain (of every atom for a glycine). Undefined
+ * when no protein view, canvas or residue is there, so the caller fails the
+ * spec by name.
  */
-export function residueRect(
+export const residueRect = (
   page: Page,
   anchor: AnnotationAnchor,
+  residue: string,
   wantBounds: boolean,
-): Promise<ViewportRect | undefined> {
-  const path =
-    anchor.view === undefined
-      ? null
-      : Array.isArray(anchor.view)
-        ? anchor.view
-        : [anchor.view]
-  return page.evaluate(
-    residueRectInPage,
-    path,
-    parseResidue(anchor.residue!),
-    wantBounds,
+) =>
+  withViewHandle(
+    page,
+    anchor.view === undefined ? { view: [] } : anchor,
+    located =>
+      located.evaluate(residueRectInPage, parseResidue(residue), wantBounds),
   )
-}

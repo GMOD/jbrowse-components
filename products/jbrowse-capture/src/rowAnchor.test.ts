@@ -2,6 +2,7 @@
  * @jest-environment <rootDir>/config/jest/jsdom.cjs
  */
 /// <reference types="jest" />
+import { locateViewInPage } from './annotationOverlay.ts'
 import { rowRectInPage } from './rowAnchor.ts'
 
 const TRACK = { left: 10, top: 100, width: 800, height: 300 }
@@ -59,7 +60,11 @@ function setSession(overrides: DisplayOverrides = {}) {
 }
 
 const rect = (name: string, region?: { start: number; end: number }) =>
-  rowRectInPage([0], 'vcf', name, region && { refName: 'chr1', ...region })
+  rowRectInPage(
+    locateViewInPage([0], 'vcf'),
+    name,
+    region && { refName: 'chr1', ...region },
+  )
 
 beforeAll(() => {
   ;(globalThis as { CSS?: unknown }).CSS ??= { escape: (s: string) => s }
@@ -160,5 +165,7 @@ test('a band whose name a row also answers to misses', () => {
 
 test('a track with no row display misses', () => {
   setSession()
-  expect(rowRectInPage([0], 'genes', 'a', undefined)).toBeUndefined()
+  expect(
+    rowRectInPage(locateViewInPage([0], 'genes'), 'a', undefined),
+  ).toBeUndefined()
 })

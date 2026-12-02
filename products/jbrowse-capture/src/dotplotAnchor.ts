@@ -1,121 +1,94 @@
-import { parseAnchorLocus, viewPathOf } from './annotationOverlay.ts'
+import { parseAnchorLocus, withViewHandle } from './annotationOverlay.ts'
 
-import type { AnchorLocus, AnnotationAnchor } from './annotationOverlay.ts'
-import type { ViewportRect } from './graphAnchor.ts'
+import type {
+  AnchorLocus,
+  AnchorTrack,
+  AnchorView,
+  AnnotationAnchor,
+  LocatedView,
+} from './annotationOverlay.ts'
 import type { Page } from 'puppeteer'
 
-// Where a DotplotView drew a pair of loci, in viewport CSS px.
-//
-// The LGV sibling of this is `getHighlightCoords`, which the overlay calls from
-// page context (`annotationOverlay.ts`'s modelRect). A dotplot cannot be reached
-// that way for the same reason a graph cannot: the plot is one canvas with no
-// element per feature, so a callout on a block would be a raw viewport
-// coordinate — correct only for the width, the assembly order and the zoom it
-// was measured against, with nothing to say when one of those moved. This is the
-// `graphAnchor.ts` treatment: resolve it out here, against the live model.
-//
-// Two axes, so an anchor names up to two loci. `hLoc` is the horizontal
-// (`hview`) axis and `vLoc` the vertical one; either may be omitted, and the
-// omitted axis spans the whole plot — which is what a callout on "this
-// chromosome, whatever it pairs with" wants. Naming neither is not a dotplot
-// anchor at all, and `annotations.ts` never routes one here. A bare refName
-// (`4A`) is the whole chromosome, so the cell two bare names make is the box
-// an off-diagonal block sits in, with no chromosome length in the spec.
-//
-// The vertical axis is INVERTED against the layout: a dotplot's origin is the
-// bottom-left, so a base's screen y is `viewHeight - alongPx`, the same flip the
-// model's own `pxToBp` round trip makes (`DotplotView/model.ts`, the rubberband
-// region). Reading the layout offset straight through as y puts every callout on
-// the wrong half of the plot, mirrored about the middle — which looks like a
-// plausible position rather than like a bug.
-//
-// Returns undefined when the view, an axis, the canvas or a refName isn't there,
-// so the caller fails the spec by name rather than parking a callout at (0,0).
-export async function dotplotAnchorRect(
+interface Axis {
+  offsetPx: number
+  displayedRegions: { refName: string; start: number; end: number }[]
+  // a bare px offset into the concatenated regions, not the `{ index,
+  // offsetPx }` the `bpToPx` util returns: reading `.offsetPx` off it lands the
+  // callout in the top-left corner through a NaN rather than failing
+  bpToPx: (args: { refName: string; coord: number }) => number | undefined
+}
+
+interface DotplotView extends AnchorView {
+  hview?: Axis
+  vview?: Axis
+}
+
+// Where a DotplotView drew a pair of loci, in viewport CSS px: the cell `hLoc`
+// on the horizontal axis and `vLoc` on the vertical make, read off the axes'
+// own layout since the plot is one canvas. An omitted axis spans the plot, and
+// a bare refName is its whole chromosome. The vertical axis is inverted against
+// the layout, its origin at the bottom-left, as the model's own `pxToBp` is.
+// Undefined when the view, an axis, the canvas or a refName isn't there.
+export const dotplotAnchorRect = (
   page: Page,
   anchor: AnnotationAnchor,
   wrap: boolean,
-): Promise<ViewportRect | undefined> {
-  return page.evaluate(
-    (viewPath: number[], h: AnchorLocus | null, v: AnchorLocus | null) => {
-      // The structural slice of the live model this needs. Declared here rather
-      // than imported because it is serialized into the page, and
-      // `window.JBrowseSession` is untyped from a harness script.
-      interface Axis {
-        offsetPx: number
-        displayedRegions: { refName: string; start: number; end: number }[]
-        // a bare px offset into the concatenated regions, NOT the `{ index,
-        // offsetPx }` the underlying `bpToPx` util returns and not the
-        // `{ left, width }` an LGV's getHighlightCoords does — Base1DView's
-        // view method unwraps it. Reading `.offsetPx` off it is `undefined`,
-        // which Math.min turns into NaN, which JSON-serializes as null and
-        // lands the callout in the top-left corner rather than failing.
-        bpToPx: (args: { refName: string; coord: number }) => number | undefined
-      }
-      interface DotplotView {
-        id: string
-        views?: DotplotView[]
-        hview?: Axis
-        vview?: Axis
-      }
-      let view = (window as unknown as { JBrowseSession?: DotplotView })
-        .JBrowseSession
-      for (const i of viewPath) {
-        view = view?.views?.[i]
-      }
-      const hview = view?.hview
-      const vview = view?.vview
-      if (!view || !hview || !vview) {
-        return undefined
-      }
-      // The canvas IS the plot area — it is styled to viewWidth/viewHeight, i.e.
-      // the frame less the two axis borders — so its own rect is the box the
-      // layout offsets below are measured in, and the borders need no arithmetic
-      // here. Scoped to the view container, so a page with two dotplots anchors
-      // against the one the spec named.
-      const canvas = document.querySelector(
-        `[data-testid="view-container-${CSS.escape(view.id)}"] [data-testid="dotplot_webgl_canvas"]`,
-      )
-      if (!canvas) {
-        return undefined
-      }
-      const r = canvas.getBoundingClientRect()
-      // A locus as screen px along one axis, low first. A bare refName takes the
-      // whole displayed region of that name; a reversed axis puts `end` left of
-      // `start`, so neither this nor its caller can assume an order.
-      function span(axis: Axis, locus: AnchorLocus) {
-        const whole = axis.displayedRegions.find(
-          reg => reg.refName === locus.refName,
-        )
-        const start = locus.start ?? whole?.start
-        const end = locus.end ?? whole?.end
-        if (start === undefined || end === undefined) {
+) =>
+  withViewHandle(page, anchor, located =>
+    located.evaluate(
+      (
+        { view }: LocatedView<AnchorTrack, DotplotView>,
+        h: AnchorLocus | null,
+        v: AnchorLocus | null,
+      ) => {
+        const hview = view?.hview
+        const vview = view?.vview
+        if (!view || !hview || !vview) {
           return undefined
         }
-        const a = axis.bpToPx({ refName: locus.refName, coord: start })
-        const b = axis.bpToPx({ refName: locus.refName, coord: end })
-        return a === undefined || b === undefined
-          ? undefined
-          : {
-              lo: Math.min(a, b) - axis.offsetPx,
-              hi: Math.max(a, b) - axis.offsetPx,
-            }
-      }
-      const hs = h ? span(hview, h) : { lo: 0, hi: r.width }
-      const vs = v ? span(vview, v) : { lo: 0, hi: r.height }
-      if (!hs || !vs) {
-        return undefined
-      }
-      return {
-        left: r.left + hs.lo,
-        width: hs.hi - hs.lo,
-        // the flip: an axis's HIGH coordinate is the plot's TOP edge
-        top: r.top + r.height - vs.hi,
-        height: vs.hi - vs.lo,
-      }
-    },
-    viewPathOf(anchor),
-    anchor.hLoc ? parseAnchorLocus(anchor.hLoc, wrap) : null,
-    anchor.vLoc ? parseAnchorLocus(anchor.vLoc, wrap) : null,
+        // the canvas is the plot area, the frame less the two axis borders, so
+        // its rect is the box the layout offsets below are measured in
+        const canvas = document.querySelector(
+          `[data-testid="view-container-${CSS.escape(view.id)}"] [data-testid="dotplot_webgl_canvas"]`,
+        )
+        if (!canvas) {
+          return undefined
+        }
+        const r = canvas.getBoundingClientRect()
+        // a locus as screen px along one axis, low first: a bare refName takes
+        // its whole displayed region, and a reversed axis puts `end` first
+        function span(axis: Axis, locus: AnchorLocus) {
+          const whole = axis.displayedRegions.find(
+            reg => reg.refName === locus.refName,
+          )
+          const start = locus.start ?? whole?.start
+          const end = locus.end ?? whole?.end
+          if (start === undefined || end === undefined) {
+            return undefined
+          }
+          const a = axis.bpToPx({ refName: locus.refName, coord: start })
+          const b = axis.bpToPx({ refName: locus.refName, coord: end })
+          return a === undefined || b === undefined
+            ? undefined
+            : {
+                lo: Math.min(a, b) - axis.offsetPx,
+                hi: Math.max(a, b) - axis.offsetPx,
+              }
+        }
+        const hs = h ? span(hview, h) : { lo: 0, hi: r.width }
+        const vs = v ? span(vview, v) : { lo: 0, hi: r.height }
+        if (!hs || !vs) {
+          return undefined
+        }
+        return {
+          left: r.left + hs.lo,
+          width: hs.hi - hs.lo,
+          // the flip: an axis's HIGH coordinate is the plot's TOP edge
+          top: r.top + r.height - vs.hi,
+          height: vs.hi - vs.lo,
+        }
+      },
+      anchor.hLoc ? parseAnchorLocus(anchor.hLoc, wrap) : null,
+      anchor.vLoc ? parseAnchorLocus(anchor.vLoc, wrap) : null,
+    ),
   )
-}

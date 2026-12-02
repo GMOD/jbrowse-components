@@ -1,5 +1,6 @@
 import {
   ANNOTATION_OVERLAY_ID,
+  assertOverlayDrawn,
   drawAnnotationOverlay,
   parseAnnotationLocus,
 } from './annotationOverlay.ts'
@@ -14,7 +15,6 @@ import type {
   Annotation,
   AnnotationAnchor,
   PayloadAnnotation,
-  ResolvedAnnotationAnchor,
 } from './annotationOverlay.ts'
 import type { Page } from 'puppeteer'
 
@@ -40,21 +40,24 @@ async function withRegion(
   anchor: AnnotationAnchor,
   wantBounds: boolean,
   wrapBase = wantBounds,
-): Promise<ResolvedAnnotationAnchor> {
+) {
   const isDotplot = anchor.hLoc !== undefined || anchor.vLoc !== undefined
-  return {
+  const resolved = {
     ...anchor,
     region: anchor.loc ? parseAnnotationLocus(anchor.loc, wrapBase) : undefined,
+  }
+  return {
+    ...resolved,
     rect: anchor.graphNode
       ? await graphNodeRect(page, anchor, wantBounds)
       : anchor.feature
-        ? await featureRect(page, anchor, wrapBase)
+        ? await featureRect(page, resolved, anchor.feature)
         : anchor.row
-          ? await rowRect(page, anchor, wrapBase)
+          ? await rowRect(page, resolved, anchor.row)
           : isDotplot
             ? await dotplotAnchorRect(page, anchor, wrapBase)
             : anchor.residue
-              ? await residueRect(page, anchor, wantBounds)
+              ? await residueRect(page, anchor, anchor.residue, wantBounds)
               : undefined,
   }
 }
@@ -116,19 +119,7 @@ export async function drawAnnotations(page: Page, annotations: Annotation[]) {
       fromAnchor: await optionalRegion(page, a.fromAnchor, false),
     })),
   )
-  const { unresolved, offFrame } = await page.evaluate(
-    drawAnnotationOverlay,
-    items,
-    ANNOTATION_OVERLAY_ID,
+  assertOverlayDrawn(
+    await page.evaluate(drawAnnotationOverlay, items, ANNOTATION_OVERLAY_ID),
   )
-  if (unresolved.length > 0) {
-    throw new Error(
-      `annotation anchors resolved to nothing: ${unresolved.join(', ')}`,
-    )
-  }
-  if (offFrame.length > 0) {
-    throw new Error(
-      `annotations drew outside the capture: ${offFrame.join(', ')}`,
-    )
-  }
 }

@@ -1,64 +1,49 @@
-import { parseAnnotationLocus, viewPathOf } from './annotationOverlay.ts'
-import { atFracY } from './graphAnchor.ts'
+import { withViewHandle } from './annotationOverlay.ts'
 
-import type { AnnotationAnchor, AnnotationRegion } from './annotationOverlay.ts'
+import type {
+  AnchorTrack,
+  AnchorView,
+  AnnotationRegion,
+  LocatedView,
+  ResolvedAnnotationAnchor,
+} from './annotationOverlay.ts'
 import type { Page } from 'puppeteer'
 
-// Where a row display drew a row it names, in viewport CSS px: the strip the
-// row sits in, across the track, or across `region` where one is given. A
-// fraction of the track's height moves whenever a band is added above the
-// rows, and nothing fails: the callout lands on another row. The display
-// already places its rows (`drawnRows` from `rowsTopOffset`, a row each
-// `effectiveRowHeight`, scrolled by `scrollTop` inside `scrollViewportHeight`),
-// so ask it.
-//
-// A name matches a drawn row by its name or the label its sidebar shows, and a
-// band of rows by its label or key. It is a miss unless exactly one matches,
-// and unless some of it is inside the rows viewport: a row narrowed away, in a
-// hidden band or scrolled out of sight is not drawn, and the miss is undefined
-// so the caller fails the spec by name.
-//
-// Puppeteer serializes this into the page, so it closes over nothing.
-export function rowRectInPage(
-  viewPath: number[],
-  trackId: string,
-  name: string,
-  region: AnnotationRegion | undefined,
-) {
-  interface Row {
-    name: string
-    label?: string
-  }
-  interface Band {
+interface Row {
+  name: string
+  label?: string
+}
+
+interface RowDisplay {
+  drawnRows: Row[]
+  stackedRows: Row[]
+  rowBands: readonly {
     key: string
     label: string
     start: number
     end: number
-  }
-  interface RowDisplay {
-    drawnRows: Row[]
-    stackedRows: Row[]
-    rowBands: readonly Band[]
-    rowsTopOffset: number
-    effectiveRowHeight: number
-    scrollTop: number
-    scrollViewportHeight: number
-  }
-  interface View {
-    id: string
-    views?: View[]
-    assemblyNames?: string[]
-    tracks?: {
-      configuration?: { trackId?: string }
-      displays?: Partial<RowDisplay>[]
-    }[]
-    getHighlightCoords?: (region: {
-      assemblyName?: string
-      refName: string
-      start: number
-      end: number
-    }) => { left: number; width: number } | undefined
-  }
+  }[]
+  rowsTopOffset: number
+  effectiveRowHeight: number
+  scrollTop: number
+  scrollViewportHeight: number
+}
+
+interface RowTrack extends AnchorTrack {
+  displays?: Partial<RowDisplay>[]
+}
+
+// Where a row display drew the row or band of rows it names, in viewport CSS
+// px: the strip it takes across the track, or across `region`, from the
+// display's own row layout. A name matches a drawn row's name or sidebar label,
+// or a band's label or key; it is a miss unless exactly one matches and some of
+// it is inside the rows viewport. Serialized into the page, so it closes over
+// nothing.
+export function rowRectInPage(
+  { view, track, container }: LocatedView<RowTrack>,
+  name: string,
+  region: AnnotationRegion | undefined,
+) {
   const isRowDisplay = (d: Partial<RowDisplay>): d is RowDisplay =>
     Array.isArray(d.drawnRows) &&
     Array.isArray(d.stackedRows) &&
@@ -89,7 +74,7 @@ export function rowRectInPage(
     return [...rows, ...bands]
   }
 
-  function stripIn(display: RowDisplay, view: View, container: Element) {
+  function stripIn(display: RowDisplay, view: AnchorView, container: Element) {
     const spans = namedSpans(display)
     const span = spans.length === 1 ? spans[0] : undefined
     const { rowsTopOffset, effectiveRowHeight, scrollTop } = display
@@ -127,43 +112,18 @@ export function rowRectInPage(
       : undefined
   }
 
-  let view = (window as unknown as { JBrowseSession?: View }).JBrowseSession
-  for (const i of viewPath) {
-    view = view?.views?.[i]
-  }
-  const display = view?.tracks
-    ?.find(t => t.configuration?.trackId === trackId)
-    ?.displays?.find(isRowDisplay)
-  const container =
-    view &&
-    document.querySelector(
-      `[data-testid="trackRenderingContainer-${CSS.escape(view.id)}-${CSS.escape(trackId)}"]`,
-    )
+  const display = track?.displays?.find(isRowDisplay)
   return view && display && container
     ? stripIn(display, view, container)
     : undefined
 }
 
-async function rowBox(page: Page, anchor: AnnotationAnchor, wrap: boolean) {
-  return anchor.row === undefined || anchor.trackId === undefined
-    ? undefined
-    : page.evaluate(
-        rowRectInPage,
-        viewPathOf(anchor),
-        anchor.trackId,
-        anchor.row,
-        anchor.loc ? parseAnnotationLocus(anchor.loc, wrap) : undefined,
-      )
-}
-
-// The row's strip, or with `fracY` the line through it at that fraction of its
-// height (0 its top edge). `wrap` is what a one-base `loc` means: the base's
-// column for a box, the point before it for anything pointing at it.
-export async function rowRect(
+/** The strip the anchor's row display drew the row or band `name` in. */
+export const rowRect = (
   page: Page,
-  anchor: AnnotationAnchor,
-  wrap: boolean,
-) {
-  const box = await rowBox(page, anchor, wrap)
-  return box && atFracY(box, anchor.fracY)
-}
+  anchor: ResolvedAnnotationAnchor,
+  name: string,
+) =>
+  withViewHandle(page, anchor, located =>
+    located.evaluate(rowRectInPage, name, anchor.region),
+  )

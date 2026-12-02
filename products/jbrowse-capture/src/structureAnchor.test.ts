@@ -2,7 +2,10 @@
  * @jest-environment <rootDir>/config/jest/jsdom.cjs
  */
 /// <reference types="jest" />
+import { locateViewInPage } from './annotationOverlay.ts'
 import { parseResidue, residueRectInPage } from './structureAnchor.ts'
+
+const at = (viewPath: number[]) => locateViewInPage(viewPath)
 
 // two chains of one residue each, two atoms per residue; atom i sits at
 // (10 * i, 20 * i, 0)
@@ -69,7 +72,7 @@ beforeEach(setSession)
 test("a residue resolves to its side chain's centroid, in CSS px from the top", () => {
   // chain B's CB is atom 3: buffer (30,60), so CSS (15,30) from the canvas's
   // bottom-left
-  expect(residueRectInPage(null, { chain: 'B', seq: 6 }, false)).toEqual({
+  expect(residueRectInPage(at([]), { chain: 'B', seq: 6 }, false)).toEqual({
     left: 115,
     top: 320,
     width: 0,
@@ -78,7 +81,7 @@ test("a residue resolves to its side chain's centroid, in CSS px from the top", 
 })
 
 test('a box wraps the projected atoms', () => {
-  expect(residueRectInPage([1], { chain: 'B', seq: 6 }, true)).toEqual({
+  expect(residueRectInPage(at([1]), { chain: 'B', seq: 6 }, true)).toEqual({
     left: 110,
     top: 320,
     width: 5,
@@ -87,8 +90,12 @@ test('a box wraps the projected atoms', () => {
 })
 
 test('a residue the structure lacks resolves to nothing', () => {
-  expect(residueRectInPage(null, { chain: 'C', seq: 6 }, false)).toBeUndefined()
-  expect(residueRectInPage(null, { chain: 'B', seq: 7 }, false)).toBeUndefined()
+  expect(
+    residueRectInPage(at([]), { chain: 'C', seq: 6 }, false),
+  ).toBeUndefined()
+  expect(
+    residueRectInPage(at([]), { chain: 'B', seq: 7 }, false),
+  ).toBeUndefined()
 })
 
 test('a residue is spelled chain:number', () => {

@@ -9,6 +9,8 @@
 // serialized to source and evaluated in the page, so anything it closes over
 // out here would be undefined in there.
 
+import type { JSHandle, Page } from 'puppeteer'
+
 // What an annotation attaches itself to, resolved at capture time so the
 // callout tracks the real thing instead of a hand-measured pixel. In
 // decreasing order of preference:
@@ -90,8 +92,8 @@ export interface AnnotationAnchor {
   // aliases resolved through the assembly (so 'chr8' works on a bare-named
   // assembly). Without `trackId` the view's whole tracks area is used.
   loc?: string
-  // where in the track's height to put the anchor point: 0 = top, 1 = bottom.
-  // Omit to anchor to the whole track band (what a `box` wants).
+  // collapses the resolved rect to a line at this fraction of its height: 0 =
+  // top, 1 = bottom. Omit to anchor to the whole rect (what a `box` wants).
   //
   // A fraction only means something when the track FITS the capture. A display
   // taller than the viewport runs off the bottom edge, and a fraction of its
@@ -244,13 +246,76 @@ export type AnchorLocus = Partial<AnnotationRegion> & { refName: string }
 export const viewPathOf = (anchor: Pick<AnnotationAnchor, 'view'>) =>
   Array.isArray(anchor.view) ? anchor.view : [anchor.view ?? 0]
 
+export interface AnchorTrack {
+  configuration?: { trackId?: string }
+}
+
+// The structural slice of a live view the anchors read: `window.JBrowseSession`
+// is untyped from a harness script.
+export interface AnchorView {
+  id: string
+  views?: AnchorView[]
+  tracks?: AnchorTrack[]
+  assemblyNames?: string[]
+  getHighlightCoords?: (region: {
+    assemblyName?: string
+    refName: string
+    start: number
+    end: number
+  }) => { left: number; width: number } | undefined
+}
+
+export interface LocatedView<T = AnchorTrack, V = AnchorView> {
+  view: V | undefined
+  track: T | undefined
+  container: Element | null
+}
+
+/**
+ * The view at `viewPath`, the track `trackId` names in it and that track's
+ * rendering container. Runs in page context, so it closes over nothing.
+ */
+export function locateViewInPage(viewPath: number[], trackId?: string) {
+  let view = (window as unknown as { JBrowseSession?: AnchorView })
+    .JBrowseSession
+  for (const i of viewPath) {
+    view = view?.views?.[i]
+  }
+  return view && trackId
+    ? {
+        view,
+        track: view.tracks?.find(t => t.configuration?.trackId === trackId),
+        container: document.querySelector(
+          `[data-testid="trackRenderingContainer-${CSS.escape(view.id)}-${CSS.escape(trackId)}"]`,
+        ),
+      }
+    : { view, track: undefined, container: null }
+}
+
+/** Locate the anchor's view in the page once, and hand `act` a handle on it. */
+export async function withViewHandle<R>(
+  page: Page,
+  anchor: Pick<AnnotationAnchor, 'view' | 'trackId'>,
+  act: (located: JSHandle<ReturnType<typeof locateViewInPage>>) => Promise<R>,
+) {
+  const located = await page.evaluateHandle(
+    locateViewInPage,
+    viewPathOf(anchor),
+    anchor.trackId,
+  )
+  try {
+    return await act(located)
+  } finally {
+    await located.dispose()
+  }
+}
+
 // An anchor as it crosses into page context: a locus already parsed out here
-// (page context stays a pure lookup), plus the viewport rect of a graphNode
-// anchor, which the graph view can only resolve outside the page because it
-// draws to one canvas with no element to measure.
+// (page context stays a pure lookup), plus the viewport rect of the anchor
+// kinds that resolve outside the page because they draw to one canvas.
 export type ResolvedAnnotationAnchor = AnnotationAnchor & {
   region?: AnnotationRegion
-  rect?: { left: number; top: number; width: number; height: number }
+  rect?: AnnotationRect
 }
 
 export type PayloadAnnotation = Omit<Annotation, 'anchor' | 'fromAnchor'> & {
@@ -326,6 +391,23 @@ export interface AnnotationRect {
   height: number
 }
 
+/** Throw for what `drawAnnotationOverlay` reports it could not draw. */
+export function assertOverlayDrawn({
+  unresolved,
+  offFrame,
+}: Pick<AnnotationOverlayProblems, 'unresolved' | 'offFrame'>) {
+  if (unresolved.length > 0) {
+    throw new Error(
+      `annotation anchors resolved to nothing: ${unresolved.join(', ')}`,
+    )
+  }
+  if (offFrame.length > 0) {
+    throw new Error(
+      `annotations drew outside the capture: ${offFrame.join(', ')}`,
+    )
+  }
+}
+
 // Draw the annotations as a fixed SVG overlay covering the viewport so the
 // callouts composite into the screenshot, reproducing the red arrows / boxes /
 // text labels of hand-made teaching figures without an external image editor.
@@ -348,28 +430,7 @@ export function drawAnnotationOverlay(
     'position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483647;pointer-events:none',
   )
 
-  interface Rect {
-    left: number
-    top: number
-    width: number
-    height: number
-  }
   type Anchor = ResolvedAnnotationAnchor | undefined
-  // The structural slice of the live view model this needs. Declared here
-  // rather than imported because it has to survive serialization into the
-  // page, and `window.JBrowseSession` (set by jbrowse-web's JBrowse.tsx, and by
-  // the desktop app's) is untyped from a harness script.
-  interface AnchorableView {
-    id: string
-    views?: AnchorableView[]
-    assemblyNames?: string[]
-    getHighlightCoords?: (region: {
-      assemblyName?: string
-      refName: string
-      start: number
-      end: number
-    }) => { left: number; width: number } | undefined
-  }
 
   // Model anchoring. The app already knows where a locus is painted, so ask
   // it rather than re-deriving the layout from measured pixels: the track's
@@ -377,7 +438,7 @@ export function drawAnnotationOverlay(
   // getHighlightCoords maps a region into that same space (aliases
   // resolved, scroll subtracted).
   function viewAt(path: number | number[] | undefined) {
-    let view = (window as unknown as { JBrowseSession?: AnchorableView })
+    let view = (window as unknown as { JBrowseSession?: AnchorView })
       .JBrowseSession
     for (const i of Array.isArray(path) ? path : [path ?? 0]) {
       view = view?.views?.[i]
@@ -388,60 +449,53 @@ export function drawAnnotationOverlay(
   // The element a view's own DOM sits in: app-core's ViewContainer around a
   // session view, or the LinearGenomeView's own box, which is all a row of a
   // synteny stack has.
-  const viewContainerSelector = (view: AnchorableView) =>
+  const viewContainerSelector = (view: AnchorView) =>
     ['view-container', 'linear-genome-view']
       .map(t => `[data-testid="${t}-${CSS.escape(view.id)}"]`)
       .join(', ')
 
-  function modelRect(anchor: NonNullable<Anchor>): Rect | undefined {
+  function modelRect(anchor: NonNullable<Anchor>): AnnotationRect | undefined {
     const view = viewAt(anchor.view)
-    if (!view) {
-      return undefined
-    }
-    const el = anchor.trackId
-      ? document.querySelector(
-          `[data-testid="trackRenderingContainer-${CSS.escape(view.id)}-${CSS.escape(anchor.trackId)}"]`,
-        )
-      : document
-          .querySelector(viewContainerSelector(view))
-          ?.querySelector('[data-testid="tracksContainer"]')
-    if (!el) {
-      return undefined
-    }
-    const r = el.getBoundingClientRect()
-    // no fracY anchors the whole track band (what a box wants); a fracY
-    // collapses it to one horizontal line through the track (what an arrow
-    // head or a text baseline wants)
-    const band =
-      anchor.fracY === undefined
-        ? { top: r.top, height: r.height }
-        : { top: r.top + anchor.fracY * r.height, height: 0 }
-    if (!anchor.region) {
-      return { left: r.left, width: r.width, ...band }
-    }
+    const el = !view
+      ? null
+      : anchor.trackId
+        ? document.querySelector(
+            `[data-testid="trackRenderingContainer-${CSS.escape(view.id)}-${CSS.escape(anchor.trackId)}"]`,
+          )
+        : document
+            .querySelector(viewContainerSelector(view))
+            ?.querySelector('[data-testid="tracksContainer"]')
+    const r = el?.getBoundingClientRect()
+    const { region } = anchor
     // the view's own assembly, so getHighlightCoords resolves the locus's
     // refName through it: without a name it cannot, and a 'chr1' authored
     // against an assembly whose canonical refName is '1' resolves to nothing
-    const coords = view.getHighlightCoords?.({
-      ...anchor.region,
-      assemblyName: view.assemblyNames?.[0],
-    })
-    if (!coords) {
-      return undefined
-    }
-    return {
-      left: r.left + coords.left,
-      // getHighlightCoords floors width at 3px so a zoomed-out band stays
-      // visible; a point locus wants a true zero so the callout centers on it
-      width: anchor.region.end > anchor.region.start ? coords.width : 0,
-      ...band,
-    }
+    const coords =
+      region &&
+      view?.getHighlightCoords?.({
+        ...region,
+        assemblyName: view.assemblyNames?.[0],
+      })
+    return !r
+      ? undefined
+      : !region
+        ? r
+        : coords
+          ? {
+              left: r.left + coords.left,
+              top: r.top,
+              // getHighlightCoords floors width at 3px so a zoomed-out band
+              // stays visible; a point locus wants a true zero
+              width: region.end > region.start ? coords.width : 0,
+              height: r.height,
+            }
+          : undefined
   }
 
   // Resolve an anchor to a live element: a CSS selector, or the
   // smallest-area element whose visible text matches (so a callout can point
   // at a menu item / button without a testid).
-  function domRect(anchor: NonNullable<Anchor>): Rect | undefined {
+  function domRect(anchor: NonNullable<Anchor>): AnnotationRect | undefined {
     let scope: ParentNode | null = document.body
     if (anchor.view !== undefined) {
       const view = viewAt(anchor.view)
@@ -450,12 +504,17 @@ export function drawAnnotationOverlay(
     if (!scope) {
       return undefined
     }
+    // an earlier overlay's pills carry callout text, never what a spec names
+    const overlay = document.getElementById(overlayId)
+    const outsideOverlay = (el: Element) => !overlay?.contains(el)
     if (anchor.selector) {
-      return scope.querySelector(anchor.selector)?.getBoundingClientRect()
+      return [...scope.querySelectorAll(anchor.selector)]
+        .find(outsideOverlay)
+        ?.getBoundingClientRect()
     }
     if (anchor.text) {
       const want = anchor.text.trim().toLowerCase()
-      let best: Rect | undefined
+      let best: AnnotationRect | undefined
       let bestArea = Number.POSITIVE_INFINITY
       for (const el of scope.querySelectorAll('*')) {
         // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
@@ -468,7 +527,7 @@ export function drawAnnotationOverlay(
         // that actually matched — this scan walks the whole document, and on
         // a page like the 1104-row TCGA stack measuring every node instead
         // costs thousands of synchronous layouts
-        if (matches) {
+        if (matches && outsideOverlay(el)) {
           const rect = el.getBoundingClientRect()
           const area = rect.width * rect.height
           if (rect.width > 0 && rect.height > 0 && area < bestArea) {
@@ -521,15 +580,19 @@ export function drawAnnotationOverlay(
     // built field by field, not spread: domRect hands back a live DOMRect,
     // whose left/top/width/height are prototype getters and so survive
     // neither a spread nor Object.assign
+    const { fracY } = anchor
     return {
       left: rect.left + (anchor.dx ?? 0),
-      top: rect.top + (anchor.dy ?? 0),
+      top:
+        rect.top +
+        (fracY === undefined ? 0 : fracY * rect.height) +
+        (anchor.dy ?? 0),
       width: rect.width,
-      height: rect.height,
+      height: fracY === undefined ? rect.height : 0,
     }
   }
 
-  function unionRect(a: Rect, b: Rect) {
+  function unionRect(a: AnnotationRect, b: AnnotationRect) {
     const left = Math.min(a.left, b.left)
     const top = Math.min(a.top, b.top)
     return {
@@ -542,7 +605,7 @@ export function drawAnnotationOverlay(
 
   // Which point of a resolved rect an anchor names. Both ends of an arrow read
   // it, so a tail can sit at an element's edge the same way a head can.
-  function anchorPoint(rect: Rect, anchor: Anchor) {
+  function anchorPoint(rect: AnnotationRect, anchor: Anchor) {
     const alignX = anchor?.alignX ?? 'center'
     const alignY = anchor?.alignY ?? 'center'
     return {
@@ -582,7 +645,7 @@ export function drawAnnotationOverlay(
         y: (a.y ?? 0) + dy,
         target: undefined as { x: number; y: number } | undefined,
         fromRect: from,
-        toRect: undefined as Rect | undefined,
+        toRect: undefined as AnnotationRect | undefined,
       }
     }
     const pad = a.pad ?? 6
@@ -667,7 +730,7 @@ export function drawAnnotationOverlay(
       const mask = document.createElementNS(NS, 'mask')
       mask.setAttribute('id', keyMaskId)
       mask.setAttribute('maskUnits', 'userSpaceOnUse')
-      const hole = (r: Rect, fill: string) => {
+      const hole = (r: AnnotationRect, fill: string) => {
         const el = document.createElementNS(NS, 'rect')
         el.setAttribute('x', String(r.left))
         el.setAttribute('y', String(r.top))
@@ -765,7 +828,7 @@ export function drawAnnotationOverlay(
     // offset. Undefined when the pill covers the target, which the caller reports
     // rather than drawing a backwards arrow.
     function leaderArrow(
-      pill: Rect,
+      pill: AnnotationRect,
       target: { x: number; y: number },
       color: string,
       strokeWidth: number,
@@ -900,7 +963,7 @@ export function drawAnnotationOverlay(
         const A = a.fromRect
         const B = a.toRect
         const span = (
-          r: Rect,
+          r: AnnotationRect,
           anchor?: { fracX?: [number, number] },
         ): [number, number] => {
           const [f0, f1] = anchor?.fracX ?? [0, 1]

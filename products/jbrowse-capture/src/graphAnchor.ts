@@ -1,20 +1,7 @@
 import { viewPathOf } from './annotationOverlay.ts'
 
-import type { AnnotationAnchor } from './annotationOverlay.ts'
+import type { AnnotationAnchor, AnnotationRect } from './annotationOverlay.ts'
 import type { JSHandle, Page } from 'puppeteer'
-
-export interface ViewportRect {
-  left: number
-  top: number
-  width: number
-  height: number
-}
-
-export function atFracY<T extends ViewportRect>(rect: T, fracY?: number) {
-  return fracY === undefined
-    ? rect
-    : { ...rect, top: rect.top + fracY * rect.height, height: 0 }
-}
 
 // The bounding box of a node's drawn polyline, plus a point that is guaranteed
 // to be ON it. They are not the same thing: a force-directed drawing bends a
@@ -22,7 +9,7 @@ export function atFracY<T extends ViewportRect>(rect: T, fracY?: number) {
 // space the arc encloses — a hover there hits nothing. So a box callout takes
 // the bounds and everything else (a ring, an arrow head, a click) takes the
 // polyline's middle vertex.
-export interface GraphNodeGeometry extends ViewportRect {
+export interface GraphNodeGeometry extends AnnotationRect {
   midX: number
   midY: number
 }
@@ -206,12 +193,16 @@ export async function graphNodeRect(
   page: Page,
   anchor: AnnotationAnchor,
   wantBounds: boolean,
-): Promise<ViewportRect | undefined> {
+) {
   const geom = await graphNodeGeometry(page, anchor)
-  if (!geom) {
-    return undefined
-  }
-  return wantBounds
-    ? { left: geom.left, top: geom.top, width: geom.width, height: geom.height }
-    : { left: geom.midX, top: geom.midY, width: 0, height: 0 }
+  return !geom
+    ? undefined
+    : wantBounds
+      ? {
+          left: geom.left,
+          top: geom.top,
+          width: geom.width,
+          height: geom.height,
+        }
+      : { left: geom.midX, top: geom.midY, width: 0, height: 0 }
 }

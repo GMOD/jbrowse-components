@@ -2,6 +2,7 @@
  * @jest-environment <rootDir>/config/jest/jsdom.cjs
  */
 /// <reference types="jest" />
+import { locateViewInPage } from './annotationOverlay.ts'
 import { featureRectInPage } from './featureAnchor.ts'
 
 const TRACK = { left: 10, top: 100, width: 800, height: 300 }
@@ -54,8 +55,7 @@ const rect = (
   region?: { start: number; end: number; refName?: string },
 ) =>
   featureRectInPage(
-    [0],
-    'genes',
+    locateViewInPage([0], 'genes'),
     name,
     region && { refName: 'chr1', ...region },
   )

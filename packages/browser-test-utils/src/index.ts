@@ -25,6 +25,7 @@ export {
 } from '@jbrowse/capture'
 export {
   ANNOTATION_OVERLAY_ID,
+  assertOverlayDrawn,
   drawAnnotationOverlay,
   parseAnnotationLocus,
 } from '@jbrowse/capture/annotationOverlay'

@@ -80,3 +80,21 @@ test('a view the session does not have is a miss, not the whole document', () =>
   })
   expect(problems.unresolved).toHaveLength(1)
 })
+
+// resolveAnchor resolves without clearing the overlay a previous draw left, so
+// a callout's own label was the only element carrying its text
+test("an anchor never resolves to a previous overlay's own callouts", () => {
+  const overlay = document.createElement('div')
+  overlay.id = ANNOTATION_OVERLAY_ID
+  overlay.innerHTML = '<span class="pill" data-top="500">IGF1</span>'
+  document.body.append(overlay)
+  const resolve = (anchor: AnnotationAnchor) =>
+    drawAnnotationOverlay(
+      [{ type: 'circle', anchor }],
+      ANNOTATION_OVERLAY_ID,
+      false,
+    )
+  expect(resolve({ text: 'IGF1' }).unresolved).toHaveLength(1)
+  expect(resolve({ selector: '.pill' }).unresolved).toHaveLength(1)
+  expect(resolve({ text: 'hg38' }).targets[0]?.rect.top).toBe(100)
+})

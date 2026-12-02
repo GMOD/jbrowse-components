@@ -142,3 +142,23 @@ test('a click on a malformed anchor fails as a callout on it would', async () =>
     'needs the trackId',
   )
 })
+
+test("fracY collapses any anchor's rect to a line, before its nudge", async () => {
+  element(document.body, 'button', {
+    left: 100,
+    top: 50,
+    width: 40,
+    height: 20,
+  })
+  expect(
+    await resolveAnchor(fakePage(), {
+      selector: '[data-testid="button"]',
+      fracY: 0.25,
+      dy: 1,
+    }),
+  ).toEqual({
+    x: 120,
+    y: 56,
+    rect: { left: 100, top: 56, width: 40, height: 0 },
+  })
+})

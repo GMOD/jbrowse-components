@@ -1,63 +1,33 @@
-import { parseAnnotationLocus, viewPathOf } from './annotationOverlay.ts'
-import { atFracY } from './graphAnchor.ts'
+import { withViewHandle } from './annotationOverlay.ts'
 
-import type { AnnotationAnchor, AnnotationRegion } from './annotationOverlay.ts'
+import type {
+  AnchorTrack,
+  AnnotationRect,
+  AnnotationRegion,
+  LocatedView,
+  ResolvedAnnotationAnchor,
+} from './annotationOverlay.ts'
 import type { Page } from 'puppeteer'
 
-// Where a track's display drew a feature or record it names, in viewport CSS
-// px. A fraction of the track's height moves whenever a band is added above
-// its target, and nothing fails: the click or callout lands on another row.
-// The display already boxes every named feature it drew (`featuresNamed`, the
-// same ink its floating labels read), so ask it.
-//
-// The display lists every laid-out feature the name labels, drawn or not, so a
-// copy scrolled or packed out of sight still counts: a name is a miss unless
-// it labels one feature and that one drew. `region` narrows the drawn copies to
-// the one overlapping that locus, for a label as common as `C -> T <1%`, and
-// narrows the box to the part of it the locus covers, so a codon of a gene is
-// that gene's row at that codon. A miss is undefined, so the caller fails the
-// spec by name.
-//
-// Puppeteer serializes this into the page, so it closes over nothing.
+interface FeatureTrack extends AnchorTrack {
+  displays?: {
+    featuresNamed?: (name: string) => { box: AnnotationRect | undefined }[]
+  }[]
+}
+
+// Where a track's display drew a feature it names, in viewport CSS px, from the
+// boxes its `featuresNamed` keeps for every laid-out feature, drawn or not. A
+// name is a miss unless it labels one feature and that one drew; `region` picks
+// the copy overlapping that locus and narrows the box to the part it covers.
+// Serialized into the page, so it closes over nothing.
 export function featureRectInPage(
-  viewPath: number[],
-  trackId: string,
+  { view, track, container }: LocatedView<FeatureTrack>,
   name: string,
   region: AnnotationRegion | undefined,
 ) {
-  interface Box {
-    left: number
-    top: number
-    width: number
-    height: number
-  }
-  interface Display {
-    featuresNamed?: (name: string) => { box: Box | undefined }[]
-  }
-  interface View {
-    id: string
-    views?: View[]
-    assemblyNames?: string[]
-    tracks?: { configuration?: { trackId?: string }; displays?: Display[] }[]
-    getHighlightCoords?: (region: {
-      assemblyName?: string
-      refName: string
-      start: number
-      end: number
-    }) => { left: number; width: number } | undefined
-  }
-  let view = (window as unknown as { JBrowseSession?: View }).JBrowseSession
-  for (const i of viewPath) {
-    view = view?.views?.[i]
-  }
-  const display = view?.tracks
-    ?.find(t => t.configuration?.trackId === trackId)
-    ?.displays?.find(d => typeof d.featuresNamed === 'function')
-  const container =
-    view &&
-    document.querySelector(
-      `[data-testid="trackRenderingContainer-${CSS.escape(view.id)}-${CSS.escape(trackId)}"]`,
-    )
+  const display = track?.displays?.find(
+    d => typeof d.featuresNamed === 'function',
+  )
   const matches = display?.featuresNamed?.(name) ?? []
   const span =
     region &&
@@ -93,26 +63,12 @@ export function featureRectInPage(
   }
 }
 
-async function featureBox(page: Page, anchor: AnnotationAnchor, wrap: boolean) {
-  return anchor.feature === undefined || anchor.trackId === undefined
-    ? undefined
-    : page.evaluate(
-        featureRectInPage,
-        viewPathOf(anchor),
-        anchor.trackId,
-        anchor.feature,
-        anchor.loc ? parseAnnotationLocus(anchor.loc, wrap) : undefined,
-      )
-}
-
-// The feature's box, or with `fracY` the line through it at that fraction of
-// its height (0 its top edge), which is what an arrow head on a tall glyph
-// wants. `wrap` is what a one-base `loc` means, as for a row.
-export async function featureRect(
+/** The box the anchor's track drew the feature `name` in. */
+export const featureRect = (
   page: Page,
-  anchor: AnnotationAnchor,
-  wrap: boolean,
-) {
-  const box = await featureBox(page, anchor, wrap)
-  return box && atFracY(box, anchor.fracY)
-}
+  anchor: ResolvedAnnotationAnchor,
+  name: string,
+) =>
+  withViewHandle(page, anchor, located =>
+    located.evaluate(featureRectInPage, name, anchor.region),
+  )
