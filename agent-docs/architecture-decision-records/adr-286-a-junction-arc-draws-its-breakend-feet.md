@@ -49,9 +49,9 @@ premise, that a split join coalesces into one arc with one pair of feet, does
 not hold: the reads of one junction end a few bases apart, and their feet,
 stroked at each arc's read-count width, stacked. They drew stepped slabs at an
 ONT inversion (HG00151 chr1:197,785,500-197,791,000) and the COLO829 fold-back
-(chr3:26,621,800-26,623,600), 5-6 px bars at a short-read inverted duplication
+(chr3:26,621,800-26,623,600), bars about 3 px tall at a short-read inverted duplication
 (HG02768 chr1:39,658,200-39,661,800), a continuous lid over the K562
-NUP214-XKR3 Iso-Seq fusion arcs, and 4 px bars at each breakend of the COLO829
+NUP214-XKR3 Iso-Seq fusion arcs, and bars about 4 px tall at each breakend of the COLO829
 chain (chr3, chr10 and chr12). Where they did not stack, they repeated the
 junctions band's feet, which it draws once per junction. The cost: at an
 interchromosomal chain no aggregate arc draws, since junctions merge within
@@ -70,7 +70,8 @@ the same way show a foldback without it, the way the breakpoint split view
 already draws one.
 
 The arc over the coverage in chain mode is the junctions band's split junction
-(ADR-222), not the read-connections band, so the rule has to hold in both.
+(ADR-222), not the read-connections band, so the rule had to hold in both
+until the 2026-12-02 amendment left it to the junctions band.
 
 ## Decision
 
