@@ -116,6 +116,10 @@ the reshot `cancer_sv/k562_fusion_inspector_reads` hold it.
   region draws nothing yet; a counted tick there waits on a false-tick rate
   over ordinary windows, and mate pairs on
   `ideas/waiting-on-a-call/one-mark-per-interchromosomal-cluster.md`.
+  ggjbrowse draws such a join flat until it sizes the dome from `endRefName`
+  and the feet's regions. Figures with the band on over two references
+  (cancer_sv chain and K562 figures, `paper/sv_translocation`) are not
+  reshot. Before and after: https://claude.ai/artifact/M8Qz8XPukDZVYrtWAKACco
 - **Per-read arcs taller than their band are cut at its bottom edge**, and their
   legs read as a picket fence, beside ticks of the same height (delpairs flanks,
   K562; `round10-perread-feet/shots/`). The blind reviewer rated it worse for
@@ -155,10 +159,10 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
   2026-12-01 still draw per-read feet; the webgpu copies also predate the arc
   strip and band chips, and shoot in a headed Firefox Nightly on the laptop's
   display, which needs Colin's OK.
-- **An interchromosomal join has no mark in the default track**; only the linked
-  view connects the windows.
+- **An interchromosomal join whose partner is off screen has no mark in the
+  default track**; split reads between displayed regions draw since ADR-297.
   `ideas/waiting-on-a-call/one-mark-per-interchromosomal-cluster.md` holds the
-  open call on what such a mark would be.
+  open call for mate pairs and off-screen partners.
 
 ## Figures
 
