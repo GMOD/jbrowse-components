@@ -772,6 +772,7 @@ function checkMarkDisplay(
   )
   for (const { level, rule, mark, slot, message } of markProblems({
     marks: declaredEntries<MarkSnapshot>(node, 'marks', schema),
+    filter: lifted.filter,
     facet: isRecord(facet) ? facet : undefined,
     transform: declaredEntries<StepSnapshot>(node, 'transform', schema),
     rows: isRecord(rows) ? rows : undefined,

@@ -1211,6 +1211,28 @@ test('breaks and labels take the numbers a domain takes', () => {
   ).toEqual([])
 })
 
+test('a filter entry writing equal beside oneOf is redundant or empty', () => {
+  const conf = schema.create({
+    displayId: 'd',
+    filter: [
+      { field: 'type', equal: 'gene', oneOf: ['gene', 'mRNA'] },
+      { field: 'type', oneOf: ['gene'] },
+    ],
+    rows: {
+      field: 'sample',
+      filter: [{ field: 'pop', equal: 'EUR', oneOf: ['AFR'] }],
+    },
+  })
+  const problems = markProblems(markPlotSettingsOf(conf))
+  for (const { rule } of problems) {
+    reached.add(rule)
+  }
+  expect(problems.map(p => `${p.rule} ${p.slot}: ${p.message}`)).toEqual([
+    'equal-and-oneof filter.0: equal "gene" and a oneOf listing it must both pass, so the oneOf adds nothing; write equal alone',
+    'equal-and-oneof rows.filter.0: equal "EUR" and a oneOf not listing it must both pass, so no value does; write one of them',
+  ])
+})
+
 test('every rule of the list is reached by a case above', () => {
   expect([...reached].sort()).toEqual(Object.keys(MARK_RULES).sort())
 })

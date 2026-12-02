@@ -20,6 +20,8 @@ export type { AggregateOpName } from '@jbrowse/core/util/stepOutputs'
 export type { StepOutline } from '@jbrowse/core/util/stepOutputs'
 export { isNamedColor } from '@jbrowse/core/util/color/cssColorsLevel4'
 export { isJexl } from '@jbrowse/core/util/jexlStrings'
+export { equalAndOneOfProblem } from '@jbrowse/core/util/fieldPredicateType'
+export type { FieldPredicate } from '@jbrowse/core/util/fieldPredicateType'
 export {
   FEATURE_FIELD_PRESETS,
   colorProblems,

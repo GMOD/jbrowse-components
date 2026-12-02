@@ -89,6 +89,7 @@ export function markPlotSettingsOf(
   >(conf)
   return {
     marks: getSnapshot(node.marks!) as MarkSnapshot[],
+    filter: snapshot.filter,
     transform: (snapshot.transform ?? []) as StepSnapshot[],
     facet: snapshot.facet as FacetSnapshot | undefined,
     rows: keyedValueInForce(node.rows, snapshot.rows) as

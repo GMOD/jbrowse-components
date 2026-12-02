@@ -2,6 +2,7 @@
 import {
   JUNCTION_CLASSES,
   JUNCTION_SOURCES,
+  equalAndOneOfProblem,
   samFlagNames,
   testsSomething,
 } from './filterRuleFacts.ts'
@@ -146,55 +147,61 @@ function dimensionProblems(p: FieldPredicate) {
 
 /**
  * Entries the display cannot apply as written: a field it has no reading of,
- * or a test its junction, connection and read dimension fields do not take.
+ * a test its junction, connection and read dimension fields do not take, or
+ * an `equal` beside a `oneOf`.
  */
 export function filterProblems(written: readonly FieldPredicate[]): string[] {
   return written.flatMap(p => {
-    const { field } = p
-    const respelled = RESPELLED_FIELDS.get(field)
-    if (respelled !== undefined) {
-      return [
-        `no field ${JSON.stringify(field)} to filter by; ${respelled} asks the same`,
-      ]
-    }
-    if (DIMENSION_FIELDS.has(field)) {
-      return dimensionProblems(p)
-    }
-    if (FLOOR_FIELDS.has(field)) {
-      return p.lt !== undefined ||
-        p.lte !== undefined ||
-        p.equal !== undefined ||
-        p.oneOf !== undefined ||
-        p.valid !== undefined
-        ? [`${field} takes a floor (gte or gt), not ${JSON.stringify(p)}`]
-        : []
-    }
-    if (ADAPTER_FLAG_FIELDS.has(field)) {
-      return testsBound(p) ||
-        p.valid !== undefined ||
-        listedValues(p).some(v => typeof v !== 'boolean')
-        ? [`${field} takes true or false, not ${JSON.stringify(p)}`]
-        : []
-    }
-    if (CATEGORY_FIELDS.has(field)) {
-      return testsSomething(p) && typeof p.equal !== 'boolean'
-        ? [`${field} takes equal: true or false, not ${JSON.stringify(p)}`]
-        : []
-    }
-    const vocabulary = ROW_VALUE_FIELDS.get(field)
-    if (vocabulary) {
-      return testsBound(p) ||
-        p.valid !== undefined ||
-        listedValues(p).some(
-          v => typeof v !== 'string' || !vocabulary.includes(v),
-        )
-        ? [
-            `${field} takes equal or oneOf of ${vocabulary.join(', ')}, not ${JSON.stringify(p)}`,
-          ]
-        : []
-    }
-    return isReadField(field)
-      ? []
-      : [`no field ${JSON.stringify(field)} on an alignment`]
+    const pair = equalAndOneOfProblem(p)
+    return [...(pair ? [`${p.field}: ${pair}`] : []), ...entryProblems(p)]
   })
+}
+
+function entryProblems(p: FieldPredicate): string[] {
+  const { field } = p
+  const respelled = RESPELLED_FIELDS.get(field)
+  if (respelled !== undefined) {
+    return [
+      `no field ${JSON.stringify(field)} to filter by; ${respelled} asks the same`,
+    ]
+  }
+  if (DIMENSION_FIELDS.has(field)) {
+    return dimensionProblems(p)
+  }
+  if (FLOOR_FIELDS.has(field)) {
+    return p.lt !== undefined ||
+      p.lte !== undefined ||
+      p.equal !== undefined ||
+      p.oneOf !== undefined ||
+      p.valid !== undefined
+      ? [`${field} takes a floor (gte or gt), not ${JSON.stringify(p)}`]
+      : []
+  }
+  if (ADAPTER_FLAG_FIELDS.has(field)) {
+    return testsBound(p) ||
+      p.valid !== undefined ||
+      listedValues(p).some(v => typeof v !== 'boolean')
+      ? [`${field} takes true or false, not ${JSON.stringify(p)}`]
+      : []
+  }
+  if (CATEGORY_FIELDS.has(field)) {
+    return testsSomething(p) && typeof p.equal !== 'boolean'
+      ? [`${field} takes equal: true or false, not ${JSON.stringify(p)}`]
+      : []
+  }
+  const vocabulary = ROW_VALUE_FIELDS.get(field)
+  if (vocabulary) {
+    return testsBound(p) ||
+      p.valid !== undefined ||
+      listedValues(p).some(
+        v => typeof v !== 'string' || !vocabulary.includes(v),
+      )
+      ? [
+          `${field} takes equal or oneOf of ${vocabulary.join(', ')}, not ${JSON.stringify(p)}`,
+        ]
+      : []
+  }
+  return isReadField(field)
+    ? []
+    : [`no field ${JSON.stringify(field)} on an alignment`]
 }

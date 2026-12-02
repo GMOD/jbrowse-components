@@ -413,6 +413,17 @@ describe('problems', () => {
   })
 })
 
+test('an entry writing equal beside oneOf is named', () => {
+  expect(
+    filterProblems([
+      { field: 'tags.HP', equal: '1', oneOf: ['1', '2'] },
+      { field: 'tags.HP', oneOf: ['1', '2'] },
+    ]),
+  ).toEqual([
+    'tags.HP: equal "1" and a oneOf listing it must both pass, so the oneOf adds nothing; write equal alone',
+  ])
+})
+
 describe('a flag field', () => {
   test('takes true or false by equal or oneOf, and no bound', () => {
     expect(

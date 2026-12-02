@@ -30,6 +30,19 @@ export interface FieldPredicate {
   valid?: boolean
 }
 
+/**
+ * What is wrong with an entry writing both `equal` and `oneOf`, which must
+ * both pass: a `oneOf` listing the `equal` adds nothing, and one that does
+ * not leaves no value passing. Undefined for an entry writing at most one.
+ */
+export function equalAndOneOfProblem({ equal, oneOf }: FieldPredicate) {
+  return equal === undefined || oneOf === undefined
+    ? undefined
+    : oneOf.some(v => String(v) === String(equal))
+      ? `equal ${JSON.stringify(equal)} and a oneOf listing it must both pass, so the oneOf adds nothing; write equal alone`
+      : `equal ${JSON.stringify(equal)} and a oneOf not listing it must both pass, so no value does; write one of them`
+}
+
 /** Whether a predicate states any test, which an empty `{ field }` does not. */
 export function testsSomething(p: FieldPredicate) {
   return (

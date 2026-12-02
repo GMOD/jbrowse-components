@@ -15,6 +15,8 @@ export type { AggregateOpName } from './stepOutputs.ts'
 export type { StepOutline } from './stepOutputs.ts'
 export { isNamedColor } from './cssColorsLevel4.ts'
 export { isJexl } from './jexlStrings.ts'
+export { equalAndOneOfProblem } from './fieldPredicateType.ts'
+export type { FieldPredicate } from './fieldPredicateType.ts'
 export {
   FEATURE_FIELD_PRESETS,
   colorProblems,

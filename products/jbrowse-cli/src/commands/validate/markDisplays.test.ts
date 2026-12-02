@@ -684,6 +684,14 @@ describe('a marks list in a config file', () => {
     ])
   })
 
+  it('warns on a filter entry writing equal beside oneOf', () => {
+    expect(
+      found([{ mark: 'rect' }], {
+        filter: [{ field: 'name', equal: 'a', oneOf: ['b'] }],
+      }),
+    ).toEqual([`warning equal-and-oneof ${DISPLAY}.filter[0]`])
+  })
+
   it('reaches every rule of the list', () => {
     expect([...reached].sort()).toEqual(Object.keys(MARK_RULES).sort())
   })

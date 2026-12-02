@@ -2,6 +2,7 @@ import { AUTO_BIN } from './autoBin.ts'
 import {
   FEATURE_FIELD_PRESETS,
   colorProblems,
+  equalAndOneOfProblem,
   fieldScaleOf,
   isFieldPair,
   isJexl,
@@ -35,7 +36,7 @@ import {
 } from './markVocabulary.ts'
 import { stepChannels } from './stepChannels.ts'
 
-import type { ColorSlots, ScaleEnds } from './markRuleFacts.ts'
+import type { ColorSlots, FieldPredicate, ScaleEnds } from './markRuleFacts.ts'
 import type { MarkChannel, MarkSpec } from './markSpecs.ts'
 import type {
   AggregateOpName,
@@ -100,6 +101,8 @@ export const MARK_RULES = {
   'invalid-scale': 'warning',
   /** A `scale.invalid` spelling a `scale.range` color or the not-a-number grey, so the key cannot tell no value from a value. */
   'invalid-color': 'warning',
+  /** A `filter` entry writing both `equal` and `oneOf`, which must both pass, so the pair is redundant or admits nothing. */
+  'equal-and-oneof': 'warning',
   /** A `minBpPerPx` not below the mark's `maxBpPerPx`, so the mark never draws. */
   'empty-zoom-range': 'error',
   /** A `filter` or `formula` whose `expr` is not a `jexl:` expression. */
@@ -202,9 +205,10 @@ export interface FacetSnapshot {
   transform?: StepSnapshot[]
 }
 
-/** The display's `rows` as a config snapshot holds it: the field alone. */
+/** The display's `rows` as a config snapshot holds it: its field and filter. */
 export interface RowsSnapshot {
   field?: unknown
+  filter?: unknown
 }
 
 /**
@@ -247,6 +251,25 @@ export type MarkSnapshot = {
 
 function found(rule: MarkRuleId, slot: string, message: string): OwnProblem {
   return { rule, level: MARK_RULES[rule], slot, message }
+}
+
+function isPredicate(entry: unknown): entry is FieldPredicate {
+  return (
+    typeof entry === 'object' &&
+    entry !== null &&
+    'field' in entry &&
+    typeof entry.field === 'string' &&
+    (!('oneOf' in entry) ||
+      entry.oneOf === undefined ||
+      Array.isArray(entry.oneOf))
+  )
+}
+
+function filterProblems(list: unknown, at: string) {
+  return (Array.isArray(list) ? list : []).flatMap((entry: unknown, i) => {
+    const message = isPredicate(entry) ? equalAndOneOfProblem(entry) : undefined
+    return message ? [found('equal-and-oneof', `${at}.${i}`, message)] : []
+  })
 }
 
 // Whether a slot holds nothing a reader could act on: unset, empty text, an
@@ -851,6 +874,7 @@ function ownProblems(
  */
 export interface PlotSnapshot {
   marks: readonly (MarkSnapshot | undefined)[]
+  filter?: unknown
   transform?: Steps
   facet?: FacetSnapshot
   rows?: RowsSnapshot
@@ -902,6 +926,7 @@ export function plotSplitOf({
  */
 export function markProblems({
   marks,
+  filter,
   facet,
   transform = [],
   rows,
@@ -921,6 +946,8 @@ export function markProblems({
     ? madeFields(drawsRows ? shared : display)
     : undefined
   const problems: MarkProblem[] = [
+    ...filterProblems(filter, 'filter'),
+    ...filterProblems(rows?.filter, 'rows.filter'),
     ...stepProblems(transform),
     ...(split && madeBeforeSplit && !madeBeforeSplit.has(split)
       ? [
