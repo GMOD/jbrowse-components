@@ -150,6 +150,16 @@ test('a legend beside a constant value is unread, and a name beside a field', ()
     "a constant value draws no scale's key, so legend.title is unread; name gives the constant its key entry",
   )
   expect(rules({ field: 'type', legend: { title: 'Type' } })).toEqual([])
+  expect(
+    rules({ value: 'red', field: 'type', legend: { title: 'Type' } }),
+  ).toEqual([])
+  expect(
+    rules({
+      value: 'red',
+      scale: { type: 'identity', domain: ['#ff0000'] },
+      legend: { title: 'States' },
+    }),
+  ).toEqual([])
   expect(rules({ field: 'type', name: 'Type' })).toEqual(['name-beside-field'])
 })
 

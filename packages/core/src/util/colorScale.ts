@@ -806,7 +806,12 @@ export function colorProblems(
   const legendMembers = Object.entries(written.legend ?? {})
     .filter(([, v]) => v !== undefined && !(Array.isArray(v) && v.length === 0))
     .map(([member]) => `legend.${member}`)
-  if (written.value !== undefined && legendMembers.length > 0) {
+  if (
+    written.value !== undefined &&
+    !written.field &&
+    scale !== IDENTITY_SCALE &&
+    legendMembers.length > 0
+  ) {
     problems.push({
       rule: 'legend-beside-value',
       slot: 'legend',

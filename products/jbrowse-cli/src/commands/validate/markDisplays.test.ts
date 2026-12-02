@@ -704,6 +704,12 @@ describe('a marks list in a config file', () => {
         },
         { mark: 'rect', encoding: { color: { field: 'type', name: 'Type' } } },
         { mark: 'rect', encoding: { color: { value: 'red', name: 'Site' } } },
+        {
+          mark: 'rect',
+          encoding: {
+            color: { value: 'red', field: 'type', legend: { title: 'T' } },
+          },
+        },
       ]),
     ).toEqual([
       `warning legend-beside-value ${DISPLAY}.marks[0].encoding.color.legend`,
