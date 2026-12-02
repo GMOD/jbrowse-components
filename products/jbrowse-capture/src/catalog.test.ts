@@ -169,6 +169,10 @@ describe('against a served config', () => {
     await expect(
       sessionAgainstConfig(options, lgv('mine')),
     ).resolves.toMatchObject({ assembly: 'mine' })
+    // the app reads a session's name exactly, so another case is another name
+    await expect(
+      sessionAgainstConfig(options, lgv('HG38')),
+    ).resolves.toMatchObject({ assembly: 'HG38' })
     await expect(
       sessionAgainstConfig(
         { ...options, config: 'missing.json' },

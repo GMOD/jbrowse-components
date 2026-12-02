@@ -1,4 +1,4 @@
-import { assemblyNamed, findAssembly } from './assemblyName.ts'
+import { assemblyNamed, exactAssembly, findAssembly } from './assemblyName.ts'
 
 const assemblies = [
   { name: 'GRCh38', aliases: ['hg38'] },
@@ -12,6 +12,13 @@ test('a name wins over an alias, and either over a match ignoring case', () => {
   expect(findAssembly(assemblies, 'grch38')?.name).toBe('GRCh38')
   expect(findAssembly(assemblies, 'MM39')?.name).toBe('MM39')
   expect(findAssembly(assemblies, 'canFam6')).toBeUndefined()
+})
+
+test('a config or session name is matched exactly, as the app matches it', () => {
+  expect(exactAssembly(assemblies, 'hg38')?.name).toBe('hg38')
+  expect(exactAssembly(assemblies, 'GRCh38')?.name).toBe('GRCh38')
+  expect(exactAssembly(assemblies, 'HG38')).toBeUndefined()
+  expect(exactAssembly(assemblies, 'Mm39')).toBeUndefined()
 })
 
 test('two assemblies matching only ignoring case are an error', () => {

@@ -1,4 +1,4 @@
-import { findAssembly } from '@jbrowse/launch-args'
+import { exactAssembly } from '@jbrowse/launch-args'
 
 import type { Config, Track } from './types.ts'
 
@@ -16,7 +16,7 @@ export function stackedRows(data: Config) {
 // stacking order. A self pair needs the assembly named twice.
 function comparesPair(data: Config, track: Track, a: string, b: string) {
   const names = (track.assemblyNames ?? []).map(
-    name => findAssembly(data.assemblies, name)?.name ?? name,
+    name => exactAssembly(data.assemblies, name)?.name ?? name,
   )
   return a === b
     ? names.filter(name => name === a).length >= 2

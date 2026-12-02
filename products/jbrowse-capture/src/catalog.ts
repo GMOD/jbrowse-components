@@ -1,8 +1,8 @@
 import {
   HOSTED_HINT,
   assemblyNamed,
+  exactAssembly,
   fetchJson,
-  findAssembly,
   genomeConfigUrl,
   resolveTrackId,
   sequenceTrack,
@@ -197,7 +197,7 @@ export async function sessionAgainstConfig(
   const catalog = await fetchCatalog(options)
   const named = assemblyFromSession(opens)
   const assembly =
-    (named && catalog && findAssembly(assembliesOf(catalog), named)?.name) ??
+    (named && catalog && exactAssembly(assembliesOf(catalog), named)?.name) ??
     named
   const trackIds = trackIdsFromSession(opens)
   if (catalog && options.spec) {

@@ -42,6 +42,21 @@ describe('pairSyntenyTrackIds', () => {
     expect(pairSyntenyTrackIds(aliased, 'hg38', 'hs1')).toEqual(['grch38_hs1'])
   })
 
+  // the app finds a track's assemblies by exact name or alias, so one it
+  // cannot find is not handed to it
+  test('a track naming an assembly in another case compares nothing, and never throws', () => {
+    const cased: Config = {
+      ...threeWay,
+      assemblies: [asm('col0'), asm('Col0'), asm('ler')],
+      tracks: [
+        synteny('upper', ['COL0', 'ler']),
+        synteny('exact', ['Col0', 'ler']),
+      ],
+    }
+    expect(pairSyntenyTrackIds(cased, 'Col0', 'ler')).toEqual(['exact'])
+    expect(pairSyntenyTrackIds(cased, 'col0', 'ler')).toEqual([])
+  })
+
   test('a pair with no comparison between it gets no tracks', () => {
     expect(pairSyntenyTrackIds(threeWay, 'hg38', 'mm39')).toEqual([])
   })

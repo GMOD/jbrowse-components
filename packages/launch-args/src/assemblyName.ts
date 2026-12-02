@@ -12,6 +12,20 @@ const namesOf = (assembly: NamedAssembly) => [
 ]
 
 /**
+ * The assembly a config or session's own name means, read as the app reads
+ * one: the assembly named so, else one aliasing it.
+ */
+export function exactAssembly<A extends NamedAssembly>(
+  assemblies: readonly A[],
+  name: string,
+) {
+  return (
+    assemblies.find(a => a.name === name) ??
+    assemblies.find(a => a.aliases?.includes(name))
+  )
+}
+
+/**
  * The assembly a typed name means: the one named or aliased so, else the one
  * named or aliased so ignoring case, so `--assembly HG38` opens `hg38`. Two
  * that match only ignoring case are an error rather than a guess.
@@ -20,9 +34,7 @@ export function findAssembly<A extends NamedAssembly>(
   assemblies: readonly A[],
   input: string,
 ) {
-  const exact =
-    assemblies.find(a => a.name === input) ??
-    assemblies.find(a => a.aliases?.includes(input))
+  const exact = exactAssembly(assemblies, input)
   const target = input.toLowerCase()
   const folded = exact
     ? []
