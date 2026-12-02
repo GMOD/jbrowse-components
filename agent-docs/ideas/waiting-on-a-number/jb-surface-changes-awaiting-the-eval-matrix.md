@@ -23,3 +23,11 @@ rebuilt ([mcp-docs-site-pages-and-always-load](mcp-docs-site-pages-and-always-lo
   (`SETTLE_AFTER_CODE_MS`).
 
 Declined: `jb.docs()` on Web, since `jb.help` ends with the guide's URL.
+
+**Sizing the run**: a variant that changes one helper (the
+`applyDisplaySettings` throw, `jb.showTrack`, the ablated spellings) can run
+only the tasks whose baseline runs reached that route (`jbUsage.ts`), plus the
+tasks the variant should push onto it. A briefing change (`jb.help`, the session
+spelling, `alwaysLoad`, the settle skip) reaches every task and needs the full
+grid. The headline number is the tutorials set (47 of 94 tasks), which nothing
+is tuned on.
