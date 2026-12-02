@@ -22,48 +22,131 @@ export interface TablesRegion {
  */
 export const DEFAULT_BYTE_LIMIT = 200_000_000
 
-export function lociOf(regions: readonly TablesRegion[]) {
+export function lociOf(regions: readonly Locus[]) {
   return regions.map(r => `${r.refName}:${r.start}-${r.end}`).join(', ')
 }
 
+interface Locus {
+  refName: string
+  start: number
+  end: number
+}
+
 /**
- * The refusal of a read whose `regions` need `bytes` of `what`, past
- * `byteLimit`. ggjbrowse parses this wording (`TOO_LARGE` in its
- * `R/engine.R`), so it changes only with that.
+ * Why a read was refused, past which of its limits, with what it measured:
+ * `amount` against `limit`, in bytes, bp or rows as `code` says. A host reads
+ * this rather than the message, whose wording may change.
  */
+export type TablesRefusal =
+  | ({ code: 'byteLimit' } & Measured)
+  | ({ code: 'spanLimit' } & Measured)
+  | { code: 'rowLimit'; table: string; amount: number; limit: number }
+  | { code: 'heapLimit'; regions: Locus[]; limit: number }
+  | { code: 'pileupRows'; regions: Locus[]; limit: number }
+
+interface Measured {
+  regions: Locus[]
+  amount: number
+  limit: number
+  what: string
+}
+
+function refusalMessage(refusal: TablesRefusal) {
+  if (refusal.code === 'rowLimit') {
+    return `the file gives ${refusal.amount} rows of ${refusal.table}, over the ${refusal.limit}-row limit for a read with no region; pass a region`
+  }
+  const loci = lociOf(refusal.regions)
+  const several = refusal.regions.length > 1
+  if (refusal.code === 'heapLimit') {
+    return `the records of ${loci} pass the ${refusal.limit}-byte heap limit; read a smaller region`
+  }
+  if (refusal.code === 'pileupRows') {
+    return `${loci} stacks reads more than ${refusal.limit} rows deep, the pileup’s row limit; read a smaller region`
+  }
+  const span = refusal.code === 'spanLimit'
+  const verb = span ? (several ? 'span' : 'spans') : several ? 'need' : 'needs'
+  const unit = span ? 'bp' : 'bytes'
+  return `${loci} ${verb} ${refusal.amount} ${unit} of ${refusal.what}${several ? ' in total' : ''}, over the ${refusal.limit}-${span ? 'bp' : 'byte'} limit; read a smaller region or raise ${refusal.code}`
+}
+
+/** A read refused past one of its limits, `refusal` saying which and why. */
+export class TablesLimitError extends Error {
+  refusal: TablesRefusal
+  constructor(refusal: TablesRefusal) {
+    super(refusalMessage(refusal))
+    this.refusal = refusal
+  }
+}
+
+/** The loci as the refusals name them, 0-based. */
+function loci(regions: readonly Locus[]) {
+  return regions.map(({ refName, start, end }) => ({ refName, start, end }))
+}
+
+/** The refusal of a read whose `regions` need `bytes` of `what`. */
 export function overByteLimitError(
-  regions: readonly TablesRegion[],
+  regions: readonly Locus[],
   bytes: number,
   byteLimit: number,
   what: string,
 ) {
-  const several = regions.length > 1
-  return new Error(
-    `${lociOf(regions)} ${several ? 'need' : 'needs'} ${bytes} bytes of ${what}${several ? ' in total' : ''}, over the ${byteLimit}-byte limit; read a smaller region or raise byteLimit`,
-  )
+  return new TablesLimitError({
+    code: 'byteLimit',
+    regions: loci(regions),
+    amount: bytes,
+    limit: byteLimit,
+    what,
+  })
 }
 
-/**
- * The refusal of a read whose `table` would hold `rows` rows, past `rowLimit`.
- */
+/** The refusal of a read whose `table` would hold `rows` rows. */
 export function overRowLimitError(
   table: string,
   rows: number,
   rowLimit: number,
 ) {
-  return new Error(
-    `the file gives ${rows} rows of ${table}, over the ${rowLimit}-row limit for a read with no region; pass a region`,
-  )
+  return new TablesLimitError({
+    code: 'rowLimit',
+    table,
+    amount: rows,
+    limit: rowLimit,
+  })
 }
 
 /** The refusal of a read whose records fill more heap than `heapLimit`. */
 export function overHeapLimitError(
-  regions: readonly { refName: string; start: number; end: number }[],
+  regions: readonly Locus[],
   heapLimit: number,
 ) {
-  return new Error(
-    `the records of ${lociOf(regions)} pass the ${heapLimit}-byte heap limit; read a smaller region`,
-  )
+  return new TablesLimitError({
+    code: 'heapLimit',
+    regions: loci(regions),
+    limit: heapLimit,
+  })
+}
+
+/** The refusal of a read whose alignments span more than `spanLimit` bp. */
+export function overSpanLimitError(
+  regions: readonly Locus[],
+  span: number,
+  spanLimit: number,
+) {
+  return new TablesLimitError({
+    code: 'spanLimit',
+    regions: loci(regions),
+    amount: span,
+    limit: spanLimit,
+    what: 'alignments',
+  })
+}
+
+/** The refusal of a pileup whose reads stack past its `rows` rows. */
+export function pileupRowsError(regions: readonly Locus[], rows: number) {
+  return new TablesLimitError({
+    code: 'pileupRows',
+    regions: loci(regions),
+    limit: rows,
+  })
 }
 
 type Columns = Record<string, ArrayLike<unknown>>

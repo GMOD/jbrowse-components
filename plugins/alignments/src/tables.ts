@@ -25,6 +25,8 @@ import {
   joinTables,
   lociOf,
   numberByFirstAppearance,
+  overSpanLimitError,
+  pileupRowsError,
 } from '@jbrowse/core/data_adapters/tables'
 import { ungatedResult } from '@jbrowse/core/rpc/byteBudget'
 import { rampKeyOf } from '@jbrowse/core/ui/rampKey'
@@ -947,12 +949,9 @@ export async function alignmentTables(
     spanLimit = DEFAULT_SPAN_LIMIT,
   }: AlignmentTablesArgs,
 ) {
-  const several = regions.length > 1
   const span = regions.reduce((sum, r) => sum + r.end - r.start, 0)
   if (span > spanLimit) {
-    throw new Error(
-      `${lociOf(regions)} ${several ? 'span' : 'spans'} ${span} bp of alignments${several ? ' in total' : ''}, over the ${spanLimit}-bp limit; read a smaller region or raise spanLimit`,
-    )
+    throw overSpanLimitError(regions, span, spanLimit)
   }
   const dataAdapter = await tablesFeatureAdapter(
     pluginManager,
@@ -1072,9 +1071,7 @@ function laidOutTables(
   if (
     [...laidByGroup.values()].some(map => groupClipSource(map) === 'ceiling')
   ) {
-    throw new Error(
-      `${lociOf(regions)} stacks reads more than ${MAX_LAYOUT_ROWS} rows deep, the pileup’s row limit; read a smaller region`,
-    )
+    throw pileupRowsError(regions, MAX_LAYOUT_ROWS)
   }
   const drawsOverlaps = shouldDrawOverlaps({
     unit,

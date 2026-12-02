@@ -46,6 +46,9 @@ no compiler between them.
   before any is decoded. `heapLimit` refuses a
   VCF's records as they stream in, on an estimate of the heap they fill. A plain
   VCF is parsed whole first, so the limit comes too late for one.
+- A limit's refusal is a `TablesLimitError`, whose `refusal` holds its `code`
+  and measures. The bundle leaves it in `jbrowseRefusal`, which ggjbrowse
+  reads in place of the message; a schema refusal from MST has no code yet.
 - The header decides a column's shape, never the data: a VCF `Number=1` key is a
   value, any other an array per record, a flag a boolean. A region of biallelic
   sites then types `AC` as any other does.

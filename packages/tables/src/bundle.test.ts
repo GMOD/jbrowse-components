@@ -599,6 +599,22 @@ function keysOf(value: unknown, depth = 2): unknown {
         : typeof value
 }
 
+test('a refusal leaves its code and measures beside the error, and a read after clears them', async () => {
+  const args = { ...BAM, byteLimit: 10 }
+  await expect(jbrowse.alignments(JSON.stringify(args))).rejects.toThrow(
+    'over the 10-byte limit',
+  )
+  expect(sandbox.jbrowseRefusal).toEqual({
+    code: 'byteLimit',
+    regions: [BAM.region],
+    amount: expect.any(Number),
+    limit: 10,
+    what: 'alignments',
+  })
+  await jbrowse.alignments(JSON.stringify(BAM))
+  expect(sandbox.jbrowseRefusal).toBeNull()
+})
+
 test('each call answers the tables and columns a host reads by name', async () => {
   const calls = [
     ['alignments', jbrowse.alignments, BAM],
