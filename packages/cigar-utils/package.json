@@ -1,6 +1,6 @@
 {
   "name": "@jbrowse/cigar-utils",
-  "version": "5.0.0-beta.23",
+  "version": "5.0.0-beta.24",
   "type": "module",
   "description": "Pure CIGAR, cs and mismatch parsers and types — no rendering or framework deps",
   "keywords": [
