@@ -21,6 +21,36 @@ function read(table: FeatureTable, ...fields: string[]) {
   })
 }
 
+test('distinct counts the different values in each frame', () => {
+  const out = runTransforms(
+    ['a', 'b', 'a', '', 'c', 'c'].map((sample, i) =>
+      feature(i * 10, { sample }),
+    ),
+    [
+      {
+        type: 'window',
+        frame: [-1, 1],
+        ops: [{ op: 'distinct', field: 'sample', as: 'n' }],
+      },
+    ],
+  )
+  expect(read(out, 'n').map(([n]) => n)).toEqual([2, 2, 2, 2, 1, 1])
+})
+
+test('distinct over a frame starting past its row counts only the rows in it', () => {
+  const out = runTransforms(
+    ['a', 'b', 'a', 'b'].map((sample, i) => feature(i * 10, { sample })),
+    [
+      {
+        type: 'window',
+        frame: [2, 3],
+        ops: [{ op: 'distinct', field: 'sample', as: 'n' }],
+      },
+    ],
+  )
+  expect(read(out, 'n').map(([n]) => n)).toEqual([2, 1, 0, 0])
+})
+
 test('a centred frame averages its rows, a cut-off one the rows it has', () => {
   const out = runTransforms(
     [0, 10, 20, 30, 40].map((start, i) => feature(start, { score: i * 10 })),

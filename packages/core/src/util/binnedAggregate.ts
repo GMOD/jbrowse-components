@@ -58,7 +58,8 @@ function pick(
 /**
  * Whether an interval `bin` and the `aggregate` behind it run as one kernel:
  * the aggregate groups by the bin's two edges, and every field it reads is a
- * plain name, so a piece's value is its row's or one the bin wrote.
+ * plain name, so a piece's value is its row's or one the bin wrote. A
+ * `distinct` op runs the two steps as written, since the kernel sums numbers.
  */
 export function fusesBinAggregate(bin: BinStep, agg: AggregateStep) {
   const as = bin.as ?? DEFAULT_BIN_AS
@@ -71,7 +72,9 @@ export function fusesBinAggregate(bin: BinStep, agg: AggregateStep) {
     groupby.length === 2 &&
     as.every(edge => groupby.includes(edge)) &&
     as.every(plain) &&
-    agg.ops.every(op => plain(op.field) && plain(op.weight))
+    agg.ops.every(
+      op => op.op !== 'distinct' && plain(op.field) && plain(op.weight),
+    )
   )
 }
 

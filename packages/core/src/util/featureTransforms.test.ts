@@ -160,6 +160,52 @@ test('a mean is over the values that hold a number, a missing one counting as no
   expect(rows(out, 'mean_qual')).toEqual([[30]])
 })
 
+test('distinct counts the different values a field takes per group, a missing one not counted', () => {
+  const out = runTransforms(
+    [
+      feature(0, 5, { gene: 'TP53', sample: 'a' }),
+      feature(5, 10, { gene: 'TP53', sample: 'b' }),
+      feature(10, 15, { gene: 'TP53', sample: 'a' }),
+      feature(15, 20, { gene: 'TP53', sample: '' }),
+      feature(20, 25, { gene: 'VHL', sample: 3 }),
+      feature(25, 30, { gene: 'VHL', sample: null }),
+    ],
+    [
+      {
+        type: 'aggregate',
+        groupby: ['gene'],
+        ops: [{ op: 'distinct', field: 'sample' }, { op: 'count' }],
+      },
+    ],
+  )
+  expect(rows(out, 'gene', 'distinct_sample', 'count')).toEqual([
+    ['TP53', 2, 4],
+    ['VHL', 1, 2],
+  ])
+})
+
+test('distinct behind an interval bin runs the two steps and counts per bin', () => {
+  const out = runTransforms(
+    [
+      feature(0, 15, { sample: 'a' }),
+      feature(5, 8, { sample: 'b' }),
+      feature(12, 14, { sample: 'a' }),
+    ],
+    [
+      { type: 'bin', step: 10, fields: ['start', 'end'] },
+      {
+        type: 'aggregate',
+        groupby: ['start', 'end'],
+        ops: [{ op: 'distinct', field: 'sample', as: 'samples' }],
+      },
+    ],
+  )
+  expect(rows(out, 'start', 'end', 'samples')).toEqual([
+    [0, 10, 2],
+    [10, 20, 1],
+  ])
+})
+
 test('coverage is one feature per run of constant depth, zero runs left out', () => {
   const out = runTransforms(
     [feature(10, 30), feature(0, 20), feature(50, 60), feature(50, 60)],

@@ -7,6 +7,7 @@ import {
   groupRows,
   groupedStartOrder,
   isWeighted,
+  stepDistinctReader,
   stepNumberReader,
   stepReader,
 } from './stepTables.ts'
@@ -122,6 +123,40 @@ function extremeOver(
   }
 }
 
+// A distinct count over each frame from a tally of the ids inside it, which
+// holds because neither end of a frame ever moves back.
+function distinctOver(
+  values: Float64Array,
+  frame: Frame,
+  lo: number,
+  hi: number,
+  out: Float64Array,
+) {
+  const m = hi - lo
+  const inFrame = new Map<number, number>()
+  let added = 0
+  let removed = 0
+  for (let j = 0; j < m; j++) {
+    const [a, b] = frameAt(frame, j, m)
+    for (; added <= b; added++) {
+      const v = values[lo + added]!
+      if (Number.isFinite(v)) {
+        inFrame.set(v, (inFrame.get(v) ?? 0) + 1)
+      }
+    }
+    for (; removed < a && removed < added; removed++) {
+      const v = values[lo + removed]!
+      const left = (inFrame.get(v) ?? 0) - 1
+      if (left > 0) {
+        inFrame.set(v, left)
+      } else {
+        inFrame.delete(v)
+      }
+    }
+    out[lo + j] = inFrame.size
+  }
+}
+
 function windowColumn(
   table: FeatureTable,
   agg: AggregateOp,
@@ -137,7 +172,9 @@ function windowColumn(
   const readValue =
     field === undefined || op === 'count'
       ? () => 0
-      : stepNumberReader(table, field, 'a window')
+      : op === 'distinct'
+        ? stepDistinctReader(table, field, 'a window')
+        : stepNumberReader(table, field, 'a window')
   const readWeight =
     weight !== undefined && isWeighted(agg)
       ? stepNumberReader(table, weight, 'a window')
@@ -154,11 +191,13 @@ function windowColumn(
     const hi = groupStart[g + 1]!
     if (op === 'min' || op === 'max') {
       extremeOver(op, values, frame, lo, hi, out)
+    } else if (op === 'distinct') {
+      distinctOver(values, frame, lo, hi, out)
     } else {
       totalsOver(op, values, weights, frame, lo, hi, out)
     }
   }
-  return op === 'count' || op === 'sum'
+  return op === 'count' || op === 'sum' || op === 'distinct'
     ? { kind: 'number', values: out, at: undefined }
     : { kind: 'number', values: out, at: undefined, nanIsAbsent: true }
 }

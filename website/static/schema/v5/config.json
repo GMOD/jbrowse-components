@@ -10826,13 +10826,13 @@
       "x-closed": true,
       "properties": {
         "op": {
-          "description": "count, sum, mean, min or max.",
+          "description": "count, sum, mean, min, max or distinct.",
           "default": "count",
           "if": {
             "type": "null"
           },
           "else": {
-            "enum": ["count", "sum", "mean", "min", "max"]
+            "enum": ["count", "sum", "mean", "min", "max", "distinct"]
           }
         },
         "field": {

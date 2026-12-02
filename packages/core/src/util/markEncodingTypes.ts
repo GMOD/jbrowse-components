@@ -596,13 +596,16 @@ export type BinStep = {
 /**
  * #api
  * One summary over a group: `count` needs no field; `sum`, `mean`, `min` and
- * `max` read one, skipping values that are not numbers. The output field is
- * `as`, else `count` or `<op>_<field>`.
+ * `max` read one, skipping values that are not numbers; `distinct`, Vega-Lite's
+ * op, is the number of different values a field takes, of any type, a
+ * missing value not counted. The output field is `as`, else `count` or
+ * `<op>_<field>`.
  *
  * `weight` names a field each row counts by: `count` is then the sum of the
  * weights, `sum` the sum of value times weight, and `mean` that over the sum
  * of the weights. A row whose weight is not a number counts for nothing. A
- * weight moves no minimum or maximum, so `min` and `max` read none.
+ * weight moves no minimum, maximum or distinct count, so `min`, `max` and
+ * `distinct` read none.
  */
 export interface AggregateOp {
   op: AggregateOpName

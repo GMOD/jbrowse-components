@@ -128,13 +128,15 @@ const aggregateOpSchema = ConfigurationSchema(
   {
     /**
      * #slot aggregate.ops.op
-     * `count` needs no field; `sum`, `mean`, `min` and `max` read one.
+     * `count` needs no field; `sum`, `mean`, `min`, `max` and `distinct` read
+     * one. `distinct` is the number of different values the field takes, a
+     * missing value not counted.
      */
     op: {
       type: 'stringEnum',
       model: types.enumeration('MarkAggregateOpName', [...AGGREGATE_OPS]),
       defaultValue: DEFAULT_AGGREGATE_OP,
-      description: 'count, sum, mean, min or max',
+      description: 'count, sum, mean, min, max or distinct',
     },
     /**
      * #slot aggregate.ops.field
@@ -149,7 +151,8 @@ const aggregateOpSchema = ConfigurationSchema(
      * #slot aggregate.ops.weight
      * A field each feature counts by: `count` sums it, `sum` sums the value
      * times it, and `mean` divides that by its sum. `overlap` behind a `bin`
-     * over `fields` weights a mean by bases. `min` and `max` read none. Empty
+     * over `fields` weights a mean by bases. `min`, `max` and `distinct` read
+     * none. Empty
      * counts every feature once.
      */
     weight: {

@@ -113,9 +113,9 @@ export const MARK_RULES = {
   'step-pair': 'warning',
   /** A `bin` naming a `field` beside the `fields` it cuts at the bin edges, which leaves the `field` unread. */
   'bin-field-and-fields': 'warning',
-  /** A `sum`, `mean`, `min` or `max` naming no `field`. */
+  /** A `sum`, `mean`, `min`, `max` or `distinct` naming no `field`. */
   'op-field': 'error',
-  /** A `weight` on a `min` or a `max`, where it has no effect. */
+  /** A `weight` on a `min`, a `max` or a `distinct`, where it has no effect. */
   'unread-weight': 'warning',
   /** A step's field written as a `jexl:` expression, where a step reads a name or a dotted path. */
   'step-field-expression': 'error',
@@ -570,12 +570,12 @@ function stepProblems(steps: Steps, list = 'transform') {
             ),
           )
         }
-        if ((op === 'min' || op === 'max') && weight) {
+        if ((op === 'min' || op === 'max' || op === 'distinct') && weight) {
           problems.push(
             found(
               'unread-weight',
               `${at}.ops.${k}.weight`,
-              `a weight moves no ${op === 'min' ? 'minimum' : 'maximum'}, so the ${op} reads its field alone`,
+              `a weight moves no ${op === 'min' ? 'minimum' : op === 'max' ? 'maximum' : 'distinct count'}, so the ${op} reads its field alone`,
             ),
           )
         }

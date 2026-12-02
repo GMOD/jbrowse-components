@@ -12,6 +12,7 @@ import {
   valueAt,
 } from './featureTable.ts'
 import { fieldReader, plainFieldName } from './fieldReader.ts'
+import { isMissing } from './groupKeys.ts'
 import { isJexl } from './jexlStrings.ts'
 import { numericValue } from './numericValue.ts'
 
@@ -185,6 +186,28 @@ export function stepNumberReader(
   }
   const read = stepReader(table, ref, step)
   return (i: number) => numericValue(read(i))
+}
+
+/**
+ * Each row's value as a number naming it, one per distinct `groupKey`, NaN
+ * for a missing value: what a `distinct` op counts.
+ */
+export function stepDistinctReader(
+  table: FeatureTable,
+  ref: string,
+  step: string,
+) {
+  const read = stepReader(table, ref, step)
+  const ids = new Map<unknown, number>()
+  return (i: number) => {
+    const key = groupKey(read(i))
+    let id = ids.get(key)
+    if (id === undefined) {
+      id = isMissing(key) || Number.isNaN(key) ? Number.NaN : ids.size
+      ids.set(key, id)
+    }
+    return id
+  }
 }
 
 // A list holding one value is that value, as a VCF's ALT and INFO fields
@@ -409,9 +432,12 @@ export function madeGroups({
   }
 }
 
-// Whether an op reads its `weight`: a weight moves no minimum or maximum.
+// Whether an op reads its `weight`: a weight moves no minimum, maximum or
+// distinct count.
 export function isWeighted({ op, weight }: AggregateOp) {
-  return weight !== undefined && op !== 'min' && op !== 'max'
+  return (
+    weight !== undefined && op !== 'min' && op !== 'max' && op !== 'distinct'
+  )
 }
 
 /**
@@ -475,6 +501,30 @@ export class OpSums {
     }
     return { kind: 'number', values, at: undefined, nanIsAbsent: true }
   }
+}
+
+/**
+ * A `distinct` op's column: per group, the number of different ids
+ * `stepDistinctReader` gives its rows, a missing value's NaN not counted.
+ * Apart from `OpSums`, so the numeric ops' loop takes no branch for it.
+ */
+export function distinctColumn(
+  readId: (i: number) => number,
+  groupOf: Uint32Array,
+  groups: number,
+): Column {
+  const counts = new Float64Array(groups)
+  const seen = new Set<number>()
+  for (let i = 0; i < groupOf.length; i++) {
+    const id = readId(i)
+    const g = groupOf[i]!
+    const key = id * groups + g
+    if (!Number.isNaN(id) && !seen.has(key)) {
+      seen.add(key)
+      counts[g]! += 1
+    }
+  }
+  return { kind: 'number', values: counts, at: undefined }
 }
 
 // The rows grouped, groups in index order, each group's rows in start order;

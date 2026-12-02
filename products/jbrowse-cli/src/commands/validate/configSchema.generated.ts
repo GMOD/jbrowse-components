@@ -11147,7 +11147,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "x-closed": true,
       "properties": {
         "op": {
-          "description": "count, sum, mean, min or max.",
+          "description": "count, sum, mean, min, max or distinct.",
           "default": "count",
           "if": {
             "type": "null"
@@ -11158,7 +11158,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               "sum",
               "mean",
               "min",
-              "max"
+              "max",
+              "distinct"
             ]
           }
         },

@@ -47,6 +47,8 @@ import {
   madeGroups,
   sortByStart,
   sourceRowOf,
+  distinctColumn,
+  stepDistinctReader,
   stepNumberReader,
   stepReader,
 } from './stepTables.ts'
@@ -956,6 +958,21 @@ function aggregate({ table, bounds }: Staged, step: AggregateStep): Staged {
 }
 
 function aggregateColumn(
+  table: FeatureTable,
+  agg: AggregateOp,
+  groupOf: Uint32Array,
+  groups: number,
+): Column {
+  return agg.op === 'distinct' && agg.field !== undefined
+    ? distinctColumn(
+        stepDistinctReader(table, agg.field, 'an aggregate'),
+        groupOf,
+        groups,
+      )
+    : sumsColumn(table, agg, groupOf, groups)
+}
+
+function sumsColumn(
   table: FeatureTable,
   agg: AggregateOp,
   groupOf: Uint32Array,

@@ -126,7 +126,8 @@ test('every step slot keeps its type, default and vocabulary', () => {
     'bin.fields': 'stringArray = []',
     'bin.as': 'stringArray = ["start","end"]',
     'aggregate.groupby': 'stringArray = []',
-    'aggregate.ops[].op': 'stringEnum = "count" of count, sum, mean, min, max',
+    'aggregate.ops[].op':
+      'stringEnum = "count" of count, sum, mean, min, max, distinct',
     'aggregate.ops[].field': 'string = ""',
     'aggregate.ops[].weight': 'string = ""',
     'aggregate.ops[].as': 'string = ""',
@@ -143,7 +144,8 @@ test('every step slot keeps its type, default and vocabulary', () => {
     'window.groupby': 'stringArray = []',
     'window.ops[].as': 'string = ""',
     'window.ops[].field': 'string = ""',
-    'window.ops[].op': 'stringEnum = "count" of count, sum, mean, min, max',
+    'window.ops[].op':
+      'stringEnum = "count" of count, sum, mean, min, max, distinct',
     'window.ops[].weight': 'string = ""',
   })
 })
