@@ -13,6 +13,7 @@ import { CssBaseline, ThemeProvider } from '@mui/material'
 import { observer } from 'mobx-react'
 
 import { clearCrashedSession } from '../crashedSession.ts'
+import { rememberBootShell } from '../rememberBootShell.ts'
 import { configForAdminSave } from '../resolveConfigPath.ts'
 import FileHandleRestoreBanner from './FileHandleRestoreBanner.tsx'
 import ShareButton from './ShareButton.tsx'
@@ -76,6 +77,10 @@ const JBrowse = observer(function JBrowse({
       window.jb = undefined
     }
   }, [id, pluginManager, rootModel, session])
+
+  useEffect(() => {
+    rememberBootShell(theme)
+  }, [theme])
 
   useEffect(() => {
     return adminKey

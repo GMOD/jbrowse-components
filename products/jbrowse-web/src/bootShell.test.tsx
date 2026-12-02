@@ -4,11 +4,13 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 import { LogoFull } from '@jbrowse/core/ui/Logo'
+import { createJBrowseTheme } from '@jbrowse/core/ui/theme'
 import { storedThemeArgs } from '@jbrowse/product-core'
 import { act, render } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 import { useBootShell } from './bootShell.ts'
+import { rememberBootShell } from './rememberBootShell.ts'
 
 import type { ReactNode } from 'react'
 
@@ -152,7 +154,10 @@ describe("index.html's theme check", () => {
     document.documentElement.classList.contains('boot-shell-dark')
 
   afterEach(() => {
-    document.documentElement.classList.remove('boot-shell-dark')
+    const root = document.documentElement
+    root.classList.remove('boot-shell-dark')
+    root.removeAttribute('style')
+    delete root.dataset.bootShell
     Reflect.deleteProperty(window, 'matchMedia')
   })
 
@@ -197,6 +202,61 @@ describe("index.html's theme check", () => {
       )
     },
   )
+
+  const shellColor = (name: string) =>
+    document.documentElement.style.getPropertyValue(`--boot-shell-${name}`)
+
+  const boot = (theme: ReturnType<typeof createJBrowseTheme>) => {
+    run()
+    rememberBootShell(theme)
+    document.documentElement.removeAttribute('style')
+    document.documentElement.classList.remove(
+      'boot-shell-dark',
+      'no-boot-shell',
+    )
+    run()
+  }
+
+  test("the next boot paints the colors a config's theme drew", () => {
+    boot(createJBrowseTheme({ palette: { primary: { main: '#311b92' } } }))
+    expect(shellColor('bar')).toBe('#311b92')
+    expect(hidden()).toBe(false)
+  })
+
+  test('the next boot paints a named theme instead of hiding the shell', () => {
+    osPrefersDark(false)
+    localStorage.setItem('themeName', 'stock')
+    localStorage.setItem('themeMode', 'dark')
+    const { themeName, mode } = storedThemeArgs()
+    const theme = createJBrowseTheme(undefined, undefined, themeName, mode)
+    boot(theme)
+    expect(shellColor('bar')).toBe(theme.palette.primary.main)
+    expect({ hidden: hidden(), dark: dark() }).toEqual({
+      hidden: false,
+      dark: true,
+    })
+  })
+
+  test('a boot under another config ignores the saved colors', () => {
+    boot(createJBrowseTheme({ palette: { primary: { main: '#311b92' } } }))
+    window.location.hash = 'config=other.json'
+    document.documentElement.removeAttribute('style')
+    run()
+    window.location.hash = ''
+    expect(shellColor('bar')).toBe('')
+  })
+
+  test('a theme switched mid-session leaves the saved colors alone', () => {
+    run()
+    rememberBootShell(
+      createJBrowseTheme({ palette: { primary: { main: '#311b92' } } }),
+    )
+    rememberBootShell(
+      createJBrowseTheme({ palette: { primary: { main: '#b71c1c' } } }),
+    )
+    run()
+    expect(shellColor('bar')).toBe('#311b92')
+  })
 })
 
 test('a stored non-default theme draws the spinner and drops the hidden shell', async () => {

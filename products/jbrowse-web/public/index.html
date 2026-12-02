@@ -19,15 +19,16 @@
       * {
         overscroll-behavior-x: none;
       }
-      /* the app's first frame in the default theme, light or dark as the
-         stored mode resolves, painted before any script runs and removed by
+      /* the app's first frame, painted before any script runs and removed by
          src/bootShell.ts when the app renders. Boxes, type and colors are
          measured off AppToolbar, ViewContainer and ViewLoadingScreen;
-         bootShell.test.tsx pins the logo to LogoFull */
+         bootShell.test.tsx pins the logo to LogoFull. The --boot-shell-*
+         colors are the ones the app last drew for this config and theme, and
+         the fallbacks are the default theme's */
       #boot-shell {
         position: fixed;
         inset: 0;
-        background: #fff;
+        background: var(--boot-shell-page, #fff);
         font-family: Roboto, Helvetica, Arial, sans-serif;
       }
       .no-boot-shell #boot-shell {
@@ -38,10 +39,12 @@
       #boot-shell:not(:has(.boot-shell-dots)) > * {
         visibility: hidden;
       }
-      .boot-shell-dark #boot-shell,
+      .boot-shell-dark #boot-shell {
+        background: var(--boot-shell-page, #121212);
+      }
       .boot-shell-dark .boot-shell-view > div:last-child {
-        background: #121212;
-        color: #fff;
+        background: var(--boot-shell-paper, #121212);
+        color: var(--boot-shell-paper-text, #fff);
       }
       .boot-shell-dark .boot-shell-header {
         background-image: linear-gradient(
@@ -58,8 +61,8 @@
         box-sizing: border-box;
         height: 48px;
         padding: 0 12px;
-        background: #0d233f;
-        color: #fff;
+        background: var(--boot-shell-bar, #0d233f);
+        color: var(--boot-shell-bar-text, #fff);
         font-weight: 500;
         font-size: 11.1429px;
         line-height: 19.5px;
@@ -92,8 +95,8 @@
         margin: 2px;
         padding: 0 4px 4px;
         border-radius: 4px;
-        background: #4f1545;
-        color: #fff;
+        background: var(--boot-shell-view, #4f1545);
+        color: var(--boot-shell-view-text, #fff);
         box-shadow:
           0 7px 8px -4px rgba(0, 0, 0, 0.2),
           0 12px 17px 2px rgba(0, 0, 0, 0.14),
@@ -117,8 +120,8 @@
         height: 85px;
         padding-top: 20px;
         border-radius: 4px;
-        background: #fff;
-        color: rgba(0, 0, 0, 0.87);
+        background: var(--boot-shell-paper, #fff);
+        color: var(--boot-shell-paper-text, rgba(0, 0, 0, 0.87));
         text-align: center;
         font-weight: 500;
         font-size: 17.1429px;
@@ -176,14 +179,34 @@
               : themeMode === 'system'
                 ? system
                 : themeMode
-          var classes = document.documentElement.classList
-          if (
+          var params = new URLSearchParams(
+            location.hash.indexOf('=') >= 0
+              ? location.hash.slice(1)
+              : location.search,
+          )
+          var root = document.documentElement
+          var key = [
+            params.get('config') || window.__jbrowseConfigPath || 'config.json',
+            themeName || 'default',
+            mode,
+          ].join('|')
+          root.dataset.bootShell = key
+          var saved = JSON.parse(localStorage.getItem('bootShell') || 'null')
+          if (saved && saved.key === key) {
+            var colors = saved.colors
+            for (var name in colors) {
+              root.style.setProperty('--boot-shell-' + name, colors[name])
+            }
+            if (saved.dark) {
+              root.classList.add('boot-shell-dark')
+            }
+          } else if (
             (themeName && themeName !== 'default') ||
             (mode !== 'light' && mode !== 'dark')
           ) {
-            classes.add('no-boot-shell')
+            root.classList.add('no-boot-shell')
           } else if (mode === 'dark') {
-            classes.add('boot-shell-dark')
+            root.classList.add('boot-shell-dark')
           }
         } catch (e) {}
       })()
@@ -249,8 +272,8 @@
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
-    <div id="boot-shell" aria-hidden="true">
-      <div class="boot-shell-header">
+    <div id="boot-shell">
+      <div class="boot-shell-header" aria-hidden="true">
         <span
           >File<svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5z" /></svg
         ></span>
@@ -314,7 +337,7 @@
         </svg>
       </div>
       <div class="boot-shell-view">
-        <div>
+        <div aria-hidden="true">
           <svg viewBox="0 0 24 24">
             <path d="M3 18h18v-2H3zm0-5h18v-2H3zm0-7v2h18V6z" />
           </svg>
@@ -325,7 +348,7 @@
             />
           </svg>
         </div>
-        <div>
+        <div role="status">
           Loading<span class="boot-shell-dots"
             ><span>.</span><span>.</span><span>.</span></span
           >
