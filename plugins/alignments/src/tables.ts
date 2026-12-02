@@ -684,9 +684,11 @@ export function junctionColumns(
 
 /**
  * Every junction the regions' reads support, down to a single read, merged
- * once as the junctions band merges them, in the order it paints them: the
- * fewest reads first, so a host drawing the rows in turn leaves the best
- * supported of two arcs on one pair of feet on top, as the band does.
+ * once as the junctions band merges them, in the order the band paints them
+ * on a side (`inPaintOrder`): those within one reference, then the joins
+ * between two, each the fewest reads first, so a host drawing the rows in
+ * turn leaves the best supported of two arcs on one pair of feet on top, as
+ * the band does.
  */
 function mergedJunctions(
   perRegion: RegionJunctions[],
@@ -950,8 +952,9 @@ function coverageScale(host: AlignmentsTablesHostModel) {
  * bands a section stacks above its pileup, top to bottom, with the px each
  * reserves, so a read-connection or junctions strip listed before `coverage`
  * sits above it, its arcs rising from its floor, and one after it sits below.
- * `junctions` come in the order the band paints them, the best supported
- * last, and a junction's `startFoot` and `endFoot` say which way its
+ * `junctions` come in the order the band paints them on a side, the best
+ * supported last, those within one reference before the joins between two,
+ * and a junction's `startFoot` and `endFoot` say which way its
  * breakend feet run from its two ends, each `glyph.footPx` long.
  * `warnings` names what the config asked
  * for that the tables dropped. For a host that draws them itself, such as R

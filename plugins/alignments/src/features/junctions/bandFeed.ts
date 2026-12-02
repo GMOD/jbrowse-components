@@ -242,11 +242,20 @@ function laneOf(
       : 'crossUp'
 }
 
-/** Junctions in the order the band paints them: the fewest reads first. */
-export function inPaintOrder<J extends Pick<MergedJunction, 'count'>>(
-  junctions: readonly J[],
-) {
-  return [...junctions].sort((a, b) => a.count - b.count)
+const joinsLast = (j: Pick<MergedJunction, 'refName' | 'endRefName'>) =>
+  j.endRefName === j.refName ? 0 : 1
+
+/**
+ * Junctions in the order the band paints them on a side: those within one
+ * reference, then the joins between two, whose marks paint after theirs,
+ * each the fewest reads first.
+ */
+export function inPaintOrder<
+  J extends Pick<MergedJunction, 'count' | 'refName' | 'endRefName'>,
+>(junctions: readonly J[]) {
+  return [...junctions].sort(
+    (a, b) => joinsLast(a) - joinsLast(b) || a.count - b.count,
+  )
 }
 
 export interface JunctionsBandFeedInput {

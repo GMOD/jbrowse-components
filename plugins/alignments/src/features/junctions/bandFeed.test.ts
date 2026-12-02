@@ -16,6 +16,7 @@ import {
   JUNCTION_MAX_STROKE_PX,
   JUNCTION_WIDEST_OPACITY,
   buildJunctionsBandFeeds,
+  inPaintOrder,
   junctionColor,
   junctionOpacity,
   junctionStrokeWidth,
@@ -196,6 +197,19 @@ test('a join between two displayed chromosomes draws from the region of its star
       ),
     ]),
   )
+})
+
+test("the paint order puts a side's joins after its junctions within one reference, each the fewest reads first", () => {
+  const heavy = { ...junction(100, 500), count: 200 }
+  const light = { ...junction(200, 300), count: 2 }
+  const lightJoin = { ...join([-1, 1]), count: 2 }
+  const heavyJoin = { ...join([1, 1]), count: 9 }
+  expect(inPaintOrder([heavyJoin, heavy, lightJoin, light])).toEqual([
+    light,
+    heavy,
+    lightJoin,
+    heavyJoin,
+  ])
 })
 
 test('a join hangs in the strip below coverage when its placement sends it there', () => {
