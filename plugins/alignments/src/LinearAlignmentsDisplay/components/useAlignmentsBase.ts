@@ -218,7 +218,10 @@ export function useAlignmentsBase(model: LinearAlignmentsDisplayModel) {
     return hover
       ? {
           type: 'junctions',
-          tooltip: formatJunctionTooltip(hover.junction),
+          tooltip: formatJunctionTooltip(
+            hover.junction,
+            model.canonicalLoadedRegionInfos,
+          ),
           highlight: hover.highlight,
           junction: hover.junction,
           groupKey: section.groupKey,

@@ -81,21 +81,24 @@ test('a tick names its partner chromosomes, not mates', () => {
 
 test('a split junction counted with neither breakpoint loaded prints how', () => {
   const { getByRole } = renderTip(
-    formatJunctionTooltip({
-      refName: 'chr1',
-      start: 1000,
-      endRefName: 'chr1',
-      end: 9000,
-      feet: [-1, -1],
-      count: 6,
-      fwd: 0,
-      rev: 0,
-      strand: 0,
-      motif: 0,
-      kind: 'splitInvLL',
-      split: 'splitInvLL',
-      splitFraction: undefined,
-    }),
+    formatJunctionTooltip(
+      {
+        refName: 'chr1',
+        start: 1000,
+        endRefName: 'chr1',
+        end: 9000,
+        feet: [-1, -1],
+        count: 6,
+        fwd: 0,
+        rev: 0,
+        strand: 0,
+        motif: 0,
+        kind: 'splitInvLL',
+        split: 'splitInvLL',
+        splitFraction: undefined,
+      },
+      [],
+    ),
   )
   expect(getByRole('tooltip', { hidden: true }).textContent).toContain(
     'Counted without either breakpoint loaded; zoom out to a breakpoint for every read',

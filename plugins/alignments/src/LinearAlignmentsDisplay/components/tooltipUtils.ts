@@ -38,7 +38,7 @@ import { READ_COLOR_CATEGORY_BY_INDEX } from '../colorUtils.ts'
 import { getCoverageBin, getInterbaseBin } from './positionStats.ts'
 
 import type { PileupDataResult } from '../../RenderAlignmentDataRPC/types'
-import type { PartnerLocus } from '../../features/arcs/arcTypes.ts'
+import type { PartnerLocus, RegionInfo } from '../../features/arcs/arcTypes.ts'
 import type { ArcHit, TickHit } from '../../features/arcs/bandFeed.ts'
 import type { MergedJunction } from '../../features/junctions/junctions.ts'
 import type { ConnectorHit } from '../../features/linkedReads/connectorFeed.ts'
@@ -469,10 +469,25 @@ function withVotes(strand: string, votes: string | undefined) {
   return votes === undefined ? strand : `${strand} (${votes})`
 }
 
+// Whether a loaded region holds the base a breakend's arm keeps.
+function holdsBreakend(
+  loaded: readonly RegionInfo[],
+  refName: string,
+  bp: number,
+  foot: number,
+) {
+  const base = breakendBase(bp, foot)
+  return loaded.some(
+    r => r.refName === refName && r.start <= base && base < r.end,
+  )
+}
+
 // The hover of a junction the junctions marks' hit test found
-// (`resolveJunctionHover`).
+// (`resolveJunctionHover`). `loaded` is the fetch, named as the junctions are
+// (`canonicalLoadedRegionInfos`).
 export function formatJunctionTooltip(
   junction: Omit<MergedJunction, 'key'>,
+  loaded: readonly RegionInfo[],
 ): JunctionTooltipPayload {
   const {
     start,
@@ -495,10 +510,13 @@ export function formatJunctionTooltip(
     score: count,
     countLabel: junctionCountLabel(kind),
     ...(splitFraction === undefined
-      ? splitClassOf(kind) === undefined
-        ? {}
-        : { countNote: COUNTED_WITHOUT_BREAKPOINT }
+      ? {}
       : { depthShare: `${Number((splitFraction * 100).toPrecision(2))}%` }),
+    ...(splitClassOf(kind) === undefined ||
+    holdsBreakend(loaded, refName, start, feet[0]) ||
+    holdsBreakend(loaded, endRefName, end, feet[1])
+      ? {}
+      : { countNote: COUNTED_WITHOUT_BREAKPOINT }),
     refName,
     ...(joinsReferences ? { endRefName } : {}),
     ...(kind === 'splice'

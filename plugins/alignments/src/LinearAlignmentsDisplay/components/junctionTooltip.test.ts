@@ -50,12 +50,12 @@ function junction(kind: JunctionKind) {
 
 describe('a gap deletion', () => {
   it('names itself and counts the reads carrying its gap in the tooltip', () => {
-    expect(formatJunctionTooltip(junction('gapDeletion'))).toMatchObject({
+    expect(formatJunctionTooltip(junction('gapDeletion'), [])).toMatchObject({
       name: 'Deletion (gapped reads)',
       score: 5,
       countLabel: 'Reads with exactly this gap',
     })
-    expect(formatJunctionTooltip(junction('splitForward'))).toMatchObject({
+    expect(formatJunctionTooltip(junction('splitForward'), [])).toMatchObject({
       name: 'Split junction (deletion-type)',
       countLabel: 'Reads supporting junction',
     })
@@ -78,20 +78,25 @@ describe('a gap deletion', () => {
 
 test('a split junction states its share of the depth at its feet', () => {
   expect(
-    formatJunctionTooltip({
-      ...junction('splitInvLL'),
-      count: 15,
-      splitFraction: 15 / 1447,
-    }).depthShare,
+    formatJunctionTooltip(
+      {
+        ...junction('splitInvLL'),
+        count: 15,
+        splitFraction: 15 / 1447,
+      },
+      [],
+    ).depthShare,
   ).toBe('1%')
-  expect(formatJunctionTooltip(junction('splice')).depthShare).toBeUndefined()
+  expect(
+    formatJunctionTooltip(junction('splice'), []).depthShare,
+  ).toBeUndefined()
 })
 
 // No loaded region holds either foot of a split junction within one
 // reference, so its count is the reads whose pieces reach the window.
 test('a split junction counted with neither breakpoint loaded says so, and no other junction does', () => {
   const noted = JUNCTION_KINDS.filter(
-    kind => formatJunctionTooltip(junction(kind)).countNote !== undefined,
+    kind => formatJunctionTooltip(junction(kind), []).countNote !== undefined,
   )
   expect(noted).toEqual([
     'splitForward',
@@ -99,13 +104,44 @@ test('a split junction counted with neither breakpoint loaded says so, and no ot
     'splitInvLL',
     'splitInvRR',
   ])
-  expect(formatJunctionTooltip(junction('splitInvLL')).countNote).toBe(
+  expect(formatJunctionTooltip(junction('splitInvLL'), []).countNote).toBe(
     'Counted without either breakpoint loaded; zoom out to a breakpoint for every read',
   )
-  expect(
-    formatJunctionTooltip({ ...junction('splitInvLL'), splitFraction: 0.5 })
-      .countNote,
-  ).toBeUndefined()
+})
+
+// The note follows the fetch, not the depth. The splitInvLL junction's feet
+// both run back, so its arms keep chr3:100 and chr3:185.
+describe('the count note asks the loaded regions, not the depth', () => {
+  const region = (start: number, end: number) => [
+    { refName: 'chr3', start, end, displayedRegionIndex: 0 },
+  ]
+
+  // Under a strand facet a lane's depth at a loaded foot can be 0, its pieces
+  // in the other lane, so the split fraction is undefined.
+  it('stays off where a facet lane has no depth at a loaded foot', () => {
+    expect(
+      formatJunctionTooltip(junction('splitInvLL'), region(0, 100)).countNote,
+    ).toBeUndefined()
+  })
+
+  // A region starting at a back-running foot's bp holds depth there from other
+  // reads, but not the base the arm keeps.
+  it('shows where a region starts at a back-running foot, depth or not', () => {
+    const tooltip = formatJunctionTooltip(
+      { ...junction('splitInvLL'), splitFraction: 0.5 },
+      region(100, 150),
+    )
+    expect(tooltip.countNote).toBe(
+      'Counted without either breakpoint loaded; zoom out to a breakpoint for every read',
+    )
+    expect(tooltip.depthShare).toBe('50%')
+  })
+
+  it('stays off where a region holds only the far foot', () => {
+    expect(
+      formatJunctionTooltip(junction('splitInvLL'), region(184, 185)).countNote,
+    ).toBeUndefined()
+  })
 })
 
 describe('a split read joining two chromosomes', () => {
@@ -123,13 +159,13 @@ describe('a split read joining two chromosomes', () => {
   const flipped = { ...join, feet: [1, -1] as const }
 
   it('names both breakends in the tooltip, and no length', () => {
-    const tooltip = formatJunctionTooltip(join)
+    const tooltip = formatJunctionTooltip(join, [])
     expect(tooltip).toMatchObject({
       name: 'Split junction (inter-chromosomal)',
       refName: 'chr3',
       endRefName: 'chr10',
     })
-    expect(formatJunctionTooltip(junction('splitForward')).endRefName).toBe(
+    expect(formatJunctionTooltip(junction('splitForward'), []).endRefName).toBe(
       undefined,
     )
   })
@@ -139,7 +175,12 @@ describe('a split read joining two chromosomes', () => {
       [join, 'chr3:25,359,000 ↔ chr10:58,717,501'],
       [flipped, 'chr3:25,359,001 ↔ chr10:58,717,500'],
     ] as const) {
-      const { refName, start, endRefName = '', end } = formatJunctionTooltip(j)
+      const {
+        refName,
+        start,
+        endRefName = '',
+        end,
+      } = formatJunctionTooltip(j, [])
       expect(
         `${formatBandLocation(refName, start)} ↔ ${formatBandLocation(endRefName, end)}`,
       ).toBe(location)
@@ -180,7 +221,8 @@ describe('a splice motif the tagged strand contradicts or ties', () => {
   it('names the motif on its own strand and the reads on theirs in the tooltip', () => {
     for (const [motif, strand, label] of cases) {
       expect(
-        formatJunctionTooltip({ ...junction('splice'), motif, strand }).motif,
+        formatJunctionTooltip({ ...junction('splice'), motif, strand }, [])
+          .motif,
       ).toBe(label)
     }
   })
@@ -213,13 +255,16 @@ describe('a strand vote', () => {
   it('states the counts beside the strand in the tooltip, the untagged reads too', () => {
     for (const [fwd, rev, count, strand, printed] of votes) {
       expect(
-        formatJunctionTooltip({
-          ...junction('splice'),
-          fwd,
-          rev,
-          count,
-          strand,
-        }).strand,
+        formatJunctionTooltip(
+          {
+            ...junction('splice'),
+            fwd,
+            rev,
+            count,
+            strand,
+          },
+          [],
+        ).strand,
       ).toBe(printed)
     }
   })

@@ -297,21 +297,24 @@ describe('a join between two chromosomes', () => {
   function aggregate(s1: number, s2: number) {
     const [a, b] = pieces(s1, s2)
     const { bp1, foot1, bp2, foot2 } = crossJoin(a!, b!)!
-    const { start, end } = formatJunctionTooltip({
-      refName: 'ctgA',
-      start: bp1,
-      endRefName: 'ctgB',
-      end: bp2,
-      feet: [foot1, foot2],
-      count: 1,
-      fwd: 0,
-      rev: 0,
-      strand: 0,
-      motif: 0,
-      kind: 'splitInterchrom',
-      split: undefined,
-      splitFraction: undefined,
-    })
+    const { start, end } = formatJunctionTooltip(
+      {
+        refName: 'ctgA',
+        start: bp1,
+        endRefName: 'ctgB',
+        end: bp2,
+        feet: [foot1, foot2],
+        count: 1,
+        fwd: 0,
+        rev: 0,
+        strand: 0,
+        motif: 0,
+        kind: 'splitInterchrom',
+        split: undefined,
+        splitFraction: undefined,
+      },
+      [],
+    )
     return `${formatBandLocation('ctgA', start)} ↔ ${formatBandLocation('ctgB', end)}`
   }
 
