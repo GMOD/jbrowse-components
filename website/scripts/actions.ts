@@ -613,10 +613,15 @@ export async function runAction(page: Page, action: ScreenshotAction) {
     // for two separate reasons: that selector is already true on the pre-click
     // frame, and the marker element is `hidden`, so a visibility-requiring wait
     // on it can only time out.
-    await waitForAppSettled(page, {
+    const settled = await waitForAppSettled(page, {
       ...(action.timeout ? { timeout: action.timeout } : {}),
       ...(action.holdMs ? { holdMs: action.holdMs } : {}),
     })
+    if (!settled) {
+      throw new Error(
+        `waitForAppSettled: the app did not hold itself ready within ${action.timeout ? `${action.timeout}ms` : 'the default timeout'}`,
+      )
+    }
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
   } else if (action.type === 'waitForText') {
     await waitForVisible(page, textSelector(action.text), {
