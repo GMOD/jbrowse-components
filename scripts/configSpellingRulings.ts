@@ -29,8 +29,9 @@ export const RULINGS: Record<string, Ruling> = {
       'field legend scale',
       'field',
       'value',
+      'field legend name scale value',
     ],
-    why: "LD and Hi-C paint through MatrixRampMixin's ramp, which has no constant (ldColorConfigSchema.ts, hicColorConfigSchema.ts); a UTR takes a `value` alone (ADR-238); a bases layer declares a `field` alone",
+    why: "LD and Hi-C paint through MatrixRampMixin's ramp, which has no constant (ldColorConfigSchema.ts, hicColorConfigSchema.ts); a UTR takes a `value` alone (ADR-238); a bases layer declares a `field` alone; a mark's `name` keys its constant `value`, which the mark display's key lists one entry per name (markColorConfigSchema.ts)",
   },
   'encoding.color.legend': {
     shapes: ['descending title', 'title', 'descending invalid title values'],
@@ -47,6 +48,13 @@ export const RULINGS: Record<string, Ruling> = {
       'domain domainMax domainMid domainMin invalid names range reverse scheme type unknown',
     ],
     why: "each color object declares the scale members its painter reads (colorConfigSchema.ts): a chord paints only discrete scales (chordColorConfigSchema.ts); Hi-C's ramp takes its colors from `scheme` and `reverse` alone, its open top following `domainQuantile` (hicColorConfigSchema.ts); LD's spans the statistic's fixed 0 to 1, so no `domainQuantile`, and a threshold adds `domain` cuts and `range` colors (ldColorConfigSchema.ts); wiggle's ramp spans the y domain (wiggleColorConfigSchema.ts); each MAF field has one scale (mafColorConfigSchema.ts); ribbons take the synteny views' scale, whose open end is a widening span with no values to rank, so no `domainQuantile` (syntenyColorConfigSchema.ts, ADR-179)",
+  },
+  'encoding.color.scale.scheme': {
+    shapes: [
+      '=blues =category10 =cividis =dark2 =fall =inferno =juicebox =magma =okabeito =purpleorange =redblue =redgreyblue =reds =redyellowblue =set1 =set2 =tableau10 =tableau20 =tolbright =tolmuted =viridis',
+      '=blues =cividis =fall =inferno =juicebox =magma =purpleorange =redblue =redgreyblue =reds =redyellowblue =viridis',
+    ],
+    why: "a color object offers the categorical schemes beside the ramps through `colorRampSlots` or `colorDiscreteSchemeSlots`; LD and Hi-C paint a ramp over numbers and MAF's `scheme` is its identity ramp, so each takes the ramps alone (ldColorConfigSchema.ts, hicColorConfigSchema.ts, mafColorConfigSchema.ts)",
   },
   'encoding.color.scale.type': {
     shapes: [
