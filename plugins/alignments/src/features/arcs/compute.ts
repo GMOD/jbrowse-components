@@ -203,9 +203,10 @@ function resolveArcs(
     }
   >()
 
-  // One tick per breakend, a coordinate and the side it keeps, coalescing the
-  // reads that agree on it as `arcKey` does for arcs, so support becomes a
-  // channel and the hover has a count.
+  // One tick per breakend, a coordinate, the side it keeps and whether split
+  // reads or pairs reach it, since the two hold different bases there,
+  // coalescing the reads that agree on it as `arcKey` does for arcs, so
+  // support becomes a channel and the hover has a count.
   //
   // Its support is the sum of the distinct clusters reaching this breakend,
   // each once. The connections at the coordinate would read 1 for nearly every
@@ -231,7 +232,7 @@ function resolveArcs(
     // the tick whatever the sum.
     split: boolean,
   ) {
-    const key = `${refName}\0${bp}\0${dir}`
+    const key = `${refName}\0${bp}\0${dir}\0${split}`
     const seen = byLineKey.get(key)
     const locus = {
       refName: partnerRef,
@@ -244,7 +245,6 @@ function resolveArcs(
         seen.clusters.add(cluster)
         seen.line.support += clusterSupport
         seen.line.partnerLoci.push(locus)
-        seen.line.split ||= split
       }
       if (!seen.line.partnerRefNames.includes(partnerRef)) {
         seen.line.partnerRefNames.push(partnerRef)
@@ -505,10 +505,14 @@ function resolveArcs(
   const lines = kept.map(e => e.line)
 
   // Ticks are opaque and the hit test takes the later-drawn, so they paint
-  // heaviest last; bp and side are unique within a refName, the only scope
-  // drawn together.
+  // heaviest last; bp, side and family are unique within a refName, the only
+  // scope drawn together.
   lines.sort(
-    (a, b) => a.support - b.support || a.x.bp - b.x.bp || a.dir - b.dir,
+    (a, b) =>
+      a.support - b.support ||
+      a.x.bp - b.x.bp ||
+      a.dir - b.dir ||
+      Number(a.split) - Number(b.split),
   )
   // Sorted, since first-seen order is arrival order and not stable.
   for (const line of lines) {

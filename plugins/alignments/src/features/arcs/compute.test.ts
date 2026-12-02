@@ -307,6 +307,40 @@ describe('computeArcsFromPileupData', () => {
       ).lines.filter(l => l.x.refName === 'chr1')
       expect(lines.map(l => [l.dir, l.support])).toEqual([[-1, 2]])
     })
+
+    // A forward pair's outer edge at chr1:1000 and a forward split read's
+    // piece ending there keep one side of one coordinate, but the pair's read
+    // holds base 1000 and the split read's 999.
+    test('a split read and a pair on one base and side are two ticks, each printing its own base', () => {
+      const data = makePileupData({
+        readPositions: new Uint32Array([1000, 1100, 800, 1000]),
+        readFlags: new Uint16Array([SAM_FLAG_PAIRED, 0]),
+        readStrands: new Int8Array([1, 1]),
+        readInsertSizes: new Float32Array([0, 0]),
+        readPairOrientations: new Uint8Array([1, 0]),
+        ...namesToBlock(['pair', 'split']),
+        ...nextRefsToTable(['chr2', '']),
+        readNextPositions: new Uint32Array([5000, 0]),
+        readClipAtStart: new Uint32Array([0, 0]),
+        readAlignedBases: new Uint32Array([100, 200]),
+        readSuppAlignments: ['', 'chr2,5001,+,200S100M,60,0;'],
+      })
+      const ticks = computeArcsFromPileupData(new Map([[0, data]]), chr1, {
+        filter: { minInterchromReads: 1 },
+      })
+        .lines.filter(l => l.x.refName === 'chr1')
+        .map(({ x, dir, base, split, support }) => ({
+          bp: x.bp,
+          dir,
+          base,
+          split,
+          support,
+        }))
+      expect(ticks).toEqual([
+        { bp: 1000, dir: -1, base: 1000, split: false, support: 1 },
+        { bp: 1000, dir: -1, base: 999, split: true, support: 1 },
+      ])
+    })
   })
 
   // A mate-pair breakpoint is not localized to a base: the mates straddle it, so

@@ -149,8 +149,9 @@ export interface ComputedLine {
   // Where those reads land, one entry per cluster summed into `support`, most
   // reads first.
   partnerLoci: PartnerLocus[]
-  // Whether a split read reaches this breakend, which also exempts the tick
-  // from the floor (`clearsInterchromFloor`).
+  // Whether split reads rather than pairs reach this breakend, part of the
+  // tick's identity since the two hold different bases at one coordinate; it
+  // also exempts the tick from the floor (`clearsInterchromFloor`).
   split: boolean
 }
 

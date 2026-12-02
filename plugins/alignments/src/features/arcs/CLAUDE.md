@@ -34,7 +34,8 @@ arcs mark's name in the UI and "Aggregate arcs" the junctions band's.
   not `displayedRegions`. The cluster key keeps the true endpoints (`keyFeet`),
   and `plotsOnInsertSizeAxis`, not `isFlatArcShape`, sizes the axis.
 - No arc draws feet (ADR-286); a tick draws the one at its own end and is a
-  breakend, keyed on position and kept side.
+  breakend, keyed on position, kept side and whether split reads or pairs reach
+  it.
 - No mark is dashed. A tick an arc hides stays solid by Colin's call.
 - **Colors derive** from `ARC_SLOT_CATEGORY`; add a meaning, not a color or a
   `case`. Both sides classify `|TLEN|` through `pairCategory`: span-colored arcs
