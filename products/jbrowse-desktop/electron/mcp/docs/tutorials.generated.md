@@ -598,6 +598,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_celegans/
 - https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.fold10000.graph.bed.gz
 - https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.graph.bed.gz
 - https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz
+- https://jbrowse.org/ucsc/ce11/ce11.chrom.sizes
 - https://jbrowse.org/ucsc/ce11/ncbiRefSeq.gff.gz
 
 ## Pangenome (pggb)
