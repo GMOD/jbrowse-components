@@ -129,13 +129,14 @@ const geneCallout = (
   species: Species,
   feature: string,
   text: string,
+  dx = 150,
 ): Annotation => ({
   type: 'text',
   text,
   fontSize: 18,
   leader: true,
   anchor: { trackId: species.genes, feature },
-  dx: 150,
+  dx,
   dy: 35,
 })
 
@@ -302,22 +303,22 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   locusSpec({
     name: 'pangenome/worm_plg1',
     species: worm,
-    loc: 'chrIII:8,849,001-8,865,000',
+    loc: 'chrIII:8,850,501-8,862,500',
     sortAt: 8_857_000,
-    graphSpan: 16_000,
+    graphSpan: 12_000,
     annotations: [
       geneCallout(worm, 'plg-1', 'plg-1'),
       graphCallout(worm, 's37378', 'Cer1, 8.9 kb, in N2', 200, -60),
     ],
   }),
   // ALEN 36977 (ce11) and ten others; the five shortest, 6,480 to 27,047
-  // bp, are DL238, ECA396, ECA36 with QX1211, and XZ1516.
+  // bp, are DL238, ECA396, ECA36 with QX1211, and XZ1516. No graph pane:
+  // eleven alleles of 6 to 85 kb draw as a knot at any spread.
   locusSpec({
     name: 'pangenome/worm_sup35_pha1',
     species: worm,
     loc: 'chrIII:11,100,001-11,145,000',
     sortAt: 11_120_000,
-    graphSpan: 45_000,
     annotations: [
       geneCallout(worm, 'sup-35', 'sup-35'),
       geneCallout(worm, 'pha-1', 'pha-1'),
@@ -333,7 +334,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     sortAt: 16_207_000,
     graphSpan: 23_000,
     annotations: [
-      geneCallout(worm, 'glc-1', 'glc-1'),
+      geneCallout(worm, 'glc-1', 'glc-1', -220),
       rowCallout(worm, GLC1_RECORD, 'CB4856', 'four genes deleted', 300),
       graphCallout(worm, 's101846', 'the deletion, 1.1 kb', 200, 60),
     ],
