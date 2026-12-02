@@ -156,18 +156,13 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
 
 ## Leftover worktrees and branches
 
-- **This session's agent worktrees still stand** (`git worktree list`): the
-  removal guard refuses a worktree whose commits reached main by cherry-pick,
-  and each push restacked onto origin. All are landed or superseded but the
-  pair arc spike, which the parked idea cites by commit (`2138a185f5`).
-- From before: `~/src/jbrowse-components-band-names` (the `band-names` spike)
-  and `~/src/jbrowse-components-sv-combined` (the `sv-combined` picture
-  branch), both with commits main lacks.
+- **The worktrees were removed on 2026-12-02**, `cifix` and the
+  `band-names` and `sv-combined` spikes included. Each tip main lacked is
+  kept as `refs/archive/worktrees/<branch or worktree name>`. The pair arc
+  spike stays on branch `worktree-agent-aea8b8b06621f22b2`, which the parked
+  idea cites.
 - `~/src/ggjbrowse-canary` (ggjbrowse branch `gallery-halves`, landed as
-  `95e5675`) and
-  `~/src/jbrowse-components-cifix` (branch `foldback-followups`, landed), the
-  built tree the gallery's JBrowse halves were drawn from. It holds a copy of
-  a jbrowse-web `build/` and every golden, about 1 GB.
+  `95e5675`) still stands.
 
 ## Captures
 
