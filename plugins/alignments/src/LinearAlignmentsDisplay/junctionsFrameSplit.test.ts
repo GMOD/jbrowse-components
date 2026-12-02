@@ -87,7 +87,9 @@ test('a pan re-merges nothing and rebuilds no feed', () => {
 
   // …and the feed is carrying something, so the expectations above cannot
   // pass by the pipeline being empty or the pan being a no-op.
-  expect(display.themed.junctionFeedsByGroup.get('')!.get(0)!.up.count).toBe(2)
+  expect(
+    display.themed.junctionFeedsByGroup.get('')!.get(0)!.up.channels.count,
+  ).toBe(2)
   expect(display.junctionSections[0]!.junctions).toHaveLength(2)
 })
 

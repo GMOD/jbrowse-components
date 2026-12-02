@@ -8,7 +8,6 @@ import { canvasWideBlock } from '@jbrowse/render-core/renderBlock'
 import { YSCALEBAR_LABEL_OFFSET } from '@jbrowse/wiggle-core/constants'
 
 import {
-  JUNCTION_HITS,
   JUNCTION_LANES,
   JUNCTION_LANE_SIDE,
   JUNCTION_MAX_STROKE_PX,
@@ -151,7 +150,7 @@ function laneMark(lane: JunctionLane) {
   const side = JUNCTION_LANE_SIDE[lane]
   return defineMark({
     shape: withPassId(linkMark, PASS_ID[lane]),
-    channels: (f: JunctionsBandFeed) => f[lane],
+    channels: (f: JunctionsBandFeed) => f[lane].channels,
     params: (s: JunctionsBandState) =>
       laneParams(s.junctions[side] ?? NO_BAND, s, lane),
     enabled: (s: JunctionsBandState) => s.junctions[side] !== undefined,
@@ -211,12 +210,12 @@ export function junctionLabels(
         const params = laneParams(band, bandState, lane)
         for (const [regionIdx, feed] of feeds) {
           const block = canvasWideBlock(regionIdx, state.canvasWidth)
-          const hits = feed[JUNCTION_HITS[lane]]
+          const hits = feed[lane].hits
           for (let i = 0; i < hits.length; i++) {
             const junction = hits[i]!
             const { key, count, kind } = junction
             const apex = linkLabelAnchor(
-              feed[lane],
+              feed[lane].channels,
               block,
               bandState,
               params,

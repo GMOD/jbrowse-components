@@ -69,7 +69,7 @@ test('a split junction paints its read arc color, a gap deletion the deletion-ty
     colors,
   })
   const feed = feeds.get(0)!
-  expect([...(feed.up.color as Uint32Array)]).toEqual([
+  expect([...(feed.up.channels.color as Uint32Array)]).toEqual([
     normalizedRgbToABGR(...colors.colorRevStrand),
     normalizedRgbToABGR(...arcCategoryColor(colors, 'splitBack')),
     normalizedRgbToABGR(...arcCategoryColor(colors, 'splitForward')),
@@ -96,7 +96,7 @@ test('a split junction draws the feet its class names, a splice junction and a g
     ],
     colors: makeTestPalette(),
   })
-  expect([...feeds.get(0)!.up.feet!]).toEqual([
+  expect([...feeds.get(0)!.up.channels.feet!]).toEqual([
     0,
     linkFeet(-1, 1),
     linkFeet(1, -1),
@@ -127,7 +127,7 @@ test('a 1 px arc paints opaque and the widest at the floor opacity, the color it
     ],
     colors,
   })
-  const [thin, widest] = feeds.get(0)!.up.color as Uint32Array
+  const [thin, widest] = feeds.get(0)!.up.channels.color as Uint32Array
   const hue = normalizedRgbToABGR(...colors.colorRevStrand)
   expect(junctionOpacity(1)).toBe(1)
   expect(junctionOpacity(1_000_000)).toBeCloseTo(JUNCTION_WIDEST_OPACITY, 12)
@@ -182,14 +182,14 @@ test('a join between two displayed chromosomes draws from the region of its star
     displayed: TWO_CHROMOSOMES,
     colors,
   }).get(0)!
-  expect(feed.up.count).toBe(0)
-  expect([...feed.crossUp.x]).toEqual([9000, 9000, 9000, 9000])
-  expect([...feed.crossUp.x2]).toEqual([1000, 1000, 1000, 1000])
-  expect([...feed.crossUp.x2Region]).toEqual([1, 1, 1, 1])
-  expect([...feed.crossUp.feet!]).toEqual(
+  expect(feed.up.channels.count).toBe(0)
+  expect([...feed.crossUp.channels.x]).toEqual([9000, 9000, 9000, 9000])
+  expect([...feed.crossUp.channels.x2]).toEqual([1000, 1000, 1000, 1000])
+  expect([...feed.crossUp.channels.x2Region]).toEqual([1, 1, 1, 1])
+  expect([...feed.crossUp.channels.feet!]).toEqual(
     orientations.map(([start, end]) => linkFeet(start, end)),
   )
-  expect(new Set(feed.crossUp.color as Uint32Array)).toEqual(
+  expect(new Set(feed.crossUp.channels.color as Uint32Array)).toEqual(
     new Set([
       withAbgrAlpha(
         normalizedRgbToABGR(...colors.readCategoryColors.interchrom),
@@ -220,8 +220,10 @@ test('a join hangs in the strip below coverage when its placement sends it there
     displayed: TWO_CHROMOSOMES,
     colors: makeTestPalette(),
   }).get(0)!
-  expect([feed.crossUp.count, feed.crossDown.count]).toEqual([0, 1])
-  expect(feed.crossDownHits).toEqual([j])
+  expect([feed.crossUp.channels.count, feed.crossDown.channels.count]).toEqual([
+    0, 1,
+  ])
+  expect(feed.crossDown.hits).toEqual([j])
 })
 
 test('a join whose partner chromosome no region displays draws nothing', () => {

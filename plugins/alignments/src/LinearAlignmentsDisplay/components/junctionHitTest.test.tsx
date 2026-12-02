@@ -268,7 +268,7 @@ describe('resolveJunctionHover', () => {
       ],
     })
     expect([...feeds.keys()]).toEqual([0])
-    expect(feeds.get(0)!.up.x2Region[0]).toBe(1)
+    expect(feeds.get(0)!.up.channels.x2Region[0]).toBe(1)
     // the apex rides the genomic span, 800bp, over the 200px the feet are apart
     expect(hit(400, upApexY(800))).toMatchObject({ start: 300, end: 1100 })
   })

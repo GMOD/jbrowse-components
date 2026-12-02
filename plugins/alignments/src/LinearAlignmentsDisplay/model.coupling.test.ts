@@ -2062,7 +2062,7 @@ describe('a displayed region spelled by an alias', () => {
     expect([...display.junctionLegendKeys.kinds]).toEqual(['splitInterchrom'])
     expect(
       [...display.themed.junctionFeedsByGroup.get('')!].map(
-        ([region, feed]) => [region, feed.crossUpHits.map(j => j.key)],
+        ([region, feed]) => [region, feed.crossUp.hits.map(j => j.key)],
       ),
     ).toEqual([[0, [key]]])
   })

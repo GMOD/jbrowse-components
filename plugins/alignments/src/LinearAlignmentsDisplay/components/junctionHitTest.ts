@@ -7,7 +7,6 @@ import {
 import { canvasWideBlock } from '@jbrowse/render-core/renderBlock'
 
 import {
-  JUNCTION_HITS,
   JUNCTION_LANES,
   JUNCTION_LANE_SIDE,
 } from '../../features/junctions/bandFeed.ts'
@@ -48,7 +47,10 @@ function oneInstance(
   lane: JunctionLane,
   i: number,
 ): JunctionsBandFeed {
-  return { ...feed, [lane]: linkInstance(feed[lane], i) }
+  return {
+    ...feed,
+    [lane]: { ...feed[lane], channels: linkInstance(feed[lane].channels, i) },
+  }
 }
 
 /**
@@ -117,7 +119,7 @@ export function resolveJunctionHover(
       candidates: (feed, mark) => {
         const lane = JUNCTION_LANES[mark]!
         return inBand(state, JUNCTION_LANE_SIDE[lane], yPx)
-          ? backToFront(0, feed[JUNCTION_HITS[lane]].length)
+          ? backToFront(0, feed[lane].hits.length)
           : []
       },
     },
@@ -126,7 +128,7 @@ export function resolveJunctionHover(
     return undefined
   }
   const lane = JUNCTION_LANES[found.mark]!
-  const junction = found.region[JUNCTION_HITS[lane]][found.index]
+  const junction = found.region[lane].hits[found.index]
   const highlight = junctionHighlight(
     found.region,
     lane,
@@ -164,7 +166,7 @@ export function selectedJunctionHighlight(
   const key = featureId.slice(prefix.length)
   for (const [regionIdx, feed] of feeds) {
     for (const lane of JUNCTION_LANES) {
-      const index = feed[JUNCTION_HITS[lane]].findIndex(j => j.key === key)
+      const index = feed[lane].hits.findIndex(j => j.key === key)
       if (index !== -1) {
         return junctionHighlight(
           feed,

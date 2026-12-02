@@ -17,7 +17,6 @@ import { makePileupDataResult } from '../../../../plugins/alignments/src/RenderA
 import { connectorColumns } from '../../../../plugins/alignments/src/connectionTables.ts'
 import { arcColorSlot } from '../../../../plugins/alignments/src/features/arcs/arcColors.ts'
 import {
-  JUNCTION_HITS,
   JUNCTION_LANES,
   junctionColor,
 } from '../../../../plugins/alignments/src/features/junctions/bandFeed.ts'
@@ -186,8 +185,8 @@ function modelGeometry(
     ([groupKey, byRegion]) =>
       [...byRegion.values()].flatMap(feed =>
         JUNCTION_LANES.flatMap(lane => {
-          const { color, feet } = feed[lane]
-          return feed[JUNCTION_HITS[lane]].map((j, i) => {
+          const { color, feet } = feed[lane].channels
+          return feed[lane].hits.map((j, i) => {
             const c = typeof color === 'number' ? color : color![i]!
             const packed = feet?.[i] ?? 0
             return [
@@ -1130,7 +1129,7 @@ test.each([
       ([groupKey, byRegion]) =>
         [...byRegion.values()].flatMap(feed =>
           JUNCTION_LANES.map(lane =>
-            feed[JUNCTION_HITS[lane]].map(j =>
+            feed[lane].hits.map(j =>
               junctionId(labelOf.get(groupKey), j, palette),
             ),
           ),

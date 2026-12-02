@@ -7,7 +7,6 @@ import {
   makeTestRenderState,
 } from '../../LinearAlignmentsDisplay/testUtils.ts'
 import {
-  JUNCTION_HITS,
   JUNCTION_LANES,
   JUNCTION_LANE_SIDE,
   buildJunctionsBandFeeds,
@@ -111,7 +110,7 @@ export function computeJunctionArcs(opts: ComputeJunctionArcsOpts) {
   return [...feeds]
     .flatMap(([regionIndex, feed]) =>
       JUNCTION_LANES.flatMap(lane =>
-        feed[JUNCTION_HITS[lane]].map((j, i) => {
+        feed[lane].hits.map((j, i) => {
           const side = JUNCTION_LANE_SIDE[lane]
           const label = labels.get(`0:${j.key}`)
           return {
@@ -125,10 +124,10 @@ export function computeJunctionArcs(opts: ComputeJunctionArcsOpts) {
             side,
             lane,
             regionIndex,
-            endRegionIndex: feed[lane].x2Region[i]!,
-            y: feed[lane].y![i]!,
-            size: feed[lane].size![i]!,
-            feet: feed[lane].feet![i]!,
+            endRegionIndex: feed[lane].channels.x2Region[i]!,
+            y: feed[lane].channels.y![i]!,
+            size: feed[lane].channels.size![i]!,
+            feet: feed[lane].channels.feet![i]!,
             label: label && {
               x: label.x,
               y: label.y - (bands[side]?.top ?? 0),

@@ -5,6 +5,7 @@ import {
 import { linkFeet } from '@jbrowse/render-core/marks'
 
 import { arcCategoryColor } from '../../shaders/palettes.ts'
+import { getOrCreate } from '../../shared/util.ts'
 import { junctionColorClass } from './junctionClass.ts'
 
 import type { ColorPalette } from '../../shaders/colors.ts'
@@ -29,14 +30,6 @@ export const JUNCTION_LANE_SIDE = {
   crossDown: 'down',
 } as const satisfies Record<JunctionLane, JunctionSide>
 
-/** The feed array holding each lane's junctions, by lane. */
-export const JUNCTION_HITS = {
-  up: 'upHits',
-  down: 'downHits',
-  crossUp: 'crossUpHits',
-  crossDown: 'crossDownHits',
-} as const satisfies Record<JunctionLane, string>
-
 /**
  * One region's junctions as the junctions marks read them: `up` rising, over
  * the coverage histogram or in the strip above it, and `down` hanging in the
@@ -45,19 +38,13 @@ export const JUNCTION_HITS = {
  * and takes the hover from, a light one near it in its lane. A side's joins
  * paint after its junctions within one reference, whatever their counts: the
  * two are separate marks, since only a join's dome is unvalued, a uniform of
- * the whole pass. `upHits[i]` and the other hits are the junctions instance
- * `i` of their lane draws.
+ * the whole pass. A lane's `hits[i]` is the junction its channels' instance
+ * `i` draws.
  */
-export interface JunctionsBandFeed {
-  up: LinkChannels
-  down: LinkChannels
-  crossUp: LinkChannels
-  crossDown: LinkChannels
-  upHits: MergedJunction[]
-  downHits: MergedJunction[]
-  crossUpHits: MergedJunction[]
-  crossDownHits: MergedJunction[]
-}
+export type JunctionsBandFeed = Record<
+  JunctionLane,
+  { channels: LinkChannels; hits: MergedJunction[] }
+>
 
 // Arc height follows the junction's genomic span on a fixed log scale, so it is
 // zoom-invariant and independent of which other arcs are on screen.
@@ -88,9 +75,6 @@ export const JUNCTION_WIDEST_OPACITY = 0.55
 
 /**
  * A junction's stroke in CSS px: a thinner one can be neither seen nor hovered.
- * Not configurable as `readConnections.encoding.strokeWidth` is: no reader has
- * asked, and the 1 px floor would stay under any written scale (declined
- * 2026-11-08).
  */
 export function junctionStrokeWidth(count: number) {
   return Math.min(
@@ -149,14 +133,13 @@ function regionLanes(): RegionLanes {
 
 function feedOf(lanes: RegionLanes): JunctionsBandFeed {
   return {
-    up: lanes.up.channels(),
-    down: lanes.down.channels(),
-    crossUp: lanes.crossUp.channels(),
-    crossDown: lanes.crossDown.channels(),
-    upHits: lanes.up.hits,
-    downHits: lanes.down.hits,
-    crossUpHits: lanes.crossUp.hits,
-    crossDownHits: lanes.crossDown.hits,
+    up: { channels: lanes.up.channels(), hits: lanes.up.hits },
+    down: { channels: lanes.down.channels(), hits: lanes.down.hits },
+    crossUp: { channels: lanes.crossUp.channels(), hits: lanes.crossUp.hits },
+    crossDown: {
+      channels: lanes.crossDown.channels(),
+      hits: lanes.crossDown.hits,
+    },
   }
 }
 
@@ -168,12 +151,7 @@ export const EMPTY_JUNCTIONS_BAND_FEED = feedOf(regionLanes())
 export function regionFinder(displayed: readonly RegionInfo[]) {
   const byRefName = new Map<string, RegionInfo[]>()
   for (const region of displayed) {
-    const regions = byRefName.get(region.refName)
-    if (regions) {
-      regions.push(region)
-    } else {
-      byRefName.set(region.refName, [region])
-    }
+    getOrCreate(byRefName, region.refName, () => []).push(region)
   }
   return (refName: string, bp: number) =>
     byRefName.get(refName)?.find(r => bp >= r.start && bp <= r.end)
