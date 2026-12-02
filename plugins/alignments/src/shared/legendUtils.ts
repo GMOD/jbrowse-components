@@ -898,12 +898,14 @@ export function overlapLegendRows(chain: boolean, kinds: ReadonlySet<number>) {
  * is the depth. The neutral read color and that same color tinted is the only
  * honest form, and `LegendItem.swatches` exists for exactly this.
  *
- * **Composited to an opaque color, not shipped as an alpha fill.**
- * `LegendSwatchGlyph` emits one `fill` for both the on-screen box and the SVG
- * export, and an alpha fill is not honored by every consumer an exported figure
- * reaches. Both halves of the composite are the pass's own — `OVERLAP_ALPHA`
- * the shader constant (adr-051), `colorOverlapTint` the palette entry
- * `overlap.slang` reads — so it cannot drift from the ink it describes.
+ * **Composited to an opaque color.** The tint lies over the plain read, a
+ * color known here, so the swatch is the composite itself rather than an
+ * alpha fill. An alpha fill suits ink that lies over the theme background
+ * instead, such as the widened exon's intron line: the SVG export splits it
+ * into `fill` and `fill-opacity` (`normalizeSvgMarkup`). Both halves of this
+ * composite are the pass's own — `OVERLAP_ALPHA` the shader constant
+ * (adr-051), `colorOverlapTint` the palette entry `overlap.slang` reads — so
+ * it cannot drift from the ink it describes.
  */
 function tintedPlainRead(palette: ColorPalette) {
   const [r, g, b] = palette.readCategoryColors.plain
