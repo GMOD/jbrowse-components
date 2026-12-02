@@ -26,6 +26,10 @@ export interface LaneJunction {
   // the split class of a split junction, unset for any other
   split?: JunctionSplitClass
   kind?: JunctionKind
+  // a join between two references: the reference `end` lies on, and the way
+  // the feet at `start` and `end` run
+  endRefName?: string
+  feet?: readonly [number, number]
 }
 
 /**
@@ -77,7 +81,10 @@ export function sameLaneJunction(a?: HoveredJunction, b?: HoveredJunction) {
       a.start === b.start &&
       a.end === b.end &&
       a.split === b.split &&
-      a.kind === b.kind)
+      a.kind === b.kind &&
+      a.endRefName === b.endRefName &&
+      a.feet?.[0] === b.feet?.[0] &&
+      a.feet?.[1] === b.feet?.[1])
   )
 }
 
@@ -92,6 +99,7 @@ type ReadFields = Pick<
   | 'readSuppAlignments'
   | 'readClipAtStart'
   | 'readAlignedBases'
+  | 'readMapqs'
 >
 
 function gapReads(
@@ -159,6 +167,7 @@ function splitReads(
           strand: readStrands[i]!,
           clip: readClipAtStart[i]!,
           alignedBases: readAlignedBases?.[i] ?? 0,
+          placed: data.readMapqs[i] !== 0,
         },
         sa,
         isHere,
@@ -169,13 +178,100 @@ function splitReads(
   return reads
 }
 
+// The reads whose segment in a region on `here` makes this join to another
+// reference, each read once: the join's end on `here` is `bp` with its foot
+// `foot`, and its partner end `partnerBp` on `partner` with `partnerFoot`.
+function crossReads(
+  data: ReadFields,
+  here: { bp: number; foot: number },
+  partner: { refName: string; bp: number; foot: number },
+  canonicalRefName: CanonicalRefName,
+) {
+  const {
+    readSuppAlignments,
+    readClipAtStart,
+    readAlignedBases,
+    readPositions,
+    readStrands,
+  } = data
+  const reads: number[] = []
+  if (!readSuppAlignments || !readClipAtStart) {
+    return reads
+  }
+  let read = -1
+  const visitCross = (
+    bp: number,
+    foot: number,
+    partnerRefName: AdapterRefName,
+    partnerBp: number,
+    partnerFoot: number,
+  ) => {
+    if (
+      bp === here.bp &&
+      foot === here.foot &&
+      partnerBp === partner.bp &&
+      partnerFoot === partner.foot &&
+      canonicalRefName(partnerRefName) === partner.refName &&
+      reads.at(-1) !== read
+    ) {
+      reads.push(read)
+    }
+  }
+  for (let i = 0; i < readSuppAlignments.length; i++) {
+    const sa = readSuppAlignments[i]
+    if (sa && !(data.readFlags[i]! & SAM_FLAG_SECONDARY)) {
+      read = i
+      forEachSplitJunction(
+        {
+          start: readPositions[i * 2]!,
+          end: readPositions[i * 2 + 1]!,
+          strand: readStrands[i]!,
+          clip: readClipAtStart[i]!,
+          alignedBases: readAlignedBases?.[i] ?? 0,
+          placed: data.readMapqs[i] !== 0,
+        },
+        sa,
+        () => false,
+        () => {},
+        visitCross,
+      )
+    }
+  }
+  return reads
+}
+
+// The reads supporting a join between two references in a region on
+// `refName`, from the end it holds.
+function joinReads(
+  data: ReadFields,
+  refName: string,
+  junction: HoveredJunction,
+  canonicalRefName: CanonicalRefName,
+) {
+  const [startFoot = 0, endFoot = 0] = junction.feet ?? []
+  const start = {
+    refName: junction.refName,
+    bp: junction.start,
+    foot: startFoot,
+  }
+  const end = {
+    refName: junction.endRefName ?? junction.refName,
+    bp: junction.end,
+    foot: endFoot,
+  }
+  return refName === start.refName
+    ? crossReads(data, start, end, canonicalRefName)
+    : crossReads(data, end, start, canonicalRefName)
+}
+
 /**
  * The slots of the reads supporting this junction, in every region of its
  * lane on its refName: those whose skip gap it is, the primary and
  * supplementary records whose deletion gap it is, or for a split junction
  * those whose segment it joins to the next. A read reaching two regions has a
  * slot in each, so a junction spanning two collapsed-intron exons lights both
- * halves.
+ * halves, and a join between two references lights its pieces in the regions
+ * of both.
  */
 export function junctionSupportingReadSlots(
   regions: Iterable<{
@@ -189,7 +285,15 @@ export function junctionSupportingReadSlots(
   const { groupKey, start, end, split, kind } = junction
   const slots: ReadSlot[] = []
   for (const { displayedRegionIndex, refName, data } of regions) {
-    if (refName === junction.refName) {
+    if (
+      kind === 'splitInterchrom' &&
+      refName !== undefined &&
+      (refName === junction.refName || refName === junction.endRefName)
+    ) {
+      for (const idx of joinReads(data, refName, junction, canonicalRefName)) {
+        slots.push({ displayedRegionIndex, groupKey, idx })
+      }
+    } else if (refName === junction.refName) {
       for (const idx of kind === 'gapDeletion'
         ? gapReads(data, start, end, GAP_DELETION)
         : split

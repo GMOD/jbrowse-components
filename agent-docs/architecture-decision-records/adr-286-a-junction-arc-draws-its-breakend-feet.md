@@ -51,6 +51,13 @@ one refName, so the per-read feet were the only orientation cue there; that
 gap belongs to
 [one-mark-per-interchromosomal-cluster](../ideas/waiting-on-a-call/one-mark-per-interchromosomal-cluster.md).
 
+Amended 2026-12-02 by
+[ADR-297](adr-297-the-junctions-band-joins-split-reads-between-chromosomes.md):
+the junctions band joins split reads between two references where displayed
+regions hold both breakends, each foot from its piece's strand, which closes
+the orientation gap the previous amendment left at a chain for split reads.
+Mate pairs between chromosomes still draw no feet.
+
 ## Context
 
 ADR-170 kept breakend feet to interchromosomal arcs: a same-chromosome arc read

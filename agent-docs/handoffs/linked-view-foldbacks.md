@@ -111,12 +111,10 @@ the reshot `cancer_sv/k562_fusion_inspector_reads` hold it.
   Its own `long_reads_sv` gallery pair shows the difference: a hook in the
   JBrowse half, a bare line in the R half. Now that the tick is the only
   per-read mark with a foot, a direction column on `arcTicks` is cheap.
-- **Split reads between chromosomes draw no aggregate arc**:
-  `forEachSplitJunction` (`features/junctions/splitJunctions.ts`) drops a piece
-  on another chromosome, so at the COLO829 chain (chr3/chr10/chr12) nothing on
-  screen shows a join's orientation now that per-read feet are gone. Split
-  reads give both breakpoints to the base, so the junctions band's exact merge
-  would work there unchanged; only the mate-pair half waits on
+- **Split reads between chromosomes**: the junctions band draws a join whose
+  two breakends are on displayed regions (ADR-297). A partner on no displayed
+  region draws nothing yet; a counted tick there waits on a false-tick rate
+  over ordinary windows, and mate pairs on
   `ideas/waiting-on-a-call/one-mark-per-interchromosomal-cluster.md`.
 - **Per-read arcs taller than their band are cut at its bottom edge**, and their
   legs read as a picket fence, beside ticks of the same height (delpairs flanks,

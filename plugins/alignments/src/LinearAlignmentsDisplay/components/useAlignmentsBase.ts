@@ -384,7 +384,8 @@ export function useAlignmentsBase(model: LinearAlignmentsDisplayModel) {
   function hoverStateForResult(result: MarkHitResult): HoverState {
     switch (result.type) {
       case 'junctions': {
-        const { refName, start, end, split, kind } = result.junction
+        const { refName, start, end, split, kind, endRefName, feet } =
+          result.junction
         return {
           overCigarItem: true,
           featureIdUnderMouse: undefined,
@@ -397,6 +398,8 @@ export function useAlignmentsBase(model: LinearAlignmentsDisplayModel) {
             end,
             split,
             kind,
+            endRefName,
+            feet,
           },
         }
       }

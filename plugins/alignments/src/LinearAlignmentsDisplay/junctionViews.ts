@@ -78,6 +78,7 @@ export function junctionViews(self: JunctionViewsHost) {
           ...mergeJunctions(
             visibleRegionJunctions(sec.rawPileupMap, regions),
             filter,
+            self.canonicalRefName,
           ).values(),
         ].filter(j => junctionFootRegions(j, regionHolding) !== undefined),
       }))

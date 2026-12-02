@@ -70,8 +70,8 @@ test('each band draws its own marks, connectors then arcs then junctions', () =>
       ARC_LINK_MARKS,
       { wide: ARC_CLIPPED_MARKS, own: [ARC_MARKER_MARK] },
     ],
-    [0, 60, [JUNCTION_MARK.up], undefined],
-    [300, 40, [JUNCTION_MARK.down], undefined],
+    [0, 60, [JUNCTION_MARK.up, JUNCTION_MARK.crossUp], undefined],
+    [300, 40, [JUNCTION_MARK.down, JUNCTION_MARK.crossDown], undefined],
   ])
 })
 
@@ -103,6 +103,6 @@ test('a band with no feed or no strip draws nothing', () => {
     junctionsBand: undefined,
   }
   expect(passesOf([source()], [noStrips]).map(p => p.spanning)).toEqual([
-    [JUNCTION_MARK.up],
+    [JUNCTION_MARK.up, JUNCTION_MARK.crossUp],
   ])
 })

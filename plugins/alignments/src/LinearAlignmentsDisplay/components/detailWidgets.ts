@@ -122,13 +122,20 @@ export function junctionWidgetFeature(
   junction: Omit<MergedJunction, 'key'>,
   groupKey: string,
 ) {
-  const { kind } = junction
-  const location = {
-    uniqueId: junctionFeatureId(groupKey, junction),
-    refName: junction.refName,
-    start: junction.start,
-    end: junction.end,
-  }
+  const { kind, refName, start, endRefName, end } = junction
+  const uniqueId = junctionFeatureId(groupKey, junction)
+  // a join between two references is a breakend and its mate, as a VCF BND
+  // reads, since a span from one to the other is no location
+  const location =
+    endRefName === refName
+      ? { uniqueId, refName, start, end }
+      : {
+          uniqueId,
+          refName,
+          start,
+          end: start + 1,
+          mate: { refName: endRefName, start: end, end: end + 1 },
+        }
   const scored = { ...location, score: junction.count }
   const motif = spliceMotifLabel(junction.motif)
   // Named like its siblings (openIndicatorWidget, openCigarWidget) so the

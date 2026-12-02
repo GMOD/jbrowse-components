@@ -8,7 +8,7 @@ import {
 } from '../../LinearAlignmentsDisplay/testUtils.ts'
 import { buildJunctionsBandFeeds } from './bandFeed.ts'
 import { JUNCTION_LABEL_FONT_SIZE } from './computeOverlay.ts'
-import { splitClassOf } from './junctionClass.ts'
+import { kindFootDirections, splitClassOf } from './junctionClass.ts'
 import { junctionKey } from './junctions.ts'
 import {
   JUNCTION_LABEL_DIVIDER_CLEARANCE_PX,
@@ -417,12 +417,14 @@ function junction(
   count: number,
   strand = 0,
 ) {
-  const key = `${junctionKey('chr7', start, end, kind)}:${strand}`
+  const key = `${junctionKey({ refName: 'chr7', start, end, kind })}:${strand}`
   return {
     key,
     refName: 'chr7',
     start,
+    endRefName: 'chr7',
     end,
+    feet: kindFootDirections(kind),
     count,
     strand,
     motif: 0,

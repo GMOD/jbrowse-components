@@ -6,7 +6,7 @@ import {
   arcBandState,
 } from './arcMarks.ts'
 import { CONNECTOR_MARK, connectorBandState } from './connectorMarks.ts'
-import { JUNCTION_MARK, junctionsBandState } from './junctionMarks.ts'
+import { JUNCTION_SIDE_MARKS, junctionsBandState } from './junctionMarks.ts'
 
 import type { DisplayRenderState, SectionSource } from './rendererTypes.ts'
 import type { Mark, MarkFrame } from '@jbrowse/render-core/marks'
@@ -83,7 +83,7 @@ export function forEachBandPass(
             height: band.clipHeight,
             state: bandState,
             feeds,
-            spanning: [JUNCTION_MARK[side]],
+            spanning: JUNCTION_SIDE_MARKS[side],
           })
         }
       }

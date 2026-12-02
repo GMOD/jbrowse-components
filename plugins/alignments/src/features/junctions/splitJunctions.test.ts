@@ -9,7 +9,7 @@ import {
 import { basePileupDataResult } from '../../RenderAlignmentDataRPC/pileupData.fixture.ts'
 import { nextRefsToTable } from '../../shared/readNextRefs.ts'
 import { computeArcsFromPileupData } from '../arcs/compute.ts'
-import { splitClassCode } from './junctionClass.ts'
+import { SPLIT_INTERCHROM_CODE, splitClassCode } from './junctionClass.ts'
 import {
   computeSplitJunctions,
   fetchedSplitSegments,
@@ -28,6 +28,7 @@ interface Rec {
   flags?: number
   // the read bases the record aligns, its span unless given
   alignedBases?: number
+  mapq?: number
 }
 
 function records(recs: Rec[]) {
@@ -39,7 +40,7 @@ function records(recs: Rec[]) {
           start: r.start,
           end: r.end,
           flags: r.flags ?? 0,
-          mapq: 60,
+          mapq: r.mapq ?? 60,
           insertSize: 0,
           pairOrientation: 0,
           strand: r.strand,
@@ -66,7 +67,32 @@ const junction = (
   end: number,
   split: JunctionSplitClass,
   n = 1,
-) => ({ start, end, splitClass: splitClassCode(split), n })
+) => ({
+  start,
+  end,
+  splitClass: splitClassCode(split),
+  n,
+  partnerRefName: '',
+  startFoot: 0,
+  endFoot: 0,
+})
+
+// A join to a piece on another reference, from this region's breakend.
+const join = (
+  start: number,
+  partnerRefName: string,
+  end: number,
+  [startFoot, endFoot]: [number, number],
+  n = 1,
+) => ({
+  start,
+  end,
+  splitClass: SPLIT_INTERCHROM_CODE,
+  n,
+  partnerRefName,
+  startFoot,
+  endFoot,
+})
 
 // SRR1636985.796622 at circHIPK3: the read starts on the exon's last 43 bases
 // (the SA segment) and carries on into its first 58 (the primary record).
@@ -179,7 +205,7 @@ test('a rolling-circle read counts every crossing of its joint, as the arcs do',
   expect(count('chr1', [first, middle, last])).toEqual(twice)
 })
 
-test('a piece on another chromosome breaks the adjacency it sits between', () => {
+test('a piece on another chromosome joins there, and breaks the adjacency it sits between', () => {
   expect(
     count('chr1', [
       {
@@ -191,7 +217,67 @@ test('a piece on another chromosome breaks the adjacency it sits between', () =>
         sa: 'chr5,101,+,50S50M50S,60,0;chr1,1001,+,100S50M,60,0;',
       },
     ]),
-  ).toEqual([])
+  ).toEqual([join(5050, 'chr5', 100, [-1, 1])])
+})
+
+// The first piece of a read on chr1:1000-1100, the second on chr2:5000-5100,
+// on each pair of strands, and the feet each region's copy of the join
+// carries: a foot lies over the arm the read keeps, behind the first piece's
+// read-trailing edge and ahead of the second's read-leading edge.
+describe.each([
+  { strands: '++', first: 1, second: 1, chr1: [1100, -1], chr2: [5000, 1] },
+  { strands: '+-', first: 1, second: -1, chr1: [1100, -1], chr2: [5100, -1] },
+  { strands: '-+', first: -1, second: 1, chr1: [1000, 1], chr2: [5000, 1] },
+  { strands: '--', first: -1, second: -1, chr1: [1000, 1], chr2: [5100, -1] },
+] as const)(
+  'a join between chromosomes on strands $strands',
+  ({ first, second, chr1, chr2 }) => {
+    const sign = (strand: number) => (strand === 1 ? '+' : '-')
+    const firstPiece: Rec = {
+      name: 'r',
+      start: 1000,
+      end: 1100,
+      strand: first,
+      clip: 0,
+      sa: `chr2,5001,${sign(second)},${second === 1 ? '100S100M' : '100M100S'},60,0;`,
+    }
+    const secondPiece: Rec = {
+      name: 'r',
+      start: 5000,
+      end: 5100,
+      strand: second,
+      clip: 100,
+      sa: `chr1,1001,${sign(first)},${first === 1 ? '100M100S' : '100S100M'},60,0;`,
+      flags: SAM_FLAG_SUPPLEMENTARY,
+    }
+    test('the first piece’s region joins it to the second’s breakend', () => {
+      expect(count('chr1', [firstPiece])).toEqual([
+        join(chr1[0], 'chr2', chr2[0], [chr1[1], chr2[1]]),
+      ])
+    })
+    test('the second piece’s region joins it back, feet swapped', () => {
+      expect(count('chr2', [secondPiece])).toEqual([
+        join(chr2[0], 'chr1', chr1[0], [chr2[1], chr1[1]]),
+      ])
+    })
+  },
+)
+
+test('a join between chromosomes draws only between pieces placed above MAPQ 0', () => {
+  const rec: Rec = {
+    name: 'r',
+    start: 1000,
+    end: 1100,
+    strand: 1,
+    clip: 0,
+    sa: 'chr2,5001,+,100S100M,0,0;',
+  }
+  const placedPartner = { ...rec, sa: 'chr2,5001,+,100S100M,60,0;' }
+  expect(count('chr1', [rec])).toEqual([])
+  expect(count('chr1', [{ ...placedPartner, mapq: 0 }])).toEqual([])
+  expect(count('chr1', [placedPartner])).toEqual([
+    join(1100, 'chr2', 5000, [-1, 1]),
+  ])
 })
 
 test('a primary and its supplementary count the read once, together or apart', () => {

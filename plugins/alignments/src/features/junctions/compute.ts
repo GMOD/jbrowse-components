@@ -21,15 +21,14 @@ export interface JunctionDepths {
   end: number
 }
 
-// The deepest of the bases either side of a junction's two breakpoints that
-// lie in the region, 0 when none does.
+// The deepest of the bases either side of a junction's breakpoints on this
+// region's reference that lie in the region, 0 when none does.
 function footDepth(
   { depths, start, end }: JunctionDepths,
-  x1: number,
-  x2: number,
+  breakpoints: readonly number[],
 ) {
   let max = 0
-  for (const pos of [x1 - 1, x1, x2 - 1, x2]) {
+  for (const pos of breakpoints.flatMap(bp => [bp - 1, bp])) {
     if (pos >= start && pos < end) {
       max = Math.max(max, depths[pos - start] ?? 0)
     }
@@ -57,7 +56,15 @@ export function gapDeletionJunctions(
       if (junction) {
         junction.n++
       } else {
-        byKey.set(key, { start, end, splitClass: GAP_DELETION_CODE, n: 1 })
+        byKey.set(key, {
+          start,
+          end,
+          splitClass: GAP_DELETION_CODE,
+          n: 1,
+          partnerRefName: '',
+          startFoot: 0,
+          endFoot: 0,
+        })
       }
     }
   }
@@ -87,7 +94,9 @@ export function gapDeletionJunctions(
 //
 // Split-read junctions arrive already counted (`computeSplitJunctions`) and
 // ship after the skip gaps' with their class in `junctionSplitClass`; they read no
-// motif.
+// motif. A join to another reference ships its partner's refName as the SA tag
+// spells it, which only the main thread can name canonically, and its feet;
+// its depth is the one at the foot this region holds.
 //
 // Worker-side compute. SVG-overlay geometry (`projectJunctionArcs`) lives in
 // `./computeOverlay.ts`.
@@ -133,6 +142,8 @@ export function computeJunctions(
   const junctionAcceptors = new Uint8Array(n)
   const junctionSplitClass = new Uint8Array(n)
   const junctionDepths = new Uint32Array(n)
+  const junctionEndRefNames = new Array<string>(n).fill('')
+  const junctionFeet = new Int8Array(2 * n)
 
   let i = 0
   for (const j of junctions.values()) {
@@ -160,7 +171,12 @@ export function computeJunctions(
     junctionDonors[i] = DINUCLEOTIDE_UNKNOWN
     junctionAcceptors[i] = DINUCLEOTIDE_UNKNOWN
     junctionSplitClass[i] = j.splitClass
-    junctionDepths[i] = depths ? footDepth(depths, j.start, j.end) : 0
+    junctionDepths[i] = depths
+      ? footDepth(depths, j.partnerRefName ? [j.start] : [j.start, j.end])
+      : 0
+    junctionEndRefNames[i] = j.partnerRefName
+    junctionFeet[2 * i] = j.startFoot
+    junctionFeet[2 * i + 1] = j.endFoot
     i++
   }
 
@@ -174,5 +190,7 @@ export function computeJunctions(
     junctionAcceptors,
     junctionSplitClass,
     junctionDepths,
+    junctionEndRefNames,
+    junctionFeet,
   }
 }

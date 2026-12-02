@@ -8,8 +8,10 @@ import { canvasWideBlock } from '@jbrowse/render-core/renderBlock'
 import { YSCALEBAR_LABEL_OFFSET } from '@jbrowse/wiggle-core/constants'
 
 import {
+  JUNCTION_HITS,
+  JUNCTION_LANES,
+  JUNCTION_LANE_SIDE,
   JUNCTION_MAX_STROKE_PX,
-  JUNCTION_SIDES,
   junctionColor,
 } from '../../features/junctions/bandFeed.ts'
 import {
@@ -21,6 +23,7 @@ import { layOutJunctionCounts } from '../../features/junctions/labelLayout.ts'
 import { sectionRenderState } from './rendererTypes.ts'
 
 import type {
+  JunctionLane,
   JunctionsBandFeed,
   JunctionSide,
 } from '../../features/junctions/bandFeed.ts'
@@ -109,16 +112,23 @@ export function junctionsBandsOf(
       }
 }
 
-function sideParams(band: JunctionsBand, state: RenderState, down: boolean) {
+// A join between two references has no span to plot, so its dome is half as
+// tall as its two feet are apart, held at the band's reach, as the read
+// connections' `arcCrossLink` draws one.
+function laneParams(
+  band: JunctionsBand,
+  state: RenderState,
+  lane: JunctionLane,
+) {
   return {
-    reverse: down,
+    reverse: JUNCTION_LANE_SIDE[lane] === 'down',
     rowOffsetPx: band.top,
     rowHeight: band.height,
     domain: [0, 1] as [number, number],
     scaleType: 'linear' as const,
     regions: state.linkRegions,
     linkShape: 'dome' as const,
-    valued: true,
+    valued: lane === 'up' || lane === 'down',
     sizePx: 1,
     sizeScale: {
       domain: [1, JUNCTION_MAX_STROKE_PX] as [number, number],
@@ -130,34 +140,51 @@ function sideParams(band: JunctionsBand, state: RenderState, down: boolean) {
 
 const NO_BAND: JunctionsBand = { top: 0, height: 0, clipTop: 0, clipHeight: 0 }
 
-function sideMark(side: JunctionSide) {
+const PASS_ID: Record<JunctionLane, string> = {
+  up: 'junctionsUp',
+  down: 'junctionsDown',
+  crossUp: 'junctionsCrossUp',
+  crossDown: 'junctionsCrossDown',
+}
+
+function laneMark(lane: JunctionLane) {
+  const side = JUNCTION_LANE_SIDE[lane]
   return defineMark({
-    shape: withPassId(
-      linkMark,
-      side === 'up' ? 'junctionsUp' : 'junctionsDown',
-    ),
-    channels: (f: JunctionsBandFeed) => f[side],
+    shape: withPassId(linkMark, PASS_ID[lane]),
+    channels: (f: JunctionsBandFeed) => f[lane],
     params: (s: JunctionsBandState) =>
-      sideParams(s.junctions[side] ?? NO_BAND, s, side === 'down'),
+      laneParams(s.junctions[side] ?? NO_BAND, s, lane),
     enabled: (s: JunctionsBandState) => s.junctions[side] !== undefined,
   })
 }
 
 /**
- * The splice junctions by side: a dome from donor to acceptor whose apex plots
- * the junction's span and whose stroke its read count. Each spans the view, so
- * a junction crosses a collapsed intron whole.
+ * The junctions by lane: a dome from donor to acceptor whose apex plots the
+ * junction's span and whose stroke its read count, and a join between two
+ * references, whose dome its feet's distance apart sizes. Each spans the
+ * view, so a junction crosses a collapsed intron, or a seam, whole.
  */
 export const JUNCTION_MARK: Record<
-  JunctionSide,
+  JunctionLane,
   Mark<JunctionsBandFeed, JunctionsBandState>
-> = { up: sideMark('up'), down: sideMark('down') }
+> = {
+  up: laneMark('up'),
+  down: laneMark('down'),
+  crossUp: laneMark('crossUp'),
+  crossDown: laneMark('crossDown'),
+}
 
-/** `JUNCTION_MARK` in `JUNCTION_SIDES` order, for the uploads and the hit chain. */
-export const JUNCTION_MARKS = JUNCTION_SIDES.map(side => JUNCTION_MARK[side])
+/** `JUNCTION_MARK` in `JUNCTION_LANES` order, for the uploads and the hit chain. */
+export const JUNCTION_MARKS = JUNCTION_LANES.map(lane => JUNCTION_MARK[lane])
 
-/** The feed array holding each side's junctions, by side. */
-export const JUNCTION_HITS = { up: 'upHits', down: 'downHits' } as const
+/** Each side's marks in paint order, the joins between references last. */
+export const JUNCTION_SIDE_MARKS: Record<
+  JunctionSide,
+  Mark<JunctionsBandFeed, JunctionsBandState>[]
+> = {
+  up: [JUNCTION_MARK.up, JUNCTION_MARK.crossUp],
+  down: [JUNCTION_MARK.down, JUNCTION_MARK.crossDown],
+}
 
 /**
  * The count labels of every section, each where its mark says a label stands
@@ -178,18 +205,18 @@ export function junctionLabels(
       return
     }
     const bandState = junctionsBandState(state, sec)
-    for (const side of JUNCTION_SIDES) {
-      const band = bandState.junctions[side]
+    for (const lane of JUNCTION_LANES) {
+      const band = bandState.junctions[JUNCTION_LANE_SIDE[lane]]
       if (band) {
-        const params = sideParams(band, bandState, side === 'down')
+        const params = laneParams(band, bandState, lane)
         for (const [regionIdx, feed] of feeds) {
           const block = canvasWideBlock(regionIdx, state.canvasWidth)
-          const hits = feed[JUNCTION_HITS[side]]
+          const hits = feed[JUNCTION_HITS[lane]]
           for (let i = 0; i < hits.length; i++) {
             const junction = hits[i]!
             const { key, count, kind } = junction
             const apex = linkLabelAnchor(
-              feed[side],
+              feed[lane],
               block,
               bandState,
               params,

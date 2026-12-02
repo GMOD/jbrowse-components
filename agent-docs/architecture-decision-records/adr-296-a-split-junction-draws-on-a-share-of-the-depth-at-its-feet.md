@@ -16,6 +16,11 @@ ship. Amends
 [ADR-288](adr-288-the-junctions-band-counts-a-deletion-the-reads-carry-as-a-gap.md),
 whose Rejected row declined a default depth-relative floor.
 
+Amended 2026-12-02 by
+[ADR-297](adr-297-the-junctions-band-joins-split-reads-between-chromosomes.md):
+a split read joining two references is a split junction too and takes the
+floor over the deeper of its two feet, each region reading the foot it holds.
+
 ## Context
 
 - The junctions band drew any junction two or more reads agree on

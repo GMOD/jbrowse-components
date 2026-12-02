@@ -2,6 +2,7 @@ import { readIdAt } from '@jbrowse/alignments-core'
 import { OVERFLOW_GROUP_KEY, overflowLabel } from '@jbrowse/core/util/groupKeys'
 import { NO_HIDDEN_GROUPS } from '@jbrowse/display-kit/HiddenGroupsMixin'
 
+import { junctionFootRegions } from '../features/junctions/bandFeed.ts'
 import {
   mergeJunctions,
   stripJunctionKeys,
@@ -12,6 +13,7 @@ import type {
   GroupedAlignmentsResult,
   WorkerPileupData,
 } from '../RenderAlignmentDataRPC/types.ts'
+import type { CanonicalRefName } from '../features/arcs/arcTypes.ts'
 import type { RegionJunctions } from '../features/junctions/junctions.ts'
 import type { InsertSizeBand } from '../shared/insertSizeStats.ts'
 import type { ReadSlot } from '../shared/readSlot.ts'
@@ -52,6 +54,13 @@ export interface JunctionSidesOpts {
   // ones read as interleaving.
   refNameFor: (displayedRegionIndex: number) => string
   hidden?: ReadonlySet<string>
+  // names a split read's partner reference, as the geometry's merge names it
+  canonicalRefName?: CanonicalRefName
+  // The displayed region holding a bp, which changes with navigation and not
+  // with pan: a junction with a foot on none hangs nowhere and reserves
+  // nothing, as the band leaves it out (`junctionFootRegions`). Every
+  // junction may hang when absent.
+  regionHolding?: (refName: string, bp: number) => number | undefined
 }
 
 // Per group, which of its junctions land in the junctions strip, keyed by
@@ -69,7 +78,14 @@ export function buildJunctionsStripKeys(
   rpcDataMap: ReadonlyMap<number, GroupedAlignmentsResult>,
   opts: JunctionSidesOpts,
 ) {
-  const { filter, placement, refNameFor, hidden } = opts
+  const {
+    filter,
+    placement,
+    refNameFor,
+    hidden,
+    canonicalRefName,
+    regionHolding,
+  } = opts
   const out = new Map<string, ReadonlySet<string>>()
   for (const [key, regions] of junctionsRegionsByGroup(
     rpcDataMap,
@@ -79,8 +95,13 @@ export function buildJunctionsStripKeys(
     // 'auto' pools a group's junctions across its regions before assigning
     // sides, so the merge pools the same way — a pair interleaving across two
     // collapsed-intron regions of one group still reserves the strip.
-    const merged = mergeJunctions(regions, filter)
-    out.set(key, stripJunctionKeys(merged.values(), placement))
+    const merged = [
+      ...mergeJunctions(regions, filter, canonicalRefName).values(),
+    ].filter(
+      j =>
+        !regionHolding || junctionFootRegions(j, regionHolding) !== undefined,
+    )
+    out.set(key, stripJunctionKeys(merged, placement))
   }
   return out
 }

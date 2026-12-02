@@ -177,7 +177,15 @@ test.each([true, false])(
       ...baseArgs,
       showCoverage,
       splitJunctions: [
-        { start: 20, end: 80, splitClass: splitClassCode('splitInvLL'), n: 3 },
+        {
+          start: 20,
+          end: 80,
+          splitClass: splitClassCode('splitInvLL'),
+          n: 3,
+          partnerRefName: '',
+          startFoot: 0,
+          endFoot: 0,
+        },
       ],
     })
     expect([...junctionArrays.junctionDepths]).toEqual([READS])

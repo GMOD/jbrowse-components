@@ -170,6 +170,7 @@ const AlignmentsTooltip = observer(function AlignmentsTooltip({
         depthShare,
         strand,
         refName,
+        endRefName,
         motif,
       } = tooltipData
       return (
@@ -178,8 +179,17 @@ const AlignmentsTooltip = observer(function AlignmentsTooltip({
             <div>
               <strong>{name}</strong>
             </div>
-            <div>Location: {formatLocationRange(refName, start, end)}</div>
-            <div>Length: {toLocale(end - start)} bp</div>
+            {endRefName === undefined ? (
+              <>
+                <div>Location: {formatLocationRange(refName, start, end)}</div>
+                <div>Length: {toLocale(end - start)} bp</div>
+              </>
+            ) : (
+              <div>
+                Location: {formatBandLocation(refName, start)} ↔{' '}
+                {formatBandLocation(endRefName, end)}
+              </div>
+            )}
             <div>
               {countLabel}: {score}
               {depthShare ? `, ${depthShare} of the depth at its feet` : null}

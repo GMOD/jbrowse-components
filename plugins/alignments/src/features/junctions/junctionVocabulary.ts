@@ -4,6 +4,7 @@ export const JUNCTION_CLASSES = [
   'deletion',
   'duplication',
   'inversion',
+  'translocation',
 ] as const
 
 export type JunctionClass = (typeof JUNCTION_CLASSES)[number]

@@ -162,6 +162,8 @@ export function baseWorkerPileupData(numReads: number): WorkerPileupData {
     junctionAcceptors: new Uint8Array(0),
     junctionSplitClass: new Uint8Array(0),
     junctionDepths: new Uint32Array(0),
+    junctionEndRefNames: [],
+    junctionFeet: new Int8Array(0),
     numInsertions: 0,
     numSoftclips: 0,
     numHardclips: 0,
@@ -180,13 +182,16 @@ export interface JunctionRecord {
   acceptor?: string
   kind?: JunctionKind
   depth?: number
+  /** A join to another reference's partner, as the SA tag spells it. */
+  endRefName?: string
+  feet?: readonly [number, number]
 }
 
 function dinucleotide(bases: string | undefined) {
   return bases === undefined ? DINUCLEOTIDE_UNKNOWN : encodeDinucleotide(bases)
 }
 
-/** The nine parallel junction arrays the worker ships, one entry per record. */
+/** The parallel junction arrays the worker ships, one entry per record. */
 export function junctionData(junctions: readonly JunctionRecord[]) {
   return {
     junctionX1: new Uint32Array(junctions.map(j => j.start)),
@@ -202,6 +207,8 @@ export function junctionData(junctions: readonly JunctionRecord[]) {
       junctions.map(j => JUNCTION_KINDS.indexOf(j.kind ?? 'splice')),
     ),
     junctionDepths: new Uint32Array(junctions.map(j => j.depth ?? 0)),
+    junctionEndRefNames: junctions.map(j => j.endRefName ?? ''),
+    junctionFeet: new Int8Array(junctions.flatMap(j => j.feet ?? [0, 0])),
   }
 }
 

@@ -21,11 +21,12 @@ test('the arcs table names each split arc class, an insertion included', () => {
   })
 })
 
-test('the junction table keeps the four junctions classes', () => {
+test('the junction table keeps the five junctions classes', () => {
   expect(JUNCTION_CLASSES).toEqual([
     'splice',
     'deletion',
     'duplication',
     'inversion',
+    'translocation',
   ])
 })

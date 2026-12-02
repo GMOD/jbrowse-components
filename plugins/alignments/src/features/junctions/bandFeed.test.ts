@@ -4,8 +4,13 @@ import {
   withAbgrAlpha,
 } from '@jbrowse/core/util/colorBits'
 import { linkFeet } from '@jbrowse/render-core/marks'
+import { YSCALEBAR_LABEL_OFFSET } from '@jbrowse/wiggle-core/constants'
 
 import { makeTestPalette } from '../../LinearAlignmentsDisplay/testUtils.ts'
+import {
+  junctionData,
+  makePileupDataResult,
+} from '../../RenderAlignmentDataRPC/pileupData.fixture.ts'
 import { arcCategoryColor } from '../../shaders/palettes.ts'
 import {
   JUNCTION_MAX_STROKE_PX,
@@ -15,7 +20,8 @@ import {
   junctionOpacity,
   junctionStrokeWidth,
 } from './bandFeed.ts'
-import { splitClassOf } from './junctionClass.ts'
+import { computeJunctionArcs } from './junctionArcs.fixture.ts'
+import { kindFootDirections, splitClassOf } from './junctionClass.ts'
 import { junctionKey } from './junctions.ts'
 
 import type { JunctionKind } from './junctionClass.ts'
@@ -27,10 +33,12 @@ function junction(
   kind: JunctionKind = 'splice',
 ): MergedJunction {
   return {
-    key: junctionKey('chr1', start, end, kind),
+    key: junctionKey({ refName: 'chr1', start, end, kind }),
     refName: 'chr1',
     start,
+    endRefName: 'chr1',
     end,
+    feet: kindFootDirections(kind),
     count: 5,
     strand: kind === 'splice' ? -1 : 0,
     motif: 0,
@@ -126,4 +134,137 @@ test('a 1 px arc paints opaque and the widest at the floor opacity, the color it
   expect(thin).toBe(hue)
   expect(widest).toBe(withAbgrAlpha(hue, Math.round(255 * 0.55)))
   expect(abgrAlpha(junctionColor(junction(200, 900), colors))).toBe(255)
+})
+
+// chrA's displayed region then chrB's, each 10 kb.
+const TWO_CHROMOSOMES = [
+  { refName: 'chrA', start: 0, end: 10_000, displayedRegionIndex: 0 },
+  { refName: 'chrB', start: 0, end: 10_000, displayedRegionIndex: 1 },
+]
+
+function join(
+  feet: readonly [number, number],
+  endRefName = 'chrB',
+): MergedJunction {
+  const j = {
+    refName: 'chrA',
+    start: 9000,
+    endRefName,
+    end: 1000,
+    feet,
+    kind: 'splitInterchrom' as const,
+  }
+  return {
+    ...j,
+    key: junctionKey(j),
+    count: 6,
+    strand: 0,
+    motif: 0,
+    split: undefined,
+    splitFraction: 0.2,
+  }
+}
+
+test('a join between two displayed chromosomes draws from the region of its start to the region of its end, in the inter-chromosomal color, with its own feet', () => {
+  const colors = makeTestPalette({
+    readCategoryColors: { interchrom: [0.5, 0.25, 0] },
+  })
+  const orientations = [
+    [-1, 1],
+    [-1, -1],
+    [1, 1],
+    [1, -1],
+  ] as const
+  const feed = buildJunctionsBandFeeds({
+    junctions: orientations.map(f => join(f)),
+    downJunctionKeys: new Set(),
+    displayed: TWO_CHROMOSOMES,
+    colors,
+  }).get(0)!
+  expect(feed.up.count).toBe(0)
+  expect([...feed.crossUp.x]).toEqual([9000, 9000, 9000, 9000])
+  expect([...feed.crossUp.x2]).toEqual([1000, 1000, 1000, 1000])
+  expect([...feed.crossUp.x2Region]).toEqual([1, 1, 1, 1])
+  expect([...feed.crossUp.feet!]).toEqual(
+    orientations.map(([start, end]) => linkFeet(start, end)),
+  )
+  expect(new Set(feed.crossUp.color as Uint32Array)).toEqual(
+    new Set([
+      withAbgrAlpha(
+        normalizedRgbToABGR(...colors.readCategoryColors.interchrom),
+        Math.round(255 * junctionOpacity(6)),
+      ),
+    ]),
+  )
+})
+
+test('a join hangs in the strip below coverage when its placement sends it there', () => {
+  const j = join([-1, 1])
+  const feed = buildJunctionsBandFeeds({
+    junctions: [j],
+    downJunctionKeys: new Set([j.key]),
+    displayed: TWO_CHROMOSOMES,
+    colors: makeTestPalette(),
+  }).get(0)!
+  expect([feed.crossUp.count, feed.crossDown.count]).toEqual([0, 1])
+  expect(feed.crossDownHits).toEqual([j])
+})
+
+test('a join whose partner chromosome no region displays draws nothing', () => {
+  expect(
+    buildJunctionsBandFeeds({
+      junctions: [join([-1, 1], 'chrC')],
+      downJunctionKeys: new Set(),
+      displayed: TWO_CHROMOSOMES,
+      colors: makeTestPalette(),
+    }).size,
+  ).toBe(0)
+})
+
+test('a join’s count stands as high as its dome, half its feet’s distance apart on screen, held at the band’s reach', () => {
+  const arc = (start: number, end: number) =>
+    computeJunctionArcs({
+      rpcDataMap: new Map([
+        [
+          0,
+          makePileupDataResult(
+            junctionData([
+              {
+                start,
+                end,
+                count: 6,
+                kind: 'splitInterchrom',
+                endRefName: 'chrB',
+                feet: [-1, 1],
+              },
+            ]),
+          ),
+        ],
+      ]),
+      visibleRegions: [
+        { refName: 'chrA', displayedRegionIndex: 0 },
+        { refName: 'chrB', displayedRegionIndex: 1 },
+      ],
+      displayed: TWO_CHROMOSOMES,
+      minReads: 0,
+      viewWidthPx: 20_000,
+      coverageHeight: 200,
+      junctionsHeight: 0,
+      downJunctionKeys: new Set(),
+    })[0]!
+  const near = arc(9970, 30)
+  const far = arc(8000, 3000)
+  const baseline = 200 - 2 * YSCALEBAR_LABEL_OFFSET
+  expect(near).toMatchObject({
+    lane: 'crossUp',
+    regionIndex: 0,
+    endRegionIndex: 1,
+  })
+  expect(near.label!.x).toBeCloseTo(10_000, 6)
+  expect(baseline - near.label!.y).toBeCloseTo(30, 0)
+  expect(far.label!.x).toBeCloseTo(10_500, 6)
+  expect(baseline - far.label!.y).toBeCloseTo(
+    baseline - 0.5 * junctionStrokeWidth(6),
+    0,
+  )
 })

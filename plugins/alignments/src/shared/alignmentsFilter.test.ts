@@ -210,7 +210,13 @@ describe('the junction and connection tests', () => {
       withFields(
         [],
         junctionEntries({
-          classes: ['splice', 'deletion', 'duplication', 'inversion'],
+          classes: [
+            'splice',
+            'deletion',
+            'duplication',
+            'inversion',
+            'translocation',
+          ],
         }),
       ),
     ).toEqual([])

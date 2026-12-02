@@ -21,6 +21,7 @@
 // screen-space assignment would decide, and it doesn't flip an arc between bands
 // as regions scroll in and out of view.
 
+import { adapterRefName, adapterRefNameText } from '@jbrowse/core/util'
 import { passesFloor } from '@jbrowse/core/util/fieldPredicate'
 
 import { passesCategory } from '../../shared/readCategoryFilters.ts'
@@ -28,6 +29,7 @@ import {
   junctionClass,
   junctionKindOf,
   junctionSource,
+  kindFootDirections,
   splitClassOf,
 } from './junctionClass.ts'
 import {
@@ -39,6 +41,7 @@ import {
 
 import type { WorkerPileupData } from '../../RenderAlignmentDataRPC/types.ts'
 import type { JunctionFilter } from '../../shared/types.ts'
+import type { CanonicalRefName } from '../arcs/arcTypes.ts'
 import type { JunctionKind, JunctionSplitClass } from './junctionClass.ts'
 
 // Junction placement, owned here because it selects the assignment algorithm
@@ -60,16 +63,18 @@ export type JunctionsPlacement = (typeof JUNCTIONS_PLACEMENTS)[number]
 // number line — without it, chr1:10k-50k and chr2:30k-70k read as one junction's
 // worth of interleaving and reserved a strip no arc was ever bound for. A
 // junction other than a splice keys its kind too, so junctions of two kinds
-// over one span stay two junctions.
+// over one span stay two junctions, and a join between two references keys
+// its end's refName and the way each foot runs, which no kind names there.
 export function junctionKey(
-  refName: string,
-  start: number,
-  end: number,
-  kind: JunctionKind = 'splice',
+  j: Pick<MergedJunction, 'refName' | 'start' | 'end'> &
+    Partial<Pick<MergedJunction, 'kind' | 'endRefName' | 'feet'>>,
 ) {
+  const { refName, start, end, kind = 'splice', endRefName = refName } = j
   return kind === 'splice'
     ? `${refName}:${start}:${end}`
-    : `${refName}:${start}:${end}:${kind}`
+    : endRefName === refName
+      ? `${refName}:${start}:${end}:${kind}`
+      : `${refName}:${start}:${endRefName}:${end}:${kind}:${j.feet?.join(':')}`
 }
 
 // One junction, merged across every region that re-emitted it.
@@ -77,7 +82,15 @@ export interface MergedJunction {
   key: string
   refName: string
   start: number
+  /** The reference `end` lies on: `refName`, unless a split read joins two. */
+  endRefName: string
   end: number
+  /**
+   * The way the breakend feet at `start` and `end` run along the genome, over
+   * the arm the junction keeps: 1 forward, -1 back, 0 for a junction that
+   * draws none (`kindFootDirections`, or a join's reads between references).
+   */
+  feet: readonly [number, number]
   count: number
   strand: number
   motif: number
@@ -99,7 +112,9 @@ interface JunctionAccumulator {
   key: string
   refName: string
   start: number
+  endRefName: string
   end: number
+  feet: readonly [number, number]
   count: number
   fwd: number
   rev: number
@@ -143,6 +158,8 @@ export type JunctionFields = Pick<
   | 'junctionAcceptors'
   | 'junctionSplitClass'
   | 'junctionDepths'
+  | 'junctionEndRefNames'
+  | 'junctionFeet'
 >
 
 export interface RegionJunctions {
@@ -183,9 +200,17 @@ export interface RegionJunctions {
 // when no single region holds both ends — the collapsed-intron layout, where
 // every junction spans two displayed regions by construction, and any intron
 // longer than a block's sequence window in an ordinary view.
-function accumulateJunctions(regions: Iterable<RegionJunctions>) {
+//
+// A join between two references arrives from each end's region starting at
+// its own breakend, its partner's refName as the SA tag spells it. Named
+// through `canonicalRefName` and put in one order, the end on the lesser
+// refName first, the two copies are one junction.
+function accumulateJunctions(
+  regions: Iterable<RegionJunctions>,
+  canonicalRefName: CanonicalRefName,
+) {
   const out = new Map<string, JunctionAccumulator>()
-  for (const { refName, data } of regions) {
+  for (const { refName: regionRefName, data } of regions) {
     const {
       junctionX1,
       junctionX2,
@@ -196,23 +221,38 @@ function accumulateJunctions(regions: Iterable<RegionJunctions>) {
       junctionAcceptors,
       junctionSplitClass,
       junctionDepths,
+      junctionEndRefNames,
+      junctionFeet,
     } = data
     for (let i = 0; i < junctionX1.length; i++) {
       const count = junctionCounts[i]!
       const donor = junctionDonors[i]!
       const acceptor = junctionAcceptors[i]!
-      const start = junctionX1[i]!
-      const end = junctionX2[i]!
       const depth = junctionDepths[i]!
       const kind = junctionKindOf(junctionSplitClass[i]!)
-      const key = junctionKey(refName, start, end, kind)
+      const partner = junctionEndRefNames[i]
+      const ends = partner
+        ? orderedEnds(
+            regionRefName,
+            junctionX1[i]!,
+            junctionFeet[2 * i]!,
+            canonicalRefName(adapterRefName(partner)),
+            junctionX2[i]!,
+            junctionFeet[2 * i + 1]!,
+          )
+        : {
+            refName: regionRefName,
+            start: junctionX1[i]!,
+            endRefName: regionRefName,
+            end: junctionX2[i]!,
+            feet: kindFootDirections(kind),
+          }
+      const key = junctionKey({ ...ends, kind })
       const prev = out.get(key)
       if (prev === undefined) {
         out.set(key, {
           key,
-          refName,
-          start,
-          end,
+          ...ends,
           count,
           fwd: junctionFwd[i]!,
           rev: junctionRev[i]!,
@@ -276,16 +316,44 @@ export function admitsJunctionKind(
   )
 }
 
+// A join's two ends, each with its foot, the end on the lesser refName first.
+function orderedEnds(
+  refName: string,
+  start: number,
+  startFoot: number,
+  endRefName: string,
+  end: number,
+  endFoot: number,
+) {
+  return endRefName < refName
+    ? {
+        refName: endRefName,
+        start: end,
+        endRefName: refName,
+        end: start,
+        feet: [endFoot, startFoot] as const,
+      }
+    : { refName, start, endRefName, end, feet: [startFoot, endFoot] as const }
+}
+
+/**
+ * The regions' junctions merged as `accumulateJunctions` says and filtered.
+ * `canonicalRefName` names a join's partner reference, which the worker ships
+ * as its SA tag spells it.
+ */
 export function mergeJunctions(
   regions: Iterable<RegionJunctions>,
   filter: JunctionFilter,
+  canonicalRefName: CanonicalRefName = adapterRefNameText,
 ) {
   const out = new Map<string, MergedJunction>()
   for (const {
     key,
     refName,
     start,
+    endRefName,
     end,
+    feet,
     count,
     fwd,
     rev,
@@ -293,17 +361,19 @@ export function mergeJunctions(
     acceptor,
     depth,
     kind,
-  } of accumulateJunctions(regions).values()) {
+  } of accumulateJunctions(regions, canonicalRefName).values()) {
     const motif = classifyEncodedSpliceMotif(donor, acceptor)
     const split = splitClassOf(kind)
     const splitFraction =
-      split !== undefined && depth > 0 ? count / depth : undefined
+      junctionSource(kind) === 'split' && depth > 0 ? count / depth : undefined
     if (passesJunctionFilter({ count, motif, kind, splitFraction }, filter)) {
       out.set(key, {
         key,
         refName,
         start,
+        endRefName,
         end,
+        feet,
         count,
         strand: kind === 'splice' ? junctionStrand(fwd, rev, motif) : 0,
         motif,
@@ -362,17 +432,21 @@ function autoDownKeys(junctions: MergedJunction[]) {
   return down
 }
 
-// Junctions bucketed by chromosome. Each refName's displayed regions occupy
-// their own screen range, so junctions on different ones cannot visually
-// collide and must not influence each other's side.
+// Junctions within one reference bucketed by chromosome. Each refName's
+// displayed regions occupy their own screen range, so junctions on different
+// ones cannot visually collide and must not influence each other's side. A
+// join between two references interleaves with nothing on one bp number line,
+// so it takes no part and stands up.
 function byRefName(junctions: Iterable<MergedJunction>) {
   const out = new Map<string, MergedJunction[]>()
   for (const j of junctions) {
-    const list = out.get(j.refName)
-    if (list) {
-      list.push(j)
-    } else {
-      out.set(j.refName, [j])
+    if (j.endRefName === j.refName) {
+      const list = out.get(j.refName)
+      if (list) {
+        list.push(j)
+      } else {
+        out.set(j.refName, [j])
+      }
     }
   }
   return out

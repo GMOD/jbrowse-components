@@ -76,7 +76,6 @@ import {
   inPaintOrder,
   junctionColor,
   junctionArcHeightFraction,
-  junctionFootDirections,
   junctionFootRegions,
   junctionOpacity,
   junctionStrokeWidth,
@@ -133,7 +132,7 @@ import type {
   LaidOutPileupData,
   WorkerPileupData,
 } from './RenderAlignmentDataRPC/types.ts'
-import type { RegionInfo } from './features/arcs/arcTypes.ts'
+import type { CanonicalRefName, RegionInfo } from './features/arcs/arcTypes.ts'
 import type {
   MergedJunction,
   RegionJunctions,
@@ -624,7 +623,11 @@ function interbase(d: WorkerPileupData, paint: MarkColors) {
  * junction whose motif was never read counts as canonical, as the display
  * counts it. `arcHeight` is the apex as a fraction
  * of the band, `strokeWidth` the stroke in px and `opacity` the alpha it paints
- * `color` at, the junctions marks' own.
+ * `color` at, the junctions marks' own. A split read joining two references
+ * starts on `refName` and ends on `endRefName` (`refName` for any other
+ * junction), the lesser refName first, and has no span, so its `arcHeight`
+ * is 0: the band draws its dome half as tall as its feet are apart on
+ * screen, held at the band's reach.
  * `band` is the band its arc draws in (`junctionBandOf`).
  * A junction the reads of several regions show is merged once, as the
  * junctions band merges it, and `startRegion` and `endRegion` name the region
@@ -632,7 +635,7 @@ function interbase(d: WorkerPileupData, paint: MarkColors) {
  * `hangs` refuses, one with a foot on no region the view displays, which the
  * band leaves out. `startFoot` and `endFoot` are the way its breakend feet
  * run along the genome from its two ends, 1 forward and -1 back, 0 for a
- * junction that draws none (`junctionFootDirections`); a foot is
+ * junction that draws none (`MergedJunction.feet`); a foot is
  * `glyph.footPx` long and stops at its region's edge.
  */
 export function junctionColumns(
@@ -643,13 +646,18 @@ export function junctionColumns(
   bandOf: (junction: MergedJunction) => JunctionBand,
   hangs: (junction: MergedJunction) => boolean,
 ) {
-  const feet = merged.map(junctionFootDirections)
   return {
     start: merged.map(j => j.start),
     end: merged.map(j => j.end),
     count: merged.map(j => j.count),
     class: merged.map(j => junctionClass(j.kind)),
-    level: merged.map(j => (j.split ? arcLevelOf(j.split) : '')),
+    level: merged.map(j =>
+      j.kind === 'splitInterchrom'
+        ? arcLevelOf('interchrom')
+        : j.split
+          ? arcLevelOf(j.split)
+          : '',
+    ),
     source: merged.map(j => junctionSource(j.kind)),
     strand: merged.map(j => j.strand),
     motif: merged.map(j => spliceMotifLabel(j.motif) ?? ''),
@@ -658,16 +666,19 @@ export function junctionColumns(
       j => passesJunctionFilter(j, thresholds.junctions) && hangs(j),
     ),
     arcHeight: merged.map(j =>
-      junctionArcHeightFraction(Math.abs(j.end - j.start)),
+      j.endRefName === j.refName
+        ? junctionArcHeightFraction(Math.abs(j.end - j.start))
+        : 0,
     ),
     strokeWidth: merged.map(j => junctionStrokeWidth(j.count)),
     opacity: merged.map(j => junctionOpacity(j.count)),
     band: merged.map(j => bandOf(j)),
     refName: merged.map(j => j.refName),
+    endRefName: merged.map(j => j.endRefName),
     startRegion: merged.map(j => footRegion(regionInfos, j.refName, j.start)),
-    endRegion: merged.map(j => footRegion(regionInfos, j.refName, j.end)),
-    startFoot: feet.map(f => f[0]),
-    endFoot: feet.map(f => f[1]),
+    endRegion: merged.map(j => footRegion(regionInfos, j.endRefName, j.end)),
+    startFoot: merged.map(j => j.feet[0]),
+    endFoot: merged.map(j => j.feet[1]),
   }
 }
 
@@ -677,8 +688,13 @@ export function junctionColumns(
  * fewest reads first, so a host drawing the rows in turn leaves the best
  * supported of two arcs on one pair of feet on top, as the band does.
  */
-function mergedJunctions(perRegion: RegionJunctions[]) {
-  return inPaintOrder([...mergeJunctions(perRegion, { minReads: 0 }).values()])
+function mergedJunctions(
+  perRegion: RegionJunctions[],
+  canonicalRefName: CanonicalRefName,
+) {
+  return inPaintOrder([
+    ...mergeJunctions(perRegion, { minReads: 0 }, canonicalRefName).values(),
+  ])
 }
 
 type JunctionBand = 'coverage' | 'junctions'
@@ -1144,6 +1160,7 @@ function laidOutTables(
       key,
       mergedJunctions(
         visibleRegionJunctions(sectionData.get(key)!, regionInfos),
+        host.canonicalRefName,
       ),
     ]),
   )

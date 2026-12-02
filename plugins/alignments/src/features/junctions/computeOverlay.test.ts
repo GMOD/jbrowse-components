@@ -38,7 +38,11 @@ function makeData(counts: number[]): PileupDataResult {
 // geometry alone. `down('chr1', 100, 300)` reads as "this junction was sent
 // down"; the default is every arc up.
 function down(...junctions: [string, number, number][]) {
-  return new Set(junctions.map(j => junctionKey(...j)))
+  return new Set(
+    junctions.map(([refName, start, end]) =>
+      junctionKey({ refName, start, end }),
+    ),
+  )
 }
 
 const baseOpts = (

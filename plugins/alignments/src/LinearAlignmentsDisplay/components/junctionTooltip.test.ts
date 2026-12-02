@@ -1,6 +1,9 @@
 import { formatLocationRange } from '@jbrowse/alignments-core'
 
-import { splitClassOf } from '../../features/junctions/junctionClass.ts'
+import {
+  kindFootDirections,
+  splitClassOf,
+} from '../../features/junctions/junctionClass.ts'
 import { junctionWidgetFeature } from './detailWidgets.ts'
 import { formatJunctionTooltip } from './tooltipUtils.ts'
 
@@ -23,7 +26,9 @@ function junction(kind: JunctionKind) {
   return {
     refName: 'chr3',
     start: 100,
+    endRefName: 'chr3',
     end: 185,
+    feet: kindFootDirections(kind),
     count: 5,
     strand: 0,
     motif: 0,
@@ -70,4 +75,40 @@ test('a split junction states its share of the depth at its feet', () => {
     }).depthShare,
   ).toBe('1%')
   expect(formatJunctionTooltip(junction('splice')).depthShare).toBeUndefined()
+})
+
+describe('a split read joining two chromosomes', () => {
+  const join = {
+    ...junction('splitInterchrom'),
+    refName: 'chr3',
+    start: 25_359_000,
+    endRefName: 'chr10',
+    end: 58_717_500,
+    feet: [-1, 1] as const,
+  }
+
+  it('names both breakends in the tooltip, and no length', () => {
+    const tooltip = formatJunctionTooltip(join)
+    expect(tooltip).toMatchObject({
+      name: 'Split junction (inter-chromosomal)',
+      refName: 'chr3',
+      start: 25_359_000,
+      endRefName: 'chr10',
+      end: 58_717_500,
+    })
+    expect(formatJunctionTooltip(junction('splitForward')).endRefName).toBe(
+      undefined,
+    )
+  })
+
+  it('opens as a breakend and its mate', () => {
+    expect(junctionWidgetFeature(join, 'g')).toMatchObject({
+      name: 'Split junction (inter-chromosomal)',
+      type: 'split_translocation',
+      refName: 'chr3',
+      start: 25_359_000,
+      end: 25_359_001,
+      mate: { refName: 'chr10', start: 58_717_500, end: 58_717_501 },
+    })
+  })
 })

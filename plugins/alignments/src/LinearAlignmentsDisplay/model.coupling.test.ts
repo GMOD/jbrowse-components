@@ -87,7 +87,15 @@ function region(displayedRegionIndex: number) {
 // anything resolving a refName against it. Off by default: most cases here
 // exercise menu/action coupling that never looks at a region.
 
-function createDisplay({ withRegions = false } = {}) {
+function createDisplay({
+  withRegions = false,
+  regions = withRegions
+    ? [{ assemblyName: 'volvox', refName: 'ctgA', start: 0, end: 50_000 }]
+    : [],
+}: {
+  withRegions?: boolean
+  regions?: ReturnType<typeof region>[]
+} = {}) {
   console.warn = jest.fn()
   const { baseSession, mount } = bootAlignmentsDisplay()
   const Session = baseSession.volatile(() => ({
@@ -124,10 +132,8 @@ function createDisplay({ withRegions = false } = {}) {
   const { view, display } = mount(Session)
   // `renderState` reads `view.width`, which throws while volatileWidth is unset
   view.setWidth(800)
-  if (withRegions) {
-    view.setDisplayedRegions([
-      { assemblyName: 'volvox', refName: 'ctgA', start: 0, end: 50_000 },
-    ])
+  if (regions.length > 0) {
+    view.setDisplayedRegions(regions)
   }
   return display
 }
@@ -1514,6 +1520,8 @@ describe('the feature-details lookup', () => {
 // driven here through the real model (config slot -> getter -> band geometry)
 // rather than the pure `laneBands`, so the wiring is covered too.
 describe('junction score filter releases the reserved band', () => {
+  // A junction reserves the strip only where displayed regions hold its feet,
+  // so each case displays the regions its data is fetched from.
   // Two interleaving junctions, the second supported by only 2 reads.
   function seedCrossingJunctions(display: ReturnType<typeof createDisplay>) {
     display.setRpcData(
@@ -1538,7 +1546,7 @@ describe('junction score filter releases the reserved band', () => {
   }
 
   test('auto: filtering out the crossing junction gives the strip back to the pileup', () => {
-    const display = createDisplay()
+    const display = createDisplay({ regions: [region(0), region(1)] })
     display.setShowJunctions(true)
     display.setJunctionsPlacement('auto')
     display.setJunctionFilter({ minReads: 0 })
@@ -1558,7 +1566,7 @@ describe('junction score filter releases the reserved band', () => {
   })
 
   test('below: the strip stays reserved for any surviving junction', () => {
-    const display = createDisplay()
+    const display = createDisplay({ regions: [region(0), region(1)] })
     display.setShowJunctions(true)
     display.setJunctionsPlacement('below')
     display.setJunctionFilter({ minReads: 5 })
@@ -1574,7 +1582,7 @@ describe('junction score filter releases the reserved band', () => {
   })
 
   test('overlay: arcs draw over coverage, so the strip is never reserved', () => {
-    const display = createDisplay()
+    const display = createDisplay({ regions: [region(0), region(1)] })
     display.setShowJunctions(true)
     display.setJunctionsPlacement('overlay')
     display.setJunctionFilter({ minReads: 0 })
@@ -1585,7 +1593,7 @@ describe('junction score filter releases the reserved band', () => {
   })
 
   test('unset: the arcs reserve a 60 px strip above coverage', () => {
-    const display = createDisplay()
+    const display = createDisplay({ regions: [region(0), region(1)] })
     display.setShowJunctions(true)
     display.setJunctionFilter({ minReads: 0 })
     seedCrossingJunctions(display)
@@ -1606,7 +1614,7 @@ describe('junction score filter releases the reserved band', () => {
   ])(
     'unset: a %i px track keeps its coverage and the strip takes what is left',
     (height, coverage, strip) => {
-      const display = createDisplay()
+      const display = createDisplay({ regions: [region(0), region(1)] })
       display.setHeightMode('fixed')
       display.setHeight(height)
       display.setShowJunctions(true)
@@ -1623,7 +1631,7 @@ describe('junction score filter releases the reserved band', () => {
   // WHICH junction claimed it — the overlay places each arc by looking itself up
   // in that same set.
   test('auto: the lane names the junction the overlay will draw below', () => {
-    const display = createDisplay()
+    const display = createDisplay({ regions: [region(0), region(1)] })
     display.setShowJunctions(true)
     display.setJunctionsPlacement('auto')
     display.setJunctionFilter({ minReads: 0 })
@@ -1641,7 +1649,12 @@ describe('junction score filter releases the reserved band', () => {
   // one bp number line read them as interleaving and reserved a strip below
   // every lane's coverage that no arc was ever bound for.
   test('auto: two chromosomes in view do not cross each other', () => {
-    const display = createDisplay()
+    const display = createDisplay({
+      regions: [
+        { ...region(0), end: 100_000 },
+        { ...region(1), end: 100_000 },
+      ],
+    })
     display.setShowJunctions(true)
     display.setJunctionsPlacement('auto')
     display.setJunctionFilter({ minReads: 0 })

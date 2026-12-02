@@ -16,17 +16,44 @@ export const JUNCTION_SIDES = ['up', 'down'] as const
 export type JunctionSide = (typeof JUNCTION_SIDES)[number]
 
 /**
- * One region's junctions as the two junctions marks read them: `up` rising,
- * over the coverage histogram or in the strip above it, and `down` hanging in
- * the strip below it, each ascending by
- * count so a heavy junction paints over, and takes the hover from, a light one
- * near it. `upHits[i]` and `downHits[i]` are the junctions instance `i` draws.
+ * The junctions marks: each side's junctions within one reference, then its
+ * joins between two, whose dome has no genomic span to plot.
+ */
+export const JUNCTION_LANES = ['up', 'down', 'crossUp', 'crossDown'] as const
+export type JunctionLane = (typeof JUNCTION_LANES)[number]
+
+export const JUNCTION_LANE_SIDE = {
+  up: 'up',
+  down: 'down',
+  crossUp: 'up',
+  crossDown: 'down',
+} as const satisfies Record<JunctionLane, JunctionSide>
+
+/** The feed array holding each lane's junctions, by lane. */
+export const JUNCTION_HITS = {
+  up: 'upHits',
+  down: 'downHits',
+  crossUp: 'crossUpHits',
+  crossDown: 'crossDownHits',
+} as const satisfies Record<JunctionLane, string>
+
+/**
+ * One region's junctions as the junctions marks read them: `up` rising, over
+ * the coverage histogram or in the strip above it, and `down` hanging in the
+ * strip below it, and `crossUp` and `crossDown` the same for a join between
+ * two references, each ascending by count so a heavy junction paints over,
+ * and takes the hover from, a light one near it. `upHits[i]` and the other
+ * hits are the junctions instance `i` of their lane draws.
  */
 export interface JunctionsBandFeed {
   up: LinkChannels
   down: LinkChannels
+  crossUp: LinkChannels
+  crossDown: LinkChannels
   upHits: MergedJunction[]
   downHits: MergedJunction[]
+  crossUpHits: MergedJunction[]
+  crossDownHits: MergedJunction[]
 }
 
 // Arc height follows the junction's genomic span on a fixed log scale, so it is
@@ -106,19 +133,31 @@ class SideLanes {
   }
 }
 
-function feedOf(up: SideLanes, down: SideLanes): JunctionsBandFeed {
+type RegionLanes = Record<JunctionLane, SideLanes>
+
+function regionLanes(): RegionLanes {
   return {
-    up: up.channels(),
-    down: down.channels(),
-    upHits: up.hits,
-    downHits: down.hits,
+    up: new SideLanes(),
+    down: new SideLanes(),
+    crossUp: new SideLanes(),
+    crossDown: new SideLanes(),
   }
 }
 
-export const EMPTY_JUNCTIONS_BAND_FEED = feedOf(
-  new SideLanes(),
-  new SideLanes(),
-)
+function feedOf(lanes: RegionLanes): JunctionsBandFeed {
+  return {
+    up: lanes.up.channels(),
+    down: lanes.down.channels(),
+    crossUp: lanes.crossUp.channels(),
+    crossDown: lanes.crossDown.channels(),
+    upHits: lanes.up.hits,
+    downHits: lanes.down.hits,
+    crossUpHits: lanes.crossUp.hits,
+    crossDownHits: lanes.crossDown.hits,
+  }
+}
+
+export const EMPTY_JUNCTIONS_BAND_FEED = feedOf(regionLanes())
 
 // The first displayed region holding `bp`, as `bpToPx` resolves a refName the
 // view shows twice. Indexed by refName, so a view of thousands of scaffolds
@@ -167,35 +206,9 @@ export function junctionColor(
   )
 }
 
-const FEET_OUTWARD = [-1, 1] as const
-const FEET_INWARD = [1, -1] as const
-const FEET_LEFT = [-1, -1] as const
-const FEET_RIGHT = [1, 1] as const
-const NO_FEET = [0, 0] as const
-
-/**
- * The way each of a split junction's breakend feet runs along the genome,
- * its start's then its end's, from its class: over the arm its junction
- * keeps, outward for a deletion-type, inward for a duplication-type, both
- * left or both right for an inversion. A splice and a gap deletion, whose
- * orientation is never in doubt, draw none, as 0.
- */
-export function junctionFootDirections(j: Pick<MergedJunction, 'kind'>) {
-  return j.kind === 'splitForward'
-    ? FEET_OUTWARD
-    : j.kind === 'splitBack'
-      ? FEET_INWARD
-      : j.kind === 'splitInvLL'
-        ? FEET_LEFT
-        : j.kind === 'splitInvRR'
-          ? FEET_RIGHT
-          : NO_FEET
-}
-
 /** A junction's feet as the link mark's `feet` lane packs them. */
-export function junctionFeet(j: Pick<MergedJunction, 'kind'>) {
-  const [start, end] = junctionFootDirections(j)
-  return linkFeet(start, end)
+export function junctionFeet(j: Pick<MergedJunction, 'feet'>) {
+  return linkFeet(j.feet[0], j.feet[1])
 }
 
 /**
@@ -204,12 +217,26 @@ export function junctionFeet(j: Pick<MergedJunction, 'kind'>) {
  * junction has no pixel to hang from, and the band leaves it out.
  */
 export function junctionFootRegions(
-  j: Pick<MergedJunction, 'refName' | 'start' | 'end'>,
+  j: Pick<MergedJunction, 'refName' | 'start' | 'endRefName' | 'end'>,
   regionHolding: (refName: string, bp: number) => number | undefined,
 ) {
   const own = regionHolding(j.refName, j.start)
-  const far = regionHolding(j.refName, j.end)
+  const far = regionHolding(j.endRefName, j.end)
   return own !== undefined && far !== undefined ? { own, far } : undefined
+}
+
+/** The lane a junction draws in, on the side the placement gives it. */
+function laneOf(
+  j: Pick<MergedJunction, 'refName' | 'endRefName'>,
+  down: boolean,
+) {
+  return j.endRefName === j.refName
+    ? down
+      ? 'down'
+      : 'up'
+    : down
+      ? 'crossDown'
+      : 'crossUp'
 }
 
 /** Junctions in the order the band paints them: the fewest reads first. */
@@ -232,8 +259,11 @@ export interface JunctionsBandFeedInput {
  * Every region's junctions feed, the fewest reads first, so the best
  * supported junction paints last. A junction draws from the displayed region
  * holding its start, its end placed through the displayed region that holds
- * it, so one crosses a collapsed intron whole. A junction with a foot on no
- * displayed region is left out (`junctionFootRegions`).
+ * it, so one crosses a collapsed intron whole and a join between two
+ * references runs from one's region to the other's. A junction with a foot on
+ * no displayed region is left out (`junctionFootRegions`). A join between
+ * references has no span for its height to plot (`junctionArcHeightFraction`),
+ * so its mark draws its dome as tall as its feet are apart on screen.
  */
 export function buildJunctionsBandFeeds({
   junctions,
@@ -241,23 +271,27 @@ export function buildJunctionsBandFeeds({
   displayed,
   colors,
 }: JunctionsBandFeedInput): Map<number, JunctionsBandFeed> {
-  const lanes = new Map<number, { up: SideLanes; down: SideLanes }>()
+  const lanes = new Map<number, RegionLanes>()
   const regionHolding = junctions.length > 0 ? regionFinder(displayed) : none
   for (const j of inPaintOrder(junctions)) {
     const held = junctionFootRegions(j, regionHolding)
     if (held) {
       let region = lanes.get(held.own)
       if (!region) {
-        region = { up: new SideLanes(), down: new SideLanes() }
+        region = regionLanes()
         lanes.set(held.own, region)
       }
       // 'up' reserves no strip, so it is the safe side for a junction the
       // layout's merge never saw
-      const side = downJunctionKeys.has(j.key) ? region.down : region.up
+      const side = region[laneOf(j, downJunctionKeys.has(j.key))]
       side.x.push(j.start)
       side.x2.push(j.end)
       side.x2Region.push(held.far)
-      side.y.push(junctionArcHeightFraction(Math.abs(j.end - j.start)))
+      side.y.push(
+        j.endRefName === j.refName
+          ? junctionArcHeightFraction(Math.abs(j.end - j.start))
+          : 0,
+      )
       side.size.push(junctionStrokeWidth(j.count))
       side.color.push(
         withAbgrAlpha(
@@ -269,7 +303,5 @@ export function buildJunctionsBandFeeds({
       side.hits.push(j)
     }
   }
-  return new Map(
-    [...lanes].map(([index, { up, down }]) => [index, feedOf(up, down)]),
-  )
+  return new Map([...lanes].map(([index, region]) => [index, feedOf(region)]))
 }

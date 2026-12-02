@@ -16,7 +16,11 @@ import { makeTestPalette } from '../../../../plugins/alignments/src/LinearAlignm
 import { makePileupDataResult } from '../../../../plugins/alignments/src/RenderAlignmentDataRPC/pileupData.fixture.ts'
 import { connectorColumns } from '../../../../plugins/alignments/src/connectionTables.ts'
 import { arcColorSlot } from '../../../../plugins/alignments/src/features/arcs/arcColors.ts'
-import { junctionColor } from '../../../../plugins/alignments/src/features/junctions/bandFeed.ts'
+import {
+  JUNCTION_HITS,
+  JUNCTION_LANES,
+  junctionColor,
+} from '../../../../plugins/alignments/src/features/junctions/bandFeed.ts'
 import { junctionSource } from '../../../../plugins/alignments/src/features/junctions/junctionClass.ts'
 import { enumerateConnectorPairs } from '../../../../plugins/alignments/src/features/linkedReads/computeOverlay.ts'
 import {
@@ -150,11 +154,12 @@ function junctionId(
   j: Parameters<typeof junctionColor>[0] & {
     refName: string
     start: number
+    endRefName: string
     end: number
   },
   palette: Parameters<typeof junctionColor>[1],
 ) {
-  return `${label} ${j.refName}:${j.start}-${j.end} ${junctionSource(j.kind)} ${abgrToHex(junctionColor(j, palette))}`
+  return `${label} ${j.refName}:${j.start}-${j.endRefName}:${j.end} ${junctionSource(j.kind)} ${abgrToHex(junctionColor(j, palette))}`
 }
 
 /**
@@ -180,9 +185,9 @@ function modelGeometry(
   const fedJunctions = [...m.themed.junctionFeedsByGroup].flatMap(
     ([groupKey, byRegion]) =>
       [...byRegion.values()].flatMap(feed =>
-        (['up', 'down'] as const).flatMap(side => {
-          const { color, feet } = feed[side]
-          return feed[side === 'up' ? 'upHits' : 'downHits'].map((j, i) => {
+        JUNCTION_LANES.flatMap(lane => {
+          const { color, feet } = feed[lane]
+          return feed[JUNCTION_HITS[lane]].map((j, i) => {
             const c = typeof color === 'number' ? color : color![i]!
             const packed = feet?.[i] ?? 0
             return [
@@ -336,7 +341,7 @@ function shownJunctionIds({ junctions: j }: AlignmentTables) {
     j.shown[row]
       ? [
           {
-            id: `${j.section[row]} ${j.refName[row]}:${start}-${j.end[row]} ${j.source[row]} ${j.color[row]}`,
+            id: `${j.section[row]} ${j.refName[row]}:${start}-${j.endRefName[row]}:${j.end[row]} ${j.source[row]} ${j.color[row]}`,
             row,
           },
         ]
@@ -582,6 +587,122 @@ test('a junction with a foot on no displayed region draws nothing, so the displa
   expect(t.junctions.shown).not.toContain(true)
   expect(draws).toBe(false)
   expect([...strands, ...kinds]).toEqual([])
+  expect(t.junctionLegend.label).toEqual([])
+}, 60_000)
+
+/**
+ * Each breakend of volvox-translocation's split reads in its own window: six
+ * reads leave ctgA at 20,000 and enter ctgB at 3,000.
+ */
+const TRANSLOCATION_LOCI = {
+  adapterConfig: volvoxBam('volvox-translocation.bam'),
+  regions: [
+    { refName: 'ctgA', start: 19_500, end: 20_500 },
+    { refName: 'ctgB', start: 2500, end: 3500 },
+  ],
+}
+
+describe('split reads joining two contigs, each breakend in a window', () => {
+  parityCases(geometryParity(TRANSLOCATION_LOCI), [
+    { name: 'defaults', config: TALL },
+    {
+      name: 'junctions hung below coverage',
+      config: { ...TALL, junctions: { placement: 'below' } },
+    },
+  ])
+})
+
+async function translocationDisplay(regions: TablesRegion[]) {
+  const { display: m, dispose } =
+    await standUpDisplay<LinearAlignmentsDisplayModel>({
+      plugins: [new AlignmentsPlugin()],
+      track: {
+        type: 'AlignmentsTrack',
+        adapter: TRANSLOCATION_LOCI.adapterConfig,
+      },
+      displayType: 'LinearAlignmentsDisplay',
+      isDisplay: isLinearAlignmentsDisplay,
+      displayConfig: TALL,
+      regions,
+      contigLengths: VOLVOX_CONTIGS,
+      bpPerPx: 2,
+    })
+  m.setShowLegend(true)
+  return { m, dispose }
+}
+
+test('a split join between two displayed contigs draws once, counted from both ends, with the feet its reads keep, keyed and lighting its reads in both windows', async () => {
+  const { m, dispose } = await translocationDisplay(TRANSLOCATION_LOCI.regions)
+  const drawn = m.junctionSections.flatMap(sec => sec.junctions)
+  const kinds = [...m.junctionLegendKeys.kinds]
+  const lit = m.junctionSupportingReadSlots({ ...drawn[0]!, groupKey: '' })
+  dispose()
+  const t = await engine.alignments({ ...TRANSLOCATION_LOCI, display: TALL })
+  const j = t.junctions
+  const row = j.endRefName.indexOf('ctgB')
+  expect(drawn).toEqual([
+    expect.objectContaining({
+      refName: 'ctgA',
+      start: 20_000,
+      endRefName: 'ctgB',
+      end: 3000,
+      feet: [-1, 1],
+      count: 6,
+      kind: 'splitInterchrom',
+    }),
+  ])
+  expect(kinds).toEqual(['splitInterchrom'])
+  expect(new Set(lit.map(s => s.displayedRegionIndex))).toEqual(new Set([0, 1]))
+  expect(lit).toHaveLength(12)
+  expect({
+    refName: j.refName[row],
+    start: j.start[row],
+    endRefName: j.endRefName[row],
+    end: j.end[row],
+    count: j.count[row],
+    class: j.class[row],
+    shown: j.shown[row],
+    arcHeight: j.arcHeight[row],
+    startRegion: j.startRegion[row],
+    endRegion: j.endRegion[row],
+    startFoot: j.startFoot[row],
+    endFoot: j.endFoot[row],
+  }).toEqual({
+    refName: 'ctgA',
+    start: 20_000,
+    endRefName: 'ctgB',
+    end: 3000,
+    count: 6,
+    class: 'translocation',
+    shown: true,
+    arcHeight: 0,
+    startRegion: 0,
+    endRegion: 1,
+    startFoot: -1,
+    endFoot: 1,
+  })
+  expect(t.junctionLegend.label).toContain('Split junction (inter-chromosomal)')
+}, 60_000)
+
+test('a split join whose partner contig no window shows draws nothing, keys nothing and reserves no strip', async () => {
+  const one = [TRANSLOCATION_LOCI.regions[0]!]
+  const { m, dispose } = await translocationDisplay(one)
+  const draws = m.drawsJunctions
+  const kinds = [...m.junctionLegendKeys.kinds]
+  const stripLanes = m.junctionsStripLanes.size
+  dispose()
+  const t = await engine.alignments({
+    adapterConfig: TRANSLOCATION_LOCI.adapterConfig,
+    regions: one,
+    display: TALL,
+  })
+  const row = t.junctions.endRefName.indexOf('ctgB')
+  expect(row).toBeGreaterThanOrEqual(0)
+  expect(t.junctions.shown[row]).toBe(false)
+  expect(t.junctions.endRegion[row]).toBe(-1)
+  expect(draws).toBe(false)
+  expect(kinds).toEqual([])
+  expect(stripLanes).toBe(0)
   expect(t.junctionLegend.label).toEqual([])
 }, 60_000)
 
@@ -914,8 +1035,10 @@ test.each([
     const painted = [...m.themed.junctionFeedsByGroup].flatMap(
       ([groupKey, byRegion]) =>
         [...byRegion.values()].flatMap(feed =>
-          [feed.upHits, feed.downHits].map(hits =>
-            hits.map(j => junctionId(labelOf.get(groupKey), j, palette)),
+          JUNCTION_LANES.map(lane =>
+            feed[JUNCTION_HITS[lane]].map(j =>
+              junctionId(labelOf.get(groupKey), j, palette),
+            ),
           ),
         ),
     )

@@ -6,12 +6,12 @@ import {
   readLeadingBp,
   readTrailingBp,
 } from '@jbrowse/cigar-utils'
-import { adapterRefName } from '@jbrowse/core/util'
+import { adapterRefName, adapterRefNameText } from '@jbrowse/core/util'
 
 import { arcSlotCategory } from '../../shaders/palettes.ts'
 import { splitJunctionSlot } from '../arcs/arcColors.ts'
 import { isArcSplitCategory } from '../arcs/arcSplitCategory.ts'
-import { splitClassCode } from './junctionClass.ts'
+import { SPLIT_INTERCHROM_CODE, splitClassCode } from './junctionClass.ts'
 
 import type { FeatureData } from '../../shared/webglRpcTypes.ts'
 import type { ArcSplitCategory } from '../arcs/arcSplitCategory.ts'
@@ -104,6 +104,39 @@ function visitJoin(
 }
 
 /**
+ * Called once per join with a piece on another reference: this segment's
+ * breakend and the way its foot runs along the genome, the partner piece's
+ * refName as the SA tag spells it, its breakend and its foot's way, and the
+ * predecessor's clip as for {@link Visit}. A foot lies over the arm the join
+ * keeps.
+ */
+type CrossVisit = (
+  bp: number,
+  foot: number,
+  partnerRefName: AdapterRefName,
+  partnerBp: number,
+  partnerFoot: number,
+  predecessorClip: number,
+) => void
+
+/**
+ * The breakends of a join between pieces on two references, `a` before `b`
+ * in read order: `a`'s read-trailing edge, whose foot runs back over `a`, and
+ * `b`'s read-leading edge, whose foot runs on over `b`. Undefined when a
+ * strand is unknown.
+ */
+export function crossJoin(a: SplitPiece, b: SplitPiece) {
+  return splitJunctionKind(a.strand, b.strand) === undefined
+    ? undefined
+    : {
+        bp1: readTrailingBp(a.strand, a.start, a.end),
+        foot1: -a.strand,
+        bp2: readLeadingBp(b.strand, b.start, b.end),
+        foot2: b.strand,
+      }
+}
+
+/**
  * Called once per SA entry with a reference span: the entry's refName as
  * `sa.slice(nameStart, nameEnd)`, its 0-based span, strand, clip at the start
  * of the read, MAPQ (NaN when the field is absent), and the read bases it
@@ -184,59 +217,88 @@ export function forEachSAEntry(sa: string, visit: SAEntryVisit) {
 /**
  * The split junctions one record's segment makes with its read neighbours:
  * the SA segments just before and just after it in read order (by clip at the
- * start of the read). A neighbour on another reference breaks the adjacency
- * and joins nothing here. An SA entry the read arcs drop joins nothing either.
+ * start of the read). A neighbour on another reference joins through
+ * `visitCross`, and only where both pieces are placed above MAPQ 0, as every
+ * interchromosomal connection is (`shared/placedReads.ts`). An SA entry the
+ * read arcs drop joins nothing.
  */
 export function forEachSplitJunction(
-  segment: SplitPiece,
+  segment: SplitPiece & { placed: boolean },
   sa: string,
   isHere: (refName: AdapterRefName) => boolean,
   visit: Visit,
+  visitCross?: CrossVisit,
 ) {
   const { clip: clipAtStart } = segment
   const near: { before?: Neighbour; after?: Neighbour } = {}
   forEachSAEntry(
     sa,
-    (nameStart, nameEnd, start, end, strand, clip, _mapq, alignedBases) => {
+    (nameStart, nameEnd, start, end, strand, clip, mapq, alignedBases) => {
+      const refName = adapterRefName(sa.slice(nameStart, nameEnd))
+      const neighbour = {
+        refName,
+        here: isHere(refName),
+        placed: mapq !== 0,
+        strand,
+        start,
+        end,
+        clip,
+        alignedBases,
+      }
       if (clip < clipAtStart && clip > (near.before?.clip ?? -1)) {
-        near.before = {
-          here: isHere(adapterRefName(sa.slice(nameStart, nameEnd))),
-          strand,
-          start,
-          end,
-          clip,
-          alignedBases,
-        }
+        near.before = neighbour
       } else if (clip > clipAtStart && clip < (near.after?.clip ?? Infinity)) {
-        near.after = {
-          here: isHere(adapterRefName(sa.slice(nameStart, nameEnd))),
-          strand,
-          start,
-          end,
-          clip,
-          alignedBases,
-        }
+        near.after = neighbour
       }
     },
   )
   const { before, after } = near
   if (before?.here) {
     visitJoin(before, segment, before.clip, visit)
+  } else if (before && visitCross && before.placed && segment.placed) {
+    const join = crossJoin(before, segment)
+    if (join) {
+      visitCross(
+        join.bp2,
+        join.foot2,
+        before.refName,
+        join.bp1,
+        join.foot1,
+        before.clip,
+      )
+    }
   }
   if (after?.here) {
     visitJoin(segment, after, -1, visit)
+  } else if (after && visitCross && after.placed && segment.placed) {
+    const join = crossJoin(segment, after)
+    if (join) {
+      visitCross(join.bp1, join.foot1, after.refName, join.bp2, join.foot2, -1)
+    }
   }
 }
 
 interface Neighbour extends SplitPiece {
+  refName: AdapterRefName
   here: boolean
+  placed: boolean
 }
 
+/**
+ * One junction's reads in one fetch. A join to another reference starts at
+ * this region's breakend and ends at the partner's, on `partnerRefName` as the
+ * SA tag spells it ('' within one reference), each foot running the way
+ * `startFoot` and `endFoot` say (0 within one reference, whose class names
+ * them).
+ */
 export interface SplitJunction {
   start: number
   end: number
   splitClass: number
   n: number
+  partnerRefName: string
+  startFoot: number
+  endFoot: number
 }
 
 interface SplitRecords {
@@ -287,16 +349,18 @@ export function fetchedSplitSegments(groups: Iterable<SplitRecords>) {
 }
 
 /**
- * Same-reference split-read junctions, counted the way the read arcs count
- * `support`: once per read-adjacent pair of segments, so each mate counts
- * separately and a rolling-circle read counts every crossing. A join belongs
- * to the earlier segment in read order, and counts here when that segment's
- * record is in `records`, or when this region's fetch (`fetched`) lacks it
- * and the later one stands in. A primary and its supplementary never count
- * twice, a junction lands in the group holding its earlier segment, and every
- * region holding a junction foot sees its full count. Secondary alignments are
- * another mapping of the same bases and join nothing, and an insertion
- * junction spans no reference to draw an arc over.
+ * Split-read junctions, counted the way the read arcs count `support`: once
+ * per read-adjacent pair of segments, so each mate counts separately and a
+ * rolling-circle read counts every crossing. A join belongs to the earlier
+ * segment in read order, and counts here when that segment's record is in
+ * `records`, or when this region's fetch (`fetched`) lacks it and the later
+ * one stands in. A primary and its supplementary never count twice, a
+ * junction lands in the group holding its earlier segment, and every region
+ * holding a junction foot sees its full count; a join to a piece on another
+ * reference, which no fetch of this region holds, counts in the region of
+ * either end. Secondary alignments are another mapping of the same bases and
+ * join nothing, and an insertion junction spans no reference to draw an arc
+ * over.
  */
 export function computeSplitJunctions({
   refName,
@@ -316,28 +380,62 @@ export function computeSplitJunctions({
   let mate = 0
   const here = adapterRefName(refName)
   const isHere = (name: AdapterRefName) => name === here
+  const countsHere = (predecessorClip: number) =>
+    predecessorClip === -1 ||
+    !fetched
+      .get(readNameAt(readNames, record))
+      ?.includes(predecessorClip * 4 + mate)
+  const add = (junction: Omit<SplitJunction, 'n'>) => {
+    let list = byStart.get(junction.start)
+    if (!list) {
+      list = []
+      byStart.set(junction.start, list)
+    }
+    const j = list.find(
+      j =>
+        j.end === junction.end &&
+        j.splitClass === junction.splitClass &&
+        j.partnerRefName === junction.partnerRefName &&
+        j.startFoot === junction.startFoot &&
+        j.endFoot === junction.endFoot,
+    )
+    if (j) {
+      j.n++
+    } else {
+      const counted = { ...junction, n: 1 }
+      list.push(counted)
+      out.push(counted)
+    }
+  }
   const visit: Visit = (start, end, split, predecessorClip) => {
-    if (
-      split !== 'splitInsertion' &&
-      (predecessorClip === -1 ||
-        !fetched
-          .get(readNameAt(readNames, record))
-          ?.includes(predecessorClip * 4 + mate))
-    ) {
-      const splitClass = splitClassCode(split)
-      let list = byStart.get(start)
-      if (!list) {
-        list = []
-        byStart.set(start, list)
-      }
-      const j = list.find(j => j.end === end && j.splitClass === splitClass)
-      if (j) {
-        j.n++
-      } else {
-        const junction = { start, end, splitClass, n: 1 }
-        list.push(junction)
-        out.push(junction)
-      }
+    if (split !== 'splitInsertion' && countsHere(predecessorClip)) {
+      add({
+        start,
+        end,
+        splitClass: splitClassCode(split),
+        partnerRefName: '',
+        startFoot: 0,
+        endFoot: 0,
+      })
+    }
+  }
+  const visitCross: CrossVisit = (
+    bp,
+    foot,
+    partnerRefName,
+    partnerBp,
+    partnerFoot,
+    predecessorClip,
+  ) => {
+    if (countsHere(predecessorClip)) {
+      add({
+        start: bp,
+        end: partnerBp,
+        splitClass: SPLIT_INTERCHROM_CODE,
+        partnerRefName: adapterRefNameText(partnerRefName),
+        startFoot: foot,
+        endFoot: partnerFoot,
+      })
     }
   }
   for (let i = 0; i < features.length; i++) {
@@ -353,10 +451,12 @@ export function computeSplitJunctions({
           strand: f.strand,
           clip: clipAtStart[i]!,
           alignedBases: alignedBases[i]!,
+          placed: f.mapq !== 0,
         },
         sa,
         isHere,
         visit,
+        visitCross,
       )
     }
   }

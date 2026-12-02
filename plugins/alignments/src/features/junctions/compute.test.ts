@@ -10,6 +10,9 @@ import {
 
 import type { CoverageGap } from '@jbrowse/alignments-core'
 
+// a junction within one reference, which ships no partner and no feet
+const WITHIN = { partnerRefName: '', startFoot: 0, endFoot: 0 }
+
 // The strand and the motif are `mergeJunctions`' calls, not compute's — compute
 // ships the raw votes and the two dinucleotides because a region holding one end
 // of a junction can settle neither. One region through the merge is what these
@@ -68,7 +71,7 @@ test('emits the split junctions after the N gaps, each with its class', () => {
     junctionSplitClass,
     junctionDonors,
   } = computeJunctions(skips(rep(4, 100, 1100, 1)), undefined, [
-    { start: 100, end: 1100, splitClass: back, n: 3 },
+    { start: 100, end: 1100, splitClass: back, n: 3, ...WITHIN },
   ])
   expect([...junctionX1]).toEqual([100, 100])
   expect([...junctionX2]).toEqual([1100, 1100])
@@ -85,8 +88,20 @@ test('a split junction ships the deepest coverage at the feet inside its region'
     skips(rep(4, 300, 400, 1)),
     undefined,
     [
-      { start: 200, end: 5000, splitClass: splitClassCode('splitInvLL'), n: 3 },
-      { start: 5000, end: 9000, splitClass: splitClassCode('splitBack'), n: 3 },
+      {
+        start: 200,
+        end: 5000,
+        splitClass: splitClassCode('splitInvLL'),
+        n: 3,
+        ...WITHIN,
+      },
+      {
+        start: 5000,
+        end: 9000,
+        splitClass: splitClassCode('splitBack'),
+        n: 3,
+        ...WITHIN,
+      },
     ],
     { depths, start: 0, end: 1000 },
   )
@@ -123,8 +138,8 @@ test('reads carrying one deletion to the base share a junction', () => {
       [PRIMARY, PRIMARY, PRIMARY],
     ),
   ).toEqual([
-    { start: 100, end: 400, splitClass: GAP_DELETION_CODE, n: 2 },
-    { start: 101, end: 400, splitClass: GAP_DELETION_CODE, n: 1 },
+    { start: 100, end: 400, splitClass: GAP_DELETION_CODE, n: 2, ...WITHIN },
+    { start: 101, end: 400, splitClass: GAP_DELETION_CODE, n: 1, ...WITHIN },
   ])
 })
 
@@ -139,13 +154,21 @@ test('a deletion under 50 bp, a skip and a secondary read count nothing', () => 
       ],
       [PRIMARY, SECONDARY],
     ),
-  ).toEqual([{ start: 200, end: 250, splitClass: GAP_DELETION_CODE, n: 1 }])
+  ).toEqual([
+    { start: 200, end: 250, splitClass: GAP_DELETION_CODE, n: 1, ...WITHIN },
+  ])
 })
 
 test('a gapped and a split deletion on one span stay two junctions', () => {
   const data = computeJunctions([], undefined, [
-    { start: 100, end: 400, splitClass: splitClassCode('splitForward'), n: 6 },
-    { start: 100, end: 400, splitClass: GAP_DELETION_CODE, n: 32 },
+    {
+      start: 100,
+      end: 400,
+      splitClass: splitClassCode('splitForward'),
+      n: 6,
+      ...WITHIN,
+    },
+    { start: 100, end: 400, splitClass: GAP_DELETION_CODE, n: 32, ...WITHIN },
   ])
   const out = [
     ...mergeJunctions([{ refName: 'chr1', data }], { minReads: 0 }).values(),

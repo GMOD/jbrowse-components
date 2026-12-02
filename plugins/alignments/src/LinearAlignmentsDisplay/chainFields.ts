@@ -241,6 +241,7 @@ function addJunctions(
         strand: data.readStrands[i]!,
         clip,
         alignedBases: data.readAlignedBases?.[i] ?? 0,
+        placed: data.readMapqs[i] !== 0,
       },
       sa,
       isHere,

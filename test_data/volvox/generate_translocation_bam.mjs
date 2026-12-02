@@ -24,7 +24,8 @@ const OUT = 'volvox-translocation.bam'
 const MAPQ = 60
 
 // Real reference bases, so the pileup under the arcs is clean and the arcs are
-// what the eye lands on. Read straight out of volvox.fa rather than through
+// what the eye lands on. Each record's MD tag says so, so a reader with no
+// reference sequence (a test assembly of contig lengths alone) still draws it. Read straight out of volvox.fa rather than through
 // `samtools faidx` per read: same bases, one fewer subprocess per record, and
 // the same thing generate_snp_alignment.mjs does.
 function parseFasta(text) {
@@ -80,6 +81,7 @@ function aligned({ name, flag, refName, start, mateRef, mateStart, tlen }) {
     tlen,
     refSlice(refName, start, len),
     'I'.repeat(len),
+    `MD:Z:${len}`,
   ])
 }
 
@@ -122,6 +124,7 @@ for (let i = 0; i < SPLIT_MOLECULES; i++) {
     seq,
     qual,
     `SA:Z:ctgB,${bPos},+,50S50M,${MAPQ},0;`,
+    'MD:Z:50',
   ])
   push([
     `split${i}`,
@@ -136,6 +139,7 @@ for (let i = 0; i < SPLIT_MOLECULES; i++) {
     seq,
     qual,
     `SA:Z:ctgA,${aPos},+,50M50S,${MAPQ},0;`,
+    'MD:Z:50',
   ])
 }
 

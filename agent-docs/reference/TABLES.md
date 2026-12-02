@@ -64,6 +64,12 @@ no compiler between them.
 - A host passes `assembly` and the engine renames, or it names both `refName`
   and `originalRefName`. `readAs` says what was read. A mate's or SA tag's
   contig keeps the file's spelling, so it can read as interchromosomal.
+- A split read joining two contigs is one `junctions` row whose end is on
+  `endRefName` (equal to `refName` on every other row), the lesser name first,
+  with `startFoot` and `endFoot` its pieces' feet. It has no span, so its
+  `arcHeight` is 0: the display draws its dome half as tall as its feet are
+  apart on screen, held at the band's reach, and a host draws it the same.
+  `endRefName` keeps the SA tag's spelling, as a mate's contig does.
 
 ## The static hosts
 

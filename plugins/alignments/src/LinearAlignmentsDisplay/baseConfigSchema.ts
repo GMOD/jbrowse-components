@@ -88,7 +88,8 @@ export const baseLinearAlignmentsDisplayConfigSchema = ConfigurationSchema(
      * `junction.reads`,
      * `junction.canonical` (a junction other than a splice reads no motif
      * and counts as canonical, so `equal: false` hides it), `junction.class`
-     * (`splice`, `deletion`, `duplication` or `inversion`) and
+     * (`splice`, `deletion`, `duplication`, `inversion` or
+     * `translocation`) and
      * `junction.source` (`gap` for a CIGAR `N` or a `D` of 50 bp or more
      * inside one record, `split` for a join between a split read's segments)
      * and `junction.splitFraction` (a split junction's reads over the deepest

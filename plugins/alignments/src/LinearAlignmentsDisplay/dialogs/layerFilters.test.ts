@@ -206,7 +206,13 @@ describe('the More filters... layer sections', () => {
     ['exclude' as const, ['splice', 'gapDeletion']],
     [
       'only' as const,
-      ['splitForward', 'splitBack', 'splitInvLL', 'splitInvRR'],
+      [
+        'splitForward',
+        'splitBack',
+        'splitInvLL',
+        'splitInvRR',
+        'splitInterchrom',
+      ],
     ],
   ])(
     'the split-read junctions choice %s reads back, a gap deletion going with the splices',

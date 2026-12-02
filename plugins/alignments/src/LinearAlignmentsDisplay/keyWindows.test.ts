@@ -103,13 +103,22 @@ test('an arc keys by its span, a tick by its foot, a cross-region arc by either 
 
 test('a junction keys where its span touches a window on its reference', () => {
   expect(
-    junctionInWindows({ refName: 'chr1', start: 1900, end: 5000 }, window),
+    junctionInWindows(
+      { refName: 'chr1', start: 1900, endRefName: 'chr1', end: 5000 },
+      window,
+    ),
   ).toBe(true)
   expect(
-    junctionInWindows({ refName: 'chr2', start: 1900, end: 5000 }, window),
+    junctionInWindows(
+      { refName: 'chr2', start: 1900, endRefName: 'chr2', end: 5000 },
+      window,
+    ),
   ).toBe(false)
   expect(
-    junctionInWindows({ refName: 'chr1', start: 2000, end: 5000 }, window),
+    junctionInWindows(
+      { refName: 'chr1', start: 2000, endRefName: 'chr1', end: 5000 },
+      window,
+    ),
   ).toBe(false)
 })
 

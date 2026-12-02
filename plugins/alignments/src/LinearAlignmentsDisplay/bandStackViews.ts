@@ -1,3 +1,4 @@
+import { regionFinder } from '../features/junctions/bandFeed.ts'
 import { buildJunctionsStripKeys } from './groupedDataMaps.ts'
 import {
   boundLaneBandHeights,
@@ -10,6 +11,7 @@ import {
 } from './sectionLayout.ts'
 
 import type { GroupedAlignmentsResult } from '../RenderAlignmentDataRPC/types.ts'
+import type { CanonicalRefName, RegionInfo } from '../features/arcs/arcTypes.ts'
 import type { JunctionFilter } from '../shared/types.ts'
 import type {
   ReadConnectionsMode,
@@ -26,6 +28,8 @@ export interface JunctionsStripHost {
   effectiveJunctionsPlacement: JunctionsPlacement
   loadedRegions: ReadonlyMap<number, { refName: string }>
   hiddenGroups: ReadonlySet<string>
+  canonicalRefName: CanonicalRefName | undefined
+  displayedRegionInfos: readonly RegionInfo[]
 }
 
 /** Which junctions draw in the junctions strip, per lane. */
@@ -39,7 +43,9 @@ export function junctionsStripViews(self: JunctionsStripHost) {
      * feeds to place each arc. refNames come from `loadedRegions`, keeping this
      * a tier-1 (fetch) derivation. A region not yet loaded gets a unique
      * key, so regions not proven to share a chromosome never pool onto
-     * one bp line.
+     * one bp line. A junction with a foot on no displayed region, which
+     * the band leaves out, reserves nothing; the displayed regions change
+     * with navigation, never with pan.
      */
     get junctionsStripKeysByGroup() {
       return buildJunctionsStripKeys(self.rpcDataMap, {
@@ -47,6 +53,8 @@ export function junctionsStripViews(self: JunctionsStripHost) {
         placement: self.effectiveJunctionsPlacement,
         refNameFor: i => self.loadedRegions.get(i)?.refName ?? `#${i}`,
         hidden: self.hiddenGroups,
+        canonicalRefName: self.canonicalRefName,
+        regionHolding: regionFinder(self.displayedRegionInfos),
       })
     },
 

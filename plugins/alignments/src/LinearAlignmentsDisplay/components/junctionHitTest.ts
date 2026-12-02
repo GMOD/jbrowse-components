@@ -6,15 +6,16 @@ import {
 } from '@jbrowse/render-core/marks'
 import { canvasWideBlock } from '@jbrowse/render-core/renderBlock'
 
-import { JUNCTION_SIDES } from '../../features/junctions/bandFeed.ts'
 import {
   JUNCTION_HITS,
-  JUNCTION_MARK,
-  JUNCTION_MARKS,
-} from '../renderers/junctionMarks.ts'
+  JUNCTION_LANES,
+  JUNCTION_LANE_SIDE,
+} from '../../features/junctions/bandFeed.ts'
+import { JUNCTION_MARK, JUNCTION_MARKS } from '../renderers/junctionMarks.ts'
 import { JUNCTION_FEATURE_ID_PREFIX } from './junctionArcs.ts'
 
 import type {
+  JunctionLane,
   JunctionsBandFeed,
   JunctionSide,
 } from '../../features/junctions/bandFeed.ts'
@@ -44,10 +45,10 @@ export interface JunctionMarkHit {
 
 function oneInstance(
   feed: JunctionsBandFeed,
-  side: JunctionSide,
+  lane: JunctionLane,
   i: number,
 ): JunctionsBandFeed {
-  return { ...feed, [side]: linkInstance(feed[side], i) }
+  return { ...feed, [lane]: linkInstance(feed[lane], i) }
 }
 
 /**
@@ -56,19 +57,19 @@ function oneInstance(
  */
 export function junctionHighlight(
   feed: JunctionsBandFeed,
-  side: JunctionSide,
+  lane: JunctionLane,
   index: number,
   block: RenderBlock,
   state: JunctionsBandState,
 ): ArcHighlight | undefined {
-  const band = state.junctions[side]
+  const band = state.junctions[JUNCTION_LANE_SIDE[lane]]
   if (!band) {
     return undefined
   }
   const recorder = recordPath()
-  JUNCTION_MARK[side].paintBlock(
+  JUNCTION_MARK[lane].paintBlock(
     recorder.ctx,
-    oneInstance(feed, side, index),
+    oneInstance(feed, lane, index),
     block,
     state,
   )
@@ -90,8 +91,8 @@ export interface JunctionHover {
 }
 
 /**
- * The junction under the cursor in one section, asked of the two marks'
- * own hit tests.
+ * The junction under the cursor in one section, asked of the junctions
+ * marks' own hit tests.
  */
 export function resolveJunctionHover(
   xPx: number,
@@ -104,7 +105,7 @@ export function resolveJunctionHover(
   }
   const found = nearestMarkHit(
     JUNCTION_MARKS,
-    // both marks span the view, so they are asked over `regionKeys` alone
+    // every mark spans the view, so they are asked over `regionKeys` alone
     [],
     i => feeds.get(i),
     state,
@@ -113,20 +114,22 @@ export function resolveJunctionHover(
     {
       radiusPx: JUNCTION_HIT_SLOP_PX,
       regionKeys: feeds.keys(),
-      candidates: (feed, mark) =>
-        inBand(state, JUNCTION_SIDES[mark]!, yPx)
-          ? backToFront(0, feed[JUNCTION_HITS[JUNCTION_SIDES[mark]!]].length)
-          : [],
+      candidates: (feed, mark) => {
+        const lane = JUNCTION_LANES[mark]!
+        return inBand(state, JUNCTION_LANE_SIDE[lane], yPx)
+          ? backToFront(0, feed[JUNCTION_HITS[lane]].length)
+          : []
+      },
     },
   )
   if (!found) {
     return undefined
   }
-  const side = JUNCTION_SIDES[found.mark]!
-  const junction = found.region[JUNCTION_HITS[side]][found.index]
+  const lane = JUNCTION_LANES[found.mark]!
+  const junction = found.region[JUNCTION_HITS[lane]][found.index]
   const highlight = junctionHighlight(
     found.region,
-    side,
+    lane,
     found.index,
     found.block,
     state,
@@ -160,12 +163,12 @@ export function selectedJunctionHighlight(
   }
   const key = featureId.slice(prefix.length)
   for (const [regionIdx, feed] of feeds) {
-    for (const side of JUNCTION_SIDES) {
-      const index = feed[JUNCTION_HITS[side]].findIndex(j => j.key === key)
+    for (const lane of JUNCTION_LANES) {
+      const index = feed[JUNCTION_HITS[lane]].findIndex(j => j.key === key)
       if (index !== -1) {
         return junctionHighlight(
           feed,
-          side,
+          lane,
           index,
           canvasWideBlock(regionIdx, state.canvasWidth),
           state,

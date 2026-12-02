@@ -43,6 +43,128 @@ const CROSSING: Spec[] = [
   [300, 700, 2],
 ]
 
+// A split read leaving chrA at 20,000 over the arm to its left and entering
+// chrB at 3,000 over the arm to its right, as the region on each end ships it:
+// from its own breakend, the partner's refName as the SA tag spells it.
+function joinFrom(
+  here: 'chrA' | 'chrB',
+  count: number,
+  depth: number,
+  feet: [number, number] = [-1, 1],
+  partnerSpelling: (refName: string) => string = name => name,
+) {
+  return here === 'chrA'
+    ? region('chrA', [
+        [
+          20_000,
+          3000,
+          count,
+          {
+            kind: 'splitInterchrom',
+            endRefName: partnerSpelling('chrB'),
+            feet,
+            depth,
+          },
+        ],
+      ])
+    : region('chrB', [
+        [
+          3000,
+          20_000,
+          count,
+          {
+            kind: 'splitInterchrom',
+            endRefName: partnerSpelling('chrA'),
+            feet: [feet[1], feet[0]],
+            depth,
+          },
+        ],
+      ])
+}
+
+describe('a split read joining two chromosomes', () => {
+  test('merges the copy from each end into one junction, the lesser refName first, each foot with its end', () => {
+    const merged = [
+      ...mergeJunctions(
+        [joinFrom('chrB', 4, 12), joinFrom('chrA', 6, 30)],
+        keep(),
+      ).values(),
+    ]
+    expect(merged).toEqual([
+      expect.objectContaining({
+        refName: 'chrA',
+        start: 20_000,
+        endRefName: 'chrB',
+        end: 3000,
+        feet: [-1, 1],
+        count: 6,
+        kind: 'splitInterchrom',
+        splitFraction: 6 / 30,
+      }),
+    ])
+    expect(merged[0]!.key).toBe(junctionKey(merged[0]!))
+    expect(merged[0]!.key).toBe('chrA:20000:chrB:3000:splitInterchrom:-1:1')
+  })
+
+  test('names the partner as the assembly names it, so both copies meet', () => {
+    const merged = mergeJunctions(
+      [
+        joinFrom('chrA', 6, 30, [-1, 1], name => name.replace('chr', '')),
+        joinFrom('chrB', 6, 30, [-1, 1], name => name.replace('chr', '')),
+      ],
+      keep(),
+      name => `chr${name}`,
+    )
+    expect([...merged.keys()]).toEqual([
+      'chrA:20000:chrB:3000:splitInterchrom:-1:1',
+    ])
+  })
+
+  test('keeps the joins of two orientations at one pair of breakends apart', () => {
+    const merged = mergeJunctions(
+      [joinFrom('chrA', 6, 30, [-1, 1]), joinFrom('chrA', 3, 30, [-1, -1])],
+      keep(),
+    )
+    expect([...merged.values()].map(j => j.feet)).toEqual([
+      [-1, 1],
+      [-1, -1],
+    ])
+  })
+
+  test('takes the 1% split floor on the deepest of its feet', () => {
+    const filter = junctionFilterOf(mergeFilter([]))
+    expect(
+      mergeJunctions(
+        [joinFrom('chrA', 2, 150), joinFrom('chrB', 2, 250)],
+        filter,
+      ).size,
+    ).toBe(0)
+    expect(
+      mergeJunctions(
+        [joinFrom('chrA', 2, 150), joinFrom('chrB', 2, 190)],
+        filter,
+      ).size,
+    ).toBe(1)
+  })
+
+  test('stands up under auto, crossing nothing, and hangs under below', () => {
+    // as bare numbers 100 < 400 < 500 < 600 interleave, but 600 is on chrB
+    const regions = [
+      region('chrA', [
+        [100, 500, 20],
+        [
+          400,
+          600,
+          6,
+          { kind: 'splitInterchrom', endRefName: 'chrB', feet: [-1, 1] },
+        ],
+      ]),
+    ]
+    expect(down(regions, 'auto').size).toBe(0)
+    expect(down(regions, 'below').size).toBe(2)
+  })
+})
+
 describe('mergeJunctions', () => {
   test('collapses the copies each region re-emits of one junction', () => {
     // A read carrying a junction spans it, so a BAM overlap query returns that
@@ -62,7 +184,9 @@ describe('mergeJunctions', () => {
         key: 'chr1:100:1100',
         refName: 'chr1',
         start: 100,
+        endRefName: 'chr1',
         end: 1100,
+        feet: [0, 0],
         count: 8,
         strand: 1,
         motif: 0,
@@ -140,7 +264,9 @@ describe('mergeJunctions', () => {
           key: 'chr1:100:1100',
           refName: 'chr1',
           start: 100,
+          endRefName: 'chr1',
           end: 1100,
+          feet: [0, 0],
           count: 40,
           strand: 0,
           motif: SPLICE_MOTIF_NON_CANONICAL,
@@ -238,8 +364,18 @@ describe('split junctions', () => {
       keep(),
     )
     expect([...merged.keys()]).toEqual([
-      junctionKey('chr1', 100, 500, 'splitInvLL'),
-      junctionKey('chr1', 100, 500, 'splitInvRR'),
+      junctionKey({
+        refName: 'chr1',
+        start: 100,
+        end: 500,
+        kind: 'splitInvLL',
+      }),
+      junctionKey({
+        refName: 'chr1',
+        start: 100,
+        end: 500,
+        kind: 'splitInvRR',
+      }),
     ])
   })
 
@@ -458,7 +594,7 @@ describe('stripJunctionKeys', () => {
     // is what makes the reserved strip and the arcs drawn into it one decision.
     expect(
       down([region('chr1', CROSSING)], 'auto').has(
-        junctionKey('chr1', 300, 700),
+        junctionKey({ refName: 'chr1', start: 300, end: 700 }),
       ),
     ).toBe(true)
   })

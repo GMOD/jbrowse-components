@@ -6,7 +6,12 @@ import {
   makeTestPalette,
   makeTestRenderState,
 } from '../../LinearAlignmentsDisplay/testUtils.ts'
-import { JUNCTION_SIDES, buildJunctionsBandFeeds } from './bandFeed.ts'
+import {
+  JUNCTION_HITS,
+  JUNCTION_LANES,
+  JUNCTION_LANE_SIDE,
+  buildJunctionsBandFeeds,
+} from './bandFeed.ts'
 import { visibleRegionJunctions } from './computeOverlay.ts'
 import { mergeJunctions } from './junctions.ts'
 
@@ -62,9 +67,9 @@ function linkRegionsOf(displayed: TestDisplayedRegion[]) {
 }
 
 // The merge, the feed and the marks' label placement composed: every junction
-// the marks draw, tagged with its side, the displayed regions its feet are
-// filed under and its count label where one shows (x in canvas px, y from its
-// band's top), ascending by score.
+// the marks draw, tagged with its side and lane, the displayed regions its
+// feet are filed under and its count label where one shows (x in canvas px, y
+// from its band's top), ascending by score.
 export function computeJunctionArcs(opts: ComputeJunctionArcsOpts) {
   const displayed = opts.displayed ?? ALL_OF_CHR1
   const junctions = [
@@ -105,21 +110,25 @@ export function computeJunctionArcs(opts: ComputeJunctionArcsOpts) {
   )
   return [...feeds]
     .flatMap(([regionIndex, feed]) =>
-      JUNCTION_SIDES.flatMap(side =>
-        feed[side === 'up' ? 'upHits' : 'downHits'].map((j, i) => {
+      JUNCTION_LANES.flatMap(lane =>
+        feed[JUNCTION_HITS[lane]].map((j, i) => {
+          const side = JUNCTION_LANE_SIDE[lane]
           const label = labels.get(`0:${j.key}`)
           return {
             start: j.start,
             end: j.end,
             refName: j.refName,
+            endRefName: j.endRefName,
             score: j.count,
             strand: j.strand,
             motif: j.motif,
             side,
+            lane,
             regionIndex,
-            endRegionIndex: feed[side].x2Region[i]!,
-            y: feed[side].y![i]!,
-            size: feed[side].size![i]!,
+            endRegionIndex: feed[lane].x2Region[i]!,
+            y: feed[lane].y![i]!,
+            size: feed[lane].size![i]!,
+            feet: feed[lane].feet![i]!,
             label: label && {
               x: label.x,
               y: label.y - (bands[side]?.top ?? 0),

@@ -16,17 +16,21 @@ export const SPLIT_JUNCTION_CLASSES = [
 
 /**
  * What made a junction, in `junctionSplitClass` code order: a CIGAR `N`, a
- * split read of each class, or a CIGAR `D` of `SV_INDEL_MIN_BP` or more.
+ * split read of each class within one reference, a CIGAR `D` of
+ * `SV_INDEL_MIN_BP` or more, or a split read joining two references.
  */
 export const JUNCTION_KINDS = [
   'splice',
   ...SPLIT_JUNCTION_CLASSES,
   'gapDeletion',
+  'splitInterchrom',
 ] as const
 
 export type JunctionKind = (typeof JUNCTION_KINDS)[number]
 
 export const GAP_DELETION_CODE = JUNCTION_KINDS.indexOf('gapDeletion')
+
+export const SPLIT_INTERCHROM_CODE = JUNCTION_KINDS.indexOf('splitInterchrom')
 
 export function junctionKindOf(code: number) {
   return JUNCTION_KINDS[code] ?? 'splice'
@@ -37,12 +41,22 @@ export function splitClassCode(split: JunctionSplitClass) {
   return JUNCTION_KINDS.indexOf(split)
 }
 
+/** A split junction's class within one reference, undefined for any other. */
 export function splitClassOf(kind: JunctionKind) {
-  return kind === 'splice' || kind === 'gapDeletion' ? undefined : kind
+  return kind === 'splice' ||
+    kind === 'gapDeletion' ||
+    kind === 'splitInterchrom'
+    ? undefined
+    : kind
 }
 
+/** The read-arc category whose color a junction paints, undefined for a splice. */
 export function junctionColorClass(kind: JunctionKind) {
-  return kind === 'gapDeletion' ? 'splitForward' : splitClassOf(kind)
+  return kind === 'gapDeletion'
+    ? 'splitForward'
+    : kind === 'splitInterchrom'
+      ? 'interchrom'
+      : splitClassOf(kind)
 }
 
 const CLASS_OF_KIND: Record<JunctionKind, JunctionClass> = {
@@ -52,6 +66,7 @@ const CLASS_OF_KIND: Record<JunctionKind, JunctionClass> = {
   splitInvLL: 'inversion',
   splitInvRR: 'inversion',
   gapDeletion: 'deletion',
+  splitInterchrom: 'translocation',
 }
 
 /** A junction's `junction.class`. */
@@ -61,7 +76,33 @@ export function junctionClass(kind: JunctionKind) {
 
 /** A junction's `junction.source`: one record's gap, or a join across records. */
 export function junctionSource(kind: JunctionKind): JunctionSource {
-  return splitClassOf(kind) ? 'split' : 'gap'
+  return kind === 'splice' || kind === 'gapDeletion' ? 'gap' : 'split'
+}
+
+const FEET_OUTWARD = [-1, 1] as const
+const FEET_INWARD = [1, -1] as const
+const FEET_LEFT = [-1, -1] as const
+const FEET_RIGHT = [1, 1] as const
+const NO_FEET = [0, 0] as const
+
+/**
+ * The way each of a junction's breakend feet runs along the genome, its
+ * start's then its end's, over the arm the junction keeps, as its kind
+ * within one reference names it: outward for a deletion-type, inward for a
+ * duplication-type, both left or both right for an inversion. A splice and a
+ * gap deletion, whose orientation is never in doubt, draw none, as 0, and so
+ * does a join between references, whose feet its reads carry instead.
+ */
+export function kindFootDirections(kind: JunctionKind) {
+  return kind === 'splitForward'
+    ? FEET_OUTWARD
+    : kind === 'splitBack'
+      ? FEET_INWARD
+      : kind === 'splitInvLL'
+        ? FEET_LEFT
+        : kind === 'splitInvRR'
+          ? FEET_RIGHT
+          : NO_FEET
 }
 
 /** What the tooltip, feature widget and junction key call a split junction. */
@@ -76,8 +117,14 @@ export const GAP_DELETION_NAME = 'Deletion (gapped reads)'
 
 export const GAP_AND_SPLIT_DELETION_NAME = 'Deletion (gapped and split reads)'
 
+export const INTERCHROM_JUNCTION_NAME = 'Split junction (inter-chromosomal)'
+
 export function junctionName(kind: Exclude<JunctionKind, 'splice'>) {
-  return kind === 'gapDeletion' ? GAP_DELETION_NAME : SPLIT_JUNCTION_NAMES[kind]
+  return kind === 'gapDeletion'
+    ? GAP_DELETION_NAME
+    : kind === 'splitInterchrom'
+      ? INTERCHROM_JUNCTION_NAME
+      : SPLIT_JUNCTION_NAMES[kind]
 }
 
 export function junctionCountLabel(kind: JunctionKind) {

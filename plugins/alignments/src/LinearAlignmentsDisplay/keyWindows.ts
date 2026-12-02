@@ -379,21 +379,22 @@ export function connectorKeyInWindows(
   return { colorTypes, throughHidden }
 }
 
-/** Whether a junction's span touches a window on its reference. */
+/**
+ * Whether a junction's span touches a window on its reference, or for a join
+ * between two references, whether a window holds either foot.
+ */
 export function junctionInWindows(
-  junction: Pick<MergedJunction, 'refName' | 'start' | 'end'>,
+  junction: Pick<MergedJunction, 'refName' | 'start' | 'endRefName' | 'end'>,
   windows: readonly KeyWindow[],
 ) {
-  for (const w of windows) {
-    if (
-      w.refName === junction.refName &&
-      junction.start < w.end &&
-      junction.end > w.start
-    ) {
-      return true
-    }
-  }
-  return false
+  const { refName, start, endRefName, end } = junction
+  const holds = (w: KeyWindow, name: string, bp: number) =>
+    w.refName === name && bp >= w.start && bp <= w.end
+  return windows.some(w =>
+    endRefName === refName
+      ? w.refName === refName && start < w.end && end > w.start
+      : holds(w, refName, start) || holds(w, endRefName, end),
+  )
 }
 
 /**
@@ -403,7 +404,10 @@ export function junctionInWindows(
  */
 export function junctionKeyOf(
   junctions: Iterable<
-    Pick<MergedJunction, 'refName' | 'start' | 'end' | 'strand' | 'kind'>
+    Pick<
+      MergedJunction,
+      'refName' | 'start' | 'endRefName' | 'end' | 'strand' | 'kind'
+    >
   >,
   windows: readonly KeyWindow[],
 ) {

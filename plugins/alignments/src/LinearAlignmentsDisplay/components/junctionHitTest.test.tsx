@@ -17,10 +17,12 @@ import type { LinkRegion } from '@jbrowse/render-core/marks'
 
 function junction(start: number, end: number, count = 5): MergedJunction {
   return {
-    key: junctionKey('chr1', start, end),
+    key: junctionKey({ refName: 'chr1', start, end }),
     refName: 'chr1',
     start,
+    endRefName: 'chr1',
     end,
+    feet: [0, 0],
     count,
     strand: 1,
     motif: 0,

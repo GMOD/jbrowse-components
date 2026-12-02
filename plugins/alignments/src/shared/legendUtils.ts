@@ -36,10 +36,12 @@ import { junctionArcColor } from '../features/junctions/computeOverlay.ts'
 import {
   GAP_AND_SPLIT_DELETION_NAME,
   GAP_DELETION_NAME,
+  INTERCHROM_JUNCTION_NAME,
   JUNCTION_KINDS,
   SPLIT_JUNCTION_CLASSES,
   SPLIT_JUNCTION_NAMES,
   junctionColorClass,
+  junctionSource,
   splitClassOf,
 } from '../features/junctions/junctionClass.ts'
 import { arcCategoryColor } from '../shaders/palettes.ts'
@@ -405,6 +407,16 @@ function splitClassAmong(kinds: readonly JunctionKind[]) {
   return kinds.map(splitClassOf).find(c => c !== undefined)
 }
 
+// The read-arcs row a junctions row's split reads share a color with.
+function arcRowLabelOf(kinds: readonly JunctionKind[]) {
+  const split = splitClassAmong(kinds)
+  return split
+    ? ARC_SPLIT_LABELS[split]
+    : kinds.includes('splitInterchrom')
+      ? CONNECTION_LABELS.interchrom
+      : undefined
+}
+
 // The split reads of a junctions row whose color the read arcs key already
 // move into the arcs' rows under their wording, where `oneRowPerSplitTwin`
 // folds them with their pair twin: one color, one row. Gap deletions, and the
@@ -420,13 +432,13 @@ function keyJunctionSplitsWithArcs(
   const arcs = [...drawnArcs]
   const own: JunctionLegend['rows'] = []
   for (const row of rows) {
-    const split = splitClassAmong(row.kinds)
-    if (split && arcColors.has(row.color)) {
-      const arcRow = { color: row.color, label: ARC_SPLIT_LABELS[split] }
+    const label = arcRowLabelOf(row.kinds)
+    if (label && arcColors.has(row.color)) {
+      const arcRow = { color: row.color, label }
       if (!keyed.has(legendKey(arcRow))) {
         arcs.push(arcRow)
       }
-      const gapped = row.kinds.filter(k => !splitClassOf(k))
+      const gapped = row.kinds.filter(k => junctionSource(k) === 'gap')
       if (gapped.length > 0) {
         own.push({ ...row, kinds: gapped })
       }
@@ -457,6 +469,12 @@ export interface JunctionLegend {
   rows: { kinds: JunctionKind[]; color: string }[]
 }
 
+// The read-arc colors a junctions key rows, in its order.
+const JUNCTION_ROW_COLOR_CLASSES = [
+  ...SPLIT_JUNCTION_CLASSES,
+  'interchrom',
+] as const
+
 export function junctionLegend(
   strands: ReadonlySet<number>,
   fill: Pick<AlignmentFill, 'read'>,
@@ -473,7 +491,7 @@ export function junctionLegend(
       label,
     })),
     rows: other
-      ? SPLIT_JUNCTION_CLASSES.map(c => ({
+      ? JUNCTION_ROW_COLOR_CLASSES.map(c => ({
           kinds: JUNCTION_KINDS.filter(
             k => other.kinds.has(k) && junctionColorClass(k) === c,
           ),
@@ -485,11 +503,13 @@ export function junctionLegend(
 
 function junctionRowLabel(kinds: readonly JunctionKind[]) {
   const split = splitClassAmong(kinds)
-  return split === undefined
-    ? GAP_DELETION_NAME
-    : kinds.includes('gapDeletion')
-      ? GAP_AND_SPLIT_DELETION_NAME
-      : SPLIT_JUNCTION_NAMES[split]
+  return kinds.includes('splitInterchrom')
+    ? INTERCHROM_JUNCTION_NAME
+    : split === undefined
+      ? GAP_DELETION_NAME
+      : kinds.includes('gapDeletion')
+        ? GAP_AND_SPLIT_DELETION_NAME
+        : SPLIT_JUNCTION_NAMES[split]
 }
 
 /** The junctions key's rows on their own: the strands, then the other kinds. */

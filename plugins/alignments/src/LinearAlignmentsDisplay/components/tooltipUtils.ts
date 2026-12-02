@@ -80,6 +80,9 @@ export interface JunctionTooltipPayload {
   // a splice's alone, the one kind a transcript strand votes on
   strand?: string
   refName: string
+  // The end's chromosome, present only when a split read joins two: the
+  // location is then two positions, as an interchromosomal arc's is.
+  endRefName?: string
   // 'GT-AG (canonical)' / 'GC-AG (canonical)' / 'AT-AC (canonical)' /
   // 'non-canonical'; absent when neither end was ever read off the reference
   motif?: string
@@ -444,8 +447,17 @@ export function formatModificationTooltip(
 export function formatJunctionTooltip(
   junction: Omit<MergedJunction, 'key'>,
 ): JunctionTooltipPayload {
-  const { start, end, count, strand, refName, motif, kind, splitFraction } =
-    junction
+  const {
+    start,
+    end,
+    count,
+    strand,
+    refName,
+    endRefName,
+    motif,
+    kind,
+    splitFraction,
+  } = junction
   return {
     type: 'junctions',
     name: kind === 'splice' ? 'Intron/Skip' : junctionName(kind),
@@ -457,6 +469,7 @@ export function formatJunctionTooltip(
       ? {}
       : { depthShare: `${Number((splitFraction * 100).toPrecision(2))}%` }),
     refName,
+    ...(endRefName === refName ? {} : { endRefName }),
     ...(kind === 'splice'
       ? {
           strand: strand === 1 ? '+' : strand === -1 ? '-' : 'unknown',

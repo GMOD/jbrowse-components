@@ -285,7 +285,7 @@ describe('validateConfig', () => {
     expect(
       warningsOf(config).map(p => `${p.rule} ${p.where}: ${p.message}`),
     ).toEqual([
-      'alignments-filter tracks[0].displayDefaults.filter: junction.class takes equal or oneOf of splice, deletion, duplication, inversion, not {"field":"junction.class","equal":"splices"}',
+      'alignments-filter tracks[0].displayDefaults.filter: junction.class takes equal or oneOf of splice, deletion, duplication, inversion, translocation, not {"field":"junction.class","equal":"splices"}',
       'alignments-filter tracks[0].displays[0].filter: no field "mapQ" on an alignment',
       'alignments-filter tracks[0].displays[0].filter: junction.reads takes a floor (gte or gt), not {"field":"junction.reads","lt":3}',
     ])

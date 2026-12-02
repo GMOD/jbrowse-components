@@ -1495,6 +1495,45 @@ describe('junctionLegendItems', () => {
   })
 })
 
+describe('a split read joining two chromosomes', () => {
+  const palette = makeTestPalette({
+    readCategoryColors: { interchrom: [0.55, 0.27, 0.07] },
+  })
+  const junctions = junctionLegend(
+    new Set(),
+    { read: '#d3d3d3' },
+    { kinds: new Set(['splitInterchrom', 'splitForward']), palette },
+  )
+  const interchrom = rgb255(arcCategoryColor(palette, 'interchrom'))
+  const keyed = (arcs: LegendItem[]) =>
+    getAlignmentsColorScales({
+      legendItems: () => [],
+      arcLegendTitle: 'Arc colors',
+      arcLegendItems: () => arcs,
+      junctionLegend: junctions,
+    }).flatMap(s =>
+      s.kind === 'categorical'
+        ? s.entries.map(e => [s.id, e.label, e.color])
+        : [],
+    )
+
+  test('keys its row in the inter-chromosomal color, after the classes within one', () => {
+    expect(junctionLegendItems(junctions)).toEqual([
+      {
+        color: rgb255(arcCategoryColor(palette, 'splitForward')),
+        label: 'Split junction (deletion-type)',
+      },
+      { color: interchrom, label: 'Split junction (inter-chromosomal)' },
+    ])
+  })
+
+  test('folds into the read arcs’ inter-chromosomal row where they key one', () => {
+    const arcs = getArcLegendItems(new Set(['interchrom']), palette)
+    const rows = keyed(arcs).filter(([, , color]) => color === interchrom)
+    expect(rows).toEqual([['arcs', arcs[0]!.label, interchrom]])
+  })
+})
+
 describe('the junctions section', () => {
   const palette = makeTestPalette({
     readCategoryColors: {
