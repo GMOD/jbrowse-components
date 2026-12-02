@@ -24,14 +24,24 @@ export interface ArcHit {
   shapeType: number
   /** |TLEN|, the breakpoint gap or the genomic radius: never the jittered y. */
   spanBp: number
-  /** The far foot's chromosome, where it differs from the region's. */
-  endRefName?: string
+  /** A connection between two chromosomes, absent for one within one. */
+  join?: ArcJoin
+}
+
+/** The far foot's chromosome, and each end's foot and family (`ComputedArc`). */
+export interface ArcJoin {
+  endRefName: string
+  feet: readonly [number, number]
+  split: boolean
 }
 
 /** An interchromosomal breakpoint whose partner the view does not show. */
 export interface TickHit {
   kind: 'tick'
   bp: number
+  /** The tick's own foot and family, as `ArcJoin`'s. */
+  foot: number
+  split: boolean
   support: number
   partnerRefNames: string[]
   partnerLoci: PartnerLocus[]
@@ -247,7 +257,7 @@ export function buildArcBandFeeds({
     const color = colorOf(colorType, shapeType)
     const target = clipped
       ? l.clippedLinks
-      : hit.endRefName === undefined
+      : hit.join === undefined
         ? l.links
         : l.crossLinks
     target.push(x, x2, x2Region, yBp, support, color, hit)
@@ -270,6 +280,8 @@ export function buildArcBandFeeds({
       l.ticks.pushTick(bp, support, tickColor, data.arcLineDirs[i]!, {
         kind: 'tick',
         bp,
+        foot: data.arcLineDirs[i]!,
+        split: data.arcLineSplit[i] === 1,
         support,
         partnerRefNames: data.arcLinePartnerRefNames[i]!,
         partnerLoci: data.arcLinePartnerLoci[i]!,
@@ -329,7 +341,15 @@ export function buildArcBandFeeds({
         colorType: arc.colorType,
         shapeType: arc.shapeType,
         spanBp: arc.spanBp,
-        ...(crossesChromosomes ? { endRefName: arc.p2.refName } : {}),
+        ...(crossesChromosomes
+          ? {
+              join: {
+                endRefName: arc.p2.refName,
+                feet: arc.feet,
+                split: arc.split,
+              },
+            }
+          : {}),
       },
     )
   }

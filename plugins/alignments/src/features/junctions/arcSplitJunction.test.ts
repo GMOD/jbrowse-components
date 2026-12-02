@@ -238,7 +238,10 @@ describe('arcSplitJunction', () => {
 
   test('an arc to another chromosome names nothing', () => {
     expect(
-      arcSplitJunction({ ...arc, endRefName: 'chr2' }, 'chr1'),
+      arcSplitJunction(
+        { ...arc, join: { endRefName: 'chr2', feet: [-1, 1], split: true } },
+        'chr1',
+      ),
     ).toBeUndefined()
   })
 })

@@ -54,11 +54,7 @@ export interface HoveredJunction extends Omit<
  */
 export function arcSplitJunction(hit: ArcBandHit, refName: string | undefined) {
   let junction: HoveredJunction | undefined
-  if (
-    hit.kind === 'arc' &&
-    hit.endRefName === undefined &&
-    refName !== undefined
-  ) {
+  if (hit.kind === 'arc' && hit.join === undefined && refName !== undefined) {
     const split = arcSlotCategory(hit.colorType)
     if (isArcSplitCategory(split)) {
       junction = {

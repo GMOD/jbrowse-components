@@ -194,14 +194,12 @@ function resolveArcs(
     fragmentsAt.set(key, fragments)
     return added
   }
-  // Each tick with the coalescing's bookkeeping: the clusters already counted
-  // into it and whether any is exempt from the floor (`pushLine`).
+  // Each tick with the clusters already counted into it (`pushLine`).
   const byLineKey = new Map<
     string,
     {
       line: ComputedLine
       clusters: Set<number>
-      exempt: boolean
     }
   >()
 
@@ -225,11 +223,12 @@ function resolveArcs(
     dir: number,
     partnerRef: string,
     partnerBp: number,
+    partnerDir: number,
     cluster: number,
     clusterSupport: number,
-    // Exempt from the floor (`clearsInterchromFloor`); one exempt cluster
-    // keeps the tick whatever the sum.
-    exempt: boolean,
+    // Exempt from the floor (`clearsInterchromFloor`); one split cluster keeps
+    // the tick whatever the sum.
+    split: boolean,
   ) {
     const key = `${refName}\0${bp}\0${dir}`
     const seen = byLineKey.get(key)
@@ -237,13 +236,15 @@ function resolveArcs(
       refName: partnerRef,
       bp: partnerBp,
       support: clusterSupport,
+      foot: partnerDir,
+      split,
     }
     if (seen) {
       if (!seen.clusters.has(cluster)) {
         seen.clusters.add(cluster)
         seen.line.support += clusterSupport
         seen.line.partnerLoci.push(locus)
-        seen.exempt ||= exempt
+        seen.line.split ||= split
       }
       if (!seen.line.partnerRefNames.includes(partnerRef)) {
         seen.line.partnerRefNames.push(partnerRef)
@@ -257,9 +258,9 @@ function resolveArcs(
         support: clusterSupport,
         partnerRefNames: [partnerRef],
         partnerLoci: [locus],
+        split,
       },
       clusters: new Set([cluster]),
-      exempt,
     })
   }
 
@@ -354,7 +355,7 @@ function resolveArcs(
       // mark is moved to a merged position: each draws at its own read's.
       const cluster = clusterOf[i]!
       const support = sizeOf[cluster]!
-      const exempt = arc.isSplit
+      const split = arc.isSplit
       // An arc when both feet are in displayed regions, ticks otherwise, per
       // connection; a tick claims a connection to somewhere unseen. Not in the
       // read cloud: TLEN is 0 across refs, so `computeArcShape` would fall back
@@ -366,7 +367,7 @@ function resolveArcs(
       ) {
         // Gated on the same number it draws with; the ticks' gate waits for
         // their sum.
-        if (clearsInterchromFloor(exempt, support, minInterchromReads)) {
+        if (clearsInterchromFloor(split, support, minInterchromReads)) {
           pushArc(
             {
               p1: { refName: p1Ref, bp: p1Bp },
@@ -376,6 +377,8 @@ function resolveArcs(
               yBp: 0,
               // No span across chromosomes; the hover prints two positions.
               spanBp: 0,
+              feet: [arc.p1Dir, arc.p2Dir],
+              split,
             },
             p1RegionIndex,
             p2RegionIndex,
@@ -387,8 +390,28 @@ function resolveArcs(
         // Each endpoint's tick names the other's chromosome; one off every
         // displayed region is dropped by `lineTouchesRegion`. Pushed unfiltered:
         // the floor is taken against the coalesced total (`pushLine`).
-        pushLine(p1Ref, p1Bp, arc.p1Dir, p2Ref, p2Bp, cluster, support, exempt)
-        pushLine(p2Ref, p2Bp, arc.p2Dir, p1Ref, p1Bp, cluster, support, exempt)
+        pushLine(
+          p1Ref,
+          p1Bp,
+          arc.p1Dir,
+          p2Ref,
+          p2Bp,
+          arc.p2Dir,
+          cluster,
+          support,
+          split,
+        )
+        pushLine(
+          p2Ref,
+          p2Bp,
+          arc.p2Dir,
+          p1Ref,
+          p1Bp,
+          arc.p1Dir,
+          cluster,
+          support,
+          split,
+        )
       }
       continue
     }
@@ -458,6 +481,8 @@ function resolveArcs(
         p2,
         colorType,
         ...shape,
+        feet: [arc.p1Dir, arc.p2Dir],
+        split: arc.isSplit,
       },
       unplaced ? footRegionIndex : p1RegionIndex,
       unplaced ? footRegionIndex : p2RegionIndex,
@@ -473,7 +498,7 @@ function resolveArcs(
 
   // The ticks' floor, applied to the summed support (`pushLine`).
   const kept = [...byLineKey.values()].filter(e =>
-    clearsInterchromFloor(e.exempt, e.line.support, minInterchromReads),
+    clearsInterchromFloor(e.line.split, e.line.support, minInterchromReads),
   )
   const lines = kept.map(e => e.line)
 

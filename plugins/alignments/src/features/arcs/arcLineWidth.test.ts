@@ -35,6 +35,7 @@ function strokeFor(support: number, base: number) {
               support,
               partnerRefNames: ['chr2'],
               partnerLoci: [],
+              split: false,
             },
           ],
         ),

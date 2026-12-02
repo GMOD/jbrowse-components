@@ -51,6 +51,8 @@ function arc(
     spanBp: 310,
     support: 4,
     key: `${p1}-${p2}-${shapeType}`,
+    feet: [0, 0],
+    split: false,
     ...over,
   }
 }
@@ -150,7 +152,10 @@ test('ticks are stems in the interchromosomal color, a mark of their own, with t
         dir: 1,
         support: 3,
         partnerRefNames: ['chr9'],
-        partnerLoci: [{ refName: 'chr9', bp: 5, support: 3 }],
+        partnerLoci: [
+          { refName: 'chr9', bp: 5, support: 3, foot: 1, split: true },
+        ],
+        split: true,
       },
     ],
   )
@@ -160,7 +165,13 @@ test('ticks are stems in the interchromosomal color, a mark of their own, with t
   expect(ticks.x2Region[0]).toBe(LINK_NO_REGION)
   expect([...ticks.feet!]).toEqual([linkFeet(1, 0)])
   expect((ticks.color as Uint32Array)[0]).toBe(slotColor(ARC_COLOR_INTERCHROM))
-  expect(tickHits[0]).toMatchObject({ kind: 'tick', bp: 700, support: 3 })
+  expect(tickHits[0]).toMatchObject({
+    kind: 'tick',
+    bp: 700,
+    foot: 1,
+    split: true,
+    support: 3,
+  })
 })
 
 test('an interchromosomal cross-region arc draws from its first foot in its own unvalued lane, placing the second through its own region', () => {
@@ -168,6 +179,8 @@ test('an interchromosomal cross-region arc draws from its first foot in its own 
     ...arc(900, 10, ARC_SHAPE_ARC, {
       p2: { refName: 'chr2', bp: 10 },
       colorType: ARC_COLOR_INTERCHROM,
+      feet: [-1, 1],
+      split: true,
     }),
     p1RegionIndex: 0,
     p2RegionIndex: 2,
@@ -179,7 +192,7 @@ test('an interchromosomal cross-region arc draws from its first foot in its own 
     900, 10, 2,
   ])
   expect(crossLinkHits[0]).toMatchObject({
-    endRefName: 'chr2',
+    join: { endRefName: 'chr2', feet: [-1, 1], split: true },
     x1: 900,
     x2: 10,
   })

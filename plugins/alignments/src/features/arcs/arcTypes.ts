@@ -93,6 +93,11 @@ export interface ComputedArc {
   // The `arcKey` this arc was deduped under, unique across the array; the paint
   // sort's tie-break, independent of read arrival order.
   key: string
+  // The way each end's kept arm runs (`PendingArcEndpoints.p1Dir`), and whether
+  // a split read made the connection rather than a pair, which with `feet`
+  // places the read's own base at each end (`connectionEndBase`).
+  feet: readonly [number, number]
+  split: boolean
 }
 
 /**
@@ -120,6 +125,9 @@ export interface PartnerLocus {
   refName: string
   bp: number
   support: number
+  // The far end's foot and family, as `ComputedArc.feet` and `split`.
+  foot: number
+  split: boolean
 }
 
 // A connector tick, one per breakend: a position and the side of it the
@@ -142,6 +150,9 @@ export interface ComputedLine {
   // Where those reads land, one entry per cluster summed into `support`, most
   // reads first.
   partnerLoci: PartnerLocus[]
+  // Whether a split read reaches this breakend, which also exempts the tick
+  // from the floor (`clearsInterchromFloor`).
+  split: boolean
 }
 
 export interface PendingArcEndpoints {

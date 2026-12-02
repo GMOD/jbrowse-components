@@ -1,3 +1,6 @@
+import { formatBandLocation } from '@jbrowse/alignments-core'
+import { connectionEndpointBps } from '@jbrowse/cigar-utils'
+
 import {
   ARC_COLOR_SPLIT_INSERTION,
   ARC_COLOR_SPLIT_INV_LL,
@@ -7,9 +10,11 @@ import {
   ARC_SHAPE_FLAT,
   ARC_SHAPE_FLAT_SPLIT,
 } from '../../features/arcs/shapes.ts'
+import { crossJoin } from '../../features/junctions/splitJunctions.ts'
 import {
   formatArcLineTooltip,
   formatArcTooltip,
+  formatJunctionTooltip,
   supportLabel,
 } from './tooltipUtils.ts'
 
@@ -127,7 +132,7 @@ describe('formatArcTooltip', () => {
       hit(26, { x1: 23290313, x2: 130853964 }),
       'chr22',
       'Interchromosomal',
-      'chr9',
+      { endRefName: 'chr9', feet: [1, 1], split: true },
     )
     expect(payload.endRefName).toBe('chr9')
     // NOT swapped to ascending: `start` belongs to chr22 and `end` to chr9, so
@@ -146,7 +151,7 @@ describe('formatArcTooltip', () => {
       hit(3, { x1: 2000, x2: 1000 }),
       'chr1',
       undefined,
-      'chr1',
+      { endRefName: 'chr1', feet: [-1, 1], split: true },
     )
     expect(payload.endRefName).toBeUndefined()
     expect([payload.start, payload.end]).toEqual([1000, 2000])
@@ -164,9 +169,19 @@ describe('formatArcLineTooltip', () => {
     kind: 'tick' as const,
     index: 0,
     bp: 23290412,
+    foot: 1,
+    split: true,
     support: 37,
     partnerRefNames: ['chr9'],
-    partnerLoci: [{ refName: 'chr9', bp: 130_780_368, support: 37 }],
+    partnerLoci: [
+      {
+        refName: 'chr9',
+        bp: 130_780_368,
+        support: 37,
+        foot: 1,
+        split: true,
+      },
+    ],
   }
 
   test('says the partner is off view in arc mode', () => {
@@ -183,6 +198,108 @@ describe('formatArcLineTooltip', () => {
   // reads the same setting `resolveArcs` branches on rather than assuming.
   test('makes no such claim in read-cloud mode', () => {
     expect(formatArcLineTooltip(hit, 'chr22', false).partnerOffView).toBe(false)
+  })
+})
+
+// One split read leaving chr3 and entering chr10, as each family's producer
+// places its ends: the junctions band through `crossJoin`, the per-read arc
+// through `connectionEndpointBps`.
+describe('a join between two chromosomes', () => {
+  const pieces = (s1: number, s2: number) =>
+    [
+      { start: 25_358_800, end: 25_359_000, strand: s1, clip: 0 },
+      { start: 58_717_500, end: 58_717_700, strand: s2, clip: 200 },
+    ].map(p => ({ ...p, alignedBases: 200 }))
+
+  function printed(s1: number, s2: number) {
+    const [a, b] = pieces(s1, s2)
+    const { bp1, foot1, bp2, foot2 } = crossJoin(a!, b!)!
+    const aggregate = formatJunctionTooltip({
+      refName: 'chr3',
+      start: bp1,
+      endRefName: 'chr10',
+      end: bp2,
+      feet: [foot1, foot2],
+      count: 1,
+      fwd: 0,
+      rev: 0,
+      strand: 0,
+      motif: 0,
+      kind: 'splitInterchrom',
+      split: undefined,
+      splitFraction: undefined,
+    })
+    const ends = connectionEndpointBps({
+      s1,
+      start1: a!.start,
+      end1: a!.end,
+      s2,
+      start2: b!.start,
+      end2: b!.end,
+      isSplit: true,
+    })
+    const arc = formatArcTooltip(
+      { ...hit(1), x1: ends.bp1, x2: ends.bp2 },
+      'chr3',
+      'Interchromosomal',
+      { endRefName: 'chr10', feet: [ends.dir1, ends.dir2], split: true },
+    )
+    const tick = formatArcLineTooltip(
+      {
+        kind: 'tick',
+        bp: ends.bp1,
+        foot: ends.dir1,
+        split: true,
+        support: 1,
+        partnerRefNames: ['chr10'],
+        partnerLoci: [
+          {
+            refName: 'chr10',
+            bp: ends.bp2,
+            foot: ends.dir2,
+            split: true,
+            support: 1,
+          },
+        ],
+      },
+      'chr3',
+      true,
+    )
+    return [
+      [aggregate.start, aggregate.end],
+      [arc.start, arc.end],
+      [tick.position, tick.partnerLoci[0]!.bp],
+    ].map(
+      ([start, end]) =>
+        `${formatBandLocation('chr3', start!)} ↔ ${formatBandLocation('chr10', end!)}`,
+    )
+  }
+
+  test.each([
+    [1, 1, 'chr3:25,359,000 ↔ chr10:58,717,501'],
+    [1, -1, 'chr3:25,359,000 ↔ chr10:58,717,700'],
+    [-1, 1, 'chr3:25,358,801 ↔ chr10:58,717,501'],
+    [-1, -1, 'chr3:25,358,801 ↔ chr10:58,717,700'],
+  ])(
+    'the aggregate arc, the per-read arc and its tick print one base at each end, strands %i %i',
+    (s1, s2, location) => {
+      expect(printed(s1, s2)).toEqual([location, location, location])
+    },
+  )
+
+  // A pair's end is its read's outer edge, its foot pointing away from the
+  // read (`pairOuterDir`): a forward read at [1000, 1150) and a reverse mate
+  // at [5000, 5150) print their own outermost bases.
+  test('a mate link prints the outermost base of each read', () => {
+    const arc = formatArcTooltip(
+      { ...hit(1), x1: 1000, x2: 5150 },
+      'chr3',
+      'Interchromosomal',
+      { endRefName: 'chr10', feet: [-1, 1], split: false },
+    )
+    expect(
+      `${formatBandLocation('chr3', arc.start)} ↔ ${formatBandLocation('chr10', arc.end)}`,
+    ).toBe('chr3:1,001 ↔ chr10:5,150')
   })
 })
 

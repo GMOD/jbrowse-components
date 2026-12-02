@@ -76,6 +76,7 @@ function tick(
     support,
     partnerRefNames: [partner],
     partnerLoci: [],
+    split: false,
   }
 }
 
@@ -206,14 +207,20 @@ describe('computeArcsFromPileupData', () => {
         dir: -1,
         support: 3,
         partnerRefNames: ['chr2'],
-        partnerLoci: [{ refName: 'chr2', bp: 5000, support: 3 }],
+        partnerLoci: [
+          { refName: 'chr2', bp: 5000, support: 3, foot: -1, split: false },
+        ],
+        split: false,
       },
       {
         x: { refName: 'chr2', bp: 5000 },
         dir: -1,
         support: 3,
         partnerRefNames: ['chr1'],
-        partnerLoci: [{ refName: 'chr1', bp: 1000, support: 3 }],
+        partnerLoci: [
+          { refName: 'chr1', bp: 1000, support: 3, foot: -1, split: false },
+        ],
+        split: false,
       },
     ])
   })
@@ -244,8 +251,8 @@ describe('computeArcsFromPileupData', () => {
     const donor = result.lines.find(l => l.x.refName === 'chr1')!
     expect(donor.support).toBe(3)
     expect(donor.partnerLoci).toEqual([
-      { refName: 'chr2', bp: 900_000, support: 2 },
-      { refName: 'chr2', bp: 5000, support: 1 },
+      { refName: 'chr2', bp: 900_000, support: 2, foot: -1, split: false },
+      { refName: 'chr2', bp: 5000, support: 1, foot: -1, split: false },
     ])
   })
 

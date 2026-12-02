@@ -42,6 +42,8 @@ export interface ArcsUploadData {
   // The side of its position each tick's junction keeps (`ComputedLine.dir`),
   // the stem's breakend foot.
   arcLineDirs: Int8Array
+  // 1 where a split read reaches the tick (`ComputedLine.split`), else 0.
+  arcLineSplit: Uint8Array
   // Reads behind each tick, the same channel `arcSupport` is for arcs: stroke
   // width through `arcStrokeScale`, and the number the hover reports.
   arcLineSupport: Uint32Array
@@ -84,6 +86,7 @@ export function emptyArcsUploadData(): ArcsUploadData {
     maxFlatArcSpanBp: 0,
     arcLinePositions: new Uint32Array(0),
     arcLineDirs: new Int8Array(0),
+    arcLineSplit: new Uint8Array(0),
     arcLineSupport: new Uint32Array(0),
     arcLinePartnerRefNames: [],
     arcLinePartnerLoci: [],
