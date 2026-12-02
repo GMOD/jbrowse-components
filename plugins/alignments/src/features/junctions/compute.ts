@@ -76,16 +76,11 @@ export function gapDeletionJunctions(
 // typically small, so the string-key cost is negligible vs needing two parallel
 // maps.
 //
-// One arc per *junction*, not per (junction, strand): the arc's geometry in
-// `computeOverlay.ts` derives purely from start/end, so a per-strand split drew
-// two or three arcs with a byte-identical path `d`. The extra copies were dead —
-// stacked on the same pixels, only the last-painted one visible or hoverable —
-// while their count labels piled up on one point and the visible arc advertised
-// only its own strand's share (a 20-fwd/3-rev/2-untagged junction read as "20"
-// on 25 reads). Mixed strands at one junction are ordinary: `getEffectiveStrand`
-// returns 0 for any read without an XS/TS/ts tag, so a merged BAM, or minimap2
-// emitting `ts` only for recognized motifs, routinely yields tagged and untagged
-// reads on the same junction.
+// One arc per *junction*, not per (junction, strand): the arc's geometry
+// derives purely from start/end. Mixed strands at one junction are ordinary:
+// `getEffectiveStrand` returns 0 for any read without an XS/TS/ts tag, so a
+// merged BAM, or minimap2 emitting `ts` only for recognized motifs, routinely
+// yields tagged and untagged reads on the same junction.
 //
 // The per-strand read tallies and the two motif halves ship RAW: the strand a
 // junction is tinted by depends on its motif, and the motif on both ends being
@@ -99,9 +94,6 @@ export function gapDeletionJunctions(
 // the main thread can name canonically, and its feet; its depth is the one at
 // the foot this region holds. Joins are rare, so a spliced region ships three
 // empty lanes.
-//
-// Worker-side compute. SVG-overlay geometry (`projectJunctionArcs`) lives in
-// `./computeOverlay.ts`.
 export function computeJunctions(
   gaps: CoverageGap[],
   reference?: JunctionReference,
@@ -176,9 +168,10 @@ export function computeJunctions(
     junctionDonors[i] = DINUCLEOTIDE_UNKNOWN
     junctionAcceptors[i] = DINUCLEOTIDE_UNKNOWN
     junctionSplitClass[i] = j.splitClass
-    junctionDepths[i] = depths
-      ? footDepth(depths, j.partnerRefName ? [j.start] : [j.start, j.end])
-      : 0
+    junctionDepths[i] =
+      depths && j.splitClass !== GAP_DELETION_CODE
+        ? footDepth(depths, j.partnerRefName ? [j.start] : [j.start, j.end])
+        : 0
     if (j.partnerRefName) {
       junctionPartnerIndices[p] = i
       junctionPartnerFeet[2 * p] = j.startFoot
