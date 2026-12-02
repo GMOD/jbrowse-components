@@ -113,6 +113,7 @@ export interface GroupLayoutHost {
   loadedRegions: ReadonlyMap<number, RegionBounds>
   collapseSections: boolean
   canonicalRefName: CanonicalRefName | undefined
+  canonicalViewRefName: (refName: string) => string
 }
 
 /**
@@ -173,6 +174,21 @@ export function groupLayoutViews(self: GroupLayoutHost) {
 
     /**
      * #getter
+     * `loadedRegions` named as the assembly names them
+     * (`canonicalViewRefName`), as the reads' SA tags and mates are and the
+     * sort's column is: a view can spell a region by an alias.
+     */
+    get canonicalLoadedRegions(): ReadonlyMap<number, RegionBounds> {
+      return new Map(
+        [...self.loadedRegions].map(([idx, region]) => [
+          idx,
+          { ...region, refName: self.canonicalViewRefName(region.refName) },
+        ]),
+      )
+    },
+
+    /**
+     * #getter
      * `rawDataByGroup` with chain identity joined across every region and
      * lane (`attachChainFields`), in chain mode only. The worker has no
      * chain information, so toggling the mode is this getter changing, not a fetch.
@@ -180,7 +196,7 @@ export function groupLayoutViews(self: GroupLayoutHost) {
     get chainAttachment() {
       return self.unit === 'chain'
         ? attachChainFields(this.rawDataByGroup, idx => {
-            const refName = self.loadedRegions.get(idx)?.refName
+            const refName = this.canonicalLoadedRegions.get(idx)?.refName
             const canonical = self.canonicalRefName ?? adapterRefNameText
             return name => canonical(name) === refName
           })
@@ -219,7 +235,7 @@ export function groupLayoutViews(self: GroupLayoutHost) {
         sortColumn: self.sortColumn,
         showSoftClips: self.showSoftClips,
         layoutOrder: self.layoutOrder,
-        regions: self.loadedRegions,
+        regions: this.canonicalLoadedRegions,
         collapseSections: self.collapseSections,
       }
     },
@@ -294,8 +310,8 @@ export interface ArcHost {
   drawnReadConnections: ReadConnectionsMode
   rpcDataMap: ReadonlyMap<number, GroupedAlignmentsResult>
   rawDataByGroup: ReadonlyMap<string, Map<number, WorkerPileupData>>
-  loadedRegionInfos: RegionInfo[]
-  displayedRegionInfos: RegionInfo[]
+  canonicalLoadedRegionInfos: RegionInfo[]
+  canonicalDisplayedRegionInfos: RegionInfo[]
   connectionFilter: ConnectionFilter
   showOrdinaryPairs: boolean
   canonicalRefName: CanonicalRefName | undefined
@@ -325,8 +341,8 @@ export function arcViews(self: ArcHost) {
         : resolveArcsByGroup(
             this.arcCollection,
             {
-              loaded: self.loadedRegionInfos,
-              displayed: self.displayedRegionInfos,
+              loaded: self.canonicalLoadedRegionInfos,
+              displayed: self.canonicalDisplayedRegionInfos,
             },
             {
               cloud: self.drawnReadConnections === 'rule',
@@ -344,7 +360,7 @@ export function arcViews(self: ArcHost) {
      * off, so both marks drop the same connections.
      */
     get arcCollection() {
-      return collectArcs(self.rawDataByGroup, self.loadedRegionInfos, {
+      return collectArcs(self.rawDataByGroup, self.canonicalLoadedRegionInfos, {
         filter: self.connectionFilter,
         canonicalRefName: self.canonicalRefName,
       })
@@ -360,7 +376,7 @@ export interface ConnectorHost {
   collapsedGroups: ReadonlySet<string>
   drawsConnectors: boolean
   canonicalRefName: CanonicalRefName | undefined
-  loadedRegions: ReadonlyMap<number, RegionBounds>
+  canonicalLoadedRegions: ReadonlyMap<number, RegionBounds>
   connectionFilter: ConnectionFilter
   arcCollection: { belowFloor: ReadonlySet<string> }
 }
@@ -377,7 +393,7 @@ export function connectorViews(self: ConnectorHost) {
     get connectorFilter() {
       return connectorFilterOf(
         self.connectionFilter,
-        i => self.loadedRegions.get(i)?.refName,
+        i => self.canonicalLoadedRegions.get(i)?.refName,
         () => self.arcCollection.belowFloor,
       )
     },
@@ -395,7 +411,7 @@ export function connectorViews(self: ConnectorHost) {
         {
           draws: self.drawsConnectors,
           canonicalRefName: self.canonicalRefName,
-          refNameAt: i => self.loadedRegions.get(i)?.refName,
+          refNameAt: i => self.canonicalLoadedRegions.get(i)?.refName,
           admits: this.connectorFilter,
         },
         key =>

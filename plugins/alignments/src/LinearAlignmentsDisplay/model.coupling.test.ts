@@ -6,6 +6,7 @@ import {
 import {
   SAM_FLAG_FIRST_IN_PAIR,
   SAM_FLAG_PAIRED,
+  SAM_FLAG_REVERSE,
   SAM_FLAG_SECOND_IN_PAIR,
   SAM_FLAG_SUPPLEMENTARY,
 } from '@jbrowse/cigar-utils'
@@ -31,8 +32,9 @@ import {
   DEFAULT_MIN_JUNCTION_READS,
   mergeFilter,
 } from '../shared/alignmentsFilter.ts'
+import { nextRefsToTable } from '../shared/readNextRefs.ts'
 import { layerForTest } from '../shared/splitField.fixture.ts'
-import { CHAIN_SUPP_PRESENT } from '../shared/types.ts'
+import { CHAIN_SPLIT_INV_LL, CHAIN_SUPP_PRESENT } from '../shared/types.ts'
 import { READ_COLOR_CATEGORY_BY_INDEX } from './colorUtils.ts'
 import { declaredLayerFilterState } from './dialogs/layerFilters.ts'
 import { applyReadColorsByGroup } from './groupLayout.ts'
@@ -2098,6 +2100,151 @@ describe('a displayed region spelled by an alias', () => {
       })),
     ).toEqual([{ refName: 'ctgA', lit: [0, 1] }])
     expect([...display.junctionLegendKeys.kinds]).toEqual(['splitForward'])
+  })
+
+  const wide = { ...chrA, start: 0, end: 10_000 }
+  const readOne = SAM_FLAG_PAIRED | SAM_FLAG_FIRST_IN_PAIR
+  const readTwo = SAM_FLAG_PAIRED | SAM_FLAG_SECOND_IN_PAIR
+
+  test('chain layout names the inversion class of a split mate within it', () => {
+    const display = createDisplay({ regions: [wide] })
+    display.setUnit('chain')
+    display.setRpcData(
+      0,
+      one({
+        ...baseWorkerPileupData(2),
+        ...namesToBlock(['inv', 'inv']),
+        readPositions: new Uint32Array([1000, 1060, 300, 400]),
+        readFlags: new Uint16Array([readOne, readTwo | SAM_FLAG_REVERSE]),
+        readStrands: new Int8Array([1, -1]),
+        readClipAtStart: new Uint32Array([0, 0]),
+        readAlignedBases: new Uint32Array([60, 100]),
+        readSuppAlignments: ['ctgA,5001,-,40M60S,60,0;', ''],
+      }),
+      wide,
+    )
+    const fill = display.chainedByGroup.get('')!.get(0)!.readChainHasSupp?.[0]
+    expect(fill! & CHAIN_SPLIT_INV_LL).toBe(CHAIN_SPLIT_INV_LL)
+  })
+
+  test('a column sort on it orders the reads', () => {
+    const display = createDisplay({ regions: [wide] })
+    display.setRpcData(
+      0,
+      one({
+        ...baseWorkerPileupData(2),
+        readPositions: new Uint32Array([100, 200, 110, 210]),
+        readStrands: new Int8Array([-1, 1]),
+      }),
+      wide,
+    )
+    display.setSort({ field: 'strand', pos: 150, refName: 'chrA' })
+    const ys = display.laidOutByGroupUncolored.get('')!.get(0)!.readYs
+    expect(ys[1]).toBeLessThan(ys[0]!)
+  })
+
+  test('per-read arcs join a split read once, within one reference', () => {
+    const display = createDisplay({ regions: [wide] })
+    display.setRpcData(
+      0,
+      one({
+        ...baseWorkerPileupData(2),
+        ...namesToBlock(['split', 'split']),
+        readPositions: new Uint32Array([1000, 1100, 5000, 5100]),
+        readStrands: new Int8Array([1, 1]),
+        readFlags: new Uint16Array([0, SAM_FLAG_SUPPLEMENTARY]),
+        readClipAtStart: new Uint32Array([0, 100]),
+        readAlignedBases: new Uint32Array([100, 100]),
+        readSuppAlignments: [
+          'ctgA,5001,+,100S100M,60,0;',
+          'ctgA,1001,+,100M100S,60,0;',
+        ],
+      }),
+      wide,
+    )
+    expect(
+      display.arcCollection.lanes.flatMap(l =>
+        l.pending.map(a => [a.p1Ref, a.p2Ref, a.isSplit]),
+      ),
+    ).toEqual([['ctgA', 'ctgA', true]])
+  })
+
+  test('per-read arcs draw the link to a mate on it', () => {
+    const display = createDisplay({ regions: [wide] })
+    display.setDrawnReadConnections('link')
+    display.setRpcData(
+      0,
+      one({
+        ...baseWorkerPileupData(1),
+        ...namesToBlock(['far']),
+        readPositions: new Uint32Array([1000, 1150]),
+        readFlags: new Uint16Array([readOne]),
+        readStrands: new Int8Array([1]),
+        readInsertSizes: new Float32Array([4150]),
+        readPairOrientations: new Uint8Array([PAIR_DIRECTION_NUM.RL]),
+        ...nextRefsToTable(['ctgA']),
+        readNextPositions: new Uint32Array([5000]),
+      }),
+      wide,
+    )
+    const arcs = display.arcsByGroup.get('')!.get(0)!
+    expect([arcs.numArcs, arcs.numArcLines]).toEqual([1, 0])
+  })
+
+  // Two regions of one chromosome, one spelled by the alias
+  test('connectors and arcs between it and its canonical spelling stay on one chromosome', () => {
+    const display = createDisplay()
+    const spans = [
+      { ...chrA, start: 0, end: 1000 },
+      { ...chrA, refName: 'ctgA', start: 2000, end: 3000 },
+    ]
+    display.view.setDisplayedRegions(spans)
+    for (const [i, span] of spans.entries()) {
+      display.setRpcData(
+        i,
+        one({
+          ...baseWorkerPileupData(2),
+          ...namesToBlock(['del', 'pair']),
+          readKeys: [`del-${i}`, `pair-${i}`],
+          readPositions: new Uint32Array([
+            span.start + 100,
+            span.start + 200,
+            span.start + 300,
+            span.start + 400,
+          ]),
+          readFlags: new Uint16Array([
+            i === 0 ? 0 : SAM_FLAG_SUPPLEMENTARY,
+            i === 0 ? readOne : readTwo | SAM_FLAG_REVERSE,
+          ]),
+          readStrands: new Int8Array([1, i === 0 ? 1 : -1]),
+          readPairOrientations: new Uint8Array([0, PAIR_DIRECTION_NUM.LR]),
+        }),
+        span,
+      )
+    }
+    display.setShowConnectors(true)
+    display.setDrawnReadConnections('link')
+    display.setConnectionFilter({ interchrom: 'exclude' })
+    expect(
+      display.connectorsByGroup
+        .get('')!
+        .overlayPairs.map(({ e1, c }) => [
+          readNameAt(e1.data, e1.readIdx),
+          c.interchrom,
+        ])
+        .toSorted(),
+    ).toEqual([
+      ['del', false],
+      ['pair', false],
+    ])
+    expect(
+      display.crossRegionArcsByGroup
+        .get('')!
+        .map(a => [a.p1RegionIndex, a.p2RegionIndex]),
+    ).toEqual([
+      [0, 1],
+      [0, 1],
+    ])
   })
 })
 

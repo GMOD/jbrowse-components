@@ -544,6 +544,19 @@ function stateModelFactory(
                   canonicalAdapterRefName(assembly, refName)
               : undefined
           },
+
+          /**
+           * #getter
+           * A refName as the view spells it, named as the assembly names it,
+           * so a displayed region spelled by an alias meets the reads' SA
+           * tags, mates and junction partners, which `canonicalRefName`
+           * names. Identity until the assembly's aliases load.
+           */
+          get canonicalViewRefName() {
+            const assembly = self.loadedAssembly
+            return (refName: string) =>
+              assembly ? assembly.getCanonicalRefName2(refName) : refName
+          },
         }
       })
       .views(self => groupLayoutViews(self))
@@ -588,38 +601,25 @@ function stateModelFactory(
 
         /**
          * #getter
-         * A refName as the view spells it, named as the assembly names it,
-         * so a displayed region spelled by an alias meets the junctions,
-         * whose partner `canonicalRefName` names. Identity until the
-         * assembly's aliases load.
-         */
-        get canonicalViewRefName() {
-          const assembly = self.loadedAssembly
-          return (refName: string) =>
-            assembly ? assembly.getCanonicalRefName2(refName) : refName
-        },
-
-        /**
-         * #getter
-         * `displayedRegionInfos` named as the junctions are
+         * `displayedRegionInfos` named as the reads and junctions are
          * (`canonicalViewRefName`).
          */
         get canonicalDisplayedRegionInfos() {
           return canonicalRegions(
             this.displayedRegionInfos,
-            this.canonicalViewRefName,
+            self.canonicalViewRefName,
           )
         },
 
         /**
          * #getter
-         * `loadedRegionInfos` named as the junctions are
+         * `loadedRegionInfos` named as the reads and junctions are
          * (`canonicalViewRefName`).
          */
         get canonicalLoadedRegionInfos() {
           return canonicalRegions(
             this.loadedRegionInfos,
-            this.canonicalViewRefName,
+            self.canonicalViewRefName,
           )
         },
       }))
