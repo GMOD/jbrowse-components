@@ -109,7 +109,7 @@ The clinical TSV is one row per tumor barcode and one column per attribute:
 
 ```text
 name              histology  er        pr        her2      subtype    stage
-TCGA-3C-AAAU-01A  lobular    positive  positive  negative  HR+/HER2-  X
+TCGA-3C-AAAU-01A  lobular    positive  positive  negative  HR+/HER2-  unknown
 ```
 
 Its columns come from three places:
