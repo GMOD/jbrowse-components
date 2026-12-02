@@ -869,14 +869,17 @@ export async function renderRegionReport(
     ),
   )
   // the view opens the spec's name as written, which the app matches exactly
-  if (
-    specAssembly &&
-    !opts.assembly &&
-    !exactAssembly(data.assemblies, specAssembly)
-  ) {
-    throw new Error(
-      `--spec opens assembly "${specAssembly}", which is not in the config; it has ${data.assemblies.map(a => a.name).join(', ')}`,
-    )
+  if (specAssembly) {
+    const named = exactAssembly(data.assemblies, specAssembly)
+    if (!opts.assembly && !named) {
+      throw new Error(
+        `--spec opens assembly "${specAssembly}", which is not in the config; it has ${data.assemblies.map(a => a.name).join(', ')}`,
+      )
+    } else if (opts.assembly && named?.name !== data.assembly.name) {
+      throw new Error(
+        `--assembly ${opts.assembly} opens ${data.assembly.name}, and --spec opens "${specAssembly}"; give one of them`,
+      )
+    }
   }
   warnOptionsWithoutEffect(mode, opts)
   const model = await createModel(data)

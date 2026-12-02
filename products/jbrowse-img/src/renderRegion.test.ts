@@ -403,3 +403,36 @@ test('a --spec naming its assembly in another case fails as one the config lacks
     '--spec opens assembly "VOLVOX", which is not in the config; it has volvox',
   )
 }, 60000)
+
+// the view opens the spec's assembly, so a different --assembly would be
+// resolved and then ignored
+test('--assembly and a --spec naming another assembly fail the run', async () => {
+  const config = JSON.stringify({
+    assemblies: [
+      {
+        name: 'volvox',
+        sequence: {
+          type: 'ReferenceSequenceTrack',
+          trackId: 'volvox_refseq',
+          adapter: {
+            type: 'TwoBitAdapter',
+            twoBitLocation: {
+              localPath: path.join(dataDir, 'volvox', 'volvox.2bit'),
+            },
+          },
+        },
+      },
+    ],
+  })
+  await expect(
+    renderRegion({
+      config,
+      assembly: 'volvox',
+      loc: 'ctgA:1-100',
+      noRasterize: true,
+      spec: JSON.stringify({ type: 'LinearGenomeView', assembly: 'other' }),
+    }),
+  ).rejects.toThrow(
+    '--assembly volvox opens volvox, and --spec opens "other"; give one of them',
+  )
+}, 60000)
