@@ -926,6 +926,33 @@
           }
         ]
       }
+    },
+    {
+      "type": "GraphTrack",
+      "trackId": "celegans_minigraph_walks",
+      "name": "C. elegans strains through the pangenome, read from the walk file",
+      "assemblyNames": ["ce11", "CB4856", "DL238", "QX1211"],
+      "adapter": {
+        "type": "GfaWalksSyntenyAdapter",
+        "walksUri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.ce11",
+        "assemblyNames": ["ce11"],
+        "assemblyNameToPanSN": {
+          "ce11": "ce11#1",
+          "CB4856": "CB4856#1",
+          "DL238": "DL238#1",
+          "QX1211": "QX1211#1"
+        }
+      },
+      "displays": [
+        {
+          "type": "LinearGraphDisplay",
+          "displayId": "celegans_minigraph_walks-LinearGraphDisplay"
+        },
+        {
+          "type": "MultiWaySyntenyDisplay",
+          "displayId": "celegans_minigraph_walks-MultiWaySyntenyDisplay"
+        }
+      ]
     }
   ]
 }

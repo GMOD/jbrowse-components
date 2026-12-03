@@ -1,6 +1,6 @@
 import { displayPainted, displaySettled } from '@jbrowse/browser-test-utils'
 
-import { sessionSpec } from '../screenshot-spec-helpers.ts'
+import { PARK_CURSOR, sessionSpec } from '../screenshot-spec-helpers.ts'
 import { GRAPH_DRAWN, cutNear, graphTrack, local } from './graph-fixtures.ts'
 
 import type { Annotation, ScreenshotSpec } from '../screenshot-spec-types.ts'
@@ -116,6 +116,43 @@ function locusSpec({
   }
 }
 
+function threadsSpec(
+  name: string,
+  loc: string,
+  walks: string[],
+): ScreenshotSpec {
+  return {
+    mode: 'url',
+    name,
+    url: sessionSpec(CONFIG, {
+      views: [
+        {
+          type: 'LinearGenomeView',
+          id: `${name.replace('/', '-')}-lgv`,
+          assembly: 'ce11',
+          loc,
+          tracks: [
+            { trackId: worm.genes, height: 90 },
+            graphTrack('celegans_minigraph_walks', {
+              layoutMode: 'force',
+              walks: walks.map(walk => ({ walk })),
+              bubbleSpread: 'compress',
+              heightMode: 'fit',
+              paneHeight: 560,
+            }),
+          ],
+        },
+      ],
+    }),
+    readySelector: GRAPH_DRAWN,
+    readyTimeout: 240000,
+    viewportWidth: 1400,
+    viewportHeight: 900,
+    tooltip: 'hide',
+    actions: [{ type: 'waitForAppSettled', timeout: 180000 }, PARK_CURSOR],
+  }
+}
+
 const rowCallout = (
   species: Species,
   loc: string,
@@ -173,6 +210,7 @@ const PEEL1_RECORD = 'chrI:2,348,000'
 const SUP35_RECORD = 'chrIII:11,120,000'
 const GLC1_RECORD = 'chrV:16,207,000'
 const PLG1_RECORD = 'chrIII:8,857,000'
+const SUP35_LANES = ['celegans_minigraph_walks', 'celegans_strains_vs_ce11']
 const HAIRPIN_RIGHT_ARM = 'chrV:16,662,000'
 
 export const riceFlyGraphSpecs: ScreenshotSpec[] = [
@@ -512,8 +550,8 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     viewportWidth: 1400,
     viewportHeight: 730,
   },
-  // Each strain's own assembly aligned to ce11 by minimap2, the build's QC
-  // alignment, as lanes under the genes: an aligner other than minigraph.
+  // The same three strains read twice: the walk file's lanes (minigraph)
+  // above, each assembly's minimap2 alignment below, an aligner of its own.
   {
     mode: 'url',
     name: 'pangenome/worm_sup35_lanes',
@@ -526,20 +564,30 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
           loc: 'chrIII:11,100,001-11,145,000',
           tracks: [
             { trackId: worm.genes, height: 90 },
-            {
-              trackId: 'celegans_strains_vs_ce11',
+            ...SUP35_LANES.map(trackId => ({
+              trackId,
               type: 'MultiWaySyntenyDisplay',
               rows: { sort: ['CB4856', 'DL238', 'QX1211'] },
-              height: 420,
-            },
+              height: 290,
+            })),
           ],
         },
       ],
     }),
-    readySelector: displaySettled('multiway-synteny-display'),
+    readySelector: `body:has([data-testid$="-${SUP35_LANES[0]}"] ${displaySettled('multiway-synteny-display')}) [data-testid$="-${SUP35_LANES[1]}"] ${displaySettled('multiway-synteny-display')}`,
     readyTimeout: 240000,
     viewportWidth: 1400,
-    viewportHeight: 760,
+    viewportHeight: 1000,
     tooltip: 'hide',
   },
+  // ce11 and three strains through the graph as threads, from the walk file
+  // the build writes off each assembly's GAF. ce11 and CB4856 run the loop
+  // holding sup-35 and pha-1; DL238 passes under it; QX1211 takes its own
+  // sequence at sup-35's stretch and at pha-1's.
+  threadsSpec('pangenome/worm_sup35_threads', 'chrIII:11,100,001-11,145,000', [
+    'ce11#1#chrIII',
+    'CB4856#1#chrIII',
+    'DL238#1#CAWUDZ010000003.1',
+    'QX1211#1#CAWUEN010000003.1',
+  ]),
 ]

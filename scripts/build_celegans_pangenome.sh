@@ -3,8 +3,9 @@
 # A Caenorhabditis elegans pangenome on UCSC ce11: a minigraph graph built here
 # from 39 long-read assemblies of wild isolates and the ce11 reference (N2,
 # WBcel235, GCF_000002985.6), plus the tabix projections JBrowse queries a
-# locus from and each assembly's alignment to ce11, indexed as a lane. Hosted
-# under https://jbrowse.org/demos/celegans_pangenome/.
+# locus from, each assembly's alignment to ce11 indexed as a lane, and the walk
+# file, each assembly's route through the graph. Hosted under
+# https://jbrowse.org/demos/celegans_pangenome/.
 #
 # The panel is one assembly per wild isotype (CaeNDR's grouping of strains
 # that share a genome), the one with the highest contig N50 where NCBI has
@@ -449,6 +450,185 @@ if [ ! -s "$GRAPH.vcf.gz" ]; then
   mv "$GRAPH.vcf.gz.tmp" "$GRAPH.vcf.gz"
   tabix -f -p vcf "$GRAPH.vcf.gz"
   rm calls/merged.bed
+fi
+
+# THE WALKS: minigraph's rGFA has no W lines, so each assembly is mapped onto
+# the graph once more, with --vc writing its path as segment ids, and each
+# contig's primary alignments become W lines. Every node an alignment covers
+# whole goes at the contig position its CIGAR gives, and a new W line starts
+# where the contig and the nodes' lengths part by more than 1 kb, as where the
+# contig holds sequence the graph does not; a node placed already by a longer
+# alignment is left out. ce11's walk is its rank-0 segments in SO order. Nodes
+# are renumbered s123 -> 123, since `gfa-to-tabix --walks` takes integer ids.
+mkdir -p walks
+GAFS=()
+while read -r _ name; do
+  [ "$name" = "$REF" ] && continue
+  out="walks/$name.gaf"
+  if [ ! -s "$out" ]; then
+    minigraph -cxasm --vc -t "$THREADS" "graph/$GRAPH.rgfa.gz" \
+      "graph/$name.pansn.fa" >"$out.tmp" 2>"logs/walks.$name.log"
+    mv "$out.tmp" "$out"
+  fi
+  GAFS+=("$out")
+done <panel.tsv
+if [ ! -s "$GRAPH.$REF.walks.gz" ]; then
+  python3 -I - "graph/$GRAPH.rgfa.gz" walks/walks.gfa.gz "${GAFS[@]}" <<'PY'
+import bisect
+import gzip
+import re
+import sys
+from collections import Counter, defaultdict
+
+DRIFT = 1000
+STEP = re.compile(r'([<>]?)s(\d+)')
+CIGAR = re.compile(r'(\d+)([MIDNX=])')
+
+
+def tag(fields, key):
+    return next((f[5:] for f in fields if f.startswith(key)), None)
+
+
+def cigar_states(cg):
+    """(path offset, query offset) after each op, starting at (0, 0)"""
+    T, Q = [0], [0]
+    for n, op in CIGAR.findall(cg):
+        n = int(n)
+        if op in 'M=X':
+            T.append(T[-1] + n)
+            Q.append(Q[-1] + n)
+        elif op in 'DN':
+            T.append(T[-1] + n)
+            Q.append(Q[-1])
+        else:
+            T.append(T[-1])
+            Q.append(Q[-1] + n)
+    return T, Q
+
+
+def query_at(T, Q, b, after_insertions):
+    lo = bisect.bisect_left(T, b)
+    hi = bisect.bisect_right(T, b) - 1
+    if lo < len(T) and T[lo] == b:
+        return Q[hi] if after_insertions else Q[lo]
+    return Q[hi] + min(b - T[hi], Q[hi + 1] - Q[hi])
+
+
+def placed_nodes(f, length, stats):
+    """Each run of nodes the alignment places within DRIFT, as (contig start,
+    [(orientation, node, length)]) in the contig's own orientation."""
+    qs, qe, strand = int(f[2]), int(f[3]), f[4]
+    ps, pe = int(f[7]), int(f[8])
+    T, Q = cigar_states(tag(f[12:], 'cg:Z:'))
+    runs, run, run_q, run_len, c = [], [], 0, 0, 0
+    for o, n in STEP.findall(f[5]):
+        n = int(n)
+        ln = length[n]
+        if c >= ps and c + ln <= pe:
+            qa = query_at(T, Q, c - ps, True)
+            qb = query_at(T, Q, c + ln - ps, False)
+            if abs((qb - qa) - ln) > DRIFT:
+                stats['nodes left out, length unlike the contig'] += 1
+                if run:
+                    runs.append((run_q, run))
+                run, run_len = [], 0
+            else:
+                if run and abs(qa - (run_q + run_len)) > DRIFT:
+                    runs.append((run_q, run))
+                    run, run_len = [], 0
+                if not run:
+                    run_q = qa
+                run.append((o or '>', n, ln))
+                run_len += ln
+        c += ln
+    if run:
+        runs.append((run_q, run))
+    out = []
+    for q, nodes in runs:
+        span = sum(ln for _, _, ln in nodes)
+        if strand == '+':
+            out.append((qs + q, nodes))
+        else:
+            flipped = [('<' if o == '>' else '>', n, ln) for o, n, ln in reversed(nodes)]
+            out.append((qe - (q + span), flipped))
+    return out
+
+
+def main():
+    rgfa, out_path, *gafs = sys.argv[1:]
+    length = {}
+    rank0 = defaultdict(list)
+    stats = Counter()
+    with gzip.open(rgfa, 'rt') as fh, gzip.open(out_path, 'wt', compresslevel=3) as out:
+        out.write('H\tVN:Z:1.1\n')
+        for line in fh:
+            f = line.rstrip('\n').split('\t')
+            if f[0] == 'S':
+                node = int(f[1][1:])
+                length[node] = len(f[2])
+                out.write(f'S\t{node}\t{f[2]}\n')
+                if tag(f[3:], 'SR:i:') == '0':
+                    rank0[tag(f[3:], 'SN:Z:')].append((int(tag(f[3:], 'SO:i:')), node))
+            elif f[0] == 'L':
+                out.write(f'L\t{f[1][1:]}\t{f[2]}\t{f[3][1:]}\t{f[4]}\t0M\n')
+        for name, segs in rank0.items():
+            segs.sort()
+            sample, hap, seqid = name.split('#')
+            pos = segs[0][0]
+            for so, node in segs:
+                if so != pos:
+                    sys.exit(f'{name}: a gap at {pos}, next segment at {so}')
+                pos += length[node]
+            walk = ''.join(f'>{n}' for _, n in segs)
+            out.write(f'W\t{sample}\t{hap}\t{seqid}\t{segs[0][0]}\t{pos}\t{walk}\n')
+
+        for gaf in gafs:
+            contigs = defaultdict(list)
+            qlens = {}
+            for line in open(gaf):
+                f = line.rstrip('\n').split('\t')
+                if tag(f[12:], 'tp:A:') != 'P':
+                    continue
+                qlens[f[0]] = int(f[1])
+                contigs[f[0]].extend(placed_nodes(f, length, stats))
+            for qname, runs in contigs.items():
+                sample, hap, seqid = qname.split('#')
+                starts, ends, lines = [], [], []
+                for start, nodes in sorted(runs, key=lambda r: -sum(ln for *_, ln in r[1])):
+                    new, line, line_start, pos = [], [], None, start
+                    for o, n, ln in nodes:
+                        i = bisect.bisect_right(starts, pos) - 1
+                        clash = (i >= 0 and ends[i] > pos) or (
+                            i + 1 < len(starts) and starts[i + 1] < pos + ln)
+                        if clash or pos < 0 or pos + ln > qlens[qname]:
+                            stats['nodes left out, placed already or off the contig'] += 1
+                            if line:
+                                new.append((line_start, line))
+                            line, line_start = [], None
+                        else:
+                            if line_start is None:
+                                line_start = pos
+                            line.append((o, n, ln))
+                        pos += ln
+                    if line:
+                        new.append((line_start, line))
+                    for s, l in new:
+                        j = bisect.bisect_left(starts, s)
+                        starts.insert(j, s)
+                        ends.insert(j, s + sum(ln for *_, ln in l))
+                    lines.extend(new)
+                for s, l in sorted(lines):
+                    e = s + sum(ln for *_, ln in l)
+                    walk = ''.join(f'{o}{n}' for o, n, _ in l)
+                    out.write(f'W\t{sample}\t{hap}\t{seqid}\t{s}\t{e}\t{walk}\n')
+                    stats['W lines'] += 1
+    for k, v in sorted(stats.items()):
+        print(f'{k}: {v}', file=sys.stderr)
+
+
+main()
+PY
+  gfa-to-tabix walks/walks.gfa.gz --walks --refs "$REF" -o "$GRAPH"
 fi
 
 # THE LANES: the QC stage's alignment of each assembly to ce11, minimap2 rather

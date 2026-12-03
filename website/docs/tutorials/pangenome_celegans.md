@@ -28,6 +28,8 @@ deletion. We:
   tracks in JBrowse
 - sort the callset's rows by genotype at the two toxin-antidote elements,
   _peel-1_ with _zeel-1_ and _sup-35_ with _pha-1_
+- check the _sup-35_ alleles against each strain's own assembly as lanes, and
+  follow four strains through the graph as threads
 - find the strains without N2's retrotransposon in _plg-1_
 - find the four-gene deletion beside _glc-1_
 - check the assemblies, then build the graph and the callset from them
@@ -90,14 +92,16 @@ Nothing to download: the track configs below read the files by URL.
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                                                         | File                                                                                                                                          |
-| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| ce11 (WBcel235), as 2bit                                                           | [ce11.2bit](https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.2bit)                                                                |
-| The graph, as rGFA                                                                 | [celegans-ce11-minigraph.rgfa.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.rgfa.gz)                               |
-| Segments and links, the graph's nodes and edges at their reference coordinates     | [celegans-ce11-minigraph.graph.bed.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.graph.bed.gz)                     |
-| Bubbles, where the strains' paths split and rejoin                                 | [celegans-ce11-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.bubbles.bed.gz)                 |
-| The whole-chromosome overview, with variants under 10 kb folded into the reference | [celegans-ce11-minigraph.fold10000.graph.bed.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.fold10000.graph.bed.gz) |
-| The callset, each strain's allele at every bubble                                  | [celegans-ce11-minigraph.vcf.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz)                                 |
+| What it is                                                                                       | File                                                                                                                                          |
+| ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| ce11 (WBcel235), as 2bit                                                                         | [ce11.2bit](https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.2bit)                                                                |
+| The graph, as rGFA                                                                               | [celegans-ce11-minigraph.rgfa.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.rgfa.gz)                               |
+| Segments and links, the graph's nodes and edges at their reference coordinates                   | [celegans-ce11-minigraph.graph.bed.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.graph.bed.gz)                     |
+| Bubbles, where the strains' paths split and rejoin                                               | [celegans-ce11-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.bubbles.bed.gz)                 |
+| The whole-chromosome overview, with variants under 10 kb folded into the reference               | [celegans-ce11-minigraph.fold10000.graph.bed.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.fold10000.graph.bed.gz) |
+| The callset, each strain's allele at every bubble                                                | [celegans-ce11-minigraph.vcf.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz)                                 |
+| The walk file, each strain's route through the graph                                             | [celegans-ce11-minigraph.ce11.walks.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.ce11.walks.gz)                   |
+| Each strain's assembly aligned to ce11 by minimap2, one indexed PAF per strain, such as CB4856's | [CB4856_vs_ce11.pif.gz](https://jbrowse.org/demos/celegans_pangenome/vsref/CB4856_vs_ce11.pif.gz)                                             |
 
 </details>
 
@@ -215,13 +219,14 @@ first. The display config:
 }
 ```
 
-One more track follows each strain on its own. It draws each strain's assembly
-aligned to ce11 by `minimap2`, as a lane per strain under the genes, from the
-alignment the [assembly check](#check-the-assemblies-before-building-the-graph)
-makes, so it comes from an aligner other than the graph's. A
-`MultiPairwiseSyntenyAdapter` lists one indexed PAF per strain, and the track's
-`assemblyNames` are the lanes it opens with; the lane picker in its menu offers
-the others. Three of the 39 strains:
+Two more tracks follow each strain on its own. The first draws each strain's
+assembly aligned to ce11 by `minimap2`, as a lane per strain under the genes,
+from the alignment the
+[assembly check](#check-the-assemblies-before-building-the-graph) makes, so it
+comes from an aligner other than the graph's. A `MultiPairwiseSyntenyAdapter`
+lists one indexed PAF per strain, and the track's `assemblyNames` are the lanes
+it opens with; the lane picker in its menu offers the others. Three of the 39
+strains:
 
 ```json addtrack
 {
@@ -252,6 +257,36 @@ the others. Three of the 39 strains:
       }
     ]
   }
+}
+```
+
+The second reads the walk file, each strain's route through the graph, which the
+rGFA does not record. The build maps each assembly onto the graph once more with
+`minigraph --vc` and turns each contig's alignments into walks. `walksUri` is
+the file's prefix, and `assemblyNameToPanSN` maps each lane to its walks' PanSN
+prefix:
+
+```json addtrack
+{
+  "type": "GraphTrack",
+  "trackId": "celegans_minigraph_walks",
+  "name": "C. elegans strains through the pangenome, read from the walk file",
+  "assemblyNames": ["ce11", "CB4856", "DL238", "QX1211"],
+  "adapter": {
+    "type": "GfaWalksSyntenyAdapter",
+    "walksUri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.ce11",
+    "assemblyNames": ["ce11"],
+    "assemblyNameToPanSN": {
+      "ce11": "ce11#1",
+      "CB4856": "CB4856#1",
+      "DL238": "DL238#1",
+      "QX1211": "QX1211#1"
+    }
+  },
+  "displays": [
+    { "type": "LinearGraphDisplay" },
+    { "type": "MultiWaySyntenyDisplay" }
+  ]
 }
 ```
 
@@ -303,16 +338,35 @@ copy.
 The shortest alleles are DL238's, ECA396's, XZ1516's and the one ECA36 shares
 with QX1211. Liu and Zheng (2026) found _pha-1_ split in XZ1516.
 
-Each strain's own assembly gives a second reading of the same alleles:
+Each strain's own assembly gives a second reading of the same alleles, from the
+walk file and from `minimap2`:
 
-- Turn on **C. elegans strains vs ce11 (minimap2 -cx asm20)**, which opens with
-  a lane each for CB4856, DL238 and QX1211.
+- Turn on **C. elegans strains through the pangenome, read from the walk file**
+  and pick **Display types → Multi-way synteny display** in its menu.
+- Turn on **C. elegans strains vs ce11 (minimap2 -cx asm20)** below it. Both
+  open with a lane each for CB4856, DL238 and QX1211.
 
-<Figure caption="sup-35 and pha-1 with CB4856's, DL238's and QX1211's assemblies aligned to ce11 by minimap2, a lane each. CB4856's lane runs straight through; DL238's and QX1211's headers read 37 kb replaced by 6.4 kb and 27 kb replaced by 7.9 kb." src="/img/pangenome/worm_sup35_lanes.png" />
+<Figure caption="sup-35 and pha-1 with CB4856, DL238 and QX1211 as lanes, read from the walk file (top) and from each assembly's minimap2 alignment (bottom). CB4856's lanes run straight through; DL238's headers read 36 kb replaced by 5.6 kb and 37 kb replaced by 6.4 kb." src="/img/pangenome/worm_sup35_lanes.png" />
 
-CB4856 has ce11's allele in the callset, and its lane runs collinear with ce11
-across the window. DL238's lane holds 6.4 kb where ce11 has 37 kb, as its 6.5 kb
-allele does, and none of it aligns over _pha-1_.
+CB4856 has ce11's allele in the callset, and both its lanes run collinear with
+ce11. DL238's lanes hold 5.6 kb and 6.4 kb where ce11 has 36 to 37 kb, close to
+its 6.5 kb allele, and neither aligns over _pha-1_. The two lanes of a strain
+start within a few hundred bp of each other on its contig: the build places each
+node of a walk where the strain's alignment to the graph puts it, within 1 kb.
+
+The walk file also draws the routes themselves:
+
+- Pick **Display types → Graph** in the walk file track's menu.
+- Press the button beside **Haplotypes** in the track's key and check `ce11`,
+  `CB4856`, `DL238` and `QX1211`.
+- Open **Graph settings...** in the track's menu and set **Bubble spread** to
+  **Compress lengths**.
+
+<Figure caption="The four routes through sup-35 and pha-1 as threads, a color each. ce11's and CB4856's run together around the loop holding both genes; DL238's passes under it, and QX1211's leaves ce11's route for 27 kb, from Y48A6C.14 into the start of pha-1, then for 2 kb more inside pha-1." src="/img/pangenome/worm_sup35_threads.png" />
+
+Threads side by side pass through the same segments, and a thread that leaves
+them takes sequence of its own. DL238's thread skips every gene of the loop,
+_pha-1_ among them, as its 6.5 kb allele does in the callset.
 
 ## Find the strains without N2's retrotransposon in plg-1
 
@@ -571,8 +625,9 @@ A strain whose assembly has no contig across a bubble gets a no-call there.
 
 [`build_celegans_pangenome.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_celegans_pangenome.sh)
 runs every step on this page. It runs on Linux, since it needs GNU tools, and
-takes about three hours with `THREADS=16`: an hour of `minigraph`, an hour and a
-half of calls, and the purge, which downloads 12 GB of PacBio reads. The script:
+takes about four hours with `THREADS=16`: an hour of `minigraph`, an hour and a
+half of calls, most of an hour mapping the assemblies again for the walk file,
+and the purge, which downloads 12 GB of PacBio reads. The script:
 
 - downloads ce11 and one assembly per wild isotype from NCBI with their sequence
   reports, and renames their sequences to PanSN
@@ -583,6 +638,8 @@ half of calls, and the purge, which downloads 12 GB of PacBio reads. The script:
   at their full length
 - writes the segment index, the bubbles and the overview, then maps each
   assembly back onto the graph and merges the calls into the callset
+- maps each assembly onto the graph once more for the walk file, and indexes the
+  assembly check's minimap2 alignments as lanes
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_celegans_pangenome.sh
