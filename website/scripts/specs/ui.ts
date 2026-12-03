@@ -539,8 +539,10 @@ export const uiSpecs: ScreenshotSpec[] = [
         type: 'text',
         text: 'Soft-clipped bases',
         leader: true,
-        anchor: { trackId: 'illumina_hg002', loc: '1:55,705,950', fracY: 0.8 },
-        dx: 230,
+        // A pileup offers no read or row anchor, so the head sits in the
+        // column beside the insertion, which every lower row clips through.
+        anchor: { trackId: 'illumina_hg002', loc: '1:55,705,925', fracY: 0.8 },
+        dx: 346,
         dy: -90,
       },
     ],
