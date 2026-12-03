@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "A genome graph's drawing is one spec in the displays' grammar, held by bandage-core and spoken by the graph plugin, BandageJS, bandage-figure and ggbandage: `nodes`, `links`, `sites`, `threads`, `tubes` and `walks` are parts with `encoding`, every width is `strokeWidth`, `data` holds the read, `transform` the graph's steps before layout, `stat` what a part computes, and `layout` is an object of its own. Amends ADR-238"
+summary: "A genome graph's drawing is one spec in the displays' grammar, held by bandage-core and spoken by the graph plugin, BandageJS, bandage-figure and ggbandage: `nodes`, `links`, `sites`, `threads`, `tubes` and `walks` are parts with `encoding`, every line's width is `strokeWidth`, `data` holds the read, `transform` the graph's steps before layout, `stat` what a part computes, and `layout` is an object of its own. Amends ADR-238"
 ---
 
 # ADR-299: A genome graph speaks the display grammar
@@ -37,8 +37,11 @@ and resolves it against the graph.
   `show`, `mark`, `encoding` and `data` where it has them. Nodes are a part,
   not the top level: a top-level `encoding` is inherited by every layer in
   Vega-Lite and in ggplot2
-- **Every width is `strokeWidth`.** Nodes, links, sites, threads and tubes are
-  lines (ADR-240). `range` is in px
+- **Every line's width is `strokeWidth`.** Nodes as Bandage draws them,
+  links, sites, threads and tubes are lines (ADR-240). A tube map's node is a
+  box whose length along the map is its sequence's, so its extent is `width`,
+  as ggplot2's `geom_tile` takes it, and `strokeWidth` would be its outline.
+  `range` is in px
 - **`resolve`** is Vega-Lite's. `strokeWidth` is `shared` across nodes and
   links by default, as core draws them on one scale; `color` is `independent`,
   so node colours and walk lanes each keep their own
