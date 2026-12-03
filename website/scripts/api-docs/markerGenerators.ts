@@ -35,6 +35,7 @@ import { writeSearchResultDocs } from './generateSearchResultDocs.ts'
 import { writeShaderExportDocs } from './generateShaderExportDocs.ts'
 import { writeSlotTypeDocs } from './generateSlotTypeDocs.ts'
 import { writeTutorialInstallDocs } from './generateTutorialInstallDocs.ts'
+import { writeSharedSettingDocs } from './sharedSettings.ts'
 
 import type { SourceCorpus } from './sourceCorpus.ts'
 
@@ -114,6 +115,7 @@ export const MARKER_GENERATORS: MarkerGenerator[] = [
   { label: 'Re-export module table', write: writeReExportDocs },
   { label: 'Slot type table', write: writeSlotTypeDocs },
   { label: 'Color channel table', write: writeColorChannelDocs },
+  { label: 'Shared setting tables', write: writeSharedSettingDocs },
   {
     // The one generator whose source is a build script rather than TypeScript.
     // Same reason as the rest: the tutorial was restating values the script

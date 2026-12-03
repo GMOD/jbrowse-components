@@ -180,9 +180,9 @@ this column" or "one row per sample".
   `{ "field": "strand", "scale": { "type": "ordinal" } }`, or a constant
   `{ "value": "green" }`), `facet` (a band of rows per value), `rows` (what a
   row is, its order, labels and colors) and `filter` (a list of predicates or
-  `jexl:` expressions). Not every display takes every one: check the display's
-  `config/<type>.md` page (LinearBasicDisplay has no `rows`, LinearWiggleDisplay
-  no `facet` or `filter`).
+  `jexl:` expressions). Not every display takes every one, or every member:
+  `https://jbrowse.org/jb2/docs/config_guides/grammar.md` tables which displays
+  and views take each.
 - **`displayDefaults` sends each setting to every display of the track that
   declares it, but the track opens on its first display**, so a setting only a
   later display takes loads, validates, and changes nothing on screen.
@@ -190,9 +190,10 @@ this column" or "one row per sample".
   attribute), a dotted path (`INFO.SVTYPE`), or a `jexl:` expression over
   `feature` where no field holds the value.
 - **On the multi-sample displays (variant, multi-wiggle, MAF) a row is a
-  sample**, so `facet`, `rows.color` and `rows.filter` read sample attributes:
-  the columns of the adapter's `samplesTsvLocation` TSV, keyed by sample name.
-  That needs the full `adapter` form:
+  sample**, so whichever of `facet`, `rows.color` and `rows.filter` a display
+  takes reads sample attributes: the columns of the adapter's
+  `samplesTsvLocation` TSV, keyed by sample name. That needs the full `adapter`
+  form:
 
 ```json
 {

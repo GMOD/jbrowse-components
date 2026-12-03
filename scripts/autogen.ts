@@ -240,9 +240,9 @@ const GENERATORS: Generator[] = [
     name: 'marker tables',
     argv: api('markers.ts'),
     // REEXPORT_MODULES and the ABI removal tables read
-    // reExports.generated.json and core's publishConfig exports, the config
-    // spellings the committed config schema, and the diagram usage table every
-    // doc's <Figure> lines, jbrowse-img.md's included.
+    // reExports.generated.json and core's publishConfig exports, the shared
+    // setting tables the committed config schema, and the diagram usage table
+    // every doc's <Figure> lines, jbrowse-img.md's included.
     needs: [
       'runtime re-exports',
       'publishConfig exports',

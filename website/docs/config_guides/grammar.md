@@ -23,8 +23,12 @@ the legend, "Edit plot..." and a share link all read and write the same object.
 | `filter`         | a list of tests on fields; a feature failing any test is not drawn           |
 | `marks`          | on the [mark display](/docs/config_guides/mark_display), the layers it draws |
 
-Each display's page in the [config reference](/docs/config) lists which of these
-it takes, and which members of each.
+Not every track type takes every one, so each section below ends with a table of
+where its setting is written and what it takes there. A dotted setting such as
+`ribbons.filter` belongs to one part of a display, and a name ending in `View`
+is set on the view. Each display's page in the [config reference](/docs/config)
+describes the members, and each layer in `marks` takes its own `encoding` and
+`filter`.
 
 ## Color
 
@@ -83,6 +87,23 @@ on reads and to score on genes:
 The recipes for each form (a color per value, chosen colors, a gradient, a
 file's own colors) are in the [cookbook](/docs/cookbook#colors).
 
+A synteny, dotplot or circular view colors its ribbons from the view.
+
+<!-- BEGIN GENERATED SHARED_SETTING color -->
+
+<!-- prettier-ignore -->
+| Setting | Takes | On |
+| --- | --- | --- |
+| `encoding.color` | `field`, `legend`, `scale`, `value` | [](/docs/config/chordvariantdisplay), `CircularView`, `DotplotView`, [](/docs/config/lgvsyntenydisplay), [](/docs/config/linearalignmentsdisplay), [](/docs/config/linearbasicdisplay), [](/docs/config/linearmafdisplay), `LinearSyntenyView`, [](/docs/config/linearvariantdisplay), [](/docs/config/linearwiggledisplay), [](/docs/config/multiwaysyntenydisplay) |
+| `encoding.color` | `field`, `legend`, `scale` | [](/docs/config/ldtrackdisplay), [](/docs/config/linearhicdisplay) |
+| `encoding.color` | `field`, `legend`, `name`, `scale`, `value` | [](/docs/config/linearmanhattandisplay), [](/docs/config/linearmarkdisplay), [](/docs/config/linearmultirowfeaturedisplay) |
+| `alignments.bases.encoding.color` | `field` | [](/docs/config/linearmafdisplay) |
+| `pileup.bases.encoding.color` | `field` | [](/docs/config/linearalignmentsdisplay) |
+| `ribbons.encoding.color` | `field`, `legend`, `scale`, `value` | [](/docs/config/multiwaysyntenydisplay) |
+| `utrs.encoding.color` | `value` | [](/docs/config/linearbasicdisplay), [](/docs/config/multiwaysyntenydisplay) |
+
+<!-- END GENERATED SHARED_SETTING color -->
+
 ## Value scale
 
 `encoding.y.scale` sets how a plotted value maps to height: its `type`
@@ -91,6 +112,21 @@ which otherwise follow the loaded data. Tracks giving the same name in `share`
 autoscale on one axis. A display has one value scale, shared by everything it
 plots and read by its axis. [](/docs/config_guides/quantitative_track) covers it
 in full.
+
+Where `encoding.y` takes `field` alone, it names the plotted value and has no
+scale or axis to set.
+
+<!-- BEGIN GENERATED SHARED_SETTING y -->
+
+<!-- prettier-ignore -->
+| Setting | Takes | On |
+| --- | --- | --- |
+| `encoding.y` | `field` | [](/docs/config/linearmafdisplay) |
+| `encoding.y` | `axis`, `rules`, `scale` | [](/docs/config/linearmanhattandisplay), [](/docs/config/linearmarkdisplay), [](/docs/config/linearmultirowfeaturedisplay) |
+| `encoding.y` | `axis`, `field`, `rules`, `scale` | [](/docs/config/linearwiggledisplay) |
+| `coverage.encoding.y` | `axis`, `rules`, `scale` | [](/docs/config/lgvsyntenydisplay), [](/docs/config/linearalignmentsdisplay), [](/docs/config/linearmafdisplay) |
+
+<!-- END GENERATED SHARED_SETTING y -->
 
 ## Facet
 
@@ -101,6 +137,18 @@ sample sheet's `population`, and each section is a band of rows.
 [](/docs/config_guides/grouping_and_ordering) works it through on gene,
 alignments, variant and synteny tracks.
 
+<!-- BEGIN GENERATED SHARED_SETTING facet -->
+
+<!-- prettier-ignore -->
+| Setting | Takes | On |
+| --- | --- | --- |
+| `facet` | `field`, `hidden`, `sort` | [](/docs/config/lgvsyntenydisplay), [](/docs/config/linearalignmentsdisplay), [](/docs/config/linearbasicdisplay) |
+| `facet` | `field`, `hidden`, `sort`, `transform` | [](/docs/config/linearmanhattandisplay), [](/docs/config/linearmarkdisplay), [](/docs/config/linearmultirowfeaturedisplay) |
+| `facet` | `field`, `sort` | [](/docs/config/linearvariantdisplay) |
+| `records.facet` | `field`, `hidden`, `sort` | [](/docs/config/linearvariantdisplay) |
+
+<!-- END GENERATED SHARED_SETTING facet -->
+
 ## Rows
 
 A row display, such as a multi-sample variant track or a multi-signal
@@ -109,7 +157,20 @@ names them, their `sort`, their `labels`, a clustering `tree` and a row `color`
 read off sample metadata. On the variant and mark displays, where rows scroll,
 `step` sets the row height or `"fit"`. The
 [variant track guide](/docs/config_guides/variant_track) shows rows read from a
-sample sheet.
+sample sheet. On a multi-way synteny track a row is a lane.
+
+<!-- BEGIN GENERATED SHARED_SETTING rows -->
+
+<!-- prettier-ignore -->
+| Setting | Takes | On |
+| --- | --- | --- |
+| `rows` | `axis`, `color`, `colors`, `kept`, `labels`, `sort`, `tree` | [](/docs/config/linearmafdisplay) |
+| `rows` | `annotations`, `axis`, `color`, `colors`, `field`, `filter`, `groups`, `hidden`, `kept`, `labels`, `sort`, `step`, `subtitle`, `tree` | [](/docs/config/linearmanhattandisplay), [](/docs/config/linearmarkdisplay), [](/docs/config/linearmultirowfeaturedisplay) |
+| `rows` | `annotations`, `axis`, `color`, `colors`, `field`, `filter`, `hidden`, `kept`, `labels`, `sort`, `step`, `subtitle`, `tree` | [](/docs/config/linearvariantdisplay) |
+| `rows` | `annotations`, `axis`, `color`, `colors`, `field`, `filter`, `hidden`, `kept`, `labels`, `sort`, `subtitle`, `tree` | [](/docs/config/linearwiggledisplay) |
+| `rows` | `colors`, `field`, `kept`, `labels`, `sort` | [](/docs/config/multiwaysyntenydisplay) |
+
+<!-- END GENERATED SHARED_SETTING rows -->
 
 ## Filter
 
@@ -129,6 +190,22 @@ test. A `jexl:` string is accepted for a test no field states, and runs slower:
   }
 }
 ```
+
+On a Hi-C track the tests are floors on a cell's `observed` and `control`
+counts. A synteny, dotplot or circular view filters its ribbons from the view.
+
+<!-- BEGIN GENERATED SHARED_SETTING filter -->
+
+<!-- prettier-ignore -->
+| Setting | On |
+| --- | --- |
+| `filter` | `CircularView`, `DotplotView`, [](/docs/config/lgvsyntenydisplay), [](/docs/config/linearalignmentsdisplay), [](/docs/config/linearbasicdisplay), [](/docs/config/linearhicdisplay), [](/docs/config/linearmanhattandisplay), [](/docs/config/linearmarkdisplay), [](/docs/config/linearmultirowfeaturedisplay), `LinearSyntenyView`, [](/docs/config/linearvariantdisplay) |
+| `coverage.alleles.filter` | [](/docs/config/lgvsyntenydisplay), [](/docs/config/linearalignmentsdisplay), [](/docs/config/linearmafdisplay) |
+| `coverage.interbase.filter` | [](/docs/config/lgvsyntenydisplay), [](/docs/config/linearalignmentsdisplay), [](/docs/config/linearmafdisplay) |
+| `pileup.bases.filter` | [](/docs/config/linearalignmentsdisplay) |
+| `ribbons.filter` | [](/docs/config/multiwaysyntenydisplay) |
+
+<!-- END GENERATED SHARED_SETTING filter -->
 
 ## Editing the settings in the app
 
