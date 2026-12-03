@@ -1,29 +1,25 @@
-# The repos that build against this one, run against this commit. JBrowseR and
-# jbrowse-anywidget link packages out of a jbrowse-components checkout beside
-# them and commit the bundle they build; ggjbrowse bundles @jbrowse/tables the
-# same way. A change here that breaks one fires no event there, so each repo's
-# own nightly job found it a day late and in the wrong place: a mobx major sat
-# broken in JBrowseR for two weeks.
+# ggjbrowse, run against this commit. It bundles @jbrowse/tables out of a
+# jbrowse-components checkout beside it and commits that bundle, and R reads
+# @jbrowse/tables' output by name, so code far from packages/tables reaches it.
+# A change here that breaks it fires no event there, so its own nightly job
+# found it a day late and in the wrong place. JBrowseR and jbrowse-anywidget
+# pin published @jbrowse betas, so a commit here cannot break them before the
+# next beta.
 #
-# Each downstream repo keeps its checks in scripts/check-against-jbrowse.sh,
-# which its own CI runs too, so the two cannot drift; this only puts this
-# checkout beside it as `jbrowse-components`. Both sit side by side under the
-# workspace rather than one inside the other, or Node resolution from the
-# downstream repo would climb into this repo's node_modules and hide a
-# dependency it forgot to declare. Off the PR path: a
-# red run names a downstream repo this commit broke, and the fix goes here or
-# there. On a `v*` tag rather than a release, since a beta's release is a
-# draft and publishes no event. Every push to main runs ggjbrowse alone: R
-# reads @jbrowse/tables' output by name, and code far from packages/tables
-# reaches it.
+# ggjbrowse keeps its checks in scripts/check-against-jbrowse.sh, which its own
+# CI runs too, so the two cannot drift; this only puts this checkout beside it
+# as `jbrowse-components`. Both sit side by side under the workspace rather
+# than one inside the other, or Node resolution from ggjbrowse would climb into
+# this repo's node_modules and hide a dependency it forgot to declare. Off the
+# PR path: a red run means this commit broke ggjbrowse, and the fix goes here
+# or there.
 name: Downstream canary
 
 on:
   push:
     branches: [main]
-    tags: ['v*']
   schedule:
-    # 05:30 UTC daily, before the downstream repos' own 06:00 nightlies
+    # 05:30 UTC daily, before ggjbrowse's own nightly
     - cron: '30 5 * * *'
   workflow_dispatch:
 
@@ -35,17 +31,9 @@ permissions:
   contents: read
 
 jobs:
-  downstream:
-    name: ${{ matrix.repo }}
+  ggjbrowse:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        repo:
-          ${{ fromJSON(github.ref == 'refs/heads/main' && github.event_name ==
-          'push' && '["ggjbrowse"]' || '["JBrowseR", "jbrowse-anywidget",
-          "ggjbrowse"]') }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -53,17 +41,15 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
-          repository: GMOD/${{ matrix.repo }}
-          path: ${{ matrix.repo }}
+          repository: GMOD/ggjbrowse
+          path: ggjbrowse
           persist-credentials: false
-      - if: matrix.repo == 'ggjbrowse'
-        uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
+      - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
         with:
           use-public-rspm: true
-      - if: matrix.repo == 'ggjbrowse'
-        uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
+      - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
         with:
-          working-directory: ${{ matrix.repo }}
+          working-directory: ggjbrowse
           extra-packages: |
             any::testthat
             any::yaml
@@ -76,4 +62,4 @@ jobs:
       - run: pnpm install --frozen-lockfile
         working-directory: jbrowse-components
       - run: scripts/check-against-jbrowse.sh
-        working-directory: ${{ matrix.repo }}
+        working-directory: ggjbrowse

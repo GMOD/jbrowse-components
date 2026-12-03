@@ -140,9 +140,8 @@ reader per track plus one `jbrowse_stack()` call (`rExport/rScript.ts`).
 
 ## Who notices a break
 
-- A change here fires no event downstream. `downstream-canary.yml` runs each
-  repo's `check-against-jbrowse.sh` (ggjbrowse, JBrowseR, jbrowse-anywidget)
-  nightly and on a `v*` tag.
+- A change here fires no event downstream. `downstream-canary.yml` runs
+  ggjbrowse's `check-against-jbrowse.sh` on every push to main and nightly.
 - A display slot or jb2export flag rename reaches ggjbrowse without a red here:
   a closed schema drops an unknown key with a console line. After landing one,
   run its script with `JBROWSE_COMPONENTS=<this checkout>`.
