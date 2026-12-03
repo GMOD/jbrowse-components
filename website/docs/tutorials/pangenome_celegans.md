@@ -30,8 +30,8 @@ deletion. We:
   _peel-1_ with _zeel-1_ and _sup-35_ with _pha-1_
 - check the _sup-35_ alleles against each strain's own assembly as lanes, and
   follow four strains through the graph as threads
-- find the strains without N2's retrotransposon in _plg-1_
-- find the four-gene deletion beside _glc-1_
+- find the strains without N2's retrotransposon in _plg-1_ and those with the
+  four-gene deletion beside _glc-1_
 - check the assemblies, then build the graph and the callset from them
 
 :::caution Experimental
