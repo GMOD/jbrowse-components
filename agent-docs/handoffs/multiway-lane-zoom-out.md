@@ -1,6 +1,6 @@
 ---
 name: multiway-lane-zoom-out
-description: "A MultiWaySyntenyDisplay lane drops the ribbons a reader was looking at when a zoom-out brings in a larger match. Two unlanded answers, both held by Colin (2026-12-03): hold the incumbent longer (a one-constant prototype) and a second region per genome lane (a reviewed branch with one open defect). The measured comparison, the pick page and what each needs before it lands"
+description: "A MultiWaySyntenyDisplay lane drops the ribbons a reader was looking at when a zoom-out brings in a larger match. Two answers, held by Colin: hold the incumbent longer, or a second region per genome lane. The measurements and what each needs before it lands"
 ---
 
 # Multi-way lanes on a zoom-out
@@ -21,12 +21,12 @@ side by side and said "lets hold it".
 
 ## The two branches
 
-- **`worktree-lane-hold-longer`** (`e588024a34`, one commit): `SWITCH_MARGIN`
+- **Hold longer** (`e588024a34`, one commit): `SWITCH_MARGIN`
   in `syntenyHysteresis.ts` from 1.5 to 3. A prototype for captures only: the
   constant is shared with the synteny follow, so a landing scopes it to the
   lane's contig and block picks, adds tests, and reruns the
   `multiway-lane-stability` and `multiway-lane-fit` records.
-- **`worktree-lane-second-stretch`** (`f9f9cb40a7`, 25 commits): a genome lane
+- **Two regions** (`f9f9cb40a7`, 25 commits): a genome lane
   over a gene-pair source draws a second region beside its first, with a ruled
   seam, a chip naming the right-hand region, `rows.maxRegions` and **Lanes →
   One region per lane**. Its ADR-300 and the zoom-out probe with its record are
@@ -95,9 +95,6 @@ record.
 
 ## Where things are
 
-- Worktrees under `.claude/worktrees/`: `lane-second-stretch`,
-  `lane-hold-longer`, and `lane-second-review`, a reviewer's copy at the
-  two-region branch's commit that holds nothing of its own.
 - `~/jb-lane-zoom-out-2026-12-03/` on the laptop: the six review reports, the
   capture and trace scripts (`capture/tmp-lane-second.ts` shoots two builds at
   six loci through a real zoom), the scratch experiments with their outputs,
