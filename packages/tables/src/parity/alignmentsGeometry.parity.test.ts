@@ -11,7 +11,10 @@ import AlignmentsPlugin, {
   isLinearAlignmentsDisplay,
 } from '@jbrowse/plugin-alignments'
 
-import { ARC_TICK_FOOT_PX } from '../../../../plugins/alignments/src/LinearAlignmentsDisplay/renderers/arcMarks.ts'
+import {
+  ARC_TICK_FOOT_PX,
+  ARC_TICK_STEM_PX,
+} from '../../../../plugins/alignments/src/LinearAlignmentsDisplay/renderers/arcMarks.ts'
 import { sectionDipFloor } from '../../../../plugins/alignments/src/LinearAlignmentsDisplay/sectionLayout.ts'
 import { makeTestPalette } from '../../../../plugins/alignments/src/LinearAlignmentsDisplay/testUtils.ts'
 import { makePileupDataResult } from '../../../../plugins/alignments/src/RenderAlignmentDataRPC/pileupData.fixture.ts'
@@ -661,6 +664,7 @@ test('a tick for a partner off screen carries the foot the band draws it with, b
         display: { ...TALL, readConnections: { show: true } },
       })
       expect(t.glyph.tickFootPx).toBe(ARC_TICK_FOOT_PX)
+      expect(t.glyph.tickStemPx).toBe(ARC_TICK_STEM_PX)
       return [...new Set(t.arcTicks.foot)]
     }),
   )

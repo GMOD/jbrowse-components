@@ -204,10 +204,11 @@ function connectionsInWindow(
  * jitters it so coincident pairs separate; `span` is the distance itself. An
  * arc is listed once, under the region holding its near foot, else its far
  * one, else the first its span crosses. An arc draws no breakend feet; a
- * tick draws one, a stem the band's height standing on the baseline the
- * arcs rise from, with a foot `glyph.tickFootPx` long along that baseline,
- * running `foot` (1 forward, -1 back along the genome, the side its junction
- * keeps) from `position` and stopping at its region's edge.
+ * tick draws one, a stem standing on the baseline the arcs rise from,
+ * `glyph.tickStemPx` tall or the band's height where that is less, with a foot
+ * `glyph.tickFootPx` long along that baseline, running `foot` (1 forward, -1
+ * back along the genome, the side its junction keeps) from `position` and
+ * stopping at its region's edge.
  */
 export function readConnectionTables(
   host: AlignmentsTablesHostModel,

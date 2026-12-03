@@ -143,6 +143,7 @@ exports[`each call answers the tables and columns a host reads by name 1`] = `
       "intronAlpha": "number",
       "label": "object",
       "tickFootPx": "number",
+      "tickStemPx": "number",
     },
     "indicators": {
       "color": "array",
@@ -435,6 +436,7 @@ exports[`each call answers the tables and columns a host reads by name 1`] = `
       "intronAlpha": "number",
       "label": "object",
       "tickFootPx": "number",
+      "tickStemPx": "number",
     },
     "indicators": {
       "color": "array",

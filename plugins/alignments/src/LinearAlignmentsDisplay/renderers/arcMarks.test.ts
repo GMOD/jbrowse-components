@@ -4,7 +4,7 @@ import { arcsToRegionResult } from '../../features/arcs/arcRegions.ts'
 import { buildArcBandFeeds } from '../../features/arcs/bandFeed.ts'
 import { ARC_SHAPE_ARC } from '../../features/arcs/shapes.ts'
 import { makeTestPalette, makeTestRenderState } from '../testUtils.ts'
-import { ARC_LINK_MARKS } from './arcMarks.ts'
+import { ARC_LINK_MARKS, ARC_TICK_STEM_PX } from './arcMarks.ts'
 
 const block = {
   displayedRegionIndex: 0,
@@ -127,3 +127,45 @@ test('an interchromosomal arc wider than the band clamps inside its far edge', (
   expect(ink.top).toBeGreaterThanOrEqual(band.top)
   expect(ink.top).toBeLessThan(band.top + 3)
 })
+
+test.each([20, 200])(
+  'a tick stands no taller than the stem cap or its %s px band',
+  height => {
+    const feed = buildArcBandFeeds({
+      byRegion: new Map([
+        [
+          0,
+          arcsToRegionResult(
+            [],
+            [
+              {
+                x: { refName: 'chr1', bp: 500 },
+                dir: 1,
+                support: 1,
+                partnerRefNames: ['chr2'],
+                partnerLoci: [],
+              },
+            ],
+          ),
+        ],
+      ]),
+      crossRegion: [],
+      displayed: [
+        { refName: 'chr1', start: 0, end: 1000, displayedRegionIndex: 0 },
+      ],
+      colors: makeTestPalette(),
+    }).get(0)!
+    const state = {
+      ...makeTestRenderState({
+        canvasWidth: 1000,
+        readConnectionsStrokeScale: arcStrokeScale(1),
+        linkRegions: [{ anchorPx: 0, anchorBp: 0, signedPxPerBp: 1 }],
+      }),
+      arcBand: { top: 0, height, down: true },
+    }
+    const ink = ARC_LINK_MARKS[0]!.ink!(feed, block, state, 0)!
+    const capPx = ink.height - Math.min(height, ARC_TICK_STEM_PX)
+    expect(capPx).toBeGreaterThanOrEqual(0)
+    expect(capPx).toBeLessThan(2)
+  },
+)

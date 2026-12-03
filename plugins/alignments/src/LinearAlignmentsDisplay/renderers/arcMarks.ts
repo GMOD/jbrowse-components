@@ -38,6 +38,8 @@ export function arcBandState(
 export const ARC_MARKER_PX = 5
 /** A tick's breakend foot, short so neighbouring ticks' feet do not join. */
 export const ARC_TICK_FOOT_PX = 6
+/** A tick's stem in a band taller than this, so many ticks do not fence the arcs. */
+export const ARC_TICK_STEM_PX = 30
 /** How far inside the band the y scale ends, so a square at either end draws whole. */
 export const ARC_BAND_INSET_PX = ARC_MARKER_PX / 2
 
@@ -117,7 +119,7 @@ function linkParams(state: ArcBandState): LinkParams {
     valued: true,
     sizePx: sizeScale.range[0],
     sizeScale,
-    stemPx: state.arcBand.height,
+    stemPx: Math.min(state.arcBand.height, ARC_TICK_STEM_PX),
   }
 }
 

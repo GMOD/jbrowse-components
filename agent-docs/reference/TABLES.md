@@ -71,8 +71,9 @@ no compiler between them.
   apart on screen, held at the band's reach, and a host draws it the same.
   `endRefName` keeps the SA tag's spelling, as a mate's contig does.
 - An `arcTicks` row is the read-connection band's stem at a breakend whose
-  partner is on another contig: the band's height (`arcScale.heightPx`) from
-  the baseline its arcs rise from, with a foot `glyph.tickFootPx` long along
+  partner is on another contig: `glyph.tickStemPx` tall, or the band's height
+  (`arcScale.heightPx`) where that is less, from the baseline its arcs rise
+  from, with a foot `glyph.tickFootPx` long along
   that baseline, running `foot` (1 forward, -1 back along the genome, the side
   its junction keeps) and stopping at its region's edge. `foot` comes from the
   array the display's tick reads, and `alignmentsGeometry.parity.test.ts`

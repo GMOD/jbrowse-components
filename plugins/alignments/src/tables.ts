@@ -64,7 +64,10 @@ import {
 } from './LinearAlignmentsDisplay/groupLayout.ts'
 import { loadedJunctionsByGroup } from './LinearAlignmentsDisplay/groupedDataMaps.ts'
 import { junctionKeyOf } from './LinearAlignmentsDisplay/keyWindows.ts'
-import { ARC_TICK_FOOT_PX } from './LinearAlignmentsDisplay/renderers/arcMarks.ts'
+import {
+  ARC_TICK_FOOT_PX,
+  ARC_TICK_STEM_PX,
+} from './LinearAlignmentsDisplay/renderers/arcMarks.ts'
 import {
   intronAlpha,
   shouldDrawOverlaps,
@@ -974,7 +977,8 @@ function coverageScale(host: AlignmentsTablesHostModel) {
  * and a junction's `startFoot` and `endFoot` say which way its
  * breakend feet run from its two ends, each `glyph.footPx` long. An
  * `arcTicks` row's `foot` is the way its tick's one foot runs along the
- * genome, `glyph.tickFootPx` long.
+ * genome, `glyph.tickFootPx` long, and its stem stands `glyph.tickStemPx`
+ * tall or the band's height where that is less.
  * `warnings` names what the config asked
  * for that the tables dropped. For a host that draws them itself, such as R
  * through V8. The adapters must be registered on `pluginManager`
@@ -1264,6 +1268,7 @@ function laidOutTables(
       interbaseTop: interbaseEdgePx(0, 0, 0),
       footPx: LINK_FOOT_PX,
       tickFootPx: ARC_TICK_FOOT_PX,
+      tickStemPx: ARC_TICK_STEM_PX,
     },
     readPitch: {
       featureHeight,

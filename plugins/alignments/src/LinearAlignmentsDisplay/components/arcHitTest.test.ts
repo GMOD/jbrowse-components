@@ -140,7 +140,7 @@ describe('a band of ticks and no arcs', () => {
   ]
 
   test('answers, and reports what the tick points at', () => {
-    expect(hover(300, 120, { lines })?.hit).toMatchObject({
+    expect(hover(300, 140, { lines })?.hit).toMatchObject({
       kind: 'tick',
       bp: 300,
       support: 3,
@@ -148,11 +148,12 @@ describe('a band of ticks and no arcs', () => {
     })
   })
 
-  test('the highlight traces the full-band vertical the tick draws, its round tip as its own subpath, and its foot', () => {
-    expect(hover(300, 120, { lines })!.highlight.d.split('M')).toEqual([
+  test('the highlight traces the capped vertical the tick draws, its round tip as its own subpath, and its foot', () => {
+    expect(hover(300, 120, { lines })).toBeUndefined()
+    expect(hover(300, 140, { lines })!.highlight.d.split('M')).toEqual([
       '',
-      '300 160L300 100',
-      expect.stringMatching(/^299\.06\S* 100(L\S+ \S+)+L300\.93\S* 100$/),
+      '300 160L300 130',
+      expect.stringMatching(/^299\.06\S* 130(L\S+ \S+)+L300\.93\S* 130$/),
       `300 159.0641353123017L${300 + ARC_TICK_FOOT_PX} 159.0641353123017`,
     ])
   })
