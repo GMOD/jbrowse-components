@@ -178,7 +178,7 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-canreanchor">**canReanchor**</span><br><code>boolean</code> |  |
 | <span id="getter-visiblebpspan">**visibleBpSpan**</span><br><code>number</code> | the bp the canvas spans: a lane's bpPerPx is this times its rung over `canvasWidthPx`, so the two read one width or every lane but the anchor is scaled against a box it doesn't fill |
 | <span id="getter-windowgroups">**windowGroups**</span><br><code>{ shown: MultiWayGroup[]; fit: MultiWayGroup[]; }</code> | the groups the settled blocks meet, cut as `windowGroupsOn` cuts them |
-| <span id="getter-keyrows">**keyRows**</span><br><code>number</code> | the lines the key row takes: the marks every lane source draws alike, whose longest list is known before a draw (the ribbons' orientation, a mismatch, a lane's sequence and its dashed join), laid across the canvas. None where no lane is placed, so a pan that draws more or less moves no lane |
+| <span id="getter-keyrows">**keyRows**</span><br><code>number</code> | the lines the key row takes: the marks every lane source draws alike, whose longest list is known before a draw (the ribbons' orientation, a mismatch, a lane's sequence and its deletion box), laid across the canvas. None where no lane is placed, so a pan that draws more or less moves no lane |
 | <span id="getter-keybandpx">**keyBandPx**</span><br><code>number</code> | the band above the anchor lane the key row stands in, which no lane enters |
 | <span id="getter-svgcontrolsstrip">**svgControlsStrip**</span><br><code>SvgControlsStrip</code> | the key row's band as far as it shows above the scroll, which the SVG export leaves out, keying in a gutter of its own |
 | <span id="getter-visiblegroups">**visibleGroups**</span><br><code>MultiWayGroup[]</code> | uncut at the viewport edge, cut only at a displayed region's end |
@@ -229,7 +229,7 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-genetextof">**geneTextOf**</span><br><code>(feature: Feature) =&gt; string &#124; undefined</code> |  |
 | <span id="getter-genecolorscales">**geneColorScales**</span><br><code>ColorScale[]</code> | keys every lane, over the settled window, or the anchor lane alone where every lane's values are too many to list |
 | <span id="getter-colorscales">**colorScales**</span><br><code>ColorScale[]</code> |  |
-| <span id="getter-lanesequencescales">**laneSequenceScales**</span><br><code>ColorScale[]</code> | the key to an alignment lane's sequence bar and, where one is drawn, the dashed join across a hole |
+| <span id="getter-lanesequencescales">**laneSequenceScales**</span><br><code>ColorScale[]</code> | the key to an alignment lane's sequence bar and, where one is drawn, the deletion box across a hole |
 | <span id="getter-keyrowscales">**keyRowScales**</span><br><code>ColorScale[]</code> | the scales the key row lists: the marks every lane source draws alike |
 | <span id="getter-legendspec">**legendSpec**</span><br><code>LegendSpec</code> | the floating key: every scale the key row leaves out, the colors data picks, such as a gene's or a ribbon field's |
 | <span id="getter-legendright">**legendRight**</span><br><code>number</code> |  |

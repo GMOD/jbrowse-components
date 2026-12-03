@@ -79,6 +79,7 @@ import { bandInk } from '@jbrowse/synteny-core'
 function bandInk(): {
   text: string
   sequence: string
+  deletion: string
   divider: string
   gridline: string
   stripe: string
