@@ -569,6 +569,45 @@ function checkViewReferences(
   }
 }
 
+// The views whose own `filter` tests synteny alignments
+const COMPARATIVE_VIEWS = new Set([
+  'CircularView',
+  'DotplotView',
+  'LinearSyntenyView',
+])
+
+// A synteny filter reads each alignment's columns and evaluates no `jexl:`, so
+// such an entry matches nothing and hides every alignment
+function checkComparativeFilter(
+  filter: unknown,
+  where: string,
+  report: Report,
+) {
+  filterEntriesOf(filter).forEach((entry, i) => {
+    if (entry.field.startsWith('jexl:')) {
+      report.add({
+        level: 'error',
+        where: `${where}[${i}]`,
+        message: `a synteny filter evaluates no jexl: expression, so '${entry.field}' hides every alignment: test a field, as { field: 'identity', gte: 0.9 }`,
+        rule: 'comparative-filter',
+      })
+    }
+  })
+}
+
+function checkRibbonFilter(
+  { lifted, slots, where }: DisplayNode,
+  report: Report,
+) {
+  if (declaresSlot(slots, ['ribbons', 'filter']) && isRecord(lifted.ribbons)) {
+    checkComparativeFilter(
+      lifted.ribbons.filter,
+      `${where}.ribbons.filter`,
+      report,
+    )
+  }
+}
+
 function checkSessionView(
   view: Record<string, unknown>,
   manifest: ConfigManifest,
@@ -587,6 +626,9 @@ function checkSessionView(
     return
   }
   checkViewReferences(view, where, report, ctx)
+  if (typeof view.type === 'string' && COMPARATIVE_VIEWS.has(view.type)) {
+    checkComparativeFilter(view.filter, `${where}.filter`, report)
+  }
 
   if (
     entry.builtTracksAt &&
@@ -1235,6 +1277,7 @@ const DISPLAY_CHECKS = [
   checkAlignmentsFilters,
   checkRowFilters,
   checkRowAnnotations,
+  checkRibbonFilter,
 ]
 
 function checkMarkDisplays(

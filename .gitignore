@@ -125,7 +125,7 @@ test_data/jb2bench_link/
 # Built by the runtime-plugin browser suite before it runs, from
 # example-plugins/score-example, so it cannot go stale against that source.
 test_data/runtime_plugin/build/
-# Local agent settings stay untracked, but the three jbrowse-* skills are shared
+# Local agent settings stay untracked, but the four jbrowse-* skills are shared
 # tools: the docs point readers at them, scripts/sync-skills-repo.ts publishes
 # them to cmdcolin/jbrowse-skills, and jbrowse-authoring's config-types.md is
 # written by `pnpm autogen`. So they are committed and anything else a

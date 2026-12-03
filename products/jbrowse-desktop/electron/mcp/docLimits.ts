@@ -71,6 +71,11 @@ export const DOC_TOPICS = {
     summary:
       "Plotting a track's features as ggplot2 does, with LinearMarkDisplay: marks, encodings, transform steps, scales, facets and rows, each with its ggplot2 and Vega-Lite name",
   },
+  settings: {
+    file: 'website/docs/config_guides/grammar.md',
+    summary:
+      'The encoding, facet, rows and filter settings of a track config: what each says, and tables of which displays take it',
+  },
   tutorials: {
     file: 'products/jbrowse-desktop/electron/mcp/docs/tutorials.generated.md',
     summary:
