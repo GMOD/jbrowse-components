@@ -161,9 +161,12 @@ export function getMethBins(
           const rp = readPos + j
           const rf = refPos + j
           if (rf >= lo && rf < hi && !methBins[rf - lo]) {
-            methBins[rf - lo] =
+            const context =
               (fillForward ? cytosineContextBit(seq, rp, false, mask) : 0) ||
               (fillReverse ? cytosineContextBit(seq, rp, true, mask) : 0)
+            if (context) {
+              methBins[rf - lo] = context
+            }
           }
         }
         readPos += len
