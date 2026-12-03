@@ -383,9 +383,6 @@ export default function stateModelFactory() {
         try {
           // the user can close the view during any await, and MST only warns
           // about a write to a dead node, so check after each one
-          // no stat() first: its one-byte range stays in Chrome's cache, and
-          // from a server that compresses the file the read then ends at that
-          // byte with no error
           const data = await fetchAndMaybeUnzip(
             openLocation(src, getEnv(self).pluginManager),
           )

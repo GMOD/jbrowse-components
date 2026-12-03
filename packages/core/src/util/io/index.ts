@@ -143,6 +143,29 @@ export function openLocation(
 }
 
 /**
+ * Whether a file is at `location`, asked without reading any of it. A URL gets a
+ * HEAD: a one-byte range stays in Chrome's cache, and from a server that
+ * compresses the file the next whole read ends at that byte with no error.
+ */
+export async function locationExists(
+  location: FileLocation,
+  pluginManager?: PluginManager,
+) {
+  const localPath = locationLocalPath(location)
+  const found =
+    localPath !== undefined && (isNode || isElectron)
+      ? // eslint-disable-next-line no-restricted-syntax -- a file on disk
+        new LocalFile(localPath).stat().then(() => true)
+      : isUriLocation(location)
+        ? getFetcher(location, pluginManager)(
+            resolveUriLocation(location).uri,
+            { method: 'HEAD', cache: 'no-store' },
+          ).then(response => response.ok)
+        : Promise.resolve(false)
+  return found.catch(() => false)
+}
+
+/**
  * Open a tabix-style index (TBI or CSI) and return it under the correct
  * filehandle key for `new TabixIndexedFile(...)`. Centralizes the CSI-vs-TBI
  * branch so callers can't mismatch the two — e.g. writing `=== 'CSI'` on both

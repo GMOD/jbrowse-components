@@ -7,7 +7,7 @@ import {
 } from '@jbrowse/core/util'
 import { deepMerge } from '@jbrowse/core/util/deepMerge'
 import { detectIndexLocation } from '@jbrowse/core/util/indexCandidates'
-import { openLocation, resolveUriLocation } from '@jbrowse/core/util/io'
+import { locationExists, resolveUriLocation } from '@jbrowse/core/util/io'
 import {
   UNKNOWN,
   getFileName,
@@ -344,14 +344,9 @@ export default function f(pluginManager: PluginManager) {
               // captured so a probe that resolves after the user has moved to
               // another file cannot write the wrong answer into the form
               const probedFor = trackData
-              detectIndexLocation(trackData, async location => {
-                try {
-                  await openLocation(location, pluginManager).stat()
-                  return true
-                } catch {
-                  return false
-                }
-              })
+              detectIndexLocation(trackData, location =>
+                locationExists(location, pluginManager),
+              )
                 .then(found => {
                   if (found && self.trackData === probedFor) {
                     self.setDetectedIndex(found, getFileName(found))

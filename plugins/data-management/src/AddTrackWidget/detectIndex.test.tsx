@@ -15,12 +15,10 @@ const mockPresent = new Set<string>()
 
 jest.mock('@jbrowse/core/util/io', () => ({
   ...jest.requireActual('@jbrowse/core/util/io'),
-  openLocation: (location: { uri?: string }) => ({
-    stat: () =>
-      location.uri !== undefined && mockPresent.has(location.uri)
-        ? Promise.resolve({ size: 1 })
-        : Promise.reject(new Error('not found')),
-  }),
+  locationExists: (location: { uri?: string }) =>
+    Promise.resolve(
+      location.uri !== undefined && mockPresent.has(location.uri),
+    ),
 }))
 
 function widget(present: string[]) {

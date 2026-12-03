@@ -153,6 +153,13 @@ const restrictedSyntax = [
   noAnyStateTreeNode,
 ]
 
+const noRemoteStat = {
+  selector:
+    "CallExpression[callee.property.name='stat']:not([callee.object.name=/^(fs|fsp|fsPromises|promises)$/]):not([callee.object.property.name='promises'])",
+  message:
+    "Do not call `stat()` on a filehandle: for a URL it is a one-byte range request that stays in Chrome's cache, and from a server that compresses the file the next whole read returns that one byte with no error. Ask whether a file is there with `locationExists`, and learn its length from the read itself. A file on disk takes `// eslint-disable-next-line no-restricted-syntax -- a file on disk`.",
+}
+
 // An `untracked` read is a claim about an autorun's dependency set, and only
 // three claims are true. The per-region fetch autorun carried two "perf guards"
 // (`isLoading`, `loadedRegions`, "would re-fire mid-fetch") that were measured
@@ -229,6 +236,7 @@ const sourceRestrictedSyntax = [
   noNoOpStatusCallbackDefault,
   noUnexplainedUntracked,
   noFileExtensionRegex,
+  noRemoteStat,
   ...noHtmlStitching,
 ]
 
