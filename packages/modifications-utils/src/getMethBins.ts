@@ -59,9 +59,10 @@ export interface MethBins {
  * offsets of `window` (the whole read without one), indexed from `refStart`.
  * Only cytosines in `context` are considered (default CpG), one key or a set
  * of levels such as `['CHG', 'CHH']`: plants methylate CHG and CHH, and
- * neurons CpH; `contextBins` keeps the level each one is in. A cytosine in context that the MM tag left implicit bins as
- * unmethylated (probability 0) where the tag allows it: no `?` skip flag
- * on a 5mC or 5hmC group that `isVisible` keeps. A hidden group drops out of
+ * neurons CpH; `contextBins` keeps the level each one is in. A cytosine in
+ * context that the MM tag left implicit bins as unmethylated (probability 0)
+ * where the tag allows it: no `?` skip flag on a 5mC or 5hmC group that
+ * `isVisible` keeps. A hidden group drops out of
  * that check, since the fill then claims nothing about its type.
  *
  * Every ML probability is `(N + 0.5) / 256`, which float32 holds exactly.

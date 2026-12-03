@@ -25,16 +25,17 @@ import type { ModificationEntry } from './webglRpcTypes.ts'
  * CSR-style layout: `positions` is the sorted distinct positions, `offsets`
  * says where each one's entries live, and the per-entry arrays are read by
  * index. The two strings become one `Uint8Array` of indices into a label table
- * with one string per distinct (modType, noMod, base, context), and the color is kept
- * as the packed ABGR u32 it already was and formatted at hover time.
+ * with one string per distinct (modType, noMod, base, context), and the color
+ * is kept as the packed ABGR u32 it already was and formatted at hover time.
  *
  * The aggregation is identical to what it replaced, down to two things that
  * look incidental and are not:
  *
  * - `base` is NOT part of the group key, so two calls at one position agreeing
- *   on (modType, noMod, context, color) merge and the label comes from whichever arrived
- *   first. That is preserved by resolving the label when a group is created and
- *   never again, rather than by keying on base — which would split them.
+ *   on (modType, noMod, context, color) merge and the label comes from
+ *   whichever arrived first. That is preserved by resolving the label when a
+ *   group is created and never again, rather than by keying on base — which
+ *   would split them.
  * - The rows within a position keep arrival order, which is the order the old
  *   `result[position]` array was pushed in and therefore the order the tooltip
  *   lists them.
@@ -57,8 +58,8 @@ export interface ModTooltipIndex {
   modTooltipColors: Uint32Array
   // Index into modTooltipLabels.
   modTooltipLabelIds: Uint16Array
-  // One per distinct (modType, noMod, base, context) — a handful of strings, cloned as
-  // themselves.
+  // One per distinct (modType, noMod, base, context) — a handful of strings,
+  // cloned as themselves.
   modTooltipLabels: string[]
 }
 
