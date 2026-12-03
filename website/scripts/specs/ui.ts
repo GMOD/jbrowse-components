@@ -774,6 +774,8 @@ export const uiSpecs: ScreenshotSpec[] = [
               pileup: { mark: { height: 1 } },
               readConnections: { show: true },
               junctions: { show: false },
+              // one key for the three, where the father's right flank holds no arc
+              ...(id === 'HG02032' ? { legend: { show: true } } : {}),
             })),
           ],
         },
