@@ -605,26 +605,44 @@ function contextsUnder(
   })
 }
 
+function callsIn(t: AlignmentTables, level: string) {
+  const { position, read, context } = t.modifications
+  return new Set(
+    Array.from(position).flatMap((p, i) =>
+      context[i] === level ? [`${t.reads.id[read[i]!]} ${p}`] : [],
+    ),
+  )
+}
+
 test('a methylation call names its cytosine context, the view\u2019s one level included', async () => {
   const cpg = await contextsUnder(ARABIDOPSIS_METHYLATED, 'modifications')
-  expect(cpg.modifications.position.length).toBeGreaterThan(100)
-  expect(new Set(cpg.modifications.context)).toEqual(new Set(['CG']))
+  const chg = await contextsUnder(ARABIDOPSIS_METHYLATED, 'modifications', [
+    'CHG',
+  ])
   const nonCpg = await contextsUnder(ARABIDOPSIS_METHYLATED, 'modifications', [
     'CHG',
     'CHH',
   ])
-  expect(new Set(nonCpg.modifications.context)).toEqual(new Set(['CHG', 'CHH']))
   const all = await contextsUnder(ARABIDOPSIS_METHYLATED, 'modifications', [
     'CG',
     'CHG',
     'CHH',
   ])
-  for (const level of ['CG', 'CHG', 'CHH']) {
-    expect(all.modifications.context).toContain(level)
-  }
-  expect(
-    all.modifications.context.filter(c => c !== '').length,
-  ).toBeGreaterThan(all.modifications.context.length * 0.9)
+  expect(new Set(cpg.modifications.context)).toEqual(new Set(['CG']))
+  expect(new Set(chg.modifications.context)).toEqual(new Set(['CHG']))
+  expect(new Set(nonCpg.modifications.context)).toEqual(new Set(['CHG', 'CHH']))
+  // every call under All is a 5mC or 5hmC one at a cytosine the read
+  // settles, so each is named
+  expect(new Set(all.modifications.type)).toEqual(new Set(['m', 'h']))
+  expect(new Set(all.modifications.context)).toEqual(
+    new Set(['CG', 'CHG', 'CHH']),
+  )
+  expect(callsIn(cpg, 'CG').size).toBe(cpg.modifications.position.length)
+  expect(callsIn(chg, 'CHG').size).toBe(chg.modifications.position.length)
+  expect(callsIn(cpg, 'CG').size).toBeGreaterThan(100)
+  expect(callsIn(chg, 'CHG').size).toBeGreaterThan(100)
+  expect(callsIn(cpg, 'CG')).toEqual(callsIn(all, 'CG'))
+  expect(callsIn(chg, 'CHG')).toEqual(callsIn(all, 'CHG'))
 })
 
 test('bisulfite names each call\u2019s context on both strands', async () => {
