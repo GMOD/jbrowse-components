@@ -394,15 +394,6 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
             { trackId: 'celegans_my2693_illumina', height: 170 },
             { trackId: 'celegans_my2693_hifi', height: 170 },
           ],
-          highlight: [
-            {
-              assemblyName: 'ce11',
-              refName: 'chrIII',
-              start: 8_852_592,
-              end: 8_861_461,
-              label: "N2's Cer1",
-            },
-          ],
         },
       ],
     }),

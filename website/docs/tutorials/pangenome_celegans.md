@@ -459,7 +459,7 @@ with the reads:
 - Beside **Layout** in its key, open **more** and pick **Tube map on
   reference**.
 
-<Figure caption="plg-1 with ce11's and MY2693's paths as tubes on ce11's coordinates, above MY2693's Illumina and HiFi reads. The shading marks N2's Cer1 across every track." src="/img/pangenome/worm_plg1_reads.png" />
+<Figure caption="plg-1 with ce11's and MY2693's paths as tubes on ce11's coordinates, above MY2693's Illumina and HiFi reads. The long box on ce11's tube is N2's Cer1." src="/img/pangenome/worm_plg1_reads.png" />
 
 MY2693's tube passes beneath the Cer1's segment without entering it, from one
 end to the other, where the reads' coverage stops and starts again and the
