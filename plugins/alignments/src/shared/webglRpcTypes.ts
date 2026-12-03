@@ -64,4 +64,7 @@ export interface ModificationEntry {
   // logic are shared with the modified bucket, but `prob` is the confidence the
   // base is UNmodified and tooltips label it "Unmodified <base>", not "5mC".
   noMod?: boolean
+  // The `cytosineContextBit` of a methylation call under a context filter (the
+  // 2-color modBAM view, bisulfite); absent for every other call.
+  context?: number
 }

@@ -38,6 +38,7 @@ export type InstanceArrays = Pick<
   | 'modificationReadIndices'
   | 'modificationTypeIndices'
   | 'modificationNoMod'
+  | 'modificationContexts'
   | 'modificationTypes'
   | 'perBaseQualPositions'
   | 'perBaseQualScores'
@@ -164,7 +165,7 @@ function countBelow(at: Uint32Array, end: number) {
 function drawnModifications(a: InstanceArrays, remap: Int32Array) {
   const at = drawnInstances(a.modificationReadIndices, remap)
   const { modificationProbabilities, modificationTypeIndices } = a
-  const { modificationNoMod } = a
+  const { modificationNoMod, modificationContexts } = a
   return {
     modificationPositions: gather(
       a.modificationPositions,
@@ -186,6 +187,9 @@ function drawnModifications(a: InstanceArrays, remap: Int32Array) {
     modificationNoMod:
       modificationNoMod &&
       gather(modificationNoMod, at, new Uint8Array(at.length)),
+    modificationContexts:
+      modificationContexts &&
+      gather(modificationContexts, at, new Uint8Array(at.length)),
     modificationTypes: a.modificationTypes,
   }
 }

@@ -6,6 +6,7 @@ import {
 } from '@jbrowse/core/ui/palette'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import {
+  cytosineContextBit,
   cytosineContextMask,
   getMethBins,
   getModPositions,
@@ -14,7 +15,6 @@ import {
   getModTag,
   getModTypes,
   isMethylationFillType,
-  matchesCytosineContextMask,
 } from '@jbrowse/modifications-utils'
 
 import { forEachMaxProbMod } from '../../shared/getMaxProbModAtEachPosition.ts'
@@ -234,8 +234,14 @@ export function extractMethylation(
     return
   }
   const { start: regionStart, end: regionEnd } = region
-  const { refStart, methBins, methProbs, hydroxyMethBins, hydroxyMethProbs } =
-    getMethBins(modData, filter.context, type => admitsCode(filter, type))
+  const {
+    refStart,
+    methBins,
+    methProbs,
+    hydroxyMethBins,
+    hydroxyMethProbs,
+    contextBins,
+  } = getMethBins(modData, filter.context, type => admitsCode(filter, type))
 
   const methStrand = strand === -1 ? -1 : 1
   const kStart = Math.max(0, regionStart - featureStart - refStart)
@@ -275,6 +281,7 @@ export function extractMethylation(
           : ABGR_UNMODIFIED,
       prob: isHydroxy ? hProb : isMeth ? mProb : noModProb,
       noMod: !isHydroxy && !isMeth,
+      context: contextBins[k],
     })
   }
 }
@@ -364,12 +371,11 @@ export function extractBisulfite(
     1,
     (genomicPos, queryOffset) => {
       const ri = genomicPos - regionSequenceStart
-      if (
-        ri >= 0 &&
-        ri < refLen &&
-        regionSequence[ri] === wantRef &&
-        matchesCytosineContextMask(regionSequence, ri, flip, contextMask)
-      ) {
+      const context =
+        ri >= 0 && ri < refLen && regionSequence[ri] === wantRef
+          ? cytosineContextBit(regionSequence, ri, flip, contextMask)
+          : 0
+      if (context) {
         const readBase = seq[queryOffset]?.toUpperCase()
         const methylated = readBase === methRead
         const unmethylated = readBase === unmethRead
@@ -391,6 +397,7 @@ export function extractBisulfite(
             color: methylated ? ABGR_5MC_METHYLATED : ABGR_UNMODIFIED,
             prob: 1,
             noMod: !methylated,
+            context,
           })
         }
       }

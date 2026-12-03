@@ -287,6 +287,8 @@ export interface WorkerPileupData {
   // probability is the confidence of that). modType stays the canonical mod code
   // in both buckets, so this is the only thing that tells them apart.
   modificationNoMod?: Uint8Array
+  // `cytosineContextLevelOf` names each methylation call's context; 0 for none.
+  modificationContexts?: Uint8Array
 
   // Per-base quality overlay data — only populated under the perBaseQuality base layer.
   // One entry per ref-aligned base inside the region; main thread paints

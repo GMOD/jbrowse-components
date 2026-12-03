@@ -1,6 +1,7 @@
 import { methylated5mC } from '@jbrowse/core/ui/theme'
 import { SimpleFeature } from '@jbrowse/core/util'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
+import { cytosineContextLevelOf } from '@jbrowse/modifications-utils'
 
 import { dropBisulfiteConversions, extractBisulfite } from './extract.ts'
 
@@ -160,6 +161,44 @@ describe('single-color mode (twoColor false) draws methylated only', () => {
       [8, 1],
     ])
     expect([...single]).toEqual([...two])
+  })
+})
+
+describe('each call carries the context of the cytosine it reads', () => {
+  const TOP = 'ACGATAGACATT'
+  const BOTTOM = 'ACGACAAACATT'
+  const contextsOf = (opts: { strand: number; flags: number; seq: string }) =>
+    run(opts, 'all').map(e => [
+      e.position,
+      cytosineContextLevelOf(e.context ?? 0),
+    ])
+
+  test('read 1 forward and both reads of a 97/145 pair read the top strand', () => {
+    const top = [
+      [1, 'CG'],
+      [4, 'CHG'],
+      [8, 'CHH'],
+    ]
+    expect(contextsOf({ strand: 1, flags: 0, seq: TOP })).toEqual(top)
+    expect(contextsOf({ strand: 1, flags: 97, seq: TOP })).toEqual(top)
+    expect(contextsOf({ strand: -1, flags: 145, seq: TOP })).toEqual(top)
+  })
+
+  test('a flag-16 read and a forward read 2 read the bottom strand', () => {
+    const bottom = [
+      [2, 'CG'],
+      [6, 'CHG'],
+    ]
+    expect(contextsOf({ strand: -1, flags: 16, seq: BOTTOM })).toEqual(bottom)
+    expect(contextsOf({ strand: 1, flags: 161, seq: BOTTOM })).toEqual(bottom)
+  })
+
+  test('a narrower set keeps the level of each call it admits', () => {
+    expect(
+      run({ strand: 1, flags: 0, seq: TOP }, ['CHG', 'CHH']).map(e =>
+        cytosineContextLevelOf(e.context ?? 0),
+      ),
+    ).toEqual(['CHG', 'CHH'])
   })
 })
 

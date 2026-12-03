@@ -5,7 +5,10 @@ import {
 } from '@jbrowse/core/ui/theme'
 import { SimpleFeature } from '@jbrowse/core/util'
 import { cssColorToABGR, packAbgr } from '@jbrowse/core/util/colorBits'
-import { detectSimplexModifications } from '@jbrowse/modifications-utils'
+import {
+  cytosineContextLevelOf,
+  detectSimplexModifications,
+} from '@jbrowse/modifications-utils'
 
 import {
   DEFAULT_BASES_FILTER,
@@ -562,6 +565,83 @@ describe('the fill view keeps a read’s non-cytosine modifications', () => {
       [104, 'h'],
       [106, 'm'],
     ])
+  })
+})
+
+describe('each methylation call carries the context of its cytosine', () => {
+  // template CAGCATCGAA: CHG at 0, CHH at 3, CpG at 6; the tag calls the CHG,
+  // and the fill paints the other two unmethylated
+  function contextsOf(
+    seq: string,
+    strand: -1 | 1,
+    mm: string,
+    spec: LayerSpec = {
+      field: 'modifications',
+      unmodified: true,
+      filter: basesFilterOf([{ field: 'context' }]),
+    },
+  ) {
+    const layer = layerForTest(spec)
+    const region = { refName: 'ctgA', start: 100, end: 110 } as Region
+    const out: ModificationEntry[] = []
+    const modData = extractModifications(
+      new SimpleFeature({
+        uniqueId: 'ctx',
+        refName: 'ctgA',
+        start: 100,
+        end: 110,
+        strand,
+        CIGAR: '10M',
+        seq,
+        tags: { MM: mm, ML: [230, 240] },
+      }),
+      0,
+      100,
+      strand,
+      region,
+      layer,
+      new Set<string>(),
+      new Map<string, ModificationType>(),
+      out,
+    )
+    if (isMethylationView(layer) && modData) {
+      extractMethylation(0, 100, strand, region, modData, out, layer.filter)
+    }
+    return out.map(m => [
+      m.position,
+      m.modType,
+      m.noMod,
+      m.context === undefined ? undefined : cytosineContextLevelOf(m.context),
+    ])
+  }
+
+  test('forward read: called and filled cytosines alike', () => {
+    expect(contextsOf('CAGCATCGAA', 1, 'C+m,0;')).toEqual([
+      [100, 'm', false, 'CHG'],
+      [103, 'm', true, 'CHH'],
+      [106, 'm', true, 'CG'],
+    ])
+  })
+
+  test('reverse read: the context is read on the template', () => {
+    expect(contextsOf('TTCGATGCTG', -1, 'C+m,0;')).toEqual([
+      [103, 'm', true, 'CG'],
+      [106, 'm', true, 'CHH'],
+      [109, 'm', false, 'CHG'],
+    ])
+  })
+
+  test('a 6mA call beside them, and the by-type view, carry none', () => {
+    expect(contextsOf('CAGCATCGAA', 1, 'C+m?,0;A+a,0;')).toEqual([
+      [101, 'a', false, undefined],
+      [100, 'm', false, 'CHG'],
+    ])
+    expect(
+      contextsOf('CAGCATCGAA', 1, 'C+m?,0;', {
+        field: 'modifications',
+        filter: basesFilterOf([{ field: 'context' }]),
+      }),
+    ).toEqual([[100, 'm', false, undefined]])
   })
 })
 

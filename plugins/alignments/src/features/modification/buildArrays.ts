@@ -20,6 +20,7 @@ export function buildModificationArrays(modifications: ModificationEntry[]) {
   // both buckets, so type alone can't tell them apart — without this the hit
   // test labeled a blue unmodified mark with the mod's own name.
   const modificationNoMod = new Uint8Array(kept)
+  const modificationContexts = new Uint8Array(kept)
   const modificationTypes: string[] = []
   const modTypeToIdx = new Map<string, number>()
   for (let i = 0; i < kept; i++) {
@@ -39,6 +40,7 @@ export function buildModificationArrays(modifications: ModificationEntry[]) {
     }
     modificationTypeIndices[i] = typeIdx
     modificationNoMod[i] = m.noMod ? 1 : 0
+    modificationContexts[i] = m.context ?? 0
   }
   return {
     modificationPositions,
@@ -47,6 +49,7 @@ export function buildModificationArrays(modifications: ModificationEntry[]) {
     modificationReadIndices,
     modificationTypeIndices,
     modificationNoMod,
+    modificationContexts,
     modificationTypes,
   }
 }
