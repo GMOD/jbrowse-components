@@ -77,13 +77,17 @@ and resolves it against the graph.
 - **Scale types** add `sqrt`, whose default domain centres on the
   length-weighted mean depth. A width scale draws zero as a hairline beneath
   its range
-- **Core's schemes** are `rainbow`, `random` (a hash of the value, stable
-  across cuts, where an ordinal scale deals by arrival), `rank`, the depth and
-  length gradient, and the walk families `grey`, `blue`, `red`, `purple`,
-  `green` and `orange`. Each family runs between two hues mixed in oklab, so
-  the names stay core's beside ColorBrewer's one-hue `blues` and `reds`
-- **`unknown`** paints what a field has no value for: an off-reference node
-  under `position`, an unranked one under `rank`
+- **Core's schemes** are `rainbow` (the reference ramp, red to magenta),
+  `wheel` (Bandage's whole hue circle, which its by-order colouring took),
+  `random` (a hash of the value, stable across cuts, where an ordinal scale
+  deals by arrival), `rank`, `depth` and `length`, each its own gradient, and
+  the walk families `grey`, `blue`, `red`, `purple`, `green` and `orange`. Each
+  family runs between two hues mixed in oklab, so the names stay core's beside
+  ColorBrewer's one-hue `blues` and `reds`. A scheme may take Vega-Lite's
+  `{ name, extent }`, as walks lifted together split a family's ramp
+- **`invalid`** paints what a field has no value for, as ADR-240 rules: an
+  off-reference node under `position`, an unranked one under `rank`. `unknown`
+  is a value outside the domain
 - **`position` is an interval field**, painted along a node from its start to
   its end
 - **`lightness`** is a graph channel: a colour mixed toward the paper and kept
