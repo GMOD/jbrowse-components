@@ -74,8 +74,9 @@ no compiler between them.
   partner is on another contig: the band's height (`arcScale.heightPx`) from
   the baseline its arcs rise from, with a foot `glyph.tickFootPx` long along
   that baseline, running `foot` (1 forward, -1 back along the genome, the side
-  its junction keeps) and stopping at its region's edge. `foot` is read off
-  the tick the display draws (`alignmentsGeometry.parity.test.ts`).
+  its junction keeps) and stopping at its region's edge. `foot` comes from the
+  array the display's tick reads, and `alignmentsGeometry.parity.test.ts`
+  checks it against the drawn tick.
 - `junctions` rows come by section, then the junctions within one reference
   before the joins between two, each the fewest reads first (`inPaintOrder`).
   The display paints region by region in that order, so across regions the

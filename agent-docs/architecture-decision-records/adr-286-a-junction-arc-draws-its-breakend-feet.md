@@ -100,4 +100,5 @@ until the 2026-12-02 amendment left it to the junctions band.
 
 - A foldback's arc over the coverage ends in two feet pointing the same way,
   checked in a jb2export of COLO829 at chr3:26,621,800-26,623,600.
-- Of the tables, only `junctions` states feet (`startFoot`, `endFoot`).
+- Of the tables, `junctions` states feet (`startFoot`, `endFoot`) and
+  `arcTicks` the interchromosomal tick's one foot (`foot`); `arcs` states none.

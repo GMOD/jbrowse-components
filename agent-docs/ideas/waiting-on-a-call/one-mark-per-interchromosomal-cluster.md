@@ -27,8 +27,9 @@ Either way the hover says `±window` and the arc arm matches the tick arm.
 
 Take it with `cancer_sv/k562_bcr_abl_split` and HG002 300x at 1:2,000,000 open; it changes every published
 translocation figure. What waits here is the mate pairs: the default track
-draws no interchromosomal mark for them, and the per-read arcs give a mate
-link no orientation since ADR-286.
+draws no interchromosomal mark for them, and between two displayed
+chromosomes the per-read arcs give a mate link no orientation since ADR-286;
+only the tick for an off-screen mate keeps a foot.
 
 Split reads are decided in
 [ADR-297](../../architecture-decision-records/adr-297-the-junctions-band-joins-split-reads-between-chromosomes.md).
