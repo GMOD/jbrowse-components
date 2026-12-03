@@ -190,14 +190,14 @@ describe('cytosineContextBit', () => {
   const seq = 'CGCAGCATCAcgcagcatCNCANCGNcAGC'
 
   test('names the level the template spells, under every set admitting it, on both strands', () => {
-    const sets = [
+    const sets: readonly (readonly CytosineContextLevel[] | 'all')[] = [
       ['CG'],
       ['CHG'],
       ['CHH'],
       ['CG', 'CHG'],
       ['CHG', 'CHH'],
       'all',
-    ] as const
+    ]
     for (const contexts of sets) {
       const mask = cytosineContextMask(contexts)
       for (const isReverse of [false, true]) {
@@ -207,7 +207,7 @@ describe('cytosineContextBit', () => {
           )
           const admitted =
             spelled !== undefined &&
-            (contexts === 'all' || contexts.some(level => level === spelled))
+            (contexts === 'all' || contexts.includes(spelled))
           expect(
             cytosineContextLevelOf(
               cytosineContextBit(seq, pos, isReverse, mask),
