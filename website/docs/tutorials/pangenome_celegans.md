@@ -63,10 +63,10 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 
 ```bash
 # Debian/Ubuntu
-sudo apt install bcftools tabix minimap2 sra-toolkit
+sudo apt install bcftools tabix minimap2 sra-toolkit samtools
 # or conda, which has every tool above
 conda install -c bioconda -c conda-forge minigraph k8 bcftools htslib \
-  gfatools ncbi-datasets-cli minimap2 purge_dups sra-tools
+  gfatools ncbi-datasets-cli minimap2 purge_dups sra-tools samtools
 # or Linux x86_64 binaries for the tools apt lacks
 wget -P ~/.local/bin \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/datasets \
