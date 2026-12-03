@@ -631,6 +631,12 @@ describe('each methylation call carries the context of its cytosine', () => {
     ])
   })
 
+  test('a 5hmC call at a cytosine no 5mC call names carries it too', () => {
+    expect(contextsOf('CAGCATCGAA', 1, 'C+h?,0;')).toEqual([
+      [100, 'h', false, 'CHG'],
+    ])
+  })
+
   test('a 6mA call beside them, and the by-type view, carry none', () => {
     expect(contextsOf('CAGCATCGAA', 1, 'C+m?,0;A+a,0;')).toEqual([
       [101, 'a', false, undefined],
