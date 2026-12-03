@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "A genome graph's drawing is one spec in the displays' grammar, held by bandage-core and spoken by the graph plugin, BandageJS, bandage-figure and ggbandage: `nodes`, `links`, `sites`, `threads`, `tubes` and `walks` are parts with `encoding`, every line's width is `strokeWidth`, `data` holds the read, `transform` the graph's steps before layout, `stat` what a part computes, and `layout` is an object of its own. Amends ADR-238"
+summary: "A genome graph's drawing is one spec in the displays' grammar, shared by the graph plugin, BandageJS, bandage-figure and ggbandage: parts with `encoding`, `strokeWidth` for every line, `data` for the read, `transform` and `stat` for steps and summaries, and `layout` as an object. Amends ADR-238"
 ---
 
 # ADR-299: A genome graph speaks the display grammar
