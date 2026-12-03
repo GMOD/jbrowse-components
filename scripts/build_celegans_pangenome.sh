@@ -138,7 +138,7 @@ echo "== fetch each assembly with its sequence report"
 while read -r acc name; do
   dir="ncbi/$acc"
   if [ ! -s "$dir/fna.sha256" ]; then
-    rm -rf "$dir" "ncbi/$acc.zip"
+    rm -rf "$dir" "$dir.tmp" "ncbi/$acc.zip"
     datasets download genome accession "$acc" --include genome,seq-report \
       --filename "ncbi/$acc.zip" --no-progressbar
     unzip -o -q "ncbi/$acc.zip" -d "$dir.tmp"
