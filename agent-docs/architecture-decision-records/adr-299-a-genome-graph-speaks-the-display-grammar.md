@@ -34,7 +34,7 @@ and resolves it against the graph.
 - **Parts.** `nodes`, `links`, `deletions`, `bubbles`, `paths`, `ends`,
   `strip`, `axis`, `genes`, `repeats`, `sites`, `threads`, `tubes`, `walks`,
   `rows`, `labels`, `legend` and `facet` are keys of their own, each with
-  `show`, `mark`, `encoding` and `data` where it has them. Nodes are a part,
+  `show`, `encoding` and `data` where it has them. Nodes are a part,
   not the top level: a top-level `encoding` is inherited by every layer in
   Vega-Lite and in ggplot2
 - **Every line's width is `strokeWidth`.** Nodes as Bandage draws them,
@@ -111,7 +111,14 @@ and resolves it against the graph.
   graph's, as `facet_wrap(ncol =)`
 - **View state stays outside the spec**: the pan, zoom, selected node and
   picked walk travel beside it in a link, as a session holds view state beside
-  a display's config
+  a display's config. Each host keeps its own: core's figure takes a transform
+  (`scaleX`, `scaleY`, `translateX`, `translateY`), and BandageJS's link the
+  layout point at the pane's centre and the zoom, which hold across window
+  sizes
+- **Old spellings**: a spec, a link and a figure spec are refused, each old
+  key named with its new path. Saved state other people open, a session or a
+  config, is lifted to the new spelling (ADR-171); one reader's own saved
+  preferences may start over instead
 
 ## Rejected
 
@@ -130,7 +137,7 @@ and resolves it against the graph.
 | jbrowse's `blues` and `reds` for the walk families | ColorBrewer's draw from white in one hue; the families' second hue is how a walk reads in hue as well as lightness |
 | Sharing `@jbrowse/core`'s scale code | It brings MUI and rxjs, which the CLI and the R bundle cannot take; core holds a scale module of its own in this vocabulary, as react-msaview does |
 | Abbreviated link parameters | A BandageJS address states the spec whole, in the hash where it grows long |
-| Reading old spellings quietly | A frozen slot dropped an unknown key without a word; old spellings are refused with the new one named |
+| Reading old spellings quietly | A frozen slot dropped an unknown key without a word; a spec or link names each old key's new path, and a shared session or config is lifted |
 
 ## Consequences
 
