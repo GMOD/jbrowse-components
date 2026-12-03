@@ -1,7 +1,7 @@
 # Arabidopsis methylation demo
 
 A small slice of real _Arabidopsis thaliana_ ONT 5mC/5hmC data for exercising
-the methylation cytosine-context views (CpG / CHG / CHH / all).
+the methylation cytosine-context views (CpG / CHG / CHH / non-CpG / all).
 
 - `arabidopsis_meth.bam` — 154 reads on chromosome 1 (`NC_003070.9`), the first
   ~50 kb, coordinate-sorted and indexed. Carries `MM`/`ML` modification tags.

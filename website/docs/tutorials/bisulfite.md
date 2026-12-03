@@ -205,7 +205,8 @@ opens on, and the track menu switches it afterwards:
 In [grammar-of-graphics](/docs/config_guides/mark_display) terms, `pileup.bases`
 is a color channel for each base, here set from the `bisulfite` field. The
 `context` entry in its [`filter`](/docs/config/pileupbases/#slot-filter) takes
-`CG`, `CHG` or `CHH`, and `{ "field": "context" }` paints every context.
+any of `CG`, `CHG` and `CHH` (`["CHG", "CHH"]` for non-CpG), and
+`{ "field": "context" }` paints every context.
 [`"unmodified": { "show": true }`](/docs/config/pileupbases/#slot-unmodified)
 beside `encoding` also paints each converted, unmethylated cytosine blue.
 
@@ -283,8 +284,8 @@ as labeled rows, the Aggregate methylation track in the figure below.
 `pileup.bases` to the `bisulfite` field, which paints each read's methylated
 cytosines red. Two more rows refine it:
 
-- **Color by → Cytosine context** picks **CpG**, **CHG**, **CHH** or **All
-  cytosines**
+- **Color by → Cytosine context** picks **CpG**, **CHG**, **CHH**, **Non-CpG
+  (CHG + CHH)** or **All cytosines**
 - **Color by → Show unmethylated in blue** also paints converted sites blue.
   Without it an unmethylated cytosine draws nothing, like a position with no
   cytosine, so a read with no red cannot be told from a read with no cytosine in

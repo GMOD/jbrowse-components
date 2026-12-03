@@ -97,10 +97,7 @@ export function cytosineContextItems(
             const option = cytosineContextOptions.find(o => o.value === next)
             model.setBases({
               filter: {
-                context:
-                  !option || option.value === DEFAULT_CONTEXT_KEY
-                    ? undefined
-                    : contextEntries(option.contexts),
+                context: option ? contextEntries(option.contexts) : undefined,
               },
             })
           },

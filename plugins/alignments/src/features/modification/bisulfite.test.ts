@@ -107,6 +107,12 @@ describe('reverse read (flip -> examines reference G)', () => {
     expect(out.map(e => e.position)).toEqual([6])
     expect(isMeth(out[0]!)).toBe(false)
   })
+
+  test('a set of contexts calls each of its levels on the bottom strand', () => {
+    expect(run(rev, ['CHG', 'CHH']).map(e => e.position)).toEqual([6])
+    expect(run(rev, ['CG', 'CHH']).map(e => e.position)).toEqual([2])
+    expect(run(rev, ['CG', 'CHG']).map(e => e.position)).toEqual([2, 6])
+  })
 })
 
 describe('second-of-pair forward read flips to reference G', () => {

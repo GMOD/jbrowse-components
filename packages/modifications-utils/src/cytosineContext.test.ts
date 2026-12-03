@@ -4,7 +4,10 @@ import {
   matchesCytosineContextMask,
 } from './cytosineContext.ts'
 
-import type { CytosineContexts } from './cytosineContext.ts'
+import type {
+  CytosineContextLevel,
+  CytosineContexts,
+} from './cytosineContext.ts'
 
 const matches = (
   seq: string,
@@ -13,6 +16,24 @@ const matches = (
   contexts: CytosineContexts,
 ) =>
   matchesCytosineContextMask(seq, pos, isReverse, cytosineContextMask(contexts))
+
+const COMPLEMENT: Record<string, string> = { A: 'T', T: 'A', C: 'G', G: 'C' }
+
+// Reads the level's letters off the template one character at a time, sharing
+// no code with the mask matcher it checks.
+const spelledOut = (
+  seq: string,
+  pos: number,
+  isReverse: boolean,
+  level: CytosineContextLevel,
+) =>
+  level.split('').every((letter, i) => {
+    const stored = (seq[isReverse ? pos - i : pos + i] ?? '').toUpperCase()
+    const base = isReverse ? (COMPLEMENT[stored] ?? '') : stored
+    return letter === 'H'
+      ? 'ACT'.includes(base) && base !== ''
+      : base === letter
+  })
 
 describe('matchesCytosineContext forward strand', () => {
   // seq index:  0123456
@@ -150,9 +171,7 @@ describe('a set of contexts', () => {
       for (const isReverse of [false, true]) {
         for (let pos = 0; pos < seq.length; pos++) {
           expect(matches(seq, pos, isReverse, subset)).toBe(
-            subset.some(level =>
-              matchesCytosineContext(seq, pos, isReverse, level),
-            ),
+            subset.some(level => spelledOut(seq, pos, isReverse, level)),
           )
         }
       }
