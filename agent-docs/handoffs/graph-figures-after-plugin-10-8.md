@@ -59,13 +59,14 @@ reshot against 10.8.0 byte-identical.
   blocks the `pangenome/rgfa_launch_roundtrip` compose), and
   `pangenome/rgfa_hover_sync` never shows `graph-node-highlight`.
 - **Reshoots came back changed and nobody has looked at them**:
-  `maf_hprc_pangenome`, `multiway_synteny/ecoli_one_vs_all`,
-  `pangenome/graph_context_none`, `pangenome/graph_context_hop1`,
+  `maf_hprc_pangenome`, `pangenome/graph_context_none`,
+  `pangenome/graph_context_hop1`,
   `pangenome/graph_kiv2_walks`, `pangenome/hprc_c4_panels`,
   `pangenome/hprc_c4_threads`, `pangenome/hprc_graph_anatomy`,
   `pangenome/hprc_graph_vs_callset`, `pangenome/hprc_haplotype_launch`,
   `pangenome/hprc_lpa_kiv2`, `pangenome/mouse_dock2` and
-  `pangenome/rgfa_paa_bubble`. The 2026-11-27 RefSeq reshoot on main added
+  `pangenome/rgfa_paa_bubble` (its color domain is fixed in the spec; its
+  arrow now lands on a gene label). The 2026-11-27 RefSeq reshoot on main added
   `pangenome/bovine_bola`, `_kit`, `_tas2r46`, `pangenome/fly_*` and
   `pangenome/hprc_cfh_graph_launch` (rGFA strips and node colours a continuous
   rainbow, or panes relaid out with node-length labels and a WALKS legend), and

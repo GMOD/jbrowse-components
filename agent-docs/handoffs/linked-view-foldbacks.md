@@ -151,29 +151,23 @@ the reshot `cancer_sv/k562_fusion_inspector_reads` hold it.
     (`2bca78ffd3`), menu rewording, the track selector's icons
     (`019472b3be`) and the interbase marks (`f71abeba6f`, `87ddbbba09`,
     `3b5d2ea1f7`, each shot either side).
-- **Held, each with its reason** (pairs in `round16-figures/pairs/`):
-  - `insertion`: the "Soft-clipped bases" arrow ends in blank space, since
-    the 2 px read gap (`75fea0f82a`) moved the rows under its `fracY`
-    anchor; re-anchor it by row. Two Illumina reads near 55,706,010 also
-    gained soft clips, untraced.
-  - `hg002_haplotypes_follow_panel`: frame 1's ribbon floats mid-band,
-    touching neither panel; likely the see-through indels (`2a7e8f7981`),
-    not shot.
-  - `multiway_synteny/ecoli_launch_result` and its compose
-    `ecoli_launch_from_selection`: the grey off-screen-mate marks on the
-    lower rows are gone, untraced.
-  - `multiway_synteny/blocks_one_vs_all`: block edges gain a 1 px ramp and
-    the fill moves from #ec8b8b to #ec8f8f between `3eac6862ed` and
-    `dd789b452a` (11-09 to 11-17), untraced.
-  - `multiway_synteny/ecoli_one_vs_all`: the graph pane's color ramp spans
-    the whole cut, since the graph plugin stopped reading the flat `color:
-    { field, domainMin, domainMax }` its spec still writes.
-  - `multiway_synteny/ecoli_one_vs_all_whole_genome`: the gap between facet
-    rows grew from 2 to 4 px, untraced.
-  - `paper/drosophila_blocks`, `paper/ecoli_synteny`, `paper/synteny_views`:
-    ada draws them at their publish commit as main does, so only the
-    published copies' subpixel antialiasing differs; not churned, since the
-    paper syncs from `figures.lock`.
+- **The ten held figures are settled** (pairs in `round17-held/pairs/`):
+  - `hg002_haplotypes_follow_panel` and `multiway_synteny/ecoli_launch_result`
+    (with its compose) showed a bug from `2a7e8f7981`: match tiles were culled
+    one by one, so a drifted chain floated as a stripe and an alignment whose
+    mate left the facing window lost its mark. Fixed on `held-r17` (tiles cull
+    with their feature; an off-window tiled feature keeps its base) and
+    republished.
+  - `insertion` re-anchors its arrow beside the insertion; the "new" soft
+    clips were two reads the label had covered until `75fea0f82a` moved them.
+    `multiway_synteny/ecoli_one_vs_all` writes the graph color's domain under
+    `scale`. Both republished.
+  - `multiway_synteny/blocks_one_vs_all` (read ends `3aecc2643b`, chevrons
+    `eee39904bc`, ControlRow `2bca78ffd3`) and `ecoli_one_vs_all_whole_genome`
+    (the 2 px gap, `75fea0f82a`) republished as drawn.
+  - `paper/drosophila_blocks`, `paper/ecoli_synteny`, `paper/synteny_views`
+    stay unpublished: ada draws them as at their publish commit, and the
+    submitted paper syncs from `figures.lock`.
 - **The band-on figures did not move under `4413139ece` and `933e03c4e5`**:
   `sv_cgiab/junction_synteny` and the two derivative figures shoot
   identical to their published copies at `f72bb4011f`.
