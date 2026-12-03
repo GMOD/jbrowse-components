@@ -140,10 +140,11 @@ order the band paints them on a side, the best supported last, those within one
 reference before the joins between two, and a junction's `startFoot` and
 `endFoot` say which way its breakend feet run from its two ends, each
 `glyph.footPx` long. An `arcTicks` row's `foot` is the way its tick's one foot
-runs along the genome, `glyph.tickFootPx` long. `warnings` names what the config
-asked for that the tables dropped. For a host that draws them itself, such as R
-through V8. The adapters must be registered on `pluginManager`
-(`registerAlignmentsAdapters`).
+runs along the genome, `glyph.tickFootPx` long, and its stem stands
+`glyph.tickStemPx` tall or the band's height where that is less. `warnings`
+names what the config asked for that the tables dropped. For a host that draws
+them itself, such as R through V8. The adapters must be registered on
+`pluginManager` (`registerAlignmentsAdapters`).
 
 ```ts
 import { alignmentTables } from '@jbrowse/plugin-alignments/tables'
@@ -216,6 +217,7 @@ function alignmentTables(
     interbaseTop: number
     footPx: number
     tickFootPx: number
+    tickStemPx: number
   }
   readPitch: { featureHeight: number; featureSpacing: number }
   config: Record<string, unknown>
