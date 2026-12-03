@@ -1,7 +1,12 @@
 import { CIGAR_D, CIGAR_M } from '@jbrowse/cigar-utils'
 
 import { buildSyntenyGeometry } from './buildSyntenyGeometry.ts'
-import { KIND_BASE, KIND_CIGAR_D, KIND_MARKER } from './syntenyKinds.ts'
+import {
+  KIND_BASE,
+  KIND_BASE_TILE,
+  KIND_CIGAR_D,
+  KIND_MARKER,
+} from './syntenyKinds.ts'
 
 import type { CumBpSpan } from '@jbrowse/synteny-core'
 
@@ -17,12 +22,14 @@ function build({
   window0,
   window1 = window0,
   cigar = [],
+  cigarMode = cigar.length > 0 ? 'full' : 'off',
 }: {
   top: number
   bottom?: number
   window0: CumBpSpan
   window1?: CumBpSpan
   cigar?: number[]
+  cigarMode?: 'full' | 'matches' | 'off'
 }) {
   const g = buildSyntenyGeometry({
     p11_cumBp: new Float64Array([top]),
@@ -32,7 +39,7 @@ function build({
     queryGridAnchors: new Float64Array([0]),
     strands: new Int8Array([1]),
     parsedCigars: [cigar],
-    cigarMode: cigar.length > 0 ? 'full' : 'off',
+    cigarMode,
     bpPerPx0: 1,
     bpPerPx1: 1,
     viewOff0: 0,
@@ -46,6 +53,7 @@ function build({
     base: kinds.filter(k => k === KIND_BASE).length,
     markers: kinds.filter(k => k === KIND_MARKER).length,
     deletions: kinds.filter(k => k === KIND_CIGAR_D).length,
+    tiles: kinds.filter(k => k === KIND_BASE_TILE).length,
   }
 }
 
@@ -67,6 +75,30 @@ test('the base ribbon survives a feature entirely outside both windows', () => {
   const r = build({ top: 9000, bottom: 9000, window0: WINDOW })
   expect(r.base).toBe(1)
   expect(r.markers).toBe(0)
+})
+
+// The same holds for a feature drawn as match tiles, which has no base of its
+// own while it is in view: once its mate is off the facing window, every tile
+// is culled, and the base is what is left to mark it from.
+test('a tiled feature with its mate off the window keeps its base', () => {
+  const cigar = [op(300, CIGAR_M), op(200, CIGAR_D), op(300, CIGAR_M)]
+  const inView = build({
+    top: 100,
+    window0: WINDOW,
+    cigar,
+    cigarMode: 'matches',
+  })
+  expect(inView.base).toBe(0)
+  expect(inView.tiles).toBe(2)
+  const mateOff = build({
+    top: 100,
+    bottom: 9000,
+    window0: WINDOW,
+    cigar,
+    cigarMode: 'matches',
+  })
+  expect(mateOff.base).toBe(1)
+  expect(mateOff.tiles).toBe(0)
 })
 
 // Per edge, as `isRibbonCulled` drops a ribbon at draw time: a CIGAR segment

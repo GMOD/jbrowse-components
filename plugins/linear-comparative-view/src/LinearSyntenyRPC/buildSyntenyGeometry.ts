@@ -678,10 +678,12 @@ export function buildSyntenyGeometry({
         },
       )
       // The base goes first, so a feature's indels land over its own base.
-      // A tiled feature has none: its match tiles below leave the indels and
-      // the unaligned stretches see-through.
+      // A tiled feature has none while in view: its match tiles below leave
+      // the indels and the unaligned stretches see-through. Off-screen, where
+      // every tile is culled, it keeps the base `culledRibbonMates` marks it
+      // from; the band sits inside the window, so that base never draws.
       const tiled = matchesOnly || hasUnaligned
-      if (!tiled) {
+      if (!tiled || segmentOffScreen(x11, x12, x21, x22)) {
         addRibbon(x11, x12, x22, x21, KIND_BASE, i)
       }
       for (let s = 0; s < segmentCount; s++) {
