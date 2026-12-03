@@ -8,11 +8,25 @@ Pure MM/ML base-modification tag parsers (methylation, etc.)
 
 Auto-generated from `#api` JSDoc tags in this package. Do not edit by hand.
 
+### cytosineContextMask
+
+The mask `matchesCytosineContextMask` tests, built once per read or region
+rather than per base. See `CytosineContexts` for what a set of levels admits.
+
+```ts
+import { cytosineContextMask } from '@jbrowse/modifications-utils'
+
+function cytosineContextMask(contexts: CytosineContexts): number
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/modifications-utils/src/cytosineContext.ts)
+
 ### getMethBins
 
 Bins per-read base modifications and their probabilities onto the reference
 offsets of `window` (the whole read without one), indexed from `refStart`. Only
-cytosines in `context` are considered (default CpG); plants also use CHG/CHH. A
+cytosines in `context` are considered (default CpG), one key or a set of levels
+such as `['CHG', 'CHH']`: plants methylate CHG and CHH, and neurons CpH. A
 cytosine in context that the MM tag left implicit bins as unmethylated
 (probability 0) where the tag allows it: no `?` skip flag on a 5mC or 5hmC group
 that `isVisible` keeps. A hidden group drops out of that check, since the fill
@@ -25,7 +39,7 @@ import { getMethBins } from '@jbrowse/modifications-utils'
 
 function getMethBins(
   opts: ParsedModData,
-  context?: CytosineContext,
+  context?: CytosineContexts,
   isVisible?: (type: string) => boolean,
 ): MethBins
 ```
@@ -179,10 +193,29 @@ function isMethylationFillType(type: string): type is 'h' | 'm'
 
 ### matchesCytosineContext
 
-Whether the cytosine at read position `pos` sits in the given context.
+Whether the cytosine at read position `pos` sits in the given context; a caller
+asking per base builds the mask once and calls `matchesCytosineContextMask`.
 
-The pattern is defined on the template (the strand the C is on), read 5'->3'.
-For forward reads the stored sequence is the template, so we read forward from
+```ts
+import { matchesCytosineContext } from '@jbrowse/modifications-utils'
+
+function matchesCytosineContext(
+  seq: string,
+  pos: number,
+  isReverse: boolean,
+  context: CytosineContext,
+): boolean
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/modifications-utils/src/cytosineContext.ts)
+
+### matchesCytosineContextMask
+
+Whether the cytosine at read position `pos` sits in a context `mask`
+(`cytosineContextMask`) admits, in one walk of at most three bases.
+
+The context is read on the template (the strand the C is on), 5'->3'. For
+forward reads the stored sequence is the template, so we read forward from
 `pos`. getModPositions works reverse-strand reads in stored-sequence space,
 where the template runs backwards and complemented, so we read backwards from
 `pos` and complement each base before matching.
@@ -197,18 +230,18 @@ methylation walk asks up to twice for every aligned base of every read
 phase this runs in, which differs from the saving in isolation.
 
 `charCodeAt` past either end of the string is NaN and `NaN & ~0x20` is 0 — an
-index no pattern base equals and the complement table holds -1 at — so the walk
-runs off the read as a non-match with no separate bounds test.
+index no base test admits and the complement table holds -1 at — so the walk
+runs off the read as an unsettled context with no separate bounds test.
 `features/modCoverage/readBaseCounts.ts` folds case the same way and notes it.
 
 ```ts
-import { matchesCytosineContext } from '@jbrowse/modifications-utils'
+import { matchesCytosineContextMask } from '@jbrowse/modifications-utils'
 
-function matchesCytosineContext(
+function matchesCytosineContextMask(
   seq: string,
   pos: number,
   isReverse: boolean,
-  context: CytosineContext,
+  mask: number,
 ): boolean
 ```
 
