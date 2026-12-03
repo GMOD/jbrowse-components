@@ -13,114 +13,59 @@ const SETTINGS: Record<string, string> = {
   filter: 'filter',
 }
 
-// Each display's live slot paths, and the same for each view whose launch keys
-// carry a shared setting, as synteny's color and filter do
-function slotPathsByOwner() {
-  const schema = JSON.parse(fs.readFileSync(schemaJsonPath(), 'utf8')) as {
-    $defs: Record<string, unknown>
-  }
-  const views = Object.fromEntries(
-    Object.entries(schema.$defs)
-      .filter(([name]) => name.endsWith('ViewKeys'))
-      .map(([name, def]) => [name.replace(/Keys$/, ''), def]),
-  )
-  const viewPaths =
-    slotPathsByType(
-      { $defs: schema.$defs, properties: views },
-      { live: true },
-    ).get('config') ?? []
-  const owners = new Map<string, Set<string>>()
-  const add = (owner: string, line: string) => {
-    const paths = owners.get(owner) ?? new Set<string>()
-    owners.set(owner, paths.add(line.split('=')[0]!))
-  }
-  for (const [type, lines] of slotPathsByType(schema, { live: true })) {
-    if (type.endsWith('Display')) {
-      for (const line of lines) {
-        add(type, line)
-      }
-    }
-  }
-  for (const line of viewPaths) {
-    const [view = '', ...rest] = line.split('.')
-    // a view's launch keys also hold whole tracks and nested views
-    if (view in views && /^(encoding|filter)\b/.test(rest.join('.'))) {
-      add(view, rest.join('.'))
-    }
-  }
-  return owners
-}
-
-// A mark layer's own settings and a row filter are members of `marks` and
-// `rows`, not places a track takes the setting
+// `rows.filter` filters rows, and a path through a list or map is a layer's
 const isPlaceFor = (path: string, setting: string) =>
   (path === setting || path.endsWith(`.${setting}`)) &&
-  !path.includes('marks[]') &&
-  path !== 'rows.filter'
+  path !== 'rows.filter' &&
+  !/[[{]/.test(path)
 
-const ownerCell = (owner: string) =>
-  owner.endsWith('Display')
-    ? `[](/docs/config/${owner.toLowerCase()})`
-    : `\`${owner}\``
+const membersOf = (paths: string[], parent: string) =>
+  paths
+    .filter(path => path.startsWith(`${parent}.`))
+    .map(path => path.slice(parent.length + 1))
+    .filter(member => !/[.[{]/.test(member))
+    .map(member => `\`${member}\``)
+    .join(', ')
 
 function settingTable(
-  owners: Map<string, Set<string>>,
+  byType: Map<string, Set<string>>,
   setting: string,
   withMembers: boolean,
 ) {
-  const groups = new Map<
-    string,
-    { path: string; members: string; owners: string[] }
-  >()
-  for (const [owner, paths] of [...owners].sort(([a], [b]) =>
-    a.localeCompare(b, 'en'),
-  )) {
-    for (const path of paths) {
-      if (isPlaceFor(path, setting)) {
-        const members = withMembers
-          ? [...paths]
-              .filter(p => p.startsWith(`${path}.`))
-              .map(p => p.slice(path.length + 1))
-              .filter(p => !/[.[{]/.test(p))
-              .sort()
-              .map(p => `\`${p}\``)
-              .join(', ')
-          : ''
-        const key = `${path} ${members}`
-        const group = groups.get(key) ?? { path, members, owners: [] }
-        group.owners.push(owner)
-        groups.set(key, group)
-      }
-    }
-  }
-  const nested = (path: string) => Number(path !== setting)
+  const rows = [...byType]
+    .filter(([type]) => type.endsWith('Display'))
+    .sort(([a], [b]) => a.localeCompare(b, 'en'))
+    .flatMap(([type, lines]) => {
+      const paths = [...new Set([...lines].map(l => l.replace(/=.*/, '')))]
+      return paths
+        .filter(path => isPlaceFor(path, setting))
+        .sort((a, b) => a.length - b.length)
+        .map(path => {
+          const cells = [
+            `[](/docs/config/${type.toLowerCase()})`,
+            `\`${path}\``,
+            ...(withMembers ? [membersOf(paths, path)] : []),
+          ]
+          return `| ${cells.join(' | ')} |`
+        })
+    })
   return markdownTable(
-    ['Setting', ...(withMembers ? ['Takes'] : []), 'On'],
-    [...groups.values()]
-      .sort(
-        (a, b) =>
-          nested(a.path) - nested(b.path) || a.path.localeCompare(b.path, 'en'),
-      )
-      .map(({ path, members, owners }) => {
-        const cells = [
-          `\`${path}\``,
-          ...(withMembers ? [members] : []),
-          owners.map(ownerCell).join(', '),
-        ]
-        return `| ${cells.join(' | ')} |`
-      }),
+    ['Display', 'Setting', ...(withMembers ? ['Takes'] : [])],
+    rows,
   )
 }
 
-// Which displays and views take each shared setting, and which members of it,
-// read off the published config schema
+// Which displays take each shared setting, and which members of it
 export function writeSharedSettingDocs() {
-  const owners = slotPathsByOwner()
+  const byType = slotPathsByType(
+    JSON.parse(fs.readFileSync(schemaJsonPath(), 'utf8')),
+    { live: true },
+  )
   return rewriteGroupedMarkerBlocks('SHARED_SETTING', group => {
     const setting = SETTINGS[group]
     if (!setting) {
       throw new Error(`SHARED_SETTING has no group \`${group}\``)
     }
-    return settingTable(owners, setting, group !== 'filter')
+    return settingTable(byType, setting, group !== 'filter')
   }).changed
 }

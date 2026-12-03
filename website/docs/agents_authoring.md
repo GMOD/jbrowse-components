@@ -71,8 +71,8 @@ on load anyway, such as a type registered by a plugin it cannot see.
   Markdown.
 - `https://jbrowse.org/jb2/docs/config/<type>.md`, the type name lowercased,
   lists one type's slots. [](/docs/config) indexes them.
-- [](/docs/config_guides/grammar) tables which displays and views take
-  `encoding`, `facet`, `rows` and `filter`.
+- [](/docs/config_guides/grammar) tables which displays take `encoding`,
+  `facet`, `rows` and `filter`.
 - [](/docs/config_guides/file_types) picks an adapter from a file.
 
 ## Agent skills

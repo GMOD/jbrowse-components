@@ -23,12 +23,18 @@ the legend, "Edit plot..." and a share link all read and write the same object.
 | `filter`         | a list of tests on fields; a feature failing any test is not drawn           |
 | `marks`          | on the [mark display](/docs/config_guides/mark_display), the layers it draws |
 
-Not every track type takes every one, so each section below ends with a table of
-where its setting is written and what it takes there. A dotted setting such as
-`ribbons.filter` belongs to one part of a display, and a name ending in `View`
-is set on the view. Each display's page in the [config reference](/docs/config)
-describes the members, and each layer in `marks` takes its own `encoding` and
-`filter`.
+Not every display takes every one, so each section below ends with a table of
+the displays that take its setting. A dotted setting such as `ribbons.filter`
+belongs to one part of a display. Each display's page in the
+[config reference](/docs/config) describes the members, and each layer in
+`marks` takes its own `encoding` and `filter`.
+
+Synteny drawn between or around genomes is the exception: the
+[linear synteny](/docs/urlparams#linear-synteny-view-properties),
+[dotplot](/docs/urlparams#dotplot-view-properties) and
+[circular](/docs/urlparams#circular-view-properties) views take `encoding` and
+`filter` themselves, written on the view in a session spec or `defaultSession`,
+and apply them to their synteny tracks.
 
 ## Color
 
@@ -87,20 +93,29 @@ on reads and to score on genes:
 The recipes for each form (a color per value, chosen colors, a gradient, a
 file's own colors) are in the [cookbook](/docs/cookbook#colors).
 
-A synteny, dotplot or circular view colors its ribbons from the view.
-
 <!-- BEGIN GENERATED SHARED_SETTING color -->
 
 <!-- prettier-ignore -->
-| Setting | Takes | On |
+| Display | Setting | Takes |
 | --- | --- | --- |
-| `encoding.color` | `field`, `legend`, `scale`, `value` | [](/docs/config/chordvariantdisplay), `CircularView`, `DotplotView`, [](/docs/config/lgvsyntenydisplay), [](/docs/config/linearalignmentsdisplay), [](/docs/config/linearbasicdisplay), [](/docs/config/linearmafdisplay), `LinearSyntenyView`, [](/docs/config/linearvariantdisplay), [](/docs/config/linearwiggledisplay), [](/docs/config/multiwaysyntenydisplay) |
-| `encoding.color` | `field`, `legend`, `scale` | [](/docs/config/ldtrackdisplay), [](/docs/config/linearhicdisplay) |
-| `encoding.color` | `field`, `legend`, `name`, `scale`, `value` | [](/docs/config/linearmanhattandisplay), [](/docs/config/linearmarkdisplay), [](/docs/config/linearmultirowfeaturedisplay) |
-| `alignments.bases.encoding.color` | `field` | [](/docs/config/linearmafdisplay) |
-| `pileup.bases.encoding.color` | `field` | [](/docs/config/linearalignmentsdisplay) |
-| `ribbons.encoding.color` | `field`, `legend`, `scale`, `value` | [](/docs/config/multiwaysyntenydisplay) |
-| `utrs.encoding.color` | `value` | [](/docs/config/linearbasicdisplay), [](/docs/config/multiwaysyntenydisplay) |
+| [](/docs/config/chordvariantdisplay) | `encoding.color` | `field`, `legend`, `scale`, `value` |
+| [](/docs/config/ldtrackdisplay) | `encoding.color` | `field`, `legend`, `scale` |
+| [](/docs/config/lgvsyntenydisplay) | `encoding.color` | `field`, `legend`, `scale`, `value` |
+| [](/docs/config/linearalignmentsdisplay) | `encoding.color` | `field`, `legend`, `scale`, `value` |
+| [](/docs/config/linearalignmentsdisplay) | `pileup.bases.encoding.color` | `field` |
+| [](/docs/config/linearbasicdisplay) | `encoding.color` | `field`, `legend`, `scale`, `value` |
+| [](/docs/config/linearbasicdisplay) | `utrs.encoding.color` | `value` |
+| [](/docs/config/linearhicdisplay) | `encoding.color` | `field`, `legend`, `scale` |
+| [](/docs/config/linearmafdisplay) | `encoding.color` | `field`, `legend`, `scale`, `value` |
+| [](/docs/config/linearmafdisplay) | `alignments.bases.encoding.color` | `field` |
+| [](/docs/config/linearmanhattandisplay) | `encoding.color` | `field`, `legend`, `name`, `scale`, `value` |
+| [](/docs/config/linearmarkdisplay) | `encoding.color` | `field`, `legend`, `name`, `scale`, `value` |
+| [](/docs/config/linearmultirowfeaturedisplay) | `encoding.color` | `field`, `legend`, `name`, `scale`, `value` |
+| [](/docs/config/linearvariantdisplay) | `encoding.color` | `field`, `legend`, `scale`, `value` |
+| [](/docs/config/linearwiggledisplay) | `encoding.color` | `field`, `legend`, `scale`, `value` |
+| [](/docs/config/multiwaysyntenydisplay) | `encoding.color` | `field`, `legend`, `scale`, `value` |
+| [](/docs/config/multiwaysyntenydisplay) | `utrs.encoding.color` | `value` |
+| [](/docs/config/multiwaysyntenydisplay) | `ribbons.encoding.color` | `field`, `legend`, `scale`, `value` |
 
 <!-- END GENERATED SHARED_SETTING color -->
 
@@ -119,12 +134,16 @@ scale or axis to set.
 <!-- BEGIN GENERATED SHARED_SETTING y -->
 
 <!-- prettier-ignore -->
-| Setting | Takes | On |
+| Display | Setting | Takes |
 | --- | --- | --- |
-| `encoding.y` | `field` | [](/docs/config/linearmafdisplay) |
-| `encoding.y` | `axis`, `rules`, `scale` | [](/docs/config/linearmanhattandisplay), [](/docs/config/linearmarkdisplay), [](/docs/config/linearmultirowfeaturedisplay) |
-| `encoding.y` | `axis`, `field`, `rules`, `scale` | [](/docs/config/linearwiggledisplay) |
-| `coverage.encoding.y` | `axis`, `rules`, `scale` | [](/docs/config/lgvsyntenydisplay), [](/docs/config/linearalignmentsdisplay), [](/docs/config/linearmafdisplay) |
+| [](/docs/config/lgvsyntenydisplay) | `coverage.encoding.y` | `axis`, `rules`, `scale` |
+| [](/docs/config/linearalignmentsdisplay) | `coverage.encoding.y` | `axis`, `rules`, `scale` |
+| [](/docs/config/linearmafdisplay) | `encoding.y` | `field` |
+| [](/docs/config/linearmafdisplay) | `coverage.encoding.y` | `axis`, `rules`, `scale` |
+| [](/docs/config/linearmanhattandisplay) | `encoding.y` | `axis`, `rules`, `scale` |
+| [](/docs/config/linearmarkdisplay) | `encoding.y` | `axis`, `rules`, `scale` |
+| [](/docs/config/linearmultirowfeaturedisplay) | `encoding.y` | `axis`, `rules`, `scale` |
+| [](/docs/config/linearwiggledisplay) | `encoding.y` | `axis`, `field`, `rules`, `scale` |
 
 <!-- END GENERATED SHARED_SETTING y -->
 
@@ -140,12 +159,16 @@ alignments, variant and synteny tracks.
 <!-- BEGIN GENERATED SHARED_SETTING facet -->
 
 <!-- prettier-ignore -->
-| Setting | Takes | On |
+| Display | Setting | Takes |
 | --- | --- | --- |
-| `facet` | `field`, `hidden`, `sort` | [](/docs/config/lgvsyntenydisplay), [](/docs/config/linearalignmentsdisplay), [](/docs/config/linearbasicdisplay) |
-| `facet` | `field`, `hidden`, `sort`, `transform` | [](/docs/config/linearmanhattandisplay), [](/docs/config/linearmarkdisplay), [](/docs/config/linearmultirowfeaturedisplay) |
-| `facet` | `field`, `sort` | [](/docs/config/linearvariantdisplay) |
-| `records.facet` | `field`, `hidden`, `sort` | [](/docs/config/linearvariantdisplay) |
+| [](/docs/config/lgvsyntenydisplay) | `facet` | `field`, `hidden`, `sort` |
+| [](/docs/config/linearalignmentsdisplay) | `facet` | `field`, `hidden`, `sort` |
+| [](/docs/config/linearbasicdisplay) | `facet` | `field`, `hidden`, `sort` |
+| [](/docs/config/linearmanhattandisplay) | `facet` | `field`, `hidden`, `sort`, `transform` |
+| [](/docs/config/linearmarkdisplay) | `facet` | `field`, `hidden`, `sort`, `transform` |
+| [](/docs/config/linearmultirowfeaturedisplay) | `facet` | `field`, `hidden`, `sort`, `transform` |
+| [](/docs/config/linearvariantdisplay) | `facet` | `field`, `sort` |
+| [](/docs/config/linearvariantdisplay) | `records.facet` | `field`, `hidden`, `sort` |
 
 <!-- END GENERATED SHARED_SETTING facet -->
 
@@ -157,26 +180,30 @@ names them, their `sort`, their `labels`, a clustering `tree` and a row `color`
 read off sample metadata. On the variant and mark displays, where rows scroll,
 `step` sets the row height or `"fit"`. The
 [variant track guide](/docs/config_guides/variant_track) shows rows read from a
-sample sheet. On a multi-way synteny track a row is a lane.
+sample sheet. A multi-way synteny track's rows are lanes, which have no
+clustering tree or row `color`.
 
 <!-- BEGIN GENERATED SHARED_SETTING rows -->
 
 <!-- prettier-ignore -->
-| Setting | Takes | On |
+| Display | Setting | Takes |
 | --- | --- | --- |
-| `rows` | `axis`, `color`, `colors`, `kept`, `labels`, `sort`, `tree` | [](/docs/config/linearmafdisplay) |
-| `rows` | `annotations`, `axis`, `color`, `colors`, `field`, `filter`, `groups`, `hidden`, `kept`, `labels`, `sort`, `step`, `subtitle`, `tree` | [](/docs/config/linearmanhattandisplay), [](/docs/config/linearmarkdisplay), [](/docs/config/linearmultirowfeaturedisplay) |
-| `rows` | `annotations`, `axis`, `color`, `colors`, `field`, `filter`, `hidden`, `kept`, `labels`, `sort`, `step`, `subtitle`, `tree` | [](/docs/config/linearvariantdisplay) |
-| `rows` | `annotations`, `axis`, `color`, `colors`, `field`, `filter`, `hidden`, `kept`, `labels`, `sort`, `subtitle`, `tree` | [](/docs/config/linearwiggledisplay) |
-| `rows` | `colors`, `field`, `kept`, `labels`, `sort` | [](/docs/config/multiwaysyntenydisplay) |
+| [](/docs/config/linearmafdisplay) | `rows` | `axis`, `color`, `colors`, `kept`, `labels`, `sort`, `tree` |
+| [](/docs/config/linearmanhattandisplay) | `rows` | `annotations`, `axis`, `color`, `colors`, `field`, `filter`, `groups`, `hidden`, `kept`, `labels`, `sort`, `step`, `subtitle`, `tree` |
+| [](/docs/config/linearmarkdisplay) | `rows` | `annotations`, `axis`, `color`, `colors`, `field`, `filter`, `groups`, `hidden`, `kept`, `labels`, `sort`, `step`, `subtitle`, `tree` |
+| [](/docs/config/linearmultirowfeaturedisplay) | `rows` | `annotations`, `axis`, `color`, `colors`, `field`, `filter`, `groups`, `hidden`, `kept`, `labels`, `sort`, `step`, `subtitle`, `tree` |
+| [](/docs/config/linearvariantdisplay) | `rows` | `annotations`, `axis`, `color`, `colors`, `field`, `filter`, `hidden`, `kept`, `labels`, `sort`, `step`, `subtitle`, `tree` |
+| [](/docs/config/linearwiggledisplay) | `rows` | `annotations`, `axis`, `color`, `colors`, `field`, `filter`, `hidden`, `kept`, `labels`, `sort`, `subtitle`, `tree` |
+| [](/docs/config/multiwaysyntenydisplay) | `rows` | `colors`, `field`, `kept`, `labels`, `sort` |
 
 <!-- END GENERATED SHARED_SETTING rows -->
 
 ## Filter
 
 `filter` is a list of tests, each naming a `field` and one of `equal`, `oneOf`,
-`lt`, `lte`, `gt`, `gte` or `valid`. A feature is drawn when it passes every
-test. A `jexl:` string is accepted for a test no field states, and runs slower:
+`noneOf`, `range`, `lt`, `lte`, `gt`, `gte` or `valid`. A feature is drawn when
+it passes every test. A `jexl:` string is accepted for a test no field states,
+and runs slower:
 
 ```json addtrack
 {
@@ -191,19 +218,33 @@ test. A `jexl:` string is accepted for a test no field states, and runs slower:
 }
 ```
 
-On a Hi-C track the tests are floors on a cell's `observed` and `control`
-counts. A synteny, dotplot or circular view filters its ribbons from the view.
+Some filters are narrower. `coverage.alleles.filter`,
+`coverage.interbase.filter` and `pileup.bases.filter` test only that part's own
+fields, and neither they, `ribbons.filter` nor a synteny view's `filter` run
+`jexl:`. A Hi-C `filter` takes `gte` or `gt` floors on a cell's `observed`
+count, and on its `control` count while the color field is `observed/control`.
 
 <!-- BEGIN GENERATED SHARED_SETTING filter -->
 
 <!-- prettier-ignore -->
-| Setting | On |
+| Display | Setting |
 | --- | --- |
-| `filter` | `CircularView`, `DotplotView`, [](/docs/config/lgvsyntenydisplay), [](/docs/config/linearalignmentsdisplay), [](/docs/config/linearbasicdisplay), [](/docs/config/linearhicdisplay), [](/docs/config/linearmanhattandisplay), [](/docs/config/linearmarkdisplay), [](/docs/config/linearmultirowfeaturedisplay), `LinearSyntenyView`, [](/docs/config/linearvariantdisplay) |
-| `coverage.alleles.filter` | [](/docs/config/lgvsyntenydisplay), [](/docs/config/linearalignmentsdisplay), [](/docs/config/linearmafdisplay) |
-| `coverage.interbase.filter` | [](/docs/config/lgvsyntenydisplay), [](/docs/config/linearalignmentsdisplay), [](/docs/config/linearmafdisplay) |
-| `pileup.bases.filter` | [](/docs/config/linearalignmentsdisplay) |
-| `ribbons.filter` | [](/docs/config/multiwaysyntenydisplay) |
+| [](/docs/config/lgvsyntenydisplay) | `filter` |
+| [](/docs/config/lgvsyntenydisplay) | `coverage.alleles.filter` |
+| [](/docs/config/lgvsyntenydisplay) | `coverage.interbase.filter` |
+| [](/docs/config/linearalignmentsdisplay) | `filter` |
+| [](/docs/config/linearalignmentsdisplay) | `pileup.bases.filter` |
+| [](/docs/config/linearalignmentsdisplay) | `coverage.alleles.filter` |
+| [](/docs/config/linearalignmentsdisplay) | `coverage.interbase.filter` |
+| [](/docs/config/linearbasicdisplay) | `filter` |
+| [](/docs/config/linearhicdisplay) | `filter` |
+| [](/docs/config/linearmafdisplay) | `coverage.alleles.filter` |
+| [](/docs/config/linearmafdisplay) | `coverage.interbase.filter` |
+| [](/docs/config/linearmanhattandisplay) | `filter` |
+| [](/docs/config/linearmarkdisplay) | `filter` |
+| [](/docs/config/linearmultirowfeaturedisplay) | `filter` |
+| [](/docs/config/linearvariantdisplay) | `filter` |
+| [](/docs/config/multiwaysyntenydisplay) | `ribbons.filter` |
 
 <!-- END GENERATED SHARED_SETTING filter -->
 
