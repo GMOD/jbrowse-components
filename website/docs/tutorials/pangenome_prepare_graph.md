@@ -641,7 +641,7 @@ gfa-to-tabix fold hprc-v2.1-mc-grch38.sv.gfa.gz --below 10000 -o hprc.fold10000
 ```
 
 The walk files come from the commands under
-[Indexing haplotype walks](#haplotype-walks-tabix).
+[Index haplotype walks with gfa-to-tabix](#haplotype-walks-tabix).
 
 ## See also
 

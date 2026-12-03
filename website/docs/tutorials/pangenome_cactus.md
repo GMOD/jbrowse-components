@@ -674,7 +674,7 @@ sequence K12 lacks takes up more of it.
 ## Reproduce it end to end
 
 [`build_ecoli_pangenome_cactus.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_ecoli_pangenome_cactus.sh)
-runs everything above in one shot. It:
+runs every step above. It:
 
 - downloads the five RefSeq genomes, keeping only each one's chromosome, and
   runs `cactus-pangenome`

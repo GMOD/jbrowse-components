@@ -10,12 +10,12 @@ tutorial_subcategory: Other species
 
 The bovine super-pangenome
 ([Leonard et al. 2023](https://doi.org/10.1186/s13059-023-02969-y)) is one graph
-of a set of assemblies on the ARS-UCD1.2 cattle reference, a Hereford that is
-itself one of them: taurine and indicine breeds, yak, bison and gaur. Each
-assembly is a named path through the graph, and `vg deconstruct` turns those
-paths into a VCF, so JBrowse can show one locus both as a graph of where
-sequence is present and absent and as a callset listing which assemblies have
-it. We:
+of assemblies of taurine and indicine cattle breeds, yak, bison and gaur, built
+on the ARS-UCD1.2 cattle reference, a Hereford that is itself one of the
+assemblies. Each assembly is a named path through the graph, and
+`vg deconstruct` turns those paths into a VCF, so JBrowse can show one locus
+both as a graph of where sequence is present and absent and as a callset listing
+which assemblies have it. We:
 
 - load the graph as a graph track, and open a whole chromosome with small
   variants folded

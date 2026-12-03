@@ -88,7 +88,7 @@ Each lane draws the genes annotated on that haplotype's assembly
   so a haplotype with extra _AMY1_ copies shows _AMY1C_ several times. The
   number of _AMY1_ boxes gives the copy number, unless CAT missed a copy.
 
-## Find GSTT1 in the lanes that carry it
+## Find GSTT1 in the lanes that have it
 
 GRCh38's chromosome 22 has the common _GSTT1_ deletion, so the gene sits on an
 alternate contig and no chr22 track draws it. Open the figure's live link:

@@ -552,11 +552,11 @@ copy:
 
 ## Reproduce it end to end
 
-This section reproduces two builds: the _ABCA7_ TRGT VCF and the amylase
-session. The KIV-2 and `<CNV:TR>` files come from the commands under their own
-headings above. PacBio publishes TRGT's calls for a subset of HPRC samples as a
-TRGTdb, and the first build turns the _ABCA7_ locus into the VCF this page
-loads, without re-genotyping anything. It:
+Two builds have a script each: the _ABCA7_ TRGT VCF and the amylase session. The
+KIV-2 and `<CNV:TR>` files come from the commands under their headings above.
+PacBio publishes TRGT's calls for a subset of HPRC samples as a TRGTdb, and the
+first build copies the _ABCA7_ locus's published calls into the VCF this page
+loads. It:
 
 - downloads the TRGTdb and the repeat catalogue
 - reads the locus's alleles and every sample's calls out of the database
@@ -590,7 +590,7 @@ haplotypes in that session and hg38. It:
 
 - reads where each haplotype's walk crosses a single-copy window on either side
   of the array, which gives its span and so its structure
-- picks one haplotype per structure and fetches only the locus from its assembly
+- picks one haplotype per structure and fetches the locus from its assembly
 - counts each haplotype's gene copies, and aligns it to its neighbour in the
   stack
 - shifts each alignment back onto the whole contig's coordinates
