@@ -31,8 +31,9 @@ in the callset as a deletion in the strains without it. We:
   _peel-1_ with _zeel-1_ and _sup-35_ with _pha-1_
 - load each strain's `minimap2` alignment and its walk through the graph, and
   check the _sup-35_ alleles against them as lanes and as threads
-- find the strains without N2's retrotransposon in _plg-1_ and those with the
-  four-gene deletion beside _glc-1_
+- find the strains without N2's retrotransposon in _plg-1_, checking one against
+  its reads as alignments tracks, and those with the four-gene deletion beside
+  _glc-1_
 - check the assemblies, then build the graph, the callset and the walk file from
   them
 
@@ -56,8 +57,9 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 - to check the assemblies first: minimap2,
   [`purge_dups`](https://github.com/dfguan/purge_dups) and the SRA toolkit, for
   the reads purge_dups reads
+- to align a strain's reads: minimap2 and samtools
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets,minimap2,purge_dups,sra-tools,jbrowse-cli -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets,minimap2,purge_dups,sra-tools,samtools,jbrowse-cli -->
 
 ```bash
 # Debian/Ubuntu
@@ -75,7 +77,7 @@ cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets,minimap2,purge_dups,sra-tools,jbrowse-cli -->
+<!-- END GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets,minimap2,purge_dups,sra-tools,samtools,jbrowse-cli -->
 
 ## The data
 
@@ -106,6 +108,8 @@ own.
 | The callset, each strain's allele at every bubble                                                | [celegans-ce11-minigraph.vcf.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz)                                 |
 | The walk file, each strain's route through the graph                                             | [celegans-ce11-minigraph.ce11.walks.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.ce11.walks.gz)                   |
 | Each strain's assembly aligned to ce11 by minimap2, one indexed PAF per strain, such as CB4856's | [CB4856_vs_ce11.pif.gz](https://jbrowse.org/demos/celegans_pangenome/vsref/CB4856_vs_ce11.pif.gz)                                             |
+| MY2693's Illumina reads around _plg-1_, aligned to ce11 by minimap2                              | [MY2693_illumina.plg1.bam](https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_illumina.plg1.bam)                                  |
+| MY2693's PacBio HiFi reads around _plg-1_, aligned to ce11 by minimap2                           | [MY2693_hifi.plg1.bam](https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_hifi.plg1.bam)                                          |
 
 </details>
 
@@ -391,6 +395,56 @@ The record's two alternate alleles are both 1 bp, each stepping past the Cer1
 from a different flanking segment, so both mean the strain lacks the
 insertion.[^ju310]
 
+To check one plugging strain against its own sequencing data, load MY2693's
+Illumina and PacBio HiFi reads aligned to all of ce11, so that reads from Cer1
+copies elsewhere in the genome land on those copies. One `minimap2` command
+aligns each read set, and `samtools index reads.bam` indexes the result:
+
+```bash
+# -ax sr: paired short reads, as SAM; use -ax map-hifi for HiFi reads
+minimap2 -ax sr ce11.fa reads_1.fastq reads_2.fastq | samtools sort -o reads.bam
+```
+
+Both tracks open with per-read arcs, which join a pair's mates or a split read's
+pieces when they align far apart (**Read connections → Per-read arcs**):
+
+```json addtrack loc=chrIII:8,850,501-8,862,500
+{
+  "type": "AlignmentsTrack",
+  "trackId": "celegans_my2693_illumina",
+  "name": "MY2693 Illumina reads (CaeNDR)",
+  "assemblyNames": ["ce11"],
+  "uri": "https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_illumina.plg1.bam",
+  "displayDefaults": {
+    "readConnections": { "show": true, "mark": "link" }
+  }
+}
+```
+
+```json addtrack
+{
+  "type": "AlignmentsTrack",
+  "trackId": "celegans_my2693_hifi",
+  "name": "MY2693 PacBio HiFi reads",
+  "assemblyNames": ["ce11"],
+  "uri": "https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_hifi.plg1.bam",
+  "displayDefaults": {
+    "readConnections": { "show": true, "mark": "link" }
+  }
+}
+```
+
+- Turn on both read tracks and the walk file track.
+- Press the button beside **Haplotypes** in the walk file track's key and check
+  only `ce11` and `MY2693`.
+- Open **Graph settings...** in its menu and set **Bubble spread** back to
+  **Proportional**, so the Cer1 draws at its length.
+
+<Figure caption="plg-1 with ce11's and MY2693's threads through the graph, above MY2693's Illumina and HiFi reads. ce11's thread loops through the Cer1 and MY2693's takes the link beneath it." src="/img/pangenome/worm_plg1_reads.png" />
+
+Across the Cer1, MY2693's coverage falls to a few scattered short reads, and the
+per-read arcs join its two ends, as MY2693's thread does.
+
 ## Find the four-gene deletion beside glc-1
 
 Ghosh et al. (2012) traced CB4856's resistance to abamectin to _glc-1_, a
@@ -672,6 +726,19 @@ bash build_celegans_pangenome.sh celegans_pangenome   # writes ./celegans_pangen
 ```
 
 Point each track's `uri` at the files it writes to open your own run.
+
+[`build_celegans_plg1_reads.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_celegans_plg1_reads.sh)
+makes the two read tracks at _plg-1_. It downloads about 9 GB of MY2693's reads,
+then aligns them in about ten minutes with `THREADS=22`. The script:
+
+- downloads ce11 and MY2693's Illumina and HiFi runs from the SRA
+- aligns each read set to all of ce11 with `minimap2`
+- keeps the reads in a 120 kb window around _plg-1_ and indexes them
+
+```bash
+curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_celegans_plg1_reads.sh
+bash build_celegans_plg1_reads.sh celegans_plg1_reads   # writes ./celegans_plg1_reads/
+```
 
 ## See also
 

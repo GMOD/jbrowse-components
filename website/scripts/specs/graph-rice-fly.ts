@@ -366,6 +366,48 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       rowCallout(worm, PLG1_RECORD, 'AB1', "10 with N2's Cer1", 300),
     ],
   }),
+  // MY2693, a plugging strain, whose contig 12 joins the Cer1's flanks with
+  // no gap: its thread beside ce11's over its own reads, both aligned to all
+  // of ce11 (scripts/build_celegans_plg1_reads.sh). Proportional spread, so
+  // the Cer1 loop draws at its length against the link beneath it.
+  {
+    mode: 'url',
+    name: 'pangenome/worm_plg1_reads',
+    url: sessionSpec(CONFIG, {
+      views: [
+        {
+          type: 'LinearGenomeView',
+          id: 'pangenome-worm_plg1_reads-lgv',
+          assembly: 'ce11',
+          loc: 'chrIII:8,850,501-8,862,500',
+          tracks: [
+            { trackId: worm.genes, height: 70 },
+            graphTrack('celegans_minigraph_walks', {
+              layoutMode: 'force',
+              // the track's lanes are ce11, CB4856, DL238 and QX1211, so the
+              // cut takes MY2693 as the key's Haplotypes picker adds it
+              subgraphHaplotypes: ['ce11#1', 'MY2693#1'],
+              walks: [
+                { walk: 'ce11#1#chrIII' },
+                { walk: 'MY2693#1#JAFETW010000012.1' },
+              ],
+              heightMode: 'fit',
+              paneHeight: 330,
+              maxRegionBp: cutNear(12_000),
+            }),
+            { trackId: 'celegans_my2693_illumina', height: 250 },
+            { trackId: 'celegans_my2693_hifi', height: 180 },
+          ],
+        },
+      ],
+    }),
+    readySelector: GRAPH_DRAWN,
+    readyTimeout: 240000,
+    viewportWidth: 1400,
+    viewportHeight: 1100,
+    tooltip: 'hide',
+    actions: [{ type: 'waitForAppSettled', timeout: 180000 }, PARK_CURSOR],
+  },
   // ALEN 36977 (ce11) and ten others; the four shortest, 6,480 to 27,047
   // bp, are DL238's, ECA396's, the one ECA36 and QX1211 share, and XZ1516's.
   // The rarest alleles share the legend's last color: DL238's, JU775's

@@ -953,6 +953,32 @@
           "displayId": "celegans_minigraph_walks-MultiWaySyntenyDisplay"
         }
       ]
+    },
+    {
+      "type": "AlignmentsTrack",
+      "trackId": "celegans_my2693_illumina",
+      "name": "MY2693 Illumina reads (CaeNDR)",
+      "assemblyNames": ["ce11"],
+      "adapter": {
+        "type": "BamAdapter",
+        "uri": "https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_illumina.plg1.bam"
+      },
+      "displayDefaults": {
+        "readConnections": { "show": true, "mark": "link" }
+      }
+    },
+    {
+      "type": "AlignmentsTrack",
+      "trackId": "celegans_my2693_hifi",
+      "name": "MY2693 PacBio HiFi reads",
+      "assemblyNames": ["ce11"],
+      "adapter": {
+        "type": "BamAdapter",
+        "uri": "https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_hifi.plg1.bam"
+      },
+      "displayDefaults": {
+        "readConnections": { "show": true, "mark": "link" }
+      }
     }
   ]
 }
