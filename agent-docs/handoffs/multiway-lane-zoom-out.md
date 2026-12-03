@@ -1,12 +1,12 @@
 ---
 name: multiway-lane-zoom-out
-description: "A MultiWaySyntenyDisplay lane drops the ribbons a reader was looking at when a zoom-out brings in a larger match. Two answers, held by Colin: hold the incumbent longer, or a second region per genome lane. The measurements and what each needs before it lands"
+description: "A MultiWaySyntenyDisplay lane drops the ribbons a reader was looking at when a zoom-out brings in a larger match. Holding the incumbent longer landed; a second region per genome lane is unlanded and held by Colin."
 ---
 
 # Multi-way lanes on a zoom-out
 
-State as of 2026-12-03. Nothing here is on main. Colin saw the three versions
-side by side and said "lets hold it".
+State as of 2026-12-03. Colin saw the three versions side by side and chose to
+avoid the vanishing ribbons.
 
 ## The problem
 
@@ -19,20 +19,17 @@ side by side and said "lets hold it".
   every lane's decision goes undefined, and the next frame is a fresh election.
   Whether a jump should drop the incumbents is unruled.
 
-## The two branches
+## Where it stands
 
-- **Hold longer** (`e588024a34`, one commit): `SWITCH_MARGIN`
-  in `syntenyHysteresis.ts` from 1.5 to 3. A prototype for captures only: the
-  constant is shared with the synteny follow, so a landing scopes it to the
-  lane's contig and block picks, adds tests, and reruns the
-  `multiway-lane-stability` and `multiway-lane-fit` records.
-- **Two regions** (`f9f9cb40a7`, 25 commits): a genome lane
+- **Holding longer landed** on 2026-12-03: a lane keeps its contig and block
+  until a challenger has three times their evidence
+  (`LANE_SWITCH_MARGIN`), and the follow keeps 1.5.
+- **Two regions is unlanded and held** (`f9f9cb40a7`, 25 commits): a genome lane
   over a gene-pair source draws a second region beside its first, with a ruled
   seam, a chip naming the right-hand region, `rows.maxRegions` and **Lanes →
   One region per lane**. Its ADR-300 and the zoom-out probe with its record are
-  on the branch. On that commit the changed-suites run, the typecheck, `pnpm
-  verify --full` and eslint passed on ada.
-- Both need a rebase, and ADR number 300 may be taken by then.
+  on the branch. It needs a rebase, and ADR number 300 may be taken by then. Its
+  numbers below were measured beside a margin of 1.5.
 
 ## Open on the two-region branch
 
@@ -82,16 +79,10 @@ record.
 
 ## Next
 
-- **Colin's pick**: hold longer, two regions, both, or leave as is. The page is
-  <https://claude.ai/artifact/4xTMwoFbndR46Wpj5hSLnU>; a pick saved there is the
-  artifact's `picks/zoom-out` document, and none was saved.
-- **Hold longer**: scope the margin, test, rerun the two records, review.
-- **Two regions**: fix the overlap, correct ADR-300, rebase, rerun the gates,
-  one more review of the fix.
-- **Leave as is**: the probe and its one-region columns are still a yardstick
-  worth landing on their own; delete both branches after.
-- Whichever lands, say in `reference/DRIVING_THE_APP.md` that a zoom capture
-  zooms and does not jump.
+- **Two regions**: Colin's call. To land, fix the overlap, correct ADR-300,
+  rebase, rerun the gates, and review the fix.
+- **If it is dropped**, the probe and its one-region columns are still a
+  yardstick worth landing on their own.
 
 ## Where things are
 

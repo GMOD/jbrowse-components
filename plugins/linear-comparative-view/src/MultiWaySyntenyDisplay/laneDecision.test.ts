@@ -396,10 +396,10 @@ describe('a stray piece', () => {
       previous: new Map([['peach', held]]),
     }).get('peach')!
     expect(panned.fitMin).toBe(500_000)
-    const outweighed = decide(split(300), {
+    const outweighed = decide(split(200), {
       previous: new Map([['peach', held]]),
     }).get('peach')!
-    expect(outweighed.fitMin).toBe(501_800)
+    expect(outweighed.fitMin).toBe(501_700)
   })
 
   test('a collinear lane wider than a rung keeps the next one', () => {
@@ -496,12 +496,12 @@ describe('the contig', () => {
 
   test('holds against a challenger inside the switch margin', () => {
     const previous = new Map([['peach', settle(twoContigs(130, 100))]])
-    expect(settle(twoContigs(100, 130), previous).refName).toBe('Pp1')
+    expect(settle(twoContigs(100, 250), previous).refName).toBe('Pp1')
   })
 
   test('switches once the challenger clears it', () => {
     const previous = new Map([['peach', settle(twoContigs(130, 100))]])
-    expect(settle(twoContigs(100, 160), previous).refName).toBe('Pp2')
+    expect(settle(twoContigs(100, 310), previous).refName).toBe('Pp2')
   })
 
   test('names a contig explaining a comparable share, and not a repeat hit', () => {

@@ -25,6 +25,8 @@ Reasons as of the 2026-12-02 reshoots. Re-shoot each before trusting its reason.
 
 ## Other
 
+- Figures and browser goldens with an interchromosomal tick predate the 30 px
+  stem (ADR-170).
 - `embed_linear_genome_view/final` was not shot: ada has no embedded UMD build.
 - `paper/drosophila_blocks`, `paper/ecoli_synteny` and `paper/synteny_views`
   stay as published, since the submitted paper syncs from `figures.lock`.

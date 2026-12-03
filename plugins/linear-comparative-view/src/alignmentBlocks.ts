@@ -1,4 +1,4 @@
-import { preferIncumbent } from './syntenyHysteresis.ts'
+import { LANE_SWITCH_MARGIN, preferIncumbent } from './syntenyHysteresis.ts'
 
 // One rule for which stretch of a mate contig a window shows, shared by the
 // multi-way lane and the launched panel so the two open the same span. Free of
@@ -196,5 +196,5 @@ export function pickBlock(
     incumbentCenter === undefined
       ? undefined
       : blocks.find(b => distanceTo(b, incumbentCenter) === 0)
-  return preferIncumbent(best, held)!
+  return preferIncumbent(best, held, LANE_SWITCH_MARGIN)!
 }

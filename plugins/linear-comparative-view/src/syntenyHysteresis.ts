@@ -9,6 +9,10 @@
 // snaps between paralogous loci while the anchor moves smoothly.
 const SWITCH_MARGIN = 1.5
 
+// A lane holds longer, since leaving a contig or block takes away ribbons the
+// reader is looking at when a zoom-out brings in a larger match.
+export const LANE_SWITCH_MARGIN = 3
+
 // A vote past this share in either direction turns a lane round;
 // anything between is a window showing both orientations, and flipping it
 // would hide half.
@@ -18,8 +22,9 @@ export const NEARLY_ALL = 0.9
 export function preferIncumbent<T extends { overlap: number }>(
   best: T | undefined,
   incumbent: T | undefined,
+  margin = SWITCH_MARGIN,
 ) {
-  return incumbent && best && best.overlap < incumbent.overlap * SWITCH_MARGIN
+  return incumbent && best && best.overlap < incumbent.overlap * margin
     ? incumbent
     : best
 }

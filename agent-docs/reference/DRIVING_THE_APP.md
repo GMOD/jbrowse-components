@@ -68,6 +68,9 @@ mode first. If none does, write a ~40-line `browser-tests/tmp-<name>.ts` with
 - **Without a browser**: from a display's `testEnv.ts`, mock the RPC data,
   `renderToString(renderSvg(display))` inside a white-backed `<svg>`,
   `rsvg-convert`, and read the PNG.
+- **A zoom capture zooms and does not jump** (`view.zoomTo(view.bpPerPx * 2)`).
+  A jump empties a multi-way display's features for a tick, so the next frame is
+  a fresh election with no incumbents.
 
 ## Hosted configs and unreleased plugins
 

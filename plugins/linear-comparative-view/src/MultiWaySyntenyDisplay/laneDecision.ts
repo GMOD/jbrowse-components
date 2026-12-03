@@ -5,6 +5,7 @@ import {
   rungCovers,
 } from '../alignmentBlocks.ts'
 import {
+  LANE_SWITCH_MARGIN,
   NEARLY_ALL,
   preferIncumbent,
   voteEvidence,
@@ -163,7 +164,7 @@ function pickContig(
   const chosen =
     pinned !== undefined && evidence.has(pinned)
       ? { refName: pinned, overlap: evidence.get(pinned)! }
-      : preferIncumbent(best, held)
+      : preferIncumbent(best, held, LANE_SWITCH_MARGIN)
   const named = chosen
     ? [...evidence]
         .filter(
