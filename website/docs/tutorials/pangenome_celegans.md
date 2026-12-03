@@ -32,7 +32,8 @@ deletion. We:
   follow four strains through the graph as threads
 - find the strains without N2's retrotransposon in _plg-1_ and those with the
   four-gene deletion beside _glc-1_
-- check the assemblies, then build the graph and the callset from them
+- check the assemblies, then build the graph, the callset and the walk file from
+  them
 
 :::caution Experimental
 
@@ -46,10 +47,10 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
   until JBrowse 5 ships, that is the
   [development build](https://jbrowse.org/code/jb2/main/). In your own JBrowse,
   [install it from the plugin store](/docs/user_guides/plugin_store)
-- to build the graph and the callset:
+- to build the graph, the callset and the walk file:
   [`minigraph`](https://github.com/lh3/minigraph), the `k8` JavaScript shell
   that runs minigraph's `mgutils` scripts, bcftools, htslib (`bgzip`, `tabix`),
-  gfatools, [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) 5.0.0 or
+  gfatools, [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) 5.2.0 or
   later and NCBI's `datasets`
 - to check the assemblies first: minimap2,
   [`purge_dups`](https://github.com/dfguan/purge_dups) and the SRA toolkit, for
@@ -261,10 +262,10 @@ strains:
 ```
 
 The second reads the walk file, each strain's route through the graph, which the
-rGFA does not record. The build maps each assembly onto the graph once more with
-`minigraph --vc` and turns each contig's alignments into walks. `walksUri` is
-the file's prefix, and `assemblyNameToPanSN` maps each lane to its walks' PanSN
-prefix:
+rGFA does not record. The build maps each assembly onto the graph once more and
+turns each contig's alignments into walks, as
+[Make the walk file](#make-the-walk-file) shows. `walksUri` is the file's
+prefix, and `assemblyNameToPanSN` maps each lane to its walks' PanSN prefix:
 
 ```json addtrack
 {
@@ -620,6 +621,27 @@ tabix -p vcf worm.vcf.gz
 ```
 
 A strain whose assembly has no contig across a bubble gets a no-call there.
+
+## Make the walk file
+
+The walk file comes from one more mapping of each assembly onto the graph.
+`--vc` writes each alignment's path as segment ids, and `gfa-to-tabix from-gaf`
+turns each contig's alignments into walks. A walk starts where the alignment
+puts its first node, its other nodes follow by their lengths, and it ends where
+the contig and the graph part by more than 1 kb, so no node sits more than 1 kb
+from where the alignment puts it.
+
+<!-- from: scripts/build_celegans_pangenome.sh -->
+
+```bash
+# --vc: the path as segment ids, which from-gaf reads
+minigraph -cxasm --vc -t 8 worm.rgfa.gz CB4856.pansn.fa > CB4856.gaf
+# one GAF per assembly, the reference left out: its walk comes from the
+# rGFA's own tags
+gfa-to-tabix from-gaf worm.rgfa.gz CB4856.gaf DL238.gaf -o walks.gfa.gz
+# --walks: write worm.ce11.walks.gz and its index, in ce11's coordinates
+gfa-to-tabix walks.gfa.gz --walks --refs ce11 -o worm
+```
 
 ## Reproduce it end to end
 
