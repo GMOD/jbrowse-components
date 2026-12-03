@@ -49,12 +49,20 @@
 
 set -euo pipefail
 
-for tool in datasets unzip python3 awk sort gzip curl bgzip tabix minimap2 fasterq-dump pbcstat calcuts split_fa purge_dups get_seqs minigraph gfatools gfa-to-tabix k8 bcftools jbrowse; do
+for tool in datasets unzip python3 awk sort gzip curl bgzip tabix minimap2 fasterq-dump pbcstat calcuts split_fa purge_dups get_seqs minigraph gfatools gfa-to-tabix k8 bcftools; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "error: '$tool' not found on PATH" >&2
     exit 1
   }
 done
+
+if [ -n "${JBROWSE_CLI:-}" ]; then
+  jb() { $JBROWSE_CLI "$@"; }
+elif [[ "$(jbrowse --version 2>/dev/null)" == *"version "[5-9].* ]]; then
+  jb() { jbrowse "$@"; }
+else
+  jb() { npx -y @jbrowse/cli@next "$@"; }
+fi
 
 OUT="${1:-celegans_pangenome}"
 mkdir -p "$OUT"
@@ -453,7 +461,7 @@ while read -r _ name; do
   [ -s "$pif" ] && continue
   awk -v OFS='\t' '{ sub(/^[^#]*#[^#]*#/, "", $1); sub(/^[^#]*#[^#]*#/, "", $6); print }' \
     "qc/$name.vsref.paf" >"vsref/${name}_vs_$REF.paf"
-  jbrowse make-pif "vsref/${name}_vs_$REF.paf" --out "$pif" --csi
+  jb make-pif "vsref/${name}_vs_$REF.paf" --out "$pif" --csi
   rm "vsref/${name}_vs_$REF.paf"
 done <panel.tsv
 

@@ -53,7 +53,7 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
   [`purge_dups`](https://github.com/dfguan/purge_dups) and the SRA toolkit, for
   the reads purge_dups reads
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets,minimap2,purge_dups,sra-tools -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets,minimap2,purge_dups,sra-tools,jbrowse-cli -->
 
 ```bash
 # Debian/Ubuntu
@@ -70,7 +70,7 @@ chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat
 cargo install gfa-to-tabix
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets,minimap2,purge_dups,sra-tools -->
+<!-- END GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets,minimap2,purge_dups,sra-tools,jbrowse-cli -->
 
 ## The data
 
