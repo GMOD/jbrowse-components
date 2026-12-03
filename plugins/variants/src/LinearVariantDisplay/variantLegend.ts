@@ -136,18 +136,14 @@ function altEntries(
   ]
 }
 
-// One strip of the hues painted past the first.
-function alleleStrip(label: string, alleles: readonly KeyedAllele[]) {
-  return {
-    ...entry(label, ALLELE_HUES[alleles[0]!.slot]),
-    swatches: alleles.map(({ slot }) => ({ color: ALLELE_HUES[slot]! })),
-  }
+// The alts past a site's most frequent: a row naming each allele where one
+// record painted them all in a hue each, else one row in the hue they then
+// share (ADR-284).
+function otherAltsEntry(suffix = '') {
+  return entry(`Other alt alleles${suffix}`, ALLELE_HUES[1])
 }
 
-// The allele hues past the first: a row naming each allele where one record
-// painted them all, else one strip, since a hue then stands for a different
-// allele at each site (ADR-284).
-function secondaryAltEntries(alleles: readonly KeyedAllele[]) {
+function secondaryAltEntries(alleles: readonly KeyedAllele[], suffix = '') {
   return alleles.length === 0
     ? []
     : alleles.every((a): a is Required<KeyedAllele> => a.name !== undefined)
@@ -156,7 +152,7 @@ function secondaryAltEntries(alleles: readonly KeyedAllele[]) {
           label: name,
           color: ALLELE_HUES[slot],
         }))
-      : [alleleStrip('Other alt alleles, by frequency', alleles)]
+      : [otherAltsEntry(suffix)]
 }
 
 // The genotype scale: the constant alt hue or a plain CSS color from
@@ -250,25 +246,18 @@ function getCellColorScale(
       kind: 'categorical',
       id: 'phaseSet',
       title: keyTitle(inputs, 'Phase set'),
-      // No swatch list of the phase sets present: a PS id is an arbitrary
-      // per-sample integer with unbounded cardinality in a viewport, so
-      // enumerating them is noise that would also have to be truncated
-      // arbitrarily. The rule is what a reader needs — equal hue down a row means
-      // one phasing block.
+      // No row for the phase-set hues: a PS id is an arbitrary per-sample
+      // integer with unbounded cardinality in a viewport, so there is no one
+      // color to key. A swatchless row among the rows read as one that had
+      // lost its swatch, and a strip of sample hues as five things to decode;
+      // the rule sits under the title instead.
+      note: 'Alt cells of one phase set share a color',
       entries: [
         entry('Reference', REFERENCE_COLOR),
-        entry('Alt allele (hue identifies the phase set)'),
         ...(inputs.hasAltWithoutPhaseSet
           ? [entry('Alt allele, no phase set', ALT_HUE)]
           : []),
-        ...(inputs.secondaryAlts.length > 0
-          ? [
-              alleleStrip(
-                'Other alt alleles, no phase set',
-                inputs.secondaryAlts,
-              ),
-            ]
-          : []),
+        ...secondaryAltEntries(inputs.secondaryAlts, ', no phase set'),
         ...(inputs.hasUnphased ? [entry('Unphased', UNPHASED_COLOR)] : []),
         ...(inputs.hasNoCall ? [entry('No call', NO_CALL_COLOR)] : []),
       ],

@@ -83,15 +83,15 @@ and how each genotype cell is colored.
   each cell colored reference or alt with no dosage shading, so inherited
   haplotype blocks line up as the vertical bands in the trio matrix above. The
   site's most frequent alt takes the blue of a homozygous-alt cell in per-sample
-  rows. At a multiallelic site the other alts take a color each in order of
-  frequency: red for the second, then dark green, lavender, salmon, mint, maroon
-  and navy, which the rarest share past eight. A color means the same rank only
-  within one site of one file. Where one multiallelic site paints every color
-  past blue on screen, the legend names each allele: a sequence allele by its
-  ALT index and length, such as `ALT 17, 2,391 bp (-28 bp)`, a symbolic one with
-  its `ALEN` path length where the VCF states one. Otherwise the legend shows
-  those colors in one row, "Other alt alleles, by frequency", since each stands
-  for a different allele at each site.
+  rows. At a multiallelic site every other alt is red, "Other alt alleles" in
+  the legend; hover a cell for its allele. Where only one site in view carries
+  more than one alt, and no more than eight, its alts take a color each in order
+  of frequency instead (red for the second, then dark green, lavender, salmon,
+  mint, maroon and navy, which the rarest share past eight) and the legend names
+  each allele: a sequence allele by its ALT index and length, such as
+  `ALT 17, 2,391 bp (-28 bp)`, a symbolic one by how much longer or shorter than
+  the reference its `ALEN` states it is. Zooming out to a second such site
+  returns them to red.
 
 Per-haplotype rows draw what the VCF phases:
 

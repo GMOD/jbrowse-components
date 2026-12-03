@@ -100,7 +100,11 @@ import {
   recordDensityAlpha,
   sameRegionRecordAlpha,
 } from './densityFade.ts'
-import { keyedRecordViews, keyedVariantViews } from './keyedVariants.ts'
+import {
+  keyedRecordViews,
+  keyedVariantViews,
+  otherAltHueViews,
+} from './keyedVariants.ts'
 import { loadedRegionIndexOverlapping } from './loadedRegionIndexOverlapping.ts'
 import { VARIANT_MATRIX_MARKS } from './matrix/variantMatrixMarks.ts'
 import {
@@ -1140,6 +1144,7 @@ export function stateModelFactory(
         }
       })
       .views(self => keyedVariantViews(self))
+      .views(self => otherAltHueViews(self))
       .views(self => recordColorViews(self))
       .views(recordsRenderViews)
       .views(self => {

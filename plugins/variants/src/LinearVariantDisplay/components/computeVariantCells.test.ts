@@ -1141,6 +1141,31 @@ test('phase-set coloring files a secondary alt with no phase set as one', () => 
   expect(run('1|0:77') & (1 << CELL_ALT_NO_PHASE_SET)).toBe(0)
 })
 
+// The key's blue "Alt allele, no phase set" row reads this bit; a record whose
+// FORMAT lists no PS takes the per-genotype path, which set CELL_ALT instead
+// and left its blue cells unkeyed.
+test('phase-set coloring files the alt of a record with no PS field as one with no phase set', () => {
+  const sources: ProcessedSource[] = [
+    { name: 'S1 HP1', sampleName: 'S1', HP: 0 },
+    { name: 'S1 HP2', sampleName: 'S1', HP: 1 },
+  ]
+  const run = (colorByPhaseSet: boolean) => {
+    const feature = vcfFeature(`1\t101\tv1\tG\tA\t60\tPASS\t.\tGT\t1|0`, ['S1'])
+    return computeVariantCells({
+      filteredVariants: [{ feature, altOrder: ['1'] }],
+      sources,
+      rowsField: 'haplotype',
+      showReference: true,
+      colorByPhaseSet,
+      ...genotypeArgs([feature]),
+    }).featureCategories[0]!
+  }
+  expect(run(true) & (1 << CELL_ALT_NO_PHASE_SET)).not.toBe(0)
+  expect(run(true) & (1 << CELL_ALT)).toBe(0)
+  expect(run(false) & (1 << CELL_ALT_NO_PHASE_SET)).toBe(0)
+  expect(run(false) & (1 << CELL_ALT)).not.toBe(0)
+})
+
 // `showReference: false` has to reach the phase-set path too, or the
 // mode's whole point — grey background, only alt cells drawn — is lost the
 // moment a user colors by phase set.
@@ -1309,13 +1334,13 @@ describe('a multiallelic site in phased mode', () => {
     )
   })
 
-  test('the key names the allele and stated path length each hue stands for', () => {
+  test('the key names the allele each hue stands for, by its stated length against the reference', () => {
     const keyed = keyedVariantsFetched([result])
-    expect(keyed.primaryAltName).toBe('<X:2>, 53,149 bp path')
+    expect(keyed.primaryAltName).toBe('<X:2>, 53,110 bp longer than reference')
     expect(keyed.secondaryAlts).toEqual([
-      { slot: 1, name: '<X:1>, 39 bp path' },
-      { slot: 2, name: '<X:3>, 46,260 bp path' },
-      { slot: 3, name: '<X:4>, 88,924 bp path' },
+      { slot: 1, name: '<X:1>, same length as reference' },
+      { slot: 2, name: '<X:3>, 46,221 bp longer than reference' },
+      { slot: 3, name: '<X:4>, 88,885 bp longer than reference' },
     ])
   })
 

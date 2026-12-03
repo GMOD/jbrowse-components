@@ -49,9 +49,19 @@ function signedBp(bp: number) {
 
 // An allele by its ALT index and exact length beside the reference's, so no
 // two of a record read alike however close their lengths; a short
-// substitution by its bases. A symbolic allele keeps its own name, with the
-// path length `INFO/ALEN` states for it: its length through the graph, not
-// the size of an event against the reference.
+// substitution by its bases. A symbolic allele keeps its own name, with how
+// its `INFO/ALEN` length compares to the reference's: the file's two numbers
+// subtracted, which names no event.
+function statedLengthText(bp: number, refBp: number | undefined) {
+  return refBp === undefined
+    ? `${bp.toLocaleString('en-US')} bp path`
+    : bp === refBp
+      ? 'same length as reference'
+      : `${Math.abs(bp - refBp).toLocaleString('en-US')} bp ${
+          bp > refBp ? 'longer' : 'shorter'
+        } than reference`
+}
+
 function alleleName({ ref, alt, alleleBp }: AlleleInfo, allele: string) {
   const index = Number(allele)
   const altText = alt[index - 1] ?? ''
@@ -61,7 +71,7 @@ function alleleName({ ref, alt, alleleBp }: AlleleInfo, allele: string) {
     : isSymbolic(altText)
       ? bp === undefined
         ? altText
-        : `${altText}, ${bp.toLocaleString('en-US')} bp path`
+        : `${altText}, ${statedLengthText(bp, alleleBp[0])}`
       : altText.length === ref.length &&
           altText.length < ABBREVIATE_ALLELE_THRESHOLD
         ? `ALT ${index}, ${altText}`
@@ -77,6 +87,10 @@ function alleleName({ ref, alt, alleleBp }: AlleleInfo, allele: string) {
 export interface KeyedVariants {
   // the allele hues painted past the first, in slot order
   secondaryAlts: KeyedAllele[]
+  // Whether one record painted every hue past the first, so the key names
+  // the allele each stands for. Where it cannot, they all paint the second
+  // hue (`otherAltHueViews`).
+  namesSecondaryAlts: boolean
   // The allele the first hue stands for, where the one record painting it is
   // the one whose other alleles the key names.
   primaryAltName?: string
@@ -171,6 +185,7 @@ function collect(
       : undefined
   return {
     secondaryAlts,
+    namesSecondaryAlts: named !== undefined,
     ...(primaryAltName === undefined ? {} : { primaryAltName }),
     hasAltWithoutPhaseSet: (categories & (1 << CELL_ALT_NO_PHASE_SET)) !== 0,
     hasUnphased: (categories & (1 << CELL_UNPHASED)) !== 0,
@@ -213,6 +228,22 @@ export function keyedVariantsFetched(
 }
 
 const NO_KEYED_VARIANTS = keyedVariantsFetched([])
+
+/**
+ * Whether the alts past a site's most frequent all paint one hue: wherever
+ * the key cannot name the allele each hue stands for (ADR-284).
+ */
+export function otherAltHueViews(self: { keyedVariants: KeyedVariants }) {
+  return {
+    /**
+     * #getter
+     * A boolean of its own, so panning repaints the cells only as it flips.
+     */
+    get otherAltsShareHue() {
+      return !self.keyedVariants.namesSecondaryAlts
+    },
+  }
+}
 
 /** What {@link keyedVariantViews} reads: the payload and where it shows. */
 interface KeyedVariantHost {

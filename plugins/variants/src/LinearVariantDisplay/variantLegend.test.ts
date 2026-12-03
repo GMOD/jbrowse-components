@@ -90,7 +90,7 @@ describe('getGenotypeEntries', () => {
     ).toEqual(['Reference', 'Alt allele', 'No call'])
   })
 
-  it('phased mode keys the unnamed allele hues past the first as one strip', () => {
+  it('phased mode keys the unnamed alts past the first as one row in the hue they share', () => {
     expect(
       getGenotypeEntries(
         inputs({
@@ -102,15 +102,7 @@ describe('getGenotypeEntries', () => {
     ).toEqual([
       ['Reference', REFERENCE_COLOR, undefined],
       ['Most common alt allele', ALT_HUE, undefined],
-      [
-        'Other alt alleles, by frequency',
-        ALLELE_HUES[1],
-        [
-          { color: ALLELE_HUES[1] },
-          { color: ALLELE_HUES[3] },
-          { color: ALLELE_HUES[7] },
-        ],
-      ],
+      ['Other alt alleles', ALLELE_HUES[1], undefined],
       ['No call', NO_CALL_COLOR, undefined],
     ])
   })
@@ -120,18 +112,18 @@ describe('getGenotypeEntries', () => {
       getGenotypeEntries(
         inputs({
           rowsField: 'haplotype',
-          primaryAltName: '<X:1>, 39 bp path',
+          primaryAltName: '<X:1>, same length as reference',
           secondaryAlts: [
-            { slot: 1, name: '<X:7>, 76,586 bp path' },
-            { slot: 2, name: '<X:2>, 53,149 bp path' },
+            { slot: 1, name: '<X:7>, 76,547 bp longer than reference' },
+            { slot: 2, name: '<X:2>, 53,110 bp longer than reference' },
           ],
         }),
       ).map(({ label, color }) => [label, color]),
     ).toEqual([
       ['Reference', REFERENCE_COLOR],
-      ['<X:1>, 39 bp path', ALT_HUE],
-      ['<X:7>, 76,586 bp path', ALLELE_HUES[1]],
-      ['<X:2>, 53,149 bp path', ALLELE_HUES[2]],
+      ['<X:1>, same length as reference', ALT_HUE],
+      ['<X:7>, 76,547 bp longer than reference', ALLELE_HUES[1]],
+      ['<X:2>, 53,110 bp longer than reference', ALLELE_HUES[2]],
     ])
   })
 
@@ -512,11 +504,11 @@ describe('phase-set legend section', () => {
     expect(labels).not.toContain('Alt allele')
     expect(labels).not.toContain('Other alt allele')
     expect(labels).toContain('Reference')
-    expect(labels).toContain('Alt allele (hue identifies the phase set)')
-    // A rule line carries no swatch — there is no single color to show.
-    expect(
-      entriesOf(section)!.find(i => i.label.startsWith('Alt allele ('))!.color,
-    ).toBeUndefined()
+    // the rule is the section's note: no one color stands for a phase set
+    expect(section).toMatchObject({
+      note: 'Alt cells of one phase set share a color',
+    })
+    expect(labels.filter(l => l.startsWith('Alt allele'))).toEqual([])
   })
 
   test('keys a secondary alt painted with no phase set', () => {
@@ -529,8 +521,32 @@ describe('phase-set legend section', () => {
     expect(
       entriesOf(section)!.find(
         i => i.label === 'Other alt alleles, no phase set',
-      )?.swatches,
-    ).toEqual([{ color: ALLELE_HUES[1] }, { color: ALLELE_HUES[2] }])
+      ),
+    ).toEqual({
+      value: 'Other alt alleles, no phase set',
+      label: 'Other alt alleles, no phase set',
+      color: ALLELE_HUES[1],
+    })
+  })
+
+  test('one record painting every hue with no phase set has its alleles named', () => {
+    const [section] = getVariantColorScales({
+      ...base,
+      rowsField: 'haplotype',
+      color: PHASE_SET,
+      secondaryAlts: [
+        { slot: 1, name: 'ALT 2, C' },
+        { slot: 2, name: 'ALT 3, T' },
+      ],
+    })
+    expect(
+      entriesOf(section)!
+        .filter(e => e.label.startsWith('ALT'))
+        .map(e => [e.label, e.color]),
+    ).toEqual([
+      ['ALT 2, C', ALLELE_HUES[1]],
+      ['ALT 3, T', ALLELE_HUES[2]],
+    ])
   })
 
   test('keys an alt painted its plain hue with no phase set', () => {

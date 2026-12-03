@@ -1,4 +1,6 @@
+import { ALLELE_HUES } from '../shared/alleleHues.ts'
 import { ALT_HUE, cellFill } from '../shared/cellFill.ts'
+import { ALLELE_SLOT_BIT } from '../shared/variantCellStyles.ts'
 import { getCachedABGR } from '../shared/variantWebglUtils.ts'
 
 import type { CellHue, CellHueValues } from '../shared/cellHue.ts'
@@ -103,6 +105,51 @@ export function paintCellColors(
         fills[slot] = abgr
       }
       cellColors[i] = abgr
+    }
+  }
+  return cellColors
+}
+
+const OTHER_ALT_ABGR = getCachedABGR(ALLELE_HUES[1]!)
+const RARER_ALT_ABGR = Uint32Array.from(
+  ALLELE_HUES.slice(2).map(css => getCachedABGR(css)),
+)
+const RARER_ALT_BITS = RARER_ALT_ABGR.reduce(
+  (bits, _, i) => bits | (1 << (ALLELE_SLOT_BIT + 2 + i)),
+  0,
+)
+
+/**
+ * The worker's cell colors with every alt past a site's second most frequent
+ * in the second's hue, for a view whose key cannot name the allele each hue
+ * stands for. The worker's own array where no cell painted one.
+ */
+export function shareOtherAltHue(data: {
+  cellColors: Uint32Array
+  cellFeatureIndices: ArrayLike<number>
+  featureCategories: ArrayLike<number>
+  numCells: number
+  refCellCount: number
+}) {
+  const { featureCategories, cellFeatureIndices, numCells, refCellCount } = data
+  let painted = 0
+  for (let f = 0; f < featureCategories.length; f++) {
+    painted |= featureCategories[f]!
+  }
+  const cellColors =
+    (painted & RARER_ALT_BITS) === 0 ? data.cellColors : data.cellColors.slice()
+  if (cellColors !== data.cellColors) {
+    const rarer = RARER_ALT_ABGR
+    for (let i = refCellCount; i < numCells; i++) {
+      if (featureCategories[cellFeatureIndices[i]!]! & RARER_ALT_BITS) {
+        const abgr = cellColors[i]!
+        for (let k = 0; k < rarer.length; k++) {
+          if (abgr === rarer[k]) {
+            cellColors[i] = OTHER_ALT_ABGR
+            break
+          }
+        }
+      }
     }
   }
   return cellColors

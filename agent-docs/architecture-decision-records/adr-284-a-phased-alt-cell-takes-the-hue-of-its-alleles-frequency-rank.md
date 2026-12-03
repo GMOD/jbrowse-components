@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "In phased mode an alt cell's hue is its allele's frequency rank at the site: blue, the old red, six more, the rarest sharing the last; the key names alleles only where one record painted every non-blue hue, else one strip"
+summary: "In phased mode an alt cell is blue for its site's most frequent alt and red for any other; only where one record paints every non-blue cell on screen does each allele take a hue by frequency rank, named in the key"
 ---
 
 # ADR-284: A phased alt cell takes the hue of its allele's frequency rank
@@ -30,8 +30,20 @@ phase-set hue does.
 
 ## Decision
 
-- **The hue is the allele's frequency rank among the site's alts**
-  (`shared/alleleHues.ts`). Rank 0 is `ALT_HUE` and rank 1 the old red, so a
+- **Three colors unless the key can name every allele** (revised
+  2026-12-02). Reference, the site's most frequent alt in blue and every
+  other alt in the old red; the hues below paint only where one record
+  painted every non-blue cell on screen, the case in which the key names the
+  allele each stands for. The worker still paints by rank; the main thread
+  folds ranks 2 to 7 into rank 1's red (`shareOtherAltHue`) off
+  `otherAltsShareHue`, a boolean of its own so panning repaints only as it
+  flips. With several multiallelic records on screen a hue was a rank, a
+  different allele at each site, which no key row could say: on HPRC small
+  variants the hues were unreadable specks, and Colin, seeing the captures:
+  "i am not sure i even like this rainbow scheme at all ... three colors ...
+  it is too chaotic beyond that".
+- **Where it paints, the hue is the allele's frequency rank among the site's
+  alts** (`shared/alleleHues.ts`). Rank 0 is `ALT_HUE` and rank 1 the old red, so a
   biallelic or triallelic site paints exactly as before. Ranks 2 to 7 are dark
   green, lavender, salmon, mint, maroon and navy; an alt ranked past the
   palette shares the last.
@@ -51,24 +63,27 @@ phase-set hue does.
   - Where one record painted every non-blue hue on screen, as at rice Pup1, each
     hue gets a row naming its allele. Blue is named too where that record is
     also the only one painting it.
-  - Otherwise the key reads "Reference", "Most common alt allele", then one row
-    of the painted swatches, "Other alt alleles, by frequency".
-    So does a record whose rarest alleles share the last hue.
+  - Otherwise the key reads "Reference", "Most common alt allele", "Other alt
+    alleles", the last in the red those cells share. So does a record whose
+    rarest alleles share the last hue.
   - Biallelic neighbours painting blue beside one multiallelic record (rice
     qSW5) keep "Most common alt allele" for blue and name the record's other
     alleles, since each of those hues stands for one allele.
   - A sequence allele reads by its ALT index and exact length against the
     reference's ("ALT 17, 2,391 bp (-28 bp)"), a short substitution by its
     bases ("ALT 2, C"), so no two rows read alike. A symbolic allele keeps its
-    name and the path length `INFO/ALEN` states ("<X:5>, 67,027 bp path", its
-    length through the graph rather than an event size). A spanning deletion
+    name with its `INFO/ALEN` length against the reference's ("<X:5>, 66,988
+    bp longer than reference", "same length as reference"): the file's two
+    numbers subtracted, naming no event. The first version read "67,027 bp
+    path", which Colin found hard to interpret (2026-12-02). A spanning deletion
     `*` reads "spanning deletion".
   - A biallelic view's key is still "Reference, Alt allele".
 - **Sample rows are unchanged.** There lightness is the dosage of one alt hue,
   and `1/2` has two alleles for one cell; the per-alt matrix columns carry
   which.
 - **Under phase-set coloring** an alt with no phase set takes its allele hue,
-  as it took blue or red, keyed as one row of swatches.
+  as it took blue or red, under the same rule: "Other alt alleles, no phase
+  set" in red unless one record names them.
 - **No setting.** A plain `encoding.color` value still paints every alt one
   color.
 
@@ -83,9 +98,9 @@ phase-set hue does.
 - A hue is comparable only within a site and a file: red is the second most
   common alt of whichever site it sits in, and another file's counts deal the
   same alleles differently.
-- The named rows give way to the strip as a second multiallelic record pans
-  into view, and come back when it leaves; the strip itself does not change
-  label while panning.
+- The named hues give way to red, cells and key together, as a second
+  multiallelic record pans into view, and come back when it leaves. A
+  tutorial figure holding two such records now draws blue and red.
 - The second hue stays the SV preset's deletion red, so the SV key's
   "Deletion" red and a rank-1 cell below it can share a panel, as the single
   other-alt red always could. That is not a regression; the key heads each
@@ -101,6 +116,9 @@ phase-set hue does.
 | Hash the allele to a hue, as the phase-set wheel does | unbounded hues land on the no-call and reference fills and on each other; rank keeps the commonest on blue |
 | Re-lit laps of the palette past eight | lightness is the dosage channel in sample rows, and sixteen cell fills are not told apart at row height |
 | A dedicated grey for the alts past the palette | grey is the reference and near-black the unphased fill |
+| A hue per rank with several multiallelic records on screen, keyed as one strip "Other alt alleles, by frequency" (the first version) | the strip could not say what any hue was; see the revised decision |
+| That strip named by rank ("2nd to 4th most common alt alleles") over a line of allele kinds ("In view: SNVs, indels up to 14 bp") | built and captured 2026-12-02: accurate, and still a caption for colors nobody could decode |
+| "Other alt alleles (SNVs, indels up to 14 bp)" on the red row | wrapped in the key on human data; Colin: "avoid word wrap just say 'other alt alleles'" |
 | One legend row with a strip of swatches, always | says nothing about which allele is which where the view could name them; taken only where it cannot |
 | A row per rank past blue ("2nd most common", ...), named where one record painted that hue | on a human multiallelic VCF (HPRC) the rows churned as the view panned, keys ran to ten rows, and one key mixed allele names with rank labels |
 | Name the allele on every row always | with several multiallelic records on screen a hue stands for a different allele at each |

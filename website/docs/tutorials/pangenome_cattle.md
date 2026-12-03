@@ -216,8 +216,9 @@ BIS	Bison	bison
 The display config below gives each assembly a row, a color, a label and its
 breed order:
 
-- `rows.field: "haplotype"` draws one row per assembly, each alternate allele in
-  a color by its frequency: blue for the commonest, then red, then dark green
+- `rows.field: "haplotype"` draws one row per assembly: blue for a site's
+  commonest alternate allele and red for any other, or a color per allele where
+  one multiallelic site is the only one in view
 - `rows.sort` lists the cattle breeds above the wild species, and `rows.labels`
   writes each breed beside its row
 - `rows.color` is a

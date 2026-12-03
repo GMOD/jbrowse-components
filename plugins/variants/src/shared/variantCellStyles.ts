@@ -62,12 +62,15 @@ function styleForAllele(
   color: string,
   allele: string | undefined,
   altOrder: readonly string[],
+  // under phase-set coloring, where this record states no phase set
+  noPhaseSet: boolean,
 ): VariantCellStyle | null {
   if (!color) {
     return null
   }
   const isRef = allele === '0'
   const isAlt = allele !== undefined && allele !== '.' && !isRef
+  const rank = isAlt ? altOrder.indexOf(allele) : -1
   return {
     abgr: getCachedABGR(color),
     isRef,
@@ -78,7 +81,9 @@ function styleForAllele(
     painted: isRef
       ? 1 << CELL_REF
       : isAlt
-        ? alleleBits(altOrder.indexOf(allele))
+        ? noPhaseSet && rank === 0
+          ? 1 << CELL_ALT_NO_PHASE_SET
+          : alleleBits(rank)
         : 1 << CELL_NO_CALL,
   }
 }
@@ -123,6 +128,7 @@ function buildPhasedStyles(
   altOrder: readonly string[],
   numHaplotypes: number,
   drawRef: boolean,
+  noPhaseSet: boolean,
 ): (VariantCellStyle | null)[] {
   const out: (VariantCellStyle | null)[] = new Array(numHaplotypes)
   if (isPhasedOrHaploid(genotype)) {
@@ -133,6 +139,7 @@ function buildPhasedStyles(
         getPhasedColor(alleles, hp, altOrder, undefined, drawRef),
         allele,
         altOrder,
+        noPhaseSet,
       )
     }
     return out
@@ -328,6 +335,7 @@ export function makeSiteStyler({
           altOrder,
           numHaplotypes,
           drawRef,
+          colorByPhaseSet === true,
         )
         phasedStyles[code] = byHp
         touchedCodes.push(code)

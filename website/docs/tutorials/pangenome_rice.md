@@ -273,7 +273,7 @@ reference's 39 bp, a second 39 bp sequence, and insertions of 46 to 89 kb.
 The figure leaves out the graph track, since the insertions' loops draw outside
 its pane in a window this narrow.
 
-<Figure caption="Pup1 with the callset sorted at its one record. Blue rows have the commonest allele, a 39 bp path other than AGIS-1.0's. The insertions below them take a color each, and the legend lists each insertion's path length. Balilla, the grey row at the bottom, has AGIS-1.0's path." src="/img/pangenome/rice_pup1.png" />
+<Figure caption="Pup1 with the callset sorted at its one record. Blue rows have the commonest allele, a 39 bp path other than AGIS-1.0's. The insertions below them take a color each, and the legend says how much longer than the reference each is. Balilla, the grey row at the bottom, has AGIS-1.0's path." src="/img/pangenome/rice_pup1.png" />
 
 ## Build the rice graph
 

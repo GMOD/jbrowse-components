@@ -1,8 +1,10 @@
 import { ALT_HUE } from './cellFill.ts'
 
 /**
- * The hue a haplotype's alt allele paints in phased mode, by the allele's
- * frequency rank at its site (`AlleleSummary.altOrder`): the commonest alt
+ * The hue the worker gives a haplotype's alt allele in phased mode, by the
+ * allele's frequency rank at its site (`AlleleSummary.altOrder`); the main
+ * thread folds every rank past the second into the second's red unless the
+ * key names each allele (`shareOtherAltHue`, ADR-284). By rank: the commonest alt
  * takes the alt hue every mode paints, so a biallelic site is one blue, and
  * the second the red a triallelic site always painted. Ranks 2 to 7 (dark
  * green, lavender, salmon, mint, maroon and navy) take no color of the SV

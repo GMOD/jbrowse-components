@@ -5,7 +5,7 @@ import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityCompu
 
 import { cellHueOf, identityHueOf, sameHueRead } from '../shared/cellHue.ts'
 import { fadeCellColors } from './densityFade.ts'
-import { colorKeysOf, paintCellColors } from './paintCells.ts'
+import { colorKeysOf, paintCellColors, shareOtherAltHue } from './paintCells.ts'
 import { mapPayloadRegions } from './payloadRegions.ts'
 import { variantDataColorScales } from './variantLegend.ts'
 
@@ -140,6 +140,7 @@ export interface RegionCellColorHost {
   cellData: CellDataResult | undefined
   cellHue: CellHue
   cellPaintOptions: { phased: boolean; valuesRead: boolean }
+  otherAltsShareHue: boolean
   regionRecordAlpha: ReadonlyMap<number, Float32Array | undefined>
 }
 
@@ -154,9 +155,16 @@ export function regionCellColorViews(self: RegionCellColorHost) {
      */
     get regionCellColors() {
       const { cellData, cellHue, cellPaintOptions, regionRecordAlpha } = self
+      const { otherAltsShareHue } = self
       return mapPayloadRegions(cellData, (data, index) =>
         fadeCellColors(
-          paintCellColors(data, cellHue, cellPaintOptions),
+          paintCellColors(
+            otherAltsShareHue
+              ? { ...data, cellColors: shareOtherAltHue(data) }
+              : data,
+            cellHue,
+            cellPaintOptions,
+          ),
           data.cellFeatureIndices,
           data.numCells,
           regionRecordAlpha.get(index),

@@ -1,9 +1,17 @@
+import { ALLELE_HUES } from '../shared/alleleHues.ts'
 import { ALT_HUE, cellFill } from '../shared/cellFill.ts'
+import { getPhasedColor } from '../shared/getPhasedColor.ts'
+import {
+  ALLELE_SLOT_BIT,
+  CELL_ALT,
+  CELL_ALT_SECONDARY,
+} from '../shared/variantCellStyles.ts'
 import { getCachedABGR } from '../shared/variantWebglUtils.ts'
 import {
   paintCellColors,
   paintFeatureColors,
   colorKeysOf,
+  shareOtherAltHue,
 } from './paintCells.ts'
 
 import type { CellHue } from '../shared/cellHue.ts'
@@ -123,4 +131,68 @@ test('each variant takes its full-dose hue', () => {
 test('the key lists each value once, under the row it files under', () => {
   expect(colorKeysOf(['b', 'c', 'b'], byValue)).toEqual(['B', 'C'])
   expect(colorKeysOf(['b'], { read: undefined, hueOf: v => v })).toEqual([])
+})
+
+const hueAbgr = (slot: number) => getCachedABGR(ALLELE_HUES[slot]!)
+
+test('alts past the second most frequent take its hue, and nothing else moves', () => {
+  const worker = Uint32Array.from([
+    REF,
+    hueAbgr(0),
+    hueAbgr(1),
+    hueAbgr(2),
+    hueAbgr(7),
+    NO_CALL,
+  ])
+  const shared = shareOtherAltHue({
+    cellColors: worker,
+    cellFeatureIndices: Uint32Array.from([0, 0, 0, 0, 0, 0]),
+    featureCategories: Uint16Array.from([
+      (1 << CELL_ALT) |
+        (1 << CELL_ALT_SECONDARY) |
+        (1 << (ALLELE_SLOT_BIT + 2)),
+    ]),
+    numCells: 6,
+    refCellCount: 1,
+  })
+  expect([...shared]).toEqual([
+    REF,
+    hueAbgr(0),
+    hueAbgr(1),
+    hueAbgr(1),
+    hueAbgr(1),
+    NO_CALL,
+  ])
+  expect(worker[3]).toBe(hueAbgr(2))
+})
+
+test('a payload that painted no hue past the second comes back as it is', () => {
+  const worker = Uint32Array.from([REF, hueAbgr(0), hueAbgr(1)])
+  expect(
+    shareOtherAltHue({
+      cellColors: worker,
+      cellFeatureIndices: Uint32Array.from([0, 0, 0]),
+      featureCategories: Uint16Array.from([
+        (1 << CELL_ALT) |
+          (1 << CELL_ALT_SECONDARY) |
+          (1 << (ALLELE_SLOT_BIT + 1)),
+      ]),
+      numCells: 3,
+      refCellCount: 1,
+    }),
+  ).toBe(worker)
+})
+
+test('no phase-set hue is an allele hue, so sharing one recolors no phase set', () => {
+  const alleleHues = new Set(ALLELE_HUES.map(css => getCachedABGR(css)))
+  // the golden angle's multiples of whole ids, rounded, reach every degree
+  const phaseSetHues = new Set(
+    Array.from({ length: 5000 }, (_, ps) =>
+      getPhasedColor(['1'], 0, ['1'], ps - 100),
+    ),
+  )
+  expect(phaseSetHues.size).toBeGreaterThanOrEqual(360)
+  expect(
+    [...phaseSetHues].filter(css => alleleHues.has(getCachedABGR(css))),
+  ).toEqual([])
 })

@@ -52,6 +52,7 @@ import {
 import {
   keyedRecordViews,
   keyedVariantViews,
+  otherAltHueViews,
 } from './LinearVariantDisplay/keyedVariants.ts'
 import {
   recordColorViews,
@@ -156,6 +157,7 @@ const base = types
   .views(self => cellHueViews(self))
   .views(self => variantGenotypeRowViews(self))
   .views(self => keyedVariantViews(self))
+  .views(self => otherAltHueViews(self))
   .views(self => treeSidebarRowsConfigViews(self))
 
 const variantHostRows = treeSidebarRowStages<ProcessedSource>()(base)

@@ -105,11 +105,11 @@ function keyedOf(records: [ReturnType<typeof featureInfoOf>, number][]) {
 
 test('the one multiallelic record on screen names the allele each hue stands for', () => {
   const keyed = keyedOf([[pup1, PUP1_PAINTED]])
-  expect(keyed.primaryAltName).toBe('<X:1>, 39 bp path')
+  expect(keyed.primaryAltName).toBe('<X:1>, same length as reference')
   expect(keyed.secondaryAlts).toEqual([
-    { slot: 1, name: '<X:4>, 88,924 bp path' },
-    { slot: 2, name: '<X:2>, 53,149 bp path' },
-    { slot: 3, name: '<X:3>, 46,260 bp path' },
+    { slot: 1, name: '<X:4>, 88,885 bp longer than reference' },
+    { slot: 2, name: '<X:2>, 53,110 bp longer than reference' },
+    { slot: 3, name: '<X:3>, 46,221 bp longer than reference' },
   ])
 })
 
@@ -137,9 +137,9 @@ test('biallelic neighbours sharing the first hue leave the one multiallelic reco
   ])
   expect(keyed.primaryAltName).toBeUndefined()
   expect(keyed.secondaryAlts).toEqual([
-    { slot: 1, name: '<X:4>, 88,924 bp path' },
-    { slot: 2, name: '<X:2>, 53,149 bp path' },
-    { slot: 3, name: '<X:3>, 46,260 bp path' },
+    { slot: 1, name: '<X:4>, 88,885 bp longer than reference' },
+    { slot: 2, name: '<X:2>, 53,110 bp longer than reference' },
+    { slot: 3, name: '<X:3>, 46,221 bp longer than reference' },
   ])
 })
 
@@ -165,6 +165,17 @@ test('sequence alleles of near lengths read apart, by ALT index and exact length
   expect(new Set(names).size).toBe(names.length)
 })
 
+test('only one record painting every hue past the first names them', () => {
+  expect(keyedOf([[pup1, PUP1_PAINTED]]).namesSecondaryAlts).toBe(true)
+  expect(
+    keyedOf([
+      [pup1, PUP1_PAINTED],
+      [featureInfoOf('tri', { alt: ['G', 'C'] }), ALT | SLOT(1)],
+    ]).namesSecondaryAlts,
+  ).toBe(false)
+  expect(keyedOf([[featureInfoOf('snv'), ALT]]).namesSecondaryAlts).toBe(false)
+})
+
 test('a biallelic record names no allele', () => {
   const keyed = keyedOf([[featureInfoOf('snv'), ALT]])
   expect(keyed.primaryAltName).toBeUndefined()
@@ -182,6 +193,7 @@ test('no hue names an allele where a record folds its rarest into the last', () 
     ],
   ])
   expect(keyed.secondaryAlts).toEqual([{ slot: 1 }, { slot: 7 }])
+  expect(keyed.namesSecondaryAlts).toBe(false)
 })
 
 test('a spanning deletion is named as one, with no length', () => {
@@ -211,10 +223,10 @@ test('a record shown in two displayed regions still names its alleles', () => {
       { displayedRegionIndex: 1, refName: 'chr1', start: 1000, end: 2000 },
     ]),
   )
-  expect(keyed.primaryAltName).toBe('<X:1>, 39 bp path')
+  expect(keyed.primaryAltName).toBe('<X:1>, same length as reference')
   expect(keyed.secondaryAlts.map(a => a.name)).toEqual([
-    '<X:4>, 88,924 bp path',
-    '<X:2>, 53,149 bp path',
-    '<X:3>, 46,260 bp path',
+    '<X:4>, 88,885 bp longer than reference',
+    '<X:2>, 53,110 bp longer than reference',
+    '<X:3>, 46,221 bp longer than reference',
   ])
 })
