@@ -48,7 +48,7 @@
     {
       "type": "FeatureTrack",
       "trackId": "dl238_lookalikes",
-      "name": "~1 kb look-alikes",
+      "name": "~1 kb similar copies",
       "assemblyNames": ["DL238"],
       "adapter": {
         "type": "BedAdapter",
