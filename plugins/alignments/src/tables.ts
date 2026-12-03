@@ -41,6 +41,11 @@ import {
   regionBlocks,
   windowFrames,
 } from '@jbrowse/display-kit/regionHost'
+import {
+  cytosineContextLevelOf,
+  cytosineContextMask,
+  isMethylationFillType,
+} from '@jbrowse/modifications-utils'
 import { LINK_FOOT_PX } from '@jbrowse/render-core/shaders/linkMarkConsts'
 import { resolveSymlogConstant } from '@jbrowse/wiggle-core'
 import { YSCALEBAR_LABEL_OFFSET } from '@jbrowse/wiggle-core/constants'
@@ -120,6 +125,7 @@ import {
   getCigarTypeLabel,
   interbaseTypeName,
   isLayoutOrder,
+  isMethylationView,
 } from './shared/types.ts'
 import { rowsWhere, rowsAt, spanTouches } from './tableRows.ts'
 import { NO_KEYS, AlignmentsTablesHost } from './tablesHost.ts'
@@ -446,13 +452,34 @@ function colorReads(host: AlignmentsTablesHostModel) {
 }
 
 /**
+ * The cytosine context a call sits in, as the methylation fill and bisulfite
+ * read it: the level the worker named, or the view's one level where it names
+ * a single one and the worker leaves its calls unnamed. Null for an unsettled
+ * cytosine, another type's call (6mA) and the by-type view.
+ */
+function cytosineContextOf(layer: BaseLayer | undefined) {
+  const viewLevel =
+    layer?.field === 'bisulfite' || isMethylationView(layer)
+      ? cytosineContextLevelOf(cytosineContextMask(layer.filter.context))
+      : undefined
+  return (type: string, bit: number) =>
+    cytosineContextLevelOf(bit) ??
+    (isMethylationFillType(type) ? viewLevel : undefined) ??
+    null
+}
+
+/**
  * The reads' base modifications as the display's modifications layer paints
  * them: each call at its position on its read, its type code and name, its
- * probability, whether it is the call that the base is unmodified, the color
- * the display paints it and the opacity it paints it at, which follows the
- * probability.
+ * probability, whether it is the call that the base is unmodified, its
+ * cytosine `context` (`CG`, `CHG` or `CHH`, null where the call has none),
+ * the color the display paints it and the opacity it paints it at, which
+ * follows the probability.
  */
-function modifications(d: WorkerPileupData) {
+export function modificationColumns(
+  d: WorkerPileupData,
+  layer: BaseLayer | undefined,
+) {
   const types = d.modificationTypes ?? []
   const n = d.modificationPositions.length
   const type = Array.from(
@@ -463,6 +490,7 @@ function modifications(d: WorkerPileupData) {
     { length: n },
     (_, i) => d.modificationNoMod?.[i] === 1,
   )
+  const contextOf = cytosineContextOf(layer)
   return {
     position: d.modificationPositions,
     read: d.modificationReadIndices,
@@ -477,6 +505,7 @@ function modifications(d: WorkerPileupData) {
       (_, i) => (d.modificationProbabilities?.[i] ?? 0) / 255,
     ),
     unmodified,
+    context: type.map((t, i) => contextOf(t, d.modificationContexts?.[i] ?? 0)),
     color: Array.from(d.modificationColors, c => abgrToHex(c)),
     opacity: Array.from(d.modificationColors, c => abgrAlpha(c) / 255),
   }
@@ -799,6 +828,7 @@ function sectionTables(
   plainRead: string,
   paint: MarkColors,
   thresholds: MarkThresholds,
+  layer: BaseLayer | undefined,
 ) {
   const [readStart, readEnd] = pairs(d.readPositions)
   const [gapStart, gapEnd] = pairs(d.gapPositions)
@@ -843,7 +873,7 @@ function sectionTables(
       color: gapType.map(t => paint.gap[t]),
     },
     ...interbase(d, paint),
-    modifications: modifications(d),
+    modifications: modificationColumns(d, layer),
     qualities: qualities(d, plainRead),
     ...coverageBand(d, region, paint, thresholds.minAlleleFraction),
   }
@@ -1141,6 +1171,7 @@ function laidOutTables(
                 plainRead,
                 paint,
                 thresholds,
+                host.baseLayer,
               ),
             }),
           ]
