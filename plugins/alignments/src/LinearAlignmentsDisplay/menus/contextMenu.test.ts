@@ -370,6 +370,7 @@ test('a modification hit offers "Open modification details"', () => {
       position: 100,
       modType: 'm',
       noMod: false,
+      context: 0,
       probability: 0.9,
       color: 'rgb(255,0,0)',
     },

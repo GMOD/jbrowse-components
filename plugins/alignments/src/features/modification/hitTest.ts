@@ -11,6 +11,8 @@ export interface ModificationHitResult {
   // the base is UNmodified, not the confidence of `modType`. Name the call via
   // getModificationCallName rather than off modType alone.
   noMod: boolean
+  // The call's `cytosineContextBit`, 0 when it has none.
+  context: number
   probability: number
   color: string
 }
@@ -46,6 +48,7 @@ export function hitTestModification(
     modificationProbabilities,
     modificationTypeIndices,
     modificationNoMod,
+    modificationContexts,
     modificationTypes,
   } = resolved.rpcData
   // Nearest to the cursor, NOT `hits[0]`. Flatbush returns its packed
@@ -76,6 +79,7 @@ export function hitTestModification(
     position: modificationPositions[idx]!,
     modType: typeIdx !== undefined ? modificationTypes?.[typeIdx] : undefined,
     noMod: modificationNoMod?.[idx] === 1,
+    context: modificationContexts?.[idx] ?? 0,
     probability: (modificationProbabilities?.[idx] ?? 255) / 255,
     color: `rgb(${abgrRed(colorPacked)},${abgrGreen(colorPacked)},${abgrBlue(colorPacked)})`,
   }

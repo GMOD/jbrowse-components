@@ -633,6 +633,7 @@ describe('contextMenuTargetForHit', () => {
       position: 7,
       modType: 'm',
       noMod: false,
+      context: 0,
       probability: 0.9,
       color: '#f00',
     }

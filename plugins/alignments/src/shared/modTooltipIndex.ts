@@ -1,6 +1,6 @@
 import { abgrBlue, abgrGreen, abgrRed } from '@jbrowse/core/util/colorBits'
 
-import { getModificationName } from './modificationData.ts'
+import { getModificationName, withCytosineContext } from './modificationData.ts'
 import { getOrCreate } from './util.ts'
 
 import type { ModTooltipEntry } from '../RenderAlignmentDataRPC/types.ts'
@@ -25,14 +25,14 @@ import type { ModificationEntry } from './webglRpcTypes.ts'
  * CSR-style layout: `positions` is the sorted distinct positions, `offsets`
  * says where each one's entries live, and the per-entry arrays are read by
  * index. The two strings become one `Uint8Array` of indices into a label table
- * with one string per distinct (modType, noMod, base), and the color is kept
+ * with one string per distinct (modType, noMod, base, context), and the color is kept
  * as the packed ABGR u32 it already was and formatted at hover time.
  *
  * The aggregation is identical to what it replaced, down to two things that
  * look incidental and are not:
  *
  * - `base` is NOT part of the group key, so two calls at one position agreeing
- *   on (modType, noMod, color) merge and the label comes from whichever arrived
+ *   on (modType, noMod, context, color) merge and the label comes from whichever arrived
  *   first. That is preserved by resolving the label when a group is created and
  *   never again, rather than by keying on base — which would split them.
  * - The rows within a position keep arrival order, which is the order the old
@@ -57,7 +57,7 @@ export interface ModTooltipIndex {
   modTooltipColors: Uint32Array
   // Index into modTooltipLabels.
   modTooltipLabelIds: Uint16Array
-  // One per distinct (modType, noMod, base) — a handful of strings, cloned as
+  // One per distinct (modType, noMod, base, context) — a handful of strings, cloned as
   // themselves.
   modTooltipLabels: string[]
 }
@@ -71,7 +71,7 @@ export function buildModTooltipIndex(
 
   // Groups accumulate in arrival order into plain arrays and are sorted into
   // position order once at the end; `byPosition` maps a position to its own
-  // (modTypeId * 2 + noMod) -> group index table.
+  // (color, modType, context, noMod) key -> group index table.
   const byPosition = new Map<number, Map<number, number>>()
   const modTypeIds = new Map<string, number>()
   const colorIds = new Map<number, number>()
@@ -102,9 +102,11 @@ export function buildModTooltipIndex(
     // `ModificationEntry` — so dropping it would group identically today and
     // stop doing so the moment a color rule reads anything else. Interning
     // makes it free rather than making it a rule to remember.
+    const context = mod.context ?? 0
     const key =
-      (getOrCreate(colorIds, mod.color, () => colorIds.size) << 9) |
-      (getOrCreate(modTypeIds, mod.modType, () => modTypeIds.size) << 1) |
+      (getOrCreate(colorIds, mod.color, () => colorIds.size) << 13) |
+      (getOrCreate(modTypeIds, mod.modType, () => modTypeIds.size) << 5) |
+      (context << 1) |
       (mod.noMod ? 1 : 0)
     let g = groups.get(key)
     if (g === undefined) {
@@ -112,15 +114,18 @@ export function buildModTooltipIndex(
       groups.set(key, g)
       // The no-mod bucket is "Unmodified C" (IGV's NONE_C), not "5mC"; its
       // probability is the confidence the base is unmodified.
-      const labelKey = `${mod.modType}\0${mod.noMod ? 'n' : 'm'}\0${mod.base}`
+      const labelKey = `${mod.modType}\0${mod.noMod ? 'n' : 'm'}\0${mod.base}\0${context}`
       let labelId = labelIds.get(labelKey)
       if (labelId === undefined) {
         labelId = labels.length
         labelIds.set(labelKey, labelId)
         labels.push(
-          mod.noMod
-            ? `Unmodified ${mod.base}`
-            : getModificationName(mod.modType),
+          withCytosineContext(
+            mod.noMod
+              ? `Unmodified ${mod.base}`
+              : getModificationName(mod.modType),
+            context,
+          ),
         )
       }
       groupPositions.push(mod.position)

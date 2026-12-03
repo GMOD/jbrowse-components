@@ -197,7 +197,7 @@ export function openModificationWidget(
   const featureData: SimpleFeatureSerialized = {
     uniqueId: `modification-${refName}-${modHit.position}-${modHit.modType ?? 'unknown'}`,
     name: modHit.modType
-      ? getModificationCallName(modHit.modType, modHit.noMod)
+      ? getModificationCallName(modHit.modType, modHit.noMod, modHit.context)
       : 'Modification',
     type: 'modification',
     refName,

@@ -1,4 +1,5 @@
 import { methylated5hmC, methylated5mC } from '@jbrowse/core/ui/palette'
+import { cytosineContextLevelOf } from '@jbrowse/modifications-utils'
 
 import type { CytosineContextLevel } from '@jbrowse/modifications-utils'
 
@@ -63,6 +64,17 @@ export function getModificationName(type: string): string {
   return modificationData[type]?.name ?? type
 }
 
+/**
+ * A call's name with the cytosine context its `cytosineContextBit` names, as
+ * the context menu spells it: "5mC (CHG)". A call with no context keeps the
+ * name alone.
+ */
+export function withCytosineContext(name: string, context: number) {
+  const level = cytosineContextLevelOf(context)
+  const option = cytosineContextOptions.find(o => o.value === level)
+  return option ? `${name} (${option.label})` : name
+}
+
 // Display name for a single modification call. The no-mod bucket keeps the
 // canonical mod code ('m'/'h') so its coverage denominator and simplex logic
 // stay shared with the modified bucket, but it must never be labeled with that
@@ -70,9 +82,14 @@ export function getModificationName(type: string): string {
 // surface that names a call (read hover, feature widget, coverage tooltip) goes
 // through here so the two can't drift — the hover tooltip used to read the mod
 // name straight off the type code and labeled a blue unmodified mark "5mC".
-export function getModificationCallName(type: string, noMod: boolean): string {
+export function getModificationCallName(
+  type: string,
+  noMod: boolean,
+  context = 0,
+) {
   const base = modificationData[type]?.base
-  return noMod
-    ? `Unmodified ${base ?? ''}`.trimEnd()
-    : getModificationName(type)
+  return withCytosineContext(
+    noMod ? `Unmodified ${base ?? ''}`.trimEnd() : getModificationName(type),
+    context,
+  )
 }

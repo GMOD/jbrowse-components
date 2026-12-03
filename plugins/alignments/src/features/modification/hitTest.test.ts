@@ -1,6 +1,10 @@
 import { namesToBlock } from '@jbrowse/alignments-core'
 import { abgrAlpha, packAbgr } from '@jbrowse/core/util/colorBits'
 import Flatbush from '@jbrowse/core/util/flatbush'
+import {
+  cytosineContextBit,
+  cytosineContextMask,
+} from '@jbrowse/modifications-utils'
 
 import { getModificationCallName } from '../../shared/modificationData.ts'
 import { buildModificationArrays } from './buildArrays.ts'
@@ -325,6 +329,55 @@ describe('no-mod bucket survives the packed arrays', () => {
     const hit = hitFor(false)
     expect(hit?.noMod).toBe(false)
     expect(getModificationCallName(hit!.modType!, hit!.noMod)).toBe('5mC')
+  })
+})
+
+describe('the cytosine context survives the packed arrays', () => {
+  const ALL = cytosineContextMask('all')
+  const CHG = cytosineContextBit('CAG', 0, false, ALL)
+  const CHH = cytosineContextBit('CAT', 0, false, ALL)
+  const UNSETTLED = cytosineContextBit('C', 0, false, ALL)
+
+  function nameAt(entry: {
+    modType: string
+    base: string
+    noMod: boolean
+    context?: number
+  }) {
+    const arrays = buildModificationArrays([
+      {
+        readIndex: 0,
+        position: 1000,
+        strand: 1,
+        color: packAbgr(255, 0, 0, 255),
+        prob: 0.9,
+        ...entry,
+      },
+    ])
+    const hit = hitTestModification(
+      makeResolved(
+        makeRpcData({ ...arrays, modFlatbush: makeModFlatbush([1000], [0]) }),
+      ),
+      makeCoords(),
+      10,
+    )!
+    return getModificationCallName(hit.modType!, hit.noMod, hit.context)
+  }
+
+  it('names the context of a methylated and an unmethylated call', () => {
+    expect(
+      nameAt({ modType: 'm', base: 'C', noMod: false, context: CHG }),
+    ).toBe('5mC (CHG)')
+    expect(nameAt({ modType: 'm', base: 'C', noMod: true, context: CHH })).toBe(
+      'Unmodified C (CHH)',
+    )
+  })
+
+  it('leaves a call with no settled context, and other types, as they were', () => {
+    expect(
+      nameAt({ modType: 'm', base: 'C', noMod: false, context: UNSETTLED }),
+    ).toBe('5mC')
+    expect(nameAt({ modType: 'a', base: 'A', noMod: false })).toBe('6mA')
   })
 })
 

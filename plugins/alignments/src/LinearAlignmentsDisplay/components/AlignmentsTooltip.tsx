@@ -332,8 +332,16 @@ const AlignmentsTooltip = observer(function AlignmentsTooltip({
       )
     }
     case 'modification': {
-      const { modType, noMod, probability, color, refName, position, snpBase } =
-        tooltipData
+      const {
+        modType,
+        noMod,
+        context,
+        probability,
+        color,
+        refName,
+        position,
+        snpBase,
+      } = tooltipData
       return (
         <BaseTooltip clientPoint={{ x, y }}>
           <div className={classes.tooltipContent}>
@@ -348,7 +356,7 @@ const AlignmentsTooltip = observer(function AlignmentsTooltip({
                   </td>
                   <td>
                     {modType
-                      ? getModificationCallName(modType, noMod)
+                      ? getModificationCallName(modType, noMod, context)
                       : 'Unknown'}
                   </td>
                 </tr>
