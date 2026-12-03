@@ -544,7 +544,7 @@ test('base modifications paint under the modifications layer, keyed with the rea
   }
   expect(new Set(modifications.type)).toEqual(new Set(['m']))
   expect(new Set(modifications.name)).toEqual(new Set(['5mC']))
-  expect(new Set(modifications.context)).toEqual(new Set([null]))
+  expect(new Set(modifications.context)).toEqual(new Set(['']))
   modifications.position.forEach((p, i) => {
     const r = modifications.read[i]!
     expect(p).toBeGreaterThanOrEqual(reads.start[r]!)
@@ -623,7 +623,7 @@ test('a methylation call names its cytosine context, the view\u2019s one level i
     expect(all.modifications.context).toContain(level)
   }
   expect(
-    all.modifications.context.filter(c => c !== null).length,
+    all.modifications.context.filter(c => c !== '').length,
   ).toBeGreaterThan(all.modifications.context.length * 0.9)
 })
 

@@ -454,7 +454,7 @@ function colorReads(host: AlignmentsTablesHostModel) {
 /**
  * The cytosine context a call sits in, as the methylation fill and bisulfite
  * read it: the level the worker named, or the view's one level where it names
- * a single one and the worker leaves its calls unnamed. Null for an unsettled
+ * a single one and the worker leaves its calls unnamed. `''` for an unsettled
  * cytosine, another type's call (6mA) and the by-type view.
  */
 function cytosineContextOf(layer: BaseLayer | undefined) {
@@ -465,14 +465,14 @@ function cytosineContextOf(layer: BaseLayer | undefined) {
   return (type: string, bit: number) =>
     cytosineContextLevelOf(bit) ??
     (isMethylationFillType(type) ? viewLevel : undefined) ??
-    null
+    ''
 }
 
 /**
  * The reads' base modifications as the display's modifications layer paints
  * them: each call at its position on its read, its type code and name, its
  * probability, whether it is the call that the base is unmodified, its
- * cytosine `context` (`CG`, `CHG` or `CHH`, null where the call has none),
+ * cytosine `context` (`CG`, `CHG` or `CHH`, `''` where the call has none),
  * the color the display paints it and the opacity it paints it at, which
  * follows the probability.
  */

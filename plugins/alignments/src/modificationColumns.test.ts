@@ -51,7 +51,7 @@ test('under Non-CpG each call keeps the level the worker named, and 6mA has none
       ],
       layerOf('modifications', ['CHG', 'CHH']),
     ),
-  ).toEqual(['CHG', 'CHH', null])
+  ).toEqual(['CHG', 'CHH', ''])
 })
 
 test('under All an unsettled cytosine has no context', () => {
@@ -66,7 +66,7 @@ test('under All an unsettled cytosine has no context', () => {
       ],
       layerOf('modifications', ['CG', 'CHG', 'CHH']),
     ),
-  ).toEqual(['CG', 'CHG', 'CHH', null, null])
+  ).toEqual(['CG', 'CHG', 'CHH', '', ''])
 })
 
 test('under one level the unnamed 5mC and 5hmC calls take it, and 6mA does not', () => {
@@ -78,12 +78,12 @@ test('under one level the unnamed 5mC and 5hmC calls take it, and 6mA does not',
   expect(contextsOf(calls, layerOf('modifications', ['CG']))).toEqual([
     'CG',
     'CG',
-    null,
+    '',
   ])
   expect(contextsOf(calls, layerOf('modifications', ['CHH']))).toEqual([
     'CHH',
     'CHH',
-    null,
+    '',
   ])
 })
 
@@ -108,8 +108,8 @@ test('the by-type view and no layer name no context', () => {
     { type: A, bit: 0 },
   ]
   expect(contextsOf(calls, layerOf('modifications', ['CG'], false))).toEqual([
-    null,
-    null,
+    '',
+    '',
   ])
-  expect(contextsOf(calls, undefined)).toEqual([null, null])
+  expect(contextsOf(calls, undefined)).toEqual(['', ''])
 })
