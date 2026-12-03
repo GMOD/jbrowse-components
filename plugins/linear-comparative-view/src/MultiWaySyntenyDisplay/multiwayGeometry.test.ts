@@ -1481,6 +1481,73 @@ describe('a lane cell', () => {
     expect(glyphHitAt(cell.hits, 100, lane.glyphTop - 5)).toBeUndefined()
   })
 
+  describe('genes overlapping on one strand row', () => {
+    const single = (id: string, start: number, end: number) =>
+      new LaneGene(
+        new SimpleFeature({
+          uniqueId: id,
+          refName: 'chr1',
+          start,
+          end,
+          strand: -1,
+          name: id,
+          type: 'gene',
+        }),
+      )
+    const s = stack({ features: [pairFeature('g1', 100, 200)] })
+    const lane = s.lanes[0]!
+    const rowsOf = (genes: LaneGene[], glyphHeight: number) =>
+      Object.fromEntries(
+        buildLaneCells({
+          lane,
+          genes,
+          glyphHeight,
+          width: WIDTH,
+          colors,
+        }).glyphs.hits.map(h => [
+          h.feature.id(),
+          [h.y1 - lane.glyphTop, h.y2 - lane.glyphTop],
+        ]),
+      )
+
+    test('stack first-fit in start order, every gene of the row at the sub-row height', () => {
+      expect(
+        rowsOf(
+          [
+            single('a', 100, 160),
+            single('b', 110, 130),
+            single('c', 140, 150),
+            single('d', 170, 200),
+          ],
+          17,
+        ),
+      ).toEqual({ a: [0, 8], b: [9, 17], c: [9, 17], d: [0, 8] })
+    })
+
+    test('share the last sub-row past the cap, the shorter painted over the longer', () => {
+      const genes = [
+        single('first', 100, 180),
+        single('short', 110, 120),
+        single('long', 115, 200),
+      ]
+      expect(rowsOf(genes, 7)).toEqual({
+        first: [0, 3],
+        long: [4, 7],
+        short: [4, 7],
+      })
+      const { hits } = buildLaneCells({
+        lane,
+        genes,
+        glyphHeight: 7,
+        width: WIDTH,
+        colors,
+      }).glyphs
+      expect(glyphHitAt(hits, 92, lane.glyphTop + 5)?.feature.id()).toBe(
+        'short',
+      )
+    })
+  })
+
   test('formats a hover label only when the hover reads it', () => {
     const s = stack({
       features: [pairFeature('g1', 100, 200), pairFeature('g2', 500, 600)],

@@ -217,6 +217,12 @@ function ascending(px: Span): Span {
   return px[0] < px[1] ? px : [px[1], px[0]]
 }
 
+/** which way the gene reads on screen: 1 rightwards, -1 leftwards, 0 strandless */
+export function genePxDir({ drawn, feature }: LaneGene, [l, r]: Span) {
+  const strand: number = drawn.get('strand') ?? feature.get('strand') ?? 0
+  return strand === 0 ? 0 : l <= r ? strand : -strand
+}
+
 /**
  * Ascending px intervals on the lane; `span` is the drawn transcript's, and
  * `spansOf` cuts at the lane's holes.
@@ -227,9 +233,8 @@ export function geneGlyphGeometry(
   spansOf: (start: number, end: number) => Span[],
 ): GeneGlyphGeometry {
   const [l, r] = span
-  const { drawn, feature } = gene
-  const strand = drawn.get('strand') ?? feature.get('strand') ?? 0
-  const pxDir = strand === 0 ? 0 : l <= r ? strand : -strand
+  const { drawn } = gene
+  const pxDir = genePxDir(gene, span)
   const [left, right] = l < r ? [l, r] : [r, l]
   const toPx = (intervals: [number, number][]) =>
     intervals.flatMap(([s, e]) => spansOf(s, e).map(ascending))

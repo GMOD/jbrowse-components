@@ -33,7 +33,7 @@ import {
 import { getMate, isArrayRecord, isNamedRecord } from '../syntenyMate.ts'
 import { lanePairKey } from './alignmentOps.ts'
 import { laneGenome } from './copyLane.ts'
-import { annotatedSpans, geneGlyphGeometry } from './geneGlyph.ts'
+import { annotatedSpans, geneGlyphGeometry, genePxDir } from './geneGlyph.ts'
 import { STRAND_GAP_PX, stackReach } from './laneStack.ts'
 import {
   frameOpenings,
@@ -1216,6 +1216,58 @@ function geneRow(lane: Lane, glyphHeight: number, pxDir: number) {
   }
 }
 
+const SUBROW_GAP_PX = 1
+const MIN_SUBROW_PX = 3
+
+interface GeneRow {
+  top: number
+  height: number
+}
+
+interface PlacedGene extends DrawnGene {
+  row: GeneRow
+}
+
+/**
+ * Genes overlapping on one strand row stack first-fit in start order, in as
+ * many sub-rows as stay MIN_SUBROW_PX tall; the overflow shares the last. Packs
+ * every gene with a span, not only those on canvas, so a scroll keeps each
+ * gene's sub-row.
+ */
+function geneSubRows(lane: Lane, glyphHeight: number, genes: DrawnGene[]) {
+  const byRow = new Map<number, { row: GeneRow; rowGenes: DrawnGene[] }>()
+  for (const d of genes) {
+    const row = geneRow(lane, glyphHeight, genePxDir(d.gene, d.span))
+    const entry = byRow.get(row.top) ?? { row, rowGenes: [] }
+    entry.rowGenes.push(d)
+    byRow.set(row.top, entry)
+  }
+  return [...byRow.values()].flatMap(({ row, rowGenes }) => {
+    const cap = Math.max(
+      1,
+      Math.floor(
+        (row.height + SUBROW_GAP_PX) / (MIN_SUBROW_PX + SUBROW_GAP_PX),
+      ),
+    )
+    const ends: number[] = []
+    const packed = rowGenes
+      .map(d => ({ d, lo: Math.min(...d.span), hi: Math.max(...d.span) }))
+      .sort((a, b) => a.lo - b.lo)
+      .map(({ d, lo, hi }) => {
+        const free = ends.findIndex(end => end <= lo)
+        const index = free === -1 ? Math.min(ends.length, cap - 1) : free
+        ends[index] = Math.max(ends[index] ?? hi, hi)
+        return { d, index }
+      })
+    const height =
+      (row.height - (ends.length - 1) * SUBROW_GAP_PX) / ends.length
+    return packed.map(({ d, index }): PlacedGene => ({
+      ...d,
+      row: { top: row.top + index * (height + SUBROW_GAP_PX), height },
+    }))
+  })
+}
+
 export const ANCHOR_RULE_KEY = 'anchorRule'
 
 /**
@@ -1307,7 +1359,7 @@ export function buildLaneCells({
     }
   }
 
-  const drawn: DrawnGene[] = []
+  const placed: DrawnGene[] = []
   for (const gene of genes) {
     const transcript = gene.drawn
     const span = lane.spanOf(
@@ -1315,13 +1367,20 @@ export function buildLaneCells({
       transcript.get('start'),
       transcript.get('end'),
     )
-    if (span !== undefined && onCanvas(span, reach)) {
-      drawn.push({ gene, span })
+    if (span !== undefined) {
+      placed.push({ gene, span })
     }
   }
+  const drawn = geneSubRows(lane, glyphHeight, placed).filter(d =>
+    onCanvas(d.span, reach),
+  )
   const unclaimed = claimPlacements(lane, drawn)
+  // longest first, so a short gene sharing an overflow sub-row paints and hits on top
+  const paintOrder = drawn.toSorted(
+    (a, b) => Math.abs(b.span[1] - b.span[0]) - Math.abs(a.span[1] - a.span[0]),
+  )
 
-  for (const { gene, span, cluster } of drawn) {
+  for (const { gene, span, cluster, row } of paintOrder) {
     const { feature } = gene
     const refName = feature.get('refName')
     const { left, right, pxDir, pieces, full, thin, introns } =
@@ -1330,7 +1389,6 @@ export function buildLaneCells({
       )
     const fill = colors.genes.fill(feature, cluster)
     const utrColor = colors.genes.utr(feature, fill)
-    const row = geneRow(lane, glyphHeight, pxDir)
     const rowCenter = row.top + row.height / 2
     for (const [x1, x2] of introns) {
       glyphs.line(x1, x2, rowCenter, row.height, pxDir, stroke)
