@@ -258,7 +258,7 @@ describe('placeLaneLabels', () => {
       ['DDTL', 256],
       ['DDT', 295],
       ['GSTT2', 386],
-      ['GSTT3P', 420],
+      ['GSTT3P', 422],
       ['GSTT4', 560],
     ])
   })

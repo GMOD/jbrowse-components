@@ -11,6 +11,9 @@ export const GENE_LABEL_HALO_PX = 1
 export const GENE_LABEL_GAP_PX = 1
 
 const BOLD_WIDTH = 1.1
+const HALO_GAP_PX = 2 * GENE_LABEL_HALO_PX
+// a space between two names in a row, where the name still fits its gene
+const WORD_GAP_PX = HALO_GAP_PX + 2
 
 export interface GeneLabel {
   name: string
@@ -114,12 +117,26 @@ function roomRightOf(names: readonly NamedSpan[], i: number) {
   return Infinity
 }
 
+function slidPast(
+  taken: readonly PlacedLaneLabel[],
+  start: number,
+  width: number,
+  gap: number,
+) {
+  let left = start
+  for (const t of taken) {
+    if (t.left - gap < left + width && t.left + t.width + gap > left) {
+      left = t.left + t.width + gap
+    }
+  }
+  return left
+}
+
 function slideToFreeSlots(
   candidates: Candidate[],
   width: number,
   height: number,
 ) {
-  const gap = 2 * GENE_LABEL_HALO_PX
   const rows = new Map<number, PlacedLaneLabel[]>()
   candidates.sort(
     (a, b) =>
@@ -129,19 +146,13 @@ function slideToFreeSlots(
   )
   for (const { maxLeft, ...c } of candidates) {
     const taken = rows.get(c.row) ?? []
-    let left = c.left
-    for (const t of taken) {
-      if (t.left - gap < left + c.width && t.left + t.width + gap > left) {
-        left = t.left + t.width + gap
-      }
-    }
-    if (
-      left >= 0 &&
-      left <= maxLeft &&
-      left + c.width <= width &&
-      c.top >= 0 &&
-      c.top + GENE_LABEL_FONT_PX <= height
-    ) {
+    const fits = (left: number) =>
+      left >= 0 && left <= maxLeft && left + c.width <= width
+    const spaced = slidPast(taken, c.left, c.width, WORD_GAP_PX)
+    const left = fits(spaced)
+      ? spaced
+      : slidPast(taken, c.left, c.width, HALO_GAP_PX)
+    if (fits(left) && c.top >= 0 && c.top + GENE_LABEL_FONT_PX <= height) {
       const at = taken.findIndex(t => t.left > left)
       taken.splice(at < 0 ? taken.length : at, 0, { ...c, left })
       rows.set(c.row, taken)
