@@ -367,10 +367,11 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     ],
   }),
   // MY2693, a plugging strain, whose contig 12 joins the Cer1's flanks with
-  // no gap: its thread beside ce11's over its own reads, both aligned to all
-  // of ce11 (scripts/build_celegans_plg1_reads.sh). The anchored layout puts
-  // the graph on ce11's axis, so MY2693's link lands where its coverage stops.
-  // The window runs 3.5 kb past the Cer1 so the key covers none of it.
+  // no gap: its path beside ce11's over its own reads, both aligned to all of
+  // ce11 (scripts/build_celegans_plg1_reads.sh). Tube map on reference puts
+  // the graph on ce11's axis and gives each segment a box at its bp, so
+  // MY2693's tube passes the Cer1's box where its coverage stops. The window
+  // runs 3.5 kb past the Cer1 so the key covers none of it.
   {
     mode: 'url',
     name: 'pangenome/worm_plg1_reads',
@@ -384,14 +385,10 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
           tracks: [
             { trackId: worm.genes, height: 70 },
             graphTrack('celegans_minigraph_walks', {
-              layoutMode: 'auto',
-              // Haplotypes → Every haplotype in the graph: the track's lanes
-              // alone leave MY2693 out of the cut
-              subgraphHaplotypes: [],
-              walks: [
-                { walk: 'ce11#1#chrIII' },
-                { walk: 'MY2693#1#JAFETW010000012.1' },
-              ],
+              layoutMode: 'tubemapref',
+              // Graph settings → Haplotypes: the track's lanes alone leave
+              // MY2693 out of the cut, and a tube map draws every path cut
+              subgraphHaplotypes: ['ce11#1', 'MY2693#1'],
               paneHeight: 220,
             }),
             { trackId: 'celegans_my2693_illumina', height: 170 },

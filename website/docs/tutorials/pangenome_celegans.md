@@ -447,23 +447,23 @@ arcs**), and with the pileup hidden:
 }
 ```
 
-The walk file track's graph opens cut for its four lanes, so MY2693's walk is
-loaded first, then drawn in the anchored layout, which places each segment at
-its ce11 position, in line with the reads:
+The walk file track's graph opens cut for its four lanes, so cut it for ce11 and
+MY2693 instead, then draw it as a tube map on reference, which runs each
+strain's path as a tube through boxed segments at their ce11 positions, in line
+with the reads:
 
 - Type `chrIII:8,850,501-8,865,000` into the location box and turn on both read
   tracks and the walk file track.
-- In the walk file track's menu, pick **Haplotypes → Every haplotype in the
-  graph (40)**.
-- Press the button beside **Haplotypes** in its key and check only `ce11` and
-  `MY2693`.
-- Beside **Layout** in its key, open **more** and pick **Anchored**.
+- Open **Graph settings...** in the walk file track's menu and type
+  `ce11#1, MY2693#1` under **Haplotypes**.
+- Beside **Layout** in its key, open **more** and pick **Tube map on
+  reference**.
 
-<Figure caption="plg-1 with ce11's and MY2693's threads in the anchored layout, above MY2693's Illumina and HiFi reads. The shading marks N2's Cer1 across every track." src="/img/pangenome/worm_plg1_reads.png" />
+<Figure caption="plg-1 with ce11's and MY2693's paths as tubes on ce11's coordinates, above MY2693's Illumina and HiFi reads. The shading marks N2's Cer1 across every track." src="/img/pangenome/worm_plg1_reads.png" />
 
-MY2693's thread leaves ce11's at the Cer1's left end and rejoins it at the right
-end, where the reads' coverage stops and starts again and the per-read arcs
-land.
+MY2693's tube passes beneath the Cer1's segment without entering it, from one
+end to the other, where the reads' coverage stops and starts again and the
+per-read arcs land.
 
 ## Find the four-gene deletion beside glc-1
 
