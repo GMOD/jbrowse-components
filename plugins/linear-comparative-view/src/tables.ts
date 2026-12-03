@@ -477,6 +477,7 @@ export async function syntenyTables(
     height: view.height,
   }
   const { height } = view
+  const curves = readConfObject(view.mark, 'interpolate') === 'bump'
   const { value } = await executeSyntenyFeaturesAndPositions({
     pluginManager,
     sessionId: 'tables',
@@ -496,6 +497,7 @@ export async function syntenyTables(
       fetchRegions: targetFrame.fetchRegions,
     },
     cigarMode: indelsDrawingOf(view.indels, 'matches'),
+    band: { heightPx: height, curves },
     statusCallback: () => {},
   })
   const { instanceData, ...featureData } = value
@@ -550,7 +552,6 @@ export async function syntenyTables(
         )
       : mode
   const level = settings.level
-  const curves = readConfObject(view.mark, 'interpolate') === 'bump'
 
   const ribbons = {
     alignment: [] as number[],

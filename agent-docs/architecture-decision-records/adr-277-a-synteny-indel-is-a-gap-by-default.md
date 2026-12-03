@@ -59,6 +59,11 @@ had given to something else.
   corners, or on its own hull off the band, so a chain whose rows have drifted
   apart still draws as one sheared ribbon. A feature whose base is off a window
   emits only that base, which carries its off-screen-mate mark.
+- Consecutive match tiles of one feature are emitted as one wherever every gap
+  between them draws under `MIN_INDEL_PX` at the least shear a pan within the
+  fetch key leaves (`tileMerge.ts`), so a drifted chain draws a bounded number
+  of tiles at any drift. The fetch key carries the band height, rounded up to a
+  power of two, and the curve, which that judgment reads.
 - Sessions that never set `indels` now open with gaps. One that chose Colored
   indels before this wrote no opacity and reads as gaps too.
 - ADR-275's pairing still decides Colored mode and the dotplot, and it pairs a

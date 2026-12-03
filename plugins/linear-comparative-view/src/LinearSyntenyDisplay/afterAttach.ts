@@ -53,6 +53,7 @@ export function doAfterAttach(
         return {
           cigarMode: view.cigarMode,
           lodTier: self.lodTier,
+          band: self.fetchBand,
           regionSignature: self.regionSignature,
           // Captured as strings HERE, not derived from the views after the
           // RPC: a fetch can outlive the level it was started from, and
@@ -88,6 +89,7 @@ export function doAfterAttach(
         targetAssemblyName,
         cigarMode,
         lodTier,
+        band,
       },
       ctx,
     ) => {
@@ -113,6 +115,7 @@ export function doAfterAttach(
         targetView,
         cigarMode,
         lodTier,
+        band,
       })
 
       // AND BACK AGAIN, which the inbound rename above does not do for us. A

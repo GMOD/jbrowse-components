@@ -42,7 +42,10 @@ export {
   SOFTCLIP_TYPE,
 } from './mismatchCallback.ts'
 export type { MismatchCallback, MismatchWindow } from './mismatchCallback.ts'
-export { visitCigarRenderedSegments } from './cigarRenderedSegments.ts'
+export {
+  MIN_INDEL_PX,
+  visitCigarRenderedSegments,
+} from './cigarRenderedSegments.ts'
 export { visitCigarPairedIndelSegments } from './cigarPairedIndelSegments.ts'
 export {
   cigarWalkBp1,

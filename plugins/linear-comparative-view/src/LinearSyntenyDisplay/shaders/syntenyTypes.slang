@@ -20,11 +20,9 @@
 // The two kind predicates are pure scalar decisions the Canvas2D renderer and
 // the CPU pick engine must make identically; both import the generated twins
 // rather than re-spelling the thresholds (adr-051).
-//! js-export: hoverLevel, isInstanceInvisible, isCigarKind, isMarkerKind, isTileKind, spanOutsideBand, markerTravelsTooFar, fillShade, hoverDarken, thinWidthFade, sBlend, yCurve
+//! js-export: hoverLevel, isInstanceInvisible, isCigarKind, isMarkerKind, isTileKind, spanOutsideBand, markerTravelsTooFar, fillShade, hoverDarken, thinWidthFade, sBlend, sBlendDeriv, yCurve, yCurveDeriv
 //! oracle-skip: perpCoverage — each pf is an edge's sqrt(1 + slope²), never under 1, and the probe's 0.25 beside -100.5 cancels in 0.5 * (pfL + pfR), so a 65536 px edge's float32 rounding is amplified past the slack; no twin is emitted for it (js-skip), so the skip costs only emitter coverage
 //! export-consts: KIND_CIGAR_MIN, KIND_MARKER, KIND_BASE_TILE, STROKE_ALPHA
-//! js-skip: sBlendDeriv — the ribbon tangent, for extruding an edge normal per fragment; Canvas2D draws one bezierCurveTo and never needs the derivative
-//! js-skip: yCurveDeriv — same as sBlendDeriv, the other half of the tangent
 //! js-skip: vertCoverage — the top/bottom antialiasing ramp, measured per fragment; Canvas2D gets its edge AA from the rasterizer
 //! js-skip: perpCoverage — measures perpendicular width per fragment from each edge own foreshortening, where Canvas2D measures it once for the whole ribbon (ribbonPerpWidth). Same quantity, deliberately different estimator — only the perpW < 1 boundary is shared, and that is a comparison, not a function
 module syntenyTypes;
@@ -315,8 +313,9 @@ public bool isCulled(float4 c, float4 cull, float kind, Uniforms u) {
 // draws this curve as a `bezierCurveTo` with both control points at midheight
 // (syntenyRibbonPath.ts), which is the same cubic in a different
 // parameterization. `//! js-export`ed so the identity is checked at those
-// control points rather than asserted in a comment — the two derivatives stay
-// shader-only, since Canvas2D never inverts the curve.
+// control points rather than asserted in a comment. The two derivatives are
+// exported for `tileMerge.ts`, which bounds how steep a curved edge is where
+// the frame can see it.
 public float sBlend(float t)      { return t * t * (3.0 - 2.0 * t); }
 public float sBlendDeriv(float t) { return 6.0 * t * (1.0 - t); }
 public float yCurve(float t)      { return 1.5 * t * (1.0 - t) + t * t * t; }

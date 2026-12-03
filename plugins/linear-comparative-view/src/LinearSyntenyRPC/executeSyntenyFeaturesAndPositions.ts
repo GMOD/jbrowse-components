@@ -33,12 +33,14 @@ import {
 import { createOffscreenMateCollector } from './collectOffscreenMates.ts'
 import { flipSyntenyFeature } from './flipSyntenyFeature.ts'
 import { compareDrawOrder, drawTier } from './syntenyDrawOrder.ts'
+import { panRoomPx } from './tileMerge.ts'
 
 import type { SyntenyFeatureData } from '../LinearSyntenyDisplay/model.ts'
 import type { CigarMode } from '../LinearSyntenyView/cigarModes.ts'
 import type { SyntenyMate } from '../syntenyMate.ts'
 import type { SyntenyGeometry } from './buildSyntenyGeometry.ts'
 import type { DrawOrderKey } from './syntenyDrawOrder.ts'
+import type { SyntenyBandShape } from './tileMerge.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { LodTier } from '@jbrowse/core/data_adapters/BaseAdapter'
 import type { Feature, Region, StatusCallback } from '@jbrowse/core/util'
@@ -109,6 +111,7 @@ export async function executeSyntenyFeaturesAndPositions({
   signal,
   cigarMode = 'matches',
   lodTier,
+  band,
   statusCallback,
 }: {
   pluginManager: PluginManager
@@ -123,6 +126,8 @@ export async function executeSyntenyFeaturesAndPositions({
   signal?: AbortSignal
   cigarMode?: CigarMode
   lodTier?: LodTier
+  // The band the geometry is drawn into. Absent, no match tiles are merged.
+  band?: SyntenyBandShape
   statusCallback?: StatusCallback
 }) {
   const dataAdapter = await getFeatureAdapterOrThrow({
@@ -709,6 +714,23 @@ export async function executeSyntenyFeaturesAndPositions({
         viewWidth: v1.width,
         window0,
         window1,
+        tileMerge: band && {
+          ...band,
+          room0: panRoomPx({
+            window: window0,
+            displayedRegions: v1.displayedRegions,
+            viewOff: v1.offsetPx,
+            viewWidth: v1.width,
+            bpPerPx: v1.bpPerPx,
+          }),
+          room1: panRoomPx({
+            window: window1,
+            displayedRegions: v2.displayedRegions,
+            viewOff: v2.offsetPx,
+            viewWidth: v1.width,
+            bpPerPx: v2.bpPerPx,
+          }),
+        },
       }),
   )
 

@@ -16,7 +16,7 @@ import {
 // coverage instead of aliasing, so a genuinely sub-pixel indel fades honestly
 // rather than flickering. A 1bp indel in a whole-chromosome view is far below
 // 1px and still drops out here, as intended.
-const MIN_INDEL_PX = 1
+export const MIN_INDEL_PX = 1
 
 /**
  * Walks pre-parsed (packed int) CIGAR ops in bp-space and fires a callback

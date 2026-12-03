@@ -20,8 +20,10 @@ import {
   KIND_CIGAR_N,
   KIND_MARKER,
 } from './syntenyKinds.ts'
+import { subPixelGapTest } from './tileMerge.ts'
 
 import type { CigarMode } from '../LinearSyntenyView/cigarModes.ts'
+import type { TileMerge } from './tileMerge.ts'
 import type { CumBpSpan } from '@jbrowse/synteny-core'
 
 // Worker-side geometry. `colors` is injected by the main thread (computedColors
@@ -264,6 +266,7 @@ export function buildSyntenyGeometry({
   viewWidth,
   window0,
   window1,
+  tileMerge,
 }: {
   p11_cumBp: Float64Array
   p12_cumBp: Float64Array
@@ -293,6 +296,10 @@ export function buildSyntenyGeometry({
   // which is what `culledRibbonMates` marks it from.
   window0: CumBpSpan
   window1: CumBpSpan
+  // The band and each row's pan room, which decide where consecutive match
+  // tiles of one feature can be drawn as one. Absent, every tile is emitted as
+  // walked.
+  tileMerge?: TileMerge
 }): SyntenyGeometry {
   const featureCount = p11_cumBp.length
   const matchesOnly = cigarMode === 'matches'
@@ -628,6 +635,8 @@ export function buildSyntenyGeometry({
           : undefined
   }
 
+  const gapDrawsSubPixel = tileMerge && subPixelGapTest(tileMerge, viewWidth)
+
   const segOps = new Uint8Array(maxCigarBudget)
   const segBp1Start = new Float64Array(maxCigarBudget)
   const segBp1End = new Float64Array(maxCigarBudget)
@@ -726,6 +735,20 @@ export function buildSyntenyGeometry({
       if (!tiled || baseOffScreen) {
         addRibbon(x11, x12, x22, x21, KIND_BASE, i)
       }
+      // A run of match tiles whose gaps all draw under MIN_INDEL_PX is emitted
+      // as one tile, so a chain sheared across the band draws a bounded
+      // number of tiles however far its rows have drifted.
+      let runOpen = false
+      let run1s = 0
+      let run2s = 0
+      let run1e = 0
+      let run2e = 0
+      const closeRun = () => {
+        if (runOpen) {
+          addRibbon(run1s, run1e, run2e, run2s, KIND_BASE_TILE, i)
+          runOpen = false
+        }
+      }
       for (let s = 0; s < segmentCount; s++) {
         const op = segOps[s]!
         const b1s = segBp1Start[s]!
@@ -734,9 +757,29 @@ export function buildSyntenyGeometry({
         const b2e = segBp2End[s]!
         if (!baseOffScreen && !pastWindowsOnOneSide(b1s, b1e, b2s, b2e)) {
           const kind = cigarSegmentKind(op, tiled)
-          if (kind !== undefined) {
+          if (kind === KIND_BASE_TILE) {
+            if (
+              !runOpen ||
+              !gapDrawsSubPixel?.(
+                run1e * bpPerPxInv0 - viewOff0,
+                run2e * bpPerPxInv1 - viewOff1,
+                b1s * bpPerPxInv0 - viewOff0,
+                b2s * bpPerPxInv1 - viewOff1,
+              )
+            ) {
+              closeRun()
+              runOpen = true
+              run1s = b1s
+              run2s = b2s
+            }
+            run1e = b1e
+            run2e = b2e
+          } else if (kind !== undefined) {
+            closeRun()
             addRibbon(b1s, b1e, b2e, b2s, kind, i)
           }
+        } else {
+          closeRun()
         }
         // Outside the cull: a marker is culled by its own hull, not by the
         // segment's — on a crossed ribbon a tick can leave the frame where its
@@ -746,6 +789,7 @@ export function buildSyntenyGeometry({
           emitGridMarkers(i, b1s, b1e, b2s, b2e)
         }
       }
+      closeRun()
     } else {
       addRibbon(x11, x12, x22, x21, KIND_BASE, i)
       if (wantMarkers) {

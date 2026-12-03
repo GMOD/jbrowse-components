@@ -51,6 +51,7 @@ import {
 
 import type { SyntenyGeometry } from '../LinearSyntenyRPC/buildSyntenyGeometry.ts'
 import type { FetchedOffscreenMates } from '../LinearSyntenyRPC/collectOffscreenMates.ts'
+import type { SyntenyBandShape } from '../LinearSyntenyRPC/tileMerge.ts'
 import type { ParentViewDuck } from '../LinearSyntenyViewHelper/parentViewDuck.ts'
 import type { ClickCoord } from './components/util.ts'
 import type { LinearSyntenyDisplayConfigSchema } from './configSchemaF.ts'
@@ -613,10 +614,13 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
           this.fetchRegionsKey,
           this.bpPerPxBucketKey,
           this.regionSignature,
-          // The one drawing setting here: cigarMode gates the CIGAR parse.
+          // Drawing settings the worker reads: cigarMode gates the CIGAR
+          // parse, and the band shape decides which match tiles merge.
           // `axis.grid` stays out, since `computedColors` paints the ticks.
           view.cigarMode,
           view.offscreenDrawn,
+          this.fetchBand.heightPx,
+          this.fetchBand.curves,
           // the resolved tier, not view.resolution: in 'auto' the mode is constant
           // while the tier flips, and the tier is what the fetch differs by
           this.lodTier,
@@ -849,6 +853,18 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
               ? getStretchSides(instanceData, hoveredInstanceIdx, feat, rows)
               : undefined,
         })
+      },
+      /**
+       * #getter
+       * The band shape a fetch merges sheared match tiles against: the height
+       * rounded up to a power of two, so a resize refetches once per doubling
+       * and the worker judges a gap at the tallest band the key admits.
+       */
+      get fetchBand(): SyntenyBandShape {
+        return {
+          heightPx: 2 ** Math.ceil(Math.log2(Math.max(this.height, 1))),
+          curves: this.view.interpolate === 'bump',
+        }
       },
       /**
        * #getter
