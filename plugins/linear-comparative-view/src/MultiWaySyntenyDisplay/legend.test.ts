@@ -183,12 +183,11 @@ test('the strand key names the genome each lane is read against', () => {
   ).toEqual(['Same orientation as hg38', 'Inverted vs hg38'])
 })
 
-test('the lane key names the sequence bar, and the dashed join only where a hole is drawn', () => {
+test('the lane key names the sequence bar, and the deletion box only where a hole is drawn', () => {
   const labels = (holes: [number, number][][]) =>
     laneSequenceKey(
       holes.map(lane => ({ holes: lane })),
       'haplotype',
-      'grey',
     ).flatMap(scale =>
       scale.kind === 'categorical' ? scale.entries.map(e => e.label) : [],
     )
@@ -196,7 +195,7 @@ test('the lane key names the sequence bar, and the dashed join only where a hole
   expect(labels([[]])).toEqual(['Haplotype sequence'])
   expect(labels([[], [[40, 60]]])).toEqual([
     'Haplotype sequence',
-    'Dashed: ends adjacent, no haplotype sequence',
+    'Deleted in haplotype',
   ])
 })
 

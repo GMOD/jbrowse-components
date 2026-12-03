@@ -57,15 +57,16 @@ Each lane has a separate scale, printed in its header:
 A haplotype lane from a walk file draws every piece of the haplotype the window
 places, each a row of its own under the haplotype's name and contig: one on
 another contig, or a window or more along the same one. A lane placing
-alignments draws its own sequence as a grey bar under its ribbons, and a dashed
-line across a hole, where the bases either side are adjacent in the lane. Where
-none of the lanes has sequence placed in the window, a line under the anchor
-says so. A track that names its haplotypes speaks for those alone, as in "None
-of this track's 8 haplotypes has sequence placed in this window", since others
-in the file may have sequence there.
+alignments draws its own sequence as a grey bar under its ribbons, and a darker
+box across anchor sequence the lane lacks, as a read draws a deletion; the
+lane's bases either side of it are adjacent in its genome. Where none of the
+lanes has sequence placed in the window, a line under the anchor says so. A
+track that names its haplotypes speaks for those alone, as in "None of this
+track's 8 haplotypes has sequence placed in this window", since others in the
+file may have sequence there.
 
 The marks every lane draws alike, the ribbons' orientation, a mismatch, the grey
-sequence bar and its dashed join, are keyed in one row above the anchor lane,
+sequence bar and its deletion box, are keyed in one row above the anchor lane,
 listing only what is drawn. In a pane too narrow for one line the row takes as
 many as its entries need, and a label wider than the pane wraps within it.
 Colors picked by data, such as a gene's or a ribbon field's, are keyed in the

@@ -1978,6 +1978,7 @@ describe('a gene on a lane with a hole', () => {
         stroke: '#222',
         divider: '#ccc',
         sequence: '#888',
+        deletion: '#444',
       },
     })
     const pairs = (positions: Uint32Array, keep: (i: number) => boolean) =>

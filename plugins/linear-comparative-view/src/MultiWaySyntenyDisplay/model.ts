@@ -1188,7 +1188,7 @@ export function stateModelFactory(
        * #getter
        * the lines the key row takes: the marks every lane source draws alike,
        * whose longest list is known before a draw (the ribbons' orientation,
-       * a mismatch, a lane's sequence and its dashed join), laid across the
+       * a mismatch, a lane's sequence and its deletion box), laid across the
        * canvas. None where no lane is placed, so a pan that draws more or less
        * moves no lane
        */
@@ -1212,7 +1212,7 @@ export function stateModelFactory(
                 mismatch: bandInk().sequence,
               })
             : []),
-          ...laneSequenceKey([{ holes: [[0, 0]] }], noun, bandInk().sequence),
+          ...laneSequenceKey([{ holes: [[0, 0]] }], noun),
         ]
         return self.showLegend && lanesPlacedIn(self.groups).size > 0
           ? keyRowsOf(
@@ -2267,6 +2267,7 @@ export function stateModelFactory(
             stroke: ink.text,
             divider: ink.divider,
             sequence: ink.sequence,
+            deletion: ink.deletion,
           }
           const genes = laneGenes.get(lane.assemblyName)?.genes ?? NO_GENES
           const prev = previous[row]
@@ -2277,7 +2278,8 @@ export function stateModelFactory(
             prev.colors.boxes === colors.boxes &&
             prev.colors.stroke === colors.stroke &&
             prev.colors.divider === colors.divider &&
-            prev.colors.sequence === colors.sequence
+            prev.colors.sequence === colors.sequence &&
+            prev.colors.deletion === colors.deletion
           ) {
             return prev
           }
@@ -2649,7 +2651,7 @@ export function stateModelFactory(
       /**
        * #getter
        * the key to an alignment lane's sequence bar and, where one is drawn,
-       * the dashed join across a hole
+       * the deletion box across a hole
        */
       get laneSequenceScales(): ColorScale[] {
         return laneSequenceKey(
@@ -2661,7 +2663,6 @@ export function stateModelFactory(
           headerDeclaresHaplotypeLanes(self.adapterHeader)
             ? 'haplotype'
             : 'lane',
-          bandInk().sequence,
         )
       },
       /**

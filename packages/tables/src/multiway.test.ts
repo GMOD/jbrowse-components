@@ -336,6 +336,7 @@ test('SyRI calls color their ribbons, and a lane unaligned on both sides opens n
     'TRANS, INVTR',
     'DUP, INVDP',
     'Lane sequence',
+    'Deleted in lane',
   ])
   const syri = t.ribbons.alignment.map(a => column(t.alignments, 'syri')[a])
   const inverted = indexes(syri, s => s === 'INV')

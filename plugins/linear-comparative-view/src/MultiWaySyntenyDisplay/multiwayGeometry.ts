@@ -1088,11 +1088,11 @@ export interface LaneGlyphColors {
   divider: string
   /** an alignment lane's own sequence, the bar under its ribbons */
   sequence: string
+  /** the anchor's sequence a lane lacks, boxed across the lane's hole */
+  deletion: string
 }
 
 export const SEQUENCE_BAR_PX = 3
-const JOIN_DASH_PX = 4
-const JOIN_GAP_PX = 3
 
 /** a gene lane's baseline is its gene row's centre line */
 export function drawsSequenceBar(lane: Lane) {
@@ -1110,16 +1110,14 @@ function addSequenceBar(
   { baseline, holes }: Pick<Lane, 'baseline' | 'holes'>,
   centerY: number,
   bar: number,
-  join: number,
+  deletion: number,
 ) {
+  const top = centerY - SEQUENCE_BAR_PX / 2
   for (const [x1, x2] of baseline) {
-    glyphs.rect(x1, x2, centerY - SEQUENCE_BAR_PX / 2, SEQUENCE_BAR_PX, bar)
+    glyphs.rect(x1, x2, top, SEQUENCE_BAR_PX, bar)
   }
-  for (const [a, b] of holes) {
-    const end = Math.max(a, b)
-    for (let x = Math.min(a, b); x < end; x += JOIN_DASH_PX + JOIN_GAP_PX) {
-      glyphs.rect(x, Math.min(x + JOIN_DASH_PX, end), centerY - 0.5, 1, join)
-    }
+  for (const [x1, x2] of holes) {
+    glyphs.rect(x1, x2, top, SEQUENCE_BAR_PX, deletion)
   }
 }
 
@@ -1394,7 +1392,7 @@ export function buildLaneCells({
       lane,
       centerY,
       cssColorToABGR(colors.sequence),
-      stroke,
+      cssColorToABGR(colors.deletion),
     )
   } else {
     for (const [x1, x2] of lane.baseline) {

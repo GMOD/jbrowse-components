@@ -153,6 +153,7 @@ const colors = {
   stroke: 'black',
   divider: 'grey',
   sequence: 'grey',
+  deletion: '#444',
 }
 
 function geometryAll() {

@@ -165,7 +165,7 @@ export interface Lane {
   baseline: Span[]
   /** the stretch of a mate lane's contig its baseline draws, in lane bp */
   sequence?: { start: number; end: number }
-  /** px of each hole inside `sequence`, which a dashed join crosses */
+  /** px of each hole inside `sequence`, which a deletion box covers */
   holes: Span[]
   glyphTop: number
   bandTop: number

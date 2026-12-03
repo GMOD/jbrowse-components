@@ -42,6 +42,8 @@ export function bandInk() {
   return {
     text: alpha(ink, 0.87),
     sequence: alpha(ink, 0.45),
+    // as far below `sequence` as the pileup's deletion box sits below its read
+    deletion: alpha(ink, 0.73),
     divider: alpha(ink, 0.12),
     gridline: alpha(ink, 0.12),
     stripe: alpha(ink, 0.04),

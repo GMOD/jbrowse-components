@@ -196,6 +196,7 @@ const colors = {
   stroke: 'black',
   divider: 'rgba(0,0,0,0.1)',
   sequence: 'grey',
+  deletion: '#444',
 }
 
 describe('the ribbons', () => {

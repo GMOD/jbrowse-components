@@ -157,6 +157,7 @@ function render(gene: SimpleFeature, geneGlyphMode: 'all' | 'representative') {
       stroke: '#222',
       divider: '#ccc',
       sequence: '#888',
+      deletion: '#444',
     },
   })
   return { track, lane, trackTop: Math.min(...track.rectYs) }

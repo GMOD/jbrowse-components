@@ -3,6 +3,7 @@ import path from 'node:path'
 
 import { CIGAR_EQ, CIGAR_M, CIGAR_RUN, CIGAR_X } from '@jbrowse/cigar-utils'
 import { SimpleFeature } from '@jbrowse/core/util'
+import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 
 import { getMate } from '../syntenyMate.ts'
 import { liftAlignmentOps, multiWayFeaturesOf } from './MultiWayGetFeatures.ts'
@@ -30,7 +31,7 @@ import {
   rowAssembliesOf,
   rowFrameX,
 } from './layoutMultiWay.ts'
-import { SEQUENCE_BAR_PX, buildLaneCells } from './multiwayGeometry.ts'
+import { buildLaneCells } from './multiwayGeometry.ts'
 import { PX_ORIGIN } from './multiwayRenderTypes.ts'
 
 import type { FiledPiece } from './copyLane.ts'
@@ -711,7 +712,7 @@ function hostedContigOf(lane: string, refName: string) {
 }
 
 /**
- * The bars and dashed joins lane `laneName` draws under its ribbons, in lane
+ * The bars and deletion boxes lane `laneName` draws under its ribbons, in lane
  * px, with the session holding each genome's assembly as the hosted one does
  */
 function sequenceMarks(laid: ReturnType<typeof layHosted>, laneName: string) {
@@ -747,28 +748,30 @@ function sequenceMarks(laid: ReturnType<typeof layHosted>, laneName: string) {
       stroke: '#222',
       divider: '#ccc',
       sequence: '#888',
+      deletion: '#444',
     },
   })
   const rects = Array.from({ length: glyphs.rectHeights.length }, (_, i) => ({
     x1: glyphs.rectPositions[2 * i]! - PX_ORIGIN,
     x2: glyphs.rectPositions[2 * i + 1]! - PX_ORIGIN,
     height: glyphs.rectHeights[i]!,
+    color: glyphs.rectColors[i]!,
   }))
   const frame = laid.frames.get(laneName)!
   return {
-    bars: rects.filter(r => r.height === SEQUENCE_BAR_PX),
-    dashes: rects.filter(r => r.height === 1),
+    bars: rects.filter(r => r.color === cssColorToABGR('#888')),
+    deletions: rects.filter(r => r.color === cssColorToABGR('#444')),
     x: (bp: number) => rowFrameX(frame, bp, WIDTH),
     bpPerPx: frameBpPerPx(frame, WIDTH),
   }
 }
 
-describe('a lane draws its own sequence, and a dashed join across a hole', () => {
+describe('a lane draws its own sequence, and a deletion box across a hole', () => {
   // HG00097#1 replaces 122 kb of GRCh38 with 49 kb of its own, between its
   // walk's two records: a 72.5 kb hole, then the 49 kb no ribbon pairs
-  test('H-AMY1: the bar covers the 49 kb, and the dashes the hole', () => {
+  test('H-AMY1: the bar covers the 49 kb, and the deletion box the hole', () => {
     const laid = layHosted(hostedWindow('H-AMY1'))
-    const { bars, dashes, x, bpPerPx } = sequenceMarks(
+    const { bars, deletions, x, bpPerPx } = sequenceMarks(
       laid,
       lanesOf(laid, 'HG00097.1')[0]!,
     )
@@ -779,39 +782,42 @@ describe('a lane draws its own sequence, and a dashed join across a hole', () =>
       (104_214_116 - 104_117_700) / bpPerPx - 2,
     )
     expect(
-      dashes.reduce((least, d) => Math.min(least, d.x1), Infinity),
+      deletions.reduce((least, d) => Math.min(least, d.x1), Infinity),
     ).toBeCloseTo(left!.x2, 0)
-    expect(dashes.reduce((most, d) => Math.max(most, d.x2), 0)).toBeCloseTo(
+    expect(deletions.reduce((most, d) => Math.max(most, d.x2), 0)).toBeCloseTo(
       right!.x1,
       0,
     )
     expect((right!.x1 - left!.x2) * bpPerPx).toBeCloseTo(121_555 - 49_051, -2)
   })
 
-  test('H-AMY1: a hole running off past the stack still draws its dashes to the edge', () => {
+  test('H-AMY1: a hole running off past the stack still draws its deletion box to the edge', () => {
     const laid = layHosted(hostedWindow('H-AMY1'))
     const [lane] = lanesOf(laid, 'HG00097.1')
     const frame = laid.frames.get(lane!)!
     const span = 50_000
     const min = 104_117_700 - 0.6 * span
     laid.frames.set(lane!, { ...frame, min, max: min + span })
-    const { bars, dashes } = sequenceMarks(laid, lane!)
+    const { bars, deletions } = sequenceMarks(laid, lane!)
     expect(bars).toHaveLength(1)
-    expect(dashes.length).toBeGreaterThan(0)
-    expect(dashes.reduce((most, d) => Math.max(most, d.x2), 0)).toBeGreaterThan(
-      2 * WIDTH - 7,
-    )
+    expect(deletions.length).toBeGreaterThan(0)
+    expect(
+      deletions.reduce((most, d) => Math.max(most, d.x2), 0),
+    ).toBeGreaterThan(2 * WIDTH - 7)
   })
 
   // HG00099#1 holds 33 kb GRCh38 lacks, then lacks 33 kb GRCh38 holds
-  test('H-C4: one bar runs on under no ribbon, and one dashed join crosses the deletion', () => {
+  test('H-C4: one bar runs on under no ribbon, and one deletion box crosses the deletion', () => {
     const laid = layHosted(hostedWindow('H-C4'))
-    const { bars, dashes } = sequenceMarks(laid, lanesOf(laid, 'HG00099.1')[0]!)
+    const { bars, deletions } = sequenceMarks(
+      laid,
+      lanesOf(laid, 'HG00099.1')[0]!,
+    )
     expect(bars).toHaveLength(2)
-    expect(dashes.length).toBeGreaterThan(0)
+    expect(deletions.length).toBeGreaterThan(0)
     const [, right] = bars.toSorted((a, b) => a.x1 - b.x1)
     expect(
-      dashes.reduce((least, d) => Math.min(least, d.x1), Infinity),
+      deletions.reduce((least, d) => Math.min(least, d.x1), Infinity),
     ).toBeLessThan(right!.x1)
   })
 

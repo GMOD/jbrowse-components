@@ -6,6 +6,7 @@ import {
 import { measureText } from '@jbrowse/core/util/measureText'
 import { getFeatureName } from '@jbrowse/plugin-features'
 import {
+  bandInk,
   colorByScales,
   colorByShortLabel,
   getColorBySwatch,
@@ -252,13 +253,13 @@ export function ribbonColorScales(
 
 /**
  * The key to an alignment lane's sequence bar, `noun` naming what the lanes
- * are, and, where a lane draws one, the dashed join across a hole
+ * are, and, where a lane draws one, the deletion box across a hole
  */
 export function laneSequenceKey(
   barred: readonly { holes: readonly Span[] }[],
   noun: string,
-  color: string,
 ): ColorScale[] {
+  const ink = bandInk()
   return barred.length
     ? [
         {
@@ -268,13 +269,14 @@ export function laneSequenceKey(
             {
               value: 'sequence',
               label: `${noun[0]!.toUpperCase()}${noun.slice(1)} sequence`,
-              color,
+              color: ink.sequence,
             },
             ...(barred.some(lane => lane.holes.length > 0)
               ? [
                   {
-                    value: 'join',
-                    label: `Dashed: ends adjacent, no ${noun} sequence`,
+                    value: 'deletion',
+                    label: `Deleted in ${noun}`,
+                    color: ink.deletion,
                   },
                 ]
               : []),

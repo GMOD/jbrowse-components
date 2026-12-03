@@ -16,7 +16,6 @@ import { colorSnapshotOf } from '@jbrowse/display-kit/colorConfigSchema'
 import { types } from '@jbrowse/mobx-state-tree'
 import {
   PRESET_ATTRIBUTES,
-  bandInk,
   comparativeFrame,
   declaredAttributes,
   declaredLanesOf,
@@ -1101,7 +1100,6 @@ export async function multiwayTables(
             headerDeclaresHaplotypeLanes(host.adapterHeader)
               ? 'haplotype'
               : 'lane',
-            bandInk().sequence,
           ),
         ),
         geometry.colors,
