@@ -96,7 +96,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/bisulfite/
 - https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/GCF_000001735.4.2bit
 - https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/bbi/GCF_000001735.4_TAIR10.1.rmsk.bb
 - https://jbrowse.org/code/jb2/main/test_data/arabidopsis_methylation/config_emseq_bisulfite.json
-- https://jbrowse.org/demos/bisulfite/arabidopsis_wgbs_bisulfite.cram
 - https://jbrowse.org/hubs/genark/GCF/000/001/735/GCF_000001735.4/config.json
 
 ## QTL mapping (BXD mice)
