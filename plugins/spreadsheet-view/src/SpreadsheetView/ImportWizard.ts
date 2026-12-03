@@ -383,16 +383,16 @@ export default function stateModelFactory() {
         try {
           // the user can close the view during any await, and MST only warns
           // about a write to a dead node, so check after each one
-          const handle = openLocation(src, getEnv(self).pluginManager)
-          const tooBig = await handle.stat().then(
-            ({ size }) => size > IMPORT_SIZE_LIMIT,
-            () => false,
+          // no stat() first: its one-byte range stays in Chrome's cache, and
+          // from a server that compresses the file the read then ends at that
+          // byte with no error
+          const data = await fetchAndMaybeUnzip(
+            openLocation(src, getEnv(self).pluginManager),
           )
-          const data = tooBig ? undefined : await fetchAndMaybeUnzip(handle)
           if (!isAlive(self)) {
             return undefined
           }
-          if (!data || data.length > IMPORT_SIZE_LIMIT) {
+          if (data.length > IMPORT_SIZE_LIMIT) {
             self.setError(
               `File is too big. Tabular files are limited to at most ${
                 IMPORT_SIZE_LIMIT / 1_000_000
