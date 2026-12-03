@@ -3,6 +3,7 @@ import { cssColorToHex } from '@jbrowse/core/util/colorBits'
 
 import { alignmentColors, createTablesEngine } from './index.ts'
 import {
+  ARABIDOPSIS_METHYLATED,
   BAM,
   CRAM,
   DOG_VCF,
@@ -17,6 +18,7 @@ import {
   SPLICED,
   SPLIT_INVERSION_GAP,
   SV_READS,
+  WGBS_READS,
   WIDE_RNASEQ,
 } from './volvox.fixture.ts'
 
@@ -542,6 +544,7 @@ test('base modifications paint under the modifications layer, keyed with the rea
   }
   expect(new Set(modifications.type)).toEqual(new Set(['m']))
   expect(new Set(modifications.name)).toEqual(new Set(['5mC']))
+  expect(new Set(modifications.context)).toEqual(new Set([null]))
   modifications.position.forEach((p, i) => {
     const r = modifications.read[i]!
     expect(p).toBeGreaterThanOrEqual(reads.start[r]!)
@@ -578,6 +581,66 @@ test('base modifications paint under the modifications layer, keyed with the rea
     0,
   )
   expect(calls.modifications.name).toContain('Unmodified 5mC')
+})
+
+function contextsUnder(
+  fixture: typeof ARABIDOPSIS_METHYLATED | typeof WGBS_READS,
+  field: 'modifications' | 'bisulfite',
+  context?: string[],
+) {
+  return engine.alignments({
+    ...fixture,
+    display: {
+      pileup: {
+        bases: {
+          show: true,
+          encoding: { color: { field } },
+          unmodified: { show: true },
+          ...(context
+            ? { filter: [{ field: 'context', oneOf: context }] }
+            : {}),
+        },
+      },
+    },
+  })
+}
+
+test('a methylation call names its cytosine context, the view\u2019s one level included', async () => {
+  const cpg = await contextsUnder(ARABIDOPSIS_METHYLATED, 'modifications')
+  expect(cpg.modifications.position.length).toBeGreaterThan(100)
+  expect(new Set(cpg.modifications.context)).toEqual(new Set(['CG']))
+  const nonCpg = await contextsUnder(ARABIDOPSIS_METHYLATED, 'modifications', [
+    'CHG',
+    'CHH',
+  ])
+  expect(new Set(nonCpg.modifications.context)).toEqual(new Set(['CHG', 'CHH']))
+  const all = await contextsUnder(ARABIDOPSIS_METHYLATED, 'modifications', [
+    'CG',
+    'CHG',
+    'CHH',
+  ])
+  for (const level of ['CG', 'CHG', 'CHH']) {
+    expect(all.modifications.context).toContain(level)
+  }
+  expect(
+    all.modifications.context.filter(c => c !== null).length,
+  ).toBeGreaterThan(all.modifications.context.length * 0.9)
+})
+
+test('bisulfite names each call\u2019s context on both strands', async () => {
+  const strandsOf = (t: AlignmentTables, level: string) =>
+    new Set(
+      t.modifications.read
+        .filter((_, i) => t.modifications.context[i] === level)
+        .map(r => t.reads.strand[r]),
+    )
+  const cpg = await contextsUnder(WGBS_READS, 'bisulfite')
+  expect(new Set(cpg.modifications.context)).toEqual(new Set(['CG']))
+  expect(strandsOf(cpg, 'CG')).toEqual(new Set([1, -1]))
+  const all = await contextsUnder(WGBS_READS, 'bisulfite', ['CG', 'CHG', 'CHH'])
+  for (const level of ['CG', 'CHG', 'CHH']) {
+    expect(strandsOf(all, level)).toEqual(new Set([1, -1]))
+  }
 })
 
 test('the coverage band\u2019s stacks are the worker\u2019s: alleles, and modification states under the layer', async () => {

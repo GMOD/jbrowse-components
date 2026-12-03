@@ -235,6 +235,7 @@ exports[`each call answers the tables and columns a host reads by name 1`] = `
     },
     "modifications": {
       "color": "array",
+      "context": "array",
       "name": "array",
       "opacity": "array",
       "position": "array",
@@ -526,6 +527,7 @@ exports[`each call answers the tables and columns a host reads by name 1`] = `
     },
     "modifications": {
       "color": "array",
+      "context": "array",
       "name": "array",
       "opacity": "array",
       "position": "array",

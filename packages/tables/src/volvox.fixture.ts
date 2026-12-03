@@ -10,6 +10,8 @@ import type {
 
 const VOLVOX = path.resolve('test_data/volvox')
 const METHYLATION = path.resolve('test_data/methylation_test')
+const ARABIDOPSIS = path.resolve('test_data/arabidopsis_methylation')
+const WGBS = path.resolve('test_data/wgbs')
 const DOG10K = path.resolve('test_data/dog10k')
 const uri = (file: string, dir = VOLVOX) => ({
   uri: pathToFileURL(path.join(dir, file)).href,
@@ -171,6 +173,42 @@ export const METHYLATED = {
     faiLocation: uri('hg38_clip.fa.fai', METHYLATION),
   },
   region: { refName: '20', start: 10000, end: 20000 },
+} satisfies AlignmentTablesArgs
+
+/** ONT 5mC and 5hmC calls on Arabidopsis, methylated in every cytosine context. */
+export const ARABIDOPSIS_METHYLATED = {
+  adapterConfig: {
+    type: 'BamAdapter',
+    bamLocation: uri('arabidopsis_meth.bam', ARABIDOPSIS),
+    index: {
+      location: uri('arabidopsis_meth.bam.bai', ARABIDOPSIS),
+      indexType: 'BAI',
+    },
+  },
+  sequenceAdapter: {
+    type: 'IndexedFastaAdapter',
+    fastaLocation: uri('arabidopsis_chr1.fa', ARABIDOPSIS),
+    faiLocation: uri('arabidopsis_chr1.fa.fai', ARABIDOPSIS),
+  },
+  region: { refName: 'NC_003070.9', start: 2000, end: 5000 },
+} satisfies AlignmentTablesArgs
+
+/** bwa-meth paired WGBS reads, on both strands. */
+export const WGBS_READS = {
+  adapterConfig: {
+    type: 'BamAdapter',
+    bamLocation: uri('bwa-meth.sorted.subselect.downsample.bam', WGBS),
+    index: {
+      location: uri('bwa-meth.sorted.subselect.downsample.bam.bai', WGBS),
+      indexType: 'BAI',
+    },
+  },
+  sequenceAdapter: {
+    type: 'IndexedFastaAdapter',
+    fastaLocation: uri('ref.fa', WGBS),
+    faiLocation: uri('ref.fa.fai', WGBS),
+  },
+  region: { refName: 'chrREF', start: 28000, end: 30000 },
 } satisfies AlignmentTablesArgs
 
 export const CRAM = {
