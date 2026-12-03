@@ -950,8 +950,10 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
           layoutMode: 'force',
           color: {
             field: 'position',
-            domainMin: PAA_RAMP_DOMAIN.start,
-            domainMax: PAA_RAMP_DOMAIN.end,
+            scale: {
+              domainMin: PAA_RAMP_DOMAIN.start,
+              domainMax: PAA_RAMP_DOMAIN.end,
+            },
           },
           // `paneHeight` scales the drawing, where a shorter viewport clips the
           // bubble. Below 340 the per-node bp labels collide.

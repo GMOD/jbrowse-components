@@ -2272,8 +2272,10 @@ export const syntenySpecs: ScreenshotSpec[] = [
           layoutMode: 'force',
           color: {
             field: 'position',
-            domainMin: PAA_RAMP_DOMAIN.start,
-            domainMax: PAA_RAMP_DOMAIN.end,
+            scale: {
+              domainMin: PAA_RAMP_DOMAIN.start,
+              domainMax: PAA_RAMP_DOMAIN.end,
+            },
           },
         },
       ],
