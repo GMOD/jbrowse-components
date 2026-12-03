@@ -61,6 +61,7 @@ const REMOVED: { range: string; sortKey: number; note: string }[] = [
     '214': 'Folded into ADR-217',
     '242': 'Folded into ADR-245',
     '250': 'Folded into ADR-255',
+    '299': 'Moved to bandage-core, which the graph grammar it decided belongs to',
   }).map(([range, note]) => ({
     range,
     sortKey: Number.parseInt(range, 10),
