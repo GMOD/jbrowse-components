@@ -405,10 +405,11 @@ aligns each read set, and `samtools index reads.bam` indexes the result:
 minimap2 -ax sr ce11.fa reads_1.fastq reads_2.fastq | samtools sort -o reads.bam
 ```
 
-Both tracks open with per-read arcs, which join a pair's mates or a split read's
-pieces when they align far apart (**Read connections → Per-read arcs**):
+Both tracks open as coverage with per-read arcs, which join a pair's mates or a
+split read's pieces when they align far apart (**Read connections → Per-read
+arcs**), and with the pileup hidden:
 
-```json addtrack loc=chrIII:8,850,501-8,862,500
+```json addtrack loc=chrIII:8,850,501-8,865,000
 {
   "type": "AlignmentsTrack",
   "trackId": "celegans_my2693_illumina",
@@ -416,6 +417,12 @@ pieces when they align far apart (**Read connections → Per-read arcs**):
   "assemblyNames": ["ce11"],
   "uri": "https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_illumina.plg1.bam",
   "displayDefaults": {
+    "height": 170,
+    "pileup": { "show": false },
+    "coverage": {
+      "height": 60,
+      "encoding": { "y": { "scale": { "domainMin": 0, "domainMax": 100 } } }
+    },
     "readConnections": { "show": true, "mark": "link" }
   }
 }
@@ -429,21 +436,34 @@ pieces when they align far apart (**Read connections → Per-read arcs**):
   "assemblyNames": ["ce11"],
   "uri": "https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_hifi.plg1.bam",
   "displayDefaults": {
+    "height": 170,
+    "pileup": { "show": false },
+    "coverage": {
+      "height": 60,
+      "encoding": { "y": { "scale": { "domainMin": 0, "domainMax": 40 } } }
+    },
     "readConnections": { "show": true, "mark": "link" }
   }
 }
 ```
 
-- Turn on both read tracks and the walk file track.
-- Press the button beside **Haplotypes** in the walk file track's key and check
-  only `ce11` and `MY2693`.
-- Open **Graph settings...** in its menu and set **Bubble spread** back to
-  **Proportional**, so the Cer1 draws at its length.
+The walk file track's graph opens cut for its four lanes, so MY2693's walk is
+loaded first, then drawn in the anchored layout, which places each segment at
+its ce11 position, in line with the reads:
 
-<Figure caption="plg-1 with ce11's and MY2693's threads through the graph, above MY2693's Illumina and HiFi reads. ce11's thread loops through the Cer1 and MY2693's takes the link beneath it." src="/img/pangenome/worm_plg1_reads.png" />
+- Type `chrIII:8,850,501-8,865,000` into the location box and turn on both read
+  tracks and the walk file track.
+- In the walk file track's menu, pick **Haplotypes → Every haplotype in the
+  graph (40)**.
+- Press the button beside **Haplotypes** in its key and check only `ce11` and
+  `MY2693`.
+- Beside **Layout** in its key, open **more** and pick **Anchored**.
 
-Across the Cer1, MY2693's coverage falls to a few scattered short reads, and the
-per-read arcs join its two ends, as MY2693's thread does.
+<Figure caption="plg-1 with ce11's and MY2693's threads in the anchored layout, above MY2693's Illumina and HiFi reads. The shading marks N2's Cer1 across every track." src="/img/pangenome/worm_plg1_reads.png" />
+
+MY2693's thread leaves ce11's at the Cer1's left end and rejoins it at the right
+end, where the reads' coverage stops and starts again and the per-read arcs
+land.
 
 ## Find the four-gene deletion beside glc-1
 

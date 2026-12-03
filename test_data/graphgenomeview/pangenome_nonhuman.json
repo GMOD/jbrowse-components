@@ -964,6 +964,12 @@
         "uri": "https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_illumina.plg1.bam"
       },
       "displayDefaults": {
+        "height": 170,
+        "pileup": { "show": false },
+        "coverage": {
+          "height": 60,
+          "encoding": { "y": { "scale": { "domainMin": 0, "domainMax": 100 } } }
+        },
         "readConnections": { "show": true, "mark": "link" }
       }
     },
@@ -977,6 +983,12 @@
         "uri": "https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_hifi.plg1.bam"
       },
       "displayDefaults": {
+        "height": 170,
+        "pileup": { "show": false },
+        "coverage": {
+          "height": 60,
+          "encoding": { "y": { "scale": { "domainMin": 0, "domainMax": 40 } } }
+        },
         "readConnections": { "show": true, "mark": "link" }
       }
     }

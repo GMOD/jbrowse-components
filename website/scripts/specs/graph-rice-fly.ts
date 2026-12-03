@@ -368,8 +368,9 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   }),
   // MY2693, a plugging strain, whose contig 12 joins the Cer1's flanks with
   // no gap: its thread beside ce11's over its own reads, both aligned to all
-  // of ce11 (scripts/build_celegans_plg1_reads.sh). Proportional spread, so
-  // the Cer1 loop draws at its length against the link beneath it.
+  // of ce11 (scripts/build_celegans_plg1_reads.sh). The anchored layout puts
+  // the graph on ce11's axis, so MY2693's link lands where its coverage stops.
+  // The window runs 3.5 kb past the Cer1 so the key covers none of it.
   {
     mode: 'url',
     name: 'pangenome/worm_plg1_reads',
@@ -379,24 +380,31 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
           type: 'LinearGenomeView',
           id: 'pangenome-worm_plg1_reads-lgv',
           assembly: 'ce11',
-          loc: 'chrIII:8,850,501-8,862,500',
+          loc: 'chrIII:8,850,501-8,865,000',
           tracks: [
             { trackId: worm.genes, height: 70 },
             graphTrack('celegans_minigraph_walks', {
-              layoutMode: 'force',
-              // the track's lanes are ce11, CB4856, DL238 and QX1211, so the
-              // cut takes MY2693 as the key's Haplotypes picker adds it
-              subgraphHaplotypes: ['ce11#1', 'MY2693#1'],
+              layoutMode: 'auto',
+              // Haplotypes → Every haplotype in the graph: the track's lanes
+              // alone leave MY2693 out of the cut
+              subgraphHaplotypes: [],
               walks: [
                 { walk: 'ce11#1#chrIII' },
                 { walk: 'MY2693#1#JAFETW010000012.1' },
               ],
-              heightMode: 'fit',
-              paneHeight: 330,
-              maxRegionBp: cutNear(12_000),
+              paneHeight: 220,
             }),
-            { trackId: 'celegans_my2693_illumina', height: 250 },
-            { trackId: 'celegans_my2693_hifi', height: 180 },
+            { trackId: 'celegans_my2693_illumina', height: 170 },
+            { trackId: 'celegans_my2693_hifi', height: 170 },
+          ],
+          highlight: [
+            {
+              assemblyName: 'ce11',
+              refName: 'chrIII',
+              start: 8_852_592,
+              end: 8_861_461,
+              label: "N2's Cer1",
+            },
           ],
         },
       ],
@@ -404,7 +412,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     readySelector: GRAPH_DRAWN,
     readyTimeout: 240000,
     viewportWidth: 1400,
-    viewportHeight: 1100,
+    viewportHeight: 1000,
     tooltip: 'hide',
     actions: [{ type: 'waitForAppSettled', timeout: 180000 }, PARK_CURSOR],
   },
