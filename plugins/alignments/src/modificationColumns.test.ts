@@ -87,7 +87,10 @@ test('under one level the unnamed 5mC and 5hmC calls take it, and 6mA does not',
   ])
 })
 
-test('bisulfite fills its one level and keeps a named one', () => {
+test('bisulfite fills its one level, single-colour too, and keeps a named one', () => {
+  expect(
+    contextsOf([{ type: M, bit: 0 }], layerOf('bisulfite', ['CHG'], false)),
+  ).toEqual(['CHG'])
   expect(
     contextsOf([{ type: M, bit: 0 }], layerOf('bisulfite', ['CHG'])),
   ).toEqual(['CHG'])
