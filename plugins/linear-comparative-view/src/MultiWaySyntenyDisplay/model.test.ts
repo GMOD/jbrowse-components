@@ -42,6 +42,7 @@ import { laneHeaderMenuItems, lanesMenuItem } from './menus.ts'
 import { SEQUENCE_BAR_PX, boxesKey, glyphsKey } from './multiwayGeometry.ts'
 import { createDisplay, createDisplayWithSession } from './testEnv.ts'
 
+import type { LaneFetchSpec } from './laneFetch.ts'
 import type { MultiWaySyntenyDisplayModel } from './model.ts'
 import type { Feature } from '@jbrowse/core/util'
 
@@ -193,10 +194,30 @@ test('the first landing that counts is the one covering a mate lane', () => {
   expect(display.laneGenes.landedFor).toBe(anchor)
 })
 
+test('a mate lane is awaited until a landing has answered every lane', () => {
+  const display = createDisplay()
+  const anchor = display.anchorAssemblyName
+  const mate = { lane: 'peach', key: 'k', assemblyName: 'peach' }
+  const moved = { ...mate, key: 'moved' }
+  const awaits = (spec: LaneFetchSpec) =>
+    laneFetchAwaits(display.laneGenes, [spec], anchor, false)
+  const answers = ({ lane, key }: LaneFetchSpec) =>
+    new Map([[lane, { key, genes: [] }]])
+  display.setLaneGenes(answers(mate), [moved], anchor)
+  expect(awaits(moved)).toBe(true)
+  expect(awaits(mate)).toBe(false)
+  display.setLaneGenes(answers(moved), [moved], anchor)
+  expect(awaits(mate)).toBe(false)
+})
+
 test('a run landing after a re-anchor covers the anchor it was asked under', () => {
   const display = createDisplay()
   const specs = [{ lane: 'cacao', key: 'k', assemblyName: 'cacao' }]
-  display.setLaneGenes(new Map(), specs, 'grape')
+  display.setLaneGenes(
+    new Map([['cacao', { key: 'k', genes: [] }]]),
+    specs,
+    'grape',
+  )
   expect(display.laneGenes.landedFor).toBe('grape')
   expect(laneFetchAwaits(display.laneGenes, specs, 'peach', false)).toBe(true)
   expect(laneFetchAwaits(display.laneGenes, specs, 'grape', false)).toBe(false)

@@ -136,6 +136,51 @@ test('a lane fetch in flight survives a lane leaving the list, and lands without
   expect([...display.laneLayerData.held.keys()].sort()).toEqual(kept.sort())
 })
 
+test('an anchor-only gene run landing after the mate lanes are placed leaves them awaited', async () => {
+  const anchorGenes: (() => void)[] = []
+  const mateGeneRegions: unknown[] = []
+  let releaseRecords = () => {}
+  const records = new Promise<void>(resolve => {
+    releaseRecords = resolve
+  })
+  const { display } = createDisplayWithSession({
+    trackAssemblyNames: ['volvox', MATE],
+    geneTracks: [
+      { trackId: 'volvox_genes', assemblyNames: ['volvox'] },
+      { trackId: 'random_genes', assemblyNames: [MATE] },
+    ],
+    rpc: async (name, args) => {
+      const asked = JSON.stringify(args.regions)
+      if (name === 'MultiWayGetFeatures') {
+        await records
+        return orthologs
+      }
+      if (name === 'CoreGetFeatures' && asked.includes(`"${MATE}"`)) {
+        mateGeneRegions.push(asked)
+      } else if (name === 'CoreGetFeatures') {
+        await new Promise<void>(resolve => {
+          anchorGenes.push(resolve)
+        })
+      }
+      return []
+    },
+  })
+  await until(() => anchorGenes.length > 0)
+  releaseRecords()
+  await until(() =>
+    display.laneGenesFetchSpecs.some(spec => spec.lane === MATE),
+  )
+  for (const resolve of anchorGenes) {
+    resolve()
+  }
+  await until(() => display.laneGenes.landed)
+  expect(mateGeneRegions).toHaveLength(0)
+  expect(display.awaitingDependentData).toBe(true)
+
+  await until(() => display.laneGenes.held.has(MATE))
+  expect(display.awaitingDependentData).toBe(false)
+})
+
 test('a lane fetch in flight is superseded once a new lane is stale', async () => {
   const { display, signals, live } = await stalledDisplay()
   const issued = signals.length

@@ -87,12 +87,14 @@ export interface HeldLaneLinks extends HeldLane, LaneLinks {}
 /**
  * `landed` once any run has committed; `landedFor` stamps the specs' own
  * anchor, so a run landing after a re-anchor cannot mark the new anchor
- * covered.
+ * covered. `answeredFor` is stamped once a landing leaves no current spec
+ * stale; until then a stale spec is still awaited.
  */
 export interface LaneFetchState<Held extends HeldLane> {
   held: ReadonlyMap<string, Held>
   landed: boolean
   landedFor?: string
+  answeredFor?: string
 }
 
 export function unlandedLaneFetch<
@@ -156,14 +158,21 @@ export function landLaneFetch<Held extends HeldLane>(
   const keys = new Set(keepCurrentKeys ? specs.map(spec => spec.key) : [])
   const named = ([lane, result]: [string, Held]) =>
     current.has(lane) || keys.has(result.key)
-  const held = new Map([
-    ...[...state.held].filter(named),
-    ...[...fetched].filter(named),
-  ])
-  return {
-    held,
+  const landed = {
+    held: new Map([
+      ...[...state.held].filter(named),
+      ...[...fetched].filter(named),
+    ]),
     landed: true,
-    landedFor: specsCoverMate(specs, anchor) ? anchor : state.landedFor,
+  }
+  const covers = specsCoverMate(specs, anchor)
+  return {
+    ...landed,
+    landedFor: covers ? anchor : state.landedFor,
+    answeredFor:
+      covers && staleLaneSpecs(specs, landed).length === 0
+        ? anchor
+        : state.answeredFor,
   }
 }
 
@@ -198,10 +207,13 @@ export function laneFetchAwaits(
   anchor: string,
   describing: boolean,
 ) {
+  const covers = specsCoverMate(specs, anchor)
   return (
     (!state.landed && specs.length > 0) ||
-    (state.landedFor !== anchor &&
-      (describing || specsCoverMate(specs, anchor)))
+    (state.landedFor !== anchor && (describing || covers)) ||
+    (state.answeredFor !== anchor &&
+      covers &&
+      staleLaneSpecs(specs, state).length > 0)
   )
 }
 
