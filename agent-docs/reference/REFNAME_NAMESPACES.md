@@ -61,6 +61,12 @@ instances; two assemblies over one FASTA, or an alias spelling, hash to one.
   `undefined` on a sequence-less assembly, on purpose: a scan cannot run
   without residues, while mismatch drawing degrades.
 
+Three comparisons still use the view's spelling, so one contig spelled two ways
+in one view splits them: `connectorKeyInWindows` (connector ends), the
+breakpoint split view's two rows, and `exportRegions`, which writes the overlap
+of `chrA:1-100` and `ctgA:50-150` twice. No demo, test config or tutorial does
+that, so they stay.
+
 ## Plugin workarounds
 
 A new plugin that receives an out-of-request refName should **type it

@@ -83,6 +83,9 @@ no compiler between them.
   rows' order is not the paint order: two arcs of different colors sharing a
   foot at a seam can stack the other way in a host. No test compares order
   across regions.
+- `shown` is the one column the R geom obeys, so a caller who sets it back to
+  true draws a junction the band left out, to its region's edge. A second column
+  for the foot rule was declined.
 
 ## The static hosts
 

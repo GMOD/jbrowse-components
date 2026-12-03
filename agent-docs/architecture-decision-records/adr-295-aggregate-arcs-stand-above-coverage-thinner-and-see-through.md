@@ -119,3 +119,8 @@ reverses its Rejected row on making `above` the default.
 | A different curve shape for a steeper rise | The arc is a half-ellipse in the shared link mark's shader; the taller band reaches the same end without a shader change |
 | Keeping the `overlay` default (ADR-272) | For: no extra height, and arcs grow with a tall coverage band. Against: at GAPDH in K562 Iso-Seq the arcs hid the coverage bars, and at STK11 thin arcs were lost in noisy long-read coverage |
 | Applying the opacity in `junctionColor` | The legend, a count's underline and the tables' `color` would turn see-through, and two arcs of one hue but different counts would stop counting as twins in the label layout |
+| Dropping one junction class under its twin to part two arcs on one line (`f805bb5e71`) | It shows the hidden arc only when both ends are on screen, and puts the wider arc below the narrower at a small inversion |
+| Leaving the split joins this band draws out of the per-read arcs (`67ef94bb53`) | Drawing each once lost one-read joins at three loci |
+| Recentring a group of counts on its arcs | 318 lines at cubic cost, and no picture needed it |
+| A twin tolerance that grows with the arc's span | It hid an alternative acceptor's count of 40 under an 812 with feet 21 px apart |
+| Hiding the count of the PTEN gap deletion (6) beside the split-read one | ADR-288 counts those as two junctions, each with its own count |

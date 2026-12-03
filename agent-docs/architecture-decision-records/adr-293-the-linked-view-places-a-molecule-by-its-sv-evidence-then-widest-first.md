@@ -93,6 +93,9 @@ take this order.
   of that back (1.68 with widest first alone).
 - Every linked view lays out differently from before, a view with no evidence
   and no fold included, since the widest chain now leads.
+- At a locus holding two events the wider one's reads can fill the first
+  screen: the SUZ12 figure's PacBio track needed 380 px at 3 px rows, since the
+  30 kb deletion's split reads come ahead of the tandem duplication's.
 
 ## Rejected
 

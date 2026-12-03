@@ -9,6 +9,8 @@ Each waits on ggjbrowse's owner; re-check on its main.
 
 - `inherit.aes = FALSE` drops plot-level aesthetics; a join on `features` does not
   reach `geom_jbrowse_glyphs`' other tables.
+- Its tests have no junction under 1% of depth and no RR-type split read, for
+  lack of a bundled file.
 - Two tracks on different contigs with the same span stack under one label.
 - At 1 px a row the browser blends a bar into a tint; R draws fine stripes.
 - The strand facet could stack every section's coverage above its reads, an option
