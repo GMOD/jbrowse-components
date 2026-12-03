@@ -1524,16 +1524,16 @@ describe('a lane cell', () => {
       ).toEqual({ a: [0, 8], b: [9, 17], c: [9, 17], d: [0, 8] })
     })
 
-    test('share the last sub-row past the cap, the shorter painted over the longer', () => {
+    test('past the cap, give the clear sub-rows to the shortest and paint the overflow shorter over longer', () => {
       const genes = [
-        single('first', 100, 180),
-        single('short', 110, 120),
-        single('long', 115, 200),
+        single('mid', 105, 130),
+        single('long', 100, 200),
+        single('tiny', 110, 115),
       ]
       expect(rowsOf(genes, 7)).toEqual({
-        first: [0, 3],
+        tiny: [0, 3],
+        mid: [4, 7],
         long: [4, 7],
-        short: [4, 7],
       })
       const { hits } = buildLaneCells({
         lane,
@@ -1542,9 +1542,7 @@ describe('a lane cell', () => {
         width: WIDTH,
         colors,
       }).glyphs
-      expect(glyphHitAt(hits, 92, lane.glyphTop + 5)?.feature.id()).toBe(
-        'short',
-      )
+      expect(glyphHitAt(hits, 100, lane.glyphTop + 5)?.feature.id()).toBe('mid')
     })
   })
 

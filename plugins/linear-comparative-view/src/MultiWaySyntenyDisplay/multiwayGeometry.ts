@@ -1228,11 +1228,57 @@ interface PlacedGene extends DrawnGene {
   row: GeneRow
 }
 
+interface SubRowSpan {
+  lo: number
+  hi: number
+  subRow: number
+}
+
+/** the fewest sub-rows: first-fit in start order */
+function firstFitByStart(spans: SubRowSpan[]) {
+  const ends: number[] = []
+  for (const span of spans.toSorted((a, b) => a.lo - b.lo)) {
+    const free = ends.findIndex(end => end <= span.lo)
+    span.subRow = free === -1 ? ends.length : free
+    ends[span.subRow] = span.hi
+  }
+  return ends.length
+}
+
+/** `row` is sorted by `lo` and holds no overlap */
+function insertIfClear(row: SubRowSpan[], span: SubRowSpan) {
+  const found = row.findIndex(r => r.lo >= span.lo)
+  const at = found === -1 ? row.length : found
+  const prev = row[at - 1]
+  const next = row[at]
+  const clear =
+    (prev === undefined || prev.hi <= span.lo) &&
+    (next === undefined || span.hi <= next.lo)
+  if (clear) {
+    row.splice(at, 0, span)
+  }
+  return clear
+}
+
 /**
- * Genes overlapping on one strand row stack first-fit in start order, in as
- * many sub-rows as stay MIN_SUBROW_PX tall; the overflow shares the last. Packs
- * every gene with a span, not only those on canvas, so a scroll keeps each
- * gene's sub-row.
+ * Past the cap, the shortest genes take the clear sub-rows and the longest
+ * share the last, so a long ncRNA or readthrough leaves whole the coding genes
+ * it spans.
+ */
+function shortestClear(spans: SubRowSpan[], cap: number) {
+  const clear: SubRowSpan[][] = Array.from({ length: cap - 1 }, () => [])
+  for (const span of spans.toSorted((a, b) => a.hi - a.lo - (b.hi - b.lo))) {
+    const free = clear.findIndex(row => insertIfClear(row, span))
+    span.subRow = free === -1 ? cap - 1 : free
+  }
+  return cap
+}
+
+/**
+ * Genes overlapping on one strand row stack in as many sub-rows as stay
+ * MIN_SUBROW_PX tall: first-fit in start order where that fits, else shortest
+ * first into all but the last, which takes the rest. Packs every gene with a
+ * span, not only those on canvas, so a scroll keeps each gene's sub-row.
  */
 function geneSubRows(lane: Lane, glyphHeight: number, genes: DrawnGene[]) {
   const byRow = new Map<number, { row: GeneRow; rowGenes: DrawnGene[] }>()
@@ -1249,21 +1295,18 @@ function geneSubRows(lane: Lane, glyphHeight: number, genes: DrawnGene[]) {
         (row.height + SUBROW_GAP_PX) / (MIN_SUBROW_PX + SUBROW_GAP_PX),
       ),
     )
-    const ends: number[] = []
-    const packed = rowGenes
-      .map(d => ({ d, lo: Math.min(...d.span), hi: Math.max(...d.span) }))
-      .sort((a, b) => a.lo - b.lo)
-      .map(({ d, lo, hi }) => {
-        const free = ends.findIndex(end => end <= lo)
-        const index = free === -1 ? Math.min(ends.length, cap - 1) : free
-        ends[index] = Math.max(ends[index] ?? hi, hi)
-        return { d, index }
-      })
-    const height =
-      (row.height - (ends.length - 1) * SUBROW_GAP_PX) / ends.length
-    return packed.map(({ d, index }): PlacedGene => ({
+    const spans = rowGenes.map(d => ({
+      d,
+      lo: Math.min(...d.span),
+      hi: Math.max(...d.span),
+      subRow: 0,
+    }))
+    const fewest = firstFitByStart(spans)
+    const count = fewest <= cap ? fewest : shortestClear(spans, cap)
+    const height = (row.height - (count - 1) * SUBROW_GAP_PX) / count
+    return spans.map(({ d, subRow }): PlacedGene => ({
       ...d,
-      row: { top: row.top + index * (height + SUBROW_GAP_PX), height },
+      row: { top: row.top + subRow * (height + SUBROW_GAP_PX), height },
     }))
   })
 }
