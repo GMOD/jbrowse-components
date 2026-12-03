@@ -1,0 +1,115 @@
+{
+  "assemblies": [
+    {
+      "name": "DL238",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "DL238-seq",
+        "adapter": {
+          "type": "BgzipFastaAdapter",
+          "uri": "DL238_ctg11.fa.gz"
+        }
+      }
+    },
+    {
+      "name": "MY2693",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "MY2693-seq",
+        "adapter": {
+          "type": "BgzipFastaAdapter",
+          "uri": "MY2693_ctg5.fa.gz"
+        }
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "type": "SyntenyTrack",
+      "trackId": "chrII_bubble_synteny",
+      "name": "DL238 vs MY2693 assembly alignment (minimap2)",
+      "assemblyNames": ["DL238", "MY2693"],
+      "adapter": {
+        "type": "PAFAdapter",
+        "uri": "DL238_vs_MY2693.paf",
+        "assemblyNames": ["DL238", "MY2693"]
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "dl238_marks",
+      "name": "The bubble and the 2 kb piece",
+      "assemblyNames": ["DL238"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "DL238_marks.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "dl238_lookalikes",
+      "name": "~1 kb look-alikes",
+      "assemblyNames": ["DL238"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "DL238_lookalikes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "my2693_marks",
+      "name": "Join point and 2 kb copy",
+      "assemblyNames": ["MY2693"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "MY2693_marks.bed"
+      }
+    },
+    {
+      "type": "AlignmentsTrack",
+      "trackId": "my2693_hifi",
+      "name": "MY2693 HiFi reads, mapped to all of DL238",
+      "assemblyNames": ["DL238"],
+      "adapter": {
+        "type": "BamAdapter",
+        "uri": "MY2693_hifi.chrII_bubble.bam",
+        "index": {
+          "location": {
+            "uri": "MY2693_hifi.chrII_bubble.bam.csi"
+          },
+          "indexType": "CSI"
+        }
+      }
+    },
+    {
+      "type": "QuantitativeTrack",
+      "trackId": "hifi_depth",
+      "name": "HiFi depth, all of DL238",
+      "assemblyNames": ["DL238"],
+      "adapter": {
+        "type": "BedGraphAdapter",
+        "uri": "MY2693_hifi.depth.bedGraph"
+      }
+    },
+    {
+      "type": "QuantitativeTrack",
+      "trackId": "illumina_depth",
+      "name": "Illumina depth, all of DL238",
+      "assemblyNames": ["DL238"],
+      "adapter": {
+        "type": "BedGraphAdapter",
+        "uri": "MY2693_illumina.depth.bedGraph"
+      }
+    },
+    {
+      "type": "QuantitativeTrack",
+      "trackId": "illumina_contig_depth",
+      "name": "Illumina depth, contig 11 alone",
+      "assemblyNames": ["DL238"],
+      "adapter": {
+        "type": "BedGraphAdapter",
+        "uri": "MY2693_illumina_contig11only.depth.bedGraph"
+      }
+    }
+  ]
+}
