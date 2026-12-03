@@ -325,6 +325,7 @@ function alignmentTables(
     name: string[]
     probability: number[]
     unmodified: boolean[]
+    context: ('' | CytosineContextLevel)[]
     color: string[]
     opacity: number[]
   } & { section: string[]; region: number[] }
