@@ -183,14 +183,16 @@ describe('getMethBins CpG filtering', () => {
 
   test('CHG context: forward CHG site stored, dropped under default CpG', () => {
     // seq CAGAA: C@0 in CHG context (C,A,G). Methylation call at C@0.
-    expect(bins('CAGAA', 'C+m,0;', [200], 1, '5M', 'CHG').methBins[0]).toBe(1)
+    const { methBins } = bins('CAGAA', 'C+m,0;', [200], 1, '5M', 'CHG')
+    expect(cytosineContextLevelOf(methBins[0]!)).toBe('CHG')
     // same call under the default CpG context is not a CpG, so it is dropped
     expect(bins('CAGAA', 'C+m,0;', [200]).methBins[0]).toBe(0)
   })
 
   test('CHH context: forward CHH site stored', () => {
     // seq CATAA: C@0 in CHH context (C,A,T)
-    expect(bins('CATAA', 'C+m,0;', [200], 1, '5M', 'CHH').methBins[0]).toBe(1)
+    const { methBins } = bins('CATAA', 'C+m,0;', [200], 1, '5M', 'CHH')
+    expect(cytosineContextLevelOf(methBins[0]!)).toBe('CHH')
     expect(bins('CATAA', 'C+m,0;', [200]).methBins[0]).toBe(0)
   })
 
@@ -199,15 +201,16 @@ describe('getMethBins CpG filtering', () => {
       'CHG',
       'CHH',
     ])
-    expect(methBins[0]).toBe(1)
-    expect(methBins[3]).toBe(1)
+    expect(cytosineContextLevelOf(methBins[0]!)).toBe('CHG')
+    expect(cytosineContextLevelOf(methBins[3]!)).toBe('CHH')
     expect(methBins[6]).toBe(0)
   })
 
   test('CHG context on reverse strand', () => {
     // stored CAGT, reverse: getModPositions places the modified C at stored
     // index 2 (the G). Reading backwards+complement gives C,H,G → CHG match.
-    expect(bins('CAGT', 'C+m,0;', [200], -1, '4M', 'CHG').methBins[2]).toBe(1)
+    const { methBins } = bins('CAGT', 'C+m,0;', [200], -1, '4M', 'CHG')
+    expect(cytosineContextLevelOf(methBins[2]!)).toBe('CHG')
     // under default CpG the backward neighbour is H (T after complement), not G
     expect(bins('CAGT', 'C+m,0;', [200], -1).methBins[2]).toBe(0)
   })
@@ -238,21 +241,14 @@ describe('getMethBins CpG filtering', () => {
     expect(methProbs[7]).toBe(0)
   })
 
-  describe('the context of each binned cytosine', () => {
-    const levels = (contextBins: Uint8Array) =>
-      Array.from(contextBins, cytosineContextLevelOf)
+  describe('a bin holds the context bit of its cytosine', () => {
+    const levels = (bins: Uint8Array) =>
+      Array.from(bins, cytosineContextLevelOf)
 
     // template CAGCATCGAA: CHG at 0, CHH at 3, CpG at 6, called at 0 only
     test('forward: the called and the filled cytosines carry their own', () => {
-      const { contextBins } = bins(
-        'CAGCATCGAA',
-        'C+m,0;',
-        [200],
-        1,
-        '10M',
-        'all',
-      )
-      expect(levels(contextBins)).toEqual([
+      const { methBins } = bins('CAGCATCGAA', 'C+m,0;', [200], 1, '10M', 'all')
+      expect(levels(methBins)).toEqual([
         'CHG',
         undefined,
         undefined,
@@ -267,16 +263,8 @@ describe('getMethBins CpG filtering', () => {
     })
 
     test('reverse: read on the template, stored backwards', () => {
-      const { methBins, contextBins } = bins(
-        'TTCGATGCTG',
-        'C+m,0;',
-        [200],
-        -1,
-        '10M',
-        'all',
-      )
-      expect(methBins[9]).toBe(1)
-      expect(levels(contextBins)).toEqual([
+      const { methBins } = bins('TTCGATGCTG', 'C+m,0;', [200], -1, '10M', 'all')
+      expect(levels(methBins)).toEqual([
         undefined,
         undefined,
         undefined,
@@ -291,7 +279,7 @@ describe('getMethBins CpG filtering', () => {
     })
 
     test('both-strand groups and 5hmC carry the context too', () => {
-      const { hydroxyMethBins, contextBins } = bins(
+      const { hydroxyMethBins, methBins } = bins(
         'AACAGAA',
         'C+h?,0;G-m?,0',
         [200, 200],
@@ -299,23 +287,14 @@ describe('getMethBins CpG filtering', () => {
         '7M',
         'all',
       )
-      expect(hydroxyMethBins[2]).toBe(1)
-      expect(cytosineContextLevelOf(contextBins[2]!)).toBe('CHG')
-      expect(cytosineContextLevelOf(contextBins[4]!)).toBe('CHG')
+      expect(cytosineContextLevelOf(hydroxyMethBins[2]!)).toBe('CHG')
+      expect(cytosineContextLevelOf(methBins[4]!)).toBe('CHG')
     })
 
     test('an unsettled cytosine under all is binned, naming no level', () => {
-      const { methBins, contextBins } = bins(
-        'AAC',
-        'C+m,0;',
-        [200],
-        1,
-        '3M',
-        'all',
-      )
-      expect(methBins[2]).toBe(1)
-      expect(contextBins[2]).not.toBe(0)
-      expect(cytosineContextLevelOf(contextBins[2]!)).toBeUndefined()
+      const { methBins } = bins('AAC', 'C+m,0;', [200], 1, '3M', 'all')
+      expect(methBins[2]).not.toBe(0)
+      expect(cytosineContextLevelOf(methBins[2]!)).toBeUndefined()
     })
   })
 

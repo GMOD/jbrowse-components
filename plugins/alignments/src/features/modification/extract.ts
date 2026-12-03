@@ -234,14 +234,8 @@ export function extractMethylation(
     return
   }
   const { start: regionStart, end: regionEnd } = region
-  const {
-    refStart,
-    methBins,
-    methProbs,
-    hydroxyMethBins,
-    hydroxyMethProbs,
-    contextBins,
-  } = getMethBins(modData, filter.context, type => admitsCode(filter, type))
+  const { refStart, methBins, methProbs, hydroxyMethBins, hydroxyMethProbs } =
+    getMethBins(modData, filter.context, type => admitsCode(filter, type))
 
   const methStrand = strand === -1 ? -1 : 1
   const kStart = Math.max(0, regionStart - featureStart - refStart)
@@ -281,7 +275,7 @@ export function extractMethylation(
           : ABGR_UNMODIFIED,
       prob: isHydroxy ? hProb : isMeth ? mProb : noModProb,
       noMod: !isHydroxy && !isMeth,
-      context: contextBins[k],
+      context: methBins[k] || hydroxyMethBins[k],
     })
   }
 }

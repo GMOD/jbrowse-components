@@ -44,13 +44,15 @@ export function isMethylationFillType(type: string) {
 export interface MethBins {
   /** the read-relative reference offset that index 0 of each array holds */
   refStart: number
-  /** 1 where a 5mC call or the unmethylated fill landed */
+  /**
+   * Where a 5mC call or the unmethylated fill landed, the cytosine's
+   * `cytosineContextBit`, which is never 0; 0 elsewhere
+   */
   methBins: Uint8Array
+  /** where a 5hmC call landed, its cytosine's `cytosineContextBit` */
   hydroxyMethBins: Uint8Array
   methProbs: Float32Array
   hydroxyMethProbs: Float32Array
-  /** the `cytosineContextBit` of each binned cytosine, 0 where none is */
-  contextBins: Uint8Array
 }
 
 /**
@@ -59,7 +61,7 @@ export interface MethBins {
  * offsets of `window` (the whole read without one), indexed from `refStart`.
  * Only cytosines in `context` are considered (default CpG), one key or a set
  * of levels such as `['CHG', 'CHH']`: plants methylate CHG and CHH, and
- * neurons CpH; `contextBins` keeps the level each one is in. A cytosine in
+ * neurons CpH; a bin holds the context bit its cytosine is in. A cytosine in
  * context that the MM tag left implicit bins as unmethylated (probability 0)
  * where the tag allows it: no `?` skip flag on a 5mC or 5hmC group that
  * `isVisible` keeps. A hidden group drops out of
@@ -89,7 +91,6 @@ export function getMethBins(
   const hydroxyMethBins = new Uint8Array(size)
   const methProbs = new Float32Array(size)
   const hydroxyMethProbs = new Float32Array(size)
-  const contextBins = new Uint8Array(size)
 
   forEachModRefPos(
     modifications,
@@ -106,12 +107,11 @@ export function getMethBins(
         )
         if (context) {
           const at = ref - lo
-          contextBins[at] = context
           if (type === 'm') {
-            methBins[at] = 1
+            methBins[at] = context
             methProbs[at] = prob
           } else {
-            hydroxyMethBins[at] = 1
+            hydroxyMethBins[at] = context
             hydroxyMethProbs[at] = prob
           }
         }
@@ -161,13 +161,9 @@ export function getMethBins(
           const rp = readPos + j
           const rf = refPos + j
           if (rf >= lo && rf < hi && !methBins[rf - lo]) {
-            const context =
+            methBins[rf - lo] =
               (fillForward ? cytosineContextBit(seq, rp, false, mask) : 0) ||
               (fillReverse ? cytosineContextBit(seq, rp, true, mask) : 0)
-            if (context) {
-              methBins[rf - lo] = 1
-              contextBins[rf - lo] = context
-            }
           }
         }
         readPos += len
@@ -182,6 +178,5 @@ export function getMethBins(
     hydroxyMethBins,
     methProbs,
     hydroxyMethProbs,
-    contextBins,
   }
 }
