@@ -1,0 +1,123 @@
+---
+status: Accepted
+summary: "A genome graph's drawing is one spec in the displays' grammar, held by bandage-core and spoken by the graph plugin, BandageJS, bandage-figure and ggbandage: `nodes`, `links`, `sites`, `threads`, `tubes` and `walks` are parts with `encoding`, every width is `strokeWidth`, `data` holds the read, and `layout` is an object of its own. Amends ADR-238"
+---
+
+# ADR-299: A genome graph speaks the display grammar
+
+## Status
+
+Accepted (2026-12-02). Colin asked for the most expressive spelling, with
+breaking changes allowed and no part dropped for effort, and for a camelCase
+key to be read as structure that belongs nested. The key-by-key map from every
+old spelling, the field columns and core's modules are in bandage-core's
+`agent-docs/graph-grammar.md`.
+
+## Context
+
+Four hosts draw the same genome graphs through bandage-core: the graph plugin
+(jbrowse-plugin-graphgenomeviewer), BandageJS, the `bandage-figure` CLI and
+ggbandage in R. Each spelled the drawing its own way. Core took flat enums
+(`colorScheme`, `nodeWidth`, `edgeWidth`, `contigThickness`, `liftFade`); the
+plugin wrote a grammar in frozen slots (`encoding.color`, `size`, `layers`) and
+translated back to core's enums; BandageJS kept eighteen flat settings and a
+query parameter for each; ggbandage passed core's flat fields through `...` and
+drew resolved colours with `aes(fill = I(colour))`. A plugin config, a
+BandageJS link and an R call could not state the same drawing.
+
+## Decision
+
+One spec, `GraphSpec`, in the vocabulary of ADR-238, 240, 241 and 257. Core
+reads it, refusing an unknown key and naming the new spelling of a retired one,
+and resolves it against the graph.
+
+- **Parts.** `nodes`, `links`, `deletions`, `bubbles`, `paths`, `ends`,
+  `strip`, `axis`, `genes`, `repeats`, `sites`, `threads`, `tubes`, `walks`,
+  `rows`, `labels`, `legend` and `facet` are keys of their own, each with
+  `show`, `mark`, `encoding` and `data` where it has them. Nodes are a part,
+  not the top level: a top-level `encoding` is inherited by every layer in
+  Vega-Lite and in ggplot2
+- **Every width is `strokeWidth`.** Nodes, links, sites, threads and tubes are
+  lines (ADR-240). `range` is in px
+- **`resolve`** is Vega-Lite's. `strokeWidth` is `shared` across nodes and
+  links by default, as core draws them on one scale; `color` is `independent`,
+  so node colours and walk lanes each keep their own
+- **`layout` is an object**, `{ mode, engine, quality, spread, spacing,
+  separation, along, linear }`. This amends ADR-238's refusal of a `layout`
+  bag: a display's bag held settings, where a graph's layout computes the
+  positions every mark is drawn at, as ggraph's `layout =` and Vega's force
+  transform do. A part's `show` feeds it: shown deletions are laid out
+- **`data` holds the read**: Vega-Lite's `url` and `format`, and the graph's
+  `region`, `reference`, `haplotypes`, `expand`, `context`, `snarls`, `links`
+  (`walked` or `between`), `resolution`, `frequencies`, `samples` and `limits`.
+  Genes and repeats read their own source, so each holds its own `data`
+- **`data.resolution`** takes `coarse` for a fold to threads and `fine` for the
+  graph as Bandage draws it, keeping ADR-238's meaning, how finely the data is
+  read. `tubes.fold` and `sites.collapsed` are other operations and keep their
+  own names
+- **Fields are columns.** A channel's `field` names a column of the tables
+  core hands ggbandage, so an R user maps the same word with `aes()`. Nodes:
+  `node`, `order`, `depth`, `length`, `rank`, `position`, `frequency`,
+  `lifted`. Links: `from`, `to`, `depth`, `skipped`, `lifted`. Lanes: `walk`,
+  `lane`, `pass`, `slot`, `progress`, `position`
+- **Scale types** add `sqrt`, whose default domain centres on the
+  length-weighted mean depth. A width scale draws zero as a hairline beneath
+  its range
+- **Core's schemes** are `rainbow`, `random` (a hash of the value, stable
+  across cuts, where an ordinal scale deals by arrival), `rank`, the depth and
+  length gradient, and the walk families `grey`, `blue`, `red`, `purple`,
+  `green` and `orange`. Each family runs between two hues mixed in oklab, so
+  the names stay core's beside ColorBrewer's one-hue `blues` and `reds`
+- **`unknown`** paints what a field has no value for: an off-reference node
+  under `position`, an unranked one under `rank`
+- **`position` is an interval field**, painted along a node from its start to
+  its end
+- **`lightness`** is a graph channel: a colour mixed toward the paper and kept
+  opaque, as a collapsed site pales past its shortest haplotypes. `opacity` is
+  the fade of what no lifted walk takes, by `lifted`
+- **Walk colours are assigned across the list**: the resolver fills each
+  `walks[]` entry's colour from the others, as one walk alone shades along
+  itself and walks lifted together take a family each
+- **`legend`** adds `placement: 'column'` beside ADR-272's positions, and the
+  graph key's `compact` and `counts`
+- **`hover`** stays the plugin's word for what the pointer lights. There is no
+  display word for it, and ADR-238 refused `condition`
+- **`rows`** follows ADR-257: `kept` takes `lifted` beside row names, `sort`
+  takes `shared`, and `show` draws walk rows as a panel under a node layout.
+  `ribbons` and `blocks` are the rows' own parts
+- **`facet`** splits a node layout by `walk` or `sample`, each panel laid out
+  on its own, and sections walk rows by a sample table column. `columns` is the
+  graph's, as `facet_wrap(ncol =)`
+- **View state stays outside the spec**: the pan, zoom, selected node and
+  picked walk travel beside it in a link, as a session holds view state beside
+  a display's config
+
+## Rejected
+
+| Proposal | Why not |
+| --- | --- |
+| Nodes' channels at the top level | Every layer inherits a top-level encoding, in Vega-Lite and ggplot2 alike |
+| `size` for a node's width, `size.links` for a link's | `size` is a point's diameter (ADR-240); both are lines |
+| `value` as the top of a width scale | A written field paints and `value` is a constant (ADR-241); the top is `scale.range` |
+| A `layers` map of on/off switches | It mixed overlays, labels, a level-of-detail filter, panels and marks; tubemap-core's `layers` are layers |
+| `encoding.site` | A part-qualified channel (ADR-238); sites are a part |
+| Coarsening as a `transform` step | `transform` runs on feature records (ADR-257); a fold runs before layout |
+| `walks` as the node width field | It was depth by another name: both widths read one number, under different scales |
+| jbrowse's `blues` and `reds` for the walk families | ColorBrewer's draw from white in one hue; the families' second hue is how a walk reads in hue as well as lightness |
+| Sharing `@jbrowse/core`'s scale code | It brings MUI and rxjs, which the CLI and the R bundle cannot take; core holds a scale module of its own in this vocabulary, as react-msaview does |
+| Abbreviated link parameters | A BandageJS address states the spec whole, in the hash where it grows long |
+| Reading old spellings quietly | A frozen slot dropped an unknown key without a word; old spellings are refused with the new one named |
+
+## Consequences
+
+- bandage-core's next major holds the grammar (`src/grammar/`), a scale module,
+  the field columns and a renderer drawn from the resolved spec. `FigureSettings`
+  and its flat fields go
+- The graph plugin's frozen slots become closed schemas built from core's
+  tables and display-kit's colour builders, whose scheme list takes core's
+  schemes. Its old slots are retired (ADR-171)
+- BandageJS drops its flat settings, query parameters and stored settings
+- ggbandage's `autoplot()` maps fields with `aes()` and a scale per core
+  scheme, and `bandage_spec()` writes a plot back as a spec
+- The graph display's schema joins the spelling rulings once its slots are
+  closed, so a word it shares with the other displays is held to theirs
