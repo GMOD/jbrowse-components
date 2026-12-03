@@ -1,5 +1,7 @@
 export { modificationRegex, parseModHeader } from './consts.ts'
 export {
+  cytosineContextBit,
+  cytosineContextLevelOf,
   cytosineContextMask,
   matchesCytosineContext,
   matchesCytosineContextMask,

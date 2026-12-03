@@ -24,6 +24,7 @@ const LEVEL_BIT: Record<CytosineContextLevel, number> = {
   CHG: 2,
   CHH: 4,
 }
+const LEVELS: readonly CytosineContextLevel[] = ['CG', 'CHG', 'CHH']
 const NON_CPG = LEVEL_BIT.CHG | LEVEL_BIT.CHH
 const EVERY_LEVEL = LEVEL_BIT.CG | NON_CPG
 const UNSETTLED = 8
@@ -88,8 +89,12 @@ export function cytosineContextMask(contexts: CytosineContexts) {
 
 /**
  * #api
- * Whether the cytosine at read position `pos` sits in a context `mask`
- * (`cytosineContextMask`) admits, in one walk of at most three bases.
+ * The level bit of the context the cytosine at read position `pos` sits in,
+ * when `mask` (`cytosineContextMask`) admits it, and 0 when it does not or the
+ * base is no cytosine; one walk of at most three bases answers both. Under
+ * 'all' a cytosine the sequence cannot settle answers a bit that
+ * `cytosineContextLevelOf` names no level for. A caller keeping the call keeps
+ * this bit as its context.
  *
  * The context is read on the template (the strand the C is on), 5'->3'.
  * For forward reads the stored sequence is the template, so we read forward from
@@ -111,17 +116,37 @@ export function cytosineContextMask(contexts: CytosineContexts) {
  * walk runs off the read as an unsettled context with no separate bounds test.
  * `features/modCoverage/readBaseCounts.ts` folds case the same way and notes it.
  */
+export function cytosineContextBit(
+  seq: string,
+  pos: number,
+  isReverse: boolean,
+  mask: number,
+) {
+  return templateCode(seq, pos, isReverse, 0) === C
+    ? contextBit(seq, pos, isReverse, mask) & mask
+    : 0
+}
+
+/**
+ * #api
+ * The level a `cytosineContextBit` names, none for 0 or an unsettled cytosine.
+ */
+export function cytosineContextLevelOf(bit: number) {
+  return LEVELS.find(level => LEVEL_BIT[level] === bit)
+}
+
+/**
+ * #api
+ * Whether the cytosine at read position `pos` sits in a context `mask`
+ * (`cytosineContextMask`) admits; `cytosineContextBit` also says which.
+ */
 export function matchesCytosineContextMask(
   seq: string,
   pos: number,
   isReverse: boolean,
   mask: number,
 ) {
-  return (
-    templateCode(seq, pos, isReverse, 0) === C &&
-    (mask === EVERY_CYTOSINE ||
-      (contextBit(seq, pos, isReverse, mask) & mask) !== 0)
-  )
+  return cytosineContextBit(seq, pos, isReverse, mask) !== 0
 }
 
 /**

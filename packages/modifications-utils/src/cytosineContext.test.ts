@@ -1,4 +1,6 @@
 import {
+  cytosineContextBit,
+  cytosineContextLevelOf,
   cytosineContextMask,
   matchesCytosineContext,
   matchesCytosineContextMask,
@@ -180,5 +182,59 @@ describe('a set of contexts', () => {
 
   test('an empty set matches nothing', () => {
     expect(matches('CG', 0, false, [])).toBe(false)
+  })
+})
+
+describe('cytosineContextBit', () => {
+  const LEVELS = ['CG', 'CHG', 'CHH'] as const
+  const seq = 'CGCAGCATCAcgcagcatCNCANCGNcAGC'
+
+  test('names the level the template spells, under every set admitting it, on both strands', () => {
+    const sets = [
+      ['CG'],
+      ['CHG'],
+      ['CHH'],
+      ['CG', 'CHG'],
+      ['CHG', 'CHH'],
+      'all',
+    ] as const
+    for (const contexts of sets) {
+      const mask = cytosineContextMask(contexts)
+      for (const isReverse of [false, true]) {
+        for (let pos = 0; pos < seq.length; pos++) {
+          const spelled = LEVELS.find(level =>
+            spelledOut(seq, pos, isReverse, level),
+          )
+          const admitted =
+            spelled !== undefined &&
+            (contexts === 'all' || contexts.some(level => level === spelled))
+          expect(
+            cytosineContextLevelOf(
+              cytosineContextBit(seq, pos, isReverse, mask),
+            ),
+          ).toBe(admitted ? spelled : undefined)
+        }
+      }
+    }
+  })
+
+  test('an unsettled cytosine under all is a match that names no level', () => {
+    const all = cytosineContextMask('all')
+    for (const [s, pos, isReverse] of [
+      ['CA', 0, false],
+      ['CN', 0, false],
+      ['AG', 1, true],
+    ] as const) {
+      const bit = cytosineContextBit(s, pos, isReverse, all)
+      expect(bit).not.toBe(0)
+      expect(cytosineContextLevelOf(bit)).toBeUndefined()
+    }
+  })
+
+  test('a base that is no cytosine is 0', () => {
+    expect(cytosineContextBit('GA', 0, false, cytosineContextMask('all'))).toBe(
+      0,
+    )
+    expect(cytosineContextLevelOf(0)).toBeUndefined()
   })
 })
