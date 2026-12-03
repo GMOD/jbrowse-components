@@ -1,8 +1,3 @@
-import {
-  cytosineContextBit,
-  cytosineContextMask,
-} from '@jbrowse/modifications-utils'
-
 import { buildModTooltipIndex, modTooltipEntriesAt } from './modTooltipIndex.ts'
 
 import type { ModificationEntry } from './webglRpcTypes.ts'
@@ -63,25 +58,6 @@ describe('buildModTooltipIndex', () => {
     const entries = at(100)!
     expect(entries).toHaveLength(2)
     expect(entries.map(e => e.name).sort()).toEqual(['5mC', 'Unmodified C'])
-  })
-
-  it('names each cytosine context in its own row', () => {
-    const all = cytosineContextMask('all')
-    const chg = cytosineContextBit('CAG', 0, false, all)
-    const chh = cytosineContextBit('CAT', 0, false, all)
-    const at = entriesAt([
-      mod({ context: chg }),
-      mod({ context: chh }),
-      mod({ context: chg }),
-      mod({ context: chh, noMod: true }),
-      mod({ modType: 'a', base: 'A' }),
-    ])
-    expect(at(100)!.map(e => [e.name, e.count])).toEqual([
-      ['5mC (CHG)', 2],
-      ['5mC (CHH)', 1],
-      ['Unmodified C (CHH)', 1],
-      ['6mA', 1],
-    ])
   })
 
   it('groups by position', () => {

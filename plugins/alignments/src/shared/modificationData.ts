@@ -69,7 +69,7 @@ export function getModificationName(type: string): string {
  * the context menu spells it: "5mC (CHG)". A call with no context keeps the
  * name alone.
  */
-export function withCytosineContext(name: string, context: number) {
+function withCytosineContext(name: string, context: number) {
   const level = cytosineContextLevelOf(context)
   const option = cytosineContextOptions.find(o => o.value === level)
   return option ? `${name} (${option.label})` : name
