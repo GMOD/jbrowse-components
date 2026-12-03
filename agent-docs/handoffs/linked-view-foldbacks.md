@@ -3,8 +3,8 @@ name: linked-view-foldbacks
 description:
   "SVs drawn from a BAM. Landed: evidence-first linked rows, split-read tints,
   per-read arc order, the split floor, aggregate arcs, table feet and tick
-  feet; no per-read feet. Open: webgpu goldens, the trio and paper figures,
-  ggjbrowse drawing the tick's foot."
+  feet; no per-read feet. Open: webgpu goldens, ten held figures, ggjbrowse
+  drawing the tick's foot."
 ---
 
 # SVs in the alignments track
@@ -130,24 +130,58 @@ the reshot `cancer_sv/k562_fusion_inspector_reads` hold it.
   joins, and the two derivative frames grew 40 and 120 px for what the strip
   pushed below the fold. `derivative_inserts`' "darker mismatch tick" was row
   order at the fold, which differs between two shoots of one build.
-- **Held**: `paper/sv_junction_scaffold` and its compose `paper/sv_translocation`,
-  because the Aggregate arcs strip moves every band under `bandLabel`'s fixed
-  `dy` (56, 143, 212), so "split reads" covers the Per-read arcs and Pileup
-  chips; which band "aggregate read links" names now that there are two is
-  Colin's call, and the paper caption speaks of the per-read curves.
-  `multi-sv-trio` (frame raised to 1172 so the father shows): its feet
-  (`2458675387`) and lost aggregate arcs (`7c37f9b349`, junctions off) are
-  traced; the variant track's Records and Genotypes chip rows and taller
-  matrix, the alignments band chips and the lost left-edge `HGSV_2769` label
-  are not. Sweep worktrees `r14-trio-*` (11-08 to 11-29) are ready to shoot.
-- **Main moved past the shot**: `4413139ece` and `933e03c4e5` change what the
-  junctions band draws and the junction key's colors, unshot in any figure.
+- **40 figures published**, shot at `f72bb4011f` and the paper pair and
+  trio at `b6d43f410c` (`round16-figures/`, before and after in `pairs/`),
+  every change traced, by baseline shoots on ada where a commit was unclear
+  (`base/`, `trio/`):
+  - `paper/sv_junction_scaffold` and its compose `paper/sv_translocation`
+    show the Aggregate arcs strip as "aggregate read links" and name the
+    per-read bundle "per-read links"; the track grows 72 px by the strip.
+  - `multi-sv-trio` shows the alignments key on the father's track. Its
+    drift: the Records chip heads the records band and covers the clipped
+    `HGSV_2769` label at the left edge (`0db0bf13c4`), the matrix fills the
+    track's 390 px (`cc938c3823`), band chips (`0492ab6d11`), read ends
+    (`3aecc2643b`, shot either side), feet (`2458675387`), no junctions
+    band (`7c37f9b349`) and the 1172 px frame (`38a4ed88af`).
+  - The 49 figures stale since round 7, less `paper/sv_scaffold_overview`
+    (unchanged), `methylation/arabidopsis_wgbs_contexts` (reshot on main
+    in `7c8d5e82a8`, the same bytes) and the ten held below: mostly band
+    chips, the coverage axis past them (`8d4d206585`, `dbaf130acc`), the
+    Normal read's 2 px gap (`75fea0f82a`), the header's ControlRow
+    (`2bca78ffd3`), menu rewording, the track selector's icons
+    (`019472b3be`) and the interbase marks (`f71abeba6f`, `87ddbbba09`,
+    `3b5d2ea1f7`, each shot either side).
+- **Held, each with its reason** (pairs in `round16-figures/pairs/`):
+  - `insertion`: the "Soft-clipped bases" arrow ends in blank space, since
+    the 2 px read gap (`75fea0f82a`) moved the rows under its `fracY`
+    anchor; re-anchor it by row. Two Illumina reads near 55,706,010 also
+    gained soft clips, untraced.
+  - `hg002_haplotypes_follow_panel`: frame 1's ribbon floats mid-band,
+    touching neither panel; likely the see-through indels (`2a7e8f7981`),
+    not shot.
+  - `multiway_synteny/ecoli_launch_result` and its compose
+    `ecoli_launch_from_selection`: the grey off-screen-mate marks on the
+    lower rows are gone, untraced.
+  - `multiway_synteny/blocks_one_vs_all`: block edges gain a 1 px ramp and
+    the fill moves from #ec8b8b to #ec8f8f between `3eac6862ed` and
+    `dd789b452a` (11-09 to 11-17), untraced.
+  - `multiway_synteny/ecoli_one_vs_all`: the graph pane's color ramp spans
+    the whole cut, since the graph plugin stopped reading the flat `color:
+    { field, domainMin, domainMax }` its spec still writes.
+  - `multiway_synteny/ecoli_one_vs_all_whole_genome`: the gap between facet
+    rows grew from 2 to 4 px, untraced.
+  - `paper/drosophila_blocks`, `paper/ecoli_synteny`, `paper/synteny_views`:
+    ada draws them at their publish commit as main does, so only the
+    published copies' subpixel antialiasing differs; not churned, since the
+    paper syncs from `figures.lock`.
+- **The band-on figures did not move under `4413139ece` and `933e03c4e5`**:
+  `sv_cgiab/junction_synteny` and the two derivative figures shoot
+  identical to their published copies at `f72bb4011f`.
 - **Held figures, each with its reason** (`round7-widest/figures/`): those
   that carry an earlier unpublished change
   (`alignments_soft_clipped`, `alignments/strand_split_depth`,
   `display_settings_url_snapshot`, `pangenome_cactus/reads`,
-  `protein/ccr5_delta32` and its combo); 49 alignments figures stale from
-  before today, which today's changes did not move.
+  `protein/ccr5_delta32` and its combo).
   `embed_linear_genome_view/final` was not shot: ada has no embedded UMD
   build.
 - **ggjbrowse**: its tests have two gaps for lack of a bundled file, no
@@ -274,6 +308,11 @@ back to I (1,216,360), jumps to III (1,219,538), forward. Junctions: II–IV (LL
   entries under "Decided, nothing to build" (`notes.md`, the off-screen
   partner measurement in `measure/`); `round16-decided/` carries them out:
   the swatch before and after (`swatch/`), sabotage and gate logs.
+  `round16-figures/` is the figure reshoot after them: the shoot at main
+  (`shots/main/`), the spec commit's (`shots/r16*/`), the `multi-sv-trio`
+  sweep and baselines (`trio/`), every other baseline (`base/<name>/`, its
+  `shoot.log` naming the commit), the attribution crops (`attrib/`) and
+  `pairs/`.
 - **The pick pages**, private to Colin, with his saved picks:
   row order https://claude.ai/artifact/9DHrJMrz9D9VtvsCWgx14i, follow-ups
   https://claude.ai/artifact/PixCrmYt7jQMtYnJHEqoXu, arc style, feet and the
