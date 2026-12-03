@@ -14,12 +14,13 @@ in _SD1_ that made the Green Revolution's semi-dwarf varieties, deletions
 upstream of the grain-width gene _qSW5_, and the _Pup1_ insertion that lets some
 varieties grow in phosphorus-poor soil. We find each one in rice assemblies,
 cultivated, weedy and wild, aligned with `minigraph` into a graph on AGIS-1.0,
-the telomere-to-telomere assembly of the japonica variety Nipponbare. The graph
-track draws each bubble, a place where the assemblies' sequences split and
-rejoin, and a callset made by mapping every assembly back onto the graph lists
+the telomere-to-telomere assembly of the japonica variety Nipponbare.
+
+The graph track draws each bubble, a place where the assemblies' sequences split
+and rejoin. A callset made by mapping every assembly back onto the graph lists
 which allele each assembly has there, one VCF column per assembly. Nipponbare
-carries derived alleles at some of these loci, so the strains with the ancestral
-allele show as insertions. We:
+has the derived allele at some of these loci, so the ancestral allele appears in
+the callset as an insertion in the assemblies with it. We:
 
 - load AGIS-1.0 with its RefSeq genes, the graph, its bubbles and the callset as
   tracks in JBrowse
@@ -46,7 +47,7 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
   [development build](https://jbrowse.org/code/jb2/main/). In your own JBrowse,
   [install it from the plugin store](/docs/user_guides/plugin_store); the
   [portal page](https://genomes.jbrowse.org/pangenomes/rice) already loads it
-- to make the callset and build the graph:
+- to build the graph and the callset:
   [`minigraph`](https://github.com/lh3/minigraph), the `k8` JavaScript shell
   that runs minigraph's `mgutils` scripts, bcftools, htslib (`bgzip`, `tabix`),
   gfatools, [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) 5.0.0 or
@@ -238,7 +239,7 @@ genes, the callset and the graph:
 - In the graph track's menu, open **Graph settings...** and set **Bubble
   spread** to **Compress lengths**, so the kb and bp segments fit one pane.
 
-<Figure caption="SD1 (LOC4325003) with the callset sorted at the 383 bp record, which runs from exon 1 into exon 2, and its carriers at the top; the column at the left is a commoner 237 bp deletion upstream of the gene. On the graph track, the callout marks the 383 bp segment sd1-d skips." src="/img/pangenome/rice_sd1.png" />
+<Figure caption="SD1 (LOC4325003) with the callset sorted at the 383 bp record, which runs from exon 1 into exon 2, and the assemblies with the deletion at the top; the column at the left is a commoner 237 bp deletion upstream of the gene. On the graph track, the callout marks the 383 bp segment sd1-d skips." src="/img/pangenome/rice_sd1.png" />
 
 ## Tell three grain-width alleles apart at qSW5
 
@@ -254,7 +255,7 @@ so the callset records the other two as alternate alleles of one record.
 
 <Figure caption="qSW5 (LOC4338011) with the callset sorted at the record upstream of the gene. Blue rows have the commonest allele, with no deletion; red rows have the 950 bp deletion; grey rows have AGIS-1.0's 1,212 bp deletion. On the graph track, the callout marks the 766 bp path the 950 bp deletion takes." src="/img/pangenome/rice_qsw5.png" />
 
-## Find which assemblies carry the Pup1 insertion
+## Find which assemblies have the Pup1 insertion
 
 Kasalath's _Pup1_ locus, for tolerance of phosphorus-poor soil, holds the
 protein kinase gene _PSTOL1_. Gamuyao et al. (2012) found that the gene is

@@ -10,26 +10,27 @@ tutorial_category: Pangenomes
 tutorial_subcategory: Other species
 ---
 
-Wild strains of the nematode _Caenorhabditis elegans_ differ from the laboratory
-strain N2 in structural variants behind traits that geneticists have mapped: two
+Geneticists have mapped several traits of the nematode _Caenorhabditis elegans_
+to structural variants between the laboratory strain N2 and wild strains: two
 selfish toxin-antidote elements that kill part of the progeny of a cross between
 strains, a retrotransposon that stops N2 males from leaving a copulatory plug on
 their mates, and a deletion of four genes beside _glc-1_ in strains resistant to
-the anthelmintic abamectin. We find each one in long-read assemblies of 39 wild
-isolates, one per isotype (CaeNDR's grouping of strains that share a genome),
-aligned with `minigraph` into a graph on ce11, the N2 reference. The graph track
-draws each bubble, a place where the strains' sequences split and rejoin, and a
-callset made by mapping every assembly back onto the graph lists which allele
-each strain has there, one VCF column per strain. N2 is itself a laboratory
-strain, so where it has an insertion, the strains without one appear as a
-deletion. We:
+the anthelmintic abamectin.
+
+We find each one in long-read assemblies of 39 wild isolates, one per isotype
+(CaeNDR's grouping of strains that share a genome), aligned with `minigraph`
+into a graph on ce11, the N2 reference. The graph track draws each bubble, a
+place where the strains' sequences split and rejoin. A callset made by mapping
+every assembly back onto the graph lists which allele each strain has there, one
+VCF column per strain. The reference is N2, so an insertion that N2 has appears
+in the callset as a deletion in the strains without it. We:
 
 - load ce11 with its RefSeq genes, the graph, its bubbles and the callset as
   tracks in JBrowse
 - sort the callset's rows by genotype at the two toxin-antidote elements,
   _peel-1_ with _zeel-1_ and _sup-35_ with _pha-1_
-- check the _sup-35_ alleles against each strain's own assembly as lanes, and
-  follow four strains through the graph as threads
+- load each strain's `minimap2` alignment and its walk through the graph, and
+  check the _sup-35_ alleles against them as lanes and as threads
 - find the strains without N2's retrotransposon in _plg-1_ and those with the
   four-gene deletion beside _glc-1_
 - check the assemblies, then build the graph, the callset and the walk file from
@@ -87,8 +88,10 @@ files.
 
 Nothing to download: the track configs below read the files by URL.
 [Check the assemblies](#check-the-assemblies-before-building-the-graph),
-[Build the C. elegans graph](#build-the-c-elegans-graph) and
-[Make the callset](#make-the-callset) build them from assemblies of your own.
+[Build the C. elegans graph](#build-the-c-elegans-graph),
+[Make the callset](#make-the-callset) and
+[Make the walk file](#make-the-walk-file) build them from assemblies of your
+own.
 
 <details>
 <summary>Read by URL (no download needed)</summary>
@@ -186,9 +189,9 @@ hermaphrodite and each wild strain is inbred. Its alleles are symbolic (`<X:1>`,
 first. The display config:
 
 - `rows.field: "haplotype"` draws one row per strain, a color per allele, the
-  rarest sharing the last. The track menu's **Rows → Per sample** paints every
-  allele other than N2's one blue instead, for a locus where the question is
-  only whether a strain shares N2's allele
+  rarest sharing the last. The track menu's **Rows → Per sample** draws every
+  allele other than N2's in one blue, which suits a locus where every alternate
+  allele is a path around an insertion N2 has
 - `records.labels.name.show: false` hides each record's ID, which names the
   bubble's end segments
 - `records.labels.description` writes the allele lengths on each record in the
@@ -220,14 +223,66 @@ first. The display config:
 }
 ```
 
-Two more tracks follow each strain on its own. The first draws each strain's
-assembly aligned to ce11 by `minimap2`, as a lane per strain under the genes,
-from the alignment the
-[assembly check](#check-the-assemblies-before-building-the-graph) makes, so it
-comes from an aligner other than the graph's. A `MultiPairwiseSyntenyAdapter`
-lists one indexed PAF per strain, and the track's `assemblyNames` are the lanes
-it opens with; the lane picker in its menu offers the others. Three of the 39
-strains:
+## Sort the callset by genotype at peel-1 and zeel-1
+
+Seidel et al. (2008) found that crosses between N2 and the Hawaiian strain
+CB4856 kill embryos through a genetic incompatibility on chromosome I, and
+Seidel et al. (2011) traced it to a 19 kb insertion in N2 with two genes: a
+sperm-delivered toxin, _peel-1_, and its zygotic antidote, _zeel-1_. An embryo
+dies when its father has the element and it inherits no _zeel-1_. Lee et al.
+(2021) found the element inside a block of hyper-divergent sequence, where wild
+haplotypes differ from N2's at many sites. CB4856 and other strains of the panel
+lack the 19 kb.
+
+- Type `chrI:2,336,001-2,360,000` into the location box and turn on the gene
+  track, the callset and the graph track.
+- Right-click the record over _zeel-1_ and _peel-1_ and pick **Sort rows by
+  genotype here**, which groups the rows by allele.
+- In the callset's track menu, choose **Rows → Per sample**, so every strain
+  without the element is one blue, whichever path it takes instead.
+- In the graph track's menu, open **Graph settings...** and set **Bubble
+  spread** to **Compress lengths**, so the kb and bp segments fit one pane.
+
+<Figure caption="peel-1 and zeel-1 with the callset sorted at its record over the element, one row per strain: grey rows share N2's element, blue rows lack it. On the graph track, the callout marks the element, which is the arc the strains without it skip." src="/img/pangenome/worm_peel1.png" />
+
+Each strain without the element takes a short path through the hyper-divergent
+block, and the paths differ among groups of strains, so the callset lists them
+as separate alleles. **Rows → Per haplotype** draws each of those alleles in a
+separate color.
+
+## Read the sup-35 and pha-1 alleles
+
+Ben-David et al. (2017) found a second toxin-antidote element on chromosome III:
+a mother with the element loads the toxin SUP-35 into every egg, and an embryo
+that inherits no _pha-1_, the antidote, dies with a malformed pharynx. They
+assembled DL238 and QX1211 and found there the arrangement other
+_Caenorhabditis_ species share, without the inversion N2 has. DL238 lacks
+_pha-1_, and ECA36 has a mutated copy.
+
+- Type `chrIII:11,100,001-11,145,000` into the location box and turn off the
+  graph track, whose alleles here draw as one knot.
+- Choose **Rows → Per haplotype**, so that each allele length takes a separate
+  color.
+- Right-click the record over _sup-35_ and _pha-1_ and pick **Sort rows by
+  genotype here**.
+
+<Figure caption="sup-35 and pha-1 with the callset sorted at its record over both genes, which groups the rows by allele. The callouts give the four shortest alleles' lengths. The rarest alleles share the last color: DL238's 6.5 kb, JU775's 48.6 kb and JU751's 85.3 kb." src="/img/pangenome/worm_sup35_pha1.png" />
+
+The shortest alleles are DL238's, ECA396's, XZ1516's and the one ECA36 shares
+with QX1211. Liu and Zheng (2026) found _pha-1_ split in XZ1516.
+
+## Check the sup-35 alleles against each strain's assembly
+
+The callset's alleles come from `minigraph`'s alignment of each assembly to the
+graph. We'll read the same locus from two more tracks, each with a lane per
+strain: the strain's assembly aligned to ce11 by `minimap2`, an aligner other
+than the graph's, and the strain's walk through the graph.
+
+The `minimap2` track reads the alignments the
+[assembly check](#check-the-assemblies-before-building-the-graph) makes. A
+`MultiPairwiseSyntenyAdapter` lists one indexed PAF per strain, and the track's
+`assemblyNames` are the lanes it opens with; the lane picker in its menu offers
+the others. Three of the 39 strains:
 
 ```json addtrack
 {
@@ -261,9 +316,9 @@ strains:
 }
 ```
 
-The second reads the walk file, each strain's route through the graph, which the
-rGFA does not record. The build maps each assembly onto the graph once more and
-turns each contig's alignments into walks, as
+The walk track reads the walk file, which lists each strain's route through the
+graph. The rGFA has no path lines, so the build maps each assembly onto the
+graph once more and turns each contig's alignments into walks, as
 [Make the walk file](#make-the-walk-file) shows. `walksUri` is the file's
 prefix, and `assemblyNameToPanSN` maps each lane to its walks' PanSN prefix:
 
@@ -291,71 +346,18 @@ prefix, and `assemblyNameToPanSN` maps each lane to its walks' PanSN prefix:
 }
 ```
 
-## Sort the callset by genotype at peel-1 and zeel-1
-
-Seidel et al. (2008) found that crosses between N2 and the Hawaiian strain
-CB4856 kill embryos through a genetic incompatibility on chromosome I, and
-Seidel et al. (2011) traced it to a 19 kb insertion in N2 carrying two genes: a
-sperm-delivered toxin, _peel-1_, and its zygotic antidote, _zeel-1_. An embryo
-whose father carries the element and who inherits no _zeel-1_ dies. CB4856 lacks
-the 19 kb, as do 15 other strains, each on a short path of its own. Lee et al.
-(2021) found the element inside a block of hyper-divergent sequence, where wild
-haplotypes differ from N2's at many sites.
-
-- Type `chrI:2,336,001-2,360,000` into the location box and turn on the gene
-  track, the callset and the graph track.
-- Right-click the record over _zeel-1_ and _peel-1_ and pick **Sort rows by
-  genotype here**, which groups the rows by allele.
-- In the callset's track menu, choose **Rows → Per sample**, so every strain
-  without the element is one blue, whichever path it takes instead.
-- In the graph track's menu, open **Graph settings...** and set **Bubble
-  spread** to **Compress lengths**, so the kb and bp segments fit one pane.
-
-<Figure caption="peel-1 and zeel-1 with the callset sorted at its record over the element, one row per strain: grey rows share N2's element, blue rows lack it. On the graph track, the callout marks the element, the arc the strains without it skip." src="/img/pangenome/worm_peel1.png" />
-
-Each strain without the element takes a short path through the hyper-divergent
-block, and the paths differ among strain groups, so the callset gives them eight
-alleles. **Rows → Per haplotype** gives each of those its own color.
-
-## Read the sup-35 and pha-1 alleles
-
-Ben-David et al. (2017) found a second toxin-antidote element on chromosome III:
-a mother carrying it loads the toxin SUP-35 into every egg, and an embryo that
-inherits no _pha-1_, the antidote, dies with a malformed pharynx. In N2 crossed
-with DL238 about a quarter of the F2 die this way. They assembled DL238 and
-QX1211 and found there the arrangement other _Caenorhabditis_ species share,
-without the inversion N2 has. DL238 lacks _pha-1_, and ECA36 carries a mutated
-copy.
-
-- Type `chrIII:11,100,001-11,145,000` into the location box and turn off the
-  graph track, whose alleles here draw as one knot.
-- Choose **Rows → Per haplotype**, since the alleles' lengths are the point
-  here.
-- Right-click the record over _sup-35_ and _pha-1_ and pick **Sort rows by
-  genotype here**.
-
-<Figure caption="sup-35 and pha-1 with the callset sorted at its record over both genes, which groups the rows by allele. The callouts give the four shortest alleles' lengths. The rarest alleles share the last color: DL238's 6.5 kb, JU775's 48.6 kb and JU751's 85.3 kb." src="/img/pangenome/worm_sup35_pha1.png" />
-
-The shortest alleles are DL238's, ECA396's, XZ1516's and the one ECA36 shares
-with QX1211. Liu and Zheng (2026) found _pha-1_ split in XZ1516.
-
-Each strain's own assembly gives a second reading of the same alleles, from the
-walk file and from `minimap2`:
-
 - Turn on **C. elegans strains through the pangenome, read from the walk file**
   and pick **Display types → Multi-way synteny display** in its menu.
 - Turn on **C. elegans strains vs ce11 (minimap2 -cx asm20)** below it. Both
-  open with a lane each for CB4856, DL238 and QX1211.
+  tracks open with a lane each for CB4856, DL238 and QX1211.
 
 <Figure caption="sup-35 and pha-1 with CB4856, DL238 and QX1211 as lanes, read from the walk file (top) and from each assembly's minimap2 alignment (bottom). CB4856's lanes run straight through; DL238's headers read 36 kb replaced by 5.6 kb and 37 kb replaced by 6.4 kb." src="/img/pangenome/worm_sup35_lanes.png" />
 
 CB4856 has ce11's allele in the callset, and both its lanes run collinear with
-ce11. DL238's lanes hold 5.6 kb and 6.4 kb where ce11 has 36 to 37 kb, close to
-its 6.5 kb allele, and neither aligns over _pha-1_. The two lanes of a strain
-start within a few hundred bp of each other on its contig: the build places each
-node of a walk where the strain's alignment to the graph puts it, within 1 kb.
+ce11. DL238's lanes are close in length to its 6.5 kb allele in the callset, and
+neither aligns over _pha-1_.
 
-The walk file also draws the routes themselves:
+The walk track also draws each route as a thread through the graph:
 
 - Pick **Display types → Graph** in the walk file track's menu.
 - Press the button beside **Haplotypes** in the track's key and check `ce11`,
@@ -365,9 +367,9 @@ The walk file also draws the routes themselves:
 
 <Figure caption="The four routes through sup-35 and pha-1 as threads, a color each. ce11's and CB4856's run together around the loop holding both genes; DL238's passes under it, and QX1211's leaves ce11's route for 27 kb, from Y48A6C.14 into the start of pha-1, then for 2 kb more inside pha-1." src="/img/pangenome/worm_sup35_threads.png" />
 
-Threads side by side pass through the same segments, and a thread that leaves
-them takes sequence of its own. DL238's thread skips every gene of the loop,
-_pha-1_ among them, as its 6.5 kb allele does in the callset.
+Threads drawn side by side pass through the same segments, and a thread that
+leaves the others passes through segments they skip. DL238's thread skips every
+gene of the loop, _pha-1_ among them, as its 6.5 kb allele does in the callset.
 
 ## Find the strains without N2's retrotransposon in plg-1
 
@@ -392,11 +394,10 @@ insertion.[^ju310]
 ## Find the four-gene deletion beside glc-1
 
 Ghosh et al. (2012) traced CB4856's resistance to abamectin to _glc-1_, a
-glutamate-gated chloride channel subunit, whose resistant allele sits on a
-divergent haplotype that balancing selection keeps in the species. O'Connor et
-al. (2026), in a preprint, found that resistant strains other than ECA36 also
-lack four genes upstream of _glc-1_: _F11A5.18_, _irld-26_, _oac-15_ and
-_F11A5.16_. ECA36 has the genes, diverged.
+glutamate-gated chloride channel subunit. O'Connor et al. (2026), in a preprint,
+found that resistant strains other than ECA36 also lack four genes upstream of
+_glc-1_: _F11A5.18_, _irld-26_, _oac-15_ and _F11A5.16_. ECA36 has all four
+genes on a diverged sequence.
 
 - Type `chrV:16,200,001-16,223,000` into the location box.
 - Right-click the record over the four genes and pick **Sort rows by genotype
@@ -406,18 +407,19 @@ _F11A5.16_. ECA36 has the genes, diverged.
 
 <Figure caption="glc-1 and the four genes upstream of it, with the callset sorted at the record over those genes: blue rows have the deletion, the other colors keep the genes on paths of their own. The callout on the graph track marks the path that skips them." src="/img/pangenome/worm_glc1.png" />
 
-CB4856 and JU751, both resistant in Ghosh et al. (2012), carry the deletion, and
+CB4856 and JU751, both resistant in Ghosh et al. (2012), have the deletion, and
 ECA36's allele keeps the genes.
 
 ## Check the assemblies before building the graph
 
-Each assembly is checked before `minigraph` reads it, because a duplicated
-contig in an input becomes a false allele in the callset. `minigraph` needs no
-masking, and the Minigraph-Cactus documentation advises against hard-masking, so
-the inputs stay unmasked. Two assemblies in the panel, JU310 and QX1794, hold
-both copies of some regions in separate contigs. purge_dups tells such a copy
-from a real duplication by read depth, so it needs the reads the assembly was
-built from. It maps them onto the assembly:
+We'll check each assembly before `minigraph` reads it, because a duplicated
+contig in an input becomes a false allele in the callset. The inputs stay
+unmasked, since `minigraph` needs no masking.
+
+Two assemblies in the panel, JU310 and QX1794, hold some regions twice, as two
+contigs each. purge_dups tells such a copy from a real duplication by read
+depth, so it needs the reads the assembly was built from, mapped onto the
+assembly:
 
 <!-- from: scripts/build_celegans_pangenome.sh -->
 
@@ -426,8 +428,8 @@ built from. It maps them onto the assembly:
 minimap2 -t 8 -x map-pb asm.fa reads.fa | gzip > reads.paf.gz
 ```
 
-Then it reads the depth, aligns the assembly to itself and marks the duplicated
-stretches:
+purge_dups then reads the depth, aligns the assembly to itself and marks the
+duplicated stretches:
 
 <!-- from: scripts/build_celegans_pangenome.sh -->
 
@@ -447,7 +449,8 @@ purge_dups -2 -T cutoffs -c PB.base.cov split.self.paf.gz > dups.bed
 get_seqs -e dups.bed asm.fa
 ```
 
-Aligning each assembly to the reference finds the rest:
+The other checks start from each assembly's alignment to the reference, which is
+also the alignment the `minimap2` lanes above draw:
 
 <!-- from: scripts/build_celegans_pangenome.sh -->
 
@@ -653,7 +656,7 @@ and the purge, which downloads 12 GB of PacBio reads. The script:
 
 - downloads ce11 and one assembly per wild isotype from NCBI with their sequence
   reports, and renames their sequences to PanSN
-- purges JU310 and QX1794 with their reads, drops junk, mitochondrial and
+- purges JU310 and QX1794 with their reads, drops homopolymer, mitochondrial and
   contained contigs from every assembly, and stops unless each is 95 to 110 Mb
 - builds the graph and stops if a segment's `SN` tag is not a PanSN name, if a
   segment id repeats, or if the rank-0 segments are not ce11's seven sequences

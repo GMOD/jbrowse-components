@@ -18,11 +18,13 @@ assemblies aligned with `minigraph` into a graph on the dm6 reference: the
 founders of the Drosophila Synthetic Population Resource (DSPR) and other
 strains of Chakraborty et al. (2019), Bloomington stocks with classical visible
 mutations that Samano et al. (2026) assembled, single-fly PacBio HiFi strains
-and a Canton S. The graph track draws each bubble, a place where the assemblies'
-sequences split and rejoin, and a callset made by mapping every assembly back
-onto the graph lists which allele each assembly has there, one VCF column per
-assembly. dm6 is ISO1, itself a laboratory strain, so where it has a transposon
-the strains without one appear as a deletion. We:
+and a Canton S.
+
+The graph track draws each bubble, a place where the assemblies' sequences split
+and rejoin. A callset made by mapping every assembly back onto the graph lists
+which allele each assembly has there, one VCF column per assembly. The
+reference, dm6, is the laboratory strain ISO1, so a transposon that ISO1 has
+appears in the callset as a deletion in the assemblies without it. We:
 
 - load dm6 with its RefSeq genes, the graph, its bubbles and the callset as
   tracks in JBrowse

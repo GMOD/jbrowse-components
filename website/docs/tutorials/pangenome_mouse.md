@@ -70,8 +70,8 @@ them.
 
 Nothing to download: the track configs below read the index files by URL, and
 the ranking step streams the bubbles file.
-[Building the mouse graph](#build-the-mouse-graph) builds the files for strains
-of your own.
+[Build the mouse graph](#build-the-mouse-graph) builds the files for strains of
+your own.
 
 <details>
 <summary>The files</summary>
@@ -90,7 +90,7 @@ of your own.
 
 C57BL/6J has a multi-exon deletion at _Nnt_ (nicotinamide nucleotide
 transhydrogenase) that abolishes the protein and makes C57BL/6J mice glucose
-intolerant (Toye et al. 2005). **GRCm39 is C57BL/6J**, so the backbone of this
+intolerant (Toye et al. 2005). GRCm39 is C57BL/6J, so the backbone of this
 graph, the reference path, is the strain with the deletion, and the other
 strains' intact gene is an insertion. To see it:
 
@@ -150,8 +150,8 @@ To open the _Dock2_ bubble:
 The portal's launches load these tracks for you. In your own JBrowse, we'll load
 the reference, then the graph and its bubbles. The graph track's `uri` is the
 file prefix the indexing commands under
-[Building the mouse graph](#build-the-mouse-graph) write, and the `uri`s below
-are our hosted copy, so swap the prefix for your own build.
+[Build the mouse graph](#build-the-mouse-graph) write, and the `uri`s below are
+our hosted copy, so swap the prefix for your own build.
 
 ```json addassembly genome=mm39
 {
