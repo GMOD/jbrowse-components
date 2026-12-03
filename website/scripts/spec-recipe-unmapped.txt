@@ -22,6 +22,7 @@ key
 labels
 layers
 layoutEngine
+layoutMode
 loadedRegion
 loadedTrackId
 maxRegionBp
