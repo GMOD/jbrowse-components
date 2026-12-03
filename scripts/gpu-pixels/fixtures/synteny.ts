@@ -3,6 +3,7 @@ import * as fillStraight from '../../../plugins/linear-comparative-view/src/Line
 import { sBlend } from '../../../plugins/linear-comparative-view/src/LinearSyntenyDisplay/shaders/syntenyTypes.js.generated.ts'
 import {
   KIND_BASE,
+  KIND_BASE_TILE,
   KIND_CIGAR_D,
   KIND_CIGAR_I,
 } from '../../../plugins/linear-comparative-view/src/LinearSyntenyRPC/syntenyKinds.ts'
@@ -18,11 +19,15 @@ const BLUE = [40, 90, 200] as const
 const GREEN = [30, 150, 70] as const
 const WHITE = [255, 255, 255] as const
 
+type Span = readonly [number, number]
+
 interface Ribbon {
-  top: readonly [number, number]
-  bottom: readonly [number, number]
+  top: Span
+  bottom: Span
   kind: number
   color: readonly [number, number, number]
+  // the feature base it is culled on, where that is not itself
+  cull?: { top: Span; bottom: Span }
 }
 
 const base: Ribbon = {
@@ -56,6 +61,28 @@ const ribbons: Ribbon[] = [
   insertion(138, 196, 10),
 ]
 
+// Two match tiles culled on corners that are not their own. The first has its
+// own bottom edge past the band's overdraw but its feature's base inside, so
+// it draws; the second sits wholly in the frame on a feature whose bottom edge
+// is past the overdraw, so it does not. A pass reading the tile's own corners
+// where it should read `cull` gets both wrong.
+const cullTiles: Ribbon[] = [
+  {
+    top: [30, 60],
+    bottom: [400, 430],
+    kind: KIND_BASE_TILE,
+    color: TOMATO,
+    cull: { top: [30, 60], bottom: [100, 200] },
+  },
+  {
+    top: [160, 200],
+    bottom: [170, 210],
+    kind: KIND_BASE_TILE,
+    color: BLUE,
+    cull: { top: [160, 200], bottom: [500, 600] },
+  },
+]
+
 function curveParamAtY(yFrac: number) {
   const half = (yFrac - 0.5) / 2
   const root = Math.sqrt(half * half + 1 / 64)
@@ -72,7 +99,7 @@ const overGround = (c: readonly [number, number, number], shade: number) =>
 function shapeOf(r: Ribbon, curve: boolean): Shape {
   return {
     color:
-      r.kind === KIND_BASE
+      r.kind === KIND_BASE || r.kind === KIND_BASE_TILE
         ? rgba(r.color, DISPLAY_ALPHA)
         : rgba(overGround(r.color, DISPLAY_ALPHA)),
     inside: (x, y) => {
@@ -93,6 +120,8 @@ function fixture(
   slang: string,
   mod: typeof fillCurve | typeof fillStraight,
   curve: boolean,
+  drawn: Ribbon[] = ribbons,
+  instances: Ribbon[] = drawn,
 ) {
   return defineFixture({
     name,
@@ -101,19 +130,19 @@ function fixture(
     mod,
     width: W,
     height: H,
-    count: ribbons.length,
+    count: instances.length,
     instances: {
-      bp1: ribbons.map(r => r.top[0]),
-      bp2: ribbons.map(r => r.top[1]),
-      bp3: ribbons.map(r => r.bottom[1]),
-      bp4: ribbons.map(r => r.bottom[0]),
-      color: ribbons.map(r => abgr(r.color)),
-      featureId: ribbons.map(() => 1),
-      kind: ribbons.map(r => r.kind),
-      cullBp1: ribbons.map(r => r.top[0]),
-      cullBp2: ribbons.map(r => r.top[1]),
-      cullBp3: ribbons.map(r => r.bottom[1]),
-      cullBp4: ribbons.map(r => r.bottom[0]),
+      bp1: instances.map(r => r.top[0]),
+      bp2: instances.map(r => r.top[1]),
+      bp3: instances.map(r => r.bottom[1]),
+      bp4: instances.map(r => r.bottom[0]),
+      color: instances.map(r => abgr(r.color)),
+      featureId: instances.map(() => 1),
+      kind: instances.map(r => r.kind),
+      cullBp1: instances.map(r => (r.cull ?? r).top[0]),
+      cullBp2: instances.map(r => (r.cull ?? r).top[1]),
+      cullBp3: instances.map(r => (r.cull ?? r).bottom[1]),
+      cullBp4: instances.map(r => (r.cull ?? r).bottom[0]),
     },
     uniforms: dpr => ({
       resolution: [W, H] as [number, number],
@@ -133,7 +162,7 @@ function fixture(
       ink: [0, 0, 0] as [number, number, number],
       hoveredStretch: [0, 0, 0, 0] as [number, number, number, number],
     }),
-    reference: paintOver(ribbons.map(r => shapeOf(r, curve))),
+    reference: paintOver(drawn.map(r => shapeOf(r, curve))),
     budget: { max: 0.4, meanErr: 0.012 },
   })
 }
@@ -152,5 +181,14 @@ export default [
     'syntenyFillStraight.slang',
     fillStraight,
     false,
+  ),
+  fixture(
+    'synteny-cull-feature-corners',
+    'two match tiles culled on their feature base: one whose own bottom edge is past the overdraw draws, one wholly in frame on a feature off the band does not',
+    'syntenyFillStraight.slang',
+    fillStraight,
+    false,
+    cullTiles.slice(0, 1),
+    cullTiles,
   ),
 ]
