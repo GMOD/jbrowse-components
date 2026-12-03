@@ -63,7 +63,10 @@ and resolves it against the graph.
   `{ type: 'fold', threshold: 'auto' }`, its threshold set by the zoom; the
   graph as Bandage draws it has no fold. A tube map's fold of short variants is
   the same step. `sites: 'open'`, or a list of sites by where they leave and
-  rejoin the reference, opens collapsed sites, an option of the fold
+  rejoin the reference, opens collapsed sites, an option of the fold.
+  `unstrand` drops strand from walks and links alike: a walk that runs mostly
+  backwards is turned round, and links that differ only by strand merge, so a
+  walk's lane keeps its links across an inversion
 - **`stat`** is ggplot2's word for what a part computes from many haplotypes:
   `identity` by default, `band` for a band per edge as wide as the walks or
   reads that cross it, `route` for a tube per whole route the haplotypes take.
