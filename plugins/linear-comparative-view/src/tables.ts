@@ -61,6 +61,7 @@ import {
   KIND_CIGAR_N,
   KIND_MARKER,
 } from './LinearSyntenyRPC/syntenyKinds.ts'
+import { bandHeightBucket } from './LinearSyntenyRPC/tileMerge.ts'
 import { linearSyntenyAxisConfigSchema } from './LinearSyntenyView/axisConfigSchema.ts'
 import {
   DEFAULT_ALPHA,
@@ -477,7 +478,6 @@ export async function syntenyTables(
     height: view.height,
   }
   const { height } = view
-  const curves = readConfObject(view.mark, 'interpolate') === 'bump'
   const { value } = await executeSyntenyFeaturesAndPositions({
     pluginManager,
     sessionId: 'tables',
@@ -497,7 +497,7 @@ export async function syntenyTables(
       fetchRegions: targetFrame.fetchRegions,
     },
     cigarMode: indelsDrawingOf(view.indels, 'matches'),
-    band: { heightPx: height, curves },
+    band: { heightPx: bandHeightBucket(height) },
     statusCallback: () => {},
   })
   const { instanceData, ...featureData } = value
@@ -552,6 +552,7 @@ export async function syntenyTables(
         )
       : mode
   const level = settings.level
+  const curves = readConfObject(view.mark, 'interpolate') === 'bump'
 
   const ribbons = {
     alignment: [] as number[],

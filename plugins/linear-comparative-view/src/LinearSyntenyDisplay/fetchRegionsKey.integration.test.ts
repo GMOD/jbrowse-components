@@ -90,10 +90,11 @@ test('a pan of the lower row past its buffer moves the key with the bidirectiona
   expect(display.fetchRegionsKey).not.toBe(before)
 }, 20000)
 
-// The worker merges sheared match tiles against the band's height and curve,
-// so both are in the key: a resize within a power of two keeps the held
-// geometry, a resize past one or a change of curve refetches.
-test('the band height bucket and its curve are in the key', async () => {
+// The worker merges sheared match tiles against the band's height, so its
+// power-of-two bucket is in the key: a resize within one keeps the held
+// geometry and a resize past one refetches. The merge holds for either curve,
+// so a change of curve keeps it too.
+test('the band height bucket is in the key, and the curve is not', async () => {
   const { view, display } = await openSynteny()
   view.levels[0]!.setHeight(70)
   const before = display.viewSignature
@@ -103,7 +104,7 @@ test('the band height bucket and its curve are in the key', async () => {
   expect(display.viewSignature).not.toBe(before)
   view.levels[0]!.setHeight(120)
   view.setInterpolate('bump')
-  expect(display.viewSignature).not.toBe(before)
+  expect(display.viewSignature).toBe(before)
 }, 20000)
 
 // The corners the worker emitted are relative to the region layout it was

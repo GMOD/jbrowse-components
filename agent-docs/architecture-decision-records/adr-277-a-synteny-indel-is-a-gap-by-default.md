@@ -63,7 +63,10 @@ had given to something else.
   between them draws under `MIN_INDEL_PX` at the least shear a pan within the
   fetch key leaves (`tileMerge.ts`), so a drifted chain draws a bounded number
   of tiles at any drift. The fetch key carries the band height, rounded up to a
-  power of two, and the curve, which that judgment reads.
+  power of two, which that judgment reads. It leaves the curve out: a gap
+  merges only where it draws under a pixel with straight and curved edges
+  alike, at a cost of a few tiles, so toggling the curve keeps the held
+  geometry.
 - Sessions that never set `indels` now open with gaps. One that chose Colored
   indels before this wrote no opacity and reads as gaps too.
 - ADR-275's pairing still decides Colored mode and the dotplot, and it pairs a

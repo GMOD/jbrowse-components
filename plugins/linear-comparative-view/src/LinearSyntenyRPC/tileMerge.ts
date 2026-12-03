@@ -10,10 +10,15 @@ import type { CumBpSpan } from '@jbrowse/synteny-core'
 
 // The band a fetch draws into, as far as the merge needs it. `heightPx` is an
 // upper bound on the band's height until the next fetch: the display keys its
-// fetch on a power-of-two bucket and sends the bucket's top.
+// fetch on a power-of-two bucket and sends the bucket's top. The curve stays
+// out, since a gap merges only where it draws under a pixel with either edge
+// shape, so toggling the curve keeps the held geometry.
 export interface SyntenyBandShape {
   heightPx: number
-  curves: boolean
+}
+
+export function bandHeightBucket(height: number) {
+  return 2 ** Math.ceil(Math.log2(Math.max(height, 1)))
 }
 
 // How far, in px, a row can pan each way before its fetch key rolls over.
@@ -71,13 +76,14 @@ function curveSlopeAt(u: number) {
 
 // The least |dx/dy| an edge from top-row X `x0` to bottom-row X `x1` (screen px
 // at fetch time) can have anywhere the frame can show it, at any pan the fetch
-// key allows. A straight edge has one slope, its travel over the band height.
-// A curved one stands upright where it leaves a row, so it is bounded only
-// while both ends stay off screen, on opposite sides, at every such pan.
+// key allows, drawn straight or curved. A straight edge has one slope, its
+// travel over the band height. A curved one stands upright where it leaves a
+// row, so it is bounded only while both ends stay off screen, on opposite
+// sides, at every such pan.
 function edgeSlopeFloor(
   x0: number,
   x1: number,
-  { room0, room1, heightPx, curves }: TileMerge,
+  { room0, room1, heightPx }: TileMerge,
   viewWidth: number,
 ) {
   const topLeads = x0 - room0.right - (x1 + room1.left)
@@ -88,11 +94,9 @@ function edgeSlopeFloor(
       ? Math.min(x0 - room0.right - viewWidth, -(x1 + room1.left))
       : Math.min(x1 - room1.right - viewWidth, -(x0 + room0.left))
   const straight = travel / heightPx
-  return curves
-    ? offScreen > 0
-      ? straight * curveSlopeAt(offScreen / travel)
-      : 0
-    : straight
+  return offScreen > 0
+    ? straight * Math.min(1, curveSlopeAt(offScreen / travel))
+    : 0
 }
 
 // Whether the gap between one match tile's far edge (a0 on the top row, a1 on

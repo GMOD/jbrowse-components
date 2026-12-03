@@ -80,101 +80,85 @@ function chain({
 // between the windows is one more sliver crossing the frame: 100,257 tiles at
 // 100 Mb. Merged, what is left is the tiles whose gaps can still show, which a
 // curve keeps near the rows it leaves upright: a handful at any drift.
-describe('a drifted chain draws a bounded number of tiles', () => {
+test('a drifted chain draws a bounded number of tiles', () => {
   const probe = Array.from({ length: 200_000 }, (_, k) => [
     op(995, CIGAR_M),
     op(5, k % 2 ? CIGAR_I : CIGAR_D),
   ]).flat()
-  for (const curves of [false, true]) {
-    test(curves ? 'curves' : 'straight', () => {
-      const counts = [1e6, 1e7, 1e8].map(
-        drift =>
-          tilesOf(
-            chain({
-              cigar: probe,
-              viewStart: 50e6,
-              drift,
-              tileMerge: {
-                heightPx: 128,
-                curves,
-                room0: NO_ROOM,
-                room1: NO_ROOM,
-              },
-            }),
-          ).length,
-      )
-      expect(Math.max(...counts)).toBeLessThan(VIEW_WIDTH / 100)
-    })
-  }
+  const counts = [1e6, 1e7, 1e8].map(
+    drift =>
+      tilesOf(
+        chain({
+          cigar: probe,
+          viewStart: 50e6,
+          drift,
+          tileMerge: { heightPx: 128, room0: NO_ROOM, room1: NO_ROOM },
+        }),
+      ).length,
+  )
+  expect(Math.max(...counts)).toBeLessThan(VIEW_WIDTH / 100)
 })
 
-// Rows 1000 px apart at 10 px per bp, so a 1 bp deletion is 10 px wide on the
-// top row. Under a 100 px band every edge slopes 10 px per px of height and the
-// gap draws at 10/sqrt(101) = 0.995 px; under a 101 px band, at 1.005 px.
+// Rows 10000 px apart at 10 px per bp, a 1 bp deletion's top end 4300 px past
+// the frame's right edge and its bottom end 4300 px past its left, so a curve
+// is at least as steep as a straight edge wherever the frame shows the gap.
+// Under a 1000 px band every edge slopes 10 px per px of height and the gap
+// draws at 10/sqrt(101) = 0.995 px; under a 1010 px band, at 1.005 px.
+const offFrameChain = (tileMerge?: TileMerge) =>
+  tilesOf(
+    chain({
+      cigar: [op(1000, CIGAR_M), op(1, CIGAR_D), op(1000, CIGAR_M)],
+      bpPerPx: 0.1,
+      viewStart: 430,
+      drift: 1000,
+      tileMerge,
+    }),
+  )
+
 describe('a gap is merged only where it draws under a pixel', () => {
-  const cigar = [op(200, CIGAR_M), op(1, CIGAR_D), op(200, CIGAR_M)]
-  const under = (heightPx?: number) =>
-    tilesOf(
-      chain({
-        cigar,
-        bpPerPx: 0.1,
-        viewStart: 0,
-        drift: 100,
-        tileMerge:
-          heightPx === undefined
-            ? undefined
-            : { heightPx, curves: false, room0: NO_ROOM, room1: NO_ROOM },
-      }),
-    )
+  const under = (heightPx: number) =>
+    offFrameChain({ heightPx, room0: NO_ROOM, room1: NO_ROOM })
 
   test('one tile from the run’s first near edge to its last far edge', () => {
-    expect(under(100)).toEqual([[0, 401, 300, -100]])
+    expect(under(1000)).toEqual([[-430, 1571, 570, -1430]])
   })
 
   test('a gap drawn at a pixel or more stays see-through', () => {
-    expect(under(101)).toHaveLength(2)
+    expect(under(1010)).toHaveLength(2)
   })
 
   test('and none merge without a band to judge them against', () => {
-    expect(under()).toHaveLength(2)
+    expect(offFrameChain()).toHaveLength(2)
   })
 })
 
 // The fetch key admits pans that bring the rows closer, so a gap is judged at
-// the least shear any of them leaves: here the bottom row can pan 500 px left,
-// halving the 1000 px travel, and the same 10 px gap draws at 1.96 px.
+// the least shear any of them leaves: here the bottom row can pan 2000 px
+// left, cutting the 10000 px travel to 8000, and the same 10 px gap draws at
+// 1.24 px.
 test('a gap is judged at the least shear a pan within the fetch key leaves', () => {
-  const cigar = [op(200, CIGAR_M), op(1, CIGAR_D), op(200, CIGAR_M)]
   const merged = (room1: { left: number; right: number }) =>
-    tilesOf(
-      chain({
-        cigar,
-        bpPerPx: 0.1,
-        viewStart: 0,
-        drift: 100,
-        tileMerge: { heightPx: 100, curves: false, room0: NO_ROOM, room1 },
-      }),
-    ).length
+    offFrameChain({ heightPx: 1000, room0: NO_ROOM, room1 }).length
   expect(merged(NO_ROOM)).toBe(1)
-  expect(merged({ left: 0, right: 500 })).toBe(1)
-  expect(merged({ left: 500, right: 0 })).toBe(2)
+  expect(merged({ left: 0, right: 2000 })).toBe(1)
+  expect(merged({ left: 2000, right: 0 })).toBe(2)
 })
 
 // A curved edge leaves its row upright, so where a gap's end is on screen it
-// shows at its full on-axis width however sheared the rest of it is.
-test('a curve keeps a gap whose end the frame shows, which a straight edge merges', () => {
-  const cigar = [op(700, CIGAR_M), op(5, CIGAR_D), op(8000, CIGAR_M)]
-  const tiles = (curves: boolean) =>
+// shows at its full on-axis width however sheared the rest of it is. The gap
+// is kept although a straight edge would draw it under a pixel, since the
+// merge holds for either curve and toggling it does not refetch.
+test('a gap whose end the frame shows is kept, as a curve draws it there at full width', () => {
+  expect(
     tilesOf(
       chain({
-        cigar,
+        cigar: [op(700, CIGAR_M), op(5, CIGAR_D), op(8000, CIGAR_M)],
         viewStart: 0,
         drift: 5000,
-        tileMerge: { heightPx: 128, curves, room0: NO_ROOM, room1: NO_ROOM },
+        tileMerge: { heightPx: 128, room0: NO_ROOM, room1: NO_ROOM },
       }),
-    ).length
-  expect(tiles(false)).toBe(1)
-  expect(tiles(true)).toBe(2)
+    ),
+  ).toHaveLength(2)
 })
 
 describe('panRoomPx', () => {

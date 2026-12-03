@@ -32,6 +32,7 @@ import {
 
 import { admittedOffscreenMates } from '../LinearSyntenyRPC/collectOffscreenMates.ts'
 import { computePresentCigarKinds } from '../LinearSyntenyRPC/presentCigarKinds.ts'
+import { bandHeightBucket } from '../LinearSyntenyRPC/tileMerge.ts'
 import { isSyntenyLevel } from '../LinearSyntenyViewHelper/parentViewDuck.ts'
 import {
   getCigarOpsAt,
@@ -51,7 +52,6 @@ import {
 
 import type { SyntenyGeometry } from '../LinearSyntenyRPC/buildSyntenyGeometry.ts'
 import type { FetchedOffscreenMates } from '../LinearSyntenyRPC/collectOffscreenMates.ts'
-import type { SyntenyBandShape } from '../LinearSyntenyRPC/tileMerge.ts'
 import type { ParentViewDuck } from '../LinearSyntenyViewHelper/parentViewDuck.ts'
 import type { ClickCoord } from './components/util.ts'
 import type { LinearSyntenyDisplayConfigSchema } from './configSchemaF.ts'
@@ -620,7 +620,6 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
           view.cigarMode,
           view.offscreenDrawn,
           this.fetchBand.heightPx,
-          this.fetchBand.curves,
           // the resolved tier, not view.resolution: in 'auto' the mode is constant
           // while the tier flips, and the tier is what the fetch differs by
           this.lodTier,
@@ -860,11 +859,8 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
        * rounded up to a power of two, so a resize refetches once per doubling
        * and the worker judges a gap at the tallest band the key admits.
        */
-      get fetchBand(): SyntenyBandShape {
-        return {
-          heightPx: 2 ** Math.ceil(Math.log2(Math.max(this.height, 1))),
-          curves: this.view.interpolate === 'bump',
-        }
+      get fetchBand() {
+        return { heightPx: bandHeightBucket(this.height) }
       },
       /**
        * #getter
