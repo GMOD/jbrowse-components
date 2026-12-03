@@ -6,6 +6,7 @@ import {
 } from '@jbrowse/core/ui/palette'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import {
+  admitsSeveralCytosineContexts,
   cytosineContextBit,
   cytosineContextMask,
   getMethBins,
@@ -236,6 +237,9 @@ export function extractMethylation(
   const { start: regionStart, end: regionEnd } = region
   const { refStart, methBins, methProbs, hydroxyMethBins, hydroxyMethProbs } =
     getMethBins(modData, filter.context, type => admitsCode(filter, type))
+  const namesContext = admitsSeveralCytosineContexts(
+    cytosineContextMask(filter.context),
+  )
 
   const methStrand = strand === -1 ? -1 : 1
   const kStart = Math.max(0, regionStart - featureStart - refStart)
@@ -275,7 +279,7 @@ export function extractMethylation(
           : ABGR_UNMODIFIED,
       prob: isHydroxy ? hProb : isMeth ? mProb : noModProb,
       noMod: !isHydroxy && !isMeth,
-      context: methBins[k] || hydroxyMethBins[k],
+      context: namesContext ? methBins[k] || hydroxyMethBins[k] : 0,
     })
   }
 }
@@ -357,6 +361,7 @@ export function extractBisulfite(
   const methStrand = isReverse ? -1 : 1
   const refLen = regionSequence.length
   const contextMask = cytosineContextMask(context)
+  const namesContext = admitsSeveralCytosineContexts(contextMask)
 
   forEachAlignedBaseInRegion(
     cigarOps,
@@ -365,11 +370,11 @@ export function extractBisulfite(
     1,
     (genomicPos, queryOffset) => {
       const ri = genomicPos - regionSequenceStart
-      const context =
+      const contextBit =
         ri >= 0 && ri < refLen && regionSequence[ri] === wantRef
           ? cytosineContextBit(regionSequence, ri, flip, contextMask)
           : 0
-      if (context) {
+      if (contextBit) {
         const readBase = seq[queryOffset]?.toUpperCase()
         const methylated = readBase === methRead
         const unmethylated = readBase === unmethRead
@@ -391,7 +396,7 @@ export function extractBisulfite(
             color: methylated ? ABGR_5MC_METHYLATED : ABGR_UNMODIFIED,
             prob: 1,
             noMod: !methylated,
-            context,
+            context: namesContext ? contextBit : 0,
           })
         }
       }

@@ -129,6 +129,15 @@ export function cytosineContextBit(
 
 /**
  * #api
+ * Whether `mask` admits more than one level, so a call's level tells it apart
+ * from the others drawn beside it.
+ */
+export function admitsSeveralCytosineContexts(mask: number) {
+  return (mask & (mask - 1)) !== 0
+}
+
+/**
+ * #api
  * The level a `cytosineContextBit` names, none for 0 or an unsettled cytosine.
  */
 export function cytosineContextLevelOf(bit: number) {

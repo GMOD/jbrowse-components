@@ -14,6 +14,7 @@ import {
   DEFAULT_BASES_FILTER,
   basesFilterOf,
 } from '../../shared/basesFilter.ts'
+import { getModificationCallName } from '../../shared/modificationData.ts'
 import { layerForTest } from '../../shared/splitField.fixture.ts'
 import { isMethylationView } from '../../shared/types.ts'
 import { getColorForModification } from '../../util.ts'
@@ -571,7 +572,7 @@ describe('the fill view keeps a read’s non-cytosine modifications', () => {
 describe('each methylation call carries the context of its cytosine', () => {
   // template CAGCATCGAA: CHG at 0, CHH at 3, CpG at 6; the tag calls the CHG,
   // and the fill paints the other two unmethylated
-  function contextsOf(
+  function callsOf(
     seq: string,
     strand: -1 | 1,
     mm: string,
@@ -607,13 +608,51 @@ describe('each methylation call carries the context of its cytosine', () => {
     if (isMethylationView(layer) && modData) {
       extractMethylation(0, 100, strand, region, modData, out, layer.filter)
     }
-    return out.map(m => [
+    return out
+  }
+
+  const contextsOf = (...args: Parameters<typeof callsOf>) =>
+    callsOf(...args).map(m => [
       m.position,
       m.modType,
       m.noMod,
       m.context === undefined ? undefined : cytosineContextLevelOf(m.context),
     ])
-  }
+
+  const namesOf = (...args: Parameters<typeof callsOf>) =>
+    callsOf(...args).map(m => [
+      m.context,
+      getModificationCallName(m.modType, m.noMod ?? false, m.context),
+    ])
+
+  const twoColor = (contexts?: string[]): LayerSpec => ({
+    field: 'modifications',
+    unmodified: true,
+    filter: basesFilterOf(
+      contexts ? [{ field: 'context', oneOf: contexts }] : [],
+    ),
+  })
+
+  test('the CpG default ships no context, so the hover reads as before', () => {
+    expect(namesOf('CGAACGAAAA', 1, 'C+m,0;', twoColor())).toEqual([
+      [0, '5mC'],
+      [0, 'Unmodified C'],
+    ])
+  })
+
+  test('one non-CpG level alone ships none either', () => {
+    expect(namesOf('CAGCATCGAA', 1, 'C+m,0;', twoColor(['CHG']))).toEqual([
+      [0, '5mC'],
+    ])
+  })
+
+  test('Non-CpG names the level of each call', () => {
+    expect(
+      namesOf('CAGCATCGAA', 1, 'C+m,0;', twoColor(['CHG', 'CHH'])).map(
+        ([, name]) => name,
+      ),
+    ).toEqual(['5mC (CHG)', 'Unmodified C (CHH)'])
+  })
 
   test('forward read: called and filled cytosines alike', () => {
     expect(contextsOf('CAGCATCGAA', 1, 'C+m,0;')).toEqual([

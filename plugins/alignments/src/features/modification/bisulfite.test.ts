@@ -3,6 +3,7 @@ import { SimpleFeature } from '@jbrowse/core/util'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import { cytosineContextLevelOf } from '@jbrowse/modifications-utils'
 
+import { getModificationCallName } from '../../shared/modificationData.ts'
 import { dropBisulfiteConversions, extractBisulfite } from './extract.ts'
 
 import type {
@@ -191,6 +192,24 @@ describe('each call carries the context of the cytosine it reads', () => {
     ]
     expect(contextsOf({ strand: -1, flags: 16, seq: BOTTOM })).toEqual(bottom)
     expect(contextsOf({ strand: 1, flags: 161, seq: BOTTOM })).toEqual(bottom)
+  })
+
+  const namesOf = (contexts: CytosineContexts) =>
+    run({ strand: 1, flags: 0, seq: TOP }, contexts).map(e => [
+      e.context,
+      getModificationCallName(e.modType, e.noMod ?? false, e.context),
+    ])
+
+  test('the CpG default and a level alone ship no context, so hover reads as before', () => {
+    expect(namesOf('CG')).toEqual([[0, '5mC']])
+    expect(namesOf(['CHG'])).toEqual([[0, 'Unmodified C']])
+  })
+
+  test('Non-CpG names the level of each call', () => {
+    expect(namesOf(['CHG', 'CHH']).map(([, name]) => name)).toEqual([
+      'Unmodified C (CHG)',
+      '5mC (CHH)',
+    ])
   })
 
   test('a narrower set keeps the level of each call it admits', () => {

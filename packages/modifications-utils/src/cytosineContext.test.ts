@@ -1,4 +1,5 @@
 import {
+  admitsSeveralCytosineContexts,
   cytosineContextBit,
   cytosineContextLevelOf,
   cytosineContextMask,
@@ -183,6 +184,18 @@ describe('a set of contexts', () => {
   test('an empty set matches nothing', () => {
     expect(matches('CG', 0, false, [])).toBe(false)
   })
+})
+
+test('a mask admits several contexts only past one level', () => {
+  const several = (contexts: CytosineContexts) =>
+    admitsSeveralCytosineContexts(cytosineContextMask(contexts))
+  expect(several('CG')).toBe(false)
+  expect(several(['CHG'])).toBe(false)
+  expect(several('CHH')).toBe(false)
+  expect(several([])).toBe(false)
+  expect(several(['CHG', 'CHH'])).toBe(true)
+  expect(several(['CG', 'CHG'])).toBe(true)
+  expect(several('all')).toBe(true)
 })
 
 describe('cytosineContextBit', () => {
