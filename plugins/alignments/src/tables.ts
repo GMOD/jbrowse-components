@@ -1502,3 +1502,6 @@ export {
   alignmentConnectorCurves,
   alignmentMarkAlpha,
 } from './tablesGeometry.ts'
+// The modifications table's context column names it, so @jbrowse/tables'
+// declarations reach it through this entry (TOOLCHAIN.md, TS2883).
+export type { CytosineContextLevel } from '@jbrowse/modifications-utils'
