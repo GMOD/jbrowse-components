@@ -195,7 +195,7 @@ test('the lane key names the sequence bar, and the deletion box only where a hol
   expect(labels([[]])).toEqual(['Haplotype sequence'])
   expect(labels([[], [[40, 60]]])).toEqual([
     'Haplotype sequence',
-    'Deleted in haplotype',
+    'Not in haplotype',
   ])
 })
 

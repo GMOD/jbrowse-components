@@ -275,7 +275,7 @@ export function laneSequenceKey(
               ? [
                   {
                     value: 'deletion',
-                    label: `Deleted in ${noun}`,
+                    label: `Not in ${noun}`,
                     color: ink.deletion,
                   },
                 ]
