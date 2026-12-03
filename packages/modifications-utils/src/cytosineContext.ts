@@ -138,7 +138,8 @@ export function cytosineContextLevelOf(bit: number) {
 /**
  * #api
  * Whether the cytosine at read position `pos` sits in a context `mask`
- * (`cytosineContextMask`) admits; `cytosineContextBit` also says which.
+ * (`cytosineContextMask`) admits; `cytosineContextBit` also says which. Under
+ * 'all' it reads the cytosine alone.
  */
 export function matchesCytosineContextMask(
   seq: string,
@@ -146,7 +147,11 @@ export function matchesCytosineContextMask(
   isReverse: boolean,
   mask: number,
 ) {
-  return cytosineContextBit(seq, pos, isReverse, mask) !== 0
+  return (
+    templateCode(seq, pos, isReverse, 0) === C &&
+    (mask === EVERY_CYTOSINE ||
+      (contextBit(seq, pos, isReverse, mask) & mask) !== 0)
+  )
 }
 
 /**
