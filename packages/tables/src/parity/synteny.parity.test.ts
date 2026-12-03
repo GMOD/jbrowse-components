@@ -114,6 +114,18 @@ function syntenyParity(
         sx3: px(geometry?.bp3[i], geometry?.base1, 1),
         sx4: px(geometry?.bp4[i], geometry?.base1, 1),
       })
+      const cullCorners = (i: number) => {
+        const f = geometry?.instanceFeatureIdx[i] ?? 0
+        const lanes = geometry?.featureCorners
+        return lanes
+          ? {
+              sx1: px(lanes.bp1[f], geometry.base0, 0),
+              sx2: px(lanes.bp2[f], geometry.base0, 0),
+              sx3: px(lanes.bp3[f], geometry.base1, 1),
+              sx4: px(lanes.bp4[f], geometry.base1, 1),
+            }
+          : corners(i)
+      }
       const px = (bp = 0, base = 0, row: 0 | 1) =>
         params
           ? (bp + base) / params[`bpPerPx${row}`] - params[`offsetPx${row}`]
@@ -125,6 +137,7 @@ function syntenyParity(
         i =>
           !isRibbonCulled(
             corners(i),
+            cullCorners(i),
             view.width,
             view.overdrawPx,
             geometry?.kinds[i] === KIND_MARKER,

@@ -52,6 +52,13 @@ public struct Instance {
   // ground pre-blend in shadeFill and fade by their own width in fillFs.
   // The coverage/AA path is identical to BASE, so indels aren't aliased.
   public float kind              : ATTR6;
+  // The corners of this instance's FEATURE's full-span base, in the same
+  // window-relative bp as bp1..bp4, which `isCulled` tests per edge. A base is
+  // its own feature; a match tile is a slice of one, culled with it.
+  public float cullBp1           : ATTR7;
+  public float cullBp2           : ATTR8;
+  public float cullBp3           : ATTR9;
+  public float cullBp4           : ATTR10;
 };
 
 // First CIGAR kind, and the source of truth for the boundary: syntenyKinds.ts
@@ -198,7 +205,7 @@ public float4 computeCorners(Instance inst, Uniforms u) {
 // Does [lo, hi] lie entirely outside the visible band, which is [0, w] widened
 // by `pad` on both sides?
 //
-// Six sites ask it: the hull and the two ribbon edges in `isCulled` below, and
+// Six sites ask it: the hull and the two feature edges in `isCulled` below, and
 // the same three in `isRibbonCulled` (syntenyRibbonPath.ts), which the Canvas2D
 // draw and the CPU pick engine share. `isCulled` takes a float4 and so is
 // outside the twin emitter's scalar subset — the CPU side cannot import the
@@ -262,9 +269,12 @@ public bool markerTravelsTooFar(float topX, float bottomX, float w) {
   return abs(topX - bottomX) > w;
 }
 
-public bool isCulled(float4 c, float kind, Uniforms u) {
+public bool isCulled(float4 c, float4 cull, float kind, Uniforms u) {
   float mOff = u.overdrawPx;
   float rW = u.resolution.x;
+  bool hullOutside = spanOutsideBand(min(min(c.x, c.y), min(c.z, c.w)),
+                                     max(max(c.x, c.y), max(c.z, c.w)),
+                                     rW, mOff);
   // A MARKER IS CULLED HERE, ON ITS HULL. It is a 1px line between two points,
   // one per view, so the hull is its whole extent and either endpoint being on
   // screen means part of the line is. The per-edge test below would drop it
@@ -277,19 +287,23 @@ public bool isCulled(float4 c, float kind, Uniforms u) {
   // rule that shape actually needs — see markerTravelsTooFar. A marker's two
   // corners per view coincide, so c.x and c.z are its two ends.
   //
-  // A ribbon needs no hull test — the per-edge pair below already answers true
-  // for every hull the band excludes, and this ran first for every vertex of
-  // every one. syntenyCull.test.ts is that subsumption.
-  if (isMarkerKind(kind)) {
-    return spanOutsideBand(min(min(c.x, c.y), min(c.z, c.w)),
-                           max(max(c.x, c.y), max(c.z, c.w)), rW, mOff)
-        || markerTravelsTooFar(c.x, c.z, rW);
-  }
-  // Per-edge for ribbons, and deliberately harsher than a hull: an edge entirely
+  // Everything else is culled per edge on its FEATURE's base, `cull`, or on its
+  // own hull. Per edge is deliberately harsher than a hull: an edge entirely
   // outside the band contributes only a sliver, and keeping the instance costs a
-  // trapezoid spanning the whole horizontal travel.
-  return spanOutsideBand(min(c.x, c.y), max(c.x, c.y), rW, mOff)
-      || spanOutsideBand(min(c.z, c.w), max(c.z, c.w), rW, mOff);
+  // trapezoid spanning the whole horizontal travel. On the feature because a
+  // match tile is a slice of that one trapezoid: culled per its own edges, a
+  // long chain whose rows have drifted apart kept only its tiles with both
+  // edges in the band, a stripe floating between the panels where the base
+  // draws as a sheared ribbon leaving the frame. The hull then drops the tiles
+  // of a passing feature that lie wholly off the band, which per edge on the
+  // feature no longer does. For a base, `cull` is `c` and the hull is subsumed
+  // by the per-edge pair (syntenyCull.test.ts).
+  return hullOutside
+      || (isMarkerKind(kind)
+          ? markerTravelsTooFar(c.x, c.z, rW)
+          : spanOutsideBand(min(cull.x, cull.y), max(cull.x, cull.y), rW, mOff)
+            || spanOutsideBand(min(cull.z, cull.w), max(cull.z, cull.w), rW,
+                               mOff));
 }
 
 // Ease-in-out ribbon basis (single source of truth). Curve mode traces y(t) =
@@ -553,7 +567,7 @@ public bool fillVsBegin(Instance inst, Uniforms u, out FillVsOut o,
   o.localPos = float2(0.0);
   o.kind = inst.kind;
   c = computeCorners(inst, u);
-  if (isCulled(c, inst.kind, u)
+  if (isCulled(c, computeCullCorners(inst, u), inst.kind, u)
       || isInstanceInvisible(o.color.a,
                              isMarkerKind(inst.kind) ? 1.0 : u.alpha)) {
     return false;
@@ -908,4 +922,13 @@ public float hoverLevel(float featureId, float hoveredFeatureId, float bp1,
   bool isInside = min(bp1, bp2) >= lo1 && max(bp1, bp2) <= hi1
     && min(bp3, bp4) >= lo2 && max(bp3, bp4) <= hi2;
   return !isFeature ? 0.0 : isInside ? 2.0 : 1.0;
+}
+
+// The feature-base corners `isCulled` tests per edge, projected as
+// computeCorners projects the instance's own.
+public float4 computeCullCorners(Instance inst, Uniforms u) {
+  return float4(inst.cullBp1 * u.bpPerPxInv0 + u.panPx0,
+                inst.cullBp2 * u.bpPerPxInv0 + u.panPx0,
+                inst.cullBp3 * u.bpPerPxInv1 + u.panPx1,
+                inst.cullBp4 * u.bpPerPxInv1 + u.panPx1);
 }

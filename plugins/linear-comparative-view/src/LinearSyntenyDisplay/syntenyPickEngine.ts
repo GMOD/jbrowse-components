@@ -8,6 +8,7 @@ import {
   isRibbonCulled,
   makeCornerScratch,
   projectCorners,
+  projectCullCorners,
   projectGapCorners,
   projectSpanCorners,
   ribbonMaxPerpWidth,
@@ -392,6 +393,7 @@ export function pickFeatureAtPoint(
 ): SyntenyPickResult | undefined {
   const { ctx, state, regions, pickIndices, canvasLogicalWidth, x, y } = pc
   const scratch = makeCornerScratch()
+  const cullScratch = makeCornerScratch()
 
   // Iterate tracks in reverse draw order so top-most wins.
   const entries = [...regions]
@@ -455,7 +457,8 @@ export function pickFeatureAtPoint(
       }
 
       const c = projectSpanCorners(data, i, entryEnd[pos]!, transform, scratch)
-      if (isRibbonCulled(c, canvasLogicalWidth, state.overdrawPx)) {
+      const cull = projectCullCorners(data, i, transform, cullScratch)
+      if (isRibbonCulled(c, cull, canvasLogicalWidth, state.overdrawPx)) {
         continue
       }
       // The other half of the fill/stroke split in `drawSyntenyTrack` — not a

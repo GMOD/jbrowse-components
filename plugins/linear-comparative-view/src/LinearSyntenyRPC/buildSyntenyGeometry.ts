@@ -54,6 +54,20 @@ export interface SyntenyGeometry {
   kinds: Uint8Array
   instanceFeatureIdx: Uint32Array
   instanceCount: number
+  // Per FEATURE, indexed by `instanceFeatureIdx`: the corners of the feature's
+  // full-span base, window-relative like bp1..bp4. Every instance of a feature
+  // is culled per edge on these rather than on its own corners, so a match tile
+  // draws exactly while its feature's base would. Absent where an instance's
+  // feature index names no one ribbon (the multi-way stack), and each instance
+  // is then culled on its own corners.
+  featureCorners?: CornerLanes
+}
+
+export interface CornerLanes {
+  bp1: Float32Array
+  bp2: Float32Array
+  bp3: Float32Array
+  bp4: Float32Array
 }
 
 export type SyntenyInstanceData = SyntenyGeometry & { colors: Uint32Array }
@@ -437,6 +451,12 @@ export function buildSyntenyGeometry({
   // Every lane, for the one operation that has to touch all of them uniformly —
   // closing the gap between the two regions once both are written.
   const lanes = [bp1Arr, bp2Arr, bp3Arr, bp4Arr, kindsArr, featIdxArr]
+  const featureCorners = {
+    bp1: new Float32Array(featureCount),
+    bp2: new Float32Array(featureCount),
+    bp3: new Float32Array(featureCount),
+    bp4: new Float32Array(featureCount),
+  }
 
   // Two cursors into one allocation. INSTANCE ORDER IS DRAW ORDER — the Canvas2D
   // loop walks it, and `interleaveInstances` packs the GPU buffer in it — so a
@@ -569,14 +589,9 @@ export function buildSyntenyGeometry({
       // answer to it goes stale on the pan that makes it wrong. The hull is safe
       // to answer here because the emit window IS the fetch window: anything a
       // pan can bring on screen before the fetch key rolls over was emitted.
-      if (
-        (markerBp1 < window0.lo && markerBp2 < window1.lo) ||
-        (markerBp1 > window0.hi && markerBp2 > window1.hi)
-      ) {
-        continue
+      if (!pastWindowsOnOneSide(markerBp1, markerBp1, markerBp2, markerBp2)) {
+        addMarker(markerBp1, markerBp2, featureIdx)
       }
-
-      addMarker(markerBp1, markerBp2, featureIdx)
     }
   }
 
@@ -619,9 +634,10 @@ export function buildSyntenyGeometry({
   const segBp2Start = new Float64Array(maxCigarBudget)
   const segBp2End = new Float64Array(maxCigarBudget)
 
-  // A rendered segment is off-screen when either edge lies outside its own
-  // row's window: `isRibbonCulled` drops a ribbon per edge at draw time, and a
-  // row shows nothing outside its window before the fetch key rolls over.
+  // A feature's base is off-screen when either edge lies outside its own row's
+  // window: `isRibbonCulled` drops every instance of a feature per edge on its
+  // base's corners at draw time, and a row shows nothing outside its window
+  // before the fetch key rolls over.
   function segmentOffScreen(
     bp1Start: number,
     bp1End: number,
@@ -631,6 +647,24 @@ export function buildSyntenyGeometry({
     return (
       spanOutside(bp1Start, bp1End, window0) ||
       spanOutside(bp2Start, bp2End, window1)
+    )
+  }
+
+  // Do both edges of a span lie past their own row's window on the SAME side?
+  // Its hull then misses every band a pan can reach before a refetch, which is
+  // the other half of the draw-time cull; edges past opposite sides straddle
+  // the band and can still cross the frame.
+  function pastWindowsOnOneSide(
+    bp1Start: number,
+    bp1End: number,
+    bp2Start: number,
+    bp2End: number,
+  ) {
+    return (
+      (Math.max(bp1Start, bp1End) < window0.lo &&
+        Math.max(bp2Start, bp2End) < window1.lo) ||
+      (Math.min(bp1Start, bp1End) > window0.hi &&
+        Math.min(bp2Start, bp2End) > window1.hi)
     )
   }
 
@@ -650,6 +684,10 @@ export function buildSyntenyGeometry({
     const x21 = p21_cumBp[i]!
     const x22 = p22_cumBp[i]!
     const wantMarkers = !!wantMarkersArr[i]
+    featureCorners.bp1[i] = x11 - base0
+    featureCorners.bp2[i] = x12 - base0
+    featureCorners.bp3[i] = x22 - base1
+    featureCorners.bp4[i] = x21 - base1
     if (willDrawCigarArr[i]) {
       // The walk's start corner and per-axis direction, shared with the
       // dotplot's `buildLineSegments` off the same p11..p22 lanes — a
@@ -680,10 +718,12 @@ export function buildSyntenyGeometry({
       // The base goes first, so a feature's indels land over its own base.
       // A tiled feature has none while in view: its match tiles below leave
       // the indels and the unaligned stretches see-through. Off-screen, where
-      // every tile is culled, it keeps the base `culledRibbonMates` marks it
-      // from; the band sits inside the window, so that base never draws.
+      // the draw-time cull drops every instance of the feature, it emits only
+      // the base `culledRibbonMates` marks it from; the band sits inside the
+      // window, so that base never draws.
       const tiled = matchesOnly || hasUnaligned
-      if (!tiled || segmentOffScreen(x11, x12, x21, x22)) {
+      const baseOffScreen = segmentOffScreen(x11, x12, x21, x22)
+      if (!tiled || baseOffScreen) {
         addRibbon(x11, x12, x22, x21, KIND_BASE, i)
       }
       for (let s = 0; s < segmentCount; s++) {
@@ -692,7 +732,7 @@ export function buildSyntenyGeometry({
         const b1e = segBp1End[s]!
         const b2s = segBp2Start[s]!
         const b2e = segBp2End[s]!
-        if (!segmentOffScreen(b1s, b1e, b2s, b2e)) {
+        if (!baseOffScreen && !pastWindowsOnOneSide(b1s, b1e, b2s, b2e)) {
           const kind = cigarSegmentKind(op, tiled)
           if (kind !== undefined) {
             addRibbon(b1s, b1e, b2e, b2s, kind, i)
@@ -718,8 +758,8 @@ export function buildSyntenyGeometry({
 
   // Close the gap the two regions leave. Both bounds are upper bounds, so the
   // ribbon region is usually short of `ribbonCapacity` — a tiled feature emits no
-  // full-span base, an off-screen segment no quad — and the markers have to slide
-  // down onto the end of it. One memmove per lane, over the MARKER block only,
+  // full-span base, a segment past both windows no quad — and the markers have
+  // to slide down onto the end of it. One memmove per lane, over the MARKER block only,
   // which is the small one: a 1400px frame offers tens of ticks per feature
   // against up to thousands of CIGAR quads.
   const ribbonCount = idx
@@ -741,5 +781,6 @@ export function buildSyntenyGeometry({
     kinds: kindsArr.subarray(0, instanceCount),
     instanceFeatureIdx: featIdxArr.subarray(0, instanceCount),
     instanceCount,
+    featureCorners,
   }
 }

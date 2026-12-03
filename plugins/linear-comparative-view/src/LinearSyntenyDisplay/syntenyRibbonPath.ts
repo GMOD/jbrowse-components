@@ -234,6 +234,25 @@ export function projectSpanCorners(
   return out
 }
 
+// The corners `isRibbonCulled` tests instance `i` per edge on: its feature's
+// full-span base, or its own corners where the geometry names no feature base.
+// SYNC: matches computeCullCorners in syntenyTypes.slang, which reads the same
+// values `interleaveInstances` packs.
+export function projectCullCorners(
+  data: SyntenyInstanceData,
+  i: number,
+  t: ComputedTransform,
+  out: ProjectedCorners,
+) {
+  const lanes = data.featureCorners ?? data
+  const j = data.featureCorners ? data.instanceFeatureIdx[i]! : i
+  out.sx1 = lanes.bp1[j]! * t.bpPerPxInv0 + t.panPx0
+  out.sx2 = lanes.bp2[j]! * t.bpPerPxInv0 + t.panPx0
+  out.sx3 = lanes.bp3[j]! * t.bpPerPxInv1 + t.panPx1
+  out.sx4 = lanes.bp4[j]! * t.bpPerPxInv1 + t.panPx1
+  return out
+}
+
 // The see-through quad between two tiles of one feature: `before`'s END edge
 // joined to `after`'s START edge, which is where transparent-indels mode leaves
 // an indel unpainted. Nothing draws it; the pick engine asks it which indel the
@@ -328,16 +347,22 @@ const HULL_CULL_PAD_PX = 1
 //
 // Hull: a ribbon's horizontal extent is bounded by its four corners (the curve
 // mode's bezier control points are the corners themselves, so the curve stays
-// within their x-hull), so a hull entirely off the canvas paints nothing. This
-// has no counterpart in syntenyTypes.slang's isCulled() and needs none — the
-// GPU rasterizer discards those triangles for free, whereas the CPU path pays
-// full path construction for each, and the SVG export pays serialization too
-// (measured on the volvox export: ~60% of the ribbon <path> elements were
-// entirely outside the level's clip rect, since overdrawPx defaults to 1000px).
+// within their x-hull), so a hull entirely off the canvas paints nothing.
+// syntenyTypes.slang's isCulled() asks it at the overdraw band; this asks it at
+// the canvas edge, which the shader need not — the GPU rasterizer discards
+// those triangles for free, whereas the CPU path pays full path construction
+// for each, and the SVG export pays serialization too (measured on the volvox
+// export: ~60% of the ribbon <path> elements were entirely outside the level's
+// clip rect, since overdrawPx defaults to 1000px).
 //
-// Per-edge: drop the instance when any single edge lies entirely outside the
-// overdraw band. A hull-only check would keep drawing trapezoids that span huge
-// horizontal travel.
+// Per-edge: drop the instance when any single edge of its FEATURE's base
+// (`cull`, from projectCullCorners) lies entirely outside the overdraw band. A
+// hull-only check would keep drawing trapezoids that span huge horizontal
+// travel. Asked of the feature rather than the instance because a match tile
+// is a slice of that one trapezoid: culled per its own edges, a long chain
+// whose two rows have drifted apart kept only the tiles with both edges in the
+// band, a stripe floating between the panels, where its base draws as a
+// sheared ribbon leaving the frame.
 //
 // Both tests are `spanOutsideBand`, the generated twin of the comparison
 // isCulled() makes in syntenyTypes.slang; the hull here runs at a tighter pad.
@@ -348,6 +373,7 @@ const HULL_CULL_PAD_PX = 1
 // markerTravelsTooFar.
 export function isRibbonCulled(
   c: ProjectedCorners,
+  cull: ProjectedCorners,
   viewWidth: number,
   overdrawPx: number,
   // A marker is a 1px line between one point per view, so the hull IS its
@@ -356,35 +382,34 @@ export function isRibbonCulled(
   // inversion this deleted half the tick fan on.
   isMarker = false,
 ) {
-  // Per-edge extents first — the hull is their union, so taking it from these
-  // costs two more comparisons rather than two four-argument Math.min/max
-  // passes over the same corners.
-  const topMin = Math.min(c.sx1, c.sx2)
-  const topMax = Math.max(c.sx1, c.sx2)
-  const botMin = Math.min(c.sx3, c.sx4)
-  const botMax = Math.max(c.sx3, c.sx4)
   // The canvas edge and the overdraw band were two separate hull tests, which
   // is one test at whichever pad is tighter: with the default 1000px overdraw
   // the canvas-edge one culled nothing the band's had not, and it only bites at
   // all when overdrawPx is under a pixel.
   const hullPad = Math.min(HULL_CULL_PAD_PX, overdrawPx)
-  if (
-    spanOutsideBand(
-      Math.min(topMin, botMin),
-      Math.max(topMax, botMax),
-      viewWidth,
-      hullPad,
-    )
-  ) {
-    return true
-  }
+  const hullOutside = spanOutsideBand(
+    Math.min(c.sx1, c.sx2, c.sx3, c.sx4),
+    Math.max(c.sx1, c.sx2, c.sx3, c.sx4),
+    viewWidth,
+    hullPad,
+  )
   // A marker's two corners per view coincide, so sx1 and sx3 are its two ends —
   // the same pair the shader reads as c.x and c.z.
-  if (isMarker) {
-    return markerTravelsTooFar(c.sx1, c.sx3, viewWidth)
-  }
   return (
-    spanOutsideBand(topMin, topMax, viewWidth, overdrawPx) ||
-    spanOutsideBand(botMin, botMax, viewWidth, overdrawPx)
+    hullOutside ||
+    (isMarker
+      ? markerTravelsTooFar(c.sx1, c.sx3, viewWidth)
+      : spanOutsideBand(
+          Math.min(cull.sx1, cull.sx2),
+          Math.max(cull.sx1, cull.sx2),
+          viewWidth,
+          overdrawPx,
+        ) ||
+        spanOutsideBand(
+          Math.min(cull.sx3, cull.sx4),
+          Math.max(cull.sx3, cull.sx4),
+          viewWidth,
+          overdrawPx,
+        ))
   )
 }

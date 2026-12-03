@@ -99,6 +99,9 @@ alignment to the locus below.
   `syntenyPanBufferPx` without one, so a mark would sit beside a ribbon it
   claims does not exist. `culledRibbonMateData` restates `isRibbonCulled`, off
   the instances and not the feature lanes, whose `starts`/`ends` are untrimmed.
+- Every instance of a feature is culled per edge on its base's corners
+  (`featureCorners`), or on its own hull, so a tiled feature drops, and is
+  marked, exactly when its base would be.
 - A row's strip is complete only if that row was queried. B is never requested
   otherwise and D only within the pan buffer.
 - A mark honors the view's whole `filter`, as its ribbon would. A and B have no

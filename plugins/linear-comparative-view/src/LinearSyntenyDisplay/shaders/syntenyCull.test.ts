@@ -24,23 +24,29 @@ function perEdgeOutside(c: Corners, w: number, pad: number) {
   )
 }
 
-// isCulled as it stood, with the hull test first and unconditional.
-function culledWithHull(c: Corners, kind: number, w: number, pad: number) {
-  if (hullOutside(c, w, pad)) {
-    return true
-  }
-  if (isMarkerKind(kind)) {
-    return markerTravelsTooFar(c[0], c[2], w)
-  }
-  return perEdgeOutside(c, w, pad)
+// isCulled when every instance was culled per its own edges, a marker on its
+// hull instead.
+function culledOnOwnEdges(c: Corners, kind: number, w: number, pad: number) {
+  return isMarkerKind(kind)
+    ? hullOutside(c, w, pad) || markerTravelsTooFar(c[0], c[2], w)
+    : perEdgeOutside(c, w, pad)
 }
 
-// isCulled as it stands, with the hull test inside the marker arm.
-function culled(c: Corners, kind: number, w: number, pad: number) {
-  if (isMarkerKind(kind)) {
-    return hullOutside(c, w, pad) || markerTravelsTooFar(c[0], c[2], w)
-  }
-  return perEdgeOutside(c, w, pad)
+// isCulled as it stands: per edge on the feature's base corners `cull`, or on
+// the instance's own hull.
+function culled(
+  c: Corners,
+  cull: Corners,
+  kind: number,
+  w: number,
+  pad: number,
+) {
+  return (
+    hullOutside(c, w, pad) ||
+    (isMarkerKind(kind)
+      ? markerTravelsTooFar(c[0], c[2], w)
+      : perEdgeOutside(cull, w, pad))
+  )
 }
 
 const W = 800
@@ -75,19 +81,34 @@ test('a hull outside the band makes both per-edge tests true', () => {
   expect(outside).toBe(706)
 })
 
-test('moving the hull test into the marker arm culls the same instances', () => {
+// So a base, which is its own feature, is culled exactly as before tiles were
+// culled by their feature, and so is a marker, whatever corners it carries.
+test('an instance that is its own feature is culled on its own edges', () => {
+  const far: Corners = [-4000, -4000, -4000, -4000]
   for (const c of cornerSweep()) {
-    for (const kind of [KIND_BASE, KIND_MARKER]) {
-      expect(culled(c, kind, W, PAD)).toBe(culledWithHull(c, kind, W, PAD))
-    }
+    expect(culled(c, c, KIND_BASE, W, PAD)).toBe(
+      culledOnOwnEdges(c, KIND_BASE, W, PAD),
+    )
+    expect(culled(c, far, KIND_MARKER, W, PAD)).toBe(
+      culledOnOwnEdges(c, KIND_MARKER, W, PAD),
+    )
   }
+})
+
+// A tile of a feature that passes per edge is no longer dropped by the
+// feature's edges, so its own hull is what drops it off the band.
+test('a tile needs the hull test once its feature passes', () => {
+  const feature: Corners = [-900, 900, -900, 900]
+  const offscreen: Corners = [-4000, -3990, -3000, -2990]
+  expect(perEdgeOutside(feature, W, PAD)).toBe(false)
+  expect(culled(offscreen, feature, KIND_BASE, W, PAD)).toBe(true)
 })
 
 test('a marker still needs the hull test', () => {
   // Both ends far left of the band, and coincident, so the travel cap keeps it.
   const offscreen: Corners = [-4000, -4000, -3990, -3990]
   expect(markerTravelsTooFar(offscreen[0], offscreen[2], W)).toBe(false)
-  expect(culled(offscreen, KIND_MARKER, W, PAD)).toBe(true)
+  expect(culled(offscreen, offscreen, KIND_MARKER, W, PAD)).toBe(true)
 })
 
 // fillEdges divides by `abs(dydt)`; it used to divide by `max(abs(dydt), 1e-4)`.

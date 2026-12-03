@@ -45,7 +45,9 @@ export function interleaveInstances(data: SyntenyInstanceData) {
     kinds,
     instanceFeatureIdx,
     instanceCount: n,
+    featureCorners,
   } = data
+  const cull = featureCorners ?? data
   const buf = new ArrayBuffer(n * INSTANCE_STRIDE_BYTES)
   const f = new Float32Array(buf)
   const u32 = new Uint32Array(buf)
@@ -66,6 +68,11 @@ export function interleaveInstances(data: SyntenyInstanceData) {
     // agent-docs/ideas/waiting-on-someone-else/synteny-hover-picks-the-wrong-feature-past-16-7m-instances.md
     f[off + INSTANCE_OFFSET_F32.featureId] = instanceFeatureIdx[i]! + 1
     f[off + INSTANCE_OFFSET_F32.kind] = kinds[i]!
+    const c = featureCorners ? instanceFeatureIdx[i]! : i
+    f[off + INSTANCE_OFFSET_F32.cullBp1] = cull.bp1[c]!
+    f[off + INSTANCE_OFFSET_F32.cullBp2] = cull.bp2[c]!
+    f[off + INSTANCE_OFFSET_F32.cullBp3] = cull.bp3[c]!
+    f[off + INSTANCE_OFFSET_F32.cullBp4] = cull.bp4[c]!
   }
   return buf
 }

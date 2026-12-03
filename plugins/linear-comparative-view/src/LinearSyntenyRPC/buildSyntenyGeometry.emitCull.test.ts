@@ -1,4 +1,4 @@
-import { CIGAR_D, CIGAR_M } from '@jbrowse/cigar-utils'
+import { CIGAR_D, CIGAR_I, CIGAR_M } from '@jbrowse/cigar-utils'
 
 import { buildSyntenyGeometry } from './buildSyntenyGeometry.ts'
 import {
@@ -12,13 +12,14 @@ import type { CumBpSpan } from '@jbrowse/synteny-core'
 
 const op = (len: number, o: number) => (len << 4) | o
 
-// One 800bp feature at bpPerPx=1 with viewOff=0, so cumBp equals screen px on
+// One feature (800bp unless `length` says) at bpPerPx=1 with viewOff=0, so cumBp equals screen px on
 // both axes. Wide enough (>=30px) for location markers; with a CIGAR it draws
 // detail too. The windows are the test's own, in cumBp: the emit cull is
 // against them and nothing else.
 function build({
   top,
   bottom = top,
+  length = 800,
   window0,
   window1 = window0,
   cigar = [],
@@ -26,6 +27,7 @@ function build({
 }: {
   top: number
   bottom?: number
+  length?: number
   window0: CumBpSpan
   window1?: CumBpSpan
   cigar?: number[]
@@ -33,9 +35,9 @@ function build({
 }) {
   const g = buildSyntenyGeometry({
     p11_cumBp: new Float64Array([top]),
-    p12_cumBp: new Float64Array([top + 800]),
+    p12_cumBp: new Float64Array([top + length]),
     p21_cumBp: new Float64Array([bottom]),
-    p22_cumBp: new Float64Array([bottom + 800]),
+    p22_cumBp: new Float64Array([bottom + length]),
     queryGridAnchors: new Float64Array([0]),
     strands: new Int8Array([1]),
     parsedCigars: [cigar],
@@ -54,6 +56,7 @@ function build({
     markers: kinds.filter(k => k === KIND_MARKER).length,
     deletions: kinds.filter(k => k === KIND_CIGAR_D).length,
     tiles: kinds.filter(k => k === KIND_BASE_TILE).length,
+    geometry: g,
   }
 }
 
@@ -101,10 +104,11 @@ test('a tiled feature with its mate off the window keeps its base', () => {
   expect(mateOff.tiles).toBe(0)
 })
 
-// Per edge, as `isRibbonCulled` drops a ribbon at draw time: a CIGAR segment
-// whose bottom edge is off the target row's window cannot draw before the key
-// rolls, whichever row it is in view on.
-test('a CIGAR segment is culled when either edge is outside its own window', () => {
+// Per edge on the FEATURE, as `isRibbonCulled` drops every instance of a
+// feature whose base edge is off the band: a feature whose bottom edge is off
+// the target row's window cannot draw any of its quads before the key rolls,
+// whichever row it is in view on.
+test("a CIGAR segment is culled when either edge of its feature's base is outside its own window", () => {
   const cigar = [op(300, CIGAR_M), op(200, CIGAR_D), op(300, CIGAR_M)]
   expect(build({ top: 100, window0: WINDOW, cigar }).deletions).toBe(1)
   expect(
@@ -117,7 +121,7 @@ test('a CIGAR segment is culled when either edge is outside its own window', () 
 
 // The two rows have their own windows: the target row can have panned
 // further, or be clamped at its region's edge, and only ITS window says what
-// its edge of a segment can reach.
+// its edge of a feature can reach.
 test("each edge is tested against its own row's window", () => {
   const cigar = [op(300, CIGAR_M), op(200, CIGAR_D), op(300, CIGAR_M)]
   const window1 = { lo: 8000, hi: 12000 }
@@ -149,4 +153,59 @@ test('the emit cull keeps a marker the travel cap will drop, and leaves that to 
     build({ top: -3900, bottom: 3900, window0: WINDOW }).markers,
   ).toBeGreaterThan(0)
   expect(build({ top: 3900, bottom: 3900, window0: WINDOW }).markers).toBe(0)
+})
+
+// The drifted chain of `hg002_haplotypes_follow_panel`: one alignment spanning
+// both windows with its two rows offset by more than the pan buffer, so its
+// base passes per edge and draws as a sheared ribbon leaving the frame. A tile
+// whose top is left of the query window while its bottom is inside the target
+// window is part of that ribbon on screen, and culling it per its OWN edges
+// left only a stripe floating between the panels. Only a tile past both
+// windows on the same side cannot reach the frame.
+test('a drifted chain keeps the tiles that cross the frame from off one window', () => {
+  const period = [op(90, CIGAR_M), op(10, CIGAR_D), op(10, CIGAR_I)]
+  const cigar = Array.from({ length: 160 }, () => period).flat()
+  const { base, tiles, geometry } = build({
+    top: -8000,
+    bottom: -3500,
+    length: 16000,
+    window0: WINDOW,
+    cigar,
+    cigarMode: 'matches',
+  })
+  expect(base).toBe(0)
+  expect(tiles).toBeGreaterThan(0)
+  const crossing = []
+  const pastBoth = []
+  for (let i = 0; i < geometry.instanceCount; i++) {
+    if (geometry.kinds[i] === KIND_BASE_TILE) {
+      const topHi = Math.max(geometry.bp1[i]!, geometry.bp2[i]!)
+      const bottomLo = Math.min(geometry.bp3[i]!, geometry.bp4[i]!)
+      const bottomHi = Math.max(geometry.bp3[i]!, geometry.bp4[i]!)
+      if (topHi < WINDOW.lo && bottomLo >= WINDOW.lo) {
+        crossing.push(i)
+      }
+      if (topHi < WINDOW.lo && bottomHi < WINDOW.lo) {
+        pastBoth.push(i)
+      }
+    }
+  }
+  expect(crossing.length).toBeGreaterThan(40)
+  expect(pastBoth).toEqual([])
+})
+
+// The base rule comes first: a feature whose base is off a window emits no
+// tile, even one whose own two edges straddle the windows, since the draw-time
+// cull drops every instance of a feature whose base it drops.
+test('a feature whose base is off-window emits zero tiles', () => {
+  const cigar = [op(300, CIGAR_M), op(200, CIGAR_D), op(300, CIGAR_M)]
+  const r = build({
+    top: -3500,
+    bottom: 9000,
+    window0: WINDOW,
+    cigar,
+    cigarMode: 'matches',
+  })
+  expect(r.base).toBe(1)
+  expect(r.tiles).toBe(0)
 })

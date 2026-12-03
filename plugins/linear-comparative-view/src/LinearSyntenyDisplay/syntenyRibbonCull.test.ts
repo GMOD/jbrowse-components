@@ -1,4 +1,4 @@
-import { isRibbonCulled } from './syntenyRibbonPath.ts'
+import { isRibbonCulled as isCulledOn } from './syntenyRibbonPath.ts'
 
 import type { ProjectedCorners } from './syntenyRibbonPath.ts'
 
@@ -13,6 +13,17 @@ function corners(
   sx4: number,
 ): ProjectedCorners {
   return { sx1, sx2, sx3, sx4 }
+}
+
+// An instance that is its own feature's base, so it is culled on its own
+// corners, as every instance was before tiles were culled by their feature.
+function isRibbonCulled(
+  c: ProjectedCorners,
+  viewWidth: number,
+  overdrawPx: number,
+  isMarker = false,
+) {
+  return isCulledOn(c, c, viewWidth, overdrawPx, isMarker)
 }
 
 // A marker is a point on each axis.
@@ -95,6 +106,37 @@ describe('isRibbonCulled', () => {
   test('a marker straddling the whole band travels too far to be kept', () => {
     expect(
       isRibbonCulled(marker(-1500, 2500), VIEW_WIDTH, OVERDRAW, true),
+    ).toBe(true)
+  })
+
+  // The drifted chain of `hg002_haplotypes_follow_panel`, at its frame width: a
+  // match tile from far left of the top panel to far right of the bottom one.
+  // Its own bottom edge is past the band, so culled per its own edges it went,
+  // with every tile like it, leaving only the tiles with both edges inside.
+  // Its feature's base spans both bands and draws as a sheared ribbon, and the
+  // tile is a slice of that ribbon crossing the frame.
+  const FRAME_WIDTH = 955
+  const driftedTile = corners(-1500, -1450, 1490, 1440)
+
+  test("a tile is kept while its feature's base passes per edge", () => {
+    const feature = corners(-3000, 3000, -1000, 4000)
+    expect(isCulledOn(driftedTile, feature, FRAME_WIDTH, OVERDRAW)).toBe(false)
+  })
+
+  test("a tile is culled once its feature's bottom edge leaves the band", () => {
+    const feature = corners(-3000, 3000, 2000, 4000)
+    expect(isCulledOn(driftedTile, feature, FRAME_WIDTH, OVERDRAW)).toBe(true)
+  })
+
+  test("a tile off the band is culled on its own hull whatever its feature's corners", () => {
+    const feature = corners(-3000, 3000, -1000, 4000)
+    expect(
+      isCulledOn(
+        corners(-2500, -2400, -2300, -2200),
+        feature,
+        FRAME_WIDTH,
+        OVERDRAW,
+      ),
     ).toBe(true)
   })
 })

@@ -7,6 +7,7 @@ import {
   isRibbonCulled,
   makeCornerScratch,
   projectCorners,
+  projectCullCorners,
   ribbonMaxPerpWidth,
 } from './syntenyRibbonPath.ts'
 import { createGeometricPickCtx } from './testUtils.ts'
@@ -244,6 +245,7 @@ function bruteForcePick(
   }
   const t = computeTransform(params, data)
   const scratch = makeCornerScratch()
+  const cullScratch = makeCornerScratch()
   const ctx = createGeometricPickCtx()
   // Descending, so the topmost (last drawn) wins — the order the engine walks.
   for (let i = data.instanceCount - 1; i >= 0; i--) {
@@ -251,7 +253,8 @@ function bruteForcePick(
       continue
     }
     const c = projectCorners(data, i, t, scratch)
-    if (isRibbonCulled(c, canvasLogicalWidth, overdrawPx)) {
+    const cull = projectCullCorners(data, i, t, cullScratch)
+    if (isRibbonCulled(c, cull, canvasLogicalWidth, overdrawPx)) {
       continue
     }
     if (ribbonMaxPerpWidth(c, height, params.drawCurves) < 1) {

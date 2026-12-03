@@ -70,6 +70,48 @@ describe('SYNTENY_INSTANCE_CACHE', () => {
   })
 })
 
+function cullLanes(buf: ArrayBuffer, i: number) {
+  const f = new Float32Array(buf, i * INSTANCE_STRIDE_BYTES)
+  return [
+    f[INSTANCE_OFFSET_F32.cullBp1],
+    f[INSTANCE_OFFSET_F32.cullBp2],
+    f[INSTANCE_OFFSET_F32.cullBp3],
+    f[INSTANCE_OFFSET_F32.cullBp4],
+  ]
+}
+
+describe('interleaveInstances cull corners', () => {
+  // Every instance of a feature is culled on its feature's base, so a tile
+  // carries the base's corners, not its own.
+  test("an instance carries its feature's base corners", () => {
+    const data: SyntenyInstanceData = {
+      ...makeData(new Uint32Array(3)),
+      instanceFeatureIdx: Uint32Array.from([1, 0, 1]),
+      featureCorners: {
+        bp1: Float32Array.from([10, 20]),
+        bp2: Float32Array.from([11, 21]),
+        bp3: Float32Array.from([12, 22]),
+        bp4: Float32Array.from([13, 23]),
+      },
+    }
+    const buf = interleaveInstances(data)
+    expect([0, 1, 2].map(i => cullLanes(buf, i))).toEqual([
+      [20, 21, 22, 23],
+      [10, 11, 12, 13],
+      [20, 21, 22, 23],
+    ])
+  })
+
+  // The multi-way stack names no feature base, so each piece is its own.
+  test('without feature corners an instance is culled on its own', () => {
+    const buf = interleaveInstances(makeData(new Uint32Array(2)))
+    expect([0, 1].map(i => cullLanes(buf, i))).toEqual([
+      [1000, 2000, 3000, 4000],
+      [1001, 2001, 3001, 4001],
+    ])
+  })
+})
+
 describe('packClickedOutlineInstances', () => {
   // One feature spread over a base instance, a CIGAR tile and a marker tick,
   // plus a second feature — the four cases isClickedSilhouette distinguishes.
@@ -171,6 +213,12 @@ describe('packClickedOutlineInstances', () => {
       kinds,
       instanceFeatureIdx: Uint32Array.from([0, 0, 0, 0, 1]),
       instanceCount: n,
+      featureCorners: {
+        bp1: Float32Array.from([900, 950]),
+        bp2: Float32Array.from([2100, 2150]),
+        bp3: Float32Array.from([3100, 3150]),
+        bp4: Float32Array.from([3900, 3950]),
+      },
     }
 
     const { buf, count } = packClickedOutlineInstances(
@@ -189,5 +237,6 @@ describe('packClickedOutlineInstances', () => {
       f[INSTANCE_OFFSET_F32.featureId],
       f[INSTANCE_OFFSET_F32.kind],
     ]).toEqual([1000, 2003, 3003, 4000, 1, KIND_BASE_TILE])
+    expect(cullLanes(buf, 0)).toEqual([900, 2100, 3100, 3900])
   })
 })

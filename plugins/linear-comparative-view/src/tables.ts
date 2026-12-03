@@ -571,9 +571,20 @@ export async function syntenyTables(
     alpha: [] as number[],
     thin: [] as boolean[],
   }
-  const { bp1, bp2, bp3, bp4, base0, base1, kinds, instanceFeatureIdx } =
-    instanceData
+  const {
+    bp1,
+    bp2,
+    bp3,
+    bp4,
+    base0,
+    base1,
+    kinds,
+    instanceFeatureIdx,
+    featureCorners,
+  } = instanceData
   const corners = { sx1: 0, sx2: 0, sx3: 0, sx4: 0 }
+  const cullLanes = featureCorners ?? instanceData
+  const cull = { sx1: 0, sx2: 0, sx3: 0, sx4: 0 }
   const place = (
     axis: ComparativeAxis,
     offsetPx: number,
@@ -604,7 +615,14 @@ export async function syntenyTables(
     corners.sx2 = c2 / q.bpPerPx - queryFrame.offsetPx
     corners.sx3 = c3 / t.bpPerPx - targetFrame.offsetPx
     corners.sx4 = c4 / t.bpPerPx - targetFrame.offsetPx
-    if (isRibbonCulled(corners, query.width, DEFAULT_OVERDRAW_PX, marker)) {
+    const j = featureCorners ? instanceFeatureIdx[i]! : i
+    cull.sx1 = (cullLanes.bp1[j]! + base0) / q.bpPerPx - queryFrame.offsetPx
+    cull.sx2 = (cullLanes.bp2[j]! + base0) / q.bpPerPx - queryFrame.offsetPx
+    cull.sx3 = (cullLanes.bp3[j]! + base1) / t.bpPerPx - targetFrame.offsetPx
+    cull.sx4 = (cullLanes.bp4[j]! + base1) / t.bpPerPx - targetFrame.offsetPx
+    if (
+      isRibbonCulled(corners, cull, query.width, DEFAULT_OVERDRAW_PX, marker)
+    ) {
       continue
     }
     if (isInstanceInvisible(packed, marker ? 1 : level)) {

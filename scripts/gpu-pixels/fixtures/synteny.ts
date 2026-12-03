@@ -110,6 +110,10 @@ function fixture(
       color: ribbons.map(r => abgr(r.color)),
       featureId: ribbons.map(() => 1),
       kind: ribbons.map(r => r.kind),
+      cullBp1: ribbons.map(r => r.top[0]),
+      cullBp2: ribbons.map(r => r.top[1]),
+      cullBp3: ribbons.map(r => r.bottom[1]),
+      cullBp4: ribbons.map(r => r.bottom[0]),
     },
     uniforms: dpr => ({
       resolution: [W, H] as [number, number],

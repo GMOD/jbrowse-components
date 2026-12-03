@@ -25,6 +25,7 @@ import {
   isRibbonCulled,
   makeCornerScratch,
   projectCorners,
+  projectCullCorners,
   projectSpanCorners,
   ribbonMaxPerpWidth,
   ribbonThinFade,
@@ -172,6 +173,7 @@ export function drawSyntenyTrack(
   const [lo1, hi1, lo2, hi2] = hoveredStretch
   const style = new StyleCache()
   const scratch = makeCornerScratch()
+  const cullScratch = makeCornerScratch()
   // Every stroke this function makes is 1px (centerlines, marker ticks, the
   // clicked outline), so the width is set once for the pass.
   ctx.lineWidth = 1
@@ -179,7 +181,8 @@ export function drawSyntenyTrack(
   for (let i = 0; i < data.instanceCount; i++) {
     // Read before both tests below, which each need it: a marker keeps its own
     // alpha through the opacity slider (see isInstanceInvisible), and is culled
-    // by its hull where a ribbon is culled per edge (see isRibbonCulled).
+    // by its hull where a ribbon is culled per edge on its feature (see
+    // isRibbonCulled).
     const kind = data.kinds[i]!
     const isMarker = isMarkerKind(kind)
 
@@ -189,7 +192,8 @@ export function drawSyntenyTrack(
     }
 
     const c = projectCorners(data, i, transform, scratch)
-    if (isRibbonCulled(c, logicalW, overdrawPx, isMarker)) {
+    const cull = projectCullCorners(data, i, transform, cullScratch)
+    if (isRibbonCulled(c, cull, logicalW, overdrawPx, isMarker)) {
       continue
     }
 
@@ -312,7 +316,13 @@ export function drawSyntenyTrack(
     )
     if (
       !isInstanceInvisible(data.colors[hull.first]!, alpha) &&
-      !isRibbonCulled(c, logicalW, overdrawPx, false) &&
+      !isRibbonCulled(
+        c,
+        projectCullCorners(data, hull.first, transform, cullScratch),
+        logicalW,
+        overdrawPx,
+        false,
+      ) &&
       ribbonMaxPerpWidth(c, height, drawCurves) >= 1
     ) {
       style.strokeLiteral(ctx, outlineInk)

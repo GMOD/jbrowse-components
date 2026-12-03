@@ -55,6 +55,10 @@ had given to something else.
   N+1 match tiles where colored mode drew one base and N wedges, so the
   instance count is unchanged. Since ADR-275, colored mode already tiled every
   feature holding a paired gap.
+- A match tile is culled with its feature: per edge on the feature's base
+  corners, or on its own hull off the band, so a chain whose rows have drifted
+  apart still draws as one sheared ribbon. A feature whose base is off a window
+  emits only that base, which carries its off-screen-mate mark.
 - Sessions that never set `indels` now open with gaps. One that chose Colored
   indels before this wrote no opacity and reads as gaps too.
 - ADR-275's pairing still decides Colored mode and the dotplot, and it pairs a
