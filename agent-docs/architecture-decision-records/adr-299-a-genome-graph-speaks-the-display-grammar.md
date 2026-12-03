@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "A genome graph's drawing is one spec in the displays' grammar, held by bandage-core and spoken by the graph plugin, BandageJS, bandage-figure and ggbandage: `nodes`, `links`, `sites`, `threads`, `tubes` and `walks` are parts with `encoding`, every width is `strokeWidth`, `data` holds the read, and `layout` is an object of its own. Amends ADR-238"
+summary: "A genome graph's drawing is one spec in the displays' grammar, held by bandage-core and spoken by the graph plugin, BandageJS, bandage-figure and ggbandage: `nodes`, `links`, `sites`, `threads`, `tubes` and `walks` are parts with `encoding`, every width is `strokeWidth`, `data` holds the read, `transform` the graph's steps before layout, `stat` what a part computes, and `layout` is an object of its own. Amends ADR-238"
 ---
 
 # ADR-299: A genome graph speaks the display grammar
@@ -51,10 +51,21 @@ and resolves it against the graph.
   `region`, `reference`, `haplotypes`, `expand`, `context`, `snarls`, `links`
   (`walked` or `between`), `resolution`, `frequencies`, `samples` and `limits`.
   Genes and repeats read their own source, so each holds its own `data`
-- **`data.resolution`** takes `coarse` for a fold to threads and `fine` for the
-  graph as Bandage draws it, keeping ADR-238's meaning, how finely the data is
-  read. `tubes.fold` and `sites.collapsed` are other operations and keep their
-  own names
+- **`data.resolution`** keeps ADR-238's meaning, how finely the data is read:
+  the walk-file adapter's `coarse` and `fine` tiers
+- **`transform` is the graph's steps before layout**, as Vega-Lite's runs
+  before encoding: `[{ type: 'fold', threshold, sites }, { type: 'merge' },
+  { type: 'unstrand' }]`. It runs on the graph, not on feature records, so
+  ADR-257's refusal of a row transform does not reach it. A fold to threads is
+  `{ type: 'fold', threshold: 'auto' }`, its threshold set by the zoom; the
+  graph as Bandage draws it has no fold. A tube map's fold of short variants is
+  the same step. `sites: 'open'`, or a list of sites by where they leave and
+  rejoin the reference, opens collapsed sites, an option of the fold
+- **`stat`** is ggplot2's word for what a part computes from many haplotypes:
+  `identity` by default, `band` for a band per edge as wide as the walks or
+  reads that cross it, `route` for a tube per whole route the haplotypes take.
+  A band's share is a stat variable, as ggplot2's `after_stat()`. A folded
+  graph is drawn `identity`
 - **Fields are columns.** A channel's `field` names a column of the tables
   core hands ggbandage, so an R user maps the same word with `aes()`. Nodes:
   `node`, `order`, `depth`, `length`, `rank`, `position`, `frequency`,
@@ -101,7 +112,10 @@ and resolves it against the graph.
 | `value` as the top of a width scale | A written field paints and `value` is a constant (ADR-241); the top is `scale.range` |
 | A `layers` map of on/off switches | It mixed overlays, labels, a level-of-detail filter, panels and marks; tubemap-core's `layers` are layers |
 | `encoding.site` | A part-qualified channel (ADR-238); sites are a part |
-| Coarsening as a `transform` step | `transform` runs on feature records (ADR-257); a fold runs before layout |
+| `stat: 'coarsen'` for bands, `coarsenTubeMap` for the fold | One word named a stat in tubemap-core and a fold in bandage-core; the stat is `band` and the fold is `fold` |
+| `drawing: 'threads'`, `tubes.fold`, `sites: 'collapsed' \| 'open'` | Three spellings of one fold and its options; a step of `transform` states them once |
+| `data.resolution` for the fold to threads | The fold runs on the graph read, not on how finely it is read |
+| `encoding.width` for a line's width | Lines widen by `strokeWidth` (ADR-240) |
 | `walks` as the node width field | It was depth by another name: both widths read one number, under different scales |
 | jbrowse's `blues` and `reds` for the walk families | ColorBrewer's draw from white in one hue; the families' second hue is how a walk reads in hue as well as lightness |
 | Sharing `@jbrowse/core`'s scale code | It brings MUI and rxjs, which the CLI and the R bundle cannot take; core holds a scale module of its own in this vocabulary, as react-msaview does |
