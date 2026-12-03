@@ -68,6 +68,7 @@ wget -P ~/.local/bin \
 chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat
 # any platform
 cargo install gfa-to-tabix
+npm install -g @jbrowse/cli@next
 ```
 
 <!-- END GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets,minimap2,purge_dups,sra-tools,jbrowse-cli -->
