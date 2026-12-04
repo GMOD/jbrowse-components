@@ -161,7 +161,7 @@ Read the bars this way:
 - **Hover a bar** for its haplotype, length and excess over GRCh38, since the
   rows pack too thin to letter.
 
-<Figure caption="Every HPRC haplotype's walk across the KIV-2 array in walk rows. Purple is sequence off GRCh38's path; gold is an abridged walk's steps the file did not load." src="/img/pangenome/graph_kiv2_walk_rows.png" />
+<Figure caption="Every HPRC haplotype's walk across the KIV-2 array in walk rows. Purple is sequence off GRCh38's path." src="/img/pangenome/graph_kiv2_walk_rows.png" />
 
 Two controls change which bars show:
 

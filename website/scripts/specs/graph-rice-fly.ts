@@ -691,7 +691,7 @@ function flyThreadsSpec({
             graphTrack(WALKS_TRACK, {
               layoutMode: 'force',
               walks: [
-                { walk: `dm6#0#${refName}` },
+                { walk: `dm6#1#${refName}` },
                 ...assemblies.map(a => ({
                   walk: `${a}#1#${contigs[a] ?? refName}`,
                 })),

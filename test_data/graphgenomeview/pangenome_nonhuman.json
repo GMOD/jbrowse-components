@@ -597,11 +597,11 @@
     {
       "type": "GraphTrack",
       "trackId": "fly_mc_walks",
-      "name": "Fly pangenome assemblies vs dm6, read from the Minigraph-Cactus walk file",
+      "name": "Fly assemblies through the pangenome, read from the walk file",
       "assemblyNames": ["dm6"],
       "adapter": {
         "type": "GfaWalksSyntenyAdapter",
-        "walksUri": "https://jbrowse.org/demos/fly_pangenome/fly-dm6-mc.dm6",
+        "walksUri": "https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.dm6",
         "assemblyNames": ["dm6"],
         "assemblyNameToPanSN": {
           "dm6": "dm6"

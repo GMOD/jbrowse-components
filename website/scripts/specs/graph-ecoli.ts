@@ -889,7 +889,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
         maxWidth: 260,
         leader: true,
         anchor: { view: 1, graphNode: 's2272' },
-        dx: -90,
+        dx: 90,
         dy: 40,
       },
     ],

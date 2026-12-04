@@ -415,6 +415,26 @@ tabix -p vcf fly.vcf.gz
 An assembly with no copy of a chromosome, such as the strains without a chrY,
 gets a no-call there.
 
+## Make the walk file
+
+The walk file comes from one more mapping of each assembly onto the graph.
+`--vc` writes each alignment's path as segment ids, and `gfa-to-tabix from-gaf`
+turns each contig's alignments into walks. A walk starts where the alignment
+puts its first node, its other nodes follow by their lengths, and it ends where
+the contig and the graph part by more than 1 kb.
+
+<!-- from: scripts/build_fly_pangenome.sh -->
+
+```bash
+# --vc: the path as segment ids, which from-gaf reads
+minigraph -cxasm --vc -t 8 fly.rgfa.gz KSA2.pansn.fa > KSA2.gaf
+# one GAF per assembly, the reference left out: its walk comes from the
+# rGFA's own tags
+gfa-to-tabix from-gaf fly.rgfa.gz KSA2.gaf QI2.gaf -o walks.gfa.gz
+# --walks: write fly.dm6.walks.gz and its index, in dm6's coordinates
+gfa-to-tabix walks.gfa.gz --walks --refs dm6 -o fly
+```
+
 ## Reproduce it end to end
 
 [`build_fly_pangenome.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_fly_pangenome.sh)
@@ -434,6 +454,7 @@ script with an error. The script:
   eight chromosomes at their full length
 - writes the segment index, the bubbles and the overview
 - maps each assembly back onto the graph and merges the calls into the callset
+- maps each assembly onto the graph once more and writes the walk file
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_fly_pangenome.sh
