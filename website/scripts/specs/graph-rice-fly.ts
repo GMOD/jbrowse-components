@@ -630,9 +630,6 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   ]),
 ]
 
-// The Minigraph-Cactus build's walk file, hosted beside this config on ada
-// until it goes up to jbrowse.org; not yet a tutorial figure.
-const WALKS_CONFIG = 'extra_test_data/flywalks/fly_walks.json'
 const WALKS_TRACK = 'fly_mc_walks'
 
 interface ThreadsLocus {
@@ -677,7 +674,7 @@ function threadsSpec({
   return {
     mode: 'url',
     name,
-    url: sessionSpec(WALKS_CONFIG, {
+    url: sessionSpec(CONFIG, {
       views: [
         {
           type: 'LinearGenomeView',

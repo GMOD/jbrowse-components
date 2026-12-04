@@ -595,6 +595,26 @@
       ]
     },
     {
+      "type": "GraphTrack",
+      "trackId": "fly_mc_walks",
+      "name": "Fly pangenome assemblies vs dm6, read from the Minigraph-Cactus walk file",
+      "assemblyNames": ["dm6"],
+      "adapter": {
+        "type": "GfaWalksSyntenyAdapter",
+        "walksUri": "https://jbrowse.org/demos/fly_pangenome/fly-dm6-mc.dm6",
+        "assemblyNames": ["dm6"],
+        "assemblyNameToPanSN": {
+          "dm6": "dm6"
+        }
+      },
+      "displays": [
+        {
+          "type": "LinearGraphDisplay",
+          "displayId": "fly_mc_walks-LinearGraphDisplay"
+        }
+      ]
+    },
+    {
       "type": "FeatureTrack",
       "trackId": "ce11_ncbiRefSeq_ucsc",
       "name": "NCBI RefSeq genes (ce11)",

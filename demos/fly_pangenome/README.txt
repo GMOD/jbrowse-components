@@ -121,6 +121,17 @@ Files
                                             ALEN lists each allele's length,
                                             the reference's first
 
+  fly-dm6-mc.dm6.walks.gz (+ .idx)          each assembly's path through a
+                                            second graph, Minigraph-Cactus
+                                            (cactus 4.0.0) over the same 30
+                                            assemblies, as gfa-to-tabix 5.0.1
+                                            --walks --refs dm6 writes it.
+                                            GfaWalksSyntenyAdapter takes the
+                                            prefix `fly-dm6-mc.dm6`. Not
+                                            covered by checksums.sha256 or
+                                            Reproduce: built on ada under
+                                            /mnt/sdb/cdiesh/mc/fly-dm6-mc
+
   sources.sha256.tsv                        name, accession and SHA-256 of
                                             each assembly's genomic.fna
 
