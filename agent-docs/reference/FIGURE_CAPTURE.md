@@ -92,7 +92,9 @@ Each of these produces a plausible figure rather than an error:
 pass `--localport`: another run holding the default port shows up as a blank
 page and a ready-gate timeout long before `EADDRINUSE`. A callout drawn wholly
 outside the frame fails the run; one partly clipped at an edge does not, except a text label, which fails if any
-of it is cut.
+of it is cut. Two labels overlapping, or an arrow through another callout's label,
+also fail; the overlay cannot see labels the app draws, such as Mol*'s residue
+labels, so an arrowhead on one of those still needs a look at the PNG.
 
 - **Before a bulk publish, grep `agent-docs/handoffs/` for each figure name**
   and drop any another session declined; a diff gate says a figure changed, not

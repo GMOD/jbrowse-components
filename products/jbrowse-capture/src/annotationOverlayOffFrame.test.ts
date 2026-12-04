@@ -34,6 +34,15 @@ function toRect(left: number, top: number, width: number, height: number) {
 }
 
 beforeAll(() => {
+  Object.defineProperty(SVGElement.prototype, 'getBBox', {
+    configurable: true,
+    value(this: SVGElement) {
+      const x = Number(this.getAttribute('x') ?? 0)
+      const y = Number(this.getAttribute('y') ?? 0)
+      const width = this.textContent.length * 10
+      return { x, y: y - 20, width, height: 24 }
+    },
+  })
   Element.prototype.getBoundingClientRect = function getBoundingClientRect(
     this: Element,
   ) {
@@ -72,6 +81,7 @@ beforeAll(() => {
 
 afterAll(() => {
   Element.prototype.getBoundingClientRect = realRect
+  Reflect.deleteProperty(SVGElement.prototype, 'getBBox')
 })
 
 function draw(items: PayloadAnnotation[]) {
@@ -154,8 +164,8 @@ test('a vertical arrow that is genuinely off frame still reports', () => {
 // not report — this is the case a "mostly visible" threshold would fire on.
 // A pill is not clamped the way a box is, so a label hanging past the edge is
 // cut text: pangenome/rgfa_paa_bubble shipped reading "ey: the routes past the
-// island" once its node moved left. jsdom has no getBBox; 10 px a character
-// stands in for the measured text.
+// island" once its node moved left. The getBBox stub above stands in for the
+// measured text.
 function pillAt(x: number): PayloadAnnotation {
   return {
     type: 'text',
@@ -168,21 +178,6 @@ function pillAt(x: number): PayloadAnnotation {
 }
 
 describe('a text pill', () => {
-  beforeAll(() => {
-    Object.defineProperty(SVGElement.prototype, 'getBBox', {
-      configurable: true,
-      value(this: SVGElement) {
-        const x = Number(this.getAttribute('x') ?? 0)
-        const y = Number(this.getAttribute('y') ?? 0)
-        const width = this.textContent.length * 10
-        return { x, y: y - 20, width, height: 24 }
-      },
-    })
-  })
-  afterAll(() => {
-    Reflect.deleteProperty(SVGElement.prototype, 'getBBox')
-  })
-
   test('says nothing when it sits inside the frame', () => {
     expect(draw([pillAt(400)]).offFrame).toEqual([])
   })
@@ -228,4 +223,72 @@ test('says nothing about a box clamped to the frame edge', () => {
     },
   ])
   expect(offFrame).toEqual([])
+})
+
+const point = (left: number, top: number) => ({
+  graphNode: 'n',
+  rect: { left, top, width: 0, height: 0 },
+})
+const label = (
+  text: string,
+  left: number,
+  extra: Partial<PayloadAnnotation> = {},
+): PayloadAnnotation => ({
+  type: 'text',
+  text,
+  anchor: point(left, 300),
+  ...extra,
+})
+
+describe('callouts covering each other', () => {
+  test('says nothing about pills apart', () => {
+    expect(draw([label('E6V', 100), label('Phe85', 400)]).collisions).toEqual(
+      [],
+    )
+  })
+
+  test('reports a pill laid across another', () => {
+    const { collisions } = draw([
+      label('codons 14-79 not shown', 100),
+      label('Phe85', 250),
+    ])
+    expect(collisions.map(c => JSON.parse(c))).toEqual([
+      { pill: 'codons 14-79 not shown', overlaps: 'Phe85' },
+    ])
+  })
+
+  test('says nothing about pills whose borders graze', () => {
+    // 'E6V' ends at 140 and 'Phe85' starts at 138
+    expect(draw([label('E6V', 100), label('Phe85', 148)]).collisions).toEqual(
+      [],
+    )
+  })
+
+  test("reports a leader run through another callout's pill", () => {
+    const { collisions } = draw([
+      label('pY1003', 100, { leader: true, dx: 300 }),
+      label('exon 14', 200),
+    ])
+    expect(collisions.map(c => JSON.parse(c))).toEqual([
+      { arrow: 'pY1003', crosses: 'exon 14' },
+    ])
+  })
+
+  test('says nothing about a leader that passes clear of another pill', () => {
+    expect(
+      draw([
+        label('pY1003', 100, { leader: true, dx: 300 }),
+        { ...label('exon 14', 200), anchor: point(200, 400) },
+      ]).collisions,
+    ).toEqual([])
+  })
+
+  test('says nothing about an arrow whose tail starts inside the pill it names', () => {
+    expect(
+      draw([
+        label('Valine 6', 500),
+        { type: 'arrow', from: { x: 520, y: 295 }, anchor: point(100, 300) },
+      ]).collisions,
+    ).toEqual([])
+  })
 })

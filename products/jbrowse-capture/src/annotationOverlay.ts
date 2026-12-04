@@ -379,6 +379,7 @@ export function parseAnchorLocus(locus: string, wrap = false): AnchorLocus {
 export interface AnnotationOverlayProblems {
   unresolved: string[]
   offFrame: string[]
+  collisions: string[]
   // per item, the point its anchor names (aligned, nudged by the anchor's own
   // dx/dy) and the rect it resolved to: what a click on the same anchor acts on
   targets: ({ x: number; y: number; rect: AnnotationRect } | undefined)[]
@@ -425,7 +426,8 @@ export function fitAnchor(
 export function assertOverlayDrawn({
   unresolved,
   offFrame,
-}: Pick<AnnotationOverlayProblems, 'unresolved' | 'offFrame'>) {
+  collisions,
+}: Pick<AnnotationOverlayProblems, 'unresolved' | 'offFrame' | 'collisions'>) {
   if (unresolved.length > 0) {
     throw new Error(
       `annotation anchors resolved to nothing: ${unresolved.join(', ')}`,
@@ -435,6 +437,9 @@ export function assertOverlayDrawn({
     throw new Error(
       `annotations drew outside the capture: ${offFrame.join(', ')}`,
     )
+  }
+  if (collisions.length > 0) {
+    throw new Error(`callouts cover each other: ${collisions.join(', ')}`)
   }
 }
 
@@ -742,10 +747,11 @@ export function drawAnnotationOverlay(
     a.target && a.toRect ? { ...a.target, rect: a.toRect } : undefined,
   )
   const offFrame: string[] = []
+  const collisions: string[] = []
   if (draw) {
     renderOverlay()
   }
-  return { unresolved: misses, offFrame, targets }
+  return { unresolved: misses, offFrame, collisions, targets }
 
   function renderOverlay() {
     // arrowhead length in marker units (path spans x:0..ARROW_LEN); the line
@@ -897,9 +903,11 @@ export function drawAnnotationOverlay(
       })
       const start = edge * dist + LEADER_TAIL_GAP
       const end = dist - LEADER_HEAD_GAP
-      return end > start
-        ? drawArrowLine(at(start), at(end), color, strokeWidth)
-        : undefined
+      const line =
+        end > start
+          ? drawArrowLine(at(start), at(end), color, strokeWidth)
+          : undefined
+      return line && { line, from: at(start), to: at(end) }
     }
 
     // append the overlay now (before drawing) so text getBBox() resolves for
@@ -930,6 +938,13 @@ export function drawAnnotationOverlay(
       ...resolved.filter(a => !isPill(a.type)),
       ...resolved.filter(a => isPill(a.type)),
     ]
+
+    // What the collision check below reads: every pill as drawn, and every
+    // arrow from its tail to the tip of its head, each tagged with the callout
+    // it belongs to.
+    type Point = { x: number; y: number }
+    const drawnPills: { owner: number; rect: AnnotationRect }[] = []
+    const drawnArrows: { owner: number; from: Point; to: Point }[] = []
 
     // An anchor that resolves and THEN draws outside the capture is the other
     // half of the miss above, and the half nothing caught: the callout is correct,
@@ -992,7 +1007,7 @@ export function drawAnnotationOverlay(
       )
     }
 
-    for (const a of drawOrder) {
+    for (const [owner, a] of drawOrder.entries()) {
       const drawnFrom = svg.childElementCount
       const color = a.color ?? '#e3242b'
       const cx = a.x
@@ -1007,6 +1022,7 @@ export function drawAnnotationOverlay(
         const line = drawArrowLine(a.from, to, color, strokeWidth)
         if (line) {
           svg.append(line)
+          drawnArrows.push({ owner, from: a.from, to })
         } else {
           misses.push(
             JSON.stringify({
@@ -1157,6 +1173,7 @@ export function drawAnnotationOverlay(
         const left = a.textAlign === 'end' ? cx - width : cx
         const top = cy
         group.prepend(pillRect({ left, top, width, height }, color, '#fff'))
+        drawnPills.push({ owner, rect: { left, top, width, height } })
         for (const [i, entry] of a.entries.entries()) {
           group.append(
             svgEl('rect', {
@@ -1291,10 +1308,11 @@ export function drawAnnotationOverlay(
           a.background ?? '#fff',
         )
         text.before(rect)
+        drawnPills.push({ owner, rect: { left, top, width, height } })
         if (a.leader) {
           // Both failures are silent otherwise — the pill draws, the arrow does
           // not, and only a committed PNG says so.
-          const line = a.target
+          const leader = a.target
             ? leaderArrow(
                 { left, top, width, height },
                 a.target,
@@ -1302,10 +1320,11 @@ export function drawAnnotationOverlay(
                 a.strokeWidth ?? 4,
               )
             : undefined
-          if (line) {
+          if (leader) {
             // under its own pill, so a label that ends up closer than planned
             // reads as a short arrow rather than as a line drawn over white
-            rect.before(line)
+            rect.before(leader.line)
+            drawnArrows.push({ owner, from: leader.from, to: leader.to })
           } else {
             misses.push(
               JSON.stringify({
@@ -1320,6 +1339,94 @@ export function drawAnnotationOverlay(
         }
       }
       reportIfOffFrame(a, drawnFrom)
+    }
+    reportCollisions()
+
+    // Two callouts drawn over each other hide text, and nothing but a look at
+    // the PNG caught it: a pill laid across another pill, or an arrow run
+    // through a pill that is not its own. An arrow whose tail starts inside a
+    // pill names that pill, so that pill is its own. A couple of pixels of
+    // graze is left alone: a border touching a border hides nothing.
+    function reportCollisions() {
+      if (!canMeasure) {
+        return
+      }
+      const GRAZE = 2
+      const shrunk = (r: AnnotationRect) => ({
+        left: r.left + GRAZE,
+        top: r.top + GRAZE,
+        right: r.left + r.width - GRAZE,
+        bottom: r.top + r.height - GRAZE,
+      })
+      const contains = (r: AnnotationRect, p: Point) =>
+        p.x >= r.left &&
+        p.x <= r.left + r.width &&
+        p.y >= r.top &&
+        p.y <= r.top + r.height
+      // Liang-Barsky: clip the segment's parameter range to each slab in turn
+      function crosses(from: Point, to: Point, rect: AnnotationRect) {
+        const r = shrunk(rect)
+        const dx = to.x - from.x
+        const dy = to.y - from.y
+        let t0 = 0
+        let t1 = 1
+        for (const [p, q] of [
+          [-dx, from.x - r.left],
+          [dx, r.right - from.x],
+          [-dy, from.y - r.top],
+          [dy, r.bottom - from.y],
+        ] as const) {
+          if (p === 0) {
+            if (q < 0) {
+              return false
+            }
+          } else {
+            const t = q / p
+            if (p < 0) {
+              t0 = Math.max(t0, t)
+            } else {
+              t1 = Math.min(t1, t)
+            }
+          }
+        }
+        return t0 <= t1
+      }
+      const name = (owner: number) => {
+        const a = drawOrder[owner]!
+        return a.text ?? a.entries?.map(e => e.label).join(' / ') ?? a.type
+      }
+      for (const [i, p] of drawnPills.entries()) {
+        for (const q of drawnPills.slice(i + 1)) {
+          const a = shrunk(p.rect)
+          const b = shrunk(q.rect)
+          if (
+            a.left < b.right &&
+            b.left < a.right &&
+            a.top < b.bottom &&
+            b.top < a.bottom
+          ) {
+            collisions.push(
+              JSON.stringify({ pill: name(p.owner), overlaps: name(q.owner) }),
+            )
+          }
+        }
+      }
+      for (const arrow of drawnArrows) {
+        for (const p of drawnPills) {
+          if (
+            p.owner !== arrow.owner &&
+            !contains(p.rect, arrow.from) &&
+            crosses(arrow.from, arrow.to, p.rect)
+          ) {
+            collisions.push(
+              JSON.stringify({
+                arrow: name(arrow.owner),
+                crosses: name(p.owner),
+              }),
+            )
+          }
+        }
+      }
     }
   }
 }
