@@ -38,7 +38,7 @@ function arrow(fromAnchor: AnnotationAnchor, anchor: AnnotationAnchor) {
 test('both ends align left, so the arrow is vertical', () => {
   const { x1, x2 } = arrow(
     { alignX: 'left', dx: 400, fracY: 0 },
-    { alignX: 'left', dx: 400, fracY: 0 },
+    { alignX: 'left', dx: 400, fracY: 1 },
   )
   expect(x1).toBe(400)
   // x2 is pulled back along the line to the arrowhead's base, which for a

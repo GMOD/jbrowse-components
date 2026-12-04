@@ -129,6 +129,26 @@ test('a label sitting on what it names is a reported miss', () => {
   expect(unresolved[0]).toMatch(/raise dx or dy/)
 })
 
+// The line ends at the head's base, a head's length short of the target, so a
+// run shorter than the head ended behind its own tail and the head turned round.
+test('a label too near what it names for the head is a reported miss', () => {
+  const { unresolved, line } = draw([callout('IGF1', 40)])
+  expect(line).toBeNull()
+  expect(unresolved).toHaveLength(1)
+  expect(unresolved[0]).toMatch(/too near what it names/)
+})
+
+test('an arrow whose ends are closer than its head is long is a reported miss', () => {
+  document.body.replaceChildren()
+  const { unresolved } = drawAnnotationOverlay(
+    [{ type: 'arrow', from: { x: 100, y: 100 }, to: { x: 120, y: 100 } }],
+    ANNOTATION_OVERLAY_ID,
+  )
+  expect(document.querySelector('line')).toBeNull()
+  expect(unresolved).toHaveLength(1)
+  expect(unresolved[0]).toMatch(/32px head apart.*move the tail/)
+})
+
 test('a dx of 0 stacks the pill centred above or below, dy off its facing edge', () => {
   const below = draw([callout('IGF1', 0, 60)])
   expect(below.unresolved).toEqual([])

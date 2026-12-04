@@ -789,7 +789,9 @@ export function drawAnnotationOverlay(
     }
     // One line with a head on it, shared by the `arrow` annotation and by the
     // arrow a `leader` pill draws for itself, so the two cannot end up different
-    // marks in the same figure.
+    // marks in the same figure. Undefined when the two ends are no further apart
+    // than the head is long: the line pulled back to the head's base would then
+    // run past the tail, and the head would point away from the target.
     function drawArrowLine(
       from: { x: number; y: number },
       to: { x: number; y: number },
@@ -801,19 +803,22 @@ export function drawAnnotationOverlay(
       // the line end is then hidden under the filled head
       const ddx = to.x - from.x
       const ddy = to.y - from.y
-      const dist = Math.hypot(ddx, ddy) || 1
+      const dist = Math.hypot(ddx, ddy)
       const headLen = ARROW_LEN * strokeWidth
-      const line = document.createElementNS(NS, 'line')
-      line.setAttribute('x1', String(from.x))
-      line.setAttribute('y1', String(from.y))
-      line.setAttribute('x2', String(to.x - (ddx / dist) * headLen))
-      line.setAttribute('y2', String(to.y - (ddy / dist) * headLen))
-      line.setAttribute('stroke', color)
-      // the arrowhead marker uses markerUnits=strokeWidth, so a thinner line also
-      // shrinks the head proportionally
-      line.setAttribute('stroke-width', String(strokeWidth))
-      line.setAttribute('marker-end', `url(#${arrowMarker(color)})`)
-      return line
+      if (dist > headLen) {
+        const line = document.createElementNS(NS, 'line')
+        line.setAttribute('x1', String(from.x))
+        line.setAttribute('y1', String(from.y))
+        line.setAttribute('x2', String(to.x - (ddx / dist) * headLen))
+        line.setAttribute('y2', String(to.y - (ddy / dist) * headLen))
+        line.setAttribute('stroke', color)
+        // the arrowhead marker uses markerUnits=strokeWidth, so a thinner line
+        // also shrinks the head proportionally
+        line.setAttribute('stroke-width', String(strokeWidth))
+        line.setAttribute('marker-end', `url(#${arrowMarker(color)})`)
+        return line
+      }
+      return undefined
     }
 
     // How much air a leader leaves at each end: clear of the pill's border so the
@@ -825,8 +830,9 @@ export function drawAnnotationOverlay(
     // The arrow a `leader` pill draws back to what it names. The tail is the point
     // where the target's direction leaves the MEASURED pill, so it is the pill's
     // own edge at any label length and at any angle; nothing here is a written
-    // offset. Undefined when the pill covers the target, which the caller reports
-    // rather than drawing a backwards arrow.
+    // offset. Undefined when the pill covers the target or leaves too little room
+    // for the head, which the caller reports rather than drawing a backwards
+    // arrow.
     function leaderArrow(
       pill: AnnotationRect,
       target: { x: number; y: number },
@@ -847,16 +853,16 @@ export function drawAnnotationOverlay(
         Math.abs(dx) > 0 ? pill.width / 2 / Math.abs(dx) : Infinity,
         Math.abs(dy) > 0 ? pill.height / 2 / Math.abs(dy) : Infinity,
       )
-      const start = edge * dist + LEADER_TAIL_GAP
-      const end = dist - LEADER_HEAD_GAP
-      if (!(end > start)) {
-        return undefined
-      }
       const at = (d: number) => ({
         x: midX + (dx / dist) * d,
         y: midY + (dy / dist) * d,
       })
-      return drawArrowLine(at(start), at(end), color, strokeWidth)
+      return drawArrowLine(
+        at(edge * dist + LEADER_TAIL_GAP),
+        at(dist - LEADER_HEAD_GAP),
+        color,
+        strokeWidth,
+      )
     }
 
     // append the overlay now (before drawing) so text getBBox() resolves for
@@ -943,17 +949,25 @@ export function drawAnnotationOverlay(
       const cy = a.y
       if (a.type === 'arrow' && a.from) {
         // anchored arrow: head points at the resolved element center
-        svg.append(
-          drawArrowLine(
-            a.from,
-            {
-              x: a.anchor ? cx : (a.to?.x ?? 0),
-              y: a.anchor ? cy : (a.to?.y ?? 0),
-            },
-            color,
-            a.strokeWidth ?? 4,
-          ),
-        )
+        const to = {
+          x: a.anchor ? cx : (a.to?.x ?? 0),
+          y: a.anchor ? cy : (a.to?.y ?? 0),
+        }
+        const strokeWidth = a.strokeWidth ?? 4
+        const line = drawArrowLine(a.from, to, color, strokeWidth)
+        if (line) {
+          svg.append(line)
+        } else {
+          misses.push(
+            JSON.stringify({
+              arrow: `its ends are no more than its ${ARROW_LEN * strokeWidth}px head apart, so the head would point backwards — move the tail further from the head`,
+              from: a.from,
+              to,
+              anchor: a.anchor,
+              fromAnchor: a.fromAnchor,
+            }),
+          )
+        }
       } else if (a.type === 'trapezoid' && a.fromRect && a.toRect) {
         // The lineage wedge: `fromAnchor` is the span the zoom came FROM,
         // `anchor` the panel it opened into, and the two horizontal edges are
@@ -1260,7 +1274,7 @@ export function drawAnnotationOverlay(
             misses.push(
               JSON.stringify({
                 leader: a.target
-                  ? 'the label sits on what it names — raise dx or dy'
+                  ? 'the label sits on or too near what it names for an arrow — raise dx or dy'
                   : 'a leader needs an anchor to point back at',
                 text: a.text,
                 anchor: a.anchor,
