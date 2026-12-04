@@ -9,13 +9,14 @@ description:
 Desktop's `run_javascript` MCP tool runs an async JavaScript function body
 inside the app's renderer and serializes what you `return`. A browser agent on
 JBrowse Web runs the same code in the page, where the value is the last
-expression. In scope on Desktop:
+expression. Both reach the app through `jb`, the same object on both hosts:
 
-- `session`, the live MST session model: views, tracks, assemblies, dialogs
-- `rootModel`, its parent: the jbrowse config, menus, `session` itself
-- `pluginManager`, the plugin registry: track, view and adapter types, extension
-  points
-- `jb`, the helper library below; `jb.help` restates it in one string
+- `jb.session`, the live MST session model: views, tracks, assemblies, dialogs
+- `jb.rootModel`, its parent: the jbrowse config, menus, the session itself
+- `jb.pluginManager`, the plugin registry: track, view and adapter types,
+  extension points
+- the helpers below; `jb.help` restates them in one string, and `jb.docs(topic)`
+  returns one section of it (`jb.docs()` lists the topics)
 - `signal` (Desktop only), an `AbortSignal` that fires when `timeoutMs` expires
   or the client cancels the call; check it in long loops. `jb`'s own waits and
   reads stop on it
@@ -38,7 +39,7 @@ Orientation and building:
   `{ trackId, name, type, assemblyNames }`, 100 by default.
 - `jb.loadSessionSpec(spec, settleMs?)` builds views from a spec
   (`docs topic:"session-spec"`), settles (default 30000) and returns the settle
-  plus the summary. It **replaces the session**: your `session` argument is dead
+  plus the summary. It **replaces the session**: a session you held is dead
   afterwards, and `jb.session` is the live one.
 - `jb.addView(spec, settleMs?)` opens one entry of a spec's `views` beside what
   is open; an unknown key throws first. Returns `{ viewId }` plus the settle.
@@ -93,7 +94,7 @@ The foundations:
 - `jb.mst` and `jb.mobx` are the whole mobx-state-tree and mobx APIs.
 - `jb.readConfObject(conf, 'slot')` and `jb.getConf(model, 'slot')` read config
   slots, which are not plain properties.
-- `jb.rootModel` is the root model.
+- `jb.rootModel` is the root model, and `jb.pluginManager` the plugin manager.
 
 ## What changed since v4
 
@@ -109,9 +110,9 @@ The foundations:
 ## What a call returns
 
 State persists between calls in one app run: stash helpers on `globalThis`. The
-`open` tool and `jb.loadSessionSpec` replace `session`, so re-read it per call
-and never cache it. `open` from the start screen loads a new page, emptying
-`globalThis`.
+`open` tool and `jb.loadSessionSpec` replace the session, so read `jb.session`
+per call and never cache it. `open` from the start screen loads a new page,
+emptying `globalThis`.
 
 On Desktop, `value` is your return as JSON: a model node as its snapshot, a
 `Map` as an array of its `[key, value]` entries, a `Set` or typed array as an
@@ -122,7 +123,9 @@ array, an `Error` as its `name` and `message`. Besides `value`, a call returns:
 - `notifications`, toasts the session raised since the previous call, each with
   its `level`, each reported once.
 - `pageErrors`, the throws that got no toast and appear nowhere else: an
-  uncaught exception, an unawaited rejection, a mobx reaction that died.
+  uncaught exception, an unawaited rejection, a mobx reaction that died. A
+  settle inside your code (`jb.waitReady` and the helpers that settle) lists
+  them too, and this envelope still carries every one.
 - a thrown error as its message plus `at code line L, column C`, counted in your
   code, followed by the notifications and page errors raised before it. A
   compile error has no line; look for an unbalanced bracket or an `await` in a
@@ -169,7 +172,7 @@ above.
 
 ```js
 // what is open
-session.views.map(v => ({ id: v.id, type: v.type }))
+jb.session.views.map(v => ({ id: v.id, type: v.type }))
 // the open view; with several open, jb.view() throws naming them and
 // jb.view(id) picks one
 const view = jb.view()
@@ -293,8 +296,14 @@ on a field.
   display may take `heightMode` `fit` or `grow`, and `compact` only shrinks each
   feature. `describeSlots` lists both.
 - The `drawer` in `jb.sessionSummary()` is the widget panel, and it reports the
-  width that panel takes off every view; `session.hideAllWidgets()` closes it.
-  `jb.listTracks` covers connection and hub tracks as well as the session's own.
+  width that panel takes off every view; `jb.session.hideAllWidgets()` closes
+  it. `jb.listTracks` covers connection and hub tracks as well as the session's
+  own.
+- The catalog is plain JSON: `jb.session.tracks` and
+  `jb.rootModel.jbrowse.tracks` hold plain objects, so read `t.adapter` or
+  `JSON.stringify(t)` directly; `jb.mst.getSnapshot(t)` throws that it is no MST
+  node. A shown track's `configuration` is a live node, read with
+  `jb.readConfObject`.
 
 More detail on the building helpers:
 
@@ -318,19 +327,19 @@ More detail on the building helpers:
 
 ```js
 // make every shown track compact
-for (const t of session.views.flatMap(v => v.tracks ?? [])) {
+for (const t of jb.session.views.flatMap(v => v.tracks ?? [])) {
   t.applyDisplaySettings({ displayMode: 'compact' })
 }
 return jb.waitReady(30000)
 ```
 
-`session.layoutViews(spec)` arranges the views already open into panels without
-replacing the session: the same tree as a spec `layout` (a leaf has `views`, a
-container `children` and a `direction`), with a leaf naming view ids from
-`jb.sessionSummary()` or indexes into `session.views`. It applies the stated
-order and returns the ids it seated; the lower-level `session.applyLayoutSpec`
-arranges the panels but leaves each tab's views in their old order. `viewIds` is
-not a key; a node with one throws.
+`jb.session.layoutViews(spec)` arranges the views already open into panels
+without replacing the session: the same tree as a spec `layout` (a leaf has
+`views`, a container `children` and a `direction`), with a leaf naming view ids
+from `jb.sessionSummary()` or indexes into `jb.session.views`. It applies the
+stated order and returns the ids it seated; the lower-level
+`jb.session.applyLayoutSpec` arranges the panels but leaves each tab's views in
+their old order. `viewIds` is not a key; a node with one throws.
 
 ## Reading data directly (fast path)
 
@@ -387,7 +396,7 @@ BED, GFF3) and `null` for a bigWig:
 const { getAdapter } = jb.require(
   '@jbrowse/core/data_adapters/dataAdapterCache',
 )
-const { dataAdapter } = await getAdapter(pluginManager, 'probe', {
+const { dataAdapter } = await getAdapter(jb.pluginManager, 'probe', {
   type: 'BigWigAdapter',
   bigWigLocation: { uri: url, locationType: 'UriLocation' },
 })
@@ -408,8 +417,8 @@ avoids two mistakes that raw adapter code makes and that raise no error:
   parsed is reused. A main-thread adapter for the same file is a second copy.
 
 **Saving.** Desktop writes the session to its `.jbrowse` file about a second
-after every change; `rootModel.flushSession()` forces it. Web has no save from
-`jb`: the spec you loaded is the record.
+after every change; `jb.rootModel.flushSession()` forces it. Web has no save
+from `jb`: the spec you loaded is the record.
 
 ## Plugin views
 
@@ -471,10 +480,12 @@ and
 [reading an MsaView](https://github.com/GMOD/jbrowse-plugin-msaview/blob/main/docs/launching.md#reading-the-result).
 
 **An action's argument shape, for a plugin view whose docs leave it out:** take
-the type from `pluginManager.getViewElements().map(v => v.name)`, open a
-throwaway view with `session.addView(type, {})`, call the action with `{}` so
-the model materializes its defaults, read what it created with
-`jb.inspect(probe)`, and remove it with `session.removeView(probe)`.
+the type from `jb.pluginManager.getViewElements().map(v => v.name)`, open a
+throwaway view with `const { viewId } = await jb.addView({ type })` and
+`const probe = jb.view(viewId)`, call the action with `{}` so the model
+materializes its defaults, read what it created with `jb.inspect(probe)`, and
+remove it with `jb.session.removeView(probe)`. `jb.addView` loads a plugin's
+lazily registered view type first, where `jb.session.addView` throws on one.
 
 ## Showing something you derived
 
@@ -483,7 +494,7 @@ A track built from values you just computed does not need a file.
 track is part of the session and survives a save and reopen.
 
 ```js
-session.addSessionTrackConf({
+jb.session.addSessionTrackConf({
   type: 'QuantitativeTrack', // FeatureTrack for non-numeric features
   trackId: 'nutlin-log2',
   name: 'log2(nutlin / DMSO)',
@@ -504,7 +515,7 @@ return jb.waitReady(60000)
 ```
 
 - `addSessionTrackConf` is the destination for a track you stood up on the
-  user's behalf; `session.tracks` is the site's catalog.
+  user's behalf; `jb.session.tracks` is the site's catalog.
 - **Recomputed the values? Delete, then re-add.** `addSessionTrackConf` refuses
   a known trackId whose content differs (the same content is idempotent). The
   adapter cache is keyed on the features themselves, so the re-added track reads
@@ -517,11 +528,11 @@ return jb.waitReady(60000)
   and load that with `jb.addTrack`.
 
 ```js
-const old = session.sessionTracks.find(t => t.trackId === 'nutlin-log2')
+const old = jb.session.sessionTracks.find(t => t.trackId === 'nutlin-log2')
 if (old) {
-  session.deleteTrackConf(old)
+  jb.session.deleteTrackConf(old)
 }
-session.addSessionTrackConf(conf)
+jb.session.addSessionTrackConf(conf)
 await jb.view().launchTrack('nutlin-log2')
 ```
 
@@ -556,14 +567,12 @@ JBrowse Web publishes `window.jb` beside `window.JBrowseSession` and
 - **`jb.loadSessionSpec` also rewrites the URL** and stores a new session, and
   the one it replaced is not recoverable from the page. Prefer adding to the
   open session where that will do.
-- **Only `jb` and `window` are in scope.** Read the session as `jb.session` and
-  the root model as `jb.rootModel`, after a spec load too; there is no
-  `pluginManager`. Nothing wraps the snippet, so there are no `logs`, no code
-  line numbers and no `signal`. A settle result (`jb.waitReady` and the helpers
-  that settle) carries `notifications`, `notReady` and `pageErrors`, each page
-  error with `count` and `ageMs`, how long ago it last fired; one older than
-  your call predates it. A settle you do not read still consumes them, so read
-  every one.
+- **Only `jb` and `window` are in scope**, which is why every example here reads
+  through `jb`. Nothing wraps the snippet, so there are no `logs`, no code line
+  numbers and no `signal`. A settle result (`jb.waitReady` and the helpers that
+  settle) carries `notifications`, `notReady` and `pageErrors`, each page error
+  with `count` and `ageMs`, how long ago it last fired; one older than your call
+  predates it. A settle you do not read still consumes them, so read every one.
 
 The Claude in Chrome extension changes the calling convention:
 
@@ -573,10 +582,20 @@ The Claude in Chrome extension changes the calling convention:
   keeps running when it expires. `jb.loadSessionSpec` settles the new session
   before it returns, which on a cold hosted config can outlive the budget. Call
   it alone, and read `jb.sessionSummary()` on the next call.
-- **Results are sanitized on the way back.** Nested objects are cut off past a
-  few levels, long strings are clipped, and a string that looks like base64 is
-  replaced. Return flat, pre-sliced values, or a `JSON.stringify` of what you
-  need.
+- **A string comes back cut at 1,000 characters**, ending `[TRUNCATED]`, and a
+  `JSON.stringify` of the whole answer is one string. Return a few short fields,
+  or read a long text in parts over several calls (`text.slice(0, 1000)`, then
+  `text.slice(1000, 2000)`); `jb.docs(topic)` serves the help a section at a
+  time, each under that limit. Nested objects are also cut off past a few
+  levels.
+- **Some values are replaced whole.** A result holding minified function source
+  comes back as `[BLOCKED: Cookie/query string data]`, so never return
+  `String(fn)` to learn an action's arguments: `jb.inspect(node)` names the
+  actions, and the model pages of the docs site give their signatures. A string
+  made of one long run of letters and digits, a type name such as
+  `LinearAlignmentsDisplay` included, can come back
+  `[BLOCKED: Base64 encoded data]`; test such a value in code
+  (`t.type === 'LinearAlignmentsDisplay'`) rather than returning it alone.
 - **Its screenshot captures whatever is on screen, with no wait for rendering.**
   Call `jb.waitReady()` first, then screenshot, and read `notReady` from the
   settle result.

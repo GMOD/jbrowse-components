@@ -73,7 +73,7 @@ export function lookupTypeDoc(
   // three other routes. Say so, and say how.
   return prefixed || near.length > 0
     ? {
-        error: `No ${prefixed ? `${prefixed[1]} ` : ''}type "${name}".${near.length > 0 ? ` Near matches: ${near.slice(0, 12).join(', ')}.` : ''} Topic "types" lists every documented type. A type registered by a plugin has no page here: introspect it live instead — pluginManager.getViewType('${name}') says whether it exists, and jb.inspect on an instance (session.addView('${name}', {}) for a view) lists its getters and actions.`,
+        error: `No ${prefixed ? `${prefixed[1]} ` : ''}type "${name}".${near.length > 0 ? ` Near matches: ${near.slice(0, 12).join(', ')}.` : ''} Topic "types" lists every documented type. A type registered by a plugin has no page here: introspect it live instead — jb.pluginManager.getViewType('${name}') says whether it exists, and jb.inspect on an instance (jb.view((await jb.addView({ type: '${name}' })).viewId) for a view) lists its getters and actions.`,
       }
     : undefined
 }

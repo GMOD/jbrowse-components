@@ -254,7 +254,7 @@ for (const v of variants) {
   }
 }
 const trackId = `variant-density-${Date.now()}`
-session.addSessionTrackConf({
+jb.session.addSessionTrackConf({
   type: 'QuantitativeTrack',
   trackId,
   name: 'variants per kb',
@@ -295,9 +295,9 @@ follow. The display has one y axis, so each pair's insert size goes in a
 separate track beside the coverage rather than a second axis on this one:
 
 ```js
-const source = session.getTrackById('volvox_alignments')
+const source = jb.session.getTrackById('volvox_alignments')
 const trackId = `insert-size-${Date.now()}`
-session.addSessionTrackConf({
+jb.session.addSessionTrackConf({
   type: 'AlignmentsTrack',
   trackId,
   name: 'insert size per pair',
@@ -637,7 +637,7 @@ const { viewId } = await jb.addView({
 })
 return {
   viewId,
-  views: session.views.map(v => `${v.id}: ${v.displayName ?? v.type}`),
+  views: jb.session.views.map(v => `${v.id}: ${v.displayName ?? v.type}`),
 }
 ```
 
@@ -654,7 +654,7 @@ track removed from the array is closed, and a display's own props are written as
 they stand. Copy the snapshot first, since it is frozen:
 
 ```js
-const doc = structuredClone(jb.mst.getSnapshot(session))
+const doc = structuredClone(jb.mst.getSnapshot(jb.session))
 const [view] = doc.views
 view.loc = 'ctgA:20,000-30,000'
 view.tracks = view.tracks.filter(t => t.type !== 'VariantTrack')
@@ -691,14 +691,14 @@ which is when hiding a track or a `fullPage` screenshot is the answer.
 ## Side by side
 
 Views stack down the page until the session is arranged into panels.
-`session.layoutViews` takes the same tree a session spec's `layout` does, with
-view ids (or indexes into `session.views`) in its leaves, and applies the order
-the leaves state. One panel per open view, left to right:
+`jb.session.layoutViews` takes the same tree a session spec's `layout` does,
+with view ids (or indexes into `jb.session.views`) in its leaves, and applies
+the order the leaves state. One panel per open view, left to right:
 
 ```js
-const seated = session.layoutViews({
+const seated = jb.session.layoutViews({
   direction: 'horizontal',
-  children: session.views.map(v => ({ views: [v.id] })),
+  children: jb.session.views.map(v => ({ views: [v.id] })),
 })
 return { seated, ...(await jb.waitReady(30000)) }
 ```
@@ -708,8 +708,8 @@ return { seated, ...(await jb.waitReady(30000)) }
   cell as tabs; a leaf with several ids stacks those views in one tab.
 - A leaf spelled with any other key throws naming it, and a layout that seats no
   view throws rather than leaving a blank tab.
-- `session.applyLayoutSpec` called directly skips the two throws above, so a bad
-  layout leaves the views stacked with no error.
+- `jb.session.applyLayoutSpec` called directly skips the two throws above, so a
+  bad layout leaves the views stacked with no error.
 
 ## See also
 
