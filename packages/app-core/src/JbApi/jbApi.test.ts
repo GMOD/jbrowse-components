@@ -1007,6 +1007,142 @@ describe('addTrack with a trackId the catalog already holds', () => {
   })
 })
 
+// The launch reports its settings in toasts, which a settleMs: 0 call never
+// reads and a browser agent's clip can cut: the call answers for them itself
+describe('addTrack reports the settings it was given', () => {
+  const displayConfig = ConfigurationSchema(
+    'TestReportDisplay',
+    {
+      height: { type: 'number', defaultValue: 100 },
+      rows: ConfigurationSchema('TestReportRows', {
+        sort: { type: 'stringArray', defaultValue: [] },
+      }),
+    },
+    { explicitIdentifier: 'displayId' },
+  )
+  const Display = mst.types
+    .model('TestReportDisplay', {
+      type: 'TestReportDisplay',
+      configuration: displayConfig,
+      resolution: 1,
+    })
+    .actions(() => ({
+      setScroll(_px: number) {},
+    }))
+  function jbShowing() {
+    const display = Display.create({ configuration: { displayId: 'd1' } })
+    const ownTracks: unknown[] = []
+    const view = {
+      id: 'v1',
+      type: 'LinearGenomeView',
+      assemblyNames: ['volvox'],
+      ownViews: [],
+      ownTracks,
+      launchTrack: async (trackId: string) => {
+        ownTracks.push({
+          configuration: { trackId },
+          activeDisplay: display,
+          compatibleDisplays: [
+            { type: 'TestReportDisplay' },
+            { type: 'LinearMarkDisplay' },
+          ],
+        })
+      },
+    }
+    const conf = {
+      trackId: 'genes',
+      type: 'FeatureTrack',
+      assemblyNames: ['volvox'],
+      adapter: { type: 'Gff3Adapter' },
+    }
+    const session = {
+      getTrackById: (id: string) => (id === conf.trackId ? conf : undefined),
+      views: [view],
+      assemblyNames: ['volvox'],
+      assemblyManager: { getCanonicalAssemblyName: () => undefined },
+    } as unknown as AbstractSessionModel
+    const jb = createJbApi({
+      rootModel: { session },
+      trackTypes: new Map([['FeatureTrack', {}]]),
+      hasAdapterType: () => false,
+      getTrackType: () => ({
+        displayTypes: [{ name: 'TestReportDisplay', adapterCapabilities: [] }],
+      }),
+      getViewType: () => ({ displayTypes: [{ name: 'TestReportDisplay' }] }),
+      resolveDisplayTypeRecord: (name: string) => ({ name }),
+    } as unknown as PluginManager)
+    return { jb, display }
+  }
+
+  it('names what was applied, what was not and why, without writing twice', async () => {
+    const { jb, display } = jbShowing()
+    const result = await jb.addTrack({
+      trackId: 'genes',
+      settings: {
+        height: 300,
+        resolution: 2,
+        sort: ['a'],
+        scroll: 5,
+        nonsense: 1,
+      },
+      settleMs: 0,
+    })
+    expect(result).toMatchObject({
+      shownInView: 'v1',
+      settings: {
+        applied: ['height', 'resolution'],
+        unapplied: [
+          { key: 'sort', reason: 'no-slot', owners: ['rows.sort'] },
+          { key: 'scroll', reason: 'setter-only' },
+          { key: 'nonsense', reason: 'no-slot' },
+        ],
+        failed: [],
+      },
+    })
+    expect(configuration.readConfObject(display.configuration, 'height')).toBe(
+      100,
+    )
+  })
+
+  it('points a display type the track was not switched to at launchTrack', async () => {
+    const { jb } = jbShowing()
+    expect(
+      await jb.addTrack({
+        trackId: 'genes',
+        settings: { type: 'TestReportDisplay' },
+        settleMs: 0,
+      }),
+    ).toMatchObject({ settings: { applied: ['type'], unapplied: [] } })
+    expect(
+      await jb.addTrack({
+        trackId: 'genes',
+        settings: { type: 'LinearMarkDisplay' },
+        settleMs: 0,
+      }),
+    ).toMatchObject({
+      settings: {
+        applied: [],
+        unapplied: [
+          {
+            key: 'type',
+            reason: 'display-type',
+            hint: expect.stringMatching(
+              /^still drawn as TestReportDisplay; view.launchTrack\('genes', \{\}, \{ type \}\) .*TestReportDisplay, LinearMarkDisplay$/,
+            ),
+          },
+        ],
+      },
+    })
+  })
+
+  it('says nothing of settings it was not given', async () => {
+    const { jb } = jbShowing()
+    expect(
+      await jb.addTrack({ trackId: 'genes', settleMs: 0 }),
+    ).not.toHaveProperty('settings')
+  })
+})
+
 // A name over a nested session has no right first answer. The named-but-missing
 // case already threw and listed the open views; the unnamed-and-plural case
 // does the same instead of taking the first, which restyled one row while the

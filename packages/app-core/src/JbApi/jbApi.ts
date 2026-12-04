@@ -4,10 +4,12 @@ import {
   setReExportRegistry,
 } from '@jbrowse/core/ReExports/registry'
 import {
+  applyConfSettings,
   getConf,
   getConfigurationSchemaDefinition,
   getConfigurationSchemaMetadata,
   hydrateTrackConfig,
+  isConfigurationModel,
   isSlotDefinitionEntry,
   readConfObject,
   shorthandTargets,
@@ -37,6 +39,10 @@ import {
   viewCanDisplayTrack,
   viewDisplayNames,
 } from '@jbrowse/core/util/tracks'
+import {
+  displaySetterName,
+  noSlotSetting,
+} from '@jbrowse/core/util/unknownSnapshotKeys'
 import { unknownKeysMessage } from '@jbrowse/core/util/withLaunchInput'
 // eslint-disable-next-line no-restricted-imports -- jb.mst hands scripts the whole MST namespace
 import * as mst from '@jbrowse/mobx-state-tree'
@@ -119,6 +125,7 @@ interface TrackSelf extends IStateTreeNode {
   type: string
   configuration: AnyConfigurationModel & { trackId: string }
   activeDisplay?: Record<string, unknown> & DisplaySelf
+  compatibleDisplays?: { type: string }[]
 }
 
 interface ViewSelf {
@@ -1784,7 +1791,7 @@ const JB_HELP = `jb drives this JBrowse app programmatically (window.jb in a bro
 
 Orient first: jb.sessionSummary(). Introspect, never guess: jb.listTracks(search?, limit?) answers { total, tracks } with the trackIds, search matching a trackId, name, track type or assembly; jb.describeSlots(jb.trackModel('someTrackId').activeDisplay.configuration) for the settings keys a display accepts, one line per slot, and jb.describeSlots(conf, 'rows') or (conf, 'rows.sort') for one slot's description, default and members — an unknown settings key is not an error, it lands in applyDisplaySettings' "unapplied" list as { key, reason }, so read the report; jb.inspect(node) — jb.view(), jb.trackModel('someTrackId'), jb.session.views[0] — for its getters, actions and modelType.
 
-The model is mobx-state-tree: mutate only through actions (raw assignment throws), and write display settings with track.applyDisplaySettings(settings). A display's grammar settings are its plot, activeDisplay.plot, by slot name: facet ('strand' or { field, sort? }), encoding.color ({ value: 'red' }, or a field, 'type' or { field: 'type', scale?: { domain?, range? } }), legend ({ show }), rows, unit (what a drawn read is on alignments: 'read' | 'chain'), sort (an alignments row order: 'split', or { field: 'strand', pos, refName }), encoding.y (the value axis: { scale: { type, domainMin, domainMax, fenceQuantile, share }, axis: { title, grid }, rules }, and on a quantitative track the plotted field), filter (['jexl:feature.score > 10']), and on a mark display marks and transform. Edit structuredClone(activeDisplay.plot), check it with activeDisplay.plotProblems(draft), which throws what a config refuses, and write it with track.applyDisplaySettings(draft), the same write as any other setting, which patches: a setting left out stays and null resets one; an object binding a field (encoding.color, rows.color, pileup.bases.encoding.color, facet, sort, a mark's encodings) is replaced whole; rows takes the members written, as below; and any other object (encoding, encoding.y, filter, a band) takes the members written, a null member resetting that member. An alignments track takes the same facet, its field a read dimension ('pairOrientation', 'mapq', ...) or a tag ('tags.HP'). LinearMarkDisplay plots a track's features as ggplot2 does, on a feature, alignments, variant or quantitative track, in seven settings: marks (a list drawn in order of { mark: 'bar' | 'point' | 'rule' | 'line' | 'rect' | 'text' | 'link', encoding: { y: 'score', x?, x2?, row?, color?, shape?, text?, size? on a point, strokeWidth? on a link, rule or line }, each a feature field or a jexl: expression, a constant written { value: 'red' }, transform?: steps such as { type: 'coverage' } or a bin then an aggregate, which fill the y they write, minBpPerPx?, maxBpPerPx? }), beside transform, facet, rows, encoding ({ y: { scale: { type, domainMin, domainMax, share }, axis: { title } } }) and filter. await view.launchTrack(trackId, {}, { type: 'LinearMarkDisplay', marks: [...] }) draws a track with it, shown already or not (on a GWASTrack, type 'LinearManhattanDisplay'). activeDisplay.notices names a mark the config cannot draw, or one whose field no loaded feature holds. Build views declaratively with jb.loadSessionSpec({ views: [{ type: 'LinearGenomeView', assembly, loc, tracks: [...] }] }), which replaces the session; jb.addView(oneViewSpec) opens one more view beside what is open; jb.setSession(document) rewrites the session as a document — what jb.mst.getSnapshot(jb.session) answers, edited: a view keeps its id and is patched in place, loc on it navigates, a { trackId } entry in its tracks opens that track. Act on a view with await view.navToLocString('BRCA1' or 'chr1:1-1000'), which also SHOWS the track whose search index answered a gene name unless a 4th arg { showHitTrack: false } says not to; await view.launchTrack(trackId, {}, settings) shows a track with settings, view.hideTrack(trackId) hides it. Arrange open views into panels with jb.session.layoutViews({ direction: 'horizontal', children: [{ views: [viewId] }, ...] }), a leaf naming view ids or jb.session.views indexes; await jb.fitToWindow() shrinks what is open until the session fits the window; add data with jb.addTrack({ location }) (a URL, or in JBrowse Desktop an absolute path), or show a track the catalog already holds with jb.addTrack({ trackId, settings? }); read data with await jb.getFeatures({ trackId, loc?, assembly?, viewId?, regions?, byteLimit? }), which renames refNames ("chr1" vs "1") so the file answers and reads on the worker the track's display uses; loc is a locstring ('chr1:1-1000', 1-based inclusive) or a region object ({ refName, start, end }, 0-based half-open, as jb.visibleRegions() answers and a feature's get('start') is), and a key either helper does not take throws. jb.session, jb.rootModel and jb.pluginManager are the live session, root model and plugin manager; write jb.session rather than a variable holding it, since a spec load replaces the session. Anything lower level is jb.require('@jbrowse/core/util') and friends, the module registry plugins link against, after one await jb.ensureRequire(). After changing anything, await jb.waitReady(ms) and read its notifications, notReady and (on JBrowse Web) pageErrors lists before trusting the screen; pageErrors are throws that raised no toast, each with ageMs, how long ago it last fired, and on JBrowse Web a settle you do not read still consumes its notifications and pageErrors; it answers settled: false rather than throwing when the timeout comes first. view.navToLocString and applyDisplaySettings do not settle, so read waitReady after them. A notReady entry with phase 'tooLarge' is a blank track behind a "too much data" banner: zoom in, or force it with track.applyDisplaySettings({ forceLoad: true }) over a gene-sized region; forcing a chromosome-wide load can crash the data worker.
+The model is mobx-state-tree: mutate only through actions (raw assignment throws), and write display settings with track.applyDisplaySettings(settings). A display's grammar settings are its plot, activeDisplay.plot, by slot name: facet ('strand' or { field, sort? }), encoding.color ({ value: 'red' }, or a field, 'type' or { field: 'type', scale?: { domain?, range? } }), legend ({ show }), rows, unit (what a drawn read is on alignments: 'read' | 'chain'), sort (an alignments row order: 'split', or { field: 'strand', pos, refName }), encoding.y (the value axis: { scale: { type, domainMin, domainMax, fenceQuantile, share }, axis: { title, grid }, rules }, and on a quantitative track the plotted field), filter (['jexl:feature.score > 10']), and on a mark display marks and transform. Edit structuredClone(activeDisplay.plot), check it with activeDisplay.plotProblems(draft), which throws what a config refuses, and write it with track.applyDisplaySettings(draft), the same write as any other setting, which patches: a setting left out stays and null resets one; an object binding a field (encoding.color, rows.color, pileup.bases.encoding.color, facet, sort, a mark's encodings) is replaced whole; rows takes the members written, as below; and any other object (encoding, encoding.y, filter, a band) takes the members written, a null member resetting that member. An alignments track takes the same facet, its field a read dimension ('pairOrientation', 'mapq', ...) or a tag ('tags.HP'). LinearMarkDisplay plots a track's features as ggplot2 does, on a feature, alignments, variant or quantitative track, in seven settings: marks (a list drawn in order of { mark: 'bar' | 'point' | 'rule' | 'line' | 'rect' | 'text' | 'link', encoding: { y: 'score', x?, x2?, row?, color?, shape?, text?, size? on a point, strokeWidth? on a link, rule or line }, each a feature field or a jexl: expression, a constant written { value: 'red' }, transform?: steps such as { type: 'coverage' } or a bin then an aggregate, which fill the y they write, minBpPerPx?, maxBpPerPx? }), beside transform, facet, rows, encoding ({ y: { scale: { type, domainMin, domainMax, share }, axis: { title } } }) and filter. await view.launchTrack(trackId, {}, { type: 'LinearMarkDisplay', marks: [...] }) draws a track with it, shown already or not (on a GWASTrack, type 'LinearManhattanDisplay'). activeDisplay.notices names a mark the config cannot draw, or one whose field no loaded feature holds. Build views declaratively with jb.loadSessionSpec({ views: [{ type: 'LinearGenomeView', assembly, loc, tracks: [...] }] }), which replaces the session; jb.addView(oneViewSpec) opens one more view beside what is open; jb.setSession(document) rewrites the session as a document — what jb.mst.getSnapshot(jb.session) answers, edited: a view keeps its id and is patched in place, loc on it navigates, a { trackId } entry in its tracks opens that track. Act on a view with await view.navToLocString('BRCA1' or 'chr1:1-1000'), which also SHOWS the track whose search index answered a gene name unless a 4th arg { showHitTrack: false } says not to; await view.launchTrack(trackId, {}, settings) shows a track with settings, view.hideTrack(trackId) hides it. Arrange open views into panels with jb.session.layoutViews({ direction: 'horizontal', children: [{ views: [viewId] }, ...] }), a leaf naming view ids or jb.session.views indexes; await jb.fitToWindow() shrinks what is open until the session fits the window; add data with jb.addTrack({ location }) (a URL, or in JBrowse Desktop an absolute path), or show a track the catalog already holds with jb.addTrack({ trackId, settings? }), either answering with what it made of the settings as { applied, unapplied, failed }; read data with await jb.getFeatures({ trackId, loc?, assembly?, viewId?, regions?, byteLimit? }), which renames refNames ("chr1" vs "1") so the file answers and reads on the worker the track's display uses; loc is a locstring ('chr1:1-1000', 1-based inclusive) or a region object ({ refName, start, end }, 0-based half-open, as jb.visibleRegions() answers and a feature's get('start') is), and a key either helper does not take throws. jb.session, jb.rootModel and jb.pluginManager are the live session, root model and plugin manager; write jb.session rather than a variable holding it, since a spec load replaces the session. Anything lower level is jb.require('@jbrowse/core/util') and friends, the module registry plugins link against, after one await jb.ensureRequire(). After changing anything, await jb.waitReady(ms) and read its notifications, notReady and (on JBrowse Web) pageErrors lists before trusting the screen; pageErrors are throws that raised no toast, each with ageMs, how long ago it last fired, and on JBrowse Web a settle you do not read still consumes its notifications and pageErrors; it answers settled: false rather than throwing when the timeout comes first. view.navToLocString and applyDisplaySettings do not settle, so read waitReady after them. A notReady entry with phase 'tooLarge' is a blank track behind a "too much data" banner: zoom in, or force it with track.applyDisplaySettings({ forceLoad: true }) over a gene-sized region; forcing a chromosome-wide load can crash the data worker.
 
 A row display's rows (variant, wiggle, MAF, the mark family) is one object written member by member, null resetting one. Its members: field, what one row is, on the variant display 'sample' or 'haplotype', a row per phased haplotype named '<sample> HP1', '<sample> HP2'; step, the row height in px or 'fit', on the variant display and the mark family; sort, the row names that lead, in order; labels, a text per row name; colors, a css color pinned per row name ({ HG002: 'red' }), over color; color, the rows colored by an attribute, 'population' or an object of field and scale; axis, what the sidebar draws: tree, labels, width, and grid but on MAF; tree, newick, or an object of newick and provenance; kept, the row names shown, [] showing every row and a list naming none showing none; filter, on the variant display, wiggle and the mark family, predicates over row attributes, ANDed, as [{ field: 'population', oneOf: ['EUR', 'AFR'] }], the attribute a samplesTsv column on the variant display, a subtrack's field such as group on wiggle, and group on the mark family, a row's name going in kept; and on the mark family groups, a list of match and group entries deriving the group attribute. A sample's name in sort, labels, colors, tree or kept stands for its haplotype rows, a sample's label showing on them as 'Mother HP1'. sort, labels, colors, tree and kept are keyed: a write changing field clears those it does not state, and the rest stay, but a switch between 'sample' and 'haplotype' clears nothing. Clustering runs once with no dialog when a display's runClustering is true (activeDisplay.setRunClustering(true), clusterRegion naming the locus), and writes rows.tree and rows.sort. The multi-way lanes' rows takes sort, labels and kept, by assembly name, where kept selects the lanes drawn, and no field or tree.
 
@@ -2150,11 +2157,76 @@ async function showTrack(
   // would run against a session that does not hold the track yet, and report
   // ready over it
   await viewSelf(view).launchTrack!(track.trackId, {}, args.settings)
+  const shown = viewTracks(view).find(
+    t => t.configuration.trackId === track.trackId,
+  )
+  const report =
+    args.settings && shown?.activeDisplay
+      ? settingsReport(pluginManager, shown, shown.activeDisplay, args.settings)
+      : undefined
   // 0 skips the settle, so several adds can share one jb.waitReady
   const settleMs = args.settleMs ?? ADD_TRACK_SETTLE_MS
   return {
     shownInView: view.id,
+    ...(report ? { settings: report } : {}),
     ...(settleMs > 0 ? await waitReady(settleMs, session, { signal }) : {}),
+  }
+}
+
+/**
+ * What the launch made of the settings, which it raised as toasts and does not
+ * return: the same write on a detached copy of the display's config, so
+ * nothing live is written twice. A key the display declares as a property
+ * landed through the display's snapshot, as the launch's own report allows.
+ */
+function settingsReport(
+  pluginManager: PluginManager,
+  track: TrackSelf,
+  display: NonNullable<TrackSelf['activeDisplay']>,
+  settings: Record<string, unknown>,
+) {
+  const { type, ...rest } = settings
+  const conf = display.configuration
+  const copy = getType(conf).create(getSnapshot(conf), { pluginManager })
+  const { applied, undeclared, failed } = isConfigurationModel(copy)
+    ? applyConfSettings(copy, rest)
+    : { applied: [], undeclared: rest, failed: [] }
+  const model = isStateTreeNode(display)
+    ? mst.asModelType(getType(display))
+    : undefined
+  const props = Object.keys(model?.properties ?? {})
+  const keys = Object.keys(undeclared)
+  const unapplied = keys
+    .filter(key => !props.includes(key))
+    .map(key =>
+      key && typeof display[displaySetterName(key)] === 'function'
+        ? { key, reason: 'setter-only' as const }
+        : noSlotSetting(getConfigurationSchemaMetadata(conf), key),
+    )
+  const requested =
+    typeof type === 'string'
+      ? (pluginManager.resolveDisplayTypeRecord(type)?.name ?? type)
+      : undefined
+  const switched = requested === undefined || requested === display.type
+  return {
+    applied: [
+      ...(type !== undefined && switched ? ['type'] : []),
+      ...applied,
+      ...keys.filter(key => props.includes(key)),
+    ],
+    unapplied: [
+      ...(switched
+        ? []
+        : [
+            {
+              key: 'type',
+              reason: 'display-type' as const,
+              hint: `still drawn as ${display.type}; view.launchTrack('${track.configuration.trackId}', {}, { type }) switches a shown track's display, to one of ${(track.compatibleDisplays ?? []).map(d => d.type).join(', ')}`,
+            },
+          ]),
+      ...unapplied,
+    ],
+    failed,
   }
 }
 

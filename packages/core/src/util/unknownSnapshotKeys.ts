@@ -61,6 +61,15 @@ export function owningSlots(
   return misnamed ? [...misnamedPaths(misnamed)] : memberPathsNamed(schema, key)
 }
 
+/** A key no slot of `schema` takes, with the slots it belongs in. */
+export function noSlotSetting(
+  schema: ConfigurationSchemaMetadata | undefined,
+  key: string,
+): UnappliedSetting {
+  const owners = owningSlots(schema, key)
+  return { key, reason: 'no-slot', ...(owners.length ? { owners } : {}) }
+}
+
 /** The action `setter-only` names: `height` -> `setHeight`. */
 export function displaySetterName(key: string) {
   return `set${capitalizeFirst(key)}`

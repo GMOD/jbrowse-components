@@ -26,7 +26,7 @@ import { DEFAULT_FEATURE_WIDGET } from '../../util/openFeatureWidget.ts'
 import { ElementId } from '../../util/types/mst.ts'
 import {
   displaySetterName,
-  owningSlots,
+  noSlotSetting,
 } from '../../util/unknownSnapshotKeys.ts'
 
 import type { AnyConfigurationModel } from '../../configuration/index.ts'
@@ -369,15 +369,9 @@ function stateModelFactory() {
             displaySetterName(key)
           ]
           if (typeof setter !== 'function') {
-            const owners = owningSlots(
-              getConfigurationSchemaMetadata(configuration),
-              key,
+            unapplied.push(
+              noSlotSetting(getConfigurationSchemaMetadata(configuration), key),
             )
-            unapplied.push({
-              key,
-              reason: 'no-slot',
-              ...(owners.length ? { owners } : {}),
-            })
           } else if (!options?.allowSetters) {
             unapplied.push({ key, reason: 'setter-only' })
           } else {
