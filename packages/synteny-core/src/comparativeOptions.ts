@@ -13,7 +13,8 @@ export interface ComparativeOptions extends BaseOptions {
   // pangenome graph, indexed on its reference alone) asks for this lane and
   // `targetAssemblyName` aligned to each other, read inside that window. The
   // records are on this lane's coordinates. An adapter declares that it
-  // serves these with the `lanePairsOnAnchor` capability.
+  // serves these with the `lanePairsOnAnchor` capability, and such a source's
+  // lanes name no changes or repeats in their headers (`namesLaneEvents`).
   queryAssemblyName?: string
   // Several `queryAssemblyName`/`targetAssemblyName` pairs on one anchor
   // window, answered together: a graph cuts the window once for all of them.
