@@ -1055,6 +1055,9 @@ importers:
       '@jbrowse/core':
         specifier: workspace:^
         version: link:../../packages/core
+      '@jbrowse/display-kit':
+        specifier: workspace:^
+        version: link:../../packages/display-kit
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
         version: 6.10.1(mobx@7.1.8)
@@ -1929,6 +1932,9 @@ importers:
       '@jbrowse/core':
         specifier: workspace:^
         version: link:../../packages/core
+      '@jbrowse/display-kit':
+        specifier: workspace:^
+        version: link:../../packages/display-kit
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
         version: 6.10.1(mobx@7.1.8)
@@ -1938,6 +1944,9 @@ importers:
       '@jbrowse/plugin-spreadsheet-view':
         specifier: workspace:^
         version: link:../spreadsheet-view
+      '@jbrowse/render-core':
+        specifier: workspace:^
+        version: link:../../packages/render-core
       '@jbrowse/sv-core':
         specifier: workspace:^
         version: link:../../packages/sv-core

@@ -29,9 +29,11 @@
   },
   "dependencies": {
     "@jbrowse/core": "workspace:^",
+    "@jbrowse/display-kit": "workspace:^",
     "@jbrowse/mobx-state-tree": "catalog:",
     "@jbrowse/plugin-circular-view": "workspace:^",
     "@jbrowse/plugin-spreadsheet-view": "workspace:^",
+    "@jbrowse/render-core": "workspace:^",
     "@jbrowse/sv-core": "workspace:^",
     "@jbrowse/synteny-core": "workspace:^",
     "@mui/icons-material": "catalog:",
