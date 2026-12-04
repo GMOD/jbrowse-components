@@ -323,7 +323,8 @@ session, not pixel coordinates from an earlier capture:
 arrow's tail. The full vocabulary is `Annotation` in `annotationOverlay.ts`,
 exported as types from this package. An anchor that resolves to nothing, or a
 callout that lands outside the image, fails the run rather than writing a
-picture with the callout missing or parked in a corner.
+picture with the callout missing or parked in a corner. So do a key the overlay
+does not read and an arrow whose ends are closer than its head is long.
 
 In a script, pass the same array as `annotations` to `captureJBrowse`, or call
 `drawAnnotations(page, annotations)` on the page `openJBrowse` returns.
