@@ -426,7 +426,7 @@ const seamLabel = {
     trackId: 'hbb-mane',
     fracY: 0.12,
   },
-  dx: -99,
+  dx: -115,
   dy: 55,
 }
 

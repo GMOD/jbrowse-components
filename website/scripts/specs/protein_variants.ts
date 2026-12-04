@@ -744,7 +744,7 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
         leader: true,
         anchor: MALARIA_GWAS_HIT,
         dx: 400,
-        dy: 0,
+        dy: -30,
       },
       {
         type: 'text',
@@ -765,12 +765,12 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
         anchor: {
           selector: '[data-testid="msa_canvas"]',
           alignX: 'left',
-          dx: 93,
+          dx: 92,
           alignY: 'top',
-          dy: 8,
+          dy: 152,
         },
-        dx: 150,
-        dy: -70,
+        dx: 25,
+        dy: -250,
       },
       {
         type: 'text',
