@@ -70,7 +70,7 @@ import {
 //
 // Everything still in the gap report belongs to one of two third-party view
 // types whose source is not in this repo: GraphGenomeView (`gfaLocation`,
-// `colorDomain`, `bubbleSpread`) and protein3d's ProteinView (`uniprotId`,
+// `colorDomain`, `layout.spread`) and protein3d's ProteinView (`uniprotId`,
 // `transcriptId`, `connectedView`, `sideBySide`, `zoomToBaseLevel`, and its
 // `height`). Their labels can be neither imported nor watched by the label check
 // that covers plugins/, products/ and packages/, so a path written from them
@@ -1450,10 +1450,28 @@ const graphCheckbox =
         }
       : undefined
 
+// the color scheme each node color field is offered as
+const GRAPH_COLOR_FIELDS: Record<string, string> = {
+  position: 'reference-position',
+  rank: 'stable-rank',
+  depth: 'depth',
+  length: 'node-length',
+}
+
+const graphColor = graphToolbarField('Color', GRAPH_COLOR_SCHEMES)
+
 const graphFields: Record<string, FieldRecipe> = {
-  layoutMode: graphToolbarField('Layout', GRAPH_LAYOUTS),
-  colorScheme: graphToolbarField('Color', GRAPH_COLOR_SCHEMES),
-  layoutQuality: (value, context) => {
+  'layout.mode': graphToolbarField('Layout', GRAPH_LAYOUTS),
+  'nodes.encoding.color': (value, context) => {
+    const field =
+      typeof value === 'object' && value !== null && 'field' in value
+        ? value.field
+        : undefined
+    return typeof field === 'string'
+      ? graphColor(GRAPH_COLOR_FIELDS[field], context)
+      : undefined
+  },
+  'layout.quality': (value, context) => {
     const option =
       typeof value === 'number' ? GRAPH_LAYOUT_QUALITIES[value] : undefined
     return option
@@ -1463,14 +1481,14 @@ const graphFields: Record<string, FieldRecipe> = {
         }
       : undefined
   },
-  bubbleSpread: graphSettingsField(
+  'layout.spread': graphSettingsField(
     'Bubble spread',
     GRAPH_BUBBLE_SPREADS,
     'Sets a floor on how long a node is drawn in the force layout, so a short allele is a visible arm rather than a speck. Does nothing in the anchored layouts, which place a node from its coordinates.',
   ),
   // a switch rather than a select, so it states its own state instead of naming
   // an option
-  drawPaths: (value, context) =>
+  'paths.show': (value, context) =>
     typeof value === 'boolean'
       ? {
           path: `${graphSettings(context)} → Draw paths (${value ? 'on' : 'off'})`,
@@ -1479,7 +1497,7 @@ const graphFields: Record<string, FieldRecipe> = {
       : undefined,
   // the select lists the GFA's own path names, so the figure's value IS the
   // option a reader picks
-  referencePath: (value, context) =>
+  'data.reference': (value, context) =>
     typeof value === 'string'
       ? {
           path: `${graphSettings(context)} → Reference path → ${value}`,
@@ -1488,21 +1506,21 @@ const graphFields: Record<string, FieldRecipe> = {
       : undefined,
   // the only numeric one of the graph settings, so it can't use the string
   // tables above
-  subgraphContext: (value, context) =>
+  'data.hops': (value, context) =>
     typeof value === 'number' && GRAPH_CONTEXTS[value]
       ? {
           path: `${graphSettings(context)} → Graph context → ${GRAPH_CONTEXTS[value]}`,
           note: 'How far the cut follows links out of the region. Each hop costs a query per off-reference segment already reached, so it stops at one by default.',
         }
       : undefined,
-  subgraphHaplotypes: (value, context) =>
+  'data.haplotypes': (value, context) =>
     Array.isArray(value)
       ? {
           path: `${graphSettings(context)} → Haplotypes`,
           note: 'The haplotypes a gbz-base cut is for, as lane names or PanSN prefixes; empty is every haplotype the graph holds.',
         }
       : undefined,
-  // the menu lists the cut's own walks, so the figure's layers name the rows a
+  // the menu lists the cut's own walks, so the figure's walks name the rows a
   // reader ticks
   walks: (value, context) => {
     if (!Array.isArray(value) || value.length === 0) {
@@ -1511,19 +1529,22 @@ const graphFields: Record<string, FieldRecipe> = {
     const menu = isGraphTrack(context)
       ? `${TRACK_MENU} → Haplotypes`
       : 'Graph view toolbar → Highlight haplotypes...'
-    const walks = value.map(layer => (layer as { walk: string }).walk)
+    const walks = value.flatMap(walk =>
+      typeof walk === 'object' && walk !== null && 'name' in walk
+        ? [walk.name]
+        : [],
+    )
     return {
       path: `${menu} → ${walks.join(', ')}`,
       note: "Lifts each walk out of the drawing as a lane of its own and fades the rest. Color highlighted... in the Haplotypes menu sets what a lane's color follows and its palette. The menu names each walk by the shortest part of its name that tells it apart.",
     }
   },
-  showBubbles: graphCheckbox('Show bubble halos'),
-  showGenes: graphCheckbox('Show genes on the backbone'),
-  showDeletionEdges: graphCheckbox('Show links that skip reference'),
+  'bubbles.show': graphCheckbox('Show bubble halos'),
+  'genes.show': graphCheckbox('Show genes on the backbone'),
+  'deletions.show': graphCheckbox('Show links that skip reference'),
 }
 
-// A graph track entry states the pane's settings under `pane`, which
-// specTrackSettings flattens; on any other display these names mean nothing.
+// On any display but a graph track these names mean nothing.
 const graphTrackFields: Record<string, FieldRecipe> = Object.fromEntries(
   Object.entries(graphFields).map(([field, recipe]) => [
     field,

@@ -25,17 +25,14 @@ const lgv = (track: object) => ({
   ],
 })
 
-test("a graph track's pane settings are track menu steps", () => {
+test("a graph track's settings are track menu steps", () => {
   const { titles, unmapped } = stepsOf(
     lgv({
       trackId: 'hprc_minigraph_segments',
       type: 'LinearGraphDisplay',
-      pane: {
-        layoutMode: 'force',
-        colorScheme: 'reference-position',
-        showBubbles: false,
-        bubbleSpread: 'open',
-      },
+      layout: { mode: 'force', spread: 'open' },
+      nodes: { encoding: { color: { field: 'position' } } },
+      bubbles: { show: false },
     }),
   )
   expect(titles).toEqual(
@@ -55,8 +52,7 @@ test('the same names on a standalone view name its toolbar', () => {
       {
         type: 'GraphGenomeView',
         gfaLocation: { uri: 'x.gfa' },
-        layoutMode: 'force',
-        showDeletionEdges: true,
+        spec: { layout: { mode: 'force' }, deletions: { show: true } },
       },
     ],
   })
@@ -68,15 +64,15 @@ test('the same names on a standalone view name its toolbar', () => {
   )
 })
 
-test('a pane on any other display is not a graph setting', () => {
+test('a graph setting on any other display is not a graph setting', () => {
   const { unmapped } = stepsOf(
     lgv({
       trackId: 'hprc_minigraph_segments',
       type: 'LinearBasicDisplay',
-      pane: { layoutMode: 'force' },
+      layout: { mode: 'force' },
     }),
   )
-  expect(unmapped).toEqual(['layoutMode'])
+  expect(unmapped).toEqual(['layout.mode'])
 })
 
 const graphFigureIn = (config: string) =>

@@ -157,12 +157,17 @@ function channelEntries(
   ])
 }
 
-/** A view's settings as the per-field walk reads them: one per channel. */
+/**
+ * A view's settings as the per-field walk reads them: one per channel, and a
+ * graph view's `spec` as a track's settings are.
+ */
 export function viewSettingEntries(view: Record<string, unknown>) {
   return Object.entries(view).flatMap(([key, value]): [string, unknown][] =>
     key === 'encoding' && isPlainObject(value)
       ? channelEntries(key, value)
-      : [[key, value]],
+      : key === 'spec' && isPlainObject(value)
+        ? flatSettings(value)
+        : [[key, value]],
   )
 }
 
@@ -214,6 +219,12 @@ const BAND_OBJECTS = new Set([
   'axis',
   'genotypes',
   'connectors',
+  'layout',
+  'nodes',
+  'bubbles',
+  'genes',
+  'deletions',
+  'paths',
 ])
 
 // A band's `show` and `mark` are the "Per-read arcs" and "Read cloud" checkboxes,
