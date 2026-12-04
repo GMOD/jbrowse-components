@@ -23,6 +23,62 @@ export function routesUsed(code: string, routes: string[]) {
   )
 }
 
+const ERROR_POSITION =
+  /at code line (\d+), column (\d+)|<anonymous>:(\d+):(\d+)/
+
+function routeAt(code: string, used: string[], line: number, column: number) {
+  const text = code.split('\n')[line - 1] ?? ''
+  const start = text.lastIndexOf(';', column - 2) + 1
+  const end = text.indexOf(';', column - 1)
+  const statement = text.slice(start, end === -1 ? undefined : end)
+  const calls = used
+    .flatMap(route =>
+      [...statement.matchAll(new RegExp(`\\.${route}\\b`, 'g'))].map(m => ({
+        route,
+        index: start + m.index,
+      })),
+    )
+    .sort((a, b) => a.index - b.index)
+  const before = calls.filter(c => c.index < column - 1)
+  return before.at(-1) ?? calls.at(-1)
+}
+
+export function blamedRoutes(code: string, used: string[], errorText: string) {
+  const position = ERROR_POSITION.exec(errorText)
+  if (position) {
+    const at = routeAt(
+      code,
+      used,
+      Number(position[1] ?? position[3]),
+      Number(position[2] ?? position[4]),
+    )
+    return at ? [at.route] : []
+  } else {
+    const message = errorText.split(' — ')[0] ?? ''
+    return used.filter(route => new RegExp(`\\.${route}\\b`).test(message))
+  }
+}
+
+function hasText(block: unknown): block is { text: string } {
+  return (
+    typeof block === 'object' &&
+    block !== null &&
+    'text' in block &&
+    typeof block.text === 'string'
+  )
+}
+
+export function toolResultText(content: unknown) {
+  return typeof content === 'string'
+    ? content
+    : Array.isArray(content)
+      ? content
+          .filter(hasText)
+          .map(block => block.text)
+          .join('')
+      : ''
+}
+
 export interface RouteRun {
   pass: boolean
   routeCalls: Record<string, number>

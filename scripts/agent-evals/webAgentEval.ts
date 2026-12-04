@@ -1,11 +1,13 @@
 // Browser-agent eval: the desktop eval's twin for jbrowse-web driven through
-// the Claude in Chrome extension. For each task in tasks.ts it resets the
-// volvox baseline in the page, runs a real `claude -p --chrome` session, then
-// grades the PAGE STATE through the bridge pageBridge.ts injects into the
-// served build. The transcript is counted, never graded.
+// the Claude in Chrome extension. For each task in tasks.ts it opens the
+// task's hosted config or the volvox baseline in the page, runs a real
+// `claude -p --chrome` session, then grades the PAGE STATE through the bridge
+// pageBridge.ts injects into the served build. The transcript is counted,
+// never graded.
 //
 // What differs from the desktop eval is what the browser client is: no docs
-// tool, a 45 s budget per evaluation, sanitized results, and `window.jb`
+// tool (the docs site is allowed in a new tab), a 45 s budget per evaluation,
+// results clipped at 1,000 characters or blocked whole, and `window.jb`
 // found by the agent rather than handed to it. By default the agent gets one
 // line saying window.jb exists, the way the side-panel clip tells a viewer;
 // `--guide` appends the live-model guide as system prompt, the condition
@@ -27,6 +29,13 @@ import path from 'node:path'
 import readline from 'node:readline'
 import { fileURLToPath } from 'node:url'
 
+import {
+  blamedRoutes,
+  briefedRoutes,
+  rollUpRoutes,
+  routesUsed,
+  toolResultText,
+} from './jbUsage.ts'
 import { servePageBridge } from './pageBridge.ts'
 import {
   BASELINE_SPEC,
@@ -73,8 +82,11 @@ interface StreamEvent {
   message?: {
     content?: {
       type: string
+      id?: string
       name?: string
-      input?: { action?: string }
+      input?: { action?: string; text?: string }
+      tool_use_id?: string
+      content?: unknown
       is_error?: boolean
     }[]
   }
@@ -165,20 +177,37 @@ function openTab(url: string) {
   }).unref()
 }
 
-function count(events: StreamEvent[]) {
+function count(events: StreamEvent[], routes: string[]) {
   const calls = {
     javascript: 0,
     navigate: 0,
     screenshots: 0,
     other: 0,
     errored: 0,
+    truncated: 0,
+    blocked: 0,
+    helpReads: 0,
   }
+  const routeCalls: Record<string, number> = {}
+  const routeErrors: Record<string, number> = {}
+  const routesById = new Map<string, string[]>()
+  const codeById = new Map<string, string>()
   for (const ev of events) {
     for (const block of ev.message?.content ?? []) {
       if (block.type === 'tool_use') {
         const name = (block.name ?? '').replace(/^mcp__claude-in-chrome__/, '')
         if (name === 'javascript_tool') {
           calls.javascript += 1
+          const code = block.input?.text ?? ''
+          const used = routesUsed(code, routes)
+          routesById.set(block.id ?? '', used)
+          codeById.set(block.id ?? '', code)
+          if (code.includes('jb.help')) {
+            calls.helpReads += 1
+          }
+          for (const route of used) {
+            routeCalls[route] = (routeCalls[route] ?? 0) + 1
+          }
         } else if (name === 'navigate') {
           calls.navigate += 1
         } else if (
@@ -191,14 +220,30 @@ function count(events: StreamEvent[]) {
           calls.other += 1
         }
       }
-      if (block.type === 'tool_result' && block.is_error) {
-        calls.errored += 1
+      if (block.type === 'tool_result') {
+        const text = toolResultText(block.content)
+        const used = routesById.get(block.tool_use_id ?? '')
+        const code = codeById.get(block.tool_use_id ?? '') ?? ''
+        if (used && !code.includes('jb.help') && text.includes('[TRUNCATED]')) {
+          calls.truncated += 1
+        }
+        if (used && text.includes('[BLOCKED:')) {
+          calls.blocked += 1
+        }
+        if (block.is_error) {
+          calls.errored += 1
+          for (const route of blamedRoutes(code, used ?? [], text)) {
+            routeErrors[route] = (routeErrors[route] ?? 0) + 1
+          }
+        }
       }
     }
   }
   const result = events.find(ev => ev.type === 'result')
   return {
     ...calls,
+    routeCalls,
+    routeErrors,
     turns: result?.num_turns ?? 0,
     seconds: Math.round((result?.duration_ms ?? 0) / 1000),
     usd: Number((result?.total_cost_usd ?? 0).toFixed(3)),
@@ -224,7 +269,7 @@ const guide = withGuide
   ? `\n\n# Reference for the jb library\n${fs.readFileSync(path.join(repoRoot, 'website/docs/agents_live_model.md'), 'utf8')}`
   : ''
 const systemPromptFor = (appUrl: string, outside: boolean) =>
-  `You are driving JBrowse Web, a genome browser, through the Claude in Chrome tools. The JBrowse tab is already open at ${appUrl} in the only connected browser, whose deviceId is ${deviceId}: call select_browser with it before the first browser action and do not ask which browser to use. The page exposes a helper library on window.jb; evaluate jb.help for the contract, then orient with jb.sessionSummary(). javascript_tool returns the last expression of the code you pass. Do the task, verify the result, then reply with one line. Do not ask questions; ${outside ? 'you also have a shell and file tools, so keep every file you make in your working directory. JBrowse Web in the browser cannot read local file paths.' : 'do not open other sites.'}${guide}`
+  `You are driving JBrowse Web, a genome browser, through the Claude in Chrome tools. The JBrowse tab is already open at ${appUrl} in the only connected browser, whose deviceId is ${deviceId}: call select_browser with it before the first browser action and do not ask which browser to use. The page exposes a helper library on window.jb; evaluate jb.help for the contract, then orient with jb.sessionSummary(). javascript_tool returns the last expression of the code you pass. Do the task, verify the result, then reply with one line. Do not ask questions; ${outside ? 'you also have a shell and file tools, so keep every file you make in your working directory. JBrowse Web in the browser cannot read local file paths.' : 'you may read the JBrowse docs at https://jbrowse.org/jb2/docs/ in a new tab and close it when done, but do the task only in the JBrowse tab you were given; do not open other sites.'}${guide}`
 
 // The tab the agent drove is reloaded at the config so every task starts from
 // the same page; a tab the agent left on another origin has no bridge to
@@ -276,6 +321,11 @@ interface RunMetrics {
   screenshots: number
   other: number
   errored: number
+  truncated: number
+  blocked: number
+  helpReads: number
+  routeCalls: Record<string, number>
+  routeErrors: Record<string, number>
   turns: number
   seconds: number
   usd: number
@@ -286,10 +336,18 @@ const tasks = selectTasks(taskSet, filter, 'web').filter(
   t => only.length === 0 || only.includes(t.name),
 )
 const metrics: RunMetrics[] = []
+let routes: string[] = []
 try {
   for (const task of tasks) {
     for (let run = 1; run <= runs; run++) {
       await resetPage(task)
+      if (routes.length === 0) {
+        const briefing = (await evaluateLive(
+          'return { members: Object.keys(jb), help: jb.help }',
+          30_000,
+        )) as { members: string[]; help: string }
+        routes = briefedRoutes(briefing.help, briefing.members)
+      }
       if (task.setup) {
         await evaluateLive(task.setup, 120_000)
       }
@@ -304,7 +362,7 @@ try {
         40,
         task.outside === true,
       )
-      const counted = count(events)
+      const counted = count(events, routes)
       let verdict: { pass: boolean; detail: unknown }
       try {
         if (task.check) {
@@ -344,7 +402,7 @@ try {
         JSON.stringify({ task, row, events }, null, 2),
       )
       console.log(
-        `${row.pass ? 'pass' : 'FAIL'}  ${task.name.padEnd(20)} js=${row.javascript} nav=${row.navigate} shots=${row.screenshots} other=${row.other} err=${row.errored} turns=${row.turns} ${row.seconds}s $${row.usd}`,
+        `${row.pass ? 'pass' : 'FAIL'}  ${task.name.padEnd(20)} js=${row.javascript} nav=${row.navigate} shots=${row.screenshots} other=${row.other} err=${row.errored} clipped=${row.truncated} blocked=${row.blocked} help=${row.helpReads} turns=${row.turns} ${row.seconds}s $${row.usd}`,
       )
       if (!row.pass) {
         console.log(`      ${JSON.stringify(row.detail)}`)
@@ -360,11 +418,20 @@ const passed = metrics.filter(m => m.pass).length
 const sum = (key: keyof RunMetrics) =>
   metrics.reduce((a, m) => a + Number(m[key]), 0)
 console.log(
-  `\n${passed}/${metrics.length} passed on ${model} in Chrome${withGuide ? ' with the guide' : ''}; javascript ${sum('javascript')}, navigate ${sum('navigate')}, screenshots ${sum('screenshots')}, errored ${sum('errored')}, ${sum('seconds')}s, $${sum('usd').toFixed(2)}`,
+  `\n${passed}/${metrics.length} passed on ${model} in Chrome${withGuide ? ' with the guide' : ''}; javascript ${sum('javascript')}, navigate ${sum('navigate')}, screenshots ${sum('screenshots')}, errored ${sum('errored')}, clipped ${sum('truncated')}, blocked ${sum('blocked')}, help reads ${sum('helpReads')}, ${sum('seconds')}s, $${sum('usd').toFixed(2)}`,
 )
 fs.writeFileSync(
   path.join(outDir, 'summary.json'),
-  JSON.stringify({ model, guide: withGuide, metrics }, null, 2),
+  JSON.stringify(
+    {
+      model,
+      guide: withGuide,
+      routes: rollUpRoutes(metrics, routes),
+      metrics,
+    },
+    null,
+    2,
+  ),
 )
 console.log(`results: ${outDir}`)
 process.exitCode = passed === metrics.length ? 0 : 1

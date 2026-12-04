@@ -35,7 +35,7 @@ export interface EvalTask {
   tutorial?: boolean
   // needs a local path, which only Desktop reads
   desktopOnly?: boolean
-  // A hosted config the Web eval opens in place of the volvox baseline
+  // A hosted config both evals open in place of the volvox baseline
   config?: string
   // Needs work outside the app: a shell, local files, command-line tools.
   // Claude Code gets its own Bash and file tools for it, and WORK in the

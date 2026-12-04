@@ -1,8 +1,8 @@
 // Agent eval: launches the built app, and for each task in scripts/agent-evals/tasks.ts
-// resets the volvox baseline, runs a real `claude -p` session against the MCP
-// server, then grades the SESSION STATE over the bridge. The transcript is
-// counted, never graded: run_javascript calls, errored calls, docs reads,
-// screenshots, turns, seconds, dollars.
+// opens the task's hosted config or the volvox baseline, runs a real
+// `claude -p` session against the MCP server, then grades the SESSION STATE
+// over the bridge. The transcript is counted, never graded: run_javascript
+// calls, errored calls, docs reads, screenshots, turns, seconds, dollars.
 //
 // A filmed take is one sample a day; this is a dozen tasks in minutes, so a
 // change to the instructions, the docs or `jb` is judged by calls-to-success
@@ -46,9 +46,11 @@ import path from 'node:path'
 import readline from 'node:readline'
 
 import {
+  blamedRoutes,
   briefedRoutes,
   rollUpRoutes,
   routesUsed,
+  toolResultText,
 } from '../../../scripts/agent-evals/jbUsage.ts'
 import {
   BASELINE_SPEC,
@@ -57,7 +59,12 @@ import {
   selectTasks,
   stageWork,
 } from '../../../scripts/agent-evals/tasks.ts'
-import { desktopRoot, openVolvox, repoRoot } from './mcpHarness.ts'
+import {
+  desktopRoot,
+  openVolvox,
+  repoRoot,
+  volvoxConfig,
+} from './mcpHarness.ts'
 
 import type { TaskSet } from '../../../scripts/agent-evals/tasks.ts'
 import type { McpClient } from './mcpHarness.ts'
@@ -281,6 +288,7 @@ function count(events: StreamEvent[], routes: string[]) {
   // tool_use that id belongs to
   const nameById = new Map<string, string>()
   const routesById = new Map<string, string[]>()
+  const codeById = new Map<string, string>()
   let images = 0
   for (const ev of events) {
     for (const block of ev.message?.content ?? []) {
@@ -291,9 +299,11 @@ function count(events: StreamEvent[], routes: string[]) {
         }
         if (name === 'run_javascript') {
           calls.runJavascript += 1
-          const used = routesUsed(String(block.input?.code ?? ''), routes)
+          const code = String(block.input?.code ?? '')
+          const used = routesUsed(code, routes)
           if (block.id) {
             routesById.set(block.id, used)
+            codeById.set(block.id, code)
           }
           for (const route of used) {
             routeCalls[route] = (routeCalls[route] ?? 0) + 1
@@ -314,7 +324,11 @@ function count(events: StreamEvent[], routes: string[]) {
       if (block.type === 'tool_result') {
         if (block.is_error) {
           calls.errored += 1
-          for (const route of routesById.get(block.tool_use_id ?? '') ?? []) {
+          for (const route of blamedRoutes(
+            codeById.get(block.tool_use_id ?? '') ?? '',
+            routesById.get(block.tool_use_id ?? '') ?? [],
+            toolResultText(block.content),
+          )) {
             routeErrors[route] = (routeErrors[route] ?? 0) + 1
           }
         }
@@ -435,10 +449,20 @@ try {
         detail: undefined,
       }
       try {
-        await session.client.callJson('run_javascript', {
-          code: BASELINE_SPEC,
-          timeoutMs: 120_000,
-        })
+        const opened = (await session.client.callJson('open', {
+          target: task.config ?? volvoxConfig,
+        })) as { note?: string; warning?: string }
+        if (opened.note || opened.warning) {
+          throw new Error(
+            `open ${task.config ?? 'volvox'}: ${opened.note ?? opened.warning}`,
+          )
+        }
+        if (!task.config) {
+          await session.client.callJson('run_javascript', {
+            code: BASELINE_SPEC,
+            timeoutMs: 120_000,
+          })
+        }
         if (task.setup) {
           await session.client.callJson('run_javascript', {
             code: task.setup,
