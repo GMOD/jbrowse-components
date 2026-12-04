@@ -272,8 +272,9 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     ],
   }),
   // ALEN 1978 (dm6), then 12748 (Canton-S_A1's form), 7257, 17241
-  // (BOG1_A2's), 40016 (BER1_B1's), 8042 (RVC3_B4's), 5256. The 15,246 bp
-  // s81728 is the copy A2 and B1 walk; the 4,853 bp s78371 is A1's alone.
+  // (BOG1_A2's), 40016 (BER1_B1's), 8042 (RVC3_B4's), 5256. In the walk
+  // graph A2 and CantonS_Yunnan take 15,670 bp of their own from 13610 to
+  // 13612, and 5.3, 6.1, 10.8 and 38 kb insertions all leave after 13611.
   locusSpec({
     name: 'pangenome/fly_cyp28d1',
     species: fly,
@@ -292,8 +293,20 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       rowCallout(fly, CYP28D1_RECORD, 'BOG1_A2', 'A2, 15 kb longer', 260, -10),
       rowCallout(fly, CYP28D1_RECORD, 'BER1_B1', 'B1, 38 kb longer', 260, 40),
       rowCallout(fly, CYP28D1_RECORD, 'RVC3_B4', 'B4, 6.1 kb longer', 260, 90),
-      graphCallout(fly, 's81728', "A2's and B1's 15 kb copy", 200, 0),
-      graphCallout(fly, 's78371', 'Canton-S_A1 alone: 4.9 kb', -350, -90),
+      graphCallout(
+        fly,
+        'ins:13610:15668:13612+',
+        "A2's and CantonS_Yunnan's 15.7 kb",
+        200,
+        0,
+      ),
+      graphCallout(
+        fly,
+        'ins:13611:10770+',
+        'insertions of 5.3 to 38 kb leave here',
+        -350,
+        -90,
+      ),
     ],
   }),
   locusSpec({
@@ -309,7 +322,13 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
         'BDSC_156',
         '7.5 kb insertion (DM412)',
       ),
-      graphCallout(fly, 's120265', "BDSC_156's 7.5 kb DM412 loop", 200, -60),
+      graphCallout(
+        fly,
+        'ins:32782:7511+',
+        "BDSC_156's 7.5 kb DM412 loop",
+        200,
+        -60,
+      ),
     ],
   }),
   locusSpec({
@@ -321,7 +340,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     annotations: [
       graphCallout(
         fly,
-        's63071',
+        '63071+',
         'the Doc, 4.5 kb, skipped by 7 strains',
         -60,
         -50,
@@ -711,12 +730,12 @@ function flyThreadsSpec({
   }
 }
 
-// From the walk file: A1 and B4 leave dm6 at chr2L:5,202,524 for 11.3 kb of
-// their own and rejoin at 5,207,788; A1 alone adds 4.7 kb inside Cyp28d1 at
-// 5,211,418; A2 adds 15.3 kb there. The graph track folds each run of
-// unbranched segments into one node, named first~last for a reference run
-// and ins:<segment before>:<bp>[:<segment after>] for a walk's own.
-const DOC_NODE = '7944835~7944849+'
+// From the walk file: A1 (10.8 kb) and B4 (6.1 kb) leave dm6 after 13611 and
+// rejoin at 13612; A2 takes 15.7 kb of its own from 13610 to 13612, skipping
+// 13611. The graph track folds each run of unbranched segments into one node,
+// named first~last for a reference run and ins:<segment before>:<bp>[:<segment
+// after>] for a walk's own.
+const DOC_NODE = '63071+'
 
 export const flyThreadsSpecs: ScreenshotSpec[] = [
   flyThreadsSpec({
@@ -726,18 +745,12 @@ export const flyThreadsSpecs: ScreenshotSpec[] = [
     assemblies: ['Canton-S_A1', 'RVC3_B4', 'BOG1_A2'],
     annotations: [
       loopCallout(
-        'ins:488222:11322:488558+',
-        "B4's 6 kb duplication, which A1 shares",
+        'ins:13611:10770+',
+        'A1 (10.8 kb) and B4 (6.1 kb) leave dm6 here',
         0,
         110,
       ),
-      loopCallout(
-        'ins:488843:4704+',
-        "4.7 kb inside Cyp28d1, A1's thread alone",
-        120,
-        110,
-      ),
-      loopCallout('ins:488843:15263+', "A2's 15 kb second copy", 110, -70),
+      loopCallout('ins:13610:15668:13612+', "A2's own 15.7 kb", 110, -70),
     ],
   }),
   // BDSC_156 leaves dm6 at chr2R:15,953,908 for 7.5 kb and returns to the
@@ -749,17 +762,15 @@ export const flyThreadsSpecs: ScreenshotSpec[] = [
     assemblies: ['BDSC_156', 'BDSC_1282'],
     annotations: [
       loopCallout(
-        'ins:3227581:7504+',
+        'ins:32782:7511+',
         "BDSC_156's 7.5 kb DM412 insertion",
         180,
         40,
       ),
     ],
   }),
-  // dm6's Doc is 7944835-7944849 at chr3R:25,324,411-25,328,923; the
-  // assemblies without it jump from 7944831's end to the other side.
-  // SAM_HiFi lacks it in the callset, but the build binned its unsplit chr3
-  // as ambiguous, so it has no walk here.
+  // dm6's Doc is node 63071 at chr3R:25,324,411-25,328,923; the seven
+  // assemblies without it step from 63070 to 63072.
   flyThreadsSpec({
     name: 'pangenome/fly_chkov1_threads',
     loc: 'chr3R:25,320,001-25,335,000',
@@ -779,26 +790,13 @@ export const flyThreadsSpecs: ScreenshotSpec[] = [
       loopCallout(DOC_NODE, "dm6's Doc, which Canton-S_A1 shares", 140, 100),
       {
         type: 'text',
-        text: 'six strains walk straight past it',
+        text: 'seven strains walk straight past it',
         fontSize: 18,
         leader: true,
         // the arc over the Doc is an edge, so it is reached from the Doc node
         anchor: { trackId: WALKS_TRACK, graphNode: DOC_NODE, dy: -60 },
         dx: 0,
         dy: -90,
-      },
-      {
-        type: 'text',
-        text: 'no thread: its chr3 is not in the graph',
-        fontSize: 18,
-        leader: true,
-        anchor: {
-          trackId: fly.vcf,
-          loc: 'chr3R:25,327,000',
-          row: 'SAM_HiFi',
-        },
-        dx: 300,
-        dy: 0,
       },
     ],
   }),
