@@ -116,8 +116,8 @@ export async function resolveAgainstConfig(
   const options = given.spec
     ? { ...given, spec: sessionSpecOf(given.spec) }
     : given
+  assertCoherentOptions(options)
   if (options.comparative) {
-    assertCoherentOptions(options)
     return resolveHostedComparative(options.comparative, options)
   }
   const { genome, assembly, tracks, spec, session } = options

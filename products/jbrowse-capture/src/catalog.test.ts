@@ -127,6 +127,14 @@ describe('against a served config', () => {
     expect(params.get('tracks')).toBe('hg38-clinvarMain')
   })
 
+  test('two sources for the config fail before either is fetched', async () => {
+    const fetched = jest.spyOn(globalThis, 'fetch')
+    await expect(
+      resolveAgainstConfig({ genome: 'hg38', config: 'data/config.json' }),
+    ).rejects.toThrow('pass a hosted genome or a config URL, not both')
+    expect(fetched).not.toHaveBeenCalled()
+  })
+
   test('a typo fails before any browser launches', async () => {
     await expect(
       resolveAgainstConfig({

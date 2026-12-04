@@ -16,12 +16,7 @@ import {
 } from './session.ts'
 import { sessionOverflowInPage } from './sessionOverflow.ts'
 import { sessionSummaryInPage } from './sessionSummary.ts'
-import {
-  PUBLIC_INSTANCE,
-  assertCoherentOptions,
-  jbrowseUrl,
-  trackIdOf,
-} from './url.ts'
+import { PUBLIC_INSTANCE, jbrowseUrl, trackIdOf } from './url.ts'
 
 import type { Annotation } from './annotationOverlay.ts'
 import type { LaunchOptions } from './browser.ts'
@@ -58,7 +53,6 @@ async function prepareOpen(options: OpenOptions) {
     trackIds,
     ...given
   } = options
-  assertCoherentOptions(given)
   const [urlOptions] = await Promise.all([
     resolveAgainstConfig(given),
     assertSupportedInstance(given.instance ?? PUBLIC_INSTANCE),
