@@ -292,17 +292,23 @@ describe('run_javascript envelope', () => {
   })
 
   describe('a page error', () => {
-    beforeEach(() => {
-      document.body.innerHTML = '<div data-app-phase="ready"></div>'
-      watchPageErrors()
-      drainPageErrors()
-    })
-
     function raise(message: string) {
       window.dispatchEvent(
         Object.assign(new Event('error'), { error: new TypeError(message) }),
       )
     }
+
+    beforeEach(() => {
+      document.body.innerHTML = '<div data-app-phase="ready"></div>'
+      watchPageErrors()
+      drainPageErrors()
+      Object.assign(globalThis, { __mcpRaise: raise })
+    })
+
+    afterEach(() => {
+      Reflect.deleteProperty(globalThis, '__mcpRaise')
+      Reflect.deleteProperty(globalThis, '__mcpParkedJob')
+    })
 
     it('reaches both the settle the code read and the answer', async () => {
       const { pluginManager } = fakeApp()
@@ -324,19 +330,49 @@ describe('run_javascript envelope', () => {
       )
     })
 
-    it('folds a repeat after the settle into one entry', async () => {
+    it('folds a repeat after the settle into one entry, aged from its last firing', async () => {
       const { pluginManager } = fakeApp()
-      ;(globalThis as Record<string, unknown>).__mcpRaise = raise
       raise('again')
       const answer = await run(
         pluginManager,
-        'await jb.waitReady(5000); globalThis.__mcpRaise("again"); return 1',
+        'await jb.waitReady(5000); await new Promise(r => setTimeout(r, 10000)); globalThis.__mcpRaise("again"); return 1',
       )
-      delete (globalThis as Record<string, unknown>).__mcpRaise
+      expect(answer.pageErrors).toEqual([
+        expect.objectContaining({ message: 'TypeError: again', count: 2 }),
+      ])
+      expect(answer).toMatchObject({ pageErrors: [{ ageMs: 1000 }] })
+    })
+
+    it('keeps the newest twenty and counts the rest as dropped', async () => {
+      const { pluginManager } = fakeApp()
+      const answer = await run(
+        pluginManager,
+        'for (let s = 0; s < 3; s++) { for (let i = 0; i < 25; i++) { globalThis.__mcpRaise(`e${s}-${i}`) } await jb.waitReady(5000) } return 1',
+      )
+      expect(answer.pageErrors).toHaveLength(21)
       expect(answer).toMatchObject({
-        pageErrors: [{ message: 'TypeError: again', count: 2 }],
+        pageErrors: expect.arrayContaining([
+          { source: 'dropped', message: '55 earlier page error(s) dropped' },
+        ]),
       })
-      expect(answer.pageErrors).toHaveLength(1)
+    })
+
+    it('reaches the screenshot settle when a parked job drained it', async () => {
+      const { pluginManager } = fakeApp()
+      await run(
+        pluginManager,
+        'globalThis.__mcpParkedJob = (async () => { await new Promise(r => setTimeout(r, 10000)); globalThis.__mcpRaise("late"); return jb.waitReady(5000) })(); return 1',
+      )
+      const parked: unknown = Reflect.get(globalThis, '__mcpParkedJob')
+      await parked
+      const settle = handleMcpRequest(
+        { id: 2, tool: 'wait_ready', args: { timeoutMs: 5000 } },
+        pluginManager,
+      )
+      await Promise.allSettled([settle, jest.runAllTimersAsync()])
+      expect(await settle).toMatchObject({
+        pageErrors: [{ message: 'TypeError: late' }],
+      })
     })
   })
 })

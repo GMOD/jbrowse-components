@@ -260,42 +260,71 @@ function notificationsText(
     : ''
 }
 
-// A page error is drained once, so the answer keeps a copy of what jb's settles
-// reported
-const pageErrorsSeenByCode: { error: PageError; drainedAt: number }[] = []
+const MAX_HELD_PAGE_ERRORS = 20
+
+type CountedPageError = Extract<PageError, { count: number }>
+type HeldPageError = Omit<CountedPageError, 'ageMs'> & { lastAt: number }
+
+let heldPageErrors: HeldPageError[] = []
+let heldDroppedCount = 0
+
+function droppedCount(error: PageError) {
+  return 'count' in error ? 0 : Number.parseInt(error.message, 10) || 1
+}
+
+function hold(errors: PageError[], now: number) {
+  const byKey = new Map(
+    heldPageErrors.map(h => [`${h.source}\n${h.message}`, h]),
+  )
+  for (const error of errors) {
+    if ('count' in error) {
+      const key = `${error.source}\n${error.message}`
+      const earlier = byKey.get(key)
+      byKey.set(key, {
+        source: error.source,
+        message: error.message,
+        count: (earlier?.count ?? 0) + error.count,
+        lastAt: Math.max(earlier?.lastAt ?? -Infinity, now - error.ageMs),
+      })
+    } else {
+      heldDroppedCount += droppedCount(error)
+    }
+  }
+  const newestLast = [...byKey.values()].sort((a, b) => a.lastAt - b.lastAt)
+  for (const evicted of newestLast.slice(0, -MAX_HELD_PAGE_ERRORS)) {
+    heldDroppedCount += evicted.count
+  }
+  heldPageErrors = newestLast.slice(-MAX_HELD_PAGE_ERRORS)
+}
 
 function drainForCode() {
   const drained = drainPageErrors()
-  const drainedAt = performance.now()
-  pageErrorsSeenByCode.push(...drained.map(error => ({ error, drainedAt })))
+  hold(drained, performance.now())
   return drained
 }
 
 function drainForAnswer() {
   const now = performance.now()
-  const seen = pageErrorsSeenByCode
-    .splice(0)
-    .map(({ error, drainedAt }) =>
-      'ageMs' in error
-        ? { ...error, ageMs: error.ageMs + Math.round(now - drainedAt) }
-        : error,
-    )
-  const folded = new Map<string | number, PageError>()
-  for (const [i, error] of [...seen, ...drainPageErrors()].entries()) {
-    const key = 'count' in error ? `${error.source}\n${error.message}` : i
-    const earlier = folded.get(key)
-    folded.set(
-      key,
-      earlier && 'count' in earlier && 'count' in error
-        ? {
-            ...error,
-            count: earlier.count + error.count,
-            ageMs: Math.min(earlier.ageMs, error.ageMs),
-          }
-        : error,
-    )
-  }
-  return [...folded.values()]
+  hold(drainPageErrors(), now)
+  const dropped: PageError[] =
+    heldDroppedCount > 0
+      ? [
+          {
+            source: 'dropped',
+            message: `${heldDroppedCount} earlier page error(s) dropped`,
+          },
+        ]
+      : []
+  const answer = [
+    ...dropped,
+    ...heldPageErrors.map(({ lastAt, ...error }) => ({
+      ...error,
+      ageMs: Math.round(now - lastAt),
+    })),
+  ]
+  heldPageErrors = []
+  heldDroppedCount = 0
+  return answer
 }
 
 function pageErrorsText(pageErrors: PageError[]) {
@@ -508,7 +537,7 @@ const pageTools: Record<
       : loading
         ? { settled: false, note: LOADING_NOTE }
         : { settled: true, note: 'no session is open (start screen)' }
-    const pageErrors = drainPageErrors()
+    const pageErrors = drainForAnswer()
     return pageErrors.length > 0 ? { ...settle, pageErrors } : settle
   },
   measure,
