@@ -1,0 +1,86 @@
+// The front door for an agent that just found `jb` and knows nothing else:
+// jbrowse-web's console banner and meta tag point at jb.help, because a
+// browser agent has no MCP docs tool and no initialize instructions to learn
+// the contract from. Its browser tool clips a result at 1,000 characters and
+// blocks one that reads as a query string (`=`, `&`, `?`), so each topic is
+// written to come back whole through jb.docs(topic), and jb.help is all of
+// them.
+const TOPICS = {
+  start: {
+    about: 'what jb is, its handles, the full guide',
+    text: `jb drives this JBrowse app programmatically: window.jb in a browser, and the "jb" argument of JBrowse Desktop's run_javascript MCP tool. Orient first with jb.sessionSummary(). The model is mobx-state-tree: mutate only through actions, since raw assignment throws. jb.session, jb.rootModel and jb.pluginManager are the live session, root model and plugin manager; write jb.session rather than a variable holding it, since a spec load replaces the session. jb.mst and jb.mobx are the two libraries. Anything lower level is jb.require('@jbrowse/core/util') and friends, the module registry plugins link against, after one await jb.ensureRequire(). Full guide: https://jbrowse.org/jb2/docs/agents_live_model (offline in JBrowse Desktop's MCP docs tool).`,
+  },
+  introspect: {
+    about: 'listTracks, describeSlots, inspect',
+    text: `Introspect, never guess. jb.listTracks(search, limit), both optional, answers { total, tracks } with the trackIds, search matching a trackId, name, track type or assembly. jb.describeSlots(jb.trackModel('someTrackId').activeDisplay.configuration) lists the settings keys a display accepts, one line per slot, and jb.describeSlots(conf, 'rows') or (conf, 'rows.sort') describes one slot: its description, default and members. An unknown settings key is not an error: it lands in applyDisplaySettings' "unapplied" list as { key, reason }, with owners naming the slot it belongs in when one does, so read the report. jb.inspect(node), as jb.inspect(jb.view()), jb.inspect(jb.trackModel('someTrackId')) or jb.inspect(jb.session.views[0]), lists its getters, actions and modelType.`,
+  },
+  views: {
+    about: 'loadSessionSpec, addView, navigating, panels, fitToWindow',
+    text: `Build views declaratively with jb.loadSessionSpec({ views: [{ type: 'LinearGenomeView', assembly, loc, tracks: [...] }] }), which replaces the session; jb.addView(oneViewSpec) opens one more view beside what is open. Act on a view with await view.navToLocString('BRCA1' or 'chr1:1-1000'), which also SHOWS the track whose search index answered a gene name unless a 4th arg { showHitTrack: false } says not to. Arrange open views into panels with jb.session.layoutViews({ direction: 'horizontal', children: [{ views: [viewId] }, ...] }), a leaf naming view ids or jb.session.views indexes; await jb.fitToWindow() shrinks what is open until the session fits the window.`,
+  },
+  'several-views': {
+    about: 'viewId when views nest or several are open, view.report',
+    text: `Views nest and several can be open. jb.view(viewId) is the open view, viewId optional, and jb.view(), jb.trackModel(trackId), jb.visibleRegions(), jb.addTrack and jb.getFeatures over a visible region throw naming the candidates rather than picking one when more than one view could answer: pass viewId (from jb.sessionSummary()) to say which. A synteny or breakpoint view's viewId also covers its rows: the named view answers when it can, and otherwise its rows do. A plugin view such as ProteinView or MsaView publishes view.report: what its launch resolved and the failed steps it worked around, as plain data.`,
+  },
+  'session-document': {
+    about: 'setSession, the session rewritten as a document',
+    text: `jb.setSession(document) rewrites the session as a document: what jb.mst.getSnapshot(jb.session) answers, edited. Top-level keys the document leaves out keep their current value. A view keeps its id and is patched in place, loc on it navigates, a { trackId } entry in its tracks opens that track, and a view or track entry the document drops is closed. A key no view type takes is reported as a notification rather than refused. A document the session model rejects throws naming why, and one that fails inside the apply puts the session back as it was.`,
+  },
+  tracks: {
+    about: 'addTrack, launchTrack, hideTrack',
+    text: `Add data with jb.addTrack({ location }): a URL, or in JBrowse Desktop an absolute path, or a list of bigWigs stacked into one track. Show a track the catalog already holds with jb.addTrack({ trackId, settings }), settings optional. Either answers with what it made of the settings as { applied, unapplied, failed }, and a key it does not take throws. await view.launchTrack(trackId, {}, settings) shows a track with settings, shown already or not, and a type among the settings switches its display; view.hideTrack(trackId) hides it.`,
+  },
+  features: {
+    about: 'getFeatures, loc and regions',
+    text: `Read data with await jb.getFeatures({ trackId, loc, assembly, viewId, regions, byteLimit }), all but trackId optional, which renames refNames ("chr1" vs "1") so the file answers and reads on the worker the track's display uses. loc is one place: a locstring ('chr1:1-1000', 1-based inclusive) or a region object ({ refName, start, end }, 0-based half-open, as jb.visibleRegions() answers and a feature's get('start') is); several places go in regions. With neither, it reads the region on screen. A key it does not take throws, and a region over the byte limit is refused rather than cut short.`,
+  },
+  settle: {
+    about: 'waitReady and what its report means',
+    text: `After changing anything, await jb.waitReady(ms) and read its notifications, notReady and pageErrors lists before trusting the screen. pageErrors are throws that raised no toast, each with ageMs, how long ago it last fired; a settle you do not read still consumes its notifications and pageErrors. It answers settled: false rather than throwing when the timeout comes first, and its note names a view still initializing. view.navToLocString and applyDisplaySettings do not settle, so read waitReady after them. A notReady entry with phase 'tooLarge' is a blank track behind a "too much data" banner: zoom in, or force it with track.applyDisplaySettings({ forceLoad: true }) over a gene-sized region; forcing a chromosome-wide load can crash the data worker.`,
+  },
+  settings: {
+    about: 'applyDisplaySettings and how it patches',
+    text: `Write display settings with track.applyDisplaySettings(settings), which patches: a setting left out stays and null resets one; an object binding a field (encoding.color, rows.color, pileup.bases.encoding.color, facet, sort, a mark's encodings) is replaced whole; rows takes the members written (topic 'rows'); and any other object (encoding, encoding.y, filter, a band) takes the members written, a null member resetting that member. It answers { applied, unapplied, failed }. To rewrite a plot, edit structuredClone(activeDisplay.plot), check it with activeDisplay.plotProblems(draft), which throws what a config refuses, and write it with track.applyDisplaySettings(draft). activeDisplay.notices names what the display drew around: a mark the config cannot draw, or one whose field no loaded feature holds.`,
+  },
+  plot: {
+    about: "a display's grammar settings",
+    text: `A display's grammar settings are its plot, activeDisplay.plot, by slot name: facet ('strand' or { field, sort }), encoding.color ({ value: 'red' }, or a field, 'type' or { field: 'type', scale: { domain, range } }), legend ({ show }), rows, unit (what a drawn read is on alignments: 'read' | 'chain'), sort (an alignments row order: 'split', or { field: 'strand', pos, refName }), encoding.y (the value axis: { scale: { type, domainMin, domainMax, fenceQuantile, share }, axis: { title, grid }, rules }, and on a quantitative track the plotted field), filter (['jexl:feature.score > 10']), and on a mark display marks and transform. An alignments track takes the same facet, its field a read dimension ('pairOrientation', 'mapq', ...) or a tag ('tags.HP').`,
+  },
+  marks: {
+    about: 'LinearMarkDisplay, ggplot2-style marks',
+    text: `LinearMarkDisplay plots a track's features as ggplot2 does, on a feature, alignments, variant or quantitative track, in seven settings: marks (a list drawn in order of { mark: 'bar' | 'point' | 'rule' | 'line' | 'rect' | 'text' | 'link', encoding: { y: 'score', x, x2, row, color, shape, text, size, strokeWidth }, transform, minBpPerPx, maxBpPerPx }, all but mark and y optional), beside transform, facet, rows, encoding ({ y: { scale: { type, domainMin, domainMax, share }, axis: { title } } }) and filter. An encoding is a feature field, a jexl: expression or a constant written { value: 'red' }; size is a point's, strokeWidth a link's, rule's or line's. A transform is steps such as { type: 'coverage' }, or a bin then an aggregate, filling the y they write. await view.launchTrack(trackId, {}, { type: 'LinearMarkDisplay', marks: [...] }) draws a track with it, shown already or not (on a GWASTrack, type 'LinearManhattanDisplay').`,
+  },
+  rows: {
+    about: "a row display's rows, member by member",
+    text: `A row display's rows (variant, wiggle, MAF, the mark family) is one object written member by member, null resetting one. field: what one row is, on the variant display 'sample' or 'haplotype', a row per phased haplotype named '<sample> HP1', '<sample> HP2'. step: the row height in px or 'fit', on the variant display and the mark family. sort: the row names that lead, in order. labels: a text per row name. colors: a css color pinned per row name ({ HG002: 'red' }), over color. color: the rows colored by an attribute, 'population' or an object of field and scale. axis: what the sidebar draws: tree, labels, width, and grid but on MAF. tree: newick, or an object of newick and provenance. kept: the row names shown, [] showing every row and a list naming none showing none. More: topic 'rows-more'.`,
+  },
+  'rows-more': {
+    about: 'rows.filter, haplotypes, keyed writes, clustering, multi-way lanes',
+    text: `rows.filter, on the variant display, wiggle and the mark family: predicates over row attributes, ANDed, as [{ field: 'population', oneOf: ['EUR', 'AFR'] }]; the attribute is a samplesTsv column (variant), a subtrack field such as group (wiggle) or group (mark family), and a row's name goes in kept instead. rows.groups, on the mark family: match and group entries deriving group. A sample's name in sort, labels, colors, tree or kept stands for its haplotype rows, labelled 'Mother HP1'. sort, labels, colors, tree and kept are keyed: a write changing field clears those it does not state, but a switch between 'sample' and 'haplotype' clears nothing. Clustering runs once, with no dialog, when runClustering is true (activeDisplay.setRunClustering(true), clusterRegion naming the locus), writing rows.tree and rows.sort. The multi-way lanes' rows takes sort, labels and kept by assembly name, kept selecting the lanes drawn.`,
+  },
+}
+
+const topics = new Map<string, { about: string; text: string }>(
+  Object.entries(TOPICS),
+)
+
+const TOPIC_LIST = `jb.docs('topic') answers one of these, under 1,000 characters, so a browser tool returns it whole; jb.help is all of them.
+${[...topics].map(([name, { about }]) => `- ${name}: ${about}`).join('\n')}`
+
+export const JB_HELP = [
+  TOPICS.start.text,
+  `jb.docs() lists the topics below, and jb.docs('topic') answers one under 1,000 characters, so a browser tool returns it whole.`,
+  ...[...topics]
+    .filter(([name]) => name !== 'start')
+    .map(([name, { text }]) => `${name}: ${text}`),
+].join('\n\n')
+
+export function jbDocs(topic?: string) {
+  const found = topic === undefined ? undefined : topics.get(topic)
+  if (topic !== undefined && !found) {
+    throw new Error(
+      `No jb.docs topic "${topic}": the topics are ${[...topics.keys()].join(', ')}`,
+    )
+  }
+  return found ? found.text : TOPIC_LIST
+}

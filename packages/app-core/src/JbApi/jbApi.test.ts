@@ -1897,6 +1897,7 @@ describe('the jb roster', () => {
       'addTrack',
       'addView',
       'describeSlots',
+      'docs',
       'ensureRequire',
       'fitToWindow',
       'getConf',
@@ -1948,6 +1949,25 @@ describe('the jb roster', () => {
         rootModel: { session: drawer },
       } as unknown as PluginManager).inspect('views.0'),
     ).toThrow(/jb\.inspect\(jb\.session\.views\[0\]/)
+  })
+
+  // a browser agent's tool clips a result at 1,000 characters and blocks one
+  // that reads as a query string; jb.help ran past 8,000
+  it('serves each docs topic whole, and jb.help as all of them', () => {
+    const list = jb.docs()
+    const names = [...list.matchAll(/^- ([\w-]+):/gm)].map(m => m[1]!)
+    expect(names).toEqual(expect.arrayContaining(['start', 'rows-more']))
+    for (const name of names) {
+      const text = jb.docs(name)
+      expect(text.length).toBeLessThan(1000)
+      expect(text).not.toMatch(/[=&?]/)
+      expect(jb.help).toContain(text)
+    }
+    expect(list.length).toBeLessThan(1000)
+    expect(jb.help).toContain("jb.docs('topic')")
+    expect(() => jb.docs('live-model')).toThrow(
+      /^No jb.docs topic "live-model": the topics are start, introspect, /,
+    )
   })
 
   it('hands through no core export beyond the frozen re-exports', () => {

@@ -10,13 +10,11 @@ Each an A/B against the kept baseline
 rebuilt ([mcp-docs-site-pages-and-always-load](mcp-docs-site-pages-and-always-load.md)):
 
 - **`jb.help` without the plot and `rows` grammar**, which `jb.describeSlots`
-  answers.
+  and `jb.docs(topic)` answer: today it is every `jb.docs` topic joined.
 - **`applyDisplaySettings` throwing on an unknown key**, as `jb.addView` does.
 - **`jb.showTrack(trackId, …)` for catalog tracks**, leaving `jb.addTrack` to files.
 - **Skipping the trailing settle on a call that changed nothing**
   (`SETTLE_AFTER_CODE_MS`).
-
-Declined: `jb.docs()` on Web, since `jb.help` ends with the guide's URL.
 
 **Sizing the run**: a variant that changes one helper (the
 `applyDisplaySettings` throw, `jb.showTrack`) can run
