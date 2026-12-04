@@ -1,76 +1,68 @@
 ---
 name: graph-figures-after-plugin-10-8
-description: "Graph figures not yet squared with graph plugin 10.8.0 (live 2026-11-23): the fly thread section and its ada-only walk file, three published figures that reshoot differently, three failing E. coli rGFA specs, the unreviewed reshoots, the 2026-11-27 RefSeq sweep's among them. Not the paper's figures."
+description: "Graph plugin 10.27+ refuses the flat graph spellings: respell branches here and in jb2hubs wait on a hosted-bundle promotion and a reshoot; the fly page moves to the walk file, whose build runs on ada; jb2hubs' bandage-core 21 port. The paper is submitted and out of scope."
 ---
 
-# Graph figures after plugin 10.8.0
+# Graph figures after plugin 10.27
 
-Graph plugin 10.8.0 is what jbrowse.org's hosted `latest` bundle has served
-since 2026-11-23. It carries 10.7.0's thread folding, which names each
-unbranched run as one node: `487908~488222+` for a reference run,
-`ins:<segment before>:<bp>[:<segment after>]+` for a walk's own path. A spec
-anchored on a plain segment id inside a folded run resolves to nothing.
+Graph plugin 10.27.0 (npm, 2026-12-03) nests every LinearGraphDisplay slot and
+GraphGenomeView prop as bandage-core's GraphSpec does and refuses an old flat
+key with no fallback (plugin 960676ca). jbrowse.org's hosted `latest` still
+serves 10.26.0, which reads the flat keys, so nothing is broken until `latest`
+moves. A further release renames the hop count to `data.hops` (`data.context`
+becomes bp past the region); another session is publishing it to npm only and
+leaves the `latest` promotion to this thread. The mapping table is
+`git -C ~/src/jbrowse-plugin-graphgenomeviewer show 960676ca^:src/graphSpec/retiredSpellings.ts`.
+Colin prefers graph tracks on the walk format over the segment index.
 
-The work is six unlanded commits ending at `730f394478`, rebased onto main at
-`2fa1c07450`, with nothing published. The pictures
-behind each item are at <https://claude.ai/artifact/8Sf9NhDp8XmGkE18Ay59am>.
+## Branches, none landed or pushed
 
-Colin answered "your choice" to the open calls on 2026-11-23, so the choices
-below are the agent's, taken on that delegation. He also said the paper comes
-first and none of this blocks it: `paper/cohort_views`,
-`paper/hprc_lanes_graph_stacked_force` and `paper/hprc_rows_graph_vs_minimap2`
-reshot against 10.8.0 byte-identical.
+- `graph-grammar-respell` (worktree `.claude/worktrees/graph-grammar-respell`,
+  3 commits): every graph setting in specs, the spec recipe, docs and evals in
+  the grammar, `data.hops` included. An Opus review of it was running when the
+  session ended; rerun one before landing (probe the views now stating
+  `transform` threads, colour domains 10.26 ignored, `'uniform'` → `#3498db`,
+  the depth width mapping).
+- `worktree-agent-af292b7035cc479fb` (worktree
+  `.claude/worktrees/agent-af292b7035cc479fb`), stacked on the respell: the
+  five fly thread-spec commits, eight graph figures already published (lock
+  committed), the rGFA subgraph callout, the KIV-2 caption, five `test_data`
+  configs without v4 keys, the fly build script's walk stage
+  (gfa-to-tabix 5.2.0 `from-gaf`), the fly page reading the walk file
+  (`fly_minigraph_walks`, `dm6#1`) with the segment index and overview dropped,
+  and a "Make the walk file" section.
+- jb2hubs `graph-grammar-1027` (worktree
+  `~/src/jb2hubs/.claude/worktrees/graph-grammar-1027`): the pangenome configs
+  drop `layoutMode: force`; an agent was porting `website/` to bandage-core
+  21.0.0 and respelling `pangenomeLinks.ts` and the launch checks there. Read
+  its commits before trusting it; run `pnpm check-pangenome-launches` and
+  `pnpm check-pangenome-graphs`.
 
-## Next
+## Next, in order
 
-- **Move the fly walk file to jbrowse.org.** The thread specs read
-  `extra_test_data/flywalks/fly_walks.json`, untracked files whose copy is in
-  `ada:/mnt/sdb/cdiesh/flyPangenome/walks-for-figures/`
-  (`fly-dm6-mc.dm6.walks.gz`, its `.idx`, the config). Upload beside the fly
-  demo, repoint `WALKS_CONFIG` in `website/scripts/specs/graph-rice-fly.ts`,
-  reshoot.
-- **Write the "follow each assembly" section of `pangenome_fly.md` for Cyp28d1
-  and Strn-Mlck**, from `pangenome/fly_cyp28d1_threads` and
-  `pangenome/fly_strn_mlck_threads`. Both shoot cleanly and were read after
-  the last placement. Then publish the two figures and land the branch.
-- **CHKov1's thread figure ships with its "no thread" callout; the chr3-split
-  rebuild is not run.** SAM_HiFi names chromosome 3 as one molecule, the
-  Minigraph-Cactus build binned it as ambiguous, and it has a callset row with
-  no walk. Splitting chr3 into arms and rebuilding is about 9 hours on ada and
-  changes that one row. In `pangenome/fly_chkov1_threads` the "six strains walk
-  straight past it" callout reaches the arc over the Doc by a fixed 60 px
-  offset from the Doc node, so re-measure it if the layout moves.
-- **Three published figures reshoot as different pictures; hold them out of
-  any publish until someone rules on the look.** Their specs passed a top-level
-  `color` the plugin stopped reading in 9.1.0, which the capture now refuses as
-  an unknown key. The branch respells 11 sites as `encoding.color`. How much of
-  each change is the key now being read and how much is plugin drift since the
-  published shot is not separated:
-  - `pangenome_cactus/graph_bubble`: the 776 bp node arcs up with the skip
-    beneath it, and the callout covers the key. Needs the callout moved.
-  - `pangenome/graph_kiv2_walk_rows`: the orange abridged stretches and their
-    key row are gone. Try the spec without `encoding.color: { value: 'uniform'
-    }` first, since the published shot was taken with that key ignored.
-  - `pangenome/graph_mouse_nnt_halos`: grey bubbles labelled by route count
-    replace the blue insertion halos, and the ramp spans 278 kb, not 160 kb.
-- **Three E. coli rGFA specs fail, each differently, not diagnosed**:
-  `pangenome/rgfa_subgraph_launch` draws "CFT073 only, not in K12" off the left
-  edge, `pangenome/rgfa_strain_launch` never shows "Open in CFT073" (which
-  blocks the `pangenome/rgfa_launch_roundtrip` compose), and
-  `pangenome/rgfa_hover_sync` never shows `graph-node-highlight`.
-- **Reshoots came back changed and nobody has looked at them**:
-  `maf_hprc_pangenome`, `pangenome/graph_context_none`,
-  `pangenome/graph_context_hop1`,
-  `pangenome/graph_kiv2_walks`, `pangenome/hprc_c4_panels`,
-  `pangenome/hprc_c4_threads`, `pangenome/hprc_graph_anatomy`,
-  `pangenome/hprc_graph_vs_callset`, `pangenome/hprc_haplotype_launch`,
-  `pangenome/hprc_lpa_kiv2`, `pangenome/mouse_dock2` and
-  `pangenome/rgfa_paa_bubble` (its color domain is fixed in the spec; its
-  arrow now lands on a gene label). The 2026-11-27 RefSeq reshoot on main added
-  `pangenome/bovine_bola`, `_kit`, `_tas2r46`, `pangenome/fly_*` and
-  `pangenome/hprc_cfh_graph_launch` (rGFA strips and node colours a continuous
-  rainbow, or panes relaid out with node-length labels and a WALKS legend), and
-  failed `pangenome/hprc_abca7_repeat_units` and
-  `pangenome/hprc_amylase_walk_rows` on the top-level `color` the branch
-  respells. A callout pointing at the wrong place shoots without error. Read
-  each against its published copy before a publish.
+- **Finish the fly walk file.** systemd unit `fly-walks3` on ada runs
+  `/mnt/sdb/cdiesh/flyPangenome/walks-par.sh` (log `walks3.log`), three
+  `minigraph --vc` at a time, then writes
+  `build/fly-dm6-minigraph.dm6.walks.gz`. Upload it and its `.idx` to
+  `demos/fly_pangenome/` (new objects, plain `aws s3 cp`).
+- **Delete the unused Minigraph-Cactus walk file** this thread uploaded,
+  `demos/fly_pangenome/fly-dm6-mc.dm6.walks.gz` and `.idx`; its copy stays in
+  `ada:/mnt/sdb/cdiesh/mc/fly-dm6-mc/walks/`.
+- **Wait for the plugin's "released" message**, then land the respell and fly
+  branches, run the plugin-store step that promotes `latest`, and deploy the
+  jb2hubs configs in the same window. Tell the releasing session when done.
+- **Reshoot every graph figure** against the new `latest`; read each against
+  its published copy (the respell expects colour-domain changes).
+- **Re-anchor the fly callouts** to the walk graph: locus specs' `graphCallout`
+  ids (`s81728`, `s78371`, `s120265`) and the thread specs' folded-node ids
+  came from other graphs. CHKov1's "no thread" callout on SAM_HiFi may no
+  longer hold, since this build keeps the HiFi chr3 whole.
+- **Write the fly page's "follow each assembly" section** from the new shots;
+  the locus figures may already draw threads, which would fold it into them.
+- **Move the other pangenome pages to the walk file**, one per pass: rice,
+  mouse, bovine, C. elegans, then jb2hubs' portal, which still reads the fly
+  segment index (so the fly build keeps writing it).
+- **Three E. coli figures** whose look the handoff held are settled; the
+  reshoots that came back changed after 10.8 (`graph_context_*`,
+  `hprc_c4_*`, `mouse_dock2` and the RefSeq-sweep set) are covered by the
+  full reshoot above.
