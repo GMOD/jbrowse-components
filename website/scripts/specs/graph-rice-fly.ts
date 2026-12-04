@@ -748,7 +748,7 @@ export const flyThreadsSpecs: ScreenshotSpec[] = [
         'ins:13611:10770+',
         'A1 (10.8 kb) and B4 (6.1 kb) leave dm6 here',
         0,
-        110,
+        -120,
       ),
       loopCallout('ins:13610:15668:13612+', "A2's own 15.7 kb", 110, -70),
     ],
