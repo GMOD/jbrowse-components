@@ -25,6 +25,65 @@ const ANCHOR_KEYS = new Set(
   } satisfies Record<keyof AnnotationAnchor, 0>),
 )
 
+const ANNOTATION_KEYS = new Set(
+  Object.keys({
+    type: 0,
+    entries: 0,
+    from: 0,
+    to: 0,
+    x: 0,
+    y: 0,
+    width: 0,
+    height: 0,
+    radius: 0,
+    pad: 0,
+    text: 0,
+    color: 0,
+    textColor: 0,
+    background: 0,
+    maxWidth: 0,
+    textAlign: 0,
+    leader: 0,
+    fontSize: 0,
+    strokeWidth: 0,
+    fillOpacity: 0,
+    anchor: 0,
+    fromAnchor: 0,
+    dx: 0,
+    dy: 0,
+  } satisfies Record<keyof Annotation, 0>),
+)
+
+const TEXT_ALIGNS = Object.keys({ start: 0, end: 0 } satisfies Record<
+  NonNullable<Annotation['textAlign']>,
+  0
+>)
+const ALIGN_XS = Object.keys({ left: 0, center: 0, right: 0 } satisfies Record<
+  NonNullable<AnnotationAnchor['alignX']>,
+  0
+>)
+const ALIGN_YS = Object.keys({ top: 0, center: 0, bottom: 0 } satisfies Record<
+  NonNullable<AnnotationAnchor['alignY']>,
+  0
+>)
+
+function choiceProblems(a: Annotation) {
+  const check = (field: string, value: unknown, choices: string[]) =>
+    value === undefined ||
+    (typeof value === 'string' && choices.includes(value))
+      ? []
+      : [
+          `${field} ${JSON.stringify(value)} is not one of ${choices.join(', ')}`,
+        ]
+  return [
+    ...check('textAlign', a.textAlign, TEXT_ALIGNS),
+    ...[a.anchor, a.fromAnchor].flatMap(anchor => [
+      ...check('alignX', anchor?.alignX, ALIGN_XS),
+      ...check('alignY', anchor?.alignY, ALIGN_YS),
+    ]),
+  ]
+}
+
 function unknownAnchorKeys(a: Annotation) {
   return [a.anchor, a.fromAnchor].flatMap(anchor =>
     Object.keys(anchor ?? {}).filter(k => !ANCHOR_KEYS.has(k)),
@@ -109,16 +168,19 @@ function missing(a: Annotation) {
  */
 export function assertValidAnnotations(annotations: Annotation[]) {
   const problems = (annotations as (Annotation | null)[]).flatMap((a, i) => {
-    const unknown = a ? unknownAnchorKeys(a) : []
-    const malformed = a ? anchorProblems(a) : []
+    const unknown = a ? Object.keys(a).filter(k => !ANNOTATION_KEYS.has(k)) : []
+    const unknownAnchor = a ? unknownAnchorKeys(a) : []
+    const malformed = a ? [...choiceProblems(a), ...anchorProblems(a)] : []
     const why =
       unknown.length > 0
-        ? `anchor key(s) ${unknown.join(', ')} not recognized; the keys are ${[...ANCHOR_KEYS].join(', ')}`
-        : malformed.length > 0
-          ? malformed.join('; ')
-          : a
-            ? missing(a)
-            : 'a callout must be an object'
+        ? `key(s) ${unknown.join(', ')} not recognized; the keys are ${[...ANNOTATION_KEYS].join(', ')}`
+        : unknownAnchor.length > 0
+          ? `anchor key(s) ${unknownAnchor.join(', ')} not recognized; the keys are ${[...ANCHOR_KEYS].join(', ')}`
+          : malformed.length > 0
+            ? malformed.join('; ')
+            : a
+              ? missing(a)
+              : 'a callout must be an object'
     return why ? [`annotation ${i}: ${why}`] : []
   })
   if (problems.length > 0) {

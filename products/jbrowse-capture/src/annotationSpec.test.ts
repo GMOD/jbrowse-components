@@ -93,6 +93,60 @@ test('an anchor key the overlay does not read is refused, not ignored', () => {
   }).toThrow('anchor key(s) track, locus not recognized')
 })
 
+test('a callout key the overlay does not read is refused, not ignored', () => {
+  expect(() => {
+    assertValidAnnotations([
+      { type: 'box', anchor },
+      {
+        type: 'text',
+        text: 'hi',
+        anchor,
+        fontsize: 20,
+        stroke: 2,
+      } as Annotation,
+    ])
+  }).toThrow(
+    /annotation 1: key\(s\) fontsize, stroke not recognized; the keys are type, .*fontSize/,
+  )
+})
+
+test.each<[string, Annotation, string]>([
+  [
+    'a right-aligned label',
+    {
+      type: 'text',
+      text: 'hi',
+      anchor,
+      textAlign: 'right',
+    } as unknown as Annotation,
+    'textAlign "right" is not one of start, end',
+  ],
+  [
+    'a tail aligned to its middle',
+    {
+      type: 'arrow',
+      anchor,
+      fromAnchor: { ...anchor, alignX: 'middle' },
+    } as unknown as Annotation,
+    'alignX "middle" is not one of left, center, right',
+  ],
+  [
+    'a head aligned to its left in y',
+    {
+      type: 'circle',
+      anchor: { ...anchor, alignY: 'left' },
+    } as unknown as Annotation,
+    'alignY "left" is not one of top, center, bottom',
+  ],
+])(
+  '%s is refused rather than drawn at its default',
+  (_name, annotation, why) => {
+    expect(() => {
+      assertValidAnnotations([annotation])
+    }).toThrow(why)
+  },
+)
+
 test.each<[string, Annotation, string]>([
   [
     'a locus with no coordinates',
