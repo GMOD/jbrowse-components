@@ -189,7 +189,9 @@ The arc colors give the transcript strand of the spliced reads, and an unspliced
 read has none. In a _strand-specific_ library, whether a read is the first or
 second mate of its pair gives the transcript strand, so every read has a strand.
 The read strands separate genes close together or overlapping on opposite
-strands.
+strands. Kits differ in which mate runs along the transcript: in a dUTP library
+it is the second, so a plus-strand gene's reads are **First-of-pair reverse**,
+and in a ligation library it is the first, so they are forward.
 
 The surfeit locus is a tight cluster of genes on alternating strands (_RPL7A_,
 _SURF1_, _SURF2_, _SURF4_). Type `chr9:136,214,000-136,229,000` into the
