@@ -7,38 +7,36 @@ An open-source genome browser for the web, the desktop, and your own app.
 
 [![JBrowse showing genes, a structural-variant call and long reads at a 1.8 kb deletion](https://jbrowse.org/jb2/img/screenshot.webp)](https://jbrowse.org/jb2/gallery/)
 
-**[Live demo](https://jbrowse.org/jb2/demos/)** ·
+**[Live demos](https://jbrowse.org/jb2/demos/)** ·
+**[JBrowse 2 hubs](https://genomes.jbrowse.org/)** ·
 **[Download](https://jbrowse.org/jb2/download/)** ·
 **[Gallery](https://jbrowse.org/jb2/gallery/)** ·
 **[Docs](https://jbrowse.org/jb2/docs/)**
 
 ## Where to start
 
-| I want to…                   | Start here                                                                                                        |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Browse a public genome       | [Genome Hubs](https://genomes.jbrowse.org/)                                                                       |
-| View my own files            | [JBrowse Desktop](https://jbrowse.org/jb2/docs/quickstart_desktop/)                                               |
-| Host a browser for my genome | [JBrowse Web](https://jbrowse.org/jb2/docs/quickstart_web/) · [CLI](https://jbrowse.org/jb2/docs/cli/)            |
-| Embed a view in my web app   | [React components](https://jbrowse.org/jb2/docs/embedded_components/)                                             |
-| Use it from R or Python      | [JBrowseR](https://jbrowse.org/jb2/docs/jbrowser/) · [anywidget](https://jbrowse.org/jb2/docs/jbrowse_anywidget/) |
-| Make a figure from a script  | [jbrowse-img](https://jbrowse.org/jb2/docs/jbrowse-img/)                                                          |
-| Drive it with an AI agent    | [AI agents](https://jbrowse.org/jb2/docs/agents/)                                                                 |
-| Add a plugin                 | [Plugin store](https://jbrowse.org/jb2/plugin_store/)                                                             |
-| Write a plugin               | [Developer guide](https://jbrowse.org/jb2/docs/developer_guide/)                                                  |
+| Product                               | Start here                                                                                                                   |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Desktop app                           | [JBrowse Desktop](https://jbrowse.org/jb2/docs/quickstart_desktop/)                                                          |
+| Setup jbrowse web app on your website | [JBrowse Web](https://jbrowse.org/jb2/docs/quickstart_web/) · [CLI](https://jbrowse.org/jb2/docs/cli/)                       |
+| Setup embedded mode on your website   | [React components](https://jbrowse.org/jb2/docs/embedded_components/)                                                        |
+| Use it from R or Python               | [JBrowseR](https://jbrowse.org/jb2/docs/jbrowser/) · [anywidget](https://jbrowse.org/jb2/docs/jbrowse_anywidget/)            |
+| Programmatically script images        | [jbrowse-img](https://jbrowse.org/jb2/docs/jbrowse-img/) or [jbrowse-capture](https://jbrowse.org/jb2/docs/jbrowse-capture/) |
+| Use with AI agents                    | [AI agents](https://jbrowse.org/jb2/docs/agents/)                                                                            |
 
-## Once it is running
+## Documentation
 
-| I want to…                        | Read                                                                                                            |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Check my file format is supported | [File types](https://jbrowse.org/jb2/docs/config_guides/file_types/)                                            |
-| Learn the views and tracks        | [User guide](https://jbrowse.org/jb2/docs/user_guide/) · [Features](https://jbrowse.org/jb2/features/)          |
-| Follow a worked analysis          | [Tutorials](https://jbrowse.org/jb2/docs/tutorials/)                                                            |
-| Change how a track looks          | [Config guide](https://jbrowse.org/jb2/docs/config_guide/) · [Cookbook](https://jbrowse.org/jb2/docs/cookbook/) |
-| Fix something broken              | [Troubleshooting](https://jbrowse.org/jb2/docs/troubleshooting/) · [FAQ](https://jbrowse.org/jb2/docs/faq/)     |
-| See what changed                  | [Release notes](https://jbrowse.org/jb2/blog/)                                                                  |
+- [User guide](https://jbrowse.org/jb2/docs/user_guide/) ·
+  [Features](https://jbrowse.org/jb2/features/)
+- [Tutorials](https://jbrowse.org/jb2/docs/tutorials/)
+- [Config guide](https://jbrowse.org/jb2/docs/config_guide/) ·
+  [Cookbook](https://jbrowse.org/jb2/docs/cookbook/) ·
+  [File type support](https://jbrowse.org/jb2/docs/config_guides/file_types/)
 
 ## Get help
 
+- [Troubleshooting](https://jbrowse.org/jb2/docs/troubleshooting/) ·
+  [FAQ](https://jbrowse.org/jb2/docs/faq/)
 - [Questions](https://github.com/GMOD/jbrowse-components/discussions)
 - [Bug reports](https://github.com/GMOD/jbrowse-components/issues)
 - [Office hours](https://jbrowse.org/jb2/contact/)
