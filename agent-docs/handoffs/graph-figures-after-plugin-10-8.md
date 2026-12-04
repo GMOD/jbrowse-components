@@ -43,10 +43,12 @@ Colin prefers graph tracks on the walk format over the segment index.
   drop `layoutMode: force`, and `website/` is ported to bandage-core 21.0.0
   (e22d44fb4c, 625922b459): all 65 `check-pangenome-graphs` drawings on the 12
   HPRC examples match 19.2.0's. No other jb2hubs file writes graph-plugin
-  settings. Left: bump to 21.0.1 and `@gmod/gfa-tabix` `^10.2.0` (the worker
-  bundles two copies), get an Opus review, run `check-pangenome-launches` once
-  `latest` moves, and delete the throwaway worktree `prebump-19-2` after the
-  branch lands (the guard refuses it before).
+  settings. On 21.0.1 and `@gmod/gfa-tabix` 10.2.0 (f85a8042ef06); an Opus
+  review found no bugs. Land it onto `origin/main` (local `main` lacks the
+  19.2.0 pin c82c96), upload its configs before or with the `latest` move
+  (S3's still carry `layoutMode`, which 10.27 refuses), run
+  `check-pangenome-launches` after, and delete the throwaway worktree
+  `prebump-19-2` once the branch lands (the guard refuses it before).
 
 ## Next, in order
 
