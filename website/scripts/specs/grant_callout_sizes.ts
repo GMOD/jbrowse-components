@@ -373,8 +373,9 @@ const inversion: SvReads = {
       y: 1025,
       maxPt: 6,
     },
-    // a read's tip, the leader along the white of its row
-    { text: 'PacBio\nsplit reads', side: 'left', x: 475, y: 1670 },
+    // a read's tip, the leader along the white of its row; raised so the 8 pt
+    // label clears the Illumina pair arcs label below
+    { text: 'PacBio\nsplit reads', side: 'left', x: 475, y: 1670, dy: -80 },
     { text: 'Illumina\ncoverage', side: 'right', x: 2850, y: 1882, maxPt: 6 },
     { text: 'Illumina\npair arcs', side: 'left', x: 1135, y: 2030 },
     { text: 'Illumina\nread cloud', side: 'right', x: 1868, y: 2596 },
