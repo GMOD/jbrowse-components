@@ -295,16 +295,23 @@ export function sessionOf(pluginManager: PluginManager | undefined) {
  * it: a comparative view reads uninitialized for as long as its form is up, and
  * the form is waiting on a person.
  */
+function isInitializing(v: ViewSelf) {
+  return (
+    v.error === undefined &&
+    v.initialized === false &&
+    v.showImportForm !== true
+  )
+}
+
+const INITIALIZING_REASON =
+  "the view waits for a measured width and its assembly's regions, and a hidden or minimized window never measures one"
+
 function viewPhase(v: ViewSelf) {
   if (v.error !== undefined) {
     return { error: String(v.error) }
   }
-  if (v.initialized === false && v.showImportForm !== true) {
-    return {
-      phase: 'initializing',
-      reason:
-        "the view waits for a measured width and its assembly's regions, and a hidden or minimized window never measures one",
-    }
+  if (isInitializing(v)) {
+    return { phase: 'initializing', reason: INITIALIZING_REASON }
   }
   if (v.pendingLaunch !== undefined) {
     return {
@@ -597,10 +604,7 @@ export async function waitReady(
     if (readySince !== undefined && Date.now() - readySince >= READY_HOLD_MS) {
       outcome = { settled: true }
     } else if (Date.now() >= deadline) {
-      outcome = {
-        settled: false,
-        note: 'rendering had not settled by the timeout; tracks may still be loading',
-      }
+      outcome = { settled: false }
     } else {
       await delay(200)
     }
@@ -628,8 +632,20 @@ export async function waitReady(
       ]
     : []
   const offscreen = session ? offscreenViews(session, root) : undefined
+  const initializing = session
+    ? openViews(session)
+        .filter(v => isInitializing(viewSelf(v)))
+        .map(v => v.id)
+    : []
   return {
     ...outcome,
+    ...(outcome.settled
+      ? {}
+      : {
+          note: initializing.length
+            ? `view ${initializing.join(', ')} is still initializing, which is neither a missing view nor a wrong assembly: ${INITIALIZING_REASON}`
+            : 'rendering had not settled by the timeout; tracks may still be loading',
+        }),
     ...(messages.length ? { notifications: messages } : {}),
     ...(notReady.length ? { notReady } : {}),
     ...(offscreen ? { offscreen } : {}),
@@ -994,8 +1010,11 @@ function pickView(
       )
     : able
   if (!onAssembly.length) {
+    const waiting = able.filter(v => isInitializing(viewSelf(v)))
     throw new Error(
-      `No open view is on assembly "${wants!.assembly}" (open views: ${able.map(v => `${v.id} on ${viewSelf(v).assemblyNames?.join(', ')}`).join('; ')}) — open one, or pass show: false`,
+      waiting.length
+        ? `${waiting.map(v => describeView(session, v)).join('; ')} is still initializing and has no assembly yet, which says nothing about "${wants!.assembly}": ${INITIALIZING_REASON}. await jb.waitReady(), then call again`
+        : `No open view is on assembly "${wants!.assembly}" (open views: ${able.map(v => describeView(session, v)).join('; ')}) — open one, or pass show: false`,
     )
   }
   const canDisplay =

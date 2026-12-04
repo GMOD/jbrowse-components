@@ -309,6 +309,63 @@ describe('waitReady', () => {
     )
   })
 
+  // a covered Desktop window keeps its views initializing, and the old note
+  // ("tracks may still be loading") read as a missing view or a bad assembly
+  it('names a view still initializing in the note of a settle that timed out', async () => {
+    const initializing = {
+      views: [
+        {
+          id: 'v1',
+          type: 'LinearGenomeView',
+          initialized: false,
+          ownViews: [],
+          ownTracks: [],
+        },
+      ],
+      snackbarMessages: [],
+    } as unknown as AbstractSessionModel
+    expect(await drained(waitReady(5000, initializing))).toMatchObject({
+      settled: false,
+      note: expect.stringMatching(
+        /^view v1 is still initializing, which is neither a missing view nor a wrong assembly: .*never measures one$/,
+      ),
+    })
+    expect(await drained(waitReady(5000, session))).toMatchObject({
+      note: 'rendering had not settled by the timeout; tracks may still be loading',
+    })
+  })
+
+  it('says a view with no assembly yet is initializing, not on the wrong one', async () => {
+    const view = {
+      id: 'v1',
+      type: 'LinearGenomeView',
+      initialized: false,
+      assemblyNames: [],
+      ownViews: [],
+      ownTracks: [],
+      launchTrack: async () => {},
+    }
+    const conf = {
+      trackId: 'genes',
+      type: 'FeatureTrack',
+      assemblyNames: ['volvox'],
+      adapter: { type: 'Gff3Adapter' },
+    }
+    const jb = createJbApi({
+      rootModel: {
+        session: {
+          views: [view],
+          snackbarMessages: [],
+          getTrackById: () => conf,
+          assemblyManager: { getCanonicalAssemblyName: () => undefined },
+        },
+      },
+    } as unknown as PluginManager)
+    await expect(jb.addTrack({ trackId: 'genes' })).rejects.toThrow(
+      /^v1 \(LinearGenomeView\) is still initializing and has no assembly yet, which says nothing about "volvox": .*await jb.waitReady\(\), then call again$/,
+    )
+  })
+
   // A display that loaded a config it cannot draw as written stays `ready`
   // and raises no toast; its corner notice is the only place the problem is
   // said, and a caller with no screen cannot read it.
