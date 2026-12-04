@@ -4,12 +4,10 @@ import {
   setReExportRegistry,
 } from '@jbrowse/core/ReExports/registry'
 import {
-  applyConfSettings,
   getConf,
   getConfigurationSchemaDefinition,
   getConfigurationSchemaMetadata,
   hydrateTrackConfig,
-  isConfigurationModel,
   isSlotDefinitionEntry,
   readConfObject,
   shorthandTargets,
@@ -36,13 +34,10 @@ import {
   getConfRpcSessionId,
   guessTrackConfForLocation,
   isSameAssemblyName,
+  takeLaunchSettingsReport,
   viewCanDisplayTrack,
   viewDisplayNames,
 } from '@jbrowse/core/util/tracks'
-import {
-  displaySetterName,
-  noSlotSetting,
-} from '@jbrowse/core/util/unknownSnapshotKeys'
 import { unknownKeysMessage } from '@jbrowse/core/util/withLaunchInput'
 // eslint-disable-next-line no-restricted-imports -- jb.mst hands scripts the whole MST namespace
 import * as mst from '@jbrowse/mobx-state-tree'
@@ -126,7 +121,6 @@ interface TrackSelf extends IStateTreeNode {
   type: string
   configuration: AnyConfigurationModel & { trackId: string }
   activeDisplay?: Record<string, unknown> & DisplaySelf
-  compatibleDisplays?: { type: string }[]
 }
 
 interface ViewSelf {
@@ -2138,77 +2132,22 @@ async function showTrack(
   // synchronous showTrack answers before the chunk lands — so the settle below
   // would run against a session that does not hold the track yet, and report
   // ready over it
+  const shownTrack = () =>
+    viewTracks(view).find(t => t.configuration.trackId === track.trackId)
+  const before = shownTrack()
+  if (before) {
+    takeLaunchSettingsReport(before)
+  }
   await viewSelf(view).launchTrack!(track.trackId, {}, args.settings)
-  const shown = viewTracks(view).find(
-    t => t.configuration.trackId === track.trackId,
-  )
+  const shown = shownTrack()
   const report =
-    args.settings && shown?.activeDisplay
-      ? settingsReport(pluginManager, shown, shown.activeDisplay, args.settings)
-      : undefined
+    args.settings && shown ? takeLaunchSettingsReport(shown) : undefined
   // 0 skips the settle, so several adds can share one jb.waitReady
   const settleMs = args.settleMs ?? ADD_TRACK_SETTLE_MS
   return {
     shownInView: view.id,
     ...(report ? { settings: report } : {}),
     ...(settleMs > 0 ? await waitReady(settleMs, session, { signal }) : {}),
-  }
-}
-
-/**
- * What the launch made of the settings, which it raised as toasts and does not
- * return: the same write on a detached copy of the display's config, so
- * nothing live is written twice. A key the display declares as a property
- * landed through the display's snapshot, as the launch's own report allows.
- */
-function settingsReport(
-  pluginManager: PluginManager,
-  track: TrackSelf,
-  display: NonNullable<TrackSelf['activeDisplay']>,
-  settings: Record<string, unknown>,
-) {
-  const { type, ...rest } = settings
-  const conf = display.configuration
-  const copy = getType(conf).create(getSnapshot(conf), { pluginManager })
-  const { applied, undeclared, failed } = isConfigurationModel(copy)
-    ? applyConfSettings(copy, rest)
-    : { applied: [], undeclared: rest, failed: [] }
-  const model = isStateTreeNode(display)
-    ? mst.asModelType(getType(display))
-    : undefined
-  const props = Object.keys(model?.properties ?? {})
-  const keys = Object.keys(undeclared)
-  const unapplied = keys
-    .filter(key => !props.includes(key))
-    .map(key =>
-      key && typeof display[displaySetterName(key)] === 'function'
-        ? { key, reason: 'setter-only' as const }
-        : noSlotSetting(getConfigurationSchemaMetadata(conf), key),
-    )
-  const requested =
-    typeof type === 'string'
-      ? (pluginManager.resolveDisplayTypeRecord(type)?.name ?? type)
-      : undefined
-  const switched = requested === undefined || requested === display.type
-  return {
-    applied: [
-      ...(type !== undefined && switched ? ['type'] : []),
-      ...applied,
-      ...keys.filter(key => props.includes(key)),
-    ],
-    unapplied: [
-      ...(switched
-        ? []
-        : [
-            {
-              key: 'type',
-              reason: 'display-type' as const,
-              hint: `still drawn as ${display.type}; view.launchTrack('${track.configuration.trackId}', {}, { type }) switches a shown track's display, to one of ${(track.compatibleDisplays ?? []).map(d => d.type).join(', ')}`,
-            },
-          ]),
-      ...unapplied,
-    ],
-    failed,
   }
 }
 

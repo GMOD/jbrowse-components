@@ -1,3 +1,4 @@
+import { readConfObject } from '@jbrowse/core/configuration'
 import { getEnv } from '@jbrowse/core/util'
 // eslint-disable-next-line no-restricted-imports -- the module whose applySnapshot is made to throw
 import * as mst from '@jbrowse/mobx-state-tree'
@@ -105,4 +106,82 @@ test('a track entry the document drops is closed', async () => {
   emptied.views[0]!.tracks = []
   await jb.setSession(emptied, 0)
   expect(shown()).toEqual([])
+})
+
+describe('jb.addTrack reports the write its launch made', () => {
+  const lgv = {
+    type: 'LinearGenomeView',
+    displayedRegions: [
+      { refName: 'ctgA', start: 0, end: 1000, assemblyName: 'volvox' },
+    ],
+  }
+  // a shown track goes on loading after the call returns, and what it loads
+  // late is charged to the next test
+  afterEach(async () => {
+    await new Promise(resolve => setTimeout(resolve, 200))
+  })
+  const heightOf = (jb: ReturnType<typeof createJbApi>) =>
+    readConfObject(jb.trackModel('a').activeDisplay!.configuration, 'height')
+
+  it('names what a first show wrote and what it did not', async () => {
+    const jb = await jbOverVolvox([lgv])
+    expect(
+      await jb.addTrack({
+        trackId: 'a',
+        settings: { height: 333, nonsense: 1 },
+        settleMs: 0,
+      }),
+    ).toMatchObject({
+      settings: {
+        applied: ['height'],
+        unapplied: [{ key: 'nonsense', reason: 'no-slot' }],
+        failed: [],
+        skipped: [],
+      },
+    })
+    expect(heightOf(jb)).toBe(333)
+  })
+
+  it('writes nothing past a display type the track cannot take, and says so', async () => {
+    const jb = await jbOverVolvox([lgv])
+    await jb.addTrack({ trackId: 'a', settleMs: 0 })
+    const result = await jb.addTrack({
+      trackId: 'a',
+      settings: { type: 'LinearHicDisplay', height: 333 },
+      settleMs: 0,
+    })
+    expect(result).toMatchObject({
+      settings: {
+        applied: [],
+        unapplied: [],
+        failed: [
+          {
+            key: 'type',
+            error: expect.stringMatching(
+              /cannot be shown as "LinearHicDisplay"/,
+            ),
+          },
+        ],
+        skipped: ['height'],
+      },
+    })
+    expect(heightOf(jb)).toBe(100)
+  })
+
+  it('counts a display property applied only where a snapshot carried it', async () => {
+    const jb = await jbOverVolvox([lgv])
+    await jb.addTrack({ trackId: 'a', settleMs: 0 })
+    expect(
+      await jb.addTrack({
+        trackId: 'a',
+        settings: { parkedColors: { gene: 'red' } },
+        settleMs: 0,
+      }),
+    ).toMatchObject({
+      settings: {
+        applied: [],
+        unapplied: [{ key: 'parkedColors' }],
+      },
+    })
+  })
 })

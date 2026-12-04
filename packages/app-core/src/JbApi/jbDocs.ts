@@ -28,7 +28,7 @@ const TOPICS = {
   },
   tracks: {
     about: 'addTrack, launchTrack, hideTrack',
-    text: `Add data with jb.addTrack({ location }): a URL, or in JBrowse Desktop an absolute path, or a list of bigWigs stacked into one track. Show a track the catalog already holds with jb.addTrack({ trackId, settings }), settings optional. Either answers with what it made of the settings as { applied, unapplied, failed }, and a key it does not take throws. await view.launchTrack(trackId, {}, settings) shows a track with settings, shown already or not, and a type among the settings switches its display; view.hideTrack(trackId) hides it.`,
+    text: `Add data with jb.addTrack({ location }): a URL, or in JBrowse Desktop an absolute path, or a list of bigWigs stacked into one track. Show a track the catalog already holds with jb.addTrack({ trackId, settings }), settings optional. Either answers with what its launch did with the settings as { applied, unapplied, failed, skipped }, skipped naming keys a failed display switch never reached, and a key it does not take throws. await view.launchTrack(trackId, {}, settings) shows a track with settings, shown already or not, and a type among the settings switches its display; view.hideTrack(trackId) hides it.`,
   },
   features: {
     about: 'getFeatures, loc and regions',
