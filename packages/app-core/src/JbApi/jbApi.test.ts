@@ -1223,6 +1223,102 @@ describe('listTracks', () => {
   })
 })
 
+// A browser agent's tool clips a result at 1,000 characters, and four tp53
+// runs never saw `rows` past the clip of a whole slot tree
+describe('describeSlots', () => {
+  const jb = createJbApi({ rootModel: {} } as unknown as PluginManager)
+  const rows = ConfigurationSchema('TestRows', {
+    sort: {
+      type: 'stringArray',
+      defaultValue: [],
+      description: 'the row names that lead',
+    },
+    kept: { type: 'stringArray', defaultValue: [] },
+  })
+  const mark = ConfigurationSchema('TestMark', {
+    mark: { type: 'string', defaultValue: 'bar' },
+  })
+  const display = ConfigurationSchema('TestSlotsDisplay', {
+    height: { type: 'number', defaultValue: 100 },
+    rows,
+    marks: mst.types.array(mark),
+  })
+
+  it('answers one line per slot, an object slot with its members', () => {
+    expect(jb.describeSlots(display)).toEqual({
+      height: 'number',
+      rows: 'TestRows { sort, kept }',
+      marks: '[TestMark]',
+    })
+  })
+
+  it('describes one slot by path', () => {
+    expect(jb.describeSlots(display, 'rows')).toEqual({
+      path: 'rows',
+      type: 'TestRows',
+      slots: { sort: 'stringArray', kept: 'stringArray' },
+    })
+    expect(jb.describeSlots(display, 'rows.sort')).toEqual({
+      path: 'rows.sort',
+      type: 'stringArray',
+      description: 'the row names that lead',
+      defaultValue: [],
+    })
+    expect(jb.describeSlots(display, 'marks')).toEqual({
+      path: 'marks',
+      type: '[TestMark]',
+      slots: { mark: 'string' },
+    })
+    expect(jb.describeSlots(display, 'marks.mark')).toMatchObject({
+      type: 'string',
+      defaultValue: 'bar',
+    })
+  })
+
+  it('names the slots there are for a path that is not one', () => {
+    expect(() => jb.describeSlots(display, 'lanes')).toThrow(
+      /No slot "lanes" .* height, rows, marks/,
+    )
+    expect(() => jb.describeSlots(display, 'height.max')).toThrow(
+      /"height" is a number, with no members/,
+    )
+  })
+
+  it('drops the members before it runs past what a browser tool returns', () => {
+    const wide = ConfigurationSchema(
+      'TestWideDisplay',
+      Object.fromEntries(
+        Array.from({ length: 30 }, (_, i) => [`objectSlot${i}`, rows]),
+      ),
+    )
+    const answer = jb.describeSlots(wide)
+    expect(JSON.stringify(answer).length).toBeLessThan(1000)
+    expect(answer).toMatchObject({ objectSlot29: 'TestRows' })
+  })
+
+  it('counts the types of a long union rather than listing them', () => {
+    const adapters = Array.from({ length: 60 }, (_, i) =>
+      ConfigurationSchema(`TestLongNamedAdapterType${i}`, {
+        uri: { type: 'string', defaultValue: '' },
+      }),
+    )
+    const track = ConfigurationSchema('TestUnionTrack', {
+      adapter: mst.types.union(...adapters),
+    })
+    expect(jb.describeSlots(track)).toEqual({ adapter: 'one of 60 types' })
+    const one = jb.describeSlots(track, 'adapter')
+    expect(JSON.stringify(one).length).toBeLessThan(1000)
+    expect(one).toMatchObject({
+      oneOf: expect.stringMatching(
+        /^60 types, .*'adapter.TestLongNamedAdapterType0'$/,
+      ),
+    })
+    expect(
+      jb.describeSlots(track, 'adapter.TestLongNamedAdapterType7.uri'),
+    ).toMatchObject({ type: 'string' })
+  })
+})
+
 // Three of 32 eval runs wrote jb.inspect('views[0]') against a surface that
 // took 'views.0'. The path grammar is gone: the node is the argument, and the
 // agent already holds one.

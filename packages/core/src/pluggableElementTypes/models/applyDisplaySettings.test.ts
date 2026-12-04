@@ -106,6 +106,39 @@ test('type, unknown, and empty keys report as unapplied instead of vanishing', (
   ])
 })
 
+// Four multi-way runs wrote a lane order where no slot takes one and never
+// learned it lives in rows
+test('a key no slot takes names the slots it belongs in', () => {
+  const display = makeDisplay()
+  expect(
+    display.applyDisplaySettings({ domainMin: 0, field: 'x', nonsense: 1 })
+      .unapplied,
+  ).toEqual([
+    { key: 'domainMin', reason: 'no-slot', owners: ['scales.y.domainMin'] },
+    { key: 'field', reason: 'no-slot', owners: ['facet.field'] },
+    { key: 'nonsense', reason: 'no-slot' },
+  ])
+  const MisnamingDisplay = types.compose(
+    BaseDisplay,
+    types.model({
+      configuration: ConfigurationSchema(
+        'TestMisnamingDisplay',
+        { facet: facetSchema },
+        {
+          explicitIdentifier: 'displayId',
+          misnamed: { domain: 'facet.field' },
+        },
+      ),
+    }),
+  )
+  expect(
+    MisnamingDisplay.create({
+      type: 'TestMisnamingDisplay',
+      configuration: { displayId: 'd2' },
+    }).applyDisplaySettings({ domain: ['a'] }).unapplied,
+  ).toEqual([{ key: 'domain', reason: 'no-slot', owners: ['facet.field'] }])
+})
+
 // The reason, not a sentence: the two showTrackGeneric paths read this list and
 // need `setter-only` apart from `no-slot` to word their own report, and a
 // caller cannot recover a reason from prose without parsing it back out.

@@ -4,6 +4,7 @@ import {
   applyConfSettings,
   configReferenceUrl,
   getConf,
+  getConfigurationSchemaMetadata,
   setConf,
 } from '../../configuration/index.ts'
 import {
@@ -23,7 +24,10 @@ import {
 } from '../../util/index.ts'
 import { DEFAULT_FEATURE_WIDGET } from '../../util/openFeatureWidget.ts'
 import { ElementId } from '../../util/types/mst.ts'
-import { displaySetterName } from '../../util/unknownSnapshotKeys.ts'
+import {
+  displaySetterName,
+  owningSlots,
+} from '../../util/unknownSnapshotKeys.ts'
 
 import type { AnyConfigurationModel } from '../../configuration/index.ts'
 import type {
@@ -365,7 +369,15 @@ function stateModelFactory() {
             displaySetterName(key)
           ]
           if (typeof setter !== 'function') {
-            unapplied.push({ key, reason: 'no-slot' })
+            const owners = owningSlots(
+              getConfigurationSchemaMetadata(configuration),
+              key,
+            )
+            unapplied.push({
+              key,
+              reason: 'no-slot',
+              ...(owners.length ? { owners } : {}),
+            })
           } else if (!options?.allowSetters) {
             unapplied.push({ key, reason: 'setter-only' })
           } else {

@@ -166,6 +166,26 @@ export function declaresMemberPath(
   )
 }
 
+/**
+ * The dotted paths to every member named `key` in `schema`'s sub-schemas:
+ * `step` on a display whose rows declare one is `rows.step`.
+ */
+export function memberPathsNamed(
+  schema: ConfigurationSchemaMetadata | undefined,
+  key: string,
+  at = '',
+): string[] {
+  return Object.entries(schema?.definition ?? {}).flatMap(([name, entry]) => {
+    const path = joinPath(at, name)
+    return [
+      ...(at && name === key ? [path] : []),
+      ...(isBareConfigurationSchemaType(entry)
+        ? memberPathsNamed(getConfigurationSchemaMetadata(entry), key, path)
+        : []),
+    ]
+  })
+}
+
 /** A dotted path as the nested objects a config writes: `rows: { step }`. */
 export function nestedSpelling(path: string): string {
   const [head, ...rest] = path.split('.')

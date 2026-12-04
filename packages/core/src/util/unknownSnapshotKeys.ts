@@ -1,9 +1,14 @@
 import { getType } from '@jbrowse/mobx-state-tree'
 
-import { getConfigurationSchemaMetadata } from '../configuration/schemaRegistry.ts'
+import {
+  declaredMember,
+  getConfigurationSchemaMetadata,
+} from '../configuration/schemaRegistry.ts'
 import { isConfigurationModel } from '../configuration/schemaTypes.ts'
 import {
   isDottedMemberPath,
+  memberPathsNamed,
+  misnamedPaths,
   misnamedPointer,
 } from '../configuration/snapshotPreprocess.ts'
 import { getNotificationSink } from './sessionServices.ts'
@@ -40,6 +45,20 @@ export type UnappliedReason =
 export interface UnappliedSetting {
   key: string
   reason: UnappliedReason
+  /** on a `no-slot` key, the slots it belongs in (`step` → `rows.step`) */
+  owners?: string[]
+}
+
+/**
+ * The slots a key no slot takes belongs in: the schema's `misnamed` target for
+ * the word, else every member of that name inside an object slot.
+ */
+export function owningSlots(
+  schema: ConfigurationSchemaMetadata | undefined,
+  key: string,
+) {
+  const misnamed = declaredMember(schema?.options.misnamed ?? {}, key)
+  return misnamed ? [...misnamedPaths(misnamed)] : memberPathsNamed(schema, key)
 }
 
 /** The action `setter-only` names: `height` -> `setHeight`. */

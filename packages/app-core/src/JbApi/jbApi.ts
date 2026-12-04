@@ -1576,7 +1576,7 @@ function describeSchema(type: mst.IAnyType): SlotDescription | undefined {
     const shorthand = shorthandTargets(meta)
     return {
       type: meta.name,
-      slots: describeSlots(type),
+      slots: slotTree(type),
       ...(Object.keys(shorthand).length > 0 ? { shorthand } : {}),
     }
   }
@@ -1609,7 +1609,7 @@ function describeSchema(type: mst.IAnyType): SlotDescription | undefined {
 // applyDisplaySettings' `unapplied` list. A nested object (`facet`, `encoding`)
 // lists its own slots and the slot its string shorthand lifts into, and a list
 // of them (`marks`, `transform`) its entry's.
-function describeSlots(
+function slotTree(
   confOrType: AnyConfigurationModel | mst.IAnyType,
 ): Record<string, SlotDescription> {
   const definition = getConfigurationSchemaDefinition(confOrType) ?? {}
@@ -1633,6 +1633,116 @@ function describeSlots(
       },
     ),
   )
+}
+
+// A browser agent's tool clips a result at 1,000 characters, and a whole
+// display's slot tree runs past 30,000: four tp53 runs never saw `rows` because
+// it came after the clip. So the answer is one line per slot, and a path asks
+// for the rest.
+const SLOTS_ANSWER_CHARS = 900
+
+function membersOf(d: SlotDescription) {
+  return d.slots ?? d.items?.slots
+}
+
+function variantsOf(d: SlotDescription) {
+  return d.oneOf ?? d.items?.oneOf
+}
+
+function slotBrief(d: SlotDescription, whole: boolean) {
+  const members = membersOf(d)
+  const variants = Object.keys(variantsOf(d) ?? {})
+  const type = variants.length
+    ? whole
+      ? variants.join(' | ')
+      : `one of ${variants.length} types`
+    : (d.items?.type ?? d.type)
+  const shape = d.items ? `[${type}]` : type
+  return members && whole && !d.items
+    ? `${shape} { ${Object.keys(members).join(', ')} }`
+    : shape
+}
+
+function briefSlots(tree: Record<string, SlotDescription>) {
+  const brief = (whole: boolean) =>
+    Object.fromEntries(
+      Object.entries(tree).map(([name, d]) => [name, slotBrief(d, whole)]),
+    )
+  const whole = brief(true)
+  return JSON.stringify(whole).length <= SLOTS_ANSWER_CHARS
+    ? whole
+    : brief(false)
+}
+
+function slotAt(
+  tree: Record<string, SlotDescription>,
+  path: string,
+): SlotDescription {
+  const [head = '', ...rest] = path.split('.')
+  const found = Object.hasOwn(tree, head) ? tree[head] : undefined
+  if (!found) {
+    throw new Error(
+      `No slot "${head}" here — it has ${Object.keys(tree).join(', ') || 'none'}`,
+    )
+  }
+  const inner = rest.length
+    ? (membersOf(found) ?? variantsOf(found))
+    : undefined
+  if (rest.length && !inner) {
+    throw new Error(`"${head}" is a ${found.type}, with no members`)
+  }
+  return inner ? slotAt(inner, rest.join('.')) : found
+}
+
+function variantList(path: string, names: string[]) {
+  return JSON.stringify(names).length <= SLOTS_ANSWER_CHARS / 2
+    ? names
+    : `${names.length} types, ${names.slice(0, 3).join(', ')}, …: describe one by path, as '${path}.${names[0]}'`
+}
+
+function slotAnswer(path: string, d: SlotDescription) {
+  const members = membersOf(d)
+  const variants = variantsOf(d)
+  const defaultJson = 'defaultValue' in d ? safeJson(d.defaultValue) : ''
+  return {
+    path,
+    type: d.items ? `[${d.items.type}]` : d.type,
+    ...(d.description ? { description: d.description } : {}),
+    ...('defaultValue' in d
+      ? {
+          defaultValue:
+            defaultJson.length > 200
+              ? describeBrief(d.defaultValue)
+              : d.defaultValue,
+        }
+      : {}),
+    ...(d.shorthand ? { shorthand: d.shorthand } : {}),
+    ...(members ? { slots: briefSlots(members) } : {}),
+    ...(variants ? { oneOf: variantList(path, Object.keys(variants)) } : {}),
+  }
+}
+
+/**
+ * A config's slots, one line each: a slot's type, an object slot's members,
+ * a list's entry type. `path` ('rows', 'rows.sort', 'marks.encoding',
+ * 'transform.bin') describes one slot: its description, default, shorthand
+ * and members.
+ */
+function describeSlots(
+  confOrType: AnyConfigurationModel | mst.IAnyType,
+): Record<string, string>
+function describeSlots(
+  confOrType: AnyConfigurationModel | mst.IAnyType,
+  path: string,
+): ReturnType<typeof slotAnswer>
+function describeSlots(
+  confOrType: AnyConfigurationModel | mst.IAnyType,
+  path?: string,
+) {
+  const tree = slotTree(confOrType)
+  return path === undefined
+    ? briefSlots(tree)
+    : slotAnswer(path, slotAt(tree, path))
 }
 
 // The raw primitive under all of the above: Claude-authored code against the
@@ -1663,7 +1773,7 @@ function hasReExports() {
 // contract from.
 const JB_HELP = `jb drives this JBrowse app programmatically (window.jb in a browser; the same object is the "jb" argument of JBrowse Desktop's run_javascript MCP tool).
 
-Orient first: jb.sessionSummary(). Introspect, never guess: jb.listTracks(search?, limit?) answers { total, tracks } with the trackIds; jb.describeSlots(jb.trackModel('someTrackId').activeDisplay.configuration) for the settings keys a display accepts — an unknown settings key is not an error, it lands in applyDisplaySettings' "unapplied" list as { key, reason }, so read the report; jb.inspect(node) — jb.view(), jb.trackModel('someTrackId'), jb.session.views[0] — for its getters, actions and modelType.
+Orient first: jb.sessionSummary(). Introspect, never guess: jb.listTracks(search?, limit?) answers { total, tracks } with the trackIds; jb.describeSlots(jb.trackModel('someTrackId').activeDisplay.configuration) for the settings keys a display accepts, one line per slot, and jb.describeSlots(conf, 'rows') or (conf, 'rows.sort') for one slot's description, default and members — an unknown settings key is not an error, it lands in applyDisplaySettings' "unapplied" list as { key, reason }, so read the report; jb.inspect(node) — jb.view(), jb.trackModel('someTrackId'), jb.session.views[0] — for its getters, actions and modelType.
 
 The model is mobx-state-tree: mutate only through actions (raw assignment throws), and write display settings with track.applyDisplaySettings(settings). A display's grammar settings are its plot, activeDisplay.plot, by slot name: facet ('strand' or { field, sort? }), encoding.color ({ value: 'red' }, or a field, 'type' or { field: 'type', scale?: { domain?, range? } }), legend ({ show }), rows, unit (what a drawn read is on alignments: 'read' | 'chain'), sort (an alignments row order: 'split', or { field: 'strand', pos, refName }), encoding.y (the value axis: { scale: { type, domainMin, domainMax, fenceQuantile, share }, axis: { title, grid }, rules }, and on a quantitative track the plotted field), filter (['jexl:feature.score > 10']), and on a mark display marks and transform. Edit structuredClone(activeDisplay.plot), check it with activeDisplay.plotProblems(draft), which throws what a config refuses, and write it with track.applyDisplaySettings(draft), the same write as any other setting, which patches: a setting left out stays and null resets one; an object binding a field (encoding.color, rows.color, pileup.bases.encoding.color, facet, sort, a mark's encodings) is replaced whole; rows takes the members written, as below; and any other object (encoding, encoding.y, filter, a band) takes the members written, a null member resetting that member. An alignments track takes the same facet, its field a read dimension ('pairOrientation', 'mapq', ...) or a tag ('tags.HP'). LinearMarkDisplay plots a track's features as ggplot2 does, on a feature, alignments, variant or quantitative track, in seven settings: marks (a list drawn in order of { mark: 'bar' | 'point' | 'rule' | 'line' | 'rect' | 'text' | 'link', encoding: { y: 'score', x?, x2?, row?, color?, shape?, text?, size? on a point, strokeWidth? on a link, rule or line }, each a feature field or a jexl: expression, a constant written { value: 'red' }, transform?: steps such as { type: 'coverage' } or a bin then an aggregate, which fill the y they write, minBpPerPx?, maxBpPerPx? }), beside transform, facet, rows, encoding ({ y: { scale: { type, domainMin, domainMax, share }, axis: { title } } }) and filter. await view.launchTrack(trackId, {}, { type: 'LinearMarkDisplay', marks: [...] }) draws a track with it, shown already or not (on a GWASTrack, type 'LinearManhattanDisplay'). activeDisplay.notices names a mark the config cannot draw, or one whose field no loaded feature holds. Build views declaratively with jb.loadSessionSpec({ views: [{ type: 'LinearGenomeView', assembly, loc, tracks: [...] }] }), which replaces the session; jb.addView(oneViewSpec) opens one more view beside what is open; jb.setSession(document) rewrites the session as a document — what jb.mst.getSnapshot(jb.session) answers, edited: a view keeps its id and is patched in place, loc on it navigates, a { trackId } entry in its tracks opens that track. Act on a view with await view.navToLocString('BRCA1' or 'chr1:1-1000'), which also SHOWS the track whose search index answered a gene name unless a 4th arg { showHitTrack: false } says not to; await view.launchTrack(trackId, {}, settings) shows a track with settings, view.hideTrack(trackId) hides it. Arrange open views into panels with jb.session.layoutViews({ direction: 'horizontal', children: [{ views: [viewId] }, ...] }), a leaf naming view ids or jb.session.views indexes; await jb.fitToWindow() shrinks what is open until the session fits the window; add data with jb.addTrack({ location }) (a URL, or in JBrowse Desktop an absolute path), or show a track the catalog already holds with jb.addTrack({ trackId, settings? }); read data with await jb.getFeatures({ trackId, loc?, assembly?, viewId?, regions?, byteLimit? }), which renames refNames ("chr1" vs "1") so the file answers and reads on the worker the track's display uses; loc is a locstring ('chr1:1-1000', 1-based inclusive) or a region object ({ refName, start, end }, 0-based half-open, as jb.visibleRegions() answers and a feature's get('start') is), and a key either helper does not take throws. jb.session, jb.rootModel and jb.pluginManager are the live session, root model and plugin manager; write jb.session rather than a variable holding it, since a spec load replaces the session. Anything lower level is jb.require('@jbrowse/core/util') and friends, the module registry plugins link against, after one await jb.ensureRequire(). After changing anything, await jb.waitReady(ms) and read its notifications, notReady and (on JBrowse Web) pageErrors lists before trusting the screen; pageErrors are throws that raised no toast, each with ageMs, how long ago it last fired, and on JBrowse Web a settle you do not read still consumes its notifications and pageErrors; it answers settled: false rather than throwing when the timeout comes first. view.navToLocString and applyDisplaySettings do not settle, so read waitReady after them. A notReady entry with phase 'tooLarge' is a blank track behind a "too much data" banner: zoom in, or force it with track.applyDisplaySettings({ forceLoad: true }) over a gene-sized region; forcing a chromosome-wide load can crash the data worker.
 

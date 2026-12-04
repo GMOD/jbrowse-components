@@ -218,6 +218,7 @@ export function configSchemaFactory() {
        */
       baseConfiguration: baseLinearDisplayConfigSchema,
       explicitlyTyped: true,
+      misnamed: { lanes: ['rows.sort', 'rows.kept'] },
     },
   )
 }
