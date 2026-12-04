@@ -1,4 +1,9 @@
-import { applyConfSettings, readConfObject } from '@jbrowse/core/configuration'
+import {
+  applyConfSettings,
+  getConfigurationSchemaMetadata,
+  readConfObject,
+} from '@jbrowse/core/configuration'
+import { owningSlots } from '@jbrowse/core/util/unknownSnapshotKeys'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { FEATURE_NAME_FIELD } from '@jbrowse/plugin-features'
 
@@ -40,4 +45,12 @@ test('the lanes take rows.colors, a color by assembly name', () => {
     applyConfSettings(make(), { rows: { colors: { volvox_random: '#00f' } } })
       .failed,
   ).toEqual([])
+})
+
+// four tp53 runs wrote the lane order as lanes, which no slot takes
+test('a lane list written as lanes points at rows.sort and rows.kept', () => {
+  expect(owningSlots(getConfigurationSchemaMetadata(schema), 'lanes')).toEqual([
+    'rows.sort',
+    'rows.kept',
+  ])
 })
