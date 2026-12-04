@@ -22,33 +22,21 @@ the latest. The mapping table is
 `git -C ~/src/jbrowse-plugin-graphgenomeviewer show 960676ca^:src/graphSpec/retiredSpellings.ts`.
 Colin prefers graph tracks on the walk format over the segment index.
 
-## Branches, none landed or pushed
+## Done on 2026-12-04
 
-- `graph-grammar-respell` (worktree `.claude/worktrees/graph-grammar-respell`,
-  3 commits): every graph setting in specs, the spec recipe, docs and evals in
-  the grammar, `data.hops` included. An Opus review of it was running when the
-  session ended; rerun one before landing (probe the views now stating
-  `transform` threads, colour domains 10.26 ignored, `'uniform'` → `#3498db`,
-  the depth width mapping).
-- `worktree-agent-af292b7035cc479fb` (worktree
-  `.claude/worktrees/agent-af292b7035cc479fb`), stacked on the respell: the
-  five fly thread-spec commits, eight graph figures already published (lock
-  committed), the rGFA subgraph callout, the KIV-2 caption, five `test_data`
-  configs without v4 keys, the fly build script's walk stage
-  (gfa-to-tabix 5.2.0 `from-gaf`), the fly page reading the walk file
-  (`fly_minigraph_walks`, `dm6#1`) with the segment index and overview dropped,
-  and a "Make the walk file" section.
-- jb2hubs `graph-grammar-1027` (worktree
-  `~/src/jb2hubs/.claude/worktrees/graph-grammar-1027`): the pangenome configs
-  drop `layoutMode: force`, and `website/` is ported to bandage-core 21.0.0
-  (e22d44fb4c, 625922b459): all 65 `check-pangenome-graphs` drawings on the 12
-  HPRC examples match 19.2.0's. No other jb2hubs file writes graph-plugin
-  settings. On 21.0.1 and `@gmod/gfa-tabix` 10.2.0 (f85a8042ef06); an Opus
-  review found no bugs. Land it onto `origin/main` (local `main` lacks the
-  19.2.0 pin c82c96), upload its configs before or with the `latest` move
-  (S3's still carry `layoutMode`, which 10.27 refuses), run
-  `check-pangenome-launches` after, and delete the throwaway worktree
-  `prebump-19-2` once the branch lands (the guard refuses it before).
+- `graph-grammar-respell` and the idea
+  `ideas/ready/a-walk-file-is-one-graphtrack-with-one-adapter.md` are on
+  GitHub main; jb2hubs `graph-grammar-1027` is on its main, its pangenome
+  configs uploaded; the hprc and arabidopsis_pangenome demo configs deployed;
+  `pnpm dep` moved `latest` to 10.28.0.
+- Only this fly branch is unlanded. ada refused ssh from ~13:00; lambda
+  (`ssh lambda`, PATH in `~/.zshenv`: node, pnpm, git 2.56, htslib, minigraph,
+  gfatools, gfa-to-tabix 5.2.0) stands in, with a push worktree at
+  `~/src/jbrowse-components/.claude/worktrees/jbpush-graph`. If ada's
+  `fly-walks3` died, its finished GAFs are kept and `walks-par.sh` skips them.
+- Main's Lint is red on unsafe `any` in
+  `packages/product-core/src/Session/SessionTracks.ts` (the session-saver
+  commits), not this thread's.
 
 ## Next, in order
 
