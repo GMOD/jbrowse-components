@@ -139,13 +139,13 @@ copy, which fixes the same bug class with no edit-site changes.
 
 ## Revisit if
 
-- You want to delete the persist `reaction` entirely. The remaining step is to
+- You want to delete the session's saver entirely. The remaining step is to
   stop storing `trackConfigDeltas` as the live source and instead **derive** it
   from the working copies: the working-copy nodes become the sole live edit
   state, `getTrackConfigChanges`/`isTrackOverride` diff them on demand (already
   reactive — they read the node), and a snapshot processor converts working
-  copies ↔ persisted deltas on save/load. That removes the reaction and both
-  `comparer.structural` guards, but re-plumbs every delta consumer and the
+  copies ↔ persisted deltas on save/load. That removes the saver and the
+  structural-equality skip in `updateTrackConfiguration`, but re-plumbs every delta consumer and the
   persistence round-trip (unshown-but-edited tracks included), so it is a
   larger, separate change, not pursued.
 - `CustomReferenceType` in the mobx-state-tree fork grows its own

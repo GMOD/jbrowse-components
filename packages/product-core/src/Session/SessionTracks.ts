@@ -314,8 +314,6 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
         IAnyType,
         (trackId: string) => AnyConfigurationModel | undefined
       >()
-      // A copy an undo or a session restore has since replaced is not saved,
-      // or it would write the undone value back.
       const pendingSaves = new WeakMap<
         IAnyStateTreeNode,
         ReturnType<typeof setTimeout>
@@ -330,6 +328,8 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
           pendingSaves.set(
             node,
             setTimeout(() => {
+              // a copy an undo or a session restore has since replaced
+              // would write the undone value back
               if (
                 isAlive(self) &&
                 editableTrackConfig(trackId, schemaType) === node
@@ -442,8 +442,9 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
          * The config node `trackId` resolves to: a live node as it stands,
          * otherwise a private working copy of its current frozen (base+delta)
          * config, so a shown track's in-place quick-edits (setSlot) mutate
-         * this copy and never the shared frozen base (see ADR-032). Called by
-         * TrackConfigurationReference during lazy hydration.
+         * this copy and never the shared frozen base (see ADR-032). The session
+         * saves an edit to the copy as a delta 400 ms after the last one.
+         * Called by TrackConfigurationReference during lazy hydration.
          *
          * Cached against the resolved config it was built from, not by trackId
          * alone. A write this mixin makes re-stamps the entry, so the copy an

@@ -919,7 +919,7 @@ export interface AbstractTrackModel {
   minimized: boolean
   resizing: boolean
   setResizing: (flag: boolean) => void
-  // Write the config to the session now rather than after the track's
+  // Write the config to the session now rather than after the session's
   // debounced save; absent on a track model that does not persist edits.
   persistConfigurationNow?: () => void
 }

@@ -117,8 +117,7 @@ test('typing into a slot field writes through to the target config node', () => 
   })
 
   // the rendered SlotEditor's makeSlotFacade().set() ran node.setSlot, so the
-  // live target reflects the edit — which is what the widget's debounced autorun
-  // then snapshots and persists (see ConfigurationEditorWidget model.ts)
+  // live target reflects the edit, which the session then saves
   expect(readConfObject(target, 'myName')).toBe('edited')
 })
 
