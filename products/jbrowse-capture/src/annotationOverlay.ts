@@ -895,12 +895,11 @@ export function drawAnnotationOverlay(
         x: midX + (dx / dist) * d,
         y: midY + (dy / dist) * d,
       })
-      return drawArrowLine(
-        at(edge * dist + LEADER_TAIL_GAP),
-        at(dist - LEADER_HEAD_GAP),
-        color,
-        strokeWidth,
-      )
+      const start = edge * dist + LEADER_TAIL_GAP
+      const end = dist - LEADER_HEAD_GAP
+      return end > start
+        ? drawArrowLine(at(start), at(end), color, strokeWidth)
+        : undefined
     }
 
     // append the overlay now (before drawing) so text getBBox() resolves for
@@ -916,7 +915,7 @@ export function drawAnnotationOverlay(
     const isPill = (t: string) => t === 'text' || t === 'legend'
     // the white rounded pill behind a text callout and a legend, so the two
     // read as one annotation vocabulary
-    const pillRect = (r: AnnotationRect, stroke: string, fill = '#fff') =>
+    const pillRect = (r: AnnotationRect, stroke: string, fill: string) =>
       svgEl('rect', {
         x: r.left,
         y: r.top,
@@ -1050,10 +1049,11 @@ export function drawAnnotationOverlay(
         // Only the SLANTED sides are stroked. The other two are the panels' own
         // edges, and a line drawn along one of them reads as a border the figure
         // grew rather than as part of the wedge.
-        for (const [x1, x2] of [
+        const sides: [number, number][] = [
           [aLeft, bLeft],
           [aRight, bRight],
-        ]) {
+        ]
+        for (const [x1, x2] of sides) {
           svg.append(
             svgEl('line', {
               x1,
@@ -1156,7 +1156,7 @@ export function drawAnnotationOverlay(
         const height = padY * 2 + a.entries.length * rowHeight
         const left = a.textAlign === 'end' ? cx - width : cx
         const top = cy
-        group.prepend(pillRect({ left, top, width, height }, color))
+        group.prepend(pillRect({ left, top, width, height }, color, '#fff'))
         for (const [i, entry] of a.entries.entries()) {
           group.append(
             svgEl('rect', {
@@ -1285,7 +1285,11 @@ export function drawAnnotationOverlay(
           left = wantLeft
           top = wantTop
         }
-        const rect = pillRect({ left, top, width, height }, color, a.background)
+        const rect = pillRect(
+          { left, top, width, height },
+          color,
+          a.background ?? '#fff',
+        )
         text.before(rect)
         if (a.leader) {
           // Both failures are silent otherwise — the pill draws, the arrow does

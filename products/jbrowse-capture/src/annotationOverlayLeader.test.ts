@@ -138,6 +138,13 @@ test('a label too near what it names for the head is a reported miss', () => {
   expect(unresolved[0]).toMatch(/too near what it names/)
 })
 
+test('a thin leader whose pill reaches past what it names is a reported miss', () => {
+  const { unresolved, line } = draw([{ ...callout('IGF1', 5), strokeWidth: 1 }])
+  expect(line).toBeNull()
+  expect(unresolved).toHaveLength(1)
+  expect(unresolved[0]).toMatch(/too near what it names/)
+})
+
 test('an arrow whose ends are closer than its head is long is a reported miss', () => {
   document.body.replaceChildren()
   const { unresolved } = drawAnnotationOverlay(
