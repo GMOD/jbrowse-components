@@ -744,12 +744,7 @@ export const flyThreadsSpecs: ScreenshotSpec[] = [
     sortAt: 5_210_500,
     assemblies: ['Canton-S_A1', 'RVC3_B4', 'BOG1_A2'],
     annotations: [
-      loopCallout(
-        'ins:13611:10770+',
-        'A1 (10.8 kb) and B4 (6.1 kb) leave dm6 here',
-        0,
-        -120,
-      ),
+      loopCallout('ins:13611:10770+', "A1's 10.8 kb and B4's 6.1 kb", 0, -120),
       loopCallout('ins:13610:15668:13612+', "A2's own 15.7 kb", 110, -70),
     ],
   }),
@@ -793,10 +788,10 @@ export const flyThreadsSpecs: ScreenshotSpec[] = [
         text: 'seven strains walk straight past it',
         fontSize: 18,
         leader: true,
-        // the arc over the Doc is an edge, so it is reached from the Doc node
-        anchor: { trackId: WALKS_TRACK, graphNode: DOC_NODE, dy: -60 },
-        dx: 0,
-        dy: -90,
+        // the threads past the Doc run just under its node
+        anchor: { trackId: WALKS_TRACK, graphNode: DOC_NODE, dy: 35 },
+        dx: -130,
+        dy: 150,
       },
     ],
   }),
