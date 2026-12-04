@@ -1575,7 +1575,7 @@ describe('the jb roster', () => {
   // core/configuration/getConf.test.ts. Internals — abort checks, RPC session ids, region
   // renaming, locstring parsing, the adapter builder — reach an agent through jb.require('@jbrowse/core/util'), the
   // registry plugins link against, rather than as fixtures of this surface.
-  it('is the documented 23 members', () => {
+  it('is the documented members', () => {
     expect(Object.keys(jb).sort()).toEqual([
       'addTrack',
       'addView',
@@ -1590,6 +1590,7 @@ describe('the jb roster', () => {
       'loadSessionSpec',
       'mobx',
       'mst',
+      'pluginManager',
       'readConfObject',
       'require',
       'rootModel',
@@ -1601,6 +1602,35 @@ describe('the jb roster', () => {
       'visibleRegions',
       'waitReady',
     ])
+  })
+
+  it('hands out the plugin manager it was built from', () => {
+    const pluginManager = { rootModel: {} } as unknown as PluginManager
+    expect(createJbApi(pluginManager).pluginManager).toBe(pluginManager)
+  })
+
+  // Bare session/pluginManager are Desktop's run_javascript arguments and
+  // throw on Web, and a variable holding the session goes stale after a spec
+  // load: every example jb gives writes the jb.* form
+  it('writes every example in the jb.* form', () => {
+    const bare = /(?<![.\w])(session|pluginManager|rootModel)\.\w/
+    expect(jb.help).not.toMatch(bare)
+    const drawer = {
+      views: [],
+      assemblyNames: [],
+      drawerVisible: true,
+      visibleWidget: { type: 'HierarchicalTrackSelectorWidget' },
+    } as unknown as AbstractSessionModel
+    const summary = createJbApi({
+      rootModel: { session: drawer },
+    } as unknown as PluginManager).sessionSummary()
+    expect(summary.drawer?.note).toMatch(/jb\.session\.hideAllWidgets\(\)/)
+    expect(summary.drawer?.note).not.toMatch(bare)
+    expect(() =>
+      createJbApi({
+        rootModel: { session: drawer },
+      } as unknown as PluginManager).inspect('views.0'),
+    ).toThrow(/jb\.inspect\(jb\.session\.views\[0\]/)
   })
 
   it('hands through no core export beyond the frozen re-exports', () => {
