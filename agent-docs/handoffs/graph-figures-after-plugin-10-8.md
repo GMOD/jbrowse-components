@@ -70,10 +70,16 @@ Colin prefers graph tracks on the walk format over the segment index.
     now pin their colour ramp to the span their specs state, which 10.26
     ignored. Accept the change unless the ramp washes out.
   - The `*_minigraph_segments` tracks (HPRC, arabidopsis, mouse, bovine,
-    E. coli) colour graph nodes by rank through `nodes.encoding.color`
-    (respell commit 037ee41508); the flat `encoding.color` now reaches only
-    the basic display. Check the HPRC and bovine shots show blue reference
-    and orange other-assembly nodes.
+    E. coli) colour graph nodes by `nodes.encoding.color: { field: 'rank' }`,
+    whose rank scheme is what 10.26 drew; the flat `encoding.color` now
+    reaches only the basic display. Check `bovine_whole_chromosome`, the one
+    figure that takes the track's colour rather than stating `position`.
+  - Plugin follow-ups from the Fable grammar review, none blocking: a view's
+    stated `spec` should take the plugin defaults as the track does (the
+    specs spread `THREADS` to compensate); unset node colour under
+    `walkrows` should be uniform (three specs state `#3498db`); a constant
+    node width should leave links at their px default; the depth width's
+    sqrt `range` should mean the drawn thickness.
 - **Re-anchor the fly callouts** to the walk graph: locus specs' `graphCallout`
   ids (`s81728`, `s78371`, `s120265`) and the thread specs' folded-node ids
   came from other graphs. CHKov1's "no thread" callout on SAM_HiFi may no
