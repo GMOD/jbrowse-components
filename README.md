@@ -46,15 +46,14 @@ https://jbrowse.org/jb2/docs/tutorials/
 
 Citations support our funding. If you publish with JBrowse, please cite both:
 
-- [Diesh et al. 2023, Genome Biology](https://doi.org/10.1186/s13059-023-02914-z)
-- [Diesh et al. 2026, Frontiers in Bioinformatics](https://www.frontiersin.org/journals/bioinformatics/articles/10.3389/fbinf.2026.2021678/abstract)
+- [JBrowse 2: a modular genome browser with views of synteny and structural variation (2023)](https://doi.org/10.1186/s13059-023-02914-z).
+  _Genome Biology_, 24, 74.
+- [Scaling interactive genome visualization in JBrowse 2 (2026)](https://doi.org/10.3389/fbinf.2026.2021678).
+  _Frontiers in Bioinformatics_.
 
-Also:
-[setup protocol](https://currentprotocols.onlinelibrary.wiley.com/doi/full/10.1002/cpz1.1120)
-·
-[synteny protocol](https://currentprotocols.onlinelibrary.wiley.com/doi/full/10.1002/cpz1.70236)
-·
-[protein views](https://www.sciencedirect.com/science/article/abs/pii/S0022283626000185)
+If you use our protein functionality please cite:
+
+- [Proteins in the genome browser: Integration of phylogenies, alignments, and structures with nucleotide-level evidence in JBrowse 2 (2026)](https://www.sciencedirect.com/science/article/abs/pii/S0022283626000185)
 
 ## Contribute
 
