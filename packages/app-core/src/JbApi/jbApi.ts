@@ -2274,9 +2274,9 @@ function unknownViewKeys(
   ]
 }
 
-function typeProblem(session: AbstractSessionModel, snapshot: object) {
+function failureOf(attempt: () => void) {
   try {
-    typecheck(getType(session), snapshot)
+    attempt()
     return undefined
   } catch (e) {
     return e
@@ -2293,6 +2293,30 @@ function clipped(e: unknown) {
 function rewriteSession(session: AbstractSessionModel, snapshot: object) {
   ;(session as unknown as SnapshotTarget).takeOutViewsMissingFrom?.(snapshot)
   applySnapshot(session, snapshot)
+}
+
+function applyDocument(
+  session: AbstractSessionModel,
+  next: object,
+  previous: object,
+) {
+  const failed = failureOf(() => {
+    rewriteSession(session, next)
+  })
+  const restoreFailed =
+    failed === undefined
+      ? undefined
+      : failureOf(() => {
+          rewriteSession(session, previous)
+        })
+  if (failed !== undefined) {
+    throw new Error(
+      restoreFailed === undefined
+        ? `jb.setSession could not apply the document, so it restored the session's snapshot; a view the document dropped is back as a new node, so re-read jb.view(): ${clipped(failed)}`
+        : `jb.setSession could not apply the document, and putting the session back failed too: ${clipped(restoreFailed)} (the document failed with: ${clipped(failed)})`,
+      { cause: failed },
+    )
+  }
 }
 
 async function setSession(
@@ -2324,26 +2348,23 @@ async function setSession(
     session.notifyError(problem)
   }
   const previous = getSnapshot(session)
-  const refused = typeProblem(session, next)
+  const refused = failureOf(() => {
+    typecheck(getType(session), next)
+  })
   if (refused) {
     // a production build skips the write checks that keep a wrongly typed
     // value out of the live session, and every document merges onto it
-    const live = typeProblem(session, previous)
+    const live = failureOf(() => {
+      typecheck(getType(session), previous)
+    })
     throw new Error(
       live
-        ? `jb.setSession cannot apply any document: the live session itself fails its type check, so the fault is in its current state, not in the document: ${clipped(live)}`
+        ? `jb.setSession refused the document because the live session itself fails its type check, and a document that rewrites that value can still apply: ${clipped(live)}`
         : `jb.setSession refused the document: ${clipped(refused)}`,
       { cause: refused },
     )
-  }
-  try {
-    rewriteSession(session, next)
-  } catch (e) {
-    rewriteSession(session, previous)
-    throw new Error(
-      `jb.setSession could not apply the document and put the session back as it was: ${clipped(e)}`,
-      { cause: e },
-    )
+  } else {
+    applyDocument(session, next, previous)
   }
   const settle =
     settleMs > 0 ? await waitReady(settleMs, session, { signal }) : {}

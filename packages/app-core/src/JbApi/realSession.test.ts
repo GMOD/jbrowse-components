@@ -72,6 +72,7 @@ test('a document that fails inside the apply leaves every view open', async () =
     { type: 'LinearGenomeView' },
   ])
   const ids = jb.session.views.map(v => v.id)
+  const dropped = jb.session.views[1]
   const { applySnapshot } = jest.requireActual<typeof mst>(
     '@jbrowse/mobx-state-tree',
   )
@@ -82,9 +83,33 @@ test('a document that fails inside the apply leaves every view open', async () =
   const document = documentOf(jb)
   document.views.pop()
   await expect(jb.setSession(document, 0)).rejects.toThrow(
-    'jb.setSession could not apply the document and put the session back as it was: a lifecycle hook threw',
+    "jb.setSession could not apply the document, so it restored the session's snapshot; a view the document dropped is back as a new node, so re-read jb.view(): a lifecycle hook threw",
   )
   expect(jb.session.views.map(v => v.id)).toEqual(ids)
+  expect(jb.session.views[1]).not.toBe(dropped)
+})
+
+test('a restore that fails too names both failures', async () => {
+  const jb = await jbOverVolvox([
+    { type: 'LinearGenomeView' },
+    { type: 'LinearGenomeView' },
+  ])
+  jest
+    .mocked(mst.applySnapshot)
+    .mockImplementationOnce(() => {
+      throw new Error('the document threw')
+    })
+    .mockImplementationOnce(() => {
+      throw new Error('the restore threw')
+    })
+  const document = documentOf(jb)
+  document.views.pop()
+  const refusal = await jb.setSession(document, 0).catch((e: unknown) => e)
+  expect(refusal).toMatchObject({
+    message:
+      'jb.setSession could not apply the document, and putting the session back failed too: the restore threw (the document failed with: the document threw)',
+    cause: new Error('the document threw'),
+  })
 })
 
 // agents_live_model.md promises a dropped entry is closed, tracks included

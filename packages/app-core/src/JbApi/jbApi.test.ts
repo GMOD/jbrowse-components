@@ -2562,7 +2562,7 @@ describe('setSession', () => {
     await expect(
       drained(jbOver(session).setSession({ views: [] }, 100)),
     ).rejects.toThrow(
-      /^jb\.setSession cannot apply any document: the live session itself fails its type check, so the fault is in its current state, not in the document: .*ok/s,
+      /^jb\.setSession refused the document because the live session itself fails its type check, and a document that rewrites that value can still apply: .*ok/s,
     )
     allowed.add('ok')
     await expect(

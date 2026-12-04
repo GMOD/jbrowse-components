@@ -24,7 +24,7 @@ const TOPICS = {
   },
   'session-document': {
     about: 'setSession, the session rewritten as a document',
-    text: `jb.setSession(document) rewrites the session as a document: what jb.mst.getSnapshot(jb.session) answers, edited. Top-level keys the document leaves out keep their current value. A view keeps its id and is patched in place, loc on it navigates, a { trackId } entry in its tracks opens that track, and a view or track entry the document drops is closed. A key no view type takes is reported as a notification rather than refused. A document the session model rejects throws naming why, and one that fails inside the apply puts the session back as it was.`,
+    text: `jb.setSession(document) rewrites the session as a document: what jb.mst.getSnapshot(jb.session) answers, edited. Top-level keys the document leaves out keep their current value. A view keeps its id and is patched in place, loc on it navigates, a { trackId } entry in its tracks opens that track, and a view or track entry the document drops is closed. A key no view type takes is reported as a notification rather than refused. A document the session model rejects throws naming why, and one that fails inside the apply restores the session's snapshot, a view it dropped coming back as a new node, so re-read jb.view().`,
   },
   tracks: {
     about: 'addTrack, launchTrack, hideTrack',
