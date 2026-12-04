@@ -377,6 +377,14 @@ test('SyRI calls color their ribbons, and a lane unaligned on both sides opens n
   ).rejects.toThrow('pins is a list')
 })
 
+test("the lane key's chips are its translucent inks as they show on the band's white ground", async () => {
+  const t = await engine.multiway(SYRI)
+  const chip = (label: string) => t.legend.color[t.legend.label.indexOf(label)]
+  expect(chip('Lane sequence')).toBe('#8c8c8c')
+  expect(chip('Not in lane')).toBe('#454545')
+  expect(t.legendAlpha).toBe(1)
+})
+
 test('a gene table joins a gene across a lane that lacks it', async () => {
   const t = await engine.multiway({
     ...GENE_BLOCKS,

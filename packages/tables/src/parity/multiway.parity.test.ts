@@ -1,5 +1,8 @@
 import { colorKeyTables } from '@jbrowse/core/ui/rampKey'
-import { cssColorToHex } from '@jbrowse/core/util/colorBits'
+import {
+  cssColorToHex,
+  cssColorToNormalizedRgba,
+} from '@jbrowse/core/util/colorBits'
 import {
   bandGroundColor,
   blendOverGround,
@@ -276,7 +279,24 @@ function multiwayParity(
           .sort(),
         key: (() => {
           const { legend, legendTitle, ramps } = colorKeyTables(
-            display.colorScales,
+            display.colorScales.map(scale =>
+              scale.kind === 'categorical'
+                ? {
+                    ...scale,
+                    entries: scale.entries.map(entry => ({
+                      ...entry,
+                      color:
+                        entry.color === undefined
+                          ? undefined
+                          : blendOverGround(
+                              entry.color,
+                              cssColorToNormalizedRgba(entry.color)[3],
+                              bandGroundColor(),
+                            ),
+                    })),
+                  }
+                : scale,
+            ),
           )
           return {
             title: legendTitle,

@@ -10,12 +10,17 @@ import { dedupe } from '@jbrowse/core/util'
 import calculateStaticBlocks, {
   MINIMUM_BLOCK_WIDTH,
 } from '@jbrowse/core/util/calculateStaticBlocks'
-import { cssColorToHex } from '@jbrowse/core/util/colorBits'
+import {
+  cssColorToHex,
+  cssColorToNormalizedRgba,
+} from '@jbrowse/core/util/colorBits'
 import { adapterAssemblyNames } from '@jbrowse/core/util/tracks'
 import { colorSnapshotOf } from '@jbrowse/display-kit/colorConfigSchema'
 import { types } from '@jbrowse/mobx-state-tree'
 import {
   PRESET_ATTRIBUTES,
+  bandGroundColor,
+  blendOverGround,
   comparativeFrame,
   declaredAttributes,
   declaredLanesOf,
@@ -427,9 +432,22 @@ const MultiWayTablesHost = types
   .views(laneOrderViews)
   .actions(laneOrderHoldActions)
 
+/** `color` as it shows over the band's ground, its own alpha composited */
+function onBandGround(color: string) {
+  return cssColorToHex(
+    blendOverGround(
+      color,
+      cssColorToNormalizedRgba(color)[3],
+      bandGroundColor(),
+    ),
+  )
+}
+
 /**
  * The key the display shows for its ribbons: chips, and each ramp's bar. The
- * display's legend draws its chips opaque, so `legendAlpha` is 1.
+ * display's legend draws each chip in its own color on the band's ground, the
+ * lane key's translucent inks included, so a chip's color is that composite
+ * and `legendAlpha` is 1.
  */
 function ribbonKey(scales: ColorScale[]) {
   const legend = { label: [] as string[], color: [] as string[] }
@@ -441,7 +459,7 @@ function ribbonKey(scales: ColorScale[]) {
         if (color !== undefined) {
           legendTitle ||= scale.title ?? ''
           legend.label.push(label)
-          legend.color.push(cssColorToHex(color))
+          legend.color.push(onBandGround(color))
         }
       }
     } else {
