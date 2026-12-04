@@ -260,6 +260,44 @@ function notificationsText(
     : ''
 }
 
+// A page error is drained once, so the answer keeps a copy of what jb's settles
+// reported
+const pageErrorsSeenByCode: { error: PageError; drainedAt: number }[] = []
+
+function drainForCode() {
+  const drained = drainPageErrors()
+  const drainedAt = performance.now()
+  pageErrorsSeenByCode.push(...drained.map(error => ({ error, drainedAt })))
+  return drained
+}
+
+function drainForAnswer() {
+  const now = performance.now()
+  const seen = pageErrorsSeenByCode
+    .splice(0)
+    .map(({ error, drainedAt }) =>
+      'ageMs' in error
+        ? { ...error, ageMs: error.ageMs + Math.round(now - drainedAt) }
+        : error,
+    )
+  const folded = new Map<string | number, PageError>()
+  for (const [i, error] of [...seen, ...drainPageErrors()].entries()) {
+    const key = 'count' in error ? `${error.source}\n${error.message}` : i
+    const earlier = folded.get(key)
+    folded.set(
+      key,
+      earlier && 'count' in earlier && 'count' in error
+        ? {
+            ...error,
+            count: earlier.count + error.count,
+            ageMs: Math.min(earlier.ageMs, error.ageMs),
+          }
+        : error,
+    )
+  }
+  return [...folded.values()]
+}
+
 function pageErrorsText(pageErrors: PageError[]) {
   return pageErrors.length > 0
     ? `\npage errors raised before the error:\n${pageErrors.map(p => `- ${p.source}: ${p.message}${'count' in p && p.count > 1 ? ` (×${p.count})` : ''}`).join('\n')}`
@@ -312,6 +350,7 @@ async function evaluateWith(
       consumedByCode.push(...messages)
     },
     signal: endedWith(abort.signal),
+    pageErrors: drainForCode,
   })
   compiledCount += 1
   const sourceURL = `run_javascript-${compiledCount}`
@@ -334,7 +373,7 @@ async function evaluateWith(
     )
   } catch (e) {
     throw new Error(
-      `${codeErrorMessage(e, logs, sourceURL)}${notificationsText(consumedByCode.splice(0))}${pageErrorsText(drainPageErrors())}`,
+      `${codeErrorMessage(e, logs, sourceURL)}${notificationsText(consumedByCode.splice(0))}${pageErrorsText(drainForAnswer())}`,
       { cause: e },
     )
   }
@@ -354,7 +393,7 @@ async function evaluateWith(
     ...(settle?.notifications ?? []),
     ...(liveSession ? undeliveredNotifications(liveSession) : []),
   ]
-  const pageErrors = drainPageErrors()
+  const pageErrors = drainForAnswer()
   const extras = {
     ...(logs.length > 0 ? { logs } : {}),
     ...(notifications.length > 0 ? { notifications } : {}),

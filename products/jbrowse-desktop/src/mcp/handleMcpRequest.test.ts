@@ -290,6 +290,55 @@ describe('run_javascript envelope', () => {
       })
     })
   })
+
+  describe('a page error', () => {
+    beforeEach(() => {
+      document.body.innerHTML = '<div data-app-phase="ready"></div>'
+      watchPageErrors()
+      drainPageErrors()
+    })
+
+    function raise(message: string) {
+      window.dispatchEvent(
+        Object.assign(new Event('error'), { error: new TypeError(message) }),
+      )
+    }
+
+    it('reaches both the settle the code read and the answer', async () => {
+      const { pluginManager } = fakeApp()
+      raise('x is not a function')
+      const answer = await run(
+        pluginManager,
+        'return (await jb.waitReady(5000)).pageErrors',
+      )
+      expect(answer).toMatchObject({
+        value: [
+          { source: 'uncaught', message: 'TypeError: x is not a function' },
+        ],
+        pageErrors: [
+          { source: 'uncaught', message: 'TypeError: x is not a function' },
+        ],
+      })
+      expect(await run(pluginManager, 'return 1')).not.toHaveProperty(
+        'pageErrors',
+      )
+    })
+
+    it('folds a repeat after the settle into one entry', async () => {
+      const { pluginManager } = fakeApp()
+      ;(globalThis as Record<string, unknown>).__mcpRaise = raise
+      raise('again')
+      const answer = await run(
+        pluginManager,
+        'await jb.waitReady(5000); globalThis.__mcpRaise("again"); return 1',
+      )
+      delete (globalThis as Record<string, unknown>).__mcpRaise
+      expect(answer).toMatchObject({
+        pageErrors: [{ message: 'TypeError: again', count: 2 }],
+      })
+      expect(answer.pageErrors).toHaveLength(1)
+    })
+  })
 })
 
 // maxBytes bounds the value; the logs rode beside it bounded only by the entry
