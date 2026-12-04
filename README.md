@@ -7,31 +7,27 @@ An open-source genome browser for the web, the desktop, and your own app.
 
 [![JBrowse showing genes, a structural-variant call and long reads at a 1.8 kb deletion](https://jbrowse.org/jb2/img/screenshot.webp)](https://jbrowse.org/jb2/gallery/)
 
-**[Live demos](https://jbrowse.org/jb2/demos/)** ·
-**[JBrowse 2 hubs](https://genomes.jbrowse.org/)** ·
-**[Download](https://jbrowse.org/jb2/download/)** ·
-**[Gallery](https://jbrowse.org/jb2/gallery/)** ·
-**[Docs](https://jbrowse.org/jb2/docs/)**
+- [Docs](https://jbrowse.org/jb2/docs/)
+- [JBrowse 2 genome hubs](https://genomes.jbrowse.org/)
+- [Download](https://jbrowse.org/jb2/download/)
+- [Demos](https://jbrowse.org/jb2/demos/)
+- [Tutorials](https://jbrowse.org/jb2/docs/tutorials/)
 
 ## Where to start
 
-| Product                                      | Start here                                                                                                                                                                        |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Desktop app                                  | [JBrowse Desktop](https://jbrowse.org/jb2/docs/quickstart_desktop/)                                                                                                               |
-| Setup jbrowse web app on your website        | [JBrowse Web](https://jbrowse.org/jb2/docs/quickstart_web/) · [CLI](https://jbrowse.org/jb2/docs/cli/)                                                                            |
-| Setup embedded mode on your website          | [React components](https://jbrowse.org/jb2/docs/embedded_components/)                                                                                                             |
-| Use it from ggplot2, R htmlwidget, or Python | [ggjbrowse (new!)](https://github.com/GMOD/ggjbrowse) · [JBrowseR](https://jbrowse.org/jb2/docs/jbrowser/) · [jbrowse-anywidget](https://jbrowse.org/jb2/docs/jbrowse_anywidget/) |
-| Programmatically script images               | [jbrowse-img](https://jbrowse.org/jb2/docs/jbrowse-img/) · [jbrowse-capture](https://jbrowse.org/jb2/docs/jbrowse-capture/)                                                       |
-| Use with AI agents                           | [AI agents](https://jbrowse.org/jb2/docs/agents/)                                                                                                                                 |
-
-## Documentation
-
-- [User guide](https://jbrowse.org/jb2/docs/user_guide/) ·
-  [Features](https://jbrowse.org/jb2/features/)
-- [Tutorials](https://jbrowse.org/jb2/docs/tutorials/)
-- [Config guide](https://jbrowse.org/jb2/docs/config_guide/) ·
-  [Cookbook](https://jbrowse.org/jb2/docs/cookbook/) ·
-  [File type support](https://jbrowse.org/jb2/docs/config_guides/file_types/)
+- Desktop app:
+  [JBrowse Desktop](https://jbrowse.org/jb2/docs/quickstart_desktop/)
+- Web app: [JBrowse Web](https://jbrowse.org/jb2/docs/quickstart_web/)
+- Embedded mode:
+  [React components](https://jbrowse.org/jb2/docs/embedded_components/)
+- R & Python: [ggjbrowse (new!)](https://github.com/GMOD/ggjbrowse) ·
+  [JBrowseR](https://jbrowse.org/jb2/docs/jbrowser/) ·
+  [jbrowse-anywidget](https://jbrowse.org/jb2/docs/jbrowse_anywidget/)
+- CLI image generation:
+  [jbrowse-img (headless CLI SVG export)](https://jbrowse.org/jb2/docs/jbrowse-img/)
+  ·
+  [jbrowse-capture (headless browser automation screenshot capture)](https://jbrowse.org/jb2/docs/jbrowse-capture/)
+- AI agents: [AI agents](https://jbrowse.org/jb2/docs/agents/)
 
 ## Get help
 
