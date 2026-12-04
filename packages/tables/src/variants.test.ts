@@ -415,6 +415,25 @@ test('a facet stacks the rows in a band per value of the samples file’s attrib
   expect(new Set(plain.rows.band)).toEqual(new Set(['']))
 })
 
+test('the row key lists a facet’s values in the order of its bands where rows.color reads the same attribute, each in the color it is dealt unbanded', async () => {
+  const rows = { color: { field: 'group' } }
+  const unbanded = await engine.variants({ ...DOG_SV, display: { rows } })
+  const t = await engine.variants({
+    ...DOG_SV,
+    display: { facet: { field: 'group', sort: ['Village dog'] }, rows },
+  })
+  expect(t.bands.label).toEqual(['Village dog', 'Breed dog', 'Gray wolf'])
+  expect(t.rowLegend.label).toEqual(t.bands.label)
+  expect(unbanded.rowLegend.label).toEqual([
+    'Breed dog',
+    'Village dog',
+    'Gray wolf',
+  ])
+  const colorOf = (legend: typeof t.rowLegend) =>
+    new Map(legend.label.map((label, i) => [label, legend.color[i]]))
+  expect(colorOf(t.rowLegend)).toEqual(colorOf(unbanded.rowLegend))
+})
+
 test('records crowding a pixel fade by their count, as a zoomed-out row draws them', async () => {
   const t = await engine.variants(DOG_VCF)
   const { start, end } = t.variants

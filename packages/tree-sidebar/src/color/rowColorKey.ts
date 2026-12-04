@@ -70,12 +70,15 @@ export function rowColorKeyValue(row: Row, key: RowColorKeyInputs) {
  * per value some row carries with a color, in deal order, then under an
  * attribute an entry by label for each row `rows.colors` pins, then
  * "(no value)" in the color of the first colored row with no value, and a
- * trailing "Other" in the `scale.unknown` color where a row took it.
+ * trailing "Other" in the `scale.unknown` color where a row took it. Under
+ * an attribute `compareValues` orders the value entries in place of the
+ * deal, as the bands beside the key run while they stack by that attribute.
  */
 export function rowColorKeyEntries(
   rows: readonly Row[],
   key: RowColorKeyInputs,
   labelOf: (name: string) => string,
+  compareValues?: (a: string, b: string) => number,
 ): CategoricalEntry[] {
   const { field, scale } = key.setting
   const { unknown } = scale
@@ -111,10 +114,13 @@ export function rowColorKeyEntries(
       })
     }
   }
+  const dealtValues = [...key.dealt.keys()]
   const entries =
     field === 'name'
       ? [...listed.values()]
-      : [...key.dealt.keys()].flatMap(value => listed.get(value) ?? [])
+      : (compareValues ? dealtValues.sort(compareValues) : dealtValues).flatMap(
+          value => listed.get(value) ?? [],
+        )
   return [
     ...entries,
     ...pins.values(),

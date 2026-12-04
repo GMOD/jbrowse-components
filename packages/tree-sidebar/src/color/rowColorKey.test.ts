@@ -13,6 +13,8 @@ import { ROW_COLUMN_LABEL_LINE_HEIGHT } from '../sidebar/rowLabelsBoxWidth.ts'
 import { SIDEBAR_HINT_LINE_PX } from '../sidebar/treeSidebarGeometry.ts'
 import { dealValueColors } from './rowColors.ts'
 
+import type { RowBanding } from '../rows/bandRows.ts'
+
 const configSchema = ConfigurationSchema('RowColorKeyDisplay', {
   rows: rowsConfigSchema,
 })
@@ -48,7 +50,8 @@ function makeDisplay(
   {
     rows = GROUPED,
     shared = false,
-  }: { rows?: TestRow[]; shared?: boolean } = {},
+    banding,
+  }: { rows?: TestRow[]; shared?: boolean; banding?: RowBanding } = {},
 ) {
   return types
     .compose(
@@ -66,6 +69,9 @@ function makeDisplay(
       },
       get sharesPanel() {
         return shared
+      },
+      get rowBanding() {
+        return banding
       },
     }))
     .actions(self => ({
@@ -129,6 +135,54 @@ describe('the entries', () => {
       },
     })
     expect(entriesOf(display).map(e => e.value)).toEqual(['x', 'y'])
+  })
+
+  it('list the values in the order of the bands while the rows band by the color field, each in the color dealt', () => {
+    const rows: TestRow[] = [
+      { name: 'a', group: 'x' },
+      { name: 'b', group: 'w' },
+      { name: 'c', group: 'y' },
+      { name: 'd', group: 'z' },
+      { name: 'e' },
+    ]
+    const display = makeDisplay(
+      {
+        rows: {
+          color: { field: 'group', scale: { domain: [''], range: ['#eee'] } },
+        },
+      },
+      { rows, banding: { field: 'group', sort: ['z', 'y'] } },
+    )
+    expect(display.rowBands.map(band => band.key)).toEqual([
+      'z',
+      'y',
+      'w',
+      'x',
+      '',
+    ])
+    expect(entriesOf(display)).toEqual([
+      { value: 'z', label: 'z', color: p(3) },
+      { value: 'y', label: 'y', color: p(2) },
+      { value: 'w', label: 'w', color: p(1) },
+      { value: 'x', label: 'x', color: p(0) },
+      { value: expect.any(String), label: '(no value)', color: '#eee' },
+    ])
+  })
+
+  it('keep the order dealt while the rows band by another field', () => {
+    const rows: TestRow[] = [
+      { name: 'a', group: 'y', sex: 'm' },
+      { name: 'b', group: 'x', sex: 'f' },
+    ]
+    const display = makeDisplay(
+      { rows: { color: 'group' } },
+      { rows, banding: { field: 'sex', sort: [] } },
+    )
+    expect(display.rowBands.map(band => band.key)).toEqual(['f', 'm'])
+    expect(entriesOf(display)).toEqual([
+      { value: 'y', label: 'y', color: p(0) },
+      { value: 'x', label: 'x', color: p(1) },
+    ])
   })
 
   it('list "(no value)" last where a pair colors the rows with none', () => {

@@ -6,6 +6,7 @@ import {
 import { annotationPaletteColorAt } from '@jbrowse/core/ui/colors'
 import { capitalizeFirst } from '@jbrowse/core/util'
 import { predicatesOf } from '@jbrowse/core/util/fieldPredicate'
+import { groupKeyComparator } from '@jbrowse/core/util/groupKeys'
 import { pairedColorsOf } from '@jbrowse/display-kit/colorConfigSchema'
 
 import {
@@ -699,10 +700,13 @@ export function arrangedRowViews<S extends Row>(
      * none where it has no entries. Its entries (`rowColorKeyEntries`) show
      * where the labels cannot name the colors: by a field, where a row
      * `rows.colors` pins takes an entry by its label, or by name in a
-     * shared panel. By name on stacked rows the labels are the key.
+     * shared panel. By name on stacked rows the labels are the key. While
+     * the rows band by the field that colors them, the entries run in the
+     * order of the bands; the colors stay as dealt.
      */
     get rowColorKeyScales(): CategoricalScale[] {
       const field = self.rowColorField
+      const banding = self.rowBanding
       const keyedLabels = () => {
         const labels = new Map(
           this.arrangedRows.map(row => [row.name, row.label ?? row.name]),
@@ -711,6 +715,9 @@ export function arrangedRowViews<S extends Row>(
           self.rowColorDealRows,
           this.rowColorKeyInputs,
           name => labels.get(name) ?? name,
+          banding?.field === field
+            ? groupKeyComparator(banding.sort)
+            : undefined,
         )
       }
       const entries = field || self.sharesPanel ? keyedLabels() : []
