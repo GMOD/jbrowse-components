@@ -3,6 +3,9 @@
 Drive a live JBrowse 2 instance with Puppeteer and screenshot it **once it has
 actually finished rendering**.
 
+> [!NOTE]
+> Works only on JBrowse v5 or later instances.
+
 ```bash
 npx @jbrowse/capture --genome hg38 --loc BRCA1 \
   --track hg38-ncbiRefSeqCurated --track hg38-phyloP100way -o brca1.png

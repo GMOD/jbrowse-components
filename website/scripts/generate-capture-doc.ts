@@ -26,7 +26,9 @@ export function writeCaptureDoc() {
         'has actually finished rendering',
       editHint: 'edit the README, then run `pnpm autogen`',
       body: linkRelativeToGithub(
-        readFileSync(readmePath, 'utf8').replace(/^# @jbrowse\/capture\n+/, ''),
+        readFileSync(readmePath, 'utf8')
+          .replace(/^# @jbrowse\/capture\n+/, '')
+          .replace(/^> \[!NOTE\]\n> (.*)\n/m, ':::note\n$1\n:::\n'),
         productDir,
       ),
     }),
