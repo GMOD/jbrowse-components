@@ -37,7 +37,7 @@ test('a retired display type', () => {
 test("a plugin display's keys pass unchecked", () => {
   expect(
     problems(
-      lgv({ trackId: 't', type: 'LinearGraphDisplay', layoutMode: 'x' }),
+      lgv({ trackId: 't', type: 'LinearGraphDisplay', layout: { mode: 'x' } }),
     ),
   ).toBe('')
 })

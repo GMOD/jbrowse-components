@@ -283,7 +283,7 @@ subgraph, and the axes mean something different in each:
 - **Force-directed (stress):** the stress engine lays the backbone out straight
   in reference order, with each allele as a loop off it, and keeps the drawing
   in place when the view moves to a new cut. A track config picks it with
-  `"layoutEngine": "stress"` on its `LinearGraphDisplay`
+  `"layout": { "engine": "stress" }` on its `LinearGraphDisplay`
 - **Ordered:** x is monotone in reference order, ignoring bp, so a SNP allele
   gets the same room as the kilobase segment beside it, and a bubble draws as a
   lens

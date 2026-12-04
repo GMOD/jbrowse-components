@@ -1904,7 +1904,7 @@ TASKS.push(
       "On this HPRC pangenome site, show the LPA KIV-2 array on hg38 with the HPRC v2.1 walks graph track laid out as one bar per haplotype walk, showing only HG00133's haplotypes, and tell me how many KIV-2 copies, KIV-2A and KIV-2B together, each of HG00133's two haplotypes carries.",
     solution: `
       await jb.loadSessionSpec({ views: [{ type: 'LinearGenomeView', assembly: 'hg38', loc: 'chr6:160,610,000-160,652,000', tracks: ['hprc_v2_1_walks'] }] }, 120000)
-      await jb.trackModel('hprc_v2_1_walks').applyDisplaySettings({ layoutMode: 'walkrows', rows: { kept: ['HG00133'] } })
+      await jb.trackModel('hprc_v2_1_walks').applyDisplaySettings({ layout: { mode: 'walkrows' }, rows: { kept: ['HG00133'] } })
       await jb.waitReady(120000)
       ${KIV2}
       return "HG00133's haplotypes carry " + copies.join(' and ') + ' KIV-2 copies.'`,

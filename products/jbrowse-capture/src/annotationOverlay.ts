@@ -23,7 +23,7 @@ import type { JSHandle, Page } from 'puppeteer'
 // - `graphNode`: MODEL anchoring for a graph pane, a graph track's or a
 //   GraphGenomeView's. A graph is one canvas with no element per node, so a
 //   callout at a node used to be a raw viewport coordinate that only held while
-//   the layout was deterministic — changing `layoutMode` silently moved every
+//   the layout was deterministic — changing `layout.mode` silently moved every
 //   one of them. This reads the pane's own `nodePositions` through its
 //   `scale`/`translateX`/`translateY`, so a node is named by its GFA segment id
 //   and the layout can change underneath it.

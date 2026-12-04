@@ -860,21 +860,21 @@ channel), not a spec edit.
 
 ## Open plugin work
 
-- **`paneHeight` is committed in the plugin and NOT PUBLISHED** (plugin commit
-  `449bae4`, 2026-08-06). A `GraphGenomeView` session prop that replaces
-  `MAX_CANVAS_HEIGHT` for that view, with the `MIN_CANVAS_HEIGHT` hover floor
-  still winning; three tests in `model.test.ts`. It exists because the pane is
-  as tall as the drawing's aspect ratio, which one very long node makes all arc:
-  `pangenome/hprc_chm13_allele` pins the 600 px ceiling and spends most of it on
-  a 142 kb loop (review: "we might want to consider ways to reduce height of the
-  graph genome viewer"). Rendered against a local plugin build at
-  `paneHeight: 420`: the drawing goes 24.6% to 16.1%, the boxed arc is still
-  what the eye lands on, the chain stays legible, 180 px back. **After the next
-  plugin publish, the spec edit is one line** — `paneHeight: 420` on that
-  figure's `GraphGenomeView` — and the figure's `viewportHeight` drops from 1495
+- **The view's pane height is committed in the plugin and NOT PUBLISHED**
+  (plugin commit `449bae4`, 2026-08-06). A `GraphGenomeView` session prop that
+  replaces `MAX_CANVAS_HEIGHT` for that view, with the `MIN_CANVAS_HEIGHT` hover
+  floor still winning; three tests in `model.test.ts`. It exists because the
+  pane is as tall as the drawing's aspect ratio, which one very long node makes
+  all arc: `pangenome/hprc_chm13_allele` pins the 600 px ceiling and spends most
+  of it on a 142 kb loop (review: "we might want to consider ways to reduce
+  height of the graph genome viewer"). Rendered against a local plugin build at
+  a height of 420: the drawing goes 24.6% to 16.1%, the boxed arc is still what
+  the eye lands on, the chain stays legible, 180 px back. **After the next
+  plugin publish, the spec edit is one line** — `height: 420` in that figure's
+  `GraphGenomeView` `spec` — and the figure's `viewportHeight` drops from 1495
   to ~1315. Do not add it before the publish: the hosted bundle has no such
   prop.
-- **`bubbleSpread: 'compress'` is not a height fix, and was tried on that same
+- **`layout.spread: 'compress'` is not a height fix, and was tried on that same
   figure.** It does shorten the arc, and the result is worse: the subject node
   becomes a ~20 px box at the end of a long thin chain and the annotation box
   marking it becomes the most prominent thing in the pane. The setting is for a

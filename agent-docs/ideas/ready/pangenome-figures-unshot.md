@@ -48,7 +48,7 @@ sequence.
 
 - An rGFA's `SR` is build order, never carriage; carriage is `gfa-to-tabix paths`
   or `SM:Z:`. A row per allele off the links was declined.
-- A `GRCh38`-only link index matches only at `subgraphContext: 0`; at 1 hop it
+- A `GRCh38`-only link index matches only at `data.hops: 0`; at 1 hop it
   degrades silently to stubs.
 - Threshold an allele on content, never reference span.
 - A whole-cohort cut takes 5 to 56 s; one unwalkable haplotype drops a chosen set

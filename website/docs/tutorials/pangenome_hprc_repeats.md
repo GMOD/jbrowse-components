@@ -323,10 +323,10 @@ VNTR row and the TRGT genotypes:
           {
             "trackId": "hprc_v2_1_walk_lanes",
             "type": "LinearGraphDisplay",
-            "layoutMode": "walkrows",
-            "encoding": { "color": { "value": "uniform" } },
-            "subgraphHaplotypes": [],
-            "repeatTrackId": "hprc_abca7_trgt",
+            "layout": { "mode": "walkrows" },
+            "nodes": { "encoding": { "color": { "value": "#3498db" } } },
+            "data": { "haplotypes": [] },
+            "repeats": { "data": { "track": "hprc_abca7_trgt" } },
             "height": 600
           }
         ]
@@ -339,11 +339,11 @@ VNTR row and the TRGT genotypes:
 Each row is one haplotype's walk between the flanking reference nodes. Hover a
 row for its haplotype and length.
 
-The session sets `repeatTrackId` to the TRGT track, so the **Layout** row of the
-track menu has a **Repeat** entry. Pick the _ABCA7_ record there, and the track
-draws a black tick on each walk at the allele TRGT called for it (paired by
-length), red where the two lie more than 10% apart. At full size, as in the next
-section, the bars also divide into motif-length units.
+The session sets `repeats.data.track` to the TRGT track, so the **Layout** row
+of the track menu has a **Repeat** entry. Pick the _ABCA7_ record there, and the
+track draws a black tick on each walk at the allele TRGT called for it (paired
+by length), red where the two lie more than 10% apart. At full size, as in the
+next section, the bars also divide into motif-length units.
 
 <Figure caption="The ABCA7 VNTR in walk rows with the TRGT record picked under Repeat. Ticks are TRGT's calls, red where a call is far from its walk." src="/img/pangenome/hprc_abca7_repeat_units.png" />
 
