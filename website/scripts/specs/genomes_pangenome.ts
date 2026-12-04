@@ -21,12 +21,12 @@ const OPEN_IN_JBROWSE = '.ui-actions a.ui-btn'
 // The graph launch after the tutorial's C4 step hides the variant matrix.
 export function portalGraphLaunch({
   loc = `${MHC_WINDOW.refName}:${MHC_WINDOW.start + 1}-${MHC_WINDOW.end}`,
-  layoutMode = 'auto',
-  layoutEngine,
+  mode = 'auto',
+  engine,
 }: {
   loc?: string
-  layoutMode?: 'auto' | 'force'
-  layoutEngine?: 'fmmm' | 'stress'
+  mode?: 'auto' | 'force'
+  engine?: 'fmmm' | 'stress'
 } = {}) {
   return sessionSpec(PORTAL_CONFIG, {
     views: [
@@ -43,10 +43,9 @@ export function portalGraphLaunch({
             height: 60,
           },
           graphTrack('hprc_minigraph_segments', {
-            layoutMode,
-            ...(layoutEngine ? { layoutEngine } : {}),
-            encoding: { color: { field: 'position' } },
-            paneHeight: 320,
+            layout: { mode, ...(engine ? { engine } : {}) },
+            nodes: { encoding: { color: { field: 'position' } } },
+            height: 320,
           }),
         ],
       },

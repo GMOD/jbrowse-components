@@ -117,15 +117,15 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
             },
             { trackId: MC_MAF_TRACK, height: 130 },
             graphTrack(MC_SEGMENTS_TRACK, {
-              layoutMode: 'force',
+              layout: { mode: 'force' },
               // 600 leaves 330 px blank above the drawing; 320 pushes the
               // callout past the frame's bottom.
-              paneHeight: 400,
-              encoding: { color: { field: 'position' } },
+              height: 400,
+              nodes: { encoding: { color: { field: 'position' } } },
               // On, bubbles draw a SNP halo on every backbone joint.
-              layers: { bubbles: false },
+              bubbles: { show: false },
               // Wider braids the drawing.
-              maxRegionBp: cutNear(1600),
+              data: { limits: { bp: cutNear(1600) } },
             }),
           ],
         },

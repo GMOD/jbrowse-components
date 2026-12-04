@@ -18,6 +18,7 @@ import {
   local,
   PAA_RAMP_DOMAIN,
   referencePositionColor,
+  THREADS,
 } from './graph-fixtures.ts'
 import { pageFenceText } from './pageTrack.ts'
 
@@ -104,11 +105,15 @@ const PGGB_TIER_TRACK = 'ecoli_pggb_tier50'
 const PGGB_TIER_SESSION_TRACK = ecoliPageTrack(ECOLI_DOC, PGGB_TIER_TRACK)
 
 const pggbTierCut = graphTrack(PGGB_SEGMENTS_TRACK, {
-  encoding: {
-    color: {
-      field: 'position',
-      domainMin: PGGB_TIER_REGION.start,
-      domainMax: PGGB_TIER_REGION.end,
+  nodes: {
+    encoding: {
+      color: {
+        field: 'position',
+        scale: {
+          domainMin: PGGB_TIER_REGION.start,
+          domainMax: PGGB_TIER_REGION.end,
+        },
+      },
     },
   },
 })
@@ -134,12 +139,12 @@ const PGGB_SAMPLE_ROWS_LOCUS = {
 const PGGB_SAMPLE_ROWS_WINDOW = 'chr:1,004,651-1,004,740'
 
 const PGGB_STRAIN_GRAPH = graphTrack(PGGB_SEGMENTS_TRACK, {
-  layoutMode: 'force',
-  encoding: { color: { field: 'rank' } },
-  maxRegionBp: cutNear(PGGB_ROWS_LOCUS),
-  paneHeight: 420,
+  layout: { mode: 'force' },
+  nodes: { encoding: { color: { field: 'rank' } } },
+  data: { limits: { bp: cutNear(PGGB_ROWS_LOCUS) } },
+  height: 420,
   // bubble halos ran off the pane's edges
-  layers: { bubbles: false },
+  bubbles: { show: false },
 })
 
 // The five-assembly config: the node menu offers only assemblies the session
@@ -289,9 +294,12 @@ const LAUNCH_OUT_URL = sessionSpec(ECOLI_PANGENOME_CONFIG, {
       type: 'GraphGenomeView',
       loadedTrackId: LAUNCH_OUT_SEGMENTS_TRACK,
       loadedRegion: LAUNCH_OUT_REGION,
-      layoutMode: 'force',
-      color: { field: 'position' },
-      layers: { genes: false },
+      spec: {
+        ...THREADS,
+        layout: { mode: 'force' },
+        nodes: { encoding: { color: { field: 'position' } } },
+        genes: { show: false },
+      },
     },
   ],
 })
@@ -327,11 +335,20 @@ function ecoliHoverSession() {
           },
           // The halos and exon bars hid the reference nodes' hues.
           graphTrack(ECOLI_SEGMENTS_TRACK, {
-            layoutMode: 'force',
-            encoding: { color: { field: 'position' } },
-            layers: { bubbles: false, genes: false },
-            size: { field: 'depth', value: 10 },
-            paneHeight: 420,
+            layout: { mode: 'force' },
+            nodes: {
+              encoding: {
+                color: { field: 'position' },
+                strokeWidth: {
+                  field: 'depth',
+                  scale: { type: 'sqrt', range: [3, 30] },
+                },
+              },
+            },
+            links: { encoding: { strokeWidth: { value: 2 } } },
+            bubbles: { show: false },
+            genes: { show: false },
+            height: 420,
           }),
         ],
       },
@@ -355,26 +372,26 @@ const PGGB_VARIANTS_SESSION_TRACK = ecoliPageTrack(
 // A session spec naming one track twice keeps only the last display, so a
 // second variant lane needs its own trackId.
 
-// The halves of pggb_locus_sample_rows must differ only in layoutMode, so
+// The halves of pggb_locus_sample_rows must differ only in layout.mode, so
 // `mafLane` stays explicit.
 function pggbLocusSession(
-  layoutMode: 'force' | 'samplerows',
+  mode: 'force' | 'samplerows',
   {
     region,
     window,
     mafLane = false,
     variantLane = false,
-    bubbleSpread,
+    spread,
     showBubbles,
-    paneHeight = 600,
+    height = 600,
   }: {
     region: typeof PGGB_LOCUS
-    paneHeight?: number
+    height?: number
     window: string
     mafLane?: boolean
     variantLane?: boolean
     showBubbles?: boolean
-    bubbleSpread?: 'auto' | 'open' | 'wide' | 'compress'
+    spread?: 'auto' | 'open' | 'wide' | 'compress'
   },
 ) {
   return sessionSpec(CONFIG, {
@@ -412,20 +429,20 @@ function pggbLocusSession(
           // The cut stays near the window: at base level a wider one is a
           // braid.
           graphTrack(PGGB_SEGMENTS_TRACK, {
-            layoutMode,
-            paneHeight,
-            encoding: {
-              color: {
-                field: 'position',
-                domainMin: region.start,
-                domainMax: region.end,
+            layout: { mode, ...(spread ? { spread } : {}) },
+            height,
+            nodes: {
+              encoding: {
+                color: {
+                  field: 'position',
+                  scale: { domainMin: region.start, domainMax: region.end },
+                },
               },
             },
-            maxRegionBp: cutNear(region),
-            ...(bubbleSpread ? { bubbleSpread } : {}),
+            data: { limits: { bp: cutNear(region) } },
             ...(showBubbles === undefined
               ? {}
-              : { layers: { bubbles: showBubbles } }),
+              : { bubbles: { show: showBubbles } }),
           }),
         ],
       },
@@ -463,11 +480,7 @@ function graphContextPartSpecs(): ScreenshotSpec[] {
     fontSize: 18,
     color: LABEL_COLOR,
   })
-  const part = (
-    name: string,
-    subgraphContext: number,
-    text: string,
-  ): ScreenshotSpec => ({
+  const part = (name: string, hops: number, text: string): ScreenshotSpec => ({
     mode: 'url',
     name,
     url: sessionSpec(CONFIG, {
@@ -486,17 +499,15 @@ function graphContextPartSpecs(): ScreenshotSpec[] {
               height: 60,
             },
             graphTrack(ECOLI_SEGMENTS_TRACK, {
-              layoutMode: 'force',
-              paneHeight: 600,
-              encoding: { color: { field: 'position' } },
-              maxRegionBp: cutNear(PAA_REGION),
-              subgraphContext,
-              // draws the 21.8 kb island as an arc, not a ring
-              bubbleSpread: 'compress',
-              // FMMM's top iteration budget
-              layoutQuality: 4,
+              // compress draws the 21.8 kb island as an arc, not a ring;
+              // quality 4 is FMMM's top iteration budget
+              layout: { mode: 'force', spread: 'compress', quality: 4 },
+              height: 600,
+              nodes: { encoding: { color: { field: 'position' } } },
+              data: { limits: { bp: cutNear(PAA_REGION) }, hops },
               // bubble labels differ between the cuts and read as the finding
-              layers: { bubbles: false, genes: false },
+              bubbles: { show: false },
+              genes: { show: false },
             }),
           ],
         },
@@ -518,9 +529,7 @@ function graphContextPartSpecs(): ScreenshotSpec[] {
           [DETOUR_EXIT, EXIT_COLOR],
         ] as const
       )
-        .filter(
-          ([graphNode]) => subgraphContext > 0 || graphNode !== DETOUR_ENTRY,
-        )
+        .filter(([graphNode]) => hops > 0 || graphNode !== DETOUR_ENTRY)
         .map(([graphNode, color]): Annotation => ({
           type: 'box',
           anchor: { graphNode },
@@ -533,7 +542,7 @@ function graphContextPartSpecs(): ScreenshotSpec[] {
           pad: 22,
         })),
       label(text),
-      ...(subgraphContext > 0
+      ...(hops > 0
         ? [
             {
               type: 'circle',
@@ -637,7 +646,11 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
               coverage: { show: false },
               height: 110,
             },
-            { ...pggbTierCut, geneTrackId: 'K12_genes', height: 240 },
+            {
+              ...pggbTierCut,
+              genes: { data: { track: 'K12_genes' } },
+              height: 240,
+            },
           ],
         },
       ],
@@ -780,7 +793,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
       // the halos stacked over the rows and a bubble label ran off the pane
       showBubbles: false,
       // five rows; at 600 they sat in the middle of a blank pane
-      paneHeight: 220,
+      height: 220,
     }),
     // Row labels too: the layout runs after the graph loads, so the track holds
     // a cut before there is a row to label.
@@ -839,16 +852,20 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
           tracks: [
             // the shared ramp ties a block to its node
             graphTrack(ECOLI_SEGMENTS_TRACK, {
-              layoutMode: 'force',
-              paneHeight: 600,
-              encoding: {
-                color: {
-                  field: 'position',
-                  domainMin: ECOLI_REGION.start,
-                  domainMax: ECOLI_REGION.end,
+              layout: { mode: 'force' },
+              height: 600,
+              nodes: {
+                encoding: {
+                  color: {
+                    field: 'position',
+                    scale: {
+                      domainMin: ECOLI_REGION.start,
+                      domainMax: ECOLI_REGION.end,
+                    },
+                  },
                 },
               },
-              maxRegionBp: cutNear(ECOLI_REGION),
+              data: { limits: { bp: cutNear(ECOLI_REGION) } },
             }),
           ],
         },
@@ -947,19 +964,27 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
           // cut walks coordinate intervals and brings flanking backbone too.
           // scripts/build_ecoli_pangenome_graph.sh writes it.
           gfaLocation: { uri: `${DATA}/ecoli_paa_subgraph.gfa` },
-          layoutMode: 'force',
-          color: {
-            field: 'position',
-            scale: {
-              domainMin: PAA_RAMP_DOMAIN.start,
-              domainMax: PAA_RAMP_DOMAIN.end,
+          spec: {
+            ...THREADS,
+            layout: { mode: 'force' },
+            nodes: {
+              encoding: {
+                color: {
+                  field: 'position',
+                  scale: {
+                    domainMin: PAA_RAMP_DOMAIN.start,
+                    domainMax: PAA_RAMP_DOMAIN.end,
+                  },
+                },
+              },
             },
+            // `height` scales the drawing, where a shorter viewport clips the
+            // bubble. Below 340 the per-node bp labels collide.
+            height: 340,
+            // the halo label named the island a second time, from K12's side
+            // only
+            bubbles: { show: false },
           },
-          // `paneHeight` scales the drawing, where a shorter viewport clips the
-          // bubble. Below 340 the per-node bp labels collide.
-          paneHeight: 340,
-          // the halo label named the island a second time, from K12's side only
-          layers: { bubbles: false },
         },
       ],
     }),
@@ -967,7 +992,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     allowUnsettled: true,
     viewportWidth: 1000,
-    // follows `paneHeight`: shortening the capture alone clips the bubble
+    // follows the spec's `height`: shortening the capture alone clips the bubble
     viewportHeight: 1190,
     tooltip: 'hide',
     annotations: [
@@ -1311,10 +1336,10 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
           loc: regionLoc(PKS_REGION),
           tracks: [
             graphTrack(ECOLI_SEGMENTS_TRACK, {
-              layoutMode: 'force',
-              paneHeight: 600,
-              encoding: { color: { field: 'rank' } },
-              maxRegionBp: cutNear(PKS_REGION),
+              layout: { mode: 'force' },
+              height: 600,
+              nodes: { encoding: { color: { field: 'rank' } } },
+              data: { limits: { bp: cutNear(PKS_REGION) } },
             }),
           ],
         },

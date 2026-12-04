@@ -25,6 +25,7 @@ import {
   GRAPH_VIEW_DRAWN,
   PAA_RAMP_DOMAIN,
   referencePositionColor,
+  THREADS,
 } from './graph-fixtures.ts'
 
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
@@ -2269,12 +2270,19 @@ export const syntenySpecs: ScreenshotSpec[] = [
         {
           type: 'GraphGenomeView',
           gfaLocation: { uri: `${ECOLI_DEMO_BASE}/ecoli_paa_subgraph.gfa` },
-          layoutMode: 'force',
-          color: {
-            field: 'position',
-            scale: {
-              domainMin: PAA_RAMP_DOMAIN.start,
-              domainMax: PAA_RAMP_DOMAIN.end,
+          spec: {
+            ...THREADS,
+            layout: { mode: 'force' },
+            nodes: {
+              encoding: {
+                color: {
+                  field: 'position',
+                  scale: {
+                    domainMin: PAA_RAMP_DOMAIN.start,
+                    domainMax: PAA_RAMP_DOMAIN.end,
+                  },
+                },
+              },
             },
           },
         },

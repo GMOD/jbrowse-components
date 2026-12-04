@@ -480,12 +480,11 @@ export const mafSpecs: ScreenshotSpec[] = [
               alignments: { mark: { height: { band: 1 } } },
             },
             graphTrack('hprc_minigraph_segments', {
-              layoutMode: 'force',
               // the figure holds the reference straight
-              layoutEngine: 'stress',
-              paneHeight: 600,
-              encoding: { color: { field: 'position' } },
-              layers: { bubbles: false },
+              layout: { mode: 'force', engine: 'stress' },
+              height: 600,
+              nodes: { encoding: { color: { field: 'position' } } },
+              bubbles: { show: false },
             }),
           ],
         },

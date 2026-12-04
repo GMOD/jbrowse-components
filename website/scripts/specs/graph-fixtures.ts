@@ -35,14 +35,15 @@ export const GRAPH_DRAWN =
 export const graphCutDrawn = (tier: 'fine' | 'coarse') =>
   `[data-testid="linear-graph-display"][data-cut-tier="${tier}"][data-node-count]:not([data-loading])`
 
-export const graphTrack = (trackId: string, props: Record<string, unknown>) => {
-  const { paneHeight, ...rest } = props
-  return {
-    trackId,
-    type: 'LinearGraphDisplay',
-    ...rest,
-    ...(paneHeight === undefined ? {} : { height: paneHeight }),
-  }
+export const graphTrack = (
+  trackId: string,
+  props: Record<string, unknown>,
+) => ({ trackId, type: 'LinearGraphDisplay', ...props })
+
+// A GraphGenomeView given a `spec` takes none of the plugin's defaults, so it
+// states the fold to threads every track draws by default.
+export const THREADS = {
+  transform: [{ type: 'fold', threshold: 'auto' }],
 }
 
 // Never under the window's own span, which the track refuses to cut at all.

@@ -20,10 +20,10 @@ const CFHR_WINDOW = 'chr1:196,640,000-196,900,000'
 const BOTH_READY = `body:has(${displaySettled('multiway-synteny-display')}) ${GRAPH_DRAWN}`
 
 const view = (
-  layoutMode: 'auto' | 'force',
+  mode: 'auto' | 'force',
   lanesHeight: number,
   genesHeight: number,
-  paneHeight = 600,
+  graphHeight = 600,
   lanePlacement: 'above' | 'overlay' = 'above',
 ) => ({
   type: 'LinearGenomeView',
@@ -56,12 +56,11 @@ const view = (
       legend: { show: false },
     },
     graphTrack(SEGMENTS_TRACK, {
-      layoutMode,
-      layoutEngine: 'stress',
-      paneHeight,
-      encoding: { color: { field: 'position' } },
-      layers: { lengths: true },
-      key: 'overlay',
+      layout: { mode, engine: 'stress' },
+      height: graphHeight,
+      nodes: { encoding: { color: { field: 'position' } } },
+      labels: { lengths: { show: true } },
+      legend: { placement: 'overlay' },
       extent: 'view',
     }),
   ],
@@ -74,18 +73,16 @@ const DELETION_NODE = 's621574'
 const DELETION_LOCUS = 'chr1:196,778,000'
 
 const session = (
-  layoutMode: 'auto' | 'force',
+  mode: 'auto' | 'force',
   lanesHeight = 460,
   genesHeight = 70,
-  paneHeight = 600,
+  graphHeight = 600,
   lanePlacement: 'above' | 'overlay' = 'above',
 ) =>
   sessionSpec(
     CONFIG,
     {
-      views: [
-        view(layoutMode, lanesHeight, genesHeight, paneHeight, lanePlacement),
-      ],
+      views: [view(mode, lanesHeight, genesHeight, graphHeight, lanePlacement)],
     },
     'HPRC v2.1 at CFHR3-CFHR1',
   )

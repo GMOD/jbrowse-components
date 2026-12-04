@@ -91,11 +91,10 @@ function locusSpec({
             ...(graphSpan
               ? [
                   graphTrack(species.graph, {
-                    layoutMode: 'force',
-                    encoding: { color: { field: 'position' } },
-                    bubbleSpread: 'compress',
-                    paneHeight: graphHeight,
-                    maxRegionBp: cutNear(graphSpan),
+                    layout: { mode: 'force', spread: 'compress' },
+                    nodes: { encoding: { color: { field: 'position' } } },
+                    height: graphHeight,
+                    data: { limits: { bp: cutNear(graphSpan) } },
                   }),
                 ]
               : []),
@@ -134,11 +133,10 @@ function threadsSpec(
           tracks: [
             { trackId: worm.genes, height: 90 },
             graphTrack('celegans_minigraph_walks', {
-              layoutMode: 'force',
-              walks: walks.map(walk => ({ walk })),
-              bubbleSpread: 'compress',
+              layout: { mode: 'force', spread: 'compress' },
+              walks: walks.map(name => ({ name })),
               heightMode: 'fit',
-              paneHeight: 560,
+              height: 560,
             }),
           ],
         },
@@ -385,11 +383,11 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
           tracks: [
             { trackId: worm.genes, height: 70 },
             graphTrack('celegans_minigraph_walks', {
-              layoutMode: 'tubemapref',
+              layout: { mode: 'tubemapref' },
               // Graph settings → Haplotypes: the track's lanes alone leave
               // MY2693 out of the cut, and a tube map draws every path cut
-              subgraphHaplotypes: ['ce11#1', 'MY2693#1'],
-              paneHeight: 220,
+              data: { haplotypes: ['ce11#1', 'MY2693#1'] },
+              height: 220,
             }),
             { trackId: 'celegans_my2693_illumina', height: 170 },
             { trackId: 'celegans_my2693_hifi', height: 170 },
@@ -689,15 +687,15 @@ function flyThreadsSpec({
               sortRowsBy: { refName, pos: sortAt },
             },
             graphTrack(WALKS_TRACK, {
-              layoutMode: 'force',
+              layout: { mode: 'force' },
               walks: [
-                { walk: `dm6#1#${refName}` },
+                { name: `dm6#1#${refName}` },
                 ...assemblies.map(a => ({
-                  walk: `${a}#1#${contigs[a] ?? refName}`,
+                  name: `${a}#1#${contigs[a] ?? refName}`,
                 })),
               ],
               heightMode: 'fit',
-              paneHeight: graphHeight,
+              height: graphHeight,
             }),
           ],
         },

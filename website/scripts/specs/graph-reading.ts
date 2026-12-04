@@ -65,22 +65,23 @@ function hprcSegmentsLane(domain: { start: number; end: number }) {
 
 function kiv2WalksGraphTrack(pane: Record<string, unknown> = {}) {
   return graphTrack(LANES_TRACK, {
-    subgraphHaplotypes: KIV2_HAPLOTYPES,
-    layoutMode: 'force',
-    encoding: {
-      color: {
-        field: 'position',
-        scale: {
-          domainMin: KIV2_BUBBLE_REGION.start,
-          domainMax: KIV2_BUBBLE_REGION.end,
+    data: { haplotypes: KIV2_HAPLOTYPES },
+    // At proportional length the 11-105 kb private copies set the frame.
+    layout: { mode: 'force', spread: 'compress' },
+    nodes: {
+      encoding: {
+        color: {
+          field: 'position',
+          scale: {
+            domainMin: KIV2_BUBBLE_REGION.start,
+            domainMax: KIV2_BUBBLE_REGION.end,
+          },
         },
       },
     },
-    // At proportional length the 11-105 kb private copies set the frame.
-    bubbleSpread: 'compress',
     // Halos and route chips cover the loops they name.
-    layers: { bubbles: false },
-    paneHeight: 400,
+    bubbles: { show: false },
+    height: 400,
     ...pane,
   })
 }
@@ -93,7 +94,7 @@ const KIV2_THREADS = [
   'HG00133#1#CM090050.1',
 ]
 
-const threads = (walks: string[]) => walks.map(walk => ({ walk }))
+const threads = (walks: string[]) => walks.map(name => ({ name }))
 
 // The key's button that lists the haplotypes to highlight.
 const HAPLOTYPE_BUTTON: Annotation[] = [
@@ -120,7 +121,7 @@ const kiv2WalksSpec: ScreenshotSpec = {
           kiv2WalksGraphTrack({
             walks: threads(KIV2_THREADS),
             heightMode: 'fit',
-            paneHeight: 520,
+            height: 520,
           }),
         ],
       },
@@ -135,7 +136,7 @@ const kiv2WalksSpec: ScreenshotSpec = {
   annotations: HAPLOTYPE_BUTTON,
 }
 
-// `uniform` keeps GRCh38's bar the legend's shared-sequence blue.
+// The uniform `#3498db` keeps GRCh38's bar the legend's shared-sequence blue.
 const kiv2WalkRowsSpec: ScreenshotSpec = {
   mode: 'url',
   name: 'pangenome/graph_kiv2_walk_rows',
@@ -149,12 +150,17 @@ const kiv2WalkRowsSpec: ScreenshotSpec = {
           hg38GeneLane(50),
           hprcBubblesLane(80),
           kiv2WalksGraphTrack({
-            layoutMode: 'walkrows',
-            encoding: { color: { value: 'uniform' } },
-            subgraphHaplotypes: [],
-            // At depth width GRCh38's nodes swell and thin by carriage.
-            size: 12,
-            paneHeight: 300,
+            layout: { mode: 'walkrows' },
+            nodes: {
+              encoding: {
+                color: { value: '#3498db' },
+                // At depth width GRCh38's nodes swell and thin by carriage.
+                strokeWidth: { value: 12 },
+              },
+            },
+            links: { encoding: { strokeWidth: { value: 2 } } },
+            data: { haplotypes: [] },
+            height: 300,
           }),
         ],
       },
@@ -229,7 +235,7 @@ function c4ThreadsSpec(
             hg38GeneLane(60),
             c4MatrixRows(),
             graphTrack(LANES_TRACK, {
-              layoutMode: 'force',
+              layout: { mode: 'force' },
               walks: threads(C4_THREADS),
               ...pane,
             }),
@@ -250,13 +256,13 @@ function c4ThreadsSpec(
 const c4WalkThreadsSpec = c4ThreadsSpec(
   'pangenome/hprc_c4_threads',
   962,
-  { heightMode: 'fit', paneHeight: 480 },
+  { heightMode: 'fit', height: 480 },
   HAPLOTYPE_BUTTON,
 )
 
 const c4WalkPanelsSpec = c4ThreadsSpec('pangenome/hprc_c4_panels', 1022, {
-  facet: 'walk',
-  paneHeight: 540,
+  facet: { field: 'walk' },
+  height: 540,
 })
 
 const NNT_WINDOW = 'chr13:119,440,000-119,600,000'
@@ -282,10 +288,10 @@ const nntHalosSpec: ScreenshotSpec = {
             height: 52,
           },
           graphTrack('mouse_minigraph_segments', {
-            layoutMode: 'force',
-            encoding: { color: { field: 'position' } },
-            paneHeight: 420,
-            layers: { bubbles: true },
+            layout: { mode: 'force' },
+            nodes: { encoding: { color: { field: 'position' } } },
+            height: 420,
+            bubbles: { show: true },
           }),
         ],
       },

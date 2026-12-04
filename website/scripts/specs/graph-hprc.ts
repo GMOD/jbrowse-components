@@ -42,7 +42,7 @@ const INV_BLOCK = { refName: 'chrX', start: 154347246, end: 154384867 }
 const INV_LAUNCH = portalLaunchSession('flna', 'haplotypes')
 
 // C4. FMMM lays a near-path graph out as one thread, so a wider cut only
-// shrinks every bubble; the force figures pass `maxRegionBp` a little over
+// shrinks every bubble; the force figures pass `data.limits.bp` a little over
 // their window.
 const C4_WINDOW = 'chr6:31,980,000-32,050,000'
 
@@ -193,8 +193,8 @@ const launchedZoomOut = (clicks: number): ScreenshotAction[] =>
 // the stress engine as its figure is.
 const MHC_FORCE_LAUNCH = portalGraphLaunch({
   loc: 'chr6:32,500,000-32,560,000',
-  layoutMode: 'force',
-  layoutEngine: 'stress',
+  mode: 'force',
+  engine: 'stress',
 })
 
 // The CFH / CFHR graph launch as the HPRC page builds it. Its figure holds the
@@ -274,12 +274,11 @@ function abca7View({
         records: { height: 40 },
       },
       graphTrack('hprc_v2_1_walk_lanes', {
-        layoutMode: 'walkrows',
-        encoding: { color: { value: 'uniform' } },
-        subgraphHaplotypes: [],
-        repeatTrackId: 'hprc_abca7_trgt',
-        repeatKey: ABCA7_REPEAT_KEY,
-        paneHeight: 600,
+        layout: { mode: 'walkrows' },
+        nodes: { encoding: { color: { value: '#3498db' } } },
+        data: { haplotypes: [] },
+        repeats: { data: { track: 'hprc_abca7_trgt' }, key: ABCA7_REPEAT_KEY },
+        height: 600,
         ...pane,
       }),
     ],
@@ -429,14 +428,14 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
           tracks: [
             hg38GeneLane(70),
             graphTrack(SEGMENTS_TRACK, {
-              layoutMode: 'force',
-              paneHeight: 440,
+              layout: { mode: 'force' },
+              height: 440,
               // at a fixed height the pane cuts off the 32.7 kb loop under C4B
               heightMode: 'grow',
-              encoding: { color: { field: 'position' } },
-              maxRegionBp: cutNear(70_000),
+              nodes: { encoding: { color: { field: 'position' } } },
+              data: { limits: { bp: cutNear(70_000) } },
               // a route chip sat over the C4A junction
-              layers: { bubbles: false },
+              bubbles: { show: false },
             }),
           ],
         },
@@ -521,7 +520,9 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
       views: CFH_GRAPH_LAUNCH.views.map(view => ({
         ...view,
         tracks: view.tracks.map(track =>
-          isGraphTrack(track) ? { ...track, layoutEngine: 'stress' } : track,
+          isGraphTrack(track)
+            ? { ...track, layout: { engine: 'stress' } }
+            : track,
         ),
       })),
     }),
@@ -559,11 +560,11 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
               height: 80,
             },
             graphTrack(SEGMENTS_TRACK, {
-              layoutMode: 'force',
-              paneHeight: 600,
-              encoding: { color: { field: 'position' } },
-              layers: { bubbles: true },
-              maxRegionBp: cutNear(130_000),
+              layout: { mode: 'force' },
+              height: 600,
+              nodes: { encoding: { color: { field: 'position' } } },
+              bubbles: { show: true },
+              data: { limits: { bp: cutNear(130_000) } },
             }),
           ],
         },
@@ -622,10 +623,10 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
               runClustering: true,
             },
             graphTrack(SEGMENTS_TRACK, {
-              layoutMode: 'force',
-              paneHeight: 600,
-              encoding: { color: { field: 'position' } },
-              maxRegionBp: cutNear(60_000),
+              layout: { mode: 'force' },
+              height: 600,
+              nodes: { encoding: { color: { field: 'position' } } },
+              data: { limits: { bp: cutNear(60_000) } },
             }),
           ],
         },
@@ -874,7 +875,7 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
             // HG02559's second allele has no spanning read and HG04199's second
             // walk does not span the array, so the view leaves those unscored
             rows: { kept: ABCA7_SAMPLES },
-            paneHeight: 360,
+            height: 360,
           },
         }),
       ],
@@ -953,13 +954,15 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
           tracks: [
             AMYLASE_LANES.tracks[0]!,
             graphTrack('hprc_v2_1_walk_lanes', {
-              layoutMode: 'walkrows',
-              encoding: { color: { value: 'uniform' } },
-              subgraphHaplotypes: PORTAL_LOCI.amylase.lanes,
+              layout: { mode: 'walkrows' },
+              nodes: { encoding: { color: { value: '#3498db' } } },
               // six bars and the key; 380 left a third of the pane blank
-              paneHeight: 220,
+              height: 220,
               // a bar spans the cut, so the cut stays the array's window
-              maxRegionBp: cutNear(150_000),
+              data: {
+                haplotypes: PORTAL_LOCI.amylase.lanes,
+                limits: { bp: cutNear(150_000) },
+              },
             }),
           ],
         },
@@ -988,8 +991,8 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
             // drawn when the track's engine was stress, and names it to stay
             // that picture.
             graphTrack(SEGMENTS_TRACK, {
-              layoutEngine: 'stress',
-              encoding: { color: { field: 'position' } },
+              layout: { engine: 'stress' },
+              nodes: { encoding: { color: { field: 'position' } } },
             }),
           ],
         },
