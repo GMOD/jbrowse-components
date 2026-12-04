@@ -80,6 +80,11 @@ Colin prefers graph tracks on the walk format over the segment index.
     `walkrows` should be uniform (three specs state `#3498db`); a constant
     node width should leave links at their px default; the depth width's
     sqrt `range` should mean the drawn thickness.
+- **"Graph context" is "Hops"** from the plugin release after 10.28
+  (plugin bf9d34cd). When the hosted bundle carries it, say "Hops" in
+  `website/docs/user_guides/graph_genome_view.md` (the bold label and the
+  figure caption) and in `graph-ecoli.ts`'s comment and its
+  `Graph context: None` / `1 hop` panel titles; the `graph_context_*` ids stay.
 - **Re-anchor the fly callouts** to the walk graph: locus specs' `graphCallout`
   ids (`s81728`, `s78371`, `s120265`) and the thread specs' folded-node ids
   came from other graphs. CHKov1's "no thread" callout on SAM_HiFi may no
