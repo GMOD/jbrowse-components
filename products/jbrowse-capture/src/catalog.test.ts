@@ -10,6 +10,7 @@ import {
   sessionAgainstConfig,
 } from './catalog.ts'
 import { assemblyFromSession } from './session.ts'
+import { jbrowseUrl } from './url.ts'
 
 import type { Catalog } from './catalog.ts'
 import type { AddressInfo } from 'node:net'
@@ -110,6 +111,20 @@ describe('against a served config', () => {
       assembly: 'hg38',
       tracks: ['hg38-clinvarMain', 'hg38-phyloP100way'],
     })
+  })
+
+  // the app applies URL tracks only beside an assembly or loc
+  test('tracks alone open on the URL beside the assembly they resolved against', async () => {
+    const url = jbrowseUrl(
+      await resolveAgainstConfig({
+        instance: base,
+        config: 'data/config.json',
+        tracks: ['clinvarMain'],
+      }),
+    )
+    const params = new URLSearchParams(new URL(url).hash.slice(1))
+    expect(params.get('assembly')).toBe('hg38')
+    expect(params.get('tracks')).toBe('hg38-clinvarMain')
   })
 
   test('a typo fails before any browser launches', async () => {

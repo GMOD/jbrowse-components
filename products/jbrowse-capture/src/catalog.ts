@@ -140,9 +140,7 @@ export async function resolveAgainstConfig(
     resolveTrackId(candidates, id, assemblyName ?? '')
   return {
     ...options,
-    // a session spec names its assembly, where the URL parameters may leave
-    // it to the app
-    assembly: wanted || needsSpec(options) ? assemblyName : undefined,
+    assembly: assemblyName,
     tracks: tracks?.map(t =>
       typeof t === 'string'
         ? resolve(t)
