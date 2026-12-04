@@ -1177,6 +1177,8 @@ describe('listTracks', () => {
       ),
     ],
     assemblyManager: {
+      getCanonicalAssemblyName: (name: string) =>
+        name === 'vvx' ? 'volvox' : name,
       assemblyList: [
         assembly.create(
           {
@@ -1220,6 +1222,25 @@ describe('listTracks', () => {
     expect(jb.listTracks('refseq').tracks.map(t => t.trackId)).toEqual([
       'volvox_refseq',
     ])
+  })
+
+  it('matches the type and the assembly, an alias of it included', () => {
+    const ids = (search: string) =>
+      jb.listTracks(search).tracks.map(t => t.trackId)
+    expect(ids('featuretrack')).toEqual(['genes'])
+    expect(ids('Volvox')).toEqual(['genes', 'volvox_refseq'])
+    expect(ids('vvx')).toEqual(['genes', 'volvox_refseq'])
+  })
+
+  // a browser tool clips a long answer, and the note said last that the list
+  // it cut was itself cut
+  it('says first that the list is capped', () => {
+    const capped = jb.listTracks(undefined, 1)
+    expect(Object.keys(capped)[0]).toBe('note')
+    expect(capped).toMatchObject({
+      note: expect.stringMatching(/^showing 1 of 2; .*type and assembly/),
+      total: 2,
+    })
   })
 })
 
