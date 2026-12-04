@@ -39,10 +39,15 @@ default pipe security descriptor; multi-user terminal-server setups should
 verify or disable. Nor is a pipe of the same name that another account created
 first detected there.
 
-**This design must never be ported to jbrowse-web or any network-reachable
+**The endpoint must never be ported to jbrowse-web or any network-reachable
 product.** It is safe because of where it runs: a user-only local socket in a
-desktop app. The same surface behind anything reachable from a browser or a
-network is an RCE.
+desktop app. A socket, port or message handler that takes code from outside the
+page, on anything reachable from a browser or a network, is an RCE.
+
+`jb` itself is not the endpoint. jbrowse-web publishes the same object as
+`window.jb`, a library inside the page that opens nothing: the code that calls
+it already runs in the tab, put there by a browser agent's extension or devtools
+connection, which holds that power with or without `jb`.
 
 ## Claude Desktop setup
 
@@ -97,15 +102,16 @@ throw the line and column in the submitted code plus the output printed before
 it. A call outliving `timeoutMs` answers with that and keeps running with its
 `signal` argument aborted; the bridge budgets its relay from the same number.
 
-`pageErrors` (`packages/app-core/src/JbApi/pageErrors.ts`, which jbrowse-web
-also drains into `window.jb`'s settle results) is the class the other two miss.
-`notifications` holds what someone chose to raise and `notReady` what a display
-recorded on itself, so an uncaught throw, a rejection nobody awaited and a mobx
-reaction that died reached devtools and stopped there — a session that settles
-clean and screenshots as a browser with one track quietly missing. Reactions are
-why it imports mobx: mobx reports a reaction's throw to `onReactionError` and to
-no caller. It rides the `wait_ready` answer as well as the `run_javascript`
-envelope, so a screenshot carries it too.
+`pageErrors` (`packages/app-core/src/JbApi/pageErrors.ts`) is the class the
+other two miss. `notifications` holds what someone chose to raise and `notReady`
+what a display recorded on itself, so an uncaught throw, a rejection nobody
+awaited and a mobx reaction that died reached devtools and stopped there — a
+session that settles clean and screenshots as a browser with one track quietly
+missing. Reactions are why it imports mobx: mobx reports a reaction's throw to
+`onReactionError` and to no caller. It rides the `wait_ready` answer as well as
+the `run_javascript` envelope, so a screenshot carries it too. `jb`'s own
+settles report it as well, as `window.jb`'s do on jbrowse-web; what they drain
+is kept for the envelope, which still lists every page error of the call.
 
 The other three exist only because renderer JavaScript cannot express them:
 `screenshot` (pixels live in the main process; waits on the capture readiness
