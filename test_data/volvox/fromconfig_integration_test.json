@@ -74,11 +74,7 @@
       "displays": [
         {
           "type": "LinearBasicDisplay",
-          "displayId": "track1-display1",
-          "configuration": "track1-display1",
-          "renderer": {
-            "type": "SvgFeatureRenderer"
-          }
+          "displayId": "track1-display1"
         }
       ]
     }

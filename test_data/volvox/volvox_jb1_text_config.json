@@ -236,16 +236,7 @@
         {
           "type": "LinearAlignmentsDisplay",
           "displayId": "volvox_bam_small_max_height_alignments",
-          "pileupDisplay": {
-            "type": "LinearPileupDisplay",
-            "displayId": "volvox_bam_small_max_height_alignments_pileup",
-            "renderers": {
-              "PileupRenderer": {
-                "type": "PileupRenderer",
-                "maxHeight": 10
-              }
-            }
-          }
+          "pileup": { "maxLayoutHeight": 10 }
         }
       ]
     },
@@ -990,17 +981,13 @@
       "displays": [
         {
           "type": "ChordVariantDisplay",
-          "displayId": "volvox_filtered_vcf_color-ChordVariantDisplay",
-          "renderer": {
-            "type": "StructuralVariantChordRenderer"
-          }
+          "displayId": "volvox_filtered_vcf_color-ChordVariantDisplay"
         },
         {
           "type": "LinearVariantDisplay",
           "displayId": "volvox_filtered_vcf_color-LinearVariantDisplay",
-          "renderer": {
-            "type": "SvgFeatureRenderer",
-            "color1": "jexl:feature.type=='SNV'?'green':'purple'"
+          "encoding": {
+            "color": { "value": "jexl:feature.type=='SNV'?'green':'purple'" }
           }
         }
       ]

@@ -745,7 +745,7 @@
         {
           "type": "LinearAlignmentsDisplay",
           "displayId": "volvox_bam_small_max_height_alignments",
-          "maxHeight": 10
+          "pileup": { "maxLayoutHeight": 10 }
         }
       ]
     },
@@ -2215,7 +2215,7 @@
         {
           "type": "LinearAlignmentsDisplay",
           "displayId": "deep_seq_alignments",
-          "maxHeight": 10000
+          "pileup": { "maxLayoutHeight": 10000 }
         }
       ]
     },
