@@ -1,6 +1,6 @@
 ---
 name: a-walk-file-is-one-graphtrack-with-one-adapter
-description: The user story for gfa-to-tabix output is one GraphTrack on one GfaTabixAdapter. Core lets an adapter type derive its capabilities and category from its config, GfaTabixAdapter answers a walk file's comparative requests with lanes and plain ones with reference nodes, and build writes walks beside the index; hosts below the core release keep today's walk track.
+description: One GraphTrack on one GfaTabixAdapter for gfa-to-tabix output, lanes included. Core derives an adapter type's capabilities and category from its config; GfaTabixAdapter answers a walk file's comparative requests with lanes; build writes walks beside the index.
 ---
 
 # A walk file is one GraphTrack with one adapter
