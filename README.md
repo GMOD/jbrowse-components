@@ -15,14 +15,14 @@ An open-source genome browser for the web, the desktop, and your own app.
 
 ## Where to start
 
-| Product                               | Start here                                                                                                                   |
-| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Desktop app                           | [JBrowse Desktop](https://jbrowse.org/jb2/docs/quickstart_desktop/)                                                          |
-| Setup jbrowse web app on your website | [JBrowse Web](https://jbrowse.org/jb2/docs/quickstart_web/) · [CLI](https://jbrowse.org/jb2/docs/cli/)                       |
-| Setup embedded mode on your website   | [React components](https://jbrowse.org/jb2/docs/embedded_components/)                                                        |
-| Use it from R or Python               | [JBrowseR](https://jbrowse.org/jb2/docs/jbrowser/) · [anywidget](https://jbrowse.org/jb2/docs/jbrowse_anywidget/)            |
-| Programmatically script images        | [jbrowse-img](https://jbrowse.org/jb2/docs/jbrowse-img/) or [jbrowse-capture](https://jbrowse.org/jb2/docs/jbrowse-capture/) |
-| Use with AI agents                    | [AI agents](https://jbrowse.org/jb2/docs/agents/)                                                                            |
+| Product                                      | Start here                                                                                                                                                                        |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Desktop app                                  | [JBrowse Desktop](https://jbrowse.org/jb2/docs/quickstart_desktop/)                                                                                                               |
+| Setup jbrowse web app on your website        | [JBrowse Web](https://jbrowse.org/jb2/docs/quickstart_web/) · [CLI](https://jbrowse.org/jb2/docs/cli/)                                                                            |
+| Setup embedded mode on your website          | [React components](https://jbrowse.org/jb2/docs/embedded_components/)                                                                                                             |
+| Use it from ggplot2, R htmlwidget, or Python | [ggjbrowse (new!)](https://github.com/GMOD/ggjbrowse) · [JBrowseR](https://jbrowse.org/jb2/docs/jbrowser/) · [jbrowse-anywidget](https://jbrowse.org/jb2/docs/jbrowse_anywidget/) |
+| Programmatically script images               | [jbrowse-img](https://jbrowse.org/jb2/docs/jbrowse-img/) · [jbrowse-capture](https://jbrowse.org/jb2/docs/jbrowse-capture/)                                                       |
+| Use with AI agents                           | [AI agents](https://jbrowse.org/jb2/docs/agents/)                                                                                                                                 |
 
 ## Documentation
 
