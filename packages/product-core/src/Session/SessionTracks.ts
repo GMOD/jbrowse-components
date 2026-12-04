@@ -45,6 +45,7 @@ import type {
   IAnyStateTreeNode,
   IAnyType,
   IMSTArray,
+  IType,
   Instance,
 } from '@jbrowse/mobx-state-tree'
 import type { IComputedValue } from 'mobx'
@@ -343,7 +344,10 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
         })
         return node
       }
-      function workingCopy(resolved: TrackConfigEntry, schemaType: IAnyType) {
+      function workingCopy(
+        resolved: TrackConfigEntry,
+        schemaType: IType<unknown, unknown, AnyConfigurationModel>,
+      ) {
         const existing = self.editableTrackConfigs.get(resolved.trackId)
         const node: AnyConfigurationModel =
           existing?.source === resolved
@@ -520,7 +524,10 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
             const plainBase = toPlainConfig(base)
             const delta = diffTrackConfig(
               plainBase,
-              { ...getSnapshot(track), trackId: base.trackId },
+              {
+                ...getSnapshot<PlainTrackConfig>(track),
+                trackId: base.trackId,
+              },
               forms,
             ) as PlainTrackConfig
             // a legacy override identical to its base contributes no changed

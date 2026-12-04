@@ -100,9 +100,6 @@
 4 no-unsafe-argument packages/product-core/src/Session/ReferenceManagement.ts
 1 no-unsafe-assignment packages/product-core/src/Session/ReferenceManagement.ts
 1 no-unsafe-member-access packages/product-core/src/Session/ReferenceManagement.ts
-1 no-unsafe-argument packages/product-core/src/Session/SessionTracks.ts
-2 no-unsafe-assignment packages/product-core/src/Session/SessionTracks.ts
-1 no-unsafe-return packages/product-core/src/Session/SessionTracks.ts
 3 no-unsafe-assignment packages/product-core/src/Session/Themes.ts
 1 no-unsafe-return packages/product-core/src/Session/Themes.ts
 1 no-unsafe-assignment packages/product-core/src/Session/Tracks.ts
