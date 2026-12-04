@@ -2656,6 +2656,36 @@ describe('setSession', () => {
     expect(session.views.map(v => v.id)).toEqual(['a'])
   })
 
+  // production MST skips the write checks, so a wrongly typed value can sit
+  // in the live session, and every document merged onto it fails
+  it('blames a live session that fails its own type check, not the document', async () => {
+    const allowed = new Set(['ok'])
+    const Live = mst.types
+      .model('LiveSession', {
+        name: mst.types.refinement(mst.types.string, v => allowed.has(v)),
+        views: mst.types.array(View),
+      })
+      .views(() => ({
+        get assemblyNames() {
+          return []
+        },
+      }))
+      .actions(() => ({
+        notifyError() {},
+      }))
+    const session = Live.create({ name: 'ok' })
+    allowed.delete('ok')
+    await expect(
+      drained(jbOver(session).setSession({ views: [] }, 100)),
+    ).rejects.toThrow(
+      /^jb\.setSession cannot apply any document: the live session itself fails its type check, so the fault is in its current state, not in the document: .*ok/s,
+    )
+    allowed.add('ok')
+    await expect(
+      drained(jbOver(session).setSession({ name: 'bad' }, 100)),
+    ).rejects.toThrow(/^jb\.setSession refused the document: .*bad/s)
+  })
+
   it('refuses what is not a document, and a document the model rejects, by name', async () => {
     const jb = jbOver(Session.create({}))
     await expect(

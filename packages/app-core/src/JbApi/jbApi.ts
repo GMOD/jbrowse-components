@@ -2349,6 +2349,15 @@ function unknownViewKeys(
   ]
 }
 
+function typeProblem(session: AbstractSessionModel, snapshot: object) {
+  try {
+    typecheck(getType(session), snapshot)
+    return undefined
+  } catch (e) {
+    return e
+  }
+}
+
 function clipped(e: unknown) {
   const detail = e instanceof Error ? e.message : String(e)
   return detail.length > 1500 ? `${detail.slice(0, 1500)}…` : detail
@@ -2389,14 +2398,19 @@ async function setSession(
   )) {
     session.notifyError(problem)
   }
-  try {
-    typecheck(getType(session), next)
-  } catch (e) {
-    throw new Error(`jb.setSession refused the document: ${clipped(e)}`, {
-      cause: e,
-    })
-  }
   const previous = getSnapshot(session)
+  const refused = typeProblem(session, next)
+  if (refused) {
+    // a production build skips the write checks that keep a wrongly typed
+    // value out of the live session, and every document merges onto it
+    const live = typeProblem(session, previous)
+    throw new Error(
+      live
+        ? `jb.setSession cannot apply any document: the live session itself fails its type check, so the fault is in its current state, not in the document: ${clipped(live)}`
+        : `jb.setSession refused the document: ${clipped(refused)}`,
+      { cause: refused },
+    )
+  }
   try {
     rewriteSession(session, next)
   } catch (e) {
