@@ -43,12 +43,10 @@ An open-source genome browser for the web, the desktop, and your own app.
 
 ## Cite
 
-Citations support our funding. If you publish with JBrowse, please cite:
+Citations support our funding. If you publish with JBrowse, please cite both:
 
-- v5 and later:
-  [Diesh et al. 2026, Frontiers in Bioinformatics](https://www.frontiersin.org/journals/bioinformatics/articles/10.3389/fbinf.2026.2021678/abstract)
-- Earlier versions:
-  [Diesh et al. 2023, Genome Biology](https://doi.org/10.1186/s13059-023-02914-z)
+- [Diesh et al. 2023, Genome Biology](https://doi.org/10.1186/s13059-023-02914-z)
+- [Diesh et al. 2026, Frontiers in Bioinformatics](https://www.frontiersin.org/journals/bioinformatics/articles/10.3389/fbinf.2026.2021678/abstract)
 
 Also:
 [setup protocol](https://currentprotocols.onlinelibrary.wiley.com/doi/full/10.1002/cpz1.1120)
