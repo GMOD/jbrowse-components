@@ -415,13 +415,15 @@ try {
     variants.value?.variants > 0,
     variants,
   )
-  // two of the four filmed takes wrote it this way first
-  const positional = await run(`
-    const feats = await jb.getFeatures('volvox_test_vcf', 'ctgA:1-30,000')
-    return feats.length`)
+  const positional = await run(
+    `return jb.getFeatures('volvox_test_vcf', 'ctgA:1-30,000')`,
+  ).then(
+    value => `answered ${JSON.stringify(value)}`,
+    (e: unknown) => `${e}`,
+  )
   check(
-    'getFeatures takes the trackId and loc positionally',
-    positional.value === variants.value?.variants,
+    'getFeatures refuses the positional form, naming the object form',
+    positional.includes('takes one object'),
     positional,
   )
   check(

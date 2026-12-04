@@ -85,15 +85,12 @@ test('a feature track groups and colors through the two settings jb.help names, 
     }).failed,
   ).toMatchObject([{ key: 'encoding' }])
 
-  const slots = jb.describeSlots(display.configuration)
-  expect(slots.facet).toMatchObject({
+  expect(jb.describeSlots(display.configuration, 'facet')).toMatchObject({
     type: 'SectionFacet',
     shorthand: { string: 'field' },
-    slots: { field: { type: 'featureField' }, sort: { type: 'stringArray' } },
+    slots: { field: 'featureField', sort: 'stringArray' },
   })
-  expect(slots.encoding).toMatchObject({
-    slots: {
-      color: { type: 'FeatureColor', shorthand: { string: 'field' } },
-    },
-  })
+  expect(
+    jb.describeSlots(display.configuration, 'encoding.color'),
+  ).toMatchObject({ type: 'FeatureColor', shorthand: { string: 'field' } })
 })

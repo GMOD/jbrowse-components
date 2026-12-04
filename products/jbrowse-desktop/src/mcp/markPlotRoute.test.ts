@@ -75,23 +75,19 @@ test('an agent reads a plot as JSON, checks a draft, and applies it to two track
   const a = jb.trackModel('a').activeDisplay as unknown as MarkPlotDisplay
   const b = jb.trackModel('b').activeDisplay as unknown as MarkPlotDisplay
 
-  const slots = jb.describeSlots(a.configuration)
-  expect(slots.marks).toMatchObject({
-    type: 'array',
-    items: {
-      type: 'Mark',
-      slots: {
-        mark: { type: 'MarkDef' },
-        encoding: { type: 'MarkEncoding', slots: { y: {} } },
-      },
-    },
+  expect(jb.describeSlots(a.configuration, 'marks')).toMatchObject({
+    type: '[Mark]',
+    slots: { mark: expect.stringMatching(/^MarkDef\b/) },
   })
-  expect(Object.keys(slots.transform!.items!.oneOf!)).toEqual(
+  expect(
+    jb.describeSlots(a.configuration, 'marks.encoding').slots,
+  ).toHaveProperty('y')
+  expect(jb.describeSlots(a.configuration, 'transform').oneOf).toEqual(
     expect.arrayContaining(['filter', 'bin', 'aggregate', 'coverage', 'mate']),
   )
-  expect(slots.encoding).toMatchObject({
+  expect(jb.describeSlots(a.configuration, 'encoding')).toMatchObject({
     type: 'MarkDisplayEncoding',
-    slots: { y: { type: 'YChannel' }, color: { type: 'MarkColor' } },
+    slots: { y: expect.any(String), color: expect.any(String) },
   })
 
   const plot = structuredClone(a.plot) as {
