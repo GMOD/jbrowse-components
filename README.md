@@ -1,56 +1,63 @@
 # JBrowse 2
 
 [![Build Status](https://img.shields.io/github/actions/workflow/status/GMOD/jbrowse-components/push.yml?branch=main&logo=github&style=for-the-badge)](https://github.com/GMOD/jbrowse-components/actions)
-[![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-adopted-ff69b4.svg?style=for-the-badge)](CODE_OF_CONDUCT.md)
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg?style=for-the-badge)](LICENSE)
 
-JBrowse 2 is a pluggable, open-source genome browser. It runs as a web app, a
-desktop app (Mac, Windows, Linux), and as embeddable React components. It offers
-linear, circular, dotplot, synteny, and spreadsheet views, with track types for
-alignments (BAM/CRAM), variants and structural variants, quantitative/coverage,
-and more, plus a grammar of graphics that plots any file's fields from config.
+An open-source genome browser for the web, the desktop, and your own app.
 
-The web app is "static-site compatible": it is pure client-side JS, CSS, and
-HTML, so it can be hosted anywhere with no server. The stack is React,
-TypeScript, and @jbrowse/mobx-state-tree.
+[![JBrowse showing genes, a structural-variant call and long reads at a 1.8 kb deletion](https://jbrowse.org/jb2/img/screenshot.webp)](https://jbrowse.org/jb2/gallery/)
 
-## Installing and running
+**[Live demo](https://jbrowse.org/jb2/demos/)** ·
+**[Download](https://jbrowse.org/jb2/download/)** ·
+**[Gallery](https://jbrowse.org/jb2/gallery/)** ·
+**[Docs](https://jbrowse.org/jb2/docs/)**
 
-- Desktop app: [downloads](https://jbrowse.org/jb2/download/)
-- Web app: [web quickstart](https://jbrowse.org/jb2/docs/quickstart_web/)
-- Embedded React components:
-  [embed a Linear Genome View](https://jbrowse.org/jb2/docs/tutorials/embed_linear_genome_view/)
+## Where to start
 
-## Documentation
+| I want to…                   | Start here                                                                                                               |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Browse a public genome       | [Genome Hubs](https://genomes.jbrowse.org/)                                                                              |
+| View my own files            | [JBrowse Desktop](https://jbrowse.org/jb2/docs/quickstart_desktop/)                                                      |
+| Host a browser for my genome | [JBrowse Web](https://jbrowse.org/jb2/docs/quickstart_web/) · [CLI](https://jbrowse.org/jb2/docs/cli/)                   |
+| Embed a view in my web app   | [React components](https://jbrowse.org/jb2/docs/embedded_components/)                                                    |
+| Use it from R or Python      | [JBrowseR](https://jbrowse.org/jb2/docs/jbrowser/) · [anywidget](https://jbrowse.org/jb2/docs/jbrowse_anywidget/)        |
+| Make a figure from a script  | [jbrowse-img](https://jbrowse.org/jb2/docs/jbrowse-img/)                                                                 |
+| Drive it with an AI agent    | [AI agents](https://jbrowse.org/jb2/docs/agents/)                                                                        |
+| Write a plugin               | [Developer guide](https://jbrowse.org/jb2/docs/developer_guide/) · [Plugin store](https://jbrowse.org/jb2/plugin_store/) |
 
-- [Home](https://jbrowse.org/jb2/)
-- [Docs](https://jbrowse.org/jb2/docs/) - has the user guide, config guide,
-  developer guide, and CLI reference
-- [Tutorials](https://jbrowse.org/jb2/docs/tutorials/) are step-by-step guides
-  grouped by topic (synteny, SVs, methylation, RNA-seq, and more)
-- [FAQ](https://jbrowse.org/jb2/docs/faq/)
-- [AI agents](https://jbrowse.org/jb2/docs/agents/): connect an agent to JBrowse
-  Desktop or Web, and install the
-  [agent skills](https://jbrowse.org/jb2/docs/agents_skills/) for Claude Code,
-  Codex and other coding agents
+## Once it is running
 
-## Examples
+| I want to…                 | Read                                                                                                            |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Learn the views and tracks | [User guide](https://jbrowse.org/jb2/docs/user_guide/)                                                          |
+| Follow a worked analysis   | [Tutorials](https://jbrowse.org/jb2/docs/tutorials/)                                                            |
+| Change how a track looks   | [Config guide](https://jbrowse.org/jb2/docs/config_guide/) · [Cookbook](https://jbrowse.org/jb2/docs/cookbook/) |
+| Fix something broken       | [Troubleshooting](https://jbrowse.org/jb2/docs/troubleshooting/) · [FAQ](https://jbrowse.org/jb2/docs/faq/)     |
+| See what changed           | [Release notes](https://jbrowse.org/jb2/blog/)                                                                  |
 
-- [Feature list](https://jbrowse.org/jb2/features/)
+## Get help
 
-## Contact
+- [Questions](https://github.com/GMOD/jbrowse-components/discussions)
+- [Bug reports](https://github.com/GMOD/jbrowse-components/issues)
+- [Office hours](https://jbrowse.org/jb2/contact/)
 
-- [Homepage](https://jbrowse.org/jb2/)
-- [Contact and office hours](https://jbrowse.org/jb2/contact/)
+## Cite
 
-## Publications
+Citations support our funding. If you publish with JBrowse, please cite
+[Diesh et al. 2023, Genome Biology](https://doi.org/10.1186/s13059-023-02914-z).
 
-- [_JBrowse 2: a modular genome browser with views of synteny and structural variation_ (2023)](https://genomebiology.biomedcentral.com/articles/10.1186/s13059-023-02914-z)
-- [_Setting up the JBrowse 2 genome browser_ (2024)](https://currentprotocols.onlinelibrary.wiley.com/doi/full/10.1002/cpz1.1120)
-- [_Setting up JBrowse 2 for Visualizing Genome Synteny_ (2025)](https://currentprotocols.onlinelibrary.wiley.com/doi/full/10.1002/cpz1.70236)
-- [_Proteins in the Genome Browser: Integration of Phylogenies, Alignments, and Structures With Nucleotide-level Evidence in JBrowse 2_ (2026)](https://www.sciencedirect.com/science/article/abs/pii/S0022283626000185)
+Also:
+[setup protocol](https://currentprotocols.onlinelibrary.wiley.com/doi/full/10.1002/cpz1.1120)
+·
+[synteny protocol](https://currentprotocols.onlinelibrary.wiley.com/doi/full/10.1002/cpz1.70236)
+·
+[protein views](https://www.sciencedirect.com/science/article/abs/pii/S0022283626000185)
 
-## Contributing
+## Contribute
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) to get set up, and
-[agent-docs/ARCHITECTURE.md](agent-docs/ARCHITECTURE.md) for a map of the code:
-plugins, the state tree, the grammar of graphics and the rendering pipeline.
+[CONTRIBUTING.md](CONTRIBUTING.md) · [Architecture](agent-docs/ARCHITECTURE.md)
+
+- `products/`: the apps, CLI and React components
+- `plugins/`: views, track types, data adapters
+- `packages/`: shared libraries
+- `website/`: docs and jbrowse.org
