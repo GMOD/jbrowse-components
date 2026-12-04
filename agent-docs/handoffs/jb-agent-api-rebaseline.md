@@ -20,10 +20,18 @@ host parity, and silent-failure reports.
   wants `color.field`, the agent wrote working jexl; `nonexistent-track` was a
   covered window that never measured). Desktop tutorials: 1 task, stopped for
   budget. Web: not run.
-- **`generic-filehandle2` branch `stale-if-range-retry`** (`0bf3e87`, not
-  published): a range read answered with a whole-file 200 is asked again with
-  `cache: 'reload'`. Cause: a re-uploaded jbrowse.org file plus a cached partial
-  copy makes Chromium send a stale `If-Range`, and S3 answers 200 by spec.
+- **Stale `If-Range`:** a re-uploaded jbrowse.org file plus a cached partial
+  copy makes Chromium send `If-Range` with the old ETag, and S3 answers 200
+  with the whole file by spec ("sent the whole file instead of the requested
+  bytes"). `generic-filehandle2` branch `stale-if-range-retry` (`0bf3e87`) is
+  not shippable: it retries in `RemoteFile.fetchBytes`, which JBrowse never
+  runs, since `RemoteFileWithRangeCache` overrides it and throws on a 200 in
+  `readRange`. Redo it in `RemoteFile.fetch` keyed on the request's `range`
+  header (range-cache reaches it via `super.fetch`), skip it when `cache` is
+  already `no-store`/`reload`, and fix range-cache's 200 hint, which blames the
+  server. Before shipping, prove `cache: 'reload'` gets a 206 in Chrome with a
+  stale partial entry (local server, swap the file's ETag), and weigh an index
+  still cached from the old file beside reloaded data.
 
 ## Resume the baseline
 
