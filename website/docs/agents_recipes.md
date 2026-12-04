@@ -33,7 +33,8 @@ return {
 ```
 
 The search matches `trackId` and `name`, case-insensitively. Connection and hub
-tracks are included, which is why this and not `session.tracks` is the catalog.
+tracks are included, which is why this and not `jb.session.tracks` is the
+catalog.
 
 ## Open a hosted genome at a gene
 

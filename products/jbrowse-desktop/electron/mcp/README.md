@@ -111,7 +111,7 @@ missing. Reactions are why it imports mobx: mobx reports a reaction's throw to
 `onReactionError` and to no caller. It rides the `wait_ready` answer as well as
 the `run_javascript` envelope, so a screenshot carries it too. `jb`'s own
 settles report it as well, as `window.jb`'s do on jbrowse-web; what they drain
-is kept for the envelope, which still lists every page error of the call.
+is held for the next answer, so each page error reaches an answer once.
 
 The other three exist only because renderer JavaScript cannot express them:
 `screenshot` (pixels live in the main process; waits on the capture readiness

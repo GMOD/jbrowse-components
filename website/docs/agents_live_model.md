@@ -17,10 +17,10 @@ expression. Both reach the app through `jb`, the same object on both hosts:
   extension points
 - the helpers below; `jb.help` restates them in one string, and `jb.docs(topic)`
   returns one section of it (`jb.docs()` lists the topics)
-- `signal` (Desktop only), an `AbortSignal` that fires when `timeoutMs` expires
-  or the client cancels the call; check it in long loops. `jb`'s own waits and
-  reads stop on it
-- `window`, the real DOM
+
+Beside `jb`, a Desktop call also gets `signal`, an `AbortSignal` that fires when
+`timeoutMs` expires or the client cancels the call; check it in long loops.
+`jb`'s own waits and reads stop on it. Both hosts have `window`, the real DOM.
 
 ## The helper library
 
@@ -125,7 +125,8 @@ array, an `Error` as its `name` and `message`. Besides `value`, a call returns:
 - `pageErrors`, the throws that got no toast and appear nowhere else: an
   uncaught exception, an unawaited rejection, a mobx reaction that died. A
   settle inside your code (`jb.waitReady` and the helpers that settle) lists
-  them too, and this envelope still carries every one.
+  them too, and an answer carries each one once, even when a settle read it
+  first.
 - a thrown error as its message plus `at code line L, column C`, counted in your
   code, followed by the notifications and page errors raised before it. A
   compile error has no line; look for an unbalanced bracket or an `await` in a
@@ -481,11 +482,12 @@ and
 
 **An action's argument shape, for a plugin view whose docs leave it out:** take
 the type from `jb.pluginManager.getViewElements().map(v => v.name)`, open a
-throwaway view with `const { viewId } = await jb.addView({ type })` and
-`const probe = jb.view(viewId)`, call the action with `{}` so the model
-materializes its defaults, read what it created with `jb.inspect(probe)`, and
-remove it with `jb.session.removeView(probe)`. `jb.addView` loads a plugin's
-lazily registered view type first, where `jb.session.addView` throws on one.
+throwaway view with `const probe = await jb.session.launchView(type, {})`, call
+the action with `{}` so the model materializes its defaults, read what it
+created with `jb.inspect(probe)`, and remove it with
+`jb.session.removeView(probe)`. `launchView` loads a plugin's lazily registered
+view type first and runs no launcher, so it needs no data; `jb.session.addView`
+throws on a lazy type.
 
 ## Showing something you derived
 
@@ -588,14 +590,15 @@ The Claude in Chrome extension changes the calling convention:
   `text.slice(1000, 2000)`); `jb.docs(topic)` serves the help a section at a
   time, each under that limit. Nested objects are also cut off past a few
   levels.
-- **Some values are replaced whole.** A result holding minified function source
-  comes back as `[BLOCKED: Cookie/query string data]`, so never return
-  `String(fn)` to learn an action's arguments: `jb.inspect(node)` names the
-  actions, and the model pages of the docs site give their signatures. A string
-  made of one long run of letters and digits, a type name such as
-  `LinearAlignmentsDisplay` included, can come back
-  `[BLOCKED: Base64 encoded data]`; test such a value in code
-  (`t.type === 'LinearAlignmentsDisplay'`) rather than returning it alone.
+- **Some values are replaced whole.** A result that reads like code or a query
+  string (runs of `=`, `&` and `?`, URLs with queries) comes back as
+  `[BLOCKED: Cookie/query string data]`, so return only the fields you need.
+  Minified function source is the usual case: never return `String(fn)` to learn
+  an action's arguments, since `jb.inspect(node)` names the actions and the
+  model pages of the docs site give their signatures. A string made of one long
+  run of letters and digits, a type name such as `LinearAlignmentsDisplay`
+  included, can come back `[BLOCKED: Base64 encoded data]`; test such a value in
+  code (`t.type === 'LinearAlignmentsDisplay'`) rather than returning it alone.
 - **Its screenshot captures whatever is on screen, with no wait for rendering.**
   Call `jb.waitReady()` first, then screenshot, and read `notReady` from the
   settle result.
