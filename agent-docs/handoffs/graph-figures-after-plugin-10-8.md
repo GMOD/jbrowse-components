@@ -51,7 +51,7 @@ Colin prefers graph tracks on the walk format over the segment index.
 ## Next, in order
 
 - **Finish the fly walk file.** systemd unit `fly-walks3` on ada runs
-  `/mnt/sdb/cdiesh/flyPangenome/walks-par.sh` (log `walks3.log`), three
+  `/mnt/sdb/cdiesh/flyPangenome/walks-par.sh` (log `walks3.log`; 19 of 29 GAFs at 10:25 on 2026-12-04, ~20-50 min each), three
   `minigraph --vc` at a time, then writes
   `build/fly-dm6-minigraph.dm6.walks.gz`. Upload it and its `.idx` to
   `demos/fly_pangenome/` (new objects, plain `aws s3 cp`).
@@ -62,7 +62,16 @@ Colin prefers graph tracks on the walk format over the segment index.
   branches, run the plugin-store step that promotes `latest`, and deploy the
   jb2hubs configs in the same window. Tell the releasing session when done.
 - **Reshoot every graph figure** against the new `latest`; read each against
-  its published copy (the respell expects colour-domain changes).
+  its published copy (the respell expects colour-domain changes). Two the
+  review named:
+  - `pggb_bubble_tier`, `pggb_locus_sample_rows` and `rgfa_subgraph_launch`
+    now pin their colour ramp to the span their specs state, which 10.26
+    ignored. Accept the change unless the ramp washes out.
+  - The `*_minigraph_segments` tracks (HPRC, arabidopsis, mouse, bovine,
+    E. coli) colour graph nodes by rank through `nodes.encoding.color`
+    (respell commit 037ee41508); the flat `encoding.color` now reaches only
+    the basic display. Check the HPRC and bovine shots show blue reference
+    and orange other-assembly nodes.
 - **Re-anchor the fly callouts** to the walk graph: locus specs' `graphCallout`
   ids (`s81728`, `s78371`, `s120265`) and the thread specs' folded-node ids
   came from other graphs. CHKov1's "no thread" callout on SAM_HiFi may no
