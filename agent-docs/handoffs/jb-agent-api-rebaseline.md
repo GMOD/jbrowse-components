@@ -1,6 +1,6 @@
 ---
 name: jb-agent-api-rebaseline
-description: "The jb agent API plan reconciled from seven reviews and an eval-transcript study: re-baseline both hosts on the fixed harness, then batch 1 (one jb.* dialect, clip-proof describeSlots, listTracks by assembly, unknown keys reported in returns), then the A/Bs. Read before changing jbApi.ts, JB_HELP or the agent evals."
+description: "The jb agent API plan from seven reviews and an eval study: re-baseline both hosts on the fixed harness, then batch 1 (one jb.* dialect, clip-proof describeSlots, listTracks by assembly, unknown keys reported in returns), then A/Bs. Read before changing jbApi.ts or the agent evals."
 ---
 
 # The jb agent API: re-baseline, then batch 1
