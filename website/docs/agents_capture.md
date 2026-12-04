@@ -13,7 +13,7 @@ script there are two tools:
 
 |        | [`@jbrowse/img`](/docs/jbrowse-img) | [`@jbrowse/capture`](/docs/jbrowse-capture)              |
 | ------ | ----------------------------------- | -------------------------------------------------------- |
-| how    | server-side React, no browser       | Puppeteer against a real instance                        |
+| how    | server-side React, no browser       | Puppeteer against a real instance, v5 or later           |
 | output | SVG, PNG or PDF                     | PNG, JPEG or WebP                                        |
 | speed  | fast, no Chromium download          | slower, launches a browser                               |
 | shows  | the tracks                          | the whole app: chrome, menus, dialogs, overview ideogram |
