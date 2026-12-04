@@ -2134,16 +2134,9 @@ async function showTrack(
   // synchronous showTrack answers before the chunk lands — so the settle below
   // would run against a session that does not hold the track yet, and report
   // ready over it
-  const shownTrack = () =>
-    viewTracks(view).find(t => t.configuration.trackId === track.trackId)
-  const before = shownTrack()
-  if (before) {
-    takeLaunchSettingsReport(before)
-  }
-  await viewSelf(view).launchTrack!(track.trackId, {}, args.settings)
-  const shown = shownTrack()
-  const report =
-    args.settings && shown ? takeLaunchSettingsReport(shown) : undefined
+  const settings = { ...args.settings }
+  await viewSelf(view).launchTrack!(track.trackId, {}, settings)
+  const report = args.settings ? takeLaunchSettingsReport(settings) : undefined
   // 0 skips the settle, so several adds can share one jb.waitReady
   const settleMs = args.settleMs ?? ADD_TRACK_SETTLE_MS
   return {

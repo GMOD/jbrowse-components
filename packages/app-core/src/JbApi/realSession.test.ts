@@ -136,10 +136,8 @@ describe('jb.addTrack reports the write its launch made', () => {
       { refName: 'ctgA', start: 0, end: 1000, assemblyName: 'volvox' },
     ],
   }
-  // a shown track goes on loading after the call returns, and what it loads
-  // late is charged to the next test
-  afterEach(async () => {
-    await new Promise(resolve => setTimeout(resolve, 200))
+  beforeAll(async () => {
+    await import('../../../../plugins/features/src/RenderFeatureDataRPC/executeRenderFeatureData.ts')
   })
   const heightOf = (jb: ReturnType<typeof createJbApi>) =>
     readConfObject(jb.trackModel('a').activeDisplay!.configuration, 'height')

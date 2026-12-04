@@ -878,25 +878,15 @@ interface SettingsReport {
   failed: { key: string; error: string }[]
 }
 
-/**
- * What a launch did with the display settings it was handed: the keys it
- * wrote, the ones it did not and why, the values a slot refused, and the keys
- * it never reached because the launch stopped first. The launch returns the
- * track and says the rest in toasts, so a caller that awaited it reads this.
- */
 export interface LaunchSettingsReport extends SettingsReport {
   skipped: string[]
 }
 
 const launchSettingsReports = new WeakMap<object, LaunchSettingsReport>()
 
-/**
- * The settings report of the last launch on `track`, once: the read clears
- * it, so an earlier launch's report is never taken for a later one's.
- */
-export function takeLaunchSettingsReport(track: object) {
-  const report = launchSettingsReports.get(track)
-  launchSettingsReports.delete(track)
+export function takeLaunchSettingsReport(settings: object) {
+  const report = launchSettingsReports.get(settings)
+  launchSettingsReports.delete(settings)
   return report
 }
 
@@ -904,10 +894,7 @@ function settingsKeys(displayInitialSnapshot: DisplayInitialSnapshot) {
   return Object.keys(displayInitialSnapshot).filter(key => key !== 'type')
 }
 
-// `written` is what applyDisplaySettings answered; `stillUnapplied` the part of
-// its unapplied list that did not land some other way
 function recordWritten(
-  track: object,
   displayInitialSnapshot: DisplayInitialSnapshot,
   written: SettingsReport | undefined,
   stillUnapplied: UnappliedSetting[],
@@ -915,7 +902,7 @@ function recordWritten(
   const landed = (written?.unapplied ?? [])
     .filter(entry => !stillUnapplied.includes(entry))
     .map(entry => entry.key)
-  launchSettingsReports.set(track, {
+  launchSettingsReports.set(displayInitialSnapshot, {
     applied: [
       ...('type' in displayInitialSnapshot ? ['type'] : []),
       ...(written?.applied ?? []),
@@ -928,11 +915,10 @@ function recordWritten(
 }
 
 function recordStopped(
-  track: object,
   displayInitialSnapshot: DisplayInitialSnapshot,
   error: unknown,
 ) {
-  launchSettingsReports.set(track, {
+  launchSettingsReports.set(displayInitialSnapshot, {
     applied: [],
     unapplied: [],
     failed: [
@@ -1055,8 +1041,6 @@ function restyleShown<T extends ShownTrack>(
       Object.keys(settings).length && track.applyDisplaySettings
         ? track.applyDisplaySettings(settings)
         : undefined
-    // a switch carried the settings in the new display's snapshot; a restyle
-    // in place carried them nowhere else
     const stillUnapplied = report
       ? target
         ? didNotLand(report.unapplied, track.displays[0])
@@ -1073,10 +1057,10 @@ function restyleShown<T extends ShownTrack>(
         report.failed,
       )
     }
-    recordWritten(found, displayInitialSnapshot, report, stillUnapplied)
+    recordWritten(displayInitialSnapshot, report, stillUnapplied)
     return found
   } catch (e) {
-    recordStopped(found, displayInitialSnapshot, e)
+    recordStopped(displayInitialSnapshot, e)
     getNotificationSink(self).notifyError(`${e}`, e)
     return undefined
   }
@@ -1600,12 +1584,13 @@ export function showTrackGeneric(
       stillUnapplied,
       report.failed,
     )
-    recordWritten(track, displayInitialSnapshot, report, stillUnapplied)
+    recordWritten(displayInitialSnapshot, report, stillUnapplied)
     // if this track came from a connection, persist its config so it survives
     // reload without re-establishing the connection (no-op otherwise)
     session.captureConnectionTrack?.(trackId)
     return track
   } catch (e) {
+    recordStopped(displayInitialSnapshot, e)
     getNotificationSink(self).notifyError(`${e}`, e)
     return undefined
   }
@@ -1792,7 +1777,7 @@ export async function launchTrackGeneric(
           ?.loadStateModel()
       }
     } catch (e) {
-      recordStopped(found, displayInitialSnapshot, e)
+      recordStopped(displayInitialSnapshot, e)
       getNotificationSink(self).notifyError(`${e}`, e)
       return undefined
     }
@@ -1817,6 +1802,7 @@ export async function launchTrackGeneric(
     )
     await pluginManager.resolveDisplayTypeRecord(picked.type)?.loadStateModel()
   } catch (e) {
+    recordStopped(displayInitialSnapshot, e)
     getNotificationSink(self).notifyError(`${e}`, e)
     return undefined
   }
