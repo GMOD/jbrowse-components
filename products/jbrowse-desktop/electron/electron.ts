@@ -366,11 +366,14 @@ function runApp() {
   // document reads hidden, ResizeObserver never delivers, and a view a spec
   // just created never measures its width. An agent driving the app over MCP
   // has its own window in front, so a two-second spec load took thirty behind
-  // it, or never finished. The renderer's background throttling is a separate
-  // knob and was not enough. Off with the endpoint, since the endpoint is what
-  // makes an unwatched window one that is still in use.
+  // it, or never finished. Occlusion and the renderer's own backgrounding are
+  // separate knobs, and an eval window behind others still left its views
+  // `initializing` with only the first off, so both are. Off with the
+  // endpoint, since the endpoint is what makes an unwatched window one that is
+  // still in use.
   if (!mcpDisabled()) {
     app.commandLine.appendSwitch('disable-backgrounding-occluded-windows')
+    app.commandLine.appendSwitch('disable-renderer-backgrounding')
   }
 
   app.on('window-all-closed', () => {

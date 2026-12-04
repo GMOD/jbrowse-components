@@ -150,8 +150,8 @@ export function startMcpBridge({
   // width then run at. An app with an agent on the socket is in use whichever
   // window is in front, so throttling is off for as long as a client is
   // connected. This is the timer half only: a window another window fully
-  // covers stops rendering altogether, and that is the
-  // disable-backgrounding-occluded-windows switch in electron.ts. A window
+  // covers stops rendering altogether, and those are the backgrounding
+  // switches in electron.ts. A window
   // created after the client connected gets it from watchWindow, on the relay
   // every tool call starts with.
   let connectedClients = 0

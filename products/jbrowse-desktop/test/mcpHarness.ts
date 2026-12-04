@@ -123,16 +123,11 @@ async function refuseIfBridgeIsTaken() {
 // Its own process group, because electron spawns helpers: SIGTERM to the pid
 // leaves them, and a harness killed by `timeout` then leaks a whole app that
 // holds the socket against the next run.
-//
-// The app turns off occluded-window backgrounding and, once a client connects,
-// timer throttling itself; a run's window covered by others still stopped
-// getting frames, its views left `initializing`, so the renderer's own
-// backgrounding is off too.
 export function launchApp(rendererPort: number): ChildProcess {
   const require = createRequire(import.meta.url)
   return spawn(
     require('electron') as unknown as string,
-    ['.', '--no-sandbox', '--disable-renderer-backgrounding'],
+    ['.', '--no-sandbox'],
     {
       cwd: desktopRoot,
       detached: true,
