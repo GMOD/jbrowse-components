@@ -153,11 +153,6 @@ Read the bars this way:
 - **Bar length shows copy number.** Each copy on a haplotype lengthens its bar.
 - **Purple marks sequence off GRCh38's path.** Most copies lie on nodes off
   GRCh38's path.
-- **Gold is steps the file did not load.** The walk file holds the costliest
-  walks through the array in abridged form, and a gold segment marks where the
-  walk runs on past the window and abridges its steps. Right-click one and take
-  the **Load the … abridged steps** row, which gives their number, to read it in
-  full.
 - **Hover a bar** for its haplotype, length and excess over GRCh38, since the
   rows pack too thin to letter.
 
