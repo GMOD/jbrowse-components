@@ -85,6 +85,12 @@ Colin prefers graph tracks on the walk format over the segment index.
   `website/docs/user_guides/graph_genome_view.md` (the bold label and the
   figure caption) and in `graph-ecoli.ts`'s comment and its
   `Graph context: None` / `1 hop` panel titles; the `graph_context_*` ids stay.
+- **Check the fly track's overview** before landing the fly branch: it is
+  `GfaTabixAdapter` with `walksUri` and the fold10000 index as `coarse`, the
+  shape `ideas/ready/a-walk-file-is-one-graphtrack-with-one-adapter.md`
+  (branch `graph-adapter-idea`) has walk tracks take now. Zoom to a whole dm6
+  chromosome: the coarse tier must draw under the walk track's
+  `assemblyNameToPanSN` of `dm6#1`, where the old index track used `dm6`.
 - **Re-anchor the fly callouts** to the walk graph: locus specs' `graphCallout`
   ids (`s81728`, `s78371`, `s120265`) and the thread specs' folded-node ids
   came from other graphs. CHKov1's "no thread" callout on SAM_HiFi may no
