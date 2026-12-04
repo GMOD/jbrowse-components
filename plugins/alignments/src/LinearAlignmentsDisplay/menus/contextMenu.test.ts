@@ -404,6 +404,7 @@ test('a read hit offers a "Sort by" submenu anchored at the clicked column', () 
   // the track menu's center-line sorts, anchored at the clicked column
   expect(sortBy.map(i => i.label)).toEqual([
     'Strand',
+    'First-of-pair strand',
     'Base',
     'Mapping quality',
     'Pair orientation',

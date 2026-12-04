@@ -245,10 +245,12 @@ export const LAYOUT_ORDERS = [
 export type LayoutOrder = (typeof LAYOUT_ORDERS)[number]
 
 // The fields that rank the reads over one column, `pos` on `refName`: strand,
-// the base there, mapping quality, pair orientation, the interbase mark there,
+// the fragment's strand, the base there, mapping quality, pair orientation, the
+// interbase mark there,
 // or a SAM tag (`tags.HP`), spelt as `encoding.color` and `facet` spell a tag.
 export const COLUMN_SORT_FIELDS = [
   'strand',
+  'firstOfPairStrand',
   'base',
   'mapq',
   'pairOrientation',

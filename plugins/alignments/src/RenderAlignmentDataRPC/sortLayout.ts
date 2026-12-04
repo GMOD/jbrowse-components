@@ -16,7 +16,7 @@ import {
   INTERBASE_INSERTION,
   INTERBASE_SOFTCLIP,
 } from '../shared/types.ts'
-import { MAPQ_UNAVAILABLE } from '../shared/util.ts'
+import { MAPQ_UNAVAILABLE, firstOfPairStrand } from '../shared/util.ts'
 import { UNCAPPED } from './types.ts'
 
 import type { LayoutOrder, SortColumn } from '../shared/types.ts'
@@ -32,7 +32,7 @@ const DELETION_CHAR = 42 // '*'
 
 // Sort fields that rank reads by the longest interbase event at the sort
 // position, mapped to the interbase kind each one measures. A lookup miss is
-// what identifies the comparator-based fields (strand/tag), so this table is
+// what identifies the comparator-based fields (strand/firstOfPairStrand/tag), so this table is
 // the whole "is this an interbase sort" test.
 const INTERBASE_SORT_FIELDS: Partial<Record<string, number>> = {
   insertion: INTERBASE_INSERTION,
@@ -188,7 +188,7 @@ function remapYs(readIndices: Uint32Array, readYs: Uint16Array) {
 // call at `sortPos` (base) or the longest interbase length within `within`
 // bases of `sortPos` (insertion/softclip/hardclip). `desc` is true for
 // interbases (longest first) and false for base calls. Returns undefined for
-// the comparator-based fields (strand/tag), which don't go through a key map.
+// the comparator-based fields (strand/firstOfPairStrand/tag), which don't go through a key map.
 function buildSortKeyMap(
   data: WorkerPileupData,
   { field, pos: sortPos, within = 0 }: SortColumn,
@@ -260,6 +260,11 @@ function sortOverlappingByIndex(
     overlapping.sort(
       (a, b) => readStrands[b]! - readStrands[a]! || canonical(a, b),
     )
+  } else if (field === 'firstOfPairStrand') {
+    const { readStrands, readFlags } = data
+    const valueOf = (i: number) =>
+      firstOfPairStrand(readStrands[i]!, readFlags[i]!)
+    overlapping.sort((a, b) => valueOf(b) - valueOf(a) || canonical(a, b))
   } else if (field === 'mapq') {
     const { readMapqs } = data
     const valueOf = (i: number) => {

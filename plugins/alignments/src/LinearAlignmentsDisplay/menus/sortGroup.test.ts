@@ -47,6 +47,7 @@ const LABELS = [
   'Split reads first',
   'SV evidence first',
   'Strand',
+  'First-of-pair strand',
   'Base',
   'Mapping quality',
   'Pair orientation',
@@ -76,6 +77,7 @@ describe('sort menu radio selection', () => {
 
   test.each([
     ['strand', 'Strand'],
+    ['firstOfPairStrand', 'First-of-pair strand'],
     ['base', 'Base'],
     ['mapq', 'Mapping quality'],
     ['pairOrientation', 'Pair orientation'],

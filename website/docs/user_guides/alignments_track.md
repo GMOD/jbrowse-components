@@ -33,8 +33,9 @@ up.
 <Figure caption="Sort by base groups reads by the nucleotide they have at the sorted position." src="/img/alignments_sort_by_base.png" />
 
 The track menu's **Sort by** groups reads the same way against the _center line_
-(a 1bp indicator at the middle of the view), and also sorts by strand, mapping
-quality, or any BAM tag. These order the whole layout instead:
+(a 1bp indicator at the middle of the view), and also sorts by strand,
+first-of-pair strand, mapping quality, pair orientation, or any BAM tag. These
+order the whole layout instead:
 
 - **Sort by → Longest reads first** puts the widest reads at the top.
 - **Sort by → Spliced reads first** puts the reads with a reference skip (`N`)

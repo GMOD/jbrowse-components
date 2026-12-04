@@ -9,6 +9,7 @@ import {
 } from '@jbrowse/alignments-core'
 import {
   SAM_FLAG_SECONDARY,
+  SAM_FLAG_SECOND_IN_PAIR,
   SAM_FLAG_SUPPLEMENTARY,
   SV_INDEL_MIN_BP,
 } from '@jbrowse/cigar-utils'
@@ -746,6 +747,25 @@ describe('computeSortedLayout', () => {
       makeSortColumn(500, 'pairOrientation'),
     )
     expect([...readYs]).toEqual([2, 3, 1, 0])
+  })
+
+  test('a first-of-pair strand column puts forward fragments on top, a read2 counting opposite its own strand', () => {
+    const data = stacked({
+      readStrands: Int8Array.from([1, 1, -1, -1]),
+      readFlags: Uint16Array.from([
+        0,
+        SAM_FLAG_SECOND_IN_PAIR,
+        0,
+        SAM_FLAG_SECOND_IN_PAIR,
+      ]),
+    })
+    const { readYs } = computeSortedLayout(
+      data,
+      makeSortColumn(500, 'firstOfPairStrand'),
+    )
+    expect(Math.max(readYs[0]!, readYs[3]!)).toBeLessThan(
+      Math.min(readYs[1]!, readYs[2]!),
+    )
   })
 
   test('overlapping reads get distinct rows in base-sort order', () => {
@@ -1669,6 +1689,7 @@ describe('layout is independent of read arrival order', () => {
 
   it.each([
     ['strand', { field: 'strand', pos: 160 }],
+    ['firstOfPairStrand', { field: 'firstOfPairStrand', pos: 160 }],
     ['position', { field: 'position', pos: 160 }],
     ['base', { field: 'base', pos: 160 }],
     ['tag', { field: 'tags.HP', pos: 160 }],

@@ -48,6 +48,7 @@ interface SortMenuModel {
 export type SortMode =
   | LayoutOrder
   | 'strand'
+  | 'firstOfPairStrand'
   | 'base'
   | 'mapq'
   | 'pairOrientation'
@@ -60,6 +61,7 @@ const ALL_SORT_MODES: SortMode[] = [
   'split',
   'svSignal',
   'strand',
+  'firstOfPairStrand',
   'base',
   'mapq',
   'pairOrientation',
@@ -68,6 +70,7 @@ const ALL_SORT_MODES: SortMode[] = [
 
 const COLUMN_SORT_LABEL = {
   strand: 'Strand',
+  firstOfPairStrand: 'First-of-pair strand',
   base: 'Base',
   mapq: 'Mapping quality',
   pairOrientation: 'Pair orientation',
@@ -79,7 +82,7 @@ const COLUMN_SORT_LABEL = {
  * right-click's sorts at the clicked column, with "Tag..." after them.
  */
 export const COLUMN_SORTS = (
-  ['strand', 'base', 'mapq', 'pairOrientation'] as const
+  ['strand', 'firstOfPairStrand', 'base', 'mapq', 'pairOrientation'] as const
 ).map(field => ({ field, label: COLUMN_SORT_LABEL[field] }))
 
 // The modes that order the reads by what they hold at the center line, under
@@ -95,7 +98,10 @@ function getSortMode(model: SortMenuModel): SortMode {
     ? model.layoutOrder
     : fieldTag(field) !== undefined
       ? 'tag'
-      : field === 'strand' || field === 'mapq' || field === 'pairOrientation'
+      : field === 'strand' ||
+          field === 'firstOfPairStrand' ||
+          field === 'mapq' ||
+          field === 'pairOrientation'
         ? field
         : 'base'
 }
@@ -157,6 +163,13 @@ export function getSortMenuItem(
     strand: radio('strand', COLUMN_SORT_LABEL.strand, () => {
       model.sortAtCenterLine('strand')
     }),
+    firstOfPairStrand: radio(
+      'firstOfPairStrand',
+      COLUMN_SORT_LABEL.firstOfPairStrand,
+      () => {
+        model.sortAtCenterLine('firstOfPairStrand')
+      },
+    ),
     base: radio('base', COLUMN_SORT_LABEL.base, () => {
       model.sortAtCenterLine('base')
     }),
