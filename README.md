@@ -46,10 +46,10 @@ https://jbrowse.org/jb2/docs/tutorials/
 
 Citations support our funding. If you publish with JBrowse, please cite both:
 
-- [JBrowse 2: a modular genome browser with views of synteny and structural variation (2023)](https://doi.org/10.1186/s13059-023-02914-z).
-  _Genome Biology_, 24, 74.
-- [Scaling interactive genome visualization in JBrowse 2 (2026)](https://doi.org/10.3389/fbinf.2026.2021678).
-  _Frontiers in Bioinformatics_.
+- [JBrowse 2: a modular genome browser with views of synteny and structural variation](https://doi.org/10.1186/s13059-023-02914-z)
+  (2023). _Genome Biology_, 24, 74.
+- [Scaling interactive genome visualization in JBrowse 2](https://doi.org/10.3389/fbinf.2026.2021678)
+  (2026). _Frontiers in Bioinformatics_.
 
 If you use our protein functionality please cite:
 
