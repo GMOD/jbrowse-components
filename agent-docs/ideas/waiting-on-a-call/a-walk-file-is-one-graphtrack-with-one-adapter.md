@@ -40,9 +40,13 @@ the synteny displays and the comparative views' pickers (`viewCanDisplayTrack`).
   (`src/graphTrackConfig.ts`). The generated website display table reads
   capabilities too (`displayChoice.ts`) and must agree
 - **Plugin: `GfaTabixAdapter` answers lane requests.** `getFeatures` picks by
-  the request's lane options (`synteny/lanePairs.ts`), not the config, so a
-  plain request still gets segments: on a host below the core release a walk
-  track keeps its segments lane and simply offers no lanes. Walk-indexed, it
+  the request's comparative options, not the config, so a plain request still
+  gets segments: on a host below the core release a walk track keeps its
+  segments lane and simply offers no lanes. The lanes display always sends
+  `readsLanesAgainstAnchor` (`MultiWaySyntenyDisplay/afterAttach.ts`), pair
+  fetches `lanePairs`, a pairwise band `targetAssemblyName`
+  (`synteny-core` `ComparativeOptions`); whether every dotplot and circular
+  fetch sends one is unchecked, and decides whether options suffice. Walk-indexed, it
   declares the lane capabilities and the synteny category; `walksUri` wins over
   `uri`, as it does today. `withLaneAnchor` keys on `LANE_ADAPTERS`
   (`panSNAliases/trackAdapterConfig.ts`) and must take `GfaTabixAdapter`'s walk
