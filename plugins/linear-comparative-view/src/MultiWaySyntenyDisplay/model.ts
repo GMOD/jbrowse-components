@@ -983,6 +983,15 @@ export function stateModelFactory(
       },
       /**
        * #getter
+       * whether lane headers name a lane's changes, repeats and missing
+       * steps; a graph's walk lanes, the sources answering lane pairs on the
+       * anchor, name none
+       */
+      get namesLaneEvents(): boolean {
+        return !this.adapterPairsOnAnchor
+      },
+      /**
+       * #getter
        * the adapter answers a window's `lanePairs` in one call
        */
       get adapterBatchesLanePairs(): boolean {
@@ -1939,15 +1948,17 @@ export function stateModelFactory(
        * it is drawn on
        */
       statedLaneChanges(assemblyName: string, refName: string) {
-        return changesInView(
-          self.laneChanges(
-            assemblyName,
-            refName,
-            self.laneDecisions.get(assemblyName)?.flipped,
-          ),
-          self.lgv.settledDynamicBlocks,
-          self.anchorCanon,
-        )
+        return self.namesLaneEvents
+          ? changesInView(
+              self.laneChanges(
+                assemblyName,
+                refName,
+                self.laneDecisions.get(assemblyName)?.flipped,
+              ),
+              self.lgv.settledDynamicBlocks,
+              self.anchorCanon,
+            )
+          : []
       },
     }))
     .views(self => ({
@@ -1972,9 +1983,11 @@ export function stateModelFactory(
           self.againstAnchor,
           (assemblyName, refName) =>
             self.statedLaneChanges(assemblyName, refName),
-          assemblyName => self.placelessOf(assemblyName),
+          assemblyName =>
+            self.namesLaneEvents ? self.placelessOf(assemblyName) : undefined,
           assemblyName => self.laneColor(assemblyName),
-          (assemblyName, refName) => self.laneRepeats(assemblyName, refName),
+          (assemblyName, refName) =>
+            self.namesLaneEvents ? self.laneRepeats(assemblyName, refName) : [],
           lane => this.laneMatchedOf(lane),
           lane =>
             lane.frame !== undefined &&

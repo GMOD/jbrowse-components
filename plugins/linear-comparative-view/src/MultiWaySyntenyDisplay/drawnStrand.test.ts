@@ -53,11 +53,12 @@ const features = [
   record('i6', I, [80_000, 90_000], [160_000, 170_000], -1),
 ]
 
-async function drawn(held = features) {
+async function drawn(held = features, syntenyAdapter?: { type: string }) {
   const { display } = createDisplayWithSession({
     trackAssemblyNames: [A, R, I],
     geneTracks: [],
     rpc: () => new Promise(() => {}),
+    syntenyAdapter,
   })
   display.lgv.setDisplayedRegions([
     { refName: 'ctgA', start: 0, end: 1_000_000, assemblyName: A },
@@ -111,4 +112,31 @@ test('the ribbon key names the repeat color only while the track holds an array 
       ]),
     ),
   ).toContain('Repeat, copies not paired')
+})
+
+test("a graph's walk lanes name no changes or repeats in their headers, where an alignment's lanes do", async () => {
+  const held = [
+    ...features,
+    record('a', R, [600_000, 700_000], [300_000, 400_000], 1, 'array'),
+  ]
+  const chips = (display: MultiWaySyntenyDisplayModel) =>
+    display.laneHeaderRows.flatMap(row =>
+      [row.changes?.text, row.repeats?.text].filter(text => !!text),
+    )
+  const goTo = (display: MultiWaySyntenyDisplayModel) =>
+    display.laneStack.lanes.flatMap(lane => display.shownChangesOf(lane))
+
+  const aligned = await drawn(held)
+  expect(chips(aligned)).toEqual(
+    expect.arrayContaining([
+      '30 kb insertion',
+      expect.stringMatching(/repeat/),
+    ]),
+  )
+  expect(goTo(aligned).length).toBeGreaterThan(0)
+
+  const walks = await drawn(held, { type: 'GbzBaseSyntenyAdapter' })
+  expect(walks.laneStack.lanes.filter(lane => lane.frame)).toHaveLength(2)
+  expect(chips(walks)).toEqual([])
+  expect(goTo(walks)).toEqual([])
 })
