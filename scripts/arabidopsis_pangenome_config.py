@@ -165,7 +165,8 @@ def graph_tracks(names):
                         },
                         'legend': {'title': 'Segment rank'},
                     }
-                }
+                },
+                'nodes': {'encoding': {'color': {'field': 'rank'}}},
             },
             'displays': graph_displays('arabidopsis_minigraph_segments'),
         },

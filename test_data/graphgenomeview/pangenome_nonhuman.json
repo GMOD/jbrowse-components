@@ -152,7 +152,8 @@
               "title": "Segment rank"
             }
           }
-        }
+        },
+        "nodes": { "encoding": { "color": { "field": "rank" } } }
       },
       "displays": [
         {
@@ -283,7 +284,8 @@
               "title": "Segment rank"
             }
           }
-        }
+        },
+        "nodes": { "encoding": { "color": { "field": "rank" } } }
       },
       "displays": [
         {
