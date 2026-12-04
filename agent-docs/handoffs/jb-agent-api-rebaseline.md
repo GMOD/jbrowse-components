@@ -20,23 +20,31 @@ host parity, and silent-failure reports.
   wants `color.field`, the agent wrote working jexl; `nonexistent-track` was a
   covered window that never measured). Desktop tutorials: 1 task, stopped for
   budget. Web: not run.
-- **Stale `If-Range`, fixed:** a re-uploaded jbrowse.org file plus a cached
-  partial copy made Chromium send `If-Range` with the old ETag, and S3 answered
-  200 with the whole file. `generic-filehandle2` 2.6.0 re-asks a 200 to a range
-  request with `cache: 'reload'`, and 2.7.0 defaults every request to
-  `cache: 'no-cache'`, so a heuristically fresh old index or old data range is
-  revalidated instead of paired with the new file (both checked in Chrome
-  against a server that swaps the file's ETag). `@gmod/range-cache-filehandle`
-  refuses a range whose Content-Range total contradicts the size it recorded,
-  rather than splicing two copies. The Cache API was declined: `cache.put`
-  refuses a 206, so it would rebuild validation by hand. A jbrowse.org
-  `Cache-Control: no-cache` header was declined: the client fix works on any
-  server, and the header leaves older versions' gap reads failing anyway.
+- **Stale `If-Range`, fixed** (`8c16d73d4d`, docs `2be2f8bb84`; on local
+  main, unpushed): a re-uploaded jbrowse.org file plus a cached partial copy
+  made Chromium send `If-Range` with the old ETag, and S3 answered 200 with the
+  whole file. `generic-filehandle2` 2.6.0 re-asks a 200 to a range request with
+  `cache: 'reload'`; 2.7.0 defaults every request to `cache: 'no-cache'`, so a
+  heuristically fresh old index or data range is revalidated rather than paired
+  with the new file. `@gmod/range-cache-filehandle` 2.1.0 refuses a range whose
+  Content-Range total contradicts the size it recorded, rather than splicing two
+  copies. All three are published; Chrome repro in
+  `~/jb-ifrange-2026-12-04/repro.mjs`. Declined: the Cache API (`cache.put`
+  refuses a 206, so validation would be rebuilt by hand) and a jbrowse.org
+  `Cache-Control` header (the client fix works on any server; the header leaves
+  older versions' gap reads failing anyway). `serving_data.md` says a file can
+  be replaced in place with no cache headers.
+- **Known limits of that fix:** a same-size re-upload slips past the size
+  check; a file that legitimately grows while open errors until the page
+  reloads; revisits pay one `304` round trip per read the HTTP cache used to
+  answer alone.
 
 ## Resume the baseline
 
-- Clear `~/.config/@jbrowse/desktop/Cache/Cache_Data` first if the Desktop
-  build predates the filehandle bump, or hosted tasks measure the stale cache.
+- Run Desktop and Web from current main: the filehandle bump revalidates the
+  cache, so `~/.config/@jbrowse/desktop/Cache/Cache_Data` needs clearing only
+  for an older build. The Desktop dev 24/26 predates the bump; compare scores
+  across it, not wall times.
 - Keep part of the Desktop window uncovered: a fully covered window stops
   getting frames here, and its views stay `initializing`.
 - `node products/jbrowse-desktop/test/mcpAgentEval.ts --model sonnet --set tutorials --out ~/agent-evals/<date>-desktop-tutorials-sonnet`, then
