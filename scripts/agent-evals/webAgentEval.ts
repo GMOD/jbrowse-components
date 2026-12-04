@@ -20,8 +20,8 @@
 // one probe session.
 //
 // Usage: node scripts/agent-evals/webAgentEval.ts [--device id] [--model m]
-//        [--filter name] [--runs N] [--out dir] [--build dir] [--guide]
-//        [--set dev|heldout|all]
+//        [--filter name] [--tasks a,b] [--runs N] [--out dir] [--build dir]
+//        [--guide] [--set dev|heldout|tutorials|outside|all]
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
