@@ -11,7 +11,14 @@ key with no fallback (plugin 960676ca). jbrowse.org's hosted `latest` still
 serves 10.26.0, which reads the flat keys, so nothing is broken until `latest`
 moves. A further release renames the hop count to `data.hops` (`data.context`
 becomes bp past the region); another session is publishing it to npm only and
-leaves the `latest` promotion to this thread. The mapping table is
+leaves the `latest` promotion to this thread. That release is plugin branch
+`refused-key-only` (worktree
+`~/src/jbrowse-plugin-graphgenomeviewer/.claude/worktrees/refused-key-only`),
+reviewed and green but unreleased, as 10.28.0; its order is in
+`agent-docs/todo/release-10-28-data-hops.md` there, and `pnpm dep` waits on
+the two respell branches below. In it `data.hops` and `data.context` (bp) are
+whole numbers >= 0. jb2hubs' port should take @jbrowse/bandage-core 21.0.1,
+the latest. The mapping table is
 `git -C ~/src/jbrowse-plugin-graphgenomeviewer show 960676ca^:src/graphSpec/retiredSpellings.ts`.
 Colin prefers graph tracks on the walk format over the segment index.
 
