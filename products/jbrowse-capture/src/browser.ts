@@ -24,16 +24,13 @@ const UA_PLATFORMS: Partial<Record<NodeJS.Platform, string>> = {
  * with a reset stream, read off the binary that will run. A launch flag
  * reaches the RPC workers' fetches, which page.setUserAgent does not.
  */
-export function userAgentArgs(
-  executable = findChromeExecutable() ?? puppeteer.executablePath(),
-) {
+export function userAgentArgs(executable = findChromeExecutable()) {
   try {
-    const version =
-      typeof executable === 'string'
-        ? /\d+\.\d+\.\d+\.\d+/.exec(
-            execFileSync(executable, ['--version']).toString(),
-          )?.[0]
-        : undefined
+    const version = executable
+      ? /\d+\.\d+\.\d+\.\d+/.exec(
+          execFileSync(executable, ['--version']).toString(),
+        )?.[0]
+      : undefined
     const platform = UA_PLATFORMS[process.platform] ?? 'X11; Linux x86_64'
     return version
       ? [
@@ -60,15 +57,16 @@ export interface LaunchOptions {
  * embedded view on your own host page, navigated and then waited on with
  * `waitForJBrowseReady`.
  */
-export function launchBrowser({
+export async function launchBrowser({
   headless = true,
   executablePath = findChromeExecutable(),
   args = [],
 }: LaunchOptions = {}) {
+  const runs = executablePath ?? (await puppeteer.executablePath())
   return puppeteer.launch({
     headless,
     executablePath,
-    args: [...BASE_CHROME_ARGS, ...userAgentArgs(executablePath), ...args],
+    args: [...BASE_CHROME_ARGS, ...userAgentArgs(runs), ...args],
   })
 }
 
