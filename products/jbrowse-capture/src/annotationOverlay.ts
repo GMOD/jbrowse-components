@@ -150,7 +150,7 @@ export const ANNOTATION_TYPES = [
 ] as const
 
 export interface Annotation {
-  // arrow: tail -> head; box/highlight: x/y/width/height (ring around a region);
+  // arrow: tail -> head; box: x/y/width/height (ring around a region);
   // text: x/y baseline; circle: filled numbered badge (with text) or an outline
   // ring around the anchored element (without text); legend: a color key pill,
   // one swatch-and-label row per `entries` item; trapezoid: a lineage wedge
@@ -452,13 +452,22 @@ export function drawAnnotationOverlay(
   overlayId: string,
   draw = true,
 ): AnnotationOverlayProblems {
-  const NS = 'http://www.w3.org/2000/svg'
-  const svg = document.createElementNS(NS, 'svg')
-  svg.id = overlayId
-  svg.setAttribute(
-    'style',
-    'position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483647;pointer-events:none',
-  )
+  function svgEl<K extends keyof SVGElementTagNameMap>(
+    tag: K,
+    attrs: Record<string, string | number> = {},
+  ) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag)
+    for (const [name, value] of Object.entries(attrs)) {
+      el.setAttribute(name, String(value))
+    }
+    return el
+  }
+  const FONT_FAMILY = 'system-ui, sans-serif'
+  const svg = svgEl('svg', {
+    id: overlayId,
+    style:
+      'position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483647;pointer-events:none',
+  })
 
   type Anchor = ResolvedAnnotationAnchor | undefined
 
@@ -743,7 +752,7 @@ export function drawAnnotationOverlay(
     // is shortened by this much (scaled by strokeWidth, since markerUnits
     // defaults to strokeWidth) so it ends at the arrowhead's base
     const ARROW_LEN = 8
-    const defs = document.createElementNS(NS, 'defs')
+    const defs = svgEl('defs')
     svg.append(defs)
 
     // A box framing data passes under the app's floating color keys, as the data
@@ -757,17 +766,17 @@ export function drawAnnotationOverlay(
       .filter(r => r.width > 0 && r.height > 0)
     const keyMaskId = `${overlayId}-under-keys`
     if (keyRects.length > 0) {
-      const mask = document.createElementNS(NS, 'mask')
-      mask.setAttribute('id', keyMaskId)
-      mask.setAttribute('maskUnits', 'userSpaceOnUse')
+      const mask = svgEl('mask', { id: keyMaskId, maskUnits: 'userSpaceOnUse' })
       const hole = (r: AnnotationRect, fill: string) => {
-        const el = document.createElementNS(NS, 'rect')
-        el.setAttribute('x', String(r.left))
-        el.setAttribute('y', String(r.top))
-        el.setAttribute('width', String(r.width))
-        el.setAttribute('height', String(r.height))
-        el.setAttribute('fill', fill)
-        mask.append(el)
+        mask.append(
+          svgEl('rect', {
+            x: r.left,
+            y: r.top,
+            width: r.width,
+            height: r.height,
+            fill,
+          }),
+        )
       }
       hole(
         {
@@ -799,20 +808,20 @@ export function drawAnnotationOverlay(
         return existing
       }
       const id = `arrowhead-${markerIds.size}`
-      const marker = document.createElementNS(NS, 'marker')
-      marker.setAttribute('id', id)
-      marker.setAttribute('markerWidth', '10')
-      marker.setAttribute('markerHeight', '10')
-      // anchor the marker at its BASE (refX=0) so the line stops at the base
-      // and the triangle extends forward to the target, covering the line end
-      // — this avoids the butt-capped line poking past the sharp tip as a "nub"
-      marker.setAttribute('refX', '0')
-      marker.setAttribute('refY', '3')
-      marker.setAttribute('orient', 'auto')
-      const arrowPath = document.createElementNS(NS, 'path')
-      arrowPath.setAttribute('d', `M0,0 L${ARROW_LEN},3 L0,6 Z`)
-      arrowPath.setAttribute('fill', color)
-      marker.append(arrowPath)
+      // anchored at its BASE (refX=0) so the line stops at the base and the
+      // triangle extends forward to the target, covering the line end — this
+      // avoids the butt-capped line poking past the sharp tip as a "nub"
+      const marker = svgEl('marker', {
+        id,
+        markerWidth: 10,
+        markerHeight: 10,
+        refX: 0,
+        refY: 3,
+        orient: 'auto',
+      })
+      marker.append(
+        svgEl('path', { d: `M0,0 L${ARROW_LEN},3 L0,6 Z`, fill: color }),
+      )
       defs.append(marker)
       markerIds.set(color, id)
       return id
@@ -835,20 +844,19 @@ export function drawAnnotationOverlay(
       const ddy = to.y - from.y
       const dist = Math.hypot(ddx, ddy)
       const headLen = ARROW_LEN * strokeWidth
-      if (dist > headLen) {
-        const line = document.createElementNS(NS, 'line')
-        line.setAttribute('x1', String(from.x))
-        line.setAttribute('y1', String(from.y))
-        line.setAttribute('x2', String(to.x - (ddx / dist) * headLen))
-        line.setAttribute('y2', String(to.y - (ddy / dist) * headLen))
-        line.setAttribute('stroke', color)
-        // the arrowhead marker uses markerUnits=strokeWidth, so a thinner line
-        // also shrinks the head proportionally
-        line.setAttribute('stroke-width', String(strokeWidth))
-        line.setAttribute('marker-end', `url(#${arrowMarker(color)})`)
-        return line
-      }
-      return undefined
+      // the arrowhead marker uses markerUnits=strokeWidth, so a thinner line
+      // also shrinks the head proportionally
+      return dist > headLen
+        ? svgEl('line', {
+            x1: from.x,
+            y1: from.y,
+            x2: to.x - (ddx / dist) * headLen,
+            y2: to.y - (ddy / dist) * headLen,
+            stroke: color,
+            'stroke-width': strokeWidth,
+            'marker-end': `url(#${arrowMarker(color)})`,
+          })
+        : undefined
     }
 
     // How much air a leader leaves at each end: clear of the pill's border so the
@@ -906,6 +914,19 @@ export function drawAnnotationOverlay(
     // Sorting here rather than asking every spec to list its pills last, which
     // is a rule nothing would check.
     const isPill = (t: string) => t === 'text' || t === 'legend'
+    // the white rounded pill behind a text callout and a legend, so the two
+    // read as one annotation vocabulary
+    const pillRect = (r: AnnotationRect, stroke: string, fill = '#fff') =>
+      svgEl('rect', {
+        x: r.left,
+        y: r.top,
+        width: r.width,
+        height: r.height,
+        rx: 6,
+        fill,
+        stroke,
+        'stroke-width': 3,
+      })
     const drawOrder = [
       ...resolved.filter(a => !isPill(a.type)),
       ...resolved.filter(a => isPill(a.type)),
@@ -1018,15 +1039,14 @@ export function drawAnnotationOverlay(
         const aAbove = A.top + A.height / 2 < B.top + B.height / 2
         const aY = aAbove ? A.top + A.height : A.top
         const bY = aAbove ? B.top : B.top + B.height
-        const poly = document.createElementNS(NS, 'polygon')
-        poly.setAttribute(
-          'points',
-          `${aLeft},${aY} ${aRight},${aY} ${bRight},${bY} ${bLeft},${bY}`,
+        svg.append(
+          svgEl('polygon', {
+            points: `${aLeft},${aY} ${aRight},${aY} ${bRight},${bY} ${bLeft},${bY}`,
+            fill: color,
+            'fill-opacity': a.fillOpacity ?? 0.14,
+            stroke: 'none',
+          }),
         )
-        poly.setAttribute('fill', color)
-        poly.setAttribute('fill-opacity', String(a.fillOpacity ?? 0.14))
-        poly.setAttribute('stroke', 'none')
-        svg.append(poly)
         // Only the SLANTED sides are stroked. The other two are the panels' own
         // edges, and a line drawn along one of them reads as a border the figure
         // grew rather than as part of the wedge.
@@ -1034,14 +1054,16 @@ export function drawAnnotationOverlay(
           [aLeft, bLeft],
           [aRight, bRight],
         ]) {
-          const side = document.createElementNS(NS, 'line')
-          side.setAttribute('x1', String(x1))
-          side.setAttribute('y1', String(aY))
-          side.setAttribute('x2', String(x2))
-          side.setAttribute('y2', String(bY))
-          side.setAttribute('stroke', color)
-          side.setAttribute('stroke-width', String(a.strokeWidth ?? 3))
-          svg.append(side)
+          svg.append(
+            svgEl('line', {
+              x1,
+              y1: aY,
+              x2,
+              y2: bY,
+              stroke: color,
+              'stroke-width': a.strokeWidth ?? 3,
+            }),
+          )
         }
       } else if (a.type === 'trapezoid') {
         // A trapezoid with only one end is not a shape. Reported rather than
@@ -1056,45 +1078,45 @@ export function drawAnnotationOverlay(
           }),
         )
       } else if (a.type === 'box') {
-        const rect = document.createElementNS(NS, 'rect')
-        rect.setAttribute('x', String(cx))
-        rect.setAttribute('y', String(cy))
-        rect.setAttribute('width', String(a.width ?? 0))
-        rect.setAttribute('height', String(a.height ?? 0))
-        rect.setAttribute('rx', '4')
         // a positive fillOpacity tints the box with a translucent wash of its
         // own color (a "light green/orange" highlight); otherwise hollow
-        rect.setAttribute('fill', a.fillOpacity ? color : 'none')
-        if (a.fillOpacity) {
-          rect.setAttribute('fill-opacity', String(a.fillOpacity))
-        }
-        rect.setAttribute('stroke', color)
-        rect.setAttribute('stroke-width', String(a.strokeWidth ?? 5))
-        if (passesUnderKeys(a)) {
-          rect.setAttribute('mask', `url(#${keyMaskId})`)
-        }
-        svg.append(rect)
+        svg.append(
+          svgEl('rect', {
+            x: cx,
+            y: cy,
+            width: a.width ?? 0,
+            height: a.height ?? 0,
+            rx: 4,
+            fill: a.fillOpacity ? color : 'none',
+            ...(a.fillOpacity ? { 'fill-opacity': a.fillOpacity } : {}),
+            stroke: color,
+            'stroke-width': a.strokeWidth ?? 5,
+            ...(passesUnderKeys(a) ? { mask: `url(#${keyMaskId})` } : {}),
+          }),
+        )
       } else if (a.type === 'circle') {
-        const radius = a.radius ?? 16
-        const circle = document.createElementNS(NS, 'circle')
-        circle.setAttribute('cx', String(cx))
-        circle.setAttribute('cy', String(cy))
-        circle.setAttribute('r', String(radius))
-        circle.setAttribute('stroke', color)
-        circle.setAttribute('stroke-width', String(a.strokeWidth ?? 5))
         // filled badge when it carries a label, hollow ring otherwise
-        circle.setAttribute('fill', a.text ? color : 'none')
-        svg.append(circle)
+        svg.append(
+          svgEl('circle', {
+            cx,
+            cy,
+            r: a.radius ?? 16,
+            stroke: color,
+            'stroke-width': a.strokeWidth ?? 5,
+            fill: a.text ? color : 'none',
+          }),
+        )
         if (a.text) {
-          const text = document.createElementNS(NS, 'text')
-          text.setAttribute('x', String(cx))
-          text.setAttribute('y', String(cy))
-          text.setAttribute('fill', a.textColor ?? '#fff')
-          text.setAttribute('text-anchor', 'middle')
-          text.setAttribute('dominant-baseline', 'central')
-          text.setAttribute('font-family', 'system-ui, sans-serif')
-          text.setAttribute('font-size', String(a.fontSize ?? 18))
-          text.setAttribute('font-weight', '700')
+          const text = svgEl('text', {
+            x: cx,
+            y: cy,
+            fill: a.textColor ?? '#fff',
+            'text-anchor': 'middle',
+            'dominant-baseline': 'central',
+            'font-family': FONT_FAMILY,
+            'font-size': a.fontSize ?? 18,
+            'font-weight': 700,
+          })
           text.textContent = a.text
           svg.append(text)
         }
@@ -1103,26 +1125,27 @@ export function drawAnnotationOverlay(
         // text callout so the two read as the same annotation vocabulary. The
         // pill's width comes from the measured labels, so nothing here is a
         // hand-tuned box that goes stale when an entry is renamed.
-        const fontFamily = 'system-ui, sans-serif'
         const fontSize = Math.max(a.fontSize ?? 20, 13)
         const swatch = fontSize
         const gap = Math.round(fontSize * 0.5)
         const rowHeight = Math.round(fontSize * 1.5)
         const padX = 12
         const padY = 10
-        const group = document.createElementNS(NS, 'g')
+        const group = svgEl('g')
         svg.append(group)
-        const labels = document.createElementNS(NS, 'text')
-        labels.setAttribute('fill', '#000')
-        labels.setAttribute('font-family', fontFamily)
-        labels.setAttribute('font-size', String(fontSize))
-        labels.setAttribute('font-weight', '600')
-        labels.setAttribute('dominant-baseline', 'central')
+        const labels = svgEl('text', {
+          fill: '#000',
+          'font-family': FONT_FAMILY,
+          'font-size': fontSize,
+          'font-weight': 600,
+          'dominant-baseline': 'central',
+        })
         group.append(labels)
         for (const [i, entry] of a.entries.entries()) {
-          const tspan = document.createElementNS(NS, 'tspan')
-          tspan.setAttribute('x', '0')
-          tspan.setAttribute('y', String(i * rowHeight + rowHeight / 2))
+          const tspan = svgEl('tspan', {
+            x: 0,
+            y: i * rowHeight + rowHeight / 2,
+          })
           tspan.textContent = entry.label
           labels.append(tspan)
         }
@@ -1133,30 +1156,20 @@ export function drawAnnotationOverlay(
         const height = padY * 2 + a.entries.length * rowHeight
         const left = a.textAlign === 'end' ? cx - width : cx
         const top = cy
-        const rect = document.createElementNS(NS, 'rect')
-        rect.setAttribute('x', String(left))
-        rect.setAttribute('y', String(top))
-        rect.setAttribute('width', String(width))
-        rect.setAttribute('height', String(height))
-        rect.setAttribute('rx', '6')
-        rect.setAttribute('fill', '#fff')
-        rect.setAttribute('stroke', color)
-        rect.setAttribute('stroke-width', '3')
-        group.prepend(rect)
+        group.prepend(pillRect({ left, top, width, height }, color))
         for (const [i, entry] of a.entries.entries()) {
-          const sw = document.createElementNS(NS, 'rect')
-          sw.setAttribute('x', String(left + padX))
-          sw.setAttribute(
-            'y',
-            String(top + padY + i * rowHeight + (rowHeight - swatch) / 2),
+          group.append(
+            svgEl('rect', {
+              x: left + padX,
+              y: top + padY + i * rowHeight + (rowHeight - swatch) / 2,
+              width: swatch,
+              height: swatch,
+              rx: 3,
+              fill: entry.color,
+              stroke: '#0006',
+              'stroke-width': 1,
+            }),
           )
-          sw.setAttribute('width', String(swatch))
-          sw.setAttribute('height', String(swatch))
-          sw.setAttribute('rx', '3')
-          sw.setAttribute('fill', entry.color)
-          sw.setAttribute('stroke', '#0006')
-          sw.setAttribute('stroke-width', '1')
-          group.append(sw)
         }
         labels.setAttribute(
           'transform',
@@ -1170,15 +1183,15 @@ export function drawAnnotationOverlay(
         // font, with word-wrapping once a line exceeds maxWidth. `background`
         // and `textColor` override the first and third; see their doc comments
         // for when that is worth doing.
-        const fontFamily = 'system-ui, sans-serif'
-        const fontWeight = '600'
         const fontSize = Math.max(a.fontSize ?? 22, 13)
+        const font = {
+          'font-family': FONT_FAMILY,
+          'font-size': fontSize,
+          'font-weight': 600,
+        }
         const maxWidth = a.maxWidth ?? 420
         const measure = (s: string) => {
-          const t = document.createElementNS(NS, 'text')
-          t.setAttribute('font-family', fontFamily)
-          t.setAttribute('font-size', String(fontSize))
-          t.setAttribute('font-weight', fontWeight)
+          const t = svgEl('text', font)
           t.textContent = s
           svg.append(t)
           const w = t.getBBox().width
@@ -1211,17 +1224,13 @@ export function drawAnnotationOverlay(
           }
         }
         const lineHeight = fontSize * 1.25
-        const text = document.createElementNS(NS, 'text')
-        text.setAttribute('x', String(cx))
-        text.setAttribute('y', String(cy))
-        text.setAttribute('fill', a.textColor ?? '#000')
-        text.setAttribute('font-family', fontFamily)
-        text.setAttribute('font-size', String(fontSize))
-        text.setAttribute('font-weight', fontWeight)
-        text.setAttribute(
-          'text-anchor',
-          a.textAlign === 'end' ? 'end' : 'start',
-        )
+        const text = svgEl('text', {
+          x: cx,
+          y: cy,
+          fill: a.textColor ?? '#000',
+          ...font,
+          'text-anchor': a.textAlign === 'end' ? 'end' : 'start',
+        })
         // An empty tspan gets no layout, so a blank line can't be drawn as
         // one: carry its half-line gap into the next real line's dy instead.
         let gap = 0
@@ -1230,9 +1239,10 @@ export function drawAnnotationOverlay(
           if (ln === '') {
             gap += lineHeight * 0.5
           } else {
-            const tspan = document.createElementNS(NS, 'tspan')
-            tspan.setAttribute('x', String(cx))
-            tspan.setAttribute('dy', isFirst ? '0' : String(lineHeight + gap))
+            const tspan = svgEl('tspan', {
+              x: cx,
+              dy: isFirst ? 0 : lineHeight + gap,
+            })
             tspan.textContent = ln
             text.append(tspan)
             gap = 0
@@ -1275,15 +1285,7 @@ export function drawAnnotationOverlay(
           left = wantLeft
           top = wantTop
         }
-        const rect = document.createElementNS(NS, 'rect')
-        rect.setAttribute('x', String(left))
-        rect.setAttribute('y', String(top))
-        rect.setAttribute('width', String(width))
-        rect.setAttribute('height', String(height))
-        rect.setAttribute('rx', '6')
-        rect.setAttribute('fill', a.background ?? '#fff')
-        rect.setAttribute('stroke', a.color ?? '#e3242b')
-        rect.setAttribute('stroke-width', '3')
+        const rect = pillRect({ left, top, width, height }, color, a.background)
         text.before(rect)
         if (a.leader) {
           // Both failures are silent otherwise — the pill draws, the arrow does
