@@ -2349,6 +2349,18 @@ function unknownViewKeys(
   ]
 }
 
+function clipped(e: unknown) {
+  const detail = e instanceof Error ? e.message : String(e)
+  return detail.length > 1500 ? `${detail.slice(0, 1500)}…` : detail
+}
+
+// the typecheck catches type errors only: a hook that throws fails the apply
+// after the views the document drops are already out
+function rewriteSession(session: AbstractSessionModel, snapshot: object) {
+  ;(session as unknown as SnapshotTarget).takeOutViewsMissingFrom?.(snapshot)
+  applySnapshot(session, snapshot)
+}
+
 async function setSession(
   pluginManager: PluginManager,
   session: AbstractSessionModel,
@@ -2379,12 +2391,18 @@ async function setSession(
   }
   try {
     typecheck(getType(session), next)
-    ;(session as unknown as SnapshotTarget).takeOutViewsMissingFrom?.(next)
-    applySnapshot(session, next)
   } catch (e) {
-    const detail = e instanceof Error ? e.message : String(e)
+    throw new Error(`jb.setSession refused the document: ${clipped(e)}`, {
+      cause: e,
+    })
+  }
+  const previous = getSnapshot(session)
+  try {
+    rewriteSession(session, next)
+  } catch (e) {
+    rewriteSession(session, previous)
     throw new Error(
-      `jb.setSession refused the document: ${detail.length > 1500 ? `${detail.slice(0, 1500)}…` : detail}`,
+      `jb.setSession could not apply the document and put the session back as it was: ${clipped(e)}`,
       { cause: e },
     )
   }
