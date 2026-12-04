@@ -140,11 +140,9 @@ JBrowse themes through
 [Material-UI](https://mui.com/material-ui/customization/theming/), so most
 [`createTheme`](https://mui.com/material-ui/customization/theming/#createtheme-options-args-theme)
 options work in the config. Style overrides that need callback functions come
-from a plugin instead; the volvox
-[`umd_plugin.js`](https://github.com/GMOD/jbrowse-components/blob/main/test_data/volvox/umd_plugin.js)
-adds a theme that way, and the
+from a plugin instead; the
 [no-build plugin guide](/docs/developer_guides/no_build_plugin) shows how to
-load one.
+write and load one.
 
 ## See also
 

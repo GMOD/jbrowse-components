@@ -3114,14 +3114,6 @@
       ]
     }
   ],
-  "plugins": [
-    {
-      "name": "UMDUrlPlugin",
-      "umdLoc": {
-        "uri": "umd_plugin.js"
-      }
-    }
-  ],
   "aggregateTextSearchAdapters": [
     {
       "type": "TrixTextSearchAdapter",

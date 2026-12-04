@@ -415,14 +415,7 @@ exports[`JBrowse model creates with non-empty snapshot 1`] = `
     },
   },
   "internetAccounts": [],
-  "plugins": [
-    {
-      "name": "UMDUrlPlugin",
-      "umdLoc": {
-        "uri": "umd_plugin.js",
-      },
-    },
-  ],
+  "plugins": [],
   "preConfiguredSessions": [],
   "tracks": [
     {

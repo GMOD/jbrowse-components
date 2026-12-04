@@ -124,7 +124,6 @@
     "babel.config.cjs",
     "eslint.config.mjs",
     "products/**/webpack.config.mjs",
-    "**/umd_plugin.js",
     "products/jbrowse-desktop/test/**",
     "packages/core/src/util/nanoid.ts",
     "scripts/analyze_cpuprof.ts",
