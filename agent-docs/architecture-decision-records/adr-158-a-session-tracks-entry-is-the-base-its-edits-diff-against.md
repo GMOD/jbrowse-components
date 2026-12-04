@@ -41,7 +41,7 @@ mutated the base, and a diff of the base against itself is empty.
 snapshot, merged with its delta through `mergeTrackConfig` and cached per
 (base, delta) as a config track's merge is. A shown session track then resolves
 through `getEditableTrackConfig` to a working copy like any other, and the
-persist reaction diffs the copy into `trackConfigDeltas`. The in-place branch of
+session's saver diffs the copy into `trackConfigDeltas`. The in-place branch of
 `updateTrackConfiguration` is gone.
 
 **One base lookup**, `trackBasesById`: the session entry, otherwise the

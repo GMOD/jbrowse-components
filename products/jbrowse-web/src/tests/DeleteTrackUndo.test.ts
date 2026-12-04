@@ -115,6 +115,30 @@ test("a non-admin's deleted session track comes back to the session", async () =
   expect(shownIds(view)).toEqual(['my_gc'])
 })
 
+test('an edited session track deleted and put back keeps its edit past the save wait', async () => {
+  jest.useFakeTimers()
+  try {
+    const { session, view } = await getTestSession(undefined, false)
+    session.addTrackConf({
+      ...session.jbrowse.tracks.find(t => t.trackId === TRACK_ID)!,
+      trackId: 'my_gc',
+      name: 'My GC',
+    })
+    await view.launchTrack('my_gc', {}, { height: 222 })
+
+    deleteFromMenu(session, view, 'my_gc')
+    clickUndo(session, 'Deleted My GC')
+    jest.advanceTimersByTime(1000)
+
+    expect(session.getTrackConfigChanges('my_gc')).toEqual([
+      expect.objectContaining({ to: 222 }),
+    ])
+    expect(view.tracks[0]!.displays[0]!.height).toBe(222)
+  } finally {
+    jest.useRealTimers()
+  }
+})
+
 const configIds = (session: WebSessionModel) =>
   session.jbrowse.tracks.map(t => t.trackId)
 

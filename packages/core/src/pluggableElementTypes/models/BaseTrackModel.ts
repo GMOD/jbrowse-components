@@ -7,7 +7,7 @@ import {
   types,
 } from '@jbrowse/mobx-state-tree'
 import Save from '@mui/icons-material/Save'
-import { compareStructural, reaction } from 'mobx'
+import { reaction } from 'mobx'
 
 import {
   ConfigurationReference,
@@ -322,30 +322,21 @@ export function createBaseTrackModel<SCHEMA extends AnyConfigurationSchemaType>(
       }
     })
     .actions(self => {
-      let persistTimeout: ReturnType<typeof setTimeout> | undefined
-      // Reads the config when it fires rather than when it was scheduled, so
-      // what reaches the session is the config as it stands, whatever swapped
-      // the resolved node inside the wait.
-      function persistConfiguration() {
-        persistTimeout = undefined
-        const session = getSession(self)
-        if (isSessionModelWithConfigEditing(session)) {
-          session.updateTrackConfiguration(
-            getSnapshot<{ trackId: string; [key: string]: unknown }>(
-              self.configuration,
-            ),
-          )
-        }
-      }
       return {
         /**
          * #action
-         * Write the config to the session now rather than after the 400 ms
-         * wait, for an edit that has to be undoable the moment it lands.
+         * Write the config to the session now rather than after the session's
+         * 400 ms wait, for an edit that has to be undoable the moment it lands.
          */
         persistConfigurationNow() {
-          clearTimeout(persistTimeout)
-          persistConfiguration()
+          const session = getSession(self)
+          if (isSessionModelWithConfigEditing(session)) {
+            session.updateTrackConfiguration(
+              getSnapshot<{ trackId: string; [key: string]: unknown }>(
+                self.configuration,
+              ),
+            )
+          }
         },
         /**
          * #action
@@ -416,44 +407,7 @@ export function createBaseTrackModel<SCHEMA extends AnyConfigurationSchemaType>(
           }
         },
 
-        /**
-         * #action
-         * Persist any config-schema mutation (quick track-menu edits calling
-         * `setSlot` directly, or the full Settings dialog) back to the session,
-         * debounced, mirroring ConfigurationEditorWidget's own save. Both savers
-         * intentionally coexist — this one covers direct setSlot edits on a shown
-         * track, the widget covers an unshown track edited from the selector (no
-         * BaseTrackModel). When both fire they compute an identical delta, deduped
-         * in updateTrackConfiguration; don't drop one to "simplify". `reaction`
-         * (not `autorun`) on purpose: `self.configuration` is defined
-         * immediately on attach, unlike ConfigurationEditorWidget's `target`
-         * (which starts undefined), so an autorun's guaranteed first run would
-         * otherwise schedule a spurious flush for every track ever shown, even
-         * completely untouched ones — `reaction` only fires on an actual change.
-         *
-         * `equals: compareStructural` is required, not an optimization:
-         * `self.configuration` is a re-resolving reference, and an undo or a
-         * session restore swaps the resolved node for a new working copy.
-         * Referential comparison would treat every such swap as a fresh change
-         * and re-fire the save, an unbounded debounced loop. Structural
-         * comparison settles once the content stops changing.
-         */
         afterAttach() {
-          addDisposer(
-            self,
-            reaction(
-              () => getSnapshot(self.configuration),
-              () => {
-                clearTimeout(persistTimeout)
-                persistTimeout = setTimeout(persistConfiguration, 400)
-              },
-              { equals: compareStructural },
-            ),
-          )
-          addDisposer(self, () => {
-            clearTimeout(persistTimeout)
-          })
-
           // Hold a claim on this track's rpcSessionId for as long as the track is
           // open, so closing the last track using an adapter config evicts that
           // adapter from the worker's dataAdapterCache. Without this nothing in

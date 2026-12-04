@@ -323,10 +323,8 @@ test('track menu offers Reset for an override, Delete otherwise', async () => {
 })
 
 test('a live setSlot edit persists exactly once and does not loop (admin)', async () => {
-  // Regression: BaseTrackModel's debounced save watches the re-resolving
-  // `self.configuration` reference, whose node identity a persisted save can
-  // swap, so a referential-equality reaction would re-fire forever. Structural
-  // comparison must settle it, and an admin's save must not reach the base.
+  // A save that re-fired on its own write would never settle, and an admin's
+  // save must not reach the base.
   jest.useFakeTimers()
   try {
     const { rootModel } = await getPluginManager(undefined, true)
@@ -402,7 +400,7 @@ test('reset reverts a live in-place setSlot edit (stale hydration node not reuse
     }
 
   // mutate the resolved config in place (what the track-menu slider does), then
-  // persist exactly as BaseTrackModel's debounced reaction would
+  // persist exactly as the session's debounced save would
   openConfig().setSlot('name', 'Edited name')
   session.updateTrackConfiguration(
     getSnapshot(openConfig()) as unknown as PlainConfig,
@@ -461,12 +459,11 @@ test('a redundant identical save does not churn the delta identity', async () =>
   expect(session.trackConfigDeltas).toBe(firstDeltas)
 })
 
-test('a live setSlot edit persists as a delta via the reaction (non-admin)', async () => {
+test('a live setSlot edit persists as a delta (non-admin)', async () => {
   // End-to-end for the working-copy refactor: an in-place setSlot on the
   // resolved config (a private working copy) must be picked up by
-  // BaseTrackModel's debounced reaction and stored as a delta — without the
-  // test hand-calling updateTrackConfiguration. Uses real (fake) timer flow so
-  // the actual reaction fires, not a simulated persist.
+  // the session's debounced save and stored as a delta — without the
+  // test hand-calling updateTrackConfiguration.
   jest.useFakeTimers()
   try {
     const { rootModel } = await getPluginManager(undefined, false)
@@ -482,7 +479,7 @@ test('a live setSlot edit persists as a delta via the reaction (non-admin)', asy
     openConfig().setSlot('name', 'Edited via reaction')
     expect(session.trackConfigDeltas[TRACK_ID]).toBeUndefined()
 
-    // the debounced reaction (400ms) diffs the working copy against the base
+    // the debounced save (400ms) diffs the working copy against the base
     // and stores the delta
     jest.advanceTimersByTime(500)
 
@@ -494,14 +491,65 @@ test('a live setSlot edit persists as a delta via the reaction (non-admin)', asy
   }
 })
 
-test('a config-editor widget edit persists as a delta via its debounced autorun (non-admin)', async () => {
-  // End-to-end for the widget's own save path (ConfigurationEditorWidget's
-  // afterCreate autorun) — distinct from BaseTrackModel's reaction, which is
-  // covered above. The track is deliberately NOT shown: with no BaseTrackModel
-  // instance, only the widget's autorun can persist, so this isolates it.
-  // The widget's target is the track's working copy; mutating a slot re-runs
-  // the autorun, which snapshots it and after a 400ms debounce calls
-  // updateTrackConfiguration.
+test('display settings a track opens with are saved as it opens', async () => {
+  const { rootModel } = await getPluginManager(undefined, false)
+  const session = rootModel.session!
+  const view = session.views[0] as LinearGenomeViewModel
+  await view.launchTrack(TRACK_ID, {}, { height: 222 })
+
+  expect(session.getTrackConfigChanges(TRACK_ID)).toEqual([
+    expect.objectContaining({ to: 222 }),
+  ])
+})
+
+test('a track opened with display settings is one undo step', async () => {
+  jest.useFakeTimers()
+  try {
+    const { rootModel } = await getPluginManager(undefined, false)
+    const session = rootModel.session!
+    const { history } = rootModel
+    const view = session.views[0] as LinearGenomeViewModel
+    history.flushPendingRecord()
+    await view.launchTrack(TRACK_ID, {}, { height: 222 })
+    history.flushPendingRecord()
+
+    history.undo()
+    jest.advanceTimersByTime(1000)
+
+    expect(view.tracks).toHaveLength(0)
+    expect(session.trackConfigDeltas[TRACK_ID]).toBeUndefined()
+    expect(history.canRedo).toBe(true)
+  } finally {
+    jest.useRealTimers()
+  }
+})
+
+test('an edit is saved though its track is hidden inside the wait', async () => {
+  jest.useFakeTimers()
+  try {
+    const { rootModel } = await getPluginManager(undefined, false)
+    const session = rootModel.session!
+    const view = session.views[0] as LinearGenomeViewModel
+    await view.launchTrack(TRACK_ID)
+    const config = view.tracks[0]!.configuration as AnyConfigurationModel & {
+      setSlot: (slot: string, value: unknown) => void
+    }
+    config.setSlot('name', 'Edited then hidden')
+    view.hideTrack(TRACK_ID)
+
+    jest.advanceTimersByTime(500)
+
+    expect(session.getTrackConfigChanges(TRACK_ID)).toEqual([
+      expect.objectContaining({ to: 'Edited then hidden' }),
+    ])
+  } finally {
+    jest.useRealTimers()
+  }
+})
+
+test('a config-editor widget edit of a track no view shows persists as a delta (non-admin)', async () => {
+  // The track is deliberately not shown: the widget's target is the track's
+  // working copy, which the session saves whoever edits it.
   jest.useFakeTimers()
   try {
     const { rootModel } = await getPluginManager(undefined, false)
@@ -562,7 +610,7 @@ test('a shorthand-uri track edit does not pin the expanded adapter into the delt
       setSlot: (slot: string, value: unknown) => void
     }
 
-  // edit one slot, then persist exactly as BaseTrackModel's reaction would:
+  // edit one slot, then persist exactly as the session's save would:
   // a snapshot of the hydrated (expanded) config node
   openConfig().setSlot('name', 'Edited name')
   session.updateTrackConfiguration(
@@ -645,7 +693,7 @@ test.each([
       }
       expect(snap.trackConfigDeltas).toBeUndefined()
 
-      // BaseTrackModel's reaction sees the rebuilt node and re-persists it; that
+      // the session's save sees the rebuilt node and re-persists it; that
       // must not write the undone edit back
       jest.advanceTimersByTime(1000)
       expect(session.trackConfigDeltas[TRACK_ID]).toBeUndefined()

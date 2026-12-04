@@ -324,7 +324,7 @@ describe('a reset of an admin-set slot survives a reload', () => {
     )!
   }
 
-  // what BaseTrackModel's persist reaction does: edit the working copy, then
+  // what the session's save does: edit the working copy, then
   // hand its snapshot to updateTrackConfiguration
   function edit(
     state: ReturnType<typeof createViewState>,

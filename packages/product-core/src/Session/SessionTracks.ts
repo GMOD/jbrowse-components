@@ -19,6 +19,7 @@ import {
   isAlive,
   isArrayType,
   isStateTreeNode,
+  onPatch,
   types,
 } from '@jbrowse/mobx-state-tree'
 import { compareStructural, computed } from 'mobx'
@@ -313,6 +314,69 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
         IAnyType,
         (trackId: string) => AnyConfigurationModel | undefined
       >()
+      // A copy an undo or a session restore has since replaced is not saved,
+      // or it would write the undone value back.
+      const pendingSaves = new WeakMap<
+        IAnyStateTreeNode,
+        ReturnType<typeof setTimeout>
+      >()
+      function savesItsEdits(
+        trackId: string,
+        schemaType: IAnyType,
+        node: AnyConfigurationModel,
+      ) {
+        onPatch(node, () => {
+          clearTimeout(pendingSaves.get(node))
+          pendingSaves.set(
+            node,
+            setTimeout(() => {
+              if (
+                isAlive(self) &&
+                editableTrackConfig(trackId, schemaType) === node
+              ) {
+                self.updateTrackConfiguration(
+                  getSnapshot<PlainTrackConfig>(node),
+                )
+              }
+            }, 400),
+          )
+        })
+        return node
+      }
+      function workingCopy(resolved: TrackConfigEntry, schemaType: IAnyType) {
+        const existing = self.editableTrackConfigs.get(resolved.trackId)
+        const node: AnyConfigurationModel =
+          existing?.source === resolved
+            ? existing.node
+            : savesItsEdits(
+                resolved.trackId,
+                schemaType,
+                schemaType.create(resolved, { pluginManager }),
+              )
+        if (existing?.node !== node) {
+          self.editableTrackConfigs.set(resolved.trackId, {
+            node,
+            source: resolved,
+          })
+        }
+        return node
+      }
+      function editableTrackConfig(
+        trackId: string,
+        schemaType: IAnyType,
+      ): AnyConfigurationModel | undefined {
+        let editable = editableBySchema.get(schemaType)
+        if (!editable) {
+          editable = perIdComputed(id => {
+            const resolved = self.getTrackById(id)
+            return !resolved || isStateTreeNode(resolved)
+              ? resolved
+              : workingCopy(resolved, schemaType)
+          })
+          editableBySchema.set(schemaType, editable)
+        }
+        return editable(trackId)
+      }
       return {
         /**
          * #getter
@@ -393,32 +457,7 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
          * an id re-added under another track type resolves through that
          * type's reference.
          */
-        getEditableTrackConfig(
-          trackId: string,
-          schemaType: IAnyType,
-        ): AnyConfigurationModel | undefined {
-          let editable = editableBySchema.get(schemaType)
-          if (!editable) {
-            editable = perIdComputed(id => {
-              const resolved = self.getTrackById(id)
-              if (!resolved || isStateTreeNode(resolved)) {
-                return resolved
-              }
-              const existing = self.editableTrackConfigs.get(resolved.trackId)
-              if (existing?.source === resolved) {
-                return existing.node
-              }
-              const node = schemaType.create(resolved, { pluginManager })
-              self.editableTrackConfigs.set(resolved.trackId, {
-                node,
-                source: resolved,
-              })
-              return node
-            })
-            editableBySchema.set(schemaType, editable)
-          }
-          return editable(trackId)
-        },
+        getEditableTrackConfig: editableTrackConfig,
         /**
          * #method
          * The overridden slots for `trackId` (empty when it has no delta): each
@@ -576,7 +615,7 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
           applySnapshot(entry.node, fullConfig)
         }
       }
-      // A working copy's own snapshot, which both savers pass, is already in
+      // A working copy's own snapshot, which the saver passes, is already in
       // the schema's form; anything else a caller hands in may not be.
       function inTrackForm(trackConf: PlainTrackConfig) {
         const entry = self.editableTrackConfigs.get(trackConf.trackId)
@@ -737,13 +776,11 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
             ) as PlainTrackConfig
             // an edit that nets back to the base clears any prior override
             if (deltaHasChanges(plainBase, delta, forms)) {
-              // Two views showing the same track each run BaseTrackModel's
-              // persist reaction against the shared config node, so a single edit
-              // calls this twice with an identical delta (and the config editor
-              // can re-save an unchanged config). Skip a structurally-identical
-              // re-store: writing a fresh trackConfigDeltas object would churn its
-              // identity and make the tracks getter rehydrate a new merged node
-              // for no real change.
+              // An edit saved at once (`persistConfigurationNow`) is saved
+              // again by the working copy's own saver, with an identical
+              // delta. Skip a structurally-identical re-store: writing a fresh
+              // trackConfigDeltas object would churn its identity and make the
+              // tracks getter rehydrate a new merged node for no real change.
               const existing = self.trackConfigDeltas[trackId]
               if (!existing || !compareStructural(existing, delta)) {
                 writeDelta(trackId, delta)
@@ -813,6 +850,7 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
           // rather than strand it.
           if (trackId in self.trackConfigDeltas) {
             writeDelta(trackId, undefined)
+            self.editableTrackConfigs.delete(trackId)
           }
           const idx = self.sessionTracks.findIndex(t => t.trackId === trackId)
           if (idx === -1) {

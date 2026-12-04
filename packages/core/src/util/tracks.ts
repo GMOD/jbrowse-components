@@ -925,6 +925,7 @@ interface ShownTrack {
     initialSnapshot?: Record<string, unknown>,
   ) => void
   applyDisplaySettings?: (settings: Record<string, unknown>) => SettingsReport
+  persistConfigurationNow?: () => void
 }
 
 interface SettingsShownTrack extends ShownTrack {
@@ -984,6 +985,7 @@ function restyleShown<T extends ShownTrack>(
     }
     if (Object.keys(settings).length && track.applyDisplaySettings) {
       const report = track.applyDisplaySettings(settings)
+      track.persistConfigurationNow?.()
       notifySettingsReport(
         getNotificationSink(self),
         trackId,
@@ -1507,6 +1509,9 @@ export function showTrackGeneric(
       Object.entries(displayInitialSnapshot).filter(([key]) => key !== 'type'),
     )
     const report = track.applyDisplaySettings(displaySettings)
+    if (!inlineConf && Object.keys(displaySettings).length) {
+      track.persistConfigurationNow?.()
+    }
     const drawn = track.displays[0]
     notifySettingsReport(
       getNotificationSink(self),

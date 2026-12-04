@@ -83,7 +83,7 @@ describe('unsetting an admin-configured slot', () => {
     setConf(display, ADMIN_SLOT, undefined)
     expect(getConf(display, ADMIN_SLOT)).toBe('auto')
 
-    // the persist reaction is debounced 400ms; this is where it used to revert
+    // the save is debounced 400ms; this is where it used to revert
     jest.advanceTimersByTime(1000)
     expect(getConf(display, ADMIN_SLOT)).toBe('auto')
   })

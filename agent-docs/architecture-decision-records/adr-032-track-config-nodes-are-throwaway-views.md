@@ -104,11 +104,28 @@ Because the base is never dirtied, `PluginManager.invalidateTrackConfigHydration
 and the `writeDelta` re-pin were **deleted**, and the outer
 `trackConfigHydrationCache` reverted from a `Map` to a `WeakMap` (ADR-031).
 
-The debounced `BaseTrackModel` reaction stays — it is the idiomatic MST way to
-persist a node's edits (now a *stable* working copy, not the shared base). Its
-`comparer.structural` guard remains (the admin path still replaces the node on
-each write), as does the store-branch idempotency skip (two views of one track
-run two persist reactions against the one shared working copy).
+~~The debounced `BaseTrackModel` reaction stays.~~ **Amended 2026-12-04: the
+session saves the working copies it hands out.** `getEditableTrackConfig`
+attaches an `onPatch` listener to each copy as it creates it, which writes the
+delta 400 ms after the last edit, and both per-consumer savers (the
+`BaseTrackModel` reaction and `ConfigurationEditorWidget`'s autorun) are
+deleted. A saver owned by a consumer missed what that consumer did not see:
+
+- A reaction created inside an action takes its first reading when the action
+  ends. `showTrackGeneric` pushes the track and writes the display settings it
+  opens with in one action, so those settings were the reaction's baseline and
+  a session opened from a spec link saved none of them. MST's `onSnapshot` is
+  the same reaction underneath and fails the same way; a patch is emitted at
+  the write.
+- The track's timer died with the track, so an edit followed by a hide inside
+  the wait was drawn again on the next show and never saved.
+
+A pending save is dropped when the id no longer resolves to the copy it was
+scheduled for, which is how an undo's replaced copy is kept from writing the
+undone value back. `showTrackGeneric` also saves at once
+(`persistConfigurationNow`), so an open with settings is one undo step, as
+[ADR-157](adr-157-a-row-displays-arrangement-is-the-rows-config-object.md)
+has every arrangement writer do.
 
 ## Rejected: route every edit through a delta API (Option A)
 
