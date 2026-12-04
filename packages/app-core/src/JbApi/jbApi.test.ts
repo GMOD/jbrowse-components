@@ -309,8 +309,6 @@ describe('waitReady', () => {
     )
   })
 
-  // a covered Desktop window keeps its views initializing, and the old note
-  // ("tracks may still be loading") read as a missing view or a bad assembly
   it('names a view still initializing in the note of a settle that timed out', async () => {
     const initializing = {
       views: [
@@ -832,6 +830,11 @@ describe('addTrack in a browser', () => {
       createJbApi(pluginManager).addTrack({ location: 'data/x.bam' }),
     ).rejects.toThrow(/"data\/x.bam" is relative/)
     await expect(
+      createJbApi(pluginManager).addTrack({ location: 'genes_typo' }),
+    ).rejects.toThrow(
+      /; a track the catalog holds is jb.addTrack\(\{ trackId \}\), and jb.listTracks\(search\) finds it\.$/,
+    )
+    await expect(
       createJbApi(pluginManager).addTrack({ location: '~/x.bam' }),
     ).rejects.toThrow(/is relative/)
   })
@@ -976,7 +979,6 @@ describe('addTrack with a trackId the catalog already holds', () => {
     expect(shown).toEqual([['volvox_alignments', { height: 300 }]])
   })
 
-  // one slot, one meaning: a trackId in location is refused by name
   it('refuses a catalog trackId written where a location goes', async () => {
     await expect(
       jb.addTrack({ location: 'volvox_alignments', settleMs: 0 }),
@@ -1294,8 +1296,6 @@ describe('listTracks', () => {
     expect(ids('vvx')).toEqual(['genes', 'volvox_refseq'])
   })
 
-  // a browser tool clips a long answer, and the note said last that the list
-  // it cut was itself cut
   it('says first that the list is capped', () => {
     const capped = jb.listTracks(undefined, 1)
     expect(Object.keys(capped)[0]).toBe('note')
@@ -1306,8 +1306,6 @@ describe('listTracks', () => {
   })
 })
 
-// A browser agent's tool clips a result at 1,000 characters, and four tp53
-// runs never saw `rows` past the clip of a whole slot tree
 describe('describeSlots', () => {
   const jb = createJbApi({ rootModel: {} } as unknown as PluginManager)
   const rows = ConfigurationSchema('TestRows', {
@@ -1457,7 +1455,15 @@ describe('getFeatures', () => {
     rootModel: { session },
   } as unknown as PluginManager)
 
-  // fourteen haiku calls wrote it positionally; one shape, refused by name
+  it('refuses a loc written after the object rather than dropping it', async () => {
+    await expect(
+      // @ts-expect-error the trailing argument being refused
+      jb.getFeatures({ trackId: 'genes' }, 'ctgA:1-100'),
+    ).rejects.toThrow(
+      /^jb.getFeatures takes one object, .*: loc and the other options go inside it, and 1 more argument came after it$/,
+    )
+  })
+
   it('refuses the trackId positionally, naming the object form', async () => {
     await expect(
       // @ts-expect-error the positional form being refused
@@ -1791,9 +1797,6 @@ describe('the jb roster', () => {
     expect(createJbApi(pluginManager).pluginManager).toBe(pluginManager)
   })
 
-  // Bare session/pluginManager are Desktop's run_javascript arguments and
-  // throw on Web, and a variable holding the session goes stale after a spec
-  // load: every example jb gives writes the jb.* form
   it('writes every example in the jb.* form', () => {
     const bare = /(?<![.\w])(session|pluginManager|rootModel)\.\w/
     expect(jb.help).not.toMatch(bare)
@@ -1815,8 +1818,6 @@ describe('the jb roster', () => {
     ).toThrow(/jb\.inspect\(jb\.session\.views\[0\]/)
   })
 
-  // a browser agent's tool clips a result at 1,000 characters and blocks one
-  // that reads as a query string; jb.help ran past 8,000
   it('serves each docs topic whole, and jb.help as all of them', () => {
     const list = jb.docs()
     const names = [...list.matchAll(/^- ([\w-]+):/gm)].map(m => m[1]!)
@@ -2540,8 +2541,6 @@ describe('setSession', () => {
     expect(session.views.map(v => v.id)).toEqual(['a'])
   })
 
-  // production MST skips the write checks, so a wrongly typed value can sit
-  // in the live session, and every document merged onto it fails
   it('blames a live session that fails its own type check, not the document', async () => {
     const allowed = new Set(['ok'])
     const Live = mst.types

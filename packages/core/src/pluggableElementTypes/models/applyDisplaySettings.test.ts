@@ -106,8 +106,6 @@ test('type, unknown, and empty keys report as unapplied instead of vanishing', (
   ])
 })
 
-// Four multi-way runs wrote a lane order where no slot takes one and never
-// learned it lives in rows
 test('a key no slot takes names the slots it belongs in', () => {
   const display = makeDisplay()
   expect(

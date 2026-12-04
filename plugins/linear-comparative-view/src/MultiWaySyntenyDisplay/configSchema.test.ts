@@ -47,7 +47,6 @@ test('the lanes take rows.colors, a color by assembly name', () => {
   ).toEqual([])
 })
 
-// four tp53 runs wrote the lane order as lanes, which no slot takes
 test('a lane list written as lanes points at rows.sort and rows.kept', () => {
   expect(owningSlots(getConfigurationSchemaMetadata(schema), 'lanes')).toEqual([
     'rows.sort',

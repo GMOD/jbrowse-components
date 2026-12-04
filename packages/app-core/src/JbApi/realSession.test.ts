@@ -63,9 +63,6 @@ function documentOf(jb: ReturnType<typeof createJbApi>): Doc {
   return structuredClone(mst.getSnapshot(jb.session))
 }
 
-// the typecheck catches type errors only, and a hook that threw inside the
-// apply left the session with the dropped views closed and the document not
-// applied
 test('a document that fails inside the apply leaves every view open', async () => {
   const jb = await jbOverVolvox([
     { type: 'LinearGenomeView' },
@@ -112,7 +109,6 @@ test('a restore that fails too names both failures', async () => {
   })
 })
 
-// agents_live_model.md promises a dropped entry is closed, tracks included
 test('a track entry the document drops is closed', async () => {
   const jb = await jbOverVolvox([
     { type: 'LinearGenomeView', tracks: [shownTrack('a'), shownTrack('b')] },

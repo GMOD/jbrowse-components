@@ -627,25 +627,25 @@ export async function waitReady(
       ]
     : []
   const offscreen = session ? offscreenViews(session, root) : undefined
-  const initializing = session
-    ? openViews(session)
-        .filter(v => isInitializing(viewSelf(v)))
-        .map(v => v.id)
-    : []
   return {
     ...outcome,
-    ...(outcome.settled
-      ? {}
-      : {
-          note: initializing.length
-            ? `view ${initializing.join(', ')} is still initializing, which is neither a missing view nor a wrong assembly: ${INITIALIZING_REASON}`
-            : 'rendering had not settled by the timeout; tracks may still be loading',
-        }),
+    ...(outcome.settled ? {} : { note: unsettledNote(session) }),
     ...(messages.length ? { notifications: messages } : {}),
     ...(notReady.length ? { notReady } : {}),
     ...(offscreen ? { offscreen } : {}),
     ...(session ? sessionChrome(session) : {}),
   }
+}
+
+function unsettledNote(session: AbstractSessionModel | undefined) {
+  const initializing = session
+    ? openViews(session)
+        .filter(v => isInitializing(viewSelf(v)))
+        .map(v => v.id)
+    : []
+  return initializing.length
+    ? `view ${initializing.join(', ')} is still initializing, which is neither a missing view nor a wrong assembly: ${INITIALIZING_REASON}`
+    : 'rendering had not settled by the timeout; tracks may still be loading'
 }
 
 // A session taller than the window scrolls, and a screenshot of the viewport
@@ -949,8 +949,6 @@ function listTracks(
   // allSessionTracks, not session.tracks: connection-supplied tracks (hubs,
   // registries) are absent from the session lists but fully showable — a
   // hand-rolled union here hid them from agents entirely
-  // the assembly and the type too: two synteny runs filtered a capped list of
-  // 12,130 tracks by hand for the ones on two genomes
   const matches = [...allSessionTracks(session), ...sequenceTracks(session)]
     .map(c => trackEntry(c))
     .filter(
@@ -1008,7 +1006,7 @@ function pickView(
     const waiting = able.filter(v => isInitializing(viewSelf(v)))
     throw new Error(
       waiting.length
-        ? `${waiting.map(v => describeView(session, v)).join('; ')} is still initializing and has no assembly yet, which says nothing about "${wants!.assembly}": ${INITIALIZING_REASON}. await jb.waitReady(), then call again`
+        ? `${waiting.map(v => describeView(session, v)).join('; ')} ${waiting.length > 1 ? 'are' : 'is'} still initializing and ${waiting.length > 1 ? 'have' : 'has'} no assembly yet, which says nothing about "${wants!.assembly}": ${INITIALIZING_REASON}. await jb.waitReady(), then call again`
         : `No open view is on assembly "${wants!.assembly}" (open views: ${able.map(v => describeView(session, v)).join('; ')}) — open one, or pass show: false`,
     )
   }
@@ -1535,7 +1533,7 @@ function fileLocation(spec: string): FileLocation {
   // fails at the first fetch and reports through the display, not here.
   if (!ABSOLUTE_PATH.test(spec)) {
     throw new Error(
-      `jb.addTrack needs an absolute local path or a URL: "${spec}" is relative and would resolve against the app's working directory, not yours.`,
+      `jb.addTrack needs an absolute local path or a URL: "${spec}" is relative and would resolve against the app's working directory, not yours; a track the catalog holds is jb.addTrack({ trackId }), and jb.listTracks(search) finds it.`,
     )
   }
   if (!isElectron) {
@@ -1658,9 +1656,8 @@ function slotTree(
 }
 
 // A browser agent's tool clips a result at 1,000 characters, and a whole
-// display's slot tree runs past 30,000: four tp53 runs never saw `rows` because
-// it came after the clip. So the answer is one line per slot, and a path asks
-// for the rest.
+// display's slot tree runs past 30,000, so the answer is one line per slot and
+// a path asks for the rest.
 const SLOTS_ANSWER_CHARS = 900
 
 function membersOf(d: SlotDescription) {
@@ -1904,13 +1901,18 @@ export function createJbApi(
       reported(await fitToWindow(live(), settleMs, { signal })),
     addTrack: (opts: AddTrackOptions) =>
       addTrack(pluginManager, live(), opts, signal).then(reported),
-    getFeatures: async (fetchArgs: GetFeaturesOptions) => {
+    getFeatures: async (fetchArgs: GetFeaturesOptions, ...extra: never[]) => {
       refuseUntaken(
         'jb.getFeatures',
         fetchArgs,
         GET_FEATURES_TAKES,
         "jb.getFeatures({ trackId, loc: 'ctgA:1-100' })",
       )
+      if (extra.length) {
+        throw new Error(
+          `jb.getFeatures takes one object, as jb.getFeatures({ trackId, loc: 'ctgA:1-100' }): loc and the other options go inside it, and ${extra.length} more argument${extra.length > 1 ? 's' : ''} came after it`,
+        )
+      }
       if (fetchArgs.loc !== undefined && fetchArgs.regions !== undefined) {
         throw new Error(
           'jb.getFeatures takes loc or regions, not both — loc is one place, regions several',
