@@ -78,7 +78,7 @@ export interface BasicRegion {
   assemblyName: string
 }
 
-interface PromiseCache<T> {
+export interface PromiseCache<T> {
   get(key: string): Promise<T> | undefined
   set(key: string, value: Promise<T>): unknown
   delete(key: string): unknown
