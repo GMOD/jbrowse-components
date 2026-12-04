@@ -983,9 +983,9 @@ export function stateModelFactory(
       },
       /**
        * #getter
-       * whether lane headers name a lane's changes, repeats and missing
-       * steps; a graph's walk lanes, the sources answering lane pairs on the
-       * anchor, name none
+       * whether lane headers name a lane's changes and repeats; a graph's
+       * walk lanes, the sources answering lane pairs on the anchor, name
+       * neither
        */
       get namesLaneEvents(): boolean {
         return !this.adapterPairsOnAnchor
@@ -1983,8 +1983,7 @@ export function stateModelFactory(
           self.againstAnchor,
           (assemblyName, refName) =>
             self.statedLaneChanges(assemblyName, refName),
-          assemblyName =>
-            self.namesLaneEvents ? self.placelessOf(assemblyName) : undefined,
+          assemblyName => self.placelessOf(assemblyName),
           assemblyName => self.laneColor(assemblyName),
           (assemblyName, refName) =>
             self.namesLaneEvents ? self.laneRepeats(assemblyName, refName) : [],

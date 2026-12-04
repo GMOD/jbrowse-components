@@ -3670,19 +3670,6 @@ test('a lane the window shows none of, inside a skip its record states, is a row
   expect(row?.changes?.text).toBe('no step on the reference across 1.2 Mb')
 })
 
-test("a graph's walk lane chosen but placing nothing is a row whose header says nothing of it", () => {
-  const { display } = createDisplayWithSession({
-    syntenyAdapter: { type: 'GbzBaseSyntenyAdapter' },
-    trackAssemblyNames: ['volvox', 'volvox_random', 'volvox_ins'],
-  })
-  display.setSelectedLanes(['volvox_ins', 'volvox_random'])
-  display.setFeatures([mateRecord('r1', 'volvox_random')])
-  expect(display.rowAssemblies).toEqual(['volvox_random', 'volvox_ins'])
-  expect(
-    display.laneHeaderRows.find(r => r.assemblyName === 'volvox_ins')?.changes,
-  ).toBeUndefined()
-})
-
 describe('a chosen lane the window places nothing in', () => {
   test('is a row at the foot whose header says so', () => {
     const display = createDisplay()
