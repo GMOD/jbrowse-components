@@ -20,10 +20,11 @@ The dev loop runs three TypeScript versions and two linters on purpose. Don't
   the Rust port of tsc at TypeScript 7.1, by path (`scripts/typecheck.ts`);
   `build:esm` emits with the aliased `typescript7` (7.1) devDependency. Use `pnpm
   typecheck`, never a bare `tsc`. `products/jbrowse-cli` still builds with ambient 6.x.
-- **typescript-eslint cannot follow to 7.x.** TypeScript 7's `typescript` entry
-  exports only its version; its compiler API is the separate `typescript/sync`
-  and `typescript/async` IPC API, which `@typescript-eslint/parser` does not
-  read. The ambient install moves when typescript-eslint ships support.
+- **typescript-eslint parses with 6.x even beside 7.1.** TypeScript 7's
+  `typescript` entry exports only its version. typescript-eslint's experimental
+  tsgo backend (`projectService.EXPERIMENTAL_backend`, TypeScript 7.1 aliased as
+  `@typescript/native`) serves type information only, and `lint:eslint` runs
+  untyped, so it would change nothing here.
 
 The versions write **incompatible** `.tsbuildinfo` and each discards the
 other's, so don't share a `.tsbuildinfo` CI cache between them.
