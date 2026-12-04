@@ -62,9 +62,11 @@ Orientation and building:
 - `track.applyDisplaySettings(settings)` styles `activeDisplay` in place and
   returns `{ applied, unapplied, failed }`; read the report, since an unapplied
   key is not an error.
-- `jb.describeSlots(confNode)` lists every slot the node's schema defines, with
-  type, description and default:
+- `jb.describeSlots(confNode)` lists every slot the node's schema defines, one
+  line each: its type, an object slot's members, a list's entry type:
   `jb.describeSlots(jb.trackModel('x').activeDisplay.configuration)`.
+  `jb.describeSlots(confNode, 'rows')` or `(confNode, 'rows.sort')` describes
+  one slot: its description, default and members.
 
 Reading:
 

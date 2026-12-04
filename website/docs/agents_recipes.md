@@ -347,14 +347,14 @@ not an error, so read the report:
 
 ```js
 const track = jb.trackModel('gff3tabix_genes')
-const slots = jb.describeSlots(track.activeDisplay.configuration)
+const conf = track.activeDisplay.configuration
 const result = track.applyDisplaySettings({
   displayMode: 'compact',
   colour: 'red',
 })
 return {
-  knows: Object.keys(slots),
-  displayMode: slots.displayMode.description,
+  knows: Object.keys(jb.describeSlots(conf)),
+  displayMode: jb.describeSlots(conf, 'displayMode').description,
   result,
 }
 ```
@@ -371,8 +371,10 @@ return {
 ```
 
 - `unapplied` is the misspelling; `failed` is a key the display declares and
-  could not set. A `reason` of `setter-only` is neither: the display takes that
-  setting through a `set<Key>` action rather than a slot.
+  could not set. A `no-slot` entry carries `owners` when the key belongs inside
+  an object slot, as `step` belongs in `rows.step`. A `reason` of `setter-only`
+  is neither: the display takes that setting through a `set<Key>` action rather
+  than a slot.
 - Anything a slot does not cover is an action on the display itself, listed by
   `docs topic:"model:<modelType>" section:"Actions"` with the type name from
   `jb.inspect(track.activeDisplay).modelType`.
