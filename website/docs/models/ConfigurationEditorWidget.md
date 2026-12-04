@@ -1,15 +1,15 @@
 ---
 id: configurationeditorwidget
 title: ConfigurationEditorWidget
-description: "Widget for a config's settings: a short form over the common ones and a JSON editor over all of them. Holds the target configuration and debounce-saves edits back to the session."
+description: "Widget for a config's settings: a short form over the common ones and a JSON editor over all of them. Holds the target configuration, whose edits the session saves."
 sidebar_label: Widget -> ConfigurationEditorWidget
 ---
 
 Auto-generated from the @jbrowse/mobx-state-tree model in the source. See the [developer guide](/docs/developer_guide/) for concepts. Provided by the `config` plugin. [View source](https://github.com/GMOD/jbrowse-components/blob/main/plugins/config/src/ConfigurationEditorWidget/model.ts).
 
 Widget for a config's settings: a short form over the common ones and a JSON
-editor over all of them. Holds the target configuration and debounce-saves
-edits back to the session.
+editor over all of them. Holds the target configuration, whose edits the
+session saves.
 
 ## Properties
 
@@ -41,6 +41,6 @@ edits back to the session.
 <!-- prettier-ignore -->
 | Member | Description |
 | --- | --- |
-| <span id="action-settrackid">**setTrackId**</span><br><code>(trackId: string) =&gt; void</code> | edit the working copy of `trackId`, saving any edit still pending on the previous target first |
-| <span id="action-settarget">**setTarget**</span><br><code>(newTarget: AnyConfigurationModel &#124; undefined) =&gt; void</code> | edit a config node directly, saving any edit still pending on the previous target first |
+| <span id="action-settrackid">**setTrackId**</span><br><code>(trackId: string) =&gt; void</code> | edit the working copy of `trackId` |
+| <span id="action-settarget">**setTarget**</span><br><code>(newTarget: AnyConfigurationModel &#124; undefined) =&gt; void</code> | edit a config node directly |
 | <span id="action-setexpandeddisplayid">**setExpandedDisplayId**</span><br><code>(displayId: string &#124; undefined) =&gt; void</code> |  |

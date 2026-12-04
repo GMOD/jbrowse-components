@@ -29,7 +29,7 @@ marks in it where `rowColorPaintsMarks`. Its key is `rowColorScales`, and a
 click on an entry focuses that entry's rows (`focusLegendEntry`).
 
 Every arrangement write reaches the session at once rather than after the
-track's 400 ms save, so a clustering run is one undo step and undoable the
+session's 400 ms save, so a clustering run is one undo step and undoable the
 moment its tree appears. "Reset row order" returns each member, and
 `rows.color` where it sets a row a color, to what the config.json declares,
 or what a track the session owns was added with, and never touches

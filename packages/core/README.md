@@ -2644,10 +2644,10 @@ interface PathSpec {
 
 ### persistTrackConfigNow
 
-Write the containing track's config to the session now, not after its 400 ms
-wait, so an edit is one undo step the moment it lands: every writer of a row
-arrangement, a lane choice or an axis setting calls it (ADR-157). Does nothing
-for a node outside a track.
+Write the containing track's config to the session now, not after the session's
+400 ms wait, so an edit is one undo step the moment it lands: every writer of a
+row arrangement, a lane choice or an axis setting calls it (ADR-157). Does
+nothing for a node outside a track.
 
 ```ts
 import { persistTrackConfigNow } from '@jbrowse/core/util'
