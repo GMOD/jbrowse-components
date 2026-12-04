@@ -256,6 +256,33 @@ has the Doc, so the assemblies without it have a 4.5 kb deletion in the callset.
 
 <Figure caption="CHKov1 with the callset sorted at the record over the gene. Blue rows lack the Doc that dm6 has. On the graph track, the callout marks the Doc, the arc over the short path the strains without it take." src="/img/pangenome/fly_chkov1.png" />
 
+## Follow each assembly through the graph
+
+The callset gives one allele per assembly. The graph track also draws each
+assembly's own route, its **walk**, as a colored thread along the nodes it
+passes through.
+
+- Type `chr3R:25,320,001-25,335,000` into the location box.
+- Press the button beside **Haplotypes** in the graph track's key, and check
+  `dm6`, `Canton-S_A1`, `OreR`, `BOG1_A2`, `BDSC_1349`, `BDSC_554`, `BDSC_6027`,
+  `GUM_HiFi` and `SAM_HiFi`.
+
+<Figure caption="CHKov1 with dm6 and eight assemblies as threads, under their rows of the callset. Canton-S_A1's thread runs over the Doc beside dm6's; the seven assemblies with the deletion in the callset run straight past it." src="/img/pangenome/fly_chkov1_threads.png" />
+
+Threads side by side pass through the same nodes, and a thread that leaves the
+others takes a route they skip. Assemblies sharing one route share a color, and
+the key lists them.
+
+- Type `chr2L:5,200,001-5,220,000` and check `dm6`, `Canton-S_A1`, `RVC3_B4` and
+  `BOG1_A2` under **Haplotypes**.
+
+<Figure caption="Cyp28d1 with dm6, Canton-S_A1, RVC3_B4 and BOG1_A2 as threads. A1 and B4 leave dm6's route at the same node, for 10.8 and 6.1 kb of their own; A2 takes 15.7 kb of its own in place of a 405 bp stretch of dm6." src="/img/pangenome/fly_cyp28d1_threads.png" />
+
+- Type `chr2R:15,948,001-15,960,000` and check `dm6`, `BDSC_156` and `BDSC_1282`
+  under **Haplotypes**.
+
+<Figure caption="Strn-Mlck with dm6, BDSC_156 and BDSC_1282 as threads. BDSC_156's thread alone runs the 7.5 kb loop and returns to the base it left." src="/img/pangenome/fly_strn_mlck_threads.png" />
+
 ## Build the fly graph
 
 We'll first rename each assembly's sequences to PanSN,
