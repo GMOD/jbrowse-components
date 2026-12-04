@@ -18,10 +18,12 @@ The dev loop runs three TypeScript versions and two linters on purpose. Don't
   `typescript` peer range is `<6.1.0`, so bumping the ambient one breaks it.
 - **Typecheck and `build:esm` want 7.x for speed.** `pnpm typecheck` runs tsrs,
   the Rust port of tsc at TypeScript 7.1, by path (`scripts/typecheck.ts`);
-  `build:esm` emits with the aliased `typescript7` (7.0) devDependency. Use `pnpm
+  `build:esm` emits with the aliased `typescript7` (7.1) devDependency. Use `pnpm
   typecheck`, never a bare `tsc`. `products/jbrowse-cli` still builds with ambient 6.x.
-  The two 7.x versions differ in `lib.dom`, so DOM API typing has to compile
-  under both (`SanitizedHTML.tsx`'s `canSetHTML`).
+- **typescript-eslint cannot follow to 7.x.** TypeScript 7's `typescript` entry
+  exports only its version; its compiler API is the separate `typescript/sync`
+  and `typescript/async` IPC API, which `@typescript-eslint/parser` does not
+  read. The ambient install moves when typescript-eslint ships support.
 
 The versions write **incompatible** `.tsbuildinfo` and each discards the
 other's, so don't share a `.tsbuildinfo` CI cache between them.
