@@ -91,13 +91,14 @@ Nothing to download: the track configs below read the files by URL.
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                                        | File                                                                                                         |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| dm6 (BDGP Release 6), as 2bit                                     | [dm6.2bit](https://hgdownload.soe.ucsc.edu/goldenPath/dm6/bigZips/dm6.2bit)                                  |
-| The graph, as rGFA                                                | [fly-dm6-minigraph.rgfa.gz](https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.rgfa.gz)               |
-| Each assembly's walk through the graph, filed by its place on dm6 | [fly-dm6-minigraph.dm6.walks.gz](https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.dm6.walks.gz)     |
-| Bubbles, where the assemblies' paths split and rejoin             | [fly-dm6-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.bubbles.bed.gz) |
-| The callset, each assembly's allele at every bubble               | [fly-dm6-minigraph.vcf.gz](https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.vcf.gz)                 |
+| What it is                                                        | File                                                                                                                         |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| dm6 (BDGP Release 6), as 2bit                                     | [dm6.2bit](https://hgdownload.soe.ucsc.edu/goldenPath/dm6/bigZips/dm6.2bit)                                                  |
+| The graph, as rGFA                                                | [fly-dm6-minigraph.rgfa.gz](https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.rgfa.gz)                               |
+| Each assembly's walk through the graph, filed by its place on dm6 | [fly-dm6-minigraph.dm6.walks.gz](https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.dm6.walks.gz)                     |
+| Bubbles, where the assemblies' paths split and rejoin             | [fly-dm6-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.bubbles.bed.gz)                 |
+| The whole-chromosome overview, variants under 10 kb folded        | [fly-dm6-minigraph.fold10000.graph.bed.gz](https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.fold10000.graph.bed.gz) |
+| The callset, each assembly's allele at every bubble               | [fly-dm6-minigraph.vcf.gz](https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.vcf.gz)                                 |
 
 </details>
 
@@ -132,9 +133,10 @@ alias table maps dm6's NCBI names onto `chr2L` and the rest:
 
 The graph track reads the walk file, which lists each assembly's route through
 the graph, as [Make the walk file](#make-the-walk-file) shows. `walksUri` is the
-file's prefix. The graph names the reference's sequences `dm6#1#chr2L`, so
-`assemblyNameToPanSN` maps the assembly to that prefix. Swap the `walksUri` for
-your own build's:
+file's prefix, and `coarse` names the overview the build folds at 10 kb, which
+the track draws when zoomed out to a whole chromosome. The graph names the
+reference's sequences `dm6#1#chr2L`, so `assemblyNameToPanSN` maps the assembly
+to that prefix. Swap both prefixes for your own build's:
 
 ```json addtrack
 {
@@ -143,15 +145,15 @@ your own build's:
   "name": "Fly assemblies through the pangenome, read from the walk file",
   "assemblyNames": ["dm6"],
   "adapter": {
-    "type": "GfaWalksSyntenyAdapter",
+    "type": "GfaTabixAdapter",
     "walksUri": "https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.dm6",
-    "assemblyNames": ["dm6"],
+    "coarse": {
+      "uri": "https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.fold10000",
+      "format": 2,
+      "aboveBpPerPx": 1000
+    },
     "assemblyNameToPanSN": { "dm6": "dm6#1" }
-  },
-  "displays": [
-    { "type": "LinearGraphDisplay" },
-    { "type": "MultiWaySyntenyDisplay" }
-  ]
+  }
 }
 ```
 
@@ -302,6 +304,16 @@ gfatools bubble fly.rgfa | sort -k1,1 -k2,2n | bgzip > fly.bubbles.bed.gz
 tabix -C -p bed fly.bubbles.bed.gz
 ```
 
+The overview folds every variant under 10 kb into the reference, for whole
+chromosomes:
+
+<!-- from: scripts/build_fly_pangenome.sh -->
+
+```bash
+# --below: the size to fold under; --layout contig: each segment at its SN/SO coordinate
+gfa-to-tabix fold fly.rgfa.gz --below 10000 --layout contig -o fly.fold10000
+```
+
 ## Make the callset
 
 The callset comes from mapping each assembly back onto the graph, whose rGFA
@@ -426,7 +438,7 @@ script with an error. The script:
 - builds the graph and stops if a segment has an `SN` tag naming no kept
   chromosome, if a segment id repeats, or if the rank-0 segments are not dm6's
   eight chromosomes at their full length
-- writes the bubbles
+- writes the bubbles and the overview
 - maps each assembly back onto the graph and merges the calls into the callset
 - maps each assembly onto the graph once more and writes the walk file
 

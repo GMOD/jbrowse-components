@@ -525,9 +525,13 @@
       "name": "Fly assemblies through the pangenome, read from the walk file",
       "assemblyNames": ["dm6"],
       "adapter": {
-        "type": "GfaWalksSyntenyAdapter",
+        "type": "GfaTabixAdapter",
         "walksUri": "https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.dm6",
-        "assemblyNames": ["dm6"],
+        "coarse": {
+          "uri": "https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.fold10000",
+          "format": 2,
+          "aboveBpPerPx": 1000
+        },
         "assemblyNameToPanSN": {
           "dm6": "dm6#1"
         }
@@ -536,10 +540,6 @@
         {
           "type": "LinearGraphDisplay",
           "displayId": "fly_minigraph_walks-LinearGraphDisplay"
-        },
-        {
-          "type": "MultiWaySyntenyDisplay",
-          "displayId": "fly_minigraph_walks-MultiWaySyntenyDisplay"
         }
       ]
     },
