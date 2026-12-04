@@ -3,7 +3,7 @@
  */
 /// <reference types="jest" />
 import { locateViewInPage } from './annotationOverlay.ts'
-import { parseResidue, residueRectInPage } from './structureAnchor.ts'
+import { parseResidue, residueGeometryInPage } from './structureAnchor.ts'
 
 const at = (viewPath: number[]) => locateViewInPage(viewPath)
 
@@ -69,33 +69,28 @@ function setSession() {
 
 beforeEach(setSession)
 
-test("a residue resolves to its side chain's centroid, in CSS px from the top", () => {
+test("a residue's point is its side chain's centroid, its bounds its atoms'", () => {
   // chain B's CB is atom 3: buffer (30,60), so CSS (15,30) from the canvas's
   // bottom-left
-  expect(residueRectInPage(at([]), { chain: 'B', seq: 6 }, false)).toEqual({
-    left: 115,
-    top: 320,
-    width: 0,
-    height: 0,
-  })
-})
-
-test('a box wraps the projected atoms', () => {
-  expect(residueRectInPage(at([1]), { chain: 'B', seq: 6 }, true)).toEqual({
+  const geometry = {
     left: 110,
     top: 320,
     width: 5,
     height: 10,
-  })
+    midX: 115,
+    midY: 320,
+  }
+  expect(residueGeometryInPage(at([]), { chain: 'B', seq: 6 })).toEqual(
+    geometry,
+  )
+  expect(residueGeometryInPage(at([1]), { chain: 'B', seq: 6 })).toEqual(
+    geometry,
+  )
 })
 
 test('a residue the structure lacks resolves to nothing', () => {
-  expect(
-    residueRectInPage(at([]), { chain: 'C', seq: 6 }, false),
-  ).toBeUndefined()
-  expect(
-    residueRectInPage(at([]), { chain: 'B', seq: 7 }, false),
-  ).toBeUndefined()
+  expect(residueGeometryInPage(at([]), { chain: 'C', seq: 6 })).toBeUndefined()
+  expect(residueGeometryInPage(at([]), { chain: 'B', seq: 7 })).toBeUndefined()
 })
 
 test('a residue is spelled chain:number', () => {

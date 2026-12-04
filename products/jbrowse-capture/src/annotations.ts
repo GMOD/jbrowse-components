@@ -12,6 +12,7 @@ import { rowRect } from './rowAnchor.ts'
 import { residueRect } from './structureAnchor.ts'
 
 import type {
+  AnchorFit,
   Annotation,
   AnnotationAnchor,
   PayloadAnnotation,
@@ -24,22 +25,23 @@ import type { Page } from 'puppeteer'
 // Each draws into a single canvas, so there is no element in the page for the overlay to measure
 // and the view's own layout is the only thing that knows where they went.
 //
-// `wantBounds` is the same question for every kind of anchor: does this callout
-// WRAP the thing it names, or point at it? A force-directed graph node bends, so
-// the centre of its bounding box can sit off the node and everything but a box
-// wants a point ON it (a dotplot block's cell is a rectangle either way). A
-// one-base locus is the same shape of question — the base's own column for a
-// box, the zero-width position between two bases for a pill or an arrow head —
-// which is what parseAnnotationLocus's `wrap` decides.
+// `fit` is the same question for every kind of anchor: does this callout WRAP
+// the thing it names, or point at it? A force-directed graph node bends, so the
+// centre of its bounding box can sit off the node, and a pointer wants a point
+// ON it; a ring centres there and grows to take the node in (a dotplot block's
+// cell is a rectangle either way). A one-base locus is the same shape of
+// question — the base's own column for a box or a ring, the zero-width position
+// between two bases for a pill or an arrow head — which is what
+// parseAnnotationLocus's `wrap` decides.
 //
 // A click asks a third thing: a point ON a bent node or a residue, but the
 // base's own column for a locus or a row, since a click cannot land on the edge
-// between two bases. So `wrapBase` is split from `wantBounds` for it.
+// between two bases. So `wrapBase` is split from `fit` for it.
 async function withRegion(
   page: Page,
   anchor: AnnotationAnchor,
-  wantBounds: boolean,
-  wrapBase = wantBounds,
+  fit: AnchorFit,
+  wrapBase = fit !== 'point',
 ) {
   const isDotplot = anchor.hLoc !== undefined || anchor.vLoc !== undefined
   const resolved = {
@@ -49,7 +51,7 @@ async function withRegion(
   return {
     ...resolved,
     rect: anchor.graphNode
-      ? await graphNodeRect(page, anchor, wantBounds)
+      ? await graphNodeRect(page, anchor, fit)
       : anchor.feature
         ? await featureRect(page, resolved, anchor.feature)
         : anchor.row
@@ -57,7 +59,7 @@ async function withRegion(
           : isDotplot
             ? await dotplotAnchorRect(page, anchor, wrapBase)
             : anchor.residue
-              ? await residueRect(page, anchor, anchor.residue, wantBounds)
+              ? await residueRect(page, anchor, anchor.residue, fit)
               : undefined,
   }
 }
@@ -65,8 +67,8 @@ async function withRegion(
 const optionalRegion = (
   page: Page,
   anchor: AnnotationAnchor | undefined,
-  wantBounds: boolean,
-) => (anchor ? withRegion(page, anchor, wantBounds) : undefined)
+  fit: AnchorFit,
+) => (anchor ? withRegion(page, anchor, fit) : undefined)
 
 /**
  * Where a click or hover on `anchor` lands, in viewport CSS px, and the rect it
@@ -79,7 +81,7 @@ export async function resolveAnchor(page: Page, anchor: AnnotationAnchor) {
   assertValidAnnotations([{ type: 'circle', anchor }])
   const probe: PayloadAnnotation = {
     type: 'circle',
-    anchor: await withRegion(page, anchor, false, true),
+    anchor: await withRegion(page, anchor, 'point', true),
   }
   const { unresolved, targets } = await page.evaluate(
     drawAnnotationOverlay,
@@ -111,12 +113,18 @@ export async function drawAnnotations(page: Page, annotations: Annotation[]) {
   await clearAnnotations(page)
   const items: PayloadAnnotation[] = await Promise.all(
     annotations.map(async a => {
-      // a box or trapezoid wraps both its ends; a ring, arrow or label points
-      const wantBounds = a.type === 'box' || a.type === 'trapezoid'
+      // a box or trapezoid wraps what it names, a ring rings it, and a badge,
+      // arrow or label points at it
+      const fit: AnchorFit =
+        a.type === 'box' || a.type === 'trapezoid'
+          ? 'bounds'
+          : a.type === 'circle' && !a.text
+            ? 'ring'
+            : 'point'
       return {
         ...a,
-        anchor: await optionalRegion(page, a.anchor, wantBounds),
-        fromAnchor: await optionalRegion(page, a.fromAnchor, wantBounds),
+        anchor: await optionalRegion(page, a.anchor, fit),
+        fromAnchor: await optionalRegion(page, a.fromAnchor, fit),
       }
     }),
   )

@@ -391,6 +391,36 @@ export interface AnnotationRect {
   height: number
 }
 
+// What a canvas anchor resolves to: the bounds of what it names, and a point
+// guaranteed to be ON it, which the centre of the bounds is not for a node bent
+// into an arc.
+export interface AnchorGeometry extends AnnotationRect {
+  midX: number
+  midY: number
+}
+
+// How a callout reads an anchor: a box wraps its bounds, a pointer names its
+// point, and a ring centres on the point and grows to take in the bounds.
+export type AnchorFit = 'bounds' | 'point' | 'ring'
+
+export function fitAnchor(
+  { midX, midY, ...bounds }: AnchorGeometry,
+  fit: AnchorFit,
+) {
+  const reachX = Math.max(midX - bounds.left, bounds.left + bounds.width - midX)
+  const reachY = Math.max(midY - bounds.top, bounds.top + bounds.height - midY)
+  return fit === 'bounds'
+    ? bounds
+    : fit === 'point'
+      ? { left: midX, top: midY, width: 0, height: 0 }
+      : {
+          left: midX - reachX,
+          top: midY - reachY,
+          width: reachX * 2,
+          height: reachY * 2,
+        }
+}
+
 /** Throw for what `drawAnnotationOverlay` reports it could not draw. */
 export function assertOverlayDrawn({
   unresolved,

@@ -1,6 +1,8 @@
-import { withViewHandle } from './annotationOverlay.ts'
+import { fitAnchor, withViewHandle } from './annotationOverlay.ts'
 
 import type {
+  AnchorFit,
+  AnchorGeometry,
   AnchorTrack,
   AnchorView,
   AnnotationAnchor,
@@ -79,11 +81,10 @@ interface StructureView extends AnchorView {
 // Page context: serialized whole, so it closes over nothing out here. The
 // interfaces are the structural slice of Mol* it reads. Without a `view` the
 // anchor is located at the session root, whose first protein view it takes.
-export function residueRectInPage(
+export function residueGeometryInPage(
   { view }: LocatedView<AnchorTrack, StructureView>,
   id: ResidueId,
-  wantBounds: boolean,
-) {
+): AnchorGeometry | undefined {
   const plugin =
     view?.molstarPluginContext ??
     view?.views?.find(v => v.molstarPluginContext)?.molstarPluginContext
@@ -141,40 +142,41 @@ export function residueRectInPage(
       break
     }
   }
-  if (xs.length === 0) {
-    return undefined
-  }
-  if (wantBounds) {
-    const left = Math.min(...xs)
-    const top = Math.min(...ys)
-    return {
-      left,
-      top,
-      width: Math.max(...xs) - left,
-      height: Math.max(...ys) - top,
-    }
-  }
   const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length
-  return sideXs.length > 0
-    ? { left: mean(sideXs), top: mean(sideYs), width: 0, height: 0 }
-    : { left: mean(xs), top: mean(ys), width: 0, height: 0 }
+  const left = Math.min(...xs)
+  const top = Math.min(...ys)
+  return xs.length > 0
+    ? {
+        left,
+        top,
+        width: Math.max(...xs) - left,
+        height: Math.max(...ys) - top,
+        midX: mean(sideXs.length > 0 ? sideXs : xs),
+        midY: mean(sideYs.length > 0 ? sideYs : ys),
+      }
+    : undefined
 }
 
 /**
- * Where the protein view's camera drew `residue`: its atoms' bounds for a box,
- * else the centroid of its side chain (of every atom for a glycine). Undefined
- * when no protein view, canvas or residue is there, so the caller fails the
- * spec by name.
+ * Where the protein view's camera drew `residue`, read as `fit` asks: the
+ * point is the centroid of its side chain (of every atom for a glycine), the
+ * bounds its atoms'. Undefined when no protein view, canvas or residue is
+ * there, so the caller fails the spec by name.
  */
 export const residueRect = (
   page: Page,
   anchor: AnnotationAnchor,
   residue: string,
-  wantBounds: boolean,
+  fit: AnchorFit,
 ) =>
   withViewHandle(
     page,
     anchor.view === undefined ? { view: [] } : anchor,
-    located =>
-      located.evaluate(residueRectInPage, parseResidue(residue), wantBounds),
+    async located => {
+      const geom = await located.evaluate(
+        residueGeometryInPage,
+        parseResidue(residue),
+      )
+      return geom && fitAnchor(geom, fit)
+    },
   )

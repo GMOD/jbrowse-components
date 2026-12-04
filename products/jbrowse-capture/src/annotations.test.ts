@@ -151,6 +151,44 @@ test('a box from one graph node to another wraps both whole nodes', async () => 
   expect(boxes()).toEqual([[10, 50, 300, 20]])
 })
 
+// a ring asked for a point on the node, so it drew at its pad's radius; it
+// centres on the node and reaches its farthest end
+test('a ring wraps its graph node, a badge stays a small disc on it', async () => {
+  element(
+    element(document.body, 'view-container-g', {}),
+    'graph-genome-canvas',
+    { left: 10, top: 50, width: 800, height: 300 },
+  )
+  ;(window as unknown as { JBrowseSession: unknown }).JBrowseSession = {
+    views: [
+      {
+        id: 'g',
+        nodePositions: {
+          's1+': [
+            { x: 0, y: 0 },
+            { x: 100, y: 0 },
+            { x: 100, y: 10 },
+          ],
+        },
+      },
+    ],
+  }
+  const anchor = { graphNode: 's1' }
+  await drawAnnotations(fakePage(), [
+    { type: 'circle', anchor },
+    { type: 'circle', anchor, radius: 30 },
+    { type: 'circle', anchor, text: '1' },
+  ])
+  const circles = [
+    ...document.querySelectorAll(`#${ANNOTATION_OVERLAY_ID} circle`),
+  ].map(c => ['cx', 'cy', 'r'].map(k => Number(c.getAttribute(k))))
+  expect(circles).toEqual([
+    [65, 50, 61],
+    [65, 50, 30],
+    [65, 50, 16],
+  ])
+})
+
 test('a box on one base of a dotplot axis wraps that base', async () => {
   element(
     element(document.body, 'view-container-d', {}),

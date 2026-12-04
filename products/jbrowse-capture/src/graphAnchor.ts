@@ -1,18 +1,11 @@
-import { viewPathOf } from './annotationOverlay.ts'
+import { fitAnchor, viewPathOf } from './annotationOverlay.ts'
 
-import type { AnnotationAnchor, AnnotationRect } from './annotationOverlay.ts'
+import type {
+  AnchorFit,
+  AnchorGeometry,
+  AnnotationAnchor,
+} from './annotationOverlay.ts'
 import type { JSHandle, Page } from 'puppeteer'
-
-// The bounding box of a node's drawn polyline, plus a point that is guaranteed
-// to be ON it. They are not the same thing: a force-directed drawing bends a
-// long node into an arc, and the centre of its bounding box can sit in the empty
-// space the arc encloses — a hover there hits nothing. So a box callout takes
-// the bounds and everything else (a ring, an arrow head, a click) takes the
-// polyline's middle vertex.
-export interface GraphNodeGeometry extends AnnotationRect {
-  midX: number
-  midY: number
-}
 
 export interface GraphPane {
   // The two axis scales, which are NOT always the same number: a
@@ -98,12 +91,15 @@ export type LocatedGraphPane = NonNullable<
 
 // Where the located pane drew one GFA segment, in viewport CSS px: its
 // `nodePositions` in graph world units through the transform the renderer
-// draws with. Undefined when the node isn't there, so the caller can fail the
-// spec by name rather than acting on (0,0). Serialized into the page too.
+// draws with, and the point halfway along its drawn line, which a force-directed
+// drawing that bends a long node into an arc keeps ON the node where the centre
+// of its bounds is not. Undefined when the node isn't there, so the caller can
+// fail the spec by name rather than acting on (0,0). Serialized into the page
+// too.
 export function nodeGeometryInPage(
   located: LocatedGraphPane | undefined,
   nodeId: string,
-): GraphNodeGeometry | undefined {
+): AnchorGeometry | undefined {
   if (!located) {
     return undefined
   }
@@ -169,40 +165,28 @@ export function locateGraphPane(
   )
 }
 
-async function graphNodeGeometry(page: Page, anchor: AnnotationAnchor) {
+/** Where the graph pane drew `anchor.graphNode`, read as `fit` asks. */
+export async function graphNodeRect(
+  page: Page,
+  anchor: AnnotationAnchor,
+  fit: AnchorFit,
+) {
   const located = await locateGraphPane(page, anchor)
   try {
-    return await located.evaluate(nodeGeometryInPage, anchor.graphNode ?? '')
+    const geom = await located.evaluate(
+      nodeGeometryInPage,
+      anchor.graphNode ?? '',
+    )
+    return geom && fitAnchor(geom, fit)
   } finally {
     await located.dispose()
   }
 }
 
-// What a click/hover/ring acts on: a point on the node itself.
+// What a click/hover acts on: a point on the node itself.
 export async function graphNodePoint(page: Page, anchor: AnnotationAnchor) {
-  const geom = await graphNodeGeometry(page, anchor)
-  return geom
-    ? { x: geom.midX + (anchor.dx ?? 0), y: geom.midY + (anchor.dy ?? 0) }
+  const rect = await graphNodeRect(page, anchor, 'point')
+  return rect
+    ? { x: rect.left + (anchor.dx ?? 0), y: rect.top + (anchor.dy ?? 0) }
     : undefined
-}
-
-// What an annotation resolves to: the drawn bounds for a box, a zero-size rect
-// on the node for anything else (so its centre lands on the node, not in the
-// space a bent node encloses).
-export async function graphNodeRect(
-  page: Page,
-  anchor: AnnotationAnchor,
-  wantBounds: boolean,
-) {
-  const geom = await graphNodeGeometry(page, anchor)
-  return !geom
-    ? undefined
-    : wantBounds
-      ? {
-          left: geom.left,
-          top: geom.top,
-          width: geom.width,
-          height: geom.height,
-        }
-      : { left: geom.midX, top: geom.midY, width: 0, height: 0 }
 }
