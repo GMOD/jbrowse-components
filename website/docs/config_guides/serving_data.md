@@ -116,6 +116,14 @@ global origin list in `MINIO_API_CORS_ALLOW_ORIGIN`, which defaults to `*`:
 export MINIO_API_CORS_ALLOW_ORIGIN="https://your-jbrowse-host.example.com"
 ```
 
+## Replacing a file in place
+
+No cache headers are needed. JBrowse asks the browser to check each cached copy
+with the server before using it (a small `304` when nothing changed), using the
+`ETag` or `Last-Modified` header most servers send. Replace a data file and its
+index together. A page that already has the old copy open may report that the
+file changed on the server; reloading it reads the new one.
+
 ## See also
 
 - [](/docs/config_guides/deploying)

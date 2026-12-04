@@ -29,9 +29,9 @@ host parity, and silent-failure reports.
   against a server that swaps the file's ETag). `@gmod/range-cache-filehandle`
   refuses a range whose Content-Range total contradicts the size it recorded,
   rather than splicing two copies. The Cache API was declined: `cache.put`
-  refuses a 206, so it would rebuild validation by hand. Open: a CloudFront
-  `Cache-Control: no-cache` response-headers policy on jbrowse.org, for JBrowse
-  versions before the bump; it is Colin's infrastructure call.
+  refuses a 206, so it would rebuild validation by hand. A jbrowse.org
+  `Cache-Control: no-cache` header was declined: the client fix works on any
+  server, and the header leaves older versions' gap reads failing anyway.
 
 ## Resume the baseline
 
