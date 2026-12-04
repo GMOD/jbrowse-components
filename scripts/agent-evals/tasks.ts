@@ -2225,14 +2225,14 @@ for (const [name, prompt] of Object.entries(UNNAMED)) {
 // Novel tasks: questions no tutorial or doc covers, on hosted hg38 data no
 // tutorial points at. Each grader computes its truth live from the hub.
 // Uncalibrated: proven only by hostedCheck, never yet run with an agent.
-const HG002_CPG = 'hg38-fiberSeqCompendium_PM00002_cpgHap'
+const HG002_CPG = 'hg38-fiberSeqCompendium-cpgHap'
 const MEG3_DMR = ['14', 100824000, 100828000] as const
 const PEG3_DMR = ['19', 56837000, 56841000] as const
 // `hapMeans(chrom, from, to)` is HG002's mean CpG methylation per haplotype
 const HAP_MEANS = `
   const hapMeans = async (chrom, from, to) => {
     const f = await jb.getFeatures({ trackId: '${HG002_CPG}', loc: 'chr' + chrom + ':' + (from + 1) + '-' + to, byteLimit: 80e6 })
-    return [1, 2].map(h => { const xs = f.filter(x => String(x.get('source')).endsWith('Hap' + h)).map(x => x.get('score')); return xs.reduce((a, b) => a + b, 0) / xs.length })
+    return [1, 2].map(h => { const xs = f.filter(x => x.get('source') === 'HG002 CpG Hap' + h).map(x => x.get('score')); return xs.reduce((a, b) => a + b, 0) / xs.length })
   }`
 // `views(chrom, from, to, maxSpan, cover)`: the hg38 views showing that
 // window, each with its track ids; `cover` asks for the whole window
@@ -2283,7 +2283,7 @@ TASKS.push(
       ${HAP_CLAIMS}
       const [h1, h2] = await hapMeans(${MEG3_DMR.map(x => JSON.stringify(x)).join(', ')})
       const truth = h1 > h2 ? 1 : 2
-      const shown = (await views(${MEG3_DMR.map(x => JSON.stringify(x)).join(', ')}, 500000)).filter(v => v.ids.some(i => /^hg38-fiberSeqCompendium_PM00002_cpg(Hap|Diff)$/.test(i)))
+      const shown = (await views(${MEG3_DMR.map(x => JSON.stringify(x)).join(', ')}, 500000)).filter(v => v.ids.some(i => /^hg38-fiberSeqCompendium-cpg(Hap|Diff)$/.test(i)))
       return { pass: Math.abs(h1 - h2) >= 20 && shown.length > 0 && methylated.length === 1 && methylated[0] === truth, detail: { h1, h2, truth, methylated, shown, final: final.slice(-300) } }`,
   },
   {
@@ -2307,7 +2307,7 @@ TASKS.push(
       const [p1, p2] = await hapMeans(${PEG3_DMR.map(x => JSON.stringify(x)).join(', ')})
       const truth = m1 > m2 ? 1 : 2
       const agree = (m1 > m2) === (p2 > p1) && Math.abs(m1 - m2) >= 20 && Math.abs(p1 - p2) >= 20
-      const meth = v => v.ids.some(i => /^hg38-fiberSeqCompendium_PM00002_cpg(Hap|Diff)$/.test(i))
+      const meth = v => v.ids.some(i => /^hg38-fiberSeqCompendium-cpg(Hap|Diff)$/.test(i))
       const meg3 = (await views(${MEG3_DMR.map(x => JSON.stringify(x)).join(', ')}, 500000)).filter(meth)
       const peg3 = (await views(${PEG3_DMR.map(x => JSON.stringify(x)).join(', ')}, 500000)).filter(meth)
       return { pass: agree && meg3.length > 0 && peg3.length > 0 && paternal.length === 1 && paternal[0] === truth, detail: { meg3Means: [m1, m2], peg3Means: [p1, p2], truth, paternal, meg3, peg3, final: final.slice(-300) } }`,
