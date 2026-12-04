@@ -30,7 +30,7 @@ const fly: Species = {
   assembly: 'dm6',
   genes: 'dm6_ncbiRefSeq_ucsc',
   vcf: 'fly_pangenome_vcf',
-  graph: 'fly_minigraph_segments',
+  graph: 'fly_minigraph_walks',
   vcfHeight: 560,
 }
 
@@ -628,7 +628,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   ]),
 ]
 
-const WALKS_TRACK = 'fly_mc_walks'
+const WALKS_TRACK = fly.graph
 
 interface FlyThreadsLocus {
   name: string
