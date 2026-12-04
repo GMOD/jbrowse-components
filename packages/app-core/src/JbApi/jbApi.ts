@@ -1163,11 +1163,6 @@ interface GetFeaturesOptions {
   byteLimit?: number
 }
 
-type GetFeaturesPositionalOptions = Pick<
-  GetFeaturesOptions,
-  'assembly' | 'viewId' | 'byteLimit'
->
-
 interface AddTrackOptions {
   location?: string | string[]
   trackId?: string
@@ -1201,12 +1196,6 @@ function isSettings(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value)
 }
 
-const POSITIONAL_GET_FEATURES_TAKES: Takes<GetFeaturesPositionalOptions> = {
-  assembly: aString,
-  viewId: aString,
-  byteLimit: aNumber,
-}
-
 const GET_FEATURES_TAKES: Takes<GetFeaturesOptions> = {
   trackId: aString,
   loc: {
@@ -1217,12 +1206,14 @@ const GET_FEATURES_TAKES: Takes<GetFeaturesOptions> = {
     what: 'a list of region objects ({ refName, start, end }, start and end numbers)',
     is: v => Array.isArray(v) && v.every(isRegionLoc),
   },
-  ...POSITIONAL_GET_FEATURES_TAKES,
+  assembly: aString,
+  viewId: aString,
+  byteLimit: aNumber,
 }
 
 const ADD_TRACK_TAKES: Takes<AddTrackOptions> = {
   location: {
-    what: 'a URL or an absolute path, a list of them, or a catalog trackId',
+    what: 'a URL or an absolute path, or a list of them',
     is: v =>
       typeof v === 'string' ||
       (Array.isArray(v) && v.every(l => typeof l === 'string')),
@@ -1249,11 +1240,12 @@ function refuseUntaken(
   helper: string,
   options: unknown,
   takes: Record<string, Kind | undefined>,
+  form: string,
 ) {
   const taken = Object.keys(takes).join(', ')
   if (!isSettings(options)) {
     throw new Error(
-      `${helper} takes one object of ${taken} — got ${shown(options)}`,
+      `${helper} takes one object, as ${form}, of ${taken} — got ${shown(options)}`,
     )
   }
   const untaken = Object.keys(options).filter(key => !Object.hasOwn(takes, key))
@@ -1932,28 +1924,13 @@ export function createJbApi(
       reported(await fitToWindow(live(), settleMs, { signal })),
     addTrack: (opts: AddTrackOptions) =>
       addTrack(pluginManager, live(), opts, signal).then(reported),
-    // Two of four filmed takes wrote jb.getFeatures('trackId', loc) and lost a
-    // turn to "No track with trackId undefined", and a third wrote
-    // jb.getFeatures('trackId', loc, { assembly }) and had the options
-    // silently ignored — so the positional form is accepted alongside the
-    // object it was documented as, options third.
-    getFeatures: async (
-      args: string | GetFeaturesOptions,
-      positionalLoc?: JbLoc,
-      positionalOpts: GetFeaturesPositionalOptions = {},
-    ) => {
-      if (typeof args === 'string') {
-        refuseUntaken(
-          'jb.getFeatures(trackId, loc, options)',
-          positionalOpts,
-          POSITIONAL_GET_FEATURES_TAKES,
-        )
-      }
-      const fetchArgs =
-        typeof args === 'string'
-          ? { trackId: args, loc: positionalLoc, ...positionalOpts }
-          : args
-      refuseUntaken('jb.getFeatures', fetchArgs, GET_FEATURES_TAKES)
+    getFeatures: async (fetchArgs: GetFeaturesOptions) => {
+      refuseUntaken(
+        'jb.getFeatures',
+        fetchArgs,
+        GET_FEATURES_TAKES,
+        "jb.getFeatures({ trackId, loc: 'ctgA:1-100' })",
+      )
       if (fetchArgs.loc !== undefined && fetchArgs.regions !== undefined) {
         throw new Error(
           'jb.getFeatures takes loc or regions, not both — loc is one place, regions several',
@@ -2018,29 +1995,29 @@ function namesAFile(location: AddTrackOptions['location']) {
     : !!location?.some(isFileLocationText)
 }
 
-// The name an agent meant as a catalog trackId: `trackId`, or a `location`
-// that is neither a URL nor a path. Agent runs reached for jb.addTrack to SHOW
-// a track already in the catalog in both spellings, and each paid a round trip
-// for a refusal that only named another helper.
-//
-// A location that names a file is the file route whatever else came with it:
-// `trackId` beside `location` is how a track CONFIG spells this, and taking it
-// as the catalog route would refuse the file the caller asked to add.
-function catalogName(args: AddTrackOptions) {
-  return namesAFile(args.location)
-    ? undefined
-    : (args.trackId ??
-        (typeof args.location === 'string' ? args.location : undefined))
-}
-
 async function addTrack(
   pluginManager: PluginManager,
   session: AbstractSessionModel,
   args: AddTrackOptions,
   signal?: AbortSignal,
 ) {
-  refuseUntaken('jb.addTrack', args, ADD_TRACK_TAKES)
-  const named = catalogName(args)
+  refuseUntaken(
+    'jb.addTrack',
+    args,
+    ADD_TRACK_TAKES,
+    'jb.addTrack({ location }) or jb.addTrack({ trackId })',
+  )
+  if (
+    typeof args.location === 'string' &&
+    !isFileLocationText(args.location) &&
+    session.getTrackById(args.location)
+  ) {
+    throw new Error(
+      `"${args.location}" is a trackId the catalog holds, and location takes a URL or an absolute path: jb.addTrack({ trackId: "${args.location}" }) shows it.`,
+    )
+  }
+  // trackId beside a file location is how a track config spells the file
+  const named = namesAFile(args.location) ? undefined : args.trackId
   const inCatalog =
     named === undefined ? undefined : session.getTrackById(named)
   // before the add-rights check: showing a track the catalog already holds
@@ -2048,7 +2025,7 @@ async function addTrack(
   if (inCatalog) {
     return showCatalogTrack(pluginManager, session, inCatalog, args, signal)
   }
-  if (named !== undefined && args.trackId !== undefined) {
+  if (named !== undefined) {
     throw new Error(
       `No track with trackId "${args.trackId}" — jb.listTracks() shows what the catalog holds, and jb.addTrack({ location }) adds a file to it.`,
     )

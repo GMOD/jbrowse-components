@@ -68,8 +68,7 @@ host parity, and silent-failure reports.
 - Desktop page-error sink that keeps a copy for the envelope.
 - Name an initializing view as one (`jbApi.ts` settle note, assembly error).
 - Cut positional `getFeatures` (14 calls, all haiku) and `addTrack` taking a
-  trackId as `location` (0 uses); retire
-  `ideas/waiting-on-a-number/ablate-the-jb-spellings-agents-stumbled-on.md`.
+  trackId as `location` (0 uses); each now throws naming the object form.
 - The three `setSession` bugs in `ideas/ready/`.
 - `JB_HELP` split into sections; `jb.docs(topic)` serves one, under 1,000
   chars, on both hosts.

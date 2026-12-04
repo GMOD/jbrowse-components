@@ -976,9 +976,14 @@ describe('addTrack with a trackId the catalog already holds', () => {
     expect(shown).toEqual([['volvox_alignments', { height: 300 }]])
   })
 
-  it('takes the trackId written where a location goes', async () => {
-    await jb.addTrack({ location: 'volvox_alignments', settleMs: 0 })
-    expect(shown).toEqual([['volvox_alignments', undefined]])
+  // one slot, one meaning: a trackId in location is refused by name
+  it('refuses a catalog trackId written where a location goes', async () => {
+    await expect(
+      jb.addTrack({ location: 'volvox_alignments', settleMs: 0 }),
+    ).rejects.toThrow(
+      '"volvox_alignments" is a trackId the catalog holds, and location takes a URL or an absolute path: jb.addTrack({ trackId: "volvox_alignments" }) shows it.',
+    )
+    expect(shown).toEqual([])
   })
 
   it('shows nothing under show:false, as the file route does not', async () => {
@@ -1049,7 +1054,7 @@ describe('addTrack with a trackId the catalog already holds', () => {
       // @ts-expect-error a bare string is not the options object
       jb.addTrack('https://x.org/a.bw'),
     ).rejects.toThrow(
-      /jb.addTrack takes one object of location, .* — got "https:\/\/x.org\/a.bw"/,
+      /jb.addTrack takes one object, as jb.addTrack\(\{ location \}\) or jb.addTrack\(\{ trackId \}\), of location, .* — got "https:\/\/x.org\/a.bw"/,
     )
     expect(shown).toEqual([])
   })
@@ -1588,9 +1593,13 @@ describe('getFeatures', () => {
     rootModel: { session },
   } as unknown as PluginManager)
 
-  it('takes the trackId positionally, the way two filmed takes wrote it', async () => {
-    await expect(jb.getFeatures('genes', 'ctgA:1-100')).rejects.toThrow(
-      /No track with trackId "genes"/,
+  // fourteen haiku calls wrote it positionally; one shape, refused by name
+  it('refuses the trackId positionally, naming the object form', async () => {
+    await expect(
+      // @ts-expect-error the positional form being refused
+      jb.getFeatures('genes', 'ctgA:1-100'),
+    ).rejects.toThrow(
+      /^jb.getFeatures takes one object, as jb.getFeatures\(\{ trackId, loc: 'ctgA:1-100' \}\), of trackId, loc, regions, assembly, viewId, byteLimit — got "genes"$/,
     )
   })
 })
@@ -1666,7 +1675,9 @@ describe('getFeatures reads through the RPC', () => {
           })
         }),
     )
-    const read = jb.getFeatures('genes', 'ctgA:1-100').catch((e: unknown) => e)
+    const read = jb
+      .getFeatures({ trackId: 'genes', loc: 'ctgA:1-100' })
+      .catch((e: unknown) => e)
     await jest.advanceTimersByTimeAsync(120_000)
     expect(`${await read}`).toMatch(/gave up .* after 120s/)
     jest.useRealTimers()
@@ -1693,7 +1704,7 @@ describe('getFeatures reads through the RPC', () => {
         signal: call.signal,
       },
     )
-      .getFeatures('genes', 'ctgA:1-100')
+      .getFeatures({ trackId: 'genes', loc: 'ctgA:1-100' })
       .catch((e: unknown) => e)
     await jest.advanceTimersByTimeAsync(10)
     call.abort(cancelled)
@@ -1713,15 +1724,6 @@ describe('getFeatures reads through the RPC', () => {
       }),
     ).rejects.toThrow(/region too large/)
     expect(calls).toHaveLength(1)
-  })
-
-  it('takes the options third in the positional form', async () => {
-    await expect(
-      jb.getFeatures('genes', 'ctgA:1-100', { byteLimit: 5 }),
-    ).rejects.toThrow(/region too large/)
-    expect(calls[0]?.[2]).toMatchObject({
-      regions: [{ refName: 'ctgA', start: 0, end: 100 }],
-    })
   })
 
   // A region in hand — jb.visibleRegions' answer, a feature's coordinates —
@@ -1784,8 +1786,11 @@ describe('getFeatures reads through the RPC', () => {
       /loc as ONE place — a locstring \("ctgA:1-100"\) or a region object/,
     )
     await expect(
-      // @ts-expect-error a list of regions is what `regions` takes
-      jb.getFeatures('genes', [{ refName: 'ctgA', start: 10, end: 20 }]),
+      jb.getFeatures({
+        trackId: 'genes',
+        // @ts-expect-error a list of regions is what `regions` takes
+        loc: [{ refName: 'ctgA', start: 10, end: 20 }],
+      }),
     ).rejects.toThrow(/several regions go in regions: \[\.\.\.\]/)
     expect(calls).toHaveLength(0)
   })
@@ -1820,14 +1825,12 @@ describe('getFeatures reads through the RPC', () => {
       'jb.getFeatures does not take region — it takes trackId, loc, regions, assembly, viewId, byteLimit',
     )
     await expect(
-      // @ts-expect-error the spelling being refused
-      jb.getFeatures('genes', 'ctgA:1-100', { loc: 'ctgA:1-5' }),
-    ).rejects.toThrow(
-      'jb.getFeatures(trackId, loc, options) does not take loc — it takes assembly, viewId, byteLimit',
-    )
-    await expect(
-      // @ts-expect-error the type being refused
-      jb.getFeatures('genes', 'ctgA:1-100', { byteLimit: '5' }),
+      jb.getFeatures({
+        trackId: 'genes',
+        loc: 'ctgA:1-100',
+        // @ts-expect-error the type being refused
+        byteLimit: '5',
+      }),
     ).rejects.toThrow('takes byteLimit as a number — got "5"')
     expect(calls).toHaveLength(0)
   })
@@ -1848,10 +1851,14 @@ describe('getFeatures reads through the RPC', () => {
   // one is the right one
   it('refuses an assembly the track is not on, and takes an alias of its own', async () => {
     await expect(
-      jb.getFeatures('genes', 'ctgA:1-100', { assembly: 'hg38' }),
+      jb.getFeatures({ trackId: 'genes', loc: 'ctgA:1-100', assembly: 'hg38' }),
     ).rejects.toThrow(/Track "genes" is on volvox, not "hg38"/)
     expect(calls).toHaveLength(0)
-    await jb.getFeatures('genes', 'ctgA:1-100', { assembly: 'vvx' })
+    await jb.getFeatures({
+      trackId: 'genes',
+      loc: 'ctgA:1-100',
+      assembly: 'vvx',
+    })
     expect(calls).toHaveLength(2)
   })
 })
