@@ -38,7 +38,8 @@
     "@mui/icons-material": "catalog:",
     "@mui/material": "catalog:",
     "mobx": "catalog:",
-    "mobx-react": "catalog:"
+    "mobx-react": "catalog:",
+    "rxjs": "catalog:"
   },
   "peerDependencies": {
     "react": ">=19.0.0",

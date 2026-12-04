@@ -42,6 +42,7 @@
     "@jbrowse/cigar-utils": "workspace:^",
     "@jbrowse/core": "workspace:^",
     "@jbrowse/display-kit": "workspace:^",
+    "@jbrowse/mobx-state-tree": "catalog:",
     "@jbrowse/render-core": "workspace:^",
     "@jbrowse/wiggle-core": "workspace:^",
     "mobx": "catalog:",

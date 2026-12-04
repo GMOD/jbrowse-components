@@ -4,10 +4,10 @@ import {
   isAlive,
   types,
 } from '@jbrowse/mobx-state-tree'
+import QuickLRU from '@jbrowse/quick-lru'
 import { onBecomeObserved } from 'mobx'
 
 import { readConfObject } from '../configuration/index.ts'
-import QuickLRU from '../util/QuickLRU/index.ts'
 import {
   createStatusFanOut,
   createStatusWindow,
@@ -78,6 +78,12 @@ export interface BasicRegion {
   assemblyName: string
 }
 
+interface PromiseCache<T> {
+  get(key: string): Promise<T> | undefined
+  set(key: string, value: Promise<T>): unknown
+  delete(key: string): unknown
+}
+
 /**
  * #stateModel Assembly
  * Loads an assembly's reference sequence names, refName aliases and
@@ -99,6 +105,9 @@ export default function assemblyFactory(
       // typed local so `error` is `unknown` (a type assertion here gets stripped
       // by no-unnecessary-type-assertion)
       const error: unknown = undefined
+      const adapterLoads: PromiseCache<RefNameAliases> = new QuickLRU({
+        maxSize: 1000,
+      })
       return {
         /**
          * #volatile
@@ -115,9 +124,7 @@ export default function assemblyFactory(
         // config is queried under two assemblies (e.g. comparative views).
         // Loads are never aborted, so memoizing the promise (keyed by adapter
         // config) is enough to dedupe concurrent calls.
-        adapterLoads: new QuickLRU<string, Promise<RefNameAliases>>({
-          maxSize: 1000,
-        }),
+        adapterLoads,
         /**
          * #volatile
          */

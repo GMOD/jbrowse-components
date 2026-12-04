@@ -334,6 +334,9 @@ importers:
       '@jbrowse/display-kit':
         specifier: workspace:^
         version: link:../display-kit
+      '@jbrowse/mobx-state-tree':
+        specifier: 'catalog:'
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../render-core
@@ -750,6 +753,9 @@ importers:
       '@jbrowse/add-track-core':
         specifier: workspace:^
         version: link:../add-track-core
+      '@jbrowse/alignments-core':
+        specifier: workspace:^
+        version: link:../alignments-core
       '@jbrowse/core':
         specifier: workspace:^
         version: link:../core
@@ -1429,6 +1435,9 @@ importers:
 
   plugins/gwas:
     dependencies:
+      '@gmod/newick':
+        specifier: ^1.1.0
+        version: 1.1.0
       '@jbrowse/add-track-core':
         specifier: workspace:^
         version: link:../../packages/add-track-core
@@ -1456,6 +1465,12 @@ importers:
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../../packages/render-core
+      '@jbrowse/tree-sidebar':
+        specifier: workspace:^
+        version: link:../../packages/tree-sidebar
+      '@jbrowse/wiggle-core':
+        specifier: workspace:^
+        version: link:../../packages/wiggle-core
       '@mui/material':
         specifier: 'catalog:'
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1523,6 +1538,9 @@ importers:
       react-dom:
         specifier: '>=19.0.0'
         version: 19.3.1(react@19.3.1)
+      rxjs:
+        specifier: 'catalog:'
+        version: 7.8.2
     devDependencies:
       '@jbrowse/display-test-utils':
         specifier: workspace:^
@@ -2074,6 +2092,9 @@ importers:
       '@mui/material':
         specifier: 'catalog:'
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      generic-filehandle2:
+        specifier: ^2.7.0
+        version: 2.7.0
       mobx:
         specifier: 'catalog:'
         version: 7.1.8
