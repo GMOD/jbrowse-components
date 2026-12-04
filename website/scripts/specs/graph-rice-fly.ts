@@ -632,7 +632,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
 
 const WALKS_TRACK = 'fly_mc_walks'
 
-interface ThreadsLocus {
+interface FlyThreadsLocus {
   name: string
   loc: string
   sortAt: number
@@ -660,7 +660,7 @@ const loopCallout = (
   dy,
 })
 
-function threadsSpec({
+function flyThreadsSpec({
   name,
   loc,
   sortAt,
@@ -668,7 +668,7 @@ function threadsSpec({
   contigs = {},
   annotations,
   graphHeight = 520,
-}: ThreadsLocus): ScreenshotSpec {
+}: FlyThreadsLocus): ScreenshotSpec {
   const refName = loc.split(':')[0]!
   const vcfHeight = 40 + 22 * assemblies.length
   return {
@@ -721,7 +721,7 @@ function threadsSpec({
 const DOC_NODE = '7944835~7944849+'
 
 export const flyThreadsSpecs: ScreenshotSpec[] = [
-  threadsSpec({
+  flyThreadsSpec({
     name: 'pangenome/fly_cyp28d1_threads',
     loc: 'chr2L:5,200,001-5,220,000',
     sortAt: 5_210_500,
@@ -744,7 +744,7 @@ export const flyThreadsSpecs: ScreenshotSpec[] = [
   }),
   // BDSC_156 leaves dm6 at chr2R:15,953,908 for 7.5 kb and returns to the
   // same base.
-  threadsSpec({
+  flyThreadsSpec({
     name: 'pangenome/fly_strn_mlck_threads',
     loc: 'chr2R:15,948,001-15,960,000',
     sortAt: 15_953_908,
@@ -762,7 +762,7 @@ export const flyThreadsSpecs: ScreenshotSpec[] = [
   // assemblies without it jump from 7944831's end to the other side.
   // SAM_HiFi lacks it in the callset, but the build binned its unsplit chr3
   // as ambiguous, so it has no walk here.
-  threadsSpec({
+  flyThreadsSpec({
     name: 'pangenome/fly_chkov1_threads',
     loc: 'chr3R:25,320,001-25,335,000',
     sortAt: 25_326_000,
