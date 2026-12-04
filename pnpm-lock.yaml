@@ -189,8 +189,8 @@ importers:
         specifier: ^5.3.0
         version: 5.3.0(supports-color@8.1.1)
       generic-filehandle2:
-        specifier: ^2.5.1
-        version: 2.5.1
+        specifier: ^2.7.0
+        version: 2.7.0
       globals:
         specifier: ^17.15.0
         version: 17.15.0
@@ -449,8 +449,8 @@ importers:
         specifier: ^6.8.5
         version: 6.8.5
       '@gmod/range-cache-filehandle':
-        specifier: ^2.0.0
-        version: 2.0.0
+        specifier: ^2.1.0
+        version: 2.1.0
       '@gmod/shared-read-cache':
         specifier: ^2.1.0
         version: 2.1.0
@@ -497,8 +497,8 @@ importers:
         specifier: ^3.5.0
         version: 3.5.0
       generic-filehandle2:
-        specifier: ^2.5.1
-        version: 2.5.1
+        specifier: ^2.7.0
+        version: 2.7.0
       idb:
         specifier: ^8.0.4
         version: 8.0.4
@@ -745,8 +745,8 @@ importers:
   packages/tables:
     dependencies:
       '@gmod/range-cache-filehandle':
-        specifier: ^2.0.0
-        version: 2.0.0
+        specifier: ^2.1.0
+        version: 2.1.0
       '@jbrowse/add-track-core':
         specifier: workspace:^
         version: link:../add-track-core
@@ -978,8 +978,8 @@ importers:
         specifier: workspace:^
         version: link:../../packages/display-test-utils
       generic-filehandle2:
-        specifier: ^2.5.1
-        version: 2.5.1
+        specifier: ^2.7.0
+        version: 2.7.0
 
   plugins/authentication:
     dependencies:
@@ -993,8 +993,8 @@ importers:
         specifier: 'catalog:'
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       generic-filehandle2:
-        specifier: ^2.5.1
-        version: 2.5.1
+        specifier: ^2.7.0
+        version: 2.7.0
       mobx:
         specifier: 'catalog:'
         version: 7.1.8
@@ -1148,8 +1148,8 @@ importers:
         specifier: 'catalog:'
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       generic-filehandle2:
-        specifier: ^2.5.1
-        version: 2.5.1
+        specifier: ^2.7.0
+        version: 2.7.0
       mobx:
         specifier: 'catalog:'
         version: 7.1.8
@@ -1559,8 +1559,8 @@ importers:
         version: 7.8.2
     devDependencies:
       generic-filehandle2:
-        specifier: ^2.5.1
-        version: 2.5.1
+        specifier: ^2.7.0
+        version: 2.7.0
 
   plugins/linear-comparative-view:
     dependencies:
@@ -3025,8 +3025,8 @@ importers:
         specifier: workspace:^
         version: link:../../packages/synteny-core
       generic-filehandle2:
-        specifier: ^2.5.1
-        version: 2.5.1
+        specifier: ^2.7.0
+        version: 2.7.0
       pixelmatch:
         specifier: ^8.0.0
         version: 8.0.0
@@ -4536,8 +4536,8 @@ packages:
   '@gmod/newick@1.1.0':
     resolution: {integrity: sha512-sqJ9AwgLqCKvmwufTNf9GhmGcxrDv8Mp7boCj390J40gSQkdAF9yyFteL/bcGWUxTJfGQXH928ezMyW/KHOuFQ==}
 
-  '@gmod/range-cache-filehandle@2.0.0':
-    resolution: {integrity: sha512-7sa2T4yeI4JNAQfzwrZedmpFtd3hLlH1/3xsSOxRNJWULtdKC++u0I1WRv+GLNqgHMdSTF/qZjIfawXK1QBt4w==}
+  '@gmod/range-cache-filehandle@2.1.0':
+    resolution: {integrity: sha512-GkiMdN1n/bGhvyNPKEVL3256ZKcZgq+EWPQIBGubKJgP7E5dMQ/1M/DoLoflRLhHsmEmEKFrdyRU9WLYviGAag==}
 
   '@gmod/shared-read-cache@2.1.0':
     resolution: {integrity: sha512-AyiUt0hiEGl7lWc1fuigbXR/RToIw3h72dalaRoSNau9WL9ux9rEfkcsXDYTgSDudehfAEQac1jTvn2zrfnELQ==}
@@ -7847,8 +7847,8 @@ packages:
     resolution: {integrity: sha512-HmKyTFGomdAchz4umx8MwBnrnfFmdpwiTyGA4ZOF7rya2Lmgbc9qate4yweInL+0gUBVImhaz12SBGpW3SY4Yg==}
     engines: {node: '>=22.12.0'}
 
-  generic-filehandle2@2.5.1:
-    resolution: {integrity: sha512-+0F0k0xH4erZEB3xOVBdrlJi0hyURYb/CygF8QyqAjLsitmoZYl86pMfTZ91/w2Z1CPK610mBy93bxyiby1CHA==}
+  generic-filehandle2@2.7.0:
+    resolution: {integrity: sha512-3OIiNm2XM7CC4k6AcS6LA/EINyU2dm0Qc3Pqqs8BFRum8G6LINrS19p6Cf102o5D4BeoChms3GJ2Yk5iOUyZrA==}
 
   gensync@1.0.0-beta.2:
     resolution: {integrity: sha512-3hN7NaskYvMDLQY55gnW3NQ+mesEAepTqlg+VEbj7zzqEMBVNhzcGYYeqFo/TlYz6eQiFcp1HcsCZO+nGgS8zg==}
@@ -12511,25 +12511,25 @@ snapshots:
       '@gmod/bgzf-filehandle': 6.8.5
       '@gmod/shared-read-cache': 2.1.0
       '@jbrowse/quick-lru': 8.0.0
-      generic-filehandle2: 2.5.1
+      generic-filehandle2: 2.7.0
 
   '@gmod/bbi@12.2.0':
     dependencies:
       '@gmod/shared-read-cache': 2.1.0
-      generic-filehandle2: 2.5.1
+      generic-filehandle2: 2.7.0
 
   '@gmod/bed@2.3.3': {}
 
   '@gmod/bgzf-filehandle@6.8.5':
     dependencies:
-      generic-filehandle2: 2.5.1
+      generic-filehandle2: 2.7.0
       pako-esm2: 2.0.2
 
   '@gmod/cram@14.6.0':
     dependencies:
       '@gmod/shared-read-cache': 2.1.0
       crc: 4.3.2
-      generic-filehandle2: 2.5.1
+      generic-filehandle2: 2.7.0
       md5: 2.3.0
     transitivePeerDependencies:
       - buffer
@@ -12546,13 +12546,13 @@ snapshots:
     dependencies:
       '@gmod/inflate': 1.0.0
       '@gmod/shared-read-cache': 2.1.0
-      generic-filehandle2: 2.5.1
+      generic-filehandle2: 2.7.0
 
   '@gmod/indexedfasta@5.0.14':
     dependencies:
       '@gmod/bgzf-filehandle': 6.8.5
       '@gmod/shared-read-cache': 2.1.0
-      generic-filehandle2: 2.5.1
+      generic-filehandle2: 2.7.0
 
   '@gmod/inflate@1.0.0': {}
 
@@ -12563,9 +12563,9 @@ snapshots:
 
   '@gmod/newick@1.1.0': {}
 
-  '@gmod/range-cache-filehandle@2.0.0':
+  '@gmod/range-cache-filehandle@2.1.0':
     dependencies:
-      generic-filehandle2: 2.5.1
+      generic-filehandle2: 2.7.0
 
   '@gmod/shared-read-cache@2.1.0': {}
 
@@ -12574,13 +12574,13 @@ snapshots:
       '@gmod/bgzf-filehandle': 6.8.5
       '@gmod/shared-read-cache': 2.1.0
       '@jbrowse/quick-lru': 8.0.0
-      generic-filehandle2: 2.5.1
+      generic-filehandle2: 2.7.0
 
   '@gmod/trix@3.2.3': {}
 
   '@gmod/twobit@6.0.14':
     dependencies:
-      generic-filehandle2: 2.5.1
+      generic-filehandle2: 2.7.0
 
   '@gmod/ucsc-hub@2.1.0': {}
 
@@ -15982,7 +15982,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  generic-filehandle2@2.5.1: {}
+  generic-filehandle2@2.7.0: {}
 
   gensync@1.0.0-beta.2: {}
 

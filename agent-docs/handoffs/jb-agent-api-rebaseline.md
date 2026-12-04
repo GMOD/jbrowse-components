@@ -20,23 +20,23 @@ host parity, and silent-failure reports.
   wants `color.field`, the agent wrote working jexl; `nonexistent-track` was a
   covered window that never measured). Desktop tutorials: 1 task, stopped for
   budget. Web: not run.
-- **Stale `If-Range`:** a re-uploaded jbrowse.org file plus a cached partial
-  copy makes Chromium send `If-Range` with the old ETag, and S3 answers 200
-  with the whole file by spec ("sent the whole file instead of the requested
-  bytes"). `generic-filehandle2` branch `stale-if-range-retry` (`0bf3e87`) is
-  not shippable: it retries in `RemoteFile.fetchBytes`, which JBrowse never
-  runs, since `RemoteFileWithRangeCache` overrides it and throws on a 200 in
-  `readRange`. Redo it in `RemoteFile.fetch` keyed on the request's `range`
-  header (range-cache reaches it via `super.fetch`), skip it when `cache` is
-  already `no-store`/`reload`, and fix range-cache's 200 hint, which blames the
-  server. Before shipping, prove `cache: 'reload'` gets a 206 in Chrome with a
-  stale partial entry (local server, swap the file's ETag), and weigh an index
-  still cached from the old file beside reloaded data.
+- **Stale `If-Range`, fixed:** a re-uploaded jbrowse.org file plus a cached
+  partial copy made Chromium send `If-Range` with the old ETag, and S3 answered
+  200 with the whole file. `generic-filehandle2` 2.6.0 re-asks a 200 to a range
+  request with `cache: 'reload'`, and 2.7.0 defaults every request to
+  `cache: 'no-cache'`, so a heuristically fresh old index or old data range is
+  revalidated instead of paired with the new file (both checked in Chrome
+  against a server that swaps the file's ETag). `@gmod/range-cache-filehandle`
+  refuses a range whose Content-Range total contradicts the size it recorded,
+  rather than splicing two copies. The Cache API was declined: `cache.put`
+  refuses a 206, so it would rebuild validation by hand. Open: a CloudFront
+  `Cache-Control: no-cache` response-headers policy on jbrowse.org, for JBrowse
+  versions before the bump; it is Colin's infrastructure call.
 
 ## Resume the baseline
 
-- Clear `~/.config/@jbrowse/desktop/Cache/Cache_Data` first until the
-  filehandle fix ships, or hosted tasks measure the stale cache.
+- Clear `~/.config/@jbrowse/desktop/Cache/Cache_Data` first if the Desktop
+  build predates the filehandle bump, or hosted tasks measure the stale cache.
 - Keep part of the Desktop window uncovered: a fully covered window stops
   getting frames here, and its views stay `initializing`.
 - `node products/jbrowse-desktop/test/mcpAgentEval.ts --model sonnet --set tutorials --out ~/agent-evals/<date>-desktop-tutorials-sonnet`, then
