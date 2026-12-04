@@ -40,10 +40,13 @@ Colin prefers graph tracks on the walk format over the segment index.
   and a "Make the walk file" section.
 - jb2hubs `graph-grammar-1027` (worktree
   `~/src/jb2hubs/.claude/worktrees/graph-grammar-1027`): the pangenome configs
-  drop `layoutMode: force`; an agent was porting `website/` to bandage-core
-  21.0.0 and respelling `pangenomeLinks.ts` and the launch checks there. Read
-  its commits before trusting it; run `pnpm check-pangenome-launches` and
-  `pnpm check-pangenome-graphs`.
+  drop `layoutMode: force`, and `website/` is ported to bandage-core 21.0.0
+  (e22d44fb4c, 625922b459): all 65 `check-pangenome-graphs` drawings on the 12
+  HPRC examples match 19.2.0's. No other jb2hubs file writes graph-plugin
+  settings. Left: bump to 21.0.1 and `@gmod/gfa-tabix` `^10.2.0` (the worker
+  bundles two copies), get an Opus review, run `check-pangenome-launches` once
+  `latest` moves, and delete the throwaway worktree `prebump-19-2` after the
+  branch lands (the guard refuses it before).
 
 ## Next, in order
 
