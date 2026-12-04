@@ -109,8 +109,7 @@ them is inverted on many X chromosomes (Small et al. 1997). Open the figure's
 live link, whose bubbles track is already added and filtered:
 
 - **The band between two lanes** crosses itself, in blue, where the lower lane
-  runs the block in the other direction, and an inverted lane's header names the
-  inversion.
+  runs the block in the other direction.
 - **HPRC release 2 bubbles** draws the graph's bubbles. `gfatools bubble` flags
   one as `inversion` when its paths disagree about orientation.
 - **Filter by → Edit filters...** on that track holds the filter that keeps the

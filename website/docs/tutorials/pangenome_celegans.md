@@ -358,7 +358,7 @@ The walk track reads the same walk file as lanes, one per strain.
 - Turn on **C. elegans strains vs ce11 (minimap2 -cx asm20)** below it. Both
   tracks open with a lane each for CB4856, DL238 and QX1211.
 
-<Figure caption="sup-35 and pha-1 with CB4856, DL238 and QX1211 as lanes, read from the walk file (top) and from each assembly's minimap2 alignment (bottom). CB4856's lanes run straight through; DL238's headers read 36 kb replaced by 5.6 kb and 37 kb replaced by 6.4 kb." src="/img/pangenome/worm_sup35_lanes.png" />
+<Figure caption="sup-35 and pha-1 with CB4856, DL238 and QX1211 as lanes, read from the walk file (top) and from each assembly's minimap2 alignment (bottom). CB4856's lanes run straight through; DL238's minimap2 lane reads 37 kb replaced by 6.4 kb." src="/img/pangenome/worm_sup35_lanes.png" />
 
 CB4856 has ce11's allele in the callset, and both its lanes run collinear with
 ce11. DL238's lanes are close in length to its 6.5 kb allele in the callset, and

@@ -49,7 +49,8 @@ Each lane has a separate scale, printed in its header:
   (`122 kb replaced by 49 kb`) and inversions of 10 kb or more against the
   anchor. A gap reaching past the window, holding a piece of the other strand,
   such as an inversion's breakpoints, or stepping back to anchor an earlier
-  piece holds, as a copy does, states nothing
+  piece holds, as a copy does, states nothing. Walk lanes from a graph show no
+  changes chip
 - **Ticks** fall at one interval shared by every lane
 - **`also at`** names a second stretch the window aligns to, a window or more
   away from the one the lane draws
