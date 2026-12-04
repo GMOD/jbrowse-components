@@ -27,7 +27,12 @@ An open-source genome browser for the web, the desktop, and your own app.
   [jbrowse-img (headless CLI SVG export)](https://jbrowse.org/jb2/docs/jbrowse-img/)
   ·
   [jbrowse-capture (headless browser automation screenshot capture)](https://jbrowse.org/jb2/docs/jbrowse-capture/)
-- AI agents: [AI agents](https://jbrowse.org/jb2/docs/agents/)
+- [AI agents](https://jbrowse.org/jb2/docs/agents/)
+
+The tutorials cover usage of the app from multiple 'perspectives' e.g.
+point-and-click desktop usage, CLI loading of tracks for website admins, AI
+agent approach, CLI image generation, and more:
+https://jbrowse.org/jb2/docs/tutorials/
 
 ## Get help
 
