@@ -1,4 +1,10 @@
-import { hasParent, isAlive, types } from '@jbrowse/mobx-state-tree'
+import {
+  asModelType,
+  getType,
+  hasParent,
+  isAlive,
+  types,
+} from '@jbrowse/mobx-state-tree'
 
 import {
   applyConfSettings,
@@ -330,7 +336,8 @@ function stateModelFactory() {
        * it; any other object, `encoding` among them, names members inside it and
        * leaves the rest. Keys that are not slots
        * come back in `unapplied` as `{ key, reason }`, so a caller can tell a
-       * misspelling from a key that has an action instead of a slot.
+       * misspelling from a key that has an action instead of a slot, or that
+       * is a property of the display with no action (`display-prop`).
        *
        * `allowSetters` also routes a non-slot key to a single-argument action
        * named `set<Key>`. It is off by default because session specs, share
@@ -342,8 +349,8 @@ function stateModelFactory() {
        * A key whose write threw is reported in `failed`. Only `failed` means
        * the caller passed a bad value. `unapplied` needs the caller's own
        * context to read: `showTrackGeneric` spreads the same settings into the
-       * display's snapshot, so a declared prop (`resolution`) has already
-       * landed by the time it reports here, while the restyle path spreads
+       * display's snapshot, so a `display-prop` key has already landed by
+       * the time it reports here, while the restyle path spreads
        * nothing and every entry there did nothing.
        *
        * A per-key error does not abort the remaining keys. A caller
@@ -370,7 +377,12 @@ function stateModelFactory() {
           ]
           if (typeof setter !== 'function') {
             unapplied.push(
-              noSlotSetting(getConfigurationSchemaMetadata(configuration), key),
+              Object.hasOwn(asModelType(getType(self)).properties, key)
+                ? { key, reason: 'display-prop' }
+                : noSlotSetting(
+                    getConfigurationSchemaMetadata(configuration),
+                    key,
+                  ),
             )
           } else if (!options?.allowSetters) {
             unapplied.push({ key, reason: 'setter-only' })

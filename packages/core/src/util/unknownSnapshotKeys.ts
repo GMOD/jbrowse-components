@@ -39,6 +39,9 @@ export type UnappliedReason =
   | 'no-slot'
   // not a config slot, but a `set<Key>` action exists
   | 'setter-only'
+  // a property of the display model with no setter, which only the snapshot
+  // a first show or a display switch builds can set
+  | 'display-prop'
   // `type` picks which display to build; it is not a setting
   | 'display-type'
 
@@ -120,7 +123,10 @@ export function unappliedSettingsMessages(
   const pointed = unapplied.filter(e => isPointed(e))
   const rest = unapplied.filter(e => !isPointed(e))
   const setterOnly = rest.filter(e => e.reason === 'setter-only')
-  const unknown = rest.filter(e => e.reason !== 'setter-only')
+  const displayProps = rest.filter(e => e.reason === 'display-prop')
+  const unknown = rest.filter(
+    e => e.reason !== 'setter-only' && e.reason !== 'display-prop',
+  )
   return [
     ...(pointed.length
       ? [
@@ -131,7 +137,20 @@ export function unappliedSettingsMessages(
       : []),
     ...(unknown.length ? [unknownKeysMessage(label, keys(unknown))] : []),
     ...(setterOnly.length ? [setterOnlyMessage(label, keys(setterOnly))] : []),
+    ...(displayProps.length
+      ? [displayPropMessage(label, keys(displayProps))]
+      : []),
   ]
+}
+
+/**
+ * What a surface calls a display property sent to a display already built: the
+ * display takes it, but only when a first show or a display switch builds it.
+ */
+export function displayPropMessage(label: string, keys: string[]) {
+  return `${label} did not apply ${keys.join(', ')}: ${
+    keys.length > 1 ? 'they are properties' : 'it is a property'
+  } of the display, set only when a first show or a display switch builds it.`
 }
 
 /**

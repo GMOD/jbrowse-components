@@ -316,8 +316,9 @@ More detail on the building helpers:
 - `applyDisplaySettings` returns `{ applied, unapplied, failed }`: `failed` is a
   key the display declares and could not set (a wrongly typed value included).
   `unapplied` holds `{ key, reason }` — `no-slot` for a key no slot covers,
-  misspellings included, and `setter-only` for one the display takes through a
-  `set<Key>` action, which you call yourself.
+  misspellings included, `setter-only` for one the display takes through a
+  `set<Key>` action, which you call yourself, and `display-prop` for a property
+  of the display that only a first show or a display switch sets.
 - `jb.addView` goes through the same launcher a spec uses, a ProteinView's
   `connectedView` shorthand included.
 - `settleMs: 0` skips the settle in `jb.addTrack`, `jb.addView`, `jb.setSession`

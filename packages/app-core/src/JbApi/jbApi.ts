@@ -73,6 +73,7 @@ import type {
   AbstractSessionModel,
   AbstractViewModel,
   FileLocation,
+  TrackContainer,
 } from '@jbrowse/core/util/types'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
@@ -2090,10 +2091,11 @@ async function showCatalogTrack(
       `"${conf.trackId}" is in the catalog already, so ${fileArgs.join(' and ')} would be ignored — drop ${fileArgs.length > 1 ? 'them' : 'it'}, or pass a location to add a new file.`,
     )
   }
+  const assemblies = getConfAssemblyNamesOrNone(conf, session.assemblyManager)
   const track = {
     trackId: conf.trackId,
     trackType: conf.type,
-    assembly: getConfAssemblyNamesOrNone(conf, session.assemblyManager)[0],
+    assembly: assemblies[0],
   }
   const adapterType = (conf.adapter as { type?: string } | undefined)?.type
   const summary = { ...track, ...(adapterType ? { adapterType } : {}) }
@@ -2106,11 +2108,37 @@ async function showCatalogTrack(
         ...(await showTrack(
           pluginManager,
           session,
-          { ...track, adapter: { type: adapterType } },
+          { ...track, assemblies, adapter: { type: adapterType } },
           args,
           signal,
         )),
       }
+}
+
+// A view that keeps its tracks in containers (a synteny view's bands) takes a
+// track in the one container drawn between the track's own assemblies
+function containerFor(
+  session: AbstractSessionModel,
+  view: AbstractViewModel,
+  containers: TrackContainer[],
+  assemblies: string[],
+) {
+  const holding = containers.filter(c =>
+    assemblies.every(a =>
+      c.assemblyNames?.some(name =>
+        isSameAssemblyName(name, a, session.assemblyManager),
+      ),
+    ),
+  )
+  const listed = containers
+    .map((c, i) => `${i}: ${c.assemblyNames?.join(' and ') ?? 'no assembly'}`)
+    .join('; ')
+  if (holding.length !== 1) {
+    throw new Error(
+      `${holding.length ? 'Several' : 'None'} of ${describeView(session, view)}'s track containers ${holding.length ? 'hold' : 'holds'} a track on ${assemblies.join(' and ') || 'no assembly'} (${listed}) — show it through one: jb.view("${view.id}").trackContainers[i].launchTrack(trackId)`,
+    )
+  }
+  return holding[0]!
 }
 
 async function showTrack(
@@ -2121,6 +2149,7 @@ async function showTrack(
     trackType: string
     adapter?: { type?: unknown }
     assembly?: string
+    assemblies?: string[]
   },
   args: Pick<AddTrackOptions, 'viewId' | 'settings' | 'settleMs'>,
   signal?: AbortSignal,
@@ -2135,8 +2164,21 @@ async function showTrack(
   // would run against a session that does not hold the track yet, and report
   // ready over it
   const settings = { ...args.settings }
-  await viewSelf(view).launchTrack!(track.trackId, {}, settings)
+  const target = view.trackContainers
+    ? containerFor(
+        session,
+        view,
+        view.trackContainers,
+        track.assemblies ?? (track.assembly ? [track.assembly] : []),
+      )
+    : viewSelf(view)
+  await target.launchTrack!(track.trackId, {}, settings)
   const report = args.settings ? takeLaunchSettingsReport(settings) : undefined
+  if (!viewTracks(view).some(t => t.configuration.trackId === track.trackId)) {
+    throw new Error(
+      `${describeView(session, view)} was asked to show "${track.trackId}" and does not hold it afterwards — jb.sessionSummary() lists what each view shows`,
+    )
+  }
   // 0 skips the settle, so several adds can share one jb.waitReady
   const settleMs = args.settleMs ?? ADD_TRACK_SETTLE_MS
   return {

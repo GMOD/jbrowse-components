@@ -66,6 +66,7 @@ const TestDisplay = types
       // does not depend on
       configuration: configSchema,
       resolution: 1,
+      layoutMode: 'stack',
     }),
   )
   .actions(self => ({
@@ -248,4 +249,17 @@ test('null resets a member at any depth of a namespace', () => {
   expect(readConfObject(display.configuration, ['scales', 'y', 'type'])).toBe(
     'linear',
   )
+})
+
+// A display property with no action lands only through the snapshot a first
+// show or a switch builds; on a built display, `no-slot` read as a misspelling
+test('a display property with no action is display-prop, not unknown', () => {
+  const display = makeDisplay()
+  expect(
+    display.applyDisplaySettings({ layoutMode: 'pack', nonsense: 1 }).unapplied,
+  ).toEqual([
+    { key: 'layoutMode', reason: 'display-prop' },
+    { key: 'nonsense', reason: 'no-slot' },
+  ])
+  expect(display.layoutMode).toBe('stack')
 })

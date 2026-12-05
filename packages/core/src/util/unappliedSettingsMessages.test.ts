@@ -76,3 +76,19 @@ test('the other keys keep their own sentences', () => {
     'ReportDisplay for track "t" did not apply scrollTop: no config slot takes it. Call setScrollTop on the display instead.',
   ])
 })
+
+test('a display property names the shows that set it, not an unknown key', () => {
+  expect(
+    unappliedSettingsMessages(
+      label,
+      [
+        { key: 'layoutMode', reason: 'display-prop' },
+        { key: 'nonsense', reason: 'no-slot' },
+      ],
+      {},
+    ),
+  ).toEqual([
+    'ReportDisplay for track "t" ignored unknown key(s): nonsense',
+    'ReportDisplay for track "t" did not apply layoutMode: it is a property of the display, set only when a first show or a display switch builds it.',
+  ])
+})

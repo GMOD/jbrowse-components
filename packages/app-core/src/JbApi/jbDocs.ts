@@ -20,7 +20,7 @@ const TOPICS = {
   },
   'several-views': {
     about: 'viewId when views nest or several are open, view.report',
-    text: `Views nest and several can be open. jb.view(viewId) is the open view, viewId optional, and jb.view(), jb.trackModel(trackId), jb.visibleRegions(), jb.addTrack and jb.getFeatures over a visible region throw naming the candidates rather than picking one when more than one view could answer: pass viewId (from jb.sessionSummary()) to say which. A synteny or breakpoint view's viewId also covers its rows: the named view answers when it can, and otherwise its rows do. A plugin view such as ProteinView or MsaView publishes view.report: what its launch resolved and the failed steps it worked around, as plain data.`,
+    text: `Views nest and several can be open. jb.view(viewId) is the open view, viewId optional, and jb.view(), jb.trackModel(trackId), jb.visibleRegions(), jb.addTrack and jb.getFeatures over a visible region throw naming the candidates rather than picking one when more than one view could answer: pass viewId (from jb.sessionSummary()) to say which. A synteny or breakpoint view's viewId also covers its rows: the named view answers when it can, and otherwise its rows do. jb.addTrack puts a synteny track on the band drawn between its assemblies; view.trackContainers[i].launchTrack(trackId) picks a band yourself. A plugin view such as ProteinView or MsaView publishes view.report: what its launch resolved and the failed steps it worked around, as plain data.`,
   },
   'session-document': {
     about: 'setSession, the session rewritten as a document',
