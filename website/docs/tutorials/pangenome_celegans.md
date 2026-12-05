@@ -69,12 +69,14 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 sudo apt install bcftools tabix minimap2 sra-toolkit samtools
 # or conda, which has every tool above
 conda install -c bioconda -c conda-forge minigraph k8 bcftools htslib \
-  gfatools ncbi-datasets-cli minimap2 purge_dups sra-tools samtools
+  gfatools ncbi-datasets-cli ucsc-twobittofa minimap2 purge_dups sra-tools \
+  samtools
 # or Linux x86_64 binaries for the tools apt lacks
 wget -P ~/.local/bin \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/datasets \
-  https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat
-chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat
+  https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat \
+  https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/twoBitToFa
+chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat ~/.local/bin/twoBitToFa
 # any platform
 cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next

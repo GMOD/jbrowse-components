@@ -591,10 +591,15 @@ Load a pangenome graph of wild C. elegans strains and a callset with one row per
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_celegans/
 
 - https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.2bit
+- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/celegans_synteny_loci.json
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_nonhuman.json
 - https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.bubbles.bed.gz
 - https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.fold10000.graph.bed.gz
 - https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz
+- https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/CB4856_chrV.fa.gz
+- https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/CB4856_vs_ce11.paf
+- https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/DL238_chrV.fa.gz
+- https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/DL238_vs_ce11.paf
 - https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_hifi.plg1.bam
 - https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_illumina.plg1.bam
 - https://jbrowse.org/demos/celegans_pangenome/vsref/CB4856_vs_ce11.pif.gz
