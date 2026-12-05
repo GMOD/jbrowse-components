@@ -650,7 +650,6 @@ The walk files come from the commands under
 - [](/docs/tutorials/pangenome_ecoli)
 - [](/docs/tutorials/pangenome_cactus)
 - [](/docs/user_guides/graph_genome_view)
-- [panbandage](https://gmod.org/panbandage/)
 
 ## External links
 
@@ -665,6 +664,7 @@ The walk files come from the commands under
 - [ggbandage](https://github.com/GMOD/ggbandage) and
   [ggtubemap](https://github.com/GMOD/ggtubemap): R packages that draw a region
   of a walk file as ggplot2 layers.
+- [panbandage](https://gmod.org/panbandage/)
 
 ## Citations
 

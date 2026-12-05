@@ -387,7 +387,6 @@ gives their provenance.
 - [](/docs/user_guides/maf_track)
 - [](/docs/tutorials/pangenome_mouse)
 - [](/docs/tutorials/pangenome_cattle)
-- [panbandage](https://gmod.org/panbandage/)
 
 ## External links
 
@@ -404,6 +403,7 @@ gives their provenance.
 - [ggtubemap](https://github.com/GMOD/ggtubemap), which draws
   [HLA-A's haplotypes](https://github.com/GMOD/ggtubemap#from-a-walk-file) as a
   tube map in ggplot2.
+- [panbandage](https://gmod.org/panbandage/)
 
 ## Citations
 

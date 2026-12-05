@@ -227,7 +227,6 @@ gives their provenance.
 - [](/docs/tutorials/hg002_haplotypes)
 - [](/docs/tutorials/allvsall_synteny)
 - [](/docs/config_guides/grouping_and_ordering)
-- [panbandage](https://gmod.org/panbandage/)
 
 ## External links
 
@@ -242,6 +241,7 @@ gives their provenance.
 - [ggtubemap](https://github.com/GMOD/ggtubemap), which draws haplotypes against
   each other as a tube map in ggplot2,
   [colored by phase](https://github.com/GMOD/ggtubemap#colour-by-anything).
+- [panbandage](https://gmod.org/panbandage/)
 
 ## Citations
 

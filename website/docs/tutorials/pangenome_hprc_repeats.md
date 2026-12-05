@@ -599,7 +599,6 @@ bash build_amylase_haplotypes.sh
 
 - [](/docs/tutorials/pangenome_hprc)
 - [](/docs/tutorials/pangenome_hprc_haplotypes)
-- [panbandage](https://gmod.org/panbandage/)
 
 ## External links
 
@@ -611,6 +610,7 @@ bash build_amylase_haplotypes.sh
 - [ggtubemap](https://github.com/GMOD/ggtubemap), which draws
   [a tandem repeat near LPA](https://github.com/GMOD/ggtubemap#from-a-walk-file)
   as a tube map in ggplot2.
+- [panbandage](https://gmod.org/panbandage/)
 
 ## Citations
 
