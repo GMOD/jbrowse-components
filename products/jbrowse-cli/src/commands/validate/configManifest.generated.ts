@@ -6837,6 +6837,12 @@ export const configManifest: ConfigManifest = {
         "fetchSizeLimit",
         "mouseover"
       ],
+      "misnamed": {
+        "lanes": [
+          "rows.sort",
+          "rows.kept"
+        ]
+      },
       "stateModelProps": [
         "id",
         "type",

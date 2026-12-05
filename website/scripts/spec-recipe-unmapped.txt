@@ -19,10 +19,13 @@ genes.data
 genotypes.show
 height
 hideHeader
+key
 labels
+layers
 layout.engine
 layout.mode
-legend.placement
+layoutEngine
+layoutMode
 links
 loadedRegion
 loadedTrackId

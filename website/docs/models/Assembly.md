@@ -25,7 +25,7 @@ names.
 | --- | --- |
 | <span id="volatile-error">**error**</span><br><code>unknown</code> |  |
 | <span id="volatile-loadingp">**loadingP**</span><br><code>Promise&lt;void&gt; &#124; undefined</code> |  |
-| <span id="volatile-adapterloads">**adapterLoads**</span><br><code>QuickLRU&lt;string, Promise&lt;RefNameAliases&gt;&gt;</code> |  |
+| <span id="volatile-adapterloads">**adapterLoads**</span><br><code>PromiseCache&lt;RefNameAliases&gt;</code> |  |
 | <span id="volatile-regions">**regions**</span><br><code>BasicRegion[] &#124; undefined</code> |  |
 | <span id="volatile-refnamealiases">**refNameAliases**</span><br><code>RefNameAliases &#124; undefined</code> |  |
 | <span id="volatile-sequenceroles">**sequenceRoles**</span><br><code>Map&lt;string, SequenceRole&gt; &#124; undefined</code> | canonical refName -> the sequence's role and molecule type, from an alias source that states them (an NCBI sequence report) |

@@ -14,6 +14,7 @@
     { "path": "../../plugins/variants/tsconfig.build.esm.json" },
     { "path": "../../plugins/wiggle/tsconfig.build.esm.json" },
     { "path": "../add-track-core/tsconfig.build.esm.json" },
+    { "path": "../alignments-core/tsconfig.build.esm.json" },
     { "path": "../core/tsconfig.build.esm.json" }
   ]
 }
