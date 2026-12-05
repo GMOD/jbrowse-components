@@ -12,6 +12,7 @@ encoding.color
 encoding.opacity
 extent
 facet
+frame
 gene
 geneGlyphMode
 genes.data
