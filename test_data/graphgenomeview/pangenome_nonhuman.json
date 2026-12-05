@@ -168,6 +168,30 @@
     },
     {
       "type": "GraphTrack",
+      "trackId": "mouse_minigraph_walks",
+      "name": "Mouse strains through the pangenome, read from the walk file",
+      "assemblyNames": ["mm39"],
+      "adapter": {
+        "type": "GfaTabixAdapter",
+        "walksUri": "https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.mm39",
+        "coarse": {
+          "uri": "https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.fold10000",
+          "format": 2,
+          "aboveBpPerPx": 1000
+        },
+        "assemblyNameToPanSN": {
+          "mm39": "mm39#0"
+        }
+      },
+      "displays": [
+        {
+          "type": "LinearGraphDisplay",
+          "displayId": "mouse_minigraph_walks-LinearGraphDisplay"
+        }
+      ]
+    },
+    {
+      "type": "GraphTrack",
       "trackId": "mouse_minigraph_tier",
       "name": "Mouse strain pangenome: variants under 10 kb folded (coarse tier)",
       "assemblyNames": ["mm39"],

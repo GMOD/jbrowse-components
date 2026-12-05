@@ -46,8 +46,8 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 - [`minigraph`](https://github.com/lh3/minigraph), to build a graph like this
   one
 - [`gfatools`](https://github.com/lh3/gfatools), for the graph's bubbles
-- [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) 5.0.0 or later, for the
-  segment index and the coarse tier
+- [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) 5.2.0 or later, for the
+  walk file and the coarse tier
 
 <!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,minigraph,gfatools,gfa-to-tabix -->
 
@@ -80,7 +80,7 @@ your own.
 | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | Mm39 (GRCm39)                                                                      | [mm39.fa.gz](https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.fa.gz)                                                     |
 | The strain assemblies, one GenArk folder per GenBank accession                     | [GCA/](https://hgdownload.soe.ucsc.edu/hubs/GCA/)                                                                                    |
-| Segments and links, the graph's nodes and edges at their reference coordinates     | [mouse-mm39-minigraph.graph.bed.gz](https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.graph.bed.gz)                     |
+| Each strain's walk through the graph, filed by its place on mm39                   | [mouse-mm39-minigraph.mm39.walks.gz](https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.mm39.walks.gz)                   |
 | Bubbles, where the strains' paths split and rejoin                                 | [mouse-mm39-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.bubbles.bed.gz)                 |
 | The whole-chromosome overview, with variants under 10 kb folded into the reference | [mouse-mm39-minigraph.fold10000.graph.bed.gz](https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.fold10000.graph.bed.gz) |
 
@@ -148,10 +148,14 @@ To open the _Dock2_ bubble:
 ## Load the graph in your own JBrowse {#load-the-graph}
 
 The portal's launches load these tracks for you. In your own JBrowse, we'll load
-the reference, then the graph and its bubbles. The graph track's `uri` is the
-file prefix the indexing commands under
-[Build the mouse graph](#build-the-mouse-graph) write, and the `uri`s below are
-our hosted copy, so swap the prefix for your own build.
+the reference, then the graph and its bubbles. The graph track reads the walk
+file, which lists each strain's route through the graph, as
+[Make the walk file](#make-the-walk-file) shows. `walksUri` is the file's
+prefix, and `coarse` names the overview the build folds at 10 kb, which the
+track draws when zoomed out to a whole chromosome. The graph names the
+reference's sequences `mm39#0#chr13`, so `assemblyNameToPanSN` maps the assembly
+to that prefix. The URLs below are our hosted copy, so swap both prefixes for
+your own build's.
 
 ```json addassembly genome=mm39
 {
@@ -167,23 +171,19 @@ our hosted copy, so swap the prefix for your own build.
 ```json addtrack
 {
   "type": "GraphTrack",
-  "trackId": "mouse_minigraph_segments",
-  "name": "Mouse strain pangenome (rGFA segments)",
+  "trackId": "mouse_minigraph_walks",
+  "name": "Mouse strains through the pangenome, read from the walk file",
   "assemblyNames": ["mm39"],
   "adapter": {
     "type": "GfaTabixAdapter",
-    "uri": "https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph",
-    "format": 2,
+    "walksUri": "https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.mm39",
     "coarse": {
       "uri": "https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.fold10000",
       "format": 2,
       "aboveBpPerPx": 1000
-    }
-  },
-  "displays": [
-    { "type": "LinearGraphDisplay" },
-    { "type": "LinearBasicDisplay" }
-  ]
+    },
+    "assemblyNameToPanSN": { "mm39": "mm39#0" }
+  }
 }
 ```
 
@@ -226,16 +226,7 @@ that its segments take rank 0, the earliest build order:
 minigraph -cxggs -t 8 mm39.chr13.fa strain1.chr13.fa strain2.chr13.fa > chr13.gfa
 ```
 
-The commands below turn the joined graph into the files above: the segment and
-link index and the coarse tier, in the contig layout, and the bubbles. The
-track's `uri` is the prefix the first command writes.
-
-<!-- from: scripts/build_mouse_pangenome.sh -->
-
-```bash
-# --layout contig: each segment under its coordinate on its source contig
-gfa-to-tabix mouse-mm39-minigraph.rgfa.gz --layout contig -o mouse-mm39-minigraph
-```
+The commands below turn the joined graph into the bubbles and the coarse tier:
 
 <!-- from: scripts/build_mouse_pangenome.sh -->
 
@@ -249,8 +240,44 @@ tabix -f -C -p bed mouse-mm39-minigraph.bubbles.bed.gz
 <!-- from: scripts/build_mouse_pangenome.sh -->
 
 ```bash
-# --below: fold variants under 10 kb into the reference, in the same layout
+# --below: fold variants under 10 kb into the reference
+# --layout contig: each segment under its coordinate on its source contig
 gfa-to-tabix fold mouse-mm39-minigraph.rgfa.gz --below 10000 --layout contig -o mouse-mm39-minigraph.fold10000
+```
+
+## Make the walk file
+
+The walk file comes from one more mapping of each strain onto the graph, a
+chromosome at a time. `--vc` writes each alignment's path as segment ids, and
+`gfa-to-tabix from-gaf` turns each contig's alignments into walks. A walk starts
+where the alignment puts its first node, its other nodes follow by their
+lengths, and it ends where the contig and the graph part by more than 1 kb.
+
+<!-- from: scripts/build_mouse_pangenome.sh -->
+
+```bash
+# --vc: the path as segment ids, which from-gaf reads
+minigraph -cxasm --vc -t 2 chr13.gfa strain1.chr13.fa > strain1.chr13.gaf
+```
+
+The joined graph renumbers each chromosome's segments, so the alignments'
+segment ids are shifted to match before the chromosomes' alignments are joined
+into one file per strain. chr13 is the 13th chromosome joined, so its ids move
+up by 130,000,000:
+
+```bash
+perl -pe 's/([<>])s(\d+)/$1."s".($2 + 130000000)/ge' strain1.chr13.gaf >> strain1.gaf
+```
+
+<!-- from: scripts/build_mouse_pangenome.sh -->
+
+```bash
+# one GAF per strain, the reference left out: its walk comes from the rGFA's
+#   own tags
+gfa-to-tabix from-gaf mouse-mm39-minigraph.rgfa.gz strain1.gaf strain2.gaf -o walks.gfa.gz
+# --walks: write mouse-mm39-minigraph.mm39.walks.gz and its index, in mm39's
+#   coordinates
+gfa-to-tabix walks.gfa.gz --walks --refs mm39 -o mouse-mm39-minigraph
 ```
 
 ## Reproduce it end to end
@@ -259,13 +286,15 @@ gfa-to-tabix fold mouse-mm39-minigraph.rgfa.gz --below 10000 --layout contig -o 
 runs the whole build on Linux, since it needs GNU tools. It downloads about 30
 GB, writes about 50 GB of per-chromosome FASTA, holds 30 GB of memory free for
 each `minigraph` job, and takes about 27 hours of `minigraph` time at two
-chromosomes at once on 8 threads each. It:
+chromosomes at once on 8 threads each, then about 4 hours for the walk file's
+mapping. It:
 
 - downloads the assemblies
 - extracts each chromosome, renamed to PanSN (`sample#haplotype#contig`)
 - runs `minigraph` per chromosome
 - joins the chromosomes with segment ids renumbered
-- indexes the joined graph with the three commands above
+- writes the bubbles and the coarse tier
+- maps each strain onto the graph once more and writes the walk file
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_mouse_pangenome.sh

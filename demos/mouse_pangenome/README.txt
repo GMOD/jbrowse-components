@@ -114,6 +114,18 @@ Files
                                             replaces, carrying a CIGAR so an
                                             insertion draws at its real size
 
+  mouse-mm39-minigraph.mm39.walks.gz        each strain's path through the
+    (+ .idx)                                graph, from one more mapping of each
+                                            chromosome onto its chromosome's
+                                            graph with minigraph -cxasm --vc,
+                                            the segment ids renumbered as the
+                                            joined graph numbers them, turned
+                                            into walks by gfa-to-tabix 5.2.0
+                                            from-gaf and --walks --refs mm39.
+                                            GfaTabixAdapter takes the prefix
+                                            mouse-mm39-minigraph.mm39 as
+                                            walksUri
+
 Retired files
 -------------
 

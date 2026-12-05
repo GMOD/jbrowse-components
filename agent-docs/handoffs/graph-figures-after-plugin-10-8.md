@@ -1,6 +1,6 @@
 ---
 name: graph-figures-after-plugin-10-8
-description: "Graph plugin 10.29 is live (bandage-core 21.1.0, Hops) and the 10.28 reshoot is published; left: moving the mouse, bovine and C. elegans pages and the portal to walk files. The paper is submitted and out of scope."
+description: "Graph plugin 10.29 is live (bandage-core 21.1.0, Hops) and the 10.28 reshoot is published; left: moving the bovine and C. elegans pages and the portal to walk files. The paper is submitted and out of scope."
 ---
 
 # Graph figures after plugin 10.28
@@ -50,6 +50,13 @@ Colin prefers graph tracks on the walk format over the segment index.
   the callouts moved from `s25454` to `25454`. **Drop `rice_minigraph_segments`
   from `pangenome_nonhuman.json` after the next docs deploy**: the live rice
   page's links still name it.
-- **Move the other pangenome pages to the walk file**, one per pass: mouse,
-  bovine, C. elegans, then jb2hubs' portal, which still reads the fly and rice
-  segment indexes (so both builds keep writing them).
+- **Mouse reads the walk file** (2026-12-05): `mouse_minigraph_walks` reads
+  `demos/mouse_pangenome/mouse-mm39-minigraph.mm39.walks.gz`, built on ada in
+  `/mnt/sdb/cdiesh/mouseWalks/` (`walks.sh`: 359 per-chromosome `--vc` maps,
+  ten at a time at up to 75 GB, about four hours). Its callouts anchor on the
+  walk graph's merged nodes (`ins:130037900:16471:130037902` at Nnt,
+  `110010677~110010688` at Dock2). **Drop `mouse_minigraph_segments` with
+  `rice_minigraph_segments` after the next docs deploy.**
+- **Move the other pangenome pages to the walk file**, one per pass: bovine,
+  C. elegans, then jb2hubs' portal, which still reads the fly, rice and mouse
+  segment indexes (so those builds keep writing them).

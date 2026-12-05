@@ -40,7 +40,7 @@ const dock2Spec: ScreenshotSpec = {
             type: 'LinearBasicDisplay',
             height: 52,
           },
-          graphTrack('mouse_minigraph_segments', {
+          graphTrack('mouse_minigraph_walks', {
             layout: { mode: 'force', engine: 'stress' },
             data: { limits: { bp: cutNear(44_453) } },
             height: 600,
@@ -62,18 +62,18 @@ const dock2Spec: ScreenshotSpec = {
       text: 'C57BL/6J, the reference',
       fontSize: 18,
       leader: true,
-      anchor: { graphNode: 's110010685+' },
-      dx: 160,
-      dy: -110,
+      anchor: { graphNode: '110010677~110010688+' },
+      dx: 40,
+      dy: 150,
     },
     {
       type: 'text',
       text: 'sequence C57BL/6J lacks',
       fontSize: 18,
       leader: true,
-      anchor: { graphNode: 's110050877+' },
-      dx: -150,
-      dy: 120,
+      anchor: { graphNode: 'ins:110010732:2826:110010735+' },
+      dx: 60,
+      dy: 210,
     },
   ],
 }

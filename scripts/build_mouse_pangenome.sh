@@ -29,10 +29,13 @@
 # mouse means either `minigraph --call` per assembly (bubble resolution, and it
 # also yields a VCF via misc/mgutils.js merge) or rebuilding with
 # minigraph-cactus, which writes per-haplotype walks. See the foot of this file.
+# The walks stage takes a third route: it maps each strain once more with
+# `minigraph --vc` and writes its path through the graph as a walk file, which
+# the JBrowse graph track reads.
 #
 # Requires: curl, gzip, samtools, bgzip + tabix (htslib), minigraph, gfatools,
-#           gawk (as `awk`), sort, flock, xargs, python3, node (npx) and
-#           gfa-to-tabix 5.0.0 or later
+#           gawk (as `awk`), sort, flock, xargs, perl, python3, node (npx) and
+#           gfa-to-tabix 5.2.0 or later
 # Usage:    bash scripts/build_mouse_pangenome.sh [outdir]
 #           THREADS=8 JOBS=2 MEM_FLOOR_GB=30 bash scripts/build_mouse_pangenome.sh
 #
@@ -46,7 +49,7 @@ set -euo pipefail
 
 OUTDIR="${1:-mouse_pangenome_build}"
 
-for tool in curl awk gzip bgzip samtools minigraph gfatools sort flock xargs gfa-to-tabix tabix; do
+for tool in curl awk gzip bgzip samtools minigraph gfatools sort flock xargs gfa-to-tabix tabix perl; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "error: '$tool' not found on PATH" >&2
     exit 1
@@ -302,6 +305,44 @@ fi
 echo "=== coarse tier: variants under 10 kb folded into the reference ==="
 [ -s "$PREFIX.fold10000.graph.bed.gz" ] ||
   gfa-to-tabix fold "$PREFIX.rgfa.gz" --below 10000 --layout contig -o "$PREFIX.fold10000"
+
+echo "=== walks: map each strain onto its chromosome's graph once more, as segment ids ==="
+# minigraph's rGFA has no W lines, so --vc writes each alignment's path as
+# segment ids, renumbered as the concatenation numbers them, and
+# `gfa-to-tabix from-gaf` turns the alignments into W lines: each node at the
+# contig position its alignment's CIGAR gives, a new W line where the contig
+# and the nodes part by more than 1 kb, and mm39's walk from its rank-0
+# segments.
+walk_one() {
+  c=$1 s=$2 out="walks/$1/$2.gaf"
+  [ -s "$out" ] && return 0
+  minigraph -cxasm --vc -t 2 "graph/$c.gfa" "chrom/$c/$s.$c.fa" >"$out.tmp" 2>"logs/walks.$c.$s.log"
+  mv "$out.tmp" "$out"
+}
+export -f walk_one
+for c in "${CHROMS[@]}"; do
+  mkdir -p "walks/$c"
+  for s in "${ORDER[@]:1}"; do
+    [ -s "chrom/$c/$s.$c.fa" ] && echo "$c $s"
+  done
+done | xargs -P "$((JOBS * 4))" -L1 bash -c 'walk_one "$@"' _
+GAFS=()
+for s in "${ORDER[@]:1}"; do
+  out="walks/$s.gaf"
+  GAFS+=("$out")
+  [ -s "$out" ] && continue
+  k=0
+  for c in "${CHROMS[@]}"; do
+    k=$((k + 1))
+    [ ! -s "walks/$c/$s.gaf" ] ||
+      perl -pe "s/([<>])s(\\d+)/\$1.'s'.(\$2 + $k * 10000000)/ge" "walks/$c/$s.gaf"
+  done >"$out.tmp"
+  mv "$out.tmp" "$out"
+done
+if [ ! -s "$PREFIX.mm39.walks.gz" ]; then
+  gfa-to-tabix from-gaf "$PREFIX.rgfa.gz" "${GAFS[@]}" -o walks/walks.gfa.gz
+  gfa-to-tabix walks/walks.gfa.gz --walks --refs mm39 -o "$PREFIX"
+fi
 
 echo
 echo "Built in $PWD:"

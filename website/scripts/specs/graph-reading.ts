@@ -268,7 +268,8 @@ const c4WalkPanelsSpec = c4ThreadsSpec('pangenome/hprc_c4_panels', 1022, {
 
 const NNT_WINDOW = 'chr13:119,440,000-119,600,000'
 
-// s130043141+ is the Nnt allele C57BL/6J lacks.
+// The walk file draws the Nnt allele C57BL/6J lacks, s130043141 and the
+// segments after it, as one 16,471 bp node: ins:130037900:16471:130037902.
 const nntHalosSpec: ScreenshotSpec = {
   mode: 'url',
   name: 'pangenome/graph_mouse_nnt_halos',
@@ -288,7 +289,7 @@ const nntHalosSpec: ScreenshotSpec = {
             type: 'LinearBasicDisplay',
             height: 52,
           },
-          graphTrack('mouse_minigraph_segments', {
+          graphTrack('mouse_minigraph_walks', {
             layout: { mode: 'force' },
             nodes: { encoding: { color: { field: 'position' } } },
             height: 420,
@@ -310,7 +311,7 @@ const nntHalosSpec: ScreenshotSpec = {
       fontSize: 17,
       maxWidth: 330,
       leader: true,
-      anchor: { graphNode: 's130043141+' },
+      anchor: { graphNode: 'ins:130037900:16471:130037902+' },
       dx: 160,
       dy: 40,
     },
