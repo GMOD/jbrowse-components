@@ -46,7 +46,7 @@ function paintedText(display: LinearVariantDisplayModel) {
     ctx,
     display.recordsLaidOutDataMap,
     display.renderBlocks,
-    display.host.visibleRegionsPx,
+    display.host.visibleBlocks,
     {
       canvasWidth: display.canvasWidthPx,
       bandHeight: display.topBands.reserved.records,

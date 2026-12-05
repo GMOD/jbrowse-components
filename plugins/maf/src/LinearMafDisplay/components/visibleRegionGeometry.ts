@@ -19,7 +19,7 @@ import type { MafRegionData } from '../../LinearMafRenderer/mafRenderingBackendT
  */
 export interface VisibleRegionsView {
   displayedRegions: { start: number; end: number }[]
-  visibleRegionsPx: {
+  visibleBlocks: {
     displayedRegionIndex: number
     start: number
     end: number
@@ -127,7 +127,7 @@ export function* eachVisibleRegion<T>(
 ) {
   const scale = 1 / view.bpPerPx
   const slack = CULL_SLACK_PX * view.bpPerPx + 1
-  for (const vr of view.visibleRegionsPx) {
+  for (const vr of view.visibleBlocks) {
     const data = dataMap.get(vr.displayedRegionIndex)
     const region = view.displayedRegions[vr.displayedRegionIndex]
     if (data !== undefined && region !== undefined) {

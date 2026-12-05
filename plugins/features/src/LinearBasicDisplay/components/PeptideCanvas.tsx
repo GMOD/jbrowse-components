@@ -17,7 +17,7 @@ import type { VisibleRegion } from './hitTesting.ts'
 // closure itself runs inside an effect, where MobX tracks nothing.
 const PeptideCanvas = observer(function PeptideCanvas({
   renderDataMap,
-  visibleRegionsPx,
+  visibleBlocks,
   viewInitialized,
   width,
   contentHeight,
@@ -26,7 +26,7 @@ const PeptideCanvas = observer(function PeptideCanvas({
   bpPerPx,
 }: {
   renderDataMap: ReadonlyMap<number, FeatureDataResult>
-  visibleRegionsPx: VisibleRegion[]
+  visibleBlocks: VisibleRegion[]
   viewInitialized: boolean
   width: number | undefined
   contentHeight: number
@@ -41,14 +41,14 @@ const PeptideCanvas = observer(function PeptideCanvas({
     width &&
     bpPerPx &&
     shouldRenderPeptideText(bpPerPx) &&
-    visibleRegionsPx.length > 0 ? (
+    visibleBlocks.length > 0 ? (
     <OverlayCanvas
       width={width}
       height={Math.max(0, bottom - top)}
       top={top}
       draw={ctx => {
         ctx.translate(0, -top)
-        drawPeptidesForRegions(ctx, renderDataMap, visibleRegionsPx, {
+        drawPeptidesForRegions(ctx, renderDataMap, visibleBlocks, {
           top,
           bottom,
         })

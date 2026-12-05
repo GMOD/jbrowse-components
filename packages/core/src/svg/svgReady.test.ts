@@ -38,7 +38,7 @@ describe('computeSvgReady', () => {
   })
 
   // The thunk is why a display sitting under a banner doesn't subscribe to the
-  // view's visibleRegionsPx/loadedRegions churn — awaitSvgReady's `when` would
+  // view's visibleBlocks/loadedRegions churn — awaitSvgReady's `when` would
   // otherwise re-evaluate on every pan behind the banner.
   it('does not evaluate dataCurrent once a terminal is set', () => {
     const dataCurrent = jest.fn(() => true)

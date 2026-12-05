@@ -17,7 +17,7 @@ Composition and fetch rules a display must not break:
   and `awaitingPrerequisite` must be narrower than the gate it explains.
 - The contract checks read everything `untracked`: they run inside the fetch
   autorun, so a tracked read is one more thing that re-fires the fetch.
-- `visibleRegionsPx` is a fresh array every frame, so an observer reading it
+- `visibleBlocks` is a fresh array every frame, so an observer reading it
   re-renders per frame. Publish the number off the host, clamped so it repeats
   (`contentRightEdgePx`).
 - **A hit test's index needs an observer.** A pointer handler runs untracked, so

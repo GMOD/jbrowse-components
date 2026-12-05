@@ -104,7 +104,7 @@ describe('FetchVisibleRegions fires on the viewport', () => {
     const { display, view } = setup()
     await quiet(display)
     const fetched = display.fetchLog[0]![0]!
-    const visible = view.visibleRegionsPx[0]!
+    const visible = view.visibleBlocks[0]!
     // half a screen each side, clamped to the displayed region
     expect(fetched.region.end - fetched.region.start).toBeGreaterThan(
       visible.end - visible.start,

@@ -17,7 +17,7 @@ function canvasFor(contentHeight: number, scrollBucket: number) {
   const { container } = render(
     <PeptideCanvas
       renderDataMap={new Map()}
-      visibleRegionsPx={[region]}
+      visibleBlocks={[region]}
       viewInitialized
       width={1000}
       contentHeight={contentHeight}

@@ -150,7 +150,7 @@ export function RenderLifecycleMixin() {
        *
        * The LGV mixins override it with `view.initialized`, because before the
        * view is measured its geometry throws by design (`view.width`, and so
-       * `visibleRegionsPx` / `trackWidthPx` with it) and a throw in either callback
+       * `visibleBlocks` / `trackWidthPx` with it) and a throw in either callback
        * is routed to `renderError` — surfacing "not measured yet" as the GPU
        * render-error banner. Because it's an observable read inside the autoruns,
        * the pair re-fires the moment it flips. This is the *precondition* axis

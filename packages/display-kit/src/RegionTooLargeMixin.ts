@@ -151,7 +151,7 @@ export default function RegionTooLargeMixin() {
        * #getter
        * The span on screen, or undefined until the view is measured: the half
        * of {@link gateViewport} the budget questions need. Split off because
-       * the identity half joins a string over `view.visibleRegionsPx`, which
+       * the identity half joins a string over `view.visibleBlocks`, which
        * rebuilds every gesture frame, and `aboveForceLoadFloor` sits under
        * `regionTooLarge` — every gated display rebuilt it per frame to ask
        * whether the span was 20 kb.
@@ -183,7 +183,7 @@ export default function RegionTooLargeMixin() {
           return undefined
         }
         const regions = containingHost(self)
-          .visibleRegionsPx.map(
+          .visibleBlocks.map(
             r =>
               `${r.displayedRegionIndex}:${r.refName}:${Math.floor(r.start)}-${Math.ceil(r.end)}`,
           )

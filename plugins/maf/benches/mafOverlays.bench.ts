@@ -191,7 +191,7 @@ function makeFrames(s: Shape, regionEnd: number, frames: number) {
   return Array.from({ length: frames }, (_, i) => {
     const start = Math.floor((span * i) / frames)
     return {
-      visibleRegionsPx: [
+      visibleBlocks: [
         {
           displayedRegionIndex: 0,
           start,

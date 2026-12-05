@@ -22,7 +22,7 @@ function regionData(refSeq: string, alignment: string): MafRegionData {
 
 const view = {
   displayedRegions: [{ start: 100, end: 110 }],
-  visibleRegionsPx: [
+  visibleBlocks: [
     {
       displayedRegionIndex: 0,
       start: 100,
@@ -59,7 +59,7 @@ test('reversed region mirrors label x positions through the region end', () => {
   const labels = computeVisibleLabels({
     view: {
       ...view,
-      visibleRegionsPx: [{ ...view.visibleRegionsPx[0]!, reversed: true }],
+      visibleBlocks: [{ ...view.visibleBlocks[0]!, reversed: true }],
     },
     rpcDataMap,
     rowHeight: 15,
@@ -120,8 +120,8 @@ describe('a region scrolled partly off screen', () => {
       view: {
         ...view,
         displayedRegions: [{ start: 100, end: 130 }],
-        visibleRegionsPx: [
-          { ...view.visibleRegionsPx[0]!, start: 100, end: 104.4, reversed },
+        visibleBlocks: [
+          { ...view.visibleBlocks[0]!, start: 100, end: 104.4, reversed },
         ],
       },
       rpcDataMap,
@@ -150,7 +150,7 @@ describe('two visible regions', () => {
       { start: 100, end: 105 },
       { start: 5000, end: 5005 },
     ],
-    visibleRegionsPx: [
+    visibleBlocks: [
       {
         displayedRegionIndex: 0,
         start: 100,
@@ -223,9 +223,7 @@ test('a walk starting mid-block counts the reference gaps before it', () => {
     view: {
       ...view,
       displayedRegions: [{ start: 100, end: 130 }],
-      visibleRegionsPx: [
-        { ...view.visibleRegionsPx[0]!, start: 110, end: 120 },
-      ],
+      visibleBlocks: [{ ...view.visibleBlocks[0]!, start: 110, end: 120 }],
     },
     rpcDataMap,
     rowHeight: 15,

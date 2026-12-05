@@ -72,7 +72,7 @@ export interface SvgReadyTerminals {
  *
  * `dataCurrent` is a **thunk**, evaluated only after the terminals are ruled
  * out, for the same MobX reason `computeDisplayPhase`'s `loading` is: freshness
- * typically reads the containing view's `visibleRegionsPx` / `loadedRegions`, and
+ * typically reads the containing view's `visibleBlocks` / `loadedRegions`, and
  * the `when()` in `awaitSvgReady` shouldn't subscribe to that churn while a
  * banner is up.
  */

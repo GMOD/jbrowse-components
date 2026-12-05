@@ -65,7 +65,7 @@ const VIEW = {
   initialized: true,
   trackWidthPx: 1000,
   bpPerPx: 1,
-  visibleRegionsPx: [VR],
+  visibleBlocks: [VR],
 } as unknown as LinearGenomeViewModel
 
 function Harness({

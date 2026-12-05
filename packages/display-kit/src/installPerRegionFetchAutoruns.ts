@@ -74,7 +74,7 @@ function planVisibleRegionFetch(
       | 'loadedRegions'
       | 'isCacheValid'
     >,
-  view: Pick<RegionHost, 'visibleRegionsPx' | 'bufferedVisibleRegions'>,
+  view: Pick<RegionHost, 'visibleBlocks' | 'bufferedVisibleRegions'>,
 ) {
   return planRegionFetch({
     error: self.error,
@@ -96,7 +96,7 @@ function planVisibleRegionFetch(
         getContainingTrack(self).configuration,
       ),
       onTrackAssembly: onTrackAssembly(self),
-      visibleRegionsPx: view.visibleRegionsPx,
+      visibleBlocks: view.visibleBlocks,
       bufferedVisibleRegions: view.bufferedVisibleRegions,
       loadedRegion: idx => self.loadedRegions.get(idx),
       isCacheValid: idx => self.isCacheValid(idx),
@@ -149,7 +149,7 @@ export function installPerRegionFetchAutoruns(self: PerRegionFetchHost) {
     { name: 'SettingsInvalidate' },
   )
 
-  // #autorun `view.visibleRegionsPx` | `lapseHeldFetch()` when `error` or `fetchCanceled` is set: clear both and bump `fetchGeneration`, keeping `loadedRegions` and the drawn canvas, so the fetch autorun asks for only the regions that never landed. Not `regionTooLarge`, which is derived and re-measured by the fetch autorun itself
+  // #autorun `view.visibleBlocks` | `lapseHeldFetch()` when `error` or `fetchCanceled` is set: clear both and bump `fetchGeneration`, keeping `loadedRegions` and the drawn canvas, so the fetch autorun asks for only the regions that never landed. Not `regionTooLarge`, which is derived and re-measured by the fetch autorun itself
   lapseHeldFetchOnViewportChange(self, {
     name: 'ClearBlockingStateOnViewportChange',
   })

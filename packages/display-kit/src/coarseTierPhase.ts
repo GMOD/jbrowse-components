@@ -29,7 +29,7 @@ export interface CoarseTierPhaseHost
 /**
  * Whether the tier is still waiting on its first read for what is on screen.
  * Whether a read has landed at all, not a per-region check against
- * `visibleRegionsPx`: that array rebuilds on every frame of every gesture, and
+ * `visibleBlocks`: that array rebuilds on every frame of every gesture, and
  * this feeds `displayPhase`. The read is cleared on navigation with the
  * payloads, so it cannot answer for a region the user has left, and a read that
  * committed nothing for a region still ends the wait — an empty tier is the
@@ -59,7 +59,7 @@ function coarseTierPending(
  *
  * The foundation is not consulted at all on that path, which is why it is
  * computed in the other arm rather than above the branch: its loading term
- * walks `visibleRegionsPx`, an array rebuilt on every frame of every gesture, and
+ * walks `visibleBlocks`, an array rebuilt on every frame of every gesture, and
  * a tier that never reads the answer should not be subscribed to it.
  */
 export function coarseTierDisplayPhase(

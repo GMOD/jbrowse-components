@@ -39,7 +39,7 @@ const baseOpts = (
   minReads: number,
 ): ComputeJunctionArcsOpts => ({
   rpcDataMap: new Map([[0, rpcData]]),
-  visibleRegionsPx: [{ refName: 'chr1', displayedRegionIndex: 0 }],
+  visibleBlocks: [{ refName: 'chr1', displayedRegionIndex: 0 }],
   // Wider than anything these fixtures project to, so the off-screen cull never
   // fires — every test below is about geometry, and the cull has its own.
   viewWidthPx: 10_000,
@@ -239,7 +239,7 @@ test('dedupes a junction shared across same-refName regions (collapsed introns)'
       [0, region0],
       [1, region1],
     ]),
-    visibleRegionsPx: [
+    visibleBlocks: [
       { refName: 'chr1', displayedRegionIndex: 0 },
       { refName: 'chr1', displayedRegionIndex: 1 },
     ],
@@ -272,7 +272,7 @@ test('a shared junction whose copies disagree on strand still renders once', () 
       [0, region(5, -1)],
       [1, region(8, 1)],
     ]),
-    visibleRegionsPx: [
+    visibleBlocks: [
       { refName: 'chr1', displayedRegionIndex: 0 },
       { refName: 'chr1', displayedRegionIndex: 1 },
     ],

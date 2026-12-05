@@ -171,7 +171,7 @@ const FeatureBody = observer(function FeatureBody({
     performMultiRegionHitDetection(
       model.laidOutDataMap,
       model.flatbushIndexes,
-      view.visibleRegionsPx,
+      view.visibleBlocks,
       canvasX,
       // model.scrollTop, not the live DOM scrollTop: the canvas paints at this
       // value and the DOM-to-model sync lags a frame mid-scroll.

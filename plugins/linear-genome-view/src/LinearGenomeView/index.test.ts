@@ -1286,7 +1286,7 @@ test('can perform bpToPx in a way that makes sense on things that happen outside
 // Renderer-level reversed tests (alignments reversedMirror.test.ts) hand
 // `reversed: true` straight to the render path — they can't prove the *model*
 // delivers one. The wiring is `displayedRegion.reversed` →
-// `dynamicBlocks.contentBlocks` → `view.visibleRegionsPx` → `buildRenderBlocks`
+// `dynamicBlocks.contentBlocks` → `view.visibleBlocks` → `buildRenderBlocks`
 // (the shared getter every GPU display's render call reads via
 // MultiRegionDisplayMixin.renderBlocks). This pins that whole chain, so a
 // display can't silently render a flipped region forward. The alignments-
@@ -1311,7 +1311,7 @@ describe('displayedRegion.reversed → buildRenderBlocks wiring', () => {
         reversed,
       },
     ])
-    return buildRenderBlocks(model.visibleRegionsPx)
+    return buildRenderBlocks(model.visibleBlocks)
   }
 
   it('a forward displayedRegion delivers reversed:false blocks', () => {
@@ -1396,7 +1396,7 @@ describe('bufferedVisibleRegions — the fetch-path contract', () => {
     model.setNewView(1, 10000) // bpPerPx 1, offsetPx 10000
     const bufferBp = Math.ceil(model.width * model.bpPerPx * 0.5)
     expect(bufferBp).toBe(400)
-    const [visible] = model.visibleRegionsPx
+    const [visible] = model.visibleBlocks
     const [buffered] = model.bufferedVisibleRegions
     expect(buffered!.region.start).toBe(Math.floor(visible!.start) - bufferBp)
     expect(buffered!.region.end).toBe(Math.ceil(visible!.end) + bufferBp)
@@ -1422,7 +1422,7 @@ describe('bufferedVisibleRegions — the fetch-path contract', () => {
     model.showAllRegions()
     expect(
       model.bufferedVisibleRegions.map(b => b.displayedRegionIndex),
-    ).toEqual(model.visibleRegionsPx.map(b => b.displayedRegionIndex))
+    ).toEqual(model.visibleBlocks.map(b => b.displayedRegionIndex))
   })
 
   // Orientation has to ride along with the fetch region, not just with the

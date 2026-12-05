@@ -8,7 +8,7 @@
 // The harness rules — interleave, min-of-rounds, run a control, check identity
 // before believing timing — are in `agent-docs/reference/BENCHMARKING.md`.
 //
-// THE QUESTION, as it stood. `junctionArcSections` read `view.visibleRegionsPx` and
+// THE QUESTION, as it stood. `junctionArcSections` read `view.visibleBlocks` and
 // `makeBpToScreenX(view)`, so it invalidates on every pan and zoom frame, and
 // inside it `mergeJunctions` rebuilds a string-keyed Map with one object per
 // junction from scratch. The merge answers to loaded data and two filter
@@ -328,9 +328,9 @@ const NO_DOWN_KEYS: ReadonlySet<string> = new Set()
 
 function visibleRegionJunctions(
   rpcDataMap: ReadonlyMap<number, WorkerPileupData>,
-  visibleRegionsPx: { refName: string; displayedRegionIndex: number }[],
+  visibleBlocks: { refName: string; displayedRegionIndex: number }[],
 ) {
-  return visibleRegionsPx.flatMap(region => {
+  return visibleBlocks.flatMap(region => {
     const data = rpcDataMap.get(region.displayedRegionIndex)
     return data ? [{ refName: region.refName, data }] : []
   })
@@ -349,11 +349,11 @@ const mergeOpts = { minReads: 2 }
 // ARM 1: whole — the frame before the split. Merges the visible regions, then projects.
 function frameWhole(
   rpcDataMap: ReadonlyMap<number, WorkerPileupData>,
-  visibleRegionsPx: { refName: string; displayedRegionIndex: number }[],
+  visibleBlocks: { refName: string; displayedRegionIndex: number }[],
 ) {
   return projectJunctionArcs(
     mergeJunctions(
-      visibleRegionJunctions(rpcDataMap, visibleRegionsPx),
+      visibleRegionJunctions(rpcDataMap, visibleBlocks),
       mergeOpts,
     ).values(),
     projectOpts,
@@ -370,11 +370,11 @@ function frameProject(merged: MergedJunction[]) {
 // control is far from 1.00 measured nothing. The duplication is deliberate.
 function frameControl(
   rpcDataMap: ReadonlyMap<number, WorkerPileupData>,
-  visibleRegionsPx: { refName: string; displayedRegionIndex: number }[],
+  visibleBlocks: { refName: string; displayedRegionIndex: number }[],
 ) {
   return projectJunctionArcs(
     mergeJunctions(
-      visibleRegionJunctions(rpcDataMap, visibleRegionsPx),
+      visibleRegionJunctions(rpcDataMap, visibleBlocks),
       mergeOpts,
     ).values(),
     projectOpts,
@@ -413,12 +413,11 @@ async function main() {
   const junctions = await loadFixture()
   const data = regionData(junctions)
   const rpcDataMap = new Map<number, WorkerPileupData>()
-  const visibleRegionsPx: { refName: string; displayedRegionIndex: number }[] =
-    []
+  const visibleBlocks: { refName: string; displayedRegionIndex: number }[] = []
   const regions: RegionJunctions[] = []
   for (let c = 0; c < COPIES; c++) {
     rpcDataMap.set(c, data)
-    visibleRegionsPx.push({
+    visibleBlocks.push({
       refName: junctions[0]!.refName,
       displayedRegionIndex: c,
     })
@@ -426,9 +425,9 @@ async function main() {
   }
   const merged = [...mergeJunctions(regions, mergeOpts).values()]
 
-  const outWhole = frameWhole(rpcDataMap, visibleRegionsPx)
+  const outWhole = frameWhole(rpcDataMap, visibleBlocks)
   const outProject = frameProject(merged)
-  const outControl = frameControl(rpcDataMap, visibleRegionsPx)
+  const outControl = frameControl(rpcDataMap, visibleBlocks)
   const diffProject = firstDifference(outWhole, outProject)
   const diffControl = firstDifference(outWhole, outControl)
   if (diffControl) {
@@ -441,12 +440,12 @@ async function main() {
   const sides = [
     {
       k: 'whole' as const,
-      run: () => frameWhole(rpcDataMap, visibleRegionsPx),
+      run: () => frameWhole(rpcDataMap, visibleBlocks),
     },
     { k: 'project' as const, run: () => frameProject(merged) },
     {
       k: 'ctl' as const,
-      run: () => frameControl(rpcDataMap, visibleRegionsPx),
+      run: () => frameControl(rpcDataMap, visibleBlocks),
     },
   ]
   for (let round = 0; round < ROUNDS; round++) {

@@ -33,7 +33,7 @@ function region(blocks: MafRegionData['blocks']): MafRegionData {
 
 const view = {
   displayedRegions: [{ start: 100, end: 400 }],
-  visibleRegionsPx: [
+  visibleBlocks: [
     {
       displayedRegionIndex: 0,
       start: 100,
@@ -130,7 +130,7 @@ test('rows without strand or chr are ignored', () => {
 test('blocks outside the visible span emit no marker but still set consensus', () => {
   const narrow = {
     ...view,
-    visibleRegionsPx: [{ ...view.visibleRegionsPx[0]!, start: 100, end: 140 }],
+    visibleBlocks: [{ ...view.visibleBlocks[0]!, start: 100, end: 140 }],
   }
   const rpcDataMap = new Map([
     [
@@ -153,7 +153,7 @@ test('blocks outside the visible span emit no marker but still set consensus', (
 test('a block straddling the visible start still draws', () => {
   const narrow = {
     ...view,
-    visibleRegionsPx: [{ ...view.visibleRegionsPx[0]!, start: 200, end: 400 }],
+    visibleBlocks: [{ ...view.visibleBlocks[0]!, start: 200, end: 400 }],
   }
   const rpcDataMap = new Map([
     [
@@ -173,8 +173,8 @@ test('a block straddling the visible start still draws', () => {
 describe('a region scrolled partly off screen', () => {
   const scrolled = (reversed: boolean) => ({
     ...view,
-    visibleRegionsPx: [
-      { ...view.visibleRegionsPx[0]!, start: 200, end: 400, reversed },
+    visibleBlocks: [
+      { ...view.visibleBlocks[0]!, start: 200, end: 400, reversed },
     ],
   })
   const rpcDataMap = new Map([
@@ -212,7 +212,7 @@ describe('two visible regions', () => {
       { start: 100, end: 200 },
       { start: 5000, end: 5100 },
     ],
-    visibleRegionsPx: [
+    visibleBlocks: [
       {
         displayedRegionIndex: 0,
         start: 100,

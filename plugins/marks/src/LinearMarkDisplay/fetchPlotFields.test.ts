@@ -13,7 +13,7 @@ function hostOf(
   }))
   return {
     displayedRegions: named,
-    visibleRegionsPx: visible.map(r => ({
+    visibleBlocks: visible.map(r => ({
       ...r,
       refName: named[r.displayedRegionIndex]!.refName,
       assemblyName: 'hg38',

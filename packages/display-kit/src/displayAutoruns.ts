@@ -110,7 +110,7 @@ export function lapseHeldFetchOnViewportChange(
   autorunOnReadyView(
     self,
     view => {
-      void view.visibleRegionsPx
+      void view.visibleBlocks
       // eslint-disable-next-line no-restricted-syntax -- self-write: lapseHeldFetch clears what fetchHeld reads
       if (untracked(() => self.fetchHeld)) {
         self.lapseHeldFetch()

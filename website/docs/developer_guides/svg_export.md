@@ -264,7 +264,7 @@ the sequence body above spreads `model.renderState` without overriding
 The Y axis runs 0 (top) to `model.height` (bottom), same as on-screen.
 Horizontal placement comes from `renderBlocks`, which gives `{ startPx, endPx }`
 per region: take it off the body's props, where `renderDisplaySvg` has resolved
-`buildRenderBlocks(view.visibleRegionsPx)` once, for the same reason it resolves
+`buildRenderBlocks(view.visibleBlocks)` once, for the same reason it resolves
 `canvasWidth`. (`MultiRegionDisplayMixin` exposes a `renderBlocks` getter of the
 same expression, for the on-screen path.)
 

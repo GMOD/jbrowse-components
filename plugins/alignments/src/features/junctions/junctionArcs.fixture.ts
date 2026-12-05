@@ -23,7 +23,7 @@ export interface TestDisplayedRegion extends RegionInfo {
 
 export interface ComputeJunctionArcsOpts extends JunctionFilter {
   rpcDataMap: ReadonlyMap<number, WorkerPileupData>
-  visibleRegionsPx: {
+  visibleBlocks: {
     refName: string
     displayedRegionIndex: number
   }[]
@@ -72,7 +72,7 @@ export function computeJunctionArcs(opts: ComputeJunctionArcsOpts) {
   const displayed = opts.displayed ?? ALL_OF_CHR1
   const junctions = [
     ...mergeJunctions(
-      opts.visibleRegionsPx.flatMap(r => {
+      opts.visibleBlocks.flatMap(r => {
         const data = opts.rpcDataMap.get(r.displayedRegionIndex)
         return data ? [{ refName: r.refName, data }] : []
       }),

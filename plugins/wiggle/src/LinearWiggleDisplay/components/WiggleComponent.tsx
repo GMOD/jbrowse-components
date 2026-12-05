@@ -58,7 +58,7 @@ const WiggleComponent = observer(function WiggleComponent({
   const hitAt = (x: number, y: number) =>
     findWiggleHit(
       model,
-      model.host.visibleRegionsPx,
+      model.host.visibleBlocks,
       x,
       y + model.plotGeometry.yTop,
     )
@@ -74,11 +74,7 @@ const WiggleComponent = observer(function WiggleComponent({
       // feature items the one row `y` picked. A column exists where no bin
       // does, so the menu cannot be built from the hover hit.
       findContextHit={(x, y) => {
-        const column = findWiggleContextHit(
-          model,
-          model.host.visibleRegionsPx,
-          x,
-        )
+        const column = findWiggleContextHit(model, model.host.visibleBlocks, x)
         return column ? { ...column, feature: hitAt(x, y) } : undefined
       }}
       overlay={() => <WiggleOverlay model={model} />}

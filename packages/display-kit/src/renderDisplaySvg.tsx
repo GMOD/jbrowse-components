@@ -122,7 +122,7 @@ export interface LgvSvgBodyProps<M> {
   canvasWidth: number
   /**
    * The view's visible regions as render blocks. Resolved here because every
-   * body wanted the identical `buildRenderBlocks(view.visibleRegionsPx)` and each
+   * body wanted the identical `buildRenderBlocks(view.visibleBlocks)` and each
    * wrote its own — the same reason `canvasWidth` is resolved here rather than
    * re-derived per display.
    */
@@ -377,7 +377,7 @@ export async function renderDisplaySvg<M extends LgvSvgExportable>(
           view={view}
           height={height}
           canvasWidth={view.width}
-          renderBlocks={buildRenderBlocks(view.visibleRegionsPx)}
+          renderBlocks={buildRenderBlocks(view.visibleBlocks)}
           overlays={overlays}
           opts={opts}
         />

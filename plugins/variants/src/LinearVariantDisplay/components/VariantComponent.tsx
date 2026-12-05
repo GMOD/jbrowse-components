@@ -36,7 +36,7 @@ function getHoveredFeature(
     return undefined
   }
 
-  const region = regionAtPixel(model.host.visibleRegionsPx, mouseX)
+  const region = regionAtPixel(model.host.visibleBlocks, mouseX)
   if (!region) {
     return undefined
   }

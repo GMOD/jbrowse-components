@@ -159,8 +159,8 @@ test('a bigwig-shaped track opens on the circle as a wiggle ring over the strip'
   // the strip is the circumference, one block per slice at the slice's arc
   expect(display.canvasWidthPx).toBeCloseTo(view.circumferencePx)
   const slices = view.staticSlices
-  expect(host.visibleRegionsPx.map(r => r.refName)).toEqual(['ctgA', 'ctgB'])
-  for (const [i, region] of host.visibleRegionsPx.entries()) {
+  expect(host.visibleBlocks.map(r => r.refName)).toEqual(['ctgA', 'ctgB'])
+  for (const [i, region] of host.visibleBlocks.entries()) {
     const slice = slices[i]!
     expect(region.screenStartPx).toBeCloseTo(slice.startRadians * view.radiusPx)
     expect(region.screenEndPx).toBeCloseTo(slice.endRadians * view.radiusPx)
@@ -381,7 +381,7 @@ test('a point on the wiggle ring unwarps to the strip column of its base', async
   const hit = host.ringHit(r * Math.cos(screen), r * Math.sin(screen))!
   expect(hit.ring).toBe(ring)
   expect(hit.y).toBeCloseTo(display.height / 2)
-  const region = host.visibleRegionsPx.find(
+  const region = host.visibleBlocks.find(
     v => hit.x >= v.screenStartPx && hit.x <= v.screenEndPx,
   )!
   expect(region.refName).toBe('ctgB')
@@ -564,14 +564,14 @@ test('an alignments track draws its own pileup and coverage as a ring, reading t
   expect(lgv).toBe(host)
   expect(host.bpToPx({ refName: 'ctgB', coord: 0 })).toEqual({
     index: 1,
-    offsetPx: Math.round(host.visibleRegionsPx[1]!.screenStartPx),
+    offsetPx: Math.round(host.visibleBlocks[1]!.screenStartPx),
   })
   expect(host.bpToPx({ refName: 'ctgC', coord: 0 })).toBeUndefined()
-  const back = host.pxToBp(host.visibleRegionsPx[1]!.screenStartPx + 10)
+  const back = host.pxToBp(host.visibleBlocks[1]!.screenStartPx + 10)
   expect(back.refName).toBe('ctgB')
   expect(back.oob).toBe(false)
   expect(back.coord0).toBe(Math.floor(10 * host.bpPerPx))
-  expect(host.pxToBp(host.visibleRegionsPx[0]!.screenEndPx + 1).oob).toBe(true)
+  expect(host.pxToBp(host.visibleBlocks[0]!.screenEndPx + 1).oob).toBe(true)
   await when(() => display.loadedRegions.size === 2, { timeout: 20000 })
   expect(display.error).toBeUndefined()
 }, 30000)

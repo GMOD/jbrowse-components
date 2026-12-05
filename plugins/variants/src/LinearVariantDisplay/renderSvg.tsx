@@ -53,7 +53,7 @@ function VariantSvgBody({
   const fontFamily = useExportFontFamily()
   const paintRecords = recordsBandLayerPainters(model, {
     canvasWidth,
-    regions: view.visibleRegionsPx,
+    regions: view.visibleBlocks,
     palette,
     fontFamily,
   })

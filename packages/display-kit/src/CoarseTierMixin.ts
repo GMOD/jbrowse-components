@@ -346,9 +346,7 @@ export default function CoarseTierMixin<P extends object>() {
               isDataCurrent(held.key, read.key) &&
               coarseTierCovers(
                 held.regions,
-                view(self).visibleRegionsPx.filter(b =>
-                  onTrack(b.assemblyName),
-                ),
+                view(self).visibleBlocks.filter(b => onTrack(b.assemblyName)),
               )
             )
           },

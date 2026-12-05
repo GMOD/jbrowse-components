@@ -243,7 +243,7 @@ function fetchRegionsForLayout(
   layout: 'genomic' | 'columns',
 ): IndexedRegion[] {
   if (layout === 'columns') {
-    return view.visibleRegionsPx
+    return view.visibleBlocks
       .filter(vr => onTrack(vr.assemblyName))
       .map(vr => ({
         region: {

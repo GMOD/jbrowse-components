@@ -1790,7 +1790,7 @@ describe('a join between chromosomes passes the split floor on both feet, whatev
     SCROLLS.map(([bpPerPx, offsetPx]) => {
       display.view.setNewView(bpPerPx, offsetPx)
       return {
-        visible: display.view.visibleRegionsPx.map(r => r.refName),
+        visible: display.view.visibleBlocks.map(r => r.refName),
         drawn: display.junctionSections.flatMap(sec =>
           sec.junctions.map(j => `${j.key} ${j.splitFraction}`),
         ),
@@ -1856,7 +1856,7 @@ describe('a junction draws as the loaded regions merge it, whichever of them is 
     ].map(([bpPerPx, offsetPx]) => {
       display.view.setNewView(bpPerPx!, offsetPx!)
       return {
-        visible: display.view.visibleRegionsPx.map(r => r.displayedRegionIndex),
+        visible: display.view.visibleBlocks.map(r => r.displayedRegionIndex),
         drawn: display.junctionSections.flatMap(sec =>
           sec.junctions.map(j => `${j.key} ${j.count} ${j.strand}`),
         ),
@@ -1915,9 +1915,7 @@ describe('a junction draws as the loaded regions merge it, whichever of them is 
       ].map(([bpPerPx, offsetPx]) => {
         display.view.setNewView(bpPerPx!, offsetPx!)
         return {
-          visible: display.view.visibleRegionsPx.map(
-            r => r.displayedRegionIndex,
-          ),
+          visible: display.view.visibleBlocks.map(r => r.displayedRegionIndex),
           drawn: display.junctionSections.flatMap(sec =>
             sec.junctions.map(j => `${j.key} ${j.count}`),
           ),

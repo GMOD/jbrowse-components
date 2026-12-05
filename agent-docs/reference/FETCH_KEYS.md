@@ -13,7 +13,7 @@ The tiers are in
 
 **A per-frame viewport value must never reach `gpuProps()`.** It re-encodes the whole
 cache mid-gesture, and the profile blames the encoder rather than the key that let it in.
-No `gpuProps()` reads live `bpPerPx`, `offsetPx`, `visibleRegionsPx`, `dynamicBlocks` or
+No `gpuProps()` reads live `bpPerPx`, `offsetPx`, `visibleBlocks`, `dynamicBlocks` or
 hover. The one deliberate exception is `LinearMafDisplay`'s `binBp`
 (`encodeBinBp`: `subPixelBinBp` off the **throttled** `coarseBpPerPx`, quantized to a
 power of two). The alignments worker's `perBaseBinBp` rides the RPC call site instead.

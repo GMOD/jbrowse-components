@@ -155,7 +155,7 @@ test('census: mixed tracks, base-ish zoom', async () => {
   // third, and the rest of the census is a readout.
   // A score-plot body has nothing per-frame to say during a zoom: the plot is
   // painted onto a canvas by the render autorun, and every observable the body
-  // reads is settled or debounced. A body reading `visibleRegionsPx`, an array
+  // reads is settled or debounced. A body reading `visibleBlocks`, an array
   // the view rebuilds every frame, re-renders once per frame, which is the
   // sabotage this number is chosen to catch. The counting window opens after
   // first paint, so the mount is not in it; the headroom is for the refetch
@@ -240,7 +240,7 @@ test('census: gene track, label zoom', async () => {
 //
 // The junctions overlay re-rendered on every frame of every gesture here, because
 // its sections rebuilt a fresh list of empty ones each time
-// `view.visibleRegionsPx` did. Zero is the whole band of headroom this one gets:
+// `view.visibleBlocks` did. Zero is the whole band of headroom this one gets:
 // with no junction in the file there is no frame on which the overlay has
 // anything to say, and the counting window opens after first paint so the mount
 // is not in it. `junctionsFrameSplit.test.ts` is the same statement one layer

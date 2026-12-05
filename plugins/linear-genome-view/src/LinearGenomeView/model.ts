@@ -2484,7 +2484,7 @@ export function stateModelFactory(pluginManager: PluginManager) {
          * #getter
          * What is on screen, as regions that address whole bases — what a
          * reader means by "the visible region" when they ask to fetch it,
-         * bookmark it or read it back in a locString field. `visibleRegionsPx`
+         * bookmark it or read it back in a locString field. `visibleBlocks`
          * below is the other half: pixels, and fractional by design.
          */
         get visibleRegions() {
@@ -2497,7 +2497,7 @@ export function stateModelFactory(pluginManager: PluginManager) {
          * positions and displayedRegionIndex guaranteed.
          * Used by WebGL displays for per-region data fetching and rendering.
          */
-        get visibleRegionsPx() {
+        get visibleBlocks() {
           return visibleRegionsOf(
             this.dynamicBlocks.contentBlocks,
             self.offsetPx,
@@ -2512,7 +2512,7 @@ export function stateModelFactory(pluginManager: PluginManager) {
          * `contentRightEdgePx` states the rule; an SVG export applies the same
          * one against the export's canvas width instead of this track's.
          *
-         * Published as a SCALAR on purpose. `visibleRegionsPx` rebuilds a fresh
+         * Published as a SCALAR on purpose. `visibleBlocks` rebuilds a fresh
          * array of fresh objects on every pan and zoom frame, so a component
          * that derived this number itself re-rendered on every frame of every
          * gesture — to produce, whenever content fills the track, the unchanged
@@ -2527,19 +2527,19 @@ export function stateModelFactory(pluginManager: PluginManager) {
           // as exactly this host's `trackWidthPx` (MultiRegionDisplayMixin) —
           // the same source of truth, read from the side that owns it.
           // eslint-disable-next-line no-restricted-syntax
-          return contentRightEdgePx(this.visibleRegionsPx, self.trackWidthPx)
+          return contentRightEdgePx(this.visibleBlocks, self.trackWidthPx)
         },
 
         /**
          * #getter
-         * visibleRegionsPx expanded by a half-screen buffer on each side,
+         * visibleBlocks expanded by a half-screen buffer on each side,
          * clamped to displayedRegion bounds, with integer-rounded coordinates.
          * Use this when fetching data that should extend slightly beyond the
          * viewport for smooth scrolling.
          */
         get bufferedVisibleRegions() {
           return bufferedVisibleRegionsOf({
-            visibleRegionsPx: this.visibleRegionsPx,
+            visibleBlocks: this.visibleBlocks,
             displayedRegions: self.displayedRegions,
             width: self.width,
             bpPerPx: self.bpPerPx,
@@ -3357,7 +3357,7 @@ export function stateModelFactory(pluginManager: PluginManager) {
               v.volatileWidth !== undefined,
           )
           .flatMap(v => {
-            const edges = visibleEdges(v.visibleRegionsPx)
+            const edges = visibleEdges(v.visibleBlocks)
             const left = edges ? toPx(edges.left) : undefined
             const right = edges ? toPx(edges.right) : undefined
             return edges && (left || right)

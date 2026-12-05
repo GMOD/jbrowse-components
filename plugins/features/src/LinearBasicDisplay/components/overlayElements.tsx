@@ -162,9 +162,9 @@ function overlaysReady(
   viewInitialized: boolean,
   width: number | undefined,
   bpPerPx: number,
-  visibleRegionsPx: VisibleRegion[],
+  visibleBlocks: VisibleRegion[],
 ) {
-  return viewInitialized && !!width && !!bpPerPx && visibleRegionsPx.length > 0
+  return viewInitialized && !!width && !!bpPerPx && visibleBlocks.length > 0
 }
 
 const useStyles = makeStyles()(() => {
@@ -231,12 +231,12 @@ export const FloatingLabelsLayer = observer(function FloatingLabelsLayer({
   const viewInitialized = view.initialized
   const width = viewInitialized ? model.canvasWidthPx : undefined
   const bpPerPx = view.bpPerPx
-  const visibleRegionsPx = view.visibleRegionsPx
+  const visibleBlocks = view.visibleBlocks
 
   const peptides = (
     <PeptideCanvas
       renderDataMap={renderDataMap}
-      visibleRegionsPx={visibleRegionsPx}
+      visibleBlocks={visibleBlocks}
       viewInitialized={viewInitialized}
       width={width}
       contentHeight={model.contentHeight}
@@ -246,7 +246,7 @@ export const FloatingLabelsLayer = observer(function FloatingLabelsLayer({
     />
   )
 
-  if (!overlaysReady(viewInitialized, width, bpPerPx, visibleRegionsPx)) {
+  if (!overlaysReady(viewInitialized, width, bpPerPx, visibleBlocks)) {
     return peptides
   }
 
@@ -275,7 +275,7 @@ export const FloatingLabelsLayer = observer(function FloatingLabelsLayer({
   const moreBadgeClass = classes.floatingLabelMore
 
   forEachDisplayLabel(
-    visibleRegionsPx,
+    visibleBlocks,
     renderDataMap,
     context,
     (featureId, labels, vr) => {
@@ -349,9 +349,7 @@ export const FloatingLabelsLayer = observer(function FloatingLabelsLayer({
     const t = resolveTarget(e)
     const vr =
       t &&
-      visibleRegionsPx.find(
-        r => r.displayedRegionIndex === t.displayedRegionIndex,
-      )
+      visibleBlocks.find(r => r.displayedRegionIndex === t.displayedRegionIndex)
     return t && vr ? labelHit(t.item, vr, eventPoint(e).x) : undefined
   }
   return (

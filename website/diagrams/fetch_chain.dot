@@ -67,7 +67,7 @@ digraph fetch_chain {
   edge [fontname="Helvetica", fontsize=10, color="#555555"]
 
   viewport [
-    label=<the visible region changes<br/><font point-size="9" face="Courier" color="#6b6b6b">view.visibleRegionsPx</font>>
+    label=<the visible region changes<br/><font point-size="9" face="Courier" color="#6b6b6b">view.visibleBlocks</font>>
     fillcolor="#e1f5fe"
   ]
   check [

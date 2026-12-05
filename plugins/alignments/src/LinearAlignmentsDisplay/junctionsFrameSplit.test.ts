@@ -17,7 +17,7 @@ import type { WorkerPileupData } from '../RenderAlignmentDataRPC/types.ts'
 // getters recompute on every read and the count would be the number of reads.
 //
 // THE SABOTAGE THIS CATCHES is the shape the code had: reading
-// `view.visibleRegionsPx` (a fresh array of fresh objects per frame) inside the
+// `view.visibleBlocks` (a fresh array of fresh objects per frame) inside the
 // merge. That takes the junction count to one per frame and fails the first
 // expectation. Dropping `compareStructural` off the model's `junctionRegions`
 // computed does the same, which is the narrower sabotage: the getter still

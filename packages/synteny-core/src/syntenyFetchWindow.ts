@@ -17,7 +17,7 @@ export function syntenyPanBufferPx(widthPx: number) {
   return Math.max(widthPx * 0.5, PAN_BUFFER_PX)
 }
 
-// A visible content block as returned by LinearGenomeView.visibleRegionsPx, or
+// A visible content block as returned by LinearGenomeView.visibleBlocks, or
 // straight off `dynamicBlocks.contentBlocks` (dotplot's 1D axes). Only the
 // fields syntenyFetchRegions needs are declared; both sources carry more.
 interface VisibleRegion {
@@ -47,18 +47,18 @@ interface VisibleRegion {
 // scale wobbles by design, refetches on every settle. Accepted: quantizing
 // bpPerPx up a ladder would cost 10-25% more emitted geometry per level.
 export function syntenyFetchRegions({
-  visibleRegionsPx,
+  visibleBlocks,
   displayedRegions,
   width,
   bpPerPx,
 }: {
-  visibleRegionsPx: VisibleRegion[]
+  visibleBlocks: VisibleRegion[]
   displayedRegions: Region[]
   width: number
   bpPerPx: number
 }): Region[] {
   const bufferBp = syntenyPanBufferPx(width) * bpPerPx
-  return visibleRegionsPx.map(vr => {
+  return visibleBlocks.map(vr => {
     const dr = displayedRegions[vr.displayedRegionIndex]!
     const lo = Math.floor((vr.start - bufferBp) / bufferBp) * bufferBp
     const hi = Math.ceil((vr.end + bufferBp) / bufferBp) * bufferBp

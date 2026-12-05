@@ -25,7 +25,7 @@ import type { LegendSpec } from '@jbrowse/core/ui'
 // is intercepted.
 function makeDefaultMockView() {
   return {
-    visibleRegionsPx: [
+    visibleBlocks: [
       {
         displayedRegionIndex: 0,
         start: 1000,
@@ -182,7 +182,7 @@ describe('renderSvg', () => {
 
   it('generates SVG with reversed region', async () => {
     mockView = {
-      visibleRegionsPx: [
+      visibleBlocks: [
         {
           displayedRegionIndex: 0,
           start: 1000,
