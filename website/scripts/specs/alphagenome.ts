@@ -178,7 +178,7 @@ export const alphagenomeSpecs: ScreenshotSpec[] = [
       row('atac', 'gm12878-atac-seq'),
       ...addAndSettle('wiggle-display'),
     ],
-    viewportHeight: 800,
+    viewportHeight: 745,
   },
 
   {
@@ -267,7 +267,7 @@ export const alphagenomeSpecs: ScreenshotSpec[] = [
       { type: 'box', anchor: { selector: PREDICT_VARIANT_EFFECT } },
     ],
     // the frame must cover the menu, which opens downward from the variant row
-    viewportHeight: 620,
+    viewportHeight: 560,
   },
 
   // The DNase difference turns off outlier clipping: the default clip flattens
