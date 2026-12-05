@@ -1,6 +1,6 @@
 ---
 name: graph-figures-after-plugin-10-8
-description: "Graph plugin 10.29 is live (bandage-core 21.1.0, Hops) and the 10.28 reshoot is published; left: moving the rice, mouse, bovine and C. elegans pages to walk files, rice first (its walk build runs on ada). The paper is submitted and out of scope."
+description: "Graph plugin 10.29 is live (bandage-core 21.1.0, Hops) and the 10.28 reshoot is published; left: moving the mouse, bovine and C. elegans pages and the portal to walk files. The paper is submitted and out of scope."
 ---
 
 # Graph figures after plugin 10.28
@@ -43,12 +43,13 @@ Colin prefers graph tracks on the walk format over the segment index.
   'cut'` and `data.limits.bp` where they need the whole cut; portal-launch
   figures stay bare so they match what a reader gets. Review page:
   <https://claude.ai/artifact/1zRD2DhXQXBkbqEWUF1CDm>.
-- **Move the other pangenome pages to the walk file**, one per pass: rice,
-  mouse, bovine, C. elegans, then jb2hubs' portal, which still reads the fly
-  segment index (so the fly build keeps writing it). Rice's walk build runs on
-  ada as systemd unit `rice-walks` (`/mnt/sdb/cdiesh/ricePangenome/walks-par.sh`,
-  log `walks.log`, started 2026-12-04 17:20 PST, 47 assemblies three at a time,
-  minigraph 0.21 and gfa-to-tabix 5.2.0 from `~/opt`); it writes
-  `build/rice-agis1-minigraph.Nipponbare.walks.gz`. Upload it beside the rice
-  demo, point the page's graph track at it as `pangenome_fly.md` does, and
-  re-anchor its callouts from `website/scripts/probe-graph-nodes.ts`.
+- **Rice reads the walk file** (2026-12-04): `rice_minigraph_walks` reads
+  `demos/rice_pangenome/rice-agis1-minigraph.Nipponbare.walks.gz`, built on ada
+  in `/mnt/sdb/cdiesh/ricePangenome/build/` (47 GAFs in two hours, three at a
+  time). The walk graph keeps the rGFA's segment numbers without the `s`, so
+  the callouts moved from `s25454` to `25454`. **Drop `rice_minigraph_segments`
+  from `pangenome_nonhuman.json` after the next docs deploy**: the live rice
+  page's links still name it.
+- **Move the other pangenome pages to the walk file**, one per pass: mouse,
+  bovine, C. elegans, then jb2hubs' portal, which still reads the fly and rice
+  segment indexes (so both builds keep writing them).
