@@ -1,6 +1,5 @@
 import {
-  asModelType,
-  getType,
+  getPropertyMembers,
   hasParent,
   isAlive,
   types,
@@ -377,7 +376,7 @@ function stateModelFactory() {
           ]
           if (typeof setter !== 'function') {
             unapplied.push(
-              Object.hasOwn(asModelType(getType(self)).properties, key)
+              Object.hasOwn(getPropertyMembers(self).properties, key)
                 ? { key, reason: 'display-prop' }
                 : noSlotSetting(
                     getConfigurationSchemaMetadata(configuration),

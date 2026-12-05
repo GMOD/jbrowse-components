@@ -1877,7 +1877,7 @@ describe('rows of a nested view', () => {
     ],
     ownViews: [],
     ownTracks: [{ configuration: { trackId: `genes_${assembly}` } }],
-    launchTrack: async function (
+    async launchTrack(
       this: { ownTracks: { configuration: { trackId: string } }[] },
       trackId: string,
     ) {
