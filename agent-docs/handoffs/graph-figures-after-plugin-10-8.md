@@ -1,6 +1,6 @@
 ---
 name: graph-figures-after-plugin-10-8
-description: "Graph plugin 10.29 is live (bandage-core 21.1.0, Hops) and the 10.28 reshoot is published; left: moving the bovine and C. elegans pages and the portal to walk files. The paper is submitted and out of scope."
+description: "Graph plugin 10.29 is live (bandage-core 21.1.0, Hops) and the 10.28 reshoot is published; left: landing the C. elegans page on the walk file (branch bovine-walks) and moving the portal. The paper is submitted and out of scope."
 ---
 
 # Graph figures after plugin 10.28
@@ -59,6 +59,27 @@ Colin prefers graph tracks on the walk format over the segment index.
   walks break and two assemblies of one strain take different paths, so its
   "lacks" callout says mm39, not C57BL/6J. **Drop `mouse_minigraph_segments`
   with `rice_minigraph_segments` after the next docs deploy.**
-- **Move the other pangenome pages to the walk file**, one per pass: bovine,
-  C. elegans, then jb2hubs' portal, which still reads the fly, rice and mouse
+- **Bovine reads the walk file** (2026-12-05): `bovine_minigraph_walks` reads
+  `demos/bovine_pangenome/bovine-arsucd12-minigraph.bosTau9.walks.gz`. The
+  Zenodo graphs carry every assembly's P line, so the build's walks stage
+  renames and renumbers them and runs `--walks` with no mapping (the whole
+  script ran in 9 min on ada in `/mnt/sdb/cdiesh/bovineWalks/`; its VCF came
+  out identical to the hosted one). The four graph figures are published;
+  KIT's deletion is now the thick grey arc, TAS2R46's the thin one. **Drop
+  `bovine_minigraph_segments` with the rice and mouse ones after the next docs
+  deploy.**
+- **C. elegans is on branch `bovine-walks`** (one commit on top of main): a
+  `celegans_minigraph_graph` track (`GfaTabixAdapter`, `walksUri` on the
+  already hosted `celegans-ce11-minigraph.ce11` walk file, fold10000 as
+  `coarse`) replaces `celegans_minigraph_segments` on the page and in
+  `graph-rice-fly.ts`; the lanes track `celegans_minigraph_walks` stays as is.
+  The callouts anchor on `3558+` (N2's 19 kb peel-1 element), `37378+` (the
+  Cer1) and `ins:74867:1073:74890+` (the glc-1 deletion), found with
+  `probe-graph-nodes.ts --track=celegans_minigraph_graph`. Left: reshoot
+  `worm_peel1`, `worm_plg1`, `worm_glc1` and `worm_n2_hairpin` at the new
+  330 px worm graph height (at 260 the key ran off the pane, since it lists two
+  marks fly's lacks), check the glc-1 callout now sits above its node (below,
+  it fell off the capture) and that the three graph captions still read true,
+  publish, rebase the commit onto main and land it.
+- **Then jb2hubs' portal**, which still reads the fly, rice, mouse and bovine
   segment indexes (so those builds keep writing them).
