@@ -8,7 +8,8 @@ import { GRAPH_DRAWN, graphTrack } from './graph-fixtures.ts'
 
 import type { Annotation, ScreenshotSpec } from '../screenshot-spec-types.ts'
 
-// The hprc demo config, its graph plugin pinned at 10.6.0, which draws the paper's figure.
+// The hprc demo config, its graph plugin pinned at 10.6.0, which draws the paper's
+// figure and reads the flat display keys that 10.27 retired.
 const CONFIG = 'test_data/graphgenomeview/paper_hprc.json'
 const SEGMENTS_TRACK = 'hprc_minigraph_segments'
 const LANES_TRACK = 'hprc_v2_1_walk_lanes'
@@ -56,11 +57,12 @@ const view = (
       legend: { show: false },
     },
     graphTrack(SEGMENTS_TRACK, {
-      layout: { mode, engine: 'stress' },
+      layoutMode: mode,
+      layoutEngine: 'stress',
       height: graphHeight,
-      nodes: { encoding: { color: { field: 'position' } } },
-      labels: { lengths: { show: true } },
-      legend: { placement: 'overlay' },
+      encoding: { color: { field: 'position' } },
+      layers: { lengths: true },
+      key: 'overlay',
       extent: 'view',
     }),
   ],
