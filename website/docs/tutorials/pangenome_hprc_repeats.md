@@ -599,7 +599,7 @@ bash build_amylase_haplotypes.sh
 
 - [](/docs/tutorials/pangenome_hprc)
 - [](/docs/tutorials/pangenome_hprc_haplotypes)
-- [BandageJS](https://jbrowse.org/demos/bandagejs/)
+- [panbandage](https://gmod.org/panbandage/)
 
 ## External links
 

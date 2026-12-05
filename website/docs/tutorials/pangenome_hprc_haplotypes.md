@@ -227,7 +227,7 @@ gives their provenance.
 - [](/docs/tutorials/hg002_haplotypes)
 - [](/docs/tutorials/allvsall_synteny)
 - [](/docs/config_guides/grouping_and_ordering)
-- [BandageJS](https://jbrowse.org/demos/bandagejs/)
+- [panbandage](https://gmod.org/panbandage/)
 
 ## External links
 

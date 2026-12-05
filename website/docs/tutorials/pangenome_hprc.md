@@ -387,7 +387,7 @@ gives their provenance.
 - [](/docs/user_guides/maf_track)
 - [](/docs/tutorials/pangenome_mouse)
 - [](/docs/tutorials/pangenome_cattle)
-- [BandageJS](https://jbrowse.org/demos/bandagejs/)
+- [panbandage](https://gmod.org/panbandage/)
 
 ## External links
 

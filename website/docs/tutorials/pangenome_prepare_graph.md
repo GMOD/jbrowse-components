@@ -650,7 +650,7 @@ The walk files come from the commands under
 - [](/docs/tutorials/pangenome_ecoli)
 - [](/docs/tutorials/pangenome_cactus)
 - [](/docs/user_guides/graph_genome_view)
-- [BandageJS](https://jbrowse.org/demos/bandagejs/)
+- [panbandage](https://gmod.org/panbandage/)
 
 ## External links
 
