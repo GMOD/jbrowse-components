@@ -1,3 +1,5 @@
+import { regionBlocks } from '@jbrowse/display-kit/regionHost'
+
 import { junctionData } from './RenderAlignmentDataRPC/pileupData.fixture.ts'
 import { JUNCTION_KINDS } from './features/junctions/junctionClass.ts'
 import { mergeJunctions } from './features/junctions/junctions.ts'
@@ -84,6 +86,49 @@ test('a junction the band cannot hang is not shown, whatever the filter passes',
   const { shown } = columns({}, j => j.start !== 100)
   expect(shown).toEqual(merged.map(j => j.start !== 100))
   expect(shown).toContain(false)
+})
+
+test("a junction is filed under its start's region, else its end's, else the first its span crosses, else the first", () => {
+  const spans = [
+    [1500, 5500],
+    [500, 5500],
+    [2500, 7000],
+    [3000, 4000],
+  ]
+  const { start, region } = junctionColumns(
+    [
+      ...mergeJunctions(
+        [
+          {
+            refName: 'chr1',
+            data: junctionData(
+              spans.map(([start, end]) => ({
+                start: start!,
+                end: end!,
+                count: 1,
+              })),
+            ),
+          },
+        ],
+        { minReads: 0 },
+      ).values(),
+    ],
+    regionBlocks([
+      { refName: 'chr2', start: 0, end: 1000 },
+      { refName: 'chr1', start: 1000, end: 2000 },
+      { refName: 'chr1', start: 5000, end: 6000 },
+    ]),
+    { junction: () => '#000000' },
+    { junctions: { minReads: 0 } },
+    () => 'coverage',
+    () => true,
+  )
+  expect(Object.fromEntries(start.map((s, i) => [s, region[i]]))).toEqual({
+    1500: 1,
+    500: 2,
+    2500: 2,
+    3000: 0,
+  })
 })
 
 test('the motif column names the motif alone, motifStrand the strand it implies, and forward and reverse the votes', () => {

@@ -40,7 +40,6 @@ test('regions: [region] reads as region, every row in region 0', async () => {
     expect(new Set(one[name].region)).toEqual(new Set([0]))
   }
   expect(one.reads.key).toEqual(one.reads.start.map((_, i) => i))
-  expect(one.junctions).not.toHaveProperty('region')
   expect(one.warnings).toEqual([])
 })
 
@@ -168,7 +167,7 @@ test('a sort no region with reads holds warns', async () => {
   ])
 })
 
-test('a junction two regions show is listed once, naming the region at each foot', async () => {
+test("a junction two regions show is listed once, under its start's region, naming the region at each foot", async () => {
   const one = await engine.alignments(SPLICED)
   const { junctions: j } = one
   const inside = j.start
@@ -197,6 +196,7 @@ test('a junction two regions show is listed once, naming the region at each foot
   expect(junctions.count[k]).toBe(j.count[i])
   expect(junctions.startRegion[k]).toBe(0)
   expect(junctions.endRegion[k]).toBe(1)
+  expect(junctions.region[k]).toBe(0)
   expect(junctions.refName[k]).toBe('ctgA')
   expect(one.junctions.startRegion[i]).toBe(0)
   expect(one.junctions.endRegion[i]).toBe(0)

@@ -661,7 +661,10 @@ function interbase(d: WorkerPileupData, paint: MarkColors) {
  * `band` is the band its arc draws in (`junctionBandOf`).
  * A junction the reads of several regions show is merged once, as the
  * junctions band merges it, and `startRegion` and `endRegion` name the region
- * holding each foot, -1 where none does. A join is in the section of its read
+ * holding each foot, -1 where none does. `region` is the one a row is filed
+ * under, as `arcOwner` files an arc: its start's, else its end's, else the
+ * first on its start's reference that its span crosses, else the first. A
+ * join is in the section of its read
  * pieces at its start, so a read whose pieces a strand facet splits is one
  * row. `shown` is false too for a junction `hangs` refuses
  * (`junctionHangs`): one with a foot on no region the view displays, or a
@@ -679,6 +682,12 @@ export function junctionColumns(
   bandOf: (junction: MergedJunction) => JunctionBand,
   hangs: (junction: MergedJunction) => boolean,
 ) {
+  const startRegion = merged.map(j =>
+    footRegion(regionInfos, j.refName, j.start),
+  )
+  const endRegion = merged.map(j =>
+    footRegion(regionInfos, j.endRefName, j.end),
+  )
   return {
     start: merged.map(j => j.start),
     end: merged.map(j => j.end),
@@ -711,8 +720,18 @@ export function junctionColumns(
     band: merged.map(j => bandOf(j)),
     refName: merged.map(j => j.refName),
     endRefName: merged.map(j => j.endRefName),
-    startRegion: merged.map(j => footRegion(regionInfos, j.refName, j.start)),
-    endRegion: merged.map(j => footRegion(regionInfos, j.endRefName, j.end)),
+    region: merged.map((j, i) =>
+      startRegion[i]! >= 0
+        ? startRegion[i]!
+        : endRegion[i]! >= 0
+          ? endRegion[i]!
+          : (regionInfos.find(
+              r =>
+                r.refName === j.refName && j.start < r.end && j.end > r.start,
+            )?.displayedRegionIndex ?? 0),
+    ),
+    startRegion,
+    endRegion,
     startFoot: merged.map(j => j.feet[0]),
     endFoot: merged.map(j => j.feet[1]),
   }
