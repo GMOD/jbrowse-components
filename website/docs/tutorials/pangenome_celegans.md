@@ -102,7 +102,6 @@ own.
 | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | ce11 (WBcel235), as 2bit                                                                         | [ce11.2bit](https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.2bit)                                                                |
 | The graph, as rGFA                                                                               | [celegans-ce11-minigraph.rgfa.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.rgfa.gz)                               |
-| Segments and links, the graph's nodes and edges at their reference coordinates                   | [celegans-ce11-minigraph.graph.bed.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.graph.bed.gz)                     |
 | Bubbles, where the strains' paths split and rejoin                                               | [celegans-ce11-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.bubbles.bed.gz)                 |
 | The whole-chromosome overview, with variants under 10 kb folded into the reference               | [celegans-ce11-minigraph.fold10000.graph.bed.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.fold10000.graph.bed.gz) |
 | The callset, each strain's allele at every bubble                                                | [celegans-ce11-minigraph.vcf.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz)                                 |
@@ -142,32 +141,31 @@ alias table maps ce11's NCBI names onto `chrI` and the rest:
 }
 ```
 
-The graph track's `uri` is the file prefix of the segment index and its
-overview. The graph names the reference's sequences `ce11#1#chrI`, so
-`assemblyNameToPanSN` maps the assembly to that prefix. Swap the `uri`s for your
-own build's:
+The graph track reads the walk file, which lists each strain's route through the
+graph. The rGFA has no path lines, so the build maps each assembly onto the
+graph once more and turns each contig's alignments into walks, as
+[Make the walk file](#make-the-walk-file) shows. `walksUri` is the file's
+prefix, and `coarse` names the overview the build folds at 10 kb, which the
+track draws when zoomed out to a whole chromosome. The walk file names the
+reference's sequences `ce11#1#chrI`, so `assemblyNameToPanSN` maps the assembly
+to that prefix. Swap both prefixes for your own build's:
 
 ```json addtrack
 {
   "type": "GraphTrack",
-  "trackId": "celegans_minigraph_segments",
-  "name": "C. elegans pangenome (rGFA segments)",
+  "trackId": "celegans_minigraph_graph",
+  "name": "C. elegans pangenome, read from the walk file",
   "assemblyNames": ["ce11"],
   "adapter": {
     "type": "GfaTabixAdapter",
-    "uri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph",
-    "format": 2,
-    "assemblyNameToPanSN": { "ce11": "ce11" },
+    "walksUri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.ce11",
     "coarse": {
       "uri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.fold10000",
       "format": 2,
       "aboveBpPerPx": 1000
-    }
-  },
-  "displays": [
-    { "type": "LinearGraphDisplay" },
-    { "type": "LinearBasicDisplay" }
-  ]
+    },
+    "assemblyNameToPanSN": { "ce11": "ce11#1" }
+  }
 }
 ```
 
@@ -320,11 +318,8 @@ the others. Three of the 39 strains:
 }
 ```
 
-The walk track reads the walk file, which lists each strain's route through the
-graph. The rGFA has no path lines, so the build maps each assembly onto the
-graph once more and turns each contig's alignments into walks, as
-[Make the walk file](#make-the-walk-file) shows. `walksUri` is the file's
-prefix, and `assemblyNameToPanSN` maps each lane to its walks' PanSN prefix:
+The walk track reads the same walk file as lanes, one per strain.
+`assemblyNameToPanSN` maps each lane to its walks' PanSN prefix:
 
 ```json addtrack
 {
@@ -584,17 +579,6 @@ reads it plain:
 bgzip -k worm.rgfa
 ```
 
-Three commands then write the files the tracks read. `gfa-to-tabix` writes the
-segment and link index, with each segment at its coordinate on the reference:
-
-<!-- from: scripts/build_celegans_pangenome.sh -->
-
-```bash
-# --layout contig: each segment at its SN/SO coordinate; writes
-#   worm.graph.bed.gz and its .tbi
-gfa-to-tabix worm.rgfa.gz --layout contig -o worm
-```
-
 The bubbles come from gfatools:
 
 <!-- from: scripts/build_celegans_pangenome.sh -->
@@ -610,7 +594,8 @@ chromosomes:
 <!-- from: scripts/build_celegans_pangenome.sh -->
 
 ```bash
-# --below: the size to fold under; --layout matches the index's
+# --below: the size to fold under
+# --layout contig: each segment at its SN/SO coordinate
 gfa-to-tabix fold worm.rgfa.gz --below 10000 --layout contig -o worm.fold10000
 ```
 
@@ -735,8 +720,8 @@ and the purge, which downloads 12 GB of PacBio reads. The script:
 - builds the graph and stops if a segment's `SN` tag is not a PanSN name, if a
   segment id repeats, or if the rank-0 segments are not ce11's seven sequences
   at their full length
-- writes the segment index, the bubbles and the overview, then maps each
-  assembly back onto the graph and merges the calls into the callset
+- writes the bubbles and the overview, then maps each assembly back onto the
+  graph and merges the calls into the callset
 - maps each assembly onto the graph once more for the walk file, and indexes the
   assembly check's minimap2 alignments as lanes
 

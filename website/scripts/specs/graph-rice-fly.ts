@@ -16,6 +16,7 @@ interface Species {
   vcf: string
   graph: string
   vcfHeight: number
+  graphHeight?: number
 }
 
 const rice: Species = {
@@ -38,8 +39,10 @@ const worm: Species = {
   assembly: 'ce11',
   genes: 'ce11_ncbiRefSeq_ucsc',
   vcf: 'celegans_pangenome_vcf',
-  graph: 'celegans_minigraph_segments',
+  graph: 'celegans_minigraph_graph',
   vcfHeight: 640,
+  // the key lists two marks the fly and rice cuts lack
+  graphHeight: 330,
 }
 
 interface Locus {
@@ -69,7 +72,7 @@ function locusSpec({
   rowsPerSample,
 }: Locus): ScreenshotSpec {
   const refName = loc.split(':')[0]!
-  const graphHeight = 260
+  const graphHeight = species.graphHeight ?? 260
   return {
     mode: 'url',
     name,
@@ -355,7 +358,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       ),
     ],
   }),
-  // ALEN 19114 (ce11, the element: segment s3558), then eight paths of 1,078
+  // ALEN 19114 (ce11, the element: node 3558), then eight paths of 1,078
   // to 3,586 bp, each a strain group's haplotype without it; CB4856's is the
   // 2,610 bp allele 4. Rows per sample paint all eight one color: 23 strains
   // carry the element as N2 does, 16 lack it.
@@ -371,11 +374,11 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       geneCallout(worm, 'peel-1', 'peel-1'),
       rowCallout(worm, PEEL1_RECORD, 'CB4856', '16 strains without it', 300),
       rowCallout(worm, PEEL1_RECORD, 'AB1', "23 with N2's element", 300),
-      graphCallout(worm, 's3558', "N2's 19 kb element", 200, -60),
+      graphCallout(worm, '3558+', "N2's 19 kb element", 200, -60),
     ],
   }),
-  // ALEN 8869 (ce11, the Cer1: segment s37378), 1 and 1: the plugging
-  // strains take the links s37377 to s37380 or s37376 to s37379 past it:
+  // ALEN 8869 (ce11, the Cer1: node 37378), 1 and 1: the plugging
+  // strains take the links 37377 to 37380 or 37376 to 37379 past it:
   // 29 strains, against 10 with N2's Cer1.
   locusSpec({
     name: 'pangenome/worm_plg1',
@@ -386,7 +389,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     graphSpan: 12_000,
     annotations: [
       geneCallout(worm, 'plg-1', 'plg-1'),
-      graphCallout(worm, 's37378', 'Cer1, 8.9 kb, in N2', 200, -60),
+      graphCallout(worm, '37378+', 'Cer1, 8.9 kb, in N2', 200, -60),
       rowCallout(worm, PLG1_RECORD, 'CB4856', '29 strains without it', 300),
       rowCallout(worm, PLG1_RECORD, 'AB1', "10 with N2's Cer1", 300),
     ],
@@ -456,8 +459,9 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     ],
   }),
   // ALEN 8980 (ce11), 1073 (the deletion of F11A5.18, irld-26, oac-15 and
-  // F11A5.16: CB4856's segment s101846, 9 strains), and five paths that
-  // keep the genes (7 strains), so each allele keeps its own hue here.
+  // F11A5.16: the walk graph's ins:74867:1073:74890, 9 strains), and five
+  // paths that keep the genes (7 strains), so each allele keeps its own hue
+  // here.
   locusSpec({
     name: 'pangenome/worm_glc1',
     species: worm,
@@ -474,11 +478,17 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
         300,
       ),
       rowCallout(worm, GLC1_RECORD, 'QX1794', '7 keep them, diverged', 300),
-      graphCallout(worm, 's101846', 'the deletion, 1.1 kb', 200, 60),
+      graphCallout(
+        worm,
+        'ins:74867:1073:74890+',
+        'the deletion, 1.1 kb',
+        200,
+        -80,
+      ),
     ],
   }),
   // ALEN 25912 (ce11: a 7.7 kb arm, a 941 bp spacer, then the arm again
-  // reversed, segments s75981 to s75999), then ten alleles of one arm each,
+  // reversed, nodes 75981 to 75999), then ten alleles of one arm each,
   // so no wild strain walks ce11's path. CB4856's arm (allele 5) runs as
   // ce11's left copy does, the rest as its right copy, which the synteny
   // figure below shows; rows per sample say only that all 39 differ.
