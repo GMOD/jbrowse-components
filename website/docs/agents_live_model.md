@@ -43,17 +43,20 @@ Orientation and building:
   afterwards, and `jb.session` is the live one.
 - `jb.addView(spec, settleMs?)` opens one entry of a spec's `views` beside what
   is open; an unknown key throws first. Returns `{ viewId }` plus the settle.
-- `jb.setSession(document, settleMs?)` rewrites the session as a document,
-  `jb.mst.getSnapshot(jb.session)` edited: an entry keeping its `id` is patched,
-  one dropped is closed, one without is new, and a top-level key left out keeps
-  its value. A document the model's types reject throws before anything closes.
+- The session is a model: edit it with its actions on `jb.session`, such as
+  `setName` and `removeView`, and build with `jb.addView` and
+  `jb.loadSessionSpec`.
 - `jb.fitToWindow(settleMs?)` shrinks what is open until it fits the window.
-- `jb.addTrack({ location, index?, assembly?, name?, show?, viewId?, settleMs? })`
+- `jb.addTrack({ location, index?, assembly?, name?, show?, settings?, viewId?, settleMs? })`
   adds an absolute local path or a URL (relative refused), infers the format,
   shows it and settles; an unreadable file is listed in `notReady`.
 - `jb.addTrack({ trackId, settings?, viewId?, settleMs? })` shows a catalog
   track; the file keys are refused. Either form throws on a key it does not take
-  or a value of the wrong type, naming what it takes.
+  or a value of the wrong type, naming what it takes. Either answers with
+  `shownInView`, the settle and, when settings were given,
+  `settings: { applied, unapplied, failed, skipped }`, `skipped` naming keys a
+  failed display switch never reached; an unknown settings key lands in
+  `unapplied`, and an option `jb.addTrack` does not take throws.
 - `jb.view(viewId?)` is the open view. With several open and no `viewId` it
   throws naming each, as do `jb.trackModel`, `jb.visibleRegions`, `jb.addTrack`
   and `jb.getFeatures`; `viewId` comes from `jb.sessionSummary()`.
@@ -70,16 +73,17 @@ Orientation and building:
 
 Reading:
 
-- `jb.getFeatures({ trackId, loc?, assembly?, viewId?, regions?, byteLimit? })`,
-  or `jb.getFeatures(trackId, loc?, { assembly?, viewId?, byteLimit? })`, is the
-  track's data as live Feature objects, over the visible region by default. It
-  runs `renameRegionsIfNeeded`, so a file that spells "ctgA" as "contigA" still
-  returns features. A key it does not take throws, as do `loc` and `regions`
-  together. See [Reading data directly](#reading-data-directly-fast-path).
+- `jb.getFeatures({ trackId, loc?, assembly?, viewId?, regions?, byteLimit? })`
+  is the track's data as live Feature objects, over the visible region by
+  default. It runs `renameRegionsIfNeeded`, so a file that spells "ctgA" as
+  "contigA" still returns features. It takes one object: a key it does not take
+  throws, as do `loc` and `regions` together, a bare trackId, and arguments
+  after the object. See
+  [Reading data directly](#reading-data-directly-fast-path).
 - `await jb.visibleRegions(viewId?)` is the visible region as numbers
   (`{ assemblyName, refName, start, end }`).
 - `jb.waitReady(timeoutMs?)` resolves when views and tracks finish loading and
-  drawing (default 30000, at least one second). It never throws on the timeout:
+  drawing (default 30000, at least 1.2 seconds). It never throws on the timeout:
   `settled` is `true` when rendering held still, and `false` with a `note` when
   the timeout came first. Every helper that settles returns these same fields.
   Beside `settled` it returns `notifications` (error toasts), `notReady` (views
@@ -107,7 +111,7 @@ The foundations:
 - A view's launch keys go directly on the view object in a spec or a snapshot;
   the v4 `init: { ... }` nesting is unwrapped with a warning.
 - Synteny and dotplot rows each take `loc` and `displayedRegionNames`, in a spec
-  and in `jb.setSession`, so an axis is navigated declaratively.
+  and in `jb.loadSessionSpec`, so an axis is navigated declaratively.
 
 ## What a call returns
 
@@ -129,6 +133,10 @@ array, an `Error` as its `name` and `message`. Besides `value`, a call returns:
   settle inside your code (`jb.waitReady` and the helpers that settle) lists
   them too, and an answer carries each one once, even when a settle read it
   first.
+- `notReady`, from a settle the server runs after your code returns: tracks that
+  did not draw and views that failed, so a `navToLocString` or
+  `applyDisplaySettings` that left a blank track reports it without a
+  `jb.waitReady` of your own.
 - a thrown error as its message plus `at code line L, column C`, counted in your
   code, followed by the notifications and page errors raised before it. A
   compile error has no line; look for an unbalanced bracket or an `await` in a
@@ -279,11 +287,10 @@ on a field.
 - Snapshots (`jb.mst.getSnapshot(node)`) omit computed getters, so read getters
   off the live node.
 - `launchTrack` on an already shown track applies the inline settings it was
-  given through `track.applyDisplaySettings(settings)`, so a spec entry or a
-  `jb.setSession` document naming `{ trackId, height }` restyles a shown track
-  as well as opening a new one — a view's launch keys work beside its built
-  state, so `loc` on a patched view navigates it. Every route puts each key
-  through the same slot machinery.
+  given through `track.applyDisplaySettings(settings)`, so a spec entry naming
+  `{ trackId, height }` restyles a shown track as well as opening a new one — a
+  view's launch keys work beside its built state, so `loc` on a patched view
+  navigates it. Every route puts each key through the same slot machinery.
 - A misspelled key on a spec's track entry — one that is neither a config slot
   nor something the display has — raises an error notification naming it. A spec
   returns no value, so the notification is the report, and the track does not
@@ -317,14 +324,17 @@ More detail on the building helpers:
   `track.activeDisplay.reload()` retries.
 - `applyDisplaySettings` returns `{ applied, unapplied, failed }`: `failed` is a
   key the display declares and could not set (a wrongly typed value included).
-  `unapplied` holds `{ key, reason }` — `no-slot` for a key no slot covers,
-  misspellings included, `setter-only` for one the display takes through a
-  `set<Key>` action, which you call yourself, and `display-prop` for a property
-  of the display, which a first show or a display switch takes from settings.
+  `unapplied` holds `{ key, reason }`: `no-slot` for a key no slot covers,
+  misspellings included, with `owners` naming the object slot it belongs in when
+  one does (`step` → `rows.step`); `setter-only` for one the display takes
+  through a `set<Key>` action, which you call yourself; `display-prop` for a
+  property of the display, which a first show or a display switch takes from
+  settings; and `display-type` for `type`, which `applyDisplaySettings` never
+  switches, while `view.launchTrack(trackId, {}, { type })` does.
 - `jb.addView` goes through the same launcher a spec uses, a ProteinView's
   `connectedView` shorthand included.
-- `settleMs: 0` skips the settle in `jb.addTrack`, `jb.addView`, `jb.setSession`
-  and `jb.loadSessionSpec`, for several changes followed by one `jb.waitReady`.
+- `settleMs: 0` skips the settle in `jb.addTrack`, `jb.addView` and
+  `jb.loadSessionSpec`, for several changes followed by one `jb.waitReady`.
 - `jb.fitToWindow` shrinks every display, synteny band and dotplot in proportion
   to its headroom.
 - Nested synteny and breakpoint rows count as open views, so they are among the

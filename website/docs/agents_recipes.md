@@ -32,9 +32,9 @@ return {
 }
 ```
 
-The search matches `trackId` and `name`, case-insensitively. Connection and hub
-tracks are included, which is why this and not `jb.session.tracks` is the
-catalog.
+The search matches `trackId`, `name`, track type and assembly name or alias,
+case-insensitively. Connection and hub tracks are included, which is why this
+and not `jb.session.tracks` is the catalog.
 
 ## Open a hosted genome at a gene
 
@@ -421,8 +421,9 @@ return jb.waitReady(20000)
 ```
 
 - A track over its fetch-size gate reports `phase: "tooLarge"` with the reason
-  the display painted. Zoom in, or raise the display's `fetchSizeLimit` slot
-  through `applyDisplaySettings` if the size is meant.
+  the display painted. Zoom in, or force it with
+  `track.applyDisplaySettings({ forceLoad: true })` over a gene-sized region if
+  the size is meant.
 - For a track that settled clean, pair the empty `notReady` with a feature count
   over the visible region rather than looking for pixels: the canvases are
   offscreen and measure 0 by 0.
@@ -649,31 +650,28 @@ return {
 that takes a `viewId` can be pointed at either. A key the view does not take
 throws before anything opens, naming it.
 
-## Edit the session as a document
+## Edit what is open
 
-What is open is one JSON document, and `jb.setSession` takes it back edited. A
-view keeping its `id` is patched in place: `loc` on it navigates, a
-`{ trackId }` entry in its `tracks` opens that track with any inline setting, a
-track removed from the array is closed, and a display's own props are written as
-they stand. Copy the snapshot first, since it is frozen:
+The session is a model, so edit it with its actions rather than rewriting it:
+`jb.session.setName`, `jb.session.removeView`, `view.navToLocString`,
+`view.hideTrack` and `view.launchTrack`. `jb.addView` and `jb.loadSessionSpec`
+build.
 
 ```js
-const doc = structuredClone(jb.mst.getSnapshot(jb.session))
-const [view] = doc.views
-view.loc = 'ctgA:20,000-30,000'
-view.tracks = view.tracks.filter(t => t.type !== 'VariantTrack')
-view.tracks.push({ trackId: 'volvox_alignments', height: 150 })
-return jb.setSession(doc)
+const [view] = jb.session.views
+jb.session.setName('volvox review')
+await view.navToLocString('ctgA:20,000-30,000')
+for (const t of view.tracks.filter(t => t.type === 'VariantTrack')) {
+  view.hideTrack(t.configuration.trackId)
+}
+await view.launchTrack('volvox_alignments', {}, { height: 150 })
+return jb.waitReady()
 ```
 
-- The call returns the settle plus `session`, the summary after the rewrite.
-- Top-level keys the document leaves out keep their value, so `{ views }` is a
-  whole instruction. Views the document does not list are closed.
-- A document the model refuses throws naming the path and the value, and nothing
-  is applied.
-- Config slots (`displayMode`, `encoding`) are stored in the config, not the
-  session's built track, so put the setting on a `{ trackId }` entry: it
-  restyles a track already shown and opens one that is not.
+- `launchTrack` with settings restyles a track already shown and opens one that
+  is not. Config slots (`displayMode`, `encoding`) are stored in the config, not
+  the session's built track, so they go through those settings.
+- `jb.inspect(jb.session)` lists the actions a session answers.
 
 ## Fit everything in the window
 
