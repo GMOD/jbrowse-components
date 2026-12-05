@@ -29,6 +29,13 @@ Each of these produces a plausible figure rather than an error:
   (`{ trackId, feature }`, `{ trackId, row }`, `{ chord: '<label>' }`) rather
   than a `fracY`, which lands on another row once a band is added above it. A
   chord's feature id is parse order and drifts; its label does not.
+- **A `graphNode` anchor names a node id of the file the track reads.** A walk
+  file's ids drop the rGFA's `s` and name merged nodes `ins:<from>:<len>:<to>`
+  or `<a>~<b>`, so moving a track off the segment index re-anchors every
+  callout on it; `website/scripts/probe-graph-nodes.ts <spec>` prints the drawn
+  ids.
+- **A still graph figure that must hold the whole cut states `frame: 'cut'`**:
+  `frame: 'view'` lets content outside the window run past the pane by design.
 - Prefer a session `highlights` entry to a callout: its `label` lands in every
   linked view and travels with the figure's live link.
 - **A spec track's `filter` replaces the config's whole list** (`plot.test.ts`,
