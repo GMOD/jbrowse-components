@@ -44,7 +44,7 @@ re-implemented a model getter or action are cut, each taught by its tree route
   synteny view's rows `view.views`.
 - `jb.trackModel()`, 24 and 85: `view.getTrack(trackId)`, or a synteny band's
   `view.trackContainers[i].tracks`.
-- `jb.visibleRegions()`, 5 and 17: `view.visibleWholeBaseRegions` after
+- `jb.visibleRegions()`, 5 and 17: `view.visibleRegions` after
   `jb.waitReady()`.
 - `jb.inspect()`, 2 and 18: `jb.mst.getMembers(node)` and
   `jb.mst.getSnapshot(node)`.

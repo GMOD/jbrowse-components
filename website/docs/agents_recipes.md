@@ -245,7 +245,7 @@ kilobase across the visible region:
 
 ```js
 const [view] = jb.session.views
-const [region] = view.visibleWholeBaseRegions
+const [region] = view.visibleRegions
 const BIN = 1000
 const variants = await jb.getFeatures({
   trackId: 'volvox_test_vcf',

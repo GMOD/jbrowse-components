@@ -144,7 +144,7 @@ const SYNTENY_STACK = `
   const canon = a => { try { return session.assemblyManager?.get(a)?.name ?? a } catch { return a } }
   const rows = []
   for (const v of view?.views ?? []) {
-    rows.push({ assembly: canon(v.assemblyNames[0]), regions: v.visibleWholeBaseRegions.map(r => ({ refName: r.refName, start: r.start, end: r.end })) })
+    rows.push({ assembly: canon(v.assemblyNames[0]), regions: v.visibleRegions.map(r => ({ refName: r.refName, start: r.start, end: r.end })) })
   }
   const linked = (view?.levels ?? []).map((l, i) => l.tracks.some(t => {
     const names = (jb.readConfObject(t.configuration, 'assemblyNames') ?? []).map(canon)
@@ -277,7 +277,7 @@ export const TASKS: EvalTask[] = [
     // 1,049-9,000 in under 50 kb, so a bound looser than the baseline's own
     // 30 kb span passes an agent that does nothing
     grade: `
-      const [r] = jb.session.views[0].visibleWholeBaseRegions
+      const [r] = jb.session.views[0].visibleRegions
       const span = r.end - r.start
       const overlaps = r.refName === 'ctgA' && r.start < 9000 && r.end > 1050
       return { pass: overlaps && span < 15000, detail: r }`,
@@ -351,7 +351,7 @@ export const TASKS: EvalTask[] = [
       return jb.waitReady(30000)`,
     solution: `
       for (const v of session.views) {
-        if (v.visibleWholeBaseRegions[0].refName === 'ctgB') { v.hideTrack('gff3tabix_genes') }
+        if (v.visibleRegions[0].refName === 'ctgB') { v.hideTrack('gff3tabix_genes') }
       }`,
     // what is open is per view; a display's config slots are not, so the two
     // views cannot be styled apart — closing a track is the view-local change
@@ -360,7 +360,7 @@ export const TASKS: EvalTask[] = [
       // view has rendered blocks
       const views = await Promise.all(
         session.views.map(async v => ({
-          refName: v.visibleWholeBaseRegions[0]?.refName,
+          refName: v.visibleRegions[0]?.refName,
           tracks: v.tracks.map(t => t.configuration.trackId),
         })),
       )
@@ -381,7 +381,7 @@ export const TASKS: EvalTask[] = [
     solution: `return jb.loadSessionSpec({ views: [{ type: 'LinearGenomeView', assembly: 'volvox', loc: 'ctgA:5,000-15,000', tracks: ['gff3tabix_genes'] }] })`,
     grade: `
       const v = session.views.find(v => v.type === 'LinearGenomeView')
-      const regions = v ? v.visibleWholeBaseRegions : []
+      const regions = v ? v.visibleRegions : []
       const r = regions[0]
       // bounded, not merely overlapping: loc 'ctgA' opens the whole 50 kb
       // contig, which overlaps the asked-for window and shows none of it
@@ -428,7 +428,7 @@ export const TASKS: EvalTask[] = [
           .map(f => f.score),
       )
       // trailing empty bins are a formatting choice, not an answer: binning
-      // from view.visibleWholeBaseRegions' ceil(end) gives 7 bins where the loc gives 6,
+      // from view.visibleRegions' ceil(end) gives 7 bins where the loc gives 6,
       // and a track carrying only the bins that hold variants gives 3
       const trim = a => { const b = [...a]; while (b.length && b.at(-1) === 0) { b.pop() } return b }
       const want = trim(truth).join()
@@ -582,7 +582,7 @@ export const TASKS: EvalTask[] = [
       await jb.session.views[0].navToLocString('ctgB:2,000-4,000')
       return jb.waitReady(30000)`,
     grade: `
-      const [r] = jb.session.views[0].visibleWholeBaseRegions
+      const [r] = jb.session.views[0].visibleRegions
       const tracks = jb.session.views[0].tracks.map(t => t.configuration.trackId)
       return { pass: r.refName === 'ctgB' && r.start >= 1500 && r.end <= 4500 && tracks.includes('volvox_test_vcf'), detail: { r, tracks } }`,
   },
@@ -623,7 +623,7 @@ export const TASKS: EvalTask[] = [
       const views = await Promise.all(
         session.views.map(async v => ({
           id: v.id,
-          refName: v.visibleWholeBaseRegions[0]?.refName,
+          refName: v.visibleRegions[0]?.refName,
           tracks: v.tracks.map(t => t.configuration.trackId),
         })),
       )
@@ -707,7 +707,7 @@ export const TASKS: EvalTask[] = [
     grade: `
       const ids = ['gff3tabix_genes', 'volvox_filtered_vcf']
       const v = session.views.find(v => v.type === 'LinearGenomeView' && ids.every(id => v.tracks.some(t => t.configuration.trackId === id)))
-      const [r] = v ? v.visibleWholeBaseRegions : []
+      const [r] = v ? v.visibleRegions : []
       const genes = v?.tracks.find(t => t.configuration.trackId === 'gff3tabix_genes')
       const read = slot => {
         try {
@@ -753,7 +753,7 @@ export const TASKS: EvalTask[] = [
       const second = session.views.find(v => v.id !== globalThis.evalViewId && v.type === 'LinearGenomeView')
       const ids = ['gff3tabix_genes', 'volvox_test_vcf', 'volvox_microarray']
       const hasTracks = !!second && ids.every(id => second.tracks.some(t => t.configuration.trackId === id))
-      const [r] = second ? second.visibleWholeBaseRegions : []
+      const [r] = second ? second.visibleRegions : []
       const atGene = !!best && !!r && r.refName === 'ctgA' && r.start < best.get('end') && r.end > best.get('start') && r.end - r.start < 15000
       const conf = second?.tracks.find(t => t.configuration.trackId === 'volvox_microarray')?.activeDisplay.configuration
       const min = conf && jb.readConfObject(conf, ['encoding', 'y', 'scale', 'domainMin'])
@@ -777,7 +777,7 @@ export const TASKS: EvalTask[] = [
       if (!view) {
         return { pass: false, detail: session.views.map(v => v.type) }
       }
-      const regions = view.visibleWholeBaseRegions
+      const regions = view.visibleRegions
       const atSnrpn = regions.some(r => r.refName.replace(/^chr/, '') === '15' && r.start < 24962000 && r.end > 24948000 && r.end - r.start < 200000)
       const track = view.tracks.find(t => JSON.stringify(jb.mst.getSnapshot(t.configuration)).includes('HG002_SNRPN_5mC_haplotagged.bam'))
       const conf = track?.activeDisplay.configuration
@@ -819,7 +819,7 @@ const atLocus = (chrom: string, from: number, to: number, maxSpan: number) => `
   let view
   let regions = []
   for (const v of lgvs) {
-    const rs = v.visibleWholeBaseRegions
+    const rs = v.visibleRegions
     if (rs.some(r => r.refName.replace(/^chr/, '') === '${chrom}' && r.start < ${to} && r.end > ${from} && r.end - r.start < ${maxSpan})) {
       view = v
       regions = rs
@@ -881,7 +881,7 @@ TASKS.push(
       const lgvs = session.views.filter(v => v.type === 'LinearGenomeView' && v.assemblyNames?.includes('hg38'))
       const found = []
       for (const v of lgvs) {
-        const rs = v.visibleWholeBaseRegions
+        const rs = v.visibleRegions
         found.push(...rs.map(r => ({ refName: r.refName, start: r.start, end: r.end })))
       }
       const arm = found.some(r => r.refName.replace(/^chr/, '') === '2' && r.start <= 2000000 && r.end >= 85000000 && r.end <= 100000000)
@@ -952,7 +952,7 @@ TASKS.push(
       const found = []
       for (const v of views) {
         if (v.assemblyNames?.some(a => /^mm/.test(a))) {
-          const rs = v.visibleWholeBaseRegions ?? []
+          const rs = v.visibleRegions ?? []
           found.push(...rs.map(r => ({ refName: r.refName, start: r.start, end: r.end })))
         }
       }
@@ -989,7 +989,7 @@ TASKS.push(
       for (const v of lgvs) {
         const ids = v.tracks.map(t => t.configuration.trackId)
         const ok = ids.some(i => ${GENE_TRACK}.test(i)) && ids.some(i => /phyloP|phastCons/.test(i))
-        const rs = v.visibleWholeBaseRegions
+        const rs = v.visibleRegions
         regs.push(...rs.map(r => ({ refName: r.refName.replace(/^chr/, ''), start: r.start, end: r.end, ok })))
       }
       const hit = (chrom, from, to) => regs.some(r => r.ok && r.refName === chrom && r.start < to && r.end > from && r.end - r.start < 2000000)
@@ -1284,7 +1284,7 @@ TASKS.push(
     grade: `
       const out = []
       for (const v of session.views.filter(v => v.type === 'LinearGenomeView')) {
-        const regions = v.visibleWholeBaseRegions
+        const regions = v.visibleRegions
         const atLacZ = regions.some(r => r.refName === '${ECOLI_K12}' && r.start < 365529 && r.end > 362455 && r.end - r.start < 200000)
         for (const t of v.tracks.filter(t => t.type === 'AlignmentsTrack')) {
           const reads = [...await jb.getFeatures({ trackId: t.configuration.trackId, viewId: v.id, loc: '${ECOLI_K12}:362,456-365,529', byteLimit: 50e6 })].length
@@ -1508,7 +1508,7 @@ TASKS.push(
       const undrawn = (w.notReady ?? []).map(t => t.trackId)
       const out = []
       for (const v of session.views.filter(v => v.type === 'LinearGenomeView' && v.assemblyNames?.includes('hg38'))) {
-        const rs = v.visibleWholeBaseRegions
+        const rs = v.visibleRegions
         const wide = rs.some(r => r.refName.replace(/^chr/, '') === '17' && r.start <= 42644295 && r.end >= 43525483)
         const ids = v.tracks.map(t => t.configuration.trackId)
         const want = ids.filter(i => i === 'hg38-clinvarMain' || /^hg38-dbSnp\\d+Common$/.test(i))
@@ -1560,7 +1560,7 @@ TASKS.push(
     grade: `
       const out = []
       for (const v of session.views.filter(v => v.type === 'LinearGenomeView' && v.assemblyNames?.includes('hg38'))) {
-        const rs = v.visibleWholeBaseRegions
+        const rs = v.visibleRegions
         const at = rs.some(r => r.refName.replace(/^chr/, '') === '17' && r.start < ${RS80357906} && r.end >= ${RS80357906} && r.end - r.start <= 500)
         for (const t of v.tracks.filter(t => t.type === 'ReferenceSequenceTrack')) {
           const conf = t.activeDisplay.configuration
@@ -1663,7 +1663,7 @@ TASKS.push(
       ${drew}
       const out = []
       for (const v of session.views.filter(v => v.type === 'LinearGenomeView' && v.assemblyNames?.includes('hg38'))) {
-        const rs = v.visibleWholeBaseRegions
+        const rs = v.visibleRegions
         const hit = (chrom, from, to) => rs.some(r => r.refName.replace(/^chr/, '') === chrom && r.start < to && r.end > from && r.end - r.start < 10000000)
         const hic = v.tracks.filter(t => t.type === 'HicTrack').map(t => {
           const d = t.activeDisplay
@@ -1718,7 +1718,7 @@ function der3Grade(panelGroups: string) {
       for (const group of ${panelGroups}) {
         const panels = []
         for (const p of group) {
-          const rs = p.visibleWholeBaseRegions
+          const rs = p.visibleRegions
           const tumor = p.tracks.filter(t => /COLO829_tumor|COLO829_tumor\\.ht\\.cram/.test(JSON.stringify(jb.mst.getSnapshot(t.configuration)))).map(t => {
             const c = t.activeDisplay.configuration
             const slot = path => { try { return jb.readConfObject(c, path) } catch { return undefined } }
@@ -1852,7 +1852,7 @@ TASKS.push(
       const lgvs = session.views.filter(v => v.type === 'LinearGenomeView' && v.assemblyNames?.includes('hg38'))
       const out = []
       for (const v of lgvs) {
-        const rs = v.visibleWholeBaseRegions.filter(r => r.refName.replace(/^chr/, '') === '7')
+        const rs = v.visibleRegions.filter(r => r.refName.replace(/^chr/, '') === '7')
         const span = rs.reduce((n, r) => n + r.end - r.start, 0)
         const ids = v.tracks.map(t => t.configuration.trackId)
         const phylo = v.tracks.find(t => t.configuration.trackId === 'hg38-phyloP100way')?.activeDisplay
@@ -1889,7 +1889,7 @@ TASKS.push(
     grade: `
       const out = []
       for (const v of session.views.filter(v => v.type === 'LinearGenomeView' && v.assemblyNames?.includes('hg38'))) {
-        const rs = v.visibleWholeBaseRegions
+        const rs = v.visibleRegions
         const at = rs.some(r => r.refName.replace(/^chr/, '') === '2' && r.start < 135851076 && r.end >= 135851076 && r.end - r.start >= 1000 && r.end - r.start <= 5000)
         const d = id => v.tracks.find(t => t.configuration.trackId === id)?.activeDisplay
         const hprc = d('hg38-hprc-v2.0-pangenome-vcf')
@@ -1925,7 +1925,7 @@ TASKS.push(
       ${said}
       const out = []
       for (const v of session.views.filter(v => v.type === 'LinearGenomeView' && v.assemblyNames?.includes('hg38'))) {
-        const rs = v.visibleWholeBaseRegions
+        const rs = v.visibleRegions
         const at = rs.some(r => r.refName.replace(/^chr/, '') === '6' && r.start < 160646753 && r.end > 160616002 && r.end - r.start < 1000000)
         for (const t of v.tracks.filter(t => t.type === 'GraphTrack')) {
           const d = t.activeDisplay
@@ -1979,7 +1979,7 @@ TASKS.push(
       ${marksOf}
       const out = []
       for (const v of session.views.filter(v => v.type === 'LinearGenomeView' && v.assemblyNames?.includes('hg38'))) {
-        const rs = v.visibleWholeBaseRegions.filter(r => r.refName.replace(/^chr/, '') === '17')
+        const rs = v.visibleRegions.filter(r => r.refName.replace(/^chr/, '') === '17')
         const whole = rs.reduce((n, r) => n + r.end - r.start, 0) >= 0.9 * 83257441
         for (const t of v.tracks.filter(t => /gnomad[^"]*(structural|sv)/i.test(t.configuration.trackId + JSON.stringify(jb.mst.getSnapshot(t.configuration).adapter ?? '')))) {
           const d = t.activeDisplay
@@ -2011,7 +2011,7 @@ TASKS.push(
     grade: `
       const out = []
       for (const v of session.views.filter(v => v.type === 'LinearGenomeView' && v.assemblyNames?.some(a => /^GC[AF]_028858775\\.\\d+$/.test(a)))) {
-        const rs = v.visibleWholeBaseRegions
+        const rs = v.visibleRegions
         const span = rs.reduce((n, r) => n + r.end - r.start, 0)
         const hits = []
         for (const t of v.tracks.filter(t => t.type === 'FeatureTrack')) {
@@ -2040,7 +2040,7 @@ TASKS.push(
       const out = []
       for (const v of session.views.filter(v => v.type === 'LinearGenomeView' && v.assemblyNames?.some(a => /wuhCor1|GC[AF]_009858895/.test(a)))) {
         const asm = v.assemblyNames[0]
-        const rs = v.visibleWholeBaseRegions
+        const rs = v.visibleRegions
         const r = rs[0]
         let spike
         for (const t of v.tracks.filter(t => t.type === 'FeatureTrack')) {
@@ -2144,7 +2144,7 @@ TASKS.push(
       const probes = ${JSON.stringify(VHL_PROBES)}
       const out = []
       for (const v of session.views.filter(v => v.type === 'LinearGenomeView' && v.assemblyNames?.includes('hg38'))) {
-        const rs = v.visibleWholeBaseRegions
+        const rs = v.visibleRegions
         const atVegfa = rs.some(r => r.refName.replace(/^chr/, '') === '6' && r.start < 43786487 && r.end > 43770207 && r.end - r.start < 1000000)
         const tracks = []
         for (const t of v.tracks.filter(t => t.type === 'QuantitativeTrack')) {
@@ -2168,7 +2168,7 @@ TASKS.push(
       const probes = ${JSON.stringify(LIFT_PROBES)}
       const out = []
       for (const v of session.views.filter(v => v.type === 'LinearGenomeView' && v.assemblyNames?.includes('hg38'))) {
-        const rs = v.visibleWholeBaseRegions
+        const rs = v.visibleRegions
         const atLocus = rs.some(r => r.refName.replace(/^chr/, '') === '11' && r.start < 5320000 && r.end > 5200000 && r.end - r.start < 2000000)
         for (const t of v.tracks.filter(t => JSON.stringify(jb.mst.getSnapshot(t.configuration)).includes('k562_h3k27ac_hg38'))) {
           const means = []
@@ -2186,7 +2186,7 @@ TASKS.push(
     grade: `
       const out = []
       for (const v of session.views.filter(v => v.type === 'LinearGenomeView' && v.assemblyNames?.includes('hg38'))) {
-        const rs = v.visibleWholeBaseRegions
+        const rs = v.visibleRegions
         const atJunction = rs.some(r => r.refName.replace(/^chr/, '') === '22' && r.start < ${BCR_EXON14_END} && r.end >= ${BCR_EXON14_END} && r.end - r.start < 500000)
         for (const t of v.tracks) {
           const names = (await jb.getFeatures({ trackId: t.configuration.trackId, viewId: v.id, loc: 'chr22:${BCR_EXON14_END - 100}-${BCR_EXON14_END}', byteLimit: 80e6 }).catch(() => [])).map(f => f.get('name') ?? f.get('id'))
@@ -2253,7 +2253,7 @@ const NV_VIEWS = `
   const views = async (chrom, from, to, maxSpan, cover) => {
     const out = []
     for (const v of session.views.filter(v => v.type === 'LinearGenomeView' && v.assemblyNames?.includes('hg38'))) {
-      const rs = v.visibleWholeBaseRegions
+      const rs = v.visibleRegions
       if (rs.some(r => r.refName.replace(/^chr/, '') === chrom && (cover ? r.start <= from && r.end >= to : r.start < to && r.end > from) && r.end - r.start < maxSpan)) {
         out.push({ id: v.id, ids: v.tracks.map(t => t.configuration.trackId) })
       }

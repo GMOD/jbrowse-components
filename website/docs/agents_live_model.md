@@ -72,7 +72,7 @@ The model routes:
   settings key that did not land, reach the settle's `notifications`. On a
   synteny view, `view.trackContainers[i].launchTrack(...)` puts it on band `i`.
 - `view.getTrack(trackId)` is a linear view's shown track, or `undefined`.
-- `view.visibleWholeBaseRegions` is the visible region in whole bases
+- `view.visibleRegions` is the visible region in whole bases
   (`{ assemblyName, refName, start, end }`); it throws until the view has a
   width, so `await jb.waitReady()` after opening a view.
 - `const { name, views, actions } = jb.mst.getMembers(node)` names a node's
@@ -159,7 +159,7 @@ return 'started'
   over the visible region. Do not look for pixels: displays render into
   offscreen canvases, so the page's `<canvas>` elements measure 0x0.
 - A freshly created view throws "width undefined" from its region getters,
-  `view.visibleWholeBaseRegions` among them, until it mounts and navigates;
+  `view.visibleRegions` among them, until it mounts and navigates;
   `await jb.waitReady()` waits for both.
 - Long synchronous loops block the UI thread; chunk big work with
   `await new Promise(r => setTimeout(r))`.
@@ -186,7 +186,7 @@ const view = jb.session.views.find(v => v.id === viewId)
 
 // a LinearGenomeView (check v.type — other view types differ)
 view.visibleLocStrings // getter: what region is on screen
-view.visibleWholeBaseRegions // the same as { assemblyName, refName, start, end }
+view.visibleRegions // the same as { assemblyName, refName, start, end }
 view.assemblyNames
 view.navToLocString('BRCA1') // async; a gene name goes through text search and
 // SHOWS the track whose index answered — 4th arg { showHitTrack: false } stops that;
@@ -392,12 +392,12 @@ return {
 ```
 
 - `loc` is one place: a locstring, or a region object
-  (`{ refName, start, end }`, what `view.visibleWholeBaseRegions` holds).
-  Several places go in `regions`.
+  (`{ refName, start, end }`, what `view.visibleRegions` holds). Several places
+  go in `regions`.
 - A locstring counts as a person writes it, 1-based and inclusive
-  (`'ctgA:1-100'`); a region object, `view.visibleWholeBaseRegions` and a
-  feature's `get('start')` and `get('end')` are 0-based half-open, so that
-  locstring is `{ refName: 'ctgA', start: 0, end: 100 }`.
+  (`'ctgA:1-100'`); a region object, `view.visibleRegions` and a feature's
+  `get('start')` and `get('end')` are 0-based half-open, so that locstring is
+  `{ refName: 'ctgA', start: 0, end: 100 }`.
 - `assembly` is for a track that names none. A wrong one, or a visible region
   from a view on another assembly, throws rather than reading the wrong
   coordinates.

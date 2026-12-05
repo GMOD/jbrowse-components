@@ -21,7 +21,7 @@ const TOPICS = {
   },
   'several-views': {
     about: 'finding a view, rows and bands, viewId, view.report',
-    text: `Views nest and several can be open. jb.session.views holds the open views, each with an id that jb.sessionSummary() lists: find one by id. A synteny or breakpoint view's rows are view.views. A synteny view keeps its tracks on its bands, view.trackContainers[i] drawn between rows i and i+1, each with its own tracks and launchTrack. On a linear view, view.getTrack(trackId) is the shown track, or undefined when it is not shown. view.visibleWholeBaseRegions is what a linear view shows, in whole bases, and throws until the view has a width, so await jb.waitReady() first. jb.getFeatures over the visible region throws naming the candidates rather than picking one when more than one view could answer: pass viewId (a synteny view's viewId covers its rows). A plugin view such as ProteinView or MsaView publishes view.report: what its launch resolved and the failed steps it worked around, as plain data.`,
+    text: `Views nest and several can be open. jb.session.views holds the open views, each with an id that jb.sessionSummary() lists: find one by id. A synteny or breakpoint view's rows are view.views. A synteny view keeps its tracks on its bands, view.trackContainers[i] drawn between rows i and i+1, each with its own tracks and launchTrack. On a linear view, view.getTrack(trackId) is the shown track, or undefined when it is not shown. view.visibleRegions is what a linear view shows, in whole bases, and throws until the view has a width, so await jb.waitReady() first. jb.getFeatures over the visible region throws naming the candidates rather than picking one when more than one view could answer: pass viewId (a synteny view's viewId covers its rows). A plugin view such as ProteinView or MsaView publishes view.report: what its launch resolved and the failed steps it worked around, as plain data.`,
   },
   tracks: {
     about: 'launchTrack, hideTrack, addTrack',
@@ -29,7 +29,7 @@ const TOPICS = {
   },
   features: {
     about: 'getFeatures, loc and regions',
-    text: `Read data with await jb.getFeatures({ trackId, loc, assembly, viewId, regions, byteLimit }), all but trackId optional, which renames refNames ("chr1" vs "1") so the file answers and reads on the worker the track's display uses. loc is one place: a locstring ('chr1:1-1000', 1-based inclusive) or a region object ({ refName, start, end }, 0-based half-open, as view.visibleWholeBaseRegions answers and a feature's get('start') is); several places go in regions. With neither, it reads the region on screen. A key it does not take throws, and a region over the byte limit is refused rather than cut short.`,
+    text: `Read data with await jb.getFeatures({ trackId, loc, assembly, viewId, regions, byteLimit }), all but trackId optional, which renames refNames ("chr1" vs "1") so the file answers and reads on the worker the track's display uses. loc is one place: a locstring ('chr1:1-1000', 1-based inclusive) or a region object ({ refName, start, end }, 0-based half-open, as view.visibleRegions answers and a feature's get('start') is); several places go in regions. With neither, it reads the region on screen. A key it does not take throws, and a region over the byte limit is refused rather than cut short.`,
   },
   settle: {
     about: 'waitReady and what its report means',

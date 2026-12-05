@@ -115,7 +115,7 @@ describe('the tree routes the agent docs name', () => {
       ) =>
         | { activeDisplay: { configuration: AnyConfigurationModel } }
         | undefined
-      visibleWholeBaseRegions: unknown[]
+      visibleRegions: unknown[]
       tracks: { configuration: { trackId: string } }[]
     }
     const shown = () => view.tracks.map(t => t.configuration.trackId)
@@ -161,7 +161,7 @@ describe('the tree routes the agent docs name', () => {
     await view.launchTrack('here')
     expect(view.getTrack('here_alias')).toBe(view.getTrack('here'))
     expect(view.getTrack('both')).toBeUndefined()
-    expect(view.visibleWholeBaseRegions).toEqual([
+    expect(view.visibleRegions).toEqual([
       { refName: 'ctgA', start: 0, end: 800, assemblyName: 'volvox' },
     ])
   })
@@ -171,7 +171,7 @@ describe('the tree routes the agent docs name', () => {
     const { name, views, actions } = jb.mst.getMembers(view)
     expect(name).toBe('LinearGenomeView')
     expect(views).toEqual(
-      expect.arrayContaining(['visibleWholeBaseRegions', 'getTrack']),
+      expect.arrayContaining(['visibleRegions', 'getTrack']),
     )
     expect(actions).toEqual(expect.arrayContaining(['launchTrack']))
     expect(() => jb.mst.getMembers({})).toThrow()
