@@ -30,6 +30,7 @@ import {
 import {
   allSessionTracks,
   canonicalTrackId,
+  coversAssemblies,
   getConfAssemblyNamesOrNone,
   getConfRpcSessionId,
   guessTrackConfForLocation,
@@ -1026,7 +1027,15 @@ function pickView(
       `No open view can display a ${wants!.track!.type} (open views: ${onAssembly.map(v => v.type).join(', ')})`,
     )
   }
-  return onlyView(session, canDisplay, 'could take this', viewId)
+  // a synteny track qualifies in a stack and, through LGVSyntenyDisplay, in each
+  // of its rows; the stack is what draws it between them, as with a viewId
+  const outermost = wants?.track
+    ? canDisplay.filter(v => {
+        const parent = parentView(session, v)
+        return !parent || !canDisplay.includes(parent)
+      })
+    : canDisplay
+  return onlyView(session, outermost, 'could take this', viewId)
 }
 
 // A synteny view's rows count as open views (they are what shows a region and
@@ -2116,38 +2125,40 @@ async function showCatalogTrack(
 }
 
 // A view that keeps its tracks in containers (a synteny view's bands) takes a
-// track in the one container drawn between the track's own assemblies: a
-// two-assembly track matches a band's pair in either order, so a self-synteny
-// track takes the band between two rows of that one assembly
-function containerFor(
+// track on every container whose pair of assemblies the track covers, as a
+// spec's flat tracks list does: a pairwise track finds its band, a
+// multi-genome track backs every band, and a self-synteny track names its
+// assembly twice. A one-assembly file says too little, so it takes the one
+// band touching that assembly.
+function containersFor(
   session: AbstractSessionModel,
   view: AbstractViewModel,
   containers: TrackContainer[],
   assemblies: string[],
 ) {
-  const same = (a: string | undefined, b: string | undefined) =>
-    !!a && isSameAssemblyName(a, b, session.assemblyManager)
+  const { assemblyManager } = session
   if (containers.some(c => c.assemblyNames?.some(name => !name))) {
     throw new Error(
       `${describeView(session, view)} is still initializing and some of its rows have no assembly yet: ${INITIALIZING_REASON}. await jb.waitReady(), then call again`,
     )
   }
-  const holding = containers.filter(c => {
-    const [x, y] = c.assemblyNames ?? []
-    const [p, q] = assemblies
-    return assemblies.length === 2
-      ? (same(x, p) && same(y, q)) || (same(x, q) && same(y, p))
-      : assemblies.length > 0 && assemblies.every(a => same(x, a) || same(y, a))
-  })
-  const listed = containers
-    .map((c, i) => `${i}: ${c.assemblyNames?.join(' and ') ?? 'no assembly'}`)
-    .join('; ')
-  if (holding.length !== 1) {
+  const holding = containers.filter(c =>
+    assemblies.length > 1
+      ? coversAssemblies(assemblies, c.assemblyNames ?? [], assemblyManager)
+      : assemblies.length === 1 &&
+        !!c.assemblyNames?.some(name =>
+          isSameAssemblyName(name, assemblies[0], assemblyManager),
+        ),
+  )
+  if (!holding.length || (assemblies.length < 2 && holding.length > 1)) {
+    const listed = containers
+      .map((c, i) => `${i}: ${c.assemblyNames?.join(' and ') ?? 'no assembly'}`)
+      .join('; ')
     throw new Error(
-      `${holding.length ? 'Several' : 'None'} of ${describeView(session, view)}'s track containers ${holding.length ? 'hold' : 'holds'} a track on ${assemblies.join(' and ') || 'no assembly'} (${listed}) — show it through one: jb.view("${view.id}").trackContainers[i].launchTrack(trackId)`,
+      `${holding.length ? 'Several' : 'None'} of ${describeView(session, view)}'s track containers ${holding.length ? 'take' : 'takes'} a track on ${assemblies.join(' and ') || 'no assembly'} (${listed}) — show it through one: jb.view("${view.id}").trackContainers[i].launchTrack(trackId)`,
     )
   }
-  return holding[0]!
+  return holding
 }
 
 async function showTrack(
@@ -2173,15 +2184,17 @@ async function showTrack(
   // would run against a session that does not hold the track yet, and report
   // ready over it
   const settings = { ...args.settings }
-  const target = view.trackContainers
-    ? containerFor(
+  const targets = view.trackContainers
+    ? containersFor(
         session,
         view,
         view.trackContainers,
         track.assemblies ?? (track.assembly ? [track.assembly] : []),
       )
-    : viewSelf(view)
-  await target.launchTrack!(track.trackId, {}, settings)
+    : [viewSelf(view)]
+  for (const target of targets) {
+    await target.launchTrack!(track.trackId, {}, settings)
+  }
   const launched = takeLaunchSettingsReport(settings)
   const report = args.settings ? launched : undefined
   if (!viewTracks(view).some(t => t.configuration.trackId === track.trackId)) {

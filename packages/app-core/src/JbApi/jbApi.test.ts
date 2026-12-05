@@ -2749,7 +2749,7 @@ describe('addTrack into a view that keeps its tracks in containers', () => {
     await expect(
       jbOver(bands, ['a', 'c']).addTrack({ trackId: 'paf', settleMs: 0 }),
     ).rejects.toThrow(
-      'None of syn (LinearSyntenyView on a, b, c)\'s track containers holds a track on a and c (0: a and b; 1: b and c) — show it through one: jb.view("syn").trackContainers[i].launchTrack(trackId)',
+      'None of syn (LinearSyntenyView on a, b, c)\'s track containers takes a track on a and c (0: a and b; 1: b and c) — show it through one: jb.view("syn").trackContainers[i].launchTrack(trackId)',
     )
   })
 
@@ -2763,6 +2763,15 @@ describe('addTrack into a view that keeps its tracks in containers', () => {
         settleMs: 0,
       }),
     ).rejects.toThrow(/^None of syn/)
+  })
+
+  it('shows a multi-genome track on every band it covers', async () => {
+    const bands = [band(['a', 'b']), band(['b', 'c'])]
+    await jbOver(bands, ['a', 'b', 'c']).addTrack({
+      trackId: 'paf',
+      settleMs: 0,
+    })
+    expect(bands.map(b => b.tracks.length)).toEqual([1, 1])
   })
 
   it('says a band whose row has no assembly yet is initializing', async () => {
@@ -2825,5 +2834,64 @@ describe('addTrack checks the view holds the track it launched', () => {
     ).rejects.toThrow(
       'v1 (LinearGenomeView on volvox) was asked to show "genes" and does not hold it afterwards — jb.sessionSummary() lists what each view shows',
     )
+  })
+})
+
+// A SyntenyTrack shows in a stack's bands and, through LGVSyntenyDisplay, in
+// each row, so with no viewId every one of them could take it and addTrack
+// asked which
+describe('addTrack prefers a stack over its own rows', () => {
+  const holder = (id: string, assemblyNames: string[]) => {
+    const ownTracks: { configuration: { trackId: string } }[] = []
+    return {
+      id,
+      type: id === 'syn' ? 'LinearSyntenyView' : 'LinearGenomeView',
+      assemblyNames,
+      ownTracks,
+      ownViews: [] as unknown[],
+      async launchTrack(trackId: string) {
+        ownTracks.push({ configuration: { trackId } })
+      },
+    }
+  }
+  const rows = [holder('r1', ['a']), holder('r2', ['b'])]
+  const syn = { ...holder('syn', ['a', 'b']), ownViews: rows }
+  const conf = {
+    trackId: 'paf',
+    type: 'SyntenyTrack',
+    assemblyNames: ['a', 'b'],
+    adapter: { type: 'PAFAdapter' },
+  }
+  const jb = createJbApi({
+    rootModel: {
+      session: {
+        rpcManager: {},
+        configuration: {},
+        views: [syn],
+        getTrackById: (id: string) => (id === 'paf' ? conf : undefined),
+        assemblyNames: ['a', 'b'],
+        assemblyManager: { getCanonicalAssemblyName: () => undefined },
+      },
+    },
+    trackTypes: new Map([['SyntenyTrack', {}]]),
+    hasAdapterType: () => false,
+    getTrackType: () => ({
+      displayTypes: [
+        { name: 'SyntenyD', adapterCapabilities: [] },
+        { name: 'LGVSyntenyD', adapterCapabilities: [] },
+      ],
+    }),
+    getViewType: (type: string) => ({
+      displayTypes: [
+        { name: type === 'LinearGenomeView' ? 'LGVSyntenyD' : 'SyntenyD' },
+      ],
+    }),
+  } as unknown as PluginManager)
+
+  it('shows a synteny track in the stack when no viewId is given', async () => {
+    expect(await jb.addTrack({ trackId: 'paf', settleMs: 0 })).toMatchObject({
+      shownInView: 'syn',
+    })
+    expect(rows.map(r => r.ownTracks.length)).toEqual([0, 0])
   })
 })

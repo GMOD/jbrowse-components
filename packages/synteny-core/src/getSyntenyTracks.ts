@@ -1,6 +1,7 @@
 import { isObject } from '@jbrowse/core/util'
 import {
   canonicalAssemblyNames,
+  coversAssemblies,
   getConfAssemblyNamesOrNone,
 } from '@jbrowse/core/util/tracks'
 // eslint-disable-next-line no-restricted-imports -- a config node created without an env has no pluginManager, which core's getEnv types as always present
@@ -37,6 +38,8 @@ export function sameAssemblySet(a: string[], b: string[]) {
     ([name, count]) => counts.get(name) === count,
   )
 }
+
+export { coversAssemblies }
 
 const SYNTENY_ADAPTER_CATEGORY = 'Synteny adapters'
 
@@ -97,23 +100,6 @@ export function getSyntenyTracks<T extends AnyTrackConfig>(
         assemblyManager,
       ),
   )
-}
-
-/**
- * Whether a track naming `trackAssemblies` covers every one of `assemblies`,
- * by the alias and multiplicity rules {@link getSyntenyTracks} states.
- */
-export function coversAssemblies(
-  trackAssemblies: string[],
-  assemblies: string[],
-  assemblyManager: AssemblyNameResolver,
-) {
-  const available = countByName(
-    canonicalAssemblyNames(trackAssemblies, assemblyManager),
-  )
-  return [
-    ...countByName(canonicalAssemblyNames(assemblies, assemblyManager)),
-  ].every(([name, count]) => (available.get(name) ?? 0) >= count)
 }
 
 /**

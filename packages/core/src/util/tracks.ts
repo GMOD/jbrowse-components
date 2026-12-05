@@ -164,6 +164,33 @@ export function canonicalAssemblyNames(
     .map(name => assemblyManager.getCanonicalAssemblyName(name) ?? name)
 }
 
+function countByName(names: string[]) {
+  const counts = new Map<string, number>()
+  for (const name of names) {
+    counts.set(name, (counts.get(name) ?? 0) + 1)
+  }
+  return counts
+}
+
+/**
+ * Whether a track naming `trackAssemblies` covers every one of `assemblies`,
+ * aliases resolved and each name counted as often as it appears, so a
+ * self-synteny track names its assembly twice to cover a band between two rows
+ * of it, and a multi-genome track covers every adjacent pair it names.
+ */
+export function coversAssemblies(
+  trackAssemblies: string[],
+  assemblies: string[],
+  assemblyManager: AssemblyNameResolver,
+) {
+  const available = countByName(
+    canonicalAssemblyNames(trackAssemblies, assemblyManager),
+  )
+  return [
+    ...countByName(canonicalAssemblyNames(assemblies, assemblyManager)),
+  ].every(([name, count]) => (available.get(name) ?? 0) >= count)
+}
+
 /**
  * Whether two names name the same assembly, resolving aliases on both sides.
  *
