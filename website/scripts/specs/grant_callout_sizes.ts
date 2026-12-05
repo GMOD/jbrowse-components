@@ -170,13 +170,13 @@ const y220c: Figure = {
     'Y220C + REZATAPOPT': { maxWidth: font * (pt >= 8 ? 7 : 13) },
     'Y220C: broken': {
       text: 'Y220C breaks p53',
-      dx: -2 * font,
-      dy: -1.6 * font,
+      dx: (pt >= 8 ? -1.5 : -2) * font,
+      dy: -(pt >= 8 ? 0.9 : 1.6) * font,
     },
     'Y220F keeps the ring: works': {
       text: 'Y220F keeps p53 working',
-      dx: -2 * font,
-      dy: 1.6 * font,
+      dx: (pt >= 8 ? -1.5 : -2) * font,
+      dy: (pt >= 8 ? 0.9 : 1.6) * font,
     },
     'Empty pocket': { dx: -40, maxWidth: font * 4 },
   }),
