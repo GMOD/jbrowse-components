@@ -77,7 +77,7 @@ function memberName(line: string) {
 /**
  * Every member bullet in the document, with the heading it sits under.
  *
- * An agent that already has the name — off `jb.inspect`, a search hit or a
+ * An agent that already has the name — off `jb.mst.getMembers`, a search hit or a
  * config — asks for it as `section`, which names no heading. That answered with
  * an error whose only offer was the section holding it, and on
  * LinearAlignmentsDisplay the getter list is 48 KB. One bullet is 60

@@ -1250,7 +1250,7 @@ describe('getFeatures reads through the RPC', () => {
     expect(calls).toHaveLength(1)
   })
 
-  // A region in hand — jb.visibleRegions' answer, a feature's coordinates —
+  // A region in hand — view.visibleWholeBaseRegions, a feature's coordinates —
   // written as loc used to reach parseLocString and die there with
   // "endsWith is not a function".
   it('takes a region object as loc', async () => {

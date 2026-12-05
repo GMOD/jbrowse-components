@@ -234,7 +234,7 @@ export function versionSkewNote(
   const appVersion = (appAnswer.result as { version?: unknown } | undefined)
     ?.version
   return typeof appVersion === 'string' && appVersion !== shimVersion
-    ? `NOTE: this documentation is from version ${shimVersion} but the running JBrowse Desktop is ${appVersion} — where they disagree, introspect the app (jb.describeSlots, jb.inspect).`
+    ? `NOTE: this documentation is from version ${shimVersion} but the running JBrowse Desktop is ${appVersion} — where they disagree, introspect the app (jb.describeSlots, jb.mst.getMembers).`
     : undefined
 }
 

@@ -163,7 +163,9 @@ const { unsettled, tooLarge, notices } = await captureJBrowse({
 // Desktop's MCP run_javascript uses, so the agents_live_model recipes apply
 const { browser, page } = await openJBrowse({ genome: 'mm39', loc: 'Sox2' })
 const report = await page.evaluate(() =>
-  jb.trackModel('mm39-ncbiRefSeqGff').applyDisplaySettings({ height: 250 }),
+  jb.session.views[0]
+    .getTrack('mm39-ncbiRefSeqGff')
+    .applyDisplaySettings({ height: 250 }),
 )
 await waitForAppSettled(page)
 await page.screenshot({ path: 'taller.png' })

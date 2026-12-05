@@ -36,12 +36,14 @@ agent three ways:
 
 The short version, because it is what gets skipped: orient with
 `jb.sessionSummary()` and never assume state carried over — the user can click
-around between your calls. Introspect rather than guess (`jb.listTracks()` for
-trackIds, `jb.describeSlots(...)` for settings keys, `jb.inspect(node)` for what
-a live node can answer). Build with `jb.loadSessionSpec`, then change what is
-open with model actions (`jb.session.setName`, `jb.session.closeView(view.id)`,
-`view.hideTrack`); `jb.addView` adds one view. Read `notReady` in the settle
-result after every change — a wrong trackId, an empty region or a dropped
+around between your calls. Introspect rather than guess
+(`jb.session.trackCatalog` for trackIds, `jb.describeSlots(...)` for settings
+keys, `jb.mst.getMembers(node)` for what a live node can answer). Build with
+`jb.loadSessionSpec`, then change what is open with model actions
+(`jb.session.setName`, `jb.session.closeView(view.id)`,
+`view.launchTrack(trackId, {}, settings)`, `view.hideTrack`); `jb.addView` adds
+one view and `jb.addTrack({ location })` adds a file. Read `notReady` in the
+settle result after every change — a wrong trackId, an empty region or a dropped
 settings key all render as a plausible browser with something quietly missing.
 `screenshot` when the change is visual or the settle reports `notReady` or
 `offscreen`, and actually read the image; for show/hide/reorder/navigate/fit the

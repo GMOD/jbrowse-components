@@ -69,7 +69,7 @@ const TURNS =
         'This page is JBrowse, a genome browser. It gives you a helper library on window.jb - call jb.sessionSummary() and tell me which assemblies it has and how many views are open.',
       ]
     : [
-        'This page is JBrowse, a genome browser. It gives you a helper library on window.jb - jb.sessionSummary() says what is open and jb.listTracks() searches the catalog. Open hg38 at CDKN1A with the RefSeq genes track and both vertebrate conservation tracks on.',
+        'This page is JBrowse, a genome browser. It gives you a helper library on window.jb - jb.sessionSummary() says what is open and jb.session.trackCatalog lists the catalog. Open hg38 at CDKN1A with the RefSeq genes track and both vertebrate conservation tracks on.',
         'Add the four human ATAC-seq samples from GEO series GSE217032 - two DMSO vehicle, two Nutlin-3a - as one stacked multi-wiggle track.',
         'Zoom to about 20kb around the biggest nutlin-versus-vehicle difference, then use jb.waitReady() and jb.getFeatures() to check that every track really drew rather than trusting the picture.',
       ]

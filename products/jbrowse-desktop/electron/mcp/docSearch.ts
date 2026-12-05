@@ -142,7 +142,7 @@ export function searchDocs(
     )
   if (hits.length === 0) {
     return {
-      error: `Nothing in the bundled documentation carries any word of "${query}". Topic "types" lists every documented type name; a type a runtime plugin registers has no page here, so introspect it live instead (jb.inspect on an instance).`,
+      error: `Nothing in the bundled documentation carries any word of "${query}". Topic "types" lists every documented type name; a type a runtime plugin registers has no page here, so introspect it live instead (jb.mst.getMembers on an instance).`,
     }
   }
   const shown = hits.slice(0, MAX_HITS)

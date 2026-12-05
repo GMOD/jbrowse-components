@@ -136,7 +136,7 @@ Synteny body.
     expect(error).toContain('- Beta')
   })
 
-  // An agent holding a member name off jb.inspect, a search hit or a config
+  // An agent holding a member name off jb.mst.getMembers, a search hit or a config
   // asks for it as a section. The name is the page's cheapest route and was the
   // one route that failed — on LinearAlignmentsDisplay the getter list is 48 KB.
   describe('a member name in place of a heading', () => {
