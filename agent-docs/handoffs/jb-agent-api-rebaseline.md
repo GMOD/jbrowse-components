@@ -43,14 +43,13 @@ host parity, and silent-failure reports.
   is lost unless an older build is kept.
 - Desktop dev and tutorials again on a fresh desktop build, against the
   baselines above; confirm no task reports a hidden window.
-- After batch 1, `jb.addTrack` launches into the band of a synteny view whose
-  pair matches the track's assemblies (`view.trackContainers`), throws when
-  the view does not hold the track afterwards, and a display property sent to
-  a built display reports `display-prop`. Left from that review: a SyntenyTrack
-  with no `viewId` likely throws "N views could take this", since the rows
-  qualify through `LGVSyntenyDisplay`; no realSession test drives a real
-  `LinearSyntenyView`; `display-prop` on a key with a differently named action
-  overstates "only a first show".
+- After batch 1, `jb.addTrack` puts a synteny track on every band it covers by
+  the view's own rule (`coversAssemblies`, now in core), takes a synteny view
+  over its own rows when no `viewId` is given, throws when the view does not
+  hold the track afterwards (naming a failed first show's cause), and a display
+  property sent to a built display reports `display-prop`. A real
+  `LinearSyntenyView` test drives it. Left: `display-prop` on a key whose
+  action is not `set<Key>` overstates "only a first show".
 
 ## Needs a number
 
