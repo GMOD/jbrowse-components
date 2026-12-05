@@ -134,7 +134,7 @@ function reportInitNavError(session: NotificationSink, e: unknown) {
  * through this file's init autorun, so it navigates each row itself.
  */
 export async function navToInitLoc(
-  view: Pick<LinearGenomeViewModel, 'navToLocString'>,
+  view: Pick<LinearGenomeViewModel, 'navToLocString' | 'searchPicker'>,
   session: NotificationSink,
   init: Pick<InitState, 'assembly' | 'grow' | 'showHitTrack' | 'tracks'> & {
     loc: string
@@ -144,9 +144,19 @@ export async function navToInitLoc(
     // navToLocString waits for the assembly itself. A spec that listed its
     // tracks gets those tracks; one that only named a gene gets the track the
     // gene was found in, as the search box would
-    await view.navToLocString(init.loc, init.assembly, init.grow, {
-      showHitTrack: init.showHitTrack ?? asArray(init.tracks).length === 0,
-    })
+    const moved = await view.navToLocString(
+      init.loc,
+      init.assembly,
+      init.grow,
+      { showHitTrack: init.showHitTrack ?? asArray(init.tracks).length === 0 },
+    )
+    const picker = view.searchPicker
+    if (!moved && picker) {
+      session.notify(
+        `"${picker.query}" names ${picker.rows.length} places in ${picker.assemblyName} (${picker.rows.map(r => r.location).join(', ')}), so the view stays put until one is picked; a loc naming one goes straight there`,
+        'warning',
+      )
+    }
   } catch (e) {
     reportInitNavError(session, e)
   }

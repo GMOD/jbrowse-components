@@ -227,12 +227,31 @@ interface SessionChrome {
 }
 
 interface PickerView {
-  searchPicker?: object
+  id?: string
+  searchPicker?: { query: string; rows: { location: string }[] }
   ownViews?: PickerView[]
 }
 
-function raisesPicker(views?: PickerView[]): boolean {
-  return !!views?.some(view => view.searchPicker || raisesPicker(view.ownViews))
+// A gene name that hits several places opens a picker and leaves the view
+// where it was, with navToLocString resolving false: the places are what the
+// caller needs to pick one itself
+function searchPickers(views: PickerView[] = []): {
+  viewId?: string
+  query: string
+  places: string[]
+}[] {
+  return views.flatMap(view => [
+    ...(view.searchPicker
+      ? [
+          {
+            viewId: view.id,
+            query: view.searchPicker.query,
+            places: view.searchPicker.rows.map(r => r.location),
+          },
+        ]
+      : []),
+    ...searchPickers(view.ownViews),
+  ])
 }
 
 /**
@@ -257,11 +276,18 @@ function sessionChrome(session: AbstractSessionModel) {
           },
         }
       : {}
+  const pickers = searchPickers(s.views)
   const dialog =
-    s.DialogComponent || raisesPicker(s.views)
+    s.DialogComponent || pickers.length
       ? {
           dialog: {
             note: 'a modal dialog is open over the app, so a screenshot is of the dialog',
+            ...(pickers.length
+              ? {
+                  searchPicker: pickers,
+                  pick: 'the search found several places and the view did not move: navToLocString one of places on that view, or view.closeSearchPicker()',
+                }
+              : {}),
           },
         }
       : {}

@@ -708,14 +708,30 @@ describe('waitReady', () => {
     })
   })
 
-  it('names the search picker a view raised as a modal', () => {
+  // the view did not move and navToLocString resolved false; two agents read
+  // that as "no gene search here" and typed coordinates by hand
+  it('names the places a search picker asks between', () => {
     const picking = {
       views: [
         {
+          id: 'hs1row',
           type: 'LinearGenomeView',
           ownTracks: [],
-          ownViews: [],
-          searchPicker: { query: 'BRC' },
+          ownViews: [
+            {
+              id: 'hg38row',
+              type: 'LinearGenomeView',
+              ownTracks: [],
+              ownViews: [],
+              searchPicker: {
+                query: 'TNNT3',
+                rows: [
+                  { location: 'chr11:1919552..1938702' },
+                  { location: 'chr11_ML143358v1_fix:1..1000' },
+                ],
+              },
+            },
+          ],
         },
       ],
       snackbarMessages: [],
@@ -725,7 +741,18 @@ describe('waitReady', () => {
       createJbApi({
         rootModel: { session: picking },
       } as unknown as PluginManager).sessionSummary(),
-    ).toMatchObject({ dialog: {} })
+    ).toMatchObject({
+      dialog: {
+        searchPicker: [
+          {
+            viewId: 'hg38row',
+            query: 'TNNT3',
+            places: ['chr11:1919552..1938702', 'chr11_ML143358v1_fix:1..1000'],
+          },
+        ],
+        pick: expect.stringMatching(/navToLocString one of places/),
+      },
+    })
   })
 
   it('says nothing about chrome that is not up', () => {
