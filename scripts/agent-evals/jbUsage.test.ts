@@ -57,6 +57,71 @@ describe('blamedRoutes', () => {
     ).toEqual(['view'])
   })
 
+  it('charges an awaited call, not a lookup in its arguments', () => {
+    const code = "await jb.addTrack({ trackId: 'x', viewId: jb.view().id })"
+    expect(
+      blamedRoutes(
+        code,
+        ['addTrack', 'view'],
+        'Error: No open view is on assembly one\n    at code line 1, column 1',
+      ),
+    ).toEqual(['addTrack'])
+    expect(
+      blamedRoutes(
+        code,
+        ['addTrack', 'view'],
+        'JavaScript execution error: Error: x\n    at http://localhost/static/js/1.chunk.js:11:5\n    at async <anonymous>:1:1',
+      ),
+    ).toEqual(['addTrack'])
+  })
+
+  it('charges the jb member just above the code on a Web stack', () => {
+    expect(
+      blamedRoutes(
+        "await jb.addTrack({ trackId: 'x', viewId: jb.view().id })",
+        ['addTrack', 'view'],
+        'JavaScript execution error: Error: 2 views are open — pass viewId\n    at Bs (http://localhost/static/js/1.chunk.js:11:105952)\n    at Object.view (http://localhost/static/js/1.chunk.js:11:117805)\n    at <anonymous>:1:1',
+      ),
+    ).toEqual(['view'])
+  })
+
+  it('charges a call continued on the next line', () => {
+    expect(
+      blamedRoutes(
+        "const f = await jb\n  .getFeatures({ trackId: 'x' })",
+        used,
+        'Error: region too large\n    at code line 1, column 11',
+      ),
+    ).toEqual(['getFeatures'])
+  })
+
+  it('charges no getter for a throw in the code on what it returned', () => {
+    expect(
+      blamedRoutes(
+        'return jb.session.views[0].tracks[0].configuration.trackId',
+        ['session', 'configuration', 'view'],
+        "TypeError: Cannot read properties of undefined (reading 'configuration')\n    at code line 1, column 37",
+      ),
+    ).toEqual([])
+    expect(
+      blamedRoutes(
+        'return jb.view().foo.bar',
+        used,
+        "TypeError: Cannot read properties of undefined (reading 'bar')\n    at code line 1, column 21",
+      ),
+    ).toEqual([])
+  })
+
+  it('without a position, reads the head line only', () => {
+    expect(
+      blamedRoutes(
+        "jb.trackModel('x')",
+        used,
+        'Error: the code failed\nconsole output before the error:\ncalling jb.trackModel next',
+      ),
+    ).toEqual([])
+  })
+
   it('without a position, reads only the message before its advice', () => {
     expect(
       blamedRoutes(
