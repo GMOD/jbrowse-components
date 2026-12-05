@@ -20,14 +20,14 @@ only calls that ran; agent prose matches the code (single-object
 
 ## Unlanded branches (worktrees under `.claude/worktrees/`)
 
-- **`worktree-agent-ace3a6b97e7d948f2`, the cut.** Commits: the model guards
+- **The cut, unlanded.** Commits: the model guards
   (wrong assembly refused in `resolveTrackDisplayChoice` by notify-and-undefined;
   synteny stack refuses a missing level) and the `session.trackCatalog` getter;
   then the jb member cut; then a WIP commit (stopped mid-step: callers, prose,
   the parked idea unfinished). Not reviewed, not gated. Finish it per
   `cut-brief.md` "How to do each cut", then an Opus review and `jb-test`,
   `jb-test --types`, `pnpm verify --full` on ada.
-- **`worktree-agent-aff563674b092dfcc`, the rename.** LGV `visibleRegions` is
+- **The rename, landed since (`visibleBlocks`, e92754d151).** LGV `visibleRegions` is
   whole-base (was `visibleWholeBaseRegions`); the pixel family is
   `visibleRegionsPx` on the LGV, dotplot axis and ring host. Typecheck clean on
   ada; its review was stopped before reporting. Ruled since: rename
