@@ -374,8 +374,8 @@ return {
   could not set. A `no-slot` entry carries `owners` when the key belongs inside
   an object slot, as `step` belongs in `rows.step`. A `reason` of `setter-only`
   is neither: the display takes that setting through a `set<Key>` action rather
-  than a slot. A `display-prop` is a property of the display that only a first
-  show or a display switch sets.
+  than a slot. A `display-prop` is a property of the display, which a first show
+  or a display switch takes from settings.
 - Anything a slot does not cover is an action on the display itself, listed by
   `docs topic:"model:<modelType>" section:"Actions"` with the type name from
   `jb.inspect(track.activeDisplay).modelType`.

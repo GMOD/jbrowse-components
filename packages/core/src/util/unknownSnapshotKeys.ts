@@ -39,8 +39,8 @@ export type UnappliedReason =
   | 'no-slot'
   // not a config slot, but a `set<Key>` action exists
   | 'setter-only'
-  // a property of the display model with no setter, which only the snapshot
-  // a first show or a display switch builds can set
+  // a property of the display model with no `set<Key>` action, which the
+  // snapshot a first show or a display switch builds takes from settings
   | 'display-prop'
   // `type` picks which display to build; it is not a setting
   | 'display-type'
@@ -144,13 +144,15 @@ export function unappliedSettingsMessages(
 }
 
 /**
- * What a surface calls a display property sent to a display already built: the
- * display takes it, but only when a first show or a display switch builds it.
+ * What a surface calls a display property sent to a display already built: a
+ * first show or a display switch takes it from settings, and a restyle does not.
  */
 export function displayPropMessage(label: string, keys: string[]) {
   return `${label} did not apply ${keys.join(', ')}: ${
-    keys.length > 1 ? 'they are properties' : 'it is a property'
-  } of the display, set only when a first show or a display switch builds it.`
+    keys.length > 1
+      ? 'they are properties of the display rather than config slots'
+      : 'it is a property of the display rather than a config slot'
+  }, which a first show or a display switch takes from settings.`
 }
 
 /**

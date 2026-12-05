@@ -89,6 +89,6 @@ test('a display property names the shows that set it, not an unknown key', () =>
     ),
   ).toEqual([
     'ReportDisplay for track "t" ignored unknown key(s): nonsense',
-    'ReportDisplay for track "t" did not apply layoutMode: it is a property of the display, set only when a first show or a display switch builds it.',
+    'ReportDisplay for track "t" did not apply layoutMode: it is a property of the display rather than a config slot, which a first show or a display switch takes from settings.',
   ])
 })

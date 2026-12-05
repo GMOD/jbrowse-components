@@ -320,7 +320,7 @@ More detail on the building helpers:
   `unapplied` holds `{ key, reason }` — `no-slot` for a key no slot covers,
   misspellings included, `setter-only` for one the display takes through a
   `set<Key>` action, which you call yourself, and `display-prop` for a property
-  of the display that only a first show or a display switch sets.
+  of the display, which a first show or a display switch takes from settings.
 - `jb.addView` goes through the same launcher a spec uses, a ProteinView's
   `connectedView` shorthand included.
 - `settleMs: 0` skips the settle in `jb.addTrack`, `jb.addView`, `jb.setSession`

@@ -42,11 +42,20 @@ What a run is, from the driver's header and code:
   filed under `INVALID-*`.
 - Compare with Desktop run `--no-docs`, the condition closest to a browser
   agent's.
+- **Desktop again, on a fresh desktop build.** Its sonnet baselines predate
+  the `jb` changes of 2026-12-04 (one `jb.*` dialect, `jb.docs` topics,
+  path-form `describeSlots`, `addTrack` settings reports and synteny bands,
+  the search-picker report): dev 24/26
+  (`~/agent-evals/2026-12-04-desktop-dev-sonnet`) and tutorials 37/47
+  (`…-desktop-tutorials-sonnet`, 37/44 measured: the two `nv-` HG002 tasks
+  named a trackId the hub has since merged, and `fx-lct-figure` ran in a
+  hidden window). Compare scores, not wall times. Keep part of the window
+  uncovered, and check that no task reports a hidden window.
 - Do not tune `jb.help` or the guide on what it finds in the held-out or
   tutorial sets (`scripts/agent-evals/CLAUDE.md`).
 
 ## Done when
 
-Both arms' runs sit under `~/agent-evals`, and the two parked ideas above quote
-each arm's pass rate, calls, errored, clipped and blocked calls, turns and
-dollars.
+Both arms' runs and the Desktop re-runs sit under `~/agent-evals`, and the two
+parked ideas above quote each arm's pass rate, calls, errored, clipped and
+blocked calls, turns and dollars.

@@ -352,6 +352,10 @@ function stateModelFactory() {
        * the time it reports here, while the restyle path spreads
        * nothing and every entry there did nothing.
        *
+       * An unknown key is reported, not thrown: the unapplied keys agent evals
+       * met were settings living elsewhere, which an `owners` pointer fixes
+       * and a throw does not.
+       *
        * A per-key error does not abort the remaining keys. A caller
        * mid-`showTrack` has already pushed the track, and one rejected value
        * should not leave it half-configured.
