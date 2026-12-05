@@ -1,4 +1,5 @@
 import { ConfigurationSchema } from '@jbrowse/core/configuration'
+import { stringList } from '@jbrowse/display-kit/rowArrangementConfigSchema'
 
 import { GENE_GLYPH_DEFAULTS } from '../RenderFeatureDataRPC/renderConfig.ts'
 
@@ -59,5 +60,11 @@ export const featureTranscriptsConfigSchema = ConfigurationSchema(
         'the values of field that rank an isoform first, in order; the rest follow coding isoforms by protein length, then the others by span',
     },
   },
-  { closed: true },
+  {
+    closed: true,
+    preProcessSnapshot: snap => ({
+      ...snap,
+      ...stringList(snap, 'sort', 'transcripts'),
+    }),
+  },
 )
