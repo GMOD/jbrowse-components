@@ -1065,7 +1065,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
       {
         // the gene lane over a force drawing at the display's 300 px default;
         // re-measure at the reshoot
-        viewportHeight: 680,
+        viewportHeight: 820,
         closeMenusAfter: true,
         actions: [
           {
