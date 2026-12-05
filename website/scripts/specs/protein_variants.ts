@@ -313,7 +313,7 @@ function kgCallouts(controlDx: number): Annotation[] {
       maxWidth: 340,
       leader: true,
       anchor: SICKLE_CARRIER,
-      dx: 50,
+      dx: 250,
       dy: 40,
     },
     {

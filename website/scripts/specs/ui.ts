@@ -57,9 +57,7 @@ function toolbarCallout(opts: {
   ]
 }
 
-// `.MuiDataGrid-cell` excludes the column header, which has the same
-// `data-field`.
-const LABEL_CELL = '.MuiDataGrid-cell[data-field="label"]'
+const LABEL_CELL = '[data-testid="highlight-table"] tbody td:nth-child(3)'
 const INSTALL_MSAVIEW = '[data-testid="installPlugin-MsaView"]'
 
 const rubberband = (start: string, end: string): ScreenshotAction => ({
@@ -1339,7 +1337,7 @@ export const uiSpecs: ScreenshotSpec[] = [
       { type: 'delay', ms: 1500 },
     ],
     // The label cell is an <input> while edited, so it has no text to anchor
-    // to; its `data-field` survives edit mode.
+    // to; its column position survives edit mode.
     annotations: [
       {
         type: 'text',

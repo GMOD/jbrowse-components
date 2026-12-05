@@ -200,7 +200,7 @@ export const alphagenomeSpecs: ScreenshotSpec[] = [
       { type: 'press', key: 'Enter' },
       { type: 'waitForAppSettled' },
     ],
-    viewportHeight: 690,
+    viewportHeight: 790,
     annotations: [
       {
         type: 'text',
@@ -318,7 +318,7 @@ export const alphagenomeSpecs: ScreenshotSpec[] = [
       { type: 'click', selector: 'button[aria-label="Close drawer"]' },
       { type: 'waitForAppSettled' },
     ],
-    viewportHeight: 740,
+    viewportHeight: 840,
     annotations: [
       {
         type: 'text',
