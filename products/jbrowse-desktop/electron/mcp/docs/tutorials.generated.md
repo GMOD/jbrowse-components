@@ -696,7 +696,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_mouse/
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_nonhuman.json
 - https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.bubbles.bed.gz
 - https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.fold10000.graph.bed.gz
-- https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.graph.bed.gz
 - https://jbrowse.org/ucsc/mm39/config-staging.json
 
 ## Pangenome (hosting your own graph)
