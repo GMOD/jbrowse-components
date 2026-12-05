@@ -24,6 +24,7 @@ describe('briefedRoutes', () => {
 
 describe('blamedRoutes', () => {
   const used = ['view', 'navToLocString', 'getFeatures', 'trackModel']
+  const columnOf = (line: string, name: string) => line.indexOf(name) + 1
 
   it('charges the route a Desktop error points at, not the ones its advice names', () => {
     const code =
@@ -32,7 +33,7 @@ describe('blamedRoutes', () => {
       blamedRoutes(
         code,
         used,
-        'View lgv (LinearGenomeView on volvox) shows no region — navigate with view.navToLocString, or pass loc\n    at code line 2, column 17',
+        'View lgv (LinearGenomeView on volvox) shows no region — navigate with view.navToLocString, or pass loc\n    at code line 2, column 11',
       ),
     ).toEqual(['getFeatures'])
   })
@@ -110,6 +111,72 @@ describe('blamedRoutes', () => {
         "TypeError: Cannot read properties of undefined (reading 'bar')\n    at code line 1, column 21",
       ),
     ).toEqual([])
+  })
+
+  it('charges no later call for a throw before it in the same expression', () => {
+    const deep = "return jb.session.views[0].foo.bar.navToLocString('ctgA')"
+    expect(
+      blamedRoutes(
+        deep,
+        ['session', 'navToLocString'],
+        `JavaScript execution error: TypeError: Cannot read properties of undefined (reading 'foo')\n    at <anonymous>:1:${columnOf(deep, 'foo')}`,
+      ),
+    ).toEqual([])
+    const sum =
+      "return jb.view().displayedRegions[5].refName + jb.addTrack({ trackId: 'x' })"
+    expect(
+      blamedRoutes(
+        sum,
+        ['view', 'addTrack'],
+        `TypeError: Cannot read properties of undefined (reading 'refName')\n    at code line 1, column ${columnOf(sum, 'refName')}`,
+      ),
+    ).toEqual([])
+    const noSession = "await jb.session.views[0].navToLocString('ctgA')"
+    expect(
+      blamedRoutes(
+        noSession,
+        ['session', 'navToLocString'],
+        `JavaScript execution error: Error: No session is open\n    at Object.get session [as session] (http://localhost/static/js/1.chunk.js:11:5)\n    at <anonymous>:1:${columnOf(noSession, 'session')}`,
+      ),
+    ).toEqual([])
+    expect(
+      blamedRoutes(
+        noSession,
+        ['session', 'navToLocString'],
+        `Error: No session is open\n    at code line 1, column ${columnOf(noSession, 'session')}`,
+      ),
+    ).toEqual([])
+  })
+
+  it('charges no call whose receiver was undefined, which never ran', () => {
+    const code = "return jb.session.views[1].navToLocString('ctgA')"
+    const column = columnOf(code, 'navToLocString')
+    expect(
+      blamedRoutes(
+        code,
+        ['session', 'navToLocString'],
+        `JavaScript execution error: TypeError: Cannot read properties of undefined (reading 'navToLocString')\n    at <anonymous>:1:${column}`,
+      ),
+    ).toEqual([])
+    expect(
+      blamedRoutes(
+        code,
+        ['session', 'navToLocString'],
+        `TypeError: jb.session.views[1].navToLocString is not a function\n    at code line 1, column ${column}`,
+      ),
+    ).toEqual([])
+  })
+
+  it('reads no call out of a comment', () => {
+    const code =
+      "const r = await jb.waitReady() // then jb.addTrack({ trackId: 'x' })\nreturn r"
+    expect(
+      blamedRoutes(
+        code,
+        ['waitReady', 'addTrack'],
+        `JavaScript execution error: Error: waitReady failed\n    at async <anonymous>:1:${columnOf(code, 'await')}`,
+      ),
+    ).toEqual(['waitReady'])
   })
 
   it('without a position, reads the head line only', () => {

@@ -42,10 +42,53 @@ function frameRoute(errorText: string, used: string[]) {
   return route && used.includes(route) ? route : undefined
 }
 
-// The expression starting at `from`, with every bracketed or quoted part
-// blanked, so a lookup passed as an argument is not taken for the call.
-function outerExpression(code: string, from: number) {
-  const start = from + (/^await\s+/.exec(code.slice(from))?.[0].length ?? 0)
+// The code with each comment blanked to spaces, so offsets still line up.
+function withoutComments(code: string) {
+  let out = ''
+  let quote: string | undefined
+  let comment: string | undefined
+  for (let i = 0; i < code.length; i++) {
+    const ch = code[i]!
+    const pair = code.slice(i, i + 2)
+    if (comment === '//') {
+      out += ch === '\n' ? '\n' : ' '
+      comment = ch === '\n' ? undefined : comment
+    } else if (comment === '/*') {
+      if (pair === '*/') {
+        out += '  '
+        comment = undefined
+        i++
+      } else {
+        out += ch === '\n' ? '\n' : ' '
+      }
+    } else if (quote) {
+      out += ch
+      if (ch === '\\') {
+        out += code[i + 1] ?? ''
+        i++
+      } else if (ch === quote) {
+        quote = undefined
+      }
+    } else if (pair === '//' || pair === '/*') {
+      out += '  '
+      comment = pair
+      i++
+    } else {
+      out += ch
+      quote = '\'"`'.includes(ch) ? ch : undefined
+    }
+  }
+  return out
+}
+
+// The expression an `await` at `from` waits on, with every bracketed or quoted
+// part blanked, so a lookup passed as an argument is not taken for the call.
+function awaitedExpression(code: string, from: number) {
+  const awaited = /^await\s+/.exec(code.slice(from))
+  return awaited ? outerExpression(code, from + awaited[0].length) : ''
+}
+
+function outerExpression(code: string, start: number) {
   let depth = 0
   let quote: string | undefined
   let outer = ''
@@ -79,11 +122,23 @@ function outerExpression(code: string, from: number) {
   return outer
 }
 
-function routeAt(code: string, used: string[], at: number) {
+// V8 points at the name of a call whose receiver was undefined, though the
+// call never ran.
+function neverCalled(route: string, errorText: string) {
+  return new RegExp(
+    `Cannot read properties of (?:undefined|null) \\(reading '${route}'\\)|\\.${route} is not a function`,
+  ).test(errorText.split('\n')[0]!)
+}
+
+function routeAt(code: string, used: string[], at: number, errorText: string) {
   const inside = callsOf(code, used).find(
     m => m.index <= at && at < m.index + m[0].length,
-  )
-  return inside?.[1] ?? callsOf(outerExpression(code, at), used).at(-1)?.[1]
+  )?.[1]
+  return inside
+    ? neverCalled(inside, errorText)
+      ? undefined
+      : inside
+    : callsOf(awaitedExpression(code, at), used).at(-1)?.[1]
 }
 
 function offsetOf(code: string, line: number, column: number) {
@@ -98,25 +153,28 @@ function offsetOf(code: string, line: number, column: number) {
 }
 
 /**
- * The call an error belongs to: the jb member on Web's stack, else the call
- * the reported position lands in, else the call an expression starting there
- * (after any `await`) makes last at its outermost level. A getter is never
- * blamed, so a throw in the agent's own code on what one returned is charged
- * to nothing.
+ * The call an error belongs to: the jb member just above the code on Web's
+ * stack; else the call whose name the reported position lands on, unless the
+ * error says its receiver was undefined; else, for a position on an `await`,
+ * the call the awaited expression makes last at its outermost level. Only a
+ * call is charged, and a position anywhere else charges nothing, so a getter
+ * or a throw in the agent's own code is charged to no route.
  */
 export function blamedRoutes(code: string, used: string[], errorText: string) {
   const position = ERROR_POSITION.exec(errorText)
   if (position) {
+    const plain = withoutComments(code)
     const route =
       frameRoute(errorText, used) ??
       routeAt(
-        code,
+        plain,
         used,
         offsetOf(
-          code,
+          plain,
           Number(position[1] ?? position[3]),
           Number(position[2] ?? position[4]),
         ),
+        errorText,
       )
     return route ? [route] : []
   } else {
