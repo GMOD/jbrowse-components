@@ -255,17 +255,11 @@ describe('jb.addTrack into a real synteny view', () => {
       },
     })
     const jb = createJbApi(getEnv(session).pluginManager)
-    await jb.addView(
-      {
-        type: 'LinearSyntenyView',
-        views: [
-          { assembly: 'one' },
-          { assembly: 'two' },
-          { assembly: 'three' },
-        ],
-      },
-      0,
-    )
+    const stack = {
+      type: 'LinearSyntenyView',
+      views: [{ assembly: 'one' }, { assembly: 'two' }, { assembly: 'three' }],
+    }
+    await jb.addView(stack, 0)
     const view = jb.session.views[0] as unknown as {
       id: string
       setWidth: (width: number) => void
