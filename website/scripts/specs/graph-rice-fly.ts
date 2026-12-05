@@ -22,7 +22,7 @@ const rice: Species = {
   assembly: 'GCF_034140825.1',
   genes: 'GCF_034140825.1-ncbiRefSeq',
   vcf: 'rice_pangenome_vcf',
-  graph: 'rice_minigraph_segments',
+  graph: 'rice_minigraph_walks',
   vcfHeight: 600,
 }
 
@@ -213,8 +213,8 @@ const HAIRPIN_RIGHT_ARM = 'chrV:16,662,000'
 
 export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   // The 383 bp record is the sd1-d allele, from inside exon 1 into exon 2's
-  // start on LOC4325003 (SD1): segment s25454, which its carriers skip by
-  // the 1 bp s362635.
+  // start on LOC4325003 (SD1): node 25454, which its carriers skip by
+  // the 1 bp 362635.
   locusSpec({
     name: 'pangenome/rice_sd1',
     species: rice,
@@ -224,12 +224,14 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     annotations: [
       geneCallout(rice, 'LOC4325003', 'SD1'),
       rowCallout(rice, SD1_RECORD, 'IR64', 'sd1-d, a 383 bp deletion', 300),
-      graphCallout(rice, 's25454', 'sd1-d: these 383 bp skipped', -260, -70),
+      graphCallout(rice, '25454', 'sd1-d: these 383 bp skipped', -260, -70),
     ],
   }),
-  // ALEN 504 (AGIS-1.0's 1,212 bp deletion, segment s98373), 1715 (no
-  // deletion, s98373 then the 445 bp s284387 and the 766 bp s284388), 766
-  // (the 950 bp deletion, s284388 alone).
+  // ALEN 504 (AGIS-1.0's 1,212 bp deletion, node 98373), 1715 (no
+  // deletion, 98373 then the 445 bp 284387 and the 766 bp 284388), 766
+  // (the 950 bp deletion, 284388 alone). The walk file draws each off-reference
+  // run as one node named by the nodes it leaves and rejoins: the 950 bp
+  // deletion's 284388 is ins:98372:766:98374.
   locusSpec({
     name: 'pangenome/rice_qsw5',
     species: rice,
@@ -247,7 +249,13 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
         "1,212 bp deletion, AGIS-1.0's",
         300,
       ),
-      graphCallout(rice, 's284388', "the 950 bp deletion's path", 200, 70),
+      graphCallout(
+        rice,
+        'ins:98372:766:98374',
+        "the 950 bp deletion's path",
+        200,
+        70,
+      ),
     ],
   }),
   // One record, nine alleles: AGIS-1.0's 39 bp path (Balilla alone), a second

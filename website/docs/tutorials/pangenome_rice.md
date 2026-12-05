@@ -89,7 +89,7 @@ Nothing to download: the track configs below read the files by URL.
 | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | AGIS-1.0, as 2bit                                                                  | [GCF_034140825.1.2bit](https://hgdownload.soe.ucsc.edu/hubs/GCF/034/140/825/GCF_034140825.1/GCF_034140825.1.2bit)                   |
 | The graph, as rGFA                                                                 | [rice-agis1-minigraph.rgfa.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.rgfa.gz)                               |
-| Segments and links, the graph's nodes and edges at their reference coordinates     | [rice-agis1-minigraph.graph.bed.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.graph.bed.gz)                     |
+| Each assembly's walk through the graph, filed by its place on AGIS-1.0             | [rice-agis1-minigraph.Nipponbare.walks.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.Nipponbare.walks.gz)       |
 | Bubbles, where the assemblies' paths split and rejoin                              | [rice-agis1-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.bubbles.bed.gz)                 |
 | The whole-chromosome overview, with variants under 10 kb folded into the reference | [rice-agis1-minigraph.fold10000.graph.bed.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.fold10000.graph.bed.gz) |
 | The callset, each assembly's allele at every bubble                                | [rice-agis1-minigraph.vcf.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.vcf.gz)                                 |
@@ -142,32 +142,29 @@ the config's `assemblies` list as written:
 }
 ```
 
-The graph track's `uri` is the file prefix of the segment index and its
-overview. The graph names the reference's sequences `Nipponbare#1#chr1`, so
-`assemblyNameToPanSN` maps the assembly to that prefix. Swap the `uri`s for your
-own build's:
+The graph track reads the walk file, which lists each assembly's route through
+the graph, as [Make the walk file](#make-the-walk-file) shows. `walksUri` is the
+file's prefix, and `coarse` names the overview the build folds at 10 kb, which
+the track draws when zoomed out to a whole chromosome. The graph names the
+reference's sequences `Nipponbare#1#chr1`, so `assemblyNameToPanSN` maps the
+assembly to that prefix. Swap both prefixes for your own build's:
 
 ```json addtrack
 {
   "type": "GraphTrack",
-  "trackId": "rice_minigraph_segments",
-  "name": "Rice pangenome (rGFA segments)",
+  "trackId": "rice_minigraph_walks",
+  "name": "Rice assemblies through the pangenome, read from the walk file",
   "assemblyNames": ["GCF_034140825.1"],
   "adapter": {
     "type": "GfaTabixAdapter",
-    "uri": "https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph",
-    "format": 2,
-    "assemblyNameToPanSN": { "GCF_034140825.1": "Nipponbare" },
+    "walksUri": "https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.Nipponbare",
     "coarse": {
       "uri": "https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.fold10000",
       "format": 2,
       "aboveBpPerPx": 1000
-    }
-  },
-  "displays": [
-    { "type": "LinearGraphDisplay" },
-    { "type": "LinearBasicDisplay" }
-  ]
+    },
+    "assemblyNameToPanSN": { "GCF_034140825.1": "Nipponbare#1" }
+  }
 }
 ```
 
@@ -303,8 +300,8 @@ order:
 minigraph -cxggs -t 8 Nipponbare.pansn.fa SL001.pansn.fa ... Wuyunjing8.pansn.fa > rice.rgfa
 ```
 
-`gfa-to-tabix` and `minigraph --call` read the graph bgzipped, and `gfatools`
-reads it plain:
+`minigraph` and `gfa-to-tabix` read the graph bgzipped, and `gfatools` reads it
+plain:
 
 <!-- from: scripts/build_rice_pangenome.sh -->
 
@@ -313,18 +310,7 @@ reads it plain:
 bgzip -k rice.rgfa
 ```
 
-Three commands then write the files the tracks read. `gfa-to-tabix` writes the
-segment and link index, with each segment at its coordinate on the reference:
-
-<!-- from: scripts/build_rice_pangenome.sh -->
-
-```bash
-# --layout contig: each segment at its SN/SO coordinate; writes
-#   rice.graph.bed.gz and its .tbi
-gfa-to-tabix rice.rgfa.gz --layout contig -o rice
-```
-
-The bubbles come from gfatools:
+The bubbles track reads gfatools' bubbles:
 
 <!-- from: scripts/build_rice_pangenome.sh -->
 
@@ -339,7 +325,7 @@ chromosomes:
 <!-- from: scripts/build_rice_pangenome.sh -->
 
 ```bash
-# --below: the size to fold under; --layout matches the index's
+# --below: the size to fold under; --layout contig: each segment at its SN/SO coordinate
 gfa-to-tabix fold rice.rgfa.gz --below 10000 --layout contig -o rice.fold10000
 ```
 
@@ -427,6 +413,27 @@ k8 mgutils-es6.js merge2vcf -r0 -a "$(wc -l < samples.txt)" merged.bed \
 tabix -p vcf rice.vcf.gz
 ```
 
+## Make the walk file
+
+The walk file comes from one more mapping of each assembly onto the graph.
+`--vc` writes each alignment's path as segment ids, and `gfa-to-tabix from-gaf`
+turns each contig's alignments into walks. A walk starts where the alignment
+puts its first node, its other nodes follow by their lengths, and it ends where
+the contig and the graph part by more than 1 kb.
+
+<!-- from: scripts/build_rice_pangenome.sh -->
+
+```bash
+# --vc: the path as segment ids, which from-gaf reads
+minigraph -cxasm --vc -t 8 rice.rgfa.gz IR64.pansn.fa > IR64.gaf
+# one GAF per assembly, the reference left out: its walk comes from the
+# rGFA's own tags
+gfa-to-tabix from-gaf rice.rgfa.gz SL001.gaf SL010.gaf -o walks.gfa.gz
+# --walks: write rice.Nipponbare.walks.gz and its index, in AGIS-1.0's
+#   coordinates
+gfa-to-tabix walks.gfa.gz --walks --refs Nipponbare -o rice
+```
+
 ## Reproduce it end to end
 
 [`build_rice_pangenome.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_rice_pangenome.sh)
@@ -442,8 +449,9 @@ it stops the script with an error. The script:
 - builds the graph and stops if a segment has an `SN` tag naming no kept
   chromosome, if a segment id repeats, or if the rank-0 segments are not
   AGIS-1.0's chromosomes at their full length
-- writes the segment index, the bubbles and the overview
+- writes the bubbles and the overview
 - maps each assembly back onto the graph and merges the calls into the callset
+- maps each assembly onto the graph once more and writes the walk file
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_rice_pangenome.sh

@@ -112,6 +112,16 @@ Files
                                                ALEN lists each allele's length,
                                                the reference's first
 
+  rice-agis1-minigraph.Nipponbare.walks.gz     each assembly's path through
+    (+ .idx)                                   the graph, from one more mapping
+                                               onto it with minigraph -cxasm
+                                               --vc, turned into walks by
+                                               gfa-to-tabix 5.2.0 from-gaf and
+                                               --walks --refs Nipponbare.
+                                               GfaTabixAdapter takes the prefix
+                                               rice-agis1-minigraph.Nipponbare
+                                               as walksUri
+
   sources.sha256.tsv                           name, accession and SHA-256 of
                                                each assembly's genomic.fna
 
@@ -124,7 +134,8 @@ Caveats
 
   - The graph holds no path per assembly. minigraph -cxggs writes no P or W
     lines, so a segment's rank (SR) is the order in which minigraph added it,
-    never which accessions carry it. The structural-state sidecar the
+    never which accessions carry it. The walk file recovers each assembly's
+    path from a second mapping, not from the build. The structural-state sidecar the
     genomes.jbrowse.org pangenome page reads
     (https://jbrowse.org/pangenome/rice-agis1/sv-states/) recovers carriage
     per bubble by mapping each assembly back with minigraph --call; its own

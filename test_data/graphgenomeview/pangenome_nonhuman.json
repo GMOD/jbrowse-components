@@ -461,6 +461,30 @@
       ]
     },
     {
+      "type": "GraphTrack",
+      "trackId": "rice_minigraph_walks",
+      "name": "Rice assemblies through the pangenome, read from the walk file",
+      "assemblyNames": ["GCF_034140825.1"],
+      "adapter": {
+        "type": "GfaTabixAdapter",
+        "walksUri": "https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.Nipponbare",
+        "coarse": {
+          "uri": "https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.fold10000",
+          "format": 2,
+          "aboveBpPerPx": 1000
+        },
+        "assemblyNameToPanSN": {
+          "GCF_034140825.1": "Nipponbare#1"
+        }
+      },
+      "displays": [
+        {
+          "type": "LinearGraphDisplay",
+          "displayId": "rice_minigraph_walks-LinearGraphDisplay"
+        }
+      ]
+    },
+    {
       "type": "FeatureTrack",
       "trackId": "rice_minigraph_bubbles",
       "name": "Rice pangenome bubbles",

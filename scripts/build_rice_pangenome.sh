@@ -34,7 +34,7 @@
 #
 # Requires: datasets (NCBI datasets CLI), unzip, python3, gawk (as `awk`),
 #           sort, gzip, coreutils, curl, bgzip and tabix (htslib), minigraph,
-#           gfatools, gfa-to-tabix (5.0 or later), k8, bcftools
+#           gfatools, gfa-to-tabix (5.2 or later), k8, bcftools
 # Usage:    bash scripts/build_rice_pangenome.sh [outdir]
 #           THREADS=8 bash scripts/build_rice_pangenome.sh /mnt/sdb/rice
 #           FETCH_ONLY=1 ... downloads and writes graph/*.pansn.fa, then stops
@@ -306,6 +306,29 @@ if [ ! -s "$GRAPH.vcf.gz" ]; then
   mv "$GRAPH.vcf.gz.tmp" "$GRAPH.vcf.gz"
   tabix -f -p vcf "$GRAPH.vcf.gz"
   rm calls/merged.bed
+fi
+
+echo "== walks: map each assembly onto the graph once more, as segment ids"
+# minigraph's rGFA has no W lines, so --vc writes each alignment's path as
+# segment ids, and `gfa-to-tabix from-gaf` turns the alignments into W lines:
+# each node at the contig position its alignment's CIGAR gives, a new W line
+# where the contig and the nodes part by more than 1 kb, and Nipponbare's walk
+# from its rank-0 segments.
+mkdir -p walks
+GAFS=()
+while read -r _ name; do
+  [ "$name" = "$REF" ] && continue
+  out="walks/$name.gaf"
+  if [ ! -s "$out" ]; then
+    minigraph -cxasm --vc -t "$THREADS" "graph/$GRAPH.rgfa.gz" \
+      "graph/$name.pansn.fa" >"$out.tmp" 2>"logs/walks.$name.log"
+    mv "$out.tmp" "$out"
+  fi
+  GAFS+=("$out")
+done <panel.tsv
+if [ ! -s "$GRAPH.$REF.walks.gz" ]; then
+  gfa-to-tabix from-gaf "graph/$GRAPH.rgfa.gz" "${GAFS[@]}" -o walks/walks.gfa.gz
+  gfa-to-tabix walks/walks.gfa.gz --walks --refs "$REF" -o "$GRAPH"
 fi
 
 echo
