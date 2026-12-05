@@ -106,7 +106,8 @@ npx @jbrowse/img list hg38 conservation
 ```
 
 - `npx @jbrowse/capture list hg38 <filter>` prints the same thing.
-- With the config open in the app, `jb.listTracks(search)` is the same catalog.
+- With the config open in the app, `jb.session.trackCatalog` is the same
+  catalog.
 - Hosted trackIds are prefixed with the assembly name (`hg38-clinvarMain`).
 - Or read the config directly:
 
@@ -176,7 +177,8 @@ builds no assembly.
 
 - The view's `tracks` list mixes a hosted `trackId` with the one just defined.
 - In the app the same object goes to `jb.loadSessionSpec`, and for one file with
-  no spec `jb.addTrack({ location })` infers the track type from the extension.
+  no spec `jb.addTrack({ location })` infers the track type from the extension
+  and `view.launchTrack(trackId)` shows it.
 - From a script,
   `npx @jbrowse/capture --genome hg38 --spec spec.json -o mine.png` opens it, or
   `@jbrowse/capture url` prints it as a link.

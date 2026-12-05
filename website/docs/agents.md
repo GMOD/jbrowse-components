@@ -138,17 +138,17 @@ live session with `jb` as its standard library:
 
 ```js
 jb.sessionSummary() // views, tracks, assemblies, visible regions
-jb.listTracks(search) // the catalog, with trackIds
+jb.session.trackCatalog // the catalog, with trackIds
 jb.loadSessionSpec(spec) // build views declaratively
 jb.getFeatures({ trackId }) // a track's data, as Feature objects
-jb.trackModel(trackId).applyDisplaySettings(s) // restyle, and report what landed
+view.getTrack(trackId).applyDisplaySettings(s) // restyle, and report what landed
 jb.waitReady(ms) // wait for drawing, and report what did not draw
 ```
 
-Each helper turns a wrong result the raw model returns with no error (a refName
-the file spells differently, a settings key the display drops, a track that
-settled without drawing) into a throw or a report; everything else is done
-directly on the model.
+`jb` holds handles on the live model and the helpers the model cannot stand in
+for: a read on the data worker with refNames renamed, a settle that reports a
+track that drew nothing, a launcher. Everything else is done directly on the
+model, through its getters and actions.
 
 - [](/docs/agents_live_model) is the reference the agent reads.
 - [](/docs/agents_recipes) is a verified snippet per ask.

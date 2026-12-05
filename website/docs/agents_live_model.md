@@ -24,19 +24,14 @@ Beside `jb`, a Desktop call also gets `signal`, an `AbortSignal` that fires when
 
 ## The helper library
 
-A helper exists where the raw model returns a wrong result **with no error** (an
-unrenamed refName, a display that replaced its subtree without a toast, a name
-that matches several views) and turns that into a throw or a report. Everything
-else is done with the model.
+`jb` holds handles on the live tree plus the helpers the tree cannot stand in
+for: a worker read, a settle, a DOM measurement, a launcher. Everything else is
+the model's own getters and actions, named below.
 
 Orientation and building:
 
 - `jb.sessionSummary()` lists: views, tracks (display type, render phase),
   assemblies, visible regions, `drawer` and `dialog`.
-- `jb.inspect(node?, maxBytes?)`: a live node's value, getters, **actions** and
-  `modelType`; `Object.keys` lists no MST action. Bare, it is the session.
-- `jb.listTracks(search?, limit?)`: the catalog, `{ total, tracks }` of
-  `{ trackId, name, type, assemblyNames }`, 100 by default.
 - `jb.loadSessionSpec(spec, settleMs?)` builds views from a spec
   (`docs topic:"session-spec"`), settles (default 30000) and returns the settle
   plus the summary. It **replaces the session**: a session you held is dead
@@ -50,30 +45,39 @@ Orientation and building:
 - `jb.rootModel.setSession(saved)` and `jb.rootModel.history.undo()` put a
   session back (The model, oriented).
 - `jb.fitToWindow(settleMs?)` shrinks what is open until it fits the window.
-- `jb.addTrack({ location, index?, assembly?, name?, show?, settings?, viewId?, settleMs? })`
-  adds an absolute local path or a URL (relative refused), infers the format,
-  shows it and settles; an unreadable file is listed in `notReady`.
-- `jb.addTrack({ trackId, settings?, viewId?, settleMs? })` shows a catalog
-  track; the file keys are refused. Either form throws on a key it does not take
-  or a value of the wrong type, naming what it takes. Either form answers with
-  `trackId`, `trackType`, `assembly` and `adapterType` and, unless
-  `show: false`, `shownInView`, the settle and, when settings were given,
-  `settings: { applied, unapplied, failed, skipped }`, `skipped` naming keys a
-  failed display switch never reached; an unknown settings key lands in
-  `unapplied` rather than throwing.
-- `jb.view(viewId?)` is the open view. With several open and no `viewId` it
-  throws naming each, as do `jb.trackModel`, `jb.visibleRegions`, `jb.addTrack`
-  and `jb.getFeatures`; `viewId` comes from `jb.sessionSummary()`.
-- `jb.trackModel(trackId, viewId?)` is the shown track's live model; it throws
-  when no view shows it.
+- `jb.addTrack({ location, index?, assembly?, name? })` adds an absolute local
+  path or a URL (relative refused), or a list of bigWigs stacked into one track,
+  to the session's tracks, inferring the format, and answers
+  `{ trackId, trackType, assembly, adapterType }`. It shows nothing:
+  `view.launchTrack(trackId)` does. A key it does not take throws.
 - `track.applyDisplaySettings(settings)` styles `activeDisplay` in place and
   returns `{ applied, unapplied, failed }`; read the report, since an unapplied
   key is not an error.
 - `jb.describeSlots(confNode)` lists every slot the node's schema defines, one
   line each: its type, an object slot's members, a list's entry type:
-  `jb.describeSlots(jb.trackModel('x').activeDisplay.configuration)`.
+  `jb.describeSlots(view.getTrack('x').activeDisplay.configuration)`.
   `jb.describeSlots(confNode, 'rows')` or `(confNode, 'rows.sort')` describes
   one slot: its description, default and members.
+
+The model routes:
+
+- `jb.session.views` holds the open views:
+  `jb.session.views.find(v => v.id === viewId)`; a synteny view's rows are
+  `view.views`.
+- `jb.session.trackCatalog` is every track the session can show, connection and
+  sequence tracks included, as `{ trackId, name, type, assemblyNames }`.
+- `await view.launchTrack(trackId, {}, settings)` shows a catalog track in a
+  linear view, or restyles a shown one; settings go **third**, since the second
+  slot is the track's snapshot. A track on none of the view's assemblies, and a
+  settings key that did not land, reach the settle's `notifications`. On a
+  synteny view, `view.trackContainers[i].launchTrack(...)` puts it on band `i`.
+- `view.getTrack(trackId)` is a linear view's shown track, or `undefined`.
+- `view.visibleWholeBaseRegions` is the visible region in whole bases
+  (`{ assemblyName, refName, start, end }`); it throws until the view has a
+  width, so `await jb.waitReady()` after opening a view.
+- `const { name, views, actions } = jb.mst.getMembers(node)` names a node's
+  type, getters and **actions**, which `Object.keys` misses;
+  `jb.mst.getSnapshot(node)` is its state.
 
 Reading:
 
@@ -82,10 +86,9 @@ Reading:
   default. It runs `renameRegionsIfNeeded`, so a file that spells "ctgA" as
   "contigA" still returns features. It takes one object: a key it does not take
   throws, as do `loc` and `regions` together, a bare trackId, and arguments
-  after the object. See
+  after the object. Over the visible region with several views open, it throws
+  naming each: pass `viewId`. See
   [Reading data directly](#reading-data-directly-fast-path).
-- `await jb.visibleRegions(viewId?)` is the visible region as numbers
-  (`{ assemblyName, refName, start, end }`).
 - `jb.waitReady(timeoutMs?)` resolves when views and tracks finish loading and
   drawing (default 30000, at least 1.2 seconds). It never throws on the timeout:
   `settled` is `true` when rendering held still, and `false` with a `note` when
@@ -155,8 +158,9 @@ return 'started'
 - To prove a track drew, pair an empty `notReady` with a `jb.getFeatures` count
   over the visible region. Do not look for pixels: displays render into
   offscreen canvases, so the page's `<canvas>` elements measure 0x0.
-- A freshly created view throws "width undefined" from its region getters until
-  it mounts and navigates; `await jb.visibleRegions(viewId)` waits for both.
+- A freshly created view throws "width undefined" from its region getters,
+  `view.visibleWholeBaseRegions` among them, until it mounts and navigates;
+  `await jb.waitReady()` waits for both.
 - Long synchronous loops block the UI thread; chunk big work with
   `await new Promise(r => setTimeout(r))`.
 - Screenshot when the change is visual and whenever the settle reports
@@ -177,12 +181,12 @@ above.
 ```js
 // what is open
 jb.session.views.map(v => ({ id: v.id, type: v.type }))
-// the open view; with several open, jb.view() throws naming them and
-// jb.view(id) picks one
-const view = jb.view()
+// one view, by the id jb.sessionSummary() names
+const view = jb.session.views.find(v => v.id === viewId)
 
 // a LinearGenomeView (check v.type — other view types differ)
 view.visibleLocStrings // getter: what region is on screen
+view.visibleWholeBaseRegions // the same as { assemblyName, refName, start, end }
 view.assemblyNames
 view.navToLocString('BRCA1') // async; a gene name goes through text search and
 // SHOWS the track whose index answered — 4th arg { showHitTrack: false } stops that;
@@ -192,7 +196,7 @@ await view.launchTrack('mytrack', {}, { height: 300, displayMode: 'compact' })
 view.hideTrack('mytrack')
 // a shown track's live display model (getters are rich) — find by trackId,
 // view.tracks is every shown track; activeDisplay is the one being drawn
-const display = jb.trackModel('mytrack').activeDisplay
+const display = view.getTrack('mytrack').activeDisplay
 // open the feature-details panel on a feature you read, as a click would
 display.selectFeature(feature)
 // the same track drawn by another of its display types, shown or not; a type
@@ -296,8 +300,8 @@ on a field.
   load with the setting missing. A spec `layout` indexes the spec's `views`
   array.
 - An action's signature is under `docs topic:"model:<modelType>"`
-  `section:"Actions"` — the `modelType` `jb.inspect` returned — config slots by
-  type under `docs topic:"config:BamAdapter"`, every name under
+  `section:"Actions"` — the `name` `jb.mst.getMembers(node)` answers — config
+  slots by type under `docs topic:"config:BamAdapter"`, every name under
   `docs topic:"types"`. A display's actions, for anything a slot does not cover,
   are in the model topic. With the name already in hand, pass it as the
   `section`: `section:"setColor"` returns that one line, where the section
@@ -308,8 +312,8 @@ on a field.
   feature. `describeSlots` lists both.
 - The `drawer` in `jb.sessionSummary()` is the widget panel, and it reports the
   width that panel takes off every view; `jb.session.hideAllWidgets()` closes
-  it. `jb.listTracks` covers connection and hub tracks as well as the session's
-  own.
+  it. `jb.session.trackCatalog` covers connection and hub tracks as well as the
+  session's own, where `jb.session.tracks` holds only the session's.
 - The catalog is plain JSON: `jb.session.tracks` and
   `jb.rootModel.jbrowse.tracks` hold plain objects, so read `t.adapter` or
   `JSON.stringify(t)` directly; `jb.mst.getSnapshot(t)` throws that it is no MST
@@ -330,15 +334,27 @@ More detail on the building helpers:
   property of the display, which a first show or a display switch takes from
   settings; and `display-type` for `type`, which `applyDisplaySettings` never
   switches, while `view.launchTrack(trackId, {}, { type })` does.
+- `jb.session.trackCatalog` records also carry `category` and `description`. An
+  assembly alias resolves with
+  `jb.session.assemblyManager.getCanonicalAssemblyName(name)`.
+- `takeLaunchSettingsReport(settings)` from
+  `jb.require('@jbrowse/core/util/tracks')` answers
+  `{ applied, unapplied, failed, skipped }` for the settings object you passed
+  to `launchTrack`, `skipped` naming keys a failed display switch never reached.
+- `view.getTrack` resolves an alias trackId. A synteny band's tracks are
+  `view.trackContainers[i].tracks`, band `i` drawn between rows `i` and `i + 1`.
+- `jb.mst.getMembers(node)` throws on a value that is not a model node; take
+  `name`, `views` and `actions` from it, since its `properties` are type
+  objects.
 - `jb.addView` goes through the same launcher a spec uses, a ProteinView's
   `connectedView` shorthand included.
-- `settleMs: 0` skips the settle in `jb.addTrack`, `jb.addView` and
-  `jb.loadSessionSpec`, for several changes followed by one `jb.waitReady`.
+- `settleMs: 0` skips the settle in `jb.addView` and `jb.loadSessionSpec`, for
+  several changes followed by one `jb.waitReady`.
 - `jb.fitToWindow` shrinks every display, synteny band and dotplot in proportion
   to its headroom.
-- Nested synteny and breakpoint rows count as open views, so they are among the
-  candidates `jb.view` names; a container's `viewId` covers its rows when the
-  container itself cannot answer.
+- Nested synteny and breakpoint rows count as open views for `jb.getFeatures`,
+  so they are among the candidates it names; a container's `viewId` covers its
+  rows when the container itself cannot answer.
 
 ```js
 // make every shown track compact
@@ -376,12 +392,12 @@ return {
 ```
 
 - `loc` is one place: a locstring, or a region object
-  (`{ refName, start, end }`, what `jb.visibleRegions` returns). Several places
-  go in `regions`.
+  (`{ refName, start, end }`, what `view.visibleWholeBaseRegions` holds).
+  Several places go in `regions`.
 - A locstring counts as a person writes it, 1-based and inclusive
-  (`'ctgA:1-100'`); a region object, `jb.visibleRegions` and a feature's
-  `get('start')` and `get('end')` are 0-based half-open, so that locstring is
-  `{ refName: 'ctgA', start: 0, end: 100 }`.
+  (`'ctgA:1-100'`); a region object, `view.visibleWholeBaseRegions` and a
+  feature's `get('start')` and `get('end')` are 0-based half-open, so that
+  locstring is `{ refName: 'ctgA', start: 0, end: 100 }`.
 - `assembly` is for a track that names none. A wrong one, or a visible region
   from a view on another assembly, throws rather than reading the wrong
   coordinates.
@@ -391,9 +407,9 @@ return {
 - A base-level quantitative track is one feature per base, so a 160 kb window is
   about 160k of them. Reduce with a loop, never `Math.max(...scores)`, which
   blows the call stack on an array that size.
-- The reference sequence is a track too: `jb.listTracks` lists each assembly's
-  as a `ReferenceSequenceTrack`, and `jb.getFeatures` on its trackId returns one
-  feature per region whose `seq` holds the bases.
+- The reference sequence is a track too: `jb.session.trackCatalog` lists each
+  assembly's as a `ReferenceSequenceTrack`, and `jb.getFeatures` on its trackId
+  returns one feature per region whose `seq` holds the bases.
 - Never `return` thousands of raw features: aggregate, slice, or put them on
   screen as a track.
 
@@ -472,7 +488,7 @@ const { viewId, notReady } = await jb.addView(
   },
   60000,
 )
-const view = jb.view(viewId)
+const view = jb.session.views.find(v => v.id === viewId)
 return {
   notReady,
   mapping: view.report.structures[0].mapping,
@@ -498,7 +514,7 @@ and
 the type from `jb.pluginManager.getViewElements().map(v => v.name)`, open a
 throwaway view with `const probe = await jb.session.launchView(type, {})`, call
 the action with `{}` so the model materializes its defaults, read what it
-created with `jb.inspect(probe)`, and remove it with
+created with `jb.mst.getSnapshot(probe)`, and remove it with
 `jb.session.closeView(probe.id)`. `launchView` loads a plugin's lazily
 registered view type first and runs no launcher, so it needs no data;
 `jb.session.addView` throws on a lazy type.
@@ -526,7 +542,7 @@ jb.session.addSessionTrackConf({
     })),
   },
 })
-await jb.view().launchTrack('nutlin-log2')
+await jb.session.views[0].launchTrack('nutlin-log2')
 return jb.waitReady(60000)
 ```
 
@@ -541,7 +557,7 @@ return jb.waitReady(60000)
   config, so it is held in memory, written into the session snapshot, and
   re-serialized by every autosave. Above that, run the tool that does the job
   (`bigwigCompare`, `bedGraphToBigWig`, deeptools), write a real indexed file
-  and load that with `jb.addTrack`.
+  and load that with `jb.addTrack`, then show it with `view.launchTrack`.
 
 ```js
 const old = jb.session.sessionTracks.find(t => t.trackId === 'nutlin-log2')
@@ -549,7 +565,7 @@ if (old) {
   jb.session.deleteTrackConf(old)
 }
 jb.session.addSessionTrackConf(conf)
-await jb.view().launchTrack('nutlin-log2')
+await jb.session.views[0].launchTrack('nutlin-log2')
 ```
 
 ## Files and programs
@@ -620,9 +636,9 @@ The Claude in Chrome extension changes the calling convention:
   string (runs of `=`, `&` and `?`, URLs with queries) comes back as
   `[BLOCKED: Cookie/query string data]`, so return only the fields you need.
   Minified function source is the usual case: never return `String(fn)` to learn
-  an action's arguments, since `jb.inspect(node)` names the actions and the
-  model pages of the docs site give their signatures. A string made of one long
-  run of letters and digits, a type name such as `LinearAlignmentsDisplay`
+  an action's arguments, since `jb.mst.getMembers(node).actions` names them and
+  the model pages of the docs site give their signatures. A string made of one
+  long run of letters and digits, a type name such as `LinearAlignmentsDisplay`
   included, can come back `[BLOCKED: Base64 encoded data]`; test such a value in
   code (`t.type === 'LinearAlignmentsDisplay'`) rather than returning it alone.
 - **Its screenshot captures whatever is on screen, with no wait for rendering.**

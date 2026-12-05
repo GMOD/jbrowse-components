@@ -18,23 +18,27 @@ description:
 
 ## Find the tracks you can use
 
-`jb.listTracks` returns `{ total, tracks }`, not an array. A row has `trackId`,
-`name`, `type` and `assemblyNames`, so a config with several assemblies is
-filtered in code:
+`jb.session.trackCatalog` is every track the session can show. A row has
+`trackId`, `name`, `type`, `assemblyNames`, `category` and `description`, so a
+search is a filter in code:
 
 ```js
-const { total, tracks } = jb.listTracks('vcf')
+const asm = jb.session.assemblyManager
+const vcfs = jb.session.trackCatalog.filter(
+  t =>
+    t.type === 'VariantTrack' &&
+    t.assemblyNames.some(n => asm.getCanonicalAssemblyName(n) === 'volvox'),
+)
 return {
-  total,
-  onVolvox: tracks
-    .filter(t => t.assemblyNames.includes('volvox'))
-    .map(t => `${t.trackId} (${t.type})`),
+  total: vcfs.length,
+  onVolvox: vcfs.slice(0, 20).map(t => `${t.trackId} (${t.type})`),
 }
 ```
 
-The search matches `trackId`, `name`, track type and assembly name or alias,
-case-insensitively. Connection and hub tracks are included, which is why this
-and not `jb.session.tracks` is the catalog.
+Matching through `getCanonicalAssemblyName` takes an assembly alias as well as
+its name. Connection and hub tracks and each assembly's sequence track are
+included, which is why this and not `jb.session.tracks` is the catalog. A long
+catalog runs past what a browser tool returns, so slice what you return.
 
 ## Open a hosted genome at a gene
 
@@ -178,7 +182,7 @@ rather than `Math.max(...scores)`, which overflows the call stack on a
 base-resolution track, then navigate to what you found:
 
 ```js
-const view = jb.view()
+const [view] = jb.session.views
 const feats = await jb.getFeatures({
   trackId: 'volvox_microarray',
   loc: 'ctgA:1-50,000',
@@ -240,7 +244,8 @@ track saves and reopens with the session and needs no file. Variant density per
 kilobase across the visible region:
 
 ```js
-const [region] = await jb.visibleRegions()
+const [view] = jb.session.views
+const [region] = view.visibleWholeBaseRegions
 const BIN = 1000
 const variants = await jb.getFeatures({
   trackId: 'volvox_test_vcf',
@@ -271,7 +276,7 @@ jb.session.addSessionTrackConf({
     })),
   },
 })
-await jb.view().launchTrack(trackId)
+await view.launchTrack(trackId)
 return {
   trackId,
   bins: counts.length,
@@ -284,7 +289,7 @@ return {
   with different content is refused. Leave `adapterId` unset, so the adapter
   cache keys on the features and a recomputed track never reads an older array.
 - Plan for a few thousand features and no more; above that, write a real file
-  and load it with `jb.addTrack`.
+  and load it with `jb.addTrack`, then show it with `view.launchTrack`.
 
 ## Plot a field of a track you already have
 
@@ -331,7 +336,7 @@ jb.session.addSessionTrackConf({
     },
   ],
 })
-await jb.view().launchTrack(trackId)
+await jb.session.views[0].launchTrack(trackId)
 return { trackId, ...(await jb.waitReady(30000)) }
 ```
 
@@ -346,7 +351,7 @@ Settings keys come from the display's own schema. A key it does not declare is
 not an error, so read the report:
 
 ```js
-const track = jb.trackModel('gff3tabix_genes')
+const track = jb.session.views[0].getTrack('gff3tabix_genes')
 const conf = track.activeDisplay.configuration
 const result = track.applyDisplaySettings({
   displayMode: 'compact',
@@ -377,20 +382,20 @@ return {
   than a slot. A `display-prop` is a property of the display, which a first show
   or a display switch takes from settings.
 - Anything a slot does not cover is an action on the display itself, listed by
-  `docs topic:"model:<modelType>" section:"Actions"` with the type name from
-  `jb.inspect(track.activeDisplay).modelType`.
+  `docs topic:"model:<Name>" section:"Actions"` with the type name from
+  `jb.mst.getMembers(track.activeDisplay).name`.
 
-## Reorder tracks with an action `inspect` found
+## Reorder tracks with an action `getMembers` found
 
 MST attaches actions as non-enumerable properties, so `Object.keys(view)` shows
-none of them and `jb.inspect` is how to see what a view can do. The move actions
-take a shown track's `trackId` or its model's own `id`:
+none of them and `jb.mst.getMembers(view).actions` is how to see what a view can
+do. The move actions take a shown track's `trackId` or its model's own `id`:
 
 ```js
-const view = jb.view()
+const [view] = jb.session.views
 view.moveTrackToTop('volvox_test_vcf')
 return {
-  moves: jb.inspect(view).actions.filter(a => a.startsWith('moveTrack')),
+  moves: jb.mst.getMembers(view).actions.filter(a => a.startsWith('moveTrack')),
   order: view.tracks.map(t => t.configuration.trackId),
 }
 ```
@@ -401,7 +406,7 @@ A display that refuses to draw replaces its subtree and raises no toast, so a
 screenshot of it looks fine. The settle report is where it shows:
 
 ```js
-await jb.view().launchTrack('volvox_bigwig_nonexist')
+await jb.session.views[0].launchTrack('volvox_bigwig_nonexist')
 return jb.waitReady(20000)
 ```
 
@@ -435,7 +440,7 @@ cropped screenshot after each. The settle call returns the view's element box so
 `rect` or `selector` can crop to it:
 
 ```js
-const view = jb.view()
+const [view] = jb.session.views
 await view.navToLocString('ctgA:5,000-15,000')
 const settle = await jb.waitReady(30000)
 const el = document.querySelector(`[data-testid="view-container-${view.id}"]`)
@@ -459,7 +464,7 @@ graphics with no browser chrome, the same output the Export image dialog writes.
 want. Raise `maxBytes` on the call to get the whole document back:
 
 ```js
-const view = jb.view()
+const [view] = jb.session.views
 await jb.waitReady(30000)
 const svg = await view.exportSvg({ save: false })
 return { svg, loc: view.visibleLocStrings }
@@ -477,22 +482,24 @@ return { svg, loc: view.visibleLocStrings }
 
 ## Add a file by URL, and check it lines up
 
-`jb.addTrack` infers the track and adapter type from the extension, adds the
-track to the session and shows it in a view on the right assembly. A GEO bigWig
-on the open hg38 session:
+`jb.addTrack` infers the track and adapter type from the extension and adds the
+track to the session's tracks; `view.launchTrack` shows it. A GEO bigWig on the
+open hg38 session:
 
 ```js
-const added = await jb.addTrack({
+const added = jb.addTrack({
   location:
     'https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM6703nnn/GSM6703858/suppl/GSM6703858_ATAC-DMSO-Human-1.bigwig',
   name: 'ATAC-seq, DMSO rep 1',
 })
+await jb.session.views[0].launchTrack(added.trackId)
+const settle = await jb.waitReady(30000)
 const values = await jb.getFeatures({ trackId: added.trackId })
-return { ...added, valuesInView: values.length }
+return { ...added, valuesInView: values.length, ...settle }
 ```
 
-- The result names the `trackId` it chose, the inferred types, the view it was
-  shown in and the settle report.
+- `jb.addTrack` answers the `trackId` it chose and the inferred types; the
+  settle reports whether the shown track drew.
 - A count of zero over a region that should have signal usually means the file's
   refNames differ from the assembly's: read `getRefNames()` off the adapter (the
   [live model guide](/docs/agents_live_model) shows how) and compare against the
@@ -597,11 +604,12 @@ apply to the display it switched to. A type the view cannot draw is refused with
 a notification naming the ones it can, which `track.compatibleDisplays` lists.
 
 ```js
-const track = jb.trackModel('volvox_test_vcf')
+const [view] = jb.session.views
+const track = view.getTrack('volvox_test_vcf')
 const types = track.compatibleDisplays.map(d => d.type)
 const drawn = track.activeDisplay.type
 const next = types.find(type => type !== drawn)
-await jb.view().launchTrack('volvox_test_vcf', {}, { type: next })
+await view.launchTrack('volvox_test_vcf', {}, { type: next })
 return {
   types,
   from: drawn,
@@ -646,9 +654,9 @@ return {
 }
 ```
 
-`jb.sessionSummary()` then lists both views with their ids, and every helper
-that takes a `viewId` can be pointed at either. A key the view does not take
-throws before anything opens, naming it.
+`jb.sessionSummary()` then lists both views with their ids, and
+`jb.session.views.find(v => v.id === viewId)` is either one. A key the view does
+not take throws before anything opens, naming it.
 
 ## Edit what is open
 
@@ -671,7 +679,7 @@ return jb.waitReady()
 - `launchTrack` with settings restyles a track already shown and opens one that
   is not. Config slots (`displayMode`, `encoding`) are stored in the config, not
   the session's built track, so they go through those settings.
-- `jb.inspect(jb.session)` lists the actions a session answers.
+- `jb.mst.getMembers(jb.session).actions` lists the actions a session answers.
 
 ## Fit everything in the window
 
@@ -680,7 +688,7 @@ The settle reports `offscreen` when the session is taller than the window.
 dotplot in proportion to the headroom each has above its floor:
 
 ```js
-for (const t of jb.view().tracks) {
+for (const t of jb.session.views[0].tracks) {
   t.applyDisplaySettings({ height: 600 })
 }
 return jb.fitToWindow()

@@ -113,7 +113,9 @@ const genes = await page.evaluate(
 )
 // { applied, unapplied, failed }: an unapplied key is not an error
 const report = await page.evaluate(() =>
-  jb.trackModel('hg38-ncbiRefSeqCurated').applyDisplaySettings({ height: 250 }),
+  jb.session.views[0]
+    .getTrack('hg38-ncbiRefSeqCurated')
+    .applyDisplaySettings({ height: 250 }),
 )
 await waitForAppSettled(page)
 await page.screenshot({ path: 'taller.png' })
