@@ -121,6 +121,7 @@ const kiv2WalksSpec: ScreenshotSpec = {
           kiv2WalksGraphTrack({
             walks: threads(KIV2_THREADS),
             heightMode: 'fit',
+            frame: 'cut',
             height: 520,
           }),
         ],
@@ -256,12 +257,12 @@ function c4ThreadsSpec(
 const c4WalkThreadsSpec = c4ThreadsSpec(
   'pangenome/hprc_c4_threads',
   962,
-  { heightMode: 'fit', height: 480 },
+  { heightMode: 'fit', frame: 'cut', height: 480 },
   HAPLOTYPE_BUTTON,
 )
 
 const c4WalkPanelsSpec = c4ThreadsSpec('pangenome/hprc_c4_panels', 1022, {
-  facet: { field: 'walk' },
+  facet: { field: 'walk', columns: 2 },
   height: 540,
 })
 

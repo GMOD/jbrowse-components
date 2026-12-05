@@ -298,8 +298,9 @@ along the nodes it passes through. In the same window:
   haplotypes)**, back on.
 - Press the button beside **Haplotypes** in the haplotypes track's key, and
   check `GRCh38`, `HG00128` and `HG00133`.
-- Take **Track sizing → Fit graph to track height** <!-- menu-path-ok --> in the
-  track menu, which draws the whole graph inside the track.
+- Take **Track sizing → Fit whole loaded graph to track
+  height** <!-- menu-path-ok --> in the track menu, which draws the whole graph
+  inside the track.
 
 <Figure caption="C4 with GRCh38, HG00128 and HG00133 highlighted in the haplotypes track, under those two haplotypes' rows of the variant matrix. The boxed button in the key lists the haplotypes." src="/img/pangenome/hprc_c4_threads.png" />
 

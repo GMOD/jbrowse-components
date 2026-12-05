@@ -503,6 +503,7 @@ function graphContextPartSpecs(): ScreenshotSpec[] {
               // quality 4 is FMMM's top iteration budget
               layout: { mode: 'force', spread: 'compress', quality: 4 },
               height: 600,
+              frame: 'cut',
               nodes: { encoding: { color: { field: 'position' } } },
               data: { limits: { bp: cutNear(PAA_REGION) }, hops },
               // bubble labels differ between the cuts and read as the finding

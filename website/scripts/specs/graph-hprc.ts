@@ -993,6 +993,7 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
             graphTrack(SEGMENTS_TRACK, {
               layout: { engine: 'stress' },
               nodes: { encoding: { color: { field: 'position' } } },
+              data: { limits: { bp: cutNear(70_000) } },
             }),
           ],
         },
@@ -1000,7 +1001,7 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     }),
     readySelector: GRAPH_DRAWN,
     readyTimeout: 180000,
-    viewportHeight: 820,
+    viewportHeight: 1010,
     tooltip: 'hide',
   },
 ]

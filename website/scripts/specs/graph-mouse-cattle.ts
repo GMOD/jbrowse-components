@@ -41,7 +41,8 @@ const dock2Spec: ScreenshotSpec = {
             height: 52,
           },
           graphTrack('mouse_minigraph_segments', {
-            layout: { mode: 'force' },
+            layout: { mode: 'force', engine: 'stress' },
+            data: { limits: { bp: cutNear(44_453) } },
             height: 600,
             nodes: { encoding: { color: { field: 'position' } } },
             bubbles: { show: true },
