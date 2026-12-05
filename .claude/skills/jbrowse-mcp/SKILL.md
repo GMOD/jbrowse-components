@@ -39,7 +39,7 @@ The short version, because it is what gets skipped: orient with
 around between your calls. Introspect rather than guess (`jb.listTracks()` for
 trackIds, `jb.describeSlots(...)` for settings keys, `jb.inspect(node)` for what
 a live node can answer). Build with `jb.loadSessionSpec`, then change what is
-open with model actions (`jb.session.setName`, `jb.session.removeView(view)`,
+open with model actions (`jb.session.setName`, `jb.session.closeView(view.id)`,
 `view.hideTrack`); `jb.addView` adds one view. Read `notReady` in the settle
 result after every change — a wrong trackId, an empty region or a dropped
 settings key all render as a plausible browser with something quietly missing.

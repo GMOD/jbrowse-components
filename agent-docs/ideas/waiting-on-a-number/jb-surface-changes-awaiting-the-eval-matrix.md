@@ -34,7 +34,7 @@ Decided: `jb.setSession` is gone. The 2026-12-04 Desktop baselines
 (`~/agent-evals/2026-12-04-desktop-{dev,tutorials}-sonnet/summary.json`) called
 it 2 times across 73 tasks and 0 in dev, where `edit-session-document`, the
 task written for it, passed through model actions; it also raced its own
-restore. The route instead: actions on `jb.session` (`setName`, `removeView`,
+restore. The route instead: actions on `jb.session` (`setName`, `closeView`,
 `view.hideTrack`), and `jb.addView` / `jb.loadSessionSpec` to build.
 
 Declined: `applyDisplaySettings` throwing on an unknown key (its doc comment

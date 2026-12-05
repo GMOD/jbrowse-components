@@ -44,8 +44,8 @@ Orientation and building:
 - `jb.addView(spec, settleMs?)` opens one entry of a spec's `views` beside what
   is open; an unknown key throws first. Returns `{ viewId }` plus the settle.
 - The session is a model: edit it with its actions on `jb.session`, such as
-  `setName` and `removeView(view)`, which takes the view from
-  `jb.session.views`, not its id, and build with `jb.addView` and
+  `setName(name)` and `closeView(view.id)`, the view's own close button, which
+  also removes the tab or cell it empties; build with `jb.addView` and
   `jb.loadSessionSpec`.
 - `jb.fitToWindow(settleMs?)` shrinks what is open until it fits the window.
 - `jb.addTrack({ location, index?, assembly?, name?, show?, settings?, viewId?, settleMs? })`
@@ -502,9 +502,9 @@ the type from `jb.pluginManager.getViewElements().map(v => v.name)`, open a
 throwaway view with `const probe = await jb.session.launchView(type, {})`, call
 the action with `{}` so the model materializes its defaults, read what it
 created with `jb.inspect(probe)`, and remove it with
-`jb.session.removeView(probe)`. `launchView` loads a plugin's lazily registered
-view type first and runs no launcher, so it needs no data; `jb.session.addView`
-throws on a lazy type.
+`jb.session.closeView(probe.id)`. `launchView` loads a plugin's lazily
+registered view type first and runs no launcher, so it needs no data;
+`jb.session.addView` throws on a lazy type.
 
 ## Showing something you derived
 
