@@ -93,6 +93,25 @@ it('counts every occurrence of a folded entry it evicts', () => {
   })
 })
 
+it('keeps a repeat that fired again just now over older entries', () => {
+  raise('error', { error: new Error('A') })
+  for (let i = 0; i < 19; i++) {
+    raise('error', { error: new Error(`B${i}`) })
+  }
+  raise('error', { error: new Error('A') })
+  raise('error', { error: new Error('C') })
+  const drained = drainPageErrors()
+  expect(drained[0]).toEqual({
+    source: 'dropped',
+    message: '1 earlier page error(s) dropped',
+  })
+  expect(drained.slice(-2)).toMatchObject([
+    { message: 'Error: A', count: 2 },
+    { message: 'Error: C', count: 1 },
+  ])
+  expect(drained[1]!.message).toBe('Error: B1')
+})
+
 it('folds a repeat into one entry, so a cascade keeps its first cause', () => {
   raise('error', { error: new Error('the cause') })
   for (let i = 0; i < 50; i++) {

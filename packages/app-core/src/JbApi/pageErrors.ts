@@ -5,9 +5,10 @@ import { onReactionError } from 'mobx'
  * raise no toast and mark no display, so a session settles clean and draws one
  * track short. mobx reports a reaction's throw to `onReactionError` alone.
  *
- * The newest entries are kept and a repeat folds into its entry's `count`, so
- * a tab nobody drained since boot, or a reaction throwing every frame, cannot
- * push out the error an agent's own call raised.
+ * The most recently fired entries are kept and a repeat folds into its
+ * entry's `count` and moves to the end, so a tab nobody drained since boot, or
+ * a reaction throwing every frame, cannot push out the error an agent's own
+ * call raised, even one that first fired before the others.
  */
 const MAX_ENTRIES = 20
 const MAX_CHARS = 500
@@ -40,16 +41,14 @@ function record(source: PageErrorSource, value: unknown) {
   const repeat = buffered.find(
     e => e.source === source && e.message === message,
   )
-  if (repeat) {
-    repeat.count += 1
-    repeat.lastAt = now
-  } else {
-    buffered.push({ source, message, count: 1, lastAt: now })
-    for (const evicted of buffered.slice(0, -MAX_ENTRIES)) {
-      dropped += evicted.count
-    }
-    buffered = buffered.slice(-MAX_ENTRIES)
+  buffered = [
+    ...buffered.filter(e => e !== repeat),
+    { source, message, count: (repeat?.count ?? 0) + 1, lastAt: now },
+  ]
+  for (const evicted of buffered.slice(0, -MAX_ENTRIES)) {
+    dropped += evicted.count
   }
+  buffered = buffered.slice(-MAX_ENTRIES)
 }
 
 let watching = false
