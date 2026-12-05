@@ -117,6 +117,10 @@ const ALLOWED = new Map([
     'the aligner jcvi drives through --align_soft; nothing calls it directly',
   ],
   [
+    'pangenome_celegans.md#twoBitToFa',
+    "build_celegans_n2_hairpin.sh cuts ce11's window out of UCSC's 2bit with it; the page aligns a reader's own FASTA, which needs no such step",
+  ],
+  [
     'scrna_pseudobulk.md#ArchRProject',
     'an R object the reader already holds, not a command',
   ],

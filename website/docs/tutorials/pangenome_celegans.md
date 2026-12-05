@@ -26,14 +26,15 @@ VCF column per strain. The reference is N2, so an insertion that N2 has appears
 in the callset as a deletion in the strains without it. We:
 
 - load ce11 with its RefSeq genes, the graph, its bubbles and the callset as
-  tracks in JBrowse
-- sort the callset's rows by genotype at the two toxin-antidote elements,
-  _peel-1_ with _zeel-1_ and _sup-35_ with _pha-1_
+  tracks in JBrowse, and sort the callset's rows by genotype at the two
+  toxin-antidote elements, _peel-1_ with _zeel-1_ and _sup-35_ with _pha-1_
 - load each strain's `minimap2` alignment and its walk through the graph, and
   check the _sup-35_ alleles against them as lanes and as threads
 - find the strains without N2's retrotransposon in _plg-1_, checking one against
   its reads as alignments tracks, and those with the four-gene deletion beside
   _glc-1_
+- sort the callset at an inverted duplication in ce11 that no strain shares, and
+  open two strains' assemblies against it in a linear synteny view
 - check the assemblies, then build the graph, the callset and the walk file from
   them
 
@@ -58,8 +59,10 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
   [`purge_dups`](https://github.com/dfguan/purge_dups) and the SRA toolkit, for
   the reads purge_dups reads
 - to align a strain's reads: minimap2 and samtools
+- to align two strains at the inverted duplication: NCBI's `datasets`, UCSC's
+  `twoBitToFa`, samtools and minimap2
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets,minimap2,purge_dups,sra-tools,samtools,jbrowse-cli -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets,twoBitToFa,minimap2,purge_dups,sra-tools,samtools,jbrowse-cli -->
 
 ```bash
 # Debian/Ubuntu
@@ -77,7 +80,7 @@ cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets,minimap2,purge_dups,sra-tools,samtools,jbrowse-cli -->
+<!-- END GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets,twoBitToFa,minimap2,purge_dups,sra-tools,samtools,jbrowse-cli -->
 
 ## The data
 
@@ -479,6 +482,92 @@ genes on a diverged sequence.
 CB4856 and JU751, both resistant in Ghosh et al. (2012), have the deletion, and
 ECA36's allele keeps the genes.
 
+## Find where no strain follows ce11's path
+
+Here the callset finds a locus where ce11 is the exception. On chromosome V,
+ce11 holds a 7.7 kb sequence twice, the second copy reversed 941 bp after the
+first, and each strain's allele in the callset holds it once.
+
+- Type `chrV:16,636,001-16,670,000` into the location box.
+- Right-click the record over both copies and pick **Sort rows by genotype
+  here**.
+- Choose **Rows → Per sample**.
+
+<Figure caption="ce11's two copies, shaded, with the callset sorted at the record over both, one row per strain: every row is blue." src="/img/pangenome/worm_n2_hairpin.png" />
+
+To see which way each strain's copy runs, align its assembly to ce11 with
+`minimap2`. The strain's copy matches one of ce11's copies forward and the other
+reversed, and `minimap2` keeps the reversed match only as a weak secondary
+alignment:
+
+```bash
+# -c: emit the base-level CIGAR the linear synteny view needs
+# -N 20 -p 0.05: keep up to 20 secondary alignments scoring at least 5% of the
+#   best, among them the reversed match
+minimap2 -c -x asm20 -N 20 -p 0.05 ref.fa strain.fa > strain_vs_ref.paf
+```
+
+DL238 and CB4856, each as its chromosome V contig:
+
+```json addassembly
+{
+  "name": "DL238",
+  "displayName": "C. elegans DL238 chrV (GCA_963920975.1)",
+  "uri": "https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/DL238_chrV.fa.gz"
+}
+```
+
+```json addassembly
+{
+  "name": "CB4856",
+  "displayName": "C. elegans CB4856 chrV (GCA_028201415.1)",
+  "uri": "https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/CB4856_chrV.fa.gz"
+}
+```
+
+Each synteny track lists the strain first and ce11 second:
+
+```json addtrack
+{
+  "type": "SyntenyTrack",
+  "trackId": "DL238_vs_ce11",
+  "name": "DL238 vs ce11 (minimap2 asm20)",
+  "assemblyNames": ["DL238", "ce11"],
+  "adapter": {
+    "type": "PAFAdapter",
+    "uri": "https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/DL238_vs_ce11.paf",
+    "queryAssembly": "DL238",
+    "targetAssembly": "ce11"
+  }
+}
+```
+
+```json addtrack
+{
+  "type": "SyntenyTrack",
+  "trackId": "CB4856_vs_ce11",
+  "name": "CB4856 vs ce11 (minimap2 asm20)",
+  "assemblyNames": ["CB4856", "ce11"],
+  "adapter": {
+    "type": "PAFAdapter",
+    "uri": "https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/CB4856_vs_ce11.paf",
+    "queryAssembly": "CB4856",
+    "targetAssembly": "ce11"
+  }
+}
+```
+
+- Open **Add → Linear synteny view** with DL238 on the top row, ce11 in the
+  middle and CB4856 below, and pick **DL238 vs ce11 (minimap2 asm20)** and
+  **CB4856 vs ce11 (minimap2 asm20)** as the synteny tracks.
+- Type `chrV:16,636,001-16,678,000` into ce11's location box.
+- Pick **Strand** from the palette button, so a reversed match is blue.
+
+<Figure caption="DL238 (top) and CB4856 (bottom) against ce11's two copies, shaded, with ribbons colored by strand." src="/img/pangenome/worm_n2_hairpin_synteny.png" />
+
+DL238's copy runs forward with ce11's right copy and reversed against its left;
+CB4856's runs forward with the left copy and reversed against the right.
+
 ## Check the assemblies before building the graph
 
 We'll check each assembly before `minigraph` reads it, because a duplicated
@@ -743,6 +832,21 @@ then aligns them in about ten minutes with `THREADS=22`. The script:
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_celegans_plg1_reads.sh
 bash build_celegans_plg1_reads.sh celegans_plg1_reads   # writes ./celegans_plg1_reads/
+```
+
+[`build_celegans_n2_hairpin.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_celegans_n2_hairpin.sh)
+makes the two synteny tracks at the inverted duplication. The script:
+
+- reads ce11's chromosome V around the duplication from UCSC's 2bit file, and
+  downloads DL238's and CB4856's assemblies from NCBI, keeping each one's
+  chromosome V contig
+- aligns a window of each strain to ce11's with `minimap2`, keeping the weak
+  reversed match
+- moves the alignments onto each sequence's own coordinates
+
+```bash
+curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_celegans_n2_hairpin.sh
+bash build_celegans_n2_hairpin.sh celegans_n2_hairpin   # writes ./celegans_n2_hairpin/
 ```
 
 ## See also
