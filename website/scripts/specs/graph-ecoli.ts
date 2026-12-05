@@ -449,7 +449,7 @@ function pggbLocusSession(
   })
 }
 
-// The paa island at Graph context None and at 1 hop. s2093 and s2095 are where
+// The paa island at Hops None and at 1 hop. s2093 and s2095 are where
 // a CFT073 detour leaves and rejoins the backbone, s2094 its interior, which
 // only the hop reaches; at None the fold drops the 43 bp s2093. Keep the
 // window: at 60 kb the boxed nodes shrink to specks, and 29.5 kb is the
@@ -556,8 +556,8 @@ function graphContextPartSpecs(): ScreenshotSpec[] {
     ],
   })
   return [
-    part('pangenome/graph_context_none', 0, 'Graph context: None'),
-    part('pangenome/graph_context_hop1', 1, 'Graph context: 1 hop'),
+    part('pangenome/graph_context_none', 0, 'Hops: None'),
+    part('pangenome/graph_context_hop1', 1, 'Hops: 1 hop'),
   ]
 }
 

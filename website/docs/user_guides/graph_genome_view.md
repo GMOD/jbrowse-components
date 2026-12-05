@@ -409,28 +409,28 @@ tiny floor, so a pangenome allele of a few bases clamps to a stub. The settings:
   power law, so a cut spanning kilobases and single bases fits one drawing at
   any node count. A long node no longer looks long
 
-**Graph context**, in the same **Graph settings...**, sets how far the cut
-follows links past the region, and defaults to **1 hop**. It is the in-app
-counterpart of `odgi extract -c N`. An allele's interior segments are indexed
-under the sequence of their haplotype, so a reference query never reaches them,
-and a detour that leaves the backbone before the window and rejoins after it
-draws as two stubs. A hop closes those stubs, at the cost of one query per
-off-reference segment already reached. **None** shows what the region query
-alone reaches; **2 hops** handles a graph with alleles nested inside alleles.
+**Hops**, in the same **Graph settings...**, sets how far the cut follows links
+past the region, and defaults to **1 hop**. It is the in-app counterpart of
+`odgi extract -c N`. An allele's interior segments are indexed under the
+sequence of their haplotype, so a reference query never reaches them, and a
+detour that leaves the backbone before the window and rejoins after it draws as
+two stubs. A hop closes those stubs, at the cost of one query per off-reference
+segment already reached. **None** shows what the region query alone reaches; **2
+hops** handles a graph with alleles nested inside alleles.
 
 The two halves of the figure below share the genes and segments lanes and color
 each node the same way. A hop is one step and expands only over off-reference
 segments, so the right half still ends in a loose end and does not pull in the
 backbone on either side of the window.
 
-<Figure caption="The same graph cut at Graph context None (left) and 1 hop (right). The red ring marks the nodes the extra queries fetched." src="/img/pangenome/graph_context.png" links="None=pangenome/graph_context_none,1 hop=pangenome/graph_context_hop1" />
+<Figure caption="The same graph cut at Hops None (left) and 1 hop (right). The red ring marks the nodes the extra queries fetched." src="/img/pangenome/graph_context.png" links="None=pangenome/graph_context_none,1 hop=pangenome/graph_context_hop1" />
 
 An index in the anchored layout, which
 [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) writes by default and the
 HPRC track reads, gives an exact cut. It files each allele under the reference
 interval its bubble attaches to, so one query returns every bubble under the
-region whole, and **Graph context** changes nothing there. The E. coli index in
-the figure above is in the older layout, where each segment is filed under its
+region whole, and **Hops** changes nothing there. The E. coli index in the
+figure above is in the older layout, where each segment is filed under its
 coordinate.
 
 ## Color schemes and matching a linear track {#colors-that-mean-the-same-thing-in-both-panels}
