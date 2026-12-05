@@ -1,21 +1,19 @@
 import { navToInitLoc } from './afterAttach.ts'
 
 import type { LinearGenomeViewModel } from './model.ts'
-import type { NotificationSink } from '@jbrowse/core/util/types/services'
+import type { NotificationSink } from '@jbrowse/core/util'
 
 function sink() {
   const notified: [string, string | undefined][] = []
-  return {
-    notified,
-    session: {
-      notify: (message: string, level?: string) => {
-        notified.push([message, level])
-      },
-      notifyError: (message: string) => {
-        notified.push([message, 'error'])
-      },
-    } as unknown as NotificationSink,
+  const session: NotificationSink = {
+    notify: (message, level) => {
+      notified.push([message, level])
+    },
+    notifyError: message => {
+      notified.push([message, 'error'])
+    },
   }
+  return { notified, session }
 }
 
 // A spec's loc naming a gene that hits several places opened the picker and
