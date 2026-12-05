@@ -33,23 +33,20 @@ Colin prefers graph tracks on the walk format over the segment index.
 
 ## Next, in order
 
-- **Reshoot every graph figure** against the new `latest`; read each against
-  its published copy (the respell expects colour-domain changes). Two the
-  review named:
-  - `pggb_bubble_tier`, `pggb_locus_sample_rows` and `rgfa_subgraph_launch`
-    now pin their colour ramp to the span their specs state, which 10.26
-    ignored. Accept the change unless the ramp washes out.
-  - The `*_minigraph_segments` tracks (HPRC, arabidopsis, mouse, bovine,
-    E. coli) colour graph nodes by `nodes.encoding.color: { field: 'rank' }`,
-    whose rank scheme is what 10.26 drew; the flat `encoding.color` now
-    reaches only the basic display. Check `bovine_whole_chromosome`, the one
-    figure that takes the track's colour rather than stating `position`.
-  - Plugin follow-ups from the Fable grammar review, none blocking: a view's
-    stated `spec` should take the plugin defaults as the track does (the
-    specs spread `THREADS` to compensate); unset node colour under
-    `walkrows` should be uniform (three specs state `#3498db`); a constant
-    node width should leave links at their px default; the depth width's
-    sqrt `range` should mean the drawn thickness.
+- **`pangenome/hprc_c4_panels` is held at its published copy** until the
+  plugin keys a picked haplotype that shares a walk by its own name: 10.28
+  titles the third panel "3 haplotypes, HG00133#1 among them" with no contig
+  stretch, which the caption promises. The spec already sits two to a row.
+- **Plugin bug to file:** `frame: 'view'` promises a loop touching the view
+  stays whole, but the KIV-2 walk-file threads (`pangenome/graph_kiv2_walks`)
+  run off the pane under it; the spec states `frame: 'cut'` meanwhile. The
+  old copy-number ring does not return unfolded (25,025 nodes past the
+  20,000 limit), so the figure now shows private loops only, as its caption
+  says.
+- The 10.28 reshoot is published (2026-12-04): still figures state `frame:
+  'cut'` and `data.limits.bp` where they need the whole cut; portal-launch
+  figures stay bare so they match what a reader gets. Review page:
+  <https://claude.ai/artifact/1zRD2DhXQXBkbqEWUF1CDm>.
 - **"Graph context" is "Hops"** from the plugin release after 10.28
   (plugin bf9d34cd). When the hosted bundle carries it, say "Hops" in
   `website/docs/user_guides/graph_genome_view.md` (the bold label and the
