@@ -1,6 +1,6 @@
 ---
 name: jb-surface-changes-awaiting-the-eval-matrix
-description: "Changes to what an agent types or is told through `jb`, each an A/B against the kept eval baseline: a shorter `jb.help`, a Web result envelope, `applyDisplaySettings({ type })` switching display, `jb.view()` over a lone synteny view, `jb.showTrack`, skipping the idle settle, dropping `setSession`."
+description: "Changes to what an agent types or is told through `jb`, each an A/B against the kept eval baseline: a shorter `jb.help`, a Web result envelope, `applyDisplaySettings({ type })` switching display, `jb.view()` over a lone synteny view, `jb.showTrack`, skipping the idle settle."
 ---
 
 # `jb` surface changes awaiting the eval matrix
@@ -18,7 +18,6 @@ rebuilt ([mcp-docs-site-pages-and-always-load](mcp-docs-site-pages-and-always-lo
 - **`applyDisplaySettings({ type })` switching display type**, which today
   only a first show or `jb.addTrack` settings do.
 - **`jb.view()` answering a lone synteny view** rather than listing its rows.
-- **Dropping `jb.setSession`**, kept until a run shows whether agents use it.
 - **`jb.showTrack(trackId, …)` for catalog tracks**, leaving `jb.addTrack` to files.
 - **Skipping the trailing settle on a call that changed nothing**
   (`SETTLE_AFTER_CODE_MS`).
@@ -30,6 +29,13 @@ tasks the variant should push onto it. A briefing change (`jb.help`, `alwaysLoad
 the settle skip) reaches every task and needs the full
 grid. The headline number is the tutorials set (47 of 94 tasks), which nothing
 is tuned on.
+
+Decided: `jb.setSession` is gone. The 2026-12-04 Desktop baselines
+(`~/agent-evals/2026-12-04-desktop-{dev,tutorials}-sonnet/summary.json`) called
+it 2 times across 73 tasks and 0 in dev, where `edit-session-document`, the
+task written for it, passed through model actions; it also raced its own
+restore. The route instead: actions on `jb.session` (`setName`, `removeView`,
+`view.hideTrack`), and `jb.addView` / `jb.loadSessionSpec` to build.
 
 Declined: `applyDisplaySettings` throwing on an unknown key (its doc comment
 says why); `jb.json`, an options-object convention, and helpers for adapter

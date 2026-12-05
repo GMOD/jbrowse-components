@@ -1,34 +1,17 @@
 import { readConfObject } from '@jbrowse/core/configuration'
 import { getEnv } from '@jbrowse/core/util'
-// eslint-disable-next-line no-restricted-imports -- the module whose applySnapshot is made to throw
-import * as mst from '@jbrowse/mobx-state-tree'
 import { createTestSessionAsync } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
 
 import { createJbApi } from './jbApi.ts'
 
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
-jest.mock('@jbrowse/mobx-state-tree', () => {
-  const actual = jest.requireActual<typeof mst>('@jbrowse/mobx-state-tree')
-  return { ...actual, applySnapshot: jest.fn(actual.applySnapshot) }
-})
 
 const track = (trackId: string) => ({
   type: 'FeatureTrack',
   trackId,
   assemblyNames: ['volvox'],
   adapter: { type: 'FromConfigAdapter', features: [] },
-})
-
-const shownTrack = (trackId: string) => ({
-  type: 'FeatureTrack',
-  configuration: trackId,
-  displays: [
-    {
-      type: 'LinearBasicDisplay',
-      configuration: `${trackId}-LinearBasicDisplay`,
-    },
-  ],
 })
 
 async function jbOverVolvox(views: Record<string, unknown>[] = []) {
@@ -55,80 +38,6 @@ async function jbOverVolvox(views: Record<string, unknown>[] = []) {
   })
   return createJbApi(getEnv(session).pluginManager)
 }
-
-interface Doc extends Record<string, unknown> {
-  views: { id: string; tracks: { configuration: string }[] }[]
-}
-
-function documentOf(jb: ReturnType<typeof createJbApi>): Doc {
-  return structuredClone(mst.getSnapshot(jb.session))
-}
-
-test('a document that fails inside the apply leaves every view open', async () => {
-  const jb = await jbOverVolvox([
-    { type: 'LinearGenomeView' },
-    { type: 'LinearGenomeView' },
-  ])
-  const ids = jb.session.views.map(v => v.id)
-  const dropped = jb.session.views[1]
-  const { applySnapshot } = jest.requireActual<typeof mst>(
-    '@jbrowse/mobx-state-tree',
-  )
-  jest.mocked(mst.applySnapshot).mockImplementationOnce((target, snapshot) => {
-    applySnapshot(target, snapshot)
-    throw new Error('a lifecycle hook threw')
-  })
-  const document = documentOf(jb)
-  document.views.pop()
-  await expect(jb.setSession(document, 0)).rejects.toThrow(
-    "jb.setSession could not apply the document, so it restored the session's snapshot; a view the document dropped is back as a new node, so re-read jb.view(): a lifecycle hook threw",
-  )
-  expect(jb.session.views.map(v => v.id)).toEqual(ids)
-  expect(jb.session.views[1]).not.toBe(dropped)
-})
-
-test('a restore that fails too names both failures', async () => {
-  const jb = await jbOverVolvox([
-    { type: 'LinearGenomeView' },
-    { type: 'LinearGenomeView' },
-  ])
-  jest
-    .mocked(mst.applySnapshot)
-    .mockImplementationOnce(() => {
-      throw new Error('the document threw')
-    })
-    .mockImplementationOnce(() => {
-      throw new Error('the restore threw')
-    })
-  const document = documentOf(jb)
-  document.views.pop()
-  const refusal = await jb.setSession(document, 0).catch((e: unknown) => e)
-  expect(refusal).toMatchObject({
-    message:
-      'jb.setSession could not apply the document, and putting the session back failed too: the restore threw (the document failed with: the document threw)',
-    cause: new Error('the document threw'),
-  })
-})
-
-test('a track entry the document drops is closed', async () => {
-  const jb = await jbOverVolvox([
-    { type: 'LinearGenomeView', tracks: [shownTrack('a'), shownTrack('b')] },
-  ])
-  const view = jb.view()
-  const shown = () => view.ownTracks.map(t => t.configuration.trackId)
-  expect(shown()).toEqual(['a', 'b'])
-  const dropped = documentOf(jb)
-  dropped.views[0]!.tracks = dropped.views[0]!.tracks.filter(
-    t => t.configuration !== 'b',
-  )
-  await jb.setSession(dropped, 0)
-  expect(shown()).toEqual(['a'])
-
-  const emptied = documentOf(jb)
-  emptied.views[0]!.tracks = []
-  await jb.setSession(emptied, 0)
-  expect(shown()).toEqual([])
-})
 
 describe('jb.addTrack reports the write its launch made', () => {
   const lgv = {

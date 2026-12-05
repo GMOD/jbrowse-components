@@ -39,16 +39,9 @@ import {
   viewCanDisplayTrack,
   viewDisplayNames,
 } from '@jbrowse/core/util/tracks'
-import { unknownKeysMessage } from '@jbrowse/core/util/withLaunchInput'
 // eslint-disable-next-line no-restricted-imports -- jb.mst hands scripts the whole MST namespace
 import * as mst from '@jbrowse/mobx-state-tree'
-import {
-  applySnapshot,
-  getSnapshot,
-  getType,
-  isStateTreeNode,
-  typecheck,
-} from '@jbrowse/mobx-state-tree'
+import { getSnapshot, getType, isStateTreeNode } from '@jbrowse/mobx-state-tree'
 import * as mobx from 'mobx'
 
 // relative, not '@jbrowse/app-core': a package self-import would make this
@@ -1926,13 +1919,6 @@ export function createJbApi(
       reported(await loadSpec(pluginManager, { spec, settleMs, signal })),
     addView: async (spec: ViewSpec, settleMs = SPEC_SETTLE_DEFAULT_MS) =>
       reported(await addView(pluginManager, live(), spec, settleMs, signal)),
-    setSession: async (
-      document: Record<string, unknown>,
-      settleMs = SPEC_SETTLE_DEFAULT_MS,
-    ) =>
-      reported(
-        await setSession(pluginManager, live(), document, settleMs, signal),
-      ),
     fitToWindow: async (settleMs = 30_000) =>
       reported(await fitToWindow(live(), settleMs, { signal })),
     addTrack: (opts: AddTrackOptions) =>
@@ -2292,172 +2278,6 @@ async function addView(
   return settleMs > 0
     ? { ...summary, ...(await waitReady(settleMs, session, { signal })) }
     : summary
-}
-
-interface SnapshotTarget {
-  takeOutViewsMissingFrom?: (snapshot: unknown) => void
-}
-
-/**
- * The session as one document, rewritten: what `getSnapshot(session)` answers,
- * edited, handed back. MST reconciles by identifier, so a view, track or
- * display whose `id` the document keeps is patched in place and stays mounted,
- * one the document drops is closed, and an entry with no id is new. A view's
- * launch keys are accepted beside its built state — `loc` navigates it, a
- * `{ trackId }` entry in its `tracks` opens that track — because the partition
- * that sorts them runs on every snapshot the view is given, not only its
- * first.
- *
- * Top-level keys the document leaves out keep their current value, so
- * `{ views: [...] }` is a complete instruction.
- *
- * Views leave through the session's own detach first (ADR-069): `applySnapshot`
- * destroys what the target lacks in place, under components still mounted
- * over it, which is what undo had to route around.
- */
-// A key nothing on the far side takes, per view entry. MST drops one silently,
-// and the partition that names it runs at attach — which a view the document
-// KEEPS never reaches, so the commonest edit was the quiet one.
-//
-// Reported, not refused, like the same mistake on a session spec: a document
-// that works today must not cost the whole call. `acceptedKeys` answers for a
-// legacy spelling too — a view's `passThrough` declares the ones its own
-// preProcessSnapshot converts, which is what makes this a question about the
-// view type rather than about whatever members the live node happens to have.
-function unknownViewKeys(
-  pluginManager: PluginManager,
-  entry: unknown,
-): string[] {
-  if (
-    typeof entry !== 'object' ||
-    entry === null ||
-    typeof (entry as { type?: unknown }).type !== 'string'
-  ) {
-    return []
-  }
-  const { type, views, ...keyed } = entry as Record<string, unknown> & {
-    type: string
-  }
-  const nested = Array.isArray(views)
-    ? views.flatMap(view => unknownViewKeys(pluginManager, view))
-    : []
-  if (!pluginManager.getElementTypeRecord('view').has(type)) {
-    return nested
-  }
-  const viewType = pluginManager.getViewType(type)
-  const accepted =
-    viewType.acceptedKeys ??
-    Object.keys(viewType.stateModel.properties as Record<string, unknown>)
-  const unknown = Object.keys(keyed).filter(key => !accepted.includes(key))
-  return [
-    ...(unknown.length
-      ? [
-          `${unknownKeysMessage(type, unknown)}${
-            viewType.launchKeys
-              ? ''
-              : ' — a document runs no launcher, so its launch keys go through jb.addView'
-          }`,
-        ]
-      : []),
-    ...nested,
-  ]
-}
-
-function failureOf(attempt: () => void) {
-  try {
-    attempt()
-    return undefined
-  } catch (e) {
-    return e
-  }
-}
-
-function clipped(e: unknown) {
-  const detail = e instanceof Error ? e.message : String(e)
-  return detail.length > 1500 ? `${detail.slice(0, 1500)}…` : detail
-}
-
-// the typecheck catches type errors only: a hook that throws fails the apply
-// after the views the document drops are already out
-function rewriteSession(session: AbstractSessionModel, snapshot: object) {
-  ;(session as unknown as SnapshotTarget).takeOutViewsMissingFrom?.(snapshot)
-  applySnapshot(session, snapshot)
-}
-
-function applyDocument(
-  session: AbstractSessionModel,
-  next: object,
-  previous: object,
-) {
-  const failed = failureOf(() => {
-    rewriteSession(session, next)
-  })
-  const restoreFailed =
-    failed === undefined
-      ? undefined
-      : failureOf(() => {
-          rewriteSession(session, previous)
-        })
-  if (failed !== undefined) {
-    throw new Error(
-      restoreFailed === undefined
-        ? `jb.setSession could not apply the document, so it restored the session's snapshot; a view the document dropped is back as a new node, so re-read jb.view(): ${clipped(failed)}`
-        : `jb.setSession could not apply the document, and putting the session back failed too: ${clipped(restoreFailed)} (the document failed with: ${clipped(failed)})`,
-      { cause: failed },
-    )
-  }
-}
-
-async function setSession(
-  pluginManager: PluginManager,
-  session: AbstractSessionModel,
-  document: unknown,
-  settleMs: number,
-  signal?: AbortSignal,
-) {
-  if (
-    typeof document !== 'object' ||
-    document === null ||
-    Array.isArray(document)
-  ) {
-    throw new Error(
-      'jb.setSession takes the session as a document: what jb.mst.getSnapshot(jb.session) answers, edited. Top-level keys left out keep their current value.',
-    )
-  }
-  const next = {
-    ...getSnapshot<Record<string, unknown>>(session),
-    ...document,
-  }
-  // a lazily registered view or display type is not in the session's type union
-  // until its model loads, and applySnapshot is synchronous
-  await pluginManager.preloadSessionTypes(next)
-  for (const problem of (Array.isArray(next.views) ? next.views : []).flatMap(
-    entry => unknownViewKeys(pluginManager, entry),
-  )) {
-    session.notifyError(problem)
-  }
-  const previous = getSnapshot<Record<string, unknown>>(session)
-  const refused = failureOf(() => {
-    typecheck(getType(session), next)
-  })
-  if (refused) {
-    // a production build skips the write checks that keep a wrongly typed
-    // value out of the live session, and every document merges onto it
-    const live = failureOf(() => {
-      typecheck(getType(session), previous)
-    })
-    throw new Error(
-      live
-        ? `jb.setSession refused the document because the live session itself fails its type check, and a document that rewrites that value can still apply: ${clipped(live)}`
-        : `jb.setSession refused the document: ${clipped(refused)}`,
-      { cause: refused },
-    )
-  } else {
-    applyDocument(session, next, previous)
-  }
-  const settle =
-    settleMs > 0 ? await waitReady(settleMs, session, { signal }) : {}
-  return { ...settle, session: sessionSummary(session) }
 }
 
 // Under the 45 s one evaluation gets from the Claude in Chrome extension: a

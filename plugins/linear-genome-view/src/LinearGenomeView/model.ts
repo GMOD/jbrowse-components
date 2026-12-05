@@ -939,9 +939,9 @@ export function stateModelFactory(pluginManager: PluginManager) {
       /**
        * #getter
        * The assembly a pending launch is for: the one it names, else the one
-       * the view already shows. A re-launch of a materialized view (a
-       * `jb.setSession` document writing `loc` beside the built state) need
-       * not restate it; without the default the readiness gate waited on
+       * the view already shows. A re-launch of a materialized view (an
+       * applied snapshot writing `loc` beside the built state) need not
+       * restate it; without the default the readiness gate waited on
        * `assemblyManager.get(undefined)` for good. Undefined on a fresh view
        * whose blob names none, which `error` reports.
        */

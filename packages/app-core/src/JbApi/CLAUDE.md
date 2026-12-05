@@ -9,7 +9,6 @@ JBrowse Web.
   dropping routes.
 - **Before cutting a helper, drive the route you would name instead.**
   `view.launchTrack` drops settings written in its second slot and checks no
-  assembly; `jb.setSession` is `applySnapshot`, so it runs no view launcher;
-  `readConfObject` handed a model reads the MODEL's member, where `getConf`
-  reads the config's (`getConf.test.ts`). `jb.rootModel` is the browser agent's
-  only handle on the root model.
+  assembly; `readConfObject` handed a model reads the MODEL's member, where
+  `getConf` reads the config's (`getConf.test.ts`). `jb.rootModel` is the
+  browser agent's only handle on the root model.

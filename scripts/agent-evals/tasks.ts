@@ -370,7 +370,7 @@ export const TASKS: EvalTask[] = [
   {
     name: 'empty-session',
     prompt: 'Show the gene track at ctgA:5,000-15,000.',
-    setup: `return jb.setSession({ views: [] })`,
+    setup: `for (const v of [...session.views]) session.removeView(v)`,
     solution: `return jb.loadSessionSpec({ views: [{ type: 'LinearGenomeView', assembly: 'volvox', loc: 'ctgA:5,000-15,000', tracks: ['gff3tabix_genes'] }] })`,
     grade: `
       const v = session.views.find(v => v.type === 'LinearGenomeView')
@@ -504,9 +504,7 @@ export const TASKS: EvalTask[] = [
       'Rename this session to "renamed session" and close the variant track, leaving the existing view otherwise untouched.',
     setup: `globalThis.evalViewId = session.views[0].id`,
     solution: `
-      const doc = jb.mst.getSnapshot(jb.session)
-      doc.name = 'renamed session'
-      await jb.setSession(doc)
+      jb.session.setName('renamed session')
       jb.view().hideTrack('volvox_test_vcf')`,
     grade: `
       const views = session.views.map(v => ({ id: v.id, tracks: v.tracks.map(t => t.configuration.trackId) }))
