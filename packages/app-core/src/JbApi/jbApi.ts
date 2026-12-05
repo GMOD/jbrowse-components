@@ -28,16 +28,10 @@ import {
   viewAndNested,
 } from '@jbrowse/core/util/openViews'
 import {
-  allSessionTracks,
-  canonicalTrackId,
-  coversAssemblies,
   getConfAssemblyNamesOrNone,
   getConfRpcSessionId,
   guessTrackConfForLocation,
   isSameAssemblyName,
-  takeLaunchSettingsReport,
-  viewCanDisplayTrack,
-  viewDisplayNames,
 } from '@jbrowse/core/util/tracks'
 // eslint-disable-next-line no-restricted-imports -- jb.mst hands scripts the whole MST namespace
 import * as mst from '@jbrowse/mobx-state-tree'
@@ -67,7 +61,6 @@ import type {
   AbstractSessionModel,
   AbstractViewModel,
   FileLocation,
-  TrackContainer,
 } from '@jbrowse/core/util/types'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
@@ -142,22 +135,6 @@ interface ViewSelf {
     end: number
     assemblyName: string
   }[]
-  navToLocString?: (input: string) => Promise<unknown>
-  showTrack?: (
-    trackId: string,
-    initialSnapshot?: object,
-    displayInitialSnapshot?: Record<string, unknown>,
-  ) => unknown
-  // the awaitable one, and the only correct choice here: showTrack returns
-  // undefined and fires launchTrack itself whenever the display's state model
-  // is not loaded yet, which for every display type in this tree is the first
-  // time one is shown
-  launchTrack?: (
-    trackId: string,
-    initialSnapshot?: object,
-    displayInitialSnapshot?: Record<string, unknown>,
-  ) => Promise<unknown>
-  hideTrack?: (trackId: string) => number
 }
 
 function viewSelf(view: AbstractViewModel) {
@@ -470,80 +447,6 @@ function describeBrief(value: unknown): string {
   }
   const json = safeJson(value)
   return json.length > 120 ? `${json.slice(0, 117)}...` : json
-}
-
-// The names a live node answers beyond its snapshot: MST defines views as own
-// getter properties on the instance, which is exactly the high-value surface
-// (visibleLocStrings, assemblyNames, totalBp, ...) a snapshot filters out.
-function memberNames(node: object) {
-  const getters: string[] = []
-  const methods: string[] = []
-  for (const [key, desc] of Object.entries(
-    Object.getOwnPropertyDescriptors(node),
-  )) {
-    if (!key.startsWith('$') && key !== 'toJSON') {
-      if (desc.get) {
-        getters.push(key)
-      } else if (typeof desc.value === 'function') {
-        methods.push(key)
-      }
-    }
-  }
-  return { getters: getters.sort(), methods: methods.sort() }
-}
-
-// The node itself. An agent writing `run_javascript` holds it already —
-// jb.view(), session.views[0], track.activeDisplay — so there is nothing to
-// learn here. A dot-path string used to be the only way to ask, which had
-// agents reconstructing a path to a node in hand, in a grammar ("views.0")
-// that is not JavaScript.
-function inspectTarget(session: AbstractSessionModel, target: unknown) {
-  if (typeof target === 'string') {
-    throw new Error(
-      `jb.inspect takes the node itself, not the name "${target}" — jb.inspect(jb.view()), jb.inspect(jb.trackModel('someTrackId')), jb.inspect(jb.session.views[0].tracks[0]). Bare jb.inspect() is the session.`,
-    )
-  }
-  return target ?? session
-}
-
-function inspectSession(
-  session: AbstractSessionModel,
-  args: Record<string, unknown>,
-) {
-  const maxBytes = typeof args.maxBytes === 'number' ? args.maxBytes : 20_000
-  const node = inspectTarget(session, args.target)
-  const members =
-    typeof node === 'object' && !Array.isArray(node)
-      ? memberNames(node)
-      : { getters: [], methods: [] }
-  const json = safeJson(node)
-  const base = {
-    // the name the docs tool files a type under: docs topic "model:<modelType>"
-    ...(isStateTreeNode(node) ? { modelType: getType(node).name } : {}),
-    bytes: json.length,
-    ...(members.getters.length ? { getters: members.getters } : {}),
-    ...(members.methods.length ? { actions: members.methods } : {}),
-  }
-  if (json.length <= maxBytes) {
-    return { ...base, value: JSON.parse(json) as unknown }
-  }
-  const plain = JSON.parse(json) as unknown
-  return Array.isArray(plain)
-    ? {
-        ...base,
-        note: `too large to return whole — ${plain.length} items; inspect one of them or raise maxBytes`,
-        items: plain.slice(0, 20).map(item => describeBrief(item)),
-      }
-    : {
-        ...base,
-        note: 'too large to return whole — inspect a child of it or raise maxBytes',
-        keys: Object.fromEntries(
-          Object.entries(plain as Record<string, unknown>).map(([k, v]) => [
-            k,
-            describeBrief(v),
-          ]),
-        ),
-      }
 }
 
 const delay = (ms: number) =>
@@ -934,129 +837,6 @@ async function fitToWindow(
   }
 }
 
-// The catalog is the largest result of nearly every agent run — the 129 volvox
-// rows were 20 KB — so a row carries what picks a track out of the list and
-// nothing more. The adapter type is `jb.inspect`'s or `jb.describeSlots`' to
-// answer for the one track an agent went on to use.
-//
-// Dropping assemblyNames wherever the session has a single assembly saved
-// nothing and made the row shape vary by session: a config declares far more
-// assemblies than it opens, and volvox — every eval run's config — declares 10.
-function trackEntry(conf: AnyTrackConfig) {
-  return {
-    trackId: conf.trackId,
-    name: (conf.name as string | undefined) ?? '',
-    type: conf.type,
-    // getConfAssemblyNamesOrNone, not the slot: an assembly's sequence track
-    // has no assemblyNames slot and answers through its parent assembly
-    assemblyNames: getConfAssemblyNamesOrNone(conf),
-  }
-}
-
-// Each assembly's own sequence track, which no track list holds: the config
-// keeps it under the assembly as `sequence`, so `jb.getFeatures` on its
-// trackId reads bases while `listTracks` never named it.
-function sequenceTracks(session: AbstractSessionModel) {
-  return session.assemblyManager.assemblyList.map(asm => asm.sequence)
-}
-
-function listTracks(
-  session: AbstractSessionModel,
-  searchArg?: string,
-  limitArg?: number,
-) {
-  const search = searchArg?.toLowerCase() ?? ''
-  const limit = limitArg ?? 100
-  // allSessionTracks, not session.tracks: connection-supplied tracks (hubs,
-  // registries) are absent from the session lists but fully showable — a
-  // hand-rolled union here hid them from agents entirely
-  const matches = [...allSessionTracks(session), ...sequenceTracks(session)]
-    .map(c => trackEntry(c))
-    .filter(
-      t =>
-        !search ||
-        [t.trackId, t.name, t.type, ...t.assemblyNames].some(text =>
-          text.toLowerCase().includes(search),
-        ) ||
-        t.assemblyNames.some(name =>
-          isSameAssemblyName(name, searchArg, session.assemblyManager),
-        ),
-    )
-  // first, so a browser tool's clip of a long answer cannot cut it off
-  return {
-    ...(matches.length > limit
-      ? {
-          note: `showing ${limit} of ${matches.length}; narrow it with search, which matches trackId, name, type and assembly`,
-        }
-      : {}),
-    total: matches.length,
-    tracks: matches.slice(0, limit),
-  }
-}
-
-function pickView(
-  session: AbstractSessionModel,
-  viewId: string | undefined,
-  capability: 'navToLocString' | 'showTrack' | 'launchTrack' | 'hideTrack',
-  wants?: {
-    assembly?: string
-    track?: { type: string; adapter?: { type?: unknown } }
-    pluginManager?: PluginManager
-  },
-) {
-  const candidates = viewScope(session, viewId)
-  const able = candidates.filter(
-    v => typeof viewSelf(v)[capability] === 'function',
-  )
-  if (!able.length) {
-    throw new Error(
-      `No ${inScope(viewId)} supports this (${candidates.map(v => v.type).join(', ') || 'none open'}) — jb.loadSessionSpec can open one.`,
-    )
-  }
-  // A view on another assembly would show the track and render nothing, with a
-  // successful-looking result — the same silent mismatch visibleRegionsOf
-  // guards against for reads
-  const onAssembly = wants?.assembly
-    ? able.filter(v =>
-        viewSelf(v).assemblyNames?.some(name =>
-          isSameAssemblyName(name, wants.assembly, session.assemblyManager),
-        ),
-      )
-    : able
-  if (!onAssembly.length) {
-    const waiting = able.filter(v => isInitializing(viewSelf(v)))
-    throw new Error(
-      waiting.length
-        ? `${waiting.map(v => describeView(session, v)).join('; ')} ${waiting.length > 1 ? 'are' : 'is'} still initializing and ${waiting.length > 1 ? 'have' : 'has'} no assembly yet, which says nothing about "${wants!.assembly}": ${INITIALIZING_REASON}. await jb.waitReady(), then call again`
-        : `No open view is on assembly "${wants!.assembly}" (open views: ${able.map(v => describeView(session, v)).join('; ')}) — open one, or pass show: false`,
-    )
-  }
-  const canDisplay =
-    wants?.track && wants.pluginManager
-      ? onAssembly.filter(v =>
-          viewCanDisplayTrack(
-            wants.pluginManager!,
-            viewDisplayNames(wants.pluginManager!, v.type),
-            wants.track!,
-          ),
-        )
-      : onAssembly
-  if (!canDisplay.length) {
-    throw new Error(
-      `No open view can display a ${wants!.track!.type} (open views: ${onAssembly.map(v => v.type).join(', ')})`,
-    )
-  }
-  // a synteny track qualifies in a stack and, through LGVSyntenyDisplay, in each
-  // of its rows; the stack is what draws it between them, as with a viewId
-  const outermost = wants?.track
-    ? canDisplay.filter(v => {
-        const parent = parentView(session, v)
-        return !parent || !canDisplay.includes(parent)
-      })
-    : canDisplay
-  return onlyView(session, outermost, 'could take this', viewId)
-}
-
 // A synteny view's rows count as open views (they are what shows a region and
 // a track), and an agent looking at one synteny view read "3 views are open"
 // with nothing saying two of them were its rows.
@@ -1129,34 +909,12 @@ interface JbRegion {
   assemblyName: string
 }
 
-function shownTrackModel(
-  session: AbstractSessionModel,
-  trackId: string,
-  viewId?: string,
-) {
-  const canonical = canonicalTrackId(session, trackId)
-  const trackOf = (v: AbstractViewModel) =>
-    viewTracks(v).find(t => t.configuration.trackId === canonical)
-  const showing = viewScope(session, viewId).filter(v => trackOf(v))
-  // undefined here was followed by ".activeDisplay" on the next line of every
-  // agent's code, and a TypeError says nothing about which of the two causes
-  // it was
-  if (!showing.length) {
-    throw new Error(
-      session.getTrackById(trackId)
-        ? `"${trackId}" is not shown in any ${inScope(viewId)} — await view.launchTrack("${trackId}") first; jb.sessionSummary() lists what each view shows`
-        : `No track with trackId "${trackId}" — jb.listTracks() shows what is available`,
-    )
-  }
-  return trackOf(onlyView(session, showing, `show "${trackId}"`, viewId))!
-}
-
 /**
  * One place, as `loc` takes it: a locstring, or the object shape every other
- * region on this surface has — `jb.visibleRegions`' answer, a feature's own
+ * region on this surface has — `view.visibleWholeBaseRegions`, a feature's own
  * coordinates — which used to reach `parseLocString` and die there with
  * "endsWith is not a function". Several places are `regions`. Extra keys pass,
- * since a feature or a `jb.visibleRegions()` entry goes in as it is, so a
+ * since a feature or a `view.visibleWholeBaseRegions` entry goes in as it is, so a
  * misspelled `stop` reads to the end of the sequence.
  */
 export type JbLoc =
@@ -1187,14 +945,9 @@ interface GetFeaturesOptions {
 
 interface AddTrackOptions {
   location?: string | string[]
-  trackId?: string
   index?: string
   assembly?: string
   name?: string
-  settings?: Record<string, unknown>
-  show?: boolean
-  viewId?: string
-  settleMs?: number
 }
 
 interface Kind {
@@ -1208,10 +961,6 @@ const aString: Kind = { what: 'a string', is: v => typeof v === 'string' }
 const aNumber: Kind = {
   what: 'a number',
   is: v => typeof v === 'number' && !Number.isNaN(v),
-}
-const aBoolean: Kind = {
-  what: 'true or false',
-  is: v => typeof v === 'boolean',
 }
 
 function isSettings(value: unknown): value is Record<string, unknown> {
@@ -1240,14 +989,9 @@ const ADD_TRACK_TAKES: Takes<AddTrackOptions> = {
       typeof v === 'string' ||
       (Array.isArray(v) && v.every(l => typeof l === 'string')),
   },
-  trackId: aString,
   index: aString,
   assembly: aString,
   name: aString,
-  settings: { what: 'an object of display settings', is: isSettings },
-  show: aBoolean,
-  viewId: aString,
-  settleMs: aNumber,
 }
 
 function shown(value: unknown) {
@@ -1344,7 +1088,7 @@ async function locToRegion(
   // surface exists to turn into an error.
   if (!assembly.isValidRefName(refName)) {
     throw new Error(
-      `"${parsed.refName}" is not a sequence in ${assemblyName} — jb.visibleRegions() and jb.sessionSummary() name what is there`,
+      `"${parsed.refName}" is not a sequence in ${assemblyName} — jb.sessionSummary() names what is there`,
     )
   }
   const bounds = assembly.regions?.find(r => r.refName === refName)
@@ -1476,7 +1220,7 @@ async function fetchFeatures(
     : entry && hydrateTrackConfig(pluginManager, entry)
   if (!conf) {
     throw new Error(
-      `No track with trackId "${trackId}" — jb.listTracks() shows what is available`,
+      `No track with trackId "${trackId}" — jb.session.trackCatalog lists what is available`,
     )
   }
   const adapterConfig = readConfObject(conf, 'adapter')
@@ -1562,7 +1306,7 @@ function fileLocation(spec: string): FileLocation {
   // fails at the first fetch and reports through the display, not here.
   if (!ABSOLUTE_PATH.test(spec)) {
     throw new Error(
-      `jb.addTrack needs an absolute local path or a URL: "${spec}" is relative and would resolve against the app's working directory, not yours; a track the catalog holds is jb.addTrack({ trackId }), and jb.listTracks(search) finds it.`,
+      `jb.addTrack needs an absolute local path or a URL: "${spec}" is relative and would resolve against the app's working directory, not yours; a track the catalog holds is shown with view.launchTrack(trackId), and jb.session.trackCatalog lists them.`,
     )
   }
   if (!isElectron) {
@@ -1907,23 +1651,13 @@ export function createJbApi(
     waitReady: async (timeoutMs = 30_000) =>
       reported(await waitReady(timeoutMs, live(), { signal })),
     sessionSummary: () => sessionSummary(live()),
-    inspect: (target?: unknown, maxInspectBytes?: number) =>
-      inspectSession(live(), { target, maxBytes: maxInspectBytes }),
-    listTracks: (search?: string, limit?: number) =>
-      listTracks(live(), search, limit),
-    view: (viewId?: string) => viewById(live(), viewId),
-    trackModel: (trackId: string, viewId?: string) =>
-      shownTrackModel(live(), trackId, viewId),
-    visibleRegions: (viewId?: string) =>
-      visibleRegionsOf(live(), viewId, { signal }),
     loadSessionSpec: async (spec: Record<string, unknown>, settleMs?: number) =>
       reported(await loadSpec(pluginManager, { spec, settleMs, signal })),
     addView: async (spec: ViewSpec, settleMs = SPEC_SETTLE_DEFAULT_MS) =>
       reported(await addView(pluginManager, live(), spec, settleMs, signal)),
     fitToWindow: async (settleMs = 30_000) =>
       reported(await fitToWindow(live(), settleMs, { signal })),
-    addTrack: (opts: AddTrackOptions) =>
-      addTrack(pluginManager, live(), opts, signal).then(reported),
+    addTrack: (opts: AddTrackOptions) => addTrack(pluginManager, live(), opts),
     getFeatures: async (fetchArgs: GetFeaturesOptions, ...extra: never[]) => {
       refuseUntaken(
         'jb.getFeatures',
@@ -1945,7 +1679,7 @@ export function createJbApi(
       const conf = session.getTrackById(fetchArgs.trackId)
       if (!conf) {
         throw new Error(
-          `No track with trackId "${fetchArgs.trackId}" — jb.listTracks() shows what is available`,
+          `No track with trackId "${fetchArgs.trackId}" — jb.session.trackCatalog lists what is available`,
         )
       }
       // `regions` entries go through locToRegion as `loc` does. Passed
@@ -1990,27 +1724,34 @@ export function createJbApi(
 
 export type JbApi = ReturnType<typeof createJbApi>
 
-// a spec load on a busy machine passed 30s and answered settled:false over
-// views that were fine; the wait exits the moment they are ready
-const ADD_TRACK_SETTLE_MS = 60_000
+const SHOW_ROUTE =
+  'show it, or any catalog track, with await view.launchTrack(trackId, {}, settings) on a linear view, or view.trackContainers[i].launchTrack(trackId, {}, settings) on a synteny band'
 
-function namesAFile(location: AddTrackOptions['location']) {
-  return typeof location === 'string'
-    ? isFileLocationText(location)
-    : !!location?.some(isFileLocationText)
-}
+// what jb.addTrack took when it also showed the track
+const SHOWING_KEYS = ['trackId', 'settings', 'show', 'viewId', 'settleMs']
 
-async function addTrack(
+/**
+ * A file added to the session's tracks, its config guessed from the file's
+ * name, and shown nowhere: showing is view.launchTrack, as for any track.
+ */
+function addTrack(
   pluginManager: PluginManager,
   session: AbstractSessionModel,
   args: AddTrackOptions,
-  signal?: AbortSignal,
 ) {
+  const showing = isSettings(args)
+    ? SHOWING_KEYS.filter(key => Object.hasOwn(args, key))
+    : []
+  if (showing.length) {
+    throw new Error(
+      `jb.addTrack adds a file to the session's tracks and shows nothing, so it does not take ${showing.join(', ')}: ${SHOW_ROUTE}`,
+    )
+  }
   refuseUntaken(
     'jb.addTrack',
     args,
     ADD_TRACK_TAKES,
-    'jb.addTrack({ location }) or jb.addTrack({ trackId })',
+    'jb.addTrack({ location })',
   )
   if (
     typeof args.location === 'string' &&
@@ -2018,26 +1759,7 @@ async function addTrack(
     session.getTrackById(args.location)
   ) {
     throw new Error(
-      `"${args.location}" is a trackId the catalog holds, and location takes a URL or an absolute path: jb.addTrack({ trackId: "${args.location}" }) shows it.`,
-    )
-  }
-  const addsAFile = namesAFile(args.location)
-  if (addsAFile && args.trackId !== undefined) {
-    throw new Error(
-      `jb.addTrack adds a file under a trackId it makes up, so trackId "${args.trackId}" would be ignored — drop it and read the trackId the answer gives; jb.addTrack({ trackId }) without a location shows a track the catalog holds.`,
-    )
-  }
-  const named = addsAFile ? undefined : args.trackId
-  const inCatalog =
-    named === undefined ? undefined : session.getTrackById(named)
-  // before the add-rights check: showing a track the catalog already holds
-  // adds nothing to it
-  if (inCatalog) {
-    return showCatalogTrack(pluginManager, session, inCatalog, args, signal)
-  }
-  if (named !== undefined) {
-    throw new Error(
-      `No track with trackId "${args.trackId}" — jb.listTracks() shows what the catalog holds, and jb.addTrack({ location }) adds a file to it.`,
+      `"${args.location}" is a trackId the catalog holds, and location takes a URL or an absolute path: ${SHOW_ROUTE}`,
     )
   }
   if (!isSessionWithAddSessionTrack(session)) {
@@ -2046,7 +1768,7 @@ async function addTrack(
   const location = args.location ?? ''
   if (!location.length) {
     throw new Error(
-      'jb.addTrack needs a location (an absolute local path or a URL) to add a file, or the trackId of a track already in the catalog to show it — jb.listTracks() lists those.',
+      `jb.addTrack needs a location, an absolute local path or a URL, to add a file; a track the catalog already holds needs no adding: ${SHOW_ROUTE}`,
     )
   }
   const requested = args.assembly ?? session.assemblyNames[0]
@@ -2075,160 +1797,11 @@ async function addTrack(
     ...conf,
     ...(args.name === undefined ? {} : { name: args.name }),
   })
-  const summary = {
-    trackId: conf.trackId,
-    trackType: conf.type,
-    adapterType: conf.adapter.type,
-    assembly,
-  }
-  return args.show === false
-    ? summary
-    : {
-        ...summary,
-        ...(await showTrack(
-          pluginManager,
-          session,
-          {
-            trackId: conf.trackId,
-            trackType: conf.type,
-            adapter: conf.adapter,
-            assembly,
-          },
-          args,
-          signal,
-        )),
-      }
-}
-
-// A track already in the catalog, shown: the same view choice and the same
-// settle the file route ends in.
-async function showCatalogTrack(
-  pluginManager: PluginManager,
-  session: AbstractSessionModel,
-  conf: AnyTrackConfig,
-  args: AddTrackOptions,
-  signal?: AbortSignal,
-) {
-  // index, assembly and name describe the file being added, and the catalog's
-  // copy already has all three — taking them here would drop them in silence
-  const fileKeys: (keyof AddTrackOptions)[] = ['index', 'assembly', 'name']
-  const fileArgs = fileKeys.filter(key => args[key] !== undefined)
-  if (fileArgs.length) {
-    throw new Error(
-      `"${conf.trackId}" is in the catalog already, so ${fileArgs.join(' and ')} would be ignored — drop ${fileArgs.length > 1 ? 'them' : 'it'}, or pass a location to add a new file.`,
-    )
-  }
-  const assemblies = getConfAssemblyNamesOrNone(conf, session.assemblyManager)
-  const track = {
-    trackId: conf.trackId,
-    trackType: conf.type,
-    assembly: assemblies[0],
-  }
-  const adapterType = (conf.adapter as { type?: string } | undefined)?.type
-  const summary = { ...track, ...(adapterType ? { adapterType } : {}) }
-  // show:false over a catalog trackId asks for nothing — there is no file to
-  // add — and showing it anyway would contradict the flag
-  return args.show === false
-    ? summary
-    : {
-        ...summary,
-        ...(await showTrack(
-          pluginManager,
-          session,
-          { ...track, assemblies, adapter: { type: adapterType } },
-          args,
-          signal,
-        )),
-      }
-}
-
-// A view that keeps its tracks in containers (a synteny view's bands) takes a
-// track on every container whose pair of assemblies the track covers, as a
-// spec's flat tracks list does: a pairwise track finds its band, a
-// multi-genome track backs every band, and a self-synteny track names its
-// assembly twice. A one-assembly file says too little, so it takes the one
-// band touching that assembly.
-function containersFor(
-  session: AbstractSessionModel,
-  view: AbstractViewModel,
-  containers: TrackContainer[],
-  assemblies: string[],
-) {
-  const { assemblyManager } = session
-  if (containers.some(c => c.assemblyNames?.some(name => !name))) {
-    throw new Error(
-      `${describeView(session, view)} is still initializing and some of its rows have no assembly yet: ${INITIALIZING_REASON}. await jb.waitReady(), then call again`,
-    )
-  }
-  const holding = containers.filter(c =>
-    assemblies.length > 1
-      ? coversAssemblies(assemblies, c.assemblyNames ?? [], assemblyManager)
-      : assemblies.length === 1 &&
-        !!c.assemblyNames?.some(name =>
-          isSameAssemblyName(name, assemblies[0], assemblyManager),
-        ),
-  )
-  if (!holding.length || (assemblies.length < 2 && holding.length > 1)) {
-    const listed = containers
-      .map((c, i) => `${i}: ${c.assemblyNames?.join(' and ') ?? 'no assembly'}`)
-      .join('; ')
-    throw new Error(
-      `${holding.length ? 'Several' : 'None'} of ${describeView(session, view)}'s track containers ${holding.length ? 'take' : 'takes'} a track on ${assemblies.join(' and ') || 'no assembly'} (${listed}) — show it through one: jb.view("${view.id}").trackContainers[i].launchTrack(trackId)`,
-    )
-  }
-  return holding
-}
-
-async function showTrack(
-  pluginManager: PluginManager,
-  session: AbstractSessionModel,
-  track: {
-    trackId: string
-    trackType: string
-    adapter?: { type?: unknown }
-    assembly?: string
-    assemblies?: string[]
-  },
-  args: Pick<AddTrackOptions, 'viewId' | 'settings' | 'settleMs'>,
-  signal?: AbortSignal,
-) {
-  const view = pickView(session, args.viewId, 'launchTrack', {
-    assembly: track.assembly,
-    track: { type: track.trackType, adapter: track.adapter },
-    pluginManager,
-  })
-  // awaited: a display state model is lazy in every plugin here, and the
-  // synchronous showTrack answers before the chunk lands — so the settle below
-  // would run against a session that does not hold the track yet, and report
-  // ready over it
-  const settings = { ...args.settings }
-  const targets = view.trackContainers
-    ? containersFor(
-        session,
-        view,
-        view.trackContainers,
-        track.assemblies ?? (track.assembly ? [track.assembly] : []),
-      )
-    : [viewSelf(view)]
-  for (const target of targets) {
-    await target.launchTrack!(track.trackId, {}, settings)
-  }
-  const launched = takeLaunchSettingsReport(settings)
-  const report = args.settings ? launched : undefined
-  if (!viewTracks(view).some(t => t.configuration.trackId === track.trackId)) {
-    const failed = launched?.failed.map(f => f.error).join('; ')
-    throw new Error(
-      failed
-        ? `${describeView(session, view)} could not show "${track.trackId}": ${failed}`
-        : `${describeView(session, view)} was asked to show "${track.trackId}" and does not hold it afterwards — jb.sessionSummary() lists what each view shows`,
-    )
-  }
-  // 0 skips the settle, so several adds can share one jb.waitReady
-  const settleMs = args.settleMs ?? ADD_TRACK_SETTLE_MS
   return {
-    shownInView: view.id,
-    ...(report ? { settings: report } : {}),
-    ...(settleMs > 0 ? await waitReady(settleMs, session, { signal }) : {}),
+    trackId: conf.trackId,
+    trackType: conf.type,
+    assembly,
+    adapterType: conf.adapter.type,
   }
 }
 

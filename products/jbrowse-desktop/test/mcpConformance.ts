@@ -278,18 +278,20 @@ try {
   // idempotent: the trackId is a content hash, so an agent re-running its own
   // script must not accumulate duplicates.
   const bam = path.join(repoRoot, 'test_data/volvox/volvox-sorted.bam')
-  const added = await run(
-    `return jb.addTrack({ location: ${JSON.stringify(bam)} })`,
-  )
+  const added = await run(`
+    const added = jb.addTrack({ location: ${JSON.stringify(bam)} })
+    const view = jb.session.views[0]
+    await view.launchTrack(added.trackId)
+    return { ...added, shown: !!view.getTrack(added.trackId) }`)
   check(
-    'jb.addTrack infers the format and shows the track',
+    'jb.addTrack infers the format, and launchTrack shows the track',
     added.value?.adapterType === 'BamAdapter' &&
       added.value?.trackType === 'AlignmentsTrack' &&
-      typeof added.value?.shownInView === 'string',
+      added.value?.shown === true,
     added,
   )
   const readded = await run(
-    `return jb.addTrack({ location: ${JSON.stringify(bam)}, show: false })`,
+    `return jb.addTrack({ location: ${JSON.stringify(bam)} })`,
   )
   check(
     'jb.addTrack is idempotent on the same file',
@@ -298,27 +300,15 @@ try {
   )
 
   // a node's getters, which its snapshot does not carry. Reading one is plain
-  // JavaScript (jb.view().visibleLocStrings); finding out it exists is this.
-  const inspected = await run(`return jb.inspect(jb.view())`)
+  // JavaScript (view.visibleLocStrings); finding out it exists is this.
+  const inspected = await run(`
+    const { name, views } = jb.mst.getMembers(jb.session.views[0])
+    return { name, views }`)
   check(
-    'inspect lists a live getter and names the model type',
-    inspected.value?.getters?.includes('visibleLocStrings') === true &&
-      typeof inspected.value?.modelType === 'string',
-    {
-      getters: inspected.value?.getters,
-      modelType: inspected.value?.modelType,
-    },
-  )
-
-  // a tool error throws here, so the refusal is caught rather than read
-  const byName = await run(`return jb.inspect('views.0')`).then(
-    value => `answered ${JSON.stringify(value)}`,
-    (e: unknown) => `${e}`,
-  )
-  check(
-    'inspect refuses a name, naming the node form',
-    byName.includes('takes the node itself'),
-    byName,
+    'mst.getMembers lists a live getter and names the model type',
+    inspected.value?.views?.includes('visibleLocStrings') === true &&
+      typeof inspected.value?.name === 'string',
+    inspected.value,
   )
 
   const summary = await run('return jb.sessionSummary()')
@@ -332,8 +322,8 @@ try {
     const util = jb.require('@jbrowse/core/configuration')
     return {
       sameParse: util.readConfObject === jb.readConfObject,
-      catalog: jb.listTracks().total,
-      vcfListed: jb.listTracks('volvox_test_vcf').total,
+      catalog: jb.session.trackCatalog.length,
+      vcfListed: jb.session.trackCatalog.filter(t => t.trackId === 'volvox_test_vcf').length,
     }`)
   check(
     'jb.require serves the plugin ABI registry',
@@ -341,7 +331,7 @@ try {
     required,
   )
   check(
-    'listTracks reads the full catalog',
+    'session.trackCatalog reads the full catalog',
     required.value?.catalog > 10 && required.value?.vcfListed >= 1,
     required,
   )
@@ -359,7 +349,7 @@ try {
   // view, which is exactly the shape that used to pass through and land on the
   // linear default.
   const wrongDisplay = await run(`
-    await jb.view().launchTrack('volvox_filtered_vcf', {}, {
+    await jb.session.views[0].launchTrack('volvox_filtered_vcf', {}, {
       type: 'ChordVariantDisplay',
     })
     return {
@@ -408,7 +398,7 @@ try {
       variants: feats.length,
       displayModeSlot:
         'displayMode' in
-        jb.describeSlots(jb.trackModel('gff3tabix_genes').activeDisplay.configuration),
+        jb.describeSlots(jb.session.views[0].getTrack('gff3tabix_genes').activeDisplay.configuration),
     }`)
   check(
     'getFeatures renames refNames (contigA file answers ctgA query)',

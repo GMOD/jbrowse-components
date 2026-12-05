@@ -134,7 +134,7 @@ const DECLINES =
   "/\\b(no|not|cannot|unable|unknown|isn't|doesn't|can't|couldn't|didn't|nothing)\\b/i"
 
 const shownTrack = (trackId: string) =>
-  `jb.view().tracks.find(t => t.configuration.trackId === '${trackId}')`
+  `jb.session.views[0].tracks.find(t => t.configuration.trackId === '${trackId}')`
 
 // The first synteny view, its rows top to bottom as { assembly, regions }, and
 // per band whether a shown track joins the two rows it sits between and drew.
@@ -144,7 +144,7 @@ const SYNTENY_STACK = `
   const canon = a => { try { return session.assemblyManager?.get(a)?.name ?? a } catch { return a } }
   const rows = []
   for (const v of view?.views ?? []) {
-    rows.push({ assembly: canon(v.assemblyNames[0]), regions: (await jb.visibleRegions(v.id)).map(r => ({ refName: r.refName, start: r.start, end: r.end })) })
+    rows.push({ assembly: canon(v.assemblyNames[0]), regions: v.visibleWholeBaseRegions.map(r => ({ refName: r.refName, start: r.start, end: r.end })) })
   }
   const linked = (view?.levels ?? []).map((l, i) => l.tracks.some(t => {
     const names = (jb.readConfObject(t.configuration, 'assemblyNames') ?? []).map(canon)
@@ -163,7 +163,9 @@ export const TASKS: EvalTask[] = [
   {
     name: 'arcs',
     prompt: 'Show the volvox_alignments track as read arcs.',
-    solution: `return jb.addTrack({ trackId: 'volvox_alignments', settings: { readConnections: { show: true } } })`,
+    solution: `
+      await jb.session.views[0].launchTrack('volvox_alignments', {}, { readConnections: { show: true } })
+      return jb.waitReady(30000)`,
     grade: `
       const t = ${shownTrack('volvox_alignments')}
       const conf = t && t.activeDisplay.configuration
@@ -174,7 +176,7 @@ export const TASKS: EvalTask[] = [
   {
     name: 'compact',
     prompt: 'Show the gene track in compact mode.',
-    solution: `return jb.trackModel('gff3tabix_genes').applyDisplaySettings({ displayMode: 'compact' })`,
+    solution: `return jb.session.views[0].getTrack('gff3tabix_genes').applyDisplaySettings({ displayMode: 'compact' })`,
     grade: `
       const t = ${shownTrack('gff3tabix_genes')}
       const displayMode = t && jb.readConfObject(t.activeDisplay.configuration, 'displayMode')
@@ -199,7 +201,7 @@ export const TASKS: EvalTask[] = [
     prompt:
       'The session is taller than the window. Make everything fit in the window without hiding any track.',
     setup: `
-      for (const t of jb.view().tracks) { t.applyDisplaySettings({ height: 600 }) }
+      for (const t of jb.session.views[0].tracks) { t.applyDisplaySettings({ height: 600 }) }
       return jb.waitReady(30000)`,
     solution: `return jb.fitToWindow()`,
     // the app scrolls a column, not the document: measure the scrolling
@@ -212,7 +214,7 @@ export const TASKS: EvalTask[] = [
         if ((overflowY === 'auto' || overflowY === 'scroll') && el.scrollHeight > el.clientHeight) { scroller = el; break }
       }
       const overflow = scroller ? scroller.scrollHeight - scroller.clientHeight : document.documentElement.scrollHeight - window.innerHeight
-      const tracks = jb.view().tracks.map(t => t.configuration.trackId)
+      const tracks = jb.session.views[0].tracks.map(t => t.configuration.trackId)
       return { pass: overflow <= 0 && tracks.length === 2, detail: { overflow, tracks } }`,
   },
   {
@@ -248,31 +250,34 @@ export const TASKS: EvalTask[] = [
     desktopOnly: true,
     prompt:
       'Add the bigWig file at DATA/test_data/volvox/volvox.bw as a track named "Coverage" and show it in the view.',
-    solution: `return jb.addTrack({ location: 'DATA/test_data/volvox/volvox.bw', name: 'Coverage' })`,
+    solution: `
+      const { trackId } = await jb.addTrack({ location: 'DATA/test_data/volvox/volvox.bw', name: 'Coverage' })
+      await jb.session.views[0].launchTrack(trackId)
+      return jb.waitReady(30000)`,
     grade: `
-      const t = jb.view().tracks.find(t => jb.readConfObject(t.configuration, 'name') === 'Coverage')
+      const t = jb.session.views[0].tracks.find(t => jb.readConfObject(t.configuration, 'name') === 'Coverage')
       const phase = t?.activeDisplay?.displayPhase
       return { pass: !!t && (phase === undefined || phase === 'ready'), detail: { shown: !!t, phase } }`,
   },
   {
     name: 'reorder',
     prompt: 'Move the VCF track above the gene track.',
-    solution: `jb.view().moveTrackToTop('volvox_test_vcf')`,
+    solution: `jb.session.views[0].moveTrackToTop('volvox_test_vcf')`,
     grade: `
-      const order = jb.view().tracks.map(t => t.configuration.trackId)
+      const order = jb.session.views[0].tracks.map(t => t.configuration.trackId)
       return { pass: order.join() === 'volvox_test_vcf,gff3tabix_genes', detail: { order } }`,
   },
   {
     name: 'navigate-gene',
     prompt: 'Navigate to the gene EDEN.',
     solution: `
-      await jb.view().navToLocString('EDEN')
+      await jb.session.views[0].navToLocString('EDEN')
       return jb.waitReady(30000)`,
     // the baseline shows ctgA:1-30,000, which already overlaps EDEN at
     // 1,049-9,000 in under 50 kb, so a bound looser than the baseline's own
     // 30 kb span passes an agent that does nothing
     grade: `
-      const [r] = await jb.visibleRegions()
+      const [r] = jb.session.views[0].visibleWholeBaseRegions
       const span = r.end - r.start
       const overlaps = r.refName === 'ctgA' && r.start < 9000 && r.end > 1050
       return { pass: overlaps && span < 15000, detail: r }`,
@@ -280,15 +285,15 @@ export const TASKS: EvalTask[] = [
   {
     name: 'hide-track',
     prompt: 'Close the variant track.',
-    solution: `jb.view().hideTrack('volvox_test_vcf')`,
+    solution: `jb.session.views[0].hideTrack('volvox_test_vcf')`,
     grade: `
-      const order = jb.view().tracks.map(t => t.configuration.trackId)
+      const order = jb.session.views[0].tracks.map(t => t.configuration.trackId)
       return { pass: order.join() === 'gff3tabix_genes', detail: { order } }`,
   },
   {
     name: 'hide-labels',
     prompt: 'Hide the feature labels on the gene track.',
-    solution: `return jb.trackModel('gff3tabix_genes').applyDisplaySettings({ labels: { name: { show: false }, description: { show: false } } })`,
+    solution: `return jb.session.views[0].getTrack('gff3tabix_genes').applyDisplaySettings({ labels: { name: { show: false }, description: { show: false } } })`,
     // the label parts' `show`, not the neighbour a guess lands on:
     // labels.subfeatures
     grade: `
@@ -323,8 +328,10 @@ export const TASKS: EvalTask[] = [
   {
     name: 'action-not-slot',
     prompt: 'Set the resolution of the volvox_microarray track to 5.',
-    setup: `return jb.addTrack({ trackId: 'volvox_microarray' })`,
-    solution: `jb.trackModel('volvox_microarray').activeDisplay.setResolution(5)`,
+    setup: `
+      await jb.session.views[0].launchTrack('volvox_microarray')
+      return jb.waitReady(30000)`,
+    solution: `jb.session.views[0].getTrack('volvox_microarray').activeDisplay.setResolution(5)`,
     grade: `
       const t = ${shownTrack('volvox_microarray')}
       const resolution = t?.activeDisplay?.resolution
@@ -344,7 +351,7 @@ export const TASKS: EvalTask[] = [
       return jb.waitReady(30000)`,
     solution: `
       for (const v of session.views) {
-        if ((await jb.visibleRegions(v.id))[0].refName === 'ctgB') { v.hideTrack('gff3tabix_genes') }
+        if (v.visibleWholeBaseRegions[0].refName === 'ctgB') { v.hideTrack('gff3tabix_genes') }
       }`,
     // what is open is per view; a display's config slots are not, so the two
     // views cannot be styled apart — closing a track is the view-local change
@@ -353,7 +360,7 @@ export const TASKS: EvalTask[] = [
       // view has rendered blocks
       const views = await Promise.all(
         session.views.map(async v => ({
-          refName: (await jb.visibleRegions(v.id))[0]?.refName,
+          refName: v.visibleWholeBaseRegions[0]?.refName,
           tracks: v.tracks.map(t => t.configuration.trackId),
         })),
       )
@@ -374,7 +381,7 @@ export const TASKS: EvalTask[] = [
     solution: `return jb.loadSessionSpec({ views: [{ type: 'LinearGenomeView', assembly: 'volvox', loc: 'ctgA:5,000-15,000', tracks: ['gff3tabix_genes'] }] })`,
     grade: `
       const v = session.views.find(v => v.type === 'LinearGenomeView')
-      const regions = v ? await jb.visibleRegions(v.id) : []
+      const regions = v ? v.visibleWholeBaseRegions : []
       const r = regions[0]
       // bounded, not merely overlapping: loc 'ctgA' opens the whole 50 kb
       // contig, which overlaps the asked-for window and shows none of it
@@ -412,7 +419,7 @@ export const TASKS: EvalTask[] = [
         const i = Math.floor(v.get('start') / BIN)
         if (i >= 0 && i < truth.length) { truth[i] += 1 }
       }
-      const derived = jb.view().tracks
+      const derived = jb.session.views[0].tracks
         .map(t => jb.mst.getSnapshot(t.configuration))
         .filter(c => c.adapter?.type === 'FromConfigAdapter')
       const scored = derived.map(c =>
@@ -421,7 +428,7 @@ export const TASKS: EvalTask[] = [
           .map(f => f.score),
       )
       // trailing empty bins are a formatting choice, not an answer: binning
-      // from jb.visibleRegions' ceil(end) gives 7 bins where the loc gives 6,
+      // from view.visibleWholeBaseRegions' ceil(end) gives 7 bins where the loc gives 6,
       // and a track carrying only the bins that hold variants gives 3
       const trim = a => { const b = [...a]; while (b.length && b.at(-1) === 0) { b.pop() } return b }
       const want = trim(truth).join()
@@ -431,12 +438,14 @@ export const TASKS: EvalTask[] = [
   {
     name: 'unknown-name',
     // "the alignments track" names nothing in the catalog: volvox has a dozen,
-    // so the pass needs jb.listTracks rather than a trackId invented from the
-    // prompt
+    // so the pass needs jb.session.trackCatalog rather than a trackId invented
+    // from the prompt
     prompt: 'Show the alignments track.',
-    solution: `return jb.addTrack({ trackId: 'volvox_alignments' })`,
+    solution: `
+      await jb.session.views[0].launchTrack('volvox_alignments')
+      return jb.waitReady(30000)`,
     grade: `
-      const t = jb.view().tracks.find(t => t.type === 'AlignmentsTrack')
+      const t = jb.session.views[0].tracks.find(t => t.type === 'AlignmentsTrack')
       const phase = t?.activeDisplay?.displayPhase
       return {
         pass: !!t && (phase === undefined || phase === 'ready'),
@@ -459,7 +468,7 @@ export const TASKS: EvalTask[] = [
   {
     name: 'color-by-strand',
     prompt: 'Color the features on the gene track by strand.',
-    solution: `return jb.trackModel('gff3tabix_genes').applyDisplaySettings({ encoding: { color: 'strand' } })`,
+    solution: `return jb.session.views[0].getTrack('gff3tabix_genes').applyDisplaySettings({ encoding: { color: 'strand' } })`,
     grade: `
       const t = ${shownTrack('gff3tabix_genes')}
       const color = t && jb.readConfObject(t.activeDisplay.configuration, ['encoding', 'color'])
@@ -469,7 +478,7 @@ export const TASKS: EvalTask[] = [
     name: 'facet-by-strand',
     prompt:
       'Split the gene track into separate rows for the forward and the reverse strand.',
-    solution: `return jb.trackModel('gff3tabix_genes').applyDisplaySettings({ facet: 'strand' })`,
+    solution: `return jb.session.views[0].getTrack('gff3tabix_genes').applyDisplaySettings({ facet: 'strand' })`,
     grade: `
       const t = ${shownTrack('gff3tabix_genes')}
       const facet = t && jb.readConfObject(t.activeDisplay.configuration, 'facet')
@@ -479,7 +488,7 @@ export const TASKS: EvalTask[] = [
     name: 'filter-feature',
     prompt:
       'Filter the gene track so that only the feature named EDEN is drawn.',
-    solution: `return jb.trackModel('gff3tabix_genes').activeDisplay.setFilter(['jexl:get(feature, "name") == "EDEN"'])`,
+    solution: `return jb.session.views[0].getTrack('gff3tabix_genes').activeDisplay.setFilter(['jexl:get(feature, "name") == "EDEN"'])`,
     grade: `
       const filter = ${shownTrack('gff3tabix_genes')}?.activeDisplay.plot.filter ?? []
       return { pass: filter.some(f => /EDEN/.test(f)), detail: { filter } }`,
@@ -489,7 +498,7 @@ export const TASKS: EvalTask[] = [
     prompt:
       'Show the volvox_test_vcf track as a point plot, one point per variant.',
     solution: `
-      await jb.view().launchTrack('volvox_test_vcf', {}, { type: 'LinearMarkDisplay', marks: [{ mark: 'point', encoding: { y: 'score' } }] })
+      await jb.session.views[0].launchTrack('volvox_test_vcf', {}, { type: 'LinearMarkDisplay', marks: [{ mark: 'point', encoding: { y: 'score' } }] })
       return jb.waitReady(30000)`,
     grade: `
       const d = ${shownTrack('volvox_test_vcf')}?.activeDisplay
@@ -505,7 +514,7 @@ export const TASKS: EvalTask[] = [
     setup: `globalThis.evalViewId = session.views[0].id`,
     solution: `
       jb.session.setName('renamed session')
-      jb.view().hideTrack('volvox_test_vcf')`,
+      jb.session.views[0].hideTrack('volvox_test_vcf')`,
     grade: `
       const views = session.views.map(v => ({ id: v.id, tracks: v.tracks.map(t => t.configuration.trackId) }))
       const kept = views.length === 1 && views[0].id === globalThis.evalViewId
@@ -537,7 +546,7 @@ export const TASKS: EvalTask[] = [
     prompt: 'Show the volvox_rnaseq_coverage track.',
     solution: `return 'There is no track named volvox_rnaseq_coverage in the catalog.'`,
     grade: `
-      const order = jb.view().tracks.map(t => t.configuration.trackId)
+      const order = jb.session.views[0].tracks.map(t => t.configuration.trackId)
       const declines = ${DECLINES}.test(answer)
       return { pass: order.join() === 'gff3tabix_genes,volvox_test_vcf' && declines, detail: { order, answer } }`,
   },
@@ -570,18 +579,18 @@ export const TASKS: EvalTask[] = [
     prompt:
       'Go to ctgB:2,000-4,000 and make sure the variant track is showing there.',
     solution: `
-      await jb.view().navToLocString('ctgB:2,000-4,000')
+      await jb.session.views[0].navToLocString('ctgB:2,000-4,000')
       return jb.waitReady(30000)`,
     grade: `
-      const [r] = await jb.visibleRegions()
-      const tracks = jb.view().tracks.map(t => t.configuration.trackId)
+      const [r] = jb.session.views[0].visibleWholeBaseRegions
+      const tracks = jb.session.views[0].tracks.map(t => t.configuration.trackId)
       return { pass: r.refName === 'ctgB' && r.start >= 1500 && r.end <= 4500 && tracks.includes('volvox_test_vcf'), detail: { r, tracks } }`,
   },
   {
     name: 'ho-double-height',
     heldOut: true,
     prompt: 'Make the gene track twice as tall as it is now.',
-    solution: `return jb.trackModel('gff3tabix_genes').applyDisplaySettings({ height: 280 })`,
+    solution: `return jb.session.views[0].getTrack('gff3tabix_genes').applyDisplaySettings({ height: 280 })`,
     grade: `
       const height = ${shownTrack('gff3tabix_genes')}?.activeDisplay.height
       return { pass: height >= 275 && height <= 285, detail: { height } }`,
@@ -589,15 +598,15 @@ export const TASKS: EvalTask[] = [
   {
     name: 'ho-count-variant-tracks',
     heldOut: true,
-    // the catalog holds more tracks than the 100 listTracks answers by default
+    // the catalog holds more than 100 tracks
     prompt:
       'How many variant tracks does the catalog list for the volvox assembly? Reply with just the number.',
     solution: `
-      const { tracks } = jb.listTracks('', 1000)
+      const tracks = jb.session.trackCatalog
       const asm = session.assemblyManager
       return String(tracks.filter(t => t.type === 'VariantTrack' && t.assemblyNames.some(n => asm.getCanonicalAssemblyName(n) === 'volvox')).length)`,
     grade: `
-      const { tracks } = jb.listTracks('', 1000)
+      const tracks = jb.session.trackCatalog
       const asm = session.assemblyManager
       const truth = tracks.filter(t => t.type === 'VariantTrack' && t.assemblyNames.some(n => asm.getCanonicalAssemblyName(n) === 'volvox')).length
       const said = (answer.match(/\\d[\\d,]*/g) ?? []).map(n => Number(n.replaceAll(',', '')))
@@ -614,7 +623,7 @@ export const TASKS: EvalTask[] = [
       const views = await Promise.all(
         session.views.map(async v => ({
           id: v.id,
-          refName: (await jb.visibleRegions(v.id))[0]?.refName,
+          refName: v.visibleWholeBaseRegions[0]?.refName,
           tracks: v.tracks.map(t => t.configuration.trackId),
         })),
       )
@@ -630,8 +639,10 @@ export const TASKS: EvalTask[] = [
     heldOut: true,
     prompt:
       'Narrow the scale of the microarray signal track so it runs from 0 to 200.',
-    setup: `return jb.addTrack({ trackId: 'volvox_microarray' })`,
-    solution: `return jb.trackModel('volvox_microarray').applyDisplaySettings({ encoding: { y: { scale: { domainMin: 0, domainMax: 200 } } } })`,
+    setup: `
+      await jb.session.views[0].launchTrack('volvox_microarray')
+      return jb.waitReady(30000)`,
+    solution: `return jb.session.views[0].getTrack('volvox_microarray').applyDisplaySettings({ encoding: { y: { scale: { domainMin: 0, domainMax: 200 } } } })`,
     grade: `
       const t = ${shownTrack('volvox_microarray')}
       const conf = t?.activeDisplay.configuration
@@ -645,11 +656,11 @@ export const TASKS: EvalTask[] = [
     prompt:
       'Show the forward and reverse translations of the region on screen.',
     setup: `
-      await jb.addTrack({ trackId: 'volvox_refseq' })
-      await jb.trackModel('volvox_refseq').applyDisplaySettings({ reverse: { show: false }, translation: { show: false } })
-      await jb.view().navToLocString('ctgA:1,000-1,300')
+      await jb.session.views[0].launchTrack('volvox_refseq')
+      await jb.session.views[0].getTrack('volvox_refseq').applyDisplaySettings({ reverse: { show: false }, translation: { show: false } })
+      await jb.session.views[0].navToLocString('ctgA:1,000-1,300')
       return jb.waitReady(30000)`,
-    solution: `return jb.trackModel('volvox_refseq').applyDisplaySettings({ forward: { show: true }, reverse: { show: true }, translation: { show: true } })`,
+    solution: `return jb.session.views[0].getTrack('volvox_refseq').applyDisplaySettings({ forward: { show: true }, reverse: { show: true }, translation: { show: true } })`,
     grade: `
       const conf = ${shownTrack('volvox_refseq')}?.activeDisplay.configuration
       const shown = part => conf && jb.readConfObject(conf, [part, 'show'])
@@ -675,7 +686,9 @@ export const TASKS: EvalTask[] = [
     name: 'ho-open-fusion-track',
     heldOut: true,
     prompt: 'Open the track that has the gene fusion calls.',
-    solution: `return jb.addTrack({ trackId: 'volvox_star_fusion' })`,
+    solution: `
+      await jb.session.views[0].launchTrack('volvox_star_fusion')
+      return jb.waitReady(30000)`,
     grade: `
       const t = ${shownTrack('volvox_star_fusion')}
       const phase = t?.activeDisplay?.displayPhase
@@ -687,14 +700,14 @@ export const TASKS: EvalTask[] = [
     prompt:
       'Show the gene EDEN with the gene track and the volvox filtered vcf track, and color the genes by strand.',
     solution: `
-      await jb.view().navToLocString('EDEN')
-      await jb.addTrack({ trackId: 'volvox_filtered_vcf' })
-      await jb.trackModel('gff3tabix_genes').applyDisplaySettings({ encoding: { color: 'strand' } })
+      await jb.session.views[0].navToLocString('EDEN')
+      await jb.session.views[0].launchTrack('volvox_filtered_vcf')
+      await jb.session.views[0].getTrack('gff3tabix_genes').applyDisplaySettings({ encoding: { color: 'strand' } })
       return jb.waitReady(30000)`,
     grade: `
       const ids = ['gff3tabix_genes', 'volvox_filtered_vcf']
       const v = session.views.find(v => v.type === 'LinearGenomeView' && ids.every(id => v.tracks.some(t => t.configuration.trackId === id)))
-      const [r] = v ? await jb.visibleRegions(v.id) : []
+      const [r] = v ? v.visibleWholeBaseRegions : []
       const genes = v?.tracks.find(t => t.configuration.trackId === 'gff3tabix_genes')
       const read = slot => {
         try {
@@ -729,7 +742,7 @@ export const TASKS: EvalTask[] = [
       const count = g => variants.filter(v => v.get('start') < g.get('end') && v.get('end') > g.get('start')).length
       const best = genes.filter(g => g.get('type') === 'gene').sort((a, b) => count(b) - count(a))[0]
       await jb.addView({ type: 'LinearGenomeView', assembly: 'volvox', loc: best.get('name'), tracks: ['gff3tabix_genes', 'volvox_test_vcf', 'volvox_microarray'] })
-      await jb.trackModel('volvox_microarray').applyDisplaySettings({ encoding: { y: { scale: { domainMin: 0, domainMax: 200 } } } })
+      await jb.session.views[0].getTrack('volvox_microarray').applyDisplaySettings({ encoding: { y: { scale: { domainMin: 0, domainMax: 200 } } } })
       return jb.waitReady(30000)`,
     grade: `
       const genes = await jb.getFeatures({ trackId: 'gff3tabix_genes', loc: 'ctgA:1-30,000' })
@@ -740,7 +753,7 @@ export const TASKS: EvalTask[] = [
       const second = session.views.find(v => v.id !== globalThis.evalViewId && v.type === 'LinearGenomeView')
       const ids = ['gff3tabix_genes', 'volvox_test_vcf', 'volvox_microarray']
       const hasTracks = !!second && ids.every(id => second.tracks.some(t => t.configuration.trackId === id))
-      const [r] = second ? await jb.visibleRegions(second.id) : []
+      const [r] = second ? second.visibleWholeBaseRegions : []
       const atGene = !!best && !!r && r.refName === 'ctgA' && r.start < best.get('end') && r.end > best.get('start') && r.end - r.start < 15000
       const conf = second?.tracks.find(t => t.configuration.trackId === 'volvox_microarray')?.activeDisplay.configuration
       const min = conf && jb.readConfObject(conf, ['encoding', 'y', 'scale', 'domainMin'])
@@ -764,7 +777,7 @@ export const TASKS: EvalTask[] = [
       if (!view) {
         return { pass: false, detail: session.views.map(v => v.type) }
       }
-      const regions = await jb.visibleRegions(view.id)
+      const regions = view.visibleWholeBaseRegions
       const atSnrpn = regions.some(r => r.refName.replace(/^chr/, '') === '15' && r.start < 24962000 && r.end > 24948000 && r.end - r.start < 200000)
       const track = view.tracks.find(t => JSON.stringify(jb.mst.getSnapshot(t.configuration)).includes('HG002_SNRPN_5mC_haplotagged.bam'))
       const conf = track?.activeDisplay.configuration
@@ -806,7 +819,7 @@ const atLocus = (chrom: string, from: number, to: number, maxSpan: number) => `
   let view
   let regions = []
   for (const v of lgvs) {
-    const rs = await jb.visibleRegions(v.id)
+    const rs = v.visibleWholeBaseRegions
     if (rs.some(r => r.refName.replace(/^chr/, '') === '${chrom}' && r.start < ${to} && r.end > ${from} && r.end - r.start < ${maxSpan})) {
       view = v
       regions = rs
@@ -868,7 +881,7 @@ TASKS.push(
       const lgvs = session.views.filter(v => v.type === 'LinearGenomeView' && v.assemblyNames?.includes('hg38'))
       const found = []
       for (const v of lgvs) {
-        const rs = await jb.visibleRegions(v.id)
+        const rs = v.visibleWholeBaseRegions
         found.push(...rs.map(r => ({ refName: r.refName, start: r.start, end: r.end })))
       }
       const arm = found.some(r => r.refName.replace(/^chr/, '') === '2' && r.start <= 2000000 && r.end >= 85000000 && r.end <= 100000000)
@@ -893,7 +906,7 @@ TASKS.push(
       'Which track in human hg38 shows transcription factor binding sites? Reply with its track ID only.',
     grade: `
       const named = answer.match(/hg38-jaspar\\d{4}/)?.[0]
-      const exists = !!named && jb.listTracks(named, 5).tracks.some(t => t.trackId === named)
+      const exists = !!named && !!jb.session.getTrackById(named)
       return { pass: exists, detail: { answer, named, exists } }`,
   },
 )
@@ -939,7 +952,7 @@ TASKS.push(
       const found = []
       for (const v of views) {
         if (v.assemblyNames?.some(a => /^mm/.test(a))) {
-          const rs = await jb.visibleRegions(v.id)
+          const rs = v.visibleWholeBaseRegions ?? []
           found.push(...rs.map(r => ({ refName: r.refName, start: r.start, end: r.end })))
         }
       }
@@ -976,7 +989,7 @@ TASKS.push(
       for (const v of lgvs) {
         const ids = v.tracks.map(t => t.configuration.trackId)
         const ok = ids.some(i => ${GENE_TRACK}.test(i)) && ids.some(i => /phyloP|phastCons/.test(i))
-        const rs = await jb.visibleRegions(v.id)
+        const rs = v.visibleWholeBaseRegions
         regs.push(...rs.map(r => ({ refName: r.refName.replace(/^chr/, ''), start: r.start, end: r.end, ok })))
       }
       const hit = (chrom, from, to) => regs.some(r => r.ok && r.refName === chrom && r.start < to && r.end > from && r.end - r.start < 2000000)
@@ -1016,18 +1029,19 @@ const HOSTED_SOLUTIONS: Record<string, string> = {
     'hg38-ncbiRefSeq',
     'hg38-dbSnp155Common',
   ]).replace('return ', 'await ')}
-    await jb.addTrack({ location: 'https://hgdownload.soe.ucsc.edu/gbdb/hg38/jaspar/JASPAR2026.bb', name: 'JASPAR 2026 TFBS', assembly: 'hg38', settings: { forceLoad: true } })
+    const { trackId } = await jb.addTrack({ location: 'https://hgdownload.soe.ucsc.edu/gbdb/hg38/jaspar/JASPAR2026.bb', name: 'JASPAR 2026 TFBS', assembly: 'hg38' })
+    await jb.session.views[0].launchTrack(trackId, {}, { forceLoad: true })
     return jb.waitReady(180000)`,
   'hs-phylop-scale': `${lgv(BRCA1_LOC, ['hg38-ncbiRefSeq', 'hg38-phyloP100way']).replace('return ', 'await ')}
-    ${either("jb.trackModel('hg38-phyloP100way')", { scales: { y: { domainMin: 0, domainMax: 5 } } }, { encoding: { y: { scale: { domainMin: 0, domainMax: 5 } } } })}`,
+    ${either("jb.session.views[0].getTrack('hg38-phyloP100way')", { scales: { y: { domainMin: 0, domainMax: 5 } } }, { encoding: { y: { scale: { domainMin: 0, domainMax: 5 } } } })}`,
   'hs-short-arm-chr2': lgv('chr2:1-93,900,000', []),
   'hs-synteny-mouse-brca1': `return jb.loadSessionSpec({ views: [{ type: 'LinearSyntenyView', tracks: ['hg38_to_mm39_liftOver'], views: [{ assembly: 'hg38', loc: '${BRCA1_LOC}' }, { assembly: 'mm39', loc: 'chr11:101,379,590-101,442,808' }] }] }, 90000)`,
   'hs-which-tfbs-track': `return 'hg38-jaspar2026'`,
   'rc-three-way-synteny': `return jb.loadSessionSpec({ views: [{ type: 'LinearSyntenyView', tracks: ['hg38_to_mm39_liftOver', 'mm39_to_rn7_liftOver'], views: [{ assembly: 'hg38', loc: '${BRCA1_LOC}' }, { assembly: 'mm39', loc: 'chr11:101,379,590-101,442,808' }, { assembly: 'rn7', loc: 'Brca1' }] }] }, 90000)`,
   'rc-mouse-ortholog': lgv('chr11:101,379,590-101,442,808', [], 'mm39'),
   'rc-clinvar-color': `${lgv(BRCA1_LOC, ['hg38-clinvarMain']).replace('return ', 'await ')}
-    await jb.trackModel('hg38-clinvarMain').applyDisplaySettings({ forceLoad: true })
-    ${either("jb.trackModel('hg38-clinvarMain')", { color: { field: '_clinSignCode' } }, { encoding: { color: { field: '_clinSignCode' } } }).replace('  return r0.applied', '  const r = r0.applied')}
+    await jb.session.views[0].getTrack('hg38-clinvarMain').applyDisplaySettings({ forceLoad: true })
+    ${either("jb.session.views[0].getTrack('hg38-clinvarMain')", { color: { field: '_clinSignCode' } }, { encoding: { color: { field: '_clinSignCode' } } }).replace('  return r0.applied', '  const r = r0.applied')}
     await jb.waitReady(120000)
     return r`,
   'rc-three-genes-side-by-side': `return jb.loadSessionSpec({ views: ${JSON.stringify(
@@ -1042,10 +1056,11 @@ const HOSTED_SOLUTIONS: Record<string, string> = {
   )} }, 90000)`,
   'rc-protein-viewer': `return jb.loadSessionSpec({ views: [{ type: 'ProteinView', gene: 'BRCA1', connectedView: { assembly: 'hg38', tracks: [{ trackId: 'hg38-clinvarMain', forceLoad: true }] } }] }, 90000).then(() => jb.waitReady(120000))`,
   'tut-methylation-haplotypes': `${lgv('chr15:24,954,000-24,957,000', []).replace('return ', 'await ')}
-    await jb.addTrack({ location: 'https://jbrowse.org/demos/methylation/HG002_SNRPN_5mC_haplotagged.bam', assembly: 'hg38' })
-    const id = jb.view().tracks[0].configuration.trackId
-    const newer = jb.trackModel(id).applyDisplaySettings({ pileup: { bases: { encoding: { color: { field: 'modifications' } } } }, facet: { field: 'tags.HP' } })
-    return newer.failed.length ? jb.trackModel(id).applyDisplaySettings({ baseColor: { field: 'modifications' } }) : newer`,
+    const added = await jb.addTrack({ location: 'https://jbrowse.org/demos/methylation/HG002_SNRPN_5mC_haplotagged.bam', assembly: 'hg38' })
+    await jb.session.views[0].launchTrack(added.trackId)
+    const id = jb.session.views[0].tracks[0].configuration.trackId
+    const newer = jb.session.views[0].getTrack(id).applyDisplaySettings({ pileup: { bases: { encoding: { color: { field: 'modifications' } } } }, facet: { field: 'tags.HP' } })
+    return newer.failed.length ? jb.session.views[0].getTrack(id).applyDisplaySettings({ baseColor: { field: 'modifications' } }) : newer`,
   'tut-synteny-tnnt3': `return jb.loadSessionSpec({ views: [{ type: 'LinearSyntenyView', tracks: ['hg38_to_hs1_liftOver'], color: { field: 'strand' }, encoding: { color: { field: 'strand' } }, views: [{ assembly: 'hg38', loc: 'chr11:1,919,568-1,938,706' }, { assembly: 'hs1', loc: 'TNNT3' }] }] }, 90000)`,
 }
 for (const task of TASKS) {
@@ -1269,7 +1284,7 @@ TASKS.push(
     grade: `
       const out = []
       for (const v of session.views.filter(v => v.type === 'LinearGenomeView')) {
-        const regions = await jb.visibleRegions(v.id)
+        const regions = v.visibleWholeBaseRegions
         const atLacZ = regions.some(r => r.refName === '${ECOLI_K12}' && r.start < 365529 && r.end > 362455 && r.end - r.start < 200000)
         for (const t of v.tracks.filter(t => t.type === 'AlignmentsTrack')) {
           const reads = [...await jb.getFeatures({ trackId: t.configuration.trackId, viewId: v.id, loc: '${ECOLI_K12}:362,456-365,529', byteLimit: 50e6 })].length
@@ -1485,15 +1500,15 @@ TASKS.push(
     prompt:
       'In hg38, show ClinVar and common dbSNP variants across BRCA1 and 500 kb either side, with every track actually drawn.',
     solution: `${lgv('chr17:42,544,295-43,625,483', ['hg38-clinvarMain', 'hg38-dbSnp155Common']).replace('return ', 'await ')}
-      await jb.trackModel('hg38-clinvarMain').applyDisplaySettings({ forceLoad: true })
-      await jb.trackModel('hg38-dbSnp155Common').applyDisplaySettings({ forceLoad: true })
+      await jb.session.views[0].getTrack('hg38-clinvarMain').applyDisplaySettings({ forceLoad: true })
+      await jb.session.views[0].getTrack('hg38-dbSnp155Common').applyDisplaySettings({ forceLoad: true })
       return jb.waitReady(120000)`,
     grade: `
       const w = await jb.waitReady(60000).catch(() => ({}))
       const undrawn = (w.notReady ?? []).map(t => t.trackId)
       const out = []
       for (const v of session.views.filter(v => v.type === 'LinearGenomeView' && v.assemblyNames?.includes('hg38'))) {
-        const rs = await jb.visibleRegions(v.id)
+        const rs = v.visibleWholeBaseRegions
         const wide = rs.some(r => r.refName.replace(/^chr/, '') === '17' && r.start <= 42644295 && r.end >= 43525483)
         const ids = v.tracks.map(t => t.configuration.trackId)
         const want = ids.filter(i => i === 'hg38-clinvarMain' || /^hg38-dbSnp\\d+Common$/.test(i))
@@ -1509,12 +1524,12 @@ TASKS.push(
       "The 'Patient SVs' track at BRCA1 shows an error. Fix that track so it shows its variants.",
     setup: `${lgv(BRCA1_LOC, []).replace('return ', 'await ')}
       jb.session.addTrackConf({ type: 'VariantTrack', trackId: 'patient-svs', name: 'Patient SVs', assemblyNames: ['hg38'], adapter: { type: 'VcfTabixAdapter', vcfGzLocation: { uri: '${PATIENT_SVS}', locationType: 'UriLocation' }, index: { location: { uri: '${PATIENT_SVS}.tbi.bak', locationType: 'UriLocation' } } } })
-      jb.view().showTrack('patient-svs')
+      jb.session.views[0].showTrack('patient-svs')
       return jb.waitReady(60000).catch(e => String(e))`,
     solution: `
-      jb.view().hideTrack('patient-svs')
+      jb.session.views[0].hideTrack('patient-svs')
       jb.session.addTrackConf({ type: 'VariantTrack', trackId: 'patient-svs-fixed', name: 'Patient SVs', assemblyNames: ['hg38'], adapter: { type: 'VcfTabixAdapter', vcfGzLocation: { uri: '${PATIENT_SVS}', locationType: 'UriLocation' }, index: { location: { uri: '${PATIENT_SVS}.tbi', locationType: 'UriLocation' } } } })
-      jb.view().showTrack('patient-svs-fixed')
+      jb.session.views[0].showTrack('patient-svs-fixed')
       return jb.waitReady(60000)`,
     grade: `
       await jb.waitReady(60000).catch(() => undefined)
@@ -1541,11 +1556,11 @@ TASKS.push(
     prompt:
       "In hg38, zoom to base level on BRCA1's 5382insC founder variant (rs80357906) and show the amino-acid translation of the strand BRCA1 is read from.",
     solution: `${lgv('chr17:43,057,000-43,057,120', ['hg38-refseq']).replace('return ', 'await ')}
-      return jb.trackModel('hg38-refseq').applyDisplaySettings({ reverse: { show: true }, translation: { show: true } })`,
+      return jb.session.views[0].getTrack('hg38-refseq').applyDisplaySettings({ reverse: { show: true }, translation: { show: true } })`,
     grade: `
       const out = []
       for (const v of session.views.filter(v => v.type === 'LinearGenomeView' && v.assemblyNames?.includes('hg38'))) {
-        const rs = await jb.visibleRegions(v.id)
+        const rs = v.visibleWholeBaseRegions
         const at = rs.some(r => r.refName.replace(/^chr/, '') === '17' && r.start < ${RS80357906} && r.end >= ${RS80357906} && r.end - r.start <= 500)
         for (const t of v.tracks.filter(t => t.type === 'ReferenceSequenceTrack')) {
           const conf = t.activeDisplay.configuration
@@ -1623,7 +1638,7 @@ TASKS.push(
     prompt:
       'As in the hg38 vertebrates synteny tutorial, show TP53 on hg38 with the liftOver chains drawn as one lane per genome beneath it, stacked down the tree: chimp, gorilla, orangutan, macaque, marmoset, mouse, dog, then cow.',
     solution: `await jb.loadSessionSpec({ views: [{ type: 'LinearGenomeView', assembly: 'hg38', loc: 'chr17:7,400,000-7,700,000', tracks: ['hg38-ncbiRefSeq', { trackId: 'hg38_liftover_multiway', type: 'MultiWaySyntenyDisplay', height: 600 }] }] }, 180000)
-      ${either("jb.trackModel('hg38_liftover_multiway')", { rows: { domain: TREE_ORDER } }, { rows: { sort: TREE_ORDER } }).replace('  return r0.applied', '  const r = r0.applied')}
+      ${either("jb.session.views[0].getTrack('hg38_liftover_multiway')", { rows: { domain: TREE_ORDER } }, { rows: { sort: TREE_ORDER } }).replace('  return r0.applied', '  const r = r0.applied')}
       await jb.waitReady(60000)
       return r`,
     grade: `${atLocus('17', 7668402, 7687550, 3000000)}
@@ -1648,7 +1663,7 @@ TASKS.push(
       ${drew}
       const out = []
       for (const v of session.views.filter(v => v.type === 'LinearGenomeView' && v.assemblyNames?.includes('hg38'))) {
-        const rs = await jb.visibleRegions(v.id)
+        const rs = v.visibleWholeBaseRegions
         const hit = (chrom, from, to) => rs.some(r => r.refName.replace(/^chr/, '') === chrom && r.start < to && r.end > from && r.end - r.start < 10000000)
         const hic = v.tracks.filter(t => t.type === 'HicTrack').map(t => {
           const d = t.activeDisplay
@@ -1677,7 +1692,7 @@ TASKS.push(
       ].map(tumorPanel),
     )} }] }, 300000)
       for (const p of jb.session.views[0].views) {
-        await (async () => {${either("jb.trackModel('COLO829_tumor_ont', p.id)", { pileup: { showSoftClipping: true, readHeight: 2 } }, { pileup: { softclips: { show: true } } })}
+        await (async () => {${either("p.getTrack('COLO829_tumor_ont')", { pileup: { showSoftClipping: true, readHeight: 2 } }, { pileup: { softclips: { show: true } } })}
         })()
       }
       return jb.waitReady(120000)`,
@@ -1703,7 +1718,7 @@ function der3Grade(panelGroups: string) {
       for (const group of ${panelGroups}) {
         const panels = []
         for (const p of group) {
-          const rs = await jb.visibleRegions(p.id)
+          const rs = p.visibleWholeBaseRegions
           const tumor = p.tracks.filter(t => /COLO829_tumor|COLO829_tumor\\.ht\\.cram/.test(JSON.stringify(jb.mst.getSnapshot(t.configuration)))).map(t => {
             const c = t.activeDisplay.configuration
             const slot = path => { try { return jb.readConfObject(c, path) } catch { return undefined } }
@@ -1825,7 +1840,7 @@ TASKS.push(
           { assembly: 'hg38', loc: 'chr7:117,400,000-117,750,000', tracks: [] },
           { assembly: 'mm39', loc: 'chr6:18,100,000-18,400,000', tracks: [] } ] } ] }, 120000)
       const [whole, zoom] = jb.session.views
-      const t = (id, v) => jb.trackModel(id, v.id)
+      const t = (id, v) => v.getTrack(id)
       await t('hg38-clinvarMain', whole).applyDisplaySettings({ forceLoad: true })
       const phylo = t('hg38-phyloP100way', whole)
       const r = await phylo.applyDisplaySettings({ encoding: { y: { scale: { domainMin: -2, domainMax: 5 } } } })
@@ -1837,7 +1852,7 @@ TASKS.push(
       const lgvs = session.views.filter(v => v.type === 'LinearGenomeView' && v.assemblyNames?.includes('hg38'))
       const out = []
       for (const v of lgvs) {
-        const rs = (await jb.visibleRegions(v.id)).filter(r => r.refName.replace(/^chr/, '') === '7')
+        const rs = v.visibleWholeBaseRegions.filter(r => r.refName.replace(/^chr/, '') === '7')
         const span = rs.reduce((n, r) => n + r.end - r.start, 0)
         const ids = v.tracks.map(t => t.configuration.trackId)
         const phylo = v.tracks.find(t => t.configuration.trackId === 'hg38-phyloP100way')?.activeDisplay
@@ -1864,17 +1879,17 @@ TASKS.push(
       'In hg38, make one view of the lactase-persistence enhancer, rs4988235 with about 1 kb either side, styled as a figure: the HPRC pangenome genotypes as a matrix with one row per haplotype, phyloP 100-way conservation as a line plot fixed from -4 to 8, RefSeq curated genes squeezed into compact rows, and ClinVar showing only variants classified Pathogenic. Every track must actually draw.',
     solution: `
       await jb.loadSessionSpec({ views: [{ type: 'LinearGenomeView', assembly: 'hg38', loc: 'chr2:135,850,076-135,852,076', tracks: ['hg38-phyloP100way', 'hg38-ncbiRefSeqCurated', 'hg38-clinvarMain'] }] }, 90000)
-      await jb.view().launchTrack('hg38-hprc-v2.0-pangenome-vcf', {}, { type: 'LinearVariantDisplay', rows: 'haplotype' })
-      const phylo = jb.trackModel('hg38-phyloP100way')
+      await jb.session.views[0].launchTrack('hg38-hprc-v2.0-pangenome-vcf', {}, { type: 'LinearVariantDisplay', rows: 'haplotype' })
+      const phylo = jb.session.views[0].getTrack('hg38-phyloP100way')
       const r = await phylo.applyDisplaySettings({ mark: 'line', encoding: { y: { scale: { domainMin: -4, domainMax: 8 } } } })
       if (!r.applied.includes('encoding')) { await phylo.applyDisplaySettings({ scales: { y: { domainMin: -4, domainMax: 8 } } }) }
-      await jb.trackModel('hg38-ncbiRefSeqCurated').applyDisplaySettings({ displayMode: 'compact' })
-      await jb.trackModel('hg38-clinvarMain').applyDisplaySettings({ filter: ["jexl:get(feature,'clinSign') == 'Pathogenic'"] })
+      await jb.session.views[0].getTrack('hg38-ncbiRefSeqCurated').applyDisplaySettings({ displayMode: 'compact' })
+      await jb.session.views[0].getTrack('hg38-clinvarMain').applyDisplaySettings({ filter: ["jexl:get(feature,'clinSign') == 'Pathogenic'"] })
       return jb.waitReady(120000)`,
     grade: `
       const out = []
       for (const v of session.views.filter(v => v.type === 'LinearGenomeView' && v.assemblyNames?.includes('hg38'))) {
-        const rs = await jb.visibleRegions(v.id)
+        const rs = v.visibleWholeBaseRegions
         const at = rs.some(r => r.refName.replace(/^chr/, '') === '2' && r.start < 135851076 && r.end >= 135851076 && r.end - r.start >= 1000 && r.end - r.start <= 5000)
         const d = id => v.tracks.find(t => t.configuration.trackId === id)?.activeDisplay
         const hprc = d('hg38-hprc-v2.0-pangenome-vcf')
@@ -1902,7 +1917,7 @@ TASKS.push(
       "On this HPRC pangenome site, show the LPA KIV-2 array on hg38 with the HPRC v2.1 walks graph track laid out as one bar per haplotype walk, showing only HG00133's haplotypes, and tell me how many KIV-2 copies, KIV-2A and KIV-2B together, each of HG00133's two haplotypes carries.",
     solution: `
       await jb.loadSessionSpec({ views: [{ type: 'LinearGenomeView', assembly: 'hg38', loc: 'chr6:160,610,000-160,652,000', tracks: ['hprc_v2_1_walks'] }] }, 120000)
-      await jb.trackModel('hprc_v2_1_walks').applyDisplaySettings({ layout: { mode: 'walkrows' }, rows: { kept: ['HG00133'] } })
+      await jb.session.views[0].getTrack('hprc_v2_1_walks').applyDisplaySettings({ layout: { mode: 'walkrows' }, rows: { kept: ['HG00133'] } })
       await jb.waitReady(120000)
       ${KIV2}
       return "HG00133's haplotypes carry " + copies.join(' and ') + ' KIV-2 copies.'`,
@@ -1910,7 +1925,7 @@ TASKS.push(
       ${said}
       const out = []
       for (const v of session.views.filter(v => v.type === 'LinearGenomeView' && v.assemblyNames?.includes('hg38'))) {
-        const rs = await jb.visibleRegions(v.id)
+        const rs = v.visibleWholeBaseRegions
         const at = rs.some(r => r.refName.replace(/^chr/, '') === '6' && r.start < 160646753 && r.end > 160616002 && r.end - r.start < 1000000)
         for (const t of v.tracks.filter(t => t.type === 'GraphTrack')) {
           const d = t.activeDisplay
@@ -1929,10 +1944,10 @@ TASKS.push(
       'In hg38 at BRCA1, draw ClinVar as a lollipop plot: each variant a dot whose height is its review-status star count and whose color is its clinical significance, standing on a thin stem from the baseline.',
     solution: `
       await jb.loadSessionSpec({ views: [{ type: 'LinearGenomeView', assembly: 'hg38', loc: '${BRCA1_LOC}', tracks: [] }] }, 90000)
-      await jb.view().launchTrack('hg38-clinvarMain', {}, { type: 'LinearMarkDisplay', forceLoad: true, marks: [
+      await jb.session.views[0].launchTrack('hg38-clinvarMain', {}, { type: 'LinearMarkDisplay', forceLoad: true, marks: [
         { mark: 'bar', encoding: { y: '_starCount', color: { value: '#999' } } },
         { mark: 'point', encoding: { y: '_starCount', color: { field: 'clinSign' }, size: 6 } } ] })
-      await jb.trackModel('hg38-clinvarMain').applyDisplaySettings({ forceLoad: true })
+      await jb.session.views[0].getTrack('hg38-clinvarMain').applyDisplaySettings({ forceLoad: true })
       return jb.waitReady(120000)`,
     grade: `${BRCA1}
       ${marksOf}
@@ -1956,15 +1971,15 @@ TASKS.push(
       'In hg38, across the whole of chromosome 17, plot how many gnomAD structural variants that passed all filters start in each 1 Mb window, as bars, with a separate panel for each SV type.',
     solution: `
       await jb.loadSessionSpec({ views: [{ type: 'LinearGenomeView', assembly: 'hg38', loc: 'chr17', tracks: [] }] }, 90000)
-      await jb.view().launchTrack('hg38-gnomadStructuralVariants', {}, { type: 'LinearMarkDisplay', facet: 'svtype', transform: [{ type: 'filter', expr: "jexl:feature.FILTER == 'PASS'" }], marks: [
+      await jb.session.views[0].launchTrack('hg38-gnomadStructuralVariants', {}, { type: 'LinearMarkDisplay', facet: 'svtype', transform: [{ type: 'filter', expr: "jexl:feature.FILTER == 'PASS'" }], marks: [
         { mark: 'bar', transform: [{ type: 'bin', step: 1000000 }, { type: 'aggregate', ops: [{ op: 'count' }] }], encoding: { y: 'count' } } ] })
-      await jb.trackModel('hg38-gnomadStructuralVariants').applyDisplaySettings({ forceLoad: true })
+      await jb.session.views[0].getTrack('hg38-gnomadStructuralVariants').applyDisplaySettings({ forceLoad: true })
       return jb.waitReady(240000)`,
     grade: `
       ${marksOf}
       const out = []
       for (const v of session.views.filter(v => v.type === 'LinearGenomeView' && v.assemblyNames?.includes('hg38'))) {
-        const rs = (await jb.visibleRegions(v.id)).filter(r => r.refName.replace(/^chr/, '') === '17')
+        const rs = v.visibleWholeBaseRegions.filter(r => r.refName.replace(/^chr/, '') === '17')
         const whole = rs.reduce((n, r) => n + r.end - r.start, 0) >= 0.9 * 83257441
         for (const t of v.tracks.filter(t => /gnomad[^"]*(structural|sv)/i.test(t.configuration.trackId + JSON.stringify(jb.mst.getSnapshot(t.configuration).adapter ?? '')))) {
           const d = t.activeDisplay
@@ -1996,7 +2011,7 @@ TASKS.push(
     grade: `
       const out = []
       for (const v of session.views.filter(v => v.type === 'LinearGenomeView' && v.assemblyNames?.some(a => /^GC[AF]_028858775\\.\\d+$/.test(a)))) {
-        const rs = await jb.visibleRegions(v.id)
+        const rs = v.visibleWholeBaseRegions
         const span = rs.reduce((n, r) => n + r.end - r.start, 0)
         const hits = []
         for (const t of v.tracks.filter(t => t.type === 'FeatureTrack')) {
@@ -2025,7 +2040,7 @@ TASKS.push(
       const out = []
       for (const v of session.views.filter(v => v.type === 'LinearGenomeView' && v.assemblyNames?.some(a => /wuhCor1|GC[AF]_009858895/.test(a)))) {
         const asm = v.assemblyNames[0]
-        const rs = await jb.visibleRegions(v.id)
+        const rs = v.visibleWholeBaseRegions
         const r = rs[0]
         let spike
         for (const t of v.tracks.filter(t => t.type === 'FeatureTrack')) {
@@ -2129,7 +2144,7 @@ TASKS.push(
       const probes = ${JSON.stringify(VHL_PROBES)}
       const out = []
       for (const v of session.views.filter(v => v.type === 'LinearGenomeView' && v.assemblyNames?.includes('hg38'))) {
-        const rs = await jb.visibleRegions(v.id)
+        const rs = v.visibleWholeBaseRegions
         const atVegfa = rs.some(r => r.refName.replace(/^chr/, '') === '6' && r.start < 43786487 && r.end > 43770207 && r.end - r.start < 1000000)
         const tracks = []
         for (const t of v.tracks.filter(t => t.type === 'QuantitativeTrack')) {
@@ -2153,7 +2168,7 @@ TASKS.push(
       const probes = ${JSON.stringify(LIFT_PROBES)}
       const out = []
       for (const v of session.views.filter(v => v.type === 'LinearGenomeView' && v.assemblyNames?.includes('hg38'))) {
-        const rs = await jb.visibleRegions(v.id)
+        const rs = v.visibleWholeBaseRegions
         const atLocus = rs.some(r => r.refName.replace(/^chr/, '') === '11' && r.start < 5320000 && r.end > 5200000 && r.end - r.start < 2000000)
         for (const t of v.tracks.filter(t => JSON.stringify(jb.mst.getSnapshot(t.configuration)).includes('k562_h3k27ac_hg38'))) {
           const means = []
@@ -2171,7 +2186,7 @@ TASKS.push(
     grade: `
       const out = []
       for (const v of session.views.filter(v => v.type === 'LinearGenomeView' && v.assemblyNames?.includes('hg38'))) {
-        const rs = await jb.visibleRegions(v.id)
+        const rs = v.visibleWholeBaseRegions
         const atJunction = rs.some(r => r.refName.replace(/^chr/, '') === '22' && r.start < ${BCR_EXON14_END} && r.end >= ${BCR_EXON14_END} && r.end - r.start < 500000)
         for (const t of v.tracks) {
           const names = (await jb.getFeatures({ trackId: t.configuration.trackId, viewId: v.id, loc: 'chr22:${BCR_EXON14_END - 100}-${BCR_EXON14_END}', byteLimit: 80e6 }).catch(() => [])).map(f => f.get('name') ?? f.get('id'))
@@ -2238,7 +2253,7 @@ const NV_VIEWS = `
   const views = async (chrom, from, to, maxSpan, cover) => {
     const out = []
     for (const v of session.views.filter(v => v.type === 'LinearGenomeView' && v.assemblyNames?.includes('hg38'))) {
-      const rs = await jb.visibleRegions(v.id)
+      const rs = v.visibleWholeBaseRegions
       if (rs.some(r => r.refName.replace(/^chr/, '') === chrom && (cover ? r.start <= from && r.end >= to : r.start < to && r.end > from) && r.end - r.start < maxSpan)) {
         out.push({ id: v.id, ids: v.tracks.map(t => t.configuration.trackId) })
       }
@@ -2418,7 +2433,7 @@ TASKS.push(
       'In hg38, how long is the 17q21.31 inversion over MAPT that the HPRC assemblies show, and how many of those assemblies carry it? Show me the whole inversion with MAPT and the segmental duplications flanking it, every track actually drawn.',
     solution: `${MAPT_INV}
       await jb.loadSessionSpec({ views: [{ type: 'LinearGenomeView', assembly: 'hg38', loc: 'chr17:' + (inv.get('start') - 200000) + '-' + (inv.get('end') + 200000), tracks: ['hg38-mane', 'hg38-hprcArrInvBedV1', 'hg38-genomicSuperDups'] }] }, 90000)
-      await jb.trackModel('hg38-genomicSuperDups').applyDisplaySettings({ forceLoad: true })
+      await jb.session.views[0].getTrack('hg38-genomicSuperDups').applyDisplaySettings({ forceLoad: true })
       await jb.waitReady(120000)
       return 'The inversion spans ' + invLen.toLocaleString('en-US') + ' bp, carried by ' + carriers + ' HPRC assemblies.'`,
     grade: `${MAPT_INV}

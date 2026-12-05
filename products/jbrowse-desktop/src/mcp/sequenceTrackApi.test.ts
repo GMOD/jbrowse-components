@@ -62,9 +62,14 @@ test('getFeatures on a sequence trackId reads bases without naming the assembly'
   expect(features.map(f => f.get('seq'))).toEqual(['acgt'])
 })
 
-test('addTrack on a sequence trackId names its assembly', async () => {
-  const jb = app()
-  expect(
-    await jb.addTrack({ trackId: 'volvox_refseq', show: false }),
-  ).toMatchObject({ trackId: 'volvox_refseq', assembly: 'volvox' })
+test('the session track catalog lists the sequence track with its assembly', () => {
+  const { trackCatalog } = app().session as unknown as {
+    trackCatalog: { trackId: string; assemblyNames: string[] }[]
+  }
+  expect(trackCatalog).toContainEqual(
+    expect.objectContaining({
+      trackId: 'volvox_refseq',
+      assemblyNames: ['volvox'],
+    }),
+  )
 })

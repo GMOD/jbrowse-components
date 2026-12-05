@@ -64,7 +64,7 @@ describe('the documentation names only jb members that exist', () => {
 })
 
 // The converse of the check above, which is the drift that actually happened:
-// `listTracks`' `limit` reached the guide and neither of the other two. The
+// a helper's new argument reached the guide and neither of the other two. The
 // guide is the reference, so it names the whole roster. The copies an agent
 // reads before any doc are deliberately partial — jb.help is a paragraph and
 // the tool description is paid on every turn — so they pin the members whose
@@ -73,12 +73,8 @@ const LOAD_BEARING = [
   'addTrack',
   'describeSlots',
   'getFeatures',
-  'inspect',
-  'listTracks',
   'loadSessionSpec',
   'sessionSummary',
-  'trackModel',
-  'view',
   'waitReady',
 ]
 
@@ -91,14 +87,11 @@ it('the guide names every jb member', () => {
   expect([...roster].filter(n => !named.has(n)).sort()).toEqual([])
 })
 
-// SERVER_INSTRUCTIONS is the shortest of the three and orients rather than
-// enumerates, so `view` and `inspect` are the two it leaves to the tool
-// description it arrives beside.
 describe('the copies read before any doc name the load-bearing members', () => {
   const required = {
     help: LOAD_BEARING,
     toolDescriptions: LOAD_BEARING,
-    instructions: LOAD_BEARING.filter(n => n !== 'view' && n !== 'inspect'),
+    instructions: LOAD_BEARING,
   }
   for (const [copy, members] of Object.entries(required)) {
     it(copy, () => {

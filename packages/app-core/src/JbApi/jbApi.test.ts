@@ -265,6 +265,7 @@ describe('waitReady', () => {
         },
       ],
       snackbarMessages: [],
+      getTrackById: (trackId: string) => ({ trackId }),
     } as unknown as AbstractSessionModel
     expect(await drained(waitReady(5000, failed))).toMatchObject({
       settled: true,
@@ -281,9 +282,9 @@ describe('waitReady', () => {
       id: 'v1',
       error: 'Assembly volvix not found',
     })
-    await expect(jb.visibleRegions('v1')).rejects.toThrow(
-      /View v1 failed to initialize: Assembly volvix not found/,
-    )
+    await expect(
+      jb.getFeatures({ trackId: 'genes', viewId: 'v1' }),
+    ).rejects.toThrow(/View v1 failed to initialize: Assembly volvix not found/)
   })
 
   it('names the phase a view showing no region is stuck in', async () => {
@@ -298,13 +299,19 @@ describe('waitReady', () => {
     const jbOver = (initialized: boolean) =>
       createJbApi({
         rootModel: {
-          session: { views: [view(initialized)], snackbarMessages: [] },
+          session: {
+            views: [view(initialized)],
+            snackbarMessages: [],
+            getTrackById: (trackId: string) => ({ trackId }),
+          },
         },
       } as unknown as PluginManager)
-    await expect(drained(jbOver(false).visibleRegions())).rejects.toThrow(
+    const read = (initialized: boolean) =>
+      drained(jbOver(initialized).getFeatures({ trackId: 'genes' }))
+    await expect(read(false)).rejects.toThrow(
       /View v1 \(LinearGenomeView\) shows no region after 10 s, still initializing: .*a hidden or minimized window never measures one/,
     )
-    await expect(drained(jbOver(true).visibleRegions())).rejects.toThrow(
+    await expect(read(true)).rejects.toThrow(
       /View v1 \(LinearGenomeView\) shows no region — navigate with view.navToLocString, or pass loc/,
     )
   })
@@ -331,37 +338,6 @@ describe('waitReady', () => {
     expect(await drained(waitReady(5000, session))).toMatchObject({
       note: 'rendering had not settled by the timeout; tracks may still be loading',
     })
-  })
-
-  it('says a view with no assembly yet is initializing, not on the wrong one', async () => {
-    const view = {
-      id: 'v1',
-      type: 'LinearGenomeView',
-      initialized: false,
-      assemblyNames: [],
-      ownViews: [],
-      ownTracks: [],
-      launchTrack: async () => {},
-    }
-    const conf = {
-      trackId: 'genes',
-      type: 'FeatureTrack',
-      assemblyNames: ['volvox'],
-      adapter: { type: 'Gff3Adapter' },
-    }
-    const jb = createJbApi({
-      rootModel: {
-        session: {
-          views: [view],
-          snackbarMessages: [],
-          getTrackById: () => conf,
-          assemblyManager: { getCanonicalAssemblyName: () => undefined },
-        },
-      },
-    } as unknown as PluginManager)
-    await expect(jb.addTrack({ trackId: 'genes' })).rejects.toThrow(
-      /^v1 \(LinearGenomeView\) is still initializing and has no assembly yet, which says nothing about "volvox": .*await jb.waitReady\(\), then call again$/,
-    )
   })
 
   // A display that loaded a config it cannot draw as written stays `ready`
@@ -838,35 +814,37 @@ describe('addTrack in a browser', () => {
     rpcManager: {},
     configuration: {},
     addSessionTrackConf: () => {},
-    getTrackById: () => undefined,
+    getTrackById: (id: string) =>
+      id === 'volvox_alignments' ? { trackId: id } : undefined,
     assemblyNames: ['volvox'],
+    assemblyManager: { getCanonicalAssemblyName: () => undefined },
   } as unknown as AbstractSessionModel
   const pluginManager = { rootModel: { session } } as unknown as PluginManager
 
-  it('refuses a local path, naming what to do instead', async () => {
-    await expect(
+  it('refuses a local path, naming what to do instead', () => {
+    expect(() =>
       createJbApi(pluginManager).addTrack({ location: '/data/x.bam' }),
-    ).rejects.toThrow(/local path/)
+    ).toThrow(/local path/)
   })
 
   // a relative path resolves against the app's own working directory, which
   // under a packaged app is "/", so the track reports its failure only at
   // first fetch, through the display
-  it('refuses a relative path before anything else', async () => {
-    await expect(
+  it('refuses a relative path before anything else', () => {
+    expect(() =>
       createJbApi(pluginManager).addTrack({ location: 'data/x.bam' }),
-    ).rejects.toThrow(/"data\/x.bam" is relative/)
-    await expect(
+    ).toThrow(/"data\/x.bam" is relative/)
+    expect(() =>
       createJbApi(pluginManager).addTrack({ location: 'genes_typo' }),
-    ).rejects.toThrow(
-      /; a track the catalog holds is jb.addTrack\(\{ trackId \}\), and jb.listTracks\(search\) finds it\.$/,
+    ).toThrow(
+      /; a track the catalog holds is shown with view.launchTrack\(trackId\), and jb.session.trackCatalog lists them\.$/,
     )
-    await expect(
+    expect(() =>
       createJbApi(pluginManager).addTrack({ location: '~/x.bam' }),
-    ).rejects.toThrow(/is relative/)
+    ).toThrow(/is relative/)
   })
 
-  it('stacks a list of bigWig URLs into one MultiQuantitativeTrack', async () => {
+  it('adds a stacked list of bigWig URLs as one MultiQuantitativeTrack, and answers what it added', () => {
     const added: Record<string, unknown>[] = []
     const stacking = {
       ...session,
@@ -877,12 +855,14 @@ describe('addTrack in a browser', () => {
     const jb = createJbApi({
       rootModel: { session: stacking },
     } as unknown as PluginManager)
-    const summary = await jb.addTrack({
-      location: ['https://x.org/a.bw', 'https://x.org/b.bigwig'],
-      show: false,
-    })
-    expect(summary).toMatchObject({
+    expect(
+      jb.addTrack({
+        location: ['https://x.org/a.bw', 'https://x.org/b.bigwig'],
+      }),
+    ).toEqual({
+      trackId: added[0]!.trackId,
       trackType: 'MultiQuantitativeTrack',
+      assembly: 'volvox',
       adapterType: 'MultiWiggleAdapter',
     })
     expect(added[0]).toMatchObject({
@@ -896,220 +876,58 @@ describe('addTrack in a browser', () => {
     })
   })
 
-  it('refuses a list that is not all bigWigs', async () => {
-    await expect(
+  it('refuses a list that is not all bigWigs', () => {
+    expect(() =>
       createJbApi(pluginManager).addTrack({
         location: ['https://x.org/a.bw', 'https://x.org/b.bam'],
       }),
-    ).rejects.toThrow(/not bigWig: https:\/\/x.org\/b.bam/)
+    ).toThrow(/not bigWig: https:\/\/x.org\/b.bam/)
   })
 
-  // no ready marker is in the document, so a settle here would run to its
-  // timeout: settleMs 0 is what lets three adds pay for one wait
-  it('shows the track and skips the settle when settleMs is 0', async () => {
-    const shown: string[] = []
-    const ownTracks: { configuration: { trackId: string } }[] = []
-    const view = {
-      id: 'v1',
-      type: 'LinearGenomeView',
-      assemblyNames: ['volvox'],
-      ownViews: [],
-      ownTracks,
-      // launchTrack, not showTrack: the display state model is lazy in every
-      // plugin, and showTrack answers before its chunk lands
-      launchTrack: async (trackId: string) => {
-        shown.push(trackId)
-        ownTracks.push({ configuration: { trackId } })
-      },
-    }
-    const showing = {
-      ...session,
-      views: [view],
-      addSessionTrackConf: () => {},
-    } as unknown as AbstractSessionModel
-    const jb = createJbApi({
-      rootModel: { session: showing },
-      trackTypes: new Map([['MultiQuantitativeTrack', {}]]),
-      hasAdapterType: () => false,
-      getTrackType: () => ({
-        displayTypes: [{ name: 'D', adapterCapabilities: [] }],
-      }),
-      getViewType: () => ({ displayTypes: [{ name: 'D' }] }),
-    } as unknown as PluginManager)
-    const result = await jb.addTrack({
-      location: ['https://x.org/a.bw'],
-      settleMs: 0,
-    })
-    expect(result).toMatchObject({ shownInView: 'v1' })
-    expect(result).not.toHaveProperty('settled')
-    expect(shown).toEqual([result.trackId])
-  })
-})
-
-// Four of 32 eval runs called jb.addTrack with the trackId of a track already
-// in the catalog, meaning "show this", and one wrote that trackId where the
-// location goes. Both used to cost a round trip for a refusal.
-describe('addTrack with a trackId the catalog already holds', () => {
-  const shown: [string, unknown][] = []
-  const ownTracks: { configuration: { trackId: string } }[] = []
-  const view = {
-    id: 'v1',
-    type: 'LinearGenomeView',
-    assemblyNames: ['volvox'],
-    ownViews: [],
-    ownTracks,
-    launchTrack: async (trackId: string, _snap: object, settings: unknown) => {
-      shown.push([trackId, settings])
-      ownTracks.push({ configuration: { trackId } })
-    },
-  }
-  const conf = {
-    trackId: 'volvox_alignments',
-    type: 'AlignmentsTrack',
-    assemblyNames: ['volvox'],
-    adapter: { type: 'BamAdapter' },
-  }
-  const session = {
-    rpcManager: {},
-    configuration: {},
-    addSessionTrackConf: () => {},
-    getTrackById: (id: string) => (id === conf.trackId ? conf : undefined),
-    views: [view],
-    assemblyNames: ['volvox'],
-    assemblyManager: { getCanonicalAssemblyName: () => undefined },
-  } as unknown as AbstractSessionModel
-  const jb = createJbApi({
-    rootModel: { session },
-    trackTypes: new Map([['AlignmentsTrack', {}]]),
-    hasAdapterType: () => false,
-    getTrackType: () => ({
-      displayTypes: [{ name: 'LinearD', adapterCapabilities: [] }],
-    }),
-    getViewType: () => ({ displayTypes: [{ name: 'LinearD' }] }),
-  } as unknown as PluginManager)
-
-  beforeEach(() => {
-    shown.length = 0
-    ownTracks.length = 0
-  })
-
-  // the same report the file route answers with, so one call has one shape
-  it('shows it, with the settings it was given', async () => {
-    expect(
-      await jb.addTrack({
-        trackId: 'volvox_alignments',
-        settings: { height: 300 },
-        settleMs: 0,
-      }),
-    ).toEqual({
-      trackId: 'volvox_alignments',
-      trackType: 'AlignmentsTrack',
-      assembly: 'volvox',
-      adapterType: 'BamAdapter',
-      shownInView: 'v1',
-    })
-    expect(shown).toEqual([['volvox_alignments', { height: 300 }]])
-  })
-
-  it('refuses a catalog trackId written where a location goes', async () => {
-    await expect(
-      jb.addTrack({ location: 'volvox_alignments', settleMs: 0 }),
-    ).rejects.toThrow(
-      '"volvox_alignments" is a trackId the catalog holds, and location takes a URL or an absolute path: jb.addTrack({ trackId: "volvox_alignments" }) shows it.',
+  // Four of 32 eval runs called jb.addTrack with the trackId of a track
+  // already in the catalog, meaning "show this", and one wrote that trackId
+  // where the location goes: showing is view.launchTrack's
+  it('refuses what showing took, naming launchTrack', () => {
+    const jb = createJbApi(pluginManager)
+    expect(() =>
+      // @ts-expect-error the showing keys being refused
+      jb.addTrack({ trackId: 'volvox_alignments', settings: { height: 9 } }),
+    ).toThrow(
+      "jb.addTrack adds a file to the session's tracks and shows nothing, so it does not take trackId, settings: show it, or any catalog track, with await view.launchTrack(trackId, {}, settings) on a linear view, or view.trackContainers[i].launchTrack(trackId, {}, settings) on a synteny band",
     )
-    expect(shown).toEqual([])
-  })
-
-  it('shows nothing under show:false, as the file route does not', async () => {
-    expect(
-      await jb.addTrack({ trackId: 'volvox_alignments', show: false }),
-    ).toMatchObject({ trackId: 'volvox_alignments' })
-    expect(shown).toEqual([])
-  })
-
-  it('refuses a trackId beside a file location rather than dropping it', async () => {
-    await expect(
-      jb.addTrack({
-        trackId: 'my_tracks',
-        location: ['https://x.org/a.bw', 'https://x.org/b.bw'],
-        show: false,
-      }),
-    ).rejects.toThrow(
-      'jb.addTrack adds a file under a trackId it makes up, so trackId "my_tracks" would be ignored — drop it and read the trackId the answer gives; jb.addTrack({ trackId }) without a location shows a track the catalog holds.',
+    expect(() =>
+      // @ts-expect-error the showing keys being refused
+      jb.addTrack({ location: 'https://x.org/a.bw', show: false }),
+    ).toThrow(/does not take show: show it, or any catalog track/)
+    expect(() => jb.addTrack({ location: 'volvox_alignments' })).toThrow(
+      '"volvox_alignments" is a trackId the catalog holds, and location takes a URL or an absolute path: show it, or any catalog track, with await view.launchTrack(trackId, {}, settings)',
     )
-    await expect(
-      jb.addTrack({ trackId: 'volvox_alignments', location: '/data/a.bam' }),
-    ).rejects.toThrow(/so trackId "volvox_alignments" would be ignored/)
-    expect(shown).toEqual([])
+    expect(() => jb.addTrack({})).toThrow(
+      /needs a location, .*; a track the catalog already holds needs no adding/,
+    )
   })
 
-  // index, assembly and name describe the file; the catalog's copy has them
-  // already, so taking the call and dropping them is the silent answer
-  it('refuses the file keys over a catalog trackId', async () => {
-    await expect(
-      jb.addTrack({ trackId: 'volvox_alignments', assembly: 'volvox2' }),
-    ).rejects.toThrow(/is in the catalog already, so assembly would be ignored/)
-    await expect(
-      jb.addTrack({
-        trackId: 'volvox_alignments',
-        name: 'Renamed',
-        index: '/x.bai',
-      }),
-    ).rejects.toThrow(/so index and name would be ignored — drop them/)
-    expect(shown).toEqual([])
-  })
-
-  it('refuses a key it does not take, naming the ones it does', async () => {
-    await expect(
+  it('refuses a key it does not take, and a value of the wrong type', () => {
+    const jb = createJbApi(pluginManager)
+    expect(() =>
       // @ts-expect-error the misspelling being refused
-      jb.addTrack({ trackId: 'volvox_alignments', setings: { height: 9 } }),
-    ).rejects.toThrow(
-      'jb.addTrack does not take setings — it takes location, trackId, index, assembly, name, settings, show, viewId, settleMs',
+      jb.addTrack({ location: 'https://x.org/a.bw', nmae: 'A' }),
+    ).toThrow(
+      'jb.addTrack does not take nmae — it takes location, index, assembly, name',
     )
-    expect(shown).toEqual([])
-  })
-
-  it('refuses a value of the wrong type rather than defaulting it', async () => {
-    await expect(
-      jb.addTrack({
-        trackId: 'volvox_alignments',
-        // @ts-expect-error the string being refused
-        settings: 'compact',
-        // @ts-expect-error the string being refused
-        show: 'false',
-      }),
-    ).rejects.toThrow(
-      'jb.addTrack takes settings as an object of display settings — got "compact"; show as true or false — got "false"',
-    )
-    await expect(
-      // @ts-expect-error the types being refused
-      jb.addTrack({ trackId: 'volvox_alignments', settleMs: '0', viewId: 1 }),
-    ).rejects.toThrow(
-      'jb.addTrack takes settleMs as a number — got "0"; viewId as a string — got 1',
-    )
-    await expect(
+    expect(() =>
+      // @ts-expect-error the number being refused
+      jb.addTrack({ location: 'https://x.org/a.bw', name: 7 }),
+    ).toThrow('jb.addTrack takes name as a string — got 7')
+    expect(() =>
       // @ts-expect-error a bare string is not the options object
       jb.addTrack('https://x.org/a.bw'),
-    ).rejects.toThrow(
-      /jb.addTrack takes one object, as jb.addTrack\(\{ location \}\) or jb.addTrack\(\{ trackId \}\), of location, .* — got "https:\/\/x.org\/a.bw"/,
-    )
-    expect(shown).toEqual([])
-  })
-
-  it('names the catalog for a trackId in neither place', async () => {
-    await expect(jb.addTrack({ trackId: 'nope' })).rejects.toThrow(
-      /No track with trackId "nope" — jb.listTracks\(\)/,
-    )
-    await expect(jb.addTrack({})).rejects.toThrow(
-      /needs a location .* or the trackId of a track already in the catalog/,
+    ).toThrow(
+      /jb.addTrack takes one object, as jb.addTrack\(\{ location \}\), of location, index, assembly, name — got "https:\/\/x.org\/a.bw"/,
     )
   })
 })
 
-// A name over a nested session has no right first answer. The named-but-missing
-// case already threw and listed the open views; the unnamed-and-plural case
-// does the same instead of taking the first, which restyled one row while the
-// settle reported both.
 describe('a name that several views could answer', () => {
   const track = (trackId: string) => ({ configuration: { trackId } })
   const lgv = (id: string, loc: string, trackIds: string[]) => ({
@@ -1124,29 +942,21 @@ describe('a name that several views could answer', () => {
     ownViews: [],
     ownTracks: trackIds.map(track),
   })
-  const jbOver = (views: unknown[]) =>
-    createJbApi({
-      rootModel: {
-        session: {
-          views,
-          assemblyNames: ['volvox'],
-          getTrackById: (id: string) =>
-            ['genes', 'variants'].includes(id) ? { trackId: id } : undefined,
-        },
-      },
-    } as unknown as PluginManager)
-
-  it('names both views when a track is shown twice', () => {
-    const jb = jbOver([
-      lgv('v1', 'ctgA:1-100', ['genes']),
-      lgv('v2', 'ctgA:5000-5100', ['genes']),
-    ])
-    expect(() => jb.trackModel('genes')).toThrow(
-      /2 views show "genes": v1 \(LinearGenomeView on volvox at ctgA:1-100\); v2 .*pass viewId/,
-    )
-    expect(jb.trackModel('genes', 'v2')).toBe(jb.view('v2').ownTracks[0])
-    expect(() => jb.trackModel('genes', 'nope')).toThrow(/No view with id/)
+  const sessionOver = (views: unknown[]) => ({
+    views,
+    assemblyNames: ['volvox'],
+    getTrackById: (id: string) =>
+      ['genes', 'variants', 'unshown'].includes(id)
+        ? { trackId: id }
+        : undefined,
   })
+  const jbOver = (views: unknown[], signal?: AbortSignal) =>
+    createJbApi(
+      {
+        rootModel: { session: sessionOver(views) },
+      } as unknown as PluginManager,
+      { signal },
+    )
 
   it('summarizes a view whose views getter lists axes that are not views', () => {
     const jb = jbOver([
@@ -1164,38 +974,6 @@ describe('a name that several views could answer', () => {
     ])
   })
 
-  it('answers plainly when one view shows it', () => {
-    const jb = jbOver([
-      lgv('v1', 'ctgA:1-100', ['genes']),
-      lgv('v2', 'ctgA:5000-5100', ['variants']),
-    ])
-    expect(jb.trackModel('genes').configuration.trackId).toBe('genes')
-  })
-
-  // undefined was followed by ".activeDisplay" on the agent's next line, and
-  // the TypeError there named neither of the two causes
-  it('says whether a missing track is unknown or merely not shown', () => {
-    const jb = jbOver([lgv('v1', 'ctgA:1-100', ['genes'])])
-    expect(() => jb.trackModel('missing')).toThrow(
-      /No track with trackId "missing"/,
-    )
-    expect(() => jb.trackModel('variants')).toThrow(
-      /"variants" is not shown in any open view — await view.launchTrack\("variants"\)/,
-    )
-    expect(() => jb.trackModel('variants', 'v1')).toThrow(
-      /not shown in any view in v1/,
-    )
-  })
-
-  it('jb.view is the open view, and asks when there are several', () => {
-    const one = jbOver([lgv('v1', 'ctgA:1-100', [])])
-    expect(one.view().id).toBe('v1')
-    const two = jbOver([lgv('v1', 'ctgA:1-100', []), lgv('v2', 'ctgB', [])])
-    expect(() => two.view()).toThrow(/2 views are open: v1 .*; v2 .*viewId/)
-    expect(two.view('v2').id).toBe('v2')
-    expect(() => jbOver([]).view()).toThrow(/No view is open/)
-  })
-
   it("stops waiting for a view's region on the caller's signal", async () => {
     jest.useFakeTimers()
     const unmounted = {
@@ -1206,13 +984,8 @@ describe('a name that several views could answer', () => {
     }
     const call = new AbortController()
     const cancelled = new Error('the client cancelled this call')
-    const read = createJbApi(
-      {
-        rootModel: { session: { views: [unmounted] } },
-      } as unknown as PluginManager,
-      { signal: call.signal },
-    )
-      .visibleRegions()
+    const read = jbOver([unmounted], call.signal)
+      .getFeatures({ trackId: 'genes' })
       .catch((e: unknown) => e)
     await jest.advanceTimersByTimeAsync(500)
     call.abort(cancelled)
@@ -1226,118 +999,12 @@ describe('a name that several views could answer', () => {
       lgv('v1', 'ctgA:1-100', ['genes']),
       lgv('v2', 'ctgA:5000-5100', ['variants']),
     ])
-    await expect(jb.visibleRegions()).rejects.toThrow(
-      /2 views show a region: .*pass viewId/,
+    await expect(jb.getFeatures({ trackId: 'unshown' })).rejects.toThrow(
+      /2 views show a region: v1 \(LinearGenomeView on volvox at ctgA:1-100\); v2 .*pass viewId/,
     )
-    expect(await jb.visibleRegions('v2')).toEqual([
-      { refName: 'ctgA', start: 0, end: 100, assemblyName: 'volvox' },
-    ])
-  })
-})
-
-// The config keeps each assembly's sequence track under the assembly, so no
-// track list holds it; an agent that wanted bases had no trackId to ask for.
-describe('listTracks', () => {
-  const pluginManager = new PluginManager([]).createPluggableElements()
-  pluginManager.configure()
-  const adapter = ConfigurationSchema('Adapter', {
-    type: { type: 'string', defaultValue: '' },
-  })
-  const featureTrack = ConfigurationSchema(
-    'FeatureTrack',
-    {
-      name: { type: 'string', defaultValue: '' },
-      assemblyNames: { type: 'stringArray', defaultValue: [] },
-      adapter,
-    },
-    { explicitlyTyped: true, explicitIdentifier: 'trackId' },
-  )
-  const sequenceTrack = ConfigurationSchema(
-    'ReferenceSequenceTrack',
-    { name: { type: 'string', defaultValue: '' }, adapter },
-    { explicitlyTyped: true, explicitIdentifier: 'trackId' },
-  )
-  const assembly = ConfigurationSchema('Assembly', {
-    name: { type: 'string', defaultValue: '' },
-    sequence: sequenceTrack,
-  })
-  const env = { pluginManager }
-  const session = {
-    tracks: [
-      featureTrack.create(
-        {
-          type: 'FeatureTrack',
-          trackId: 'genes',
-          name: 'genes',
-          assemblyNames: ['volvox'],
-          adapter: { type: 'BigBedAdapter' },
-        },
-        env,
-      ),
-    ],
-    assemblyManager: {
-      getCanonicalAssemblyName: (name: string) =>
-        name === 'vvx' ? 'volvox' : name,
-      assemblyList: [
-        assembly.create(
-          {
-            name: 'volvox',
-            sequence: {
-              type: 'ReferenceSequenceTrack',
-              trackId: 'volvox_refseq',
-              name: 'volvox sequence',
-              adapter: { type: 'IndexedFastaAdapter' },
-            },
-          },
-          env,
-        ),
-      ],
-    },
-  } as unknown as AbstractSessionModel
-  const jb = createJbApi({
-    rootModel: { session },
-  } as unknown as PluginManager)
-
-  // the 129 volvox rows were 20 KB, the largest result in nearly every agent
-  // run; the adapter type is what goes, and every row keeps one shape
-  it('lists each assembly sequence track beside the catalog', () => {
-    expect(jb.listTracks()).toEqual({
-      total: 2,
-      tracks: [
-        {
-          trackId: 'genes',
-          name: 'genes',
-          type: 'FeatureTrack',
-          assemblyNames: ['volvox'],
-        },
-        {
-          trackId: 'volvox_refseq',
-          name: 'volvox sequence',
-          type: 'ReferenceSequenceTrack',
-          assemblyNames: ['volvox'],
-        },
-      ],
-    })
-    expect(jb.listTracks('refseq').tracks.map(t => t.trackId)).toEqual([
-      'volvox_refseq',
-    ])
-  })
-
-  it('matches the type and the assembly, an alias of it included', () => {
-    const ids = (search: string) =>
-      jb.listTracks(search).tracks.map(t => t.trackId)
-    expect(ids('featuretrack')).toEqual(['genes'])
-    expect(ids('Volvox')).toEqual(['genes', 'volvox_refseq'])
-    expect(ids('vvx')).toEqual(['genes', 'volvox_refseq'])
-  })
-
-  it('says first that the list is capped', () => {
-    const capped = jb.listTracks(undefined, 1)
-    expect(Object.keys(capped)[0]).toBe('note')
-    expect(capped).toMatchObject({
-      note: expect.stringMatching(/^showing 1 of 2; .*type and assembly/),
-      total: 2,
-    })
+    await expect(
+      jb.getFeatures({ trackId: 'unshown', viewId: 'nope' }),
+    ).rejects.toThrow(/No view with id "nope"/)
   })
 })
 
@@ -1432,53 +1099,6 @@ describe('describeSlots', () => {
     expect(
       jb.describeSlots(track, 'adapter.TestLongNamedAdapterType7.uri'),
     ).toMatchObject({ type: 'string' })
-  })
-})
-
-// Three of 32 eval runs wrote jb.inspect('views[0]') against a surface that
-// took 'views.0'. The path grammar is gone: the node is the argument, and the
-// agent already holds one.
-describe('inspect', () => {
-  const session = {
-    views: [
-      {
-        id: 'v1',
-        type: 'LinearGenomeView',
-        tracks: [{ id: 't0' }, { id: 't1' }],
-      },
-    ],
-    widgets: {
-      'hierarchical-track-selector': {
-        type: 'HierarchicalTrackSelectorWidget',
-      },
-    },
-  } as unknown as AbstractSessionModel
-  const jb = createJbApi({
-    rootModel: { session },
-  } as unknown as PluginManager)
-
-  it('takes the node, and bare takes the session', () => {
-    expect(jb.inspect(session.views[0])).toMatchObject({ value: { id: 'v1' } })
-    expect(
-      jb.inspect(
-        (session.views[0] as unknown as { tracks: unknown[] }).tracks[1],
-      ),
-    ).toMatchObject({ value: { id: 't1' } })
-    expect(jb.inspect()).toMatchObject({
-      value: { views: [{ id: 'v1' }] },
-    })
-    expect(jb.inspect()).not.toHaveProperty('path')
-  })
-
-  // the old spelling, and the one an agent invents for a trackId: both name the
-  // idiomatic call rather than walking a grammar of our own
-  it('refuses a string, naming the node form', () => {
-    expect(() => jb.inspect('views.0')).toThrow(
-      /jb.inspect takes the node itself, not the name "views.0" — jb.inspect\(jb.view\(\)\)/,
-    )
-    expect(() => jb.inspect('volvox_alignments')).toThrow(
-      /jb.inspect\(jb.trackModel\('someTrackId'\)\)/,
-    )
   })
 })
 
@@ -1787,9 +1407,9 @@ describe('the jb roster', () => {
     rootModel: {},
   } as unknown as PluginManager)
 
-  // Every member is either a helper that turns a silent wrong answer into a
-  // throw or a report, or one of four foundations (the two libraries and the
-  // two config readers). `getConf` looks like a fifth wheel beside
+  // Every member is a handle on the live tree, one of four foundations (the
+  // two libraries and the two config readers), or a helper doing what the
+  // tree cannot: a worker read, a settle, a DOM measurement, a launcher. `getConf` looks like a fifth wheel beside
   // `readConfObject` and is the first kind: handed a state model,
   // readConfObject reads that MODEL's member, so it answers undefined for a
   // real slot and answers a model property that is no slot at all. See
@@ -1807,8 +1427,6 @@ describe('the jb roster', () => {
       'getConf',
       'getFeatures',
       'help',
-      'inspect',
-      'listTracks',
       'loadSessionSpec',
       'mobx',
       'mst',
@@ -1818,9 +1436,6 @@ describe('the jb roster', () => {
       'rootModel',
       'session',
       'sessionSummary',
-      'trackModel',
-      'view',
-      'visibleRegions',
       'waitReady',
     ])
   })
@@ -1844,11 +1459,6 @@ describe('the jb roster', () => {
     } as unknown as PluginManager).sessionSummary()
     expect(summary.drawer?.note).toMatch(/jb\.session\.hideAllWidgets\(\)/)
     expect(summary.drawer?.note).not.toMatch(bare)
-    expect(() =>
-      createJbApi({
-        rootModel: { session: drawer },
-      } as unknown as PluginManager).inspect('views.0'),
-    ).toThrow(/jb\.inspect\(jb\.session\.views\[0\]/)
   })
 
   it('serves each docs topic whole, and jb.help as all of them', () => {
@@ -1893,7 +1503,6 @@ describe('the jb roster', () => {
 // synteny view's own id answered "no view shows a region" over a view plainly
 // on screen.
 describe('rows of a nested view', () => {
-  const launched: string[] = []
   const row = (id: string, assembly: string, loc: string) => ({
     id,
     type: 'LinearGenomeView',
@@ -1904,21 +1513,11 @@ describe('rows of a nested view', () => {
       { refName: 'ctgA', start: 0, end: 100, assemblyName: assembly },
     ],
     ownViews: [],
-    ownTracks: [{ configuration: { trackId: `genes_${assembly}` } }],
-    async launchTrack(
-      this: { ownTracks: { configuration: { trackId: string } }[] },
-      trackId: string,
-    ) {
-      launched.push(id)
-      this.ownTracks.push({ configuration: { trackId } })
-    },
+    ownTracks: [],
   })
   const jb = createJbApi({
     rootModel: {
       session: {
-        rpcManager: {},
-        configuration: {},
-        addSessionTrackConf: () => {},
         views: [
           {
             id: 'syn',
@@ -1928,56 +1527,21 @@ describe('rows of a nested view', () => {
               row('r1', 'volvox', 'ctgA:1-100'),
               row('r2', 'volvox2', 'ctgB:1-100'),
             ],
-            ownTracks: [{ configuration: { trackId: 'genes_volvox' } }],
-            launchTrack: async () => {
-              launched.push('syn')
-            },
+            ownTracks: [],
           },
         ],
         assemblyNames: ['volvox', 'volvox2'],
-        assemblyManager: { getCanonicalAssemblyName: () => undefined },
+        getTrackById: (id: string) => ({ trackId: id }),
       },
     },
-    trackTypes: new Map([['MultiQuantitativeTrack', {}]]),
-    hasAdapterType: () => false,
-    getTrackType: () => ({
-      displayTypes: [{ name: 'LinearD', adapterCapabilities: [] }],
-    }),
-    getViewType: (type: string) => ({
-      displayTypes: [
-        { name: type === 'LinearGenomeView' ? 'LinearD' : 'SyntenyD' },
-      ],
-    }),
   } as unknown as PluginManager)
 
-  it('names each row as a row of its parent', () => {
-    expect(() => jb.view()).toThrow(
-      /3 views are open: syn \(LinearSyntenyView on volvox, volvox2\); r1 \(LinearGenomeView on volvox at ctgA:1-100, a row of syn\); r2 .*a row of syn\)/,
+  it('searches the rows when the parent shows no region, naming each as a row of its parent', async () => {
+    await expect(
+      jb.getFeatures({ trackId: 'genes', viewId: 'syn' }),
+    ).rejects.toThrow(
+      /2 views show a region: r1 \(LinearGenomeView on volvox at ctgA:1-100, a row of syn\); r2 .*a row of syn\) — pass viewId/,
     )
-  })
-
-  it('searches the rows when the parent cannot answer', async () => {
-    await expect(jb.visibleRegions('syn')).rejects.toThrow(
-      /2 views show a region: r1 .*a row of syn\); r2 .*a row of syn\) — pass viewId/,
-    )
-    expect(await jb.visibleRegions('r2')).toHaveLength(1)
-    expect(jb.trackModel('genes_volvox2', 'syn')).toBe(
-      jb.view('r2').ownTracks[0],
-    )
-    expect(jb.trackModel('genes_volvox', 'syn')).toBe(
-      jb.view('syn').ownTracks[0],
-    )
-  })
-
-  it('adds a track to the row on its assembly, not the parent', async () => {
-    const result = await jb.addTrack({
-      location: ['https://x.org/a.bw'],
-      assembly: 'volvox2',
-      viewId: 'syn',
-      settleMs: 0,
-    })
-    expect(result).toMatchObject({ shownInView: 'r2' })
-    expect(launched).toEqual(['r2'])
   })
 })
 
@@ -2421,223 +1985,4 @@ test('jb.require over an empty registry names jb.ensureRequire', async () => {
   expect(() => pluginManager.jbrequire('@jbrowse/nope')).toThrow(
     /^No jbrequire re-export defined for '@jbrowse\/nope'/,
   )
-})
-
-// A synteny view keeps its tracks on its bands, and its own launchTrack takes a
-// band index second: handed the settings object there, it showed nothing and
-// addTrack still answered shownInView
-describe('addTrack into a view that keeps its tracks in containers', () => {
-  const band = (assemblyNames: string[], shows = true) => {
-    const tracks: { configuration: { trackId: string } }[] = []
-    return {
-      assemblyNames,
-      tracks,
-      launchTrack: async (trackId: string) => {
-        if (shows) {
-          tracks.push({ configuration: { trackId } })
-        }
-      },
-    }
-  }
-  const jbOver = (
-    bands: ReturnType<typeof band>[],
-    trackAssemblies: string[],
-    launchTrack = async () => {},
-  ) => {
-    const view = {
-      id: 'syn',
-      type: 'LinearSyntenyView',
-      assemblyNames: ['a', 'b', 'c'],
-      ownViews: [],
-      trackContainers: bands,
-      get ownTracks() {
-        return bands.flatMap(b => b.tracks)
-      },
-      launchTrack,
-    }
-    const conf = {
-      trackId: 'paf',
-      type: 'SyntenyTrack',
-      assemblyNames: trackAssemblies,
-      adapter: { type: 'PAFAdapter' },
-    }
-    return createJbApi({
-      rootModel: {
-        session: {
-          rpcManager: {},
-          configuration: {},
-          views: [view],
-          getTrackById: (id: string) => (id === 'paf' ? conf : undefined),
-          assemblyNames: ['a', 'b', 'c'],
-          assemblyManager: { getCanonicalAssemblyName: () => undefined },
-        },
-      },
-      trackTypes: new Map([['SyntenyTrack', {}]]),
-      hasAdapterType: () => false,
-      getTrackType: () => ({
-        displayTypes: [{ name: 'SyntenyD', adapterCapabilities: [] }],
-      }),
-      getViewType: () => ({ displayTypes: [{ name: 'SyntenyD' }] }),
-    } as unknown as PluginManager)
-  }
-
-  it('shows the track on the band drawn between its assemblies', async () => {
-    const bands = [band(['a', 'b']), band(['b', 'c'])]
-    const jb = jbOver(bands, ['c', 'b'])
-    expect(await jb.addTrack({ trackId: 'paf', settleMs: 0 })).toMatchObject({
-      shownInView: 'syn',
-    })
-    expect(bands.map(b => b.tracks.length)).toEqual([0, 1])
-  })
-
-  it('names the bands when none is drawn between its assemblies', async () => {
-    const bands = [band(['a', 'b']), band(['b', 'c'])]
-    await expect(
-      jbOver(bands, ['a', 'c']).addTrack({ trackId: 'paf', settleMs: 0 }),
-    ).rejects.toThrow(
-      'None of syn (LinearSyntenyView on a, b, c)\'s track containers takes a track on a and c (0: a and b; 1: b and c) — show it through one: jb.view("syn").trackContainers[i].launchTrack(trackId)',
-    )
-  })
-
-  it('takes a self-synteny track on the band between two rows of its assembly', async () => {
-    const bands = [band(['a', 'a']), band(['a', 'b'])]
-    await jbOver(bands, ['a', 'a']).addTrack({ trackId: 'paf', settleMs: 0 })
-    expect(bands.map(b => b.tracks.length)).toEqual([1, 0])
-    await expect(
-      jbOver([band(['a', 'b'])], ['a', 'a']).addTrack({
-        trackId: 'paf',
-        settleMs: 0,
-      }),
-    ).rejects.toThrow(/^None of syn/)
-  })
-
-  it('shows a multi-genome track on every band it covers', async () => {
-    const bands = [band(['a', 'b']), band(['b', 'c'])]
-    await jbOver(bands, ['a', 'b', 'c']).addTrack({
-      trackId: 'paf',
-      settleMs: 0,
-    })
-    expect(bands.map(b => b.tracks.length)).toEqual([1, 1])
-  })
-
-  it('says a band whose row has no assembly yet is initializing', async () => {
-    await expect(
-      jbOver([band(['a', ''])], ['a', 'b']).addTrack({
-        trackId: 'paf',
-        settleMs: 0,
-      }),
-    ).rejects.toThrow(
-      /^syn \(LinearSyntenyView on a, b, c\) is still initializing and some of its rows have no assembly yet: .*await jb.waitReady\(\), then call again$/,
-    )
-  })
-
-  it('refuses a band launch that leaves the view without the track', async () => {
-    await expect(
-      jbOver([band(['a', 'b'], false)], ['a', 'b']).addTrack({
-        trackId: 'paf',
-        settleMs: 0,
-      }),
-    ).rejects.toThrow(
-      'syn (LinearSyntenyView on a, b, c) was asked to show "paf" and does not hold it afterwards',
-    )
-  })
-})
-
-describe('addTrack checks the view holds the track it launched', () => {
-  it('refuses a launch that showed nothing', async () => {
-    const view = {
-      id: 'v1',
-      type: 'LinearGenomeView',
-      assemblyNames: ['volvox'],
-      ownViews: [],
-      ownTracks: [],
-      launchTrack: async () => {},
-    }
-    const conf = {
-      trackId: 'genes',
-      type: 'FeatureTrack',
-      assemblyNames: ['volvox'],
-      adapter: { type: 'Gff3Adapter' },
-    }
-    const jb = createJbApi({
-      rootModel: {
-        session: {
-          views: [view],
-          getTrackById: () => conf,
-          assemblyNames: ['volvox'],
-          assemblyManager: { getCanonicalAssemblyName: () => undefined },
-        },
-      },
-      trackTypes: new Map([['FeatureTrack', {}]]),
-      hasAdapterType: () => false,
-      getTrackType: () => ({
-        displayTypes: [{ name: 'D', adapterCapabilities: [] }],
-      }),
-      getViewType: () => ({ displayTypes: [{ name: 'D' }] }),
-    } as unknown as PluginManager)
-    await expect(
-      jb.addTrack({ trackId: 'genes', settleMs: 0 }),
-    ).rejects.toThrow(
-      'v1 (LinearGenomeView on volvox) was asked to show "genes" and does not hold it afterwards — jb.sessionSummary() lists what each view shows',
-    )
-  })
-})
-
-// A SyntenyTrack shows in a stack's bands and, through LGVSyntenyDisplay, in
-// each row, so with no viewId every one of them could take it and addTrack
-// asked which
-describe('addTrack prefers a stack over its own rows', () => {
-  const holder = (id: string, assemblyNames: string[]) => {
-    const ownTracks: { configuration: { trackId: string } }[] = []
-    return {
-      id,
-      type: id === 'syn' ? 'LinearSyntenyView' : 'LinearGenomeView',
-      assemblyNames,
-      ownTracks,
-      ownViews: [] as unknown[],
-      async launchTrack(trackId: string) {
-        ownTracks.push({ configuration: { trackId } })
-      },
-    }
-  }
-  const rows = [holder('r1', ['a']), holder('r2', ['b'])]
-  const syn = { ...holder('syn', ['a', 'b']), ownViews: rows }
-  const conf = {
-    trackId: 'paf',
-    type: 'SyntenyTrack',
-    assemblyNames: ['a', 'b'],
-    adapter: { type: 'PAFAdapter' },
-  }
-  const jb = createJbApi({
-    rootModel: {
-      session: {
-        rpcManager: {},
-        configuration: {},
-        views: [syn],
-        getTrackById: (id: string) => (id === 'paf' ? conf : undefined),
-        assemblyNames: ['a', 'b'],
-        assemblyManager: { getCanonicalAssemblyName: () => undefined },
-      },
-    },
-    trackTypes: new Map([['SyntenyTrack', {}]]),
-    hasAdapterType: () => false,
-    getTrackType: () => ({
-      displayTypes: [
-        { name: 'SyntenyD', adapterCapabilities: [] },
-        { name: 'LGVSyntenyD', adapterCapabilities: [] },
-      ],
-    }),
-    getViewType: (type: string) => ({
-      displayTypes: [
-        { name: type === 'LinearGenomeView' ? 'LGVSyntenyD' : 'SyntenyD' },
-      ],
-    }),
-  } as unknown as PluginManager)
-
-  it('shows a synteny track in the stack when no viewId is given', async () => {
-    expect(await jb.addTrack({ trackId: 'paf', settleMs: 0 })).toMatchObject({
-      shownInView: 'syn',
-    })
-    expect(rows.map(r => r.ownTracks.length)).toEqual([0, 0])
-  })
 })

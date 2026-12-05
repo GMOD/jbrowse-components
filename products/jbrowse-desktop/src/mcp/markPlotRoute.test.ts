@@ -65,15 +65,15 @@ function appWithTwoScoreTracks() {
 
 test('an agent reads a plot as JSON, checks a draft, and applies it to two tracks', async () => {
   const jb = appWithTwoScoreTracks()
-  const view = jb.view() as LinearGenomeViewModel
+  const view = jb.session.views[0] as LinearGenomeViewModel
   const settings = {
     type: 'LinearMarkDisplay',
     marks: [{ mark: 'bar', encoding: { y: 'score' } }],
   }
   await view.launchTrack('a', {}, settings)
   await view.launchTrack('b', {}, settings)
-  const a = jb.trackModel('a').activeDisplay as unknown as MarkPlotDisplay
-  const b = jb.trackModel('b').activeDisplay as unknown as MarkPlotDisplay
+  const a = view.getTrack('a')!.activeDisplay as unknown as MarkPlotDisplay
+  const b = view.getTrack('b')!.activeDisplay as unknown as MarkPlotDisplay
 
   expect(jb.describeSlots(a.configuration, 'marks')).toMatchObject({
     type: '[Mark]',

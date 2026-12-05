@@ -1,5 +1,6 @@
 import { readConfObject } from '@jbrowse/core/configuration'
 import { getEnv } from '@jbrowse/core/util'
+import { takeLaunchSettingsReport } from '@jbrowse/core/util/tracks'
 import { createTestSessionAsync } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
 
@@ -7,6 +8,7 @@ import { createJbApi } from './jbApi.ts'
 import { drainPageErrors, watchPageErrors } from './pageErrors.ts'
 
 import type { JbApiOptions } from './jbApi.ts'
+import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
 
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 
@@ -90,7 +92,7 @@ describe('the tree routes the agent docs name', () => {
           { name: 'other', sequence: sequence('other') },
         ],
         tracks: [
-          onAssemblies('here', ['volvox']),
+          { ...onAssemblies('here', ['volvox']), aliases: ['here_alias'] },
           onAssemblies('aliased', ['vvx']),
           onAssemblies('elsewhere', ['other']),
           onAssemblies('both', ['other', 'volvox']),
@@ -98,13 +100,21 @@ describe('the tree routes the agent docs name', () => {
         ],
       },
     })
+    const jb = createJbApi(getEnv(session).pluginManager)
     const view = session.views[0] as unknown as {
+      id: string
       launchTrack: (
         trackId: string,
         initialSnapshot?: object,
         displayInitialSnapshot?: Record<string, unknown>,
         inlineConf?: Record<string, unknown>,
       ) => Promise<unknown>
+      getTrack: (
+        trackId: string,
+      ) =>
+        | { activeDisplay: { configuration: AnyConfigurationModel } }
+        | undefined
+      visibleWholeBaseRegions: unknown[]
       tracks: { configuration: { trackId: string } }[]
     }
     const shown = () => view.tracks.map(t => t.configuration.trackId)
@@ -112,7 +122,12 @@ describe('the tree routes the agent docs name', () => {
       session.snackbarMessages
         .filter(m => m.level === 'error')
         .map(m => m.message)
-    return { session, view, shown, errors }
+    const heightOf = (trackId: string) =>
+      readConfObject(
+        view.getTrack(trackId)!.activeDisplay.configuration,
+        'height',
+      )
+    return { jb, session, view, shown, errors, heightOf }
   }
 
   beforeAll(async () => {
@@ -137,6 +152,86 @@ describe('the tree routes the agent docs name', () => {
         assemblyNames: ['other'],
       }),
     )
+  })
+
+  it('finds a view by id, a shown track by trackId or alias, and the region on screen in whole bases', async () => {
+    const { jb, view } = await overTwoAssemblies()
+    expect(jb.session.views.find(v => v.id === view.id)).toBe(view)
+    await view.launchTrack('here')
+    expect(view.getTrack('here_alias')).toBe(view.getTrack('here'))
+    expect(view.getTrack('both')).toBeUndefined()
+    expect(view.visibleWholeBaseRegions).toEqual([
+      { refName: 'ctgA', start: 0, end: 800, assemblyName: 'volvox' },
+    ])
+  })
+
+  it("names a node's getters and actions through jb.mst.getMembers", async () => {
+    const { jb, view } = await overTwoAssemblies()
+    const { name, views, actions } = jb.mst.getMembers(view)
+    expect(name).toBe('LinearGenomeView')
+    expect(views).toEqual(
+      expect.arrayContaining(['visibleWholeBaseRegions', 'getTrack']),
+    )
+    expect(actions).toEqual(expect.arrayContaining(['launchTrack']))
+    expect(() => jb.mst.getMembers({})).toThrow()
+  })
+
+  it('reports what a first show wrote, and notifies what it did not', async () => {
+    const { view, errors, heightOf } = await overTwoAssemblies()
+    const settings = { height: 333, nonsense: 1 }
+    await view.launchTrack('here', {}, settings)
+    expect(takeLaunchSettingsReport(settings)).toMatchObject({
+      applied: ['height'],
+      unapplied: [{ key: 'nonsense', reason: 'no-slot' }],
+      failed: [],
+      skipped: [],
+    })
+    expect(heightOf('here')).toBe(333)
+    expect(errors()).toEqual([expect.stringMatching(/nonsense/)])
+  })
+
+  it('writes nothing past a display type the track cannot take, and says so', async () => {
+    const { view, errors, heightOf } = await overTwoAssemblies()
+    await view.launchTrack('here')
+    const settings = { type: 'LinearHicDisplay', height: 333 }
+    await view.launchTrack('here', {}, settings)
+    expect(takeLaunchSettingsReport(settings)).toMatchObject({
+      applied: [],
+      unapplied: [],
+      failed: [
+        {
+          key: 'type',
+          error: expect.stringMatching(/cannot be shown as "LinearHicDisplay"/),
+        },
+      ],
+      skipped: ['height'],
+    })
+    expect(heightOf('here')).toBe(100)
+    expect(errors()).toEqual([
+      expect.stringMatching(/cannot be shown as "LinearHicDisplay"/),
+    ])
+  })
+
+  it('shows nothing when a first show fails, and notifies why', async () => {
+    const { view, shown, errors } = await overTwoAssemblies()
+    expect(
+      await view.launchTrack('here', {}, { type: 'LinearHicDisplay' }),
+    ).toBeUndefined()
+    expect(shown()).toEqual([])
+    expect(errors()).toEqual([
+      expect.stringMatching(/cannot be shown as "LinearHicDisplay"/),
+    ])
+  })
+
+  it('counts a display property applied only where a snapshot carried it', async () => {
+    const { view } = await overTwoAssemblies()
+    await view.launchTrack('here')
+    const settings = { parkedColors: { gene: 'red' } }
+    await view.launchTrack('here', {}, settings)
+    expect(takeLaunchSettingsReport(settings)).toMatchObject({
+      applied: [],
+      unapplied: [{ key: 'parkedColors' }],
+    })
   })
 
   it('refuses with an error notification a track on none of the assemblies the view shows', async () => {
@@ -174,96 +269,7 @@ describe('the tree routes the agent docs name', () => {
   })
 })
 
-describe('jb.addTrack reports the write its launch made', () => {
-  const lgv = {
-    type: 'LinearGenomeView',
-    displayedRegions: [
-      { refName: 'ctgA', start: 0, end: 1000, assemblyName: 'volvox' },
-    ],
-  }
-  beforeAll(async () => {
-    await import('../../../../plugins/features/src/RenderFeatureDataRPC/executeRenderFeatureData.ts')
-  })
-  const heightOf = (jb: ReturnType<typeof createJbApi>) =>
-    readConfObject(jb.trackModel('a').activeDisplay!.configuration, 'height')
-
-  it('names what a first show wrote and what it did not', async () => {
-    const jb = await jbOverVolvox([lgv])
-    expect(
-      await jb.addTrack({
-        trackId: 'a',
-        settings: { height: 333, nonsense: 1 },
-        settleMs: 0,
-      }),
-    ).toMatchObject({
-      settings: {
-        applied: ['height'],
-        unapplied: [{ key: 'nonsense', reason: 'no-slot' }],
-        failed: [],
-        skipped: [],
-      },
-    })
-    expect(heightOf(jb)).toBe(333)
-  })
-
-  it('writes nothing past a display type the track cannot take, and says so', async () => {
-    const jb = await jbOverVolvox([lgv])
-    await jb.addTrack({ trackId: 'a', settleMs: 0 })
-    const result = await jb.addTrack({
-      trackId: 'a',
-      settings: { type: 'LinearHicDisplay', height: 333 },
-      settleMs: 0,
-    })
-    expect(result).toMatchObject({
-      settings: {
-        applied: [],
-        unapplied: [],
-        failed: [
-          {
-            key: 'type',
-            error: expect.stringMatching(
-              /cannot be shown as "LinearHicDisplay"/,
-            ),
-          },
-        ],
-        skipped: ['height'],
-      },
-    })
-    expect(heightOf(jb)).toBe(100)
-  })
-
-  it('names why a first show failed rather than only that nothing is shown', async () => {
-    const jb = await jbOverVolvox([lgv])
-    await expect(
-      jb.addTrack({
-        trackId: 'a',
-        settings: { type: 'LinearHicDisplay' },
-        settleMs: 0,
-      }),
-    ).rejects.toThrow(
-      /could not show "a": .*cannot be shown as "LinearHicDisplay"/,
-    )
-  })
-
-  it('counts a display property applied only where a snapshot carried it', async () => {
-    const jb = await jbOverVolvox([lgv])
-    await jb.addTrack({ trackId: 'a', settleMs: 0 })
-    expect(
-      await jb.addTrack({
-        trackId: 'a',
-        settings: { parkedColors: { gene: 'red' } },
-        settleMs: 0,
-      }),
-    ).toMatchObject({
-      settings: {
-        applied: [],
-        unapplied: [{ key: 'parkedColors' }],
-      },
-    })
-  })
-})
-
-describe('jb.addTrack into a real synteny view', () => {
+describe('a real synteny view', () => {
   const assembly = (name: string) => ({
     name,
     sequence: {
@@ -303,11 +309,11 @@ describe('jb.addTrack into a real synteny view', () => {
         tracks: [paf('two_three', ['three', 'two'])],
       },
     })
-    return createJbApi(getEnv(session).pluginManager)
+    return { session, jb: createJbApi(getEnv(session).pluginManager) }
   }
 
   async function jbOverStack() {
-    const jb = await jbOverThree()
+    const { session, jb } = await jbOverThree()
     const stack = {
       type: 'LinearSyntenyView',
       views: [{ assembly: 'one' }, { assembly: 'two' }, { assembly: 'three' }],
@@ -317,14 +323,15 @@ describe('jb.addTrack into a real synteny view', () => {
       id: string
       setWidth: (width: number) => void
       levels: { tracks: { configuration: { trackId: string } }[] }[]
+      trackContainers: { launchTrack: (trackId: string) => Promise<unknown> }[]
     }
     view.setWidth(800)
     await when(() => view.levels.length === 2)
-    return { jb, view }
+    return { session, jb, view }
   }
 
   it('shows a synteny track in a linear view on one of its assemblies', async () => {
-    const jb = await jbOverThree()
+    const { session, jb } = await jbOverThree()
     await jb.addView({ type: 'LinearGenomeView', assembly: 'two' }, 0)
     const view = jb.session.views[0] as unknown as {
       assemblyNames: string[]
@@ -336,24 +343,22 @@ describe('jb.addTrack into a real synteny view', () => {
     await when(() => view.assemblyNames.length > 0)
     expect(view.assemblyNames).toEqual(['two'])
     await view.launchTrack('two_three')
-    expect(
-      jb.session.snackbarMessages.filter(m => m.level === 'error'),
-    ).toEqual([])
+    expect(session.snackbarMessages.filter(m => m.level === 'error')).toEqual(
+      [],
+    )
     expect(view.tracks.map(t => t.configuration.trackId)).toEqual(['two_three'])
   })
 
-  it('shows a pairwise track on its band, with no viewId', async () => {
-    const { jb, view } = await jbOverStack()
-    expect(
-      await jb.addTrack({ trackId: 'two_three', settleMs: 0 }),
-    ).toMatchObject({ shownInView: view.id })
+  it('shows a pairwise track on the band a caller names', async () => {
+    const { view } = await jbOverStack()
+    await view.trackContainers[1]!.launchTrack('two_three')
     expect(
       view.levels.map(l => l.tracks.map(t => t.configuration.trackId)),
     ).toEqual([[], ['two_three']])
   })
 
   it('refuses a launchTrack level that is not a band, with an error notification', async () => {
-    const { jb, view } = await jbOverStack()
+    const { session, view } = await jbOverStack()
     const stack = view as unknown as {
       launchTrack: (trackId: string, level?: unknown) => Promise<unknown>
     }
@@ -363,7 +368,7 @@ describe('jb.addTrack into a real synteny view', () => {
       view.levels.map(l => l.tracks.map(t => t.configuration.trackId)),
     ).toEqual([[], []])
     expect(
-      jb.session.snackbarMessages
+      session.snackbarMessages
         .filter(m => m.level === 'error')
         .map(m => m.message),
     ).toEqual([

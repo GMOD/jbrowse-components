@@ -33,7 +33,7 @@ test('jb.addView opens one more view through the launcher, beside the open one',
     5000,
   )
   expect(session.views.map(v => v.id)).toEqual([view.id, viewId])
-  const second = jb.view(viewId)
+  const second = jb.session.views.find(v => v.id === viewId)!
   expect(second.displayName).toBe('second locus')
   await waitFor(() => {
     expect(second.ownTracks.map(t => t.configuration.trackId)).toEqual([

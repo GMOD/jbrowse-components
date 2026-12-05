@@ -57,8 +57,9 @@ function appWithGeneTrack() {
 
 test('a feature track groups and colors through the two settings jb.help names, and describeSlots lists them', async () => {
   const jb = appWithGeneTrack()
-  await (jb.view() as LinearGenomeViewModel).launchTrack('genes')
-  const track = jb.trackModel('genes')
+  const view = jb.session.views[0] as LinearGenomeViewModel
+  await view.launchTrack('genes')
+  const track = view.getTrack('genes')!
   const display =
     track.activeDisplay as unknown as LinearFeatureBaseDisplayModel
   expect(
