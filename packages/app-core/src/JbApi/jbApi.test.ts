@@ -2681,13 +2681,15 @@ test('jb.require over an empty registry names jb.ensureRequire', async () => {
 // band index second: handed the settings object there, it showed nothing and
 // addTrack still answered shownInView
 describe('addTrack into a view that keeps its tracks in containers', () => {
-  const band = (assemblyNames: string[]) => {
+  const band = (assemblyNames: string[], shows = true) => {
     const tracks: { configuration: { trackId: string } }[] = []
     return {
       assemblyNames,
       tracks,
       launchTrack: async (trackId: string) => {
-        tracks.push({ configuration: { trackId } })
+        if (shows) {
+          tracks.push({ configuration: { trackId } })
+        }
       },
     }
   }
@@ -2751,10 +2753,37 @@ describe('addTrack into a view that keeps its tracks in containers', () => {
     )
   })
 
-  it('refuses a launch that leaves the view without the track', async () => {
-    const jb = jbOver([], ['a', 'b'])
-    await expect(jb.addTrack({ trackId: 'paf', settleMs: 0 })).rejects.toThrow(
-      /^None of syn/,
+  it('takes a self-synteny track on the band between two rows of its assembly', async () => {
+    const bands = [band(['a', 'a']), band(['a', 'b'])]
+    await jbOver(bands, ['a', 'a']).addTrack({ trackId: 'paf', settleMs: 0 })
+    expect(bands.map(b => b.tracks.length)).toEqual([1, 0])
+    await expect(
+      jbOver([band(['a', 'b'])], ['a', 'a']).addTrack({
+        trackId: 'paf',
+        settleMs: 0,
+      }),
+    ).rejects.toThrow(/^None of syn/)
+  })
+
+  it('says a band whose row has no assembly yet is initializing', async () => {
+    await expect(
+      jbOver([band(['a', ''])], ['a', 'b']).addTrack({
+        trackId: 'paf',
+        settleMs: 0,
+      }),
+    ).rejects.toThrow(
+      /^syn \(LinearSyntenyView on a, b, c\) is still initializing and some of its rows have no assembly yet: .*await jb.waitReady\(\), then call again$/,
+    )
+  })
+
+  it('refuses a band launch that leaves the view without the track', async () => {
+    await expect(
+      jbOver([band(['a', 'b'], false)], ['a', 'b']).addTrack({
+        trackId: 'paf',
+        settleMs: 0,
+      }),
+    ).rejects.toThrow(
+      'syn (LinearSyntenyView on a, b, c) was asked to show "paf" and does not hold it afterwards',
     )
   })
 })

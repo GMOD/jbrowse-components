@@ -2116,20 +2116,29 @@ async function showCatalogTrack(
 }
 
 // A view that keeps its tracks in containers (a synteny view's bands) takes a
-// track in the one container drawn between the track's own assemblies
+// track in the one container drawn between the track's own assemblies: a
+// two-assembly track matches a band's pair in either order, so a self-synteny
+// track takes the band between two rows of that one assembly
 function containerFor(
   session: AbstractSessionModel,
   view: AbstractViewModel,
   containers: TrackContainer[],
   assemblies: string[],
 ) {
-  const holding = containers.filter(c =>
-    assemblies.every(a =>
-      c.assemblyNames?.some(name =>
-        isSameAssemblyName(name, a, session.assemblyManager),
-      ),
-    ),
-  )
+  const same = (a: string | undefined, b: string | undefined) =>
+    !!a && isSameAssemblyName(a, b, session.assemblyManager)
+  if (containers.some(c => c.assemblyNames?.some(name => !name))) {
+    throw new Error(
+      `${describeView(session, view)} is still initializing and some of its rows have no assembly yet: ${INITIALIZING_REASON}. await jb.waitReady(), then call again`,
+    )
+  }
+  const holding = containers.filter(c => {
+    const [x, y] = c.assemblyNames ?? []
+    const [p, q] = assemblies
+    return assemblies.length === 2
+      ? (same(x, p) && same(y, q)) || (same(x, q) && same(y, p))
+      : assemblies.length > 0 && assemblies.every(a => same(x, a) || same(y, a))
+  })
   const listed = containers
     .map((c, i) => `${i}: ${c.assemblyNames?.join(' and ') ?? 'no assembly'}`)
     .join('; ')
@@ -2173,10 +2182,14 @@ async function showTrack(
       )
     : viewSelf(view)
   await target.launchTrack!(track.trackId, {}, settings)
-  const report = args.settings ? takeLaunchSettingsReport(settings) : undefined
+  const launched = takeLaunchSettingsReport(settings)
+  const report = args.settings ? launched : undefined
   if (!viewTracks(view).some(t => t.configuration.trackId === track.trackId)) {
+    const failed = launched?.failed.map(f => f.error).join('; ')
     throw new Error(
-      `${describeView(session, view)} was asked to show "${track.trackId}" and does not hold it afterwards — jb.sessionSummary() lists what each view shows`,
+      failed
+        ? `${describeView(session, view)} could not show "${track.trackId}": ${failed}`
+        : `${describeView(session, view)} was asked to show "${track.trackId}" and does not hold it afterwards — jb.sessionSummary() lists what each view shows`,
     )
   }
   // 0 skips the settle, so several adds can share one jb.waitReady

@@ -187,6 +187,19 @@ describe('jb.addTrack reports the write its launch made', () => {
     expect(heightOf(jb)).toBe(100)
   })
 
+  it('names why a first show failed rather than only that nothing is shown', async () => {
+    const jb = await jbOverVolvox([lgv])
+    await expect(
+      jb.addTrack({
+        trackId: 'a',
+        settings: { type: 'LinearHicDisplay' },
+        settleMs: 0,
+      }),
+    ).rejects.toThrow(
+      /could not show "a": .*cannot be shown as "LinearHicDisplay"/,
+    )
+  })
+
   it('counts a display property applied only where a snapshot carried it', async () => {
     const jb = await jbOverVolvox([lgv])
     await jb.addTrack({ trackId: 'a', settleMs: 0 })
