@@ -13,7 +13,6 @@ import {
   GRAPH_VIEW_READY,
   graphCutDrawn,
   graphTrack,
-  graphTrackMenu,
   cutNear,
   local,
   PAA_RAMP_DOMAIN,
@@ -1074,10 +1073,6 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
             selector: '[data-testid="cascading-menuitem-graph"]',
           },
           { type: 'waitForSelector', selector: GRAPH_DRAWN },
-          ...graphTrackMenu(ECOLI_SEGMENTS_TRACK, [
-            'Layout: Anchored',
-            'Force-directed (FMMM)',
-          ]),
           {
             type: 'waitForSelector',
             selector: `${GRAPH_DRAWN}[data-layout="force"]`,

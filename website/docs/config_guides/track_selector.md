@@ -40,13 +40,12 @@ Tracks appear in config.json order unless the `hierarchical` settings change it.
 
 The tree's order comes from `sort` alone; to sort tracks by any field, switch to
 the table and click a column header. Users collapse or expand everything with
-"Collapse all categories" / "Expand all categories" in the ☰ menu at the left
-of the filter box. Once a connection adds a group of its own, each group gets a
-row, and these two items move to that row's menu.
+"Collapse all categories" / "Expand all categories" in the menu of the Tracks
+row, and of each connection's group row.
 
-<Figure caption="Every category collapsed from the ☰ menu." src="/img/hierarchical/collapse_toplevelcategories-fs8.png"/>
+<Figure caption="Every category collapsed from the Tracks row menu." src="/img/hierarchical/collapse_toplevelcategories-fs8.png"/>
 
-<Figure caption="Collapse all categories and Expand all categories in the ☰ menu." src="/img/hierarchical/hierarchical_user_menu-fs8.png"/>
+<Figure caption="Collapse all categories and Expand all categories in the Tracks row menu." src="/img/hierarchical/hierarchical_user_menu-fs8.png"/>
 
 ## Folder categories (supertracks)
 
