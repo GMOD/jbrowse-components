@@ -2020,8 +2020,13 @@ async function addTrack(
       `"${args.location}" is a trackId the catalog holds, and location takes a URL or an absolute path: jb.addTrack({ trackId: "${args.location}" }) shows it.`,
     )
   }
-  // trackId beside a file location is how a track config spells the file
-  const named = namesAFile(args.location) ? undefined : args.trackId
+  const addsAFile = namesAFile(args.location)
+  if (addsAFile && args.trackId !== undefined) {
+    throw new Error(
+      `jb.addTrack adds a file under a trackId it makes up, so trackId "${args.trackId}" would be ignored — drop it and read the trackId the answer gives; jb.addTrack({ trackId }) without a location shows a track the catalog holds.`,
+    )
+  }
+  const named = addsAFile ? undefined : args.trackId
   const inCatalog =
     named === undefined ? undefined : session.getTrackById(named)
   // before the add-rights check: showing a track the catalog already holds

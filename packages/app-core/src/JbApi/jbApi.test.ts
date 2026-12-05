@@ -1027,16 +1027,19 @@ describe('addTrack with a trackId the catalog already holds', () => {
     expect(shown).toEqual([])
   })
 
-  // `trackId` beside `location` is how a track CONFIG spells this, and reading
-  // it as the catalog route refused the file the caller asked to add
-  it('adds the file when the location names one', async () => {
-    expect(
-      await jb.addTrack({
-        trackId: 'volvox_alignments',
+  it('refuses a trackId beside a file location rather than dropping it', async () => {
+    await expect(
+      jb.addTrack({
+        trackId: 'my_tracks',
         location: ['https://x.org/a.bw', 'https://x.org/b.bw'],
         show: false,
       }),
-    ).toMatchObject({ adapterType: 'MultiWiggleAdapter' })
+    ).rejects.toThrow(
+      'jb.addTrack adds a file under a trackId it makes up, so trackId "my_tracks" would be ignored — drop it and read the trackId the answer gives; jb.addTrack({ trackId }) without a location shows a track the catalog holds.',
+    )
+    await expect(
+      jb.addTrack({ trackId: 'volvox_alignments', location: '/data/a.bam' }),
+    ).rejects.toThrow(/so trackId "volvox_alignments" would be ignored/)
     expect(shown).toEqual([])
   })
 
