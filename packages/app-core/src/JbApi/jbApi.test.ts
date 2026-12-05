@@ -1512,8 +1512,7 @@ describe('getFeatures', () => {
 // The read is the display's own RPCs on the display's own worker: the
 // sessionId is the adapter config's cache key, which is what a shown track's
 // rpcSessionId is, so an index the display parsed is the one this reuses and
-// a main-thread twin is never built. The synteny take wrote the options third
-// and had them ignored, so that form is accepted too.
+// a main-thread twin is never built.
 describe('getFeatures reads through the RPC', () => {
   const adapter = { type: 'BigBedAdapter', adapterId: 'genes-adapter' }
   const conf = ConfigurationSchema(
