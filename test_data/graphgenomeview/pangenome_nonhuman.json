@@ -324,6 +324,30 @@
     },
     {
       "type": "GraphTrack",
+      "trackId": "bovine_minigraph_walks",
+      "name": "Bovine assemblies through the super-pangenome, read from the walk file",
+      "assemblyNames": ["bosTau9"],
+      "adapter": {
+        "type": "GfaTabixAdapter",
+        "walksUri": "https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.bosTau9",
+        "coarse": {
+          "uri": "https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.fold10000",
+          "format": 2,
+          "aboveBpPerPx": 1000
+        },
+        "assemblyNameToPanSN": {
+          "bosTau9": "bosTau9#0"
+        }
+      },
+      "displays": [
+        {
+          "type": "LinearGraphDisplay",
+          "displayId": "bovine_minigraph_walks-LinearGraphDisplay"
+        }
+      ]
+    },
+    {
+      "type": "GraphTrack",
       "trackId": "bovine_minigraph_tier",
       "name": "Bovine super-pangenome: variants under 10 kb folded (coarse tier)",
       "assemblyNames": ["bosTau9"],

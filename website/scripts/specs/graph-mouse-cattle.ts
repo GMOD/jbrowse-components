@@ -150,7 +150,7 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
       [
         bovineGenes,
         bovineVariants(300),
-        graphTrack('bovine_minigraph_segments', {
+        graphTrack('bovine_minigraph_walks', {
           layout: { mode: 'force', spread: 'compress' },
           nodes: { encoding: { color: { field: 'position' } } },
           height: 240,
@@ -168,7 +168,7 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
       [
         bovineGenes,
         bovineVariants(300),
-        graphTrack('bovine_minigraph_segments', {
+        graphTrack('bovine_minigraph_walks', {
           layout: { mode: 'force', spread: 'compress' },
           nodes: { encoding: { color: { field: 'position' } } },
           height: 320,
@@ -201,7 +201,7 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
       [
         bovineGenes,
         bovineVariants(300),
-        graphTrack('bovine_minigraph_segments', {
+        graphTrack('bovine_minigraph_walks', {
           layout: { mode: 'force', spread: 'compress' },
           nodes: { encoding: { color: { field: 'position' } } },
           height: 600,
@@ -227,7 +227,7 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
             'bovine_bubble_score',
             // Past the adapter's aboveBpPerPx, the graph display cuts the
             // coarse tier; the feature display reads only the fine pair.
-            graphTrack('bovine_minigraph_segments', { height: 260 }),
+            graphTrack('bovine_minigraph_walks', { height: 260 }),
           ],
         },
       ],

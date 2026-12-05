@@ -50,7 +50,7 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
   [deconstruct](#load-the-callset-under-the-graph-at-hspa1a) the graph into a
   callset
 - [`gfatools`](https://github.com/lh3/gfatools) and
-  [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) 5.0.0 or later, to
+  [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) 5.2.0 or later, to
   [index the graph](#build-the-bovine-graph)
 
 <!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,vg,gfatools,gfa-to-tabix -->
@@ -82,7 +82,7 @@ a file you build from OMIA's dump with
 
 | What it is                                                                                   | File                                                                                                                                            |
 | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| The segment and link index                                                                   | [bovine-arsucd12-minigraph.graph.bed.gz](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.graph.bed.gz)                     |
+| Each assembly's walk through the graph, filed by its place on bosTau9                        | [bovine-arsucd12-minigraph.bosTau9.walks.gz](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.bosTau9.walks.gz)             |
 | The bubble index, where assemblies' paths split and rejoin                                   | [bovine-arsucd12-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.bubbles.bed.gz)                 |
 | The overview used for whole chromosomes, with variants under 10 kb folded into the reference | [bovine-arsucd12-minigraph.fold10000.graph.bed.gz](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.fold10000.graph.bed.gz) |
 | The deconstructed callset, a genotype column for each assembly but the reference             | [bovine-arsucd12-minigraph.vcf.gz](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.vcf.gz)                                 |
@@ -92,10 +92,14 @@ a file you build from OMIA's dump with
 
 ## Load the genome and the graph
 
-We'll load the reference the graph is anchored to, then the graph track. Swap
-the prefix in `uri` for the one your
-[indexing commands](#build-the-bovine-graph) wrote, which name the tabix-indexed
-segments and links and the overview.
+We'll load the reference the graph is anchored to, then the graph track. The
+graph track reads the walk file, which lists each assembly's route through the
+graph, as [Build the bovine graph](#build-the-bovine-graph) shows. `walksUri` is
+the file's prefix, and `coarse` names the overview the build folds at 10 kb,
+which the track draws when zoomed out to a whole chromosome. The walk file names
+the reference's sequences `bosTau9#0#chr23`, so `assemblyNameToPanSN` maps the
+assembly to that prefix. The URLs below are our hosted copy, so swap both
+prefixes for your own build's.
 
 ```json addassembly genome=bosTau9
 {
@@ -111,23 +115,19 @@ segments and links and the overview.
 ```json addtrack
 {
   "type": "GraphTrack",
-  "trackId": "bovine_minigraph_segments",
-  "name": "Bovine super-pangenome (rGFA segments)",
+  "trackId": "bovine_minigraph_walks",
+  "name": "Bovine assemblies through the super-pangenome, read from the walk file",
   "assemblyNames": ["bosTau9"],
   "adapter": {
     "type": "GfaTabixAdapter",
-    "uri": "https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph",
-    "format": 2,
+    "walksUri": "https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.bosTau9",
     "coarse": {
       "uri": "https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.fold10000",
       "format": 2,
       "aboveBpPerPx": 1000
-    }
-  },
-  "displays": [
-    { "type": "LinearGraphDisplay" },
-    { "type": "LinearBasicDisplay" }
-  ]
+    },
+    "assemblyNameToPanSN": { "bosTau9": "bosTau9#0" }
+  }
 }
 ```
 
@@ -165,12 +165,13 @@ the graph:
 ## Open chr23 with small variants folded {#overview-of-chr23-with-one-node-per-variant-region}
 
 Turn on **NCBI RefSeq genes (bosTau9)**, **Bovine super-pangenome: variability
-(segments per bubble)** and **Bovine super-pangenome (rGFA segments)** in the
-track selector, then type `chr23` into the location box. Over the whole
-chromosome, the graph track reads its coarse tier, in which every variant under
-10 kb is folded into the reference. As it draws, it also folds each variant
-narrower than 10 pixels, which at this zoom leaves chr23 as one line with its
-genes. The curve of segments per bubble marks where the assemblies differ most.
+(segments per bubble)** and **Bovine assemblies through the super-pangenome,
+read from the walk file** in the track selector, then type `chr23` into the
+location box. Over the whole chromosome, the graph track reads its coarse tier,
+in which every variant under 10 kb is folded into the reference. As it draws, it
+also folds each variant narrower than 10 pixels, which at this zoom leaves chr23
+as one line with its genes. The curve of segments per bubble marks where the
+assemblies differ most.
 
 <Figure caption="Chromosome 23 with RefSeq genes, segments per bubble as a curve, and the graph track." src="/img/pangenome/bovine_whole_chromosome.png" />
 
@@ -351,39 +352,45 @@ trait to a 14.3 kb segment repeated in tandem upstream of _KIT_: white-headed
 breeds have extra copies, and color-headed breeds have a deletion. The Hereford
 reference holds one collapsed copy. Open `chr6:70,080,000-70,180,000`.
 
-<Figure caption="Upstream of KIT with the callset and the graph track, which draws the deletion as a dashed arc." src="/img/pangenome/bovine_kit.png" />
+<Figure caption="Upstream of KIT with the callset and the graph track, in which the thick grey arc is the deletion ten assemblies take." src="/img/pangenome/bovine_kit.png" />
 
 ### Open the TAS2R46 deletion in gaur
 
 _TAS2R46_ encodes a bitter taste receptor. Leonard et al. (2022) found a 17 kb
 deletion in gaur that removes it. Open `chr5:98,575,000-98,615,000`.
 
-<Figure caption="TAS2R46 with the callset and the graph track, which draws the deletion as a dashed arc." src="/img/pangenome/bovine_tas2r46.png" />
+<Figure caption="TAS2R46 with the callset and the graph track, in which gaur's deletion is the thin arc over the gene." src="/img/pangenome/bovine_tas2r46.png" />
 
 ## Build the bovine graph
 
 The Zenodo archive (Leonard et al. 2023) holds one
 [minigraph](https://github.com/lh3/minigraph) graph (Li et al. 2020) per
-autosome. Before indexing, the build script joins them and recovers their rGFA
-tags:
+autosome, each holding every assembly's path as a P line. Each graph numbers its
+segments from 1, so the build script renumbers them before joining the
+autosomes.
 
-- **Joining the autosomes**: each graph numbers its segments from 1, so the
-  script renumbers and concatenates them.
-- **Recovering rGFA tags**: the graphs hold their coordinates in P lines, and
-  [`gfa_paths_to_rgfa.py`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/gfa_paths_to_rgfa.py)
-  converts them back into `SN`/`SO`/`SR` tags (each segment's contig, offset and
-  rank).
+### Make the walk file
 
-The commands below write the segment and link index and the coarse tier, in the
-contig layout, and the bubbles. The graph track's `uri` is the prefix the first
-command writes.
+The walk file comes straight from the P lines. The build script names each in
+PanSN, `<assembly>#0#chr23` with the Hereford path renamed `bosTau9`, shifts
+chromosome 23's segment ids up by 230,000,000, and joins the 29 graphs into
+`walks.gfa.gz`. Then:
 
 <!-- from: scripts/build_bovine_pangenome.sh -->
 
 ```bash
-# --layout contig: each segment under its coordinate on its source contig
-gfa-to-tabix bovine-arsucd12-minigraph.rgfa.gz --layout contig -o bovine-arsucd12-minigraph
+# --walks: write bovine-arsucd12-minigraph.bosTau9.walks.gz and its index, in
+#   bosTau9's coordinates
+gfa-to-tabix walks.gfa.gz --walks --refs bosTau9 -o bovine-arsucd12-minigraph
 ```
+
+### Make the bubbles and the coarse tier
+
+Both read an rGFA, whose `SN`/`SO`/`SR` tags give each segment's contig, offset
+and rank.
+[`gfa_paths_to_rgfa.py`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/gfa_paths_to_rgfa.py)
+recovers those tags from the P lines and writes the joined graph as
+`bovine-arsucd12-minigraph.rgfa.gz`.
 
 <!-- from: scripts/build_bovine_pangenome.sh -->
 
@@ -397,7 +404,8 @@ tabix -f -C -p bed bovine-arsucd12-minigraph.bubbles.bed.gz
 <!-- from: scripts/build_bovine_pangenome.sh -->
 
 ```bash
-# --below: fold variants under 10 kb into the reference, in the same layout
+# --below: fold variants under 10 kb into the reference
+# --layout contig: each segment under its coordinate on its source contig
 gfa-to-tabix fold bovine-arsucd12-minigraph.rgfa.gz --below 10000 --layout contig -o bovine-arsucd12-minigraph.fold10000
 ```
 
@@ -409,7 +417,7 @@ GB Zenodo archive, then:
 
 - joins the autosomes' graphs and recovers their rGFA tags, and stops if the
   reference path's chromosome lengths differ from bosTau9's
-- indexes the graph, its bubbles and the coarse tier with the commands above
+- writes the walk file, the bubbles and the coarse tier with the commands above
 - deconstructs the callset with the `vg deconstruct` call above, one chromosome
   at a time
 

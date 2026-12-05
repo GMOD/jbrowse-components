@@ -120,6 +120,21 @@ Files
                                                                file is the
                                                                coarse tier
 
+  bovine-arsucd12-minigraph.bosTau9.walks.gz      21,180,870   each assembly's
+                                    .idx               1,043   path through the
+                                                               graph, its P
+                                                               line, in walk
+                                                               format 8
+                                                 348 paths (12 assemblies x 29
+                                                 chromosomes), none left out
+
+     Added 2026-12-05. The P lines of the 29 Zenodo graphs, renamed in PanSN
+     (<assembly>#0#chr<k>, HER renamed bosTau9) and their segment ids shifted
+     by k * 10,000,000, as the rGFA numbers them without its `s`, then joined
+     and written by gfa-to-tabix 5.2.0 --walks --refs bosTau9. GfaTabixAdapter
+     takes the prefix bovine-arsucd12-minigraph.bosTau9 as walksUri, with
+     assemblyNameToPanSN { "bosTau9": "bosTau9#0" }.
+
   bovine-arsucd12-minigraph.alleles.bed.gz         4,397,871   one row per
                                     .tbi             723,819   allele the graph
                                                                holds, derived
@@ -210,6 +225,10 @@ How they were built
   gfa-to-tabix fold bovine-arsucd12-minigraph.rgfa.gz --below 10000 \
     --layout contig -o bovine-arsucd12-minigraph.fold10000
 
+  # walk file: the P lines renamed and renumbered into walks.gfa.gz by
+  # build_bovine_pangenome.sh's walks stage, then
+  gfa-to-tabix walks.gfa.gz --walks --refs bosTau9 -o bovine-arsucd12-minigraph
+
   gfatools: https://github.com/lh3/gfatools
   Built 2026-09-02 with gfatools 0.5-r296 (git HEAD, reported as 0.5-r296-dirty),
   htslib bgzip/tabix 1.13. The bubbles and VCF .csi indexes were added
@@ -220,6 +239,11 @@ Using them
 
   https://jbrowse.org/jb2/docs/tutorials/pangenome_hprc/ describes the same
   five tracks on the human graph; the shapes are identical here.
+
+  The JBrowse tutorial's graph track reads the walk file: GfaTabixAdapter
+  takes walksUri
+    https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.bosTau9
+  with the coarse tier below as its coarse uri.
 
   GfaTabixAdapter takes the shared prefix (no suffix), with "format": 2 for
   the .graph.bed.gz file:

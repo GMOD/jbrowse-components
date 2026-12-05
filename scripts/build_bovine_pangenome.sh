@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 #
 # Reproducibly rebuild the bovine super-pangenome demo hosted at
-# https://jbrowse.org/demos/bovine_pangenome/ — the five tabix-indexed BED
-# projections that let JBrowse query a locus of the graph without downloading
-# it, plus the rGFA they are derived from.
+# https://jbrowse.org/demos/bovine_pangenome/ — the walk file and the
+# tabix-indexed projections that let JBrowse query a locus of the graph without
+# downloading it, plus the rGFA they are derived from.
 #
 # This is a REDISTRIBUTION WITH MODIFICATIONS, not original data. The graphs are
 # published with:
@@ -21,8 +21,7 @@
 # only `minigraph` is projected here (2.6 GB of the 12 GB). `pggb` (23.7 GB) and
 # `cactus` (26.1 GB) are base-level and state their coordinates in P/W lines
 # rather than rGFA tags, so gfa-to-tabix, which reads P and W lines, is what would read them — see
-# "Going base-level" at the foot of this file, which is also the route to
-# carriage.
+# "Going base-level" at the foot of this file.
 #
 # THE ONE THING TO KNOW: the published minigraph graphs are not rGFA. Their
 # header says VN:Z:1.1, their S lines are `S <id> <seq>` with no SN/SO/SR
@@ -32,11 +31,12 @@
 # chromosome must sum to bosTau9's own length for that chromosome or the script
 # refuses. Rank above 0 is a CONVENTION here, not a measurement — see CAVEAT 1
 # in that helper. A segment's rank therefore means "first of the twelve in the
-# order below that carries this segment", and never carriage.
+# order below that carries this segment", and never carriage: the walk file,
+# written from the same P lines, is what says which assembly takes which path.
 #
 # Requires: curl, tar, md5sum, python3, gfatools, vg, gawk (as `awk`), sort,
-#           gzip, bgzip/tabix (htslib), node (npx) and gfa-to-tabix 5.0.0 or later,
-#           for the index and the coarse tier
+#           gzip, bgzip/tabix (htslib), node (npx) and gfa-to-tabix 5.2.0 or later,
+#           for the index, the coarse tier and the walk file
 # Usage:    bash scripts/build_bovine_pangenome.sh [outdir]
 #
 # Roughly 30 min after the download, most of it the rGFA reconstruction and the
@@ -76,6 +76,7 @@ PREFIX=bovine-arsucd12-minigraph
 # The reference FIRST; this order is what SR reflects, and it is the order the P
 # lines appear in, which is the only ordering the published graphs state.
 PATHS=HER,ANG,BIS,BRA,BSW,GAU,HIG,NEL,OBV,PIE,SIM,YAK
+REF_PATH="${PATHS%%,*}"
 
 TARBALL=Zenodo_pangenomes.tar.gz
 TARBALL_SIZE=12851169131
@@ -185,12 +186,42 @@ echo "=== coarse tier: variants under 10 kb folded into the reference ==="
 [ -s "$PREFIX.fold10000.graph.bed.gz" ] ||
   gfa-to-tabix fold "$PREFIX.rgfa.gz" --below 10000 --layout contig -o "$PREFIX.fold10000"
 
+echo "=== walks: each assembly's P line, as the JBrowse graph track reads it ==="
+# The published graphs already hold every assembly's path, so the walk file
+# needs no mapping: the 29 graphs are joined with the segment ids the rGFA
+# gives them (chromosome k adds k * 10,000,000), and each P line is named in
+# PanSN, <assembly>#0#chr<k>, with the reference renamed bosTau9.
+if [ ! -s "$PREFIX.bosTau9.walks.gz" ]; then
+  for k in $(seq 1 29); do
+    awk -F'\t' -v OFS='\t' -v k="$k" -v ref="$REF_PATH" '
+      BEGIN { off = k * 10000000 }
+      $1 == "H" { if (k == 1) print; next }
+      $1 == "S" { $2 += off }
+      $1 == "L" { $2 += off; $4 += off }
+      $1 == "P" {
+        $2 = ($2 == ref ? "bosTau9" : $2) "#0#chr" k
+        n = split($3, steps, ",")
+        for (i = 1; i <= n; i++) {
+          id = substr(steps[i], 1, length(steps[i]) - 1)
+          steps[i] = (id + off) substr(steps[i], length(steps[i]))
+        }
+        $3 = steps[1]
+        for (i = 2; i <= n; i++) $3 = $3 "," steps[i]
+      }
+      { print }
+    ' "Zenodo/minigraph/$k.gfa"
+  done | gzip > walks.gfa.gz.tmp
+  mv walks.gfa.gz.tmp walks.gfa.gz
+  # --walks: write $PREFIX.bosTau9.walks.gz and its index, in bosTau9's
+  #   coordinates
+  gfa-to-tabix walks.gfa.gz --walks --refs bosTau9 -o "$PREFIX"
+fi
+
 echo "=== variant route: vg deconstruct per chromosome ==="
 # The graph route above and this are the two halves the HPRC tutorial names:
-# "the sv.gfa is the graph route; the VCF is the variant route". The graph
-# cannot state carriage -- rGFA has nowhere to put it -- so allele frequency and
-# per-sample burden come from here, and this is the only file in the set with a
-# GT column per assembly.
+# "the sv.gfa is the graph route; the VCF is the variant route". The walk file
+# gives each assembly's path, while allele frequency and per-sample burden come
+# from here, the only file in the set with a GT column per assembly.
 #
 # It is cheap because it is SV-resolution, which is the resolution the whole
 # demo is at: measured on chr25, `vg convert` 1.6 s and `vg deconstruct` 0.42 s
@@ -199,7 +230,6 @@ echo "=== variant route: vg deconstruct per chromosome ==="
 # The INFO vocabulary comes out AC/AF/AN/AT/NS/LV, which is what
 # generatePangenomeData.ts in GMOD/jb2hubs already parses, and LV means the
 # site's own `INFO.LV[0]==0 && alleleLength>=50` filter applies unchanged.
-REF_PATH="${PATHS%%,*}"
 if [ ! -s "$PREFIX.vcf.gz" ]; then
   mkdir -p vcf
   for k in $(seq 1 29); do
@@ -256,10 +286,10 @@ no versioning. Target prefix demos/bovine_pangenome/. A README.txt carrying this
 provenance ships beside the data; see agent-docs/reference/HOSTING.md.
 
 Serving it: website/pangenome-config/bovine-arsucd12.json in GMOD/jb2hubs is the
-config that names these files. GfaTabixAdapter takes the shared PREFIX with no
-suffix and "format": 2, and appends .graph.bed.gz itself; MinigraphBubbleAdapter takes the bubbles
-file directly. Stable names are PanSN with bosTau9 as the reference's
-sample, the assembly's own name, so no track needs an assemblyNameToPanSN map.
+config that names these files. GfaTabixAdapter takes bovine-arsucd12-minigraph.bosTau9 as
+walksUri with assemblyNameToPanSN { "bosTau9": "bosTau9#0" }, or the shared
+PREFIX with no suffix and "format": 2 for the segment index; MinigraphBubbleAdapter
+takes the bubbles file directly.
 
 Published variants the callset reproduces, carriers read off its GT columns:
   chr1:2,429,329     Celtic POLLED 202 bp duplication-insertion  ANG
@@ -272,8 +302,7 @@ Published variants the callset reproduces, carriers read off its GT columns:
                      (Leonard et al. 2022)
 
 GOING BASE-LEVEL. The tarball's `pggb` and `cactus` sets state per-assembly
-walks, so gfa-to-tabix over one of them emits the same five files WITH the
-SB:H: carriage bits that rGFA cannot express, and `vg deconstruct` a base-level
+walks at base level, where the minigraph walk file stops at structure, and `vg deconstruct` a base-level
 VCF where this one stops at structure. That would make the bovine set a peer of
 demos/hprc rather than a structural-resolution sibling, and it needs no new
 download:
