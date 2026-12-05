@@ -97,6 +97,7 @@ describe('the tree routes the agent docs name', () => {
           onAssemblies('elsewhere', ['other']),
           onAssemblies('both', ['other', 'volvox']),
           { ...track('nowhere'), assemblyNames: [] },
+          onAssemblies('unknown', ['notInTheSession']),
         ],
       },
     })
@@ -249,11 +250,11 @@ describe('the tree routes the agent docs name', () => {
 
   it('shows a track on the view assembly, an alias of it, one of its assemblies, or none declared', async () => {
     const { view, shown, errors } = await overTwoAssemblies()
-    for (const trackId of ['here', 'aliased', 'both', 'nowhere']) {
+    for (const trackId of ['here', 'aliased', 'both', 'nowhere', 'unknown']) {
       await view.launchTrack(trackId)
     }
     expect(errors()).toEqual([])
-    expect(shown()).toEqual(['here', 'aliased', 'both', 'nowhere'])
+    expect(shown()).toEqual(['here', 'aliased', 'both', 'nowhere', 'unknown'])
   })
 
   it('leaves a track the caller hands its config inline to the caller', async () => {

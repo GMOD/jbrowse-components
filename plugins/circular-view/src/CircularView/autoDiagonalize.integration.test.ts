@@ -111,9 +111,9 @@ test('a second pass over the same circle moves nothing', async () => {
   expect(JSON.stringify(view.displayedRegions)).toBe(before)
 }, 40000)
 
-// A ribbon track aligning neither genome on the circle never fetches, so it
-// never loads, and the reorder must not wait for it
-test('a ribbon track off the circle does not hold up the reorder', async () => {
+// A ribbon track aligning neither genome on the circle is refused at launch,
+// and the reorder must not wait for it
+test('a ribbon track off the circle is refused and does not hold up the reorder', async () => {
   const view = await launch(
     true,
     session => {
@@ -132,7 +132,7 @@ test('a ribbon track off the circle does not hold up the reorder', async () => {
     },
     ['aln', 'offCircle'],
   )
-  expect(view.tracks).toHaveLength(2)
+  expect(view.tracks.map(t => t.configuration.trackId)).toEqual(['aln'])
   expect(view.displayedRegions.some(r => r.reversed)).toBe(true)
 }, 40000)
 

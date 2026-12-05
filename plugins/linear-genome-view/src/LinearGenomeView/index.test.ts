@@ -1918,6 +1918,9 @@ test('navToLocString with human assembly', async () => {
       get(str: string) {
         return self.assemblies.get(str)
       },
+      getCanonicalAssemblyName(name: string) {
+        return self.assemblies.has(name) ? name : undefined
+      },
 
       loadingAssembly(names: string[]) {
         return names
@@ -2422,6 +2425,9 @@ describe('TrackInit with display configuration', () => {
         },
         get(str: string) {
           return self.assemblies.get(str)
+        },
+        getCanonicalAssemblyName(name: string) {
+          return self.assemblies.has(name) ? name : undefined
         },
 
         async waitForAssembly(str: string) {

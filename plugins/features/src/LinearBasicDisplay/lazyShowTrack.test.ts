@@ -80,7 +80,10 @@ function createView() {
     })
     .volatile(() => ({
       rpcManager: { call: jest.fn() },
-      assemblyManager: { get: () => undefined },
+      assemblyManager: {
+        get: () => undefined,
+        getCanonicalAssemblyName: () => undefined,
+      },
     }))
     .views(() => ({
       getTrackById(id: string) {

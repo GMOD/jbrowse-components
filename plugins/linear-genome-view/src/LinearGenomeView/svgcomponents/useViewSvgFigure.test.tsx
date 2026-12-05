@@ -198,6 +198,9 @@ function initialize() {
       get(name: string) {
         return self.assemblies.get(name)
       },
+      getCanonicalAssemblyName(name: string) {
+        return self.assemblies.has(name) ? name : undefined
+      },
       isValidRefName(str: string) {
         return str === 'ctgA' || str === 'ctgB'
       },

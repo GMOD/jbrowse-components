@@ -1,5 +1,5 @@
 import { editableConfig } from '@jbrowse/core/util'
-import { allSessionTracks, trackCatalogEntry } from '@jbrowse/core/util/tracks'
+import { trackCatalog, trackCatalogEntry } from '@jbrowse/core/util/tracks'
 import { addDisposer, types } from '@jbrowse/mobx-state-tree'
 import { autorun, computed } from 'mobx'
 
@@ -206,9 +206,11 @@ export function TracksManagerSessionMixin(pluginManager: PluginManager) {
            */
           get trackCatalog() {
             return [
-              ...allSessionTracks(self),
-              ...Object.values(sequencesWithEdits.get()),
-            ].map(conf => trackCatalogEntry(conf, self))
+              ...trackCatalog(self),
+              ...Object.values(sequencesWithEdits.get()).map(conf =>
+                trackCatalogEntry(conf, self),
+              ),
+            ]
           },
           /**
            * #method
