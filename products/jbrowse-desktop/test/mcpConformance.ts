@@ -496,7 +496,7 @@ try {
   )
   const drained = await run("return 'again'")
   check(
-    'each page error is delivered once',
+    'a page error the envelope delivered is not delivered again',
     drained.pageErrors === undefined,
     drained.pageErrors,
   )
