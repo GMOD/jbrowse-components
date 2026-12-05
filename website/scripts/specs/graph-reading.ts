@@ -312,7 +312,7 @@ const nntHalosSpec: ScreenshotSpec = {
       maxWidth: 330,
       leader: true,
       anchor: { graphNode: 'ins:130037900:16471:130037902+' },
-      dx: 160,
+      dx: 90,
       dy: 40,
     },
   ],

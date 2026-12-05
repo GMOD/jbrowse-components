@@ -2,8 +2,8 @@
 #
 # Reproducibly rebuild the mouse strain pangenome demo hosted at
 # https://jbrowse.org/demos/mouse_pangenome/ — a minigraph graph BUILT HERE from
-# published assemblies, plus the five tabix-indexed BED projections that let
-# JBrowse query a locus without downloading the graph.
+# published assemblies, plus the tabix-indexed projections and the walk file
+# that let JBrowse query a locus without downloading the graph.
 #
 # Unlike the bovine set beside it, no pangenome graph was ever published for
 # these assemblies: Helmy et al. 2026 (Cell Genomics S2666-979X(25)00330-1),
@@ -21,17 +21,13 @@
 #
 # THE ONE THING TO KNOW: minigraph emits rGFA natively, so SN/SO/SR are read
 # from the graph rather than reconstructed — the difference from the bovine set.
-# But minigraph writes NO P or W lines, so this graph cannot say which strain
-# carries which allele. A line census of the finished rGFA finds H, S and L
-# only; a segment's rank is minigraph's construction order, NOT carriage, and
-# there is no argument that recovers carriage from this file — the information
-# is not in it. Getting carriage for
-# mouse means either `minigraph --call` per assembly (bubble resolution, and it
-# also yields a VCF via misc/mgutils.js merge) or rebuilding with
-# minigraph-cactus, which writes per-haplotype walks. See the foot of this file.
-# The walks stage takes a third route: it maps each strain once more with
-# `minigraph --vc` and writes its path through the graph as a walk file, which
-# the JBrowse graph track reads.
+# But minigraph writes NO P or W lines, so the rGFA alone cannot say which strain
+# carries which allele: a segment's rank is minigraph's construction order, NOT
+# carriage. The walks stage recovers carriage by mapping each strain back onto
+# its chromosome's graph with `minigraph --vc` and writing each strain's path as
+# a walk file, which the JBrowse graph track reads. Those paths are alignments at
+# minigraph's resolution, broken where an alignment fails (repeat arrays break
+# them most), not genotype calls; the foot of this file has the routes to calls.
 #
 # Requires: curl, gzip, samtools, bgzip + tabix (htslib), minigraph, gfatools,
 #           gawk (as `awk`), sort, flock, xargs, perl, python3, node (npx) and
@@ -41,7 +37,8 @@
 #
 # Expensive and long: 27.4 h of minigraph wall time over the 21 chromosomes when
 # run two at a time at 8 threads, chrX longest at 3 h 50 m and chr19 shortest at
-# 22 m, plus ~30 GB of downloads and ~50 GB of extracted per-chromosome FASTA.
+# 22 m, then ~4 h for the walks stage's 359 mappings run ten at a time, plus
+# ~30 GB of downloads and ~50 GB of extracted per-chromosome FASTA.
 # Every stage is skipped when its output exists and each chromosome takes a lock,
 # so a re-run resumes and two runners can share the work.
 #
@@ -363,7 +360,8 @@ re-uploads the corpus and, if the .gz and its index are synced in separate
 passes, leaves fresh data against a stale index in the bucket. Rebuild the
 indexes alongside the data, always.
 
-GETTING CARRIAGE, which this graph cannot express. Two routes, and they are not
+GENOTYPE CALLS, which the walk file is not: it holds each strain's alignment
+path, broken where the alignment fails. Two routes to calls, and they are not
 equivalent:
 
   minigraph --call, against the graph that already exists. Per assembly:

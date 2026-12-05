@@ -55,8 +55,10 @@ Colin prefers graph tracks on the walk format over the segment index.
   `/mnt/sdb/cdiesh/mouseWalks/` (`walks.sh`: 359 per-chromosome `--vc` maps,
   ten at a time at up to 75 GB, about four hours). Its callouts anchor on the
   walk graph's merged nodes (`ins:130037900:16471:130037902` at Nnt,
-  `110010677~110010688` at Dock2). **Drop `mouse_minigraph_segments` with
-  `rice_minigraph_segments` after the next docs deploy.**
+  `110010677~110010688` at Dock2). Dock2 is a tandem repeat array, where
+  walks break and two assemblies of one strain take different paths, so its
+  "lacks" callout says mm39, not C57BL/6J. **Drop `mouse_minigraph_segments`
+  with `rice_minigraph_segments` after the next docs deploy.**
 - **Move the other pangenome pages to the walk file**, one per pass: bovine,
   C. elegans, then jb2hubs' portal, which still reads the fly, rice and mouse
   segment indexes (so those builds keep writing them).

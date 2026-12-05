@@ -124,7 +124,11 @@ Files
                                             from-gaf and --walks --refs mm39.
                                             GfaTabixAdapter takes the prefix
                                             mouse-mm39-minigraph.mm39 as
-                                            walksUri
+                                            walksUri. A walk breaks where the
+                                            contig and the graph part by more
+                                            than 1 kb, so in a repeat array a
+                                            path's strain count is a lower
+                                            bound
 
 Retired files
 -------------

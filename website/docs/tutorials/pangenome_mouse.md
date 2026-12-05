@@ -20,7 +20,7 @@ paths split and rejoin, by how many segments each holds, and open the densest
 that fits a window. We:
 
 - open the graph track with bubble halos at _Nnt_, then the liftOver lanes that
-  show which strains have the gene
+  show which strains have the deleted exons
 - rank the bubbles file by segment count and open the densest that fits a
   window, at _Dock2_
 - load the graph and its bubbles as tracks on mm39 in your own JBrowse
@@ -98,15 +98,15 @@ strains' intact gene is an insertion. To see it:
   [chr13 on the portal page](https://genomes.jbrowse.org/pangenomes/mouse/?region=chr13)
   and press **Open in JBrowse**, which opens the whole chromosome with the
   graph's variants under 10 kb folded into the reference.
-- Type `chr13:119,440,000-119,600,000` to draw the segments there.
+- Type `chr13:119,440,000-119,600,000` to draw the graph there.
 - In the graph track's menu, tick **Show → Show bubble halos**.
 - Turn on the bubbles track in the track selector.
 
 <Figure caption="Nnt with the RefSeq genes and the bubbles track above the force-directed graph track. The bubble inside Nnt is the sequence the other strains have and C57BL/6J lacks." src="/img/pangenome/graph_mouse_nnt_halos.png" />
 
-The graph records each strain's allele as a segment, so we read which strains
-have the exons from mm39's liftOver chains, one lane per strain assembly. We'll
-open them at the same gene:
+The graph's line thickness counts the strains on each path. To see which strains
+have the exons, we'll open mm39's liftOver chains at the same gene, one lane per
+strain assembly:
 
 - Open
   [mm39 on staging.genomes.jbrowse.org](https://staging.genomes.jbrowse.org/ucsc/mm39/)

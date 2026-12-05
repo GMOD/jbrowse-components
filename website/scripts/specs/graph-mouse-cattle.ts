@@ -68,12 +68,12 @@ const dock2Spec: ScreenshotSpec = {
     },
     {
       type: 'text',
-      text: 'sequence C57BL/6J lacks',
+      text: 'repeat sequence mm39 lacks',
       fontSize: 18,
       leader: true,
       anchor: { graphNode: 'ins:110010732:2826:110010735+' },
-      dx: 60,
-      dy: 210,
+      dx: 260,
+      dy: -200,
     },
   ],
 }
