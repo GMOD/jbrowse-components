@@ -67,7 +67,7 @@
         "type": "LinearGenomeView",
         "assembly": "hg38",
         "loc": "chr1:47,189,833..47,259,832",
-        "tracks": ["genes", "tal1_variants"]
+        "tracks": ["genes", { "trackId": "tal1_variants", "height": 100 }]
       }
     ]
   }
