@@ -580,7 +580,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_cattle/
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_nonhuman.json
 - https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.bubbles.bed.gz
 - https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.fold10000.graph.bed.gz
-- https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.graph.bed.gz
 - https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.samples.tsv
 - https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.vcf.gz
 - https://jbrowse.org/ucsc/bosTau9/ncbiRefSeq.gff.gz
