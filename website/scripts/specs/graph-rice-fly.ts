@@ -287,12 +287,12 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
         CYP28D1_RECORD,
         'Canton-S_A1',
         'A1, 11 kb longer',
-        260,
+        -420,
         -10,
       ),
-      rowCallout(fly, CYP28D1_RECORD, 'BOG1_A2', 'A2, 15 kb longer', 260, -10),
-      rowCallout(fly, CYP28D1_RECORD, 'BER1_B1', 'B1, 38 kb longer', 260, 40),
-      rowCallout(fly, CYP28D1_RECORD, 'RVC3_B4', 'B4, 6.1 kb longer', 260, 90),
+      rowCallout(fly, CYP28D1_RECORD, 'BOG1_A2', 'A2, 15 kb longer', -420, -10),
+      rowCallout(fly, CYP28D1_RECORD, 'BER1_B1', 'B1, 38 kb longer', -420, 40),
+      rowCallout(fly, CYP28D1_RECORD, 'RVC3_B4', 'B4, 6.1 kb longer', -420, 90),
       graphCallout(
         fly,
         'ins:13610:15668:13612+',
@@ -782,7 +782,7 @@ export const flyThreadsSpecs: ScreenshotSpec[] = [
     ],
     contigs: { GUM_HiFi: 'chr3', SAM_HiFi: 'chr3' },
     annotations: [
-      loopCallout(DOC_NODE, "dm6's Doc, which Canton-S_A1 shares", 140, 100),
+      loopCallout(DOC_NODE, "dm6's Doc, which Canton-S_A1 shares", -40, -100),
       {
         type: 'text',
         text: 'seven strains walk straight past it',
