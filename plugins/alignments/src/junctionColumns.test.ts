@@ -88,7 +88,7 @@ test('a junction the band cannot hang is not shown, whatever the filter passes',
   expect(shown).toContain(false)
 })
 
-test("a junction is filed under its start's region, else its end's, else the first its span crosses, else the first", () => {
+test("a junction is filed under its start's region, else its end's, else the first on its reference that its span crosses, else the first", () => {
   const spans = [
     [1500, 5500],
     [500, 5500],
@@ -117,6 +117,7 @@ test("a junction is filed under its start's region, else its end's, else the fir
       { refName: 'chr2', start: 0, end: 1000 },
       { refName: 'chr1', start: 1000, end: 2000 },
       { refName: 'chr1', start: 5000, end: 6000 },
+      { refName: 'chr3', start: 3500, end: 3600 },
     ]),
     { junction: () => '#000000' },
     { junctions: { minReads: 0 } },
