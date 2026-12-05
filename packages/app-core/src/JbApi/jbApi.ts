@@ -2331,7 +2331,7 @@ async function setSession(
     )
   }
   const next = {
-    ...(getSnapshot(session) as Record<string, unknown>),
+    ...getSnapshot<Record<string, unknown>>(session),
     ...document,
   }
   // a lazily registered view or display type is not in the session's type union
@@ -2342,7 +2342,7 @@ async function setSession(
   )) {
     session.notifyError(problem)
   }
-  const previous = getSnapshot(session)
+  const previous = getSnapshot<Record<string, unknown>>(session)
   const refused = failureOf(() => {
     typecheck(getType(session), next)
   })
