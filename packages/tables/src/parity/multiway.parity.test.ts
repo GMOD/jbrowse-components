@@ -1,5 +1,7 @@
 import { colorKeyTables } from '@jbrowse/core/ui/rampKey'
 import {
+  abgrAlpha,
+  abgrToHex,
   cssColorToHex,
   cssColorToNormalizedRgba,
 } from '@jbrowse/core/util/colorBits'
@@ -12,7 +14,11 @@ import {
 
 import { ribbonThinFade } from '../../../../plugins/linear-comparative-view/src/LinearSyntenyDisplay/syntenyRibbonPath.ts'
 import { KIND_BASE_TILE } from '../../../../plugins/linear-comparative-view/src/LinearSyntenyRPC/syntenyKinds.ts'
-import { MULTIWAY_FADE_THIN } from '../../../../plugins/linear-comparative-view/src/MultiWaySyntenyDisplay/multiwayRenderTypes.ts'
+import { glyphsKey } from '../../../../plugins/linear-comparative-view/src/MultiWaySyntenyDisplay/multiwayGeometry.ts'
+import {
+  MULTIWAY_FADE_THIN,
+  PX_ORIGIN,
+} from '../../../../plugins/linear-comparative-view/src/MultiWaySyntenyDisplay/multiwayRenderTypes.ts'
 import { createTablesEngine } from '../index.ts'
 import {
   ALIASED_COPIES,
@@ -42,6 +48,7 @@ type MultiwayModel = Awaited<ReturnType<typeof standUpMultiway>>
 const MULTIWAY_DECISIONS = [
   'lanes',
   'segments',
+  'laneInk',
   'blocks',
   'ribbons',
   'alignments',
@@ -106,6 +113,27 @@ function onView(a: number, b: number, width: number) {
   const right = Math.min(Math.max(a, b), width)
   return left < right ? [[roundedPx(left), roundedPx(right)]] : []
 }
+
+/** a packed glyph color as it shows on the band's ground */
+function onBand(packed: number) {
+  return cssColorToHex(
+    blendOverGround(
+      abgrToHex(packed),
+      abgrAlpha(packed) / 255,
+      bandGroundColor(),
+    ),
+  )
+}
+
+interface InkMark {
+  x: number[]
+  y: number
+  height: number
+  color: string
+}
+
+const byInkMark = (a: InkMark, b: InkMark) =>
+  (a.x[0] ?? 0) - (b.x[0] ?? 0) || a.color.localeCompare(b.color)
 
 const columnName = (name: string) => (name === 'mappingQual' ? 'mapq' : name)
 
@@ -252,6 +280,38 @@ function multiwayParity(
               )
             : [],
         ),
+        laneInk: stack.lanes.map((l, row) => {
+          const cell = display.laneCells.cells.get(glyphsKey(row))
+          const d = cell?.kind === 'glyphs' ? cell.data : undefined
+          const at = (positions: Uint32Array, i: number) =>
+            onView(
+              (positions[i * 2] ?? 0) - PX_ORIGIN,
+              (positions[i * 2 + 1] ?? 0) - PX_ORIGIN,
+              width,
+            )
+          return d && (l.isAnchor || l.frame)
+            ? [
+                ...Array.from(d.rectColors, (color, i) =>
+                  at(d.rectPositions, i).map(x => ({
+                    x,
+                    y: d.rectYs[i] ?? 0,
+                    height: d.rectHeights[i] ?? 0,
+                    color: onBand(color),
+                  })),
+                ).flat(),
+                ...Array.from(d.lineColors, (color, i) =>
+                  at(d.linePositions, i).map(x => ({
+                    x,
+                    y: d.lineYs[i] ?? 0,
+                    height: 0,
+                    color: onBand(color),
+                  })),
+                ).flat(),
+              ]
+                .sort(byInkMark)
+                .map(m => ({ ...m, x: m.x.map(nearPx), y: roundedPx(m.y) }))
+            : []
+        }),
         blocks: stack.lanes
           .flatMap((lane, i) =>
             [...lane.placements].flatMap(
@@ -322,6 +382,39 @@ function multiwayParity(
         ),
       )
       const r = t.ribbons
+      const bar = t.glyph.sequenceBarPx
+      const middle = (lane: number) =>
+        ((t.lanes.yTop[lane] ?? 0) + (t.lanes.yBottom[lane] ?? 0)) / 2
+      const laneInk = lanes.map((_, i) =>
+        [
+          ...t.segments.lane.flatMap((lane, k) =>
+            lane === i
+              ? onView(t.segments.x1[k] ?? 0, t.segments.x2[k] ?? 0, width).map(
+                  x => ({
+                    x,
+                    y: t.segments.bar[k] ? middle(i) - bar / 2 : middle(i),
+                    height: t.segments.bar[k] ? bar : 0,
+                    color: t.segments.color[k] ?? '',
+                  }),
+                )
+              : [],
+          ),
+          ...t.holes.lane.flatMap((lane, k) =>
+            lane === i
+              ? onView(t.holes.x1[k] ?? 0, t.holes.x2[k] ?? 0, width).map(
+                  x => ({
+                    x,
+                    y: middle(i) - bar / 2,
+                    height: bar,
+                    color: t.holes.color[k] ?? '',
+                  }),
+                )
+              : [],
+          ),
+        ]
+          .sort(byInkMark)
+          .map(m => ({ ...m, y: roundedPx(m.y) })),
+      )
       return {
         lanes: lanes.map(l => ({
           assembly: l.assembly,
@@ -336,6 +429,7 @@ function multiwayParity(
           yBottom: l.yBottom,
         })),
         segments,
+        laneInk,
         blocks: t.blocks.lane
           .map((lane, i) => ({
             lane,

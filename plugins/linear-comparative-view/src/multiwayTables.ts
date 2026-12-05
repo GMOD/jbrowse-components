@@ -20,6 +20,7 @@ import { types } from '@jbrowse/mobx-state-tree'
 import {
   PRESET_ATTRIBUTES,
   bandGroundColor,
+  bandInk,
   blendOverGround,
   comparativeFrame,
   declaredAttributes,
@@ -79,7 +80,7 @@ import {
   laneSourceViews,
   unalignedLaneViews,
 } from './MultiWaySyntenyDisplay/laneRowViews.ts'
-import { laneGeometry } from './MultiWaySyntenyDisplay/laneStack.ts'
+import { laneGeometry, laneHoles } from './MultiWaySyntenyDisplay/laneStack.ts'
 import {
   decideLanesOn,
   laneFrameOn,
@@ -103,6 +104,7 @@ import {
   ribbonColorScales,
 } from './MultiWaySyntenyDisplay/legend.ts'
 import {
+  SEQUENCE_BAR_PX,
   buildRibbonGeometry,
   drawsSequenceBar,
   mismatchCss,
@@ -474,8 +476,10 @@ type RegionOn = (lane: Lane, x1: number, x2: number) => number
 
 /**
  * Each lane, and each stretch of its sequence across the view with the px it
- * spans and the region it lies on: the anchor's regions end to end, or a
- * mate lane's frame cut at the holes it opens.
+ * spans, the region it lies on and its ink: the anchor's regions end to end,
+ * or a mate lane's frame cut at the holes it opens. An alignment lane draws
+ * its stretches as a `sequenceBarPx` bar, `bar`, and boxes each hole in the
+ * bar's place; any other lane draws a hairline.
  */
 function laneTables(
   { lanes, glyphHeight }: LaneStack,
@@ -503,7 +507,23 @@ function laneTables(
     end: [] as number[],
     x1: [] as number[],
     x2: [] as number[],
+    color: [] as string[],
+    bar: [] as boolean[],
   }
+  const holes = {
+    lane: [] as number[],
+    region: [] as number[],
+    chrom: [] as string[],
+    at: [] as number[],
+    bp: [] as number[],
+    x1: [] as number[],
+    x2: [] as number[],
+    color: [] as string[],
+  }
+  const ink = bandInk()
+  const barColor = onBandGround(ink.sequence)
+  const lineColor = onBandGround(ink.divider)
+  const holeColor = onBandGround(ink.deletion)
   const segment = (
     i: number,
     chrom: string,
@@ -511,6 +531,9 @@ function laneTables(
     end: number,
     [x1, x2]: Span,
   ) => {
+    const bar = drawsSequenceBar(lanes[i]!)
+    segments.color.push(bar ? barColor : lineColor)
+    segments.bar.push(bar)
     segments.lane.push(i)
     segments.region.push(regionOn(lanes[i]!, x1, x2))
     segments.chrom.push(chrom)
@@ -561,9 +584,28 @@ function laneTables(
       for (const s of frameSegments(frame, lo, hi, width)) {
         segment(i, frame.refName, s.start, s.end, s.px)
       }
+      if (drawsSequenceBar(l)) {
+        for (const { at, bp, px } of laneHoles(frame, l.sequence, width)) {
+          holes.lane.push(i)
+          holes.region.push(regionOn(l, px[0], px[1]))
+          holes.chrom.push(frame.refName)
+          holes.at.push(at)
+          holes.bp.push(bp)
+          holes.x1.push(px[0])
+          holes.x2.push(px[1])
+          holes.color.push(holeColor)
+        }
+      }
     }
   })
-  return { lanes: lane, segments, ...blockRows(lanes, regionOn) }
+  return {
+    lanes: lane,
+    segments,
+    holes,
+    /** The px sizes the display draws its fixed-size marks at. */
+    glyph: { sequenceBarPx: SEQUENCE_BAR_PX },
+    ...blockRows(lanes, regionOn),
+  }
 }
 
 /** Each run of each group on each lane: the boxes the ribbons join. */
@@ -648,7 +690,12 @@ function alignmentRows(
  * it picked; `segments`, the stretches of each lane's sequence across the
  * view, cut where a lane opens a hole for a deletion and stopped at the
  * ends of its contig where the lane's assembly is given, each with the px it
- * spans; `blocks`, each alignment's placement on each lane; `ribbons`, what
+ * spans, its `color`, and `bar`, whether it draws as the alignment lane's
+ * sequence bar, `glyph.sequenceBarPx` tall on the lane's middle, or as a
+ * hairline; `holes`, the deletion box an alignment lane draws in its bar's
+ * place across each hole, at lane bp `at`, where it lacks `bp` of the anchor,
+ * with the px it spans and its `color`; `blocks`, each alignment's placement
+ * on each lane; `ribbons`, what
  * each gutter draws in paint order, a trapezoid from a span on its upper
  * lane to a span on its lower one, with its color and the alpha it
  * composites at; `alignments`, the records the ribbons draw; `legend`, the

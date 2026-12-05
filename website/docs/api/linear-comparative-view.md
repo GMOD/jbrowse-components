@@ -29,7 +29,12 @@ mate lane in the order a fresh load stacks it, with the contig, zoom and orienta
 it picked; `segments`, the stretches of each lane's sequence across the
 view, cut where a lane opens a hole for a deletion and stopped at the
 ends of its contig where the lane's assembly is given, each with the px it
-spans; `blocks`, each alignment's placement on each lane; `ribbons`, what
+spans, its `color`, and `bar`, whether it draws as the alignment lane's
+sequence bar, `glyph.sequenceBarPx` tall on the lane's middle, or as a
+hairline; `holes`, the deletion box an alignment lane draws in its bar's
+place across each hole, at lane bp `at`, where it lacks `bp` of the anchor,
+with the px it spans and its `color`; `blocks`, each alignment's placement
+on each lane; `ribbons`, what
 each gutter draws in paint order, a trapezoid from a span on its upper
 lane to a span on its lower one, with its color and the alpha it
 composites at; `alignments`, the records the ribbons draw; `legend`, the
@@ -140,7 +145,20 @@ function multiwayTables(
     end: number[]
     x1: number[]
     x2: number[]
+    color: string[]
+    bar: boolean[]
   }
+  holes: {
+    lane: number[]
+    region: number[]
+    chrom: string[]
+    at: number[]
+    bp: number[]
+    x1: number[]
+    x2: number[]
+    color: string[]
+  }
+  glyph: { sequenceBarPx: number }
 }>
 ```
 

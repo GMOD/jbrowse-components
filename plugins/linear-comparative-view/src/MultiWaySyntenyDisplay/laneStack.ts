@@ -258,23 +258,37 @@ function sequenceExtent(
     : (contig ?? WHOLE)
 }
 
-function holesIn(
+/** the px a lane's glyphs are clipped to: its frame's reach, or the stack's */
+export function laneClip(frame: RowFrame | undefined, width: number): Span {
+  const reach = stackReach(width)
+  const framed = frame && frameReachPx(frame, width)
+  return framed
+    ? [Math.min(reach[0], framed[0]), Math.max(reach[1], framed[1])]
+    : reach
+}
+
+/**
+ * Each hole a lane opens inside `sequence`: `at`, the lane bp it opens at,
+ * `bp`, the anchor's bp the lane lacks there, and `px`, the deletion box's
+ * span clipped to `laneClip`
+ */
+export function laneHoles(
   frame: RowFrame,
   sequence: { start: number; end: number },
   width: number,
-  clip: Span,
 ) {
   const openings = frameOpenings(frame)
+  const clip = laneClip(frame, width)
   return openings
     .filter(({ at }) => at > sequence.start && at < sequence.end)
-    .flatMap(({ at }) =>
+    .flatMap(({ at, bp }) =>
       clipSpan(
         [
           openedX(frame, openedBp(openings, at), width),
           openedX(frame, openedBp(openings, at, true), width),
         ],
         clip,
-      ),
+      ).map(px => ({ at, bp, px })),
     )
 }
 
@@ -313,10 +327,7 @@ export function buildLanes({
         return name
       }
       const frameRefName = frame && canon(frame.refName)
-      const framed = frame && frameReachPx(frame, width)
-      const clip: Span = framed
-        ? [Math.min(reach[0], framed[0]), Math.max(reach[1], framed[1])]
-        : reach
+      const clip = laneClip(frame, width)
       const contig =
         frameRefName === undefined
           ? undefined
@@ -394,7 +405,10 @@ export function buildLanes({
               : []
             : [clip],
         ...(sequence ? { sequence } : {}),
-        holes: frame && sequence ? holesIn(frame, sequence, width, clip) : [],
+        holes:
+          frame && sequence
+            ? laneHoles(frame, sequence, width).map(h => h.px)
+            : [],
         strandRows: !strandRows
           ? undefined
           : frame &&

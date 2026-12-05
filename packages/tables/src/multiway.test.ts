@@ -35,7 +35,7 @@ const fasta = (name: string) => ({
 
 test('an all-vs-all PAF stacks a lane per genome, with ribbons down each gutter', async () => {
   const t = await engine.multiway(ALL_VS_ALL)
-  for (const table of [t.lanes, t.segments, t.blocks, t.ribbons]) {
+  for (const table of [t.lanes, t.segments, t.holes, t.blocks, t.ribbons]) {
     columnsAgree(table)
   }
   columnsAgree(t.alignments)
@@ -383,6 +383,40 @@ test("the lane key's chips are its translucent inks as they show on the band's w
   expect(chip('Lane sequence')).toBe('#8c8c8c')
   expect(chip('Not in lane')).toBe('#454545')
   expect(t.legendAlpha).toBe(1)
+})
+
+test("an alignment lane's bar and its hole's box are inked as their key chips, and the anchor draws a hairline", async () => {
+  const t = await engine.multiway(SYRI)
+  const chip = (label: string) => t.legend.color[t.legend.label.indexOf(label)]
+  const anchor = indexes(t.segments.lane, l => l === 0)
+  expect(anchor.map(i => t.segments.bar[i])).toEqual([false])
+  expect(anchor.map(i => t.segments.color[i])).toEqual(['#e0e0e0'])
+  const mates = indexes(t.segments.lane, l => l > 0)
+  expect(new Set(mates.map(i => t.segments.bar[i]))).toEqual(new Set([true]))
+  expect(new Set(mates.map(i => t.segments.color[i]))).toEqual(
+    new Set([chip('Lane sequence')]),
+  )
+  expect(t.glyph.sequenceBarPx).toBe(3)
+
+  const [before, after] = indexes(t.segments.lane, l => l === 2)
+  expect(
+    rowsOf(
+      t.holes,
+      indexes(t.holes.lane, l => l === 2),
+    ),
+  ).toEqual([
+    {
+      lane: 2,
+      region: 0,
+      chrom: t.segments.chrom[before!],
+      at: 15_426_914,
+      bp: 18_076,
+      x1: t.segments.x2[before!],
+      x2: t.segments.x1[after!],
+      color: chip('Not in lane'),
+    },
+  ])
+  expect(new Set(t.holes.color)).toEqual(new Set([chip('Not in lane')]))
 })
 
 test('a gene table joins a gene across a lane that lacks it', async () => {

@@ -881,7 +881,20 @@ exports[`each call answers the tables and columns a host reads by name 1`] = `
       "type": "string",
       "utrs": "object",
     },
+    "glyph": {
+      "sequenceBarPx": "number",
+    },
     "height": "number",
+    "holes": {
+      "at": "array",
+      "bp": "array",
+      "chrom": "array",
+      "color": "array",
+      "lane": "array",
+      "region": "array",
+      "x1": "array",
+      "x2": "array",
+    },
     "lanes": {
       "alsoOn": "array",
       "anchor": "array",
@@ -930,7 +943,9 @@ exports[`each call answers the tables and columns a host reads by name 1`] = `
     },
     "rowsVsAnchor": "boolean",
     "segments": {
+      "bar": "array",
       "chrom": "array",
+      "color": "array",
       "end": "array",
       "lane": "array",
       "region": "array",
