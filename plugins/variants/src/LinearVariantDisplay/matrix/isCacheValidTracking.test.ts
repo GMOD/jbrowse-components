@@ -12,7 +12,7 @@ import { createTestEnvironment } from './testEnv.ts'
 // `getByteEstimateConfig` landed in an `.actions()` block.
 //
 // Nothing else in the suite catches it: `FetchVisibleRegions` independently reads
-// `view.visibleRegions`, which changes on every zoom, so the missing dependency
+// `view.visibleRegionsPx`, which changes on every zoom, so the missing dependency
 // is masked. Two pins, then — the declaration site below, and the tracking
 // behavior it buys further down. Getters can't regress this way (MST throws on a
 // getter inside `.actions()`), which is why the gate's opt-in is now the boolean

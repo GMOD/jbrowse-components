@@ -66,17 +66,19 @@ function setupTwoRegions() {
   return view
 }
 
-test('visibleRegions names each block its own displayed region', () => {
+test('visibleRegionsPx names each block its own displayed region', () => {
   const view = setupTwoRegions()
   // the index is what the shared fetch window clamps against, so a block
   // carrying the wrong one silently truncates the other region's fetch
   expect(
-    view.visibleRegions.map(r => [r.refName, r.displayedRegionIndex]),
+    view.visibleRegionsPx.map(r => [r.refName, r.displayedRegionIndex]),
   ).toEqual([
     ['ctgA', 0],
     ['ctgB', 1],
   ])
-  expect(view.visibleRegions.every(r => r.assemblyName === 'volvox')).toBe(true)
+  expect(view.visibleRegionsPx.every(r => r.assemblyName === 'volvox')).toBe(
+    true,
+  )
 })
 
 test('a dotplot axis feeds the shared comparative fetch window directly', () => {

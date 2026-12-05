@@ -32,7 +32,7 @@ const mockView = {
   width: 800,
   offsetPx: 0,
   dynamicBlocks: { contentBlocks: [{ refName: 'ctgA', start: 0, end: 1000 }] },
-  visibleRegions: [
+  visibleRegionsPx: [
     {
       refName: 'ctgA',
       start: 0,

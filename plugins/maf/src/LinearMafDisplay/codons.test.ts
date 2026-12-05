@@ -406,7 +406,7 @@ test('a codon stitched across an exon boundary is two runs, resolved from both',
 describe('the letters', () => {
   const view = {
     displayedRegions: [{ start: 100, end: 130 }],
-    visibleRegions: [
+    visibleRegionsPx: [
       {
         displayedRegionIndex: 0,
         start: 100,
@@ -440,7 +440,7 @@ describe('the letters', () => {
       {
         ...view,
         displayedRegions: [{ start: 100, end: 210 }],
-        visibleRegions: [{ ...view.visibleRegions[0]!, end: 210 }],
+        visibleRegionsPx: [{ ...view.visibleRegionsPx[0]!, end: 210 }],
       },
       new Map([[0, locate(region, stitch)]]),
       geometry,
@@ -457,7 +457,7 @@ describe('the letters', () => {
         { start: 100, end: 112 },
         { start: 5000, end: 5012 },
       ],
-      visibleRegions: [
+      visibleRegionsPx: [
         {
           displayedRegionIndex: 0,
           start: 100,
@@ -520,10 +520,15 @@ describe('the letters', () => {
       computeVisibleCodonGlyphs(
         {
           ...view,
-          visibleRegions: [
+          visibleRegionsPx: [
             reversed
-              ? { ...view.visibleRegions[0]!, start: 101.8, end: 130, reversed }
-              : { ...view.visibleRegions[0]!, end: 110.2 },
+              ? {
+                  ...view.visibleRegionsPx[0]!,
+                  start: 101.8,
+                  end: 130,
+                  reversed,
+                }
+              : { ...view.visibleRegionsPx[0]!, end: 110.2 },
           ],
         },
         new Map([[0, locate(wide, frames)]]),

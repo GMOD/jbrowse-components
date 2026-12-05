@@ -643,7 +643,7 @@ export function makeCellLeftMapper(bounds: BpRegionBounds) {
  *
  * **The anchor splits, because `bounds.start` is usually not a whole base.** A
  * block's edges are laid out in PIXELS, so its bp edges land wherever that
- * projection puts them — `visibleRegions` hands every hit test a start like
+ * projection puts them — `visibleRegionsPx` hands every hit test a start like
  * `14468.9936` — and rounding the *offset* and then adding such an anchor
  * returns the anchor's fraction untouched. The result is then not a base at
  * all, and every caller that indexes one by equality (a mismatch column, a

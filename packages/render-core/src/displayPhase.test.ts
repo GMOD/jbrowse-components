@@ -261,7 +261,7 @@ describe('computeActivityPhase', () => {
 
   // The viewport read is the only one that reaches the containing view, so it
   // must stay behind the short-circuit — a suppressed or already-loading display
-  // subscribing to visibleRegions/loadedRegions churn is the hazard
+  // subscribing to visibleRegionsPx/loadedRegions churn is the hazard
   // computeDisplayPhase's own `activity` thunk exists to avoid.
   test.each([
     ['minimized', { ...DRAWN, isMinimized: true }],

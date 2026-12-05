@@ -452,7 +452,7 @@ export function createRpcTestEnvironment({
  *
  * For the cases that have to run through the model's own chain — `arcsByGroup`
  * → `sections` → `renderSections`, or the mouse handlers, which reach for
- * `getContainingView` and the view's `visibleRegions` — rather than by calling
+ * `getContainingView` and the view's `visibleRegionsPx` — rather than by calling
  * a pure function with a hand-built argument. Both halves have their own tests
  * (`sectionLayout.test.ts`, `hitTest.test.ts`); this is for the wiring between
  * them, which is where the drift lives.

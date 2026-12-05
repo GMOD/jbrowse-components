@@ -11,7 +11,7 @@ const rowIndexBySrc = new Map([
 const view = {
   bpPerPx: 1,
   displayedRegions: [{ start: 100, end: 200 }],
-  visibleRegions: [
+  visibleRegionsPx: [
     {
       displayedRegionIndex: 0,
       start: 100,
@@ -111,7 +111,7 @@ test('mirrors x for reversed regions', () => {
     view: {
       bpPerPx: 1,
       displayedRegions: [{ start: 100, end: 200 }],
-      visibleRegions: [
+      visibleRegionsPx: [
         {
           displayedRegionIndex: 0,
           start: 100,
@@ -139,7 +139,7 @@ test('widens a sub-pixel strip away from its start edge on a reversed region', (
     view: {
       bpPerPx: 10,
       displayedRegions: [{ start: 100, end: 200 }],
-      visibleRegions: [
+      visibleRegionsPx: [
         {
           displayedRegionIndex: 0,
           start: 100,
@@ -162,10 +162,10 @@ describe('a region scrolled partly off screen', () => {
     computeVisibleFrames({
       view: {
         ...view,
-        visibleRegions: [
+        visibleRegionsPx: [
           reversed
-            ? { ...view.visibleRegions[0]!, start: 150, reversed }
-            : { ...view.visibleRegions[0]!, end: 150 },
+            ? { ...view.visibleRegionsPx[0]!, start: 150, reversed }
+            : { ...view.visibleRegionsPx[0]!, end: 150 },
         ],
       },
       framesDataMap: { get: () => [rec({ src: 'panTro6', start, end })] },
@@ -260,7 +260,7 @@ describe('two visible regions', () => {
       { start: 100, end: 200 },
       { start: 5000, end: 5100 },
     ],
-    visibleRegions: [
+    visibleRegionsPx: [
       {
         displayedRegionIndex: 0,
         start: 100,
@@ -306,7 +306,7 @@ describe('a sub-pixel CDS box next to a region edge', () => {
           { start: 100, end: 200 },
           { start: 5000, end: 5100 },
         ],
-        visibleRegions: [
+        visibleRegionsPx: [
           {
             displayedRegionIndex: 0,
             start: 100,

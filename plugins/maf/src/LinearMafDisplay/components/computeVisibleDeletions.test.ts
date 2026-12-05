@@ -25,7 +25,7 @@ function regionData(refSeq: string, alignment: string): MafRegionData {
 function view(bpPerPx = 1) {
   return {
     displayedRegions: [{ start: 100, end: 140 }],
-    visibleRegions: [
+    visibleRegionsPx: [
       {
         displayedRegionIndex: 0,
         start: 100,
@@ -67,7 +67,7 @@ test('a run wider than the viewport marks the part on screen', () => {
   const markers = computeVisibleDeletions({
     view: {
       displayedRegions: [{ start: 110, end: 118 }],
-      visibleRegions: [
+      visibleRegionsPx: [
         {
           displayedRegionIndex: 0,
           start: 110,
@@ -201,7 +201,7 @@ describe('two visible regions', () => {
       { start: 100, end: 130 },
       { start: 5000, end: 5030 },
     ],
-    visibleRegions: [
+    visibleRegionsPx: [
       {
         displayedRegionIndex: 0,
         start: 100,

@@ -261,7 +261,7 @@ test('a join’s count stands as high as its dome, half its feet’s distance ap
           ),
         ],
       ]),
-      visibleRegions: [
+      visibleRegionsPx: [
         { refName: 'chrA', displayedRegionIndex: 0 },
         { refName: 'chrB', displayedRegionIndex: 1 },
       ],

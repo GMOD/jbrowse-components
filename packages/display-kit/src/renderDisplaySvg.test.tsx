@@ -38,7 +38,7 @@ const TestView = types
     // viewport minus the 2px track outline the export never draws
     trackWidthPx: 806,
     offsetPx: 0,
-    visibleRegions: [] as { screenEndPx: number }[],
+    visibleRegionsPx: [] as { screenEndPx: number }[],
   }))
   .actions(self => ({
     setWidth(n: number) {

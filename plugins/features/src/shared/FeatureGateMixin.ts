@@ -70,7 +70,7 @@ export default function FeatureGateMixin() {
       observedMaxDensity(bpPerPx: number) {
         return Math.max(
           0,
-          ...containingLgv(self).visibleRegions.map(r => {
+          ...containingLgv(self).visibleRegionsPx.map(r => {
             const ds = self.densityStatsPerRegion.get(r.displayedRegionIndex)
             return ds
               ? featuresPerPx(ds.featureCount, ds.regionWidthBp, bpPerPx)

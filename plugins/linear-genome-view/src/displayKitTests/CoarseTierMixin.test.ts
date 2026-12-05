@@ -379,7 +379,7 @@ describe('a track on one genome of two', () => {
       ],
     })
     view.zoomTo(100)
-    const visible: { assemblyName: string }[] = view.visibleRegions
+    const visible: { assemblyName: string }[] = view.visibleRegionsPx
     expect(new Set(visible.map(r => r.assemblyName))).toEqual(
       new Set(['volvox', 'volvox2']),
     )

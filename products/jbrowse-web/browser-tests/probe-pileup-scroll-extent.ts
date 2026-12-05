@@ -73,7 +73,7 @@ async function measure(page: Page): Promise<Measurement | string> {
     }
     // the on-screen genomic spans, per displayed region
     const visible = new Map<number, { start: number; end: number }>()
-    for (const r of view.visibleRegions ?? []) {
+    for (const r of view.visibleRegionsPx ?? []) {
       visible.set(r.displayedRegionIndex, { start: r.start, end: r.end })
     }
     let laidOutMaxY = 0

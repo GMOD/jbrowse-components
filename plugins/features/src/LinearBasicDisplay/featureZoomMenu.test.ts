@@ -39,7 +39,7 @@ describe('feature "Zoom to feature" context menu', () => {
     rightClick(display, gene)
     clickContextMenuItem(display, 'Zoom to feature')
 
-    const [vr] = view.visibleRegions
+    const [vr] = view.visibleRegionsPx
     expect(vr!.start).toBeLessThan(1050)
     expect(vr!.end).toBeGreaterThan(9000)
   })
@@ -56,11 +56,11 @@ describe('feature "Zoom to feature" context menu', () => {
     }).not.toThrow()
 
     expect(
-      view.visibleRegions.map(
+      view.visibleRegionsPx.map(
         (vr: { displayedRegionIndex: number }) => vr.displayedRegionIndex,
       ),
     ).toEqual([0])
-    const [vr] = view.visibleRegions
+    const [vr] = view.visibleRegionsPx
     expect(Math.round(vr!.start)).toBe(1000)
     expect(Math.round(vr!.end)).toBe(2000)
   })
@@ -80,7 +80,7 @@ describe('feature "Zoom to feature" context menu', () => {
     rightClick(display, insertion)
     clickContextMenuItem(display, 'Zoom to feature')
 
-    const [vr] = view.visibleRegions
+    const [vr] = view.visibleRegionsPx
     expect(vr!.start).toBeLessThanOrEqual(4000)
     expect(vr!.end).toBeGreaterThanOrEqual(4001)
   })
@@ -99,7 +99,7 @@ describe('feature "Zoom to feature" context menu', () => {
     })
     clickContextMenuItem(display, 'Zoom to feature')
 
-    const vr = view.visibleRegions.find(
+    const vr = view.visibleRegionsPx.find(
       (r: { displayedRegionIndex: number }) => r.displayedRegionIndex === 1,
     )
     expect(Math.round(vr!.start)).toBe(8000)

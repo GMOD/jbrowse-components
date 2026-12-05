@@ -662,7 +662,7 @@ export default function baseStateModelFactory(
       floatingLabels(palette: JBrowsePalette): FloatingLabel[] {
         const labels: FloatingLabel[] = []
         forEachDisplayLabel(
-          containingLgv(self).visibleRegions,
+          containingLgv(self).visibleRegionsPx,
           self.renderDataMap,
           { ...self.renderedLabels, colors: labelColors(palette) },
           (featureId, resolved, region) => {
@@ -1298,7 +1298,7 @@ export default function baseStateModelFactory(
           // caches them: MobX suspends an unobserved computed, and every
           // mousemove rebuilt a Flatbush per region. Safe to hold because
           // `flatbushIndexes` keys off the throttled `coarseBpPerPx`; a
-          // getter reading live `visibleRegions` must not be held this way.
+          // getter reading live `visibleRegionsPx` must not be held this way.
           autorunOnReadyView(
             self,
             () => {

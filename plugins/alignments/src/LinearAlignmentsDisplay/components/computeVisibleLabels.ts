@@ -44,7 +44,7 @@ export interface VisibleLabel {
 }
 
 interface LabelView {
-  visibleRegions: {
+  visibleRegionsPx: {
     displayedRegionIndex: number
     start: number
     end: number
@@ -237,7 +237,7 @@ export function computeVisibleLabels(
     // bleed into the section below it.
     const bottom = sectionBandBottom(pileupTop, pileupHeight, scroll)
     const sectionTop = bandScreenTop(pileupTop, scroll)
-    for (const vr of view.visibleRegions) {
+    for (const vr of view.visibleRegionsPx) {
       const rpcData = laidOutPileupMap.get(vr.displayedRegionIndex)
       if (!rpcData) {
         continue

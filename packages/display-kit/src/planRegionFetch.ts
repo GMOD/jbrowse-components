@@ -8,7 +8,7 @@ export interface IndexedRegion {
   displayedRegionIndex: number
 }
 
-/** The fields `planRegionFetch` reads off a `view.visibleRegions` block. */
+/** The fields `planRegionFetch` reads off a `view.visibleRegionsPx` block. */
 export interface VisibleBlock {
   refName: string
   start: number
@@ -50,9 +50,9 @@ export interface RegionFetchSources {
    */
   onTrackAssembly: (assemblyName: string) => boolean
   /** what is on screen — the blocks the plan judges */
-  visibleRegions: VisibleBlock[]
+  visibleRegionsPx: VisibleBlock[]
   /**
-   * what a fetch would actually pull: `visibleRegions` widened by a half-screen
+   * what a fetch would actually pull: `visibleRegionsPx` widened by a half-screen
    * each side. The plan judges the visible block and fetches the buffered one,
    * so it needs both lists. Returning the visible block here instead compiles
    * and draws correctly, but drops the prefetch buffer that keeps a pan from
@@ -115,7 +115,7 @@ export interface RegionFetchInputs {
   minimized: () => boolean
   /**
    * A **thunk** for the reason `computeDisplayPhase`'s `loading` is one: it
-   * reads the containing view (`visibleRegions`, `bufferedVisibleRegions`), a
+   * reads the containing view (`visibleRegionsPx`, `bufferedVisibleRegions`), a
    * large reactive dependency set, and a run that bails above it must not
    * subscribe to all of it.
    */
@@ -249,14 +249,14 @@ export function planRegionFetch({
   const {
     trackAssemblyNames,
     onTrackAssembly,
-    visibleRegions,
+    visibleRegionsPx,
     bufferedVisibleRegions,
     loadedRegion,
     isCacheValid,
   } = sources()
 
-  const drawn = visibleRegions.filter(b => onTrackAssembly(b.assemblyName))
-  const [foreign] = visibleRegions
+  const drawn = visibleRegionsPx.filter(b => onTrackAssembly(b.assemblyName))
+  const [foreign] = visibleRegionsPx
   if (drawn.length === 0 && foreign) {
     return {
       kind: 'assemblyMismatch',
@@ -277,7 +277,7 @@ export function planRegionFetch({
     // reaches `fetchNeeded`, and every way that can end re-wakes the autorun
     // through something it already tracks — a fetch bumps `fetchGeneration`, and
     // the two displays whose `fetchNeeded` can decline (sequence on `zoomedOut`,
-    // variants before `sourcesBase` arrives) are woken by `view.visibleRegions`
+    // variants before `sourcesBase` arrives) are woken by `view.visibleRegionsPx`
     // and by `SettingsInvalidate` respectively. A new early return in a
     // `fetchNeeded` override has to satisfy that or the display wedges: see
     // reference/FETCH_KEYS.md §"The global-fetch trigger list must be read

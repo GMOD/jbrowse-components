@@ -144,7 +144,7 @@ export function useAlignmentsBase(model: LinearAlignmentsDisplayModel) {
   // the projection — while the pileup path only wants the block.
   function visibleRegionAt(canvasX: number) {
     return view.initialized
-      ? regionAtPixel(view.visibleRegions, canvasX)
+      ? regionAtPixel(view.visibleRegionsPx, canvasX)
       : undefined
   }
 

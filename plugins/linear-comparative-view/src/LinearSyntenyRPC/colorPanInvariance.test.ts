@@ -119,7 +119,7 @@ function visibleRegionsFor(offsetPx: number) {
 
 async function fetchAt(offsetPx: number) {
   const fetchRegions = syntenyFetchRegions({
-    visibleRegions: visibleRegionsFor(offsetPx),
+    visibleRegionsPx: visibleRegionsFor(offsetPx),
     displayedRegions: queryRegions,
     width: WIDTH,
     bpPerPx: BP_PER_PX,

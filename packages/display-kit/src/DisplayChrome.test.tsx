@@ -34,7 +34,7 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
 // alone, so the ternary-vs-early-`return` sensitivity is gone (see
 // `agent-docs/reference/TOOLCHAIN.md`). These tests still guard the runtime
 // commit behavior, plus rule 1b: the `displayPhase` loading term must stay a lazy
-// thunk so the observer doesn't track the churning `visibleRegions`/`loadedRegions`
+// thunk so the observer doesn't track the churning `visibleRegionsPx`/`loadedRegions`
 // set while a terminal banner is up (`terminal banner survives loading-condition
 // churn`).
 //

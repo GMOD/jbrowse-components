@@ -46,7 +46,7 @@ export interface DisplayPhaseInputs extends DisplayStatusPhaseInputs {
  *
  * `activity` is a **thunk**, evaluated only after the three failure terminals
  * are ruled out. Load-bearing for MobX: the activity condition typically reads
- * the containing view (`visibleRegions`, `loadedRegions`, …), and evaluating it
+ * the containing view (`visibleRegionsPx`, `loadedRegions`, …), and evaluating it
  * eagerly would subscribe every reader of `displayPhase` to that churn even
  * while a banner is up — and `DisplayChrome`'s observer, re-firing during a
  * terminal state, then fails to commit the banner subtree.

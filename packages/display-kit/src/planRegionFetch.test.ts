@@ -54,13 +54,13 @@ function loadedMap(...entries: [number, number, number][]) {
 }
 
 function sources(over: Partial<RegionFetchSources> = {}): RegionFetchSources {
-  const visibleRegions = over.visibleRegions ?? [visible(0, 0, 10000)]
+  const visibleRegionsPx = over.visibleRegionsPx ?? [visible(0, 0, 10000)]
   const trackAssemblyNames = over.trackAssemblyNames ?? ['test']
   return {
     trackAssemblyNames,
     onTrackAssembly: name => trackAssemblyNames.includes(name),
-    visibleRegions,
-    bufferedVisibleRegions: visibleRegions.map(b => buffered(b)),
+    visibleRegionsPx,
+    bufferedVisibleRegions: visibleRegionsPx.map(b => buffered(b)),
     loadedRegion: () => undefined,
     isCacheValid: () => true,
     ...over,
@@ -149,7 +149,7 @@ describe('idle reasons and their precedence', () => {
       plan({
         sources: () =>
           sources({
-            visibleRegions: [visible(0, 1000, 5000)],
+            visibleRegionsPx: [visible(0, 1000, 5000)],
             loadedRegion: () => region(0, 20000),
           }),
       }),
@@ -235,7 +235,7 @@ describe('coverage decides what to fetch', () => {
       plan({
         sources: () =>
           sources({
-            visibleRegions: [visible(0, 1000, 15000)],
+            visibleRegionsPx: [visible(0, 1000, 15000)],
             loadedRegion: () => region(0, 20000),
           }),
       }),
@@ -251,7 +251,7 @@ describe('coverage decides what to fetch', () => {
       plan({
         sources: () =>
           sources({
-            visibleRegions: [block],
+            visibleRegionsPx: [block],
             loadedRegion: () => loaded,
           }),
       }),
@@ -264,7 +264,7 @@ describe('coverage decides what to fetch', () => {
       plan({
         sources: () =>
           sources({
-            visibleRegions: [visible(0, 0, 10000), visible(1, 0, 5000)],
+            visibleRegionsPx: [visible(0, 0, 10000), visible(1, 0, 5000)],
             loadedRegion: idx => loaded.get(idx),
           }),
       }),
@@ -278,7 +278,7 @@ describe('coverage decides what to fetch', () => {
       plan({
         sources: () =>
           sources({
-            visibleRegions: [visible(0, 999.6, 5000.4)],
+            visibleRegionsPx: [visible(0, 999.6, 5000.4)],
             loadedRegion: () => region(1000, 5000),
           }),
       }),
@@ -292,7 +292,7 @@ describe('isCacheValid', () => {
       plan({
         sources: () =>
           sources({
-            visibleRegions: [visible(0, 0, 10000)],
+            visibleRegionsPx: [visible(0, 0, 10000)],
             loadedRegion: () => region(0, 20000),
             isCacheValid: () => false,
           }),
@@ -319,7 +319,7 @@ describe('isCacheValid', () => {
       plan({
         sources: () =>
           sources({
-            visibleRegions: [visible(0, 0, 10000), visible(1, 0, 10000)],
+            visibleRegionsPx: [visible(0, 0, 10000), visible(1, 0, 10000)],
             loadedRegion: idx => loaded.get(idx),
             isCacheValid: idx => idx !== 1,
           }),
@@ -338,7 +338,7 @@ describe('the fetched region is the buffered one, not the visible one', () => {
     const result = plan({
       sources: () =>
         sources({
-          visibleRegions: [block],
+          visibleRegionsPx: [block],
           bufferedVisibleRegions: [buffered(block, 2500)],
         }),
     })
@@ -358,7 +358,7 @@ describe('the fetched region is the buffered one, not the visible one', () => {
     const result = plan({
       sources: () =>
         sources({
-          visibleRegions: blocks,
+          visibleRegionsPx: blocks,
           bufferedVisibleRegions: [
             buffered(blocks[1]!, 200),
             buffered(blocks[0]!, 100),
@@ -388,7 +388,7 @@ describe('the fetched region is the buffered one, not the visible one', () => {
       plan({
         sources: () =>
           sources({
-            visibleRegions: [visible(0, 0, 1000), visible(1, 0, 1000)],
+            visibleRegionsPx: [visible(0, 0, 1000), visible(1, 0, 1000)],
             bufferedVisibleRegions: [buffered(visible(1, 0, 1000))],
           }),
       }),
@@ -435,7 +435,7 @@ describe('assembly mismatch', () => {
     const result = plan({
       sources: () =>
         sources({
-          visibleRegions: [
+          visibleRegionsPx: [
             { ...visible(0, 0, 100), assemblyName: 'mm10' },
             { ...visible(1, 0, 100), assemblyName: 'test' },
           ],

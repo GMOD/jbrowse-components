@@ -38,7 +38,7 @@ function alignmentsDisplay(view: LinearGenomeViewModel) {
  * one. This test closes that link.
  *
  * `display.renderBlocks` (from `MultiRegionDisplayMixin`,
- * `buildRenderBlocks(view.visibleRegions)`) is the exact array
+ * `buildRenderBlocks(view.visibleRegionsPx)`) is the exact array
  * `startRenderingBackend` passes to `b.renderBlocks(...)` on screen, and the
  * same source `renderSvg.tsx` builds its export blocks from. Asserting the flag
  * it carries after a real `navToLocString('…[rev]')` is asserting what the
@@ -66,7 +66,7 @@ test('alignments display delivers reversed render blocks after a [rev] nav', asy
   // non-vacuous: each block actually spans an on-screen region
   expect(forward.every(b => b.screenEndPx > b.screenStartPx)).toBe(true)
 
-  // Same span reversed. renderBlocks derives synchronously from visibleRegions,
+  // Same span reversed. renderBlocks derives synchronously from visibleRegionsPx,
   // so poll it directly rather than a canvas-paint signal.
   await view.navToLocString('ctgA:1..4000[rev]', 'volvox')
   await waitFor(() => {

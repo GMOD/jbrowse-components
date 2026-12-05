@@ -60,7 +60,7 @@ function FeaturesSvgBody({
 }: LgvSvgBodyProps<RenderSvgModel>) {
   const palette = usePalette()
   const fontFamily = useExportFontFamily()
-  const visibleRegions = view.visibleRegions
+  const visibleRegionsPx = view.visibleRegionsPx
   // Anchors the chips to the content edge; non-zero only when scrolled
   // before the genome start.
   const contentLeft = Math.max(-view.offsetPx, 0)
@@ -108,7 +108,7 @@ function FeaturesSvgBody({
             // layer shifts up by scrollY.
             ctx.translate(0, -scrollY)
             forEachExportLabel(
-              visibleRegions,
+              visibleRegionsPx,
               model.laidOutDataMap,
               labelContext,
               labelEdges,
@@ -124,7 +124,7 @@ function FeaturesSvgBody({
               drawPeptidesForRegions(
                 ctx,
                 model.laidOutDataMap,
-                visibleRegions,
+                visibleRegionsPx,
                 peptideBand,
               )
             }

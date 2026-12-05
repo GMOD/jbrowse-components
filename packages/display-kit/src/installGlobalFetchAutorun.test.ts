@@ -53,7 +53,7 @@ const TestView = types
     // what the cancel lapses on, and a separate observable from the trigger
     // above deliberately: the durability rule is "a viewport change", not "any
     // trigger"
-    visibleRegions: [{ key: 'chr1:0-100' }],
+    visibleRegionsPx: [{ key: 'chr1:0-100' }],
     displayedRegions: [{ refName: 'chr1' }],
   }))
   .actions(self => ({
@@ -63,14 +63,14 @@ const TestView = types
     showRegion(refName: string) {
       self.displayedRegions = [{ refName }]
       self.dynamicBlocks = { contentBlocks: [{ key: `${refName}:0-100` }] }
-      self.visibleRegions = [{ key: `${refName}:0-100` }]
+      self.visibleRegionsPx = [{ key: `${refName}:0-100` }]
     },
     setInitialized(flag: boolean) {
       self.initialized = flag
     },
     setBlocks(keys: string[]) {
       self.dynamicBlocks = { contentBlocks: keys.map(key => ({ key })) }
-      self.visibleRegions = keys.map(key => ({ key }))
+      self.visibleRegionsPx = keys.map(key => ({ key }))
     },
   }))
 

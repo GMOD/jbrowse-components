@@ -18,7 +18,7 @@ import type { KeyWindow } from '@jbrowse/display-kit/keyWindows'
 export interface JunctionViewsHost {
   view: {
     initialized: boolean
-    visibleRegions: readonly { displayedRegionIndex: number }[]
+    visibleRegionsPx: readonly { displayedRegionIndex: number }[]
   }
   showJunctions: boolean
   renderSections: readonly LaneSection[]
@@ -45,7 +45,7 @@ export function junctionViews(self: JunctionViewsHost) {
     const view = self.view
     const visible = new Set(
       view.initialized
-        ? view.visibleRegions.map(r => r.displayedRegionIndex)
+        ? view.visibleRegionsPx.map(r => r.displayedRegionIndex)
         : [],
     )
     return self.canonicalLoadedRegionInfos.filter(r =>

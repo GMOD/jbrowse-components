@@ -158,7 +158,7 @@ describe('a region refused for size over data already held', () => {
     expect(display.regionTooLarge).toBe(false)
     expect(display.error).toBeUndefined()
 
-    const visible = view.visibleRegions[0]!
+    const visible = view.visibleRegionsPx[0]!
     expect(heldExtent(display)!.end).toBeGreaterThanOrEqual(visible.end)
     expect(display.viewportWithinLoadedData).toBe(true)
   })
@@ -243,7 +243,7 @@ describe('a random walk over zoom and pan', () => {
       }
 
       if (!display.regionTooLarge && !display.isLoading && !display.error) {
-        const block = view.visibleRegions[0]!
+        const block = view.visibleRegionsPx[0]!
         expect({
           at,
           heldCoversViewport:

@@ -152,7 +152,7 @@ export function comparativeFrame(
     frame,
     offsetPx: offsetBp / window.bpPerPx,
     fetchRegions: syntenyFetchRegions({
-      visibleRegions: window.regions.map((w, i) => ({
+      visibleRegionsPx: window.regions.map((w, i) => ({
         ...w,
         displayedRegionIndex: holding.includes(-1) ? i : holding[i]!,
       })),

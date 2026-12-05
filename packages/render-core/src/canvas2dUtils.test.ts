@@ -451,7 +451,7 @@ describe('bpAtPx', () => {
   })
 
   // The bounds a hit test is actually handed. A block's edges are laid out in
-  // PIXELS, so `visibleRegions` reports bp edges with a fraction on them
+  // PIXELS, so `visibleRegionsPx` reports bp edges with a fraction on them
   // (`14468.99356617647` is a real one, off the 31bp window
   // `alignments_sort_by_base` opens), and every test above hides that by
   // starting on a whole base.

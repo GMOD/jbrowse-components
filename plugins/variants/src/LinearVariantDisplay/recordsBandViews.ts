@@ -693,7 +693,7 @@ export function recordsRenderViews(self: RecordsRenderHost) {
      * The band's records as plugin-features render data, one entry per
      * fetched region, empty while the band is off. Keyed off the payload
      * and the displayed regions' bounds, never the row-placed map or
-     * `visibleRegions`, which would rebuild it per reorder or per frame.
+     * `visibleRegionsPx`, which would rebuild it per reorder or per frame.
      */
     get recordsRenderDataMap(): ReadonlyMap<number, LayoutRegionData> {
       const out = new Map<number, LayoutRegionData>()

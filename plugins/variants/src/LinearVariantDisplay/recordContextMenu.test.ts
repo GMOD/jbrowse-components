@@ -128,7 +128,7 @@ describe('right-clicking a record, with no sample rows', () => {
     if ('onClick' in zoom) {
       zoom.onClick()
     }
-    const [region] = display.view.visibleRegions
+    const [region] = display.view.visibleRegionsPx
     expect(region!.start).toBeLessThanOrEqual(24561)
     expect(region!.end).toBeGreaterThanOrEqual(24562)
     expect(region!.end - region!.start).toBeLessThan(100)

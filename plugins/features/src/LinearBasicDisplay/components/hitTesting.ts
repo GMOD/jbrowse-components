@@ -197,11 +197,11 @@ function resolveSubfeature(
 export function performMultiRegionHitDetection(
   laidOutDataMap: ReadonlyMap<number, FeatureDataResult>,
   flatbushIndexes: ReadonlyMap<number, FlatbushRegionIndexes>,
-  visibleRegions: VisibleRegion[],
+  visibleRegionsPx: VisibleRegion[],
   mouseXPx: number,
   yPos: number,
 ): HitFeatureResult | undefined {
-  const vr = regionAtPixel(visibleRegions, mouseXPx)
+  const vr = regionAtPixel(visibleRegionsPx, mouseXPx)
   if (vr) {
     const data = laidOutDataMap.get(vr.displayedRegionIndex)
     const indexes = flatbushIndexes.get(vr.displayedRegionIndex)

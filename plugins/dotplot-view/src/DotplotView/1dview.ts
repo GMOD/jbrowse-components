@@ -39,14 +39,14 @@ const Dotplot1DView = Base1DView.extend(self => {
       /**
        * #getter
        * The on-screen content blocks under the field names
-       * `LinearGenomeView.visibleRegions` uses, so this axis and a synteny row
+       * `LinearGenomeView.visibleRegionsPx` uses, so this axis and a synteny row
        * hand the shared comparative fetch window (`syntenyFetchRegions`) the
        * same thing and the two displays' `fetchRegions` are one call each.
        * Holds only what that window reads; the screen-px pair an LGV also
        * exposes has no reader here, and deriving it would make this recompute
        * with `offsetPx`.
        */
-      get visibleRegions() {
+      get visibleRegionsPx() {
         return this.dynamicBlocks.contentBlocks.map(block => ({
           refName: block.refName,
           start: block.start,

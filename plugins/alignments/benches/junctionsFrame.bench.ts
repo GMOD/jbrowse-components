@@ -8,7 +8,7 @@
 // The harness rules — interleave, min-of-rounds, run a control, check identity
 // before believing timing — are in `agent-docs/reference/BENCHMARKING.md`.
 //
-// THE QUESTION, as it stood. `junctionArcSections` read `view.visibleRegions` and
+// THE QUESTION, as it stood. `junctionArcSections` read `view.visibleRegionsPx` and
 // `makeBpToScreenX(view)`, so it invalidates on every pan and zoom frame, and
 // inside it `mergeJunctions` rebuilds a string-keyed Map with one object per
 // junction from scratch. The merge answers to loaded data and two filter
@@ -328,9 +328,9 @@ const NO_DOWN_KEYS: ReadonlySet<string> = new Set()
 
 function visibleRegionJunctions(
   rpcDataMap: ReadonlyMap<number, WorkerPileupData>,
-  visibleRegions: { refName: string; displayedRegionIndex: number }[],
+  visibleRegionsPx: { refName: string; displayedRegionIndex: number }[],
 ) {
-  return visibleRegions.flatMap(region => {
+  return visibleRegionsPx.flatMap(region => {
     const data = rpcDataMap.get(region.displayedRegionIndex)
     return data ? [{ refName: region.refName, data }] : []
   })
@@ -349,11 +349,11 @@ const mergeOpts = { minReads: 2 }
 // ARM 1: whole — the frame before the split. Merges the visible regions, then projects.
 function frameWhole(
   rpcDataMap: ReadonlyMap<number, WorkerPileupData>,
-  visibleRegions: { refName: string; displayedRegionIndex: number }[],
+  visibleRegionsPx: { refName: string; displayedRegionIndex: number }[],
 ) {
   return projectJunctionArcs(
     mergeJunctions(
-      visibleRegionJunctions(rpcDataMap, visibleRegions),
+      visibleRegionJunctions(rpcDataMap, visibleRegionsPx),
       mergeOpts,
     ).values(),
     projectOpts,
@@ -370,11 +370,11 @@ function frameProject(merged: MergedJunction[]) {
 // control is far from 1.00 measured nothing. The duplication is deliberate.
 function frameControl(
   rpcDataMap: ReadonlyMap<number, WorkerPileupData>,
-  visibleRegions: { refName: string; displayedRegionIndex: number }[],
+  visibleRegionsPx: { refName: string; displayedRegionIndex: number }[],
 ) {
   return projectJunctionArcs(
     mergeJunctions(
-      visibleRegionJunctions(rpcDataMap, visibleRegions),
+      visibleRegionJunctions(rpcDataMap, visibleRegionsPx),
       mergeOpts,
     ).values(),
     projectOpts,
@@ -413,11 +413,12 @@ async function main() {
   const junctions = await loadFixture()
   const data = regionData(junctions)
   const rpcDataMap = new Map<number, WorkerPileupData>()
-  const visibleRegions: { refName: string; displayedRegionIndex: number }[] = []
+  const visibleRegionsPx: { refName: string; displayedRegionIndex: number }[] =
+    []
   const regions: RegionJunctions[] = []
   for (let c = 0; c < COPIES; c++) {
     rpcDataMap.set(c, data)
-    visibleRegions.push({
+    visibleRegionsPx.push({
       refName: junctions[0]!.refName,
       displayedRegionIndex: c,
     })
@@ -425,9 +426,9 @@ async function main() {
   }
   const merged = [...mergeJunctions(regions, mergeOpts).values()]
 
-  const outWhole = frameWhole(rpcDataMap, visibleRegions)
+  const outWhole = frameWhole(rpcDataMap, visibleRegionsPx)
   const outProject = frameProject(merged)
-  const outControl = frameControl(rpcDataMap, visibleRegions)
+  const outControl = frameControl(rpcDataMap, visibleRegionsPx)
   const diffProject = firstDifference(outWhole, outProject)
   const diffControl = firstDifference(outWhole, outControl)
   if (diffControl) {
@@ -438,9 +439,15 @@ async function main() {
 
   const best = { whole: Infinity, project: Infinity, ctl: Infinity }
   const sides = [
-    { k: 'whole' as const, run: () => frameWhole(rpcDataMap, visibleRegions) },
+    {
+      k: 'whole' as const,
+      run: () => frameWhole(rpcDataMap, visibleRegionsPx),
+    },
     { k: 'project' as const, run: () => frameProject(merged) },
-    { k: 'ctl' as const, run: () => frameControl(rpcDataMap, visibleRegions) },
+    {
+      k: 'ctl' as const,
+      run: () => frameControl(rpcDataMap, visibleRegionsPx),
+    },
   ]
   for (let round = 0; round < ROUNDS; round++) {
     for (let i = 0; i < sides.length; i++) {

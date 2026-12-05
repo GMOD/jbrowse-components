@@ -44,7 +44,7 @@ function getHoveredRecord(
   const result = performMultiRegionHitDetection(
     model.recordsLaidOutDataMap,
     model.recordsFlatbushIndexes,
-    model.host.visibleRegions,
+    model.host.visibleRegionsPx,
     mouseX,
     mouseY + model.recordsScrollTop,
   )
@@ -183,7 +183,7 @@ const RecordsBandOverlay = observer(function RecordsBandOverlay({
   const recordsHeight = topBands.reserved.records
   const paint = recordsBandPainter(model, {
     canvasWidth: canvasWidthPx,
-    regions: model.host.visibleRegions,
+    regions: model.host.visibleRegionsPx,
     palette,
   })
   return recordsHeight > 0 ? (

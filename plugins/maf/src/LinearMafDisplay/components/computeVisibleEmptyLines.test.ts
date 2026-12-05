@@ -30,7 +30,7 @@ function regionData(blocks: MafBlock[]): MafRegionData {
 const view = {
   bpPerPx: 1,
   displayedRegions: [{ start: 100, end: 200 }],
-  visibleRegions: [
+  visibleRegionsPx: [
     {
       displayedRegionIndex: 0,
       start: 100,
@@ -94,7 +94,7 @@ test('mirrors x for reversed regions', () => {
     view: {
       bpPerPx: 1,
       displayedRegions: [{ start: 100, end: 200 }],
-      visibleRegions: [
+      visibleRegionsPx: [
         {
           displayedRegionIndex: 0,
           start: 100,
@@ -148,7 +148,7 @@ test('a line crossing the screen edge runs on past it, within the region', () =>
   const [seg] = computeVisibleEmptyLines({
     view: {
       ...view,
-      visibleRegions: [{ ...view.visibleRegions[0]!, end: 150 }],
+      visibleRegionsPx: [{ ...view.visibleRegionsPx[0]!, end: 150 }],
     },
     rpcDataMap: { get: () => data },
     rowHeight: 15,
@@ -166,7 +166,7 @@ describe('two visible regions', () => {
       { start: 100, end: 200 },
       { start: 5000, end: 5100 },
     ],
-    visibleRegions: [
+    visibleRegionsPx: [
       {
         displayedRegionIndex: 0,
         start: 100,

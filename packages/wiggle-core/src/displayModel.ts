@@ -15,7 +15,7 @@ export interface WiggleGpuDisplayModel<
 > extends RenderLifecycleModel<TRenderingBackend> {
   rpcDataMap: ReadonlyMap<number, TData>
   // the containing view as `MultiRegionDisplayMixin` types it, so a component
-  // reads `model.host.visibleRegions` instead of casting `getContainingView`
+  // reads `model.host.visibleRegionsPx` instead of casting `getContainingView`
   host: RegionHost
   ticks?: YScaleTicks
   canvasDrawn: boolean

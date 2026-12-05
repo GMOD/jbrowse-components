@@ -14,7 +14,7 @@ export interface ZoomLinkable {
   zoomOf?: string
   minimized: boolean
   volatileWidth?: number
-  visibleRegions: VisibleRegion[]
+  visibleRegionsPx: VisibleRegion[]
   zoomMarkers: ZoomMarker[]
 }
 

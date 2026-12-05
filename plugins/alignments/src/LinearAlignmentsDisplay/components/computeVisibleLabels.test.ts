@@ -50,7 +50,7 @@ function run(
 ) {
   return computeVisibleLabels({
     view: {
-      visibleRegions: [
+      visibleRegionsPx: [
         { displayedRegionIndex: 0, start: 0, end: 1000, screenStartPx: 0 },
       ],
       bpPerPx,
@@ -107,7 +107,7 @@ test('large insertion shadows the SNP letter on its own row only', () => {
 test('a collapsed section (pileupHeight 0) draws no labels', () => {
   const labels = computeVisibleLabels({
     view: {
-      visibleRegions: [
+      visibleRegionsPx: [
         { displayedRegionIndex: 0, start: 0, end: 1000, screenStartPx: 0 },
       ],
       bpPerPx: 0.1,
@@ -146,7 +146,7 @@ describe('SNP letters carry the per-base quality fade', () => {
   const qualLabels = (fade: boolean) =>
     computeVisibleLabels({
       view: {
-        visibleRegions: [
+        visibleRegionsPx: [
           { displayedRegionIndex: 0, start: 0, end: 1000, screenStartPx: 0 },
         ],
         bpPerPx: 0.1,
@@ -270,7 +270,7 @@ describe('a deletion wider than the view labels its visible part', () => {
   const deletionLabel = (start: number, end: number) =>
     computeVisibleLabels({
       view: {
-        visibleRegions: [
+        visibleRegionsPx: [
           {
             displayedRegionIndex: 0,
             start: 10000,
@@ -505,7 +505,7 @@ describe('the zoom gate agrees with the per-feature fade', () => {
   const inRegion = (rpcData: PileupDataResult, bpPerPx: number, end: number) =>
     computeVisibleLabels({
       view: {
-        visibleRegions: [
+        visibleRegionsPx: [
           { displayedRegionIndex: 0, start: 0, end, screenStartPx: 0 },
         ],
         bpPerPx,
@@ -609,7 +609,7 @@ test('a grouped section near the top of its band stays visible after scrolling',
   // the unscrolled pileupTop (400).
   const labels = computeVisibleLabels({
     view: {
-      visibleRegions: [
+      visibleRegionsPx: [
         { displayedRegionIndex: 0, start: 0, end: 1000, screenStartPx: 0 },
       ],
       bpPerPx: 0.1,

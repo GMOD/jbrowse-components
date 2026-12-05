@@ -37,10 +37,10 @@ export interface VisibleRegion {
  * against the export's canvas width.
  */
 export function contentRightEdgePx(
-  visibleRegions: { screenEndPx: number }[],
+  visibleRegionsPx: { screenEndPx: number }[],
   width: number,
 ) {
-  return Math.min(width, visibleRegions.at(-1)?.screenEndPx ?? width)
+  return Math.min(width, visibleRegionsPx.at(-1)?.screenEndPx ?? width)
 }
 
 /**
@@ -64,12 +64,12 @@ export interface BufferedVisibleRegion {
  * DisplayedRegionsChange refetches and the recorded flag can't go stale.
  */
 export function bufferedVisibleRegionsOf({
-  visibleRegions,
+  visibleRegionsPx,
   displayedRegions,
   width,
   bpPerPx,
 }: {
-  visibleRegions: readonly Omit<
+  visibleRegionsPx: readonly Omit<
     VisibleRegion,
     'screenStartPx' | 'screenEndPx'
   >[]
@@ -78,7 +78,7 @@ export function bufferedVisibleRegionsOf({
   bpPerPx: number
 }): BufferedVisibleRegion[] {
   const bufferBp = Math.ceil(width * bpPerPx * 0.5)
-  return visibleRegions.map(vr => {
+  return visibleRegionsPx.map(vr => {
     const dr = displayedRegions[vr.displayedRegionIndex]!
     return {
       region: {
@@ -119,7 +119,7 @@ export function windowFetchRegions<
   W extends { refName: string; start: number; end: number },
 >(windows: readonly W[], displayedRegions: readonly W[] = windows) {
   return bufferedVisibleRegionsOf({
-    visibleRegions: windows.map((w, i) => ({
+    visibleRegionsPx: windows.map((w, i) => ({
       ...w,
       assemblyName: '',
       displayedRegionIndex: i,
@@ -227,7 +227,7 @@ export interface RegionHost extends AbstractViewModel, IStateTreeNode {
   readonly staticBlocks: BlockSet
   readonly dynamicBlocks: BlockSet
   readonly settledDynamicBlocks: ContentBlock[]
-  readonly visibleRegions: VisibleRegion[]
+  readonly visibleRegionsPx: VisibleRegion[]
   readonly contentRightEdgePx: number
   readonly bufferedVisibleRegions: BufferedVisibleRegion[]
   readonly visibleBp: number

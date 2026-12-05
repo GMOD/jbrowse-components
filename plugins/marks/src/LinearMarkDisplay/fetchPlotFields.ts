@@ -114,7 +114,7 @@ export function plotScanRegions(
     displayedBp += region.end - region.start
     return { region, displayedOffset }
   })
-  const shown: ShownRegion[] = host.visibleRegions.flatMap(visible => {
+  const shown: ShownRegion[] = host.visibleRegionsPx.flatMap(visible => {
     const entry = placed[visible.displayedRegionIndex]
     return entry && onTrack(visible.assemblyName)
       ? [

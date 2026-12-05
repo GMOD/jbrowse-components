@@ -515,7 +515,7 @@ export const RingHost = types
         ? self.coarseDynamicBlocks
         : this.dynamicBlocks.contentBlocks
     },
-    get visibleRegions() {
+    get visibleRegionsPx() {
       return this.dynamicBlocks.contentBlocks.map(block => ({
         refName: block.refName,
         start: block.start,
@@ -528,7 +528,7 @@ export const RingHost = types
       }))
     },
     get bufferedVisibleRegions() {
-      return this.visibleRegions.map(vr => ({
+      return this.visibleRegionsPx.map(vr => ({
         region: {
           refName: vr.refName,
           start: vr.start,

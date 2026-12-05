@@ -61,7 +61,7 @@ const FEATURES = [
 
 function windowAt(startBp: number, displayedRegions = queryRegions) {
   return syntenyFetchRegions({
-    visibleRegions: [
+    visibleRegionsPx: [
       {
         ...displayedRegions[0]!,
         start: startBp,

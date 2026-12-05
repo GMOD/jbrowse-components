@@ -140,7 +140,7 @@ export default function MultiRegionDisplayMixin() {
          */
         get trackVisibleRegions() {
           const onTrack = onTrackAssembly(self)
-          return this.host.visibleRegions.filter(b => onTrack(b.assemblyName))
+          return this.host.visibleRegionsPx.filter(b => onTrack(b.assemblyName))
         },
 
         /**
@@ -242,7 +242,7 @@ export default function MultiRegionDisplayMixin() {
          * return [] to suppress drawing, which clears the canvas.
          */
         get renderBlocks() {
-          return buildRenderBlocks(this.host.visibleRegions)
+          return buildRenderBlocks(this.host.visibleRegionsPx)
         },
       }))
       // A view, not an action, as are `zoomFetchArgs` and `regionHasData`:

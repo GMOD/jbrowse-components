@@ -386,7 +386,7 @@ const VIEW = {
   initialized: true,
   trackWidthPx: 1000,
   bpPerPx: 100,
-  visibleRegions: [VR],
+  visibleRegionsPx: [VR],
 } as unknown as LinearGenomeViewModel
 
 const BADGE_DATA = trimmedRegion(layoutGene(9), 3)

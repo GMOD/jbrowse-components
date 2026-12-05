@@ -68,7 +68,7 @@ digraph display_autoruns {
   node [fillcolor="#e1f5fe" color="#90caf9"]
   t_regions [label="view.displayedRegions"]
   t_settings [label="settingsFetchInputs"]
-  t_view [label="view.visibleRegions"]
+  t_view [label="view.visibleRegionsPx"]
   t_gen [label="fetchGeneration\nreloadCounter"]
 
   // Pinned, because the row order decides where the dashed cycle edge below can

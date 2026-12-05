@@ -41,7 +41,7 @@ describe('syntenyFetchRegions', () => {
     const bpPerPx = 1000
     const bufferBp = syntenyPanBufferPx(width) * bpPerPx
     const [r] = syntenyFetchRegions({
-      visibleRegions: [vis(50_000_000, 51_000_000)],
+      visibleRegionsPx: [vis(50_000_000, 51_000_000)],
       displayedRegions: [wholeChr],
       width,
       bpPerPx,
@@ -55,7 +55,7 @@ describe('syntenyFetchRegions', () => {
     const bpPerPx = 1000
     const call = (start: number, end: number) =>
       syntenyFetchRegions({
-        visibleRegions: [vis(start, end)],
+        visibleRegionsPx: [vis(start, end)],
         displayedRegions: [wholeChr],
         width,
         bpPerPx,
@@ -79,7 +79,7 @@ describe('syntenyFetchRegions', () => {
       end: 9000,
     }
     const [r] = syntenyFetchRegions({
-      visibleRegions: [
+      visibleRegionsPx: [
         {
           refName: 'chr1',
           assemblyName: ASM,
@@ -107,7 +107,7 @@ describe('syntenyFetchRegions', () => {
     }
     const call = (start: number, end: number) =>
       syntenyFetchRegions({
-        visibleRegions: [
+        visibleRegionsPx: [
           {
             refName: 'chr1',
             assemblyName: ASM,
@@ -165,7 +165,7 @@ describe('every viewport sharing a fetch key sits inside its window', () => {
     for (let start = 0; start < regionEnd; start += step) {
       const end = Math.min(regionEnd, start + width * bpPerPx)
       const regions = syntenyFetchRegions({
-        visibleRegions: [vis(start, end)],
+        visibleRegionsPx: [vis(start, end)],
         displayedRegions: [region],
         width,
         bpPerPx,

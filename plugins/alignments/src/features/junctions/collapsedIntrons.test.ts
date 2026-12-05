@@ -72,7 +72,7 @@ function collapsedOpts(
 ) {
   return {
     rpcDataMap: new Map(perRegion.map((d, i) => [i, d])),
-    visibleRegions: perRegion.map((_d, i) => ({
+    visibleRegionsPx: perRegion.map((_d, i) => ({
       refName: 'chr1',
       displayedRegionIndex: i,
     })),
@@ -249,7 +249,7 @@ test('a flanking region that clips only some supporting reads cannot lower the c
 
 test('only the regions actually on screen contribute arcs', () => {
   // rpcDataMap keeps every fetched region, but scrolling one out of view drops
-  // it from visibleRegions. A junction only the dropped region reported must go
+  // it from visibleRegionsPx. A junction only the dropped region reported must go
   // with it rather than keep drawing at a stale x.
   const opts = collapsedOpts([
     junctions([ADJACENT_A]),
@@ -263,7 +263,7 @@ test('only the regions actually on screen contribute arcs', () => {
       .toSorted((p, q) => p - q)
   expect(ends(opts)).toEqual([2000, 3000, 3000])
   expect(
-    ends({ ...opts, visibleRegions: opts.visibleRegions.slice(0, 2) }),
+    ends({ ...opts, visibleRegionsPx: opts.visibleRegionsPx.slice(0, 2) }),
   ).toEqual([2000, 3000])
 })
 

@@ -408,11 +408,11 @@ has the mutation-attribution harness that produced this table.
 
 The number of components that re-render per frame is the cost above, and the
 commonest way to add to it is a MobX computed that returns a fresh array of the
-same content. The view rebuilds `visibleRegions` on every pan and zoom frame, so
-anything deriving from it re-runs per frame whether or not the answer changed.
-For that reason the view publishes its content's right edge as a scalar, and the
-alignments display compares the region set structurally before merging junctions
-against it.
+same content. The view rebuilds `visibleRegionsPx` on every pan and zoom frame,
+so anything deriving from it re-runs per frame whether or not the answer
+changed. For that reason the view publishes its content's right edge as a
+scalar, and the alignments display compares the region set structurally before
+merging junctions against it.
 
 The junctions overlay is the worked example. Its splice-junction merge depends
 on loaded data, the region set on screen and two filter settings; only the
