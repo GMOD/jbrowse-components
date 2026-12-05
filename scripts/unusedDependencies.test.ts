@@ -25,17 +25,31 @@ const extraSources: Record<string, string[]> = {
 // Named by the package's emitted `.d.ts` through an inferred type, so a
 // consumer typechecking against it must resolve the dependency.
 const namedByDeclarations: Record<string, string[]> = {
+  '@jbrowse/alignments-core': ['@jbrowse/mobx-state-tree'],
+  '@jbrowse/plugin-breakpoint-split-view': ['@jbrowse/display-kit'],
   '@jbrowse/plugin-config': ['rxjs'],
   '@jbrowse/plugin-gccontent': ['rxjs'],
   '@jbrowse/plugin-gff3': ['rxjs'],
   '@jbrowse/plugin-gtf': ['rxjs'],
-  '@jbrowse/plugin-gwas': ['@jbrowse/display-ui'],
+  '@jbrowse/plugin-gwas': [
+    '@gmod/newick',
+    '@jbrowse/display-ui',
+    '@jbrowse/tree-sidebar',
+    '@jbrowse/wiggle-core',
+  ],
+  '@jbrowse/plugin-hic': ['rxjs'],
   '@jbrowse/plugin-legacy-jbrowse': ['rxjs'],
   '@jbrowse/plugin-maf': ['rxjs'],
   '@jbrowse/plugin-rdf': ['rxjs'],
   '@jbrowse/plugin-sequence': ['rxjs'],
-  '@jbrowse/plugin-sv-inspector': ['@jbrowse/synteny-core'],
+  '@jbrowse/plugin-sv-inspector': [
+    '@jbrowse/display-kit',
+    '@jbrowse/render-core',
+    '@jbrowse/synteny-core',
+  ],
+  '@jbrowse/plugin-wiggle': ['generic-filehandle2'],
   '@jbrowse/react-circular-genome-view2': ['@jbrowse/synteny-core'],
+  '@jbrowse/tables': ['@jbrowse/alignments-core'],
 }
 
 function shippedFiles(root: string, dir: string, name: string) {
