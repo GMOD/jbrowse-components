@@ -122,52 +122,6 @@
     },
     {
       "type": "GraphTrack",
-      "trackId": "mouse_minigraph_segments",
-      "name": "Mouse strain pangenome (rGFA segments)",
-      "assemblyNames": ["mm39"],
-      "adapter": {
-        "type": "GfaTabixAdapter",
-        "uri": "https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph",
-        "format": 2,
-        "assemblyNameToPanSN": {
-          "mm39": "mm39"
-        },
-        "coarse": {
-          "uri": "https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.fold10000",
-          "format": 2,
-          "aboveBpPerPx": 1000
-        }
-      },
-      "displayDefaults": {
-        "encoding": {
-          "color": {
-            "field": "rank",
-            "scale": {
-              "type": "threshold",
-              "domain": ["1"],
-              "range": ["rgb(52,152,219)", "rgb(237,137,44)"],
-              "names": ["reference", "other assemblies"]
-            },
-            "legend": {
-              "title": "Segment rank"
-            }
-          }
-        },
-        "nodes": { "encoding": { "color": { "field": "rank" } } }
-      },
-      "displays": [
-        {
-          "type": "LinearGraphDisplay",
-          "displayId": "mouse_minigraph_segments-LinearGraphDisplay"
-        },
-        {
-          "type": "LinearBasicDisplay",
-          "displayId": "mouse_minigraph_segments-LinearBasicDisplay"
-        }
-      ]
-    },
-    {
-      "type": "GraphTrack",
       "trackId": "mouse_minigraph_walks",
       "name": "Mouse strains through the pangenome, read from the walk file",
       "assemblyNames": ["mm39"],
@@ -275,52 +229,6 @@
           "description": "jexl:feature.inheritance"
         }
       }
-    },
-    {
-      "type": "GraphTrack",
-      "trackId": "bovine_minigraph_segments",
-      "name": "Bovine super-pangenome (rGFA segments)",
-      "assemblyNames": ["bosTau9"],
-      "adapter": {
-        "type": "GfaTabixAdapter",
-        "uri": "https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph",
-        "format": 2,
-        "assemblyNameToPanSN": {
-          "bosTau9": "bosTau9"
-        },
-        "coarse": {
-          "uri": "https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.fold10000",
-          "format": 2,
-          "aboveBpPerPx": 1000
-        }
-      },
-      "displayDefaults": {
-        "encoding": {
-          "color": {
-            "field": "rank",
-            "scale": {
-              "type": "threshold",
-              "domain": ["1"],
-              "range": ["rgb(52,152,219)", "rgb(237,137,44)"],
-              "names": ["reference", "other assemblies"]
-            },
-            "legend": {
-              "title": "Segment rank"
-            }
-          }
-        },
-        "nodes": { "encoding": { "color": { "field": "rank" } } }
-      },
-      "displays": [
-        {
-          "type": "LinearGraphDisplay",
-          "displayId": "bovine_minigraph_segments-LinearGraphDisplay"
-        },
-        {
-          "type": "LinearBasicDisplay",
-          "displayId": "bovine_minigraph_segments-LinearBasicDisplay"
-        }
-      ]
     },
     {
       "type": "GraphTrack",
@@ -478,35 +386,6 @@
         "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/034/140/825/GCF_034140825.1/bbi/GCF_034140825.1_ASM3414082v1.ncbiRefSeq.bb",
         "aggregateField": "name2"
       }
-    },
-    {
-      "type": "GraphTrack",
-      "trackId": "rice_minigraph_segments",
-      "name": "Rice pangenome (rGFA segments)",
-      "assemblyNames": ["GCF_034140825.1"],
-      "adapter": {
-        "type": "GfaTabixAdapter",
-        "uri": "https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph",
-        "format": 2,
-        "assemblyNameToPanSN": {
-          "GCF_034140825.1": "Nipponbare"
-        },
-        "coarse": {
-          "uri": "https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.fold10000",
-          "format": 2,
-          "aboveBpPerPx": 1000
-        }
-      },
-      "displays": [
-        {
-          "type": "LinearGraphDisplay",
-          "displayId": "rice_minigraph_segments-LinearGraphDisplay"
-        },
-        {
-          "type": "LinearBasicDisplay",
-          "displayId": "rice_minigraph_segments-LinearBasicDisplay"
-        }
-      ]
     },
     {
       "type": "GraphTrack",
@@ -673,35 +552,6 @@
         "uri": "https://jbrowse.org/ucsc/ce11/ncbiRefSeq.gff.gz",
         "csi": true
       }
-    },
-    {
-      "type": "GraphTrack",
-      "trackId": "celegans_minigraph_segments",
-      "name": "C. elegans pangenome (rGFA segments)",
-      "assemblyNames": ["ce11"],
-      "adapter": {
-        "type": "GfaTabixAdapter",
-        "uri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph",
-        "format": 2,
-        "assemblyNameToPanSN": {
-          "ce11": "ce11"
-        },
-        "coarse": {
-          "uri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.fold10000",
-          "format": 2,
-          "aboveBpPerPx": 1000
-        }
-      },
-      "displays": [
-        {
-          "type": "LinearGraphDisplay",
-          "displayId": "celegans_minigraph_segments-LinearGraphDisplay"
-        },
-        {
-          "type": "LinearBasicDisplay",
-          "displayId": "celegans_minigraph_segments-LinearBasicDisplay"
-        }
-      ]
     },
     {
       "type": "GraphTrack",

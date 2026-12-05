@@ -1,6 +1,6 @@
 ---
 name: graph-figures-after-plugin-10-8
-description: "Graph plugin 10.29 is live (bandage-core 21.1.0, Hops) and the 10.28 reshoot is published; left: dropping the segment tracks after the next docs deploy, and moving the portal. The paper is submitted and out of scope."
+description: "Graph plugin 10.29 is live (bandage-core 21.1.0, Hops) and the 10.28 reshoot is published; left: moving the portal. The paper is submitted and out of scope."
 ---
 
 # Graph figures after plugin 10.28
@@ -47,9 +47,7 @@ Colin prefers graph tracks on the walk format over the segment index.
   `demos/rice_pangenome/rice-agis1-minigraph.Nipponbare.walks.gz`, built on ada
   in `/mnt/sdb/cdiesh/ricePangenome/build/` (47 GAFs in two hours, three at a
   time). The walk graph keeps the rGFA's segment numbers without the `s`, so
-  the callouts moved from `s25454` to `25454`. **Drop `rice_minigraph_segments`
-  from `pangenome_nonhuman.json` after the next docs deploy**: the live rice
-  page's links still name it.
+  the callouts moved from `s25454` to `25454`.
 - **Mouse reads the walk file** (2026-12-05): `mouse_minigraph_walks` reads
   `demos/mouse_pangenome/mouse-mm39-minigraph.mm39.walks.gz`, built on ada in
   `/mnt/sdb/cdiesh/mouseWalks/` (`walks.sh`: 359 per-chromosome `--vc` maps,
@@ -57,17 +55,14 @@ Colin prefers graph tracks on the walk format over the segment index.
   walk graph's merged nodes (`ins:130037900:16471:130037902` at Nnt,
   `110010677~110010688` at Dock2). Dock2 is a tandem repeat array, where
   walks break and two assemblies of one strain take different paths, so its
-  "lacks" callout says mm39, not C57BL/6J. **Drop `mouse_minigraph_segments`
-  with `rice_minigraph_segments` after the next docs deploy.**
+  "lacks" callout says mm39, not C57BL/6J.
 - **Bovine reads the walk file** (2026-12-05): `bovine_minigraph_walks` reads
   `demos/bovine_pangenome/bovine-arsucd12-minigraph.bosTau9.walks.gz`. The
   Zenodo graphs carry every assembly's P line, so the build's walks stage
   renames and renumbers them and runs `--walks` with no mapping (the whole
   script ran in 9 min on ada in `/mnt/sdb/cdiesh/bovineWalks/`; its VCF came
   out identical to the hosted one). The four graph figures are published;
-  KIT's deletion is now the thick grey arc, TAS2R46's the thin one. **Drop
-  `bovine_minigraph_segments` with the rice and mouse ones after the next docs
-  deploy.**
+  KIT's deletion is now the thick grey arc, TAS2R46's the thin one.
 - **C. elegans reads the walk file** (2026-12-05): `celegans_minigraph_graph`
   (`GfaTabixAdapter`, `walksUri` on the hosted `celegans-ce11-minigraph.ce11`
   walk file, fold10000 as `coarse`) replaces `celegans_minigraph_segments` on
@@ -75,7 +70,6 @@ Colin prefers graph tracks on the walk format over the segment index.
   `celegans_minigraph_walks` is unchanged. The callouts anchor on `3558+`,
   `37378+` and `ins:74867:1073:74890+`, and the worm graph pane is 330 px so
   its key fits. The four graph figures are published. `worm_n2_hairpin` is on
-  no page. **Drop `celegans_minigraph_segments` with the others after the next
-  docs deploy.**
+  no page.
 - **Then jb2hubs' portal**, which still reads the fly, rice, mouse and bovine
   segment indexes (so those builds keep writing them).
