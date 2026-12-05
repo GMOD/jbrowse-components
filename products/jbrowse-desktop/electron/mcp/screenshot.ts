@@ -202,13 +202,16 @@ function countOf(error: PageErrorEntry) {
   return typeof error.count === 'number' ? error.count : 1
 }
 
+// the renderer's own cap on one drain, MAX_ENTRIES in app-core's pageErrors.ts
+const MAX_PAGE_ERRORS = 20
+
 /**
  * Two settles' page errors as one drain would have answered them: one
- * `dropped` entry for both, and a repeat folded into one entry at the end,
- * with its later firing's age.
+ * `dropped` entry for both, a repeat folded into one entry at the end with its
+ * later firing's age, and the newest entries kept up to the drain's cap.
  */
 function foldPageErrors(entries: unknown[]) {
-  const dropped = entries
+  const earlierDropped = entries
     .filter(isPageError)
     .filter(isDropped)
     .reduce((n, e) => n + (Number.parseInt(e.message, 10) || 1), 0)
@@ -230,6 +233,12 @@ function foldPageErrors(entries: unknown[]) {
       folded.push(entry)
     }
   }
+  const dropped = folded
+    .slice(0, -MAX_PAGE_ERRORS)
+    .reduce<number>(
+      (n, e) => n + (isPageError(e) ? countOf(e) : 1),
+      earlierDropped,
+    )
   return [
     ...(dropped > 0
       ? [
@@ -239,7 +248,7 @@ function foldPageErrors(entries: unknown[]) {
           },
         ]
       : []),
-    ...folded,
+    ...folded.slice(-MAX_PAGE_ERRORS),
   ]
 }
 

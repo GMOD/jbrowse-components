@@ -189,6 +189,30 @@ describe('mergeSettles', () => {
       },
     })
   })
+
+  it('keeps the newest entries of both settles up to one drain, counting the rest as dropped', () => {
+    const errors = (prefix: string, n: number) =>
+      Array.from({ length: n }, (_, i) => ({
+        source: 'uncaught',
+        message: `${prefix}${i}`,
+        count: 2,
+        ageMs: 0,
+      }))
+    expect(
+      mergeSettles(
+        { result: { pageErrors: errors('first', 15) } },
+        { result: { pageErrors: errors('grown', 10) } },
+      ),
+    ).toEqual({
+      result: {
+        pageErrors: [
+          { source: 'dropped', message: '10 earlier page error(s) dropped' },
+          ...errors('first', 15).slice(5),
+          ...errors('grown', 10),
+        ],
+      },
+    })
+  })
 })
 
 // a failed measure or capture came after the settle had spent these, so an
