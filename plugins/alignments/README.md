@@ -254,6 +254,7 @@ function alignmentTables(
     band: JunctionBand[]
     refName: string[]
     endRefName: string[]
+    region: number[]
     startRegion: number[]
     endRegion: number[]
     startFoot: number[]

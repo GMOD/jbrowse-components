@@ -3609,7 +3609,9 @@ export const configManifest: ConfigManifest = {
             },
             {
               "name": "sort",
-              "type": "string[]"
+              "type": "string[]",
+              "liftsString": true,
+              "liftsNumbers": true
             }
           ],
           "schema": "FeatureTranscripts",
