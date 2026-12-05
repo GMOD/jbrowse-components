@@ -39,15 +39,14 @@ The short version, because it is what gets skipped: orient with
 around between your calls. Introspect rather than guess (`jb.listTracks()` for
 trackIds, `jb.describeSlots(...)` for settings keys, `jb.inspect(node)` for what
 a live node can answer). Build with `jb.loadSessionSpec`, then change what is
-open through the session's own actions (`jb.session.setName`, `removeView`,
-`view.hideTrack`), `jb.addView` adds one view, `jb.fitToWindow()` answers the
-settle's `offscreen`. Read `notReady` in the settle result after every change —
-a wrong trackId, an empty region or a dropped settings key all render as a
-plausible browser with something quietly missing. `screenshot` when the change
-is visual or the settle reports `notReady` or `offscreen`, and actually read the
-image; for show/hide/reorder/navigate/fit the settle plus `jb.sessionSummary()`
-verifies it far cheaper. Verify data claims with `jb.getFeatures`, never from
-the picture.
+open with model actions (`jb.session.setName`, `jb.session.removeView(view)`,
+`view.hideTrack`); `jb.addView` adds one view. Read `notReady` in the settle
+result after every change — a wrong trackId, an empty region or a dropped
+settings key all render as a plausible browser with something quietly missing.
+`screenshot` when the change is visual or the settle reports `notReady` or
+`offscreen`, and actually read the image; for show/hide/reorder/navigate/fit the
+settle plus `jb.sessionSummary()` verifies it far cheaper. Verify data claims
+with `jb.getFeatures`, never from the picture.
 
 ## JBrowse Web
 

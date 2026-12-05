@@ -44,7 +44,8 @@ Orientation and building:
 - `jb.addView(spec, settleMs?)` opens one entry of a spec's `views` beside what
   is open; an unknown key throws first. Returns `{ viewId }` plus the settle.
 - The session is a model: edit it with its actions on `jb.session`, such as
-  `setName` and `removeView`, and build with `jb.addView` and
+  `setName` and `removeView(view)`, which takes the view from
+  `jb.session.views`, not its id, and build with `jb.addView` and
   `jb.loadSessionSpec`.
 - `jb.fitToWindow(settleMs?)` shrinks what is open until it fits the window.
 - `jb.addTrack({ location, index?, assembly?, name?, show?, settings?, viewId?, settleMs? })`
@@ -52,11 +53,12 @@ Orientation and building:
   shows it and settles; an unreadable file is listed in `notReady`.
 - `jb.addTrack({ trackId, settings?, viewId?, settleMs? })` shows a catalog
   track; the file keys are refused. Either form throws on a key it does not take
-  or a value of the wrong type, naming what it takes. Either answers with
-  `shownInView`, the settle and, when settings were given,
+  or a value of the wrong type, naming what it takes. Either form answers with
+  `trackId`, `trackType`, `assembly` and `adapterType` and, unless
+  `show: false`, `shownInView`, the settle and, when settings were given,
   `settings: { applied, unapplied, failed, skipped }`, `skipped` naming keys a
   failed display switch never reached; an unknown settings key lands in
-  `unapplied`, and an option `jb.addTrack` does not take throws.
+  `unapplied` rather than throwing.
 - `jb.view(viewId?)` is the open view. With several open and no `viewId` it
   throws naming each, as do `jb.trackModel`, `jb.visibleRegions`, `jb.addTrack`
   and `jb.getFeatures`; `viewId` comes from `jb.sessionSummary()`.
@@ -110,8 +112,9 @@ The foundations:
   `LinearReadCloudDisplay` are aliases of it, not types to `replaceDisplay` to.
 - A view's launch keys go directly on the view object in a spec or a snapshot;
   the v4 `init: { ... }` nesting is unwrapped with a warning.
-- Synteny and dotplot rows each take `loc` and `displayedRegionNames`, in a spec
-  and in `jb.loadSessionSpec`, so an axis is navigated declaratively.
+- Synteny and dotplot rows each take `loc` and `displayedRegionNames`, in a
+  spec's views, loaded by `jb.loadSessionSpec` or opened by `jb.addView`, so an
+  axis is navigated declaratively.
 
 ## What a call returns
 
@@ -287,10 +290,9 @@ on a field.
 - Snapshots (`jb.mst.getSnapshot(node)`) omit computed getters, so read getters
   off the live node.
 - `launchTrack` on an already shown track applies the inline settings it was
-  given through `track.applyDisplaySettings(settings)`, so a spec entry naming
-  `{ trackId, height }` restyles a shown track as well as opening a new one — a
-  view's launch keys work beside its built state, so `loc` on a patched view
-  navigates it. Every route puts each key through the same slot machinery.
+  given through `track.applyDisplaySettings(settings)`, so
+  `view.launchTrack(trackId, {}, { height })` restyles a shown track as well as
+  opening a new one. Every route puts each key through the same slot machinery.
 - A misspelled key on a spec's track entry — one that is neither a config slot
   nor something the display has — raises an error notification naming it. A spec
   returns no value, so the notification is the report, and the track does not

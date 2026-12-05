@@ -837,8 +837,8 @@ describe.each(['session', 'config'] as const)(
       expect(nameOf()).toBe('From snapshot')
     })
 
-    // the entry replaced under an unchanged delta, as a re-add under the id or
-    // `jb.setSession` does
+    // the entry replaced under an unchanged delta, as a re-add under the id
+    // does
     test('a snapshot applied with another entry rebuilds the copy', async () => {
       const { state, session, copy, nameOf } = await shown()
       const node = copy()

@@ -653,9 +653,9 @@ throws before anything opens, naming it.
 ## Edit what is open
 
 The session is a model, so edit it with its actions rather than rewriting it:
-`jb.session.setName`, `jb.session.removeView`, `view.navToLocString`,
-`view.hideTrack` and `view.launchTrack`. `jb.addView` and `jb.loadSessionSpec`
-build.
+`jb.session.setName`, `jb.session.removeView(view)`, which takes the view from
+`jb.session.views`, not its id, `view.navToLocString`, `view.hideTrack` and
+`view.launchTrack`. `jb.addView` and `jb.loadSessionSpec` build.
 
 ```js
 const [view] = jb.session.views
