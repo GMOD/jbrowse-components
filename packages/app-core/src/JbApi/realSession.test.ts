@@ -4,6 +4,9 @@ import { createTestSessionAsync } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
 
 import { createJbApi } from './jbApi.ts'
+import { drainPageErrors, watchPageErrors } from './pageErrors.ts'
+
+import type { JbApiOptions } from './jbApi.ts'
 
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 
@@ -14,7 +17,10 @@ const track = (trackId: string) => ({
   adapter: { type: 'FromConfigAdapter', features: [] },
 })
 
-async function jbOverVolvox(views: Record<string, unknown>[] = []) {
+async function jbOverVolvox(
+  views: Record<string, unknown>[] = [],
+  options?: JbApiOptions,
+) {
   const session = await createTestSessionAsync({
     sessionSnapshot: { views },
     jbrowseConfig: {
@@ -36,8 +42,23 @@ async function jbOverVolvox(views: Record<string, unknown>[] = []) {
       tracks: [track('a'), track('b')],
     },
   })
-  return createJbApi(getEnv(session).pluginManager)
+  return createJbApi(getEnv(session).pluginManager, options)
 }
+
+test('a call that skips its settle leaves page errors for the batch waitReady', async () => {
+  watchPageErrors()
+  drainPageErrors()
+  const jb = await jbOverVolvox([], { pageErrors: drainPageErrors })
+  window.dispatchEvent(
+    Object.assign(new Event('error'), { error: new Error('a reaction died') }),
+  )
+  expect(
+    await jb.addView({ type: 'LinearGenomeView', assembly: 'volvox' }, 0),
+  ).not.toHaveProperty('pageErrors')
+  expect(drainPageErrors()).toMatchObject([
+    { message: 'Error: a reaction died' },
+  ])
+})
 
 describe('jb.addTrack reports the write its launch made', () => {
   const lgv = {

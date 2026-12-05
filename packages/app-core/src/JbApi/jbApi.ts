@@ -1862,7 +1862,8 @@ export function createJbApi(
   }
   // Every settle an agent can reach goes through here, so a notification
   // cannot be consumed by one of these helpers without the caller hearing
-  // about it.
+  // about it. A call that skipped its settle (settleMs: 0) leaves the page
+  // errors buffered for the jb.waitReady that batches it.
   // a declaration, not a generic arrow: `<T>(x: T) => …` in a .ts file is a
   // JSX tag to babel, which is what jest parses these with
   function reported<T extends object>(settle: T) {
@@ -1872,7 +1873,7 @@ export function createJbApi(
         messages as { level: string; message: string }[],
       )
     }
-    const pageErrors = options.pageErrors?.() ?? []
+    const pageErrors = 'settled' in settle ? (options.pageErrors?.() ?? []) : []
     return pageErrors.length > 0 ? { ...settle, pageErrors } : settle
   }
   const jb = {
