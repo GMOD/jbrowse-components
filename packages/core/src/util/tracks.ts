@@ -1096,6 +1096,7 @@ function restyleShown<T extends ShownTrack>(
 interface GenericView {
   type: string
   tracks: MSTArray<MinimalTrack>
+  assemblyNames?: string[]
   // the view's own MST action: an async launch holds action context only for
   // its synchronous prologue, so the show after the await re-enters the tree
   // through it. Optional because `self` inside the actions block that defines
@@ -1450,6 +1451,27 @@ function resolveTrackDisplayChoice(
   if (!rawConf) {
     throw new Error(`Could not resolve identifier "${trackId}"`)
   }
+  const view = isViewModel(self) ? self : getContainingView(self)
+  if (!inlineRawConf) {
+    const { assemblyManager } = session
+    const trackAssemblies = canonicalAssemblyNames(
+      getConfAssemblyNamesOrNone(rawConf, assemblyManager),
+      assemblyManager,
+    )
+    const shown = canonicalAssemblyNames(
+      self.assemblyNames ?? [],
+      assemblyManager,
+    )
+    if (
+      trackAssemblies.length > 0 &&
+      shown.length > 0 &&
+      !trackAssemblies.some(name => shown.includes(name))
+    ) {
+      throw new Error(
+        `Track "${trackId}" is on ${trackAssemblies.join(', ')}, and the ${view.type} it was asked into shows ${shown.join(', ')}: open it in a view on its assembly`,
+      )
+    }
+  }
 
   const confSnapshot: TrackConfigSnapshot = structuredClone(
     isStateTreeNode(rawConf) ? getSnapshot(rawConf) : rawConf,
@@ -1483,7 +1505,6 @@ function resolveTrackDisplayChoice(
   // a track list but has no width and no registered view type — takes the
   // display choice from the view it sits in, which is the same node
   // getContainingView already resolves to for everything else beneath it.
-  const view = isViewModel(self) ? self : getContainingView(self)
   const requested = displayInitialSnapshot.type
   const { picked, candidates, viewDisplayTypes } = pickTrackDisplay(
     pluginManager,
@@ -1890,8 +1911,9 @@ export function allSessionTracks(session: {
 /**
  * #api
  * A track config as the record a track selector lists: its id, the name it
- * shows (`getTrackName`), the category path it nests under and its
- * description. Raw member reads, so a frozen entry answers without hydrating.
+ * shows (`getTrackName`), its track type, the assemblies it is on, the
+ * category path it nests under and its description. Raw member reads, so a
+ * frozen entry answers without hydrating.
  */
 export function trackCatalogEntry(
   conf: AnyTrackConfig,
@@ -1900,6 +1922,10 @@ export function trackCatalogEntry(
   return {
     trackId: conf.trackId,
     name: getTrackName(conf, session),
+    type: conf.type,
+    assemblyNames: getConfAssemblyNamesOrNone(conf, {
+      assemblyList: session.assemblies,
+    }),
     category: (conf.category as string[] | undefined) ?? [],
     description: (conf.description as string | undefined) ?? '',
   }

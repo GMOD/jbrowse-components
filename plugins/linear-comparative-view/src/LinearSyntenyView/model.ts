@@ -998,7 +998,8 @@ export default function stateModelFactory(pluginManager: PluginManager) {
       /**
        * #action
        * showTrack for a track whose display state model may be lazily
-       * loaded: loads it, then shows
+       * loaded: loads it, then shows. A level the stack does not have is
+       * refused with an error notification.
        */
       async launchTrack(
         trackId: string,
@@ -1007,12 +1008,20 @@ export default function stateModelFactory(pluginManager: PluginManager) {
         displayInitialSnapshot: DisplayInitialSnapshot = {},
         inlineConf?: Record<string, unknown>,
       ) {
-        return self.levels[level]?.launchTrack(
-          trackId,
-          initialSnapshot,
-          displayInitialSnapshot,
-          inlineConf,
-        )
+        const band = Number.isInteger(level) ? self.levels[level] : undefined
+        if (band) {
+          return band.launchTrack(
+            trackId,
+            initialSnapshot,
+            displayInitialSnapshot,
+            inlineConf,
+          )
+        } else {
+          getSession(self).notifyError(
+            `A LinearSyntenyView's launchTrack takes (trackId, level, initialSnapshot, displayInitialSnapshot), level the index of one of its ${self.levels.length} bands, not ${JSON.stringify(level)}: view.trackContainers[i].launchTrack(trackId, {}, settings) shows a track on band i`,
+          )
+          return undefined
+        }
       },
 
       /**

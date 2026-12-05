@@ -60,6 +60,120 @@ test('a call that skips its settle leaves page errors for the batch waitReady', 
   ])
 })
 
+describe('the tree routes the agent docs name', () => {
+  const sequence = (name: string) => ({
+    type: 'ReferenceSequenceTrack',
+    trackId: `${name}_refseq`,
+    adapter: {
+      type: 'FromConfigSequenceAdapter',
+      features: [
+        { refName: 'ctgA', uniqueId: `${name}-ctgA`, start: 0, end: 1000 },
+      ],
+    },
+  })
+  const onAssemblies = (trackId: string, assemblyNames: string[]) => ({
+    ...track(trackId),
+    name: `Track ${trackId}`,
+    assemblyNames,
+  })
+  const lgvOn = (assemblyName: string) => ({
+    type: 'LinearGenomeView',
+    displayedRegions: [{ refName: 'ctgA', start: 0, end: 1000, assemblyName }],
+  })
+
+  async function overTwoAssemblies() {
+    const session = await createTestSessionAsync({
+      sessionSnapshot: { views: [lgvOn('volvox')] },
+      jbrowseConfig: {
+        assemblies: [
+          { name: 'volvox', aliases: ['vvx'], sequence: sequence('volvox') },
+          { name: 'other', sequence: sequence('other') },
+        ],
+        tracks: [
+          onAssemblies('here', ['volvox']),
+          onAssemblies('aliased', ['vvx']),
+          onAssemblies('elsewhere', ['other']),
+          onAssemblies('both', ['other', 'volvox']),
+          { ...track('nowhere'), assemblyNames: [] },
+        ],
+      },
+    })
+    const view = session.views[0] as unknown as {
+      launchTrack: (
+        trackId: string,
+        initialSnapshot?: object,
+        displayInitialSnapshot?: Record<string, unknown>,
+        inlineConf?: Record<string, unknown>,
+      ) => Promise<unknown>
+      tracks: { configuration: { trackId: string } }[]
+    }
+    const shown = () => view.tracks.map(t => t.configuration.trackId)
+    const errors = () =>
+      session.snackbarMessages
+        .filter(m => m.level === 'error')
+        .map(m => m.message)
+    return { session, view, shown, errors }
+  }
+
+  beforeAll(async () => {
+    await import('../../../../plugins/features/src/RenderFeatureDataRPC/executeRenderFeatureData.ts')
+  })
+
+  it('lists every track the session can show in session.trackCatalog, sequence tracks included', async () => {
+    const { session } = await overTwoAssemblies()
+    const catalog = session.trackCatalog
+    expect(catalog).toContainEqual({
+      trackId: 'here',
+      name: 'Track here',
+      type: 'FeatureTrack',
+      assemblyNames: ['volvox'],
+      category: [],
+      description: '',
+    })
+    expect(catalog).toContainEqual(
+      expect.objectContaining({
+        trackId: 'other_refseq',
+        type: 'ReferenceSequenceTrack',
+        assemblyNames: ['other'],
+      }),
+    )
+  })
+
+  it('refuses with an error notification a track on none of the assemblies the view shows', async () => {
+    const { view, shown, errors } = await overTwoAssemblies()
+    expect(await view.launchTrack('elsewhere')).toBeUndefined()
+    expect(await view.launchTrack('other_refseq')).toBeUndefined()
+    expect(shown()).toEqual([])
+    expect(errors()).toEqual([
+      expect.stringMatching(
+        /Track "elsewhere" is on other, and the LinearGenomeView it was asked into shows volvox/,
+      ),
+      expect.stringMatching(/Track "other_refseq" is on other/),
+    ])
+  })
+
+  it('shows a track on the view assembly, an alias of it, one of its assemblies, or none declared', async () => {
+    const { view, shown, errors } = await overTwoAssemblies()
+    for (const trackId of ['here', 'aliased', 'both', 'nowhere']) {
+      await view.launchTrack(trackId)
+    }
+    expect(errors()).toEqual([])
+    expect(shown()).toEqual(['here', 'aliased', 'both', 'nowhere'])
+  })
+
+  it('leaves a track the caller hands its config inline to the caller', async () => {
+    const { view, shown, errors } = await overTwoAssemblies()
+    await view.launchTrack(
+      'inline',
+      {},
+      {},
+      { ...track('inline'), assemblyNames: ['other'] },
+    )
+    expect(errors()).toEqual([])
+    expect(shown()).toEqual(['inline'])
+  })
+})
+
 describe('jb.addTrack reports the write its launch made', () => {
   const lgv = {
     type: 'LinearGenomeView',
@@ -175,7 +289,12 @@ describe('jb.addTrack into a real synteny view', () => {
     },
   })
 
-  async function jbOverStack() {
+  beforeAll(async () => {
+    await import('../../../../plugins/alignments/src/RenderAlignmentDataRPC/executeRenderAlignmentData.ts')
+    await import('../../../../plugins/linear-comparative-view/src/LinearSyntenyRPC/executeSyntenyFeaturesAndPositions.ts')
+  })
+
+  async function jbOverThree() {
     fetchMock.mockResponse('')
     const session = await createTestSessionAsync({
       sessionSnapshot: { views: [] },
@@ -184,7 +303,11 @@ describe('jb.addTrack into a real synteny view', () => {
         tracks: [paf('two_three', ['three', 'two'])],
       },
     })
-    const jb = createJbApi(getEnv(session).pluginManager)
+    return createJbApi(getEnv(session).pluginManager)
+  }
+
+  async function jbOverStack() {
+    const jb = await jbOverThree()
     const stack = {
       type: 'LinearSyntenyView',
       views: [{ assembly: 'one' }, { assembly: 'two' }, { assembly: 'three' }],
@@ -200,6 +323,25 @@ describe('jb.addTrack into a real synteny view', () => {
     return { jb, view }
   }
 
+  it('shows a synteny track in a linear view on one of its assemblies', async () => {
+    const jb = await jbOverThree()
+    await jb.addView({ type: 'LinearGenomeView', assembly: 'two' }, 0)
+    const view = jb.session.views[0] as unknown as {
+      assemblyNames: string[]
+      setWidth: (width: number) => void
+      launchTrack: (trackId: string) => Promise<unknown>
+      tracks: { configuration: { trackId: string } }[]
+    }
+    view.setWidth(800)
+    await when(() => view.assemblyNames.length > 0)
+    expect(view.assemblyNames).toEqual(['two'])
+    await view.launchTrack('two_three')
+    expect(
+      jb.session.snackbarMessages.filter(m => m.level === 'error'),
+    ).toEqual([])
+    expect(view.tracks.map(t => t.configuration.trackId)).toEqual(['two_three'])
+  })
+
   it('shows a pairwise track on its band, with no viewId', async () => {
     const { jb, view } = await jbOverStack()
     expect(
@@ -208,5 +350,25 @@ describe('jb.addTrack into a real synteny view', () => {
     expect(
       view.levels.map(l => l.tracks.map(t => t.configuration.trackId)),
     ).toEqual([[], ['two_three']])
+  })
+
+  it('refuses a launchTrack level that is not a band, with an error notification', async () => {
+    const { jb, view } = await jbOverStack()
+    const stack = view as unknown as {
+      launchTrack: (trackId: string, level?: unknown) => Promise<unknown>
+    }
+    expect(await stack.launchTrack('two_three', {})).toBeUndefined()
+    expect(await stack.launchTrack('two_three', 2)).toBeUndefined()
+    expect(
+      view.levels.map(l => l.tracks.map(t => t.configuration.trackId)),
+    ).toEqual([[], []])
+    expect(
+      jb.session.snackbarMessages
+        .filter(m => m.level === 'error')
+        .map(m => m.message),
+    ).toEqual([
+      expect.stringMatching(/level the index of one of its 2 bands, not \{\}/),
+      expect.stringMatching(/level the index of one of its 2 bands, not 2/),
+    ])
   })
 })

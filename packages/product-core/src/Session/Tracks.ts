@@ -1,4 +1,5 @@
 import { editableConfig } from '@jbrowse/core/util'
+import { allSessionTracks, trackCatalogEntry } from '@jbrowse/core/util/tracks'
 import { addDisposer, types } from '@jbrowse/mobx-state-tree'
 import { autorun, computed } from 'mobx'
 
@@ -195,6 +196,19 @@ export function TracksManagerSessionMixin(pluginManager: PluginManager) {
            */
           assemblySequenceById(id: string): AnyTrackConfig | undefined {
             return sequencesById.get()[id]
+          },
+          /**
+           * #getter
+           * Every track the session can show, as `trackCatalogEntry` records
+           * of trackId, name, type, assemblyNames, category and description:
+           * `tracks`, the connections' tracks, and each assembly's sequence
+           * track, which `tracks` leaves out
+           */
+          get trackCatalog() {
+            return [
+              ...allSessionTracks(self),
+              ...Object.values(sequencesWithEdits.get()),
+            ].map(conf => trackCatalogEntry(conf, self))
           },
           /**
            * #method

@@ -506,12 +506,13 @@ describe('confAssemblyNames', () => {
   })
 })
 
-test('trackCatalog lists every track as an id, a name (its id when unnamed) and a category path', () => {
+test('trackCatalog lists every track as an id, a name (its id when unnamed), a type, its assemblies and a category path', () => {
   const tracks: TrackConfigEntry[] = [
     {
       trackId: 'genes',
       type: 'FeatureTrack',
       name: 'Genes',
+      assemblyNames: ['volvox'],
       category: ['Annotation', 'RefSeq'],
     },
     { trackId: 'reads', type: 'AlignmentsTrack' },
@@ -520,10 +521,19 @@ test('trackCatalog lists every track as an id, a name (its id when unnamed) and 
     {
       trackId: 'genes',
       name: 'Genes',
+      type: 'FeatureTrack',
+      assemblyNames: ['volvox'],
       category: ['Annotation', 'RefSeq'],
       description: '',
     },
-    { trackId: 'reads', name: 'reads', category: [], description: '' },
+    {
+      trackId: 'reads',
+      name: 'reads',
+      type: 'AlignmentsTrack',
+      assemblyNames: [],
+      category: [],
+      description: '',
+    },
   ])
 })
 
