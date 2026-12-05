@@ -1,6 +1,8 @@
 // Typechecks with tsrs, the Rust port of tsc (TypeScript 7.1), which takes
-// tsgo's flags. `build:esm` emits with the `typescript7` (7.1) devDependency,
-// since this script only checks.
+// tsgo's flags. `build:esm` emits with the `typescript7` (7.1) devDependency
+// while tsrs is a beta, since its output is what npm gets. `tsrs --build
+// tsconfig.build.json` wrote the same bytes as 7.1.1-rc across all 8,032 esm
+// files on 2026-12-04, so moving the emit over waits only on a stable tsrs.
 //
 // Picks the checker count. Whole-repo cold --noEmit with tsconfig.tsbuildinfo
 // cleared (incremental:true means an uncleared run measures the cache), on ada
