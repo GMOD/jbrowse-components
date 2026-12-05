@@ -20,7 +20,7 @@ export function syntenyPanBufferPx(widthPx: number) {
 // A visible content block as returned by LinearGenomeView.visibleBlocks, or
 // straight off `dynamicBlocks.contentBlocks` (dotplot's 1D axes). Only the
 // fields syntenyFetchRegions needs are declared; both sources carry more.
-interface VisibleRegion {
+interface VisibleBlock {
   refName: string
   start: number
   end: number
@@ -52,7 +52,7 @@ export function syntenyFetchRegions({
   width,
   bpPerPx,
 }: {
-  visibleBlocks: VisibleRegion[]
+  visibleBlocks: VisibleBlock[]
   displayedRegions: Region[]
   width: number
   bpPerPx: number

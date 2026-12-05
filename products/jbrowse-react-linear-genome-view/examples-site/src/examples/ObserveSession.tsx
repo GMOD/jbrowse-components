@@ -32,7 +32,7 @@ const SelectedFeature = observer(function SelectedFeature({
   )
 })
 
-const VisibleRegion = observer(function VisibleRegion({
+const VisibleBlock = observer(function VisibleBlock({
   viewState,
 }: {
   viewState: ViewModel
@@ -61,7 +61,7 @@ export default function ObserveSession() {
   return state ? (
     <div>
       <JBrowseLinearGenomeView viewState={state} />
-      <VisibleRegion viewState={state} />
+      <VisibleBlock viewState={state} />
       <SelectedFeature viewState={state} />
     </div>
   ) : null

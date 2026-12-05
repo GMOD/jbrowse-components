@@ -12,7 +12,7 @@ import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
  * bp span that is actually visible, which displayed region it came from, and
  * where it lands on screen.
  */
-export interface VisibleRegion {
+export interface VisibleBlock {
   refName: string
   start: number
   end: number
@@ -31,7 +31,7 @@ export interface VisibleRegion {
  * When content fills the track this is just `width`, so the common case is
  * unchanged.
  *
- * The rule lives here, beside {@link VisibleRegion}, because two callers need
+ * The rule lives here, beside {@link VisibleBlock}, because two callers need
  * it against two different widths: a view publishes it against its own
  * `trackWidthPx` as {@link RegionHost.contentRightEdgePx}, and an SVG export
  * against the export's canvas width.
@@ -69,7 +69,7 @@ export function bufferedVisibleRegionsOf({
   width,
   bpPerPx,
 }: {
-  visibleBlocks: readonly Omit<VisibleRegion, 'screenStartPx' | 'screenEndPx'>[]
+  visibleBlocks: readonly Omit<VisibleBlock, 'screenStartPx' | 'screenEndPx'>[]
   displayedRegions: readonly Region[]
   width: number
   bpPerPx: number
@@ -224,7 +224,7 @@ export interface RegionHost extends AbstractViewModel, IStateTreeNode {
   readonly staticBlocks: BlockSet
   readonly dynamicBlocks: BlockSet
   readonly settledDynamicBlocks: ContentBlock[]
-  readonly visibleBlocks: VisibleRegion[]
+  readonly visibleBlocks: VisibleBlock[]
   readonly contentRightEdgePx: number
   readonly bufferedVisibleRegions: BufferedVisibleRegion[]
   readonly visibleBp: number

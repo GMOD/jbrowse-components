@@ -12,10 +12,10 @@ import { hgvsHitLabel, hoverTooltipText } from './hoverReadout.ts'
 import { FloatingLabelsLayer } from './overlayElements.tsx'
 
 import type { FeatureContextMenuInfo } from '../featureContextMenu.ts'
-import type { HitFeatureResult, VisibleRegion } from './hitTesting.ts'
+import type { HitFeatureResult, VisibleBlock } from './hitTesting.ts'
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 
-const VR: VisibleRegion = {
+const VR: VisibleBlock = {
   refName: 'ctgA',
   displayedRegionIndex: 0,
   start: 0,

@@ -19,7 +19,7 @@ import type {
 // stays hoverable.
 export const HIT_PAD_PX = 4
 
-export interface VisibleRegion {
+export interface VisibleBlock {
   refName: string
   displayedRegionIndex: number
   start: number
@@ -32,7 +32,7 @@ export interface VisibleRegion {
 
 // Always positive: LGV emits start < end and carries the flip in `reversed`, so
 // no signed span reaches here to read as "zoomed all the way in".
-export function regionBpPerPx(vr: VisibleRegion) {
+export function regionBpPerPx(vr: VisibleBlock) {
   return (vr.end - vr.start) / (vr.screenEndPx - vr.screenStartPx)
 }
 
@@ -60,7 +60,7 @@ export interface HitFeatureResult {
 // carries no subfeature.
 export function labelHit(
   feature: FlatbushItem,
-  vr: VisibleRegion,
+  vr: VisibleBlock,
   mouseXPx: number,
 ): HitFeatureResult {
   return {
@@ -197,7 +197,7 @@ function resolveSubfeature(
 export function performMultiRegionHitDetection(
   laidOutDataMap: ReadonlyMap<number, FeatureDataResult>,
   flatbushIndexes: ReadonlyMap<number, FlatbushRegionIndexes>,
-  visibleBlocks: VisibleRegion[],
+  visibleBlocks: VisibleBlock[],
   mouseXPx: number,
   yPos: number,
 ): HitFeatureResult | undefined {

@@ -22,7 +22,7 @@ import type {
 import type {
   FlatbushRegionIndexes,
   LabelVisibility,
-  VisibleRegion,
+  VisibleBlock,
 } from './hitTesting.ts'
 
 function makeItem(
@@ -75,7 +75,7 @@ function makeRegion(
   screenStartPx: number,
   screenEndPx: number,
   reversed?: boolean,
-): VisibleRegion {
+): VisibleBlock {
   return {
     refName: 'ctgA',
     displayedRegionIndex,
@@ -90,7 +90,7 @@ function makeRegion(
 
 function buildIndexes(
   laidOutDataMap: Map<number, FeatureDataResult>,
-  regions: VisibleRegion[],
+  regions: VisibleBlock[],
   labels: LabelVisibility,
 ): Map<number, FlatbushRegionIndexes> {
   const out = new Map<number, FlatbushRegionIndexes>()
@@ -122,7 +122,7 @@ const DEFAULT_LABELS: LabelVisibility = {
 
 function hit(
   laidOutDataMap: Map<number, FeatureDataResult>,
-  regions: VisibleRegion[],
+  regions: VisibleBlock[],
   mouseXPx: number,
   yPos: number,
   labels: LabelVisibility = DEFAULT_LABELS,

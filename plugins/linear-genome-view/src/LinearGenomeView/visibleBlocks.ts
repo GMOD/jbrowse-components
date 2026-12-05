@@ -1,15 +1,15 @@
 import type { ContentBlock } from '@jbrowse/core/util/blockTypes'
-import type { VisibleRegion } from '@jbrowse/display-kit/regionHost'
+import type { VisibleBlock } from '@jbrowse/display-kit/regionHost'
 
 /**
  * The view's content blocks in viewport terms: each block's bp span, the
  * displayed region it came from, and where it lands on screen given the
  * view's scroll.
  */
-export function visibleRegionsOf(
+export function visibleBlocksOf(
   contentBlocks: readonly ContentBlock[],
   offsetPx: number,
-): VisibleRegion[] {
+): VisibleBlock[] {
   return contentBlocks.map(block => {
     const screenStartPx = block.offsetPx - offsetPx
     return {

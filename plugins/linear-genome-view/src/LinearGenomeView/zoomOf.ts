@@ -1,5 +1,5 @@
 import type { AbstractViewModel } from '@jbrowse/core/util'
-import type { VisibleRegion } from '@jbrowse/display-kit/regionHost'
+import type { VisibleBlock } from '@jbrowse/display-kit/regionHost'
 
 const MIN_MARKER_WIDTH = 3
 
@@ -14,7 +14,7 @@ export interface ZoomLinkable {
   zoomOf?: string
   minimized: boolean
   volatileWidth?: number
-  visibleBlocks: VisibleRegion[]
+  visibleBlocks: VisibleBlock[]
   zoomMarkers: ZoomMarker[]
 }
 
@@ -24,7 +24,7 @@ export function isZoomLinkable(
   return view.type === 'LinearGenomeView'
 }
 
-export function visibleEdges(regions: VisibleRegion[]) {
+export function visibleEdges(regions: VisibleBlock[]) {
   const first = regions[0]
   const last = regions.at(-1)
   return first && last

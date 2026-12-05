@@ -24,7 +24,7 @@ import { createTestEnvironment } from './testEnv.ts'
 import { WHOLE_REF } from './testUtils.ts'
 
 import type { DisplayConfig } from '../RenderFeatureDataRPC/renderConfig.ts'
-import type { VisibleRegion } from './components/hitTesting.ts'
+import type { VisibleBlock } from './components/hitTesting.ts'
 import type { LayoutInputs } from './layoutInputs.ts'
 import type { MenuItem } from '@jbrowse/core/ui'
 import type { Feature } from '@jbrowse/core/util'
@@ -372,7 +372,7 @@ test('the packer reserves the badge width alongside the name', () => {
   expect(rowOfNeighbour(9, 3)).toBeGreaterThan(0)
 })
 
-const VR: VisibleRegion = {
+const VR: VisibleBlock = {
   refName: 'ctgA',
   displayedRegionIndex: 0,
   start: 0,

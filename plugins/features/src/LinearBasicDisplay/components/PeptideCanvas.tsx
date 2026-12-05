@@ -6,7 +6,7 @@ import { labelCullBand } from './labelPositioning.ts'
 import { drawPeptidesForRegions } from './peptidePositioning.ts'
 
 import type { FeatureDataResult } from '../../RenderFeatureDataRPC/rpcTypes.ts'
-import type { VisibleRegion } from './hitTesting.ts'
+import type { VisibleBlock } from './hitTesting.ts'
 
 // Sized to the label layer's scroll band rather than the whole stack: a canvas
 // as tall as the content blows the backing-store cap and blurs the letters, and
@@ -26,7 +26,7 @@ const PeptideCanvas = observer(function PeptideCanvas({
   bpPerPx,
 }: {
   renderDataMap: ReadonlyMap<number, FeatureDataResult>
-  visibleBlocks: VisibleRegion[]
+  visibleBlocks: VisibleBlock[]
   viewInitialized: boolean
   width: number | undefined
   contentHeight: number

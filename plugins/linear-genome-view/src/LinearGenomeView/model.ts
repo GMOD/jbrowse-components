@@ -120,7 +120,7 @@ import {
   storedToggle,
   storedTrackLabels,
 } from './viewPreferences.ts'
-import { visibleRegionsOf } from './visibleRegions.ts'
+import { visibleBlocksOf } from './visibleBlocks.ts'
 import { isZoomLinkable, visibleEdges, zoomMarker } from './zoomOf.ts'
 
 import type { FlightViewport } from './flyTo.ts'
@@ -2498,7 +2498,7 @@ export function stateModelFactory(pluginManager: PluginManager) {
          * Used by WebGL displays for per-region data fetching and rendering.
          */
         get visibleBlocks() {
-          return visibleRegionsOf(
+          return visibleBlocksOf(
             this.dynamicBlocks.contentBlocks,
             self.offsetPx,
           )

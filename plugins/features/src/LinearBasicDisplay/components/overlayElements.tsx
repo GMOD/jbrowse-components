@@ -24,7 +24,7 @@ import type {
 } from '../../RenderFeatureDataRPC/rpcTypes.ts'
 import type { LinearFeatureBaseDisplayModel } from '../baseModel.ts'
 import type { FeatureContextMenuInfo } from '../featureContextMenu.ts'
-import type { HitFeatureResult, VisibleRegion } from './hitTesting.ts'
+import type { HitFeatureResult, VisibleBlock } from './hitTesting.ts'
 import type {
   LabelPlacementContext,
   MoreResolvedLabel,
@@ -162,7 +162,7 @@ function overlaysReady(
   viewInitialized: boolean,
   width: number | undefined,
   bpPerPx: number,
-  visibleBlocks: VisibleRegion[],
+  visibleBlocks: VisibleBlock[],
 ) {
   return viewInitialized && !!width && !!bpPerPx && visibleBlocks.length > 0
 }
