@@ -545,7 +545,7 @@ export const RingHost = types
     get hasVisibleContent() {
       return this.dynamicBlocks.contentBlocks.length > 0
     },
-    get visibleWholeBaseRegions() {
+    get visibleRegions() {
       return wholeBaseRegions(this.dynamicBlocks.contentBlocks)
     },
     get totalWidthPxWithoutBorders() {

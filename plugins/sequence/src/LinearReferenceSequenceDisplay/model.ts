@@ -410,7 +410,7 @@ export function modelFactory(
                     const { view } = self
                     // a fractional span comes back from fetchSequence the
                     // wrong length
-                    const regions = view.visibleWholeBaseRegions
+                    const regions = view.visibleRegions
                     if (!regions.length) {
                       return
                     }

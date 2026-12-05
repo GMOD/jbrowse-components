@@ -2487,7 +2487,7 @@ export function stateModelFactory(pluginManager: PluginManager) {
          * bookmark it or read it back in a locString field. `visibleRegionsPx`
          * below is the other half: pixels, and fractional by design.
          */
-        get visibleWholeBaseRegions() {
+        get visibleRegions() {
           return wholeBaseRegions(this.dynamicBlocks.contentBlocks)
         },
 
@@ -3267,7 +3267,7 @@ export function stateModelFactory(pluginManager: PluginManager) {
        * adds the region in view to the session's highlights
        */
       highlightCurrentRegion() {
-        const [region] = self.visibleWholeBaseRegions
+        const [region] = self.visibleRegions
         if (region) {
           getSession(self).addHighlight(region)
         }

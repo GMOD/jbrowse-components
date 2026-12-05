@@ -116,7 +116,7 @@ export default function ConsensusSequenceF(pluginManager: PluginManager) {
         // coordinate does not survive the parse back — the field opens red and
         // nothing can be fetched. Any pan or zoom leaves the view between
         // bases, so this is the ordinary case rather than an edge.
-        const regions = view.visibleWholeBaseRegions
+        const regions = view.visibleRegions
         if (!regions.length) {
           return
         }

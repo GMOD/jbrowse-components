@@ -43,11 +43,10 @@ export interface ExportableTrack extends IStateTreeNode {
 }
 
 /**
- * The four fields a region fetch needs, with the fractional bounds a view hands
- * out widened to whole bases. Narrowed rather than spread whole: an LGV's
- * `visibleRegions` blocks also carry screen geometry and a `reversed` flag, and
- * `reversed` is what put a stray "[rev]" on the region the dialog says it is
- * exporting — the export itself is in reference order either way.
+ * The four fields a region fetch needs, widened to whole bases. Narrowed
+ * rather than spread whole: a region carrying a `reversed` flag put a stray
+ * "[rev]" on the region the dialog says it is exporting — the export itself is
+ * in reference order either way.
  *
  * Regions of one sequence that overlap or touch become one, in reference
  * order, the sequences in the order they first appear. Widening to whole bases
