@@ -1,6 +1,6 @@
 ---
 name: graph-figures-after-plugin-10-8
-description: "Graph plugin 10.28 is live and the fly page reads the walk file; left: reshoot every graph figure against 10.28, the Hops relabel, and moving the other pangenome pages to walk files. The paper is submitted and out of scope."
+description: "Graph plugin 10.29 is live (bandage-core 21.1.0, Hops) and the 10.28 reshoot is published; left: moving the rice, mouse, bovine and C. elegans pages to walk files, rice first (its walk build runs on ada). The paper is submitted and out of scope."
 ---
 
 # Graph figures after plugin 10.28
@@ -33,10 +33,6 @@ Colin prefers graph tracks on the walk format over the segment index.
 
 ## Next, in order
 
-- **`pangenome/hprc_c4_panels` is held at its published copy** until the
-  plugin keys a picked haplotype that shares a walk by its own name: 10.28
-  titles the third panel "3 haplotypes, HG00133#1 among them" with no contig
-  stretch, which the caption promises. The spec already sits two to a row.
 - **`frame: 'view'` lets content outside the window run past the pane by
   design** (`FRAME_EASE.y = 0.5`, a larger scale and a smooth pan), so still
   figures that must hold the whole cut state `frame: 'cut'`, as
@@ -47,15 +43,12 @@ Colin prefers graph tracks on the walk format over the segment index.
   'cut'` and `data.limits.bp` where they need the whole cut; portal-launch
   figures stay bare so they match what a reader gets. Review page:
   <https://claude.ai/artifact/1zRD2DhXQXBkbqEWUF1CDm>.
-- **"Graph context" is "Hops"** from the plugin release after 10.28
-  (plugin bf9d34cd). When the hosted bundle carries it, say "Hops" in
-  `website/docs/user_guides/graph_genome_view.md` (the bold label and the
-  figure caption) and in `graph-ecoli.ts`'s comment and its
-  `Graph context: None` / `1 hop` panel titles; the `graph_context_*` ids stay.
 - **Move the other pangenome pages to the walk file**, one per pass: rice,
   mouse, bovine, C. elegans, then jb2hubs' portal, which still reads the fly
-  segment index (so the fly build keeps writing it).
-- **Three E. coli figures** whose look the handoff held are settled; the
-  reshoots that came back changed after 10.8 (`graph_context_*`,
-  `hprc_c4_*`, `mouse_dock2` and the RefSeq-sweep set) are covered by the
-  full reshoot above.
+  segment index (so the fly build keeps writing it). Rice's walk build runs on
+  ada as systemd unit `rice-walks` (`/mnt/sdb/cdiesh/ricePangenome/walks-par.sh`,
+  log `walks.log`, started 2026-12-04 17:20 PST, 47 assemblies three at a time,
+  minigraph 0.21 and gfa-to-tabix 5.2.0 from `~/opt`); it writes
+  `build/rice-agis1-minigraph.Nipponbare.walks.gz`. Upload it beside the rice
+  demo, point the page's graph track at it as `pangenome_fly.md` does, and
+  re-anchor its callouts from `website/scripts/probe-graph-nodes.ts`.
