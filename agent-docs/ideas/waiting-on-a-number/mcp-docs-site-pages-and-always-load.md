@@ -15,5 +15,4 @@ the kept baseline (`scripts/agent-evals/CLAUDE.md`):
 
 **The number**: pass rate, turns and dollars on sonnet and opus. The variant-server
 matrix is gone and has to be rebuilt (about 400 sessions; size it to the weekly
-limit), with a visible window until
-[a-desktop-view-under-xvfb-never-measures](../ready/a-desktop-view-under-xvfb-never-measures.md).
+limit).

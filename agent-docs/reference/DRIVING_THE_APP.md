@@ -110,13 +110,13 @@ electron binary with `['.', '--no-sandbox', '--ozone-platform=x11', ...args]`,
 `startMcpClient`, `initialize`, and poll `run_javascript` with
 `await jb.waitReady(20000)`; `callAll('screenshot', {})` returns base64.
 
-- Without the ozone switch Electron picks Wayland and exits.
+- Without the ozone switch and the empty `WAYLAND_DISPLAY`, Electron opens its
+  window on the desktop's Wayland session instead of xvfb. A covered window
+  there gets no frames, and a view created meanwhile stays `initializing`.
+  `launchApp` in `test/mcpHarness.ts` sets both.
 - Pass data files as absolute paths; a data-folder `cwd` fails as "bridge
   socket never came up".
 - One app holds the per-user bridge socket: `killGroup(app)` between launches.
-- A view can stay `initializing` under xvfb
-  (`ideas/ready/a-desktop-view-under-xvfb-never-measures.md`);
-  use a visible window when one does.
 - A fresh worktree's first `require('electron')` downloads the binary and that
   launch fails; rerun. If the download fails, point
   `ELECTRON_OVERRIDE_DIST_PATH` at the primary's

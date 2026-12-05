@@ -123,17 +123,22 @@ async function refuseIfBridgeIsTaken() {
 // Its own process group, because electron spawns helpers: SIGTERM to the pid
 // leaves them, and a harness killed by `timeout` then leaks a whole app that
 // holds the socket against the next run.
+//
+// On X11, so xvfb's DISPLAY is honoured: with WAYLAND_DISPLAY inherited the
+// window opens on the user's desktop, where a covered window gets no frames
+// and a view created meanwhile stays `initializing`.
 export function launchApp(rendererPort: number): ChildProcess {
   const require = createRequire(import.meta.url)
   return spawn(
     require('electron') as unknown as string,
-    ['.', '--no-sandbox'],
+    ['.', '--no-sandbox', '--ozone-platform=x11'],
     {
       cwd: desktopRoot,
       detached: true,
       stdio: 'ignore',
       env: {
         ...process.env,
+        WAYLAND_DISPLAY: '',
         DEV_SERVER_URL: `http://localhost:${rendererPort}`,
       },
     },
