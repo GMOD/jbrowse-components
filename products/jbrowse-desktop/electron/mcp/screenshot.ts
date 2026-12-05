@@ -152,7 +152,7 @@ const DELIVERED_ONCE = ['notifications', 'pageErrors']
  * The settle a full-page capture reports: the one taken after the viewport grew
  * describes the page as captured, so its state replaces the first's (an
  * `offscreen` the grown page no longer has included), and the lists each
- * settle delivers only once are joined from both.
+ * settle delivers only once are joined from both, page errors folded.
  */
 export function mergeSettles(
   first: BridgeToolResult,
@@ -170,9 +170,77 @@ export function mergeSettles(
     const list = [before[key], after[key]].flatMap(v =>
       Array.isArray(v) ? v : [],
     )
-    return list.length ? [[key, list] as const] : []
+    return list.length
+      ? [[key, key === 'pageErrors' ? foldPageErrors(list) : list] as const]
+      : []
   })
   return { result: { ...after, ...Object.fromEntries(joined) } }
+}
+
+interface PageErrorEntry {
+  source: string
+  message: string
+  count?: unknown
+}
+
+function isPageError(value: unknown): value is PageErrorEntry {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'source' in value &&
+    typeof value.source === 'string' &&
+    'message' in value &&
+    typeof value.message === 'string'
+  )
+}
+
+function isDropped(value: unknown) {
+  return isPageError(value) && value.source === 'dropped'
+}
+
+function countOf(error: PageErrorEntry) {
+  return typeof error.count === 'number' ? error.count : 1
+}
+
+/**
+ * Two settles' page errors as one drain would have answered them: one
+ * `dropped` entry for both, and a repeat folded into one entry at the end,
+ * with its later firing's age.
+ */
+function foldPageErrors(entries: unknown[]) {
+  const dropped = entries
+    .filter(isPageError)
+    .filter(isDropped)
+    .reduce((n, e) => n + (Number.parseInt(e.message, 10) || 1), 0)
+  const folded: unknown[] = []
+  for (const entry of entries.filter(e => !isDropped(e))) {
+    const at = isPageError(entry)
+      ? folded.findIndex(
+          e =>
+            isPageError(e) &&
+            e.source === entry.source &&
+            e.message === entry.message,
+        )
+      : -1
+    const earlier = folded[at]
+    if (isPageError(entry) && isPageError(earlier)) {
+      folded.splice(at, 1)
+      folded.push({ ...entry, count: countOf(earlier) + countOf(entry) })
+    } else {
+      folded.push(entry)
+    }
+  }
+  return [
+    ...(dropped > 0
+      ? [
+          {
+            source: 'dropped',
+            message: `${dropped} earlier page error(s) dropped`,
+          },
+        ]
+      : []),
+    ...folded,
+  ]
 }
 
 /**

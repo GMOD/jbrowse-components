@@ -151,6 +151,44 @@ describe('mergeSettles', () => {
     expect(mergeSettles(first, { error: 'timed out' })).toBe(first)
     expect(mergeSettles(first, undefined)).toBe(first)
   })
+
+  it('folds a repeat and the dropped entries of both settles into one', () => {
+    const fired = (message: string, count: number, ageMs: number) => ({
+      source: 'reaction',
+      message,
+      count,
+      ageMs,
+    })
+    expect(
+      mergeSettles(
+        {
+          result: {
+            pageErrors: [
+              { source: 'dropped', message: '3 earlier page error(s) dropped' },
+              fired('A', 2, 900),
+              fired('B', 1, 500),
+            ],
+          },
+        },
+        {
+          result: {
+            pageErrors: [
+              { source: 'dropped', message: '1 earlier page error(s) dropped' },
+              fired('A', 1, 10),
+            ],
+          },
+        },
+      ),
+    ).toEqual({
+      result: {
+        pageErrors: [
+          { source: 'dropped', message: '4 earlier page error(s) dropped' },
+          fired('B', 1, 500),
+          fired('A', 3, 10),
+        ],
+      },
+    })
+  })
 })
 
 // a failed measure or capture came after the settle had spent these, so an
