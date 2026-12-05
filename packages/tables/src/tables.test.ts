@@ -1003,6 +1003,18 @@ test('a per-read facet under unit chain is one section, with a warning', async (
   )
 })
 
+test('a filter entry the reads cannot apply draws them unfiltered, and the warnings say so', async () => {
+  const plain = await engine.alignments(BAM)
+  const t = await engine.alignments({
+    ...BAM,
+    display: { filter: [{ field: 'strand', equal: 1 }] },
+  })
+  expect(t.reads.start).toEqual(plain.reads.start)
+  expect(t.warnings).toEqual([
+    expect.stringMatching(/^filter: .*flags\.REVERSE/),
+  ])
+})
+
 /** A table's column by name, where the table has one. */
 function columnOf(table: unknown, column: string): unknown[] {
   const values =

@@ -1295,6 +1295,7 @@ function laidOutTables(
     },
     config: resolvedConfig(host),
     warnings: [
+      ...host.configProblems.map(({ message }) => `filter: ${message}`),
       ...facetUnitNotices(host.facet, unit),
       ...layoutWarnings({
         sortField: readConfObject(host.configuration.sort, 'field'),
