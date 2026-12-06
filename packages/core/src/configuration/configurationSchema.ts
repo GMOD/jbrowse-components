@@ -8,7 +8,6 @@ import {
   isStateTreeNode,
   types,
 } from '@jbrowse/mobx-state-tree'
-import { isObservableArray } from 'mobx'
 
 import { getEnumerationValues } from '../util/mst-reflection.ts'
 import { getContainingTrack, getSession } from '../util/mstUtils.ts'
@@ -62,7 +61,6 @@ import type {
   SnapshotIn,
   SnapshotOut,
 } from '@jbrowse/mobx-state-tree'
-import type { IObservableArray } from 'mobx'
 
 export type {
   AnyConfigurationModel,
@@ -589,12 +587,7 @@ function makeConfigurationSchemaModel<
               : `${modelName}.${slotName} cannot take ${JSON.stringify(value)}`,
           )
         }
-        const held: unknown = self[slotName]
-        if (isObservableArray(held) && Array.isArray(value)) {
-          refillArray(held, value)
-        } else {
-          self[slotName] = value
-        }
+        self[slotName] = value
       },
     }))
 
@@ -683,17 +676,6 @@ type RequirementOf<D, BASE> =
         RequirementPath<D> | RequirementPath<BD>
       >
     : ConfigurationSchemaRequirement<RequirementWhen<D>, RequirementPath<D>>
-
-// Assigning an array makes MST reconcile it entry by entry, seconds for a
-// reorder of 5,000 row names; refilling a scalar array takes 50 ms.
-// spliceWithArray, since spreading into `push` overflows the stack past about
-// 120,000 entries.
-function refillArray(held: IObservableArray<unknown>, value: unknown[]) {
-  if (held.length !== value.length || held.some((v, i) => v !== value[i])) {
-    held.clear()
-    held.spliceWithArray(0, 0, value)
-  }
-}
 
 export function ConfigurationSchema<
   // `const` keeps each slot's literal `type`, which the read types key on
