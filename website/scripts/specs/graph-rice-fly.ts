@@ -813,7 +813,7 @@ export const flyThreadsSpecs: ScreenshotSpec[] = [
     assemblies: ['Canton-S_A1', 'RVC3_B4', 'BOG1_A2'],
     annotations: [
       loopCallout('ins:13611:10770+', "A1's 10.8 kb and B4's 6.1 kb", 0, -120),
-      loopCallout('ins:13610:15668:13612+', "A2's own 15.7 kb", 110, -70),
+      loopCallout('ins:13610:15668:13612+', "A2's own 15.7 kb", -110, 60),
     ],
   }),
   // BDSC_156 leaves dm6 at chr2R:15,953,908 for 7.5 kb and returns to the

@@ -1273,7 +1273,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
         // Reloaded at its own height, since the synteny click launched nothing
         // at the first frame's height (below ~430)
         url: LAUNCH_OUT_URL,
-        viewportHeight: 930,
+        viewportHeight: 1180,
         actions: [
           {
             type: 'click',

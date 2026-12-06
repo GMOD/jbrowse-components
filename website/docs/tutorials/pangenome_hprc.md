@@ -319,9 +319,7 @@ fades to grey. Read the threads this way:
   thread runs through the HERV-K insertion and HG00133's takes the link that
   skips it. The variant matrix marks that deletion in HG00133's row.
 - **A loop in one color is sequence only that haplotype has here.** At the same
-  place HG00128 alone runs the large loop, with its own block in the matrix. The
-  genes on it come from the annotation of HG00128's assembly, so each name ends
-  with the haplotype.
+  place HG00128 alone runs the large loop, with its own mark in the matrix.
 - **Hover a node**, and the key gives its position on the contig of each
   highlighted haplotype.
 
