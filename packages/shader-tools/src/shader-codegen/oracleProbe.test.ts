@@ -220,7 +220,7 @@ describe('returnAgrees gives an integer or boolean result no slack', () => {
   test('an integer off by one fails at any magnitude', () => {
     expect(returnAgrees('uint', 2147483648, 2147483647, [])).toBe(false)
     expect(returnAgrees('int', 100000, 100001, [65536])).toBe(false)
-    expect(returnAgrees('bool', 1, 0, [])).toBe(false)
+    expect(returnAgrees('uint', 5, 6, [1e9])).toBe(false)
   })
 
   test('equal integers agree, a negative zero included', () => {

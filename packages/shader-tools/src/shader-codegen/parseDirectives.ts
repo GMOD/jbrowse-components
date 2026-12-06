@@ -768,18 +768,16 @@ const DIRECTIVE_NAMES = [
   ...OUT_DIRECTIVES.map(kind => `${kind}-out`),
 ]
 
-/**
- * Each parser above looks for its own name at the start of a line and takes
- * the first match, so a misspelled, indented or second directive reads as
- * absent and the shader gets the default.
- */
+const BARE_DIRECTIVES = new Set(['instance-writer'])
+
 export function assertDirectivesKnown(label: string, source: string) {
   const seen = new Set<string>()
   const problems = [
-    ...source.matchAll(/^([ \t]*)\/\/![ \t]*([\w-]*)/gm),
+    ...source.matchAll(/^([ \t]*)\/\/![ \t]*([\w-]*)(.*)$/gm),
   ].flatMap(m => {
     const indent = m[1]!
     const name = m[2]!
+    const rest = m[3]!
     const repeated = seen.has(name) && !REPEATABLE_DIRECTIVES.has(name)
     seen.add(name)
     return !DIRECTIVE_NAMES.includes(name)
@@ -787,12 +785,18 @@ export function assertDirectivesKnown(label: string, source: string) {
       : indent
         ? [`'//! ${name}' is indented, and a directive starts its line`]
         : repeated
-          ? [`'//! ${name}' appears twice, and only the first is read`]
-          : []
+          ? [`'//! ${name}' is repeated, and only the first is read`]
+          : BARE_DIRECTIVES.has(name)
+            ? rest.trim()
+              ? [`'//! ${name}' takes no value`]
+              : []
+            : /^:\s*\S/.test(rest)
+              ? []
+              : [`'//! ${name}' must read '//! ${name}: <value>'`]
   })
   if (problems.length > 0) {
     throw new Error(
-      `${label}: ${problems.join('; ')}. The directives are ` +
+      `${label}: ${[...new Set(problems)].join('; ')}. The directives are ` +
         `${DIRECTIVE_NAMES.join(', ')}.`,
     )
   }

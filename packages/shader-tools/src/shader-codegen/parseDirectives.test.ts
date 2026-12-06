@@ -663,6 +663,43 @@ describe('assertDirectivesKnown', () => {
         'a.slang',
         '//! export-consts: A\n//! export-consts: B',
       )
-    }).toThrow(/'\/\/! export-consts' appears twice/)
+    }).toThrow(/'\/\/! export-consts' is repeated/)
+  })
+
+  test.each([
+    '//! blend max',
+    '//! blend : max',
+    '//! blend:',
+    '//! coverage.analytic',
+    '//! layout-out packages/x.ts',
+    '//! layout-out:\nstatic const uint A = 1;',
+  ])('refuses %j, which its parser reads as absent or wrong', line => {
+    expect(() => {
+      assertDirectivesKnown('a.slang', line)
+    }).toThrow(/must read/)
+  })
+
+  test.each(['//! instance-writer: true', '//! instance-writer yes'])(
+    'refuses %j, since the bare directive takes no value',
+    line => {
+      expect(() => {
+        assertDirectivesKnown('a.slang', line)
+      }).toThrow(/takes no value/)
+    },
+  )
+
+  test('names a thrice-repeated directive once', () => {
+    const message = (() => {
+      try {
+        assertDirectivesKnown(
+          'a.slang',
+          '//! blend: max\n//! blend: max\n//! blend: max',
+        )
+        return ''
+      } catch (e) {
+        return String(e)
+      }
+    })()
+    expect(message.match(/is repeated/g)).toHaveLength(1)
   })
 })

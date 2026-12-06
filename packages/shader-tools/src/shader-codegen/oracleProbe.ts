@@ -382,7 +382,6 @@ export function agrees(
 
 const FLOAT_RETURNS = new Set(['float', 'float2'])
 
-/** An integer or boolean result is exact on both sides, so it gets no slack. */
 export function returnAgrees(
   returnType: string,
   js: number,
