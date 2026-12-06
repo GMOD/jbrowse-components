@@ -78,6 +78,13 @@ export interface CanvasHandle {
 
 type ChromeDivProps = Omit<ComponentPropsWithRef<'div'>, 'children'>
 
+/**
+ * Any other div prop (`className`, `ref`, `style`, handlers) lands on the
+ * container only in the overlay phases. `renderError` and `tooLarge` replace
+ * the container with their own root, so in those two phases every div prop is
+ * absent: a handler bound here never sees the pointer leave, and state it
+ * would clear on leave has to clear through `onPointerPosition(undefined)`.
+ */
 export type DisplayChromeBaseProps<B> = {
   model: ChromeModel & RenderLifecycleModel<B>
   factory: (canvas: HTMLCanvasElement) => Promise<B>

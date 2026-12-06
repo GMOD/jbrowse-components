@@ -45,7 +45,7 @@ const LinearMafDisplay = observer(function LinearMafDisplay(props: {
   const { model } = props
   const ref = useRef<HTMLDivElement>(null)
   const drag = useDragSelection(ref, {
-    sidebarBounds: model.sidebarBounds,
+    model,
     onClick: (x, y) => {
       openInsertionWidgetOnClick(model, x, y)
     },

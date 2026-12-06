@@ -148,8 +148,10 @@ const VariantDisplayComponent = observer(function VariantDisplayComponent({
             </RowsPanel>
           ) : (
             // no rows viewport, whose scrollbar and wheel would act on the
-            // records band's scroll from below it; the canvas stays, the
-            // backend's
+            // records band's scroll from below it. The canvas moves out of
+            // RowsPanel, so toggling the rows remounts it and re-inits the
+            // backend, which is why reading `drawsGenotypeRows` here costs
+            // nothing more
             <VariantBody model={model} canvasRef={canvasRef} />
           )}
           <PointerLayer

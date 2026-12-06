@@ -18,7 +18,7 @@ function setup(rowsTop = 0) {
   const ref = createRef<HTMLDivElement>()
   const { result } = renderHook(() =>
     useDragSelection(ref, {
-      sidebarBounds: { right: DATA_LEFT, top: rowsTop },
+      model: { sidebarBounds: { right: DATA_LEFT, top: rowsTop } },
       onClick,
     }),
   )
@@ -116,6 +116,22 @@ test('press and release over the data area is a click', () => {
 // whatever insertion marker the cursor happened to land on.
 test('release with no press of its own does not click', () => {
   const { onClick, result } = setup()
+  act(() => {
+    result.current.handleMouseUp(mouseEvent(200, 50))
+  })
+  expect(onClick).not.toHaveBeenCalled()
+})
+
+test('a press reads the sidebar edge it lands on, not the one at render', () => {
+  const model = { sidebarBounds: { right: DATA_LEFT, top: 0 } }
+  const onClick = jest.fn()
+  const { result } = renderHook(() =>
+    useDragSelection(createRef<HTMLDivElement>(), { model, onClick }),
+  )
+  model.sidebarBounds = { right: 300, top: 0 }
+  act(() => {
+    result.current.handleMouseDown(mouseEvent(200, 50))
+  })
   act(() => {
     result.current.handleMouseUp(mouseEvent(200, 50))
   })

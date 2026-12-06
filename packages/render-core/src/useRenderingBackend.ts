@@ -127,8 +127,9 @@ export interface RenderLifecycleModel<RenderingBackendType> {
  *      `setRenderError(undefined)` + `startRenderingBackend(backend)`, on
  *      failure `setRenderError(error)`.
  *   2. WebGL context loss → the browser gets one grace window to fire
- *      `webglcontextrestored` (which bumps `contextVersion` → rebuild, no user-
- *      visible state); if it doesn't, the loss is reported as `renderError`
+ *      `webglcontextrestored` (which bumps `contextVersion` → rebuild, no
+ *      `renderError`; the phase reads `loading` until the rebuilt backend's
+ *      first frame); if it doesn't, the loss is reported as `renderError`
  *      (`createGpuContextLostError`), which unmounts the canvas and so is what
  *      makes a fresh context obtainable at all. Bounded auto-recovery then
  *      clears it. WebGPU device loss bumps `contextVersion` directly.
@@ -333,9 +334,13 @@ export function useRenderingBackend<
     [],
   )
 
-  // WebGPU device loss. This re-inits invisibly — no grace window and no
+  // WebGPU device loss. This re-inits with no grace window and no
   // `renderError`, because `gpuDevice` has already dropped the dead device and
-  // the next `getGpuDevice()` acquires a fresh one — but it is bounded by the
+  // the next `getGpuDevice()` acquires a fresh one. It is not invisible: the
+  // re-init's cleanup runs `stopRenderingBackend`, which clears `canvasDrawn`,
+  // so the phase reads `loading` and `data-display-drawn` is false until the
+  // first frame, as after `webglcontextrestored` and a bfcache `pageshow`. It
+  // is bounded by the
   // same budget as the WebGL path, and for a sharper reason. A WebGL loss that
   // never recovers is at least *reported*: it sets `renderError`, which is what
   // unmounts the canvas. Nothing reports this one, so an uncapped version of it

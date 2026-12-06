@@ -66,23 +66,23 @@ export function showsHoverAt(
 export function useDragSelection(
   ref: React.RefObject<HTMLDivElement | null>,
   {
-    sidebarBounds,
+    model,
     onClick,
   }: {
     /**
-     * The model's `sidebarBounds`: a press the sidebar covers neither clicks
-     * nor starts a selection, and a selection, a column over the rows, stays
-     * right of its edge from start to end, since the sidebar covers the bases
-     * under it.
+     * Read at each event, never at render, since `sidebarBounds` changes on
+     * every frame of a tree-width drag: a press the sidebar covers neither
+     * clicks nor starts a selection, and a selection, a column over the rows,
+     * stays right of its edge from start to end, since the sidebar covers the
+     * bases under it.
      */
-    sidebarBounds: SidebarBounds
+    model: { sidebarBounds: SidebarBounds }
     onClick: (x: number, y: number) => void
   },
 ) {
-  const dataLeft = sidebarBounds.right
   const covered = (e: React.MouseEvent) => {
     const { x, y } = eventPoint(e)
-    return sidebarCovers(sidebarBounds, x, y)
+    return sidebarCovers(model.sidebarBounds, x, y)
   }
   const [state, setState] = useState<DragState>({
     isDragging: false,
@@ -135,7 +135,7 @@ export function useDragSelection(
       // the view's range select listens for mousedown on the same container
       e.stopPropagation()
       if (!covered(e)) {
-        const { x, y } = pointInData(e, dataLeft)
+        const { x, y } = pointInData(e, model.sidebarBounds.right)
         setState({
           isDragging: true,
           showSelectionBox: false,
@@ -153,7 +153,7 @@ export function useDragSelection(
     // `getBoundingClientRect`. The updater re-tests its own state and returns
     // `s` unchanged without a drag, which React bails out of.
     if (state.isDragging) {
-      const { x, y } = pointInData(e, dataLeft)
+      const { x, y } = pointInData(e, model.sidebarBounds.right)
       setState(s =>
         s.isDragging && s.drag
           ? { ...s, drag: { ...s.drag, endX: x, endY: y } }
@@ -168,7 +168,7 @@ export function useDragSelection(
     const { drag, isDragging } = state
     const draggedFar = isDragging && drag !== undefined && movedFarEnough(drag)
     if (draggedFar) {
-      const { x, y } = pointInData(e, dataLeft)
+      const { x, y } = pointInData(e, model.sidebarBounds.right)
       setContextCoord({
         anchor: { clientX: e.clientX, clientY: e.clientY },
         startX: drag.startX,
@@ -180,7 +180,7 @@ export function useDragSelection(
     } else if (isDragging) {
       // Only a release that this display saw the press for is a click:
       // `handleMouseDown` bails on resize handles and the tree sidebar.
-      const { x, y } = pointInData(e, dataLeft)
+      const { x, y } = pointInData(e, model.sidebarBounds.right)
       onClick(x, y)
       setState(s => ({
         ...s,
