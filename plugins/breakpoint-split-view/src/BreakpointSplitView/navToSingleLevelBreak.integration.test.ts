@@ -170,6 +170,33 @@ test('a mate upstream on one contig still gets two focused windows', async () =>
   ])
 })
 
+test('a same-contig pair a few windows apart keeps its middle hidden', async () => {
+  const { snap } = await singleLevelFocusedSnapshotFromBreakendFeature({
+    session: setup(),
+    assemblyName: 'volvox',
+    feature: breakend('ctgA', 40_000, 'A[ctgA:55001['),
+    windowSize: 5000,
+  })
+
+  expect(snap.views[0]!.displayedRegions).toEqual([
+    expect.objectContaining({ refName: 'ctgA', start: 0, end: 45_001 }),
+    expect.objectContaining({ refName: 'ctgA', start: 50_000, end: CTG_LEN }),
+  ])
+})
+
+test('a same-contig pair whose windows overlap is one region', async () => {
+  const { snap } = await singleLevelFocusedSnapshotFromBreakendFeature({
+    session: setup(),
+    assemblyName: 'volvox',
+    feature: breakend('ctgA', 40_000, 'A[ctgA:48001['),
+    windowSize: 5000,
+  })
+
+  expect(snap.views[0]!.displayedRegions).toEqual([
+    expect.objectContaining({ refName: 'ctgA', start: 0, end: CTG_LEN }),
+  ])
+})
+
 // The panels turn by the rule the spreadsheet row menu's `pairedEndsLocString`
 // already applied to the same junction, so the two routes to it agree on which
 // way it reads. `]ctgB:20001]A` keeps the sequence to the RIGHT of ctgA:60000

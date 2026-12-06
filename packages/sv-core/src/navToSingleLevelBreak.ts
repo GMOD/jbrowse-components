@@ -29,7 +29,7 @@ function singleLevelSnap(feature: Feature, regions: Region[]) {
     views: [
       {
         type: 'LinearGenomeView',
-        displayedRegions: gatherOverlaps(regions),
+        displayedRegions: gatherOverlaps(regions, 0),
       },
     ],
     displayName: makeTitle(feature),
