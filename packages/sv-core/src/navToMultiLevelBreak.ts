@@ -5,6 +5,7 @@ import { awaitSplitViewSettled, openOrReuseSplitView } from './openSplitView.ts'
 import {
   breakpointBpPerPx,
   getBreakendAssemblyRegions,
+  lastBaseAtMost,
   loadAssemblyRegions,
   makeTitle,
   splitRegionAtPosition,
@@ -126,7 +127,9 @@ export async function navToMultiLevelBreak({
   const panels = chain.flatMap(stop => {
     const refName = canonical(stop.refName)
     const region = assembly.getRegionForRefName(refName)
-    return region ? [{ ...stop, refName, region }] : []
+    return region
+      ? [{ refName, region, pos: lastBaseAtMost(stop.pos, region) }]
+      : []
   })
   if (panels.length === 0) {
     throw new Error(

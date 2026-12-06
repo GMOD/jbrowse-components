@@ -210,8 +210,8 @@ export async function getBreakendAssemblyRegions({
   assemblyName: string
 }) {
   const assembly = await loadAssemblyRegions({ session, assemblyName })
-  const coverage = getBreakendCoveringRegions({ feature, assembly })
-  const { refName, mateRefName } = coverage
+  const covering = getBreakendCoveringRegions({ feature, assembly })
+  const { refName, mateRefName } = covering
   const region = assembly.getRegionForRefName(refName)
   const mateRegion = assembly.getRegionForRefName(mateRefName)
   if (!region || !mateRegion) {
@@ -219,10 +219,23 @@ export async function getBreakendAssemblyRegions({
       `regions ${refName}, ${mateRefName} not found in assembly ${assemblyName}`,
     )
   }
+  const coverage = {
+    ...covering,
+    pos: lastBaseAtMost(covering.pos, region),
+    matePos: lastBaseAtMost(covering.matePos, mateRegion),
+  }
   // the assembly comes back out because resolving a third locus against it is
   // what a chain walk needs, and awaiting it a second time is a second chance
   // for the two to be different objects
   return { assembly, coverage, region, mateRegion }
+}
+
+/**
+ * A junction end keeping the sequence to its right of a contig's last base sits
+ * one past it, where no panel can centre or split.
+ */
+export function lastBaseAtMost(pos: number, region: { end: number }) {
+  return Math.min(pos, region.end - 1)
 }
 
 export function makeTitle(f: Feature) {

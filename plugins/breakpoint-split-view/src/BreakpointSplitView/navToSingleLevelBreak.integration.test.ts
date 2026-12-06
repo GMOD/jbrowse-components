@@ -584,3 +584,63 @@ test('a stop on a contig the assembly lacks gets no panel and the rest open', as
     view.views.map(v => [...new Set(v.displayedRegions.map(r => r.refName))]),
   ).toEqual([['ctgA'], ['ctgB']])
 })
+
+function deletionToContigEnd() {
+  return new SimpleFeature({
+    uniqueId: 'del1',
+    refName: 'ctgA',
+    start: 89_999,
+    end: CTG_LEN,
+    name: 'del1',
+    ALT: ['<DEL>'],
+    INFO: { END: [CTG_LEN] },
+  })
+}
+
+function expectRegionsInsideContig(view: BreakpointViewModel) {
+  for (const region of view.views.flatMap(v => v.displayedRegions)) {
+    expect(region.start).toBeLessThan(region.end)
+    expect(region.end).toBeLessThanOrEqual(CTG_LEN)
+  }
+}
+
+test.each([
+  ['its own ends', undefined],
+  [
+    'given stops',
+    [
+      { refName: 'ctgA', pos: 89_999 },
+      { refName: 'ctgA', pos: CTG_LEN },
+    ],
+  ],
+])(
+  'a deletion running to the contig end opens its far panel on the last base, from %s',
+  async (_name, stops) => {
+    const session = setup()
+    await withWidth(session, () =>
+      navToMultiLevelBreak({
+        session,
+        assemblyName: 'volvox',
+        windowSize: 5000,
+        feature: deletionToContigEnd(),
+        stops,
+      }),
+    )
+    const view = splitViews(session)[0] as unknown as BreakpointViewModel
+    expect(view.views).toHaveLength(2)
+    expectRegionsInsideContig(view)
+  },
+)
+
+test('a focused row of a deletion running to the contig end keeps a base of its far end', async () => {
+  const session = setup()
+  await launch(session, {
+    session,
+    assemblyName: 'volvox',
+    feature: deletionToContigEnd(),
+    focusOnBreakends: true,
+  })
+  expectRegionsInsideContig(
+    splitViews(session)[0] as unknown as BreakpointViewModel,
+  )
+})
