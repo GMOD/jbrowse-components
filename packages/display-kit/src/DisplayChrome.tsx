@@ -14,7 +14,7 @@ import type { DisplayChromeBaseProps } from './DisplayChromeBase.tsx'
 import type { DisplayChromeOverlays } from '@jbrowse/display-ui'
 import type { RenderingBackend } from '@jbrowse/render-core/renderingBackendBase'
 
-export type { ChromeModel } from './DisplayChromeBase.tsx'
+export type { CanvasHandle, ChromeModel } from './DisplayChromeBase.tsx'
 
 // The MUI overlay set, and the only reason MUI is on a display's startup path;
 // scripts/chromeBundleSizes.json holds what it costs. Module scope, so the

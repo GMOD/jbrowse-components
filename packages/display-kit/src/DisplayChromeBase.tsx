@@ -144,6 +144,11 @@ function overChrome(props: ChromeDivProps): ChromeDivProps {
  * through `overlays`, which keeps this file free of any UI toolkit;
  * `DisplayChrome` binds the Material set.
  *
+ * A display written straight over this one gets no right-click menu and no
+ * config-problem notice: both are Material, so `DisplayChrome` adds them and
+ * this file cannot. Render your own from `ContextMenuHost` and the model's
+ * `notices` if you need them.
+ *
  * `renderError` and `tooLarge` return their own root: the unmount is what
  * fires `canvasRef(null)` and `backend.dispose()`, so the caller's
  * `className`, `ref` and handlers are absent in those states. `error`,

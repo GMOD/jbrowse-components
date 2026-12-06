@@ -81,6 +81,28 @@ const chromeRequiredIsPinned: SameKeys<
   (typeof CHROME_REQUIRED)[number]
 > = true
 
+// The inputs a plugin's model may leave out. Renaming one is silent in the
+// other direction: the chrome reads `undefined` off every plugin still
+// answering the old name and quietly drops what it published or drew.
+const CHROME_OPTIONAL = [
+  'advanceAnimation',
+  'animating',
+  'cancelFetchByUser',
+  'clustered',
+  'endAnimation',
+  'fetchCanceled',
+  'statusMessage',
+  'statusProgress',
+  'tooLargeRelease',
+] as const
+
+type OptionalKeys<T> = Exclude<keyof T, RequiredKeys<T>>
+
+const chromeOptionalIsPinned: SameKeys<
+  OptionalKeys<ChromeModel & RenderLifecycleModel<unknown>>,
+  (typeof CHROME_OPTIONAL)[number]
+> = true
+
 test('the foundation still has every member an external display reads', () => {
   const { createDisplay } = createDisplayTestEnvironment<ExternalReads>({
     trackType: 'ExternalTrack',
@@ -113,4 +135,5 @@ test('the foundation still has every member an external display reads', () => {
   ])
   expect(EXTERNAL_READS.filter(name => !members.has(name))).toEqual([])
   expect(chromeRequiredIsPinned).toBe(true)
+  expect(chromeOptionalIsPinned).toBe(true)
 })
