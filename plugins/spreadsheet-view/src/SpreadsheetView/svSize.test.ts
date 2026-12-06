@@ -148,3 +148,10 @@ test.each([
 test('a plain interval is its own length', () => {
   expect(svSize(feat({ start: 100, end: 250 }))).toBe(150)
 })
+
+test('a breakend whose bracket spells its own contig in another case spans to its mate', () => {
+  const record = (alt: string) =>
+    feat({ refName: 'chr3', start: 999, end: 1000, ALT: [alt] })
+  expect(svSize(record('N]CHR3:3000]'))).toBe(2000)
+  expect(svSize(record('N]chr3:3000]'))).toBe(2000)
+})

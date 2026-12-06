@@ -1,5 +1,5 @@
 import { SimpleFeature } from '@jbrowse/core/util'
-import { junctionEnds } from '@jbrowse/sv-core'
+import { breakendLocKey, junctionEnds } from '@jbrowse/sv-core'
 
 import type { SimpleFeatureSerialized } from '@jbrowse/core/util'
 
@@ -17,7 +17,10 @@ export function svSize(
   data: SimpleFeatureSerialized,
   ends = junctionEnds(new SimpleFeature(data)),
 ) {
-  if (ends !== undefined && ends.mate.refName !== data.refName) {
+  if (
+    ends !== undefined &&
+    breakendLocKey(ends.mate.refName) !== breakendLocKey(data.refName)
+  ) {
     return undefined
   }
 
