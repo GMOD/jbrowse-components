@@ -1,15 +1,14 @@
 import ErrorOverlay from '@jbrowse/core/ui/ErrorOverlay'
-import GpuFallbackButton from '@jbrowse/core/ui/GpuFallbackButton'
+import { Button, Tooltip } from '@mui/material'
 import { observer } from 'mobx-react'
 
 import type { RenderErrorProps } from '@jbrowse/display-ui'
 
-// A lost context also offers the Canvas2D fallback, since Retry only helps once
-// GPU capacity frees; `GpuFallbackButton` renders nothing for other errors.
 const DisplayRenderErrorOverlay = observer(function DisplayRenderErrorOverlay({
   error,
   onRetry,
   height,
+  gpuFallback,
 }: RenderErrorProps) {
   return (
     <ErrorOverlay
@@ -17,7 +16,18 @@ const DisplayRenderErrorOverlay = observer(function DisplayRenderErrorOverlay({
       width="100%"
       height={height}
       onRetry={onRetry}
-      extraAction={<GpuFallbackButton error={error} onRetry={onRetry} />}
+      extraAction={
+        gpuFallback ? (
+          <Tooltip title={gpuFallback.title}>
+            <Button
+              data-testid="use_canvas2d_button"
+              onClick={gpuFallback.onClick}
+            >
+              {gpuFallback.label}
+            </Button>
+          </Tooltip>
+        ) : undefined
+      }
     />
   )
 })

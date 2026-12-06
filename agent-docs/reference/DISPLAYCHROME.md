@@ -118,9 +118,10 @@ look.
 
 - **An overlay takes plain props, never the display model.** `chromeOverlaySlots.tsx`
   reads the model, one observer per overlay so a status tick re-renders only
-  its slot, and states the two rules every set used to copy: a byte-gate error
-  gets no `onRetry`, and every callback checks `isLiveModel` first. A rule an
-  overlay set would otherwise repeat goes in a slot.
+  its slot, and states the rules every set used to copy: a byte-gate error gets
+  no `onRetry` (`errorRetry`, which a circular ring's arc text asks too), every
+  callback checks `isLiveModel` first, and a lost GPU context gets
+  `gpuFallback`. A rule an overlay set would otherwise repeat goes in a slot.
 
 - **The view's own states are not a seam.** `loading`, `error` and `ready` are
   plain getters. An embedder writing `view.ready ? tracks : null` turns a 404 on a

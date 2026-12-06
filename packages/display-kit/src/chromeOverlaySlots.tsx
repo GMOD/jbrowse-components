@@ -1,4 +1,5 @@
 import { isRegionTooLargeError } from '@jbrowse/core/rpc/byteBudget'
+import { gpuFallbackAction } from '@jbrowse/core/ui/gpuFallback'
 import { isLiveModel, tooLargeBannerText } from '@jbrowse/display-ui'
 import { observer } from 'mobx-react'
 
@@ -68,6 +69,37 @@ export const ErrorBarSlot = observer(function ErrorBarSlot({
       fileFix={fileFixAction(model)}
     />
   ) : null
+})
+
+/** What the render-error slot reads. */
+export interface RenderErrorSource {
+  renderError: unknown
+  height: number
+}
+
+/**
+ * `onRetry` is the backend hook's re-init, which checks the model is live
+ * itself. The Canvas2D fallback is decided here, so a set that draws
+ * `gpuFallback` offers it exactly when it would help.
+ */
+export const RenderErrorSlot = observer(function RenderErrorSlot({
+  model,
+  RenderError,
+  onRetry,
+}: {
+  model: RenderErrorSource
+  RenderError: DisplayChromeOverlays['RenderError']
+  onRetry: () => void
+}) {
+  const { renderError, height } = model
+  return (
+    <RenderError
+      error={renderError}
+      height={height}
+      onRetry={onRetry}
+      gpuFallback={gpuFallbackAction(renderError, onRetry)}
+    />
+  )
 })
 
 export const TooLargeSlot = observer(function TooLargeSlot({

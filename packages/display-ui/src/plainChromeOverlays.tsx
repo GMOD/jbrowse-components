@@ -1,11 +1,3 @@
-// the subpath, not the `@jbrowse/core/ui` barrel: this file is the MUI-free
-// chrome, and gpuFallback.ts is React-free for exactly that reason
-import {
-  GPU_FALLBACK_LABEL,
-  GPU_FALLBACK_TOOLTIP,
-  disableGpuRendering,
-  shouldOfferGpuFallback,
-} from '@jbrowse/core/ui/gpuFallback'
 import { loadErrorHint } from '@jbrowse/core/ui/loadErrorHint'
 import { progressLabel } from '@jbrowse/core/util/progress'
 import { observer } from 'mobx-react'
@@ -158,6 +150,7 @@ const PlainRenderError = observer(function PlainRenderError({
   error,
   onRetry,
   height,
+  gpuFallback,
 }: RenderErrorProps) {
   return (
     <div style={banner(height)} role="alert">
@@ -170,25 +163,15 @@ const PlainRenderError = observer(function PlainRenderError({
       >
         Retry
       </button>
-      {/* A lost GPU context is caused by the browser's cap of ~16 live WebGL
-          contexts across every view, so retrying only helps if capacity has
-          since freed. This is the remedy that always works, and the MUI set
-          offers it too -- dropping it here would leave an embedder's users
-          with a dead track and no way out. The predicate and the wording are
-          shared with that set (`GpuFallbackButton`); only the markup differs,
-          because this chrome cannot reach for MUI. */}
-      {shouldOfferGpuFallback(error) ? (
-        <Tooltip title={GPU_FALLBACK_TOOLTIP}>
+      {gpuFallback ? (
+        <Tooltip title={gpuFallback.title}>
           <button
             type="button"
             style={button}
             data-testid="use_canvas2d_button"
-            onClick={() => {
-              disableGpuRendering()
-              onRetry()
-            }}
+            onClick={gpuFallback.onClick}
           >
-            {GPU_FALLBACK_LABEL}
+            {gpuFallback.label}
           </button>
         </Tooltip>
       ) : null}

@@ -1,10 +1,66 @@
 import { types } from '@jbrowse/mobx-state-tree'
+import {
+  isGpuRenderingDisabled,
+  setGpuOverride,
+} from '@jbrowse/render-core/gpuDevice'
+import { createGpuContextLostError } from '@jbrowse/render-core/useRenderingBackend'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { observer } from 'mobx-react'
 
-import { ErrorBarSlot, TooLargeSlot } from './chromeOverlaySlots.tsx'
+import {
+  ErrorBarSlot,
+  RenderErrorSlot,
+  TooLargeSlot,
+} from './chromeOverlaySlots.tsx'
 
-import type { ErrorBarProps, TooLargeProps } from '@jbrowse/display-ui'
+import type {
+  ErrorBarProps,
+  RenderErrorProps,
+  TooLargeProps,
+} from '@jbrowse/display-ui'
+
+const RecordingRenderError = observer(function RecordingRenderError({
+  gpuFallback,
+}: RenderErrorProps) {
+  return gpuFallback ? (
+    <button type="button" onClick={gpuFallback.onClick}>
+      {gpuFallback.label}
+    </button>
+  ) : (
+    <span>no fallback</span>
+  )
+})
+
+describe('the render-error slot decides the Canvas2D fallback for every set', () => {
+  afterEach(() => {
+    setGpuOverride(null)
+  })
+
+  test('a lost context hands the set a fallback that turns the GPU off and retries', () => {
+    const onRetry = jest.fn()
+    render(
+      <RenderErrorSlot
+        model={{ renderError: createGpuContextLostError(), height: 100 }}
+        RenderError={RecordingRenderError}
+        onRetry={onRetry}
+      />,
+    )
+    fireEvent.click(screen.getByText('Use Canvas2D'))
+    expect(isGpuRenderingDisabled()).toBe(true)
+    expect(onRetry).toHaveBeenCalledTimes(1)
+  })
+
+  test('any other render error hands it none', () => {
+    render(
+      <RenderErrorSlot
+        model={{ renderError: new Error('shader failed'), height: 100 }}
+        RenderError={RecordingRenderError}
+        onRetry={() => {}}
+      />,
+    )
+    expect(screen.getByText('no fallback')).toBeTruthy()
+  })
+})
 
 const RecordingErrorBar = observer(function RecordingErrorBar({
   onRetry,

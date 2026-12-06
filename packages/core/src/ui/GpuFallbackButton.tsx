@@ -1,12 +1,7 @@
 import { Button, Tooltip } from '@mui/material'
 import { observer } from 'mobx-react'
 
-import {
-  GPU_FALLBACK_LABEL,
-  GPU_FALLBACK_TOOLTIP,
-  disableGpuRendering,
-  shouldOfferGpuFallback,
-} from './gpuFallback.ts'
+import { gpuFallbackAction } from './gpuFallback.ts'
 
 /**
  * The "Use Canvas2D" remedy on a GPU error banner, for the MUI chrome.
@@ -23,22 +18,14 @@ const GpuFallbackButton = observer(function GpuFallbackButton({
   error: unknown
   onRetry: () => void
 }) {
-  if (!shouldOfferGpuFallback(error)) {
-    return null
-  }
-  return (
-    <Tooltip title={GPU_FALLBACK_TOOLTIP}>
-      <Button
-        data-testid="use_canvas2d_button"
-        onClick={() => {
-          disableGpuRendering()
-          onRetry()
-        }}
-      >
-        {GPU_FALLBACK_LABEL}
+  const action = gpuFallbackAction(error, onRetry)
+  return action ? (
+    <Tooltip title={action.title}>
+      <Button data-testid="use_canvas2d_button" onClick={action.onClick}>
+        {action.label}
       </Button>
     </Tooltip>
-  )
+  ) : null
 })
 
 export default GpuFallbackButton

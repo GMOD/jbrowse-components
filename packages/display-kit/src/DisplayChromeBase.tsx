@@ -22,6 +22,7 @@ import {
   BackgroundProgressSlot,
   ErrorBarSlot,
   LoadingSlot,
+  RenderErrorSlot,
   TooLargeSlot,
 } from './chromeOverlaySlots.tsx'
 import { isHighlightHost } from './highlightHost.ts'
@@ -192,10 +193,10 @@ const DisplayChromeBase = observer(function DisplayChromeBase<
   if (phase === 'renderError') {
     return (
       <ReplacedDisplay model={model} phase={phase}>
-        <RenderError
-          error={model.renderError}
+        <RenderErrorSlot
+          model={model}
+          RenderError={RenderError}
           onRetry={retry}
-          height={model.height}
         />
       </ReplacedDisplay>
     )

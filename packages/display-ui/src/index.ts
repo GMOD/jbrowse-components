@@ -25,6 +25,7 @@ export type {
   DisplayChromeOverlays,
   ErrorBarProps,
   LoadingProps,
+  OverlayAction,
   RenderErrorProps,
   TooLargeProps,
 } from './chromeOverlays.ts'

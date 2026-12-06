@@ -45,3 +45,21 @@ export function shouldOfferGpuFallback(error: unknown) {
 export function disableGpuRendering() {
   setGpuOverride('canvas2d')
 }
+
+/**
+ * The fallback as an action a banner can draw, or `undefined` where it would
+ * not help. `onRetry` re-initializes the display the banner is on, which is
+ * what picks the Canvas2D backend up.
+ */
+export function gpuFallbackAction(error: unknown, onRetry: () => void) {
+  return shouldOfferGpuFallback(error)
+    ? {
+        label: GPU_FALLBACK_LABEL,
+        title: GPU_FALLBACK_TOOLTIP,
+        onClick: () => {
+          disableGpuRendering()
+          onRetry()
+        },
+      }
+    : undefined
+}

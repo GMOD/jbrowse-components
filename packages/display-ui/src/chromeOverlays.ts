@@ -1,10 +1,24 @@
 import type { ComponentType } from 'react'
 
+/** A button an overlay draws beside its own: the words and what a click does. */
+export interface OverlayAction {
+  label: string
+  /** the tooltip, where the label needs a sentence */
+  title?: string
+  onClick: () => void
+}
+
 /** What `RenderError` draws: a render-backend failure and the re-init. */
 export interface RenderErrorProps {
   error: unknown
   onRetry: () => void
   height: number
+  /**
+   * The button that switches the page to Canvas2D and retries. Passed only for
+   * a lost GPU context while the GPU is still on, where Retry helps only once
+   * capacity frees; a set that leaves it out leaves that display dead.
+   */
+  gpuFallback?: OverlayAction
 }
 
 /**
@@ -32,7 +46,7 @@ export interface ErrorBarProps {
    * index, a local file to choose again) and the session offers track
    * settings at all.
    */
-  fileFix?: { label: string; onClick: () => void }
+  fileFix?: OverlayAction
 }
 
 /**
