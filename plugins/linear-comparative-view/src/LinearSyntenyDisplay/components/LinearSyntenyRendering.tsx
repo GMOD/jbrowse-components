@@ -9,7 +9,7 @@ import SyntenyContextMenu from './SyntenyContextMenu.tsx'
 import type { LinearSyntenyDisplayModel } from '../model.ts'
 
 // Per-display overlays. Canvas and unified ErrorBanner live in
-// LevelSyntenyCanvas.
+// LevelSyntenyCanvas, the refetch chip in SyntenyLevel.
 const LinearSyntenyRendering = observer(function LinearSyntenyRendering({
   model,
 }: {
@@ -19,9 +19,8 @@ const LinearSyntenyRendering = observer(function LinearSyntenyRendering({
 
   return (
     <>
-      {/* First load gets the full striped overlay, a refetch the corner chip —
-          shared with dotplot so the two views can't show different things for
-          the same state. */}
+      {/* First load gets the full striped overlay, shared with dotplot so the
+          two views can't show different things for the same state. */}
       <ComparativeFetchStatus display={model} />
       {tooltipLines ? <ComparativeTooltip lines={tooltipLines} /> : null}
       {contextMenuAnchor ? (

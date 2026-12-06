@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
 
+import { ComparativeRefetchCorner } from '@jbrowse/synteny-core'
 import { observer } from 'mobx-react'
 
 import LevelSyntenyCanvas from './LevelSyntenyCanvas.tsx'
@@ -10,8 +11,9 @@ import type React from 'react'
 /**
  * #api
  * One ribbon band between two rows of a synteny view: the shared ribbon canvas,
- * with each synteny display's own tooltip, context menu and fetch status over
- * it. `children` draw over the band too.
+ * with each synteny display's own tooltip, context menu and first-load overlay
+ * over it, and one refetch chip for all of them. `children` draw over the band
+ * too.
  *
  * The band takes its height from the level, not from what is drawn in it: the
  * canvas is absolutely positioned, and a level with no synteny track is legal.
@@ -50,6 +52,7 @@ export const SyntenyLevel = observer(function SyntenyLevel({
           </div>
         ))}
       </div>
+      <ComparativeRefetchCorner displays={level.linearSyntenyDisplays} />
       {children}
     </div>
   )

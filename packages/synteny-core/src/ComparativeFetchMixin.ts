@@ -20,10 +20,12 @@ import { types } from '@jbrowse/mobx-state-tree'
  * type-check is the ADR-041 hazard, and `FetchMixin` already wins that
  * compose, so composing it lets the flags be getters here.
  *
- * `loading` and `refetching` are different questions, and the difference
- * selects a full overlay or a corner chip (`ComparativeFetchStatus`). `displayPhase` stays per display — it reads the
- * shared canvas's `surfaceReadiness`, which each view publishes differently —
- * through `comparativeDisplayPhase`.
+ * `loading` and `refetching` are different questions: `loading` raises the
+ * display's own full overlay (`ComparativeFetchStatus`), `refetching` counts it
+ * into the one chip its canvas shares (`ComparativeRefetchCorner`).
+ * `displayPhase` stays per display — it reads the shared canvas's
+ * `surfaceReadiness`, which each view publishes differently — through
+ * `comparativeDisplayPhase`.
  */
 export function ComparativeFetchMixin() {
   return types
@@ -45,7 +47,7 @@ export function ComparativeFetchMixin() {
        * an empty-but-finished fetch has landed, or an empty plot spins its
        * overlay forever. Each display answers from a field of its payload, which
        * survives a `reload()` where `loadedFetchKey` does not, so a retry
-       * shows the corner chip rather than the full overlay.
+       * shows the canvas's refetch chip rather than the full overlay.
        *
        * Default false is the strict answer — a display that forgets the
        * override shows its first-load overlay forever (diagnosable) rather
@@ -81,8 +83,8 @@ export function ComparativeFetchMixin() {
       /**
        * #getter
        * A fetch is running over a stale plot still on screen (zoom, reorder,
-       * pan past the buffer): drives a corner indicator rather than the full
-       * overlay, so a viewport change does not mask what is drawn.
+       * pan past the buffer): drives the canvas's refetch chip rather than the
+       * full overlay, so a viewport change does not mask what is drawn.
        */
       get refetching(): boolean {
         return self.isLoading && self.fetchLanded && !self.error

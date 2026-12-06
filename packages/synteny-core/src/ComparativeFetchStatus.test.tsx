@@ -1,7 +1,9 @@
 import { DisplayUIProvider } from '@jbrowse/display-ui'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 
-import ComparativeFetchStatus from './ComparativeFetchStatus.tsx'
+import ComparativeFetchStatus, {
+  ComparativeRefetchCorner,
+} from './ComparativeFetchStatus.tsx'
 
 import type { ComparativeStatusModel } from './ComparativeFetchStatus.tsx'
 import type { ReactNode } from 'react'
@@ -36,7 +38,16 @@ const loading: ComparativeStatusModel = {
 }
 
 function renderIn(wrap: (children: ReactNode) => ReactNode, display = loading) {
-  return render(<>{wrap(<ComparativeFetchStatus display={display} />)}</>)
+  return render(
+    <>
+      {wrap(
+        <>
+          <ComparativeFetchStatus display={display} />
+          <ComparativeRefetchCorner displays={[display]} />
+        </>,
+      )}
+    </>,
+  )
 }
 
 // **Counting `Mui*` classnames cannot tell these two apart, and that is the
@@ -117,6 +128,59 @@ test.each([
     expect(getComputedStyle(chip).position).not.toBe('absolute')
   },
 )
+
+// The displays of one canvas refetch together, so a chip each stacked
+// identical copies, and on a short synteny band the stack climbed into the row
+// above.
+test('displays refetching at once share one chip, counting them at the least progress', async () => {
+  const refetching = { ...idle, refetching: true, statusMessage: 'Refetching' }
+  const { findAllByTestId } = render(
+    <DisplayUIProvider>
+      <ComparativeRefetchCorner
+        displays={[
+          { ...refetching, statusProgress: 0.6 },
+          { ...idle, statusProgress: 0.1 },
+          refetching,
+          { ...refetching, statusProgress: 0.3 },
+        ]}
+      />
+    </DisplayUIProvider>,
+  )
+
+  const chips = await findAllByTestId('progress-chip')
+  expect(chips.map(chip => chip.textContent)).toEqual(['Loading 3 tracks 30%'])
+})
+
+test('one display refetching shows its own status', async () => {
+  const { findAllByTestId } = render(
+    <DisplayUIProvider>
+      <ComparativeRefetchCorner
+        displays={[
+          idle,
+          {
+            ...idle,
+            refetching: true,
+            statusMessage: 'Downloading',
+            statusProgress: 0.4,
+          },
+        ]}
+      />
+    </DisplayUIProvider>,
+  )
+
+  const chips = await findAllByTestId('progress-chip')
+  expect(chips.map(chip => chip.textContent)).toEqual(['Downloading 40%'])
+})
+
+test("a display's own status leaves its refetch chip to the shared corner", () => {
+  const { queryByTestId } = render(
+    <ComparativeFetchStatus
+      display={{ ...idle, refetching: true, statusMessage: 'Refetching' }}
+    />,
+  )
+
+  expect(queryByTestId('progress-chip')).toBeNull()
+})
 
 test('an idle display draws neither', () => {
   const { container } = renderIn(

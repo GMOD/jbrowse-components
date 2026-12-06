@@ -4,6 +4,10 @@ import { ContextMenu, ErrorBanner, GpuFallbackButton } from '@jbrowse/core/ui'
 import { useCoalescedPointer } from '@jbrowse/core/ui/useCoalescedPointer'
 import { openFeatureWidget } from '@jbrowse/core/util'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
+import {
+  FileFixButton,
+  firstFileFix,
+} from '@jbrowse/display-kit/DisplayErrorBar'
 import RenderCanvas from '@jbrowse/render-core/RenderCanvas'
 import { useRenderingBackend } from '@jbrowse/render-core/useRenderingBackend'
 import { observer } from 'mobx-react'
@@ -49,6 +53,11 @@ const useStyles = makeStyles()({
     imageRendering: 'auto',
     willChange: 'transform',
     contain: 'strict',
+  },
+  // positioned, so it paints over the absolutely positioned canvas, which
+  // covers a static sibling
+  banner: {
+    position: 'relative',
   },
 })
 
@@ -172,6 +181,7 @@ const LevelSyntenyCanvas = observer(function LevelSyntenyCanvas({
   // fails outright instead.
   const errors = [gpuError, model.displayError].filter(e => e != null)
   const combinedError = errors.length > 0 ? errors.join('\n') : undefined
+  const fileFix = firstFileFix(model.linearSyntenyDisplays)
 
   // The pointer in canvas coordinates, with the client point it came from: a
   // tooltip is positioned against the viewport, so dropping it here would mean
@@ -376,26 +386,33 @@ const LevelSyntenyCanvas = observer(function LevelSyntenyCanvas({
         // backend, `reload()` refires each display's fetch autorun. It used to
         // pass `retry` alone, so a PAF 404 with no GPU error rendered a banner
         // with no button and the only way out was reloading the tab.
-        <ErrorBanner
-          error={combinedError}
-          // gated on `gpuError`, NOT `combinedError` — the latter is a joined
-          // string (see above), and the lost-context flag lives on the error
-          // object, so the predicate would answer false for every real context
-          // loss and the button would never appear. Retry is `retry` alone
-          // here: switching backend fixes the GPU half, and a display's fetch
-          // error is not its to clear.
-          extraAction={<GpuFallbackButton error={gpuError} onRetry={retry} />}
-          onReset={() => {
-            if (gpuError) {
-              retry()
+        <div className={classes.banner}>
+          <ErrorBanner
+            error={combinedError}
+            // gated on `gpuError`, NOT `combinedError` — the latter is a joined
+            // string (see above), and the lost-context flag lives on the error
+            // object, so the predicate would answer false for every real context
+            // loss and the button would never appear. Retry is `retry` alone
+            // here: switching backend fixes the GPU half, and a display's fetch
+            // error is not its to clear. The file fix is the LGV error bar's.
+            extraAction={
+              <>
+                <GpuFallbackButton error={gpuError} onRetry={retry} />
+                {fileFix ? <FileFixButton fileFix={fileFix} /> : null}
+              </>
             }
-            for (const d of model.linearSyntenyDisplays) {
-              if (d.error) {
-                d.reload()
+            onReset={() => {
+              if (gpuError) {
+                retry()
               }
-            }
-          }}
-        />
+              for (const d of model.linearSyntenyDisplays) {
+                if (d.error) {
+                  d.reload()
+                }
+              }
+            }}
+          />
+        </div>
       ) : null}
     </div>
   )
