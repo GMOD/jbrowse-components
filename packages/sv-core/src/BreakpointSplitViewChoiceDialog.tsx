@@ -23,6 +23,7 @@ import {
   navToMultiLevelBreak,
 } from './navToMultiLevelBreak.ts'
 import { navToSingleLevelBreak } from './navToSingleLevelBreak.ts'
+import { junctionEnds } from './util.ts'
 import { junctionFromFeature, walkBreakendChain } from './walkBreakendChain.ts'
 
 import type { SvEvent } from './eventStops.ts'
@@ -102,18 +103,25 @@ const BreakpointSplitViewChoiceDialog = observer(
     // A launcher holding the loci already (a split read's junctions) leaves
     // nothing to infer; its ends a window apart on one contig share a panel,
     // a stop on a contig the assembly lacks gets none, and past two panels, or
-    // short of two placed ends, there is no single row to lay them on.
+    // short of two placed ends, there is no single row to lay them on. The
+    // single row frames the feature's own junction, so both its ends must be
+    // placed too.
     const assembly = session.assemblyManager.get(assemblyName)
-    const placed = stops?.filter(
-      stop =>
-        !assembly?.regions ||
-        assembly.getRegionForRefName(
-          assembly.getCanonicalRefName2(stop.refName),
-        ) !== undefined,
-    )
+    const isPlaced = ({ refName }: { refName: string }) =>
+      !assembly?.regions ||
+      assembly.getRegionForRefName(assembly.getCanonicalRefName2(refName)) !==
+        undefined
+    const placed = stops?.filter(isPlaced)
     const panels = placed && mergeStopsWithin(placed, windowSizeNum)
     const given = placed !== undefined && panels !== undefined
-    const offersSingle = !given || (panels.length <= 2 && placed.length >= 2)
+    const ends = given ? junctionEnds(feature) : undefined
+    const offersSingle =
+      !given ||
+      (panels.length <= 2 &&
+        placed.length >= 2 &&
+        ends !== undefined &&
+        isPlaced(ends.own) &&
+        isPlaced(ends.mate))
     const isSplitLevel = viewType === 'split' || !offersSingle
     // Only for the stacked shape. A single-level view lays its loci along one
     // row, so a third one is more of the row rather than another panel, and

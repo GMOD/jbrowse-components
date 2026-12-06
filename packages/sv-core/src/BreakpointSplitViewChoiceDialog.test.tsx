@@ -19,7 +19,12 @@ const feature = new SimpleFeature({
 })
 
 const hg38 = {
-  regions: [{ refName: 'chr22' }, { refName: 'chr9' }, { refName: 'chr3' }],
+  regions: [
+    { refName: 'chr22' },
+    { refName: 'chr9' },
+    { refName: 'chr3' },
+    { refName: 'chr1' },
+  ],
   getCanonicalRefName2: (refName: string) => refName,
   getRegionForRefName: (refName: string) =>
     hg38.regions.find(r => r.refName === refName),
@@ -28,6 +33,7 @@ const hg38 = {
 function open(
   stops?: { refName: string; pos: number }[],
   assemblyLoaded = true,
+  launchFeature = feature,
 ) {
   return render(
     <BreakpointSplitViewChoiceDialog
@@ -39,7 +45,7 @@ function open(
         } as unknown as BreakpointSplitViewHost
       }
       handleClose={() => {}}
-      feature={feature}
+      feature={launchFeature}
       assemblyName="hg38"
       findJunctionsNear={async () => []}
       stops={stops}
@@ -122,6 +128,43 @@ test('before the assembly loads every stop counts', () => {
   expect(
     queryByText(
       'Opens 2 stacked linear genome views, one per locus the read visits',
+    ),
+  ).not.toBeNull()
+})
+
+// splitReadLaunch's shape for a read chr1 -> decoy -> chr1: the feature is the
+// first two segments, the stops every junction's ends
+test('a read whose first junction leaves the assembly offers no single row', () => {
+  const read = new SimpleFeature({
+    uniqueId: 'r-decoy-split',
+    refName: 'chr1',
+    start: 1000,
+    end: 1500,
+    strand: 1,
+    mateDirection: -1,
+    mate: {
+      uniqueId: 'r-decoy-split-mate',
+      refName: 'hs38d1_decoy',
+      start: 5000,
+      end: 5300,
+      strand: 1,
+      mateDirection: 1,
+    },
+  })
+  const { queryByText } = open(
+    [
+      { refName: 'chr1', pos: 1500 },
+      { refName: 'hs38d1_decoy', pos: 5000 },
+      { refName: 'hs38d1_decoy', pos: 5300 },
+      { refName: 'chr1', pos: 3000 },
+    ],
+    true,
+    read,
+  )
+  expect(queryByText('Single level (single row)')).toBeNull()
+  expect(
+    queryByText(
+      'Opens 1 stacked linear genome views, one per locus the read visits',
     ),
   ).not.toBeNull()
 })
