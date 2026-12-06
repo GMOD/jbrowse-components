@@ -18,7 +18,8 @@ export const DEFAULT_PLINK_LD_HEADER: PlinkLDHeader = {
 
 // A header line names a chromosome or position column and holds no position.
 // A data row may name one too, as a `CHR1` contig or a `CHR1:100:A:G` id, but
-// reads as a pair under the default layout.
+// reads as a pair under the default layout. Names match in upper case only, as
+// plink writes them: matched in any case, every `chr1` data row is a candidate.
 function looksLikePlinkLDHeader(line: string) {
   return (
     /\b(CHR_A|CHROM_A|CHR1|CHROM1|BP_A|BP1|POS_A|POS1)\b/.test(line) &&
@@ -101,7 +102,10 @@ export function parsePlinkLDHeader(headerLine: string): PlinkLDHeader {
   }
 }
 
-// plink writes `.` for a variant with no id
+// plink writes `.` for a variant with no id. The `chr:bp` its caller puts in
+// its place merges two unnamed variants at one site into one, in the LD
+// triangle's columns and in the GWAS join alike. Left as is: only a header
+// with allele columns could tell them apart.
 function variantId(fields: string[], idx: number) {
   const id = idx >= 0 ? fields[idx] : undefined
   return id === '.' ? undefined : id

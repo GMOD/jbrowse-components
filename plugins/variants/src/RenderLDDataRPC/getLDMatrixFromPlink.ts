@@ -179,6 +179,12 @@ export async function getLDMatrixFromPlink({
 
   // The band is the widest pair the file lists, so it hides nothing: plink's
   // `--ld-window` already bounded the pairs when it wrote the file.
+  //
+  // A table written around one index SNP (`--ld-snp`, LocusZoom's) spans the
+  // whole row, so the band is every variant and the cell cap refuses it near
+  // 6,000 partners; two blocks of one contig shown out of order do the same.
+  // Left as is: such a table colors a Manhattan plot and draws a near-empty
+  // triangle, and a sparse pair list is the fix if one is ever wanted here.
   const rows = new Int32Array(records.length)
   const cols = new Int32Array(records.length)
   let band = 0
