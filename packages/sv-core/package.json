@@ -2,7 +2,7 @@
   "name": "@jbrowse/sv-core",
   "version": "5.0.0-beta.24",
   "type": "module",
-  "description": "VCF breakend / structural-variant parsing and the shared SV launch helpers",
+  "description": "Breakpoint split view launchers, the breakend chain walk, and connector drawing constants shared by the alignments and split-view plugins",
   "keywords": [
     "jbrowse",
     "jbrowse2",

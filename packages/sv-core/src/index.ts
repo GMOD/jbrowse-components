@@ -1,4 +1,4 @@
-export { ARC_HIT_SLOP_PX } from './arcHitRanking.ts'
+export { ARC_HIT_SLOP_PX } from './arcHitSlop.ts'
 export { discordantDipPx } from './discordantDip.ts'
 export {
   THROUGH_HIDDEN_LABEL,
