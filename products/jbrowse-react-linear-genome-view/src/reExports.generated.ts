@@ -189,7 +189,7 @@ const libs: Record<string, unknown> = {
   '@jbrowse/display-kit/DisplayChrome': m24.default,
   '@jbrowse/display-kit/DisplayChromeBase': m25.default,
   '@jbrowse/display-kit/DisplayContextMenu': m26,
-  '@jbrowse/display-kit/DisplayErrorBar': m27.default,
+  '@jbrowse/display-kit/DisplayErrorBar': { ...m27, __esModule: true },
   '@jbrowse/display-kit/DisplayLoadingOverlay': m28.default,
   '@jbrowse/display-kit/DisplayRenderErrorOverlay': m29.default,
   '@jbrowse/display-kit/facetConfigSchema': m30,

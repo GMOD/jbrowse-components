@@ -232,7 +232,6 @@ const loaders: ReExportLoaders = {
   '@jbrowse/core/ui/ErrorOverlay': () => Promise.resolve(uiStub),
   '@jbrowse/core/ui/filterMenuItems': () => import('../ui/filterMenuItems.ts'),
   '@jbrowse/core/ui/gpuFallback': () => import('../ui/gpuFallback.ts'),
-  '@jbrowse/core/ui/GpuFallbackButton': () => Promise.resolve(uiStub),
   '@jbrowse/core/ui/hoverBoxStyle': () => import('../ui/hoverBoxStyle.ts'),
   '@jbrowse/core/ui/HoverTooltip': () => Promise.resolve(uiStub),
   '@jbrowse/core/ui/Icons': () => Promise.resolve(uiNamespace(['Cable', 'DNA', 'Highlighter', 'Indexing', 'InfoIcon', 'TrackSelector'])),

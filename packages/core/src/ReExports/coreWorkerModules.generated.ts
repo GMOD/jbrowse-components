@@ -73,192 +73,192 @@ import * as m87 from '../ui/DataGridFlexContainer.tsx'
 import * as m96 from '../ui/ErrorBoundary.tsx'
 import * as m99 from '../ui/filterMenuItems.ts'
 import * as m100 from '../ui/gpuFallback.ts'
-import * as m102 from '../ui/hoverBoxStyle.ts'
-import * as m108 from '../ui/legendSpec.ts'
-import * as m109 from '../ui/LegendSwatchGlyph.tsx'
-import * as m110 from '../ui/loadErrorHint.ts'
-import * as m113 from '../ui/Logo.tsx'
-import * as m114 from '../ui/measureLegendText.ts'
-import * as m117 from '../ui/menuItems.ts'
-import * as m118 from '../ui/multiTrackMenuItems.ts'
-import * as m119 from '../ui/palette.ts'
-import * as m120 from '../ui/PaletteContext.tsx'
-import * as m121 from '../ui/persistentScrollbarStyle.ts'
-import * as m122 from '../ui/PluggableComponents.tsx'
-import * as m125 from '../ui/preferencesPanels.ts'
-import * as m127 from '../ui/rampKey.ts'
-import * as m128 from '../ui/ResizeHandle.tsx'
-import * as m130 from '../ui/SanitizedHTML.tsx'
-import * as m131 from '../ui/scrollZoomLabels.ts'
-import * as m135 from '../ui/showSubMenu.ts'
-import * as m136 from '../ui/Snackbar.tsx'
-import * as m137 from '../ui/SnackbarModel.tsx'
-import * as m139 from '../ui/startScreenPanels.ts'
-import * as m140 from '../ui/styleTheme.ts'
-import * as m142 from '../ui/SvgColorLegend.tsx'
-import * as m143 from '../ui/theme.ts'
-import * as m144 from '../ui/useCoalescedPointer.ts'
-import * as m145 from '../ui/useMouseTracking.ts'
-import * as m146 from '../ui/useSearchHighlight.ts'
-import * as m147 from '../ui/VerticalScrollbar.tsx'
-import * as m150 from '../ui/zIndexes.ts'
-import * as m151 from '../util/index.ts'
-import * as m152 from '../util/aborting.ts'
-import * as m153 from '../util/adapterMetadata.ts'
-import * as m154 from '../util/addRelativeUris.ts'
-import * as m155 from '../util/aggregateFieldName.ts'
-import * as m156 from '../util/alignedBytes.ts'
-import * as m157 from '../util/analytics.ts'
-import * as m158 from '../util/animationAllowed.ts'
-import * as m159 from '../util/assemblyConfigUtils.ts'
-import * as m160 from '../util/bandHeight.ts'
-import * as m161 from '../util/bandLayout.ts'
-import * as m162 from '../util/Base1DUtils.ts'
-import * as m163 from '../util/Base1DViewModel.ts'
-import * as m164 from '../util/baseDisplayConfig.ts'
-import * as m165 from '../util/bgzfWorkerPool.ts'
-import * as m166 from '../util/blockTypes.ts'
-import * as m167 from '../util/cacheBudgets.ts'
-import * as m168 from '../util/calculateDynamicBlocks.ts'
-import * as m169 from '../util/calculateStaticBlocks.ts'
-import * as m170 from '../util/categoricalField.ts'
-import * as m171 from '../util/chooseGridPitch.ts'
-import * as m172 from '../util/color/index.ts'
-import * as m173 from '../util/color/cssColorsLevel4.ts'
-import * as m174 from '../util/colorBits.ts'
-import * as m175 from '../util/colord.ts'
-import * as m176 from '../util/colorRamp.ts'
-import * as m177 from '../util/colorScale.ts'
-import * as m178 from '../util/colorSchemes.ts'
-import * as m179 from '../util/convertCodingSequenceToPeptides.ts'
-import * as m180 from '../util/copyText.ts'
-import * as m181 from '../util/copyToClipboard.ts'
-import * as m182 from '../util/createAbortRotation.ts'
-import * as m183 from '../util/createSvgRasterCanvas.ts'
-import * as m184 from '../util/cssColorParse.ts'
-import * as m185 from '../util/deepEqual.ts'
-import * as m186 from '../util/deepMerge.ts'
-import * as m187 from '../util/diagonalizeRegions.ts'
-import * as m188 from '../util/electron.ts'
-import * as m189 from '../util/electronChannels.ts'
-import * as m190 from '../util/eventPoint.ts'
-import * as m191 from '../util/expandLooseSearchIndex.ts'
-import * as m192 from '../util/featureTable.ts'
-import * as m193 from '../util/featureTransforms.ts'
-import * as m194 from '../util/fetchContext.ts'
-import * as m195 from '../util/fetchHub.ts'
-import * as m196 from '../util/fetchPhases.ts'
-import * as m197 from '../util/fieldCensus.ts'
-import * as m198 from '../util/fieldPredicate.ts'
-import * as m199 from '../util/fieldPredicateType.ts'
-import * as m200 from '../util/fieldReader.ts'
-import * as m201 from '../util/fileHandleStore.ts'
-import * as m202 from '../util/FileSaver/index.ts'
-import * as m203 from '../util/flatbush/index.ts'
-import * as m204 from '../util/formatFastaStrings.ts'
-import * as m205 from '../util/frameCoalescer.ts'
-import * as m206 from '../util/freezeDeep.ts'
-import * as m207 from '../util/geneticCodes.ts'
-import * as m208 from '../util/getRelativeX.ts'
-import * as m209 from '../util/groupByCandidates.ts'
-import * as m210 from '../util/groupKeys.ts'
-import * as m211 from '../util/highlights.ts'
-import * as m212 from '../util/hooks.ts'
-import * as m213 from '../util/htmlText.ts'
-import * as m214 from '../util/idbConnection.ts'
-import * as m215 from '../util/indexCandidates.ts'
-import * as m216 from '../util/installClearHoverOnSurfaceMove.ts'
-import * as m217 from '../util/installFetch.ts'
-import * as m218 from '../util/installInitAutorun.ts'
-import * as m219 from '../util/installPrerequisiteFetch.ts'
-import * as m220 from '../util/io/index.ts'
-import * as m221 from '../util/io/RemoteFileWithRangeCache.ts'
-import * as m222 from '../util/isDataCurrent.ts'
-import * as m223 from '../util/isoformRank.ts'
-import * as m224 from '../util/isTextEntryFocused.ts'
-import * as m225 from '../util/jbrowseProtocol.ts'
-import * as m226 from '../util/jexl.ts'
-import * as m227 from '../util/jexlDiagnostics.ts'
-import * as m228 from '../util/jexlFilters.ts'
-import * as m229 from '../util/jexlStrings.ts'
-import * as m230 from '../util/layouts/index.ts'
-import * as m231 from '../util/layouts/GranularRectLayout.ts'
-import * as m232 from '../util/layouts/placeRect.ts'
-import * as m233 from '../util/lazyAfterAttach.ts'
-import * as m234 from '../util/lazyWithPreload.ts'
-import * as m235 from '../util/leadingEdgeAutorun.ts'
-import * as m236 from '../util/legendCandidates.ts'
-import * as m237 from '../util/librpc.ts'
-import * as m238 from '../util/localStorage.ts'
-import * as m239 from '../util/locString.ts'
-import * as m240 from '../util/makeAssembly.ts'
-import * as m241 from '../util/mapWithConcurrency.ts'
-import * as m242 from '../util/markEncoding.ts'
-import * as m243 from '../util/measureText.ts'
-import * as m244 from '../util/mst-reflection.ts'
-import * as m245 from '../util/mstUtils.ts'
-import * as m246 from '../util/nanoid.ts'
-import * as m247 from '../util/numericUtils.ts'
-import * as m248 from '../util/numericValue.ts'
-import * as m249 from '../util/offscreenCanvasPonyfill.ts'
-import * as m250 from '../util/openViews.ts'
-import * as m251 from '../util/originCut.ts'
-import * as m252 from '../util/paintLayer.tsx'
-import * as m253 from '../util/parseLineByLine.ts'
-import * as m254 from '../util/preloadComponent.ts'
-import * as m255 from '../util/pressOwner.ts'
-import * as m256 from '../util/progress.ts'
-import * as m257 from '../util/quantileExtent.ts'
-import * as m258 from '../util/range.ts'
-import * as m260 from '../util/resolveRowHeight.ts'
-import * as m261 from '../util/rowStackGeometry.ts'
-import * as m262 from '../util/rxjs.ts'
-import * as m263 from '../util/sameStrings.ts'
-import * as m264 from '../util/samplesTsv.ts'
-import * as m265 from '../util/searchText.ts'
-import * as m266 from '../util/selectEncodedFeature.ts'
-import * as m267 from '../util/sessionParam.ts'
-import * as m268 from '../util/setStackTraceLimit.ts'
-import * as m269 from '../util/shapeNameList.ts'
-import * as m270 from '../util/shapeNames.ts'
-import * as m271 from '../util/simpleFeature.ts'
-import * as m272 from '../util/stats.ts'
-import * as m273 from '../util/stepOutputs.ts'
-import * as m274 from '../util/svAlt.ts'
-import * as m275 from '../util/SvgCanvas.ts'
-import * as m276 from '../util/svgColorProps.ts'
-import * as m277 from '../util/systemColorScheme.ts'
-import * as m278 from '../util/tabix.ts'
-import * as m279 from '../util/tableText.ts'
-import * as m280 from '../util/thresholdScale.ts'
-import * as m281 from '../util/tickLabels.ts'
-import * as m282 from '../util/TimeTraveller.ts'
-import * as m283 from '../util/tooltipText.ts'
-import * as m284 from '../util/tracks.ts'
-import * as m285 from '../util/translateTranscript.ts'
-import * as m286 from '../util/tss-react/index.ts'
-import * as m287 from '../util/tss-react/types.ts'
-import * as m288 from '../util/types/index.ts'
-import * as m289 from '../util/types/data.ts'
-import * as m290 from '../util/types/mst.ts'
-import * as m291 from '../util/unknownSnapshotKeys.ts'
-import * as m292 from '../util/unzip.ts'
-import * as m293 from '../util/useEventCallback.ts'
-import * as m294 from '../util/useFetch.ts'
-import * as m295 from '../util/useFetchPlugins.ts'
-import * as m296 from '../util/useMeasure.ts'
-import * as m297 from '../util/usePanelVirtualScroll.ts'
-import * as m298 from '../util/usePanZoom.ts'
-import * as m299 from '../util/usePointerDrag.ts'
-import * as m300 from '../util/useResizeDrag.ts'
-import * as m301 from '../util/useRowVirtualScroll.ts'
-import * as m302 from '../util/viewDisplays.ts'
-import * as m303 from '../util/viewHighlights.ts'
-import * as m304 from '../util/viewStatus.ts'
-import * as m305 from '../util/virtualRange.ts'
-import * as m306 from '../util/wheelZoom.ts'
-import * as m307 from '../util/whenViewSettled.ts'
-import * as m308 from '../util/withLaunchInput.ts'
+import * as m101 from '../ui/hoverBoxStyle.ts'
+import * as m107 from '../ui/legendSpec.ts'
+import * as m108 from '../ui/LegendSwatchGlyph.tsx'
+import * as m109 from '../ui/loadErrorHint.ts'
+import * as m112 from '../ui/Logo.tsx'
+import * as m113 from '../ui/measureLegendText.ts'
+import * as m116 from '../ui/menuItems.ts'
+import * as m117 from '../ui/multiTrackMenuItems.ts'
+import * as m118 from '../ui/palette.ts'
+import * as m119 from '../ui/PaletteContext.tsx'
+import * as m120 from '../ui/persistentScrollbarStyle.ts'
+import * as m121 from '../ui/PluggableComponents.tsx'
+import * as m124 from '../ui/preferencesPanels.ts'
+import * as m126 from '../ui/rampKey.ts'
+import * as m127 from '../ui/ResizeHandle.tsx'
+import * as m129 from '../ui/SanitizedHTML.tsx'
+import * as m130 from '../ui/scrollZoomLabels.ts'
+import * as m134 from '../ui/showSubMenu.ts'
+import * as m135 from '../ui/Snackbar.tsx'
+import * as m136 from '../ui/SnackbarModel.tsx'
+import * as m138 from '../ui/startScreenPanels.ts'
+import * as m139 from '../ui/styleTheme.ts'
+import * as m141 from '../ui/SvgColorLegend.tsx'
+import * as m142 from '../ui/theme.ts'
+import * as m143 from '../ui/useCoalescedPointer.ts'
+import * as m144 from '../ui/useMouseTracking.ts'
+import * as m145 from '../ui/useSearchHighlight.ts'
+import * as m146 from '../ui/VerticalScrollbar.tsx'
+import * as m149 from '../ui/zIndexes.ts'
+import * as m150 from '../util/index.ts'
+import * as m151 from '../util/aborting.ts'
+import * as m152 from '../util/adapterMetadata.ts'
+import * as m153 from '../util/addRelativeUris.ts'
+import * as m154 from '../util/aggregateFieldName.ts'
+import * as m155 from '../util/alignedBytes.ts'
+import * as m156 from '../util/analytics.ts'
+import * as m157 from '../util/animationAllowed.ts'
+import * as m158 from '../util/assemblyConfigUtils.ts'
+import * as m159 from '../util/bandHeight.ts'
+import * as m160 from '../util/bandLayout.ts'
+import * as m161 from '../util/Base1DUtils.ts'
+import * as m162 from '../util/Base1DViewModel.ts'
+import * as m163 from '../util/baseDisplayConfig.ts'
+import * as m164 from '../util/bgzfWorkerPool.ts'
+import * as m165 from '../util/blockTypes.ts'
+import * as m166 from '../util/cacheBudgets.ts'
+import * as m167 from '../util/calculateDynamicBlocks.ts'
+import * as m168 from '../util/calculateStaticBlocks.ts'
+import * as m169 from '../util/categoricalField.ts'
+import * as m170 from '../util/chooseGridPitch.ts'
+import * as m171 from '../util/color/index.ts'
+import * as m172 from '../util/color/cssColorsLevel4.ts'
+import * as m173 from '../util/colorBits.ts'
+import * as m174 from '../util/colord.ts'
+import * as m175 from '../util/colorRamp.ts'
+import * as m176 from '../util/colorScale.ts'
+import * as m177 from '../util/colorSchemes.ts'
+import * as m178 from '../util/convertCodingSequenceToPeptides.ts'
+import * as m179 from '../util/copyText.ts'
+import * as m180 from '../util/copyToClipboard.ts'
+import * as m181 from '../util/createAbortRotation.ts'
+import * as m182 from '../util/createSvgRasterCanvas.ts'
+import * as m183 from '../util/cssColorParse.ts'
+import * as m184 from '../util/deepEqual.ts'
+import * as m185 from '../util/deepMerge.ts'
+import * as m186 from '../util/diagonalizeRegions.ts'
+import * as m187 from '../util/electron.ts'
+import * as m188 from '../util/electronChannels.ts'
+import * as m189 from '../util/eventPoint.ts'
+import * as m190 from '../util/expandLooseSearchIndex.ts'
+import * as m191 from '../util/featureTable.ts'
+import * as m192 from '../util/featureTransforms.ts'
+import * as m193 from '../util/fetchContext.ts'
+import * as m194 from '../util/fetchHub.ts'
+import * as m195 from '../util/fetchPhases.ts'
+import * as m196 from '../util/fieldCensus.ts'
+import * as m197 from '../util/fieldPredicate.ts'
+import * as m198 from '../util/fieldPredicateType.ts'
+import * as m199 from '../util/fieldReader.ts'
+import * as m200 from '../util/fileHandleStore.ts'
+import * as m201 from '../util/FileSaver/index.ts'
+import * as m202 from '../util/flatbush/index.ts'
+import * as m203 from '../util/formatFastaStrings.ts'
+import * as m204 from '../util/frameCoalescer.ts'
+import * as m205 from '../util/freezeDeep.ts'
+import * as m206 from '../util/geneticCodes.ts'
+import * as m207 from '../util/getRelativeX.ts'
+import * as m208 from '../util/groupByCandidates.ts'
+import * as m209 from '../util/groupKeys.ts'
+import * as m210 from '../util/highlights.ts'
+import * as m211 from '../util/hooks.ts'
+import * as m212 from '../util/htmlText.ts'
+import * as m213 from '../util/idbConnection.ts'
+import * as m214 from '../util/indexCandidates.ts'
+import * as m215 from '../util/installClearHoverOnSurfaceMove.ts'
+import * as m216 from '../util/installFetch.ts'
+import * as m217 from '../util/installInitAutorun.ts'
+import * as m218 from '../util/installPrerequisiteFetch.ts'
+import * as m219 from '../util/io/index.ts'
+import * as m220 from '../util/io/RemoteFileWithRangeCache.ts'
+import * as m221 from '../util/isDataCurrent.ts'
+import * as m222 from '../util/isoformRank.ts'
+import * as m223 from '../util/isTextEntryFocused.ts'
+import * as m224 from '../util/jbrowseProtocol.ts'
+import * as m225 from '../util/jexl.ts'
+import * as m226 from '../util/jexlDiagnostics.ts'
+import * as m227 from '../util/jexlFilters.ts'
+import * as m228 from '../util/jexlStrings.ts'
+import * as m229 from '../util/layouts/index.ts'
+import * as m230 from '../util/layouts/GranularRectLayout.ts'
+import * as m231 from '../util/layouts/placeRect.ts'
+import * as m232 from '../util/lazyAfterAttach.ts'
+import * as m233 from '../util/lazyWithPreload.ts'
+import * as m234 from '../util/leadingEdgeAutorun.ts'
+import * as m235 from '../util/legendCandidates.ts'
+import * as m236 from '../util/librpc.ts'
+import * as m237 from '../util/localStorage.ts'
+import * as m238 from '../util/locString.ts'
+import * as m239 from '../util/makeAssembly.ts'
+import * as m240 from '../util/mapWithConcurrency.ts'
+import * as m241 from '../util/markEncoding.ts'
+import * as m242 from '../util/measureText.ts'
+import * as m243 from '../util/mst-reflection.ts'
+import * as m244 from '../util/mstUtils.ts'
+import * as m245 from '../util/nanoid.ts'
+import * as m246 from '../util/numericUtils.ts'
+import * as m247 from '../util/numericValue.ts'
+import * as m248 from '../util/offscreenCanvasPonyfill.ts'
+import * as m249 from '../util/openViews.ts'
+import * as m250 from '../util/originCut.ts'
+import * as m251 from '../util/paintLayer.tsx'
+import * as m252 from '../util/parseLineByLine.ts'
+import * as m253 from '../util/preloadComponent.ts'
+import * as m254 from '../util/pressOwner.ts'
+import * as m255 from '../util/progress.ts'
+import * as m256 from '../util/quantileExtent.ts'
+import * as m257 from '../util/range.ts'
+import * as m259 from '../util/resolveRowHeight.ts'
+import * as m260 from '../util/rowStackGeometry.ts'
+import * as m261 from '../util/rxjs.ts'
+import * as m262 from '../util/sameStrings.ts'
+import * as m263 from '../util/samplesTsv.ts'
+import * as m264 from '../util/searchText.ts'
+import * as m265 from '../util/selectEncodedFeature.ts'
+import * as m266 from '../util/sessionParam.ts'
+import * as m267 from '../util/setStackTraceLimit.ts'
+import * as m268 from '../util/shapeNameList.ts'
+import * as m269 from '../util/shapeNames.ts'
+import * as m270 from '../util/simpleFeature.ts'
+import * as m271 from '../util/stats.ts'
+import * as m272 from '../util/stepOutputs.ts'
+import * as m273 from '../util/svAlt.ts'
+import * as m274 from '../util/SvgCanvas.ts'
+import * as m275 from '../util/svgColorProps.ts'
+import * as m276 from '../util/systemColorScheme.ts'
+import * as m277 from '../util/tabix.ts'
+import * as m278 from '../util/tableText.ts'
+import * as m279 from '../util/thresholdScale.ts'
+import * as m280 from '../util/tickLabels.ts'
+import * as m281 from '../util/TimeTraveller.ts'
+import * as m282 from '../util/tooltipText.ts'
+import * as m283 from '../util/tracks.ts'
+import * as m284 from '../util/translateTranscript.ts'
+import * as m285 from '../util/tss-react/index.ts'
+import * as m286 from '../util/tss-react/types.ts'
+import * as m287 from '../util/types/index.ts'
+import * as m288 from '../util/types/data.ts'
+import * as m289 from '../util/types/mst.ts'
+import * as m290 from '../util/unknownSnapshotKeys.ts'
+import * as m291 from '../util/unzip.ts'
+import * as m292 from '../util/useEventCallback.ts'
+import * as m293 from '../util/useFetch.ts'
+import * as m294 from '../util/useFetchPlugins.ts'
+import * as m295 from '../util/useMeasure.ts'
+import * as m296 from '../util/usePanelVirtualScroll.ts'
+import * as m297 from '../util/usePanZoom.ts'
+import * as m298 from '../util/usePointerDrag.ts'
+import * as m299 from '../util/useResizeDrag.ts'
+import * as m300 from '../util/useRowVirtualScroll.ts'
+import * as m301 from '../util/viewDisplays.ts'
+import * as m302 from '../util/viewHighlights.ts'
+import * as m303 from '../util/viewStatus.ts'
+import * as m304 from '../util/virtualRange.ts'
+import * as m305 from '../util/wheelZoom.ts'
+import * as m306 from '../util/whenViewSettled.ts'
+import * as m307 from '../util/withLaunchInput.ts'
 
 const libs: Record<string, unknown> = {
   '@jbrowse/core/assemblyManager': { ...m0, __esModule: true },
@@ -362,214 +362,213 @@ const libs: Record<string, unknown> = {
   '@jbrowse/core/ui/ErrorOverlay': uiStub,
   '@jbrowse/core/ui/filterMenuItems': m99,
   '@jbrowse/core/ui/gpuFallback': m100,
-  '@jbrowse/core/ui/GpuFallbackButton': uiStub,
-  '@jbrowse/core/ui/hoverBoxStyle': m102,
+  '@jbrowse/core/ui/hoverBoxStyle': m101,
   '@jbrowse/core/ui/HoverTooltip': uiStub,
   '@jbrowse/core/ui/Icons': uiNamespace(['Cable', 'DNA', 'Highlighter', 'Indexing', 'InfoIcon', 'TrackSelector']),
   '@jbrowse/core/ui/InfoDialog': uiStub,
   '@jbrowse/core/ui/JexlFilterDialog': uiStub,
   '@jbrowse/core/ui/LabeledCheckbox': uiStub,
-  '@jbrowse/core/ui/legendSpec': m108,
-  '@jbrowse/core/ui/LegendSwatchGlyph': m109,
-  '@jbrowse/core/ui/loadErrorHint': m110,
+  '@jbrowse/core/ui/legendSpec': m107,
+  '@jbrowse/core/ui/LegendSwatchGlyph': m108,
+  '@jbrowse/core/ui/loadErrorHint': m109,
   '@jbrowse/core/ui/LoadingEllipses': uiStub,
   '@jbrowse/core/ui/LoadingOverlay': uiNamespace(['default', 'useDelayedFlag'], true),
-  '@jbrowse/core/ui/Logo': m113,
-  '@jbrowse/core/ui/measureLegendText': m114,
+  '@jbrowse/core/ui/Logo': m112,
+  '@jbrowse/core/ui/measureLegendText': m113,
   '@jbrowse/core/ui/Menu': uiStub,
   '@jbrowse/core/ui/MenuBar': uiStub,
-  '@jbrowse/core/ui/menuItems': m117,
-  '@jbrowse/core/ui/multiTrackMenuItems': m118,
-  '@jbrowse/core/ui/palette': m119,
-  '@jbrowse/core/ui/PaletteContext': m120,
-  '@jbrowse/core/ui/persistentScrollbarStyle': m121,
-  '@jbrowse/core/ui/PluggableComponents': m122.default,
+  '@jbrowse/core/ui/menuItems': m116,
+  '@jbrowse/core/ui/multiTrackMenuItems': m117,
+  '@jbrowse/core/ui/palette': m118,
+  '@jbrowse/core/ui/PaletteContext': m119,
+  '@jbrowse/core/ui/persistentScrollbarStyle': m120,
+  '@jbrowse/core/ui/PluggableComponents': m121.default,
   '@jbrowse/core/ui/PluginStoreCard': uiStub,
   '@jbrowse/core/ui/PopoverPicker': uiStub,
-  '@jbrowse/core/ui/preferencesPanels': m125,
+  '@jbrowse/core/ui/preferencesPanels': m124,
   '@jbrowse/core/ui/ProgressChip': uiStub,
-  '@jbrowse/core/ui/rampKey': m127,
-  '@jbrowse/core/ui/ResizeHandle': m128.default,
+  '@jbrowse/core/ui/rampKey': m126,
+  '@jbrowse/core/ui/ResizeHandle': m127.default,
   '@jbrowse/core/ui/ReturnToImportFormDialog': uiStub,
-  '@jbrowse/core/ui/SanitizedHTML': m130.default,
-  '@jbrowse/core/ui/scrollZoomLabels': m131,
+  '@jbrowse/core/ui/SanitizedHTML': m129.default,
+  '@jbrowse/core/ui/scrollZoomLabels': m130,
   '@jbrowse/core/ui/ScrollZoomToggle': uiStub,
   '@jbrowse/core/ui/SessionJsonPanel': uiStub,
   '@jbrowse/core/ui/ShareLinkField': uiStub,
-  '@jbrowse/core/ui/showSubMenu': m135,
-  '@jbrowse/core/ui/Snackbar': m136.default,
-  '@jbrowse/core/ui/SnackbarModel': m137.default,
+  '@jbrowse/core/ui/showSubMenu': m134,
+  '@jbrowse/core/ui/Snackbar': m135.default,
+  '@jbrowse/core/ui/SnackbarModel': m136.default,
   '@jbrowse/core/ui/StackTraceButton': uiStub,
-  '@jbrowse/core/ui/startScreenPanels': m139,
-  '@jbrowse/core/ui/styleTheme': m140,
+  '@jbrowse/core/ui/startScreenPanels': m138,
+  '@jbrowse/core/ui/styleTheme': m139,
   '@jbrowse/core/ui/SubmitDialog': uiStub,
-  '@jbrowse/core/ui/SvgColorLegend': { ...m142, __esModule: true },
-  '@jbrowse/core/ui/theme': m143,
-  '@jbrowse/core/ui/useCoalescedPointer': m144,
-  '@jbrowse/core/ui/useMouseTracking': m145,
-  '@jbrowse/core/ui/useSearchHighlight': m146,
-  '@jbrowse/core/ui/VerticalScrollbar': { ...m147, __esModule: true },
+  '@jbrowse/core/ui/SvgColorLegend': { ...m141, __esModule: true },
+  '@jbrowse/core/ui/theme': m142,
+  '@jbrowse/core/ui/useCoalescedPointer': m143,
+  '@jbrowse/core/ui/useMouseTracking': m144,
+  '@jbrowse/core/ui/useSearchHighlight': m145,
+  '@jbrowse/core/ui/VerticalScrollbar': { ...m146, __esModule: true },
   '@jbrowse/core/ui/ViewMenuButton': uiStub,
   '@jbrowse/core/ui/VirtualTable': uiNamespace(['CELL_PADDING', 'CHECKBOX_WIDTH', 'CellOverhang', 'CellTextInput', 'DEFAULT_COL_WIDTH', 'EditableTextCell', 'HEADER_HEIGHT', 'ROW_HEIGHT', 'TABLE_BORDER_WIDTH', 'TableCheckbox', 'checkboxLeading', 'columnFloor', 'columnsThatFit', 'default', 'fitColumnWidths', 'useTableSort'], true),
-  '@jbrowse/core/ui/zIndexes': m150,
-  '@jbrowse/core/util': m151,
-  '@jbrowse/core/util/aborting': m152,
-  '@jbrowse/core/util/adapterMetadata': m153,
-  '@jbrowse/core/util/addRelativeUris': m154,
-  '@jbrowse/core/util/aggregateFieldName': m155,
-  '@jbrowse/core/util/alignedBytes': m156,
-  '@jbrowse/core/util/analytics': m157,
-  '@jbrowse/core/util/animationAllowed': m158,
-  '@jbrowse/core/util/assemblyConfigUtils': m159,
-  '@jbrowse/core/util/bandHeight': m160,
-  '@jbrowse/core/util/bandLayout': m161,
-  '@jbrowse/core/util/Base1DUtils': m162,
-  '@jbrowse/core/util/Base1DViewModel': m163.default,
-  '@jbrowse/core/util/baseDisplayConfig': m164,
-  '@jbrowse/core/util/bgzfWorkerPool': m165,
-  '@jbrowse/core/util/blockTypes': m166,
-  '@jbrowse/core/util/cacheBudgets': m167,
-  '@jbrowse/core/util/calculateDynamicBlocks': m168.default,
-  '@jbrowse/core/util/calculateStaticBlocks': { ...m169, __esModule: true },
-  '@jbrowse/core/util/categoricalField': m170,
-  '@jbrowse/core/util/chooseGridPitch': m171,
-  '@jbrowse/core/util/color': m172,
-  '@jbrowse/core/util/color/cssColorsLevel4': m173,
-  '@jbrowse/core/util/colorBits': m174,
-  '@jbrowse/core/util/colord': m175,
-  '@jbrowse/core/util/colorRamp': m176,
-  '@jbrowse/core/util/colorScale': m177,
-  '@jbrowse/core/util/colorSchemes': m178,
-  '@jbrowse/core/util/convertCodingSequenceToPeptides': m179,
-  '@jbrowse/core/util/copyText': m180,
-  '@jbrowse/core/util/copyToClipboard': m181.default,
-  '@jbrowse/core/util/createAbortRotation': m182,
-  '@jbrowse/core/util/createSvgRasterCanvas': m183,
-  '@jbrowse/core/util/cssColorParse': m184,
-  '@jbrowse/core/util/deepEqual': m185,
-  '@jbrowse/core/util/deepMerge': m186,
-  '@jbrowse/core/util/diagonalizeRegions': m187,
-  '@jbrowse/core/util/electron': m188,
-  '@jbrowse/core/util/electronChannels': m189,
-  '@jbrowse/core/util/eventPoint': m190,
-  '@jbrowse/core/util/expandLooseSearchIndex': m191,
-  '@jbrowse/core/util/featureTable': m192,
-  '@jbrowse/core/util/featureTransforms': m193,
-  '@jbrowse/core/util/fetchContext': m194,
-  '@jbrowse/core/util/fetchHub': m195,
-  '@jbrowse/core/util/fetchPhases': m196,
-  '@jbrowse/core/util/fieldCensus': m197,
-  '@jbrowse/core/util/fieldPredicate': m198,
-  '@jbrowse/core/util/fieldPredicateType': m199,
-  '@jbrowse/core/util/fieldReader': m200,
-  '@jbrowse/core/util/fileHandleStore': m201,
-  '@jbrowse/core/util/FileSaver': m202,
-  '@jbrowse/core/util/flatbush': m203.default,
-  '@jbrowse/core/util/formatFastaStrings': m204,
-  '@jbrowse/core/util/frameCoalescer': m205,
-  '@jbrowse/core/util/freezeDeep': m206,
-  '@jbrowse/core/util/geneticCodes': m207,
-  '@jbrowse/core/util/getRelativeX': m208,
-  '@jbrowse/core/util/groupByCandidates': m209,
-  '@jbrowse/core/util/groupKeys': m210,
-  '@jbrowse/core/util/highlights': m211,
-  '@jbrowse/core/util/hooks': m212,
-  '@jbrowse/core/util/htmlText': m213,
-  '@jbrowse/core/util/idbConnection': m214,
-  '@jbrowse/core/util/indexCandidates': m215,
-  '@jbrowse/core/util/installClearHoverOnSurfaceMove': m216,
-  '@jbrowse/core/util/installFetch': m217,
-  '@jbrowse/core/util/installInitAutorun': m218,
-  '@jbrowse/core/util/installPrerequisiteFetch': m219,
-  '@jbrowse/core/util/io': m220,
-  '@jbrowse/core/util/io/RemoteFileWithRangeCache': m221,
-  '@jbrowse/core/util/isDataCurrent': m222,
-  '@jbrowse/core/util/isoformRank': m223,
-  '@jbrowse/core/util/isTextEntryFocused': m224,
-  '@jbrowse/core/util/jbrowseProtocol': m225,
-  '@jbrowse/core/util/jexl': m226.default,
-  '@jbrowse/core/util/jexlDiagnostics': m227,
-  '@jbrowse/core/util/jexlFilters': m228,
-  '@jbrowse/core/util/jexlStrings': m229,
-  '@jbrowse/core/util/layouts': m230,
-  '@jbrowse/core/util/layouts/GranularRectLayout': m231.default,
-  '@jbrowse/core/util/layouts/placeRect': m232,
-  '@jbrowse/core/util/lazyAfterAttach': m233,
-  '@jbrowse/core/util/lazyWithPreload': m234,
-  '@jbrowse/core/util/leadingEdgeAutorun': m235,
-  '@jbrowse/core/util/legendCandidates': m236,
-  '@jbrowse/core/util/librpc': m237,
-  '@jbrowse/core/util/localStorage': m238,
-  '@jbrowse/core/util/locString': m239,
-  '@jbrowse/core/util/makeAssembly': m240,
-  '@jbrowse/core/util/mapWithConcurrency': m241,
-  '@jbrowse/core/util/markEncoding': m242,
-  '@jbrowse/core/util/measureText': m243,
-  '@jbrowse/core/util/mst-reflection': m244,
-  '@jbrowse/core/util/mstUtils': m245,
-  '@jbrowse/core/util/nanoid': m246,
-  '@jbrowse/core/util/numericUtils': m247,
-  '@jbrowse/core/util/numericValue': m248,
-  '@jbrowse/core/util/offscreenCanvasPonyfill': m249,
-  '@jbrowse/core/util/openViews': m250,
-  '@jbrowse/core/util/originCut': m251,
-  '@jbrowse/core/util/paintLayer': m252,
-  '@jbrowse/core/util/parseLineByLine': m253,
-  '@jbrowse/core/util/preloadComponent': m254,
-  '@jbrowse/core/util/pressOwner': m255,
-  '@jbrowse/core/util/progress': m256,
-  '@jbrowse/core/util/quantileExtent': m257,
-  '@jbrowse/core/util/range': m258,
+  '@jbrowse/core/ui/zIndexes': m149,
+  '@jbrowse/core/util': m150,
+  '@jbrowse/core/util/aborting': m151,
+  '@jbrowse/core/util/adapterMetadata': m152,
+  '@jbrowse/core/util/addRelativeUris': m153,
+  '@jbrowse/core/util/aggregateFieldName': m154,
+  '@jbrowse/core/util/alignedBytes': m155,
+  '@jbrowse/core/util/analytics': m156,
+  '@jbrowse/core/util/animationAllowed': m157,
+  '@jbrowse/core/util/assemblyConfigUtils': m158,
+  '@jbrowse/core/util/bandHeight': m159,
+  '@jbrowse/core/util/bandLayout': m160,
+  '@jbrowse/core/util/Base1DUtils': m161,
+  '@jbrowse/core/util/Base1DViewModel': m162.default,
+  '@jbrowse/core/util/baseDisplayConfig': m163,
+  '@jbrowse/core/util/bgzfWorkerPool': m164,
+  '@jbrowse/core/util/blockTypes': m165,
+  '@jbrowse/core/util/cacheBudgets': m166,
+  '@jbrowse/core/util/calculateDynamicBlocks': m167.default,
+  '@jbrowse/core/util/calculateStaticBlocks': { ...m168, __esModule: true },
+  '@jbrowse/core/util/categoricalField': m169,
+  '@jbrowse/core/util/chooseGridPitch': m170,
+  '@jbrowse/core/util/color': m171,
+  '@jbrowse/core/util/color/cssColorsLevel4': m172,
+  '@jbrowse/core/util/colorBits': m173,
+  '@jbrowse/core/util/colord': m174,
+  '@jbrowse/core/util/colorRamp': m175,
+  '@jbrowse/core/util/colorScale': m176,
+  '@jbrowse/core/util/colorSchemes': m177,
+  '@jbrowse/core/util/convertCodingSequenceToPeptides': m178,
+  '@jbrowse/core/util/copyText': m179,
+  '@jbrowse/core/util/copyToClipboard': m180.default,
+  '@jbrowse/core/util/createAbortRotation': m181,
+  '@jbrowse/core/util/createSvgRasterCanvas': m182,
+  '@jbrowse/core/util/cssColorParse': m183,
+  '@jbrowse/core/util/deepEqual': m184,
+  '@jbrowse/core/util/deepMerge': m185,
+  '@jbrowse/core/util/diagonalizeRegions': m186,
+  '@jbrowse/core/util/electron': m187,
+  '@jbrowse/core/util/electronChannels': m188,
+  '@jbrowse/core/util/eventPoint': m189,
+  '@jbrowse/core/util/expandLooseSearchIndex': m190,
+  '@jbrowse/core/util/featureTable': m191,
+  '@jbrowse/core/util/featureTransforms': m192,
+  '@jbrowse/core/util/fetchContext': m193,
+  '@jbrowse/core/util/fetchHub': m194,
+  '@jbrowse/core/util/fetchPhases': m195,
+  '@jbrowse/core/util/fieldCensus': m196,
+  '@jbrowse/core/util/fieldPredicate': m197,
+  '@jbrowse/core/util/fieldPredicateType': m198,
+  '@jbrowse/core/util/fieldReader': m199,
+  '@jbrowse/core/util/fileHandleStore': m200,
+  '@jbrowse/core/util/FileSaver': m201,
+  '@jbrowse/core/util/flatbush': m202.default,
+  '@jbrowse/core/util/formatFastaStrings': m203,
+  '@jbrowse/core/util/frameCoalescer': m204,
+  '@jbrowse/core/util/freezeDeep': m205,
+  '@jbrowse/core/util/geneticCodes': m206,
+  '@jbrowse/core/util/getRelativeX': m207,
+  '@jbrowse/core/util/groupByCandidates': m208,
+  '@jbrowse/core/util/groupKeys': m209,
+  '@jbrowse/core/util/highlights': m210,
+  '@jbrowse/core/util/hooks': m211,
+  '@jbrowse/core/util/htmlText': m212,
+  '@jbrowse/core/util/idbConnection': m213,
+  '@jbrowse/core/util/indexCandidates': m214,
+  '@jbrowse/core/util/installClearHoverOnSurfaceMove': m215,
+  '@jbrowse/core/util/installFetch': m216,
+  '@jbrowse/core/util/installInitAutorun': m217,
+  '@jbrowse/core/util/installPrerequisiteFetch': m218,
+  '@jbrowse/core/util/io': m219,
+  '@jbrowse/core/util/io/RemoteFileWithRangeCache': m220,
+  '@jbrowse/core/util/isDataCurrent': m221,
+  '@jbrowse/core/util/isoformRank': m222,
+  '@jbrowse/core/util/isTextEntryFocused': m223,
+  '@jbrowse/core/util/jbrowseProtocol': m224,
+  '@jbrowse/core/util/jexl': m225.default,
+  '@jbrowse/core/util/jexlDiagnostics': m226,
+  '@jbrowse/core/util/jexlFilters': m227,
+  '@jbrowse/core/util/jexlStrings': m228,
+  '@jbrowse/core/util/layouts': m229,
+  '@jbrowse/core/util/layouts/GranularRectLayout': m230.default,
+  '@jbrowse/core/util/layouts/placeRect': m231,
+  '@jbrowse/core/util/lazyAfterAttach': m232,
+  '@jbrowse/core/util/lazyWithPreload': m233,
+  '@jbrowse/core/util/leadingEdgeAutorun': m234,
+  '@jbrowse/core/util/legendCandidates': m235,
+  '@jbrowse/core/util/librpc': m236,
+  '@jbrowse/core/util/localStorage': m237,
+  '@jbrowse/core/util/locString': m238,
+  '@jbrowse/core/util/makeAssembly': m239,
+  '@jbrowse/core/util/mapWithConcurrency': m240,
+  '@jbrowse/core/util/markEncoding': m241,
+  '@jbrowse/core/util/measureText': m242,
+  '@jbrowse/core/util/mst-reflection': m243,
+  '@jbrowse/core/util/mstUtils': m244,
+  '@jbrowse/core/util/nanoid': m245,
+  '@jbrowse/core/util/numericUtils': m246,
+  '@jbrowse/core/util/numericValue': m247,
+  '@jbrowse/core/util/offscreenCanvasPonyfill': m248,
+  '@jbrowse/core/util/openViews': m249,
+  '@jbrowse/core/util/originCut': m250,
+  '@jbrowse/core/util/paintLayer': m251,
+  '@jbrowse/core/util/parseLineByLine': m252,
+  '@jbrowse/core/util/preloadComponent': m253,
+  '@jbrowse/core/util/pressOwner': m254,
+  '@jbrowse/core/util/progress': m255,
+  '@jbrowse/core/util/quantileExtent': m256,
+  '@jbrowse/core/util/range': m257,
   '@jbrowse/core/util/renderToStaticMarkup': uiNamespace(['renderToStaticMarkup']),
-  '@jbrowse/core/util/resolveRowHeight': m260,
-  '@jbrowse/core/util/rowStackGeometry': m261,
-  '@jbrowse/core/util/rxjs': m262,
-  '@jbrowse/core/util/sameStrings': m263,
-  '@jbrowse/core/util/samplesTsv': m264,
-  '@jbrowse/core/util/searchText': m265,
-  '@jbrowse/core/util/selectEncodedFeature': m266,
-  '@jbrowse/core/util/sessionParam': m267,
-  '@jbrowse/core/util/setStackTraceLimit': m268,
-  '@jbrowse/core/util/shapeNameList': m269,
-  '@jbrowse/core/util/shapeNames': m270,
-  '@jbrowse/core/util/simpleFeature': { ...m271, __esModule: true },
-  '@jbrowse/core/util/stats': m272,
-  '@jbrowse/core/util/stepOutputs': m273,
-  '@jbrowse/core/util/svAlt': m274,
-  '@jbrowse/core/util/SvgCanvas': m275,
-  '@jbrowse/core/util/svgColorProps': m276,
-  '@jbrowse/core/util/systemColorScheme': m277,
-  '@jbrowse/core/util/tabix': m278,
-  '@jbrowse/core/util/tableText': m279,
-  '@jbrowse/core/util/thresholdScale': m280,
-  '@jbrowse/core/util/tickLabels': m281,
-  '@jbrowse/core/util/TimeTraveller': { ...m282, __esModule: true },
-  '@jbrowse/core/util/tooltipText': m283,
-  '@jbrowse/core/util/tracks': m284,
-  '@jbrowse/core/util/translateTranscript': m285,
-  '@jbrowse/core/util/tss-react': m286,
-  '@jbrowse/core/util/tss-react/types': m287,
-  '@jbrowse/core/util/types': m288,
-  '@jbrowse/core/util/types/data': m289,
-  '@jbrowse/core/util/types/mst': m290,
-  '@jbrowse/core/util/unknownSnapshotKeys': m291,
-  '@jbrowse/core/util/unzip': m292,
-  '@jbrowse/core/util/useEventCallback': m293,
-  '@jbrowse/core/util/useFetch': m294,
-  '@jbrowse/core/util/useFetchPlugins': m295,
-  '@jbrowse/core/util/useMeasure': m296.default,
-  '@jbrowse/core/util/usePanelVirtualScroll': m297,
-  '@jbrowse/core/util/usePanZoom': m298,
-  '@jbrowse/core/util/usePointerDrag': m299,
-  '@jbrowse/core/util/useResizeDrag': m300,
-  '@jbrowse/core/util/useRowVirtualScroll': m301,
-  '@jbrowse/core/util/viewDisplays': m302,
-  '@jbrowse/core/util/viewHighlights': m303,
-  '@jbrowse/core/util/viewStatus': m304,
-  '@jbrowse/core/util/virtualRange': m305,
-  '@jbrowse/core/util/wheelZoom': m306,
-  '@jbrowse/core/util/whenViewSettled': m307,
-  '@jbrowse/core/util/withLaunchInput': m308,
+  '@jbrowse/core/util/resolveRowHeight': m259,
+  '@jbrowse/core/util/rowStackGeometry': m260,
+  '@jbrowse/core/util/rxjs': m261,
+  '@jbrowse/core/util/sameStrings': m262,
+  '@jbrowse/core/util/samplesTsv': m263,
+  '@jbrowse/core/util/searchText': m264,
+  '@jbrowse/core/util/selectEncodedFeature': m265,
+  '@jbrowse/core/util/sessionParam': m266,
+  '@jbrowse/core/util/setStackTraceLimit': m267,
+  '@jbrowse/core/util/shapeNameList': m268,
+  '@jbrowse/core/util/shapeNames': m269,
+  '@jbrowse/core/util/simpleFeature': { ...m270, __esModule: true },
+  '@jbrowse/core/util/stats': m271,
+  '@jbrowse/core/util/stepOutputs': m272,
+  '@jbrowse/core/util/svAlt': m273,
+  '@jbrowse/core/util/SvgCanvas': m274,
+  '@jbrowse/core/util/svgColorProps': m275,
+  '@jbrowse/core/util/systemColorScheme': m276,
+  '@jbrowse/core/util/tabix': m277,
+  '@jbrowse/core/util/tableText': m278,
+  '@jbrowse/core/util/thresholdScale': m279,
+  '@jbrowse/core/util/tickLabels': m280,
+  '@jbrowse/core/util/TimeTraveller': { ...m281, __esModule: true },
+  '@jbrowse/core/util/tooltipText': m282,
+  '@jbrowse/core/util/tracks': m283,
+  '@jbrowse/core/util/translateTranscript': m284,
+  '@jbrowse/core/util/tss-react': m285,
+  '@jbrowse/core/util/tss-react/types': m286,
+  '@jbrowse/core/util/types': m287,
+  '@jbrowse/core/util/types/data': m288,
+  '@jbrowse/core/util/types/mst': m289,
+  '@jbrowse/core/util/unknownSnapshotKeys': m290,
+  '@jbrowse/core/util/unzip': m291,
+  '@jbrowse/core/util/useEventCallback': m292,
+  '@jbrowse/core/util/useFetch': m293,
+  '@jbrowse/core/util/useFetchPlugins': m294,
+  '@jbrowse/core/util/useMeasure': m295.default,
+  '@jbrowse/core/util/usePanelVirtualScroll': m296,
+  '@jbrowse/core/util/usePanZoom': m297,
+  '@jbrowse/core/util/usePointerDrag': m298,
+  '@jbrowse/core/util/useResizeDrag': m299,
+  '@jbrowse/core/util/useRowVirtualScroll': m300,
+  '@jbrowse/core/util/viewDisplays': m301,
+  '@jbrowse/core/util/viewHighlights': m302,
+  '@jbrowse/core/util/viewStatus': m303,
+  '@jbrowse/core/util/virtualRange': m304,
+  '@jbrowse/core/util/wheelZoom': m305,
+  '@jbrowse/core/util/whenViewSettled': m306,
+  '@jbrowse/core/util/withLaunchInput': m307,
 }
 
 export default libs

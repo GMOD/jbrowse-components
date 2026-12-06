@@ -231,7 +231,6 @@ const loaders: ReExportLoaders = {
   '@jbrowse/core/ui/ErrorOverlay': () => import('../ui/ErrorOverlay.tsx').then(ns => ns.default),
   '@jbrowse/core/ui/filterMenuItems': () => import('../ui/filterMenuItems.ts'),
   '@jbrowse/core/ui/gpuFallback': () => import('../ui/gpuFallback.ts'),
-  '@jbrowse/core/ui/GpuFallbackButton': () => import('../ui/GpuFallbackButton.tsx').then(ns => ns.default),
   '@jbrowse/core/ui/hoverBoxStyle': () => import('../ui/hoverBoxStyle.ts'),
   '@jbrowse/core/ui/HoverTooltip': () => import('../ui/HoverTooltip.tsx').then(ns => ns.default),
   '@jbrowse/core/ui/Icons': () => import('../ui/Icons.tsx'),

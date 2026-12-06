@@ -33,7 +33,7 @@ const loaders: ReExportLoaders = {
   '@jbrowse/display-kit/DisplayChrome': () => import('@jbrowse/display-kit/DisplayChrome').then(ns => ns.default),
   '@jbrowse/display-kit/DisplayChromeBase': () => import('@jbrowse/display-kit/DisplayChromeBase').then(ns => ns.default),
   '@jbrowse/display-kit/DisplayContextMenu': () => import('@jbrowse/display-kit/DisplayContextMenu'),
-  '@jbrowse/display-kit/DisplayErrorBar': () => import('@jbrowse/display-kit/DisplayErrorBar').then(ns => ns.default),
+  '@jbrowse/display-kit/DisplayErrorBar': () => import('@jbrowse/display-kit/DisplayErrorBar').then(ns => ({ ...ns, __esModule: true })),
   '@jbrowse/display-kit/DisplayLoadingOverlay': () => import('@jbrowse/display-kit/DisplayLoadingOverlay').then(ns => ns.default),
   '@jbrowse/display-kit/DisplayRenderErrorOverlay': () => import('@jbrowse/display-kit/DisplayRenderErrorOverlay').then(ns => ns.default),
   '@jbrowse/display-kit/facetConfigSchema': () => import('@jbrowse/display-kit/facetConfigSchema'),

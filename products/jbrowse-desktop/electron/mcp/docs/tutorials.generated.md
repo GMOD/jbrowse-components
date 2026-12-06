@@ -596,6 +596,8 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_celegans/
 - https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.bubbles.bed.gz
 - https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.fold10000.graph.bed.gz
 - https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz
+- https://jbrowse.org/demos/celegans_pangenome/liftoff/DL238.chrom.sizes
+- https://jbrowse.org/demos/celegans_pangenome/liftoff/DL238.liftoff.gff3.gz
 - https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/CB4856_chrV.fa.gz
 - https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/CB4856_vs_ce11.paf
 - https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/DL238_chrV.fa.gz
@@ -661,7 +663,9 @@ Draw HPRC haplotypes as lanes in assembly coordinates, aligned to each other by 
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_hprc_haplotypes/
 
+- https://jbrowse.org/pangenome/hprc-grch38/HG00097.1.chrom.sizes
 - https://jbrowse.org/pangenome/hprc-grch38/config.json
+- https://jbrowse.org/pangenome/hprc-grch38/genes/HG00097.1.genes.bed.gz
 - https://jbrowse.org/pangenome/hprc-grch38/known-alleles.gff3
 - https://jbrowse.org/ucsc/hg38/gwasCatalog.bed.gz
 - https://jbrowse.org/ucsc/hg38/gwasCatalog.bed.gz.csi
@@ -700,6 +704,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_mouse/
 - https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.bubbles.bed.gz
 - https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.fold10000.graph.bed.gz
 - https://jbrowse.org/ucsc/mm39/config-staging.json
+- https://jbrowse.org/ucsc/mm39/ncbiRefSeq.gff.gz
 
 ## Pangenome (hosting your own graph)
 
@@ -712,7 +717,10 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_prepare_graph/
 - https://jbrowse.org/demos/arabidopsis_pangenome/config.json
 - https://jbrowse.org/demos/hprc/config.json
 - https://jbrowse.org/demos/hprc_multiway/config.json
+- https://jbrowse.org/pangenome/hprc-grch38/HG00097.1.chrom.sizes
 - https://jbrowse.org/pangenome/hprc-grch38/config.json
+- https://jbrowse.org/pangenome/hprc-grch38/genes/HG00097.1.genes.bed.gz
+- https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz
 
 ## Pangenome (rice)
 
