@@ -149,15 +149,3 @@ test('a ring whose error a retry cannot clear offers none', () => {
   fireEvent.click(status.querySelector('text')!)
   expect(reload).not.toHaveBeenCalled()
 })
-
-test('a canceled ring says so and retries on a click', () => {
-  const reload = jest.fn()
-  const { getByTestId } = renderStatus({
-    displayPhase: 'canceled',
-    reload,
-  })
-  const status = getByTestId('ring-status')
-  expect(status.textContent).toContain('Loading canceled (click to retry)')
-  fireEvent.click(status.querySelector('text')!)
-  expect(reload).toHaveBeenCalledTimes(1)
-})

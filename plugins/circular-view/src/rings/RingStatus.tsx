@@ -69,15 +69,6 @@ function ringStatus(display: StatusDisplay) {
       isError: true,
     }
   }
-  if (phase === 'canceled') {
-    return {
-      text: 'Loading canceled',
-      short: 'Loading canceled',
-      action: errorRetry(display),
-      actionLabel: 'click to retry',
-      isError: false,
-    }
-  }
   return undefined
 }
 

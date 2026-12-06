@@ -57,9 +57,11 @@ of cursor movement. The chrome exposes `mouseTracker`.
 - **A display whose canvas shares the chrome with clickable overlays binds
   hover on the canvas.** The feature display's floating labels answer their own
   hover, so its canvas hit-tests only while the pointer is on the canvas
-  element, whose own `mouseleave` fires for every crossing
-  (`useCoalescedPointer`; the pileup binds the same way). Hit-testing the
-  container position there would light the feature under a label.
+  element, whose own `mouseleave` fires for every crossing but one
+  (`useCoalescedPointer`; the pileup binds the same way). The one is a banner
+  unmounting the canvas under the cursor, so both also clear on
+  `onPointerPosition(undefined)`. Hit-testing the container position there
+  would light the feature under a label.
 
 - **The two families answer hover during a load differently on purpose.** A
   per-region display keeps hit-testing its loaded blocks; a global display
@@ -113,8 +115,8 @@ look.
 
 | what | provider | plain set | rendered by |
 | --- | --- | --- | --- |
-| the `displayPhase` states | `DisplayChromeOverlayProvider` | `plainChromeOverlays` | `DisplayChromeBase` |
-| the bottom-right ambient controls | `TrackControlProvider` | `plainTrackControl` | each display's own body |
+| the `displayPhase` states | `DisplayUIProvider` `overlays` | `plainChromeOverlays` | `DisplayChromeBase` |
+| the bottom-right ambient controls | `DisplayUIProvider` `trackControl` | `plainTrackControl` | each display's own body |
 
 - **An overlay takes plain props, never the display model.** `chromeOverlaySlots.tsx`
   reads the model, one observer per overlay so a status tick re-renders only

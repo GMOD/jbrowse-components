@@ -150,6 +150,7 @@ export abstract class GpuHalBase<Buf extends { count: number }> {
     if (!this.disposed) {
       this.disposed = true
       this.releaseResources()
+      this.oom.detach()
     }
   }
 }

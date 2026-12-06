@@ -15,6 +15,15 @@ export class OomReporter {
     this.handler = handler
   }
 
+  /**
+   * Stop forwarding, for a disposed HAL: its error scopes resolve after the
+   * frame that opened them, so a report can arrive once the display has moved
+   * on to a banner or a new backend, and would overwrite either.
+   */
+  detach() {
+    this.handler = null
+  }
+
   report(message: string) {
     console.error(`[${this.hal}] ${message}`)
     this.handler?.(new Error(message))

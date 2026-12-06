@@ -168,6 +168,17 @@ test('deleteRegion destroys through the leaf hook', () => {
   expect(hal.getBufferCount(1, 'rect')).toBe(1)
 })
 
+test('a disposed HAL forwards no report to the display', () => {
+  const logged = jest.spyOn(console, 'error').mockImplementation(() => {})
+  const { hal, errors } = makeHal()
+  hal.dispose()
+  hal.uploadBuffer(0, 'rect', new Uint8Array(2048), 1)
+
+  expect(errors).toEqual([])
+  expect(logged).toHaveBeenCalled()
+  logged.mockRestore()
+})
+
 test('dispose releases once however many times it is called', () => {
   const { hal } = makeHal()
   hal.dispose()
