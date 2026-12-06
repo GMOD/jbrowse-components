@@ -92,6 +92,32 @@ test('a refetch draws the background chip rather than the scrim', async () => {
   expect(queryByTestId('loading-overlay')).toBeNull()
 })
 
+// A set's chip is in-flow by contract, and the LGV chrome that would place it
+// is not here, so a host's chip landed wherever normal flow put it.
+test.each([
+  [
+    'a host set',
+    (children: ReactNode) => <DisplayUIProvider>{children}</DisplayUIProvider>,
+  ],
+  ["JBrowse's own", (children: ReactNode) => children],
+])(
+  'the refetch chip of %s sits in a corner this component anchors',
+  async (_name, wrap) => {
+    const { findByTestId } = renderIn(wrap, {
+      ...idle,
+      refetching: true,
+      statusMessage: 'Refetching',
+    })
+
+    const chip = await findByTestId('progress-chip')
+    const corner = chip.parentElement!
+    expect(corner.style.position).toBe('absolute')
+    expect(corner.style.bottom).toBe('2px')
+    expect(corner.style.right).toBe('2px')
+    expect(getComputedStyle(chip).position).not.toBe('absolute')
+  },
+)
+
 test('an idle display draws neither', () => {
   const { container } = renderIn(
     children => <DisplayUIProvider>{children}</DisplayUIProvider>,

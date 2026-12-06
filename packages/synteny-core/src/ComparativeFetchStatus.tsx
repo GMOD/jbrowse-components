@@ -1,6 +1,4 @@
-// deep subpaths, never the `@jbrowse/core/ui` barrel, which a comparative
-// display's first load would otherwise pull whole
-import ProgressChip from '@jbrowse/core/ui/ProgressChip'
+import DisplayBackgroundProgress from '@jbrowse/display-kit/DisplayBackgroundProgress'
 import DisplayLoadingOverlay from '@jbrowse/display-kit/DisplayLoadingOverlay'
 import { LoadingSlot } from '@jbrowse/display-kit/chromeOverlaySlots'
 import { useChromeOverlayOverride } from '@jbrowse/display-ui'
@@ -24,17 +22,11 @@ export interface ComparativeStatusModel {
   reload: () => void
 }
 
-// JBrowse's own look. `Loading` is the LGV chrome's binding. The chip is bound
-// here because it anchors itself: no chrome owns a corner for it to sit in.
+// JBrowse's own look: the LGV chrome's two bindings.
 const muiStatus: Pick<DisplayChromeOverlays, 'Loading' | 'BackgroundProgress'> =
   {
     Loading: DisplayLoadingOverlay,
-    BackgroundProgress: observer(function BackgroundProgress({
-      message,
-      progress,
-    }) {
-      return <ProgressChip status={{ message, fraction: progress }} />
-    }),
+    BackgroundProgress: DisplayBackgroundProgress,
   }
 
 /**
@@ -72,10 +64,25 @@ const ComparativeFetchStatus = observer(function ComparativeFetchStatus({
         immediate
       />
       {refetching ? (
-        <BackgroundProgress
-          message={display.statusMessage}
-          progress={display.statusProgress}
-        />
+        // The corner the chip's contract says the chrome owns: a set's
+        // `BackgroundProgress` is in-flow, and no LGV chrome is here to place
+        // it. A flex box, so the Material chip's `z-index` holds as it does
+        // in the LGV corner.
+        <div
+          data-testid="comparative-status-corner"
+          style={{
+            position: 'absolute',
+            bottom: 2,
+            right: 2,
+            display: 'flex',
+            pointerEvents: 'none',
+          }}
+        >
+          <BackgroundProgress
+            message={display.statusMessage}
+            progress={display.statusProgress}
+          />
+        </div>
       ) : null}
     </>
   )
