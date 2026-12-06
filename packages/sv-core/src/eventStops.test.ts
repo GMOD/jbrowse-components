@@ -56,6 +56,20 @@ test('ends inside one window share a panel centred between them', () => {
   ])
 })
 
+test('a run of ends wider than one window splits across panels', () => {
+  const run = [
+    bnd('a', undefined, 'chr1', 0, 'chr1', 4000),
+    bnd('b', undefined, 'chr1', 8000, 'chr1', 12_000),
+  ]
+  const stops = eventStops(run, 5000, refNameOrder)
+  expect(
+    [0, 4000, 8000, 12_000].every(pos =>
+      stops.some(s => Math.abs(s.pos - pos) <= 5000),
+    ),
+  ).toBe(true)
+  expect(stops).toHaveLength(2)
+})
+
 test('a contig the assembly does not list sorts after the ones it does', () => {
   const stops = eventStops(
     [bnd('a', undefined, 'chrUn_x', 10, 'chr1', 20)],

@@ -38,6 +38,23 @@ test('ends further apart than the window keep their own panels', () => {
   ])
 })
 
+test('every end a merged panel holds lies within the window of its centre', () => {
+  const evenlySpaced = [0, 4000, 8000, 12_000].map(pos => ({
+    refName: 'chr1',
+    pos,
+  }))
+  const panels = mergeStopsWithin(evenlySpaced, 5000)
+  expect(
+    evenlySpaced.every(end =>
+      panels.some(p => Math.abs(p.pos - end.pos) <= 5000),
+    ),
+  ).toBe(true)
+  expect(panels).toEqual([
+    { refName: 'chr1', pos: 4000 },
+    { refName: 'chr1', pos: 12_000 },
+  ])
+})
+
 test('a launch with no stop the assembly has names each missing contig once', async () => {
   const assembly = {
     regions: [],

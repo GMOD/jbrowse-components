@@ -25,11 +25,12 @@ export interface PanelStop {
 }
 
 /**
- * The stops in the order given, each folded into the nearest earlier stop on
- * its contig within `withinBp`, so two ends one window apart share a panel and
- * the route keeps its order: a read that leaves a locus and returns a few
- * hundred bases away is one panel, not two. A folded stop sits midway between
- * the ends it holds.
+ * The stops in the order given, each folded into the first earlier stop on its
+ * contig within `withinBp`, so two ends one window apart share a panel and the
+ * route keeps its order: a read that leaves a locus and returns a few hundred
+ * bases away is one panel, not two. A folded stop sits midway between the ends
+ * it holds, and folds in no end that would leave it more than `withinBp` from
+ * any of them.
  */
 export function mergeStopsWithin(
   stops: PanelStop[],
@@ -41,7 +42,8 @@ export function mergeStopsWithin(
       k =>
         k.refName === refName &&
         pos >= k.min - withinBp &&
-        pos <= k.max + withinBp,
+        pos <= k.max + withinBp &&
+        Math.max(k.max, pos) - Math.min(k.min, pos) <= 2 * withinBp,
     )
     if (near) {
       near.min = Math.min(near.min, pos)
