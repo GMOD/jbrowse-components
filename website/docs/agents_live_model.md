@@ -47,13 +47,13 @@ Orientation and building:
   `setName(name)` and `closeView(view.id)`, the view's own close button, which
   also removes the tab or cell it empties; build with `jb.addView` and
   `jb.loadSessionSpec`.
-- `jb.rootModel.setSession(saved)` puts a session back, `saved` being an
-  earlier `jb.mst.getSnapshot(jb.session)`. It rebuilds every view, so re-read
-  any view or track you hold; config edits, such as a track deleted in
-  Desktop's admin mode, stay. `jb.rootModel.history.undo()` instead undoes
-  recent edits in place: edits within 300 ms of each other are one step, a
-  session replace (this one or a spec load) clears the history, and
-  `history.canUndo` says whether there is a step.
+- `jb.rootModel.setSession(saved)` puts a session back, `saved` being an earlier
+  `jb.mst.getSnapshot(jb.session)`. It rebuilds every view, so re-read any view
+  or track you hold; config edits, such as a track deleted in Desktop's admin
+  mode, stay. `jb.rootModel.history.undo()` instead undoes recent edits in
+  place: edits within 300 ms of each other are one step, a session replace (this
+  one or a spec load) clears the history, and `history.canUndo` says whether
+  there is a step.
 - `jb.fitToWindow(settleMs?)` shrinks what is open until it fits the window.
 - `jb.addTrack({ location, index?, assembly?, name?, show?, settings?, viewId?, settleMs? })`
   adds an absolute local path or a URL (relative refused), infers the format,
