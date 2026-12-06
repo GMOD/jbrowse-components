@@ -128,6 +128,11 @@ const FeatureComponent = observer(function FeatureComponent({
       factory={createFeatureRenderingBackend}
       testid="feature-display"
       className={classes.root}
+      onPointerPosition={state => {
+        if (!state) {
+          model.clearHover()
+        }
+      }}
     >
       {({ canvasRef, mouseTracker }) => (
         <>

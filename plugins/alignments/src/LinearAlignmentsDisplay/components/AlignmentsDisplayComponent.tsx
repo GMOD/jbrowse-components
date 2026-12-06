@@ -85,6 +85,11 @@ const AlignmentsDisplayComponent = observer(
         factory={AlignmentsRenderer}
         testid="pileup-display"
         className={classes.display}
+        onPointerPosition={state => {
+          if (!state) {
+            model.clearHoverUnlessPinned()
+          }
+        }}
       >
         {/* Components only, no inline reads — see AlignmentsCornerControls. */}
         {({ canvasRef, mouseTracker }) => (
