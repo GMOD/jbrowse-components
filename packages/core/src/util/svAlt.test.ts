@@ -47,20 +47,79 @@ test('a record with two alleles reads the one it is asked for', () => {
 test('a deletion keeps the sequence outside it and a duplication the sequence inside', () => {
   expect(junctionEnds(vcf(['<DEL>'], { END: [1500] }))).toEqual({
     own: { refName: 'chr1', pos: 999, keeps: -1 },
-    mate: { refName: 'chr1', pos: 1499, keeps: 1 },
+    mate: { refName: 'chr1', pos: 1500, keeps: 1 },
   })
-  const dup = junctionEnds(vcf(['<DUP:TANDEM>'], { END: [1500] }))
-  expect([dup?.own.keeps, dup?.mate.keeps]).toEqual([1, -1])
+  expect(junctionEnds(vcf(['<DUP:TANDEM>'], { END: [1500] }))).toEqual({
+    own: { refName: 'chr1', pos: 1000, keeps: 1 },
+    mate: { refName: 'chr1', pos: 1499, keeps: -1 },
+  })
+})
+
+function bnd(pos: number, alt: string) {
+  return new SimpleFeature({
+    uniqueId: 'b',
+    refName: 'chr1',
+    start: pos - 1,
+    end: pos,
+    ALT: [alt],
+  })
+}
+
+// POS 1000 is the padding base and END 1500 the last base spanned
+test.each([
+  ['a deletion', vcf(['<DEL>'], { END: [1500] }), bnd(1000, 'N[chr1:1501[')],
+  [
+    'a deletion stating only SVLEN',
+    vcf(['<DEL>'], { SVLEN: [-500] }),
+    bnd(1000, 'N[chr1:1501['),
+  ],
+  [
+    'a tandem duplication',
+    vcf(['<DUP:TANDEM>'], { END: [1500] }),
+    bnd(1001, ']chr1:1500]N'),
+  ],
+  [
+    'an inversion whose STRANDS keeps the sequence left of both ends',
+    vcf(['<INV>'], { CHR2: ['chr1'], END: [1500], STRANDS: ['++'] }),
+    bnd(1000, 'N]chr1:1500]'),
+  ],
+  [
+    'an inversion whose STRANDS keeps the sequence right of both ends',
+    vcf(['<INV>'], { CHR2: ['chr1'], END: [1500], STRANDS: ['--'] }),
+    bnd(1001, '[chr1:1501[N'),
+  ],
+  [
+    'a copy-number loss stating STRANDS',
+    vcf(['<CNV>'], { CHR2: ['chr1'], END: [1500], STRANDS: ['+-'] }),
+    bnd(1000, 'N[chr1:1501['),
+  ],
+  [
+    'a translocation, whose POS and END are its breakpoints',
+    vcf(['<TRA>'], { CHR2: ['chr5'], END: [300], STRANDS: ['-+'] }),
+    bnd(1000, ']chr5:300]N'),
+  ],
+])(
+  '%s puts its ends where its breakend spelling does',
+  (_, symbolic, breakend) => {
+    expect(junctionEnds(symbolic)).toEqual(junctionEnds(breakend))
+  },
+)
+
+test('a symbolic allele whose ends name no side stays on its padding and last spanned bases', () => {
+  expect(junctionEnds(vcf(['<INV>'], { END: [1500] }))).toEqual({
+    own: { refName: 'chr1', pos: 999, keeps: 0 },
+    mate: { refName: 'chr1', pos: 1499, keeps: 0 },
+  })
 })
 
 // VCF 4.5 made END a computed field, so a file may state only SVLEN, one
 // value per ALT and read as its absolute value
 test('a symbolic allele with no END ends SVLEN bases past POS', () => {
-  expect(junctionEnds(vcf(['<DEL>'], { SVLEN: [500] }))?.mate.pos).toBe(1499)
-  expect(junctionEnds(vcf(['<DEL>'], { SVLEN: [-500] }))?.mate.pos).toBe(1499)
+  expect(junctionEnds(vcf(['<DEL>'], { SVLEN: [500] }))?.mate.pos).toBe(1500)
+  expect(junctionEnds(vcf(['<DEL>'], { SVLEN: [-500] }))?.mate.pos).toBe(1500)
   expect(
     junctionEnds(vcf(['<DEL>'], { END: [1200], SVLEN: [500] }))?.mate.pos,
-  ).toBe(1199)
+  ).toBe(1200)
   const repeat = vcf(['<CNV:TR>', '<CNV:TR>'], { SVLEN: [300, 700] })
   expect(junctionEnds(repeat, '<CNV:TR>', 1)?.mate.pos).toBe(1699)
   expect(junctionEnds(vcf(['<INS>'], { SVLEN: [500] }))).toBeUndefined()
@@ -69,7 +128,7 @@ test('a symbolic allele with no END ends SVLEN bases past POS', () => {
 test('a symbolic allele whose END is at or before POS ends where its SVLEN does, as its drawn span does', () => {
   expect(
     junctionEnds(vcf(['<DEL>'], { END: [900], SVLEN: [-50] }))?.mate.pos,
-  ).toBe(1049)
+  ).toBe(1050)
   expect(junctionEnds(vcf(['<INV>'], { END: [1000] }))?.mate.pos).toBe(999)
   expect(junctionEnds(vcf(['<INV>'], { END: [999] }))).toBeUndefined()
 })

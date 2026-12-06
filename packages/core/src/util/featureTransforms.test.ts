@@ -1149,7 +1149,7 @@ test('mate reads a symbolic allele off END and CHR2, and names its kind where IN
     [700, 'DUP', 1],
   ])
   expect(out.map(f => f.get('mate'))).toEqual([
-    { refName: 'ctgA', start: 399, end: 400, mateDirection: 1 },
+    { refName: 'ctgA', start: 400, end: 401, mateDirection: 1 },
     { refName: 'ctgC', start: 49, end: 50, mateDirection: 0 },
     { refName: 'ctgA', start: 899, end: 900, mateDirection: -1 },
   ])

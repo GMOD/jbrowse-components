@@ -592,7 +592,7 @@ describe('pairedEndsLocString', () => {
       ALT: ['<DEL>'],
       INFO: { END: [5600] },
     })
-    expect(pairedEndsLocString(f, 1000)).toBe('chr1:4,001..6,599')
+    expect(pairedEndsLocString(f, 1000)).toBe('chr1:4,001..6,600')
   })
 
   // nanomonsv spells CHROM chr3 and the bracket's contig CHR3

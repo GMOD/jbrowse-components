@@ -402,7 +402,11 @@ function symbolicKeeps(feature: Feature, alt: string) {
  * them. `undefined` for a record naming no other end. A VCF record is read
  * through `alt`, its first ALT unless the caller names another.
  *
- * A VCF end's junction is its position. A paired adapter's end is a block, and the
+ * A breakend's or `<TRA>`'s junction is its position. A spanning symbolic
+ * allele's POS is the padding base and its END the last base it spans, so an
+ * end of one that keeps the sequence to its right sits one base past either,
+ * as the breakend spelling of the same junction puts it; an end whose side is
+ * unknown stays on them. A paired adapter's end is a block, and the
  * junction is the block's edge on the side the end keeps: stated by
  * `mateDirection` where the adapter knows it, read off the strands where the
  * record states one for each end as BEDPE does, and with neither two blocks
@@ -458,11 +462,19 @@ export function junctionEnds(
     parsed.joinDirection === undefined
       ? symbolicKeeps(feature, alt)
       : [parsed.joinDirection, parsed.mateDirection ?? 0]
+  const pastSpannedBase = (keeps: number) =>
+    parsed.joinDirection === undefined && !alt.startsWith('<TRA') && keeps === 1
+      ? 1
+      : 0
   return {
-    own: { refName, pos: feature.get('start'), keeps: ownKeeps },
+    own: {
+      refName,
+      pos: feature.get('start') + pastSpannedBase(ownKeeps),
+      keeps: ownKeeps,
+    },
     mate: {
       refName: parsed.mateRefName,
-      pos: parsed.matePos - 1,
+      pos: parsed.matePos - 1 + pastSpannedBase(mateKeeps),
       keeps: mateKeeps,
     },
   }
