@@ -94,7 +94,7 @@ export function pairedEndsLocString(feature: Feature, windowBp: number) {
       start: Math.max(0, end.pos - windowBp),
       end: end.pos + windowBp,
     }) + (panelIsTurned(end.keeps, side) ? '[rev]' : '')
-  return own.refName === mate.refName &&
+  return breakendLocKey(own.refName) === breakendLocKey(mate.refName) &&
     Math.abs(own.pos - mate.pos) < 2 * windowBp
     ? assembleLocString({
         refName: own.refName,

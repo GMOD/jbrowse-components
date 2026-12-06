@@ -595,6 +595,24 @@ describe('pairedEndsLocString', () => {
     expect(pairedEndsLocString(f, 1000)).toBe('chr1:4,001..6,599')
   })
 
+  // nanomonsv spells CHROM chr3 and the bracket's contig CHR3
+  test('two ends of one contig spelled in different case are one span', () => {
+    const record = (alt: string) =>
+      new SimpleFeature({
+        uniqueId: 'f',
+        refName: 'chr3',
+        start: 999,
+        end: 1000,
+        ALT: [alt],
+      })
+    expect(pairedEndsLocString(record('N]CHR3:3000]'), 5000)).toBe(
+      'chr3:1..7,999',
+    )
+    expect(pairedEndsLocString(record('N]chr3:3000]'), 5000)).toBe(
+      'chr3:1..7,999',
+    )
+  })
+
   test('a record with one end has no pair to open', () => {
     expect(
       pairedEndsLocString(
