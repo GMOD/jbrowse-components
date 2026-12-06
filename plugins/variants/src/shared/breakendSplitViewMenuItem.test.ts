@@ -86,3 +86,20 @@ test.each(['G.', '.A', 'G<DEL>'])(
     expect(breakendSplitViewMenuItem(self, record)).toEqual([])
   },
 )
+
+// VcfFeature types a multiallelic record with its ALTs' SO terms joined, and
+// the feature widget offers this record its split view link
+test('a multiallelic record whose first ALT is a mated breakend offers the split view', () => {
+  const self = types
+    .model({})
+    .volatile(() => ({ adapterConfig: {} }))
+    .actions(() => ({ fetchFullRecord: () => Promise.resolve(full) }))
+    .create()
+  const record = new SimpleFeature({
+    ...clicked.toJSON(),
+    REF: 'AT',
+    ALT: ['AT[ctgB:500[', 'A'],
+    type: 'breakend,deletion',
+  })
+  expect(breakendSplitViewMenuItem(self, record)).toHaveLength(1)
+})
