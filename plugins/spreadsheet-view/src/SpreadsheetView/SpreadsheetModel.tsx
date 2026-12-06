@@ -25,7 +25,7 @@ import { rowSvType, tallySvTypes } from './svTypeTally.ts'
 
 import type { SimpleFeatureSerialized } from '@jbrowse/core/util'
 import type { Instance, SnapshotIn } from '@jbrowse/mobx-state-tree'
-import type { Junction, SvEvent } from '@jbrowse/sv-core'
+import type { FindJunctionsNear, Junction, SvEvent } from '@jbrowse/sv-core'
 
 export interface Row {
   feature?: SimpleFeatureSerialized
@@ -353,13 +353,7 @@ export default function stateModelFactory() {
        * any record of an event. One walk takes `svJunctions` once, since it
        * reads from async code that nothing observes.
        */
-      findJunctionsNear(): (region: {
-        refName: string
-        start: number
-        end: number
-      }) => Promise<
-        { refName: string; pos: number; mateRefName: string; matePos: number }[]
-      > {
+      findJunctionsNear(): FindJunctionsNear {
         let junctions: Junction[] | undefined
         return region => {
           const inWindow = (refName: string, pos: number) =>

@@ -18,8 +18,10 @@ import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
  * VCF is one block read.
  *
  * Lives here rather than in `plugins/variants` because the launch sites are in
- * different plugins — the variant display's right-click and the SV inspector's
- * chord click — and both already depend on this package. Any model exposing an
+ * different plugins — the variant display's right-click and the SV inspector
+ * plugin's chord click, which uses it only for a chord outside an inspector,
+ * since an inspector's sheet answers from the callset it already parsed — and
+ * both already depend on this package. Any model exposing an
  * `adapterConfig` over a record-bearing file can supply one.
  *
  * Symbolic SVs come back as junctions too, since `parseSvAlt` reads CHR2/END, so
