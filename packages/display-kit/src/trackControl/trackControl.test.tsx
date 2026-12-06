@@ -1,5 +1,5 @@
 import { createJBrowseTheme } from '@jbrowse/core/ui'
-import { TrackControlProvider, plainTrackControl } from '@jbrowse/display-ui'
+import { DisplayUIProvider } from '@jbrowse/display-ui'
 import { ThemeProvider } from '@mui/material'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
@@ -30,9 +30,9 @@ function renderMui(props: TrackControlProps) {
 
 function renderPlain(props: TrackControlProps) {
   return render(
-    <TrackControlProvider value={plainTrackControl}>
+    <DisplayUIProvider>
       <TrackControl {...props} />
-    </TrackControlProvider>,
+    </DisplayUIProvider>,
   )
 }
 

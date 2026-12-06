@@ -7,7 +7,7 @@ import type { TrackControlProps } from '@jbrowse/display-ui'
 
 /**
  * What every display renders for a bottom-right control: JBrowse's own Material
- * UI look, unless a `TrackControlProvider` above it says otherwise.
+ * UI look, unless a `DisplayUIProvider` above it says otherwise.
  *
  * The context lives in `trackControlContext.ts` rather than here, because this
  * module binds `MuiTrackControl` — an override channel sharing a module with

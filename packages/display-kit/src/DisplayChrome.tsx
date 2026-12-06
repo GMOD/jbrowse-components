@@ -37,7 +37,7 @@ function useChromeOverlays() {
 /**
  * The chrome every in-tree GPU/Canvas2D display renders: `DisplayChromeBase`
  * with JBrowse's own MUI overlays bound in, unless a
- * `DisplayChromeOverlayProvider` above it says otherwise, the display's
+ * `DisplayUIProvider` above it says otherwise, the display's
  * notice chip (`ConfigProblemsCorner`) in the corner every display shares, and
  * the right-click menu of a display composing `ContextMenuMixin`.
  *

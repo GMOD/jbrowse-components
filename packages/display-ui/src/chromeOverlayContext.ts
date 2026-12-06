@@ -17,9 +17,8 @@ import type { DisplayChromeOverlays } from './chromeOverlays.ts'
  * `DisplayChrome` directly, draw with their overlays: no MUI rendered, no
  * ThemeProvider needed, no emotion in their page.
  *
- * Prefer `DisplayUIProvider`, which mounts this and the track-control context
- * together and accepts a partial set. Reach for this one only to override
- * exactly one of the two seams.
+ * Mounted by `DisplayUIProvider` alone, with the track-control context: no
+ * embedder wants one seam without the other.
  */
 const DisplayChromeOverlayContext = createContext<
   DisplayChromeOverlays | undefined

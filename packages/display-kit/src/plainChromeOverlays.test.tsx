@@ -1,7 +1,4 @@
-import {
-  DisplayChromeOverlayProvider,
-  plainChromeOverlays,
-} from '@jbrowse/display-ui'
+import { DisplayUIProvider, plainChromeOverlays } from '@jbrowse/display-ui'
 import {
   isGpuRenderingDisabled,
   setGpuOverride,
@@ -29,7 +26,7 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
 //
 // The two entry points are tested separately because they solve different
 // problems: `DisplayChromeBase` takes the set as a prop (weight -- MUI never
-// enters the module graph), `DisplayChromeOverlayProvider` overrides it through
+// enters the module graph), `DisplayUIProvider` overrides it through
 // context (reach -- it redirects the stock displays, which import
 // `DisplayChrome` directly and so cannot be redirected at the import level).
 
@@ -193,7 +190,7 @@ describe('the Canvas2D escape hatch survives the swap', () => {
   })
 })
 
-describe('DisplayChromeOverlayProvider', () => {
+describe('DisplayUIProvider', () => {
   function renderStock(
     model: Instance<typeof TestChromeModel>,
     node: (chrome: React.ReactNode) => React.ReactNode,
@@ -219,9 +216,7 @@ describe('DisplayChromeOverlayProvider', () => {
     const model = TestChromeModel.create({})
     model.setLoadingCondition(true)
     const { findByTestId } = renderStock(model, chrome => (
-      <DisplayChromeOverlayProvider value={plainChromeOverlays}>
-        {chrome}
-      </DisplayChromeOverlayProvider>
+      <DisplayUIProvider>{chrome}</DisplayUIProvider>
     ))
 
     const overlay = await findByTestId('loading-overlay')

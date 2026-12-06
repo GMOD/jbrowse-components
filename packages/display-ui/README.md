@@ -37,10 +37,8 @@ above them.
 |                                             |                                                                                     |
 | ------------------------------------------- | ----------------------------------------------------------------------------------- |
 | `DisplayChromeOverlays`                     | the `displayPhase` states, as a five-component set taking plain props               |
-| `DisplayChromeOverlayProvider`              | redirects those states for JBrowse's own displays                                   |
 | `TrackControlComponent`                     | one shape for every ambient bottom-right control, icons named rather than passed    |
-| `TrackControlProvider`                      | redirects those                                                                     |
-| `DisplayUIProvider`                         | both at once, defaulting to the plain sets — what an embedder mounts                |
+| `DisplayUIProvider`                         | redirects both for JBrowse's own displays, defaulting to the plain sets             |
 | `plainChromeOverlays` / `plainTrackControl` | the toolkit-free sets, CSS system colors, no theme object                           |
 | `TrackOverlaySlot` / `TrackOverlayPortal`   | the per-track overlay layer, and the host's half of it                              |
 | `FloatingLegend`                            | the one legend box every display with colors to explain draws                       |
@@ -126,10 +124,10 @@ whole set the host's object falls out of date on upgrade — a compile error if
 they typecheck, a missing component if they ship JS — while a partial one keeps
 working and picks up the new plain default.
 
-Declare that object at module scope if you can. The merge is stable per object
-(`resolveOverlays`), so a constant costs one merge for the life of the app; a
-literal written inline in JSX is a new object every render, and this value goes
-into a context, so every display beneath re-renders with it.
+Declare that object at module scope if you can. The merge is stable per object,
+so a constant costs one merge for the life of the app; a literal written inline
+in JSX is a new object every render, and this value goes into a context, so
+every display beneath re-renders with it.
 
 **The contexts themselves default to `undefined`.** A display rendering outside
 any provider — a unit test, the SVG export, breakpoint-split-view's

@@ -80,10 +80,8 @@ export default class LinearGenomeViewPlugin extends Plugin {
 // `@jbrowse/display-kit`, and is imported from there by subpath, never from
 // here.
 export {
-  DisplayChromeOverlayProvider,
   DisplayUIProvider,
   FloatingLegend,
-  TrackControlProvider,
   plainChromeOverlays,
   plainTrackControl,
   useTrackControlMenu,

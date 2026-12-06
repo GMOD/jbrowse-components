@@ -5,20 +5,13 @@
 // cannot check. The Material implementations live in `@jbrowse/display-kit`,
 // which depends on this — never the reverse. See README.md.
 
-// Both seams at once, defaulting to the plain sets: what an embedder mounts.
-// `resolveOverlays` is the partial-over-plain merge on its own, for code
-// building the context value by hand — it returns one stable object per input,
-// which is what keeps a context value from re-rendering every display.
-export {
-  default as DisplayUIProvider,
-  resolveOverlays,
-} from './DisplayUIProvider.tsx'
+// Both seams at once, defaulting to the plain sets: the one thing an embedder
+// mounts. The two contexts under it are not exported as providers.
+export { default as DisplayUIProvider } from './DisplayUIProvider.tsx'
 
-// The status states.
-export {
-  DisplayChromeOverlayProvider,
-  useChromeOverlayOverride,
-} from './chromeOverlayContext.ts'
+// The status states. The override hook is for the chrome that binds a default
+// (`@jbrowse/display-kit`), not for an embedder.
+export { useChromeOverlayOverride } from './chromeOverlayContext.ts'
 export { default as plainChromeOverlays } from './plainChromeOverlays.tsx'
 export type {
   BackgroundProgressProps,
@@ -31,10 +24,7 @@ export type {
 } from './chromeOverlays.ts'
 
 // The bottom-right controls.
-export {
-  TrackControlProvider,
-  useTrackControlOverride,
-} from './trackControl/trackControlContext.ts'
+export { useTrackControlOverride } from './trackControl/trackControlContext.ts'
 export { default as plainTrackControl } from './trackControl/plainTrackControl.tsx'
 export { useTrackControlMenu } from './trackControl/useTrackControlMenu.tsx'
 export type { TrackControlMenu } from './trackControl/useTrackControlMenu.tsx'

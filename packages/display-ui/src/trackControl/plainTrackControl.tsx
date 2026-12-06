@@ -10,8 +10,8 @@ import type { TrackControlIcon, TrackControlProps } from './types.ts'
 // A dependency-free `TrackControlComponent`, the corner-control counterpart of
 // `plainChromeOverlays`: no theme provider to mount, no emotion injected into
 // the host page, and nothing that reads as a stray Material widget inside
-// someone else's design system. Install it with `TrackControlProvider` (or just
-// mount `DisplayUIProvider`) and a stock feature or alignments display stops
+// someone else's design system. Mount `DisplayUIProvider`, whose default it is,
+// and a stock feature or alignments display stops
 // rendering Material UI in its corner.
 //
 // Deliberately plain rather than pretty. Colors come from `currentColor` and the
