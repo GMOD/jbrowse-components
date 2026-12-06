@@ -67,7 +67,9 @@ of cursor movement. The chrome exposes `mouseTracker`.
   element, whose own `mouseleave` fires for every crossing but one
   (`useCoalescedPointer`; the pileup binds the same way). The one is a banner
   unmounting the canvas under the cursor, so both also clear on
-  `onPointerPosition(undefined)`. Hit-testing the container position there
+  `onPointerPosition(undefined)`. Only the chrome's side is pinned
+  (`DisplayChrome.test.tsx`): a component harness per display to pin a
+  four-line callback was declined. Hit-testing the container position there
   would light the feature under a label.
 
 - **The two families answer hover during a load differently on purpose.** A
@@ -108,6 +110,9 @@ return. Watch for destructuring a throwing getter beside the flag that gates it
   (`[data-display-drawn="false"]`) burns every capture wait's full timeout, and
   the wait swallows its own failure. A display with no `RenderLifecycleMixin`
   declares its own `painted`.
+- **The four sites spell the attributes by hand, and a helper was declined**:
+  they publish different subsets on purpose, and
+  `scripts/readinessContract.test.ts` greps the source spellings.
 - **Changing a readiness selector: ask which test system depends on which shape.**
   Website specs and cypress use the static bases, puppeteer uses `display-${id}`,
   only jest asserts co-location.
@@ -142,6 +147,14 @@ look.
   also feeds the theme shipped to the worker that bakes feature labels;
   `PaletteProvider` alone leaves baked labels in the old mode.
 - **A third seam for the tooltip was rejected**: reach for the palette first.
+- **The default chrome stays Material, declined as toolkit-free with Material
+  mounted at each app root**: the binding is about 6.6 KB gzip
+  (`scripts/chromeBundleSizes.json`), and a forgotten provider becomes a silent
+  change of look.
+- **No build-your-own example sits on `DisplayChromeBase`**: the demo site's
+  sparsest page loads about 464 KB gzip with `@mui/material` on its eager floor
+  from the product package, so the example would save about 1.4% and remove no
+  Material module. `muiFree.test.ts` already fails if the base reaches `@mui/*`.
 
 ## Terminal states early-return their own root
 

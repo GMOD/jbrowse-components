@@ -340,8 +340,7 @@ export function useRenderingBackend<
   // re-init's cleanup runs `stopRenderingBackend`, which clears `canvasDrawn`,
   // so the phase reads `loading` and `data-display-drawn` is false until the
   // first frame, as after `webglcontextrestored` and a bfcache `pageshow`. It
-  // is bounded by the
-  // same budget as the WebGL path, and for a sharper reason. A WebGL loss that
+  // is bounded by the same budget as the WebGL path, and for a sharper reason. A WebGL loss that
   // never recovers is at least *reported*: it sets `renderError`, which is what
   // unmounts the canvas. Nothing reports this one, so an uncapped version of it
   // is a display that re-initializes against a dying device forever, silently,

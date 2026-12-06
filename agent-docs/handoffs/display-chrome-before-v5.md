@@ -23,10 +23,10 @@ Colin's rulings that day, which bind what follows:
   offers "Fix file location..." or "Choose the file again..."
   (`fileFixAction`); the dotplot's per-display `ErrorBanner` and the synteny
   level's combined one offer only Retry, which cannot fix a wrong PAF URL.
-  Being built with captures; the overlay-seam half is parked in
+  The overlay-seam half is parked in
   `waiting-on-someone-else/the-comparative-context-menu-sits-behind-no-bring-your-own-seam`.
 - **Several dotplot displays refetching at once stack their chips in one
   corner**, each in its own absolute box (`ComparativeFetchStatus.tsx`). One
-  corner per view fixes it. Being built with captures.
+  corner per view fixes it.
 
 When both land, delete this handoff.

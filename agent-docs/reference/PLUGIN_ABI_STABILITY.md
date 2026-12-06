@@ -59,10 +59,11 @@ cannot see `display.regionPayloads`, so
 `plugins/linear-genome-view/src/displayKitTests/externalDisplayReads.test.ts`
 lists the foundation members the ARG and graph displays read, measured from
 their source, and fails typecheck and jest when one goes. The other direction
-is pinned there too, since the graph display mounts the host's `DisplayChrome`:
-the exact sets of `ChromeModel`'s required and optional keys (a new chrome
-input goes in optional), and the members of each host the chrome finds by name
-(legend, axis, highlight, context menu, config-problem corner). A read a plugin
+is pinned there too, as typecheck failures only, since the graph display
+mounts the host's `DisplayChrome`: the exact sets of `ChromeModel`'s required
+and optional keys (a new chrome input goes in optional), and the members of
+each host the chrome finds by name (legend, axis, highlight, context menu,
+config-problem corner). A read a plugin
 adds after the measurement is not covered until someone adds it.
 
 **Every display-kit subpath is served, chrome internals included, and that

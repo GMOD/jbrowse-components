@@ -30,6 +30,7 @@ function hasPhase(display: object): display is StatusDisplay {
   return 'displayPhase' in display
 }
 
+// No `canceled` branch: nothing in the circular view can cancel a ring's fetch.
 function ringStatus(display: StatusDisplay) {
   const phase = display.displayPhase
   if (phase === 'loading') {

@@ -18,7 +18,6 @@ used there. Waits on an embedder asking.
   `RenderError` first, else one `ErrorBar` whose Retry reloads every errored
   display. Not one `ErrorBarSlot` per display: `ErrorBar` is `position:
   absolute; top: 0`, so several would overlap.
-
 - Check the shape before designing a contract. `ComparativeFetchStatus` looked
   like it needed one and reads `useChromeOverlayOverride()` with no new contract.
 - A seam for the tooltip was refused

@@ -82,8 +82,7 @@ type ChromeDivProps = Omit<ComponentPropsWithRef<'div'>, 'children'>
  * Any other div prop (`className`, `ref`, `style`, handlers) lands on the
  * container only in the overlay phases. `renderError` and `tooLarge` replace
  * the container with their own root, so in those two phases every div prop is
- * absent: a handler bound here never sees the pointer leave, and state it
- * would clear on leave has to clear through `onPointerPosition(undefined)`.
+ * absent; hover state clears through `onPointerPosition(undefined)`.
  */
 export type DisplayChromeBaseProps<B> = {
   model: ChromeModel & RenderLifecycleModel<B>
@@ -250,7 +249,10 @@ const DisplayChromeBase = observer(function DisplayChromeBase<
         'clustered' in model ? String(!!model.clustered) : undefined
       }
       // The capture waits hold until no display reads `true`, so a figure is
-      // never taken between a morph's two pictures.
+      // never taken between a morph's two pictures. Not merged with
+      // `data-clustered` into one "settled" attribute: this is an absence wait
+      // and that a positive one, so merged, "not requested" and "pending"
+      // would read the same.
       data-display-animating={
         'animating' in model ? String(!!model.animating) : undefined
       }

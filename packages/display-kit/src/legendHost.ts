@@ -33,6 +33,9 @@ export interface LegendHost extends IStateTreeNode {
   legendMaxWidth?: number
 }
 
+// Checks fewer members than `LegendHost` requires on purpose: the SVG export
+// passes it models with no legend actions, and requiring every member turned
+// `renderSvg.test.tsx` red.
 export function isLegendHost(model: object): model is LegendHost {
   return 'legendSpec' in model && 'showLegend' in model
 }

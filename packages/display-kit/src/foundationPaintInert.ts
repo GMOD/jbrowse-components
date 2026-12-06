@@ -21,6 +21,11 @@ export interface PaintInertFoundation {
  * than *pending*. Nothing a capture does ends any of them, and a consumer
  * outside the display (`data-display-drawn`, a circular ring sampling the
  * display's strip) that went on waiting would burn its timeout in silence.
+ *
+ * Deriving it from `displayPhase` instead was declined: over all 8,192
+ * combinations of the phase inputs, the derivation without a `viewportEmpty`
+ * term leaves `data-display-drawn` false forever on an empty viewport, and the
+ * one with it is no shorter than this.
  */
 export function foundationPaintInert(self: PaintInertFoundation): boolean {
   return (
