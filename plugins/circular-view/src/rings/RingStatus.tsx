@@ -1,6 +1,7 @@
 import { useDelayedFlag } from '@jbrowse/core/ui/LoadingOverlay'
 import { usePalette } from '@jbrowse/core/ui/PaletteContext'
 import { measureText, progressLabel } from '@jbrowse/core/util'
+import { errorRetry } from '@jbrowse/display-kit/chromeOverlaySlots'
 import { tooLargeBannerText } from '@jbrowse/display-ui'
 import { observer } from 'mobx-react'
 
@@ -63,9 +64,18 @@ function ringStatus(display: StatusDisplay) {
     return {
       text: message,
       short: message,
-      action: phase === 'error' ? display.reload : undefined,
+      action: phase === 'error' ? errorRetry(display) : undefined,
       actionLabel: 'click to retry',
       isError: true,
+    }
+  }
+  if (phase === 'canceled') {
+    return {
+      text: 'Loading canceled',
+      short: 'Loading canceled',
+      action: errorRetry(display),
+      actionLabel: 'click to retry',
+      isError: false,
     }
   }
   return undefined

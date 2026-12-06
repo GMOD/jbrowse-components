@@ -134,3 +134,30 @@ test('the status line straddles the middle of its band', () => {
   const d = status.querySelector('path')?.getAttribute('d') ?? ''
   expect(Number(/A ([\d.]+) /.exec(d)?.[1])).toBeCloseTo(225 - 11 * 0.28, 6)
 })
+
+test('a ring whose error a retry cannot clear offers none', () => {
+  const reload = jest.fn()
+  const { getByTestId } = renderStatus({
+    displayPhase: 'error',
+    error: Object.assign(new Error('Zoom in to see this'), {
+      regionTooLarge: true,
+    }),
+    reload,
+  })
+  const status = getByTestId('ring-status')
+  expect(status.textContent).not.toContain('click to retry')
+  fireEvent.click(status.querySelector('text')!)
+  expect(reload).not.toHaveBeenCalled()
+})
+
+test('a canceled ring says so and retries on a click', () => {
+  const reload = jest.fn()
+  const { getByTestId } = renderStatus({
+    displayPhase: 'canceled',
+    reload,
+  })
+  const status = getByTestId('ring-status')
+  expect(status.textContent).toContain('Loading canceled (click to retry)')
+  fireEvent.click(status.querySelector('text')!)
+  expect(reload).toHaveBeenCalledTimes(1)
+})

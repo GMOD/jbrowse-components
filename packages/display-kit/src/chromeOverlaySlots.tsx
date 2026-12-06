@@ -37,6 +37,22 @@ export interface StatusSource {
 // every overlay set gets the same rules: a byte-gate error offers no Retry, and
 // a button pressed after the track closed calls nothing.
 
+/**
+ * The Retry a failed fetch offers, or none where a retry cannot clear it (the
+ * byte gate tripped inside the fetch) or the model has no `reload`. Every
+ * surface that draws an error asks here, the ones that cannot draw an
+ * `ErrorBar` included (a circular ring's arc text).
+ */
+export function errorRetry(model: { error?: unknown; reload?: () => void }) {
+  return isRegionTooLargeError(model.error) || !model.reload
+    ? undefined
+    : () => {
+        if (isLiveModel(model)) {
+          model.reload?.()
+        }
+      }
+}
+
 export const ErrorBarSlot = observer(function ErrorBarSlot({
   model,
   ErrorBar,
@@ -48,15 +64,7 @@ export const ErrorBarSlot = observer(function ErrorBarSlot({
   return error ? (
     <ErrorBar
       error={error}
-      onRetry={
-        isRegionTooLargeError(error)
-          ? undefined
-          : () => {
-              if (isLiveModel(model)) {
-                model.reload()
-              }
-            }
-      }
+      onRetry={errorRetry(model)}
       fileFix={fileFixAction(model)}
     />
   ) : null
