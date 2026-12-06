@@ -2,6 +2,7 @@ import { displayPainted, displaySettled } from '@jbrowse/browser-test-utils'
 
 import { PARK_CURSOR, sessionSpec } from '../screenshot-spec-helpers.ts'
 import { GRAPH_DRAWN, cutNear, graphTrack, local } from './graph-fixtures.ts'
+import { pageTrack } from './pageTrack.ts'
 
 import type { Annotation, ScreenshotSpec } from '../screenshot-spec-types.ts'
 
@@ -118,8 +119,13 @@ function locusSpec({
   }
 }
 
-// The callset's rows and the minimap2 lanes are the threaded strains', in the
-// track order the tutorial's reader has open.
+// A view holds a trackId once, so the walk file's lanes are a session copy of
+// its track: the threads and the lanes draw the same walks.
+const WALK_LANES_TRACK = {
+  ...pageTrack('tutorials/pangenome_celegans.md', 'celegans_minigraph_walks'),
+  trackId: 'celegans_minigraph_walks_lanes',
+}
+
 function threadsSpec(
   name: string,
   loc: string,
@@ -133,6 +139,7 @@ function threadsSpec(
     mode: 'url',
     name,
     url: sessionSpec(CONFIG, {
+      sessionTracks: [WALK_LANES_TRACK],
       views: [
         {
           type: 'LinearGenomeView',
@@ -157,7 +164,8 @@ function threadsSpec(
               height: 520,
             }),
             {
-              trackId: 'celegans_strains_vs_ce11',
+              trackId: WALK_LANES_TRACK.trackId,
+              type: 'MultiWaySyntenyDisplay',
               rows: { sort: names },
               height: 290,
             },
@@ -165,7 +173,7 @@ function threadsSpec(
         },
       ],
     }),
-    readySelector: `body:has(${GRAPH_DRAWN}) [data-testid$="-celegans_strains_vs_ce11"] ${displaySettled('multiway-synteny-display')}`,
+    readySelector: `body:has(${GRAPH_DRAWN}) [data-testid$="-${WALK_LANES_TRACK.trackId}"] ${displaySettled('multiway-synteny-display')}`,
     readyTimeout: 240000,
     viewportWidth: 1400,
     viewportHeight: 520 + vcfHeight + 290 + 520,
