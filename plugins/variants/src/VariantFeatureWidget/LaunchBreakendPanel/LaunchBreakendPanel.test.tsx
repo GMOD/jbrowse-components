@@ -1,0 +1,100 @@
+import PluginManager from '@jbrowse/core/PluginManager'
+import { ConfigurationSchema } from '@jbrowse/core/configuration'
+import TrackType from '@jbrowse/core/pluggableElementTypes/TrackType'
+import { createBaseTrackConfig } from '@jbrowse/core/pluggableElementTypes/models'
+import { types } from '@jbrowse/mobx-state-tree'
+import { launchBreakpointSplitView } from '@jbrowse/sv-core'
+import { fireEvent, render } from '@testing-library/react'
+
+import { stateModelFactory } from '../stateModelFactory.ts'
+import LaunchBreakendPanel from './LaunchBreakendPanel.tsx'
+import { SPLIT_VIEW_LINK_LABEL } from './labels.ts'
+
+jest.mock('@jbrowse/sv-core', () => ({
+  breakpointSplitViewId: () => 'split',
+  getAssemblyName: () => 'volvox',
+  hasBreakpointSplitView: () => true,
+  launchBreakpointSplitView: jest.fn(),
+  linearGenomeViewOf: () => undefined,
+  makeFindJunctionsNear: () => () => Promise.resolve([]),
+  navToLoc: jest.fn(),
+}))
+jest.mock('@jbrowse/core/util', () => ({
+  ...jest.requireActual('@jbrowse/core/util'),
+  getSession: () => ({}),
+}))
+
+function widgetOnTrack() {
+  const pluginManager = new PluginManager()
+  pluginManager.addTrackType(
+    () =>
+      new TrackType({
+        name: 'VariantTrack',
+        configSchema: ConfigurationSchema(
+          'VariantTrack',
+          {},
+          {
+            baseConfiguration: createBaseTrackConfig(pluginManager),
+            explicitIdentifier: 'trackId',
+          },
+        ),
+        stateModel: types
+          .model('VariantTrack', {
+            id: types.identifier,
+            type: types.literal('VariantTrack'),
+          })
+          .volatile(() => ({ adapterConfig: { type: 'VcfTabixAdapter' } })),
+      }),
+  )
+  pluginManager.createPluggableElements()
+  pluginManager.configure()
+  return types
+    .model({
+      tracks: types.array(
+        pluginManager.pluggableMstType('track', 'stateModel'),
+      ),
+      widget: stateModelFactory(pluginManager),
+    })
+    .actions(self => ({
+      closeTrack() {
+        self.tracks.clear()
+      },
+    }))
+    .create(
+      {
+        tracks: [{ id: 'bnd_track', type: 'VariantTrack' }],
+        widget: { type: 'VariantFeatureWidget', track: 'bnd_track' },
+      },
+      { pluginManager },
+    )
+}
+
+const record = {
+  uniqueId: 'bnd1',
+  refName: 'ctgA',
+  start: 100,
+  end: 101,
+  type: 'breakend',
+  ALT: ['N[ctgB:500['],
+}
+
+test('the split view follows a chain through the track the record came from, and not once it is closed', () => {
+  const root = widgetOnTrack()
+  const { getByText } = render(
+    <LaunchBreakendPanel
+      model={root.widget}
+      feature={record}
+      locStrings={['ctgB:500']}
+    />,
+  )
+  fireEvent.click(getByText(SPLIT_VIEW_LINK_LABEL))
+  expect(
+    jest.mocked(launchBreakpointSplitView).mock.lastCall![0].findJunctionsNear,
+  ).toBeDefined()
+
+  root.closeTrack()
+  fireEvent.click(getByText(SPLIT_VIEW_LINK_LABEL))
+  expect(
+    jest.mocked(launchBreakpointSplitView).mock.lastCall![0].findJunctionsNear,
+  ).toBeUndefined()
+})

@@ -7,6 +7,7 @@ import {
   hasBreakpointSplitView,
   launchBreakpointSplitView,
   linearGenomeViewOf,
+  makeFindJunctionsNear,
   navToLoc,
 } from '@jbrowse/sv-core'
 import { Typography } from '@mui/material'
@@ -61,11 +62,15 @@ const LaunchBreakpointSplitViewPanel = observer(
     return assemblyName ? (
       <ActionLink
         onClick={() => {
+          const { track } = model
           launchBreakpointSplitView({
             session: getSession(model),
             view: linearGenomeViewOf(model.view),
             assemblyName,
             feature: new SimpleFeature(feature),
+            findJunctionsNear: track
+              ? makeFindJunctionsNear(track, assemblyName)
+              : undefined,
             stableViewId: breakpointSplitViewId(model.id, assemblyName),
           })
         }}
