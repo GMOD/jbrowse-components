@@ -21,7 +21,7 @@ const DisplayError = observer(function DisplayError({
   }
   line: number
   onClick: () => void
-  onRetry: () => void
+  onRetry?: () => void
 }) {
   const palette = usePalette()
   const text = truncate(String(model.displayError), 80)
@@ -42,18 +42,20 @@ const DisplayError = observer(function DisplayError({
         text={
           <>
             <tspan x="0">{`${text} (click for details)`}</tspan>
-            <tspan
-              x="0"
-              dy="1.5em"
-              data-testid="chord_retry"
-              style={{ textDecoration: 'underline' }}
-              onClick={event => {
-                event.stopPropagation()
-                onRetry()
-              }}
-            >
-              Retry
-            </tspan>
+            {onRetry ? (
+              <tspan
+                x="0"
+                dy="1.5em"
+                data-testid="chord_retry"
+                style={{ textDecoration: 'underline' }}
+                onClick={event => {
+                  event.stopPropagation()
+                  onRetry()
+                }}
+              >
+                Retry
+              </tspan>
+            ) : null}
           </>
         }
       />

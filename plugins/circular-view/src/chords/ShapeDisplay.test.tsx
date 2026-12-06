@@ -201,6 +201,31 @@ test('the error terminal is finished rather than pending', () => {
   })
 })
 
+function renderFailed(error: Error, reload: () => void) {
+  return render(
+    <svg>
+      <ShapeDisplay
+        display={model('error', { error, displayError: error, reload })}
+      />
+    </svg>,
+  )
+}
+
+test('a failed chord track retries through reload', () => {
+  const reload = jest.fn()
+  const { getByTestId } = renderFailed(new Error('adapter fell over'), reload)
+  fireEvent.click(getByTestId('chord_retry'))
+  expect(reload).toHaveBeenCalledTimes(1)
+})
+
+test('a chord track whose error a retry cannot clear offers none', () => {
+  const { queryByTestId } = renderFailed(
+    Object.assign(new Error('Too many chords'), { regionTooLarge: true }),
+    () => {},
+  )
+  expect(queryByTestId('chord_retry')).toBeNull()
+})
+
 // the linear displays' banner and button, with the advice in place of zooming
 // in that the circle names
 test('a gated chord track is finished, says why, and force loads on a click', () => {

@@ -1,3 +1,4 @@
+import { errorRetry } from '@jbrowse/display-kit/chromeOverlaySlots'
 import { observer } from 'mobx-react'
 
 import DisplayError from './DisplayError.tsx'
@@ -55,9 +56,7 @@ const ChordDisplayFrame = observer(function ChordDisplayFrame({
           onClick={() => {
             display.openErrorDialog()
           }}
-          onRetry={() => {
-            display.reload()
-          }}
+          onRetry={errorRetry(display)}
         />
       ) : phase === 'tooLarge' ? (
         <TooLargeBanner model={display} line={lineAmong(display, 'tooLarge')} />
