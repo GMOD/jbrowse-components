@@ -39,6 +39,13 @@ Reads in the outer component are as bad: they rebuild the `DisplayChrome` elemen
 on every change. Put only components in the render prop: nothing but JSX
 elements and the destructured handle.
 
+Hi-C and LD break the second rule on purpose: they read `canvasWidth` outside
+for `style={{ width }}`, which changes on every pan or zoom frame while a region
+edge is on screen (10 width changes, 10 chrome renders; 0 with the read moved
+in). The fix that makes it unrepresentable, the chrome owning width, moves the
+legend and corner chip from the content edge to the track edge on narrow
+content and touches nine callers. Declined until a profile shows the cost.
+
 ## The pointer position is published, never held
 
 Holding the position at chrome level would re-render the whole chrome per pixel

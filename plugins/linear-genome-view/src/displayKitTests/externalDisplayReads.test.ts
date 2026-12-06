@@ -9,7 +9,8 @@ import { getMembers, types } from '@jbrowse/mobx-state-tree'
 
 import { stateModelFactory as linearGenomeViewStateModelFactory } from '../LinearGenomeView/index.ts'
 
-import type { ChromeModel } from '@jbrowse/display-kit/DisplayChrome'
+import type { ConfigProblemsHost } from '@jbrowse/display-kit/ConfigProblemsIndicator'
+import type { AxisHost, ChromeModel } from '@jbrowse/display-kit/DisplayChrome'
 import type { ContextMenuHost } from '@jbrowse/display-kit/DisplayContextMenu'
 import type { HighlightHost } from '@jbrowse/display-kit/highlightHost'
 import type { LegendHost } from '@jbrowse/display-kit/legendHost'
@@ -107,9 +108,8 @@ const chromeOptionalIsPinned: SameKeys<
 > = true
 
 // The chrome finds these by member name (`'legendSpec' in model`), so a rename
-// drops a plugin's legend, highlight or menu the same silent way. The axis
-// host (`axes`, `canvasWidthPx`) is read the same way and is not pinned here:
-// display-kit exports no subpath for its type.
+// drops a plugin's legend, axes, highlight, menu or config-problem chip the
+// same silent way.
 type OwnKeys<T> = Exclude<keyof T, keyof IStateTreeNode>
 
 const hostsArePinned: [
@@ -136,11 +136,21 @@ const hostsArePinned: [
     | 'selectionInk'
     | 'soloInk'
   >,
+  SameKeys<OwnKeys<AxisHost>, 'axes' | 'canvasWidthPx' | 'height'>,
   SameKeys<
     keyof ContextMenuHost,
     'closeContextMenu' | 'contextMenuInfo' | 'contextMenuItems'
   >,
-] = [true, true, true]
+  SameKeys<
+    keyof ConfigProblemsHost,
+    | 'cornerNotices'
+    | 'notices'
+    | 'openPlotDialog'
+    | 'openPlotForm'
+    | 'plot'
+    | 'scrollableHeight'
+  >,
+] = [true, true, true, true, true]
 
 test('the foundation still has every member an external display reads', () => {
   const { createDisplay } = createDisplayTestEnvironment<ExternalReads>({
@@ -175,5 +185,5 @@ test('the foundation still has every member an external display reads', () => {
   expect(EXTERNAL_READS.filter(name => !members.has(name))).toEqual([])
   expect(chromeRequiredIsPinned).toBe(true)
   expect(chromeOptionalIsPinned).toBe(true)
-  expect(hostsArePinned).toEqual([true, true, true])
+  expect(hostsArePinned).toEqual([true, true, true, true, true])
 })

@@ -58,14 +58,23 @@ bundle is often a second copy it carries, not a host reach.
 cannot see `display.regionPayloads`, so
 `plugins/linear-genome-view/src/displayKitTests/externalDisplayReads.test.ts`
 lists the foundation members the ARG and graph displays read, measured from
-their source, and fails typecheck and jest when one goes. It also pins the
-exact set of `ChromeModel`'s required keys, since the host's `DisplayChrome`
-reads those off a plugin's model: a new chrome input goes in optional. The
-graph display also mounts `DisplayChrome` itself, so `DisplayChrome`'s own reads
-(`displayPhase`, `painted`, `renderError`, `regionTooLargeReason`,
-`zoomCanReleaseGate`, `forceLoad`, `reload`, `statusMessage`, `notices`) are
-plugin ABI with no check. A read a plugin adds after the measurement is not
-covered until someone adds it.
+their source, and fails typecheck and jest when one goes. The other direction
+is pinned there too, since the graph display mounts the host's `DisplayChrome`:
+the exact sets of `ChromeModel`'s required and optional keys (a new chrome
+input goes in optional), and the members of each host the chrome finds by name
+(legend, axis, highlight, context menu, config-problem corner). A read a plugin
+adds after the measurement is not covered until someone adds it.
+
+**Every display-kit subpath is served, chrome internals included, and that
+stays.** `chromeOverlaySlots`, `DisplayContextMenu` and
+`DisplayBackgroundProgress` have importers in other packages, so they cannot
+leave the exports map. The Material overlay bindings with none
+(`DisplayErrorBar`, `DisplayRenderErrorOverlay`) are what a host imports to
+keep JBrowse's look in all but one overlay, since `DisplayUIProvider` merges a
+partial set over the plain one. A served-set exclusion list would be a
+hand-kept baseline of the kind dropped above. A rename after 5.0.0 is caught
+where a store plugin reads the name (`check-plugin-reads`) and is silent
+elsewhere, as for every served name.
 
 **The host reads `haplotypeColors` off a plugin's display.** The variant
 display reads it off every other display in its view (`viewDisplays`,

@@ -44,7 +44,7 @@ export const ConfigProblemsCorner = observer(function ConfigProblemsCorner({
 }: {
   model: object
 }) {
-  const display = model as CornerModel
+  const display: ConfigProblemsHost = model
   const notices = display.cornerNotices ?? display.notices ?? []
   const onClick = display.openPlotForm
     ? () => {
@@ -65,7 +65,11 @@ export const ConfigProblemsCorner = observer(function ConfigProblemsCorner({
   ) : null
 })
 
-interface CornerModel {
+/**
+ * What `ConfigProblemsCorner` reads off any display model, all of it
+ * optional and found by name.
+ */
+export interface ConfigProblemsHost {
   cornerNotices?: readonly string[]
   notices?: readonly string[]
   scrollableHeight?: number
