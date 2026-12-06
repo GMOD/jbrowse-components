@@ -59,10 +59,7 @@ test('an intrachromosomal breakend spans to its mate', () => {
   ).toBe(279)
 })
 
-// `end` already carries INFO.END for a symbolic allele — VcfFeature's `vcfRecordEnd`
-// resolved it — so the footprint is the answer and re-deriving it from END here
-// would disagree with that resolution by a base
-test('a symbolic allele with no SVLEN keeps the end vcfRecordEnd resolved', () => {
+test('a symbolic deletion with no SVLEN measures the bases it removes, not its padding base', () => {
   expect(
     svSize(
       feat({
@@ -73,8 +70,27 @@ test('a symbolic allele with no SVLEN keeps the end vcfRecordEnd resolved', () =
         INFO: { END: [72215499] },
       }),
     ),
-  ).toBe(20212)
+  ).toBe(20211)
 })
+
+test.each([
+  ['<DEL>', 99, 200, {}, 'N[chr1:201[', 99],
+  ['<DUP>', 99, 200, {}, ']chr1:200]N', 100],
+  ['<INV>', 99, 200, { CHR2: ['chr1'], STRANDS: ['++'] }, 'N]chr1:200]', 99],
+  ['<INV>', 99, 200, { CHR2: ['chr1'], STRANDS: ['--'] }, '[chr1:201[N', 100],
+])(
+  'a 100 bp %s and its breakend spelling measure 100',
+  (symbolic, start, end, info, bnd, bndStart) => {
+    expect(
+      svSize(
+        feat({ start, end, ALT: [symbolic], INFO: { END: [end], ...info } }),
+      ),
+    ).toBe(100)
+    expect(
+      svSize(feat({ start: bndStart, end: bndStart + 1, ALT: [bnd] })),
+    ).toBe(100)
+  },
+)
 
 test('a symbolic allele naming another chromosome has no size', () => {
   expect(

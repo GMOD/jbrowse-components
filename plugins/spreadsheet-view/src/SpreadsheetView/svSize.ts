@@ -2,6 +2,7 @@ import { SimpleFeature } from '@jbrowse/core/util'
 import { breakendLocKey, junctionEnds } from '@jbrowse/sv-core'
 
 import type { SimpleFeatureSerialized } from '@jbrowse/core/util'
+import type { JunctionEnd } from '@jbrowse/sv-core'
 
 /**
  * How big a structural variant is, which `end - start` is not: an insertion
@@ -10,8 +11,9 @@ import type { SimpleFeatureSerialized } from '@jbrowse/core/util'
  * - Ends on two chromosomes have no size, whatever SVLEN says: Sniffles writes
  *   one on `<TRA>` records that measures nothing.
  * - Otherwise a declared SVLEN wins.
- * - Failing that, the farther of the record's footprint and the distance
- *   between its two junctions, each end at the edge of its block that it keeps.
+ * - Failing that, a VCF record measures between its two junctions, a paired
+ *   row takes the farther of its footprint and the distance between its ends,
+ *   and a record naming no other end is its footprint.
  */
 export function svSize(
   data: SimpleFeatureSerialized,
@@ -40,8 +42,13 @@ export function svSize(
   }
 
   const footprint = data.end - data.start
-  // a `<DEL>`'s `end` is INFO.END already; a breakend's is only REF.length
   return ends === undefined
     ? footprint
-    : Math.max(footprint, Math.abs(ends.mate.pos - ends.own.pos))
+    : data.mate === undefined
+      ? Math.abs(seam(ends.mate) - seam(ends.own))
+      : Math.max(footprint, Math.abs(ends.mate.pos - ends.own.pos))
+}
+
+function seam(end: JunctionEnd) {
+  return end.pos + (end.keeps === -1 ? 1 : 0)
 }
