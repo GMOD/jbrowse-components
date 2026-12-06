@@ -50,6 +50,10 @@ const SingleLevelIcon = observer(function SingleLevelIcon() {
   )
 })
 
+function stackedViews(count: number) {
+  return `${count} stacked linear genome view${count === 1 ? '' : 's'}`
+}
+
 const BreakpointSplitViewChoiceDialog = observer(
   function BreakpointSplitViewChoiceDialog({
     session,
@@ -215,9 +219,9 @@ const BreakpointSplitViewChoiceDialog = observer(
                 primary="Split level (top/bottom)"
                 secondary={
                   given
-                    ? `Opens ${panels.length} stacked linear genome views, one per locus the read visits`
+                    ? `Opens ${stackedViews(panels.length)}, one per locus the read visits`
                     : event && eventPanels
-                      ? `Opens ${eventPanels.length} stacked linear genome views, one per locus of ${event.label}`
+                      ? `Opens ${stackedViews(eventPanels.length)}, one per locus of ${event.label}`
                       : offersChain && followChain
                         ? 'Opens stacked linear genome views, one per locus along the chain'
                         : 'Opens two stacked linear genome views, one for each breakend'

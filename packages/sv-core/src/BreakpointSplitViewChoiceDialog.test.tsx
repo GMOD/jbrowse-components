@@ -188,7 +188,7 @@ test('a stop on a contig the assembly lacks is no panel, and one placed end no s
   expect(decoy.queryByText('Single level (single row)')).toBeNull()
   expect(
     decoy.queryByText(
-      'Opens 1 stacked linear genome views, one per locus the read visits',
+      'Opens 1 stacked linear genome view, one per locus the read visits',
     ),
   ).not.toBeNull()
   decoy.unmount()
@@ -254,7 +254,7 @@ test('a read whose first junction leaves the assembly offers no single row', () 
   expect(queryByText('Single level (single row)')).toBeNull()
   expect(
     queryByText(
-      'Opens 1 stacked linear genome views, one per locus the read visits',
+      'Opens 1 stacked linear genome view, one per locus the read visits',
     ),
   ).not.toBeNull()
 })

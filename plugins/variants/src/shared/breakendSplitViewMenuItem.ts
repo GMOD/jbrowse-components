@@ -37,7 +37,7 @@ interface BreakendLaunchSelf extends IStateTreeNode {
  * (`G<DEL>`), which have no other end and would open two panels of one locus.
  * The bracket names the mate, so the click's record answers without INFO.
  * A multiallelic record's type joins its ALTs' terms (`breakend,deletion`),
- * matched as the feature widget matches it.
+ * and the row reads the mate its first ALT names.
  */
 export function breakendSplitViewMenuItem(
   self: BreakendLaunchSelf,
