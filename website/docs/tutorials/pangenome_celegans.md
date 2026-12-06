@@ -260,8 +260,8 @@ lack the 19 kb.
 
 Each strain without the element takes a short path through the hyper-divergent
 block, and the paths differ among groups of strains, so the callset lists them
-as separate alleles. **Rows → Per haplotype** draws each of those alleles in a
-separate color.
+as separate alleles. **Rows → Per haplotype** colors the commonest of those
+alleles apart from the rest.
 
 ## Read the sup-35 and pha-1 alleles
 
@@ -274,12 +274,12 @@ _pha-1_, and ECA36 has a mutated copy.
 
 - Type `chrIII:11,100,001-11,145,000` into the location box and turn off the
   graph track, whose alleles here draw as one knot.
-- Choose **Rows → Per haplotype**, so that each allele length takes a separate
-  color.
+- Choose **Rows → Per haplotype**, so that rows with the commonest alt allele
+  draw blue and rows with any other draw red.
 - Right-click the record over _sup-35_ and _pha-1_ and pick **Sort rows by
   genotype here**.
 
-<Figure caption="sup-35 and pha-1 with the callset sorted at its record over both genes, which groups the rows by allele. The callouts give the four shortest alleles' lengths. The rarest alleles share the last color: DL238's 6.5 kb, JU775's 48.6 kb and JU751's 85.3 kb." src="/img/pangenome/worm_sup35_pha1.png" />
+<Figure caption="sup-35 and pha-1 with the callset sorted at its record over both genes, which groups the rows by allele. Blue rows have the commonest alt allele and red rows one of the others, whose lengths the callouts give for the four shortest." src="/img/pangenome/worm_sup35_pha1.png" />
 
 The shortest alleles are DL238's, ECA396's, XZ1516's and the one ECA36 shares
 with QX1211. Liu and Zheng (2026) found _pha-1_ split in XZ1516.
@@ -405,15 +405,20 @@ ce11. DL238's lanes are close in length to its 6.5 kb allele in the callset, and
 neither aligns over _pha-1_. Liftoff places neither _sup-35_ nor _pha-1_ on
 DL238, and on QX1211 it places _pha-1_ alone: 61% of the gene, at 57% identity.
 
-The walk track also draws each route as a thread through the graph:
+The walk track also draws each route as a thread through the graph. A copy of
+the track draws the threads below the lanes:
 
-- Pick **Display types → Graph** in the walk file track's menu.
-- Press the button beside **Haplotypes** in the track's key and check `ce11`,
+- Turn off **C. elegans strains vs ce11 (minimap2 -cx asm20)**.
+- In the callset's track menu, open **Edit colors/arrangement...**, pick **Show
+  only this row** from the ⋮ beside `CB4856`, and check `DL238` and `QX1211`.
+- Pick **Track actions → Copy and open track** in the walk file track's menu,
+  and **Display types → Graph** in the copy's menu.
+- Press the button beside **Haplotypes** in the copy's key and check `ce11`,
   `CB4856`, `DL238` and `QX1211`.
-- Open **Graph settings...** in the track's menu and set **Bubble spread** to
+- Open **Graph settings...** in the copy's menu and set **Bubble spread** to
   **Compress lengths**.
 
-<Figure caption="The four routes through sup-35 and pha-1 as threads, a color each, between the callset's rows for CB4856, DL238 and QX1211 and their lanes from the same walk file. ce11's and CB4856's run together around the loop holding both genes; DL238's passes under it, and QX1211's leaves ce11's route for 27 kb, from Y48A6C.14 into the start of pha-1, then for 2 kb more inside pha-1." src="/img/pangenome/worm_sup35_threads.png" />
+<Figure caption="The four routes through sup-35 and pha-1 as threads, a color each, under the callset's rows and the walk file's lanes for CB4856, DL238 and QX1211. ce11's and CB4856's run together around the loop holding both genes; DL238's passes under it, and QX1211's leaves ce11's route for 27 kb, from Y48A6C.14 into the start of pha-1, then for 2 kb more inside pha-1." src="/img/pangenome/worm_sup35_threads.png" />
 
 Threads drawn side by side pass through the same segments, and a thread that
 leaves the others passes through segments they skip. DL238's thread skips every
@@ -580,7 +585,7 @@ genes on a diverged sequence.
 - Choose **Rows → Per haplotype**, which tells the deletion from the strains
   that keep the genes on another path.
 
-<Figure caption="glc-1 and the four genes upstream of it, with the callset sorted at the record over those genes: blue rows have the deletion, the other colors keep the genes on paths of their own. The callout on the graph track marks the path that skips them." src="/img/pangenome/worm_glc1.png" />
+<Figure caption="glc-1 and the four genes upstream of it, with the callset sorted at the record over those genes: blue rows have the deletion, red rows keep the genes on paths of their own. The callout on the graph track marks the path that skips them." src="/img/pangenome/worm_glc1.png" />
 
 CB4856 and JU751, both resistant in Ghosh et al. (2012), have the deletion, and
 ECA36's allele keeps the genes.

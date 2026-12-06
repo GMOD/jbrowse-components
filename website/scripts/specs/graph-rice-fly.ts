@@ -119,27 +119,39 @@ function locusSpec({
   }
 }
 
-// A view holds a trackId once, so the walk file's lanes are a session copy of
-// its track: the threads and the lanes draw the same walks.
-const WALK_LANES_TRACK = {
-  ...pageTrack('tutorials/pangenome_celegans.md', 'celegans_minigraph_walks'),
-  trackId: 'celegans_minigraph_walks_lanes',
+// The tutorial's reader copies the walk track to draw its threads beside its
+// lanes, and "Copy and open track" names the copy so.
+const WALK_TRACK = pageTrack(
+  'tutorials/pangenome_celegans.md',
+  'celegans_minigraph_walks',
+)
+const WALK_COPY_TRACK = {
+  ...WALK_TRACK,
+  trackId: `${WALK_TRACK.trackId}_copy`,
+  name: `${String(WALK_TRACK.name)} (copy)`,
 }
 
-function threadsSpec(
-  name: string,
-  loc: string,
-  sortAt: number,
-  strains: Record<string, string>,
-): ScreenshotSpec {
+function threadsSpec({
+  name,
+  loc,
+  sortAt,
+  strains,
+  annotations,
+}: {
+  name: string
+  loc: string
+  sortAt: number
+  strains: Record<string, string>
+  annotations: Annotation[]
+}): ScreenshotSpec {
   const refName = loc.split(':')[0]!
   const names = Object.keys(strains)
-  const vcfHeight = 120 + 30 * names.length
+  const vcfHeight = 120 + 40 * names.length
   return {
     mode: 'url',
     name,
     url: sessionSpec(CONFIG, {
-      sessionTracks: [WALK_LANES_TRACK],
+      sessionTracks: [WALK_COPY_TRACK],
       views: [
         {
           type: 'LinearGenomeView',
@@ -154,7 +166,13 @@ function threadsSpec(
               rows: { field: 'haplotype', kept: names, sort: names },
               sortRowsBy: { refName, pos: sortAt },
             },
-            graphTrack('celegans_minigraph_walks', {
+            {
+              trackId: WALK_TRACK.trackId,
+              type: 'MultiWaySyntenyDisplay',
+              rows: { sort: names },
+              height: 290,
+            },
+            graphTrack(WALK_COPY_TRACK.trackId, {
               layout: { mode: 'force', spread: 'compress' },
               walks: [
                 { name: `ce11#1#${refName}` },
@@ -163,22 +181,17 @@ function threadsSpec(
               heightMode: 'fit',
               height: 520,
             }),
-            {
-              trackId: WALK_LANES_TRACK.trackId,
-              type: 'MultiWaySyntenyDisplay',
-              rows: { sort: names },
-              height: 290,
-            },
           ],
         },
       ],
     }),
-    readySelector: `body:has(${GRAPH_DRAWN}) [data-testid$="-${WALK_LANES_TRACK.trackId}"] ${displaySettled('multiway-synteny-display')}`,
+    readySelector: `body:has(${GRAPH_DRAWN}) [data-testid$="-${WALK_TRACK.trackId}"] ${displaySettled('multiway-synteny-display')}`,
     readyTimeout: 240000,
     viewportWidth: 1400,
     viewportHeight: 520 + vcfHeight + 290 + 520,
     tooltip: 'hide',
     actions: [{ type: 'waitForAppSettled', timeout: 180000 }, PARK_CURSOR],
+    annotations,
   }
 }
 
@@ -488,8 +501,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   }),
   // ALEN 8980 (ce11), 1073 (the deletion of F11A5.18, irld-26, oac-15 and
   // F11A5.16: the walk graph's ins:74867:1073:74890, 9 strains), and five
-  // paths that keep the genes (7 strains), so each allele keeps its own hue
-  // here.
+  // paths that keep the genes (7 strains).
   locusSpec({
     name: 'pangenome/worm_glc1',
     species: worm,
@@ -688,16 +700,27 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   // the build writes off each assembly's GAF. ce11 and CB4856 run the loop
   // holding sup-35 and pha-1; DL238 passes under it; QX1211 takes its own
   // sequence at sup-35's stretch and at pha-1's.
-  threadsSpec(
-    'pangenome/worm_sup35_threads',
-    'chrIII:11,100,001-11,145,000',
-    11_120_000,
-    {
+  threadsSpec({
+    name: 'pangenome/worm_sup35_threads',
+    loc: 'chrIII:11,100,001-11,145,000',
+    sortAt: 11_120_000,
+    strains: {
       CB4856: 'chrIII',
       DL238: 'CAWUDZ010000003.1',
       QX1211: 'CAWUEN010000003.1',
     },
-  ),
+    // in the row, as a leader would draw red on the red cells
+    annotations: [
+      {
+        ...rowCallout(worm, SUP35_RECORD, 'QX1211', '15.8 kb', 0),
+        leader: false,
+      },
+      {
+        ...rowCallout(worm, SUP35_RECORD, 'DL238', '6.5 kb', 0),
+        leader: false,
+      },
+    ],
+  }),
 ]
 
 const WALKS_TRACK = fly.graph
