@@ -112,6 +112,7 @@ export function ribbonColorKey(
     paint = {},
     repeats = false,
     mismatch,
+    graphNodes = false,
   }: RibbonKeyOptions = {},
 ): CategoricalEntry[] {
   const detail = mismatch
@@ -129,12 +130,18 @@ export function ribbonColorKey(
     return [
       {
         value: 'same',
-        label: same!.label ?? `Same orientation as ${against}`,
+        label:
+          same!.label ??
+          (graphNodes
+            ? `Same graph node as ${against}`
+            : `Same orientation as ${against}`),
         color: same!.color,
       },
       {
         value: 'inverted',
-        label: inverted!.label ?? `Inverted vs ${against}`,
+        label:
+          inverted!.label ??
+          (graphNodes ? 'Same graph node, inverted' : `Inverted vs ${against}`),
         color: inverted!.color,
       },
       ...(repeats
@@ -185,6 +192,8 @@ interface RibbonKeyOptions {
   repeats?: boolean
   /** the color of the stretches a ribbon draws differing from its mate over equal length, where one is drawn */
   mismatch?: string
+  /** whether the ribbons join walks through shared graph nodes, as a walk file's do, rather than alignments */
+  graphNodes?: boolean
 }
 
 /** `title` unset keeps the ribbons' own heading; `''` draws none. */

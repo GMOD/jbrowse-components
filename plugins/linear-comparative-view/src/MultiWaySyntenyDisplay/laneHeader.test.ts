@@ -15,6 +15,8 @@ import type { LaneChange, RowFrame } from './layoutMultiWay.ts'
 // where a change sits on the anchor; no header reads it
 const ON = { refName: 'chr1', start: 0, end: 1 }
 
+const VIEW = { bp: 2000, px: 1000 }
+
 const frame: RowFrame = {
   refName: 'Pp1',
   min: -40,
@@ -130,7 +132,7 @@ const rowOf = (
 ) =>
   laneHeaderRows(
     [anchorLane, lane],
-    visibleBpSpan,
+    { bp: visibleBpSpan, px: VIEW.px },
     'chr1:1..2,000',
     undefined,
     undefined,
@@ -159,7 +161,7 @@ test('a lane with a frame and nothing matched to the window names no interval', 
 
 describe('the label', () => {
   test('names the anchor lane by where the view is', () => {
-    const row = laneHeaderRows([anchorLane], 2000, 'chr1:1..2,000')[0]!
+    const row = laneHeaderRows([anchorLane], VIEW, 'chr1:1..2,000')[0]!
     expect(row.label).toBe('grape  chr1:1..2,000')
     expect(row.isAnchor).toBe(true)
   })
@@ -238,67 +240,54 @@ describe('the label', () => {
 })
 
 describe('the scale', () => {
-  test('is the visible span on the anchor lane', () => {
-    const anchorRow = (span: number) =>
-      laneHeaderRows([anchorLane], span, '')[0]!
+  test('is the visible span on the anchor lane, with the ruler in bp per pixel', () => {
+    const anchorRow = (bp: number) =>
+      laneHeaderRows([anchorLane], { bp, px: 1000 }, '')[0]!
     expect(anchorRow(2000).scale).toBe('2Kbp')
     expect(anchorRow(0).scale).toBe('')
-    expect(anchorRow(2000).scaleTitle).toMatch(/^The span of the window/)
-  })
-
-  test('is nothing for a lane drawn at the anchor scale, or within rounding of it', () => {
-    expect(rowOf(mateLane({}), 2000).scale).toBe('')
-    expect(rowOf(mateLane({ frame: { min: 0, max: 2040 } }), 2000).scale).toBe(
-      '',
+    expect(anchorRow(2000).scaleTitle).toBe(
+      "The span of the window, drawn at 2 bp per pixel. Hover another lane's name for the scale it is drawn at.",
     )
   })
 
-  test('states how many times the lane is squeezed, and no bp figure of the frame', () => {
-    expect(rowOf(mateLane({ frame: { min: 0, max: 3000 } }), 2000).scale).toBe(
-      'squeezed 1.5×',
+  test('prints no tag on a mate lane at any scale', () => {
+    for (const max of [2000, 2040, 3000, 40_000]) {
+      expect(rowOf(mateLane({ frame: { min: 0, max } })).scale).toBe('')
+    }
+  })
+
+  test("states the lane's bp per pixel beside the ruler's in its hover", () => {
+    expect(rowOf(mateLane({ frame: { min: 0, max: 3000 } })).scaleTitle).toBe(
+      'Drawn at 3 bp per pixel; the ruler is 2 bp per pixel.',
     )
     expect(
-      rowOf(mateLane({ frame: { min: 0, max: 40_000 } }), 2000).scale,
-    ).toBe('squeezed 20×')
+      rowOf(mateLane({ frame: { min: 0, max: 140_000 } }), 70_000).scaleTitle,
+    ).toBe('Drawn at 140 bp per pixel; the ruler is 70 bp per pixel.')
+    expect(
+      rowOf(mateLane({ frame: { min: 0, max: 2_500_000 } }), 1_234_000)
+        .scaleTitle,
+    ).toBe('Drawn at 2,500 bp per pixel; the ruler is 1,234 bp per pixel.')
   })
 
-  test('reads the squeeze off the axis alone, holes and all', () => {
+  test('reads the scale off the axis, holes and all', () => {
     const holed = mateLane({
       frame: { min: 0, max: 3000, openings: [{ at: 1000, bp: 500 }] },
     })
-    const row = rowOf(holed, 2000)
-    expect(row.scale).toBe('squeezed 1.5×')
-    expect(row.scaleTitle).toBe(
-      'This lane is drawn 1.5× smaller than the ruler.',
+    expect(rowOf(holed).scaleTitle).toBe(
+      'Drawn at 3 bp per pixel; the ruler is 2 bp per pixel.',
     )
   })
 
-  test('prints nothing at the anchor scale, with a hole or without', () => {
-    expect(
-      rowOf(
-        mateLane({
-          frame: { min: 0, max: 2000, openings: [{ at: 1000, bp: 500 }] },
-        }),
-        2000,
-      ).scale,
-    ).toBe('')
-  })
-
-  test('explains itself in a hover title wherever it prints', () => {
-    expect(
-      rowOf(mateLane({ frame: { min: 0, max: 3000 } }), 2000).scaleTitle,
-    ).toBe('This lane is drawn 1.5× smaller than the ruler.')
-    expect(rowOf(mateLane({}), 2000).scaleTitle).toBeUndefined()
-  })
-
   test('is nothing for a lane without a frame', () => {
-    expect(rowOf(mateLane({ frame: undefined })).scale).toBe('')
+    const row = rowOf(mateLane({ frame: undefined }))
+    expect(row.scale).toBe('')
+    expect(row.scaleTitle).toBeUndefined()
   })
 })
 
 test('each baseline sits just above its own layer bands, or its glyph row with none', () => {
   const lanes = [anchorLane, mateLane({})]
-  const rows = laneHeaderRows(lanes, 2000, '')
+  const rows = laneHeaderRows(lanes, VIEW, '')
   for (const [i, row] of rows.entries()) {
     expect(row.y).toBeLessThan(lanes[i]!.layerTop)
     expect(row.y).toBeGreaterThan(lanes[i]!.layerTop - 12)
@@ -307,7 +296,7 @@ test('each baseline sits just above its own layer bands, or its glyph row with n
 
 describe('a name on the gene row', () => {
   const inlineRow = (lane: Lane, glyphHeight: number) =>
-    laneHeaderRows([lane], 2000, 'chr1:1..2,000', glyphHeight)[0]!
+    laneHeaderRows([lane], VIEW, 'chr1:1..2,000', glyphHeight)[0]!
 
   test('prints the genome and its strand, without coordinates', () => {
     expect(inlineRow(mateLane({}), 10).label).toBe('peach')
@@ -375,7 +364,7 @@ describe('the changes chip', () => {
   const changesOf = (changes: LaneChange[]) =>
     laneHeaderRows(
       [anchorLane, lane],
-      2000,
+      VIEW,
       '',
       undefined,
       undefined,
@@ -428,7 +417,7 @@ describe('the changes chip', () => {
       },
     })
     expect(
-      laneHeaderRows([anchorLane, wide], 2000, '', undefined, undefined, () => [
+      laneHeaderRows([anchorLane, wide], VIEW, '', undefined, undefined, () => [
         {
           at: 1000,
           laneEnd: 1000,
@@ -490,7 +479,7 @@ describe('the changes chip', () => {
 
   test('is absent from the anchor and from a lane whose frame meets no change', () => {
     expect(
-      laneHeaderRows([anchorLane, mateLane({})], 2000, '').map(
+      laneHeaderRows([anchorLane, mateLane({})], VIEW, '').map(
         row => row.changes,
       ),
     ).toEqual([undefined, undefined])

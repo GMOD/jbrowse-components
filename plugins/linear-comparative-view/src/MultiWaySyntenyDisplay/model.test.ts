@@ -905,6 +905,23 @@ test('the ribbon key lists only the orientations a ribbon draws, and nothing whe
   expect(ribbonLabels()).toEqual(['Inverted vs lane above'])
 })
 
+test('a graph source keys its ribbons by the graph nodes they share, not by orientation', () => {
+  const { display } = createDisplayWithSession({
+    syntenyAdapter: { type: 'BatchingGraphAdapter' },
+    rpc: () => new Promise(() => {}),
+  })
+  const ribbonLabels = () =>
+    display.colorScales
+      .filter(scale => scale.id === 'ribbons')
+      .flatMap(scale =>
+        scale.kind === 'categorical' ? scale.entries.map(e => e.label) : [],
+      )
+  drawOneRibbon(display, 1)
+  expect(ribbonLabels()).toEqual(['Same graph node as lane above'])
+  drawOneRibbon(display, -1)
+  expect(ribbonLabels()).toEqual(['Same graph node, inverted'])
+})
+
 test('a window no lane places says so only on records fetched for it, with no lane placed however many are hidden, and not after a failed fetch', () => {
   const display = createDisplay()
   const note = () => display.noLanesNote?.text

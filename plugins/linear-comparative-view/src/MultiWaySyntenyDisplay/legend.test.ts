@@ -183,6 +183,24 @@ test('the strand key names the genome each lane is read against', () => {
   ).toEqual(['Same orientation as hg38', 'Inverted vs hg38'])
 })
 
+test('a graph source names the shared graph node, and a configured name still wins', () => {
+  expect(
+    ribbonColorKey('strand', {}, { graphNodes: true }).map(e => e.label),
+  ).toEqual(['Same graph node as lane above', 'Same graph node, inverted'])
+  expect(
+    ribbonColorKey('strand', {}, { graphNodes: true, against: 'hg38' }).map(
+      e => e.label,
+    ),
+  ).toEqual(['Same graph node as hg38', 'Same graph node, inverted'])
+  expect(
+    ribbonColorKey(
+      'strand',
+      {},
+      { graphNodes: true, names: ['Forward', 'Flipped'] },
+    ).map(e => e.label),
+  ).toEqual(['Forward', 'Flipped'])
+})
+
 test('the lane key names the sequence bar, and the deletion box only where a hole is drawn', () => {
   const labels = (holes: [number, number][][]) =>
     laneSequenceKey(

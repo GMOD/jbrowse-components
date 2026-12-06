@@ -9,7 +9,7 @@ import type { LaneHeaderRow } from '../laneHeader.ts'
 const row: LaneHeaderRow = {
   assemblyName: 'mate',
   label: `mate  ${'chr5:1,000,000..2,000,000  '.repeat(8)}`,
-  scale: '1 Mb, squeezed 2×',
+  scale: '',
   y: 20,
   isAnchor: false,
   inline: false,

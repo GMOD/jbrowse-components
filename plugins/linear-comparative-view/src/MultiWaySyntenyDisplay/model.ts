@@ -411,8 +411,7 @@ function ribbonChannelNames(adapterConfig: Record<string, unknown>) {
 }
 
 // the widest a lane header's scale reads, so the key clears it at any zoom
-const SCALE_COLUMN_PX =
-  Math.ceil(measureText('8.88Mbp, squeezed 88.8×', LABEL_FONT_SIZE)) + 4
+const SCALE_COLUMN_PX = Math.ceil(measureText('8.88Mbp', LABEL_FONT_SIZE)) + 4
 
 // one line of the key's row, and the close button at its end
 const KEY_CLOSE_PX = 16
@@ -1220,6 +1219,7 @@ export function stateModelFactory(
                 against: self.againstAnchor,
                 repeats: self.features.some(isArrayRecord),
                 mismatch: bandInk().sequence,
+                graphNodes: self.adapterPairsOnAnchor,
               })
             : []),
           ...laneSequenceKey([{ holes: [[0, 0]] }], noun),
@@ -1970,7 +1970,7 @@ export function stateModelFactory(
         })
         return laneHeaderRows(
           lanes,
-          self.visibleBpSpan,
+          { bp: self.visibleBpSpan, px: self.canvasWidthPx },
           self.anchorLocString,
           self.inlineLaneNames ? self.laneStack.glyphHeight : undefined,
           self.againstAnchor,
@@ -2661,6 +2661,7 @@ export function stateModelFactory(
               paint: self.ribbonPaint,
               against: self.againstAnchor,
               repeats: self.features.some(isArrayRecord),
+              graphNodes: self.adapterPairsOnAnchor,
               mismatch: self.ribbonGeometry.mismatches
                 ? mismatchCss(self.ribbonColorField)
                 : undefined,

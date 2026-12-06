@@ -32,14 +32,17 @@ and "inverted against the lane above" on a neighbour-pair track. With the
 genomes stacked in tree order, the second kind reads as a walk down the tree.
 
 Between two haplotype rows read from a walk file, a ribbon joins sequence that
-sits on the same graph node. In a tandem repeat the graph decides which copies
-share a node, so a ribbon may join a different copy than a sequence aligner
-would pick, and extra copies get no ribbon; a line beside the key says so where
-the window holds such copies.
+sits on the same graph node, and the key says so: "Same graph node as lane
+above" and "Same graph node, inverted". In a tandem repeat the graph decides
+which copies share a node, so a ribbon may join a different copy than a sequence
+aligner would pick, and extra copies get no ribbon; a line beside the key says
+so where the window holds such copies.
 
 ## Reading a lane header
 
-Each lane has a separate scale, printed in its header:
+Each lane is drawn at a separate scale. The anchor's header prints the window's
+span, and hovering any other lane's name gives its scale in bp per pixel beside
+the ruler's:
 
 - **Left end:** the stretch of the lane's contig from the first to the last base
   matched to the window, then `reversed vs hg38` where every piece the lane
@@ -48,9 +51,9 @@ Each lane has a separate scale, printed in its header:
   its sequence
 - **Right end:** the anchor prints its window's span. A lane that holds more
   sequence across the window than the anchor, such as one with insertions, is
-  squeezed to fit and prints how many times (`squeezed 1.5×`). A stretch of the
-  anchor the lane lacks is left open as a hole, which takes room too. A lane at
-  the anchor's scale prints nothing
+  drawn at more bp per pixel to fit. A stretch of the anchor the lane lacks is
+  left open as a hole, which takes room too, so a lane as long as the anchor can
+  still be drawn at a smaller scale
 - **Changes chip:** deletions, insertions, stretches replaced
   (`122 kb replaced by 49 kb`) and inversions of 10 kb or more against the
   anchor. A gap reaching past the window, holding a piece of the other strand,

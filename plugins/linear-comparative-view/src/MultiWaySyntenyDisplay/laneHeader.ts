@@ -3,6 +3,7 @@ import { assembleLocString, getBpDisplayStr } from '@jbrowse/core/util'
 import { laneOf } from './copyLane.ts'
 import {
   SPLIT_AT_GAP_BP,
+  frameBpPerPx,
   frameOpenings,
   laneBpOfOpened,
 } from './layoutMultiWay.ts'
@@ -53,7 +54,7 @@ export interface LaneHeaderRow {
   /** the contigs holding more of the window than the lane shows, `· also on chr9` */
   alsoOn?: string
   scale: string
-  /** what the scale means, as a hover title */
+  /** the scale the lane is drawn at, as a hover title: on the anchor's span, else on the lane's name */
   scaleTitle?: string
   /** the text baseline, in stack px */
   y: number
@@ -225,25 +226,38 @@ export function blockLocString(
   })
 }
 
-function scaleOf(lane: Lane, visibleBpSpan: number) {
+function bpPerPxText(bpPerPx: number) {
+  const figure =
+    bpPerPx >= 100
+      ? Math.round(bpPerPx).toLocaleString('en-US')
+      : String(Number(bpPerPx.toPrecision(2)))
+  return `${figure} bp per pixel`
+}
+
+/** the window's span in bp and the px it is drawn across */
+export interface HeaderWindow {
+  bp: number
+  px: number
+}
+
+function scaleOf(lane: Lane, shown: HeaderWindow) {
   const { frame } = lane
-  const laneSpan = frame ? frame.max - frame.min : 0
-  const multiple = visibleBpSpan > 0 ? laneSpan / visibleBpSpan : 1
-  const times = `${Number(multiple.toFixed(1))}×`
+  const drawable = shown.bp > 0 && shown.px > 0
+  const ruler = bpPerPxText(shown.bp / shown.px)
   return lane.isAnchor
-    ? visibleBpSpan > 0
+    ? drawable
       ? {
-          text: getBpDisplayStr(visibleBpSpan),
-          title:
-            'The span of the window. Other lanes share this scale unless marked squeezed.',
+          text: getBpDisplayStr(shown.bp),
+          title: `The span of the window, drawn at ${ruler}. Hover another lane's name for the scale it is drawn at.`,
         }
       : { text: '' }
-    : multiple > 1.02
-      ? {
-          text: `squeezed ${times}`,
-          title: `This lane is drawn ${times} smaller than the ruler.`,
-        }
-      : { text: '' }
+    : {
+        text: '',
+        title:
+          frame && drawable
+            ? `Drawn at ${bpPerPxText(frameBpPerPx(frame, shown.px))}; the ruler is ${ruler}.`
+            : undefined,
+      }
 }
 
 function allReversed(lane: Lane) {
@@ -269,7 +283,7 @@ export function headerText({ label, alsoOn }: LaneHeaderRow) {
 
 export function laneHeaderRows(
   lanes: Lane[],
-  visibleBpSpan: number,
+  shown: HeaderWindow,
   anchorWhere: string,
   inlineGlyphHeight?: number,
   /** names the anchor on each mate lane that is read against it */
@@ -333,7 +347,7 @@ export function laneHeaderRows(
       frame && anchor !== undefined
         ? repeatsChip(lane, repeatsOf(lane.assemblyName, frame.refName), anchor)
         : undefined
-    const scale = scaleOf(lane, visibleBpSpan)
+    const scale = scaleOf(lane, shown)
     return {
       assemblyName: lane.assemblyName,
       label: inline

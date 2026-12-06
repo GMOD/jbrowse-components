@@ -411,6 +411,7 @@ const LaneHeaders = observer(function LaneHeaders({
           ) : null}
           <span
             data-testid={`multiway-lane-label-${row.assemblyName}`}
+            title={row.isAnchor ? undefined : row.scaleTitle}
             style={{
               color: bandInk().text,
               pointerEvents: 'all',
@@ -521,12 +522,12 @@ const LaneHeaders = observer(function LaneHeaders({
             />
           ) : null}
           <span
-            title={row.scaleTitle}
+            title={row.scale ? row.scaleTitle : undefined}
             style={{
               marginLeft: row.changes || row.repeats ? undefined : 'auto',
               color: bandPalette.text.secondary,
               flex: '0 0 auto',
-              pointerEvents: row.scaleTitle ? 'all' : undefined,
+              pointerEvents: row.scale ? 'all' : undefined,
               ...(row.inline ? inlineChip : {}),
             }}
           >
