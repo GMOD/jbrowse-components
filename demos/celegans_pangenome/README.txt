@@ -175,14 +175,35 @@ Caveats
     contig, where Blevins et al. 2026 (bioRxiv, from short reads) call JU310
     plugging.
 
+Lifted-over genes
+-----------------
+
+  liftoff/<name>.liftoff.gff3.gz (+ .csi)   ce11's RefSeq genes
+                                            (https://jbrowse.org/ucsc/ce11/ncbiRefSeq.gff.gz)
+                                            placed on each assembly by Liftoff
+                                            (v1.5.1), in the assembly's own contig
+                                            names. Each gene carries Liftoff's
+                                            coverage and sequence_ID.
+  liftoff/<name>.unmapped.txt               the genes Liftoff could not place,
+                                            among them every one of ce11's
+                                            15,363 piRNA genes
+  liftoff/<name>.chrom.sizes                the assembly's contig sizes, which
+                                            JBrowse loads the assembly from
+
+    liftoff -g ce11.ncbiRefSeq.gff -o <name>.liftoff.gff3 \
+      -u <name>.unmapped.txt <name>.fa ce11.fa
+
+  A lifted gene is a projection of the ce11 model, not an annotation of the
+  strain: a gene the strain has and ce11 lacks is in neither file.
+
 Reproduce
 ---------
 
   bash scripts/build_celegans_pangenome.sh <outdir>   (GMOD/jbrowse-components)
 
   It needs the NCBI datasets CLI, sra-tools, purge_dups, minimap2, minigraph,
-  gfatools, gfa-to-tabix, k8, bcftools, htslib and python3, and skips each
-  stage whose output exists.
+  gfatools, gfa-to-tabix, k8, bcftools, htslib, liftoff and python3, and skips
+  each stage whose output exists.
 
 Licence and attribution
 -----------------------

@@ -625,6 +625,8 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   },
   // The same three strains read twice: the walk file's lanes (minigraph)
   // above, each assembly's minimap2 alignment below, an aligner of its own.
+  // Each strain's lane draws the genes Liftoff placed on its assembly, which
+  // the config's displays color by their identity to the ce11 gene.
   {
     mode: 'url',
     name: 'pangenome/worm_sup35_lanes',
@@ -637,9 +639,10 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
           loc: 'chrIII:11,100,001-11,145,000',
           tracks: [
             { trackId: worm.genes, height: 90 },
-            ...SUP35_LANES.map(trackId => ({
+            ...SUP35_LANES.map((trackId, i) => ({
               trackId,
-              type: 'MultiWaySyntenyDisplay',
+              // the walk track opens as a graph unless told
+              ...(i === 0 ? { type: 'MultiWaySyntenyDisplay' } : {}),
               rows: { sort: ['CB4856', 'DL238', 'QX1211'] },
               height: 290,
             })),

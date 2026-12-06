@@ -59,10 +59,12 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
   [`purge_dups`](https://github.com/dfguan/purge_dups) and the SRA toolkit, for
   the reads purge_dups reads
 - to align a strain's reads: minimap2 and samtools
+- to lift ce11's genes onto a strain's assembly:
+  [Liftoff](https://github.com/agshumate/Liftoff)
 - to align two strains at the inverted duplication: NCBI's `datasets`, UCSC's
   `twoBitToFa`, samtools and minimap2
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets,twoBitToFa,minimap2,purge_dups,sra-tools,samtools,jbrowse-cli -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets,twoBitToFa,minimap2,purge_dups,sra-tools,samtools,liftoff,jbrowse-cli -->
 
 ```bash
 # Debian/Ubuntu
@@ -82,7 +84,7 @@ cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets,twoBitToFa,minimap2,purge_dups,sra-tools,samtools,jbrowse-cli -->
+<!-- END GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix,datasets,twoBitToFa,minimap2,purge_dups,sra-tools,samtools,liftoff,jbrowse-cli -->
 
 ## The data
 
@@ -103,17 +105,18 @@ own.
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                                                                       | File                                                                                                                                          |
-| ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| ce11 (WBcel235), as 2bit                                                                         | [ce11.2bit](https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.2bit)                                                                |
-| The graph, as rGFA                                                                               | [celegans-ce11-minigraph.rgfa.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.rgfa.gz)                               |
-| Bubbles, where the strains' paths split and rejoin                                               | [celegans-ce11-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.bubbles.bed.gz)                 |
-| The whole-chromosome overview, with variants under 10 kb folded into the reference               | [celegans-ce11-minigraph.fold10000.graph.bed.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.fold10000.graph.bed.gz) |
-| The callset, each strain's allele at every bubble                                                | [celegans-ce11-minigraph.vcf.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz)                                 |
-| The walk file, each strain's route through the graph                                             | [celegans-ce11-minigraph.ce11.walks.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.ce11.walks.gz)                   |
-| Each strain's assembly aligned to ce11 by minimap2, one indexed PAF per strain, such as CB4856's | [CB4856_vs_ce11.pif.gz](https://jbrowse.org/demos/celegans_pangenome/vsref/CB4856_vs_ce11.pif.gz)                                             |
-| MY2693's Illumina reads around _plg-1_, aligned to ce11 by minimap2                              | [MY2693_illumina.plg1.bam](https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_illumina.plg1.bam)                                  |
-| MY2693's PacBio HiFi reads around _plg-1_, aligned to ce11 by minimap2                           | [MY2693_hifi.plg1.bam](https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_hifi.plg1.bam)                                          |
+| What it is                                                                                              | File                                                                                                                                          |
+| ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| ce11 (WBcel235), as 2bit                                                                                | [ce11.2bit](https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.2bit)                                                                |
+| The graph, as rGFA                                                                                      | [celegans-ce11-minigraph.rgfa.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.rgfa.gz)                               |
+| Bubbles, where the strains' paths split and rejoin                                                      | [celegans-ce11-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.bubbles.bed.gz)                 |
+| The whole-chromosome overview, with variants under 10 kb folded into the reference                      | [celegans-ce11-minigraph.fold10000.graph.bed.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.fold10000.graph.bed.gz) |
+| The callset, each strain's allele at every bubble                                                       | [celegans-ce11-minigraph.vcf.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz)                                 |
+| The walk file, each strain's route through the graph                                                    | [celegans-ce11-minigraph.ce11.walks.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.ce11.walks.gz)                   |
+| Each strain's assembly aligned to ce11 by minimap2, one indexed PAF per strain, such as CB4856's        | [CB4856_vs_ce11.pif.gz](https://jbrowse.org/demos/celegans_pangenome/vsref/CB4856_vs_ce11.pif.gz)                                             |
+| ce11's RefSeq genes lifted onto each strain's assembly by Liftoff, one GFF3 per strain, such as DL238's | [DL238.liftoff.gff3.gz](https://jbrowse.org/demos/celegans_pangenome/liftoff/DL238.liftoff.gff3.gz)                                           |
+| MY2693's Illumina reads around _plg-1_, aligned to ce11 by minimap2                                     | [MY2693_illumina.plg1.bam](https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_illumina.plg1.bam)                                  |
+| MY2693's PacBio HiFi reads around _plg-1_, aligned to ce11 by minimap2                                  | [MY2693_hifi.plg1.bam](https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_hifi.plg1.bam)                                          |
 
 </details>
 
@@ -322,7 +325,25 @@ the others. Three of the 39 strains:
         "assemblyNames": ["QX1211", "ce11"]
       }
     ]
-  }
+  },
+  "displays": [
+    {
+      "type": "MultiWaySyntenyDisplay",
+      "encoding": {
+        "color": {
+          "field": "jexl:feature.sequence_id < 0.95 ? 'low' : 'ok'",
+          "scale": {
+            "domain": ["low", "ok"],
+            "range": ["#d62728", "goldenrod"],
+            "names": ["under 95%", "95% or more"]
+          },
+          "legend": {
+            "title": "Identity to the ce11 gene"
+          }
+        }
+      }
+    }
+  ]
 }
 ```
 
@@ -348,21 +369,41 @@ The walk track reads the same walk file as lanes, one per strain.
   },
   "displays": [
     { "type": "LinearGraphDisplay" },
-    { "type": "MultiWaySyntenyDisplay" }
+    {
+      "type": "MultiWaySyntenyDisplay",
+      "encoding": {
+        "color": {
+          "field": "jexl:feature.sequence_id < 0.95 ? 'low' : 'ok'",
+          "scale": {
+            "domain": ["low", "ok"],
+            "range": ["#d62728", "goldenrod"],
+            "names": ["under 95%", "95% or more"]
+          },
+          "legend": {
+            "title": "Identity to the ce11 gene"
+          }
+        }
+      }
+    }
   ]
 }
 ```
+
+A lane draws the gene track of its own assembly, so each strain's lane draws the
+genes [lifted onto it below](#lane-genes), red where one is under 95% identical
+to ce11's.
 
 - Turn on **C. elegans strains through the pangenome, read from the walk file**
   and pick **Display types → Multi-way synteny display** in its menu.
 - Turn on **C. elegans strains vs ce11 (minimap2 -cx asm20)** below it. Both
   tracks open with a lane each for CB4856, DL238 and QX1211.
 
-<Figure caption="sup-35 and pha-1 with CB4856, DL238 and QX1211 as lanes, read from the walk file (top) and from each assembly's minimap2 alignment (bottom). CB4856's lanes run straight through; DL238's minimap2 lane reads 37 kb replaced by 6.4 kb." src="/img/pangenome/worm_sup35_lanes.png" />
+<Figure caption="sup-35 and pha-1 with CB4856, DL238 and QX1211 as lanes, read from the walk file (top) and from each assembly's minimap2 alignment (bottom). CB4856's lanes run straight through; DL238's minimap2 lane reads 37 kb replaced by 6.4 kb. Each strain's lane draws the genes Liftoff placed on its assembly, red where one is under 95% identical to ce11's." src="/img/pangenome/worm_sup35_lanes.png" />
 
 CB4856 has ce11's allele in the callset, and both its lanes run collinear with
 ce11. DL238's lanes are close in length to its 6.5 kb allele in the callset, and
-neither aligns over _pha-1_.
+neither aligns over _pha-1_. Liftoff places neither _sup-35_ nor _pha-1_ on
+DL238, and on QX1211 it places _pha-1_ alone, at 57% identity.
 
 The walk track also draws each route as a thread through the graph:
 
@@ -377,6 +418,63 @@ The walk track also draws each route as a thread through the graph:
 Threads drawn side by side pass through the same segments, and a thread that
 leaves the others passes through segments they skip. DL238's thread skips every
 gene of the loop, _pha-1_ among them, as its 6.5 kb allele does in the callset.
+
+### Lift ce11's genes onto each strain {#lane-genes}
+
+NCBI holds no annotation for these assemblies, so the lanes' genes are ce11's,
+lifted over. [Liftoff](https://github.com/agshumate/Liftoff) aligns each
+reference gene to a strain's assembly and writes the genes it places as GFF3 in
+that assembly's coordinates. `DL238.fa` is the assembly under the contig names
+its lane uses, which are the graph's without the `DL238#1#` prefix:
+
+<!-- from: scripts/build_celegans_pangenome.sh -->
+
+```bash
+# the reference's annotation, in the reference FASTA's sequence names
+curl -fsS https://jbrowse.org/ucsc/ce11/ncbiRefSeq.gff.gz | gzip -dc > ce11.ncbiRefSeq.gff
+# -g: the reference's annotation; -u: the genes Liftoff could not place
+# the two FASTAs are the target, then the reference
+liftoff -g ce11.ncbiRefSeq.gff -o DL238.liftoff.gff3 -u DL238.unmapped.txt \
+  DL238.fa ce11.fa
+jbrowse sort-gff DL238.liftoff.gff3 | bgzip > DL238.liftoff.gff3.gz
+# -C: a CSI index, which the track's `csi: true` names
+tabix -C -p gff DL238.liftoff.gff3.gz
+```
+
+Each strain is then an assembly, loaded from its contig sizes, with its lifted
+genes as a track. Liftoff leaves the FASTA's index beside it, which holds the
+sizes:
+
+```bash
+cut -f1,2 DL238.fa.fai > DL238.chrom.sizes
+```
+
+DL238's entries follow, and CB4856's and QX1211's differ only in the name:
+
+```json addassembly
+{
+  "name": "DL238",
+  "uri": "https://jbrowse.org/demos/celegans_pangenome/liftoff/DL238.chrom.sizes"
+}
+```
+
+```json addtrack
+{
+  "type": "FeatureTrack",
+  "trackId": "celegans_liftoff_DL238",
+  "name": "DL238 genes (ce11 RefSeq lifted over by Liftoff)",
+  "assemblyNames": ["DL238"],
+  "adapter": {
+    "type": "Gff3TabixAdapter",
+    "uri": "https://jbrowse.org/demos/celegans_pangenome/liftoff/DL238.liftoff.gff3.gz",
+    "csi": true
+  }
+}
+```
+
+Liftoff writes each gene's identity to the ce11 gene it came from as
+`sequence_ID`, which JBrowse reads as `sequence_id`. The `encoding.color` on
+both tracks' displays paints a gene under 95% identity red.
 
 ## Find the strains without N2's retrotransposon in plg-1
 

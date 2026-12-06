@@ -39,7 +39,7 @@
 # Requires: datasets (NCBI datasets CLI), unzip, python3, gawk (as `awk`),
 #           sort, gzip, coreutils, curl, bgzip and tabix (htslib), minimap2,
 #           fasterq-dump (sra-tools), purge_dups, minigraph, gfatools,
-#           gfa-to-tabix (5.2 or later), k8, bcftools
+#           gfa-to-tabix (5.2 or later), k8, bcftools, liftoff
 # Usage:    bash scripts/build_celegans_pangenome.sh [outdir]
 #           THREADS=8 bash scripts/build_celegans_pangenome.sh /mnt/sdb/worm
 #           FETCH_ONLY=1 ... downloads, purges, runs the QC and writes
@@ -50,7 +50,7 @@
 
 set -euo pipefail
 
-for tool in datasets unzip python3 awk sort gzip curl bgzip tabix minimap2 fasterq-dump pbcstat calcuts split_fa purge_dups get_seqs minigraph gfatools gfa-to-tabix k8 bcftools; do
+for tool in datasets unzip python3 awk sort gzip curl bgzip tabix minimap2 fasterq-dump pbcstat calcuts split_fa purge_dups get_seqs minigraph gfatools gfa-to-tabix k8 bcftools liftoff; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "error: '$tool' not found on PATH" >&2
     exit 1
@@ -487,6 +487,33 @@ while read -r _ name; do
     "qc/$name.vsref.paf" >"vsref/${name}_vs_$REF.paf"
   jb make-pif "vsref/${name}_vs_$REF.paf" --out "$pif" --csi
   rm "vsref/${name}_vs_$REF.paf"
+done <panel.tsv
+
+# THE LANES' GENES: ce11's RefSeq genes lifted onto each assembly by Liftoff,
+# under the assembly's own contig names, so a lane draws its strain's gene
+# models. Liftoff aligns each gene's sequence to the assembly and writes on the
+# gene how much of it aligned (coverage) and at what identity (sequence_ID); a
+# gene it cannot place goes to <name>.unmapped.txt, and it places none of the
+# 15,363 piRNA genes on any strain.
+mkdir -p liftoff
+strip_pansn() { sed 's/^>[^#]*#[^#]*#/>/' "$1"; }
+[ -s liftoff/$REF.ncbiRefSeq.gff ] ||
+  curl -fsS "https://jbrowse.org/ucsc/$REF/ncbiRefSeq.gff.gz" | gzip -dc >liftoff/$REF.ncbiRefSeq.gff
+[ -s liftoff/$REF.fa ] || strip_pansn "graph/$REF.pansn.fa" >liftoff/$REF.fa
+while read -r _ name; do
+  [ "$name" = "$REF" ] && continue
+  gff="liftoff/$name.liftoff.gff3.gz"
+  [ -s "$gff.csi" ] && continue
+  cp "graph/$name.chrom.sizes" "liftoff/$name.chrom.sizes"
+  # a killed run's alignments would be read as finished ones
+  rm -rf "liftoff/$name.tmp"
+  strip_pansn "graph/$name.pansn.fa" >"liftoff/$name.fa"
+  liftoff -g liftoff/$REF.ncbiRefSeq.gff -o "liftoff/$name.liftoff.gff3" \
+    -u "liftoff/$name.unmapped.txt" -dir "liftoff/$name.tmp" -p "$THREADS" \
+    "liftoff/$name.fa" liftoff/$REF.fa >"logs/$name.liftoff.log" 2>&1
+  jb sort-gff "liftoff/$name.liftoff.gff3" | bgzip >"$gff"
+  tabix -f -C -p gff "$gff"
+  rm -r "liftoff/$name.fa"* "liftoff/$name.liftoff.gff3" "liftoff/$name.tmp"
 done <panel.tsv
 
 echo

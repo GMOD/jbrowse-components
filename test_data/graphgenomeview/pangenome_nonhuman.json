@@ -106,6 +106,42 @@
           "uri": "https://jbrowse.org/ucsc/ce11/ce11.chromAlias.txt"
         }
       }
+    },
+    {
+      "name": "CB4856",
+      "displayName": "C. elegans CB4856",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "CB4856-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "https://jbrowse.org/demos/celegans_pangenome/liftoff/CB4856.chrom.sizes"
+        }
+      }
+    },
+    {
+      "name": "DL238",
+      "displayName": "C. elegans DL238",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "DL238-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "https://jbrowse.org/demos/celegans_pangenome/liftoff/DL238.chrom.sizes"
+        }
+      }
+    },
+    {
+      "name": "QX1211",
+      "displayName": "C. elegans QX1211",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "QX1211-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "https://jbrowse.org/demos/celegans_pangenome/liftoff/QX1211.chrom.sizes"
+        }
+      }
     }
   ],
   "tracks": [
@@ -868,7 +904,26 @@
             "assemblyNames": ["JU1395", "ce11"]
           }
         ]
-      }
+      },
+      "displays": [
+        {
+          "type": "MultiWaySyntenyDisplay",
+          "displayId": "celegans_strains_vs_ce11-MultiWaySyntenyDisplay",
+          "encoding": {
+            "color": {
+              "field": "jexl:feature.sequence_id < 0.95 ? 'low' : 'ok'",
+              "scale": {
+                "domain": ["low", "ok"],
+                "range": ["#d62728", "goldenrod"],
+                "names": ["under 95%", "95% or more"]
+              },
+              "legend": {
+                "title": "Identity to the ce11 gene"
+              }
+            }
+          }
+        }
+      ]
     },
     {
       "type": "GraphTrack",
@@ -893,7 +948,20 @@
         },
         {
           "type": "MultiWaySyntenyDisplay",
-          "displayId": "celegans_minigraph_walks-MultiWaySyntenyDisplay"
+          "displayId": "celegans_minigraph_walks-MultiWaySyntenyDisplay",
+          "encoding": {
+            "color": {
+              "field": "jexl:feature.sequence_id < 0.95 ? 'low' : 'ok'",
+              "scale": {
+                "domain": ["low", "ok"],
+                "range": ["#d62728", "goldenrod"],
+                "names": ["under 95%", "95% or more"]
+              },
+              "legend": {
+                "title": "Identity to the ce11 gene"
+              }
+            }
+          }
         }
       ]
     },
@@ -908,12 +976,24 @@
       },
       "displayDefaults": {
         "height": 170,
-        "pileup": { "show": false },
+        "pileup": {
+          "show": false
+        },
         "coverage": {
           "height": 60,
-          "encoding": { "y": { "scale": { "domainMin": 0, "domainMax": 100 } } }
+          "encoding": {
+            "y": {
+              "scale": {
+                "domainMin": 0,
+                "domainMax": 100
+              }
+            }
+          }
         },
-        "readConnections": { "show": true, "mark": "link" }
+        "readConnections": {
+          "show": true,
+          "mark": "link"
+        }
       }
     },
     {
@@ -927,12 +1007,57 @@
       },
       "displayDefaults": {
         "height": 170,
-        "pileup": { "show": false },
+        "pileup": {
+          "show": false
+        },
         "coverage": {
           "height": 60,
-          "encoding": { "y": { "scale": { "domainMin": 0, "domainMax": 40 } } }
+          "encoding": {
+            "y": {
+              "scale": {
+                "domainMin": 0,
+                "domainMax": 40
+              }
+            }
+          }
         },
-        "readConnections": { "show": true, "mark": "link" }
+        "readConnections": {
+          "show": true,
+          "mark": "link"
+        }
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "celegans_liftoff_CB4856",
+      "name": "CB4856 genes (ce11 RefSeq lifted over by Liftoff)",
+      "assemblyNames": ["CB4856"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "https://jbrowse.org/demos/celegans_pangenome/liftoff/CB4856.liftoff.gff3.gz",
+        "csi": true
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "celegans_liftoff_DL238",
+      "name": "DL238 genes (ce11 RefSeq lifted over by Liftoff)",
+      "assemblyNames": ["DL238"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "https://jbrowse.org/demos/celegans_pangenome/liftoff/DL238.liftoff.gff3.gz",
+        "csi": true
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "celegans_liftoff_QX1211",
+      "name": "QX1211 genes (ce11 RefSeq lifted over by Liftoff)",
+      "assemblyNames": ["QX1211"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "https://jbrowse.org/demos/celegans_pangenome/liftoff/QX1211.liftoff.gff3.gz",
+        "csi": true
       }
     }
   ]
