@@ -361,10 +361,8 @@ export type { TrackWarning, WarningSource } from './trackWarnings.ts'
 export { default as TrackWarningsButton } from './TrackWarningsButton.tsx'
 // The fetch status both comparative views render, so a first load and a
 // refetch look the same in each — see the components for the drift they end.
-export {
-  ComparativeRefetchCorner,
-  default as ComparativeFetchStatus,
-} from './ComparativeFetchStatus.tsx'
+export { default as ComparativeFetchStatus } from './ComparativeFetchStatus.tsx'
+export { default as ComparativeRefetchCorner } from './ComparativeRefetchCorner.tsx'
 export type { ComparativeStatusModel } from './ComparativeFetchStatus.tsx'
 export { COLOR_MODES, VALUE_MODES_LABEL } from './colorModes.ts'
 export type { ColorModeSurface, SyntenyColorSurface } from './colorModes.ts'

@@ -65,8 +65,7 @@ export type ReadConnectionsWidthScale =
 // below in a band under it. Each layer holds its own setting, and only junctions
 // has 'auto', which sends a junction below where it would cross another; arcs
 // have no such side assignment, so one shared enum would offer them a value
-// that means nothing. Junctions's list sits beside the side-assignment algorithm
-// it selects.
+// that means nothing.
 export const READ_CONNECTIONS_PLACEMENTS = [
   'overlay',
   'above',
@@ -74,10 +73,17 @@ export const READ_CONNECTIONS_PLACEMENTS = [
 ] as const
 export type ReadConnectionsPlacement =
   (typeof READ_CONNECTIONS_PLACEMENTS)[number]
-export {
-  JUNCTIONS_PLACEMENTS,
-  type JunctionsPlacement,
-} from '../features/junctions/junctions.ts'
+
+// 'overlay' draws every arc over the coverage band, 'above' in a reserved strip
+// above it, 'below' in the reserved strip below it, 'auto' splits each junction
+// to minimize crossings.
+export const JUNCTIONS_PLACEMENTS = [
+  'overlay',
+  'above',
+  'below',
+  'auto',
+] as const
+export type JunctionsPlacement = (typeof JUNCTIONS_PLACEMENTS)[number]
 
 // Whether a point feature (mismatch / small insertion) may intercept a
 // click/hover. Clickable when zoomed to base level (bpPerPx <= 1), when

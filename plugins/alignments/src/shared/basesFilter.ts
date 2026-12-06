@@ -8,7 +8,6 @@ import {
   basesEntryProblems,
   valuesOf,
 } from './basesFilterRules.ts'
-import { EVERY_CONTEXT } from './modificationData.ts'
 
 import type { BasesFilter } from './types.ts'
 import type {
@@ -19,6 +18,8 @@ import type {
 import type { CytosineContextLevel } from '@jbrowse/modifications-utils'
 
 export { CODE, CONTEXT, PROBABILITY } from './basesFilterRules.ts'
+
+const EVERY_CONTEXT: readonly CytosineContextLevel[] = ['CG', 'CHG', 'CHH']
 
 /**
  * What `pileup.bases.filter` applies with nothing written: calls of

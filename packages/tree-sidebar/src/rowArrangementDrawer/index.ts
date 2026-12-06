@@ -1,13 +1,16 @@
+import { createElement, lazy } from 'react'
+
 import { ConfigurationSchema } from '@jbrowse/core/configuration'
 import { WidgetType } from '@jbrowse/core/pluggableElementTypes'
 import { lazyWithPreload } from '@jbrowse/core/util/lazyWithPreload'
 
 import RowArrangementHeading from './RowArrangementHeading.tsx'
-import rowArrangementHelp from './RowArrangementHelp.tsx'
 import { ROW_ARRANGEMENT_WIDGET } from './constants.ts'
 import { stateModelFactory } from './stateModel.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
+
+const RowArrangementHelp = lazy(() => import('./RowArrangementHelp.tsx'))
 
 /**
  * #api
@@ -23,7 +26,8 @@ export function registerRowArrangementWidget(pluginManager: PluginManager) {
         discardOnClose: true,
         minimalHeader: true,
         HeadingComponent: RowArrangementHeading,
-        helpText: rowArrangementHelp,
+        helpText: (widget: unknown) =>
+          createElement(RowArrangementHelp, { widget }),
         configSchema: ConfigurationSchema(ROW_ARRANGEMENT_WIDGET, {}),
         stateModel: stateModelFactory(pluginManager),
         ReactComponent: lazyWithPreload(

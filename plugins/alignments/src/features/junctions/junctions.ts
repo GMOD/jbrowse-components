@@ -24,22 +24,11 @@ import {
   spliceMotifStrand,
 } from './motif.ts'
 
+import type { JunctionsPlacement } from '../../LinearAlignmentsDisplay/constants.ts'
 import type { WorkerPileupData } from '../../RenderAlignmentDataRPC/types.ts'
 import type { JunctionFilter } from '../../shared/types.ts'
 import type { CanonicalRefName } from '../arcs/arcTypes.ts'
 import type { JunctionKind, JunctionSplitClass } from './junctionClass.ts'
-
-// Junction placement, owned here because it selects the assignment algorithm
-// below (the display imports it via constants.ts): 'overlay' draws every arc
-// over the coverage band, 'above' in a reserved strip above it, 'below' in the
-// reserved strip below it, 'auto' splits each junction to minimize crossings.
-export const JUNCTIONS_PLACEMENTS = [
-  'overlay',
-  'above',
-  'below',
-  'auto',
-] as const
-export type JunctionsPlacement = (typeof JUNCTIONS_PLACEMENTS)[number]
 
 // A junction's identity. refName is part of it because two chromosomes on
 // screen share nothing but a bp number line. A junction other than a splice

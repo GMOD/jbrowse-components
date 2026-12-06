@@ -23,19 +23,6 @@ export function listedRows(
   })
 }
 
-/**
- * Whether the drawer lists rows, which it does unless one row or none has a
- * plot color to show in their place.
- */
-export function showsRowTable(
-  display: Pick<
-    RowArrangementDisplay,
-    'discoveredRows' | 'rowArrangementPlotColor'
-  >,
-) {
-  return display.discoveredRows.length > 1 || !display.rowArrangementPlotColor
-}
-
 /** Whether the display's `rows` declares `member`; MAF's has no hides. */
 export function hasRowsMember(
   display: Pick<RowArrangementDisplay, 'configuration'>,

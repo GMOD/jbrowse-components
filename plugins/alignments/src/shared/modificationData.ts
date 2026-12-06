@@ -12,12 +12,6 @@ export interface ModificationData {
   base: string
 }
 
-export const EVERY_CONTEXT: readonly CytosineContextLevel[] = [
-  'CG',
-  'CHG',
-  'CHH',
-]
-
 // Cytosine contexts offered wherever methylation is colored (the fill-unmarked
 // view and bisulfite). CpG is the default; CHG/CHH cover plant methylation, and
 // non-CpG both plant CHG + CHH and neuronal mCH.

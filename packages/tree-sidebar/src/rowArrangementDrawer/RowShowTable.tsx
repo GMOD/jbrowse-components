@@ -28,6 +28,7 @@ import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
 import FilterAltIcon from '@mui/icons-material/FilterAlt'
 import MoreVertIcon from '@mui/icons-material/MoreVert'
 import { Checkbox, TextField, Tooltip } from '@mui/material'
+import { computed } from 'mobx'
 import { observer } from 'mobx-react'
 
 import { orderOver } from '../TreeSidebarMixin.ts'
@@ -58,6 +59,7 @@ import type {
   VirtualTableColumn,
   VirtualTableLeading,
 } from '@jbrowse/core/ui/VirtualTable'
+import type { IComputedValue } from 'mobx'
 
 const SWATCH_WIDTH = 32
 const MIN_TABLE_HEIGHT = 120
@@ -266,9 +268,11 @@ const HeaderMenu = observer(function HeaderMenu({
 // nothing else in the table
 const RowShowBox = observer(function RowShowBox({
   model,
+  shownCount,
   name,
 }: {
   model: RowShowingModel
+  shownCount: IComputedValue<number>
   name: string
 }) {
   const { classes } = useStyles()
@@ -277,7 +281,7 @@ const RowShowBox = observer(function RowShowBox({
     model.hiddenSet,
     model.liveDisplay()?.rowAlias,
   )
-  const last = !hidden && model.shownCount === 1
+  const last = !hidden && shownCount.get() === 1
   const box = (
     <Checkbox
       size="small"
@@ -439,6 +443,19 @@ const RowShowTable = observer(function RowShowTable({
 }) {
   const { classes } = useStyles()
   const [wrappers] = useState(() => new WeakMap<Row, TableRow>())
+  const [shownCount] = useState(() =>
+    computed(() => {
+      const live = model.liveDisplay()
+      return live
+        ? narrowRows(live.arrangedRows, {
+            kept: live.rowFocus ?? [],
+            hidden: model.hidden,
+            filter: live.rowFilter,
+            rowAlias: live.rowAlias,
+          }).length
+        : 0
+    }),
+  )
   const [query, setQuery] = useState('')
   const all = display.arrangedRows
   const rows = listedRows(display)
@@ -585,7 +602,9 @@ const RowShowTable = observer(function RowShowTable({
   const leading: VirtualTableLeading<TableRow> = {
     width: 28,
     header: () => <HeaderShowBox model={model} />,
-    cell: ({ row }) => <RowShowBox model={model} name={row.name} />,
+    cell: ({ row }) => (
+      <RowShowBox model={model} shownCount={shownCount} name={row.name} />
+    ),
   }
 
   const matches = overflows ? searchMatcher(query) : undefined

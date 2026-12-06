@@ -8,9 +8,10 @@ import {
 } from './junctions.ts'
 import { SPLICE_MOTIF_NON_CANONICAL } from './motif.ts'
 
+import type { JunctionsPlacement } from '../../LinearAlignmentsDisplay/constants.ts'
 import type { JunctionRecord } from '../../RenderAlignmentDataRPC/pileupData.fixture.ts'
 import type { CategoryFilter, JunctionFilter } from '../../shared/types.ts'
-import type { RegionJunctions, JunctionsPlacement } from './junctions.ts'
+import type { RegionJunctions } from './junctions.ts'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 
 // [start, end, count] per junction, plus whatever this test cares about of the

@@ -1,9 +1,8 @@
 import { DisplayUIProvider } from '@jbrowse/display-ui'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 
-import ComparativeFetchStatus, {
-  ComparativeRefetchCorner,
-} from './ComparativeFetchStatus.tsx'
+import ComparativeFetchStatus from './ComparativeFetchStatus.tsx'
+import ComparativeRefetchCorner from './ComparativeRefetchCorner.tsx'
 
 import type { ComparativeStatusModel } from './ComparativeFetchStatus.tsx'
 import type { ReactNode } from 'react'

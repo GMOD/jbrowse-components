@@ -102,10 +102,22 @@ export function isRowArrangementWidget(
 export interface RowShowingModel {
   hidden: readonly string[]
   hiddenSet: ReadonlySet<string>
-  shownCount: number
   liveDisplay: () => RowArrangementDisplay | undefined
   toggleHidden: (name: string) => void
   editHidden: (names: readonly string[]) => void
   flushHidden: () => void
   showOnly: (name: string) => void
+}
+
+/**
+ * Whether the drawer lists rows, which it does unless one row or none has a
+ * plot color to show in their place.
+ */
+export function showsRowTable(
+  display: Pick<
+    RowArrangementDisplay,
+    'discoveredRows' | 'rowArrangementPlotColor'
+  >,
+) {
+  return display.discoveredRows.length > 1 || !display.rowArrangementPlotColor
 }

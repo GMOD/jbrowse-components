@@ -6,9 +6,7 @@ import {
   types,
 } from '@jbrowse/mobx-state-tree'
 
-import { narrowRows } from '../rows/narrowRows.ts'
-import { showsRowTable } from './rowShowing.ts'
-import { isRowArrangementDisplay } from './types.ts'
+import { isRowArrangementDisplay, showsRowTable } from './types.ts'
 
 import type { RowArrangementDisplay } from './types.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
@@ -110,22 +108,6 @@ export function widgetModelOver<T extends IAnyComplexType>(displayType: T) {
        */
       get hiddenSet(): ReadonlySet<string> {
         return new Set(self.hidden)
-      },
-      /**
-       * #getter
-       * How many rows show with the pending hides applied, which the last
-       * shown row's checkbox guards.
-       */
-      get shownCount(): number {
-        const display = self.liveDisplay()
-        return display
-          ? narrowRows(display.arrangedRows, {
-              kept: display.rowFocus ?? [],
-              hidden: self.hidden,
-              filter: display.rowFilter,
-              rowAlias: display.rowAlias,
-            }).length
-          : 0
       },
     }))
     .actions(self => ({

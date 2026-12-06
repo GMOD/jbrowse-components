@@ -1,8 +1,8 @@
 import { Typography } from '@mui/material'
 import { observer } from 'mobx-react'
 
-import { hasRowsMember, showsRowTable } from './rowShowing.ts'
-import { isRowArrangementWidget } from './types.ts'
+import { hasRowsMember } from './rowShowing.ts'
+import { isRowArrangementWidget, showsRowTable } from './types.ts'
 
 const RowsHelp = observer(function RowsHelp({
   hides,
@@ -42,7 +42,11 @@ const PlotHelp = (
 )
 
 /** The drawer's ? text for what it shows: the rows, or a lone plot's colors. */
-export default function rowArrangementHelp(widget: unknown) {
+const RowArrangementHelp = observer(function RowArrangementHelp({
+  widget,
+}: {
+  widget: unknown
+}) {
   const display = isRowArrangementWidget(widget)
     ? widget.liveDisplay()
     : undefined
@@ -55,4 +59,6 @@ export default function rowArrangementHelp(widget: unknown) {
       labelOnly={!!display && !display.rowColorPaintsMarks}
     />
   )
-}
+})
+
+export default RowArrangementHelp
