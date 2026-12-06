@@ -1,6 +1,6 @@
 ---
 name: jb-cut-to-mst-handles
-description: "jb becomes handles on the MST tree: setSession is gone (landed); the cut of view/trackModel/visibleRegions/inspect/listTracks/addTrack-showing and the visibleRegions rename sit on unlanded worktree branches, unreviewed; a launchTrack/navToLocString reshape is ruled but unbuilt."
+description: "jb becomes handles on the MST tree: setSession is gone (landed); the visibleRegions/visibleBlocks rename has landed; the cut of view/trackModel/visibleRegions/inspect/listTracks/addTrack-showing sits on an unlanded worktree branch, unreviewed; a launchTrack/navToLocString reshape is ruled but unbuilt."
 ---
 
 # jb cut back to handles on the MST tree
@@ -27,14 +27,11 @@ only calls that ran; agent prose matches the code (single-object
   the parked idea unfinished). Not reviewed, not gated. Finish it per
   `cut-brief.md` "How to do each cut", then an Opus review and `jb-test`,
   `jb-test --types`, `pnpm verify --full` on ada.
-- **The rename, landed since (`visibleBlocks`, e92754d151).** LGV `visibleRegions` is
+- **The rename, landed (e81d2e42c5, e92754d151).** LGV `visibleRegions` is
   whole-base (was `visibleWholeBaseRegions`); the pixel family is
-  `visibleRegionsPx` on the LGV, dotplot axis and ring host. Typecheck clean on
-  ada; its review was stopped before reporting. Ruled since: rename
-  `visibleRegionsPx` to `visibleBlocks` (Px is false on the dotplot axis;
-  "block" is core's word), not yet done.
-  `jbrowse-plugin-tview` reads `visibleWholeBaseRegions` (3 source files, 2
-  tests); patch it after the next beta publishes (Colin: rarely used).
+  `visibleBlocks` on the LGV, dotplot axis and ring host.
+  `jbrowse-plugin-tview` already prefers `visibleWholeBaseRegions` and falls
+  back to `visibleRegions`.
 
 ## Next
 
