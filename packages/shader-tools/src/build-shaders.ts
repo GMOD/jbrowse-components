@@ -88,6 +88,7 @@ import {
   undecidedFunctions,
 } from './shader-codegen/jsSkips.ts'
 import {
+  assertDirectivesKnown,
   assertOutPathsUnique,
   parseBlend,
   parseCoverage,
@@ -1107,6 +1108,9 @@ async function build({ paths: argPaths, useCache, validators }: BuildOptions) {
     const source = readFileSync(p, 'utf8')
     return { path: p, source, imports: resolveImports(p, source) }
   })
+  for (const file of files) {
+    assertDirectivesKnown(rel(file.path), file.source)
+  }
   assertOutPathsUnique(files)
   const toolHash = hashOwnSources()
   const keyOf = (stamp: string) =>

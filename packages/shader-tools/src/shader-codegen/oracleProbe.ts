@@ -379,3 +379,15 @@ export function agrees(
     Math.abs(a - b) <= Math.max(REL_TOLERANCE * outScale, F32_EPS * inScale)
   )
 }
+
+const FLOAT_RETURNS = new Set(['float', 'float2'])
+
+/** An integer or boolean result is exact on both sides, so it gets no slack. */
+export function returnAgrees(
+  returnType: string,
+  js: number,
+  cpp: number,
+  floatArgs: readonly number[],
+) {
+  return FLOAT_RETURNS.has(returnType) ? agrees(js, cpp, floatArgs) : js === cpp
+}

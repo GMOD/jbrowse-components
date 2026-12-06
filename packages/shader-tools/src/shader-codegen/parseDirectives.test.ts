@@ -1,4 +1,5 @@
 import {
+  assertDirectivesKnown,
   assertOutPathsUnique,
   parseBlend,
   parseCoverage,
@@ -604,5 +605,64 @@ describe('resolveTextureFilters', () => {
         ['strip'],
       ),
     ).toThrow(/unknown value 'bilinear' \(supported: linear, nearest/)
+  })
+})
+
+describe('assertDirectivesKnown', () => {
+  test('accepts every directive, and a repeat of the per-item ones', () => {
+    expect(() => {
+      assertDirectivesKnown(
+        'a.slang',
+        [
+          '//! targets: wgsl',
+          '//! export-consts: A',
+          '//! js-export: f',
+          '//! js-export-out: packages/x/f.generated.ts',
+          '//! layout-out: packages/x/layout.generated.ts',
+          '//! consts-out: packages/x/consts.generated.ts',
+          '//! topology: triangle-strip',
+          '//! blend: max',
+          '//! coverage: analytic',
+          '//! instance-writer',
+          '//! js-skip: g -- clip space',
+          '//! js-skip: h -- clip space',
+          '//! oracle-skip: f -- a floor step',
+          '//! oracle-skip: k -- a floor step',
+          '//! texture-filter: colorRamp linear',
+          '//! texture-filter: rowTable nearest',
+          '// an ordinary comment',
+        ].join('\n'),
+      )
+    }).not.toThrow()
+  })
+
+  test('refuses a misspelled directive, which would read as absent', () => {
+    expect(() => {
+      assertDirectivesKnown('a.slang', '//! blnd: max')
+    }).toThrow(/a\.slang: '\/\/! blnd' is not a directive.*blend/)
+    expect(() => {
+      assertDirectivesKnown('a.slang', '//! target: wgsl')
+    }).toThrow(/'\/\/! target' is not a directive/)
+  })
+
+  test('names the bare marker, not the line under it', () => {
+    expect(() => {
+      assertDirectivesKnown('a.slang', '//!\nfloat x;')
+    }).toThrow(/'\/\/! ' is not a directive/)
+  })
+
+  test('refuses an indented directive', () => {
+    expect(() => {
+      assertDirectivesKnown('a.slang', '  //! blend: max')
+    }).toThrow(/'\/\/! blend' is indented/)
+  })
+
+  test('refuses a second line of a directive read once', () => {
+    expect(() => {
+      assertDirectivesKnown(
+        'a.slang',
+        '//! export-consts: A\n//! export-consts: B',
+      )
+    }).toThrow(/'\/\/! export-consts' appears twice/)
   })
 })

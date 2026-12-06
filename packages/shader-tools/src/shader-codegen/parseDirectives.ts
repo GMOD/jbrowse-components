@@ -750,3 +750,50 @@ export function assertOutPathsUnique(
     }
   }
 }
+
+const REPEATABLE_DIRECTIVES = new Set([
+  'js-skip',
+  'oracle-skip',
+  'texture-filter',
+])
+const DIRECTIVE_NAMES = [
+  'targets',
+  'export-consts',
+  'js-export',
+  'topology',
+  'blend',
+  'coverage',
+  'instance-writer',
+  ...REPEATABLE_DIRECTIVES,
+  ...OUT_DIRECTIVES.map(kind => `${kind}-out`),
+]
+
+/**
+ * Each parser above looks for its own name at the start of a line and takes
+ * the first match, so a misspelled, indented or second directive reads as
+ * absent and the shader gets the default.
+ */
+export function assertDirectivesKnown(label: string, source: string) {
+  const seen = new Set<string>()
+  const problems = [
+    ...source.matchAll(/^([ \t]*)\/\/![ \t]*([\w-]*)/gm),
+  ].flatMap(m => {
+    const indent = m[1]!
+    const name = m[2]!
+    const repeated = seen.has(name) && !REPEATABLE_DIRECTIVES.has(name)
+    seen.add(name)
+    return !DIRECTIVE_NAMES.includes(name)
+      ? [`'//! ${name}' is not a directive`]
+      : indent
+        ? [`'//! ${name}' is indented, and a directive starts its line`]
+        : repeated
+          ? [`'//! ${name}' appears twice, and only the first is read`]
+          : []
+  })
+  if (problems.length > 0) {
+    throw new Error(
+      `${label}: ${problems.join('; ')}. The directives are ` +
+        `${DIRECTIVE_NAMES.join(', ')}.`,
+    )
+  }
+}

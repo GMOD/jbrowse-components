@@ -32,10 +32,10 @@ import path from 'node:path'
 
 import {
   RETURN_WIDTH,
-  agrees,
   buildOracleMain,
   buildProbeEntry,
   resolveCppName,
+  returnAgrees,
   stripEntryPoints,
 } from './shader-codegen/oracleProbe.ts'
 import {
@@ -296,7 +296,9 @@ async function checkShader(cxx: string, slangPath: string, source: string) {
       const floatArgs = args.filter((_, i) => fn.paramTypes[i] === 'float')
       if (
         jsOut.length !== cppOut.length ||
-        !jsOut.every((v, i) => agrees(v, cppOut[i]!, floatArgs))
+        !jsOut.every((v, i) =>
+          returnAgrees(fn.returnType, v, cppOut[i]!, floatArgs),
+        )
       ) {
         mismatches.push({ fn: name!, args, cpp: cppOut, js: [...jsOut] })
       }

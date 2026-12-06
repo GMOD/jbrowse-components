@@ -3,6 +3,7 @@ import {
   buildOracleMain,
   buildProbeEntry,
   resolveCppName,
+  returnAgrees,
   stripEntryPoints,
 } from './oracleProbe.ts'
 
@@ -212,5 +213,26 @@ describe('agrees admits the rounding an input magnitude carries', () => {
   test('a non-finite float argument does not widen the slack to everything', () => {
     expect(agrees(0, 1, [Infinity])).toBe(false)
     expect(agrees(0, 1, [Number.NaN])).toBe(false)
+  })
+})
+
+describe('returnAgrees gives an integer or boolean result no slack', () => {
+  test('an integer off by one fails at any magnitude', () => {
+    expect(returnAgrees('uint', 2147483648, 2147483647, [])).toBe(false)
+    expect(returnAgrees('int', 100000, 100001, [65536])).toBe(false)
+    expect(returnAgrees('bool', 1, 0, [])).toBe(false)
+  })
+
+  test('equal integers agree, a negative zero included', () => {
+    expect(returnAgrees('uint', 4294967295, 4294967295, [])).toBe(true)
+    expect(returnAgrees('int', -0, 0, [])).toBe(true)
+  })
+
+  test('a float result keeps the float tolerance', () => {
+    expect(returnAgrees('float', 100, 101, [])).toBe(false)
+    expect(
+      returnAgrees('float', 0.38333333333332575, 0.38336181640625, [65536]),
+    ).toBe(true)
+    expect(returnAgrees('float2', 1, 1 + 1e-7, [])).toBe(true)
   })
 })
