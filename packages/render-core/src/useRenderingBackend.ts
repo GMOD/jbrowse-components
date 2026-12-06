@@ -421,7 +421,7 @@ export function useRenderingBackend<
             // manual Retry) instead of a silently-blank canvas. Not gated on
             // contextLostRef, so it never auto-retries — an OOM recurs on retry.
             r.setErrorHandler(e => {
-              if (nodeAlive(model)) {
+              if (!cancelled && nodeAlive(model)) {
                 model.setRenderError(e)
               }
             })

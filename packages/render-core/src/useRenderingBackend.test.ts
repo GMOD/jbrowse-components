@@ -467,6 +467,27 @@ describe('useRenderingBackend', () => {
     expect(model.renderError).toBeUndefined()
   })
 
+  test('a disposed backend cannot report a render error', async () => {
+    const setErrorHandler = jest.fn<void, [(error: Error) => void]>()
+    const factory = jest
+      .fn()
+      .mockResolvedValue({ dispose: jest.fn(), setErrorHandler })
+    const model = createReactiveModel()
+    const { result } = renderHook(() => useRenderingBackend(factory, model))
+    act(() => {
+      result.current.canvasRef(document.createElement('canvas'))
+    })
+    await act(async () => {})
+    const report = setErrorHandler.mock.calls[0]![0]
+
+    act(() => {
+      result.current.canvasRef(null)
+    })
+    report(new Error('out of memory, reported after dispose'))
+
+    expect(model.renderError).toBeUndefined()
+  })
+
   test('does not report a context loss across a pagehide teardown', async () => {
     const factory = createMockFactory()
     const model = createReactiveModel()
