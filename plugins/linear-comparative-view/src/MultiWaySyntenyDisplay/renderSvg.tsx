@@ -14,6 +14,11 @@ import type { MultiWaySyntenyDisplayModel } from './model.ts'
 import type { LgvSvgBodyProps } from '@jbrowse/display-kit/renderDisplaySvg'
 import type { ExportSvgDisplayOptions } from '@jbrowse/display-kit/types'
 
+// @mui/icons-material WarningAmber, on its 24 px grid
+const WARNING_AMBER_PATH =
+  'M12 5.99 19.53 19H4.47zM12 2 1 21h22zM13 16h-2v2h2zm0-6h-2v5h2z'
+const NOTICE_ICON_PX = KEY_FONT_PX + 2
+
 // the export path's lazy boundary: the model reaches this through one import()
 export async function renderMultiWaySvg(
   model: MultiWaySyntenyDisplayModel,
@@ -58,19 +63,27 @@ function MultiWaySvgBody({
       />
       <g transform={`translate(0 ${-model.scrollTop})`}>
         {model.repeatNotice !== undefined && model.keyBandPx > 0 ? (
-          <SvgHaloText
-            x={4}
-            y={
-              (KEY_LINE_PX - KEY_FONT_PX) / 2 +
-              KEY_FONT_PX * TEXT_BASELINE_RATIO
-            }
-            fontSize={KEY_FONT_PX}
-            fill={bandPalette.warning.main}
-            halo={halo}
-            haloWidth={GENE_LABEL_HALO_PX * 2}
-          >
-            {model.repeatNotice}
-          </SvgHaloText>
+          <>
+            <path
+              data-testid="multiway-repeat-notice-icon"
+              d={WARNING_AMBER_PATH}
+              fill={bandPalette.warning.main}
+              transform={`translate(4 ${(KEY_LINE_PX - NOTICE_ICON_PX) / 2}) scale(${NOTICE_ICON_PX / 24})`}
+            />
+            <SvgHaloText
+              x={4 + NOTICE_ICON_PX + 3}
+              y={
+                (KEY_LINE_PX - KEY_FONT_PX) / 2 +
+                KEY_FONT_PX * TEXT_BASELINE_RATIO
+              }
+              fontSize={KEY_FONT_PX}
+              fill={ink}
+              halo={halo}
+              haloWidth={GENE_LABEL_HALO_PX * 2}
+            >
+              {model.repeatNotice}
+            </SvgHaloText>
+          </>
         ) : null}
         <SvgLaneHeaders
           rows={model.laneHeaderRows}

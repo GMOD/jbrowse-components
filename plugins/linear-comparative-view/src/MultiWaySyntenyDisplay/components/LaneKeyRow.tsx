@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { bandInk, bandPalette } from '@jbrowse/synteny-core'
 import HelpIcon from '@mui/icons-material/Help'
+import WarningAmberIcon from '@mui/icons-material/WarningAmber'
 import { IconButton, Tooltip } from '@mui/material'
 import { observer } from 'mobx-react'
 
@@ -85,9 +86,18 @@ const LaneKeyRow = observer(function LaneKeyRow({
             flex: '1 1 0',
             minWidth: 0,
             height: KEY_LINE_PX,
-            color: bandPalette.warning.main,
+            color: bandInk().text,
           }}
         >
+          <WarningAmberIcon
+            data-testid="multiway-repeat-notice-icon"
+            sx={{
+              flex: 'none',
+              fontSize: KEY_FONT_PX + 2,
+              marginRight: '3px',
+              color: bandPalette.warning.main,
+            }}
+          />
           <span
             title={model.repeatNotice}
             style={{

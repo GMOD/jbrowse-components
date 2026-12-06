@@ -2,7 +2,7 @@ import '@testing-library/jest-dom'
 
 import { createJBrowseTheme } from '@jbrowse/core/ui'
 import { SimpleFeature } from '@jbrowse/core/util'
-import { bandPalette } from '@jbrowse/synteny-core'
+import { bandInk, bandPalette } from '@jbrowse/synteny-core'
 import { ThemeProvider } from '@mui/material'
 import { fireEvent, render, screen } from '@testing-library/react'
 
@@ -102,7 +102,7 @@ test('the key row draws nothing where no lane is placed', () => {
 })
 
 test.each(['light', 'dark'] as const)(
-  'in the %s theme the repeat notice is warning text on the band ground, with a help button whose hover or focus explains it',
+  'in the %s theme the repeat notice is band text behind a warning-colored icon, with a help button whose hover or focus explains it',
   async mode => {
     const display = await repeatNoticeDisplay()
     expect(display.repeatNotice).toBe(REPEAT_NOTICE)
@@ -115,7 +115,10 @@ test.each(['light', 'dark'] as const)(
     )
     const notice = screen.getByTestId('multiway-repeat-notice')
     expect(notice).toHaveTextContent(REPEAT_NOTICE)
-    expect(notice).toHaveStyle({ color: bandPalette.warning.main })
+    expect(notice).toHaveStyle({ color: bandInk().text })
+    expect(screen.getByTestId('multiway-repeat-notice-icon')).toHaveStyle({
+      color: bandPalette.warning.main,
+    })
     const help = screen.getByRole('button', {
       name: 'Why some repeated sequence has no ribbon',
     })

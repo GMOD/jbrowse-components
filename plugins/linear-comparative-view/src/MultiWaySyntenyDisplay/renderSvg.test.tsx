@@ -402,7 +402,7 @@ test("the export's bands span the view's width, not the track's", async () => {
   expect(Number(band?.[1])).toBe(width)
 })
 
-test('the SVG export draws the repeat notice in the warning color, in the key band it keeps for it', async () => {
+test('the SVG export draws the repeat notice in the band text color behind a warning-colored icon, in the key band it keeps for it', async () => {
   const display = await repeatNoticeDisplay()
   expect(display.svgControlsStrip.height).toBe(0)
   const node = await display.renderSvg()
@@ -411,6 +411,11 @@ test('the SVG export draws the repeat notice in the warning color, in the key ba
     text => text.textContent === REPEAT_NOTICE,
   )
   expect(notice.map(text => text.getAttribute('fill'))).toContain(
-    bandPalette.warning.main,
+    bandInk().text,
   )
+  expect(
+    container
+      .querySelector('[data-testid="multiway-repeat-notice-icon"]')
+      ?.getAttribute('fill'),
+  ).toBe(bandPalette.warning.main)
 })
