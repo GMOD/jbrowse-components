@@ -121,6 +121,31 @@ test('an event counts its loci, ends a window apart sharing one', () => {
   ).not.toBeNull()
 })
 
+test('given stops stand the event row down, as they do its launch', () => {
+  const { queryByText } = open(
+    [
+      { refName: 'chr22', pos: 10_250 },
+      { refName: 'chr9', pos: 20_150 },
+    ],
+    true,
+    feature,
+    {
+      event: {
+        label: 'EV1',
+        junctions: [
+          {
+            refName: 'chr22',
+            pos: 10_000,
+            mateRefName: 'chr9',
+            matePos: 20_000,
+          },
+        ],
+      },
+    },
+  )
+  expect(queryByText('Open every locus of EV1')).toBeNull()
+})
+
 test('an empty stops list is no stops given', () => {
   const { queryByText } = open([])
   expect(queryByText(/Opens 0/)).toBeNull()

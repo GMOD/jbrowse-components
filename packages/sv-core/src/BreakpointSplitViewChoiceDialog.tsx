@@ -252,7 +252,7 @@ const BreakpointSplitViewChoiceDialog = observer(
               />
             ) : null}
 
-            {event && isSplitLevel ? (
+            {event && !given && isSplitLevel ? (
               <>
                 <LabeledCheckbox
                   checked={openEvent}
