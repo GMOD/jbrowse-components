@@ -5,8 +5,7 @@ import { launchBreakpointSplitView } from '@jbrowse/sv-core'
 import { breakendSplitViewMenuItem } from './breakendSplitViewMenuItem.ts'
 
 jest.mock('@jbrowse/sv-core', () => ({
-  breakpointSplitViewId: (ownerId: string, assemblyName: string) =>
-    `${ownerId}_${assemblyName}_breakpointsplitview`,
+  ...jest.requireActual('@jbrowse/sv-core'),
   getAssemblyName: () => 'volvox',
   hasBreakpointSplitView: () => true,
   launchBreakpointSplitView: jest.fn(),

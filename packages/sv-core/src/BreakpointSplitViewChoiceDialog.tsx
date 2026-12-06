@@ -103,9 +103,7 @@ const BreakpointSplitViewChoiceDialog = observer(
     // A launcher holding the loci already (a split read's junctions) leaves
     // nothing to infer; its ends a window apart on one contig share a panel,
     // a stop on a contig the assembly lacks gets none, and past two panels, or
-    // short of two placed ends, there is no single row to lay them on. The
-    // single row frames the feature's own junction, so both its ends must be
-    // placed too.
+    // short of two placed ends, there is no single row to lay them on.
     const assembly = session.assemblyManager.get(assemblyName)
     const isPlaced = ({ refName }: { refName: string }) =>
       !assembly?.regions ||
