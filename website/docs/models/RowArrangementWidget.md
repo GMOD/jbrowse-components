@@ -27,7 +27,6 @@ track empties the drawer rather than leaving it writing to a dead node.
 | --- | --- |
 | <span id="getter-hidden">**hidden**</span><br><code>readonly string[]</code> | The `rows.hidden` the checkboxes show: the pending hides while the display's own has not moved since they were made, else its own. |
 | <span id="getter-hiddenset">**hiddenSet**</span><br><code>ReadonlySet&lt;string&gt;</code> |  |
-| <span id="getter-showncount">**shownCount**</span><br><code>number</code> | How many rows show with the pending hides applied, which the last shown row's checkbox guards. |
 
 ## Methods
 
