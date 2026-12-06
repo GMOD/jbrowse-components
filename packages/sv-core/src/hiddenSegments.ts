@@ -1,8 +1,7 @@
-// A split-read connector joining two segments of a read across segments of it
-// the view never fetched: the connector is not a junction of the read, while
-// the relation of its two ends is still measured. Worded once for the
-// alignments display and the breakpoint split view, so the reader who met this
-// finding in one does not have to learn a second phrasing in the other.
+// A split-read connector joining two segments of a read across segments the
+// view never fetched: not a junction of the read, though the relation of its
+// two ends is still measured. Shared wording for the alignments display and the
+// breakpoint split view.
 
 export const THROUGH_HIDDEN_LABEL =
   'Split read (skips parts aligned outside this view)'

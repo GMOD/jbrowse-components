@@ -6,17 +6,12 @@ import type { Assembly } from '@jbrowse/core/assemblyManager/assembly'
 import type { Feature } from '@jbrowse/core/util'
 
 /**
- * One junction, reduced to what a chain walk needs: where its two ends are, and
- * the two record ids that let the walk tell "the way I came" from "another
- * junction that happens to be here".
+ * One junction, reduced to what a chain walk needs: its two ends, and the record
+ * ids that tell "the way I came" from another junction at the same locus.
  *
- * **Both refNames are canonical**, which `junctionFromFeature` is responsible
- * for and is the only way to build one. Every use here needs them to be: the
- * walk compares one junction's refName against another's, `findJunctionsNear`
- * turns a stop back into an RPC region (whose contract is canonical in, adapter
- * name out — see `renameRegionsIfNeeded`), and `navToMultiLevelBreak` looks a
- * stop up in `assembly.regions`. Raw names fail all three, and only the last one
- * fails loudly.
+ * **Both refNames are canonical**; build one only with `junctionFromFeature`.
+ * The walk compares refNames, `findJunctionsNear` turns a stop into an RPC
+ * region, and `navToMultiLevelBreak` looks a stop up in `assembly.regions`.
  */
 export interface Junction {
   id?: string
@@ -26,10 +21,8 @@ export interface Junction {
   mateRefName: string
   matePos: number
   /**
-   * Ids of the caller's assembly contigs supporting this junction — GRIDSS
-   * `BEID`, Esvee `ASMID`. Two junctions sharing one were assembled on one
-   * contig, i.e. the caller phased them cis, which is the one fact the walk
-   * otherwise cannot know at a locus two junctions leave from.
+   * Ids of the caller's assembly contigs supporting this junction (GRIDSS
+   * `BEID`, Esvee `ASMID`). Two junctions sharing one were phased cis.
    */
   assemblyIds?: string[]
   /** which way the sequence each end keeps runs: 1 right, -1 left, 0 unknown */
@@ -49,9 +42,8 @@ export interface ChainStop {
 
 /**
  * The caller's read of the callset the starting record came from. Supplying one
- * is what opts an entry point into chain walking, so a launch site with no way
- * to query the track (a read's SA mate, a spreadsheet row) simply opens the two
- * ends it does know.
+ * opts an entry point into chain walking; without it a launch opens the record's
+ * two ends.
  */
 export type FindJunctionsNear = (region: {
   refName: string
@@ -60,40 +52,24 @@ export type FindJunctionsNear = (region: {
 }) => Promise<Junction[]>
 
 /**
- * How close two breakends have to be to count as the same place.
- *
- * NOT the same number as the reconstruction's junction tolerance (20 bp, which
- * asks whether two READS describe one junction). This asks whether two DIFFERENT
- * junctions leave from one locus, and they leave from either side of whatever
- * short piece of sequence the rearrangement kept there, so the gap is the piece
- * and not caller jitter. Measured on the COLO829 nanomonsv calls, whose der(3)
- * is a closed chr3-chr10-chr12 triangle: 198 bp between the two chr10
- * breakends, 182 bp between the two chr12 ones, 457 bp between the two chr3
- * ones. 1 kb covers those with room and is still far below the 5 kb window a
- * panel defaults to, so a hop always lands inside the panel it came from.
+ * How close two different junctions' breakends have to be to leave from one
+ * locus. They sit either side of the short piece of sequence the rearrangement
+ * kept there, so the gap is that piece, not caller jitter: COLO829's der(3)
+ * triangle has 182-457 bp gaps. Keep it well under the 5 kb default panel
+ * window so a hop lands inside the panel it came from.
  */
 export const BREAKEND_COLOCATION_BP = 1000
 
 /**
  * The junction an SV record describes, or undefined when it names no other end
  * (a single breakend, a symbolic ALT with no END, a plain SNV) or when either
- * end is on a contig the assembly lacks (`hs37d5`, `chrEBV`), which no panel
- * could show and the walk therefore never hops onto. Both ends come
- * from `junctionEnds`, the resolver the split-view launchers use, so a walk
- * and a launch put a record's panels at the same coordinates.
+ * end is on a contig the assembly lacks. Ends come from `junctionEnds`, as the
+ * split-view launchers' do, and both refNames are canonicalized here.
  *
- * Neither refName reaching here is canonical — the mate's is the ALT's
- * spelling, the record's own is the adapter's — so both are resolved through
- * the assembly, which makes this the single place a `Junction` can come from.
- *
- * `id` is the VCF ID only where MATEID pairs records by it. Anywhere else a
- * name is not unique — rows of a BEDPE left at `.`, two STAR-Fusion rows of
- * one gene pair — and a shared one made every candidate read as the record
- * the walk arrived on. Which is what the unwrap is for: a launch out of a jexl
- * callback (the circular view's chord click) holds a `jexlFeatureProxy`, where
- * `feature.id` is the record's `id` DATA field rather than the method, so
- * `id()` threw and the split view never opened. `setSelection` unwraps for the
- * same reason.
+ * `id` is the VCF ID only where MATEID pairs records by it; elsewhere names are
+ * not unique (BEDPE `.`, STAR-Fusion rows of one gene pair). The feature is
+ * unwrapped because a `jexlFeatureProxy`'s `id` is the data field, not the
+ * method.
  */
 export function junctionFromFeature(
   proxiedOrRaw: Feature,
@@ -160,16 +136,12 @@ function endAt(j: Junction, stop: { refName: string; pos: number }) {
     : { pos: j.matePos, keeps: j.mateKeeps ?? 0 }
 }
 
-// How far the two junctions bounding a segment may overlap and still be one
-// molecule's: breakpoint placement and junction microhomology run to a few
-// dozen bases.
+// Breakpoint placement and junction microhomology run to a few dozen bases.
 const JUNCTION_OVERLAP_BP = 50
 
-// Whether a molecule that arrived at a locus by `arrival` can leave it by
-// `leaves`. It runs along the reference from the arrival end the way that end
-// keeps, so the departing end has to keep the opposite way — face back at it —
-// and sit on the arrival's kept side. An end whose kept side is unknown is not
-// held to either.
+// Whether a molecule that arrived by `arrival` can leave by `leaves`: the
+// departing end keeps the opposite way and sits on the arrival's kept side. An
+// unknown kept side is not held to either.
 function continues(arrival: JunctionEndAt, leaves: JunctionEndAt) {
   return (
     arrival.keeps === 0 ||
@@ -181,17 +153,7 @@ function continues(arrival: JunctionEndAt, leaves: JunctionEndAt) {
 
 /**
  * The locus a stop was reached FROM: the end of the arrival junction that is not
- * this stop.
- *
- * A junction is reachable from either end, so which of its two ends the walk
- * came in on is a fact about the HOP and not about the record — and reading it
- * off the record is where this went wrong. It compared against `arrivedBy`'s
- * first end unconditionally, so on a hop taken through the junction's mate end
- * that first end IS the current stop, and a guard meant to refuse the way back
- * asked instead whether a candidate looped onto the stop it left. It therefore
- * worked in one traversal direction and refused nothing in the other, and
- * the direction is decided by which spelling of a reciprocal pair the callset
- * happened to file first.
+ * this stop. Which end the walk came in on belongs to the hop, not the record.
  */
 function arrivedFrom(
   arrivedBy: Junction,
@@ -208,25 +170,14 @@ function arrivedFrom(
  * Which junction the chain leaves this stop by, given every junction with an end
  * at it. Pure, and the whole of the walk's judgment.
  *
- * Returns `undefined` — i.e. the chain ends here — in three cases, and each is a
- * deliberate refusal rather than a missing feature:
+ * Returns `undefined`, ending the chain, when:
  *
- * - **nothing else is here.** The stop is the end of the rearrangement as the
- *   caller described it.
- * - **the only continuation goes back somewhere the chain has already been.**
- *   That is a closed cycle, which the COLO829 der(3) is: chr3 to chr10 to chr12
- *   and the third junction returns to chr3. Following it would add a fourth
- *   panel of a locus panel one already shows.
- * - **more than one junction leaves this stop.** Two continuations mean the
- *   records cannot say which molecule carries which, and picking the closer or
- *   the better-supported one would be this code inventing an answer the caller
- *   declined to give. The reads in the panels are the evidence a reader weighs
- *   instead.
- *
- * The exception to the third is a caller that did not decline: when exactly one
- * of the continuations shares an assembly contig with the junction the walk
- * arrived by (`assemblyIds`), the caller assembled one contig across both, and
- * that is the answer taken.
+ * - nothing else is here
+ * - the only continuation returns to a stop already on the chain (a closed
+ *   cycle)
+ * - more than one destination is open: the records cannot say which molecule
+ *   carries which, so the walk does not guess — unless exactly one shares an
+ *   assembly contig (`assemblyIds`) with the arrival junction. ADR-140
  */
 export function nextJunctionFrom({
   stop,
@@ -244,8 +195,6 @@ export function nextJunctionFrom({
   visited: { refName: string; pos: number }[]
   tolerance?: number
 }): { junction: Junction; next: { refName: string; pos: number } } | undefined {
-  // A junction is reachable from either end, so each candidate is first turned
-  // around to leave from `stop`.
   const onward = candidates.flatMap(j => {
     const fromThisEnd = sameLocus(j, stop, tolerance)
     const fromMateEnd = sameLocus(
@@ -268,10 +217,8 @@ export function nextJunctionFrom({
   const arrivalIds = new Set(
     [arrivedBy?.id, arrivedBy?.mateId].filter(id => id !== undefined),
   )
-  // `visited` holds this locus too, to within the tolerance of whatever
-  // coordinate the previous hop recorded — so the guard below only earns its
-  // place for a candidate sitting past that: one junction filed twice a
-  // kilobase apart, which is what merging two callers gives.
+  // Beyond `visited`, this catches one junction filed twice a kilobase apart,
+  // as merging two callers gives.
   const cameFrom =
     arrivedBy === undefined
       ? undefined
@@ -290,15 +237,8 @@ export function nextJunctionFrom({
   const open = fresh.filter(
     o => !visited.some(v => sameLocus(o.next, v, tolerance)),
   )
-  // Ambiguity is measured over DESTINATIONS, not over records. A reciprocal pair
-  // is one junction written twice, so both spellings are here and both lead to
-  // the same next locus: counted as records that is two ways onward and the walk
-  // stops, which on the COLO829 triangle lost chr12 to a junction it had
-  // correctly found. Counted as places it is one.
-  //
-  // Ambiguity is also measured over what is genuinely OPEN. A branch that only
-  // leads back into the chain is not a second answer, so a closed cycle must not
-  // read as "too many ways onward" either.
+  // Ambiguity counts open destinations, not records: a reciprocal pair is one
+  // junction written twice, and a branch back into the chain is no second answer.
   const destinations: typeof open = []
   for (const o of open) {
     if (!destinations.some(d => sameLocus(d.next, o.next, tolerance))) {
@@ -320,49 +260,22 @@ export function nextJunctionFrom({
 }
 
 /**
- * Walk a chain of co-located junctions outward from one, and return the stops a
- * breakpoint split view should show. Always at least two: the record's own two
- * ends.
+ * Walk a chain of co-located junctions outward from one, both ways, and return
+ * the stops a breakpoint split view should show. Always at least two: the
+ * record's own two ends. Stops past the mate end are walked first and fill
+ * `maxStops` first; stops past the record's own end go in front.
  *
- * `findJunctionsNear` is the caller's read of the same callset the starting
- * record came from. The walk does no fetching, so `nextJunctionFrom` stays a
- * pure decision the tests can hold.
+ * `findJunctionsNear` is the caller's read of the same callset; the walk does
+ * no fetching, so `nextJunctionFrom` stays pure.
  *
- * OUTWARD MEANS BOTH WAYS, and it did not. The walk only ever extended past the
- * record's MATE end, so which of a chain's records a reader clicked decided how
- * much of the chain they were shown: on a four-locus chromoplexy the first
- * record returns all four panels and the last returns two, with nothing saying
- * a shorter answer was the shorter one. Every record of an event is equally the
- * event, so the walk now also extends past the record's own end and puts those
- * stops in front. A closed cycle is unaffected — COLO829's der(3) triangle
- * comes back the way round it always did, because the backward step's only
- * candidate leads to a locus the forward walk already has.
+ * A hop needs a record with an end at the stop. A coordinate-indexed query
+ * returns only records filed at it, so a junction written once, at its other
+ * end, is not found: the walk relies on reciprocal BND pairs or adapters that
+ * file a row under both contigs (`BedpeAdapter`, `StarFusionAdapter`); see
+ * `makeFindJunctionsNear`.
  *
- * Forward first, so the budget below is spent the way it always was whenever
- * the forward walk alone can fill it.
- *
- * **Going both ways is only as good as what `findJunctionsNear` answers with.**
- * A hop needs a record with an END at the stop, and a coordinate-indexed query
- * hands back the records filed AT it — so a callset that writes each junction
- * once, at one of its two ends, extends only as far as it happens to have filed
- * records at loci the walk has already reached. Measured on a four-locus chain
- * written one record per junction: 4 stops from the first record, 3 from the
- * second, 2 from the third. What supplies the missing spelling is a reciprocal
- * BND pair (which is how VCF 4.x writes a breakend, and what every caller in
- * the tree emits) or an adapter that files a row under both of its contigs
- * (`BedpeAdapter`, `StarFusionAdapter`). What has neither is a filtered VCF
- * missing one mate, or a single-record `<TRA>` naming CHR2 — see
- * `makeFindJunctionsNear` for why no query can rescue those.
- *
- * A reader that is not coordinate-indexed has none of this. The SV inspector's
- * sheet holds the whole parsed callset in memory and matches a window against
- * BOTH ends of every junction, so the same four-locus chain returns 4 stops
- * from any of its records — see `SpreadsheetModel`'s `findJunctionsNear`.
- *
- * Bounded by `maxStops` because the input is somebody's VCF: a callset dense in
- * breakends within a kilobase of each other (an amplicon, a chromothriptic
- * shard) is a chain the walk can follow much further than a reader can take in,
- * and every stop is another panel dividing the same viewport height.
+ * `maxStops` bounds dense callsets: every stop is another panel dividing the
+ * same viewport height.
  */
 export async function walkBreakendChain({
   start,
@@ -379,9 +292,8 @@ export async function walkBreakendChain({
     { refName: start.refName, pos: start.pos },
     { refName: start.mateRefName, pos: start.matePos, viaId: start.id },
   ]
-  // `viaId` is which junction was crossed to ARRIVE at a stop, reading the list
-  // top to bottom — so a stop added to the front takes over the one in front of
-  // it, and the new head has nothing above it to have been reached from.
+  // `viaId` is the junction crossed to arrive reading top to bottom, so a stop
+  // unshifted to the front hands its junction to the old head.
   const extend = async (backwards: boolean) => {
     let arrivedBy = start
     while (stops.length < maxStops) {

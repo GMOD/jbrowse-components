@@ -78,24 +78,12 @@ const BreakpointSplitViewChoiceDialog = observer(
     defaultTrackIds?: string[]
     stops?: PanelStop[]
   }) {
-    // ONE STEP. This dialog used to ask its two questions on two screens --
-    // shape, then options -- so opening a split view took a right-click, a menu
-    // item and two more clicks before anything was launched, and the shape
-    // chosen on screen one was no longer visible on screen two. There is no
-    // dependency between the two questions that needs the sequencing: `mirror`
-    // and `focusOnBreakends` are the only shape-specific rows and they swap in
-    // place. So the shapes are a selectable pair at the top of the same dialog
-    // the options and the Open button live in, and the choice stays on screen
-    // while it is being configured.
+    // Shape and options share one screen, so the chosen shape stays visible.
     const [viewType, setViewType] = useState<'split' | 'single'>('split')
     const [copyTracks, setCopyTracks] = useState(true)
     const [mirror, setMirror] = useState(true)
     const [focusOnBreakends, setFocusOnBreakends] = useState(true)
-    // A record describes one junction, and a rearrangement is often several that
-    // leave from each other's loci. Default ON where it is offered at all: the
-    // walk stops on its own at a locus with nothing else there, so on an
-    // isolated translocation it changes nothing, and where it does add a panel
-    // that panel is part of the same shape.
+    // On by default: on an isolated junction the walk adds nothing.
     const [followChain, setFollowChain] = useState(true)
     const [openEvent, setOpenEvent] = useState(true)
     const [windowSize, setWindowSize] = useLocalStorage(
@@ -104,10 +92,8 @@ const BreakpointSplitViewChoiceDialog = observer(
     )
 
     const windowSizeNum = Math.max(0, Number(windowSize) || 0)
-    // A launcher holding the loci already (a split read's junctions) leaves
-    // nothing to infer; its ends a window apart on one contig share a panel,
-    // a stop on a contig the assembly lacks gets none, and past two panels, or
-    // short of two placed ends, there is no single row to lay them on.
+    // Given stops leave nothing to infer; past two panels, or short of two
+    // placed ends, there is no single row to lay them on.
     const assembly = session.assemblyManager.get(assemblyName)
     const isPlaced = ({ refName }: { refName: string }) =>
       !assembly?.regions ||
@@ -128,9 +114,8 @@ const BreakpointSplitViewChoiceDialog = observer(
         isPlaced(ends.own) &&
         isPlaced(ends.mate))
     const isSplitLevel = viewType === 'split' || !offersSingle
-    // Only for the stacked shape. A single-level view lays its loci along one
-    // row, so a third one is more of the row rather than another panel, and
-    // `navToSingleLevelBreak` frames the record's own pair.
+    // Events and chains are stacked-only: a single row frames the record's own
+    // pair.
     const eventChain = (e: SvEvent, regions: { refName: string }[] = []) =>
       eventStops(
         e.junctions,
@@ -147,10 +132,8 @@ const BreakpointSplitViewChoiceDialog = observer(
     const canFollowChain = offersChain && isSplitLevel
 
     const handleLaunch = () => {
-      // `undefined`, not `[]`, when there is no view to copy from: the two are
-      // different answers to "what tracks should this view have", and only the
-      // second one is the reader's. A relaunch rebuilds for the reader's answer
-      // and re-navigates for the absent one — see `openOrReuseSplitView`.
+      // `undefined`, not `[]`, with no view to copy from: `[]` is the reader's
+      // answer and rebuilds; see `openOrReuseSplitView`.
       const tracks = view
         ? copyTracks
           ? getSnapshot(view.tracks)
@@ -281,9 +264,7 @@ const BreakpointSplitViewChoiceDialog = observer(
                     setFollowChain(val)
                   }}
                 />
-                {/* The reader is choosing between two panels and four, and the
-                    difference is a claim about a molecule that the records
-                    alone cannot settle. ADR-140. */}
+                {/* the records alone cannot settle the route. ADR-140 */}
                 <FormHelperText>
                   Infers the route from how close breakends sit in the callset,
                   and stops where two continuations are open.

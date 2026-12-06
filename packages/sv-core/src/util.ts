@@ -33,23 +33,15 @@ export {
 }
 export type { JunctionEnd }
 
-/**
- * What launching a breakpoint split view asks of its host. Stated once because
- * the launch is a chain — dialog, then one of two navigators, then the view
- * reuse — and each link wants a subset of it.
- */
+/** What launching a breakpoint split view asks of its host. */
 export interface BreakpointSplitViewHost
   extends AbstractViewContainer, AssemblyHost, NotificationSink, DialogHost {}
 
 /**
  * #api
  * Screen-x of the far end of a breakend's direction tick at screen-x `x`.
- *
- * `keepsDir` is genomic (see `breakendKeepsDirections`) and `reversed` is what
- * turns it into a screen direction, so both are required: a caller cannot
- * compile without answering the question. A reversed displayed region mirrors
- * the axis, so a tick that ignores it points at the side the derivative
- * discards rather than the side it keeps.
+ * `keepsDir` is genomic (see `breakendKeepsDirections`); `reversed`, required,
+ * is whether the displayed region is reversed, which mirrors it on screen.
  */
 export function breakendTickPx(
   x: number,
@@ -63,11 +55,9 @@ export function breakendTickPx(
 /**
  * #api
  * Where a record's other end is, in the feature's own refName namespace and
- * 0-based like every other coordinate on a feature: the junction `junctionEnds`
- * puts there, so a chord lands where the split view opens.
- *
- * `undefined` when the record names no other end, which is most of a VCF: a
- * plain SNV, or an indel, which is a single span.
+ * 0-based: the junction `junctionEnds` puts there, so a chord lands where the
+ * split view opens. `undefined` when the record names no other end (an SNV, an
+ * indel).
  */
 export function svMateLocus(feature: Feature) {
   const mate = junctionEnds(feature)?.mate
@@ -117,19 +107,11 @@ export function panelIsTurned(keeps: number, side: 'left' | 'right') {
 /**
  * #api
  * A breakend locstring reduced to the form two spellings of one locus compare
- * equal in.
+ * equal in: case-folded, since a record's CHROM and ALT can differ in case
+ * (nanomonsv writes `chr3` and `CHR3`).
  *
- * Case, because that is what the two halves of one record disagree about:
- * nanomonsv writes CHROM `chr3` and spells the same contig `CHR3` inside the ALT
- * bracket, and all 66 BND records of the COLO829 callset the cancer_sv demo
- * serves do it. Case is also the whole of the fallback `getCanonicalRefName`
- * makes, through `lowerCaseRefNameAliases`.
- *
- * For grouping two ends of one junction, not for navigation: `chr10` against
- * `10` still needs an assembly, and the callers here — the overlay's alt
- * matching and its breakend bucketing — hold features and no assembly. A
- * producer that has one resolves properly instead, through
- * `toCanonicalRefName`.
+ * For grouping ends without an assembly, not for navigation: `chr10` against
+ * `10` needs `toCanonicalRefName`.
  */
 export function breakendLocKey(locString: string) {
   return locString.toLowerCase()
@@ -137,10 +119,9 @@ export function breakendLocKey(locString: string) {
 
 /**
  * Resolve a refName read out of a feature or an ALT string through the
- * assembly's aliases, leaving one it doesn't know alone. The two functions that
- * turn a VCF record into coordinates — `getBreakendCoveringRegions` here and
- * `junctionFromFeature` — both apply it to both ends, and share it so they
- * cannot drift into speaking different names for the same locus.
+ * assembly's aliases, leaving one it doesn't know alone. Shared by
+ * `getBreakendCoveringRegions` and `junctionFromFeature` so both name a locus
+ * alike.
  */
 export function toCanonicalRefName(assembly: Assembly) {
   return (ref: string) => assembly.getCanonicalRefName2(ref)
@@ -224,9 +205,7 @@ export async function getBreakendAssemblyRegions({
     pos: lastBaseAtMost(covering.pos, region),
     matePos: lastBaseAtMost(covering.matePos, mateRegion),
   }
-  // the assembly comes back out because resolving a third locus against it is
-  // what a chain walk needs, and awaiting it a second time is a second chance
-  // for the two to be different objects
+  // returned so a chain walk resolves further loci against this same object
   return { assembly, coverage, region, mateRegion }
 }
 
@@ -252,16 +231,8 @@ export function makeTitle(f: Feature) {
 
 /**
  * Whether `BreakpointSplitView` is registered at all, so a launch site can hide
- * a menu item a host without that plugin cannot honor.
- *
- * Reads the env off the node it is given rather than off `getSession(node)`.
- * The env is the tree's, identical from every node in it, so the hop through
- * the session bought nothing — and it made the function throw
- * `no session model found!` for the one caller that already had the session and
- * passed it (the spreadsheet's FeatureMenu), since `getSession` looks for a
- * session *ancestor* and a session has none. That took out five suites: the
- * throw happens during render, so the gate meant to remove an unusable menu
- * item removed the menu.
+ * a menu item a host without that plugin cannot honor. Reads the env off the
+ * node itself, not `getSession(node)`, so a session can be passed.
  */
 export function hasBreakpointSplitView(model: IAnyStateTreeNode) {
   return getEnv(model).pluginManager.viewTypes.has('BreakpointSplitView')
@@ -380,14 +351,10 @@ export function splitRegionAtPosition<
  * #api
  * Stable id for the breakpoint split view a given launcher spawns, so repeated
  * launches from the same place reuse one view instead of stacking a new one
- * each time. `ownerId` is whatever the launcher is: a spreadsheet view (shared
- * by the sheet's row menu and the SV inspector's chord clicks, which then open
- * the same view), or a variant feature widget.
- *
- * Spelling the id out inline works only while it matches this string: the
- * dialog appends a shape suffix to whatever id it receives, so a launcher that
- * respells the prefix opens a second view instead of reusing the first, with no
- * error.
+ * each time. `ownerId` is the launcher: a spreadsheet view (shared by the
+ * sheet's row menu and the SV inspector's chord clicks) or a variant feature
+ * widget. Always build the id here: a respelled prefix silently opens a second
+ * view.
  */
 export function breakpointSplitViewId(ownerId: string, assemblyName: string) {
   return `${ownerId}_${assemblyName}_breakpointsplitview`

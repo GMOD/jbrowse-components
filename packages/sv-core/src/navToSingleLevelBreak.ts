@@ -38,31 +38,14 @@ function singleLevelSnap(feature: Feature, regions: Region[]) {
 
 /**
  * `getBreakendAssemblyRegions`, with the two ends put in the order a single row
- * lays them out and each turned the way the join reads across the seam.
+ * lays them out and each turned the way the join reads across the seam
+ * (`panelIsTurned`, as `pairedEndsLocString`).
  *
- * The turn is `panelIsTurned`, the rule the spreadsheet row menu's
- * `pairedEndsLocString` already applied to the same pair of panels: the end
- * keeping the sequence to its right is reversed on the left, the end keeping its
- * left is reversed on the right. Without it a fusion whose acceptor sits on the
- * minus strand reads outwards from the join in the panel that receives it, which
- * is the picture the row menu was turning panels to avoid.
- *
- * Only across two contigs. This row is sorted into genomic order below and its
- * windows merge where they touch, so on one contig which panel an end lands on
- * is not the record's to say — `pairedEndsLocString` turns such a pair only
- * because it keeps the record's own order and never merges.
- *
- * `gatherOverlaps` groups by refName and, within a refName, sorts by start — so
- * the row reads left to right in genomic order. A BND may name a mate *upstream*
- * of itself (`chr1:2000000  ]chr1:1000000]`, which is the other half of every
- * reciprocal pair), and then the record's own end is the right-hand one. Taken
- * in record order, the two windows below are built backwards: they overlap,
- * merge into everything between the breakends, and the view frames the middle of
- * the deletion rather than either end of it.
- *
- * Only a same-contig pair can be out of order. Across two contigs the row order
- * is the order the regions are handed to `gatherOverlaps`, which is the record's
- * own end first.
+ * Turned only across two contigs: on one contig `gatherOverlaps` sorts the row
+ * into genomic order and merges touching windows, so which panel an end lands
+ * on is not the record's to say. For the same reason a same-contig pair whose
+ * mate is upstream (`]chr1:1000000]` at chr1:2000000) is swapped into genomic
+ * order; across two contigs the row keeps the record's own end first.
  */
 async function orderedBreakendEnds(args: {
   feature: Feature
@@ -84,8 +67,7 @@ async function orderedBreakendEnds(args: {
   const mateRegion = turn(farRegion, ends?.mate.keeps ?? 0, 'right')
   return refName === mateRefName && matePos < pos
     ? {
-        // refName === mateRefName here, so swapping the positions is the whole
-        // of the swap and `region`/`mateRegion` are the same region anyway
+        // one contig, so `region` and `mateRegion` are the same region
         coverage: { ...coverage, pos: matePos, matePos: pos },
         region,
         mateRegion,
@@ -109,9 +91,8 @@ export async function singleLevelFocusedSnapshotFromBreakendFeature({
     session,
     assemblyName,
   })
-  // Each region keeps the side of its breakend that faces the seam: the high
-  // side for the left region and the low side for the right one, swapped when
-  // the region is turned.
+  // Each region keeps the side of its breakend facing the seam: high for the
+  // left, low for the right, swapped when turned.
   const { pos, matePos } = coverage
   const through = (at: number) => at + 1 + windowSize
   const from = (at: number) => Math.max(0, at - windowSize)
@@ -157,13 +138,9 @@ export async function singleLevelEncompassingSnapshotFromBreakendFeature({
 
 /**
  * Frame both breakends with `pad` bp of their region outside each, on the
- * screen side away from the other end. Which coordinate direction that is
- * depends on the region: a turned one runs high to low, so its screen-left
- * padding is the higher coordinate.
- *
- * Resolved to `BpOffset`s — `moveTo`'s units — and clamped into the region
- * holding each breakend: near a contig's end the padded coordinate otherwise
- * names a coordinate no displayed region holds.
+ * screen side away from the other end (the higher coordinate in a turned
+ * region). Clamped into the region holding each breakend, since near a contig's
+ * end the padded coordinate is in no displayed region.
  */
 function frameBreakends({
   view,
@@ -219,16 +196,13 @@ export async function navToSingleLevelBreak({
   windowSize?: number
   session: AbstractViewContainer & AssemblyHost
   /**
-   * The panel's tracks. `undefined` — a launcher with no source view to copy
-   * from — lets a relaunch re-navigate the view it already opened rather than
-   * rebuild it; see `openOrReuseSplitView`.
+   * The panel's tracks. `undefined` (no source view to copy from) lets a
+   * relaunch re-navigate the view it already opened; see `openOrReuseSplitView`.
    */
   tracks?: TrackSnapshot[]
   /**
-   * Tracks the panel opens when the launcher has no source view. Separate from
-   * `tracks` for the reason `navToMultiLevelBreak` spells out: that one doubles
-   * as the reuse-vs-rebuild signal, so these are opened on a view this call
-   * BUILT and a reused one already has them.
+   * Tracks a view this call builds opens when the launcher has no source view;
+   * a reused view already has them.
    */
   defaultTrackIds?: string[]
   focusOnBreakends?: boolean

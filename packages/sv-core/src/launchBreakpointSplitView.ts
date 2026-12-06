@@ -28,11 +28,9 @@ export function launchBreakpointSplitView({
   view?: LinearGenomeViewModel
   stableViewId?: string
   /**
-   * Lets the dialog offer to open the whole chain of co-located junctions rather
-   * than the clicked record's two ends. Supply it from an entry point that can
-   * read the callset the record came from; leave it off and the dialog does not
-   * offer the option at all, which is the honest state for a launch from a read's
-   * SA mate or from a pasted row.
+   * Lets the dialog offer to open the whole chain of co-located junctions. Supply
+   * it only from an entry point that can read the record's callset; without it
+   * the dialog does not offer the option.
    */
   findJunctionsNear?: FindJunctionsNear
   /**
@@ -40,16 +38,7 @@ export function launchBreakpointSplitView({
    * offers a panel per locus of the event, ahead of the inferred chain.
    */
   event?: SvEvent
-  /**
-   * Tracks every panel opens when there is no `view` to copy from. The SV
-   * inspector passes the callset it loaded, so a split view launched from a row
-   * or a chord shows the record that sent it there; without it the panels
-   * arrive at the right loci holding nothing.
-   *
-   * Ids rather than track snapshots, because a snapshot has to carry the track
-   * type and a launcher holding only a trackId would have to go and look it up
-   * — which `showTrack` already does, off the config.
-   */
+  /** Tracks every panel opens when there is no `view` to copy from. */
   defaultTrackIds?: string[]
   /**
    * The loci to open, a panel each in this order, from a launcher that already

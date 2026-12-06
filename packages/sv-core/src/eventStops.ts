@@ -32,8 +32,7 @@ export function distinctJunctions(junctions: Junction[]) {
  * The loci an event visits, one per split-view panel, in `refNameOrder`.
  *
  * Ends within `mergeWithinBp` of each other share a panel, centred between
- * them: the HG008 Severus callset puts the five records of one cluster on two
- * loci, and a panel per breakend would stack one window five times.
+ * them.
  */
 export function eventStops(
   junctions: Junction[],
