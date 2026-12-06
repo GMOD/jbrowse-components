@@ -678,7 +678,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
           assembly: 'ce11',
           loc: 'chrIII:11,100,001-11,145,000',
           tracks: [
-            { trackId: worm.genes, height: 90 },
+            { trackId: worm.genes, height: 170 },
             ...SUP35_LANES.map((trackId, i) => ({
               trackId,
               // the walk track opens as a graph unless told
@@ -693,7 +693,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     readySelector: `body:has([data-testid$="-${SUP35_LANES[0]}"] ${displaySettled('multiway-synteny-display')}) [data-testid$="-${SUP35_LANES[1]}"] ${displaySettled('multiway-synteny-display')}`,
     readyTimeout: 240000,
     viewportWidth: 1400,
-    viewportHeight: 1000,
+    viewportHeight: 1080,
     tooltip: 'hide',
   },
   // ce11 and three strains through the graph as threads, from the walk file
