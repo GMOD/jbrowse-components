@@ -47,13 +47,8 @@ Orientation and building:
   `setName(name)` and `closeView(view.id)`, the view's own close button, which
   also removes the tab or cell it empties; build with `jb.addView` and
   `jb.loadSessionSpec`.
-- `jb.rootModel.setSession(saved)` puts a session back, `saved` being an earlier
-  `jb.mst.getSnapshot(jb.session)`. It rebuilds every view, so re-read any view
-  or track you hold; config edits, such as a track deleted in Desktop's admin
-  mode, stay. `jb.rootModel.history.undo()` instead undoes recent edits in
-  place: edits within 300 ms of each other are one step, a session replace (this
-  one or a spec load) clears the history, and `history.canUndo` says whether
-  there is a step.
+- `jb.rootModel.setSession(saved)` and `jb.rootModel.history.undo()` put a
+  session back (The model, oriented).
 - `jb.fitToWindow(settleMs?)` shrinks what is open until it fits the window.
 - `jb.addTrack({ location, index?, assembly?, name?, show?, settings?, viewId?, settleMs? })`
   adds an absolute local path or a URL (relative refused), infers the format,
@@ -110,18 +105,6 @@ The foundations:
 - `jb.readConfObject(conf, 'slot')` and `jb.getConf(model, 'slot')` read config
   slots, which are not plain properties.
 - `jb.rootModel` is the root model, and `jb.pluginManager` the plugin manager.
-
-## What changed since v4
-
-- One `LinearAlignmentsDisplay` draws pileup, coverage, per-read arcs and read
-  cloud as its bands (`readConnections: { show: true }`); `LinearPileupDisplay`,
-  `LinearSNPCoverageDisplay`, `LinearReadArcsDisplay` and
-  `LinearReadCloudDisplay` are aliases of it, not types to `replaceDisplay` to.
-- A view's launch keys go directly on the view object in a spec or a snapshot;
-  the v4 `init: { ... }` nesting is unwrapped with a warning.
-- Synteny and dotplot rows each take `loc` and `displayedRegionNames`, in a
-  spec's views, loaded by `jb.loadSessionSpec` or opened by `jb.addView`, so an
-  axis is navigated declaratively.
 
 ## What a call returns
 
@@ -216,6 +199,13 @@ display.selectFeature(feature)
 // this view cannot draw is refused, naming `compatibleDisplays`, the ones it can
 await view.launchTrack('mytrack', {}, { type: 'LinearVariantDisplay' })
 ```
+
+`jb.rootModel.setSession(saved)` puts a session back, `saved` being an earlier
+`jb.mst.getSnapshot(jb.session)`. It rebuilds every view, so re-read any view or
+track you hold; config edits, such as a track deleted in Desktop's admin mode,
+stay. `jb.rootModel.history.undo()` instead undoes recent edits in place: edits
+within 300 ms of each other are one step, a session replace (this one or a spec
+load) clears the history, and `history.canUndo` says whether there is a step.
 
 A variation the display owns is a setting on it: an alignments track has one
 `LinearAlignmentsDisplay` whose per-read arcs, read cloud and coverage are
@@ -575,6 +565,18 @@ client gives you, never through `window.require`:
 - **A `fetch` from the app** has a browser Origin and obeys CORS, and some hosts
   refuse it (NCBI's acc.cgi returns 403; eutils does not). Fetch those with your
   own tools, then load the file.
+
+## What changed since v4
+
+- One `LinearAlignmentsDisplay` draws pileup, coverage, per-read arcs and read
+  cloud as its bands (`readConnections: { show: true }`); `LinearPileupDisplay`,
+  `LinearSNPCoverageDisplay`, `LinearReadArcsDisplay` and
+  `LinearReadCloudDisplay` are aliases of it, not types to `replaceDisplay` to.
+- A view's launch keys go directly on the view object in a spec or a snapshot;
+  the v4 `init: { ... }` nesting is unwrapped with a warning.
+- Synteny and dotplot rows each take `loc` and `displayedRegionNames`, in a
+  spec's views, loaded by `jb.loadSessionSpec` or opened by `jb.addView`, so an
+  axis is navigated declaratively.
 
 ## In a browser
 
