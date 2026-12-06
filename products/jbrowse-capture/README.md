@@ -199,15 +199,11 @@ await ownPage.screenshot({ path: 'embedded.png' })
 await own.close()
 ```
 
-After a click or a script opens a view, name its type. The app reads ready from
-before the launch until the view is added, so a wait on the phase alone can
+After a click or a script opens a view, name its type, as in
+`waitForJBrowseReady(page, { viewTypes: ['ProteinView'] })`. The app reads ready
+from before the launch until the view is added, so a wait on the phase alone can
 return on the page as it was. A plugin's view is named the same way, and is
-waited on like any other once it publishes `showLoading`:
-
-```js
-await page.click('[data-testid="protein-launch-button"]')
-await waitForJBrowseReady(page, { viewTypes: ['ProteinView'] })
-```
+waited on like any other once it publishes `showLoading`.
 
 The CLI covers the common capture and has no flag for the rest. A crop, a click
 before the shot or a hidden element is a line of Puppeteer on the page
