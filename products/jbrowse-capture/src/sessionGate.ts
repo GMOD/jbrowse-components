@@ -12,10 +12,19 @@ export interface SessionExpectations {
   trackIds?: string[]
   /** The fewest open views that count. Default 1; 0 accepts none. */
   minViews?: number
+  /**
+   * View types that must each be open, nested views included, such as a
+   * plugin's `ProteinView`. The way to wait for a view a click or a script
+   * just asked for: the app reads ready from before the launch until the view
+   * is added.
+   */
+  viewTypes?: string[]
 }
 
 export interface SessionCensus {
   views: number
+  /** Undefined on a build older than the view-type census. */
+  viewTypes?: string[]
   assemblies: string[]
   trackIds: string[]
 }
@@ -45,6 +54,10 @@ export function readSessionInPage(): {
       notices,
       census: {
         views: Number(marker.dataset.appViews) || 0,
+        viewTypes:
+          marker.dataset.appViewTypes === undefined
+            ? undefined
+            : (JSON.parse(marker.dataset.appViewTypes) as string[]),
         assemblies: JSON.parse(
           marker.dataset.appAssemblies ?? '[]',
         ) as string[],
@@ -67,6 +80,7 @@ export async function waitForSession(
     assembly,
     trackIds = [],
     minViews = 1,
+    viewTypes = [],
     timeout = DEFAULT_TIMEOUT,
   }: SessionExpectations & { timeout?: number } = {},
 ) {
@@ -90,6 +104,7 @@ export async function waitForSession(
       return (
         !!census &&
         census.views >= minViews &&
+        viewTypes.every(type => census.viewTypes?.includes(type)) &&
         (assembly === undefined || census.assemblies.includes(assembly)) &&
         trackIds.every(id => census.trackIds.includes(id))
       )
@@ -98,12 +113,17 @@ export async function waitForSession(
   )
   if (!reached) {
     const census = last
+    const types = census?.viewTypes
+      ? `view types [${census.viewTypes.join(', ')}]`
+      : 'no view types, which this build does not publish'
     const found = census
-      ? `${census.views} view(s), assemblies [${census.assemblies.join(', ')}], tracks [${census.trackIds.join(', ')}]`
+      ? `${census.views} view(s), ${viewTypes.length ? `${types}, ` : ''}assemblies [${census.assemblies.join(', ')}], tracks [${census.trackIds.join(', ')}]`
       : 'no census on the page at all, so either this is not a JBrowse app or ' +
         'it is older than v5, the first release to publish one'
     const missing = trackIds.filter(id => !census?.trackIds.includes(id))
+    const absent = viewTypes.filter(type => !census?.viewTypes?.includes(type))
     const wanted = [
+      absent.length ? `view type(s) [${absent.join(', ')}]` : undefined,
       assembly ? `assembly "${assembly}"` : undefined,
       missing.length ? `track(s) [${missing.join(', ')}]` : undefined,
     ]

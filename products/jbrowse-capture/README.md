@@ -136,13 +136,14 @@ reports success.
 This package waits on the two **positive** signals instead:
 
 1. **The census.** `AppReadyMarker` publishes what is open as `data-app-views`,
-   `data-app-assemblies` and `data-app-tracks`, and the gate reads that one
-   element: at least one view, your assembly among them, every trackId you named
-   actually open. A trackId or assembly that capture could not check against the
-   config before launching (a saved session's, one a spec's connection brings,
-   or any from a config it could not fetch) fails here if it never opens. A
-   config, session or plugin the app cannot load fails here at once, with the
-   app's own message, which it publishes as `data-app-error`.
+   `data-app-view-types`, `data-app-assemblies` and `data-app-tracks`, and the
+   gate reads that one element: at least one view, your assembly among them,
+   every trackId and view type you named actually open. A trackId or assembly
+   that capture could not check against the config before launching (a saved
+   session's, one a spec's connection brings, or any from a config it could not
+   fetch) fails here if it never opens. A config, session or plugin the app
+   cannot load fails here at once, with the app's own message, which it
+   publishes as `data-app-error`.
 2. **`[data-app-phase="ready"]`, held.** The session renders it when no view is
    resolving an assembly and no display is fetching. It has to hold for a beat,
    not merely be true once: a display drops to `ready` in the gap between one
@@ -196,6 +197,16 @@ await ownPage.goto('http://localhost:8000/my-widget.html')
 await waitForJBrowseReady(ownPage)
 await ownPage.screenshot({ path: 'embedded.png' })
 await own.close()
+```
+
+After a click or a script opens a view, name its type. The app reads ready from
+before the launch until the view is added, so a wait on the phase alone can
+return on the page as it was. A plugin's view is named the same way, and is
+waited on like any other once it publishes `showLoading`:
+
+```js
+await page.click('[data-testid="protein-launch-button"]')
+await waitForJBrowseReady(page, { viewTypes: ['ProteinView'] })
 ```
 
 The CLI covers the common capture and has no flag for the rest. A crop, a click

@@ -11,6 +11,7 @@ import type { AbstractSessionModel } from '../util/types/index.ts'
 // (core/util/openViews.test.ts), and
 // jbrowse-web's AppReadyMarkerComparative.test.tsx renders the two together.
 interface FakeView {
+  type?: string
   showLoading?: boolean
   initialized?: boolean
   pendingLaunch?: unknown
@@ -194,9 +195,25 @@ test('the marker publishes the open-track and assembly census', () => {
   expect(JSON.parse(marker.dataset.appTracks!)).toEqual(['genes', 'reads'])
 })
 
+// Nested views count, as they do for assemblies and tracks: a synteny view's
+// rows are LinearGenomeViews a reader can wait for.
+test('the marker publishes each open view type once', () => {
+  const marker = markerOf([
+    { type: 'LinearSyntenyView', views: [{ type: 'LinearGenomeView' }] },
+    { type: 'LinearGenomeView' },
+    { type: 'ProteinView' },
+  ])
+  expect(JSON.parse(marker.dataset.appViewTypes!)).toEqual([
+    'LinearSyntenyView',
+    'LinearGenomeView',
+    'ProteinView',
+  ])
+})
+
 test('an empty session publishes an empty census, not missing attributes', () => {
   const marker = markerOf([])
   expect(marker.dataset.appViews).toBe('0')
+  expect(JSON.parse(marker.dataset.appViewTypes!)).toEqual([])
   expect(JSON.parse(marker.dataset.appAssemblies!)).toEqual([])
   expect(JSON.parse(marker.dataset.appTracks!)).toEqual([])
 })

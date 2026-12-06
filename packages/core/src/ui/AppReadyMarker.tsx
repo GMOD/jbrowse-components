@@ -101,11 +101,14 @@ export function sessionLoading(session: AbstractSessionModel) {
  * a second on a two-track session. A positive attribute cannot be satisfied
  * early, because something has to render it.
  *
- * The census attributes beside it — `data-app-views`, `data-app-assemblies`,
- * `data-app-tracks` (the latter two JSON arrays) — publish WHAT is open the
- * same way the phase publishes whether it is done, so an outside reader asking
- * "is the track I requested actually open" reads one element instead of
- * walking `window.JBrowseSession` with its own copy of the view nesting. The
+ * The census attributes beside it — `data-app-views`, `data-app-view-types`,
+ * `data-app-assemblies`, `data-app-tracks` (the latter three JSON arrays) —
+ * publish WHAT is open the same way the phase publishes whether it is done, so
+ * an outside reader asking "is the track I requested actually open" reads one
+ * element instead of walking `window.JBrowseSession` with its own copy of the
+ * view nesting. The view types are how a reader waits for a view it just asked
+ * for, a plugin's included: the phase reads `ready` from before a launch until
+ * the view is added, and a count cannot tell a new view from an old one. The
  * walk itself is `openViews`/`openTracks` over each view's declared
  * `ownViews`/`ownTracks`, so this component knows nothing about which property
  * a container view keeps its children on either.
@@ -140,6 +143,7 @@ const AppReadyMarker = observer(function AppReadyMarker({
       data-testid="app-ready-marker"
       data-app-phase={loading ? 'loading' : 'ready'}
       data-app-views={session.views.length}
+      data-app-view-types={JSON.stringify([...new Set(views.map(v => v.type))])}
       data-app-assemblies={JSON.stringify([
         ...new Set(views.flatMap(v => v.assemblyNames ?? [])),
       ])}

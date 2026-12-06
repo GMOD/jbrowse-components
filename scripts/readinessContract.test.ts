@@ -69,6 +69,7 @@ describe('the readiness contract', () => {
     const gate = read('products/jbrowse-capture/src/sessionGate.ts')
     for (const [attr, key] of [
       ['data-app-views', 'appViews'],
+      ['data-app-view-types', 'appViewTypes'],
       ['data-app-assemblies', 'appAssemblies'],
       ['data-app-tracks', 'appTracks'],
     ]) {

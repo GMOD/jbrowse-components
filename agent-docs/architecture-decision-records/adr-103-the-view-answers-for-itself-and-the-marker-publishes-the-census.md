@@ -60,7 +60,8 @@ A sniff test in the base — "has `configuration` and `displays`, must be a
 track" — stops the crash and keeps the guess. A declaration removes it.
 - `AppReadyMarker` computes from the helpers and publishes the census as
   attributes beside `data-app-phase`: `data-app-views` (count),
-  `data-app-assemblies` and `data-app-tracks` (JSON string arrays). `jbApi`
+  `data-app-view-types`, `data-app-assemblies` and `data-app-tracks` (JSON
+  string arrays). `jbApi`
   enumerates through them too and keeps no copy of the nesting.
 - `@jbrowse/capture`'s session gate and summary read the census element first —
   one `querySelector`, no session access — and fall back to the

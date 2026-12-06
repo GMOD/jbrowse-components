@@ -10,9 +10,15 @@ const gatePage = () =>
       Promise.resolve(fn(...args)),
   }) as unknown as Page
 
-const census = (views: number, assemblies: string[], trackIds: string[]) => {
+const census = (
+  views: number,
+  assemblies: string[],
+  trackIds: string[],
+  viewTypes: string[] = ['LinearGenomeView'],
+) => {
   document.body.innerHTML = `<span hidden data-app-phase="ready"
     data-app-views="${views}"
+    data-app-view-types='${JSON.stringify(viewTypes)}'
     data-app-assemblies='${JSON.stringify(assemblies)}'
     data-app-tracks='${JSON.stringify(trackIds)}'></span>`
 }
@@ -29,6 +35,7 @@ test('the census answers the summary', () => {
   census(2, ['hg38', 'mm39'], ['genes', 'synteny'])
   expect(readSessionInPage().census).toEqual({
     views: 2,
+    viewTypes: ['LinearGenomeView'],
     assemblies: ['hg38', 'mm39'],
     trackIds: ['genes', 'synteny'],
   })
@@ -69,6 +76,33 @@ test('a trackId the config does not define fails the gate, and is named', async 
       timeout: 300,
     }),
   ).rejects.toThrow(/track\(s\) \[typo\].*found 1 view\(s\)/s)
+})
+
+// A view a click or a plugin launch just asked for: the count was already met
+// by the view the click came from, so only the type says the new one is there.
+test('the gate waits for a view type, nested or a plugin’s', async () => {
+  census(2, ['hg38'], ['genes'], ['LinearGenomeView', 'ProteinView'])
+  await expect(
+    waitForSession(gatePage(), { viewTypes: ['ProteinView'], timeout: 1000 }),
+  ).resolves.toBeUndefined()
+})
+
+test('a view type that never opens fails the gate, and is named', async () => {
+  census(1, ['hg38'], ['genes'])
+  await expect(
+    waitForSession(gatePage(), { viewTypes: ['ProteinView'], timeout: 300 }),
+  ).rejects.toThrow(
+    /view type\(s\) \[ProteinView\].*view types \[LinearGenomeView\]/s,
+  )
+})
+
+test('a build without the view-type census says so instead of timing out blind', async () => {
+  document.body.innerHTML =
+    "<span data-app-views=\"1\" data-app-tracks='[]' data-app-assemblies='[]'></span>"
+  expect(readSessionInPage().census?.viewTypes).toBeUndefined()
+  await expect(
+    waitForSession(gatePage(), { viewTypes: ['ProteinView'], timeout: 300 }),
+  ).rejects.toThrow(/this build does not publish/)
 })
 
 test('an assembly that does not match fails the gate', async () => {
