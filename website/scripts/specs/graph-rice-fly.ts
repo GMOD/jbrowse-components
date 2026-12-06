@@ -146,7 +146,6 @@ function threadsSpec({
 }): ScreenshotSpec {
   const refName = loc.split(':')[0]!
   const names = Object.keys(strains)
-  const vcfHeight = 120 + 40 * names.length
   return {
     mode: 'url',
     name,
@@ -162,14 +161,12 @@ function threadsSpec({
             { trackId: worm.genes, height: 170 },
             {
               trackId: worm.vcf,
-              height: vcfHeight,
-              rows: { field: 'haplotype', kept: names, sort: names },
+              height: worm.vcfHeight,
               sortRowsBy: { refName, pos: sortAt },
             },
             {
               trackId: WALK_TRACK.trackId,
               type: 'MultiWaySyntenyDisplay',
-              rows: { sort: names },
               height: 290,
             },
             graphTrack(WALK_COPY_TRACK.trackId, {
@@ -188,7 +185,7 @@ function threadsSpec({
     readySelector: `body:has(${GRAPH_DRAWN}) [data-testid$="-${WALK_TRACK.trackId}"] ${displaySettled('multiway-synteny-display')}`,
     readyTimeout: 240000,
     viewportWidth: 1400,
-    viewportHeight: 520 + vcfHeight + 290 + 520,
+    viewportHeight: 520 + worm.vcfHeight + 290 + 520,
     tooltip: 'hide',
     actions: [{ type: 'waitForAppSettled', timeout: 180000 }, PARK_CURSOR],
     annotations,
@@ -250,6 +247,8 @@ const PUP1_RECORD = 'chr12:15,866,630'
 const CYP28D1_RECORD = 'chr2L:5,211,800'
 const PEEL1_RECORD = 'chrI:2,348,000'
 const SUP35_RECORD = 'chrIII:11,120,000'
+// right of the threads figure's centre, so its callouts clear the legend
+const SUP35_RECORD_END = 'chrIII:11,128,000'
 const GLC1_RECORD = 'chrV:16,207,000'
 const PLG1_RECORD = 'chrIII:8,857,000'
 const SUP35_LANES = ['celegans_minigraph_walks', 'celegans_strains_vs_ce11']
@@ -709,16 +708,9 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       DL238: 'CAWUDZ010000003.1',
       QX1211: 'CAWUEN010000003.1',
     },
-    // in the row, as a leader would draw red on the red cells
     annotations: [
-      {
-        ...rowCallout(worm, SUP35_RECORD, 'QX1211', '15.8 kb', 0),
-        leader: false,
-      },
-      {
-        ...rowCallout(worm, SUP35_RECORD, 'DL238', '6.5 kb', 0),
-        leader: false,
-      },
+      rowCallout(worm, SUP35_RECORD_END, 'QX1211', 'QX1211: 15.8 kb', 150, -30),
+      rowCallout(worm, SUP35_RECORD_END, 'DL238', 'DL238: 6.5 kb', 150, 30),
     ],
   }),
 ]

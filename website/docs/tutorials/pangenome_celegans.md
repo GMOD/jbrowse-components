@@ -409,16 +409,14 @@ The walk track also draws each route as a thread through the graph. A copy of
 the track draws the threads below the lanes:
 
 - Turn off **C. elegans strains vs ce11 (minimap2 -cx asm20)**.
-- In the callset's track menu, open **Edit colors/arrangement...**, pick **Show
-  only this row** from the ⋮ beside `CB4856`, and check `DL238` and `QX1211`.
-- Pick **Track actions → Copy and open track** in the walk file track's menu,
-  and **Display types → Graph** in the copy's menu.
+- Pick **Track actions → Copy and open track** in the walk file track's menu.
+  The copy opens below as a graph.
 - Press the button beside **Haplotypes** in the copy's key and check `ce11`,
   `CB4856`, `DL238` and `QX1211`.
 - Open **Graph settings...** in the copy's menu and set **Bubble spread** to
   **Compress lengths**.
 
-<Figure caption="The four routes through sup-35 and pha-1 as threads, a color each, under the callset's rows and the walk file's lanes for CB4856, DL238 and QX1211. ce11's and CB4856's run together around the loop holding both genes; DL238's passes under it, and QX1211's leaves ce11's route for 27 kb, from Y48A6C.14 into the start of pha-1, then for 2 kb more inside pha-1." src="/img/pangenome/worm_sup35_threads.png" />
+<Figure caption="The four routes through sup-35 and pha-1 as threads, under the callset and the walk file's lanes. ce11's and CB4856's run together around the loop holding both genes; DL238's passes under it, and QX1211's leaves ce11's route for 27 kb, from Y48A6C.14 into the start of pha-1, then for 2 kb more inside pha-1." src="/img/pangenome/worm_sup35_threads.png" />
 
 Threads drawn side by side pass through the same segments, and a thread that
 leaves the others passes through segments they skip. DL238's thread skips every
