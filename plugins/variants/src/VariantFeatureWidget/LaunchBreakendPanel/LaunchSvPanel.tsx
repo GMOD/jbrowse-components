@@ -36,7 +36,7 @@ const LaunchSvPanel = observer(function LaunchSvPanel({
   feature: VCFFeatureSerialized
 }) {
   const assemblyName = getAssemblyName(model.view)
-  const { refName, start, end, type = 'variant' } = feature
+  const { refName, start, end, name, type = 'variant' } = feature
   const length = end - start
   const locString = assembleLocString({ refName, start, end })
   return assemblyName ? (
@@ -64,6 +64,7 @@ const LaunchSvPanel = observer(function LaunchSvPanel({
                   assemblyName,
                   feature: new SimpleFeature({
                     uniqueId: 'sv',
+                    name,
                     refName,
                     start,
                     end: start + 1,

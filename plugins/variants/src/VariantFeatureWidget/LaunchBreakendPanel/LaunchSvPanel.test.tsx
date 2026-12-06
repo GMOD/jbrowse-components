@@ -1,0 +1,44 @@
+import PluginManager from '@jbrowse/core/PluginManager'
+import { launchBreakpointSplitView } from '@jbrowse/sv-core'
+import { fireEvent, render } from '@testing-library/react'
+
+import { stateModelFactory } from '../stateModelFactory.ts'
+import LaunchSvPanel from './LaunchSvPanel.tsx'
+import { SPLIT_VIEW_LINK_LABEL } from './labels.ts'
+
+jest.mock('@jbrowse/sv-core', () => ({
+  breakpointSplitViewId: () => 'split',
+  getAssemblyName: () => 'volvox',
+  hasBreakpointSplitView: () => true,
+  launchBreakpointSplitView: jest.fn(),
+  linearGenomeViewOf: () => undefined,
+  navToLoc: jest.fn(),
+}))
+jest.mock('@jbrowse/core/util', () => ({
+  ...jest.requireActual('@jbrowse/core/util'),
+  getSession: () => ({}),
+}))
+
+test("a deletion's split view launches from a feature named for the record", () => {
+  const pluginManager = new PluginManager([])
+  const widget = stateModelFactory(pluginManager).create(
+    { type: 'VariantFeatureWidget' },
+    { pluginManager },
+  )
+  const { getByText } = render(
+    <LaunchSvPanel
+      model={widget}
+      feature={{
+        uniqueId: 'del1',
+        refName: 'ctgA',
+        start: 1000,
+        end: 50_000,
+        name: 'DEL_42',
+        type: 'deletion',
+      }}
+    />,
+  )
+  fireEvent.click(getByText(SPLIT_VIEW_LINK_LABEL))
+  const args = jest.mocked(launchBreakpointSplitView).mock.calls[0]![0]
+  expect(args.feature.get('name')).toBe('DEL_42')
+})
