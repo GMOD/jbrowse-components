@@ -173,7 +173,7 @@ describe('the isoform rung with every stacked gene expanded', () => {
         },
       ],
     })
-    expect(display.fitStage.maxIsoforms).toBe(1)
+    expect(display.fitStage.maxIsoforms).toBeLessThan(4)
     expect(display.geneGlyphCollapsed).toBe(true)
     display.toggleExpandedGene('gene1')
     display.toggleExpandedGene('gene2')

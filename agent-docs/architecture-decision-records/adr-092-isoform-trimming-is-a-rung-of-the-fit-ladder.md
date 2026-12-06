@@ -13,6 +13,20 @@ presentation, fixed-mode measurement). The mechanism is `solveIsoformCount`
 (`fitLadder.ts`), `trimIsoformStack` and `applyIsoformTrim` (`isoformTrim.ts`)
 and `IsoformStack` (`rpcTypes.ts`), in `plugins/features/src`.
 
+Amended 2026-12-06: in fit mode `k` is solved over bodies at their floor, then
+the bodies grow back as far as `k` allows, so rows squash before any is cut.
+The floor is the labelled floor while any text draws, the one `thinned` already
+spends to keep every name, and the squeeze floor with none. `thinned` now also
+runs for `below` subfeature labels with names off, so they keep their rows by
+shortening bodies before `bare` drops them. Fixed mode
+keeps full bodies. Solved over full bodies, `k` reached 1 before any body
+shortened. On RefSeq gene models of five hg38 loci (1400 px), 80 to 320 px
+drew 1.6 to 2.0 times the transcripts with every name kept, and names and
+transcripts stayed monotone over a 4 px height sweep. A middle floor of 0.70
+was measured (1.3 to 1.4 times) and declined: below it the trim still cuts
+`k` to 1 while `thinned` could squash the bodies further, a second constant
+keeping the cut-before-squash order this amendment removes.
+
 ## Context
 
 A 145px fitted gene track drew ten transcripts of LDB3 and no gene name. The

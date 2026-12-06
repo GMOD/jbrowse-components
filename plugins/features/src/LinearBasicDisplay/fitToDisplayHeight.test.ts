@@ -11,7 +11,8 @@ import {
   INSET_HEIGHT_FRACTION,
   RECT_FLAG_INSET,
 } from './components/sharedRendererConstants.ts'
-import { computeLaidOutData } from './layout.ts'
+import { solveIsoformCount } from './fitLadder.ts'
+import { computeLaidOutData, createIsoformCountProbe } from './layout.ts'
 import { maxBottom } from './layoutQueries.ts'
 import {
   PILE_FIRST,
@@ -913,21 +914,43 @@ describe('feature display fit escalation ladder', () => {
     expect(display.renderedShowSubfeatureLabels).toBe(true)
   })
 
-  it('drops the below-label rows before squeezing the bodies', () => {
+  it('thins the bodies under below labels before it drops them', () => {
     const { createDisplay } = createTestEnvironment()
     const { display } = createDisplay()
     display.setSubfeatureLabels('below')
-    // Names off, so no labelled rung stands between `bodies` and `bare`.
     display.setShowNames(false)
     display.setShowDescriptions(false)
     display.setRpcData(0, belowLabeledStackedRegionData(8, 10), ctgA)
     display.setHeightMode('fit')
 
+    const floorHeight = thinnedFloorHeight(display)
     const bodiesHeight = maxBottom(display.fitBodiesOnlyLayout)
-    const bareHeight = maxBottom(display.fitBareLayout)
-    expect(bareHeight).toBeLessThan(bodiesHeight)
+    expect(floorHeight).toBeLessThan(bodiesHeight)
 
-    display.setHeight(Math.ceil((bareHeight + bodiesHeight) / 2))
+    display.setHeight(Math.ceil((floorHeight + bodiesHeight) / 2))
+    expect(display.fitStage.level).toBe('thinned')
+    expect(display.fitStage.bodyScale).toBeLessThan(1)
+    expect(display.renderedShowSubfeatureLabels).toBe(true)
+  })
+
+  it('drops the below-label rows before squeezing the bodies', () => {
+    const { createDisplay } = createTestEnvironment()
+    const { display } = createDisplay()
+    display.setSubfeatureLabels('below')
+    // Names off, so `bodies` is the last rung keeping the below labels.
+    display.setShowNames(false)
+    display.setShowDescriptions(false)
+    display.setRpcData(0, belowLabeledStackedRegionData(8, 10), ctgA)
+    display.setHeightMode('fit')
+
+    const keptHeight = Math.min(
+      thinnedFloorHeight(display),
+      maxBottom(display.fitBodiesOnlyLayout),
+    )
+    const bareHeight = maxBottom(display.fitBareLayout)
+    expect(bareHeight).toBeLessThan(keptHeight)
+
+    display.setHeight(Math.ceil((bareHeight + keptHeight) / 2))
     expect(display.fitStage.level).toBe('bare')
     expect(display.fitScale).toBe(1)
     expect(display.hasOverflow).toBe(false)
@@ -1627,6 +1650,30 @@ describe('the isoform rung across the three height modes', () => {
     expect(namesOnScreen(display)).toEqual(['GENE1', 'GENE2'])
   })
 
+  it('fit squashes bodies to the labelled floor before it cuts a transcript', () => {
+    const { createDisplay } = createTestEnvironment()
+    const { display } = createDisplay()
+    display.setHeightMode('fit')
+    display.setRpcData(0, ISOFORM_GENES, ctgA)
+    const atFullBodies = solveIsoformCount(
+      createIsoformCountProbe(
+        display.rpcDataMap,
+        { ...display.isoformsBaseInputs, bodyScale: 1 },
+        display.fitMeasureFeatureIds,
+      ),
+      display.fitTargetHeight,
+      display.maxIsoformsOnScreen,
+      1,
+    )
+    const { level, maxIsoforms, bodyScale } = display.fitStage
+
+    expect(level).toBe('isoforms')
+    expect(maxIsoforms).toBeGreaterThan(atFullBodies ?? Infinity)
+    expect(bodyScale).toBeGreaterThan(display.fitLabeledBodyFloor)
+    expect(bodyScale).toBeLessThan(1)
+    expect(namesOnScreen(display)).toEqual(['GENE1', 'GENE2'])
+  })
+
   it('fixed trims too, and keeps its descriptions', () => {
     const { createDisplay } = createTestEnvironment()
     const { display } = createDisplay()
@@ -1655,7 +1702,7 @@ describe('the isoform rung across the three height modes', () => {
     expect(drawnOrdinals(display, 'gene2').size).toBe(1)
   })
 
-  it('trims on the rungs below the isoform one with names off', () => {
+  it('squashes transcripts to the squeeze floor before trimming them with names off', () => {
     const { createDisplay } = createTestEnvironment()
     const { display } = createDisplay()
     display.setShowNames(false)
@@ -1665,9 +1712,9 @@ describe('the isoform rung across the three height modes', () => {
     display.setHeight(20)
     expect(display.showLabels).toBe(false)
 
-    expect(display.fitStage.level).toBe('bodies')
-    expect(display.fitStage.maxIsoforms).toBe(1)
-    expect(drawnOrdinals(display, 'gene2').size).toBe(1)
+    expect(display.fitStage.level).toBe('isoforms')
+    expect(display.fitStage.bodyScale).toBeLessThan(display.fitLabeledBodyFloor)
+    expect(drawnOrdinals(display, 'gene2').size).toBeGreaterThan(1)
   })
 
   it('does not commit to a count over genes the worker collapsed', () => {

@@ -229,7 +229,7 @@ function expectLevelsReached(
       break
     case 'fit':
       expect(levels.has('isoforms')).toBe(!shape.everyIsoform && hasIsoforms)
-      expect(levels.has('thinned')).toBe(shape.labels)
+      expect(levels.has('thinned')).toBe(shape.labels || shape.below)
       break
   }
 }

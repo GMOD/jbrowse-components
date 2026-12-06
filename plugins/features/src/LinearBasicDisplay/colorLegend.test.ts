@@ -254,7 +254,7 @@ describe('derived color key', () => {
     const config = mockDisplayConfig({ color: { field: 'name' } })
     const jexl = createJexlInstance()
     const span = { refName: 'ctgA', start: 100, end: 1000, strand: 1 }
-    const names = ['a', 'b', 'c', 'd', 'e', 'f']
+    const names = 'abcdefghijkl'.split('')
     const gene = new SimpleFeature({
       ...span,
       uniqueId: 'gene',

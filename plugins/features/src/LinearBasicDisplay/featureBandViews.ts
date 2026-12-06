@@ -408,10 +408,47 @@ export function featureBandViews(self: FeatureBandHost) {
      * #getter
      * The `isoforms` rung's layout inputs minus the count itself, typed
      * without it so the solve's shared preparation provably cannot depend on
-     * it.
+     * it. Fit mode solves the count over bodies at their floor, so rows
+     * squash before any is cut: the labelled floor under text, the squeeze
+     * floor with none. A fixed height keeps its bodies.
      */
     get isoformsBaseInputs(): IsoformCountFreeInputs {
-      return { ...self.layoutInputs, ...this.isoformsReservation }
+      return {
+        ...self.layoutInputs,
+        ...this.isoformsReservation,
+        bodyScale: self.fitHeightToDisplay
+          ? this.fitKeepsLabelText
+            ? this.fitLabeledBodyFloor
+            : this.fitMinScale
+          : undefined,
+      }
+    },
+    /**
+     * #getter
+     * Whether the rungs down to `thinned` draw text at its font size, names or
+     * `below` subfeature labels, which keeps bodies at the labelled floor.
+     */
+    get fitKeepsLabelText() {
+      return self.showLabels || self.reservesBelowLabelRows
+    },
+    /**
+     * #getter
+     * The body scale the `isoforms` rung commits at: the largest, down to the
+     * floor its count was solved at, whose stack of that count fits.
+     */
+    get fitIsoformBodyScale() {
+      const maxIsoformsPerGene = this.fitIsoformCount
+      const floor = this.isoformsBaseInputs.bodyScale
+      return maxIsoformsPerGene === undefined || floor === undefined
+        ? undefined
+        : (solveBodyScale(
+            this.bodyScaleHeightProbe(packHeightsIsoforms, {
+              ...this.isoformsBaseInputs,
+              maxIsoformsPerGene,
+            }),
+            self.fitTargetHeight,
+            floor,
+          ) ?? floor)
     },
     /**
      * #getter
@@ -458,7 +495,7 @@ export function featureBandViews(self: FeatureBandHost) {
     /**
      * #getter
      * The `isoforms` stack: every gene trimmed to `fitIsoformCount`
-     * transcripts, names intact.
+     * transcripts, names intact, bodies grown back to `fitIsoformBodyScale`.
      */
     get fitIsoformsSolved(): Map<number, FeatureDataResult> {
       const maxIsoformsPerGene = this.fitIsoformCount
@@ -470,6 +507,7 @@ export function featureBandViews(self: FeatureBandHost) {
       return incrementalLayoutIsoforms(self.rpcDataMap, {
         ...this.isoformsBaseInputs,
         maxIsoformsPerGene,
+        bodyScale: this.fitIsoformBodyScale,
       })
     },
     /**
@@ -525,11 +563,11 @@ export function featureBandViews(self: FeatureBandHost) {
     /**
      * #getter
      * The body scale the `thinned` rung commits at: the largest whose
-     * stack, every name kept, fits `fitTargetHeight`, or undefined when even
-     * the floor overflows.
+     * stack, every name and subfeature label kept, fits `fitTargetHeight`,
+     * or undefined when no text draws or even the floor overflows.
      */
     get fitBodyScale(): number | undefined {
-      if (!self.layoutReady || !self.showLabels) {
+      if (!self.layoutReady || !this.fitKeepsLabelText) {
         return undefined
       }
       return solveBodyScale(
@@ -806,6 +844,7 @@ export function featureBandViews(self: FeatureBandHost) {
               reserved: this.isoformsReservation,
               layout: () => this.fitIsoformsSolved,
               maxIsoforms: trimmed,
+              bodyScale: () => this.fitIsoformBodyScale ?? 1,
             } satisfies FitRung,
           ]
       // Only where the settings reserve `below` rows, or the rung packs a
