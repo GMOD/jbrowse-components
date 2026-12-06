@@ -118,11 +118,17 @@ function locusSpec({
   }
 }
 
+// The callset's rows and the minimap2 lanes are the threaded strains', in the
+// track order the tutorial's reader has open.
 function threadsSpec(
   name: string,
   loc: string,
-  walks: string[],
+  sortAt: number,
+  strains: Record<string, string>,
 ): ScreenshotSpec {
+  const refName = loc.split(':')[0]!
+  const names = Object.keys(strains)
+  const vcfHeight = 120 + 30 * names.length
   return {
     mode: 'url',
     name,
@@ -134,21 +140,36 @@ function threadsSpec(
           assembly: 'ce11',
           loc,
           tracks: [
-            { trackId: worm.genes, height: 90 },
+            { trackId: worm.genes, height: 170 },
+            {
+              trackId: worm.vcf,
+              height: vcfHeight,
+              rows: { field: 'haplotype', kept: names, sort: names },
+              sortRowsBy: { refName, pos: sortAt },
+            },
             graphTrack('celegans_minigraph_walks', {
               layout: { mode: 'force', spread: 'compress' },
-              walks: walks.map(name => ({ name })),
+              walks: [
+                { name: `ce11#1#${refName}` },
+                ...names.map(n => ({ name: `${n}#1#${strains[n]}` })),
+              ],
               heightMode: 'fit',
-              height: 560,
+              height: 520,
             }),
+            {
+              trackId: 'celegans_strains_vs_ce11',
+              type: 'MultiWaySyntenyDisplay',
+              rows: { sort: names },
+              height: 290,
+            },
           ],
         },
       ],
     }),
-    readySelector: GRAPH_DRAWN,
+    readySelector: `body:has(${GRAPH_DRAWN}) [data-testid$="-celegans_strains_vs_ce11"] ${displaySettled('multiway-synteny-display')}`,
     readyTimeout: 240000,
     viewportWidth: 1400,
-    viewportHeight: 900,
+    viewportHeight: 520 + vcfHeight + 290 + 520,
     tooltip: 'hide',
     actions: [{ type: 'waitForAppSettled', timeout: 180000 }, PARK_CURSOR],
   }
@@ -660,12 +681,16 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   // the build writes off each assembly's GAF. ce11 and CB4856 run the loop
   // holding sup-35 and pha-1; DL238 passes under it; QX1211 takes its own
   // sequence at sup-35's stretch and at pha-1's.
-  threadsSpec('pangenome/worm_sup35_threads', 'chrIII:11,100,001-11,145,000', [
-    'ce11#1#chrIII',
-    'CB4856#1#chrIII',
-    'DL238#1#CAWUDZ010000003.1',
-    'QX1211#1#CAWUEN010000003.1',
-  ]),
+  threadsSpec(
+    'pangenome/worm_sup35_threads',
+    'chrIII:11,100,001-11,145,000',
+    11_120_000,
+    {
+      CB4856: 'chrIII',
+      DL238: 'CAWUDZ010000003.1',
+      QX1211: 'CAWUEN010000003.1',
+    },
+  ),
 ]
 
 const WALKS_TRACK = fly.graph

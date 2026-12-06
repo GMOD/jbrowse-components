@@ -413,7 +413,7 @@ The walk track also draws each route as a thread through the graph:
 - Open **Graph settings...** in the track's menu and set **Bubble spread** to
   **Compress lengths**.
 
-<Figure caption="The four routes through sup-35 and pha-1 as threads, a color each. ce11's and CB4856's run together around the loop holding both genes; DL238's passes under it, and QX1211's leaves ce11's route for 27 kb, from Y48A6C.14 into the start of pha-1, then for 2 kb more inside pha-1." src="/img/pangenome/worm_sup35_threads.png" />
+<Figure caption="The four routes through sup-35 and pha-1 as threads, a color each, between the callset's rows for CB4856, DL238 and QX1211 and their minimap2 lanes. ce11's and CB4856's run together around the loop holding both genes; DL238's passes under it, and QX1211's leaves ce11's route for 27 kb, from Y48A6C.14 into the start of pha-1, then for 2 kb more inside pha-1." src="/img/pangenome/worm_sup35_threads.png" />
 
 Threads drawn side by side pass through the same segments, and a thread that
 leaves the others passes through segments they skip. DL238's thread skips every
