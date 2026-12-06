@@ -158,7 +158,6 @@ function threadsSpec(
             }),
             {
               trackId: 'celegans_strains_vs_ce11',
-              type: 'MultiWaySyntenyDisplay',
               rows: { sort: names },
               height: 290,
             },
