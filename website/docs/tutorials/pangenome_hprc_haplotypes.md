@@ -208,7 +208,9 @@ assembly, and add the annotation as a gene track on it. The file is a GFF3 or
 BED12 in that assembly's contig names, sorted and indexed with tabix, as
 [Liftoff](https://github.com/agshumate/Liftoff) or
 [CAT](https://github.com/ComparativeGenomicsToolkit/Comparative-Annotation-Toolkit)
-writes from the reference's annotation. HG00097 haplotype 1's entries:
+writes from the reference's annotation; the
+[C. elegans page](/docs/tutorials/pangenome_celegans#lane-genes) runs Liftoff
+end to end. HG00097 haplotype 1's entries:
 
 ```json addassembly
 {

@@ -84,7 +84,6 @@ export function portalLaunch(locus: string, launch: string) {
   return sessionSpec(PORTAL_CONFIG, portalLaunchSession(locus, launch))
 }
 
-// haplotypeLanesForRegion's view, in the same jb2hubs file.
 export function portalLanesView({
   loc,
   lanes,
