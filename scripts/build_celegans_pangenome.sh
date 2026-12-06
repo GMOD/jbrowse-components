@@ -497,9 +497,14 @@ done <panel.tsv
 # 15,363 piRNA genes on any strain.
 mkdir -p liftoff
 strip_pansn() { sed 's/^>[^#]*#[^#]*#/>/' "$1"; }
-[ -s liftoff/$REF.ncbiRefSeq.gff ] ||
-  curl -fsS "https://jbrowse.org/ucsc/$REF/ncbiRefSeq.gff.gz" | gzip -dc >liftoff/$REF.ncbiRefSeq.gff
-[ -s liftoff/$REF.fa ] || strip_pansn "graph/$REF.pansn.fa" >liftoff/$REF.fa
+if [ ! -s liftoff/$REF.ncbiRefSeq.gff ]; then
+  curl -fsS "https://jbrowse.org/ucsc/$REF/ncbiRefSeq.gff.gz" | gzip -dc >liftoff/$REF.ncbiRefSeq.gff.tmp
+  mv liftoff/$REF.ncbiRefSeq.gff.tmp liftoff/$REF.ncbiRefSeq.gff
+fi
+if [ ! -s liftoff/$REF.fa ]; then
+  strip_pansn "graph/$REF.pansn.fa" >liftoff/$REF.fa.tmp
+  mv liftoff/$REF.fa.tmp liftoff/$REF.fa
+fi
 while read -r _ name; do
   [ "$name" = "$REF" ] && continue
   gff="liftoff/$name.liftoff.gff3.gz"

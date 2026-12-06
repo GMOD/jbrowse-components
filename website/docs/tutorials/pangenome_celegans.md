@@ -403,7 +403,7 @@ to ce11's.
 CB4856 has ce11's allele in the callset, and both its lanes run collinear with
 ce11. DL238's lanes are close in length to its 6.5 kb allele in the callset, and
 neither aligns over _pha-1_. Liftoff places neither _sup-35_ nor _pha-1_ on
-DL238, and on QX1211 it places _pha-1_ alone, at 57% identity.
+DL238, and on QX1211 it places _pha-1_ alone: 61% of the gene, at 57% identity.
 
 The walk track also draws each route as a thread through the graph:
 
