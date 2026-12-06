@@ -10,7 +10,10 @@ import { getMembers, types } from '@jbrowse/mobx-state-tree'
 import { stateModelFactory as linearGenomeViewStateModelFactory } from '../LinearGenomeView/index.ts'
 
 import type { ChromeModel } from '@jbrowse/display-kit/DisplayChrome'
-import type { Instance } from '@jbrowse/mobx-state-tree'
+import type { ContextMenuHost } from '@jbrowse/display-kit/DisplayContextMenu'
+import type { HighlightHost } from '@jbrowse/display-kit/highlightHost'
+import type { LegendHost } from '@jbrowse/display-kit/legendHost'
+import type { IStateTreeNode, Instance } from '@jbrowse/mobx-state-tree'
 import type { RenderLifecycleModel } from '@jbrowse/render-core/useRenderingBackend'
 
 // The members external displays read off the foundation they compose, measured
@@ -103,6 +106,42 @@ const chromeOptionalIsPinned: SameKeys<
   (typeof CHROME_OPTIONAL)[number]
 > = true
 
+// The chrome finds these by member name (`'legendSpec' in model`), so a rename
+// drops a plugin's legend, highlight or menu the same silent way. The axis
+// host (`axes`, `canvasWidthPx`) is read the same way and is not pinned here:
+// display-kit exports no subpath for its type.
+type OwnKeys<T> = Exclude<keyof T, keyof IStateTreeNode>
+
+const hostsArePinned: [
+  SameKeys<
+    OwnKeys<LegendHost>,
+    | 'dismissLegendSection'
+    | 'focusLegendEntry'
+    | 'id'
+    | 'legendMaxWidth'
+    | 'legendRight'
+    | 'legendSpec'
+    | 'legendSpecIn'
+    | 'legendTop'
+    | 'setShowLegend'
+    | 'showLegend'
+    | 'showLegendInExport'
+  >,
+  SameKeys<
+    OwnKeys<HighlightHost>,
+    | 'groundPalette'
+    | 'highlightStyle'
+    | 'hoverInk'
+    | 'pinnedInk'
+    | 'selectionInk'
+    | 'soloInk'
+  >,
+  SameKeys<
+    keyof ContextMenuHost,
+    'closeContextMenu' | 'contextMenuInfo' | 'contextMenuItems'
+  >,
+] = [true, true, true]
+
 test('the foundation still has every member an external display reads', () => {
   const { createDisplay } = createDisplayTestEnvironment<ExternalReads>({
     trackType: 'ExternalTrack',
@@ -136,4 +175,5 @@ test('the foundation still has every member an external display reads', () => {
   expect(EXTERNAL_READS.filter(name => !members.has(name))).toEqual([])
   expect(chromeRequiredIsPinned).toBe(true)
   expect(chromeOptionalIsPinned).toBe(true)
+  expect(hostsArePinned).toEqual([true, true, true])
 })

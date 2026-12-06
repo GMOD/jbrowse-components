@@ -145,14 +145,9 @@ function overChrome(props: ChromeDivProps): ChromeDivProps {
  * `DisplayChrome` binds the Material set.
  *
  * A display written straight over this one gets no right-click menu and no
- * config-problem notice: both are Material, so `DisplayChrome` adds them and
- * this file cannot. Render your own from `ContextMenuHost` and the model's
- * `notices` if you need them.
- *
- * `renderError` and `tooLarge` return their own root: the unmount is what
- * fires `canvasRef(null)` and `backend.dispose()`, so the caller's
- * `className`, `ref` and handlers are absent in those states. `error`,
- * `canceled` and `loading` draw over the mounted body.
+ * config-problem notice, which `DisplayChrome` adds. Render
+ * `ConfigProblemsCorner` and, for an `isContextMenuHost` model,
+ * `DisplayContextMenu` inside the body, as `DisplayChrome` does.
  *
  * The body is a render prop so callers mount the canvas where it belongs. It
  * runs during this component's render, so an observable read written inline in

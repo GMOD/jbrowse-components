@@ -69,7 +69,6 @@ const ComparativeFetchStatus = observer(function ComparativeFetchStatus({
         // it. A flex box, so the Material chip's `z-index` holds as it does
         // in the LGV corner.
         <div
-          data-testid="comparative-status-corner"
           style={{
             position: 'absolute',
             bottom: 2,
