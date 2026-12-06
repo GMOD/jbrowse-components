@@ -75,9 +75,9 @@ app; a literal written inline in JSX is a new object every render, and this
 value goes into a context, so every display beneath re-renders with it.
 
 **The contexts themselves default to `undefined`.** A display rendering
-outside any provider — a unit test, the SVG export, breakpoint-split-view's
-`overlayUtils` — keeps JBrowse's own Material look, because a plain ambient
-default would switch those to plain chrome unrequested. Defaulting
+outside any provider — a unit test, the SVG export — keeps JBrowse's own
+Material look, because a plain ambient default would switch those to plain
+chrome unrequested. Defaulting
 *this component's props* is different: mounting it is a deliberate act, and
 the act means "not the Material default".
 

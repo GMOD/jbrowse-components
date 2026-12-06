@@ -124,17 +124,16 @@ whole set the host's object falls out of date on upgrade — a compile error if
 they typecheck, a missing component if they ship JS — while a partial one keeps
 working and picks up the new plain default.
 
-Declare that object at module scope if you can. The merge is stable per object,
-so a constant costs one merge for the life of the app; a literal written inline
-in JSX is a new object every render, and this value goes into a context, so
-every display beneath re-renders with it.
+Declare that object at module scope if you can. The merge is stable per object
+(`resolveOverlays`), so a constant costs one merge for the life of the app; a
+literal written inline in JSX is a new object every render, and this value goes
+into a context, so every display beneath re-renders with it.
 
 **The contexts themselves default to `undefined`.** A display rendering outside
-any provider — a unit test, the SVG export, breakpoint-split-view's
-`overlayUtils` — keeps JBrowse's own Material look, because a plain ambient
-default would switch those to plain chrome unrequested. Defaulting _this
-component's props_ is different: mounting it is a deliberate act, and the act
-means "not the Material default".
+any provider — a unit test, the SVG export — keeps JBrowse's own Material look,
+because a plain ambient default would switch those to plain chrome unrequested.
+Defaulting _this component's props_ is different: mounting it is a deliberate
+act, and the act means "not the Material default".
 
 Colors are not a seam and are not here. A display reads `usePalette()` for its
 content colors. The palette is a set of strings, not a UI toolkit, so it arrives

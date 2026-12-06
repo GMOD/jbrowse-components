@@ -204,8 +204,9 @@ function recordedOffscreenStrips(
 ## SyntenyLevel
 
 One ribbon band between two rows of a synteny view: the shared ribbon canvas,
-with each synteny display's own tooltip, context menu and fetch status over
-it. `children` draw over the band too.
+with each synteny display's own tooltip, context menu and first-load overlay
+over it, and one refetch chip for all of them. `children` draw over the band
+too.
 
 The band takes its height from the level, not from what is drawn in it: the
 canvas is absolutely positioned, and a level with no synteny track is legal.

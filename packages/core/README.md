@@ -1981,13 +1981,16 @@ paired adapter's row (BEDPE, STAR-Fusion). Refnames are as the record spells
 them. `undefined` for a record naming no other end. A VCF record is read through
 `alt`, its first ALT unless the caller names another.
 
-A VCF end's junction is its position. A paired adapter's end is a block, and the
-junction is the block's edge on the side the end keeps: stated by
-`mateDirection` where the adapter knows it, read off the strands where the
-record states one for each end as BEDPE does, and with neither two blocks on one
-contig face each other, while a block on another contig than its mate's joins at
-its start. A PAF row's strand is the query's orientation and states none for the
-target, so it names no side.
+A breakend's or `<TRA>`'s junction is its position. A spanning symbolic allele's
+POS is the padding base and its END the last base it spans, so an end of one
+that keeps the sequence to its right sits one base past either, as the breakend
+spelling of the same junction puts it; an end whose side is unknown stays on
+them. A paired adapter's end is a block, and the junction is the block's edge on
+the side the end keeps: stated by `mateDirection` where the adapter knows it,
+read off the strands where the record states one for each end as BEDPE does, and
+with neither two blocks on one contig face each other, while a block on another
+contig than its mate's joins at its start. A PAF row's strand is the query's
+orientation and states none for the target, so it names no side.
 
 ```ts
 import { junctionEnds } from '@jbrowse/core/util/svAlt'

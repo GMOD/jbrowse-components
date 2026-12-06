@@ -1,7 +1,7 @@
 ---
 id: sv-core
 title: "@jbrowse/sv-core"
-description: "VCF breakend / structural-variant parsing and the shared SV launch helpers"
+description: "Breakpoint split view launchers, the breakend chain walk, and connector drawing constants shared by the alignments and split-view plugins"
 ---
 
 Auto-generated from exported functions tagged `#api` in the source. See
@@ -11,19 +11,11 @@ import these from a plugin.
 ## breakendLocKey
 
 A breakend locstring reduced to the form two spellings of one locus compare
-equal in.
+equal in: case-folded, since a record's CHROM and ALT can differ in case
+(nanomonsv writes `chr3` and `CHR3`).
 
-Case, because that is what the two halves of one record disagree about:
-nanomonsv writes CHROM `chr3` and spells the same contig `CHR3` inside the ALT
-bracket, and all 66 BND records of the COLO829 callset the cancer_sv demo
-serves do it. Case is also the whole of the fallback `getCanonicalRefName`
-makes, through `lowerCaseRefNameAliases`.
-
-For grouping two ends of one junction, not for navigation: `chr10` against
-`10` still needs an assembly, and the callers here — the overlay's alt
-matching and its breakend bucketing — hold features and no assembly. A
-producer that has one resolves properly instead, through
-`toCanonicalRefName`.
+For grouping ends without an assembly, not for navigation: `chr10` against
+`10` needs `toCanonicalRefName`.
 
 ```ts
 import { breakendLocKey } from '@jbrowse/sv-core'
@@ -36,12 +28,8 @@ function breakendLocKey(locString: string): string
 ## breakendTickPx
 
 Screen-x of the far end of a breakend's direction tick at screen-x `x`.
-
-`keepsDir` is genomic (see `breakendKeepsDirections`) and `reversed` is what
-turns it into a screen direction, so both are required: a caller cannot
-compile without answering the question. A reversed displayed region mirrors
-the axis, so a tick that ignores it points at the side the derivative
-discards rather than the side it keeps.
+`keepsDir` is genomic (see `breakendKeepsDirections`); `reversed`, required,
+is whether the displayed region is reversed, which mirrors it on screen.
 
 ```ts
 import { breakendTickPx } from '@jbrowse/sv-core'
@@ -73,14 +61,10 @@ function breakpointBpPerPx(windowSize: number, width: number): number
 
 Stable id for the breakpoint split view a given launcher spawns, so repeated
 launches from the same place reuse one view instead of stacking a new one
-each time. `ownerId` is whatever the launcher is: a spreadsheet view (shared
-by the sheet's row menu and the SV inspector's chord clicks, which then open
-the same view), or a variant feature widget.
-
-Spelling the id out inline works only while it matches this string: the
-dialog appends a shape suffix to whatever id it receives, so a launcher that
-respells the prefix opens a second view instead of reusing the first, with no
-error.
+each time. `ownerId` is the launcher: a spreadsheet view (shared by the
+sheet's row menu and the SV inspector's chord clicks) or a variant feature
+widget. Always build the id here: a respelled prefix silently opens a second
+view.
 
 ```ts
 import { breakpointSplitViewId } from '@jbrowse/sv-core'
@@ -107,9 +91,9 @@ function getBreakendAssemblyRegions(opts: {
   assembly: Assembly
   coverage: {
     pos: number
+    matePos: number
     refName: string
     mateRefName: string
-    matePos: number
   }
   region: BasicRegion
   mateRegion: BasicRegion
@@ -223,11 +207,9 @@ function splitRegionAtPosition<
 ## svMateLocus
 
 Where a record's other end is, in the feature's own refName namespace and
-0-based like every other coordinate on a feature: the junction `junctionEnds`
-puts there, so a chord lands where the split view opens.
-
-`undefined` when the record names no other end, which is most of a VCF: a
-plain SNV, or an indel, which is a single span.
+0-based: the junction `junctionEnds` puts there, so a chord lands where the
+split view opens. `undefined` when the record names no other end (an SNV, an
+indel).
 
 ```ts
 import { svMateLocus } from '@jbrowse/sv-core'

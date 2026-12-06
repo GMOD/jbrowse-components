@@ -75,7 +75,7 @@ in both realms.
 <!-- prettier-ignore -->
 | Package | What it provides | Subpaths | Real in the RPC worker |
 | --- | --- | --- | --- |
-| [`@jbrowse/core`](/docs/api/core) | JBrowse 2 core libraries used by plugins | 309 | 257 of 309 subpaths; the rest stubbed |
+| [`@jbrowse/core`](/docs/api/core) | JBrowse 2 core libraries used by plugins | 308 | 257 of 308 subpaths; the rest stubbed |
 | `@jbrowse/display-kit` | The display integration layer a track type is built on: the fetch foundations, the byte gate, the display chrome, SVG export, and the RegionHost view contract | 110 | 88 of 110 subpaths; the rest stubbed |
 | [`@jbrowse/display-ui`](/docs/api/display-ui) | The UI a display draws that is not data: the swappable chrome contract, its toolkit-free implementations, and the track overlay layer | 5 | 3 of 5 subpaths; the rest stubbed |
 | `@jbrowse/render-core` | GPU/Canvas2D rendering primitives for JBrowse displays: the HAL, the draw-lifecycle mixin, per-region/global backend bases, and the React backend hooks | 42 | all of it |
@@ -112,7 +112,7 @@ host serves a package or your build bundles it.
 | [`@jbrowse/display-ui`](/docs/api/display-ui) | The UI a display draws that is not data: the swappable chrome contract, its toolkit-free implementations, and the track overlay layer | Served by the host; a plugin build externalizes it |
 | [`@jbrowse/cigar-utils`](/docs/api/cigar-utils) | Pure CIGAR, cs and mismatch parsers and types — no rendering or framework deps | Bundled into your plugin; it imports no framework and not `@jbrowse/core` |
 | [`@jbrowse/modifications-utils`](/docs/api/modifications-utils) | Pure MM/ML base-modification tag parsers (methylation, etc.) | Bundled into your plugin; it imports no framework and not `@jbrowse/core` |
-| [`@jbrowse/sv-core`](/docs/api/sv-core) | VCF breakend / structural-variant parsing and the shared SV launch helpers | Bundled into your plugin; its imports of `@jbrowse/core`, `@jbrowse/mobx-state-tree`, `mobx`, `mobx-react`, `react`, `react-dom` stay external and resolve to the host's copies |
+| [`@jbrowse/sv-core`](/docs/api/sv-core) | Breakpoint split view launchers, the breakend chain walk, and connector drawing constants shared by the alignments and split-view plugins | Bundled into your plugin; its imports of `@jbrowse/core`, `@jbrowse/mobx-state-tree`, `mobx`, `mobx-react`, `react`, `react-dom` stay external and resolve to the host's copies |
 | [`@jbrowse/synteny-core`](/docs/api/synteny-core) | Shared utilities for synteny and dotplot rendering | Bundled into your plugin; its imports of `@jbrowse/core`, `@jbrowse/mobx-state-tree`, `mobx`, `mobx-react`, `react`, `react-dom` stay external and resolve to the host's copies |
 | [`@jbrowse/tree-sidebar`](/docs/api/tree-sidebar) | Shared tree sidebar component for multi-sample displays | Bundled into your plugin; its imports of `@jbrowse/core`, `@jbrowse/mobx-state-tree`, `mobx`, `mobx-react`, `react`, `react-dom` stay external and resolve to the host's copies |
 | [`@jbrowse/wiggle-core`](/docs/api/wiggle-core) | Score-axis scale, autoscale, config mixins and plot chrome shared by wiggle, Manhattan, mark and coverage displays | Bundled into your plugin; its imports of `@jbrowse/core`, `@jbrowse/mobx-state-tree`, `mobx`, `mobx-react`, `react`, `react-dom` stay external and resolve to the host's copies |

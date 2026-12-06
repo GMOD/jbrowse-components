@@ -72,7 +72,7 @@ sudo apt install bcftools tabix minimap2 sra-toolkit samtools
 # or conda, which has every tool above
 conda install -c bioconda -c conda-forge minigraph k8 bcftools htslib \
   gfatools ncbi-datasets-cli ucsc-twobittofa minimap2 purge_dups sra-tools \
-  samtools
+  samtools liftoff
 # or Linux x86_64 binaries for the tools apt lacks
 wget -P ~/.local/bin \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/datasets \
