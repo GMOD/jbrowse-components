@@ -5,13 +5,15 @@ import { launchBreakpointSplitView } from '@jbrowse/sv-core'
 import { breakendSplitViewMenuItem } from './breakendSplitViewMenuItem.ts'
 
 jest.mock('@jbrowse/sv-core', () => ({
+  breakpointSplitViewId: (ownerId: string, assemblyName: string) =>
+    `${ownerId}_${assemblyName}_breakpointsplitview`,
   getAssemblyName: () => 'volvox',
   hasBreakpointSplitView: () => true,
   launchBreakpointSplitView: jest.fn(),
   makeFindJunctionsNear: () => () => Promise.resolve([]),
 }))
 jest.mock('@jbrowse/plugin-linear-genome-view', () => ({
-  containingLgv: () => ({}),
+  containingLgv: () => ({ id: 'lgv1' }),
 }))
 jest.mock('@jbrowse/core/util', () => ({
   ...jest.requireActual('@jbrowse/core/util'),
@@ -52,6 +54,23 @@ test('the split view launches from the full record, INFO included', async () => 
     MATEID: ['bnd2'],
     EVENT: ['ev1'],
   })
+})
+
+test('repeated launches from one view name the same split view to reuse', async () => {
+  const self = types
+    .model({})
+    .volatile(() => ({ adapterConfig: {} }))
+    .actions(() => ({ fetchFullRecord: () => Promise.resolve(full) }))
+    .create()
+  const [item] = breakendSplitViewMenuItem(self, clicked)
+  if (!item || !('onClick' in item)) {
+    throw new Error('no split view row')
+  }
+  item.onClick()
+  await new Promise(resolve => setTimeout(resolve, 0))
+  expect(
+    jest.mocked(launchBreakpointSplitView).mock.lastCall![0].stableViewId,
+  ).toBe('lgv1_volvox_breakpointsplitview')
 })
 
 // typed `breakend` too, and with no other end the view opened two panels of

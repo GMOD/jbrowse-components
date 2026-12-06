@@ -3,6 +3,7 @@ import { junctionEnds } from '@jbrowse/core/util/svAlt'
 import { isAlive } from '@jbrowse/mobx-state-tree'
 import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
 import {
+  breakpointSplitViewId,
   getAssemblyName,
   hasBreakpointSplitView,
   launchBreakpointSplitView,
@@ -78,6 +79,7 @@ function launchFromFeature(self: BreakendLaunchSelf, feature: Feature) {
       // these displays read the callset, so the dialog can offer to open the
       // whole chain of junctions rather than this one record's ends
       findJunctionsNear: makeFindJunctionsNear(self, assemblyName),
+      stableViewId: breakpointSplitViewId(view.id, assemblyName),
     })
   }
 }
