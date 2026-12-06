@@ -403,8 +403,8 @@ structure:
 - On the [HPRC page](https://genomes.jbrowse.org/pangenomes/hprc), type
   `chr1:103,610,001-103,760,000` into the **Gene or region** box, press
   **Show**, then **Open in JBrowse**.
-- Turn on **HPRC release 2 haplotypes vs GRCh38, read from the haplotype walk
-  files** in the track selector.
+- Turn on **HPRC release 2 haplotypes, read from the haplotype walk files** in
+  the track selector.
 - Enter `HG01361.1`, `HG00133.2`, `HG00133.1`, `NA18608.2` and `HG00232.1` in
   **Graph settings... → Haplotypes**.
 - **Walk rows** under the **Layout** row and **Uniform** under the **Color** row

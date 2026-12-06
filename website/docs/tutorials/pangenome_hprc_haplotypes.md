@@ -171,7 +171,7 @@ is the one to adapt for your own graph:
 {
   "type": "GraphTrack",
   "trackId": "hprc_v2_1_walk_lanes",
-  "name": "HPRC v2.1 haplotypes vs GRCh38, read from the walk files",
+  "name": "HPRC release 2 haplotypes, read from the haplotype walk files",
   "assemblyNames": ["hg38", "HG00097.1", "HG00099.1"],
   "adapter": {
     "type": "GfaWalksSyntenyAdapter",

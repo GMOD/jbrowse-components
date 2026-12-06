@@ -423,7 +423,7 @@ export const hostedConfigs: Record<string, HostedConfig> = {
       },
       {
         "trackId": "hprc_v2_1_walk_lanes",
-        "name": "HPRC release 2 haplotypes vs GRCh38, read from the haplotype walk files",
+        "name": "HPRC release 2 haplotypes, read from the haplotype walk files",
         "type": "GraphTrack",
         "adapter": {
           "type": "GfaWalksSyntenyAdapter"

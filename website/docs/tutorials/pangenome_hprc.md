@@ -297,9 +297,9 @@ haplotypes' walks also draws the route each haplotype takes. A **walk** is one
 haplotype's path through the graph, and a highlighted walk is a colored thread
 along the nodes it passes through. In the same window:
 
-- Turn on **HPRC release 2 haplotypes vs GRCh38, read from the haplotype walk
-  files** in the track selector. It opens as a force-directed graph of GRCh38's
-  walk and haplotypes' walks.
+- Turn on **HPRC release 2 haplotypes, read from the haplotype walk files** in
+  the track selector. It opens as a force-directed graph of GRCh38's walk and
+  haplotypes' walks.
 - Turn the launch's variant matrix, **HPRC2 pangenome structural variants (464
   haplotypes)**, back on.
 - Press the button beside **Haplotypes** in the haplotypes track's key, and
