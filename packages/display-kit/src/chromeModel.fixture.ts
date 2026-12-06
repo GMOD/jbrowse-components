@@ -46,7 +46,7 @@ export const TestChromeModel = types
     statusProgress: types.maybe(types.number),
     // stands in for a sidebar display's positioned dendrogram, which the chrome
     // publishes as `data-clustered`
-    hierarchy: types.maybe(types.frozen<object>()),
+    clustered: false,
     animating: false,
   })
   .volatile(
@@ -129,8 +129,8 @@ export const TestChromeModel = types
       self.statusMessage = message
       self.statusProgress = progress
     },
-    setHierarchy(hierarchy?: object) {
-      self.hierarchy = hierarchy
+    setClustered(clustered: boolean) {
+      self.clustered = clustered
     },
     setAnimating(value: boolean) {
       self.animating = value

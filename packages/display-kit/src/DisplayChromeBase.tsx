@@ -53,9 +53,10 @@ export type ChromeModel = {
   // placeholder instead of a canvas has finished, and `canvasDrawn` can never
   // say so. See `RenderLifecycleMixin.painted`.
   painted: boolean
-  // The positioned dendrogram of a display with a tree sidebar, published as
-  // `data-clustered`.
-  hierarchy?: unknown
+  // Whether a display with a tree sidebar has its dendrogram positioned,
+  // published as `data-clustered`. A boolean and not the tree, which is rebuilt
+  // on every frame of a sidebar resize.
+  clustered?: boolean
   configuration: { displayId: string }
   height: number
 } & AnimationHost &
@@ -238,7 +239,7 @@ const DisplayChromeBase = observer(function DisplayChromeBase<
       // A figure that clusters with the sidebar hidden has no other DOM
       // evidence the run finished, so the capture gates wait on this.
       data-clustered={
-        'hierarchy' in model ? String(!!model.hierarchy) : undefined
+        'clustered' in model ? String(!!model.clustered) : undefined
       }
       // The capture waits hold until no display reads `true`, so a figure is
       // never taken between a morph's two pictures.

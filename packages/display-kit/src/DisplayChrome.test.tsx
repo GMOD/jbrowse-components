@@ -759,14 +759,14 @@ describe('the pointer measurement drops when the container is replaced', () => {
 // A clustered figure with the sidebar hidden has no DOM evidence the run
 // finished except this attribute, so it is the chrome's to publish rather than
 // each sidebar display's — two of the four forgot.
-test('the chrome publishes data-clustered off the positioned tree', async () => {
+test('the chrome publishes data-clustered off the model', async () => {
   const model = TestChromeModel.create({})
   const { findByTestId } = renderChrome(model, 'chrome')
 
   const el = await findByTestId('chrome')
   expect(el.dataset.clustered).toBe('false')
   act(() => {
-    model.setHierarchy({})
+    model.setClustered(true)
   })
   expect(el.dataset.clustered).toBe('true')
 })

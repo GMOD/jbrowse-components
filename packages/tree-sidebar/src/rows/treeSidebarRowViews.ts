@@ -1051,6 +1051,10 @@ export function hierarchyViews(self: HierarchyHost) {
           )
         : undefined
     },
+    /** `data-clustered`: whether a dendrogram is positioned, never the tree. */
+    get clustered() {
+      return this.hierarchy !== undefined
+    },
   }
 }
 

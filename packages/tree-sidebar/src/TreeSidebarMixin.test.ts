@@ -217,6 +217,15 @@ describe('the rows start under the display s bands and the focus chip s line', (
       .create({ configuration })
   }
 
+  it('says whether a dendrogram is positioned without handing out the tree', () => {
+    const display = makeBanded({ rows: {} })
+    display.setNames(['a', 'b'])
+    expect(display.clustered).toBe(false)
+    const clustered = makeBanded({ rows: { tree: '(a,b);' } })
+    clustered.setNames(['a', 'b'])
+    expect(clustered.clustered).toBe(true)
+  })
+
   it('bounds the sidebar to the rows, so the bands above them are not under it', () => {
     const display = makeBanded({ rows: { tree: '(a,b);' } })
     display.setNames(['a', 'b'])
@@ -706,6 +715,7 @@ describe('a tree the config supplies in `rows.tree`', () => {
     const display = makeSupplied()
     display.setTreeAreaWidth(60)
     expect(display.hierarchy).toBeDefined()
+    expect(display.clustered).toBe(true)
     expect(display.sidebarBounds.right).toBe(60 + TREE_RESIZE_HANDLE_WIDTH)
     display.setShowTree(false)
     expect(display.sidebarBounds.right).toBe(0)
