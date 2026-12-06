@@ -1,6 +1,6 @@
 {
   "name": "@jbrowse/plugin-config",
-  "version": "5.0.0-beta.24",
+  "version": "5.0.0-beta.25",
   "type": "module",
   "description": "JBrowse 2 config utilities",
   "keywords": [
