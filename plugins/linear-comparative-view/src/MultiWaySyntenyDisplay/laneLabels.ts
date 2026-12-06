@@ -1,6 +1,8 @@
 import { measureText } from '@jbrowse/core/util/measureText'
 import { computeLabelLeftPx, keepFeatureLabel } from '@jbrowse/plugin-features'
 
+import { readSpansOf } from './laneRead.ts'
+
 import type { LaneGene } from './geneGlyph.ts'
 import type { Lane } from './laneStack.ts'
 import type { Span } from './layoutMultiWay.ts'
@@ -34,7 +36,7 @@ interface Candidate extends PlacedLaneLabel {
   maxLeft: number
 }
 
-type LabelledLane = Pick<Lane, 'assemblyName' | 'glyphTop' | 'spansOf'>
+type LabelledLane = Pick<Lane, 'assemblyName' | 'glyphTop' | 'spansOf' | 'read'>
 
 export interface NamedSpan {
   id: string
@@ -81,7 +83,8 @@ function drawnNames(
   for (const { feature, drawn } of genes) {
     const label = labelOf(feature)
     const span = widestOnScreen(
-      lane.spansOf(
+      readSpansOf(
+        lane,
         feature.get('refName'),
         drawn.get('start'),
         drawn.get('end'),

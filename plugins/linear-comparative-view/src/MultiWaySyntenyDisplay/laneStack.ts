@@ -153,6 +153,11 @@ export interface Lane {
   spanOf: (refName: string, start: number, end: number) => Span | undefined
   /** `spanOf` of each piece of an ascending interval, cut at every hole */
   spansOf: (refName: string, start: number, end: number) => Span[]
+  /**
+   * the stretches of the frame's contig the source read for this lane, where
+   * its records state them; nothing of the lane draws past them
+   */
+  read?: readonly Stretch[]
   bpPerPx: number
   /** the canonical refName; compare a BED and a GFF3 spelling through it */
   canon: (refName: string) => string
@@ -231,6 +236,47 @@ function clipSpan([a, b]: Span, [lo, hi]: Span): Span[] {
 }
 
 const WHOLE = { start: Number.NEGATIVE_INFINITY, end: Number.POSITIVE_INFINITY }
+
+interface Stretch {
+  start: number
+  end: number
+}
+
+function mergedStretches(stretches: Stretch[]) {
+  const merged: Stretch[] = []
+  for (const { start, end } of stretches.toSorted(
+    (a, b) => a.start - b.start,
+  )) {
+    const last = merged.at(-1)
+    if (last !== undefined && start <= last.end) {
+      last.end = Math.max(last.end, end)
+    } else {
+      merged.push({ start, end })
+    }
+  }
+  return merged
+}
+
+/** the stretches of a lane's contig its records say the source read */
+function readStretches(
+  groups: readonly PlacedGroup[],
+  lane: string,
+  refName: string,
+) {
+  const read: Stretch[] = []
+  for (const { feature, mates } of groups) {
+    const start: unknown = feature.get('readStart')
+    const end: unknown = feature.get('readEnd')
+    if (
+      typeof start === 'number' &&
+      typeof end === 'number' &&
+      (mates.get(lane) ?? []).some(p => p.refName === refName)
+    ) {
+      read.push({ start, end })
+    }
+  }
+  return read.length > 0 ? mergedStretches(read) : undefined
+}
 
 /** an alignment lane's records state its sequence over what they place */
 function sequenceExtent(
@@ -365,6 +411,17 @@ export function buildLanes({
         frame && !isAnchor
           ? sequenceExtent(contig, groups, assemblyName, frame.refName)
           : undefined
+      const read =
+        frame && !isAnchor
+          ? readStretches(groups, assemblyName, frame.refName)
+          : undefined
+      const spansOf = isAnchor
+        ? (refName: string, start: number, end: number) =>
+            axisSpansOf(canon(refName), start, end)
+        : (refName: string, start: number, end: number) =>
+            frame && canon(refName) === frameRefName
+              ? frameSpans(frame, start, end, width)
+              : []
       return {
         assemblyName,
         label: labelOf(assemblyName),
@@ -379,13 +436,8 @@ export function buildLanes({
               frame && canon(refName) === frameRefName
                 ? frameSpan(frame, start, end, width)
                 : undefined,
-        spansOf: isAnchor
-          ? (refName: string, start: number, end: number) =>
-              axisSpansOf(canon(refName), start, end)
-          : (refName: string, start: number, end: number) =>
-              frame && canon(refName) === frameRefName
-                ? frameSpans(frame, start, end, width)
-                : [],
+        spansOf,
+        ...(read ? { read } : {}),
         bpPerPx: isAnchor
           ? anchorBpPerPx
           : frame
@@ -395,14 +447,11 @@ export function buildLanes({
         baseline: isAnchor
           ? anchorRegionSpans.flatMap(span => clipSpan(span, reach))
           : frame
-            ? sequence
-              ? frameSegments(
-                  frame,
-                  sequence.start,
-                  sequence.end,
-                  width,
-                ).flatMap(({ px }) => clipSpan(px, clip))
-              : []
+            ? (read ?? (sequence ? [sequence] : [])).flatMap(stretch =>
+                frameSegments(frame, stretch.start, stretch.end, width).flatMap(
+                  ({ px }) => clipSpan(px, clip),
+                ),
+              )
             : [clip],
         ...(sequence ? { sequence } : {}),
         holes:

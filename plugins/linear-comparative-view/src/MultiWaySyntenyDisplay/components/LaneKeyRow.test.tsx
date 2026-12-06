@@ -2,11 +2,13 @@ import '@testing-library/jest-dom'
 
 import { createJBrowseTheme } from '@jbrowse/core/ui'
 import { SimpleFeature } from '@jbrowse/core/util'
+import { bandPalette } from '@jbrowse/synteny-core'
 import { ThemeProvider } from '@mui/material'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 
 import { KEY_LINE_PX, keyRowsOf } from '../legend.ts'
-import { createDisplay } from '../testEnv.ts'
+import { REPEAT_NOTICE, REPEAT_NOTICE_HELP } from '../repeatNotice.ts'
+import { createDisplay, repeatNoticeDisplay } from '../testEnv.ts'
 import LaneKeyRow from './LaneKeyRow.tsx'
 
 const decision = {
@@ -98,3 +100,29 @@ test('the key row draws nothing where no lane is placed', () => {
   expect(display.keyBandPx).toBe(0)
   expect(screen.queryByTestId('multiway-key-row')).toBeNull()
 })
+
+test.each(['light', 'dark'] as const)(
+  'in the %s theme the repeat notice is warning text on the band ground, with a help button whose hover or focus explains it',
+  async mode => {
+    const display = await repeatNoticeDisplay()
+    expect(display.repeatNotice).toBe(REPEAT_NOTICE)
+    render(
+      <ThemeProvider
+        theme={createJBrowseTheme(undefined, undefined, 'default', mode)}
+      >
+        <LaneKeyRow model={display} />
+      </ThemeProvider>,
+    )
+    const notice = screen.getByTestId('multiway-repeat-notice')
+    expect(notice).toHaveTextContent(REPEAT_NOTICE)
+    expect(notice).toHaveStyle({ color: bandPalette.warning.main })
+    const help = screen.getByRole('button', {
+      name: 'Why some repeated sequence has no ribbon',
+    })
+    expect(help.tabIndex).toBe(0)
+    fireEvent.click(help)
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      REPEAT_NOTICE_HELP,
+    )
+  },
+)

@@ -246,6 +246,7 @@ import {
   packedPx,
   ribbonPickState,
 } from './multiwayRenderTypes.ts'
+import { REPEAT_NOTICE, showsRepeatNotice } from './repeatNotice.ts'
 import { RIBBON_GREY } from './ribbonColorConfigSchema.ts'
 import { RIBBON_OPACITY } from './ribbonPaint.ts'
 import { headerDeclaresHaplotypeLanes } from './sourceShape.ts'
@@ -1242,14 +1243,6 @@ export function stateModelFactory(
       get keyBandPx(): number {
         return this.keyRows * KEY_LINE_PX
       },
-      /**
-       * #getter
-       * the key row's band as far as it shows above the scroll, which the
-       * SVG export leaves out, keying in a gutter of its own
-       */
-      get svgControlsStrip(): SvgControlsStrip {
-        return { top: 0, height: Math.max(0, this.keyBandPx - self.scrollTop) }
-      },
     }))
     .views(self => ({
       /**
@@ -2045,6 +2038,31 @@ export function stateModelFactory(
           }
         }
         return out
+      },
+      /**
+       * #getter
+       * the line beside the key, where one side of a shown lane pair has
+       * repeated sequence without a ribbon
+       */
+      get repeatNotice() {
+        return showsRepeatNotice(self.lanePairs, this.pairLinks)
+          ? REPEAT_NOTICE
+          : undefined
+      },
+      /**
+       * #getter
+       * the key row's band as far as it shows above the scroll, which the
+       * SVG export leaves out, keying in a gutter of its own, unless it
+       * holds the line beside the key, which the export draws there
+       */
+      get svgControlsStrip(): SvgControlsStrip {
+        return {
+          top: 0,
+          height:
+            this.repeatNotice === undefined
+              ? Math.max(0, self.keyBandPx - self.scrollTop)
+              : 0,
+        }
       },
       /**
        * #getter

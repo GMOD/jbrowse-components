@@ -1,4 +1,8 @@
+import { useState } from 'react'
+
 import { bandInk, bandPalette } from '@jbrowse/synteny-core'
+import HelpIcon from '@mui/icons-material/Help'
+import { IconButton, Tooltip } from '@mui/material'
 import { observer } from 'mobx-react'
 
 import {
@@ -8,6 +12,7 @@ import {
   KEY_SWATCH_GAP_PX,
   KEY_SWATCH_PX,
 } from '../legend.ts'
+import { REPEAT_NOTICE_HELP } from '../repeatNotice.ts'
 
 import type { MultiWaySyntenyDisplayModel } from '../model.ts'
 
@@ -22,6 +27,7 @@ const LaneKeyRow = observer(function LaneKeyRow({
   model: MultiWaySyntenyDisplayModel
 }) {
   const { keyBandPx, canvasWidthPx, scrollTop, keyRowScales } = model
+  const [helpOpen, setHelpOpen] = useState(false)
   const entries = keyRowScales.flatMap(scale =>
     scale.kind === 'categorical' ? scale.entries : [],
   )
@@ -70,6 +76,61 @@ const LaneKeyRow = observer(function LaneKeyRow({
           <span style={{ overflowWrap: 'anywhere' }}>{entry.label}</span>
         </span>
       ))}
+      {model.repeatNotice === undefined ? null : (
+        <span
+          data-testid="multiway-repeat-notice"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            flex: '1 1 0',
+            minWidth: 0,
+            height: KEY_LINE_PX,
+            color: bandPalette.warning.main,
+          }}
+        >
+          <span
+            title={model.repeatNotice}
+            style={{
+              minWidth: 0,
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              pointerEvents: 'all',
+            }}
+          >
+            {model.repeatNotice}
+          </span>
+          <Tooltip
+            title={REPEAT_NOTICE_HELP}
+            arrow
+            open={helpOpen}
+            onOpen={() => {
+              setHelpOpen(true)
+            }}
+            onClose={() => {
+              setHelpOpen(false)
+            }}
+          >
+            <IconButton
+              onClick={() => {
+                setHelpOpen(open => !open)
+              }}
+              aria-label="Why some repeated sequence has no ribbon"
+              data-testid="multiway-repeat-notice-help"
+              size="small"
+              sx={{
+                flex: 'none',
+                padding: 0,
+                marginLeft: '3px',
+                color: bandPalette.warning.main,
+                pointerEvents: 'all',
+              }}
+            >
+              <HelpIcon sx={{ fontSize: KEY_FONT_PX + 2 }} />
+            </IconButton>
+          </Tooltip>
+        </span>
+      )}
       <button
         type="button"
         aria-label="Hide legend"

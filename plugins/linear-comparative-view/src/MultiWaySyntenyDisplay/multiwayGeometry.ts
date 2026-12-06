@@ -34,6 +34,7 @@ import { getMate, isArrayRecord, isNamedRecord } from '../syntenyMate.ts'
 import { lanePairKey } from './alignmentOps.ts'
 import { laneGenome } from './copyLane.ts'
 import { annotatedSpans, geneGlyphGeometry, genePxDir } from './geneGlyph.ts'
+import { readSpansOf, withinRead } from './laneRead.ts'
 import { STRAND_GAP_PX, stackReach } from './laneStack.ts'
 import {
   frameOpenings,
@@ -42,6 +43,7 @@ import {
   groupSpansLanes,
 } from './layoutMultiWay.ts'
 import { PX_ORIGIN } from './multiwayRenderTypes.ts'
+import { isWithoutRibbonRecord } from './repeatNotice.ts'
 import { ribbonPaintOf } from './ribbonPaint.ts'
 
 import type { SyntenyInstanceData } from '../LinearSyntenyRPC/buildSyntenyGeometry.ts'
@@ -785,7 +787,7 @@ export function buildRibbonGeometry({
         : undefined
     for (const link of pairLinks?.links ?? []) {
       const mate = getMate(link)
-      if (!mate) {
+      if (!mate || isWithoutRibbonRecord(link)) {
         continue
       }
       const s1 = upper.spanOf(
@@ -1403,11 +1405,13 @@ export function buildLaneCells({
   const placed: DrawnGene[] = []
   for (const gene of genes) {
     const transcript = gene.drawn
-    const span = lane.spanOf(
-      gene.feature.get('refName'),
+    const read = withinRead(
+      lane,
       transcript.get('start'),
       transcript.get('end'),
     )
+    const span =
+      read && lane.spanOf(gene.feature.get('refName'), read.start, read.end)
     if (span !== undefined) {
       placed.push({ gene, span })
     }
@@ -1426,7 +1430,7 @@ export function buildLaneCells({
     const refName = feature.get('refName')
     const { left, right, pxDir, pieces, full, thin, introns } =
       geneGlyphGeometry(gene, span, (start, end) =>
-        lane.spansOf(refName, start, end),
+        readSpansOf(lane, refName, start, end),
       )
     const fill = colors.genes.fill(feature, cluster)
     const utrColor = colors.genes.utr(feature, fill)
@@ -1440,8 +1444,20 @@ export function buildLaneCells({
     for (const [x1, x2] of full) {
       glyphs.rect(x1, x2, row.top, row.height, fill.packed)
     }
+    const whole = lane.spanOf(
+      refName,
+      gene.drawn.get('start'),
+      gene.drawn.get('end'),
+    )
+    const arrowEndRead =
+      whole !== undefined &&
+      Math.abs(
+        pxDir === 1
+          ? right - Math.max(whole[0], whole[1])
+          : left - Math.min(whole[0], whole[1]),
+      ) < 0.5
     // every lane here is a gene, so the passes cull an arrow below the gene gate
-    if (pxDir !== 0) {
+    if (pxDir !== 0 && arrowEndRead) {
       glyphs.arrow(
         pxDir === 1 ? right : left,
         right - left,

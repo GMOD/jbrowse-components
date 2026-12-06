@@ -6,6 +6,7 @@ import { testAssembly } from '@jbrowse/display-test-utils'
 import { destroy } from '@jbrowse/mobx-state-tree'
 import { autorun, observable, runInAction, when } from 'mobx'
 
+import { readSpansOf, withinRead } from './laneRead.ts'
 import {
   MIN_LANE_PITCH,
   buildLanes,
@@ -200,6 +201,40 @@ describe('the baseline', () => {
     })
     expect(asked).toEqual(['peach:peach_chr1'])
     expect(lanes[1]!.baseline).toEqual([[-WIDTH, 600]])
+  })
+
+  test('a lane whose records state what was read draws its line and genes over that alone', () => {
+    const read = (name: string, start: number, end: number) =>
+      new SimpleFeature({
+        uniqueId: `${name}-read`,
+        refName: 'chr1',
+        start,
+        end,
+        strand: 1,
+        assemblyName: 'grape',
+        readStart: 1100,
+        readEnd: 1250,
+        mate: {
+          assemblyName: 'peach',
+          refName: 'Pp1',
+          start: start + 1000,
+          end: end + 1000,
+        },
+      })
+    const readGroups = groupFeatures([
+      read('r1', 100, 150),
+      read('r2', 200, 250),
+    ])
+    const lane = stack({
+      groups: readGroups,
+      anchorSpans: new Map(),
+      contigOf: pp1,
+    }).lanes[1]!
+    expect(lane.read).toEqual([{ start: 1100, end: 1250 }])
+    expect(lane.baseline).toEqual([[80, 200]])
+    expect(readSpansOf(lane, 'Pp1', 1200, 1600)).toEqual([[160, 200]])
+    expect(withinRead(lane, 1200, 1600)).toEqual({ start: 1200, end: 1250 })
+    expect(withinRead(lane, 1300, 1400)).toBeUndefined()
   })
 
   test('a lane with no contig to measure keeps the divider', () => {

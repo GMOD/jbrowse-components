@@ -31,6 +31,12 @@ A blue ribbon means "inverted against the anchor" on a track against one genome
 and "inverted against the lane above" on a neighbour-pair track. With the
 genomes stacked in tree order, the second kind reads as a walk down the tree.
 
+Between two haplotype rows read from a walk file, a ribbon joins sequence that
+sits on the same graph node. In a tandem repeat the graph decides which copies
+share a node, so a ribbon may join a different copy than a sequence aligner
+would pick, and extra copies get no ribbon; a line beside the key says so where
+the window holds such copies.
+
 ## Reading a lane header
 
 Each lane has a separate scale, printed in its header:

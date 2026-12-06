@@ -421,6 +421,46 @@ describe('the ribbons', () => {
     expect(ribbonData(cells, 'ribbons:1').instanceCount).toBe(1)
   })
 
+  test('a lane pair’s record of bases without a ribbon draws nothing beside its ribbon', () => {
+    const s = stack({
+      features: [
+        pairFeature('g1', 100, 200),
+        pairFeature('g2', 300, 400, { mate: 'cacao', mateRef: 'Tc1' }),
+      ],
+      assemblyNames: ['grape', 'peach', 'cacao'],
+    })
+    const link = new SimpleFeature({
+      uniqueId: 'link',
+      refName: 'Pp1',
+      start: 1500,
+      end: 1600,
+      strand: 1,
+      assemblyName: 'peach',
+      mate: { assemblyName: 'cacao', refName: 'Tc1', start: 1500, end: 1600 },
+    })
+    const withoutRibbon = new SimpleFeature({
+      uniqueId: 'without',
+      refName: 'Pp1',
+      start: 1500,
+      end: 1500,
+      type: 'withoutRibbon',
+      repeatBpWithoutRibbon: 5000,
+      mateRepeatBpWithoutRibbon: 0,
+      assemblyName: 'peach',
+      mate: { assemblyName: 'cacao', refName: 'Tc1', start: 1500, end: 1500 },
+    })
+    const { cells, targets } = buildRibbonGeometry({
+      stack: s,
+      laneLinks: new Map([
+        ['peach|cacao', { links: [link, withoutRibbon], ops: NO_OPS }],
+      ]),
+      ribbonColor: 'grey',
+      drawCurves: false,
+    })
+    expect(ribbonData(cells, 'ribbons:1').instanceCount).toBe(1)
+    expect(targets.map(t => t.feature.id())).not.toContain('without')
+  })
+
   test('a lane pair’s own deletion is the gap between two tiles of its ribbon', () => {
     const s = stack({
       features: [
@@ -1596,6 +1636,35 @@ describe('a lane cell', () => {
       }).glyphs.hits[0]!.label
     expect(labelOf(unnamed('gene-g1'))).toBe('gene-g1\ngrape chr1:101-200')
     expect(labelOf(unnamed())).toBe('grape chr1:101-200')
+  })
+
+  test('a gene across the gap between two read stretches draws nothing in the gap, and no arrowhead where its end was not read', () => {
+    const s = stack({ features: [pairFeature('g1', 100, 200)] })
+    const cellOf = (read: { start: number; end: number }[]) =>
+      buildLaneCells({
+        lane: { ...s.lanes[0]!, read },
+        genes: [new LaneGene(gene)],
+        glyphHeight: s.glyphHeight,
+        width: WIDTH,
+        colors,
+      }).glyphs
+    const split = cellOf([
+      { start: 100, end: 130 },
+      { start: 190, end: 200 },
+    ])
+    const inGap = (x1: number, x2: number) =>
+      Math.max(x1, x2) > PX_ORIGIN + 104 && Math.min(x1, x2) < PX_ORIGIN + 152
+    const lines = [...split.linePositions].slice(2)
+    const rects = [...split.rectPositions]
+    for (let i = 0; i < lines.length; i += 2) {
+      expect(inGap(lines[i]!, lines[i + 1]!)).toBe(false)
+    }
+    for (let i = 0; i < rects.length; i += 2) {
+      expect(inGap(rects[i]!, rects[i + 1]!)).toBe(false)
+    }
+    expect(split.hits.length).toBeGreaterThan(0)
+    expect([...split.arrowXs]).toEqual([PX_ORIGIN + 80])
+    expect([...cellOf([{ start: 120, end: 200 }]).arrowXs]).toEqual([])
   })
 
   test('an alignment record no gene reaches draws no box', () => {

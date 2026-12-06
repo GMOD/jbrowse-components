@@ -7,12 +7,13 @@ import {
   exportedHeight,
 } from '@jbrowse/display-kit/renderDisplaySvg'
 import { renderViewTracks } from '@jbrowse/plugin-linear-genome-view'
-import { bandGroundColor, bandInk } from '@jbrowse/synteny-core'
+import { bandGroundColor, bandInk, bandPalette } from '@jbrowse/synteny-core'
 import { render } from '@testing-library/react'
 import { when } from 'mobx'
 import { renderToString } from 'react-dom/server'
 
-import { createDisplay } from './testEnv.ts'
+import { REPEAT_NOTICE } from './repeatNotice.ts'
+import { createDisplay, repeatNoticeDisplay } from './testEnv.ts'
 
 test('the SVG export carries no hover and no selection; the chrome ink does', async () => {
   const display = createDisplay()
@@ -399,4 +400,17 @@ test("the export's bands span the view's width, not the track's", async () => {
       svg,
     )
   expect(Number(band?.[1])).toBe(width)
+})
+
+test('the SVG export draws the repeat notice in the warning color, in the key band it keeps for it', async () => {
+  const display = await repeatNoticeDisplay()
+  expect(display.svgControlsStrip.height).toBe(0)
+  const node = await display.renderSvg()
+  const { container } = render(<svg>{node}</svg>)
+  const notice = [...container.querySelectorAll('text')].filter(
+    text => text.textContent === REPEAT_NOTICE,
+  )
+  expect(notice.map(text => text.getAttribute('fill'))).toContain(
+    bandPalette.warning.main,
+  )
 })

@@ -8,13 +8,14 @@ import {
   createBaseTrackConfig,
   createBaseTrackModel,
 } from '@jbrowse/core/pluggableElementTypes/models'
+import { SimpleFeature } from '@jbrowse/core/util'
 import {
   displayTestSessionModel,
   testAssembly,
 } from '@jbrowse/display-test-utils'
 import { types } from '@jbrowse/mobx-state-tree'
 import { linearGenomeViewStateModelFactory as LinearGenomeViewModelFactory } from '@jbrowse/plugin-linear-genome-view'
-import { observable } from 'mobx'
+import { observable, when } from 'mobx'
 
 import { NO_OPS } from './alignmentOps.ts'
 import { configSchemaFactory } from './configSchema.ts'
@@ -360,4 +361,90 @@ export function createDisplayWithSession({
     }
   }
   return { display: displays[0]!, displays, session }
+}
+
+const laneOn = (refName: string, pivotLaneBp: number) => ({
+  refName,
+  flipped: false,
+  rung: 1,
+  pivotAnchor: { refName: 'ctgA', coord: 200 },
+  pivotLaneBp,
+  pivotInHoleBp: 0,
+  fitMin: pivotLaneBp - 100,
+  fitMax: pivotLaneBp + 100,
+  alsoOn: [],
+  alsoOnMore: 0,
+  alsoAt: [],
+  pinned: false,
+  orientationPinned: false,
+})
+
+/**
+ * Two mate lanes under the anchor whose pair holds 5 kb of repeated sequence
+ * without a ribbon, so the key row carries the repeat notice
+ */
+export async function repeatNoticeDisplay() {
+  const withoutRibbon = new SimpleFeature({
+    uniqueId: 'without',
+    refName: 'ctgB',
+    start: 100,
+    end: 100,
+    type: 'withoutRibbon',
+    repeatBpWithoutRibbon: 5000,
+    mateRepeatBpWithoutRibbon: 0,
+    mate: {
+      assemblyName: 'volvox_ins',
+      refName: 'ctgC',
+      start: 1100,
+      end: 1100,
+    },
+  })
+  const { display } = createDisplayWithSession({
+    rpc: async (_name, args) => {
+      const opts: unknown = args.opts
+      return typeof opts === 'object' &&
+        opts !== null &&
+        'targetAssemblyName' in opts &&
+        opts.targetAssemblyName === 'volvox_ins'
+        ? { features: [withoutRibbon], ops: NO_OPS }
+        : []
+    },
+  })
+  // the harness's empty fetch would wipe features set before it lands
+  await when(() => display.anchorRecordsLoaded, { timeout: 5000 })
+  display.setFeatures(
+    [
+      { assemblyName: 'volvox_random', refName: 'ctgB', start: 100 },
+      { assemblyName: 'volvox_ins', refName: 'ctgC', start: 1100 },
+    ].map(
+      ({ assemblyName, refName, start }) =>
+        new SimpleFeature({
+          uniqueId: `${assemblyName}-record`,
+          refName: 'ctgA',
+          start: 100,
+          end: 300,
+          strand: 1,
+          mate: { assemblyName, refName, start, end: start + 200 },
+        }),
+    ),
+  )
+  display.setLaneFrames(
+    0,
+    new Map([
+      ['volvox_random', laneOn('ctgB', 200)],
+      ['volvox_ins', laneOn('ctgC', 1200)],
+    ]),
+  )
+  const specs = display.laneLinksFetchSpecs
+  display.setLaneLinks(
+    new Map(
+      specs.map(({ lane, key }) => [
+        lane,
+        { key, ops: NO_OPS, links: [withoutRibbon] },
+      ]),
+    ),
+    specs,
+    display.anchorAssemblyName,
+  )
+  return display
 }

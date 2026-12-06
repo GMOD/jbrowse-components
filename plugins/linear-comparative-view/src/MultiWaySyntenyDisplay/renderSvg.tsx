@@ -3,10 +3,11 @@ import { usePalette } from '@jbrowse/core/ui/PaletteContext'
 import MarkSvgLayer from '@jbrowse/display-kit/MarkSvgLayer'
 import { renderDisplaySvg } from '@jbrowse/display-kit/renderDisplaySvg'
 import { SvgHaloText, TEXT_BASELINE_RATIO } from '@jbrowse/display-ui'
-import { bandGroundColor, bandInk } from '@jbrowse/synteny-core'
+import { bandGroundColor, bandInk, bandPalette } from '@jbrowse/synteny-core'
 
 import { SvgLaneHeaders } from './components/SvgLaneHeaders.tsx'
 import { GENE_LABEL_FONT_PX, GENE_LABEL_HALO_PX } from './laneLabels.ts'
+import { KEY_FONT_PX, KEY_LINE_PX } from './legend.ts'
 import { MULTIWAY_MARKS, multiwayBlocks } from './multiwayMarks.ts'
 
 import type { MultiWaySyntenyDisplayModel } from './model.ts'
@@ -56,6 +57,21 @@ function MultiWaySvgBody({
         opts={opts}
       />
       <g transform={`translate(0 ${-model.scrollTop})`}>
+        {model.repeatNotice !== undefined && model.keyBandPx > 0 ? (
+          <SvgHaloText
+            x={4}
+            y={
+              (KEY_LINE_PX - KEY_FONT_PX) / 2 +
+              KEY_FONT_PX * TEXT_BASELINE_RATIO
+            }
+            fontSize={KEY_FONT_PX}
+            fill={bandPalette.warning.main}
+            halo={halo}
+            haloWidth={GENE_LABEL_HALO_PX * 2}
+          >
+            {model.repeatNotice}
+          </SvgHaloText>
+        ) : null}
         <SvgLaneHeaders
           rows={model.laneHeaderRows}
           width={canvasWidth}
