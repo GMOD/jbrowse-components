@@ -59,3 +59,14 @@ test('reads a headerless file via default PLINK columns', async () => {
   expect(partner.bpB).toBe(1200)
   expect(partner.r2).toBeCloseTo(0.82)
 })
+
+test('reads a headerless file whose chrom column looks like a header', async () => {
+  const adapter = makeAdapter('./test_data/headerless_chr1.ld.gz')
+  const records = await adapter.getLDRecords({
+    refName: 'CHR1',
+    start: 0,
+    end: 5000,
+  })
+  expect(records).toHaveLength(2)
+  expect(records[0]!.r2).toBeCloseTo(0.82)
+})

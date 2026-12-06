@@ -28,6 +28,25 @@ describe('resolvePlinkLDHeader', () => {
     expect(record!.r2).toBeCloseTo(0.83)
   })
 
+  it.each([
+    'CHR1 100 rs1 CHR1 200 rs2 0.5',
+    '1 100 CHR1:100:A:G 1 200 CHR1:200:C:T 0.5',
+  ])('treats a data row naming a header column as data: %s', line => {
+    const { header, isHeaderLine } = resolvePlinkLDHeader(line)
+    expect(isHeaderLine).toBe(false)
+    expect(parsePlinkLDLine(line, header)).toMatchObject({
+      bpA: 100,
+      bpB: 200,
+      r2: 0.5,
+    })
+  })
+
+  it('still refuses a signed-r header', () => {
+    expect(() =>
+      resolvePlinkLDHeader('CHR_A BP_A SNP_A CHR_B BP_B SNP_B R'),
+    ).toThrow(/Expected at least R2 or DP column/)
+  })
+
   it('parses a plink2 .vcor header, whose every column is spelled differently', () => {
     const { header, isHeaderLine } = resolvePlinkLDHeader(
       '#CHROM_A\tPOS_A\tID_A\tCHROM_B\tPOS_B\tID_B\tPHASED_R2\tABS_DPRIME',

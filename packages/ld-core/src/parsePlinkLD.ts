@@ -16,16 +16,19 @@ export const DEFAULT_PLINK_LD_HEADER: PlinkLDHeader = {
   mafBIdx: -1,
 }
 
-// A header line names at least one of the chromosome or position columns; a
-// data row never does. Used to tell a real header apart from a first data row.
+// A header line names a chromosome or position column and holds no position.
+// A data row may name one too, as a `CHR1` contig or a `CHR1:100:A:G` id, but
+// reads as a pair under the default layout.
 function looksLikePlinkLDHeader(line: string) {
-  return /\b(CHR_A|CHROM_A|CHR1|CHROM1|BP_A|BP1|POS_A|POS1)\b/.test(line)
+  return (
+    /\b(CHR_A|CHROM_A|CHR1|CHROM1|BP_A|BP1|POS_A|POS1)\b/.test(line) &&
+    parsePlinkLDLine(line, DEFAULT_PLINK_LD_HEADER) === null
+  )
 }
 
 // Resolve a file's column layout from its first line. A recognizable header is
-// parsed (and reported as consumed so the caller skips it); anything else —
-// empty (tabix files with no `#` comment header) or a bare data row — falls
-// back to the default PLINK column order, leaving the line as data.
+// parsed (and reported as consumed so the caller skips it); anything else
+// falls back to the default PLINK column order, leaving the line as data.
 export function resolvePlinkLDHeader(firstLine: string): {
   header: PlinkLDHeader
   isHeaderLine: boolean
