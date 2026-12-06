@@ -8,6 +8,7 @@ import {
   getBreakendCoveringRegions,
   getBreakendMateLocString,
   hasBreakpointSplitView,
+  navToLoc,
   pairedEndsLocString,
   parseSvAlt,
   readTranslocationMate,
@@ -380,6 +381,35 @@ describe('hasBreakpointSplitView', () => {
     expect(hasBreakpointSplitView(session)).toBe(false)
     expect(hasBreakpointSplitView(child)).toBe(false)
   })
+})
+
+test('navToLoc reports a failed navigation as an error', async () => {
+  const consoleError = jest.spyOn(console, 'error').mockImplementation()
+  const failure = new Error('no such locus')
+  const notify = jest.fn()
+  const notifyError = jest.fn()
+  const Widget = types.model('Widget', {}).views(() => ({
+    get view() {
+      return { navToLocString: () => Promise.reject(failure) }
+    },
+  }))
+  const Session = types
+    .model('Session', {
+      configuration: types.optional(types.frozen(), {}),
+      widget: types.optional(Widget, {}),
+    })
+    .views(() => ({
+      get rpcManager() {
+        return {}
+      },
+      notify,
+      notifyError,
+    }))
+  navToLoc('chr1:1..100', Session.create({}).widget)
+  await new Promise(resolve => setTimeout(resolve, 0))
+  expect(notifyError).toHaveBeenCalledWith(`${failure}`, failure)
+  expect(notify).not.toHaveBeenCalled()
+  consoleError.mockRestore()
 })
 
 // A refName may contain a colon, so the separator is the LAST one. GRCh38's

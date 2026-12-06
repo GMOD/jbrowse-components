@@ -305,7 +305,7 @@ export function navToLoc(
         : Promise.reject(new Error('This view names no assembly to open'))
   navigated.catch((e: unknown) => {
     console.error(e)
-    session.notify(`${e}`)
+    session.notifyError(`${e}`, e)
   })
 }
 
