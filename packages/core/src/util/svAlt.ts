@@ -444,7 +444,7 @@ export function junctionEnds(
       end: mate.end ?? mate.start + 1,
       keeps: keepsOf(mate.mateDirection, mate.strand),
     }
-    const sameContig = refName === mate.refName
+    const sameContig = refName.toLowerCase() === mate.refName.toLowerCase()
     return {
       own: { refName, pos: joinBase(self, far, sameContig), keeps: self.keeps },
       mate: {

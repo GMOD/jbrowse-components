@@ -211,6 +211,21 @@ test('a strand on one end only names no side, and the blocks face each other', (
   })
 })
 
+test('with no strands, two blocks on one contig spelled in different case face each other', () => {
+  expect(
+    junctionEnds(
+      paired({
+        start: 10,
+        end: 20,
+        mate: { refName: 'CHR1', start: 30, end: 40 },
+      }),
+    ),
+  ).toEqual({
+    own: { refName: 'chr1', pos: 19, keeps: 0 },
+    mate: { refName: 'CHR1', pos: 30, keeps: 0 },
+  })
+})
+
 test('with no strands, two blocks on different contigs each join at their start', () => {
   expect(
     junctionEnds(
