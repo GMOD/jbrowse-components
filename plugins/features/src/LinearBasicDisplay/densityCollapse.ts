@@ -69,6 +69,12 @@ interface PaintedMark {
 // track height; ADR-037 carries the measurements.
 const DENSITY_COLLAPSE_DEPTH = 25
 
+// A fitted track naming genes folds at this depth below `thinned`: the slot
+// sets the height there, and a pile 25 deep is past it. On RefSeq All, 10 left BRCA1
+// unnamed at 80 px; 3 named more at CFTR but is the bar ADR-037 rejected for
+// flipping on pans. ADR-037 carries the numbers.
+export const FIT_DENSITY_COLLAPSE_DEPTH = 6
+
 // Per mark, not per connected run of overlapping boxes: a run chains through
 // every mark within a clamped box of its neighbour, and one hotspot dragged
 // 600 SNVs across a whole view onto row 0.
@@ -185,12 +191,14 @@ export function planDensityCollapse({
   namedFeatureIds,
   bpPerPx,
   singleRow,
+  minDepth = DENSITY_COLLAPSE_DEPTH,
 }: {
   features: ReadonlyMap<string, DensityBox>
   stackingLabeledIds: ReadonlySet<string>
   namedFeatureIds: ReadonlySet<string>
   bpPerPx: number
   singleRow: boolean
+  minDepth?: number
 }) {
   const candidates: PaintedMark[] = []
   if (!singleRow) {
@@ -202,7 +210,7 @@ export function planDensityCollapse({
     }
   }
 
-  const collapsedFeatureIds = deeplyPiledIds(candidates, DENSITY_COLLAPSE_DEPTH)
+  const collapsedFeatureIds = deeplyPiledIds(candidates, minDepth)
   const collapsed = candidates.filter(mark => collapsedFeatureIds.has(mark.id))
   const collapsedSpansPx: Span[] = []
   const pileByMemberId = new Map<string, NamedPile>()

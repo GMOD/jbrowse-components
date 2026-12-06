@@ -135,6 +135,17 @@ export function solveLabelRoomFactors(
       : undefined
 }
 
+// The gene names' half of a two-tier solve, with every other name dropped;
+// undefined unless both tiers solved to a finite factor.
+export function genesOnlyFactors(factors: LabelRoomFactors | undefined) {
+  const geneLabelRoomFactor = factors?.geneLabelRoomFactor ?? Infinity
+  return factors &&
+    factors.labelRoomFactor < Infinity &&
+    geneLabelRoomFactor < Infinity
+    ? { labelRoomFactor: Infinity, geneLabelRoomFactor }
+    : undefined
+}
+
 // The most on-screen names the kept-name fallback weighs; past it the track is
 // dense, so one name it kept would be an arbitrary pick that hops with each
 // pan.

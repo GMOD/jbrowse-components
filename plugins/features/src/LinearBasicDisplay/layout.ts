@@ -532,6 +532,7 @@ const LAYOUT_CACHE_KEYS_RECORD: Record<keyof LayoutInputs, true> = {
   hiddenGroupKeys: true,
   dropBelowLabelRows: true,
   bodyScale: true,
+  densityCollapseDepth: true,
 }
 
 const LAYOUT_CACHE_KEYS = Object.keys(

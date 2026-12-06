@@ -68,6 +68,8 @@ export interface LayoutInputs {
   // The fit ladder's labels-first squeeze: bodies and padding shrink, label
   // rows keep their font size.
   bodyScale?: number
+  // The depth a pile of sub-pixel boxes folds at; absent, ADR-037's bar.
+  densityCollapseDepth?: number
 }
 
 // Three passes need this exact term, the pack, the trim's re-derivation and

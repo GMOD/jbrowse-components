@@ -8,12 +8,14 @@ import {
   buildFeatureFlatbushIndex,
   buildSubfeatureFlatbushIndex,
 } from './components/hitTesting.ts'
+import { FIT_DENSITY_COLLAPSE_DEPTH } from './densityCollapse.ts'
 import { featureGroupSections } from './facet.ts'
 import { buildRegionInstanceIndex } from './featureHighlightInk.ts'
 import {
   MAX_KEPT_NAME_CANDIDATES,
   MIN_FIT_BOX_PX,
   fitLadderRungs,
+  genesOnlyFactors,
   keepNamesThatFit,
   labeledBodyFloorScale,
   renderedLabelContext,
@@ -309,7 +311,20 @@ export function featureBandViews(self: FeatureBandHost) {
         // The factor is solved with the bodies at their floor, so no name
         // goes while a body could still give up height instead.
         bodyScale: floor,
+        densityCollapseDepth: this.fitFoldDepth,
       }
+    },
+    /**
+     * #getter
+     * The depth the rungs below `thinned` fold sub-pixel piles at, so a pile
+     * gives up its rows before the gene names do. Read over the fetched
+     * regions rather than the screen, so a pan cannot flip it. A track naming
+     * no gene keeps ADR-037's bar: its names are records, not landmarks.
+     */
+    get fitFoldDepth() {
+      return self.showLabels && namedLabelTiers(self.rpcDataMap.values()).gene
+        ? FIT_DENSITY_COLLAPSE_DEPTH
+        : undefined
     },
     /**
      * #getter
@@ -577,17 +592,43 @@ export function featureBandViews(self: FeatureBandHost) {
               Infinity,
               Infinity,
             ) <= self.fitTargetHeight
-          : !keepsAnyName(
-              this.decimatedLayoutAt(solved),
-              self.fitMeasureFeatureIds,
-            ))
-      // Kept by membership, since the layout memo compares inputs by
-      // reference and a fresh set of the same names would repack.
-      const keptNameIds = keepsNoName
-        ? sameKeptNames(this.namesThatFit(unnamed))
+          : !this.keepsOnScreenName(solved))
+      const withKept = keepsNoName ? this.withKeptNames(unnamed) : undefined
+      // Names off screen cost no measured height, so the other tier can solve
+      // to a factor keeping none on screen, and past the candidate cap the
+      // fallback keeps none; the gene names alone may still keep some.
+      const genesOnly =
+        keepsNoName && !withKept ? genesOnlyFactors(solved) : undefined
+      const fromGenes =
+        genesOnly &&
+        (this.keepsOnScreenName(genesOnly)
+          ? genesOnly
+          : this.withKeptNames(genesOnly))
+      return withKept ?? fromGenes ?? solved
+    },
+    /**
+     * #method
+     * Whether the `decimated` stack at `factors` keeps an on-screen name.
+     */
+    keepsOnScreenName(factors: LabelRoomFactors) {
+      return keepsAnyName(
+        this.decimatedLayoutAt(factors),
+        self.fitMeasureFeatureIds,
+      )
+    },
+    /**
+     * #method
+     * `factors` with the names that fit anyway riding along as
+     * `keptNameIds`, or undefined when none does: an empty set would repack
+     * the stack the ladder is about to reject. Kept by membership, since the
+     * layout memo compares inputs by reference and a fresh set of the same
+     * names would repack.
+     */
+    withKeptNames(factors: LabelRoomFactors) {
+      const keptNameIds = this.namesThatFit(factors)
+      return keptNameIds.size
+        ? { ...factors, keptNameIds: sameKeptNames(keptNameIds) }
         : undefined
-      // An empty set would repack the stack the ladder is about to reject.
-      return keptNameIds?.size ? { ...unnamed, keptNameIds } : solved
     },
     /**
      * #method
@@ -691,12 +732,13 @@ export function featureBandViews(self: FeatureBandHost) {
     get fitBodiesOnlyLayout(): Map<number, FeatureDataResult> {
       const maxIsoformsPerGene = this.fitIsoformCount
       // Shared by reference only while there is no trim to apply, or the
-      // reuse drops it.
+      // reuse drops it; with no names there is no fold either.
       return self.showLabels || maxIsoformsPerGene !== undefined
         ? incrementalLayoutBodiesOnly(self.rpcDataMap, {
             ...self.layoutInputs,
             ...BODIES_RESERVATION,
             maxIsoformsPerGene,
+            densityCollapseDepth: this.fitFoldDepth,
           })
         : this.fitLabelsOnlyLayout
     },
@@ -711,6 +753,7 @@ export function featureBandViews(self: FeatureBandHost) {
         ...self.layoutInputs,
         ...BARE_RESERVATION,
         maxIsoformsPerGene: this.fitIsoformCount,
+        densityCollapseDepth: this.fitFoldDepth,
       })
     },
     /**
@@ -1004,6 +1047,8 @@ export function hostFeatureBand(host: FeatureBandHost) {
     decimatedLayoutAt: false,
     decimatedBodyScale: false,
     namesThatFit: false,
+    keepsOnScreenName: false,
+    withKeptNames: false,
     searchFeatureByID: false,
   })
 }

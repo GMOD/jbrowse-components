@@ -294,6 +294,7 @@ export function prepareRefPack(
     namedFeatureIds,
     bpPerPx,
     singleRow: metrics.singleRow,
+    minDepth: inputs.densityCollapseDepth,
   })
 
   return {
