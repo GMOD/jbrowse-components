@@ -5,6 +5,7 @@ import BreakpointSplitViewChoiceDialog from './BreakpointSplitViewChoiceDialog.t
 import { navToSingleLevelBreak } from './navToSingleLevelBreak.ts'
 
 import type { BreakpointSplitViewHost } from './util.ts'
+import type { ComponentProps } from 'react'
 
 jest.mock('./navToMultiLevelBreak.ts', () => ({
   ...jest.requireActual('./navToMultiLevelBreak.ts'),
@@ -48,6 +49,7 @@ function open(
   stops?: { refName: string; pos: number }[],
   assemblyLoaded = true,
   launchFeature = feature,
+  props: Partial<ComponentProps<typeof BreakpointSplitViewChoiceDialog>> = {},
 ) {
   return render(
     <BreakpointSplitViewChoiceDialog
@@ -64,6 +66,7 @@ function open(
       assemblyName="hg38"
       findJunctionsNear={async () => []}
       stops={stops}
+      {...props}
     />,
   )
 }
@@ -72,9 +75,56 @@ test('a record offers both shapes and the chain to follow', () => {
   const { queryByText } = open()
   expect(queryByText('Single level (single row)')).not.toBeNull()
   expect(queryByText('Follow further breakends at each end')).not.toBeNull()
+})
+
+test('the split row counts what the launch opens: the chain, or the two ends', () => {
+  const { getByText, queryByText } = open()
+  expect(
+    queryByText(
+      'Opens stacked linear genome views, one per locus along the chain',
+    ),
+  ).not.toBeNull()
+  fireEvent.click(getByText('Follow further breakends at each end'))
   expect(
     queryByText('Opens two stacked linear genome views, one for each breakend'),
   ).not.toBeNull()
+})
+
+test('an event counts its loci, ends a window apart sharing one', () => {
+  const { getByText, queryByText } = open(undefined, true, feature, {
+    event: {
+      label: 'EV1',
+      junctions: [
+        {
+          refName: 'chr22',
+          pos: 10_000,
+          mateRefName: 'chr9',
+          matePos: 20_000,
+        },
+        {
+          refName: 'chr9',
+          pos: 20_300,
+          mateRefName: 'chr3',
+          matePos: 30_000,
+        },
+      ],
+    },
+  })
+  expect(
+    queryByText('Opens 3 stacked linear genome views, one per locus of EV1'),
+  ).not.toBeNull()
+  fireEvent.click(getByText('Open every locus of EV1'))
+  expect(
+    queryByText(
+      'Opens stacked linear genome views, one per locus along the chain',
+    ),
+  ).not.toBeNull()
+})
+
+test('an empty stops list is no stops given', () => {
+  const { queryByText } = open([])
+  expect(queryByText(/Opens 0/)).toBeNull()
+  expect(queryByText('Follow further breakends at each end')).not.toBeNull()
 })
 
 // A launcher holding the panels already leaves nothing to infer, and past two

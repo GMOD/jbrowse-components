@@ -109,7 +109,10 @@ const BreakpointSplitViewChoiceDialog = observer(
       !assembly?.regions ||
       assembly.getRegionForRefName(assembly.getCanonicalRefName2(refName)) !==
         undefined
-    const placed = stops?.filter(isPlaced)
+    const placed =
+      stops !== undefined && stops.length > 0
+        ? stops.filter(isPlaced)
+        : undefined
     const panels = placed && mergeStopsWithin(placed, windowSizeNum)
     const given = placed !== undefined && panels !== undefined
     const ends = given ? junctionEnds(feature) : undefined
@@ -124,10 +127,20 @@ const BreakpointSplitViewChoiceDialog = observer(
     // Only for the stacked shape. A single-level view lays its loci along one
     // row, so a third one is more of the row rather than another panel, and
     // `navToSingleLevelBreak` frames the record's own pair.
-    const opensEvent =
-      !given && event !== undefined && isSplitLevel && openEvent
-    const canFollowChain =
-      !given && findJunctionsNear !== undefined && isSplitLevel && !opensEvent
+    const eventChain = (e: SvEvent, regions: { refName: string }[] = []) =>
+      eventStops(
+        e.junctions,
+        windowSizeNum,
+        regions.map(r => r.refName),
+      )
+    const eventPanels =
+      !given && event !== undefined && openEvent
+        ? eventChain(event, assembly?.regions).filter(isPlaced)
+        : undefined
+    const opensEvent = eventPanels !== undefined && isSplitLevel
+    const offersChain =
+      !given && findJunctionsNear !== undefined && eventPanels === undefined
+    const canFollowChain = offersChain && isSplitLevel
 
     const handleLaunch = () => {
       // `undefined`, not `[]`, when there is no view to copy from: the two are
@@ -149,15 +162,12 @@ const BreakpointSplitViewChoiceDialog = observer(
             canFollowChain && followChain
               ? junctionFromFeature(feature, assembly)
               : undefined
-          const chain = opensEvent
-            ? eventStops(
-                event.junctions,
-                windowSizeNum,
-                (assembly.regions ?? []).map(r => r.refName),
-              )
-            : start && findJunctionsNear
-              ? await walkBreakendChain({ start, findJunctionsNear })
-              : stops && mergeStopsWithin(stops, windowSizeNum)
+          const chain =
+            opensEvent && event
+              ? eventChain(event, assembly.regions)
+              : start && findJunctionsNear
+                ? await walkBreakendChain({ start, findJunctionsNear })
+                : stops && mergeStopsWithin(stops, windowSizeNum)
           await (isSplitLevel
             ? navToMultiLevelBreak({
                 stableViewId: suffixedId('multilevel'),
@@ -206,7 +216,11 @@ const BreakpointSplitViewChoiceDialog = observer(
                 secondary={
                   given
                     ? `Opens ${panels.length} stacked linear genome views, one per locus the read visits`
-                    : 'Opens two stacked linear genome views, one for each breakend'
+                    : event && eventPanels
+                      ? `Opens ${eventPanels.length} stacked linear genome views, one per locus of ${event.label}`
+                      : offersChain && followChain
+                        ? 'Opens stacked linear genome views, one per locus along the chain'
+                        : 'Opens two stacked linear genome views, one for each breakend'
                 }
               />
             </ListItemButton>
