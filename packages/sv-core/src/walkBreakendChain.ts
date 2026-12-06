@@ -389,7 +389,7 @@ export async function walkBreakendChain({
       const candidates = await findJunctionsNear({
         refName: stop.refName,
         start: Math.max(0, stop.pos - tolerance),
-        end: stop.pos + tolerance,
+        end: stop.pos + tolerance + 1,
       })
       const hop = nextJunctionFrom({
         stop,

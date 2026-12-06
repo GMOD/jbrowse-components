@@ -460,6 +460,27 @@ describe('walkBreakendChain over a linear chain', () => {
     }
     expect(counts).toEqual([4, 3, 2])
   })
+
+  it('fetches a junction exactly the tolerance downstream from a half-open reader', async () => {
+    const first = j('a', 'a_m', 'chr1', 1000, 'chr2', 50_001)
+    const second = j('b', 'b_m', 'chr2', 51_000, 'chr3', 3001)
+    function halfOpen(region: { refName: string; start: number; end: number }) {
+      return Promise.resolve(
+        [first, second].filter(
+          x =>
+            x.refName === region.refName &&
+            x.pos >= region.start &&
+            x.pos < region.end,
+        ),
+      )
+    }
+    const stops = await walkBreakendChain({
+      start: first,
+      findJunctionsNear: halfOpen,
+      tolerance: 1000,
+    })
+    expect(stops.map(s => s.refName)).toEqual(['chr1', 'chr2', 'chr3'])
+  })
 })
 
 // A bedpe or STAR-Fusion row is ONE record per junction -- there is no
