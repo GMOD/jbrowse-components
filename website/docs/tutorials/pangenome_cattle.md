@@ -132,7 +132,8 @@ prefixes for your own build's.
 ```
 
 The RefSeq genes and the number of segments in each bubble, as a curve, go above
-the graph:
+the graph. The graph track draws the genes too: it outlines each exon in gold
+along the reference's path and pins each gene's name beside it.
 
 ```json addtrack
 {

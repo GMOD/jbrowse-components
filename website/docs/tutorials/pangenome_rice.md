@@ -142,10 +142,13 @@ the config's `assemblies` list as written:
 }
 ```
 
-The graph track reads the walk file, which lists each assembly's route through
-the graph, as [Make the walk file](#make-the-walk-file) shows. `walksUri` is the
-file's prefix, and `coarse` names the overview the build folds at 10 kb, which
-the track draws when zoomed out to a whole chromosome. The graph names the
+The graph track draws these genes too: it outlines each exon in gold along the
+reference's path and pins each gene's name beside it.
+
+It reads the walk file, which lists each assembly's route through the graph, as
+[Make the walk file](#make-the-walk-file) shows. `walksUri` is the file's
+prefix, and `coarse` names the overview the build folds at 10 kb, which the
+track draws when zoomed out to a whole chromosome. The graph names the
 reference's sequences `Nipponbare#1#chr1`, so `assemblyNameToPanSN` maps the
 assembly to that prefix. Swap both prefixes for your own build's:
 

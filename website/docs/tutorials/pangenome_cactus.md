@@ -179,6 +179,39 @@ the projections map to, from a bgzip-compressed, indexed FASTA:
 Sakai, CFT073, NCTC86 and IAI39 load the same way, one assembly per strain,
 named as in the `assemblyNames` of the tracks below.
 
+Each strain's genes are a track on its assembly. Add `--include genome,gff3` to
+the `datasets` download for the RefSeq annotation, then keep the chromosome's
+features under the FASTA's name for it, `chr`:
+
+<!-- from: scripts/build_ecoli_pangenome_cactus.sh -->
+
+```bash
+# $seqid: the chromosome's name in the GFF3, the first FASTA header's
+seqid=$(awk '/^>/{print substr($1, 2); exit}' "$strain"/ncbi_dataset/data/*/*.fna)
+# -F'\t': without it, awk also splits on the spaces inside GFF attributes
+awk -F'\t' -v acc="$seqid" -v OFS='\t' '$1 == acc {$1 = "chr"; print}' \
+  "$strain"/ncbi_dataset/data/*/genomic.gff > "$strain.gff"
+jbrowse sort-gff "$strain.gff" | bgzip > "$strain.gff.gz"
+# -C: a CSI index
+tabix -f -C -p gff "$strain.gff.gz"
+```
+
+```json addtrack
+{
+  "type": "FeatureTrack",
+  "trackId": "K12_genes",
+  "name": "K12 genes",
+  "assemblyNames": ["K12"],
+  "adapter": {
+    "type": "Gff3TabixAdapter",
+    "uri": "https://jbrowse.org/demos/ecoli_pangenome/K12.gff.gz",
+    "csi": true
+  }
+}
+```
+
+The other strains' gene tracks load the same way, each on its own assembly.
+
 ## Stack the strains in a synteny view (halSynteny)
 
 [`halSynteny`](https://github.com/ComparativeGenomicsToolkit/hal) reads the

@@ -146,9 +146,12 @@ alias table maps ce11's NCBI names onto `chrI` and the rest:
 }
 ```
 
-The graph track reads the walk file, which lists each strain's route through the
-graph. The rGFA has no path lines, so the build maps each assembly onto the
-graph once more and turns each contig's alignments into walks, as
+The graph track draws these genes too: it outlines each exon in gold along the
+reference's path and pins each gene's name beside it.
+
+It reads the walk file, which lists each strain's route through the graph. The
+rGFA has no path lines, so the build maps each assembly onto the graph once more
+and turns each contig's alignments into walks, as
 [Make the walk file](#make-the-walk-file) shows. `walksUri` is the file's
 prefix, and `coarse` names the overview the build folds at 10 kb, which the
 track draws when zoomed out to a whole chromosome. The walk file names the

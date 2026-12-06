@@ -20,7 +20,7 @@ We:
   types**
 - add the tracks that show which haplotypes pass through each segment
 - index the haplotypes' walks and load them as a graph track with one lane per
-  haplotype
+  haplotype, with the gene tracks the graph and the lanes draw genes from
 - convert the walks to PAF for a linear synteny view
 
 :::caution Experimental
@@ -530,6 +530,57 @@ declares one; `assemblyNameToPanSN` covers the reference, which has none:
 
 The track aligns each walk to the reference walk at the nodes both pass through,
 so it needs no sequence beyond the walk file.
+
+### Add genes to the graph and the lanes {#genes}
+
+No graph file holds genes, so both drawings read gene tracks. The graph outlines
+each exon in gold along the reference's path and pins each gene's name beside
+it, from the reference assembly's gene track:
+
+```json addtrack
+{
+  "type": "FeatureTrack",
+  "trackId": "hg38_ncbiRefSeq_ucsc",
+  "name": "NCBI RefSeq genes (hg38)",
+  "assemblyNames": ["hg38"],
+  "adapter": {
+    "type": "Gff3TabixAdapter",
+    "uri": "https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz",
+    "csi": true
+  }
+}
+```
+
+A lane draws the genes annotated on its own haplotype, and a node off the
+reference is named from the haplotype it came from. Declare each haplotype you
+have an annotation for as an assembly aliased `sample#haplotype`, with the
+annotation as a gene track on it: a GFF3 or BED12 in that assembly's contig
+names, sorted and indexed with tabix, as
+[Liftoff](https://github.com/agshumate/Liftoff) or
+[CAT](https://github.com/ComparativeGenomicsToolkit/Comparative-Annotation-Toolkit)
+writes from the reference's annotation:
+
+```json addassembly
+{
+  "name": "HG00097.1",
+  "aliases": ["HG00097#1"],
+  "uri": "https://jbrowse.org/pangenome/hprc-grch38/HG00097.1.chrom.sizes"
+}
+```
+
+```json addtrack
+{
+  "type": "FeatureTrack",
+  "trackId": "hprc_genes_HG00097_1",
+  "name": "CAT genes (HG00097 haplotype 1, HPRC release 2)",
+  "assemblyNames": ["HG00097.1"],
+  "adapter": {
+    "type": "BedTabixAdapter",
+    "uri": "https://jbrowse.org/pangenome/hprc-grch38/genes/HG00097.1.genes.bed.gz",
+    "csi": true
+  }
+}
+```
 
 A graph track with no lanes names a walk file through `GfaTabixAdapter`, here
 the CHM13 graph's:

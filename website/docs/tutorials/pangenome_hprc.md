@@ -157,6 +157,12 @@ The graph has four kinds of object:
   charcoal because it is off the reference path
 - an **edge** that skips sequence is a deletion, drawn as a dashed arc
 
+The gold outlines and the boxed names come from the gene track above the graph:
+the graph track reads the assembly's gene track, outlines each exon along the
+backbone and pins each gene's name beside it, so a bubble inside an outline is
+variation in an exon. **Graph settings... → Gene track** in the track menu picks
+the track where an assembly has several.
+
 ## Open the haplotype the HLA-DRB5 allele came from {#opening-the-haplotype-an-allele-came-from}
 
 Type `chr6:32,500,000-32,560,000`, a window in MHC class II, a cluster of

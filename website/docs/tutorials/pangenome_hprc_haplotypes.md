@@ -21,7 +21,8 @@ order; and IGL, where we pick lanes by name. We:
   lane's genes from the annotation of that haplotype's assembly
 - read the graph's bubbles at _FLNA_ / _EMD_, filtered to inversions
 - choose lanes by name from the **Lanes** menu at IGL
-- configure the haplotype lanes track for a graph of your own
+- configure the haplotype lanes track, and each lane's genes, for a graph of
+  your own
 
 :::caution Experimental
 
@@ -202,6 +203,40 @@ where it falls along the bar. The hosting rules for the gene models, and what
 CAT still misses, are in the
 [README.txt](https://jbrowse.org/pangenome/hprc-grch38/genes/README.txt) beside
 the files.
+
+For a graph of your own, declare each haplotype you have an annotation for as an
+assembly, and add the annotation as a gene track on it. The file is a GFF3 or
+BED12 in that assembly's contig names, sorted and indexed with tabix, as
+[Liftoff](https://github.com/agshumate/Liftoff) or
+[CAT](https://github.com/ComparativeGenomicsToolkit/Comparative-Annotation-Toolkit)
+writes from the reference's annotation. HG00097 haplotype 1's entries:
+
+```json addassembly
+{
+  "name": "HG00097.1",
+  "aliases": ["HG00097#1"],
+  "uri": "https://jbrowse.org/pangenome/hprc-grch38/HG00097.1.chrom.sizes"
+}
+```
+
+```json addtrack
+{
+  "type": "FeatureTrack",
+  "trackId": "hprc_genes_HG00097_1",
+  "name": "CAT genes (HG00097 haplotype 1, HPRC release 2)",
+  "assemblyNames": ["HG00097.1"],
+  "adapter": {
+    "type": "BedTabixAdapter",
+    "uri": "https://jbrowse.org/pangenome/hprc-grch38/genes/HG00097.1.genes.bed.gz",
+    "csi": true
+  }
+}
+```
+
+Where an assembly has several annotation tracks, the lane takes a GFF3 before a
+BED, and
+[`laneGeneTracks`](/docs/config/multiwaysyntenydisplay/#slot-lanegenetracks) on
+the display names one.
 
 ## Reproduce it end to end
 
