@@ -99,7 +99,7 @@ const BreakpointSplitViewChoiceDialog = observer(
       '5000',
     )
 
-    const windowSizeNum = Number(windowSize) || 0
+    const windowSizeNum = Math.max(0, Number(windowSize) || 0)
     // A launcher holding the loci already (a split read's junctions) leaves
     // nothing to infer; its ends a window apart on one contig share a panel,
     // a stop on a contig the assembly lacks gets none, and past two panels, or

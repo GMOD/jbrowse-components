@@ -1,9 +1,23 @@
 import { SimpleFeature } from '@jbrowse/core/util'
-import { render } from '@testing-library/react'
+import { fireEvent, render, waitFor } from '@testing-library/react'
 
 import BreakpointSplitViewChoiceDialog from './BreakpointSplitViewChoiceDialog.tsx'
+import { navToSingleLevelBreak } from './navToSingleLevelBreak.ts'
 
 import type { BreakpointSplitViewHost } from './util.ts'
+
+jest.mock('./navToMultiLevelBreak.ts', () => ({
+  ...jest.requireActual('./navToMultiLevelBreak.ts'),
+  navToMultiLevelBreak: jest.fn(async () => {}),
+}))
+jest.mock('./navToSingleLevelBreak.ts', () => ({
+  navToSingleLevelBreak: jest.fn(async () => {}),
+}))
+
+beforeEach(() => {
+  jest.clearAllMocks()
+  localStorage.clear()
+})
 
 const feature = new SimpleFeature({
   uniqueId: 'r-split',
@@ -41,6 +55,7 @@ function open(
         {
           assemblyManager: {
             get: () => (assemblyLoaded ? hg38 : undefined),
+            requireAssembly: async () => hg38,
           },
         } as unknown as BreakpointSplitViewHost
       }
@@ -167,4 +182,18 @@ test('a read whose first junction leaves the assembly offers no single row', () 
       'Opens 1 stacked linear genome views, one per locus the read visits',
     ),
   ).not.toBeNull()
+})
+
+test('a negative window opens the views with no window rather than one that excludes the breakend', async () => {
+  const { getByLabelText, getByText } = open()
+  fireEvent.change(getByLabelText('Window size (bp)'), {
+    target: { value: '-500' },
+  })
+  fireEvent.click(getByText('Single level (single row)'))
+  fireEvent.click(getByText('Open'))
+  await waitFor(() => {
+    expect(navToSingleLevelBreak).toHaveBeenCalledWith(
+      expect.objectContaining({ windowSize: 0 }),
+    )
+  })
 })
