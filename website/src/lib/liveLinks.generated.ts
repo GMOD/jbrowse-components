@@ -905,7 +905,7 @@ export const figureFrames: Record<
     "timeout": 120000
   },
   "pangenome/hprc_cfhr_lanes": {
-    "width": 1100,
+    "width": 1400,
     "height": 900,
     "timeout": 240000
   },
@@ -960,12 +960,12 @@ export const figureFrames: Record<
     "timeout": 240000
   },
   "multiway_synteny/hprc_amylase_stack": {
-    "width": 1100,
+    "width": 1400,
     "height": 1400,
     "timeout": 240000
   },
   "multiway_synteny/hprc_gstt1_lanes": {
-    "width": 1100,
+    "width": 1400,
     "height": 1240,
     "timeout": 240000
   },
@@ -2715,7 +2715,7 @@ export const figureFrames: Record<
     "timeout": 120000
   },
   "maf_hprc_pangenome": {
-    "width": 1100,
+    "width": 1400,
     "height": 1600,
     "timeout": 360000
   },
@@ -2848,7 +2848,7 @@ export const figureFrames: Record<
     "timeout": 120000
   },
   "pangenome/pggb_synteny": {
-    "width": 1100,
+    "width": 1400,
     "height": 715,
     "timeout": 120000
   },
@@ -2883,7 +2883,7 @@ export const figureFrames: Record<
     "timeout": 90000
   },
   "pangenome_cactus/synteny": {
-    "width": 1100,
+    "width": 1400,
     "height": 715,
     "timeout": 120000
   },
@@ -3090,7 +3090,7 @@ export const figureFrames: Record<
     "timeout": 240000
   },
   "pangenome/hprc_cfh_graph_launch": {
-    "width": 1100,
+    "width": 1400,
     "height": 1520,
     "timeout": 240000
   },
