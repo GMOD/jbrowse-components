@@ -88,3 +88,10 @@ hidden section hides through the table.
   would still see them.
 - **Cap in the worker, domain first.** It puts the domain in the fetch key,
   and a region's cap disagrees with its neighbour's.
+- **Partition the alignments reads on the main thread, so a regroup refetches
+  nothing.** Each section's coverage runs in the worker, so it would move too.
+  Measured 2026-12-06 with `groupsOfFetch` over a 10 kb window of
+  `1000x.shortread.bam`: grouping by strand, `mapq`, `pairOrientation` or a
+  tag costs 1.07–1.13x the ungrouped 75 ms and `svKind` 1.34x; on
+  `1000x.longread.bam` every facet is within 1.07x of 314 ms. A regroup costs
+  no time a reader feels.
