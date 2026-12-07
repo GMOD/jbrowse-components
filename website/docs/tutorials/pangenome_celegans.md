@@ -273,7 +273,7 @@ _Caenorhabditis_ species share, without the inversion N2 has. DL238 lacks
 _pha-1_, and ECA36 has a mutated copy.
 
 - Type `chrIII:11,100,001-11,145,000` into the location box and turn off the
-  graph track, which a later step draws here with lengths compressed.
+  graph track.
 - Choose **Rows → Per haplotype**, so that rows with the commonest alt allele
   draw blue and rows with any other draw red.
 - Right-click the record over _sup-35_ and _pha-1_ and pick **Sort rows by
