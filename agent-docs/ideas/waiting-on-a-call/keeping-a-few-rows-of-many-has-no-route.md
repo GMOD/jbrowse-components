@@ -1,10 +1,11 @@
 ---
 name: keeping-a-few-rows-of-many-has-no-route
-description: A reader cannot narrow a 39-row callset to three rows from the app; "Show only this row" keeps one and drops the rest from the drawer's table (ADR-298), so a figure spec's `rows.kept` of several names has no click path. Read before a tutorial step or figure that keeps a handful of rows.
+description: A reader cannot narrow a 39-row callset to three rows from the app: "Show only this row" keeps one and drops the rest from the drawer's table (ADR-298). Read before a tutorial step or figure that keeps a handful of rows.
 ---
 
 # Keeping a few rows of many has no route
 
+A figure spec's `rows.kept` of several names therefore has no click path.
 `rows.kept` holds any list, but only two clicks write it: a subtree or key
 click, and **Show only this row**, which writes one name. ADR-298 then drops
 every row `kept` excludes from the drawer's table, so a second row cannot be
