@@ -292,6 +292,41 @@
     },
     {
       "type": "GraphTrack",
+      "trackId": "bovine_walk_lanes",
+      "name": "Bovine assemblies as lanes, read from the walk file",
+      "assemblyNames": ["bosTau9"],
+      "adapter": {
+        "type": "GfaWalksSyntenyAdapter",
+        "walksUri": "https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.bosTau9",
+        "assemblyNames": ["bosTau9"],
+        "assemblyNameToPanSN": {
+          "bosTau9": "bosTau9#0"
+        }
+      },
+      "displays": [
+        {
+          "type": "MultiWaySyntenyDisplay",
+          "displayId": "bovine_walk_lanes-MultiWaySyntenyDisplay",
+          "rows": {
+            "labels": {
+              "ANG#0": "Angus",
+              "BSW#0": "Brown Swiss",
+              "HIG#0": "Highland",
+              "OBV#0": "Original Braunvieh",
+              "PIE#0": "Piedmontese",
+              "SIM#0": "Simmental",
+              "BRA#0": "Brahman",
+              "NEL#0": "Nellore",
+              "GAU#0": "Gaur",
+              "BIS#0": "Bison",
+              "YAK#0": "Yak"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "GraphTrack",
       "trackId": "bovine_minigraph_tier",
       "name": "Bovine super-pangenome: variants under 10 kb folded (coarse tier)",
       "assemblyNames": ["bosTau9"],

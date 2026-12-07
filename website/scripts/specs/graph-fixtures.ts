@@ -9,6 +9,8 @@ import {
 } from 'node:fs'
 import { join } from 'node:path'
 
+import { displaySettled } from '@jbrowse/browser-test-utils'
+
 import { pluginCheckout, repoRoot } from '../paths.ts'
 import { menuCascade, trackMenuIcon } from '../screenshot-spec-helpers.ts'
 import { ECOLI_DEMO_BASE, usingLocalDemo } from './demoBase.ts'
@@ -45,6 +47,22 @@ export const graphTrack = (
 export const THREADS = {
   transform: [{ type: 'fold', threshold: 'auto' }],
 }
+
+// A few haplotype lanes, as the lane picker keeps them, each a lane tall over
+// the anchor's.
+export const lanesTrack = (
+  trackId: string,
+  lanes: string[],
+  laneHeight: number,
+) => ({
+  trackId,
+  type: 'MultiWaySyntenyDisplay',
+  rows: { kept: lanes },
+  height: laneHeight * (lanes.length + 1),
+})
+
+export const graphAndLanesDrawn = (trackId: string) =>
+  `body:has(${GRAPH_DRAWN}) [data-testid$="-${trackId}"] ${displaySettled('multiway-synteny-display')}`
 
 // Never under the window's own span, which the track refuses to cut at all.
 export function cutNear(window: number | { start: number; end: number }) {

@@ -2,8 +2,10 @@ import { sessionSpec } from '../screenshot-spec-helpers.ts'
 import {
   GRAPH_DRAWN,
   cutNear,
+  graphAndLanesDrawn,
   graphCutDrawn,
   graphTrack,
+  lanesTrack,
   local,
 } from './graph-fixtures.ts'
 
@@ -88,6 +90,9 @@ const bovineGenes = {
   height: 90,
 }
 
+const BOVINE_LANES = 'bovine_walk_lanes'
+const bovineLanes = (lanes: string[]) => lanesTrack(BOVINE_LANES, lanes, 80)
+
 const bovineOmia = {
   trackId: 'omia_cattle_variants',
   height: 60,
@@ -142,75 +147,67 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
       ],
     },
   ),
-  // 300 fits the key's SV type, genotype and lineage rows beside the rows.
+  // Graph, then genes over the lanes, so the two rows of gene glyphs line up.
+  // Simmental's lane holds the 37.5 kb allele, Hereford's (the anchor) 20.6 kb,
+  // and Angus's, as every other assembly's, none of it.
   {
     ...bovineLocusSpec(
       'pangenome/bovine_kit',
       'chr6:70,080,000-70,180,000',
       [
-        bovineGenes,
-        bovineVariants(300),
         graphTrack('bovine_minigraph_walks', {
           layout: { mode: 'force', spread: 'compress' },
           nodes: { encoding: { color: { field: 'position' } } },
-          height: 240,
+          height: 300,
           data: { limits: { bp: cutNear(100_000) } },
         }),
+        bovineGenes,
+        bovineLanes(['ANG#0', 'SIM#0']),
       ],
       1000,
     ),
-    readySelector: GRAPH_DRAWN,
+    readySelector: graphAndLanesDrawn(BOVINE_LANES),
   },
+  // Highland keeps Hereford's 17 kb, Angus adds 955 bp to it, and gaur's
+  // deletion takes both TAS2R46 copies.
   {
     ...bovineLocusSpec(
       'pangenome/bovine_tas2r46',
       'chr5:98,575,000-98,615,000',
       [
-        bovineGenes,
-        bovineVariants(300),
         graphTrack('bovine_minigraph_walks', {
           layout: { mode: 'force', spread: 'compress' },
           nodes: { encoding: { color: { field: 'position' } } },
           height: 320,
           data: { limits: { bp: cutNear(40_000) } },
         }),
+        bovineGenes,
+        bovineLanes(['HIG#0', 'ANG#0', 'GAU#0']),
       ],
       1060,
     ),
-    readySelector: GRAPH_DRAWN,
-    annotations: [
-      {
-        type: 'text',
-        text: 'deleted in gaur',
-        fontSize: 18,
-        leader: true,
-        anchor: {
-          trackId: 'bovine_pangenome_vcf',
-          loc: 'chr5:98,600,000',
-          row: 'Gaur',
-        },
-        dx: 60,
-        dy: -120,
-      },
-    ],
+    readySelector: graphAndLanesDrawn(BOVINE_LANES),
   },
+  // Every assembly but yak carries the 11 kb insertion Hereford lacks: Angus
+  // the commonest allele, bison and gaur one each, which the callset keys.
   {
     ...bovineLocusSpec(
       'pangenome/bovine_bola',
       'chr23:27,508,000-27,536,000',
       [
-        bovineGenes,
-        bovineVariants(300),
         graphTrack('bovine_minigraph_walks', {
           layout: { mode: 'force', spread: 'compress' },
           nodes: { encoding: { color: { field: 'position' } } },
-          height: 600,
+          height: 420,
           data: { limits: { bp: cutNear(28_000) } },
         }),
+        bovineVariants(300),
+        bovineGenes,
+        bovineLanes(['ANG#0', 'BIS#0', 'GAU#0', 'YAK#0']),
       ],
-      1330,
+      1500,
     ),
-    readySelector: GRAPH_DRAWN,
+    readySelector: graphAndLanesDrawn(BOVINE_LANES),
   },
   {
     mode: 'url',

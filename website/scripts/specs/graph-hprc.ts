@@ -12,9 +12,11 @@ import {
   GRAPH_DRAWN,
   cutNear,
   graphTrack,
+  lanesTrack,
   local,
   referencePositionColor,
 } from './graph-fixtures.ts'
+import { pageTrack } from './pageTrack.ts'
 
 import type {
   ScreenshotAction,
@@ -592,42 +594,51 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
   },
   // The graph names one source assembly per allele and the VCF every haplotype,
   // so the rows cannot line up with the graph; the band and ring mark one
-  // allele in both instead.
+  // allele in both instead. The launch's genes move down over the lanes, so
+  // the two rows of gene glyphs line up. By their CAT genes, HG00097#1
+  // carries HLA-DRB5 as GRCh38 does, HG00099#1 HLA-DRB3 in its place,
+  // HG01960#1 HLA-DRB4, and NA20809#2, the allele's donor, none of the three.
   {
     mode: 'url',
     name: 'pangenome/hprc_graph_vs_callset',
-    url: sessionSpec(HPRC_CONFIG, {
+    url: sessionSpec(PORTAL_CONFIG, {
+      sessionTracks: [pageTrack('tutorials/pangenome_hprc.md', PGBI_TRACK)],
       views: [
         {
           type: 'LinearGenomeView',
+          displayName: 'HLA / MHC graph',
           assembly: 'hg38',
           loc: 'chr6:32,500,000-32,560,000',
           highlight: [MHC_MARKED_DELETION],
           tracks: [
-            hg38GeneLane(60),
+            graphTrack(SEGMENTS_TRACK, {
+              layout: { mode: 'force', engine: 'stress' },
+              nodes: { encoding: { color: { field: 'position' } } },
+              height: 360,
+              data: { limits: { bp: cutNear(60_000) } },
+            }),
             {
               trackId: PGBI_TRACK,
               // 462 rows are a texture at any affordable height
-              height: 340,
-              filter: ALLELE_FILTER,
+              height: 300,
               runClustering: true,
             },
-            graphTrack(SEGMENTS_TRACK, {
-              layout: { mode: 'force' },
-              height: 600,
-              nodes: { encoding: { color: { field: 'position' } } },
-              data: { limits: { bp: cutNear(60_000) } },
-            }),
+            hg38GeneLane(60),
+            lanesTrack(
+              'hprc_v2_1_walk_lanes',
+              ['HG00097#1', 'HG00099#1', 'HG01960#1', 'NA20809#2'],
+              80,
+            ),
           ],
         },
       ],
     }),
     // ANDed with :has(); a comma list is a CSS OR and fires on whichever lands
     // first. First paint alone flips on an empty canvas.
-    readySelector: `body:has(${GRAPH_DRAWN}):has([data-testid="tree_sidebar_dendrogram"]) ${displayPainted('variant-display')}[data-display-phase="ready"]`,
+    readySelector: `body:has(${GRAPH_DRAWN}):has([data-testid="tree_sidebar_dendrogram"]):has(${displayPainted('variant-display')}[data-display-phase="ready"]) [data-testid$="-hprc_v2_1_walk_lanes"] ${displaySettled('multiway-synteny-display')}`,
     readyTimeout: 360000,
-    viewportWidth: 1000,
-    viewportHeight: 1340,
+    viewportWidth: 1400,
+    viewportHeight: 1500,
     tooltip: 'hide',
     // The arrow's head stops a ring radius short: an anchored head resolves to
     // the node's centre, inside the circle.
@@ -644,28 +655,11 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
           view: 0,
           trackId: PGBI_TRACK,
           loc: MHC_MARKED_DELETION,
-          fracY: 1,
-          dy: -8,
+          fracY: 0,
+          dy: 8,
         },
-        anchor: { graphNode: HPRC_ALLELE, dx: -30, dy: -30 },
+        anchor: { graphNode: HPRC_ALLELE, dx: -30, dy: 30 },
         strokeWidth: 3,
-      },
-      {
-        type: 'text',
-        // no length: the graph labels its longer nodes, and a length would read
-        // as one
-        text: 'the same allele, in the graph',
-        // top left, clear of the legend and the deletion arc
-        anchor: {
-          selector: '[data-testid="graph-genome-canvas"]',
-          alignX: 'left',
-          alignY: 'top',
-        },
-        dx: 20,
-        dy: 40,
-        textAlign: 'start',
-        maxWidth: 340,
-        fontSize: 20,
       },
     ],
   },
