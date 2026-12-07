@@ -5,9 +5,7 @@ import { displayPainted, displaySettled } from '@jbrowse/browser-test-utils'
 import { sessionSpec } from '../screenshot-spec-helpers.ts'
 import {
   PORTAL_CONFIG,
-  PORTAL_LOCI,
   portalGraphLaunch,
-  portalLanesView,
   portalLaunchSession,
 } from './genomes_pangenome.ts'
 import {
@@ -242,28 +240,12 @@ const ABCA7_VNTR_TRACK = {
   },
 }
 
-function abca7View({
-  genes = true,
-  pane = {},
-}: {
-  genes?: boolean
-  pane?: Record<string, unknown>
-} = {}) {
+function abca7View(pane: Record<string, unknown>) {
   return {
     type: 'LinearGenomeView',
     assembly: 'hg38',
     loc: 'chr19:1,049,000-1,050,500',
     tracks: [
-      ...(genes
-        ? [
-            {
-              trackId: 'hg38_ncbiRefSeq_ucsc',
-              filter: ['geneLike'],
-              displayMode: 'compact',
-              height: 40,
-            },
-          ]
-        : []),
       {
         trackId: ABCA7_VNTR_TRACK.trackId,
         height: 40,
@@ -284,8 +266,6 @@ function abca7View({
     ],
   }
 }
-
-const AMYLASE_LANES = portalLanesView(PORTAL_LOCI.amylase)
 
 export const hprcGraphSpecs: ScreenshotSpec[] = [
   // At this span the fine segments track refuses with "Too many features" and
@@ -851,32 +831,15 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
   },
   {
     mode: 'url',
-    name: 'pangenome/hprc_abca7_repeat_units',
-    url: sessionSpec(HOSTED_HPRC_CONFIG, {
-      sessionTracks: [ABCA7_VNTR_TRACK],
-      views: [abca7View()],
-    }),
-    readySelector: GRAPH_DRAWN,
-    readyTimeout: 240000,
-    viewportWidth: 1400,
-    viewportHeight: 1065,
-    tooltip: 'hide',
-    actions: [{ type: 'waitForAppSettled', timeout: 180000 }],
-  },
-  {
-    mode: 'url',
     name: 'pangenome/hprc_abca7_disagreements',
     url: sessionSpec(HOSTED_HPRC_CONFIG, {
       sessionTracks: [ABCA7_VNTR_TRACK],
       views: [
         abca7View({
-          genes: false,
-          pane: {
-            // HG02559's second allele has no spanning read and HG04199's second
-            // walk does not span the array, so the view leaves those unscored
-            rows: { kept: ABCA7_SAMPLES },
-            height: 360,
-          },
+          // HG02559's second allele has no spanning read and HG04199's second
+          // walk does not span the array, so the view leaves those unscored
+          rows: { kept: ABCA7_SAMPLES },
+          height: 360,
         }),
       ],
     }),
@@ -943,37 +906,6 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('mark-display'),
     readyTimeout: 120000,
     viewportHeight: 890,
-  },
-  {
-    mode: 'url',
-    name: 'pangenome/hprc_amylase_walk_rows',
-    url: sessionSpec(PORTAL_CONFIG, {
-      views: [
-        {
-          ...AMYLASE_LANES,
-          tracks: [
-            AMYLASE_LANES.tracks[0]!,
-            graphTrack('hprc_v2_1_walk_lanes', {
-              layout: { mode: 'walkrows' },
-              nodes: { encoding: { color: { value: '#3498db' } } },
-              // six bars and the key; 380 left a third of the pane blank
-              height: 220,
-              // a bar spans the cut, so the cut stays the array's window
-              data: {
-                haplotypes: PORTAL_LOCI.amylase.lanes,
-                limits: { bp: cutNear(150_000) },
-              },
-            }),
-          ],
-        },
-      ],
-    }),
-    readySelector: GRAPH_DRAWN,
-    readyTimeout: 240000,
-    viewportWidth: 1400,
-    viewportHeight: 540,
-    tooltip: 'hide',
-    actions: [{ type: 'waitForAppSettled', timeout: 180000 }],
   },
   {
     mode: 'url',

@@ -19,14 +19,14 @@ IV type 2 copies in _LPA_ and their two repeat types, a VNTR in an intron of
 _ABCA7_ that PacBio's TRGT also measured from reads, and the _AMY1_ gene copies
 in the amylase array. We:
 
-- draw every haplotype's walk through the array at _LPA_ as a bar with the walk
-  rows layout, and open a tandem-repeat record's copies by type
+- follow haplotypes' walks through the array at _LPA_ as threads, and open a
+  tandem-repeat record's copies by type
 - set TRGT's genotypes on the walk rows at _ABCA7_ with the **Repeat** layout
   entry
 - choose the samples whose TRGT ticks turn red, and draw TRGT's alleles as a
   tandem-repeat record
-- read _AMY1_ copies off walk rows at amylase, and stack one haplotype per
-  structure in a linear synteny view
+- count _AMY1_ copies at amylase by stacking one haplotype per structure in a
+  linear synteny view
 
 :::caution Experimental
 
@@ -124,7 +124,7 @@ reads one per haplotype from tabix-indexed files. In the same window:
 - Check **Haplotypes → The track's 8 assemblies** <!-- menu-path-ok --> in the
   same menu. Every haplotype's walks through the array have more nodes than a
   force-directed drawing handles, so the menu entry keeps the eight HPRC
-  assemblies the hosted config loads, and walk rows below draw them all.
+  assemblies the hosted config loads.
 
 The track draws a node thicker the more walks pass through it (as in Bandage),
 so the shared backbone is the thick line and copies on one haplotype are thin
@@ -137,40 +137,11 @@ one thread alone is copies that only that haplotype has here.
 
 <Figure caption="The KIV-2 cut with GRCh38, HG00097 and HG00133 highlighted from the boxed Haplotypes button. A loop in one color is copies on that haplotype's walk alone." src="/img/pangenome/graph_kiv2_walks.png" />
 
-## Draw every haplotype's KIV-2 array as a bar {#every-haplotypes-copies}
-
-The walk rows layout draws each walk as a bar, so every haplotype in the release
-fits in the track. In the haplotypes track's menu:
-
-- **Walk rows** under the **Layout** row and **Uniform** under the **Color** row
-  turn each walk into a bar, longest first, blue on GRCh38's path through the
-  graph and purple off it
-- **Haplotypes → Every haplotype in the graph** cuts the window again for the
-  whole release
-
-Read the bars this way:
-
-- **Bar length shows copy number.** Each copy on a haplotype lengthens its bar.
-- **Purple marks sequence off GRCh38's path.** Most copies lie on nodes off
-  GRCh38's path.
-- **Hover a bar** for its haplotype, length and excess over GRCh38, since the
-  rows pack too thin to letter.
-
-<Figure caption="Every HPRC haplotype's walk across the KIV-2 array in walk rows. Purple is sequence off GRCh38's path." src="/img/pangenome/graph_kiv2_walk_rows.png" />
-
-Two controls change which bars show:
-
-- Right-click a bar and pick **Show only** with its name to read one sample at
-  full size.
-- **Samples → Choose samples...** under the **Layout** row picks names, and
-  **Samples → Every sample** brings the cohort back.
-
 ## Tell KIV-2A from KIV-2B {#which-copy-is-which}
 
-Walk rows give each haplotype's copy count, but KIV-2's copies are
-near-identical and the aligner matches each extra copy to an arbitrary GRCh38
-copy, so telling the copies apart takes a record that lists each haplotype's
-copies.
+KIV-2's copies are near-identical and the aligner matches each extra copy to an
+arbitrary GRCh38 copy, so counting and telling the copies apart takes a record
+that lists each haplotype's copies.
 
 We host one as a track: a single VCF 4.5 `<CNV:TR>` record at the array over
 every haplotype whose walk reaches both flanks. Each allele lists its runs of
@@ -342,10 +313,7 @@ row for its haplotype and length.
 The session sets `repeats.data.track` to the TRGT track, so the **Layout** row
 of the track menu has a **Repeat** entry. Pick the _ABCA7_ record there, and the
 track draws a black tick on each walk at the allele TRGT called for it (paired
-by length), red where the two lie more than 10% apart. At full size, as in the
-next section, the bars also divide into motif-length units.
-
-<Figure caption="The ABCA7 VNTR in walk rows with the TRGT record picked under Repeat. Ticks are TRGT's calls, red where a call is far from its walk." src="/img/pangenome/hprc_abca7_repeat_units.png" />
+by length), red where the two lie more than 10% apart.
 
 ## Choose the samples where reads and assemblies disagree
 
@@ -396,30 +364,9 @@ allele's share and its length.
 
 ## Count AMY1 copies per haplotype {#amylase}
 
-A gene array varies the same way a tandem repeat does, in whole gene copies. We
-draw haplotypes' routes through the salivary amylase array as walk rows, one per
-structure:
-
-- On the [HPRC page](https://genomes.jbrowse.org/pangenomes/hprc), type
-  `chr1:103,610,001-103,760,000` into the **Gene or region** box, press
-  **Show**, then **Open in JBrowse**.
-- Turn on **HPRC release 2 haplotypes, read from the haplotype walk files** in
-  the track selector.
-- Enter `HG01361.1`, `HG00133.2`, `HG00133.1`, `NA18608.2` and `HG00232.1` in
-  **Graph settings... → Haplotypes**.
-- **Walk rows** under the **Layout** row and **Uniform** under the **Color** row
-  draw each haplotype's route as a bar.
-
-<Figure caption="Haplotypes' walks across the amylase array, each over the CAT genes of that haplotype's assembly. Purple is sequence off GRCh38's path." src="/img/pangenome/hprc_amylase_walk_rows.png" />
-
-Count the _AMY1_ boxes on each bar to read copy number. As at KIV-2, purple does
-not count copies: HG00133.1 has GRCh38's three _AMY1_ copies and its length, and
-its bar still shows a long purple stretch. Each bar has boxes for the CAT genes
-of that haplotype's assembly, and GRCh38's row has boxes for the view's GRCh38
-genes. CAT names each copy after the GRCh38 copy it projected, so one name can
-label several boxes.
-
-Yilmaz et al. (2024) name each structure by its _AMY1_ count:
+A gene array varies the same way a tandem repeat does, in whole gene copies.
+Yilmaz et al. (2024) name each structure of the salivary amylase array by its
+_AMY1_ count:
 
 | Span against GRCh38's | _AMY1_ copies | Structure |
 | --------------------- | ------------- | --------- |
@@ -431,9 +378,9 @@ Yilmaz et al. (2024) name each structure by its _AMY1_ count:
 
 ### Stack the amylase haplotypes in a synteny view {#amylase-stack}
 
-Walk rows show copy number, and a synteny stack shows which copy of one
-haplotype matches which copy of its neighbour. The commands below run on any
-walk file that `gfa-to-tabix --walks --refs GRCh38` writes from a graph's W
+A synteny stack of one haplotype per structure shows each haplotype's copies,
+and which copy matches which copy of its neighbour. The commands below run on
+any walk file that `gfa-to-tabix --walks --refs GRCh38` writes from a graph's W
 lines, and any bgzipped, indexed assembly.
 
 Fetch the script that reads a window's walks, then the walk reader it imports:

@@ -137,66 +137,6 @@ const kiv2WalksSpec: ScreenshotSpec = {
   annotations: HAPLOTYPE_BUTTON,
 }
 
-// The uniform `#3498db` keeps GRCh38's bar the legend's shared-sequence blue.
-const kiv2WalkRowsSpec: ScreenshotSpec = {
-  mode: 'url',
-  name: 'pangenome/graph_kiv2_walk_rows',
-  url: sessionSpec(PORTAL_CONFIG, {
-    views: [
-      {
-        type: 'LinearGenomeView',
-        assembly: 'hg38',
-        loc: KIV2_BUBBLE_WINDOW,
-        tracks: [
-          hg38GeneLane(50),
-          hprcBubblesLane(80),
-          kiv2WalksGraphTrack({
-            layout: { mode: 'walkrows' },
-            nodes: {
-              encoding: {
-                color: { value: '#3498db' },
-                // At depth width GRCh38's nodes swell and thin by carriage.
-                strokeWidth: { value: 12 },
-              },
-            },
-            links: { encoding: { strokeWidth: { value: 2 } } },
-            data: { haplotypes: [] },
-            height: 300,
-          }),
-        ],
-      },
-    ],
-  }),
-  readySelector: GRAPH_DRAWN,
-  readyTimeout: 240000,
-  viewportWidth: 1400,
-  viewportHeight: 740,
-  tooltip: 'hide',
-  actions: [{ type: 'waitForAppSettled', timeout: 180000 }],
-  annotations: [
-    {
-      type: 'box',
-      anchor: { trackId: 'hprc_minigraph_bubbles', loc: KIV2_BUBBLE_WINDOW },
-      pad: 3,
-    },
-    {
-      type: 'text',
-      text: 'the KIV-2 array, which each bar below walks across',
-      fontSize: 18,
-      maxWidth: 520,
-      textAlign: 'end',
-      anchor: {
-        trackId: 'hprc_minigraph_bubbles',
-        loc: KIV2_BUBBLE_WINDOW,
-        alignX: 'right',
-        fracY: 0,
-        dx: -48,
-        dy: 44,
-      },
-    },
-  ],
-}
-
 const C4_WINDOW = 'chr6:31,980,000-32,050,000'
 // GRCh38 and two of the lanes track's haplotypes. In the walk file both skip
 // chr6:32,017,404-32,023,863, the HERV-K in C4B, and HG00128 alone walks
@@ -311,6 +251,5 @@ export const graphReadingSpecs: ScreenshotSpec[] = [
   kiv2WalksSpec,
   c4WalkThreadsSpec,
   c4WalkPanelsSpec,
-  kiv2WalkRowsSpec,
   nntHalosSpec,
 ]
