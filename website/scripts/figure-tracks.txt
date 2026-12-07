@@ -14,7 +14,7 @@ tutorials/hg002_haplotypes.md 3
 tutorials/ld_mosquitoes.md 2
 tutorials/mappability_qc.md 6
 tutorials/pangenome_ecoli.md 1
-tutorials/pangenome_hprc_repeats.md 6
+tutorials/pangenome_hprc_repeats.md 5
 tutorials/pangenome_hprc.md 6
 tutorials/pangenome_mouse.md 1
 tutorials/pangenome_prepare_graph.md 4
