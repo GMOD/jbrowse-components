@@ -356,7 +356,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
         'ins:13611:10770+',
         '5.3 to 38 kb insertions',
         -420,
-        -165,
+        -205,
       ),
     ],
   }),
