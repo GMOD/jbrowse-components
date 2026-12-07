@@ -164,8 +164,8 @@ along the reference's path and pins each gene's name beside it.
 ```
 
 The same walk file, read through `GfaWalksSyntenyAdapter`, draws each assembly
-as a lane against bosTau9. `rows.labels` names each lane, which the walk file
-calls by its sample code (`ANG#0`), by its breed:
+as a lane against bosTau9. `rows.labels` names each lane by its breed in place
+of the walk file's sample code (`ANG#0`):
 
 ```json addtrack
 {
