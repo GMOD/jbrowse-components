@@ -43,5 +43,4 @@ export function ecoliAvaStack(trackId: string) {
 
 // Five collapsed scalebar rows plus four 110px bands.
 export const ECOLI_AVA_STACK_HEIGHT = 715
-// Narrow enough that the ruler and strain labels read at the docs' width.
-export const ECOLI_AVA_STACK_WIDTH = 1100
+export const ECOLI_AVA_STACK_WIDTH = 1400

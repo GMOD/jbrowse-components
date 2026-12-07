@@ -1154,7 +1154,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
     url: portalLaunchFewLanes('cfh', 3),
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 240000,
-    viewportWidth: 1100,
+    viewportWidth: 1400,
     viewportHeight: 900,
   },
 
@@ -1500,7 +1500,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
     }),
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 240000,
-    viewportWidth: 1100,
+    viewportWidth: 1400,
     viewportHeight: 1400,
   },
 
@@ -1510,7 +1510,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
     url: portalLaunchFewLanes('gstt1', 2),
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 240000,
-    viewportWidth: 1100,
+    viewportWidth: 1400,
     viewportHeight: 1240,
     // the first label in document order is the topmost lane carrying the gene
     annotations: [

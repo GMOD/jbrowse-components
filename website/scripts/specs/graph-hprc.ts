@@ -517,7 +517,7 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     }),
     readySelector: `body:has(${displaySettled('variant-display')}) ${GRAPH_DRAWN}`,
     readyTimeout: 240000,
-    viewportWidth: 1100,
+    viewportWidth: 1400,
     viewportHeight: 1520,
     tooltip: 'hide',
   },

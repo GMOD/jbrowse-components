@@ -490,7 +490,7 @@ export const mafSpecs: ScreenshotSpec[] = [
         },
       ],
     }),
-    viewportWidth: 1100,
+    viewportWidth: 1400,
     viewportHeight: 1600,
     readySelector: GRAPH_DRAWN,
     readyTimeout: 360000,
