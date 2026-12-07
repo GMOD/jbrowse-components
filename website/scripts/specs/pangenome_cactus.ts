@@ -7,6 +7,7 @@ import {
 } from '../screenshot-spec-helpers.ts'
 import {
   ECOLI_AVA_STACK_HEIGHT,
+  ECOLI_AVA_STACK_WIDTH,
   ECOLI_DEMO_BASE,
   ecoliAvaStack,
   ecoliPageTrack,
@@ -160,6 +161,7 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
         },
       ],
     }),
+    viewportWidth: ECOLI_AVA_STACK_WIDTH,
     viewportHeight: ECOLI_AVA_STACK_HEIGHT,
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 120000,

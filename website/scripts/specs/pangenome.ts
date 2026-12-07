@@ -7,6 +7,7 @@ import {
 } from '../screenshot-spec-helpers.ts'
 import {
   ECOLI_AVA_STACK_HEIGHT,
+  ECOLI_AVA_STACK_WIDTH,
   ECOLI_DEMO_BASE,
   ecoliAvaStack,
 } from './demoBase.ts'
@@ -51,8 +52,14 @@ export const pangenomeSpecs: ScreenshotSpec[] = [
     mode: 'url',
     name: 'pangenome/pggb_synteny',
     url: sessionSpec(CONFIG, {
-      views: [ecoliAvaStack('ecoli_pggb_ava')],
+      views: [
+        {
+          ...ecoliAvaStack('ecoli_pggb_ava'),
+          encoding: { color: { field: 'strand' } },
+        },
+      ],
     }),
+    viewportWidth: ECOLI_AVA_STACK_WIDTH,
     viewportHeight: ECOLI_AVA_STACK_HEIGHT,
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 120000,
