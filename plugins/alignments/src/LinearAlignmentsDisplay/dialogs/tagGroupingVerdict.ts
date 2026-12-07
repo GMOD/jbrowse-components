@@ -1,6 +1,7 @@
 import { isRegionRefused } from '@jbrowse/core/rpc/byteBudget'
+import { capGroupKeys } from '@jbrowse/core/util/groupKeys'
 
-import { MAX_GROUPS, compareGroupKeys } from '../../shared/groupFeatures.ts'
+import { compareGroupKeys } from '../../shared/groupFeatures.ts'
 
 import type { RegionTooLargeResult } from '@jbrowse/core/rpc/byteBudget'
 
@@ -49,14 +50,10 @@ export function tagGroupingVerdict(
         'how many sections it makes.',
     }
   }
-  const values = scan
-  // `>=`, not `>`: the scan reports only the values reads actually carry (it
-  // drops the '' sentinel), and reads LACKING the tag take a section of their
-  // own besides. So exactly MAX_GROUPS distinct values is already over the cap
-  // the moment one read is untagged, which is the overflow merge this exists to
-  // prevent. One value of headroom is the price of not knowing whether any read
-  // is untagged without a second scan.
-  if (values.length >= MAX_GROUPS) {
+  // The scan lists '' when a read lacks the tag, so this is the worker's own
+  // cap over the sections the grouping will draw.
+  const values = scan.filter(v => v !== '')
+  if (capGroupKeys(scan).mergedCount > 0) {
     return {
       blocks: true,
       color: 'error',

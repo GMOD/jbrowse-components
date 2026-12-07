@@ -23,18 +23,26 @@ function mate(name: string, n: number, orientation: string, HP: string) {
   })
 }
 
-// The svSignal filter needs whole chains, so the adapter cannot apply it;
-// a value only hidden reads carry must not reach "Found values"
-test('a value carried only by hidden reads is not found', async () => {
+// A category filter picks the drawn reads and leaves the counted ones, which
+// the facet partitions, so a value only undrawn reads carry still opens a
+// section and is found (ADR-259)
+test('a value carried only by undrawn reads is found', async () => {
   jest.mocked(getFeatureAdapterOrThrow).mockResolvedValue({
-    getFeaturesArray: jest
-      .fn()
-      .mockResolvedValue([
-        mate('proper', 1, 'F1R2', '1'),
-        mate('proper', 2, 'F1R2', '1'),
-        mate('discordant', 1, 'F1F2', '2'),
-        mate('discordant', 2, 'F1F2', '2'),
-      ]),
+    getFeaturesArray: jest.fn().mockResolvedValue([
+      mate('proper', 1, 'F1R2', '1'),
+      mate('proper', 2, 'F1R2', '1'),
+      mate('discordant', 1, 'F1F2', '2'),
+      mate('discordant', 2, 'F1F2', '2'),
+      new SimpleFeature({
+        uniqueId: 'untagged',
+        refName: 'ctgA',
+        start: 10,
+        end: 110,
+        name: 'untagged',
+        flags: 0x3,
+        pair_orientation: 'F1R2',
+      }),
+    ]),
   } as unknown as BaseFeatureDataAdapter)
   const values = await new GetGlobalValueForTag(new PluginManager()).invoke({
     sessionId: 'sess',
@@ -43,5 +51,5 @@ test('a value carried only by hidden reads is not found', async () => {
     tag: 'HP',
     filter: [{ field: 'svSignal', equal: true }],
   })
-  expect(values).toEqual(['2'])
+  expect(values).toEqual(['1', '2', ''])
 })

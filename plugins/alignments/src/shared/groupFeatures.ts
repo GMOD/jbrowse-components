@@ -495,8 +495,8 @@ export interface FacetDimension<K extends ReadDimension = ReadDimension> {
   ) => GroupKey
   // Key for a whole chain, for a dimension the representative read cannot answer
   // for — it answers "is the primary read1 like this", not "is any read of this
-  // fragment". Supplying one is also what makes a per-read dimension groupable in
-  // chain mode (`isChainFacetable`).
+  // fragment". Supplying one, or `keyAll`, is also what makes a per-read
+  // dimension groupable in chain mode (`isChainFacetable`).
   chainKey?: (
     chain: Feature[],
     insertSizeBand: InsertSizeBand | undefined,
@@ -567,7 +567,6 @@ export const FACET_DIMENSIONS: {
     fragmentLevel: false,
     key: (feature, insertSizeBand) =>
       SV_KIND_GROUPS[svKindOf(feature, insertSizeBand)],
-    chainKey: (chain, insertSizeBand) => svKindKeys(chain, insertSizeBand)[0]!,
     keyAll: svKindKeys,
   },
   mapq: {
@@ -591,7 +590,6 @@ export const FACET_DIMENSIONS: {
     fragmentLevel: false,
     hidden: true,
     key: feature => refNameSetKey(alignedRefNames(feature)),
-    chainKey: chain => chainAlignedRefNameKeys(chain)[0]!,
     keyAll: chainAlignedRefNameKeys,
     membersAll: chainAlignedRefNames,
   },
@@ -671,10 +669,10 @@ export function fieldValues(
 
 // Whether chain mode can honor a facet: the chain has to resolve to one key,
 // which holds when the representative read answers for the fragment or when the
-// dimension states the chain's key itself. A tag or a field keys the chain off
-// its representative read. Derived rather than asserted as a third field, so a `chainKey`
-// written without a matching flag can't sit there unreachable while the
-// dimension degrades to ungrouped.
+// dimension states the chain's key itself, through `chainKey` or `keyAll`. A tag
+// or a field keys the chain off its representative read. Derived rather than
+// asserted as a third field, so a chain keyer written without a matching flag
+// can't sit there unreachable while the dimension degrades to ungrouped.
 export function isChainFacetable(field: string | undefined) {
   if (field === undefined) {
     return false
@@ -683,7 +681,8 @@ export function isChainFacetable(field: string | undefined) {
   return (
     dimension === undefined ||
     dimension.fragmentLevel ||
-    dimension.chainKey !== undefined
+    dimension.chainKey !== undefined ||
+    dimension.keyAll !== undefined
   )
 }
 

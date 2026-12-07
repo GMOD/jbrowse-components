@@ -32,6 +32,10 @@ member does, so an entry each for `chr9` and `chr22` keeps a split read aligned
 to both and a discordant pair with a mate on each; every record of a chain
 holds the same set, so the mates and pieces stay in one section.
 
+Amended 2026-12-06: the group-by-tag scan reads the counted reads, not the
+drawn ones, and lists `''` when a read lacks the tag, so the dialog refuses
+exactly where the worker's cap would merge.
+
 ## Context
 
 - **The category filters thinned coverage.** `selectChains` ran ahead of the
@@ -50,10 +54,11 @@ holds the same set, so the mates and pieces stay in one section.
 
 - **One drawn-read rule** (`drawnReadMask`, `filterChainFeatures.ts`) over a
   read source by index. The render hands it what its extract already holds
-  for every read (the category bits and the name block), the consensus,
-  exports and the tag dialog read the records (`featureSource`), so the
-  pileup, consensus, `PileupGetExportReads` and `GetGlobalValueForTag` share
-  one definition. Save track data asks the worker for each counted read's
+  for every read (the category bits and the name block), the consensus and
+  exports read the records (`featureSource`), so the pileup, consensus and
+  `PileupGetExportReads` share one definition. The tag dialog's
+  `GetGlobalValueForTag` scans the counted reads, since the facet partitions
+  those and a value only undrawn reads carry still opens a section. Save track data asks the worker for each counted read's
   lane and drawn flag: a depth (Coverage bedGraph) writes the counted reads
   of the visible lanes, a read format the drawn ones. `svSignal`, `split` and `spliced` read `readCategoryBits`.
 - **Chains are judged over every section at once**, after the facet

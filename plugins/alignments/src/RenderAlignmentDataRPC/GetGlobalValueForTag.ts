@@ -2,7 +2,6 @@ import RpcMethodTypeWithFiltersAndRenameRegions from '@jbrowse/core/pluggableEle
 
 import { adapterSpelledFilter } from './adapterSpelledFilter.ts'
 
-import type { InsertSizeBand } from '../shared/insertSizeStats.ts'
 import type { RenameRegionsArgs } from '@jbrowse/core/pluggableElementTypes/RpcMethodType'
 import type { RpcExecuteArgs } from '@jbrowse/core/rpc/RpcRegistry'
 import type { RegionTooLargeResult } from '@jbrowse/core/rpc/byteBudget'
@@ -13,14 +12,10 @@ interface GetGlobalValueForTagArgs {
   adapterConfig: Record<string, unknown>
   regions: Region[]
   tag: string
-  // The display's read filter, forwarded to the adapter exactly as the render
-  // fetch does (`fetchFeaturesFromAdapter`). Without it this scan answers over a
-  // read set the track never draws — and its one caller uses the answer to
-  // decide whether a tag grouping would exceed `MAX_GROUPS`, so a value carried
-  // only by filtered-out reads both padded "Found values" and could block Submit
-  // on a grouping that would in fact have produced a handful of sections.
+  // The display's read filter, applied as the render fetch applies it before
+  // the facet partitions, so the scan counts the sections the grouping draws
+  // and the dialog refuses exactly where `MAX_GROUPS` would merge.
   filter?: FieldPredicate[]
-  pinnedInsertSizeBand?: InsertSizeBand
   // The display's own gate budget (`resolvedByteLimit()`), so this scan is
   // refused wherever the render fetch would be. It downloads every read of every
   // visible block — the largest thing the group-by dialog does — so ungated it
@@ -33,6 +28,8 @@ declare module '@jbrowse/core/rpc/RpcRegistry' {
   interface RpcRegistry {
     PileupGetGlobalValueForTag: {
       args: GetGlobalValueForTagArgs
+      // the tag's values over the counted reads, '' among them when a read
+      // lacks it
       return: string[] | RegionTooLargeResult
     }
   }

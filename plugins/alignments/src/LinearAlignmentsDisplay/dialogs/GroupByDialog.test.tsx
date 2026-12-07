@@ -189,15 +189,18 @@ describe('tagGroupingVerdict', () => {
   })
 
   // The end this dialog was built for: `tag` is the one dimension whose
-  // cardinality the DATA decides. `>=` because reads LACKING the tag take a
-  // section besides — see the function.
+  // cardinality the DATA decides. The scan lists '' when a read lacks the tag,
+  // and that section counts toward the cap like any other.
   test('refuses a tag that would flood the track with sections', () => {
     const many = Array.from({ length: MAX_GROUPS }, (_, i) => `${i}`)
-    const verdict = tagGroupingVerdict('RX', many)
+    expect(tagGroupingVerdict('RX', many)?.blocks).toBe(false)
+
+    const verdict = tagGroupingVerdict('RX', [...many, ''])
     expect(verdict?.blocks).toBe(true)
     expect(verdict?.text).toContain(`${MAX_GROUPS} distinct values`)
-
-    expect(tagGroupingVerdict('RX', many.slice(0, -1))?.blocks).toBe(false)
+    expect(tagGroupingVerdict('RX', [...many, `${MAX_GROUPS}`])?.blocks).toBe(
+      true,
+    )
   })
 
   // The other end, which used to fall through to no caption at all: every read

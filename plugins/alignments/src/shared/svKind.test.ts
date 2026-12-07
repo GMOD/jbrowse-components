@@ -13,7 +13,7 @@ import {
   volvoxReference,
 } from '../CramAdapter/CramTestAdapters.fixture.ts'
 import { filterChainFeatures } from '../RenderAlignmentDataRPC/filterChainFeatures.ts'
-import { FACET_DIMENSIONS, partitionFeatures } from './groupFeatures.ts'
+import { partitionFeatures } from './groupFeatures.ts'
 import { splitReadKind } from './splitReadJunctions.ts'
 import { svKindOf } from './svKind.ts'
 import { getFlags } from './util.ts'
@@ -182,9 +182,11 @@ test('a pair whose read2 splits across an inversion files as inversion in chain 
     f => f.get('name') === 'ctgA_1041_1553_0:0:0_1:0:0_255',
   )
   expect(chain).toHaveLength(3)
-  expect(FACET_DIMENSIONS.svKind.chainKey!(chain, undefined).key).toBe(
-    'inversion',
-  )
+  expect(
+    partitionFeatures(chain, { field: 'svKind', unit: 'chain' }).map(
+      g => g.key,
+    ),
+  ).toEqual(['inversion'])
 })
 
 const SV_FIXTURES = [
