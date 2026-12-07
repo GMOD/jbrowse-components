@@ -410,7 +410,8 @@ the track draws the threads below the lanes:
 
 - Turn off **C. elegans strains vs ce11 (minimap2 -cx asm20)**.
 - Pick **Track actions → Copy and open track** in the walk file track's menu.
-  The copy opens below as a graph.
+  The copy opens below as a graph, named **C. elegans strains through the
+  pangenome, read from the walk file (copy)**.
 - Press the button beside **Haplotypes** in the copy's key and check `ce11`,
   `CB4856`, `DL238` and `QX1211`.
 - Open **Graph settings...** in the copy's menu and set **Bubble spread** to
