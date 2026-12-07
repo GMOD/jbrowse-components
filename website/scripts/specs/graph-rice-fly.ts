@@ -249,7 +249,6 @@ const PEEL1_RECORD = 'chrI:2,348,000'
 const SUP35_RECORD = 'chrIII:11,120,000'
 // right of the threads figure's centre, so its callouts clear the legend
 const SUP35_RECORD_END = 'chrIII:11,128,000'
-// the deletion block's right edge, where a row callout's arrow stops short of the red
 const GLC1_EDGE = 'chrV:16,211,700'
 const PLG1_RECORD = 'chrIII:8,857,000'
 const SUP35_LANES = ['celegans_minigraph_walks', 'celegans_strains_vs_ce11']
@@ -356,8 +355,8 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
         fly,
         'ins:13611:10770+',
         '5.3 to 38 kb insertions',
-        -150,
-        -140,
+        -420,
+        -165,
       ),
     ],
   }),
