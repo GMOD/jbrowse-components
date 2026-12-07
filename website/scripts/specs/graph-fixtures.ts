@@ -59,8 +59,8 @@ export const lanesTrack = (
   height: laneHeight * (lanes.length + 1),
 })
 
-export const graphAndLanesDrawn = (trackId: string) =>
-  `body:has(${GRAPH_DRAWN}) [data-testid$="-${trackId}"] ${displaySettled('multiway-synteny-display')}`
+export const graphAndLanesDrawn = (trackId: string, alsoDrawn: string[] = []) =>
+  `body${[GRAPH_DRAWN, ...alsoDrawn].map(s => `:has(${s})`).join('')} [data-testid$="-${trackId}"] ${displaySettled('multiway-synteny-display')}`
 
 // Never under the window's own span, which the track refuses to cut at all.
 export function cutNear(window: number | { start: number; end: number }) {

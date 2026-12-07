@@ -636,7 +636,10 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     }),
     // ANDed with :has(); a comma list is a CSS OR and fires on whichever lands
     // first. First paint alone flips on an empty canvas.
-    readySelector: `body:has([data-testid="tree_sidebar_dendrogram"]):has(${displayPainted('variant-display')}[data-display-phase="ready"]) ${graphAndLanesDrawn('hprc_v2_1_walk_lanes')}`,
+    readySelector: graphAndLanesDrawn('hprc_v2_1_walk_lanes', [
+      '[data-testid="tree_sidebar_dendrogram"]',
+      `${displayPainted('variant-display')}[data-display-phase="ready"]`,
+    ]),
     readyTimeout: 360000,
     viewportWidth: 1400,
     viewportHeight: 1500,
