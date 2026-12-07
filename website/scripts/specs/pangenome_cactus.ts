@@ -374,9 +374,13 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
           tracks: [
             {
               trackId: 'ecoli_cactus_pav_odgi_colors',
-              // A 0-1 domain keeps every present base fully saturated.
-              mark: 'rect',
-              encoding: { y: { scale: { domainMin: 0, domainMax: 1 } } },
+              // A 0-1 domain fills each row where the strain is present.
+              encoding: {
+                y: {
+                  scale: { domainMin: 0, domainMax: 1 },
+                  axis: { show: false },
+                },
+              },
               // The raster's 40px per row.
               height: 160,
             },

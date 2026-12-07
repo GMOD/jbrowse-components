@@ -613,7 +613,6 @@ const PAA_ISLAND_HIGHLIGHT = {
 }
 
 const STX2B = { view: [0, 1], trackId: 'Sakai_genes', feature: 'stx2B' }
-const STX2B_PAD = 18
 
 // The launch figures' drag span; every strain aligns across it, so the dialog
 // opens on all five rows.
@@ -2213,17 +2212,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
       {
         type: 'arrow',
         from: { x: 1085, y: 365 },
-        // the box's corner, short of the label inside it
-        anchor: {
-          ...STX2B,
-          alignX: 'right',
-          alignY: 'top',
-          dx: STX2B_PAD + 4,
-          dy: -STX2B_PAD - 4,
-        },
+        anchor: { ...STX2B, alignY: 'top', dy: -4 },
       },
-      // wide enough to take in the gene's label under its few-px glyph
-      { type: 'box', anchor: STX2B, pad: STX2B_PAD },
     ],
   },
 

@@ -217,7 +217,7 @@ jbrowse make-pif ecoli_pggb_ava.paf --csi
 Stack the strains with **Add → Linear synteny view**, whose Quick start fills in
 a row per assembly the track lists.
 
-<Figure caption="The wfmash alignment pggb built the graph from, the strains stacked. Red ribbons are aligned blocks, and the yellow and blue wedges inside them are the insertions and deletions in each alignment's CIGAR." src="/img/pangenome/pggb_synteny.png" />
+<Figure caption="The wfmash alignment pggb built the graph from, the strains stacked. Each ribbon is an aligned block." src="/img/pangenome/pggb_synteny.png" />
 
 Select a span on K12's ruler and pick **Launch → Linear synteny view...** to
 stack the strains over that span alone. The same selection on another strain's

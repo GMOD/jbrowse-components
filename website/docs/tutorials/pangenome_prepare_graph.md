@@ -379,7 +379,7 @@ The arabidopsis pangenome config includes one such file as the track
 `arabidopsis_minigraph_paths`. Open it over _FLC_ at `Chr5:3,170,000-3,186,000`,
 under `TAIR10_genes`:
 
-<Figure caption="The 1001 Genomes+ minigraph graph's paths file over FLC on TAIR10: one row per accession, each block its allele at a bubble." src="/img/pangenome/prepare_graph_paths.png" />
+<Figure caption="The 1001 Genomes+ minigraph graph's paths file over FLC on TAIR10: one row per accession, each block its allele at a bubble: teal a substitution, magenta an insertion, dark grey a deletion, light grey the reference's." src="/img/pangenome/prepare_graph_paths.png" />
 
 With a **plain GFA**, the command records the haplotypes whose paths pass
 through each segment while it reads the paths, as an `SB:H:` bitmask over the
