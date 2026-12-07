@@ -134,15 +134,11 @@ const WALK_COPY_TRACK = {
 function threadsSpec({
   name,
   loc,
-  sortAt,
   strains,
-  annotations,
 }: {
   name: string
   loc: string
-  sortAt: number
   strains: Record<string, string>
-  annotations: Annotation[]
 }): ScreenshotSpec {
   const refName = loc.split(':')[0]!
   const names = Object.keys(strains)
@@ -159,11 +155,6 @@ function threadsSpec({
           loc,
           tracks: [
             { trackId: worm.genes, height: 170 },
-            {
-              trackId: worm.vcf,
-              height: worm.vcfHeight,
-              sortRowsBy: { refName, pos: sortAt },
-            },
             {
               trackId: WALK_TRACK.trackId,
               type: 'MultiWaySyntenyDisplay',
@@ -185,10 +176,9 @@ function threadsSpec({
     readySelector: `body:has(${GRAPH_DRAWN}) [data-testid$="-${WALK_TRACK.trackId}"] ${displaySettled('multiway-synteny-display')}`,
     readyTimeout: 240000,
     viewportWidth: 1400,
-    viewportHeight: 520 + worm.vcfHeight + 290 + 520,
+    viewportHeight: 1200,
     tooltip: 'hide',
     actions: [{ type: 'waitForAppSettled', timeout: 180000 }, PARK_CURSOR],
-    annotations,
   }
 }
 
@@ -247,8 +237,6 @@ const PUP1_RECORD = 'chr12:15,866,630'
 const CYP28D1_RECORD = 'chr2L:5,211,800'
 const PEEL1_RECORD = 'chrI:2,348,000'
 const SUP35_RECORD = 'chrIII:11,120,000'
-// right of the threads figure's centre, so its callouts clear the legend
-const SUP35_RECORD_END = 'chrIII:11,128,000'
 const GLC1_EDGE = 'chrV:16,211,700'
 const PLG1_RECORD = 'chrIII:8,857,000'
 const SUP35_LANES = ['celegans_minigraph_walks', 'celegans_strains_vs_ce11']
@@ -641,16 +629,11 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   threadsSpec({
     name: 'pangenome/worm_sup35_threads',
     loc: 'chrIII:11,100,001-11,145,000',
-    sortAt: 11_120_000,
     strains: {
       CB4856: 'chrIII',
       DL238: 'CAWUDZ010000003.1',
       QX1211: 'CAWUEN010000003.1',
     },
-    annotations: [
-      rowCallout(worm, SUP35_RECORD_END, 'QX1211', 'QX1211: 15.8 kb', 150, -30),
-      rowCallout(worm, SUP35_RECORD_END, 'DL238', 'DL238: 6.5 kb', 150, 30),
-    ],
   }),
 ]
 

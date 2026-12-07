@@ -273,7 +273,7 @@ _Caenorhabditis_ species share, without the inversion N2 has. DL238 lacks
 _pha-1_, and ECA36 has a mutated copy.
 
 - Type `chrIII:11,100,001-11,145,000` into the location box and turn off the
-  graph track, whose alleles here draw as one knot.
+  graph track, which a later step draws here with lengths compressed.
 - Choose **Rows → Per haplotype**, so that rows with the commonest alt allele
   draw blue and rows with any other draw red.
 - Right-click the record over _sup-35_ and _pha-1_ and pick **Sort rows by
@@ -408,7 +408,7 @@ DL238, and on QX1211 it places _pha-1_ alone: 61% of the gene, at 57% identity.
 The walk track also draws each route as a thread through the graph. A copy of
 the track draws the threads below the lanes:
 
-- Turn off **C. elegans strains vs ce11 (minimap2 -cx asm20)**.
+- Turn off **C. elegans strains vs ce11 (minimap2 -cx asm20)** and the callset.
 - Pick **Track actions → Copy and open track** in the walk file track's menu.
   The copy opens below as a graph, named **C. elegans strains through the
   pangenome, read from the walk file (copy)**.
@@ -417,7 +417,7 @@ the track draws the threads below the lanes:
 - Open **Graph settings...** in the copy's menu and set **Bubble spread** to
   **Compress lengths**.
 
-<Figure caption="The four routes through sup-35 and pha-1 as threads, under the callset and the walk file's lanes. ce11's and CB4856's run together around the loop holding both genes; DL238's passes under it, and QX1211's leaves ce11's route for 27 kb, from Y48A6C.14 into the start of pha-1, then for 2 kb more inside pha-1." src="/img/pangenome/worm_sup35_threads.png" />
+<Figure caption="The four routes through sup-35 and pha-1 as threads, under the walk file's lanes. ce11's and CB4856's run together around the loop holding both genes; DL238's passes under it, and QX1211's leaves ce11's route for 27 kb, from Y48A6C.14 into the start of pha-1, then for 2 kb more inside pha-1." src="/img/pangenome/worm_sup35_threads.png" />
 
 Threads drawn side by side pass through the same segments, and a thread that
 leaves the others passes through segments they skip. DL238's thread skips every
