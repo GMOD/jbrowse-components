@@ -188,8 +188,8 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
     ),
     readySelector: graphAndLanesDrawn(BOVINE_LANES),
   },
-  // Every assembly but yak carries the 11 kb insertion Hereford lacks: Angus
-  // the commonest allele, bison and gaur one each, which the callset keys.
+  // Every assembly but yak carries the 11 kb insertion Hereford lacks, which
+  // the callset draws as a column too narrow to read, so the lanes show it.
   {
     ...bovineLocusSpec(
       'pangenome/bovine_bola',
@@ -201,11 +201,10 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
           height: 420,
           data: { limits: { bp: cutNear(28_000) } },
         }),
-        bovineVariants(240),
         bovineGenes(90),
         bovineLanes(['ANG#0', 'BIS#0', 'GAU#0', 'YAK#0']),
       ],
-      1500,
+      1260,
     ),
     readySelector: graphAndLanesDrawn(BOVINE_LANES),
   },
