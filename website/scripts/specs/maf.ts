@@ -508,8 +508,6 @@ export const mafSpecs: ScreenshotSpec[] = [
         timeout: 240000,
       },
     ],
-    // s329764+ is the v2.1 node under the band, found with
-    // `probe-graph-nodes.ts`; re-probe after a release change.
     annotations: [
       {
         type: 'text' as const,
@@ -523,27 +521,6 @@ export const mafSpecs: ScreenshotSpec[] = [
           loc: 'chr6:32,049,000',
           fracY: 0.12,
         },
-      },
-      {
-        type: 'circle' as const,
-        anchor: { graphNode: 's329764+' },
-        radius: 26,
-        strokeWidth: 3,
-        // Near-black loses against the charcoal off-reference nodes beside
-        // the ring; the default red does not.
-      },
-      {
-        type: 'arrow' as const,
-        fromAnchor: {
-          view: 0,
-          trackId: 'hprc_v2_1_mc_grch38',
-          loc: HPRC_C4_MARKED,
-          fracY: 1,
-          dy: -8,
-        },
-        // Offset by the radius: a node anchor resolves to the node's centre.
-        anchor: { graphNode: 's329764+', dx: -30, dy: -30 },
-        strokeWidth: 3,
       },
     ],
   },

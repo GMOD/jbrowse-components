@@ -297,7 +297,7 @@ sequence that haplotype lacks. Then:
 - To shade CYP21A1P and TNXA, drag across `chr6:32,005,691-32,011,057` on the
   scale bar and pick **Highlight region**.
 
-<Figure caption="C4 with the RefSeq genes, the VCF, alignment rows and the graph track. The arrow runs from the shaded band to the graph segment holding it." src="/img/maf_hprc_pangenome.png" />
+<Figure caption="C4 with the RefSeq genes, the VCF, alignment rows and the graph track, which shades the segment holding the band." src="/img/maf_hprc_pangenome.png" />
 
 ## Follow haplotypes through C4 {#haplotype-threads}
 
