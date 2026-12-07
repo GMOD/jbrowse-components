@@ -494,7 +494,7 @@ export const TUTORIAL_THUMB_SPECS: Record<string, ThumbSpec> = {
     // The haplotype lanes across the whole window, down to where the CFHR3
     // form gives way to the deletion's.
     src: 'pangenome/hprc_cfhr_lanes.png',
-    band: [0.36, 0.86],
+    band: [0.5, 1],
     position: 'center',
   },
   // The HAL projected onto K12 as a MAF: the coverage band and one colored row

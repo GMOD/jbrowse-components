@@ -518,7 +518,7 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     readySelector: `body:has(${displaySettled('variant-display')}) ${GRAPH_DRAWN}`,
     readyTimeout: 240000,
     viewportWidth: 1100,
-    viewportHeight: 1620,
+    viewportHeight: 1520,
     tooltip: 'hide',
   },
   // pangenome/hprc_repeat_classes is retired. A synteny view of its two windows

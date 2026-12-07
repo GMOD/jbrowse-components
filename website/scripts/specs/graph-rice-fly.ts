@@ -176,7 +176,7 @@ function threadsSpec({
     readySelector: `body:has(${GRAPH_DRAWN}) [data-testid$="-${WALK_TRACK.trackId}"] ${displaySettled('multiway-synteny-display')}`,
     readyTimeout: 240000,
     viewportWidth: 1400,
-    viewportHeight: 1200,
+    viewportHeight: 1280,
     tooltip: 'hide',
     actions: [{ type: 'waitForAppSettled', timeout: 180000 }, PARK_CURSOR],
   }

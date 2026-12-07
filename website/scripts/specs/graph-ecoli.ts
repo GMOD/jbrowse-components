@@ -719,7 +719,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
     }),
     readyTimeout: 120000,
     viewportWidth: 1000,
-    viewportHeight: 470,
+    viewportHeight: 500,
     tooltip: 'hide',
   },
   {

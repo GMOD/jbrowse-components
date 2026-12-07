@@ -1511,7 +1511,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 240000,
     viewportWidth: 1100,
-    viewportHeight: 1200,
+    viewportHeight: 1240,
     // the first label in document order is the topmost lane carrying the gene
     annotations: [
       {
