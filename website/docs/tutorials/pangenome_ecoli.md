@@ -216,7 +216,7 @@ jbrowse make-pif ecoli_pggb_ava.paf --csi
 
 Stack the strains with **Add → Linear synteny view**, whose Quick start fills in
 a row per assembly the track lists, then pick **Strand** from the palette
-button, so a ribbon between strains inverted against each other is blue.
+button.
 
 <Figure caption="The wfmash alignment pggb built the graph from, the strains stacked and colored by strand. Each ribbon is an aligned block." src="/img/pangenome/pggb_synteny.png" />
 
