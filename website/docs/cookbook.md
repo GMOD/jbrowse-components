@@ -375,9 +375,10 @@ every `jexl:` expression, on variant tracks too:
 - `pileup.bases` draws a per-base layer over the reads, whatever
   `encoding.color` fills them with; its own `encoding.color` names
   `"modifications"`, `"bisulfite"`, `"baseQuality"` or `"base"`
-- `facet` also takes `strand`, `firstOfPairStrand`, `pairOrientation`, `split`,
-  `pairing`, `mapq`, or any read field; `sort` pins which haplotype (or other
-  value) stacks first — the same slot
+- `facet` also takes a
+  [read dimension](/docs/config/baselinearalignmentsdisplay/#slot-facet) or any
+  read field; `sort` pins which haplotype (or other value) stacks first — the
+  same slot
   [feature, variant, mark and multiway synteny tracks](/docs/config_guides/grouping_and_ordering)
   all take
 - `filter` lists the tests a read must pass, each written over the

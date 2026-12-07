@@ -48,11 +48,8 @@ export const facetConfigSchema = ConfigurationSchema(
      * (`(no value)` for a `jexl:` field, whose sections show the value alone).
      * The variant display's row attribute is a sample attribute, and the
      * mark displays' is `group`, their `rows.groups`.
-     * The alignments displays also take a read dimension here:
-     * `firstOfPairStrand`, `pairOrientation`, `pairing`, `split`, `spliced`,
-     * `mapq`, `mateRefName`, `alignedRefNames` (the set of references a read's
-     * chain aligns to) or `mateAssembly`. Writing `facet: "strand"` sets this
-     * slot.
+     * The alignments displays also take a read dimension here, as their own
+     * `facet` slot lists. Writing `facet: "strand"` sets this slot.
      */
     field: {
       type: 'featureField',

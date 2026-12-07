@@ -160,7 +160,7 @@ per value of one dimension at a time:
   collect in a trailing "none" section.
 - **Cap:** 40 sections; past that the tail merges into one "N merged values"
   section. The tag dialog reports how many distinct values it found in view and
-  refuses a tag that would reach the cap.
+  refuses a tag that would pass the cap.
 - **Order:** drag a section's chip onto another section to move it there;
   **Reset section order** in the track menu returns them to the sorted order.
 
