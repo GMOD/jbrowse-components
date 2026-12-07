@@ -31,15 +31,6 @@ const wormPeel1Lanes: ScreenshotSpec = {
         id: 'spike-worm-peel1-lanes',
         assembly: 'ce11',
         loc: 'chrI:2,336,001-2,360,000',
-        highlight: [
-          {
-            assemblyName: 'ce11',
-            refName: 'chrI',
-            start: 2_338_603,
-            end: 2_357_717,
-            label: "N2's 19 kb element",
-          },
-        ],
         tracks: [
           { trackId: 'ce11_ncbiRefSeq_ucsc', height: 90 },
           graphTrack('celegans_minigraph_graph', {
@@ -61,7 +52,7 @@ const wormPeel1Lanes: ScreenshotSpec = {
   readySelector: lanesSettled('celegans_minigraph_walks'),
   readyTimeout: 300000,
   viewportWidth: 1400,
-  viewportHeight: 1200,
+  viewportHeight: 1100,
   tooltip: 'hide',
 }
 
@@ -116,7 +107,7 @@ const hprcDrb5Lanes: ScreenshotSpec = {
   readySelector: lanesSettled('hprc_v2_1_walk_lanes'),
   readyTimeout: 360000,
   viewportWidth: 1400,
-  viewportHeight: 1340,
+  viewportHeight: 1250,
   tooltip: 'hide',
 }
 
@@ -177,7 +168,7 @@ const bovineTas2r46Lanes: ScreenshotSpec = {
   readySelector: lanesSettled(BOVINE_WALK_LANES.trackId),
   readyTimeout: 300000,
   viewportWidth: 1400,
-  viewportHeight: 1060,
+  viewportHeight: 1110,
   tooltip: 'hide',
 }
 
