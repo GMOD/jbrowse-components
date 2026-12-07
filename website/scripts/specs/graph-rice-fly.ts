@@ -113,7 +113,7 @@ function locusSpec({
     viewportHeight:
       (genes ? 330 : 250) +
       species.vcfHeight +
-      (graphSpan ? graphHeight + 60 : 0),
+      (graphSpan ? graphHeight + 80 : 0),
     tooltip: 'hide',
     ...(annotations ? { annotations } : {}),
   }
