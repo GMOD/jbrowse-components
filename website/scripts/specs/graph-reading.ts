@@ -206,16 +206,6 @@ const C4_THREADS = [
   'HG00128#1#CM090080.1',
   'HG00133#1#CM090050.1',
 ]
-const C4_MATRIX_ROWS = ['HG00128 HP1', 'HG00133 HP1']
-
-// The Graph launch's variant matrix, narrowed to the highlighted haplotypes.
-function c4MatrixRows() {
-  return {
-    trackId: 'hprc2_wave_grch38',
-    rows: { field: 'haplotype', kept: C4_MATRIX_ROWS, sort: C4_MATRIX_ROWS },
-    height: 130,
-  }
-}
 
 function c4ThreadsSpec(
   name: string,
@@ -234,7 +224,6 @@ function c4ThreadsSpec(
           loc: C4_WINDOW,
           tracks: [
             hg38GeneLane(60),
-            c4MatrixRows(),
             graphTrack(LANES_TRACK, {
               layout: { mode: 'force' },
               walks: threads(C4_THREADS),
@@ -256,12 +245,12 @@ function c4ThreadsSpec(
 
 const c4WalkThreadsSpec = c4ThreadsSpec(
   'pangenome/hprc_c4_threads',
-  962,
+  820,
   { heightMode: 'fit', frame: 'cut', height: 480 },
   HAPLOTYPE_BUTTON,
 )
 
-const c4WalkPanelsSpec = c4ThreadsSpec('pangenome/hprc_c4_panels', 1022, {
+const c4WalkPanelsSpec = c4ThreadsSpec('pangenome/hprc_c4_panels', 880, {
   facet: { field: 'walk', columns: 2 },
   height: 540,
 })

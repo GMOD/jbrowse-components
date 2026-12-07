@@ -300,15 +300,13 @@ along the nodes it passes through. In the same window:
 - Turn on **HPRC release 2 haplotypes, read from the haplotype walk files** in
   the track selector. It opens as a force-directed graph of GRCh38's walk and
   haplotypes' walks.
-- Turn the launch's variant matrix, **HPRC2 pangenome structural variants (464
-  haplotypes)**, back on.
 - Press the button beside **Haplotypes** in the haplotypes track's key, and
   check `GRCh38`, `HG00128` and `HG00133`.
 - Take **Track sizing → Fit whole loaded graph to track
   height** <!-- menu-path-ok --> in the track menu, which draws the whole graph
   inside the track.
 
-<Figure caption="C4 with GRCh38, HG00128 and HG00133 highlighted in the haplotypes track, under those two haplotypes' rows of the variant matrix. The boxed button in the key lists the haplotypes." src="/img/pangenome/hprc_c4_threads.png" />
+<Figure caption="C4 with GRCh38, HG00128 and HG00133 highlighted in the haplotypes track. The boxed button in the key lists the haplotypes." src="/img/pangenome/hprc_c4_threads.png" />
 
 Each highlighted walk takes its color in the key, and the rest of the graph
 fades to grey. Read the threads this way:
@@ -317,9 +315,9 @@ fades to grey. Read the threads this way:
   threads run together through _C4A_ and most of the window.
 - **A thread that leaves the others takes another allele.** In _C4B_, GRCh38's
   thread runs through the HERV-K insertion and HG00133's takes the link that
-  skips it. The variant matrix marks that deletion in HG00133's row.
+  skips it.
 - **A loop in one color is sequence only that haplotype has here.** At the same
-  place HG00128 alone runs the large loop, with its own mark in the matrix.
+  place HG00128 alone runs the large loop.
 - **Hover a node**, and the key gives its position on the contig of each
   highlighted haplotype.
 
