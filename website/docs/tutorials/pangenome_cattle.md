@@ -47,8 +47,7 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 - `python3` and htslib (`bgzip`, `tabix`), to build the
   [OMIA track](#add-omias-cattle-variants-and-open-the-polled-locus)
 - [`vg`](https://github.com/vgteam/vg), to
-  [deconstruct](#load-the-callset-under-the-graph-at-hspa1a) the graph into a
-  callset
+  [deconstruct](#load-the-callset-and-open-hspa1a) the graph into a callset
 - [`gfatools`](https://github.com/lh3/gfatools) and
   [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) 5.2.0 or later, to
   [index the graph](#build-the-bovine-graph)
@@ -215,7 +214,7 @@ assemblies differ most.
 
 <Figure caption="Chromosome 23 with RefSeq genes, segments per bubble as a curve, and the graph track." src="/img/pangenome/bovine_whole_chromosome.png" />
 
-## Load the callset under the graph at HSPA1A
+## Load the callset and open HSPA1A
 
 ARS-UCD1.2 lacks an 11 kb segment beside the heat shock gene _HSPA1A_, which
 contains _HSPA1B_, its near-identical copy. The graph track draws the segment as
@@ -334,7 +333,7 @@ breed order:
 
 Type `chr23:27,508,000-27,536,000` to draw the graph around _HSPA1A_. Then:
 
-- Turn off the curve of segments per bubble, and turn on the callset and
+- Turn off the curve of segments per bubble and the callset, and turn on
   **Bovine assemblies as lanes, read from the walk file** in the track selector.
 - In the lanes' track menu, pick **Lanes → Choose lanes...** and choose Angus,
   Bison, Gaur and Yak.
@@ -344,7 +343,7 @@ Type `chr23:27,508,000-27,536,000` to draw the graph around _HSPA1A_. Then:
   to **Compress lengths**, which pulls the longest and shortest nodes towards
   the mean so a cut spanning kb and bp nodes fits one pane.
 
-<Figure caption="HSPA1A with the graph track over the callset, the RefSeq genes and four assemblies as lanes. Ten of the callset's eleven rows carry the insertion the graph draws as the charcoal loop; Angus's, bison's and gaur's lanes open a wedge for it, and yak's runs straight at HSPA1A." src="/img/pangenome/bovine_bola.png" />
+<Figure caption="HSPA1A with the graph track over the RefSeq genes and four assemblies as lanes. Angus's, bison's and gaur's lanes open a wedge for the insertion the graph draws as the charcoal loop, and yak's runs straight at HSPA1A." src="/img/pangenome/bovine_bola.png" />
 
 ## Open published variants in the callset
 
@@ -386,7 +385,7 @@ Add the records as a track:
 }
 ```
 
-Then open `chr1:2,428,800-2,429,800`.
+Then turn the callset back on and open `chr1:2,428,800-2,429,800`.
 
 <Figure caption="The POLLED locus with OMIA's record of the Celtic polled allele above the callset, in which Angus alone has the 202 bp insertion." src="/img/pangenome/bovine_polled.png" />
 
