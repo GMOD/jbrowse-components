@@ -360,28 +360,6 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     ],
   }),
   locusSpec({
-    name: 'pangenome/fly_strn_mlck',
-    species: fly,
-    loc: 'chr2R:15,940,001-15,966,000',
-    sortAt: 15_953_908,
-    graphSpan: 26_000,
-    annotations: [
-      rowCallout(
-        fly,
-        'chr2R:15,953,909',
-        'BDSC_156',
-        '7.5 kb insertion (DM412)',
-      ),
-      graphCallout(
-        fly,
-        'ins:32782:7511+',
-        "BDSC_156's 7.5 kb DM412 loop",
-        200,
-        -60,
-      ),
-    ],
-  }),
-  locusSpec({
     name: 'pangenome/fly_chkov1',
     species: fly,
     loc: 'chr3R:25,320,001-25,335,000',

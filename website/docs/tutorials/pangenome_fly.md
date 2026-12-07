@@ -30,8 +30,9 @@ appears in the callset as a deletion in the assemblies without it. We:
   tracks in JBrowse
 - sort the callset's rows by genotype at _Cyp28d1_ to group the duplication
   alleles
-- find the Bloomington stock with the Curved insertion at _Strn-Mlck_
 - read which assemblies lack the reference's transposon at _CHKov1_
+- highlight assemblies' walks as threads at _CHKov1_, _Cyp28d1_ and the Curved
+  insertion at _Strn-Mlck_
 - build the graph and the callset from the NCBI assemblies
 
 The fly graph page on
@@ -232,20 +233,6 @@ dm6's.
 
 <Figure caption="Cyp28d1 with the callset sorted at its record over the gene, above the graph track. The callouts name each DSPR founder's allele and how much longer it is than dm6's." src="/img/pangenome/fly_cyp28d1.png" />
 
-## Find the Curved wing insertion at Strn-Mlck
-
-Samano et al. (2026) traced the Curved (c¹) wing mutation to a 7.5 kb DM412
-retrotransposon inside an exon of the muscle gene _Strn-Mlck_, which truncates
-its transcript.
-
-- Type `chr2R:15,953,860-15,953,960` into the location box, where the record at
-  `chr2R:15,953,909` is wide enough to click.
-- Right-click the record and pick **Sort rows by genotype here**.
-- Type `chr2R:15,940,001-15,966,000` to zoom back out; the rows keep their
-  order.
-
-<Figure caption="Strn-Mlck with the callset sorted at the insertion BDSC_156 alone has. The graph track draws it as the loop the callout names." src="/img/pangenome/fly_strn_mlck.png" />
-
 ## Find which assemblies lack CHKov1's transposon
 
 Aminetzach et al. (2005) found a Doc transposon in the coding sequence of
@@ -280,6 +267,10 @@ the key lists them.
   `BOG1_A2` under **Haplotypes**.
 
 <Figure caption="Cyp28d1 with dm6, Canton-S_A1, RVC3_B4 and BOG1_A2 as threads. A1 and B4 leave dm6's route at the same node, for 10.8 and 6.1 kb of their own; A2 takes 15.7 kb of its own in place of a 405 bp stretch of dm6." src="/img/pangenome/fly_cyp28d1_threads.png" />
+
+Samano et al. (2026) traced the Curved (c¹) wing mutation to a 7.5 kb DM412
+retrotransposon inside an exon of the muscle gene _Strn-Mlck_, which truncates
+its transcript.
 
 - Type `chr2R:15,948,001-15,960,000` and check `dm6`, `BDSC_156` and `BDSC_1282`
   under **Haplotypes**.
