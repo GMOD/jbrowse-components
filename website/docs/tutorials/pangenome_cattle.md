@@ -20,11 +20,11 @@ which assemblies have it. We:
 - load the graph as a graph track, and open a whole chromosome with small
   variants folded
 - load the deconstructed callset as a variant track with one row per assembly,
-  over the graph track, at _HSPA1A_
+  under the graph track, at _HSPA1A_
 - add OMIA's curated variants as a track, and open the Celtic polled allele at
   the POLLED locus
-- open a repeat upstream of _KIT_ and a deletion of _TAS2R46_ in the callset and
-  the graph track
+- open a repeat upstream of _KIT_ and a deletion of _TAS2R46_ in the graph track
+  and as lanes, one per assembly
 
 Each step loads its tracks into your own JBrowse. The graph's page on
 [genomes.jbrowse.org](https://genomes.jbrowse.org/pangenomes/bovine) loads the
@@ -163,6 +163,45 @@ along the reference's path and pins each gene's name beside it.
 }
 ```
 
+The same walk file, read through `GfaWalksSyntenyAdapter`, draws each assembly
+as a lane against bosTau9. `rows.labels` names each lane, which the walk file
+calls by its sample code (`ANG#0`), by its breed:
+
+```json addtrack
+{
+  "type": "GraphTrack",
+  "trackId": "bovine_walk_lanes",
+  "name": "Bovine assemblies as lanes, read from the walk file",
+  "assemblyNames": ["bosTau9"],
+  "adapter": {
+    "type": "GfaWalksSyntenyAdapter",
+    "walksUri": "https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.bosTau9",
+    "assemblyNames": ["bosTau9"],
+    "assemblyNameToPanSN": { "bosTau9": "bosTau9#0" }
+  },
+  "displays": [
+    {
+      "type": "MultiWaySyntenyDisplay",
+      "rows": {
+        "labels": {
+          "ANG#0": "Angus",
+          "BSW#0": "Brown Swiss",
+          "HIG#0": "Highland",
+          "OBV#0": "Original Braunvieh",
+          "PIE#0": "Piedmontese",
+          "SIM#0": "Simmental",
+          "BRA#0": "Brahman",
+          "NEL#0": "Nellore",
+          "GAU#0": "Gaur",
+          "BIS#0": "Bison",
+          "YAK#0": "Yak"
+        }
+      }
+    }
+  ]
+}
+```
+
 ## Open chr23 with small variants folded {#overview-of-chr23-with-one-node-per-variant-region}
 
 Turn on **NCBI RefSeq genes (bosTau9)**, **Bovine super-pangenome: variability
@@ -295,17 +334,22 @@ breed order:
 
 Type `chr23:27,508,000-27,536,000` to draw the graph around _HSPA1A_. Then:
 
-- Turn on the RefSeq genes and the callset in the track selector.
+- Turn off the curve of segments per bubble, and turn on the callset and
+  **Bovine assemblies as lanes, read from the walk file** in the track selector.
+- In the lanes' track menu, pick **Lanes → Choose lanes...** and tick Angus,
+  Bison, Gaur and Yak.
+- Drag the RefSeq genes track down to sit over the lanes, so its genes line up
+  with the lanes' own.
 - Open **Graph settings...** in the graph track's menu and set **Bubble spread**
   to **Compress lengths**, which pulls the longest and shortest nodes towards
   the mean so a cut spanning kb and bp nodes fits one pane.
 
-<Figure caption="HSPA1A with the deconstructed callset, one row per assembly, over the graph track. The graph draws the insertion as the charcoal loop. At its record, bison's cell is red and gaur's dark green, two more alleles of the insertion, which the key names with their lengths." src="/img/pangenome/bovine_bola.png" />
+<Figure caption="HSPA1A with the graph track over the callset, the RefSeq genes and four assemblies as lanes. Angus's, bison's and gaur's lanes open a wedge beside HSPA1A for the insertion the graph draws as the charcoal loop, and yak's runs straight; the callset's key names bison's and gaur's alleles of it with their lengths." src="/img/pangenome/bovine_bola.png" />
 
 ## Open published variants in the callset
 
 Each locus below is a structural variant a paper reported in one of these breeds
-or species. The rows of assemblies without it are the control.
+or species. The assemblies without it are the control.
 
 ### Add OMIA's cattle variants and open the polled locus
 
@@ -351,16 +395,18 @@ Then open `chr1:2,428,800-2,429,800`.
 Simmental and Hereford cattle have white heads. Milia et al. (2025) tied the
 trait to a 14.3 kb segment repeated in tandem upstream of _KIT_: white-headed
 breeds have extra copies, and color-headed breeds have a deletion. The Hereford
-reference holds one collapsed copy. Open `chr6:70,080,000-70,180,000`.
+reference holds one collapsed copy. Open `chr6:70,080,000-70,180,000`, turn off
+the callset, and choose Angus and Simmental as lanes.
 
-<Figure caption="Upstream of KIT with the callset and the graph track, in which the thick grey arc is the deletion ten assemblies take." src="/img/pangenome/bovine_kit.png" />
+<Figure caption="Upstream of KIT with the graph track over the RefSeq genes and two assemblies as lanes. Angus's lane has a gap across the stretch it lacks, and Simmental's opens wedges across it for its extra copy." src="/img/pangenome/bovine_kit.png" />
 
 ### Open the TAS2R46 deletion in gaur
 
 _TAS2R46_ encodes a bitter taste receptor. Leonard et al. (2022) found a 17 kb
-deletion in gaur that removes it. Open `chr5:98,575,000-98,615,000`.
+deletion in gaur that removes it. Open `chr5:98,575,000-98,615,000` and choose
+Highland, Angus and Gaur as lanes.
 
-<Figure caption="TAS2R46 with the callset and the graph track, in which gaur's deletion is the thin arc over the gene." src="/img/pangenome/bovine_tas2r46.png" />
+<Figure caption="TAS2R46 with the graph track over the RefSeq genes and three assemblies as lanes. Gaur's lane has a gap across TAS2R46 and LOC782957, where its deletion is the thin arc in the graph." src="/img/pangenome/bovine_tas2r46.png" />
 
 ## Build the bovine graph
 

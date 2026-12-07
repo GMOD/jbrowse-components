@@ -205,7 +205,7 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
         bovineGenes,
         bovineLanes(['ANG#0', 'BIS#0', 'GAU#0', 'YAK#0']),
       ],
-      1500,
+      1550,
     ),
     readySelector: graphAndLanesDrawn(BOVINE_LANES),
   },

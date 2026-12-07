@@ -246,9 +246,17 @@ together, with a dendrogram beside them.
 
 Right-click the charcoal allele beside _HLA-DRB5_ in the force-directed graph
 and take **Highlight in hg38**: a band marks the span of GRCh38 it replaces,
-which covers most of _HLA-DRB5_.
+which covers most of _HLA-DRB5_. Then put a few haplotypes beside the VCF as
+lanes:
 
-<Figure caption="The VCF clustered by genotype over the force-directed graph. The arrow runs from the HLA-DRB5 allele's band to the same allele in the graph." src="/img/pangenome/hprc_graph_vs_callset.png" />
+- Turn on **HPRC release 2 haplotypes, read from the haplotype walk files** in
+  the track selector.
+- In its track menu, pick **Lanes → Choose lanes...** and choose `HG00097.1`,
+  `HG00099.1`, `HG01960.1` and `NA20809.2`.
+- Drag **NCBI RefSeq genes (hg38)** down to sit over the lanes, so its genes
+  line up with the lanes' own.
+
+<Figure caption="The force-directed graph over the VCF clustered by genotype, the RefSeq genes and four haplotypes as lanes. The arrow runs from the HLA-DRB5 allele's band to the same allele in the graph, and the lane of NA20809 haplotype 2, the allele's source, has no gene in the band." src="/img/pangenome/hprc_graph_vs_callset.png" />
 
 ## Read C4's alleles as aligned bases {#the-same-alleles-as-aligned-bases}
 
