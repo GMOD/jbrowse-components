@@ -85,10 +85,10 @@ const bovineVariants = (height: number) => ({
   height,
 })
 
-const bovineGenes = {
+const bovineGenes = (height: number) => ({
   trackId: 'bosTau9_ncbiRefSeq_ucsc',
-  height: 90,
-}
+  height,
+})
 
 const BOVINE_LANES = 'bovine_walk_lanes'
 const bovineLanes = (lanes: string[]) => lanesTrack(BOVINE_LANES, lanes, 80)
@@ -161,10 +161,10 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
           height: 300,
           data: { limits: { bp: cutNear(100_000) } },
         }),
-        bovineGenes,
+        bovineGenes(50),
         bovineLanes(['ANG#0', 'SIM#0']),
       ],
-      1000,
+      960,
     ),
     readySelector: graphAndLanesDrawn(BOVINE_LANES),
   },
@@ -181,10 +181,10 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
           height: 320,
           data: { limits: { bp: cutNear(40_000) } },
         }),
-        bovineGenes,
+        bovineGenes(50),
         bovineLanes(['HIG#0', 'ANG#0', 'GAU#0']),
       ],
-      1060,
+      1020,
     ),
     readySelector: graphAndLanesDrawn(BOVINE_LANES),
   },
@@ -201,11 +201,11 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
           height: 420,
           data: { limits: { bp: cutNear(28_000) } },
         }),
-        bovineVariants(300),
-        bovineGenes,
+        bovineVariants(140),
+        bovineGenes(90),
         bovineLanes(['ANG#0', 'BIS#0', 'GAU#0', 'YAK#0']),
       ],
-      1550,
+      1400,
     ),
     readySelector: graphAndLanesDrawn(BOVINE_LANES),
   },

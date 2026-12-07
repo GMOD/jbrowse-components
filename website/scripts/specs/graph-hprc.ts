@@ -11,6 +11,7 @@ import {
 import {
   GRAPH_DRAWN,
   cutNear,
+  graphAndLanesDrawn,
   graphTrack,
   lanesTrack,
   local,
@@ -635,7 +636,7 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     }),
     // ANDed with :has(); a comma list is a CSS OR and fires on whichever lands
     // first. First paint alone flips on an empty canvas.
-    readySelector: `body:has(${GRAPH_DRAWN}):has([data-testid="tree_sidebar_dendrogram"]):has(${displayPainted('variant-display')}[data-display-phase="ready"]) [data-testid$="-hprc_v2_1_walk_lanes"] ${displaySettled('multiway-synteny-display')}`,
+    readySelector: `body:has([data-testid="tree_sidebar_dendrogram"]):has(${displayPainted('variant-display')}[data-display-phase="ready"]) ${graphAndLanesDrawn('hprc_v2_1_walk_lanes')}`,
     readyTimeout: 360000,
     viewportWidth: 1400,
     viewportHeight: 1500,

@@ -48,8 +48,6 @@ export const THREADS = {
   transform: [{ type: 'fold', threshold: 'auto' }],
 }
 
-// A few haplotype lanes, as the lane picker keeps them, each a lane tall over
-// the anchor's.
 export const lanesTrack = (
   trackId: string,
   lanes: string[],

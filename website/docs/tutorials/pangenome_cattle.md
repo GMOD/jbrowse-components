@@ -336,7 +336,7 @@ Type `chr23:27,508,000-27,536,000` to draw the graph around _HSPA1A_. Then:
 
 - Turn off the curve of segments per bubble, and turn on the callset and
   **Bovine assemblies as lanes, read from the walk file** in the track selector.
-- In the lanes' track menu, pick **Lanes → Choose lanes...** and tick Angus,
+- In the lanes' track menu, pick **Lanes → Choose lanes...** and choose Angus,
   Bison, Gaur and Yak.
 - Drag the RefSeq genes track down to sit over the lanes, so its genes line up
   with the lanes' own.
@@ -344,7 +344,7 @@ Type `chr23:27,508,000-27,536,000` to draw the graph around _HSPA1A_. Then:
   to **Compress lengths**, which pulls the longest and shortest nodes towards
   the mean so a cut spanning kb and bp nodes fits one pane.
 
-<Figure caption="HSPA1A with the graph track over the callset, the RefSeq genes and four assemblies as lanes. Angus's, bison's and gaur's lanes open a wedge beside HSPA1A for the insertion the graph draws as the charcoal loop, and yak's runs straight; the callset's key names bison's and gaur's alleles of it with their lengths." src="/img/pangenome/bovine_bola.png" />
+<Figure caption="HSPA1A with the graph track over the callset, the RefSeq genes and four assemblies as lanes. Ten of the callset's eleven rows carry the insertion the graph draws as the charcoal loop; Angus's, bison's and gaur's lanes open a wedge for it, and yak's runs straight at HSPA1A." src="/img/pangenome/bovine_bola.png" />
 
 ## Open published variants in the callset
 

@@ -250,7 +250,8 @@ which covers most of _HLA-DRB5_. Then put a few haplotypes beside the VCF as
 lanes:
 
 - Turn on **HPRC release 2 haplotypes, read from the haplotype walk files** in
-  the track selector.
+  the track selector and pick **Display types → Multi-way synteny display** in
+  its menu.
 - In its track menu, pick **Lanes → Choose lanes...** and choose `HG00097.1`,
   `HG00099.1`, `HG01960.1` and `NA20809.2`.
 - Drag **NCBI RefSeq genes (hg38)** down to sit over the lanes, so its genes
