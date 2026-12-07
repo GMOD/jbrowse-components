@@ -671,6 +671,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
     name: 'pangenome/prepare_graph_haplotypes_per_segment',
     url: sessionSpec(CONFIG, {
       sessionTracks: [
+        K12_GENES_SESSION_TRACK,
         {
           type: 'FeatureTrack',
           trackId: 'graph_haplotypes_per_segment',
@@ -703,6 +704,11 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
           loc: 'chr:1,296,000-1,304,000',
           tracks: [
             {
+              trackId: 'K12_genes',
+              height: 70,
+              filter: [{ field: 'type', equal: 'gene' }],
+            },
+            {
               trackId: 'graph_haplotypes_per_segment',
               type: 'LinearBasicDisplay',
               height: 175,
@@ -713,7 +719,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
     }),
     readyTimeout: 120000,
     viewportWidth: 1000,
-    viewportHeight: 390,
+    viewportHeight: 470,
     tooltip: 'hide',
   },
   {

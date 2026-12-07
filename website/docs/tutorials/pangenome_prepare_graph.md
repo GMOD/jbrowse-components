@@ -313,10 +313,11 @@ its track menu draws the same segments as a row.
 
 <Figure caption="The HPRC graph's segment index over C4 on hg38." src="/img/pangenome/prepare_graph_segments.png" />
 
-The other two tracks in the config draw the bubbles as a row and as a curve.
-Turn them on and switch the graph back with **Display types → Graph**.
+The other two tracks in the config draw the bubbles as a row and each bubble's
+segment count as a bar. Turn them on and switch the graph back with **Display
+types → Graph**.
 
-<Figure caption="The three tracks the command writes, over the C4 region on hg38: the bubbles as a row and as a curve, and the graph track at the bottom." src="/img/pangenome/host_your_own.png" />
+<Figure caption="The three tracks the command writes, over the C4 region on hg38: the bubbles as a row and their segment counts as bars, and the graph track at the bottom." src="/img/pangenome/host_your_own.png" />
 
 A node's right-click menu offers **Open in** the haplotype its rGFA id names
 (`NA20809#2#CM094351.1` opens `NA20809#2`), when the session holds an assembly
@@ -426,7 +427,7 @@ indexed against K12.
 The count is per haplotype (`HG002.1`), so a diploid sample's two copies count
 separately.
 
-<Figure caption="The haplotypes-per-segment track over the pggb E. coli graph near insH21, red for a segment on one strain and grey for a segment on all five." src="/img/pangenome/prepare_graph_haplotypes_per_segment.png" />
+<Figure caption="The haplotypes-per-segment track over the pggb E. coli graph, under K12 genes at insH21, red for a segment on one strain and grey for a segment on all five." src="/img/pangenome/prepare_graph_haplotypes_per_segment.png" />
 
 ## Index haplotype walks with gfa-to-tabix {#haplotype-walks-tabix}
 

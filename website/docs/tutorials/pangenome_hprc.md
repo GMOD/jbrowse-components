@@ -190,7 +190,7 @@ with its CAT (Comparative Annotation Toolkit) gene annotation, which
 [part 2](/docs/tutorials/pangenome_hprc_haplotypes#haplotype-genes) describes.
 Zoom out a few steps.
 
-<Figure caption="MHC class II with an allele's right-click menu open, and the view Open in NA20809.2 opens." src="/img/pangenome/hprc_haplotype_launch.png" />
+<Figure caption="MHC class II with an allele's right-click menu open, and the view Open in NA20809.2 opens. NA20809.2 has no HLA-DRB5 in the boxed span." src="/img/pangenome/hprc_haplotype_launch.png" />
 
 ## List every haplotype with the HLA-DRB5 allele {#every-haplotype-with-the-allele}
 

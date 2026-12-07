@@ -518,7 +518,7 @@ column is a stretch that strain lacks:
 
 Open `chr:450,000-590,000` with the K12 genes on.
 
-<Figure caption="K12 genes, the aggregate depth curve, and odgi pav below it, one row per non-K12 strain." src="/img/pangenome/pav.png" />
+<Figure caption="K12 genes, the aggregate depth curve, and odgi pav below it, one row per non-K12 strain. The shaded span is a stretch IAI39 lacks." src="/img/pangenome/pav.png" />
 
 ### Test the CPZ-55 depth trough with nanopore reads
 
