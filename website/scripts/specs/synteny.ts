@@ -19,7 +19,7 @@ import {
 import {
   PORTAL_LOCI,
   portalHaplotypeLanes,
-  portalLaunch,
+  portalLaunchFewLanes,
 } from './genomes_pangenome.ts'
 import {
   GRAPH_VIEW_DRAWN,
@@ -1151,10 +1151,11 @@ export const syntenySpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'pangenome/hprc_cfhr_lanes',
-    url: portalLaunch('cfh', 'haplotypes'),
+    url: portalLaunchFewLanes('cfh', 3),
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 240000,
-    viewportHeight: 1840,
+    viewportWidth: 1100,
+    viewportHeight: 900,
   },
 
   {
@@ -1499,16 +1500,18 @@ export const syntenySpecs: ScreenshotSpec[] = [
     }),
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 240000,
+    viewportWidth: 1100,
     viewportHeight: 1400,
   },
 
   {
     mode: 'url',
     name: 'multiway_synteny/hprc_gstt1_lanes',
-    url: portalLaunch('gstt1', 'haplotypes'),
+    url: portalLaunchFewLanes('gstt1', 2),
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 240000,
-    viewportHeight: 1740,
+    viewportWidth: 1100,
+    viewportHeight: 1200,
     // the first label in document order is the topmost lane carrying the gene
     annotations: [
       {

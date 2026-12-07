@@ -72,8 +72,8 @@ Open the live link of the figure below, at the complement factor H gene cluster.
 It opens the lanes under the NCBI RefSeq genes (hg38), **Known alleles** and
 **GWAS Catalog (NHGRI-EBI)** tracks:
 
-- **Each structural form gets lanes**, more for a commoner form, and each lane's
-  header shows the number of haplotypes that share its form.
+- **Each structural form gets a few lanes**, and each lane's header shows the
+  number of haplotypes that share its form.
 - **A lane missing _CFHR3_ and _CFHR1_** (Hughes et al. 2006) has a gap across
   both, under the **Known alleles** row naming the deletion.
 

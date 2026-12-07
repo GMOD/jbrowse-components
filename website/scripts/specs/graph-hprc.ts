@@ -198,6 +198,11 @@ const MHC_FORCE_LAUNCH = portalGraphLaunch({
 // The CFH / CFHR graph launch as the HPRC page builds it. Its figure holds the
 // reference straight, so the graph track names the stress engine.
 const CFH_GRAPH_LAUNCH = portalLaunchSession('cfh', 'graph')
+// UCSC's HPRC inversions and duplications, which the prose says are empty here.
+const CFH_EMPTY_TRACKS = new Set([
+  'hg38-hprcArrInvBedV1',
+  'hg38-hprcArrDupBedV1',
+])
 function isGraphTrack(track: unknown): track is { type: string } {
   return (
     typeof track === 'object' &&
@@ -499,16 +504,21 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
       ...CFH_GRAPH_LAUNCH,
       views: CFH_GRAPH_LAUNCH.views.map(view => ({
         ...view,
-        tracks: view.tracks.map(track =>
-          isGraphTrack(track)
-            ? { ...track, layout: { engine: 'stress' } }
-            : track,
-        ),
+        tracks: view.tracks
+          .filter(
+            track => typeof track !== 'string' || !CFH_EMPTY_TRACKS.has(track),
+          )
+          .map(track =>
+            isGraphTrack(track)
+              ? { ...track, layout: { engine: 'stress' } }
+              : track,
+          ),
       })),
     }),
     readySelector: `body:has(${displaySettled('variant-display')}) ${GRAPH_DRAWN}`,
     readyTimeout: 240000,
-    viewportHeight: 1800,
+    viewportWidth: 1100,
+    viewportHeight: 1620,
     tooltip: 'hide',
   },
   // pangenome/hprc_repeat_classes is retired. A synteny view of its two windows

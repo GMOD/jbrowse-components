@@ -84,6 +84,45 @@ export function portalLaunch(locus: string, launch: string) {
   return sessionSpec(PORTAL_CONFIG, portalLaunchSession(locus, launch))
 }
 
+interface LanesTrack {
+  rows: { kept: string[]; labels: Record<string, string> }
+  height: number
+}
+
+function isLanesTrack(track: unknown): track is LanesTrack {
+  return (
+    typeof track === 'object' &&
+    track !== null &&
+    'rows' in track &&
+    'height' in track
+  )
+}
+
+// The haplotypes launch with the first few lanes of each structural form, read
+// off each lane's "1 of N alike" label, so a lane's text reads at page width.
+export function portalLaunchFewLanes(locus: string, perForm: number) {
+  const session = portalLaunchSession(locus, 'haplotypes')
+  for (const view of session.views) {
+    for (const track of view.tracks) {
+      if (isLanesTrack(track)) {
+        const seen = new Map<string, number>()
+        const kept = track.rows.kept.filter(name => {
+          const form = track.rows.labels[name]?.split(' of ')[1] ?? name
+          const count = (seen.get(form) ?? 0) + 1
+          seen.set(form, count)
+          return count <= perForm
+        })
+        track.rows.kept = kept
+        track.rows.labels = Object.fromEntries(
+          kept.map(name => [name, track.rows.labels[name] ?? name]),
+        )
+        track.height = 51 * (kept.length + 1)
+      }
+    }
+  }
+  return sessionSpec(PORTAL_CONFIG, session)
+}
+
 export function portalLanesView({
   loc,
   lanes,

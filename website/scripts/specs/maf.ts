@@ -482,7 +482,7 @@ export const mafSpecs: ScreenshotSpec[] = [
             graphTrack('hprc_minigraph_segments', {
               // the figure holds the reference straight
               layout: { mode: 'force', engine: 'stress' },
-              height: 600,
+              height: 380,
               nodes: { encoding: { color: { field: 'position' } } },
               bubbles: { show: false },
             }),
@@ -490,7 +490,8 @@ export const mafSpecs: ScreenshotSpec[] = [
         },
       ],
     }),
-    viewportHeight: 2047,
+    viewportWidth: 1100,
+    viewportHeight: 1760,
     readySelector: GRAPH_DRAWN,
     readyTimeout: 360000,
     // One wait per display: a body-level `:has` cannot say which lane drew
