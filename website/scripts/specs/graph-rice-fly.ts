@@ -252,7 +252,6 @@ const SUP35_RECORD_END = 'chrIII:11,128,000'
 const GLC1_EDGE = 'chrV:16,211,700'
 const PLG1_RECORD = 'chrIII:8,857,000'
 const SUP35_LANES = ['celegans_minigraph_walks', 'celegans_strains_vs_ce11']
-const HAIRPIN_RIGHT_ARM = 'chrV:16,662,000'
 
 export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   // The 383 bp record is the sd1-d allele, from inside exon 1 into exon 2's
@@ -523,44 +522,6 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
         'the deletion, 1.1 kb',
         200,
         -80,
-      ),
-    ],
-  }),
-  // ALEN 25912 (ce11: a 7.7 kb arm, a 941 bp spacer, then the arm again
-  // reversed, nodes 75981 to 75999), then ten alleles of one arm each,
-  // so no wild strain walks ce11's path. CB4856's arm (allele 5) runs as
-  // ce11's left copy does, the rest as its right copy, which the synteny
-  // figure below shows; rows per sample say only that all 39 differ.
-  locusSpec({
-    name: 'pangenome/worm_n2_hairpin',
-    species: worm,
-    rowsPerSample: true,
-    loc: 'chrV:16,636,001-16,670,000',
-    sortAt: 16_650_000,
-    graphSpan: 34_000,
-    highlight: [
-      {
-        assemblyName: 'ce11',
-        refName: 'chrV',
-        start: 16_649_582,
-        end: 16_657_297,
-        label: 'left arm',
-      },
-      {
-        assemblyName: 'ce11',
-        refName: 'chrV',
-        start: 16_658_238,
-        end: 16_665_875,
-        label: 'right arm, the left reversed',
-      },
-    ],
-    annotations: [
-      rowCallout(
-        worm,
-        HAIRPIN_RIGHT_ARM,
-        'CB4856',
-        "all 39 strains: not ce11's path",
-        -420,
       ),
     ],
   }),

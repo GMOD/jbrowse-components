@@ -593,14 +593,8 @@ ECA36's allele keeps the genes.
 
 Here the callset finds a locus where ce11 is the exception. On chromosome V,
 ce11 holds a 7.7 kb sequence twice, the second copy reversed 941 bp after the
-first, and each strain's allele in the callset holds it once.
-
-- Type `chrV:16,636,001-16,670,000` into the location box.
-- Right-click the record over both copies and pick **Sort rows by genotype
-  here**.
-- Choose **Rows → Per sample**.
-
-<Figure caption="ce11's two copies, shaded, with the callset sorted at the record over both, one row per strain: every row is blue." src="/img/pangenome/worm_n2_hairpin.png" />
+first. At `chrV:16,636,001-16,670,000` the callset's record over both copies is
+an alternate allele in every strain, each holding the sequence once.
 
 To see which way each strain's copy runs, align its assembly to ce11 with
 `minimap2`. The strain's copy matches one of ce11's copies forward and the other
