@@ -52,7 +52,7 @@
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
-    "@fontsource/roboto": "^5.3.0",
+    "@fontsource/roboto": "^5.3.1",
     "@gmod/faidx": "^3.1.0",
     "@jbrowse/app-core": "workspace:^",
     "@jbrowse/core": "workspace:^",

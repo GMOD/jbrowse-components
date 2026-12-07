@@ -57,7 +57,7 @@
   },
   "devDependencies": {
     "@jbrowse/display-test-utils": "workspace:^",
-    "generic-filehandle2": "^2.7.0"
+    "generic-filehandle2": "^2.7.1"
   },
   "peerDependencies": {
     "react": ">=19.0.0",

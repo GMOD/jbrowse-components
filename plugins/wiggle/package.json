@@ -45,7 +45,7 @@
     "@jbrowse/wiggle-core": "workspace:^",
     "@mui/icons-material": "catalog:",
     "@mui/material": "catalog:",
-    "generic-filehandle2": "^2.7.0",
+    "generic-filehandle2": "^2.7.1",
     "mobx": "catalog:",
     "mobx-react": "catalog:",
     "rxjs": "catalog:"

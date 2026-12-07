@@ -34,7 +34,7 @@
     "@jbrowse/mobx-state-tree": "catalog:",
     "@jbrowse/synteny-core": "workspace:^",
     "@mui/material": "catalog:",
-    "generic-filehandle2": "^2.7.0",
+    "generic-filehandle2": "^2.7.1",
     "mobx": "catalog:",
     "mobx-react": "catalog:",
     "rxjs": "catalog:"

@@ -24,7 +24,7 @@
     "snapshots:push": "node browser-tests/snapshots.ts push"
   },
   "dependencies": {
-    "@fontsource/roboto": "^5.3.0",
+    "@fontsource/roboto": "^5.3.1",
     "@jbrowse/app-core": "workspace:^",
     "@jbrowse/capture": "workspace:^",
     "@jbrowse/core": "workspace:^",
@@ -83,7 +83,7 @@
     "@jbrowse/display-test-utils": "workspace:^",
     "@jbrowse/launch-args": "workspace:*",
     "@jbrowse/synteny-core": "workspace:^",
-    "generic-filehandle2": "^2.7.0",
+    "generic-filehandle2": "^2.7.1",
     "pixelmatch": "^8.0.0",
     "pngjs": "^7.0.0"
   }

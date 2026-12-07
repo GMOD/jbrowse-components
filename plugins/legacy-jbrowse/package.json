@@ -40,7 +40,7 @@
     "react-dom": ">=19.0.0"
   },
   "devDependencies": {
-    "generic-filehandle2": "^2.7.0"
+    "generic-filehandle2": "^2.7.1"
   },
   "publishConfig": {
     "access": "public",

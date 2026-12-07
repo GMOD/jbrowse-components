@@ -36,7 +36,7 @@
     "prepack": "pnpm build"
   },
   "dependencies": {
-    "@gmod/range-cache-filehandle": "^2.1.0",
+    "@gmod/range-cache-filehandle": "^2.1.1",
     "@jbrowse/add-track-core": "workspace:^",
     "@jbrowse/alignments-core": "workspace:^",
     "@jbrowse/core": "workspace:^",
