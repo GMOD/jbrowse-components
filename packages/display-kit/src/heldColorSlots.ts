@@ -7,8 +7,8 @@ import type { ColorEncoding } from '@jbrowse/core/util/markEncoding'
 
 /**
  * The slots a categorical color deals its values into (ADR-205), kept by the
- * session and shared by every track coloring by the same field, domain and
- * range, so a gene symbol paints one color down every panel and a color
+ * session and shared by every track coloring by the same field, domain,
+ * range and scheme, so a gene symbol paints one color down every panel and a color
  * edit deals afresh. Undefined under any other scale.
  */
 export function heldColorSlots(
@@ -22,6 +22,6 @@ export function heldColorSlots(
     isStateTreeNode(node) && !isSessionModel(node)
       ? (findParent(node, isSessionModel) ?? getRoot<object>(node))
       : node
-  const { field, domain = [], range = [] } = encoding
-  return heldSlotsOf(owner, JSON.stringify([field, domain, range]))
+  const { field, domain = [], range = [], scheme } = encoding
+  return heldSlotsOf(owner, JSON.stringify([field, domain, range, scheme]))
 }

@@ -31,12 +31,13 @@ test('every track coloring by one field deals into one set of slots', () => {
   expect(heldColorSlots(b!.tracks[1]!.display, biotype)).toBe(one)
 })
 
-test('a color object naming another domain or range deals afresh', () => {
+test('a color object naming another domain, range or scheme deals afresh', () => {
   const display = session([['genes']]).views[0]!.tracks[0]!.display
   const one = heldColorSlots(display, biotype)
   expect(heldColorSlots(display, { ...biotype, domain: ['x'] })).not.toBe(one)
   expect(heldColorSlots(display, { ...biotype, range: ['red'] })).not.toBe(one)
   expect(heldColorSlots(display, { ...biotype, field: 'source' })).not.toBe(one)
+  expect(heldColorSlots(display, { ...biotype, scheme: 'set1' })).not.toBe(one)
 })
 
 test('each session holds its own', () => {

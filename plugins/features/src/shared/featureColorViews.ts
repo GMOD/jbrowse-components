@@ -211,7 +211,8 @@ export function featureColorViews(self: FeatureColorHost) {
     /**
      * #getter
      * The smallest and largest number the loaded regions' values of the
-     * painting field hold, which a ramp's open ends follow.
+     * painting field hold, the positive ones alone under a log scale, which
+     * a ramp's open ends follow.
      */
     get colorValueExtent(): [number, number] {
       return loaded.get().extent

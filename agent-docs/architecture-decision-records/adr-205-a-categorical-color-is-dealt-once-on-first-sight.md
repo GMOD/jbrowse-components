@@ -41,12 +41,12 @@ color, once on screen, does not move.
   worker and every caller that passes nothing are unchanged.
 - **The caller owns `held`.** `heldSlotsOf(owner, key)` keeps one per owner and
   key in a `WeakMap`; `heldColorSlots(node, encoding)` (display-kit) keys it by
-  field, `domain` and `range` under the session, with no track in the key. Every
+  field, `domain`, `range` and `scheme` under the session, with no track in the key. Every
   track coloring by one field deals into the same map, as the hash agreed
   across tracks before: three strains' gene tracks colored by `gene` paint a
   shared symbol one color down all three panels, collided or not. Two views of
   a track, or a hide and show, deal into it too. A color object that changes
-  any of the three is a new key and deals afresh. Nothing is persisted. Keying
+  any of the four is a new key and deals afresh. Nothing is persisted. Keying
   by track as well was tried first and dropped: a collided symbol could then
   take a different color in each panel, which the synteny tutorial's ortholog
   figure promises against.
