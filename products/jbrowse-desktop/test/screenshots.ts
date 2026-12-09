@@ -442,7 +442,7 @@ async function startMockServer(
 // back a clean start screen for the remaining shots.
 async function launchHg19(driver: WebDriver): Promise<void> {
   const hg19Link = await driver.wait(
-    until.elementLocated(By.xpath("//a[contains(., 'GRCh37/hg19')]")),
+    until.elementLocated(By.xpath("//a[contains(., 'hg19 (GRCh37)')]")),
     30000,
   )
   await driver.executeScript('arguments[0].click();', hg19Link)
@@ -522,7 +522,9 @@ async function openFirstResult(
 ): Promise<void> {
   const link = await driver.wait(
     until.elementLocated(
-      By.xpath(`//a[starts-with(normalize-space(.), '${locPrefix}')]`),
+      By.xpath(
+        `//a[starts-with(translate(normalize-space(.), ',', ''), '${locPrefix}')]`,
+      ),
     ),
     20000,
   )

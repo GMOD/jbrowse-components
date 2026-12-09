@@ -25,15 +25,16 @@ export interface ProcedureStep {
 
 export interface Procedure {
   steps: ProcedureStep[]
-  // How the frames are laid out. 'vertical' (the default) stacks them, which is
-  // what a procedure of three or more steps wants, because a row of four 1400px
-  // windows is unreadable at page width. Two frames are the case where 'side by
-  // side' wins: the figure is half as tall, and the two states sit at the same
-  // scale where a reader can compare them (reviewer, on the open-genome
-  // procedure: "could also just be a two part screenshot left+right instead of
-  // top+bottom").
-  direction?: 'vertical' | 'horizontal'
+  // How the frames are laid out. Two frames sit side by side: the figure is
+  // half as tall, and the two states sit at the same scale where a reader can
+  // compare them (reviewer, on the open-genome procedure: "could also just be a
+  // two part screenshot left+right instead of top+bottom"). Three or four tile
+  // two across, since a row of them is unreadable at page width and a stack is
+  // so tall that the docs page shrinks it to fit the screen.
+  direction?: ProcedureLayout
 }
+
+export type ProcedureLayout = 'vertical' | 'horizontal' | 'grid'
 
 // A numbered step callout: the badge, a box around the control it names, and an
 // optional one-line label beside it. The badge and the label sit BESIDE the
@@ -41,7 +42,7 @@ export interface Procedure {
 // pointed at and neither has to encode the control's width.
 //
 // `n` counts through the whole procedure rather than restarting per frame, so
-// the numbers read as one sequence down the stacked figure.
+// the numbers read as one sequence across the figure.
 function step({
   n,
   anchor,
@@ -154,7 +155,7 @@ export const PROCEDURES: Record<string, Procedure> = {
             // an 'above' label starts at its control's left edge, and the drop
             // zone's left edge is the dialog's, so it would land on the title.
             // Pushed clear of "Open your own genome".
-            labelDx: 190,
+            labelDx: 230,
             maxWidth: 320,
             box: false,
           }),
@@ -219,6 +220,7 @@ export const PROCEDURES: Record<string, Procedure> = {
         annotations: [],
       },
     ],
+    direction: 'grid',
   },
 
   'desktop-add-track-steps.png': {
@@ -245,7 +247,7 @@ export const PROCEDURES: Record<string, Procedure> = {
           }),
           ...step({
             n: 3,
-            anchor: { text: 'automatically inferred' },
+            anchor: { text: 'next to the main file' },
             label: 'The index is inferred from the main file',
             labelSide: 'left',
             maxWidth: 190,
@@ -260,6 +262,7 @@ export const PROCEDURES: Record<string, Procedure> = {
         annotations: [],
       },
     ],
+    direction: 'grid',
   },
 
   // The BLAT query and what it produces, in one figure (reviewer: "consider
@@ -303,7 +306,6 @@ export const PROCEDURES: Record<string, Procedure> = {
           n: 1,
           anchor: { text: 'Global plugins...' },
           label: 'Plugins for every session',
-          labelSide: 'left',
         }),
       },
       {
@@ -334,6 +336,7 @@ export const PROCEDURES: Record<string, Procedure> = {
         ],
       },
     ],
+    direction: 'grid',
   },
 }
 
@@ -441,6 +444,8 @@ const DOT_RADIUS = 5
 const DOT_PITCH = 20
 // of the rightmost dot's center from the right edge
 const DOT_INSET = 20
+const FRAME_LETTER_COLOR = '#3a4150'
+const FRAME_LETTER_FONT = 'DejaVu-Sans-Bold'
 
 // Between frames, so the windows read as three pictures rather than a stack
 // welded together, and around the whole figure, so the outermost windows are not
@@ -453,12 +458,7 @@ const FRAME_GAP_PX = 26
 // A frame plus its simulated window chrome, as an ImageMagick parenthesized
 // group. The title bar is spliced above the capture and the dots are drawn into
 // it; the 1px border goes on last so it surrounds both.
-function windowFrame(
-  file: string,
-  width: number,
-  gapBefore: boolean,
-  direction: 'vertical' | 'horizontal' = 'vertical',
-): string[] {
+function windowFrame(file: string, width: number, index: number): string[] {
   const dots = WINDOW_DOTS.flatMap((color, i) => {
     const cx = width - DOT_INSET - (WINDOW_DOTS.length - 1 - i) * DOT_PITCH
     const cy = Math.round(TITLEBAR_PX / 2)
@@ -477,41 +477,79 @@ function windowFrame(
     '-splice',
     `0x${TITLEBAR_PX}`,
     ...dots,
+    ...frameLetter(index),
     '-bordercolor',
     WINDOW_BORDER,
     '-border',
     '1',
-    // The gap goes on the leading edge of every frame but the first, so it is
-    // always BETWEEN two windows: above for a stack, to the left for a row.
-    // -splice inserts at the NorthWest corner, so the axis is chosen by which
-    // dimension is non-zero.
-    ...(gapBefore
-      ? [
-          '-background',
-          'none',
-          '-splice',
-          direction === 'horizontal'
-            ? `${FRAME_GAP_PX}x0`
-            : `0x${FRAME_GAP_PX}`,
-        ]
-      : []),
     ')',
   ]
 }
 
-// Stack the frames into one figure, each in its own window.
+// The frame's letter where a window title would go, so the prose and the
+// numbered callouts can say which window they mean once the frames tile.
+function frameLetter(index: number): string[] {
+  return [
+    '-fill',
+    FRAME_LETTER_COLOR,
+    '-font',
+    FRAME_LETTER_FONT,
+    '-pointsize',
+    '22',
+    '-gravity',
+    'NorthWest',
+    '-annotate',
+    '+12+2',
+    String.fromCharCode(65 + index),
+  ]
+}
+
+function columnsOf(layout: ProcedureLayout, frames: number) {
+  return layout === 'horizontal' ? frames : layout === 'grid' ? 2 : 1
+}
+
+// Gaps go on the leading edge of every window but a row's first, and of every
+// row but the first, so they always fall BETWEEN two windows.
+function gapBefore(axis: 'x' | 'y'): string[] {
+  return [
+    '-background',
+    'none',
+    '-splice',
+    axis === 'x' ? `${FRAME_GAP_PX}x0` : `0x${FRAME_GAP_PX}`,
+  ]
+}
+
+// Lay the frames out into one figure, each in its own window.
 export function composeProcedure(
   frames: string[],
   outPath: string,
-  direction: 'vertical' | 'horizontal' = 'vertical',
+  layout: ProcedureLayout = 'vertical',
 ): void {
   trimFrames(frames)
   const { width } = frameSize(frames[0]!)
+  const columns = columnsOf(layout, frames.length)
+  const rows = Array.from(
+    { length: Math.ceil(frames.length / columns) },
+    (_, r) => frames.slice(r * columns, (r + 1) * columns),
+  )
   execFileSync(IM, [
-    ...frames.flatMap((f, i) => windowFrame(f, width, i > 0, direction)),
+    ...rows.flatMap((row, r) => [
+      '(',
+      ...row.flatMap((f, c) => [
+        '(',
+        ...windowFrame(f, width, r * columns + c),
+        ...(c > 0 ? gapBefore('x') : []),
+        ')',
+      ]),
+      '-background',
+      'none',
+      '+append',
+      ...(r > 0 ? gapBefore('y') : []),
+      ')',
+    ]),
     '-background',
     'none',
-    direction === 'horizontal' ? '+append' : '-append',
+    '-append',
     // splicing leaves the first frame's geometry as the result's virtual
     // canvas, which every later `convert` on this file then crops to
     '+repage',
