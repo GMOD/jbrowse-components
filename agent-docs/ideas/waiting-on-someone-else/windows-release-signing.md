@@ -1,6 +1,6 @@
 ---
 name: windows-release-signing
-description: "v5 prereleases ship Linux and Mac only until SignPath's release-signing policy and production certificate exist; then set `WINDOWS_RELEASE_SIGNING` and check the certificate's CN against `WINDOWS_PUBLISHER_NAMES`. Test-signing already works end to end."
+description: "Windows ships unsigned on every tag until SignPath's release-signing policy and production certificate exist; then set `WINDOWS_RELEASE_SIGNING` and check the certificate's CN against `WINDOWS_PUBLISHER_NAMES`. Test-signing already works end to end."
 ---
 
 # Windows release signing
@@ -8,9 +8,11 @@ description: "v5 prereleases ship Linux and Mac only until SignPath's release-si
 SignPath accepted the project 2026-10-09; test-signing works end to end
 (`windows-desktop.yml`, `test-signing` policy, `WINDOWS_TEST_SIGNING` skipping the
 publisher check; the SignPath GitHub App must be installed). **Waits on SignPath's
-review** for the `release-signing` policy and certificate. Until then `release.yml`
-builds Windows only for a stable tag, failing if it cannot sign, or with
-`WINDOWS_RELEASE_SIGNING` `'true'`.
+review** for the `release-signing` policy and certificate. Until then every tag
+ships Windows unsigned (Colin, 2026-12-09: v5.0.0 ships unsigned rather than
+without Windows): `release.yml` passes signing-policy `none` while
+`WINDOWS_RELEASE_SIGNING` is unset, and the build names no publisher in
+`app-update.yml`, so its installs accept the first signed release.
 
 **Then**: set that repo variable and check the certificate's exact CN against
 `WINDOWS_PUBLISHER_NAMES` (`products/jbrowse-desktop/scripts/packaging/config.ts`),

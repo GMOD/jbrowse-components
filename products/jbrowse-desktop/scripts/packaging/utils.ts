@@ -60,12 +60,18 @@ export function ensureDir(dir: string) {
   fs.mkdirSync(dir, { recursive: true })
 }
 
+// Publishers are named only in a release-signed build (WINDOWS_RELEASE_SIGNED,
+// set by windows-desktop.yml): an install that names them refuses every later
+// installer not signed by one, so an unsigned release naming them would strand
+// its installs on the next unsigned one.
 export function generateAppUpdateYml() {
   return appUpdateYml({
     owner: GITHUB_OWNER,
     repo: GITHUB_REPO,
     cacheDirName: `${APP_NAME}-updater`,
-    publisherNames: WINDOWS_PUBLISHER_NAMES,
+    publisherNames: process.env.WINDOWS_RELEASE_SIGNED
+      ? WINDOWS_PUBLISHER_NAMES
+      : [],
   })
 }
 

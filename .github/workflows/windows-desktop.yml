@@ -1,9 +1,11 @@
 name: Windows desktop
 
-# release.yml calls this to build, sign and publish the release's Windows app.
-# Dispatched by hand, it signs under SignPath's test-signing policy (or
-# release-signing) and keeps the result as a workflow artifact instead of
-# publishing it — the way to check the SignPath setup without a tag.
+# release.yml calls this to build, sign and publish the release's Windows app,
+# or, with signing-policy `none`, to build and publish it unsigned (until
+# SignPath's release-signing policy exists). Dispatched by hand, it signs under
+# SignPath's test-signing policy (or release-signing) and keeps the result as a
+# workflow artifact instead of publishing it — the way to check the SignPath
+# setup without a tag.
 on:
   workflow_call:
     inputs:
@@ -23,6 +25,7 @@ on:
         options:
           - test-signing
           - release-signing
+          - none
         default: test-signing
 
 permissions:
@@ -51,6 +54,8 @@ jobs:
     env:
       WINDOWS_TEST_SIGNING:
         ${{ inputs.signing-policy == 'test-signing' && 'true' || '' }}
+      WINDOWS_RELEASE_SIGNED:
+        ${{ inputs.signing-policy == 'release-signing' && 'true' || '' }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -67,6 +72,7 @@ jobs:
             nsis python3 make gcc libcairo2-dev libpango1.0-dev libjpeg-dev
             libgif-dev librsvg2-dev
       - name: Package the app
+        if: inputs.signing-policy != 'none'
         run: pnpm package:win:no-installer
         working-directory: products/jbrowse-desktop
 
@@ -74,6 +80,7 @@ jobs:
       # rule that artifacts.ts owns, and the default is to warn and upload
       # nothing, which signs nothing and leaves the step green.
       - name: Upload the unsigned app exe
+        if: inputs.signing-policy != 'none'
         id: unsigned-app
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -82,6 +89,7 @@ jobs:
           if-no-files-found: error
           retention-days: 1
       - name: Sign the app exe
+        if: inputs.signing-policy != 'none'
         uses: SignPath/github-action-submit-signing-request@f6d04783b4569d051e0c80105fe66e82819d0092 # v3.0
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
@@ -97,9 +105,11 @@ jobs:
           output-artifact-directory: products/jbrowse-desktop/dist/unpacked/jbrowse-desktop-win32-x64
 
       - name: Build the installer around the signed exe
+        if: inputs.signing-policy != 'none'
         run: pnpm package:win:installer
         working-directory: products/jbrowse-desktop
       - name: Upload the unsigned installer
+        if: inputs.signing-policy != 'none'
         id: unsigned-installer
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -108,6 +118,7 @@ jobs:
           if-no-files-found: error
           retention-days: 1
       - name: Sign the installer
+        if: inputs.signing-policy != 'none'
         uses: SignPath/github-action-submit-signing-request@f6d04783b4569d051e0c80105fe66e82819d0092 # v3.0
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
@@ -125,7 +136,14 @@ jobs:
       # latest.yml — a hash taken before signing describes a file nobody can
       # download.
       - name: Write the update manifest
+        if: inputs.signing-policy != 'none'
         run: pnpm package:win:finalize
+        working-directory: products/jbrowse-desktop
+      # The whole build in one phase: app, installer and the latest.yml that
+      # measures it, with no signature to wait for or verify.
+      - name: Package the app and installer unsigned
+        if: inputs.signing-policy == 'none'
+        run: pnpm package:win
         working-directory: products/jbrowse-desktop
       - name: Upload to the release
         if: inputs.publish
