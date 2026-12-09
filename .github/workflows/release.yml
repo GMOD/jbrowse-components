@@ -46,6 +46,8 @@ jobs:
       prerelease: ${{ contains(github.ref_name, '-') }}
     env:
       RELEASE_VERSION: ${{ github.ref_name }}
+      WINDOWS_SIGNED:
+        ${{ vars.WINDOWS_RELEASE_SIGNING == 'true' && 'true' || 'false' }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -80,7 +82,7 @@ jobs:
       #
       # SignPath's terms ask for the attribution and the term "Code signing
       # policy" on every page that offers a binary they signed, so the footer
-      # goes on exactly when a Windows build does.
+      # goes on exactly when the Windows build is release-signed.
       - name: Generate release notes
         run: |
           if ! node scripts/releasenotes.ts --tag "${RELEASE_VERSION}" > /tmp/notes.md; then
@@ -97,7 +99,7 @@ jobs:
           EOF
             echo "::warning::No blog post for ${RELEASE_VERSION}; release body is the prerelease stub. Expected for a prerelease."
           fi
-          if [ "${WINDOWS}" != true ]; then
+          if [ "${WINDOWS_SIGNED}" != true ]; then
             exit 0
           fi
           cat >> /tmp/notes.md <<'FOOTER'

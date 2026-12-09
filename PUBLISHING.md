@@ -217,6 +217,18 @@ Steps 1-3 and 5 are yours; step 4 is CI running unattended off the tag.
    is the go/no-go gate: it fires both the announcements below and the website
    deploy, so the blog post goes live exactly when the release assets it links
    to become public.
+
+   Click it soon after npm's `latest` moves. A stable CLI installs only a
+   published, non-prerelease GitHub release of its own major, so between the npm
+   publish and this click `jbrowse create` and `jbrowse upgrade` on the new
+   major fail with "no version tags found".
+
+   **On a new major**, `next` still points at the last beta, and the docs'
+   `@next` installs (the CLI quickstarts, unpkg script tags) with it: move it
+   with `npm dist-tag add <pkg>@<version> next` for each published package
+   (trusted publishing covers `publish` only, so this needs an npm login), and
+   drop `@next` from the docs.
+
 6. **Re-point the ABI fixture** at what you just shipped, so
    `scripts/check-published-plugins.ts` reports plugin breakage against this
    release rather than a stale one:
