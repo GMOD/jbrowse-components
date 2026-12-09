@@ -41,6 +41,13 @@ no pass-rate loss, fewer errored calls, more returned text.
 
 - An Opus review of the cut, then Colin's call to land it before the release
   candidate.
+- Push the plugin guides' `jb.view(viewId)` rewrites with the cut, each on an
+  unpushed branch `jb-tree-routes`: jbrowse-plugin-msaview's
+  `docs/launching.md`, jbrowse-plugin-protein3d's `docs/launching.md` and
+  `docs/sessions.md`; `agents_live_model.md` links to both.
+- A two-assembly track in a view showing two or more assemblies must cover
+  them (`resolveTrackDisplayChoice`), so a linear view whose regions span two
+  assemblies refuses a two-assembly track that names only one of them.
 - The MCP texts, the jbrowse-mcp skill and the agent guides teach
   `session.trackCatalog.filter(t => …).map(t => t.trackId)` rather than the
   bare catalog, which a 20,000-track hub makes ~3.8M characters; rerun the
