@@ -200,7 +200,8 @@ export function configSchemaFactory() {
       /**
        * #slot laneLayers
        * Bands of data every lane draws above its genes, each from that genome's
-       * own track: a GC or conservation bigWig per genome as bars, say
+       * own track: a GC or conservation bigWig per genome as bars, say. Their
+       * marks are `LinearMarkDisplay`'s, experimental in v5 and may change.
        */
       laneLayers: plotList(types.array(laneLayerConfigSchema)),
       /**

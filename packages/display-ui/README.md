@@ -16,6 +16,9 @@ UI beneath it, with no `ThemeProvider` to mount and no emotion in your page.
 Supply `overlays` (a partial set, merged over the plain one) or `trackControl`
 to bring your own.
 
+The `exports` map is **@experimental** in v5: a minor release can rename or
+remove what it serves.
+
 ## Why it is a package
 
 **This package has no UI-toolkit dependency, and that is the feature.** The

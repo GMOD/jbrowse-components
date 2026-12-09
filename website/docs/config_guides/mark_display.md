@@ -9,12 +9,12 @@ guide_category: Track types
 
 `LinearMarkDisplay` is a grammar of graphics over a track, in the sense of
 Vega-Lite or ggplot: a picture is declared in the config as marks, encodings and
-transforms. It is experimental in v5, and its own settings may still grow. It
-goes on a `FeatureTrack`, an `AlignmentsTrack`, a `VariantTrack`, a
-`QuantitativeTrack` or a `MultiQuantitativeTrack`, and draws a `bar`, `point`,
-`rule`, `line`, `rect`, `text` or `link` per `marks` entry, each with an
-`encoding` naming the fields that feed it, a `transform` list that can bin,
-count, pack or measure coverage, and a zoom range it draws in.
+transforms. It is experimental in v5, and its settings may change. It goes on a
+`FeatureTrack`, an `AlignmentsTrack`, a `VariantTrack`, a `QuantitativeTrack` or
+a `MultiQuantitativeTrack`, and draws a `bar`, `point`, `rule`, `line`, `rect`,
+`text` or `link` per `marks` entry, each with an `encoding` naming the fields
+that feed it, a `transform` list that can bin, count, pack or measure coverage,
+and a zoom range it draws in.
 
 Use it to plot a field directly: a BED score, a segment's log ratio, a peak's
 signal and q-value, a read's MAPQ, a variant's `QUAL`. The format-typed displays

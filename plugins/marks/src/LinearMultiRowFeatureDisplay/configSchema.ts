@@ -15,7 +15,9 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
  * Colored features in stacked rows, one row per value of a feature
  * attribute: a chromosome painting, an ancestry painting, a chromatin-state
  * track per cell type. It is the mark display with a `rect` per feature as
- * its plot, so every mark, scale, facet and row setting applies.
+ * its plot, so every mark, scale, facet and row setting applies. The mark
+ * settings it shares with `LinearMarkDisplay` are experimental in v5 and may
+ * change.
  *
  * It draws what the config states and saves no guess. Rows: one per value
  * of `rows.field`, whose declared default is `type`, so a GFF3 draws a row per

@@ -14,7 +14,9 @@ import { MANHATTAN_MARK } from './ldPlot.ts'
  * FeatureTrack can switch to. It is the mark display with a point per feature
  * at its `score` as its default plot, so every mark, scale, facet and row
  * setting applies, and a plot whose encoding names `r2` or `ld_role` joins
- * each SNP's r² to the index SNP from the `GWASAdapter`'s `ldAdapter`.
+ * each SNP's r² to the index SNP from the `GWASAdapter`'s `ldAdapter`. The
+ * mark settings it shares with `LinearMarkDisplay` are experimental in v5 and
+ * may change.
  *
  * #example
  * Minimal `GWASTrack` config. See the
