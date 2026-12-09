@@ -213,9 +213,9 @@ export function parseColor(color: string): Color {
       )
     }
     case 'oklch': {
-      const l = parsePercentageOrValue(p1)
-      const c = parsePercentageOrValue(p2)
-      const h = parsePercentageOrValue(p3)
+      const l = parsePercentageFor(p1, 1)
+      const c = parsePercentageFor(p2, 0.4)
+      const h = parseAngle(p3) * 360
       const a = p4 ? parseAlphaChannel(p4) : 255
       return newColorFromArray(
         a,

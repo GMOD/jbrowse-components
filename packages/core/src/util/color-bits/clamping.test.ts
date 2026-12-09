@@ -79,13 +79,29 @@ describe('hue is periodic, in every syntax that takes one', () => {
   // Each of these is PAST a full turn in its own unit, which is what the fold
   // is for. Inside one turn every unit agrees with a browser without it —
   // `hueToRGB` corrects its argument by at most one turn on its own — so
-  // `0.5turn` against `180deg`, and any oklch pair (whose hue never reaches
-  // `parseAngle` at all), pass with the fold deleted.
+  // `0.5turn` against `180deg` passes with the fold deleted.
   it('folds the other angle units past a full turn too', () => {
     expect(toRGBA(parse('hsl(2turn, 100%, 50%)'))).toEqual(red)
     expect(toRGBA(parse('hsl(-2turn, 100%, 50%)'))).toEqual(red)
     expect(toRGBA(parse('hsl(800grad, 100%, 50%)'))).toEqual(red)
     expect(toRGBA(parse('hwb(2turn 0% 0%)'))).toEqual(red)
+  })
+})
+
+describe('oklch reads its channels as CSS Color 4 does', () => {
+  it('reads the hue as an angle, a bare number in degrees', () => {
+    const degrees = parse('oklch(0.7 0.1 180)')
+    expect(parse('oklch(0.7 0.1 180deg)')).toBe(degrees)
+    expect(parse('oklch(0.7 0.1 0.5turn)')).toBe(degrees)
+    expect(parse('oklch(0.7 0.1 200grad)')).toBe(degrees)
+    expect(parse(`oklch(0.7 0.1 ${Math.PI}rad)`)).toBe(degrees)
+    expect(parse('oklch(0.7 0.1 540deg)')).toBe(degrees)
+    expect(parse('oklch(0.7 0.1 0.5)')).not.toBe(degrees)
+  })
+
+  it('reads a chroma percentage against 0.4 and a lightness percentage against 1', () => {
+    expect(parse('oklch(0.7 25% 120)')).toBe(parse('oklch(0.7 0.1 120)'))
+    expect(parse('oklch(70% 0.1 120)')).toBe(parse('oklch(0.7 0.1 120)'))
   })
 })
 
