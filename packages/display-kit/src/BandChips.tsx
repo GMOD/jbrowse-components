@@ -47,14 +47,20 @@ export const BandChipRow = observer(function BandChipRow({
 /** One band's name, with a × that hides the band. */
 export const BandChip = observer(function BandChip({
   label,
+  title,
   onHide,
 }: {
   label: string
+  title?: string
   onHide: () => void
 }) {
   const { classes } = useGroupLabelStyles()
   return (
-    <div className={classes.pill} data-testid={`band_chip_${label}`}>
+    <div
+      className={classes.pill}
+      title={title}
+      data-testid={`band_chip_${label}`}
+    >
       {label}
       <button
         type="button"

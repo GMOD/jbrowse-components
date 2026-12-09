@@ -1,7 +1,7 @@
 import { BandChip, BandChipRow } from '@jbrowse/display-kit/BandChips'
 import { observer } from 'mobx-react'
 
-import { bandChipLabel } from '../bandChips.ts'
+import { bandChipLabel, bandChipTitle } from '../bandChips.ts'
 
 import type { BandChipKey, BandChipRow as Row } from '../bandChips.ts'
 import type { LinearAlignmentsDisplayModel } from '../model.ts'
@@ -28,7 +28,8 @@ export const BandRowChips = observer(function BandRowChips({
   return row.chips.map(key => (
     <BandChip
       key={key}
-      label={bandChipLabel(key, model.readConnectionsMark)}
+      label={bandChipLabel(key, model.readConnectionsMark, row.junctionsSplit)}
+      title={bandChipTitle(key, row.junctionsSplit)}
       onHide={() => {
         hideBand(model, key)
       }}

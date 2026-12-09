@@ -79,12 +79,11 @@ test('junctions bound for the strip below get a chip on the strip', () => {
   ])
 })
 
-test('junctions split by auto placement are named once, on their strip', () => {
+test('junctions split by auto placement are named once, over the coverage', () => {
   expect(
     chipsOf([{ junctionsOverCoverage: true, hasJunctionsStripArcs: true }]),
   ).toEqual([
-    ['coverage', ['coverage']],
-    ['junctions', ['junctions']],
+    ['coverage', ['coverage', 'junctions']],
     ['pileup', ['pileup']],
   ])
 })

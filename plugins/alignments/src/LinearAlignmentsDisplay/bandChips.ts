@@ -23,6 +23,8 @@ export interface BandChipRow {
   // Content space.
   top: number
   chips: BandChipKey[]
+  // The junctions chip stands for arcs both over the coverage and in a strip.
+  junctionsSplit?: boolean
 }
 
 export type BandChipLane = Pick<
@@ -67,7 +69,8 @@ function stripRow(
  * The chips naming each band that draws, once for the whole stack: the
  * coverage and anything drawn over it on the first lane's coverage band, and
  * each strip and the pileup on the first lane drawing it. Arcs drawing both
- * over the coverage and in a strip are named on the strip. A lone band is
+ * over the coverage and in a strip are named once, over the coverage. A lone
+ * band is
  * not named, so a chip never hides the last thing the track draws. Under
  * section chips, the row heading the first lane, whichever band that is, is
  * `leading`, drawn ahead of the topmost section chip that would cover it.
@@ -89,22 +92,30 @@ function bandChipRows(lanes: readonly BandChipLane[], showPileup: boolean) {
   const pileupLane = showPileup
     ? lanes.find(l => l.pileupHeight > 0)
     : undefined
-  const stripRows = STRIP_KEYS.map(band => stripRow(lanes, band))
-  const coverageRow: BandChipRow | undefined =
-    first && first.bands.reserved.coverage > 0
-      ? {
-          band: 'coverage',
-          top: coverageBandTop(first),
-          chips: [
-            'coverage',
-            ...OVER_COVERAGE_KEYS.filter(
-              key =>
-                drawsOverCoverage(lanes, key) &&
-                !stripRows.some(row => row?.band === key),
-            ),
-          ],
-        }
-      : undefined
+  const allStripRows = STRIP_KEYS.map(band => stripRow(lanes, band))
+  const hasCoverage = !!first && first.bands.reserved.coverage > 0
+  const junctionsSplit =
+    hasCoverage &&
+    first.junctionsOverCoverage &&
+    allStripRows.some(row => row?.band === 'junctions')
+  const stripRows = allStripRows.filter(
+    row => !(junctionsSplit && row?.band === 'junctions'),
+  )
+  const coverageRow: BandChipRow | undefined = hasCoverage
+    ? {
+        band: 'coverage',
+        top: coverageBandTop(first),
+        chips: [
+          'coverage',
+          ...OVER_COVERAGE_KEYS.filter(
+            key =>
+              drawsOverCoverage(lanes, key) &&
+              !stripRows.some(row => row?.band === key),
+          ),
+        ],
+        junctionsSplit,
+      }
+    : undefined
   const pileupRow: BandChipRow | undefined = pileupLane
     ? { band: 'pileup', top: pileupLane.pileupTop, chips: ['pileup'] }
     : undefined
@@ -118,14 +129,29 @@ function bandChipRows(lanes: readonly BandChipLane[], showPileup: boolean) {
  * Each chip's name, as the band's own menu row or legend names it: the read
  * connections by the mark their band draws.
  */
-export function bandChipLabel(key: BandChipKey, mark: ReadConnectionsMark) {
+export function bandChipLabel(
+  key: BandChipKey,
+  mark: ReadConnectionsMark,
+  junctionsSplit?: boolean,
+) {
   return key === 'coverage'
     ? 'Coverage'
     : key === 'junctions'
-      ? JUNCTION_LEGEND_TITLE
+      ? junctionsSplit
+        ? `${JUNCTION_LEGEND_TITLE} (above/below)`
+        : JUNCTION_LEGEND_TITLE
       : key === 'pileup'
         ? 'Pileup'
         : READ_CONNECTIONS_MARK_LABELS[mark]
+}
+
+export function bandChipTitle(key: BandChipKey, junctionsSplit?: boolean) {
+  const arc = 'One arc per junction, labeled with its read count'
+  return key === 'junctions'
+    ? junctionsSplit
+      ? `${arc}. Arcs that would cross are drawn below the coverage`
+      : arc
+    : undefined
 }
 
 /**
@@ -150,7 +176,9 @@ export function bandChipRowsOnScreen(
             row,
             top,
             right: bandChipRowWidth(
-              row.chips.map(key => bandChipLabel(key, mark)),
+              row.chips.map(key =>
+                bandChipLabel(key, mark, row.junctionsSplit),
+              ),
             ),
           },
         ]

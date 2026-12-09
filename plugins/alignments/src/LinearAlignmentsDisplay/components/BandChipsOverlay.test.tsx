@@ -160,20 +160,20 @@ test('the coverage chip hides the coverage band', () => {
   expect(display.drawnReadConnections).toBe('link')
 })
 
-test('junctions split by auto placement get one chip, on their strip', () => {
+test('junctions split by auto placement get one chip, over the coverage, saying so', () => {
   const display = displayWithSplitJunctions()
   expect(display.renderSections[0]!.bands.reserved.junctions).toBeGreaterThan(0)
-  expect(screen.getAllByTestId('band_chip_Aggregate arcs')).toHaveLength(1)
+  expect(screen.queryByTestId('band_chips_junctions')).toBeNull()
   expect(
-    within(screen.getByTestId('band_chips_junctions')).getByTitle(
-      'Hide aggregate arcs',
+    within(screen.getByTestId('band_chips_coverage')).getByTitle(
+      'Hide aggregate arcs (above/below)',
     ),
   ).toBeTruthy()
 })
 
 test('the junctions chip hides the junctions', () => {
   const display = displayWithSplitJunctions()
-  fireEvent.click(screen.getByTitle('Hide aggregate arcs'))
+  fireEvent.click(screen.getByTitle('Hide aggregate arcs (above/below)'))
   expect(display.showJunctions).toBe(false)
   expect(display.showCoverage).toBe(true)
   expect(display.showPileup).toBe(true)

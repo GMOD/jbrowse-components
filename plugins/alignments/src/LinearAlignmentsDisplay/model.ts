@@ -1231,7 +1231,11 @@ function stateModelFactory(
             return row
               ? bandChipRowWidth(
                   row.chips.map(key =>
-                    bandChipLabel(key, self.readConnectionsMark),
+                    bandChipLabel(
+                      key,
+                      self.readConnectionsMark,
+                      row.junctionsSplit,
+                    ),
                   ),
                 )
               : 0
