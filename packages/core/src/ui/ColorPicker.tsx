@@ -4,12 +4,19 @@ import { Button, MenuItem, Popover, Select, TextField } from '@mui/material'
 import { observer } from 'mobx-react'
 
 import { colord } from '../util/colord.ts'
-import { isCssColor } from '../util/cssColorParse.ts'
+import { bedTriple, isCssColor } from '../util/cssColorParse.ts'
 import { useDebounce, useLocalStorage } from '../util/hooks.ts'
 import { makeStyles } from '../util/tss-react/index.ts'
 import { swatchStyle } from './colorSwatchStyle.ts'
 import { paletteColors } from './colors.ts'
 import { RgbaStringColorPicker } from './react-colorful.ts'
+
+function spellsColor(text: string, color: string) {
+  return (
+    isCssColor(text) &&
+    colord(text).toRgbString() === colord(color).toRgbString()
+  )
+}
 
 const useStyles = makeStyles()(theme => ({
   root: {
@@ -106,7 +113,9 @@ const ColorPicker = observer(function ColorPicker({
   const [shownColor, setShownColor] = useState(color)
   if (shownColor !== color) {
     setShownColor(color)
-    setText(color)
+    if (!spellsColor(text, color)) {
+      setText(color)
+    }
   }
   const rgb = colord(color).toRgbString()
   const rgbDebounced = useDebounce(rgb, 1000)
@@ -114,7 +123,8 @@ const ColorPicker = observer(function ColorPicker({
   const handleChange = (val: string) => {
     setText(val)
     if (isCssColor(val)) {
-      onChange(val)
+      const triple = bedTriple(val)
+      onChange(triple ? `rgb(${triple})` : val)
     }
   }
   return (

@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { cleanup, fireEvent, render } from '@testing-library/react'
 
+import { colord } from '../util/colord.ts'
 import ColorPicker from './ColorPicker.tsx'
 
 afterEach(cleanup)
@@ -34,7 +35,13 @@ test('a palette swatch commits its color as the palette writes it', () => {
   expect(onChange).toHaveBeenCalledWith(expect.stringMatching(/^#[0-9a-f]+$/))
 })
 
-function ResettableColor({ onChange }: { onChange: (val: string) => void }) {
+function ResettableColor({
+  onChange,
+  stored = val => val,
+}: {
+  onChange: (val: string) => void
+  stored?: (val: string) => string
+}) {
   const [color, setColor] = useState('red')
   return (
     <>
@@ -50,16 +57,16 @@ function ResettableColor({ onChange }: { onChange: (val: string) => void }) {
         color={color}
         onChange={val => {
           onChange(val)
-          setColor(val)
+          setColor(stored(val))
         }}
       />
     </>
   )
 }
 
-function renderResettable() {
+function renderResettable(stored?: (val: string) => string) {
   const onChange = jest.fn()
-  const result = render(<ResettableColor onChange={onChange} />)
+  const result = render(<ResettableColor onChange={onChange} stored={stored} />)
   const input = result.container.querySelector('input[type="text"]')
   if (!(input instanceof HTMLInputElement)) {
     throw new Error('no text input')
@@ -87,4 +94,22 @@ test('a typed color commits as typed and stays in the box', () => {
   fireEvent.change(input, { target: { value: 'blue' } })
   expect(onChange).toHaveBeenCalledWith('blue')
   expect(input.value).toBe('blue')
+})
+
+test('typing goes on uninterrupted where the owner stores the color in another form', () => {
+  const { onChange, input } = renderResettable(val =>
+    colord(val).toRgbString(),
+  )
+  for (const typed of ['#', '#f', '#ff', '#ff0', '#ff00', '#ff000', '#ff0000']) {
+    fireEvent.change(input, { target: { value: typed } })
+    expect(input.value).toBe(typed)
+  }
+  expect(onChange).toHaveBeenLastCalledWith('#ff0000')
+})
+
+test('a typed BED triple commits as the rgb() a browser paints', () => {
+  const { onChange, input } = renderResettable()
+  fireEvent.change(input, { target: { value: '255,0,0' } })
+  expect(onChange).toHaveBeenCalledWith('rgb(255,0,0)')
+  expect(input.value).toBe('255,0,0')
 })
