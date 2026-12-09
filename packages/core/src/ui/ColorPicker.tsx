@@ -11,7 +11,7 @@ import { swatchStyle } from './colorSwatchStyle.ts'
 import { paletteColors } from './colors.ts'
 import { RgbaStringColorPicker } from './react-colorful.ts'
 
-const useStyles = makeStyles()({
+const useStyles = makeStyles()(theme => ({
   root: {
     display: 'flex',
     padding: 10,
@@ -25,11 +25,11 @@ const useStyles = makeStyles()({
     padding: 12,
     flexWrap: 'wrap',
   },
-  swatch: swatchStyle,
+  swatch: swatchStyle(theme.palette.tableBorder),
   unset: {
     padding: '0 10px 10px',
   },
-})
+}))
 
 const palettes = Object.keys(paletteColors)
 

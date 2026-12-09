@@ -1,13 +1,16 @@
 // ColorPicker's preset grid
-export const swatchStyle = {
-  width: 24,
-  height: 24,
-  margin: 4,
-  border: 'none',
-  padding: 0,
-  cursor: 'pointer',
-  outline: 'none',
-} as const
+export function swatchStyle(borderColor: string) {
+  return {
+    width: 24,
+    height: 24,
+    margin: 4,
+    boxSizing: 'border-box',
+    border: `1px solid ${borderColor}`,
+    padding: 0,
+    cursor: 'pointer',
+    outline: 'none',
+  } as const
+}
 
 const TRIGGER_SIZE = 16
 const BAR_WIDTH = 6
