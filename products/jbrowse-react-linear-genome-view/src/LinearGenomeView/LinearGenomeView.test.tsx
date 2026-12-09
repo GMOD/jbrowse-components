@@ -1,6 +1,7 @@
 import { createRef } from 'react'
 
 import { render, waitFor } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
 
 import LinearGenomeView from './LinearGenomeView.tsx'
 
@@ -31,7 +32,7 @@ const assembly = {
 }
 
 test('<LinearGenomeView /> builds its own engine and navigates via view', async () => {
-  const ref = createRef<ViewModel>()
+  const ref = createRef<ViewModel | undefined>()
   // view omits the assembly name on purpose: it is filled in from the
   // `assembly` prop (volvox) by the component
   const { getByPlaceholderText } = render(
@@ -60,3 +61,9 @@ test('<LinearGenomeView /> builds its own engine and navigates via view', async 
     { timeout },
   )
 }, 40000)
+
+test('a server render (Next.js prerender) builds no engine and renders nothing', () => {
+  expect(
+    renderToString(<LinearGenomeView assembly={assembly} tracks={[]} />),
+  ).toBe('')
+})

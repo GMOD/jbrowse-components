@@ -1,10 +1,10 @@
 import { useImperativeHandle } from 'react'
 
-import { useCreateOnce } from '@jbrowse/product-core'
+import { useCreateOnceAsync } from '@jbrowse/product-core'
 import { observer } from 'mobx-react'
 
 import JBrowseLinearGenomeView from '../JBrowseLinearGenomeView/index.ts'
-import createViewState from '../createViewState.ts'
+import { createViewStateAsync } from '../createViewState.ts'
 
 import type { ViewModel } from '../createModel/createModel.ts'
 import type { CreateViewStateBaseOptions } from '../createViewState.ts'
@@ -16,7 +16,7 @@ export interface LinearGenomeViewProps extends CreateViewStateBaseOptions {
   // handler; a host that has to *read* the engine while rendering — to disable
   // its own button until the view is up, to show what is on screen — gets it a
   // render too late, and should build the engine with useCreateViewState
-  ref?: Ref<ViewModel>
+  ref?: Ref<ViewModel | undefined>
 }
 
 /**
@@ -43,13 +43,14 @@ const LinearGenomeView = observer(function LinearGenomeView({
   ref,
   ...rest
 }: LinearGenomeViewProps) {
-  // `useCreateOnce`, not `useState(() => …)`: StrictMode double-invokes a state
-  // initializer, which for an engine orphans a whole worker pool
-  const state = useCreateOnce(() => createViewState(rest))
+  // `useCreateOnceAsync`, not `useState(() => …)`: StrictMode double-invokes a
+  // state initializer, which for an engine orphans a whole worker pool. Built in
+  // an effect, so a server render (Next.js prerender) builds no engine.
+  const state = useCreateOnceAsync(() => createViewStateAsync(rest))
 
   useImperativeHandle(ref, () => state, [state])
 
-  return <JBrowseLinearGenomeView viewState={state} />
+  return state ? <JBrowseLinearGenomeView viewState={state} /> : null
 })
 
 export default LinearGenomeView
