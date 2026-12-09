@@ -168,6 +168,14 @@ const SPECS: readonly Spec[] = [
     values: [1, 3, 5, 7, 9],
   },
   {
+    name: 'threshold cuts, no range',
+    color: {
+      field: 'score',
+      scale: { type: 'threshold', domain: ['3', '7'] },
+    },
+    values: [1, 5, 9],
+  },
+  {
     name: 'symlog over the data',
     color: { field: 'score', scale: { type: 'symlog' } },
     values: [0, 1, 10, 100],
@@ -176,6 +184,11 @@ const SPECS: readonly Spec[] = [
     name: 'log over the data',
     color: { field: 'score', scale: { type: 'log' } },
     values: [1, 10, 100, 1000],
+  },
+  {
+    name: 'log over a 0 and values below 1',
+    color: { field: 'score', scale: { type: 'log' } },
+    values: [0, 0.2, 0.5],
   },
 ]
 
@@ -219,17 +232,24 @@ const EXCEPTIONS: readonly Exception[] = [
     LINEAR_RAMP_ONLY,
     'symlog over the data',
     'log over the data',
+    'log over a 0 and values below 1',
   ),
   ...listed(
     'synteny',
     LINEAR_RAMP_ONLY,
     'symlog over the data',
     'log over the data',
+    'log over a 0 and values below 1',
   ),
   ...listed(
     'wiggle',
     'an unset scale.type is the bicolor pair cut at the origin',
     'numeric field, no scale',
+  ),
+  ...listed(
+    'wiggle',
+    "a threshold's unlisted range colors are its red and blue pair with grey between, not the default ramp (wiggleColor.ts, resolveWiggleColor)",
+    'threshold cuts, no range',
   ),
   ...listed(
     'alignments',
@@ -254,6 +274,7 @@ const EXCEPTIONS: readonly Exception[] = [
     'linear, pinned ends, scheme, reverse',
     'symlog over the data',
     'log over the data',
+    'log over a 0 and values below 1',
   ),
   ...listed(
     'maf',
@@ -266,8 +287,10 @@ const EXCEPTIONS: readonly Exception[] = [
     'ordinal scheme over a domain',
     'linear over the data, scheme',
     'threshold cuts',
+    'threshold cuts, no range',
     'symlog over the data',
     'log over the data',
+    'log over a 0 and values below 1',
   ),
 ]
 
