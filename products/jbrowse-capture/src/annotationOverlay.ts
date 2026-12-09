@@ -175,6 +175,9 @@ export interface Annotation {
   // stroke and the renderer writes "43 bp" across it, so at the default the
   // border lands over the first character. This is a padding, not a position —
   // it stays anchored and does not have to be re-measured when a layout moves.
+  // On an 'arrow', the head stops this far short of its target along its own
+  // line, so an arrow into a ring aims at the ring's centre and ends at its rim
+  // from whichever side the tail lies.
   pad?: number
   text?: string
   color?: string // default red (#e3242b); also the 'text' pill border color
@@ -865,6 +868,19 @@ export function drawAnnotationOverlay(
         : undefined
     }
 
+    function shortOf(
+      from: { x: number; y: number },
+      to: { x: number; y: number },
+      pad: number,
+    ) {
+      const dist = Math.hypot(to.x - from.x, to.y - from.y)
+      const keep = dist > pad ? (dist - pad) / dist : 0
+      return {
+        x: from.x + (to.x - from.x) * keep,
+        y: from.y + (to.y - from.y) * keep,
+      }
+    }
+
     // How much air a leader leaves at each end: clear of the pill's border so the
     // tail is not drawn on it, and short of the target so the head names a point
     // without covering it.
@@ -1014,10 +1030,11 @@ export function drawAnnotationOverlay(
       const cy = a.y
       if (a.type === 'arrow' && a.from) {
         // anchored arrow: head points at the resolved element center
-        const to = {
+        const target = {
           x: a.anchor ? cx : (a.to?.x ?? 0),
           y: a.anchor ? cy : (a.to?.y ?? 0),
         }
+        const to = shortOf(a.from, target, a.pad ?? 0)
         const strokeWidth = a.strokeWidth ?? 4
         const line = drawArrowLine(a.from, to, color, strokeWidth)
         if (line) {

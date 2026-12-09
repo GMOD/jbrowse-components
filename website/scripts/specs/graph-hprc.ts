@@ -644,8 +644,6 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     viewportWidth: 1400,
     viewportHeight: 1500,
     tooltip: 'hide',
-    // The arrow's head stops a ring radius short: an anchored head resolves to
-    // the node's centre, inside the circle.
     annotations: [
       {
         type: 'circle',
@@ -662,7 +660,8 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
           fracY: 0,
           dy: 8,
         },
-        anchor: { graphNode: HPRC_ALLELE, dx: -30, dy: 30 },
+        anchor: { graphNode: HPRC_ALLELE },
+        pad: 30,
         strokeWidth: 3,
       },
     ],
