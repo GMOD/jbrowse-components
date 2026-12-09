@@ -37,10 +37,6 @@ no pass-rate loss, fewer errored calls, more returned text.
 
 ## Next
 
-- Push the plugin guides' `jb.view(viewId)` rewrites with the cut, each on an
-  unpushed branch `jb-tree-routes`: jbrowse-plugin-msaview's
-  `docs/launching.md`, jbrowse-plugin-protein3d's `docs/launching.md` and
-  `docs/sessions.md`; `agents_live_model.md` links to both.
 - Rerun the Desktop eval to see whether the returned text falls now that the
   MCP texts, the jbrowse-mcp skill and the agent guides teach
   `session.trackCatalog.filter(t => …).map(t => t.trackId)` over the bare
