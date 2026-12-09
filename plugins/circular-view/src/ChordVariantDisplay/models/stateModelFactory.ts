@@ -22,7 +22,9 @@ import {
   everyRowPaints,
 } from '@jbrowse/core/util/legendCandidates'
 import { getTrackName } from '@jbrowse/core/util/tracks'
-import ColorWritesMixin from '@jbrowse/display-kit/ColorWritesMixin'
+import ColorWritesMixin, {
+  solidColorOf,
+} from '@jbrowse/display-kit/ColorWritesMixin'
 import SolidColorDialog from '@jbrowse/display-kit/SolidColorDialog'
 import {
   colorByMenuItem,
@@ -550,9 +552,8 @@ const stateModelFactory = (configSchema: ChordVariantDisplayConfigModel) => {
        * the constant `color.value` holds as written, undefined for none or a
        * `jexl:` one
        */
-      get solidColor(): string | undefined {
-        const { value } = self.writtenColor
-        return typeof value === 'string' && !isJexl(value) ? value : undefined
+      get solidColor() {
+        return solidColorOf(self.writtenColor)
       },
     }))
     .actions(self => ({
@@ -594,7 +595,7 @@ const stateModelFactory = (configSchema: ChordVariantDisplayConfigModel) => {
                   {
                     label: 'Default',
                     type: 'radio',
-                    checked: !field && self.writtenColor.value === undefined,
+                    checked: !field && self.solidColor === undefined,
                     onClick: () => {
                       self.pickDefaultColor()
                     },

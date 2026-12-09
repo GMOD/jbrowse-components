@@ -439,12 +439,12 @@ test('the track menu picks the chord color through Color by', async () => {
   expect(ticked(colorByRows(display))).toEqual(['Default'])
 }, 20000)
 
-test('a jexl chord color ticks no Color by row, since none of them wrote it', async () => {
+test('a jexl chord color ticks Default, as the kit counts an expression', async () => {
   const { display } = await setup()
   setConf(display, ['encoding', 'color'], {
     value: "jexl:get(feature,'refName') == 'ctgA' ? 'red' : 'blue'",
   })
-  expect(ticked(colorByRows(display))).toEqual([])
+  expect(ticked(colorByRows(display))).toEqual(['Default'])
 }, 20000)
 
 test("the view's Tracks menu carries the display's Color by and Edit plot", async () => {
