@@ -1097,6 +1097,7 @@ interface GenericView {
   type: string
   tracks: MSTArray<MinimalTrack>
   assemblyNames?: string[]
+  displayedRegions?: unknown[]
   // the view's own MST action: an async launch holds action context only for
   // its synchronous prologue, so the show after the await re-enters the tree
   // through it. Optional because `self` inside the actions block that defines
@@ -1462,7 +1463,9 @@ function resolveTrackDisplayChoice(
       self.assemblyNames ?? [],
       assemblyManager,
     )
-    const betweenAssemblies = trackAssemblies.length > 1 && shown.length > 1
+    const drawsBetweenAxes = self.displayedRegions === undefined
+    const betweenAssemblies =
+      drawsBetweenAxes && trackAssemblies.length > 1 && shown.length > 1
     const fits = betweenAssemblies
       ? coversAssemblies(trackAssemblies, shown, assemblyManager)
       : trackAssemblies.some(name => shown.includes(name))

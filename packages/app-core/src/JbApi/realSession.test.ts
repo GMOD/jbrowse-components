@@ -78,14 +78,19 @@ describe('the tree routes the agent docs name', () => {
     name: `Track ${trackId}`,
     assemblyNames,
   })
-  const lgvOn = (assemblyName: string) => ({
+  const lgvOn = (assemblyNames: string[]) => ({
     type: 'LinearGenomeView',
-    displayedRegions: [{ refName: 'ctgA', start: 0, end: 1000, assemblyName }],
+    displayedRegions: assemblyNames.map(assemblyName => ({
+      refName: 'ctgA',
+      start: 0,
+      end: 1000,
+      assemblyName,
+    })),
   })
 
-  async function overTwoAssemblies(viewAssembly = 'volvox') {
+  async function overTwoAssemblies(viewAssemblies = ['volvox']) {
     const session = await createTestSessionAsync({
-      sessionSnapshot: { views: [lgvOn(viewAssembly)] },
+      sessionSnapshot: { views: [lgvOn(viewAssemblies)] },
       jbrowseConfig: {
         assemblies: [
           { name: 'volvox', aliases: ['vvx'], sequence: sequence('volvox') },
@@ -97,6 +102,11 @@ describe('the tree routes the agent docs name', () => {
           onAssemblies('elsewhere', ['other']),
           onAssemblies('both', ['other', 'volvox']),
           { ...track('nowhere'), assemblyNames: [] },
+          {
+            type: 'FeatureTrack',
+            trackId: 'unwritten',
+            adapter: { type: 'FromConfigAdapter', features: [] },
+          },
           onAssemblies('unknown', ['notInTheSession']),
           onAssemblies('pair', ['other', 'ghost']),
         ],
@@ -265,15 +275,28 @@ describe('the tree routes the agent docs name', () => {
 
   it('shows a track on the view assembly, an alias of it, one of its assemblies, or none declared', async () => {
     const { view, shown, errors } = await overTwoAssemblies()
-    for (const trackId of ['here', 'aliased', 'both', 'nowhere']) {
+    const trackIds = ['here', 'aliased', 'both', 'nowhere', 'unwritten']
+    for (const trackId of trackIds) {
       await view.launchTrack(trackId)
     }
     expect(errors()).toEqual([])
-    expect(shown()).toEqual(['here', 'aliased', 'both', 'nowhere'])
+    expect(shown()).toEqual(trackIds)
+  })
+
+  it('shows a two-assembly track naming one of the assemblies a linear view spans, and refuses one naming none', async () => {
+    const { view, shown, errors } = await overTwoAssemblies(['volvox', 'other'])
+    await view.launchTrack('pair')
+    await view.launchTrack('unknown')
+    expect(shown()).toEqual(['pair'])
+    expect(errors()).toEqual([
+      expect.stringMatching(
+        /Track "unknown" is on notInTheSession, and the LinearGenomeView it was asked into shows volvox, other: open it in a view on its assembly/,
+      ),
+    ])
   })
 
   it('compares an assembly the session does not know yet by its name on both sides', async () => {
-    const { view, shown, errors } = await overTwoAssemblies('ghost')
+    const { view, shown, errors } = await overTwoAssemblies(['ghost'])
     await view.launchTrack('pair')
     expect(errors()).toEqual([])
     expect(shown()).toEqual(['pair'])

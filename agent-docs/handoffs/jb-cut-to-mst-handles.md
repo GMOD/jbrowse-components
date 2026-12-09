@@ -45,9 +45,9 @@ no pass-rate loss, fewer errored calls, more returned text.
   unpushed branch `jb-tree-routes`: jbrowse-plugin-msaview's
   `docs/launching.md`, jbrowse-plugin-protein3d's `docs/launching.md` and
   `docs/sessions.md`; `agents_live_model.md` links to both.
-- A two-assembly track in a view showing two or more assemblies must cover
-  them (`resolveTrackDisplayChoice`), so a linear view whose regions span two
-  assemblies refuses a two-assembly track that names only one of them.
+- `resolveTrackDisplayChoice` makes a two-assembly track cover a dotplot's or
+  synteny band's assemblies, a container with no `displayedRegions` of its own;
+  a linear or circular view takes a track sharing any one of its assemblies.
 - The MCP texts, the jbrowse-mcp skill and the agent guides teach
   `session.trackCatalog.filter(t => …).map(t => t.trackId)` rather than the
   bare catalog, which a 20,000-track hub makes ~3.8M characters; rerun the
