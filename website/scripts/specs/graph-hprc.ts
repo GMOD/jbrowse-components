@@ -32,7 +32,8 @@ const SEGMENTS_TRACK = 'hprc_minigraph_segments'
 // `node scripts/probe-graph-nodes.ts pangenome/hprc_haplotype_launch` prints
 // the cut's ids.
 const HPRC_ALLELE = 's348700+'
-const ALLELE_RING = 26
+// Stops an arrow short of the gene labels under the allele's node
+const ALLELE_LABELS = 36
 
 // A tandem-repeat record's 6px bar at the top of the records band, with the
 // genotype rows hidden so no chip row heads the band. Its label lists every
@@ -605,8 +606,9 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     ],
   },
   // The graph names one source assembly per allele and the VCF every haplotype,
-  // so the rows cannot line up with the graph; the band and ring mark one
-  // allele in both instead. The launch's genes move down over the lanes, so
+  // so the rows cannot line up with the graph; the band and arrow mark one
+  // allele in both instead. No ring: the node's own gene labels sit where
+  // one would go. The launch's genes move down over the lanes, so
   // the two rows of gene glyphs line up. By their CAT genes, HG00097#1
   // carries HLA-DRB5 as GRCh38 does, HG00099#1 HLA-DRB3 in its place,
   // HG01960#1 HLA-DRB4, and NA20809#2, the allele's donor, none of the three.
@@ -657,12 +659,6 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     tooltip: 'hide',
     annotations: [
       {
-        type: 'circle',
-        anchor: { graphNode: HPRC_ALLELE },
-        radius: ALLELE_RING,
-        strokeWidth: 3,
-      },
-      {
         type: 'arrow',
         fromAnchor: {
           view: 0,
@@ -672,7 +668,7 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
           dy: 8,
         },
         anchor: { graphNode: HPRC_ALLELE },
-        pad: ALLELE_RING + 4,
+        pad: ALLELE_LABELS,
         strokeWidth: 3,
       },
     ],
