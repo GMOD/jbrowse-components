@@ -32,6 +32,7 @@ const SEGMENTS_TRACK = 'hprc_minigraph_segments'
 // `node scripts/probe-graph-nodes.ts pangenome/hprc_haplotype_launch` prints
 // the cut's ids.
 const HPRC_ALLELE = 's348700+'
+const ALLELE_RING = 26
 
 // A tandem-repeat record's 6px bar at the top of its 40px track. Its label
 // lists every allele, so `{ feature }` has no name to match.
@@ -648,7 +649,7 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
       {
         type: 'circle',
         anchor: { graphNode: HPRC_ALLELE },
-        radius: 26,
+        radius: ALLELE_RING,
         strokeWidth: 3,
       },
       {
@@ -661,7 +662,7 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
           dy: 8,
         },
         anchor: { graphNode: HPRC_ALLELE },
-        pad: 30,
+        pad: ALLELE_RING + 4,
         strokeWidth: 3,
       },
     ],

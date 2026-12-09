@@ -140,6 +140,9 @@ function threadsSpec({
   spread = 'compress',
   geneHeight = 170,
   graphHeight = 520,
+  graphSpan,
+  transform,
+  annotations,
 }: {
   name: string
   loc: string
@@ -147,6 +150,9 @@ function threadsSpec({
   spread?: string
   geneHeight?: number
   graphHeight?: number
+  graphSpan?: number
+  transform?: Record<string, unknown>[]
+  annotations?: Annotation[]
 }): ScreenshotSpec {
   const refName = loc.split(':')[0]!
   const names = Object.keys(strains)
@@ -176,6 +182,10 @@ function threadsSpec({
               ],
               heightMode: 'fit',
               height: graphHeight,
+              ...(graphSpan
+                ? { data: { limits: { bp: cutNear(graphSpan) } } }
+                : {}),
+              ...(transform ? { transform } : {}),
             }),
           ],
         },
@@ -187,6 +197,7 @@ function threadsSpec({
     viewportHeight: 590 + geneHeight + graphHeight,
     tooltip: 'hide',
     actions: [{ type: 'waitForAppSettled', timeout: 180000 }, PARK_CURSOR],
+    ...(annotations ? { annotations } : {}),
   }
 }
 
@@ -244,7 +255,6 @@ const QSW5_RECORD = 'chr5:5,380,100'
 const PUP1_RECORD = 'chr12:15,866,630'
 const CYP28D1_RECORD = 'chr2L:5,211,800'
 const PEEL1_RECORD = 'chrI:2,348,000'
-const NEKL1_RECORD = 'chrI:2,359,450'
 const SUP35_RECORD = 'chrIII:11,120,000'
 const GLC1_EDGE = 'chrV:16,211,700'
 const PLG1_RECORD = 'chrIII:8,857,000'
@@ -375,9 +385,8 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   // ALEN 19114 (ce11, the element: node 3558), then eight paths of 1,078
   // to 3,586 bp, each a strain group's haplotype without it; CB4856's is the
   // 2,610 bp allele 4. Rows per sample paint all eight one color: 23 strains
-  // carry the element as N2 does, 16 lack it. ECA396, ECA36 and QX1211 also
-  // have the record at 2,359,282, 289 or 392 bp between two nekl-1 exons. No
-  // gene callouts: a pill by peel-1 covers the track's nekl-1 label.
+  // carry the element as N2 does, 16 lack it. No gene
+  // callouts: a pill by peel-1 covers the track's nekl-1 label.
   locusSpec({
     name: 'pangenome/worm_peel1',
     species: worm,
@@ -389,13 +398,6 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     annotations: [
       rowCallout(worm, PEEL1_RECORD, 'CB4856', '16 strains without it', 300),
       rowCallout(worm, PEEL1_RECORD, 'AB1', "23 with N2's element", 300),
-      rowCallout(
-        worm,
-        NEKL1_RECORD,
-        'ECA36',
-        '3 also lack part of a nekl-1 intron',
-        -300,
-      ),
       graphCallout(worm, '3558+', "N2's 19 kb element", -140, -75),
     ],
   }),
@@ -643,21 +645,44 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   // the build writes off each assembly's GAF. ce11 and CB4856 run the loop
   // holding sup-35 and pha-1; DL238 passes under it; QX1211 takes its own
   // sequence at sup-35's stretch and at pha-1's.
-  // Alleles 4, 7 and 3 of the element's record. Liftoff places neither zeel-1
-  // nor peel-1 on any of the three, nekl-1 at 99% identity on CB4856 and DL238
-  // and 91% on QX1211, and ugt-31 at 92% on all three. Proportional spread:
-  // compressed, the 19 kb arc is no longer than the paths under it.
+  // Alleles 4, 7 and 3 of the element's record, whose walks share the nodes
+  // 95596 to 95605: DL238 adds 188617 to 188619, 175055 and 144507, 188620,
+  // 144506; QX1211 adds 197285; CB4856 takes 95599 to 95601 where the other
+  // two take 125179. The fold to threads draws the three as one line, so the
+  // graph is Bandage's. Liftoff places neither zeel-1 nor peel-1 on any of
+  // the three, and ugt-31 at 92% identity on all three.
   threadsSpec({
     name: 'pangenome/worm_peel1_threads',
     loc: 'chrI:2,336,001-2,366,000',
-    spread: 'auto',
     geneHeight: 110,
     graphHeight: 360,
+    graphSpan: 30_000,
+    transform: [],
     strains: {
       CB4856: 'chrI',
       DL238: 'CAWUDZ010000001.1',
       QX1211: 'CAWUEN010000001.1',
     },
+    annotations: [
+      {
+        type: 'text',
+        text: "N2's 19 kb element",
+        fontSize: 18,
+        leader: true,
+        anchor: { trackId: WALK_COPY_TRACK.trackId, graphNode: '3558+' },
+        dx: 120,
+        dy: -90,
+      },
+      {
+        type: 'text',
+        text: 'one shared path in its place',
+        fontSize: 18,
+        leader: true,
+        anchor: { trackId: WALK_COPY_TRACK.trackId, graphNode: '95598+' },
+        dx: 220,
+        dy: 55,
+      },
+    ],
   }),
   threadsSpec({
     name: 'pangenome/worm_sup35_threads',

@@ -256,7 +256,7 @@ lack the 19 kb.
 - In the graph track's menu, open **Graph settings...** and set **Bubble
   spread** to **Compress lengths**, so the kb and bp segments fit one pane.
 
-<Figure caption="peel-1 and zeel-1 with the callset sorted at its record over the element, one row per strain: grey rows share N2's element, blue rows lack it. Right of the element, three of the blue rows carry a second record inside a nekl-1 intron. On the graph track, the callout marks the element, which is the arc the strains without it skip." src="/img/pangenome/worm_peel1.png" />
+<Figure caption="peel-1 and zeel-1 with the callset sorted at its record over the element, one row per strain: grey rows share N2's element, blue rows lack it. On the graph track, the callout marks the element, which is the arc the strains without it skip." src="/img/pangenome/worm_peel1.png" />
 
 Each strain without the element takes a short path through the hyper-divergent
 block, and the paths differ among groups of strains, so the callset lists them
@@ -424,17 +424,20 @@ leaves the others passes through segments they skip. DL238's thread skips every
 gene of the loop, _pha-1_ among them, as its 6.5 kb allele does in the callset.
 
 The same tracks at _peel-1_ show what the strains without the element carry in
-its place and whether the genes beside it survive:
+its place:
 
 - Type `chrI:2,336,001-2,366,000` into the location box.
-- Set **Bubble spread** back to **Proportional**, so the element's arc draws at
-  its length.
+- In the copy's track menu, open **Drawing: Haplotype threads** and pick
+  **Bandage graph**, which draws every segment. Threads fold the short ones into
+  one line.
 
-<Figure caption="peel-1 and zeel-1 with CB4856, DL238 and QX1211 as lanes over their threads. ce11's thread alone takes the arc holding both genes, and no strain's lane has either. Past the arc, nekl-1 draws gold on CB4856 and DL238 and red on QX1211; ugt-31, left of it, draws red on all three." src="/img/pangenome/worm_peel1_threads.png" />
+<Figure caption="peel-1 and zeel-1 with CB4856, DL238 and QX1211 as lanes over the Bandage graph. ce11's line alone runs through both genes, and no strain's lane has either. The three strains share one path beneath it: DL238 leaves that path for three short loops, QX1211 for one, and CB4856 takes a stretch of its own in the middle. ugt-31, at the left edge, draws red on all three lanes." src="/img/pangenome/worm_peel1_threads.png" />
 
-Liftoff places neither _zeel-1_ nor _peel-1_ on any of the three assemblies.
-_nekl-1_, the next gene, is whole on CB4856 and DL238 and under 95% identical on
-QX1211, one of the three strains with the callset's second record inside it.
+The callset gives these three strains three of its eight alleles here. The graph
+shows the three as one path that replaces the element, with a few short segments
+only one strain walks. Liftoff places neither _zeel-1_ nor _peel-1_ on any of
+the three assemblies. It places _ugt-31_, which ends inside the divergent block,
+under 95% identical to ce11's on all three.
 
 ### Lift ce11's genes onto each strain {#lane-genes}
 
