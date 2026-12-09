@@ -138,7 +138,7 @@ live session with `jb` as its standard library:
 
 ```js
 jb.sessionSummary() // views, tracks, assemblies, visible regions
-jb.session.trackCatalog // the catalog, with trackIds
+jb.session.trackCatalog.filter(t => t.name.includes('SNP')).map(t => t.trackId) // trackIds
 jb.loadSessionSpec(spec) // build views declaratively
 jb.getFeatures({ trackId }) // a track's data, as Feature objects
 view.getTrack(trackId).applyDisplaySettings(s) // restyle, and report what landed

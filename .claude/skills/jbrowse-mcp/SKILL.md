@@ -37,10 +37,10 @@ agent three ways:
 The short version, because it is what gets skipped: orient with
 `jb.sessionSummary()` and never assume state carried over — the user can click
 around between your calls. Introspect rather than guess
-(`jb.session.trackCatalog` for trackIds, `jb.describeSlots(...)` for settings
-keys, `jb.mst.getMembers(node)` for what a live node can answer). Build with
-`jb.loadSessionSpec`, then change what is open with model actions
-(`jb.session.setName`, `jb.session.closeView(view.id)`,
+(`jb.session.trackCatalog.filter(t => …).map(t => t.trackId)` for trackIds,
+`jb.describeSlots(...)` for settings keys, `jb.mst.getMembers(node)` for what a
+live node can answer). Build with `jb.loadSessionSpec`, then change what is open
+with model actions (`jb.session.setName`, `jb.session.closeView(view.id)`,
 `view.launchTrack(trackId, {}, settings)`, `view.hideTrack`); `jb.addView` adds
 one view and `jb.addTrack({ location })` adds a file. Read `notReady` in the
 settle result after every change — a wrong trackId, an empty region or a dropped

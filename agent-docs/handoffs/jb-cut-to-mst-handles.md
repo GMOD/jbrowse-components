@@ -41,10 +41,10 @@ no pass-rate loss, fewer errored calls, more returned text.
 
 - An Opus review of the cut, then Colin's call to land it before the release
   candidate.
-- `session.trackCatalog` read whole costs the agent tens of thousands of
-  characters; teach `.filter(...).map(t => t.trackId)` in `jb.docs` and the
-  live-model guide's orientation lines, or rerun to see whether it is one
-  run's noise.
+- The MCP texts, the jbrowse-mcp skill and the agent guides teach
+  `session.trackCatalog.filter(t => …).map(t => t.trackId)` rather than the
+  bare catalog, which a 20,000-track hub makes ~3.8M characters; rerun the
+  Desktop eval to see whether the returned text falls.
 - Reshape branch, after the cut: `view.launchTrack(trackId, { settings,
   level, snapshot, inlineConf })` on LGV and synteny alike, refusing the old
   positional form; `view.navToLocString(input, { assemblyName, grow,

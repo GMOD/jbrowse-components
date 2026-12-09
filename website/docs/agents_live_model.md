@@ -65,7 +65,10 @@ The model routes:
   `jb.session.views.find(v => v.id === viewId)`; a synteny view's rows are
   `view.views`.
 - `jb.session.trackCatalog` is every track the session can show, connection and
-  sequence tracks included, as `{ trackId, name, type, assemblyNames }`.
+  sequence tracks included, as
+  `{ trackId, name, type, assemblyNames, category, description }`. A hub's
+  catalog runs to thousands of rows, so filter it in code and return the ids:
+  `jb.session.trackCatalog.filter(t => …).map(t => t.trackId)`.
 - `await view.launchTrack(trackId, {}, settings)` shows a catalog track in a
   linear view, or restyles a shown one; settings go **third**, since the second
   slot is the track's snapshot. A track on none of the view's assemblies, and a
@@ -334,8 +337,7 @@ More detail on the building helpers:
   property of the display, which a first show or a display switch takes from
   settings; and `display-type` for `type`, which `applyDisplaySettings` never
   switches, while `view.launchTrack(trackId, {}, { type })` does.
-- `jb.session.trackCatalog` records also carry `category` and `description`. An
-  assembly alias resolves with
+- An assembly alias resolves with
   `jb.session.assemblyManager.getCanonicalAssemblyName(name)`.
 - `takeLaunchSettingsReport(settings)` from
   `jb.require('@jbrowse/core/util/tracks')` answers
