@@ -58,7 +58,10 @@ export function figureRenderer(feed: boolean) {
     const rawSrc = attrs.src ?? ''
     const caption = escapeHtml(attrs.caption ?? '')
     const altText = escapeAttr(attrs.caption ?? '')
-    const img = `<img src="${rawSrc}" alt="${altText}"/>`
+    const heightCap = attrs.maxHeight
+      ? ` style="max-height: ${escapeAttr(attrs.maxHeight)}; width: auto"`
+      : ''
+    const img = `<img src="${rawSrc}" alt="${altText}"${heightCap}/>`
     const a = (url: string, inner: string) =>
       `<a href="${url}" target="_blank" rel="noopener noreferrer">${inner}</a>`
 

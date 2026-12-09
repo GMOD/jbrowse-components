@@ -95,3 +95,14 @@ test('a video whose route the app can walk says so beside its link', () => {
   expect(plain).not.toContain('tour=')
   expect(plain).toContain('then take the steps it shows')
 })
+
+test('maxHeight caps a tall figure without stretching it', () => {
+  expect(
+    render(
+      '<Figure caption="ERBB2" src="/img/tcga/cohort_cnv_erbb2.png" maxHeight="65vh" />',
+    ),
+  ).toContain('style="max-height: 65vh; width: auto"')
+  expect(
+    render('<Figure caption="ERBB2" src="/img/tcga/cohort_cnv_erbb2.png" />'),
+  ).not.toContain('max-height')
+})

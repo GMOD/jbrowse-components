@@ -323,9 +323,7 @@ const soleVideo = videos.length === 1 ? videos[0] : undefined
     /* A figure is an app capture about 1500px wide, so in the prose column
        its text reaches the reader at about 7px. Where the viewport leaves room
        beside the column, the figure widens into it up to the capture width,
-       keeping clear of the fixed TOC and copy buttons at the top right. A tall
-       capture stops at 65% of the viewport height, so it never fills the
-       screen. */
+       keeping clear of the fixed TOC and copy buttons at the top right. */
     .docs-content {
       --figure-room: calc(100vw - var(--sidebar-width) - 13rem);
       --figure-shift: 4.5rem;
@@ -351,10 +349,6 @@ const soleVideo = videos.length === 1 ? videos[0] : undefined
          over the top 60px — measured, since a figure landing under it reads as
          a clip with its own top cut off */
       scroll-margin-top: 5rem;
-    }
-    .docs-content :global(figure img) {
-      max-height: 65vh;
-      width: auto;
     }
     .docs-content :global(figcaption) {
       max-width: 60rem;

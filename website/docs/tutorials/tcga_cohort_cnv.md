@@ -165,7 +165,7 @@ gathers the tumors amplified at _ERBB2_ into one band.
 
 <Video src="/media/tcga/cohort_cnv_clustering.mp4" caption="The ERBB2 window clustered from the track menu." />
 
-<Figure caption="Chromosome 17, one row per tumor, clustered on the ERBB2 window: the amplified group peaks in a narrow spike at ERBB2, while the groups below gain or lose whole arms." src="/img/tcga/cohort_cnv_erbb2.png" />
+<Figure caption="Chromosome 17, one row per tumor, clustered on the ERBB2 window: the amplified group peaks in a narrow spike at ERBB2, while the groups below gain or lose whole arms." src="/img/tcga/cohort_cnv_erbb2.png" maxHeight="65vh" />
 
 ## Add a track of gain and loss frequency {#add-a-recurrence-track}
 
