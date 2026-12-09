@@ -72,12 +72,6 @@ export function legendSwatches(
   )
 }
 
-// A swatch's React key within its row, unique where two share a color but not
-// a shape.
-export function legendSwatchKey({ shape, color }: LegendSwatch) {
-  return `${shape}-${color}`
-}
-
 // How many swatches the shared column holds: the count most keyed rows draw,
 // the smaller on a tie. A row drawing more stacks its swatches over its label,
 // so one strip of several hues never pushes every other label right, while a

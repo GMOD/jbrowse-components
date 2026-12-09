@@ -8,7 +8,6 @@ import { usePalette } from './PaletteContext.tsx'
 import {
   HIDDEN_LEGEND_ROW_OPACITY,
   legendSwatchColumns,
-  legendSwatchKey,
   legendSwatches,
 } from './legendSpec.ts'
 import { measureLegendText } from './measureLegendText.ts'
@@ -331,7 +330,7 @@ export default function SvgColorLegend({
               <g opacity={entry.hidden ? HIDDEN_LEGEND_ROW_OPACITY : 1}>
                 {legendSwatches(entry).map((swatch, i) => (
                   <LegendSwatchGlyph
-                    key={legendSwatchKey(swatch)}
+                    key={`${swatch.shape}-${swatch.color}`}
                     swatch={swatch}
                     size={LEGEND_SWATCH}
                     x={SWATCH_LEFT + swatchesWidth(i)}

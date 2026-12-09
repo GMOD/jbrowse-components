@@ -9,7 +9,6 @@ import {
   HIDDEN_LEGEND_ROW_OPACITY,
   legendGradientCss,
   legendSwatchColumns,
-  legendSwatchKey,
   legendSwatches,
   nonEmptyLegendSections,
 } from '@jbrowse/core/ui/legendSpec'
@@ -336,7 +335,7 @@ const LegendItemList = observer(function LegendItemList({
             <div className={classes.swatches} style={{ minWidth: columnWidth }}>
               {legendSwatches(item).map(swatch => (
                 <svg
-                  key={legendSwatchKey(swatch)}
+                  key={`${swatch.shape}-${swatch.color}`}
                   width={SWATCH}
                   height={SWATCH}
                 >

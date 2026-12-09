@@ -3,7 +3,6 @@ import {
   HIDDEN_LEGEND_ROW_OPACITY,
   legendEntries,
   legendGradientCss,
-  legendSwatchKey,
   legendSwatches,
   nonEmptyLegendSections,
 } from '@jbrowse/core/ui/legendSpec'
@@ -45,7 +44,7 @@ const Row = observer(function Row({ entry }: { entry: ColorLegendEntry }) {
     >
       {legendSwatches(entry).map(swatch => (
         <svg
-          key={legendSwatchKey(swatch)}
+          key={`${swatch.shape}-${swatch.color}`}
           aria-hidden
           width={SWATCH}
           height={SWATCH}

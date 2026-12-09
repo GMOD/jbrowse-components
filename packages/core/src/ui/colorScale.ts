@@ -17,8 +17,8 @@ import type {
 /**
  * One value a categorical scale colors. `value` is the datum the color
  * classifies (an SV type, a sample group, an impact tier), `label` how the key
- * names it. A row with no `color` is a note in the key rather than a swatch —
- * "+N more", or a rule the swatches cannot state.
+ * names it. A row with no `color` is a note in the key rather than a swatch,
+ * a rule the swatches cannot state.
  */
 export interface CategoricalEntry {
   value: string
