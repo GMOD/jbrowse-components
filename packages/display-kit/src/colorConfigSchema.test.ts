@@ -6,6 +6,8 @@ import {
   paletteFromSpec,
   rowPaletteColorAt,
 } from '@jbrowse/core/ui/colors'
+import { DEFAULT_COLOR_SCHEME } from '@jbrowse/core/util/colorSchemes'
+import { thresholdPalette } from '@jbrowse/core/util/thresholdScale'
 import { compareStructural } from 'mobx'
 
 import {
@@ -165,6 +167,22 @@ test('a threshold writing cuts spreads its scheme over the intervals its range l
     rangeOf({ domain: ['1'], scheme: 'viridis' })?.toReversed(),
   )
   expect(rangeOf({ domain: ['1'] })).toBeUndefined()
+  const defaultReversed = rangeOf({
+    domain: ['1', '2'],
+    scheme: DEFAULT_COLOR_SCHEME,
+    reverse: true,
+  })
+  expect(rangeOf({ domain: ['1', '2'], reverse: true })).toEqual(
+    defaultReversed,
+  )
+  expect(
+    rangeOf({ domain: ['1', '2'], scheme: 'set2', reverse: true }),
+  ).toEqual(defaultReversed)
+  expect(defaultReversed?.[0]).toBe(thresholdPalette(3)[2])
+  expect(rangeOf({ domain: ['1'], range: ['red'], reverse: true })).toEqual([
+    'red',
+    thresholdPalette(2)[0],
+  ])
   expect(rangeOf({ scheme: 'viridis' })).toBeUndefined()
   expect(
     rangeOf({ domain: ['1'], scheme: 'viridis', range: ['red', 'blue'] }),

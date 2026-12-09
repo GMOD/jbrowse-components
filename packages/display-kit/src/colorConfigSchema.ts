@@ -676,9 +676,10 @@ function listed(values: readonly string[]) {
  * into `count` colors. An ordinal scale (`deals`) under a categorical scheme
  * takes the scheme's colors as published, turned round by `reverse`, and its
  * painter continues past them into the scheme's re-lit laps
- * (`categoricalColorScale`); a threshold under one samples nothing. Without
- * a scheme the listed colors stand alone and the display's own defaults fill
- * the rest.
+ * (`categoricalColorScale`); a threshold reads no categorical scheme.
+ * Without a ramp scheme the listed colors stand alone and the display's own
+ * defaults fill the rest, but for a threshold `reverse` turns round, which
+ * samples the default ramp from its far end.
  */
 function schemeRange(
   scale: Pick<ColorScaleSetting, 'domain' | 'range' | 'scheme' | 'reverse'>,
@@ -686,17 +687,20 @@ function schemeRange(
   deals: boolean,
 ) {
   const { domain, range, scheme, reverse } = scale
-  const sampled = isCategoricalScheme(scheme)
-    ? deals
+  const rampScheme = isCategoricalScheme(scheme) ? undefined : scheme
+  const samplesRamp =
+    domain.length > 0 && (rampScheme !== undefined || (!deals && reverse))
+  const sampled =
+    deals && isCategoricalScheme(scheme)
       ? reverse
         ? (paletteFromSpec(scheme) ?? []).toReversed()
         : (paletteFromSpec(scheme) ?? [])
-      : []
-    : domain.length > 0 && scheme !== undefined
-      ? stopsFromRampLut(rampLutOf({ scheme, reverse }), count).map(
-          stop => stop.color,
-        )
-      : []
+      : samplesRamp
+        ? stopsFromRampLut(
+            rampLutOf({ scheme: rampScheme, reverse }),
+            count,
+          ).map(stop => stop.color)
+        : []
   return listed(
     Array.from(
       { length: Math.max(range.length, sampled.length) },

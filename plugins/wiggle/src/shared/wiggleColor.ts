@@ -3,7 +3,10 @@ import {
   NO_CATEGORY_COLOR,
 } from '@jbrowse/core/util/color'
 import { rampLutOf } from '@jbrowse/core/util/colorRamp'
-import { withImpliedField } from '@jbrowse/core/util/colorScale'
+import {
+  isCategoricalScheme,
+  withImpliedField,
+} from '@jbrowse/core/util/colorScale'
 import { thresholdCuts } from '@jbrowse/core/util/thresholdScale'
 import {
   colorEncodingOf,
@@ -158,7 +161,34 @@ export function wiggleMarkSources(
 
 /** A wiggle color as it paints. Unset beside `score`, the scale is the bicolor cut. */
 export function wiggleColorEncoding(color: ColorSetting) {
-  return colorEncodingOf(color, WIGGLE_FIELD_PRESETS)
+  const encoding = colorEncodingOf(color, WIGGLE_FIELD_PRESETS)
+  const { range, scheme, reverse } = color.scale
+  return typeof encoding === 'object' &&
+    encoding.scale === 'threshold' &&
+    reverse &&
+    (scheme === undefined || isCategoricalScheme(scheme))
+    ? {
+        ...encoding,
+        range: reversedPair(
+          Math.min(
+            thresholdCuts(encoding.domain ?? []).length,
+            MAX_WIGGLE_CUTS,
+          ),
+        ).map((fill, i) => range[i] ?? fill),
+      }
+    : encoding
+}
+
+/**
+ * Wiggle's threshold defaults turned round, the positive color lowest, for
+ * `cuts` declared cuts: none still parts at the `origin`.
+ */
+function reversedPair(cuts: number) {
+  return [
+    WIGGLE_POS_COLOR_DEFAULT,
+    ...Array.from({ length: Math.max(cuts, 1) - 1 }, () => NO_CATEGORY_COLOR),
+    WIGGLE_NEG_COLOR_DEFAULT,
+  ]
 }
 
 /**

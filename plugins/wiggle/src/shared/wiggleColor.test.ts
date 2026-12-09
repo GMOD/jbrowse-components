@@ -266,3 +266,24 @@ test('a written value or painted scale member is written; key names alone are no
   expect(wiggleColorWritten(color({ scale: { range: ['a', 'b'] } }))).toBe(true)
   expect(wiggleColorWritten(color({ scale: { type: 'linear' } }))).toBe(true)
 })
+
+test('a reversed threshold swaps the wiggle defaults, and keeps a written color', () => {
+  const reversed = (scale: Partial<ColorSetting['scale']>) =>
+    resolved(
+      color({ field: 'score', scale: { type: 'threshold', ...scale } }),
+      0,
+    )
+  expect(reversed({ reverse: true })).toMatchObject({
+    negColor: WIGGLE_POS_COLOR_DEFAULT,
+    posColor: WIGGLE_NEG_COLOR_DEFAULT,
+    innerColors: [],
+  })
+  expect(reversed({ domain: ['-2', '0', '2'], reverse: true })).toMatchObject({
+    negColor: WIGGLE_POS_COLOR_DEFAULT,
+    posColor: WIGGLE_NEG_COLOR_DEFAULT,
+    innerColors: ['#afafaf', '#afafaf'],
+  })
+  expect(
+    reversed({ domain: ['2'], range: ['green'], reverse: true }),
+  ).toMatchObject({ negColor: 'green', posColor: WIGGLE_NEG_COLOR_DEFAULT })
+})
