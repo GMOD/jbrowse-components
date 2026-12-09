@@ -224,6 +224,33 @@ test('a v4 feature display keeps its label, glyph and chevron toggles', async ()
   expect(display.displayMode).toBe('compact')
 })
 
+test('a v4 view with its gridlines off opens with no grid, and its highlight toggles drop without a warning', async () => {
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+  const { root, pluginManager } = setup()
+  const snap = v4Session('FeatureTrack', 'genes', {
+    type: 'LinearBasicDisplay',
+    configuration: 'genes-LinearBasicDisplay',
+  })
+  const [view] = snap.views
+  const v4 = {
+    ...snap,
+    views: [
+      {
+        ...view,
+        showGridlines: false,
+        highlightsVisible: false,
+        labelsVisible: false,
+      },
+    ],
+  }
+  await pluginManager.preloadSessionTypes(v4)
+  root.setSession(v4)
+  const lgv = root.session!.views[0] as LinearGenomeViewModel
+  expect(lgv.axisGrid).toBe(false)
+  expect(warn).not.toHaveBeenCalled()
+  warn.mockRestore()
+})
+
 test('a v4 pileup display on a config.json track keeps its settings', async () => {
   const { display } = await load(
     v4Session('AlignmentsTrack', 'bam', {

@@ -3661,15 +3661,20 @@ export function stateModelFactory(pluginManager: PluginManager) {
         return snap
       }
       // v4's `showCytobandsSetting` persists as the bare `showCytobands` prop
-      // (the capability-gated getter is `effectiveShowCytobands`), and v4's
-      // `colorByCDS` as `colorByFrame`. v2.10–v4.3.0 wrote
-      // `trackSelectorType` into every saved view; nothing reads it now.
+      // (the capability-gated getter is `effectiveShowCytobands`), v4's
+      // `colorByCDS` as `colorByFrame`, and its `showGridlines` as
+      // `axis.grid`. v2.10–v4.3.0 wrote `trackSelectorType` into every saved
+      // view, and v4 its per-view highlight toggles `highlightsVisible` and
+      // `labelsVisible`, which are session-wide now; none is read.
       const {
         showCytobandsSetting,
         colorByCDS,
+        showGridlines,
         offsetPx,
         bpPerPx,
         trackSelectorType,
+        highlightsVisible,
+        labelsVisible,
         ...rest
       } = snap
       return {
@@ -3677,6 +3682,9 @@ export function stateModelFactory(pluginManager: PluginManager) {
           ? { showCytobands: showCytobandsSetting }
           : {}),
         ...(colorByCDS !== undefined ? { colorByFrame: colorByCDS } : {}),
+        ...(typeof showGridlines === 'boolean' && rest.axis === undefined
+          ? { axis: { grid: showGridlines } }
+          : {}),
         // The viewport used to persist as pixels. Half of that converts
         // exactly and needs no width — the left edge in bp is offsetPx *
         // bpPerPx — and half of it cannot convert at all, because the width

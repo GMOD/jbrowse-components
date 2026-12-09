@@ -40,9 +40,9 @@ there is no `<name>Override` shadow-property system.
 
 Highlight visibility is session-wide in v5 rather than per view, and the v4 keys
 that expressed it are **not** migrated. A v4 session with a dismissed band — the
-LGV's `highlightsVisible`, or grid-bookmark's `bookmarkHighlightsVisible`, both
-written out only when the user turned the band off — reopens with the band
-visible, because MST drops a snapshot key the model no longer declares.
+LGV's `highlightsVisible` or `labelsVisible`, or grid-bookmark's
+`bookmarkHighlightsVisible`, each written out only when the user turned it off —
+reopens with the band and its labels visible, since v5 drops those keys on load.
 Dismissing it again is one click on the **Show highlights** item, and it now
 applies to every view at once. The session still loads, and the dismissed
 setting is the only loss.
