@@ -39,7 +39,6 @@ const ALLELE_LABELS = 36
 // genotype rows hidden so no chip row heads the band. Its label lists every
 // allele, so `{ feature }` has no name to match.
 const RECORDS_ONLY = {
-  type: 'LinearVariantDisplay',
   genotypes: { show: false },
   height: 40,
 }

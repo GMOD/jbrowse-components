@@ -553,6 +553,9 @@ restores natively:
   declared property, but the view converts it on the way in, so a v4 link or
   saved spec naming it still works; write `showCytobands` in a new one.
 - `colorByCDS` is the old name of `colorByFrame`, converted the same way.
+- `showGridlines` is the old name of `axis.grid`, converted the same way.
+- `highlightsVisible` and `labelsVisible` were v4's per-view highlight toggles,
+  which are session-wide now. The view accepts and drops them.
 - `trackSelectorType` is a key every v2.10–v4.3.0 view saved and nothing read.
   The view accepts it and drops it, so an old link or session still opens.
 
@@ -866,7 +869,10 @@ strand, with curved ribbons and stronger opacity:
 ```
 
 The v4 spellings `colorBy` and `alpha` still open, as `encoding.color` and
-`encoding.opacity`, and the dotplot's `drawCigar` as `indels`.
+`encoding.opacity`, and the dotplot's `drawCigar` as `indels`. So do the linear
+synteny view's `drawCIGAR` as `indels`, `drawCurves` as `mark.interpolate` and
+`drawLocationMarkers` as `axis.grid`; `drawCIGARMatchesOnly` is accepted and
+dropped, since the view draws indels as gaps by default.
 
 <!-- BEGIN GENERATED SPEC_KEYS LinearSyntenyView -->
 
