@@ -97,10 +97,16 @@ test('a typed color commits as typed and stays in the box', () => {
 })
 
 test('typing goes on uninterrupted where the owner stores the color in another form', () => {
-  const { onChange, input } = renderResettable(val =>
-    colord(val).toRgbString(),
-  )
-  for (const typed of ['#', '#f', '#ff', '#ff0', '#ff00', '#ff000', '#ff0000']) {
+  const { onChange, input } = renderResettable(val => colord(val).toRgbString())
+  for (const typed of [
+    '#',
+    '#f',
+    '#ff',
+    '#ff0',
+    '#ff00',
+    '#ff000',
+    '#ff0000',
+  ]) {
     fireEvent.change(input, { target: { value: typed } })
     expect(input.value).toBe(typed)
   }
