@@ -8,6 +8,7 @@ import { measureText } from '@jbrowse/core/util/measureText'
 import { getFeatureName } from '@jbrowse/plugin-features'
 import {
   bandInk,
+  chipEntries,
   colorByScales,
   colorByShortLabel,
   getColorBySwatch,
@@ -171,16 +172,7 @@ export function ribbonColorKey(
     names,
   })
   return swatch?.kind === 'chips'
-    ? [
-        ...swatch.chips.map(({ color, label, values, missing }) => ({
-          value: color === undefined ? '' : (values?.[0] ?? label),
-          ...(values ? { values } : {}),
-          label,
-          color,
-          ...(missing ? { missing } : {}),
-        })),
-        ...detail,
-      ]
+    ? [...chipEntries(swatch.chips), ...detail]
     : detail
 }
 

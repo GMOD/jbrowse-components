@@ -440,13 +440,7 @@ export function colorByScales(
     ]
   }
   const entries: CategoricalEntry[] = swatch
-    ? swatch.chips.map(({ color, label, values, missing }) => ({
-        value: values?.[0] ?? label,
-        ...(values ? { values } : {}),
-        label,
-        color: color === undefined ? undefined : chipColor(color),
-        ...(missing ? { missing } : {}),
-      }))
+    ? chipEntries(swatch.chips, chipColor)
     : [{ value: 'note', label: colorByFallbackNote(field) }]
   return [
     {
@@ -460,6 +454,20 @@ export function colorByScales(
       ),
     },
   ]
+}
+
+/** A key's chips as its rows, each color passed through `colorOf`. */
+export function chipEntries(
+  chips: readonly ColorChip[],
+  colorOf = (color: string) => color,
+): CategoricalEntry[] {
+  return chips.map(({ color, label, values, missing }) => ({
+    value: values?.[0] ?? label,
+    ...(values ? { values } : {}),
+    label,
+    color: color === undefined ? undefined : colorOf(color),
+    ...(missing ? { missing } : {}),
+  }))
 }
 
 /** The row naming the color a ramp's value-less rows paint, beside the ramp. */
