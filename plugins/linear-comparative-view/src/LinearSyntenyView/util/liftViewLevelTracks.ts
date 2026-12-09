@@ -37,8 +37,9 @@ export function liftViewLevelTracks(snap: Snap | undefined) {
 
 /**
  * v4.3.0's drawing toggles on the view, written only off their defaults.
- * `drawCIGARMatchesOnly` drew indels as gaps, which this view does unset, and
- * `drawLocationMarkers` has no counterpart; both drop.
+ * `drawLocationMarkers` is `axis.grid` now (ADR-238), and
+ * `drawCIGARMatchesOnly` drew indels as gaps, which this view does unset, so
+ * it drops.
  */
 export const V4_DRAWING_KEYS = [
   'drawCIGAR',
@@ -57,7 +58,7 @@ function withoutDrawingKeys({
   drawCIGAR,
   drawCIGARMatchesOnly: _matchesOnly,
   drawCurves,
-  drawLocationMarkers: _locationMarkers,
+  drawLocationMarkers,
   ...rest
 }: Snap) {
   return {
@@ -67,6 +68,9 @@ function withoutDrawingKeys({
       : {}),
     ...(drawCurves === true && rest.mark === undefined
       ? { mark: { interpolate: 'bump' } }
+      : {}),
+    ...(drawLocationMarkers === true && rest.axis === undefined
+      ? { axis: { grid: true } }
       : {}),
   }
 }

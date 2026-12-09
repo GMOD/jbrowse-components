@@ -820,7 +820,7 @@ test("a beta synteny display's hidden feature ids load as nothing hidden", async
   expect(getSnapshot(display)).not.toHaveProperty('hiddenFeatureIds')
 })
 
-test('a v4 synteny view keeps its hidden indels and curves, and drops the toggles it has no use for without a warning', async () => {
+test('a v4 synteny view keeps its hidden indels, curves and location markers, and drops its matches-only toggle without a warning', async () => {
   const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
   const { root, pluginManager } = setup()
   const lgv = (id: string) => ({
@@ -868,6 +868,7 @@ test('a v4 synteny view keeps its hidden indels and curves, and drops the toggle
   const view = root.session!.views[0] as LinearSyntenyViewModel
   expect(view.cigarMode).toBe('off')
   expect(view.interpolate).toBe('bump')
+  expect(view.axisGrid).toBe(true)
   expect(warn).not.toHaveBeenCalled()
   warn.mockRestore()
 })

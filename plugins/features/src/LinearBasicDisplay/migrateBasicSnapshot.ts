@@ -96,6 +96,7 @@ export const retiredBasicState: RetiredDisplayState = {
     ...retiredFilterState.keys,
     'trackDisplayMode',
     'trackGeneGlyphMode',
+    'trackMaxHeight',
     ...Object.keys(V4_TRACK_SETTINGS),
   ],
   lift: instance => ({

@@ -47,6 +47,11 @@ Dismissing it again is one click on the **Show highlights** item, and it now
 applies to every view at once. The session still loads, and the dismissed
 setting is the only loss.
 
+A v4 feature track's menu toggles (labels, descriptions, subfeature labels, gene
+glyph, chevrons) carry over, but they now apply to that track in every view of
+the session: a session with two views of one track, where only one turned labels
+off, opens with labels off in both.
+
 Bookmarks are gone; highlights replace them. The session holds one list,
 `session.highlights`, and every view draws the entries on the view's assemblies,
 so a view's `highlight` array became the read-only getter `highlights`, and
