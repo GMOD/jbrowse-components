@@ -83,9 +83,9 @@ describe('the tree routes the agent docs name', () => {
     displayedRegions: [{ refName: 'ctgA', start: 0, end: 1000, assemblyName }],
   })
 
-  async function overTwoAssemblies() {
+  async function overTwoAssemblies(viewAssembly = 'volvox') {
     const session = await createTestSessionAsync({
-      sessionSnapshot: { views: [lgvOn('volvox')] },
+      sessionSnapshot: { views: [lgvOn(viewAssembly)] },
       jbrowseConfig: {
         assemblies: [
           { name: 'volvox', aliases: ['vvx'], sequence: sequence('volvox') },
@@ -98,6 +98,7 @@ describe('the tree routes the agent docs name', () => {
           onAssemblies('both', ['other', 'volvox']),
           { ...track('nowhere'), assemblyNames: [] },
           onAssemblies('unknown', ['notInTheSession']),
+          onAssemblies('pair', ['other', 'ghost']),
         ],
       },
     })
@@ -239,22 +240,31 @@ describe('the tree routes the agent docs name', () => {
     const { view, shown, errors } = await overTwoAssemblies()
     expect(await view.launchTrack('elsewhere')).toBeUndefined()
     expect(await view.launchTrack('other_refseq')).toBeUndefined()
+    expect(await view.launchTrack('unknown')).toBeUndefined()
     expect(shown()).toEqual([])
     expect(errors()).toEqual([
       expect.stringMatching(
         /Track "elsewhere" is on other, and the LinearGenomeView it was asked into shows volvox/,
       ),
       expect.stringMatching(/Track "other_refseq" is on other/),
+      expect.stringMatching(/Track "unknown" is on notInTheSession/),
     ])
   })
 
   it('shows a track on the view assembly, an alias of it, one of its assemblies, or none declared', async () => {
     const { view, shown, errors } = await overTwoAssemblies()
-    for (const trackId of ['here', 'aliased', 'both', 'nowhere', 'unknown']) {
+    for (const trackId of ['here', 'aliased', 'both', 'nowhere']) {
       await view.launchTrack(trackId)
     }
     expect(errors()).toEqual([])
-    expect(shown()).toEqual(['here', 'aliased', 'both', 'nowhere', 'unknown'])
+    expect(shown()).toEqual(['here', 'aliased', 'both', 'nowhere'])
+  })
+
+  it('compares an assembly the session does not know yet by its name on both sides', async () => {
+    const { view, shown, errors } = await overTwoAssemblies('ghost')
+    await view.launchTrack('pair')
+    expect(errors()).toEqual([])
+    expect(shown()).toEqual(['pair'])
   })
 
   it('leaves a track the caller hands its config inline to the caller', async () => {

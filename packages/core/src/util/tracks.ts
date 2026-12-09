@@ -1454,10 +1454,10 @@ function resolveTrackDisplayChoice(
   const view = isViewModel(self) ? self : getContainingView(self)
   if (!inlineRawConf) {
     const { assemblyManager } = session
-    const trackAssemblies = getConfAssemblyNamesOrNone(
-      rawConf,
+    const trackAssemblies = canonicalAssemblyNames(
+      getConfAssemblyNamesOrNone(rawConf, assemblyManager),
       assemblyManager,
-    ).flatMap(name => assemblyManager.getCanonicalAssemblyName(name) ?? [])
+    )
     const shown = canonicalAssemblyNames(
       self.assemblyNames ?? [],
       assemblyManager,
