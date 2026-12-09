@@ -910,10 +910,10 @@ describe('addTrack in a browser', () => {
   it('refuses a key it does not take, and a value of the wrong type', () => {
     const jb = createJbApi(pluginManager)
     expect(() =>
-      // @ts-expect-error the misspelling being refused
-      jb.addTrack({ location: 'https://x.org/a.bw', nmae: 'A' }),
+      // @ts-expect-error the key being refused
+      jb.addTrack({ location: 'https://x.org/a.bw', label: 'A' }),
     ).toThrow(
-      'jb.addTrack does not take nmae — it takes location, index, assembly, name',
+      'jb.addTrack does not take label — it takes location, index, assembly, name',
     )
     expect(() =>
       // @ts-expect-error the number being refused
