@@ -32,3 +32,27 @@ test("the key calls a ramp's ends by its names", () => {
     maxLabel: 'Hydrophobic',
   })
 })
+
+test('a log ramp over a 0 and values below 1 reads the positive values, so they paint apart', () => {
+  const ramp = valueRampOf({ field: 'score', scale: 'log' }, [
+    '0',
+    '0.2',
+    '0.5',
+  ])
+  expect(ramp.colorOf('0.2')).not.toBe(ramp.colorOf('0.5'))
+  expect(ramp.colorOf('0')).toBe(ramp.colorOf('0.2'))
+  const [bar] = ramp.keyScales('k', 'Score')
+  expect(bar?.kind === 'ramp' && rampLabels(bar)).toEqual({
+    minLabel: '0.2',
+    maxLabel: '0.5',
+  })
+})
+
+test('a symlog ramp keeps the 0 its values hold', () => {
+  const [bar] = valueRampOf({ field: 'score', scale: 'symlog' }, [
+    '0',
+    '0.2',
+    '0.5',
+  ]).keyScales('k', 'Score')
+  expect(bar?.kind === 'ramp' && bar.domain).toEqual([0, 0.5])
+})

@@ -4,7 +4,6 @@ import {
 } from '@jbrowse/core/util/categoricalField'
 import { identityFieldOf, withPreset } from '@jbrowse/core/util/colorScale'
 import { continuousColorScale } from '@jbrowse/core/util/markEncoding'
-import { quantileExtent } from '@jbrowse/core/util/quantileExtent'
 import { solidColorOf } from '@jbrowse/display-kit/ColorWritesMixin'
 import {
   FEATURE_FIELD_PRESETS,
@@ -17,6 +16,7 @@ import {
 import { heldColorSlots } from '@jbrowse/display-kit/heldColorSlots'
 import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
 import {
+  loadedValueExtents,
   numericText,
   rampEncodingOf,
   rampKeyScales,
@@ -82,37 +82,24 @@ export function featureColorViews(self: FeatureColorHost) {
   const loaded = stableIdentityComputed(() => {
     const current = encoding.get()
     const field = typeof current === 'object' ? current.field : undefined
-    const quantile = rampEncodingOf(current)?.domainQuantile ?? 1
-    let min = Infinity
-    let max = -Infinity
-    let missing = false
-    let notNumber = false
-    const weighed: number[] = []
-    for (const { colorValues, rectColorValues } of self.rpcDataMap.values()) {
-      if (colorValues && colorValues.field === field) {
-        for (const text of colorValues.values) {
-          const value = numericText(text)
-          if (Number.isFinite(value)) {
-            min = Math.min(min, value)
-            max = Math.max(max, value)
-          } else if (text === '') {
-            missing = true
-          } else if (Number.isNaN(value)) {
-            notNumber = true
-          }
-        }
-        if (quantile < 1) {
-          for (const value of paintedValues(colorValues, rectColorValues)) {
-            weighed.push(value)
-          }
-        }
-      }
-    }
-    const extent: [number, number] =
+    const ramp = rampEncodingOf(current)
+    const quantile = ramp?.domainQuantile ?? 1
+    const regions = [...self.rpcDataMap.values()].flatMap(
+      ({ colorValues, rectColorValues }) =>
+        colorValues && colorValues.field === field
+          ? [{ colorValues, rectColorValues }]
+          : [],
+    )
+    return loadedValueExtents(
+      ramp?.scale ?? 'linear',
+      regions.flatMap(({ colorValues }) => colorValues.values),
+      quantile,
       quantile < 1
-        ? quantileExtent(weighed, weighed.length, quantile)
-        : [min, max]
-    return { extent, extremes: [min, max] as const, missing, notNumber }
+        ? regions.flatMap(({ colorValues, rectColorValues }) =>
+            paintedValues(colorValues, rectColorValues),
+          )
+        : undefined,
+    )
   })
   return {
     /**

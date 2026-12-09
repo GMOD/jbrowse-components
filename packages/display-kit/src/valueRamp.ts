@@ -2,7 +2,7 @@ import { NO_CATEGORY_COLOR } from '@jbrowse/core/util/color'
 import { abgrToCssRgba } from '@jbrowse/core/util/colorBits'
 import { stopsFromRampLut } from '@jbrowse/core/util/colorRamp'
 import { continuousColorScale } from '@jbrowse/core/util/markEncoding'
-import { quantileExtent } from '@jbrowse/core/util/quantileExtent'
+import { scaleExtent } from '@jbrowse/core/util/quantileExtent'
 import { rampGapScales } from '@jbrowse/core/util/thresholdScale'
 
 import type { ColorScale } from '@jbrowse/core/ui/colorScale'
@@ -86,6 +86,41 @@ export interface ValueRamp {
 }
 
 /**
+ * What a display's loaded field values, as text, say to a ramp on `scale`:
+ * the extent its open ends follow, clipped at `quantile` over `weighed`
+ * (each painted value, where it differs from the loaded ones), the extremes
+ * its key marks, and whether a value was missing or no number. A log scale
+ * reads only the positive values, as `scaleExtent` does.
+ */
+export function loadedValueExtents(
+  scale: string,
+  values: Iterable<string>,
+  quantile = 1,
+  weighed?: readonly number[],
+) {
+  const numbers: number[] = []
+  let missing = false
+  let notNumber = false
+  for (const text of values) {
+    const value = numericText(text)
+    if (Number.isFinite(value)) {
+      numbers.push(value)
+    } else if (text === '') {
+      missing = true
+    } else if (Number.isNaN(value)) {
+      notNumber = true
+    }
+  }
+  const extremes = scaleExtent(numbers, numbers.length, scale)
+  const sample = weighed ?? numbers
+  const extent =
+    quantile < 1
+      ? scaleExtent(sample, sample.length, scale, quantile)
+      : extremes
+  return { extent, extremes, missing, notNumber }
+}
+
+/**
  * The ramp `encoding` paints over `values`, a display's loaded field values
  * as text: an open end of its domain follows them, clipped at
  * `domainQuantile`.
@@ -94,28 +129,11 @@ export function valueRampOf(
   encoding: ContinuousRef,
   values: Iterable<string>,
 ): ValueRamp {
-  const numbers: number[] = []
-  let min = Infinity
-  let max = -Infinity
-  let missing = false
-  let notNumber = false
-  for (const text of values) {
-    const value = numericText(text)
-    if (Number.isFinite(value)) {
-      numbers.push(value)
-      min = Math.min(min, value)
-      max = Math.max(max, value)
-    } else if (text === '') {
-      missing = true
-    } else if (Number.isNaN(value)) {
-      notNumber = true
-    }
-  }
-  const quantile = encoding.domainQuantile ?? 1
-  const extent: [number, number] =
-    quantile < 1
-      ? quantileExtent(numbers, numbers.length, quantile)
-      : [min, max]
+  const { extent, extremes, missing, notNumber } = loadedValueExtents(
+    encoding.scale,
+    values,
+    encoding.domainQuantile,
+  )
   const ramp = continuousColorScale(encoding, extent)
   return {
     colorOf: text => rampTextColor(ramp, text, encoding.invalid),
@@ -124,7 +142,7 @@ export function valueRampOf(
         id,
         title,
         ramp,
-        [min, max],
+        extremes,
         { missing, notNumber },
         { names, invalid: encoding.invalid },
       ),
