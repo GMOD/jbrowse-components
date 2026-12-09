@@ -1,5 +1,6 @@
 import { LegendSwatchGlyph } from '@jbrowse/core/ui/LegendSwatchGlyph'
 import {
+  HIDDEN_LEGEND_ROW_OPACITY,
   legendEntries,
   legendGradientCss,
   legendSwatchKey,
@@ -38,7 +39,7 @@ const Row = observer(function Row({ entry }: { entry: ColorLegendEntry }) {
         display: 'inline-flex',
         alignItems: 'center',
         gap: 4,
-        opacity: hidden ? 0.5 : undefined,
+        opacity: hidden ? HIDDEN_LEGEND_ROW_OPACITY : undefined,
         textDecoration: hidden ? 'line-through' : undefined,
       }}
     >

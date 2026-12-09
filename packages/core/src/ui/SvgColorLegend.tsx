@@ -6,6 +6,7 @@ import { svgSafeId } from '../svg/svgId.ts'
 import { LegendSwatchGlyph } from './LegendSwatchGlyph.tsx'
 import { usePalette } from './PaletteContext.tsx'
 import {
+  HIDDEN_LEGEND_ROW_OPACITY,
   legendSwatchColumns,
   legendSwatchKey,
   legendSwatches,
@@ -327,7 +328,7 @@ export default function SvgColorLegend({
                   the row group would take the paper with it, letting the
                   canvas bleed through and making the struck-out label harder to
                   read */}
-              <g opacity={entry.hidden ? 0.35 : 1}>
+              <g opacity={entry.hidden ? HIDDEN_LEGEND_ROW_OPACITY : 1}>
                 {legendSwatches(entry).map((swatch, i) => (
                   <LegendSwatchGlyph
                     key={legendSwatchKey(swatch)}

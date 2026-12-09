@@ -4,6 +4,7 @@ import { ExportFontFamilyContext } from '../svg/constants.ts'
 import { serializeSvg } from '../svg/serializeSvg.ts'
 import { LegendSwatchGlyph } from './LegendSwatchGlyph.tsx'
 import SvgColorLegend, { svgColorLegendWidth } from './SvgColorLegend.tsx'
+import { HIDDEN_LEGEND_ROW_OPACITY } from './legendSpec.ts'
 
 afterEach(cleanup)
 
@@ -61,14 +62,16 @@ test('a note row draws in the faint ink', () => {
 })
 
 test('hidden entries dim and strike through', () => {
-  const { getByText, container } = renderSvg(
+  const { getByText } = renderSvg(
     <SvgColorLegend
       canvasWidth={500}
       entries={[{ key: 'a', label: 'TssA', color: 'red', hidden: true }]}
     />,
   )
   expect(getByText('TssA').getAttribute('text-decoration')).toBe('line-through')
-  expect(container.querySelector('g[opacity="0.35"]')).toBeTruthy()
+  expect(getByText('TssA').parentElement?.getAttribute('opacity')).toBe(
+    String(HIDDEN_LEGEND_ROW_OPACITY),
+  )
 })
 
 test('a ramp row draws a gradient bar under its caption, labelled at both ends', () => {

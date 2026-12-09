@@ -1,3 +1,4 @@
+import { HIDDEN_LEGEND_ROW_OPACITY } from '@jbrowse/core/ui/legendSpec'
 import { types } from '@jbrowse/mobx-state-tree'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 
@@ -240,6 +241,9 @@ test('a legend lists the rows of the key its track derived, and nothing for an e
   expect(legend.textContent).toBe('strandforwardreverse')
   expect(legend.querySelectorAll('rect')).toHaveLength(2)
   expect(screen.getByText('reverse').style.textDecoration).toBe('line-through')
+  expect(screen.getByText('reverse').style.opacity).toBe(
+    String(HIDDEN_LEGEND_ROW_OPACITY),
+  )
 
   for (const trackId of ['empty', 'keyless', 'absent']) {
     rerender(<Legend view={view} trackId={trackId} />)

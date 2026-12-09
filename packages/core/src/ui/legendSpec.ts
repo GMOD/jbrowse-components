@@ -208,6 +208,9 @@ export function legendEntries(spec: LegendSpec): ColorLegendEntry[] {
  */
 export const MAX_LEGEND_ITEMS = 20
 
+// How far a toggled-off row dims, on screen, in the export and in an embed.
+export const HIDDEN_LEGEND_ROW_OPACITY = 0.4
+
 // Bound on the legend candidate list one region's worker ships, so a track with
 // a name per feature ships a prefix rather than every feature.
 export const MAX_LEGEND_CANDIDATES = 1024

@@ -6,6 +6,7 @@ import { use, useLayoutEffect, useState } from 'react'
 // cascading-menu stack in the chunk. `muiFree.test.ts` fails on it.
 import { LegendSwatchGlyph } from '@jbrowse/core/ui/LegendSwatchGlyph'
 import {
+  HIDDEN_LEGEND_ROW_OPACITY,
   legendGradientCss,
   legendSwatchColumns,
   legendSwatchKey,
@@ -200,7 +201,7 @@ const useStyles = makeStyles()(theme => ({
     overflowWrap: 'anywhere',
   },
   hiddenItem: {
-    opacity: 0.4,
+    opacity: HIDDEN_LEGEND_ROW_OPACITY,
     textDecoration: 'line-through',
   },
   gradientRow: {
