@@ -2,7 +2,7 @@
   {
     "plugin": "Apollo",
     "breaks": [
-      "worker eval: ReferenceError: Cannot access 'wu' before initialization"
+      "worker eval: Cannot read properties of undefined (reading 'createElement')"
     ]
   },
   {

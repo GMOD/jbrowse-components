@@ -42,10 +42,11 @@
 //   can fix it.
 //
 // Ideogram 2.0.0's throw is a bare `window` read at module scope, plugin-side.
-// Apollo's store bundle is its JBrowse 4 line (1.2.0 throws a TDZ
-// `ReferenceError` in the worker realm). Its JBrowse 5 build comes from the
-// `v2` branch of GMOD/Apollo3, so an Apollo row here is expected until that
-// branch publishes, and is not ours to trace.
+// Apollo's store bundle is its JBrowse 4 line, which reads `document` at module
+// scope (v4's worker stubbed it) and refuses any JBrowse but 4.x from
+// `configure()`. Its JBrowse 5 build comes from the `v2` branch of
+// GMOD/Apollo3, so an Apollo row here is expected until that branch publishes,
+// and is not ours to trace.
 //
 // Why bundles: a plugin externalizes `@jbrowse/core/*`, so at runtime a bare
 // import is a property read on the host's JBrowseExports. Nothing about that is
@@ -179,8 +180,11 @@ async function workerExports() {
   return loudOnMissingModule({ ...mod.default })
 }
 
-// What the worker's `importScripts` does to the bundle, in a fresh realm with
-// the worker's export map and no DOM. The UMD wrapper assigns onto `this`.
+// What the worker's `importScripts` does to the bundle: the worker's export map
+// and no DOM, but this realm's intrinsics: MST's `types.late` swallows the TDZ
+// error of a self-referencing model by `instanceof ReferenceError`, which a
+// fresh `vm` context's own `ReferenceError` fails. The UMD wrapper assigns onto
+// `this`.
 function evaluateInWorkerRealm(
   src: string,
   JBrowseExports: Record<string, unknown>,
@@ -206,7 +210,12 @@ function evaluateInWorkerRealm(
   realm.self = realm
   realm.globalThis = realm
   try {
-    vm.runInNewContext(src, realm, { filename: 'plugin.umd.js' })
+    const run: (self: unknown, global: unknown, exports: unknown) => void =
+      vm.runInThisContext(
+        `(function (self, globalThis, JBrowseExports) {${src}\n})`,
+        { filename: 'plugin.umd.js' },
+      )
+    run.call(realm, realm, realm, JBrowseExports)
     return undefined
   } catch (e) {
     return `worker eval: ${e instanceof Error ? e.message : String(e)}`
