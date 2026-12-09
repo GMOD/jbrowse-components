@@ -1,6 +1,8 @@
 import { defineLaunchKeys } from '@jbrowse/core/util/withLaunchInput'
 import { LIFTED_VIEW_KEYS } from '@jbrowse/synteny-core'
 
+import { V4_DRAWING_KEYS } from './util/liftViewLevelTracks.ts'
+
 import type { LinearSyntenyViewCommands } from './types.ts'
 
 // `views` is the one real discriminator here: a row carrying `type` is a built
@@ -21,9 +23,10 @@ import type { LinearSyntenyViewCommands } from './types.ts'
 // launch key.
 //
 // `colorBy`, `alpha` and `color` are older spellings of `encoding.color` and
-// `encoding.opacity`, which the model's own preProcessSnapshot converts
-// (`liftSyntenyViewSettings`), so the partition passes them through rather than
-// reading them as typos.
+// `encoding.opacity`, and `drawCIGAR` and `drawCurves` of `indels.show` and
+// `mark.interpolate`, which the model's own preProcessSnapshot converts
+// (`liftSyntenyViewSettings`, `liftLegacySyntenyView`), so the partition passes
+// them through rather than reading them as typos.
 export const linearSyntenyLaunchKeys =
   defineLaunchKeys<LinearSyntenyViewCommands>()(
     {
@@ -34,5 +37,5 @@ export const linearSyntenyLaunchKeys =
       collapseEmptyRows: { kind: 'launch' },
       coord: { kind: 'replay' },
     },
-    { passThrough: LIFTED_VIEW_KEYS },
+    { passThrough: [...LIFTED_VIEW_KEYS, ...V4_DRAWING_KEYS] },
   )

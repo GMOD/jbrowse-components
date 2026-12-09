@@ -35,7 +35,43 @@ export function liftViewLevelTracks(snap: Snap | undefined) {
   }
 }
 
+/**
+ * v4.3.0's drawing toggles on the view, written only off their defaults.
+ * `drawCIGARMatchesOnly` drew indels as gaps, which this view does unset, and
+ * `drawLocationMarkers` has no counterpart; both drop.
+ */
+export const V4_DRAWING_KEYS = [
+  'drawCIGAR',
+  'drawCIGARMatchesOnly',
+  'drawCurves',
+  'drawLocationMarkers',
+] as const
+
+function liftDrawingToggles(snap: Snap | undefined) {
+  return snap && V4_DRAWING_KEYS.some(key => key in snap)
+    ? withoutDrawingKeys(snap)
+    : snap
+}
+
+function withoutDrawingKeys({
+  drawCIGAR,
+  drawCIGARMatchesOnly: _matchesOnly,
+  drawCurves,
+  drawLocationMarkers: _locationMarkers,
+  ...rest
+}: Snap) {
+  return {
+    ...rest,
+    ...(drawCIGAR === false && rest.indels === undefined
+      ? { indels: { show: false } }
+      : {}),
+    ...(drawCurves === true && rest.mark === undefined
+      ? { mark: { interpolate: 'bump' } }
+      : {}),
+  }
+}
+
 /** Every v4.3.0 spelling the linear synteny view still reads. */
 export function liftLegacySyntenyView(snap: Snap | undefined) {
-  return liftViewLevelTracks(liftSyntenyViewSettings(snap))
+  return liftViewLevelTracks(liftDrawingToggles(liftSyntenyViewSettings(snap)))
 }

@@ -819,3 +819,55 @@ test("a beta synteny display's hidden feature ids load as nothing hidden", async
   expect(view.hiddenFeatureCount).toBe(0)
   expect(getSnapshot(display)).not.toHaveProperty('hiddenFeatureIds')
 })
+
+test('a v4 synteny view keeps its hidden indels and curves, and drops the toggles it has no use for without a warning', async () => {
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+  const { root, pluginManager } = setup()
+  const lgv = (id: string) => ({
+    id,
+    type: 'LinearGenomeView',
+    displayedRegions: [
+      { refName: 'ctgA', start: 0, end: 1000, assemblyName: 'volvox' },
+    ],
+  })
+  const snap = {
+    name: 'v4',
+    views: [
+      {
+        id: 'synteny',
+        type: 'LinearSyntenyView',
+        views: [lgv('top'), lgv('bottom')],
+        drawCIGAR: false,
+        drawCIGARMatchesOnly: true,
+        drawCurves: true,
+        drawLocationMarkers: true,
+        levels: [
+          {
+            type: 'LinearSyntenyViewHelper',
+            tracks: [
+              {
+                id: 't1',
+                type: 'SyntenyTrack',
+                configuration: 'paf',
+                displays: [
+                  {
+                    id: 'd1',
+                    type: 'LinearSyntenyDisplay',
+                    configuration: 'paf-LinearSyntenyDisplay',
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  }
+  await pluginManager.preloadSessionTypes(snap)
+  root.setSession(snap)
+  const view = root.session!.views[0] as LinearSyntenyViewModel
+  expect(view.cigarMode).toBe('off')
+  expect(view.interpolate).toBe('bump')
+  expect(warn).not.toHaveBeenCalled()
+  warn.mockRestore()
+})
