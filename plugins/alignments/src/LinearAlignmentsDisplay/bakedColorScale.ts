@@ -13,6 +13,11 @@ import {
   thresholdLabels,
   thresholdPalette,
 } from '@jbrowse/core/util/thresholdScale'
+import {
+  SCALE_TYPE_LINEAR,
+  makeScoreNormalizer,
+  rampMidNorm,
+} from '@jbrowse/render-core/scoreScale'
 import { rampMidT } from '@jbrowse/render-core/shaders/colorRampLut'
 
 import { colorFieldKindOf } from '../shared/colorFieldDefs.ts'
@@ -88,11 +93,8 @@ function linearScale(
   encoding: ContinuousRef,
   [min, max]: NumericExtent,
 ): LinearBakedScale {
-  const span = max - min
-  const norm = (v: number) => (span > 0 ? (v - min) / span : 0.5)
-  const { domainMid } = encoding
-  const midNorm =
-    domainMid === undefined ? 0.5 : Math.max(0, Math.min(1, norm(domainMid)))
+  const norm = makeScoreNormalizer(min, max, SCALE_TYPE_LINEAR, 1)
+  const midNorm = rampMidNorm(min, max, SCALE_TYPE_LINEAR, encoding.domainMid)
   const lut = flattenOntoWhite(buildColorRampLut(colorRampStops(encoding)))
   const last = lut.length / 4 - 1
   const css = new Map<number, string>()
@@ -106,9 +108,7 @@ function linearScale(
       if (value === '' || !Number.isFinite(v)) {
         return undefined
       }
-      const i = Math.round(
-        rampMidT(Math.max(0, Math.min(1, norm(v))), midNorm) * last,
-      )
+      const i = Math.round(rampMidT(norm(v), midNorm) * last)
       let color = css.get(i)
       if (color === undefined) {
         const o = i * 4
