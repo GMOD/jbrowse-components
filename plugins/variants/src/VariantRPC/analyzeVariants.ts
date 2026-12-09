@@ -93,6 +93,32 @@ function accumulatePloidy(
   }
 }
 
+// The most codes one shared buffer holds, 64 MB of them.
+const CODE_SLAB_LENGTH = 1 << 24
+
+/**
+ * Hands out each site's code row as a view into a buffer many sites share, so
+ * a payload transfers a few buffers where a buffer per site made its transfer
+ * list one entry per record.
+ */
+function makeCodeRows(numSamples: number, sites: number) {
+  const rowsPerSlab = Math.max(1, Math.floor(CODE_SLAB_LENGTH / numSamples))
+  let slab = new Uint32Array(0)
+  let used = 0
+  let unallocated = sites
+  return () => {
+    if (used === slab.length) {
+      slab = new Uint32Array(
+        Math.min(rowsPerSlab, Math.max(1, unallocated)) * numSamples,
+      )
+      used = 0
+    }
+    unallocated--
+    used += numSamples
+    return slab.subarray(used - numSamples, used)
+  }
+}
+
 interface AnalyzedVariants {
   filteredVariants: FilteredVariant[]
   samplePloidy: Record<string, number>
@@ -274,6 +300,7 @@ export function analyzeVariants({
   // only populated on the no-header-sample-list path
   const pendingRecords: [string, Record<string, string>][] = []
 
+  const newCodeRow = makeCodeRows(numSamples, passing.length)
   // a dropped site's codes, zeroed for the next site to fill
   let spareCodes: Uint32Array | undefined
 
@@ -285,7 +312,7 @@ export function analyzeVariants({
     let alleleCounts: Record<string, number>
 
     if (hasProcessGenotypes(feature) && numSamples > 0) {
-      const siteCodes = spareCodes ?? new Uint32Array(numSamples)
+      const siteCodes = spareCodes ?? newCodeRow()
       spareCodes = undefined
       codes = siteCodes
       // `sampleIdx` counts against the feature's own header, `codes` against

@@ -95,6 +95,29 @@ describe('analyzeVariants genotype codes', () => {
     })
   })
 
+  it("cuts every site's codes from one buffer, a dropped site's row reused", () => {
+    const header = ['S1', 'S2', 'S3']
+    const features = [
+      makeFeature('f1', header, ['0|0', '0|1', '1|1']),
+      makeFeature('dropped', header, ['0|0', '0|0', '0|0']),
+      makeFeature('f2', header, ['1|1', '0|0', '0|1']),
+    ].map(v => v.feature)
+    const result = analyzeVariants({
+      features,
+      siteFilter: [{ field: 'minorAlleleFrequency', gt: 0 }],
+    })
+    const f1 = result.featureGenotypeCodes.get('f1')!
+    const f2 = result.featureGenotypeCodes.get('f2')!
+    expect(result.featureGenotypeCodes.size).toBe(2)
+    expect(f2.buffer).toBe(f1.buffer)
+    expect([f1.byteOffset, f2.byteOffset]).toEqual([0, 12])
+    expect(decodedFor(result, 'f2')).toEqual({
+      S1: '1|1',
+      S2: '0|0',
+      S3: '0|1',
+    })
+  })
+
   // The case `collectSampleNames` exists for and has to get right. A
   // SplitVcfTabixAdapter opens one file, and so one header, per refName — which
   // is why the canonical order is a union across headers rather than the first
