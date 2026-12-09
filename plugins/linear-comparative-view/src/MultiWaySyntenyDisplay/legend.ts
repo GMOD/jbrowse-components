@@ -1,3 +1,4 @@
+import { summarizePast } from '@jbrowse/core/ui/colorScale'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import {
   MAX_LEGEND_ENTRIES,
@@ -18,7 +19,11 @@ import {
 
 import type { Span } from './layoutMultiWay.ts'
 import type { GlyphHit } from './multiwayRenderTypes.ts'
-import type { CategoricalEntry, ColorScale } from '@jbrowse/core/ui/colorScale'
+import type {
+  CategoricalEntry,
+  CategoricalScale,
+  ColorScale,
+} from '@jbrowse/core/ui/colorScale'
 import type { CategoricalField } from '@jbrowse/core/util/categoricalField'
 import type { AttributeRange, SyntenyColorPaint } from '@jbrowse/synteny-core'
 
@@ -360,15 +365,24 @@ export function drawnRibbonScales(
 ) {
   return scales.map(scale =>
     scale.id === 'ribbons' && scale.kind === 'categorical'
-      ? {
-          ...scale,
-          entries: scale.entries.filter(
-            entry =>
-              KEYED_APART.has(entry.value) ||
-              (entry.color !== undefined &&
-                drawn.has(cssColorToABGR(entry.color) & 0xffffff)),
-          ),
-        }
+      ? drawnRibbonScale(scale, drawn)
       : scale,
   )
+}
+
+function drawnRibbonScale(scale: CategoricalScale, drawn: ReadonlySet<number>) {
+  const entries = scale.entries.filter(
+    entry =>
+      KEYED_APART.has(entry.value) ||
+      (entry.color !== undefined &&
+        drawn.has(cssColorToABGR(entry.color) & 0xffffff)),
+  )
+  return {
+    ...scale,
+    entries,
+    ...summarizePast(
+      entries.filter(entry => !entry.missing && !KEYED_APART.has(entry.value)),
+      MAX_LEGEND_ENTRIES,
+    ),
+  }
 }

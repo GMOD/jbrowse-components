@@ -1,3 +1,4 @@
+import { summarizePast } from '@jbrowse/core/ui/colorScale'
 import { NO_VALUE_LABEL, keyNames } from '@jbrowse/core/util/categoricalField'
 import { NO_CATEGORY_COLOR } from '@jbrowse/core/util/color'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
@@ -27,7 +28,7 @@ import type {
   SyntenyColorPaint,
   ThresholdMode,
 } from './colorRamps.ts'
-import type { ColorScale } from '@jbrowse/core/ui/colorScale'
+import type { CategoricalEntry, ColorScale } from '@jbrowse/core/ui/colorScale'
 import type { ColorRampStop } from '@jbrowse/core/util/colorRamp'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 
@@ -375,14 +376,10 @@ export function getColorBySwatch(
   if (!categorical) {
     return undefined
   }
-  const chips = labelChips(categorical, names)
-  const shown = chips.slice(0, MAX_LEGEND_ENTRIES)
-  const rest = chips.length - shown.length
   return {
     kind: 'chips',
     chips: [
-      ...shown,
-      ...(rest > 0 ? [{ label: `+${rest} more` }] : []),
+      ...labelChips(categorical, names),
       // The grey the column's unlabelled rows paint, once any fetch has met
       // one, as a label is listed once any fetch has met it. The mode that
       // hides those rows draws no grey.
@@ -442,20 +439,25 @@ export function colorByScales(
         : [noValueScale(chipColor(missingColor))]),
     ]
   }
+  const entries: CategoricalEntry[] = swatch
+    ? swatch.chips.map(({ color, label, values, missing }) => ({
+        value: values?.[0] ?? label,
+        ...(values ? { values } : {}),
+        label,
+        color: color === undefined ? undefined : chipColor(color),
+        ...(missing ? { missing } : {}),
+      }))
+    : [{ value: 'note', label: colorByFallbackNote(field) }]
   return [
     {
       kind: 'categorical',
       id: field ?? 'default',
       title,
-      entries: swatch
-        ? swatch.chips.map(({ color, label, values, missing }) => ({
-            value: values?.[0] ?? label,
-            ...(values ? { values } : {}),
-            label,
-            color: color === undefined ? undefined : chipColor(color),
-            ...(missing ? { missing } : {}),
-          }))
-        : [{ value: 'note', label: colorByFallbackNote(field) }],
+      entries,
+      ...summarizePast(
+        entries.filter(entry => !entry.missing),
+        MAX_LEGEND_ENTRIES,
+      ),
     },
   ]
 }

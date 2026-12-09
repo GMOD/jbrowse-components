@@ -14,6 +14,7 @@ import {
 
 import { geneColorConfigSchema } from './geneColorConfigSchema.ts'
 import {
+  drawnRibbonScales,
   keyRowsOf,
   laneColorKey,
   laneFieldKey,
@@ -357,8 +358,35 @@ test('an attribute ribbon mode keys a row per label', () => {
       missing: true,
     },
   })
-  expect(many.length).toBe(32)
-  expect(many[30]).toEqual({ value: '', label: '+3 more' })
+  expect(many.map(r => r.label)).toEqual([...labels, NO_VALUE_LABEL])
+})
+
+test('a drawn text column too long to list summarizes, its 30 labels and no-value row do not', () => {
+  const keyOf = (count: number) => {
+    const labels = Array.from({ length: count }, (_, i) => `L${i}`)
+    const colors = labels.map(
+      (_, i) => `#${(i + 1).toString(16).padStart(6, '0')}`,
+    )
+    const [scale] = drawnRibbonScales(
+      ribbonColorScales(
+        'group',
+        {
+          group: {
+            labels,
+            colors: Object.fromEntries(labels.map((l, i) => [l, colors[i]!])),
+            missing: true,
+          },
+        },
+        { slotColor: '#aaaaaa' },
+      ),
+      new Set([...colors, '#aaaaaa'].map(c => cssColorToABGR(c) & 0xffffff)),
+    )
+    return scale?.kind === 'categorical' ? scale : undefined
+  }
+  expect(keyOf(33)?.summarize).toEqual({ values: 33 })
+  expect(keyOf(33)?.entries).toHaveLength(34)
+  expect(keyOf(30)?.summarize).toBeUndefined()
+  expect(keyOf(30)?.entries).toHaveLength(31)
 })
 
 test("the ribbon color's title and names head and name the ribbons' key", () => {

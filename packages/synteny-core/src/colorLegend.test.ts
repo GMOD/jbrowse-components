@@ -166,7 +166,7 @@ test('the fallback note names what the mode is actually doing', () => {
 
 // A text column keys one chip per label, the file color where the file gave
 // one, the grey its unlabelled rows paint last where some row carried no
-// label, and past the readable cap it says how many labels it left out.
+// label.
 test('a categorical attribute lists a chip per label', () => {
   const swatch = getColorBySwatch('group', {
     attributeRanges: {
@@ -208,10 +208,41 @@ test('a categorical attribute lists a chip per label', () => {
     },
   })
   if (many?.kind === 'chips') {
-    expect(many.chips.length).toBe(32)
-    expect(many.chips[30]).toEqual({ label: '+5 more' })
-    expect(many.chips[31]!.label).toBe(NO_VALUE_LABEL)
+    expect(many.chips.map(c => c.label)).toEqual([...labels, NO_VALUE_LABEL])
   }
+})
+
+function columnOf(count: number) {
+  const labels = Array.from({ length: count }, (_, i) => `L${i}`)
+  return {
+    group: {
+      labels,
+      colors: Object.fromEntries(
+        labels.map((l, i) => [l, `#${(i + 1).toString(16).padStart(6, '0')}`]),
+      ),
+      missing: true,
+    },
+  }
+}
+
+test('a text column too long to list hands every label to a summarized key', () => {
+  const [scale] = colorByScales('group', { attributeRanges: columnOf(35) })
+  expect(scale?.kind === 'categorical' && scale).toMatchObject({
+    entries: expect.arrayContaining([
+      expect.objectContaining({ label: 'L34' }),
+    ]),
+    summarize: { values: 35 },
+  })
+  expect(
+    scale?.kind === 'categorical' &&
+      scale.entries.some(e => e.color === undefined),
+  ).toBe(false)
+})
+
+test('a text column of 30 labels and its no-value row lists every row', () => {
+  const [scale] = colorByScales('group', { attributeRanges: columnOf(30) })
+  expect(scale?.kind === 'categorical' && scale.entries).toHaveLength(31)
+  expect(scale?.kind === 'categorical' && scale.summarize).toBeUndefined()
 })
 
 // Every SyRI row carries a type, so nothing paints the unlabelled grey, and a
