@@ -307,7 +307,10 @@ describe('a real synteny view', () => {
       sessionSnapshot: { views: [] },
       jbrowseConfig: {
         assemblies: [assembly('one'), assembly('two'), assembly('three')],
-        tracks: [paf('two_three', ['three', 'two'])],
+        tracks: [
+          paf('two_three', ['three', 'two']),
+          paf('two_two', ['two', 'two']),
+        ],
       },
     })
     return { session, jb: createJbApi(getEnv(session).pluginManager) }
@@ -356,6 +359,54 @@ describe('a real synteny view', () => {
     expect(
       view.levels.map(l => l.tracks.map(t => t.configuration.trackId)),
     ).toEqual([[], ['two_three']])
+  })
+
+  it('refuses a pairwise track on a band between other assemblies, with an error notification', async () => {
+    const { session, view } = await jbOverStack()
+    const stack = view as unknown as {
+      launchTrack: (trackId: string) => Promise<unknown>
+    }
+    expect(await stack.launchTrack('two_three')).toBeUndefined()
+    expect(await view.trackContainers[0]!.launchTrack('two_three')).toBe(
+      undefined,
+    )
+    expect(
+      view.levels.map(l => l.tracks.map(t => t.configuration.trackId)),
+    ).toEqual([[], []])
+    expect(
+      session.snackbarMessages
+        .filter(m => m.level === 'error')
+        .map(m => m.message),
+    ).toEqual([
+      expect.stringMatching(
+        /Track "two_three" is on three, two, .* shows one, two/,
+      ),
+    ])
+  })
+
+  it('shows a pairwise track in a dotplot on its two assemblies, and a self-synteny track in a dotplot on one', async () => {
+    const { session, jb } = await jbOverThree()
+    for (const [assemblyNames, trackId] of [
+      [['two', 'three'], 'two_three'],
+      [['two', 'two'], 'two_two'],
+    ] as const) {
+      await jb.addView(
+        {
+          type: 'DotplotView',
+          views: assemblyNames.map(assembly => ({ assembly })),
+        },
+        0,
+      )
+      const view = jb.session.views.at(-1) as unknown as {
+        launchTrack: (trackId: string) => Promise<unknown>
+        tracks: { configuration: { trackId: string } }[]
+      }
+      await view.launchTrack(trackId)
+      expect(view.tracks.map(t => t.configuration.trackId)).toEqual([trackId])
+    }
+    expect(session.snackbarMessages.filter(m => m.level === 'error')).toEqual(
+      [],
+    )
   })
 
   it('refuses a launchTrack level that is not a band, with an error notification', async () => {

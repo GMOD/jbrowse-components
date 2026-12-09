@@ -1462,13 +1462,13 @@ function resolveTrackDisplayChoice(
       self.assemblyNames ?? [],
       assemblyManager,
     )
-    if (
-      trackAssemblies.length > 0 &&
-      shown.length > 0 &&
-      !trackAssemblies.some(name => shown.includes(name))
-    ) {
+    const betweenAssemblies = trackAssemblies.length > 1 && shown.length > 1
+    const fits = betweenAssemblies
+      ? coversAssemblies(trackAssemblies, shown, assemblyManager)
+      : trackAssemblies.some(name => shown.includes(name))
+    if (trackAssemblies.length > 0 && shown.length > 0 && !fits) {
       throw new Error(
-        `Track "${trackId}" is on ${trackAssemblies.join(', ')}, and the ${view.type} it was asked into shows ${shown.join(', ')}: open it in a view on its assembly`,
+        `Track "${trackId}" is on ${trackAssemblies.join(', ')}, and the ${view.type} it was asked into shows ${shown.join(', ')}: ${betweenAssemblies ? 'show it on a band or view between its assemblies' : 'open it in a view on its assembly'}`,
       )
     }
   }
