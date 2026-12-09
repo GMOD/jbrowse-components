@@ -9,6 +9,7 @@ import { ReferenceManagementSessionMixin } from './ReferenceManagement.ts'
 import { assertTrackConfOutlivesItsAssemblies } from './temporaryAssemblyTracks.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
+import type { BaseAssemblyConfigModel } from '@jbrowse/core/assemblyManager'
 import type {
   AnyConfiguration,
   AnyTrackConfig,
@@ -65,21 +66,22 @@ export function TracksManagerSessionMixin(pluginManager: PluginManager) {
       },
     }))
     .extend(self => {
+      const sequenceOwners = computed(
+        () => [
+          ...self.assemblies,
+          ...('temporaryAssemblies' in self
+            ? (self.temporaryAssemblies as BaseAssemblyConfigModel[])
+            : []),
+        ],
+        { name: 'sequenceOwners' },
+      )
       // Assembly sequences by trackId, which win over a track base of the same
       // id
       const sequencesById = computed<Record<string, AnyTrackConfig>>(
-        () => {
-          const temporaryAssemblies =
-            'temporaryAssemblies' in self
-              ? (self.temporaryAssemblies as {
-                  sequence: { trackId: string }
-                }[])
-              : []
-          return Object.fromEntries([
-            ...self.assemblies.map(a => [a.sequence.trackId, a.sequence]),
-            ...temporaryAssemblies.map(a => [a.sequence.trackId, a.sequence]),
-          ])
-        },
+        () =>
+          Object.fromEntries(
+            sequenceOwners.get().map(a => [a.sequence.trackId, a.sequence]),
+          ),
         { name: 'sequencesById' },
       )
       // Each hub track's base by trackId: the copy kept of an opened one, else
@@ -208,7 +210,7 @@ export function TracksManagerSessionMixin(pluginManager: PluginManager) {
             return [
               ...trackCatalog(self),
               ...Object.values(sequencesWithEdits.get()).map(conf =>
-                trackCatalogEntry(conf, self),
+                trackCatalogEntry(conf, { assemblies: sequenceOwners.get() }),
               ),
             ]
           },

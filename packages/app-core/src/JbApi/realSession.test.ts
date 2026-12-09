@@ -156,6 +156,18 @@ describe('the tree routes the agent docs name', () => {
     )
   })
 
+  it("lists a temporary assembly's sequence track in session.trackCatalog on that assembly", async () => {
+    const { session } = await overTwoAssemblies()
+    session.addTemporaryAssembly({ name: 'temp', sequence: sequence('temp') })
+    expect(session.trackCatalog).toContainEqual(
+      expect.objectContaining({
+        trackId: 'temp_refseq',
+        name: 'Reference sequence (temp)',
+        assemblyNames: ['temp'],
+      }),
+    )
+  })
+
   it('finds a view by id, a shown track by trackId or alias, and the region on screen in whole bases', async () => {
     const { jb, view } = await overTwoAssemblies()
     expect(jb.session.views.find(v => v.id === view.id)).toBe(view)
