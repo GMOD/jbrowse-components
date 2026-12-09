@@ -28,11 +28,16 @@ test('404 sequence file', async () => {
   })
 }, 30000)
 
-test('wrong assembly', async () => {
+test('a track on an assembly the session lacks is refused with a snackbar', async () => {
   await mockConsole(async () => {
     const { view, findAllByText } = await createViewNoWait(wrongAssemblyTest)
     await view.launchTrack('volvox_wrong_assembly')
-    await findAllByText(/does not match/, {}, delay)
+    expect(view.tracks).toHaveLength(0)
+    await findAllByText(
+      /is on wombat, and the LinearGenomeView it was asked into shows volvox/,
+      {},
+      delay,
+    )
   })
 }, 30000)
 
