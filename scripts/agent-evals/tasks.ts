@@ -741,8 +741,8 @@ export const TASKS: EvalTask[] = [
       const variants = await jb.getFeatures({ trackId: 'volvox_test_vcf', loc: 'ctgA:1-30,000' })
       const count = g => variants.filter(v => v.get('start') < g.get('end') && v.get('end') > g.get('start')).length
       const best = genes.filter(g => g.get('type') === 'gene').sort((a, b) => count(b) - count(a))[0]
-      await jb.addView({ type: 'LinearGenomeView', assembly: 'volvox', loc: best.get('name'), tracks: ['gff3tabix_genes', 'volvox_test_vcf', 'volvox_microarray'] })
-      await jb.session.views[0].getTrack('volvox_microarray').applyDisplaySettings({ encoding: { y: { scale: { domainMin: 0, domainMax: 200 } } } })
+      const { viewId } = await jb.addView({ type: 'LinearGenomeView', assembly: 'volvox', loc: best.get('name'), tracks: ['gff3tabix_genes', 'volvox_test_vcf', 'volvox_microarray'] })
+      await jb.session.views.find(v => v.id === viewId).getTrack('volvox_microarray').applyDisplaySettings({ encoding: { y: { scale: { domainMin: 0, domainMax: 200 } } } })
       return jb.waitReady(30000)`,
     grade: `
       const genes = await jb.getFeatures({ trackId: 'gff3tabix_genes', loc: 'ctgA:1-30,000' })
