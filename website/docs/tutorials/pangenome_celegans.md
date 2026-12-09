@@ -145,9 +145,13 @@ alias table maps ce11's NCBI names onto `chrI` and the rest:
     "type": "Gff3TabixAdapter",
     "uri": "https://jbrowse.org/ucsc/ce11/ncbiRefSeq.gff.gz",
     "csi": true
-  }
+  },
+  "displayDefaults": { "labels": { "description": { "show": false } } }
 }
 ```
+
+`labels.description` is off because RefSeq's product line reads "Uncharacterized
+protein" for many of ce11's genes, _zeel-1_ and _peel-1_ among them.
 
 The graph track draws these genes too: it outlines each exon in gold along the
 reference's path and pins each gene's name beside it.
@@ -256,7 +260,7 @@ lack the 19 kb.
 - In the graph track's menu, open **Graph settings...** and set **Bubble
   spread** to **Compress lengths**, so the kb and bp segments fit one pane.
 
-<Figure caption="peel-1 and zeel-1 with the callset sorted at its record over the element, one row per strain: grey rows share N2's element, blue rows lack it. On the graph track, the callout marks the element, which is the arc the strains without it skip." src="/img/pangenome/worm_peel1.png" />
+<Figure caption="peel-1 and zeel-1 with the callset sorted at its record over the element, one row per strain: grey rows share N2's element, blue rows lack it. On the graph track, one callout marks the element and the other the thin lines under it, the short paths the 16 strains take in its place." src="/img/pangenome/worm_peel1.png" />
 
 Each strain without the element takes a short path through the hyper-divergent
 block, and the paths differ among groups of strains, so the callset lists them

@@ -622,7 +622,8 @@
         "type": "Gff3TabixAdapter",
         "uri": "https://jbrowse.org/ucsc/ce11/ncbiRefSeq.gff.gz",
         "csi": true
-      }
+      },
+      "displayDefaults": { "labels": { "description": { "show": false } } }
     },
     {
       "type": "GraphTrack",

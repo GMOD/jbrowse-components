@@ -385,7 +385,9 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   // ALEN 19114 (ce11, the element: node 3558), then eight paths of 1,078
   // to 3,586 bp, each a strain group's haplotype without it; CB4856's is the
   // 2,610 bp allele 4. Rows per sample paint all eight one color: 23 strains
-  // carry the element as N2 does, 16 lack it. No gene
+  // carry the element as N2 does, 16 lack it: 9 on the folded site that
+  // rejoins at 3559 and 7 on the 1,078 bp path to 3560, each line as wide as
+  // its count, so a callout says whose the thin lines are. No gene
   // callouts: a pill by peel-1 covers the track's nekl-1 label.
   locusSpec({
     name: 'pangenome/worm_peel1',
@@ -399,6 +401,13 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       rowCallout(worm, PEEL1_RECORD, 'CB4856', '16 strains without it', 300),
       rowCallout(worm, PEEL1_RECORD, 'AB1', "23 with N2's element", 300),
       graphCallout(worm, '3558+', "N2's 19 kb element", -140, -75),
+      graphCallout(
+        worm,
+        'ins:3557:1242:3559+',
+        "the 16 strains' short paths",
+        170,
+        95,
+      ),
     ],
   }),
   // ALEN 8869 (ce11, the Cer1: node 37378), 1 and 1: the plugging
