@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 import { cleanup, fireEvent, render } from '@testing-library/react'
 
 import ColorPicker from './ColorPicker.tsx'
@@ -30,6 +32,54 @@ test('a palette swatch commits its color as the palette writes it', () => {
   }
   fireEvent.click(swatch)
   expect(onChange).toHaveBeenCalledWith(expect.stringMatching(/^#[0-9a-f]+$/))
+})
+
+function ResettableColor({ onChange }: { onChange: (val: string) => void }) {
+  const [color, setColor] = useState('red')
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setColor('goldenrod')
+        }}
+      >
+        Restore default
+      </button>
+      <ColorPicker
+        color={color}
+        onChange={val => {
+          onChange(val)
+          setColor(val)
+        }}
+      />
+    </>
+  )
+}
+
+function renderResettable() {
+  const onChange = jest.fn()
+  const result = render(<ResettableColor onChange={onChange} />)
+  const input = result.container.querySelector('input[type="text"]')
+  if (!(input instanceof HTMLInputElement)) {
+    throw new Error('no text input')
+  }
+  return { onChange, input, result }
+}
+
+test('the text follows a color reset from outside while the picker stays mounted', () => {
+  const { input, result } = renderResettable()
+  fireEvent.change(input, { target: { value: '#00f' } })
+  fireEvent.click(result.getByText('Restore default'))
+  expect(input.isConnected).toBe(true)
+  expect(input.value).toBe('goldenrod')
+})
+
+test('an invalid partial value stays as typed until the color changes', () => {
+  const { input } = renderResettable()
+  fireEvent.change(input, { target: { value: '#00f' } })
+  fireEvent.change(input, { target: { value: '#00' } })
+  expect(input.value).toBe('#00')
 })
 
 test('typing a parseable value commits it as rgb', () => {

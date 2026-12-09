@@ -103,6 +103,11 @@ const ColorPicker = observer(function ColorPicker({
   const palette = isPaletteType(storedPalette) ? storedPalette : 'set1'
   const presetColors = paletteColors[palette]
   const [text, setText] = useState(color)
+  const [shownColor, setShownColor] = useState(color)
+  if (shownColor !== color) {
+    setShownColor(color)
+    setText(color)
+  }
   const rgb = colord(color).toRgbString()
   const rgbDebounced = useDebounce(rgb, 1000)
 
