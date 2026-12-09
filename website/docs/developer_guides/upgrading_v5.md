@@ -54,8 +54,12 @@ so a view's `highlight` array became the read-only getter `highlights`, and
 to the session as `addHighlight`, `setHighlights`, `removeHighlight` and
 `updateHighlight`. A v4 view snapshot's `highlight` list still loads, onto the
 session's. Bookmarks a v4 browser kept in localStorage, and the
-`sharedBookmarks` a v4 share link contained, are not read; export them as BED
-from v4 and import that file.
+`sharedBookmarks` a v4 share link contained, are not read. v5 neither reads nor
+deletes v4's entry, a JSON list of
+`{ refName, start, end, assemblyName, label }` under `bookmarks-` followed by
+the page's host and path, so the developer tools console (F12, in Desktop too)
+can copy it out; written as BED, or as a TSV with chrom, start, end and
+assembly_name columns, it loads through the highlight list's **Import**.
 
 ## The renderer registry is gone
 
