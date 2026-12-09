@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { observer } from 'mobx-react'
 
+import { bedTriple } from '../util/cssColorParse.ts'
 import { makeStyles } from '../util/tss-react/index.ts'
 import { ColorPopover } from './ColorPicker.tsx'
 import { triggerSwatchStyle } from './colorSwatchStyle.ts'
@@ -14,6 +15,11 @@ const TRIGGER = {
   background: 'none',
   cursor: 'pointer',
 } as const
+
+function swatchBackground(color: string) {
+  const triple = bedTriple(color)
+  return triple ? `rgb(${triple})` : color
+}
 
 const useStyles = makeStyles()(theme => ({
   picker: { position: 'relative' },
@@ -64,7 +70,9 @@ const PopoverPicker = observer(function PopoverPicker({
         aria-label={label}
         className={classes[shape]}
         data-shape={shape}
-        style={{ backgroundColor: isAuto ? 'transparent' : color }}
+        style={{
+          backgroundColor: isAuto ? 'transparent' : swatchBackground(color),
+        }}
         title={
           tooltip === undefined && unset
             ? 'Automatic — click to set a custom color'

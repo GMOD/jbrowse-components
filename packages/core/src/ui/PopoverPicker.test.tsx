@@ -43,6 +43,16 @@ test('Automatic unsets a set color and closes the picker', () => {
   expect(onUnset).toHaveBeenCalledTimes(1)
 })
 
+test('a BED triple paints the swatch, as a color slot reads it', () => {
+  render(
+    <ThemeProvider theme={createJBrowseTheme()}>
+      <PopoverPicker label="Color of g1" color="255,0,0" onChange={() => {}} />
+    </ThemeProvider>,
+  )
+  const swatch = screen.getByRole('button', { name: 'Color of g1' })
+  expect(swatch.style.backgroundColor).toBe('rgb(255, 0, 0)')
+})
+
 test('an automatic color offers no Automatic', () => {
   renderPicker(true)
   expect(screen.queryByRole('button', { name: 'Automatic' })).toBeNull()
