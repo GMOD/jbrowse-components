@@ -114,7 +114,7 @@ const ColorPicker = observer(function ColorPicker({
   const handleChange = (val: string) => {
     setText(val)
     if (isCssColor(val)) {
-      onChange(colord(val).toRgbString())
+      onChange(val)
     }
   }
   return (

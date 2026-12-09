@@ -82,8 +82,9 @@ test('an invalid partial value stays as typed until the color changes', () => {
   expect(input.value).toBe('#00')
 })
 
-test('typing a parseable value commits it as rgb', () => {
-  const { onChange, input } = renderPicker()
-  fireEvent.change(input, { target: { value: '#ff0000' } })
-  expect(onChange).toHaveBeenCalledWith('rgb(255, 0, 0)')
+test('a typed color commits as typed and stays in the box', () => {
+  const { onChange, input } = renderResettable()
+  fireEvent.change(input, { target: { value: 'blue' } })
+  expect(onChange).toHaveBeenCalledWith('blue')
+  expect(input.value).toBe('blue')
 })
