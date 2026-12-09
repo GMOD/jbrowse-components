@@ -1,6 +1,6 @@
 ---
 name: jb-cut-to-mst-handles
-description: "jb becomes handles on the MST tree: setSession is gone (landed); the visibleRegions/visibleBlocks rename has landed; the cut of view/trackModel/visibleRegions/inspect/listTracks/addTrack-showing sits on an unlanded worktree branch, unreviewed; a launchTrack/navToLocString reshape is ruled but unbuilt."
+description: "jb becomes handles on the MST tree: setSession and the visibleRegions/visibleBlocks rename landed; the cut of view/trackModel/visibleRegions/inspect/listTracks/addTrack-showing is rebuilt on main, gated and eval-compared, waiting on review and landing; a launchTrack/navToLocString reshape is ruled but unbuilt."
 ---
 
 # jb cut back to handles on the MST tree
@@ -8,37 +8,45 @@ description: "jb becomes handles on the MST tree: setSession is gone (landed); t
 Colin (2026-12-05): "try to lean into ways where this is just manipulating
 the mobx state tree itself. We don't want to just clone a bunch of
 functionality onto window.jb"; before v5.0.0, breaking model renames are
-allowed. The full briefs and rulings are in `~/agent-evals/briefs-2026-12-05/`
-(`cut-brief.md`, `naming-rulings.md`).
+allowed, and after it this cut is a breaking change. The full briefs and
+rulings are in `~/agent-evals/briefs-2026-12-05/` (`cut-brief.md`,
+`naming-rulings.md`).
 
-## Landed (ff36870221)
+## Landed
 
-`jb.setSession` removed; Web page errors survive a settle-free call; the
-page-error cap evicts by last firing; the eval's route attribution charges
-only calls that ran; agent prose matches the code (single-object
-`getFeatures`, addTrack's `settings` key, `notReady`, `closeView`).
+- `jb.setSession` removed, with the page-error and route-attribution fixes
+  (ff36870221).
+- LGV `visibleRegions` is whole-base, the pixel family `visibleBlocks`
+  (e81d2e42c5, e92754d151). `jbrowse-plugin-tview` already prefers
+  `visibleWholeBaseRegions` and falls back to `visibleRegions`.
 
-## Unlanded branches (worktrees under `.claude/worktrees/`)
+## The cut, built and unlanded
 
-- **The cut, unlanded.** Commits: the model guards
-  (wrong assembly refused in `resolveTrackDisplayChoice` by notify-and-undefined;
-  synteny stack refuses a missing level) and the `session.trackCatalog` getter;
-  then the jb member cut; then a WIP commit (stopped mid-step: callers, prose,
-  the parked idea unfinished). Not reviewed, not gated. Finish it per
-  `cut-brief.md` "How to do each cut", then an Opus review and `jb-test`,
-  `jb-test --types`, `pnpm verify --full` on ada.
-- **The rename, landed (e81d2e42c5, e92754d151).** LGV `visibleRegions` is
-  whole-base (was `visibleWholeBaseRegions`); the pixel family is
-  `visibleBlocks` on the LGV, dotplot axis and ring host.
-  `jbrowse-plugin-tview` already prefers `visibleWholeBaseRegions` and falls
-  back to `visibleRegions`.
+The commits whose subjects open "A view refuses a track on none of its
+assemblies" through "The hotspot-view eval solution", rebased on main
+91fc66088b (gated and eval-compared on 1e5dc44182): the model guards and `session.trackCatalog`, the jb member cut
+and its callers, the briefings, `jb.docs`, MCP texts, skills, website guides,
+the parked idea, and the v5.0.0 changelog's agent section.
+
+Green on 2026-12-09: `jb-test`, `jb-test --types`, `pnpm lint`,
+`pnpm lint:eslint`, `pnpm verify --full`, `pnpm build:esm`, the MCP
+conformance suite against the cut's Desktop build, and every grader the cut
+touched (`selfCheck.ts` and `hostedCheck.ts` fail the same tasks on main and
+the cut: hosted tasks under selfCheck, `ho-` and three `fx-` tasks under
+hostedCheck). The Desktop eval comparison is in
+`ideas/waiting-on-a-number/jb-surface-changes-awaiting-the-eval-matrix.md`:
+no pass-rate loss, fewer errored calls, more returned text.
 
 ## Next
 
-- Pre-cut Desktop eval on main (dev + tutorials, sonnet,
-  `eval:mcp:headless`), then the same on the cut branch; the cut lands only on
-  that comparison. The 2026-12-04 baselines predate 21 JbApi commits.
+- An Opus review of the cut, then Colin's call to land it before the release
+  candidate.
+- `session.trackCatalog` read whole costs the agent tens of thousands of
+  characters; teach `.filter(...).map(t => t.trackId)` in `jb.docs` and the
+  live-model guide's orientation lines, or rerun to see whether it is one
+  run's noise.
 - Reshape branch, after the cut: `view.launchTrack(trackId, { settings,
   level, snapshot, inlineConf })` on LGV and synteny alike, refusing the old
   positional form; `view.navToLocString(input, { assemblyName, grow,
-  showHitTrack })`; `view.getTrack(id)` on every track-holding view.
+  showHitTrack })`, keeping the positional form three store plugins call
+  working; `view.getTrack(id)` on every track-holding view.

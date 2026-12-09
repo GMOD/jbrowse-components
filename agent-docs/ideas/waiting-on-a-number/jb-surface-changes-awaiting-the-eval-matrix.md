@@ -55,8 +55,16 @@ re-implemented a model getter or action are cut, each taught by its tree route
 
 The model guards the tree routes needed went in with it: a view refuses a track
 on none of its assemblies, and a synteny stack's `launchTrack` refuses a level
-it lacks, each with an error notification. The cut lands only after a post-cut
-eval run is compared with a pre-cut run of current main.
+it lacks, each with an error notification.
+
+The comparison it was held for, one sonnet run per arm on 2026-12-09
+(`~/agent-evals/2026-12-09-desktop-{dev,tutorials}-sonnet-{main-1e5dc44,cut-9db994d}`),
+main then cut: dev 23/26 and 23/26, errored calls 8 and 6; tutorials 38/47 and
+42/47, errored calls 46 and 27. The cut runs return more `run_javascript`
+text (dev 92k and 134k characters, tutorials 672k and 810k): agents read
+`session.trackCatalog` whole, records and descriptions, where `jb.listTracks`
+searched, and one dev failure (`empty-session`) picked a gene track off a
+25,000-character dump.
 
 Declined: `applyDisplaySettings` throwing on an unknown key (its doc comment
 says why); `jb.json`, an options-object convention, and helpers for adapter
