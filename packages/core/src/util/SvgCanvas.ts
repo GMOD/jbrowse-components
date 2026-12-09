@@ -291,7 +291,7 @@ export class SvgCanvas {
     const s = `${style}`
     const split = splitPaintAlpha(s)
     if (!split) {
-      return `${name}="${s}"`
+      return `${name}="${escapeXml(s)}"`
     }
     const base = `${name}="${split.color}"`
     return split.opacity < 1

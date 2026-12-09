@@ -142,6 +142,24 @@ test('rgba fill is split into fill + fill-opacity for SVG 1.1 compat', () => {
   expect(svg).not.toContain('fill-opacity="1"')
 })
 
+test('a paint string from a config cannot close its attribute and inject markup', () => {
+  const ctx = new SvgCanvas()
+  const injected =
+    'x"/><foreignObject><img src="x" onerror="alert(1)"/></foreignObject><text fill="'
+
+  ctx.fillStyle = injected
+  ctx.fillRect(0, 0, 10, 10)
+  ctx.fillText('label', 0, 20)
+  ctx.strokeStyle = injected
+  ctx.strokeRect(0, 0, 10, 10)
+
+  const svg = ctx.getSerializedSvg()
+
+  expect(svg).not.toContain('<foreignObject')
+  expect(svg).not.toContain('<img')
+  expect(svg).toContain('fill="x&quot;/&gt;&lt;foreignObject')
+})
+
 test('spaced rgba (MUI alpha / colord) is split too, not emitted raw', () => {
   const ctx = new SvgCanvas()
 
