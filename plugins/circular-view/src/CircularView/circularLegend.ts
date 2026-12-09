@@ -1,4 +1,4 @@
-import { nonEmptyLegendSections } from '@jbrowse/core/ui/legendSpec'
+import { loneSectionTitle } from '@jbrowse/core/ui/colorScale'
 import { coarseStripHTML, getSession } from '@jbrowse/core/util'
 import { getTrackName } from '@jbrowse/core/util/tracks'
 
@@ -106,10 +106,5 @@ export function circularLegendSpec(
  * beside another's.
  */
 export function circularKey(sections: LegendSection[]): LegendSpec {
-  const drawn = nonEmptyLegendSections(sections)
-  const lone = drawn.length === 1 ? drawn[0] : undefined
-  return {
-    title: lone?.summary === undefined ? lone?.title : undefined,
-    sections,
-  }
+  return { title: loneSectionTitle(sections), sections }
 }

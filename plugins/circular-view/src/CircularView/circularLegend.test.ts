@@ -1,3 +1,5 @@
+import { legendSpecOf } from '@jbrowse/core/ui/colorScale'
+import { legendEntries } from '@jbrowse/core/ui/legendSpec'
 import { defaultStyleTheme } from '@jbrowse/core/ui/styleTheme'
 import { types } from '@jbrowse/mobx-state-tree'
 
@@ -202,4 +204,21 @@ test('a key of several sections, or of single-color rows, has no title', () => {
   expect(circularKey([rows, field]).title).toBeUndefined()
   expect(circularKey([rows]).title).toBeUndefined()
   expect(circularKey([{ ...field, items: [] }, rows]).title).toBeUndefined()
+})
+
+test('a lone synteny ramp prints its title once, on the bar', () => {
+  const { sections } = legendSpecOf([
+    {
+      kind: 'ramp',
+      id: 'identity',
+      title: 'Identity',
+      domain: [0, 1],
+      stops: [
+        { offset: 0, color: '#000' },
+        { offset: 1, color: '#fff' },
+      ],
+    },
+  ])
+  const labels = legendEntries(circularKey(sections)).map(e => e.label)
+  expect(labels.filter(label => label === 'Identity')).toHaveLength(1)
 })

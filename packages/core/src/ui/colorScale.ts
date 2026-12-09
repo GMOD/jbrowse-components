@@ -4,6 +4,7 @@ import {
   MAX_LEGEND_CANDIDATES,
   MAX_LEGEND_ITEMS,
   legendSummary,
+  nonEmptyLegendSections,
 } from './legendSpec.ts'
 
 import type {
@@ -218,12 +219,20 @@ function paintedValueCount(entries: readonly CategoricalEntry[]) {
  */
 export function legendSpecOf(scales: ColorScale[]): LegendSpec {
   const drawn = scales.filter(scale => !colorScaleIsEmpty(scale))
+  const sections = drawn.map(scale => sectionOf(scale, drawn.length === 1))
+  return { title: loneSectionTitle(sections), sections }
+}
+
+/**
+ * The box title a key of these sections takes: a lone section's own, unless
+ * its summary line or its ramp's bar already names it.
+ */
+export function loneSectionTitle(sections: readonly LegendSection[]) {
+  const drawn = nonEmptyLegendSections(sections)
   const lone = drawn.length === 1 ? drawn[0] : undefined
-  return {
-    title:
-      lone?.kind === 'categorical' && !lone.summarize ? lone.title : undefined,
-    sections: drawn.map(scale => sectionOf(scale, lone !== undefined)),
-  }
+  return lone?.summary === undefined && !lone?.items.some(item => item.gradient)
+    ? lone?.title
+    : undefined
 }
 
 /**
