@@ -2,6 +2,7 @@ import { LegendSwatchGlyph } from '@jbrowse/core/ui/LegendSwatchGlyph'
 import {
   legendEntries,
   legendGradientCss,
+  legendSwatchKey,
   legendSwatches,
   nonEmptyLegendSections,
 } from '@jbrowse/core/ui/legendSpec'
@@ -42,7 +43,12 @@ const Row = observer(function Row({ entry }: { entry: ColorLegendEntry }) {
       }}
     >
       {legendSwatches(entry).map(swatch => (
-        <svg key={swatch.color} aria-hidden width={SWATCH} height={SWATCH}>
+        <svg
+          key={legendSwatchKey(swatch)}
+          aria-hidden
+          width={SWATCH}
+          height={SWATCH}
+        >
           <LegendSwatchGlyph swatch={swatch} size={SWATCH} />
         </svg>
       ))}

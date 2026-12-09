@@ -363,3 +363,35 @@ test('a resize drag marks the track resizing, not the display', () => {
   fireEvent.pointerUp(bar, { clientY: 0, pointerId: 1 })
   expect(setResizing.mock.calls).toEqual([[true], [false]])
 })
+
+test('a legend row keys two swatches of one color in different shapes apart', () => {
+  const error = jest.spyOn(console, 'error').mockImplementation(() => {})
+  const view = {
+    getTrack: () => ({
+      activeDisplay: {
+        legendSpec: {
+          sections: [
+            {
+              id: 'marks',
+              items: [
+                {
+                  label: 'both',
+                  swatches: [
+                    { color: 'red', shape: 'circle' as const },
+                    { color: 'red', shape: 'square' as const },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      },
+    }),
+  }
+  render(<Legend view={view} trackId="marks" />)
+  expect(
+    screen.getByTestId('embed-legend').querySelectorAll('svg'),
+  ).toHaveLength(2)
+  expect(error).not.toHaveBeenCalled()
+  error.mockRestore()
+})

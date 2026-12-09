@@ -5,7 +5,11 @@ import { useExportFontFamily } from '../svg/constants.ts'
 import { svgSafeId } from '../svg/svgId.ts'
 import { LegendSwatchGlyph } from './LegendSwatchGlyph.tsx'
 import { usePalette } from './PaletteContext.tsx'
-import { legendSwatchColumns, legendSwatches } from './legendSpec.ts'
+import {
+  legendSwatchColumns,
+  legendSwatchKey,
+  legendSwatches,
+} from './legendSpec.ts'
 import { measureLegendText } from './measureLegendText.ts'
 import { alpha } from './palette.ts'
 
@@ -326,7 +330,7 @@ export default function SvgColorLegend({
               <g opacity={entry.hidden ? 0.35 : 1}>
                 {legendSwatches(entry).map((swatch, i) => (
                   <LegendSwatchGlyph
-                    key={`${swatch.shape}-${swatch.color}`}
+                    key={legendSwatchKey(swatch)}
                     swatch={swatch}
                     size={LEGEND_SWATCH}
                     x={SWATCH_LEFT + swatchesWidth(i)}

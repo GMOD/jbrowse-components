@@ -8,6 +8,7 @@ import { LegendSwatchGlyph } from '@jbrowse/core/ui/LegendSwatchGlyph'
 import {
   legendGradientCss,
   legendSwatchColumns,
+  legendSwatchKey,
   legendSwatches,
   nonEmptyLegendSections,
 } from '@jbrowse/core/ui/legendSpec'
@@ -334,7 +335,7 @@ const LegendItemList = observer(function LegendItemList({
             <div className={classes.swatches} style={{ minWidth: columnWidth }}>
               {legendSwatches(item).map(swatch => (
                 <svg
-                  key={`${swatch.shape}-${swatch.color}`}
+                  key={legendSwatchKey(swatch)}
                   width={SWATCH}
                   height={SWATCH}
                 >
