@@ -6,6 +6,7 @@ import corePlugins from '../corePlugins.ts'
 import sessionModelFactory from '../sessionModel/index.ts'
 import rootModelFactory from './rootModel.ts'
 
+import type { LinearBasicDisplayModel } from '@jbrowse/plugin-features'
 import type { LinearSyntenyViewModel } from '@jbrowse/plugin-linear-comparative-view'
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 import type { LinearVariantDisplayModel } from '@jbrowse/plugin-variants'
@@ -18,6 +19,13 @@ jest.mock('../makeWorkerInstance', () => () => {})
 // of the rewrite alone passes while the display they aim at never sees it.
 
 const tracks = [
+  {
+    type: 'FeatureTrack',
+    trackId: 'genes',
+    name: 'genes',
+    assemblyNames: ['volvox'],
+    adapter: { type: 'Gff3TabixAdapter', uri: 'genes.gff3.gz' },
+  },
   {
     type: 'FeatureTrack',
     trackId: 'svs',
@@ -192,6 +200,29 @@ async function loadWiggle(snap: Record<string, unknown>) {
   const { display, notifications } = await load(snap)
   return { display: display as LinearWiggleDisplayModel, notifications }
 }
+
+test('a v4 feature display keeps its label, glyph and chevron toggles', async () => {
+  const display = (
+    await load(
+      v4Session('FeatureTrack', 'genes', {
+        type: 'LinearBasicDisplay',
+        configuration: 'genes-LinearBasicDisplay',
+        trackShowLabels: false,
+        trackShowDescriptions: false,
+        trackSubfeatureLabels: 'below',
+        trackGeneGlyphMode: 'longestCoding',
+        trackDisplayDirectionalChevrons: false,
+        trackDisplayMode: 'compact',
+      }),
+    )
+  ).display as LinearBasicDisplayModel
+  expect(display.showNames).toBe(false)
+  expect(display.showDescriptions).toBe(false)
+  expect(display.subfeatureLabels).toBe('below')
+  expect(display.geneGlyphMode).toBe('representative')
+  expect(display.showChevrons).toBe(false)
+  expect(display.displayMode).toBe('compact')
+})
 
 test('a v4 pileup display on a config.json track keeps its settings', async () => {
   const { display } = await load(

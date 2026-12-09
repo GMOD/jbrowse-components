@@ -77,18 +77,44 @@ function normalizeDisplayMode(value: unknown) {
     : value
 }
 
+// v4's menu toggles, each shadowing the renderer slot it names without `track`
+const V4_TRACK_SETTINGS = {
+  trackShowLabels: 'showLabels',
+  trackShowDescriptions: 'showDescriptions',
+  trackSubfeatureLabels: 'subfeatureLabels',
+  trackDisplayDirectionalChevrons: 'displayDirectionalChevrons',
+}
+
 /**
- * A v4 session's display-instance state: `jexlFiltersSetting`, and the feature
+ * A v4 session's display-instance state: `jexlFiltersSetting`, the feature
  * height preset `trackDisplayMode`, which the config slot `displayMode` holds
- * now.
+ * now, the gene glyph mode, and the label and chevron toggles, lifted as the
+ * renderer slot each shadowed. `trackMaxHeight` drops, as `maxHeight` does.
  */
 export const retiredBasicState: RetiredDisplayState = {
-  keys: [...retiredFilterState.keys, 'trackDisplayMode'],
+  keys: [
+    ...retiredFilterState.keys,
+    'trackDisplayMode',
+    'trackGeneGlyphMode',
+    ...Object.keys(V4_TRACK_SETTINGS),
+  ],
   lift: instance => ({
     ...retiredFilterState.lift(instance),
     ...(typeof instance.trackDisplayMode === 'string'
       ? { displayMode: normalizeDisplayMode(instance.trackDisplayMode) }
       : {}),
+    ...(typeof instance.trackGeneGlyphMode === 'string'
+      ? { geneGlyphMode: legacyGeneGlyphMode(instance.trackGeneGlyphMode) }
+      : {}),
+    ...applyRetiredSpellings(
+      basicRetired,
+      Object.fromEntries(
+        Object.entries(V4_TRACK_SETTINGS).map(([key, slot]) => [
+          slot,
+          instance[key],
+        ]),
+      ),
+    ),
   }),
 }
 
@@ -123,6 +149,7 @@ export const basicRetired: Record<
     typeof value === 'boolean'
       ? { labels: { description: { show: value } } }
       : {},
+  displayDirectionalChevrons: (show: unknown) => ({ chevrons: { show } }),
   subfeatureLabels: (mode: unknown) => ({
     labels: {
       subfeatures:
