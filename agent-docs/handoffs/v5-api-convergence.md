@@ -41,8 +41,11 @@ schema gained and lost per day, shared and `LinearMarkDisplay` apart;
 that embeds it, so read the trend, not the size. An addition or a removal counts
 as a shared-path change, as a respell does.
 
-- The last shared-path change is `LinearBasicDisplay.labels.subfeatures.field`
-  (2026-11-30, +1). Additive. Update this line with the next one.
+- The last shared-path change is the `sort` value `firstOfPairStrand` on
+  `LinearAlignmentsDisplay` and `LGVSyntenyDisplay` (2026-12-04, additive).
+  The one removal since beta.22 is `legend.missingLabel` → `legend.invalid`
+  (2026-12-02), a mark-grammar key only beta.23 shipped. Update this line with
+  the next one.
 - `node scripts/printConfigSpellings.ts` prints the surface on one page, its first
   table each path whose members differ between displays, with the
   ruling on each.
