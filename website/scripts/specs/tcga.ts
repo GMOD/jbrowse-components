@@ -306,7 +306,7 @@ export const tcgaSpecs: ScreenshotSpec[] = [
         {
           type: 'LinearGenomeView',
           assembly: 'hg38',
-          loc: '17:37,500,000-42,000,000',
+          loc: '17:1-83,257,441',
           highlight: ['17:39,688,094-39,728,658'],
           trackLabels: 'offset',
           tracks: [
@@ -351,7 +351,7 @@ export const tcgaSpecs: ScreenshotSpec[] = [
         text: 'amplified',
         anchor: {
           trackId: 'tcga_brca_cnv',
-          loc: '17:39,150,000',
+          loc: '17:55,000,000',
           fracY: 0.06,
         },
       },
