@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 export interface PointerGestureHandlers {
   onPointerDown: (event: React.PointerEvent<HTMLElement>) => void
@@ -51,7 +51,7 @@ export function usePointerGesture<S>(
     | undefined
   >(undefined)
 
-  const handlers = useMemo(() => {
+  const [handlers] = useState(() => {
     function finish(completed: boolean) {
       const active = activeRef.current
       if (!active) {
@@ -147,7 +147,7 @@ export function usePointerGesture<S>(
         finish(false)
       },
     }
-  }, [])
+  })
 
   useEffect(() => handlers.cancel, [handlers])
 
