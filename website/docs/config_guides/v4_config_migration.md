@@ -110,6 +110,7 @@ a file, and fails on a key it does not know.
 | `LinearArcDisplay` | `color`, `renderer` | dropped |
 | `LinearBasicDisplay` | `color3` | `utrs.encoding.color.value` |
 |  | `containerTypes` | `containers.types` |
+|  | `displayDirectionalChevrons` | `chevrons.show` |
 |  | `displayMode: "collapse"`, `displayMode: "reducedRepresentation"` | `displayMode: "normal"` |
 |  | `featureHeight` | `mark.height` |
 |  | `geneGlyphMode: "longest"`, `geneGlyphMode: "longestCoding"` | `geneGlyphMode: "representative"` |
@@ -119,7 +120,13 @@ a file, and fails on a key it does not know.
 |  | `transcriptTypes` | `transcripts.types` |
 |  | type `LinearFeatureDisplay` | `LinearBasicDisplay` |
 |  | `color2`, `impliedUTRs`, `outline` | dropped |
+|  | `trackDisplayDirectionalChevrons` (session) | `chevrons.show` |
 |  | `trackDisplayMode` (session) | `displayMode` |
+|  | `trackGeneGlyphMode` (session) | `geneGlyphMode` |
+|  | `trackShowDescriptions` (session) | `labels.description.show` |
+|  | `trackShowLabels` (session) | `labels.name.show` |
+|  | `trackSubfeatureLabels` (session) | `labels.subfeatures.placement`, `labels.subfeatures.show` |
+|  | `trackMaxHeight` (session) | dropped |
 | `LinearBasicDisplay`, `LinearHicDisplay`, `LinearManhattanDisplay`, `LinearMarkDisplay`, `LinearMultiRowFeatureDisplay`, `LinearVariantDisplay` | `jexlFilters` | `filter` |
 | `LinearBasicDisplay`, `LinearVariantDisplay` | `color1` | `encoding.color.value` |
 |  | `jexlFiltersSetting` (session) | `filter` |

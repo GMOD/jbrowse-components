@@ -117,6 +117,7 @@ An older config may still write these. Each loads without an error, and `jbrowse
 | `containerTypes` | moved into a current slot |
 | `showLabels` | moved into a current slot |
 | `showDescriptions` | moved into a current slot |
+| `displayDirectionalChevrons` | moved into a current slot |
 | `subfeatureLabels` | moved into a current slot |
 | `outline` | ignored |
 | `maxHeight` | ignored |

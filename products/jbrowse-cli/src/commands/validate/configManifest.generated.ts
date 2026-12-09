@@ -3642,6 +3642,7 @@ export const configManifest: ConfigManifest = {
         "containerTypes",
         "showLabels",
         "showDescriptions",
+        "displayDirectionalChevrons",
         "subfeatureLabels",
         "outline",
         "maxHeight",
@@ -13148,8 +13149,11 @@ export const configManifest: ConfigManifest = {
       "passThrough": [
         "bpPerPx",
         "colorByCDS",
+        "highlightsVisible",
+        "labelsVisible",
         "offsetPx",
         "showCytobandsSetting",
+        "showGridlines",
         "trackSelectorType"
       ]
     },
@@ -13262,7 +13266,11 @@ export const configManifest: ConfigManifest = {
       "passThrough": [
         "alpha",
         "colorBy",
+        "drawCIGAR",
+        "drawCIGARMatchesOnly",
         "drawCigar",
+        "drawCurves",
+        "drawLocationMarkers",
         "trackSelectorType"
       ],
       "builtTracksAt": "levels[0].tracks"
@@ -13339,7 +13347,13 @@ export const configManifest: ConfigManifest = {
     ],
     "LinearBasicDisplay": [
       "jexlFiltersSetting",
-      "trackDisplayMode"
+      "trackDisplayDirectionalChevrons",
+      "trackDisplayMode",
+      "trackGeneGlyphMode",
+      "trackMaxHeight",
+      "trackShowDescriptions",
+      "trackShowLabels",
+      "trackSubfeatureLabels"
     ],
     "LinearAlignmentsDisplay": [
       "PileupDisplay",

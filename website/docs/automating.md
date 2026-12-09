@@ -136,7 +136,7 @@ export interface InitState {
 // spec — and type-checked — from the line that declares it.
 //
 // That includes `hideHeader`, `hideHeaderOverview`, `hideNoTracksActive`,
-// `labelsVisible`, `scalebarOnly`, `showCytobands`, `axis` and
+// `scalebarOnly`, `showCytobands`, `axis` and
 // `showTrackOutlines`, which are settable from the menu and are most of what a
 // figure or an embed wants to say. The partition reads the same set off the
 // model at wrap time.

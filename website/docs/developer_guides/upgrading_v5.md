@@ -201,7 +201,7 @@ compatible whatever its state here.
 <!-- prettier-ignore -->
 | Plugin | What breaks |
 | --- | --- |
-| Apollo | `worker eval: ReferenceError: Cannot access 'wu' before initialization` |
+| Apollo | `worker eval: Cannot read properties of undefined (reading 'createElement')` |
 
 <!-- END GENERATED ABI_PLUGIN_BREAKS -->
 
