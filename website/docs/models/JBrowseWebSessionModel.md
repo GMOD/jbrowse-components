@@ -66,7 +66,7 @@ From [ThemeManagerSessionMixin](../thememanagersessionmixin): <span id="volatile
 ## Getters
 
 <details class="inherited-members" data-pagefind-ignore open>
-<summary>42 inherited getters from 11 models</summary>
+<summary>43 inherited getters from 12 models</summary>
 
 From [WebSessionManagementMixin](../websessionmanagementmixin): <span id="getter-savedsessionmetadata">[`savedSessionMetadata`](../websessionmanagementmixin#getter-savedsessionmetadata)</span>
 
@@ -81,6 +81,8 @@ From [AppSessionMixin](../appsessionmixin): <span id="getter-version">[`version`
 From [AssembliesMixin](../assembliesmixin): <span id="getter-takenassemblynames">[`takenAssemblyNames`](../assembliesmixin#getter-takenassemblynames)</span>, <span id="getter-assemblies">[`assemblies`](../assembliesmixin#getter-assemblies)</span>, <span id="getter-assemblynames">[`assemblyNames`](../assembliesmixin#getter-assemblynames)</span>
 
 From [SessionTracksManagerSessionMixin](../sessiontracksmanagersessionmixin): <span id="getter-trackbasesbyid">[`trackBasesById`](../sessiontracksmanagersessionmixin#getter-trackbasesbyid)</span>, <span id="getter-tracks">[`tracks`](../sessiontracksmanagersessionmixin#getter-tracks)</span>, <span id="getter-promotabletrackids">[`promotableTrackIds`](../sessiontracksmanagersessionmixin#getter-promotabletrackids)</span>
+
+From [TracksManagerSessionMixin](../tracksmanagersessionmixin): <span id="getter-trackcatalog">[`trackCatalog`](../tracksmanagersessionmixin#getter-trackcatalog)</span>
 
 From [BaseSessionModel](../basesessionmodel): <span id="getter-jbrowse">[`jbrowse`](../basesessionmodel#getter-jbrowse)</span>, <span id="getter-rpcmanager">[`rpcManager`](../basesessionmodel#getter-rpcmanager)</span>, <span id="getter-configuration">[`configuration`](../basesessionmodel#getter-configuration)</span>, <span id="getter-adminmode">[`adminMode`](../basesessionmodel#getter-adminmode)</span>, <span id="getter-textsearchmanager">[`textSearchManager`](../basesessionmodel#getter-textsearchmanager)</span>, <span id="getter-dialogcomponent">[`DialogComponent`](../basesessionmodel#getter-dialogcomponent)</span>, <span id="getter-dialogprops">[`DialogProps`](../basesessionmodel#getter-dialogprops)</span>, <span id="getter-animationmode">[`animationMode`](../basesessionmodel#getter-animationmode)</span>, <span id="getter-scrollzoom">[`scrollZoom`](../basesessionmodel#getter-scrollzoom)</span>, <span id="getter-numbergrouping">[`numberGrouping`](../basesessionmodel#getter-numbergrouping)</span>
 

@@ -40,6 +40,7 @@ From [SnackbarModel](../snackbarmodel): <span id="volatile-snackbarmessages">[`s
 | --- | --- |
 | <span id="getter-trackbasesbyid">**trackBasesById**</span><br><code>Map&lt;string, TrackConfigEntry&gt;</code> | Each track's base by trackId: the entry its edits diff against. Here the config.json entry, which an edit writes directly. |
 | <span id="getter-tracks">**tracks**</span><br><code>TrackConfigEntry[]</code> |  |
+| <span id="getter-trackcatalog">**trackCatalog**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>{ trackId: string; name: string; type: string; … }[]</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>{ trackId: string; name: string; type: string; assemblyNames: string[]; category: string[]; description: string; }[]</code></pre></dialog></span> | Every track the session can show, as `trackCatalogEntry` records of trackId, name, type, assemblyNames, category and description: `tracks`, the connections' tracks, and each assembly's sequence track, which `tracks` leaves out |
 
 <details class="inherited-members" data-pagefind-ignore>
 <summary>13 inherited getters from 2 models</summary>

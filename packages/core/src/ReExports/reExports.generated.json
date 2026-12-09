@@ -1759,6 +1759,7 @@
       "names": [
         "colorScaleIsEmpty",
         "legendSpecOf",
+        "loneSectionTitle",
         "missingRowLast",
         "rampLabels",
         "summarizePast"
@@ -2009,6 +2010,7 @@
     "@jbrowse/core/ui/legendSpec": {
       "package": "@jbrowse/core",
       "names": [
+        "HIDDEN_LEGEND_ROW_OPACITY",
         "MAX_LEGEND_CANDIDATES",
         "MAX_LEGEND_ITEMS",
         "legendDistinguishesColors",
@@ -5682,6 +5684,7 @@
     "@jbrowse/display-kit/valueRamp": {
       "package": "@jbrowse/display-kit",
       "names": [
+        "loadedValueExtents",
         "numericText",
         "rampEncodingOf",
         "rampKeyScales",

@@ -2752,7 +2752,14 @@ function trackCatalog(session: {
   tracks: TrackConfigEntry[]
   connectionInstances?: { tracks: TrackConfigEntry[] }[]
   assemblies: BaseAssemblyConfigModel[]
-}): { trackId: string; name: string; category: string[]; description: string }[]
+}): {
+  trackId: string
+  name: string
+  type: string
+  assemblyNames: string[]
+  category: string[]
+  description: string
+}[]
 ```
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/tracks.ts)
@@ -2760,8 +2767,9 @@ function trackCatalog(session: {
 ## trackCatalogEntry
 
 A track config as the record a track selector lists: its id, the name it
-shows (`getTrackName`), the category path it nests under and its
-description. Raw member reads, so a frozen entry answers without hydrating.
+shows (`getTrackName`), its track type, the assemblies it is on, the
+category path it nests under and its description. Raw member reads, so a
+frozen entry answers without hydrating.
 
 ```ts
 import { trackCatalogEntry } from '@jbrowse/core/util/tracks'
@@ -2769,7 +2777,14 @@ import { trackCatalogEntry } from '@jbrowse/core/util/tracks'
 function trackCatalogEntry(
   conf: AnyTrackConfig,
   session: { assemblies: BaseAssemblyConfig[] },
-): { trackId: string; name: string; category: string[]; description: string }
+): {
+  trackId: string
+  name: string
+  type: string
+  assemblyNames: string[]
+  category: string[]
+  description: string
+}
 ```
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/tracks.ts)
