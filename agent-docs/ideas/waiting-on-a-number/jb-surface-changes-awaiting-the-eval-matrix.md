@@ -1,6 +1,6 @@
 ---
 name: jb-surface-changes-awaiting-the-eval-matrix
-description: "Changes to what an agent types or is told through `jb`, each an A/B against the kept eval baseline: a shorter `jb.help`, a Web result envelope, `applyDisplaySettings({ type })` switching display, skipping the idle settle; the cut of the helpers the tree already answers, decided and waiting on its own A/B."
+description: "Changes to what an agent types or is told through `jb`, each an A/B against the kept eval baseline: a shorter `jb.help`, a Web result envelope, `applyDisplaySettings({ type })` switching display, skipping the idle settle."
 ---
 
 # `jb` surface changes awaiting the eval matrix
