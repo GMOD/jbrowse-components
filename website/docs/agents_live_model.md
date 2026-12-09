@@ -73,7 +73,8 @@ The model routes:
   linear view, or restyles a shown one; settings go **third**, since the second
   slot is the track's snapshot. A track on none of the view's assemblies, and a
   settings key that did not land, reach the settle's `notifications`. On a
-  synteny view, `view.trackContainers[i].launchTrack(...)` puts it on band `i`.
+  synteny view, `view.trackContainers[i].launchTrack(...)` puts it on band `i`,
+  and refuses a track between two other assemblies.
 - `view.getTrack(trackId)` is a linear view's shown track, or `undefined`.
 - `view.visibleRegions` is the visible region in whole bases
   (`{ assemblyName, refName, start, end }`); it throws until the view has a
