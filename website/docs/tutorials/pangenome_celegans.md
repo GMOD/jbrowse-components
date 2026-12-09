@@ -247,7 +247,7 @@ dies when its father has the element and it inherits no _zeel-1_. Lee et al.
 haplotypes differ from N2's at many sites. CB4856 and other strains of the panel
 lack the 19 kb.
 
-- Type `chrI:2,336,001-2,360,000` into the location box and turn on the gene
+- Type `chrI:2,336,001-2,366,000` into the location box and turn on the gene
   track, the callset and the graph track.
 - Right-click the record over _zeel-1_ and _peel-1_ and pick **Sort rows by
   genotype here**, which groups the rows by allele.
@@ -256,7 +256,7 @@ lack the 19 kb.
 - In the graph track's menu, open **Graph settings...** and set **Bubble
   spread** to **Compress lengths**, so the kb and bp segments fit one pane.
 
-<Figure caption="peel-1 and zeel-1 with the callset sorted at its record over the element, one row per strain: grey rows share N2's element, blue rows lack it. On the graph track, the callout marks the element, which is the arc the strains without it skip." src="/img/pangenome/worm_peel1.png" />
+<Figure caption="peel-1 and zeel-1 with the callset sorted at its record over the element, one row per strain: grey rows share N2's element, blue rows lack it. Right of the element, three of the blue rows carry a second record inside a nekl-1 intron. On the graph track, the callout marks the element, which is the arc the strains without it skip." src="/img/pangenome/worm_peel1.png" />
 
 Each strain without the element takes a short path through the hyper-divergent
 block, and the paths differ among groups of strains, so the callset lists them
@@ -422,6 +422,19 @@ the track draws the threads below the lanes:
 Threads drawn side by side pass through the same segments, and a thread that
 leaves the others passes through segments they skip. DL238's thread skips every
 gene of the loop, _pha-1_ among them, as its 6.5 kb allele does in the callset.
+
+The same tracks at _peel-1_ show what the strains without the element carry in
+its place and whether the genes beside it survive:
+
+- Type `chrI:2,336,001-2,366,000` into the location box.
+- Set **Bubble spread** back to **Proportional**, so the element's arc draws at
+  its length.
+
+<Figure caption="peel-1 and zeel-1 with CB4856, DL238 and QX1211 as lanes over their threads. ce11's thread alone takes the arc holding both genes, and no strain's lane has either. Past the arc, nekl-1 draws gold on CB4856 and DL238 and red on QX1211; ugt-31, left of it, draws red on all three." src="/img/pangenome/worm_peel1_threads.png" />
+
+Liftoff places neither _zeel-1_ nor _peel-1_ on any of the three assemblies.
+_nekl-1_, the next gene, is whole on CB4856 and DL238 and under 95% identical on
+QX1211, one of the three strains with the callset's second record inside it.
 
 ### Lift ce11's genes onto each strain {#lane-genes}
 

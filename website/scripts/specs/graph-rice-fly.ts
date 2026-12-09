@@ -54,6 +54,7 @@ interface Locus {
   sortAt: number
   graphSpan?: number
   genes?: boolean
+  geneHeight?: number
   annotations?: Annotation[]
   highlight?: Record<string, unknown>[]
   rowsPerSample?: boolean
@@ -68,6 +69,7 @@ function locusSpec({
   sortAt,
   graphSpan,
   genes = true,
+  geneHeight = 70,
   annotations,
   highlight,
   rowsPerSample,
@@ -85,7 +87,7 @@ function locusSpec({
           assembly: species.assembly,
           loc,
           tracks: [
-            ...(genes ? [{ trackId: species.genes, height: 70 }] : []),
+            ...(genes ? [{ trackId: species.genes, height: geneHeight }] : []),
             {
               trackId: species.vcf,
               height: species.vcfHeight,
@@ -111,7 +113,7 @@ function locusSpec({
     readyTimeout: 300000,
     viewportWidth: 1400,
     viewportHeight:
-      (genes ? 330 : 250) +
+      (genes ? 260 + geneHeight : 250) +
       species.vcfHeight +
       (graphSpan ? graphHeight + 80 : 0),
     tooltip: 'hide',
@@ -135,10 +137,16 @@ function threadsSpec({
   name,
   loc,
   strains,
+  spread = 'compress',
+  geneHeight = 170,
+  graphHeight = 520,
 }: {
   name: string
   loc: string
   strains: Record<string, string>
+  spread?: string
+  geneHeight?: number
+  graphHeight?: number
 }): ScreenshotSpec {
   const refName = loc.split(':')[0]!
   const names = Object.keys(strains)
@@ -154,20 +162,20 @@ function threadsSpec({
           assembly: 'ce11',
           loc,
           tracks: [
-            { trackId: worm.genes, height: 170 },
+            { trackId: worm.genes, height: geneHeight },
             {
               trackId: WALK_TRACK.trackId,
               type: 'MultiWaySyntenyDisplay',
               height: 290,
             },
             graphTrack(WALK_COPY_TRACK.trackId, {
-              layout: { mode: 'force', spread: 'compress' },
+              layout: { mode: 'force', spread },
               walks: [
                 { name: `ce11#1#${refName}` },
                 ...names.map(n => ({ name: `${n}#1#${strains[n]}` })),
               ],
               heightMode: 'fit',
-              height: 520,
+              height: graphHeight,
             }),
           ],
         },
@@ -176,7 +184,7 @@ function threadsSpec({
     readySelector: `body:has(${GRAPH_DRAWN}) [data-testid$="-${WALK_TRACK.trackId}"] ${displaySettled('multiway-synteny-display')}`,
     readyTimeout: 240000,
     viewportWidth: 1400,
-    viewportHeight: 1280,
+    viewportHeight: 590 + geneHeight + graphHeight,
     tooltip: 'hide',
     actions: [{ type: 'waitForAppSettled', timeout: 180000 }, PARK_CURSOR],
   }
@@ -236,6 +244,7 @@ const QSW5_RECORD = 'chr5:5,380,100'
 const PUP1_RECORD = 'chr12:15,866,630'
 const CYP28D1_RECORD = 'chr2L:5,211,800'
 const PEEL1_RECORD = 'chrI:2,348,000'
+const NEKL1_RECORD = 'chrI:2,359,450'
 const SUP35_RECORD = 'chrIII:11,120,000'
 const GLC1_EDGE = 'chrV:16,211,700'
 const PLG1_RECORD = 'chrIII:8,857,000'
@@ -366,20 +375,28 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   // ALEN 19114 (ce11, the element: node 3558), then eight paths of 1,078
   // to 3,586 bp, each a strain group's haplotype without it; CB4856's is the
   // 2,610 bp allele 4. Rows per sample paint all eight one color: 23 strains
-  // carry the element as N2 does, 16 lack it.
+  // carry the element as N2 does, 16 lack it. ECA396, ECA36 and QX1211 also
+  // have the record at 2,359,282, 289 or 392 bp between two nekl-1 exons. No
+  // gene callouts: a pill by peel-1 covers the track's nekl-1 label.
   locusSpec({
     name: 'pangenome/worm_peel1',
     species: worm,
     rowsPerSample: true,
-    loc: 'chrI:2,336,001-2,360,000',
+    loc: 'chrI:2,336,001-2,366,000',
     sortAt: 2_348_000,
-    graphSpan: 24_000,
+    graphSpan: 30_000,
+    geneHeight: 110,
     annotations: [
-      geneCallout(worm, 'zeel-1', 'zeel-1'),
-      geneCallout(worm, 'peel-1', 'peel-1'),
       rowCallout(worm, PEEL1_RECORD, 'CB4856', '16 strains without it', 300),
       rowCallout(worm, PEEL1_RECORD, 'AB1', "23 with N2's element", 300),
-      graphCallout(worm, '3558+', "N2's 19 kb element", 200, -60),
+      rowCallout(
+        worm,
+        NEKL1_RECORD,
+        'ECA36',
+        '3 also lack part of a nekl-1 intron',
+        -300,
+      ),
+      graphCallout(worm, '3558+', "N2's 19 kb element", -140, -75),
     ],
   }),
   // ALEN 8869 (ce11, the Cer1: node 37378), 1 and 1: the plugging
@@ -626,6 +643,22 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   // the build writes off each assembly's GAF. ce11 and CB4856 run the loop
   // holding sup-35 and pha-1; DL238 passes under it; QX1211 takes its own
   // sequence at sup-35's stretch and at pha-1's.
+  // Alleles 4, 7 and 3 of the element's record. Liftoff places neither zeel-1
+  // nor peel-1 on any of the three, nekl-1 at 99% identity on CB4856 and DL238
+  // and 91% on QX1211, and ugt-31 at 92% on all three. Proportional spread:
+  // compressed, the 19 kb arc is no longer than the paths under it.
+  threadsSpec({
+    name: 'pangenome/worm_peel1_threads',
+    loc: 'chrI:2,336,001-2,366,000',
+    spread: 'auto',
+    geneHeight: 110,
+    graphHeight: 360,
+    strains: {
+      CB4856: 'chrI',
+      DL238: 'CAWUDZ010000001.1',
+      QX1211: 'CAWUEN010000001.1',
+    },
+  }),
   threadsSpec({
     name: 'pangenome/worm_sup35_threads',
     loc: 'chrIII:11,100,001-11,145,000',
