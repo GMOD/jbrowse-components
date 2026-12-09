@@ -34,9 +34,19 @@ const SEGMENTS_TRACK = 'hprc_minigraph_segments'
 const HPRC_ALLELE = 's348700+'
 const ALLELE_RING = 26
 
-// A tandem-repeat record's 6px bar at the top of its 40px track. Its label
-// lists every allele, so `{ feature }` has no name to match.
-const RECORD_BAR = { fracY: 0, dy: 3 }
+// A tandem-repeat record's 6px bar at the top of the records band, with the
+// genotype rows hidden so no chip row heads the band. Its label lists every
+// allele, so `{ feature }` has no name to match.
+const RECORDS_ONLY = {
+  type: 'LinearVariantDisplay',
+  genotypes: { show: false },
+  height: 40,
+}
+const RECORD_BAR = {
+  band: '[data-testid="records_band"]',
+  fracY: 0,
+  dy: 4,
+}
 
 // The block between FLNA and EMD's inverted repeats, which
 // `hprc-v2.1-mc-grch38.bubbles.bed.gz` flags as an inversion.
@@ -753,7 +763,7 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
           tracks: [
             {
               trackId: 'hprc_kiv2_copies_all',
-              height: 40,
+              ...RECORDS_ONLY,
             },
           ],
         },
@@ -808,7 +818,7 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
           tracks: [
             {
               trackId: 'hprc_abca7_cnvtr',
-              height: 40,
+              ...RECORDS_ONLY,
             },
           ],
         },
