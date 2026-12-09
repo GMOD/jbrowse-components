@@ -197,7 +197,7 @@ test('with no color drawn the table has no swatch column, and a pin set from the
     screen.getByRole('button', { name: 'Color of a', hidden: true }),
   ).toBeTruthy()
   await waitFor(() => {
-    expect(display.rowColorPins.get('a')).toBe('rgb(255, 0, 0)')
+    expect(display.rowColorPins.get('a')).toBe('#ff0000')
   })
   fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Escape' })
   fireEvent.click(screen.getByRole('button', { name: 'b menu' }))
