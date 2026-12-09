@@ -295,8 +295,6 @@ export const tcgaSpecs: ScreenshotSpec[] = [
     ),
   },
 
-  // The near-white neutral leaves the balanced majority looking like an
-  // unloaded track, so a callout names it.
   {
     mode: 'url',
     name: 'tcga/cohort_cnv_erbb2',
@@ -332,28 +330,18 @@ export const tcgaSpecs: ScreenshotSpec[] = [
     viewportWidth: 1500,
     viewportHeight: 1024,
     diffThreshold: 0.02,
-    // Clustering decides where the colored bands end (~0.36 of the display), so
-    // fracY 0.44 lands in the pale band with the boundary above it. An arrow
-    // into the pale band read as a broken annotation.
     annotations: [
       {
         type: 'text',
-        text: 'balanced: the largest group, painted near-white',
-        anchor: {
-          trackId: 'tcga_brca_cnv',
-          fracY: 0.44,
-          alignX: 'left',
-          dx: 430,
-        },
-      },
-      {
-        type: 'text',
         text: 'amplified',
+        leader: true,
         anchor: {
           trackId: 'tcga_brca_cnv',
-          loc: '17:55,000,000',
-          fracY: 0.06,
+          loc: '17:39,700,000',
+          fracY: 0.05,
         },
+        dx: 160,
+        dy: 60,
       },
     ],
   },
