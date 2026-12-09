@@ -279,7 +279,7 @@ try {
   // script must not accumulate duplicates.
   const bam = path.join(repoRoot, 'test_data/volvox/volvox-sorted.bam')
   const added = await run(`
-    const added = jb.addTrack({ location: ${JSON.stringify(bam)} })
+    const added = await jb.addTrack({ location: ${JSON.stringify(bam)} })
     const view = jb.session.views[0]
     await view.launchTrack(added.trackId)
     return { ...added, shown: !!view.getTrack(added.trackId) }`)

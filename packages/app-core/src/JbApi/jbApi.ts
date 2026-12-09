@@ -1657,7 +1657,8 @@ export function createJbApi(
       reported(await addView(pluginManager, live(), spec, settleMs, signal)),
     fitToWindow: async (settleMs = 30_000) =>
       reported(await fitToWindow(live(), settleMs, { signal })),
-    addTrack: (opts: AddTrackOptions) => addTrack(pluginManager, live(), opts),
+    addTrack: async (opts: AddTrackOptions) =>
+      reported(addTrack(pluginManager, live(), opts)),
     getFeatures: async (fetchArgs: GetFeaturesOptions, ...extra: never[]) => {
       refuseUntaken(
         'jb.getFeatures',

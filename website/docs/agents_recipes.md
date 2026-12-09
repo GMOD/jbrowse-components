@@ -487,7 +487,7 @@ track to the session's tracks; `view.launchTrack` shows it. A GEO bigWig on the
 open hg38 session:
 
 ```js
-const added = jb.addTrack({
+const added = await jb.addTrack({
   location:
     'https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM6703nnn/GSM6703858/suppl/GSM6703858_ATAC-DMSO-Human-1.bigwig',
   name: 'ATAC-seq, DMSO rep 1',

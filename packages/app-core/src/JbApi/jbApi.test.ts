@@ -821,30 +821,30 @@ describe('addTrack in a browser', () => {
   } as unknown as AbstractSessionModel
   const pluginManager = { rootModel: { session } } as unknown as PluginManager
 
-  it('refuses a local path, naming what to do instead', () => {
-    expect(() =>
+  it('refuses a local path, naming what to do instead', async () => {
+    await expect(
       createJbApi(pluginManager).addTrack({ location: '/data/x.bam' }),
-    ).toThrow(/local path/)
+    ).rejects.toThrow(/local path/)
   })
 
   // a relative path resolves against the app's own working directory, which
   // under a packaged app is "/", so the track reports its failure only at
   // first fetch, through the display
-  it('refuses a relative path before anything else', () => {
-    expect(() =>
+  it('refuses a relative path before anything else', async () => {
+    await expect(
       createJbApi(pluginManager).addTrack({ location: 'data/x.bam' }),
-    ).toThrow(/"data\/x.bam" is relative/)
-    expect(() =>
+    ).rejects.toThrow(/"data\/x.bam" is relative/)
+    await expect(
       createJbApi(pluginManager).addTrack({ location: 'genes_typo' }),
-    ).toThrow(
+    ).rejects.toThrow(
       /; a track the catalog holds is shown with view.launchTrack\(trackId\), and jb.session.trackCatalog lists them\.$/,
     )
-    expect(() =>
+    await expect(
       createJbApi(pluginManager).addTrack({ location: '~/x.bam' }),
-    ).toThrow(/is relative/)
+    ).rejects.toThrow(/is relative/)
   })
 
-  it('adds a stacked list of bigWig URLs as one MultiQuantitativeTrack, and answers what it added', () => {
+  it('adds a stacked list of bigWig URLs as one MultiQuantitativeTrack, and answers what it added through a promise', async () => {
     const added: Record<string, unknown>[] = []
     const stacking = {
       ...session,
@@ -855,11 +855,11 @@ describe('addTrack in a browser', () => {
     const jb = createJbApi({
       rootModel: { session: stacking },
     } as unknown as PluginManager)
-    expect(
-      jb.addTrack({
-        location: ['https://x.org/a.bw', 'https://x.org/b.bigwig'],
-      }),
-    ).toEqual({
+    const answer = jb.addTrack({
+      location: ['https://x.org/a.bw', 'https://x.org/b.bigwig'],
+    })
+    expect(answer).toBeInstanceOf(Promise)
+    expect(await answer).toEqual({
       trackId: added[0]!.trackId,
       trackType: 'MultiQuantitativeTrack',
       assembly: 'volvox',
@@ -876,53 +876,55 @@ describe('addTrack in a browser', () => {
     })
   })
 
-  it('refuses a list that is not all bigWigs', () => {
-    expect(() =>
+  it('refuses a list that is not all bigWigs', async () => {
+    await expect(
       createJbApi(pluginManager).addTrack({
         location: ['https://x.org/a.bw', 'https://x.org/b.bam'],
       }),
-    ).toThrow(/not bigWig: https:\/\/x.org\/b.bam/)
+    ).rejects.toThrow(/not bigWig: https:\/\/x.org\/b.bam/)
   })
 
   // Four of 32 eval runs called jb.addTrack with the trackId of a track
   // already in the catalog, meaning "show this", and one wrote that trackId
   // where the location goes: showing is view.launchTrack's
-  it('refuses what showing took, naming launchTrack', () => {
+  it('refuses what showing took, naming launchTrack', async () => {
     const jb = createJbApi(pluginManager)
-    expect(() =>
+    await expect(
       // @ts-expect-error the showing keys being refused
       jb.addTrack({ trackId: 'volvox_alignments', settings: { height: 9 } }),
-    ).toThrow(
+    ).rejects.toThrow(
       "jb.addTrack adds a file to the session's tracks and shows nothing, so it does not take trackId, settings: show it, or any catalog track, with await view.launchTrack(trackId, {}, settings) on a linear view, or view.trackContainers[i].launchTrack(trackId, {}, settings) on a synteny band",
     )
-    expect(() =>
+    await expect(
       // @ts-expect-error the showing keys being refused
       jb.addTrack({ location: 'https://x.org/a.bw', show: false }),
-    ).toThrow(/does not take show: show it, or any catalog track/)
-    expect(() => jb.addTrack({ location: 'volvox_alignments' })).toThrow(
+    ).rejects.toThrow(/does not take show: show it, or any catalog track/)
+    await expect(
+      jb.addTrack({ location: 'volvox_alignments' }),
+    ).rejects.toThrow(
       '"volvox_alignments" is a trackId the catalog holds, and location takes a URL or an absolute path: show it, or any catalog track, with await view.launchTrack(trackId, {}, settings)',
     )
-    expect(() => jb.addTrack({})).toThrow(
+    await expect(jb.addTrack({})).rejects.toThrow(
       /needs a location, .*; a track the catalog already holds needs no adding/,
     )
   })
 
-  it('refuses a key it does not take, and a value of the wrong type', () => {
+  it('refuses a key it does not take, and a value of the wrong type', async () => {
     const jb = createJbApi(pluginManager)
-    expect(() =>
+    await expect(
       // @ts-expect-error the key being refused
       jb.addTrack({ location: 'https://x.org/a.bw', label: 'A' }),
-    ).toThrow(
+    ).rejects.toThrow(
       'jb.addTrack does not take label — it takes location, index, assembly, name',
     )
-    expect(() =>
+    await expect(
       // @ts-expect-error the number being refused
       jb.addTrack({ location: 'https://x.org/a.bw', name: 7 }),
-    ).toThrow('jb.addTrack takes name as a string — got 7')
-    expect(() =>
+    ).rejects.toThrow('jb.addTrack takes name as a string — got 7')
+    await expect(
       // @ts-expect-error a bare string is not the options object
       jb.addTrack('https://x.org/a.bw'),
-    ).toThrow(
+    ).rejects.toThrow(
       /jb.addTrack takes one object, as jb.addTrack\(\{ location \}\), of location, index, assembly, name — got "https:\/\/x.org\/a.bw"/,
     )
   })
