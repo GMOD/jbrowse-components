@@ -140,13 +140,13 @@ Two things follow for a plugin author:
   the plugin's module scope. jbrowse-web reports it as one notification and
   opens the session without the plugin.
 
+The plugin `exports` objects went in the same change, since what they held is a
+named export of the plugin package — see the next section.
+
 `@jbrowse/display-kit`, `@jbrowse/display-ui` and `@jbrowse/render-core` stay
 `@experimental` in v5: a minor release can rename or remove what they export, so
 a plugin that builds a display on them should expect to rebuild on upgrade.
 `@jbrowse/core` carries the compatibility promise.
-
-The plugin `exports` objects went in the same change, since what they held is a
-named export of the plugin package — see the next section.
 
 ## Names removed from the re-export ABI
 

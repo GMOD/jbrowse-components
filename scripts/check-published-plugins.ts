@@ -210,11 +210,15 @@ function evaluateInWorkerRealm(
   realm.self = realm
   realm.globalThis = realm
   try {
-    const run: (self: unknown, global: unknown, exports: unknown) => void =
-      vm.runInThisContext(
-        `(function (self, globalThis, JBrowseExports) {${src}\n})`,
-        { filename: 'plugin.umd.js' },
-      )
+    const run: (
+      self: unknown,
+      global: unknown,
+      exports: unknown,
+      ...hidden: undefined[]
+    ) => void = vm.runInThisContext(
+      `(function (self, globalThis, JBrowseExports, global, process, Buffer, window, document) {${src}\n})`,
+      { filename: 'plugin.umd.js' },
+    )
     run.call(realm, realm, realm, JBrowseExports)
     return undefined
   } catch (e) {

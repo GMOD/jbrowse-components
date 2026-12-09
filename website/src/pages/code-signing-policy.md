@@ -18,9 +18,11 @@ signed from a developer's machine.
 
 ## What carries a signature
 
-- **Windows**: the installer, and the `jbrowse-desktop.exe` it installs, are
-  signed with a certificate issued to SignPath Foundation, which is therefore
-  the publisher Windows names.
+- **Windows**: unsigned for now, so Windows may say it protected your PC (choose
+  More info, then Run anyway). Once SignPath's release-signing policy is in
+  place, the installer and the `jbrowse-desktop.exe` it installs are signed with
+  a certificate issued to SignPath Foundation, which is then the publisher
+  Windows names.
 - **macOS**: the `.dmg` and `.zip` are signed with an Apple Developer ID held by
   the Evolutionary Software Foundation, then notarized and stapled by Apple.
 - **Linux**: the AppImage carries no signature.

@@ -6,7 +6,7 @@
  * Produces:
  * - Linux: AppImage + latest-linux.yml
  * - macOS: DMG + ZIP + latest-mac.yml (with code signing & notarization)
- * - Windows: NSIS EXE + latest.yml (with code signing)
+ * - Windows: NSIS EXE + latest.yml (signed through SignPath once release-signing is on)
  *
  * Auto-updates work via electron-updater reading latest*.yml from GitHub releases
  */
@@ -32,7 +32,9 @@ function printBanner(platforms: string[], phase: Phase) {
   console.log(`Platforms: ${platforms.join(', ')}`)
   console.log(`Phase: ${phase}`)
   console.log(`macOS signing: ${macSign}`)
-  console.log('Windows signing: SignPath, from windows-desktop.yml')
+  console.log(
+    `Windows signing: ${process.env.WINDOWS_RELEASE_SIGNED ? 'SignPath release-signing' : 'none in this phase (SignPath signs between phases in windows-desktop.yml)'}`,
+  )
 }
 
 function printResults() {

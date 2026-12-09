@@ -241,9 +241,9 @@ Steps 1-3 and 5 are yours; step 4 is CI running unattended off the tag.
    published tarball.
 
 `pnpm releasenotes [--tag v4.3.1]` prints the body `release.yml` generates, to
-eyeball locally. The release adds one line under it — the code signing
-attribution SignPath's terms ask for on any page the binaries are downloaded
-from.
+eyeball locally. A release whose Windows build is release-signed adds one line
+under it — the code signing attribution SignPath's terms ask for on any page the
+binaries are downloaded from.
 
 ## Figures in a draft
 

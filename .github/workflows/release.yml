@@ -278,8 +278,8 @@ jobs:
   publishprerelease:
     name: Publish the prerelease
     needs: [createrelease, verifydesktop]
-    # Stated outright: the implicit success() reads a skipped buildwindows
-    # upstream of verifydesktop as a reason to skip this job too.
+    # Stated outright: the implicit success() reads any skipped job upstream of
+    # verifydesktop as a reason to skip this job too.
     if: >-
       !cancelled() && needs.verifydesktop.result == 'success' &&
       needs.createrelease.outputs.prerelease == 'true'
