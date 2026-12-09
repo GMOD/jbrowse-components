@@ -269,7 +269,10 @@ function makeView(tracks: { trackId: string; name: string; type: string }[]) {
   // the env carries the plugin manager, which the highlight layer reaches for
   // through `getEnv` to fold in whatever plugins contribute to a figure
   const view = Session.create(
-    { configuration: {}, tracks },
+    {
+      configuration: {},
+      tracks: tracks.map(track => ({ ...track, assemblyNames: ['volvox'] })),
+    },
     { pluginManager: stubManager },
   ).setView(
     LinearGenomeModel.create({
