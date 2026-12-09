@@ -44,8 +44,9 @@ export function drawnConnectionKeySections(
   })
   return [
     {
+      id: 'calls',
       title: 'Calls',
-      rows: drawsVariantCall
+      items: drawsVariantCall
         ? [
             {
               key: VARIANT_JUNCTION_LABEL,
@@ -55,21 +56,6 @@ export function drawnConnectionKeySections(
           ]
         : [],
     },
-    { title: 'Reads', rows: connectionKeyRows(styled) },
-  ].filter(section => section.rows.length > 0)
-}
-
-// The same key as one list of rows, each section under a heading row when
-// there is more than one.
-export function drawnConnectionKey(
-  model: BreakpointViewModel,
-  theme: JBrowsePalette,
-  trackIds?: string[],
-) {
-  const sections = drawnConnectionKeySections(model, theme, trackIds)
-  return sections.flatMap(({ title, rows }) =>
-    sections.length > 1
-      ? [{ key: title, label: title, color: undefined }, ...rows]
-      : rows,
-  )
+    { id: 'reads', title: 'Reads', items: connectionKeyRows(styled) },
+  ].filter(section => section.items.length > 0)
 }

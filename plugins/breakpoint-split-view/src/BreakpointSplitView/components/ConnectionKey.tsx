@@ -6,7 +6,7 @@ import { observer } from 'mobx-react'
 import { drawnConnectionKeySections } from './drawnConnectionKey.ts'
 
 import type { BreakpointViewModel } from '../model.ts'
-import type { drawnConnectionKey } from './drawnConnectionKey.ts'
+import type { ColorLegendEntry } from '@jbrowse/core/ui/legendSpec'
 
 const useStyles = makeStyles()(theme => ({
   key: {
@@ -54,12 +54,12 @@ const ConnectionKey = observer(function ConnectionKey({
   const sections = drawnConnectionKeySections(model, usePalette())
   return sections.length > 0 ? (
     <div className={classes.key} data-testid="connection-key">
-      {sections.map(({ title, rows }) => (
-        <span key={title} className={classes.section}>
+      {sections.map(({ id, title, items }) => (
+        <span key={id} className={classes.section}>
           {sections.length > 1 ? (
             <span className={classes.title}>{title}</span>
           ) : null}
-          {rows.map(({ key, color, label }) => (
+          {items.map(({ key, color, label }) => (
             <span key={key} className={classes.entry}>
               <span className={classes.swatch} style={{ background: color }} />
               {label}
@@ -76,7 +76,7 @@ export function SvgConnectionKey({
   x,
   maxHeight,
 }: {
-  rows: ReturnType<typeof drawnConnectionKey>
+  rows: ColorLegendEntry[]
   x: number
   maxHeight: number
 }) {

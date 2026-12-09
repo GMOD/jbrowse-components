@@ -2,18 +2,22 @@ import { pageLayout } from '@jbrowse/plugin-linear-genome-view'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
 
-import { drawnConnectionKey } from './components/drawnConnectionKey.ts'
+import { drawnConnectionKeySections } from './components/drawnConnectionKey.ts'
 import { breakpointPageSubject } from './svgcomponents/pageSubject.ts'
 
 import type { BreakpointViewModel } from './model.ts'
 
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 jest.mock('./components/drawnConnectionKey.ts', () => ({
-  drawnConnectionKey: jest.fn(() => []),
+  drawnConnectionKeySections: jest.fn(() => []),
 }))
 
-const KEY_ROWS = [
-  { key: 'Variant call', color: '#ff0000', label: 'Variant call' },
+const KEY_SECTIONS = [
+  {
+    id: 'calls',
+    title: 'Calls',
+    items: [{ key: 'Variant call', color: '#ff0000', label: 'Variant call' }],
+  },
 ]
 
 const assembly = {
@@ -51,8 +55,8 @@ async function launch() {
   return view
 }
 
-function withKeyRows(rows: typeof KEY_ROWS) {
-  jest.mocked(drawnConnectionKey).mockReturnValue(rows)
+function withKeySections(sections: typeof KEY_SECTIONS) {
+  jest.mocked(drawnConnectionKeySections).mockReturnValue(sections)
 }
 
 function rootSize(svg: string) {
@@ -68,7 +72,7 @@ function keyTransform(svg: string) {
 }
 
 test('no key rows, no gutter', async () => {
-  withKeyRows([])
+  withKeySections([])
   const view = await launch()
   const svg = await view.exportSvg({ save: false })
 
@@ -80,11 +84,11 @@ test('no key rows, no gutter', async () => {
 })
 
 test('the key sits in the gutter beside the first row and widens the figure by it', async () => {
-  withKeyRows([])
+  withKeySections([])
   const view = await launch()
   const without = rootSize(await view.exportSvg({ save: false }))
 
-  withKeyRows(KEY_ROWS)
+  withKeySections(KEY_SECTIONS)
   const gutter = breakpointPageSubject(view, {}).legendWidth!(
     undefined,
     undefined,
@@ -103,9 +107,9 @@ test('the key sits in the gutter beside the first row and widens the figure by i
 test('a page export solves the plot width against the key', async () => {
   const view = await launch()
   const opts = { pageWidth: '183mm' }
-  withKeyRows([])
+  withKeySections([])
   const plain = pageLayout(breakpointPageSubject(view, opts), opts)!
-  withKeyRows(KEY_ROWS)
+  withKeySections(KEY_SECTIONS)
   const keyed = pageLayout(breakpointPageSubject(view, opts), opts)!
 
   expect(keyed.plotPx).toBeLessThan(plain.plotPx)

@@ -1,12 +1,13 @@
 import { awaitGateReady } from '@jbrowse/core/svg/svgReady'
 import { svgColorLegendWidth } from '@jbrowse/core/ui/SvgColorLegend'
+import { legendEntries } from '@jbrowse/core/ui/legendSpec'
 import { resolvePalette } from '@jbrowse/core/ui/palette'
 import {
   getRowHeaderLayout,
   lgvSvgLayoutOptions,
 } from '@jbrowse/plugin-linear-genome-view'
 
-import { drawnConnectionKey } from '../components/drawnConnectionKey.ts'
+import { drawnConnectionKeySections } from '../components/drawnConnectionKey.ts'
 import { trackIdOf } from '../util.ts'
 
 import type { BreakpointViewModel } from '../model.ts'
@@ -51,11 +52,13 @@ export function exportedConnectionKey(
   const maxHeight =
     getRowHeaderLayout({ fontSize, showScalebar: true }).bandHeight +
     rulerHeight
-  const rows = drawnConnectionKey(
-    model,
-    resolvePalette({ configTheme: theme }),
-    exportedOverlayTrackIds(model),
-  )
+  const rows = legendEntries({
+    sections: drawnConnectionKeySections(
+      model,
+      resolvePalette({ configTheme: theme }),
+      exportedOverlayTrackIds(model),
+    ),
+  })
   const width = svgColorLegendWidth(rows, maxHeight, opts.fontFamily)
   return {
     rows,

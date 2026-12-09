@@ -1,10 +1,8 @@
 import { resolvePalette } from '@jbrowse/core/ui/palette'
 
+import { exportedConnectionKey } from '../svgcomponents/pageSubject.ts'
 import { connectedVariantJunctions } from './connectedJunctions.ts'
-import {
-  drawnConnectionKey,
-  drawnConnectionKeySections,
-} from './drawnConnectionKey.ts'
+import { drawnConnectionKeySections } from './drawnConnectionKey.ts'
 
 import type { BreakpointViewModel } from '../model.ts'
 
@@ -27,8 +25,14 @@ function fakeModel({
   tooLarge = new Set<string>(),
   drawn = new Map<string, FakeDrawn[]>(),
 }) {
+  const tracks = ['reads', 'calls'].map(trackId => ({
+    configuration: { trackId },
+    minimized: false,
+    displays: [{ renderSvg: () => null }],
+  }))
   return {
-    views: [],
+    views: [{ tracks }],
+    overlayTracks: tracks,
     assemblies: [],
     overlayMatches: new Map([
       ['reads', { kind: 'alignment' }],
@@ -81,28 +85,36 @@ test('reads alone make one section, with no heading row', () => {
   const model = fakeModel({ drawn })
   const sections = drawnConnectionKeySections(model, theme, ['reads'])
   expect(sections.map(s => s.title)).toEqual(['Reads'])
-  expect(sections[0]!.rows.map(r => r.label)).toEqual([
+  expect(sections[0]!.items.map(r => r.label)).toEqual([
     'Read pair / LR',
     'Split alignment',
   ])
-  expect(drawnConnectionKey(model, theme, ['reads']).map(r => r.label)).toEqual(
-    ['Read pair / LR', 'Split alignment'],
-  )
 })
 
-test('a drawn call puts Calls before Reads, each under a heading', () => {
+test('an export of reads alone draws no heading row', () => {
+  const model = fakeModel({ drawn })
+  expect(
+    exportedConnectionKey(model, undefined, {}).rows.map(r => r.label),
+  ).toEqual(['Read pair / LR', 'Split alignment'])
+})
+
+test('a drawn call puts Calls before Reads, each under a heading in the export', () => {
   drawEveryCall()
   const model = fakeModel({ drawn })
-  const trackIds = ['reads', 'calls']
   expect(
-    drawnConnectionKeySections(model, theme, trackIds).map(s => s.title),
+    drawnConnectionKeySections(model, theme, ['reads', 'calls']).map(
+      s => s.title,
+    ),
   ).toEqual(['Calls', 'Reads'])
-  expect(drawnConnectionKey(model, theme, trackIds)).toEqual([
-    { key: 'Calls', label: 'Calls', color: undefined },
-    { key: 'Variant call', label: 'Variant call', color: theme.variantCall },
-    { key: 'Reads', label: 'Reads', color: undefined },
-    expect.objectContaining({ key: RED, label: 'Read pair / LR' }),
-    expect.objectContaining({ key: BLUE, label: 'Split alignment' }),
+  expect(exportedConnectionKey(model, undefined, {}).rows).toEqual([
+    expect.objectContaining({ label: 'Calls', role: 'heading' }),
+    expect.objectContaining({
+      label: 'Variant call',
+      color: theme.variantCall,
+    }),
+    expect.objectContaining({ label: 'Reads', role: 'heading' }),
+    expect.objectContaining({ label: 'Read pair / LR' }),
+    expect.objectContaining({ label: 'Split alignment' }),
   ])
 })
 
@@ -136,7 +148,9 @@ test('the connectors through regions not shown key one fixed row', () => {
       ],
     ]),
   })
-  expect(drawnConnectionKey(model, theme, ['reads']).map(r => r.label)).toEqual(
-    ['Read pair', 'Split read (skips parts aligned outside this view)'],
-  )
+  expect(
+    drawnConnectionKeySections(model, theme, ['reads'])[0]!.items.map(
+      r => r.label,
+    ),
+  ).toEqual(['Read pair', 'Split read (skips parts aligned outside this view)'])
 })
