@@ -412,13 +412,11 @@ describe('a real synteny view', () => {
       [['two', 'three'], 'two_three'],
       [['two', 'two'], 'two_two'],
     ] as const) {
-      await jb.addView(
-        {
-          type: 'DotplotView',
-          views: assemblyNames.map(assembly => ({ assembly })),
-        },
-        0,
-      )
+      const dotplot = {
+        type: 'DotplotView',
+        views: assemblyNames.map(assembly => ({ assembly })),
+      }
+      await jb.addView(dotplot, 0)
       const view = jb.session.views.at(-1) as unknown as {
         launchTrack: (trackId: string) => Promise<unknown>
         tracks: { configuration: { trackId: string } }[]
