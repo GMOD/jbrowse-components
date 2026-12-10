@@ -8,11 +8,12 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
 /**
  * #config CytobandAdapter
  * Reads an assembly's cytoband file, which the linear genome view draws as
- * ideogram banding in its overview bar.
+ * ideogram banding in its overview bar. The view menu's "Show → Open cytoband
+ * track" opens the same file as a feature track colored by stain.
  *
  * #example
- * Goes on an ASSEMBLY, under `cytobands` — not on a track. It draws the
- * ideogram banding in the linear genome view's overview bar:
+ * Goes on an ASSEMBLY, under `cytobands`. It draws the ideogram banding in the
+ * linear genome view's overview bar:
  * ```js
  * {
  *   name: 'hg38',
@@ -41,7 +42,7 @@ const configSchema = ConfigurationSchema(
      * #slot
      * location of a UCSC-style `cytoBand.txt` (`chrom start end name
      * gieStain`), which draws the ideogram banding in the view's overview bar.
-     * May be gzipped. Configured on an assembly, not on a track.
+     * May be gzipped. Configured on an assembly.
      */
     cytobandLocation: {
       type: 'maybeFileLocation',

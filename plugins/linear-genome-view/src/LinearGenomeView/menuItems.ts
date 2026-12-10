@@ -36,6 +36,7 @@ import SearchIcon from '@mui/icons-material/Search'
 import SyncAltIcon from '@mui/icons-material/SyncAlt'
 import ZoomInIcon from '@mui/icons-material/ZoomIn'
 
+import { cytobandTrackMenuItems } from './cytobandTrack.ts'
 import {
   ExportSvgDialog,
   GetSequenceDialog,
@@ -266,6 +267,7 @@ export function buildMenuItems(self: LinearGenomeViewModel): MenuItem[] {
             },
           ]
         : []),
+      ...cytobandTrackMenuItems(self),
       {
         label: 'Show center line',
         type: 'checkbox',

@@ -1,5 +1,6 @@
 import { getFillProps } from '@jbrowse/core/util'
 import { layoutBpToPx } from '@jbrowse/core/util/Base1DUtils'
+import { UNIVERSAL_FIELD_PRESETS } from '@jbrowse/core/util/colorScale'
 import { observer } from 'mobx-react'
 
 import { HEADER_OVERVIEW_HEIGHT } from '../consts.ts'
@@ -45,18 +46,10 @@ function triangleLeft(x: number, y: number, width: number, height: number) {
   ].toString()
 }
 
-const colorMap: Record<string, string> = {
-  gneg: 'rgb(227,227,227)',
-  gpos25: 'rgb(142,142,142)',
-  gpos33: 'rgb(142,142,142)',
-  gpos50: 'rgb(85,85,85)',
-  gpos66: 'rgb(85,85,85)',
-  gpos100: 'rgb(0,0,0)',
-  gpos75: 'rgb(57,57,57)',
-  gvar: 'rgb(0,0,0)',
-  stalk: 'rgb(127,127,127)',
-  acen: '#800',
-}
+const { domain, range } = UNIVERSAL_FIELD_PRESETS.gieStain.scale
+const stainColors = new Map<string, string>(
+  domain.map((stain, i) => [stain, range[i] ?? 'black']),
+)
 
 // assemblies without Giemsa stains (e.g. dm6's numbered polytene divisions)
 // arrive as 'n/a'; alternate two greys per numbered group so adjacent divisions
@@ -66,7 +59,7 @@ function bandColors(cytobands: Cytoband[]) {
   let group = 0
   return cytobands.map(({ name, stain }) => {
     if (stain !== 'n/a') {
-      return colorMap[stain] ?? 'black'
+      return stainColors.get(stain) ?? 'black'
     }
     const [, digits, letter] = name?.match(/^(\d+)([A-Za-z])/) ?? []
     const key = digits && letter ? digits + letter : ''
