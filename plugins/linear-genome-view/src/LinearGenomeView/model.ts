@@ -78,7 +78,7 @@ import {
 } from '../searchUtils.ts'
 import { doAfterAttach } from './afterAttach.ts'
 import { linearGenomeViewAxisConfigSchema } from './axisConfigSchema.ts'
-import { getCytobands, shouldSwapTracks } from './components/util.ts'
+import { cytobandsFor, shouldSwapTracks } from './components/util.ts'
 import {
   HEADER_BAR_HEIGHT,
   HEADER_OVERVIEW_HEIGHT,
@@ -2083,7 +2083,7 @@ export function stateModelFactory(pluginManager: PluginManager) {
         return (
           this.showsWholeChromosome &&
           !!region &&
-          getCytobands(
+          cytobandsFor(
             getSession(self).assemblyManager.get(region.assemblyName),
             region.refName,
           ).length > 0

@@ -4,20 +4,32 @@ import { render } from '@testing-library/react'
 import { HEADER_OVERVIEW_HEIGHT } from '../consts.ts'
 import Cytobands from './Cytobands.tsx'
 
-import type { Cytoband } from './util.ts'
+import type { Cytoband } from '@jbrowse/core/assemblyManager/assembly'
 
 // hg19 chr1, trimmed to the bands around the centromere
 const cytobands: Cytoband[] = [
-  { refName: '1', start: 0, end: 121500000, type: 'gneg', name: 'p11.2' },
+  { refName: '1', start: 0, end: 121500000, stain: 'gneg', name: 'p11.2' },
   {
     refName: '1',
     start: 121500000,
     end: 125000000,
-    type: 'acen',
+    stain: 'acen',
     name: 'p11.1',
   },
-  { refName: '1', start: 125000000, end: 128900000, type: 'acen', name: 'q11' },
-  { refName: '1', start: 128900000, end: 249250621, type: 'gvar', name: 'q12' },
+  {
+    refName: '1',
+    start: 125000000,
+    end: 128900000,
+    stain: 'acen',
+    name: 'q11',
+  },
+  {
+    refName: '1',
+    start: 128900000,
+    end: 249250621,
+    stain: 'gvar',
+    name: 'q12',
+  },
 ]
 
 function acenPoints(

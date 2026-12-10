@@ -8,7 +8,7 @@ import calculateDynamicBlocks from '@jbrowse/core/util/calculateDynamicBlocks'
 
 import Cytobands from '../components/Cytobands.tsx'
 import OverviewScalebarPolygon from '../components/OverviewScalebarPolygon.tsx'
-import { getCytobands } from '../components/util.ts'
+import { cytobandsFor } from '../components/util.ts'
 import { HEADER_OVERVIEW_HEIGHT } from '../consts.ts'
 import SVGRuler from './SVGRuler.tsx'
 import SVGScalebar from './SVGScalebar.tsx'
@@ -44,7 +44,7 @@ export function CytobandOverview({
     <g transform={`translate(0 ${y})`}>
       <Cytobands
         overview={overview}
-        cytobands={getCytobands(
+        cytobands={cytobandsFor(
           getSession(model).assemblyManager.get(block.assemblyName),
           block.refName,
         )}

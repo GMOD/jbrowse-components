@@ -4,7 +4,7 @@ import { observer } from 'mobx-react'
 
 import { HEADER_OVERVIEW_HEIGHT } from '../consts.ts'
 
-import type { Cytoband } from './util.ts'
+import type { Cytoband } from '@jbrowse/core/assemblyManager/assembly'
 import type { ViewLayout } from '@jbrowse/core/util/Base1DUtils'
 import type { ContentBlock } from '@jbrowse/core/util/blockTypes'
 
@@ -64,9 +64,9 @@ const colorMap: Record<string, string> = {
 function bandColors(cytobands: Cytoband[]) {
   let prevKey = ''
   let group = 0
-  return cytobands.map(({ name, type }) => {
-    if (type !== 'n/a') {
-      return colorMap[type] ?? 'black'
+  return cytobands.map(({ name, stain }) => {
+    if (stain !== 'n/a') {
+      return colorMap[stain] ?? 'black'
     }
     const [, digits, letter] = name?.match(/^(\d+)([A-Za-z])/) ?? []
     const key = digits && letter ? digits + letter : ''
@@ -88,11 +88,11 @@ function layoutBands(
   block: ContentBlock,
 ) {
   const { displayedRegionIndex, reversed } = block
-  const firstAcenIdx = cytobands.findIndex(({ type }) => type === 'acen')
+  const firstAcenIdx = cytobands.findIndex(({ stain }) => stain === 'acen')
   const colors = bandColors(cytobands)
   return cytobands
     .map((band, index) => {
-      const { refName, type } = band
+      const { refName, stain } = band
       const start = Math.max(band.start, block.start)
       const end = Math.min(band.end, block.end)
       const toPx = (coord: number) =>
@@ -106,7 +106,7 @@ function layoutBands(
             color: colors[index]!,
             left: Math.min(s, e),
             width: Math.abs(e - s),
-            isAcen: type === 'acen',
+            isAcen: stain === 'acen',
             // the two acen bands always point at each other, meeting at the
             // centromere: the p arm points right and the q arm left, and both
             // flip when reversed puts the p arm on the right

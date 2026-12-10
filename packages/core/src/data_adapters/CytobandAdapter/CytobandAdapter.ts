@@ -30,7 +30,7 @@ export default class CytobandAdapter extends BaseAdapter<CytobandAdapterConfig> 
           end: +end!,
           name,
           type,
-          gieStain: type || name,
+          gieStain: type || 'n/a',
         })
       })
   }

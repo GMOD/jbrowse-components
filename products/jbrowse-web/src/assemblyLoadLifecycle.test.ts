@@ -101,3 +101,45 @@ test('an alias never shadows another assembly by array order', () => {
   expect(root.assemblyManager.get('GRCh38')?.name).toBe('GRCh38')
   expect(root.assemblyManager.get('hg38')?.name).toBe('hg38')
 })
+
+function withCytobands(localPath: string) {
+  return {
+    name: 'volvox',
+    sequence: { adapter: featuresOn('ctgA') },
+    cytobands: {
+      adapter: {
+        type: 'CytobandAdapter',
+        cytobandLocation: { localPath, locationType: 'LocalPathLocation' },
+      },
+    },
+  }
+}
+
+test('cytobands are grouped by refName', async () => {
+  const assembly = setup([
+    withCytobands(
+      require.resolve('../../jbrowse-img/data/volvox/volvox.cytoband.txt'),
+    ),
+  ]).assemblyManager.get('volvox')!
+  await assembly.load()
+  expect(assembly.cytobandsByRefName.get('ctgA')?.[2]).toEqual({
+    refName: 'ctgA',
+    start: 20000,
+    end: 25000,
+    name: 'cen',
+    stain: 'acen',
+  })
+})
+
+test('an unreadable cytoband file loads the assembly without bands', async () => {
+  const assembly = setup([
+    withCytobands('/nonexistent/cytoBand.txt'),
+  ]).assemblyManager.get('volvox')!
+  await assembly.load()
+  expect(assembly.initialized).toBe(true)
+  expect(assembly.cytobandsByRefName.size).toBe(0)
+  expect(console.error).toHaveBeenCalledWith(
+    'cytobands failed to load',
+    expect.objectContaining({ code: 'ENOENT' }),
+  )
+})

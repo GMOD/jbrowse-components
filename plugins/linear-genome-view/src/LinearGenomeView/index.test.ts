@@ -14,7 +14,6 @@ import {
 import { exportViewSvg } from '@jbrowse/core/svg/exportViewSvg'
 import { resolveSubMenu } from '@jbrowse/core/ui'
 import {
-  SimpleFeature,
   getSession,
   statusFraction,
   statusMessageText,
@@ -41,9 +40,10 @@ import volvoxDisplayedRegions from './volvoxDisplayedRegions.json' with { type: 
 
 import type { LinearGenomeViewModel } from './index.ts'
 import type { HighlightType, InitState } from './types.ts'
+import type { Cytoband } from '@jbrowse/core/assemblyManager/assembly'
 import type { AnyConfigurationSchemaType } from '@jbrowse/core/configuration'
 import type { MenuItem } from '@jbrowse/core/ui'
-import type { Feature, RpcStatus } from '@jbrowse/core/util'
+import type { RpcStatus } from '@jbrowse/core/util'
 import type { Instance } from '@jbrowse/mobx-state-tree'
 
 type LGV = LinearGenomeViewModel
@@ -134,7 +134,7 @@ function initialize() {
       statusMessage: undefined as string | undefined,
       statusProgress: undefined as number | undefined,
       statusSource: undefined as string | undefined,
-      cytobands: undefined as Feature[] | undefined,
+      cytobandsByRefName: new Map<string, Cytoband[]>(),
     }))
     .views(() => ({
       // mirrors the real model: resolves an alias or any casing to the
@@ -169,8 +169,8 @@ function initialize() {
     }))
     .actions(self => ({
       async load() {},
-      setCytobands(cytobands: Feature[]) {
-        self.cytobands = cytobands
+      setCytobands(cytobands: Cytoband[]) {
+        self.cytobandsByRefName = Map.groupBy(cytobands, c => c.refName)
       },
       setStatus(status?: RpcStatus) {
         self.statusMessage = statusMessageText(status)
@@ -3731,15 +3731,9 @@ describe('showsWholeChromosome', () => {
     )
     model.setWidth(800)
     model.setDisplayedRegions([volvoxDisplayedRegions[0]!])
-    session.assemblyManager.get('volvox')!.setCytobands([
-      new SimpleFeature({
-        uniqueId: 'band',
-        refName: 'ctgB',
-        start: 0,
-        end: 6079,
-        gieStain: 'gneg',
-      }),
-    ])
+    session.assemblyManager
+      .get('volvox')!
+      .setCytobands([{ refName: 'ctgB', start: 0, end: 6079, stain: 'gneg' }])
     model.setShowCytobands(true)
     expect(model.canShowCytobands).toBe(false)
     expect(model.cytobandOffset).toBe(0)

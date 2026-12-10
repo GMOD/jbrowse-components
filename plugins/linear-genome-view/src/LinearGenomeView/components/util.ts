@@ -28,20 +28,8 @@ export const elidedBlockStyles = {
 // those to 0 moves the layer. On the inline-level Gridlines <svg> that shifted
 // every tick off the canvas's grid (caught by the bsv-hg19-pileup snapshot).
 
-export type Cytoband = ReturnType<typeof getCytobands>[number]
-
-export function getCytobands(assembly: Assembly | undefined, refName: string) {
-  return (
-    assembly?.cytobands
-      ?.filter(f => f.get('refName') === refName)
-      .map(f => ({
-        refName,
-        start: f.get('start'),
-        end: f.get('end'),
-        type: f.get('gieStain') as string,
-        name: f.get('name'),
-      })) ?? []
-  )
+export function cytobandsFor(assembly: Assembly | undefined, refName: string) {
+  return assembly?.cytobandsByRefName.get(refName) ?? []
 }
 
 /**

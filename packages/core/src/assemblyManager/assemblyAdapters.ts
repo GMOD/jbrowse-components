@@ -55,7 +55,12 @@ export async function getCytobands({
       `a ${config.type} cannot supply an assembly's cytobands: give the assembly's "cytobands" a "uri" or a CytobandAdapter`,
     )
   }
-  return adapter.getData(opts)
+  // the bands only decorate the overview bar, so an unreadable file loads
+  // the assembly without them; a misconfigured adapter still fails above
+  return adapter.getData(opts).catch((e: unknown) => {
+    console.error('cytobands failed to load', e)
+    return []
+  })
 }
 
 export async function getAssemblyRegions({

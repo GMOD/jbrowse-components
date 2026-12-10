@@ -16,7 +16,7 @@ import OverviewHighlight from './OverviewHighlight.tsx'
 import OverviewRubberband from './OverviewRubberband.tsx'
 import OverviewScalebarPolygon from './OverviewScalebarPolygon.tsx'
 import OverviewScalebarTickLabels from './OverviewScalebarTickLabels.tsx'
-import { elidedBlockStyles, getCytobands } from './util.ts'
+import { cytobandsFor, elidedBlockStyles } from './util.ts'
 
 import type { LinearGenomeViewModel } from '../index.ts'
 import type { ContentBlock } from '@jbrowse/core/util/blockTypes'
@@ -123,7 +123,7 @@ const OverviewBox = observer(function OverviewBox({
   const refNameColor = assembly?.getRefNameColor(refName)
 
   const cytobands = effectiveShowCytobands
-    ? getCytobands(assembly, refName)
+    ? cytobandsFor(assembly, refName)
     : []
   const canDisplayCytobands = cytobands.length > 0
 

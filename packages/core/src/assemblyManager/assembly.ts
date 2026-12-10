@@ -71,6 +71,24 @@ export type { ContigLengthMismatch } from './contigLengthMismatch.ts'
 
 type AdapterConf = Record<string, unknown>
 
+export interface Cytoband {
+  refName: string
+  start: number
+  end: number
+  name?: string
+  stain: string
+}
+
+function toCytoband(f: Feature): Cytoband {
+  return {
+    refName: f.get('refName'),
+    start: f.get('start'),
+    end: f.get('end'),
+    name: f.get('name'),
+    stain: f.get('type') || 'n/a',
+  }
+}
+
 export interface BasicRegion {
   start: number
   end: number
@@ -270,6 +288,16 @@ export default function assemblyFactory(
       hasName(name: string) {
         return this.allAliases.includes(name)
       },
+      /**
+       * #getter
+       * the loaded cytobands grouped by canonical refName, as plain records
+       */
+      get cytobandsByRefName() {
+        return Map.groupBy(
+          (self.cytobands ?? []).map(toCytoband),
+          c => c.refName,
+        )
+      },
     }))
     .actions(self => ({
       /**
@@ -407,8 +435,8 @@ export default function assemblyFactory(
           // than in series: an assembly resolved on demand over a CDN paid four
           // sequential round trips for what is one. buildRefNameMaps still needs
           // both regions and aliases, it just doesn't need them to arrive in
-          // order. Promise.all rejects with the first failure, which is what a
-          // serial chain did too — any one of them failing fails the load.
+          // order. Any one of them failing fails the load, except a cytoband file
+          // that cannot be read (see getCytobands).
           const [regions, refNameAliasCollection, cytobands, geneticCodes] =
             await Promise.all([
               getAssemblyRegions({
