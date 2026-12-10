@@ -1,6 +1,6 @@
 ---
 name: multiway-lane-zoom-out
-description: "A MultiWaySyntenyDisplay lane drops the ribbons a reader was looking at when a zoom-out brings in a larger match. Holding the incumbent longer landed; a second region per genome lane is unlanded and held by Colin."
+description: "A MultiWaySyntenyDisplay lane drops the ribbons a reader was looking at when a zoom-out brings in a larger match. Holding the incumbent longer landed; a second region per genome lane is unlanded and held by Colin; without it, off-screen-mate-style marks for the matches a lane left out are the ruled direction."
 ---
 
 # Multi-way lanes on a zoom-out
@@ -83,6 +83,16 @@ record.
   rebase, rerun the gates, and review the fix.
 - **If it is dropped**, the probe and its one-region columns are still a
   yardstick worth landing on their own.
+- **Without two regions, mark what the lane left out** (Colin, 2026-12-09): as
+  the linear synteny view marks an off-screen mate, an anchor gene or block
+  whose match sits on a contig or block the lane did not elect gets a tick on
+  that lane at the anchor's x, with a tooltip naming the locus. Clicking it
+  pins the lane there (`LanePlacePin` in `lanePins.ts` already holds a contig
+  and a bp). Reuse the off-screen mate drawer and tooltip
+  (`LinearSyntenyDisplay/drawOffscreenMates.ts`,
+  `LinearSyntenyViewHelper/OffscreenMateTooltip.tsx`,
+  `offscreenMateMarkColors.ts`) rather than a second mark. Unruled: whether
+  every unelected match ticks or only the ones a zoom-out dropped.
 
 ## Where things are
 
