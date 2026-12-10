@@ -1,5 +1,5 @@
-import { readConfObject } from '@jbrowse/core/configuration'
 import { getSession, isSessionWithAddSessionTrack } from '@jbrowse/core/util'
+import { getSnapshot } from '@jbrowse/mobx-state-tree'
 
 import type { LinearGenomeViewModel } from './model.ts'
 import type { SessionWithAddSessionTrack } from '@jbrowse/core/util'
@@ -51,7 +51,7 @@ export function cytobandTrackMenuItems(view: LinearGenomeViewModel) {
                     session,
                     cytobandTrackConf(
                       name,
-                      readConfObject(conf, ['cytobands', 'adapter']),
+                      getSnapshot(conf.cytobands.adapter),
                     ),
                   )
                 },
