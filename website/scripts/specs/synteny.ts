@@ -1421,7 +1421,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
     }),
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 240000,
-    viewportHeight: 1000,
+    viewportHeight: 1060,
   },
 
   {
@@ -1451,7 +1451,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
     }),
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 240000,
-    viewportHeight: 1000,
+    viewportHeight: 1060,
   },
 
   // built by scripts/build_t2t_apes_cactus_multiway.sh
