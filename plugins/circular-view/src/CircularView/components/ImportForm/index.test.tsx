@@ -4,6 +4,7 @@ import { createJBrowseTheme } from '@jbrowse/core/ui'
 import { createTestSessionAsync } from '@jbrowse/web/testUtils'
 import { ThemeProvider } from '@mui/material'
 import { fireEvent, render, screen, within } from '@testing-library/react'
+import { when } from 'mobx'
 
 import CircularImportForm from './index.tsx'
 
@@ -64,7 +65,14 @@ async function setup({
   return { model }
 }
 
-const launchButton = () => screen.getByRole('button', { name: 'Launch' })
+// Launch reports what it asked for, then waits out the launch itself: the
+// reorder lazily imports its worker, which must land before the test ends
+async function launch(model: CircularViewModel) {
+  fireEvent.click(screen.getByRole('button', { name: 'Launch' }))
+  const asked = model.pendingLaunch
+  await when(() => model.pendingLaunch === undefined, { timeout: 10000 })
+  return asked
+}
 
 const rowSelect = (label: string) =>
   screen.getByRole('combobox', { name: label })
@@ -76,8 +84,7 @@ test('a session with no synteny track opens on one assembly and launches it', as
     screen.queryByRole('combobox', { name: 'Second assembly' }),
   ).not.toBeInTheDocument()
 
-  fireEvent.click(launchButton())
-  expect(model.pendingLaunch).toEqual({ assembly: ['hg38'] })
+  expect(await launch(model)).toEqual({ assembly: ['hg38'] })
 })
 
 test('Quick start opens both genomes of a synteny track, reordered', async () => {
@@ -88,8 +95,7 @@ test('Quick start opens both genomes of a synteny track, reordered', async () =>
     'hg38, then mm39 mirrored after it',
   )
 
-  fireEvent.click(launchButton())
-  expect(model.pendingLaunch).toEqual({
+  expect(await launch(model)).toEqual({
     assembly: ['hg38', 'mm39'],
     tracks: ['hg38_mm39'],
     autoDiagonalize: true,
@@ -101,8 +107,7 @@ test('Swap changes which genome starts the circle', async () => {
     tracks: [syntenyTrack('hg38_mm39', ['hg38', 'mm39'])],
   })
   fireEvent.click(screen.getByRole('button', { name: /Swap/ }))
-  fireEvent.click(launchButton())
-  expect(model.pendingLaunch?.assembly).toEqual(['mm39', 'hg38'])
+  expect((await launch(model))?.assembly).toEqual(['mm39', 'hg38'])
 })
 
 // the repeat is what makes a self-alignment launchable at all, and it is one
@@ -114,8 +119,7 @@ test('a self-alignment track opens one genome with its ribbons', async () => {
   expect(screen.getByTestId('quick-start-circle')).toHaveTextContent(
     'hg38, aligned to itself',
   )
-  fireEvent.click(launchButton())
-  expect(model.pendingLaunch).toEqual({
+  expect(await launch(model)).toEqual({
     assembly: ['hg38'],
     tracks: ['hg38_self'],
   })
@@ -140,8 +144,7 @@ test('Manual restricts each genome by its own chromosome box', async () => {
       name: "Reorder the second genome's chromosomes to follow the first",
     }),
   )
-  fireEvent.click(launchButton())
-  expect(model.pendingLaunch).toEqual({
+  expect(await launch(model)).toEqual({
     assembly: ['hg38', 'rn7'],
     displayedRegionNames: { rn7: ['ctgA'] },
     tracks: ['hg38_rn7'],
