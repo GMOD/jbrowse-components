@@ -1,8 +1,8 @@
 ---
 title: Pangenome (cattle)
 description:
-  Open the bovine super-pangenome, deconstruct it into the callset that lists
-  each assembly's alleles, and find published breed and species variants in it
+  Open the bovine super-pangenome and its callset, and stack its assemblies as
+  lanes, each aligned to the next, at published breed and species variants
 guide_category: Tutorials
 tutorial_category: Pangenomes
 tutorial_subcategory: Other species
@@ -13,22 +13,21 @@ The bovine super-pangenome
 of assemblies of taurine and indicine cattle breeds, yak, bison and gaur, built
 on the ARS-UCD1.2 cattle reference, a Hereford that is itself one of the
 assemblies. Each assembly is a named path through the graph, and
-`vg deconstruct` turns those paths into a VCF, so JBrowse can show one locus
-both as a graph of where sequence is present and absent and as a callset listing
-which assemblies have it. We:
+`vg deconstruct` turns those paths into a VCF that lists which assemblies have
+each allele. To compare the assemblies' own sequence at a locus, we align them
+to each other there and stack them as lanes under the graph. We:
 
-- load the graph as a graph track, and open a whole chromosome with small
-  variants folded
-- load the deconstructed callset as a variant track with one row per assembly,
-  under the graph track, at _HSPA1A_
-- add OMIA's curated variants as a track, and open the Celtic polled allele at
-  the POLLED locus
-- open a repeat upstream of _KIT_ and a deletion of _TAS2R46_ in the graph track
-  and as lanes, one per assembly
+- open a whole chromosome of the graph, with small variants folded
+- open _HSPA1A_ in the graph track, with assemblies as lanes, each aligned to
+  the one above it
+- open a repeat upstream of _KIT_ and a deletion of _TAS2R46_ the same way, with
+  the callset at _TAS2R46_
+- load the graph, the callset and the lanes in your own JBrowse
+- build them from the published graphs and assemblies
 
-Each step loads its tracks into your own JBrowse. The graph's page on
-[genomes.jbrowse.org](https://genomes.jbrowse.org/pangenomes/bovine) loads the
-same graph, bubble and callset tracks with RefSeq genes, and launches the
+The first three start from the graph's page on
+[genomes.jbrowse.org](https://genomes.jbrowse.org/pangenomes/bovine), which
+loads the graph, bubble and callset tracks with RefSeq genes, and launches the
 JBrowse 5 development build until JBrowse 5 ships.
 
 :::caution Experimental
@@ -39,42 +38,45 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 
 ## Prerequisites
 
-- the GraphGenomeView plugin, for the `GraphTrack` below, which needs JBrowse 5;
-  until JBrowse 5 ships, that is the
-  [development build](https://jbrowse.org/code/jb2/main/). In your own JBrowse,
+- the GraphGenomeView plugin, for the `GraphTrack` below. In your own JBrowse,
   [install it from the plugin store](/docs/user_guides/plugin_store); the
   [portal page](https://genomes.jbrowse.org/pangenomes/bovine) already loads it
-- `python3` and htslib (`bgzip`, `tabix`), to build the
-  [OMIA track](#add-omias-cattle-variants-and-open-the-polled-locus)
-- [`vg`](https://github.com/vgteam/vg), to
-  [deconstruct](#load-the-callset-and-open-hspa1a) the graph into a callset
+- [`vg`](https://github.com/vgteam/vg) and
+  [`vcfbub`](https://github.com/pangenome/vcfbub), to
+  [deconstruct](#deconstruct-the-callset) the graph into a callset
 - [`gfatools`](https://github.com/lh3/gfatools) and
   [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) 5.2.0 or later, to
   [index the graph](#build-the-bovine-graph)
+- [`minimap2`](https://github.com/lh3/minimap2),
+  [`samtools`](https://www.htslib.org/) and
+  [`liftoff`](https://github.com/agshumate/Liftoff), to
+  [align the assemblies as lanes](#align-the-assemblies-as-lanes), and
+  [`agc`](https://github.com/refresh-bio/agc) to unpack the gaur assembly
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,vg,gfatools,gfa-to-tabix -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,vg,vcfbub,gfatools,gfa-to-tabix,minimap2,samtools,liftoff,agc -->
 
 ```bash
 # Debian/Ubuntu
-sudo apt install tabix
+sudo apt install tabix minimap2 samtools
 # or conda, which has every tool above
-conda install -c bioconda -c conda-forge htslib vg gfatools
+conda install -c bioconda -c conda-forge htslib vg vcfbub gfatools minimap2 \
+  samtools liftoff agc
 # any platform
 cargo install gfa-to-tabix
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL htslib,vg,gfatools,gfa-to-tabix -->
+<!-- END GENERATED TUTORIAL_INSTALL htslib,vg,vcfbub,gfatools,gfa-to-tabix,minimap2,samtools,liftoff,agc -->
 
 ## The data
 
-The graph and callset tracks read the hosted files by URL. The OMIA track reads
-a file you build from OMIA's dump with
-[the script under the polled locus](#add-omias-cattle-variants-and-open-the-polled-locus).
+The tracks read the hosted files by URL, so you don't need these files to follow
+the page. The build scripts start from them:
 
-| What it is                                                    | File                                                     |
-| ------------------------------------------------------------- | -------------------------------------------------------- |
-| OMIA's database dump, the source of the curated variant track | [omia.sql.gz](https://omia.org/static/omia.sql.gz)       |
-| The published graphs the build starts from, 12 GB             | [Zenodo 7737904](https://doi.org/10.5281/zenodo.7737904) |
+| What it is                                                                          | File                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The published graphs the build starts from, 12 GB                                   | [Zenodo 7737904](https://doi.org/10.5281/zenodo.7737904)                                                                                                                                                                                                                                                                                                                                                                                              |
+| The gaur assembly the lanes align, among the archive's assemblies, 1.4 GB           | [Zenodo 5906579](https://doi.org/10.5281/zenodo.5906579)                                                                                                                                                                                                                                                                                                                                                                                              |
+| The Angus, Simmental, Highland, bison and yak assemblies the lanes align, from NCBI | [UOA_Angus_1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_003369685.2/), [ARS_Simm1.0](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_018282465.1/), [ARS_UNL_Btau-highland_paternal_1.0_alt](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_009493655.1/), [ARS-UCSC_bison1.0](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_018282365.1/), [ARS_UNL_BGru_maternal_1.0_p](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_009493645.1/) |
 
 <details>
 <summary>Read by URL (no download needed)</summary>
@@ -84,19 +86,78 @@ a file you build from OMIA's dump with
 | Each assembly's walk through the graph, filed by its place on bosTau9                        | [bovine-arsucd12-minigraph.bosTau9.walks.gz](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.bosTau9.walks.gz)             |
 | The bubble index, where assemblies' paths split and rejoin                                   | [bovine-arsucd12-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.bubbles.bed.gz)                 |
 | The overview used for whole chromosomes, with variants under 10 kb folded into the reference | [bovine-arsucd12-minigraph.fold10000.graph.bed.gz](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.fold10000.graph.bed.gz) |
-| The deconstructed callset, a genotype column for each assembly but the reference             | [bovine-arsucd12-minigraph.vcf.gz](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.vcf.gz)                                 |
-| The callset's sample table, each assembly's breed and lineage                                | [bovine-arsucd12-minigraph.samples.tsv](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.samples.tsv)                       |
+| The deconstructed callset, a genotype column for each assembly but the reference             | [bovine-arsucd12-minigraph.vcf.gz](https://jbrowse.org/demos/bovine_callset_vcfbub/bovine-arsucd12-minigraph.vcf.gz)                            |
+| The callset's sample table, each assembly's breed and lineage                                | [bovine-arsucd12-minigraph.samples.tsv](https://jbrowse.org/demos/bovine_callset_vcfbub/bovine-arsucd12-minigraph.samples.tsv)                  |
+| Each locus's assemblies, each aligned to the next                                            | [bovine_lanes.kit.paf](https://jbrowse.org/demos/bovine_lanes/bovine_lanes.kit.paf), and `hspa1a` and `tas2r46` beside it                       |
+| Each assembly's genes at the three loci, placed by Liftoff                                   | [ANG.gff3.gz](https://jbrowse.org/demos/bovine_lanes/genes/ANG.gff3.gz), and the other assemblies' beside it                                    |
 
 </details>
 
-## Load the genome and the graph
+## Open chr23 with small variants folded {#overview-of-chr23-with-one-node-per-variant-region}
 
-We'll load the reference the graph is anchored to, then the graph track. The
-graph track reads the walk file, which lists each assembly's route through the
-graph, as [Build the bovine graph](#build-the-bovine-graph) shows. `walksUri` is
-the file's prefix, and `coarse` names the overview the build folds at 10 kb,
-which the track draws when zoomed out to a whole chromosome. The walk file names
-the reference's sequences `bosTau9#0#chr23`, so `assemblyNameToPanSN` maps the
+We'll start with a whole chromosome, where the graph track reads its coarse
+tier, in which every variant under 10 kb is folded into the reference. As it
+draws, the graph track also folds each variant narrower than 10 pixels, which at
+this zoom leaves chr23 as one line with its genes:
+
+- Open
+  [chr23 on the portal page](https://genomes.jbrowse.org/pangenomes/bovine/?region=chr23)
+  and press **Open in JBrowse**.
+- Turn on **Bovine super-pangenome: variability (segments per bubble)** in the
+  track selector, a curve of where the assemblies differ most.
+
+The link opens the whole chromosome, `chr23:1-52,498,615`.
+
+<Figure caption="Chromosome 23 with RefSeq genes, segments per bubble as a curve, and the graph track." src="/img/pangenome/bovine_whole_chromosome.png" />
+
+## Open HSPA1A with the assemblies as lanes
+
+ARS-UCD1.2 lacks an 11 kb segment beside the heat shock gene _HSPA1A_, which
+contains _HSPA1B_, its near-identical copy (Leonard et al. 2022). The graph
+track draws the segment as a loop off the reference. On the portal page, type
+`chr23:27,508,000-27,536,000` into the region box and press **Open in JBrowse**.
+
+The lanes under the graph are Angus, gaur, bison and yak, each aligned to the
+lane above it by minimap2, with bosTau9's RefSeq genes placed on each by
+Liftoff. [Align the assemblies as lanes](#align-the-assemblies-as-lanes) builds
+them and loads them as a track; the link under each figure opens them with the
+graph.
+
+<Figure caption="HSPA1A with the graph track over the RefSeq genes and four assemblies as lanes, each aligned to the one above." src="/img/pangenome/bovine_bola.png" />
+
+## Open published variants with the callset
+
+Each locus below is a structural variant a paper reported in one of these breeds
+or species. The assemblies without it are the control.
+
+### Open the repeat upstream of KIT
+
+Simmental and Hereford cattle have white heads. Milia et al. (2025) tied the
+trait to a 14.3 kb segment repeated in tandem upstream of _KIT_: white-headed
+breeds have extra copies, and color-headed breeds have part of one copy. On the
+portal page, type `chr6:70,050,000-70,200,000` into the region box and press
+**Open in JBrowse**. The lanes are Simmental and Angus.
+
+<Figure caption="Upstream of KIT with the graph track over the RefSeq genes and two assemblies as lanes, each aligned to the one above." src="/img/pangenome/bovine_kit.png" />
+
+### Open the TAS2R46 deletion in gaur
+
+_TAS2R46_ encodes a bitter taste receptor. Leonard et al. (2022) found a 17 kb
+deletion in gaur that removes it. On the portal page, type
+`chr5:98,575,000-98,615,000` into the region box and press **Open in JBrowse**,
+which opens the callset under the graph. The lanes are Highland, Angus and gaur.
+
+<Figure caption="TAS2R46 with the graph track, the callset and the RefSeq genes over three assemblies as lanes, each aligned to the one above." src="/img/pangenome/bovine_tas2r46.png" />
+
+## Load the graph in your own JBrowse {#load-the-graph}
+
+The portal's launches load these tracks for you. In your own JBrowse, we'll load
+the reference the graph is anchored to, then the graph track. The graph track
+reads the walk file, which lists each assembly's route through the graph, as
+[Make the walk file](#make-the-walk-file) shows. `walksUri` is the file's
+prefix, and `coarse` names the overview the build folds at 10 kb, which the
+track draws when zoomed out to a whole chromosome. The walk file names the
+reference's sequences `bosTau9#0#chr23`, so `assemblyNameToPanSN` maps the
 assembly to that prefix. The URLs below are our hosted copy, so swap both
 prefixes for your own build's.
 
@@ -162,90 +223,13 @@ along the reference's path and pins each gene's name beside it.
 }
 ```
 
-The same walk file, read through `GfaWalksSyntenyAdapter`, draws each assembly
-as a lane against bosTau9. `rows.labels` names each lane by its breed in place
-of the walk file's sample code (`ANG#0`):
+### Load the callset
 
-```json addtrack
-{
-  "type": "GraphTrack",
-  "trackId": "bovine_walk_lanes",
-  "name": "Bovine assemblies as lanes, read from the walk file",
-  "assemblyNames": ["bosTau9"],
-  "adapter": {
-    "type": "GfaWalksSyntenyAdapter",
-    "walksUri": "https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.bosTau9",
-    "assemblyNames": ["bosTau9"],
-    "assemblyNameToPanSN": { "bosTau9": "bosTau9#0" }
-  },
-  "displays": [
-    {
-      "type": "MultiWaySyntenyDisplay",
-      "rows": {
-        "labels": {
-          "ANG#0": "Angus",
-          "BSW#0": "Brown Swiss",
-          "HIG#0": "Highland",
-          "OBV#0": "Original Braunvieh",
-          "PIE#0": "Piedmontese",
-          "SIM#0": "Simmental",
-          "BRA#0": "Brahman",
-          "NEL#0": "Nellore",
-          "GAU#0": "Gaur",
-          "BIS#0": "Bison",
-          "YAK#0": "Yak"
-        }
-      }
-    }
-  ]
-}
-```
-
-## Open chr23 with small variants folded {#overview-of-chr23-with-one-node-per-variant-region}
-
-Turn on **NCBI RefSeq genes (bosTau9)**, **Bovine super-pangenome: variability
-(segments per bubble)** and **Bovine assemblies through the super-pangenome,
-read from the walk file** in the track selector, then type `chr23` into the
-location box. Over the whole chromosome, the graph track reads its coarse tier,
-in which every variant under 10 kb is folded into the reference. As it draws, it
-also folds each variant narrower than 10 pixels, which at this zoom leaves chr23
-as one line with its genes. The curve of segments per bubble marks where the
-assemblies differ most.
-
-<Figure caption="Chromosome 23 with RefSeq genes, segments per bubble as a curve, and the graph track." src="/img/pangenome/bovine_whole_chromosome.png" />
-
-## Load the callset and open HSPA1A
-
-ARS-UCD1.2 lacks an 11 kb segment beside the heat shock gene _HSPA1A_, which
-contains _HSPA1B_, its near-identical copy. The graph track draws the segment as
-a loop off the reference.
-
-The callset has a genotype for each assembly but the reference. We ran
-`vg deconstruct` once per chromosome over the same graph:
-
-<!-- from: scripts/build_bovine_pangenome.sh -->
-
-```bash
-# rename the reference path (HER, Hereford) to the assembly's refName, so
-# deconstruct writes CHROM as chr1
-awk -F'\t' -v OFS='\t' '$1 == "P" && $2 == "HER" { $2 = "chr1" } { print }' \
-  1.gfa > chr1.gfa
-# -p: vg's PackedGraph format, which deconstruct reads
-vg convert -g chr1.gfa -p > chr1.vg
-# -p: the reference path to decompose against
-# -a: nested snarls too, so a bubble inside a bubble gets a record
-vg deconstruct -p chr1 -a -t 8 chr1.vg > chr1.vcf
-```
-
-`vg deconstruct` reads each assembly's path from a P line, which these published
-graphs hold. A minigraph rGFA has no P lines, so for one of your own,
-`minigraph --call` maps each assembly back through the graph and writes its
-allele at every bubble.
-
-The VCF's CHROM column is the `-p` path name, which has to equal the assembly's
-refName. Its sample names are the three-letter codes on each assembly's path,
-and the sample table's first column has to match them. On a mismatch JBrowse
-leaves the row unlabelled and raises no error:
+The callset has a genotype for each assembly but the reference, one record per
+bubble ([Deconstruct the callset](#deconstruct-the-callset)). Its sample names
+are the three-letter codes on each assembly's path, and the sample table's first
+column has to match them. On a mismatch JBrowse leaves the row unlabelled and
+raises no error:
 
 ```text
 name	breed	lineage
@@ -268,7 +252,7 @@ breed order:
 - `records.labels.name.show: false` hides each record's ID, which names the
   bubble's end segments
 
-```json addtrack loc=chr23:27,508,000-27,536,000
+```json addtrack loc=chr5:98,575,000-98,615,000
 {
   "type": "VariantTrack",
   "trackId": "bovine_pangenome_vcf",
@@ -276,10 +260,10 @@ breed order:
   "assemblyNames": ["bosTau9"],
   "adapter": {
     "type": "VcfTabixAdapter",
-    "uri": "https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.vcf.gz",
+    "uri": "https://jbrowse.org/demos/bovine_callset_vcfbub/bovine-arsucd12-minigraph.vcf.gz",
     "csi": true,
     "samplesTsvLocation": {
-      "uri": "https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.samples.tsv"
+      "uri": "https://jbrowse.org/demos/bovine_callset_vcfbub/bovine-arsucd12-minigraph.samples.tsv"
     }
   },
   "displays": [
@@ -331,81 +315,105 @@ breed order:
 }
 ```
 
-Type `chr23:27,508,000-27,536,000` to draw the graph around _HSPA1A_. Then:
+## Align the assemblies as lanes
 
-- Turn off the curve of segments per bubble and the callset, and turn on
-  **Bovine assemblies as lanes, read from the walk file** in the track selector.
-- In the lanes' track menu, pick **Lanes → Choose lanes...** and choose Angus,
-  Bison, Gaur and Yak.
-- Drag the RefSeq genes track down to sit over the lanes, so its genes line up
-  with the lanes' own.
-- Open **Graph settings...** in the graph track's menu and set **Bubble spread**
-  to **Compress lengths**, which pulls the longest and shortest nodes towards
-  the mean so a cut spanning kb and bp nodes fits one pane.
-
-<Figure caption="HSPA1A with the graph track over the RefSeq genes and four assemblies as lanes. Angus's, bison's and gaur's lanes open a wedge for the insertion the graph draws as the charcoal loop, and yak's runs straight at HSPA1A." src="/img/pangenome/bovine_bola.png" />
-
-## Open published variants in the callset
-
-Each locus below is a structural variant a paper reported in one of these breeds
-or species. The assemblies without it are the control.
-
-### Add OMIA's cattle variants and open the polled locus
-
-Medugorac et al. (2012) traced the Celtic form of polledness to a 202 bp
-duplication and insertion on chromosome 1, which OMIA, the Online Mendelian
-Inheritance in Animals database, curates as OMIA 000483-9913.[^friesian]
-
-To add OMIA to your own JBrowse,
-[`build_omia_cattle_variants.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_omia_cattle_variants.sh)
-writes `omia_cattle_variants.gff3.gz` from OMIA's nightly database dump. It
-keeps the cattle records published on ARS-UCD1.2 or ARS-UCD1.3, which share
-every chromosome's coordinates:
+Each lane is an assembly the graph was built from, aligned to the lane above it,
+so a band between two lanes is a real pairwise alignment of those two
+assemblies. Most come from NCBI as FASTA. The gaur assembly is one sample in an
+AGC archive, which `agc` unpacks:
 
 ```bash
-curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_omia_cattle_variants.sh
-# .: write the file and its index here, beside your config, instead of omia_cattle_build/
-bash build_omia_cattle_variants.sh .
+# getset writes one sample's sequences as FASTA; listset names the samples
+agc getset assemblies.agc <sample> > sample.fa
 ```
 
-Add the records as a track:
+For each locus,
+[`build_bovine_lanes.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_bovine_lanes.sh)
+finds the stretch of each assembly that the bosTau9 window aligns to and fetches
+it. Then it aligns each stretch to the one stacked above it:
 
-```json addtrack
+<!-- from: scripts/build_bovine_lanes.sh -->
+
+```bash
+# -c writes the CIGAR the lanes draw indels from, --eqx splits its matches
+#   from its mismatches
+# --secondary=no keeps the primary chain of each pair, so a tandem copy
+#   aligns once and the extra copies are insertions
+minimap2 -c --eqx -x asm20 --secondary=no lower.fa upper.fa > pair.paf
+```
+
+Each sequence name in the PAF is PanSN, `<assembly>#0#<contig>`, so one file
+holds every pair at a locus. bosTau9's RefSeq genes in the window go onto each
+stretch with Liftoff, and the script shifts both the PAF and the genes back onto
+each assembly's own contig:
+
+<!-- from: scripts/build_bovine_lanes.sh -->
+
+```bash
+liftoff -g window.genes.gff -o stretch.liftoff.gff3 stretch.fa window.fa
+```
+
+Each lane needs its assembly, which the track reads from a chromosome sizes
+file, and the genes placed on it. Angus's are below, and every other lane's
+follow the same form, with its code in place of `ANG`:
+
+```json addassembly
 {
-  "trackId": "omia_cattle_variants",
-  "name": "OMIA causal variants (cattle)",
-  "uri": "omia_cattle_variants.gff3.gz",
-  "csi": true,
-  "assemblyNames": ["bosTau9"],
-  "displayDefaults": {
-    "labels": {
-      "description": "jexl:feature.inheritance"
+  "name": "ANG",
+  "displayName": "Angus (UOA_Angus_1)",
+  "sequence": {
+    "type": "ReferenceSequenceTrack",
+    "trackId": "ANG-ReferenceSequenceTrack",
+    "adapter": {
+      "type": "ChromSizesAdapter",
+      "uri": "https://jbrowse.org/demos/bovine_lanes/ANG.chrom.sizes"
     }
   }
 }
 ```
 
-Then turn the callset back on and open `chr1:2,428,800-2,429,800`.
+```json addtrack
+{
+  "type": "FeatureTrack",
+  "trackId": "bovine_lanes_genes_ANG",
+  "name": "Angus genes (bosTau9 RefSeq, placed by Liftoff)",
+  "assemblyNames": ["ANG"],
+  "adapter": {
+    "type": "Gff3TabixAdapter",
+    "uri": "https://jbrowse.org/demos/bovine_lanes/genes/ANG.gff3.gz",
+    "csi": true
+  }
+}
+```
 
-<Figure caption="The POLLED locus with OMIA's record of the Celtic polled allele above the callset, in which Angus alone has the 202 bp insertion." src="/img/pangenome/bovine_polled.png" />
+Each locus's PAF is one synteny track, which draws in a multi-way synteny
+display with bosTau9 on top and a lane per assembly below, in `rows.sort` order.
+The lanes draw each assembly's gene track, which they find by its assembly:
 
-### Open the repeat upstream of KIT
+```json addtrack
+{
+  "type": "SyntenyTrack",
+  "trackId": "bovine_lanes_kit",
+  "name": "Bovine assemblies at KIT, each aligned to the next (minimap2)",
+  "assemblyNames": ["bosTau9", "SIM", "ANG"],
+  "adapter": {
+    "type": "MultiGenomePAFAdapter",
+    "uri": "https://jbrowse.org/demos/bovine_lanes/bovine_lanes.kit.paf",
+    "assemblyNames": ["bosTau9", "SIM", "ANG"]
+  },
+  "displays": [
+    {
+      "type": "MultiWaySyntenyDisplay",
+      "rows": { "sort": ["SIM", "ANG"] }
+    }
+  ]
+}
+```
 
-Simmental and Hereford cattle have white heads. Milia et al. (2025) tied the
-trait to a 14.3 kb segment repeated in tandem upstream of _KIT_: white-headed
-breeds have extra copies, and color-headed breeds have a deletion. The Hereford
-reference holds one collapsed copy. Open `chr6:70,080,000-70,180,000`, turn off
-the callset, and choose Angus and Simmental as lanes.
-
-<Figure caption="Upstream of KIT with the graph track over the RefSeq genes and two assemblies as lanes. Angus's lane has a gap across the stretch it lacks, and Simmental's opens wedges across it for its extra copy." src="/img/pangenome/bovine_kit.png" />
-
-### Open the TAS2R46 deletion in gaur
-
-_TAS2R46_ encodes a bitter taste receptor. Leonard et al. (2022) found a 17 kb
-deletion in gaur that removes it. Open `chr5:98,575,000-98,615,000` and choose
-Highland, Angus and Gaur as lanes.
-
-<Figure caption="TAS2R46 with the graph track over the RefSeq genes and three assemblies as lanes. Gaur's lane has a gap across TAS2R46 and LOC782957, where its deletion is the thin arc in the graph." src="/img/pangenome/bovine_tas2r46.png" />
+**Bovine assemblies at HSPA1A, each aligned to the next (minimap2)** and
+**Bovine assemblies at TAS2R46, each aligned to the next (minimap2)** take the
+same form, with `bovine_lanes.hspa1a.paf` over `ANG`, `GAU`, `BIS` and `YAK`,
+and `bovine_lanes.tas2r46.paf` over `HIG`, `ANG` and `GAU`.
 
 ## Build the bovine graph
 
@@ -455,32 +463,78 @@ tabix -f -C -p bed bovine-arsucd12-minigraph.bubbles.bed.gz
 gfa-to-tabix fold bovine-arsucd12-minigraph.rgfa.gz --below 10000 --layout contig -o bovine-arsucd12-minigraph.fold10000
 ```
 
+### Deconstruct the callset
+
+`vg deconstruct` runs once per chromosome over the same graph, and writes a
+record per bubble at every level of nesting, so a bubble inside a bubble repeats
+its parent's alleles. `vcfbub` keeps the outer record:
+
+<!-- from: scripts/build_bovine_pangenome.sh -->
+
+```bash
+# rename the reference path (HER, Hereford) to the assembly's refName, so
+# deconstruct writes CHROM as chr1
+awk -F'\t' -v OFS='\t' '$1 == "P" && $2 == "HER" { $2 = "chr1" } { print }' \
+  1.gfa > chr1.gfa
+# -p: vg's PackedGraph format, which deconstruct reads
+vg convert -g chr1.gfa -p > chr1.vg
+# -p: the reference path to decompose against
+# -a: nested snarls too, each with its level (LV) and parent (PS)
+vg deconstruct -p chr1 -a -t 8 chr1.vg > chr1.raw.vcf
+# -l 0: keep only the top level of the snarl tree
+# -r 100000: replace a site whose reference allele runs past 100 kb by the
+#   sites nested in it, as cactus-pangenome does by default
+vcfbub --input chr1.raw.vcf -l 0 -r 100000 > chr1.vcf
+```
+
+`vg deconstruct` reads each assembly's path from a P line, which these published
+graphs hold. A minigraph rGFA has no P lines, so for one of your own,
+`minigraph --call` maps each assembly back through the graph and writes its
+allele at every bubble. The VCF's CHROM column is the `-p` path name, which has
+to equal the assembly's refName.
+
 ## Reproduce it end to end
 
 [`build_bovine_pangenome.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_bovine_pangenome.sh)
-builds every hosted file on Linux, since it needs GNU tools. It downloads the 12
+builds the graph's files on Linux, since it needs GNU tools. It downloads the 12
 GB Zenodo archive, then:
 
 - joins the autosomes' graphs and recovers their rGFA tags, and stops if the
   reference path's chromosome lengths differ from bosTau9's
 - writes the walk file, the bubbles and the coarse tier with the commands above
-- deconstructs the callset with the `vg deconstruct` call above, one chromosome
-  at a time
+- deconstructs the callset with the `vg deconstruct` and `vcfbub` calls above,
+  one chromosome at a time
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_bovine_pangenome.sh
 bash build_bovine_pangenome.sh
 ```
 
+[`build_bovine_lanes.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_bovine_lanes.sh)
+builds the lanes. It downloads bosTau9 and the six assemblies, then:
+
+- finds the stretch of each assembly that each bosTau9 window aligns to
+- aligns each stretch to the one stacked above it, with the `minimap2` call
+  above
+- places bosTau9's RefSeq genes on each stretch with Liftoff
+- lifts the alignments and the genes onto each assembly's own contigs
+
+```bash
+curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_bovine_lanes.sh
+bash build_bovine_lanes.sh
+```
+
 A [README.txt](https://jbrowse.org/demos/bovine_pangenome/README.txt) beside the
-hosted files lists the source and every modification.
+hosted graph files lists the source and every modification.
 
 ## See also
 
 - [](/docs/tutorials/pangenome_mouse)
 - [](/docs/tutorials/pangenome_rice)
 - [](/docs/tutorials/pangenome_hprc)
+- [](/docs/tutorials/pangenome_hprc_repeats)
 - [](/docs/tutorials/pangenome_prepare_graph)
+- [](/docs/user_guides/multiway_synteny_display)
 
 ## Citations
 
@@ -491,11 +545,5 @@ hosted files lists the source and every modification.
   with its graphs on [Zenodo](https://doi.org/10.5281/zenodo.7737904)
 - Li et al. (2020).
   [The design and construction of reference pangenome graphs with minigraph](https://doi.org/10.1186/s13059-020-02168-z)
-- Medugorac et al. (2012).
-  [Bovine polledness: an autosomal dominant trait with allelic heterogeneity](https://doi.org/10.1371/journal.pone.0039477)
 - Milia et al. (2025).
   [Taurine pangenome uncovers a segmental duplication upstream of KIT associated with depigmentation in white-headed cattle](https://doi.org/10.1101/gr.279064.124)
-
-[^friesian]:
-    OMIA also records the Friesian polled allele, a larger duplication further
-    along, which Holstein cattle have, but the panel has no Holstein assembly.

@@ -47,6 +47,78 @@
       }
     },
     {
+      "name": "ANG",
+      "displayName": "Angus (UOA_Angus_1)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "ANG-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "https://jbrowse.org/demos/bovine_lanes/ANG.chrom.sizes"
+        }
+      }
+    },
+    {
+      "name": "SIM",
+      "displayName": "Simmental (ARS_Simm1.0)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "SIM-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "https://jbrowse.org/demos/bovine_lanes/SIM.chrom.sizes"
+        }
+      }
+    },
+    {
+      "name": "HIG",
+      "displayName": "Highland (ARS_UNL_Btau-highland_paternal_1.0_alt)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "HIG-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "https://jbrowse.org/demos/bovine_lanes/HIG.chrom.sizes"
+        }
+      }
+    },
+    {
+      "name": "GAU",
+      "displayName": "Gaur (Leonard et al. 2022)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "GAU-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "https://jbrowse.org/demos/bovine_lanes/GAU.chrom.sizes"
+        }
+      }
+    },
+    {
+      "name": "BIS",
+      "displayName": "Bison (ARS-UCSC_bison1.0)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "BIS-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "https://jbrowse.org/demos/bovine_lanes/BIS.chrom.sizes"
+        }
+      }
+    },
+    {
+      "name": "YAK",
+      "displayName": "Yak (ARS_UNL_BGru_maternal_1.0_p)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "YAK-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "https://jbrowse.org/demos/bovine_lanes/YAK.chrom.sizes"
+        }
+      }
+    },
+    {
       "name": "GCF_034140825.1",
       "displayName": "Rice (AGIS-1.0)",
       "aliases": ["AGIS-1.0"],
@@ -251,22 +323,6 @@
       }
     },
     {
-      "type": "FeatureTrack",
-      "trackId": "omia_cattle_variants",
-      "name": "OMIA causal variants (cattle)",
-      "assemblyNames": ["bosTau9"],
-      "adapter": {
-        "type": "Gff3TabixAdapter",
-        "uri": "omia_cattle_variants.gff3.gz",
-        "csi": true
-      },
-      "displayDefaults": {
-        "labels": {
-          "description": "jexl:feature.inheritance"
-        }
-      }
-    },
-    {
       "type": "GraphTrack",
       "trackId": "bovine_minigraph_walks",
       "name": "Bovine assemblies through the super-pangenome, read from the walk file",
@@ -287,41 +343,6 @@
         {
           "type": "LinearGraphDisplay",
           "displayId": "bovine_minigraph_walks-LinearGraphDisplay"
-        }
-      ]
-    },
-    {
-      "type": "GraphTrack",
-      "trackId": "bovine_walk_lanes",
-      "name": "Bovine assemblies as lanes, read from the walk file",
-      "assemblyNames": ["bosTau9"],
-      "adapter": {
-        "type": "GfaWalksSyntenyAdapter",
-        "walksUri": "https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.bosTau9",
-        "assemblyNames": ["bosTau9"],
-        "assemblyNameToPanSN": {
-          "bosTau9": "bosTau9#0"
-        }
-      },
-      "displays": [
-        {
-          "type": "MultiWaySyntenyDisplay",
-          "displayId": "bovine_walk_lanes-MultiWaySyntenyDisplay",
-          "rows": {
-            "labels": {
-              "ANG#0": "Angus",
-              "BSW#0": "Brown Swiss",
-              "HIG#0": "Highland",
-              "OBV#0": "Original Braunvieh",
-              "PIE#0": "Piedmontese",
-              "SIM#0": "Simmental",
-              "BRA#0": "Brahman",
-              "NEL#0": "Nellore",
-              "GAU#0": "Gaur",
-              "BIS#0": "Bison",
-              "YAK#0": "Yak"
-            }
-          }
         }
       ]
     },
@@ -391,10 +412,10 @@
       "assemblyNames": ["bosTau9"],
       "adapter": {
         "type": "VcfTabixAdapter",
-        "uri": "https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.vcf.gz",
+        "uri": "https://jbrowse.org/demos/bovine_callset_vcfbub/bovine-arsucd12-minigraph.vcf.gz",
         "csi": true,
         "samplesTsvLocation": {
-          "uri": "https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.samples.tsv"
+          "uri": "https://jbrowse.org/demos/bovine_callset_vcfbub/bovine-arsucd12-minigraph.samples.tsv"
         }
       },
       "displays": [
@@ -443,6 +464,132 @@
                 "show": false
               }
             }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "bovine_lanes_genes_ANG",
+      "name": "Angus genes (bosTau9 RefSeq, placed by Liftoff)",
+      "assemblyNames": ["ANG"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "https://jbrowse.org/demos/bovine_lanes/genes/ANG.gff3.gz",
+        "csi": true
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "bovine_lanes_genes_SIM",
+      "name": "Simmental genes (bosTau9 RefSeq, placed by Liftoff)",
+      "assemblyNames": ["SIM"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "https://jbrowse.org/demos/bovine_lanes/genes/SIM.gff3.gz",
+        "csi": true
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "bovine_lanes_genes_HIG",
+      "name": "Highland genes (bosTau9 RefSeq, placed by Liftoff)",
+      "assemblyNames": ["HIG"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "https://jbrowse.org/demos/bovine_lanes/genes/HIG.gff3.gz",
+        "csi": true
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "bovine_lanes_genes_GAU",
+      "name": "Gaur genes (bosTau9 RefSeq, placed by Liftoff)",
+      "assemblyNames": ["GAU"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "https://jbrowse.org/demos/bovine_lanes/genes/GAU.gff3.gz",
+        "csi": true
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "bovine_lanes_genes_BIS",
+      "name": "Bison genes (bosTau9 RefSeq, placed by Liftoff)",
+      "assemblyNames": ["BIS"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "https://jbrowse.org/demos/bovine_lanes/genes/BIS.gff3.gz",
+        "csi": true
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "bovine_lanes_genes_YAK",
+      "name": "Yak genes (bosTau9 RefSeq, placed by Liftoff)",
+      "assemblyNames": ["YAK"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "https://jbrowse.org/demos/bovine_lanes/genes/YAK.gff3.gz",
+        "csi": true
+      }
+    },
+    {
+      "type": "SyntenyTrack",
+      "trackId": "bovine_lanes_hspa1a",
+      "name": "Bovine assemblies at HSPA1A, each aligned to the next (minimap2)",
+      "assemblyNames": ["bosTau9", "ANG", "GAU", "BIS", "YAK"],
+      "adapter": {
+        "type": "MultiGenomePAFAdapter",
+        "uri": "https://jbrowse.org/demos/bovine_lanes/bovine_lanes.hspa1a.paf",
+        "assemblyNames": ["bosTau9", "ANG", "GAU", "BIS", "YAK"]
+      },
+      "displays": [
+        {
+          "type": "MultiWaySyntenyDisplay",
+          "displayId": "bovine_lanes_hspa1a-MultiWaySyntenyDisplay",
+          "rows": {
+            "sort": ["ANG", "GAU", "BIS", "YAK"]
+          }
+        }
+      ]
+    },
+    {
+      "type": "SyntenyTrack",
+      "trackId": "bovine_lanes_kit",
+      "name": "Bovine assemblies at KIT, each aligned to the next (minimap2)",
+      "assemblyNames": ["bosTau9", "SIM", "ANG"],
+      "adapter": {
+        "type": "MultiGenomePAFAdapter",
+        "uri": "https://jbrowse.org/demos/bovine_lanes/bovine_lanes.kit.paf",
+        "assemblyNames": ["bosTau9", "SIM", "ANG"]
+      },
+      "displays": [
+        {
+          "type": "MultiWaySyntenyDisplay",
+          "displayId": "bovine_lanes_kit-MultiWaySyntenyDisplay",
+          "rows": {
+            "sort": ["SIM", "ANG"]
+          }
+        }
+      ]
+    },
+    {
+      "type": "SyntenyTrack",
+      "trackId": "bovine_lanes_tas2r46",
+      "name": "Bovine assemblies at TAS2R46, each aligned to the next (minimap2)",
+      "assemblyNames": ["bosTau9", "HIG", "ANG", "GAU"],
+      "adapter": {
+        "type": "MultiGenomePAFAdapter",
+        "uri": "https://jbrowse.org/demos/bovine_lanes/bovine_lanes.tas2r46.paf",
+        "assemblyNames": ["bosTau9", "HIG", "ANG", "GAU"]
+      },
+      "displays": [
+        {
+          "type": "MultiWaySyntenyDisplay",
+          "displayId": "bovine_lanes_tas2r46-MultiWaySyntenyDisplay",
+          "rows": {
+            "sort": ["HIG", "ANG", "GAU"]
           }
         }
       ]
@@ -623,7 +770,13 @@
         "uri": "https://jbrowse.org/ucsc/ce11/ncbiRefSeq.gff.gz",
         "csi": true
       },
-      "displayDefaults": { "labels": { "description": { "show": false } } }
+      "displayDefaults": {
+        "labels": {
+          "description": {
+            "show": false
+          }
+        }
+      }
     },
     {
       "type": "GraphTrack",

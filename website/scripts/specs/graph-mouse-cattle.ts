@@ -4,7 +4,6 @@ import {
   graphAndLanesDrawn,
   graphCutDrawn,
   graphTrack,
-  lanesTrack,
   local,
 } from './graph-fixtures.ts'
 
@@ -25,20 +24,27 @@ const bovineGenes = (height: number) => ({
   height,
 })
 
-const BOVINE_LANES = 'bovine_walk_lanes'
-const bovineLanes = (lanes: string[]) => lanesTrack(BOVINE_LANES, lanes, 80)
+// Each locus's assemblies, each aligned to the one above by minimap2, built by
+// scripts/build_bovine_lanes.sh; the track's rows.sort keeps that order.
+const bovineLanes = (locus: string, lanes: number) => ({
+  trackId: `bovine_lanes_${locus}`,
+  type: 'MultiWaySyntenyDisplay',
+  height: 90 * (lanes + 1),
+})
 
-const bovineOmia = {
-  trackId: 'omia_cattle_variants',
-  height: 60,
-}
+const bovineGraph = (height: number, window: number) =>
+  graphTrack('bovine_minigraph_walks', {
+    layout: { mode: 'force', spread: 'compress' },
+    nodes: { encoding: { color: { field: 'position' } } },
+    height,
+    data: { limits: { bp: cutNear(window) } },
+  })
 
 function bovineLocusSpec(
   name: string,
   loc: string,
   tracks: Record<string, unknown>[],
   viewportHeight: number,
-  view: Record<string, unknown> = {},
 ): SessionUrlSpec {
   return {
     mode: 'url',
@@ -51,7 +57,6 @@ function bovineLocusSpec(
           assembly: 'bosTau9',
           loc,
           tracks,
-          ...view,
         },
       ],
     }),
@@ -63,84 +68,44 @@ function bovineLocusSpec(
 }
 
 export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
-  // The highlight is the 212 bp OMIA says the allele duplicates.
-  bovineLocusSpec(
-    'pangenome/bovine_polled',
-    'chr1:2,428,800-2,429,800',
-    [bovineOmia, bovineVariants(260)],
-    600,
-    {
-      highlight: [
-        {
-          refName: 'chr1',
-          start: 2429108,
-          end: 2429320,
-          label: 'Duplicated in Celtic polled',
-          color: 'rgba(255,193,7,0.30)',
-        },
-      ],
-    },
-  ),
-  // Graph, then genes over the lanes, so the two rows of gene glyphs line up.
+  // Graph, then genes directly over the lanes, so the two rows of gene glyphs
+  // line up. Every assembly but yak has the 11 kb insertion Hereford lacks.
+  {
+    ...bovineLocusSpec(
+      'pangenome/bovine_bola',
+      'chr23:27,508,000-27,536,000',
+      [bovineGraph(420, 28_000), bovineGenes(90), bovineLanes('hspa1a', 4)],
+      1400,
+    ),
+    readySelector: graphAndLanesDrawn('bovine_lanes_hspa1a'),
+  },
   // Simmental's lane holds the 37.5 kb allele, Hereford's (the anchor) 20.6 kb,
-  // and Angus's, as every other assembly's, none of it.
+  // and Angus's, as every color-headed assembly's, part of one copy.
   {
     ...bovineLocusSpec(
       'pangenome/bovine_kit',
-      'chr6:70,080,000-70,180,000',
-      [
-        graphTrack('bovine_minigraph_walks', {
-          layout: { mode: 'force', spread: 'compress' },
-          nodes: { encoding: { color: { field: 'position' } } },
-          height: 300,
-          data: { limits: { bp: cutNear(100_000) } },
-        }),
-        bovineGenes(50),
-        bovineLanes(['ANG#0', 'SIM#0']),
-      ],
-      960,
+      'chr6:70,050,000-70,200,000',
+      [bovineGraph(300, 150_000), bovineGenes(50), bovineLanes('kit', 2)],
+      1000,
     ),
-    readySelector: graphAndLanesDrawn(BOVINE_LANES),
+    readySelector: graphAndLanesDrawn('bovine_lanes_kit'),
   },
   // Highland keeps Hereford's 17 kb, Angus adds 955 bp to it, and gaur's
-  // deletion takes both TAS2R46 copies.
+  // deletion takes TAS2R46. The callset's matrix says which of all eleven
+  // assemblies share each allele.
   {
     ...bovineLocusSpec(
       'pangenome/bovine_tas2r46',
       'chr5:98,575,000-98,615,000',
       [
-        graphTrack('bovine_minigraph_walks', {
-          layout: { mode: 'force', spread: 'compress' },
-          nodes: { encoding: { color: { field: 'position' } } },
-          height: 320,
-          data: { limits: { bp: cutNear(40_000) } },
-        }),
+        bovineGraph(320, 40_000),
+        bovineVariants(220),
         bovineGenes(50),
-        bovineLanes(['HIG#0', 'ANG#0', 'GAU#0']),
+        bovineLanes('tas2r46', 3),
       ],
-      1020,
+      1300,
     ),
-    readySelector: graphAndLanesDrawn(BOVINE_LANES),
-  },
-  // Every assembly but yak carries the 11 kb insertion Hereford lacks, which
-  // the callset draws as a column too narrow to read, so the lanes show it.
-  {
-    ...bovineLocusSpec(
-      'pangenome/bovine_bola',
-      'chr23:27,508,000-27,536,000',
-      [
-        graphTrack('bovine_minigraph_walks', {
-          layout: { mode: 'force', spread: 'compress' },
-          nodes: { encoding: { color: { field: 'position' } } },
-          height: 420,
-          data: { limits: { bp: cutNear(28_000) } },
-        }),
-        bovineGenes(90),
-        bovineLanes(['ANG#0', 'BIS#0', 'GAU#0', 'YAK#0']),
-      ],
-      1260,
-    ),
-    readySelector: graphAndLanesDrawn(BOVINE_LANES),
+    readySelector: graphAndLanesDrawn('bovine_lanes_tas2r46'),
   },
   {
     mode: 'url',

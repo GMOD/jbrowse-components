@@ -127,6 +127,12 @@
   "vg": {
     "conda": "vg"
   },
+  "vcfbub": {
+    "conda": "vcfbub"
+  },
+  "agc": {
+    "conda": "agc"
+  },
   "gbz-base": {
     "cargo": "gbz-base"
   },
