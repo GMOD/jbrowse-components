@@ -84,8 +84,8 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
   {
     ...bovineLocusSpec(
       'pangenome/bovine_kit',
-      'chr6:70,050,000-70,200,000',
-      [bovineGraph(300, 150_000), bovineGenes(50), bovineLanes('kit', 2)],
+      'chr6:70,050,000-70,260,000',
+      [bovineGraph(300, 210_000), bovineGenes(50), bovineLanes('kit', 2)],
       1000,
     ),
     readySelector: graphAndLanesDrawn('bovine_lanes_kit'),

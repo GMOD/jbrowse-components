@@ -304,3 +304,14 @@ Two gotchas worth recording
   Satellite (6,089,641 rows, chromosomes named `1`..`29`), which is what the
   paper uses to stratify its analyses. Gene names above come from bosTau9's
   NCBI RefSeq annotation instead.
+
+VCFBUB (2026-12). bovine-arsucd12-minigraph.vcf.gz was rebuilt with one step
+added per chromosome after `vg deconstruct -a`:
+
+  vcfbub --input chrN.raw.vcf -l 0 -r 100000 > chrN.vcfbub.vcf
+
+which keeps the top level of the snarl tree and replaces any site whose
+reference allele is over 100 kb by its nested sites, as cactus-pangenome does
+by default. The merged header carries `##vcfbub=-l 0 -r 100000`. The earlier
+callset held 164,813 records, 11,441 of them nested inside a parent record whose
+alleles they repeated; this one holds 153,891, none overlapping another.

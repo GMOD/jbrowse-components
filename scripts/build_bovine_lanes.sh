@@ -56,7 +56,7 @@ EOF
 LOCI=$(
   cat <<EOF
 hspa1a	chr23:27508000-27536000	ANG GAU BIS YAK
-kit	chr6:70050000-70200000	SIM ANG
+kit	chr6:70050000-70260000	SIM ANG
 tas2r46	chr5:98575000-98615000	HIG ANG GAU
 EOF
 )
@@ -102,12 +102,15 @@ echo "== each bosTau9 window, and where it falls in each assembly"
 while IFS=$'\t' read -r locus window _; do
   samtools faidx asm/bosTau9.fa.gz "$window" | sed "1s/.*/>$locus/" >>loci/windows.fa
 done <<<"$LOCI"
+# a changed LOCI table invalidates every assembly's window alignments
+cmp -s loci/windows.fa loci/windows.mapped.fa || rm -f loci/*.windows.paf
 while IFS=$'\t' read -r code _; do
   [ -s "loci/$code.windows.paf" ] && continue
   # asm20 tolerates the 1 to 2% divergence of yak, bison and gaur from cattle
   minimap2 -c -x asm20 -t "$THREADS" "asm/$code.fa.gz" loci/windows.fa 2>/dev/null >"loci/$code.windows.paf.tmp"
   mv "loci/$code.windows.paf.tmp" "loci/$code.windows.paf"
 done <<<"$ASSEMBLIES"
+cp loci/windows.fa loci/windows.mapped.fa
 # Each assembly's stretch is anchored on the window's longest primary
 # alignment of MAPQ 5 or more: the hits on that contig that land where the
 # anchor places the window, give or take half a window, set its ends, so a hit
@@ -201,6 +204,7 @@ for locus in sys.argv[1:]:
 PY
 
 echo "== bosTau9's genes placed on each stretch by Liftoff"
+rm -f genes/*.gff3.tmp
 while IFS=$'\t' read -r locus window rows; do
   # the genes wholly inside the window, renamed onto the window's own sequence
   python3 - "$window" "loci/$locus.genes.gff" <<'PY'
@@ -239,17 +243,40 @@ with open(out, 'w') as fh:
             f[3], f[4] = str(int(f[3]) - start + 1), str(int(f[4]) - start + 1)
             fh.write('\t'.join(f) + '\n')
 PY
+  [ -s "loci/$locus.genes.gff" ] || {
+    echo "error: no bosTau9 RefSeq gene lies wholly inside $window ($locus); widen the window in LOCI" >&2
+    exit 1
+  }
   sed '1s/.*/>window/' "loci/$locus.bosTau9.fa" >"loci/$locus.window.fa"
   for code in $rows; do
     read -r contig start _ < <(awk -F'\t' -v l="$locus" -v c="$code" '$1==l && $2==c {print $3, $4, $5}' loci/regions.tsv)
     sed '1s/.*/>stretch/' "loci/$locus.$code.fa" >"loci/$locus.$code.stretch.fa"
     rm -rf "loci/$locus.$code.liftoff"
-    liftoff -g "loci/$locus.genes.gff" -o "loci/$locus.$code.liftoff.gff3" \
+    # -a 0.9 -s 0.9: coverage and exon identity of 90%, below which Liftoff
+    #   marks a gene low_identity=True
+    liftoff -g "loci/$locus.genes.gff" -o "loci/$locus.$code.liftoff.gff3" -a 0.9 -s 0.9 \
       -u "loci/$locus.$code.unmapped.txt" -dir "loci/$locus.$code.liftoff" -p "$THREADS" \
       "loci/$locus.$code.stretch.fa" "loci/$locus.window.fa" >"loci/$locus.$code.liftoff.log" 2>&1
-    awk -F'\t' -v OFS='\t' -v c="$contig" -v off="$((start - 1))" \
-      '!/^#/ { $1 = c; $4 += off; $5 += off; print }' \
-      "loci/$locus.$code.liftoff.gff3" >>"genes/$code.gff3.tmp"
+    # A gene marked low_identity, and every feature under it, is left off, so a
+    # deleted gene is not drawn on a paralog: gaur's TAS2R46 otherwise lands on
+    # another bitter taste receptor at 81% identity. Liftoff writes a parent
+    # before its children, so one pass carries the drop down the tree.
+    awk -F'\t' -v OFS='\t' -v c="$contig" -v off="$((start - 1))" '
+      /^#/ { next }
+      {
+        id = ""; parent = ""
+        n = split($9, kv, ";")
+        for (i = 1; i <= n; i++) {
+          if (kv[i] ~ /^ID=/) id = substr(kv[i], 4)
+          if (kv[i] ~ /^Parent=/) parent = substr(kv[i], 8)
+        }
+        if ($9 ~ /(^|;)low_identity=True(;|$)/ || (parent != "" && parent in dropped)) {
+          if (id != "") dropped[id] = 1
+          next
+        }
+        $1 = c; $4 += off; $5 += off
+        print
+      }' "loci/$locus.$code.liftoff.gff3" >>"genes/$code.gff3.tmp"
   done
 done <<<"$LOCI"
 for tmp in genes/*.gff3.tmp; do

@@ -136,7 +136,7 @@ Simmental and Hereford cattle have white heads. Milia et al. (2025) tied the
 trait to a structural variant upstream of _KIT_ holding a variable number of
 tandemly duplicated 14.3 kb repeats, of which the color-headed assemblies they
 built have only part of one copy. On the portal page, type
-`chr6:70,050,000-70,200,000` into the region box and press **Open in JBrowse**.
+`chr6:70,050,000-70,260,000` into the region box and press **Open in JBrowse**.
 The lanes are Simmental and Angus.
 
 <Figure caption="Upstream of KIT with the graph track over the RefSeq genes and two assemblies as lanes, each aligned to the one above." src="/img/pangenome/bovine_kit.png" />
