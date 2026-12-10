@@ -154,6 +154,20 @@ const PREFIXES: [string, string][] = [
   ],
 ]
 
+// Object stores answer a directory with a 404, so a URL there is a prefix when
+// something under it resolves: another URL in the sweep, or one of the files a
+// reader appends to a stem.
+const OBJECT_STORE =
+  /^https:\/\/(jbrowse\.org\/(demos|ucsc|hubs|pangenome|storybook)|[^/]*amazonaws\.com)(\/|$)/
+const STEM_CHILDREN = [
+  '.walks.gz',
+  '.graph.bed.gz',
+  '.segs.bed.gz',
+  '/config.json',
+  '/README.txt',
+  '/Orthogroups/Orthogroups.tsv',
+]
+
 // Endpoints that answer a GET with an error by design: an OAuth token endpoint
 // takes POST, an API base has no resource at the root, a bucket prefix serving
 // real objects has no listing. Each is here because the thing it fronts was
@@ -161,6 +175,10 @@ const PREFIXES: [string, string][] = [
 const EXPECTED_NON_2XX = new Set([
   // POST endpoints, and API bases a script appends a path or query to
   'https://api.dropbox.com/oauth2/token',
+  'https://content.dropboxapi.com/2/sharing/get_shared_link_file',
+  'https://api.jbrowse.org/errors/v1/report',
+  'https://share.jbrowse.org/api/v1/load',
+  'https://share.jbrowse.org/api/v1/load?sessionId=',
   'https://api.dropboxapi.com/2/sharing/get_shared_link_metadata',
   'https://api.gdc.cancer.gov',
   'https://api.genome.ucsc.edu/getData/sequence',
@@ -180,6 +198,9 @@ const EXPECTED_NON_2XX = new Set([
   'https://sra-pub-run-odp.s3.amazonaws.com/sra',
   'https://ftp.sra.ebi.ac.uk/vol1/fastq/DRR029/DRR029742/DRR029742',
   'https://raw.githubusercontent.com/rrlove/compkaryo/master/compkaryo/targets',
+  'https://raw.githubusercontent.com/lh3/minigraph/2f569ebe3071fcb242f1bf0eabbb917941b47239/misc',
+  'https://zenodo.org/records/7737904/files',
+  'https://avena.pw.usda.gov/GG3pangenome/wheat/jb/jbrowseABD/data',
   // our own bucket, where a listing is denied but the objects under it serve.
   // `hubs/genark/` is not even written as a link: it is the head of the GenArk
   // url template in the agent docs, left behind when the extractor stops at the
@@ -191,9 +212,15 @@ const EXPECTED_NON_2XX = new Set([
   'https://jbrowse.org/demos/arabidopsis/',
   'https://jbrowse.org/code/jb2/v5.0.0-beta.1/',
   'https://jbrowse.org/ucsc/',
+  'https://jbrowse.org/plugins/x/latest/dist/',
+  // an XML namespace in the desktop app's mime-type file
+  'http://www.freedesktop.org/standards/shared-mime-info',
+  // a draft changelog comparing against a tag that is not cut yet
+  'https://github.com/GMOD/jbrowse-components/compare/v4.3.0...v5.0.0',
   // an external site that reorganized, kept as the provenance note for a demo
   // track whose data we mirror
   'http://bioinformatics.uni-muenster.de/share/NanoPipe_test_data/?lang=en',
+  'https://lab-storage.oss-cn-hangzhou.aliyuncs.com/pheweb_data/SV_data/SV_annotation_by_AnnotSV.tsv',
   // a changelog credit for a GitHub account that no longer exists: history,
   // not a link to maintain
   'https://github.com/carolinebridge-oicr',
@@ -201,6 +228,8 @@ const EXPECTED_NON_2XX = new Set([
   // like, so a 404 is the point of it
   'https://jbrowse.org/code/jb2/main/test_data/volvox/does-not-exist.bw',
   'https://jbrowse.org/genomes/volvox/does-not-exist.2bit',
+  'https://jbrowse.org/demos/phylop/does-not-exist.bw',
+  'https://jbrowse.org/genomes/GRCh38/does-not-exist.2bit',
 ])
 
 // Hosts that serve a scripted request an error and a browser a page. Their
@@ -358,6 +387,8 @@ async function status(url: string): Promise<string> {
     '-L',
     '-A',
     UA,
+    '--connect-timeout',
+    '10',
     '--max-time',
     String(TIMEOUT_MS / 1000),
     '-o',
@@ -518,18 +549,42 @@ function pendingPush(url: string) {
   }
 }
 
-const dead = results.filter(
+const resolved = results.filter(p => /^2\d\d$/.test(p.code)).map(p => p.url)
+async function isPrefix(url: string) {
+  const base = url.replace(/\/$/, '')
+  if (!OBJECT_STORE.test(url)) {
+    return false
+  } else if (resolved.some(u => u !== url && u.startsWith(`${base}/`))) {
+    return true
+  } else {
+    for (const child of STEM_CHILDREN) {
+      if (/^2\d\d$/.test(await status(`${base}${child}`))) {
+        return true
+      }
+    }
+    return false
+  }
+}
+
+const missing = results.filter(
   p =>
     /^(400|404|410)$/.test(p.code) &&
     !EXPECTED_NON_2XX.has(label(p)) &&
     !EXPECTED_NON_2XX.has(p.url) &&
     !pendingPush(label(p)),
 )
+const prefixes = new Set<Probe>()
+for (const p of missing) {
+  if (await isPrefix(p.url)) {
+    prefixes.add(p)
+  }
+}
+const dead = missing.filter(p => !prefixes.has(p))
 const pending = results.filter(
   p => /^(400|404|410)$/.test(p.code) && pendingPush(label(p)),
 )
 const blocked = results.filter(
-  p => BOT_BLOCKED.test(p.code) && !dead.includes(p),
+  p => BOT_BLOCKED.test(p.code) && !missing.includes(p),
 )
 const unreachable = results.filter(p => p.code === '000')
 

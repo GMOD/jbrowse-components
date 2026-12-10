@@ -550,9 +550,9 @@ bash build_amylase_haplotypes.sh
 ## External links
 
 - [ggbandage](https://github.com/GMOD/ggbandage), which draws
-  [KIV-2](https://github.com/GMOD/ggbandage/blob/main/docs/gallery.md#kiv-2-copy-number-as-walk-rows)
+  [KIV-2](https://gmod.org/ggbandage/articles/gallery.html#kiv-2-copy-number-as-walk-rows)
   and
-  [amylase](https://github.com/GMOD/ggbandage/blob/main/docs/gallery.md#amylase-copy-number-in-twelve-haplotypes)
+  [amylase](https://gmod.org/ggbandage/articles/gallery.html#amylase-haplotypes-from-146-to-474-kb)
   copy number as walk rows in ggplot2.
 - [ggtubemap](https://github.com/GMOD/ggtubemap), which draws
   [a tandem repeat near LPA](https://github.com/GMOD/ggtubemap#from-a-walk-file)

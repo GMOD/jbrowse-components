@@ -403,4 +403,4 @@ bash build_syri_synteny.sh my_syri rows.txt
 - Zapata et al. (2016).
   [Chromosome-level assembly of Arabidopsis thaliana Ler reveals the extent of translocation and inversion polymorphisms](https://doi.org/10.1073/pnas.1607532113)
 - Fransz et al. (2000).
-  [Integrated cytogenetic map of chromosome arm 4S of A. thaliana: structural organization of heterochromatic knob and centromere region](<https://doi.org/10.1016/S0092-8674(00)80672-8>)
+  [Integrated cytogenetic map of chromosome arm 4S of A. thaliana: structural organization of heterochromatic knob and centromere region](https://doi.org/10.1016/S0092-8674%2800%2980672-8)

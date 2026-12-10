@@ -32,7 +32,7 @@ name: Figures
 # a PNG this rewrites that `--affected` would not have selected is a bug in that
 # map. The artifact is what you diff to find out.
 #
-# Weekly, not nightly: ~30 min of runner time, and figures do not rot faster than
+# Weekly, not nightly: ~2 hours of runner time, and figures do not rot faster than
 # that. Run it on demand with the Actions "Run workflow" button after a change
 # you expect to move things.
 #
@@ -68,9 +68,9 @@ jobs:
   sweep:
     name: Weekly figure sweep
     runs-on: ubuntu-latest
-    # The sweep itself is ~30 min; the ceiling is for a spec whose remote host
+    # The sweep itself is ~2 hours; the ceiling is for a spec whose remote host
     # hangs rather than refuses, which would otherwise burn the default 6 hours.
-    timeout-minutes: 90
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
