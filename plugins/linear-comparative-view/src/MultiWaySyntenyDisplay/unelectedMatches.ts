@@ -1,0 +1,189 @@
+import {
+  OFFSCREEN_MATE_HEIGHT_PX,
+  forEachPlacedMark,
+  laneContigBp,
+  offscreenMateAt,
+  offscreenMateMarks,
+} from '../LinearSyntenyDisplay/drawOffscreenMates.ts'
+
+import type { OffscreenMateLane } from '../LinearSyntenyDisplay/drawOffscreenMates.ts'
+import type { OffscreenMateData } from '../LinearSyntenyRPC/collectOffscreenMates.ts'
+import type { Lane, LaneStack } from './laneStack.ts'
+
+// the strip's marks hang at its foot, which sits on the lane's glyph row
+export const UNELECTED_STRIP_PX = 3 * OFFSCREEN_MATE_HEIGHT_PX
+
+/** `keys` holds each entry's anchor group key */
+export interface UnelectedMatches extends OffscreenMateData {
+  keys: string[]
+}
+
+/**
+ * The matches `lane` holds for anchor genes or blocks in view that it draws
+ * no ribbon for, because they sit on a contig or block the lane did not
+ * elect: one entry per match, placed at its anchor's span. `anchorBpPerPx`
+ * puts the anchor's px in anchor bp, the unit the off-screen mate strip reads.
+ */
+export function unelectedMatchesOf(
+  anchor: Pick<Lane, 'placements'>,
+  lane: Pick<Lane, 'assemblyName' | 'placements' | 'frame'>,
+  anchorBpPerPx: number,
+): UnelectedMatches {
+  const keys: string[] = []
+  const dict: string[] = []
+  const ids = new Map<string, number>()
+  const counts: number[] = []
+  const alignedBp: number[] = []
+  const starts: number[] = []
+  const ends: number[] = []
+  const mateRefNameIds: number[] = []
+  const lengths: number[] = []
+  const mateStarts: number[] = []
+  const mateEnds: number[] = []
+  if (lane.frame) {
+    for (const [key, { group, spans }] of anchor.placements) {
+      const span = spans[0]
+      const mates = group.mates.get(lane.assemblyName)
+      if (span && mates && !lane.placements.has(key)) {
+        for (const mate of mates) {
+          let id = ids.get(mate.refName)
+          if (id === undefined) {
+            id = dict.length
+            dict.push(mate.refName)
+            ids.set(mate.refName, id)
+            counts.push(0)
+            alignedBp.push(0)
+          }
+          const bp = mate.end - mate.start
+          counts[id]!++
+          alignedBp[id]! += bp
+          keys.push(key)
+          starts.push(span[0] * anchorBpPerPx)
+          ends.push(span[1] * anchorBpPerPx)
+          mateRefNameIds.push(id)
+          lengths.push(bp)
+          mateStarts.push(mate.start)
+          mateEnds.push(mate.end)
+        }
+      }
+    }
+  }
+  return {
+    keys,
+    mateRefNameDict: dict,
+    counts: Uint32Array.from(counts),
+    alignedBp: Float64Array.from(alignedBp),
+    starts: Float64Array.from(starts),
+    ends: Float64Array.from(ends),
+    mateRefNameIds: Uint32Array.from(mateRefNameIds),
+    lengths: Float32Array.from(lengths),
+    mateStarts,
+    mateEnds,
+  }
+}
+
+export interface UnelectedLane {
+  assemblyName: string
+  label: string
+  /** content y of the strip's top */
+  top: number
+  anchorBpPerPx: number
+  matches: UnelectedMatches
+}
+
+export function unelectedLanesOf({ lanes }: LaneStack): UnelectedLane[] {
+  const anchor = lanes.find(lane => lane.isAnchor)
+  return anchor
+    ? lanes.flatMap(lane =>
+        lane.isAnchor
+          ? []
+          : [
+              {
+                assemblyName: lane.assemblyName,
+                label: lane.label,
+                top: lane.glyphTop - UNELECTED_STRIP_PX,
+                anchorBpPerPx: anchor.bpPerPx,
+                matches: unelectedMatchesOf(anchor, lane, anchor.bpPerPx),
+              },
+            ],
+      )
+    : []
+}
+
+/** `dragOffsetPx` shifts the marks with a pan in flight */
+export function unelectedStrip(
+  { matches, anchorBpPerPx }: UnelectedLane,
+  width: number,
+  dragOffsetPx: number,
+): OffscreenMateLane {
+  return {
+    datasets: [matches],
+    mateBand: { lo: 0, hi: 0 },
+    bpPerPx: anchorBpPerPx,
+    offsetPx: -dragOffsetPx,
+    side: 'bottom',
+    width,
+    height: UNELECTED_STRIP_PX,
+  }
+}
+
+/**
+ * The contig the mark under `x`, `y` (strip px) names, the extent of its
+ * matches there and how many there are, and the anchor group of the first
+ */
+export function unelectedMatchAt(
+  lane: UnelectedLane,
+  strip: OffscreenMateLane,
+  x: number,
+  y: number,
+) {
+  const hit = offscreenMateAt(strip, x, y)
+  const { matches } = lane
+  const under: number[] = []
+  if (hit) {
+    forEachPlacedMark(
+      strip,
+      laneContigBp(strip.datasets),
+      (_data, _d, i, mx, w, clearsContigFloor) => {
+        if (
+          clearsContigFloor &&
+          x >= mx &&
+          x <= mx + w &&
+          matches.mateRefNameDict[matches.mateRefNameIds[i]!] === hit.refName
+        ) {
+          under.push(i)
+        }
+      },
+    )
+  }
+  const first = under[0]
+  return hit && first !== undefined
+    ? {
+        refName: hit.refName,
+        start: hit.locus.start,
+        end: hit.locus.end,
+        count: under.length,
+        groupKey: matches.keys[first]!,
+      }
+    : undefined
+}
+
+/** each lane's marks as one SVG path, so overlapping marks fill once */
+export function unelectedMarkPaths(
+  stack: LaneStack,
+  width: number,
+  dragOffsetPx: number,
+) {
+  return unelectedLanesOf(stack).flatMap(lane => {
+    const d = offscreenMateMarks([unelectedStrip(lane, width, dragOffsetPx)])
+      .flatMap(({ count, xs, widths, strip }) =>
+        Array.from(
+          { length: count },
+          (_, i) =>
+            `M${xs[i]} ${strip.markY}h${widths[i]}v${strip.markHeight}h${-widths[i]!}z`,
+        ),
+      )
+      .join('')
+    return d ? [{ assemblyName: lane.assemblyName, top: lane.top, d }] : []
+  })
+}

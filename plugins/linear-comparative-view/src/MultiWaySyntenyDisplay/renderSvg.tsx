@@ -5,10 +5,12 @@ import { renderDisplaySvg } from '@jbrowse/display-kit/renderDisplaySvg'
 import { SvgHaloText, TEXT_BASELINE_RATIO } from '@jbrowse/display-ui'
 import { bandGroundColor, bandInk, bandPalette } from '@jbrowse/synteny-core'
 
+import { offscreenMateColors } from '../LinearSyntenyDisplay/drawOffscreenMates.ts'
 import { SvgLaneHeaders } from './components/SvgLaneHeaders.tsx'
 import { GENE_LABEL_FONT_PX, GENE_LABEL_HALO_PX } from './laneLabels.ts'
 import { KEY_FONT_PX, KEY_LINE_PX } from './legend.ts'
 import { MULTIWAY_MARKS, multiwayBlocks } from './multiwayMarks.ts'
+import { unelectedMarkPaths } from './unelectedMatches.ts'
 
 import type { MultiWaySyntenyDisplayModel } from './model.ts'
 import type { LgvSvgBodyProps } from '@jbrowse/display-kit/renderDisplaySvg'
@@ -85,6 +87,17 @@ function MultiWaySvgBody({
             </SvgHaloText>
           </>
         ) : null}
+        {unelectedMarkPaths(figure.labels.stack, canvasWidth, dragOffsetPx).map(
+          ({ assemblyName, top, d }) => (
+            <path
+              key={`unelected-${assemblyName}`}
+              data-testid="multiway-unelected-marks"
+              transform={`translate(0 ${top})`}
+              fill={offscreenMateColors(halo).markColor}
+              d={d}
+            />
+          ),
+        )}
         <SvgLaneHeaders
           rows={model.laneHeaderRows}
           width={canvasWidth}

@@ -20,6 +20,7 @@ import {
 import { featureDefaultColor } from '@jbrowse/core/ui/palette'
 import {
   animationAllowed,
+  assembleLocString,
   getEnv,
   getPaletteHost,
   getSession,
@@ -250,6 +251,11 @@ import { REPEAT_NOTICE, showsRepeatNotice } from './repeatNotice.ts'
 import { RIBBON_GREY } from './ribbonColorConfigSchema.ts'
 import { RIBBON_OPACITY } from './ribbonPaint.ts'
 import { headerDeclaresHaplotypeLanes } from './sourceShape.ts'
+import {
+  unelectedLanesOf,
+  unelectedMatchAt,
+  unelectedStrip,
+} from './unelectedMatches.ts'
 
 import type { SyntenyRenderState } from '../LinearSyntenyDisplay/syntenyRenderingBackendTypes.ts'
 import type { SyntenyInstanceData } from '../LinearSyntenyRPC/buildSyntenyGeometry.ts'
@@ -335,6 +341,8 @@ export interface HoverTarget extends RibbonRef {
   feature: Feature
   trackId: string
   loci?: LaneEnd[]
+  /** a click places the lane here rather than opening the feature */
+  pin?: LanePlacePin
 }
 
 export interface MultiWayContextMenu extends ContextMenuAnchor {
@@ -3132,6 +3140,56 @@ export function stateModelFactory(
     })
     .views(self => ({
       /**
+       * #getter
+       * each lane's matches for the anchors in view that it draws no ribbon
+       * for, since they sit on a contig or block it did not elect
+       */
+      get unelectedLanes() {
+        return unelectedLanesOf(self.laneStack)
+      },
+    }))
+    .views(self => ({
+      /**
+       * #method
+       * `x` and `y` are container-relative
+       */
+      unelectedHitAt(x: number, y: number): HoverTarget | undefined {
+        const oy = y + self.scrollTop
+        const anchor = self.laneStack.lanes.find(lane => lane.isAnchor)
+        let found: HoverTarget | undefined
+        for (const lane of self.unelectedLanes) {
+          const hit = found
+            ? undefined
+            : unelectedMatchAt(
+                lane,
+                unelectedStrip(lane, self.canvasWidthPx, self.dragOffsetPx),
+                x,
+                oy - lane.top,
+              )
+          const group = hit && anchor?.placements.get(hit.groupKey)?.group
+          if (hit && group) {
+            const locus = assembleLocString(hit)
+            found = {
+              label: [
+                hit.count > 1
+                  ? `${lane.label} also matches ${locus} (${hit.count} matches)`
+                  : `${lane.label} also matches ${locus}`,
+                'Click to place the lane there',
+              ].join('\n'),
+              feature: group.feature,
+              trackId: self.parentTrack.configuration.trackId,
+              groupKey: hit.groupKey,
+              pin: {
+                lane: lane.assemblyName,
+                refName: hit.refName,
+                at: Math.round((hit.start + hit.end) / 2),
+              },
+            }
+          }
+        }
+        return found
+      },
+      /**
        * #method
        * `y` is container-relative; undefined unless the lanes are frozen
        */
@@ -3153,6 +3211,13 @@ export function stateModelFactory(
        * `x` and `y` are container-relative
        */
       hitTest(x: number, y: number): HoverTarget | undefined {
+        return this.unelectedHitAt(x, y) ?? this.laneHitAt(x, y)
+      },
+      /**
+       * #method
+       * `x` and `y` are container-relative
+       */
+      laneHitAt(x: number, y: number): HoverTarget | undefined {
         const oy = y + self.scrollTop
         const { lanes, glyphHeight } = self.laneStack
         const row = lanes.findIndex(
@@ -3436,12 +3501,17 @@ export function stateModelFactory(
       /** #action */
       selectHovered() {
         const { hoverTarget } = self
-        self.clickedTarget = hoverTarget && {
-          groupKey: hoverTarget.groupKey,
-          linkId: hoverTarget.linkId,
-        }
-        if (hoverTarget) {
-          self.selectFeature(hoverTarget.feature, hoverTarget.trackId)
+        const pin = hoverTarget?.pin
+        if (pin) {
+          self.pinLane(pin.lane, pin)
+        } else {
+          self.clickedTarget = hoverTarget && {
+            groupKey: hoverTarget.groupKey,
+            linkId: hoverTarget.linkId,
+          }
+          if (hoverTarget) {
+            self.selectFeature(hoverTarget.feature, hoverTarget.trackId)
+          }
         }
       },
     }))

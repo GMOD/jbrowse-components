@@ -1,0 +1,114 @@
+import { SimpleFeature } from '@jbrowse/core/util'
+
+import { buildLanes, laneGeometry } from './laneStack.ts'
+import { groupFeatures } from './layoutMultiWay.ts'
+import {
+  unelectedLanesOf,
+  unelectedMatchAt,
+  unelectedStrip,
+} from './unelectedMatches.ts'
+
+import type { RowFrame, Span } from './layoutMultiWay.ts'
+
+const WIDTH = 800
+
+function pairFeature(
+  name: string,
+  start: number,
+  end: number,
+  mateRefName: string,
+  mateStart: number,
+) {
+  return new SimpleFeature({
+    uniqueId: `${name}-peach`,
+    refName: 'chr1',
+    start,
+    end,
+    strand: 1,
+    name,
+    assemblyName: 'grape',
+    mate: {
+      assemblyName: 'peach',
+      refName: mateRefName,
+      start: mateStart,
+      end: mateStart + end - start,
+      name: `p-${name}`,
+    },
+  })
+}
+
+const peachFrame: RowFrame = {
+  refName: 'Pp1',
+  min: 1000,
+  max: 2000,
+  flipped: false,
+  alsoOn: [],
+  alsoOnMore: 0,
+  alsoAt: [],
+  fitMin: 1100,
+  fitMax: 1400,
+}
+
+const axisSpanOf = (refName: string, start: number, end: number) =>
+  refName === 'chr1'
+    ? ([(start / 1000) * WIDTH, (end / 1000) * WIDTH] as Span)
+    : undefined
+
+function stackOf(features: SimpleFeature[], frame: RowFrame | undefined) {
+  const groups = groupFeatures(features)
+  return buildLanes({
+    assemblyNames: ['grape', 'peach'],
+    groups,
+    anchorSpans: new Map(
+      groups.map(g => [
+        g.key,
+        axisSpanOf('chr1', g.anchor.start, g.anchor.end)!,
+      ]),
+    ),
+    rowFrames: new Map([['peach', frame]]),
+    axisSpanOf,
+    axisSpansOf: (refName, start, end) => {
+      const span = axisSpanOf(refName, start, end)
+      return span ? [span] : []
+    },
+    anchorBpPerPx: 1000 / WIDTH,
+    anchorRegionSpans: [[0, WIDTH]],
+    contigOf: () => undefined,
+    refNameAliasOf: () => undefined,
+    width: WIDTH,
+    geometry: laneGeometry(240, 2),
+  })
+}
+
+const features = [
+  pairFeature('g1', 100, 200, 'Pp1', 1100),
+  pairFeature('g2', 300, 400, 'Pp7', 50_000),
+  pairFeature('g3', 600, 700, 'Pp1', 900_000),
+]
+
+test('a lane marks the anchors whose match is off the contig or block it drew', () => {
+  const [peach] = unelectedLanesOf(stackOf(features, peachFrame))
+  const { matches } = peach!
+  expect(matches.keys).toEqual(['g2', 'g3'])
+  expect(matches.mateRefNameDict).toEqual(['Pp7', 'Pp1'])
+  expect([...matches.starts]).toEqual([300, 600])
+  expect(Array.from(matches.mateStarts)).toEqual([50_000, 900_000])
+})
+
+test('a lane with no frame yet marks nothing', () => {
+  const [peach] = unelectedLanesOf(stackOf(features, undefined))
+  expect(peach!.matches.keys).toEqual([])
+})
+
+test('a mark names the locus its matches sit at, and pins the anchor group', () => {
+  const [peach] = unelectedLanesOf(stackOf(features, peachFrame))
+  const strip = unelectedStrip(peach!, WIDTH, 0)
+  expect(unelectedMatchAt(peach!, strip, 240, strip.height - 1)).toEqual({
+    refName: 'Pp7',
+    start: 50_000,
+    end: 50_100,
+    count: 1,
+    groupKey: 'g2',
+  })
+  expect(unelectedMatchAt(peach!, strip, 80, strip.height - 1)).toBeUndefined()
+})
