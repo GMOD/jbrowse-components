@@ -134,6 +134,186 @@
         "NC_014676.2": 11
       },
       "aliases": ["cacao"]
+    },
+    {
+      "name": "GCF_000001735.4",
+      "displayName": "arabidopsis",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "metadata": {
+          "blatDb": "GCF_000001735.4",
+          "ucsc": {
+            "genome": "GCF_000001735.4",
+            "taxId": "3702",
+            "groups": "groups.txt",
+            "description": "thale cress (tair10.1 Columbia 2018)",
+            "twoBitPath": "GCF_000001735.4.2bit",
+            "twoBitBptUrl": "GCF_000001735.4.2bit.bpt",
+            "chromSizes": "GCF_000001735.4.chrom.sizes.txt",
+            "chromAliasBb": "GCF_000001735.4.chromAlias.bb",
+            "chromAuthority": "ucsc",
+            "organism": "TAIR10.1 Mar. 2018",
+            "defaultPos": "NC_003070.9:10142557-10152557",
+            "scientificName": "Arabidopsis thaliana",
+            "htmlPath": "<a href=\"https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/html/GCF_000001735.4_TAIR10.1.description.html\">html/GCF_000001735.4_TAIR10.1.description.html</a>",
+            "blat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/001/735/GCF_000001735.4",
+            "transBlat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/001/735/GCF_000001735.4",
+            "isPcr": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/001/735/GCF_000001735.4"
+          }
+        },
+        "trackId": "GCF_000001735.4-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "TwoBitAdapter",
+          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/GCF_000001735.4.2bit",
+          "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/GCF_000001735.4.chrom.sizes.txt"
+        }
+      },
+      "refNameAliases": {
+        "adapter": {
+          "type": "RefNameAliasAdapter",
+          "refNameColumnHeaderName": "ucsc",
+          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/GCF_000001735.4.chromAlias.txt"
+        }
+      },
+      "geneticCodes": {
+        "NC_000932.1": 11
+      },
+      "circularRefNames": ["NC_000932.1", "NC_037304.1"],
+      "aliases": ["arabidopsis"]
+    },
+    {
+      "name": "GCF_000002775.5",
+      "displayName": "poplar",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "metadata": {
+          "blatDb": "GCF_000002775.5",
+          "ucsc": {
+            "genome": "GCF_000002775.5",
+            "taxId": "3694",
+            "groups": "groups.txt",
+            "description": "black cottonwood (v4.1 Nisqually-1 2022)",
+            "twoBitPath": "GCF_000002775.5.2bit",
+            "twoBitBptUrl": "GCF_000002775.5.2bit.bpt",
+            "chromSizes": "GCF_000002775.5.chrom.sizes.txt",
+            "chromAliasBb": "GCF_000002775.5.chromAlias.bb",
+            "chromAuthority": "ucsc",
+            "organism": "P.trichocarpa_v4.1 Oct. 2022",
+            "defaultPos": "NC_037285.2:16596193-16606193",
+            "scientificName": "Populus trichocarpa",
+            "htmlPath": "<a href=\"https://hgdownload.soe.ucsc.edu/hubs/GCF/000/002/775/GCF_000002775.5/html/GCF_000002775.5_P.trichocarpa_v4.1.description.html\">html/GCF_000002775.5_P.trichocarpa_v4.1.description.html</a>",
+            "blat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/002/775/GCF_000002775.5",
+            "transBlat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/002/775/GCF_000002775.5",
+            "isPcr": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/002/775/GCF_000002775.5",
+            "liftOver.GCF_000002775.4": "liftOver/GCF_000002775.5ToGCF_000002775.4.over.chain.gz"
+          }
+        },
+        "trackId": "GCF_000002775.5-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "TwoBitAdapter",
+          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/002/775/GCF_000002775.5/GCF_000002775.5.2bit",
+          "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/002/775/GCF_000002775.5/GCF_000002775.5.chrom.sizes.txt"
+        }
+      },
+      "refNameAliases": {
+        "adapter": {
+          "type": "RefNameAliasAdapter",
+          "refNameColumnHeaderName": "ucsc",
+          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/002/775/GCF_000002775.5/GCF_000002775.5.chromAlias.txt"
+        }
+      },
+      "geneticCodes": {
+        "NC_009143.1": 11
+      },
+      "circularRefNames": ["NC_009143.1"],
+      "aliases": ["poplar"]
+    },
+    {
+      "name": "GCF_036512215.1",
+      "displayName": "tomato",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "metadata": {
+          "blatDb": "GCF_036512215.1",
+          "ucsc": {
+            "genome": "GCF_036512215.1",
+            "taxId": "4081",
+            "groups": "groups.txt",
+            "description": "tomato (2024)",
+            "twoBitPath": "GCF_036512215.1.2bit",
+            "twoBitBptUrl": "GCF_036512215.1.2bit.bpt",
+            "chromSizes": "GCF_036512215.1.chrom.sizes.txt",
+            "chromAliasBb": "GCF_036512215.1.chromAlias.bb",
+            "chromAuthority": "ucsc",
+            "organism": "SLM_r2.1 Sep. 2024",
+            "defaultPos": "NC_090800.1:31569484-31579484",
+            "scientificName": "Solanum lycopersicum",
+            "htmlPath": "<a href=\"https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/html/GCF_036512215.1_SLM_r2.1.description.html\">html/GCF_036512215.1_SLM_r2.1.description.html</a>",
+            "blat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/036/512/215/GCF_036512215.1",
+            "transBlat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/036/512/215/GCF_036512215.1",
+            "isPcr": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/036/512/215/GCF_036512215.1"
+          }
+        },
+        "trackId": "GCF_036512215.1-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "TwoBitAdapter",
+          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.2bit",
+          "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.chrom.sizes.txt"
+        }
+      },
+      "refNameAliases": {
+        "adapter": {
+          "type": "RefNameAliasAdapter",
+          "refNameColumnHeaderName": "ucsc",
+          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.chromAlias.txt"
+        }
+      },
+      "geneticCodes": {
+        "NC_007898.3": 11
+      },
+      "circularRefNames": ["NC_007898.3", "NC_035963.1"],
+      "aliases": ["tomato"]
+    },
+    {
+      "name": "GCF_000493195.1",
+      "displayName": "citrus",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "metadata": {
+          "blatDb": "GCF_000493195.1",
+          "ucsc": {
+            "genome": "GCF_000493195.1",
+            "taxId": "85681",
+            "groups": "groups.txt",
+            "description": "clementine",
+            "twoBitPath": "GCF_000493195.1.2bit",
+            "twoBitBptUrl": "GCF_000493195.1.2bit.bpt",
+            "chromSizes": "GCF_000493195.1.chrom.sizes.txt",
+            "chromAliasBb": "GCF_000493195.1.chromAlias.bb",
+            "organism": "Citrus_clementina_v1.0 Nov. 2013",
+            "defaultPos": "NW_006262339.1:17015921-17025921",
+            "scientificName": "Citrus x clementina",
+            "htmlPath": "<a href=\"https://hgdownload.soe.ucsc.edu/hubs/GCF/000/493/195/GCF_000493195.1/html/GCF_000493195.1_Citrus_clementina_v1.0.description.html\">html/GCF_000493195.1_Citrus_clementina_v1.0.description.html</a>",
+            "blat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/493/195/GCF_000493195.1",
+            "transBlat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/493/195/GCF_000493195.1",
+            "isPcr": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/493/195/GCF_000493195.1"
+          }
+        },
+        "trackId": "GCF_000493195.1-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "TwoBitAdapter",
+          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/493/195/GCF_000493195.1/GCF_000493195.1.2bit",
+          "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/493/195/GCF_000493195.1/GCF_000493195.1.chrom.sizes.txt"
+        }
+      },
+      "refNameAliases": {
+        "adapter": {
+          "type": "RefNameAliasAdapter",
+          "refNameColumnHeaderName": "ucsc",
+          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/493/195/GCF_000493195.1/GCF_000493195.1.chromAlias.txt"
+        }
+      },
+      "aliases": ["citrus"]
     }
   ],
   "configuration": {
@@ -267,6 +447,186 @@
       ]
     },
     {
+      "metadata": {
+        "ucsc": {
+          "track": "ncbiRefSeq",
+          "parent": "refSeqComposite on",
+          "color": "12,12,120",
+          "shortLabel": "RefSeq All",
+          "type": "bigGenePred",
+          "urls": "name2=\"https://www.ncbi.nlm.nih.gov/gene/?term=$$\" geneName=\"https://www.ncbi.nlm.nih.gov/gene/$$\" geneName2=\"https://www.ncbi.nlm.nih.gov/nuccore/$$\"",
+          "labelFields": "name2,geneName,geneName2",
+          "defaultLabelFields": "name2",
+          "searchIndex": "name",
+          "searchTrix": "ixIxx/GCF_000001735.4_TAIR10.1.ncbiRefSeq.ix",
+          "bigDataUrl": "bbi/GCF_000001735.4_TAIR10.1.ncbiRefSeq.bb",
+          "longLabel": "NCBI RefSeq genes, curated and predicted sets (NM_*, XM_*, NR_*, XR_*, NP_* or YP_*)",
+          "idXref": "ncbiRefSeqLink mrnaAcc name",
+          "baseColorUseCds": "given",
+          "baseColorDefault": "genomicCodons",
+          "priority": "1"
+        }
+      },
+      "category": ["Genes and Gene Predictions"],
+      "trackId": "GCF_000001735.4-ncbiRefSeq",
+      "description": "NCBI RefSeq genes, curated and predicted sets (NM_*, XM_*, NR_*, XR_*, NP_* or YP_*)",
+      "assemblyNames": ["GCF_000001735.4"],
+      "name": "NCBI RefSeq - RefSeq All",
+      "type": "FeatureTrack",
+      "adapter": {
+        "type": "BigBedAdapter",
+        "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/bbi/GCF_000001735.4_TAIR10.1.ncbiRefSeq.bb",
+        "aggregateField": "name2"
+      },
+      "formatDetails": {
+        "subfeatures": "jexl:{'name2':feature.name2?(replaceAll((''+feature.name2),',','')==(''+feature.name2)?'<a href=\"'+'https://www.ncbi.nlm.nih.gov/gene/?term='+split((''+feature.name2),'|')[0]+'\">'+(split((''+feature.name2),'|')[1]?split((''+feature.name2),'|')[1]:(''+feature.name2))+'</a>':feature.name2):feature.name2,'geneName':feature.geneName?(replaceAll((''+feature.geneName),',','')==(''+feature.geneName)?'<a href=\"'+'https://www.ncbi.nlm.nih.gov/gene/'+split((''+feature.geneName),'|')[0]+'\">'+(split((''+feature.geneName),'|')[1]?split((''+feature.geneName),'|')[1]:(''+feature.geneName))+'</a>':feature.geneName):feature.geneName,'geneName2':feature.geneName2?(replaceAll((''+feature.geneName2),',','')==(''+feature.geneName2)?'<a href=\"'+'https://www.ncbi.nlm.nih.gov/nuccore/'+split((''+feature.geneName2),'|')[0]+'\">'+(split((''+feature.geneName2),'|')[1]?split((''+feature.geneName2),'|')[1]:(''+feature.geneName2))+'</a>':feature.geneName2):feature.geneName2}"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "GCF_000001735.4-ncbiRefSeq-LinearBasicDisplay",
+          "labels": {
+            "name": "jexl:get(feature,'name')"
+          }
+        }
+      ]
+    },
+    {
+      "metadata": {
+        "ucsc": {
+          "track": "ncbiRefSeq",
+          "parent": "refSeqComposite on",
+          "color": "12,12,120",
+          "shortLabel": "RefSeq All",
+          "type": "bigGenePred",
+          "urls": "name2=\"https://www.ncbi.nlm.nih.gov/gene/?term=$$\" geneName=\"https://www.ncbi.nlm.nih.gov/gene/$$\" geneName2=\"https://www.ncbi.nlm.nih.gov/nuccore/$$\"",
+          "labelFields": "name2,geneName,geneName2",
+          "defaultLabelFields": "name2",
+          "searchIndex": "name",
+          "searchTrix": "ixIxx/GCF_000002775.5_P.trichocarpa_v4.1.ncbiRefSeq.ix",
+          "bigDataUrl": "bbi/GCF_000002775.5_P.trichocarpa_v4.1.ncbiRefSeq.bb",
+          "longLabel": "NCBI RefSeq genes, curated and predicted sets (NM_*, XM_*, NR_*, XR_*, NP_* or YP_*)",
+          "idXref": "ncbiRefSeqLink mrnaAcc name",
+          "baseColorUseCds": "given",
+          "baseColorDefault": "genomicCodons",
+          "priority": "1"
+        }
+      },
+      "category": ["Genes and Gene Predictions"],
+      "trackId": "GCF_000002775.5-ncbiRefSeq",
+      "description": "NCBI RefSeq genes, curated and predicted sets (NM_*, XM_*, NR_*, XR_*, NP_* or YP_*)",
+      "assemblyNames": ["GCF_000002775.5"],
+      "name": "NCBI RefSeq - RefSeq All",
+      "type": "FeatureTrack",
+      "adapter": {
+        "type": "BigBedAdapter",
+        "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/002/775/GCF_000002775.5/bbi/GCF_000002775.5_P.trichocarpa_v4.1.ncbiRefSeq.bb",
+        "aggregateField": "name2"
+      },
+      "formatDetails": {
+        "subfeatures": "jexl:{'name2':feature.name2?(replaceAll((''+feature.name2),',','')==(''+feature.name2)?'<a href=\"'+'https://www.ncbi.nlm.nih.gov/gene/?term='+split((''+feature.name2),'|')[0]+'\">'+(split((''+feature.name2),'|')[1]?split((''+feature.name2),'|')[1]:(''+feature.name2))+'</a>':feature.name2):feature.name2,'geneName':feature.geneName?(replaceAll((''+feature.geneName),',','')==(''+feature.geneName)?'<a href=\"'+'https://www.ncbi.nlm.nih.gov/gene/'+split((''+feature.geneName),'|')[0]+'\">'+(split((''+feature.geneName),'|')[1]?split((''+feature.geneName),'|')[1]:(''+feature.geneName))+'</a>':feature.geneName):feature.geneName,'geneName2':feature.geneName2?(replaceAll((''+feature.geneName2),',','')==(''+feature.geneName2)?'<a href=\"'+'https://www.ncbi.nlm.nih.gov/nuccore/'+split((''+feature.geneName2),'|')[0]+'\">'+(split((''+feature.geneName2),'|')[1]?split((''+feature.geneName2),'|')[1]:(''+feature.geneName2))+'</a>':feature.geneName2):feature.geneName2}"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "GCF_000002775.5-ncbiRefSeq-LinearBasicDisplay",
+          "labels": {
+            "name": "jexl:get(feature,'name')"
+          }
+        }
+      ]
+    },
+    {
+      "metadata": {
+        "ucsc": {
+          "track": "ncbiRefSeq",
+          "parent": "refSeqComposite on",
+          "color": "12,12,120",
+          "shortLabel": "RefSeq All",
+          "type": "bigGenePred",
+          "urls": "name2=\"https://www.ncbi.nlm.nih.gov/gene/?term=$$\" geneName=\"https://www.ncbi.nlm.nih.gov/gene/$$\" geneName2=\"https://www.ncbi.nlm.nih.gov/nuccore/$$\"",
+          "labelFields": "name2,geneName,geneName2",
+          "defaultLabelFields": "name2",
+          "searchIndex": "name",
+          "searchTrix": "ixIxx/GCF_036512215.1_SLM_r2.1.ncbiRefSeq.ix",
+          "bigDataUrl": "bbi/GCF_036512215.1_SLM_r2.1.ncbiRefSeq.bb",
+          "longLabel": "NCBI RefSeq genes, curated and predicted sets (NM_*, XM_*, NR_*, XR_*, NP_* or YP_*)",
+          "idXref": "ncbiRefSeqLink mrnaAcc name",
+          "baseColorUseCds": "given",
+          "baseColorDefault": "genomicCodons",
+          "priority": "1"
+        }
+      },
+      "category": ["Genes and Gene Predictions"],
+      "trackId": "GCF_036512215.1-ncbiRefSeq",
+      "description": "NCBI RefSeq genes, curated and predicted sets (NM_*, XM_*, NR_*, XR_*, NP_* or YP_*)",
+      "assemblyNames": ["GCF_036512215.1"],
+      "name": "NCBI RefSeq - RefSeq All",
+      "type": "FeatureTrack",
+      "adapter": {
+        "type": "BigBedAdapter",
+        "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/bbi/GCF_036512215.1_SLM_r2.1.ncbiRefSeq.bb",
+        "aggregateField": "name2"
+      },
+      "formatDetails": {
+        "subfeatures": "jexl:{'name2':feature.name2?(replaceAll((''+feature.name2),',','')==(''+feature.name2)?'<a href=\"'+'https://www.ncbi.nlm.nih.gov/gene/?term='+split((''+feature.name2),'|')[0]+'\">'+(split((''+feature.name2),'|')[1]?split((''+feature.name2),'|')[1]:(''+feature.name2))+'</a>':feature.name2):feature.name2,'geneName':feature.geneName?(replaceAll((''+feature.geneName),',','')==(''+feature.geneName)?'<a href=\"'+'https://www.ncbi.nlm.nih.gov/gene/'+split((''+feature.geneName),'|')[0]+'\">'+(split((''+feature.geneName),'|')[1]?split((''+feature.geneName),'|')[1]:(''+feature.geneName))+'</a>':feature.geneName):feature.geneName,'geneName2':feature.geneName2?(replaceAll((''+feature.geneName2),',','')==(''+feature.geneName2)?'<a href=\"'+'https://www.ncbi.nlm.nih.gov/nuccore/'+split((''+feature.geneName2),'|')[0]+'\">'+(split((''+feature.geneName2),'|')[1]?split((''+feature.geneName2),'|')[1]:(''+feature.geneName2))+'</a>':feature.geneName2):feature.geneName2}"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "GCF_036512215.1-ncbiRefSeq-LinearBasicDisplay",
+          "labels": {
+            "name": "jexl:get(feature,'name')"
+          }
+        }
+      ]
+    },
+    {
+      "metadata": {
+        "ucsc": {
+          "track": "ncbiRefSeq",
+          "parent": "refSeqComposite on",
+          "color": "12,12,120",
+          "shortLabel": "RefSeq All",
+          "type": "bigGenePred",
+          "urls": "name2=\"https://www.ncbi.nlm.nih.gov/gene/?term=$$\" geneName=\"https://www.ncbi.nlm.nih.gov/gene/$$\" geneName2=\"https://www.ncbi.nlm.nih.gov/nuccore/$$\"",
+          "labelFields": "name2,geneName,geneName2",
+          "defaultLabelFields": "name2",
+          "searchIndex": "name",
+          "searchTrix": "ixIxx/GCF_000493195.1_Citrus_clementina_v1.0.ncbiRefSeq.ix",
+          "bigDataUrl": "bbi/GCF_000493195.1_Citrus_clementina_v1.0.ncbiRefSeq.bb",
+          "longLabel": "NCBI RefSeq genes, curated and predicted sets (NM_*, XM_*, NR_*, XR_*, NP_* or YP_*)",
+          "idXref": "ncbiRefSeqLink mrnaAcc name",
+          "baseColorUseCds": "given",
+          "baseColorDefault": "genomicCodons",
+          "priority": "1"
+        }
+      },
+      "category": ["Genes and Gene Predictions"],
+      "trackId": "GCF_000493195.1-ncbiRefSeq",
+      "description": "NCBI RefSeq genes, curated and predicted sets (NM_*, XM_*, NR_*, XR_*, NP_* or YP_*)",
+      "assemblyNames": ["GCF_000493195.1"],
+      "name": "NCBI RefSeq - RefSeq All",
+      "type": "FeatureTrack",
+      "adapter": {
+        "type": "BigBedAdapter",
+        "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/493/195/GCF_000493195.1/bbi/GCF_000493195.1_Citrus_clementina_v1.0.ncbiRefSeq.bb",
+        "aggregateField": "name2"
+      },
+      "formatDetails": {
+        "subfeatures": "jexl:{'name2':feature.name2?(replaceAll((''+feature.name2),',','')==(''+feature.name2)?'<a href=\"'+'https://www.ncbi.nlm.nih.gov/gene/?term='+split((''+feature.name2),'|')[0]+'\">'+(split((''+feature.name2),'|')[1]?split((''+feature.name2),'|')[1]:(''+feature.name2))+'</a>':feature.name2):feature.name2,'geneName':feature.geneName?(replaceAll((''+feature.geneName),',','')==(''+feature.geneName)?'<a href=\"'+'https://www.ncbi.nlm.nih.gov/gene/'+split((''+feature.geneName),'|')[0]+'\">'+(split((''+feature.geneName),'|')[1]?split((''+feature.geneName),'|')[1]:(''+feature.geneName))+'</a>':feature.geneName):feature.geneName,'geneName2':feature.geneName2?(replaceAll((''+feature.geneName2),',','')==(''+feature.geneName2)?'<a href=\"'+'https://www.ncbi.nlm.nih.gov/nuccore/'+split((''+feature.geneName2),'|')[0]+'\">'+(split((''+feature.geneName2),'|')[1]?split((''+feature.geneName2),'|')[1]:(''+feature.geneName2))+'</a>':feature.geneName2):feature.geneName2}"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "GCF_000493195.1-ncbiRefSeq-LinearBasicDisplay",
+          "labels": {
+            "name": "jexl:get(feature,'name')"
+          }
+        }
+      ]
+    },
+    {
       "type": "SyntenyTrack",
       "trackId": "grape_peach_anchors",
       "name": "Grape peach synteny (MCScan, anchors)",
@@ -296,7 +656,7 @@
       "type": "SyntenyTrack",
       "trackId": "grape_peach_cacao_blocks",
       "name": "Grape vs peach, cacao, arabidopsis, poplar, tomato, citrus (MCScan blocks)",
-      "_comment_assemblyNames": "The three assemblies this config DECLARES, not the seven columns the table has. A track whose assemblyNames name an assembly the config does not define makes the stacked LinearSyntenyView fail to resolve it, and all three rows come up 'No tracks active'. The extra four are blocks-only mates: they exist in the adapter below, which is what draws their lanes in an LGV, and they need no assembly because a lane is resolved from the table plus that genome's BED.",
+      "_comment_assemblyNames": "The three stack rows. The other four genomes are lane-only mates: the adapter draws their lanes from the table and their BEDs, and each has a hub assembly and gene track in this config under its short-name alias, so its lane draws gene models.",
       "assemblyNames": [
         "GCF_030704535.1",
         "GCF_000346465.2",

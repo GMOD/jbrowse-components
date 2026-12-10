@@ -11,7 +11,7 @@
 # the hosted one on all ten lengths, drawing genes at plausible wrong
 # coordinates.
 #
-# The three assemblies and their gene tracks are the genomes' GenArk hubs on
+# Every assembly and its gene track is the genome's GenArk hub on
 # genomes.jbrowse.org, taken verbatim: the same RefSeq accessions, with the 2bit
 # sequence, a chromAlias table that resolves the NC_ names in the BEDs, and the
 # NCBI RefSeq genes.
@@ -44,10 +44,10 @@ cd "$OUTDIR"
 
 # Species table: short name, RefSeq accession.
 #
-# The first three are JBrowse assemblies, rows of the stacked view with their
-# gene tracks. The rest are BLOCKS-ONLY mates: lanes on the grape axis, which
-# MCScanBlocksAdapter resolves from the .blocks table plus that species' BED.
-# They still need the genome downloaded, because the CDS is extracted from it.
+# The first three are the rows of the stacked view. The rest are LANE-ONLY
+# mates: lanes on the grape axis, which MCScanBlocksAdapter resolves from the
+# .blocks table plus that species' BED. Every genome gets its hub assembly and
+# gene track, so each lane draws real gene models.
 ASSEMBLY_SPECIES='
 grape  GCF_030704535.1
 peach  GCF_000346465.2
@@ -56,7 +56,7 @@ cacao  GCF_000208745.1
 # Grape is a basal rosid, so these span the divergences rather than repeating
 # one: two more rosid orders, and tomato as an asterid outgroup where the
 # expectation is visibly fewer blocks.
-BLOCKS_ONLY_SPECIES='
+LANE_ONLY_SPECIES='
 arabidopsis  GCF_000001735.4
 poplar       GCF_000002775.5
 tomato       GCF_036512215.1
@@ -69,11 +69,11 @@ citrus       GCF_000493195.1
 # NF, because each table above opens with a blank line
 names_of() { awk 'NF {print $1}' <<<"$1"; }
 mapfile -t ASSEMBLY_NAMES < <(names_of "$ASSEMBLY_SPECIES")
-mapfile -t BLOCKS_ONLY_NAMES < <(names_of "$BLOCKS_ONLY_SPECIES")
+mapfile -t LANE_ONLY_NAMES < <(names_of "$LANE_ONLY_SPECIES")
 # grape is the reference, so the mates are every other genome. This is the
 # .blocks column order the join below writes, and therefore the order
 # blockAssemblies and bedLocations have to list.
-MATES=("${ASSEMBLY_NAMES[@]:1}" "${BLOCKS_ONLY_NAMES[@]}")
+MATES=("${ASSEMBLY_NAMES[@]:1}" "${LANE_ONLY_NAMES[@]}")
 COLUMNS=("${ASSEMBLY_NAMES[0]}" "${MATES[@]}")
 
 # ── Fetch genome + annotation + sequence report, one accession per species ───
@@ -122,7 +122,7 @@ open(sp + '.organelles.txt', 'w').write('\\n'.join(sorted(drop)) + '\\n')
   fi
 done <<EOF
 $ASSEMBLY_SPECIES
-$BLOCKS_ONLY_SPECIES
+$LANE_ONLY_SPECIES
 EOF
 
 # ── BED + CDS, keyed identically ─────────────────────────────────────────────
@@ -178,12 +178,10 @@ gzip -kf grape.blocks "${COLUMNS[@]/%/.bed}" \
 
 # ── The JBrowse config ───────────────────────────────────────────────────────
 # Each assembly and its gene track are the hub's, verbatim but for the lane
-# label, with the short name as an alias so a session can still say `grape`.
-# The track's assemblyNames lists only these three: a LinearSyntenyView row
-# on an assembly the config does not define comes up "No tracks active". The
-# blocks-only mates live in the adapter, which draws their lanes from the table
-# and their BEDs alone.
-python3 - "$SCRIPT_DIR" "${COLUMNS[*]}" "$ASSEMBLY_SPECIES" <<'PY'
+# label, with the short name as an alias so a session can still say `grape`
+# and a lane named `tomato` finds its genome's gene track. The track's
+# assemblyNames lists only the three stack rows, so Quick start stacks those.
+python3 - "$SCRIPT_DIR" "${COLUMNS[*]}" "$ASSEMBLY_SPECIES" "$LANE_ONLY_SPECIES" <<'PY'
 import json, sys
 
 sys.path.insert(0, sys.argv[1])
@@ -191,9 +189,10 @@ from hosted_assembly import hub_parts
 
 names = sys.argv[2].split()
 accession = dict(line.split() for line in sys.argv[3].strip().splitlines())
+lane_only = dict(line.split() for line in sys.argv[4].strip().splitlines())
 
 
-parts = {n: hub_parts(accession[n], n, n) for n in accession}
+parts = {n: hub_parts(acc, n, n) for n, acc in {**accession, **lane_only}.items()}
 declared = [accession[n] for n in accession]
 columns = [accession.get(n, n) for n in names]
 
@@ -215,8 +214,8 @@ def anchors_track(track_id, name, adapter, uri):
 
 
 config = {
-    'assemblies': [parts[n][0] for n in accession],
-    'tracks': [parts[n][1] for n in accession] + [
+    'assemblies': [assembly for assembly, _ in parts.values()],
+    'tracks': [track for _, track in parts.values()] + [
         anchors_track('grape_peach_anchors', 'Grape peach synteny (MCScan, anchors)',
                       'MCScanAnchorsAdapter', 'grape.peach.anchors.gz'),
         anchors_track('grape_peach_anchors_simple',
@@ -254,7 +253,7 @@ PY
 cat <<EOF
 
 built in $(pwd):
-  config.json         the three hub assemblies, their gene tracks, the MCScan
+  config.json         the hub assemblies, their gene tracks, the MCScan
                       blocks track and a stacked default session
   grape.blocks.gz     the ortholog table, $(wc -l < grape.blocks) rows
   <genome>.bed.gz     gene placements, one per genome

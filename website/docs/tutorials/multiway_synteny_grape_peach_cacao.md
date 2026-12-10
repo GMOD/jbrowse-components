@@ -241,9 +241,9 @@ The hosted
 version of this track with a column for each genome in the data table, under the
 same `trackId`, named **Grape vs peach, cacao, arabidopsis, poplar, tomato,
 citrus (MCScan blocks)**. Every session and figure below uses that track. Its
-`assemblyNames` lists only grape, peach and cacao, the genomes with an assembly,
-and JBrowse draws the other four columns as multi-way lanes from the table and
-their BED alone.
+`assemblyNames` lists grape, peach and cacao, the rows of the stack below. The
+config also holds an assembly and gene track for each of the other four genomes,
+which appear as multi-way lanes.
 
 ## Stack grape, peach and cacao
 
@@ -440,11 +440,12 @@ tracks, synteny track and default session:
 - Catalog orthologs against grape and MCScan each pair with `--iter=1`, one
   block per grape gene.
 - Join the per-pair tables on the grape column into one `grape.blocks`.
-- Write the config from the grape, peach and cacao hubs, with the other four
-  genomes as lanes of the blocks track.
+- Write the config from each genome's hub, with grape, peach and cacao as rows
+  of the stack and the other four as lanes of the blocks track.
 
-`BLOCKS_ONLY_SPECIES` lists the extra lanes; a genome added there needs an NCBI
-accession with an annotation, and gets a lane but no row in the synteny view.
+`LANE_ONLY_SPECIES` lists the extra lanes; a genome added there needs an NCBI
+accession with an annotation and a hub on genomes.jbrowse.org, and gets a lane
+but no row in the synteny view.
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_grape_peach_cacao_synteny.sh
@@ -464,3 +465,8 @@ npx --yes serve grape_peach_cacao_build  # then open config.json at the printed 
 - [](/docs/config_guides/grouping_and_ordering)
 - [](/docs/config/mcscanblocksadapter)
 - [](/docs/config/multiwaysyntenydisplay)
+
+## Citations
+
+- Tang et al. (2024).
+  [jcvi: A versatile toolkit for comparative genomics analysis](https://doi.org/10.1002/imt2.211)
