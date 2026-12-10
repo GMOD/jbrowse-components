@@ -213,6 +213,7 @@ const EXPECTED_NON_2XX = new Set([
   'https://jbrowse.org/code/jb2/v5.0.0-beta.1/',
   'https://jbrowse.org/ucsc/',
   'https://jbrowse.org/plugins/x/latest/dist/',
+  'https://jbrowse.org/demos/orthofinder_',
   // an XML namespace in the desktop app's mime-type file
   'http://www.freedesktop.org/standards/shared-mime-info',
   // a draft changelog comparing against a tag that is not cut yet
