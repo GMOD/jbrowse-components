@@ -67,6 +67,7 @@
     "measurement-tables": "node website/scripts/api-docs/markers.ts 'measurement tables'",
     "sync-measurements": "node website/scripts/api-docs/markers.ts 'published measurement'",
     "check-docs": "node scripts/check-docs.ts",
+    "check-doc-coverage": "node scripts/check-doc-coverage.ts",
     "check-release-drafts": "node website/scripts/check-release-drafts.ts",
     "release": "node scripts/release.ts",
     "releasenotes": "node scripts/releasenotes.ts",

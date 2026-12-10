@@ -16,7 +16,9 @@ This updates website/docs/models, website/docs/config, and website/docs/api
 generators share a single TypeScript program load (the dominant cost — see
 `generate.ts`), so they always run together.
 
-This is not part of the build — run it manually and commit the result.
+This is not part of the build. The pre-push hook runs the generators that need
+no whole-repo program; CI checks the rest and offers the regenerated pages as an
+`autogen-patch` artifact.
 
 **A `#config` block goes directly above the schema it documents**, not above a
 neighbouring `normalizeSnapshot`. The block is extracted with the declaration it
@@ -265,9 +267,8 @@ being used, which is the whole point of the page for anyone arriving from a
 `description` renders a name and a type over an empty cell. `generate.ts` writes
 every such gap to **`coverage-gaps.txt`**, which is committed, so adding one is
 a `+ Name` line in the PR diff attributable to the change that caused it, and
-filling one in is a `-` line. The `Check config/model/api docs are up to date`
-step in `push.yml` diffs it alongside the generated pages, so the list can't go
-stale.
+filling one in is a `-` line. `pnpm autogen --check` diffs it alongside the
+generated pages, so the list can't go stale.
 
 The file carries one section per gap kind, each naming the tag that clears it:
 missing `#example` (configs, models), pages with no opening description, model
@@ -276,13 +277,22 @@ structural pass can't see, unresolved `baseConfiguration` references, and
 adapters whose example defaulted to `FeatureTrack`. A section stays in the file
 at `(0)` so a regression is a `+` line under a heading that was already there.
 
-A tracked list fails CI on a new gap, where a `console.warn` would scroll past.
+Staleness alone refuses nothing, since the fix for a stale list is to regenerate
+it. **`pnpm check-doc-coverage` is the ratchet**: it fails when a section counts
+more names than `scripts/docCoverageBaseline.json` allows, and asks for
+`--write` when one counts fewer. It reads the committed list, so it costs
+nothing, and it is not an autogen generator, which would write the new count
+into the baseline.
 
-**One gap is fatal instead of tracked.** A slot a `#config` schema declares but
-never tags with `#slot` is absent from its page entirely rather than rendered
-thinly — the failure mode that hid `configuration.shareURL` when its comment
-used `/*` instead of `/**`. The count is zero and the fix is local and
-unambiguous, so `generate.ts` throws rather than listing it.
+**Two gaps are fatal instead of tracked**, because each removes text from a page
+outright and the fix is local:
+
+- A slot a `#config` schema declares but never tags with `#slot` is absent from
+  its page entirely rather than rendered thinly — the failure mode that hid
+  `configuration.shareURL` when its comment used `/*` instead of `/**`.
+- A `#stateModel` JSDoc on a declaration that builds no model renders a page
+  whose inherited member rows are all missing, as happened when an `export type`
+  slid between `HierarchicalTrackSelectorWidget`'s JSDoc and its factory.
 
 Base/shared schemas (`BaseLinearDisplay`, `SharedVariantDisplay`, ...) are
 excluded by design — they are never named in a config, so an example on one

@@ -128,8 +128,7 @@ interface StateModelNode extends NodeBase {
   // the failure this catches is a declaration sliding in between the JSDoc and
   // its factory, which still renders a page (the header parses from the
   // comment) while `composedOf` resolves empty, so every inherited member
-  // silently vanishes from the table. See the misattached-#stateModel gap
-  // section in generate.ts.
+  // silently vanishes from the table. accumulateModel throws on it.
   definesModel: boolean
 }
 

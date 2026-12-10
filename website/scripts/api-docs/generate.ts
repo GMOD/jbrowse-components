@@ -70,8 +70,8 @@ function writeCoverageGaps(sections: GapSection[]) {
 # Documented surface the generators render incompletely because the source
 # doesn't carry the text. Regenerate with \`pnpm autogen\`.
 #
-# Adding a name here is a coverage regression; removing one is the win. Each
-# section names the tag that clears it.
+# Adding a name here is a coverage regression, which \`pnpm check-doc-coverage\`
+# refuses; removing one is the win. Each section names the tag that clears it.
 ${sections
   .map(
     ({ title, fix, names }) =>
@@ -251,11 +251,6 @@ async function main() {
             .map(e => `api:${group.id}.${e.name}`),
         ),
       ],
-    },
-    {
-      title: '#stateModel tags attached to a declaration that builds no model',
-      fix: 'move the #stateModel JSDoc back onto its factory — a declaration in between takes the tag, and every inherited member row silently disappears',
-      names: modelGaps.misattached,
     },
   ])
   writeApiDocs(api)

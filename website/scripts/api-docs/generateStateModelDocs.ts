@@ -116,10 +116,6 @@ interface ModelHeader {
   // heuristic in stateModelCategory() when present (except *Mixin names, which
   // always bucket under "Mixin" regardless of this tag)
   category?: string
-  // false when the #stateModel JSDoc is attached to a declaration that builds no
-  // MST model, so its composition chain (and every inherited member row) is
-  // silently empty — see definesStateModel in composition.ts
-  definesModel?: boolean
 }
 export interface StateModel {
   header?: ModelHeader
@@ -163,6 +159,11 @@ export function accumulateModel(
       existing: file.header?.name,
       incoming: member.name,
     })
+    if (obj.definesModel === false) {
+      throw new Error(
+        `${file.filename}: the \`#stateModel ${member.name}\` block sits on a declaration that builds no model — move it directly above the model's factory. Its page would render with every inherited member row silently missing.`,
+      )
+    }
     file.header = {
       name: member.name,
       docs: member.docs.trim(),
@@ -171,7 +172,6 @@ export function accumulateModel(
       selfDeclId: obj.selfDeclId,
       composedOf: obj.composedOf,
       category: member.category,
-      definesModel: obj.definesModel,
     }
   } else {
     const def = isMemberTag(obj.type) ? MEMBER_KIND[obj.type] : undefined
@@ -707,10 +707,5 @@ export function writeModelDocs(
           .map(member => `${m.header.name}.${member.name}`),
       ),
     ),
-    // Reported as a name plus the file, because the fix is positional and the
-    // name alone doesn't say where to look.
-    misattached: withHeader
-      .filter(m => m.header.definesModel === false)
-      .map(m => `${m.header.name}\t${m.filename}`),
   }
 }

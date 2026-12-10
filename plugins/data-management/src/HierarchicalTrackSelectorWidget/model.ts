@@ -169,13 +169,13 @@ function findRowAtOffset(rows: TreeRow[], offset: number) {
   return Math.max(0, lo - 1)
 }
 
+export type TrackList = 'all' | 'favorites' | 'recent'
+
 /**
  * #stateModel HierarchicalTrackSelectorWidget
  * Lists a view's available tracks as a tree of categories, with a filter box,
  * favorites and recently used tracks, and a group for each connection.
  */
-export type TrackList = 'all' | 'favorites' | 'recent'
-
 export default function stateTreeFactory(pluginManager: PluginManager) {
   return types
     .model('HierarchicalTrackSelectorWidget', {
@@ -932,8 +932,12 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
               ),
             }
       },
-      // structure-only, so showing/hiding a track doesn't re-walk every folder
-      // subtree; only folderCategoryStats' cheap counting pass re-runs
+      /**
+       * #getter
+       * the tracks under each category row drawn as a folder, keyed by the
+       * category's id. It reads the tree's structure alone, so showing or
+       * hiding a track re-runs only folderCategoryStats' count
+       */
       get folderTrackNodes() {
         const map = new Map<string, TreeTrackNode[]>()
         for (const { item, mode } of self.rows) {
@@ -943,6 +947,11 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
         }
         return map
       },
+      /**
+       * #getter
+       * how many of each folder's tracks are shown, out of its total, keyed by
+       * the category's id
+       */
       get folderCategoryStats() {
         const stats = new Map<string, { active: number; total: number }>()
         const { shownTrackIds } = self

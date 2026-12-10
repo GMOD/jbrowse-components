@@ -2,8 +2,8 @@
 # Documented surface the generators render incompletely because the source
 # doesn't carry the text. Regenerate with `pnpm autogen`.
 #
-# Adding a name here is a coverage regression; removing one is the win. Each
-# section names the tag that clears it.
+# Adding a name here is a coverage regression, which `pnpm check-doc-coverage`
+# refuses; removing one is the win. Each section names the tag that clears it.
 
 # configs with no #example (10)
 # fix: add an #example to the type’s #config JSDoc
@@ -1425,7 +1425,3 @@ SessionTracksManagerSessionMixin.sessionTracks
 SyntenyFilterMixin.filter
 WorkspaceLayoutMixin.layout
 api:synteny-core.carriedSyntenySettings
-
-# #stateModel tags attached to a declaration that builds no model (1)
-# fix: move the #stateModel JSDoc back onto its factory — a declaration in between takes the tag, and every inherited member row silently disappears
-HierarchicalTrackSelectorWidget	plugins/data-management/src/HierarchicalTrackSelectorWidget/model.ts

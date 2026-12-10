@@ -303,6 +303,13 @@ jobs:
           name: autogen-patch
           path: autogen.patch
           retention-days: 3
+      # A ratchet over the committed coverage-gaps.txt, so not an autogen
+      # generator, which would write a grown count into the baseline. After the
+      # patch, whose fix it is not, and reading the list autogen --check holds
+      # current.
+      - name: Check documentation coverage gaps did not grow
+        if: ${{ !cancelled() }}
+        run: pnpm check-doc-coverage
 
   # What figures this branch moves, rendered.
   #

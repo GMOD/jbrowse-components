@@ -1,0 +1,15 @@
+{
+  "configs with no #example": 10,
+  "display/view models with no #example": 11,
+  "configs with no description": 0,
+  "models with no description": 0,
+  "configs that fell back to the General category": 0,
+  "models that fell back to the General category": 4,
+  "model members with no description": 1236,
+  "members the structural pass cannot see": 0,
+  "member tags in a file that documents no #stateModel": 104,
+  "baseConfiguration references that resolved to no documented #config": 0,
+  "adapters whose #example defaulted to FeatureTrack": 0,
+  "config slots whose type prints as their source": 0,
+  "model members and #api exports whose type prints as MST internals or collapses to nothing": 17
+}

@@ -70,6 +70,8 @@ favorites and recently used tracks, and a group for each connection.
 | <span id="getter-flatlist">**flatList**</span><br><code>TreeNode[]</code> | the favorites or recently used tracks as a flat list in the list's own order, newest first for recent, with no category tree; hierarchy puts them under one group row named for the list |
 | <span id="getter-rows">**rows**</span><br><code>TreeRow[]</code> | every rendered row, in order, with its height and scroll offset |
 | <span id="getter-treeheight">**treeHeight**</span><br><code>number</code> |  |
+| <span id="getter-foldertracknodes">**folderTrackNodes**</span><br><code>Map&lt;string, TreeTrackNode[]&gt;</code> | the tracks under each category row drawn as a folder, keyed by the category's id. It reads the tree's structure alone, so showing or hiding a track re-runs only folderCategoryStats' count |
+| <span id="getter-foldercategorystats">**folderCategoryStats**</span><br><code>Map&lt;string, { active: number; total: number; }&gt;</code> | how many of each folder's tracks are shown, out of its total, keyed by the category's id |
 
 ## Methods
 
