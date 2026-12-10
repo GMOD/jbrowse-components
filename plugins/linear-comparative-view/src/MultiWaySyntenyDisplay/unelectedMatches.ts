@@ -5,6 +5,7 @@ import {
   offscreenMateAt,
   offscreenMateMarks,
 } from '../LinearSyntenyDisplay/drawOffscreenMates.ts'
+import { isPieceLane } from './copyLane.ts'
 
 import type { OffscreenMateLane } from '../LinearSyntenyDisplay/drawOffscreenMates.ts'
 import type { OffscreenMateData } from '../LinearSyntenyRPC/collectOffscreenMates.ts'
@@ -55,8 +56,8 @@ export function unelectedMatchesOf(
           counts[id]!++
           alignedBp[id]! += bp
           keys.push(key)
-          starts.push(span[0] * anchorBpPerPx)
-          ends.push(span[1] * anchorBpPerPx)
+          starts.push(Math.min(...span) * anchorBpPerPx)
+          ends.push(Math.max(...span) * anchorBpPerPx)
           mateRefNameIds.push(id)
           lengths.push(bp)
           mateStarts.push(mate.start)
@@ -82,6 +83,7 @@ export function unelectedMatchesOf(
 export interface UnelectedLane {
   assemblyName: string
   label: string
+  canon: (refName: string) => string
   /** content y of the strip's top, the lane's foot below its gene labels */
   top: number
   /** the marks' height: the full mark, or the room above the next lane's band */
@@ -97,12 +99,13 @@ export function unelectedLanesOf(
   const anchor = lanes.find(lane => lane.isAnchor)
   return anchor
     ? lanes.flatMap(lane =>
-        lane.isAnchor
+        lane.isAnchor || isPieceLane(lane.assemblyName)
           ? []
           : [
               {
                 assemblyName: lane.assemblyName,
                 label: lane.label,
+                canon: lane.canon,
                 top: lane.glyphTop + glyphHeight + geneLabelPx,
                 markPx: Math.max(
                   1,
@@ -137,8 +140,9 @@ export function unelectedStrip(
 }
 
 /**
- * The contig the mark under `x`, `y` (strip px) names, the extent of its
- * matches there and how many there are, and the anchor group of the first
+ * The contig the mark under `x`, `y` (strip px) names, how many of its
+ * matches sit under the pointer, and the one whose anchor is nearest it: its
+ * locus and anchor group
  */
 export function unelectedMatchAt(
   lane: UnelectedLane,
@@ -165,14 +169,24 @@ export function unelectedMatchAt(
       },
     )
   }
-  const first = under[0]
-  return hit && first !== undefined
+  const distance = (i: number) =>
+    Math.abs(
+      (matches.starts[i]! + matches.ends[i]!) / 2 / strip.bpPerPx -
+        strip.offsetPx -
+        x,
+    )
+  const nearest = under.reduce<number | undefined>(
+    (best, i) =>
+      best === undefined || distance(i) < distance(best) ? i : best,
+    undefined,
+  )
+  return hit && nearest !== undefined
     ? {
         refName: hit.refName,
-        start: hit.locus.start,
-        end: hit.locus.end,
+        start: matches.mateStarts[nearest]!,
+        end: matches.mateEnds[nearest]!,
         count: under.length,
-        groupKey: matches.keys[first]!,
+        groupKey: matches.keys[nearest]!,
       }
     : undefined
 }

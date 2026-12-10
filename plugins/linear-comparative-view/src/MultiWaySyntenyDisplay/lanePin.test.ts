@@ -111,3 +111,82 @@ test('a lane pin and a flip pin ride the session, and come back with it', async 
   expect(display.laneDecisions.get(C)!.flipped).toBe(flipped)
   expect(display.laneDecisions.get(C)!.orientationPinned).toBe(true)
 })
+
+function pair(id: string, start: number, mateStart: number) {
+  return new SimpleFeature({
+    uniqueId: id,
+    name: id,
+    refName: 'ctgA',
+    start,
+    end: start + 60,
+    strand: 1,
+    assemblyName: A,
+    mate: {
+      assemblyName: C,
+      refName: 'ctgB',
+      start: mateStart,
+      end: mateStart + 60,
+    },
+  })
+}
+
+function tickOf(display: MultiWaySyntenyDisplayModel, mateStart: number) {
+  const lane = display.unelectedLanes.find(l => l.assemblyName === C)!
+  const { matches, anchorBpPerPx } = lane
+  const i = Array.from(matches.mateStarts).indexOf(mateStart)
+  expect(i).toBeGreaterThanOrEqual(0)
+  const px = (bp: number) => bp / anchorBpPerPx + display.dragOffsetPx
+  return {
+    x1: px(matches.starts[i]!),
+    x2: px(matches.ends[i]!),
+    y: lane.top + 1 - display.scrollTop,
+  }
+}
+
+async function shown(features: SimpleFeature[], reversed = false) {
+  const { display } = createDisplayWithSession({
+    trackAssemblyNames: [A, B, C],
+    geneTracks: [],
+    rpc: () => new Promise(() => {}),
+  })
+  display.lgv.setDisplayedRegions([
+    { refName: 'ctgA', start: 0, end: 1000, assemblyName: A, reversed },
+  ])
+  display.lgv.showAllRegions()
+  display.setFeatures(features)
+  await until(() => (display.laneDecisions.get(C)?.fitMin ?? 0) > APART)
+  return display
+}
+
+test('a tick over two matches far apart names and pins the one nearest the pointer', async () => {
+  const display = await shown([
+    ...STARTS.map((s, i) => record(i, s)),
+    pair('near', 800, 1_000_000),
+    pair('far', 830, 9_000_000),
+  ])
+  const near = tickOf(display, 1_000_000)
+  // a quarter into where the two ticks overlap, nearer the first's centre
+  const x = near.x1 + ((837.5 - 800) / 60) * (near.x2 - near.x1)
+  const hit = display.hitTest(x, near.y)
+  expect(hit?.label).toContain('ctgB:1,000,001..1,000,060 (2 matches)')
+  display.setHoverTarget(hit)
+  display.selectHovered()
+  await until(() => display.laneDecisions.get(C)!.fitMax < APART)
+  expect(display.lanePins).toEqual([
+    { lane: C, refName: 'ctgB', at: 1_000_030 },
+  ])
+})
+
+test('a tick on a reversed anchor region spans its gene, and its click places the lane', async () => {
+  const display = await shown(
+    STARTS.map((s, i) => record(i, s)),
+    true,
+  )
+  const tick = tickOf(display, 20_100)
+  expect(tick.x2 - tick.x1).toBeGreaterThan(2)
+  const hit = display.hitTest((tick.x1 + tick.x2) / 2, tick.y)
+  expect(hit?.pin).toEqual({ lane: C, refName: 'ctgB', at: 20_130 })
+  display.setHoverTarget(hit)
+  display.selectHovered()
+  await until(() => display.laneDecisions.get(C)!.fitMax < APART)
+})

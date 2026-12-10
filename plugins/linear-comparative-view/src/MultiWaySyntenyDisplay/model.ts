@@ -3168,7 +3168,10 @@ export function stateModelFactory(
               )
           const group = hit && anchor?.placements.get(hit.groupKey)?.group
           if (hit && group) {
-            const locus = assembleLocString(hit)
+            const locus = assembleLocString({
+              ...hit,
+              refName: lane.canon(hit.refName),
+            })
             found = {
               label: [
                 hit.count > 1
