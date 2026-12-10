@@ -41,10 +41,10 @@ function tickLen(tick: Tick) {
   return tick.type === 'major' ? 6 : 4
 }
 
-// The assembly name centered along an axis. Elided to the axis' own length —
-// centered text in an SVG sized to the plot is otherwise clipped at both ends,
-// and the read-vs-ref dotplot's synthetic assembly name (a read name plus an
-// `_assembly_<timestamp>` uniquifier) routinely runs past it. Full name on hover.
+// The assembly's display name centered along an axis. Elided to the axis' own
+// length — centered text in an SVG sized to the plot is otherwise clipped at
+// both ends, and the read-vs-ref dotplot's display name, a long-read name, can
+// run past it. Full name on hover.
 // eslint-disable-next-line no-restricted-syntax -- drawn inside a frozen SVG figure
 function AxisTitle({
   title,
