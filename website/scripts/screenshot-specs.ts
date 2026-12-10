@@ -58,6 +58,7 @@ import { aluAgeSpecs, marksSpecs } from './specs/marks.ts'
 import { methylationSpecs } from './specs/methylation.ts'
 import { msaSpecs } from './specs/msa.ts'
 import { organelleMapSpecs } from './specs/organelle_map.ts'
+import { pangenesSpecs } from './specs/pangenes.ts'
 import { pangenomeSpecs } from './specs/pangenome.ts'
 import { pangenomeCactusSpecs } from './specs/pangenome_cactus.ts'
 import { paperCohortSpecs } from './specs/paper-cohort.ts'
@@ -101,6 +102,7 @@ import type { ScreenshotSpec, SessionUrlSpec } from './screenshot-spec-types.ts'
 
 export const specs: ScreenshotSpec[] = [
   ...syntenySpecs,
+  ...pangenesSpecs,
   ...agentSyntenySpecs,
   ...alignmentsSpecs,
   ...alphagenomeSpecs,

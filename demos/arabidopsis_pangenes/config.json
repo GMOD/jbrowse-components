@@ -1,0 +1,1298 @@
+{
+  "$schema": "https://jbrowse.org/jb2/schema/v5/config.json",
+  "assemblies": [
+    {
+      "name": "Col-0.6909",
+      "displayName": "Col-0.6909 (6909)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "Col-0.6909-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "Col-0.6909.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "uri": "Col-0.6909.aliases.txt"
+      }
+    },
+    {
+      "name": "KBS-Mac-74",
+      "displayName": "KBS-Mac-74 (1741)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "KBS-Mac-74-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "KBS-Mac-74.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "uri": "KBS-Mac-74.aliases.txt"
+      }
+    },
+    {
+      "name": "Sq-1",
+      "displayName": "Sq-1 (6966)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "Sq-1-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "Sq-1.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "uri": "Sq-1.aliases.txt"
+      }
+    },
+    {
+      "name": "TueWa1-2",
+      "displayName": "TueWa1-2 (10002)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "TueWa1-2-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "TueWa1-2.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "uri": "TueWa1-2.aliases.txt"
+      }
+    },
+    {
+      "name": "HSm",
+      "displayName": "HSm (8236)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "HSm-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "HSm.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "uri": "HSm.aliases.txt"
+      }
+    },
+    {
+      "name": "Stiav-1",
+      "displayName": "Stiav-1 (9728)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "Stiav-1-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "Stiav-1.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "uri": "Stiav-1.aliases.txt"
+      }
+    },
+    {
+      "name": "Fly2-2",
+      "displayName": "Fly2-2 (6024)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "Fly2-2-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "Fly2-2.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "uri": "Fly2-2.aliases.txt"
+      }
+    },
+    {
+      "name": "T690",
+      "displayName": "T690 (6124)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "T690-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "T690.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "uri": "T690.aliases.txt"
+      }
+    },
+    {
+      "name": "Nyl-7",
+      "displayName": "Nyl-7 (6069)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "Nyl-7-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "Nyl-7.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "uri": "Nyl-7.aliases.txt"
+      }
+    },
+    {
+      "name": "TRA-01",
+      "displayName": "TRA-01 (6244)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "TRA-01-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "TRA-01.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "uri": "TRA-01.aliases.txt"
+      }
+    },
+    {
+      "name": "Angit-1",
+      "displayName": "Angit-1 (9981)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "Angit-1-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "Angit-1.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "uri": "Angit-1.aliases.txt"
+      }
+    },
+    {
+      "name": "Lerik1-4",
+      "displayName": "Lerik1-4 (9075)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "Lerik1-4-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "Lerik1-4.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "uri": "Lerik1-4.aliases.txt"
+      }
+    },
+    {
+      "name": "IP-Cum-1",
+      "displayName": "IP-Cum-1 (9537)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "IP-Cum-1-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "IP-Cum-1.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "uri": "IP-Cum-1.aliases.txt"
+      }
+    },
+    {
+      "name": "IP-Pva-1",
+      "displayName": "IP-Pva-1 (9888)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "IP-Pva-1-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "IP-Pva-1.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "uri": "IP-Pva-1.aliases.txt"
+      }
+    },
+    {
+      "name": "IP-Gra-0",
+      "displayName": "IP-Gra-0 (9543)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "IP-Gra-0-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "IP-Gra-0.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "uri": "IP-Gra-0.aliases.txt"
+      }
+    },
+    {
+      "name": "IP-Ven-0",
+      "displayName": "IP-Ven-0 (9905)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "IP-Ven-0-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "IP-Ven-0.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "uri": "IP-Ven-0.aliases.txt"
+      }
+    },
+    {
+      "name": "Qar-8a",
+      "displayName": "Qar-8a (9764)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "Qar-8a-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "Qar-8a.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "uri": "Qar-8a.aliases.txt"
+      }
+    },
+    {
+      "name": "Noveg-3",
+      "displayName": "Noveg-3 (9638)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "Noveg-3-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "Noveg-3.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "uri": "Noveg-3.aliases.txt"
+      }
+    },
+    {
+      "name": "35-1",
+      "displayName": "35-1 (22002)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "35-1-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "35-1.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "uri": "35-1.aliases.txt"
+      }
+    },
+    {
+      "name": "85-3",
+      "displayName": "85-3 (22001f)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "85-3-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "85-3.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "uri": "85-3.aliases.txt"
+      }
+    },
+    {
+      "name": "Areeiro-1",
+      "displayName": "Areeiro-1 (22006)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "Areeiro-1-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "Areeiro-1.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "uri": "Areeiro-1.aliases.txt"
+      }
+    },
+    {
+      "name": "ET-86.4",
+      "displayName": "ET-86.4 (22007)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "ET-86.4-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "ET-86.4.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "uri": "ET-86.4.aliases.txt"
+      }
+    },
+    {
+      "name": "Elh-2",
+      "displayName": "Elh-2 (22004)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "Elh-2-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "Elh-2.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "uri": "Elh-2.aliases.txt"
+      }
+    },
+    {
+      "name": "Rabacal-1",
+      "displayName": "Rabacal-1 (22005)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "Rabacal-1-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "Rabacal-1.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "uri": "Rabacal-1.aliases.txt"
+      }
+    },
+    {
+      "name": "Taz-0",
+      "displayName": "Taz-0 (22003)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "Taz-0-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "Taz-0.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "uri": "Taz-0.aliases.txt"
+      }
+    },
+    {
+      "name": "Tnz-1",
+      "displayName": "Tnz-1 (10024)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "Tnz-1-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "Tnz-1.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "uri": "Tnz-1.aliases.txt"
+      }
+    },
+    {
+      "name": "10015",
+      "displayName": "10015",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "10015-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "10015.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "uri": "10015.aliases.txt"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "type": "FeatureTrack",
+      "trackId": "Col-0.6909_pangenes",
+      "name": "Col-0.6909 genes, by pan-gene class",
+      "assemblyNames": ["Col-0.6909"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "Col-0.6909.pangenes.gff3.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "Col-0.6909_pangenes-LinearBasicDisplay",
+          "encoding": {
+            "color": {
+              "field": "pangene",
+              "scale": {
+                "domain": ["core", "dispensable", "private"],
+                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "KBS-Mac-74_pangenes",
+      "name": "KBS-Mac-74 genes, by pan-gene class",
+      "assemblyNames": ["KBS-Mac-74"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "KBS-Mac-74.pangenes.gff3.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "KBS-Mac-74_pangenes-LinearBasicDisplay",
+          "encoding": {
+            "color": {
+              "field": "pangene",
+              "scale": {
+                "domain": ["core", "dispensable", "private"],
+                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "Sq-1_pangenes",
+      "name": "Sq-1 genes, by pan-gene class",
+      "assemblyNames": ["Sq-1"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "Sq-1.pangenes.gff3.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "Sq-1_pangenes-LinearBasicDisplay",
+          "encoding": {
+            "color": {
+              "field": "pangene",
+              "scale": {
+                "domain": ["core", "dispensable", "private"],
+                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "TueWa1-2_pangenes",
+      "name": "TueWa1-2 genes, by pan-gene class",
+      "assemblyNames": ["TueWa1-2"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "TueWa1-2.pangenes.gff3.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "TueWa1-2_pangenes-LinearBasicDisplay",
+          "encoding": {
+            "color": {
+              "field": "pangene",
+              "scale": {
+                "domain": ["core", "dispensable", "private"],
+                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "HSm_pangenes",
+      "name": "HSm genes, by pan-gene class",
+      "assemblyNames": ["HSm"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "HSm.pangenes.gff3.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "HSm_pangenes-LinearBasicDisplay",
+          "encoding": {
+            "color": {
+              "field": "pangene",
+              "scale": {
+                "domain": ["core", "dispensable", "private"],
+                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "Stiav-1_pangenes",
+      "name": "Stiav-1 genes, by pan-gene class",
+      "assemblyNames": ["Stiav-1"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "Stiav-1.pangenes.gff3.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "Stiav-1_pangenes-LinearBasicDisplay",
+          "encoding": {
+            "color": {
+              "field": "pangene",
+              "scale": {
+                "domain": ["core", "dispensable", "private"],
+                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "Fly2-2_pangenes",
+      "name": "Fly2-2 genes, by pan-gene class",
+      "assemblyNames": ["Fly2-2"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "Fly2-2.pangenes.gff3.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "Fly2-2_pangenes-LinearBasicDisplay",
+          "encoding": {
+            "color": {
+              "field": "pangene",
+              "scale": {
+                "domain": ["core", "dispensable", "private"],
+                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "T690_pangenes",
+      "name": "T690 genes, by pan-gene class",
+      "assemblyNames": ["T690"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "T690.pangenes.gff3.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "T690_pangenes-LinearBasicDisplay",
+          "encoding": {
+            "color": {
+              "field": "pangene",
+              "scale": {
+                "domain": ["core", "dispensable", "private"],
+                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "Nyl-7_pangenes",
+      "name": "Nyl-7 genes, by pan-gene class",
+      "assemblyNames": ["Nyl-7"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "Nyl-7.pangenes.gff3.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "Nyl-7_pangenes-LinearBasicDisplay",
+          "encoding": {
+            "color": {
+              "field": "pangene",
+              "scale": {
+                "domain": ["core", "dispensable", "private"],
+                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "TRA-01_pangenes",
+      "name": "TRA-01 genes, by pan-gene class",
+      "assemblyNames": ["TRA-01"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "TRA-01.pangenes.gff3.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "TRA-01_pangenes-LinearBasicDisplay",
+          "encoding": {
+            "color": {
+              "field": "pangene",
+              "scale": {
+                "domain": ["core", "dispensable", "private"],
+                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "Angit-1_pangenes",
+      "name": "Angit-1 genes, by pan-gene class",
+      "assemblyNames": ["Angit-1"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "Angit-1.pangenes.gff3.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "Angit-1_pangenes-LinearBasicDisplay",
+          "encoding": {
+            "color": {
+              "field": "pangene",
+              "scale": {
+                "domain": ["core", "dispensable", "private"],
+                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "Lerik1-4_pangenes",
+      "name": "Lerik1-4 genes, by pan-gene class",
+      "assemblyNames": ["Lerik1-4"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "Lerik1-4.pangenes.gff3.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "Lerik1-4_pangenes-LinearBasicDisplay",
+          "encoding": {
+            "color": {
+              "field": "pangene",
+              "scale": {
+                "domain": ["core", "dispensable", "private"],
+                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "IP-Cum-1_pangenes",
+      "name": "IP-Cum-1 genes, by pan-gene class",
+      "assemblyNames": ["IP-Cum-1"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "IP-Cum-1.pangenes.gff3.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "IP-Cum-1_pangenes-LinearBasicDisplay",
+          "encoding": {
+            "color": {
+              "field": "pangene",
+              "scale": {
+                "domain": ["core", "dispensable", "private"],
+                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "IP-Pva-1_pangenes",
+      "name": "IP-Pva-1 genes, by pan-gene class",
+      "assemblyNames": ["IP-Pva-1"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "IP-Pva-1.pangenes.gff3.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "IP-Pva-1_pangenes-LinearBasicDisplay",
+          "encoding": {
+            "color": {
+              "field": "pangene",
+              "scale": {
+                "domain": ["core", "dispensable", "private"],
+                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "IP-Gra-0_pangenes",
+      "name": "IP-Gra-0 genes, by pan-gene class",
+      "assemblyNames": ["IP-Gra-0"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "IP-Gra-0.pangenes.gff3.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "IP-Gra-0_pangenes-LinearBasicDisplay",
+          "encoding": {
+            "color": {
+              "field": "pangene",
+              "scale": {
+                "domain": ["core", "dispensable", "private"],
+                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "IP-Ven-0_pangenes",
+      "name": "IP-Ven-0 genes, by pan-gene class",
+      "assemblyNames": ["IP-Ven-0"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "IP-Ven-0.pangenes.gff3.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "IP-Ven-0_pangenes-LinearBasicDisplay",
+          "encoding": {
+            "color": {
+              "field": "pangene",
+              "scale": {
+                "domain": ["core", "dispensable", "private"],
+                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "Qar-8a_pangenes",
+      "name": "Qar-8a genes, by pan-gene class",
+      "assemblyNames": ["Qar-8a"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "Qar-8a.pangenes.gff3.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "Qar-8a_pangenes-LinearBasicDisplay",
+          "encoding": {
+            "color": {
+              "field": "pangene",
+              "scale": {
+                "domain": ["core", "dispensable", "private"],
+                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "Noveg-3_pangenes",
+      "name": "Noveg-3 genes, by pan-gene class",
+      "assemblyNames": ["Noveg-3"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "Noveg-3.pangenes.gff3.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "Noveg-3_pangenes-LinearBasicDisplay",
+          "encoding": {
+            "color": {
+              "field": "pangene",
+              "scale": {
+                "domain": ["core", "dispensable", "private"],
+                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "35-1_pangenes",
+      "name": "35-1 genes, by pan-gene class",
+      "assemblyNames": ["35-1"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "35-1.pangenes.gff3.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "35-1_pangenes-LinearBasicDisplay",
+          "encoding": {
+            "color": {
+              "field": "pangene",
+              "scale": {
+                "domain": ["core", "dispensable", "private"],
+                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "85-3_pangenes",
+      "name": "85-3 genes, by pan-gene class",
+      "assemblyNames": ["85-3"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "85-3.pangenes.gff3.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "85-3_pangenes-LinearBasicDisplay",
+          "encoding": {
+            "color": {
+              "field": "pangene",
+              "scale": {
+                "domain": ["core", "dispensable", "private"],
+                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "Areeiro-1_pangenes",
+      "name": "Areeiro-1 genes, by pan-gene class",
+      "assemblyNames": ["Areeiro-1"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "Areeiro-1.pangenes.gff3.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "Areeiro-1_pangenes-LinearBasicDisplay",
+          "encoding": {
+            "color": {
+              "field": "pangene",
+              "scale": {
+                "domain": ["core", "dispensable", "private"],
+                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "ET-86.4_pangenes",
+      "name": "ET-86.4 genes, by pan-gene class",
+      "assemblyNames": ["ET-86.4"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "ET-86.4.pangenes.gff3.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "ET-86.4_pangenes-LinearBasicDisplay",
+          "encoding": {
+            "color": {
+              "field": "pangene",
+              "scale": {
+                "domain": ["core", "dispensable", "private"],
+                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "Elh-2_pangenes",
+      "name": "Elh-2 genes, by pan-gene class",
+      "assemblyNames": ["Elh-2"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "Elh-2.pangenes.gff3.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "Elh-2_pangenes-LinearBasicDisplay",
+          "encoding": {
+            "color": {
+              "field": "pangene",
+              "scale": {
+                "domain": ["core", "dispensable", "private"],
+                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "Rabacal-1_pangenes",
+      "name": "Rabacal-1 genes, by pan-gene class",
+      "assemblyNames": ["Rabacal-1"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "Rabacal-1.pangenes.gff3.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "Rabacal-1_pangenes-LinearBasicDisplay",
+          "encoding": {
+            "color": {
+              "field": "pangene",
+              "scale": {
+                "domain": ["core", "dispensable", "private"],
+                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "Taz-0_pangenes",
+      "name": "Taz-0 genes, by pan-gene class",
+      "assemblyNames": ["Taz-0"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "Taz-0.pangenes.gff3.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "Taz-0_pangenes-LinearBasicDisplay",
+          "encoding": {
+            "color": {
+              "field": "pangene",
+              "scale": {
+                "domain": ["core", "dispensable", "private"],
+                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "Tnz-1_pangenes",
+      "name": "Tnz-1 genes, by pan-gene class",
+      "assemblyNames": ["Tnz-1"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "Tnz-1.pangenes.gff3.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "Tnz-1_pangenes-LinearBasicDisplay",
+          "encoding": {
+            "color": {
+              "field": "pangene",
+              "scale": {
+                "domain": ["core", "dispensable", "private"],
+                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "10015_pangenes",
+      "name": "10015 genes, by pan-gene class",
+      "assemblyNames": ["10015"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "10015.pangenes.gff3.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "10015_pangenes-LinearBasicDisplay",
+          "encoding": {
+            "color": {
+              "field": "pangene",
+              "scale": {
+                "domain": ["core", "dispensable", "private"],
+                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "SyntenyTrack",
+      "trackId": "pangenes_1001g",
+      "name": "Pan-genes, 1001G+ consensus annotation",
+      "assemblyNames": [
+        "Col-0.6909",
+        "KBS-Mac-74",
+        "Sq-1",
+        "TueWa1-2",
+        "HSm",
+        "Stiav-1",
+        "Fly2-2",
+        "T690",
+        "Nyl-7",
+        "TRA-01",
+        "Angit-1",
+        "Lerik1-4",
+        "IP-Cum-1",
+        "IP-Pva-1",
+        "IP-Gra-0",
+        "IP-Ven-0",
+        "Qar-8a",
+        "Noveg-3",
+        "35-1",
+        "85-3",
+        "Areeiro-1",
+        "ET-86.4",
+        "Elh-2",
+        "Rabacal-1",
+        "Taz-0",
+        "Tnz-1",
+        "10015"
+      ],
+      "adapter": {
+        "type": "MCScanBlocksAdapter",
+        "uri": "pangenes.blocks.gz",
+        "blockAssemblies": [
+          "Col-0.6909",
+          "KBS-Mac-74",
+          "Sq-1",
+          "TueWa1-2",
+          "HSm",
+          "Stiav-1",
+          "Fly2-2",
+          "T690",
+          "Nyl-7",
+          "TRA-01",
+          "Angit-1",
+          "Lerik1-4",
+          "IP-Cum-1",
+          "IP-Pva-1",
+          "IP-Gra-0",
+          "IP-Ven-0",
+          "Qar-8a",
+          "Noveg-3",
+          "35-1",
+          "85-3",
+          "Areeiro-1",
+          "ET-86.4",
+          "Elh-2",
+          "Rabacal-1",
+          "Taz-0",
+          "Tnz-1",
+          "10015"
+        ],
+        "bedLocations": [
+          "Col-0.6909.bed.gz",
+          "KBS-Mac-74.bed.gz",
+          "Sq-1.bed.gz",
+          "TueWa1-2.bed.gz",
+          "HSm.bed.gz",
+          "Stiav-1.bed.gz",
+          "Fly2-2.bed.gz",
+          "T690.bed.gz",
+          "Nyl-7.bed.gz",
+          "TRA-01.bed.gz",
+          "Angit-1.bed.gz",
+          "Lerik1-4.bed.gz",
+          "IP-Cum-1.bed.gz",
+          "IP-Pva-1.bed.gz",
+          "IP-Gra-0.bed.gz",
+          "IP-Ven-0.bed.gz",
+          "Qar-8a.bed.gz",
+          "Noveg-3.bed.gz",
+          "35-1.bed.gz",
+          "85-3.bed.gz",
+          "Areeiro-1.bed.gz",
+          "ET-86.4.bed.gz",
+          "Elh-2.bed.gz",
+          "Rabacal-1.bed.gz",
+          "Taz-0.bed.gz",
+          "Tnz-1.bed.gz",
+          "10015.bed.gz"
+        ],
+        "attributeColumns": ["presence", "pangene"]
+      },
+      "displays": [
+        {
+          "type": "MultiWaySyntenyDisplay",
+          "displayId": "pangenes_1001g-MultiWaySyntenyDisplay",
+          "laneGeneTracks": ["{assembly}_pangenes"],
+          "encoding": {
+            "color": {
+              "field": "pangene",
+              "scale": {
+                "domain": ["core", "dispensable", "private"],
+                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+              }
+            }
+          },
+          "rows": {
+            "sort": [
+              "KBS-Mac-74",
+              "Sq-1",
+              "TueWa1-2",
+              "HSm",
+              "Stiav-1",
+              "Fly2-2",
+              "T690",
+              "Nyl-7",
+              "TRA-01",
+              "Angit-1",
+              "Lerik1-4",
+              "IP-Cum-1",
+              "IP-Pva-1",
+              "IP-Gra-0",
+              "IP-Ven-0",
+              "Qar-8a",
+              "Noveg-3",
+              "35-1",
+              "85-3",
+              "Areeiro-1",
+              "ET-86.4",
+              "Elh-2",
+              "Rabacal-1",
+              "Taz-0",
+              "Tnz-1",
+              "10015"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "pangenes_pav",
+      "name": "Pan-gene presence/absence on Col-0, one row per accession",
+      "assemblyNames": ["Col-0.6909"],
+      "adapter": {
+        "type": "BedTabixAdapter",
+        "uri": "pangenes.pav.bed.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearMultiRowFeatureDisplay",
+          "displayId": "pangenes_pav-LinearMultiRowFeatureDisplay",
+          "rows": {
+            "field": "sample",
+            "sort": [
+              "Col-0.6909",
+              "KBS-Mac-74",
+              "Sq-1",
+              "TueWa1-2",
+              "HSm",
+              "Stiav-1",
+              "Fly2-2",
+              "T690",
+              "Nyl-7",
+              "TRA-01",
+              "Angit-1",
+              "Lerik1-4",
+              "IP-Cum-1",
+              "IP-Pva-1",
+              "IP-Gra-0",
+              "IP-Ven-0",
+              "Qar-8a",
+              "Noveg-3",
+              "35-1",
+              "85-3",
+              "Areeiro-1",
+              "ET-86.4",
+              "Elh-2",
+              "Rabacal-1",
+              "Taz-0",
+              "Tnz-1",
+              "10015"
+            ]
+          },
+          "encoding": {
+            "color": {
+              "field": "state",
+              "scale": {
+                "domain": ["present", "absent"],
+                "range": ["#3f4b5b", "#e3e3e3"]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "defaultSession": {
+    "name": "RPS5 presence/absence across the 1001G+ accessions",
+    "views": [
+      {
+        "type": "LinearGenomeView",
+        "assembly": "Col-0.6909",
+        "loc": "Chr1:4,140,000-4,175,000",
+        "tracks": ["Col-0.6909_pangenes", "pangenes_pav"]
+      }
+    ]
+  }
+}
