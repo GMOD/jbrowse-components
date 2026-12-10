@@ -11,6 +11,9 @@ const PANGENES_CONFIG =
 // RPS5 (AT1G12220) and its two core neighbours on Col-0
 const RPS5_LOC = 'Chr1:4,128,000-4,172,000'
 
+// wider on the right, so the lanes' key clears AT1G12260's label
+const RPS5_LANES_LOC = 'Chr1:4,128,000-4,175,000'
+
 // carriers first, then the accessions lacking RPS5, so like lanes sit together
 const RPS5_LANES = [
   'Sq-1',
@@ -75,7 +78,7 @@ export const pangenesSpecs: ScreenshotSpec[] = [
         {
           type: 'LinearGenomeView',
           assembly: 'Col-0.6909',
-          loc: RPS5_LOC,
+          loc: RPS5_LANES_LOC,
           tracks: [
             'Col-0.6909_pangenes',
             {

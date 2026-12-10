@@ -230,7 +230,7 @@ The matrix is a feature track on the anchor, with a row per `sample` and the
 We'll open Col-0 at _RPS5_ (AT1G12220) with the accessions as lanes under its
 genes:
 
-- Navigate to `Chr1:4,128,000-4,172,000` on Col-0.6909 and turn on **Col-0.6909
+- Navigate to `Chr1:4,128,000-4,175,000` on Col-0.6909 and turn on **Col-0.6909
   genes, by pan-gene class**.
 - Turn on **Pan-genes, 1001G+ consensus annotation** and pick **Display types →
   Multi-way synteny display**.
@@ -245,7 +245,7 @@ genes:
       {
         "type": "LinearGenomeView",
         "assembly": "Col-0.6909",
-        "loc": "Chr1:4,128,000-4,172,000",
+        "loc": "Chr1:4,128,000-4,175,000",
         "tracks": [
           "Col-0.6909_pangenes",
           {
