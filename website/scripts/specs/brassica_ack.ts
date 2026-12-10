@@ -14,13 +14,8 @@ const BRAPA_CHROMOSOMES = Array.from(
   (_, i) => `chrA${String(i + 1).padStart(2, '0')}`,
 )
 
-// the blocks in their published order, so each keeps one color on every figure
-const BY_BLOCK = {
-  color: {
-    field: 'ack_block',
-    scale: { domain: 'ABCDEFGHIJKLMNOPQRSTUVWX'.split('') },
-  },
-}
+// each block's color comes from the table's color column
+const BY_BLOCK = { color: 'ack_block' }
 const HAS_BLOCK = [{ field: 'ack_block', valid: true }]
 
 export const brassicaAckSpecs: ScreenshotSpec[] = [

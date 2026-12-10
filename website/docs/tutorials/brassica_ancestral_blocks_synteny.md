@@ -2,26 +2,24 @@
 title: Synteny by ancestral genomic block (Arabidopsis, Brassica rapa)
 sidebar_label: Synteny (ancestral crucifer blocks)
 description:
-  Pair Arabidopsis and Brassica rapa genes with MCScan, color each pair by the
-  ancestral block its Arabidopsis gene belongs to, and follow one block to its
-  three B. rapa copies
+  Join a published table of each Arabidopsis gene's ancestral block onto MCScan
+  gene pairs with Brassica rapa, color each pair by its block, and follow one
+  block to its three B. rapa copies
 guide_category: Tutorials
 tutorial_category: Synteny & comparative genomics
 tutorial_subcategory: Ortholog tables
 ---
 
-The genomes of Arabidopsis, cabbage, turnip and their relatives are built from
-24 blocks of genes, named A to X, that lay on the eight chromosomes of the
-family's common ancestor, the Ancestral Crucifer Karyotype. _Arabidopsis
-thaliana_ has each block once. _Brassica rapa_ (turnip, Chinese cabbage) tripled
-its genome after the two lineages split, so most blocks appear in it three
-times. Kim et al. 2014 published the block of every Arabidopsis gene that has a
-collinear B. rapa partner. We:
+Arabidopsis, cabbage, turnip and their relatives share 24 blocks of genes, named
+A to X, from the Ancestral Crucifer Karyotype, which _Arabidopsis thaliana_ has
+once and _Brassica rapa_ (turnip, Chinese cabbage) mostly three times after a
+genome triplication. Kim et al. 2014 published the block of each Arabidopsis
+gene in a collinear pair with B. rapa, and joining that table onto gene pairs
+colors each pair by its block. We:
 
-- pair Arabidopsis and B. rapa genes with
-  [jcvi](https://github.com/tanghaibao/jcvi) MCScan
-- add each pair's block, from the published table, as a column of a `.blocks`
-  file
+- join the published table onto Arabidopsis and B. rapa gene pairs from
+  [jcvi](https://github.com/tanghaibao/jcvi) MCScan, adding each pair's block as
+  a column of a `.blocks` file
 - load it as a synteny track and open it as a dotplot, each gene pair colored by
   its block
 - stack Arabidopsis chromosome 4 over the three B. rapa chromosomes holding
@@ -70,8 +68,8 @@ table, Additional file 1 of
 You don't need these files to follow the figures, which come from a hosted
 build. The track config names local files that the
 [build script](#reproduce-it-end-to-end) writes, so run it first, or follow
-[the same steps](#pair-the-genes-with-jcvi) on a GFF3 and a genome FASTA per
-genome of your own.
+[the same steps](#join-the-block-table-onto-mcscan-gene-pairs) with a genome of
+your own in place of B. rapa.
 
 | What it is                                          | File                                                                                                                                                     |
 | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -79,10 +77,15 @@ genome of your own.
 | B. rapa                                             | [GCF_000309985.3_CAAS_Brap_v3.01/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/309/985/GCF_000309985.3_CAAS_Brap_v3.01/)                            |
 | The block of each Arabidopsis gene, from Kim et al. | [12864_2014_6302_MOESM1_ESM.xlsx](https://static-content.springer.com/esm/art%3A10.1186%2F1471-2164-15-606/MediaObjects/12864_2014_6302_MOESM1_ESM.xlsx) |
 
-## Pair the genes with jcvi
+## Join the block table onto MCScan gene pairs
 
-gffread extracts each genome's CDS from its GFF3 and FASTA, and jcvi writes the
-BED with the same ids:
+The block table names Arabidopsis genes, so Arabidopsis is one side of every
+pair, and B. rapa, or a genome of your own, is the other.
+
+### Pair the genes with jcvi
+
+gffread extracts each genome's CDS from its GFF3 and FASTA, and jcvi writes a
+BED with the same ids. Run these for both genomes:
 
 <!-- from: scripts/build_brassica_ack_synteny.sh -->
 
@@ -95,42 +98,36 @@ python -m jcvi.formats.gff bed --type=mRNA --key=ID --primary_only \
 python -m jcvi.formats.fasta format arabidopsis.cds.fa arabidopsis.cds
 ```
 
-Run the same three commands for B. rapa, then one ortholog run writes the gene
-pairs:
+One ortholog run then writes the gene pairs to `arabidopsis.brapa.anchors`, one
+pair per line, Arabidopsis first:
 
 <!-- from: scripts/build_brassica_ack_synteny.sh -->
 
 ```bash
-# --quota=1:3 keeps, for each Arabidopsis region, at most the three B. rapa
-# blocks that score best; --no_strip_names keeps the ids matching the BEDs
+# --quota=1:3 keeps, for each Arabidopsis region, at most the three blocks of
+# the other genome that score best; --no_strip_names keeps the ids matching the
+# BEDs
 python -m jcvi.compara.catalog ortholog --no_strip_names --no_dotplot \
   --quota=1:3 arabidopsis brapa
 ```
 
-Each line of `arabidopsis.brapa.anchors` is one gene pair, Arabidopsis first,
-and `###` lines separate the collinear runs MCScan found:
+### Add each pair's block
+
+Kim et al. list each B. rapa gene with its Arabidopsis partners and their
+blocks. The build script reads those into `ack_blocks.tsv`, one Arabidopsis gene
+per line with its block and a color, JBrowse's default palette dealt to the
+blocks in order so each block keeps one color in every view:
 
 ```text
-###
-rna-NM_100868.3	rna-XM_009104579.3	1470
-rna-NM_100883.3	rna-XM_033277608.1	2090
-```
-
-## Add each pair's block to the table
-
-Kim et al. list every B. rapa gene with its Arabidopsis partner and that gene's
-block. The build script reads the block and the Arabidopsis gene from the
-spreadsheet's "Recent" columns into a two-column table, one gene per line:
-
-```text
-#agi	block
-AT1G01010	A
-AT1G01020	A
+#agi	block	color
+AT1G01010	A	#4e79a7
+AT1G01020	A	#4e79a7
 ```
 
 The anchors name each Arabidopsis gene by its RefSeq mRNA, and the table by its
-AGI locus, which the RefSeq GFF3 holds in each mRNA's `locus_tag`. One `awk`
-lists the two side by side:
+AGI locus, which the RefSeq GFF3 holds in each mRNA's `locus_tag`. Araport and
+Phytozome GFF3s keep the AGI elsewhere, so this step needs the RefSeq
+annotation:
 
 <!-- from: scripts/build_brassica_ack_synteny.sh -->
 
@@ -142,27 +139,28 @@ awk -F'\t' '$3 == "mRNA" && match($9, /locus_tag=[^;]+/) {
   }' arabidopsis.gff3 > arabidopsis.agi.tsv
 ```
 
-A second writes the gene pairs as a `.blocks` file with the block as a third
-column. A pair whose Arabidopsis gene the table leaves out gets `.`:
+A second `awk` writes the pairs as a `.blocks` file with the block and its color
+after the two gene ids. A pair whose Arabidopsis gene the table leaves out gets
+`.`:
 
 <!-- from: scripts/build_brassica_ack_synteny.sh -->
 
 ```bash
 awk -F'\t' -v OFS='\t' '
   FILENAME == ARGV[1] { agi[$1] = $2; next }
-  FILENAME == ARGV[2] { block[$1] = $2; next }
+  FILENAME == ARGV[2] { group[$1] = $2 OFS $3; next }
   /^#/ { next }
-  { b = block[agi[$1]]; print $1, $2, (b == "" ? "." : b) }
+  { g = group[agi[$1]]; print $1, $2, (g == "" ? "." OFS "." : g) }
 ' arabidopsis.agi.tsv ack_blocks.tsv arabidopsis.brapa.anchors \
   > arabidopsis_brapa.blocks
 ```
 
 ```text
-rna-NM_100868.3	rna-XM_009104579.3	A
-rna-NM_100883.3	rna-XM_033277608.1	A
+rna-NM_100868.3	rna-XM_009104579.3	A	#4e79a7
+rna-NM_100883.3	rna-XM_033277608.1	A	#4e79a7
 ```
 
-Any table of gene and group joins the same way, a gene family or a QTL
+Any table of gene, group and color joins the same way, a gene family or a QTL
 interval's genes as well as a block.
 
 ## Set up the Arabidopsis and B. rapa assemblies
@@ -188,21 +186,24 @@ RefSeq - RefSeq All** gene track:
 ## Load the table as a synteny track
 
 `MCScanBlocksAdapter` places each gene by its id in the BED of its column, and
-`attributeColumns` names the column after the gene ids, which becomes a **Color
-by** mode named `ack_block`:
+`attributeColumns` names the columns after the gene ids:
+
+- `ack_block` becomes a **Color by** mode named after it.
+- `color` holds each block's color, which the `ack_block` mode paints with, so
+  `color` has no mode of its own.
 
 ```json addtrack
 {
   "type": "SyntenyTrack",
   "trackId": "arabidopsis_brapa_ack",
-  "name": "Arabidopsis vs B. rapa gene pairs (MCScan), by ancestral block",
+  "name": "Arabidopsis vs Brassica rapa gene pairs (MCScan), by ancestral block",
   "assemblyNames": ["GCF_000001735.4", "GCF_000309985.3"],
   "adapter": {
     "type": "MCScanBlocksAdapter",
     "uri": "arabidopsis_brapa.blocks.gz",
     "blockAssemblies": ["GCF_000001735.4", "GCF_000309985.3"],
     "bedLocations": ["arabidopsis.bed.gz", "brapa.bed.gz"],
-    "attributeColumns": ["ack_block"]
+    "attributeColumns": ["ack_block", "color"]
   }
 }
 ```
@@ -218,8 +219,7 @@ rapa on the vertical, and turn on the track. Then:
   block.
 
 In [grammar-of-graphics](/docs/config_guides/mark_display) terms,
-`encoding.color` maps the `ack_block` field to colors, and its `scale.domain`
-lists the blocks in order so each keeps one color on every figure below:
+`encoding.color` maps the `ack_block` field to colors:
 
 ```json session config=https://jbrowse.org/demos/brassica_ack/config.json
 {
@@ -251,39 +251,7 @@ lists the blocks in order so each keeps one color on every figure below:
           }
         ],
         "tracks": ["arabidopsis_brapa_ack"],
-        "encoding": {
-          "color": {
-            "field": "ack_block",
-            "scale": {
-              "domain": [
-                "A",
-                "B",
-                "C",
-                "D",
-                "E",
-                "F",
-                "G",
-                "H",
-                "I",
-                "J",
-                "K",
-                "L",
-                "M",
-                "N",
-                "O",
-                "P",
-                "Q",
-                "R",
-                "S",
-                "T",
-                "U",
-                "V",
-                "W",
-                "X"
-              ]
-            }
-          }
-        },
+        "encoding": { "color": "ack_block" },
         "filter": [{ "field": "ack_block", "valid": true }],
         "lineWidth": 3,
         "height": 760
@@ -328,39 +296,7 @@ synteny view:
           }
         ],
         "tracks": [["arabidopsis_brapa_ack"]],
-        "encoding": {
-          "color": {
-            "field": "ack_block",
-            "scale": {
-              "domain": [
-                "A",
-                "B",
-                "C",
-                "D",
-                "E",
-                "F",
-                "G",
-                "H",
-                "I",
-                "J",
-                "K",
-                "L",
-                "M",
-                "N",
-                "O",
-                "P",
-                "Q",
-                "R",
-                "S",
-                "T",
-                "U",
-                "V",
-                "W",
-                "X"
-              ]
-            }
-          }
-        },
+        "encoding": { "color": "ack_block" },
         "filter": [{ "field": "ack_block", "valid": true }],
         "mark": { "interpolate": "bump" },
         "levelHeights": [420],
@@ -404,39 +340,7 @@ own lane:
             "trackId": "arabidopsis_brapa_ack",
             "type": "MultiWaySyntenyDisplay",
             "ribbons": {
-              "encoding": {
-                "color": {
-                  "field": "ack_block",
-                  "scale": {
-                    "domain": [
-                      "A",
-                      "B",
-                      "C",
-                      "D",
-                      "E",
-                      "F",
-                      "G",
-                      "H",
-                      "I",
-                      "J",
-                      "K",
-                      "L",
-                      "M",
-                      "N",
-                      "O",
-                      "P",
-                      "Q",
-                      "R",
-                      "S",
-                      "T",
-                      "U",
-                      "V",
-                      "W",
-                      "X"
-                    ]
-                  }
-                }
-              },
+              "encoding": { "color": "ack_block" },
               "filter": [{ "field": "ack_block", "valid": true }]
             },
             "height": 640
@@ -453,21 +357,29 @@ own lane:
 ## Reproduce it end to end
 
 [`build_brassica_ack_synteny.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_brassica_ack_synteny.sh)
-runs everything above and writes a `config.json` with both hub assemblies, their
-gene tracks and the gene-pair track:
+runs everything above and writes a `config.json` with both assemblies, the
+Arabidopsis gene track and the gene-pair track:
 
-- Download the Arabidopsis and B. rapa RefSeq genomes and annotations by
-  accession, dropping organelle genes, which gffread rejects.
+- Download the Arabidopsis RefSeq genome and annotation, and B. rapa's or the
+  genome named on the command line, dropping organelle genes, which gffread
+  rejects.
 - Write a BED and a CDS file per genome keyed on the mRNA ID, and run jcvi with
   a 1:3 quota.
 - Read the block of each Arabidopsis gene from Kim et al.'s Additional file 1,
-  and add it to each gene pair as a column.
-- Write the config with both hub assemblies, their gene tracks and the track.
+  and add it and its color to each gene pair as columns.
+- Write the config with the assemblies, gene tracks and the track.
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_brassica_ack_synteny.sh
 bash build_brassica_ack_synteny.sh
 npx --yes serve brassica_ack_build  # then open config.json there
+```
+
+A genome of your own goes in place of B. rapa, by RefSeq accession or by FASTA
+and GFF3, under a short name the files take:
+
+```bash
+bash build_brassica_ack_synteny.sh my_build mine mine.fa mine.gff3
 ```
 
 ## See also

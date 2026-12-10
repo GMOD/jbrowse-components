@@ -14,7 +14,7 @@ assemblies and gene tracks are the GenArk hubs'.
 Deploy each data file with `scripts/deploy-demo.sh <file> brassica_ack/<file>`,
 and this config from its checked-in copy.
 
-The figures color the 24 blocks with JBrowse's default categorical palette, in
-the order A to X a session's `scale.domain` lists. Past its tenth color the
-palette reuses its hues lighter, so some blocks share a hue (A and J both blue,
-P and T both pink). No published ACK palette is applied.
+The blocks file's `color` column holds JBrowse's default categorical palette
+dealt to the blocks in order A to X, the colors a `scale.domain` listing A to X
+would give. Some blocks share a hue (A and J both blue, P and T both pink). No
+published ACK palette is applied.
