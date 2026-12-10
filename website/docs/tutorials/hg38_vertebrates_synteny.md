@@ -13,12 +13,14 @@ We look at one human locus across other genomes at once, from alignments that
 already exist. UCSC publishes a liftOver chain from hg38 to each genome it
 hosts, and jbrowse.org keeps each chain as an indexed alignment file. The same
 config works for any set of pairwise chains that share one genome. We look at
-_TP53_, where the genomes share one gene order, and at the _PMP22_ segmental
-duplications, where their alignments break into many blocks. We:
+the site where two ancestral chromosomes fused into human chromosome 2, and at
+the _PMP22_ segmental duplications, where the alignments break into many blocks.
+We:
 
 - index a chain as PIF, and compose the chains into one multi-way synteny track,
   with the RefSeq gene models from each genome's UCSC hub in its lane
-- open the track in a linear genome view at _TP53_, with the lanes in tree order
+- open the track in a linear genome view at the chromosome 2 fusion, with the
+  lanes in tree order, then split each ape's lane by chromosome
 - pin and flip lanes from the lane header menu near _PMP22_
 
 ## Prerequisites
@@ -187,24 +189,27 @@ A genome of your own loads from its FASTA instead:
 zoom, as on a pairwise synteny track. The menu offers it once every child has a
 coarse tier, which the `tabix -l` line above checks on each file.
 
-## Stack the genomes at TP53 and PMP22
+## Stack the genomes at the chromosome 2 fusion and PMP22
 
-We'll open the track on hg38 around _TP53_. JBrowse draws a lane per genome
-under the human axis, each fitted to wherever its chain places the window, and
-each lane header names the chromosome and the span the lane shows, with `[rev]`
-where that chromosome runs the other way relative to hg38. In the session,
-`rows.sort` sets the lane order down the tree from human, the apes first and the
-cow last.
+Human chromosome 2 formed when two ancestral chromosomes fused end to end
+([IJdo et al. 1991](https://doi.org/10.1073/pnas.88.20.9051)), and the other
+great apes keep them apart, as chromosomes 2A and 2B in the chimpanzee, gorilla
+and orangutan assemblies. We'll open the track on hg38 across the fusion site.
+JBrowse draws a lane per genome under the human axis, each fitted to wherever
+its chain places the window, and each lane header names the chromosome and the
+span the lane shows, with `[rev]` where that chromosome runs the other way
+relative to hg38. In the session, `rows.sort` sets the lane order down the tree
+from human, the apes first and the cow last.
 
 ```json session config=https://jbrowse.org/demos/hg38_vertebrates/config.json
 {
   "defaultSession": {
-    "name": "TP53 neighbourhood across nine vertebrates",
+    "name": "Chromosome 2 fusion across nine vertebrates",
     "views": [
       {
         "type": "LinearGenomeView",
         "assembly": "hg38",
-        "loc": "chr17:7,400,000-7,700,000",
+        "loc": "chr2:112,100,000-115,100,000",
         "tracks": [
           "hg38-ncbiRefSeq",
           {
@@ -223,7 +228,7 @@ cow last.
                 "bosTau9"
               ]
             },
-            "height": 600
+            "height": 700
           }
         ]
       }
@@ -237,13 +242,23 @@ by → Strand**, under **Ribbons** in the track menu). Each ribbon has the stran
 of the chain record it comes from, red where the lane runs the same way as hg38
 and blue where it runs reversed.
 
-<Figure caption="TP53 on hg38 over eight UCSC genome lanes in tree order, ribbons colored by strand." src="/img/multiway_synteny/hg38_vertebrates_tp53.png" />
+<Figure caption="The chromosome 2 fusion site on hg38 over eight UCSC genome lanes in tree order, ribbons colored by strand. Each ape lane shows its chromosome 2B, and its header names chromosome 2A after also on." src="/img/multiway_synteny/hg38_vertebrates_chr2.png" />
 
-Navigate to `chr17:15,200,000-16,400,000`, toward the centromere, near _PMP22_.
-The region is a hotspot of segmental duplications (long repeated copies of
-sequence): every genome aligns to it in several blocks, and many of those blocks
-run the other way against their neighbours. JBrowse follows three rules when it
-draws them in a lane:
+A lane shows one chromosome per genome. To give each chromosome holding part of
+the window its own lane, in the track menu:
+
+- pick **Lanes → Choose lanes...** and tick the chimpanzee, gorilla and
+  orangutan
+- tick **Lanes → One lane per copy**
+
+<Figure caption="The same window with a lane per ape chromosome. In each ape, chromosome 2A holds the window left of the fusion site and chromosome 2B the right." src="/img/multiway_synteny/hg38_vertebrates_chr2_copies.png" />
+
+Untick **Lanes → One lane per copy**, pick **Lanes → Show every lane**, and
+navigate to `chr17:15,200,000-16,400,000`, near _PMP22_. The region is a hotspot
+of segmental duplications (long repeated copies of sequence): every genome
+aligns to it in several blocks, and many of those blocks run the other way
+against their neighbours. JBrowse follows three rules when it draws them in a
+lane:
 
 - **A lane whose blocks mostly run backwards** along hg38 is drawn flipped, so
   its ribbons run straight on screen while the strand color still marks each of
@@ -306,5 +321,7 @@ GENOMES="panTro6 mm39" bash build_hg38_liftover_multiway.sh my_stack/config.json
 
 ## Citations
 
+- IJdo et al. (1991).
+  [Origin of human chromosome 2: an ancestral telomere-telomere fusion](https://doi.org/10.1073/pnas.88.20.9051)
 - Kent et al. (2003).
   [Evolution's cauldron: duplication, deletion, and rearrangement in the mouse and human genomes](https://doi.org/10.1073/pnas.1932072100)

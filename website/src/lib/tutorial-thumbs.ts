@@ -381,16 +381,16 @@ export const TUTORIAL_THUMB_SPECS: Record<string, ThumbSpec> = {
     band: [0.19, 0.85],
   },
   t2t_apes_cactus_synteny: {
-    // The human lane and the ape lanes under it at ERBB2, where the two blue
-    // gutters split the stack, past the app chrome and the gene track.
-    src: 'multiway_synteny/t2t_apes_cactus_17q.png',
+    // The human lane and the ape lanes under it across the MAPT inversion,
+    // past the app chrome and the gene track.
+    src: 'multiway_synteny/t2t_apes_cactus_mapt.png',
     band: [0.29, 0.86],
     position: 'left',
   },
   hg38_vertebrates_synteny: {
     // The anchor lane and the mammal lanes under it, past the app chrome and
     // the gene track, where each lane's liftOver ribbons run from hg38.
-    src: 'multiway_synteny/hg38_vertebrates_tp53.png',
+    src: 'multiway_synteny/hg38_vertebrates_chr2.png',
     band: [0.29, 0.86],
     position: 'left',
   },

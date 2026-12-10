@@ -21,8 +21,8 @@ one, since its authors publish a chain for every pair of genomes in it. We:
 - load the file as one multi-way synteny track over the apes, each lane drawing
   the RefSeq genes of that ape's hub on
   [genomes.jbrowse.org](https://genomes.jbrowse.org)
-- open the track in a linear genome view at _ERBB2_, with the ribbons colored by
-  strand
+- open the track in a linear genome view across the _MAPT_ inversion on
+  17q21.31, with the ribbons colored by strand
 
 ## Prerequisites
 
@@ -170,24 +170,25 @@ gene tracks come from each genome's hub unchanged, as in the hosted config.
 }
 ```
 
-## Open the track at ERBB2 and color the ribbons by strand
+## Open the track at MAPT and color the ribbons by strand
 
-We'll open the track on hg38 around _ERBB2_ on 17q12. The track draws a lane per
-ape under human, each in the coordinates of that ape's assembly, and each lane
-header names the chromosome and the span the lane shows, with `[rev]` where the
-lane runs against human. The ribbons are colored by strand (**Color by →
-Strand**, under **Ribbons** in the track menu), blue where a lane runs against
-the one above it:
+The _MAPT_ region on 17q21.31 has flipped orientation more than once during
+great ape evolution ([Zody et al. 2008](https://doi.org/10.1038/ng.193)). We'll
+open the track on hg38 across it. The track draws a lane per ape under human,
+each in the coordinates of that ape's assembly, and each lane header names the
+chromosome and the span the lane shows, with `[rev]` where the lane runs against
+human. The ribbons are colored by strand (**Color by → Strand**, under
+**Ribbons** in the track menu), blue where a lane runs against the one above it:
 
 ```json session config=https://jbrowse.org/demos/t2t_apes_cactus/config.json
 {
   "defaultSession": {
-    "name": "ERBB2 across the apes",
+    "name": "MAPT across the apes",
     "views": [
       {
         "type": "LinearGenomeView",
         "assembly": "hg38",
-        "loc": "chr17:39,400,000-40,200,000",
+        "loc": "chr17:44,300,000-47,800,000",
         "tracks": [
           "hg38-ncbiRefSeq",
           {
@@ -202,7 +203,11 @@ the one above it:
 }
 ```
 
-<Figure caption="ERBB2 on hg38 over the T2T ape lanes, each ribbon joining a lane to the one above, colored by strand." src="/img/multiway_synteny/t2t_apes_cactus_17q.png" />
+A lane header also names each inversion against human. A band is blue along its
+whole length where one of its two assemblies stores the chromosome in the other
+orientation, so read an inversion from the header.
+
+<Figure caption="MAPT on hg38 over the T2T ape lanes. The chimpanzee, bonobo, orangutan and siamang headers each name an inversion of the region against human, the orientation Zody et al. (2008) found predominant in chimpanzees and orangutans." src="/img/multiway_synteny/t2t_apes_cactus_mapt.png" />
 
 ## Reproduce it end to end
 
@@ -235,6 +240,8 @@ bash build_t2t_apes_cactus_multiway.sh   # writes ./t2t_apes_cactus_build/config
 
 ## Citations
 
+- Zody et al. (2008).
+  [Evolutionary toggling of the MAPT 17q21.31 inversion region](https://doi.org/10.1038/ng.193)
 - Yoo et al. (2025).
   [Complete sequencing of ape genomes](https://doi.org/10.1038/s41586-025-08816-3)
 - Armstrong et al. (2020).

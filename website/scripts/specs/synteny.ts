@@ -30,6 +30,7 @@ import {
 
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
 
+const HG38_CHR2_FUSION = 'chr2:112,100,000-115,100,000'
 // Down the tree from human, so breaks and flips grow top to bottom.
 const HG38_VERTEBRATES_TREE_ORDER = [
   'panTro6',
@@ -1394,22 +1395,55 @@ export const syntenySpecs: ScreenshotSpec[] = [
     viewportHeight: 1740,
   },
 
+  // The human chromosome 2 fusion site (IJdo et al. 1991) sits in the gap near
+  // 113.4 Mb: the window reaches far enough each side for the apes' 2A and 2B
+  // to hold the two halves.
   {
     mode: 'url',
-    name: 'multiway_synteny/hg38_vertebrates_tp53',
+    name: 'multiway_synteny/hg38_vertebrates_chr2',
     url: sessionSpec('https://jbrowse.org/demos/hg38_vertebrates/config.json', {
       views: [
         {
           type: 'LinearGenomeView',
           assembly: 'hg38',
-          loc: 'chr17:7,400,000-7,700,000',
+          loc: HG38_CHR2_FUSION,
           tracks: [
             'hg38-ncbiRefSeq',
             {
               trackId: 'hg38_liftover_multiway',
               ribbons: { encoding: { color: 'strand' } },
               rows: { sort: HG38_VERTEBRATES_TREE_ORDER },
-              height: 600,
+              height: 700,
+            },
+          ],
+        },
+      ],
+    }),
+    readySelector: displaySettled('multiway-synteny-display'),
+    readyTimeout: 240000,
+    viewportHeight: 1000,
+  },
+
+  {
+    mode: 'url',
+    name: 'multiway_synteny/hg38_vertebrates_chr2_copies',
+    url: sessionSpec('https://jbrowse.org/demos/hg38_vertebrates/config.json', {
+      views: [
+        {
+          type: 'LinearGenomeView',
+          assembly: 'hg38',
+          loc: HG38_CHR2_FUSION,
+          tracks: [
+            'hg38-ncbiRefSeq',
+            {
+              trackId: 'hg38_liftover_multiway',
+              ribbons: { encoding: { color: 'strand' } },
+              rows: {
+                field: 'refName',
+                kept: ['panTro6', 'gorGor6', 'ponAbe3'],
+                sort: ['panTro6', 'gorGor6', 'ponAbe3'],
+              },
+              height: 700,
             },
           ],
         },
@@ -1421,17 +1455,18 @@ export const syntenySpecs: ScreenshotSpec[] = [
   },
 
   // built by scripts/build_t2t_apes_cactus_multiway.sh
-  // The window stays clear of the segmental duplication near 34.6 Mb, whose
-  // copies widen the orangutan lanes' frames.
+  // The window reaches past the MAPT inversion (Zody et al. 2008) on both
+  // sides, so each lane's frame follows its flanks and the header names the
+  // inversion; a window inside the flanks frames on the inverted block.
   {
     mode: 'url',
-    name: 'multiway_synteny/t2t_apes_cactus_17q',
+    name: 'multiway_synteny/t2t_apes_cactus_mapt',
     url: sessionSpec(T2T_APES_CACTUS_CONFIG, {
       views: [
         {
           type: 'LinearGenomeView',
           assembly: 'hg38',
-          loc: 'chr17:39,400,000-40,200,000',
+          loc: 'chr17:44,300,000-47,800,000',
           tracks: [
             'hg38-ncbiRefSeq',
             {
