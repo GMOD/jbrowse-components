@@ -175,7 +175,7 @@ each axis and a synteny file by hand.
 
 <Figure caption="The dotplot import form in Manual mode." src="/img/sv_synteny/dotplot_import.png" />
 
-<Figure caption="26695 (x) against J99 (y). The backbone runs anti-diagonal." src="/img/sv_synteny/dotplot.png" />
+<Figure caption="26695 (x) against J99 (y). The backbone runs anti-diagonal, and the few blocks off it are the inversions and moved segments between two genomes that Alm et al. (1999) found share most of their gene order." src="/img/sv_synteny/dotplot.png" />
 
 To open any part of the dotplot at base resolution, drag a box across it, then
 right-click inside the box and choose **Linear synteny view**.
@@ -295,6 +295,8 @@ npx --yes serve hpylori_synteny_build/jbrowse2 # then open the printed URL
 
 ## Citations
 
+- Alm et al. (1999).
+  [Genomic-sequence comparison of two unrelated isolates of the human gastric pathogen _Helicobacter pylori_](https://doi.org/10.1038/16495)
 - Diesh et al. (2024).
   [Setting Up the JBrowse 2 Genome Browser](https://doi.org/10.1002/cpz1.1120)
 - Diesh et al. (2023).
