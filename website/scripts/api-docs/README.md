@@ -16,9 +16,9 @@ This updates website/docs/models, website/docs/config, and website/docs/api
 generators share a single TypeScript program load (the dominant cost — see
 `generate.ts`), so they always run together.
 
-This is not part of the build. The pre-push hook runs the generators that need
-no whole-repo program; CI checks the rest and offers the regenerated pages as an
-`autogen-patch` artifact.
+This is not part of the build. The pre-push hook runs it and commits what it
+rewrote; CI checks it and offers the regenerated pages as an `autogen-patch`
+artifact.
 
 **A `#config` block goes directly above the schema it documents**, not above a
 neighbouring `normalizeSnapshot`. The block is extracted with the declaration it
