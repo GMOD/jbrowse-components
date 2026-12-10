@@ -11,8 +11,7 @@ Strains of one bacterial species share most of their chromosome and differ by
 gene islands one strain picked up and by stretches that flipped. One minimap2
 run aligns every strain against every other and writes a single all-vs-all PAF,
 so the strains can be stacked in any order from one file. With five _E. coli_
-strains, at Sakai's Shiga-toxin prophage, the phenylacetate (paa) operon some
-strains lack, and IAI39's inversions, we:
+strains, at Sakai's Shiga-toxin prophage and IAI39's inversions, we:
 
 - align the strains with `minimap2 -X` and load the all-vs-all PAF as a synteny
   track with `MultiGenomePAFAdapter`
@@ -274,17 +273,9 @@ reading strain by strain:
   **Show → Show groups as one row** to stack every section, or expand one from
   its label
 - tick **Group by → Hide self-alignment lane** to drop the section for the
-  strain you're viewing, as in the figures below
+  strain you're viewing, as in the figure below
 - tick **Show → Show coverage** to add a histogram of how many other strains
   cover each base
-
-The figure below shows K-12's phenylacetate (paa) operon, where some strains
-stop at the shaded edge and NCTC86 runs through, with a track of the segments of
-a minigraph graph of the same strains above the sections. The
-[E. coli pangenome](/docs/tutorials/pangenome_ecoli) build script writes that
-graph beside its pggb one.
-
-<Figure caption="Above, K-12 against every other sample in the file, grouped by mate assembly. Below, the same window as a graph." src="/img/multiway_synteny/ecoli_one_vs_all.png" />
 
 To read one strain against the rest in the stack, at whole-chromosome zoom, put
 the sections on the K-12 row:

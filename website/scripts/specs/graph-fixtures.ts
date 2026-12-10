@@ -19,7 +19,7 @@ import type { ScreenshotAction } from '../screenshot-spec-types.ts'
 
 const HOSTED_DEMO = 'https://jbrowse.org/demos/ecoli_pangenome'
 
-// The paa island of multiway_synteny/ecoli_one_vs_all; only NCTC86's path
+// The paa island of pangenome/rgfa_paa_bubble; only NCTC86's path
 // walks s502. A file-loaded graph has no `loadedRegion`, so its ramp needs this
 // span stated or it spans the whole file.
 export const PAA_RAMP_DOMAIN = { start: 1445000, end: 1474500 }

@@ -11,14 +11,12 @@ tutorial_category: genomes.jbrowse.org
 Comparing two genomes starts from an alignment between them. UCSC has already
 aligned each genome it hosts to many others as liftOver chains, and
 genomes.jbrowse.org serves those chains as tracks beside each genome. We compare
-human with the T2T human reference at _TNNT3_, with chimp at an _FTO_ intron,
-with mouse strains at _Nnt_, and one person's two haplotypes at the 17q21.31
-inversion. We:
+human with the T2T human reference at _TNNT3_, with mouse strains at _Nnt_, and
+one person's two haplotypes at the 17q21.31 inversion. We:
 
 - turn on a liftOver track and launch a linear synteny view from one of its
   chain blocks
-- set the synteny view's ribbons to curves, and color them by strand
-- launch hg38 against chimp and add the chimp panel's tracks
+- set the synteny view's ribbons to curves
 - turn on a multi-way liftOver track and choose which genomes become its lanes
 - reorder the lanes to put one person's two haplotypes side by side
 
@@ -58,6 +56,14 @@ pick **Launch → Linear synteny view...**, whose dialog offers every assembly t
 session's synteny datasets align to it. See
 [the linear synteny view guide](/docs/user_guides/linear_synteny_view#from-a-locus-you-are-already-looking-at).
 
+You can launch from a chain or PAF of your own the same way once it is added as
+a synteny track.
+
+To start from a gene, the site's
+[ortholog search](https://genomes.jbrowse.org/orthologs) lists a symbol's NCBI
+orthologs among the hosted genomes, with a synteny view per row where an
+alignment exists.
+
 ## Draw the ribbons as curves
 
 The synteny view's settings menu, the sliders button in its header, holds the
@@ -66,40 +72,6 @@ across a gap. Insertions and deletions inside each block are see-through gaps;
 **CIGAR indels** → **Colored indels** colors them instead.
 
 <Figure src="/img/genomes_synteny/ribbon_settings.png" links="As it opens=genomes_synteny/ribbons_default,Curved=genomes_synteny/ribbons_curved" caption="The TNNT3 comparison before and after Curved lines, with the menu open on top." />
-
-## Color a rearrangement by strand
-
-The palette button in the view header sets the view's `encoding.color`, a color
-scale that maps a field to colors. Pick **Strand** there, and the segment that
-moved is the one ribbon in the second color.
-
-<Figure caption="hg38 (top) against hs1 (bottom) at TNNT3, colored by strand, with LINC01150 shaded in each." src="/img/synteny_hg38_hs1_tnnt3.png" />
-
-## Launch a synteny view against chimp
-
-Launching a synteny view from a chain block works from any track under
-**Pairwise alignments** → **liftOver**. We'll repeat it against chimp and add
-tracks to the chimp panel:
-
-- turn on **hg38 to Chimp (panTro6) liftOver**
-- type `chr16:54,036,000-54,054,000`, an intron of _FTO_, into the location box
-- right-click a chain block and launch a synteny view
-- in the chimp panel's track selector, turn on **NCBI RefSeq - RefSeq All** and
-  **RepeatMasker**, which come with the panTro6 hub
-- set curves as [above](#draw-the-ribbons-as-curves)
-
-<Figure caption="Launching from the hg38-to-panTro6 liftOver track: right-click a chain block, confirm the framing, launch, then add the chimp panel's tracks." src="/img/genomes_synteny/launch_sequence.png" />
-
-The rest of the panTro6 hub loads from **File → Open connection...** as a
-JBrowse 2 hub at `https://jbrowse.org/ucsc/panTro6/config.json`.
-
-You can launch from a chain or PAF of your own the same way once it is added as
-a synteny track.
-
-To start from a gene, the site's
-[ortholog search](https://genomes.jbrowse.org/orthologs) lists a symbol's NCBI
-orthologs among the hosted genomes, with a synteny view per row where an
-alignment exists.
 
 ## Stack many genomes under hg38 in one track {#many-genomes-at-once}
 

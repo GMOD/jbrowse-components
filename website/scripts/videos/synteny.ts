@@ -958,14 +958,9 @@ export const syntenyVideos: VideoSpec[] = [
   // composite's own third and fourth frames are one launch photographed twice.
   //
   // ON THE PAGE'S OWN PAIR. hg38 against hs1 at TNNT3 is the comparison the
-  // page opens by naming and ends by reading, and the composite is hg38 against
-  // panTro6 at FTO -- so a reader met the route on a dataset that appears
-  // nowhere else. The clip lands on hg38 chr11 vs hs1 chr11 at this locus, which
-  // is the window `synteny_hg38_hs1_tnnt3` is of, so the section after it has a
-  // ribbon to change settings on and the section after that has the
-  // rearrangement to read. The composite stays, one section further down, where
-  // "the same click-path works for any liftOver track" is the sentence it
-  // illustrates.
+  // page opens by naming. The clip lands on hg38 chr11 vs hs1 chr11 at this
+  // locus, the window the ribbon-settings figures frame, so the section after
+  // it has a ribbon to change settings on.
   //
   // THE CIGAR CHECKBOX IS THE DIALOG'S SUBJECT and this locus is the case that
   // makes it visible: the block under the cursor is the chromosome-scale hg38 ->

@@ -1457,13 +1457,6 @@
     "reviewedAt": "2026-07-19T21:15:33.950Z",
     "hash": "f12b5e4ec948f34bb638d744b5428b02823011ed"
   },
-  "multiway_synteny/ecoli_one_vs_all": {
-    "name": "multiway_synteny/ecoli_one_vs_all",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-09-17T21:59:31.371Z",
-    "hash": "c00615aea0211d4ff51744ec5fa50b9ce0a55565"
-  },
   "popgen/genotype_matrix_in2lt": {
     "name": "popgen/genotype_matrix_in2lt",
     "status": "good",
@@ -1804,13 +1797,6 @@
     "note": "resolved: deleted per review (\"kind of boring screenshot. delete. we are too comprehensive about always showing the backbone alongside bandage\"). pangenome_hprc.md keeps a prose description of the anchored layout, so the feature is still documented without the screenshot.",
     "reviewedAt": "2026-07-25T06:00:00.000Z"
   },
-  "synteny_hg38_hs1_tnnt3": {
-    "name": "synteny_hg38_hs1_tnnt3",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-09-14T04:12:06.334Z",
-    "hash": "2b80df768dd39a4c3decf892b0ffc6418a44775f"
-  },
   "variants/potato_missingness_before": {
     "name": "variants/potato_missingness_before",
     "status": "good",
@@ -1873,13 +1859,6 @@
     "note": "The story is now one bubble in both panels: blue boxes mark the same K12 segment in the linear lane and the graph, and a ringed pill marks CFT073's allele of it, which has no K12 coordinates and so no block above.",
     "reviewedAt": "2026-09-18T03:05:32.153Z",
     "hash": "80a22ad5e7c8f342ad8b6093ac650204ab9cdccf"
-  },
-  "genomes_synteny/launch_sequence": {
-    "name": "genomes_synteny/launch_sequence",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-09-17T21:55:29.392Z",
-    "hash": "b4e9e53b7dfa8f1e53ae37242c325552b9888740"
   },
   "pangenome/pangenome_variants": {
     "name": "pangenome/pangenome_variants",
@@ -3710,13 +3689,6 @@
     "note": "Two frames now: first the right-click menu on the ringed node with Open in NA20809.2 boxed, then the opened haplotype view with the node's own segment boxed and an arrow from the ring to it.",
     "reviewedAt": "2026-09-18T03:05:31.369Z",
     "hash": "ad6ffa773921572a8943e3010b4c960889fe0075"
-  },
-  "pangenome/mouse_dock2": {
-    "name": "pangenome/mouse_dock2",
-    "status": "answered",
-    "note": "The whole cut is one bubble: the colored path is C57BL/6J, the reference, and the charcoal loops are sequence it lacks, mostly from the wild-derived strains. Two callouts now say so and the caption says each loop is where other strains depart from the reference.",
-    "reviewedAt": "2026-09-18T03:06:25.176Z",
-    "hash": "130617fdd38212664242f2b041be051343146198"
   },
   "pangenome/pggb_untangle_inversion": {
     "name": "pangenome/pggb_untangle_inversion",

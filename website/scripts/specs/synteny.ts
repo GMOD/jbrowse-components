@@ -11,22 +11,12 @@ import {
   RUBBERBAND,
 } from '../screenshot-spec-helpers.ts'
 import { junctionScaffold, scaffoldOverview } from './cgiab-junction.ts'
-import {
-  ECOLI_AVA_STACK_HEIGHT,
-  ECOLI_DEMO_BASE,
-  ecoliAvaStack,
-} from './demoBase.ts'
+import { ECOLI_AVA_STACK_HEIGHT, ecoliAvaStack } from './demoBase.ts'
 import {
   PORTAL_LOCI,
   portalHaplotypeLanes,
   portalLaunchFewLanes,
 } from './genomes_pangenome.ts'
-import {
-  GRAPH_VIEW_DRAWN,
-  PAA_RAMP_DOMAIN,
-  referencePositionColor,
-  THREADS,
-} from './graph-fixtures.ts'
 
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
 
@@ -187,20 +177,7 @@ const CHRY_GENE_LANE = {
   height: 60,
 }
 
-const LINC01150_BAND = { label: 'LINC01150', color: 'rgba(120,80,200,0.14)' }
-
-function tnnt3Session(
-  view: Record<string, unknown> = {},
-  { markLinc01150 = false } = {},
-) {
-  const band = (assemblyName: string, start: number, end: number) =>
-    markLinc01150
-      ? {
-          highlight: [
-            { refName: 'chr11', start, end, assemblyName, ...LINC01150_BAND },
-          ],
-        }
-      : {}
+function tnnt3Session(view: Record<string, unknown> = {}) {
   return sessionSpec(HG38_HS1_CONFIG, {
     views: [
       {
@@ -216,7 +193,6 @@ function tnnt3Session(
               { trackId: 'hg38-genes', geneGlyphMode: 'representative' },
             ],
             trackLabels: 'offset',
-            ...band('hg38', 1_897_015, 1_908_656),
           },
           {
             // the hg38 window shifted by the +83.7 kb hg38->hs1 offset
@@ -231,43 +207,11 @@ function tnnt3Session(
               },
             ],
             trackLabels: 'offset',
-            ...band('hs1', 2_011_880, 2_023_477),
           },
         ],
       },
     ],
   })
-}
-
-// The hg38 pair matches what the launch copies from the launching LGV, so the
-// two bottom frames differ only in the chimp panel. The heights hold both
-// frames to one height.
-const FTO_PANEL_TRACKS = {
-  hg38: [
-    {
-      trackId: 'hg38-ncbiRefSeqCurated',
-      geneGlyphMode: 'representative',
-      height: 60,
-    },
-    {
-      trackId: 'hg38-rmsk',
-      displayMode: 'compact',
-      height: 72,
-    },
-  ],
-  // chimp's RefSeq Curated is empty in this window
-  panTro6: [
-    {
-      trackId: 'panTro6-ncbiRefSeq',
-      geneGlyphMode: 'representative',
-      height: 60,
-    },
-    {
-      trackId: 'panTro6-rmsk',
-      displayMode: 'compact',
-      height: 72,
-    },
-  ],
 }
 
 const TNNT3_FRAME = {
@@ -603,15 +547,6 @@ const LGV_TRACK_ZOOM_SESSION = sessionSpec(
     ],
   },
 )
-
-// s502 from the segs index: 21,809 bp, the `21.8 kb` label on its node. Any
-// heavier alpha tints the bars, and darker salmon already means overlap depth.
-const PAA_ISLAND_HIGHLIGHT = {
-  refName: 'chr',
-  start: 1446100,
-  end: 1467909,
-  color: 'rgba(214,137,16,0.13)',
-}
 
 const STX2B = { view: [0, 1], trackId: 'Sakai_genes', feature: 'stx2B' }
 
@@ -2165,93 +2100,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
     ],
   },
 
-  // The window holds shared flank on both sides of the paa island, so lanes
-  // visibly stop and restart.
-  {
-    mode: 'url',
-    name: 'multiway_synteny/ecoli_one_vs_all',
-    url: sessionSpec('https://jbrowse.org/demos/ecoli_pangenome/config.json', {
-      views: [
-        {
-          type: 'LinearGenomeView',
-          assembly: 'K12',
-          loc: 'chr:1,440,000-1,473,000',
-          highlight: [PAA_ISLAND_HIGHLIGHT],
-          tracks: [
-            {
-              trackId: 'K12_genes',
-              filter: ['geneLike'],
-              displayMode: 'compact',
-            },
-            // the graph pane's ramp, so a node and its span share a hue
-            {
-              trackId: 'ecoli_minigraph_segments',
-              type: 'LinearBasicDisplay',
-              encoding: {
-                color: { value: referencePositionColor(PAA_RAMP_DOMAIN) },
-              },
-              height: 70,
-            },
-            {
-              trackId: 'ecoli_ava',
-              // `minimap2 -X` built the PAF, so the K12 lane holds only paralogy
-              facet: { field: 'mateAssembly', hidden: ['K12'] },
-              pileup: {
-                mark: { height: 14 },
-              },
-              height: 135,
-            },
-          ],
-        },
-        // A gfatools slice: the tabix-indexed segments cut drops the CFT073
-        // and IAI39 detours to stubs. Same file as pangenome/rgfa_paa_bubble.
-        {
-          type: 'GraphGenomeView',
-          gfaLocation: { uri: `${ECOLI_DEMO_BASE}/ecoli_paa_subgraph.gfa` },
-          spec: {
-            ...THREADS,
-            layout: { mode: 'force' },
-            nodes: {
-              encoding: {
-                color: {
-                  field: 'position',
-                  scale: {
-                    domainMin: PAA_RAMP_DOMAIN.start,
-                    domainMax: PAA_RAMP_DOMAIN.end,
-                  },
-                },
-              },
-            },
-          },
-        },
-      ],
-    }),
-    viewportHeight: 1290,
-    // `body:has(A) B` waits for both; a selector list fires on either
-    readySelector: `body:has(${GRAPH_VIEW_DRAWN}) ${displayPainted('pileup-display')}`,
-    readyTimeout: 120000,
-    annotations: [
-      {
-        type: 'text',
-        fontSize: 18,
-        maxWidth: 560,
-        anchor: {
-          trackId: 'ecoli_ava',
-          loc: 'chr:1,444,500',
-          alignY: 'bottom',
-          dy: -40,
-        },
-        text: 'paa operon (phenylacetate catabolism): present in K-12 and NCTC86, absent from the other three',
-      },
-      {
-        // the node pangenome/rgfa_paa_bubble rings
-        type: 'circle',
-        anchor: { view: 1, graphNode: 's502' },
-        radius: 40,
-      },
-    ],
-  },
-
   // Separate specs, not `stages`, so each frame takes only its own height. The
   // paa window would launch a pairwise view: three strains do not align there.
   ...launchFromSelectionParts(),
@@ -2550,15 +2398,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
 
   {
     ...TNNT3_FRAME,
-    name: 'synteny_hg38_hs1_tnnt3',
-    url: tnnt3Session(
-      { mark: { interpolate: 'bump' } },
-      { markLinc01150: true },
-    ),
-  },
-
-  {
-    ...TNNT3_FRAME,
     name: 'genomes_synteny/ribbons_default',
     url: tnnt3Session(),
     actions: [
@@ -2596,172 +2435,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
     parts: [
       'genomes_synteny/ribbons_default',
       'genomes_synteny/ribbons_curved',
-    ],
-  },
-
-  // The launch menu item needs the mate assembly to resolve; the Hubs plugin
-  // in this config resolves panTro6 on demand. The window holds a 6 kb L1HS
-  // in an FTO intron with clean flanks; the RB1/PICALM loci would republish
-  // the linear-synteny guide's figures. The gene track's fixed height keeps
-  // the right-click's depth below it stable.
-  {
-    mode: 'url',
-    name: 'genomes_synteny/launch_sequence',
-    url: sessionSpec(UCSC_HG38_CONFIG, {
-      views: [
-        {
-          type: 'LinearGenomeView',
-          assembly: 'hg38',
-          loc: 'chr16:54,036,000-54,054,000',
-          tracks: [
-            {
-              trackId: 'hg38-ncbiRefSeqCurated',
-              geneGlyphMode: 'representative',
-              height: 60,
-            },
-            // open before the launch, so the launch copies it into the human panel
-            {
-              trackId: 'hg38-rmsk',
-              displayMode: 'compact',
-              height: 70,
-            },
-            {
-              // collapsed, a right-click lands on whatever merged fragment is
-              // under the cursor
-              trackId: 'hg38_to_panTro6_liftOver',
-              pileup: { collapsed: false },
-              height: 60,
-            },
-          ],
-        },
-      ],
-    }),
-    viewportWidth: 900,
-    viewportHeight: 575,
-    columns: 2,
-    tooltip: 'hide',
-    // the hub plugin's "Successfully loaded" snackbar
-    hideSelectors: ['.MuiSnackbar-root'],
-    readySelector: displayPainted('pileup-display'),
-    readyTimeout: 120000,
-    stages: [
-      {
-        // at 575 the Launch submenu lands over its own parent row
-        viewportHeight: 700,
-        actions: [
-          // The block row is the display's top ~7px. Left of centre, so the
-          // submenu opens rightward without flipping over its parent.
-          {
-            type: 'rightclick',
-            anchor: {
-              trackId: 'hg38_to_panTro6_liftOver',
-              loc: 'chr16:54,038,800',
-              fracY: 0,
-              dy: 4,
-            },
-          },
-          { type: 'waitForText', text: 'Open feature details' },
-          ...menuCascade(['Launch', 'Linear synteny view with panTro6']),
-          { type: 'hover', text: 'Linear synteny view with panTro6' },
-          { type: 'delay', ms: 500 },
-        ],
-        annotations: [
-          // all four step labels share fontSize 30
-          {
-            type: 'text',
-            x: 24,
-            y: 56,
-            fontSize: 30,
-            text: '(1) Right-click a chain block',
-          },
-          {
-            type: 'box',
-            anchor: { text: 'Launch' },
-            strokeWidth: 3,
-          },
-          {
-            type: 'box',
-            anchor: { text: 'Linear synteny view with panTro6' },
-            strokeWidth: 3,
-          },
-        ],
-      },
-      {
-        actions: [
-          { type: 'click', text: 'Linear synteny view with panTro6' },
-          // the dialog's own text, not its title, which names the launch too
-          {
-            type: 'waitForText',
-            text: 'Use CIGAR to map the current visible region to the target',
-          },
-        ],
-        annotations: [
-          {
-            type: 'text',
-            x: 24,
-            y: 56,
-            fontSize: 30,
-            text: '(2) Confirm how each panel is framed',
-          },
-        ],
-      },
-      {
-        actions: [
-          { type: 'click', text: 'Replace current view' },
-          {
-            type: 'waitForSelector',
-            selector: displayPainted('synteny_canvas'),
-            timeout: 120000,
-          },
-        ],
-        viewportHeight: 570,
-        annotations: [
-          {
-            type: 'text',
-            x: 24,
-            y: 56,
-            fontSize: 30,
-            text: '(3) The synteny view it opens',
-          },
-        ],
-      },
-      // Its own session, with the locs stage 3's CIGAR mapping produced. The
-      // hub plugin brings the panTro6 tracks along with the assembly.
-      {
-        url: sessionSpec(UCSC_HG38_CONFIG, {
-          views: [
-            {
-              type: 'LinearSyntenyView',
-              tracks: [['hg38_to_panTro6_liftOver']],
-              mark: { interpolate: 'bump' },
-              views: [
-                {
-                  assembly: 'hg38',
-                  loc: 'chr16:54,035,008-54,055,008',
-                  tracks: FTO_PANEL_TRACKS.hg38,
-                },
-                {
-                  assembly: 'panTro6',
-                  loc: 'chr16:39,085,191-39,099,009',
-                  tracks: FTO_PANEL_TRACKS.panTro6,
-                },
-              ],
-            },
-          ],
-        }),
-        readySelector: displayPainted('synteny_canvas'),
-        // any shorter clips the chimp RepeatMasker row
-        viewportHeight: 704,
-        annotations: [
-          {
-            type: 'text',
-            x: 24,
-            y: 56,
-            fontSize: 30,
-            text: '(4) Chimp tracks on, transparent indels',
-          },
-        ],
-      },
     ],
   },
 
@@ -3405,7 +3078,7 @@ export const syntenyVideoFixtures = {
       {
         type: 'LinearGenomeView',
         assembly: 'hg38',
-        // the window `synteny_hg38_hs1_tnnt3` frames, so the launch lands on it
+        // the window the TNNT3 ribbon figures frame, so the launch lands on it
         loc: 'chr11:1,881,000-1,955,000',
         tracks: [
           {

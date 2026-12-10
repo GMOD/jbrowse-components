@@ -1,9 +1,8 @@
 ---
 title: Pangenome (mouse)
 description:
-  Open the mouse strain pangenome, read the C57BL/6J Nnt deletion against a
-  reference that is itself C57BL/6J, then rank the graph's bubbles by segment
-  count
+  Open the mouse strain pangenome and read the C57BL/6J Nnt deletion against a
+  reference that is itself C57BL/6J
 guide_category: Tutorials
 tutorial_category: Pangenomes
 tutorial_subcategory: Other species
@@ -22,12 +21,10 @@ project. We:
 
 - open the graph track with bubble halos at _Nnt_, then the liftOver lanes that
   show which strains have the deleted exons
-- rank the graph's bubbles, the regions where the strains' paths split and
-  rejoin, by segment count, and open the top one, at _Dock2_
 - load the graph and its bubbles as tracks on mm39 in your own JBrowse
 - build the mouse graph from strain assemblies of your own
 
-The first two start from the mouse graph page on
+The first starts from the mouse graph page on
 [genomes.jbrowse.org](https://genomes.jbrowse.org/pangenomes/mouse), which
 launches the JBrowse 5 development build until JBrowse 5 ships.
 
@@ -69,8 +66,7 @@ The reference is UCSC's mm39 and the strains are the Mouse Genomes Project
 assemblies plus T2T builds of C57BL/6J and CAST/EiJ, as UCSC GenArk rehosts
 them.
 
-Nothing to download: the track configs below read the index files by URL, and
-the ranking step streams the bubbles file.
+Nothing to download: the track configs below read the index files by URL.
 [Build the mouse graph](#build-the-mouse-graph) builds the files for strains of
 your own.
 
@@ -117,32 +113,6 @@ strain assembly:
   the filter and tick the strains, the C57BL/6J T2T assembly among them.
 
 <Figure caption="mm39 at Nnt over the Mus assemblies the liftOver track holds, the C57BL/6J T2T assembly first." src="/img/genomes_synteny/mouse_strains_nnt.png" />
-
-## Rank the graph's bubbles to find Dock2 {#finding-the-loci}
-
-The bubbles file's fourth column holds the number of segments in each bubble.
-The command below ranks the bubbles under 100 kb by that count, streaming the
-hosted file; swap in the `.bubbles.bed.gz` your own build wrote. The top one is
-inside an intron of _Dock2_, at `chr11:34,516,045-34,560,497`:
-
-```bash
-# $4: the bubble's segment count, printed second; the densest come first
-# the file names contigs in PanSN (mm39#0#chr11) with 0-based starts, so the
-#   sub() drops the PanSN prefix and $2 + 1 gives the 1-based start the
-#   location box takes
-curl -s https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.bubbles.bed.gz \
-  | gzip -dc \
-  | awk -v OFS='\t' '$3 - $2 < 100000 { sub(/^.*#/, "", $1); print $1 ":" $2 + 1 "-" $3, $4 }' \
-  | sort -t "$(printf '\t')" -k2,2nr | head -20
-```
-
-To open the _Dock2_ bubble:
-
-- Paste the top region into the portal page's **Gene or region** box and click
-  **Graph**.
-- In the graph track's menu, tick **Show → Show bubble halos**.
-
-<Figure caption="The Dock2 intron bubble in the bubbles track and the graph. Each charcoal loop is sequence the reference lacks." src="/img/pangenome/mouse_dock2.png" />
 
 ## Load the graph in your own JBrowse {#load-the-graph}
 

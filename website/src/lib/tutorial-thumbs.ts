@@ -467,10 +467,10 @@ export const TUTORIAL_THUMB_SPECS: Record<string, ThumbSpec> = {
     position: 'center',
   },
   pangenome_mouse: {
-    // The Dock2 superbubble, the graph pane only, right of the two callouts.
-    src: 'pangenome/mouse_dock2.png',
-    band: [0.55, 0.8],
-    xband: [0.42, 1],
+    // The Nnt bubble in the graph pane, its halo and callout, left of the key.
+    src: 'pangenome/graph_mouse_nnt_halos.png',
+    band: [0.62, 0.85],
+    xband: [0.3, 0.82],
     position: 'center',
   },
   pangenome_fly: {

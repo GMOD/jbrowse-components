@@ -6,10 +6,10 @@
 # picture whose tracks the page never sets up. Give the track a fence, or name
 # the menu label that adds it.
 tutorials/agent_synteny.md 2
-tutorials/allvsall_synteny.md 4
+tutorials/allvsall_synteny.md 2
 tutorials/bisulfite.md 1
 tutorials/cancer_sv.md 2
-tutorials/genomes_synteny.md 10
+tutorials/genomes_synteny.md 8
 tutorials/hg002_haplotypes.md 3
 tutorials/ld_mosquitoes.md 2
 tutorials/mappability_qc.md 6

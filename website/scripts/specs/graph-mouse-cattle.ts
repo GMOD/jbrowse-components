@@ -1,6 +1,5 @@
 import { sessionSpec } from '../screenshot-spec-helpers.ts'
 import {
-  GRAPH_DRAWN,
   cutNear,
   graphAndLanesDrawn,
   graphCutDrawn,
@@ -15,70 +14,6 @@ import type {
 } from '../screenshot-spec-types.ts'
 
 const CONFIG = local('test_data/graphgenomeview/pangenome_nonhuman.json')
-
-// Mouse's densest bubble that fits the cut: one `cn` 524 row over 44 kb,
-// inside one Dock2 intron, so the figure claims nothing coding.
-const DOCK2_LOC = 'chr11:34,516,044-34,560,497'
-
-// Force: this single 524-segment bubble is the page's counterexample to its
-// "check the counts before the force layout" note. The other windows are
-// chains.
-const dock2Spec: ScreenshotSpec = {
-  mode: 'url',
-  name: 'pangenome/mouse_dock2',
-  url: sessionSpec(CONFIG, {
-    views: [
-      {
-        type: 'LinearGenomeView',
-        assembly: 'mm39',
-        loc: DOCK2_LOC,
-        tracks: [
-          {
-            trackId: 'mm39_ncbiRefSeq_ucsc',
-            height: 48,
-          },
-          {
-            trackId: 'mouse_minigraph_bubbles',
-            type: 'LinearBasicDisplay',
-            height: 52,
-          },
-          graphTrack('mouse_minigraph_walks', {
-            layout: { mode: 'force', engine: 'stress' },
-            data: { limits: { bp: cutNear(44_453) } },
-            height: 600,
-            nodes: { encoding: { color: { field: 'position' } } },
-            bubbles: { show: true },
-          }),
-        ],
-      },
-    ],
-  }),
-  readySelector: GRAPH_DRAWN,
-  readyTimeout: 300000,
-  viewportWidth: 1400,
-  viewportHeight: 1040,
-  tooltip: 'hide',
-  annotations: [
-    {
-      type: 'text',
-      text: 'C57BL/6J, the reference',
-      fontSize: 18,
-      leader: true,
-      anchor: { graphNode: '110010677~110010688+' },
-      dx: 40,
-      dy: 150,
-    },
-    {
-      type: 'text',
-      text: 'repeat sequence mm39 lacks',
-      fontSize: 18,
-      leader: true,
-      anchor: { graphNode: 'ins:110010732:2826:110010735+' },
-      dx: 260,
-      dy: -200,
-    },
-  ],
-}
 
 const bovineVariants = (height: number) => ({
   trackId: 'bovine_pangenome_vcf',
@@ -128,7 +63,6 @@ function bovineLocusSpec(
 }
 
 export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
-  dock2Spec,
   // The highlight is the 212 bp OMIA says the allele duplicates.
   bovineLocusSpec(
     'pangenome/bovine_polled',

@@ -70,7 +70,6 @@
     "ecoli_cactus_ava": "MC graph: all-vs-all synteny (halSynteny)",
     "ecoli_cactus_maf": "MC graph: whole-genome alignment (MAF, vs K12)",
     "ecoli_e146_ont": "E146 nanopore reads (vs K12)",
-    "ecoli_minigraph_segments": "minigraph graph: rGFA segments (browsable by locus)",
     "ecoli_pggb_ava": "pggb graph: all-vs-all synteny (wfmash)",
     "ecoli_pggb_depth": "pggb graph: pangenome depth (paths over K12)",
     "ecoli_pggb_maf": "pggb graph: whole-genome alignment (MAF, vs K12)",
@@ -111,7 +110,6 @@
     "hg38-ncbiRefSeq": "NCBI RefSeq - RefSeq All"
   },
   "https://jbrowse.org/demos/hprc/config.json": {
-    "hg38_ncbiRefSeq_ucsc": "NCBI RefSeq genes (hg38)",
     "hprc_abca7_trgt": "TRGT repeat genotypes at ABCA7, 94 HPRC samples",
     "hprc_kiv2_copies_all": "LPA KIV-2 copies by unit, all HPRC haplotypes",
     "hprc_v2_1_walk_lanes": "HPRC v2.1 haplotypes vs GRCh38, read from the walk files"
@@ -136,7 +134,6 @@
     "RES_HCA": "RES vs HCA orthologs, colored by BCnS linkage group"
   },
   "https://jbrowse.org/demos/orthofinder_drosophila/config.json": {
-    "drosophila_blocks": "Drosophila collinear blocks (MCScanX)",
     "drosophila_orthogroups": "Drosophila orthogroups (OrthoFinder)"
   },
   "https://jbrowse.org/demos/orthofinder_grasses/config.json": {
@@ -144,12 +141,6 @@
     "maize_genes": "maize genes",
     "rice_genes": "rice genes",
     "sorghum_genes": "sorghum genes"
-  },
-  "https://jbrowse.org/demos/orthofinder_solanaceae/config.json": {
-    "solanaceae_orthogroups": "Solanaceae orthogroups (OrthoFinder)"
-  },
-  "https://jbrowse.org/demos/orthofinder_vertebrates/config.json": {
-    "vertebrates_orthogroups": "Vertebrates orthogroups (OrthoFinder)"
   },
   "https://jbrowse.org/demos/orthofinder_wheat/config.json": {
     "wheat_orthogroups": "Wheat orthogroups (OrthoFinder)"
@@ -169,23 +160,16 @@
     "na12878_read_marks": "NA12878 insert size (1000 Genomes, 30x)",
     "ncbi_refseq_hg38": "NCBI RefSeq genes"
   },
-  "https://jbrowse.org/demos/t2t_apes_cactus/config.json": {
-    "hg38-ncbiRefSeq": "NCBI RefSeq - RefSeq All",
-    "t2t_apes_cactus": "T2T apes (Cactus alignment)"
-  },
   "https://jbrowse.org/hubs/genark/GCF/003/254/395/GCF_003254395.2/config.json": {},
   "https://jbrowse.org/hubs/genark/GCF/040/938/575/GCF_040938575.1/config.json": {},
   "https://jbrowse.org/pangenome/hprc-grch38/config.json": {
     "hg38_ncbiRefSeq_ucsc": "NCBI RefSeq genes (hg38)",
     "hg38-1KGP_3202.Illumina_ensemble_callset.freeze_V1": "1000 Genomes SVs, Illumina high coverage (3,202 samples)",
     "hg38-HGSVC3-sv-insdel": "HGSVC3 SVs, 65 phased assemblies",
-    "hg38-hprcArrDupBedV1": "HPRC duplications (UCSC)",
-    "hg38-hprcArrInvBedV1": "HPRC inversions (UCSC)",
     "hprc_bubble_score": "HPRC release 2 graph: variability (segments per bubble)",
     "hprc_minigraph_bubbles": "HPRC release 2 bubbles",
     "hprc_minigraph_segments": "HPRC v2.1 graph (rGFA segments)",
-    "hprc_v2_1_walk_lanes": "HPRC release 2 haplotypes, read from the haplotype walk files",
-    "hprc2_wave_grch38": "HPRC2 pangenome structural variants (464 haplotypes)"
+    "hprc_v2_1_walk_lanes": "HPRC release 2 haplotypes, read from the haplotype walk files"
   },
   "https://jbrowse.org/ucsc/anoGam3/config.json": {},
   "https://jbrowse.org/ucsc/canFam4/config.json": {},
@@ -197,7 +181,6 @@
     "hg38-ncbiRefSeq": "NCBI RefSeq - RefSeq All"
   },
   "https://jbrowse.org/ucsc/hg38/config.json": {
-    "hg38_to_panTro6_liftOver": "hg38 to Chimp (panTro6) liftOver",
     "hg38-alllowmapandsegdupregions": "GIAB Problematic Regions - LowMap+SegDup",
     "hg38-cCREregistry": "ENCODE cCREs - ENCODE4 cCREs",
     "hg38-clinvarMain": "ClinVar Variants - ClinVar SNVs",
@@ -210,7 +193,6 @@
     "hg38-ncbiRefSeqCurated": "NCBI RefSeq - RefSeq Curated",
     "hg38-phyloP100way": "Basewise Conservation (phyloP) - 100-way vertebrate alignment",
     "hg38-phyloP470wayBW": "Basewise Conservation (phyloP) - 470 phyloP",
-    "hg38-rmsk": "RepeatMasker",
     "hg38-unipDomain": "UniProt - Domains",
     "hg38-wgEncodeRegMarkH3k27ac": "Layered H3K27Ac (hg19)",
     "hg38-wgEncodeRegMarkH3k4me3": "Layered H3K4Me3 (hg19)"
