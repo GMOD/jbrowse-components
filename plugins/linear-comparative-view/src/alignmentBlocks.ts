@@ -79,7 +79,8 @@ export function extentOf(placements: Weighed[]) {
  * the window's edges and moves their weight. `floor: false` sets no cluster
  * aside. Blocks holding placements `joinOf` names alike are one block, one
  * record's: a record is one colinear alignment, and the stretch between its
- * runs is the mate's own sequence.
+ * runs is the mate's own sequence. The cluster holding or nearest bp `keep`
+ * is solid whatever its weight, so a pin on a stray draws it.
  */
 export function blocksOf<W extends Weighed>(
   placements: W[],
@@ -88,14 +89,34 @@ export function blocksOf<W extends Weighed>(
   {
     floor: hasFloor = true,
     joinOf,
-  }: { floor?: boolean; joinOf?: (placement: W) => unknown } = {},
+    keep,
+  }: {
+    floor?: boolean
+    joinOf?: (placement: W) => unknown
+    keep?: number
+  } = {},
 ) {
   const clusters = clustersOf(placements, unitBp * CLUSTER_GAP)
   const floor = hasFloor ? STRAY_SHARE * weightOf(placements) : 0
+  const kept =
+    keep === undefined
+      ? undefined
+      : clusters.reduce<W[] | undefined>(
+          (best, cluster) =>
+            best === undefined ||
+            distanceTo(extentOf(cluster), keep) <
+              distanceTo(extentOf(best), keep)
+              ? cluster
+              : best,
+          undefined,
+        )
   const solid = clusters.filter(cluster => {
     const { lo, hi } = extentOf(cluster)
     const drawn = held !== undefined && lo < held.hi && hi > held.lo
-    return weightOf(cluster) >= (drawn ? floor * HELD_STRAY_RATIO : floor)
+    return (
+      cluster === kept ||
+      weightOf(cluster) >= (drawn ? floor * HELD_STRAY_RATIO : floor)
+    )
   })
   const linked: Block[] = []
   for (const cluster of solid.length ? solid : clusters) {
@@ -174,7 +195,7 @@ function firstEndingAfter(blocks: Block[], bp: number) {
   return lo
 }
 
-const distanceTo = (block: Block, bp: number) =>
+const distanceTo = (block: { lo: number; hi: number }, bp: number) =>
   Math.max(0, block.lo - bp, bp - block.hi)
 
 /**

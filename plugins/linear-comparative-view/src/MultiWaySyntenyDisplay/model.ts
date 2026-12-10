@@ -3175,7 +3175,7 @@ export function stateModelFactory(
             found = {
               label: [
                 hit.count > 1
-                  ? `${lane.label} also matches ${locus} (${hit.count} matches)`
+                  ? `${lane.label} also matches ${locus}, the nearest of ${hit.count} matches here`
                   : `${lane.label} also matches ${locus}`,
                 'Click to place the lane there',
               ].join('\n'),

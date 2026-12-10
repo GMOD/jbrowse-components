@@ -168,7 +168,9 @@ test('a tick over two matches far apart names and pins the one nearest the point
   // a quarter into where the two ticks overlap, nearer the first's centre
   const x = near.x1 + ((837.5 - 800) / 60) * (near.x2 - near.x1)
   const hit = display.hitTest(x, near.y)
-  expect(hit?.label).toContain('ctgB:1,000,001..1,000,060 (2 matches)')
+  expect(hit?.label).toContain(
+    'ctgB:1,000,001..1,000,060, the nearest of 2 matches here',
+  )
   display.setHoverTarget(hit)
   display.selectHovered()
   await until(() => display.laneDecisions.get(C)!.fitMax < APART)
@@ -189,4 +191,45 @@ test('a tick on a reversed anchor region spans its gene, and its click places th
   display.setHoverTarget(hit)
   display.selectHovered()
   await until(() => display.laneDecisions.get(C)!.fitMax < APART)
+})
+
+describe('a pin among strays', () => {
+  const X = 20_000
+  const Y = 6_000_000
+  // 19 genes 50 bp apart on X and 20 on Y over a 1 kb anchor window
+  const blocks = [
+    ...Array.from({ length: 19 }, (_, i) => pair(`x${i}`, i * 25, X + i * 50)),
+    ...Array.from({ length: 20 }, (_, i) =>
+      pair(`y${i}`, (19 + i) * 25, Y + i * 50),
+    ),
+  ]
+  const stray = (i: number, mateStart: number) =>
+    pair(`stray${i}`, 500, mateStart)
+
+  async function pinned(strays: SimpleFeature[], at: number) {
+    const display = await shown([...blocks, ...strays])
+    display.pinLane(C, { refName: 'ctgB', at })
+    await until(() => display.laneDecisions.get(C)!.fitMax < Y)
+    return display.laneDecisions.get(C)!
+  }
+
+  test('a pin on a block draws it alone, a stray within a window left out', async () => {
+    const pin = await pinned([stray(0, X + 950 + 800)], X + 475)
+    expect([pin.fitMin, pin.fitMax]).toEqual([X, X + 18 * 50 + 60])
+    expect(pin.rung).toBe(1)
+  })
+
+  test('a pin on a stray draws only that stray', async () => {
+    const pin = await pinned([stray(0, 2_000_000)], 2_000_030)
+    expect([pin.fitMin, pin.fitMax]).toEqual([2_000_000, 2_000_060])
+  })
+
+  test('a pin on a stray names the blocks, not the strays around it', async () => {
+    const pin = await pinned(
+      Array.from({ length: 10 }, (_, i) => stray(i, 2_000_000 + i * 10_000)),
+      2_000_030,
+    )
+    expect([pin.fitMin, pin.fitMax]).toEqual([2_000_000, 2_000_060])
+    expect(pin.alsoAt.map(b => b.start).sort((a, b) => a - b)).toEqual([X, Y])
+  })
 })

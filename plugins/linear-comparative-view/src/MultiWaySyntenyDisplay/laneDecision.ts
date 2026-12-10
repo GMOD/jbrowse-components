@@ -191,8 +191,7 @@ type WeighedPlacement = Weighed<MultiWayPlacement>
  * The block the lane draws, and the others holding a comparable share of its
  * evidence, which the lane header names. Two blocks a window or more apart
  * draw one at a time rather than zoomed out to hold both. A piece lane is one
- * block already, filed so, and fits whole. A pin sets no cluster aside as a
- * stray, so a pin on a stray match draws it.
+ * block already, filed so, and fits whole.
  */
 function fitBlocks(
   placements: WeighedPlacement[],
@@ -205,9 +204,7 @@ function fitBlocks(
   if (unitBp <= 0 || whole) {
     return { fit: extentOf(placements), alsoAt: [] }
   }
-  const blocks = blocksOf(placements, unitBp, heldFit, {
-    floor: pinnedAt === undefined,
-  })
+  const blocks = blocksOf(placements, unitBp, heldFit, { keep: pinnedAt })
   const chosen = pickBlock(blocks, pinnedAt, incumbentCenter)
   return {
     fit: { lo: chosen.lo, hi: chosen.hi },

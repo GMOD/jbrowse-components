@@ -124,3 +124,39 @@ test("the marks sit at the lane's foot, below its gene labels and its header", (
   expect(peach!.top).toBe(lane.glyphTop + stack.glyphHeight + 14)
   expect(peach!.top + peach!.markPx).toBeLessThanOrEqual(lane.bandEnd)
 })
+
+test('of one gene matching twice on a contig, a mark names the match nearer the lane', () => {
+  const twin = (id: string, mateStart: number) =>
+    new SimpleFeature({
+      uniqueId: id,
+      refName: 'chr1',
+      start: 800,
+      end: 900,
+      strand: 1,
+      name: 'g4',
+      assemblyName: 'grape',
+      mate: {
+        assemblyName: 'peach',
+        refName: 'Pp1',
+        start: mateStart,
+        end: mateStart + 100,
+      },
+    })
+  for (const order of [
+    [900_000, 50_000],
+    [50_000, 900_000],
+  ]) {
+    const [peach] = unelectedLanesOf(
+      stackOf(
+        [...features, ...order.map((at, i) => twin(`g4-${i}`, at))],
+        peachFrame,
+      ),
+      0,
+    )
+    const strip = unelectedStrip(peach!, WIDTH, 0)
+    expect(unelectedMatchAt(peach!, strip, 680, 1)).toMatchObject({
+      start: 50_000,
+      count: 2,
+    })
+  }
+})

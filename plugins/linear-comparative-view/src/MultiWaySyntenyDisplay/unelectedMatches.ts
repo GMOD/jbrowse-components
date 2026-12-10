@@ -84,6 +84,8 @@ export interface UnelectedLane {
   assemblyName: string
   label: string
   canon: (refName: string) => string
+  /** the stretch the lane draws, where the matches on its contig are */
+  drawn?: { refName: string; lo: number; hi: number }
   /** content y of the strip's top, the lane's foot below its gene labels */
   top: number
   /** the marks' height: the full mark, or the room above the next lane's band */
@@ -106,6 +108,13 @@ export function unelectedLanesOf(
                 assemblyName: lane.assemblyName,
                 label: lane.label,
                 canon: lane.canon,
+                ...(lane.frame && {
+                  drawn: {
+                    refName: lane.frame.refName,
+                    lo: lane.frame.fitMin,
+                    hi: lane.frame.fitMax,
+                  },
+                }),
                 top: lane.glyphTop + glyphHeight + geneLabelPx,
                 markPx: Math.max(
                   1,
@@ -175,9 +184,19 @@ export function unelectedMatchAt(
         strip.offsetPx -
         x,
     )
+  const fromDrawn = (i: number) =>
+    lane.drawn?.refName === hit?.refName && lane.drawn
+      ? Math.max(
+          0,
+          lane.drawn.lo - matches.mateEnds[i]!,
+          matches.mateStarts[i]! - lane.drawn.hi,
+        )
+      : 0
+  const nearer = (i: number, best: number) =>
+    distance(i) < distance(best) ||
+    (distance(i) === distance(best) && fromDrawn(i) < fromDrawn(best))
   const nearest = under.reduce<number | undefined>(
-    (best, i) =>
-      best === undefined || distance(i) < distance(best) ? i : best,
+    (best, i) => (best === undefined || nearer(i, best) ? i : best),
     undefined,
   )
   return hit && nearest !== undefined
