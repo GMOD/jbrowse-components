@@ -383,15 +383,49 @@ function isCategorical(scale: ColorScale): scale is CategoricalScale {
   return scale.kind === 'categorical'
 }
 
-function rgbOf(color: string | undefined) {
-  return color === undefined ? undefined : cssColorToABGR(color) & 0xffffff
+export interface DeclaredColor {
+  field?: string
+  scale: {
+    type?: string
+    domain?: readonly unknown[]
+    range?: readonly unknown[]
+  }
+}
+
+function written(list: readonly unknown[] | undefined) {
+  return list !== undefined && list.length > 0
+}
+
+function sameList(a: readonly unknown[] = [], b: readonly unknown[] = []) {
+  return a.length === b.length && a.every((v, i) => String(v) === String(b[i]))
 }
 
 /**
- * One key for genes and ribbons painted by one field in the same colors: the
- * gene section titled `title`, gaining any value only a ribbon draws, and the
- * ribbon section dropped. Where a shared value takes two colors, or either
- * section summarizes, both stay.
+ * Whether the gene and ribbon colors declare one key, as a mark display's
+ * legend sections join (ADR-136): one field on the same scale type, over the
+ * same written domain and range. What the window happens to draw decides
+ * nothing.
+ */
+export function declaresOneKey(genes: DeclaredColor, ribbons: DeclaredColor) {
+  return (
+    !!genes.field &&
+    genes.field === ribbons.field &&
+    genes.scale.type === ribbons.scale.type &&
+    written(genes.scale.domain) &&
+    written(genes.scale.range) &&
+    sameList(genes.scale.domain, ribbons.scale.domain) &&
+    sameList(genes.scale.range, ribbons.scale.range)
+  )
+}
+
+function valuesOf(entry: CategoricalEntry) {
+  return entry.values ?? [entry.value]
+}
+
+/**
+ * One section for genes and ribbons whose colors `declaresOneKey`: titled
+ * `title`, in the ribbon domain's order, each value once, however many rows
+ * of either section carry it. Either section summarized keeps both.
  */
 export function mergeSharedFieldKey(
   scales: readonly ColorScale[],
@@ -401,23 +435,23 @@ export function mergeSharedFieldKey(
   const genes = categorical.find(s => s.id === 'genes')
   const ribbons = categorical.find(s => s.id === 'ribbons')
   if (genes && ribbons && !genes.summarize && !ribbons.summarize) {
-    const geneRgb = new Map(genes.entries.map(e => [e.value, rgbOf(e.color)]))
-    const agree = ribbons.entries.every(
-      e => !geneRgb.has(e.value) || geneRgb.get(e.value) === rgbOf(e.color),
-    )
-    if (agree) {
-      const merged: CategoricalScale = {
-        ...genes,
-        title,
-        entries: [
-          ...genes.entries,
-          ...ribbons.entries.filter(e => !geneRgb.has(e.value)),
-        ],
+    const seen = new Set<string>()
+    const entries = [...genes.entries, ...ribbons.entries].filter(entry => {
+      const fresh = valuesOf(entry).every(v => !seen.has(v))
+      for (const v of valuesOf(entry)) {
+        seen.add(v)
       }
-      return scales.flatMap(s =>
-        s === genes ? [merged] : s === ribbons ? [] : [s],
-      )
+      return fresh
+    })
+    const merged: CategoricalScale = {
+      ...genes,
+      title,
+      entries,
+      domain: ribbons.domain ?? genes.domain,
     }
+    return scales.flatMap(s =>
+      s === genes ? [merged] : s === ribbons ? [] : [s],
+    )
   }
   return [...scales]
 }

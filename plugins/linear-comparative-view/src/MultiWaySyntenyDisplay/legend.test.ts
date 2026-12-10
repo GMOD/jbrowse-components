@@ -14,11 +14,13 @@ import {
 
 import { geneColorConfigSchema } from './geneColorConfigSchema.ts'
 import {
+  declaresOneKey,
   drawnRibbonScales,
   keyRowsOf,
   laneColorKey,
   laneFieldKey,
   laneSequenceKey,
+  mergeSharedFieldKey,
   ribbonColorKey,
   ribbonColorScales,
   stackGeneKey,
@@ -488,4 +490,74 @@ test('the one-line key wraps whole entries to a further line only where they ove
   expect(keyRowsOf(['Dashed: ends adjacent, no haplotype sequence'], 120)).toBe(
     3,
   )
+})
+
+const CLASS_SCALE = {
+  domain: ['core', 'dispensable', 'private'],
+  range: ['#b8c4d0', '#e6550d', '#6a51a3'],
+}
+
+test('genes and ribbons declare one key only on one field over the same written domain and range', () => {
+  const pangene = { field: 'pangene', scale: CLASS_SCALE }
+  expect(declaresOneKey(pangene, pangene)).toBe(true)
+  expect(
+    declaresOneKey(pangene, {
+      field: 'pangene',
+      scale: { ...CLASS_SCALE, range: ['red', 'blue', 'green'] },
+    }),
+  ).toBe(false)
+  expect(declaresOneKey(pangene, { field: 'pangene', scale: {} })).toBe(false)
+  // genes by strand against ribbons on their default strand colors: 1/-1 and
+  // same/inverted share a field name and nothing else
+  expect(
+    declaresOneKey(
+      {
+        field: 'strand',
+        scale: { domain: ['1', '-1'], range: ['red', 'blue'] },
+      },
+      { field: 'strand', scale: {} },
+    ),
+  ).toBe(false)
+})
+
+test('a merged key takes a value only ribbons draw, in the ribbon domain order, each value once', () => {
+  const merged = mergeSharedFieldKey(
+    [
+      {
+        kind: 'categorical',
+        id: 'genes',
+        title: 'Gene pangene',
+        entries: [
+          { value: 'private', label: 'private', color: '#6a51a3' },
+          {
+            value: 'core',
+            values: ['core', 'dispensable'],
+            label: 'core, dispensable',
+            color: '#b8c4d0',
+          },
+        ],
+      },
+      {
+        kind: 'categorical',
+        id: 'ribbons',
+        title: 'Ribbon colors',
+        domain: CLASS_SCALE.domain,
+        entries: [
+          { value: 'core', label: 'core', color: '#b8c4d0' },
+          { value: 'dispensable', label: 'dispensable', color: '#e6550d' },
+          { value: 'shell', label: 'shell', color: '#999' },
+        ],
+      },
+    ],
+    'pangene',
+  )
+  expect(merged.map(s => s.id)).toEqual(['genes'])
+  const [genes] = merged
+  expect(genes?.title).toBe('pangene')
+  expect(genes?.kind === 'categorical' ? genes.domain : []).toEqual(
+    CLASS_SCALE.domain,
+  )
+  expect(
+    genes?.kind === 'categorical' ? genes.entries.map(e => e.value) : [],
+  ).toEqual(['private', 'core', 'shell'])
 })

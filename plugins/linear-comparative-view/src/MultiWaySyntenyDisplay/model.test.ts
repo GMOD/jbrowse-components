@@ -974,6 +974,45 @@ test('genes and ribbons painted by one field in the same colors key once, under 
   ).toEqual(['core', 'dispensable'])
 })
 
+test('genes painted by strand keep their own key beside the orientation ribbons, which stay in the key row', () => {
+  const display = createDisplay()
+  setConf(display, ['encoding', 'color'], {
+    field: 'strand',
+    scale: { domain: ['1', '-1'], range: ['#d62728', '#1f77b4'] },
+  })
+  display.setLaneGenes(
+    new Map([
+      [
+        'volvox',
+        {
+          key: display.laneGenesFetchSpecs[0]!.key,
+          genes: [1, -1].map(
+            (strand, i) =>
+              new LaneGene(
+                new SimpleFeature({
+                  uniqueId: `g${i}`,
+                  name: `gene${i}`,
+                  refName: 'ctgA',
+                  start: 100 + i * 300,
+                  end: 300 + i * 300,
+                  strand,
+                  type: 'gene',
+                }),
+              ),
+          ),
+        },
+      ],
+    ]),
+    display.laneGenesFetchSpecs,
+    display.anchorAssemblyName,
+  )
+  drawOneRibbon(display, 1)
+  expect(display.colorScales.map(s => s.id)).toEqual(
+    expect.arrayContaining(['genes', 'ribbons']),
+  )
+  expect(display.keyRowScales.map(s => s.id)).toContain('ribbons')
+})
+
 test('a graph source keys its ribbons by the graph nodes they share, not by orientation', () => {
   const { display } = createDisplayWithSession({
     syntenyAdapter: { type: 'BatchingGraphAdapter' },

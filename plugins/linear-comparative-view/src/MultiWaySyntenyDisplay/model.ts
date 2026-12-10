@@ -57,6 +57,7 @@ import {
   colorFieldOf,
   colorForField,
   colorForValue,
+  colorSnapshotOf,
 } from '@jbrowse/display-kit/colorConfigSchema'
 import { heldColorSlots } from '@jbrowse/display-kit/heldColorSlots'
 import { editPlotMenuItems } from '@jbrowse/display-kit/plotMenu'
@@ -219,6 +220,7 @@ import {
   KEY_LINE_PX,
   drawnRibbonScales,
   keyRowsOf,
+  declaresOneKey,
   mergeSharedFieldKey,
   stackGeneKey,
 } from './legend.ts'
@@ -2682,26 +2684,19 @@ export function stateModelFactory(
           [...scales, ...this.laneSequenceScales],
           self.ribbonGeometry.colors,
         ).filter(scale => !colorScaleIsEmpty(scale))
-        const sharedField =
-          self.geneColorField !== undefined &&
-          self.geneColorField === self.ribbonColorField
-            ? self.geneColorField
-            : undefined
+        const geneColor = self.geneColorSettings.color
+        const ribbonColor = colorSnapshotOf(
+          self.configuration.ribbons.encoding.color,
+        )
         return [
-          ...(sharedField === undefined
-            ? drawn
-            : mergeSharedFieldKey(
+          ...(declaresOneKey(geneColor, ribbonColor)
+            ? mergeSharedFieldKey(
                 drawn,
-                self.geneColorSettings.color.legend.title ??
-                  getConf(self, [
-                    'ribbons',
-                    'encoding',
-                    'color',
-                    'legend',
-                    'title',
-                  ]) ??
-                  sharedField,
-              )),
+                geneColor.legend.title ??
+                  ribbonColor.legend.title ??
+                  geneColor.field,
+              )
+            : drawn),
           ...constantKeyScales(
             laneLayerMarks(self.configuration.laneLayers),
             () => true,
