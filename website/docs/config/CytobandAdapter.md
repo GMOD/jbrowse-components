@@ -8,12 +8,13 @@ sidebar_label: Adapter -> CytobandAdapter
 Auto-generated from the config schema in the source. See the [config guide](/docs/config_guide) for concepts. Built into JBrowse core. [View source](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/data_adapters/CytobandAdapter/configSchema.ts).
 
 Reads an assembly's cytoband file, which the linear genome view draws as
-ideogram banding in its overview bar.
+ideogram banding in its overview bar. The view menu's "Show → Open cytoband
+track" opens the same file as a feature track colored by stain.
 
 ## Example usage
 
-Goes on an ASSEMBLY, under `cytobands` — not on a track. It draws the
-ideogram banding in the linear genome view's overview bar:
+Goes on an ASSEMBLY, under `cytobands`. It draws the ideogram banding in the
+linear genome view's overview bar:
 
 ```js
 {
@@ -42,7 +43,7 @@ Adapter slots go inside the track's `adapter`: `"adapter": { "type": "CytobandAd
 <!-- prettier-ignore -->
 | Slot | Description |
 | --- | --- |
-| <span id="slot-cytobandlocation">**cytobandLocation**</span><br>[`maybeFileLocation`](/docs/config_guides/slot_types#the-maybe-types) | location of a UCSC-style `cytoBand.txt` (`chrom start end name gieStain`), which draws the ideogram banding in the view's overview bar. May be gzipped. Configured on an assembly, not on a track. |
+| <span id="slot-cytobandlocation">**cytobandLocation**</span><br>[`maybeFileLocation`](/docs/config_guides/slot_types#the-maybe-types) | location of a UCSC-style `cytoBand.txt` (`chrom start end name gieStain`), which draws the ideogram banding in the view's overview bar. May be gzipped. Configured on an assembly. |
 
 ## Retired keys
 

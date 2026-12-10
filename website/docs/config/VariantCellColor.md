@@ -76,6 +76,7 @@ A `field` named here paints through its own scale while `scale.type` is unset, a
 | `strand` | ordinal | `1`, `-1`, `0` | Forward strand, Reverse strand, No strand | `range`: `tomato`, `cornflowerblue`, `goldenrod` |
 | `svType` | ordinal | `DEL`, `DUP`, `INS`, `INV`, `CNV`, `TR`, `BND`, `CPX`, `OTHER` | Deletion, Duplication, Insertion, Inversion, Copy-number variable, Tandem repeat, Breakend / translocation, Complex, Other / mixed | `range`: `#e41a1c`, `#377eb8`, `#800080`, `#ff7f00`, `#7e6148`, `#e7298a`, `#17becf`, `#66a61e`, `#000000`; key "SV type" |
 | `impact` | ordinal | `HIGH`, `MODERATE`, `LOW`, `MODIFIER`, `Unannotated` |  | `range`: `#d32f2f`, `#f57c00`, `#fbc02d`, `#9e9e9e`, `#607d8b`; key "Consequence impact" |
+| `gieStain` | ordinal | `gneg`, `gpos25`, `gpos33`, `gpos50`, `gpos66`, `gpos75`, `gpos100`, `gvar`, `stalk`, `acen` |  | `unknown: rgb(160,160,160)`; `range`: `rgb(227,227,227)`, `rgb(142,142,142)`, `rgb(142,142,142)`, `rgb(85,85,85)`, `rgb(85,85,85)`, `rgb(57,57,57)`, `rgb(0,0,0)`, `rgb(0,0,0)`, `rgb(127,127,127)`, `#800`; key "Giemsa stain" |
 | `score` | linear |  |  |  |
 
 ## Config slots

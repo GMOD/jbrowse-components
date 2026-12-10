@@ -50,6 +50,7 @@ names.
 | <span id="getter-displayname">**displayName**</span><br><code>string</code> |  |
 | <span id="getter-refnamecolors">**refNameColors**</span><br><code>string[]</code> |  |
 | <span id="getter-allaliases">**allAliases**</span><br><code>string[]</code> |  |
+| <span id="getter-cytobandsbyrefname">**cytobandsByRefName**</span><br><code>Map&lt;string, Cytoband[]&gt;</code> | the loaded cytobands grouped by canonical refName, as plain records |
 | <span id="getter-initialized">**initialized**</span><br><code>boolean</code> |  |
 | <span id="getter-allrefnames">**allRefNames**</span><br><code>string[] &#124; undefined</code> | note: lowerCaseRefNameAliases not included here: this allows the list of refnames to be just the "normal casing", but things like getCanonicalRefName can resolve a lower-case name if needed |
 | <span id="getter-namesbycanonicalrefname">**namesByCanonicalRefName**</span><br><code>Map&lt;string, string[]&gt; &#124; undefined</code> | canonical refName -> every name this assembly has for that sequence, canonical first. The inverse of `refNameAliases`, memoized here because the readers that want it want the whole table (the About dialog's alias listing) rather than one row. Undefined until the aliases load. |
