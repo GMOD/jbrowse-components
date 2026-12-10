@@ -29,14 +29,14 @@
         "adapter": {
           "type": "TwoBitAdapter",
           "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/016/772/045/GCF_016772045.2/GCF_016772045.2.2bit",
-          "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/016/772/045/GCF_016772045.2/GCF_016772045.2.chrom.sizes.txt"
+          "chromSizes": "https://jbrowse.org/demos/cattle_sheep_synteny/GCF_016772045.2.chrom.sizes.txt"
         }
       },
       "refNameAliases": {
         "adapter": {
           "type": "RefNameAliasAdapter",
           "refNameColumnHeaderName": "ucsc",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/016/772/045/GCF_016772045.2/GCF_016772045.2.chromAlias.txt"
+          "uri": "https://jbrowse.org/demos/cattle_sheep_synteny/GCF_016772045.2.chromAlias.txt"
         }
       }
     }
