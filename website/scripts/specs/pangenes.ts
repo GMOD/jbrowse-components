@@ -80,7 +80,6 @@ export const pangenesSpecs: ScreenshotSpec[] = [
             'Col-0.6909_pangenes',
             {
               trackId: 'pangenes_1001g',
-              type: 'MultiWaySyntenyDisplay',
               rows: { kept: RPS5_LANES, sort: RPS5_LANES },
               height: 560,
             },

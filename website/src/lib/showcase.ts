@@ -117,6 +117,8 @@ export const demoCaptions: Record<string, string> = {
   pangenome_mouse:
     'A Dock2 intron in the mouse strain pangenome, as bubbles and as a graph.',
   pangenome_cattle: 'A deletion upstream of KIT in the bovine super-pangenome.',
+  pangenome_arabidopsis_genes:
+    'RPS5 present in some Arabidopsis accessions and absent from others, as lanes and as a matrix.',
   pangenome_cactus: 'Five E. coli strains aligned to K12 by Minigraph-Cactus.',
   tcga_cohort_cnv:
     'Copy-number segments for TCGA breast tumors across the genome, with gain and loss frequency.',

@@ -482,6 +482,13 @@ export const TUTORIAL_THUMB_SPECS: Record<string, ThumbSpec> = {
     xband: [0.3, 0.85],
     position: 'center',
   },
+  pangenome_arabidopsis_genes: {
+    // RPS5 in the presence/absence matrix, row labels cut.
+    src: 'pangenes/rps5_matrix.png',
+    band: [0.4, 1],
+    xband: [0.35, 0.75],
+    position: 'center',
+  },
   pangenome_celegans: {
     // peel-1 and zeel-1 over the callset's alleles without the element, row
     // labels cut.

@@ -1,0 +1,425 @@
+---
+title: Pan-genes (Arabidopsis)
+sidebar_label: Pangenome (Arabidopsis pan-genes)
+description:
+  Join the gene annotations of 27 Arabidopsis accessions on their shared gene
+  ids, color each gene core, dispensable or private, and read the RPS5
+  presence/absence polymorphism as lanes and as a matrix
+guide_category: Tutorials
+tutorial_category: Pangenomes
+tutorial_subcategory: Other species
+---
+
+Some genes are in every accession of a species and others in only a few.
+Igolkina et al. annotated the 27 _Arabidopsis thaliana_ accessions of the 1001
+Genomes Plus project on one pan-genome coordinate system, so a gene has the same
+id in every accession that has it. They found 13% of genes segregating among the
+27 (their Fig. 6b), more of them near the centromeres (Fig. 6f). The
+disease-resistance gene _RPS5_ is one, a presence/absence polymorphism Tian et
+al. found old and held by balancing selection. We:
+
+- join the accessions' annotations on their gene ids with orthologs2jbrowse,
+  counting the accessions that have each gene
+- color each accession's genes core, dispensable or private, as lanes under
+  Col-0 at _RPS5_
+- draw a presence/absence matrix of every accession under Col-0's genes
+- stack four accessions along chromosome 5, each ortholog colored by its class
+
+## Prerequisites
+
+- A running JBrowse instance (the [web quickstart](/docs/quickstart_web) or the
+  [desktop quickstart](/docs/quickstart_desktop))
+- [orthologs2jbrowse](https://github.com/cmdcolin/orthologs2jbrowse)
+- `bgzip` and `tabix`, from htslib
+
+<!-- BEGIN GENERATED TUTORIAL_INSTALL orthologs2jbrowse,htslib -->
+
+```bash
+# Debian/Ubuntu
+sudo apt install tabix
+# or conda, which has every tool above
+conda install -c bioconda -c conda-forge htslib
+# any platform
+pip install git+https://github.com/cmdcolin/orthologs2jbrowse
+```
+
+<!-- END GENERATED TUTORIAL_INSTALL orthologs2jbrowse,htslib -->
+
+## The data
+
+The consensus gene annotation of each accession, from the 1001 Genomes data
+centre. You don't need these files to follow the page, whose sessions read a
+hosted copy of what the commands below write; run them on a GFF3 per genome of
+your own.
+
+| What it is                                              | File                                                                                                                      |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Col-0's consensus annotation (one per accession, by id) | [genes_v05_6909.gff.gz](https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_6909.gff.gz) |
+
+## Join the annotations on their gene ids
+
+We'll join the accessions' annotations into one table, one row per gene and one
+column per accession, with how many accessions have the gene. Each GFF3 names a
+gene line by the id the consensus annotation gave it in every accession:
+
+```text
+6909_Chr1  Consensus  gene  4148358  4151027  .  +  .  ID=AT1Gr10000615;Name=AT1G12220
+```
+
+A gene an annotation pipeline split, merged or missed in one accession would
+read as absent there; the consensus annotation reconciles the accessions' gene
+models by majority vote on the pan-genome coordinates, and for assemblies of
+your own, lifting one annotation onto each with
+[Liftoff](https://github.com/agshumate/Liftoff) gives every copy one id.
+
+`orthologs2jbrowse pangenes` takes one `name=GFF3` per genome:
+
+```bash
+# --anchor is the genome whose genes come first and place the matrix;
+# --key is the gene attribute every genome shares
+orthologs2jbrowse pangenes --anchor Col-0 --key ID -o pangenes.blocks \
+  Col-0=col0.gff3.gz Sq-1=sq1.gff3.gz Tnz-1=tnz1.gff3.gz
+```
+
+It writes:
+
+- `pangenes.blocks`, the table, with `presence` (how many genomes have the gene)
+  and `pangene` (`core` in all of them, `private` in one, `dispensable` between)
+  after the genome columns
+- `<name>.bed`, placing each genome's genes by id
+- `<name>.pangenes.gff3`, each GFF3 with `presence=` and `pangene=` added to its
+  gene lines
+- `pangenes.pav.bed`, a line per anchor gene per genome, with a `sample` and a
+  `state` of `present` or `absent`
+
+Compress the table and index the matrix:
+
+<!-- from: scripts/build_arabidopsis_pangenes.sh -->
+
+```bash
+gzip -f pangenes.blocks
+bgzip -f pangenes.pav.bed
+tabix -f -p bed pangenes.pav.bed.gz
+```
+
+Then each genome's BED and annotated GFF3:
+
+```bash
+for f in *.pangenes.gff3; do bgzip "$f" && tabix -p gff "$f.gz"; done
+gzip *.bed
+```
+
+## Load the gene tracks and the pan-gene table
+
+We'll load each accession's annotated GFF3 as a gene track colored by its
+`pangene` attribute, here Col-0's:
+
+```json addtrack
+{
+  "type": "FeatureTrack",
+  "trackId": "Col-0.6909_pangenes",
+  "name": "Col-0.6909 genes, by pan-gene class",
+  "assemblyNames": ["Col-0.6909"],
+  "adapter": {
+    "type": "Gff3TabixAdapter",
+    "uri": "Col-0.6909.pangenes.gff3.gz"
+  },
+  "displays": [
+    {
+      "type": "LinearBasicDisplay",
+      "displayId": "Col-0.6909_pangenes-LinearBasicDisplay",
+      "encoding": {
+        "color": {
+          "field": "pangene",
+          "scale": {
+            "domain": ["core", "dispensable", "private"],
+            "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+The table loads as one synteny track for every accession. `blockAssemblies` and
+`bedLocations` list the columns in the order orthologs2jbrowse printed, and
+`attributeColumns` names the two after them. Its multi-way display draws each
+accession's genes from the track `laneGeneTracks` names, colored by the same
+scale, and paints each ribbon by its gene's class (the full track, with all 27
+columns, is in the hosted
+[config.json](https://jbrowse.org/demos/arabidopsis_pangenes/config.json)):
+
+```json addtrack
+{
+  "type": "SyntenyTrack",
+  "trackId": "pangenes_1001g",
+  "name": "Pan-genes, 1001G+ consensus annotation",
+  "assemblyNames": ["Col-0.6909", "Sq-1", "Tnz-1"],
+  "adapter": {
+    "type": "MCScanBlocksAdapter",
+    "uri": "pangenes.blocks.gz",
+    "blockAssemblies": ["Col-0.6909", "Sq-1", "Tnz-1"],
+    "bedLocations": ["Col-0.6909.bed.gz", "Sq-1.bed.gz", "Tnz-1.bed.gz"],
+    "attributeColumns": ["presence", "pangene"]
+  },
+  "displays": [
+    {
+      "type": "MultiWaySyntenyDisplay",
+      "displayId": "pangenes_1001g-MultiWaySyntenyDisplay",
+      "laneGeneTracks": ["{assembly}_pangenes"],
+      "encoding": {
+        "color": {
+          "field": "pangene",
+          "scale": {
+            "domain": ["core", "dispensable", "private"],
+            "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
+          }
+        }
+      },
+      "ribbons": {
+        "encoding": {
+          "color": {
+            "field": "pangene",
+            "scale": {
+              "domain": ["core", "dispensable", "private"],
+              "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
+            }
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+The matrix is a feature track on the anchor, with a row per `sample` and the
+`state` column as its color:
+
+```json addtrack
+{
+  "type": "FeatureTrack",
+  "trackId": "pangenes_pav",
+  "name": "Pan-gene presence/absence on Col-0, one row per accession",
+  "assemblyNames": ["Col-0.6909"],
+  "adapter": {
+    "type": "BedTabixAdapter",
+    "uri": "pangenes.pav.bed.gz"
+  },
+  "displays": [
+    {
+      "type": "LinearMultiRowFeatureDisplay",
+      "displayId": "pangenes_pav-LinearMultiRowFeatureDisplay",
+      "rows": "sample",
+      "encoding": {
+        "color": {
+          "field": "state",
+          "scale": {
+            "domain": ["present", "absent"],
+            "range": ["#3f4b5b", "#e3e3e3"]
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+## Color each accession's genes at RPS5
+
+We'll open Col-0 at _RPS5_ (AT1G12220) with the accessions as lanes under its
+genes:
+
+- Navigate to `Chr1:4,128,000-4,172,000` on Col-0.6909 and turn on **Col-0.6909
+  genes, by pan-gene class**.
+- Turn on **Pan-genes, 1001G+ consensus annotation** and pick **Display types →
+  Multi-way synteny display**.
+- Pick the lanes from the **Lanes** menu, the accessions with _RPS5_ above those
+  without it.
+
+```json session config=https://jbrowse.org/demos/arabidopsis_pangenes/config.json
+{
+  "defaultSession": {
+    "name": "RPS5 as lanes",
+    "views": [
+      {
+        "type": "LinearGenomeView",
+        "assembly": "Col-0.6909",
+        "loc": "Chr1:4,128,000-4,172,000",
+        "tracks": [
+          "Col-0.6909_pangenes",
+          {
+            "trackId": "pangenes_1001g",
+            "type": "MultiWaySyntenyDisplay",
+            "rows": {
+              "kept": [
+                "Sq-1",
+                "Fly2-2",
+                "Qar-8a",
+                "Tnz-1",
+                "KBS-Mac-74",
+                "Nyl-7",
+                "IP-Gra-0",
+                "Taz-0"
+              ],
+              "sort": [
+                "Sq-1",
+                "Fly2-2",
+                "Qar-8a",
+                "Tnz-1",
+                "KBS-Mac-74",
+                "Nyl-7",
+                "IP-Gra-0",
+                "Taz-0"
+              ]
+            },
+            "height": 560
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+<Figure caption="RPS5 (AT1G12220) on Col-0 with eight accessions as lanes, each gene colored by how many of the 27 accessions have it. The lower lanes lack RPS5, and the core genes either side close up around the gap." src="/img/pangenes/rps5_lanes.png" />
+
+## Draw every accession's presence or absence
+
+We'll turn on the matrix over the same window, one row per accession:
+
+- Turn on **Pan-gene presence/absence on Col-0, one row per accession**.
+- Order its rows with the accessions that have _RPS5_ first, as `rows.sort` in
+  the session below writes.
+
+```json session config=https://jbrowse.org/demos/arabidopsis_pangenes/config.json
+{
+  "defaultSession": {
+    "name": "RPS5 presence/absence matrix",
+    "views": [
+      {
+        "type": "LinearGenomeView",
+        "assembly": "Col-0.6909",
+        "loc": "Chr1:4,128,000-4,172,000",
+        "tracks": [
+          "Col-0.6909_pangenes",
+          {
+            "trackId": "pangenes_pav",
+            "rows": {
+              "field": "sample",
+              "sort": [
+                "Col-0.6909",
+                "Sq-1",
+                "TueWa1-2",
+                "HSm",
+                "Fly2-2",
+                "T690",
+                "IP-Ven-0",
+                "Qar-8a",
+                "Noveg-3",
+                "Areeiro-1",
+                "ET-86.4",
+                "Rabacal-1",
+                "Tnz-1",
+                "10015",
+                "KBS-Mac-74",
+                "Stiav-1",
+                "Nyl-7",
+                "TRA-01",
+                "Angit-1",
+                "Lerik1-4",
+                "IP-Cum-1",
+                "IP-Pva-1",
+                "IP-Gra-0",
+                "35-1",
+                "85-3",
+                "Elh-2",
+                "Taz-0"
+              ]
+            },
+            "height": 420
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+<Figure caption="Col-0's genes around RPS5 above a row per 1001 Genomes Plus accession, dark where the accession has the gene. The lower rows lack RPS5; the genes either side are in all 27." src="/img/pangenes/rps5_matrix.png" />
+
+## Stack four accessions along chromosome 5
+
+We'll stack Col-0 and three accessions in a linear synteny view, every ortholog
+a ribbon colored by its class:
+
+- **Add → Linear synteny view**, choose `pangenes_1001g` and pick Col-0.6909,
+  Sq-1, Nyl-7 and Tnz-1 as the rows.
+- Navigate every row to `Chr5`.
+- Pick **Color by value** on the palette button in the view header, then the
+  `pangene` column.
+
+```json session config=https://jbrowse.org/demos/arabidopsis_pangenes/config.json
+{
+  "defaultSession": {
+    "name": "Chromosome 5 stack",
+    "views": [
+      {
+        "type": "LinearSyntenyView",
+        "views": [
+          { "assembly": "Col-0.6909", "loc": "Chr5" },
+          { "assembly": "Sq-1", "loc": "Chr5" },
+          { "assembly": "Nyl-7", "loc": "Chr5" },
+          { "assembly": "Tnz-1", "loc": "Chr5" }
+        ],
+        "tracks": ["pangenes_1001g"],
+        "encoding": {
+          "color": {
+            "field": "pangene",
+            "scale": {
+              "domain": ["core", "dispensable", "private"],
+              "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
+            }
+          }
+        },
+        "collapseEmptyRows": true
+      }
+    ]
+  }
+}
+```
+
+<Figure caption="Chromosome 5 of Col-0, Sq-1, Nyl-7 and Tnz-1, one ribbon per gene two rows share, orange where some of the 27 accessions lack the gene." src="/img/pangenes/chr5_stack.png" />
+
+## Reproduce it end to end
+
+[`build_arabidopsis_pangenes.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_arabidopsis_pangenes.sh)
+runs everything above and writes a `config.json`:
+
+- Download each accession's consensus GFF3 and the chromosome sizes of its
+  assembly.
+- Join the 27 on their gene ids with `orthologs2jbrowse pangenes`, Col-0 as the
+  anchor.
+- Compress and index the table, the BEDs, the annotated GFF3s and the matrix.
+
+```bash
+curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_arabidopsis_pangenes.sh
+bash build_arabidopsis_pangenes.sh
+npx --yes serve arabidopsis_pangenes  # then open config.json at the printed URL
+```
+
+## See also
+
+- [](/docs/tutorials/syri_synteny)
+- [](/docs/tutorials/multiway_synteny_grape_peach_cacao)
+- [](/docs/tutorials/orthofinder_synteny)
+- [](/docs/config/mcscanblocksadapter)
+- [](/docs/config/multiwaysyntenydisplay)
+- [](/docs/config/linearmultirowfeaturedisplay)
+
+## Citations
+
+- Igolkina et al. (2025).
+  [A comparison of 27 Arabidopsis thaliana genomes and the path toward an unbiased characterization of genetic polymorphism](https://doi.org/10.1038/s41588-025-02293-0)
+- Tian et al. (2002).
+  [Signature of balancing selection in Arabidopsis](https://doi.org/10.1073/pnas.172203599)
