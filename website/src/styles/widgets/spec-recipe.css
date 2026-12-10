@@ -41,6 +41,15 @@
     outline: 2px solid var(--color-accent);
     outline-offset: 1px;
   }
+  .spec-help.spec-live {
+    padding-left: 0.7rem;
+    background: var(--color-accent);
+    color: #fff;
+    text-decoration: none;
+  }
+  .spec-help.spec-live:hover {
+    background: var(--color-accent-dark);
+  }
   /* Top-pinned rather than centred: a centred dialog moves its tab row every
      time a shorter panel is picked, out from under the cursor. */
   .spec-dialog {

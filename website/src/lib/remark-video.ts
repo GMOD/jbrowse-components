@@ -181,19 +181,26 @@ const remarkVideo: Plugin<[], Root> = () => {
           ? openRecipe(live, name)
           : undefined)
       const steps = videoSteps[name] ?? []
+      const tour = videoTours[name]
+      const tourUrl =
+        opens && steps.length && tour
+          ? tourHref(opens.liveUrl, tour)
+          : undefined
       const id = `video-dialog-${dialogCount}`
       const help =
         opens && steps.length
           ? {
               button: recipeButtonHtml(
                 id,
-                'Open and follow along',
-                'Open the session this video starts in and take its steps yourself',
+                tourUrl ? 'Steps and settings' : 'Open and follow along',
+                tourUrl
+                  ? 'The steps this video takes, and how to rebuild its session'
+                  : 'Open the session this video starts in and take its steps yourself',
               ),
               dialog: videoRecipeDialogHtml(
                 opens,
                 id,
-                { steps, paste: videoPastes[name], tour: videoTours[name] },
+                { steps, paste: videoPastes[name], tour },
                 recipe,
               ),
             }
@@ -201,11 +208,8 @@ const remarkVideo: Plugin<[], Root> = () => {
       if (help.dialog) {
         dialogCount++
       }
-      const tour = videoTours[name]
-      const tourUrl =
-        help.dialog && opens && tour ? tourHref(opens.liveUrl, tour) : undefined
       const link = tourUrl
-        ? ` <a href="${escapeAttr(tourUrl)}" target="_blank" rel="noopener noreferrer">Try it live, point-and-click ↗</a>`
+        ? ` <a class="spec-help spec-live" href="${escapeAttr(tourUrl)}" target="_blank" rel="noopener noreferrer">Try it live, point-and-click ↗</a>`
         : live && !help.dialog
           ? ` <a href="${live}" target="_blank" rel="noopener noreferrer">Open the session this video starts in ↗</a>`
           : ''
