@@ -11,7 +11,11 @@ import {
   videoSteps,
   videoTours,
 } from './liveLinks.generated.ts'
-import { recipeButtonHtml, videoRecipeDialogHtml } from './spec-recipe/html.ts'
+import {
+  recipeButtonHtml,
+  tourHref,
+  videoRecipeDialogHtml,
+} from './spec-recipe/html.ts'
 import {
   buildRecipe,
   openRecipe,
@@ -57,6 +61,8 @@ export interface VideoRef {
   // the h2/h3 the clip sits under, which is what the bar labels the link with;
   // empty for a clip above the first of them
   section: string
+  // opens the clip's starting session with its steps pointed out in the app
+  tourUrl?: string
 }
 
 // h2 and h3, which is what rehype-collect-toc puts in the table of contents.
@@ -195,18 +201,16 @@ const remarkVideo: Plugin<[], Root> = () => {
       if (help.dialog) {
         dialogCount++
       }
-      const link =
-        live && !help.dialog
+      const tour = videoTours[name]
+      const tourUrl =
+        help.dialog && opens && tour ? tourHref(opens.liveUrl, tour) : undefined
+      const link = tourUrl
+        ? ` <a href="${escapeAttr(tourUrl)}" target="_blank" rel="noopener noreferrer">Try it live, point-and-click ↗</a>`
+        : live && !help.dialog
           ? ` <a href="${live}" target="_blank" rel="noopener noreferrer">Open the session this video starts in ↗</a>`
           : ''
       const anchor = anchorFor(name)
-      // One entry per section, landing on the first clip in it.
-      // pangenome_ecoli runs four clips under one h3, and four links reading
-      // the same words are a bar that says nothing about where any of them
-      // goes.
-      if (!videos.some(entry => entry.section === section)) {
-        videos.push({ id: anchor, section })
-      }
+      videos.push({ id: anchor, section, tourUrl })
       return `<figure id="${anchor}">${frameVideo}<figcaption>${caption}${link} ${help.button}</figcaption>${help.dialog}</figure>`
     }
     visit(tree, node => {

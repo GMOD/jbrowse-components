@@ -39,9 +39,9 @@ const betaNotice =
   tutorialBetaNotice && (isTutorial || currentSlug === 'tutorials')
     ? await renderMarkdown(tutorialBetaNotice)
     : undefined
-// a single video gets a named jump link; several look like a second table of
-// contents duplicating the sidebar, so those just get a plain count instead
-const soleVideo = videos.length === 1 ? videos[0] : undefined
+const firstVideo = videos[0]
+const soleVideo = videos.length === 1 ? firstVideo : undefined
+const tourCount = videos.filter(video => video.tourUrl).length
 ---
 
 <SidebarLayout
@@ -58,8 +58,8 @@ const soleVideo = videos.length === 1 ? videos[0] : undefined
   >
     <Breadcrumbs currentSlug={currentSlug} />
     <h1>{title}</h1>
-    {soleVideo ? (
-      <nav class="video-jump" aria-label="Video on this page">
+    {firstVideo && (
+      <nav class="video-jump" aria-label="Video tutorials on this page">
         <span class="video-jump-lead">
           <svg
             class="video-jump-play"
@@ -71,28 +71,29 @@ const soleVideo = videos.length === 1 ? videos[0] : undefined
             <circle cx="12" cy="12" r="9" fill="none" stroke-width="2" />
             <path d="M10 8.3v7.4l6.5-3.7z" />
           </svg>
-          Video
+          {soleVideo ? 'Video tutorial' : `${videos.length} video tutorials`}
         </span>
-        <a class="video-jump-link" href={`#${soleVideo.id}`}>
-          {soleVideo.section ? soleVideo.section : 'Walkthrough'}
+        <a class="video-jump-link" href={`#${firstVideo.id}`}>
+          {soleVideo ? soleVideo.section || 'Walkthrough' : 'Watch the first'}
         </a>
-      </nav>
-    ) : (
-      videos.length > 1 && (
-        <p class="video-jump">
-          <svg
-            class="video-jump-play"
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
+        {soleVideo?.tourUrl ? (
+          <a
+            class="video-jump-link"
+            href={soleVideo.tourUrl}
+            target="_blank"
+            rel="noopener noreferrer"
           >
-            <circle cx="12" cy="12" r="9" fill="none" stroke-width="2" />
-            <path d="M10 8.3v7.4l6.5-3.7z" />
-          </svg>
-          {videos.length} videos in this tutorial
-        </p>
-      )
+            Try the live point-and-click tutorial in JBrowse ↗
+          </a>
+        ) : (
+          tourCount > 0 && (
+            <span>
+              For a live point-and-click version in JBrowse, click{' '}
+              <strong>Try it live</strong> under a video
+            </span>
+          )
+        )}
+      </nav>
     )}
     {betaNotice && <Fragment set:html={betaNotice.html} />}
     <slot />
@@ -157,10 +158,7 @@ const soleVideo = videos.length === 1 ? videos[0] : undefined
   /* Under the h1, where a reader deciding whether to read the page at all can
      see there is a clip and get to it. A tutorial runs to hundreds of lines and
      a <video> is a black rectangle in the scrollbar, so the alternative is
-     scrolling for one. With one clip that's a single link labelled by the
-     section it sits in; with several, named links here would just duplicate
-     the sidebar TOC, so it's a plain count instead and the sidebar does the
-     navigating. */
+     scrolling for one. */
   .video-jump {
     display: flex;
     flex-wrap: wrap;

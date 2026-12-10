@@ -352,6 +352,10 @@ export function agentDialogHtml(agent: AgentRecipe, id: string): string {
   return dialogHtml(id, tabsHtml(id, [agentPanel(agent)]))
 }
 
+export function tourHref(liveUrl: string, tour: string) {
+  return `${liveUrl}&tour=${encodeURIComponent(tour)}`
+}
+
 // The video's own panel first: what the clip does, as the words it held on
 // screen, and the config it pasted. The session panels that follow are the
 // figure recipe's, built from the session the clip starts in.
@@ -363,9 +367,7 @@ export function videoRecipeDialogHtml(
 ): string {
   // an app that reads the param points out each step; one that does not opens
   // the same session and ignores it
-  const href = video.tour
-    ? `${opens.liveUrl}&tour=${encodeURIComponent(video.tour)}`
-    : opens.liveUrl
+  const href = video.tour ? tourHref(opens.liveUrl, video.tour) : opens.liveUrl
   const walkthrough: Panel = {
     label: 'Video',
     kind: 'video',

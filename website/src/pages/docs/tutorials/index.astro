@@ -13,6 +13,7 @@ import {
   TUTORIAL_ORDER,
   TUTORIAL_SUBCATEGORIES,
 } from '../../../lib/guide-categories.ts'
+import { pageVideos } from '../../../lib/page-videos.ts'
 
 const CATEGORY_ORDER = new Set(TUTORIAL_CATEGORIES)
 const FALLBACK = TUTORIAL_FALLBACK
@@ -36,6 +37,8 @@ interface TutorialCard {
   category: string
   subcategory?: string
   external: boolean
+  video?: boolean
+  liveTour?: boolean
 }
 
 const docs = await getCollection('docs')
@@ -50,6 +53,7 @@ const cardFrom = (
   category,
   subcategory: entry.data.tutorial_subcategory,
   external: false,
+  ...pageVideos(entry.body ?? ''),
 })
 
 const EXTERNAL_CARDS: TutorialCard[] = [
@@ -126,7 +130,8 @@ const HAS_THUMB = new Set(
   <p class="lead">Hands-on walkthroughs of common JBrowse workflows</p>
   <p>
     Each figure's <strong>Open or rebuild this view</strong> button opens it in
-    JBrowse, or rebuilds it on your own data.
+    JBrowse, or rebuilds it on your own data. A <strong>Live tutorial</strong>{' '}
+    badge marks a page where JBrowse points out each click as you follow along.
   </p>
   {grouped.map(group => (
     <section class="tut-section">
@@ -183,6 +188,16 @@ const HAS_THUMB = new Set(
                     {tutorial.title}
                     {tutorial.external && <span class="doc-card-ext"> ↗</span>}
                   </span>
+                  {tutorial.video && (
+                    <span class="tut-badges">
+                      <span class="tut-badge">▶ Video</span>
+                      {tutorial.liveTour && (
+                        <span class="tut-badge tut-badge-live">
+                          Live tutorial
+                        </span>
+                      )}
+                    </span>
+                  )}
                   {tutorial.description && (
                     <span class="doc-card-desc">{tutorial.description}</span>
                   )}
@@ -201,6 +216,24 @@ const HAS_THUMB = new Set(
     font-size: 1.05rem;
     color: var(--color-text-muted);
     margin: 0 0 1.5rem;
+  }
+  .tut-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .tut-badge {
+    padding: 0.05rem 0.45rem;
+    border: 1px solid var(--color-accent);
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--color-accent-dark);
+  }
+  .tut-badge-live {
+    background: var(--color-accent-dark);
+    border-color: var(--color-accent-dark);
+    color: var(--color-surface);
   }
   .tut-section {
     margin: 0 0 2rem;
