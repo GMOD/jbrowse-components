@@ -51,6 +51,10 @@ const ABSENCE_DOCS = new Set(['PLUGIN_ABI_STABILITY.md'])
 // asserts the sentence around it is still true.
 const ABSENT_ON_PURPOSE = new Map([
   [
+    'referenceDrawingMode',
+    'CONFIG_COMPAT names the v4 renderer prop as the worked example of a word in a tag that never was a config slot',
+  ],
+  [
     'BAR_OVERDRAW_PX',
     'CROSS_BACKEND_GATE names the GWAS bar pad whose removal it measures, as the worked example of what the gate cannot see',
   ],
