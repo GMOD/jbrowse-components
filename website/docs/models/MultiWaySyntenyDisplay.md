@@ -260,6 +260,8 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-renderstate">**renderState**</span><br><code>MultiWayRenderState</code> |  |
 | <span id="getter-renderblocks">**renderBlocks**</span><br><code>RenderBlock[]</code> |  |
 | <span id="getter-ribbonpickstate">**ribbonPickState**</span><br><code>SyntenyRenderState</code> |  |
+| <span id="getter-ticksunelected">**ticksUnelected**</span><br><code>boolean</code> | whether lanes tick their unelected matches: a gene-pair source only |
+| <span id="getter-unelectedlanes">**unelectedLanes**</span><br><code>UnelectedLane[]</code> | each lane's matches for the anchors in view that it draws no ribbon for, since they sit on a contig or block it did not elect |
 | <span id="getter-animating">**animating**</span><br><code>boolean</code> |  |
 | <span id="getter-lanefetches">**laneFetches**</span><br><code>{ state: LaneFetchState&lt;HeldLane&gt;; specs: LaneFetchSpec[]; }[]</code> |  |
 | <span id="getter-awaitingdependentdata">**awaitingDependentData**</span><br><code>boolean</code> |  |
@@ -329,8 +331,10 @@ From [BaseDisplay](../basedisplay): <span id="getter-parenttrack">[`parentTrack`
 | <span id="method-lanelayercellson">**laneLayerCellsOn**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(placements: LaneLayerPlacement[]) =&gt; { cells: Map&lt;…&gt;; … }</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(placements: LaneLayerPlacement[]) =&gt; { cells: Map&lt;string, MultiWayCell&gt;; layers: BarLayer[]; }</code></pre></dialog></span> |  |
 | <span id="method-figureat">**figureAt**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(width: number, page: string) =&gt; { cells: Map&lt;…&gt;; … }</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(width: number, page: string) =&gt; { cells: Map&lt;number, MultiWayCell&gt;; labels: LaneLabelFigure; }</code></pre></dialog></span> | the cells `namedCells` holds and the lanes gene labels are placed over, laid out across `width` px with the bands on `page`: an export's, whose canvas is the view's width rather than the track's. The cells are keyed by `sharedBackendKey` and carry no outline, which marks a click. |
 | <span id="method-pickribbonat">**pickRibbonAt**</span><br><code>(x: number, y: number) =&gt; SyntenyPickResult &#124; undefined</code> | `x` and `y` are container-relative; the topmost ribbon wins |
+| <span id="method-unelectedhitat">**unelectedHitAt**</span><br><code>(x: number, y: number) =&gt; HoverTarget &#124; undefined</code> | `x` and `y` are container-relative |
 | <span id="method-slidablelaneat">**slidableLaneAt**</span><br><code>(y: number) =&gt; string &#124; undefined</code> | `y` is container-relative; undefined unless the lanes are frozen |
 | <span id="method-hittest">**hitTest**</span><br><code>(x: number, y: number) =&gt; HoverTarget &#124; undefined</code> | `x` and `y` are container-relative |
+| <span id="method-lanehitat">**laneHitAt**</span><br><code>(x: number, y: number) =&gt; HoverTarget &#124; undefined</code> | `x` and `y` are container-relative |
 | <span id="method-contextmenuitems">**contextMenuItems**</span><br><code>() =&gt; MenuItem[]</code> |  |
 | <span id="method-trackmenuitems">**trackMenuItems**</span><br><code>() =&gt; MenuItem[]</code> |  |
 
