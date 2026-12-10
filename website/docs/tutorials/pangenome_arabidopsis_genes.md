@@ -350,14 +350,15 @@ We'll turn on the matrix over the same window, one row per accession:
 
 ## Stack four accessions along chromosome 5
 
-We'll stack Col-0 and three accessions in a linear synteny view, every ortholog
-a ribbon colored by its class:
+We'll stack Col-0 and three accessions in a linear synteny view, keeping only
+the ribbons of dispensable genes:
 
 - **Add → Linear synteny view**, choose `pangenes_1001g` and pick Col-0.6909,
   Sq-1, Nyl-7 and Tnz-1 as the rows.
 - Navigate every row to `Chr5`.
 - Pick **Color by value** on the palette button in the view header, then the
   `pangene` column.
+- Keep only the dispensable ribbons, as the session's `filter` writes.
 
 ```json session config=https://jbrowse.org/demos/arabidopsis_pangenes/config.json
 {
@@ -380,8 +381,10 @@ a ribbon colored by its class:
               "domain": ["core", "dispensable", "private"],
               "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
             }
-          }
+          },
+          "opacity": 0.9
         },
+        "filter": [{ "field": "pangene", "equal": "dispensable" }],
         "collapseEmptyRows": true
       }
     ]
@@ -389,7 +392,7 @@ a ribbon colored by its class:
 }
 ```
 
-<Figure caption="Chromosome 5 of Col-0, Sq-1, Nyl-7 and Tnz-1, one ribbon per gene two rows share, orange where some of the 27 accessions lack the gene." src="/img/pangenes/chr5_stack.png" />
+<Figure caption="Chromosome 5 of Col-0, Sq-1, Nyl-7 and Tnz-1, one ribbon per dispensable gene two rows share: a gene some of the 27 accessions lack." src="/img/pangenes/chr5_stack.png" />
 
 ## Reproduce it end to end
 
