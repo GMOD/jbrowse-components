@@ -380,18 +380,6 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     lanes: ['IR64', 'Kasalath', 'PI653432'],
     graphSpan: PUP1_SPAN,
   }),
-  riceLanesSpec({
-    name: 'pangenome/probe_rice_sd1_lanes',
-    loc: 'chr1:39,008,001-39,020,000',
-    lanes: ['IR64', 'Kasalath', 'PI653432'],
-    graphSpan: 12_000,
-  }),
-  riceLanesSpec({
-    name: 'pangenome/probe_rice_qsw5_lanes',
-    loc: 'chr5:5,374,001-5,390,000',
-    lanes: ['IR64', 'Kasalath', 'PI653432'],
-    graphSpan: 16_000,
-  }),
   // ALEN 1978 (dm6), then 12748 (Canton-S_A1's form), 7257, 17241
   // (BOG1_A2's), 40016 (BER1_B1's), 8042 (RVC3_B4's), 5256. In the walk
   // graph A2 and CantonS_Yunnan take 15,670 bp of their own from 13610 to

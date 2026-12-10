@@ -202,39 +202,31 @@ modern varieties, and Vigueira et al. (2016) place it in an insertion of about
 reference's 39 bp, a second 39 bp sequence, and insertions of 46 to 89 kb.
 
 We'll open the insertion as lanes, one assembly per lane, each drawn in its own
-coordinates with its own genes. `minimap2` aligns each assembly to AGIS-1.0,
-which places its lane under the window, and to the assembly above it, so the
-ribbons between two lanes come from that pair's own alignment. The
-`MultiGenomeIndexedPAFAdapter` reads every pair from one indexed PAF, whose
-sequence names (`Kasalath#1#chr12`) name each assembly, and
-`assemblyNameToPanSN` maps AGIS-1.0 to its name there, `Nipponbare`. The first
-`displays` entry opens the track as lanes, in the order `rows.sort` gives:
+coordinates with its own genes. Each lane's assembly is loaded from its
+chromosome sizes, with its genes as a track: AGIS-1.0's RefSeq genes lifted over
+by Liftoff, and Kasalath's PSTOL1 protein placed by `miniprot`, as
+[Make the lanes](#make-the-lanes) shows:
 
-```json addtrack
+```json addassembly
 {
-  "type": "SyntenyTrack",
-  "trackId": "rice_lanes",
-  "name": "Rice assemblies as lanes, each aligned to the one above",
-  "assemblyNames": ["GCF_034140825.1", "IR64", "Kasalath", "PI653432"],
-  "adapter": {
-    "type": "MultiGenomeIndexedPAFAdapter",
-    "uri": "https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.lanes.pif.gz",
-    "csi": true,
-    "assemblyNameToPanSN": { "GCF_034140825.1": "Nipponbare" }
-  },
-  "displays": [
-    {
-      "type": "MultiWaySyntenyDisplay",
-      "rows": { "sort": ["IR64", "Kasalath", "PI653432"] }
-    }
-  ]
+  "name": "IR64",
+  "uri": "https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.IR64.chrom.sizes"
 }
 ```
 
-Each lane's assembly is loaded from its chromosome sizes, with its genes as a
-track: AGIS-1.0's RefSeq genes lifted over by Liftoff, and Kasalath's PSTOL1
-protein placed by `miniprot`, as [Make the lanes](#make-the-lanes) shows.
-Kasalath's entries follow, and IR64's and PI653432's differ only in the name:
+```json addtrack
+{
+  "type": "FeatureTrack",
+  "trackId": "rice_lane_genes_IR64",
+  "name": "IR64 genes (AGIS-1.0 RefSeq lifted over by Liftoff, and PSTOL1)",
+  "assemblyNames": ["IR64"],
+  "adapter": {
+    "type": "Gff3TabixAdapter",
+    "uri": "https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.IR64.genes.gff3.gz",
+    "csi": true
+  }
+}
+```
 
 ```json addassembly
 {
@@ -257,25 +249,71 @@ Kasalath's entries follow, and IR64's and PI653432's differ only in the name:
 }
 ```
 
+```json addassembly
+{
+  "name": "PI653432",
+  "uri": "https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.PI653432.chrom.sizes"
+}
+```
+
+```json addtrack
+{
+  "type": "FeatureTrack",
+  "trackId": "rice_lane_genes_PI653432",
+  "name": "PI653432 genes (AGIS-1.0 RefSeq lifted over by Liftoff, and PSTOL1)",
+  "assemblyNames": ["PI653432"],
+  "adapter": {
+    "type": "Gff3TabixAdapter",
+    "uri": "https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.PI653432.genes.gff3.gz",
+    "csi": true
+  }
+}
+```
+
+`minimap2` aligns each assembly to AGIS-1.0, which places its lane under the
+window, and to the assembly above it, so the ribbons between two lanes come from
+that pair's own alignment. The `MultiGenomeIndexedPAFAdapter` reads every pair
+from one indexed PAF, whose sequence names (`Kasalath#1#chr12`) name each
+assembly, and `assemblyNameToPanSN` maps AGIS-1.0 to its name there,
+`Nipponbare`. The first `displays` entry opens the track as lanes, in the order
+`rows.sort` gives:
+
+```json addtrack
+{
+  "type": "SyntenyTrack",
+  "trackId": "rice_lanes",
+  "name": "Rice assemblies as lanes, aligned to AGIS-1.0 and to the lane above",
+  "assemblyNames": ["GCF_034140825.1", "IR64", "Kasalath", "PI653432"],
+  "adapter": {
+    "type": "MultiGenomeIndexedPAFAdapter",
+    "uri": "https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.lanes.pif.gz",
+    "csi": true,
+    "assemblyNameToPanSN": { "GCF_034140825.1": "Nipponbare" }
+  },
+  "displays": [
+    {
+      "type": "MultiWaySyntenyDisplay",
+      "rows": { "sort": ["IR64", "Kasalath", "PI653432"] }
+    }
+  ]
+}
+```
+
 To open the insertion:
 
 - Type `chr12:15,760,001-15,980,000` into the location box, which holds the
   insertion point and the bubbles around it.
-- Turn on **Rice assemblies as lanes, each aligned to the one above** in the
-  track selector.
-- Drag the RefSeq genes track down to sit over the lanes, so its genes line up
-  with the lanes' own.
+- Turn on **Rice assemblies as lanes, aligned to AGIS-1.0 and to the lane
+  above** in the track selector.
 
-<Figure caption="Pup1 with the graph track over the RefSeq genes and three assemblies as lanes. Kasalath's and PI653432's lanes each hold a stretch of over 100 kb that IR64's lane has no ribbon to, with PSTOL1 inside it. IR64's lane and AGIS-1.0 have no PSTOL1." src="/img/pangenome/rice_pup1.png" />
+<Figure caption="Pup1 with the graph track over the RefSeq genes and three assemblies as lanes. Kasalath's lane holds a stretch that IR64's lane has no ribbon to, with PSTOL1 inside it, and PI653432's lane, aligned to Kasalath's, has PSTOL1 too. IR64 and AGIS-1.0 have none. Each lane's header gives what it holds in place of AGIS-1.0's sequence, which spans the insertion and the bubbles beside it." src="/img/pangenome/rice_pup1.png" />
 
 ## Load the genome, the graph and the bubbles in your own JBrowse
 
 The rice graph page's session reads AGIS-1.0 from its GenArk hub, and the graph
 and bubbles from the files in the data table. The hub's alias table maps the
 RefSeq names (`NC_089035.1`) to `chr1` to `chr12`, the names the graph uses, and
-`refNameColumnHeaderName` makes `chr1` the name the view shows. The add-genome
-form has no field for it, so the entry goes in the config's `assemblies` list as
-written:
+`refNameColumnHeaderName` makes `chr1` the name the view shows:
 
 ```json addassembly genome=GCF_034140825.1
 {
@@ -528,7 +566,7 @@ PanSN sequence names so that one indexed PAF holds every pair:
 
 ```bash
 # --eqx: =/X CIGAR operations, which the lanes draw mismatches from
-minimap2 -cx asm5 --eqx -t 8 IR64.pansn.fa Kasalath.pansn.fa > IR64.Kasalath.paf
+minimap2 -cx asm20 --eqx -t 8 IR64.pansn.fa Kasalath.pansn.fa > IR64.Kasalath.paf
 ```
 
 `jbrowse make-pif` indexes the pairs, each one under both of its assemblies:

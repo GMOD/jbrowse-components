@@ -141,7 +141,6 @@
     },
     {
       "name": "IR64",
-      "displayName": "Rice IR64",
       "sequence": {
         "type": "ReferenceSequenceTrack",
         "trackId": "IR64-ReferenceSequenceTrack",
@@ -153,7 +152,6 @@
     },
     {
       "name": "Kasalath",
-      "displayName": "Rice Kasalath",
       "sequence": {
         "type": "ReferenceSequenceTrack",
         "trackId": "Kasalath-ReferenceSequenceTrack",
@@ -165,7 +163,6 @@
     },
     {
       "name": "PI653432",
-      "displayName": "Rice PI653432",
       "sequence": {
         "type": "ReferenceSequenceTrack",
         "trackId": "PI653432-ReferenceSequenceTrack",
@@ -716,7 +713,7 @@
     {
       "type": "SyntenyTrack",
       "trackId": "rice_lanes",
-      "name": "Rice assemblies as lanes, each aligned to the one above",
+      "name": "Rice assemblies as lanes, aligned to AGIS-1.0 and to the lane above",
       "assemblyNames": ["GCF_034140825.1", "IR64", "Kasalath", "PI653432"],
       "adapter": {
         "type": "MultiGenomeIndexedPAFAdapter",
@@ -862,13 +859,7 @@
         "uri": "https://jbrowse.org/ucsc/ce11/ncbiRefSeq.gff.gz",
         "csi": true
       },
-      "displayDefaults": {
-        "labels": {
-          "description": {
-            "show": false
-          }
-        }
-      }
+      "displayDefaults": { "labels": { "description": { "show": false } } }
     },
     {
       "type": "GraphTrack",

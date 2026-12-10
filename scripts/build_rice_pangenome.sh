@@ -358,7 +358,7 @@ for name in $LANES; do
       out="lanes/$upper.$name.paf"
       if [ ! -s "$out" ]; then
         # --eqx: =/X CIGAR operations, which the lanes draw mismatches from
-        minimap2 -cx asm5 --eqx -t "$THREADS" "graph/$upper.pansn.fa" \
+        minimap2 -cx asm20 --eqx -t "$THREADS" "graph/$upper.pansn.fa" \
           "graph/$name.pansn.fa" >"$out.tmp" 2>"logs/lanes.$upper.$name.log"
         mv "$out.tmp" "$out"
       fi
@@ -367,10 +367,13 @@ for name in $LANES; do
   fi
   prev=$name
 done
-if [ ! -s "$GRAPH.lanes.pif.gz" ]; then
+# lanes/pif.lanes records the LANES the index was built from, so a run with
+# another lane order rebuilds it
+if [ ! -s "$GRAPH.lanes.pif.gz" ] || [ "$(cat lanes/pif.lanes 2>/dev/null)" != "$LANES" ]; then
   cat "${LANE_PAFS[@]}" >lanes/lanes.paf
   jb make-pif lanes/lanes.paf --out "$GRAPH.lanes.pif.gz" --csi
   rm lanes/lanes.paf
+  printf '%s\n' "$LANES" >lanes/pif.lanes
 fi
 
 # Each lane's genes: AGIS-1.0's RefSeq genes lifted over by Liftoff, and
