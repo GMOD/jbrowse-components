@@ -306,6 +306,8 @@ B. rapa chromosomes that hold their copies, in a linear synteny view:
   those chromosomes in that order.
 - Pick **ack_block** under **Color by value**, and **Hide unlabelled rows**, on
   the palette button.
+- Untick **Off-screen mates** on the sliders button, which otherwise labels each
+  ribbon whose mate lies on a chromosome the view leaves out.
 
 ```json session config=https://jbrowse.org/demos/brassica_ack/config.json
 {
@@ -366,14 +368,15 @@ B. rapa chromosomes that hold their copies, in a linear synteny view:
         "filter": [{ "field": "ack_block", "valid": true }],
         "mark": { "interpolate": "bump" },
         "levelHeights": [420],
-        "collapseEmptyRows": true
+        "collapseEmptyRows": true,
+        "offscreen": { "show": false }
       }
     ]
   }
 }
 ```
 
-<Figure caption="Arabidopsis chr4 over six B. rapa chromosomes. Block U fans out to chrA01, chrA03 and chrA08, and block T to chrA01, chrA08 and chrA04." src="/img/brassica_ack/stack_chr4.png" />
+<Figure caption="Arabidopsis chr4 over six B. rapa chromosomes, gene pairs colored by block. Block U fans out to chrA01, chrA03 and chrA08." src="/img/brassica_ack/stack_chr4.png" />
 
 ## Open the T and U join in three B. rapa lanes
 
@@ -387,7 +390,7 @@ own lane:
   display** in its track menu. Each B. rapa chromosome that holds a copy of the
   window gets a lane, drawn with its own genes in its own coordinates.
 - Pick **ack_block** under **Color by → Color by value**, under **Ribbons** in
-  the track menu.
+  the track menu, and tick **Hide unlabelled rows** on the same menu.
 
 ```json session config=https://jbrowse.org/demos/brassica_ack/config.json
 {

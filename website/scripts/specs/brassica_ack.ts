@@ -80,6 +80,7 @@ export const brassicaAckSpecs: ScreenshotSpec[] = [
           mark: { interpolate: 'bump' },
           levelHeights: [420],
           collapseEmptyRows: true,
+          offscreen: { show: false },
         },
       ],
     }),
