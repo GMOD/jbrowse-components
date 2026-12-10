@@ -61,14 +61,6 @@ const RPS5_LACKING = [
 
 const STACK = ['Col-0.6909', 'Sq-1', 'Nyl-7', 'Tnz-1']
 
-const CLASS_COLOR = {
-  field: 'pangene',
-  scale: {
-    domain: ['core', 'dispensable', 'private'],
-    range: ['#b8c4d0', '#e6550d', '#6a51a3'],
-  },
-}
-
 export const pangenesSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
@@ -120,7 +112,7 @@ export const pangenesSpecs: ScreenshotSpec[] = [
       ],
     }),
     readyText: 'Taz-0',
-    readySelector: '[data-testid="mark-display"] canvas',
+    readySelector: displayPainted('mark-display'),
     readyTimeout: 120000,
     viewportWidth: 1400,
     viewportHeight: 780,
@@ -135,8 +127,17 @@ export const pangenesSpecs: ScreenshotSpec[] = [
           type: 'LinearSyntenyView',
           views: STACK.map(assembly => ({ assembly, loc: 'Chr5' })),
           tracks: ['pangenes_1001g'],
-          encoding: { color: CLASS_COLOR, opacity: 0.9 },
+          encoding: {
+            color: {
+              field: 'pangene',
+              scale: { domain: ['dispensable'], range: ['#e6550d'] },
+            },
+            opacity: 0.9,
+          },
           filter: [{ field: 'pangene', equal: 'dispensable' }],
+          // one color, which the caption names; the key would also list the
+          // core genes the filter hides
+          legend: { show: false },
           collapseEmptyRows: true,
           levelHeights: STACK.slice(1).map(() => 170),
         },

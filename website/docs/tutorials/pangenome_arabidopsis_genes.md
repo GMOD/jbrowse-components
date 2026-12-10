@@ -23,7 +23,7 @@ al. found old and held by balancing selection. We:
 - color each accession's genes core, dispensable or private, as lanes under
   Col-0 at _RPS5_
 - draw a presence/absence matrix of every accession under Col-0's genes
-- stack four accessions along chromosome 5, each ortholog colored by its class
+- stack four accessions along chromosome 5, keeping the dispensable genes
 
 ## Prerequisites
 
@@ -59,26 +59,25 @@ your own.
 ## Join the annotations on their gene ids
 
 We'll join the accessions' annotations into one table, one row per gene and one
-column per accession, with how many accessions have the gene. Each GFF3 names a
-gene line by the id the consensus annotation gave it in every accession:
+column per accession. Each GFF3 names a gene by the id the consensus annotation
+gave it in every accession:
 
 ```text
 6909_Chr1  Consensus  gene  4148358  4151027  .  +  .  ID=AT1Gr10000615;Name=AT1G12220
 ```
 
-A gene an annotation pipeline split, merged or missed in one accession would
-read as absent there; the consensus annotation reconciles the accessions' gene
-models by majority vote on the pan-genome coordinates, and for assemblies of
+The consensus annotation reconciles the accessions' gene models by majority
+vote, so a gene one pipeline split or missed still has one id; for assemblies of
 your own, lifting one annotation onto each with
-[Liftoff](https://github.com/agshumate/Liftoff) gives every copy one id.
+[Liftoff](https://github.com/agshumate/Liftoff) does the same.
 
 `orthologs2jbrowse pangenes` takes one `name=GFF3` per genome:
 
 ```bash
 # --anchor is the genome whose genes come first and place the matrix;
 # --key is the gene attribute every genome shares
-orthologs2jbrowse pangenes --anchor Col-0 --key ID -o pangenes.blocks \
-  Col-0=col0.gff3.gz Sq-1=sq1.gff3.gz Tnz-1=tnz1.gff3.gz
+orthologs2jbrowse pangenes --anchor Col-0.6909 --key ID -o pangenes.blocks \
+  Col-0.6909=col0.gff3.gz Sq-1=sq1.gff3.gz Tnz-1=tnz1.gff3.gz
 ```
 
 It writes:
@@ -111,8 +110,10 @@ gzip *.bed
 
 ## Load the gene tracks and the pan-gene table
 
-We'll load each accession's annotated GFF3 as a gene track colored by its
-`pangene` attribute, here Col-0's:
+Each genome is an assembly named as in the command above, such as
+`jbrowse add-assembly sq1.fa.gz --name Sq-1 --load copy`. We'll load each
+accession's annotated GFF3 as a gene track colored by its `pangene` attribute,
+here Col-0's:
 
 ```json addtrack
 {
@@ -142,13 +143,11 @@ We'll load each accession's annotated GFF3 as a gene track colored by its
 }
 ```
 
-The table loads as one synteny track for every accession. `blockAssemblies` and
-`bedLocations` list the columns in the order orthologs2jbrowse printed, and
-`attributeColumns` names the two after them. Its multi-way display draws each
-accession's genes from the track `laneGeneTracks` names, colored by the same
-scale, and paints each ribbon by its gene's class (the full track, with all 27
-columns, is in the hosted
-[config.json](https://jbrowse.org/demos/arabidopsis_pangenes/config.json)):
+The table loads as one synteny track for every accession, its columns in the
+order orthologs2jbrowse printed. The multi-way display draws each lane's genes
+from the track `laneGeneTracks` names; the hosted
+[config.json](https://jbrowse.org/demos/arabidopsis_pangenes/config.json) has
+all 27 columns:
 
 ```json addtrack
 {
@@ -193,8 +192,7 @@ columns, is in the hosted
 }
 ```
 
-The matrix is a feature track on the anchor, with a row per `sample` and the
-`state` column as its color:
+The matrix is a feature track on the anchor, a row per `sample`:
 
 ```json addtrack
 {
@@ -282,15 +280,15 @@ genes:
 }
 ```
 
-<Figure caption="RPS5 (AT1G12220) on Col-0 with eight accessions as lanes, each gene colored by how many of the 27 accessions have it. The lower lanes lack RPS5, and the core genes either side close up around the gap." src="/img/pangenes/rps5_lanes.png" />
+<Figure caption="RPS5 (AT1G12220) on Col-0 with eight accessions as lanes, genes and ribbons colored core, dispensable or private. The lower four lanes lack RPS5, and the genes either side close up around the gap." src="/img/pangenes/rps5_lanes.png" />
 
 ## Draw every accession's presence or absence
 
 We'll turn on the matrix over the same window, one row per accession:
 
 - Turn on **Pan-gene presence/absence on Col-0, one row per accession**.
-- Order its rows with the accessions that have _RPS5_ first, as `rows.sort` in
-  the session below writes.
+- Order the rows by listing accessions in `rows.sort`; the figure lists those
+  with _RPS5_ first.
 
 ```json session config=https://jbrowse.org/demos/arabidopsis_pangenes/config.json
 {
@@ -305,38 +303,7 @@ We'll turn on the matrix over the same window, one row per accession:
           "Col-0.6909_pangenes",
           {
             "trackId": "pangenes_pav",
-            "rows": {
-              "field": "sample",
-              "sort": [
-                "Col-0.6909",
-                "Sq-1",
-                "TueWa1-2",
-                "HSm",
-                "Fly2-2",
-                "T690",
-                "IP-Ven-0",
-                "Qar-8a",
-                "Noveg-3",
-                "Areeiro-1",
-                "ET-86.4",
-                "Rabacal-1",
-                "Tnz-1",
-                "10015",
-                "KBS-Mac-74",
-                "Stiav-1",
-                "Nyl-7",
-                "TRA-01",
-                "Angit-1",
-                "Lerik1-4",
-                "IP-Cum-1",
-                "IP-Pva-1",
-                "IP-Gra-0",
-                "35-1",
-                "85-3",
-                "Elh-2",
-                "Taz-0"
-              ]
-            },
+            "rows": { "field": "sample", "sort": ["Col-0.6909", "Sq-1"] },
             "height": 420
           }
         ]
@@ -346,7 +313,7 @@ We'll turn on the matrix over the same window, one row per accession:
 }
 ```
 
-<Figure caption="Col-0's genes around RPS5 above a row per 1001 Genomes Plus accession, dark where the accession has the gene. The lower rows lack RPS5; the genes either side are in all 27." src="/img/pangenes/rps5_matrix.png" />
+<Figure caption="Col-0's genes around RPS5 above a row per 1001 Genomes Plus accession, dark where the accession has the gene. The lower rows lack both RPS5 and the small AT1G12211 beside it." src="/img/pangenes/rps5_matrix.png" />
 
 ## Stack four accessions along chromosome 5
 
@@ -356,8 +323,6 @@ the ribbons of dispensable genes:
 - **Add → Linear synteny view**, choose `pangenes_1001g` and pick Col-0.6909,
   Sq-1, Nyl-7 and Tnz-1 as the rows.
 - Navigate every row to `Chr5`.
-- Pick **Color by value** on the palette button in the view header, then the
-  `pangene` column.
 - Keep only the dispensable ribbons, as the session's `filter` writes.
 
 ```json session config=https://jbrowse.org/demos/arabidopsis_pangenes/config.json
@@ -377,14 +342,12 @@ the ribbons of dispensable genes:
         "encoding": {
           "color": {
             "field": "pangene",
-            "scale": {
-              "domain": ["core", "dispensable", "private"],
-              "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
-            }
+            "scale": { "domain": ["dispensable"], "range": ["#e6550d"] }
           },
           "opacity": 0.9
         },
         "filter": [{ "field": "pangene", "equal": "dispensable" }],
+        "legend": { "show": false },
         "collapseEmptyRows": true
       }
     ]
@@ -392,7 +355,7 @@ the ribbons of dispensable genes:
 }
 ```
 
-<Figure caption="Chromosome 5 of Col-0, Sq-1, Nyl-7 and Tnz-1, one ribbon per dispensable gene two rows share: a gene some of the 27 accessions lack." src="/img/pangenes/chr5_stack.png" />
+<Figure caption="Chromosome 5 of Col-0, Sq-1, Nyl-7 and Tnz-1, one ribbon per dispensable gene, one some of the 27 accessions lack. They gather around the centromere." src="/img/pangenes/chr5_stack.png" />
 
 ## Reproduce it end to end
 
