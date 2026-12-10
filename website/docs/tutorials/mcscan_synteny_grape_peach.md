@@ -225,7 +225,7 @@ swapped:
 ```
 
 `MCScanAnchorsAdapter` and `MCScanSimpleAnchorsAdapter` read the whole file into
-memory, which MCScan output is small enough for.
+memory.
 
 ## View gene pairs and blocks in one synteny view
 

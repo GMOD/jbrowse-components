@@ -294,9 +294,8 @@ of the JBrowse assembly. The build script renames from each assembly's NCBI
 sequence report, so every assembly's chromosomes read `chr2L`, `chr2R` and the
 rest.
 
-The fly genome is small enough for one `minigraph` run over every chromosome at
-once, reference first so that its segments take rank 0, the earliest build
-order:
+We'll run `minigraph` once over every chromosome, reference first so that its
+segments take rank 0, the earliest build order:
 
 <!-- from: scripts/build_fly_pangenome.sh -->
 
