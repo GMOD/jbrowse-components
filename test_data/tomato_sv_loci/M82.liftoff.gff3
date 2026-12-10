@@ -79,7 +79,7 @@ chr1	Liftoff	exon	80018273	80018320	.	+	.	ID=exon_61;Parent=XM_004229818.5;extra
 chr1	Liftoff	CDS	80018273	80018320	.	+	.	ID=CDS_48;Parent=XM_004229818.5;extra_copy_number=0
 chr1	Liftoff	exon	80018589	80019069	.	+	.	ID=exon_62;Parent=XM_004229818.5;extra_copy_number=0
 chr1	Liftoff	CDS	80018589	80018723	.	+	.	ID=CDS_49;Parent=XM_004229818.5;extra_copy_number=0
-chr1	Liftoff	gene	80025217	80028709	.	+	.	ID=LOC101259089;Name=LOC101259089;coverage=1.0;sequence_ID=0.999;valid_ORFs=0;extra_copy_number=0;copy_num_ID=LOC101259089_0
+chr1	Liftoff	gene	80025217	80028709	.	+	.	ID=LOC101259089;Name=STM3;refseq_gene=LOC101259089;coverage=1.0;sequence_ID=0.999;valid_ORFs=0;extra_copy_number=0;copy_num_ID=LOC101259089_0
 chr1	Liftoff	mRNA	80025217	80028709	.	+	.	ID=XM_069287565.1;Parent=LOC101259089;Name=XM_069287565.1;matches_ref_protein=True;valid_ORF=False;missing_stop_codon=True;extra_copy_number=0
 chr1	Liftoff	exon	80025217	80025658	.	+	.	ID=exon_63;Parent=XM_069287565.1;extra_copy_number=0
 chr1	Liftoff	mRNA	80025681	80028709	.	+	.	ID=XM_069287568.1;Parent=LOC101259089;Name=XM_069287568.1;matches_ref_protein=True;valid_ORF=False;missing_stop_codon=True;extra_copy_number=0
@@ -116,7 +116,7 @@ chr1	Liftoff	gene	80043409	80043954	.	+	.	ID=LOC138340876;Name=LOC138340876;cove
 chr1	Liftoff	mRNA	80043409	80043954	.	+	.	ID=XR_011213718.1;Parent=LOC138340876;Name=XR_011213718.1;extra_copy_number=0
 chr1	Liftoff	exon	80043409	80043544	.	+	.	ID=exon_79;Parent=XR_011213718.1;extra_copy_number=0
 chr1	Liftoff	exon	80043635	80043954	.	+	.	ID=exon_80;Parent=XR_011213718.1;extra_copy_number=0
-chr1	Liftoff	gene	80047679	80051171	.	+	.	ID=LOC101259089_1;Name=LOC101259089;coverage=1.0;sequence_ID=0.999;valid_ORFs=0;extra_copy_number=1;copy_num_ID=LOC101259089_1
+chr1	Liftoff	gene	80047679	80051171	.	+	.	ID=LOC101259089_1;Name=STM3;refseq_gene=LOC101259089;coverage=1.0;sequence_ID=0.999;valid_ORFs=0;extra_copy_number=1;copy_num_ID=LOC101259089_1
 chr1	Liftoff	mRNA	80047679	80051171	.	+	.	ID=XM_069287565.1_1;Parent=LOC101259089_1;Name=XM_069287565.1;matches_ref_protein=True;valid_ORF=False;missing_stop_codon=True;extra_copy_number=1
 chr1	Liftoff	exon	80047679	80048120	.	+	.	ID=exon_63_1;Parent=XM_069287565.1_1;extra_copy_number=1
 chr1	Liftoff	mRNA	80048143	80051171	.	+	.	ID=XM_069287568.1_1;Parent=LOC101259089_1;Name=XM_069287568.1;matches_ref_protein=True;valid_ORF=False;missing_stop_codon=True;extra_copy_number=1
@@ -353,7 +353,7 @@ chr11	Liftoff	exon	59132899	59132989	.	-	.	ID=exon_51;Parent=XM_004251177.5;extr
 chr11	Liftoff	CDS	59132899	59132989	.	-	.	ID=CDS_51;Parent=XM_004251177.5;extra_copy_number=0
 chr11	Liftoff	exon	59133977	59134164	.	-	.	ID=exon_52;Parent=XM_004251177.5;extra_copy_number=0
 chr11	Liftoff	CDS	59133977	59134101	.	-	.	ID=CDS_52;Parent=XM_004251177.5;extra_copy_number=0
-chr11	Liftoff	gene	59141200	59141871	.	+	.	ID=LOC101262990;Name=LOC101262990;coverage=0.469;sequence_ID=0.468;valid_ORFs=0;extra_copy_number=0;copy_num_ID=LOC101262990_0;partial_mapping=True;low_identity=True
+chr11	Liftoff	gene	59141200	59141871	.	+	.	ID=LOC101262990;Name=CSR;refseq_gene=LOC101262990;coverage=0.469;sequence_ID=0.468;valid_ORFs=0;extra_copy_number=0;copy_num_ID=LOC101262990_0;partial_mapping=True;low_identity=True
 chr11	Liftoff	mRNA	59141200	59141871	.	+	.	ID=XM_069291313.1;Parent=LOC101262990;Name=XM_069291313.1;matches_ref_protein=False;valid_ORF=False;missing_stop_codon=True;extra_copy_number=0
 chr11	Liftoff	exon	59141200	59141871	.	+	.	ID=exon_53;Parent=XM_069291313.1;extra_copy_number=0
 chr11	Liftoff	CDS	59141216	59141871	.	+	.	ID=CDS_53;Parent=XM_069291313.1;extra_copy_number=0
@@ -570,7 +570,7 @@ chr3	Liftoff	exon	61696128	61696416	.	+	.	ID=exon_73;Parent=NM_001347338.1;extra
 chr3	Liftoff	CDS	61696128	61696228	.	+	.	ID=CDS_62;Parent=NM_001347338.1;extra_copy_number=0
 chr3	Liftoff	exon	61696128	61696422	.	+	.	ID=exon_74;Parent=NM_001347337.1;extra_copy_number=0
 chr3	Liftoff	CDS	61696128	61696228	.	+	.	ID=CDS_63;Parent=NM_001347337.1;extra_copy_number=0
-chr3	Liftoff	gene	61702581	61704930	.	-	.	ID=LOC101258933;Name=LOC101258933;coverage=1.0;sequence_ID=1.0;valid_ORFs=0;extra_copy_number=0;copy_num_ID=LOC101258933_0
+chr3	Liftoff	gene	61702581	61704930	.	-	.	ID=LOC101258933;Name=SlKLUH;refseq_gene=LOC101258933;coverage=1.0;sequence_ID=1.0;valid_ORFs=0;extra_copy_number=0;copy_num_ID=LOC101258933_0
 chr3	Liftoff	mRNA	61702581	61704930	.	-	.	ID=XM_004236016.5;Parent=LOC101258933;Name=XM_004236016.5;matches_ref_protein=True;valid_ORF=False;missing_stop_codon=True;extra_copy_number=0
 chr3	Liftoff	exon	61702581	61703477	.	-	.	ID=exon_75;Parent=XM_004236016.5;extra_copy_number=0
 chr3	Liftoff	CDS	61702875	61703477	.	-	.	ID=CDS_64;Parent=XM_004236016.5;extra_copy_number=0
@@ -659,7 +659,7 @@ chr3	Liftoff	exon	61736367	61736411	.	+	.	ID=exon_115_2;Parent=XM_004236015.5_2;
 chr3	Liftoff	exon	61736367	61736411	.	+	.	ID=exon_114_2;Parent=XM_010320565.4_2;extra_copy_number=2
 chr3	Liftoff	exon	61736634	61736935	.	+	.	ID=exon_117_2;Parent=XM_004236015.5_2;extra_copy_number=2
 chr3	Liftoff	exon	61736634	61736935	.	+	.	ID=exon_116_2;Parent=XM_010320565.4_2;extra_copy_number=2
-chr3	Liftoff	gene	61753027	61755376	.	-	.	ID=LOC101258933_2;Name=LOC101258933;coverage=1.0;sequence_ID=1.0;valid_ORFs=0;extra_copy_number=2;copy_num_ID=LOC101258933_2
+chr3	Liftoff	gene	61753027	61755376	.	-	.	ID=LOC101258933_2;Name=SlKLUH;refseq_gene=LOC101258933;coverage=1.0;sequence_ID=1.0;valid_ORFs=0;extra_copy_number=2;copy_num_ID=LOC101258933_2
 chr3	Liftoff	mRNA	61753027	61755376	.	-	.	ID=XM_004236016.5_2;Parent=LOC101258933_2;Name=XM_004236016.5;matches_ref_protein=True;valid_ORF=False;missing_stop_codon=True;extra_copy_number=2
 chr3	Liftoff	exon	61753027	61753923	.	-	.	ID=exon_75_2;Parent=XM_004236016.5_2;extra_copy_number=2
 chr3	Liftoff	CDS	61753321	61753923	.	-	.	ID=CDS_64_2;Parent=XM_004236016.5_2;extra_copy_number=2
@@ -748,7 +748,7 @@ chr3	Liftoff	exon	61786813	61786857	.	+	.	ID=exon_115_1;Parent=XM_004236015.5_1;
 chr3	Liftoff	exon	61786813	61786857	.	+	.	ID=exon_114_1;Parent=XM_010320565.4_1;extra_copy_number=1
 chr3	Liftoff	exon	61787080	61787381	.	+	.	ID=exon_117_1;Parent=XM_004236015.5_1;extra_copy_number=1
 chr3	Liftoff	exon	61787080	61787381	.	+	.	ID=exon_116_1;Parent=XM_010320565.4_1;extra_copy_number=1
-chr3	Liftoff	gene	61803473	61805822	.	-	.	ID=LOC101258933_1;Name=LOC101258933;coverage=1.0;sequence_ID=1.0;valid_ORFs=0;extra_copy_number=1;copy_num_ID=LOC101258933_1
+chr3	Liftoff	gene	61803473	61805822	.	-	.	ID=LOC101258933_1;Name=SlKLUH;refseq_gene=LOC101258933;coverage=1.0;sequence_ID=1.0;valid_ORFs=0;extra_copy_number=1;copy_num_ID=LOC101258933_1
 chr3	Liftoff	mRNA	61803473	61805822	.	-	.	ID=XM_004236016.5_1;Parent=LOC101258933_1;Name=XM_004236016.5;matches_ref_protein=True;valid_ORF=False;missing_stop_codon=True;extra_copy_number=1
 chr3	Liftoff	exon	61803473	61804369	.	-	.	ID=exon_75_1;Parent=XM_004236016.5_1;extra_copy_number=1
 chr3	Liftoff	CDS	61803767	61804369	.	-	.	ID=CDS_64_1;Parent=XM_004236016.5_1;extra_copy_number=1

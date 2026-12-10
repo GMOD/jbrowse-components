@@ -160,7 +160,7 @@ chr3	Liftoff	exon	61534927	61535215	.	+	.	ID=exon_73;Parent=NM_001347338.1;extra
 chr3	Liftoff	CDS	61534927	61535027	.	+	.	ID=CDS_62;Parent=NM_001347338.1;extra_copy_number=0
 chr3	Liftoff	exon	61534927	61535221	.	+	.	ID=exon_74;Parent=NM_001347337.1;extra_copy_number=0
 chr3	Liftoff	CDS	61534927	61535027	.	+	.	ID=CDS_63;Parent=NM_001347337.1;extra_copy_number=0
-chr3	Liftoff	gene	61541384	61543733	.	-	.	ID=LOC101258933;Name=LOC101258933;coverage=1.0;sequence_ID=1.0;valid_ORFs=0;extra_copy_number=0;copy_num_ID=LOC101258933_0
+chr3	Liftoff	gene	61541384	61543733	.	-	.	ID=LOC101258933;Name=SlKLUH;refseq_gene=LOC101258933;coverage=1.0;sequence_ID=1.0;valid_ORFs=0;extra_copy_number=0;copy_num_ID=LOC101258933_0
 chr3	Liftoff	mRNA	61541384	61543733	.	-	.	ID=XM_004236016.5;Parent=LOC101258933;Name=XM_004236016.5;matches_ref_protein=True;valid_ORF=False;missing_stop_codon=True;extra_copy_number=0
 chr3	Liftoff	exon	61541384	61542280	.	-	.	ID=exon_75;Parent=XM_004236016.5;extra_copy_number=0
 chr3	Liftoff	CDS	61541678	61542280	.	-	.	ID=CDS_64;Parent=XM_004236016.5;extra_copy_number=0
@@ -249,7 +249,7 @@ chr3	Liftoff	exon	61575170	61575214	.	+	.	ID=exon_115_1;Parent=XM_004236015.5_1;
 chr3	Liftoff	exon	61575170	61575214	.	+	.	ID=exon_114_1;Parent=XM_010320565.4_1;extra_copy_number=1
 chr3	Liftoff	exon	61575437	61575738	.	+	.	ID=exon_117_1;Parent=XM_004236015.5_1;extra_copy_number=1
 chr3	Liftoff	exon	61575437	61575738	.	+	.	ID=exon_116_1;Parent=XM_010320565.4_1;extra_copy_number=1
-chr3	Liftoff	gene	61591834	61594183	.	-	.	ID=LOC101258933_1;Name=LOC101258933;coverage=1.0;sequence_ID=1.0;valid_ORFs=0;extra_copy_number=1;copy_num_ID=LOC101258933_1
+chr3	Liftoff	gene	61591834	61594183	.	-	.	ID=LOC101258933_1;Name=SlKLUH;refseq_gene=LOC101258933;coverage=1.0;sequence_ID=1.0;valid_ORFs=0;extra_copy_number=1;copy_num_ID=LOC101258933_1
 chr3	Liftoff	mRNA	61591834	61594183	.	-	.	ID=XM_004236016.5_1;Parent=LOC101258933_1;Name=XM_004236016.5;matches_ref_protein=True;valid_ORF=False;missing_stop_codon=True;extra_copy_number=1
 chr3	Liftoff	exon	61591834	61592730	.	-	.	ID=exon_75_1;Parent=XM_004236016.5_1;extra_copy_number=1
 chr3	Liftoff	CDS	61592128	61592730	.	-	.	ID=CDS_64_1;Parent=XM_004236016.5_1;extra_copy_number=1

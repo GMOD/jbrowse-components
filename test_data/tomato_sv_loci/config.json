@@ -95,16 +95,25 @@
       }
     },
     {
+      "type": "FeatureTrack",
+      "trackId": "tomato_genes_MicroTom",
+      "name": "Micro-Tom RefSeq genes at the stacked loci",
+      "assemblyNames": ["GCF_036512215.1"],
+      "adapter": {
+        "type": "Gff3Adapter",
+        "uri": "MicroTom.refseq.gff3"
+      }
+    },
+    {
       "type": "GraphTrack",
-      "trackId": "tomato_minigraph_segments",
-      "name": "Tomato pangenome (rGFA segments)",
+      "trackId": "tomato_minigraph_walks",
+      "name": "Tomato assemblies through the pangenome, read from the walk file",
       "assemblyNames": ["GCF_036512215.1"],
       "adapter": {
         "type": "GfaTabixAdapter",
-        "uri": "https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph",
-        "format": 2,
+        "walksUri": "https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.MicroTom",
         "assemblyNameToPanSN": {
-          "GCF_036512215.1": "MicroTom"
+          "GCF_036512215.1": "MicroTom#1"
         }
       }
     },

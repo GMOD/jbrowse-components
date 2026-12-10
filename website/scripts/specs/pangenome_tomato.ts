@@ -9,6 +9,8 @@ import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
 const CONFIG = local('test_data/tomato_sv_loci/config.json')
 const MICROTOM = 'GCF_036512215.1'
 const GENES = 'GCF_036512215.1-ncbiRefSeq'
+// the same genes at the stacked loci, with CSR, SlKLUH and STM3 named
+const STACK_GENES = 'tomato_genes_MicroTom'
 
 // The CSR window on genomes.jbrowse.org's tomato page, the CSR / FW11.3
 // example in jb2hubs' pangenomeTomatoLoci.ts
@@ -92,7 +94,7 @@ function graphSpec({
               type: 'LinearBasicDisplay',
               height: 52,
             },
-            graphTrack('tomato_minigraph_segments', {
+            graphTrack('tomato_minigraph_walks', {
               layout: { mode: 'force' },
               nodes: { encoding: { color: { field: 'position' } } },
               height: graphHeight,
@@ -122,7 +124,9 @@ function stackSpec({ id, rows }: Locus): ScreenshotSpec {
             assembly,
             loc,
             tracks: [
-              assembly === MICROTOM ? GENES : `tomato_liftoff_${assembly}`,
+              assembly === MICROTOM
+                ? STACK_GENES
+                : `tomato_liftoff_${assembly}`,
             ],
           })),
           tracks: ['tomato_sv_loci_adjacent'],

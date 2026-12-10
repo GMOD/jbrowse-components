@@ -79,12 +79,12 @@ writes, which the session links below open from the JBrowse repository.
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                              | File                                                                                                                            |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Micro-Tom, as 2bit                                      | [GCF_036512215.1.2bit](https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.2bit)               |
-| The graph, as rGFA                                      | [tomato-microtom-minigraph.rgfa.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.rgfa.gz)               |
-| The graph's segments, filed by their place on Micro-Tom | [tomato-microtom-minigraph.graph.bed.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.graph.bed.gz)     |
-| Bubbles, where the assemblies' paths split and rejoin   | [tomato-microtom-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.bubbles.bed.gz) |
+| What it is                                                              | File                                                                                                                                  |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Micro-Tom, as 2bit                                                      | [GCF_036512215.1.2bit](https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.2bit)                     |
+| The graph, as rGFA                                                      | [tomato-microtom-minigraph.rgfa.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.rgfa.gz)                     |
+| Each assembly's walk through the graph, filed by its place on Micro-Tom | [tomato-microtom-minigraph.MicroTom.walks.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.MicroTom.walks.gz) |
+| Bubbles, where the assemblies' paths split and rejoin                   | [tomato-microtom-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.bubbles.bed.gz)       |
 
 </details>
 
@@ -145,20 +145,21 @@ the names the graph uses:
 }
 ```
 
-The graph names Micro-Tom's sequences `MicroTom#1#chr11`, so
-`assemblyNameToPanSN` maps the assembly to that prefix:
+The graph track reads the walk file, which lists each assembly's route through
+the graph; `walksUri` is the file's prefix. The graph names Micro-Tom's
+sequences `MicroTom#1#chr11`, so `assemblyNameToPanSN` maps the assembly to that
+prefix:
 
 ```json addtrack
 {
   "type": "GraphTrack",
-  "trackId": "tomato_minigraph_segments",
-  "name": "Tomato pangenome (rGFA segments)",
+  "trackId": "tomato_minigraph_walks",
+  "name": "Tomato assemblies through the pangenome, read from the walk file",
   "assemblyNames": ["GCF_036512215.1"],
   "adapter": {
     "type": "GfaTabixAdapter",
-    "uri": "https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph",
-    "format": 2,
-    "assemblyNameToPanSN": { "GCF_036512215.1": "MicroTom" }
+    "walksUri": "https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.MicroTom",
+    "assemblyNameToPanSN": { "GCF_036512215.1": "MicroTom#1" }
   }
 }
 ```
@@ -218,8 +219,11 @@ liftoff -copies -sc 0.98 -g MicroTom.gff3 -o M82.liftoff.gff3 M82.fa MicroTom.fa
 
 The script lifts both files back onto each assembly's whole chromosomes and
 writes a `config.json` with an assembly and a gene track for each row and one
-synteny track over every pair. The session below opens it; point `config=` at
-your copy:
+synteny track over every pair. The gene tracks name the genes this page is about
+_CSR_, _SlKLUH_ and _STM3_, from a three-line map at the top of the script, and
+keep RefSeq's id in `refseq_gene`. The session below opens it, with **Micro-Tom
+RefSeq genes at the stacked loci** on Micro-Tom's row; point `config=` at your
+copy:
 
 ```json session config=test_data/tomato_sv_loci/config.json
 {
@@ -232,7 +236,7 @@ your copy:
           {
             "assembly": "GCF_036512215.1",
             "loc": "chr11:60,708,001-60,726,000",
-            "tracks": ["GCF_036512215.1-ncbiRefSeq"]
+            "tracks": ["tomato_genes_MicroTom"]
           },
           {
             "assembly": "TS-623",
@@ -283,7 +287,7 @@ session above for these:
   {
     "assembly": "GCF_036512215.1",
     "loc": "chr3:61,600,001-61,720,000",
-    "tracks": ["GCF_036512215.1-ncbiRefSeq"]
+    "tracks": ["tomato_genes_MicroTom"]
   },
   {
     "assembly": "Heinz1706",
@@ -325,7 +329,7 @@ _STM3_ LOC101259089, a SOC1-like MADS-box gene, and _TM3_ LOC544075.
   {
     "assembly": "GCF_036512215.1",
     "loc": "chr1:81,250,001-81,350,000",
-    "tracks": ["GCF_036512215.1-ncbiRefSeq"]
+    "tracks": ["tomato_genes_MicroTom"]
   },
   {
     "assembly": "TS-60",
@@ -363,6 +367,10 @@ which keeps about 35 GB of sequence for the 20 assemblies. The second script:
 - lifts Micro-Tom's RefSeq genes onto every row with Liftoff
 - writes the alignments and genes on whole-chromosome coordinates, with a
   `config.json` that opens them
+
+The first script also writes the walk file: it maps each assembly onto the graph
+once more with `minigraph --vc`, one at a time, since each mapping holds the
+whole graph's index in memory.
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_tomato_pangenome.sh

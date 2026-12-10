@@ -38,6 +38,9 @@
 #           FETCH_ONLY=1 ... downloads and writes graph/*.pansn.fa, then stops
 #           before minigraph, so the fetch can run while the box is busy
 #
+# The walk file's mappings each hold the whole graph's index, about twice a
+# rice call's 18.7 GB, so give the run 48 GB.
+#
 # Every stage is skipped when its output exists, so a re-run resumes.
 
 set -euo pipefail
@@ -224,6 +227,32 @@ cd ..
 for f in graph/"$GRAPH".*; do
   case "$f" in *.txt | *.sizes) ;; *) cp -p "$f" . ;; esac
 done
+
+echo "== walks: map each assembly onto the graph once more, as segment ids"
+# minigraph's rGFA has no W lines, so --vc writes each alignment's path as
+# segment ids, and `gfa-to-tabix from-gaf` turns the alignments into W lines:
+# each node at the contig position its alignment's CIGAR gives, a new W line
+# where the contig and the nodes part by more than 1 kb, and Micro-Tom's walk
+# from its rank-0 segments. Each mapping loads the whole graph's index, so they
+# run one at a time.
+mkdir -p walks
+GAFS=()
+while read -r _ name; do
+  [ "$name" = "$REF" ] && continue
+  out="walks/$name.gaf"
+  if [ ! -s "$out" ]; then
+    minigraph -cxasm --vc -t "$THREADS" "graph/$GRAPH.rgfa.gz" \
+      "graph/$name.pansn.fa" >"$out.tmp" 2>"logs/walks.$name.log"
+    mv "$out.tmp" "$out"
+  fi
+  GAFS+=("$out")
+done <panel.tsv
+if [ ! -s "$GRAPH.$REF.walks.gz" ]; then
+  gfa-to-tabix from-gaf "graph/$GRAPH.rgfa.gz" "${GAFS[@]}" -o walks/walks.gfa.gz
+  # --walks: write tomato-microtom-minigraph.MicroTom.walks.gz and its index,
+  #   in Micro-Tom's coordinates
+  gfa-to-tabix walks/walks.gfa.gz --walks --refs "$REF" -o "$GRAPH"
+fi
 
 echo
 echo "Built in $PWD:"

@@ -108,7 +108,7 @@ chr11	Liftoff	exon	58992366	58992456	.	-	.	ID=exon_51;Parent=XM_004251177.5;extr
 chr11	Liftoff	CDS	58992366	58992456	.	-	.	ID=CDS_51;Parent=XM_004251177.5;extra_copy_number=0
 chr11	Liftoff	exon	58993449	58993636	.	-	.	ID=exon_52;Parent=XM_004251177.5;extra_copy_number=0
 chr11	Liftoff	CDS	58993449	58993573	.	-	.	ID=CDS_52;Parent=XM_004251177.5;extra_copy_number=0
-chr11	Liftoff	gene	59000560	59002113	.	+	.	ID=LOC101262990;Name=LOC101262990;coverage=1.0;sequence_ID=1.0;valid_ORFs=0;extra_copy_number=0;copy_num_ID=LOC101262990_0
+chr11	Liftoff	gene	59000560	59002113	.	+	.	ID=LOC101262990;Name=CSR;refseq_gene=LOC101262990;coverage=1.0;sequence_ID=1.0;valid_ORFs=0;extra_copy_number=0;copy_num_ID=LOC101262990_0
 chr11	Liftoff	mRNA	59000560	59002113	.	+	.	ID=XM_069291313.1;Parent=LOC101262990;Name=XM_069291313.1;matches_ref_protein=True;valid_ORF=False;missing_stop_codon=True;extra_copy_number=0
 chr11	Liftoff	exon	59000560	59002113	.	+	.	ID=exon_53;Parent=XM_069291313.1;extra_copy_number=0
 chr11	Liftoff	CDS	59000638	59001912	.	+	.	ID=CDS_53;Parent=XM_069291313.1;extra_copy_number=0

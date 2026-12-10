@@ -79,7 +79,7 @@ chr1	Liftoff	exon	80798281	80798328	.	+	.	ID=exon_61;Parent=XM_004229818.5;extra
 chr1	Liftoff	CDS	80798281	80798328	.	+	.	ID=CDS_48;Parent=XM_004229818.5;extra_copy_number=0
 chr1	Liftoff	exon	80798597	80799077	.	+	.	ID=exon_62;Parent=XM_004229818.5;extra_copy_number=0
 chr1	Liftoff	CDS	80798597	80798731	.	+	.	ID=CDS_49;Parent=XM_004229818.5;extra_copy_number=0
-chr1	Liftoff	gene	80805225	80808717	.	+	.	ID=LOC101259089;Name=LOC101259089;coverage=1.0;sequence_ID=0.999;valid_ORFs=0;extra_copy_number=0;copy_num_ID=LOC101259089_0
+chr1	Liftoff	gene	80805225	80808717	.	+	.	ID=LOC101259089;Name=STM3;refseq_gene=LOC101259089;coverage=1.0;sequence_ID=0.999;valid_ORFs=0;extra_copy_number=0;copy_num_ID=LOC101259089_0
 chr1	Liftoff	mRNA	80805225	80808717	.	+	.	ID=XM_069287565.1;Parent=LOC101259089;Name=XM_069287565.1;matches_ref_protein=True;valid_ORF=False;missing_stop_codon=True;extra_copy_number=0
 chr1	Liftoff	exon	80805225	80805666	.	+	.	ID=exon_63;Parent=XM_069287565.1;extra_copy_number=0
 chr1	Liftoff	mRNA	80805689	80808717	.	+	.	ID=XM_069287568.1;Parent=LOC101259089;Name=XM_069287568.1;matches_ref_protein=True;valid_ORF=False;missing_stop_codon=True;extra_copy_number=0

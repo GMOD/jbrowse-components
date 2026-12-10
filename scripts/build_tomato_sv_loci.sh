@@ -47,6 +47,13 @@ THREADS="${THREADS:-8}"
 REF=MicroTom
 GENARK=https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1
 
+# the genes the loci are about, under the names the papers use; RefSeq's id
+# stays in refseq_gene. STM3's is inferred: the SOC1-like MADS-box gene beside
+# TM3 (LOC544075), duplicated 22 kb apart in M82
+GENE_NAMES="LOC101262990 CSR
+LOC101258933 SlKLUH
+LOC101259089 STM3"
+
 LOCI="csr chr11 60690001 60740000 MicroTom,TS-623,Heinz1706,M82
 fw32 chr3 61600001 61720000 MicroTom,Heinz1706,VF36,M82
 sb1 chr1 81250001 81350000 MicroTom,TS-60,M82,Heinz1706"
@@ -112,11 +119,13 @@ print(f"{min(s[0] for s in near) + 1}-{max(s[1] for s in near)}")')
   # the window's genes as GFF3 on the window's own coordinates, with the gene
   # lines Liftoff lifts and the GTF lacks
   ref_gff="lift/$locus.$REF.gff3"
-  python3 - refseq.gtf "$chrom" "$start" "$end" "$REF#1#$chrom:$start-$end" >"$ref_gff" <<'PY'
+  GENE_NAMES="$GENE_NAMES" python3 - refseq.gtf "$chrom" "$start" "$end" "$REF#1#$chrom:$start-$end" >"$ref_gff" <<'PY'
+import os
 import re
 import sys
 
 gtf, chrom, start, end, seqid = sys.argv[1:]
+names = dict(line.split() for line in os.environ['GENE_NAMES'].splitlines())
 offset, end = int(start) - 1, int(end)
 genes, rows = {}, []
 for line in open(gtf):
@@ -136,7 +145,8 @@ for line in open(gtf):
         rows.append((s, f[2], e, f[6], f[7], f'Parent={tx}'))
 print('##gff-version 3')
 for gene, (s, e, strand) in genes.items():
-    rows.append((s, 'gene', e, strand, '.', f'ID={gene};Name={gene}'))
+    name = f'{names[gene]};refseq_gene={gene}' if gene in names else gene
+    rows.append((s, 'gene', e, strand, '.', f'ID={gene};Name={name}'))
 order = {'gene': 0, 'mRNA': 1, 'exon': 2, 'CDS': 3}
 for s, kind, e, strand, phase, attrs in sorted(rows, key=lambda r: (r[0], order[r[1]])):
     print(f'{seqid}\tRefSeq\t{kind}\t{s}\t{e}\t.\t{strand}\t{phase}\t{attrs}')
@@ -180,7 +190,7 @@ with open('adjacent.paf') as src, open('tomato_sv_loci.paf', 'w') as dst:
         f[7], f[8] = str(int(f[7]) + to), str(int(f[8]) + to)
         dst.write('\t'.join(f) + '\n')
 
-rows = {line.split('\t')[1] for line in open('rows.tsv')} - {'MicroTom'}
+rows = {line.split('\t')[1] for line in open('rows.tsv')}
 genes = {}
 for path in sorted(glob.glob('lift/*.gff3')):
     name = path.split('/')[-1].split('.')[1]
@@ -196,7 +206,8 @@ for path in sorted(glob.glob('lift/*.gff3')):
         genes.setdefault(name, []).append(f)
 for name, lines in genes.items():
     lines.sort(key=lambda f: (f[0], int(f[3])))
-    with open(f'{name}.liftoff.gff3', 'w') as fh:
+    out = 'MicroTom.refseq.gff3' if name == 'MicroTom' else f'{name}.liftoff.gff3'
+    with open(out, 'w') as fh:
         fh.write('##gff-version 3\n')
         fh.writelines('\t'.join(f) + '\n' for f in lines)
 
@@ -276,15 +287,21 @@ config = {
             },
         },
         {
+            'type': 'FeatureTrack',
+            'trackId': 'tomato_genes_MicroTom',
+            'name': 'Micro-Tom RefSeq genes at the stacked loci',
+            'assemblyNames': ['GCF_036512215.1'],
+            'adapter': {'type': 'Gff3Adapter', 'uri': 'MicroTom.refseq.gff3'},
+        },
+        {
             'type': 'GraphTrack',
-            'trackId': 'tomato_minigraph_segments',
-            'name': 'Tomato pangenome (rGFA segments)',
+            'trackId': 'tomato_minigraph_walks',
+            'name': 'Tomato assemblies through the pangenome, read from the walk file',
             'assemblyNames': ['GCF_036512215.1'],
             'adapter': {
                 'type': 'GfaTabixAdapter',
-                'uri': graph,
-                'format': 2,
-                'assemblyNameToPanSN': {'GCF_036512215.1': 'MicroTom'},
+                'walksUri': f'{graph}.MicroTom',
+                'assemblyNameToPanSN': {'GCF_036512215.1': 'MicroTom#1'},
             },
         },
         {
@@ -330,4 +347,4 @@ with open('config.json', 'w') as fh:
     fh.write('\n')
 PY
 
-echo "Wrote $(pwd)/tomato_sv_loci.paf, <name>.liftoff.gff3, <name>.chrom.sizes and config.json"
+echo "Wrote $(pwd)/tomato_sv_loci.paf, MicroTom.refseq.gff3, <name>.liftoff.gff3, <name>.chrom.sizes and config.json"
