@@ -2541,7 +2541,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
   },
 
   // Each of sheep chr1-3 above the two cattle chromosomes it aligns to, in
-  // sheep order, so every ribbon fans from one sheep chromosome to a pair.
+  // the order they lie along it, so the ribbons fan out without crossing.
   {
     mode: 'url',
     name: 'genomes_synteny/cattle_sheep_fusions',
@@ -2558,17 +2558,19 @@ export const syntenySpecs: ScreenshotSpec[] = [
             {
               assembly: 'GCF_016772045.2',
               displayedRegionNames: ['chr1', 'chr2', 'chr3'],
+              hideNoTracksActive: true,
             },
             {
               assembly: 'bosTau9',
               displayedRegionNames: [
-                'chr1',
                 'chr3',
-                'chr2',
+                'chr1',
                 'chr8',
-                'chr5',
+                'chr2',
                 'chr11',
+                'chr5',
               ],
+              hideNoTracksActive: true,
             },
           ],
         },
@@ -2577,7 +2579,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 240000,
     viewportWidth: 1400,
-    viewportHeight: 560,
+    viewportHeight: 620,
   },
 
   // One dotplot per haplotype: both on one y axis double every diagonal.
