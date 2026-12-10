@@ -85,7 +85,7 @@ function toCytoband(f: Feature): Cytoband {
     start: f.get('start'),
     end: f.get('end'),
     name: f.get('name'),
-    stain: f.get('type') || 'n/a',
+    stain: String(f.get('gieStain')),
   }
 }
 

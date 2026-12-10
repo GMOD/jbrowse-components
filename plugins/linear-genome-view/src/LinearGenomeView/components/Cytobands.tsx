@@ -47,8 +47,8 @@ function triangleLeft(x: number, y: number, width: number, height: number) {
 }
 
 const { domain, range } = UNIVERSAL_FIELD_PRESETS.gieStain.scale
-const stainColors = new Map<string, string>(
-  domain.map((stain, i) => [stain, range[i] ?? 'black']),
+const stainColors = new Map<string, string | undefined>(
+  domain.map((stain, i) => [stain, range[i]]),
 )
 
 // assemblies without Giemsa stains (e.g. dm6's numbered polytene divisions)

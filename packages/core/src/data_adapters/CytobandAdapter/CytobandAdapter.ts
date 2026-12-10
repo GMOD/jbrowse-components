@@ -38,7 +38,7 @@ export default class CytobandAdapter extends BaseFeatureDataAdapter<CytobandAdap
       : ''
     const features = text
       .split(/\n|\r\n|\r/)
-      .filter(f => !!f.trim() && !f.startsWith('#'))
+      .filter(line => !!line.trim() && !line.startsWith('#'))
       .map(parseLine)
     return Map.groupBy(features, f => f.get('refName'))
   }

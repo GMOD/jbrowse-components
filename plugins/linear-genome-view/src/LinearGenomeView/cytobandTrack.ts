@@ -2,25 +2,7 @@ import { readConfObject } from '@jbrowse/core/configuration'
 import { getSession, isSessionWithAddSessionTrack } from '@jbrowse/core/util'
 
 import type { LinearGenomeViewModel } from './model.ts'
-
-function cytobandAssemblies(view: LinearGenomeViewModel) {
-  const { assemblyManager } = getSession(view)
-  return view.assemblyNames.flatMap(name => {
-    const assembly = assemblyManager.get(name)
-    const conf = assembly?.configuration
-    return assembly && conf && assembly.cytobandsByRefName.size > 0
-      ? [
-          {
-            displayName: assembly.displayName,
-            trackConf: cytobandTrackConf(
-              assembly.name,
-              readConfObject(conf, ['cytobands', 'adapter']),
-            ),
-          },
-        ]
-      : []
-  })
-}
+import type { SessionWithAddSessionTrack } from '@jbrowse/core/util'
 
 function cytobandTrackConf(assemblyName: string, adapter: unknown) {
   return {
@@ -38,20 +20,44 @@ function cytobandTrackConf(assemblyName: string, adapter: unknown) {
   }
 }
 
+function openCytobandTrack(
+  view: LinearGenomeViewModel,
+  session: SessionWithAddSessionTrack,
+  trackConf: ReturnType<typeof cytobandTrackConf>,
+) {
+  if (!session.tracks.some(t => t.trackId === trackConf.trackId)) {
+    session.addSessionTrackConf(trackConf)
+  }
+  void view.launchTrack(trackConf.trackId)
+}
+
 export function cytobandTrackMenuItems(view: LinearGenomeViewModel) {
   const session = getSession(view)
+  const { assemblyNames } = view
   return isSessionWithAddSessionTrack(session)
-    ? cytobandAssemblies(view).map(({ displayName, trackConf: conf }) => ({
-        label:
-          view.assemblyNames.length > 1
-            ? `Open cytoband track (${displayName})`
-            : 'Open cytoband track',
-        onClick: () => {
-          if (!session.tracks.some(t => t.trackId === conf.trackId)) {
-            session.addSessionTrackConf(conf)
-          }
-          void view.launchTrack(conf.trackId)
-        },
-      }))
+    ? assemblyNames.flatMap(name => {
+        const assembly = session.assemblyManager.get(name)
+        const conf = assembly?.configuration
+        return conf && assembly.cytobandsByRefName.size > 0
+          ? [
+              {
+                label:
+                  assemblyNames.length > 1
+                    ? `Open cytoband track (${assembly.displayName})`
+                    : 'Open cytoband track',
+                onClick: () => {
+                  openCytobandTrack(
+                    view,
+                    session,
+                    cytobandTrackConf(
+                      name,
+                      readConfObject(conf, ['cytobands', 'adapter']),
+                    ),
+                  )
+                },
+              },
+            ]
+          : []
+      })
     : []
 }
