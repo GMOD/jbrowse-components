@@ -6,7 +6,6 @@ import {
   cutNear,
   graphAndLanesDrawn,
   graphTrack,
-  lanesTrack,
   local,
 } from './graph-fixtures.ts'
 import { pageTrack } from './pageTrack.ts'
@@ -243,7 +242,11 @@ function riceLanesSpec({
               data: { limits: { bp: cutNear(graphSpan) } },
             }),
             { trackId: rice.genes, height: 60 },
-            lanesTrack(RICE_LANES, lanes, laneHeight),
+            {
+              trackId: RICE_LANES,
+              rows: { kept: lanes },
+              height: laneHeight * (lanes.length + 1),
+            },
           ],
         },
       ],
@@ -374,6 +377,24 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     loc: PUP1_LOC,
     lanes: ['IR64', 'Kasalath', 'PI653432'],
     graphSpan: PUP1_SPAN,
+  }),
+  riceLanesSpec({
+    name: 'pangenome/probe_rice_pup1_wide',
+    loc: 'chr12:15,862,401-15,867,500',
+    lanes: ['IR64', 'Kasalath', 'PI653432'],
+    graphSpan: 5100,
+  }),
+  riceLanesSpec({
+    name: 'pangenome/probe_rice_sd1_lanes',
+    loc: 'chr1:39,008,001-39,020,000',
+    lanes: ['IR64', 'Kasalath', 'PI653432'],
+    graphSpan: 12_000,
+  }),
+  riceLanesSpec({
+    name: 'pangenome/probe_rice_qsw5_lanes',
+    loc: 'chr5:5,374,001-5,390,000',
+    lanes: ['IR64', 'Kasalath', 'PI653432'],
+    graphSpan: 16_000,
   }),
   // ALEN 1978 (dm6), then 12748 (Canton-S_A1's form), 7257, 17241
   // (BOG1_A2's), 40016 (BER1_B1's), 8042 (RVC3_B4's), 5256. In the walk
