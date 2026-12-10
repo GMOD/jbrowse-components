@@ -13,7 +13,7 @@ C57BL/6J mice lack exons 7 to 11 of _Nnt_, an in-frame deletion that removes the
 protein and makes the strain glucose intolerant
 ([Freeman et al. 2006](https://doi.org/10.2337/db06-0358)). The GRCm39 reference
 is itself C57BL/6J, so in a `minigraph` graph of mouse strains built on GRCm39
-the deletion appears as an insertion that the other strains carry. The mouse
+the deletion appears as an insertion that the other strains have. The mouse
 strain pangenome is that graph, built from inbred and wild-derived strain
 assemblies, most of them from
 [Helmy et al. (2026)](https://doi.org/10.1016/j.xgen.2025.101074), plus
