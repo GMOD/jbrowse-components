@@ -257,6 +257,11 @@ color means one dS wherever the view goes; the menu has no field for them:
 
 <Figure caption="Oat against itself over groups 4, 5 and 7, each homoeolog pair colored by dS on a pinned ramp." src="/img/homoeolog_synteny/oat_ds.png" links="Open this view=homoeolog_synteny/oat_ds" />
 
+Off the diagonal of each group, the C chromosomes pair with A and D chromosomes
+of the other two groups. Kamal et al. (2022) mapped the inter-subgenome
+translocations of the Sang cultivar, and give groups 4, 5 and 7 an ancestral
+state for each subgenome lineage separately (their Extended Data Fig. 5a).
+
 **dN/dS** on the palette button colors each pair by the ratio instead.
 
 ## Reproduce it end to end
@@ -291,6 +296,8 @@ npx --yes serve oat_homoeologs_build/jbrowse2  # then open the printed URL
 
 - Avni et al. (2025).
   [A pangenome and pantranscriptome of hexaploid oat](https://doi.org/10.1038/s41586-025-09676-7)
+- Kamal et al. (2022).
+  [The mosaic oat genome gives insights into a uniquely healthy cereal crop](https://doi.org/10.1038/s41586-022-04732-y)
 - Nei and Gojobori (1986).
   [Simple methods for estimating the numbers of synonymous and nonsynonymous nucleotide substitutions](https://doi.org/10.1093/oxfordjournals.molbev.a040410)
 - Tang et al. (2024).
