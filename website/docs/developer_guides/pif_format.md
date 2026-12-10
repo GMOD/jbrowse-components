@@ -259,23 +259,27 @@ pair (`minimap2 -X`, a curated PAF) has nothing to drop.
 
 ## Preprocessing with rustybam
 
-Optional, for large or messy PAFs (millions of short alignments, soft-clipped
-overhangs, inconsistent strand orientation):
+Optional, for PAFs where duplications or inversions leave the same query bases
+aligned by more than one record:
 
 ```bash
 minimap2 -cx asm5 --eqx reference.fa query.fa \
   | rb trim-paf \
   | rb break-paf --max-size 10000 \
-  | rb orient \
   | rb filter --paired-len 1000 \
   | jbrowse make-pif /dev/stdin --out alignment.pif.gz
 ```
 
-Tags pass through to both tiers, and `make-pif` alone is sufficient.
-[SafFire](https://github.com/mrvollger/SafFire) documents the rationale for each
-step. `rb break-paf --max-size N` splits the alignments themselves, so both
-tiers inherit the same pieces, where `--coarse` keeps a large indel inside one
-row as a wedge in both.
+`rb trim-paf` cuts each query overlap where the overlapping CIGARs score best,
+so every query base aligns once (Mirchandani and Vollger 2026,
+[doi:10.1093/bioinformatics/btag799](https://doi.org/10.1093/bioinformatics/btag799)).
+It writes only the `cg` and `id` tags, so minimap2's `NM`, `tp` and the rest are
+gone by the time `make-pif` reads the file. `rb break-paf --max-size N` splits
+the alignments themselves, so both tiers inherit the same pieces, where
+`--coarse` keeps a large indel inside one row as a wedge in both. Leave out
+`rb orient`: it appends `+` or `-` to every query name, which then matches no
+assembly. [SafFire](https://github.com/vollgerlab/SafFire) documents the
+rationale for each step.
 
 ## Configuration
 
