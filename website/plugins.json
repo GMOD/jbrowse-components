@@ -9,12 +9,12 @@
       "tags": ["plug-and-play", "alignment"],
       "license": "Apache License 2.0",
       "image": "https://raw.githubusercontent.com/GMOD/jbrowse-plugin-list/main/img/msaview-screenshot-fs8.png",
-      "esmUrl": "https://jbrowse.org/plugins/jbrowse-plugin-msaview/6.2.0/dist/jbrowse-plugin-msaview.esm.js",
+      "esmUrl": "https://jbrowse.org/plugins/jbrowse-plugin-msaview/6.2.1/dist/jbrowse-plugin-msaview.esm.js",
       "versions": [
         {
-          "pluginVersion": "6.2.0",
+          "pluginVersion": "6.2.1",
           "jbrowseRange": ">=5.0.0",
-          "esmUrl": "https://jbrowse.org/plugins/jbrowse-plugin-msaview/6.2.0/dist/jbrowse-plugin-msaview.esm.js"
+          "esmUrl": "https://jbrowse.org/plugins/jbrowse-plugin-msaview/6.2.1/dist/jbrowse-plugin-msaview.esm.js"
         }
       ],
       "latestUrl": "https://jbrowse.org/plugins/jbrowse-plugin-msaview/latest/dist/jbrowse-plugin-msaview.esm.js"
@@ -174,12 +174,12 @@
       "tags": ["needs-setup", "protein", "structure"],
       "license": "MIT",
       "image": "https://raw.githubusercontent.com/GMOD/jbrowse-plugin-list/main/img/protein3d-fs8.png",
-      "esmUrl": "https://jbrowse.org/plugins/jbrowse-plugin-protein3d/4.1.0/dist/jbrowse-plugin-protein3d.esm.js",
+      "esmUrl": "https://jbrowse.org/plugins/jbrowse-plugin-protein3d/5.0.0/dist/jbrowse-plugin-protein3d.esm.js",
       "versions": [
         {
-          "pluginVersion": "4.1.0",
+          "pluginVersion": "5.0.0",
           "jbrowseRange": ">=5.0.0",
-          "esmUrl": "https://jbrowse.org/plugins/jbrowse-plugin-protein3d/4.1.0/dist/jbrowse-plugin-protein3d.esm.js"
+          "esmUrl": "https://jbrowse.org/plugins/jbrowse-plugin-protein3d/5.0.0/dist/jbrowse-plugin-protein3d.esm.js"
         }
       ],
       "latestUrl": "https://jbrowse.org/plugins/jbrowse-plugin-protein3d/latest/dist/jbrowse-plugin-protein3d.esm.js"
@@ -223,7 +223,7 @@
       "versions": [
         {
           "pluginVersion": "1.3.1",
-          "jbrowseRange": "*",
+          "jbrowseRange": "<5.0.0",
           "url": "https://jbrowse.org/plugins/@apollo-annotation/jbrowse-plugin-apollo/1.3.1/dist/jbrowse-plugin-apollo.umd.production.min.js",
           "integrity": "sha384-Qq7XIG6RQX3zLxl7PCHz28TiRH8dHkgfWQCIqsZNx8MpFeHraAH3o34lGDZcbCsN"
         }
@@ -238,14 +238,14 @@
       "location": "https://github.com/cmdcolin/jbrowse-plugin-tview",
       "tags": ["bring-your-own-data", "alignment"],
       "license": "MIT",
-      "url": "https://jbrowse.org/plugins/jbrowse-plugin-tview/3.7.0/dist/jbrowse-plugin-tview.umd.production.min.js",
-      "integrity": "sha384-aLekMA8PCo/Khvp6qiJMEMVyO88gPOLhCITgRbjJMNJtdjRpL/Ht7PUeVpZuH9Yf",
+      "url": "https://jbrowse.org/plugins/jbrowse-plugin-tview/3.7.1/dist/jbrowse-plugin-tview.umd.production.min.js",
+      "integrity": "sha384-9FV3eDjfc2OVVEBpQ1ttx85XSHiLLZNNg+xO8qXbQUFdsrdEoZfU3odUc9k5kjvu",
       "versions": [
         {
-          "pluginVersion": "3.7.0",
+          "pluginVersion": "3.7.1",
           "jbrowseRange": ">=5.0.0",
-          "url": "https://jbrowse.org/plugins/jbrowse-plugin-tview/3.7.0/dist/jbrowse-plugin-tview.umd.production.min.js",
-          "integrity": "sha384-aLekMA8PCo/Khvp6qiJMEMVyO88gPOLhCITgRbjJMNJtdjRpL/Ht7PUeVpZuH9Yf"
+          "url": "https://jbrowse.org/plugins/jbrowse-plugin-tview/3.7.1/dist/jbrowse-plugin-tview.umd.production.min.js",
+          "integrity": "sha384-9FV3eDjfc2OVVEBpQ1ttx85XSHiLLZNNg+xO8qXbQUFdsrdEoZfU3odUc9k5kjvu"
         }
       ],
       "latestUrl": "https://jbrowse.org/plugins/jbrowse-plugin-tview/latest/dist/jbrowse-plugin-tview.umd.production.min.js"
@@ -259,12 +259,12 @@
       "tags": ["bring-your-own-data", "pangenome"],
       "license": "GPL-3.0-or-later",
       "image": "https://raw.githubusercontent.com/GMOD/jbrowse-plugin-list/main/img/graphgenomeview.png",
-      "esmUrl": "https://jbrowse.org/plugins/jbrowse-plugin-graphgenomeviewer/11.4.1/dist/jbrowse-plugin-graphgenomeviewer.esm.js",
+      "esmUrl": "https://jbrowse.org/plugins/jbrowse-plugin-graphgenomeviewer/11.5.0/dist/jbrowse-plugin-graphgenomeviewer.esm.js",
       "versions": [
         {
-          "pluginVersion": "11.4.1",
+          "pluginVersion": "11.5.0",
           "jbrowseRange": ">=5.0.0",
-          "esmUrl": "https://jbrowse.org/plugins/jbrowse-plugin-graphgenomeviewer/11.4.1/dist/jbrowse-plugin-graphgenomeviewer.esm.js"
+          "esmUrl": "https://jbrowse.org/plugins/jbrowse-plugin-graphgenomeviewer/11.5.0/dist/jbrowse-plugin-graphgenomeviewer.esm.js"
         }
       ],
       "latestUrl": "https://jbrowse.org/plugins/jbrowse-plugin-graphgenomeviewer/latest/dist/jbrowse-plugin-graphgenomeviewer.esm.js"
@@ -278,14 +278,14 @@
       "tags": ["needs-setup", "sequence", "remote-api"],
       "license": "Apache-2.0",
       "unlisted": true,
-      "url": "https://jbrowse.org/plugins/jbrowse-plugin-blat/1.1.1/dist/jbrowse-plugin-blat.umd.production.min.js",
-      "integrity": "sha384-CDv23Q0H7NFLIp+ZRD1u2M7+03VM65Uv+wDQ7sYOTledC0xS4oDlxVZA1hlDwvo2",
+      "url": "https://jbrowse.org/plugins/jbrowse-plugin-blat/1.1.2/dist/jbrowse-plugin-blat.umd.production.min.js",
+      "integrity": "sha384-XNSJ5aO2HgcaLHyGv8sT4B+eOpzZpnl35OMMb5CgUZBjwnyQftKxY0zJ6Q3gWEsQ",
       "versions": [
         {
-          "pluginVersion": "1.1.1",
+          "pluginVersion": "1.1.2",
           "jbrowseRange": "*",
-          "url": "https://jbrowse.org/plugins/jbrowse-plugin-blat/1.1.1/dist/jbrowse-plugin-blat.umd.production.min.js",
-          "integrity": "sha384-CDv23Q0H7NFLIp+ZRD1u2M7+03VM65Uv+wDQ7sYOTledC0xS4oDlxVZA1hlDwvo2"
+          "url": "https://jbrowse.org/plugins/jbrowse-plugin-blat/1.1.2/dist/jbrowse-plugin-blat.umd.production.min.js",
+          "integrity": "sha384-XNSJ5aO2HgcaLHyGv8sT4B+eOpzZpnl35OMMb5CgUZBjwnyQftKxY0zJ6Q3gWEsQ"
         }
       ],
       "latestUrl": "https://jbrowse.org/plugins/jbrowse-plugin-blat/latest/dist/jbrowse-plugin-blat.umd.production.min.js"
