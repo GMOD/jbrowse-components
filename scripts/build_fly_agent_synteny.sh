@@ -56,9 +56,9 @@ fi
 
 # ── Align, query first ───────────────────────────────────────────────────────
 # The largest chromosome measures 2.4% divergence (de:f), past asm10's 1%.
-# --cs writes the difference string the PIF index carries.
+# --eqx splits CIGAR matches (=) from mismatches (X).
 if [ ! -f sim_vs_mau.paf ]; then
-  minimap2 -t "${THREADS:-8}" -cx asm20 --cs mau.fa.gz sim.fa.gz > sim_vs_mau.paf
+  minimap2 -t "${THREADS:-8}" -cx asm20 --eqx mau.fa.gz sim.fa.gz > sim_vs_mau.paf
 fi
 
 # make-pif writes <stem>.pif.gz and its .tbi next to the input

@@ -2,15 +2,14 @@
 title: Driving JBrowse with an AI agent (two Drosophila genomes)
 sidebar_label: AI agent (two fly genomes)
 description:
-  Ask an AI agent, in plain words, to align two species that have no published
-  alignment, build the views, and find where the two genomes run in opposite
-  directions
+  Ask an AI agent, in plain words, to align two fruit fly species, build the
+  views, and find where the two genomes run in opposite directions
 guide_category: Tutorials
 tutorial_category: Automation
 ---
 
-An AI agent, given four requests in plain words, aligns two fruit fly species
-that have no published alignment and inspects the result in JBrowse Desktop. We
+An AI agent, given four requests in plain words, aligns two species of the
+_Drosophila simulans_ complex and inspects the result in JBrowse Desktop. We
 type the requests one at a time and ask the agent to:
 
 - align the two genomes with minimap2 and open them side by side, genes and all
@@ -82,8 +81,8 @@ The agent runs this aligner command:
 
 ```bash
 # asm20: the two species diverge past the 1% asm10 allows
-# --cs: writes the difference string the index below carries
-minimap2 -t 8 -cx asm20 --cs mau.fa.gz sim.fa.gz > sim_vs_mau.paf
+# --eqx: split CIGAR matches (=) from mismatches (X)
+minimap2 -t 8 -cx asm20 --eqx mau.fa.gz sim.fa.gz > sim_vs_mau.paf
 ```
 
 The alignment takes several minutes, so the request asks the agent to run it in
@@ -156,7 +155,7 @@ alignment file, not from the dotplot, and show me the numbers.
 At whole-genome zoom a reverse-strand block a few hundred kilobases wide is a
 few pixels, and asked without "from the alignment file" the agent describes the
 dotplot instead. The request asks for numbers from the PAF: aligned bases per
-arm, split by strand, at mapping quality (MAPQ) 30 or better:
+arm, split by strand:
 
 ```bash
 awk -F'\t' '
@@ -167,8 +166,8 @@ BEGIN {
   for (i = 1; i in a; i += 2) q[a[i]] = a[i+1]
   for (i = 1; i in b; i += 2) t[b[i]] = b[i+1]
 }
-# $12 is MAPQ, $5 the strand, $4-$3 the aligned length on the query
-$12 >= 30 && ($1 in q) && ($6 in t) && q[$1] == t[$6] {
+# $5 is the strand, $4-$3 the aligned length on the query
+($1 in q) && ($6 in t) && q[$1] == t[$6] {
   aligned[q[$1]] += $4 - $3
   if ($5 == "-") reverse[q[$1]] += $4 - $3
 }
