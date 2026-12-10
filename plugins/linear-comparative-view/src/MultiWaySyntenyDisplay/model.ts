@@ -219,6 +219,7 @@ import {
   KEY_LINE_PX,
   drawnRibbonScales,
   keyRowsOf,
+  mergeSharedFieldKey,
   stackGeneKey,
 } from './legend.ts'
 import { laneLocusMenuItems, multiWayTrackMenuItems } from './menus.ts'
@@ -2677,11 +2678,30 @@ export function stateModelFactory(
             },
           ),
         ]
+        const drawn = drawnRibbonScales(
+          [...scales, ...this.laneSequenceScales],
+          self.ribbonGeometry.colors,
+        ).filter(scale => !colorScaleIsEmpty(scale))
+        const sharedField =
+          self.geneColorField !== undefined &&
+          self.geneColorField === self.ribbonColorField
+            ? self.geneColorField
+            : undefined
         return [
-          ...drawnRibbonScales(
-            [...scales, ...this.laneSequenceScales],
-            self.ribbonGeometry.colors,
-          ).filter(scale => !colorScaleIsEmpty(scale)),
+          ...(sharedField === undefined
+            ? drawn
+            : mergeSharedFieldKey(
+                drawn,
+                self.geneColorSettings.color.legend.title ??
+                  getConf(self, [
+                    'ribbons',
+                    'encoding',
+                    'color',
+                    'legend',
+                    'title',
+                  ]) ??
+                  sharedField,
+              )),
           ...constantKeyScales(
             laneLayerMarks(self.configuration.laneLayers),
             () => true,

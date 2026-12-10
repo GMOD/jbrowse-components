@@ -905,6 +905,75 @@ test('the ribbon key lists only the orientations a ribbon draws, and nothing whe
   expect(ribbonLabels()).toEqual(['Inverted vs lane above'])
 })
 
+test('genes and ribbons painted by one field in the same colors key once, under the field', () => {
+  const { display } = createDisplayWithSession({
+    syntenyAdapter: {
+      type: 'MCScanBlocksAdapter',
+      attributeColumns: ['pangene'],
+    },
+    rpc: () => new Promise(() => {}),
+  })
+  const color = {
+    field: 'pangene',
+    scale: { domain: ['core', 'dispensable'], range: ['#b8c4d0', '#e6550d'] },
+  }
+  setConf(display, ['encoding', 'color'], color)
+  setConf(display, ['ribbons', 'encoding', 'color'], color)
+  display.setLaneGenes(
+    new Map([
+      [
+        'volvox',
+        {
+          key: display.laneGenesFetchSpecs[0]!.key,
+          genes: ['core', 'dispensable'].map(
+            (pangene, i) =>
+              new LaneGene(
+                new SimpleFeature({
+                  uniqueId: `g${i}`,
+                  name: `gene${i}`,
+                  refName: 'ctgA',
+                  start: 100 + i * 200,
+                  end: 200 + i * 200,
+                  type: 'gene',
+                  pangene,
+                }),
+              ),
+          ),
+        },
+      ],
+    ]),
+    display.laneGenesFetchSpecs,
+    display.anchorAssemblyName,
+  )
+  display.setFeatures([
+    new SimpleFeature({
+      uniqueId: 'one',
+      refName: 'ctgA',
+      start: 100,
+      end: 300,
+      strand: 1,
+      pangene: 'core',
+      mate: {
+        assemblyName: 'volvox_random',
+        refName: 'ctgB',
+        start: 100,
+        end: 300,
+      },
+    }),
+  ])
+  display.setLaneFrames(
+    0,
+    new Map([['volvox_random', decisionOn('ctgB', 200)]]),
+  )
+  expect(display.ribbonGeometry.colors.size).toBeGreaterThan(0)
+  expect(display.colorScales.map(s => s.id)).not.toContain('ribbons')
+  const genes = display.colorScales.find(s => s.id === 'genes')
+  expect(genes?.title).toBe('pangene')
+  expect(
+    genes?.kind === 'categorical' ? genes.entries.map(e => e.value) : [],
+  ).toEqual(['core', 'dispensable'])
+})
+
 test('a graph source keys its ribbons by the graph nodes they share, not by orientation', () => {
   const { display } = createDisplayWithSession({
     syntenyAdapter: { type: 'BatchingGraphAdapter' },
