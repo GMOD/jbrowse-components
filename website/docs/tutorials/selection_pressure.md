@@ -274,6 +274,10 @@ dN/dS. The build script's default session is the same view.
 
 <Figure caption="Human against rhesus macaque on chromosome 12, each ribbon an ortholog pair colored by dN/dS." src="/img/selection_pressure/lysozyme.png" />
 
+_LYZ_ stands out against its neighbours. Messier and Stewart (1997) found an
+episode of adaptive evolution in lysozyme on the lineage leading to the
+hominoids, one of the two lineages the human-rhesus pair spans.
+
 Click a ribbon for its synonymous count and Fisher p in the detail panel.
 
 ## Reproduce it end to end
@@ -304,6 +308,8 @@ npx --yes serve primate_selection_build/jbrowse2  # then open the printed URL
 
 ## Citations
 
+- Messier and Stewart (1997).
+  [Episodic adaptive evolution of primate lysozymes](https://doi.org/10.1038/385151a0)
 - Nei and Gojobori (1986).
   [Simple methods for estimating the numbers of synonymous and nonsynonymous nucleotide substitutions](https://doi.org/10.1093/oxfordjournals.molbev.a040410)
 - Tang et al. (2024).
