@@ -14,17 +14,17 @@ along the chromosomes. OrthoFinder infers orthogroups, sets of genes descended
 from one ancestral gene, from protein similarity alone. An orthogroup contains
 every copy of a gene, so where a genome doubled or tripled, one region of a
 relative without that duplication pairs with two or three regions of it. The
-examples are bread wheat's three subgenomes, maize, zebrafish and tomato, with
-the fruit flies as a lineage with one copy. We:
+examples are bread wheat's three subgenomes and maize's two, with the fruit
+flies as a lineage with one copy. We:
 
 - run OrthoFinder and convert the orthogroups to a `.blocks` table that JBrowse
   reads
 - load the `wheat` orthogroups as a synteny track, stack tauschii over bread
   wheat, and color each link by its tauschii chromosome
-- open four more sets the same way (grasses, vertebrates, nightshades and
-  drosophila) at one locus each, three of them also as multi-way lanes under one
-  genome, and chain the drosophila orthogroups into MCScanX blocks loaded as a
-  PAF track
+- chain the wheat and durum orthogroups into MCScanX collinear blocks, which
+  pair each subgenome with its own, and load them as a PAF track
+- open two more sets the same way (grasses and drosophila), each also as
+  multi-way lanes under one genome
 - open a gene's orthogroup as a protein alignment under its gene tree, beside
   the genome, with the MSA view plugin
 - run the same build on a FASTA and GFF3 per genome of your own
@@ -76,13 +76,11 @@ the [build script](#reproduce-it-end-to-end) first for the local files the track
 configs name, or follow the same commands on
 [your own genomes](#your-own-genomes).
 
-| What it is                                                               | File                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`vertebrates`**: human, chicken, frog, gar, zebrafish                  | [GCF_000001405.40](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_000001405.40/), [GCF_016699485.2](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_016699485.2/), [GCF_000004195.4](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_000004195.4/), [GCF_000242695.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_000242695.1/), [GCF_000002035.6](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_000002035.6/) |
-| **`grasses`**: rice, sorghum, maize, brachypodium, setaria               | [GCF_001433935.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_001433935.1/), [GCF_000003195.3](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_000003195.3/), [GCF_902167145.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_902167145.1/), [GCF_000005505.3](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_000005505.3/), [GCF_000263155.2](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_000263155.2/)   |
-| **`wheat`**: tauschii, wheat, urartu, durum, emmer                       | [GCF_002575655.3](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_002575655.3/), [GCF_018294505.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_018294505.1/), [GCF_003073215.2](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_003073215.2/), [GCA_900231445.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_900231445.1/), [GCF_002162155.2](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_002162155.2/)   |
-| **`drosophila`**: melanogaster, simulans, yakuba, pseudoobscura, virilis | [GCF_000001215.4](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_000001215.4/), [GCF_016746395.2](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_016746395.2/), [GCF_016746365.2](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_016746365.2/), [GCF_009870125.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_009870125.1/), [GCF_030788295.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_030788295.1/)   |
-| **`solanaceae`**: tomato, potato, pepper, tobacco, coffee                | [GCF_036512215.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_036512215.1/), [GCA_020169535.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_020169535.1/), [GCF_002878395.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_002878395.1/), [GCF_001879085.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_001879085.1/), [GCA_900059795.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_900059795.1/)   |
+| What it is                                                               | File                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **`grasses`**: rice, sorghum, maize, brachypodium, setaria               | [GCF_001433935.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_001433935.1/), [GCF_000003195.3](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_000003195.3/), [GCF_902167145.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_902167145.1/), [GCF_000005505.3](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_000005505.3/), [GCF_000263155.2](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_000263155.2/) |
+| **`wheat`**: tauschii, wheat, urartu, durum, emmer                       | [GCF_002575655.3](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_002575655.3/), [GCF_018294505.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_018294505.1/), [GCF_003073215.2](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_003073215.2/), [GCA_900231445.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_900231445.1/), [GCF_002162155.2](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_002162155.2/) |
+| **`drosophila`**: melanogaster, simulans, yakuba, pseudoobscura, virilis | [GCF_000001215.4](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_000001215.4/), [GCF_016746395.2](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_016746395.2/), [GCF_016746365.2](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_016746365.2/), [GCF_009870125.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_009870125.1/), [GCF_030788295.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_030788295.1/) |
 
 ## Run OrthoFinder and build the blocks table {#producing-the-blocks-table}
 
@@ -95,60 +93,36 @@ history:
 - durum, domesticated tetraploid, A+B
 - wild emmer, durum's wild tetraploid ancestor
 
-The other four sets run the same commands on their own proteomes. For wheat:
+The other sets run the same commands on their own proteomes. For wheat:
 
 <!-- from: scripts/build_orthofinder_synteny.sh -->
 
 ```bash
 # -og stops after the orthogroups, skipping the gene trees and the species
-# tree, which this table does not use and which are most of the runtime.
+# tree, which are most of the runtime.
 # -S diamond picks the aligner; -t is threads.
 orthofinder -f proteomes -og -S diamond -t "$(getconf _NPROCESSORS_ONLN)"
 ```
 
-The run writes
-`proteomes/OrthoFinder/Results_<date>/Orthogroups/Orthogroups.tsv`, which the
-next command reduces to one gene id per cell:
+With `-og`, OrthoFinder 3 writes
+`proteomes/OrthoFinder/Results_<date>/Orthogroups/MCL_Orthogroups.tsv`. A run to
+the end writes `Orthogroups.tsv` instead, from the gene trees, which OrthoFinder
+calls more accurate; the hosted sets used it. The next command reduces either to
+one gene id per cell, with the columns in `--bed` order:
 
 <!-- from: scripts/build_orthofinder_synteny.sh -->
 
 ```bash
 orthologs2jbrowse orthofinder Orthogroups.tsv -o tauschii.blocks \
-  --bed tauschii=tauschii.bed --bed wheat=wheat.bed --bed durum=durum.bed \
-  --bed emmer=emmer.bed --bed urartu=urartu.bed \
+  --bed tauschii=tauschii.bed --bed wheat=wheat.bed --bed urartu=urartu.bed \
+  --bed durum=durum.bed --bed emmer=emmer.bed \
   --max-copies 4
 ```
 
-`blockAssemblies` must match the column order the converter prints.
-`--assembly COLUMN=NAME` renames a column:
-
-```bash
-orthologs2jbrowse orthofinder Orthogroups.tsv -o tauschii.blocks \
-  --bed tauschii=tauschii.bed --bed wheat=wheat.bed \
-  --assembly wheat=bread_wheat
-```
-
-### Choose how a duplicated gene is drawn {#what-to-do-with-a-duplicated-gene}
-
-In `Orthogroups.tsv` each cell lists one genome's genes in an orthogroup, so two
-genes in one cell have no single ribbon. `--pick` chooses among three
-treatments:
-
-| `--pick`           | A rice gene with two maize orthologs                         | Use when                                                  |
-| ------------------ | ------------------------------------------------------------ | --------------------------------------------------------- |
-| `first`            | one ribbon, to whichever maize gene OrthoFinder listed first | you want maximum coverage and accept the arbitrary choice |
-| `expand` (default) | two ribbons, one per maize copy                              | the duplication is part of what you are looking at        |
-| `single`           | no ribbon                                                    | you want a strictly one-to-one table                      |
-
-Where both genomes of a band hold copies, `expand` pairs them in the order
-OrthoFinder listed them. A cell over `--max-copies` counts as a family and
-contributes no row (`0` keeps every cell):
-
-```bash
-orthologs2jbrowse orthofinder Orthogroups.tsv -o tauschii.blocks \
-  --bed tauschii=tauschii.bed --bed wheat=wheat.bed \
-  --pick single --max-copies 2
-```
+A duplicated gene becomes a row per copy. Between two duplicated genomes, such
+as wheat and durum, the copies pair in the order OrthoFinder listed them, and
+about half those links join different subgenomes. A cell holding more than
+`--max-copies` genes counts as a gene family and contributes no row.
 
 ### Match gene ids between the table and the BEDs
 
@@ -192,7 +166,9 @@ genome from a GFF3 that uses the assembly's refNames,
 
 ## Load the wheat orthogroups as a synteny track
 
-One track backs each pair of adjacent rows in the stack:
+One track backs each pair of adjacent rows in the stack. List `bedLocations` in
+the order of `assemblyNames`, which is the order the `--bed` arguments gave the
+table's columns:
 
 ```json addtrack
 {
@@ -203,20 +179,16 @@ One track backs each pair of adjacent rows in the stack:
   "adapter": {
     "type": "MCScanBlocksAdapter",
     "uri": "tauschii.blocks.gz",
-    "blockAssemblies": ["durum", "emmer", "tauschii", "urartu", "wheat"],
     "bedLocations": [
-      "durum.bed.gz",
-      "emmer.bed.gz",
       "tauschii.bed.gz",
+      "wheat.bed.gz",
       "urartu.bed.gz",
-      "wheat.bed.gz"
+      "durum.bed.gz",
+      "emmer.bed.gz"
     ]
   }
 }
 ```
-
-A mismatch between `blockAssemblies` and the column order the converter printed
-raises a track error naming both lists.
 
 ## Stack tauschii over wheat {#stacking-the-wheat-genomes}
 
@@ -267,13 +239,95 @@ A session over the hosted wheat config opens the same view:
 
 ### Narrow wheat to 4A against the D genome
 
+Wheat 4A carries a segment of 5AL and one of 7BS, translocated onto it during
+wheat's history (Devos et al. 1995), so it pairs with tauschii 4, 5 and 7.
 Navigate the wheat row to `4A` alone, keeping **Query sequence**:
 
 <Figure caption="Aegilops tauschii's D-genome chromosomes over wheat 4A. Color by → Query sequence colors each chromosome differently." src="/img/orthofinder_synteny/wheat_4a.png" />
 
+## Chain wheat and durum into collinear blocks {#collinear-blocks}
+
+Stack durum over wheat with `wheat_orthogroups` in the band. Navigate both rows
+to `1A 1B` and pick **Query sequence** in the palette button menu. The diagonals
+are copies paired across subgenomes, durum 1A with wheat 1B and durum 1B with
+wheat 1A:
+
+<Figure caption="Durum 1A and 1B over wheat 1A and 1B from the wheat orthogroups track, each link colored by its durum chromosome." src="/img/orthofinder_synteny/wheat_durum_orthogroups.png" />
+
+An orthogroup is an unordered list of related genes.
+[MCScanX](https://github.com/wyp1125/MCScanX)'s `MCScanX_h` chains ortholog
+pairs that keep their order into collinear blocks. Start by writing every gene
+pair an orthogroup holds between wheat and durum:
+
+<!-- from: scripts/build_orthofinder_synteny.sh -->
+
+```bash
+# every wheat-durum pair in an orthogroup, each copy of a duplicated gene
+# included, so MCScanX_h chains whichever copies keep their order
+orthologs2jbrowse orthofinder Orthogroups.tsv -o tauschii.blocks \
+  --homology wheat:durum=x.homology
+```
+
+`MCScanX_h` also reads `x.gff`, four columns per gene (chromosome, gene id,
+start, end) with each chromosome name prefixed by a two-letter code for its
+genome, written from the two BEDs:
+
+```bash
+awk -v OFS='\t' '{ print "aa" $1, $4, $2 + 1, $3 }' wheat.bed > x.gff
+awk -v OFS='\t' '{ print "bb" $1, $4, $2 + 1, $3 }' durum.bed >> x.gff
+```
+
+<!-- from: scripts/build_orthofinder_synteny.sh -->
+
+```bash
+# -s 10: a block holds at least 10 gene pairs
+# -m 24: at most 24 genes skipped between two pairs of a block
+# -g 0: a skipped gene costs nothing, so -s alone sets the size cutoff
+# -b 2: blocks between the two genomes only, none within one
+# -a: write the .collinearity file and skip the HTML
+MCScanX_h x -a -b 2 -s 10 -m 24 -g 0
+```
+
+Convert the blocks to PAF, one line per block, with each sequence named for its
+assembly (`wheat#1#1A`). For wheat the build script adds
+`--drop-overlapped-blocks`, which keeps the densest of any blocks that overlap
+on either genome:
+
+<!-- from: scripts/build_orthofinder_synteny.sh -->
+
+```bash
+orthologs2jbrowse mcscanx --gff x.gff --collinearity x.collinearity \
+  --species aa=wheat --species bb=durum \
+  --paf wheat.durum.paf \
+  --chrom-sizes wheat=wheat.chrom.sizes \
+  --chrom-sizes durum=durum.chrom.sizes
+```
+
+One track over the concatenated PAF files of every pair supplies the links for
+every band of a stack:
+
+```json addtrack
+{
+  "type": "SyntenyTrack",
+  "trackId": "wheat_blocks",
+  "name": "Wheat collinear blocks (MCScanX)",
+  "assemblyNames": ["tauschii", "wheat", "urartu", "durum", "emmer"],
+  "adapter": {
+    "type": "MultiGenomePAFAdapter",
+    "uri": "https://jbrowse.org/demos/orthofinder_wheat/wheat.blocks.paf.gz",
+    "assemblyNames": ["tauschii", "wheat", "urartu", "durum", "emmer"]
+  }
+}
+```
+
+Pick `wheat_blocks` in the band instead. Each durum chromosome now pairs with
+the wheat chromosome of its own subgenome:
+
+<Figure caption="The same rows from the wheat_blocks track, one ribbon per collinear block." src="/img/orthofinder_synteny/wheat_durum_blocks.png" />
+
 ## Open rice against two maize copies {#grasses}
 
-The other four sets build with `bash build_orthofinder_synteny.sh <set>`
+The other sets build with `bash build_orthofinder_synteny.sh <set>`
 ([Reproduce it end to end](#reproduce-it-end-to-end)), and each has a hosted
 config at `https://jbrowse.org/demos/orthofinder_<set>/config.json`.
 
@@ -334,48 +388,6 @@ grass.
 
 <Video src="/media/synteny/multiway_launch_stack.mp4" caption="Launching a stack from the lane track: the track menu entry, the dialog's row checkboxes, and Replace current view." />
 
-## Open gar against two zebrafish copies {#vertebrates}
-
-The teleost fishes, zebrafish among them, descend from a genome duplication that
-spotted gar branched off before (Braasch et al. 2016). Open the `vertebrates`
-config and stack gar over zebrafish, with `vertebrates_orthogroups` in the band.
-Then:
-
-- Navigate the gar row to `LG11` and leave zebrafish whole.
-- Pick **Target sequence** in the palette button menu to color each link by its
-  zebrafish chromosome.
-- Uncheck **Off-screen mates** in the settings menu, which otherwise labels the
-  zebrafish genes whose gar partners sit on other gar chromosomes.
-
-<Figure caption="Gar LG11 over the whole zebrafish genome from the vertebrates orthogroups track, each link colored by its zebrafish chromosome." src="/img/orthofinder_synteny/vertebrates.png" />
-
-### Open human HOXD against four vertebrates
-
-Open human at `2:176,090,000-176,290,000`, the _HOXD_ cluster of body-axis
-patterning genes, with the orthogroups track on the
-[multi-way synteny display](/docs/user_guides/multiway_synteny_display). The
-display draws a lane (one horizontal strip per genome) for each of chicken,
-frog, gar and zebrafish under the human genes.
-
-<Figure caption="The human HOXD cluster over four vertebrate lanes from one orthogroups track, each lane with the genes annotated in that genome." src="/img/multiway_synteny/vertebrate_hox_lanes.png" />
-
-## Open coffee against three tomato copies {#nightshades}
-
-Tomato, potato and pepper share a whole-genome triplication that coffee lacks
-(Tomato Genome Consortium 2012; Denoeud et al. 2014). Open the `solanaceae`
-config and stack tomato over coffee over tomato, with `solanaceae_orthogroups`
-in both bands. Then:
-
-- Navigate the rows to `7:66,700,000-70,550,000`, `VII:24,200,000-28,800,000`
-  and `10:850,000-2,400,000[rev] 12:4,600,000-6,900,000`: one tomato copy above
-  coffee and the other two below.
-- Pick **Reference** in the palette button menu to color each link by its tomato
-  chromosome.
-- Uncheck **Off-screen mates** in the settings menu, which otherwise marks the
-  coffee genes whose other partners fall outside the windows.
-
-<Figure caption="One coffee window between three tomato windows from the solanaceae orthogroups track, links colored by tomato chromosome." src="/img/orthofinder_synteny/solanaceae.png" />
-
 ## Stack the flies around melanogaster {#drosophila}
 
 The `drosophila` set stacks _D. melanogaster_ with close relatives _D. simulans_
@@ -409,97 +421,13 @@ this window.
 
 <Figure caption="Melanogaster 3L over four Drosophila lanes from one orthogroups track." src="/img/multiway_synteny/drosophila_lanes.png" />
 
-### Chain the orthogroups into collinear blocks {#collinear-blocks}
-
-An orthogroup is an unordered list of related genes.
-[MCScanX](https://github.com/wyp1125/MCScanX)'s `MCScanX_h` chains ortholog
-pairs that keep their order into collinear blocks. Start by writing every gene
-pair an orthogroup holds between two flies:
-
-<!-- from: scripts/build_orthofinder_synteny.sh -->
-
-```bash
-# every melanogaster-simulans pair in an orthogroup, each copy of a duplicated
-# gene included, so MCScanX_h chains whichever copies keep their order
-orthologs2jbrowse orthofinder Orthogroups.tsv -o melanogaster.blocks \
-  --homology melanogaster:simulans=x.homology
-```
-
-`MCScanX_h` also reads `x.gff`, four columns per gene (chromosome, gene id,
-start, end) with each chromosome name prefixed by a two-letter code for its
-genome, written from the two BEDs:
-
-```bash
-awk -v OFS='\t' '{ print "aa" $1, $4, $2 + 1, $3 }' melanogaster.bed > x.gff
-awk -v OFS='\t' '{ print "bb" $1, $4, $2 + 1, $3 }' simulans.bed >> x.gff
-```
-
-<!-- from: scripts/build_orthofinder_synteny.sh -->
-
-```bash
-# -s 10: a block holds at least 10 gene pairs
-# -m 24: at most 24 genes skipped between two pairs of a block
-# -g 0: a skipped gene costs nothing, so -s alone sets the size cutoff
-# -b 2: blocks between the two genomes only, none within one
-# -a: write the .collinearity file and skip the HTML
-MCScanX_h x -a -b 2 -s 10 -m 24 -g 0
-```
-
-Convert the blocks to PAF, one line per block, with each sequence named for its
-assembly (`melanogaster#1#2L`):
-
-<!-- from: scripts/build_orthofinder_synteny.sh -->
-
-```bash
-orthologs2jbrowse mcscanx --gff x.gff --collinearity x.collinearity \
-  --species aa=melanogaster --species bb=simulans \
-  --paf melanogaster.simulans.paf \
-  --chrom-sizes melanogaster=melanogaster.chrom.sizes \
-  --chrom-sizes simulans=simulans.chrom.sizes
-```
-
-One track over the concatenated PAF files of every pair supplies the links for
-every band of a stack:
-
-```json addtrack
-{
-  "type": "SyntenyTrack",
-  "trackId": "drosophila_blocks",
-  "name": "Drosophila collinear blocks (MCScanX)",
-  "assemblyNames": [
-    "melanogaster",
-    "simulans",
-    "yakuba",
-    "pseudoobscura",
-    "virilis"
-  ],
-  "adapter": {
-    "type": "MultiGenomePAFAdapter",
-    "uri": "https://jbrowse.org/demos/orthofinder_drosophila/drosophila.blocks.paf.gz",
-    "assemblyNames": [
-      "melanogaster",
-      "simulans",
-      "yakuba",
-      "pseudoobscura",
-      "virilis"
-    ]
-  }
-}
-```
-
-Stack the flies in the same order as above and pick `drosophila_blocks` for
-every band:
-
-<Figure caption="The same stack from the drosophila_blocks track, one ribbon per collinear block." src="/img/orthofinder_synteny/drosophila_blocks.png" />
-
 ## Open an orthogroup's alignment and gene tree {#orthogroup-alignments}
 
 Run past the orthogroup step, OrthoFinder also aligns each orthogroup and infers
 a gene tree for each orthogroup of four or more genes, and the
 [MSA view plugin](https://github.com/GMOD/jbrowse-plugin-msaview) opens them
 from a gene on the genome. Every set's config includes them, and the MSA view
-opens from the top genome of each stack: melanogaster, rice, human, tomato or
-tauschii.
+opens from the top genome of each stack: tauschii, rice or melanogaster.
 
 Open melanogaster at the `l(2)gl` gene:
 
@@ -697,11 +625,7 @@ MAXSEQ=60 MAXCOPIES=6 bash build_orthofinder_synteny.sh wheat
   [MCScanX: a toolkit for detection and evolutionary analysis of gene synteny and collinearity](https://doi.org/10.1093/nar/gkr1293)
 - Schnable et al. (2009).
   [The B73 maize genome: complexity, diversity, and dynamics](https://doi.org/10.1126/science.1178534)
-- Braasch et al. (2016).
-  [The spotted gar genome illuminates vertebrate evolution and facilitates human-teleost comparisons](https://doi.org/10.1038/ng.3526)
-- Tomato Genome Consortium (2012).
-  [The tomato genome sequence provides insights into fleshy fruit evolution](https://doi.org/10.1038/nature11119)
-- Denoeud et al. (2014).
-  [The coffee genome provides insight into the convergent evolution of caffeine biosynthesis](https://doi.org/10.1126/science.1255274)
+- Devos, Dubcovsky, Dvořák, Chinoy and Gale (1995).
+  [Structural evolution of wheat chromosomes 4A, 5A, and 7B and its impact on recombination](https://doi.org/10.1007/BF00220890)
 - Richards et al. (2005).
   [Comparative genome sequencing of Drosophila pseudoobscura: chromosomal, gene, and cis-element evolution](https://doi.org/10.1101/gr.3059305)
