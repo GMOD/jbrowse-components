@@ -1,0 +1,66 @@
+{
+  "assemblies": [
+    {
+      "name": "bosTau9",
+      "displayName": "Cattle (bosTau9, ARS-UCD1.2)",
+      "aliases": ["ARS-UCD1.2"],
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "bosTau9-refseq",
+        "adapter": {
+          "type": "TwoBitAdapter",
+          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/bosTau9/bigZips/bosTau9.2bit",
+          "chromSizes": "https://jbrowse.org/ucsc/bosTau9/bosTau9.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "adapter": {
+          "type": "RefNameAliasAdapter",
+          "uri": "https://jbrowse.org/ucsc/bosTau9/bosTau9.chromAlias.txt"
+        }
+      }
+    },
+    {
+      "name": "GCF_016772045.2",
+      "displayName": "Sheep (ARS-UI_Ramb_v3.0)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "GCF_016772045.2-refseq",
+        "adapter": {
+          "type": "TwoBitAdapter",
+          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/016/772/045/GCF_016772045.2/GCF_016772045.2.2bit",
+          "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/016/772/045/GCF_016772045.2/GCF_016772045.2.chrom.sizes.txt"
+        }
+      },
+      "refNameAliases": {
+        "adapter": {
+          "type": "RefNameAliasAdapter",
+          "refNameColumnHeaderName": "ucsc",
+          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/016/772/045/GCF_016772045.2/GCF_016772045.2.chromAlias.txt"
+        }
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "type": "SyntenyTrack",
+      "trackId": "bosTau9_to_GCF_016772045.2_liftOver",
+      "name": "bosTau9 to sheep (OAR_USU_Benz2616 2023) (GCF_016772045.2) liftOver",
+      "assemblyNames": ["bosTau9", "GCF_016772045.2"],
+      "adapter": {
+        "type": "PairwiseIndexedPAFAdapter",
+        "targetAssembly": "bosTau9",
+        "queryAssembly": "GCF_016772045.2",
+        "pifGzLocation": {
+          "uri": "https://jbrowse.org/ucsc/bosTau9/liftOver/bosTau9ToGCF_016772045.2.over.pif.gz"
+        },
+        "index": {
+          "location": {
+            "uri": "https://jbrowse.org/ucsc/bosTau9/liftOver/bosTau9ToGCF_016772045.2.over.pif.gz.csi"
+          },
+          "indexType": "CSI"
+        }
+      }
+    }
+  ]
+}

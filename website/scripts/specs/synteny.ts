@@ -2540,6 +2540,46 @@ export const syntenySpecs: ScreenshotSpec[] = [
     liveLabel: 'Open the five haplotypes at 17q21.31',
   },
 
+  // Each of sheep chr1-3 above the two cattle chromosomes it aligns to, in
+  // sheep order, so every ribbon fans from one sheep chromosome to a pair.
+  {
+    mode: 'url',
+    name: 'genomes_synteny/cattle_sheep_fusions',
+    url: sessionSpec('test_data/cattle_sheep_synteny/config.json', {
+      views: [
+        {
+          type: 'LinearSyntenyView',
+          tracks: [['bosTau9_to_GCF_016772045.2_liftOver']],
+          encoding: { color: 'strand' },
+          mark: { interpolate: 'bump' },
+          filter: [{ field: 'length', gte: 100_000 }],
+          levelHeights: [320],
+          views: [
+            {
+              assembly: 'GCF_016772045.2',
+              displayedRegionNames: ['chr1', 'chr2', 'chr3'],
+            },
+            {
+              assembly: 'bosTau9',
+              displayedRegionNames: [
+                'chr1',
+                'chr3',
+                'chr2',
+                'chr8',
+                'chr5',
+                'chr11',
+              ],
+            },
+          ],
+        },
+      ],
+    }),
+    readySelector: displayPainted('synteny_canvas'),
+    readyTimeout: 240000,
+    viewportWidth: 1400,
+    viewportHeight: 560,
+  },
+
   // One dotplot per haplotype: both on one y axis double every diagonal.
   {
     mode: 'url',
