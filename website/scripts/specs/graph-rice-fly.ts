@@ -1,7 +1,14 @@
 import { displayPainted, displaySettled } from '@jbrowse/browser-test-utils'
 
 import { PARK_CURSOR, sessionSpec } from '../screenshot-spec-helpers.ts'
-import { GRAPH_DRAWN, cutNear, graphTrack, local } from './graph-fixtures.ts'
+import {
+  GRAPH_DRAWN,
+  cutNear,
+  graphAndLanesDrawn,
+  graphTrack,
+  lanesTrack,
+  local,
+} from './graph-fixtures.ts'
 import { pageTrack } from './pageTrack.ts'
 
 import type { Annotation, ScreenshotSpec } from '../screenshot-spec-types.ts'
@@ -201,6 +208,54 @@ function threadsSpec({
   }
 }
 
+// The graph, then the reference's genes over the lanes, so the two rows of gene
+// glyphs line up.
+function riceLanesSpec({
+  name,
+  loc,
+  lanes,
+  graphSpan,
+  graphHeight = 360,
+  laneHeight = 110,
+}: {
+  name: string
+  loc: string
+  lanes: string[]
+  graphSpan: number
+  graphHeight?: number
+  laneHeight?: number
+}): ScreenshotSpec {
+  return {
+    mode: 'url',
+    name,
+    url: sessionSpec(CONFIG, {
+      views: [
+        {
+          type: 'LinearGenomeView',
+          id: `${name.replace('/', '-')}-lgv`,
+          assembly: rice.assembly,
+          loc,
+          tracks: [
+            graphTrack(rice.graph, {
+              layout: { mode: 'force', spread: 'compress' },
+              nodes: { encoding: { color: { field: 'position' } } },
+              height: graphHeight,
+              data: { limits: { bp: cutNear(graphSpan) } },
+            }),
+            { trackId: rice.genes, height: 60 },
+            lanesTrack(RICE_LANES, lanes, laneHeight),
+          ],
+        },
+      ],
+    }),
+    readySelector: graphAndLanesDrawn(RICE_LANES),
+    readyTimeout: 300000,
+    viewportWidth: 1400,
+    viewportHeight: 330 + graphHeight + laneHeight * (lanes.length + 1),
+    tooltip: 'hide',
+  }
+}
+
 const rowCallout = (
   species: Species,
   loc: string,
@@ -251,8 +306,11 @@ const graphCallout = (
 })
 
 const SD1_RECORD = 'chr1:39,013,200'
+// The Pup1 record alone on AGIS-1.0, between the bubbles either side
+const PUP1_LOC = 'chr12:15,866,141-15,866,870'
+const PUP1_SPAN = 730
+const RICE_LANES = 'rice_lanes'
 const QSW5_RECORD = 'chr5:5,380,100'
-const PUP1_RECORD = 'chr12:15,866,630'
 const CYP28D1_RECORD = 'chr2L:5,211,800'
 const PEEL1_RECORD = 'chrI:2,348,000'
 const SUP35_RECORD = 'chrIII:11,120,000'
@@ -307,26 +365,15 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       ),
     ],
   }),
-  // One record, nine alleles: AGIS-1.0's 39 bp path (Balilla alone), a second
-  // 39 bp path (allele 1, IR64 among its 29), and seven insertions of 46 to
-  // 89 kb, a color each, which the legend names with their ALEN. Kasalath and
-  // SL190 share the 88,924 bp one.
-  locusSpec({
+  // Kasalath and PI653432 carry the 88.9 and 66.2 kb insertions, each holding
+  // a PSTOL1 that miniprot places at 99.7% and 100% identity; IR64 has a 39 bp
+  // path there and no PSTOL1, as AGIS-1.0 does. Each lane is aligned to the
+  // one above it.
+  riceLanesSpec({
     name: 'pangenome/rice_pup1',
-    species: rice,
-    loc: 'chr12:15,866,141-15,866,870',
-    sortAt: 15_866_620,
-    genes: false,
-    annotations: [
-      rowCallout(
-        rice,
-        PUP1_RECORD,
-        'IR64',
-        "39 bp, no insertion (not AGIS-1.0's path)",
-        -120,
-      ),
-      rowCallout(rice, PUP1_RECORD, 'Balilla', "AGIS-1.0's 39 bp", -120, 10),
-    ],
+    loc: PUP1_LOC,
+    lanes: ['IR64', 'Kasalath', 'PI653432'],
+    graphSpan: PUP1_SPAN,
   }),
   // ALEN 1978 (dm6), then 12748 (Canton-S_A1's form), 7257, 17241
   // (BOG1_A2's), 40016 (BER1_B1's), 8042 (RVC3_B4's), 5256. In the walk

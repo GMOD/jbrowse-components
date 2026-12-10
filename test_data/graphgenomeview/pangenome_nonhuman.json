@@ -140,6 +140,42 @@
       }
     },
     {
+      "name": "IR64",
+      "displayName": "Rice IR64",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "IR64-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.IR64.chrom.sizes"
+        }
+      }
+    },
+    {
+      "name": "Kasalath",
+      "displayName": "Rice Kasalath",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "Kasalath-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.Kasalath.chrom.sizes"
+        }
+      }
+    },
+    {
+      "name": "PI653432",
+      "displayName": "Rice PI653432",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "PI653432-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.PI653432.chrom.sizes"
+        }
+      }
+    },
+    {
       "name": "dm6",
       "displayName": "D. melanogaster (dm6)",
       "aliases": ["BDGP6"],
@@ -676,6 +712,62 @@
           }
         }
       ]
+    },
+    {
+      "type": "SyntenyTrack",
+      "trackId": "rice_lanes",
+      "name": "Rice assemblies as lanes, each aligned to the one above",
+      "assemblyNames": ["GCF_034140825.1", "IR64", "Kasalath", "PI653432"],
+      "adapter": {
+        "type": "MultiGenomeIndexedPAFAdapter",
+        "uri": "https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.lanes.pif.gz",
+        "csi": true,
+        "assemblyNameToPanSN": {
+          "GCF_034140825.1": "Nipponbare"
+        }
+      },
+      "displays": [
+        {
+          "type": "MultiWaySyntenyDisplay",
+          "displayId": "rice_lanes-MultiWaySyntenyDisplay",
+          "rows": {
+            "sort": ["IR64", "Kasalath", "PI653432"]
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "rice_lane_genes_IR64",
+      "name": "IR64 genes (AGIS-1.0 RefSeq lifted over by Liftoff, and PSTOL1)",
+      "assemblyNames": ["IR64"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.IR64.genes.gff3.gz",
+        "csi": true
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "rice_lane_genes_Kasalath",
+      "name": "Kasalath genes (AGIS-1.0 RefSeq lifted over by Liftoff, and PSTOL1)",
+      "assemblyNames": ["Kasalath"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.Kasalath.genes.gff3.gz",
+        "csi": true
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "rice_lane_genes_PI653432",
+      "name": "PI653432 genes (AGIS-1.0 RefSeq lifted over by Liftoff, and PSTOL1)",
+      "assemblyNames": ["PI653432"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.PI653432.genes.gff3.gz",
+        "csi": true
+      }
     },
     {
       "type": "FeatureTrack",

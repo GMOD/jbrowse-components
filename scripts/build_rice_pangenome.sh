@@ -34,24 +34,35 @@
 #
 # Requires: datasets (NCBI datasets CLI), unzip, python3, gawk (as `awk`),
 #           sort, gzip, coreutils, curl, bgzip and tabix (htslib), minigraph,
-#           gfatools, gfa-to-tabix (5.2 or later), k8, bcftools
+#           gfatools, gfa-to-tabix (5.2 or later), k8, bcftools, minimap2,
+#           liftoff, miniprot, and the jbrowse CLI (or npx, which fetches it)
 # Usage:    bash scripts/build_rice_pangenome.sh [outdir]
 #           THREADS=8 bash scripts/build_rice_pangenome.sh /mnt/sdb/rice
 #           FETCH_ONLY=1 ... downloads and writes graph/*.pansn.fa, then stops
 #           before minigraph, so the fetch can run while the box is busy
 #           CALL_MAX_GB=24 caps the memory of each minigraph --call, which
 #           peaks at 16 to 19 GB of RAM, so an overrun stops the script
+#           LANES="Nipponbare IR64 Kasalath SL190" picks the lanes and their
+#           order, top to bottom
 #
 # Every stage is skipped when its output exists, so a re-run resumes.
 
 set -euo pipefail
 
-for tool in datasets unzip python3 awk sort gzip curl bgzip tabix minigraph gfatools gfa-to-tabix k8 bcftools; do
+for tool in datasets unzip python3 awk sort gzip curl bgzip tabix minigraph gfatools gfa-to-tabix k8 bcftools minimap2 liftoff miniprot; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "error: '$tool' not found on PATH" >&2
     exit 1
   }
 done
+
+if [ -n "${JBROWSE_CLI:-}" ]; then
+  jb() { $JBROWSE_CLI "$@"; }
+elif [[ "$(jbrowse --version 2>/dev/null)" == *"version "[5-9].* ]]; then
+  jb() { jbrowse "$@"; }
+else
+  jb() { npx -y @jbrowse/cli@next "$@"; }
+fi
 
 OUT="${1:-rice_pangenome}"
 mkdir -p "$OUT"
@@ -330,6 +341,78 @@ if [ ! -s "$GRAPH.$REF.walks.gz" ]; then
   gfa-to-tabix from-gaf "graph/$GRAPH.rgfa.gz" "${GAFS[@]}" -o walks/walks.gfa.gz
   gfa-to-tabix walks/walks.gfa.gz --walks --refs "$REF" -o "$GRAPH"
 fi
+
+echo "== lanes: each assembly aligned to the one above it, with its own genes"
+# LANES lists the lane order, top to bottom, AGIS-1.0 first: each assembly is
+# aligned to its neighbour above, so the ribbons between two lanes come from a
+# real alignment of that pair. PanSN names (Kasalath#1#chr12) mark which
+# assembly each sequence belongs to.
+LANES="${LANES:-$REF IR64 Kasalath SL190}"
+mkdir -p lanes
+LANE_PAFS=()
+prev=
+for name in $LANES; do
+  if [ -n "$prev" ]; then
+    out="lanes/$prev.$name.paf"
+    if [ ! -s "$out" ]; then
+      # --eqx: =/X CIGAR operations, which the lanes draw mismatches from
+      minimap2 -cx asm5 --eqx -t "$THREADS" "graph/$prev.pansn.fa" \
+        "graph/$name.pansn.fa" >"$out.tmp" 2>"logs/lanes.$prev.$name.log"
+      mv "$out.tmp" "$out"
+    fi
+    LANE_PAFS+=("$out")
+  fi
+  prev=$name
+done
+if [ ! -s "$GRAPH.lanes.pif.gz" ]; then
+  cat "${LANE_PAFS[@]}" >lanes/lanes.paf
+  jb make-pif lanes/lanes.paf --out "$GRAPH.lanes.pif.gz" --csi
+  rm lanes/lanes.paf
+fi
+
+# Each lane's genes: AGIS-1.0's RefSeq genes lifted over by Liftoff, and
+# Kasalath's PSTOL1 protein (BAK26566.1, OsPupK46-2), which AGIS-1.0 lacks,
+# placed by miniprot.
+if [ ! -s lanes/$REF.gff ]; then
+  curl -fsS "https://hgdownload.soe.ucsc.edu/hubs/GCF/034/140/825/GCF_034140825.1/GCF_034140825.1.chromAlias.txt" >lanes/chromAlias.txt
+  # the RefSeq GFF names chromosomes NC_089035.1; chromAlias's fifth column
+  # gives each one's UCSC name, chr1
+  curl -fsS "https://jbrowse.org/hubs/genark/GCF/034/140/825/GCF_034140825.1/GCF_034140825.1_ASM3414082v1_genomic.gff.gz" |
+    gzip -dc |
+    awk -F'\t' -v OFS='\t' 'NR == FNR { if ($1 ~ /^NC_/) ucsc[$1] = $5; next }
+      /^#/ { next }
+      ucsc[$1] ~ /^chr[0-9]+$/ { $1 = ucsc[$1]; print }' lanes/chromAlias.txt - >lanes/$REF.gff.tmp
+  mv lanes/$REF.gff.tmp lanes/$REF.gff
+fi
+[ -s lanes/PSTOL1.faa ] ||
+  curl -fsS "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=protein&id=BAK26566.1&rettype=fasta&retmode=text" >lanes/PSTOL1.faa
+sed "s/^>$REF#1#/>/" "graph/$REF.pansn.fa" >lanes/$REF.fa
+for i in $(seq 1 12); do echo "chr$i,chr$i"; done >lanes/chroms.txt
+for name in $LANES; do
+  [ "$name" = "$REF" ] && continue
+  gff="$GRAPH.$name.genes.gff3.gz"
+  [ -s "$gff.csi" ] && continue
+  sed "s/^>$name#1#/>/" "graph/$name.pansn.fa" >"lanes/$name.fa"
+  rm -rf "lanes/$name.liftoff"
+  # -chroms: lift each chromosome's genes onto the same chromosome only
+  liftoff -g lanes/$REF.gff -o "lanes/$name.liftoff.gff3" -u "lanes/$name.unmapped.txt" \
+    -dir "lanes/$name.liftoff" -p "$THREADS" -chroms lanes/chroms.txt \
+    "lanes/$name.fa" lanes/$REF.fa >"logs/lanes.$name.liftoff.log" 2>&1
+  # --gff: miniprot's mRNA and CDS lines, which the awk files under a gene
+  # named PSTOL1; --outs=0.8: only placements scoring 80% of the best
+  miniprot -t "$THREADS" --gff --outs=0.8 "lanes/$name.fa" lanes/PSTOL1.faa 2>"logs/lanes.$name.miniprot.log" |
+    awk -F'\t' -v OFS='\t' '
+      /^#/ { next }
+      $3 == "mRNA" { n++; gene = "PSTOL1-" n
+        print $1, "miniprot", "gene", $4, $5, $6, $7, ".", "ID=" gene ";Name=PSTOL1"
+        sub(/^ID=[^;]+/, "&;Parent=" gene ";Name=PSTOL1", $9); print; next }
+      $3 == "CDS" { print }' >"lanes/$name.pstol1.gff3"
+  cat "lanes/$name.liftoff.gff3" "lanes/$name.pstol1.gff3" >"lanes/$name.genes.gff3"
+  jb sort-gff "lanes/$name.genes.gff3" | bgzip >"$gff"
+  tabix -f -C -p gff "$gff"
+  cp "graph/$name.chrom.sizes" "$GRAPH.$name.chrom.sizes"
+  rm -rf "lanes/$name.fa" "lanes/$name.fa.fai" "lanes/$name.liftoff" "lanes/$name.genes.gff3"
+done
 
 echo
 echo "Built in $PWD:"
