@@ -81,6 +81,21 @@ export function normalizeSnapshot(snap: Record<string, unknown>) {
  *   bedLocations: ['grape.bed', 'peach.bed', 'cacao.bed'],
  * }
  * ```
+ * A table whose columns are in the track's `assemblyNames` order, as
+ * `orthologs2jbrowse orthofinder` writes them in `--bed` order, can leave
+ * `blockAssemblies` out:
+ * ```js
+ * {
+ *   type: 'SyntenyTrack',
+ *   trackId: 'wheat_orthogroups',
+ *   assemblyNames: ['tauschii', 'wheat', 'durum'],
+ *   adapter: {
+ *     type: 'MCScanBlocksAdapter',
+ *     uri: 'tauschii.blocks.gz',
+ *     bedLocations: ['tauschii.bed.gz', 'wheat.bed.gz', 'durum.bed.gz'],
+ *   },
+ * }
+ * ```
  */
 const MCScanBlocksAdapter = ConfigurationSchema(
   'MCScanBlocksAdapter',
@@ -102,7 +117,8 @@ const MCScanBlocksAdapter = ConfigurationSchema(
     /**
      * #slot
      * one assembly name per column of the blocks file, in column order
-     * (column 0 is the reference). A genome may hold several columns, which is
+     * (column 0 is the reference); unset, the track's `assemblyNames`. A genome
+     * may hold several columns, which is
      * what `jcvi mcscan` writes above `--iter=1` (a column per chain of synteny
      * blocks, so a duplicated region is a further column of the same genome)
      * and what a self-comparison is; every column of a genome is drawn, so a
