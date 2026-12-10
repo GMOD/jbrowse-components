@@ -1294,18 +1294,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readyTimeout: 180000,
     viewportHeight: 833,
     tooltip: 'hide',
-    clicksChange: 'close the gene cluster legend',
-    actions: [
-      {
-        type: 'click',
-        selector: '[data-testid="floating-legend"] [aria-label="Hide legend"]',
-      },
-      {
-        type: 'waitForSelector',
-        selector: '[data-testid="floating-legend"]',
-        hidden: true,
-      },
-    ],
   },
 
   {
