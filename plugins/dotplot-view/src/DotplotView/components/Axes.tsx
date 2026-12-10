@@ -168,7 +168,7 @@ export const HorizontalAxisRaw = observer(function HorizontalAxisRaw({
         </Fragment>
       ))}
       <AxisTitle
-        title={`${hview.assemblyNames.join(',')} (${getBpDisplayStr(hview.currBp)})`}
+        title={`${hview.assemblyDisplayNames.join(',')} (${getBpDisplayStr(hview.currBp)})`}
         availablePx={viewWidth}
         y={borderY - 12 + textBaselineShift('hanging', AXIS_TITLE_FONT)}
         x={viewWidth / 2}
@@ -259,7 +259,7 @@ export const VerticalAxisRaw = observer(function VerticalAxisRaw({
         )
       })}
       <AxisTitle
-        title={`${vview.assemblyNames.join(',')} (${getBpDisplayStr(vview.currBp)})`}
+        title={`${vview.assemblyDisplayNames.join(',')} (${getBpDisplayStr(vview.currBp)})`}
         availablePx={viewHeight}
         y={viewHeight / 2}
         x={12}

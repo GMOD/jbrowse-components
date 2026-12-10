@@ -1,3 +1,4 @@
+import { getSession } from '@jbrowse/core/util'
 import Base1DView from '@jbrowse/core/util/Base1DViewModel'
 import calculateDynamicBlocks from '@jbrowse/core/util/calculateDynamicBlocks'
 import { getParent } from '@jbrowse/mobx-state-tree'
@@ -87,6 +88,18 @@ const Dotplot1DView = Base1DView.extend(self => {
        */
       get minBpPerPx() {
         return 1 / 50
+      },
+
+      /**
+       * #getter
+       * The axis' assemblies by the names the session shows for them, the
+       * config's `displayName` where it sets one, which the axis title prints.
+       */
+      get assemblyDisplayNames() {
+        const { assemblyManager } = getSession(self)
+        return self.assemblyNames.map(name =>
+          assemblyManager.getDisplayName(name),
+        )
       },
 
       /**

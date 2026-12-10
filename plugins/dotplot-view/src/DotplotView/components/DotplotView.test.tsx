@@ -10,10 +10,11 @@ import type { DotplotViewModel } from '../model.ts'
 
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 
-async function setup() {
+async function setup({ displayName }: { displayName?: string } = {}) {
   const session = createTestSession() as any
   session.addAssemblyConf({
     name: 'volvox',
+    displayName,
     sequence: {
       trackId: 'volvox_refseq',
       type: 'ReferenceSequenceTrack',
@@ -52,4 +53,15 @@ test('the legend follows the plot overlay, so it wins their shared z-index', asy
   expect(
     canvas.compareDocumentPosition(legend) & Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy()
+})
+
+test('each axis title names its assembly by its displayName', async () => {
+  const view = await setup({ displayName: 'Volvox mosaic' })
+  render(
+    <ThemeProvider theme={createJBrowseTheme()}>
+      <DotplotView model={view} />
+    </ThemeProvider>,
+  )
+  expect(await screen.findAllByText(/^Volvox mosaic \(/)).toHaveLength(2)
+  expect(screen.queryByText(/^volvox \(/)).toBeNull()
 })
