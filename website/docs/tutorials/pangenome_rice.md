@@ -202,8 +202,9 @@ modern varieties, and Vigueira et al. (2016) place it in an insertion of about
 reference's 39 bp, a second 39 bp sequence, and insertions of 46 to 89 kb.
 
 We'll open the insertion as lanes, one assembly per lane, each drawn in its own
-coordinates with its own genes. `minimap2` aligns each assembly to the one above
-it, so the ribbons between two lanes come from that pair's own alignment. The
+coordinates with its own genes. `minimap2` aligns each assembly to AGIS-1.0,
+which places its lane under the window, and to the assembly above it, so the
+ribbons between two lanes come from that pair's own alignment. The
 `MultiGenomeIndexedPAFAdapter` reads every pair from one indexed PAF, whose
 sequence names (`Kasalath#1#chr12`) name each assembly, and
 `assemblyNameToPanSN` maps AGIS-1.0 to its name there, `Nipponbare`. The first
@@ -258,14 +259,14 @@ Kasalath's entries follow, and IR64's and PI653432's differ only in the name:
 
 To open the insertion:
 
-- Type `chr12:15,866,141-15,866,870` into the location box, the insertion point
-  between the bubbles on either side.
+- Type `chr12:15,760,001-15,980,000` into the location box, which holds the
+  insertion point and the bubbles around it.
 - Turn on **Rice assemblies as lanes, each aligned to the one above** in the
   track selector.
 - Drag the RefSeq genes track down to sit over the lanes, so its genes line up
   with the lanes' own.
 
-<Figure caption="Pup1 with the graph track over the RefSeq genes and three assemblies as lanes, each aligned to the one above. IR64 has a 39 bp path here, as AGIS-1.0 does; Kasalath's and PI653432's lanes hold the 89 and 66 kb insertions, each with PSTOL1, which the reference lacks." src="/img/pangenome/rice_pup1.png" />
+<Figure caption="Pup1 with the graph track over the RefSeq genes and three assemblies as lanes. Kasalath's and PI653432's lanes each hold a stretch of over 100 kb that IR64's lane has no ribbon to, with PSTOL1 inside it. IR64's lane and AGIS-1.0 have no PSTOL1." src="/img/pangenome/rice_pup1.png" />
 
 ## Load the genome, the graph and the bubbles in your own JBrowse
 
@@ -520,8 +521,8 @@ gfa-to-tabix walks.gfa.gz --walks --refs Nipponbare -o rice
 
 ## Make the lanes
 
-Each lane's assembly is aligned to the one above it, with PanSN sequence names
-so that one indexed PAF holds every pair:
+Each lane's assembly is aligned to AGIS-1.0 and to the assembly above it, with
+PanSN sequence names so that one indexed PAF holds every pair:
 
 <!-- from: scripts/build_rice_pangenome.sh -->
 
@@ -533,7 +534,8 @@ minimap2 -cx asm5 --eqx -t 8 IR64.pansn.fa Kasalath.pansn.fa > IR64.Kasalath.paf
 `jbrowse make-pif` indexes the pairs, each one under both of its assemblies:
 
 ```bash
-cat Nipponbare.IR64.paf IR64.Kasalath.paf Kasalath.PI653432.paf > lanes.paf
+cat Nipponbare.IR64.paf Nipponbare.Kasalath.paf IR64.Kasalath.paf \
+  Nipponbare.PI653432.paf Kasalath.PI653432.paf > lanes.paf
 jbrowse make-pif lanes.paf --out rice.lanes.pif.gz --csi
 ```
 
@@ -553,7 +555,8 @@ liftoff -g Nipponbare.gff -o Kasalath.liftoff.gff3 -u Kasalath.unmapped.txt \
 
 AGIS-1.0 lacks _PSTOL1_, so Liftoff has nothing to lift there. `miniprot` aligns
 Kasalath's PSTOL1 protein (GenBank BAK26566.1, named OsPupK46-2 there) to each
-assembly instead, and the script files its hits under a gene named PSTOL1:
+assembly instead, and the script keeps the hits 90% identical or more, filed
+under a gene named PSTOL1:
 
 <!-- from: scripts/build_rice_pangenome.sh -->
 
@@ -589,8 +592,8 @@ it stops the script with an error. The script:
 - writes the bubbles and the overview
 - maps each assembly back onto the graph and merges the calls into the callset
 - maps each assembly onto the graph once more and writes the walk file
-- aligns each lane's assembly to the one above it, and places AGIS-1.0's genes
-  and PSTOL1 on it
+- aligns each lane's assembly to AGIS-1.0 and to the one above it, and places
+  AGIS-1.0's genes and PSTOL1 on it
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_rice_pangenome.sh

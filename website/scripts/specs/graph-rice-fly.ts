@@ -309,9 +309,11 @@ const graphCallout = (
 })
 
 const SD1_RECORD = 'chr1:39,013,200'
-// The Pup1 record alone on AGIS-1.0, between the bubbles either side
-const PUP1_LOC = 'chr12:15,866,141-15,866,870'
-const PUP1_SPAN = 730
+// Past the 147 kb Kasalath holds where IR64 holds 22 kb, so its lane draws the
+// insertion whole: a window narrower than the gap draws one flank and names
+// the other "also at"
+const PUP1_LOC = 'chr12:15,760,001-15,980,000'
+const PUP1_SPAN = 220_000
 const RICE_LANES = 'rice_lanes'
 const QSW5_RECORD = 'chr5:5,380,100'
 const CYP28D1_RECORD = 'chr2L:5,211,800'
@@ -370,19 +372,13 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   }),
   // Kasalath and PI653432 carry the 88.9 and 66.2 kb insertions, each holding
   // a PSTOL1 that miniprot places at 99.7% and 100% identity; IR64 has a 39 bp
-  // path there and no PSTOL1, as AGIS-1.0 does. Each lane is aligned to the
-  // one above it.
+  // path there and no PSTOL1, as AGIS-1.0 does. Each lane is aligned to
+  // AGIS-1.0, which places it, and to the one above it.
   riceLanesSpec({
     name: 'pangenome/rice_pup1',
     loc: PUP1_LOC,
     lanes: ['IR64', 'Kasalath', 'PI653432'],
     graphSpan: PUP1_SPAN,
-  }),
-  riceLanesSpec({
-    name: 'pangenome/probe_rice_pup1_wide',
-    loc: 'chr12:15,862,401-15,867,500',
-    lanes: ['IR64', 'Kasalath', 'PI653432'],
-    graphSpan: 5100,
   }),
   riceLanesSpec({
     name: 'pangenome/probe_rice_sd1_lanes',

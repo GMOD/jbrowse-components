@@ -42,7 +42,7 @@
 #           before minigraph, so the fetch can run while the box is busy
 #           CALL_MAX_GB=24 caps the memory of each minigraph --call, which
 #           peaks at 16 to 19 GB of RAM, so an overrun stops the script
-#           LANES="Nipponbare IR64 Kasalath SL190" picks the lanes and their
+#           LANES="Nipponbare IR64 Kasalath PI653432" picks the lanes and their
 #           order, top to bottom
 #
 # Every stage is skipped when its output exists, so a re-run resumes.
@@ -342,25 +342,28 @@ if [ ! -s "$GRAPH.$REF.walks.gz" ]; then
   gfa-to-tabix walks/walks.gfa.gz --walks --refs "$REF" -o "$GRAPH"
 fi
 
-echo "== lanes: each assembly aligned to the one above it, with its own genes"
-# LANES lists the lane order, top to bottom, AGIS-1.0 first: each assembly is
-# aligned to its neighbour above, so the ribbons between two lanes come from a
-# real alignment of that pair. PanSN names (Kasalath#1#chr12) mark which
-# assembly each sequence belongs to.
-LANES="${LANES:-$REF IR64 Kasalath SL190}"
+echo "== lanes: each assembly aligned to AGIS-1.0 and to the one above it"
+# LANES lists the lane order, top to bottom, AGIS-1.0 first. Each assembly is
+# aligned to AGIS-1.0, which places its lane under the window, and to its
+# neighbour above, so the ribbons between two lanes come from a real alignment
+# of that pair. PanSN names (Kasalath#1#chr12) mark which assembly each
+# sequence belongs to.
+LANES="${LANES:-$REF IR64 Kasalath PI653432}"
 mkdir -p lanes
 LANE_PAFS=()
 prev=
 for name in $LANES; do
   if [ -n "$prev" ]; then
-    out="lanes/$prev.$name.paf"
-    if [ ! -s "$out" ]; then
-      # --eqx: =/X CIGAR operations, which the lanes draw mismatches from
-      minimap2 -cx asm5 --eqx -t "$THREADS" "graph/$prev.pansn.fa" \
-        "graph/$name.pansn.fa" >"$out.tmp" 2>"logs/lanes.$prev.$name.log"
-      mv "$out.tmp" "$out"
-    fi
-    LANE_PAFS+=("$out")
+    for upper in $(printf '%s\n' "$REF" "$prev" | sort -u); do
+      out="lanes/$upper.$name.paf"
+      if [ ! -s "$out" ]; then
+        # --eqx: =/X CIGAR operations, which the lanes draw mismatches from
+        minimap2 -cx asm5 --eqx -t "$THREADS" "graph/$upper.pansn.fa" \
+          "graph/$name.pansn.fa" >"$out.tmp" 2>"logs/lanes.$upper.$name.log"
+        mv "$out.tmp" "$out"
+      fi
+      LANE_PAFS+=("$out")
+    done
   fi
   prev=$name
 done
@@ -398,15 +401,19 @@ for name in $LANES; do
   liftoff -g lanes/$REF.gff -o "lanes/$name.liftoff.gff3" -u "lanes/$name.unmapped.txt" \
     -dir "lanes/$name.liftoff" -p "$THREADS" -chroms lanes/chroms.txt \
     "lanes/$name.fa" lanes/$REF.fa >"logs/lanes.$name.liftoff.log" 2>&1
-  # --gff: miniprot's mRNA and CDS lines, which the awk files under a gene
-  # named PSTOL1; --outs=0.8: only placements scoring 80% of the best
+  # --gff: miniprot's mRNA and CDS lines; --outs=0.8: only placements scoring
+  # 80% of the best. The awk keeps a placement 90% identical or more, filed
+  # under a gene named PSTOL1: an assembly without PSTOL1 still places the
+  # protein, at about 40%, on a kinase elsewhere on chr12.
   miniprot -t "$THREADS" --gff --outs=0.8 "lanes/$name.fa" lanes/PSTOL1.faa 2>"logs/lanes.$name.miniprot.log" |
     awk -F'\t' -v OFS='\t' '
       /^#/ { next }
-      $3 == "mRNA" { n++; gene = "PSTOL1-" n
+      $3 == "mRNA" { keep = match($9, /Identity=[0-9.]+/) && +substr($9, RSTART + 9, RLENGTH - 9) >= 0.9
+        if (!keep) next
+        n++; gene = "PSTOL1-" n
         print $1, "miniprot", "gene", $4, $5, $6, $7, ".", "ID=" gene ";Name=PSTOL1"
         sub(/^ID=[^;]+/, "&;Parent=" gene ";Name=PSTOL1", $9); print; next }
-      $3 == "CDS" { print }' >"lanes/$name.pstol1.gff3"
+      $3 == "CDS" && keep { print }' >"lanes/$name.pstol1.gff3"
   cat "lanes/$name.liftoff.gff3" "lanes/$name.pstol1.gff3" >"lanes/$name.genes.gff3"
   jb sort-gff "lanes/$name.genes.gff3" | bgzip >"$gff"
   tabix -f -C -p gff "$gff"
