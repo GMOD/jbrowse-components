@@ -34,7 +34,7 @@
 # order below that carries this segment", and never carriage: the walk file,
 # written from the same P lines, is what says which assembly takes which path.
 #
-# Requires: curl, tar, md5sum, python3, gfatools, vg, gawk (as `awk`), sort,
+# Requires: curl, tar, md5sum, python3, gfatools, vg, vcfbub, gawk (as `awk`), sort,
 #           gzip, bgzip/tabix (htslib), node (npx) and gfa-to-tabix 5.2.0 or later,
 #           for the index, the coarse tier and the walk file
 # Usage:    bash scripts/build_bovine_pangenome.sh [outdir]
@@ -45,7 +45,7 @@
 #
 set -euo pipefail
 
-for tool in curl tar md5sum python3 gfatools vg awk sort gzip bgzip tabix gfa-to-tabix; do
+for tool in curl tar md5sum python3 gfatools vg vcfbub awk sort gzip bgzip tabix gfa-to-tabix; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "error: '$tool' not found on PATH" >&2
     exit 1
@@ -241,9 +241,14 @@ if [ ! -s "$PREFIX.vcf.gz" ]; then
       'BEGIN { OFS = "\t" } $1 == "P" && $2 == ref { $2 = c } { print }' \
       "Zenodo/minigraph/$k.gfa" > "$TMPDIR/$k.renamed.gfa"
     vg convert -g "$TMPDIR/$k.renamed.gfa" -p > "$TMPDIR/$k.vg"
-    vg deconstruct -p "chr$k" -a -t "$THREADS" "$TMPDIR/$k.vg" > "vcf/chr$k.vcf.tmp"
+    vg deconstruct -p "chr$k" -a -t "$THREADS" "$TMPDIR/$k.vg" > "$TMPDIR/$k.raw.vcf"
+    # -l 0: keep only the top level of the snarl tree, so a nested record no
+    #   longer repeats its parent's alleles
+    # -r 100000: replace a site whose reference allele runs past 100 kb by the
+    #   sites nested in it, as cactus-pangenome does by default
+    vcfbub --input "$TMPDIR/$k.raw.vcf" -l 0 -r 100000 > "vcf/chr$k.vcf.tmp"
     mv "vcf/chr$k.vcf.tmp" "vcf/chr$k.vcf"
-    rm -f "$TMPDIR/$k.renamed.gfa" "$TMPDIR/$k.vg"
+    rm -f "$TMPDIR/$k.renamed.gfa" "$TMPDIR/$k.vg" "$TMPDIR/$k.raw.vcf"
     echo "  chr$k: $(awk '!/^#/' "vcf/chr$k.vcf" | wc -l) records"
   done
 
