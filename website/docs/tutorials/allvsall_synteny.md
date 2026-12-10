@@ -252,7 +252,9 @@ done
 
 Navigate the K-12 row to `chr:1,026,000-1,126,000` and the Sakai row to
 `chr:1,205,000-1,305,000`. The gap right of the ribbon holds _stx2A_ and
-_stx2B_, the Shiga-toxin subunits, with no alignment to K-12.
+_stx2B_, the Shiga-toxin subunits, on one of the Sakai prophages that
+[Hayashi et al. (2001)](https://doi.org/10.1093/dnares/8.1.11) found absent from
+K-12.
 
 <Figure caption="K-12 (top) and Sakai (bottom) with their gene tracks at the Sp5 prophage. The ribbon runs out where the shared backbone ends." src="/img/multiway_synteny/ecoli_stx_island.png" />
 
@@ -411,6 +413,11 @@ npx --yes serve ecoli_pangenome_build/jbrowse2 # then open the printed URL
 - [](/docs/developer_guides/pif_format)
 - [](/docs/jbrowse_anywidget)
 - [](/docs/jbrowser)
+
+## Citations
+
+- Hayashi et al. (2001).
+  [Complete genome sequence of enterohemorrhagic _Escherichia coli_ O157:H7 and genomic comparison with a laboratory strain K-12](https://doi.org/10.1093/dnares/8.1.11)
 
 [^pansn]:
     `assemblyNameToPanSN` maps such a name, e.g. `{ "Ecoli_K12": "K12" }`. A
