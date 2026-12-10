@@ -3492,7 +3492,6 @@ export const figureClicks: Record<
   { open?: string; change?: string; stages?: number }
 > = {
   "multiway_synteny/lgv_track_clicked": {"change":"select a ribbon, outlining its ortholog group and opening the pair's details"},
-  "multiway_synteny/primate_tp53_lanes": {"change":"close the legend's gene cluster section"},
   "multiway_synteny/ecoli_launch_selection": {},
   "multiway_synteny/ecoli_launch_result": {},
   "multiway_synteny/ecoli_launch_dialog": {},
