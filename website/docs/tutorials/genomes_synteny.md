@@ -148,7 +148,8 @@ A synteny view also takes whole chromosomes in each panel. Sheep chromosomes 1,
 2 and 3 each formed when two acrocentric chromosomes fused at their centromeres
 (a Robertsonian fusion), and cattle keep the two apart. Sheep chr1 is cattle
 chr1 and chr3, chr2 is cattle chr2 and chr8, and chr3 is cattle chr5 and chr11
-(Ansari et al. 1999). To open them from bosTau9's liftOver track to sheep:
+(Johnston et al. 2017, Table 1; the cytogenetic map is Ansari et al. 1999). To
+open them from bosTau9's liftOver track to sheep:
 
 - open
   [bosTau9 on genomes.jbrowse.org](https://genomes.jbrowse.org/ucsc/bosTau9/)
@@ -221,5 +222,7 @@ The session below opens the same view:
   [Standard G-, Q-, and R-banded ideograms of the domestic sheep (Ovis aries): homology with cattle (Bos taurus)](https://doi.org/10.1159/000015380)
 - Freeman et al. (2006).
   [Deletion of nicotinamide nucleotide transhydrogenase: a new quantitive trait locus accounting for glucose intolerance in C57BL/6J mice](https://doi.org/10.2337/db06-0358)
+- Johnston et al. (2017).
+  [A High-Density Linkage Map Reveals Sexual Dimorphism in Recombination Landscapes in Red Deer (Cervus elaphus)](https://doi.org/10.1534/g3.117.044198)
 - Stefansson et al. (2005).
   [A common inversion under selection in Europeans](https://doi.org/10.1038/ng1508)

@@ -412,10 +412,10 @@
       "assemblyNames": ["bosTau9"],
       "adapter": {
         "type": "VcfTabixAdapter",
-        "uri": "https://jbrowse.org/demos/bovine_callset_vcfbub/bovine-arsucd12-minigraph.vcf.gz",
+        "uri": "https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.vcf.gz",
         "csi": true,
         "samplesTsvLocation": {
-          "uri": "https://jbrowse.org/demos/bovine_callset_vcfbub/bovine-arsucd12-minigraph.samples.tsv"
+          "uri": "https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.samples.tsv"
         }
       },
       "displays": [
