@@ -2361,13 +2361,6 @@
     "reviewedAt": "2026-09-14T03:36:57.045Z",
     "hash": "e0a42f1d34458276fa333af7a8634d240175b8f6"
   },
-  "orthofinder_synteny/vertebrates": {
-    "name": "orthofinder_synteny/vertebrates",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-09-14T03:52:10.928Z",
-    "hash": "c26e5e5c669dc929e73a2ea60c88532bc621d5db"
-  },
   "orthofinder_synteny/wheat": {
     "name": "orthofinder_synteny/wheat",
     "status": "good",
@@ -3430,13 +3423,6 @@
     "note": "",
     "reviewedAt": "2026-09-14T03:52:01.030Z",
     "hash": "ec051793dae06454a9338ea96f744bc1d4690903"
-  },
-  "orthofinder_synteny/solanaceae": {
-    "name": "orthofinder_synteny/solanaceae",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-09-14T03:52:08.182Z",
-    "hash": "a1b86484a5dfc2f9fc416e43d2587f87808eab03"
   },
   "pangenome/bovine_bola": {
     "name": "pangenome/bovine_bola",

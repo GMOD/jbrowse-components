@@ -1761,89 +1761,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
     viewportWidth: 900,
   },
 
-  // Re-derive the partner counts with
-  //   python3 scripts/orthofinder_window_stats.py vertebrates \
-  //     --row 'gar LG11' --row 'zebrafish 16 19' --query gar
-  // The whole zebrafish genome is the negative: every chromosome but the two
-  // copies of LG11 stays empty.
-  {
-    mode: 'url',
-    name: 'orthofinder_synteny/vertebrates',
-    url: sessionSpec(
-      'https://jbrowse.org/demos/orthofinder_vertebrates/config.json',
-      {
-        views: [
-          {
-            type: 'LinearSyntenyView',
-            views: [
-              { assembly: 'gar', loc: 'LG11' },
-              { assembly: 'zebrafish' },
-            ],
-            tracks: ['vertebrates_orthogroups'],
-            // 'target' paints each link by the zebrafish copy it lands on
-            encoding: { color: 'target', opacity: 0.4 },
-            autoDiagonalize: true,
-            collapseEmptyRows: true,
-            levelHeights: [430],
-            mark: { interpolate: 'linear' },
-            // the marks name gar chromosomes other than LG11 in a stack of
-            // labels along the zebrafish edge
-            offscreen: { show: false },
-          },
-        ],
-      },
-    ),
-    readySelector: displayPainted('synteny_canvas'),
-    readyTimeout: 120000,
-    viewportHeight: 640,
-  },
-
-  // Re-derive the partner counts with
-  //   python3 scripts/orthofinder_window_stats.py solanaceae \
-  //     --row 'tomato 7:66,700,000-70,550,000' \
-  //     --row 'coffee VII:24,200,000-28,800,000' \
-  //     --row 'tomato 10:850,000-2,400,000[rev] 12:4,600,000-6,900,000' \
-  //     --query coffee
-  // The three tomato windows are the collinear blocks MCScanX chains against
-  // this coffee window (solanaceae.blocks.paf.gz). All three on one row send
-  // every coffee gene's links to three places and the band knots; one copy
-  // above and two below leaves one crossing, as in grasses_maize_wgd. Tomato 10
-  // runs backwards against coffee and draws as an hourglass unflipped.
-  {
-    mode: 'url',
-    name: 'orthofinder_synteny/solanaceae',
-    url: sessionSpec(
-      'https://jbrowse.org/demos/orthofinder_solanaceae/config.json',
-      {
-        views: [
-          {
-            type: 'LinearSyntenyView',
-            views: [
-              { assembly: 'tomato', loc: '7:66,700,000-70,550,000' },
-              { assembly: 'coffee', loc: 'VII:24,200,000-28,800,000' },
-              {
-                assembly: 'tomato',
-                loc: '10:850,000-2,400,000[rev] 12:4,600,000-6,900,000',
-              },
-            ],
-            tracks: ['solanaceae_orthogroups'],
-            // tomato ties coffee on bands bordered and wins as the topmost, so
-            // 'reference' paints each link by its tomato copy
-            encoding: { color: 'reference', opacity: 0.5 },
-            mark: { interpolate: 'linear' },
-            // the marks name coffee genes whose other partners sit off-window
-            offscreen: { show: false },
-            collapseEmptyRows: true,
-            levelHeights: [260, 360],
-          },
-        ],
-      },
-    ),
-    readySelector: displayPainted('synteny_canvas'),
-    readyTimeout: 120000,
-    viewportHeight: 860,
-  },
-
   // melanogaster repeats between the others so every band touches it and
   // 'reference' resolves to it; in a plain chain it resolves to simulans.
   {
@@ -1892,41 +1809,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
         leader: true,
       },
     ],
-  },
-
-  {
-    mode: 'url',
-    name: 'orthofinder_synteny/drosophila_blocks',
-    url: sessionSpec(
-      'https://jbrowse.org/demos/orthofinder_drosophila/config.json',
-      {
-        views: [
-          {
-            type: 'LinearSyntenyView',
-            views: [
-              { assembly: 'simulans' },
-              { assembly: 'melanogaster' },
-              { assembly: 'yakuba' },
-              { assembly: 'melanogaster' },
-              { assembly: 'pseudoobscura' },
-              { assembly: 'melanogaster' },
-              { assembly: 'virilis' },
-            ],
-            tracks: ['drosophila_blocks'],
-            encoding: { color: 'reference', opacity: 0.5 },
-            autoDiagonalize: true,
-            diagonalizeAnchorRow: 1,
-            coord: { ratio: 1 },
-            collapseEmptyRows: true,
-            levelHeights: [150, 150, 150, 150, 150, 150],
-            mark: { interpolate: 'linear' },
-          },
-        ],
-      },
-    ),
-    readySelector: displayPainted('synteny_canvas'),
-    readyTimeout: 120000,
-    viewportHeight: 1240,
   },
 
   // Re-derive the window's counts with
@@ -2139,6 +2021,43 @@ export const syntenySpecs: ScreenshotSpec[] = [
       },
     ],
   },
+
+  // Durum 1A 1B over wheat 1A 1B, once from the orthogroups (`expand` pairs
+  // the copies in listing order) and once from the MCScanX_h blocks. On the
+  // msa4 build, of the index-paired links where both durum and wheat hold 2-4
+  // copies, 948 join the same subgenome, 359 join A to B and 680 go to wheat D;
+  // the wheat-durum blocks chain 18,563 A-A and 19,012 B-B anchors and none
+  // A-B. Wheat 1D is left off: a few durum 1B blocks land on it.
+  ...(['orthogroups', 'blocks'] as const).map(source => ({
+    mode: 'url' as const,
+    name: `orthofinder_synteny/wheat_durum_${source}`,
+    url: sessionSpec(
+      'https://jbrowse.org/demos/orthofinder_wheat/config.json',
+      {
+        views: [
+          {
+            type: 'LinearSyntenyView',
+            views: [
+              { assembly: 'durum', loc: '1A 1B' },
+              { assembly: 'wheat', loc: '1A 1B' },
+            ],
+            tracks: [[`wheat_${source}`]],
+            encoding: {
+              color: 'query',
+              opacity: source === 'blocks' ? 0.5 : 0.3,
+            },
+            autoDiagonalize: false,
+            collapseEmptyRows: true,
+            levelHeights: [430],
+            mark: { interpolate: 'linear' },
+          },
+        ],
+      },
+    ),
+    readySelector: displayPainted('synteny_canvas'),
+    readyTimeout: 300000,
+    viewportHeight: 640,
+  })),
 
   {
     mode: 'url',
