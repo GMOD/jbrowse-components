@@ -1,0 +1,208 @@
+{
+  "plugins": [
+    {
+      "name": "GraphGenomeView",
+      "esmUrl": "https://jbrowse.org/plugins/jbrowse-plugin-graphgenomeviewer/latest/dist/jbrowse-plugin-graphgenomeviewer.esm.js"
+    }
+  ],
+  "assemblies": [
+    {
+      "name": "GCF_036512215.1",
+      "displayName": "Micro-Tom (SLM_r2.1)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "GCF_036512215.1-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "TwoBitAdapter",
+          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.2bit",
+          "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.chrom.sizes.txt"
+        }
+      },
+      "refNameAliases": {
+        "adapter": {
+          "type": "RefNameAliasAdapter",
+          "refNameColumnHeaderName": "ucsc",
+          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.chromAlias.txt"
+        }
+      }
+    },
+    {
+      "name": "TS-623",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "TS-623-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "TS-623.chrom.sizes"
+        }
+      }
+    },
+    {
+      "name": "Heinz1706",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "Heinz1706-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "Heinz1706.chrom.sizes"
+        }
+      }
+    },
+    {
+      "name": "M82",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "M82-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "M82.chrom.sizes"
+        }
+      }
+    },
+    {
+      "name": "VF36",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "VF36-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "VF36.chrom.sizes"
+        }
+      }
+    },
+    {
+      "name": "TS-60",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "TS-60-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "TS-60.chrom.sizes"
+        }
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "type": "FeatureTrack",
+      "trackId": "GCF_036512215.1-ncbiRefSeq",
+      "name": "NCBI RefSeq genes (Micro-Tom)",
+      "assemblyNames": ["GCF_036512215.1"],
+      "adapter": {
+        "type": "BigBedAdapter",
+        "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/bbi/GCF_036512215.1_SLM_r2.1.ncbiRefSeq.bb",
+        "aggregateField": "name2"
+      }
+    },
+    {
+      "type": "GraphTrack",
+      "trackId": "tomato_minigraph_segments",
+      "name": "Tomato pangenome (rGFA segments)",
+      "assemblyNames": ["GCF_036512215.1"],
+      "adapter": {
+        "type": "GfaTabixAdapter",
+        "uri": "https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph",
+        "format": 2,
+        "assemblyNameToPanSN": {
+          "GCF_036512215.1": "MicroTom"
+        }
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "tomato_minigraph_bubbles",
+      "name": "Tomato pangenome bubbles",
+      "assemblyNames": ["GCF_036512215.1"],
+      "adapter": {
+        "type": "MinigraphBubbleAdapter",
+        "uri": "https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.bubbles.bed.gz",
+        "assemblyNameToPanSN": {
+          "GCF_036512215.1": "MicroTom"
+        }
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "tomato_liftoff_TS-623",
+      "name": "TS-623 genes (Micro-Tom RefSeq lifted over by Liftoff)",
+      "assemblyNames": ["TS-623"],
+      "adapter": {
+        "type": "Gff3Adapter",
+        "uri": "TS-623.liftoff.gff3"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "tomato_liftoff_Heinz1706",
+      "name": "Heinz1706 genes (Micro-Tom RefSeq lifted over by Liftoff)",
+      "assemblyNames": ["Heinz1706"],
+      "adapter": {
+        "type": "Gff3Adapter",
+        "uri": "Heinz1706.liftoff.gff3"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "tomato_liftoff_M82",
+      "name": "M82 genes (Micro-Tom RefSeq lifted over by Liftoff)",
+      "assemblyNames": ["M82"],
+      "adapter": {
+        "type": "Gff3Adapter",
+        "uri": "M82.liftoff.gff3"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "tomato_liftoff_VF36",
+      "name": "VF36 genes (Micro-Tom RefSeq lifted over by Liftoff)",
+      "assemblyNames": ["VF36"],
+      "adapter": {
+        "type": "Gff3Adapter",
+        "uri": "VF36.liftoff.gff3"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "tomato_liftoff_TS-60",
+      "name": "TS-60 genes (Micro-Tom RefSeq lifted over by Liftoff)",
+      "assemblyNames": ["TS-60"],
+      "adapter": {
+        "type": "Gff3Adapter",
+        "uri": "TS-60.liftoff.gff3"
+      }
+    },
+    {
+      "type": "SyntenyTrack",
+      "trackId": "tomato_sv_loci_adjacent",
+      "name": "Tomato loci, each assembly against the next (minimap2)",
+      "assemblyNames": [
+        "GCF_036512215.1",
+        "TS-623",
+        "Heinz1706",
+        "M82",
+        "VF36",
+        "TS-60"
+      ],
+      "adapter": {
+        "type": "MultiGenomePAFAdapter",
+        "uri": "tomato_sv_loci.paf",
+        "assemblyNames": [
+          "GCF_036512215.1",
+          "TS-623",
+          "Heinz1706",
+          "M82",
+          "VF36",
+          "TS-60"
+        ],
+        "assemblyNameToPanSN": {
+          "GCF_036512215.1": "MicroTom#1",
+          "TS-623": "TS-623#1",
+          "Heinz1706": "Heinz1706#1",
+          "M82": "M82#1",
+          "VF36": "VF36#1",
+          "TS-60": "TS-60#1"
+        }
+      }
+    }
+  ]
+}

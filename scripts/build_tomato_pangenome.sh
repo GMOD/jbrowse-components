@@ -42,7 +42,9 @@
 
 set -euo pipefail
 
-for tool in datasets unzip python3 awk sort gzip bgzip tabix minigraph gfatools gfa-to-tabix; do
+TOOLS="datasets unzip python3 awk sort gzip"
+[ "${FETCH_ONLY:-0}" = 1 ] || TOOLS="$TOOLS bgzip tabix minigraph gfatools gfa-to-tabix"
+for tool in $TOOLS; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "error: '$tool' not found on PATH" >&2
     exit 1

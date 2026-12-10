@@ -598,6 +598,13 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     xband: [0.35, 0.75],
     position: 'center',
   },
+  pangenome_tomato: {
+    // fw3.2's VF36 and M82 rows, where SlKLUH's unit repeats two and three
+    // times, and the wedges between them.
+    src: 'multiway_synteny/tomato_fw32_stack.png',
+    band: [0.55, 0.97],
+    position: 'center',
+  },
   pangenome_celegans: {
     // peel-1 and zeel-1 over the callset's alleles without the element, row
     // labels cut.
