@@ -38,8 +38,9 @@
 #           FETCH_ONLY=1 ... downloads and writes graph/*.pansn.fa, then stops
 #           before minigraph, so the fetch can run while the box is busy
 #
-# The walk file's mappings each hold the whole graph's index, about twice a
-# rice call's 18.7 GB, so give the run 48 GB.
+#           VC_MAX_GB=44 caps the memory of each minigraph --vc for the walk
+#           file, which holds the whole graph's index, so an overrun stops the
+#           script
 #
 # Every stage is skipped when its output exists, so a re-run resumes.
 
@@ -61,6 +62,7 @@ mkdir -p ncbi graph logs
 
 export LC_ALL=C
 THREADS="${THREADS:-8}"
+VC_MAX_GB="${VC_MAX_GB:-44}"
 GRAPH=tomato-microtom-minigraph
 REF=MicroTom
 
@@ -241,8 +243,11 @@ while read -r _ name; do
   [ "$name" = "$REF" ] && continue
   out="walks/$name.gaf"
   if [ ! -s "$out" ]; then
-    minigraph -cxasm --vc -t "$THREADS" "graph/$GRAPH.rgfa.gz" \
-      "graph/$name.pansn.fa" >"$out.tmp" 2>"logs/walks.$name.log"
+    (
+      ulimit -v $((VC_MAX_GB * 1024 * 1024))
+      minigraph -cxasm --vc -t "$THREADS" "graph/$GRAPH.rgfa.gz" \
+        "graph/$name.pansn.fa" >"$out.tmp" 2>"logs/walks.$name.log"
+    )
     mv "$out.tmp" "$out"
   fi
   GAFS+=("$out")

@@ -1,20 +1,23 @@
 ---
 title: Pangenome (tomato)
 description:
-  Open a tomato pangenome graph at three structural variants breeders selected,
-  a fruit weight deletion in CSR and duplications of SlKLUH and STM3, and stack
-  the assemblies that carry them with each aligned to the next
+  Open a tomato pangenome graph at a fruit weight deletion in CSR, a fruit
+  weight duplication of SlKLUH and the copy number of the branching gene STM3,
+  and stack the assemblies that carry them with each aligned to the next
 guide_category: Tutorials
 tutorial_category: Pangenomes
 tutorial_subcategory: Other species
 ---
 
-Three structural variants that tomato breeding selected change fruit size and
-plant shape: the CSR-D deletion, which enlarges fruit cells, a tandem
-duplication holding the fruit weight gene _SlKLUH_, and a tandem duplication of
-the branching gene _STM3_. We find each one in 19 tomato and wild _Solanum_
-assemblies aligned with `minigraph` into a graph on Micro-Tom (SLM_r2.1), most
-of them from the telomere-to-telomere super-pangenome of
+Two structural variants raise tomato fruit weight: the CSR-D deletion, which
+enlarges fruit cells, and a tandem duplication holding _SlKLUH_. At the
+branching gene _STM3_, breeders selected the single-copy allele sb1 in
+fresh-market jointless lines, and processing lines carry it and a 22 kb tandem
+duplication about equally
+([Alonge et al. 2020](https://doi.org/10.1016/j.cell.2020.05.021)). We find each
+one in 19 tomato and wild _Solanum_ assemblies aligned with `minigraph` into a
+graph on Micro-Tom (SLM_r2.1), most of them from the telomere-to-telomere
+super-pangenome of
 [Shi et al. (2026)](https://doi.org/10.1038/s41588-026-02508-y).
 
 The graph draws each place where the assemblies' sequences split and rejoin as a
@@ -103,10 +106,12 @@ fall into, with each form's share of them.
 
 ## Draw CSR's bubble as a force-directed graph
 
-**Open in JBrowse** opens the window with the graph as a track. To open the same
-tracks in your own JBrowse, add Micro-Tom as the GenArk hub describes it. The
-hub's alias table maps the RefSeq names (`NC_090810.1`) to `chr1` to `chr12`,
-the names the graph uses:
+**Open in JBrowse** opens the window in a JBrowse tab: Micro-Tom's RefSeq genes,
+a **Known alleles** row naming CSR-D, the graph track **Tomato pangenome (rGFA
+segments)** drawn force-directed, and the graph's bubbles. To open the graph in
+your own JBrowse, add Micro-Tom as the GenArk hub describes it. The hub's alias
+table maps the RefSeq names (`NC_090810.1`) to `chr1` to `chr12`, the names the
+graph uses:
 
 ```json
 {
@@ -181,6 +186,8 @@ prefix:
 Type `chr11:60,714,601-60,721,000` into the location box and turn on the gene
 track, the bubbles and the graph track, which draws the window as a
 force-directed graph.
+
+<!-- placeholder caption: re-check on the walk-file render (ada-todo.sh) -->
 
 <Figure caption="CSR (LOC101262990) under Micro-Tom's RefSeq genes and the bubbles. The 22-1,526 bp bubble covers the 3' end of CSR; on the graph, the 1.2 kb arc and the 278 bp segment are Micro-Tom's sequence there, and the short charcoal segment at their base is the path the CSR-D allele takes." src="/img/pangenome/tomato_csr_graph.png" />
 
@@ -271,40 +278,56 @@ copy:
 _SlKLUH_ encodes a cytochrome P450 that regulates organ size, and the fruit
 weight locus fw3.2 sits on it. Alonge et al. (2020) found a tandem duplication
 of about 50 kb there, holding three genes including _SlKLUH_, that raises their
-expression and fruit weight (their Figure 5B). RefSeq names _SlKLUH_
-LOC101258933, beside _ABCB21_ and LOC101258639.
+expression and fruit weight (their Figure 5B). We take _SlKLUH_ to be RefSeq's
+LOC101258933, which RefSeq describes as cytochrome P450 78A5-like (KLUH is
+CYP78A5); _ABCB21_ and LOC101258639 sit beside it.
 
 - Type `chr3:61,640,001-61,680,000` into the location box, with the same three
   tracks on.
 
+<!-- placeholder caption: re-check on the walk-file render (ada-todo.sh) -->
+
 <Figure caption="SlKLUH (LOC101258933) on Micro-Tom. Two charcoal loops, 45.3 and 68.9 kb, leave Micro-Tom's path at the left of the window; the gold outlines on them are exons of Micro-Tom's genes, found again on sequence Micro-Tom lacks." src="/img/pangenome/tomato_fw32_graph.png" />
 
-In the stack, each copy is a gene model on its row. Swap the views in the
-session above for these:
+In the stack, each copy is a gene model on its row:
 
-```json
-[
-  {
-    "assembly": "GCF_036512215.1",
-    "loc": "chr3:61,600,001-61,720,000",
-    "tracks": ["tomato_genes_MicroTom"]
-  },
-  {
-    "assembly": "Heinz1706",
-    "loc": "chr3:61,332,484-61,452,626",
-    "tracks": ["tomato_liftoff_Heinz1706"]
-  },
-  {
-    "assembly": "VF36",
-    "loc": "chr3:61,483,925-61,654,603",
-    "tracks": ["tomato_liftoff_VF36"]
-  },
-  {
-    "assembly": "M82",
-    "loc": "chr3:61,640,029-61,866,240",
-    "tracks": ["tomato_liftoff_M82"]
+```json session config=test_data/tomato_sv_loci/config.json
+{
+  "defaultSession": {
+    "name": "fw3.2, each assembly aligned to the next",
+    "views": [
+      {
+        "type": "LinearSyntenyView",
+        "views": [
+          {
+            "assembly": "GCF_036512215.1",
+            "loc": "chr3:61,600,001-61,720,000",
+            "tracks": ["tomato_genes_MicroTom"]
+          },
+          {
+            "assembly": "Heinz1706",
+            "loc": "chr3:61,332,484-61,452,626",
+            "tracks": ["tomato_liftoff_Heinz1706"]
+          },
+          {
+            "assembly": "VF36",
+            "loc": "chr3:61,483,925-61,654,603",
+            "tracks": ["tomato_liftoff_VF36"]
+          },
+          {
+            "assembly": "M82",
+            "loc": "chr3:61,640,029-61,866,240",
+            "tracks": ["tomato_liftoff_M82"]
+          }
+        ],
+        "tracks": ["tomato_sv_loci_adjacent"],
+        "encoding": { "color": "strand" },
+        "mark": { "interpolate": "bump" },
+        "levelHeights": [110, 110, 110]
+      }
+    ]
   }
-]
+}
 ```
 
 <Figure caption="fw3.2 in Micro-Tom, Heinz1706, VF36 and M82, each aligned to the row below. Micro-Tom and Heinz1706 have one copy of the unit holding SlKLUH (LOC101258933), ABCB21 and LOC101258639, VF36 two and M82's assembly three; each white wedge is a copy the row above lacks." src="/img/multiway_synteny/tomato_fw32_stack.png" />
@@ -316,37 +339,60 @@ has three.
 
 _STM3_ (SISTER OF TM3) is a MADS-box gene beside _TM3_ on chromosome 1. Alonge
 et al. (2020) found a near-perfect 22 kb tandem duplication holding _STM3_ in
-M82, which raises its expression; the single-copy allele, sb1, partly suppresses
-the inflorescence branching of jointless plants (their Figure 6D). RefSeq names
-_STM3_ LOC101259089, a SOC1-like MADS-box gene, and _TM3_ LOC544075.
+M82 (their Figure 6D), which raises its expression. The single-copy allele, sb1,
+partly suppresses the inflorescence branching of plants carrying both
+_j2_<sup>TE</sup> and _ej2_<sup>W</sup>. We take _STM3_ to be RefSeq's
+LOC101259089, the SOC1-like MADS-box gene next to _TM3_ (LOC544075), whose
+copies sit 22.5 kb apart in the M82 assembly, as Alonge et al. report for
+_STM3_.
 
-- Type `chr1:81,276,001-81,316,000` into the location box.
+- Type `chr1:81,276,001-81,316,000` into the location box, with the same three
+  tracks on.
+
+<!-- placeholder caption: re-check the loop sizes on the walk-file render (ada-todo.sh) -->
 
 <Figure caption="STM3 (LOC101259089) and TM3 (LOC544075) on Micro-Tom. The bubble over them has paths of 14,123 to 70,498 bp, and its 44.6 kb charcoal loop is sequence Micro-Tom lacks." src="/img/pangenome/tomato_sb1_graph.png" />
 
-```json
-[
-  {
-    "assembly": "GCF_036512215.1",
-    "loc": "chr1:81,250,001-81,350,000",
-    "tracks": ["tomato_genes_MicroTom"]
-  },
-  {
-    "assembly": "TS-60",
-    "loc": "chr1:80,771,499-80,871,499",
-    "tracks": ["tomato_liftoff_TS-60"]
-  },
-  {
-    "assembly": "M82",
-    "loc": "chr1:79,991,491-80,113,953",
-    "tracks": ["tomato_liftoff_M82"]
-  },
-  {
-    "assembly": "Heinz1706",
-    "loc": "chr1:80,707,478-80,852,402",
-    "tracks": ["tomato_liftoff_Heinz1706"]
+The session below stacks Micro-Tom over TS-60, M82 and Heinz1706, with each
+assembly's copies of _STM3_ as gene models on its row:
+
+```json session config=test_data/tomato_sv_loci/config.json
+{
+  "defaultSession": {
+    "name": "sb1, each assembly aligned to the next",
+    "views": [
+      {
+        "type": "LinearSyntenyView",
+        "views": [
+          {
+            "assembly": "GCF_036512215.1",
+            "loc": "chr1:81,250,001-81,350,000",
+            "tracks": ["tomato_genes_MicroTom"]
+          },
+          {
+            "assembly": "TS-60",
+            "loc": "chr1:80,771,499-80,871,499",
+            "tracks": ["tomato_liftoff_TS-60"]
+          },
+          {
+            "assembly": "M82",
+            "loc": "chr1:79,991,491-80,113,953",
+            "tracks": ["tomato_liftoff_M82"]
+          },
+          {
+            "assembly": "Heinz1706",
+            "loc": "chr1:80,707,478-80,852,402",
+            "tracks": ["tomato_liftoff_Heinz1706"]
+          }
+        ],
+        "tracks": ["tomato_sv_loci_adjacent"],
+        "encoding": { "color": "strand" },
+        "mark": { "interpolate": "bump" },
+        "levelHeights": [110, 110, 110]
+      }
+    ]
   }
-]
+}
 ```
 
 <Figure caption="sb1 in Micro-Tom, TS-60, M82 and Heinz1706, each aligned to the row below. Micro-Tom and TS-60 have one copy of STM3 (LOC101259089), M82 two and Heinz1706 three, each extra copy 22.5 kb on from the last." src="/img/multiway_synteny/tomato_sb1_stack.png" />
@@ -368,15 +414,20 @@ which keeps about 35 GB of sequence for the 20 assemblies. The second script:
 - writes the alignments and genes on whole-chromosome coordinates, with a
   `config.json` that opens them
 
-The first script also writes the walk file: it maps each assembly onto the graph
-once more with `minigraph --vc`, one at a time, since each mapping holds the
-whole graph's index in memory.
-
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_tomato_pangenome.sh
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_tomato_sv_loci.sh
 FETCH_ONLY=1 bash build_tomato_pangenome.sh tomato_pangenome
 bash build_tomato_sv_loci.sh tomato_pangenome tomato_sv_loci   # writes ./tomato_sv_loci/
+```
+
+Run the first script again without `FETCH_ONLY` to build the graph, its bubbles
+and the walk file. The walk file maps each assembly onto the graph once more
+with `minigraph --vc`, one at a time, since each mapping holds the whole graph's
+index in memory; `VC_MAX_GB` (44 by default) caps each one.
+
+```bash
+bash build_tomato_pangenome.sh tomato_pangenome   # graph, bubbles and walk file
 ```
 
 For loci of your own, edit `LOCI` at the top of the second script: a locus id,
