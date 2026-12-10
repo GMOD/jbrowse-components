@@ -349,7 +349,14 @@ echo "== lanes: each assembly aligned to AGIS-1.0 and to the one above it"
 # of that pair. PanSN names (Kasalath#1#chr12) mark which assembly each
 # sequence belongs to.
 LANES="${LANES:-$REF IR64 Kasalath PI653432}"
-mkdir -p lanes
+mkdir -p lanes/chroms
+# one FASTA per chromosome, so each pair is aligned chromosome to chromosome:
+# a whole-genome asm20 run outgrew 24 GB at 6 threads
+for name in $LANES; do
+  [ -s "lanes/chroms/$name.chr12.fa" ] ||
+    awk -v d="lanes/chroms/$name" '/^>/ { if (f) close(f); f = d "." substr($1, index($1, "#1#") + 3) ".fa" } { print > f }' \
+      "graph/$name.pansn.fa"
+done
 LANE_PAFS=()
 prev=
 for name in $LANES; do
@@ -357,9 +364,11 @@ for name in $LANES; do
     for upper in $(printf '%s\n' "$REF" "$prev" | sort -u); do
       out="lanes/$upper.$name.paf"
       if [ ! -s "$out" ]; then
-        # --eqx: =/X CIGAR operations, which the lanes draw mismatches from
-        minimap2 -cx asm20 --eqx -t "$THREADS" "graph/$upper.pansn.fa" \
-          "graph/$name.pansn.fa" >"$out.tmp" 2>"logs/lanes.$upper.$name.log"
+        for chrom in $(cut -f1 ref.chrom.sizes); do
+          # --eqx: =/X CIGAR operations, which the lanes draw mismatches from
+          minimap2 -cx asm20 --eqx -t "$THREADS" "lanes/chroms/$upper.$chrom.fa" \
+            "lanes/chroms/$name.$chrom.fa" 2>>"logs/lanes.$upper.$name.log"
+        done >"$out.tmp"
         mv "$out.tmp" "$out"
       fi
       LANE_PAFS+=("$out")
