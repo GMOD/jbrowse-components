@@ -123,7 +123,7 @@ Liftoff. [Align the assemblies as lanes](#align-the-assemblies-as-lanes) builds
 them and loads them as a track; the link under each figure opens them with the
 graph.
 
-<Figure caption="HSPA1A with the graph track over the RefSeq genes and four assemblies as lanes, each aligned to the one above." src="/img/pangenome/bovine_bola.png" />
+<Figure caption="HSPA1A with the graph track over the RefSeq genes and four assemblies as lanes, each aligned to the one above. Every lane's header names an 11 kb insertion against ARS-UCD1.2. Yak's lane is an unplaced contig, the only place the window aligns in its assembly, where the callset gives yak the reference allele." src="/img/pangenome/bovine_bola.png" />
 
 ## Open published variants with the callset
 
@@ -139,7 +139,7 @@ built have only part of one copy. On the portal page, type
 `chr6:70,050,000-70,260,000` into the region box and press **Open in JBrowse**.
 The lanes are Simmental and Angus.
 
-<Figure caption="Upstream of KIT with the graph track over the RefSeq genes and two assemblies as lanes, each aligned to the one above." src="/img/pangenome/bovine_kit.png" />
+<Figure caption="Upstream of KIT with the graph track over the RefSeq genes and two assemblies as lanes, each aligned to the one above. Across the repeat the graph draws as a 14.3 kb loop, Simmental's lane has a 14 kb insertion against ARS-UCD1.2 and Angus's a 21 kb deletion." src="/img/pangenome/bovine_kit.png" />
 
 ### Open the TAS2R46 deletion in gaur
 
@@ -148,7 +148,7 @@ deletion in gaur that removes it. On the portal page, type
 `chr5:98,575,000-98,615,000` into the region box and press **Open in JBrowse**,
 which opens the callset under the graph. The lanes are Highland, Angus and gaur.
 
-<Figure caption="TAS2R46 with the graph track, the callset and the RefSeq genes over three assemblies as lanes, each aligned to the one above." src="/img/pangenome/bovine_tas2r46.png" />
+<Figure caption="TAS2R46 with the graph track, the callset and the RefSeq genes over three assemblies as lanes, each aligned to the one above. Gaur's lane has a 17 kb deletion across TAS2R46 and LOC782957, and the callset gives gaur alone the deletion allele (red)." src="/img/pangenome/bovine_tas2r46.png" />
 
 ## Load the graph in your own JBrowse {#load-the-graph}
 
