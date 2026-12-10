@@ -12,7 +12,8 @@ import sys
 
 BASE = sys.argv[sys.argv.index('--base-url') + 1].rstrip('/') + '/' if '--base-url' in sys.argv else ''
 ANCHOR = 'Col-0.6909'
-CLASSES = {'domain': ['core', 'dispensable', 'private'], 'range': ['#a6bddb', '#e6550d', '#756bb1']}
+CLASSES = {'domain': ['core', 'dispensable', 'private'], 'range': ['#b8c4d0', '#e6550d', '#6a51a3']}
+CLASS_COLOR = {'color': {'field': 'pangene', 'scale': CLASSES}}
 
 with open('accessions.tsv') as fh:
     ROWS = [line.rstrip('\n').split('\t') for line in fh]
@@ -43,7 +44,7 @@ def gene_track(name):
             {
                 'type': 'LinearBasicDisplay',
                 'displayId': f'{name}_pangenes-LinearBasicDisplay',
-                'encoding': {'color': {'field': 'pangene', 'scale': CLASSES}},
+                'encoding': CLASS_COLOR,
             },
         ],
     }
@@ -71,7 +72,8 @@ config = {
                     'type': 'MultiWaySyntenyDisplay',
                     'displayId': 'pangenes_1001g-MultiWaySyntenyDisplay',
                     'laneGeneTracks': ['{assembly}_pangenes'],
-                    'encoding': {'color': {'field': 'pangene', 'scale': CLASSES}},
+                    'encoding': CLASS_COLOR,
+                    'ribbons': {'encoding': CLASS_COLOR},
                     'rows': {'sort': [n for n in NAMES if n != ANCHOR]},
                 },
             ],

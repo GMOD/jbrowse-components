@@ -58,7 +58,13 @@ const RPS5_LACKING = [
 
 const STACK = ['Col-0.6909', 'Sq-1', 'Nyl-7', 'Tnz-1']
 
-const CLASS_COLOR = { field: 'pangene' }
+const CLASS_COLOR = {
+  field: 'pangene',
+  scale: {
+    domain: ['core', 'dispensable', 'private'],
+    range: ['#b8c4d0', '#e6550d', '#6a51a3'],
+  },
+}
 
 export const pangenesSpecs: ScreenshotSpec[] = [
   {
@@ -85,7 +91,7 @@ export const pangenesSpecs: ScreenshotSpec[] = [
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 120000,
     viewportWidth: 1400,
-    viewportHeight: 900,
+    viewportHeight: 920,
   },
 
   {
@@ -115,7 +121,7 @@ export const pangenesSpecs: ScreenshotSpec[] = [
     readySelector: '[data-testid="mark-display"] canvas',
     readyTimeout: 120000,
     viewportWidth: 1400,
-    viewportHeight: 760,
+    viewportHeight: 780,
   },
 
   {

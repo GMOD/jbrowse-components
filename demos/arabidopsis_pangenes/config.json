@@ -426,7 +426,7 @@
               "field": "pangene",
               "scale": {
                 "domain": ["core", "dispensable", "private"],
-                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+                "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
               }
             }
           }
@@ -451,7 +451,7 @@
               "field": "pangene",
               "scale": {
                 "domain": ["core", "dispensable", "private"],
-                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+                "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
               }
             }
           }
@@ -476,7 +476,7 @@
               "field": "pangene",
               "scale": {
                 "domain": ["core", "dispensable", "private"],
-                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+                "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
               }
             }
           }
@@ -501,7 +501,7 @@
               "field": "pangene",
               "scale": {
                 "domain": ["core", "dispensable", "private"],
-                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+                "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
               }
             }
           }
@@ -526,7 +526,7 @@
               "field": "pangene",
               "scale": {
                 "domain": ["core", "dispensable", "private"],
-                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+                "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
               }
             }
           }
@@ -551,7 +551,7 @@
               "field": "pangene",
               "scale": {
                 "domain": ["core", "dispensable", "private"],
-                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+                "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
               }
             }
           }
@@ -576,7 +576,7 @@
               "field": "pangene",
               "scale": {
                 "domain": ["core", "dispensable", "private"],
-                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+                "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
               }
             }
           }
@@ -601,7 +601,7 @@
               "field": "pangene",
               "scale": {
                 "domain": ["core", "dispensable", "private"],
-                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+                "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
               }
             }
           }
@@ -626,7 +626,7 @@
               "field": "pangene",
               "scale": {
                 "domain": ["core", "dispensable", "private"],
-                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+                "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
               }
             }
           }
@@ -651,7 +651,7 @@
               "field": "pangene",
               "scale": {
                 "domain": ["core", "dispensable", "private"],
-                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+                "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
               }
             }
           }
@@ -676,7 +676,7 @@
               "field": "pangene",
               "scale": {
                 "domain": ["core", "dispensable", "private"],
-                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+                "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
               }
             }
           }
@@ -701,7 +701,7 @@
               "field": "pangene",
               "scale": {
                 "domain": ["core", "dispensable", "private"],
-                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+                "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
               }
             }
           }
@@ -726,7 +726,7 @@
               "field": "pangene",
               "scale": {
                 "domain": ["core", "dispensable", "private"],
-                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+                "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
               }
             }
           }
@@ -751,7 +751,7 @@
               "field": "pangene",
               "scale": {
                 "domain": ["core", "dispensable", "private"],
-                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+                "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
               }
             }
           }
@@ -776,7 +776,7 @@
               "field": "pangene",
               "scale": {
                 "domain": ["core", "dispensable", "private"],
-                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+                "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
               }
             }
           }
@@ -801,7 +801,7 @@
               "field": "pangene",
               "scale": {
                 "domain": ["core", "dispensable", "private"],
-                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+                "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
               }
             }
           }
@@ -826,7 +826,7 @@
               "field": "pangene",
               "scale": {
                 "domain": ["core", "dispensable", "private"],
-                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+                "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
               }
             }
           }
@@ -851,7 +851,7 @@
               "field": "pangene",
               "scale": {
                 "domain": ["core", "dispensable", "private"],
-                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+                "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
               }
             }
           }
@@ -876,7 +876,7 @@
               "field": "pangene",
               "scale": {
                 "domain": ["core", "dispensable", "private"],
-                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+                "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
               }
             }
           }
@@ -901,7 +901,7 @@
               "field": "pangene",
               "scale": {
                 "domain": ["core", "dispensable", "private"],
-                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+                "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
               }
             }
           }
@@ -926,7 +926,7 @@
               "field": "pangene",
               "scale": {
                 "domain": ["core", "dispensable", "private"],
-                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+                "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
               }
             }
           }
@@ -951,7 +951,7 @@
               "field": "pangene",
               "scale": {
                 "domain": ["core", "dispensable", "private"],
-                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+                "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
               }
             }
           }
@@ -976,7 +976,7 @@
               "field": "pangene",
               "scale": {
                 "domain": ["core", "dispensable", "private"],
-                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+                "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
               }
             }
           }
@@ -1001,7 +1001,7 @@
               "field": "pangene",
               "scale": {
                 "domain": ["core", "dispensable", "private"],
-                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+                "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
               }
             }
           }
@@ -1026,7 +1026,7 @@
               "field": "pangene",
               "scale": {
                 "domain": ["core", "dispensable", "private"],
-                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+                "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
               }
             }
           }
@@ -1051,7 +1051,7 @@
               "field": "pangene",
               "scale": {
                 "domain": ["core", "dispensable", "private"],
-                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+                "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
               }
             }
           }
@@ -1076,7 +1076,7 @@
               "field": "pangene",
               "scale": {
                 "domain": ["core", "dispensable", "private"],
-                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+                "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
               }
             }
           }
@@ -1189,7 +1189,18 @@
               "field": "pangene",
               "scale": {
                 "domain": ["core", "dispensable", "private"],
-                "range": ["#a6bddb", "#e6550d", "#756bb1"]
+                "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
+              }
+            }
+          },
+          "ribbons": {
+            "encoding": {
+              "color": {
+                "field": "pangene",
+                "scale": {
+                  "domain": ["core", "dispensable", "private"],
+                  "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
+                }
               }
             }
           },
