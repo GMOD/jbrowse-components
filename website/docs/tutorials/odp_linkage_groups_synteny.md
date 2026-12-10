@@ -435,6 +435,7 @@ DRYAD_DIR=~/Downloads bash build_odp_linkage_groups_synteny.sh
 
 ## See also
 
+- [](/docs/tutorials/brassica_ancestral_blocks_synteny)
 - [](/docs/tutorials/multiway_synteny_grape_peach_cacao)
 - [](/docs/tutorials/orthofinder_synteny)
 - [](/docs/tutorials/pangenome_hprc_haplotypes)

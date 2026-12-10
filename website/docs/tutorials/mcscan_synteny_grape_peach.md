@@ -410,6 +410,7 @@ npx --yes serve grape_peach_anchors_build  # then open config.json there
 
 ## See also
 
+- [](/docs/tutorials/brassica_ancestral_blocks_synteny)
 - [](/docs/tutorials/synteny_visualization)
 - [](/docs/tutorials/multiway_synteny_grape_peach_cacao)
 - [](/docs/user_guides/linear_synteny_view)

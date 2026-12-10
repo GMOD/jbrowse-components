@@ -29,7 +29,6 @@ for h in "${HELPERS[@]}"; do
 done
 
 OUTDIR="${1:-brassica_ack_build}"
-CPUS="${CPUS:-16}"
 KIM2014_URL='https://static-content.springer.com/esm/art%3A10.1186%2F1471-2164-15-606/MediaObjects/12864_2014_6302_MOESM1_ESM.xlsx'
 
 for tool in datasets unzip samtools gffread lastal lastdb python python3 awk gzip curl; do
@@ -97,10 +96,10 @@ done
 
 # ── jcvi: Arabidopsis against B. rapa, up to three B. rapa blocks per region ─
 # --quota=1:3 keeps, for each Arabidopsis region, at most the three B. rapa
-# blocks that score best, the copies the B. rapa triplication left
+# blocks that score best; --no_strip_names keeps the ids matching the BEDs
 [ -f arabidopsis.brapa.anchors ] || \
   python -m jcvi.compara.catalog ortholog --no_strip_names --no_dotplot \
-    --quota=1:3 --cpus="$CPUS" arabidopsis brapa
+  --quota=1:3 arabidopsis brapa
 
 # ── The block of every Arabidopsis gene, from Kim et al. 2014 ────────────────
 [ -f kim2014_additional_file1.xlsx ] || \
@@ -187,18 +186,22 @@ config = {
         },
     }],
     'defaultSession': {
-        'name': 'Arabidopsis over B. rapa, by ancestral block',
+        'name': 'Arabidopsis against B. rapa, by ancestral block',
         'views': [{
-            'type': 'LinearSyntenyView',
-            'displayName': 'Arabidopsis thaliana over Brassica rapa',
+            'type': 'DotplotView',
+            'displayName': 'Arabidopsis thaliana against Brassica rapa',
             'views': [
                 {'assembly': at, 'displayedRegionNames': [f'chr{i}' for i in range(1, 6)]},
                 {'assembly': br, 'displayedRegionNames': [f'chrA{i:02d}' for i in range(1, 11)]},
             ],
-            'tracks': [['arabidopsis_brapa_ack']],
-            'encoding': {'color': 'ack_block'},
+            'tracks': ['arabidopsis_brapa_ack'],
+            # the blocks in their published order, so each keeps one color
+            'encoding': {'color': {
+                'field': 'ack_block',
+                'scale': {'domain': list('ABCDEFGHIJKLMNOPQRSTUVWX')},
+            }},
             'filter': [{'field': 'ack_block', 'valid': True}],
-            'mark': {'interpolate': 'bump'},
+            'lineWidth': 3,
         }],
     },
 }

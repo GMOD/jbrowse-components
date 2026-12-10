@@ -101,6 +101,8 @@ export const demoCaptions: Record<string, string> = {
     'The human TP53 region and eight mammal genomes, joined by UCSC liftOver chains.',
   syri_synteny:
     'Arabidopsis Col-0 and Ler chromosome 4, with aligned regions colored by SyRI type.',
+  brassica_ancestral_blocks_synteny:
+    'Arabidopsis against Brassica rapa, gene pairs colored by ancestral crucifer block.',
   odp_linkage_groups_synteny:
     'Comb jellies, a jellyfish, amphioxus and sponges, with ortholog ribbons colored by ancestral linkage group.',
   allvsall_synteny:

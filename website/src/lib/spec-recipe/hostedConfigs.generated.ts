@@ -276,6 +276,36 @@ export const hostedConfigs: Record<string, HostedConfig> = {
     "tracks": [],
     "absent": []
   },
+  "https://jbrowse.org/hubs/genark/GCF/000/001/735/GCF_000001735.4/config.json": {
+    "assemblies": [
+      {
+        "name": "GCF_000001735.4",
+        "sequence": {
+          "trackId": "GCF_000001735.4-ReferenceSequenceTrack",
+          "adapter": {
+            "type": "TwoBitAdapter"
+          }
+        }
+      }
+    ],
+    "tracks": [],
+    "absent": []
+  },
+  "https://jbrowse.org/hubs/genark/GCF/000/309/985/GCF_000309985.3/config.json": {
+    "assemblies": [
+      {
+        "name": "GCF_000309985.3",
+        "sequence": {
+          "trackId": "GCF_000309985.3-ReferenceSequenceTrack",
+          "adapter": {
+            "type": "TwoBitAdapter"
+          }
+        }
+      }
+    ],
+    "tracks": [],
+    "absent": []
+  },
   "https://jbrowse.org/hubs/genark/GCF/003/254/395/GCF_003254395.2/config.json": {
     "assemblies": [
       {

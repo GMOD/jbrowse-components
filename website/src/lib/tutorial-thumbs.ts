@@ -401,6 +401,11 @@ export const TUTORIAL_THUMB_SPECS: Record<string, ThumbSpec> = {
     src: 'syri/col_ler_chr4.png',
     band: [0.1, 0.95],
   },
+  brassica_ancestral_blocks_synteny: {
+    // the stack's band, where block U fans out to three B. rapa chromosomes
+    src: 'brassica_ack/stack_chr4.png',
+    band: [0.2, 0.9],
+  },
   odp_linkage_groups_synteny: {
     // the stack's lower bands, where the groups run as bundles; the dotplots
     // carry callouts

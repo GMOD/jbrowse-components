@@ -195,11 +195,11 @@
     }
   ],
   "defaultSession": {
-    "name": "Arabidopsis over B. rapa, by ancestral block",
+    "name": "Arabidopsis against B. rapa, by ancestral block",
     "views": [
       {
-        "type": "LinearSyntenyView",
-        "displayName": "Arabidopsis thaliana over Brassica rapa",
+        "type": "DotplotView",
+        "displayName": "Arabidopsis thaliana against Brassica rapa",
         "views": [
           {
             "assembly": "GCF_000001735.4",
@@ -221,9 +221,39 @@
             ]
           }
         ],
-        "tracks": [["arabidopsis_brapa_ack"]],
+        "tracks": ["arabidopsis_brapa_ack"],
         "encoding": {
-          "color": "ack_block"
+          "color": {
+            "field": "ack_block",
+            "scale": {
+              "domain": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J",
+                "K",
+                "L",
+                "M",
+                "N",
+                "O",
+                "P",
+                "Q",
+                "R",
+                "S",
+                "T",
+                "U",
+                "V",
+                "W",
+                "X"
+              ]
+            }
+          }
         },
         "filter": [
           {
@@ -231,9 +261,7 @@
             "valid": true
           }
         ],
-        "mark": {
-          "interpolate": "bump"
-        }
+        "lineWidth": 3
       }
     ]
   }
