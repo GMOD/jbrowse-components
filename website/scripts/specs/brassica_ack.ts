@@ -59,19 +59,12 @@ export const brassicaAckSpecs: ScreenshotSpec[] = [
       views: [
         {
           type: 'LinearSyntenyView',
-          displayName: 'Arabidopsis chr4 over its Brassica rapa copies',
+          displayName: 'Arabidopsis chr4 over three Brassica rapa copies',
           views: [
             { assembly: ARABIDOPSIS, displayedRegionNames: ['chr4'] },
             {
               assembly: BRAPA,
-              displayedRegionNames: [
-                'chrA01',
-                'chrA03',
-                'chrA08',
-                'chrA04',
-                'chrA02',
-                'chrA09',
-              ],
+              displayedRegionNames: ['chrA01', 'chrA03', 'chrA08'],
             },
           ],
           tracks: [['arabidopsis_brapa_ack']],
@@ -80,6 +73,7 @@ export const brassicaAckSpecs: ScreenshotSpec[] = [
           mark: { interpolate: 'bump' },
           levelHeights: [420],
           collapseEmptyRows: true,
+          autoDiagonalize: true,
           offscreen: { show: false },
         },
       ],

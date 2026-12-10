@@ -24,7 +24,8 @@ collinear B. rapa partner. We:
   file
 - load it as a synteny track and open it as a dotplot, each gene pair colored by
   its block
-- stack Arabidopsis chromosome 4 over the B. rapa chromosomes holding its blocks
+- stack Arabidopsis chromosome 4 over the three B. rapa chromosomes holding
+  block U
 - open the join of blocks T and U as a multi-way synteny display, one lane per
   B. rapa copy
 
@@ -294,16 +295,18 @@ lists the blocks in order so each keeps one color on every figure below:
 
 <Figure caption="Arabidopsis against B. rapa, each gene pair colored by the block of its Arabidopsis gene. Each block's run of Arabidopsis genes pairs with up to three B. rapa chromosomes." src="/img/brassica_ack/dotplot.png" />
 
-## Stack Arabidopsis chromosome 4 over its B. rapa copies
+## Stack Arabidopsis chromosome 4 over three B. rapa copies
 
-Arabidopsis chromosome 4 holds blocks O, P, T and U. We'll stack it over the six
-B. rapa chromosomes that hold their copies, in a linear synteny view:
+Arabidopsis chromosome 4 holds blocks O, P, T and U. We'll stack it over chrA01,
+chrA03 and chrA08, the B. rapa chromosomes that hold block U, in a linear
+synteny view:
 
 - **Add → Linear synteny view**, with Arabidopsis above B. rapa and the track
   between them.
-- Type `chr4` in the Arabidopsis row's location box, and
-  `chrA01 chrA03 chrA08 chrA04 chrA02 chrA09` in the B. rapa row's, which draws
-  those chromosomes in that order.
+- Type `chr4` in the Arabidopsis row's location box, and `chrA01 chrA03 chrA08`
+  in the B. rapa row's.
+- Choose **Re-order chromosomes...** in the header's ⋮ menu, which orders and
+  orients the B. rapa chromosomes by where their genes pair along chr4.
 - Pick **ack_block** under **Color by value**, and **Hide unlabelled rows**, on
   the palette button.
 - Untick **Off-screen mates** on the sliders button, which otherwise labels each
@@ -312,23 +315,16 @@ B. rapa chromosomes that hold their copies, in a linear synteny view:
 ```json session config=https://jbrowse.org/demos/brassica_ack/config.json
 {
   "defaultSession": {
-    "name": "Arabidopsis chr4 over its B. rapa copies",
+    "name": "Arabidopsis chr4 over three B. rapa copies",
     "views": [
       {
         "type": "LinearSyntenyView",
-        "displayName": "Arabidopsis chr4 over its Brassica rapa copies",
+        "displayName": "Arabidopsis chr4 over three Brassica rapa copies",
         "views": [
           { "assembly": "GCF_000001735.4", "displayedRegionNames": ["chr4"] },
           {
             "assembly": "GCF_000309985.3",
-            "displayedRegionNames": [
-              "chrA01",
-              "chrA03",
-              "chrA08",
-              "chrA04",
-              "chrA02",
-              "chrA09"
-            ]
+            "displayedRegionNames": ["chrA01", "chrA03", "chrA08"]
           }
         ],
         "tracks": [["arabidopsis_brapa_ack"]],
@@ -369,6 +365,7 @@ B. rapa chromosomes that hold their copies, in a linear synteny view:
         "mark": { "interpolate": "bump" },
         "levelHeights": [420],
         "collapseEmptyRows": true,
+        "autoDiagonalize": true,
         "offscreen": { "show": false }
       }
     ]
@@ -376,7 +373,7 @@ B. rapa chromosomes that hold their copies, in a linear synteny view:
 }
 ```
 
-<Figure caption="Arabidopsis chr4 over six B. rapa chromosomes, gene pairs colored by block. Block U fans out to chrA01, chrA03 and chrA08." src="/img/brassica_ack/stack_chr4.png" />
+<Figure caption="Arabidopsis chr4 over B. rapa chrA03, chrA08 and chrA01, reordered against chr4, gene pairs colored by block. Block U fans out to each of the three." src="/img/brassica_ack/stack_chr4.png" />
 
 ## Open the T and U join in three B. rapa lanes
 
