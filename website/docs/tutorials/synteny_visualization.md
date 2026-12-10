@@ -175,7 +175,7 @@ each axis and a synteny file by hand.
 
 <Figure caption="The dotplot import form in Manual mode." src="/img/sv_synteny/dotplot_import.png" />
 
-<Figure caption="26695 (x) against J99 (y). The backbone runs anti-diagonal, and the few blocks off it are the inversions and moved segments between two genomes that Alm et al. (1999) found share most of their gene order." src="/img/sv_synteny/dotplot.png" />
+<Figure caption="26695 (x) against J99 (y). The backbone runs anti-diagonal with a few blocks off it: the two strains share most of their gene order, as Alm et al. (1999) found." src="/img/sv_synteny/dotplot.png" />
 
 To open any part of the dotplot at base resolution, drag a box across it, then
 right-click inside the box and choose **Linear synteny view**.
