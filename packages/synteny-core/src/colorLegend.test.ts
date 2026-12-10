@@ -212,6 +212,27 @@ test('a categorical attribute lists a chip per label', () => {
   }
 })
 
+test('labels a color column colors key in natural order, dealt ones as first seen', () => {
+  const chipLabels = (colors: Record<string, string>) => {
+    const swatch = getColorBySwatch('block', {
+      attributeRanges: {
+        block: { labels: ['chr10', 'C', 'chr2', 'A', 'B'], colors },
+      },
+    })
+    return swatch?.kind === 'chips' ? swatch.chips.map(c => c.label) : []
+  }
+  expect(
+    chipLabels({
+      chr10: '#000001',
+      C: '#000002',
+      chr2: '#000003',
+      A: '#000004',
+      B: '#000005',
+    }),
+  ).toEqual(['A', 'B', 'C', 'chr2', 'chr10'])
+  expect(chipLabels({})).toEqual(['chr10', 'C', 'chr2', 'A', 'B'])
+})
+
 function columnOf(count: number) {
   const labels = Array.from({ length: count }, (_, i) => `L${i}`)
   return {
@@ -275,7 +296,6 @@ test('labels sharing a color are one chip naming each', () => {
     hideUnlabelled: true,
   })
   expect(scale!.kind === 'categorical' && scale!.entries).toEqual([
-    expect.objectContaining({ value: 'SYN', label: 'SYN' }),
     expect.objectContaining({
       value: 'DUP',
       values: ['DUP', 'INVDP'],
@@ -286,6 +306,7 @@ test('labels sharing a color are one chip naming each', () => {
       values: ['INVTR', 'TRANS'],
       label: 'INVTR, TRANS',
     }),
+    expect.objectContaining({ value: 'SYN', label: 'SYN' }),
   ])
 })
 

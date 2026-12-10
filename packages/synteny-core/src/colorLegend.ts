@@ -87,15 +87,25 @@ function labelChips(
     }
   }
   const compare = groupKeyComparator(categorical.domain)
+  const chips = [...rows.values()].map(({ color, values }) => {
+    const sorted = values.toSorted(compare)
+    return {
+      color,
+      label: sorted.map(value => named.get(value) ?? value).join(', '),
+      values: sorted,
+    }
+  })
+  // Colors a color column gave were never dealt, so the order the view met
+  // them in carries nothing, and the key lists them A to X, chr2 before chr10
+  const fromColorColumn = categorical.labels.every(
+    label =>
+      paintsUnknown(categorical, label) ||
+      Object.hasOwn(categorical.colors, label),
+  )
   return [
-    ...[...rows.values()].map(({ color, values }) => {
-      const sorted = values.toSorted(compare)
-      return {
-        color,
-        label: sorted.map(value => named.get(value) ?? value).join(', '),
-        values: sorted,
-      }
-    }),
+    ...(fromColorColumn
+      ? chips.toSorted((a, b) => compare(a.values[0]!, b.values[0]!))
+      : chips),
     ...(other.length > 0
       ? [
           {
