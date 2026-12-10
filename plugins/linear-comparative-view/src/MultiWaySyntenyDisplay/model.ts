@@ -252,6 +252,7 @@ import { RIBBON_GREY } from './ribbonColorConfigSchema.ts'
 import { RIBBON_OPACITY } from './ribbonPaint.ts'
 import { headerDeclaresHaplotypeLanes } from './sourceShape.ts'
 import {
+  ticksUnelectedMatches,
   unelectedLanesOf,
   unelectedMatchAt,
   unelectedStrip,
@@ -3141,11 +3142,20 @@ export function stateModelFactory(
     .views(self => ({
       /**
        * #getter
+       * whether lanes tick their unelected matches: a gene-pair source only
+       */
+      get ticksUnelected() {
+        return ticksUnelectedMatches(self.features)
+      },
+      /**
+       * #getter
        * each lane's matches for the anchors in view that it draws no ribbon
        * for, since they sit on a contig or block it did not elect
        */
       get unelectedLanes() {
-        return unelectedLanesOf(self.laneStack, self.geneLabelPx)
+        return this.ticksUnelected
+          ? unelectedLanesOf(self.laneStack, self.geneLabelPx)
+          : []
       },
     }))
     .views(self => ({

@@ -5,11 +5,13 @@ import {
   offscreenMateAt,
   offscreenMateMarks,
 } from '../LinearSyntenyDisplay/drawOffscreenMates.ts'
+import { isNamedRecord } from '../syntenyMate.ts'
 import { isPieceLane } from './copyLane.ts'
 
 import type { OffscreenMateLane } from '../LinearSyntenyDisplay/drawOffscreenMates.ts'
 import type { OffscreenMateData } from '../LinearSyntenyRPC/collectOffscreenMates.ts'
 import type { Lane, LaneStack } from './laneStack.ts'
+import type { Feature } from '@jbrowse/core/util'
 
 /** `keys` holds each entry's anchor group key */
 export interface UnelectedMatches extends OffscreenMateData {
@@ -229,4 +231,13 @@ export function unelectedMarkPaths(
       .join('')
     return d ? [{ assemblyName: lane.assemblyName, top: lane.top, d }] : []
   })
+}
+
+/**
+ * Whether a source's lanes tick their unelected matches: a gene-pair source,
+ * every record named. An alignment source's matches tile its lanes into bars,
+ * and one named record among its chains does not make it a gene table.
+ */
+export function ticksUnelectedMatches(features: readonly Feature[]) {
+  return features.length > 0 && features.every(isNamedRecord)
 }

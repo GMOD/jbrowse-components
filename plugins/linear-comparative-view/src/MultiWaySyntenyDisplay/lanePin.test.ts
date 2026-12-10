@@ -112,10 +112,10 @@ test('a lane pin and a flip pin ride the session, and come back with it', async 
   expect(display.laneDecisions.get(C)!.orientationPinned).toBe(true)
 })
 
-function pair(id: string, start: number, mateStart: number) {
+function pair(id: string, start: number, mateStart: number, named = true) {
   return new SimpleFeature({
     uniqueId: id,
-    name: id,
+    ...(named ? { name: id } : {}),
     refName: 'ctgA',
     start,
     end: start + 60,
@@ -232,4 +232,22 @@ describe('a pin among strays', () => {
     expect([pin.fitMin, pin.fitMax]).toEqual([2_000_000, 2_000_060])
     expect(pin.alsoAt.map(b => b.start).sort((a, b) => a - b)).toEqual([X, Y])
   })
+})
+
+test('a gene-pair source ticks its unelected matches, an alignment source none, a stray named record included', async () => {
+  const records = (named: boolean) =>
+    STARTS.map((s, i) =>
+      pair(`r${i}`, s, 20_000 + s + (i >= 2 ? APART : 0), named),
+    )
+  const genes = await shown(records(true))
+  expect(
+    genes.unelectedLanes.find(l => l.assemblyName === C)?.matches.keys,
+  ).toHaveLength(2)
+
+  const chains = await shown([
+    ...records(false),
+    pair('named', 900, 20_000 + 900),
+  ])
+  expect(chains.laneDecisions.get(C)).toBeDefined()
+  expect(chains.unelectedLanes).toEqual([])
 })

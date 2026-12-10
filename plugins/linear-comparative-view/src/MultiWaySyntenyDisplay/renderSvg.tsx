@@ -87,11 +87,14 @@ function MultiWaySvgBody({
             </SvgHaloText>
           </>
         ) : null}
-        {unelectedMarkPaths(
-          figure.labels.stack,
-          model.geneLabelPx,
-          canvasWidth,
-          dragOffsetPx,
+        {(model.ticksUnelected
+          ? unelectedMarkPaths(
+              figure.labels.stack,
+              model.geneLabelPx,
+              canvasWidth,
+              dragOffsetPx,
+            )
+          : []
         ).map(({ assemblyName, top, d }) => (
           <path
             key={`unelected-${assemblyName}`}
