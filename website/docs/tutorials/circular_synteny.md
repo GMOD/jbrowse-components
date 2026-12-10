@@ -367,7 +367,7 @@ Open the ring session above with `displayedRegionNames` cut to
 `["chr1", "chr2", "chrX"]`, so each ribbon between the three human and three
 mouse arcs reads clearly.
 
-<Figure src="/img/circular_synteny/x_control.png" caption="Human chr1, chr2 and chrX against the same three mouse chromosomes, with a gene density ring. The X ribbons stay between the two X arcs." />
+<Figure src="/img/circular_synteny/x_control.png" caption="Human chr1, chr2 and chrX against the same three mouse chromosomes, with a gene density ring. The X ribbons stay between the two X arcs, the single syntenic block that Waterston et al. (2002) report for X." />
 
 Hover the widest ribbon, the X block that runs reverse between the two genomes
 and so twists. A tooltip gives its span in each genome and its strand.
@@ -424,3 +424,6 @@ and an alias per assembly as in
   [Evolution's cauldron: duplication, deletion, and rearrangement in the mouse and human genomes](https://doi.org/10.1073/pnas.1932072100)
 - Krzywinski et al. (2009).
   [Circos: an information aesthetic for comparative genomics](https://doi.org/10.1101/gr.092759.109)
+- Waterston et al. (2002).
+  [Initial sequencing and comparative analysis of the mouse genome](https://doi.org/10.1038/nature01262),
+  whose Figure 2 maps the conserved synteny between the two genomes.
