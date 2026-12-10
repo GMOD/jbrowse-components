@@ -214,8 +214,8 @@ function riceLanesSpec({
   loc,
   lanes,
   graphSpan,
-  graphHeight = 360,
-  laneHeight = 110,
+  graphHeight = 260,
+  laneHeight = 120,
 }: {
   name: string
   loc: string
