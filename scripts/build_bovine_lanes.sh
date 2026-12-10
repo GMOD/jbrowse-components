@@ -166,6 +166,12 @@ while IFS=$'\t' read -r locus window rows; do
     #   aligns once and the extra copies are insertions
     minimap2 -c --eqx -x asm20 --secondary=no "loci/$locus.$code.fa" "loci/$locus.$prev.fa" 2>/dev/null |
       awk -F'\t' '$11>=1000' >>"loci/$locus.paf"
+    # the display places each lane under the bosTau9 window by its alignment
+    # to bosTau9, and draws the ribbons from the pair above
+    if [ "$prev" != bosTau9 ]; then
+      minimap2 -c --eqx -x asm20 --secondary=no "loci/$locus.$code.fa" "loci/$locus.bosTau9.fa" 2>/dev/null |
+        awk -F'\t' '$11>=1000' >>"loci/$locus.paf"
+    fi
     prev=$code
   done
 done <<<"$LOCI"

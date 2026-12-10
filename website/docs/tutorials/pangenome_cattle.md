@@ -343,10 +343,12 @@ it. Then it aligns each stretch to the one stacked above it:
 minimap2 -c --eqx -x asm20 --secondary=no lower.fa upper.fa > pair.paf
 ```
 
-Each sequence name in the PAF is PanSN, `<assembly>#0#<contig>`, so one file
-holds every pair at a locus. bosTau9's RefSeq genes in the window go onto each
-stretch with Liftoff, and the script shifts both the PAF and the genes back onto
-each assembly's own contig:
+The script also aligns each stretch to the bosTau9 window the same way: the
+display places each lane under the window by that alignment, and draws the bands
+from the pair above. Each sequence name in the PAF is PanSN,
+`<assembly>#0#<contig>`, so one file holds every pair at a locus. bosTau9's
+RefSeq genes in the window go onto each stretch with Liftoff, and the script
+shifts both the PAF and the genes back onto each assembly's own contig:
 
 <!-- from: scripts/build_bovine_lanes.sh -->
 
