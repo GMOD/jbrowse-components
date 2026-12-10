@@ -3145,7 +3145,7 @@ export function stateModelFactory(
        * for, since they sit on a contig or block it did not elect
        */
       get unelectedLanes() {
-        return unelectedLanesOf(self.laneStack)
+        return unelectedLanesOf(self.laneStack, self.geneLabelPx)
       },
     }))
     .views(self => ({

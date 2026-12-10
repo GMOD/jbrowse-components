@@ -87,17 +87,20 @@ function MultiWaySvgBody({
             </SvgHaloText>
           </>
         ) : null}
-        {unelectedMarkPaths(figure.labels.stack, canvasWidth, dragOffsetPx).map(
-          ({ assemblyName, top, d }) => (
-            <path
-              key={`unelected-${assemblyName}`}
-              data-testid="multiway-unelected-marks"
-              transform={`translate(0 ${top})`}
-              fill={offscreenMateColors(halo).markColor}
-              d={d}
-            />
-          ),
-        )}
+        {unelectedMarkPaths(
+          figure.labels.stack,
+          model.geneLabelPx,
+          canvasWidth,
+          dragOffsetPx,
+        ).map(({ assemblyName, top, d }) => (
+          <path
+            key={`unelected-${assemblyName}`}
+            data-testid="multiway-unelected-marks"
+            transform={`translate(0 ${top})`}
+            fill={offscreenMateColors(halo).markColor}
+            d={d}
+          />
+        ))}
         <SvgLaneHeaders
           rows={model.laneHeaderRows}
           width={canvasWidth}

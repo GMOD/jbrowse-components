@@ -54,7 +54,11 @@ const axisSpanOf = (refName: string, start: number, end: number) =>
     ? ([(start / 1000) * WIDTH, (end / 1000) * WIDTH] as Span)
     : undefined
 
-function stackOf(features: SimpleFeature[], frame: RowFrame | undefined) {
+function stackOf(
+  features: SimpleFeature[],
+  frame: RowFrame | undefined,
+  geneLabelPx = 0,
+) {
   const groups = groupFeatures(features)
   return buildLanes({
     assemblyNames: ['grape', 'peach'],
@@ -76,7 +80,7 @@ function stackOf(features: SimpleFeature[], frame: RowFrame | undefined) {
     contigOf: () => undefined,
     refNameAliasOf: () => undefined,
     width: WIDTH,
-    geometry: laneGeometry(240, 2),
+    geometry: laneGeometry(240, 2, false, geneLabelPx),
   })
 }
 
@@ -87,7 +91,7 @@ const features = [
 ]
 
 test('a lane marks the anchors whose match is off the contig or block it drew', () => {
-  const [peach] = unelectedLanesOf(stackOf(features, peachFrame))
+  const [peach] = unelectedLanesOf(stackOf(features, peachFrame), 0)
   const { matches } = peach!
   expect(matches.keys).toEqual(['g2', 'g3'])
   expect(matches.mateRefNameDict).toEqual(['Pp7', 'Pp1'])
@@ -96,19 +100,27 @@ test('a lane marks the anchors whose match is off the contig or block it drew', 
 })
 
 test('a lane with no frame yet marks nothing', () => {
-  const [peach] = unelectedLanesOf(stackOf(features, undefined))
+  const [peach] = unelectedLanesOf(stackOf(features, undefined), 0)
   expect(peach!.matches.keys).toEqual([])
 })
 
 test('a mark names the locus its matches sit at, and pins the anchor group', () => {
-  const [peach] = unelectedLanesOf(stackOf(features, peachFrame))
+  const [peach] = unelectedLanesOf(stackOf(features, peachFrame), 0)
   const strip = unelectedStrip(peach!, WIDTH, 0)
-  expect(unelectedMatchAt(peach!, strip, 240, strip.height - 1)).toEqual({
+  expect(unelectedMatchAt(peach!, strip, 240, 1)).toEqual({
     refName: 'Pp7',
     start: 50_000,
     end: 50_100,
     count: 1,
     groupKey: 'g2',
   })
-  expect(unelectedMatchAt(peach!, strip, 80, strip.height - 1)).toBeUndefined()
+  expect(unelectedMatchAt(peach!, strip, 80, 1)).toBeUndefined()
+})
+
+test("the marks sit at the lane's foot, below its gene labels and its header", () => {
+  const stack = stackOf(features, peachFrame, 14)
+  const lane = stack.lanes[1]!
+  const [peach] = unelectedLanesOf(stack, 14)
+  expect(peach!.top).toBe(lane.glyphTop + stack.glyphHeight + 14)
+  expect(peach!.top + peach!.markPx).toBeLessThanOrEqual(lane.bandEnd)
 })

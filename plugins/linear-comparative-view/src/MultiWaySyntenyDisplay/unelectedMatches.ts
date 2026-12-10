@@ -10,9 +10,6 @@ import type { OffscreenMateLane } from '../LinearSyntenyDisplay/drawOffscreenMat
 import type { OffscreenMateData } from '../LinearSyntenyRPC/collectOffscreenMates.ts'
 import type { Lane, LaneStack } from './laneStack.ts'
 
-// the strip's marks hang at its foot, which sits on the lane's glyph row
-export const UNELECTED_STRIP_PX = 3 * OFFSCREEN_MATE_HEIGHT_PX
-
 /** `keys` holds each entry's anchor group key */
 export interface UnelectedMatches extends OffscreenMateData {
   keys: string[]
@@ -85,13 +82,18 @@ export function unelectedMatchesOf(
 export interface UnelectedLane {
   assemblyName: string
   label: string
-  /** content y of the strip's top */
+  /** content y of the strip's top, the lane's foot below its gene labels */
   top: number
+  /** the marks' height: the full mark, or the room above the next lane's band */
+  markPx: number
   anchorBpPerPx: number
   matches: UnelectedMatches
 }
 
-export function unelectedLanesOf({ lanes }: LaneStack): UnelectedLane[] {
+export function unelectedLanesOf(
+  { lanes, glyphHeight }: LaneStack,
+  geneLabelPx: number,
+): UnelectedLane[] {
   const anchor = lanes.find(lane => lane.isAnchor)
   return anchor
     ? lanes.flatMap(lane =>
@@ -101,7 +103,14 @@ export function unelectedLanesOf({ lanes }: LaneStack): UnelectedLane[] {
               {
                 assemblyName: lane.assemblyName,
                 label: lane.label,
-                top: lane.glyphTop - UNELECTED_STRIP_PX,
+                top: lane.glyphTop + glyphHeight + geneLabelPx,
+                markPx: Math.max(
+                  1,
+                  Math.min(
+                    OFFSCREEN_MATE_HEIGHT_PX,
+                    lane.bandEnd - lane.glyphTop - glyphHeight - geneLabelPx,
+                  ),
+                ),
                 anchorBpPerPx: anchor.bpPerPx,
                 matches: unelectedMatchesOf(anchor, lane, anchor.bpPerPx),
               },
@@ -112,7 +121,7 @@ export function unelectedLanesOf({ lanes }: LaneStack): UnelectedLane[] {
 
 /** `dragOffsetPx` shifts the marks with a pan in flight */
 export function unelectedStrip(
-  { matches, anchorBpPerPx }: UnelectedLane,
+  { matches, anchorBpPerPx, markPx }: UnelectedLane,
   width: number,
   dragOffsetPx: number,
 ): OffscreenMateLane {
@@ -121,9 +130,9 @@ export function unelectedStrip(
     mateBand: { lo: 0, hi: 0 },
     bpPerPx: anchorBpPerPx,
     offsetPx: -dragOffsetPx,
-    side: 'bottom',
+    side: 'top',
     width,
-    height: UNELECTED_STRIP_PX,
+    height: 3 * markPx,
   }
 }
 
@@ -171,10 +180,11 @@ export function unelectedMatchAt(
 /** each lane's marks as one SVG path, so overlapping marks fill once */
 export function unelectedMarkPaths(
   stack: LaneStack,
+  geneLabelPx: number,
   width: number,
   dragOffsetPx: number,
 ) {
-  return unelectedLanesOf(stack).flatMap(lane => {
+  return unelectedLanesOf(stack, geneLabelPx).flatMap(lane => {
     const d = offscreenMateMarks([unelectedStrip(lane, width, dragOffsetPx)])
       .flatMap(({ count, xs, widths, strip }) =>
         Array.from(
