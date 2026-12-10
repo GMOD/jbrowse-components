@@ -139,7 +139,17 @@ while read -r id name _ _; do
     [ -s "graph/$name.pansn.fa" ] || sed "s/^>Chr/>$name#1#Chr/" "$name.fa" >"graph/$name.pansn.fa"
   fi
   # the alias file lets the portal's own tracks, on <id>_ChrN, load on ChrN
-  for c in 1 2 3 4 5; do printf 'Chr%s\t%s_Chr%s\n' "$c" "$id" "$c"; done >"$name.aliases.txt"
+  # 85-3's gene annotation is on its corrected assembly 22001f, named
+  # 22001f_Chr1 and 220011_Chr2 to 220011_Chr5; chromosomes 1, 2 and 4 are
+  # base for base 22001's, so those names alias here, and 3 and 5 differ
+  for c in 1 2 3 4 5; do
+    case "$id.$c" in
+      22001.1) extra=$'\t22001f_Chr1' ;;
+      22001.2 | 22001.4) extra=$'\t220011_Chr'$c ;;
+      *) extra= ;;
+    esac
+    printf 'Chr%s\t%s_Chr%s%s\n' "$c" "$id" "$c" "$extra"
+  done >"$name.aliases.txt"
   if [ ! -s "$pair.syri.out" ]; then
     # asm5 is for genomes of one species; --eqx writes the =/X CIGAR SyRI reads
     minimap2 -cx asm5 --eqx -t "$THREADS" $REF.fa "$name.fa" >"$pair.aln.paf"

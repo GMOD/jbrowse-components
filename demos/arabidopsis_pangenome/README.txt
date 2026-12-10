@@ -28,6 +28,12 @@ Assemblies
   <name>.aliases.txt beside each chrom.sizes maps the portal's names back, so
   the portal's own tracks load on these assemblies unchanged.
 
+  85-3's gene annotation is on its corrected assembly 22001f (as 22001f_Chr1
+  and 220011_Chr2 to 220011_Chr5), not on the 22001 assembly used here.
+  Chromosomes 1, 2 and 4 of the two are identical (2026-12-10, sequence md5),
+  so 85-3.aliases.txt aliases those names and the genes draw there; 22001f's
+  chromosomes 3 and 5 differ, and 85-3's genes do not draw on them.
+
     id     name        country   admixture group (1001 Genomes accession table)
     6909   Col-0.6909  USA       germany          the reference's own accession
     1741   KBS-Mac-74  USA       germany
