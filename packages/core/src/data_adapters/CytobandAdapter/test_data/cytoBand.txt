@@ -1,0 +1,4 @@
+#chrom	start	end	name	gieStain
+2L	0	100	21A1
+2L	100	250	21A2	gpos50
+3R	0	80	81F1

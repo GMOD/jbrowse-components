@@ -1,7 +1,7 @@
 import { clamp } from '@jbrowse/core/util'
 import { pxToBp } from '@jbrowse/core/util/Base1DUtils'
 
-import type { Assembly } from '@jbrowse/core/assemblyManager/assembly'
+import type { Assembly, Cytoband } from '@jbrowse/core/assemblyManager/assembly'
 import type { ViewLayout } from '@jbrowse/core/util/Base1DUtils'
 
 // getHighlightColor/highlightKey live in core so the dotplot highlight bands can
@@ -30,6 +30,10 @@ export const elidedBlockStyles = {
 
 export function cytobandsFor(assembly: Assembly | undefined, refName: string) {
   return assembly?.cytobandsByRefName.get(refName) ?? []
+}
+
+export function cytobandAt(bands: readonly Cytoband[], coord: number) {
+  return bands.find(b => coord >= b.start && coord < b.end)
 }
 
 /**

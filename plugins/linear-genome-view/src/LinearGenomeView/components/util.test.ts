@@ -1,6 +1,6 @@
 import { createOverviewLayout } from '@jbrowse/core/util/Base1DUtils'
 
-import { overviewPxToBp } from './util.ts'
+import { cytobandAt, overviewPxToBp } from './util.ts'
 
 // 1000bp shown in 100px of overview, sitting to the right of a 40px gutter that
 // the chromosome name is drawn in — the geometry cytobandOffset produces
@@ -44,4 +44,14 @@ describe('overviewPxToBp', () => {
       oob: false,
     })
   })
+})
+
+test('a coordinate names the band it starts, not the one before it', () => {
+  const bands = [
+    { refName: '1', start: 0, end: 100, name: 'p11', stain: 'gneg' },
+    { refName: '1', start: 100, end: 200, name: 'q11', stain: 'gpos50' },
+  ]
+  expect(cytobandAt(bands, 0)?.name).toBe('p11')
+  expect(cytobandAt(bands, 100)?.name).toBe('q11')
+  expect(cytobandAt(bands, 200)).toBeUndefined()
 })

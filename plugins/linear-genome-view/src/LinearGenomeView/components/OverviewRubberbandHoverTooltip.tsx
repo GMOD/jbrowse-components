@@ -2,7 +2,7 @@ import { getSession, stringify } from '@jbrowse/core/util'
 import { observer } from 'mobx-react'
 
 import { GuideLabel } from '../../shared/coordLabels.tsx'
-import { cytobandsFor, overviewPxToBp } from './util.ts'
+import { cytobandAt, cytobandsFor, overviewPxToBp } from './util.ts'
 
 import type { LinearGenomeViewModel } from '../index.ts'
 import type { ViewLayout } from '@jbrowse/core/util/Base1DUtils'
@@ -29,9 +29,7 @@ const OverviewRubberbandHoverTooltip = observer(
 
     const px = overviewPxToBp(overview, guideX, cytobandOffset)
     const assembly = assemblyManager.get(px.assemblyName)
-    const cytoband = cytobandsFor(assembly, px.refName).find(
-      b => px.coord >= b.start && px.coord < b.end,
-    )
+    const cytoband = cytobandAt(cytobandsFor(assembly, px.refName), px.coord)
 
     return (
       <GuideLabel
