@@ -1,0 +1,240 @@
+{
+  "assemblies": [
+    {
+      "name": "GCF_000001735.4",
+      "displayName": "Arabidopsis thaliana",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "metadata": {
+          "blatDb": "GCF_000001735.4",
+          "ucsc": {
+            "genome": "GCF_000001735.4",
+            "taxId": "3702",
+            "groups": "groups.txt",
+            "description": "thale cress (tair10.1 Columbia 2018)",
+            "twoBitPath": "GCF_000001735.4.2bit",
+            "twoBitBptUrl": "GCF_000001735.4.2bit.bpt",
+            "chromSizes": "GCF_000001735.4.chrom.sizes.txt",
+            "chromAliasBb": "GCF_000001735.4.chromAlias.bb",
+            "chromAuthority": "ucsc",
+            "organism": "TAIR10.1 Mar. 2018",
+            "defaultPos": "NC_003070.9:10142557-10152557",
+            "scientificName": "Arabidopsis thaliana",
+            "htmlPath": "<a href=\"https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/html/GCF_000001735.4_TAIR10.1.description.html\">html/GCF_000001735.4_TAIR10.1.description.html</a>",
+            "blat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/001/735/GCF_000001735.4",
+            "transBlat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/001/735/GCF_000001735.4",
+            "isPcr": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/001/735/GCF_000001735.4"
+          }
+        },
+        "trackId": "GCF_000001735.4-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "TwoBitAdapter",
+          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/GCF_000001735.4.2bit",
+          "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/GCF_000001735.4.chrom.sizes.txt"
+        }
+      },
+      "refNameAliases": {
+        "adapter": {
+          "type": "RefNameAliasAdapter",
+          "refNameColumnHeaderName": "ucsc",
+          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/GCF_000001735.4.chromAlias.txt"
+        }
+      },
+      "geneticCodes": {
+        "NC_000932.1": 11
+      },
+      "circularRefNames": ["NC_000932.1", "NC_037304.1"],
+      "aliases": ["arabidopsis"]
+    },
+    {
+      "name": "GCF_000309985.3",
+      "displayName": "Brassica rapa",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "metadata": {
+          "blatDb": "GCF_000309985.3",
+          "ucsc": {
+            "genome": "GCF_000309985.3",
+            "taxId": "3711",
+            "groups": "groups.txt",
+            "description": "field mustard (v3 Chiifu-401-42 2020)",
+            "twoBitPath": "GCF_000309985.3.2bit",
+            "twoBitBptUrl": "GCF_000309985.3.2bit.bpt",
+            "chromSizes": "GCF_000309985.3.chrom.sizes.txt",
+            "chromAliasBb": "GCF_000309985.3.chromAlias.bb",
+            "chromAuthority": "ucsc",
+            "organism": "CAAS_Brap_v3.01 Jan. 2020",
+            "defaultPos": "NC_024803.2:15052270-15062270",
+            "scientificName": "Brassica rapa",
+            "htmlPath": "<a href=\"https://hgdownload.soe.ucsc.edu/hubs/GCF/000/309/985/GCF_000309985.3/html/GCF_000309985.3_CAAS_Brap_v3.01.description.html\">html/GCF_000309985.3_CAAS_Brap_v3.01.description.html</a>",
+            "blat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/309/985/GCF_000309985.3",
+            "transBlat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/309/985/GCF_000309985.3",
+            "isPcr": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/309/985/GCF_000309985.3"
+          }
+        },
+        "trackId": "GCF_000309985.3-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "TwoBitAdapter",
+          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/309/985/GCF_000309985.3/GCF_000309985.3.2bit",
+          "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/309/985/GCF_000309985.3/GCF_000309985.3.chrom.sizes.txt"
+        }
+      },
+      "refNameAliases": {
+        "adapter": {
+          "type": "RefNameAliasAdapter",
+          "refNameColumnHeaderName": "ucsc",
+          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/309/985/GCF_000309985.3/GCF_000309985.3.chromAlias.txt"
+        }
+      },
+      "aliases": ["brapa"]
+    }
+  ],
+  "tracks": [
+    {
+      "metadata": {
+        "ucsc": {
+          "track": "ncbiRefSeq",
+          "parent": "refSeqComposite on",
+          "color": "12,12,120",
+          "shortLabel": "RefSeq All",
+          "type": "bigGenePred",
+          "urls": "name2=\"https://www.ncbi.nlm.nih.gov/gene/?term=$$\" geneName=\"https://www.ncbi.nlm.nih.gov/gene/$$\" geneName2=\"https://www.ncbi.nlm.nih.gov/nuccore/$$\"",
+          "labelFields": "name2,geneName,geneName2",
+          "defaultLabelFields": "name2",
+          "searchIndex": "name",
+          "searchTrix": "ixIxx/GCF_000001735.4_TAIR10.1.ncbiRefSeq.ix",
+          "bigDataUrl": "bbi/GCF_000001735.4_TAIR10.1.ncbiRefSeq.bb",
+          "longLabel": "NCBI RefSeq genes, curated and predicted sets (NM_*, XM_*, NR_*, XR_*, NP_* or YP_*)",
+          "idXref": "ncbiRefSeqLink mrnaAcc name",
+          "baseColorUseCds": "given",
+          "baseColorDefault": "genomicCodons",
+          "priority": "1"
+        }
+      },
+      "category": ["Genes and Gene Predictions"],
+      "trackId": "GCF_000001735.4-ncbiRefSeq",
+      "description": "NCBI RefSeq genes, curated and predicted sets (NM_*, XM_*, NR_*, XR_*, NP_* or YP_*)",
+      "assemblyNames": ["GCF_000001735.4"],
+      "name": "NCBI RefSeq - RefSeq All",
+      "type": "FeatureTrack",
+      "adapter": {
+        "type": "BigBedAdapter",
+        "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/bbi/GCF_000001735.4_TAIR10.1.ncbiRefSeq.bb",
+        "aggregateField": "name2"
+      },
+      "formatDetails": {
+        "subfeatures": "jexl:{'name2':feature.name2?(replaceAll((''+feature.name2),',','')==(''+feature.name2)?'<a href=\"'+'https://www.ncbi.nlm.nih.gov/gene/?term='+split((''+feature.name2),'|')[0]+'\">'+(split((''+feature.name2),'|')[1]?split((''+feature.name2),'|')[1]:(''+feature.name2))+'</a>':feature.name2):feature.name2,'geneName':feature.geneName?(replaceAll((''+feature.geneName),',','')==(''+feature.geneName)?'<a href=\"'+'https://www.ncbi.nlm.nih.gov/gene/'+split((''+feature.geneName),'|')[0]+'\">'+(split((''+feature.geneName),'|')[1]?split((''+feature.geneName),'|')[1]:(''+feature.geneName))+'</a>':feature.geneName):feature.geneName,'geneName2':feature.geneName2?(replaceAll((''+feature.geneName2),',','')==(''+feature.geneName2)?'<a href=\"'+'https://www.ncbi.nlm.nih.gov/nuccore/'+split((''+feature.geneName2),'|')[0]+'\">'+(split((''+feature.geneName2),'|')[1]?split((''+feature.geneName2),'|')[1]:(''+feature.geneName2))+'</a>':feature.geneName2):feature.geneName2}"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "GCF_000001735.4-ncbiRefSeq-LinearBasicDisplay",
+          "labels": {
+            "name": "jexl:get(feature,'name')"
+          }
+        }
+      ]
+    },
+    {
+      "metadata": {
+        "ucsc": {
+          "track": "ncbiRefSeq",
+          "parent": "refSeqComposite on",
+          "color": "12,12,120",
+          "shortLabel": "RefSeq All",
+          "type": "bigGenePred",
+          "urls": "name2=\"https://www.ncbi.nlm.nih.gov/gene/?term=$$\" geneName=\"https://www.ncbi.nlm.nih.gov/gene/$$\" geneName2=\"https://www.ncbi.nlm.nih.gov/nuccore/$$\"",
+          "labelFields": "name2,geneName,geneName2",
+          "defaultLabelFields": "name2",
+          "searchIndex": "name",
+          "searchTrix": "ixIxx/GCF_000309985.3_CAAS_Brap_v3.01.ncbiRefSeq.ix",
+          "bigDataUrl": "bbi/GCF_000309985.3_CAAS_Brap_v3.01.ncbiRefSeq.bb",
+          "longLabel": "NCBI RefSeq genes, curated and predicted sets (NM_*, XM_*, NR_*, XR_*, NP_* or YP_*)",
+          "idXref": "ncbiRefSeqLink mrnaAcc name",
+          "baseColorUseCds": "given",
+          "baseColorDefault": "genomicCodons",
+          "priority": "1"
+        }
+      },
+      "category": ["Genes and Gene Predictions"],
+      "trackId": "GCF_000309985.3-ncbiRefSeq",
+      "description": "NCBI RefSeq genes, curated and predicted sets (NM_*, XM_*, NR_*, XR_*, NP_* or YP_*)",
+      "assemblyNames": ["GCF_000309985.3"],
+      "name": "NCBI RefSeq - RefSeq All",
+      "type": "FeatureTrack",
+      "adapter": {
+        "type": "BigBedAdapter",
+        "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/309/985/GCF_000309985.3/bbi/GCF_000309985.3_CAAS_Brap_v3.01.ncbiRefSeq.bb",
+        "aggregateField": "name2"
+      },
+      "formatDetails": {
+        "subfeatures": "jexl:{'name2':feature.name2?(replaceAll((''+feature.name2),',','')==(''+feature.name2)?'<a href=\"'+'https://www.ncbi.nlm.nih.gov/gene/?term='+split((''+feature.name2),'|')[0]+'\">'+(split((''+feature.name2),'|')[1]?split((''+feature.name2),'|')[1]:(''+feature.name2))+'</a>':feature.name2):feature.name2,'geneName':feature.geneName?(replaceAll((''+feature.geneName),',','')==(''+feature.geneName)?'<a href=\"'+'https://www.ncbi.nlm.nih.gov/gene/'+split((''+feature.geneName),'|')[0]+'\">'+(split((''+feature.geneName),'|')[1]?split((''+feature.geneName),'|')[1]:(''+feature.geneName))+'</a>':feature.geneName):feature.geneName,'geneName2':feature.geneName2?(replaceAll((''+feature.geneName2),',','')==(''+feature.geneName2)?'<a href=\"'+'https://www.ncbi.nlm.nih.gov/nuccore/'+split((''+feature.geneName2),'|')[0]+'\">'+(split((''+feature.geneName2),'|')[1]?split((''+feature.geneName2),'|')[1]:(''+feature.geneName2))+'</a>':feature.geneName2):feature.geneName2}"
+      },
+      "displays": [
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "GCF_000309985.3-ncbiRefSeq-LinearBasicDisplay",
+          "labels": {
+            "name": "jexl:get(feature,'name')"
+          }
+        }
+      ]
+    },
+    {
+      "type": "SyntenyTrack",
+      "trackId": "arabidopsis_brapa_ack",
+      "name": "Arabidopsis vs B. rapa gene pairs (MCScan), by ancestral block",
+      "assemblyNames": ["GCF_000001735.4", "GCF_000309985.3"],
+      "adapter": {
+        "type": "MCScanBlocksAdapter",
+        "uri": "arabidopsis_brapa.blocks.gz",
+        "blockAssemblies": ["GCF_000001735.4", "GCF_000309985.3"],
+        "bedLocations": ["arabidopsis.bed.gz", "brapa.bed.gz"],
+        "attributeColumns": ["ack_block"]
+      }
+    }
+  ],
+  "defaultSession": {
+    "name": "Arabidopsis over B. rapa, by ancestral block",
+    "views": [
+      {
+        "type": "LinearSyntenyView",
+        "displayName": "Arabidopsis thaliana over Brassica rapa",
+        "views": [
+          {
+            "assembly": "GCF_000001735.4",
+            "displayedRegionNames": ["chr1", "chr2", "chr3", "chr4", "chr5"]
+          },
+          {
+            "assembly": "GCF_000309985.3",
+            "displayedRegionNames": [
+              "chrA01",
+              "chrA02",
+              "chrA03",
+              "chrA04",
+              "chrA05",
+              "chrA06",
+              "chrA07",
+              "chrA08",
+              "chrA09",
+              "chrA10"
+            ]
+          }
+        ],
+        "tracks": [["arabidopsis_brapa_ack"]],
+        "encoding": {
+          "color": "ack_block"
+        },
+        "filter": [
+          {
+            "field": "ack_block",
+            "valid": true
+          }
+        ],
+        "mark": {
+          "interpolate": "bump"
+        }
+      }
+    ]
+  }
+}

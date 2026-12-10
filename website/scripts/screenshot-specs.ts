@@ -21,6 +21,7 @@ import { alphagenomeSpecs } from './specs/alphagenome.ts'
 import { alphagenome2Specs } from './specs/alphagenome2.ts'
 import { annotationSpecs } from './specs/annotation.ts'
 import { bigwigSpecs } from './specs/bigwig.ts'
+import { brassicaAckSpecs } from './specs/brassica_ack.ts'
 import { cancerSvSpecs } from './specs/cancer_sv.ts'
 import { circrnaSpecs } from './specs/circrna.ts'
 import { circularSpecs } from './specs/circular.ts'
@@ -141,6 +142,7 @@ export const specs: ScreenshotSpec[] = [
   ...cancerSvSpecs,
   ...circularSpecs,
   ...linkageGroupsSpecs,
+  ...brassicaAckSpecs,
   ...tcgaSpecs,
   ...cnv1000gSpecs,
   ...gwasSpecs,
