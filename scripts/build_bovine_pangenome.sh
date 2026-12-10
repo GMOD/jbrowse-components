@@ -230,10 +230,28 @@ echo "=== variant route: vg deconstruct per chromosome ==="
 # The INFO vocabulary comes out AC/AF/AN/AT/NS/LV, which is what
 # generatePangenomeData.ts in GMOD/jb2hubs already parses, and LV means the
 # site's own `INFO.LV[0]==0 && alleleLength>=50` filter applies unchanged.
+# -l 0: keep only the top level of the snarl tree, so a nested record no
+#   longer repeats its parent's alleles
+# -r 100000: replace a site whose reference allele runs past 100 kb by the
+#   sites nested in it, as cactus-pangenome does by default
+VCFBUB_ARGS="-l 0 -r 100000"
+# The merged header records the vcfbub step, so a callset built before it (or
+# with other arguments) is rebuilt rather than kept by the guard below. The
+# subshell drops pipefail: awk stops reading at the first record, and gzip's
+# SIGPIPE would otherwise read as a missing marker.
+if [ -s "$PREFIX.vcf.gz" ] && ! (
+  set +o pipefail
+  gzip -dc "$PREFIX.vcf.gz" 2>/dev/null |
+    awk -v want="##vcfbub=$VCFBUB_ARGS" '!/^##/ { exit } $0 == want { found = 1 } END { exit !found }'
+); then
+  echo "  $PREFIX.vcf.gz has no ##vcfbub=$VCFBUB_ARGS line; rebuilding it"
+  rm -f "$PREFIX.vcf.gz" "$PREFIX.vcf.gz.csi"
+fi
 if [ ! -s "$PREFIX.vcf.gz" ]; then
   mkdir -p vcf
   for k in $(seq 1 29); do
-    [ -s "vcf/chr$k.vcf" ] && continue
+    # named for the step, so a chromosome deconstructed without it is redone
+    [ -s "vcf/chr$k.vcfbub.vcf" ] && continue
     # deconstruct names CHROM after the path it is given, so rename the
     # reference P line to the UCSC chromosome first rather than rewriting CHROM
     # afterwards -- one naming rule produces both this file and the rGFA.
@@ -242,23 +260,20 @@ if [ ! -s "$PREFIX.vcf.gz" ]; then
       "Zenodo/minigraph/$k.gfa" > "$TMPDIR/$k.renamed.gfa"
     vg convert -g "$TMPDIR/$k.renamed.gfa" -p > "$TMPDIR/$k.vg"
     vg deconstruct -p "chr$k" -a -t "$THREADS" "$TMPDIR/$k.vg" > "$TMPDIR/$k.raw.vcf"
-    # -l 0: keep only the top level of the snarl tree, so a nested record no
-    #   longer repeats its parent's alleles
-    # -r 100000: replace a site whose reference allele runs past 100 kb by the
-    #   sites nested in it, as cactus-pangenome does by default
-    vcfbub --input "$TMPDIR/$k.raw.vcf" -l 0 -r 100000 > "vcf/chr$k.vcf.tmp"
-    mv "vcf/chr$k.vcf.tmp" "vcf/chr$k.vcf"
+    # shellcheck disable=SC2086 # VCFBUB_ARGS is a flag list
+    vcfbub --input "$TMPDIR/$k.raw.vcf" $VCFBUB_ARGS > "vcf/chr$k.vcfbub.vcf.tmp"
+    mv "vcf/chr$k.vcfbub.vcf.tmp" "vcf/chr$k.vcfbub.vcf"
     rm -f "$TMPDIR/$k.renamed.gfa" "$TMPDIR/$k.vg" "$TMPDIR/$k.raw.vcf"
-    echo "  chr$k: $(awk '!/^#/' "vcf/chr$k.vcf" | wc -l) records"
+    echo "  chr$k: $(awk '!/^#/' "vcf/chr$k.vcfbub.vcf" | wc -l) records"
   done
 
   # Sample columns must be identical across the 29 before they can be
   # concatenated; a differing set would silently shift every genotype. The rGFA
   # stage already refuses a chromosome whose path list differs, but that is a
   # different producer and this is cheap.
-  want=$(grep -m1 '^#CHROM' vcf/chr1.vcf)
+  want=$(grep -m1 '^#CHROM' vcf/chr1.vcfbub.vcf)
   for k in $(seq 2 29); do
-    [ "$(grep -m1 '^#CHROM' "vcf/chr$k.vcf")" = "$want" ] || {
+    [ "$(grep -m1 '^#CHROM' "vcf/chr$k.vcfbub.vcf")" = "$want" ] || {
       echo "chr$k has a different sample set from chr1; refusing to concatenate" >&2
       exit 1
     }
@@ -270,11 +285,12 @@ if [ ! -s "$PREFIX.vcf.gz" ]; then
   # than grep throughout: grep exits 1 on no match, which under pipefail would
   # turn an empty chromosome into a failed build.
   {
-    awk '/^##fileformat/' vcf/chr1.vcf
-    awk '/^##/ && !/^##fileformat/ && !/^##contig/' vcf/chr1.vcf
-    for k in $(seq 1 29); do awk '/^##contig/' "vcf/chr$k.vcf"; done
-    awk '/^#CHROM/' vcf/chr1.vcf
-    for k in $(seq 1 29); do awk '!/^#/' "vcf/chr$k.vcf"; done
+    awk '/^##fileformat/' vcf/chr1.vcfbub.vcf
+    echo "##vcfbub=$VCFBUB_ARGS"
+    awk '/^##/ && !/^##fileformat/ && !/^##contig/' vcf/chr1.vcfbub.vcf
+    for k in $(seq 1 29); do awk '/^##contig/' "vcf/chr$k.vcfbub.vcf"; done
+    awk '/^#CHROM/' vcf/chr1.vcfbub.vcf
+    for k in $(seq 1 29); do awk '!/^#/' "vcf/chr$k.vcfbub.vcf"; done
   } | bgzip -@ 8 > "$PREFIX.vcf.gz.tmp"
   mv "$PREFIX.vcf.gz.tmp" "$PREFIX.vcf.gz"
 fi
@@ -297,8 +313,6 @@ PREFIX with no suffix and "format": 2 for the segment index; MinigraphBubbleAdap
 takes the bubbles file directly.
 
 Published variants the callset reproduces, carriers read off its GT columns:
-  chr1:2,429,329     Celtic POLLED 202 bp duplication-insertion  ANG
-                     (Medugorac et al. 2012, OMIA 000483-9913)
   chr6:70,099,508    14.3 kb repeat upstream of KIT, white head  SIM expanded,
                      (Milia et al. 2025)                         HER reference
   chr5:98,587,383    17 kb deletion of TAS2R46                   GAU

@@ -32,7 +32,6 @@ scripts/build_lct_haploblock.sh 1
 scripts/build_lct_ld.sh 3
 scripts/build_lct_population_af.sh 2
 scripts/build_mouse_pangenome.sh 2
-scripts/build_omia_cattle_variants.sh 1
 scripts/build_omia_dog_variants.sh 2
 scripts/build_quickstart_web.sh 1
 scripts/build_rnaseq_junctions.sh 4

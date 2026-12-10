@@ -49,7 +49,7 @@ SIM	Simmental (ARS_Simm1.0)	$NCBI/GCA/018/282/465/GCA_018282465.1_ARS_Simm1.0/GC
 HIG	Highland (ARS_UNL_Btau-highland_paternal_1.0_alt)	$NCBI/GCA/009/493/655/GCA_009493655.1_ARS_UNL_Btau-highland_paternal_1.0_alt/GCA_009493655.1_ARS_UNL_Btau-highland_paternal_1.0_alt_genomic.fna.gz
 BIS	Bison (ARS-UCSC_bison1.0)	$NCBI/GCA/018/282/365/GCA_018282365.1_ARS-UCSC_bison1.0/GCA_018282365.1_ARS-UCSC_bison1.0_genomic.fna.gz
 YAK	Yak (ARS_UNL_BGru_maternal_1.0_p)	$NCBI/GCA/009/493/645/GCA_009493645.1_ARS_UNL_BGru_maternal_1.0_p/GCA_009493645.1_ARS_UNL_BGru_maternal_1.0_p_genomic.fna.gz
-GAU	Gaur (Leonard et al. 2022)	agc:GAU
+GAU	Gaur (Leonard et al. 2022, hifiasm)	agc:G_hifiasm
 EOF
 )
 
@@ -81,7 +81,15 @@ while IFS=$'\t' read -r code _ source; do
   agc:*)
     [ -s asm/bovine_pangenome_assemblies.agc ] ||
       curl -fL --retry 20 -C - -o asm/bovine_pangenome_assemblies.agc "$AGC_ARCHIVE"
-    agc getset asm/bovine_pangenome_assemblies.agc "${source#agc:}" | bgzip -@ "$THREADS" >"$fa"
+    agc getset asm/bovine_pangenome_assemblies.agc "${source#agc:}" >"asm/$code.fa"
+    [ -s "asm/$code.fa" ] || {
+      echo "error: agc wrote no sequence for sample '${source#agc:}'; the archive's samples are:" >&2
+      agc listset asm/bovine_pangenome_assemblies.agc >&2
+      rm -f "asm/$code.fa"
+      exit 1
+    }
+    bgzip -@ "$THREADS" -c "asm/$code.fa" >"$fa"
+    rm "asm/$code.fa"
     ;;
   *) curl -fsSL "$source" | gzip -dc | bgzip -@ "$THREADS" >"$fa" ;;
   esac
@@ -100,29 +108,42 @@ while IFS=$'\t' read -r code _; do
   minimap2 -c -x asm20 -t "$THREADS" "asm/$code.fa.gz" loci/windows.fa 2>/dev/null >"loci/$code.windows.paf.tmp"
   mv "loci/$code.windows.paf.tmp" "loci/$code.windows.paf"
 done <<<"$ASSEMBLIES"
-# Each assembly's stretch is the span of the window's primary alignments on the
-# contig holding most of them
+# Each assembly's stretch is anchored on the window's longest primary
+# alignment of MAPQ 5 or more: the hits on that contig that land where the
+# anchor places the window, give or take half a window, set its ends, so a hit
+# in a repeat elsewhere on the contig cannot stretch the span by megabases. The
+# last two columns, the stretch's length and the window's, show a bad one.
 python3 - "$LOCI" "$ASSEMBLIES" <<'PY' >loci/regions.tsv
 import sys
-from collections import defaultdict
 
 loci = [line.split('\t') for line in sys.argv[1].splitlines()]
 codes = [line.split('\t')[0] for line in sys.argv[2].splitlines()]
 for code in codes:
-    hits = defaultdict(list)
+    hits = []
     for line in open(f'loci/{code}.windows.paf'):
         f = line.rstrip('\n').split('\t')
-        if 'tp:A:P' in f[12:]:
-            hits[(f[0], f[5])].append((int(f[7]), int(f[8]), int(f[3]) - int(f[2])))
-    for locus, window, _ in loci:
-        contigs = [k for k in hits if k[0] == locus]
-        if not contigs:
-            continue
-        best = max(contigs, key=lambda k: sum(h[2] for h in hits[k]))
-        start = min(h[0] for h in hits[best])
-        end = max(h[1] for h in hits[best])
-        print(f'{locus}\t{code}\t{best[1]}\t{start + 1}\t{end}')
+        if 'tp:A:P' in f[12:] and int(f[11]) >= 5:
+            hits.append({'locus': f[0], 'qlen': int(f[1]), 'qs': int(f[2]), 'qe': int(f[3]),
+                         'strand': f[4], 'contig': f[5], 'ts': int(f[7]), 'te': int(f[8])})
+    for locus, _, _ in loci:
+        mine = [h for h in hits if h['locus'] == locus]
+        if not mine:
+            sys.exit(f'{code} has no primary alignment of MAPQ 5 or more to {locus}')
+        anchor = max(mine, key=lambda h: h['qe'] - h['qs'])
+        length = anchor['qlen']
+        if anchor['strand'] == '+':
+            lo = anchor['ts'] - anchor['qs']
+            hi = anchor['te'] + length - anchor['qe']
+        else:
+            lo = anchor['ts'] - (length - anchor['qe'])
+            hi = anchor['te'] + anchor['qs']
+        near = [h for h in mine if h['contig'] == anchor['contig']
+                and h['te'] > lo - length // 2 and h['ts'] < hi + length // 2]
+        start = min(h['ts'] for h in near)
+        end = max(h['te'] for h in near)
+        print(f"{locus}\t{code}\t{anchor['contig']}\t{start + 1}\t{end}\t{end - start}\t{length}")
 PY
+# locus, assembly, contig, start, end, stretch length, window length
 cat loci/regions.tsv
 
 echo "== each locus's stretches, aligned row to row"
