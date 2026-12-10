@@ -107,7 +107,7 @@ from captures at seven loci. Read connections stay `below`.
 | Mirroring the order above coverage (sashimi, read connections, coverage) | The bands' relative order would depend on placement, and the read connections would sit between the junctions' feet and the coverage they explain |
 | One coverage-hidden fallback for both bands | Either choice moves an existing picture on a display that hides coverage: sashimi `overlay` would start rising, or read connections `overlay` would start hanging |
 | Hiding "Sashimi placement" with coverage hidden (ADR-232 step 5) | A display left on `above` could not be moved off it from the menu, and with `above` the row is no longer a choice among identical pictures |
-| A lift from `up` and `down` | Beta spellings may break with no migration (v5-api-convergence), and no v1 to v4 release declared the slot |
+| A lift from `up` and `down` | Beta spellings may break with no migration (`reference/CONFIG_COMPAT.md`), and no v1 to v4 release declared the slot |
 | A gap, a moved chip or a moved indicator where the strip meets coverage | See Consequences. Each is a look decision, and none was needed to offer the position |
 
 ## Consequences

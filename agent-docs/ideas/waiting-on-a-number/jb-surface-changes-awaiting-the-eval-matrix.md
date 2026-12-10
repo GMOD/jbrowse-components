@@ -35,9 +35,12 @@ task written for it, passed through model actions; it also raced its own
 restore. The route instead: actions on `jb.session` (`setName`, `closeView`,
 `view.hideTrack`), and `jb.addView` / `jb.loadSessionSpec` to build.
 
-Decided, not landed: `jb` is handles on the live tree, and the helpers that
-re-implemented a model getter or action are cut, each taught by its tree route
-(`agent-docs/handoffs/jb-cut-to-mst-handles.md`). Their calls in the
+Landed in 7294feec7b: `jb` is handles on the live tree, and the helpers that
+re-implemented a model getter or action are cut, each taught by its tree route.
+The Desktop eval after the cut showed more returned text; rerun it now that the
+MCP texts, the jbrowse-mcp skill and the agent guides teach
+`session.trackCatalog.filter(t => …).map(t => t.trackId)` over the bare
+catalog. Their calls in the
 2026-12-04 Desktop baselines, dev then tutorials:
 
 - `jb.view()`, 9 and 70: `jb.session.views.find(v => v.id === id)`, a

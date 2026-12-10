@@ -1,7 +1,7 @@
 // How fast the v5 config surface still moves: per day, the slot paths the
 // committed config schema gained and lost. LinearMarkDisplay's paths count
 // apart, since that display keeps evolving while the shared vocabulary settles
-// (agent-docs/handoffs/v5-api-convergence.md). A slot retired with a lift keeps
+// (agent-docs/reference/CONFIG_COMPAT.md). A slot retired with a lift keeps
 // its path, so a respell shows as an add alone.
 //
 //   node scripts/settling-meter.ts [--days 30] [--list 2026-10-26]
