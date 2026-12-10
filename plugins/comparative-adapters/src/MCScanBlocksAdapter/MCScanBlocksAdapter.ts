@@ -228,7 +228,7 @@ export default class MCScanBlocksAdapter extends ComparativeAdapterBase<MCScanBl
     // deep in the download
     if (beds.length !== blockAssemblies.length) {
       throw new Error(
-        `MCScanBlocksAdapter: blockAssemblies lists ${blockAssemblies.length} columns but bedLocations has ${beds.length}; supply exactly one BED per column`,
+        `MCScanBlocksAdapter: blockAssemblies lists ${blockAssemblies.length} columns but bedLocations has ${beds.length}; supply exactly one BED per column (a config without blockAssemblies takes the track's assemblyNames as its columns)`,
       )
     }
     const missing = blockAssemblies.filter((_, i) => !isFileLocation(beds[i]))
