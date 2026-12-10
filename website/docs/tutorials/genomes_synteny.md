@@ -11,14 +11,16 @@ tutorial_category: genomes.jbrowse.org
 Comparing two genomes starts from an alignment between them. UCSC has already
 aligned each genome it hosts to many others as liftOver chains, and
 genomes.jbrowse.org serves those chains as tracks beside each genome. We compare
-human with the T2T human reference at _TNNT3_, with mouse strains at _Nnt_, and
-one person's two haplotypes at the 17q21.31 inversion. We:
+human with the T2T human reference at _TNNT3_, with mouse strains at _Nnt_, one
+person's two haplotypes at the 17q21.31 inversion, and cattle with sheep across
+three chromosome fusions. We:
 
 - turn on a liftOver track and launch a linear synteny view from one of its
   chain blocks
 - set the synteny view's ribbons to curves
 - turn on a multi-way liftOver track and choose which genomes become its lanes
 - reorder the lanes to put one person's two haplotypes side by side
+- open whole chromosomes in each panel of a synteny view, cattle against sheep
 
 ## Turn on a liftOver track
 
@@ -140,6 +142,65 @@ inversion (Stefansson et al. 2005), and H9 has one of each. On hg38 at
 
 <Figure src="/img/genomes_synteny/human_17q21_haplotypes.png" caption="hg38 from MAPT to NSF over five human haplotypes, ribbons colored by strand. The H9 hap2 lane's ribbons turn blue, and its header names the inversion." />
 
+## Compare whole chromosomes of cattle and sheep {#cattle-sheep}
+
+A synteny view also takes whole chromosomes in each panel. Sheep chromosomes 1,
+2 and 3 each formed when two acrocentric chromosomes fused at their centromeres
+(a Robertsonian fusion), and cattle keep the two apart. Sheep chr1 is cattle
+chr1 and chr3, chr2 is cattle chr2 and chr8, and chr3 is cattle chr5 and chr11
+(Ansari et al. 1999). To open them from bosTau9's liftOver track to sheep:
+
+- open
+  [bosTau9 on genomes.jbrowse.org](https://genomes.jbrowse.org/ucsc/bosTau9/)
+  and, under **Pairwise alignments** → **liftOver**, turn on **bosTau9 to sheep
+  (OAR_USU_Benz2616 2023) (GCF_016772045.2) liftOver**
+- type `chr1` into the location box, right-click a chain block and choose
+  **Launch → Linear synteny view with \<assembly\>** <!-- menu-path-ok -->
+- type `chr1 chr2 chr3` into the sheep panel's location box and
+  `chr3 chr1 chr8 chr2 chr11 chr5` into the cattle panel's, each pair in the
+  order it lies along the sheep chromosome
+- in the settings menu, the sliders button, set **Min length** to 100 kb, which
+  leaves out the short chains repeats make; then pick **Strand** under the
+  palette button
+
+The session below opens the same view:
+
+```json session config=test_data/cattle_sheep_synteny/config.json
+{
+  "defaultSession": {
+    "name": "Sheep chr1-3 against the cattle chromosomes they fused from",
+    "views": [
+      {
+        "type": "LinearSyntenyView",
+        "views": [
+          {
+            "assembly": "GCF_016772045.2",
+            "displayedRegionNames": ["chr1", "chr2", "chr3"]
+          },
+          {
+            "assembly": "bosTau9",
+            "displayedRegionNames": [
+              "chr3",
+              "chr1",
+              "chr8",
+              "chr2",
+              "chr11",
+              "chr5"
+            ]
+          }
+        ],
+        "tracks": ["bosTau9_to_GCF_016772045.2_liftOver"],
+        "encoding": { "color": "strand" },
+        "mark": { "interpolate": "bump" },
+        "filter": [{ "field": "length", "gte": 100000 }]
+      }
+    ]
+  }
+}
+```
+
+<Figure src="/img/genomes_synteny/cattle_sheep_fusions.png" caption="Sheep chr1, chr2 and chr3 (top) over cattle (bottom), liftOver chains of 100 kb or more colored by strand. Each sheep chromosome aligns to two cattle chromosomes: the first reversed (blue) into the fusion point, the second forward (red) out of it." />
+
 ## See also
 
 - [](/docs/tutorials/genomes_basics)
@@ -156,6 +217,8 @@ inversion (Stefansson et al. 2005), and H9 has one of each. On hg38 at
 
 ## Citations
 
+- Ansari et al. (1999).
+  [Standard G-, Q-, and R-banded ideograms of the domestic sheep (Ovis aries): homology with cattle (Bos taurus)](https://doi.org/10.1159/000015380)
 - Freeman et al. (2006).
   [Deletion of nicotinamide nucleotide transhydrogenase: a new quantitive trait locus accounting for glucose intolerance in C57BL/6J mice](https://doi.org/10.2337/db06-0358)
 - Stefansson et al. (2005).
