@@ -805,9 +805,8 @@ HOMARGS=$(echo "$PAIRS" | awk '{ split($1, g, "."); printf " --homology %s:%s=ch
 # shellcheck disable=SC2086  # BEDARGS is a built argument list, not one word
 # OrthoFinder orders its columns by proteome file name; `orthologs2jbrowse
 # orthofinder` writes the --bed columns in the order given, so the table's
-# columns are $NAMES. It prints the order it wrote, space-separated: a release
-# from before that keeps OrthoFinder's order, which the track then spells out
-# as blockAssemblies.
+# columns are $NAMES. It prints the order it wrote, space-separated, which a
+# release from before that gives as OrthoFinder's.
 BLOCK_ASSEMBLIES=$(orthologs2jbrowse orthofinder "$ORTHOGROUPS" \
   -o "$TABLE" --max-copies "$MAXCOPIES" $BEDARGS $HOMARGS)
 
@@ -1021,8 +1020,8 @@ for name in $NAMES; do
 done
 
 # ── The one multi-way track, and a session stacking the genomes in row order ─
-# blockAssemblies defaults to assemblyNames, so it is written only when the
-# table's columns are in another order.
+# blockAssemblies/bedLocations follow $BLOCK_ASSEMBLIES, the table's own
+# column order, which is $NAMES unless an older converter wrote OrthoFinder's.
 python3 - "$SETNAME" "$TABLE" "$BLOCK_ASSEMBLIES" "$NAMES" <<'PY' > blocks_track.json
 import json
 import sys
@@ -1038,7 +1037,7 @@ print(json.dumps({
     "adapter": {
         "type": "MCScanBlocksAdapter",
         "uri": f"{table}.gz",
-        **({} if block_assemblies == names else {"blockAssemblies": block_assemblies}),
+        "blockAssemblies": block_assemblies,
         "bedLocations": [f"{n}.bed.gz" for n in block_assemblies],
     },
 }, indent=2))

@@ -411,9 +411,9 @@ feature attribute and an entry in the palette button menu:
 ### From OrthoFinder
 
 [`orthologs2jbrowse orthofinder`](/docs/tutorials/orthofinder_synteny#producing-the-blocks-table)
-reduces `Orthogroups.tsv` to one gene id per cell, with the columns in `--bed`
-order, so `blockAssemblies` can be left to default to the track's
-`assemblyNames`. The OrthoFinder tutorial runs it end to end.
+reduces `Orthogroups.tsv` to one gene id per cell, with the columns in the order
+of its `--bed` arguments, which is the order `blockAssemblies` lists. The
+OrthoFinder tutorial runs it end to end.
 
 ### From Ensembl Compara
 

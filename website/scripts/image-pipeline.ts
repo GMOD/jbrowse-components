@@ -314,14 +314,15 @@ function isPalettePng(file: string) {
 // 60, 50 and 40 all produce the byte-identical palette, and the only thing the
 // number decides is whether pngquant writes it. So a floor that is too high
 // buys no fidelity — it just ships the 4 MB original. Measured on the two
-// figures that reach the bottom rung, orthofinder_synteny/vertebrates
-// (3.8 -> 1.3 MB, RMSE 1.6%) and wheat (5.5 -> 1.4 MB, RMSE 1.8%), which is the
-// same error band the 70 rung was already accepted at, with no banding visible
-// in the ribbons.
+// figures that reached the bottom rung, a gar-over-zebrafish OrthoFinder stack
+// since retired (3.8 -> 1.3 MB, RMSE 1.6%) and orthofinder_synteny/wheat (5.5 ->
+// 1.4 MB, RMSE 1.8%), which is the same error band the 70 rung was already
+// accepted at, with no banding visible in the ribbons.
 //
-// vertebrates is why 60 is here: it quantized at 70 until its per-link alpha was
-// raised from 0.15 to 0.3, which moved it one rung down and, with only two rungs,
-// off the ladder — a figure tripling in bytes with nothing in the diff to say so.
+// The gar stack is why 60 is here: it quantized at 70 until its per-link alpha
+// was raised from 0.15 to 0.3, which moved it one rung down and, with only two
+// rungs, off the ladder — a figure tripling in bytes with nothing in the diff to
+// say so.
 export function optimizePng(file: string) {
   // Quantizing an already-quantized PNG is not a no-op: pngquant re-derives a
   // palette from the palette, so a second call spends another RMSE budget and

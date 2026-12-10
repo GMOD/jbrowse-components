@@ -21,8 +21,8 @@ flies as a lineage with one copy. We:
   reads
 - load the `wheat` orthogroups as a synteny track, stack tauschii over bread
   wheat, and color each link by its tauschii chromosome
-- chain the wheat and durum orthogroups into MCScanX collinear blocks, which
-  pair each subgenome with its own, and load them as a PAF track
+- chain the wheat and durum orthogroups into MCScanX collinear blocks and load
+  them as a PAF track
 - open two more sets the same way (grasses and drosophila), each also as
   multi-way lanes under one genome
 - open a gene's orthogroup as a protein alignment under its gene tree, beside
@@ -166,9 +166,9 @@ genome from a GFF3 that uses the assembly's refNames,
 
 ## Load the wheat orthogroups as a synteny track
 
-One track backs each pair of adjacent rows in the stack. List `bedLocations` in
-the order of `assemblyNames`, which is the order the `--bed` arguments gave the
-table's columns:
+One track backs each pair of adjacent rows in the stack. The table's columns are
+in the order of the `--bed` arguments, which `blockAssemblies` and
+`bedLocations` list:
 
 ```json addtrack
 {
@@ -179,6 +179,7 @@ table's columns:
   "adapter": {
     "type": "MCScanBlocksAdapter",
     "uri": "tauschii.blocks.gz",
+    "blockAssemblies": ["tauschii", "wheat", "urartu", "durum", "emmer"],
     "bedLocations": [
       "tauschii.bed.gz",
       "wheat.bed.gz",
@@ -248,9 +249,10 @@ Navigate the wheat row to `4A` alone, keeping **Query sequence**:
 ## Chain wheat and durum into collinear blocks {#collinear-blocks}
 
 Stack durum over wheat with `wheat_orthogroups` in the band. Navigate both rows
-to `1A 1B` and pick **Query sequence** in the palette button menu. The diagonals
-are copies paired across subgenomes, durum 1A with wheat 1B and durum 1B with
-wheat 1A:
+to `1A 1B` and pick **Query sequence** in the palette button menu. Most links
+join a durum chromosome to the wheat chromosome of its own subgenome; the
+fainter diagonals are copies paired across subgenomes, durum 1A with wheat 1B
+and durum 1B with wheat 1A:
 
 <Figure caption="Durum 1A and 1B over wheat 1A and 1B from the wheat orthogroups track, each link colored by its durum chromosome." src="/img/orthofinder_synteny/wheat_durum_orthogroups.png" />
 
@@ -264,7 +266,8 @@ pair an orthogroup holds between wheat and durum:
 ```bash
 # every wheat-durum pair in an orthogroup, each copy of a duplicated gene
 # included, so MCScanX_h chains whichever copies keep their order
-orthologs2jbrowse orthofinder Orthogroups.tsv -o tauschii.blocks \
+orthologs2jbrowse orthofinder Orthogroups.tsv -o wheat.durum.blocks \
+  --bed wheat=wheat.bed --bed durum=durum.bed \
   --homology wheat:durum=x.homology
 ```
 
