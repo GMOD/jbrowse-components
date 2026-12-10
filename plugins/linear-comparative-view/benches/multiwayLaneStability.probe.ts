@@ -90,8 +90,9 @@ const uri = (name: string) => ({
 })
 
 // Verbatim from the deployed demo's own track, so what this measures is what a
-// reader is looking at. Seven columns, three of which the config declares as
-// assemblies and four of which are blocks-only mates — every one is a lane.
+// reader is looking at. Seven columns, each an assembly in the config with its
+// gene track; the track names three as stack rows and the other four as
+// lane-only mates — every one is a lane.
 const ASSEMBLIES = [
   'grape',
   'peach',

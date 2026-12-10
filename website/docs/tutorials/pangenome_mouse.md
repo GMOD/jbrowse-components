@@ -91,9 +91,8 @@ your own.
 
 Toye et al. (2005) found the C57BL/6J deletion in _Nnt_ (nicotinamide nucleotide
 transhydrogenase) while mapping the strain's glucose intolerance, and Freeman et
-al. (2006) showed that restoring the gene restores glucose tolerance. GRCm39 is
-C57BL/6J, so the backbone of this graph, the reference path, is the strain with
-the deletion, and the other strains' intact gene is an insertion. To see it:
+al. (2006) showed that restoring the gene restores glucose tolerance. To see the
+deletion in the graph:
 
 - Open
   [chr13 on the portal page](https://genomes.jbrowse.org/pangenomes/mouse/?region=chr13)
@@ -336,12 +335,12 @@ build.
 
 ## Citations
 
+- Freeman et al. (2006).
+  [Deletion of nicotinamide nucleotide transhydrogenase: a new quantitive trait locus accounting for glucose intolerance in C57BL/6J mice](https://doi.org/10.2337/db06-0358)
 - Helmy et al. (2026).
   [High-quality mouse reference genomes reveal the structural complexity of the murine protein-coding landscape](https://doi.org/10.1016/j.xgen.2025.101074),
   the source of most of the strain assemblies.
 - Li et al. (2020).
   [The design and construction of reference pangenome graphs with minigraph](https://doi.org/10.1186/s13059-020-02168-z)
-- Freeman et al. (2006).
-  [Deletion of nicotinamide nucleotide transhydrogenase: a new quantitive trait locus accounting for glucose intolerance in C57BL/6J mice](https://doi.org/10.2337/db06-0358)
 - Toye et al. (2005).
   [A genetic and physiological study of impaired glucose homeostasis control in C57BL/6J mice](https://doi.org/10.1007/s00125-005-1680-z)

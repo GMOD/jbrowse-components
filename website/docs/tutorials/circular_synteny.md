@@ -367,7 +367,7 @@ Open the ring session above with `displayedRegionNames` cut to
 `["chr1", "chr2", "chrX"]`, so each ribbon between the three human and three
 mouse arcs reads clearly.
 
-<Figure src="/img/circular_synteny/x_control.png" caption="Human chr1, chr2 and chrX against the same three mouse chromosomes, with a gene density ring. The X ribbons stay between the two X arcs, the single syntenic block that Waterston et al. (2002) report for X." />
+<Figure src="/img/circular_synteny/x_control.png" caption="Human chr1, chr2 and chrX against the same three mouse chromosomes, with a gene density ring. Every ribbon from the human X ends on the mouse X, as Waterston et al. (2002) report." />
 
 Hover the widest ribbon, the X block that runs reverse between the two genomes
 and so twists. A tooltip gives its span in each genome and its strand.

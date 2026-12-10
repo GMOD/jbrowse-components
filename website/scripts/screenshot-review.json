@@ -3326,13 +3326,6 @@
     "reviewedAt": "2026-09-14T03:48:04.022Z",
     "hash": "d2c2f800685348df21394bb7e9361aa5260b66fc"
   },
-  "multiway_synteny/hg38_vertebrates_tp53": {
-    "name": "multiway_synteny/hg38_vertebrates_tp53",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-09-14T03:48:13.544Z",
-    "hash": "45109e3ed98f5cb88325cfa89e710a6154181aaf"
-  },
   "multiway_synteny/hprc_cfh_haplotypes": {
     "name": "multiway_synteny/hprc_cfh_haplotypes",
     "status": "good",

@@ -203,11 +203,7 @@ human. The ribbons are colored by strand (**Color by → Strand**, under
 }
 ```
 
-A lane header also names each inversion against human. A band is blue along its
-whole length where one of its two assemblies stores the chromosome in the other
-orientation, so read an inversion from the header.
-
-<Figure caption="MAPT on hg38 over the T2T ape lanes. The chimpanzee, bonobo, orangutan and siamang headers each name an inversion of the region against human, the orientation Zody et al. (2008) found predominant in chimpanzees and orangutans." src="/img/multiway_synteny/t2t_apes_cactus_mapt.png" />
+<Figure caption="MAPT on hg38 over the T2T ape lanes. The chimpanzee, bonobo, orangutan and siamang headers each name an inversion of the region against human, the H2 orientation that Zody et al. (2008, Fig. 2) found predominates in chimpanzee and orangutan samples. A band blue end to end marks an assembly that stores the chromosome reversed." src="/img/multiway_synteny/t2t_apes_cactus_mapt.png" />
 
 ## Reproduce it end to end
 
@@ -240,9 +236,9 @@ bash build_t2t_apes_cactus_multiway.sh   # writes ./t2t_apes_cactus_build/config
 
 ## Citations
 
-- Zody et al. (2008).
-  [Evolutionary toggling of the MAPT 17q21.31 inversion region](https://doi.org/10.1038/ng.193)
-- Yoo et al. (2025).
-  [Complete sequencing of ape genomes](https://doi.org/10.1038/s41586-025-08816-3)
 - Armstrong et al. (2020).
   [Progressive Cactus is a multiple-genome aligner for the thousand-genome era](https://doi.org/10.1038/s41586-020-2871-y)
+- Yoo et al. (2025).
+  [Complete sequencing of ape genomes](https://doi.org/10.1038/s41586-025-08816-3)
+- Zody et al. (2008).
+  [Evolutionary toggling of the MAPT 17q21.31 inversion region](https://doi.org/10.1038/ng.193)

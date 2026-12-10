@@ -100,7 +100,10 @@ export const agentSyntenySpecs: ScreenshotSpec[] = [
     url: sessionSpec(FLY_CONFIG, {
       views: [
         flySynteny('chr2R:1-2,400,000', 'chr2R:500,000-3,800,000', {
-          filter: [{ field: 'length', gte: 5000 }],
+          filter: [
+            { field: 'length', gte: 5000 },
+            { field: 'mapq', gte: 30 },
+          ],
           indels: { show: false },
         }),
       ],
@@ -114,6 +117,7 @@ export const agentSyntenySpecs: ScreenshotSpec[] = [
     url: sessionSpec(FLY_CONFIG, {
       views: [
         flySynteny('chrX:8,100,000-8,950,000', 'chrX:8,330,000-9,180,000', {
+          filter: [{ field: 'mapq', gte: 30 }],
           indels: { show: false },
         }),
       ],

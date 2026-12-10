@@ -155,7 +155,7 @@ alignment file, not from the dotplot, and show me the numbers.
 At whole-genome zoom a reverse-strand block a few hundred kilobases wide is a
 few pixels, and asked without "from the alignment file" the agent describes the
 dotplot instead. The request asks for numbers from the PAF: aligned bases per
-arm, split by strand:
+arm, split by strand, at mapping quality (MAPQ) 30 or better:
 
 ```bash
 awk -F'\t' '
@@ -166,8 +166,8 @@ BEGIN {
   for (i = 1; i in a; i += 2) q[a[i]] = a[i+1]
   for (i = 1; i in b; i += 2) t[b[i]] = b[i+1]
 }
-# $5 is the strand, $4-$3 the aligned length on the query
-($1 in q) && ($6 in t) && q[$1] == t[$6] {
+# $12 is MAPQ, $5 the strand, $4-$3 the aligned length on the query
+$12 >= 30 && ($1 in q) && ($6 in t) && q[$1] == t[$6] {
   aligned[q[$1]] += $4 - $3
   if ($5 == "-") reverse[q[$1]] += $4 - $3
 }
@@ -180,7 +180,12 @@ END {
 Asked for per-arm reverse-strand totals, the agent reports them. Asked to group
 the reverse-strand blocks of 5 kb or more, cutting a group wherever half a
 megabase passes with none, it names the regions on 2R and X. Asking for these
-numbers before navigating lets you check the view against them.
+numbers before navigating lets you check the view against them, once the view
+applies the same MAPQ cut:
+
+```text
+Hide alignments with MAPQ under 30 in the synteny view.
+```
 
 ## Ask the agent to open the 2R and X regions
 
