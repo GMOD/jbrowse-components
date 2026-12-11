@@ -236,7 +236,8 @@ echo "=== variant route: vg deconstruct per chromosome ==="
 #   sites nested in it, as cactus-pangenome does by default
 VCFBUB_ARGS="-l 0 -r 100000"
 # The merged header records the vcfbub step, so a callset built before it (or
-# with other arguments) is rebuilt rather than kept by the guard below. The
+# with other arguments) is rebuilt rather than kept by the guard below, its
+# per-chromosome files included. The
 # subshell drops pipefail: awk stops reading at the first record, and gzip's
 # SIGPIPE would otherwise read as a missing marker.
 if [ -s "$PREFIX.vcf.gz" ] && ! (
@@ -245,7 +246,7 @@ if [ -s "$PREFIX.vcf.gz" ] && ! (
     awk -v want="##vcfbub=$VCFBUB_ARGS" '!/^##/ { exit } $0 == want { found = 1 } END { exit !found }'
 ); then
   echo "  $PREFIX.vcf.gz has no ##vcfbub=$VCFBUB_ARGS line; rebuilding it"
-  rm -f "$PREFIX.vcf.gz" "$PREFIX.vcf.gz.csi"
+  rm -f "$PREFIX.vcf.gz" "$PREFIX.vcf.gz.csi" vcf/chr*.vcfbub.vcf
 fi
 if [ ! -s "$PREFIX.vcf.gz" ]; then
   mkdir -p vcf
