@@ -2,7 +2,9 @@
 """config.json for the 1001G+ Arabidopsis pan-genes demo, from what is built.
 
 Run in the directory build_arabidopsis_pangenes.sh writes: reads
-accessions.tsv (id, name) and the chrom.sizes and aliases written beside it.
+accessions.tsv (id, name), the chrom.sizes and aliases written beside it, and
+columns.txt, the .blocks column order orthologs2jbrowse printed, which
+blockAssemblies and bedLocations list.
 --base-url <prefix> writes the files as absolute URLs, for a config hosted
 somewhere else.
 """
@@ -18,6 +20,10 @@ CLASS_COLOR = {'color': {'field': 'pangene', 'scale': CLASSES}}
 with open('accessions.tsv') as fh:
     ROWS = [line.rstrip('\n').split('\t') for line in fh]
 NAMES = [name for _, name in ROWS]
+with open('columns.txt') as fh:
+    COLUMNS = fh.read().split()
+if sorted(COLUMNS) != sorted(NAMES):
+    sys.exit(f'columns.txt names {COLUMNS}, accessions.tsv {NAMES}')
 
 
 def assembly(acc_id, name):
@@ -63,8 +69,8 @@ config = {
             'adapter': {
                 'type': 'MCScanBlocksAdapter',
                 'uri': f'{BASE}pangenes.blocks.gz',
-                'blockAssemblies': NAMES,
-                'bedLocations': [f'{BASE}{name}.bed.gz' for name in NAMES],
+                'blockAssemblies': COLUMNS,
+                'bedLocations': [f'{BASE}{name}.bed.gz' for name in COLUMNS],
                 'attributeColumns': ['presence', 'pangene'],
             },
             'displays': [
