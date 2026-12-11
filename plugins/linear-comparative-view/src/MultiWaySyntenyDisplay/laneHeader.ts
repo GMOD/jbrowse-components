@@ -307,13 +307,16 @@ export function laneHeaderRows(
 ): LaneHeaderRow[] {
   const inline = inlineGlyphHeight !== undefined
   const anchor = lanes.find(lane => lane.isAnchor)?.label
-  const strandOf = (lane: Lane) =>
-    [
-      allReversed(lane) ? `reversed vs ${anchor ?? 'the anchor'}` : undefined,
+  const anchorName = anchor ?? 'the anchor'
+  const strandOf = (lane: Lane) => {
+    const reversed = allReversed(lane)
+    return [
+      reversed ? `reversed vs ${anchorName}` : undefined,
       drawnFlippedOf(lane)
-        ? `drawn opposite to ${anchor ?? 'the anchor'}`
+        ? `drawn opposite to ${reversed ? 'it' : anchorName}`
         : undefined,
     ].filter(part => !!part)
+  }
   return lanes.map(lane => {
     const matched = lane.frame && matchedOf(lane)
     const region = lane.frame &&

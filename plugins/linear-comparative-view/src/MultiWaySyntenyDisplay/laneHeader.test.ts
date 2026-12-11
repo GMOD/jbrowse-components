@@ -210,6 +210,13 @@ describe('the label', () => {
     ).toBe('peach  Pp1:1..1,960 drawn opposite to grape')
   })
 
+  test('names the anchor once for a reversed lane drawn opposite to it', () => {
+    expect(
+      rowOf(mateLane({ placements: runsOf([-1, -1]) }), 2000, laneRegion, true)
+        .label,
+    ).toBe('peach  Pp1:1..1,960 reversed vs grape drawn opposite to it')
+  })
+
   test('names the contigs the lane is not showing', () => {
     const row = rowOf(mateLane({ frame: { alsoOn: ['Pp2', 'Pp5'] } }))
     expect(row.label).toBe('peach  Pp1:1..1,960')
