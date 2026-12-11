@@ -264,9 +264,9 @@ test("a dispatcher's subcommand picks the invocation it is read against", () => 
 
 test('a --key=value flag is the flag --key, and -@ is a flag', () => {
   expect(
-    toolsAndFlags('minimap2 -c --secondary=no a b | samtools sort -@ 8')
-      .map(t => t.flags)
-      .flat(),
+    toolsAndFlags(
+      'minimap2 -c --secondary=no a b | samtools sort -@ 8',
+    ).flatMap(t => t.flags),
   ).toEqual(['-c', '--secondary', 'sort', '-@'])
   expect(
     unshown('minimap2 -c a b', 'minimap2 -c --secondary=no "$A" "$B"'),
