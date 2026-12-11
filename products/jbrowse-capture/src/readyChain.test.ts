@@ -1,7 +1,12 @@
+import { assertSupportedPage } from './instanceVersion.ts'
 import { waitForFrame, waitForJBrowseReady } from './ready.ts'
 import { displayCensusInPage } from './sessionGate.ts'
 
 import type { Page } from 'puppeteer'
+
+jest.mock('./instanceVersion.ts', () => ({
+  assertSupportedPage: jest.fn(() => Promise.resolve()),
+}))
 
 // The chain holds and polls on the clock (a 1s settle hold, timeouts up to
 // 30s), so it runs on a fake one, drained to the answer.
@@ -303,3 +308,14 @@ test.each([
   },
   20000,
 )
+
+test('a page the version check refuses fails the chain before any polling', async () => {
+  jest
+    .mocked(assertSupportedPage)
+    .mockRejectedValueOnce(new Error('serves JBrowse 4.3.0'))
+  const evaluate = jest.fn()
+  await expect(
+    waitForJBrowseReady({ evaluate } as unknown as Page),
+  ).rejects.toThrow('serves JBrowse 4.3.0')
+  expect(evaluate).not.toHaveBeenCalled()
+})
