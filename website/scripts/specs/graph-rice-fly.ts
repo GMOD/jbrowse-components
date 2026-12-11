@@ -327,8 +327,13 @@ const RICE_LANES = 'rice_lanes'
 const QSW5_RECORD = 'chr5:5,380,100'
 const CYP28D1_RECORD = 'chr2L:5,211,800'
 const PEEL1_RECORD = 'chrI:2,348,000'
-// right of the record, where the rows are grey and a red arrowhead shows
-const SUP35_GREY = 'chrIII:11,143,000'
+// staggered along the record, one per row, so the four heads do not overlap
+const SUP35_ROW_ENDS = {
+  ECA36: 'chrIII:11,126,000',
+  XZ1516: 'chrIII:11,123,000',
+  ECA396: 'chrIII:11,120,000',
+  DL238: 'chrIII:11,117,000',
+}
 const GLC1_EDGE = 'chrV:16,211,700'
 const PLG1_RECORD = 'chrIII:8,857,000'
 const SUP35_LANES = ['celegans_minigraph_walks', 'celegans_strains_vs_ce11']
@@ -547,17 +552,38 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       geneCallout(worm, 'sup-35', 'sup-35'),
       // above the gene rows, clear of fbxa-128 and the isoforms chip
       geneCallout(worm, 'pha-1', 'pha-1', 140, -22),
-      rowCallout(worm, SUP35_GREY, 'DL238', 'DL238: 6.5 kb', -330, 120),
-      rowCallout(worm, SUP35_GREY, 'ECA396', 'ECA396: 10.5 kb', -330, 65),
       rowCallout(
         worm,
-        SUP35_GREY,
+        SUP35_ROW_ENDS.DL238,
+        'DL238',
+        'DL238: 6.5 kb',
+        300,
+        120,
+      ),
+      rowCallout(
+        worm,
+        SUP35_ROW_ENDS.ECA396,
+        'ECA396',
+        'ECA396: 10.5 kb',
+        300,
+        65,
+      ),
+      rowCallout(
+        worm,
+        SUP35_ROW_ENDS.ECA36,
         'ECA36',
         'ECA36, QX1211: 15.8 kb',
-        -330,
+        300,
         -45,
       ),
-      rowCallout(worm, SUP35_GREY, 'XZ1516', 'XZ1516: 27.0 kb', -330, 10),
+      rowCallout(
+        worm,
+        SUP35_ROW_ENDS.XZ1516,
+        'XZ1516',
+        'XZ1516: 27.0 kb',
+        300,
+        10,
+      ),
     ],
   }),
   // ALEN 8980 (ce11), 1073 (the deletion of F11A5.18, irld-26, oac-15 and
