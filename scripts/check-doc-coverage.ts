@@ -11,10 +11,14 @@
 // baseline instead of forcing the decision.
 //
 // A count that grows fails. A count that falls passes and asks for `--write`,
-// which lowers the baseline, with a reason in the commit.
+// which lowers the baseline, with a reason in the commit. A baseline section
+// the list no longer prints fails too: a renamed or dropped section would
+// otherwise stop being counted without anyone deciding so.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+import { coverageChanges } from './docCoverage.ts'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const gapsPath = join(root, 'website/scripts/api-docs/coverage-gaps.txt')
@@ -37,12 +41,17 @@ if (process.argv.includes('--write')) {
   const baseline: Record<string, number> = JSON.parse(
     readFileSync(baselinePath, 'utf8'),
   )
-  const grew = Object.entries(counts).filter(
-    ([title, count]) => count > (baseline[title] ?? 0),
-  )
-  const fell = Object.entries(counts).filter(
-    ([title, count]) => count < (baseline[title] ?? 0),
-  )
+  const { grew, fell, missing } = coverageChanges(counts, baseline)
+  if (missing.length > 0) {
+    console.error(
+      `Documentation coverage sections missing from website/scripts/api-docs/coverage-gaps.txt:\n${missing
+        .map(title => `  ${title}`)
+        .join(
+          '\n',
+        )}\n\nA section stopped being counted. If it was renamed or removed on purpose, run\n  node scripts/check-doc-coverage.ts --write\nand say why in the commit.`,
+    )
+    process.exitCode = 1
+  }
   if (grew.length > 0) {
     console.error(
       `Documentation coverage gaps grew:\n${grew
@@ -54,7 +63,7 @@ if (process.argv.includes('--write')) {
         )}\n\nThe names are in website/scripts/api-docs/coverage-gaps.txt, under a line saying what clears them. Clear the new ones; if a gap is deliberate, run\n  node scripts/check-doc-coverage.ts --write\nand say why in the commit.`,
     )
     process.exitCode = 1
-  } else {
+  } else if (missing.length === 0) {
     console.log(
       fell.length > 0
         ? `Documentation coverage improved (${fell
