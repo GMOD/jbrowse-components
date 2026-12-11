@@ -572,7 +572,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     hideKey: true,
     geneHeight: 110,
     annotations: [
-      geneCallout(worm, 'glc-1', 'glc-1', 0, 58),
+      geneCallout(worm, 'glc-1', 'glc-1', -30, 58),
       rowCallout(worm, GLC1_EDGE, 'CB4856', 'four genes deleted', 300),
       rowCallout(worm, GLC1_EDGE, 'QX1794', 'genes kept, diverged', 300),
       graphCallout(
