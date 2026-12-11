@@ -438,8 +438,8 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
         fly,
         '63071+',
         'the Doc, 4.5 kb, which some strains skip',
-        -60,
-        -50,
+        -100,
+        -30,
       ),
     ],
   }),
@@ -486,8 +486,8 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     annotations: [
       geneCallout(worm, 'plg-1', 'plg-1'),
       graphCallout(worm, '37378+', 'Cer1, 8.9 kb, in N2', 200, -60),
-      rowCallout(worm, PLG1_RECORD, 'CB4856', 'strains without it', 300),
-      rowCallout(worm, PLG1_RECORD, 'AB1', "strains with N2's Cer1", 300),
+      rowCallout(worm, PLG1_RECORD, 'CB4856', 'strains without it', 200),
+      rowCallout(worm, PLG1_RECORD, 'AB1', "strains with N2's Cer1", 200),
     ],
   }),
   // MY2693, a plugging strain, whose contig 12 joins the Cer1's flanks with
