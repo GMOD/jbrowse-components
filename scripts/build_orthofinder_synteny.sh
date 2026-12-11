@@ -133,7 +133,7 @@ MAXCOPIES="${MAXCOPIES:-4}"
 # per orthogroup, and wires the MsaView plugin to them, so right-clicking a gene
 # in an MSA_GENOMES assembly opens its orthogroup beside the genome. Those
 # assemblies get their genome sequence, which MsaView translates the transcript
-# from; MSA_GENOMES defaults to the top row of the stack.
+# from; MSA_GENOMES defaults to the first assembly in SPECIES.
 MSA="${MSA:-}"
 
 # Each set is a heredoc of `name accession` rows: the name is the JBrowse

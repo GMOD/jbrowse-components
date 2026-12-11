@@ -121,9 +121,9 @@ orthologs2jbrowse orthofinder Orthogroups.tsv -o tauschii.blocks \
 ```
 
 A duplicated gene becomes a row per copy. Between two duplicated genomes, such
-as wheat and durum, the copies pair in the order OrthoFinder listed them, and
-about half those links join different subgenomes. A cell holding more than
-`--max-copies` genes counts as a gene family and contributes no row.
+as wheat and durum, the copies pair in the order OrthoFinder listed them, so
+some links join different subgenomes. A cell holding more than `--max-copies`
+genes counts as a gene family and contributes no row.
 
 ### Match gene ids between the table and the BEDs
 
@@ -260,16 +260,18 @@ and durum 1B with wheat 1A:
 An orthogroup is an unordered list of related genes.
 [MCScanX](https://github.com/wyp1125/MCScanX)'s `MCScanX_h` chains ortholog
 pairs that keep their order into collinear blocks. Start by writing every gene
-pair an orthogroup holds between wheat and durum:
+pair an orthogroup holds between wheat and durum, adding `--homology` to the
+command that wrote the blocks table:
 
 <!-- from: scripts/build_orthofinder_synteny.sh -->
 
 ```bash
-# every wheat-durum pair in an orthogroup, each copy of a duplicated gene
-# included, so MCScanX_h chains whichever copies keep their order; a cell of
-# more than 4 genes is a gene family and is left out
-orthologs2jbrowse orthofinder Orthogroups.tsv -o wheat.durum.blocks \
-  --bed wheat=wheat.bed --bed durum=durum.bed \
+# --homology: every wheat-durum pair in an orthogroup, each copy of a duplicated
+# gene included, so MCScanX_h chains whichever copies keep their order; a cell
+# of more than 4 genes is a gene family and is left out
+orthologs2jbrowse orthofinder Orthogroups.tsv -o tauschii.blocks \
+  --bed tauschii=tauschii.bed --bed wheat=wheat.bed --bed urartu=urartu.bed \
+  --bed durum=durum.bed --bed emmer=emmer.bed \
   --homology wheat:durum=x.homology --max-copies 4
 ```
 
@@ -421,8 +423,7 @@ one fly against melanogaster, with `drosophila_orthogroups` in each band. Then:
 
 Open melanogaster at `3L:5,789,000-5,931,000` with the
 [multi-way synteny display](/docs/user_guides/multiway_synteny_display), which
-draws a lane per fly; each fly has an ortholog of every melanogaster gene in
-this window.
+draws a lane per fly.
 
 <Figure caption="Melanogaster 3L over four Drosophila lanes from one orthogroups track." src="/img/multiway_synteny/drosophila_lanes.png" />
 
@@ -432,7 +433,7 @@ Run past the orthogroup step, OrthoFinder also aligns each orthogroup and infers
 a gene tree for each orthogroup of four or more genes, and the
 [MSA view plugin](https://github.com/GMOD/jbrowse-plugin-msaview) opens them
 from a gene on the genome. Every set's config includes them, and the MSA view
-opens from the top genome of each stack: tauschii, rice or melanogaster.
+opens from a gene of tauschii, rice or melanogaster.
 
 Open melanogaster at the `l(2)gl` gene:
 
