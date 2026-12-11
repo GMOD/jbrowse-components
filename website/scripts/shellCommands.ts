@@ -147,14 +147,22 @@ const DISPATCHERS = new Set([
   'vg',
 ])
 
+// `--key=value` is the flag `--key`, and `-@ 8` is samtools' thread flag.
+const FLAG = /^(--?[A-Za-z@][\w-]*)(?:=(.*))?$/
+
 /**
- * The tool each invocation runs and the flags it passes, skipping shell
- * builtins, `VAR=value` prefixes and anything that is not a command word. A
- * dispatching tool's subcommand rides along with the flags, since it has to
- * agree with the script for the same reason they do.
+ * The tool each invocation runs and the options it passes, each flag with the
+ * word after it (or after its `=`) as its value, skipping shell builtins,
+ * `VAR=value` prefixes and anything that is not a command word. The value is
+ * a guess, since nothing says which flags take one, so it only ever ranks
+ * script invocations against each other and never fails a page by itself.
  */
-export function toolsAndFlags(body: string) {
-  const found: { tool: string; flags: string[] }[] = []
+export function commands(body: string) {
+  const found: {
+    tool: string
+    subcommand: string | undefined
+    options: { flag: string; value: string | undefined }[]
+  }[] = []
   for (const invocation of invocations(body)) {
     const words = invocation.trim().split(/\s+/).filter(Boolean)
     // Leading `VAR=value` assignments are not the command, and neither is a
@@ -182,17 +190,44 @@ export function toolsAndFlags(body: string) {
       }
     }
     const tool = words[at] === undefined ? undefined : commandWord(words[at]!)
-    if (!tool || IGNORED.has(tool) || /^[-$"'({]/.test(tool)) {
-      continue
+    if (tool && !IGNORED.has(tool) && !/^[-$"'({]/.test(tool)) {
+      const rest = words.slice(at + 1)
+      const options = rest.flatMap((word, i) => {
+        const flag = FLAG.exec(word)
+        const next = rest[i + 1]
+        return flag
+          ? [
+              {
+                flag: flag[1]!,
+                value:
+                  flag[2] ?? (next && !next.startsWith('-') ? next : undefined),
+              },
+            ]
+          : []
+      })
+      const sub = words[at + 1]
+      const subcommand =
+        DISPATCHERS.has(tool) && sub && /^[a-z][a-z0-9-]*$/.test(sub)
+          ? sub
+          : undefined
+      found.push({ tool, subcommand, options })
     }
-    const flags = words.slice(at).filter(w => /^--?[A-Za-z][\w-]*$/.test(w))
-    const sub = words[at + 1]
-    if (DISPATCHERS.has(tool) && sub && /^[a-z][a-z0-9-]*$/.test(sub)) {
-      flags.unshift(sub)
-    }
-    found.push({ tool, flags })
   }
   return found
+}
+
+type Command = ReturnType<typeof commands>[number]
+
+/**
+ * The tool each invocation runs and the flags it passes. A dispatching tool's
+ * subcommand rides along with the flags, since it has to agree with the script
+ * for the same reason they do.
+ */
+export function toolsAndFlags(body: string) {
+  return commands(body).map(({ tool, subcommand, options }) => ({
+    tool,
+    flags: [...(subcommand ? [subcommand] : []), ...options.map(o => o.flag)],
+  }))
 }
 
 // Flags that change how a run goes but not what it writes, so a page may leave
@@ -202,7 +237,7 @@ export function toolsAndFlags(body: string) {
 const HOUSEKEEPING = {
   overwrite: ['--force', 'tabix -f', 'hmmpress -f', 'unzip -o'],
   quiet: ['--quiet', '--no-progressbar', 'unzip -q'],
-  threads: ['--threads', '--cpus', 'minimap2 -t', 'liftoff -p'],
+  threads: ['--threads', '--cpus', '-@', 'minimap2 -t', 'liftoff -p'],
   outputPlace: [
     '--outdir',
     '--workDir',
@@ -214,33 +249,100 @@ const HOUSEKEEPING = {
 
 const housekeeping = new Set(Object.values(HOUSEKEEPING).flat())
 
-type Invocation = ReturnType<typeof toolsAndFlags>[number]
+const isHousekeeping = (tool: string, flag: string) =>
+  housekeeping.has(flag) || housekeeping.has(`${tool} ${flag}`)
 
-const subcommandOf = (invocation: Invocation) =>
-  invocation.flags.find(f => !f.startsWith('-'))
+// A value both sides spell out — a preset, a cutoff, a format — as opposed to
+// a filename the page generalized or a `$VAR` the script fills in.
+const literal = (value: string | undefined) =>
+  value !== undefined && /^(\w[\w+:,-]*|\d*\.\d+)$/.test(value)
+
+function valuesByFlag(command: Command) {
+  const values = new Map<string, Set<string>>()
+  for (const { flag, value } of command.options) {
+    const seen = values.get(flag) ?? new Set<string>()
+    if (literal(value)) {
+      seen.add(value!)
+    }
+    values.set(flag, seen)
+  }
+  return values
+}
 
 /**
  * The flags the script passes that a page's invocation leaves off, read
- * against the script's nearest invocation of the same tool and subcommand: the
- * one leaving the fewest off. Scripts run minimap2 or minigraph several ways,
- * so a union of every flag a tool gets would fail any page showing one of
- * them. Undefined when the script never runs the tool that way.
+ * against the script's nearest invocation of the same tool and subcommand.
+ * Scripts run minimap2 or minigraph several ways, so a union of every flag a
+ * tool gets would fail any page showing one of them. Nearest is, in order: the
+ * fewest flags whose literal values disagree (`-x asm20` is not `-x asm5`),
+ * the fewest left off, the most in common, so reordering the script cannot
+ * change which call a page is read against. Undefined when the script never
+ * runs the tool that way.
  */
-export function unshownFlags(shown: Invocation, script: Invocation[]) {
-  const onPage = new Set(shown.flags)
+export function unshownFlags(shown: Command, script: Command[]) {
+  const onPage = valuesByFlag(shown)
   return script
-    .filter(
-      s => s.tool === shown.tool && subcommandOf(s) === subcommandOf(shown),
-    )
-    .map(s => [
-      ...new Set(
-        s.flags.filter(
-          f =>
-            !onPage.has(f) &&
-            !housekeeping.has(f) &&
-            !housekeeping.has(`${s.tool} ${f}`),
-        ),
-      ),
-    ])
-    .sort((a, b) => a.length - b.length)[0]
+    .filter(s => s.tool === shown.tool && s.subcommand === shown.subcommand)
+    .map(s => {
+      const flags = [...valuesByFlag(s)].filter(
+        ([flag]) => !isHousekeeping(s.tool, flag),
+      )
+      const common = flags.filter(([flag]) => onPage.has(flag))
+      return {
+        missing: flags.filter(([flag]) => !onPage.has(flag)).map(([f]) => f),
+        common: common.length,
+        conflicts: common.filter(([flag, values]) => {
+          const page = onPage.get(flag)!
+          return (
+            values.size > 0 &&
+            page.size > 0 &&
+            ![...values].some(v => page.has(v))
+          )
+        }).length,
+      }
+    })
+    .sort(
+      (a, b) =>
+        a.conflicts - b.conflicts ||
+        a.missing.length - b.missing.length ||
+        b.common - a.common,
+    )[0]?.missing
+}
+
+const MARKER = /^<!--\s*from:\s*(\S+?)(?:\s+omits:((?:\s+-\S+)+))?\s*-->$/
+
+/**
+ * A `<!-- from: scripts/X.sh omits: -u -->` marker's script and omitted flags,
+ * `malformed` for a line that opens like one and does not parse — a misspelt
+ * `omit:` must not quietly switch the fence's checks off — and undefined for
+ * any other line.
+ */
+export function fromMarker(line: string) {
+  const text = line.trim()
+  const marker = MARKER.exec(text)
+  return marker
+    ? { spec: marker[1]!, omits: marker[2]?.trim().split(/\s+/) ?? [] }
+    : /^<!--\s*from:/.test(text)
+      ? { malformed: text }
+      : undefined
+}
+
+/**
+ * The reverse direction for one bash fence: each flag the script's nearest
+ * invocations pass that the fence leaves off and the marker does not name, and
+ * each `omits:` flag that is no longer left off, so the marker cannot go stale.
+ */
+export function unshownProblems(body: string, script: string, omits: string[]) {
+  const scriptCommands = commands(script)
+  const unshown = commands(body).flatMap(
+    shown =>
+      unshownFlags(shown, scriptCommands)?.map(flag => ({
+        tool: shown.tool,
+        flag,
+      })) ?? [],
+  )
+  return {
+    unshown: unshown.filter(u => !omits.includes(u.flag)),
+    stale: omits.filter(f => !unshown.some(u => u.flag === f)),
+  }
 }

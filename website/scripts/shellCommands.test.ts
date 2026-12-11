@@ -13,7 +13,14 @@
  * that no longer do, and nothing distinguishes that from the healthy case. The
  * awk-body and continuation cases below are the two that actually broke it.
  */
-import { invocations, toolsAndFlags, unshownFlags } from './shellCommands.ts'
+import {
+  commands,
+  fromMarker,
+  invocations,
+  toolsAndFlags,
+  unshownFlags,
+  unshownProblems,
+} from './shellCommands.ts'
 
 test('a plain invocation yields its tool and long/short flags', () => {
   expect(toolsAndFlags('bwameth.py --reference ref.fa -t 8 R1.fq.gz')).toEqual([
@@ -204,7 +211,7 @@ test('invocations never silently swallows a snippet', () => {
 })
 
 const unshown = (page: string, script: string) =>
-  unshownFlags(toolsAndFlags(page)[0]!, toolsAndFlags(script))
+  unshownFlags(commands(page)[0]!, commands(script))
 
 test('a page leaving off a result-changing flag the script passes fails', () => {
   // Regression: without -a 0.9 -s 0.9 the page's Liftoff placed gaur's TAS2R46
@@ -241,7 +248,9 @@ test('a tool run several ways is read against its nearest invocation', () => {
   expect(unshown('minimap2 -c -x asm20 -N 50 -p 0.5 a genes', script)).toEqual([
     '--eqx',
   ])
-  expect(unshown('minimap2 -c --eqx -x asm20 -z 200 a b', script)).toEqual([])
+  expect(
+    unshown('minimap2 -c --eqx -x asm20 -z 200 --secondary=no a b', script),
+  ).toEqual([])
 })
 
 test("a dispatcher's subcommand picks the invocation it is read against", () => {
@@ -251,4 +260,58 @@ test("a dispatcher's subcommand picks the invocation it is read against", () => 
   ].join('\n')
   expect(unshown('samtools index out.bam', script)).toEqual(['-c'])
   expect(unshown('samtools view -b in.bam', script)).toBeUndefined()
+})
+
+test('a --key=value flag is the flag --key, and -@ is a flag', () => {
+  expect(
+    toolsAndFlags('minimap2 -c --secondary=no a b | samtools sort -@ 8')
+      .map(t => t.flags)
+      .flat(),
+  ).toEqual(['-c', '--secondary', 'sort', '-@'])
+  expect(
+    unshown('minimap2 -c a b', 'minimap2 -c --secondary=no "$A" "$B"'),
+  ).toEqual(['--secondary'])
+})
+
+test('a call whose literal values disagree is not the nearest', () => {
+  const script = ['minimap2 -x asm5 a b', 'minimap2 -x asm20 --eqx a b'].join(
+    '\n',
+  )
+  expect(unshown('minimap2 -x asm20 a b', script)).toEqual(['--eqx'])
+  // a filename or a $VAR is not a literal, so a generalized page still matches
+  expect(
+    unshown(
+      'minimap2 -x asm20 --eqx -o x.paf a b',
+      'minimap2 -x asm20 --eqx -o "$OUT" a b',
+    ),
+  ).toEqual([])
+})
+
+test('a tie goes to the call sharing the most flags, whatever the order', () => {
+  const calls = ['liftoff -g g -o o -u u s r', 'liftoff -g g -a 0.9 s r']
+  for (const script of [calls, [...calls].reverse()]) {
+    expect(unshown('liftoff -g g -o o s r', script.join('\n'))).toEqual(['-u'])
+  }
+})
+
+test('omits: names a flag left off on purpose, and fails once stale', () => {
+  expect(fromMarker('<!-- from: scripts/x.sh omits: -u --eqx -->')).toEqual({
+    spec: 'scripts/x.sh',
+    omits: ['-u', '--eqx'],
+  })
+  const script = 'liftoff -g g -o o -a 0.9 -u u s r'
+  expect(
+    unshownProblems('liftoff -g g -o o s r', script, ['-u', '-z']),
+  ).toEqual({ unshown: [{ tool: 'liftoff', flag: '-a' }], stale: ['-z'] })
+})
+
+test('a line that opens like a marker and does not parse is malformed', () => {
+  for (const line of [
+    '<!-- from: scripts/x.sh omits:-u -->',
+    '<!-- from: scripts/x.sh omit: -u -->',
+    '<!-- from: scripts/x.sh omits: u -->',
+  ]) {
+    expect(fromMarker(line)).toEqual({ malformed: line })
+  }
+  expect(fromMarker('<!-- prettier-ignore -->')).toBeUndefined()
 })

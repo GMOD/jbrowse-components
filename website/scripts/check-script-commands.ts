@@ -54,9 +54,7 @@ import { join, relative } from 'node:path'
 import { callsAndArgs } from './callArguments.ts'
 import { escapeRegExp, reportProblems } from './check-utils.ts'
 import { repoRoot } from './paths.ts'
-import { toolsAndFlags, unshownFlags } from './shellCommands.ts'
-
-const MARKER = /^<!--\s*from:\s*(\S+?)(?:\s+omits:((?:\s+-\S+)+))?\s*-->$/
+import { fromMarker, toolsAndFlags, unshownProblems } from './shellCommands.ts'
 
 // A build script's own analysis step is as often an R or Python heredoc as it
 // is a command, and the page showing that step has the same drift to catch. So
@@ -100,7 +98,7 @@ const LANGUAGES: Record<string, typeof CALLS> = {
     // script collecting its shared flags in an array (`PLINK_ARGS=(--double-id
     // ...)`) passes the first of them on the same word as the paren.
     hasPart: (script: string, _name: string, part: string) =>
-      new RegExp(`(^|[\\s(])${escapeRegExp(part)}(\\b|=)`, 'm').test(script),
+      new RegExp(`(^|[\\s(])${escapeRegExp(part)}(?![\\w-])`, 'm').test(script),
   },
   python: CALLS,
   r: CALLS,
@@ -134,12 +132,19 @@ export function checkPage(mdPath: string) {
   const page = relative(repoRoot, mdPath)
 
   lines.forEach((line, i) => {
-    const marker = MARKER.exec(line.trim())
+    const marker = fromMarker(line)
     if (!marker) {
       return
     }
-    const spec = marker[1]!
-    const omits = marker[2]?.trim().split(/\s+/) ?? []
+    if ('malformed' in marker) {
+      problems.push(
+        `${page}:${i + 1}: unreadable marker \`${marker.malformed}\` — ` +
+          `write <!-- from: scripts/X.sh --> or ` +
+          `<!-- from: scripts/X.sh omits: -a --flag -->`,
+      )
+      return
+    }
+    const { spec, omits } = marker
     const scriptPath = join(repoRoot, spec)
     if (!existsSync(scriptPath)) {
       problems.push(`${page}:${i + 1}: from: ${spec} does not exist`)
@@ -214,27 +219,19 @@ export function checkPage(mdPath: string) {
     }
 
     if (lang === 'bash') {
-      const scriptCalls = toolsAndFlags(script)
-      const unshown = toolsAndFlags(body).flatMap(
-        shown =>
-          unshownFlags(shown, scriptCalls)?.map(f => ({ shown, f })) ?? [],
-      )
-      for (const { shown, f } of unshown) {
-        if (!omits.includes(f)) {
-          problems.push(
-            `${page}:${i + 1}: ${spec} runs \`${shown.tool}\` with ${f}, ` +
-              `which the fence leaves off — show it, or add \`omits: ${f}\` ` +
-              `to the marker if leaving it off is deliberate`,
-          )
-        }
+      const { unshown, stale } = unshownProblems(body, script, omits)
+      for (const { tool, flag } of unshown) {
+        problems.push(
+          `${page}:${i + 1}: ${spec} runs \`${tool}\` with ${flag}, ` +
+            `which the fence leaves off — show it, or add \`omits: ${flag}\` ` +
+            `to the marker if leaving it off is deliberate`,
+        )
       }
-      for (const f of omits) {
-        if (!unshown.some(u => u.f === f)) {
-          problems.push(
-            `${page}:${i + 1}: marker omits ${f}, which ${spec} no longer ` +
-              `passes to what the fence runs, or the fence shows`,
-          )
-        }
+      for (const flag of stale) {
+        problems.push(
+          `${page}:${i + 1}: marker omits ${flag}, which ${spec} no longer ` +
+            `passes to what the fence runs, or the fence shows`,
+        )
       }
     } else if (omits.length > 0) {
       problems.push(`${page}:${i + 1}: omits: is only read over a bash fence`)
