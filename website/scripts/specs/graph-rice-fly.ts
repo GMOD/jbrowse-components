@@ -64,6 +64,10 @@ interface Locus {
   annotations?: Annotation[]
   highlight?: Record<string, unknown>[]
   rowsPerSample?: boolean
+  // the callouts name the rows' colors where the key would cover the labels
+  // of the records at the window's right edge
+  hideKey?: boolean
+  viewportWidth?: number
 }
 
 // Every figure sorts the callset's rows at the locus's record, as "Sort rows
@@ -79,6 +83,8 @@ function locusSpec({
   annotations,
   highlight,
   rowsPerSample,
+  hideKey,
+  viewportWidth = 1400,
 }: Locus): ScreenshotSpec {
   const refName = loc.split(':')[0]!
   const graphHeight = species.graphHeight ?? 260
@@ -99,6 +105,7 @@ function locusSpec({
               height: species.vcfHeight,
               sortRowsBy: { refName, pos: sortAt },
               ...(rowsPerSample ? { rows: { field: 'sample' } } : {}),
+              ...(hideKey ? { legend: { show: false } } : {}),
             },
             ...(graphSpan
               ? [
@@ -117,7 +124,7 @@ function locusSpec({
     }),
     ...(graphSpan ? { readySelector: GRAPH_DRAWN } : {}),
     readyTimeout: 300000,
-    viewportWidth: 1400,
+    viewportWidth,
     viewportHeight:
       (genes ? 260 + geneHeight : 250) +
       species.vcfHeight +
@@ -281,6 +288,7 @@ const geneCallout = (
   feature: string,
   text: string,
   dx = 150,
+  dy = 35,
 ): Annotation => ({
   type: 'text',
   text,
@@ -288,7 +296,7 @@ const geneCallout = (
   leader: true,
   anchor: { trackId: species.genes, feature },
   dx,
-  dy: 35,
+  dy,
 })
 
 // Anchored to the segment, so the callout follows the force layout.
@@ -318,7 +326,8 @@ const RICE_LANES = 'rice_lanes'
 const QSW5_RECORD = 'chr5:5,380,100'
 const CYP28D1_RECORD = 'chr2L:5,211,800'
 const PEEL1_RECORD = 'chrI:2,348,000'
-const SUP35_RECORD = 'chrIII:11,120,000'
+// right of the record, where the rows are grey and a red arrowhead shows
+const SUP35_GREY = 'chrIII:11,143,000'
 const GLC1_EDGE = 'chrV:16,211,700'
 const PLG1_RECORD = 'chrIII:8,857,000'
 const SUP35_LANES = ['celegans_minigraph_walks', 'celegans_strains_vs_ce11']
@@ -351,7 +360,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     sortAt: 5_380_000,
     graphSpan: 16_000,
     annotations: [
-      geneCallout(rice, 'LOC4338011', 'GW5'),
+      geneCallout(rice, 'LOC4338011', 'qSW5'),
       rowCallout(rice, QSW5_RECORD, 'Kasalath', 'no deletion', 300),
       rowCallout(rice, QSW5_RECORD, 'CX20', '950 bp deletion', 300),
       rowCallout(
@@ -413,8 +422,8 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
         fly,
         'ins:13611:10770+',
         '5.3 to 38 kb insertions',
-        -420,
-        -205,
+        -240,
+        35,
       ),
     ],
   }),
@@ -428,7 +437,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       graphCallout(
         fly,
         '63071+',
-        'the Doc, 4.5 kb, skipped by 7 strains',
+        'the Doc, 4.5 kb, which some strains skip',
         -60,
         -50,
       ),
@@ -445,18 +454,19 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     name: 'pangenome/worm_peel1',
     species: worm,
     rowsPerSample: true,
-    loc: 'chrI:2,336,001-2,366,000',
+    // ends before the records past the element, which the key would cover
+    loc: 'chrI:2,334,001-2,358,800',
     sortAt: 2_348_000,
-    graphSpan: 30_000,
+    graphSpan: 25_000,
     geneHeight: 110,
     annotations: [
-      rowCallout(worm, PEEL1_RECORD, 'CB4856', '16 strains without it', 300),
-      rowCallout(worm, PEEL1_RECORD, 'AB1', "23 with N2's element", 300),
+      rowCallout(worm, PEEL1_RECORD, 'CB4856', 'strains without it', 300),
+      rowCallout(worm, PEEL1_RECORD, 'AB1', "strains with N2's element", 300),
       graphCallout(worm, '3558+', "N2's 19 kb element", -140, -75),
       graphCallout(
         worm,
         'ins:3557:1242:3559+',
-        "the 16 strains' short paths",
+        'the short paths in its place',
         170,
         95,
       ),
@@ -469,14 +479,15 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     name: 'pangenome/worm_plg1',
     species: worm,
     rowsPerSample: true,
-    loc: 'chrIII:8,850,501-8,862,500',
+    // ends before the records past the Cer1, which the key would cover
+    loc: 'chrIII:8,848,001-8,861,600',
     sortAt: 8_857_000,
-    graphSpan: 12_000,
+    graphSpan: 13_600,
     annotations: [
       geneCallout(worm, 'plg-1', 'plg-1'),
       graphCallout(worm, '37378+', 'Cer1, 8.9 kb, in N2', 200, -60),
-      rowCallout(worm, PLG1_RECORD, 'CB4856', '29 strains without it', 300),
-      rowCallout(worm, PLG1_RECORD, 'AB1', "10 with N2's Cer1", 300),
+      rowCallout(worm, PLG1_RECORD, 'CB4856', 'strains without it', 300),
+      rowCallout(worm, PLG1_RECORD, 'AB1', "strains with N2's Cer1", 300),
     ],
   }),
   // MY2693, a plugging strain, whose contig 12 joins the Cer1's flanks with
@@ -525,22 +536,26 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   locusSpec({
     name: 'pangenome/worm_sup35_pha1',
     species: worm,
-    loc: 'chrIII:11,100,001-11,145,000',
+    // starts far enough left, at this width, that the first record's label
+    // clears the Records chip
+    loc: 'chrIII:11,099,601-11,145,000',
+    viewportWidth: 1800,
     sortAt: 11_120_000,
     annotations: [
       geneCallout(worm, 'sup-35', 'sup-35'),
-      geneCallout(worm, 'pha-1', 'pha-1'),
-      rowCallout(worm, SUP35_RECORD, 'DL238', 'DL238: 6.5 kb', 300, 120),
-      rowCallout(worm, SUP35_RECORD, 'ECA396', 'ECA396: 10.5 kb', 300, 65),
+      // above the gene rows, clear of fbxa-128 and the isoforms chip
+      geneCallout(worm, 'pha-1', 'pha-1', 140, -22),
+      rowCallout(worm, SUP35_GREY, 'DL238', 'DL238: 6.5 kb', -330, 120),
+      rowCallout(worm, SUP35_GREY, 'ECA396', 'ECA396: 10.5 kb', -330, 65),
       rowCallout(
         worm,
-        SUP35_RECORD,
+        SUP35_GREY,
         'ECA36',
         'ECA36, QX1211: 15.8 kb',
-        300,
+        -330,
         -45,
       ),
-      rowCallout(worm, SUP35_RECORD, 'XZ1516', 'XZ1516: 27.0 kb', 300, 10),
+      rowCallout(worm, SUP35_GREY, 'XZ1516', 'XZ1516: 27.0 kb', -330, 10),
     ],
   }),
   // ALEN 8980 (ce11), 1073 (the deletion of F11A5.18, irld-26, oac-15 and
@@ -552,20 +567,15 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     loc: 'chrV:16,200,001-16,223,000',
     sortAt: 16_207_000,
     graphSpan: 23_000,
+    hideKey: true,
     annotations: [
       geneCallout(worm, 'glc-1', 'glc-1', -220),
-      rowCallout(
-        worm,
-        GLC1_EDGE,
-        'CB4856',
-        '9 strains: four genes deleted',
-        300,
-      ),
-      rowCallout(worm, GLC1_EDGE, 'QX1794', '7 keep them, diverged', 300),
+      rowCallout(worm, GLC1_EDGE, 'CB4856', 'four genes deleted', 300),
+      rowCallout(worm, GLC1_EDGE, 'QX1794', 'genes kept, diverged', 300),
       graphCallout(
         worm,
         'ins:74867:1073:74890+',
-        'the deletion, 1.1 kb',
+        'the 1.1 kb path that skips them',
         200,
         -80,
       ),
@@ -894,7 +904,7 @@ export const flyThreadsSpecs: ScreenshotSpec[] = [
       loopCallout(DOC_NODE, "dm6's Doc, which Canton-S_A1 shares", -40, -100),
       {
         type: 'text',
-        text: 'seven strains walk straight past it',
+        text: 'the threads that walk straight past it',
         fontSize: 18,
         leader: true,
         // the threads past the Doc run just under its node

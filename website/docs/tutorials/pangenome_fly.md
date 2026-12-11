@@ -259,7 +259,7 @@ passes through.
   `dm6`, `Canton-S_A1`, `OreR`, `BOG1_A2`, `BDSC_1349`, `BDSC_554`, `BDSC_6027`,
   `GUM_HiFi` and `SAM_HiFi`.
 
-<Figure caption="CHKov1 with dm6 and eight assemblies as threads, under their rows of the callset. Canton-S_A1's thread runs over the Doc beside dm6's; the seven assemblies with the deletion in the callset run straight past it." src="/img/pangenome/fly_chkov1_threads.png" />
+<Figure caption="CHKov1 with dm6 and eight assemblies as threads, under their rows of the callset. Canton-S_A1's thread runs over the Doc beside dm6's; the assemblies with the deletion in the callset run straight past it." src="/img/pangenome/fly_chkov1_threads.png" />
 
 Threads side by side pass through the same nodes, and a thread that leaves the
 others takes a route they skip. Assemblies sharing one route share a color, and
@@ -268,7 +268,7 @@ the key lists them.
 - Type `chr2L:5,200,001-5,220,000` and check `dm6`, `Canton-S_A1`, `RVC3_B4` and
   `BOG1_A2` under **Haplotypes**.
 
-<Figure caption="Cyp28d1 with dm6, Canton-S_A1, RVC3_B4 and BOG1_A2 as threads. A1 and B4 leave dm6's route at the same node, for 10.8 and 6.1 kb of their own; A2 takes 15.7 kb of its own in place of a 405 bp stretch of dm6." src="/img/pangenome/fly_cyp28d1_threads.png" />
+<Figure caption="Cyp28d1 with dm6, Canton-S_A1, RVC3_B4 and BOG1_A2 as threads. A1's and B4's threads leave dm6's route at the same node, and A2's takes a loop of its own." src="/img/pangenome/fly_cyp28d1_threads.png" />
 
 Samano et al. (2026) traced the Curved (c¹) wing mutation to a 7.5 kb DM412
 retrotransposon inside an exon of the muscle gene _Strn-Mlck_, which truncates

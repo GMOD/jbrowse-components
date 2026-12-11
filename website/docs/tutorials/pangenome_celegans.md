@@ -252,7 +252,7 @@ dies when its father has the element and it inherits no _zeel-1_. Lee et al.
 haplotypes differ from N2's at many sites. CB4856 and other strains of the panel
 lack the 19 kb.
 
-- Type `chrI:2,336,001-2,366,000` into the location box and turn on the gene
+- Type `chrI:2,334,001-2,358,800` into the location box and turn on the gene
   track, the callset and the graph track.
 - Right-click the record over _zeel-1_ and _peel-1_ and pick **Sort rows by
   genotype here**, which groups the rows by allele.
@@ -261,7 +261,7 @@ lack the 19 kb.
 - In the graph track's menu, open **Graph settings...** and set **Bubble
   spread** to **Compress lengths**, so the kb and bp segments fit one pane.
 
-<Figure caption="peel-1 and zeel-1 with the callset sorted at its record over the element, one row per strain: grey rows share N2's element, blue rows lack it. On the graph track, one callout marks the element and the other the thin lines under it, the short paths the 16 strains take in its place." src="/img/pangenome/worm_peel1.png" />
+<Figure caption="peel-1 and zeel-1 with the callset sorted at its record over the element, one row per strain: grey rows share N2's element, blue rows lack it. On the graph track, the callouts mark the element and the short paths the other strains take in its place." src="/img/pangenome/worm_peel1.png" />
 
 Each strain without the element takes a short path through the hyper-divergent
 block, and the paths differ among groups of strains, so the callset lists them
@@ -277,7 +277,7 @@ assembled DL238 and QX1211 and found there the arrangement other
 _Caenorhabditis_ species share, without the inversion N2 has. DL238 lacks
 _pha-1_, and ECA36 has a mutated copy.
 
-- Type `chrIII:11,100,001-11,145,000` into the location box and turn off the
+- Type `chrIII:11,099,601-11,145,000` into the location box and turn off the
   graph track.
 - Choose **Rows → Per haplotype**, so that rows with the commonest alt allele
   draw blue and rows with any other draw red.
@@ -287,7 +287,8 @@ _pha-1_, and ECA36 has a mutated copy.
 <Figure caption="sup-35 and pha-1 with the callset sorted at its record over both genes, which groups the rows by allele. Blue rows have the commonest alt allele and red rows one of the others, whose lengths the callouts give for the four shortest." src="/img/pangenome/worm_sup35_pha1.png" />
 
 The shortest alleles are DL238's, ECA396's, XZ1516's and the one ECA36 shares
-with QX1211. Liu and Zheng (2026) found _pha-1_ split in XZ1516.
+with QX1211. Liu and Zheng (2026) found _pha-1_ split into two short open
+reading frames by a deletion in XZ1516.
 
 ## Check the sup-35 alleles against each strain's assembly
 
@@ -403,12 +404,12 @@ to ce11's.
 - Turn on **C. elegans strains vs ce11 (minimap2 -cx asm20)** below it. Both
   tracks open with a lane each for CB4856, DL238 and QX1211.
 
-<Figure caption="sup-35 and pha-1 with CB4856, DL238 and QX1211 as lanes, read from the walk file (top) and from each assembly's minimap2 alignment (bottom). CB4856's lanes run straight through; DL238's minimap2 lane reads 37 kb replaced by 6.4 kb. Each strain's lane draws the genes Liftoff placed on its assembly, red where one is under 95% identical to ce11's." src="/img/pangenome/worm_sup35_lanes.png" />
+<Figure caption="sup-35 and pha-1 with CB4856, DL238 and QX1211 as lanes, read from the walk file (top) and from each assembly's minimap2 alignment (bottom). Each strain's lane draws the genes Liftoff placed on its assembly, red where one is under 95% identical to ce11's." src="/img/pangenome/worm_sup35_lanes.png" />
 
 CB4856 has ce11's allele in the callset, and both its lanes run collinear with
 ce11. DL238's lanes are close in length to its 6.5 kb allele in the callset, and
 neither aligns over _pha-1_. Liftoff places neither _sup-35_ nor _pha-1_ on
-DL238, and on QX1211 it places _pha-1_ alone: 61% of the gene, at 57% identity.
+DL238, and on QX1211 it places _pha-1_ alone, under 95% identical to ce11's.
 
 The walk track also draws each route as a thread through the graph. A copy of
 the track draws the threads below the lanes:
@@ -422,7 +423,7 @@ the track draws the threads below the lanes:
 - Open **Graph settings...** in the copy's menu and set **Bubble spread** to
   **Compress lengths**.
 
-<Figure caption="The four routes through sup-35 and pha-1 as threads, under the walk file's lanes. ce11's and CB4856's run together around the loop holding both genes; DL238's passes under it, and QX1211's leaves ce11's route for 27 kb, from Y48A6C.14 into the start of pha-1, then for 2 kb more inside pha-1." src="/img/pangenome/worm_sup35_threads.png" />
+<Figure caption="The four routes through sup-35 and pha-1 as threads, under the walk file's lanes. ce11's and CB4856's run together around the loop holding both genes, and DL238's passes under it." src="/img/pangenome/worm_sup35_threads.png" />
 
 Threads drawn side by side pass through the same segments, and a thread that
 leaves the others passes through segments they skip. DL238's thread skips every
@@ -436,7 +437,7 @@ its place:
   **Bandage graph**, which draws every segment. Threads fold the short ones into
   one line.
 
-<Figure caption="peel-1 and zeel-1 with CB4856, DL238 and QX1211 as lanes over the Bandage graph. ce11's line alone runs through both genes, and no strain's lane has either. The three strains share one path beneath it: DL238 leaves that path for three short loops, QX1211 for one, and CB4856 takes a stretch of its own in the middle. ugt-31, at the left edge, draws red on all three lanes." src="/img/pangenome/worm_peel1_threads.png" />
+<Figure caption="peel-1 and zeel-1 with CB4856, DL238 and QX1211 as lanes over the Bandage graph. ce11's line alone runs through both genes, and the three strains share one path beneath it." src="/img/pangenome/worm_peel1_threads.png" />
 
 The callset gives these three strains three of its eight alleles here. The graph
 shows the three as one path that replaces the element, with a few short segments
@@ -510,7 +511,7 @@ and orientation in every non-plugging strain they examined, and inferred one
 mutation that spread. ce11 has the Cer1, so the plugging strains have a deletion
 in the callset.
 
-- Type `chrIII:8,850,501-8,862,500` into the location box and turn the graph
+- Type `chrIII:8,848,001-8,861,600` into the location box and turn the graph
   track back on.
 - Right-click the record over _plg-1_ and pick **Sort rows by genotype here**.
 - Choose **Rows → Per sample**.
