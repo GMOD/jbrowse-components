@@ -27,3 +27,9 @@ function blockAssemblies(adapter: Record<string, unknown>) {
 test("an unset blockAssemblies is the track's assemblyNames", () => {
   expect(blockAssemblies({})).toEqual(['tauschii', 'wheat', 'durum'])
 })
+
+test('an explicit blockAssemblies stays, a genome in two columns included', () => {
+  expect(
+    blockAssemblies({ blockAssemblies: ['wheat', 'wheat', 'tauschii'] }),
+  ).toEqual(['wheat', 'wheat', 'tauschii'])
+})
