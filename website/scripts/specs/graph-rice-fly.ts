@@ -327,8 +327,8 @@ const RICE_LANES = 'rice_lanes'
 const QSW5_RECORD = 'chr5:5,380,100'
 const CYP28D1_RECORD = 'chr2L:5,211,800'
 const PEEL1_RECORD = 'chrI:2,348,000'
-// right of the record, where the rows are grey and a red arrowhead shows
-const SUP35_GREY = 'chrIII:11,143,000'
+// the record's right end
+const SUP35_GREY = 'chrIII:11,141,100'
 const GLC1_EDGE = 'chrV:16,211,700'
 const PLG1_RECORD = 'chrIII:8,857,000'
 const SUP35_LANES = ['celegans_minigraph_walks', 'celegans_strains_vs_ce11']
@@ -540,7 +540,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     species: worm,
     // starts far enough left, at this width, that the first record's label
     // clears the Records chip
-    loc: 'chrIII:11,099,601-11,140,500',
+    loc: 'chrIII:11,099,601-11,141,150',
     sortAt: 11_120_000,
     annotations: [
       geneCallout(worm, 'sup-35', 'sup-35'),
@@ -570,7 +570,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     graphSpan: 21_500,
     hideKey: true,
     annotations: [
-      geneCallout(worm, 'glc-1', 'glc-1', 90, 45),
+      geneCallout(worm, 'glc-1', 'glc-1', 0, 70),
       rowCallout(worm, GLC1_EDGE, 'CB4856', 'four genes deleted', 300),
       rowCallout(worm, GLC1_EDGE, 'QX1794', 'genes kept, diverged', 300),
       graphCallout(
