@@ -11,9 +11,9 @@ tutorial_subcategory: Other species
 
 Two structural variants raise tomato fruit weight: the CSR-D deletion, which
 enlarges fruit cells, and a tandem duplication holding _SlKLUH_. At the
-branching gene _STM3_, breeders selected the single-copy allele sb1 in
-fresh-market jointless lines, and processing lines carry it and a 22 kb tandem
-duplication about equally
+branching gene _STM3_, every jointless fresh-market accession carries the
+single-copy allele sb1 along with sb3, and processing lines carry sb1 and a 22
+kb tandem duplication about equally
 ([Alonge et al. 2020](https://doi.org/10.1016/j.cell.2020.05.021)). We find each
 one in 19 tomato and wild _Solanum_ assemblies aligned with `minigraph` into a
 graph on Micro-Tom (SLM_r2.1), most of them from the telomere-to-telomere
@@ -282,10 +282,10 @@ copy:
 
 _SlKLUH_ encodes a cytochrome P450 that regulates organ size, and the fruit
 weight locus fw3.2 sits on it. Alonge et al. (2020) found a tandem duplication
-of about 50 kb there, holding three genes including _SlKLUH_, that raises their
-expression and fruit weight (their Figure 5B). We take _SlKLUH_ to be RefSeq's
-LOC101258933, which RefSeq describes as cytochrome P450 78A5-like (KLUH is
-CYP78A5); _ABCB21_ and LOC101258639 sit beside it.
+of about 50 kb there (their Figure 5B), holding three genes including _SlKLUH_,
+that raises their expression (Figure 5C) and fruit weight. We take _SlKLUH_ to
+be RefSeq's LOC101258933, which RefSeq describes as cytochrome P450 78A5-like
+(KLUH is CYP78A5); _ABCB21_ and LOC101258639 sit beside it.
 
 - Type `chr3:61,640,001-61,680,000` into the location box, with the same three
   tracks on.
@@ -341,13 +341,12 @@ has three.
 ## Count STM3 copies at sb1
 
 _STM3_ (SISTER OF TM3) is a MADS-box gene beside _TM3_ on chromosome 1. Alonge
-et al. (2020) found a near-perfect 22 kb tandem duplication holding _STM3_ in
-M82 (their Figure 6D), which raises its expression. The single-copy allele, sb1,
-partly suppresses the inflorescence branching of plants carrying both
-_j2_<sup>TE</sup> and _ej2_<sup>W</sup>. We take _STM3_ to be RefSeq's
-LOC101259089, the SOC1-like MADS-box gene next to _TM3_ (LOC544075), whose
-copies sit 22.5 kb apart in the M82 assembly, as Alonge et al. report for
-_STM3_.
+et al. (2020) found a 22 kb tandem duplication holding _STM3_ in M82 (their
+Figure 6D), which raises its expression. The single-copy allele, sb1, partly
+suppresses the inflorescence branching of plants carrying both _j2_<sup>TE</sup>
+and _ej2_<sup>W</sup>. We take _STM3_ to be RefSeq's LOC101259089, the SOC1-like
+MADS-box gene next to _TM3_ (LOC544075), whose copies sit 22.5 kb apart in the
+M82 assembly, as Alonge et al. report for _STM3_.
 
 - Type `chr1:81,276,001-81,316,000` into the location box, with the same three
   tracks on.
@@ -396,7 +395,7 @@ assembly's copies of _STM3_ as gene models on its row:
 }
 ```
 
-<Figure caption="sb1 in Micro-Tom, TS-60, M82 and Heinz1706, each aligned to the row below. Micro-Tom and TS-60 have one copy of STM3 (LOC101259089), M82 two and Heinz1706 three, each extra copy 22.5 kb on from the last." src="/img/multiway_synteny/tomato_sb1_stack.png" />
+<Figure caption="sb1 in Micro-Tom, TS-60, M82 and Heinz1706, each aligned to the row below. Micro-Tom and TS-60 have one copy of STM3 (LOC101259089), M82 two and Heinz1706 three, each extra copy 22.5 kb on from the last. Heinz1706's count is ours; Alonge et al.'s Heinz 4.0 has gaps here." src="/img/multiway_synteny/tomato_sb1_stack.png" />
 
 ## Reproduce it end to end
 
