@@ -306,7 +306,7 @@ To open the insertion:
 - Turn on **Rice assemblies as lanes, aligned to AGIS-1.0 and to the lane
   above** in the track selector.
 
-<Figure caption="Pup1 with the graph track over the RefSeq genes and three assemblies as lanes. Kasalath's lane holds a stretch that IR64's lane has no ribbon to, with PSTOL1 inside it, and PI653432's lane, aligned to Kasalath's, has PSTOL1 too. IR64 and AGIS-1.0 have none. Each lane's header gives what it holds in place of AGIS-1.0's sequence, which spans the insertion and the bubbles beside it." src="/img/pangenome/rice_pup1.png" />
+<Figure caption="Pup1 with the graph track over the RefSeq genes and three assemblies as lanes. Kasalath's lane holds a stretch that IR64's lane has no ribbon to, with PSTOL1 inside it, and PI653432's lane, aligned to Kasalath's, has PSTOL1 too. IR64 and AGIS-1.0 have none." src="/img/pangenome/rice_pup1.png" />
 
 ## Load the genome, the graph and the bubbles in your own JBrowse
 
