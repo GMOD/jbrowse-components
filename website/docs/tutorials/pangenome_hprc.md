@@ -74,13 +74,15 @@ builds the same files for a graph of your own.
 
 Open the [HPRC page](https://genomes.jbrowse.org/pangenomes/hprc), which opens
 on its first example, **CFH / CFHR**. Pick another **Examples** entry, or type a
-gene symbol or a region such as `chr6:32,510,001-32,600,000` into the **Gene or
+gene symbol or a region such as `chr6:32,655,001-32,670,000` into the **Gene or
 region** box and press **Show**. The page draws a map of the window: GRCh38's
-genes, a row for GRCh38's own structure, then one row per structural form the
-haplotypes fall into, commonest first, each with its share of the haplotypes
-aligned there. Forms that differ only by small changes share a row.
+genes, a row for the haplotypes with no change against GRCh38 of the size the
+map draws (50 bp or more in this window, larger in a wider one), then one row
+per structural form the haplotypes fall into, commonest first, each with its
+share of the haplotypes aligned there. Forms that differ only by small changes
+share a row.
 
-<Figure caption="The HPRC page's map of chr6:32,510,001-32,600,000, around HLA-DRB5 and HLA-DRB1. The boxed button opens the window in JBrowse." src="/img/pangenome/genomes_hprc_loci.png" />
+<Figure caption="The HPRC page's map of chr6:32,655,001-32,670,000, over HLA-DQB1 in MHC class II. The boxed button opens the window in JBrowse." src="/img/pangenome/genomes_hprc_loci.png" />
 
 **Open in JBrowse** opens the window in a JBrowse tab: the region drawn as a
 graph, with the structural variants each haplotype has under it. Under the map
@@ -94,7 +96,7 @@ structural variants called outside this graph, to check the window against: 1000
 Genomes' from Illumina reads, HGSVC3's from phased assemblies, and UCSC's HPRC
 inversions and duplications. For a window over 150 kb, the page offers the graph
 alone. The page keeps the window in its address, so a link such as
-[`?region=chr6:32,510,001-32,600,000`](https://genomes.jbrowse.org/pangenomes/hprc/?region=chr6%3A32%2C510%2C001-32%2C600%2C000)
+[`?region=chr6:32,655,001-32,670,000`](https://genomes.jbrowse.org/pangenomes/hprc/?region=chr6%3A32%2C655%2C001-32%2C670%2C000)
 opens the same map.
 
 ## Find a published deletion at CFHR3–CFHR1 {#a-known-allele-cfhr3-cfhr1}

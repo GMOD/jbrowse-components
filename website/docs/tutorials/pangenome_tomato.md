@@ -105,11 +105,13 @@ Open the [tomato page](https://genomes.jbrowse.org/pangenomes/tomato) and pick
 names the CSR-D deletion, lists the assemblies with it and cites
 [Mu et al. (2017)](https://doi.org/10.1371/journal.pgen.1006930), who found that
 CSR-D, a 1,406 bp deletion with a 22 bp insertion at the 3' end of _CSR_,
-truncates its protein and underlies the fruit weight locus FW11.3. The map draws
-Micro-Tom's structure first, then one row per structural form the assemblies
-fall into, with each form's share of them.
+truncates its protein and underlies the fruit weight locus FW11.3. The map's
+first row holds the assemblies the same length as Micro-Tom, within 50 bp, at
+every site; each row under it is a form the other assemblies fall into, with its
+share of them. Pink marks sequence shorter than Micro-Tom's, purple sequence
+longer.
 
-<Figure caption="The tomato page at CSR (LOC101262990). The red bar in the CSR-D row is the deletion, in Heinz1706, M82, TS-60, TS-9 and VF36; the boxed button opens the window in JBrowse." src="/img/pangenome/genomes_tomato_csr.png" />
+<Figure caption="The tomato page at CSR (LOC101262990). The right-hand pink bar in the CSR-D row is the deletion, in Heinz1706, M82, TS-60, TS-9 and VF36; the boxed button opens the window in JBrowse." src="/img/pangenome/genomes_tomato_csr.png" />
 
 ## Draw CSR's bubble as a force-directed graph
 
