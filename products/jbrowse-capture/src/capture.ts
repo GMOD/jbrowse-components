@@ -7,6 +7,7 @@ import { isBrowserConsoleNoise, launchBrowser } from './browser.ts'
 import { resolveAgainstConfig, sessionAgainstConfig } from './catalog.ts'
 import { assertImagePath } from './imagePath.ts'
 import { assertSupportedInstance } from './instanceVersion.ts'
+import { withPageErrors } from './pageErrors.ts'
 import { DEFAULT_TIMEOUT } from './poll.ts'
 import { waitForFrame, waitForJBrowseReady } from './ready.ts'
 import {
@@ -99,6 +100,7 @@ async function openPage(
   // several pages open
   const page = await browser.newPage({ type: 'window' })
   const contextLosses: string[] = []
+  const pageErrors = new Set<string>()
   try {
     await page.setViewport(viewport)
     page.on('console', msg => {
@@ -106,14 +108,18 @@ async function openPage(
       if (text.includes('context LOST')) {
         contextLosses.push(text)
       }
+      if (msg.type() === 'error' && !isBrowserConsoleNoise(text)) {
+        pageErrors.add(text)
+      }
       if (onConsole && !isBrowserConsoleNoise(text)) {
         onConsole(text)
       }
     })
+    page.on('pageerror', error => {
+      pageErrors.add(error instanceof Error ? error.message : String(error))
+      onConsole?.(`uncaught ${error instanceof Error ? error.stack : error}`)
+    })
     if (onConsole) {
-      page.on('pageerror', error => {
-        onConsole(`uncaught ${error instanceof Error ? error.stack : error}`)
-      })
       page.on('requestfailed', request => {
         const reason = request.failure()?.errorText
         if (reason !== 'net::ERR_ABORTED') {
@@ -138,7 +144,11 @@ async function openPage(
         `${url} answered HTTP ${response.status()}. Check --instance.`,
       )
     }
-    const report = await waitForJBrowseReady(page, ready)
+    const report = await waitForJBrowseReady(page, ready).catch(
+      (error: unknown) => {
+        throw withPageErrors(error, pageErrors)
+      },
+    )
     const lossesAtReady = contextLosses.length
     const contextLossesSinceReady = () =>
       contextLosses

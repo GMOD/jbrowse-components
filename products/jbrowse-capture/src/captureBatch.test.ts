@@ -1,5 +1,6 @@
 import { launchBrowser } from './browser.ts'
 import { captureBatch } from './capture.ts'
+import { waitForJBrowseReady } from './ready.ts'
 
 jest.mock('./browser.ts', () => ({
   isBrowserConsoleNoise: () => false,
@@ -13,8 +14,9 @@ jest.mock('./instanceVersion.ts', () => ({
   assertSupportedInstance: () => Promise.resolve(),
 }))
 jest.mock('./ready.ts', () => ({
-  waitForJBrowseReady: () =>
+  waitForJBrowseReady: jest.fn(() =>
     Promise.resolve({ pending: [], tooLarge: [], unsettled: [], notices: [] }),
+  ),
 }))
 
 function fakeBrowser({
@@ -34,11 +36,17 @@ function fakeBrowser({
     close: jest.fn(() => Promise.resolve()),
     newPage: jest.fn(() => {
       browser.pagesOpen++
-      const consoleListeners: ((msg: { text: () => string }) => void)[] = []
+      const consoleListeners: ((msg: {
+        text: () => string
+        type: () => string
+      }) => void)[] = []
       const log = (lines: string[]) => {
         for (const text of lines) {
           for (const listener of consoleListeners) {
-            listener({ text: () => text })
+            listener({
+              text: () => text,
+              type: () => (text.startsWith('Error:') ? 'error' : 'log'),
+            })
           }
         }
       }
@@ -127,5 +135,24 @@ test('a WebGL context loss the page logs after it is ready is a notice, without 
   expect(result).toMatchObject({
     ok: true,
     notices: ['the page logged "[WebGL2Hal #2] context LOST"'],
+  })
+})
+
+test('a capture that never got ready says what error the page logged meanwhile', async () => {
+  jest
+    .mocked(waitForJBrowseReady)
+    .mockRejectedValueOnce(new Error('the session never reached it.'))
+  launch.mockReset().mockResolvedValue(
+    fakeBrowser({
+      loggedAtLoad: ['Error: Could not resolve identifier', 'a plain log line'],
+    }),
+  )
+  const [result] = await captureBatch(captures.slice(0, 1))
+  expect(result).toMatchObject({
+    ok: false,
+    error: {
+      message:
+        'the session never reached it. The page logged 1 error(s): "Error: Could not resolve identifier".',
+    },
   })
 })
