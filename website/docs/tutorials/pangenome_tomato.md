@@ -431,6 +431,21 @@ GB of RAM. `VC_MAX_GB` (56 by default) caps each one's virtual memory.
 bash build_tomato_pangenome.sh tomato_pangenome   # graph, bubbles and walk file
 ```
 
+Its walk step, for one assembly:
+
+<!-- from: scripts/build_tomato_pangenome.sh -->
+
+```bash
+# --vc: the path as segment ids, which from-gaf reads
+minigraph -cxasm --vc -t 8 tomato-microtom-minigraph.rgfa.gz M82.pansn.fa > M82.gaf
+# one GAF per assembly, Micro-Tom left out: its walk comes from the rGFA's own
+# tags
+gfa-to-tabix from-gaf tomato-microtom-minigraph.rgfa.gz M82.gaf VF36.gaf -o walks.gfa.gz
+# --walks: write tomato-microtom-minigraph.MicroTom.walks.gz and its index, in
+#   Micro-Tom's coordinates
+gfa-to-tabix walks.gfa.gz --walks --refs MicroTom -o tomato-microtom-minigraph
+```
+
 For loci of your own, edit `LOCI` at the top of the second script: a locus id,
 Micro-Tom's window and the rows top to bottom, Micro-Tom first.
 
