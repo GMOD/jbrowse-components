@@ -14,6 +14,7 @@ import {
   DOSAGE_NOTE,
   getGenotypeEntries,
   getVariantColorScales,
+  isHaploidCallset,
 } from './variantLegend.ts'
 
 import type { VariantLegendInputs } from './variantLegend.ts'
@@ -66,6 +67,21 @@ describe('getGenotypeEntries', () => {
       'Alt, half dosage (het)',
       'Alt, full dosage (hom)',
     ])
+  })
+
+  it('haploid sample rows key reference and alt, with no het', () => {
+    expect(
+      getGenotypeEntries(inputs({ haploid: true })).map(i => [
+        i.label,
+        i.color,
+      ]),
+    ).toEqual([
+      ['Reference', REFERENCE_COLOR],
+      ['Alt allele', ALT_HUE],
+    ])
+    expect(isHaploidCallset({ CB4856: 1, N2: 1 })).toBe(true)
+    expect(isHaploidCallset({ HG001: 2, HG002: 1 })).toBe(false)
+    expect(isHaploidCallset({})).toBe(false)
   })
 
   it('the ramp swatches are the ones the cells take', () => {

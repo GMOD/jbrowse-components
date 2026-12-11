@@ -7,7 +7,7 @@ import { cellHueOf, identityHueOf, sameHueRead } from '../shared/cellHue.ts'
 import { fadeCellColors } from './densityFade.ts'
 import { colorKeysOf, paintCellColors, shareOtherAltHue } from './paintCells.ts'
 import { mapPayloadRegions } from './payloadRegions.ts'
-import { variantDataColorScales } from './variantLegend.ts'
+import { isHaploidCallset, variantDataColorScales } from './variantLegend.ts'
 
 import type { CellDataResult } from '../VariantRPC/executeVariantCellData.ts'
 import type {
@@ -215,6 +215,7 @@ export interface VariantDataKeyHost extends CellHueInputHost {
   keyedVariants: KeyedVariants
   paintedDomain: string[]
   cellHue: CellHue
+  samplePloidy?: Readonly<Record<string, number>>
 }
 
 /** What a variant display keys of its data, the row key apart. */
@@ -239,6 +240,7 @@ export function variantDataKeyViews(self: VariantDataKeyHost) {
           hasAltWithoutPhaseSet: self.keyedVariants.hasAltWithoutPhaseSet,
           hasUnphased: self.keyedVariants.hasUnphased,
           hasNoCall: self.keyedVariants.hasNoCall,
+          haploid: isHaploidCallset(self.samplePloidy),
           paintedDomain: self.paintedDomain,
           color: self.colorEncoding,
           colorSlots: heldColorSlots(self, self.colorEncoding),

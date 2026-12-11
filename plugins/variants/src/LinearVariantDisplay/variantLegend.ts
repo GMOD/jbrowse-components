@@ -79,6 +79,23 @@ export interface VariantLegendInputs {
   identityField?: string
   // `encoding.color.scale.names`, a ramp's end names.
   rampNames?: readonly string[]
+  // Every sample calls one allele, so a cell is reference or alt and never
+  // het.
+  haploid?: boolean
+}
+
+// A row's cell is one allele, as a haplotype row's is and a haploid sample's
+// is: no dosage between reference and alt to key.
+function oneAllelePerCell({ rowsField, haploid }: VariantLegendInputs) {
+  return rowsField === 'haplotype' || haploid === true
+}
+
+/** Whether every sample the payload reports calls one allele. */
+export function isHaploidCallset(
+  samplePloidy: Readonly<Record<string, number>> | undefined,
+) {
+  const ploidies = Object.values(samplePloidy ?? {})
+  return ploidies.length > 0 && ploidies.every(p => p === 1)
 }
 
 function keyTitle({ colorTitle }: VariantLegendInputs, own: string) {
@@ -90,14 +107,11 @@ function keyTitle({ colorTitle }: VariantLegendInputs, own: string) {
 // keeps the grey fill and a no-call keeps the no-call yellow. Ref is
 // unconditional because grey is the row background whether or not reference
 // cells draw; the other two are gated on having been painted.
-function absentDataEntries({
-  rowsField,
-  hasUnphased,
-  hasNoCall,
-}: VariantLegendInputs): CategoricalEntry[] {
+function absentDataEntries(inputs: VariantLegendInputs): CategoricalEntry[] {
+  const { hasUnphased, hasNoCall } = inputs
   return [
     entry(
-      rowsField === 'haplotype' ? 'Reference' : 'Homozygous reference',
+      oneAllelePerCell(inputs) ? 'Reference' : 'Homozygous reference',
       REFERENCE_COLOR,
     ),
     ...(hasUnphased ? [entry('Unphased', UNPHASED_COLOR)] : []),
@@ -113,7 +127,7 @@ function fieldAbsentDataEntries(inputs: VariantLegendInputs) {
 // Whether lightness carries dosage: a cell per sample, not per haplotype or
 // per record.
 function dosageShaded(inputs: VariantLegendInputs) {
-  return !inputs.recordsAlone && inputs.rowsField !== 'haplotype'
+  return !inputs.recordsAlone && !oneAllelePerCell(inputs)
 }
 
 // What a one-member alt domain spends its entries on. In allele-count mode
@@ -127,13 +141,12 @@ function altEntries(
   inputs: VariantLegendInputs,
   label = 'Alt allele',
 ) {
-  if (inputs.rowsField === 'haplotype') {
-    return [entry(label, hue)]
-  }
-  return [
-    entry('Alt, half dosage (het)', shadeByDosage(hue, HET_DOSAGE)),
-    entry('Alt, full dosage (hom)', shadeByDosage(hue, 1)),
-  ]
+  return oneAllelePerCell(inputs)
+    ? [entry(label, hue)]
+    : [
+        entry('Alt, half dosage (het)', shadeByDosage(hue, HET_DOSAGE)),
+        entry('Alt, full dosage (hom)', shadeByDosage(hue, 1)),
+      ]
 }
 
 // The alts past a site's most frequent: a row naming each allele where one
