@@ -32,8 +32,8 @@ export function cytobandsFor(assembly: Assembly | undefined, refName: string) {
   return assembly?.cytobandsByRefName.get(refName) ?? []
 }
 
-export function cytobandAt(bands: readonly Cytoband[], coord: number) {
-  return bands.find(b => coord >= b.start && coord < b.end)
+export function cytobandAt(bands: readonly Cytoband[], coord0: number) {
+  return bands.find(b => coord0 >= b.start && coord0 < b.end)
 }
 
 /**

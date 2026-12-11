@@ -1,5 +1,6 @@
 import { summarizePast } from '@jbrowse/core/ui/colorScale'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
+import { isCssColor } from '@jbrowse/core/util/cssColorParse'
 import {
   MAX_LEGEND_ENTRIES,
   derivedColorScale,
@@ -422,32 +423,38 @@ function valuesOf(entry: CategoricalEntry) {
   return entry.values ?? [entry.value]
 }
 
-function rgbOf(color: string) {
-  return cssColorToABGR(color) & 0xffffff
+function chipColorKey(color: string) {
+  return isCssColor(color)
+    ? `rgb:${cssColorToABGR(color) & 0xffffff}`
+    : `css:${color}`
 }
 
-function chipRgbs(scale: CategoricalScale) {
+function chipColors(scale: CategoricalScale) {
   return new Map(
     scale.entries.flatMap(({ color, ...entry }) =>
       color === undefined
         ? []
-        : valuesOf(entry).map((v): [string, number] => [v, rgbOf(color)]),
+        : valuesOf(entry).map((v): [string, string] => [
+            v,
+            chipColorKey(color),
+          ]),
     ),
   )
 }
 
 /** whether every value both sections key takes one chip color in both */
 function chipsAgree(genes: CategoricalScale, ribbons: CategoricalScale) {
-  const geneRgbs = chipRgbs(genes)
-  return [...chipRgbs(ribbons)].every(
-    ([value, rgb]) => !geneRgbs.has(value) || geneRgbs.get(value) === rgb,
+  const geneColors = chipColors(genes)
+  return [...chipColors(ribbons)].every(
+    ([value, color]) =>
+      !geneColors.has(value) || geneColors.get(value) === color,
   )
 }
 
 function rowKey(entry: CategoricalEntry) {
   return entry.color === undefined || KEYED_APART.has(entry.value)
     ? `value:${entry.value}`
-    : `rgb:${rgbOf(entry.color)}`
+    : `${entry.missing ? 'missing' : 'chip'}:${chipColorKey(entry.color)}`
 }
 
 function joinedLabel(a: string, b: string) {

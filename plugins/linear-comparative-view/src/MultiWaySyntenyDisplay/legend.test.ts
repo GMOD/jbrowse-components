@@ -633,3 +633,41 @@ test('the same color written two ways is one color', () => {
     'genes',
   ])
 })
+
+test('two colors that do not parse are two colors, not one', () => {
+  const scales = geneAndRibbonScales(
+    [
+      { value: 'core', label: 'core', color: 'var(--a)' },
+      { value: 'dispensable', label: 'dispensable', color: 'notacolor' },
+    ],
+    [
+      { value: 'core', label: 'core', color: 'notacolor' },
+      { value: 'dispensable', label: 'dispensable', color: 'var(--a)' },
+    ],
+  )
+  expect(mergeSharedFieldKey(scales, 'pangene').map(s => s.id)).toEqual([
+    'genes',
+    'ribbons',
+  ])
+})
+
+test('the no-value row stays its own row when a value shares its color', () => {
+  const [merged] = mergeSharedFieldKey(
+    geneAndRibbonScales(
+      [{ value: 'core', label: 'core', color: '#afafaf' }],
+      [
+        { value: 'core', label: 'core', color: '#afafaf' },
+        { value: '', label: '(no value)', color: '#afafaf', missing: true },
+      ],
+    ),
+    'pangene',
+  )
+  expect(
+    merged?.kind === 'categorical'
+      ? merged.entries.map(e => [e.label, e.missing ?? false])
+      : [],
+  ).toEqual([
+    ['core', false],
+    ['(no value)', true],
+  ])
+})
