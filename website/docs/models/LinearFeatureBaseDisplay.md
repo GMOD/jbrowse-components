@@ -199,6 +199,7 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-scrollcontentheight">**scrollContentHeight**</span><br><code>number</code> |  |
 | <span id="getter-scrollviewportheight">**scrollViewportHeight**</span><br><code>number</code> |  |
 | <span id="getter-growtargetheight">**growTargetHeight**</span><br><code>number</code> |  |
+| <span id="getter-labelplacement">**labelPlacement**</span><br><code>PlacedFeatureLabels[]</code> | Every label the floating label layer draws, placed as it draws them, fitted to the view's right edge: what a highlight boxes and a label hit test reads. |
 | <span id="getter-hoveredfeature">**hoveredFeature**</span><br><code>FlatbushItem &#124; undefined</code> |  |
 | <span id="getter-hoveredsubfeature">**hoveredSubfeature**</span><br><code>SubfeatureInfo &#124; undefined</code> |  |
 | <span id="getter-hoverboxfeature">**hoverBoxFeature**</span><br><code>FlatbushItem &#124; undefined</code> | The feature the hover box frames: the open context menu's target while one is open, so the box always agrees with what the menu acts on, else the feature under the cursor. |
