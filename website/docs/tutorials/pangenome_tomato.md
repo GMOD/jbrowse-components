@@ -220,7 +220,7 @@ NCBI holds no annotation for these assemblies, so each row's genes are
 Micro-Tom's RefSeq genes, lifted over with
 [Liftoff](https://github.com/agshumate/Liftoff):
 
-<!-- from: scripts/build_tomato_sv_loci.sh -->
+<!-- from: scripts/build_tomato_sv_loci.sh omits: -u -->
 
 ```bash
 # -copies -sc 0.98: also place a second copy of a gene at 98% identity or

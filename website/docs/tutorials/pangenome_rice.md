@@ -653,6 +653,7 @@ Point each track's `uri` at the files it writes to open your own run.
 ## See also
 
 - [](/docs/tutorials/pangenome_fly)
+- [](/docs/tutorials/pangenome_tomato)
 - [](/docs/tutorials/pangenome_cattle)
 - [](/docs/tutorials/pangenome_prepare_graph)
 - [](/docs/tutorials/pangenome_celegans)
