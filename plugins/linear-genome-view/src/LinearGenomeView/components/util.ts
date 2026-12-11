@@ -55,6 +55,19 @@ export function overviewPxToBp(
   return pxToBp(overview, clamp(px - cytobandOffset, 0, overview.width - 1))
 }
 
+export function overviewHoverAt(
+  overview: ViewLayout,
+  px: number,
+  cytobandOffset: number,
+  bandsFor: (assemblyName: string, refName: string) => readonly Cytoband[],
+) {
+  const bp = overviewPxToBp(overview, px, cytobandOffset)
+  return {
+    bp,
+    cytoband: cytobandAt(bandsFor(bp.assemblyName, bp.refName), bp.coord0),
+  }
+}
+
 const MIN_DRAG_DISTANCE = 30
 
 export function shouldSwapTracks(
