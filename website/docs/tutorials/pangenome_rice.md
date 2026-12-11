@@ -9,12 +9,12 @@ tutorial_category: Pangenomes
 tutorial_subcategory: Other species
 ---
 
-Rice breeders have tracked a few structural variants for decades: the deletion
-in _SD1_ that made the Green Revolution's semi-dwarf varieties, deletions
-upstream of the grain-width gene _qSW5_, and the _Pup1_ insertion that lets some
-varieties grow in phosphorus-poor soil. We find each one in rice assemblies,
-cultivated, weedy and wild, aligned with `minigraph` into a graph on AGIS-1.0,
-the telomere-to-telomere assembly of the japonica variety Nipponbare.
+Rice breeders have tracked a few structural variants: the deletion in _SD1_ that
+made the Green Revolution's semi-dwarf varieties, deletions upstream of the
+grain-width gene _qSW5_, and the _Pup1_ insertion that lets some varieties grow
+in phosphorus-poor soil. We find each one in rice assemblies, cultivated, weedy
+and wild, aligned with `minigraph` into a graph on AGIS-1.0, the
+telomere-to-telomere assembly of the japonica variety Nipponbare.
 
 The graph track draws each bubble, a place where the assemblies' sequences split
 and rejoin. A callset made by mapping every assembly back onto the graph lists
@@ -170,16 +170,16 @@ differently.
 The semi-dwarf rice varieties of the Green Revolution have defective alleles of
 _SD1_, which encodes an oxidase of gibberellin biosynthesis. Monna et al. (2002)
 found that the allele from the Taiwanese variety Dee-geo-woo-gen, sd1-d, is a
-383 bp deletion from the middle of exon 1 to upstream of exon 2, which shifts
-the frame. RefSeq names _SD1_ by its gene ID, LOC4325003, and the rice graph
-page's sd1 example opens on it, at `chr1:39,008,001-39,020,000`:
+383 bp deletion that starts in the middle of exon 1 and shifts the frame. RefSeq
+names _SD1_ by its gene ID, LOC4325003, and the rice graph page's sd1 example
+opens on it, at `chr1:39,008,001-39,020,000`:
 
 - Right-click the 383 bp record in the callset and pick **Sort rows by genotype
   here**, which moves the assemblies with the deletion to the top.
 - In the graph track's menu, open **Graph settings...** and set **Bubble
   spread** to **Compress lengths**, so the kb and bp segments fit one pane.
 
-<Figure caption="SD1 (LOC4325003) with the callset sorted at the 383 bp record, which runs from exon 1 into exon 2, and the assemblies with the deletion at the top; the column at the left is a commoner 237 bp deletion upstream of the gene. On the graph track, the callout marks the 383 bp segment sd1-d skips." src="/img/pangenome/rice_sd1.png" />
+<Figure caption="SD1 (LOC4325003) with the callset sorted at the 383 bp record, which starts in exon 1, and the assemblies with the deletion at the top. On the graph track, the callout marks the 383 bp segment sd1-d skips." src="/img/pangenome/rice_sd1.png" />
 
 ## Tell three grain-width alleles apart at qSW5
 
@@ -193,16 +193,17 @@ so the callset records the other two as alternate alleles of one record.
 - Right-click the record at `chr5:5,379,833` and pick **Sort rows by genotype
   here**.
 
-<Figure caption="qSW5 (LOC4338011) with the callset sorted at the record upstream of the gene. Blue rows have the commonest allele, with no deletion; red rows have the 950 bp deletion; grey rows have AGIS-1.0's 1,212 bp deletion. On the graph track, the callout marks the 766 bp path the 950 bp deletion takes." src="/img/pangenome/rice_qsw5.png" />
+<Figure caption="qSW5 (LOC4338011) with the callset sorted at the record upstream of the gene: blue rows have no deletion, red rows the 950 bp deletion and grey rows AGIS-1.0's 1,212 bp deletion. On the graph track, the callout marks the 766 bp path the 950 bp deletion takes." src="/img/pangenome/rice_qsw5.png" />
 
 ## Open the Pup1 insertion as lanes
 
 Kasalath's _Pup1_ locus, for tolerance of phosphorus-poor soil, holds the
 protein kinase gene _PSTOL1_. Gamuyao et al. (2012) found that the gene is
 absent from the reference genome and from other phosphorus-starvation-intolerant
-modern varieties, and Vigueira et al. (2016) place it in an insertion of about
-90 kb. The callset has one record at the insertion point, whose alleles are the
-reference's 39 bp, a second 39 bp sequence, and insertions of 46 to 89 kb.
+modern varieties, and Heuer et al. (2009) found it in an insertion of about 90
+kb that Nipponbare lacks. The callset has one record at the insertion point,
+whose alleles are the reference's 39 bp, a second 39 bp sequence, and insertions
+of 46 to 89 kb.
 
 We'll open the insertion as lanes, one assembly per lane, each drawn in its own
 coordinates with its own genes. Each lane's assembly is loaded from its
@@ -668,5 +669,5 @@ Point each track's `uri` at the files it writes to open your own run.
   [Influence of multi-gene allele combinations on grain size of rice and development of a regression equation model to predict grain parameters](https://doi.org/10.1186/s12284-015-0066-1)
 - Gamuyao et al. (2012).
   [The protein kinase Pstol1 from traditional rice confers tolerance of phosphorus deficiency](https://doi.org/10.1038/nature11346)
-- Vigueira et al. (2016).
-  [Long-term balancing selection at the Phosphorus Starvation Tolerance 1 (PSTOL1) locus in wild, domesticated and weedy rice (Oryza)](https://doi.org/10.1186/s12870-016-0783-7)
+- Heuer et al. (2009).
+  [Comparative sequence analyses of the major quantitative trait locus phosphorus uptake 1 (Pup1) reveal a complex genetic structure](https://doi.org/10.1111/j.1467-7652.2009.00415.x)
