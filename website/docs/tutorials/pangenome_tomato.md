@@ -193,9 +193,7 @@ Type `chr11:60,714,601-60,721,000` into the location box and turn on the gene
 track, the bubbles and the graph track, which draws the window as a
 force-directed graph.
 
-<!-- placeholder caption: re-check on the walk-file render (ada-todo.sh) -->
-
-<Figure caption="CSR (LOC101262990) under Micro-Tom's RefSeq genes and the bubbles. The 22-1,526 bp bubble covers the 3' end of CSR; on the graph, the 1.2 kb arc and the 278 bp segment are Micro-Tom's sequence there, and the short charcoal segment at their base is the path the CSR-D allele takes." src="/img/pangenome/tomato_csr_graph.png" />
+<Figure caption="CSR (LOC101262990) under Micro-Tom's RefSeq genes and the bubbles. On the graph, a line's thickness counts the walks along it: the thick green arc over the 3' end of CSR is Micro-Tom's sequence, and the thinner line under it is the shorter path the CSR-D assemblies take." src="/img/pangenome/tomato_csr_graph.png" />
 
 ## Stack four assemblies at CSR, each aligned to the next
 
@@ -291,9 +289,7 @@ CYP78A5); _ABCB21_ and LOC101258639 sit beside it.
 - Type `chr3:61,640,001-61,680,000` into the location box, with the same three
   tracks on.
 
-<!-- placeholder caption: re-check on the walk-file render (ada-todo.sh) -->
-
-<Figure caption="SlKLUH (LOC101258933) on Micro-Tom. Two charcoal loops, 45.3 and 68.9 kb, leave Micro-Tom's path at the left of the window; the gold outlines on them are exons of Micro-Tom's genes, found again on sequence Micro-Tom lacks." src="/img/pangenome/tomato_fw32_graph.png" />
+<Figure caption="SlKLUH (LOC101258933) on Micro-Tom. Two thin walks, of 68.9 and 114 kb, leave Micro-Tom's path at the left of the window and run past the pane's lower edge: sequence a few assemblies have there and Micro-Tom lacks." src="/img/pangenome/tomato_fw32_graph.png" />
 
 In the stack, each copy is a gene model on its row:
 
@@ -355,9 +351,7 @@ _STM3_.
 - Type `chr1:81,276,001-81,316,000` into the location box, with the same three
   tracks on.
 
-<!-- placeholder caption: re-check the loop sizes on the walk-file render (ada-todo.sh) -->
-
-<Figure caption="STM3 (LOC101259089) and TM3 (LOC544075) on Micro-Tom. The bubble over them has paths of 14,123 to 70,498 bp, and its 44.6 kb charcoal loop is sequence Micro-Tom lacks." src="/img/pangenome/tomato_sb1_graph.png" />
+<Figure caption="STM3 (LOC101259089) and TM3 (LOC544075) on Micro-Tom. The bubble over them has paths of 14,123 to 70,498 bp; on the graph, walks of 44.6 and 44.9 kb leave Micro-Tom's path through sequence it lacks, the second as long as Heinz1706's two extra copies of the unit." src="/img/pangenome/tomato_sb1_graph.png" />
 
 The session below stacks Micro-Tom over TS-60, M82 and Heinz1706, with each
 assembly's copies of _STM3_ as gene models on its row:
