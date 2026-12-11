@@ -1,6 +1,6 @@
 import { displayPainted, displaySettled } from '@jbrowse/browser-test-utils'
 
-import { readIsoformNotice, sessionSpec } from '../screenshot-spec-helpers.ts'
+import { sessionSpec } from '../screenshot-spec-helpers.ts'
 
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
 
@@ -109,7 +109,8 @@ export const brassicaAckSpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportWidth: 1400,
     viewportHeight: 1000,
-    actions: readIsoformNotice(),
-    hideSelectors: [FLOATING_LEGEND],
+    // opening the isoform chip to shrink it selects the view, which marks its
+    // title; the chip is hidden instead
+    hideSelectors: [FLOATING_LEGEND, '[data-testid="track-control-isoform"]'],
   },
 ]
