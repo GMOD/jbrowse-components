@@ -925,9 +925,9 @@ export function drawAnnotationOverlay(
     }
 
     // How much air a leader leaves at each end: clear of the pill's border so the
-    // tail is not drawn on it, and short of the target so the head names a point
-    // without covering it.
-    const LEADER_TAIL_GAP = 5
+    // tail and its halo are not drawn on it, and short of the target so the head
+    // names a point without covering it.
+    const LEADER_TAIL_GAP = 5 + 2 * ARROW_HALO_PX
     const LEADER_HEAD_GAP = 14
 
     // The arrow a `leader` pill draws back to what it names. The tail is the point

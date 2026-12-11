@@ -98,7 +98,8 @@ test('the pill hangs dx off the target and the arrow spans the gap', () => {
   expect(pill!.left).toBe(650)
   // and the label is centred on what it names rather than sat on its baseline
   expect((pill!.top + pill!.bottom) / 2).toBe(100)
-  expect(line!.tailX).toBe(645)
+  // 8px clear of the pill's border, so the tail's halo leaves it whole
+  expect(line!.tailX).toBe(642)
   expect(line!.tipX).toBe(514)
   expect(line!.y).toBe(100)
 })
@@ -116,7 +117,7 @@ test('a longer label keeps the same gap at both ends', () => {
 test('a negative dx hangs the pill on the other side, tail on its right edge', () => {
   const { pill, line } = draw([callout('IGF2BP2', -150)])
   expect(pill!.right).toBe(350)
-  expect(line!.tailX).toBe(355)
+  expect(line!.tailX).toBe(358)
   expect(line!.tipX).toBe(486)
 })
 
