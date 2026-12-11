@@ -139,6 +139,19 @@ export const recordsBandConfigSchema = ConfigurationSchema(
          * The text after each ID.
          */
         description: featureDescriptionLabelConfigSchema,
+        /**
+         * #slot labels.carrierShare
+         * Whether each label ends with the share of the rows that carry the
+         * record, and the hover says how many rows carry it. Turn it off
+         * where a row stands for more than one sample, as a group of them,
+         * whose share of the rows is not their share of the samples.
+         */
+        carrierShare: {
+          type: 'boolean',
+          defaultValue: true,
+          description:
+            "end each record's label with the share of the drawn rows carrying it, and give the count in its hover; off where a row stands for several samples",
+        },
       },
       { closed: true, plot: true },
     ),

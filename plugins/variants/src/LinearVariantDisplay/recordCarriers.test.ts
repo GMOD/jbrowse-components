@@ -169,9 +169,9 @@ test('the tooltip breaks the samples down', () => {
   )
 })
 
-function recordsDisplay() {
+function recordsDisplay(records: Record<string, unknown> = {}) {
   const env = createTestEnvironment({
-    displayConfig: { records: { show: true } },
+    displayConfig: { records: { show: true, ...records } },
   }).createDisplay()
   env.display.view.setWidth(1000)
   env.display.view.setNewView(10, 0)
@@ -194,6 +194,12 @@ test('the label ends with the share of the samples shown as rows', () => {
   display.setCellData(cellData([1, 2, 3, 4]), [0])
   expect(display.recordCarrierSamples).toEqual(['S0', 'S1', 'S2'])
   expect(labelOf(display)).toBe('sv1 <DEL> 7Kbp 67%')
+})
+
+test('with labels.carrierShare off the label ends at its text and the hover counts no carriers', () => {
+  const display = recordsDisplay({ labels: { carrierShare: false } })
+  expect(labelOf(display)).toBe('sv1 <DEL> 7Kbp')
+  expect(display.recordCarriersOf).toBeUndefined()
 })
 
 test('a long label is cut before its share, never through it', () => {

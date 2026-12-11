@@ -210,6 +210,14 @@ export function recordsSettingsViews(self: RecordsSettingsHost) {
     },
     /**
      * #getter
+     * `records.labels.carrierShare`: whether a record's label and hover
+     * give the rows carrying it.
+     */
+    get recordsCarrierShare(): boolean {
+      return getConf(self, ['records', 'labels', 'carrierShare'])
+    },
+    /**
+     * #getter
      * The field each label kind of the records band reads, empty where it
      * is hidden; what it draws is `recordsRenderedLabels`.
      */
@@ -530,11 +538,15 @@ export function recordsRenderViews(self: RecordsRenderHost) {
      * #getter
      * A record's carriers among `recordCarrierSamples`, counted when a
      * drawn label or a hover first asks and held per payload and row set;
-     * undefined with no rows to carry it.
+     * undefined with no rows to carry it, or with
+     * `records.labels.carrierShare` off.
      */
     get recordCarriersOf(): RecordCarrierCounter | undefined {
       const { cellData } = self
-      return cellData && self.showRecords && self.drawsGenotypeRows
+      return cellData &&
+        self.showRecords &&
+        self.drawsGenotypeRows &&
+        self.recordsCarrierShare
         ? recordCarrierCounter(cellData, this.recordCarrierSamples)
         : undefined
     },
