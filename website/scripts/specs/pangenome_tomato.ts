@@ -27,10 +27,6 @@ interface Locus {
   graphLoc: string
   graphSpan: number
   graphHeight: number
-  // the 'auto' fold stays under the plugin's 50 bp thread-fold floor at a
-  // window this narrow, leaving the walks unfolded and the thickness key
-  // counting walks where the other loci count haplotypes
-  foldBp?: number
   rows: Row[]
 }
 
@@ -42,7 +38,6 @@ const LOCI: Locus[] = [
     graphLoc: CSR_WINDOW,
     graphSpan: 6400,
     graphHeight: 420,
-    foldBp: 50,
     // 18 kb around CSR, each row shifted by where its CSR starts
     rows: [
       { assembly: MICROTOM, loc: 'chr11:60,708,001-60,726,000' },
@@ -82,7 +77,6 @@ function graphSpec({
   graphLoc,
   graphSpan,
   graphHeight,
-  foldBp,
 }: Locus): ScreenshotSpec {
   return {
     mode: 'url',
@@ -105,9 +99,6 @@ function graphSpec({
               nodes: { encoding: { color: { field: 'position' } } },
               height: graphHeight,
               data: { limits: { bp: cutNear(graphSpan) } },
-              ...(foldBp
-                ? { transform: [{ type: 'fold', threshold: foldBp }] }
-                : {}),
             }),
           ],
         },
