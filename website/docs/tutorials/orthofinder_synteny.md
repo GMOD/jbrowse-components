@@ -267,7 +267,7 @@ pair an orthogroup holds between wheat and durum:
 # included, so MCScanX_h chains whichever copies keep their order
 orthologs2jbrowse orthofinder Orthogroups.tsv -o wheat.durum.blocks \
   --bed wheat=wheat.bed --bed durum=durum.bed \
-  --homology wheat:durum=x.homology
+  --homology wheat:durum=x.homology --max-copies 4
 ```
 
 `MCScanX_h` also reads `x.gff`, four columns per gene (chromosome, gene id,

@@ -350,11 +350,19 @@ from the pair above. Each sequence name in the PAF is PanSN,
 RefSeq genes in the window go onto each stretch with Liftoff, and the script
 shifts both the PAF and the genes back onto each assembly's own contig:
 
-<!-- from: scripts/build_bovine_lanes.sh -->
+<!-- from: scripts/build_bovine_lanes.sh omits: -u -->
 
 ```bash
-liftoff -g window.genes.gff -o stretch.liftoff.gff3 stretch.fa window.fa
+# -a 0.9 -s 0.9: below 90% coverage or exon identity, Liftoff marks a gene
+#   low_identity=True
+liftoff -g window.genes.gff -o stretch.liftoff.gff3 -a 0.9 -s 0.9 \
+  stretch.fa window.fa
 ```
+
+The script then drops every gene marked `low_identity=True`, with its
+transcripts and exons, so a gene the assembly lacks is not drawn on a paralog:
+gaur's _TAS2R46_ otherwise lands on another bitter taste receptor at 81%
+identity.
 
 Each lane needs its assembly, which the track reads from a chromosome sizes
 file, and the genes placed on it. Angus's are below, and every other lane's
