@@ -27,7 +27,7 @@ three chromosome fusions. We:
 We'll start on hg38, where the track selector lists one liftOver track per
 genome UCSC aligned hg38 to:
 
-- open [hg38 on genomes.jbrowse.org](https://genomes.jbrowse.org)
+- open [hg38 on genomes.jbrowse.org](https://genomes.jbrowse.org/ucsc/hg38/)
 - in the track selector, under **Pairwise alignments** → **liftOver**, turn on
   **hg38 to Human (hs1) liftOver**
 - type `TNNT3` into the location box, which searches the hosted name index
@@ -78,17 +78,15 @@ across a gap. Insertions and deletions inside each block are see-through gaps;
 ## Stack many genomes under hg38 in one track {#many-genomes-at-once}
 
 A liftOver track pairs hg38 with one other genome. To compare many genomes at
-once, hg38's staging config also has **hg38 vs 242 genomes (liftOver,
-multi-way)**, one track over all of hg38's liftOver chains, with hg38 on top and
-a lane per genome below. It is on
-[staging.genomes.jbrowse.org](https://staging.genomes.jbrowse.org) until JBrowse
-5 ships. Open hg38 there, type `TNNT3` into the location box and turn the track
-on.
+once, hg38's staging config also has a multi-way liftOver track, one track over
+all of hg38's liftOver chains, with hg38 on top and a lane per genome below. It
+is on [staging.genomes.jbrowse.org](https://staging.genomes.jbrowse.org) until
+JBrowse 5 ships. Open hg38 there, type `TNNT3` into the location box and turn
+the track on.
 
 The
 [TNNT3 conserved gene order page](https://staging.genomes.jbrowse.org/conserved-gene-order/?gene=TNNT3&ref=9606)
-opens the same window across its genomes with **Open TNNT3 in JBrowse across 12
-genomes**.
+opens the same window across its genomes from its JBrowse link.
 
 <Figure src="/img/genomes_synteny/star_link.png" caption="The TNNT3 conserved gene order page, with its JBrowse link boxed." />
 
@@ -116,11 +114,11 @@ lanes at that gene:
 
 - open
   [mm39 on staging.genomes.jbrowse.org](https://staging.genomes.jbrowse.org/ucsc/mm39/)
-  and turn on **mm39 vs 76 genomes (liftOver, multi-way)** under **Pairwise
-  alignments**
+  and turn on its multi-way liftOver track under **Pairwise alignments**
 - type `Nnt` into the location box
-- in the track menu, pick **Lanes → Choose lanes...**, type `house mouse` into
-  the filter and tick the strains, the C57BL/6J T2T assembly among them
+- in the track menu, pick **Lanes → Choose lanes...**, type `mouse` into the
+  filter and tick the house mouse strains, the C57BL/6J T2T assembly among them,
+  then the western wild mouse (SPRET/EiJ) and the Ryukyu mouse
 
 <Figure src="/img/genomes_synteny/mouse_strains_nnt.png" caption="mm39 at Nnt over the Mus assemblies the track holds, the C57BL/6J T2T assembly first." />
 
@@ -128,11 +126,12 @@ lanes at that gene:
 
 Dragging a lane's label moves it up or down the stack. hg38's multi-way track
 holds both haplotypes of the H9 T2T assembly, so a stack can put one person's
-two chromosomes under the reference. At 17q21.31 the H2 haplotype is a 900 kb
-inversion (Stefansson et al. 2005), and H9 has one of each. On hg38 at
-[staging.genomes.jbrowse.org](https://staging.genomes.jbrowse.org), turn on
-**hg38 vs 242 genomes (liftOver, multi-way)**, type
-`chr17:45,300,000-46,800,000` into the location box, then in the track menu:
+two chromosomes under the reference. At 17q21.31 the H2 haplotype carries an
+inversion of the region around _MAPT_ (Stefansson et al. 2005), and H9 has one
+of each. On hg38 at
+[staging.genomes.jbrowse.org](https://staging.genomes.jbrowse.org), turn on the
+multi-way liftOver track, type `chr17:45,300,000-46,800,000` into the location
+box, then in the track menu:
 
 - pick **Lanes → Choose lanes...** and tick the two H9 haplotypes, the HG002
   maternal assembly, the NA24631 maternal assembly and T2T-CHM13 (hs1)
@@ -140,7 +139,7 @@ inversion (Stefansson et al. 2005), and H9 has one of each. On hg38 at
 - turn off **Show → Show gene labels**, since the RefSeq track above names the
   genes
 
-<Figure src="/img/genomes_synteny/human_17q21_haplotypes.png" caption="hg38 from MAPT to NSF over five human haplotypes, ribbons colored by strand. The H9 hap2 lane's ribbons turn blue, and its header names the inversion." />
+<Figure src="/img/genomes_synteny/human_17q21_haplotypes.png" caption="hg38 from ARHGAP27 to WNT3 over five human haplotypes, ribbons colored by strand. The H9 hap2 lane's ribbons turn blue across the inversion, and its header chip gives the length of the inverted alignment." />
 
 ## Compare whole chromosomes of cattle and sheep {#cattle-sheep}
 
@@ -148,8 +147,8 @@ A synteny view also takes whole chromosomes in each panel. Sheep chromosomes 1,
 2 and 3 each formed when two acrocentric chromosomes fused at their centromeres
 (a Robertsonian fusion), and cattle keep the two apart. Sheep chr1 is cattle
 chr1 and chr3, chr2 is cattle chr2 and chr8, and chr3 is cattle chr5 and chr11
-(Johnston et al. 2017, Table 1; the cytogenetic map is Ansari et al. 1999). To
-open them from bosTau9's liftOver track to sheep:
+(Johnston et al. 2017, Table 1 note a; the cytogenetic map is Ansari et al.
+1999). To open them from bosTau9's liftOver track to sheep:
 
 - open
   [bosTau9 on genomes.jbrowse.org](https://genomes.jbrowse.org/ucsc/bosTau9/)
