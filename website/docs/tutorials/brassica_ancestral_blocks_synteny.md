@@ -169,17 +169,49 @@ Both genomes are hubs on [genomes.jbrowse.org](https://genomes.jbrowse.org)
 under the RefSeq accessions the BEDs were built from, and each hub has an **NCBI
 RefSeq - RefSeq All** gene track:
 
-```json addassembly genome=GCF_000001735.4
+```json
 {
   "name": "GCF_000001735.4",
-  "displayName": "Arabidopsis thaliana"
+  "displayName": "Arabidopsis thaliana",
+  "sequence": {
+    "type": "ReferenceSequenceTrack",
+    "trackId": "GCF_000001735.4-ReferenceSequenceTrack",
+    "adapter": {
+      "type": "TwoBitAdapter",
+      "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/GCF_000001735.4.2bit",
+      "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/GCF_000001735.4.chrom.sizes.txt"
+    }
+  },
+  "refNameAliases": {
+    "adapter": {
+      "type": "RefNameAliasAdapter",
+      "refNameColumnHeaderName": "ucsc",
+      "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/GCF_000001735.4.chromAlias.txt"
+    }
+  }
 }
 ```
 
-```json addassembly genome=GCF_000309985.3
+```json
 {
   "name": "GCF_000309985.3",
-  "displayName": "Brassica rapa"
+  "displayName": "Brassica rapa",
+  "sequence": {
+    "type": "ReferenceSequenceTrack",
+    "trackId": "GCF_000309985.3-ReferenceSequenceTrack",
+    "adapter": {
+      "type": "TwoBitAdapter",
+      "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/309/985/GCF_000309985.3/GCF_000309985.3.2bit",
+      "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/309/985/GCF_000309985.3/GCF_000309985.3.chrom.sizes.txt"
+    }
+  },
+  "refNameAliases": {
+    "adapter": {
+      "type": "RefNameAliasAdapter",
+      "refNameColumnHeaderName": "ucsc",
+      "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/309/985/GCF_000309985.3/GCF_000309985.3.chromAlias.txt"
+    }
+  }
 }
 ```
 

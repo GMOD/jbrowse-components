@@ -321,6 +321,21 @@ export const hostedConfigs: Record<string, HostedConfig> = {
     "tracks": [],
     "absent": []
   },
+  "https://jbrowse.org/hubs/genark/GCF/034/140/825/GCF_034140825.1/config.json": {
+    "assemblies": [
+      {
+        "name": "GCF_034140825.1",
+        "sequence": {
+          "trackId": "GCF_034140825.1-ReferenceSequenceTrack",
+          "adapter": {
+            "type": "TwoBitAdapter"
+          }
+        }
+      }
+    ],
+    "tracks": [],
+    "absent": []
+  },
   "https://jbrowse.org/hubs/genark/GCF/040/938/575/GCF_040938575.1/config.json": {
     "assemblies": [
       {
@@ -387,19 +402,6 @@ export const hostedConfigs: Record<string, HostedConfig> = {
         }
       },
       {
-        "trackId": "hprc2_wave_grch38",
-        "name": "HPRC2 pangenome structural variants (464 haplotypes)",
-        "type": "VariantTrack",
-        "adapter": {
-          "type": "VcfTabixAdapter"
-        },
-        "displays": [
-          {
-            "type": "LinearVariantDisplay"
-          }
-        ]
-      },
-      {
         "trackId": "hg38-1KGP_3202.Illumina_ensemble_callset.freeze_V1",
         "name": "1000 Genomes SVs, Illumina high coverage (3,202 samples)",
         "type": "VariantTrack",
@@ -422,32 +424,6 @@ export const hostedConfigs: Record<string, HostedConfig> = {
         "displays": [
           {
             "type": "LinearVariantDisplay"
-          }
-        ]
-      },
-      {
-        "trackId": "hg38-hprcArrInvBedV1",
-        "name": "HPRC inversions (UCSC)",
-        "type": "FeatureTrack",
-        "adapter": {
-          "type": "BigBedAdapter"
-        },
-        "displays": [
-          {
-            "type": "LinearBasicDisplay"
-          }
-        ]
-      },
-      {
-        "trackId": "hg38-hprcArrDupBedV1",
-        "name": "HPRC duplications (UCSC)",
-        "type": "FeatureTrack",
-        "adapter": {
-          "type": "BigBedAdapter"
-        },
-        "displays": [
-          {
-            "type": "LinearBasicDisplay"
           }
         ]
       },

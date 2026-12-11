@@ -315,7 +315,7 @@ and bubbles from the files in the data table. The hub's alias table maps the
 RefSeq names (`NC_089035.1`) to `chr1` to `chr12`, the names the graph uses, and
 `refNameColumnHeaderName` makes `chr1` the name the view shows:
 
-```json addassembly genome=GCF_034140825.1
+```json
 {
   "name": "GCF_034140825.1",
   "displayName": "Japanese rice (2023)",

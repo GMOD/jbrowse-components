@@ -17,8 +17,8 @@ relative without that duplication pairs with two or three regions of it. The
 examples are bread wheat's three subgenomes and maize's two, with the fruit
 flies as a lineage with one copy. We:
 
-- run OrthoFinder and convert the orthogroups to a `.blocks` table that JBrowse
-  reads
+- run OrthoFinder, on these genomes or on a FASTA and GFF3 per genome of your
+  own, and convert the orthogroups to a `.blocks` table that JBrowse reads
 - load the `wheat` orthogroups as a synteny track, stack tauschii over bread
   wheat, and color each link by its tauschii chromosome
 - chain the wheat and durum orthogroups into MCScanX collinear blocks and load
@@ -27,7 +27,6 @@ flies as a lineage with one copy. We:
   multi-way lanes under one genome
 - open a gene's orthogroup as a protein alignment under its gene tree, beside
   the genome, with the MSA view plugin
-- run the same build on a FASTA and GFF3 per genome of your own
 
 ## Prerequisites
 

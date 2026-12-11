@@ -70,7 +70,10 @@ printf '%s\n' "$ROWS" | tr ' ' '\t' >accessions.tsv
 echo "== the consensus gene annotation of every accession, and its assembly's sizes"
 GENOMES=()
 while read -r id name; do
-  [ -s "genes_v05_$id.gff.gz" ] || curl -fsSL -o "genes_v05_$id.gff.gz" "$PORTAL/annotations/genes_v05_$id.gff.gz"
+  [ -s "genes_v05_$id.gff.gz" ] || {
+    curl -fsSL -o "genes_v05_$id.gff.gz.part" "$PORTAL/annotations/genes_v05_$id.gff.gz" &&
+      mv "genes_v05_$id.gff.gz.part" "genes_v05_$id.gff.gz"
+  }
   GENOMES+=("$name=genes_v05_$id.gff.gz")
   # the assembly names its chromosomes <id>_Chr1 to <id>_Chr5; they become Chr1
   # to Chr5, and the aliases map back to whatever prefix the annotation writes

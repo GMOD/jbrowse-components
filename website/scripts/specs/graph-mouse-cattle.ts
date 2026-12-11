@@ -28,7 +28,6 @@ const bovineGenes = (height: number) => ({
 // scripts/build_bovine_lanes.sh; the track's rows.sort keeps that order.
 const bovineLanes = (locus: string, lanes: number) => ({
   trackId: `bovine_lanes_${locus}`,
-  type: 'MultiWaySyntenyDisplay',
   height: 90 * (lanes + 1),
 })
 

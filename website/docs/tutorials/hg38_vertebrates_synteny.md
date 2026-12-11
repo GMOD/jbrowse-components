@@ -253,12 +253,12 @@ the window its own lane, in the track menu:
 
 <Figure caption="The same window with a lane per ape chromosome. In each ape, chromosome 2A holds the window left of the fusion site and chromosome 2B the right." src="/img/multiway_synteny/hg38_vertebrates_chr2_copies.png" />
 
-Untick **Lanes → One lane per copy**, pick **Lanes → Show every lane**, and
-navigate to `chr17:15,200,000-16,400,000`, near _PMP22_. The region is a hotspot
-of segmental duplications (long repeated copies of sequence): every genome
-aligns to it in several blocks, and many of those blocks run the other way
-against their neighbours. JBrowse follows three rules when it draws them in a
-lane:
+Untick **Lanes → One lane per copy**, pick **Lanes → Show every lane**,
+and <!-- menu-path-ok --> navigate to `chr17:15,200,000-16,400,000`, near
+_PMP22_. The region is a hotspot of segmental duplications (long repeated copies
+of sequence): every genome aligns to it in several blocks, and many of those
+blocks run the other way against their neighbours. JBrowse follows three rules
+when it draws them in a lane:
 
 - **A lane whose blocks mostly run backwards** along hg38 is drawn flipped, so
   its ribbons run straight on screen while the strand color still marks each of

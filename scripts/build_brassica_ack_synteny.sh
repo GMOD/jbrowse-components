@@ -140,8 +140,10 @@ done
   --quota=1:3 arabidopsis "$NAME"
 
 # ── The block of every Arabidopsis gene, from Kim et al. 2014 ────────────────
-[ -f kim2014_additional_file1.xlsx ] || \
-  curl -fsSL -o kim2014_additional_file1.xlsx "$KIM2014_URL"
+[ -s kim2014_additional_file1.xlsx ] || {
+  curl -fsSL -o kim2014_additional_file1.xlsx.part "$KIM2014_URL" &&
+    mv kim2014_additional_file1.xlsx.part kim2014_additional_file1.xlsx
+}
 
 python3 - kim2014_additional_file1.xlsx > ack_blocks.tsv <<'PY'
 import re
