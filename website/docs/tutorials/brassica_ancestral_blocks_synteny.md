@@ -384,7 +384,7 @@ own lane:
 }
 ```
 
-<Figure caption="1.1 Mb of Arabidopsis chr4 across the T and U boundary, with a lane for each of the three B. rapa chromosomes holding both blocks side by side." src="/img/brassica_ack/lanes_t_u.png" />
+<Figure caption="1.1 Mb of Arabidopsis chr4 across the T and U boundary, T on the left, with a lane for each of the three B. rapa chromosomes holding both blocks side by side." src="/img/brassica_ack/lanes_t_u.png" />
 
 ## Reproduce it end to end
 
