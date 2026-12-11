@@ -560,13 +560,21 @@ gfa-to-tabix walks.gfa.gz --walks --refs Nipponbare -o rice
 ## Make the lanes
 
 Each lane's assembly is aligned to AGIS-1.0 and to the assembly above it, with
-PanSN sequence names so that one indexed PAF holds every pair:
+PanSN sequence names so that one indexed PAF holds every pair. Each pair is
+aligned chromosome to chromosome, since a whole-genome asm20 run outgrew 24 GB:
 
 <!-- from: scripts/build_rice_pangenome.sh -->
 
 ```bash
+# one FASTA per chromosome, named for the part after #1#: IR64.chr1.fa
+for name in IR64 Kasalath; do
+  awk -v d=$name '/^>/ { if (f) close(f); f = d "." substr($1, index($1, "#1#") + 3) ".fa" } { print > f }' \
+    $name.pansn.fa
+done
 # --eqx: =/X CIGAR operations, which the lanes draw mismatches from
-minimap2 -cx asm20 --eqx -t 8 IR64.pansn.fa Kasalath.pansn.fa > IR64.Kasalath.paf
+for chrom in chr{1..12}; do
+  minimap2 -cx asm20 --eqx -t 8 IR64.$chrom.fa Kasalath.$chrom.fa
+done > IR64.Kasalath.paf
 ```
 
 `jbrowse make-pif` indexes the pairs, each one under both of its assemblies:
