@@ -1173,6 +1173,30 @@ for f in scripts:
         failed = True
     jb_scripts += blocks
 
+# A build script's header asks for a registry tool by version, as its page's
+# install fence does from `minVersion`: a lower floor sends the reader to a
+# release missing a subcommand the script runs. check-prereq-tools reads only
+# the pages, so the scripts are read here, a floor wrapped onto the next
+# comment line included.
+def version_tuple(v):
+    parts = [int(n) for n in v.split(".")]
+    return tuple(parts + [0] * (3 - len(parts)))
+
+
+FLOORS = {tool: entry["minVersion"] for tool, entry in _registry.items()
+          if entry.get("minVersion")}
+floors_checked = 0
+for f in scripts:
+    text = re.sub(r"\n#\s*", " ", open(f).read())
+    for tool, floor in FLOORS.items():
+        for got in re.findall(rf"{re.escape(tool)}\s+\(?v?(\d+\.\d+(?:\.\d+)?)",
+                              text):
+            floors_checked += 1
+            if version_tuple(got) < version_tuple(floor):
+                print(f"FAIL {f}: asks for {tool} {got}, below the "
+                      f"tutorialInstall.json minVersion {floor}")
+                failed = True
+
 if failed:
     sys.exit(1)
 print(f"ok: {len(scripts)} build scripts + {len(helpers)} python helpers valid, "
@@ -1181,4 +1205,5 @@ print(f"ok: {len(scripts)} build scripts + {len(helpers)} python helpers valid, 
       f"{view_objects} authored view objects write only keys a view reads, "
       f"{install_checked} page-script pairs install every tool checked, "
       f"{jb_scripts} scripts resolve the CLI through JB_BLOCK, "
+      f"{floors_checked} tool version floors meet minVersion, "
       f"gfatools bubble contract {'checked' if gfatools_ran else 'SKIPPED'}")
