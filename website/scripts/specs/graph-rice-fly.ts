@@ -540,7 +540,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     species: worm,
     // starts far enough left, at this width, that the first record's label
     // clears the Records chip
-    loc: 'chrIII:11,098,601-11,145,000',
+    loc: 'chrIII:11,099,701-11,145,000',
     hideKey: true,
     sortAt: 11_120_000,
     annotations: [
@@ -572,7 +572,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     hideKey: true,
     geneHeight: 110,
     annotations: [
-      geneCallout(worm, 'glc-1', 'glc-1', 0, 42),
+      geneCallout(worm, 'glc-1', 'glc-1', 0, 58),
       rowCallout(worm, GLC1_EDGE, 'CB4856', 'four genes deleted', 300),
       rowCallout(worm, GLC1_EDGE, 'QX1794', 'genes kept, diverged', 300),
       graphCallout(

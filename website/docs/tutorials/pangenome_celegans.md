@@ -277,7 +277,7 @@ assembled DL238 and QX1211 and found there the arrangement other
 _Caenorhabditis_ species share, without the inversion N2 has. DL238 lacks
 _pha-1_, and ECA36 has a mutated copy.
 
-- Type `chrIII:11,098,601-11,145,000` into the location box and turn off the
+- Type `chrIII:11,099,701-11,145,000` into the location box and turn off the
   graph track.
 - Choose **Rows → Per haplotype**, so that rows with the commonest alt allele
   draw blue and rows with any other draw red.
