@@ -19,7 +19,8 @@ const BY_BLOCK = { color: 'ack_block' }
 const HAS_BLOCK = [{ field: 'ack_block', valid: true }]
 
 // The floating key sits at the plot's or band's top right, over pairs; the
-// captions name the colors instead
+// captions name the colors instead. The lanes draw their key in a row of its
+// own and keep it
 const FLOATING_LEGEND = '[data-testid="floating-legend"]'
 
 export const brassicaAckSpecs: ScreenshotSpec[] = [
@@ -110,6 +111,5 @@ export const brassicaAckSpecs: ScreenshotSpec[] = [
     viewportWidth: 1400,
     viewportHeight: 1000,
     actions: readIsoformNotice(),
-    hideSelectors: [FLOATING_LEGEND],
   },
 ]

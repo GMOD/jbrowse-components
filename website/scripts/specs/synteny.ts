@@ -23,18 +23,14 @@ import type {
   ScreenshotSpec,
 } from '../screenshot-spec-types.ts'
 
-// The floating key sits at a band's top right, over ribbons; a figure whose
-// caption or prose names the ribbon colors hides it.
-const FLOATING_LEGEND = '[data-testid="floating-legend"]'
-
 // Shrinks each gene track's isoform chip to its icon. A chip still showing
-// its label carries no aria-label; the icon it shrinks to does, so each pass
+// its label is a MUI Chip; the icon it shrinks to is a button, so each pass
 // opens the next unread one.
 const readEveryIsoformNotice = (count: number): ScreenshotAction[] =>
   Array.from({ length: count }).flatMap(() => [
     {
       type: 'click' as const,
-      selector: '[data-testid="track-control-isoform"]:not([aria-label])',
+      selector: '.MuiChip-root[data-testid="track-control-isoform"]',
     },
     { type: 'waitForText' as const, text: 'Representative transcript' },
     { type: 'press' as const, key: 'Escape' },
@@ -276,7 +272,6 @@ function tnnt3StarSession() {
             trackId: 'hg38_liftOver_multiway',
             rows: { sort: lanes, kept: lanes },
             ribbons: { encoding: { color: 'strand' } },
-            legend: { show: false },
             height: (lanes.length + 1) * 60,
           },
         ],
@@ -1217,7 +1212,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
                 rows: {
                   sort: ['simulans', 'yakuba', 'pseudoobscura', 'virilis'],
                 },
-                legend: { show: false },
                 height: 480,
               },
             ],
@@ -1653,8 +1647,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
     mode: 'url',
     name: 'multiway_synteny/grasses_rice_lanes',
     url: GRASSES_RICE_LANES,
-    // the launch tour shares the session and keeps its key
-    hideSelectors: [FLOATING_LEGEND],
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 120000,
     viewportHeight: 700,

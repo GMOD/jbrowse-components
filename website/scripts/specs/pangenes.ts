@@ -9,8 +9,9 @@ const PANGENES_CONFIG =
   'https://jbrowse.org/demos/arabidopsis_pangenes/config.json'
 
 // RPS5 (AT1G12220) and its core neighbours on Col-0, starting in the
-// intergenic gap at 4,112,656-4,118,278 so the row labels cover no gene
-const RPS5_LOC = 'Chr1:4,114,500-4,172,000'
+// intergenic gap at 4,112,656-4,118,278 so the row labels cover no gene, and
+// ending in the one at 4,167,833-4,174,503 so the keys cover no label
+const RPS5_LOC = 'Chr1:4,114,500-4,174,000'
 
 // ends in the gap at 4,167,833-4,174,503, so both keys sit over no gene and
 // no ribbon

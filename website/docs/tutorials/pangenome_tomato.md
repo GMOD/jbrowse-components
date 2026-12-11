@@ -194,7 +194,7 @@ Type `chr11:60,714,601-60,721,000` into the location box and turn on the gene
 track, the bubbles and the graph track, which draws the window as a
 force-directed graph.
 
-<Figure caption="CSR (LOC101262990) under Micro-Tom's RefSeq genes and the bubbles. On the graph, a line's thickness counts the haplotypes along it: the thick green arc over the 3' end of CSR is Micro-Tom's sequence, and the thinner line under it is the shorter path the CSR-D assemblies take." src="/img/pangenome/tomato_csr_graph.png" />
+<Figure caption="CSR (LOC101262990) under Micro-Tom's RefSeq genes and the bubbles. On the graph, a line's thickness counts the haplotypes along it: the thick green arc over the 3' end of CSR is Micro-Tom's sequence, and the thin line that skips it is the shorter path the CSR-D assemblies take." src="/img/pangenome/tomato_csr_graph.png" />
 
 ## Stack four assemblies at CSR, each aligned to the next
 

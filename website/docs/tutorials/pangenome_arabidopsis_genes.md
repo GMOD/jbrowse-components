@@ -290,7 +290,7 @@ genes:
 We'll turn on the matrix, one row per accession, over a window widened to the
 left:
 
-- Navigate to `Chr1:4,114,500-4,172,000`.
+- Navigate to `Chr1:4,114,500-4,174,000`.
 - Turn on **Pan-gene presence/absence on Col-0, one row per accession**.
 - Order the rows by listing accessions in `rows.sort`, those with _RPS5_ first.
 
@@ -302,7 +302,7 @@ left:
       {
         "type": "LinearGenomeView",
         "assembly": "Col-0.6909",
-        "loc": "Chr1:4,114,500-4,172,000",
+        "loc": "Chr1:4,114,500-4,174,000",
         "tracks": [
           "Col-0.6909_pangenes",
           {
