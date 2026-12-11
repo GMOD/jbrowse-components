@@ -277,14 +277,14 @@ assembled DL238 and QX1211 and found there the arrangement other
 _Caenorhabditis_ species share, without the inversion N2 has. DL238 lacks
 _pha-1_, and ECA36 has a mutated copy.
 
-- Type `chrIII:11,099,601-11,145,000` into the location box and turn off the
+- Type `chrIII:11,098,601-11,145,000` into the location box and turn off the
   graph track.
 - Choose **Rows → Per haplotype**, so that rows with the commonest alt allele
   draw blue and rows with any other draw red.
 - Right-click the record over _sup-35_ and _pha-1_ and pick **Sort rows by
   genotype here**.
 
-<Figure caption="sup-35 and pha-1 with the callset sorted at its record over both genes, which groups the rows by allele. Blue rows have the commonest alt allele and red rows one of the others, whose lengths the callouts give for the four shortest." src="/img/pangenome/worm_sup35_pha1.png" />
+<Figure caption="sup-35 and pha-1 with the callset sorted at its record over both genes, which groups the rows by allele. Grey rows match ce11, blue rows have the commonest alt allele and red rows one of the others, whose lengths the callouts give for the four shortest." src="/img/pangenome/worm_sup35_pha1.png" />
 
 The shortest alleles are DL238's, ECA396's, XZ1516's and the one ECA36 shares
 with QX1211. Liu and Zheng (2026) found _pha-1_ split into two short open
