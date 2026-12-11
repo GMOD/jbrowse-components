@@ -4,8 +4,12 @@
 
 import http from 'node:http'
 
-import { assertSupportedInstance } from './instanceVersion.ts'
+import {
+  assertSupportedInstance,
+  assertSupportedPage,
+} from './instanceVersion.ts'
 
+import type { PageOrFrame } from './poll.ts'
 import type { AddressInfo } from 'node:net'
 
 let server: http.Server
@@ -55,4 +59,38 @@ test.each([
 ])('%s cannot be judged and passes', async (_name, served) => {
   body = served
   await expect(assertSupportedInstance(instance())).resolves.toBeUndefined()
+})
+
+const pageServing = (served: string | Error) =>
+  ({
+    url: () => 'https://jbrowse.org/code/jb2/latest/?config=c.json',
+    isClosed: () => false,
+    browser: () => ({ connected: true }),
+    evaluate: () =>
+      served instanceof Error
+        ? Promise.reject(served)
+        : Promise.resolve(served),
+  }) as unknown as PageOrFrame
+
+test('an open page serving v4 is refused, naming its url and version', async () => {
+  await expect(assertSupportedPage(pageServing('4.3.0\n'))).rejects.toThrow(
+    /jb2\/latest\/.* serves JBrowse 4\.3\.0, and @jbrowse\/capture needs v5/,
+  )
+})
+
+test.each(['5.0.0-beta.25', '', '<!DOCTYPE html><html></html>'])(
+  'an open page serving %j passes',
+  async served => {
+    await expect(
+      assertSupportedPage(pageServing(served)),
+    ).resolves.toBeUndefined()
+  },
+)
+
+test('a page that cannot be read mid-navigation cannot be judged and passes', async () => {
+  await expect(
+    assertSupportedPage(
+      pageServing(new Error('Execution context was destroyed')),
+    ),
+  ).resolves.toBeUndefined()
 })

@@ -1,3 +1,4 @@
+import { assertSupportedPage } from './instanceVersion.ts'
 import { DEFAULT_TIMEOUT, queryWhileOpen } from './poll.ts'
 import {
   describeDisplays,
@@ -39,11 +40,13 @@ export interface ReadyReport {
 /**
  * Wait until the session holds the assembly and tracks asked for, the app has
  * held itself ready, every display has painted, and no error is on screen.
+ * Throws at once on a page that serves a version older than v5.
  */
 export async function waitForJBrowseReady(
   page: PageOrFrame,
   options: ReadyOptions = {},
 ): Promise<ReadyReport> {
+  await assertSupportedPage(page)
   await waitForSession(page, options)
   return waitForFrame(page, options)
 }

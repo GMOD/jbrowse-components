@@ -22,6 +22,7 @@ async function drained<T>(answer: Promise<T>) {
 // shapes waitForJBrowseReady uses.
 const fakePage = (failing?: { fn: unknown; message: string }) =>
   ({
+    url: () => 'http://localhost/',
     isClosed: () => false,
     browser: () => ({ connected: true }),
     evaluate: (fn: (...a: unknown[]) => unknown, ...args: unknown[]) =>
