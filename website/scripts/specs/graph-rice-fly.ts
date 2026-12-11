@@ -254,7 +254,7 @@ function riceLanesSpec({
     readySelector: graphAndLanesDrawn(RICE_LANES),
     readyTimeout: 300000,
     viewportWidth: 1400,
-    viewportHeight: 330 + graphHeight + laneHeight * (lanes.length + 1),
+    viewportHeight: 400 + graphHeight + laneHeight * (lanes.length + 1),
     tooltip: 'hide',
   }
 }
