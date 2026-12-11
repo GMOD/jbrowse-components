@@ -689,6 +689,110 @@ export function forEachFittedLabel(
   }
 }
 
+/**
+ * One feature's labels as `forEachFittedLabel` places them in one region: what
+ * the screen draws, and so what a highlight boxes and a pointer hits.
+ */
+export interface PlacedFeatureLabels {
+  featureId: string
+  displayedRegionIndex: number
+  labels: FittedLabel[]
+}
+
+const GEOMETRY_ONLY_COLORS: LabelColors = {
+  name: '',
+  description: '',
+  more: '',
+  subfeature: '',
+  subfeatureOverlay: '',
+}
+
+/**
+ * Every feature's labels as the screen places them across `regions`, fitted
+ * to a view `right` px wide: the geometry alone, which a highlight box and a
+ * label hit test read, so neither can part from the label drawn.
+ */
+export function placeDisplayLabels(
+  regions: readonly RegionWithData[],
+  dataMap: ReadonlyMap<number, FeatureDataResult>,
+  context: LabelPlacementContext,
+  right: number,
+) {
+  const out: PlacedFeatureLabels[] = []
+  forEachFittedLabel(
+    regions,
+    dataMap,
+    { ...context, colors: GEOMETRY_ONLY_COLORS },
+    { right, bottom: Number.POSITIVE_INFINITY },
+    undefined,
+    (labels, featureId, region) => {
+      if (labels.length > 0) {
+        out.push({
+          featureId,
+          displayedRegionIndex: region.displayedRegionIndex,
+          labels,
+        })
+      }
+    },
+  )
+  return out
+}
+
+/** Placed labels in a palette's colors, the geometry untouched. */
+export function colorPlacedLabels(
+  labels: readonly FittedLabel[],
+  colors: LabelColors,
+): FittedLabel[] {
+  return labels.map(placed =>
+    placed.kind === 'more'
+      ? { ...placed, color: colors.more }
+      : {
+          ...placed,
+          color: plainLabelColor(placed.label, placed.kind, colors),
+        },
+  )
+}
+
+/** Whether any line of a placed stack reaches into the band. */
+export function placedInBand(
+  labels: readonly FittedLabel[],
+  band: LabelCullBand,
+  fontSize: number,
+) {
+  return labels.some(placed => {
+    const box = fittedLabelBox(placed, fontSize)
+    return box.bottom >= band.top && box.top <= band.bottom
+  })
+}
+
+/** The box a placed label covers, in the px it was placed in. */
+export function fittedLabelBox(placed: FittedLabel, fontSize: number): PxBox {
+  const size = placed.kind === 'more' ? fontSize : placed.fontSize
+  const width = renderedTextWidth(placed.label.textWidth, size)
+  const left = placed.endX === undefined ? placed.labelX : placed.endX - width
+  return {
+    left,
+    right: left + width,
+    top: placed.labelY,
+    bottom: placed.labelY + size,
+  }
+}
+
+/** The feature whose placed label covers the point, if any. */
+export function featureLabelAt(
+  placements: readonly PlacedFeatureLabels[],
+  x: number,
+  y: number,
+  fontSize: number,
+) {
+  return placements.find(({ labels }) =>
+    labels.some(placed => {
+      const box = fittedLabelBox(placed, fontSize)
+      return x >= box.left && x < box.right && y >= box.top && y < box.bottom
+    }),
+  )
+}
+
 export function forEachRenderedLabel(
   data: FeatureDataResult,
   vr: BpRegionBounds,

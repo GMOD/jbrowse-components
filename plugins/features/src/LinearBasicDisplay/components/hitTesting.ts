@@ -6,7 +6,7 @@ import {
 } from '@jbrowse/render-core/canvas2dUtils'
 
 import { strandArrowReachPx } from '../marks/strandArrow.ts'
-import { computeLabelExtraWidth } from './labelPositioning.ts'
+import { computeLabelExtraWidth, featureLabelAt } from './labelPositioning.ts'
 
 import type {
   AminoAcidOverlayItem,
@@ -14,6 +14,7 @@ import type {
   FlatbushItem,
   SubfeatureInfo,
 } from '../../RenderFeatureDataRPC/rpcTypes.ts'
+import type { PlacedFeatureLabels } from './labelPositioning.ts'
 
 // Every hit box grows by this on each side so a zoomed-out feature a pixel wide
 // stays hoverable.
@@ -194,7 +195,7 @@ function resolveSubfeature(
   return idx === undefined ? undefined : data.subfeatureInfos[idx]!
 }
 
-export function performMultiRegionHitDetection(
+function bodyHit(
   laidOutDataMap: ReadonlyMap<number, FeatureDataResult>,
   flatbushIndexes: ReadonlyMap<number, FlatbushRegionIndexes>,
   visibleBlocks: VisibleBlock[],
@@ -222,4 +223,49 @@ export function performMultiRegionHitDetection(
     }
   }
   return undefined
+}
+
+export interface PlacedLabelsHitInput {
+  placement: readonly PlacedFeatureLabels[]
+  fontSize: number
+}
+
+function placedLabelHit(
+  laidOutDataMap: ReadonlyMap<number, FeatureDataResult>,
+  visibleBlocks: VisibleBlock[],
+  { placement, fontSize }: PlacedLabelsHitInput,
+  mouseXPx: number,
+  yPos: number,
+) {
+  const placed = featureLabelAt(placement, mouseXPx, yPos, fontSize)
+  const vr =
+    placed &&
+    visibleBlocks.find(
+      b => b.displayedRegionIndex === placed.displayedRegionIndex,
+    )
+  const feature =
+    placed &&
+    laidOutDataMap
+      .get(placed.displayedRegionIndex)
+      ?.flatbushItems.find(item => item.featureId === placed.featureId)
+  return feature && vr ? labelHit(feature, vr, mouseXPx) : undefined
+}
+
+// A body is tested first, so a cursor on a feature still resolves its
+// subfeature; then the labels as the screen placed them, so a label the right
+// edge moved off its feature still names it.
+export function performMultiRegionHitDetection(
+  laidOutDataMap: ReadonlyMap<number, FeatureDataResult>,
+  flatbushIndexes: ReadonlyMap<number, FlatbushRegionIndexes>,
+  visibleBlocks: VisibleBlock[],
+  mouseXPx: number,
+  yPos: number,
+  labels?: PlacedLabelsHitInput,
+) {
+  return (
+    bodyHit(laidOutDataMap, flatbushIndexes, visibleBlocks, mouseXPx, yPos) ??
+    (labels
+      ? placedLabelHit(laidOutDataMap, visibleBlocks, labels, mouseXPx, yPos)
+      : undefined)
+  )
 }

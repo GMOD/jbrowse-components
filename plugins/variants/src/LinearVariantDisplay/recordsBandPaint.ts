@@ -5,6 +5,7 @@
 import {
   paintFeatureBandGlyphs,
   paintFeatureBandLabels,
+  paintPlacedBandLabels,
 } from '@jbrowse/plugin-features/band'
 
 import type { VariantTopBands } from './variantTopBands.ts'
@@ -14,6 +15,7 @@ import type {
   FeatureDataResult,
   FeatureGroupSection,
   LabelPlacementContext,
+  PlacedFeatureLabels,
 } from '@jbrowse/plugin-features/band'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
 
@@ -35,6 +37,9 @@ interface RecordsBandFrame {
   regions: BandRegions
   palette: JBrowsePalette
   fontFamily?: string
+  // The screen's: the band's own placement, which its highlight and pointer
+  // read too. An export leaves it out and places the labels in its own face.
+  placement?: readonly PlacedFeatureLabels[]
 }
 
 /**
@@ -45,7 +50,7 @@ interface RecordsBandFrame {
  */
 export function recordsBandLayerPainters(
   model: RecordsBandPaintModel,
-  { canvasWidth, regions, palette, fontFamily }: RecordsBandFrame,
+  { canvasWidth, regions, palette, fontFamily, placement }: RecordsBandFrame,
 ) {
   const dataMap = model.recordsLaidOutDataMap
   const blocks = model.renderBlocks
@@ -62,7 +67,11 @@ export function recordsBandLayerPainters(
       paintFeatureBandGlyphs(ctx, dataMap, blocks, options)
     },
     labels: (ctx: Ctx2D) => {
-      paintFeatureBandLabels(ctx, dataMap, regions, options)
+      if (placement) {
+        paintPlacedBandLabels(ctx, placement, options)
+      } else {
+        paintFeatureBandLabels(ctx, dataMap, regions, options)
+      }
     },
   }
 }

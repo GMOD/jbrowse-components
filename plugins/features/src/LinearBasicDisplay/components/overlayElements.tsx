@@ -13,7 +13,11 @@ import PeptideCanvas from './PeptideCanvas.tsx'
 import { labelHit } from './hitTesting.ts'
 import { hgvsHitLabel, hoverTooltipText } from './hoverReadout.ts'
 import { labelColors } from './labelColors.ts'
-import { forEachFittedLabel, labelCullBand } from './labelPositioning.ts'
+import {
+  colorPlacedLabels,
+  labelCullBand,
+  placedInBand,
+} from './labelPositioning.ts'
 import { LABEL_OVERLAY_BACKGROUND } from './sharedRendererConstants.ts'
 
 import type {
@@ -29,6 +33,7 @@ import type {
   FittedLabel,
   LabelPlacementContext,
   MoreResolvedLabel,
+  PlacedFeatureLabels,
   PlainResolvedLabel,
 } from './labelPositioning.ts'
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
@@ -48,6 +53,7 @@ interface FloatingLabelsModel {
   labelScrollBucket: number
   featureIdIndex: ReadonlyMap<string, FlatbushItem>
   renderDataMap: ReadonlyMap<number, FeatureDataResult>
+  labelPlacement: readonly PlacedFeatureLabels[]
   openContextMenu: (info: FeatureContextMenuInfo) => void
   selectFeatureById: (
     featureId: string,
@@ -226,6 +232,7 @@ export const FloatingLabelsLayer = observer(function FloatingLabelsLayer({
     labelScrollBucket,
     featureIdIndex,
     renderDataMap,
+    labelPlacement,
     openContextMenu,
     selectFeatureById,
     toggleSoloFeature,
@@ -254,7 +261,7 @@ export const FloatingLabelsLayer = observer(function FloatingLabelsLayer({
   }
 
   const elements: React.ReactElement[] = []
-  const context = { ...renderedLabels, colors: labelColors(palette) }
+  const colors = labelColors(palette)
   const cullBand = labelCullBand(labelScrollBucket, height)
 
   // emotion's cx re-serializes and re-hashes the combined style on every call, and
@@ -277,18 +284,12 @@ export const FloatingLabelsLayer = observer(function FloatingLabelsLayer({
   }
   const moreBadgeClass = classes.floatingLabelMore
 
-  forEachFittedLabel(
-    visibleBlocks,
-    renderDataMap,
-    context,
-    { right: model.canvasWidthPx, bottom: Number.POSITIVE_INFINITY },
-    undefined,
-    (labels, featureId, vr) => {
-      const displayedRegionIndex = vr.displayedRegionIndex
+  for (const { featureId, displayedRegionIndex, labels } of labelPlacement) {
+    if (placedInBand(labels, cullBand, renderedLabels.fontSize)) {
       // Description labels count too: a variant with no ID shows its description
       // ("C -> T") as the only label, and clicking it has to open the details.
       const clickable = featureIdIndex.has(featureId)
-      for (const resolved of labels) {
+      for (const resolved of colorPlacedLabels(labels, colors)) {
         const key = `${displayedRegionIndex}-${featureId}-${resolved.kind}`
         elements.push(
           resolved.kind === 'more' ? (
@@ -312,9 +313,8 @@ export const FloatingLabelsLayer = observer(function FloatingLabelsLayer({
           ),
         )
       }
-    },
-    cullBand,
-  )
+    }
+  }
 
   if (elements.length === 0) {
     return peptides

@@ -9,10 +9,13 @@ import {
 } from '../../RenderFeatureDataRPC/testUtils.ts'
 import { isCanvasWithId } from './hoverLeave.ts'
 import { hgvsHitLabel, hoverTooltipText } from './hoverReadout.ts'
+import { placeDisplayLabels } from './labelPositioning.ts'
 import { FloatingLabelsLayer } from './overlayElements.tsx'
 
+import type { FeatureDataResult } from '../../RenderFeatureDataRPC/rpcTypes.ts'
 import type { FeatureContextMenuInfo } from '../featureContextMenu.ts'
 import type { HitFeatureResult, VisibleBlock } from './hitTesting.ts'
+import type { LabelPlacementContext } from './labelPositioning.ts'
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 
 const VR: VisibleBlock = {
@@ -47,7 +50,26 @@ const LABELS = {
   fontSize: 11,
 }
 
-const MODEL = {
+// The layer draws the display's placement, which the model derives from its
+// data, so a test model derives it the same way.
+function placed<
+  M extends {
+    renderDataMap: ReadonlyMap<number, FeatureDataResult>
+    renderedLabels: LabelPlacementContext
+  },
+>(model: M) {
+  return {
+    ...model,
+    labelPlacement: placeDisplayLabels(
+      [VR],
+      model.renderDataMap,
+      model.renderedLabels,
+      1000,
+    ),
+  }
+}
+
+const MODEL = placed({
   renderedLabels: LABELS,
   canvasWidthPx: 1000,
   height: 100,
@@ -59,7 +81,7 @@ const MODEL = {
   selectFeatureById: () => {},
   toggleSoloFeature: () => {},
   toggleExpandedGene: () => {},
-}
+})
 
 const VIEW = {
   initialized: true,
@@ -202,11 +224,11 @@ function renderLabels(overrides: Partial<typeof MODEL>) {
   return render(
     <ThemeProvider theme={createJBrowseTheme()}>
       <FloatingLabelsLayer
-        model={{
+        model={placed({
           ...MODEL,
           renderDataMap: new Map([[0, SUBFEATURE_LABEL_DATA]]),
           ...overrides,
-        }}
+        })}
         view={VIEW}
       />
     </ThemeProvider>,
@@ -301,7 +323,7 @@ test('a name the right edge would cut ends at the edge', () => {
   const { getByTestId } = render(
     <ThemeProvider theme={createJBrowseTheme()}>
       <FloatingLabelsLayer
-        model={{ ...MODEL, renderDataMap: new Map([[0, edgeData]]) }}
+        model={placed({ ...MODEL, renderDataMap: new Map([[0, edgeData]]) })}
         view={VIEW}
       />
     </ThemeProvider>,

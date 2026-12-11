@@ -181,6 +181,10 @@ const FeatureBody = observer(function FeatureBody({
       // model.scrollTop, not the live DOM scrollTop: the canvas paints at this
       // value and the DOM-to-model sync lags a frame mid-scroll.
       canvasY + model.scrollTop,
+      {
+        placement: model.labelPlacement,
+        fontSize: model.renderedLabels.fontSize,
+      },
     )
 
   const hitTestAtEvent = (e: React.MouseEvent<HTMLCanvasElement>) => {

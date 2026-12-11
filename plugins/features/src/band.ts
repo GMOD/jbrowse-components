@@ -49,7 +49,9 @@ export {
   paintFeatureBand,
   paintFeatureBandGlyphs,
   paintFeatureBandLabels,
+  paintPlacedBandLabels,
 } from './LinearBasicDisplay/components/paintFeatureBand.ts'
+export { placeDisplayLabels } from './LinearBasicDisplay/components/labelPositioning.ts'
 export { htmlToPlainText } from './LinearBasicDisplay/components/hoverReadout.ts'
 export {
   drawnLabelTexts,
@@ -67,7 +69,10 @@ export type {
   FeatureFacet,
   FeatureGroupSection,
 } from './LinearBasicDisplay/facet.ts'
-export type { LabelPlacementContext } from './LinearBasicDisplay/components/labelPositioning.ts'
+export type {
+  LabelPlacementContext,
+  PlacedFeatureLabels,
+} from './LinearBasicDisplay/components/labelPositioning.ts'
 export type {
   FeatureInkHost,
   FeatureMatch,

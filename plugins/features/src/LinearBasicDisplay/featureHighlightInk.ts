@@ -1,38 +1,22 @@
-import { originHeadId } from '@jbrowse/core/util/originCut'
 import { mergeBounds } from '@jbrowse/display-kit/highlightHost'
 import { inkOfInstances } from '@jbrowse/render-core/marks'
 
-import { renderedTextWidth } from '../RenderFeatureDataRPC/constants.ts'
 import { ROOT_CHILD_ORDINAL } from '../RenderFeatureDataRPC/rpcTypes.ts'
-import {
-  forEachDisplayLabel,
-  sharedLabelRowParent,
-} from './components/labelPositioning.ts'
+import { fittedLabelBox } from './components/labelPositioning.ts'
 import { BASIC_FEATURE_MARKS } from './marks/basicFeatureMarks.ts'
 import { glyphMarkIndex } from './marks/featureGlyphMarks.ts'
 
-import type {
-  FeatureDataResult,
-  FloatingLabelsDataMap,
-} from '../RenderFeatureDataRPC/rpcTypes.ts'
+import type { FeatureDataResult } from '../RenderFeatureDataRPC/rpcTypes.ts'
 import type { RenderState } from './components/featureRenderingBackendTypes.ts'
-import type { LabelColors } from './components/labelColors.ts'
 import type {
+  FittedLabel,
   LabelPlacementContext,
-  PlacedLabel,
+  PlacedFeatureLabels,
 } from './components/labelPositioning.ts'
 import type { NamedFeature } from '@jbrowse/display-kit/floatingLabelHost'
 import type { HighlightRect } from '@jbrowse/display-kit/highlightHost'
 import type { MarkInstance } from '@jbrowse/render-core/marks'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
-
-const GEOMETRY_ONLY_COLORS: LabelColors = {
-  name: '',
-  description: '',
-  more: '',
-  subfeature: '',
-  subfeatureOverlay: '',
-}
 
 const INKED_MARKS = [
   { mark: glyphMarkIndex('line'), kind: 'line' },
@@ -113,6 +97,7 @@ export interface FeatureInkHost {
   renderState: RenderState
   regionInstanceIndexes: ReadonlyMap<number, RegionInstanceIndex>
   renderedLabels: LabelPlacementContext
+  labelPlacement: readonly PlacedFeatureLabels[]
 }
 
 // Each region on screen that has data, with the blocks drawing it.
@@ -140,80 +125,21 @@ function clipToCanvas(box: HighlightRect, state: RenderState) {
     : undefined
 }
 
-// The entries of `wanted`, plus every part labelled in one row with one of
-// them, which the sibling cull weighs it against; in the region's own order,
-// so the cull breaks a tie as the overlay's does.
-function labelEntriesFor(
-  data: FeatureDataResult,
-  wanted: ReadonlySet<string>,
-  parents: ReadonlySet<string>,
-) {
-  const entries: FloatingLabelsDataMap = new Map()
-  if (parents.size > 0) {
-    for (const [featureId, labelData] of data.floatingLabelsData) {
-      const parent = sharedLabelRowParent(labelData)
-      if (
-        wanted.has(featureId) ||
-        (parent !== undefined && parents.has(parent))
-      ) {
-        entries.set(featureId, labelData)
-      }
-    }
-  } else {
-    for (const featureId of wanted) {
-      const labelData = data.floatingLabelsData.get(featureId)
-      if (labelData) {
-        entries.set(featureId, labelData)
-      }
-    }
-  }
-  return entries
-}
-
-// The labels the floating label layer draws for these features, in content
-// px, keyed by region and feature: `forEachDisplayLabel` walks only them, the
-// siblings their labels are culled against, and the piece before the origin
-// whose label the seam leaves a tail piece without.
+// The labels the screen draws for these features, keyed by region and
+// feature, read off the display's one placement so a box cannot part from
+// a label the right edge moved.
 function drawnLabels(self: FeatureInkHost, featureIds: readonly string[]) {
   const wanted = new Set(featureIds)
-  const walked = new Set(featureIds)
-  for (const featureId of featureIds) {
-    const head = originHeadId(featureId)
-    if (head !== undefined) {
-      walked.add(head)
+  const drawn = new Map<string, FittedLabel[]>()
+  for (const {
+    featureId,
+    displayedRegionIndex,
+    labels,
+  } of self.labelPlacement) {
+    if (wanted.has(featureId)) {
+      drawn.set(regionLabelKey(displayedRegionIndex, featureId), labels)
     }
   }
-  const parents = new Set<string>()
-  for (const data of self.renderDataMap.values()) {
-    for (const featureId of wanted) {
-      const labelData = data.floatingLabelsData.get(featureId)
-      const parent = labelData && sharedLabelRowParent(labelData)
-      if (parent !== undefined) {
-        parents.add(parent)
-      }
-    }
-  }
-  const dataMap = new Map<number, FeatureDataResult>()
-  for (const { idx, data } of drawnRegions(self)) {
-    dataMap.set(idx, {
-      ...data,
-      floatingLabelsData: labelEntriesFor(data, walked, parents),
-    })
-  }
-  const drawn = new Map<string, PlacedLabel[]>()
-  forEachDisplayLabel(
-    self.renderBlocks,
-    dataMap,
-    { ...self.renderedLabels, colors: GEOMETRY_ONLY_COLORS },
-    (featureId, labels, region) => {
-      if (wanted.has(featureId)) {
-        drawn.set(
-          regionLabelKey(region.displayedRegionIndex, featureId),
-          labels,
-        )
-      }
-    },
-  )
   return drawn
 }
 
@@ -226,17 +152,16 @@ function regionLabelKey(displayedRegionIndex: number, featureId: string) {
 // that back: the box is meant to cover the text as drawn.
 function labelRects(
   self: FeatureInkHost,
-  labels: readonly PlacedLabel[],
+  labels: readonly FittedLabel[],
 ): HighlightRect[] {
   const { scrollY } = self.renderState
   return labels.map(placed => {
-    const size =
-      placed.kind === 'more' ? self.renderedLabels.fontSize : placed.fontSize
+    const box = fittedLabelBox(placed, self.renderedLabels.fontSize)
     return {
-      left: placed.labelX,
-      top: placed.labelY - scrollY,
-      width: renderedTextWidth(placed.label.textWidth, size),
-      height: size,
+      left: box.left,
+      top: box.top - scrollY,
+      width: box.right - box.left,
+      height: box.bottom - box.top,
     }
   })
 }

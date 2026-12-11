@@ -156,6 +156,39 @@ test('a record label the right edge would cut ends at the edge', () => {
   expect(edge?.right).toBeCloseTo(display.canvasWidthPx)
 })
 
+// A label the right edge moved off its record still belongs to it: a hover
+// over the text names the record, and the record's highlight box covers the
+// text where it was drawn.
+describe('a record label the right edge moved', () => {
+  function edgeRecord() {
+    const { display } = recordsDisplayAt(
+      [
+        ['rs1', 1000, 1001, 'A -> G', ''],
+        ['rs9', 19550, 19551, 'A -> G', ''],
+      ],
+      10,
+    )
+    const label = paintedText(display).find(b => b.text.startsWith('rs9'))!
+    return { display, label }
+  }
+
+  test('a hover over its text names the record', () => {
+    const { display, label } = edgeRecord()
+    const hit = recordsBandSurface(display).getHit(
+      label.left + 5,
+      (label.top + label.bottom) / 2,
+    )
+    expect(hit?.fields.featureId).toBe('rs9')
+  })
+
+  test("the record's highlight box covers the text where it was drawn", () => {
+    const { display, label } = edgeRecord()
+    const [box] = display.recordsInk(['rs9'])
+    expect(box!.left).toBeLessThanOrEqual(label.left + 1)
+    expect(box!.left + box!.width).toBeGreaterThanOrEqual(label.right - 1)
+  })
+})
+
 // With no genotype rows the band is the only drawing of the records, so it
 // draws every one the filter admitted, and names no carriers.
 test('a sites-only display lays out every record, SNVs included', () => {

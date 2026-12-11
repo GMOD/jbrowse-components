@@ -2,13 +2,18 @@ import { paintMarkBlocks } from '@jbrowse/render-core/marks'
 
 import { BASIC_FEATURE_MARKS } from '../marks/basicFeatureMarks.ts'
 import { labelColors } from './labelColors.ts'
-import { exactCullBand, forEachFittedLabel } from './labelPositioning.ts'
+import {
+  colorPlacedLabels,
+  exactCullBand,
+  forEachFittedLabel,
+  placedInBand,
+} from './labelPositioning.ts'
 import { paintLabels } from './paintLabels.ts'
 import { resolveMapColors } from './resolveRegionColors.ts'
 
 import type { FieldPalette } from '../../RenderFeatureDataRPC/colorClasses.ts'
 import type { FeatureDataResult } from '../../RenderFeatureDataRPC/rpcTypes.ts'
-import type { RegionWithData } from './labelPositioning.ts'
+import type { PlacedFeatureLabels, RegionWithData } from './labelPositioning.ts'
 import type { JBrowsePalette } from '@jbrowse/core/ui/palette'
 import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
@@ -85,6 +90,32 @@ export function paintFeatureBandLabels(
     },
     exactCullBand(scrollY, bandHeight, fontSize),
   )
+  ctx.restore()
+}
+
+/**
+ * A band's labels on screen, as its display placed them, so what is drawn is
+ * what a highlight boxes and a pointer hits.
+ */
+export function paintPlacedBandLabels(
+  ctx: Ctx2D,
+  placement: readonly PlacedFeatureLabels[],
+  {
+    bandHeight,
+    scrollY,
+    fontSize,
+    palette,
+  }: Pick<FeatureBandPaint, 'bandHeight' | 'scrollY' | 'fontSize' | 'palette'>,
+) {
+  const colors = labelColors(palette)
+  const band = exactCullBand(scrollY, bandHeight, fontSize)
+  ctx.save()
+  ctx.translate(0, -scrollY)
+  for (const { labels } of placement) {
+    if (placedInBand(labels, band, fontSize)) {
+      paintLabels(ctx, colorPlacedLabels(labels, colors), fontSize)
+    }
+  }
   ctx.restore()
 }
 

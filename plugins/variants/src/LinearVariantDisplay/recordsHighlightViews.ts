@@ -5,6 +5,7 @@ import {
   drawnLabelTexts,
   featureHighlightInk,
   featuresNamedInk,
+  placeDisplayLabels,
   resolveFeatureHighlights,
 } from '@jbrowse/plugin-features/band'
 
@@ -35,6 +36,7 @@ interface RecordsHighlightHost extends IStateTreeNode {
   recordsRenderedLabels: LabelPlacementContext
   recordsRegionInstanceIndexes: ReadonlyMap<number, RegionInstanceIndex>
   view: { displayedRegions: readonly { refName: string }[] }
+  host: { visibleBlocks: Parameters<typeof placeDisplayLabels>[0] }
 }
 
 /**
@@ -45,6 +47,19 @@ interface RecordsHighlightHost extends IStateTreeNode {
 export function recordsHighlightViews(self: RecordsHighlightHost) {
   const sameBoxed = createMembershipMemo()
   return {
+    /**
+     * #getter
+     * The band's labels as it draws them, fitted to the view's right edge:
+     * what its highlight boxes and its pointer hits.
+     */
+    get recordsLabelPlacement() {
+      return placeDisplayLabels(
+        self.host.visibleBlocks,
+        self.recordsLaidOutDataMap,
+        { ...self.recordsRenderedLabels, showSubfeatureLabels: false },
+        self.canvasWidthPx,
+      )
+    },
     /**
      * #getter
      * The band as plugin-features's ink reads a feature track: its stack,
@@ -62,6 +77,7 @@ export function recordsHighlightViews(self: RecordsHighlightHost) {
         },
         regionInstanceIndexes: self.recordsRegionInstanceIndexes,
         renderedLabels: self.recordsRenderedLabels,
+        labelPlacement: this.recordsLabelPlacement,
       }
     },
     /**

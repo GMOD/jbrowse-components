@@ -47,6 +47,10 @@ function getHoveredRecord(
     model.host.visibleBlocks,
     mouseX,
     mouseY + model.recordsScrollTop,
+    {
+      placement: model.recordsLabelPlacement,
+      fontSize: model.recordsRenderedLabels.fontSize,
+    },
   )
   const info = result && model.featureInfoById(result.feature.featureId)
   return result && info
@@ -185,6 +189,7 @@ const RecordsBandOverlay = observer(function RecordsBandOverlay({
     canvasWidth: canvasWidthPx,
     regions: model.host.visibleBlocks,
     palette,
+    placement: model.recordsLabelPlacement,
   })
   return recordsHeight > 0 ? (
     // sized, because every child is absolute and the seam handle spans its

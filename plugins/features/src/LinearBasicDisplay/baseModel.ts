@@ -73,6 +73,7 @@ import { labelColors } from './components/labelColors.ts'
 import {
   forEachDisplayLabel,
   labelScrollBucket,
+  placeDisplayLabels,
 } from './components/labelPositioning.ts'
 import { resolveRegionColors } from './components/resolveRegionColors.ts'
 import { featureColorScaleViews } from './derivedColorKey.ts'
@@ -135,6 +136,7 @@ import type {
 } from '../RenderFeatureDataRPC/rpcTypes.ts'
 import type { LinearFeatureBaseDisplayConfigModel } from './baseConfigSchema.ts'
 import type { FeatureRenderingBackend } from './components/featureRenderingBackendTypes.ts'
+import type { PlacedFeatureLabels } from './components/labelPositioning.ts'
 import type { FeatureContextMenuInfo } from './featureContextMenu.ts'
 import type { FeatureMatch } from './featureHighlightInk.ts'
 import type { GeneGlyphMode, ResolvedGeneGlyphMode } from './geneGlyphMode.ts'
@@ -652,6 +654,23 @@ export default function baseStateModelFactory(
     .actions(yMorphActions)
     .views(heightViews)
     .views(self => ({
+      /**
+       * #getter
+       * Every label the floating label layer draws, placed as it draws them,
+       * fitted to the view's right edge: what a highlight boxes and a label
+       * hit test reads.
+       */
+      get labelPlacement(): PlacedFeatureLabels[] {
+        const view = containingLgv(self)
+        return view.initialized
+          ? placeDisplayLabels(
+              view.visibleBlocks,
+              self.renderDataMap,
+              self.renderedLabels,
+              self.canvasWidthPx,
+            )
+          : []
+      },
       /**
        * #method
        * The labels the floating label layer draws over the canvas, as records

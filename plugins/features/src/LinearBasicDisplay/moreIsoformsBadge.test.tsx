@@ -16,7 +16,10 @@ import {
   mockDisplayConfig,
   packStackedGenes,
 } from '../RenderFeatureDataRPC/testUtils.ts'
-import { computeLabelExtraWidth } from './components/labelPositioning.ts'
+import {
+  computeLabelExtraWidth,
+  placeDisplayLabels,
+} from './components/labelPositioning.ts'
 import { FloatingLabelsLayer } from './components/overlayElements.tsx'
 import { MIN_ISOFORM_BADGE_GENE_PX } from './isoformTrim.ts'
 import { computeLaidOutData } from './layout.ts'
@@ -417,9 +420,19 @@ function renderLabelLayer(
     toggleExpandedGene: () => {},
     ...overrides,
   }
+  const labelPlacement = placeDisplayLabels(
+    [VR],
+    model.renderDataMap,
+    model.renderedLabels,
+    model.canvasWidthPx,
+  )
   return render(
     <ThemeProvider theme={createJBrowseTheme()}>
-      <FloatingLabelsLayer model={model} view={VIEW} {...hover} />
+      <FloatingLabelsLayer
+        model={{ ...model, labelPlacement }}
+        view={VIEW}
+        {...hover}
+      />
     </ThemeProvider>,
   )
 }
