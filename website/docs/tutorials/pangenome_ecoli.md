@@ -582,37 +582,15 @@ Type `chr:1,291,500-1,306,500`. Zoomed out past five bp per pixel, the track
 draws the coarse tier, the graph with variants under 50 bp folded into the
 reference, with charcoal where the strains differ. As it draws, the track also
 folds each variant narrower than 10 pixels, and its key gives that width in bp.
-The tier also loads as a separate track:
+To set the graph beside the strains:
 
-```json addtrack
-{
-  "type": "GraphTrack",
-  "trackId": "ecoli_pggb_tier50",
-  "name": "pggb graph, variants under 50 bp folded (coarse tier)",
-  "assemblyNames": ["K12"],
-  "adapter": {
-    "type": "GfaTabixAdapter",
-    "uri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb.fold50",
-    "format": 2
-  },
-  "displays": [
-    { "type": "LinearGraphDisplay" },
-    { "type": "LinearBasicDisplay" }
-  ]
-}
-```
-
-To set the tier beside the strains:
-
-- In the tier track's menu, **Display types → Feature display** draws the tier's
-  segments as a row at any zoom, marking where the strains differ.
-- Turn on the [MAF track](#whole-genome-alignment-maf-projection) between the
-  tier and the graph. A strain's MAF row breaks across each bubble the strain
-  skips, so the MAF rows show which strains skip each bubble.
+- Turn on the [MAF track](#whole-genome-alignment-maf-projection) above the
+  graph. A strain's MAF row breaks across each bubble the strain skips, so the
+  MAF rows show which strains skip each bubble.
 - Add a second copy of the K12 genes and keep the insertion sequences with
   **Filter by → Edit filters...** and `startsWith(feature.name || '','ins')`.
 
-<Figure caption="K12 around two insertion sequences: the coarse tier with variants under 50 bp folded into the reference, the MAF's strain rows, and the graph track. The highlight is insH21." src="/img/pangenome/pggb_bubble_tier.png" />
+<Figure caption="K12 around two insertion sequences: the MAF's strain rows over the graph track, which draws the coarse tier, variants under 50 bp folded into the reference. The highlight is insH21." src="/img/pangenome/pggb_bubble_tier.png" />
 
 A segment K12 lacks has coordinates on the strain that has it, and its
 right-click menu opens that strain's genome there. Type

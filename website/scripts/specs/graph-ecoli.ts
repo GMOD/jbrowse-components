@@ -98,10 +98,6 @@ const PGGB_TIER_REGION = {
   start: 1291500,
   end: 1306500,
 }
-const PGGB_TIER_TRACK = 'ecoli_pggb_tier50'
-
-// Variants under 50 bp folded into K12's segments; the IS5 element survives.
-const PGGB_TIER_SESSION_TRACK = ecoliPageTrack(ECOLI_DOC, PGGB_TIER_TRACK)
 
 const pggbTierCut = graphTrack(PGGB_SEGMENTS_TRACK, {
   nodes: {
@@ -605,7 +601,6 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
       sessionTracks: [
         K12_GENES_SESSION_TRACK,
         K12_IS_SESSION_TRACK,
-        PGGB_TIER_SESSION_TRACK,
         PGGB_MAF_SESSION_TRACK,
         PGGB_SEGMENTS_SESSION_TRACK,
       ],
@@ -632,15 +627,6 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
               height: 50,
             },
             {
-              trackId: PGGB_TIER_TRACK,
-              type: 'LinearBasicDisplay',
-              labels: { name: { show: false }, description: { show: false } },
-              height: 50,
-              encoding: {
-                color: { value: referencePositionColor(PGGB_TIER_REGION) },
-              },
-            },
-            {
               trackId: PGGB_MAF_TRACK,
               rows: { sort: PGGB_STRAIN_ROWS },
               coverage: { show: false },
@@ -658,7 +644,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
     readySelector: graphCutDrawn('coarse'),
     readyTimeout: 120000,
     viewportWidth: 1000,
-    viewportHeight: 780,
+    viewportHeight: 700,
     tooltip: 'hide',
   },
   // The depth lane is the carriage lane's control. Needs the fixture's plugin

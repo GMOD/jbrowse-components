@@ -22,25 +22,25 @@
     },
     {
       "name": "DL238",
-      "displayName": "C. elegans DL238 chrV (GCA_963920975.1)",
+      "displayName": "C. elegans DL238 (GCA_963920975.1)",
       "sequence": {
         "type": "ReferenceSequenceTrack",
         "trackId": "DL238-refseq",
         "adapter": {
-          "type": "BgzipFastaAdapter",
-          "uri": "https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/DL238_chrV.fa.gz"
+          "type": "ChromSizesAdapter",
+          "uri": "https://jbrowse.org/demos/celegans_pangenome/liftoff/DL238.chrom.sizes"
         }
       }
     },
     {
       "name": "CB4856",
-      "displayName": "C. elegans CB4856 chrV (GCA_028201415.1)",
+      "displayName": "C. elegans CB4856 (GCA_028201415.1)",
       "sequence": {
         "type": "ReferenceSequenceTrack",
         "trackId": "CB4856-refseq",
         "adapter": {
-          "type": "BgzipFastaAdapter",
-          "uri": "https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/CB4856_chrV.fa.gz"
+          "type": "ChromSizesAdapter",
+          "uri": "https://jbrowse.org/demos/celegans_pangenome/liftoff/CB4856.chrom.sizes"
         }
       }
     },
@@ -101,7 +101,7 @@
       "assemblyNames": ["CB4856", "ce11"],
       "adapter": {
         "type": "PAFAdapter",
-        "uri": "https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/CB4856_vs_ce11.paf",
+        "uri": "https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/CB4856_vs_ce11.chrV.paf",
         "queryAssembly": "CB4856",
         "targetAssembly": "ce11"
       }

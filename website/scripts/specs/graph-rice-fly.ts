@@ -607,7 +607,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
                 },
               ],
             },
-            { assembly: 'CB4856', loc: 'CP116376.1:16,518,001-16,558,000' },
+            { assembly: 'CB4856', loc: 'chrV:16,518,001-16,558,000' },
           ],
           tracks: [['DL238_vs_ce11'], ['CB4856_vs_ce11']],
           levelHeights: [220, 220],

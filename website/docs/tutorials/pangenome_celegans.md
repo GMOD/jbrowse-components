@@ -629,25 +629,9 @@ alignment:
 minimap2 -c -x asm20 -N 20 -p 0.05 ref.fa strain.fa > strain_vs_ref.paf
 ```
 
-This view has a config of its own, which loads DL238 and CB4856 from each one's
-chromosome V contig under its GenBank name. CB4856's is `CP116376.1` here and
-`chrV` in the [lanes' assembly](#lane-genes), so the two configs stay apart:
-
-```json addassembly
-{
-  "name": "DL238",
-  "displayName": "C. elegans DL238 chrV (GCA_963920975.1)",
-  "uri": "https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/DL238_chrV.fa.gz"
-}
-```
-
-```json addassembly
-{
-  "name": "CB4856",
-  "displayName": "C. elegans CB4856 chrV (GCA_028201415.1)",
-  "uri": "https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/CB4856_chrV.fa.gz"
-}
-```
+DL238 and CB4856 are the assemblies [loaded for the lanes](#lane-genes), each of
+which holds chromosome V as one contig: `CAWUDZ010000005.1` in DL238 and `chrV`
+in CB4856.
 
 Each synteny track lists the strain first and ce11 second:
 
@@ -674,7 +658,7 @@ Each synteny track lists the strain first and ce11 second:
   "assemblyNames": ["CB4856", "ce11"],
   "adapter": {
     "type": "PAFAdapter",
-    "uri": "https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/CB4856_vs_ce11.paf",
+    "uri": "https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/CB4856_vs_ce11.chrV.paf",
     "queryAssembly": "CB4856",
     "targetAssembly": "ce11"
   }
