@@ -60,6 +60,7 @@ const NOT_PACKAGES = new Set([
   'rlibs',
   'npmPrerelease',
   'condaEnv',
+  'minVersion',
 ])
 
 const errors: string[] = []

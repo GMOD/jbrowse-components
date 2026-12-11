@@ -1612,13 +1612,6 @@
     "reviewedAt": "2026-07-22T21:29:41.719Z",
     "hash": "4d945d8063bf1b961dc982426034b5f832346b0b"
   },
-  "pangenome_cactus/graph": {
-    "name": "pangenome_cactus/graph",
-    "status": "good",
-    "note": "Outlines replaced by one translucent gold band (build_ecoli_pangenome_cactus.sh), matching the JBrowse figure paint exactly. Three loci cut to one.",
-    "reviewedAt": "2026-07-25T22:27:29.535Z",
-    "hash": "1d918ddfbf69d94996c96fe903a39514ae65d3d7"
-  },
   "pangenome_cactus/maf": {
     "name": "pangenome_cactus/maf",
     "status": "good",
@@ -1694,13 +1687,6 @@
     "note": "DONE: dotplot_hap1 and dotplot_hap2 are now one figure, sv_cgiab/dotplot_haplotypes, two dotplot views tiled side by side in a workspace. Red labels mark the chr3/chr13 fusion on hap1 and the intact chr13 on hap2, and the one live link opens both.",
     "reviewedAt": "2026-09-14T05:22:00.862Z",
     "hash": "439932c43f3e444e299435e56d65c39384062a72"
-  },
-  "pangenome_cactus/graph_correspondence": {
-    "name": "pangenome_cactus/graph_correspondence",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-09-14T03:52:50.736Z",
-    "hash": "140c2f390a238e6798b0c7fe4ecc4028c2c2aa6d"
   },
   "alignments/height_mode_fit": {
     "name": "alignments/height_mode_fit",
@@ -2374,13 +2360,6 @@
     "note": "Callout rewritten in the caption sweep: Minigraph-Cactus keeps the copies apart.",
     "reviewedAt": "2026-09-18T03:52:13.379Z",
     "hash": "e934256b5a912fda4bbc3deb93da9adf2e05476e"
-  },
-  "pangenome/long_reads": {
-    "name": "pangenome/long_reads",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-09-17T22:05:57.898Z",
-    "hash": "9d477fbae4bdf8aa223eb6cbcbd6283316b1a883"
   },
   "scatac/pbmc5k_marker_swap": {
     "name": "scatac/pbmc5k_marker_swap",

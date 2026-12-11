@@ -9,7 +9,7 @@
 # accessory over K12 as a bigWig), and per-strain presence (`odgi pav`, one
 # bigWig per strain as a MultiWiggle). It also maps a fifth isolate's short reads
 # (E. coli KTa004, ENA DRR063408) through the graph with `--giraffe`/`vg giraffe`
-# and surjects them onto K12, and copies the `--viz` odgi 1D raster as a figure.
+# and surjects them onto K12.
 # The graph itself goes in too, indexed by locus (gfa-to-tabix) and drawn
 # by the graph genome view plugin, which the config declares by url.
 #
@@ -25,8 +25,7 @@
 # Requires: docker or singularity (the cactus image, which also carries odgi,
 #           halSynteny, hal2maf, and vg), the NCBI `datasets` CLI, samtools,
 #           bedGraphToBigWig (UCSC kentUtils), python3, bgzip/tabix (htslib),
-#           gfa-to-tabix 5.0.0 or later, curl, unzip, wget, awk, sort, gzip, ImageMagick
-#           (`convert`/`identify`, for the correspondence band), and node
+#           gfa-to-tabix, curl, unzip, wget, awk, sort, gzip, and node
 #           (JBrowse CLI, via npx unless `jbrowse` is on PATH).
 # Usage:    bash scripts/build_ecoli_pangenome_cactus.sh [outdir]
 #           CONTAINER=singularity bash scripts/build_ecoli_pangenome_cactus.sh
@@ -35,7 +34,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"   # so maf_to_bed.py resolves after cd
 
-for tool in curl datasets unzip awk sort gzip wget samtools bedGraphToBigWig python3 bgzip tabix gfa-to-tabix identify convert node; do
+for tool in curl datasets unzip awk sort gzip wget samtools bedGraphToBigWig python3 bgzip tabix gfa-to-tabix node; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "error: '$tool' not found on PATH" >&2
     exit 1
@@ -128,15 +127,14 @@ STRAINS_TBL
 # The seqFile maps each sample name to its FASTA (container paths under /data).
 # Cactus applies PanSN `sample#haplotype#contig` naming internally, so the input
 # contigs stay simply `chr`. --reference picks the path everything is projected
-# onto. --vcf (vg deconstruct vs K12), --gfa/--gbz/--odgi (the graph), and --viz
-# (the 1D odgi raster) are all produced in one run; a HAL (mc/ecoli.full.hal)
-# falls out by default. Toil needs a fresh jobstore, so clear it on a re-run.
+# onto. --vcf (vg deconstruct vs K12) and --gfa/--gbz/--odgi (the graph) are
+# all produced in one run; a HAL (mc/ecoli.full.hal) falls out by default. Toil needs a fresh jobstore, so clear it on a re-run.
 for strain in $STRAINS; do printf '%s\t/data/%s.fa\n' "$strain" "$strain"; done > seqfile.txt
 if [ ! -f mc/ecoli.full.og ]; then
   rm -rf js
   in_cactus cactus-pangenome /data/js /data/seqfile.txt \
     --outDir /data/mc --outName ecoli --reference "$REF" \
-    --vcf --gfa --gbz --odgi --viz --draw --giraffe \
+    --vcf --gfa --gbz --odgi --draw --giraffe \
     --consCores "$(getconf _NPROCESSORS_ONLN)" --workDir /data/tmp
 fi
 
@@ -248,108 +246,14 @@ GRAPH_GFA=mc/ecoli.gfa.gz
 [ -f "$GRAPH_GFA" ] || GRAPH_GFA=$(ls mc/*.gfa.gz | awk 'NR <= 1')
 gfa-to-tabix "$GRAPH_GFA" --layout contig --reference "$REF" -o ecoli_cactus
 
-# ── Graph overview: odgi viz (the "vs odgi viz" comparison figure) ────────────
-# --viz already wrote mc/ecoli.viz/chr.full.viz.png, but its default layout is
-# mostly link band. Re-render from the .og with tall path rows (-a 40) and a slim
-# link band so the four strain rows dominate: one row per strain, x-axis = graph
-# node order, colored by orientation. NOT a JBrowse track — the tutorial
-# contrasts this graph-native axis against the reference-anchored projections.
-# ecoli_cactus_graph_boxes.png (below) is what ships as
-# website/static/img/pangenome_cactus/graph.png.
-#
-# -y is the TOTAL image height, not the link band, but odgi expands past it to
-# fit the path rows, so in practice it sets how much room is left underneath
-# them for the links. This bacterial graph is near-colinear
-# and has almost no long-range links, so the old -y 200 spent 54% of the figure
-# (measured: rows end at y=165 of 365) on an empty band. 20 keeps the band
-# present — it is real graph structure when there is any — without letting
-# emptiness dominate a figure whose point is the four strain rows.
-VIZ_X=1500   # odgi viz data width in px; the label gutter is added to the left
-in_cactus odgi viz -i /data/mc/ecoli.full.og -o /data/ecoli_cactus_graph.png -x "$VIZ_X" -a 40 -y 20
-
-# ── Correspondence band: one locus on the graph axis and on K12 ───────────────
-# The raster's x axis is graph node order (pangenome bases), the JBrowse figures'
-# is K12 bases, so nothing lines up between them by position alone. Shade ONE
-# locus in both, in the same translucent gold, and the correspondence becomes
-# readable WITHOUT pretending the axes match — the band is visibly wider on the
-# graph axis, because there the other strains' accessory sequence is counted too.
-# K12 1.00-1.10 Mb is the widest of the candidate windows. On the shipped
-# raster the band measures 64 of the 1500 data px, 4.3% of the graph axis
-# against 2.2% of the K12 axis (100 kb of 4,641,652), so roughly 2x. An earlier
-# comment here claimed 466 kb / 5.1% / 2.4x; that does not match the PNG in
-# static/img/pangenome_cactus/graph.png, so re-measure before quoting a number.
-#
-# The mapping is exact, not eyeballed: node ids in a cactus graph run 1..N in node
-# order, so a node's pangenome offset is the cumulative length of every lower id,
-# and walking K12's own P line gives K12 offset -> node -> pangenome offset.
-#
-# What has to hold is that the window's K12 bases land on a CONTIGUOUS run of
-# pangenome offsets, and the awk asserts exactly that. It used to assert the
-# stronger property that K12's whole path is monotonic in node order, which held
-# for four strains and stops holding at five: K12's path takes exactly one
-# backward step out of 362,720, at K12 1,652,761, jumping from pangenome offset
-# 9,198,811 back to 3,598,999 (the graph is 9,203,584 bp). One discontinuity in a
-# circular genome is an origin wrap, not a rearrangement, and the landmark window
-# sits on one side of it. Asserting globally would reject a graph the figure can
-# represent perfectly well; asserting per window rejects only the case that would
-# actually draw a wrong band.
-#
-# Emits the K12 window to graph_landmarks.tsv so
-# website/scripts/specs/pangenome_cactus.ts can highlight the identical
-# coordinates.
-in_cactus odgi view -i /data/mc/ecoli.full.og -g > full.gfa
-awk -v OFS='\t' -v vizx="$VIZ_X" '
-  $1 == "S" { len[$2 + 0] = length($3); if ($2 + 0 > maxid) maxid = $2 + 0; next }
-  $1 == "P" && $2 == "K12#0#chr" { k12 = $3; next }
-  END {
-    for (i = 1; i <= maxid; i++) { cum[i] = total; total += len[i] }
-    n = split(k12, steps, ",")
-    for (i = 1; i <= n; i++) {
-      id = steps[i] + 0
-      kpos[i] = klen; pan[i] = cum[id]; slen[i] = len[id]; klen += len[id]
-    }
-    print "#k12_start", "k12_end", "pan_start", "pan_end", "viz_x1", "viz_x2"
-    s = 1000000; e = s + 100000
-    ps = -1; pe = -1; prev = -1
-    for (i = 1; i <= n; i++) {
-      if (kpos[i] + slen[i] > s && kpos[i] < e) {
-        if (pan[i] < prev) {
-          printf "K12 %d-%d straddles a node-order discontinuity; pick another window\n", s, e > "/dev/stderr"
-          exit 1
-        }
-        prev = pan[i]
-        if (ps < 0) ps = pan[i] + (s - kpos[i])
-        if (pe < 0 && kpos[i] + slen[i] > e) pe = pan[i] + (e - kpos[i])
-      }
-    }
-    print s, e, ps, pe, int(ps / total * vizx + 0.5), int(pe / total * vizx + 0.5)
-  }
-' full.gfa > graph_landmarks.tsv
-cat graph_landmarks.tsv
-
-# Shade the band. Translucent fill rather than an outline: a 5px stroke over a
-# 40px-per-row raster of saturated magenta/green/orange reads as one more block
-# edge, which is what the review said. The gutter is the rendered width minus the
-# data width, so it follows odgi's own label layout instead of being hardcoded.
-# Gold is the identical paint the JBrowse figure's `highlight` uses, so the two
-# images are literally the same wash over the same locus. It is the one hue that
-# survives both backgrounds — this raster's magenta/green/orange rows on white,
-# and the solid dark blue of the depth track over there.
-GUT=$(( $(identify -format '%w' ecoli_cactus_graph.png) - VIZ_X ))
-H=$(identify -format '%h' ecoli_cactus_graph.png)
-read -r _ _ _ _ X1 X2 < <(tail -n1 graph_landmarks.tsv)
-convert ecoli_cactus_graph.png -fill 'rgba(255,193,7,0.60)' -stroke none \
-  -draw "rectangle $((GUT + X1)),0 $((GUT + X2)),$((H - 1))" \
-  ecoli_cactus_graph_boxes.png
-
 # ── Projection 5: map a new isolate's short reads through the graph ────────────
 # Unlike every projection above (which re-plots the graph's own genomes), this
 # maps a sample that is NOT in the graph at all. --giraffe made cactus emit
 # vg giraffe's indexes (mc/ecoli.d2.gbz + .dist/.min/.zipcodes). Map E. coli
 # KTa004 (ENA DRR063408, Illumina MiSeq) through the whole pangenome, then surject
-# the graph alignment onto K12 as a plain BAM: a read over a non-K12 allele still
-# has a graph path to sit on, so it places instead of mismatching against K12
-# alone. Subsample to ~9x to keep the demo BAM small; drop unmapped reads.
+# the graph alignment onto K12 as a plain BAM: a read over a non-K12 allele has
+# a graph path to sit on, so it places at the right K12 locus, where surjection
+# writes its allele as a mismatch, insertion or soft clip. Subsample to ~9x to keep the demo BAM small; drop unmapped reads.
 READS_ACC=DRR063408
 mkdir -p reads
 # -nv not -q, and retries: these are ~90 MB each off a public FTP mirror, and a
@@ -616,4 +520,3 @@ echo "itself as a segments track. Serve it:"
 echo "  npx serve $(pwd)/$APP"
 echo "Turn on 'MC graph: segments' to draw any window as a graph; the config"
 echo "declares the plugin that does it."
-echo "The graph overview raster is ecoli_cactus_graph.png (odgi viz, from --viz)."

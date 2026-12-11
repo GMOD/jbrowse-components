@@ -96,7 +96,7 @@ hover sync and no graph track. Open one in
 Once indexed, the graph loads as a `GraphTrack` that draws whatever window is on
 screen as a graph.
 [`gfa-to-tabix build`](https://github.com/GMOD/gfa-to-tabix/blob/main/docs/subcommands.md#build)
-2.0.0 or later builds the index from either format; an rGFA's bubbles also need
+builds the index from either format; an rGFA's bubbles also need
 [`gfatools`](https://github.com/lh3/gfatools) on PATH.
 [Indexing a graph](/docs/tutorials/pangenome_prepare_graph#what-your-graph-can-produce)
 covers how it places a plain GFA's segments, the files it writes and the coarse
@@ -246,7 +246,7 @@ as you browse ([Route 1](#route-1-a-graph-track-browsable-by-locus)):
     `<prefix>.segs.bed.gz` of a format 1 pair. The form also reads
     `<prefix>.graph.json`, so the track gets the coarse tier
   - **Haplotype walks (.walks.gz):** `<prefix>.<sample>.walks.gz`, from
-    `gfa-to-tabix --walks` 5.0 or later, with its `.walks.gz.idx` beside it
+    `gfa-to-tabix --walks`, with its `.walks.gz.idx` beside it
   - **GBZ database (.gbz.db):** the database, with the haplotype index from
     `gbz-haplotype-index` beside it, and optionally reads aligned to the graph
     as GAF

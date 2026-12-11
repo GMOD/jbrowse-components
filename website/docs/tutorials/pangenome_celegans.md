@@ -53,11 +53,11 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 - to build the graph, the callset and the walk file:
   [`minigraph`](https://github.com/lh3/minigraph), the `k8` JavaScript shell
   that runs minigraph's `mgutils` scripts, bcftools, htslib (`bgzip`, `tabix`),
-  gfatools, [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) 5.2.0 or
-  later and NCBI's `datasets`
-- to check the assemblies first: minimap2,
+  gfatools, [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) and NCBI's
+  `datasets`
+- to check the assemblies first: minimap2, and for the whole build
   [`purge_dups`](https://github.com/dfguan/purge_dups) and the SRA toolkit, for
-  the reads purge_dups reads
+  the reads it reads
 - to align a strain's reads: minimap2 and samtools
 - to lift ce11's genes onto a strain's assembly:
   [Liftoff](https://github.com/agshumate/Liftoff)
@@ -80,6 +80,7 @@ wget -P ~/.local/bin \
   https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/twoBitToFa
 chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat ~/.local/bin/twoBitToFa
 # any platform
+# gfa-to-tabix 5.2.0 or later
 cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```
@@ -193,8 +194,7 @@ to that prefix. Swap both prefixes for your own build's:
   "adapter": {
     "type": "MinigraphBubbleAdapter",
     "uri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.bubbles.bed.gz",
-    "csi": true,
-    "assemblyNameToPanSN": { "ce11": "ce11" }
+    "csi": true
   }
 }
 ```
@@ -205,10 +205,11 @@ hermaphrodite and each wild strain is inbred. Its alleles are symbolic (`<X:1>`,
 `<X:2>`), and the `ALEN` field lists each allele's length, the reference's
 first. The display config:
 
-- `rows.field: "haplotype"` draws one row per strain, a color per allele, the
-  rarest sharing the last. The track menu's **Rows → Per sample** draws every
-  allele other than N2's in one blue, which suits a locus where every alternate
-  allele is a path around an insertion N2 has
+- `rows.field: "haplotype"` draws one row per strain: blue for a site's
+  commonest alternate allele and red for any other, or a color per allele where
+  one multiallelic site is the only one in view. The track menu's **Rows → Per
+  sample** draws every allele other than N2's in one blue, which suits a locus
+  where every alternate allele is a path around an insertion N2 has
 - `records.labels.name.show: false` hides each record's ID, which names the
   bubble's end segments
 - `records.labels.description` writes the allele lengths on each record in the
@@ -628,7 +629,9 @@ alignment:
 minimap2 -c -x asm20 -N 20 -p 0.05 ref.fa strain.fa > strain_vs_ref.paf
 ```
 
-DL238 and CB4856, each as its chromosome V contig:
+This view has a config of its own, which loads DL238 and CB4856 from each one's
+chromosome V contig under its GenBank name. CB4856's is `CP116376.1` here and
+`chrV` in the [lanes' assembly](#lane-genes), so the two configs stay apart:
 
 ```json addassembly
 {
@@ -696,37 +699,9 @@ contig in an input becomes a false allele in the callset. The inputs stay
 unmasked, since `minigraph` needs no masking.
 
 Two assemblies in the panel, JU310 and QX1794, hold some regions twice, as two
-contigs each. purge_dups tells such a copy from a real duplication by read
-depth, so it needs the reads the assembly was built from, mapped onto the
-assembly:
-
-<!-- from: scripts/build_celegans_pangenome.sh -->
-
-```bash
-# -x map-pb: PacBio CLR reads; map-hifi for HiFi
-minimap2 -t 8 -x map-pb asm.fa reads.fa | gzip > reads.paf.gz
-```
-
-purge_dups then reads the depth, aligns the assembly to itself and marks the
-duplicated stretches:
-
-<!-- from: scripts/build_celegans_pangenome.sh -->
-
-```bash
-# pbcstat: per-base read depth (PB.base.cov) and its histogram (PB.stat)
-pbcstat reads.paf.gz
-# calcuts: the depth cutoffs, from the histogram
-calcuts PB.stat > cutoffs
-# split_fa: split the assembly at its gaps
-split_fa asm.fa > split.fa
-# -DP: all-vs-all, keeping every self-overlap
-minimap2 -t 8 -x asm5 -DP split.fa split.fa | gzip > split.self.paf.gz
-# -2: a second round of chaining, to catch duplicates split across contigs
-purge_dups -2 -T cutoffs -c PB.base.cov split.self.paf.gz > dups.bed
-# -e: remove duplicates at contig ends only, never splitting a contig;
-#   writes purged.fa and the removed copies to hap.fa
-get_seqs -e dups.bed asm.fa
-```
+contigs each. The build script removes the extra copies with
+[purge_dups](https://github.com/dfguan/purge_dups), which tells such a copy from
+a real duplication by the depth of the reads the assembly was built from.
 
 The other checks start from each assembly's alignment to the reference, which is
 also the alignment the `minimap2` lanes above draw:
@@ -779,8 +754,7 @@ first so that its segments take rank 0, the earliest build order:
 minigraph -cxggs -t 8 ce11.pansn.fa CB4856.pansn.fa KR314.pansn.fa ... JU1395.pansn.fa > worm.rgfa
 ```
 
-`gfa-to-tabix` and `minigraph --call` read the graph bgzipped, and `gfatools`
-reads it plain:
+The later steps read the graph bgzipped:
 
 <!-- from: scripts/build_celegans_pangenome.sh -->
 

@@ -56,9 +56,9 @@ Don't add a union axis to the tutorials, as a section or a hosted track:
   flatten, a BED-to-PAF conversion so genes reach the axis through a synteny
   view, and gap merging, since SNP bubbles chop the shared backbone (K12 and
   Sakai share 10 runs over 1 kb).
-- **`odgi viz` already shows graph order.** `pangenome_cactus.md` sets its
-  figure against K12's coordinates; a union axis in JBrowse adds a ruler and
-  zoom to the same picture.
+- **`odgi viz` already shows graph order.** A union axis in JBrowse adds a
+  ruler and zoom to the same picture. (`pangenome_cactus.md` once set that
+  figure against K12's coordinates; the comparison was cut.)
 - **It does not reach human scale.** At HPRC scale, each SNP allele adds union
   width and splits genes.
 

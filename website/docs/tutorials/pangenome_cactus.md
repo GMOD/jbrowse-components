@@ -20,7 +20,6 @@ alignment and short-read indexes. We:
 - load the short reads of an isolate outside the graph, mapped through it, as an
   alignments track
 - load the graph as a graph track in the force-directed layout
-- set odgi viz's picture of the graph beside the presence heatmap on K12
 
 :::caution Experimental
 
@@ -38,21 +37,20 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
   [drawing the graph as a graph](#opening-the-graph-in-the-graph-genome-view).
   In your own JBrowse,
   [install it from the plugin store](/docs/user_guides/plugin_store)
-- [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) 5.0.0 or later, for
+- [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix), for
   [indexing the graph](#index-the-graph)
 - for the [whole build](#reproduce-it-end-to-end): the NCBI
   [`datasets`](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/download-and-install/)
-  CLI, `bedGraphToBigWig` (UCSC kentUtils), `samtools`, `unzip`, `wget` and
-  ImageMagick, which the script uses to annotate its graph figure
+  CLI, `bedGraphToBigWig` (UCSC kentUtils), `samtools`, `unzip` and `wget`
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,bedGraphToBigWig,datasets,gfa-to-tabix,imagemagick -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,bedGraphToBigWig,datasets,gfa-to-tabix -->
 
 ```bash
 # Debian/Ubuntu
-sudo apt install samtools tabix nodejs imagemagick
+sudo apt install samtools tabix nodejs
 # or conda, which has every tool above
 conda install -c bioconda -c conda-forge samtools htslib nodejs \
-  ucsc-bedgraphtobigwig ncbi-datasets-cli imagemagick
+  ucsc-bedgraphtobigwig ncbi-datasets-cli
 # or Linux x86_64 binaries for the tools apt lacks
 wget -P ~/.local/bin \
   https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bedGraphToBigWig \
@@ -60,11 +58,12 @@ wget -P ~/.local/bin \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat
 chmod +x ~/.local/bin/bedGraphToBigWig ~/.local/bin/datasets ~/.local/bin/dataformat
 # any platform
+# gfa-to-tabix 5.2.0 or later
 cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,bedGraphToBigWig,datasets,gfa-to-tabix,imagemagick -->
+<!-- END GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,bedGraphToBigWig,datasets,gfa-to-tabix -->
 
 ## The data
 
@@ -151,7 +150,7 @@ decomposed against:
 ```bash
 in_cactus cactus-pangenome /data/js /data/seqfile.txt \
   --outDir /data/mc --outName ecoli --reference K12 \
-  --vcf --gfa --gbz --odgi --viz --draw --giraffe --consCores 8
+  --vcf --gfa --gbz --odgi --draw --giraffe --consCores 8
 ```
 
 - `/data/js` is the [Toil](https://toil.readthedocs.io/) job store, and must not
@@ -159,7 +158,6 @@ in_cactus cactus-pangenome /data/js /data/seqfile.txt \
 - `--outName ecoli` prefixes every output file.
 - `--vcf` deconstructs the graph into the variants track's input.
 - `--odgi` writes the `.og` that the depth and presence tracks read.
-- `--viz` writes the odgi raster shown at the end.
 - `--giraffe` writes the indexes the read-mapping section needs
   (`mc/ecoli.d2.gbz` and its `.dist`/`.min`/`.zipcodes`), built over the graph
   filtered to sequence at least two haplotypes have.
@@ -328,10 +326,10 @@ columns versus genomic positions, the genotype colors, and clustering samples by
 genotype.
 
 `vg deconstruct` writes a record per snarl (vg's word for a bubble) at every
-nesting level, so wide records are drawn over finer ones. `cactus-pangenome`
-prunes that tree with [`vcfbub`](https://github.com/pangenome/vcfbub) by
-default; `--vcfbub 0` turns that off, and `--vcfwave` realigns the remaining
-records into primitive variants.
+nesting level. `cactus-pangenome` prunes that tree with
+[`vcfbub`](https://github.com/pangenome/vcfbub) by default, so the file loaded
+here has the outer records; `--vcfbub 0` turns that off, and `--vcfwave`
+realigns the remaining records into primitive variants.
 
 The MAF comes out of `mc/ecoli.full.hal`. `hal2maf --refGenome K12` roots every
 block on K12, and the rows come out as `K12.chr`, `Sakai.chr`, and so on, the
@@ -512,21 +510,21 @@ operon (a ribosomal RNA gene copy):
 ## Map a new isolate through the graph
 
 We'll map the short reads of a sample outside the graph through the whole
-pangenome and project the result onto K12. A read that follows another strain's
-path through a variable region has no mismatches or soft clips and maps to that
-region's K12 coordinates. A read over sequence K12 lacks has no K12 coordinate
-and stays unmapped.
+pangenome and project the result onto K12. The graph places a read that follows
+another strain's path at the right K12 locus, and after surjection its alleles
+still show as mismatches, insertions or soft clips against K12. A read wholly
+inside sequence K12 lacks has no K12 coordinate and stays unmapped.
 
 `--giraffe` wrote the indexes during the build. `vg giraffe` emits a GAM, and
 `vg surject` projects it onto one path as a BAM. The reads are _E. coli_ KTa004
 ([ENA DRR063408](https://www.ebi.ac.uk/ena/browser/view/DRR063408), Illumina
-MiSeq), a strain not in the graph. The first 150,000 pairs of each mate are
-enough to show the depth:
+MiSeq), a strain not in the graph. The first 150,000 read pairs are enough to
+show the depth:
 
 ```bash
 mkdir -p reads
 for r in 1 2; do
-  # awk reads to the end; head closes the pipe early and gzip dies of SIGPIPE
+  # four lines per read
   gzip -dc "DRR063408_$r.fastq.gz" | awk 'NR<=600000' | gzip > "reads/sub_$r.fastq.gz"
 done
 ```
@@ -681,28 +679,11 @@ the other four lack. To see it:
   the strains-per-segment track shows how many strains have each segment, and
   the MAF's rows show which.
 
+The dashed link is the other four strains' route, labelled with the length of
+the node it skips; **Show → Show links that skip reference** in the track menu
+toggles it.
+
 <Figure caption="1.6 kb of K12 past flhD as tracks above and as the graph track below. The shaded span is the IS1 element." src="/img/pangenome_cactus/graph_bubble.png" />
-
-In the track menu, **Show → Show links that skip reference** hides the dashed
-link the graph track draws for the other four strains' route, which is labelled
-with the length of the node it skips.
-
-## Compare odgi viz's node order with K12's coordinates
-
-Open `mc/ecoli.viz/chr.full.viz.png`, the
-[`odgi viz`](https://odgi.readthedocs.io/en/latest/rst/commands/odgi_viz.html)
-raster `--viz` wrote, with one row per strain and graph node order on the
-horizontal axis.
-
-<Figure caption="The graph drawn by odgi viz, one row per strain, on graph node order. The gold band marks the locus the next figure opens." src="/img/pangenome_cactus/graph.png" />
-
-The `odgi pav` track contains the same paths, drawn on K12's coordinates. The
-gold band marks `chr:1,000,000-1,100,000` in both.
-
-<Figure caption="The same paths and colors on K12's coordinates." src="/img/pangenome_cactus/graph_correspondence.png" />
-
-The graph axis is in pangenome bases, so a locus where other strains have
-sequence K12 lacks takes up more of it.
 
 ## Reproduce it end to end
 
@@ -738,3 +719,10 @@ container runtime with `CONTAINER=singularity`.
 ## External links
 
 - [Minigraph-Cactus](https://github.com/ComparativeGenomicsToolkit/cactus/blob/master/doc/pangenome.md)
+
+## Citations
+
+- Hickey et al. (2024).
+  [Pangenome graph construction from genome alignments with Minigraph-Cactus](https://doi.org/10.1038/s41587-023-01793-w)
+- Guarracino et al. (2022).
+  [ODGI: understanding pangenome graphs](https://doi.org/10.1093/bioinformatics/btac308)

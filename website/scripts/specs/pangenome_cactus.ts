@@ -73,14 +73,6 @@ const IS1_HIGHLIGHT = {
   color: 'rgba(214,137,16,0.13)',
 }
 
-// Sampled from graph.png in its row order. K12 is the view's axis, not a row.
-const ODGI_PATH_COLORS = [
-  { name: 'CFT073', color: 'rgb(163,68,151)' },
-  { name: 'IAI39', color: 'rgb(114,190,79)' },
-  { name: 'NCTC86', color: 'rgb(200,132,51)' },
-  { name: 'Sakai', color: 'rgb(164,163,56)' },
-]
-
 export const pangenomeCactusSpecs: ScreenshotSpec[] = [
   // Genes grey: at the default goldenrod they read as graph nodes. An anchored
   // layout draws the private arm flat against the backbone.
@@ -329,72 +321,6 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
     readyTimeout: 90000,
     viewportWidth: 1000,
     viewportHeight: 480,
-    tooltip: 'hide',
-    actions: [PARK_CURSOR],
-  },
-
-  // chr:1,000,000-1,100,000 is the 100 kb K12 window spanning the most
-  // pangenome sequence in the pinned graph (build_ecoli_pangenome_cactus.sh).
-  {
-    mode: 'url',
-    name: 'pangenome_cactus/graph_correspondence',
-    url: sessionSpec(CONFIG, {
-      sessionTracks: [
-        {
-          type: 'MultiQuantitativeTrack',
-          trackId: 'ecoli_cactus_pav_odgi_colors',
-          name: 'MC graph: per-strain presence (odgi pav, vs K12)',
-          assemblyNames: ['K12'],
-          adapter: {
-            type: 'MultiWiggleAdapter',
-            subadapters: ODGI_PATH_COLORS.map(({ name, color }) => ({
-              type: 'BigWigAdapter',
-              name,
-              color,
-              bigWigLocation: {
-                uri: `https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus_pav_${name}.bw`,
-                locationType: 'UriLocation',
-              },
-            })),
-          },
-        },
-      ],
-      views: [
-        {
-          type: 'LinearGenomeView',
-          assembly: 'K12',
-          loc: 'chr:1-4,641,652',
-          highlight: [
-            // getHighlightColor uses a supplied color as-is, so gold needs alpha.
-            {
-              refName: 'chr',
-              start: 1000000,
-              end: 1100000,
-              color: 'rgba(255,193,7,0.60)',
-            },
-          ],
-          tracks: [
-            {
-              trackId: 'ecoli_cactus_pav_odgi_colors',
-              // A 0-1 domain fills each row where the strain is present.
-              encoding: {
-                y: {
-                  scale: { domainMin: 0, domainMax: 1 },
-                  axis: { show: false },
-                },
-              },
-              // The raster's 40px per row.
-              height: 160,
-            },
-          ],
-        },
-      ],
-    }),
-    readyText: 'per-strain presence',
-    readyTimeout: 90000,
-    // 1040 CSS px captures at 2080, the odgi raster's width.
-    viewportWidth: 1040,
-    viewportHeight: 380,
     tooltip: 'hide',
     actions: [PARK_CURSOR],
   },

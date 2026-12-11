@@ -80,14 +80,9 @@ It opens the lanes under the NCBI RefSeq genes (hg38), **Known alleles** and
 <Figure caption="The CFH cluster in haplotype lanes. The lanes missing CFHR3 and CFHR1 have a gap across both." src="/img/pangenome/hprc_cfhr_lanes.png" />
 
 Each lane draws the genes annotated on that haplotype's assembly
-([where they come from](#haplotype-genes)):
-
-- A gene missing from a lane is missing from that haplotype's annotation,
-  through a deletion, a copy CAT did not project, or a gene our hosting rules
-  dropped.
-- CAT names each copy of a duplicated gene after the GRCh38 copy it projected,
-  so a haplotype with extra _AMY1_ copies shows _AMY1C_ several times. The
-  number of _AMY1_ boxes gives the copy number, unless CAT missed a copy.
+([where they come from](#haplotype-genes)), so a gene missing from a lane is
+missing from that haplotype's annotation, through a deletion, a copy CAT did not
+project, or a gene our hosting rules dropped.
 
 ## Find GSTT1 in the lanes that have it
 
@@ -134,12 +129,16 @@ puts two rows with no ribbons at the foot.
 
 Rows like those are one of several cases where the lanes are easy to misread:
 
-- **A haplotype the graph does not align has no lane.** Picked by hand, as
-  above, it gets an empty row at the foot headed "no alignment in this window".
-- **A stretch the haplotype skips across the window is a row with no ribbons.**
-  A haplotype with no step on the reference across the whole window shows as a
-  row at the foot of the lanes, headed with the stretch's length, such as "no
-  step on the reference across 150 kb".
+- **A haplotype the graph does not align has no lane.** Picked by hand, it gets
+  an empty row at the foot headed "no alignment in this window".
+- **A stretch the haplotype skips across the window is a row with no ribbons**,
+  as at IGL above. A haplotype with no step on the reference across the whole
+  window shows as a row at the foot of the lanes, headed with the stretch's
+  length, such as "no step on the reference across 150 kb".
+- **The antibody loci hold the cell lines' deletions.** Many HPRC assemblies
+  come from lymphoblastoid cell lines, whose V(D)J recombination deletes parts
+  of IGH, IGK and IGL ([part 1](/docs/tutorials/pangenome_hprc#limits)), so the
+  two rows at IGL above can be the cell line's deletion and not the donor's.
 - **A lane can stop partway**, at the end of the graph's alignment of that
   haplotype; its sequence can run on past it.
 - **One lane covers many haplotypes.** The page groups haplotypes into
@@ -154,14 +153,15 @@ One track draws the lanes, reading each haplotype's walk from indexed files we
 built from the release's graph. The hosted config holds it, and the config below
 is the one to adapt for your own graph:
 
-- **A lane** is one haplotype's walk, which lists in order the nodes that
-  haplotype passes through.
-- **`assemblyNames`** starts with the anchor, the assembly the walk file's
-  reference is loaded as. A haplotype needs no entry: JBrowse draws its lane on
-  the assembly whose `sample#haplotype` alias matches it (`HG00097.1` is aliased
-  `HG00097#1`), which
+- **A walk** lists in order the nodes one haplotype passes through.
+- **`assemblyNames`** on the track starts with the anchor, the assembly the walk
+  file's reference is loaded as, and the haplotypes after it are the lanes the
+  track opens with. The adapter's `assemblyNames` lists the anchor alone.
+- **A lane** draws on the assembly whose `sample#haplotype` alias matches its
+  haplotype (`HG00097.1` is aliased `HG00097#1`), which
   [one assembly entry](/docs/tutorials/pangenome_hprc#opening-the-haplotype-an-allele-came-from)
-  declares, and draws a lane for a haplotype with no assembly too.
+  declares. The lane picker used [at IGL](#choose-lanes-by-name-at-igl) offers
+  every other haplotype in the walk file, with or without an assembly.
 - **`assemblyNameToPanSN`** names the walk of an assembly with no such alias,
   here GRCh38's.
 - The walk files for a graph of your own come from the
@@ -188,18 +188,16 @@ is the one to adapt for your own graph:
 
 ### Where each haplotype's genes come from {#haplotype-genes}
 
-JBrowse draws each lane, and each bar under **Walk rows**, with the genes
-annotated on that haplotype's assembly, at that assembly's coordinates. HPRC
-annotated each release 2 assembly but HG002's with CAT (the Comparative
-Annotation Toolkit), which projects GENCODE's GRCh38 genes onto it. HG002's gene
-track is **RefSeq genes via JHU Liftoff v0.6**.
+JBrowse draws each lane with the genes annotated on that haplotype's assembly,
+at that assembly's coordinates. HPRC annotated each release 2 assembly but
+HG002's with CAT (the Comparative Annotation Toolkit), which projects GENCODE's
+GRCh38 genes onto it. HG002's gene track is **RefSeq genes via JHU Liftoff
+v0.6**.
 
 Each haplotype is an assembly, such as `HG00097.1` aliased `HG00097#1`, holding
 one gene track, **CAT genes (HG00097 haplotype 1, HPRC release 2)**. JBrowse
-draws that track in the haplotype's lane, and for each of the first 40 walk-row
-bars reads it over the bar's span on the haplotype's contig and boxes each gene
-where it falls along the bar. The hosting rules for the gene models, and what
-CAT still misses, are in the
+draws that track in the haplotype's lane. The hosting rules for the gene models,
+and what CAT still misses, are in the
 [README.txt](https://jbrowse.org/pangenome/hprc-grch38/genes/README.txt) beside
 the files.
 
@@ -241,8 +239,8 @@ the display names one.
 
 ## Reproduce it end to end
 
-`gfa-to-tabix` (5.0.0 or later) builds the walk files the lanes read, with one
-command on the release's GFA:
+`gfa-to-tabix` builds the walk files the lanes read, with one command on the
+release's GFA:
 
 ```bash
 # the base-level GFA, 64 GB

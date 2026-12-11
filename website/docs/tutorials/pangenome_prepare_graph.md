@@ -33,9 +33,8 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 
 - [the GraphGenomeView plugin](#install-the-graphgenomeview-plugin)
 - htslib (`bgzip`, `tabix`) and `bcftools`
-- [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) 5.0.0 or later, for the
-  graph's files in format 2, which the configs below read, and the walk files
-  (walk format 8, the only one the plugin reads)
+- [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix), for the graph's files
+  and the walk files
 - [`gfatools`](https://github.com/lh3/gfatools), for an rGFA's bubbles
 - [`minigraph`](https://github.com/lh3/minigraph), for each assembly's path
   through the graph
@@ -52,6 +51,7 @@ sudo apt install tabix bcftools
 conda install -c bioconda -c conda-forge htslib bcftools gfatools minigraph \
   vg
 # any platform
+# gfa-to-tabix 5.2.0 or later
 cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```
@@ -121,7 +121,8 @@ The sections that apply depend on the file you have:
 
 - **An rGFA** gives the graph track, the bubbles and the coarse tier here, and
   with the assemblies,
-  [each haplotype's allele at every bubble](#which-haplotypes-walk-each-segment).
+  [each haplotype's allele at every bubble](#which-haplotypes-walk-each-segment)
+  and [haplotype lanes](#rgfa-walks).
 - **A plain GFA** gives the same tracks from a snarl VCF, and
   [the haplotypes on each segment](#which-haplotypes-walk-each-segment) from its
   paths.
@@ -191,9 +192,7 @@ The command writes these files beside the prefix:
 | `.graph.json`             | a manifest naming the files above and the tier's fold size                                                                                                                                    |
 | `.config.json`            | the tracks below, with the plugin entry                                                                                                                                                       |
 
-Each `.bed.gz` gets a tabix index beside it. `--format 1` writes the index, the
-tier and the contig layout as `.segs.bed.gz` and `.links.bed.gz` pairs, and a
-track reading such a pair leaves out `"format": 2`.
+Each `.bed.gz` gets a tabix index beside it.
 
 To check the index against the graph, query a locus out of it by the graph's
 PanSN name for the reference contig:
@@ -270,7 +269,8 @@ The config's first track is the graph track, whose adapter holds:
   draws the tier past a tenth of that in bp per pixel, or past `aboveBpPerPx`
   where `coarse` sets it
 - `assemblyNameToPanSN`, which maps your assembly name to the graph's PanSN
-  sample; the command writes it only when the two differ
+  sample (`GRCh38`), or to one haplotype of it (`GRCh38#0`); the command writes
+  it only when the two differ
 
 ```json addtrack
 {
@@ -346,7 +346,7 @@ minigraph -cxasm --call -t 8 graph.rgfa.gz sample.pansn.fa > sample.call.bed
 
 [`gfa-to-tabix paths`](https://github.com/GMOD/gfa-to-tabix/blob/main/docs/subcommands.md#paths)
 joins the call files, the reference's first, into one tabix-indexed row per
-bubble per sample, drawn as one row per haplotype:
+bubble per sample:
 
 ```bash
 gfa-to-tabix paths -o graph.paths TAIR10.call.bed sample.call.bed
@@ -531,6 +531,28 @@ declares one; `assemblyNameToPanSN` covers the reference, which has none:
 
 The track aligns each walk to the reference walk at the nodes both pass through,
 so it needs no sequence beyond the walk file.
+
+### Make walks for an rGFA {#rgfa-walks}
+
+A minigraph rGFA has no W lines, so its walks come from mapping each assembly
+back onto the graph. `--vc` writes each alignment's path as segment ids, and
+`gfa-to-tabix from-gaf` turns each contig's alignments into W lines, which
+`--walks` then indexes:
+
+<!-- from: scripts/build_fly_pangenome.sh -->
+
+```bash
+# --vc: the path as segment ids, which from-gaf reads
+minigraph -cxasm --vc -t 8 fly.rgfa.gz KSA2.pansn.fa > KSA2.gaf
+# one GAF per assembly, the reference left out: its walk comes from the
+# rGFA's own tags
+gfa-to-tabix from-gaf fly.rgfa.gz KSA2.gaf QI2.gaf -o walks.gfa.gz
+# --walks: write fly.dm6.walks.gz and its index, in dm6's coordinates
+gfa-to-tabix walks.gfa.gz --walks --refs dm6 -o fly
+```
+
+The [fly page](/docs/tutorials/pangenome_fly#build-the-fly-graph) builds such a
+graph from assemblies, with a callset from `minigraph --call`.
 
 ### Add genes to the graph and the lanes {#genes}
 

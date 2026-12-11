@@ -69,7 +69,6 @@
     "ecoli_ava": "E. coli pangenome (all-vs-all PAF)",
     "ecoli_cactus_ava": "MC graph: all-vs-all synteny (halSynteny)",
     "ecoli_cactus_maf": "MC graph: whole-genome alignment (MAF, vs K12)",
-    "ecoli_e146_ont": "E146 nanopore reads (vs K12)",
     "ecoli_pggb_ava": "pggb graph: all-vs-all synteny (wfmash)",
     "ecoli_pggb_depth": "pggb graph: pangenome depth (paths over K12)",
     "ecoli_pggb_maf": "pggb graph: whole-genome alignment (MAF, vs K12)",

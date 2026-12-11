@@ -69,7 +69,8 @@ gave it in every accession:
 The consensus annotation reconciles the accessions' gene models by majority
 vote, so a gene one pipeline split or missed still has one id; for assemblies of
 your own, lifting one annotation onto each with
-[Liftoff](https://github.com/agshumate/Liftoff) does the same.
+[Liftoff](https://github.com/agshumate/Liftoff) does the same for the genes that
+annotation has, and leaves out a gene the annotated genome lacks.
 
 `orthologs2jbrowse pangenes` takes one `name=GFF3` per genome:
 
@@ -111,9 +112,10 @@ gzip *.bed
 ## Load the gene tracks and the pan-gene table
 
 Each genome is an assembly named as in the command above, such as
-`jbrowse add-assembly sq1.fa.gz --name Sq-1 --load copy`. We'll load each
-accession's annotated GFF3 as a gene track colored by its `pangene` attribute,
-here Col-0's:
+`jbrowse add-assembly sq1.fa.gz --name Sq-1 --load copy`. The 1001G+ files name
+Col-0's chromosomes `6909_Chr1` to `6909_Chr5`; the build script loads them as
+`Chr1` to `Chr5` with the prefixed names as aliases. We'll load each accession's
+annotated GFF3 as a gene track colored by its `pangene` attribute, here Col-0's:
 
 ```json addtrack
 {
@@ -287,8 +289,8 @@ genes:
 We'll turn on the matrix over the same window, one row per accession:
 
 - Turn on **Pan-gene presence/absence on Col-0, one row per accession**.
-- Order the rows by listing accessions in `rows.sort`; the figure lists those
-  with _RPS5_ first.
+- Order the rows by listing accessions in `rows.sort`. The session below lists
+  two, and the figure lists all 27, those with _RPS5_ first.
 
 ```json session config=https://jbrowse.org/demos/arabidopsis_pangenes/config.json
 {
@@ -355,7 +357,7 @@ the ribbons of dispensable genes:
 }
 ```
 
-<Figure caption="Chromosome 5 of Col-0, Sq-1, Nyl-7 and Tnz-1, one ribbon per dispensable gene, one some of the 27 accessions lack. They gather around the centromere." src="/img/pangenes/chr5_stack.png" />
+<Figure caption="Chromosome 5 of Col-0, Sq-1, Nyl-7 and Tnz-1, one ribbon per dispensable gene, a gene some of the 27 accessions lack. They gather around the centromere." src="/img/pangenes/chr5_stack.png" />
 
 ## Reproduce it end to end
 

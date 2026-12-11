@@ -44,8 +44,8 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 - [`minigraph`](https://github.com/lh3/minigraph), to build a graph like this
   one
 - [`gfatools`](https://github.com/lh3/gfatools), for the graph's bubbles
-- [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) 5.2.0 or later, for the
-  walk file and the coarse tier
+- [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix), for the walk file and
+  the coarse tier
 
 <!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,minigraph,gfatools,gfa-to-tabix -->
 
@@ -55,6 +55,7 @@ sudo apt install samtools tabix
 # or conda, which has every tool above
 conda install -c bioconda -c conda-forge samtools htslib minigraph gfatools
 # any platform
+# gfa-to-tabix 5.2.0 or later
 cargo install gfa-to-tabix
 ```
 
@@ -75,7 +76,7 @@ your own.
 
 | What it is                                                                         | File                                                                                                                                 |
 | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Mm39 (GRCm39)                                                                      | [mm39.fa.gz](https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.fa.gz)                                                     |
+| mm39 (GRCm39)                                                                      | [mm39.fa.gz](https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.fa.gz)                                                     |
 | The strain assemblies, one GenArk folder per GenBank accession                     | [GCA/](https://hgdownload.soe.ucsc.edu/hubs/GCA/)                                                                                    |
 | Each strain's walk through the graph, filed by its place on mm39                   | [mouse-mm39-minigraph.mm39.walks.gz](https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.mm39.walks.gz)                   |
 | Bubbles, where the strains' paths split and rejoin                                 | [mouse-mm39-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.bubbles.bed.gz)                 |
@@ -91,10 +92,9 @@ al. (2006) showed that restoring the gene restores glucose tolerance. To see the
 deletion in the graph:
 
 - Open
-  [chr13 on the portal page](https://genomes.jbrowse.org/pangenomes/mouse/?region=chr13)
-  and press **Open in JBrowse**, which opens the whole chromosome with the
-  graph's variants under 10 kb folded into the reference.
-- Type `chr13:119,440,000-119,600,000` to draw the graph there.
+  [Nnt on the portal page](https://genomes.jbrowse.org/pangenomes/mouse/?region=chr13%3A119%2C440%2C000-119%2C600%2C000)
+  and press **Open in JBrowse**, which draws the graph at
+  `chr13:119,440,000-119,600,000`.
 - In the graph track's menu, tick **Show → Show bubble halos**.
 - Turn on the bubbles track in the track selector.
 
@@ -202,8 +202,9 @@ bgzip-compressed or plain FASTA:
 samtools faidx strain1.fa.gz chr13 | awk 'NR == 1 { print ">strain1#1#chr13"; next } { print }' > strain1.chr13.fa
 ```
 
-Then run `minigraph` once per chromosome over those files, reference first so
-that its segments take rank 0, the earliest build order:
+Then run `minigraph` once per chromosome over those files, since its memory
+grows with the graph and the whole genomes at once do not fit. The reference
+goes first so that its segments take rank 0, the earliest build order:
 
 <!-- from: scripts/build_mouse_pangenome.sh -->
 
@@ -213,7 +214,11 @@ that its segments take rank 0, the earliest build order:
 minigraph -cxggs -t 8 mm39.chr13.fa strain1.chr13.fa strain2.chr13.fa > chr13.gfa
 ```
 
-The commands below turn the joined graph into the bubbles and the coarse tier:
+Each chromosome's graph numbers its segments from 1, so the build script adds
+10,000,000 times the chromosome's place in the join order to every segment id,
+130,000,000 for chr13, and joins the chromosomes into
+`mouse-mm39-minigraph.rgfa.gz`. The commands below turn the joined graph into
+the bubbles and the coarse tier:
 
 <!-- from: scripts/build_mouse_pangenome.sh -->
 
@@ -247,10 +252,8 @@ lengths, and it ends where the contig and the graph part by more than 1 kb.
 minigraph -cxasm --vc -t 2 chr13.gfa strain1.chr13.fa > strain1.chr13.gaf
 ```
 
-The joined graph renumbers each chromosome's segments, so the alignments'
-segment ids are shifted to match before the chromosomes' alignments are joined
-into one file per strain. chr13 is the 13th chromosome joined, so its ids move
-up by 130,000,000:
+The alignments' segment ids are shifted as the joined graph's were, before the
+chromosomes' alignments are joined into one file per strain:
 
 ```bash
 perl -pe 's/([<>])s(\d+)/$1."s".($2 + 130000000)/ge' strain1.chr13.gaf >> strain1.gaf

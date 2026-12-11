@@ -140,7 +140,8 @@
     "cargo": "gbz-haplotype-index"
   },
   "gfa-to-tabix": {
-    "cargo": "gfa-to-tabix"
+    "cargo": "gfa-to-tabix",
+    "minVersion": "5.2.0"
   },
   "biopython": {
     "pip": "biopython",

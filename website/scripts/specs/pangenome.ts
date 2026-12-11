@@ -1,10 +1,6 @@
 import { displayPainted, displaySettled } from '@jbrowse/browser-test-utils'
 
-import {
-  PARK_CURSOR,
-  displayReady,
-  sessionSpec,
-} from '../screenshot-spec-helpers.ts'
+import { PARK_CURSOR, sessionSpec } from '../screenshot-spec-helpers.ts'
 import {
   ECOLI_AVA_STACK_HEIGHT,
   ECOLI_AVA_STACK_WIDTH,
@@ -219,46 +215,6 @@ export const pangenomeSpecs: ScreenshotSpec[] = [
     readyTimeout: 90000,
     viewportWidth: 1000,
     viewportHeight: 775,
-    tooltip: 'hide',
-    actions: [PARK_CURSOR],
-  },
-
-  // `odgi pav` picks CPZ-55: 0x across chr:2,559,000-2,565,000. CP4-6 and
-  // DLP12 are only partly carried in this isolate.
-  {
-    mode: 'url',
-    name: 'pangenome/long_reads',
-    url: sessionSpec(CONFIG, {
-      views: [
-        {
-          type: 'LinearGenomeView',
-          assembly: 'K12',
-          loc: 'chr:2,554,000-2,570,000',
-          tracks: [
-            { trackId: 'K12_genes' },
-            {
-              trackId: 'ecoli_e146_ont',
-              unit: 'chain',
-              facet: 'split',
-              height: 330,
-            },
-            {
-              trackId: 'ecoli_pggb_depth',
-              height: 100,
-            },
-            {
-              trackId: 'ecoli_pggb_maf',
-              height: 130,
-            },
-          ],
-        },
-      ],
-    }),
-    // readyText on the locus would match before a single read draws.
-    readySelector: displayReady('pileup-display'),
-    readyTimeout: 120000,
-    viewportWidth: 1000,
-    viewportHeight: 985,
     tooltip: 'hide',
     actions: [PARK_CURSOR],
   },

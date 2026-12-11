@@ -126,14 +126,14 @@ reads one per haplotype from tabix-indexed files. In the same window:
   force-directed drawing handles, so the menu entry keeps the eight HPRC
   assemblies the hosted config loads.
 
-The track draws a node thicker the more walks pass through it (as in Bandage),
-so the shared backbone is the thick line and copies on one haplotype are thin
-loops. Press the button beside **Haplotypes** in the track's key and check
-`GRCh38`, `HG00097` and `HG00133`, then take **Track sizing → Fit whole loaded
-graph to track height** <!-- menu-path-ok --> in the track menu. The track draws
-each checked walk as a thread in a separate color and fades the rest of the
-graph to grey. Threads side by side pass through the same copies, and a loop on
-one thread alone is copies that only that haplotype has here.
+The track draws a node thicker the more walks pass through it, so the shared
+backbone is the thick line and copies on one haplotype are thin loops. Press the
+button beside **Haplotypes** in the track's key and check `GRCh38`, `HG00097`
+and `HG00133`, then take **Track sizing → Fit whole loaded graph to track
+height** <!-- menu-path-ok --> in the track menu. The track draws each checked
+walk as a thread in a separate color and fades the rest of the graph to grey.
+Threads side by side pass through the same copies, and a loop on one thread
+alone is copies that only that haplotype has here.
 
 <Figure caption="The KIV-2 cut with GRCh38, HG00097 and HG00133 highlighted from the boxed Haplotypes button. A loop in one color is copies on that haplotype's walk alone." src="/img/pangenome/graph_kiv2_walks.png" />
 
@@ -396,13 +396,17 @@ npm install @jbrowse/graph-walks@9 generic-filehandle2@2
 
 Where a haplotype's walk crosses a single-copy window on either side of the
 array gives its span across the locus, and the span places it in one of the
-structures above. Get where every walk crosses one window, one line per walk
+structures above. Get where every walk crosses each window, one line per walk
 with its contig coordinates:
 
 ```bash
 # the walk file is a path or a URL, with its .walks.gz.idx beside it
 node walk_spans.mjs graph.GRCh38.walks.gz 'GRCh38#0#chr1' 103540000 103541000 > left.tsv
+node walk_spans.mjs graph.GRCh38.walks.gz 'GRCh38#0#chr1' 103800000 103801000 > right.tsv
 ```
+
+A haplotype whose two lines name one contig spans the locus on it, from its
+`left.tsv` coordinate to its `right.tsv` coordinate.
 
 Fetch two haplotypes' copies of the locus, streamed from the assemblies in the
 data table:
@@ -563,8 +567,6 @@ bash build_amylase_haplotypes.sh
 
 - Schmidt et al. (2016).
   [Structure, function, and genetics of lipoprotein(a)](https://doi.org/10.1194/jlr.R067314)
-- Wick et al. (2015).
-  [Bandage: interactive visualization of de novo genome assemblies](https://doi.org/10.1093/bioinformatics/btv383)
 - De Roeck et al. (2018).
   [An intronic VNTR affects splicing of ABCA7 and increases risk of Alzheimer's disease](https://doi.org/10.1007/s00401-018-1841-z)
 - Dolzhenko et al. (2024).

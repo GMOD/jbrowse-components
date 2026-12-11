@@ -29,6 +29,11 @@
 // installer or the bgzip/tabix prep is named because the reader needs it, not
 // because the page is a tutorial about it.
 //
+// A tool's oldest working release is stated once, as `minVersion` in
+// `api-docs/tutorialInstall.json`, which the generated install fence prints.
+// A floor typed into a page's prose is refused: five pages once said
+// gfa-to-tabix 5.0.0 while running a subcommand 5.2.0 added.
+//
 // Run: `pnpm check-prereq-tools`, or the root `pnpm check-docs`.
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -121,6 +126,10 @@ const ALLOWED = new Map([
     'the aligner jcvi drives through --align_soft; nothing calls it directly',
   ],
   [
+    'pangenome_celegans.md#purge_dups',
+    "build_celegans_pangenome.sh runs it on the two assemblies that hold regions twice, with the reads each was built from; a reader's assemblies need it only where a contig is duplicated",
+  ],
+  [
     'pangenome_celegans.md#twoBitToFa',
     "build_celegans_n2_hairpin.sh cuts ce11's window out of UCSC's 2bit with it; the page aligns a reader's own FASTA, which needs no such step",
   ],
@@ -131,6 +140,49 @@ const ALLOWED = new Map([
 ])
 
 const tutorials = join(docsDir, 'tutorials')
+
+const registry: Record<string, { minVersion?: string }> = JSON.parse(
+  readFileSync(
+    new URL('./api-docs/tutorialInstall.json', import.meta.url),
+    'utf8',
+  ),
+)
+const FLOORED = Object.entries(registry).flatMap(([tool, entry]) =>
+  entry.minVersion ? [tool] : [],
+)
+
+// The floored tools a paragraph or list item names beside a typed floor:
+// `5.2.0 or later`, `v5.2 or newer`, `5.2+`
+function typedFloors(prose: string) {
+  return prose
+    .split(/\n\s*\n|\n(?=\s*- )/)
+    .flatMap(block =>
+      FLOORED.filter(
+        tool =>
+          block.includes(tool) &&
+          /(?<![\w.])v?\d+\.\d+(\.\d+)?(\+| or (later|newer))/.test(block),
+      ),
+    )
+}
+
+function typedFloorProblems(dir: string) {
+  return readdirSync(join(docsDir, dir))
+    .filter(file => file.endsWith('.md') && file !== 'CLAUDE.md')
+    .sort()
+    .flatMap(file => {
+      const prose = withoutMarkerBlocks(
+        readFileSync(join(docsDir, dir, file), 'utf8'),
+        file,
+        'TUTORIAL_INSTALL',
+      ).replaceAll(/```[\s\S]*?```/g, '')
+      return [...new Set(typedFloors(prose))].flatMap(tool => [
+        `  ${dir}/${file}`,
+        `    → a version floor for \`${tool}\` is typed into the prose.`,
+        `      Drop it: the install fence prints the floor from minVersion in`,
+        `      scripts/api-docs/tutorialInstall.json.\n`,
+      ])
+    })
+}
 
 // The `code` spans and link texts of a Prerequisites section, which is where a
 // tool gets named either way.
@@ -168,7 +220,7 @@ function isTool(
   )
 }
 
-const problems: string[] = []
+const problems = ['tutorials', 'user_guides'].flatMap(typedFloorProblems)
 let checked = 0
 let pages = 0
 const unusedExemptions = new Set(ALLOWED.keys())
@@ -236,7 +288,7 @@ for (const key of unusedExemptions) {
 }
 
 if (problems.length) {
-  problems.unshift('Prerequisites that no fence on their page invokes:\n')
+  problems.unshift('Prerequisite problems:\n')
 }
 reportProblems(
   problems,

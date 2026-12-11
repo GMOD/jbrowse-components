@@ -34,23 +34,22 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 - `docker` or `singularity`, for the pggb image
 - `samtools`, htslib (`bgzip`, `tabix`), `python3` and `unzip`
 - `bedGraphToBigWig` (UCSC kentUtils)
-- `minimap2`, for mapping the nanopore reads over the depth trough
 - `node`, for the [JBrowse CLI](/docs/cli)
 - the NCBI
   [`datasets`](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/download-and-install/)
   CLI
-- [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) 5.0.0 or later, for
+- [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix), for
   [the graph track](#opening-the-graph-in-the-graph-genome-view)
 - the GraphGenomeView plugin, for the same track. In your own JBrowse,
   [install it from the plugin store](/docs/user_guides/plugin_store)
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,minimap2,node,jbrowse-cli,bedGraphToBigWig,datasets,gfa-to-tabix -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,bedGraphToBigWig,datasets,gfa-to-tabix -->
 
 ```bash
 # Debian/Ubuntu
-sudo apt install samtools tabix minimap2 nodejs
+sudo apt install samtools tabix nodejs
 # or conda, which has every tool above
-conda install -c bioconda -c conda-forge samtools htslib minimap2 nodejs \
+conda install -c bioconda -c conda-forge samtools htslib nodejs \
   ucsc-bedgraphtobigwig ncbi-datasets-cli
 # or Linux x86_64 binaries for the tools apt lacks
 wget -P ~/.local/bin \
@@ -59,29 +58,27 @@ wget -P ~/.local/bin \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat
 chmod +x ~/.local/bin/bedGraphToBigWig ~/.local/bin/datasets ~/.local/bin/dataformat
 # any platform
+# gfa-to-tabix 5.2.0 or later
 cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL samtools,htslib,minimap2,node,jbrowse-cli,bedGraphToBigWig,datasets,gfa-to-tabix -->
+<!-- END GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,bedGraphToBigWig,datasets,gfa-to-tabix -->
 
 ## The data
 
 The page's commands fetch the five _E. coli_ RefSeq assemblies by accession and
 build local files from them; run [the build script](#reproduce-it-end-to-end)
 first, or follow the same commands on your own assemblies. The graph tracks read
-our hosted copy, and the nanopore reads under
-[Test the CPZ-55 depth trough with nanopore reads](#test-the-cpz-55-depth-trough-with-nanopore-reads)
-are the one file the script does not fetch.
+our hosted copy.
 
-| What it is                                                        | File                                                                                                                  |
-| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| K12                                                               | [GCF_000005845.2_ASM584v2/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/005/845/GCF_000005845.2_ASM584v2/)       |
-| Sakai                                                             | [GCF_000008865.2_ASM886v2/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/008/865/GCF_000008865.2_ASM886v2/)       |
-| CFT073                                                            | [GCF_000007445.1_ASM744v1/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/007/445/GCF_000007445.1_ASM744v1/)       |
-| NCTC86                                                            | [GCF_002007705.1_ASM200770v1/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/002/007/705/GCF_002007705.1_ASM200770v1/) |
-| IAI39                                                             | [GCF_000026345.1_ASM2634v1/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/026/345/GCF_000026345.1_ASM2634v1/)     |
-| Nanopore reads from an unrelated isolate, _E. coli_ E146 (1.6 GB) | [DRR193901_1.fastq.gz](https://ftp.sra.ebi.ac.uk/vol1/fastq/DRR193/DRR193901/DRR193901_1.fastq.gz)                    |
+| What it is | File                                                                                                                  |
+| ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| K12        | [GCF_000005845.2_ASM584v2/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/005/845/GCF_000005845.2_ASM584v2/)       |
+| Sakai      | [GCF_000008865.2_ASM886v2/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/008/865/GCF_000008865.2_ASM886v2/)       |
+| CFT073     | [GCF_000007445.1_ASM744v1/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/007/445/GCF_000007445.1_ASM744v1/)       |
+| NCTC86     | [GCF_002007705.1_ASM200770v1/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/002/007/705/GCF_002007705.1_ASM200770v1/) |
+| IAI39      | [GCF_000026345.1_ASM2634v1/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/026/345/GCF_000026345.1_ASM2634v1/)     |
 
 ## Build the graph
 
@@ -414,9 +411,10 @@ covers under two submenus:
 ## Plot depth and per-strain presence on K12 {#pangenome-depth-projection-core-vs-accessory}
 
 [`odgi depth`](https://odgi.readthedocs.io/en/latest/rst/commands/odgi_depth.html)
-counts how many paths cross each K12 window, so the depth equals the strain
-count over core sequence and 1 over sequence only K12 has. Make 500 bp windows,
-count, and write a bigWig:
+counts the path steps over each K12 window: the strain count over core sequence,
+1 over sequence only K12 has, and more than the strain count where the graph
+folds a repeat's copies onto one run of nodes. Make 500 bp windows, count, and
+write a bigWig:
 
 <!-- from: scripts/build_ecoli_pangenome_graph.sh -->
 
@@ -520,50 +518,15 @@ Open `chr:450,000-590,000` with the K12 genes on.
 
 <Figure caption="K12 genes, the aggregate depth curve, and odgi pav below it, one row per non-K12 strain. The shaded span is a stretch IAI39 lacks." src="/img/pangenome/pav.png" />
 
-### Test the CPZ-55 depth trough with nanopore reads
-
-A depth trough marks a stretch of K12 the other strains lack. Reads from a new
-isolate show whether it lacks the stretch too. We'll load nanopore reads from
-_E. coli_ E146, an isolate outside the graph, over CPZ-55, a cryptic prophage.
-Download them, 1.6 GB:
-
-```bash
-curl -fO https://ftp.sra.ebi.ac.uk/vol1/fastq/DRR193/DRR193901/DRR193901_1.fastq.gz
-```
-
-Map them onto K12:
-
-```bash
-minimap2 -ax map-ont K12.fa DRR193901_1.fastq.gz | samtools sort -o ecoli_e146_ont.bam
-samtools index ecoli_e146_ont.bam
-```
-
-```json addtrack
-{
-  "trackId": "ecoli_e146_ont",
-  "name": "E146 nanopore reads (vs K12)",
-  "uri": "ecoli_e146_ont.bam",
-  "assemblyNames": ["K12"],
-  "displayDefaults": {
-    "unit": "chain",
-    "facet": "split"
-  }
-}
-```
-
-Type `chr:2,554,000-2,570,000`. With `facet: "split"` the track puts the reads
-with a supplementary alignment in a separate section, linked across the trough.
-
-<Figure caption="Nanopore reads from another isolate over one K12 depth trough, with the graph's depth curve and MAF below." src="/img/pangenome/long_reads.png" />
-
 ## Load the graph as a graph track {#opening-the-graph-in-the-graph-genome-view}
 
 The [graph genome view plugin](/docs/user_guides/graph_genome_view) draws the
 graph itself as a track of the linear view.
 [`gfa-to-tabix build`](/docs/tutorials/pangenome_prepare_graph) indexes it by
 following the K12 path, and takes the bubbles from pggb's undecomposed VCF
-(`*.smooth.final.K12.vcf`), which has one record per bubble, where paths split
-and rejoin. Rename it like the decomposed one:
+(`*.smooth.final.K12.vcf`), which has a record per bubble at every level of
+nesting, each tagged with its level (`LV`); the command keeps the top level.
+Rename it like the decomposed one:
 
 ```bash
 in_pggb bash -c "bcftools annotate --rename-chrs /data/rename_chrs.tsv \
@@ -706,7 +669,7 @@ the track menu shows the `encoding.color` block as text and applies edits live.
 ## Reproduce it end to end
 
 [`build_ecoli_pangenome_graph.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_ecoli_pangenome_graph.sh)
-runs every step above except the E146 read mapping. The script:
+runs every step above. The script:
 
 - downloads the assemblies and builds the graph with pggb
 - writes the synteny, variant, MAF, depth, presence and graph tracks from it
@@ -738,3 +701,10 @@ genome count.
 
 - [pggb](https://github.com/pangenome/pggb)
 - [odgi](https://odgi.readthedocs.io/)
+
+## Citations
+
+- Garrison et al. (2024).
+  [Building pangenome graphs](https://doi.org/10.1038/s41592-024-02430-3)
+- Guarracino et al. (2022).
+  [ODGI: understanding pangenome graphs](https://doi.org/10.1093/bioinformatics/btac308)

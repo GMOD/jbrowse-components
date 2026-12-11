@@ -50,8 +50,8 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 - to build the graph and the callset:
   [`minigraph`](https://github.com/lh3/minigraph), the `k8` JavaScript shell
   that runs minigraph's `mgutils` scripts, bcftools, htslib (`bgzip`, `tabix`),
-  gfatools, [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) 5.0.0 or
-  later and NCBI's `datasets`
+  gfatools, [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) and NCBI's
+  `datasets`
 - to build the lanes: `minimap2`,
   [Liftoff](https://github.com/agshumate/Liftoff),
   [`miniprot`](https://github.com/lh3/miniprot) and the `jbrowse` CLI
@@ -70,6 +70,7 @@ wget -P ~/.local/bin \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat
 chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat
 # any platform
+# gfa-to-tabix 5.2.0 or later
 cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```
@@ -117,7 +118,9 @@ reference allele, and one haploid genotype per assembly. Its alleles are
 symbolic (`<X:1>`, `<X:2>`), and the `ALEN` field lists each allele's length,
 the reference's first. The display config:
 
-- `rows.field: "haplotype"` draws one row per assembly, a color per allele
+- `rows.field: "haplotype"` draws one row per assembly: blue for a site's
+  commonest alternate allele and red for any other, or a color per allele where
+  one multiallelic site is the only one in view
 - `records.labels.name.show: false` hides each record's ID, which names the
   bubble's end segments
 - `records.labels.description` writes the allele lengths on each record in the
@@ -423,8 +426,7 @@ that its segments take rank 0, the earliest build order:
 minigraph -cxggs -t 8 Nipponbare.pansn.fa SL001.pansn.fa ... Wuyunjing8.pansn.fa > rice.rgfa
 ```
 
-`minigraph` and `gfa-to-tabix` read the graph bgzipped, and `gfatools` reads it
-plain:
+The later steps read the graph bgzipped:
 
 <!-- from: scripts/build_rice_pangenome.sh -->
 

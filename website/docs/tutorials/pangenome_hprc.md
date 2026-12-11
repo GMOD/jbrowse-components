@@ -132,19 +132,16 @@ folded into the reference, so the whole chromosome fits. A curve of segments per
 bubble (how many pieces of sequence each bubble holds) shows how much the
 haplotypes disagree at each locus.
 
-<Figure caption="GRCh38 chr1 with the cytogenetic bands, the three chr1 loci this page opens, segments per bubble as a blue curve, and the coarse tier, the graph with variants under 10 kb folded into the reference, as gold segments." src="/img/pangenome/hprc_whole_chromosome.png" />
+<Figure caption="GRCh38 chr1 with the cytogenetic bands, three of the HPRC page's chr1 examples, segments per bubble as a blue curve, and the coarse tier, the graph with variants under 10 kb folded into the reference, as gold segments." src="/img/pangenome/hprc_whole_chromosome.png" />
 
 ## Open C4 as a force-directed graph
 
-Type `chr6:32,510,001-32,600,000` into the HPRC page's **Gene or region** box,
+Type `chr6:31,980,000-32,050,000` into the HPRC page's **Gene or region** box,
 press **Show**, then **Open in JBrowse**. The launch opens genes, the GWAS
 Catalog's hits, the graph in the force-directed layout, and under it a matrix of
-the structural variants each haplotype has, one row per haplotype. Then:
-
-- Hide the GWAS Catalog, the variant matrix and the tracks below it in the track
-  selector, leaving the genes over the graph.
-- Type `C4A` in the location box, pick the chr6 hit, and zoom out twice to take
-  in _C4B_.
+the structural variants each haplotype has, one row per haplotype. Hide the GWAS
+Catalog, the variant matrix and the tracks below it in the track selector,
+leaving the genes over the graph.
 
 <Figure caption="C4 as a force-directed graph under the hg38 genes. The dashed arc skips one copy of the C4-CYP21-TNX module." src="/img/pangenome/hprc_graph_anatomy.png" />
 
@@ -224,7 +221,7 @@ the graph launch's session:
 }
 ```
 
-- `rows.field: "haplotype"` draws one row per haplotype, named `<sample> HP1`,
+- `rows: "haplotype"` draws one row per haplotype, named `<sample> HP1`,
   `<sample> HP2`.
 - `filter` drops records, and `alleleLength(feature)>=50` keeps alleles of 50 bp
   and up, the size of the bubbles minigraph calls. `alleleLength` is the length
@@ -346,7 +343,7 @@ mislead in these cases:
 
 - **Near-identical duplications are drawn as a single thread.** The graph puts
   the copies of SMN1 / SMN2, SRGAP2 and the 8p23.1 beta-defensin cluster on one
-  path. A gene-level graph shows copy number there.
+  path.
 - **The graph does not align every haplotype everywhere.** A haplotype the graph
   does not align across a window gets no lane, and the page counts them. At FLNA
   / EMD those are the haplotypes without an X chromosome; elsewhere the sequence
@@ -364,25 +361,16 @@ mislead in these cases:
   file the lanes read, many haplotypes jump over chunks of IGH and IGK, fewer
   over IGL, and none over the T-cell receptor loci TRA and TRB. Check a deletion
   there against the donor's germline data before reporting it.
-- **A typed locus is checked for structure only.** The page reads the window you
-  type, and where the haplotypes share one structure it says so, as does the
-  launch. A window can still land where the graph merges duplicated copies into
-  one thread or the VCF has no record, and the page offers the launch anyway.
-- **Each launch shows one part of the locus.** The graph shows which sequence
-  exists, the VCF shows which haplotypes have it, and the lanes show how a few
-  haplotypes are arranged.
 
 ## Reproduce it end to end
 
-`gfa-to-tabix build` (5.0.0 or later) builds the index files and the bubbles
-track in one command that runs on any rGFA. Run on the SV graph from the data
-table, it writes the files we host, and the coarse tier comes from `fold`:
+`gfa-to-tabix build` builds the index files, the bubbles track and the coarse
+tier in one command that runs on any rGFA. Run on the SV graph from the data
+table, it writes the files we host:
 
 ```bash
 wget -c https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.sv.gfa.gz
 gfa-to-tabix build hprc-v2.1-mc-grch38.sv.gfa.gz -o hprc --assembly hg38
-# --below: fold variants under 10 kb into the reference
-gfa-to-tabix fold hprc-v2.1-mc-grch38.sv.gfa.gz --below 10000 -o hprc.fold10000
 ```
 
 [README.txt](https://jbrowse.org/demos/hprc/README.txt) beside the hosted files

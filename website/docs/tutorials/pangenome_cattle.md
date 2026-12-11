@@ -45,7 +45,7 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
   [`vcfbub`](https://github.com/pangenome/vcfbub), to
   [deconstruct](#deconstruct-the-callset) the graph into a callset
 - [`gfatools`](https://github.com/lh3/gfatools) and
-  [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) 5.2.0 or later, to
+  [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix), to
   [index the graph](#build-the-bovine-graph)
 - [`minimap2`](https://github.com/lh3/minimap2),
   [`samtools`](https://www.htslib.org/) and
@@ -62,6 +62,7 @@ sudo apt install tabix minimap2 samtools
 conda install -c bioconda -c conda-forge htslib vg vcfbub gfatools minimap2 \
   samtools liftoff agc
 # any platform
+# gfa-to-tabix 5.2.0 or later
 cargo install gfa-to-tabix
 ```
 
@@ -125,7 +126,7 @@ graph.
 
 <Figure caption="HSPA1A with the graph track over the RefSeq genes and four assemblies as lanes, each aligned to the one above. Every lane's header names an 11 kb insertion against ARS-UCD1.2. Yak's lane is an unplaced contig, the only place the window aligns in its assembly, where the callset gives yak the reference allele." src="/img/pangenome/bovine_bola.png" />
 
-## Open published variants with the callset
+## Open published variants
 
 Each locus below is a structural variant a paper reported in one of these breeds
 or species. The assemblies without it are the control.

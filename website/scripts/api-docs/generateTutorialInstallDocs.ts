@@ -16,7 +16,8 @@ import { rewriteGroupedMarkerBlocks } from '../markerDocs.ts'
 // notice tells readers to. A tool whose `condaEnv` names an environment stays
 // out of the shared conda line and gets a `conda create` of its own, stacked on
 // the reader's current environment, for a package conda cannot solve well
-// beside the others.
+// beside the others. A tool whose `minVersion` names a release gets that floor
+// as a comment over its install line, the one place a page states it.
 const MANAGERS = ['apt', 'conda', 'cargo', 'pip', 'npm'] as const
 
 type Manager = (typeof MANAGERS)[number]
@@ -25,6 +26,7 @@ type Entry = Partial<Record<Manager, string>> & {
   condaEnv?: string
   download?: string[]
   npmPrerelease?: string
+  minVersion?: string
   bins?: string[]
   modules?: string[]
   rlibs?: string[]
@@ -135,8 +137,15 @@ function renderInstall(tools: string[], where: string) {
     const p = packages(m)
     return p.length ? wrap(COMMANDS[m], p) : []
   })
+  const floors = entries.flatMap(({ tool, entry }) =>
+    entry.minVersion ? [`# ${tool} ${entry.minVersion} or later`] : [],
+  )
   if (native.length) {
-    lines.push(...(lines.length ? ['# any platform'] : []), ...native)
+    lines.push(
+      ...(lines.length ? ['# any platform'] : []),
+      ...floors,
+      ...native,
+    )
   }
   return `\`\`\`bash\n${lines.join('\n')}\n\`\`\``
 }
