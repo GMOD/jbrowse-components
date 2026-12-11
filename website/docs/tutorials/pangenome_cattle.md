@@ -258,7 +258,7 @@ breed order:
 {
   "type": "VariantTrack",
   "trackId": "bovine_pangenome_vcf",
-  "name": "Bovine super-pangenome variants (12 assemblies)",
+  "name": "Bovine super-pangenome variants",
   "assemblyNames": ["bosTau9"],
   "adapter": {
     "type": "VcfTabixAdapter",
@@ -323,7 +323,7 @@ Each lane is an assembly the graph was built from, aligned to the lane above it,
 so a band between two lanes is a real pairwise alignment of those two
 assemblies. Most come from NCBI as FASTA. The gaur assembly is the `G_hifiasm`
 sample in an AGC archive, which `agc` unpacks; we take the graph's `GAU` path to
-be `G_hifiasm`, since Leonard et al. (2022) built the graph from the hifiasm
+be `G_hifiasm`, since Leonard et al. (2023) built the graph from the hifiasm
 assemblies.
 
 ```bash

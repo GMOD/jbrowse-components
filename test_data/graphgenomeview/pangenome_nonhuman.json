@@ -441,7 +441,7 @@
     {
       "type": "VariantTrack",
       "trackId": "bovine_pangenome_vcf",
-      "name": "Bovine super-pangenome variants (12 assemblies)",
+      "name": "Bovine super-pangenome variants",
       "assemblyNames": ["bosTau9"],
       "adapter": {
         "type": "VcfTabixAdapter",

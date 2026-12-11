@@ -74,7 +74,7 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
       'pangenome/bovine_bola',
       'chr23:27,508,000-27,536,000',
       [bovineGraph(420, 28_000), bovineGenes(90), bovineLanes('hspa1a', 4)],
-      1400,
+      1260,
     ),
     readySelector: graphAndLanesDrawn('bovine_lanes_hspa1a'),
   },
