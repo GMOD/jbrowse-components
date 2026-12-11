@@ -25,6 +25,7 @@ import {
   ribbonColorScales,
   stackGeneKey,
 } from './legend.ts'
+import { RIBBON_GREY } from './ribbonColorConfigSchema.ts'
 
 import type { GlyphHit } from './multiwayRenderTypes.ts'
 import type { CategoricalEntry, ColorScale } from '@jbrowse/core/ui/colorScale'
@@ -670,4 +671,33 @@ test('the no-value row stays its own row when a value shares its color', () => {
     ['core', false],
     ['(no value)', true],
   ])
+})
+
+test('the gene and ribbon no-value rows are one row when one grey, and keep their sections apart when two', () => {
+  const genes: ColorScale = {
+    kind: 'categorical',
+    id: 'genes',
+    title: 'Gene group',
+    entries: [
+      { value: '', label: NO_VALUE_LABEL, color: '#afafaf', missing: true },
+    ],
+  }
+  const ribbonsIn = (invalid?: string) =>
+    ribbonColorScales(
+      'group',
+      { group: { labels: ['B1'], colors: {}, missing: true } },
+      { slotColor: RIBBON_GREY, paint: invalid ? { invalid } : {} },
+    )
+  expect(
+    mergeSharedFieldKey([genes, ...ribbonsIn()], 'group').map(s => s.id),
+  ).toEqual(['genes', 'ribbons'])
+  const [merged] = mergeSharedFieldKey(
+    [genes, ...ribbonsIn('#afafaf')],
+    'group',
+  )
+  expect(
+    merged?.kind === 'categorical'
+      ? merged.entries.filter(e => e.missing).map(e => e.label)
+      : [],
+  ).toEqual([NO_VALUE_LABEL])
 })
