@@ -1938,7 +1938,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
   //   python3 scripts/orthofinder_window_stats.py wheat \
   //     --row 'tauschii 1 2 3 4 5 6 7' --row 'wheat 4A' --query wheat
   // The bottom row is a bare scalebar, so a locus anchor or `highlight` on it
-  // has nowhere to land; the pills anchor on the top row's labels instead.
+  // has nowhere to land; the pill anchors on the top row's label instead.
   {
     mode: 'url',
     name: 'orthofinder_synteny/wheat_4a',
@@ -1973,14 +1973,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
     viewportHeight: 640,
     // by testid: a bare `text: '5'` matches a tick label first
     annotations: [
-      {
-        type: 'text',
-        text: '4AL/5AL',
-        fontSize: 20,
-        anchor: { selector: '[data-testid="refLabel-6"]', alignX: 'right' },
-        dx: -80,
-        dy: 150,
-      },
       {
         type: 'text',
         text: '4AL/7BS',
