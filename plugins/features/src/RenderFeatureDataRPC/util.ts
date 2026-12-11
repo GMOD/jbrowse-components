@@ -9,15 +9,17 @@ const UTR_REGEX = /(\bUTR|_UTR|untranslated[_\s]region)\b/i
 const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
 
 // A string of 50 or fewer UTF-16 units has at most 50 graphemes, so only a
-// longer one pays for segmenting.
-export function truncateLabel(text: string) {
-  if (text.length > MAX_LABEL_LENGTH) {
+// longer one pays for segmenting. A `suffix` always survives whole: the text
+// before it is what gets cut.
+export function truncateLabel(text: string, suffix = '') {
+  const max = MAX_LABEL_LENGTH - suffix.length
+  if (text.length > max) {
     const chars = [...GRAPHEMES.segment(text)].map(g => g.segment)
-    return chars.length > MAX_LABEL_LENGTH
-      ? `${chars.slice(0, MAX_LABEL_LENGTH - 1).join('')}…`
-      : text
+    return chars.length > max
+      ? `${chars.slice(0, max - 1).join('')}…${suffix}`
+      : `${text}${suffix}`
   }
-  return text
+  return `${text}${suffix}`
 }
 
 // A bare `/\S/.test(undefined)` coerces to the string "undefined" and wrongly

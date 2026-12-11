@@ -7,6 +7,7 @@ import {
   GENE_GLYPH_DEFAULTS,
   buildFeatureRenderData,
   layoutRegionKey,
+  truncateLabel,
 } from '@jbrowse/plugin-features/band'
 
 import { carrierPercent } from './recordCarriers.ts'
@@ -203,7 +204,7 @@ export function buildRecordsRenderData({
     const feature = new SimpleFeature(record)
     const text = label(feature)
     const percent = text && carriersOf ? carrierPercent(carriersOf(info)) : ''
-    record.recordLabel = percent ? `${text} ${percent}` : text
+    record.recordLabel = percent ? truncateLabel(text, ` ${percent}`) : text
     return feature
   }
   // the packer places by bp, so this orders only the paint and the pick: an

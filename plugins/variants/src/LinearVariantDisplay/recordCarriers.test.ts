@@ -196,6 +196,17 @@ test('the label ends with the share of the samples shown as rows', () => {
   expect(labelOf(display)).toBe('sv1 <DEL> 7Kbp 67%')
 })
 
+test('a long label is cut before its share, never through it', () => {
+  const display = recordsDisplay()
+  const data = cellData([1, 2, 3, 4])
+  data.perRegionCellData[0]!.featureInfo[0]!.description =
+    '504, 1715, 766, 5256, 10320, 22000, 38000 bp'
+  display.setCellData(data, [0])
+  const label = labelOf(display)
+  expect(label).toHaveLength(50)
+  expect(label).toMatch(/^sv1 504, 1715, .*… 50%$/)
+})
+
 test('haplotype rows count their sample once', () => {
   const display = recordsDisplay()
   display.setRowsField('haplotype')

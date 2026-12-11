@@ -228,6 +228,13 @@ describe('isUTR', () => {
 })
 
 describe('truncateLabel', () => {
+  it('keeps a suffix whole and cuts the text before it', () => {
+    expect(truncateLabel('short', ' 17%')).toBe('short 17%')
+    const result = truncateLabel('a'.repeat(60), ' 17%')
+    expect(result).toBe(`${'a'.repeat(45)}… 17%`)
+    expect(result).toHaveLength(50)
+  })
+
   it('does not truncate short labels', () => {
     expect(truncateLabel('short')).toBe('short')
     expect(truncateLabel('exactly50chars'.padEnd(50, 'x'))).toBe(
