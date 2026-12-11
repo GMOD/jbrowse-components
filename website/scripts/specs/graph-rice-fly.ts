@@ -59,6 +59,7 @@ interface Locus {
   // the 0-based position the rows sort by genotype at, inside the record
   sortAt: number
   graphSpan?: number
+  graphHeight?: number
   genes?: boolean
   geneHeight?: number
   annotations?: Annotation[]
@@ -78,6 +79,7 @@ function locusSpec({
   loc,
   sortAt,
   graphSpan,
+  graphHeight = species.graphHeight ?? 260,
   genes = true,
   geneHeight = 70,
   annotations,
@@ -87,7 +89,6 @@ function locusSpec({
   viewportWidth = 1400,
 }: Locus): ScreenshotSpec {
   const refName = loc.split(':')[0]!
-  const graphHeight = species.graphHeight ?? 260
   return {
     mode: 'url',
     name,
@@ -455,7 +456,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     species: worm,
     rowsPerSample: true,
     // ends before the records past the element, which the key would cover
-    loc: 'chrI:2,334,001-2,358,800',
+    loc: 'chrI:2,334,601-2,358,800',
     sortAt: 2_348_000,
     graphSpan: 25_000,
     geneHeight: 110,
@@ -483,6 +484,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     loc: 'chrIII:8,848,001-8,861,600',
     sortAt: 8_857_000,
     graphSpan: 13_600,
+    graphHeight: 380,
     annotations: [
       geneCallout(worm, 'plg-1', 'plg-1'),
       graphCallout(worm, '37378+', 'Cer1, 8.9 kb, in N2', 200, -60),
@@ -538,8 +540,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     species: worm,
     // starts far enough left, at this width, that the first record's label
     // clears the Records chip
-    loc: 'chrIII:11,099,601-11,145,000',
-    viewportWidth: 1800,
+    loc: 'chrIII:11,099,601-11,140,500',
     sortAt: 11_120_000,
     annotations: [
       geneCallout(worm, 'sup-35', 'sup-35'),
@@ -564,12 +565,12 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   locusSpec({
     name: 'pangenome/worm_glc1',
     species: worm,
-    loc: 'chrV:16,200,001-16,223,000',
+    loc: 'chrV:16,200,001-16,221,500',
     sortAt: 16_207_000,
-    graphSpan: 23_000,
+    graphSpan: 21_500,
     hideKey: true,
     annotations: [
-      geneCallout(worm, 'glc-1', 'glc-1', -220),
+      geneCallout(worm, 'glc-1', 'glc-1', 90, 45),
       rowCallout(worm, GLC1_EDGE, 'CB4856', 'four genes deleted', 300),
       rowCallout(worm, GLC1_EDGE, 'QX1794', 'genes kept, diverged', 300),
       graphCallout(
