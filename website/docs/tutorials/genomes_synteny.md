@@ -161,8 +161,8 @@ open them from bosTau9's liftOver track to sheep:
   `chr3 chr1 chr8 chr2 chr11 chr5` into the cattle panel's, each pair in the
   order it lies along the sheep chromosome
 - in the settings menu, the sliders button, set **Min length** to 100 kb, which
-  leaves out the short chains repeats make; then pick **Strand** under the
-  palette button
+  leaves out the short chains repeats make, and turn on **Curved lines**; then
+  pick **Strand** under the palette button
 
 The session below opens the same view:
 
