@@ -6,7 +6,7 @@ import {
 } from '@jbrowse/render-core/canvas2dUtils'
 
 import { strandArrowReachPx } from '../marks/strandArrow.ts'
-import { computeLabelExtraWidth, featureLabelAt } from './labelPositioning.ts'
+import { featureLabelAt } from './labelPositioning.ts'
 
 import type {
   AminoAcidOverlayItem,
@@ -35,12 +35,6 @@ export interface VisibleBlock {
 // no signed span reaches here to read as "zoomed all the way in".
 export function regionBpPerPx(vr: VisibleBlock) {
   return (vr.end - vr.start) / (vr.screenEndPx - vr.screenStartPx)
-}
-
-export interface LabelVisibility {
-  showLabels: boolean
-  showDescriptions: boolean
-  fontSize: number
 }
 
 export interface FlatbushRegionIndexes {
@@ -74,12 +68,11 @@ export function labelHit(
   }
 }
 
+// A body and its strand arrow, padded: a label is hit where it is placed,
+// through `performMultiRegionHitDetection`'s placement, never here.
 export function buildFeatureFlatbushIndex(
   items: FlatbushItem[],
-  floatingLabelsData: FeatureDataResult['floatingLabelsData'],
   bpPerPx: number,
-  reversed: boolean,
-  labels: LabelVisibility,
 ): Flatbush | null {
   if (items.length === 0) {
     return null
@@ -92,27 +85,12 @@ export function buildFeatureFlatbushIndex(
       featureWidthPx,
       !!item.gene,
     )
-    let hitStartBp = item.startBp - Math.max(HIT_PAD_PX, arrow.left) * bpPerPx
-    let hitEndBp = item.endBp + Math.max(HIT_PAD_PX, arrow.right) * bpPerPx
-    const labelData = floatingLabelsData.get(item.featureId)
-    if (labelData) {
-      const extraBp =
-        computeLabelExtraWidth(
-          labelData,
-          featureWidthPx,
-          labels.showLabels,
-          labels.showDescriptions,
-          labels.fontSize,
-        ) * bpPerPx
-      if (extraBp > 0) {
-        if (reversed) {
-          hitStartBp -= extraBp
-        } else {
-          hitEndBp += extraBp
-        }
-      }
-    }
-    index.add(hitStartBp, item.topPx, hitEndBp, item.bottomPx)
+    index.add(
+      item.startBp - Math.max(HIT_PAD_PX, arrow.left) * bpPerPx,
+      item.topPx,
+      item.endBp + Math.max(HIT_PAD_PX, arrow.right) * bpPerPx,
+      item.bottomPx,
+    )
   }
   index.finish()
   return index
@@ -225,15 +203,17 @@ function bodyHit(
   return undefined
 }
 
+// `dataMap` is the one the placement was made from, so the feature a label
+// names is read where its label was placed.
 export interface PlacedLabelsHitInput {
   placement: readonly PlacedFeatureLabels[]
+  dataMap: ReadonlyMap<number, FeatureDataResult>
   fontSize: number
 }
 
 function placedLabelHit(
-  laidOutDataMap: ReadonlyMap<number, FeatureDataResult>,
   visibleBlocks: VisibleBlock[],
-  { placement, fontSize }: PlacedLabelsHitInput,
+  { placement, dataMap, fontSize }: PlacedLabelsHitInput,
   mouseXPx: number,
   yPos: number,
 ) {
@@ -245,7 +225,7 @@ function placedLabelHit(
     )
   const feature =
     placed &&
-    laidOutDataMap
+    dataMap
       .get(placed.displayedRegionIndex)
       ?.flatbushItems.find(item => item.featureId === placed.featureId)
   return feature && vr ? labelHit(feature, vr, mouseXPx) : undefined
@@ -264,8 +244,6 @@ export function performMultiRegionHitDetection(
 ) {
   return (
     bodyHit(laidOutDataMap, flatbushIndexes, visibleBlocks, mouseXPx, yPos) ??
-    (labels
-      ? placedLabelHit(laidOutDataMap, visibleBlocks, labels, mouseXPx, yPos)
-      : undefined)
+    (labels ? placedLabelHit(visibleBlocks, labels, mouseXPx, yPos) : undefined)
   )
 }

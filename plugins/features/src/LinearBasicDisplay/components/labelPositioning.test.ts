@@ -1006,7 +1006,46 @@ describe('forEachFittedLabel', () => {
     ).toEqual([])
   })
 
-  test('keeps the first of two moved labels that would land on each other', () => {
+  // `a` at 940-945px and `b` at 960-990px share a row and both name
+  // themselves past the edge. Moved, either name would hang under the
+  // other's body and read as its name, so neither moves, whichever arrives
+  // first.
+  test('moves no name under another body in its row, in either order', () => {
+    const items = [
+      makeFlatbushItem({
+        featureId: 'a',
+        startBp: 940,
+        endBp: 945,
+        topPx: 0,
+        bottomPx: 10,
+      }),
+      makeFlatbushItem({
+        featureId: 'b',
+        startBp: 960,
+        endBp: 990,
+        topPx: 0,
+        bottomPx: 10,
+      }),
+    ]
+    const a = ['a', named('a', 940, 945, 'AAAAAAAAAAAA')] as const
+    const b = ['b', named('b', 960, 990, 'BBBBBBBBBBBB')] as const
+    const fit = (order: (typeof a | typeof b)[]) =>
+      fitAll(
+        [region],
+        [
+          makeFeatureData({
+            flatbushItems: items,
+            floatingLabelsData: new Map(order),
+          }),
+        ],
+      )
+    expect(fit([a, b])).toEqual([])
+    expect(fit([b, a])).toEqual([])
+  })
+
+  // Neither wins by arriving first: both stay where the layout put them,
+  // where the edge cuts them, so both are dropped.
+  test('moves neither of two labels whose moves would land on each other', () => {
     const fitted = fitAll(
       [region],
       [
@@ -1018,9 +1057,7 @@ describe('forEachFittedLabel', () => {
         }),
       ],
     )
-    expect(fitted.map(l => [l.label.text, l.endX])).toEqual([
-      [`FIRST ${text}`, 1000],
-    ])
+    expect(fitted).toEqual([])
   })
 
   // `b` names itself where it is, in a line that fits, and moving `a` would

@@ -12,6 +12,7 @@ import {
   performMultiRegionHitDetection,
   regionBpPerPx,
 } from './hitTesting.ts'
+import { placeDisplayLabels } from './labelPositioning.ts'
 
 import type {
   AminoAcidOverlayItem,
@@ -19,11 +20,8 @@ import type {
   FlatbushItem,
   SubfeatureInfo,
 } from '../../RenderFeatureDataRPC/rpcTypes.ts'
-import type {
-  FlatbushRegionIndexes,
-  LabelVisibility,
-  VisibleBlock,
-} from './hitTesting.ts'
+import type { FlatbushRegionIndexes, VisibleBlock } from './hitTesting.ts'
+import type { LabelPlacementContext } from './labelPositioning.ts'
 
 function makeItem(
   featureId: string,
@@ -91,7 +89,6 @@ function makeRegion(
 function buildIndexes(
   laidOutDataMap: Map<number, FeatureDataResult>,
   regions: VisibleBlock[],
-  labels: LabelVisibility,
 ): Map<number, FlatbushRegionIndexes> {
   const out = new Map<number, FlatbushRegionIndexes>()
   for (const vr of regions) {
@@ -100,10 +97,7 @@ function buildIndexes(
       out.set(vr.displayedRegionIndex, {
         feature: buildFeatureFlatbushIndex(
           data.flatbushItems,
-          data.floatingLabelsData,
           regionBpPerPx(vr),
-          vr.reversed ?? false,
-          labels,
         ),
         subfeature: buildSubfeatureFlatbushIndex(data.subfeatureInfos),
       })
@@ -112,28 +106,34 @@ function buildIndexes(
   return out
 }
 
-// Baked label widths are measured at LABEL_FONT_SIZE, so this is the identity
-// case for the hit box's label-overhang scaling.
-const DEFAULT_LABELS: LabelVisibility = {
+const DEFAULT_LABELS: LabelPlacementContext = {
   showLabels: true,
   showDescriptions: false,
+  showSubfeatureLabels: false,
   fontSize: LABEL_FONT_SIZE,
 }
 
+// Labels are hit where the display placed them, so the hit test is handed
+// the placement the display would draw.
 function hit(
   laidOutDataMap: Map<number, FeatureDataResult>,
   regions: VisibleBlock[],
   mouseXPx: number,
   yPos: number,
-  labels: LabelVisibility = DEFAULT_LABELS,
+  labels: LabelPlacementContext = DEFAULT_LABELS,
 ) {
-  const indexes = buildIndexes(laidOutDataMap, regions, labels)
+  const right = Math.max(0, ...regions.map(r => r.screenEndPx))
   return performMultiRegionHitDetection(
     laidOutDataMap,
-    indexes,
+    buildIndexes(laidOutDataMap, regions),
     regions,
     mouseXPx,
     yPos,
+    {
+      placement: placeDisplayLabels(regions, laidOutDataMap, labels, right),
+      dataMap: laidOutDataMap,
+      fontSize: labels.fontSize,
+    },
   )
 }
 
@@ -579,25 +579,24 @@ test('hit pad expands un-stranded features equally', () => {
   )
 })
 
-test('label hit area extends past feature when showLabels is true', () => {
+// The 20px-tall feature's name hangs below it, from 22px down.
+const LABEL_LINE_Y = 27
+
+test('a label is hit past its feature, on its own line', () => {
   const data = makeDataWithLabel([makeItem('gene1', 1000, 1100, 0, 20)], 200)
-  const result = hit(
-    new Map([[0, data]]),
-    [makeRegion(0, 0, 10000, 0, 800)],
-    250,
-    10,
-    { ...DEFAULT_LABELS, showLabels: true },
-  )
-  expect(result).toBeDefined()
+  const at = (y: number) =>
+    hit(new Map([[0, data]]), [makeRegion(0, 0, 10000, 0, 800)], 250, y)
+  expect(at(LABEL_LINE_Y)?.feature.featureId).toBe('gene1')
+  expect(at(10)).toBeUndefined()
 })
 
-// Reversed, a label still draws to the right of its feature on screen, which is
-// the low-bp side there, so the overhang widens the hit box downward in bp.
-test('label hit area extends to the low-bp side in a reversed region', () => {
+// Reversed, a label still draws to the right of its feature on screen.
+test('a label is hit right of its feature in a reversed region', () => {
   const data = makeDataWithLabel([makeItem('gene1', 1000, 1100, 0, 20)], 50)
   const regions = [makeRegion(0, 0, 10000, 0, 800, true)]
-  const at = (x: number) => hit(new Map([[0, data]]), regions, x, 10)?.feature
-  expect(at(750)?.featureId).toBe('gene1')
+  const at = (x: number) =>
+    hit(new Map([[0, data]]), regions, x, LABEL_LINE_Y)?.feature
+  expect(at(730)?.featureId).toBe('gene1')
   expect(at(690)).toBeUndefined()
 })
 
@@ -617,13 +616,13 @@ test('labelHit reads the base under the cursor through the label region', () => 
   )
 })
 
-test('label hit area collapses when showLabels is false', () => {
+test('a hidden label is not hit', () => {
   const data = makeDataWithLabel([makeItem('gene1', 1000, 1100, 0, 20)], 200)
   const result = hit(
     new Map([[0, data]]),
     [makeRegion(0, 0, 10000, 0, 800)],
     250,
-    10,
+    LABEL_LINE_Y,
     { ...DEFAULT_LABELS, showLabels: false },
   )
   expect(result).toBeUndefined()

@@ -49,6 +49,7 @@ function getHoveredRecord(
     mouseY + model.recordsScrollTop,
     {
       placement: model.recordsLabelPlacement,
+      dataMap: model.recordsLaidOutDataMap,
       fontSize: model.recordsRenderedLabels.fontSize,
     },
   )

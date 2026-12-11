@@ -494,30 +494,41 @@ function labelBoxes(
   })
 }
 
-// `bottomPx` already holds a feature's own label lines, which `named` says it
-// draws.
+// Only bodies reaching right of `stripLeft`, inside the rows `band` spans,
+// can sit under a stack moved to end at the right edge, so only those are
+// boxed.
 function featureBodyBoxes(
   regions: readonly RegionWithData[],
   dataMap: ReadonlyMap<number, FeatureDataResult>,
-  named: ReadonlySet<string>,
+  stripLeft: number,
+  band: LabelCullBand,
 ) {
-  return regions.flatMap(region => {
+  const out: (PxBox & { owner: string })[] = []
+  for (const region of regions) {
     const toScreen = makeBpMapper(region)
-    return (dataMap.get(region.displayedRegionIndex)?.flatbushItems ?? [])
-      .filter(item => isPlacedRow(item.topPx))
-      .map(item => {
+    for (const item of dataMap.get(region.displayedRegionIndex)
+      ?.flatbushItems ?? []) {
+      if (
+        isPlacedRow(item.topPx) &&
+        item.bottomPx >= band.top &&
+        item.topPx <= band.bottom
+      ) {
         const px1 = toScreen(item.startBp)
         const px2 = toScreen(item.endBp)
-        return {
-          owner: item.featureId,
-          named: named.has(item.featureId),
-          left: Math.min(px1, px2),
-          right: Math.max(px1, px2),
-          top: item.topPx,
-          bottom: item.bottomPx,
+        const right = Math.max(px1, px2)
+        if (right > stripLeft) {
+          out.push({
+            owner: item.featureId,
+            left: Math.min(px1, px2),
+            right,
+            top: item.topPx,
+            bottom: item.bottomPx,
+          })
         }
-      })
-  })
+      }
+    }
+  }
+  return out
 }
 
 /**
@@ -584,15 +595,53 @@ export function labelsWithinEdges(
   })
 }
 
+// How far a stack's lines could reach at their baked widths doubled, for
+// any face an export may set them in: only a stack whose reach comes near an
+// edge is measured, and only one reaching the strip by the right edge can be
+// in a moved stack's way.
+function bakedReach(labels: readonly ResolvedLabel[], fontSize: number) {
+  let right = Number.NEGATIVE_INFINITY
+  let bottom = Number.NEGATIVE_INFINITY
+  for (const placed of labels) {
+    const box = fittedLabelBox(placed, fontSize)
+    right = Math.max(right, box.right + (box.right - box.left))
+    bottom = Math.max(bottom, box.bottom)
+  }
+  return { right, bottom }
+}
+
+// Where a stack's lines reach, measured as `labelsWithinEdges` measures
+// them: a stack reaching short of both edges cannot move or drop, and is
+// emitted as placed; `width` is how far left a move could carry it.
+function stackReach(
+  labels: ResolvedLabel[],
+  fontSize: number,
+  fontFamily: string | undefined,
+) {
+  const measured = measureLabels(labels, fontSize, fontFamily)
+  return {
+    right: Math.max(
+      Number.NEGATIVE_INFINITY,
+      ...measured.map(m => m.placed.labelX + m.rowWidth),
+    ),
+    bottom: Math.max(
+      Number.NEGATIVE_INFINITY,
+      ...measured.map(m => m.placed.labelY + m.height),
+    ),
+    width: Math.max(0, ...measured.map(m => m.rowWidth)) * RENDERED_WIDTH_SLACK,
+  }
+}
+
 /**
  * `forEachDisplayLabel` with each feature's labels fitted to the view's edges
- * by `labelsWithinEdges`, no further left than its region's
- * start. A stack moved off the right edge must land clear of every other
- * feature's body and label as the layout placed them, and of each stack moved
- * before it, and of every line that fits where it is, which stays put if its
- * own stack cannot move; those boxes are built only once a stack has to move.
- * Nor may it hang under a feature in its own row that draws no label, where it
- * would read as that feature's name.
+ * by `labelsWithinEdges`, no further left than its region's start. A stack
+ * moved off the right edge must land clear of every other feature's body,
+ * from the top of its own row down, so it never hangs under a body it does
+ * not name, and clear of every line that fits where the layout put it.
+ * Two stacks whose moves would land on each other both stay, so the result
+ * does not hang on the order the features arrive in. Only the bodies and
+ * labels near the right edge can be in the way, so only those are boxed, and
+ * only once a stack reaches the edge.
  */
 export function forEachFittedLabel(
   regions: readonly RegionWithData[],
@@ -614,7 +663,10 @@ export function forEachFittedLabel(
     rowTop: number | undefined
     labels: ResolvedLabel[]
     region: RegionWithData
+    reachesEdge: boolean
+    reachRight: number
   }[] = []
+  let widest = 0
   forEachDisplayLabel(
     regions,
     dataMap,
@@ -623,69 +675,104 @@ export function forEachFittedLabel(
       const labelData = dataMap
         .get(region.displayedRegionIndex)
         ?.floatingLabelsData.get(featureId)
+      const baked = bakedReach(labels, fontSize)
+      const reach =
+        baked.right > edges.right - 1 || baked.bottom > edges.bottom - 1
+          ? stackReach(labels, fontSize, fontFamily)
+          : undefined
+      const reachesEdge =
+        !!reach &&
+        (reach.right > edges.right - 0.5 || reach.bottom > edges.bottom - 0.5)
+      if (reach && reachesEdge) {
+        widest = Math.max(widest, reach.width)
+      }
       drawn.push({
         featureId,
         parentId: labelData?.parentFeatureId,
         rowTop: labelData?.topY,
         labels,
         region,
+        reachesEdge,
+        reachRight: baked.right,
       })
     },
     cullBand,
   )
-  let occupied:
-    | {
-        bodies: ReturnType<typeof featureBodyBoxes>
-        labels: ReturnType<typeof labelBoxes>
-      }
-    | undefined
-  const occupiedBoxes = () => {
-    occupied ??= {
-      bodies: featureBodyBoxes(
-        regions,
-        dataMap,
-        new Set(
-          drawn.flatMap(({ featureId, parentId, labels }) =>
-            labels.length === 0
-              ? []
-              : parentId === undefined
-                ? [featureId]
-                : [featureId, parentId],
-          ),
-        ),
-      ),
-      labels: drawn.flatMap(({ featureId, labels }) =>
-        labelBoxes(featureId, labels, fontSize, fontFamily).filter(
-          box => box.right < edges.right + 0.5,
-        ),
-      ),
-    }
-    return occupied
-  }
-  for (const { featureId, parentId, rowTop, labels, region } of drawn) {
+  const stripLeft = edges.right - widest
+  const bodies =
+    widest > 0
+      ? featureBodyBoxes(
+          regions,
+          dataMap,
+          stripLeft,
+          cullBand ?? {
+            top: Number.NEGATIVE_INFINITY,
+            bottom: Number.POSITIVE_INFINITY,
+          },
+        )
+      : []
+  const staying =
+    widest > 0
+      ? drawn
+          .filter(d => d.reachRight > stripLeft)
+          .flatMap(({ featureId, labels }) =>
+            labelBoxes(featureId, labels, fontSize, fontFamily),
+          )
+          .filter(box => box.right > stripLeft && box.right < edges.right + 0.5)
+      : []
+  const fit = ({
+    featureId,
+    parentId,
+    rowTop,
+    labels,
+    region,
+  }: (typeof drawn)[number]) => {
+    let movedTo: PxBox | undefined
     const kept = labelsWithinEdges(
       labels,
       { ...edges, left: region.screenStartPx + LABEL_EDGE_GUTTER_PX },
       fontSize,
       fontFamily,
       box => {
-        const { bodies, labels: others } = occupiedBoxes()
         const fromRow = { ...box, top: Math.min(box.top, rowTop ?? box.top) }
-        return (
+        const free =
           !bodies.some(
             body =>
               body.owner !== featureId &&
               body.owner !== parentId &&
-              boxesOverlap(body, body.named ? box : fromRow),
+              boxesOverlap(body, fromRow),
           ) &&
-          !others.some(
+          !staying.some(
             other => other.owner !== featureId && boxesOverlap(other, box),
           )
-        )
+        movedTo = free ? box : undefined
+        return free
       },
     )
-    occupied?.labels.push(...labelBoxes(featureId, kept, fontSize, fontFamily))
-    emit(kept, featureId, region)
+    return { kept, movedTo }
+  }
+  const fitted = drawn.map(d => (d.reachesEdge ? fit(d) : undefined))
+  const clashes = (i: number) => {
+    const box = fitted[i]?.movedTo
+    return (
+      !!box &&
+      fitted.some((other, j) => {
+        const theirs = other?.movedTo
+        return j !== i && !!theirs && boxesOverlap(box, theirs)
+      })
+    )
+  }
+  for (const [i, d] of drawn.entries()) {
+    const kept = clashes(i)
+      ? labelsWithinEdges(
+          d.labels,
+          { ...edges, left: d.region.screenStartPx + LABEL_EDGE_GUTTER_PX },
+          fontSize,
+          fontFamily,
+          () => false,
+        )
+      : (fitted[i]?.kept ?? d.labels)
+    emit(kept, d.featureId, d.region)
   }
 }
 
@@ -709,7 +796,8 @@ const GEOMETRY_ONLY_COLORS: LabelColors = {
 
 /**
  * Every feature's labels as the screen places them across `regions`, fitted
- * to a view `right` px wide: the geometry alone, which a highlight box and a
+ * to a view `right` px wide and culled to the rows `cullBand` spans: the
+ * geometry alone, which a highlight box and a
  * label hit test read, so neither can part from the label drawn.
  */
 export function placeDisplayLabels(
@@ -717,6 +805,7 @@ export function placeDisplayLabels(
   dataMap: ReadonlyMap<number, FeatureDataResult>,
   context: LabelPlacementContext,
   right: number,
+  cullBand?: LabelCullBand,
 ) {
   const out: PlacedFeatureLabels[] = []
   forEachFittedLabel(
@@ -734,6 +823,7 @@ export function placeDisplayLabels(
         })
       }
     },
+    cullBand,
   )
   return out
 }

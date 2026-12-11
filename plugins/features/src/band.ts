@@ -51,7 +51,11 @@ export {
   paintFeatureBandLabels,
   paintPlacedBandLabels,
 } from './LinearBasicDisplay/components/paintFeatureBand.ts'
-export { placeDisplayLabels } from './LinearBasicDisplay/components/labelPositioning.ts'
+export {
+  labelCullBand,
+  labelScrollBucket,
+  placeDisplayLabels,
+} from './LinearBasicDisplay/components/labelPositioning.ts'
 export { htmlToPlainText } from './LinearBasicDisplay/components/hoverReadout.ts'
 export {
   drawnLabelTexts,

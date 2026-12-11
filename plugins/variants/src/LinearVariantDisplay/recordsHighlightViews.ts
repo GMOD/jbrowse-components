@@ -5,6 +5,8 @@ import {
   drawnLabelTexts,
   featureHighlightInk,
   featuresNamedInk,
+  labelCullBand,
+  labelScrollBucket,
   placeDisplayLabels,
   resolveFeatureHighlights,
 } from '@jbrowse/plugin-features/band'
@@ -58,6 +60,10 @@ export function recordsHighlightViews(self: RecordsHighlightHost) {
         self.recordsLaidOutDataMap,
         { ...self.recordsRenderedLabels, showSubfeatureLabels: false },
         self.canvasWidthPx,
+        labelCullBand(
+          labelScrollBucket(self.recordsScrollTop),
+          self.topBands.reserved.records,
+        ),
       )
     },
     /**

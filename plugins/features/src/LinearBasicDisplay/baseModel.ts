@@ -72,6 +72,7 @@ import { colorViews } from './colorViews.ts'
 import { labelColors } from './components/labelColors.ts'
 import {
   forEachDisplayLabel,
+  labelCullBand,
   labelScrollBucket,
   placeDisplayLabels,
 } from './components/labelPositioning.ts'
@@ -668,6 +669,7 @@ export default function baseStateModelFactory(
               self.renderDataMap,
               self.renderedLabels,
               self.canvasWidthPx,
+              labelCullBand(self.labelScrollBucket, self.height),
             )
           : []
       },

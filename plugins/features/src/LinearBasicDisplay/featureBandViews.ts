@@ -115,39 +115,19 @@ export interface FeatureBandHost {
 
 interface HitIndexSource {
   laidOutDataMap: ReadonlyMap<number, FeatureDataResult>
-  renderedLabels: LabelPlacementContext
 }
 
 // `bpPerPx` is the layout's, the throttled `coarseBpPerPx` the rows were
 // packed at. Per region, since the incremental layout keeps an unchanged
 // region's object and a Flatbush rebuild costs a Hilbert sort.
 function createHitIndexes(self: FeatureBandHost, band: HitIndexSource) {
-  const sameInputs = sameAsLast<{
-    bpPerPx: number
-    showLabels: boolean
-    showDescriptions: boolean
-    fontSize: number
-  }>()
+  const sameInputs = sameAsLast<{ bpPerPx: number }>()
   return {
     flatbush: createEncodeMemo(
       () => band.laidOutDataMap,
-      () => {
-        const { showLabels, showDescriptions, fontSize } = band.renderedLabels
-        return sameInputs({
-          bpPerPx: self.layoutInputs.bpPerPx,
-          showLabels,
-          showDescriptions,
-          fontSize,
-        })
-      },
-      (data, { bpPerPx, ...labels }, idx): FlatbushRegionIndexes => ({
-        feature: buildFeatureFlatbushIndex(
-          data.flatbushItems,
-          data.floatingLabelsData,
-          bpPerPx,
-          self.rpcDataMap.get(idx)?.reversed === true,
-          labels,
-        ),
+      () => sameInputs({ bpPerPx: self.layoutInputs.bpPerPx }),
+      (data, { bpPerPx }): FlatbushRegionIndexes => ({
+        feature: buildFeatureFlatbushIndex(data.flatbushItems, bpPerPx),
         subfeature: buildSubfeatureFlatbushIndex(data.subfeatureInfos),
       }),
     ),

@@ -183,6 +183,7 @@ const FeatureBody = observer(function FeatureBody({
       canvasY + model.scrollTop,
       {
         placement: model.labelPlacement,
+        dataMap: model.renderDataMap,
         fontSize: model.renderedLabels.fontSize,
       },
     )
