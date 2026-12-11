@@ -55,7 +55,7 @@ sudo apt install samtools tabix
 # or conda, which has every tool above
 conda install -c bioconda -c conda-forge samtools htslib minigraph gfatools
 # any platform
-# gfa-to-tabix 5.2.0 or later
+# gfa-to-tabix 5.3.0 or later
 cargo install gfa-to-tabix
 ```
 

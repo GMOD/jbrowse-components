@@ -58,7 +58,7 @@ wget -P ~/.local/bin \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat
 chmod +x ~/.local/bin/bedGraphToBigWig ~/.local/bin/datasets ~/.local/bin/dataformat
 # any platform
-# gfa-to-tabix 5.2.0 or later
+# gfa-to-tabix 5.3.0 or later
 cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```

@@ -141,7 +141,7 @@
   },
   "gfa-to-tabix": {
     "cargo": "gfa-to-tabix",
-    "minVersion": "5.2.0"
+    "minVersion": "5.3.0"
   },
   "biopython": {
     "pip": "biopython",

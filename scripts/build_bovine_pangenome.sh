@@ -35,7 +35,7 @@
 # written from the same P lines, is what says which assembly takes which path.
 #
 # Requires: curl, tar, md5sum, python3, gfatools, vg, vcfbub, gawk (as `awk`), sort,
-#           gzip, bgzip/tabix (htslib), node (npx) and gfa-to-tabix 5.2.0 or later,
+#           gzip, bgzip/tabix (htslib), node (npx) and gfa-to-tabix 5.3.0 or later,
 #           for the index, the coarse tier and the walk file
 # Usage:    bash scripts/build_bovine_pangenome.sh [outdir]
 #

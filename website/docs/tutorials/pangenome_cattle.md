@@ -62,7 +62,7 @@ sudo apt install tabix minimap2 samtools
 conda install -c bioconda -c conda-forge htslib vg vcfbub gfatools minimap2 \
   samtools liftoff agc
 # any platform
-# gfa-to-tabix 5.2.0 or later
+# gfa-to-tabix 5.3.0 or later
 cargo install gfa-to-tabix
 ```
 

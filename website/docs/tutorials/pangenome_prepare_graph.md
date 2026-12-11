@@ -51,7 +51,7 @@ sudo apt install tabix bcftools
 conda install -c bioconda -c conda-forge htslib bcftools gfatools minigraph \
   vg
 # any platform
-# gfa-to-tabix 5.2.0 or later
+# gfa-to-tabix 5.3.0 or later
 cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```

@@ -34,7 +34,7 @@
 #
 # Requires: datasets (NCBI datasets CLI), unzip, python3, gawk (as `awk`),
 #           sort, gzip, coreutils, curl, bgzip and tabix (htslib), minigraph,
-#           gfatools, gfa-to-tabix (5.2 or later), k8, bcftools, minimap2,
+#           gfatools, gfa-to-tabix (5.3 or later), k8, bcftools, minimap2,
 #           liftoff, miniprot, and the jbrowse CLI (or npx, which fetches it)
 # Usage:    bash scripts/build_rice_pangenome.sh [outdir]
 #           THREADS=8 bash scripts/build_rice_pangenome.sh /mnt/sdb/rice

@@ -31,7 +31,7 @@
 #
 # Requires: datasets (NCBI datasets CLI), unzip, python3, gawk (as `awk`),
 #           sort, gzip, coreutils, curl, bgzip and tabix (htslib), minigraph,
-#           gfatools, gfa-to-tabix (5.2 or later), k8, bcftools
+#           gfatools, gfa-to-tabix (5.3 or later), k8, bcftools
 # Usage:    bash scripts/build_fly_pangenome.sh [outdir]
 #           THREADS=8 bash scripts/build_fly_pangenome.sh /mnt/sdb/fly
 #           FETCH_ONLY=1 ... downloads and writes graph/*.pansn.fa, then stops

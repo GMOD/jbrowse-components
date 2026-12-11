@@ -80,7 +80,7 @@ wget -P ~/.local/bin \
   https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/twoBitToFa
 chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat ~/.local/bin/twoBitToFa
 # any platform
-# gfa-to-tabix 5.2.0 or later
+# gfa-to-tabix 5.3.0 or later
 cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```

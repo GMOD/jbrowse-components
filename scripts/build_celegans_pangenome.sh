@@ -39,7 +39,7 @@
 # Requires: datasets (NCBI datasets CLI), unzip, python3, gawk (as `awk`),
 #           sort, gzip, coreutils, curl, bgzip and tabix (htslib), minimap2,
 #           fasterq-dump (sra-tools), purge_dups, minigraph, gfatools,
-#           gfa-to-tabix (5.2 or later), k8, bcftools, liftoff
+#           gfa-to-tabix (5.3 or later), k8, bcftools, liftoff
 # Usage:    bash scripts/build_celegans_pangenome.sh [outdir]
 #           THREADS=8 bash scripts/build_celegans_pangenome.sh /mnt/sdb/worm
 #           FETCH_ONLY=1 ... downloads, purges, runs the QC and writes

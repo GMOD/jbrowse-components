@@ -49,8 +49,8 @@ JBrowse 5 development build until JBrowse 5 ships. We welcome your
   [tomato page](https://genomes.jbrowse.org/pangenomes/tomato) already loads it
 - to build the graph and the walk file:
   [`minigraph`](https://github.com/lh3/minigraph), gfatools, htslib (`bgzip`,
-  `tabix`) and [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) 5.3.0 or
-  later, whose `from-gaf` writes the walks
+  `tabix`) and [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix), whose
+  `from-gaf` writes the walks
 - to build the stacks: [`minimap2`](https://github.com/lh3/minimap2),
   [`samtools`](https://www.htslib.org/),
   [Liftoff](https://github.com/agshumate/Liftoff) and NCBI's `datasets`
@@ -69,7 +69,7 @@ wget -P ~/.local/bin \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat
 chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat
 # any platform
-# gfa-to-tabix 5.2.0 or later
+# gfa-to-tabix 5.3.0 or later
 cargo install gfa-to-tabix
 ```
 

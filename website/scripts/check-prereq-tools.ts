@@ -160,7 +160,7 @@ function typedFloors(prose: string) {
       FLOORED.filter(
         tool =>
           block.includes(tool) &&
-          /(?<![\w.])v?\d+\.\d+(\.\d+)?(\+| or (later|newer))/.test(block),
+          /(?<![\w.])v?\d+\.\d+(\.\d+)?(\+|\s+or\s+(later|newer))/.test(block),
       ),
     )
 }
