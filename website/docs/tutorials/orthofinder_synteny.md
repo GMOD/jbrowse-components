@@ -388,7 +388,7 @@ unnecessary:
 }
 ```
 
-<Figure caption="A rice window over four grass lanes from one orthogroups track, each with the gene models annotated in that genome." src="/img/multiway_synteny/grasses_rice_lanes.png" />
+<Figure caption="A rice window over four grass lanes from one orthogroups track, each with the gene models annotated in that genome; ribbons are blue where a lane runs inverted against the lane above." src="/img/multiway_synteny/grasses_rice_lanes.png" />
 
 A stacked view shows both maize copies at once. **Advanced → Launch → Linear
 synteny view (visible region)** in the lane track menu offers a full row per
@@ -426,7 +426,7 @@ Open melanogaster at `3L:5,789,000-5,931,000` with the
 [multi-way synteny display](/docs/user_guides/multiway_synteny_display), which
 draws a lane per fly.
 
-<Figure caption="Melanogaster 3L over four Drosophila lanes from one orthogroups track." src="/img/multiway_synteny/drosophila_lanes.png" />
+<Figure caption="Melanogaster 3L over four Drosophila lanes from one orthogroups track, ribbons blue where a lane runs inverted against the lane above." src="/img/multiway_synteny/drosophila_lanes.png" />
 
 ## Open an orthogroup's alignment and gene tree {#orthogroup-alignments}
 

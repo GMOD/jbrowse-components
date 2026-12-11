@@ -18,7 +18,33 @@ import {
   portalLaunchFewLanes,
 } from './genomes_pangenome.ts'
 
-import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
+import type {
+  ScreenshotAction,
+  ScreenshotSpec,
+} from '../screenshot-spec-types.ts'
+
+// The floating key sits at a band's top right, over ribbons; a figure whose
+// caption or prose names the ribbon colors hides it.
+const FLOATING_LEGEND = '[data-testid="floating-legend"]'
+
+// Shrinks each gene track's isoform chip to its icon. A chip still showing
+// its label carries no aria-label; the icon it shrinks to does, so each pass
+// opens the next unread one.
+const readEveryIsoformNotice = (count: number): ScreenshotAction[] =>
+  Array.from({ length: count }).flatMap(() => [
+    {
+      type: 'click' as const,
+      selector: '[data-testid="track-control-isoform"]:not([aria-label])',
+    },
+    { type: 'waitForText' as const, text: 'Representative transcript' },
+    { type: 'press' as const, key: 'Escape' },
+    {
+      type: 'waitForText' as const,
+      text: 'Representative transcript',
+      hidden: true,
+    },
+    { type: 'delay' as const, ms: 300 },
+  ])
 
 const HG38_CHR2_FUSION = 'chr2:112,100,000-115,100,000'
 // Down the tree from human, so breaks and flips grow top to bottom.
@@ -250,6 +276,7 @@ function tnnt3StarSession() {
             trackId: 'hg38_liftOver_multiway',
             rows: { sort: lanes, kept: lanes },
             ribbons: { encoding: { color: 'strand' } },
+            legend: { show: false },
             height: (lanes.length + 1) * 60,
           },
         ],
@@ -1190,6 +1217,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
                 rows: {
                   sort: ['simulans', 'yakuba', 'pseudoobscura', 'virilis'],
                 },
+                legend: { show: false },
                 height: 480,
               },
             ],
@@ -1625,6 +1653,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
     mode: 'url',
     name: 'multiway_synteny/grasses_rice_lanes',
     url: GRASSES_RICE_LANES,
+    // the launch tour shares the session and keeps its key
+    hideSelectors: [FLOATING_LEGEND],
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 120000,
     viewportHeight: 700,
@@ -1868,6 +1898,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
     ),
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 120000,
+    actions: readEveryIsoformNotice(3),
     annotations: [
       {
         type: 'text',
@@ -1932,6 +1963,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
     // 120s times out on a GPU-less CI runner
     readyTimeout: 300000,
     viewportHeight: 640,
+    // the row controls cover 7B and 7D at the right edge
+    hideSelectors: ['[data-testid="lgv-mini-controls"]'],
   },
 
   // Re-derive the counts with
@@ -2012,6 +2045,9 @@ export const syntenySpecs: ScreenshotSpec[] = [
             collapseEmptyRows: true,
             levelHeights: [430],
             mark: { interpolate: 'linear' },
+            // the blocks' 1D chips label ribbons whose mates lie on the 1D
+            // the view leaves out
+            ...(source === 'blocks' ? { offscreen: { show: false } } : {}),
           },
         ],
       },
