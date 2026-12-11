@@ -296,14 +296,15 @@ MCScanX_h x -a -b 2 -s 10 -m 24 -g 0
 ```
 
 Convert the blocks to PAF, one line per block, with each sequence named for its
-assembly (`wheat#1#1A`). For wheat the build script adds
-`--drop-overlapped-blocks`, which keeps the densest of any blocks that overlap
-on either genome:
+assembly (`wheat#1#1A`):
 
 <!-- from: scripts/build_orthofinder_synteny.sh -->
 
 ```bash
-orthologs2jbrowse mcscanx --gff x.gff --collinearity x.collinearity \
+# --drop-overlapped-blocks: keep the densest of any blocks that overlap on
+# either genome; the build script passes it for the wheat set only
+orthologs2jbrowse mcscanx --drop-overlapped-blocks \
+  --gff x.gff --collinearity x.collinearity \
   --species aa=wheat --species bb=durum \
   --paf wheat.durum.paf \
   --chrom-sizes wheat=wheat.chrom.sizes \
