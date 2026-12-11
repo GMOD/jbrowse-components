@@ -132,7 +132,7 @@ folded into the reference, so the whole chromosome fits. A curve of segments per
 bubble (how many pieces of sequence each bubble holds) shows how much the
 haplotypes disagree at each locus.
 
-<Figure caption="GRCh38 chr1 with the cytogenetic bands, three of the HPRC page's chr1 examples, segments per bubble as a blue curve, and the coarse tier, the graph with variants under 10 kb folded into the reference, as gold segments." src="/img/pangenome/hprc_whole_chromosome.png" />
+<Figure caption="GRCh38 chr1 with the cytogenetic bands, the amylase, 1q21.1 and CFHR loci as landmarks, segments per bubble as a blue curve, and the coarse tier, the graph with variants under 10 kb folded into the reference, as gold segments." src="/img/pangenome/hprc_whole_chromosome.png" />
 
 ## Open C4 as a force-directed graph
 

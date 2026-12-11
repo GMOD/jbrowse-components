@@ -294,13 +294,13 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     name: 'pangenome/hprc_whole_chromosome',
     url: sessionSpec(HPRC_CONFIG, {
       sessionTracks: [
-        // The page's three chr1 loci, from those figures' own constants. They
+        // Three chr1 loci with large structural variants, as landmarks. They
         // rank in the top 2% of bubbles, not the tallest. A FeatureTrack, since
         // a highlight is a 0.7 px hairline at this span.
         {
           type: 'FeatureTrack',
           trackId: 'hprc_chr1_loci',
-          name: 'Loci this page opens on chr1',
+          name: 'Landmark loci on chr1',
           assemblyNames: ['hg38'],
           adapter: {
             type: 'FromConfigAdapter',
