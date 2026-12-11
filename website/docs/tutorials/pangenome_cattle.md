@@ -353,8 +353,9 @@ shifts both the PAF and the genes back onto each assembly's own contig:
 <!-- from: scripts/build_bovine_lanes.sh omits: -u -->
 
 ```bash
-# -a 0.9 -s 0.9: below 90% coverage or exon identity, Liftoff marks a gene
-#   low_identity=True
+# -a 0.9: a gene whose exons align over less than 90% of their length is
+#   marked partial_mapping=True
+# -s 0.9: one whose exons align below 90% identity is marked low_identity=True
 liftoff -g window.genes.gff -o stretch.liftoff.gff3 -a 0.9 -s 0.9 \
   stretch.fa window.fa
 ```
@@ -362,7 +363,7 @@ liftoff -g window.genes.gff -o stretch.liftoff.gff3 -a 0.9 -s 0.9 \
 The script then drops every gene marked `low_identity=True`, with its
 transcripts and exons, so a gene the assembly lacks is not drawn on a paralog:
 gaur's _TAS2R46_ otherwise lands on another bitter taste receptor at 81%
-identity.
+identity. A gene marked only `partial_mapping=True` stays.
 
 Each lane needs its assembly, which the track reads from a chromosome sizes
 file, and the genes placed on it. Angus's are below, and every other lane's

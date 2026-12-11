@@ -258,8 +258,8 @@ PY
     read -r contig start _ < <(awk -F'\t' -v l="$locus" -v c="$code" '$1==l && $2==c {print $3, $4, $5}' loci/regions.tsv)
     sed '1s/.*/>stretch/' "loci/$locus.$code.fa" >"loci/$locus.$code.stretch.fa"
     rm -rf "loci/$locus.$code.liftoff"
-    # -a 0.9 -s 0.9: coverage and exon identity of 90%, below which Liftoff
-    #   marks a gene low_identity=True
+    # -a 0.9: exon coverage below which Liftoff marks a gene partial_mapping=True
+    # -s 0.9: exon identity below which it marks a gene low_identity=True
     liftoff -g "loci/$locus.genes.gff" -o "loci/$locus.$code.liftoff.gff3" -a 0.9 -s 0.9 \
       -u "loci/$locus.$code.unmapped.txt" -dir "loci/$locus.$code.liftoff" -p "$THREADS" \
       "loci/$locus.$code.stretch.fa" "loci/$locus.window.fa" >"loci/$locus.$code.liftoff.log" 2>&1

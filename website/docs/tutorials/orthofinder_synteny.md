@@ -264,7 +264,8 @@ pair an orthogroup holds between wheat and durum:
 
 ```bash
 # every wheat-durum pair in an orthogroup, each copy of a duplicated gene
-# included, so MCScanX_h chains whichever copies keep their order
+# included, so MCScanX_h chains whichever copies keep their order; a cell of
+# more than 4 genes is a gene family and is left out
 orthologs2jbrowse orthofinder Orthogroups.tsv -o wheat.durum.blocks \
   --bed wheat=wheat.bed --bed durum=durum.bed \
   --homology wheat:durum=x.homology --max-copies 4
