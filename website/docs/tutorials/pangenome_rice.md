@@ -144,7 +144,7 @@ the reference's first. The display config:
       "records": {
         "labels": {
           "name": { "show": false },
-          "description": "jexl:replaceAll(feature.INFO.ALEN + '', ',', ', ') + ' bp'"
+          "description": "jexl:join(', ', feature.INFO.ALEN) + ' bp'"
         }
       }
     }
