@@ -701,3 +701,28 @@ test('the gene and ribbon no-value rows are one row when one grey, and keep thei
       : [],
   ).toEqual([NO_VALUE_LABEL])
 })
+
+test('a gene no-value row that also holds a value keeps that value, so a ribbon color clash on it keeps the sections apart', () => {
+  const genes: ColorScale = {
+    kind: 'categorical',
+    id: 'genes',
+    title: 'Gene group',
+    entries: [
+      {
+        value: '',
+        values: ['', 'x'],
+        label: 'Other',
+        color: '#afafaf',
+        missing: true,
+      },
+    ],
+  }
+  const ribbons = ribbonColorScales(
+    'group',
+    { group: { labels: ['x'], colors: { x: '#ff0000' }, missing: false } },
+    { slotColor: RIBBON_GREY, paint: {} },
+  )
+  expect(
+    mergeSharedFieldKey([genes, ...ribbons], 'group').map(s => s.id),
+  ).toEqual(['genes', 'ribbons'])
+})

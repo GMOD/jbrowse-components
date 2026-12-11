@@ -420,7 +420,7 @@ export function declaresOneKey(genes: DeclaredColor, ribbons: DeclaredColor) {
 }
 
 function valuesOf(entry: CategoricalEntry) {
-  return entry.missing ? [''] : (entry.values ?? [entry.value])
+  return entry.values ?? [entry.missing ? '' : entry.value]
 }
 
 function chipColorKey(color: string) {
