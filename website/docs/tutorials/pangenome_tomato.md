@@ -15,7 +15,7 @@ branching gene _STM3_, every jointless fresh-market accession carries the
 single-copy allele sb1, and processing lines carry sb1 and a 22 kb tandem
 duplication about equally
 ([Alonge et al. 2020](https://doi.org/10.1016/j.cell.2020.05.021)). We find each
-one in 19 tomato and wild _Solanum_ assemblies aligned with `minigraph` into a
+one in tomato and wild _Solanum_ assemblies aligned with `minigraph` into a
 graph on Micro-Tom (SLM_r2.1), most of them from the telomere-to-telomere
 super-pangenome of
 [Shi et al. (2026)](https://doi.org/10.1038/s41588-026-02508-y).
@@ -276,7 +276,7 @@ copy:
 }
 ```
 
-<Figure caption="CSR in Micro-Tom, TS-623, Heinz1706 and M82, each aligned to the row below by minimap2. The white wedge between TS-623 and Heinz1706 is the CSR-D deletion at the 3' end of CSR (LOC101262990); Liftoff places 47% of the gene on Heinz1706 and M82." src="/img/multiway_synteny/tomato_csr_stack.png" />
+<Figure caption="CSR in Micro-Tom, TS-623, Heinz1706 and M82, each aligned to the row below by minimap2. The white wedge between TS-623 and Heinz1706 is the CSR-D deletion at the 3' end of CSR (LOC101262990), and Liftoff's CSR on Heinz1706 and M82 is shorter." src="/img/multiway_synteny/tomato_csr_stack.png" />
 
 ## Count SlKLUH copies at fw3.2
 
@@ -290,7 +290,7 @@ be RefSeq's LOC101258933, which RefSeq describes as cytochrome P450 78A5-like
 - Type `chr3:61,640,001-61,680,000` into the location box, with the same three
   tracks on.
 
-<Figure caption="SlKLUH (LOC101258933) on Micro-Tom. Two thin walks, of 68.9 and 114 kb, leave Micro-Tom's path at the left of the window and run past the pane's lower edge: sequence a few assemblies have there and Micro-Tom lacks." src="/img/pangenome/tomato_fw32_graph.png" />
+<Figure caption="SlKLUH (LOC101258933) on Micro-Tom. Two thin walks leave Micro-Tom's path at the left of the window and run past the pane's lower edge: sequence a few assemblies have there and Micro-Tom lacks." src="/img/pangenome/tomato_fw32_graph.png" />
 
 In the stack, each copy is a gene model on its row:
 
@@ -351,7 +351,7 @@ M82 assembly, as Alonge et al. report for _STM3_.
 - Type `chr1:81,276,001-81,316,000` into the location box, with the same three
   tracks on.
 
-<Figure caption="STM3 (LOC101259089) and TM3 (LOC544075) on Micro-Tom. The bubble over them has paths of 14,123 to 70,498 bp; on the graph, walks of 44.6 and 44.9 kb leave Micro-Tom's path through sequence it lacks, the second as long as Heinz1706's two extra copies of the unit." src="/img/pangenome/tomato_sb1_graph.png" />
+<Figure caption="STM3 (LOC101259089) and TM3 (LOC544075) on Micro-Tom. On the graph, two long walks leave Micro-Tom's path through sequence it lacks." src="/img/pangenome/tomato_sb1_graph.png" />
 
 The session below stacks Micro-Tom over TS-60, M82 and Heinz1706, with each
 assembly's copies of _STM3_ as gene models on its row:
@@ -395,7 +395,7 @@ assembly's copies of _STM3_ as gene models on its row:
 }
 ```
 
-<Figure caption="sb1 in Micro-Tom, TS-60, M82 and Heinz1706, each aligned to the row below. Micro-Tom and TS-60 have one copy of STM3 (LOC101259089), M82 two and Heinz1706 three, each extra copy 22.5 kb on from the last. Heinz1706's count is ours; Alonge et al.'s Heinz 4.0 has gaps here." src="/img/multiway_synteny/tomato_sb1_stack.png" />
+<Figure caption="sb1 in Micro-Tom, TS-60, M82 and Heinz1706, each aligned to the row below. Micro-Tom and TS-60 have one copy of STM3 (LOC101259089), M82 two and Heinz1706 three. Heinz1706's count is ours; Alonge et al.'s Heinz 4.0 has gaps here." src="/img/multiway_synteny/tomato_sb1_stack.png" />
 
 ## Reproduce it end to end
 
@@ -405,7 +405,7 @@ downloads the assemblies and builds the graph, and
 builds the stacks from the assemblies the first one downloads. They run on
 Linux, since they need GNU tools; the graph took 6.9 hours of `minigraph` time
 on 8 threads, and `FETCH_ONLY=1` stops the first script after the download,
-which keeps about 35 GB of sequence for the 20 assemblies. The second script:
+which keeps about 35 GB of sequence. The second script:
 
 - cuts Micro-Tom's window at each locus, and the stretch of each other
   assembly's chromosome that aligns to it
@@ -459,7 +459,7 @@ Micro-Tom's window and the rows top to bottom, Micro-Tom first.
 
 - Shi et al. (2026).
   [A tomato telomere-to-telomere super-pangenome empowers stress resilience breeding](https://doi.org/10.1038/s41588-026-02508-y),
-  the source of 15 of the assemblies.
+  the source of most of the assemblies.
 - Li et al. (2020).
   [The design and construction of reference pangenome graphs with minigraph](https://doi.org/10.1186/s13059-020-02168-z)
 - Mu et al. (2017).
