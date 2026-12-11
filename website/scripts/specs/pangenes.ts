@@ -8,11 +8,13 @@ import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
 const PANGENES_CONFIG =
   'https://jbrowse.org/demos/arabidopsis_pangenes/config.json'
 
-// RPS5 (AT1G12220) and its two core neighbours on Col-0
-const RPS5_LOC = 'Chr1:4,128,000-4,172,000'
+// RPS5 (AT1G12220) and its core neighbours on Col-0, starting in the
+// intergenic gap at 4,112,656-4,118,278 so the row labels cover no gene
+const RPS5_LOC = 'Chr1:4,114,500-4,172,000'
 
-// wider on the right, so the lanes' key clears AT1G12260's label
-const RPS5_LANES_LOC = 'Chr1:4,128,000-4,175,000'
+// ends in the gap at 4,167,833-4,174,503, so both keys sit over no gene and
+// no ribbon
+const RPS5_LANES_LOC = 'Chr1:4,128,000-4,174,000'
 
 // carriers first, then the accessions lacking RPS5, so like lanes sit together
 const RPS5_LANES = [

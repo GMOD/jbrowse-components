@@ -231,7 +231,7 @@ The matrix is a feature track on the anchor, a row per `sample`:
 We'll open Col-0 at _RPS5_ (AT1G12220) with the accessions as lanes under its
 genes:
 
-- Navigate to `Chr1:4,128,000-4,175,000` on Col-0.6909 and turn on **Col-0.6909
+- Navigate to `Chr1:4,128,000-4,174,000` on Col-0.6909 and turn on **Col-0.6909
   genes, by pan-gene class**.
 - Turn on **Pan-genes, 1001G+ consensus annotation** and pick **Display types →
   Multi-way synteny display**.
@@ -246,7 +246,7 @@ genes:
       {
         "type": "LinearGenomeView",
         "assembly": "Col-0.6909",
-        "loc": "Chr1:4,128,000-4,175,000",
+        "loc": "Chr1:4,128,000-4,174,000",
         "tracks": [
           "Col-0.6909_pangenes",
           {
@@ -287,8 +287,10 @@ genes:
 
 ## Draw every accession's presence or absence
 
-We'll turn on the matrix over the same window, one row per accession:
+We'll turn on the matrix, one row per accession, over a window widened to the
+left:
 
+- Navigate to `Chr1:4,114,500-4,172,000`.
 - Turn on **Pan-gene presence/absence on Col-0, one row per accession**.
 - Order the rows by listing accessions in `rows.sort`, those with _RPS5_ first.
 
@@ -300,7 +302,7 @@ We'll turn on the matrix over the same window, one row per accession:
       {
         "type": "LinearGenomeView",
         "assembly": "Col-0.6909",
-        "loc": "Chr1:4,128,000-4,172,000",
+        "loc": "Chr1:4,114,500-4,172,000",
         "tracks": [
           "Col-0.6909_pangenes",
           {
