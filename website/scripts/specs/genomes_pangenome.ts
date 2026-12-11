@@ -164,7 +164,7 @@ export const genomesPangenomeSpecs: ScreenshotSpec[] = [
     readySelector: FORMS_MAP,
     readyTimeout: 180000,
     viewportWidth: 1100,
-    viewportHeight: 850,
+    viewportHeight: 640,
     liveLabel: 'Open the HPRC page',
     diffThreshold: 0.02,
     annotations: [
