@@ -75,6 +75,10 @@ npx @jbrowse/capture --instance http://localhost:3000 \
   --loc chr17:43,044,000-43,126,000 --track sample -o out.png
 ```
 
+To try a session spec that uses settings newer than the installed release, point
+`--instance` at `https://jbrowse.org/code/jb2/main/`.
+`jbrowse.org/code/jb2/latest/` is v4, which capture refuses.
+
 Same origin for app and data, so CORS is not a question. The server must honor
 `Range`: `npx serve` answers `206`, `python3 -m http.server` ignores the header
 and returns the whole file with `200`.

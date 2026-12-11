@@ -45,6 +45,9 @@ npx @jbrowse/capture --genome hg38 --spec spec.json -o out.png
 - `--instance http://localhost:3000` points it at a build of your own, served by
   anything that honors `Range` requests (`npx serve` does,
   `python3 -m http.server` does not).
+- `--instance https://jbrowse.org/code/jb2/main/` points it at the newest build,
+  for a spec that uses settings newer than the release `npx` installed.
+  `jbrowse.org/code/jb2/latest/` is v4, which capture refuses.
 - `--json` prints the result as one object: the URL, what did not settle, the
   `notices` (warning toasts on screen, and WebGL context losses after the page
   was ready), and the session as `jb.sessionSummary()` describes it, including
