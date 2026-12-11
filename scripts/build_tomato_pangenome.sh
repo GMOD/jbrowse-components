@@ -46,14 +46,20 @@
 
 set -euo pipefail
 
-TOOLS="datasets unzip python3 awk sort gzip"
-[ "${FETCH_ONLY:-0}" = 1 ] || TOOLS="$TOOLS bgzip tabix minigraph gfatools gfa-to-tabix"
-for tool in $TOOLS; do
+for tool in datasets unzip python3 awk sort gzip; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "error: '$tool' not found on PATH" >&2
     exit 1
   }
 done
+if [ "${FETCH_ONLY:-0}" != 1 ]; then
+  for tool in bgzip tabix minigraph gfatools gfa-to-tabix; do
+    command -v "$tool" >/dev/null 2>&1 || {
+      echo "error: '$tool' not found on PATH" >&2
+      exit 1
+    }
+  done
+fi
 
 OUT="${1:-tomato_pangenome}"
 mkdir -p "$OUT"

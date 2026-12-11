@@ -323,10 +323,11 @@ for f in scripts:
             src, re.S):
         # One word per argument, except an unquoted $VAR, which splits into an
         # unknown number and makes the count a lower bound rather than a total.
-        # A leading VAR=value is the environment, not an argument.
+        # A leading VAR=value is the environment and a >file the redirect, not
+        # arguments.
         words, exact = 0, True
         for tok in re.findall(r'"[^"]*"|\S+', m.group("args")):
-            if re.match(r"^\w+=", tok):
+            if re.match(r"^\w+=", tok) or re.match(r"^\d*[<>]", tok):
                 continue
             if not tok.startswith('"') and "$" in tok:
                 exact = False
