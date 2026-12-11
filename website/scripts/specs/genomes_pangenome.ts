@@ -9,7 +9,7 @@ import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
 // graphRegionUrl in ~/src/jb2hubs/website/src/components/pangenomeLinks.ts
 // builds the same session; re-copy it when that file moves a window or prop.
 const HPRC_PAGE = 'https://genomes.jbrowse.org/pangenomes/hprc'
-const HPRC_MHC_ANSWER = `${HPRC_PAGE}/?region=${encodeURIComponent('chr6:32,510,001-32,600,000')}`
+const HPRC_DQB1_ANSWER = `${HPRC_PAGE}/?region=${encodeURIComponent('chr6:32,655,001-32,670,000')}`
 export const PORTAL_CONFIG =
   'https://jbrowse.org/pangenome/hprc-grch38/config.json'
 
@@ -160,7 +160,7 @@ export const genomesPangenomeSpecs: ScreenshotSpec[] = [
     mode: 'url',
     name: 'pangenome/genomes_hprc_loci',
     noSession: true,
-    url: HPRC_MHC_ANSWER,
+    url: HPRC_DQB1_ANSWER,
     readySelector: FORMS_MAP,
     readyTimeout: 180000,
     viewportWidth: 1100,
