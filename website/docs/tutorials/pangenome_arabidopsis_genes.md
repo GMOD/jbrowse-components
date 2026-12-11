@@ -183,8 +183,8 @@ all 27 columns:
           "color": {
             "field": "pangene",
             "scale": {
-              "domain": ["core", "dispensable", "private"],
-              "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
+              "domain": ["core", "dispensable"],
+              "range": ["#b8c4d0", "#e6550d"]
             }
           }
         }
@@ -289,8 +289,7 @@ genes:
 We'll turn on the matrix over the same window, one row per accession:
 
 - Turn on **Pan-gene presence/absence on Col-0, one row per accession**.
-- Order the rows by listing accessions in `rows.sort`. The session below lists
-  two, and the figure lists all 27, those with _RPS5_ first.
+- Order the rows by listing accessions in `rows.sort`, those with _RPS5_ first.
 
 ```json session config=https://jbrowse.org/demos/arabidopsis_pangenes/config.json
 {
@@ -305,7 +304,38 @@ We'll turn on the matrix over the same window, one row per accession:
           "Col-0.6909_pangenes",
           {
             "trackId": "pangenes_pav",
-            "rows": { "field": "sample", "sort": ["Col-0.6909", "Sq-1"] },
+            "rows": {
+              "field": "sample",
+              "sort": [
+                "Col-0.6909",
+                "Sq-1",
+                "TueWa1-2",
+                "HSm",
+                "Fly2-2",
+                "T690",
+                "IP-Ven-0",
+                "Qar-8a",
+                "Noveg-3",
+                "Areeiro-1",
+                "ET-86.4",
+                "Rabacal-1",
+                "Tnz-1",
+                "10015",
+                "KBS-Mac-74",
+                "Stiav-1",
+                "Nyl-7",
+                "TRA-01",
+                "Angit-1",
+                "Lerik1-4",
+                "IP-Cum-1",
+                "IP-Pva-1",
+                "IP-Gra-0",
+                "35-1",
+                "85-3",
+                "Elh-2",
+                "Taz-0"
+              ]
+            },
             "height": 420
           }
         ]
