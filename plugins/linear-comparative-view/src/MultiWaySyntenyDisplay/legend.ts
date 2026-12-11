@@ -422,10 +422,56 @@ function valuesOf(entry: CategoricalEntry) {
   return entry.values ?? [entry.value]
 }
 
+function rgbOf(color: string) {
+  return cssColorToABGR(color) & 0xffffff
+}
+
+function chipRgbs(scale: CategoricalScale) {
+  return new Map(
+    scale.entries.flatMap(({ color, ...entry }) =>
+      color === undefined
+        ? []
+        : valuesOf(entry).map((v): [string, number] => [v, rgbOf(color)]),
+    ),
+  )
+}
+
+/** whether every value both sections key takes one chip color in both */
+function chipsAgree(genes: CategoricalScale, ribbons: CategoricalScale) {
+  const geneRgbs = chipRgbs(genes)
+  return [...chipRgbs(ribbons)].every(
+    ([value, rgb]) => !geneRgbs.has(value) || geneRgbs.get(value) === rgb,
+  )
+}
+
+function rowKey(entry: CategoricalEntry) {
+  return entry.color === undefined || KEYED_APART.has(entry.value)
+    ? `value:${entry.value}`
+    : `rgb:${rgbOf(entry.color)}`
+}
+
+function joinedLabel(a: string, b: string) {
+  return [...new Set([...a.split(', '), ...b.split(', ')])].join(', ')
+}
+
+function foldedRow(row: CategoricalEntry, entry: CategoricalEntry) {
+  const known = new Set(valuesOf(row))
+  const added = valuesOf(entry).filter(v => !known.has(v))
+  return added.length > 0
+    ? {
+        ...row,
+        values: [...valuesOf(row), ...added],
+        label: joinedLabel(row.label, entry.label),
+      }
+    : row
+}
+
 /**
- * One section for genes and ribbons whose colors `declaresOneKey`: titled
- * `title`, in the ribbon domain's order, each value once, however many rows
- * of either section carry it. Either section summarized keeps both.
+ * One section for genes and ribbons whose colors `declaresOneKey` and whose
+ * chips give every value they share one color: titled `title`, in the ribbon
+ * domain's order, one row per color naming every value either section paints
+ * in it. Either section summarized, or a shared value in two colors, as a
+ * value outside the domain dealt apart by each, keeps both.
  */
 export function mergeSharedFieldKey(
   scales: readonly ColorScale[],
@@ -434,19 +480,23 @@ export function mergeSharedFieldKey(
   const categorical = scales.filter(isCategorical)
   const genes = categorical.find(s => s.id === 'genes')
   const ribbons = categorical.find(s => s.id === 'ribbons')
-  if (genes && ribbons && !genes.summarize && !ribbons.summarize) {
-    const seen = new Set<string>()
-    const entries = [...genes.entries, ...ribbons.entries].filter(entry => {
-      const fresh = valuesOf(entry).every(v => !seen.has(v))
-      for (const v of valuesOf(entry)) {
-        seen.add(v)
-      }
-      return fresh
-    })
+  if (
+    genes &&
+    ribbons &&
+    !genes.summarize &&
+    !ribbons.summarize &&
+    chipsAgree(genes, ribbons)
+  ) {
+    const rows = new Map<string, CategoricalEntry>()
+    for (const entry of [...genes.entries, ...ribbons.entries]) {
+      const key = rowKey(entry)
+      const row = rows.get(key)
+      rows.set(key, row ? foldedRow(row, entry) : entry)
+    }
     const merged: CategoricalScale = {
       ...genes,
       title,
-      entries,
+      entries: [...rows.values()],
       domain: ribbons.domain ?? genes.domain,
     }
     return scales.flatMap(s =>

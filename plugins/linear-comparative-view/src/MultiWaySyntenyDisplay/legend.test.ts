@@ -27,6 +27,7 @@ import {
 } from './legend.ts'
 
 import type { GlyphHit } from './multiwayRenderTypes.ts'
+import type { CategoricalEntry, ColorScale } from '@jbrowse/core/ui/colorScale'
 
 const hit = (
   uniqueId: string,
@@ -544,7 +545,7 @@ test('a merged key takes a value only ribbons draw, in the ribbon domain order, 
         domain: CLASS_SCALE.domain,
         entries: [
           { value: 'core', label: 'core', color: '#b8c4d0' },
-          { value: 'dispensable', label: 'dispensable', color: '#e6550d' },
+          { value: 'dispensable', label: 'dispensable', color: '#b8c4d0' },
           { value: 'shell', label: 'shell', color: '#999' },
         ],
       },
@@ -560,4 +561,75 @@ test('a merged key takes a value only ribbons draw, in the ribbon domain order, 
   expect(
     genes?.kind === 'categorical' ? genes.entries.map(e => e.value) : [],
   ).toEqual(['private', 'core', 'shell'])
+})
+
+function geneAndRibbonScales(
+  genes: CategoricalEntry[],
+  ribbons: CategoricalEntry[],
+): ColorScale[] {
+  return [
+    { kind: 'categorical', id: 'genes', title: 'Gene pangene', entries: genes },
+    {
+      kind: 'categorical',
+      id: 'ribbons',
+      title: 'Ribbon colors',
+      domain: CLASS_SCALE.domain,
+      entries: ribbons,
+    },
+  ]
+}
+
+test('a ribbon chip naming a value the genes key keeps its other values, on the row of its color', () => {
+  const [merged] = mergeSharedFieldKey(
+    geneAndRibbonScales(
+      [
+        { value: 'core', label: 'core', color: '#b8c4d0' },
+        { value: 'dispensable', label: 'dispensable', color: '#e6550d' },
+      ],
+      [
+        {
+          value: 'dispensable',
+          values: ['dispensable', 'shell'],
+          label: 'dispensable, shell',
+          color: '#e6550d',
+        },
+      ],
+    ),
+    'pangene',
+  )
+  expect(
+    merged?.kind === 'categorical'
+      ? merged.entries.map(e => [e.label, e.values ?? [e.value]])
+      : [],
+  ).toEqual([
+    ['core', ['core']],
+    ['dispensable, shell', ['dispensable', 'shell']],
+  ])
+})
+
+test('a value outside the domain dealt one color for genes and another for ribbons keeps both keys', () => {
+  const scales = geneAndRibbonScales(
+    [
+      { value: 'core', label: 'core', color: '#b8c4d0' },
+      { value: 'cloud', label: 'cloud', color: '#1b9e77' },
+    ],
+    [
+      { value: 'core', label: 'core', color: '#b8c4d0' },
+      { value: 'cloud', label: 'cloud', color: '#d95f02' },
+    ],
+  )
+  expect(mergeSharedFieldKey(scales, 'pangene').map(s => s.id)).toEqual([
+    'genes',
+    'ribbons',
+  ])
+})
+
+test('the same color written two ways is one color', () => {
+  const scales = geneAndRibbonScales(
+    [{ value: 'core', label: 'core', color: '#ff0000' }],
+    [{ value: 'core', label: 'core', color: 'rgb(255, 0, 0)' }],
+  )
+  expect(mergeSharedFieldKey(scales, 'pangene').map(s => s.id)).toEqual([
+    'genes',
+  ])
 })
