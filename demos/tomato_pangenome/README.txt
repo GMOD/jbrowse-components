@@ -96,6 +96,16 @@ Files
     (+ .csi, .tbi)                             both ways: the pangenome configs
                                                read the .tbi
 
+  tomato-microtom-minigraph.MicroTom.walks.gz  each assembly's path through
+    (+ .idx)                                   the graph, from one more mapping
+                                               onto it with minigraph -cxasm
+                                               --vc, turned into walks by
+                                               gfa-to-tabix 5.3.0 from-gaf and
+                                               --walks --refs MicroTom.
+                                               GfaTabixAdapter takes the prefix
+                                               tomato-microtom-minigraph.MicroTom
+                                               as walksUri
+
   sources.sha256.tsv                           name, accession and SHA-256 of
                                                each assembly's genomic.fna
 
@@ -112,7 +122,8 @@ Caveats
     genomes.jbrowse.org pangenome page reads
     (https://jbrowse.org/pangenome/tomato-microtom/sv-states/) recovers
     carriage per bubble by mapping each assembly back with minigraph --call;
-    its own README says how.
+    its own README says how. The walk file recovers each assembly's path the
+    same way, with minigraph --vc.
   - The green-fruited wild species diverge from cultivated tomato enough that
     their bubbles mix sequence divergence with structural change, and they
     often do not align across a bubble at all. A share of the panel is not a

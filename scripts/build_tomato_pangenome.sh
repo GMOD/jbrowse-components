@@ -32,15 +32,15 @@
 #
 # Requires: datasets (NCBI datasets CLI), unzip, python3, gawk (as `awk`),
 #           sort, gzip, coreutils, bgzip and tabix (htslib), minigraph,
-#           gfatools, gfa-to-tabix
+#           gfatools, gfa-to-tabix (5.3.0 or later, for from-gaf)
 # Usage:    bash scripts/build_tomato_pangenome.sh [outdir]
 #           THREADS=8 bash scripts/build_tomato_pangenome.sh /mnt/sdb/tomato
 #           FETCH_ONLY=1 ... downloads and writes graph/*.pansn.fa, then stops
 #           before minigraph, so the fetch can run while the box is busy
 #
-#           VC_MAX_GB=44 caps the memory of each minigraph --vc for the walk
-#           file, which holds the whole graph's index, so an overrun stops the
-#           script
+#           VC_MAX_GB=56 caps the virtual memory of each minigraph --vc for
+#           the walk file, which holds the whole graph's index and peaks at 36
+#           to 44 GB of RAM, so an overrun stops the script
 #
 # Every stage is skipped when its output exists, so a re-run resumes.
 
@@ -62,7 +62,7 @@ mkdir -p ncbi graph logs
 
 export LC_ALL=C
 THREADS="${THREADS:-8}"
-VC_MAX_GB="${VC_MAX_GB:-44}"
+VC_MAX_GB="${VC_MAX_GB:-56}"
 GRAPH=tomato-microtom-minigraph
 REF=MicroTom
 

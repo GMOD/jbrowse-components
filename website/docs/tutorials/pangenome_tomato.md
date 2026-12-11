@@ -47,26 +47,32 @@ JBrowse 5 development build until JBrowse 5 ships. We welcome your
 - the GraphGenomeView plugin, for the `GraphTrack` below. In your own JBrowse,
   [install it from the plugin store](/docs/user_guides/plugin_store); the
   [tomato page](https://genomes.jbrowse.org/pangenomes/tomato) already loads it
+- to build the graph and the walk file:
+  [`minigraph`](https://github.com/lh3/minigraph), gfatools, htslib (`bgzip`,
+  `tabix`) and [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) 5.3.0 or
+  later, whose `from-gaf` writes the walks
 - to build the stacks: [`minimap2`](https://github.com/lh3/minimap2),
   [`samtools`](https://www.htslib.org/),
   [Liftoff](https://github.com/agshumate/Liftoff) and NCBI's `datasets`
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL minimap2,samtools,liftoff,datasets -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,gfatools,htslib,gfa-to-tabix,minimap2,samtools,liftoff,datasets -->
 
 ```bash
 # Debian/Ubuntu
-sudo apt install minimap2 samtools
+sudo apt install tabix minimap2 samtools
 # or conda, which has every tool above
-conda install -c bioconda -c conda-forge minimap2 samtools liftoff \
-  ncbi-datasets-cli
+conda install -c bioconda -c conda-forge minigraph gfatools htslib minimap2 \
+  samtools liftoff ncbi-datasets-cli
 # or Linux x86_64 binaries for the tools apt lacks
 wget -P ~/.local/bin \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/datasets \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat
 chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat
+# any platform
+cargo install gfa-to-tabix
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL minimap2,samtools,liftoff,datasets -->
+<!-- END GENERATED TUTORIAL_INSTALL minigraph,gfatools,htslib,gfa-to-tabix,minimap2,samtools,liftoff,datasets -->
 
 ## The data
 
@@ -424,7 +430,8 @@ bash build_tomato_sv_loci.sh tomato_pangenome tomato_sv_loci   # writes ./tomato
 Run the first script again without `FETCH_ONLY` to build the graph, its bubbles
 and the walk file. The walk file maps each assembly onto the graph once more
 with `minigraph --vc`, one at a time, since each mapping holds the whole graph's
-index in memory; `VC_MAX_GB` (44 by default) caps each one.
+index in memory: each took 16 to 32 minutes on 8 threads and peaked at 36 to 44
+GB of RAM. `VC_MAX_GB` (56 by default) caps each one's virtual memory.
 
 ```bash
 bash build_tomato_pangenome.sh tomato_pangenome   # graph, bubbles and walk file
