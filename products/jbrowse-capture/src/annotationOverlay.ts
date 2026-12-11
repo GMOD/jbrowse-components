@@ -835,6 +835,48 @@ export function drawAnnotationOverlay(
       markerIds.set(color, id)
       return id
     }
+    // A white outline around a line and its head, so a red arrow still reads
+    // over red data, as a box reads by its border. A filter rather than a
+    // second, wider line under it, so the arrow stays one element and its
+    // head needs no second marker. Sized to the viewport, not the line's
+    // bounding box, which a vertical or horizontal line has none of.
+    const ARROW_HALO_PX = 1.5
+    let arrowHaloId: string | undefined
+    function arrowHalo() {
+      if (arrowHaloId === undefined) {
+        arrowHaloId = `${overlayId}-arrow-halo`
+        const filter = svgEl('filter', {
+          id: arrowHaloId,
+          filterUnits: 'userSpaceOnUse',
+          x: 0,
+          y: 0,
+          width: window.innerWidth,
+          height: window.innerHeight,
+        })
+        const merge = svgEl('feMerge')
+        merge.append(
+          svgEl('feMergeNode', { in: 'halo' }),
+          svgEl('feMergeNode', { in: 'SourceGraphic' }),
+        )
+        filter.append(
+          svgEl('feMorphology', {
+            in: 'SourceAlpha',
+            operator: 'dilate',
+            radius: ARROW_HALO_PX,
+            result: 'grown',
+          }),
+          svgEl('feFlood', { 'flood-color': '#fff' }),
+          svgEl('feComposite', {
+            in2: 'grown',
+            operator: 'in',
+            result: 'halo',
+          }),
+          merge,
+        )
+        defs.append(filter)
+      }
+      return arrowHaloId
+    }
     // One line with a head on it, shared by the `arrow` annotation and by the
     // arrow a `leader` pill draws for itself, so the two cannot end up different
     // marks in the same figure. Undefined when the two ends are no further apart
@@ -864,6 +906,7 @@ export function drawAnnotationOverlay(
             stroke: color,
             'stroke-width': strokeWidth,
             'marker-end': `url(#${arrowMarker(color)})`,
+            filter: `url(#${arrowHalo()})`,
           })
         : undefined
     }

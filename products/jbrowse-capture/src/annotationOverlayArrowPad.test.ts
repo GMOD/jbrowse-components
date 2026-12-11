@@ -59,3 +59,24 @@ test("a padded arrow aims at its target's centre and stops pad short of it", () 
     (tip.y - tail.y) * (target.x - tail.x),
   )
 })
+
+// A red arrow into a red mark reads only by an outline, so the line and its
+// head are drawn through a filter that grows a white rim under them.
+test('an arrow carries a white halo round its line and head', () => {
+  document.body.replaceChildren()
+  drawAnnotationOverlay(
+    [{ type: 'arrow', from: { x: 100, y: 100 }, to: { x: 100, y: 400 } }],
+    ANNOTATION_OVERLAY_ID,
+  )
+  const filterRef = document.querySelector('line')!.getAttribute('filter')
+  const filter = document.querySelector(
+    `filter#${/url\(#(.+)\)/.exec(filterRef ?? '')?.[1]}`,
+  )
+  expect(filter?.getAttribute('filterUnits')).toBe('userSpaceOnUse')
+  expect(filter?.querySelector('feMorphology')?.getAttribute('operator')).toBe(
+    'dilate',
+  )
+  expect(filter?.querySelector('feFlood')?.getAttribute('flood-color')).toBe(
+    '#fff',
+  )
+})
