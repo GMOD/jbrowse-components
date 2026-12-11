@@ -420,6 +420,10 @@ test('makeSimpleAltString - phased heterozygous', () => {
   expect(makeSimpleAltString('0|1', 'A', ['T'])).toEqual('ref(A)|T')
 })
 
+test('makeSimpleAltString - a reference call with no REF bases', () => {
+  expect(makeSimpleAltString('0', '', ['<DEL>'])).toEqual('ref')
+})
+
 test('makeSimpleAltString - unphased ref/ref', () => {
   expect(makeSimpleAltString('0/0', 'A', ['T'])).toEqual('ref(A)/ref(A)')
 })

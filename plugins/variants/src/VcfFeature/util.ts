@@ -194,7 +194,9 @@ export function resolveAllele(allele: string, ref: string, alt: string[]) {
   return allele === '.'
     ? '.'
     : +allele === 0
-      ? `ref(${abbreviateAllele(ref)})`
+      ? ref
+        ? `ref(${abbreviateAllele(ref)})`
+        : 'ref'
       : getMinimalDesc(ref, alt[+allele - 1] ?? '')
 }
 
