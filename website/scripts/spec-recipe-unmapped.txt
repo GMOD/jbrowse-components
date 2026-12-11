@@ -26,6 +26,7 @@ layout.engine
 layout.mode
 layoutEngine
 layoutMode
+legend
 links
 loadedRegion
 loadedTrackId

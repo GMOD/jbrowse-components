@@ -8,7 +8,7 @@ a tutorial, start from its files here; its page holds the steps and settings.
 
 ## Driving JBrowse with an AI agent (two Drosophila genomes)
 
-Ask an AI agent, in plain words, to align two species that have no published alignment, build the views, and find where the two genomes run in opposite directions
+Ask an AI agent, in plain words, to align two fruit fly species, build the views, and find where the two genomes run in opposite directions
 
 Page: https://jbrowse.org/jb2/docs/tutorials/agent_synteny/
 
@@ -24,7 +24,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/allvsall_synteny/
 
 - https://jbrowse.org/demos/ecoli_pangenome/all_vs_all.paf.gz
 - https://jbrowse.org/demos/ecoli_pangenome/config.json
-- https://jbrowse.org/demos/ecoli_pangenome/ecoli_paa_subgraph.gfa
 
 ## AlphaGenome predictions
 
@@ -97,6 +96,16 @@ Page: https://jbrowse.org/jb2/docs/tutorials/bisulfite/
 - https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/bbi/GCF_000001735.4_TAIR10.1.rmsk.bb
 - https://jbrowse.org/code/jb2/main/test_data/arabidopsis_methylation/config_emseq_bisulfite.json
 - https://jbrowse.org/hubs/genark/GCF/000/001/735/GCF_000001735.4/config.json
+
+## Synteny by ancestral genomic block (Arabidopsis, Brassica rapa)
+
+Join a published table of each Arabidopsis gene's ancestral block onto MCScan gene pairs with Brassica rapa, color each pair by its block, and follow one block to its three B. rapa copies
+
+Page: https://jbrowse.org/jb2/docs/tutorials/brassica_ancestral_blocks_synteny/
+
+- https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/GCF_000001735.4.2bit
+- https://hgdownload.soe.ucsc.edu/hubs/GCF/000/309/985/GCF_000309985.3/GCF_000309985.3.2bit
+- https://jbrowse.org/demos/brassica_ack/config.json
 
 ## QTL mapping (BXD mice)
 
@@ -332,11 +341,10 @@ Open a UCSC liftOver track in a linear genome view and launch a synteny view fro
 
 Page: https://jbrowse.org/jb2/docs/tutorials/genomes_synteny/
 
+- https://jbrowse.org/code/jb2/main/test_data/cattle_sheep_synteny/config.json
 - https://jbrowse.org/code/jb2/main/test_data/hg38_hs1_synteny/config.json
 - https://jbrowse.org/ucsc/hg38/config-staging.json
-- https://jbrowse.org/ucsc/hg38/config.json
 - https://jbrowse.org/ucsc/mm39/config-staging.json
-- https://jbrowse.org/ucsc/panTro6/config.json
 
 ## Comparing one genome's two haplotypes (T2T-HG002)
 
@@ -543,11 +551,18 @@ Page: https://jbrowse.org/jb2/docs/tutorials/orthofinder_synteny/
 - https://host/B.fa.gz
 - https://host/B.gff3.gz
 - https://jbrowse.org/demos/orthofinder_drosophila/config.json
-- https://jbrowse.org/demos/orthofinder_drosophila/drosophila.blocks.paf.gz
 - https://jbrowse.org/demos/orthofinder_grasses/config.json
-- https://jbrowse.org/demos/orthofinder_solanaceae/config.json
-- https://jbrowse.org/demos/orthofinder_vertebrates/config.json
 - https://jbrowse.org/demos/orthofinder_wheat/config.json
+- https://jbrowse.org/demos/orthofinder_wheat/wheat.blocks.paf.gz
+
+## Pan-genes (Arabidopsis)
+
+Join the gene annotations of 27 Arabidopsis accessions on their shared gene ids, color each gene core, dispensable or private, and read the RPS5 presence/absence polymorphism as lanes and as a matrix
+
+Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_arabidopsis_genes/
+
+- https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_6909.gff.gz
+- https://jbrowse.org/demos/arabidopsis_pangenes/config.json
 
 ## Pangenome (Minigraph-Cactus)
 
@@ -563,21 +578,20 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_cactus/
 - https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus.graph.bed.gz
 - https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus.maf.bed.gz
 - https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus_depth.bw
-- https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus_pav_CFT073.bw
-- https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus_pav_IAI39.bw
-- https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus_pav_NCTC86.bw
-- https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus_pav_Sakai.bw
 - https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus_reads.bam
 - https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb_depth.bw
 
 ## Pangenome (cattle)
 
-Open the bovine super-pangenome, deconstruct it into the callset that lists each assembly's alleles, and find published breed and species variants in it
+Open the bovine super-pangenome and its callset, and stack its assemblies as lanes, each aligned to the next, at published breed and species variants
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_cattle/
 
 - https://hgdownload.soe.ucsc.edu/goldenPath/bosTau9/bigZips/bosTau9.2bit
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_nonhuman.json
+- https://jbrowse.org/demos/bovine_lanes/ANG.chrom.sizes
+- https://jbrowse.org/demos/bovine_lanes/bovine_lanes.kit.paf
+- https://jbrowse.org/demos/bovine_lanes/genes/ANG.gff3.gz
 - https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.bubbles.bed.gz
 - https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.fold10000.graph.bed.gz
 - https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.samples.tsv
@@ -598,9 +612,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_celegans/
 - https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz
 - https://jbrowse.org/demos/celegans_pangenome/liftoff/DL238.chrom.sizes
 - https://jbrowse.org/demos/celegans_pangenome/liftoff/DL238.liftoff.gff3.gz
-- https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/CB4856_chrV.fa.gz
-- https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/CB4856_vs_ce11.paf
-- https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/DL238_chrV.fa.gz
+- https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/CB4856_vs_ce11.chrV.paf
 - https://jbrowse.org/demos/celegans_pangenome/n2_hairpin/DL238_vs_ce11.paf
 - https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_hifi.plg1.bam
 - https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_illumina.plg1.bam
@@ -694,7 +706,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_hprc_repeats/
 
 ## Pangenome (mouse)
 
-Open the mouse strain pangenome, read Nnt against a reference that is itself one of the strains, then rank the graph's bubbles and open the densest
+Open the mouse strain pangenome and read the C57BL/6J Nnt deletion against a reference that is itself C57BL/6J
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_mouse/
 
@@ -726,7 +738,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_prepare_graph/
 
 ## Pangenome (rice)
 
-Load a rice pangenome graph and a callset with one row per assembly, then read the Green Revolution semi-dwarf deletion, three grain-width alleles and a 90 kb insertion that the reference lacks
+Load a rice pangenome graph and a callset with one row per assembly, then read the Green Revolution semi-dwarf deletion, three grain-width alleles, and the 90 kb Pup1 insertion as lanes, one per assembly
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_rice/
 
@@ -736,6 +748,24 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_rice/
 - https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.bubbles.bed.gz
 - https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.fold10000.graph.bed.gz
 - https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.vcf.gz
+- https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.IR64.chrom.sizes
+- https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.IR64.genes.gff3.gz
+- https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.Kasalath.chrom.sizes
+- https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.Kasalath.genes.gff3.gz
+- https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.PI653432.chrom.sizes
+- https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.PI653432.genes.gff3.gz
+- https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.lanes.pif.gz
+
+## Pangenome (tomato)
+
+Open a tomato pangenome graph at a fruit weight deletion in CSR, a fruit weight duplication of SlKLUH and the copy number of the branching gene STM3, and stack the assemblies that carry them with each aligned to the next
+
+Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_tomato/
+
+- https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.2bit
+- https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/bbi/GCF_036512215.1_SLM_r2.1.ncbiRefSeq.bb
+- https://jbrowse.org/code/jb2/main/test_data/tomato_sv_loci/config.json
+- https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.bubbles.bed.gz
 
 ## CNV across a population (1000 Genomes)
 

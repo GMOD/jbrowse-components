@@ -523,6 +523,13 @@ export const figureLiveRefs: Record<string, string> = {
   "pangenome/worm_sup35_lanes": "?config=test_data%2Fgraphgenomeview%2Fpangenome_nonhuman.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22id%22%3A%22worm-sup35-lanes%22%2C%22assembly%22%3A%22ce11%22%2C%22loc%22%3A%22chrIII%3A11%2C100%2C001-11%2C145%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22ce11_ncbiRefSeq_ucsc%22%2C%22height%22%3A170%7D%2C%7B%22trackId%22%3A%22celegans_minigraph_walks%22%2C%22type%22%3A%22MultiWaySyntenyDisplay%22%2C%22rows%22%3A%7B%22sort%22%3A%5B%22CB4856%22%2C%22DL238%22%2C%22QX1211%22%5D%7D%2C%22height%22%3A290%7D%2C%7B%22trackId%22%3A%22celegans_strains_vs_ce11%22%2C%22rows%22%3A%7B%22sort%22%3A%5B%22CB4856%22%2C%22DL238%22%2C%22QX1211%22%5D%7D%2C%22height%22%3A290%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "pangenome/worm_peel1_threads": "?config=test_data%2Fgraphgenomeview%2Fpangenome_nonhuman.json&session=spec-%7B%22sessionTracks%22%3A%5B%7B%22type%22%3A%22GraphTrack%22%2C%22trackId%22%3A%22celegans_minigraph_walks_copy%22%2C%22name%22%3A%22C.%20elegans%20strains%20through%20the%20pangenome%2C%20read%20from%20the%20walk%20file%20(copy)%22%2C%22assemblyNames%22%3A%5B%22ce11%22%2C%22CB4856%22%2C%22DL238%22%2C%22QX1211%22%5D%2C%22adapter%22%3A%7B%22type%22%3A%22GfaWalksSyntenyAdapter%22%2C%22walksUri%22%3A%22https%3A%2F%2Fjbrowse.org%2Fdemos%2Fcelegans_pangenome%2Fcelegans-ce11-minigraph.ce11%22%2C%22assemblyNames%22%3A%5B%22ce11%22%5D%2C%22assemblyNameToPanSN%22%3A%7B%22ce11%22%3A%22ce11%231%22%2C%22CB4856%22%3A%22CB4856%231%22%2C%22DL238%22%3A%22DL238%231%22%2C%22QX1211%22%3A%22QX1211%231%22%7D%7D%2C%22displays%22%3A%5B%7B%22type%22%3A%22LinearGraphDisplay%22%7D%2C%7B%22type%22%3A%22MultiWaySyntenyDisplay%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22jexl%3Afeature.sequence_id%20%3C%200.95%20%3F%20'low'%20%3A%20'ok'%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22low%22%2C%22ok%22%5D%2C%22range%22%3A%5B%22%23d62728%22%2C%22goldenrod%22%5D%2C%22names%22%3A%5B%22under%2095%25%22%2C%2295%25%20or%20more%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%22Identity%20to%20the%20ce11%20gene%22%7D%7D%7D%7D%5D%7D%5D%2C%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22id%22%3A%22pangenome-worm_peel1_threads-lgv%22%2C%22assembly%22%3A%22ce11%22%2C%22loc%22%3A%22chrI%3A2%2C336%2C001-2%2C366%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22ce11_ncbiRefSeq_ucsc%22%2C%22height%22%3A110%7D%2C%7B%22trackId%22%3A%22celegans_minigraph_walks%22%2C%22type%22%3A%22MultiWaySyntenyDisplay%22%2C%22height%22%3A290%7D%2C%7B%22trackId%22%3A%22celegans_minigraph_walks_copy%22%2C%22type%22%3A%22LinearGraphDisplay%22%2C%22layout%22%3A%7B%22mode%22%3A%22force%22%2C%22spread%22%3A%22compress%22%7D%2C%22walks%22%3A%5B%7B%22name%22%3A%22ce11%231%23chrI%22%7D%2C%7B%22name%22%3A%22CB4856%231%23chrI%22%7D%2C%7B%22name%22%3A%22DL238%231%23CAWUDZ010000001.1%22%7D%2C%7B%22name%22%3A%22QX1211%231%23CAWUEN010000001.1%22%7D%5D%2C%22heightMode%22%3A%22fit%22%2C%22height%22%3A360%2C%22data%22%3A%7B%22limits%22%3A%7B%22bp%22%3A33000%7D%7D%2C%22transform%22%3A%5B%5D%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "pangenome/worm_sup35_threads": "?config=test_data%2Fgraphgenomeview%2Fpangenome_nonhuman.json&session=spec-%7B%22sessionTracks%22%3A%5B%7B%22type%22%3A%22GraphTrack%22%2C%22trackId%22%3A%22celegans_minigraph_walks_copy%22%2C%22name%22%3A%22C.%20elegans%20strains%20through%20the%20pangenome%2C%20read%20from%20the%20walk%20file%20(copy)%22%2C%22assemblyNames%22%3A%5B%22ce11%22%2C%22CB4856%22%2C%22DL238%22%2C%22QX1211%22%5D%2C%22adapter%22%3A%7B%22type%22%3A%22GfaWalksSyntenyAdapter%22%2C%22walksUri%22%3A%22https%3A%2F%2Fjbrowse.org%2Fdemos%2Fcelegans_pangenome%2Fcelegans-ce11-minigraph.ce11%22%2C%22assemblyNames%22%3A%5B%22ce11%22%5D%2C%22assemblyNameToPanSN%22%3A%7B%22ce11%22%3A%22ce11%231%22%2C%22CB4856%22%3A%22CB4856%231%22%2C%22DL238%22%3A%22DL238%231%22%2C%22QX1211%22%3A%22QX1211%231%22%7D%7D%2C%22displays%22%3A%5B%7B%22type%22%3A%22LinearGraphDisplay%22%7D%2C%7B%22type%22%3A%22MultiWaySyntenyDisplay%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22jexl%3Afeature.sequence_id%20%3C%200.95%20%3F%20'low'%20%3A%20'ok'%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22low%22%2C%22ok%22%5D%2C%22range%22%3A%5B%22%23d62728%22%2C%22goldenrod%22%5D%2C%22names%22%3A%5B%22under%2095%25%22%2C%2295%25%20or%20more%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%22Identity%20to%20the%20ce11%20gene%22%7D%7D%7D%7D%5D%7D%5D%2C%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22id%22%3A%22pangenome-worm_sup35_threads-lgv%22%2C%22assembly%22%3A%22ce11%22%2C%22loc%22%3A%22chrIII%3A11%2C100%2C001-11%2C145%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22ce11_ncbiRefSeq_ucsc%22%2C%22height%22%3A170%7D%2C%7B%22trackId%22%3A%22celegans_minigraph_walks%22%2C%22type%22%3A%22MultiWaySyntenyDisplay%22%2C%22height%22%3A290%7D%2C%7B%22trackId%22%3A%22celegans_minigraph_walks_copy%22%2C%22type%22%3A%22LinearGraphDisplay%22%2C%22layout%22%3A%7B%22mode%22%3A%22force%22%2C%22spread%22%3A%22compress%22%7D%2C%22walks%22%3A%5B%7B%22name%22%3A%22ce11%231%23chrIII%22%7D%2C%7B%22name%22%3A%22CB4856%231%23chrIII%22%7D%2C%7B%22name%22%3A%22DL238%231%23CAWUDZ010000003.1%22%7D%2C%7B%22name%22%3A%22QX1211%231%23CAWUEN010000003.1%22%7D%5D%2C%22heightMode%22%3A%22fit%22%2C%22height%22%3A520%7D%5D%7D%5D%7D&sessionName=Screenshot",
+  "pangenome/genomes_tomato_csr": "https://genomes.jbrowse.org/pangenomes/tomato/?region=chr11%3A60%2C714%2C601-60%2C721%2C000",
+  "pangenome/tomato_csr_graph": "?config=test_data%2Ftomato_sv_loci%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22GCF_036512215.1%22%2C%22loc%22%3A%22chr11%3A60%2C714%2C601-60%2C721%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22GCF_036512215.1-ncbiRefSeq%22%2C%22height%22%3A70%7D%2C%7B%22trackId%22%3A%22tomato_minigraph_bubbles%22%2C%22type%22%3A%22LinearBasicDisplay%22%2C%22height%22%3A52%7D%2C%7B%22trackId%22%3A%22tomato_minigraph_walks%22%2C%22type%22%3A%22LinearGraphDisplay%22%2C%22layout%22%3A%7B%22mode%22%3A%22force%22%7D%2C%22nodes%22%3A%7B%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22position%22%7D%7D%7D%2C%22height%22%3A420%2C%22data%22%3A%7B%22limits%22%3A%7B%22bp%22%3A7041%7D%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
+  "multiway_synteny/tomato_csr_stack": "?config=test_data%2Ftomato_sv_loci%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearSyntenyView%22%2C%22views%22%3A%5B%7B%22assembly%22%3A%22GCF_036512215.1%22%2C%22loc%22%3A%22chr11%3A60%2C708%2C001-60%2C726%2C000%22%2C%22tracks%22%3A%5B%22tomato_genes_MicroTom%22%5D%7D%2C%7B%22assembly%22%3A%22TS-623%22%2C%22loc%22%3A%22chr11%3A58%2C992%2C373-59%2C010%2C372%22%2C%22tracks%22%3A%5B%22tomato_liftoff_TS-623%22%5D%7D%2C%7B%22assembly%22%3A%22Heinz1706%22%2C%22loc%22%3A%22chr11%3A57%2C656%2C740-57%2C674%2C739%22%2C%22tracks%22%3A%5B%22tomato_liftoff_Heinz1706%22%5D%7D%2C%7B%22assembly%22%3A%22M82%22%2C%22loc%22%3A%22chr11%3A59%2C133%2C015-59%2C151%2C014%22%2C%22tracks%22%3A%5B%22tomato_liftoff_M82%22%5D%7D%5D%2C%22tracks%22%3A%5B%22tomato_sv_loci_adjacent%22%5D%2C%22encoding%22%3A%7B%22color%22%3A%22strand%22%7D%2C%22mark%22%3A%7B%22interpolate%22%3A%22bump%22%7D%2C%22levelHeights%22%3A%5B110%2C110%2C110%5D%7D%5D%7D&sessionName=Screenshot",
+  "pangenome/tomato_fw32_graph": "?config=test_data%2Ftomato_sv_loci%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22GCF_036512215.1%22%2C%22loc%22%3A%22chr3%3A61%2C640%2C001-61%2C680%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22GCF_036512215.1-ncbiRefSeq%22%2C%22height%22%3A70%7D%2C%7B%22trackId%22%3A%22tomato_minigraph_bubbles%22%2C%22type%22%3A%22LinearBasicDisplay%22%2C%22height%22%3A52%7D%2C%7B%22trackId%22%3A%22tomato_minigraph_walks%22%2C%22type%22%3A%22LinearGraphDisplay%22%2C%22layout%22%3A%7B%22mode%22%3A%22force%22%7D%2C%22nodes%22%3A%7B%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22position%22%7D%7D%7D%2C%22height%22%3A640%2C%22data%22%3A%7B%22limits%22%3A%7B%22bp%22%3A44000%7D%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
+  "multiway_synteny/tomato_fw32_stack": "?config=test_data%2Ftomato_sv_loci%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearSyntenyView%22%2C%22views%22%3A%5B%7B%22assembly%22%3A%22GCF_036512215.1%22%2C%22loc%22%3A%22chr3%3A61%2C600%2C001-61%2C720%2C000%22%2C%22tracks%22%3A%5B%22tomato_genes_MicroTom%22%5D%7D%2C%7B%22assembly%22%3A%22Heinz1706%22%2C%22loc%22%3A%22chr3%3A61%2C332%2C484-61%2C452%2C626%22%2C%22tracks%22%3A%5B%22tomato_liftoff_Heinz1706%22%5D%7D%2C%7B%22assembly%22%3A%22VF36%22%2C%22loc%22%3A%22chr3%3A61%2C483%2C925-61%2C654%2C603%22%2C%22tracks%22%3A%5B%22tomato_liftoff_VF36%22%5D%7D%2C%7B%22assembly%22%3A%22M82%22%2C%22loc%22%3A%22chr3%3A61%2C640%2C029-61%2C866%2C240%22%2C%22tracks%22%3A%5B%22tomato_liftoff_M82%22%5D%7D%5D%2C%22tracks%22%3A%5B%22tomato_sv_loci_adjacent%22%5D%2C%22encoding%22%3A%7B%22color%22%3A%22strand%22%7D%2C%22mark%22%3A%7B%22interpolate%22%3A%22bump%22%7D%2C%22levelHeights%22%3A%5B110%2C110%2C110%5D%7D%5D%7D&sessionName=Screenshot",
+  "pangenome/tomato_sb1_graph": "?config=test_data%2Ftomato_sv_loci%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22GCF_036512215.1%22%2C%22loc%22%3A%22chr1%3A81%2C276%2C001-81%2C316%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22GCF_036512215.1-ncbiRefSeq%22%2C%22height%22%3A70%7D%2C%7B%22trackId%22%3A%22tomato_minigraph_bubbles%22%2C%22type%22%3A%22LinearBasicDisplay%22%2C%22height%22%3A52%7D%2C%7B%22trackId%22%3A%22tomato_minigraph_walks%22%2C%22type%22%3A%22LinearGraphDisplay%22%2C%22layout%22%3A%7B%22mode%22%3A%22force%22%7D%2C%22nodes%22%3A%7B%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22position%22%7D%7D%7D%2C%22height%22%3A420%2C%22data%22%3A%7B%22limits%22%3A%7B%22bp%22%3A44000%7D%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
+  "multiway_synteny/tomato_sb1_stack": "?config=test_data%2Ftomato_sv_loci%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearSyntenyView%22%2C%22views%22%3A%5B%7B%22assembly%22%3A%22GCF_036512215.1%22%2C%22loc%22%3A%22chr1%3A81%2C250%2C001-81%2C350%2C000%22%2C%22tracks%22%3A%5B%22tomato_genes_MicroTom%22%5D%7D%2C%7B%22assembly%22%3A%22TS-60%22%2C%22loc%22%3A%22chr1%3A80%2C771%2C499-80%2C871%2C499%22%2C%22tracks%22%3A%5B%22tomato_liftoff_TS-60%22%5D%7D%2C%7B%22assembly%22%3A%22M82%22%2C%22loc%22%3A%22chr1%3A79%2C991%2C491-80%2C113%2C953%22%2C%22tracks%22%3A%5B%22tomato_liftoff_M82%22%5D%7D%2C%7B%22assembly%22%3A%22Heinz1706%22%2C%22loc%22%3A%22chr1%3A80%2C707%2C478-80%2C852%2C402%22%2C%22tracks%22%3A%5B%22tomato_liftoff_Heinz1706%22%5D%7D%5D%2C%22tracks%22%3A%5B%22tomato_sv_loci_adjacent%22%5D%2C%22encoding%22%3A%7B%22color%22%3A%22strand%22%7D%2C%22mark%22%3A%7B%22interpolate%22%3A%22bump%22%7D%2C%22levelHeights%22%3A%5B110%2C110%2C110%5D%7D%5D%7D&sessionName=Screenshot",
   "pangenome/fly_cyp28d1_threads": "?config=test_data%2Fgraphgenomeview%2Fpangenome_nonhuman.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22dm6%22%2C%22loc%22%3A%22chr2L%3A5%2C200%2C001-5%2C220%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22dm6_ncbiRefSeq_ucsc%22%2C%22height%22%3A70%7D%2C%7B%22trackId%22%3A%22fly_pangenome_vcf%22%2C%22height%22%3A106%2C%22rows%22%3A%7B%22field%22%3A%22haplotype%22%2C%22kept%22%3A%5B%22Canton-S_A1%22%2C%22RVC3_B4%22%2C%22BOG1_A2%22%5D%2C%22sort%22%3A%5B%22Canton-S_A1%22%2C%22RVC3_B4%22%2C%22BOG1_A2%22%5D%7D%2C%22sortRowsBy%22%3A%7B%22refName%22%3A%22chr2L%22%2C%22pos%22%3A5210500%7D%7D%2C%7B%22trackId%22%3A%22fly_minigraph_walks%22%2C%22type%22%3A%22LinearGraphDisplay%22%2C%22layout%22%3A%7B%22mode%22%3A%22force%22%7D%2C%22walks%22%3A%5B%7B%22name%22%3A%22dm6%231%23chr2L%22%7D%2C%7B%22name%22%3A%22Canton-S_A1%231%23chr2L%22%7D%2C%7B%22name%22%3A%22RVC3_B4%231%23chr2L%22%7D%2C%7B%22name%22%3A%22BOG1_A2%231%23chr2L%22%7D%5D%2C%22heightMode%22%3A%22fit%22%2C%22height%22%3A520%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "pangenome/fly_strn_mlck_threads": "?config=test_data%2Fgraphgenomeview%2Fpangenome_nonhuman.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22dm6%22%2C%22loc%22%3A%22chr2R%3A15%2C948%2C001-15%2C960%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22dm6_ncbiRefSeq_ucsc%22%2C%22height%22%3A70%7D%2C%7B%22trackId%22%3A%22fly_pangenome_vcf%22%2C%22height%22%3A84%2C%22rows%22%3A%7B%22field%22%3A%22haplotype%22%2C%22kept%22%3A%5B%22BDSC_156%22%2C%22BDSC_1282%22%5D%2C%22sort%22%3A%5B%22BDSC_156%22%2C%22BDSC_1282%22%5D%7D%2C%22sortRowsBy%22%3A%7B%22refName%22%3A%22chr2R%22%2C%22pos%22%3A15953908%7D%7D%2C%7B%22trackId%22%3A%22fly_minigraph_walks%22%2C%22type%22%3A%22LinearGraphDisplay%22%2C%22layout%22%3A%7B%22mode%22%3A%22force%22%7D%2C%22walks%22%3A%5B%7B%22name%22%3A%22dm6%231%23chr2R%22%7D%2C%7B%22name%22%3A%22BDSC_156%231%23chr2R%22%7D%2C%7B%22name%22%3A%22BDSC_1282%231%23chr2R%22%7D%5D%2C%22heightMode%22%3A%22fit%22%2C%22height%22%3A520%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "pangenome/fly_chkov1_threads": "?config=test_data%2Fgraphgenomeview%2Fpangenome_nonhuman.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22dm6%22%2C%22loc%22%3A%22chr3R%3A25%2C320%2C001-25%2C335%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22dm6_ncbiRefSeq_ucsc%22%2C%22height%22%3A70%7D%2C%7B%22trackId%22%3A%22fly_pangenome_vcf%22%2C%22height%22%3A216%2C%22rows%22%3A%7B%22field%22%3A%22haplotype%22%2C%22kept%22%3A%5B%22Canton-S_A1%22%2C%22OreR%22%2C%22BOG1_A2%22%2C%22BDSC_1349%22%2C%22BDSC_554%22%2C%22BDSC_6027%22%2C%22GUM_HiFi%22%2C%22SAM_HiFi%22%5D%2C%22sort%22%3A%5B%22Canton-S_A1%22%2C%22OreR%22%2C%22BOG1_A2%22%2C%22BDSC_1349%22%2C%22BDSC_554%22%2C%22BDSC_6027%22%2C%22GUM_HiFi%22%2C%22SAM_HiFi%22%5D%7D%2C%22sortRowsBy%22%3A%7B%22refName%22%3A%22chr3R%22%2C%22pos%22%3A25326000%7D%7D%2C%7B%22trackId%22%3A%22fly_minigraph_walks%22%2C%22type%22%3A%22LinearGraphDisplay%22%2C%22layout%22%3A%7B%22mode%22%3A%22force%22%7D%2C%22walks%22%3A%5B%7B%22name%22%3A%22dm6%231%23chr3R%22%7D%2C%7B%22name%22%3A%22Canton-S_A1%231%23chr3R%22%7D%2C%7B%22name%22%3A%22OreR%231%23chr3R%22%7D%2C%7B%22name%22%3A%22BOG1_A2%231%23chr3R%22%7D%2C%7B%22name%22%3A%22BDSC_1349%231%23chr3R%22%7D%2C%7B%22name%22%3A%22BDSC_554%231%23chr3R%22%7D%2C%7B%22name%22%3A%22BDSC_6027%231%23chr3R%22%7D%2C%7B%22name%22%3A%22GUM_HiFi%231%23chr3%22%7D%2C%7B%22name%22%3A%22SAM_HiFi%231%23chr3%22%7D%5D%2C%22heightMode%22%3A%22fit%22%2C%22height%22%3A520%7D%5D%7D%5D%7D&sessionName=Screenshot",
@@ -547,7 +554,8 @@ export const figureLiveLabels: Record<string, string> = {
   "genomes_basics/site_ucsc_list": "Open the UCSC genome list",
   "pangenome/genomes_hprc_loci": "Open the HPRC page",
   "scrna/umap_embed": "Open the example",
-  "protein/protein_browser_page": "Open TP53 in the protein browser"
+  "protein/protein_browser_page": "Open TP53 in the protein browser",
+  "pangenome/genomes_tomato_csr": "Open the tomato page"
 }
 
 // Specs whose live session is genuinely slow to open, which the Figure macro
@@ -697,6 +705,9 @@ export const figureSlowSpecs: string[] = [
   "multiway_synteny/primate_chr2_fusion",
   "multiway_synteny/primate_tp53_lanes",
   "multiway_synteny/t2t_apes_cactus_mapt",
+  "multiway_synteny/tomato_csr_stack",
+  "multiway_synteny/tomato_fw32_stack",
+  "multiway_synteny/tomato_sb1_stack",
   "multiway_synteny/vertebrate_hox_lanes",
   "orthofinder_synteny/drosophila",
   "orthofinder_synteny/grasses_maize_wgd",
@@ -717,6 +728,7 @@ export const figureSlowSpecs: string[] = [
   "pangenome/fly_cyp28d1_threads",
   "pangenome/fly_strn_mlck_threads",
   "pangenome/genomes_hprc_loci",
+  "pangenome/genomes_tomato_csr",
   "pangenome/graph_context_hop1",
   "pangenome/graph_context_none",
   "pangenome/graph_kiv2_walks",
@@ -751,6 +763,9 @@ export const figureSlowSpecs: string[] = [
   "pangenome/rice_pup1",
   "pangenome/rice_qsw5",
   "pangenome/rice_sd1",
+  "pangenome/tomato_csr_graph",
+  "pangenome/tomato_fw32_graph",
+  "pangenome/tomato_sb1_graph",
   "pangenome/worm_chrII_bubble_synteny",
   "pangenome/worm_glc1",
   "pangenome/worm_n2_hairpin_synteny",
@@ -3245,6 +3260,40 @@ export const figureFrames: Record<
   "pangenome/worm_sup35_threads": {
     "width": 1400,
     "height": 1280,
+    "timeout": 240000
+  },
+  "pangenome/genomes_tomato_csr": {
+    "width": 1100,
+    "height": 850
+  },
+  "pangenome/tomato_csr_graph": {
+    "width": 1400,
+    "height": 860,
+    "timeout": 300000
+  },
+  "multiway_synteny/tomato_csr_stack": {
+    "width": 1400,
+    "height": 1150,
+    "timeout": 240000
+  },
+  "pangenome/tomato_fw32_graph": {
+    "width": 1400,
+    "height": 1080,
+    "timeout": 300000
+  },
+  "multiway_synteny/tomato_fw32_stack": {
+    "width": 1400,
+    "height": 1150,
+    "timeout": 240000
+  },
+  "pangenome/tomato_sb1_graph": {
+    "width": 1400,
+    "height": 860,
+    "timeout": 300000
+  },
+  "multiway_synteny/tomato_sb1_stack": {
+    "width": 1400,
+    "height": 1150,
     "timeout": 240000
   },
   "pangenome/fly_cyp28d1_threads": {

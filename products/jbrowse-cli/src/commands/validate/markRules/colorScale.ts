@@ -174,7 +174,9 @@ const ORDINAL_PRESET: FieldPreset<'ordinal'> = { scale: { type: 'ordinal' } }
  * each display keeps its own no-value color for it. The impact tiers are a
  * variant's most severe SnpEff (ANN) or VEP (CSQ) consequence, and a record
  * with neither files under Unannotated, its own color: "nobody looked" is
- * not MODIFIER's "we looked and it is harmless".
+ * not MODIFIER's "we looked and it is harmless". The Giemsa stains are a
+ * cytoband file's, grey by staining depth with the centromere red, as the
+ * ideogram paints them.
  */
 export const UNIVERSAL_FIELD_PRESETS = {
   strand: {
@@ -225,6 +227,37 @@ export const UNIVERSAL_FIELD_PRESETS = {
     legend: { title: 'Consequence impact' },
     missing: 'Unannotated',
     closed: true,
+  },
+  gieStain: {
+    scale: {
+      type: 'ordinal',
+      domain: [
+        'gneg',
+        'gpos25',
+        'gpos33',
+        'gpos50',
+        'gpos66',
+        'gpos75',
+        'gpos100',
+        'gvar',
+        'stalk',
+        'acen',
+      ],
+      range: [
+        'rgb(227,227,227)',
+        'rgb(142,142,142)',
+        'rgb(142,142,142)',
+        'rgb(85,85,85)',
+        'rgb(85,85,85)',
+        'rgb(57,57,57)',
+        'rgb(0,0,0)',
+        'rgb(0,0,0)',
+        'rgb(127,127,127)',
+        '#800',
+      ],
+      unknown: 'rgb(160,160,160)',
+    },
+    legend: { title: 'Giemsa stain' },
   },
 } as const satisfies FieldPresets<'ordinal'>
 
