@@ -430,8 +430,8 @@ bash build_brassica_ack_synteny.sh my_build mine mine.fa mine.gff3
   [The genome of the mesopolyploid crop species Brassica rapa](https://doi.org/10.1038/ng.919)
 - Cheng et al. (2013).
   [Deciphering the diploid ancestral genome of the mesohexaploid Brassica rapa](https://doi.org/10.1105/tpc.113.110486),
-  whose Supplemental Data Set 1 places blocks T and U side by side on chrA01,
-  chrA03 and chrA08
+  whose Table 1 lists blocks T and U with three copies, on chrA01, chrA03 and
+  chrA08
 - Kim et al. (2014).
   [Functional innovations of three chronological mesohexaploid Brassica rapa genomes](https://doi.org/10.1186/1471-2164-15-606),
   whose Additional file 1 is the block table
