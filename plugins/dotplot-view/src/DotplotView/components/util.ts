@@ -138,11 +138,6 @@ export function truncateRefNames(refNames: string[]) {
 // The assembly title parked along each axis, centered on the plot's own length.
 export const AXIS_TITLE_FONT = 11
 
-// Middle-elide the axis title to the length of the axis it runs along. It is
-// centered with textAnchor="middle" inside an SVG exactly the plot's size, so an
-// over-long title is clipped at *both* ends — which for the read-vs-ref
-// dotplot's synthetic `<readname>_assembly_<timestamp>` axis loses the read name
-// itself, the only part worth reading. The full string stays on hover.
 export function fitAxisTitle(
   title: string,
   availablePx: number,
