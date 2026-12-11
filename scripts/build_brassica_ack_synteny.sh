@@ -155,12 +155,13 @@ import xml.etree.ElementTree as ET
 # A. thaliana partner (with an isoform suffix) of each of its three periods'
 # collinear pairs, recent, young and old, in columns E-F, J-K and O-P.
 PERIODS = [('E', 'F'), ('J', 'K'), ('O', 'P')]
-# JBrowse's default categorical palette dealt to the blocks in order, written
-# beside each block so every view colors a block alike
+# One color per block, written beside it so every view colors a block alike;
+# blocks on one A. thaliana chromosome (A-E on 1, G-K on 2, F and L-N on 3,
+# O P T U on 4, Q R S V W X on 5) get clearly different hues
 BLOCK_COLORS = dict(zip('ABCDEFGHIJKLMNOPQRSTUVWX', '''
-#4e79a7 #f28e2c #e15759 #76b7b2 #59a14f #edc949 #af7aa1 #ff9da7 #9c755f
-#377eb8 #e41a1c #4daf4a #984ea3 #ff7f00 #a65628 #f781bf #1b9e77 #d95f02
-#7570b3 #e7298a #66a61e #e6ab02 #a6761d #66c2a5'''.split()))
+#4e79a7 #f28e2c #e15759 #76b7b2 #59a14f #edc949 #af7aa1 #fdbf6f #9c755f
+#08306b #bcbd22 #f781bf #984ea3 #ff7f00 #a65628 #6a3d9a #1b9e77 #d95f02
+#7570b3 #e7298a #66a61e #e6ab02 #a6761d #17becf'''.split()))
 
 M = '{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'
 z = zipfile.ZipFile(sys.argv[1])

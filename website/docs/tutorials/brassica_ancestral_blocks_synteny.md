@@ -115,8 +115,8 @@ python -m jcvi.compara.catalog ortholog --no_strip_names --no_dotplot \
 
 Kim et al. list each B. rapa gene with its Arabidopsis partners and their
 blocks. The build script reads those into `ack_blocks.tsv`, one Arabidopsis gene
-per line with its block and a color, JBrowse's default palette dealt to the
-blocks in order so each block keeps one color in every view:
+per line with its block and a color, so each block keeps one color in every view
+and the blocks of one Arabidopsis chromosome differ in hue:
 
 ```text
 #agi	block	color
