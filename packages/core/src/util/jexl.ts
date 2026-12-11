@@ -223,11 +223,12 @@ export default function JexlF() {
       returns: { kind: 'list', of: TEXT, cardinality: 'many' },
     },
   )
-  /** #jexlFunction String functions | join(' - ', feature.notThere, 'a', '', 0) | a - 0, joins the args with the separator, skipping absent and empty ones */
+  /** #jexlFunction String functions | join(' - ', feature.notThere, 'a', '', 0) | a - 0, joins the args with the separator, skipping absent and empty ones; a list arg joins its items, so join(', ', feature.INFO.ALEN) is 504, 1715 */
   j.addFunction(
     'join',
     (separator: string, ...args: unknown[]) =>
       args
+        .flat()
         .filter(arg => arg !== undefined && arg !== null && arg !== '')
         .join(separator),
     { params: ['string', 'any'], variadic: true, returns: 'string' },

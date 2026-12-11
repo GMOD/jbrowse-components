@@ -101,6 +101,20 @@ describe('function string parsing', () => {
       ).toBe('BRCA1 0 false')
     })
 
+    it('joins the items of a list arg', () => {
+      expect(
+        evalJoin("join(', ', feature.INFO.ALEN) + ' bp'", {
+          INFO: { ALEN: [504, 1715, 766] },
+        }),
+      ).toBe('504, 1715, 766 bp')
+      expect(
+        evalJoin("join(' ', feature.name, feature.aliases)", {
+          name: 'HGA',
+          aliases: ['hga', '', 'H1'],
+        }),
+      ).toBe('HGA hga H1')
+    })
+
     it('wraps an optional part only when it is present', () => {
       const label =
         "join(' ', feature.name, feature.alias && `(${feature.alias})`)"
