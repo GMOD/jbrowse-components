@@ -1,0 +1,47 @@
+/* Three ways an AI agent works with JBrowse. None is a network server.
+   tan = the agent, gold = where its code or files go in, blue/pink = the app. */
+digraph agent_routes {
+  rankdir=TB; newrank=true; splines=polyline; nodesep=0.3; ranksep=0.55;
+  fontname="Helvetica";
+  node [fontname="Helvetica", shape=box, style="rounded,filled", fontsize=16, margin="0.16,0.1", fillcolor="#FFFFFF", color="#555555", penwidth=1.4];
+  edge [fontname="Helvetica", fontsize=14, penwidth=1.4, arrowsize=0.9, color="#555555"];
+
+  subgraph cluster_desktop {
+    label="JBrowse Desktop: no network port"; labeljust="l"; fontsize=16; style="rounded"; color="#33488A"; bgcolor="#F1F4FC"; margin=14;
+    desktopAgent [label="Claude Desktop\nor Claude Code", fillcolor="#F3E1C8", color="#96632A"];
+    relay [label="jbrowse --mcp\n(relay the client starts)", fillcolor="#FFD966", color="#96632A"];
+    subgraph cluster_desktop_app {
+      label="the running app"; fontsize=13; style="rounded,dashed"; color="#33488A"; margin=12;
+      desktopJb [label="jb"];
+      desktopSession [label="live session"];
+      desktopJb -> desktopSession [dir=both, color="#33488A"];
+    }
+    desktopAgent -> relay [label="MCP\n4 tools", color="#96632A"];
+    relay -> desktopJb [label="local socket,\nthis user only", color="#33488A"];
+  }
+
+  subgraph cluster_web {
+    label="JBrowse Web, in a browser tab: no server"; labeljust="l"; fontsize=16; style="rounded"; color="#8A3357"; bgcolor="#FDF1F5"; margin=14;
+    webAgent [label="browser agent\n(Claude in Chrome,\nPlaywright, Puppeteer)", fillcolor="#F3E1C8", color="#96632A"];
+    subgraph cluster_web_page {
+      label="the page"; fontsize=13; style="rounded,dashed"; color="#8A3357"; margin=12;
+      webJb [label="window.jb"];
+      webSession [label="live session"];
+      webJb -> webSession [dir=both, color="#8A3357"];
+    }
+    webAgent -> webJb [label="runs JavaScript\nin the tab", color="#96632A"];
+  }
+
+  subgraph cluster_shell {
+    label="No app running: just files"; labeljust="l"; fontsize=16; style="rounded"; color="#555555"; bgcolor="#F7F7F7"; margin=14;
+    shellAgent [label="shell agent\n(Claude Code)", fillcolor="#F3E1C8", color="#96632A"];
+    config [label="config.json\nor session spec", fillcolor="#FFD966", color="#96632A"];
+    render [label="@jbrowse/img\nor @jbrowse/capture"];
+    image [label="image or SVG"];
+    shellAgent -> config [label="writes", color="#96632A"];
+    config -> render [label="validated,\nthen rendered"];
+    render -> image;
+  }
+
+  { rank=same; desktopAgent; webAgent; shellAgent; }
+}

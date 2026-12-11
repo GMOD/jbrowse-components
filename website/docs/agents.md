@@ -17,6 +17,8 @@ An AI agent works with JBrowse in two ways:
   `@jbrowse/img` or `@jbrowse/capture`, with no app running.
   [](/docs/agents_authoring) covers that loop.
 
+<Figure src="/img/agent_routes.png" caption="Three routes from an agent to JBrowse. Desktop's MCP relay and Web's window.jb both reach the same jb helper library and the live session; the third route writes a config and renders it with no app open. Nothing listens on a network port."/>
+
 Install the [JBrowse skills](/docs/agents_skills) in a coding agent: they brief
 it on configs, hosted data, rendering, and driving a running JBrowse.
 
