@@ -363,7 +363,10 @@ liftoff -g window.genes.gff -o stretch.liftoff.gff3 -a 0.9 -s 0.9 \
 The script then drops every gene marked `low_identity=True`, with its
 transcripts and exons, so a gene the assembly lacks is not drawn on a paralog:
 gaur's _TAS2R46_ otherwise lands on another bitter taste receptor at 81%
-identity. A gene marked only `partial_mapping=True` stays.
+identity. A gene marked only `partial_mapping=True` stays: it matches at 90%
+identity or more over part of its length, as a gene does when the stretch ends
+inside it or a deletion takes out some of its exons, and the lane draws that
+part.
 
 Each lane needs its assembly, which the track reads from a chromosome sizes
 file, and the genes placed on it. Angus's are below, and every other lane's
