@@ -1971,7 +1971,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 120000,
     viewportHeight: 640,
-    // by testid: a bare `text: '5'` matches a tick label first
+    // by testid: a bare `text: '7'` matches a tick label first
     annotations: [
       {
         type: 'text',

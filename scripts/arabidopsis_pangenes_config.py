@@ -16,12 +16,6 @@ BASE = sys.argv[sys.argv.index('--base-url') + 1].rstrip('/') + '/' if '--base-u
 ANCHOR = 'Col-0.6909'
 CLASSES = {'domain': ['core', 'dispensable', 'private'], 'range': ['#b8c4d0', '#e6550d', '#6a51a3']}
 CLASS_COLOR = {'color': {'field': 'pangene', 'scale': CLASSES}}
-SHARED_CLASS_COLOR = {
-    'color': {
-        'field': 'pangene',
-        'scale': {key: values[:2] for key, values in CLASSES.items()},
-    }
-}
 
 with open('accessions.tsv') as fh:
     ROWS = [line.rstrip('\n').split('\t') for line in fh]
@@ -85,7 +79,7 @@ config = {
                     'displayId': 'pangenes_1001g-MultiWaySyntenyDisplay',
                     'laneGeneTracks': ['{assembly}_pangenes'],
                     'encoding': CLASS_COLOR,
-                    'ribbons': {'encoding': SHARED_CLASS_COLOR},
+                    'ribbons': {'encoding': CLASS_COLOR},
                     'rows': {'sort': [n for n in NAMES if n != ANCHOR]},
                 },
             ],

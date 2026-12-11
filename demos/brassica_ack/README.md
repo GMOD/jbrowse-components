@@ -15,5 +15,5 @@ Deploy each data file with `scripts/deploy-demo.sh <file> brassica_ack/<file>`,
 and this config from its checked-in copy.
 
 The blocks file's `color` column holds the script's `BLOCK_COLORS`, which give
-the blocks on one Arabidopsis chromosome clearly different hues. No published
+the blocks on one Arabidopsis chromosome clearly different colors. No published
 ACK palette is applied.

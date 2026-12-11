@@ -322,9 +322,9 @@ breed order:
 Each lane is an assembly the graph was built from, aligned to the lane above it,
 so a band between two lanes is a real pairwise alignment of those two
 assemblies. Most come from NCBI as FASTA. The gaur assembly is the `G_hifiasm`
-sample in an AGC archive, which `agc` unpacks. No source names the graph's `GAU`
-path as `G_hifiasm`; we infer it because Leonard et al. (2022) built the graph
-from the hifiasm assemblies.
+sample in an AGC archive, which `agc` unpacks; we take the graph's `GAU` path to
+be `G_hifiasm`, since Leonard et al. (2022) built the graph from the hifiasm
+assemblies.
 
 ```bash
 # getset writes one sample's sequences as FASTA; listset names the samples

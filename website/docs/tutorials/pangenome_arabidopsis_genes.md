@@ -183,8 +183,8 @@ all 27 columns:
           "color": {
             "field": "pangene",
             "scale": {
-              "domain": ["core", "dispensable"],
-              "range": ["#b8c4d0", "#e6550d"]
+              "domain": ["core", "dispensable", "private"],
+              "range": ["#b8c4d0", "#e6550d", "#6a51a3"]
             }
           }
         }

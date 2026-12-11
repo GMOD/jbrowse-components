@@ -480,8 +480,9 @@ For the five flies the run took 15 minutes on 24 threads, on OrthoFinder 3.2,
 the version every set's demo was built with.
 
 The plugin finds the clicked gene's row in the alignment by translating its
-transcript, so the build downloads the top genome (`MSA_GENOMES` names others),
-cuts it to the sequences in its chrom.sizes, and uses it as the assembly:
+transcript, so the build downloads the first genome (`MSA_GENOMES` names
+others), cuts it to the sequences in its chrom.sizes, and uses it as the
+assembly:
 
 ```json addassembly
 {

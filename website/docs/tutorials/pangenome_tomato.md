@@ -12,8 +12,8 @@ tutorial_subcategory: Other species
 Two structural variants raise tomato fruit weight: the CSR-D deletion, which
 enlarges fruit cells, and a tandem duplication holding _SlKLUH_. At the
 branching gene _STM3_, every jointless fresh-market accession carries the
-single-copy allele sb1 along with sb3, and processing lines carry sb1 and a 22
-kb tandem duplication about equally
+single-copy allele sb1, and processing lines carry sb1 and a 22 kb tandem
+duplication about equally
 ([Alonge et al. 2020](https://doi.org/10.1016/j.cell.2020.05.021)). We find each
 one in 19 tomato and wild _Solanum_ assemblies aligned with `minigraph` into a
 graph on Micro-Tom (SLM_r2.1), most of them from the telomere-to-telomere
