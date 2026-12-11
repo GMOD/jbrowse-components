@@ -233,7 +233,7 @@ first. The display config:
       "records": {
         "labels": {
           "name": { "show": false },
-          "description": "jexl:feature.INFO.ALEN + ' bp'"
+          "description": "jexl:replaceAll(feature.INFO.ALEN + '', ',', ', ') + ' bp'"
         }
       }
     }
