@@ -13,7 +13,7 @@
  * that no longer do, and nothing distinguishes that from the healthy case. The
  * awk-body and continuation cases below are the two that actually broke it.
  */
-import { invocations, toolsAndFlags } from './shellCommands.ts'
+import { invocations, toolsAndFlags, unshownFlags } from './shellCommands.ts'
 
 test('a plain invocation yields its tool and long/short flags', () => {
   expect(toolsAndFlags('bwameth.py --reference ref.fa -t 8 R1.fq.gz')).toEqual([
@@ -201,4 +201,54 @@ test('invocations never silently swallows a snippet', () => {
     'sort',
     'bedGraphToBigWig',
   ])
+})
+
+const unshown = (page: string, script: string) =>
+  unshownFlags(toolsAndFlags(page)[0]!, toolsAndFlags(script))
+
+test('a page leaving off a result-changing flag the script passes fails', () => {
+  // Regression: without -a 0.9 -s 0.9 the page's Liftoff placed gaur's TAS2R46
+  // on a paralog the script's run rejects.
+  expect(
+    unshown(
+      'liftoff -g window.genes.gff -o stretch.liftoff.gff3 stretch.fa window.fa',
+      'liftoff -g g.gff -o o.gff3 -a 0.9 -s 0.9 -u u.txt -dir d -p 8 s.fa w.fa',
+    ),
+  ).toEqual(['-a', '-s', '-u'])
+})
+
+test('a housekeeping flag the page leaves off passes', () => {
+  expect(
+    unshown('tabix -C -p gff g.gff3.gz', 'tabix -f -C -p gff "$gff"'),
+  ).toEqual([])
+  expect(
+    unshown('liftoff -g g -o o s.fa r.fa', 'liftoff -g g -o o -dir d -p 8 s r'),
+  ).toEqual([])
+})
+
+test('a letter exempt for one tool is not exempt for another', () => {
+  // -p is liftoff's thread count but minimap2's secondary-to-primary ratio.
+  expect(
+    unshown('minimap2 -cx asm20 a.fa b.fa', 'minimap2 -cx asm20 -p 0.5 a b'),
+  ).toEqual(['-p'])
+})
+
+test('a tool run several ways is read against its nearest invocation', () => {
+  const script = [
+    'minimap2 -c --eqx -x asm20 -z 200 --secondary=no a.fa b.fa',
+    'minimap2 -c --eqx -x asm20 -N 50 -p 0.5 a.fa genes.fa',
+  ].join('\n')
+  expect(unshown('minimap2 -c -x asm20 -N 50 -p 0.5 a genes', script)).toEqual([
+    '--eqx',
+  ])
+  expect(unshown('minimap2 -c --eqx -x asm20 -z 200 a b', script)).toEqual([])
+})
+
+test("a dispatcher's subcommand picks the invocation it is read against", () => {
+  const script = [
+    'samtools sort -@ 8 -m 2G -o out.bam in.bam',
+    'samtools index -c out.bam',
+  ].join('\n')
+  expect(unshown('samtools index out.bam', script)).toEqual(['-c'])
+  expect(unshown('samtools view -b in.bam', script)).toBeUndefined()
 })

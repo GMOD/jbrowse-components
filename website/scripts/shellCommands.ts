@@ -194,3 +194,53 @@ export function toolsAndFlags(body: string) {
   }
   return found
 }
+
+// Flags that change how a run goes but not what it writes, so a page may leave
+// them off a command its script passes them to. Named by what they do, and
+// spelled `tool flag` where the letter means something else in another tool:
+// `-p` is liftoff's threads and minimap2's secondary-to-primary ratio.
+const HOUSEKEEPING = {
+  overwrite: ['--force', 'tabix -f', 'hmmpress -f', 'unzip -o'],
+  quiet: ['--quiet', '--no-progressbar', 'unzip -q'],
+  threads: ['--threads', '--cpus', 'minimap2 -t', 'liftoff -p'],
+  outputPlace: [
+    '--outdir',
+    '--workDir',
+    'liftoff -dir',
+    'unzip -d',
+    'bgzip -c',
+  ],
+}
+
+const housekeeping = new Set(Object.values(HOUSEKEEPING).flat())
+
+type Invocation = ReturnType<typeof toolsAndFlags>[number]
+
+const subcommandOf = (invocation: Invocation) =>
+  invocation.flags.find(f => !f.startsWith('-'))
+
+/**
+ * The flags the script passes that a page's invocation leaves off, read
+ * against the script's nearest invocation of the same tool and subcommand: the
+ * one leaving the fewest off. Scripts run minimap2 or minigraph several ways,
+ * so a union of every flag a tool gets would fail any page showing one of
+ * them. Undefined when the script never runs the tool that way.
+ */
+export function unshownFlags(shown: Invocation, script: Invocation[]) {
+  const onPage = new Set(shown.flags)
+  return script
+    .filter(
+      s => s.tool === shown.tool && subcommandOf(s) === subcommandOf(shown),
+    )
+    .map(s => [
+      ...new Set(
+        s.flags.filter(
+          f =>
+            !onPage.has(f) &&
+            !housekeeping.has(f) &&
+            !housekeeping.has(`${s.tool} ${f}`),
+        ),
+      ),
+    ])
+    .sort((a, b) => a.length - b.length)[0]
+}

@@ -34,6 +34,16 @@
 // which leaves the values free exactly as the filenames are on the bash side.
 // `callArguments.ts` parses those; `shellCommands.ts` parses bash.
 //
+// A bash fence is also checked the other way: every flag the script passes to
+// the nearest invocation of each tool the page shows has to be on the page too,
+// since a reader following a command short of an identity cutoff or a CIGAR
+// option draws a different result. Flags that only steer the run (threads,
+// overwrite, quiet, where scratch goes) are exempt, listed in
+// `shellCommands.ts`. A page that leaves a flag off on purpose says so in the
+// marker, and the check fails once the script stops passing it:
+//
+//   <!-- from: scripts/build_bovine_lanes.sh omits: -u -->
+//
 // An unmarked fence is ignored completely. That is deliberate and not laziness:
 // several pages show a route their build script does not take (scrna_pseudobulk's
 // sinto/deeptools alternative and its ArchR and fragments routes), and those
@@ -44,9 +54,9 @@ import { join, relative } from 'node:path'
 import { callsAndArgs } from './callArguments.ts'
 import { escapeRegExp, reportProblems } from './check-utils.ts'
 import { repoRoot } from './paths.ts'
-import { toolsAndFlags } from './shellCommands.ts'
+import { toolsAndFlags, unshownFlags } from './shellCommands.ts'
 
-const MARKER = /^<!--\s*from:\s*(\S+?)\s*-->$/
+const MARKER = /^<!--\s*from:\s*(\S+?)(?:\s+omits:((?:\s+-\S+)+))?\s*-->$/
 
 // A build script's own analysis step is as often an R or Python heredoc as it
 // is a command, and the page showing that step has the same drift to catch. So
@@ -129,6 +139,7 @@ export function checkPage(mdPath: string) {
       return
     }
     const spec = marker[1]!
+    const omits = marker[2]?.trim().split(/\s+/) ?? []
     const scriptPath = join(repoRoot, spec)
     if (!existsSync(scriptPath)) {
       problems.push(`${page}:${i + 1}: from: ${spec} does not exist`)
@@ -200,6 +211,33 @@ export function checkPage(mdPath: string) {
           )
         }
       }
+    }
+
+    if (lang === 'bash') {
+      const scriptCalls = toolsAndFlags(script)
+      const unshown = toolsAndFlags(body).flatMap(
+        shown =>
+          unshownFlags(shown, scriptCalls)?.map(f => ({ shown, f })) ?? [],
+      )
+      for (const { shown, f } of unshown) {
+        if (!omits.includes(f)) {
+          problems.push(
+            `${page}:${i + 1}: ${spec} runs \`${shown.tool}\` with ${f}, ` +
+              `which the fence leaves off — show it, or add \`omits: ${f}\` ` +
+              `to the marker if leaving it off is deliberate`,
+          )
+        }
+      }
+      for (const f of omits) {
+        if (!unshown.some(u => u.f === f)) {
+          problems.push(
+            `${page}:${i + 1}: marker omits ${f}, which ${spec} no longer ` +
+              `passes to what the fence runs, or the fence shows`,
+          )
+        }
+      }
+    } else if (omits.length > 0) {
+      problems.push(`${page}:${i + 1}: omits: is only read over a bash fence`)
     }
   })
 }

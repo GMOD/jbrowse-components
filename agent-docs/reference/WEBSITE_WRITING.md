@@ -166,7 +166,10 @@ no em-dashes.
 - Put `<!-- from: scripts/build_<topic>.sh -->` over a fence showing a real
   command the script runs (`python` and `r` fences too; `dtu` is the example).
   Leave it off the `curl … | bash` fence and off a fence the script only
-  approximates.
+  approximates. A bash fence must also show every flag the script passes to
+  the same command, threads, overwrite and output-place flags aside; name one
+  it leaves off on purpose in the marker:
+  `<!-- from: scripts/build_<topic>.sh omits: -u -->`.
 - Explain flags in comments inside the fence, including why each is there
   (`seed=42`: FLARE samples randomly, so runs differ unless the seed is pinned).
 - Where a command's speed depends on GNU or BSD tools, say so.

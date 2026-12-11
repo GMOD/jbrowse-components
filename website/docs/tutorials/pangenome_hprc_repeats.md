@@ -426,7 +426,7 @@ samtools faidx GRCh38.fa chr1:103655519-103664554 | sed '1s/.*/>AMY1/' >> genes.
 
 Count gene copies, keeping hits over 90% of the gene at 97% identity:
 
-<!-- from: scripts/build_amylase_haplotypes.sh -->
+<!-- from: scripts/build_amylase_haplotypes.sh omits: --eqx -->
 
 ```bash
 minimap2 -c -x asm20 -N 50 -p 0.5 HG00232.1.fa genes.fa |
