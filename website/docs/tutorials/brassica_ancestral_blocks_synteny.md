@@ -341,7 +341,7 @@ linear synteny view:
 }
 ```
 
-<Figure caption="Arabidopsis chr4 over B. rapa chrA03, chrA08 and chrA01, reordered against chr4, gene pairs colored by block. Block U fans out to each of the three." src="/img/brassica_ack/stack_chr4.png" />
+<Figure caption="Arabidopsis chr4 over B. rapa chrA03, chrA08 and chrA01, reordered against chr4, gene pairs colored by block, O, P, T and U from the left of chr4. Block U fans out to each of the three." src="/img/brassica_ack/stack_chr4.png" />
 
 ## Open the T and U join in three B. rapa lanes
 
@@ -384,7 +384,7 @@ own lane:
 }
 ```
 
-<Figure caption="1.1 Mb of Arabidopsis chr4 across the T and U boundary, with a lane for each of the three B. rapa chromosomes holding both blocks side by side." src="/img/brassica_ack/lanes_t_u.png" />
+<Figure caption="1.1 Mb of Arabidopsis chr4 across the T and U boundary, T on the left, with a lane for each of the three B. rapa chromosomes holding both blocks side by side." src="/img/brassica_ack/lanes_t_u.png" />
 
 ## Reproduce it end to end
 

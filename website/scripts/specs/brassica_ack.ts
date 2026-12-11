@@ -1,6 +1,6 @@
 import { displayPainted, displaySettled } from '@jbrowse/browser-test-utils'
 
-import { sessionSpec } from '../screenshot-spec-helpers.ts'
+import { readIsoformNotice, sessionSpec } from '../screenshot-spec-helpers.ts'
 
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
 
@@ -17,6 +17,10 @@ const BRAPA_CHROMOSOMES = Array.from(
 // each block's color comes from the table's color column
 const BY_BLOCK = { color: 'ack_block' }
 const HAS_BLOCK = [{ field: 'ack_block', valid: true }]
+
+// The floating key sits at the plot's or band's top right, over pairs; the
+// captions name the colors instead
+const FLOATING_LEGEND = '[data-testid="floating-legend"]'
 
 export const brassicaAckSpecs: ScreenshotSpec[] = [
   {
@@ -46,6 +50,7 @@ export const brassicaAckSpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportWidth: 1400,
     viewportHeight: 930,
+    hideSelectors: [FLOATING_LEGEND],
   },
   {
     mode: 'url',
@@ -77,6 +82,7 @@ export const brassicaAckSpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportWidth: 1400,
     viewportHeight: 640,
+    hideSelectors: [FLOATING_LEGEND],
   },
   {
     mode: 'url',
@@ -103,5 +109,7 @@ export const brassicaAckSpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportWidth: 1400,
     viewportHeight: 1000,
+    actions: readIsoformNotice(),
+    hideSelectors: [FLOATING_LEGEND],
   },
 ]
