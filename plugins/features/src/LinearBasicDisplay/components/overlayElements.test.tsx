@@ -282,3 +282,31 @@ test('right-clicking a name offers the HGVS position that hovering the same poin
   expect(info.hgvsLabel).toBe(hgvsHitLabel(hovered))
   expect(info.tooltipText).toBe(hoverTooltipText(hovered))
 })
+
+// A name that starts 5px before the 1000px edge would run 25px past it, so it
+// ends at the edge instead, where the reader can see all of it.
+test('a name the right edge would cut ends at the edge', () => {
+  const edgeData = makeFeatureData({
+    floatingLabelsData: labelsMap({
+      f1: {
+        featureId: 'f1',
+        minX: 995,
+        maxX: 996,
+        topY: 0,
+        featureHeight: 10,
+        nameLabel: { text: 'NAME', textWidth: 30 },
+      },
+    }),
+  })
+  const { getByTestId } = render(
+    <ThemeProvider theme={createJBrowseTheme()}>
+      <FloatingLabelsLayer
+        model={{ ...MODEL, renderDataMap: new Map([[0, edgeData]]) }}
+        view={VIEW}
+      />
+    </ThemeProvider>,
+  )
+  expect(getByTestId('feature-name-NAME').style.transform).toBe(
+    'translate(1000px, 12px) translateX(-100%)',
+  )
+})

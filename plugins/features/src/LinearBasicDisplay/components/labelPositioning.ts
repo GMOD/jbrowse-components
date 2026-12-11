@@ -419,8 +419,8 @@ function labelExtent(
 }
 
 /**
- * A label the export moved to end at the figure's right edge, drawn anchored
- * at `endX`, so a face wider than the one it was measured in still ends there.
+ * A label moved to end at the view's right edge, drawn anchored at `endX`, so
+ * a face wider than the one it was measured in still ends there.
  */
 export type FittedLabel = ResolvedLabel & { endX?: number }
 
@@ -497,7 +497,7 @@ function labelBoxes(
 // `bottomPx` already holds a feature's own label lines, which `named` says it
 // draws.
 function featureBodyBoxes(
-  regions: RegionWithData[],
+  regions: readonly RegionWithData[],
   dataMap: ReadonlyMap<number, FeatureDataResult>,
   named: ReadonlySet<string>,
 ) {
@@ -522,9 +522,9 @@ function featureBodyBoxes(
 
 /**
  * The labels of one feature whose box, measured in `fontFamily`, fits inside
- * the edges, the export's mirror of `placeFeatureLabels` dropping a label that
- * would start left of the view: a figure has no scrolling to bring a cut label
- * whole. A label the bottom would cut is dropped. When a line of the stack
+ * the edges, the right edge's mirror of `placeFeatureLabels` sliding a label
+ * along the view's left edge and dropping one that would start left of it. A
+ * label the bottom would cut is dropped. When a line of the stack
  * would cross `right`, the stack moves left as one, sharing a left edge, so
  * its widest line ends at `right`; a line that a face `RENDERED_WIDTH_SLACK`
  * wider would carry past `right` is anchored by its end there. Where the
@@ -585,8 +585,8 @@ export function labelsWithinEdges(
 }
 
 /**
- * `forEachDisplayLabel` for an export, each feature's labels fitted to the
- * figure's edges by `labelsWithinEdges`, no further left than its region's
+ * `forEachDisplayLabel` with each feature's labels fitted to the view's edges
+ * by `labelsWithinEdges`, no further left than its region's
  * start. A stack moved off the right edge must land clear of every other
  * feature's body and label as the layout placed them, and of each stack moved
  * before it, and of every line that fits where it is, which stays put if its
@@ -594,13 +594,17 @@ export function labelsWithinEdges(
  * Nor may it hang under a feature in its own row that draws no label, where it
  * would read as that feature's name.
  */
-export function forEachExportLabel(
-  regions: RegionWithData[],
+export function forEachFittedLabel(
+  regions: readonly RegionWithData[],
   dataMap: ReadonlyMap<number, FeatureDataResult>,
   context: LabelRenderContext,
   edges: { right: number; bottom: number },
   fontFamily: string | undefined,
-  emit: (labels: FittedLabel[]) => void,
+  emit: (
+    labels: FittedLabel[],
+    featureId: string,
+    region: RegionWithData,
+  ) => void,
   cullBand?: LabelCullBand,
 ) {
   const { fontSize } = context
@@ -609,7 +613,7 @@ export function forEachExportLabel(
     parentId: string | undefined
     rowTop: number | undefined
     labels: ResolvedLabel[]
-    regionStartPx: number
+    region: RegionWithData
   }[] = []
   forEachDisplayLabel(
     regions,
@@ -624,7 +628,7 @@ export function forEachExportLabel(
         parentId: labelData?.parentFeatureId,
         rowTop: labelData?.topY,
         labels,
-        regionStartPx: region.screenStartPx,
+        region,
       })
     },
     cullBand,
@@ -658,10 +662,10 @@ export function forEachExportLabel(
     }
     return occupied
   }
-  for (const { featureId, parentId, rowTop, labels, regionStartPx } of drawn) {
+  for (const { featureId, parentId, rowTop, labels, region } of drawn) {
     const kept = labelsWithinEdges(
       labels,
-      { ...edges, left: regionStartPx + LABEL_EDGE_GUTTER_PX },
+      { ...edges, left: region.screenStartPx + LABEL_EDGE_GUTTER_PX },
       fontSize,
       fontFamily,
       box => {
@@ -681,7 +685,7 @@ export function forEachExportLabel(
       },
     )
     occupied?.labels.push(...labelBoxes(featureId, kept, fontSize, fontFamily))
-    emit(kept)
+    emit(kept, featureId, region)
   }
 }
 

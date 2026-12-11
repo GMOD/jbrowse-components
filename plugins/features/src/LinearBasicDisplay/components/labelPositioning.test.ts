@@ -17,7 +17,7 @@ import {
   labelScrollBucket,
   labelStackHeightPx,
   labelsWithinEdges,
-  forEachExportLabel,
+  forEachFittedLabel,
   viewportBand,
 } from './labelPositioning.ts'
 
@@ -904,7 +904,7 @@ describe('labelsWithinEdges', () => {
   })
 })
 
-describe('forEachExportLabel', () => {
+describe('forEachFittedLabel', () => {
   const region: RegionWithData = { ...FULL_REGION, displayedRegionIndex: 0 }
   const context = {
     showLabels: true,
@@ -928,7 +928,7 @@ describe('forEachExportLabel', () => {
     labelContext = context,
   ) {
     const out: FittedLabel[] = []
-    forEachExportLabel(
+    forEachFittedLabel(
       regions,
       new Map(data.map((d, i) => [i, d])),
       labelContext,
@@ -1096,7 +1096,7 @@ describe('forEachExportLabel', () => {
       },
     )
     const fitted: FittedLabel[] = []
-    forEachExportLabel(
+    forEachFittedLabel(
       [reversed],
       new Map([[0, data]]),
       withDescriptions,

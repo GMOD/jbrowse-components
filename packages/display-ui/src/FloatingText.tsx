@@ -20,7 +20,8 @@ export const TEXT_BASELINE_RATIO = 0.84
 
 /**
  * One line of text floated over a display, at the px `x` and `y` of its line
- * box's top-left corner: absolutely positioned, one line high, never wrapped.
+ * box's top-left corner, or its top-right with `anchor` `end`: absolutely
+ * positioned, one line high, never wrapped.
  * The feature labels and the mark display's text marks emit through
  * this, so the typography of a floated label is one declaration; what places
  * each label is its display's own rule. `halo` draws {@link textHalo} under
@@ -34,6 +35,7 @@ export const FloatingText = observer(function FloatingText({
   color,
   fontSize,
   halo,
+  anchor = 'start',
   style,
   children,
   ...rest
@@ -43,6 +45,7 @@ export const FloatingText = observer(function FloatingText({
   color: string
   fontSize: number
   halo?: string
+  anchor?: 'start' | 'end'
   style?: CSSProperties
   children: ReactNode
 } & Omit<ComponentPropsWithoutRef<'div'>, 'style' | 'color' | 'children'>) {
@@ -55,7 +58,7 @@ export const FloatingText = observer(function FloatingText({
         whiteSpace: 'nowrap',
         color,
         fontSize,
-        transform: `translate(${x}px, ${y}px)`,
+        transform: `translate(${x}px, ${y}px)${anchor === 'end' ? ' translateX(-100%)' : ''}`,
         ...(halo ? { textShadow: textHalo(halo) } : {}),
         ...style,
       }}

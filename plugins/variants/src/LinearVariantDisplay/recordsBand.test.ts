@@ -24,22 +24,32 @@ interface TextBox {
 function paintedText(display: LinearVariantDisplayModel) {
   const boxes: TextBox[] = []
   const fontSize = display.recordsFontSize
+  let textAlign = 'start'
   const ctx = new Proxy(
     {},
     {
       get: (_, key) =>
-        key === 'fillText'
-          ? (text: string, x: number, y: number) => {
-              boxes.push({
-                text,
-                left: x,
-                right: x + measureText(text, fontSize),
-                top: y - fontSize + 0.5,
-                bottom: y,
-              })
-            }
-          : () => {},
-      set: () => true,
+        key === 'textAlign'
+          ? textAlign
+          : key === 'fillText'
+            ? (text: string, x: number, y: number) => {
+                const width = measureText(text, fontSize)
+                const left = textAlign === 'end' ? x - width : x
+                boxes.push({
+                  text,
+                  left,
+                  right: left + width,
+                  top: y - fontSize + 0.5,
+                  bottom: y,
+                })
+              }
+            : () => {},
+      set: (_, key, value) => {
+        if (key === 'textAlign') {
+          textAlign = value
+        }
+        return true
+      },
     },
   ) as Ctx2D
   paintFeatureBand(
@@ -129,6 +139,21 @@ test('over rows the band lays out every record, SNVs included', () => {
       .flatbushItems.map(i => i.featureId)
       .sort(),
   ).toEqual(['rs1', 'rs2', 'sv1', 'sv2'])
+})
+
+// The last record sits 5px short of the 1960px view's right edge, so its
+// line, ID, description and carriers, ends at the edge instead of past it.
+test('a record label the right edge would cut ends at the edge', () => {
+  const { display } = recordsDisplayAt(
+    [
+      ['rs1', 1000, 1001, 'A -> G', ''],
+      ['rs9', 19550, 19551, 'A -> G', ''],
+    ],
+    10,
+  )
+  const boxes = paintedText(display)
+  const edge = boxes.find(b => b.text.startsWith('rs9'))
+  expect(edge?.right).toBeCloseTo(display.canvasWidthPx)
 })
 
 // With no genotype rows the band is the only drawing of the records, so it

@@ -10,7 +10,7 @@ import { shouldRenderPeptideText } from '../RenderFeatureDataRPC/zoomThresholds.
 import { labelColors } from './components/labelColors.ts'
 import {
   exactCullBand,
-  forEachExportLabel,
+  forEachFittedLabel,
   viewportBand,
 } from './components/labelPositioning.ts'
 import { paintLabels } from './components/paintLabels.ts'
@@ -107,7 +107,7 @@ function FeaturesSvgBody({
             // Labels and peptides are laid out in absolute track px, so the
             // layer shifts up by scrollY.
             ctx.translate(0, -scrollY)
-            forEachExportLabel(
+            forEachFittedLabel(
               visibleBlocks,
               model.laidOutDataMap,
               labelContext,

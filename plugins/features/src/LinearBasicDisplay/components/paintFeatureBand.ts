@@ -2,7 +2,7 @@ import { paintMarkBlocks } from '@jbrowse/render-core/marks'
 
 import { BASIC_FEATURE_MARKS } from '../marks/basicFeatureMarks.ts'
 import { labelColors } from './labelColors.ts'
-import { exactCullBand, forEachDisplayLabel } from './labelPositioning.ts'
+import { exactCullBand, forEachFittedLabel } from './labelPositioning.ts'
 import { paintLabels } from './paintLabels.ts'
 import { resolveMapColors } from './resolveRegionColors.ts'
 
@@ -47,14 +47,16 @@ export function paintFeatureBandGlyphs(
 }
 
 /**
- * A laid-out feature stack's labels, culled to the band: a layer of their own
- * in an export, so they stay text over a rasterized band.
+ * A laid-out feature stack's labels, culled to the band and kept inside its
+ * right edge: a layer of their own in an export, so they stay text over a
+ * rasterized band.
  */
 export function paintFeatureBandLabels(
   ctx: Ctx2D,
   dataMap: ReadonlyMap<number, FeatureDataResult>,
   regions: RegionWithData[],
   {
+    canvasWidth,
     bandHeight,
     scrollY,
     showLabels,
@@ -66,7 +68,7 @@ export function paintFeatureBandLabels(
 ) {
   ctx.save()
   ctx.translate(0, -scrollY)
-  forEachDisplayLabel(
+  forEachFittedLabel(
     regions,
     dataMap,
     {
@@ -76,7 +78,9 @@ export function paintFeatureBandLabels(
       fontSize,
       colors: labelColors(palette),
     },
-    (_, labels) => {
+    { right: canvasWidth, bottom: Number.POSITIVE_INFINITY },
+    fontFamily,
+    labels => {
       paintLabels(ctx, labels, fontSize, fontFamily)
     },
     exactCullBand(scrollY, bandHeight, fontSize),

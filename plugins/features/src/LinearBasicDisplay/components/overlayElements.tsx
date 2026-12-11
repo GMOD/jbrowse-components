@@ -13,7 +13,7 @@ import PeptideCanvas from './PeptideCanvas.tsx'
 import { labelHit } from './hitTesting.ts'
 import { hgvsHitLabel, hoverTooltipText } from './hoverReadout.ts'
 import { labelColors } from './labelColors.ts'
-import { forEachDisplayLabel, labelCullBand } from './labelPositioning.ts'
+import { forEachFittedLabel, labelCullBand } from './labelPositioning.ts'
 import { LABEL_OVERLAY_BACKGROUND } from './sharedRendererConstants.ts'
 
 import type {
@@ -26,6 +26,7 @@ import type { LinearFeatureBaseDisplayModel } from '../baseModel.ts'
 import type { FeatureContextMenuInfo } from '../featureContextMenu.ts'
 import type { HitFeatureResult, VisibleBlock } from './hitTesting.ts'
 import type {
+  FittedLabel,
   LabelPlacementContext,
   MoreResolvedLabel,
   PlainResolvedLabel,
@@ -97,13 +98,13 @@ const MoreIsoformsBadge = observer(function MoreIsoformsBadge({
   renderedLabelFontSize,
   className,
 }: {
-  resolved: MoreResolvedLabel
+  resolved: MoreResolvedLabel & Pick<FittedLabel, 'endX'>
   featureId: string
   displayedRegionIndex: number
   renderedLabelFontSize: number
   className: string
 }) {
-  const { label, labelX, labelY, color } = resolved
+  const { label, labelX, labelY, color, endX } = resolved
   return (
     <FloatingText
       title={moreIsoformsTitle(label)}
@@ -112,8 +113,9 @@ const MoreIsoformsBadge = observer(function MoreIsoformsBadge({
       data-more-isoforms=""
       data-region-index={displayedRegionIndex}
       className={className}
-      x={labelX}
+      x={endX ?? labelX}
       y={moreBadgeTop(labelY, renderedLabelFontSize)}
+      anchor={endX === undefined ? 'start' : 'end'}
       color={color}
       fontSize={renderedLabelFontSize * MORE_ISOFORMS_FONT_SCALE}
     >
@@ -131,13 +133,13 @@ const FloatingLabel = observer(function FloatingLabel({
   clickable,
   labelClasses,
 }: {
-  resolved: PlainResolvedLabel
+  resolved: PlainResolvedLabel & Pick<FittedLabel, 'endX'>
   featureId: string
   displayedRegionIndex: number
   clickable: boolean
   labelClasses: LabelClasses
 }) {
-  const { label, labelX, labelY, fontSize, color, kind } = resolved
+  const { label, labelX, labelY, fontSize, color, kind, endX } = resolved
   return (
     <FloatingText
       data-testid={clickable ? `feature-${kind}-${label.text}` : undefined}
@@ -148,8 +150,9 @@ const FloatingLabel = observer(function FloatingLabel({
           label.isOverlay ? 'overlay' : 'plain'
         ]
       }
-      x={labelX}
+      x={endX ?? labelX}
       y={labelY}
+      anchor={endX === undefined ? 'start' : 'end'}
       color={color}
       fontSize={fontSize}
     >
@@ -274,11 +277,13 @@ export const FloatingLabelsLayer = observer(function FloatingLabelsLayer({
   }
   const moreBadgeClass = classes.floatingLabelMore
 
-  forEachDisplayLabel(
+  forEachFittedLabel(
     visibleBlocks,
     renderDataMap,
     context,
-    (featureId, labels, vr) => {
+    { right: model.canvasWidthPx, bottom: Number.POSITIVE_INFINITY },
+    undefined,
+    (labels, featureId, vr) => {
       const displayedRegionIndex = vr.displayedRegionIndex
       // Description labels count too: a variant with no ID shows its description
       // ("C -> T") as the only label, and clicking it has to open the details.
