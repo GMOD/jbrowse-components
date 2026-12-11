@@ -293,7 +293,7 @@ In [grammar-of-graphics](/docs/config_guides/mark_display) terms,
 }
 ```
 
-<Figure caption="Arabidopsis against B. rapa, each gene pair colored by the block of its Arabidopsis gene. Most of each block's Arabidopsis genes pair with three B. rapa chromosomes or fewer." src="/img/brassica_ack/dotplot.png" />
+<Figure caption="Arabidopsis against B. rapa, each gene pair colored by the block of its Arabidopsis gene. Nearly all of each block's Arabidopsis genes pair with three B. rapa chromosomes or fewer." src="/img/brassica_ack/dotplot.png" />
 
 ## Stack Arabidopsis chromosome 4 over three B. rapa copies
 

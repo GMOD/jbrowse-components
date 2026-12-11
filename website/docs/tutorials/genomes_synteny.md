@@ -131,9 +131,9 @@ holds both haplotypes of the H9 T2T assembly, so a stack can put one person's
 two chromosomes under the reference. At 17q21.31 the H2 haplotype carries an
 inversion of the region around _MAPT_ (Stefansson et al. 2005), and H9 has one
 of each. On hg38 at
-[staging.genomes.jbrowse.org](https://staging.genomes.jbrowse.org), turn on the
-multi-way liftOver track, type `chr17:45,300,000-46,800,000` into the location
-box, then in the track menu:
+[staging.genomes.jbrowse.org](https://staging.genomes.jbrowse.org/ucsc/hg38/),
+turn on **hg38 vs 242 genomes (liftOver, multi-way)**, type
+`chr17:45,300,000-46,800,000` into the location box, then in the track menu:
 
 - pick **Lanes → Choose lanes...** and tick the two H9 haplotypes, the HG002
   maternal assembly, the NA24631 maternal assembly and T2T-CHM13 (hs1)

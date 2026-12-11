@@ -276,7 +276,7 @@ copy:
 }
 ```
 
-<Figure caption="CSR in Micro-Tom, TS-623, Heinz1706 and M82, each aligned to the row below by minimap2. The white wedge between TS-623 and Heinz1706 is the CSR-D deletion at the 3' end of CSR (LOC101262990), and Liftoff's CSR on Heinz1706 and M82 is shorter." src="/img/multiway_synteny/tomato_csr_stack.png" />
+<Figure caption="CSR in Micro-Tom, TS-623, Heinz1706 and M82, each aligned to the row below by minimap2. The white wedge between TS-623 and Heinz1706 is the CSR-D deletion at the 3' end of CSR (LOC101262990), and Liftoff's CSR on Heinz1706 and M82 is shorter than on Micro-Tom and TS-623." src="/img/multiway_synteny/tomato_csr_stack.png" />
 
 ## Count SlKLUH copies at fw3.2
 
