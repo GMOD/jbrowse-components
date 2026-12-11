@@ -293,13 +293,13 @@ In [grammar-of-graphics](/docs/config_guides/mark_display) terms,
 }
 ```
 
-<Figure caption="Arabidopsis against B. rapa, each gene pair colored by the block of its Arabidopsis gene. Each block's run of Arabidopsis genes pairs with up to three B. rapa chromosomes." src="/img/brassica_ack/dotplot.png" />
+<Figure caption="Arabidopsis against B. rapa, each gene pair colored by the block of its Arabidopsis gene. Most of each block's Arabidopsis genes pair with three B. rapa chromosomes or fewer." src="/img/brassica_ack/dotplot.png" />
 
 ## Stack Arabidopsis chromosome 4 over three B. rapa copies
 
 Arabidopsis chromosome 4 holds blocks O, P, T and U. We'll stack it over chrA01,
-chrA03 and chrA08, the B. rapa chromosomes that hold block U, in a linear
-synteny view:
+chrA03 and chrA08, the B. rapa chromosomes that hold most of block U, in a
+linear synteny view:
 
 - **Add → Linear synteny view**, with Arabidopsis above B. rapa and the track
   between them.
@@ -430,8 +430,8 @@ bash build_brassica_ack_synteny.sh my_build mine mine.fa mine.gff3
   [The genome of the mesopolyploid crop species Brassica rapa](https://doi.org/10.1038/ng.919)
 - Cheng et al. (2013).
   [Deciphering the diploid ancestral genome of the mesohexaploid Brassica rapa](https://doi.org/10.1105/tpc.113.110486),
-  whose Table 1 lists blocks T and U with three copies, on chrA01, chrA03 and
-  chrA08
+  whose Table 1 finds block T running into block U three times in B. rapa, on
+  chrA01, chrA03 and chrA08
 - Kim et al. (2014).
   [Functional innovations of three chronological mesohexaploid Brassica rapa genomes](https://doi.org/10.1186/1471-2164-15-606),
   whose Additional file 1 is the block table
