@@ -228,7 +228,7 @@ export default function JexlF() {
     'join',
     (separator: string, ...args: unknown[]) =>
       args
-        .flat()
+        .flat(Infinity)
         .filter(arg => arg !== undefined && arg !== null && arg !== '')
         .join(separator),
     { params: ['string', 'any'], variadic: true, returns: 'string' },

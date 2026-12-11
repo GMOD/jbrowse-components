@@ -113,6 +113,9 @@ describe('function string parsing', () => {
           aliases: ['hga', '', 'H1'],
         }),
       ).toBe('HGA hga H1')
+      expect(
+        evalJoin("join(', ', feature.nested)", { nested: [1, [2, [3]]] }),
+      ).toBe('1, 2, 3')
     })
 
     it('wraps an optional part only when it is present', () => {
