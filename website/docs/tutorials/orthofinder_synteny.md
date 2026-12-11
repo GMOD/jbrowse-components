@@ -245,7 +245,7 @@ Wheat 4A carries a segment of 5AL and one of 7BS, translocated onto it during
 wheat's history (Devos et al. 1995), so it pairs with tauschii 4, 5 and 7.
 Navigate the wheat row to `4A` alone, keeping **Query sequence**:
 
-<Figure caption="Aegilops tauschii's D-genome chromosomes over wheat 4A. Color by → Query sequence colors each chromosome differently." src="/img/orthofinder_synteny/wheat_4a.png" />
+<Figure caption="Aegilops tauschii's D-genome chromosomes over wheat 4A." src="/img/orthofinder_synteny/wheat_4a.png" />
 
 ## Chain wheat and durum into collinear blocks {#collinear-blocks}
 
