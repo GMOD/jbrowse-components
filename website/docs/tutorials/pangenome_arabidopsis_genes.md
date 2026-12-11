@@ -76,9 +76,10 @@ annotation has, and leaves out a gene the annotated genome lacks.
 
 ```bash
 # --anchor is the genome whose genes come first and place the matrix;
-# --key is the gene attribute every genome shares
+# --key is the gene attribute every genome shares;
+# stdout lists the table's genome columns in order
 orthologs2jbrowse pangenes --anchor Col-0.6909 --key ID -o pangenes.blocks \
-  Col-0.6909=col0.gff3.gz Sq-1=sq1.gff3.gz Tnz-1=tnz1.gff3.gz
+  Col-0.6909=col0.gff3.gz Sq-1=sq1.gff3.gz Tnz-1=tnz1.gff3.gz >columns.txt
 ```
 
 It writes:
@@ -146,8 +147,8 @@ annotated GFF3 as a gene track colored by its `pangene` attribute, here Col-0's:
 ```
 
 The table loads as one synteny track for every accession, its columns in the
-order orthologs2jbrowse printed. The multi-way display draws each lane's genes
-from the track `laneGeneTracks` names; the hosted
+order orthologs2jbrowse printed to `columns.txt`. The multi-way display draws
+each lane's genes from the track `laneGeneTracks` names; the hosted
 [config.json](https://jbrowse.org/demos/arabidopsis_pangenes/config.json) has
 all 27 columns:
 
