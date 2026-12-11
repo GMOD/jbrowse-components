@@ -124,7 +124,7 @@ Liftoff. [Align the assemblies as lanes](#align-the-assemblies-as-lanes) builds
 them and loads them as a track; the link under each figure opens them with the
 graph.
 
-<Figure caption="HSPA1A with the graph track over the RefSeq genes and four assemblies as lanes, each aligned to the one above. Every lane's header names an 11 kb insertion against ARS-UCD1.2. Yak's lane is an unplaced contig, the only place the window aligns in its assembly, where the callset gives yak the reference allele." src="/img/pangenome/bovine_bola.png" />
+<Figure caption="HSPA1A with the graph track over the RefSeq genes and four assemblies as lanes, each aligned to the one above. Every lane's header names an 11 kb insertion against ARS-UCD1.2. Yak's lane is an unplaced contig, the only place the window aligns in its assembly." src="/img/pangenome/bovine_bola.png" />
 
 ## Open published variants
 
@@ -321,12 +321,14 @@ breed order:
 
 Each lane is an assembly the graph was built from, aligned to the lane above it,
 so a band between two lanes is a real pairwise alignment of those two
-assemblies. Most come from NCBI as FASTA. The gaur assembly is one sample in an
-AGC archive, which `agc` unpacks:
+assemblies. Most come from NCBI as FASTA. The gaur assembly is the `G_hifiasm`
+sample in an AGC archive, which `agc` unpacks. No source names the graph's `GAU`
+path as `G_hifiasm`; we infer it because Leonard et al. (2022) built the graph
+from the hifiasm assemblies.
 
 ```bash
 # getset writes one sample's sequences as FASTA; listset names the samples
-agc getset assemblies.agc <sample> > sample.fa
+agc getset assemblies.agc G_hifiasm > gaur.fa
 ```
 
 For each locus,
