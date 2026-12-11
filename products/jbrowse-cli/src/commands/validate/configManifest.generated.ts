@@ -7557,6 +7557,10 @@ export const configManifest: ConfigManifest = {
                   "shorthand": {
                     "string": "field"
                   }
+                },
+                {
+                  "name": "carrierShare",
+                  "type": "boolean"
                 }
               ],
               "schema": "RecordsBandLabels",
