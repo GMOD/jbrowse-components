@@ -103,6 +103,7 @@ How to drive JBrowse once it is running. New here? Start with the
 - [](/docs/tutorials/orthofinder_synteny)
 - [](/docs/tutorials/primate_orthologs_synteny)
 - [](/docs/tutorials/odp_linkage_groups_synteny)
+- [](/docs/tutorials/brassica_ancestral_blocks_synteny)
 - [](/docs/tutorials/selection_pressure)
 - [](/docs/tutorials/homoeolog_synteny)
 
@@ -121,6 +122,7 @@ How to drive JBrowse once it is running. New here? Start with the
 - [](/docs/tutorials/pangenome_fly)
 - [](/docs/tutorials/pangenome_rice)
 - [](/docs/tutorials/pangenome_arabidopsis_genes)
+- [](/docs/tutorials/pangenome_tomato)
 - [](/docs/tutorials/pangenome_celegans)
 
 #### Building a graph

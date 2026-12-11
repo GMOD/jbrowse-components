@@ -23,6 +23,7 @@ ref https://mobx-state-tree.js.org/concepts/volatiles on volatile state used her
 | <span id="getter-fitbpperpx">**fitBpPerPx**</span><br><code>number</code> | The zoom that fits this axis' whole genome, with a tenth of the axis to spare. Its own getter, separate from `maxBpPerPx`, because on a locked plot the two differ — see `DotplotHView`. |
 | <span id="getter-maxbpperpx">**maxBpPerPx**</span><br><code>number</code> |  |
 | <span id="getter-minbpperpx">**minBpPerPx**</span><br><code>number</code> |  |
+| <span id="getter-assemblydisplaynames">**assemblyDisplayNames**</span><br><code>string[]</code> | The axis' assemblies by the names the session shows for them, the config's `displayName` where it sets one, which the axis title prints. |
 | <span id="getter-refnamelabels">**refNameLabels**</span><br><code>Map&lt;string, string&gt;</code> | refName -> the string the axis prints for it. Off displayedRegions rather than the visible blocks, so panning and zooming can't change a label, and handed to `labelMarginPx` so the margin is sized against the very strings drawn. |
 | <span id="getter-ticks">**ticks**</span><br><code>Tick[]</code> |  |
 | <span id="getter-visibletickpositions">**visibleTickPositions**</span><br><code>VisibleTick[]</code> | The ticks inside the drawn axis, thinned to what can be read and flagged for labelling. Clipped before thinning: spacing is a question about what is on screen, and offscreen ticks (staticBlocks run a screen past each edge) would otherwise claim slots from visible ones. |
