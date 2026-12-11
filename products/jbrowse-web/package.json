@@ -83,7 +83,7 @@
     "@jbrowse/display-test-utils": "workspace:^",
     "@jbrowse/launch-args": "workspace:*",
     "@jbrowse/synteny-core": "workspace:^",
-    "generic-filehandle2": "^2.7.1",
+    "generic-filehandle2": "^2.7.2",
     "pixelmatch": "^8.0.0",
     "pngjs": "^7.0.0"
   }

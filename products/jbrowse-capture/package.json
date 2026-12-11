@@ -44,7 +44,7 @@
   },
   "dependencies": {
     "@jbrowse/launch-args": "workspace:^",
-    "puppeteer": "^26.0.0"
+    "puppeteer": "^26.1.0"
   },
   "publishConfig": {
     "access": "public",

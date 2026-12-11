@@ -28,7 +28,7 @@
     "clean": "rimraf esm *.tsbuildinfo"
   },
   "dependencies": {
-    "@gmod/ucsc-hub": "^2.1.0",
+    "@gmod/ucsc-hub": "^2.2.0",
     "@jbrowse/add-track-core": "workspace:^",
     "@jbrowse/core": "workspace:^",
     "@jbrowse/mobx-state-tree": "catalog:",

@@ -33,7 +33,7 @@
     "clean": "rimraf esm *.tsbuildinfo"
   },
   "dependencies": {
-    "@gmod/bbi": "^12.2.0",
+    "@gmod/bbi": "^12.3.0",
     "@jbrowse/add-track-core": "workspace:^",
     "@jbrowse/core": "workspace:^",
     "@jbrowse/display-kit": "workspace:^",
@@ -45,7 +45,7 @@
     "@jbrowse/wiggle-core": "workspace:^",
     "@mui/icons-material": "catalog:",
     "@mui/material": "catalog:",
-    "generic-filehandle2": "^2.7.1",
+    "generic-filehandle2": "^2.7.2",
     "mobx": "catalog:",
     "mobx-react": "catalog:",
     "rxjs": "catalog:"

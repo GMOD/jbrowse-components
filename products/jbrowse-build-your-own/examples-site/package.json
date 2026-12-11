@@ -16,7 +16,7 @@
     "probe-eager-graph": "node scripts/eagerGraph.mjs"
   },
   "dependencies": {
-    "@astrojs/react": "^7.1.9",
+    "@astrojs/react": "^7.1.10",
     "@jbrowse/core": "workspace:*",
     "@jbrowse/display-ui": "workspace:*",
     "@jbrowse/plugin-alignments": "workspace:*",
@@ -27,7 +27,7 @@
     "@jbrowse/react-app2": "workspace:*",
     "@jbrowse/react-linear-genome-view2": "workspace:*",
     "@mui/material": "catalog:",
-    "astro": "^7.4.14",
+    "astro": "^7.5.0",
     "mobx": "catalog:",
     "mobx-react": "catalog:",
     "react": "^19.3.1",
