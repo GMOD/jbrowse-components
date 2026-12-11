@@ -566,9 +566,9 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   locusSpec({
     name: 'pangenome/worm_glc1',
     species: worm,
-    loc: 'chrV:16,200,001-16,221,500',
+    loc: 'chrV:16,200,001-16,220,950',
     sortAt: 16_207_000,
-    graphSpan: 21_500,
+    graphSpan: 20_950,
     hideKey: true,
     geneHeight: 110,
     annotations: [

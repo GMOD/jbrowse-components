@@ -600,7 +600,7 @@ found that resistant strains other than ECA36 also lack four genes upstream of
 _glc-1_: _F11A5.18_, _irld-26_, _oac-15_ and _F11A5.16_. ECA36 has all four
 genes on a diverged sequence.
 
-- Type `chrV:16,200,001-16,223,000` into the location box.
+- Type `chrV:16,200,001-16,220,950` into the location box.
 - Right-click the record over the four genes and pick **Sort rows by genotype
   here**.
 - Choose **Rows → Per haplotype**, which tells the deletion from the strains
