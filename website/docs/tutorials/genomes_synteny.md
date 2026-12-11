@@ -78,11 +78,12 @@ across a gap. Insertions and deletions inside each block are see-through gaps;
 ## Stack many genomes under hg38 in one track {#many-genomes-at-once}
 
 A liftOver track pairs hg38 with one other genome. To compare many genomes at
-once, hg38's staging config also has a multi-way liftOver track, one track over
-all of hg38's liftOver chains, with hg38 on top and a lane per genome below. It
-is on [staging.genomes.jbrowse.org](https://staging.genomes.jbrowse.org) until
-JBrowse 5 ships. Open hg38 there, type `TNNT3` into the location box and turn
-the track on.
+once, hg38's staging config also has **hg38 vs 242 genomes (liftOver,
+multi-way)**, one track over all of hg38's liftOver chains, with hg38 on top and
+a lane per genome below. It is on
+[staging.genomes.jbrowse.org](https://staging.genomes.jbrowse.org) until JBrowse
+5 ships. Open hg38 there, type `TNNT3` into the location box and turn the track
+on.
 
 The
 [TNNT3 conserved gene order page](https://staging.genomes.jbrowse.org/conserved-gene-order/?gene=TNNT3&ref=9606)
@@ -114,7 +115,8 @@ lanes at that gene:
 
 - open
   [mm39 on staging.genomes.jbrowse.org](https://staging.genomes.jbrowse.org/ucsc/mm39/)
-  and turn on its multi-way liftOver track under **Pairwise alignments**
+  and turn on **mm39 vs 76 genomes (liftOver, multi-way)** under **Pairwise
+  alignments**
 - type `Nnt` into the location box
 - in the track menu, pick **Lanes → Choose lanes...**, type `mouse` into the
   filter and tick the house mouse strains, the C57BL/6J T2T assembly among them,
