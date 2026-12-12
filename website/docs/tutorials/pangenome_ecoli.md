@@ -339,8 +339,10 @@ row per strain, colored by that strain's allele:
 
 With a length after the path name, as in `-V K12:10000`, pggb runs
 [`vcfbub`](https://github.com/pangenome/vcfbub) and
-[`vcfwave`](https://github.com/vcflib/vcflib) over the VCF to decompose large
-sites into smaller variants, giving `*.decomposed.vcf`.
+[`vcfwave`](https://github.com/vcflib/vcflib) over the VCF, giving
+`*.decomposed.vcf`: vcfbub drops every site with an allele over 10 kb, and
+vcfwave splits the rest into smaller variants. The dropped sites stay in the
+graph track below.
 
 `pggb -M` wrote the multiple alignment as a MAF. Re-root every block on K12,
 rename the rows to `sample.chr`, and blank the padding smoothxg writes around
@@ -661,8 +663,10 @@ npx --yes serve ecoli_pangenome_graph_build/jbrowse2
 ```
 
 `CONTAINER=singularity` forces the container runtime. To add genomes, add rows
-to the strain table in the script; wfmash time grows with the square of the
-genome count.
+to the strain table in the script. wfmash time grows with the square of the
+genome count, which `pggb -x auto` cuts by aligning a random subset of the
+mappings. For genomes of several chromosomes, split the input by chromosome
+with pggb's `partition-before-pggb` and build one graph per chromosome.
 
 ## See also
 
