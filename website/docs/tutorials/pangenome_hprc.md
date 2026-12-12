@@ -87,7 +87,19 @@ share a row.
 **Open in JBrowse** opens the window in a JBrowse tab: the region drawn as a
 graph, with the structural variants each haplotype has under it. Under the map
 the page draws the window as a graph, cut from the graph's haplotype walks,
-where that cut is small. Clicking a row lights its path in that graph.
+where that cut is small. Clicking a row lights its path in that graph. Two
+buttons above the graph switch its layout: **Stress**, the one it opens in,
+holds the reference straight, and **FMMM** is Bandage's own force layout.
+
+Under the graph, the fold **One haplotype of each row, aligned to GRCh38** draws
+one lane per row's haplotype against GRCh38, with the clicked row's lane on top
+and each lane's protein-coding genes
+([part 2](/docs/tutorials/pangenome_hprc_haplotypes#haplotype-genes) describes
+them). Open it to see where one haplotype of each form gains or loses sequence,
+or a gene, against GRCh38. **Multiway synteny** beside **Open in JBrowse** opens
+the same lanes in a JBrowse tab, where you can choose other lanes. To count
+which haplotypes have a change, use **Open in JBrowse**, whose variant matrix
+has a row for every haplotype.
 
 Every launch for a window up to 150 kb wide adds two rows under the genes: the
 [known alleles](#a-known-allele-cfhr3-cfhr1) in it, and the

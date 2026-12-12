@@ -79,10 +79,13 @@ It opens the lanes under the NCBI RefSeq genes (hg38), **Known alleles** and
 
 <Figure caption="The CFH cluster in haplotype lanes. The lanes missing CFHR3 and CFHR1 have a gap across both." src="/img/pangenome/hprc_cfhr_lanes.png" />
 
-Each lane draws the genes annotated on that haplotype's assembly
-([where they come from](#haplotype-genes)), so a gene missing from a lane is
-missing from that haplotype's annotation, through a deletion, a copy CAT did not
-project, or a gene our hosting rules dropped.
+Each lane draws the protein-coding genes annotated on that haplotype's assembly,
+and the GRCh38 lane draws GENCODE's by the same rules
+([where they come from](#haplotype-genes)). Compare a lane's genes with the
+GRCh38 lane's rather than with the RefSeq row above, which comes from another
+annotation. A coding gene missing from a lane is missing from that haplotype's
+annotation, through a deletion, a copy CAT did not project, or a gene our
+hosting rules dropped.
 
 ## Find GSTT1 in the lanes that have it
 
@@ -196,10 +199,27 @@ v0.6**.
 
 Each haplotype is an assembly, such as `HG00097.1` aliased `HG00097#1`, holding
 one gene track, **CAT genes (HG00097 haplotype 1, HPRC release 2)**. JBrowse
-draws that track in the haplotype's lane. The hosting rules for the gene models,
-and what CAT still misses, are in the
+draws that track in the haplotype's lane. The GRCh38 lane draws **GENCODE v48
+genes, Ensembl canonical transcript (GRCh38, as the CAT haplotype tracks)**,
+which we reduced from GENCODE v48 by the rules the CAT tracks follow, so the
+GRCh38 lane and a haplotype's lane name and draw a gene alike. **NCBI RefSeq
+genes (hg38)** is a separate annotation and names some genes differently: RefSeq
+calls _STK19_ _WHR1_.
+
+The CAT tracks, HG002's Liftoff tracks and the GENCODE track keep protein-coding
+transcripts only, with a filter on each track:
+
+```json
+"displayDefaults": {
+  "filter": [{ "field": "jexl:get(feature,'type')=='mRNA'", "equal": true }]
+}
+```
+
+Without the filter, a lncRNA or pseudogene that CAT projected onto one haplotype
+and not another would read as a gain or a loss between lanes. The hosting rules
+for the gene models, and what CAT still misses, are in the
 [README.txt](https://jbrowse.org/pangenome/hprc-grch38/genes/README.txt) beside
-the files.
+the files, which also hold the non-coding models.
 
 For a graph of your own, declare each haplotype you have an annotation for as an
 assembly, and add the annotation as a gene track on it. The file is a GFF3 or
@@ -228,6 +248,9 @@ end to end. HG00097 haplotype 1's entries:
     "type": "BedTabixAdapter",
     "uri": "https://jbrowse.org/pangenome/hprc-grch38/genes/HG00097.1.genes.bed.gz",
     "csi": true
+  },
+  "displayDefaults": {
+    "filter": [{ "field": "jexl:get(feature,'type')=='mRNA'", "equal": true }]
   }
 }
 ```
@@ -235,7 +258,10 @@ end to end. HG00097 haplotype 1's entries:
 Where an assembly has several annotation tracks, the lane takes a GFF3 before a
 BED, and
 [`laneGeneTracks`](/docs/config/multiwaysyntenydisplay/#slot-lanegenetracks) on
-the display names one.
+the display names one. GRCh38 has both in the hosted config, so the lanes
+track's `MultiWaySyntenyDisplay` sets
+`"laneGeneTracks": ["hg38_gencode_canonical"]` to draw the GENCODE BED in place
+of the RefSeq GFF3.
 
 ## Reproduce it end to end
 
