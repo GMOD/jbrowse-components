@@ -227,64 +227,6 @@ function isGraphTrack(track: unknown): track is { type: string } {
 }
 
 const HOSTED_HPRC_CONFIG = 'https://jbrowse.org/demos/hprc/config.json'
-const ABCA7_REPEAT_KEY = 'chr19:1049406-1050096'
-const ABCA7_SAMPLES = [
-  'HG00099',
-  'HG03688',
-  'HG00741',
-  'HG02647',
-  'HG01943',
-  'HG02559',
-  'HG04199',
-]
-
-// Walk rows read repeats only from the TRGT record: a FromConfigAdapter is not
-// among their sources.
-const ABCA7_VNTR_TRACK = {
-  type: 'FeatureTrack',
-  trackId: 'abca7_vntr',
-  name: 'Tandem repeat catalogue (adotto)',
-  assemblyNames: ['hg38'],
-  adapter: {
-    type: 'FromConfigAdapter',
-    features: [
-      {
-        uniqueId: 'abca7_vntr',
-        refName: 'chr19',
-        start: 1049407,
-        end: 1050096,
-        name: 'ABCA7 VNTR',
-      },
-    ],
-  },
-}
-
-function abca7View(pane: Record<string, unknown>) {
-  return {
-    type: 'LinearGenomeView',
-    assembly: 'hg38',
-    loc: 'chr19:1,049,000-1,050,500',
-    tracks: [
-      {
-        trackId: ABCA7_VNTR_TRACK.trackId,
-        height: 40,
-      },
-      {
-        trackId: 'hprc_abca7_trgt',
-        genotypes: { show: false },
-        records: { height: 40 },
-      },
-      graphTrack('hprc_v2_1_walk_lanes', {
-        layout: { mode: 'walkrows' },
-        nodes: { encoding: { color: { value: '#3498db' } } },
-        data: { haplotypes: [] },
-        repeats: { data: { track: 'hprc_abca7_trgt' }, key: ABCA7_REPEAT_KEY },
-        height: 600,
-        ...pane,
-      }),
-    ],
-  }
-}
 
 export const hprcGraphSpecs: ScreenshotSpec[] = [
   // At this span the fine segments track refuses with "Too many features" and
@@ -842,28 +784,6 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
       { type: 'delay', ms: 500 },
     ],
   },
-  {
-    mode: 'url',
-    name: 'pangenome/hprc_abca7_disagreements',
-    url: sessionSpec(HOSTED_HPRC_CONFIG, {
-      sessionTracks: [ABCA7_VNTR_TRACK],
-      views: [
-        abca7View({
-          // HG02559's second allele has no spanning read and HG04199's second
-          // walk does not span the array, so the view leaves those unscored
-          rows: { kept: ABCA7_SAMPLES },
-          height: 360,
-        }),
-      ],
-    }),
-    readySelector: GRAPH_DRAWN,
-    readyTimeout: 240000,
-    viewportWidth: 1400,
-    viewportHeight: 745,
-    tooltip: 'hide',
-    actions: [{ type: 'waitForAppSettled', timeout: 180000 }],
-  },
-
   // Everything is blue: a query on `GRCh38#0#chr6` returns rank 0 only. The
   // lane carries the color jexl of the page's `addtrack` fence.
   {

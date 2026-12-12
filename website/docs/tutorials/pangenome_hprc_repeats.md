@@ -2,10 +2,9 @@
 title: 'Pangenome (HPRC) part 3: repeat lengths across haplotypes'
 sidebar_label: Pangenome (HPRC pt 3, repeat lengths)
 description:
-  Count kringle copies in LPA and tell their two repeat types apart, measure the
-  ABCA7 VNTR in HPRC haplotypes straight from the graph's walks, then set TRGT's
-  read-based genotypes on the same bars and find the samples where reads and
-  assemblies disagree, and count AMY1 gene copies across the amylase array
+  Count kringle copies in LPA and tell their two repeat types apart, draw TRGT's
+  read-based genotypes of the ABCA7 VNTR as tandem-repeat records, and count
+  AMY1 gene copies across the amylase array
 guide_category: Tutorials
 tutorial_category: Pangenomes
 tutorial_subcategory: HPRC release 2
@@ -14,17 +13,14 @@ tutorial_subcategory: HPRC release 2
 A tandem repeat is one sequence copied head to tail, and the number of copies
 varies from person to person. An assembled haplotype spans the whole array, so
 the Human Pangenome Reference Consortium's release 2 graph holds each
-haplotype's repeat at its full length. We read three arrays off it: the kringle
-IV type 2 copies in _LPA_ and their two repeat types, a VNTR in an intron of
-_ABCA7_ that PacBio's TRGT also measured from reads, and the _AMY1_ gene copies
-in the amylase array. We:
+haplotype's repeat at its full length. We read two arrays off it, the kringle IV
+type 2 copies in _LPA_ with their two repeat types and the _AMY1_ gene copies in
+the amylase array, and draw a VNTR in an intron of _ABCA7_ as PacBio's TRGT
+measured it from reads. We:
 
 - follow haplotypes' walks through the array at _LPA_ as threads, and open a
   tandem-repeat record's copies by type
-- set TRGT's genotypes on the walk rows at _ABCA7_ with the **Repeat** layout
-  entry
-- choose the samples whose TRGT ticks turn red, and draw TRGT's alleles as a
-  tandem-repeat record
+- draw TRGT's alleles at _ABCA7_ as a tandem-repeat record
 - count _AMY1_ copies at amylase by stacking one haplotype per structure in a
   linear synteny view
 
@@ -119,8 +115,9 @@ reads one per haplotype from tabix-indexed files. In the same window:
 - Type `chr6:160,616,002-160,646,753`, the array.
 - **Display types → Feature display** puts the rGFA graph track back to a row of
   segments.
-- Turn the haplotypes track on in the track selector. **Display types → Graph**
-  in its menu draws a force-directed graph of the walks.
+- In the track selector, turn on **HPRC release 2 haplotypes, read from the
+  haplotype walk files**. **Display types → Graph** in its menu draws a
+  force-directed graph of the walks.
 - Check **Haplotypes → The track's 8 assemblies** <!-- menu-path-ok --> in the
   same menu. Every haplotype's walks through the array have more nodes than a
   force-directed drawing handles, so the menu entry keeps the eight HPRC
@@ -209,14 +206,13 @@ node tandem-repeat-vcf.mjs hprc-v2.1-mc-grch38.kiv2.eight-haplotypes.gfa \
 JBrowse draws a repeat finder's output as these bars too once it is written as a
 `<CNV:TR>` record with each allele's runs and copy lengths.
 
-## Measure the ABCA7 VNTR against TRGT's genotypes
+## Load TRGT's genotypes at the ABCA7 VNTR
 
 An intron of _ABCA7_ holds a VNTR (variable-number tandem repeat) tied to
-Alzheimer's disease risk (De Roeck et al. 2018). Each haplotype's walk length
-comes from its assembly, and PacBio's
+Alzheimer's disease risk (De Roeck et al. 2018). PacBio's
 [TRGT](https://github.com/PacificBiosciences/trgt), a tandem repeat genotyper
-for HiFi reads, measured the same repeat in HPRC samples. We host its _ABCA7_
-call as this track:
+for HiFi reads, measured it in HPRC samples. We host its _ABCA7_ call as this
+track:
 
 ```json addtrack loc=chr19:1,049,000-1,050,500
 {
@@ -240,92 +236,6 @@ bcftools sort -Oz -o sample.sorted.vcf.gz sample.vcf.gz
 bcftools index -t sample.sorted.vcf.gz
 trgt merge --vcf *.sorted.vcf.gz --genome GRCh38.fa --output-type z --output merged.vcf.gz
 ```
-
-The session below lays the walks out as bars beside the genes, the catalogue's
-VNTR row and the TRGT genotypes:
-
-```json session config=https://jbrowse.org/demos/hprc/config.json
-{
-  "defaultSession": {
-    "name": "ABCA7 VNTR, walk rows",
-    "sessionTracks": [
-      {
-        "type": "FeatureTrack",
-        "trackId": "abca7_vntr",
-        "name": "Tandem repeat catalogue (adotto)",
-        "assemblyNames": ["hg38"],
-        "adapter": {
-          "type": "FromConfigAdapter",
-          "features": [
-            {
-              "uniqueId": "abca7_vntr",
-              "refName": "chr19",
-              "start": 1049407,
-              "end": 1050096,
-              "name": "ABCA7 VNTR"
-            }
-          ]
-        }
-      }
-    ],
-    "views": [
-      {
-        "type": "LinearGenomeView",
-        "assembly": "hg38",
-        "loc": "chr19:1,049,000-1,050,500",
-        "tracks": [
-          {
-            "trackId": "hg38_ncbiRefSeq_ucsc",
-            "type": "LinearBasicDisplay",
-            "filter": ["geneLike"],
-            "displayMode": "compact",
-            "height": 40
-          },
-          {
-            "trackId": "abca7_vntr",
-            "type": "LinearBasicDisplay",
-            "height": 40
-          },
-          {
-            "trackId": "hprc_abca7_trgt",
-            "type": "LinearVariantDisplay",
-            "height": 40
-          },
-          {
-            "trackId": "hprc_v2_1_walk_lanes",
-            "type": "LinearGraphDisplay",
-            "layout": { "mode": "walkrows" },
-            "nodes": { "encoding": { "color": { "value": "#3498db" } } },
-            "data": { "haplotypes": [] },
-            "repeats": { "data": { "track": "hprc_abca7_trgt" } },
-            "height": 600
-          }
-        ]
-      }
-    ]
-  }
-}
-```
-
-Each row is one haplotype's walk between the flanking reference nodes. Hover a
-row for its haplotype and length.
-
-The session sets `repeats.data.track` to the TRGT track, so the **Layout** row
-of the track menu has a **Repeat** entry. Pick the _ABCA7_ record there, and the
-track draws a black tick on each walk at the allele TRGT called for it (paired
-by length), red where the two lie more than 10% apart.
-
-## Choose the samples where reads and assemblies disagree
-
-To compare samples, keep the _ABCA7_ record picked under **Repeat**. **Samples →
-Choose samples...**, under the **Layout** row of the graph track's menu, takes
-HG00099, HG03688, HG00741, HG02647, HG01943, HG02559 and HG04199 in that order.
-Their walks show in pairs in that order, each with its TRGT tick.
-
-Click the TRGT record. Its sample table gives `AL`, the allele lengths behind
-each tick, and `SD`, the number of reads spanning each allele.
-
-<Figure caption="Samples' walks through the ABCA7 VNTR, each marked with TRGT's allele as a tick." src="/img/pangenome/hprc_abca7_disagreements.png" />
 
 ## Load TRGT's ABCA7 alleles as repeat records
 
