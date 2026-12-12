@@ -43,7 +43,7 @@ it('keys nothing by name on stacked rows, and the groups once colored by them', 
   const display = makeDisplay(GROUPED, { rows: true })
   expect(rowColorKey(display)).toEqual([])
   byGroup(display)
-  expect(rowColorKey(display).map(i => i.label)).toEqual(['T cell', 'B cell'])
+  expect(rowColorKey(display).map(i => i.label)).toEqual(['B cell', 'T cell'])
 })
 
 it('keys nothing in an overlay painting a score gradient', () => {

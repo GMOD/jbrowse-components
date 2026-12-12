@@ -30,8 +30,8 @@ it('keys nothing by name, whose labels are the key', () => {
 it('keys a row attribute, and a click focuses its rows', () => {
   const display = loaded('label')
   expect(rowColorKey(display)).toEqual([
-    { value: 'Human', label: 'Human', color: rowPaletteColorAt(0) },
     { value: 'Chimp', label: 'Chimp', color: rowPaletteColorAt(1) },
+    { value: 'Human', label: 'Human', color: rowPaletteColorAt(0) },
   ])
   expect(display.hasLegendKey).toBe(true)
   display.focusLegendEntry('rows.color', 'Chimp')

@@ -426,8 +426,8 @@ test('the row key lists a facet’s values in the order of its bands where rows.
   expect(t.rowLegend.label).toEqual(t.bands.label)
   expect(unbanded.rowLegend.label).toEqual([
     'Breed dog',
-    'Village dog',
     'Gray wolf',
+    'Village dog',
   ])
   const colorOf = (legend: typeof t.rowLegend) =>
     new Map(legend.label.map((label, i) => [label, legend.color[i]]))

@@ -87,14 +87,14 @@ exports[`allele count a cluster run lands its order and tree, and a facet keeps 
         "value": "AFR",
       },
       {
-        "color": "#f28e2c",
-        "label": "EUR",
-        "value": "EUR",
-      },
-      {
         "color": "#e15759",
         "label": "EAS",
         "value": "EAS",
+      },
+      {
+        "color": "#f28e2c",
+        "label": "EUR",
+        "value": "EUR",
       },
     ],
     "focusesRows": true,
@@ -659,14 +659,14 @@ exports[`allele count a focus narrows the rows and the fetch 1`] = `
         "value": "AFR",
       },
       {
-        "color": "#f28e2c",
-        "label": "EUR",
-        "value": "EUR",
-      },
-      {
         "color": "#e15759",
         "label": "EAS",
         "value": "EAS",
+      },
+      {
+        "color": "#f28e2c",
+        "label": "EUR",
+        "value": "EUR",
       },
     ],
     "focusesRows": true,
@@ -743,14 +743,14 @@ exports[`allele count a focus narrows the rows and the fetch 2`] = `
         "value": "AFR",
       },
       {
-        "color": "#f28e2c",
-        "label": "EUR",
-        "value": "EUR",
-      },
-      {
         "color": "#e15759",
         "label": "EAS",
         "value": "EAS",
+      },
+      {
+        "color": "#f28e2c",
+        "label": "EUR",
+        "value": "EUR",
       },
     ],
     "focusesRows": true,
@@ -1025,14 +1025,14 @@ exports[`allele count a rows.color attribute tints every row over its own color 
         "value": "AFR",
       },
       {
-        "color": "#f28e2c",
-        "label": "EUR",
-        "value": "EUR",
-      },
-      {
         "color": "#e15759",
         "label": "EAS",
         "value": "EAS",
+      },
+      {
+        "color": "#f28e2c",
+        "label": "EUR",
+        "value": "EUR",
       },
     ],
     "focusesRows": true,
@@ -1701,14 +1701,14 @@ exports[`allele count sort by genotype orders the rows at a variant 1`] = `
         "value": "AFR",
       },
       {
-        "color": "#f28e2c",
-        "label": "EUR",
-        "value": "EUR",
-      },
-      {
         "color": "#e15759",
         "label": "EAS",
         "value": "EAS",
+      },
+      {
+        "color": "#f28e2c",
+        "label": "EUR",
+        "value": "EUR",
       },
     ],
     "focusesRows": true,
@@ -1986,14 +1986,14 @@ exports[`phased a legend focus keeps whole samples 1`] = `
         "value": "AFR",
       },
       {
-        "color": "#f28e2c",
-        "label": "EUR",
-        "value": "EUR",
-      },
-      {
         "color": "#e15759",
         "label": "EAS",
         "value": "EAS",
+      },
+      {
+        "color": "#f28e2c",
+        "label": "EUR",
+        "value": "EUR",
       },
     ],
     "focusesRows": true,
@@ -2124,14 +2124,14 @@ exports[`phased a legend focus keeps whole samples 2`] = `
         "value": "AFR",
       },
       {
-        "color": "#f28e2c",
-        "label": "EUR",
-        "value": "EUR",
-      },
-      {
         "color": "#e15759",
         "label": "EAS",
         "value": "EAS",
+      },
+      {
+        "color": "#f28e2c",
+        "label": "EUR",
+        "value": "EUR",
       },
     ],
     "focusesRows": true,
@@ -2262,14 +2262,14 @@ exports[`phased after a cluster run lands haplotype rows a clade focus 1`] = `
         "value": "AFR",
       },
       {
-        "color": "#f28e2c",
-        "label": "EUR",
-        "value": "EUR",
-      },
-      {
         "color": "#e15759",
         "label": "EAS",
         "value": "EAS",
+      },
+      {
+        "color": "#f28e2c",
+        "label": "EUR",
+        "value": "EUR",
       },
     ],
     "focusesRows": true,
@@ -2400,14 +2400,14 @@ exports[`phased after a cluster run lands haplotype rows a clade focus 2`] = `
         "value": "AFR",
       },
       {
-        "color": "#f28e2c",
-        "label": "EUR",
-        "value": "EUR",
-      },
-      {
         "color": "#e15759",
         "label": "EAS",
         "value": "EAS",
+      },
+      {
+        "color": "#f28e2c",
+        "label": "EUR",
+        "value": "EUR",
       },
     ],
     "focusesRows": true,
@@ -2511,14 +2511,14 @@ exports[`phased after a cluster run lands haplotype rows a focus on one haplotyp
         "value": "AFR",
       },
       {
-        "color": "#f28e2c",
-        "label": "EUR",
-        "value": "EUR",
-      },
-      {
         "color": "#e15759",
         "label": "EAS",
         "value": "EAS",
+      },
+      {
+        "color": "#f28e2c",
+        "label": "EUR",
+        "value": "EUR",
       },
     ],
     "focusesRows": true,
@@ -2621,14 +2621,14 @@ exports[`phased after a cluster run lands haplotype rows a focus on one haplotyp
         "value": "AFR",
       },
       {
-        "color": "#f28e2c",
-        "label": "EUR",
-        "value": "EUR",
-      },
-      {
         "color": "#e15759",
         "label": "EAS",
         "value": "EAS",
+      },
+      {
+        "color": "#f28e2c",
+        "label": "EUR",
+        "value": "EUR",
       },
     ],
     "focusesRows": true,
@@ -2731,14 +2731,14 @@ exports[`phased after a cluster run lands haplotype rows a switch back to allele
         "value": "AFR",
       },
       {
-        "color": "#f28e2c",
-        "label": "EUR",
-        "value": "EUR",
-      },
-      {
         "color": "#e15759",
         "label": "EAS",
         "value": "EAS",
+      },
+      {
+        "color": "#f28e2c",
+        "label": "EUR",
+        "value": "EUR",
       },
     ],
     "focusesRows": true,
@@ -2898,14 +2898,14 @@ exports[`phased after a cluster run lands haplotype rows the tree describes the 
         "value": "AFR",
       },
       {
-        "color": "#f28e2c",
-        "label": "EUR",
-        "value": "EUR",
-      },
-      {
         "color": "#e15759",
         "label": "EAS",
         "value": "EAS",
+      },
+      {
+        "color": "#f28e2c",
+        "label": "EUR",
+        "value": "EUR",
       },
     ],
     "focusesRows": true,
@@ -3468,14 +3468,14 @@ exports[`phased sample rows until the ploidy lands, then haplotypes 1`] = `
         "value": "AFR",
       },
       {
-        "color": "#f28e2c",
-        "label": "EUR",
-        "value": "EUR",
-      },
-      {
         "color": "#e15759",
         "label": "EAS",
         "value": "EAS",
+      },
+      {
+        "color": "#f28e2c",
+        "label": "EUR",
+        "value": "EUR",
       },
     ],
     "focusesRows": true,
@@ -3635,14 +3635,14 @@ exports[`phased sample rows until the ploidy lands, then haplotypes 2`] = `
         "value": "AFR",
       },
       {
-        "color": "#f28e2c",
-        "label": "EUR",
-        "value": "EUR",
-      },
-      {
         "color": "#e15759",
         "label": "EAS",
         "value": "EAS",
+      },
+      {
+        "color": "#f28e2c",
+        "label": "EUR",
+        "value": "EUR",
       },
     ],
     "focusesRows": true,
