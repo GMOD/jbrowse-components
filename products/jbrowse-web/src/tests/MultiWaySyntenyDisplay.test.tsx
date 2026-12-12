@@ -193,6 +193,7 @@ test('MultiWaySyntenyDisplay seeds the lane chain where the anchor lane draws', 
   view.zoomTo(view.bpPerPx * 1.6)
   await waitFor(
     () => {
+      expect(display.viewScale).toBe(1)
       expect(
         anchorSpansOn(display.anchorStage, display.visibleGroups).size,
       ).toBeGreaterThan(0)
@@ -214,8 +215,7 @@ test('MultiWaySyntenyDisplay seeds the lane chain where the anchor lane draws', 
     const refName = assembly.getCanonicalRefName2(group.anchor.refName)
     const a = view.bpToPx({ refName, coord: group.anchor.start })!
     const b = view.bpToPx({ refName, coord: group.anchor.end })!
-    // in stack px, against the origin the lanes are laid out at, which the
-    // settle after the zoom has yet to restamp
+    // in stack px, against the origin the still view restamped the lanes at
     const origin = display.renderOriginPx
     const x1 = a.offsetPx - origin
     const x2 = b.offsetPx - origin

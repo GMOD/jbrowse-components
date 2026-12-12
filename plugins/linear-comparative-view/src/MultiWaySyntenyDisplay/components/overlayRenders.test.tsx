@@ -219,6 +219,37 @@ test('a zoom step inside the stamp renders no header row and no gene label, and 
   }
 })
 
+function resolvedLeft(label: HTMLElement) {
+  const row = label.parentElement!.style
+  const scale = Number(row.getPropertyValue('--lane-scale'))
+  const offset = Number.parseFloat(row.getPropertyValue('--lane-offset'))
+  const [, left, width] =
+    /^calc\(var\(--lane-scale\) \* (\S+)px \+ var\(--lane-offset\) \+ min\(0px, var\(--lane-scale\) \* (\S+)px\)\)$/.exec(
+      label.style.left,
+    )!
+  return scale * Number(left) + offset + Math.min(0, scale * Number(width))
+}
+
+test("a gene label starts at its box's left end on screen, on a mirrored lane too", async () => {
+  const display = await stackWithGenes()
+  renderOverlays(display)
+  const placed = placedLabels(display).find(label => label.row > 0)!
+  const label = screen
+    .getAllByText(placed.text)
+    .find(e =>
+      e.style.left.startsWith(`calc(var(--lane-scale) * ${placed.left}px `),
+    )!
+  const row = label.parentElement!
+
+  row.style.setProperty('--lane-scale', '2')
+  row.style.setProperty('--lane-offset', '10px')
+  expect(resolvedLeft(label)).toBeCloseTo(2 * placed.left + 10)
+
+  row.style.setProperty('--lane-scale', '-1')
+  row.style.setProperty('--lane-offset', '800px')
+  expect(resolvedLeft(label)).toBeCloseTo(800 - placed.left - placed.width)
+})
+
 test('a lane dragged while the stack is scrolled drops on the lane under the pointer', async () => {
   const display = await stackWithGenes()
   renderOverlays(display)
