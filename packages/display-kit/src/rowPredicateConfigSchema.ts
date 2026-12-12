@@ -41,7 +41,7 @@ export function rowExpressionPointer(field: string) {
  * #config RowPredicate
  * #category display
  * One entry of `rows.filter`: a [FieldPredicate](../fieldpredicate) over a
- * row attribute, a samplesTsv column on the variant display, a subtrack field
+ * row attribute, a samples table column on the variant display, a subtrack field
  * on wiggle, `group` on the mark displays. A row's name, its sample, its
  * source, its haplotype, its label and its colors are refused, since they
  * name a row rather than describe it: a row's name goes in `rows.kept`. So is

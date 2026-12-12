@@ -143,6 +143,13 @@ function refinesSentence(writes: KeyedWrites) {
     .join('')
 }
 
+function keyedList(members: readonly string[]) {
+  const names = members.map(m => `\`${m}\``)
+  return names.length > 1
+    ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
+    : names.join('')
+}
+
 // A setting's write mode, which a reader editing the JSON cannot see in it.
 export function writesLine(name: string) {
   const writes = readManifest().bySchema.get(name)?.writes
@@ -151,6 +158,6 @@ export function writesLine(name: string) {
     : writes === 'members'
       ? 'A setting written to it names members one by one: a member left out stays as it is, and `null` resets one.'
       : isKeyedWrites(writes)
-        ? `A setting written to it names members one by one: a member left out stays as it is, and \`null\` resets one. One that changes \`${writes.keyedBy}\`${writes.emptyChanges ? ', emptying or filling it included,' : ''} first clears ${writes.keyed.map(m => `\`${m}\``).join(', ')}, which name the old values, except those it states.${refinesSentence(writes)}`
+        ? `A setting written to it names members one by one: a member left out stays as it is, and \`null\` resets one. Changing \`${writes.keyedBy}\`${writes.emptyChanges ? ', emptying or filling it included,' : ''} clears ${keyedList(writes.keyed)}, which ${writes.keyed.length > 1 ? 'name the old values, unless the same write sets them' : 'names the old values, unless the same write sets it'}.${refinesSentence(writes)}`
         : ''
 }

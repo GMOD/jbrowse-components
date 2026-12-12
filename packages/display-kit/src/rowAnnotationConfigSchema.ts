@@ -16,8 +16,8 @@ export const ROW_ANNOTATION_ON_NAME =
  * #config RowAnnotation
  * #category display
  * One entry of `rows.annotations`: a color column beside the row labels, the
- * row attribute `field` through a categorical `scale` as `rows.color` deals
- * one, with a key of its own titled `legend.title`. A string is the field.
+ * row attribute `field` through a categorical `scale` as `rows.color`
+ * assigns one, with a legend titled `legend.title`. A string is the field.
  * An entry naming no field, or `name`, which the label already shows, is
  * refused.
  *
@@ -58,7 +58,7 @@ export const rowAnnotationConfigSchema = ConfigurationSchema(
     /**
      * #slot scale
      * Which color each value of the field takes: `domain` paired with
-     * `range`, the rest dealt from the column's own palette.
+     * `range`, the rest taking colors from the column's palette.
      */
     scale: rowColorScaleConfigSchema({
       name: 'RowAnnotationScale',
@@ -77,27 +77,30 @@ export const rowAnnotationConfigSchema = ConfigurationSchema(
         "the CSS color each value in domain takes, in the same order; past them, the column's palette",
       /**
        * #slot scale.unknown
-       * The color every row the scale leaves out takes; `''` for none.
+       * The color every row the scale leaves out takes; `''` for none. It
+       * skips a row with no value of the field, which leaves a gap: a missing
+       * value is what a mark scale's `scale.invalid` paints, a separate
+       * setting (ADR-238).
        */
       unknown:
-        'a color: every row the scale leaves out takes it. Unset: each value deals the next color of the column\'s palette; "" leaves the rows domain does not list without a color',
+        'a color: every row the scale leaves out takes it. Unset: each value takes the next color of the column\'s palette; "" leaves the rows domain does not list without a color',
     }),
     /**
      * #slot legend
-     * The column's key.
+     * The column's legend.
      */
     legend: ConfigurationSchema(
       'RowAnnotationLegend',
       {
         /**
          * #slot title
-         * The title of the column's key and the label over its column;
+         * The title of the column's legend and the label over its column;
          * unset, the field capitalised.
          */
         title: {
           type: 'maybeString',
           description:
-            "the title of the column's key and the label over its column; unset, the field capitalised",
+            "the title of the column's legend and the label over its column; unset, the field capitalised",
         },
       },
       colorLegendOptions,

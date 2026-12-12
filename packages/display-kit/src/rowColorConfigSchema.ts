@@ -7,7 +7,7 @@ import {
 } from './colorConfigSchema.ts'
 
 const RANGE =
-  'the CSS color each value in domain takes, in the same order; past them, the palette the other values deal from'
+  'the CSS color each value in domain takes, in the same order; past them, the palette colors the other values take'
 
 /**
  * A row color channel's `scale`, named `name` and `path` in what it refuses:
@@ -35,7 +35,9 @@ export function rowColorScaleConfigSchema({
       ...colorRangeSlot({ range }),
       /**
        * #slot scale.unknown
-       * The color every row the scale leaves out takes; `''` for none.
+       * The color every row the scale leaves out takes; `''` for none. It
+       * skips a row with no value of the field: a missing value is what a
+       * mark scale's `scale.invalid` paints, a separate setting (ADR-238).
        */
       unknown: {
         type: 'maybeColor',
@@ -54,15 +56,15 @@ export function rowColorScaleConfigSchema({
  *
  * `rows.color`, the row displays' rows colored by an attribute: one ordinal
  * color channel on the row axis. `field` names the row attribute whose values
- * take the colors, a samplesTsv column or a subtrack's group, and
+ * take the colors, a samples table column or a subtrack's group, and
  * `scale.domain` and `scale.range` pair its values with CSS colors, the rest
- * each taking a palette color. Under `name`, the default, each row is its
- * own value: the palette (`scale.range`, then the row palette) deals one
- * color per row, and only where the rows share one panel, a wiggle overlay,
- * since stacked rows are identified by their labels; `scale.unknown` is the
- * color every row takes instead, `''` for none. A color pinned on one row is
- * `rows.colors`, which wins over this, so under `name` this takes no
- * `scale.domain`. A string is the field.
+ * each taking a palette color. By default (`field: 'name'`) each row is its
+ * own value. Overlaid rows, as in a wiggle overlay, each take a palette color
+ * (`scale.range`, then the row palette); stacked rows take none, since their
+ * labels identify them. A `scale.unknown` color goes to every row instead,
+ * and `''` to none. Under `name` a row's own color from its file wins over
+ * both. A color pinned on one row is `rows.colors`, which wins over this, so
+ * under `name` this takes no `scale.domain`. A string is the field.
  *
  * Each display paints a row's color on the element that identifies a row: the
  * quantitative display's plot, or the tint beside its label while a score
@@ -102,7 +104,7 @@ export const rowColorConfigSchema = ConfigurationSchema(
      * The row attribute whose values take the colors, or `name`, each row
      * its own value. Under `name` with no `scale.unknown`, stacked rows keep
      * only a file's own colors and the colors `rows.colors` pins, since the
-     * palette deals only where the rows share one panel.
+     * palette colors rows only where they share one panel.
      */
     field: {
       type: 'string',
@@ -127,10 +129,10 @@ export const rowColorConfigSchema = ConfigurationSchema(
       /**
        * #slot scale.range
        * The CSS color each value in `domain` takes, in the same order; past
-       * them, the palette the other values deal from.
+       * them, the palette colors the other values take.
        */
       unknown:
-        '"" colors no row but those rows.colors pins: the menu\'s None. A color: every row the scale leaves out takes it. Unset: under name the palette deals a color per row where the rows share one panel, and under an attribute each value deals the next palette color; a row left without one keeps the color its file gives it',
+        '"" colors no row but those rows.colors pins: the menu\'s None. A color: every row the scale leaves out takes it. Unset: under name each row takes a palette color where the rows share one panel, and under an attribute each value takes the next palette color; a row left without one keeps the color its file gives it',
     }),
   },
   {

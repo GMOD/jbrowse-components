@@ -67,9 +67,9 @@ export const rowsConfigSchema = ConfigurationSchema(
     /**
      * #slot field
      * The field whose values each take a row. Writing
-     * `rows: "source"` sets this slot. Empty is the display's default: no rows on
-     * the quantitative display. The multi-row feature display declares `type`
-     * as its own default ([MultiRowRows](../multirowrows)).
+     * `rows: "source"` sets this slot. Empty, the default, draws one row; the
+     * multi-row feature display defaults to `type` instead
+     * ([MultiRowRows](../multirowrows)).
      */
     field: {
       type: 'featureField',
@@ -79,8 +79,8 @@ export const rowsConfigSchema = ConfigurationSchema(
     /**
      * #slot filter
      * The rows shown by attribute: a list of [RowPredicate](../rowpredicate)
-     * entries over a row attribute, each one a row must pass: a samplesTsv
-     * column on the variant display (`[{ field: 'population', oneOf: ['EUR',
+     * entries over a row attribute, each one a row must pass: a samples
+     * table column on the variant display (`[{ field: 'population', oneOf: ['EUR',
      * 'AFR'] }]`), a subtrack's field such as `group` on wiggle, and `group`,
      * which `rows.groups` derives, on the mark displays. A row missing the
      * attribute fails every test but `valid: false`. It narrows the rows
@@ -103,20 +103,19 @@ export const rowsConfigSchema = ConfigurationSchema(
     },
     /**
      * #slot annotations
-     * Extra color columns beside the row labels, one per row attribute, as
-     * ggtree's `gheatmap` and ComplexHeatmap's row annotation draw them: a
-     * list of [RowAnnotation](../rowannotation) entries, each a field or
+     * Extra color columns beside the row labels, one per row attribute (not
+     * feature annotation), as ggtree's `gheatmap` and ComplexHeatmap's row
+     * annotation draw them: a list of [RowAnnotation](../rowannotation)
+     * entries, each a field or
      * `{ field, scale: { domain, range, unknown }, legend: { title } }`,
      * drawn in the order listed after the row's own color. Categorical
      * only: each value of the field takes a color the way `rows.color`
-     * deals one, a row with no value leaves a gap, a field no row carries
-     * draws nothing, and each column gets a key titled `legend.title`, else
-     * the field. An entry with no field, or on `name`, is refused, and one
-     * on the `rows.color` field draws no column of its own, since the row
-     * color is that column. Where the row color paints no mark and shows
-     * only beside the label (the variant display, and wiggle while a score
-     * gradient paints), it is the first column, the one whose key focuses
-     * rows and whose colors `rows.colors` pins. It
+     * assigns one, a row with no value leaves a gap, a field no row has
+     * draws nothing, and each column gets a legend titled `legend.title`,
+     * else the field. An entry with no field, or on `name`, is refused, and
+     * one on the `rows.color` field draws no column of its own, since the
+     * row color is that column. On the variant display, and on wiggle under
+     * a score gradient, `rows.color` draws as the first column. It
      * reorders no row, so under one tree several attributes read against
      * the same clusters. Like `filter` it names no row: "Reset row order"
      * and a write changing `field` keep it.
@@ -126,7 +125,7 @@ export const rowsConfigSchema = ConfigurationSchema(
      * #slot subtitle
      * The row attribute drawn after each row's label as quieter text, in
      * parentheses, smaller and in a muted color, as `HG02024 (daughter)`
-     * under `relationship`. It annotates the label in force, a `rows.labels`
+     * under `relationship`. It annotates the current label, a `rows.labels`
      * entry included, and a haplotype row carries its sample's. A row
      * lacking the attribute draws none, and it draws only where the labels
      * do. Empty draws none; the variant display declares `relationship` as

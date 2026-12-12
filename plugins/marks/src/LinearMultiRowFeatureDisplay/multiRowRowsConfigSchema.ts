@@ -11,10 +11,9 @@ export const DEFAULT_ROWS_FIELD = 'type'
  * The multi-row display's `rows`: a [MarkRows](../markrows) whose `field`
  * declares `type` as its default, so a track with nothing written draws a row
  * per kind of feature. A field written overrides it, as the shorthand string
- * or the object, and `''` written is one row. The shared
- * [Rows](../rows) keeps `''`, no rows, for every other display. A write
- * changing the field in force, the default included, drops the arrangement
- * members naming its rows (ADR-257).
+ * or the object, and a written `''` draws one row, which is the shared
+ * [Rows](../rows) default. A write changing the current field, the default
+ * included, drops the arrangement members naming its rows (ADR-257).
  *
  * #example
  * ```js
