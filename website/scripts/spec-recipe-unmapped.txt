@@ -30,13 +30,11 @@ legend
 links
 loadedRegion
 loadedTrackId
-nodes.encoding.color
 nodes.encoding.strokeWidth
 pdbId
 pileup.mismatches
 records
 render
-repeats
 ribbons.encoding.opacity
 ribbons.filter
 rows

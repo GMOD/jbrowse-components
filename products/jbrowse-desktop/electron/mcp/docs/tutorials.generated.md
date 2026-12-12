@@ -685,7 +685,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_hprc_haplotypes/
 
 ## Pangenome (HPRC) part 3: repeat lengths across haplotypes
 
-Count kringle copies in LPA and tell their two repeat types apart, measure the ABCA7 VNTR in HPRC haplotypes straight from the graph's walks, then set TRGT's read-based genotypes on the same bars and find the samples where reads and assemblies disagree, and count AMY1 gene copies across the amylase array
+Count kringle copies in LPA and tell their two repeat types apart, draw TRGT's read-based genotypes of the ABCA7 VNTR as tandem-repeat records, and count AMY1 gene copies across the amylase array
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_hprc_repeats/
 
@@ -720,7 +720,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_mouse/
 
 ## Pangenome (hosting your own graph)
 
-One command turns your pangenome graph into the indexed files JBrowse browses by locus, plus the config that puts them on tracks
+gfa-to-tabix turns your pangenome graph's haplotype walks, segments and bubbles into the indexed files JBrowse browses by locus, plus the config that puts them on tracks
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_prepare_graph/
 
