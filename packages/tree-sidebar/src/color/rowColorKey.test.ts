@@ -369,8 +369,8 @@ describe('rows.annotations', () => {
         title: 'Sex',
         focusesRows: undefined,
         entries: [
-          ['f', a(1, 0)],
           ['m', '#00f'],
+          ['f', a(1, 0)],
         ],
       },
     ])
@@ -390,6 +390,51 @@ describe('rows.annotations', () => {
         ['y', p(1)],
       ],
       [['m', '#00f']],
+    ])
+  })
+
+  it('keys the values in natural order, numbers by value, whatever order the rows turn them up in', () => {
+    const display = makeDisplay(
+      { rows: { annotations: ['age'] } },
+      {
+        rows: ['7', '1', '11', '10', 'b', '2', 'a10', 'a9', ''].map(
+          (age, i) => ({ name: `r${i}`, age }),
+        ),
+      },
+    )
+    expect(keysOf(display)[0]?.entries.map(([value]) => value)).toEqual([
+      '1',
+      '2',
+      '7',
+      '10',
+      '11',
+      'a9',
+      'a10',
+      'b',
+    ])
+  })
+
+  it('keys the values scale.domain lists in its order, then the rest sorted', () => {
+    const display = makeDisplay(
+      {
+        rows: {
+          annotations: [
+            { field: 'age', scale: { domain: ['old', 'young'], range: [] } },
+          ],
+        },
+      },
+      {
+        rows: ['mid', 'young', 'adult', 'old'].map((age, i) => ({
+          name: `r${i}`,
+          age,
+        })),
+      },
+    )
+    expect(keysOf(display)[0]?.entries.map(([value]) => value)).toEqual([
+      'old',
+      'young',
+      'adult',
+      'mid',
     ])
   })
 

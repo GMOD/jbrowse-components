@@ -1,3 +1,4 @@
+import { groupKeyComparator } from '@jbrowse/core/util/groupKeys'
 import { pairedColorsOf } from '@jbrowse/display-kit/colorConfigSchema'
 
 import { rowFieldValue } from '../rows/rowFields.ts'
@@ -65,8 +66,9 @@ function rowAnnotationScaleId(position: number) {
 
 /**
  * One key per annotation drawn, titled as its column is labelled: the values
- * some row of `rows` carries with a color, listed as the row color key lists
- * an attribute's.
+ * some row of `rows` carries with a color, the ones `scale.domain` lists in
+ * its order and the rest sorted (`groupKeyComparator`), never in the order
+ * the rows turned them up.
  */
 export function rowAnnotationScales(
   rows: readonly Row[],
@@ -87,6 +89,7 @@ export function rowAnnotationScales(
         alias: undefined,
       },
       name => name,
+      groupKeyComparator(setting.scale.domain),
     ),
   }))
 }
