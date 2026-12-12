@@ -16,6 +16,7 @@ exports[`every registered schema slot default 1`] = `
     "colStart": "number = 1",
     "columnNames": "stringArray = []",
     "disableGeneHeuristic": "boolean = false",
+    "samplesTsvLocation": "maybeFileLocation = undefined",
     "scoreColumn": "string = """,
   },
   "adapter: BedGraphAdapter": {
@@ -37,6 +38,7 @@ exports[`every registered schema slot default 1`] = `
     "disableGeneHeuristic": "boolean = false",
     "index.indexType": "stringEnum = "TBI" of ["TBI","CSI"]",
     "index.location": "fileLocation = {"uri":"/path/to/my.gz.tbi","locationType":"UriLocation"}",
+    "samplesTsvLocation": "maybeFileLocation = undefined",
     "scoreColumn": "string = """,
   },
   "adapter: BedpeAdapter": {
@@ -156,6 +158,7 @@ exports[`every registered schema slot default 1`] = `
     "index.indexType": "stringEnum = "TBI" of ["TBI","CSI"]",
     "index.location": "fileLocation = {"uri":"/path/to/my.gz.tbi","locationType":"UriLocation"}",
     "ldAdapter": "maybeFrozen = undefined",
+    "samplesTsvLocation": "maybeFileLocation = undefined",
     "scoreColumn": "string = "neg_log_pvalue"",
     "scoreTransform": "string = "none"",
   },
