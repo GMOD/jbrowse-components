@@ -76,14 +76,14 @@ vanish on the band.
 ```ts
 import { bandInk } from '@jbrowse/synteny-core'
 
-function bandInk(): {
+function bandInk(): Readonly<{
   text: string
   sequence: string
   deletion: string
   divider: string
   gridline: string
   stripe: string
-}
+}>
 ```
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/synteny-core/src/bandGround.ts)

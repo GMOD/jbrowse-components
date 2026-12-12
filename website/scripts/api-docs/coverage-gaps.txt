@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1237)
+# model members with no description (1236)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -967,7 +967,6 @@ MultiWaySyntenyDisplay.anchorRecordsLoaded
 MultiWaySyntenyDisplay.anchorReversed
 MultiWaySyntenyDisplay.anchorRule
 MultiWaySyntenyDisplay.anchorRuleAt
-MultiWaySyntenyDisplay.anchorTickXs
 MultiWaySyntenyDisplay.anchorlessGroups
 MultiWaySyntenyDisplay.animating
 MultiWaySyntenyDisplay.awaitingDependentData
@@ -1036,7 +1035,6 @@ MultiWaySyntenyDisplay.laneLayerPlacements
 MultiWaySyntenyDisplay.laneLayerSources
 MultiWaySyntenyDisplay.laneLayerTitles
 MultiWaySyntenyDisplay.laneLayersFetchSpecs
-MultiWaySyntenyDisplay.laneMaps
 MultiWaySyntenyDisplay.laneMotionClockMs
 MultiWaySyntenyDisplay.laneMotionHalfway
 MultiWaySyntenyDisplay.lanePairs
@@ -1096,6 +1094,7 @@ MultiWaySyntenyDisplay.showGeneLabels
 MultiWaySyntenyDisplay.showHiddenLanes
 MultiWaySyntenyDisplay.showLane
 MultiWaySyntenyDisplay.showLaneTicks
+MultiWaySyntenyDisplay.stackBpSpan
 MultiWaySyntenyDisplay.starAnchor
 MultiWaySyntenyDisplay.startRenderingBackend
 MultiWaySyntenyDisplay.tickGeometry

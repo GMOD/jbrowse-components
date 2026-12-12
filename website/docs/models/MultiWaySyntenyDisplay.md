@@ -54,6 +54,7 @@ From [BaseDisplay](../basedisplay): <span id="property-id">[`id`](../basedisplay
 | <span id="volatile-clickedtarget">**clickedTarget**</span><br><code>RibbonRef &#124; undefined</code> |  |
 | <span id="volatile-lanedecisions">**laneDecisions**</span><br><code>Map&lt;string, LaneDecision &#124; undefined&gt;</code> |  |
 | <span id="volatile-renderoriginpx">**renderOriginPx**</span><br><code>number</code> | the view's `offsetPx` the stack was last laid out against |
+| <span id="volatile-renderbpperpx">**renderBpPerPx**</span><br><code>number</code> | the view's `bpPerPx` the stack was last laid out at; 0 before the first layout |
 | <span id="volatile-lanetransitions">**laneTransitions**</span><br><code>Map&lt;string, LaneTransition&gt;</code> |  |
 | <span id="volatile-lanemotionclockms">**laneMotionClockMs**</span><br><code>number</code> |  |
 | <span id="volatile-heldlaneorder">**heldLaneOrder**</span><br><code>HeldLaneOrder &#124; undefined</code> | the structure order graph haplotype lanes stack by while nothing pins one, with the window and lane selection it was worked out on |
@@ -178,11 +179,13 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-laneassemblyconfs">**laneAssemblyConfs**</span><br><code>Map&lt;string, Record&lt;string, unknown&gt;&gt;</code> |  |
 | <span id="getter-canreanchor">**canReanchor**</span><br><code>boolean</code> |  |
 | <span id="getter-visiblebpspan">**visibleBpSpan**</span><br><code>number</code> | the bp the canvas spans: a lane's bpPerPx is this times its rung over `canvasWidthPx`, so the two read one width or every lane but the anchor is scaled against a box it doesn't fill |
+| <span id="getter-stackbpperpx">**stackBpPerPx**</span><br><code>number</code> | the zoom the stack is laid out at, which a gesture draws through `viewScale` until a restamp |
 | <span id="getter-windowgroups">**windowGroups**</span><br><code>{ shown: MultiWayGroup[]; fit: MultiWayGroup[]; }</code> | the groups the settled blocks meet, cut as `windowGroupsOn` cuts them |
 | <span id="getter-keyrows">**keyRows**</span><br><code>number</code> | the lines the key row takes: the marks every lane source draws alike, whose longest list is known before a draw (the ribbons' orientation, a mismatch, a lane's sequence and its deletion box), laid across the canvas. None where no lane is placed, so a pan that draws more or less moves no lane |
 | <span id="getter-keybandpx">**keyBandPx**</span><br><code>number</code> | the band above the anchor lane the key row stands in, which no lane enters |
 | <span id="getter-visiblegroups">**visibleGroups**</span><br><code>MultiWayGroup[]</code> | uncut at the viewport edge, cut only at a displayed region's end |
 | <span id="getter-fitgroups">**fitGroups**</span><br><code>MultiWayGroup[]</code> | the visible groups cut to the viewport, which each lane's frame fits |
+| <span id="getter-stackbpspan">**stackBpSpan**</span><br><code>number</code> |  |
 | <span id="getter-tickintervalbp">**tickIntervalBp**</span><br><code>number</code> |  |
 | <span id="getter-stackgeometry">**stackGeometry**</span><br><code>LaneGeometry</code> | every lane's band, the anchor's first |
 | <span id="getter-scrollcontentheight">**scrollContentHeight**</span><br><code>number</code> |  |
@@ -190,9 +193,11 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-lanegenetrackentries">**laneGeneTrackEntries**</span><br><code>Map&lt;string, TrackConfigEntry&gt;</code> | each lane's gene track config as a hydrated track reads it, so a frozen entry's `displayDefaults` and retired display types count |
 | <span id="getter-lanegeneadapters">**laneGeneAdapters**</span><br><code>Map&lt;string, Record&lt;string, unknown&gt;&gt;</code> |  |
 | <span id="getter-scrollviewportheight">**scrollViewportHeight**</span><br><code>number</code> |  |
-| <span id="getter-dragoffsetpx">**dragOffsetPx**</span><br><code>number</code> | the px the view has scrolled since the stack was laid out |
+| <span id="getter-viewscale">**viewScale**</span><br><code>number</code> | how much the view has zoomed in since the stack was laid out |
+| <span id="getter-viewmap">**viewMap**</span><br><code>LaneMap</code> | stack px `x` lands on screen at `scale * x + offset`: the zoom and the scroll since the stack was laid out |
+| <span id="getter-stackstale">**stackStale**</span><br><code>boolean</code> | whether the screen shows stack px the stack did not lay out (`stackReach`), or a zoom has stretched it past `ZOOM_RESTAMP_FACTOR` |
 | <span id="getter-anchorreversed">**anchorReversed**</span><br><code>boolean</code> |  |
-| <span id="getter-anchorstage">**anchorStage**</span><br><code>AnchorStage</code> | the live view, laid out against `renderOriginPx`, as the lanes draw against it |
+| <span id="getter-anchorstage">**anchorStage**</span><br><code>AnchorStage</code> | the view at `stackBpPerPx`, laid out against `renderOriginPx`, as the lanes draw against it |
 | <span id="getter-rowframes">**rowFrames**</span><br><code>Map&lt;string, RowFrame &#124; undefined&gt;</code> |  |
 | <span id="getter-lanesfrozen">**lanesFrozen**</span><br><code>boolean</code> | true only while the view, on the anchor the lanes froze on, still shows part of the window they froze on |
 | <span id="getter-frozendecisions">**frozenDecisions**</span><br><code>ReadonlyMap&lt;string, LaneDecision&gt;</code> | empty unless `lanesFrozen` |
@@ -202,13 +207,15 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-anchorlessgroups">**anchorlessGroups**</span><br><code>PlacedGroup[]</code> |  |
 | <span id="getter-lanegenesfetchspecs">**laneGenesFetchSpecs**</span><br><code>LaneGenesFetchSpec[]</code> |  |
 | <span id="getter-lanegroupsfetchspecs">**laneGroupsFetchSpecs**</span><br><code>LaneGroupsFetchSpec[]</code> | a gene table read on each mate lane's window, for the rows the anchor lacks; a star source indexes its anchor alone, so it has none to give |
+| <span id="getter-firstneargutterrow">**firstNearGutterRow**</span><br><code>number</code> | the first lane whose gutter below is on screen or within a screen of it, so a scroll that brings no gutter near changes no fetch spec |
+| <span id="getter-lastneargutterrow">**lastNearGutterRow**</span><br><code>number</code> | the last lane whose gutter below is on screen or within a screen of it, which with `firstNearGutterRow` bounds a contiguous run |
 | <span id="getter-lanelinksfetchspecs">**laneLinksFetchSpecs**</span><br><code>LaneLinksFetchSpec[]</code> | one spec per adjacent mate-lane pair whose gutter is on screen or within a screen of it |
 | <span id="getter-lanelayertemplates">**laneLayerTemplates**</span><br><code>(Record&lt;string, unknown&gt; &#124; undefined)[]</code> | READS_REFERENCE also admits BAM, CRAM and MultiWiggleAdapter, none of which computes from the reference; kept, since no config uses one |
 | <span id="getter-lanelayersources">**laneLayerSources**</span><br><code>Map&lt;string, LaneLayerSource&gt;[]</code> |  |
 | <span id="getter-lanelayerreads">**laneLayerReads**</span><br><code>{ specs: LaneLayerFetchSpec[]; pastCap: boolean[]; }</code> | `pastCap` flags a layer that skipped a lane past `LANE_TEMPLATE_MAX_BP` |
 | <span id="getter-lanelayersfetchspecs">**laneLayersFetchSpecs**</span><br><code>LaneLayerFetchSpec[]</code> |  |
 | <span id="getter-lanestack">**laneStack**</span><br><code>LaneStack</code> |  |
-| <span id="getter-lanemaps">**laneMaps**</span><br><code>ReadonlyMap&lt;number, LaneMap&gt;</code> |  |
+| <span id="getter-lanemaps">**laneMaps**</span><br><code>ReadonlyMap&lt;number, LaneMap&gt;</code> | a lane's motion and slide, which `viewMap` then draws; a slide is in screen px, so it divides out the zoom the view map applies |
 | <span id="getter-groupsoflane">**groupsOfLane**</span><br><code>Map&lt;string, MultiWayGroup[]&gt;</code> |  |
 | <span id="getter-laneheaderrows">**laneHeaderRows**</span><br><code>LaneHeaderRow[]</code> |  |
 | <span id="getter-pairlinks">**pairLinks**</span><br><code>ReadonlyMap&lt;string, LaneLinks&gt;</code> | the alignments the source answered for each adjacent mate-lane pair, keyed `upper\|lower`; a pair it has not answered draws nothing |
@@ -222,7 +229,6 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-ribbongeometry">**ribbonGeometry**</span><br><code>RibbonGeometry</code> |  |
 | <span id="getter-tickgeometry">**tickGeometry**</span><br><code>TickGeometry</code> |  |
 | <span id="getter-bandcell">**bandCell**</span><br><code>MultiWayCell</code> |  |
-| <span id="getter-anchortickxs">**anchorTickXs**</span><br><code>number[]</code> |  |
 | <span id="getter-anchorrule">**anchorRule**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>{ cells: Map&lt;…&gt;; layer: GlyphLayer; } &#124; undefined</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>{ cells: Map&lt;string, MultiWayCell&gt;; layer: GlyphLayer; } &#124; undefined</code></pre></dialog></span> |  |
 | <span id="getter-lanecells">**laneCells**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>{ cells: Map&lt;…&gt;; boxNames: Map&lt;…&gt;; geneGroups: Map&lt;…&gt;; }</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>{ cells: Map&lt;string, MultiWayCell&gt;; boxNames: Map&lt;string, NamedSpan[]&gt;; geneGroups: Map&lt;string, Map&lt;string, string&gt;&gt;; }</code></pre></dialog></span> |  |
 | <span id="getter-laneglyphcells">**laneGlyphCells**</span><br><code>Map&lt;string, MultiWayCell&gt;</code> |  |
@@ -242,7 +248,7 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-lanelayercolors">**laneLayerColors**</span><br><code>ColorSource[][]</code> | where each lane layer's marks take their color from, one per mark, read the way the mark display reads its colors |
 | <span id="getter-selectedglyphhits">**selectedGlyphHits**</span><br><code>GlyphHit[][]</code> | the selected feature's glyph hits per row, which a pan leaves alone |
 | <span id="getter-lanelayercolorscales">**laneLayerColorScales**</span><br><code>(MarkColorScale &#124; undefined)[][]</code> | the ramp or threshold each lane layer's bars paint numbers through, one per mark and undefined for a mark colored another way; a ramp's domain covers the values of every drawn lane, as `laneLayerDomains` does for y, so one value takes one color in all of them |
-| <span id="getter-lanelayertitles">**laneLayerTitles**</span><br><code>{ key: string; text: string; top: number; }[]</code> |  |
+| <span id="getter-lanelayertitles">**laneLayerTitles**</span><br><code>LaneLayerTitle[]</code> |  |
 | <span id="getter-lanelayercells">**laneLayerCells**</span><br><code>{ cells: Map&lt;string, MultiWayCell&gt;; layers: BarLayer[]; }</code> |  |
 | <span id="getter-namedcells">**namedCells**</span><br><code>ReadonlyMap&lt;string, MultiWayCell&gt;</code> |  |
 | <span id="getter-namedlayers">**namedLayers**</span><br><code>MultiWayLayer[]</code> | back to front, bands first to cover the view's gridlines |
@@ -395,8 +401,8 @@ From [BaseDisplay](../basedisplay): <span id="method-renderingprops">[`rendering
 | <span id="action-pinlane">**pinLane**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(assemblyName: string, pin: Omit&lt;…&gt; &#124; undefined) =&gt; void</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(assemblyName: string, pin: Omit&lt;LanePlacePin, "lane"&gt; &#124; undefined) =&gt; void</code></pre></dialog></span> | a contig, or a block on it; `undefined` lets the lane choose again |
 | <span id="action-fliplane">**flipLane**</span><br><code>(assemblyName: string) =&gt; void</code> |  |
 | <span id="action-unpinlaneflip">**unpinLaneFlip**</span><br><code>(assemblyName: string) =&gt; void</code> |  |
-| <span id="action-setlaneframes">**setLaneFrames**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(originPx: number, decisions: Map&lt;…&gt;) =&gt; void</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(originPx: number, decisions: Map&lt;string, LaneDecision &#124; undefined&gt;) =&gt; void</code></pre></dialog></span> | `originPx` is the view offset the lanes are laid out against; the same origin and decisions write nothing |
-| <span id="action-restamporigin">**restampOrigin**</span><br><code>() =&gt; void</code> | lays the lanes out against where the view is now; a lane's position does not depend on the origin, only what the stack clips to does |
+| <span id="action-restamporigin">**restampOrigin**</span><br><code>() =&gt; void</code> | lays the lanes out against where the view is now and at its zoom; a lane's drawn position does not depend on the stamp, only what the stack clips to and how far a gesture stretches it do |
+| <span id="action-setlaneframes">**setLaneFrames**</span><br><code>(decisions: Map&lt;string, LaneDecision &#124; undefined&gt;) =&gt; void</code> | stamps the view as it is now (`restampOrigin`) when the settled view moved or the decisions changed, so a fetch landing mid-pan builds no extra stack |
 | <span id="action-advanceanimation">**advanceAnimation**</span><br><code>(nowMs: number) =&gt; void</code> |  |
 | <span id="action-endanimation">**endAnimation**</span><br><code>() =&gt; void</code> |  |
 | <span id="action-setribboncolorvalue">**setRibbonColorValue**</span><br><code>(value: string &#124; undefined) =&gt; void</code> | Paint every ribbon `value`, undefined returning to the strand colors. |
