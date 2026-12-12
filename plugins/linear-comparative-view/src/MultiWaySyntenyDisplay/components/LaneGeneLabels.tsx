@@ -7,15 +7,17 @@ import { GENE_LABEL_FONT_PX } from '../laneLabels.ts'
 import { drawnLeftPx, laneMapOf } from '../multiwayRenderTypes.ts'
 
 import type { MultiWaySyntenyDisplayModel } from '../model.ts'
+import type { CSSProperties } from 'react'
 
-// a pan moves the offset alone, so placement stays out of the offset's observer
+const PINNED_STYLE: CSSProperties = { fontWeight: 'bold' }
+
+// a pan or a scroll moves the offset alone, so placement stays out of the offset's observer
 const PlacedLabels = observer(function PlacedLabels({
   model,
 }: {
   model: MultiWaySyntenyDisplayModel
 }) {
   const { fontFamily } = useStyleTheme().typography
-  const { scrollTop } = model
   return model
     .laneGeneLabels(fontFamily, model.pinnedLabelGroups)
     .map(label => (
@@ -23,11 +25,11 @@ const PlacedLabels = observer(function PlacedLabels({
         key={label.key}
         data-testid="multiway-gene-label"
         x={drawnLeftPx(laneMapOf(model, label.row), label.left, label.width)}
-        y={label.top - scrollTop}
+        y={label.top}
         color={bandInk().text}
         fontSize={GENE_LABEL_FONT_PX}
         halo={bandGroundColor()}
-        style={label.pinned ? { fontWeight: 'bold' } : undefined}
+        style={label.pinned ? PINNED_STYLE : undefined}
       >
         {label.text}
       </FloatingText>
@@ -56,7 +58,7 @@ const LaneGeneLabels = observer(function LaneGeneLabels({
         style={{
           position: 'absolute',
           inset: 0,
-          transform: `translateX(${model.dragOffsetPx}px)`,
+          transform: `translate(${model.dragOffsetPx}px, ${-model.scrollTop}px)`,
         }}
       >
         <PlacedLabels model={model} />

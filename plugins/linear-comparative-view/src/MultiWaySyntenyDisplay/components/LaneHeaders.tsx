@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react'
+import { memo, useMemo, useRef, useState } from 'react'
 
 import { ContextMenu } from '@jbrowse/core/ui'
 import { usePalette } from '@jbrowse/core/ui/PaletteContext'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
+import { useEventCallback } from '@jbrowse/core/util/useEventCallback'
 import { usePointerDrag } from '@jbrowse/core/util/usePointerDrag'
 import { textHalo } from '@jbrowse/display-ui'
 import { bandGroundColor, bandInk, bandPalette } from '@jbrowse/synteny-core'
@@ -29,12 +30,62 @@ import {
   labelBoxTop,
 } from '../laneHeader.ts'
 import { laneHeaderMenuItems } from '../menus.ts'
+import StackScroll from './StackScroll.tsx'
 
+import type { LaneHeaderRow as HeaderRow } from '../laneHeader.ts'
 import type { MultiWaySyntenyDisplayModel } from '../model.ts'
 import type { ContextMenuAnchor } from '@jbrowse/core/ui'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 const CHIP_BORDER_PX = 1
+
+const HEADER_HALO = textHalo(bandGroundColor())
+
+// text on the gene row reads over the genes it covers
+const INLINE_CHIP: CSSProperties = {
+  background: `color-mix(in srgb, ${bandGroundColor()} ${INLINE_CHIP_OPACITY * 100}%, transparent)`,
+  padding: `0 ${INLINE_CHIP_PAD_PX}px`,
+  borderRadius: 2,
+}
+
+function colorChip(color: string): CSSProperties {
+  return {
+    background: `color-mix(in srgb, ${color} ${LANE_COLOR_TINT * 100}%, ${bandGroundColor()})`,
+    padding: `0 ${INLINE_CHIP_PAD_PX}px`,
+    borderRadius: 2,
+    textShadow: 'none',
+  }
+}
+
+function isPlainValue(value: unknown): value is object {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    (Array.isArray(value) || Object.getPrototypeOf(value) === Object.prototype)
+  )
+}
+
+function sameEntries(
+  a: object,
+  b: object,
+  same: (x: unknown, y: unknown) => boolean,
+) {
+  const aEntries = Object.entries(a)
+  const bEntries = new Map<string, unknown>(Object.entries(b))
+  return (
+    aEntries.length === bEntries.size &&
+    aEntries.every(
+      ([key, value]) => bEntries.has(key) && same(value, bEntries.get(key)),
+    )
+  )
+}
+
+function sameValue(a: unknown, b: unknown): boolean {
+  return (
+    Object.is(a, b) ||
+    (isPlainValue(a) && isPlainValue(b) && sameEntries(a, b, sameValue))
+  )
+}
 
 const useStyles = makeStyles()(theme => ({
   textButton: {
@@ -88,7 +139,7 @@ const GutterNote = observer(function GutterNote({
         width,
         textAlign: 'center',
         color: bandPalette.text.secondary,
-        textShadow: textHalo(bandGroundColor()),
+        textShadow: HEADER_HALO,
       }}
     >
       {children}
@@ -169,18 +220,230 @@ const HeaderChip = observer(function HeaderChip({
   )
 })
 
+interface LaneHeaderRowProps {
+  model: MultiWaySyntenyDisplayModel
+  row: HeaderRow
+  width: number
+  draggable: boolean
+  dragging: boolean
+  frozen: boolean
+  failed: boolean
+  error: unknown
+  menuLabel: string
+  pointer: ReturnType<typeof usePointerDrag>
+  openMenu: (
+    assemblyName: string,
+    event: React.MouseEvent,
+    anchor?: ContextMenuAnchor,
+  ) => void
+}
+
+function sameRowProps(
+  { row: prevRow, ...prev }: LaneHeaderRowProps,
+  { row: nextRow, ...next }: LaneHeaderRowProps,
+) {
+  return sameValue(prevRow, nextRow) && sameEntries(prev, next, Object.is)
+}
+
+const LaneHeaderRow = memo(
+  observer(function LaneHeaderRow({
+    model,
+    row,
+    width,
+    draggable,
+    dragging,
+    frozen,
+    failed,
+    error,
+    menuLabel,
+    pointer,
+    openMenu,
+  }: LaneHeaderRowProps) {
+    const { classes } = useStyles()
+    return (
+      <div
+        style={{
+          position: 'absolute',
+          left: HEADER_INSET_PX,
+          // `row.y` is a baseline, and the box is placed by its top
+          top: labelBoxTop(row.y),
+          width: width - 2 * HEADER_INSET_PX,
+          display: 'flex',
+          alignItems: 'center',
+          gap: HEADER_GAP_PX,
+          whiteSpace: 'nowrap',
+          textShadow: HEADER_HALO,
+        }}
+        // a right-click on a header control is not one on the gene under it
+        onContextMenu={event => {
+          event.stopPropagation()
+        }}
+      >
+        {row.against ? (
+          <span
+            data-testid={`multiway-lane-against-${row.assemblyName}`}
+            style={{
+              background: bandGroundColor(),
+              color: bandInk().text,
+              border: `1px solid ${bandInk().text}`,
+              fontWeight: 600,
+              padding: `0 ${BADGE_PAD_PX}px`,
+              borderRadius: 2,
+              textShadow: 'none',
+              flex: '0 0 auto',
+            }}
+          >
+            vs {row.against}
+          </span>
+        ) : null}
+        {row.color ? (
+          <span
+            data-testid={`multiway-lane-color-${row.assemblyName}`}
+            style={{
+              width: LANE_COLOR_SWATCH_PX,
+              height: LABEL_FONT_SIZE,
+              backgroundColor: row.color,
+              flex: '0 0 auto',
+            }}
+          />
+        ) : null}
+        <span
+          data-testid={`multiway-lane-label-${row.assemblyName}`}
+          title={row.isAnchor ? undefined : row.scaleTitle}
+          style={{
+            color: bandInk().text,
+            pointerEvents: 'all',
+            cursor: draggable ? (dragging ? 'grabbing' : 'grab') : undefined,
+            userSelect: 'none',
+            touchAction: draggable ? 'none' : undefined,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            ...(row.inline ? INLINE_CHIP : {}),
+            ...(row.color ? colorChip(row.color) : {}),
+          }}
+          {...(draggable
+            ? {
+                ...pointer,
+                'data-lane-drag': row.assemblyName,
+                'data-gesture-owner': 'true',
+                onMouseDown: (event: React.MouseEvent) => {
+                  event.stopPropagation()
+                  event.preventDefault()
+                },
+              }
+            : {})}
+          onContextMenu={event => {
+            openMenu(row.assemblyName, event)
+          }}
+        >
+          {row.label}
+        </span>
+        {row.alsoOn ? (
+          <button
+            type="button"
+            data-testid={`multiway-lane-also-on-${row.assemblyName}`}
+            className={`${classes.textButton} ${classes.alsoOn}`}
+            style={{ color: bandInk().text, flex: '0 1 auto' }}
+            onMouseDown={event => {
+              event.stopPropagation()
+            }}
+            onClick={event => {
+              event.stopPropagation()
+              model.setLaneField('refName')
+            }}
+          >
+            {row.alsoOn}
+          </button>
+        ) : null}
+        {frozen ? (
+          <AcUnitIcon
+            data-testid={`multiway-lane-frozen-${row.assemblyName}`}
+            titleAccess="Frozen: drag or side-scroll the lane to slide it"
+            style={{
+              fontSize: LABEL_FONT_SIZE,
+              color: bandPalette.text.secondary,
+              pointerEvents: 'all',
+              flex: '0 0 auto',
+            }}
+          />
+        ) : null}
+        <button
+          type="button"
+          aria-label={`${menuLabel} lane options`}
+          data-testid={`multiway-lane-menu-${row.assemblyName}`}
+          className={classes.textButton}
+          style={{
+            color: bandPalette.text.secondary,
+            pointerEvents: 'all',
+            flex: '0 0 auto',
+          }}
+          onMouseDown={event => {
+            event.stopPropagation()
+          }}
+          onClick={event => {
+            // a keyboard click reports 0,0, so the menu opens under the button
+            const box = event.currentTarget.getBoundingClientRect()
+            openMenu(row.assemblyName, event, {
+              clientX: box.left,
+              clientY: box.bottom,
+            })
+          }}
+        >
+          ⋮
+        </button>
+        {failed ? (
+          <LoadFailure
+            model={model}
+            error={error}
+            testId={`multiway-lane-failed-${row.assemblyName}`}
+          />
+        ) : null}
+        {row.changes ? (
+          <HeaderChip
+            testId={`multiway-lane-changes-${row.assemblyName}`}
+            title={changesTitle(row.changes.anchor)}
+            text={row.changes.text}
+            leading
+          />
+        ) : null}
+        {row.repeats ? (
+          <HeaderChip
+            testId={`multiway-lane-repeats-${row.assemblyName}`}
+            title={row.repeats.title}
+            text={row.repeats.text}
+            leading={!row.changes}
+          />
+        ) : null}
+        <span
+          title={row.scale ? row.scaleTitle : undefined}
+          style={{
+            marginLeft: row.changes || row.repeats ? undefined : 'auto',
+            color: bandPalette.text.secondary,
+            flex: '0 0 auto',
+            pointerEvents: row.scale ? 'all' : undefined,
+            ...(row.inline ? INLINE_CHIP : {}),
+          }}
+        >
+          {row.scale}
+        </span>
+      </div>
+    )
+  }),
+  sameRowProps,
+)
+
 const LaneHeaders = observer(function LaneHeaders({
   model,
 }: {
   model: MultiWaySyntenyDisplayModel
 }) {
   const palette = usePalette()
-  const { classes } = useStyles()
   const { lanes } = model.laneStack
   const {
     canvasWidthPx: width,
     laneHeaderRows: rows,
     frozenDecisions: frozen,
+    laneFetchErrors: fetchErrors,
   } = model
   const [dragLane, setDragLane] = useState<string>()
   const [dragY, setDragY] = useState<number>()
@@ -191,28 +454,29 @@ const LaneHeaders = observer(function LaneHeaders({
   if (menu && !menuLane) {
     setMenu(undefined)
   }
-  const openMenu = (
-    assemblyName: string,
-    event: React.MouseEvent,
-    anchor: ContextMenuAnchor = event,
-  ) => {
-    event.preventDefault()
-    event.stopPropagation()
-    setMenu({
-      assemblyName,
-      anchor: { clientX: anchor.clientX, clientY: anchor.clientY },
-    })
-  }
+  const openMenu = useEventCallback(
+    (
+      assemblyName: string,
+      event: React.MouseEvent,
+      anchor: ContextMenuAnchor = event,
+    ) => {
+      event.preventDefault()
+      event.stopPropagation()
+      setMenu({
+        assemblyName,
+        anchor: { clientX: anchor.clientX, clientY: anchor.clientY },
+      })
+    },
+  )
   const anchorMoves = model.laneField === 'refName'
   // pointer ys are viewport-relative and the lanes are in stack px
-  const { scrollTop } = model
   const dropRow =
     dragY === undefined || dragLane === undefined
       ? undefined
       : dropTargetRow(
           model.laneOrder,
           dragLane,
-          dropRowAt(lanes, dragY + scrollTop),
+          dropRowAt(lanes, dragY + model.scrollTop),
           model.anchorAssemblyName,
         )
   const dropIndex = dropRow ?? -1
@@ -220,7 +484,7 @@ const LaneHeaders = observer(function LaneHeaders({
   const dragIndex = lanes.findIndex(lane => lane.assemblyName === dragLane)
 
   const pressRef = useRef<LanePress | undefined>(undefined)
-  const pointer = usePointerDrag({
+  const drag = usePointerDrag({
     onDragStart: event => {
       const label = event.currentTarget
       const assemblyName =
@@ -272,20 +536,14 @@ const LaneHeaders = observer(function LaneHeaders({
       }
     },
   })
-
-  // text on the gene row reads over the genes it covers
-  const inlineChip = {
-    background: `color-mix(in srgb, ${bandGroundColor()} ${INLINE_CHIP_OPACITY * 100}%, transparent)`,
-    padding: `0 ${INLINE_CHIP_PAD_PX}px`,
-    borderRadius: 2,
-  }
-
-  const colorChip = (color: string) => ({
-    background: `color-mix(in srgb, ${color} ${LANE_COLOR_TINT * 100}%, ${bandGroundColor()})`,
-    padding: `0 ${INLINE_CHIP_PAD_PX}px`,
-    borderRadius: 2,
-    textShadow: 'none',
-  })
+  const onPointerDown = useEventCallback(drag.onPointerDown)
+  const onPointerMove = useEventCallback(drag.onPointerMove)
+  const onPointerUp = useEventCallback(drag.onPointerUp)
+  const onPointerCancel = useEventCallback(drag.onPointerCancel)
+  const pointer = useMemo(
+    () => ({ onPointerDown, onPointerMove, onPointerUp, onPointerCancel }),
+    [onPointerDown, onPointerMove, onPointerUp, onPointerCancel],
+  )
 
   return (
     <div
@@ -301,240 +559,84 @@ const LaneHeaders = observer(function LaneHeaders({
         lineHeight: 1,
       }}
     >
-      {dropLane && dropIndex !== dragIndex ? (
-        <div
-          data-testid="multiway-lane-drop"
-          style={{
-            position: 'absolute',
-            left: 0,
-            top: dropLane.bandStart - scrollTop,
-            width,
-            height: dropLane.bandEnd - dropLane.bandStart,
-            background: palette.action.hover,
-            [dropIndex > dragIndex ? 'borderBottom' : 'borderTop']:
-              `2px solid ${palette.accent}`,
-            boxSizing: 'border-box',
-          }}
-        />
-      ) : null}
-      {model.noLanesNote ? (
-        <GutterNote
-          testId="multiway-no-lanes"
-          top={model.noLanesNote.y - scrollTop}
-          width={width}
-        >
-          {model.noLanesNote.text}
-        </GutterNote>
-      ) : null}
-      {model.loadingGutterYs.map(y => (
-        <GutterNote
-          key={`loading-${y}`}
-          testId="multiway-gutter-loading"
-          top={y - scrollTop}
-          width={width}
-        >
-          Loading alignments…
-        </GutterNote>
-      ))}
-      {model.unheldGutters.map(({ y, labels }) => (
-        <GutterNote
-          key={`unheld-${y}`}
-          testId="multiway-gutter-unheld"
-          top={y - scrollTop}
-          width={width}
-        >
-          Add {labels.join(' and ')} as an assembly to draw these ribbons
-        </GutterNote>
-      ))}
-      {model.failedGutters.map(({ y, error }) => (
-        <GutterNote
-          key={`failed-${y}`}
-          testId="multiway-gutter-failed"
-          top={y - scrollTop}
-          width={width}
-        >
-          <LoadFailure
-            model={model}
-            error={error}
-            testId="multiway-gutter-failure"
-            what="alignments"
+      <StackScroll model={model}>
+        {dropLane && dropIndex !== dragIndex ? (
+          <div
+            data-testid="multiway-lane-drop"
+            style={{
+              position: 'absolute',
+              left: 0,
+              top: dropLane.bandStart,
+              width,
+              height: dropLane.bandEnd - dropLane.bandStart,
+              background: palette.action.hover,
+              [dropIndex > dragIndex ? 'borderBottom' : 'borderTop']:
+                `2px solid ${palette.accent}`,
+              boxSizing: 'border-box',
+            }}
           />
-        </GutterNote>
-      ))}
-      {rows.map(row => (
-        <div
-          key={`header-${row.assemblyName}`}
-          style={{
-            position: 'absolute',
-            left: HEADER_INSET_PX,
-            // `row.y` is a baseline, and the box is placed by its top
-            top: labelBoxTop(row.y) - scrollTop,
-            width: width - 2 * HEADER_INSET_PX,
-            display: 'flex',
-            alignItems: 'center',
-            gap: HEADER_GAP_PX,
-            whiteSpace: 'nowrap',
-            textShadow: textHalo(bandGroundColor()),
-          }}
-          // a right-click on a header control is not one on the gene under it
-          onContextMenu={event => {
-            event.stopPropagation()
-          }}
-        >
-          {row.against ? (
-            <span
-              data-testid={`multiway-lane-against-${row.assemblyName}`}
-              style={{
-                background: bandGroundColor(),
-                color: bandInk().text,
-                border: `1px solid ${bandInk().text}`,
-                fontWeight: 600,
-                padding: `0 ${BADGE_PAD_PX}px`,
-                borderRadius: 2,
-                textShadow: 'none',
-                flex: '0 0 auto',
-              }}
-            >
-              vs {row.against}
-            </span>
-          ) : null}
-          {row.color ? (
-            <span
-              data-testid={`multiway-lane-color-${row.assemblyName}`}
-              style={{
-                width: LANE_COLOR_SWATCH_PX,
-                height: LABEL_FONT_SIZE,
-                backgroundColor: row.color,
-                flex: '0 0 auto',
-              }}
-            />
-          ) : null}
-          <span
-            data-testid={`multiway-lane-label-${row.assemblyName}`}
-            title={row.isAnchor ? undefined : row.scaleTitle}
-            style={{
-              color: bandInk().text,
-              pointerEvents: 'all',
-              cursor:
-                row.isAnchor && !anchorMoves
-                  ? undefined
-                  : dragLane
-                    ? 'grabbing'
-                    : 'grab',
-              userSelect: 'none',
-              touchAction: row.isAnchor && !anchorMoves ? undefined : 'none',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              ...(row.inline ? inlineChip : {}),
-              ...(row.color ? colorChip(row.color) : {}),
-            }}
-            {...(row.isAnchor && !anchorMoves
-              ? {}
-              : {
-                  ...pointer,
-                  'data-lane-drag': row.assemblyName,
-                  'data-gesture-owner': 'true',
-                  onMouseDown: (event: React.MouseEvent) => {
-                    event.stopPropagation()
-                    event.preventDefault()
-                  },
-                })}
-            onContextMenu={event => {
-              openMenu(row.assemblyName, event)
-            }}
+        ) : null}
+        {model.noLanesNote ? (
+          <GutterNote
+            testId="multiway-no-lanes"
+            top={model.noLanesNote.y}
+            width={width}
           >
-            {row.label}
-          </span>
-          {row.alsoOn ? (
-            <button
-              type="button"
-              data-testid={`multiway-lane-also-on-${row.assemblyName}`}
-              className={`${classes.textButton} ${classes.alsoOn}`}
-              style={{ color: bandInk().text, flex: '0 1 auto' }}
-              onMouseDown={event => {
-                event.stopPropagation()
-              }}
-              onClick={event => {
-                event.stopPropagation()
-                model.setLaneField('refName')
-              }}
-            >
-              {row.alsoOn}
-            </button>
-          ) : null}
-          {frozen.has(row.assemblyName) ? (
-            <AcUnitIcon
-              data-testid={`multiway-lane-frozen-${row.assemblyName}`}
-              titleAccess="Frozen: drag or side-scroll the lane to slide it"
-              style={{
-                fontSize: LABEL_FONT_SIZE,
-                color: bandPalette.text.secondary,
-                pointerEvents: 'all',
-                flex: '0 0 auto',
-              }}
-            />
-          ) : null}
-          <button
-            type="button"
-            aria-label={`${model.laneLabel(row.assemblyName)} lane options`}
-            data-testid={`multiway-lane-menu-${row.assemblyName}`}
-            className={classes.textButton}
-            style={{
-              color: bandPalette.text.secondary,
-              pointerEvents: 'all',
-              flex: '0 0 auto',
-            }}
-            onMouseDown={event => {
-              event.stopPropagation()
-            }}
-            onClick={event => {
-              // a keyboard click reports 0,0, so the menu opens under the button
-              const box = event.currentTarget.getBoundingClientRect()
-              openMenu(row.assemblyName, event, {
-                clientX: box.left,
-                clientY: box.bottom,
-              })
-            }}
+            {model.noLanesNote.text}
+          </GutterNote>
+        ) : null}
+        {model.loadingGutterYs.map(y => (
+          <GutterNote
+            key={`loading-${y}`}
+            testId="multiway-gutter-loading"
+            top={y}
+            width={width}
           >
-            ⋮
-          </button>
-          {model.laneFetchErrors.has(row.assemblyName) ? (
+            Loading alignments…
+          </GutterNote>
+        ))}
+        {model.unheldGutters.map(({ y, labels }) => (
+          <GutterNote
+            key={`unheld-${y}`}
+            testId="multiway-gutter-unheld"
+            top={y}
+            width={width}
+          >
+            Add {labels.join(' and ')} as an assembly to draw these ribbons
+          </GutterNote>
+        ))}
+        {model.failedGutters.map(({ y, error }) => (
+          <GutterNote
+            key={`failed-${y}`}
+            testId="multiway-gutter-failed"
+            top={y}
+            width={width}
+          >
             <LoadFailure
               model={model}
-              error={model.laneFetchErrors.get(row.assemblyName)}
-              testId={`multiway-lane-failed-${row.assemblyName}`}
+              error={error}
+              testId="multiway-gutter-failure"
+              what="alignments"
             />
-          ) : null}
-          {row.changes ? (
-            <HeaderChip
-              testId={`multiway-lane-changes-${row.assemblyName}`}
-              title={changesTitle(row.changes.anchor)}
-              text={row.changes.text}
-              leading
-            />
-          ) : null}
-          {row.repeats ? (
-            <HeaderChip
-              testId={`multiway-lane-repeats-${row.assemblyName}`}
-              title={row.repeats.title}
-              text={row.repeats.text}
-              leading={!row.changes}
-            />
-          ) : null}
-          <span
-            title={row.scale ? row.scaleTitle : undefined}
-            style={{
-              marginLeft: row.changes || row.repeats ? undefined : 'auto',
-              color: bandPalette.text.secondary,
-              flex: '0 0 auto',
-              pointerEvents: row.scale ? 'all' : undefined,
-              ...(row.inline ? inlineChip : {}),
-            }}
-          >
-            {row.scale}
-          </span>
-        </div>
-      ))}
+          </GutterNote>
+        ))}
+        {rows.map(row => (
+          <LaneHeaderRow
+            key={`header-${row.assemblyName}`}
+            model={model}
+            row={row}
+            width={width}
+            draggable={!row.isAnchor || anchorMoves}
+            dragging={Boolean(dragLane)}
+            frozen={frozen.has(row.assemblyName)}
+            failed={fetchErrors.has(row.assemblyName)}
+            error={fetchErrors.get(row.assemblyName)}
+            menuLabel={model.laneLabel(row.assemblyName)}
+            pointer={pointer}
+            openMenu={openMenu}
+          />
+        ))}
+      </StackScroll>
       {menuLane ? (
         <ContextMenu
           anchor={menu?.anchor}
