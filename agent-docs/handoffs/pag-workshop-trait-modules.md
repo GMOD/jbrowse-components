@@ -119,39 +119,65 @@ Each needs assemblies that resolve the tandem copies; none is checked:
   groups (`laneRowsConfigSchema.ts`); write the order offline unless the
   workshop proves it needs groups (days of code)
 
-## Next
-
-- Run the data checks above per module; drop a module whose data fails
-- Then draft the session plan: module order, timings, fallback screenshots
-
 ## Spike state, 2026-12-12
 
 Colin's added principles: high-density many-sample figures; modern results
 beside classical ones; complex but tractable and interpretable (graph views of
 tandem arrays are hairballs, so the payoff is straight lanes, counts and
 sorted sample rows). He approved UMD3.1→ARS-UCD1.2 for old markers and a
-count that misses Hermisdorff's. Each branch below is rebased on main and
-unlanded; data is under `s3://jbrowse.org/demos/pag_spikes/<module>/` and
-ada `~/work/pag-spikes/<module>/`.
+count that misses Hermisdorff's. Every branch below was reviewed by Opus, fixed
+where it said so, rebased on main and left unlanded; data is under
+`s3://jbrowse.org/demos/pag_spikes/<module>/` and ada `~/work/pag-spikes/`.
+Scratch reports and screenshots were in the session scratchpad
+(`/tmp/claude-1001/s/741912785577/scratchpad/`), which a reboot clears.
 
-- Rice, reviewed and fixed: `worktree-agent-a1bdf17ce9a5f38b0`. Zhao 2011
-  seed-width scan reproduces Supp. Fig. S21d; the indica lead sits 656 bp before
-  GW5 (LOC4338011); within indica 34/35 wide vs 0/10 narrow carry G. Open: the
-  3K rows don't visibly sort at 5,384,075; CloudFront needs an invalidation
-- Old markers, reviewed and fixed: `worktree-agent-adb97c6140eeb4e5c`. EVA plus
-  UMC remap, chain-split classes; chr6 zoom and moved-only chr1 view. Open: the
-  chr1 view's empty panels, 62,903 undrawn markers
-- Cattle POLLED Celtic, reviewed and fixed: `worktree-agent-ac2c02ca2994c8839`
-  (232-assembly panel in `test_data/graphgenomeview/pangenome_cattle.json`).
-  Simple allele, a table not a frisson figure. Round two (every allele: Friesian
-  from PRJEB98370 ONT streamed, short-read depth) on `worktree-agent-aca3c2934724dbb81`
-- Soybean Rhg1: round one `worktree-agent-ae38bc5dfe2fa9cd5` (Peking 3 copies
-  real; Jack collapsed). Round two `worktree-agent-a754c0a9770ed71a4`:
-  whole-genome depth vs Lee 2015, legible lanes; unfinished, not yet reviewed
-- Tomato fw3.2: round one `worktree-agent-acf7631fdee11fca2` judged unsound as
-  framed (M82 assemblies give 1/1/2/3 copies; tomato100 DUP genotypes are noise;
-  the lane band can't show doubling, and `laneLayers.ts` fixes its y-domain at a
-  pooled 99th percentile). Round two `worktree-agent-a71051f208fce99b4`: read depth
-  decides M82 and an accession panel beside expression; unfinished
-- Next: review the three round-two branches, one Fable cross-module review,
-  then module order and session plan
+- Soybean Rhg1, the strongest: `worktree-agent-aa82018201e5e2ed0`. Lanes of
+  Jack ("3 of ~11 copies assembled"), Peking (3 copies, each with RAC, Bayless
+  2019) and Wm82; 123-line read-depth heatmap sorted by copy number, typed by
+  RAC reads plus alpha-SNAP alleles (26 Peking, 26 PI 88788, 5 unknown), GRIN
+  NEMATCYST_3 ratings for 88. Depth matches Lee 2015 Table S1 for 15 of 17
+  independent runs; SRR1784857/58 look swapped at deposit (shown as deposited).
+  Open: `LinearMarkDisplay` draws one row-attribute strip (`rowAttributesOf`,
+  `plugins/marks/src/LinearMarkDisplay/markPlot.ts`), so no copy-number strip;
+  the heatmap fills a third of the width; resistance needs Rhg4 too, so don't
+  imply a dose-response
+- POLLED: round one (Celtic, 232 assemblies) `worktree-agent-ac2c02ca2994c8839`;
+  round two fixed `worktree-agent-ad30b93c520065918`. 985 Swiss animals
+  region-sliced from ENA BAMs: 34 Friesian carriers (GC-corrected depth plus
+  junction reads), 98 Celtic. Nanopore trio (Upadhyay et al. 2025, PRJEB98370)
+  reproduces their Fig. 3d. Open: the junction figure draws end-then-start
+  without a label and its two coverage axes differ; re-read whether the parents
+  were "polled × polled"; horn status is by breed only; Guarani and yak not
+  reached (ENA throttled ada)
+- Rice: `worktree-agent-a1bdf17ce9a5f38b0`. Zhao 2011 scan reproduces Supp.
+  Fig. S21d; indica lead 656 bp before GW5 (LOC4338011); within indica 34/35
+  wide vs 0/10 narrow carry G. Open: the one 44K SNP draws as a 16 kb band; the
+  seed-width strip is too thin; the causal deletions sit ~5 kb upstream of the
+  tag SNP; a 3K grain phenotype may exist via SNP-Seek genebank data
+- Tomato fw3.2: round two `worktree-agent-a71051f208fce99b4`. Depth from four
+  M82 seed sources sits ~3x the flanks across the whole 50.4 kb unit, matching
+  Shi 2026's three copies; MAS2.0 and SollycM82 collapsed to one;
+  GCA_040143505.1 numbers chromosomes by length (its Chr7 is ch03). Phrase it
+  as reads settling the lanes, "M82 likely carries a triplication", not as
+  contradicting Alonge; long reads spanning both copy junctions would settle it.
+  Expression reproduces Fig. 5C from one to two copies only, confounded by
+  group. Open: report M82 as one pooled row (TS-228 alone reads 4); panel counts
+  are 30/33/6/1; shrink the panel to ~15 rows; commit the expression chart
+  script with a well-expressed control gene
+- Old markers: `worktree-agent-adb97c6140eeb4e5c`. EVA plus UMC remap,
+  chain-split classes; chr6 zoom. The classes describe one chain, not the
+  assemblies; Hermisdorff is not reproduced. Open: grey ribbons bury the moved
+  block, the panels differ in scale, `chr1b` shows "No tracks active"
+
+A Fable cross-module review ranked soybean, POLLED (Friesian trio), rice,
+tomato, old markers, and proposed for two hours: rice hands-on, soybean as a
+shared session, tomato as one slide, POLLED as a demo (ONT over conference
+wifi is a risk), the own-files close, old markers as a pointer.
+
+## Next
+
+- Colin's calls: the module set and order, and the cuts (the 985-row POLLED
+  figure, the Celtic graph loop, the 3K rice rows without a phenotype, old
+  markers as a live module)
+- Then a figure-polish round per kept module from the open items above, and
+  the session plan with fallback screenshots
