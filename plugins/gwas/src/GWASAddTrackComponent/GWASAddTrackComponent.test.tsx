@@ -46,3 +46,15 @@ test('the score fields reach the track config, take it back on unmount, and come
   expect(model.mixinData).toEqual({ adapter: { scoreColumn: 'pval' } })
   expect(second.getByLabelText('Score column')).toHaveProperty('value', 'pval')
 })
+
+test('the score fields show each keystroke as it is typed', () => {
+  const model = WidgetStub.create({}, { pluginManager: {} })
+  const { getByLabelText } = render(<GWASAddTrackComponent model={model} />)
+  const scoreColumn = getByLabelText('Score column')
+
+  fireEvent.change(scoreColumn, { target: { value: 'p' } })
+  expect(scoreColumn).toHaveProperty('value', 'p')
+  fireEvent.change(scoreColumn, { target: { value: 'pv' } })
+  expect(scoreColumn).toHaveProperty('value', 'pv')
+  expect(model.mixinData).toEqual({ adapter: { scoreColumn: 'pv' } })
+})

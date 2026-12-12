@@ -28,15 +28,13 @@ export function useAddTrackFields<T extends object>(
   initial: T,
   contribute: (form: T) => AddTrackContribution,
 ) {
-  const fields = workflowForm(model, key, initial)
-  // the stored object changes on every update and goes back to undefined when
-  // `clearData` resets the forms, so both re-contribute
+  // read inline: the React Compiler caches `workflowForm(model, key, initial)`
+  // on its unchanging arguments, which froze the fields as they were typed in
   const stored = model.workflowForms[key]
+  const form: T = { ...initial, ...stored }
   useEffect(
     () => {
-      const { trackConfig, missing } = contribute(
-        workflowForm(model, key, initial).form,
-      )
+      const { trackConfig, missing } = contribute(form)
       model.setMixinData(trackConfig, missing)
       return () => {
         if (isAlive(model)) {
@@ -44,9 +42,16 @@ export function useAddTrackFields<T extends object>(
         }
       }
     },
-    // `initial` and `contribute` are the picker's constants
+    // `initial` and `contribute` are the picker's constants, and `form` follows
+    // `stored`, which changes on every update and goes back to undefined when
+    // `clearData` resets the forms
     // eslint-disable-next-line @eslint-react/exhaustive-deps
     [model, key, stored],
   )
-  return fields
+  return {
+    form,
+    update(patch: Partial<T>) {
+      workflowForm(model, key, initial).update(patch)
+    },
+  }
 }
