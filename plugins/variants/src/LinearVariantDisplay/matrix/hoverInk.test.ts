@@ -56,8 +56,9 @@ function matrixCellData(cells?: Partial<VariantCellData>): CellDataResult {
   })
 }
 
-// An 8kb window at bpPerPx 10 fills the 800px viewport, so the two columns are
-// 400px each and the content starts at the viewport's left edge.
+// An 8kb window at bpPerPx 10 fills the 800px viewport, and the two columns
+// take their 50px cap, centred with the row labels hidden: the matrix runs
+// from 350px to 450px.
 function loadedDisplay() {
   const { display, view } = createTestEnvironment().createDisplay()
   view.setDisplayedRegions([
@@ -67,6 +68,7 @@ function loadedDisplay() {
   view.scrollTo(0)
   display.setSources(SOURCES)
   display.setRowHeight(20)
+  display.setShowRowLabels(false)
   display.setCellData(matrixCellData())
   return display
 }
@@ -78,12 +80,12 @@ test('the hovered cell lights the box its instance painted, in the chrome', () =
   // S1's cell at site 1: worker row 1, drawn on screen row 0
   display.setHovered({ kind: 'matrixCell', cell: { cellIndex: 3 } })
   const { rowsTopOffset } = display
-  expect(display.columnGeometry).toEqual({ n: 2, columnWidth: 400, left: 0 })
+  expect(display.columnGeometry).toEqual({ n: 2, columnWidth: 50, left: 350 })
   expect(display.hoverInk).toHaveLength(1)
   const { left, top, width, height } = display.hoverInk[0]!
   expect(left).toBeCloseTo(400 - f2)
   expect(top).toBeCloseTo(rowsTopOffset)
-  expect(width).toBeCloseTo(400 + f2)
+  expect(width).toBeCloseTo(50 + f2)
   expect(height).toBeCloseTo(20)
   expect(display.highlightStyle).toBe('box')
 })
@@ -93,7 +95,7 @@ test('the hit names the drawn cell the tooltip reports, and the hover lights it'
   const surface = variantMatrixSurface(display)
 
   // column 1, screen row 1: S0 at site 1, a reference cell
-  const hit = surface.getHit(410, 25)!
+  const hit = surface.getHit(60, 25)!
   expect(hit.fields.sampleName).toBe('S0')
   expect(hit.fields.genotype).toBe('0/0')
   expect(hit.cell).toEqual({
@@ -139,6 +141,6 @@ test('the tooltip reports an insertion on the cells the painter drew as alt', ()
   const insertion = (x: number, y: number) =>
     variantMatrixSurface(display).getHit(x, y)!.fields.insertion
   expect(insertion(10, 5)).toBe('5bp')
-  expect(insertion(410, 5)).toBe('')
-  expect(insertion(410, 25)).toBe('')
+  expect(insertion(60, 5)).toBe('')
+  expect(insertion(60, 25)).toBe('')
 })

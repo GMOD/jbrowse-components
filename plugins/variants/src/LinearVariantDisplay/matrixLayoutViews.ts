@@ -1,25 +1,34 @@
+import { clamp } from '@jbrowse/core/util'
+import { sidebarPanelWidth } from '@jbrowse/tree-sidebar'
+
 import { locusViewportXFor } from '../shared/genomicViewportX.ts'
 
 import type { CellDataResult } from '../VariantRPC/executeVariantCellData.ts'
 import type { ConnectorCoord } from '../shared/ConnectorLines.tsx'
 import type { VariantMatrixRenderBlock } from './matrix/variantMatrixRenderingBackendTypes.ts'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
+import type { SvgSidebarProps } from '@jbrowse/tree-sidebar'
 
 type ConnectorView = Parameters<typeof locusViewportXFor>[0]['view']
 
 /**
  * What the columns layout reads: the payload's variants, the view's content
- * width and its locus mapping, and the scroll that places the content.
+ * width, deepest zoom and locus mapping, the scroll that places the content,
+ * and the sidebar over its left.
  */
 export interface MatrixLayoutHost extends IStateTreeNode {
   cellData: CellDataResult | undefined
-  view: ConnectorView & { totalWidthPxWithoutBorders: number }
+  view: ConnectorView & {
+    totalWidthPxWithoutBorders: number
+    minBpPerPx: number
+  }
   host: { offsetPx: number }
+  svgSidebar: SvgSidebarProps | undefined
 }
 
 /**
- * The columns layout's geometry: one equal-width column per variant across
- * the content, and the connector tying each to its genomic position, in
+ * The columns layout's geometry: one equal-width column per variant, centred
+ * in the content, and the connector tying each to its genomic position, in
  * four layers, each reading the ones before it.
  */
 export function matrixLayoutViews(self: MatrixLayoutHost) {
@@ -30,10 +39,14 @@ export function matrixLayoutViews(self: MatrixLayoutHost) {
      * width, so they still fill the drawn matrix when the genome doesn't
      * reach across the viewport. Not `canvasWidthPx`, the viewport box a
      * span maps bp into — the LD display's triangle takes the same width
-     * for the same reason.
+     * for the same reason. Narrower when the variants are too few to fill
+     * it at one base's width at the view's deepest zoom, so a lone SNP is
+     * no wider than the genomic layout ever draws it.
      */
     get matrixWidth() {
-      return self.view.totalWidthPxWithoutBorders
+      const contentWidth = self.view.totalWidthPxWithoutBorders
+      const n = self.cellData?.simplifiedFeatures.length ?? 0
+      return n ? Math.min(contentWidth, n / self.view.minBpPerPx) : contentWidth
     },
   }
 }
@@ -45,16 +58,30 @@ export function matrixColumnGeometryViews(
     /**
      * #getter
      * Column pitch and origin in viewport pixels: `left` is where the
-     * content starts when it doesn't reach the left viewport edge. The
-     * connector lines, their hit test and the crosshair column all key off
-     * this, so columns, lines and clicks stay pixel-aligned.
+     * matrix starts, centred in the content right of the dendrogram and row
+     * labels, and inside the content where that span is narrower than the
+     * matrix. The content starts right of the viewport edge when it doesn't
+     * reach it. The connector lines, their hit test and the crosshair
+     * column all key off this, so columns, lines and clicks stay
+     * pixel-aligned.
      */
     get columnGeometry() {
       const n = self.cellData?.simplifiedFeatures.length ?? 0
+      const { matrixWidth, svgSidebar } = self
+      const contentLeft = Math.max(0, -self.host.offsetPx)
+      const contentRight = contentLeft + self.view.totalWidthPxWithoutBorders
+      const freeLeft = Math.max(
+        contentLeft,
+        svgSidebar ? sidebarPanelWidth(svgSidebar) : 0,
+      )
       return {
         n,
-        columnWidth: n ? self.matrixWidth / n : 0,
-        left: Math.max(0, -self.host.offsetPx),
+        columnWidth: n ? matrixWidth / n : 0,
+        left: clamp(
+          Math.floor((freeLeft + contentRight - matrixWidth) / 2),
+          contentLeft,
+          contentRight - matrixWidth,
+        ),
       }
     },
   }

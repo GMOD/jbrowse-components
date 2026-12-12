@@ -1,3 +1,4 @@
+import { sidebarPanelWidth } from '@jbrowse/tree-sidebar'
 import { autorun } from 'mobx'
 
 import {
@@ -35,21 +36,38 @@ function matrixCellData(starts: number[], refNames?: string[]): CellDataResult {
   })
 }
 
-// Four variants in an 8kb window shown at bpPerPx 10, so the content is exactly
-// the 800px viewport: four 200px columns, and each variant's genomic x is its
-// own bp/10 (or mirrored, on a reversed region).
+// Four variants in an 8kb window shown at bpPerPx 40, so the content is exactly
+// the 200px viewport: four 50px columns, the widest a column draws, and each
+// variant's genomic x is its own bp/40 (or mirrored, on a reversed region).
 function loadedDisplay({
   reversed = false,
   starts = [0, 1000, 3000, 7000],
   refNames,
-}: { reversed?: boolean; starts?: number[]; refNames?: string[] } = {}) {
+  bpPerPx = 40,
+  width = 8000 / bpPerPx,
+  offsetPx = 0,
+  sampleNames = [],
+}: {
+  reversed?: boolean
+  starts?: number[]
+  refNames?: string[]
+  bpPerPx?: number
+  width?: number
+  offsetPx?: number
+  sampleNames?: string[]
+} = {}) {
   const { createDisplay } = createTestEnvironment()
   const { display, view } = createDisplay()
+  view.setWidth(width)
   view.setDisplayedRegions([
     { assemblyName: 'volvox', start: 0, end: 8000, refName: 'ctgA', reversed },
   ])
-  view.zoomTo(10)
-  view.scrollTo(0)
+  view.zoomTo(bpPerPx)
+  view.scrollTo(offsetPx)
+  if (sampleNames.length) {
+    display.setSources(sampleNames.map(name => ({ name })))
+    display.setRowHeight(20)
+  }
   display.setCellData(matrixCellData(starts, refNames))
   return { display, view }
 }
@@ -70,12 +88,12 @@ test('switching the layout drops the held payload', () => {
 test('columns are evenly pitched across the content width', () => {
   const { display } = loadedDisplay()
 
-  expect(display.columnGeometry).toEqual({ n: 4, columnWidth: 200, left: 0 })
+  expect(display.columnGeometry).toEqual({ n: 4, columnWidth: 50, left: 0 })
   expect(display.connectorLineCoords).toEqual([
-    { mx: 100, gx: 0, label: 'v0' },
-    { mx: 300, gx: 100, label: 'v1' },
-    { mx: 500, gx: 300, label: 'v2' },
-    { mx: 700, gx: 700, label: 'v3' },
+    { mx: 25, gx: 0, label: 'v0' },
+    { mx: 75, gx: 25, label: 'v1' },
+    { mx: 125, gx: 75, label: 'v2' },
+    { mx: 175, gx: 175, label: 'v3' },
   ])
 })
 
@@ -86,19 +104,19 @@ test('columns are evenly pitched across the content width', () => {
 test('the crosshair anchors to the column it sits in, not the nearest edge', () => {
   const { display } = loadedDisplay()
 
-  // anywhere inside column 2 (400-600px) resolves to that column's center and
+  // anywhere inside column 2 (100-150px) resolves to that column's center and
   // its own variant's genomic x
-  expect(display.connectorLineAtScreenX(410)).toEqual(
+  expect(display.connectorLineAtScreenX(110)).toEqual(
     display.connectorLineCoords[2],
   )
-  expect(display.connectorLineAtScreenX(599)).toEqual({
-    mx: 500,
-    gx: 300,
+  expect(display.connectorLineAtScreenX(149)).toEqual({
+    mx: 125,
+    gx: 75,
     label: 'v2',
   })
-  expect(display.connectorLineAtScreenX(601)).toEqual({
-    mx: 700,
-    gx: 700,
+  expect(display.connectorLineAtScreenX(151)).toEqual({
+    mx: 175,
+    gx: 175,
     label: 'v3',
   })
 })
@@ -115,17 +133,17 @@ test('a reversed region is drawn from the order the worker sent', () => {
     starts: [7000, 3000, 1000, 0],
   })
 
-  // gx on a reversed region is (8000 - bp) / 10, so both axes ascend together:
+  // gx on a reversed region is (8000 - bp) / 40, so both axes ascend together:
   // no connector crosses another
   expect(display.connectorLineCoords).toEqual([
-    { mx: 100, gx: 100, label: 'v0' },
-    { mx: 300, gx: 500, label: 'v1' },
-    { mx: 500, gx: 700, label: 'v2' },
-    { mx: 700, gx: 800, label: 'v3' },
+    { mx: 25, gx: 25, label: 'v0' },
+    { mx: 75, gx: 125, label: 'v1' },
+    { mx: 125, gx: 175, label: 'v2' },
+    { mx: 175, gx: 200, label: 'v3' },
   ])
-  expect(display.connectorLineAtScreenX(100)).toEqual({
-    mx: 100,
-    gx: 100,
+  expect(display.connectorLineAtScreenX(25)).toEqual({
+    mx: 25,
+    gx: 25,
     label: 'v0',
   })
 })
@@ -141,15 +159,15 @@ test('a column with no genomic x drops its line without shifting the rest', () =
   })
 
   expect(display.connectorLineCoords).toEqual([
-    { mx: 100, gx: 0, label: 'v0' },
-    { mx: 500, gx: 300, label: 'v2' },
-    { mx: 700, gx: 700, label: 'v3' },
+    { mx: 25, gx: 0, label: 'v0' },
+    { mx: 125, gx: 75, label: 'v2' },
+    { mx: 175, gx: 175, label: 'v3' },
   ])
   // column 1 is the dropped one; columns 2 and 3 still answer with their own
-  expect(display.connectorLineAtScreenX(300)).toBeUndefined()
-  expect(display.connectorLineAtScreenX(500)).toEqual({
-    mx: 500,
-    gx: 300,
+  expect(display.connectorLineAtScreenX(75)).toBeUndefined()
+  expect(display.connectorLineAtScreenX(125)).toEqual({
+    mx: 125,
+    gx: 75,
     label: 'v2',
   })
 })
@@ -158,7 +176,7 @@ test('there is no connector off either end of the matrix', () => {
   const { display } = loadedDisplay()
 
   expect(display.connectorLineAtScreenX(-1)).toBeUndefined()
-  expect(display.connectorLineAtScreenX(800)).toBeUndefined()
+  expect(display.connectorLineAtScreenX(200)).toBeUndefined()
 })
 
 test('no data means no columns and no connectors', () => {
@@ -202,4 +220,84 @@ test('a window with no variants still gives the matrix a block with a span', () 
 
   expect(display.columnGeometry.n).toBe(0)
   expect(display.matrixBlocks).toMatchObject([{ start: 0, end: 1 }])
+})
+
+// One base at the deepest zoom is 50px, so a lone SNP draws no wider than the
+// genomic layout ever draws it, centred in the 800px content rather than
+// stretched across it or tucked under the row sidebar at the left edge.
+test('a lone variant draws one capped column centred in the content', () => {
+  const { display } = loadedDisplay({ starts: [4000], bpPerPx: 10 })
+
+  expect(display.matrixWidth).toBe(50)
+  expect(display.columnGeometry).toEqual({ n: 1, columnWidth: 50, left: 375 })
+  expect(display.matrixBlocks).toMatchObject([
+    { start: 0, end: 1, screenStartPx: 0, screenEndPx: 50 },
+  ])
+  expect(display.connectorLineCoords).toEqual([
+    { mx: 400, gx: 400, label: 'v0' },
+  ])
+  expect(display.connectorLineAtScreenX(374)).toBeUndefined()
+  expect(display.connectorLineAtScreenX(375)).toEqual({
+    mx: 400,
+    gx: 400,
+    label: 'v0',
+  })
+  expect(display.connectorLineAtScreenX(425)).toBeUndefined()
+})
+
+test('a few capped columns sit together, centred', () => {
+  const { display } = loadedDisplay({ starts: [1000, 7000, 7500], bpPerPx: 10 })
+
+  expect(display.columnGeometry).toEqual({ n: 3, columnWidth: 50, left: 325 })
+  expect(display.connectorLineCoords.map(c => c.mx)).toEqual([350, 400, 450])
+})
+
+// Scrolled 100px left of the genome's start, the 700px view shows 600px of
+// content from 100px in, and the column centres in that content.
+test('a capped column centres in content that starts right of the viewport edge', () => {
+  const { display, view } = loadedDisplay({
+    starts: [1000],
+    bpPerPx: 10,
+    width: 700,
+    offsetPx: -100,
+  })
+
+  expect(view.offsetPx).toBe(-100)
+  expect(display.columnGeometry).toEqual({ n: 1, columnWidth: 50, left: 375 })
+  expect(display.connectorLineCoords).toEqual([
+    { mx: 400, gx: 200, label: 'v0' },
+  ])
+})
+
+// The row labels cover the content's left, so the columns centre in what is
+// left of the 700px view right of them, rather than starting under the names.
+test('capped columns centre right of the row labels', () => {
+  const { display } = loadedDisplay({
+    starts: [500, 1000, 1500, 2000, 2500, 3000, 3500, 4000],
+    bpPerPx: 10,
+    width: 700,
+    sampleNames: ['HG00096', 'HG00097'],
+  })
+  const labels = sidebarPanelWidth(display.svgSidebar)
+
+  expect(labels).toBeGreaterThan(0)
+  expect(display.columnGeometry).toEqual({
+    n: 8,
+    columnWidth: 50,
+    left: Math.floor((labels + 700 - 400) / 2),
+  })
+  expect(display.columnGeometry.left).toBeGreaterThanOrEqual(labels)
+})
+
+// Fourteen capped columns are 700px, wider than the span right of the labels,
+// so the matrix keeps to the content, ending at its right edge.
+test('capped columns wider than the span right of the labels end at the content edge', () => {
+  const { display } = loadedDisplay({
+    starts: Array.from({ length: 14 }, (_, i) => 500 * i),
+    bpPerPx: 10,
+    sampleNames: ['HG00096 Finnish in Finland', 'HG00097 British in England'],
+  })
+
+  expect(sidebarPanelWidth(display.svgSidebar)).toBeGreaterThan(100)
+  expect(display.columnGeometry).toEqual({ n: 14, columnWidth: 50, left: 100 })
 })

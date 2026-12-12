@@ -29,9 +29,9 @@ function matrixCellData(starts: number[]): CellDataResult {
   })
 }
 
-// Four variants over an 8kb window at bpPerPx 10: four 200px columns in the
-// 800px viewport, so the first column runs from its center (100, connectorsHeight)
-// up to bp 0 at (0, 0) and its midpoint is (50, connectorsHeight/2).
+// Four variants over an 8kb window at bpPerPx 10: four 50px columns, one base
+// wide at the deepest zoom, centred in the 800px viewport, so the first column
+// runs from its center (325, connectorsHeight) up to bp 0 at (0, 0).
 function loadedDisplay() {
   const { createDisplay } = createTestEnvironment()
   const { display, view } = createDisplay()
@@ -56,11 +56,11 @@ test('hovering a connector emphasizes it', () => {
   )
 
   fireEvent.mouseMove(container.querySelector('rect')!, {
-    clientX: 50,
+    clientX: 325 / 2,
     clientY: display.connectorsHeight / 2,
   })
 
-  expect(emphasizedLine(container)?.getAttribute('x1')).toBe('100')
+  expect(emphasizedLine(container)?.getAttribute('x1')).toBe('325')
 })
 
 // The regression: the hovered coord is React state, but the coord list is
@@ -73,7 +73,7 @@ test('a zoom drops a hover it cannot fire a mousemove for', () => {
     <ConnectorLineOverlay model={display} strokeWidth={0.5} />,
   )
   fireEvent.mouseMove(container.querySelector('rect')!, {
-    clientX: 50,
+    clientX: 325 / 2,
     clientY: display.connectorsHeight / 2,
   })
   expect(emphasizedLine(container)).not.toBeNull()

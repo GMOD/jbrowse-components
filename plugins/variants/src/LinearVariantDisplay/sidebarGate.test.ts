@@ -9,38 +9,50 @@ import { createTestEnvironment } from './testEnv.ts'
 
 const ROW_NAMES = ['S0', 'S1']
 
-// Two 4kb records over two samples, every cell called, so a cell sits under
-// every pixel of an 800px view of 8kb in either layout.
+// Sixteen 500bp records over two samples, every cell called, so a cell sits
+// under every pixel of an 800px view of 8kb in either layout: sixteen columns
+// one base wide at the deepest zoom fill it.
+const RECORDS = Array.from({ length: 16 }, (_, i) => i)
+const LENGTH = 500
+
 function cellData() {
   return cellDataOf({
     rowNames: ROW_NAMES,
-    simplifiedFeatures: [0, 4000].map((start, i) => ({
+    simplifiedFeatures: RECORDS.map(i => ({
       id: `v${i}`,
-      data: { start, end: start + 4000, refName: 'ctgA', name: `v${i}` },
+      data: {
+        start: i * LENGTH,
+        end: (i + 1) * LENGTH,
+        refName: 'ctgA',
+        name: `v${i}`,
+      },
     })),
     genotypeDict: ['0/0', '1/1'],
     sampleNames: ROW_NAMES,
     perRegionCellData: {
       0: cellPayloadOf(
-        [0, 1].map(i =>
+        RECORDS.map(i =>
           featureInfoOf(`v${i}`, {
-            length: 4000,
+            length: LENGTH,
             genotypeCodes: Uint32Array.of(1, 2),
           }),
         ),
         {
-          cellFeatureIndices: Uint32Array.of(0, 1, 0, 1),
-          cellRowIndices: Uint32Array.of(0, 0, 1, 1),
-          cellColors: Uint32Array.of(
-            0xffcccccc,
-            0xffcccccc,
-            0xff0000ff,
-            0xff0000ff,
+          cellFeatureIndices: Uint32Array.from([...RECORDS, ...RECORDS]),
+          cellRowIndices: Uint32Array.from(
+            [0, 1].flatMap(row => RECORDS.map(() => row)),
           ),
-          cellAltDosage: Uint8Array.of(0, 0, 255, 255),
-          numCells: 4,
-          refCellCount: 2,
-          featurePositions: Uint32Array.of(0, 4000, 4000, 8000),
+          cellColors: Uint32Array.from(
+            [0xffcccccc, 0xff0000ff].flatMap(color => RECORDS.map(() => color)),
+          ),
+          cellAltDosage: Uint8Array.from(
+            [0, 255].flatMap(dosage => RECORDS.map(() => dosage)),
+          ),
+          numCells: 2 * RECORDS.length,
+          refCellCount: RECORDS.length,
+          featurePositions: Uint32Array.from(
+            RECORDS.flatMap(i => [i * LENGTH, (i + 1) * LENGTH]),
+          ),
         },
       ),
     },
