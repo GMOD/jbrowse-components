@@ -2000,7 +2000,7 @@ export function stateModelFactory(
             if (moving || dx !== 0 || zoom !== 1) {
               out.set(row, {
                 scale: zoom * (moving?.scale ?? 1),
-                offset: zoom * ((moving?.offset ?? 0) + dx),
+                offset: zoom * (moving?.offset ?? 0) + dx,
               })
             }
           })

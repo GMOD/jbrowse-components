@@ -62,12 +62,21 @@ const VIEW_STILL_MS = 200
  * Whether the view has stopped moving: at once where the move settled the
  * coarse blocks itself, as a jump does, and otherwise once VIEW_STILL_MS pass
  * without another. The coarse blocks alone cannot say, since their throttle
- * catches up with a view that is still travelling.
+ * catches up with a view that is still travelling. A gesture draws the stack
+ * stretched through `viewScale`, so a view that stops lays it out at its own
+ * zoom.
  */
 function installViewStill(self: MultiWaySyntenyDisplayModel) {
   const still = observable.box(true)
   const setStill = action((flag: boolean) => {
     still.set(flag)
+    if (
+      flag &&
+      self.lgv.initialized &&
+      self.renderBpPerPx !== self.lgv.bpPerPx
+    ) {
+      self.restampOrigin()
+    }
   })
   let timer: ReturnType<typeof setTimeout> | undefined
   addDisposer(
@@ -359,19 +368,12 @@ function installLaneFrameDecision(self: MultiWaySyntenyDisplayModel) {
 }
 
 // The stack clips to a screen either side of its origin (`stackReach`), so a
-// view more than a screen from it would draw blank, and a gesture draws it
-// stretched through `viewScale`, so a still view lays it out at its own zoom.
-function installOriginRestamp(
-  self: MultiWaySyntenyDisplayModel,
-  viewStill: () => boolean,
-) {
+// view more than a screen from it would draw blank.
+function installOriginRestamp(self: MultiWaySyntenyDisplayModel) {
   addDisposer(
     self,
     reaction(
-      () =>
-        self.lgv.initialized &&
-        (self.stackStale ||
-          (viewStill() && self.renderBpPerPx !== self.lgv.bpPerPx)),
+      () => self.stackStale,
       stale => {
         if (stale) {
           self.restampOrigin()
@@ -505,7 +507,7 @@ export function doAfterAttach(self: MultiWaySyntenyDisplayModel) {
   })
   const viewStill = installViewStill(self)
   installLaneFrameDecision(self)
-  installOriginRestamp(self, viewStill)
+  installOriginRestamp(self)
   installFreezeExpiry(self)
   installAnimationDeadline(
     self,

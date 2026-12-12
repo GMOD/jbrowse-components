@@ -4,6 +4,7 @@ import { autorun, when } from 'mobx'
 import { LaneGene } from './geneGlyph.ts'
 import { laneStackOn } from './laneStage.ts'
 import { buildLaneCells, buildRibbonGeometry } from './multiwayGeometry.ts'
+import { renderMultiWaySvg } from './renderSvg.tsx'
 import { createDisplayWithSession, heldSpecs } from './testEnv.ts'
 
 import type { MultiWaySyntenyDisplayModel } from './model.ts'
@@ -291,5 +292,25 @@ test('mid-gesture, a hit test and the hover ink land where a fresh layout puts t
     expect(Math.abs(ink[i]!.width - rect.width)).toBeLessThanOrEqual(1)
     expect(ink[i]!.top).toBe(rect.top)
   })
+  stop()
+})
+
+test('mid-gesture, a lane slid by some px draws that many px off its place', async () => {
+  const { display, view, stop } = await stampedDisplay()
+  zoomSteps(view, 0.98, 10)
+  expect(display.viewScale).toBeGreaterThan(1.2)
+  const row = 2
+  display.setLaneDragPx(display.laneStack.lanes[row]!.assemblyName, 12)
+  expect(display.laneMaps.get(row)!.offset).toBe(12)
+  stop()
+})
+
+test('an export taken mid-gesture lays the stack out at the live zoom', async () => {
+  const { display, view, stop } = await stampedDisplay()
+  zoomSteps(view, 0.98, 10)
+  expect(display.viewScale).toBeGreaterThan(1.2)
+  void renderMultiWaySvg(display)
+  expect(display.viewScale).toBe(1)
+  expect(display.renderBpPerPx).toBe(view.bpPerPx)
   stop()
 })
