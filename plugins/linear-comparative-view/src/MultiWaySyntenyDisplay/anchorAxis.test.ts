@@ -6,7 +6,8 @@ import {
   axisTickXs,
   displayedRegionSpans,
 } from './anchorAxis.ts'
-import { anchorCentresOn, anchorSpansOn } from './laneStage.ts'
+import { anchorCentresOn, anchorSpansOn, decideLanesOn } from './laneStage.ts'
+import { groupFeatures, laneIndelsOf } from './layoutMultiWay.ts'
 import { createDisplay } from './testEnv.ts'
 
 // The harness displays ctgA:0..1000 and nothing else.
@@ -111,4 +112,36 @@ test('a region shown twice ticks each copy where it draws', () => {
   expect(axisTickXs(view, 25, [0, 200])).toEqual([
     0, 25, 50, 75, 100, 125, 150, 175,
   ])
+})
+
+test('a record across the seam of two regions of one refName pivots its lane on a displayed point', () => {
+  const stage = {
+    layout: {
+      displayedRegions: [
+        { assemblyName: 'volvox', refName: 'ctgA', start: 0, end: 1000 },
+        { assemblyName: 'volvox', refName: 'ctgA', start: 2000, end: 3000 },
+      ],
+      bpPerPx: 2.5,
+      offsetPx: 0,
+    },
+    originPx: 0,
+    width: 800,
+    anchorReversed: false,
+    canon: (refName: string) => refName,
+  }
+  const groups = groupFeatures([
+    pairFeature(200, 300),
+    pairFeature(900, 2300),
+    pairFeature(2600, 2700),
+  ])
+  const decisions = decideLanesOn(stage, {
+    groups,
+    assemblyNames: ['volvox_random'],
+    previous: new Map(),
+    openingsOf: laneIndelsOf(groups).openings,
+  })
+  expect(decisions.get('volvox_random')?.pivotAnchor).toEqual({
+    refName: 'ctgA',
+    coord: 2150,
+  })
 })

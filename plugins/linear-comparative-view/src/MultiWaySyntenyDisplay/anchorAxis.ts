@@ -50,6 +50,23 @@ interface AxisPlacement {
   centre: AnchorCoord
 }
 
+function longestPieceCentre(
+  view: AnchorLayout,
+  refName: string,
+  start: number,
+  end: number,
+) {
+  let longest = { length: -1, coord: (start + end) / 2 }
+  for (const region of view.displayedRegions) {
+    const s = Math.max(start, region.start)
+    const e = Math.min(end, region.end)
+    if (region.refName === refName && e - s > longest.length) {
+      longest = { length: e - s, coord: (s + e) / 2 }
+    }
+  }
+  return longest.coord
+}
+
 /** Clips to the displayed regions, since `bpToPx` answers only inside one. */
 export function axisPlacement(
   view: AnchorLayout,
@@ -68,7 +85,10 @@ export function axisPlacement(
     : {
         x1,
         x2,
-        centre: { refName, coord: (clipped.start + clipped.end) / 2 },
+        centre: {
+          refName,
+          coord: longestPieceCentre(view, refName, clipped.start, clipped.end),
+        },
       }
 }
 

@@ -1,7 +1,7 @@
 import { SimpleFeature } from '@jbrowse/core/util'
 import { testAssembly } from '@jbrowse/display-test-utils'
 
-import { createDisplayWithSession } from './testEnv.ts'
+import { createDisplay, createDisplayWithSession } from './testEnv.ts'
 
 // The ortholog records were fetched for the displayed regions, so a jump to
 // another contig drops them at once and the display reads loading until the
@@ -74,4 +74,36 @@ test('a jump to another contig drops the held records until its own land', async
   pending.shift()!()
   await until(() => display.anchorRecordsLoaded)
   expect(display.features.map(f => f.get('refName'))).toEqual(['ctgB'])
+})
+
+test('a record across the seam of two regions of one refName leaves its lane drawn', async () => {
+  const display = createDisplay()
+  display.lgv.setDisplayedRegions([ctgA, { ...ctgA, start: 2000, end: 3000 }])
+  display.lgv.showAllRegions()
+  await until(() => display.anchorRecordsLoaded)
+  display.setFeatures(
+    [
+      { start: 200, end: 300 },
+      { start: 900, end: 2100 },
+      { start: 2600, end: 2700 },
+    ].map(
+      ({ start, end }) =>
+        new SimpleFeature({
+          uniqueId: `r${start}`,
+          refName: 'ctgA',
+          start,
+          end,
+          strand: 1,
+          assemblyName: 'volvox',
+          mate: {
+            assemblyName: 'volvox_random',
+            refName: 'ctgB',
+            start: start + 5000,
+            end: end + 5000,
+          },
+        }),
+    ),
+  )
+  await until(() => display.laneDecisions.has('volvox_random'))
+  expect(display.rowFrames.get('volvox_random')).toBeDefined()
 })

@@ -774,21 +774,24 @@ export function decideLaneFrames({
         .filter(
           (p): p is { group: MultiWayGroup; x: number } => p.x !== undefined,
         )
-        .sort(
-          (a, b) => Math.abs(a.x - width / 2) - Math.abs(b.x - width / 2),
-        )[0]
-      const group = pivot?.group
-      const pivotPx = group && pxOfAnchor(anchorCoordOf(group))
-      if (group && pivotPx !== undefined) {
+        .sort((a, b) => Math.abs(a.x - width / 2) - Math.abs(b.x - width / 2))
+        .map(({ group }) => {
+          const coord = anchorCoordOf(group)
+          return { coord, px: pxOfAnchor(coord) }
+        })
+        .find(
+          (p): p is { coord: AnchorCoord; px: number } => p.px !== undefined,
+        )
+      if (pivot) {
         const lanePivot = lanePointOfOpened(
           frameOpenings(aligned),
-          openedAtX(aligned, pivotPx, width),
+          openedAtX(aligned, pivot.px, width),
         )
         decision = {
           refName: aligned.refName,
           flipped: relativeFlipped,
           rung,
-          pivotAnchor: anchorCoordOf(group),
+          pivotAnchor: pivot.coord,
           pivotLaneBp: lanePivot.bp,
           pivotInHoleBp: lanePivot.inHole,
           fitMin: aligned.fitMin,
@@ -802,7 +805,7 @@ export function decideLaneFrames({
         if (prev && sameDecision(prev, decision)) {
           decision = prev
         }
-        decisionPx = pivotPx
+        decisionPx = pivot.px
       }
     }
     out.set(assemblyName, decision)

@@ -1268,3 +1268,29 @@ test('a lane aligns on a record cut along its alignment, not in proportion to it
   // the walk maps anchor 116,500 to lane 508,500
   expect(rowFrameX(frame, 508_500, WIDTH)).toBeCloseTo(px(500), 0)
 })
+
+test('the pivot skips the nearest group when its centre has no px and takes the next', () => {
+  const groups = groupFeatures([
+    ...[100, 300, 500, 700].map((start, i) =>
+      pair(`${i}`, `g${i}`, start, { start: 500_000 + start }),
+    ),
+    pair('seam', 'seam', 470, { start: 500_470 }),
+  ])
+  const decisions = decideLaneFrames({
+    groups,
+    openingsOf: laneIndelsOf(groups).openings,
+    assemblyNames: ['peach'],
+    anchorX: new Map(
+      groups.map(g => [g.key, px((g.anchor.start + g.anchor.end) / 2)]),
+    ),
+    anchorCoordOf: g => ({
+      refName: g.anchor.refName,
+      coord: (g.anchor.start + g.anchor.end) / 2,
+    }),
+    pxOfAnchor: c => (c.coord === 500 ? undefined : px(c.coord)),
+    unitBp: SPAN_BP,
+    width: WIDTH,
+    previous: new Map(),
+  })
+  expect(decisions.get('peach')?.pivotAnchor.coord).toBe(530)
+})
