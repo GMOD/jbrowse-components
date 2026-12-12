@@ -1287,7 +1287,7 @@ export function stateModelFactory(
               if (error !== undefined) {
                 self.setSourceListing(
                   { adapterConfig: self.adapterConfig, value: null },
-                  `Could not list the adapter's rows, so they come from the features alone, without a samples table's attributes: ${error}`,
+                  `Could not list the adapter's rows, so the rows come from the features alone: ${error}`,
                 )
               }
             },

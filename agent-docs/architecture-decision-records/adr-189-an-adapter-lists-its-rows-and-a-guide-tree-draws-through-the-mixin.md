@@ -41,6 +41,13 @@ the MAF display's model, and a per-adapter duck in the mark display's RPC.
   (`rows: "species"` behind `flatten` over `alignments`). The listed rows
   lead in the adapter's order, then the values the regions found. Any other
   rows field ignores the listing.
+- **A listing may name no field, and then it carries attributes only.** A
+  BED's `samplesTsvLocation` answers `{ sources }` keyed on its first
+  column: whatever `rows.field` the display uses takes each source's label,
+  colour and sample-sheet columns by name, and the rows themselves come from
+  the features, so a sheet adds no row and narrows none. Keying on the
+  display's field rather than on a header cell keeps the sheet's header
+  unread, as on every other adapter whose sheets begin with `name`.
 - **The guide tree is the mixin's.** `TreeSidebarMixin` gains
   `guideTreeNewick`, a hook a display overrides with its adapter's Newick,
   and the rules the MAF display held move into the mixin: `rowTree` is
