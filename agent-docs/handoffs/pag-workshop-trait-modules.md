@@ -1,6 +1,6 @@
 ---
 name: pag-workshop-trait-modules
-description: The PAG JBrowse 2 workshop rebuilt around trait loci (soybean Rhg1, cattle POLLED, rice GW5, tomato fw3.2); five spikes reviewed, unlanded. Waits on Colin's calls (module order, cuts, the POLLED reframe, a multi-strip rowAttributesOf), then popgen layers and figure polish.
+description: The PAG JBrowse 2 workshop rebuilt around trait loci; soybean Rhg1, cattle POLLED, rice GW5 and tomato fw3.2 spikes are reviewed, unlanded, with slide figures. Waits on Colin's calls (order, cuts, the rice 12 kb deletion), then the own-files close and display fixes.
 ---
 
 # PAG workshop: trait modules for breeders and animal geneticists
@@ -11,14 +11,15 @@ it has shown a basic genome viewer. The aim is to reach biologists, plant
 breeders and animal geneticists through the tasks they do, with high-density
 many-sample figures, modern results beside classical ones, and views that stay
 interpretable (straight lanes, counts and sorted sample rows, not graph
-hairballs). Every figure reproduces a named paper's result, stated first.
+hairballs). Every figure reproduces a named paper's result, stated first, and
+says plainly where it does not.
 
 ## The spine every module follows
 
 - Start from the trait and end at the structural allele: an association peak
   or known gene, then the panel's genotypes, then lanes and reads as the payoff
 - Steps before the payoff use files attendees already have (a GWAS table, a
-  VCF, a GFF, a sample sheet), so they can repeat them on Monday
+  VCF, a GFF, a samples table), so they can repeat them on Monday
 - Every remote-data step gets a screenshot fallback (conference wifi, unknown
   laptop GPUs)
 - Close with attendees loading their own files and leaving with a shareable
@@ -28,38 +29,53 @@ hairballs). Every figure reproduces a named paper's result, stated first.
 
 - 0-10 min: framing talk
 - 10-45 min: rice, hands-on (every step reads a GWAS table, a VCF or a
-  sample sheet; no lanes needed)
+  samples table; no lanes needed)
 - 45-70 min: soybean, a shared session attendees sort and recolour
 - 70-80 min: tomato, demo: copy number, then its rise from wild to modern
-  tomato (below)
+  tomato beside the classical M9 SNP
 - 80-100 min: POLLED, demo (Nanopore over conference wifi is a risk)
 - 100-115 min: own files, leave with a shareable URL
 - 115-120 min: questions; old markers as a link
 
 ## Where the work is
 
-Each spike's build script sits on an unlanded commit; data is under
-`s3://jbrowse.org/demos/pag_spikes/<module>/` (uploaded, unlinked) and ada
-`~/work/pag-spikes/`. The round-two figures, specs and reviews were copied
-from the session scratchpad to ada `~/work/pag-spikes/round2-scratch/`.
+Each module's build scripts sit on an unlanded commit, reviewed by an Opus
+subagent and fixed after review in round three (2026-12-12). Data is on ada
+under `~/work/pag-spikes/<module>/round3/` and on
+`s3://jbrowse.org/demos/pag_spikes/<module>/` (uploaded, unlinked). Slide
+figures are on ada at `~/work/pag-spikes/round3-figures/`; round-two figures
+and reviews at `~/work/pag-spikes/round2-scratch/`.
 
-| Module | Tip commit | Script on that commit, under scripts/ |
-| --- | --- | --- |
-| Soybean Rhg1 | `87678109a0` | build_soybean_cn_locus.sh |
-| POLLED, short and long reads | `1d3b25ee28` | build_bovine_polled_reads.sh |
-| POLLED, every assembly (Celtic loop) | `403edc5f18` | build_bovine_polled_panel.sh |
-| Rice grain width | `2e226ff489` | build_rice_gwas.sh |
-| Tomato fw3.2 | `47d6d868ff` | build_tomato_fw32_depth.sh, build_tomato_fw32_expression.sh |
-| Old cattle markers | `6c78761b50` | build_cattle_old_markers.sh |
+| Module | Tip commit | Scripts on that commit, under scripts/ | Hosted config |
+| --- | --- | --- | --- |
+| Soybean Rhg1/Rhg4 | `b907b7d708` | build_soybean_cn_locus.sh, build_soybean_rhg1_chip.sh, build_soybean_rhg4.sh | `demos/pag_spikes/cnloci/r3/config.json` |
+| POLLED | `4c36919e22` | build_bovine_polled_reads.sh, .json | `demos/pag_spikes/cattle_polled2/config.json` |
+| Rice grain width | `de6bf3ddca` | build_rice_gwas.sh, build_rice_gse5_haplotypes.sh, plot_rice_gse5_shares.py, rice_gwas.environment.yml | `demos/pag_spikes/rice/` |
+| Tomato fw3.2 | `5b3e8ecb49` | build_tomato_fw32_depth.sh, build_tomato_fw32_expression.sh, tomato_fw32_expression_chart.py | `demos/pag_spikes/tomato/fw32_round3/config.json` |
+| Old cattle markers | `6c78761b50` | build_cattle_old_markers.sh | (round two) |
+
+Landed on main for these figures: BED adapters take a samples table
+(`samplesTsvLocation`, `167c5e2cb9`, ADR-189 amended) so a mark or multi-row
+display draws several `rows.annotations` strips; strip and row-color legends
+list `scale.domain` order, then natural order (`187cdda32c`, `05325db901`).
 
 ## Modules, strongest first
 
 ### Soybean _Rhg1_ (lead module)
 
-Shows Jack (3 of ~11 copies assembled), Peking (3 copies, each with the RAC
-retrotransposon) and Williams 82 (1 copy) as lanes over a read-depth heatmap of
-123 SRA runs (about 115 lines) sorted by copy number, each typed Peking or PI 88788 from RAC
-reads and alpha-SNAP alleles, with GRIN's SCN race 3 rating.
+Three slides (`soy3/cap5/` in the figures folder):
+
+- Structure: Jack (3 of ~11 copies assembled), Peking (3 copies, each with
+  RAC) and Williams 82 lanes, Shi 2015's KASP markers placed by their
+  primers, and the read-depth heatmap of 123 runs (about 115 lines, 59
+  single-copy rows hidden) with Type and GRIN race 3 strips from a samples
+  table
+- Population: the SoySNP50K matrix (1,500 of 19,280 accessions, all 103 of
+  the 114 panel lines on the chip plus a seeded random draw, tree over Lee's
+  S2-block SNPs, strip by each accession's computed haplotype), Fst between
+  single- and multi-copy lines, r²
+- Rhg4: Peking's two 35,705 bp units over Williams 82, the _GmSHMT08_ allele
+  strip on the same rows, and a chart of Rhg1 type × Rhg4 allele × rating
 
 Papers:
 
@@ -81,48 +97,57 @@ Papers:
   as 106 of the spike's 123 rows
 - [Liu et al. 2012, Nature 492:256](https://doi.org/10.1038/nature11651):
   _Rhg4_ is _GmSHMT08_
+- [Song et al. 2015, G3 5:1999](https://doi.org/10.1534/g3.115.019000):
+  the SoySNP50K panel (19,648 accessions in the paper; 20,087 samples in the
+  Wm82.a4 VCF on SoyBase)
+- [Shi et al. 2015, BMC Genomics 16:314](https://doi.org/10.1186/s12864-015-1531-3):
+  the KASP assays; its text swaps the exon labels of GSM381 and GSM383
+  relative to its own primers
 
-From this review:
+What holds, by review:
 
-- The sample sheet already gives a slide-ready table. Of 42 single-copy lines
-  with a GRIN rating, 31 are Susceptible and none Resistant. By distinct line,
-  12 of 19 rated PI 88788-type and 12 of 17 rated Peking-type lines are
-  Resistant (by run, 15 of 22 and 17 of 22)
-- Don't cite Cook 2014 for Jack's copy number; nothing found gives one. Use
-  the spike's own depth call (11.1) and say so
-- Lee 2015 compares _G. max_ and _G. soja_; it never says "landrace"
+- GRIN ratings by distinct line: single copy 0 R / 6 MR / 5 MS / 31 S;
+  PI 88788-type 12 R of 19 rated; Peking-type 12 R of 17 rated
+- Peking-type lines with Rhg4-a: 10 of 10 Resistant; no PI 88788-type line
+  carries Rhg4-a. Allele calls agree with Patil 2019 Table S4 in 75 of 75
+  called runs. A co-occurrence in a panel chosen for nematode work, not a
+  dose-response
+- Bayless's RAC SNP (ss715606985) in 301 of 698 Lee cluster-1 accessions
+  (43 %; Bayless 299 of 705)
+- Fst between 103 read-depth-typed and 76 Lee Table S1 lines (100 single, 79
+  multi-copy) peaks at Gm18:1,673,576 (0.736), 3rd of 40,467 SNPs; two Gm07
+  SNPs are higher
 
-Additions, ranked:
+What does not:
 
-- The SoySNP50K panel of the USDA collection
-  ([Song et al. 2015, G3](https://doi.org/10.1534/g3.115.019000); 19,648
-  accessions in the paper, 20,087 samples in the Wm82.a4 VCF on `data.soybase.org/Glycine/max/diversity/`,
-  resolves, unindexed) sliced at _Rhg1_: a variant matrix of a few thousand
-  rows clustered by genotype and coloured wild/cultivated from GRIN, with π,
-  Tajima's D and a single- vs multi-copy Fst track above the depth heatmap.
-  Reproduces Lee 2015 Figs. 4 and 6 (chip, 2015) beside read depth (now).
-  Minutes of `bcftools` and `vcftools`. Copy-number labels for the Fst come
-  from Lee's Fig. 6 clusters (Table S3), since name matching to the SRA panel
-  reaches only ~100 rows. Chip signatures over-call rhg1-a: only ~42 % of
-  USDA accessions with them carry RAC (Bayless 2019)
-- _Rhg4_ on Gm08 in the same row order, from the same 123 runs: the
-  _GmSHMT08_ allele from Liu 2012's two polymorphisms, plus a depth heatmap
-  (copy number 1 to 4.3, noisy). Shows Patil 2019's interaction between
-  _Rhg1_ copies and the _Rhg4_ allele; it does not settle a dose-response.
-  Hours of streaming
-- Cheap: the Rhg1 KASP markers breeders run
-  ([Shi et al. 2015, BMC Genomics 16:314](https://doi.org/10.1186/s12864-015-1531-3))
-  as a BED track on the lanes
+- Lee Fig. 4a (Tajima's D, π) is not reproduced, even with Lee's 10-SNP
+  windows: Rhg1's best window ranks 1,089 of 8,214. The D track stays in the
+  config under a name saying so, off the slides
+- Lee Fig. 6 is recounted on the same chip data, so it is a consistency
+  check, not a reproduction
+- PI 597387 reads single copy where its chip haplotype and Patil say
+  PI 88788-type: labelled discordant
+- Rhg4 copy number reads low for multi-copy lines (Peking 1.6 to 1.8 against
+  Patil's 2.3), a mapping artefact over part of the unit
 
-Open: the heatmap fills a third of the width; about 60 single-copy rows are
-noise at the bottom and could shrink to a few; one row-attribute strip only
-(see Colin's calls).
+Open: none blocking the slides.
 
 ### Cattle POLLED (demo)
 
-Shows the Celtic and Friesian alleles called from short reads in 985 Swiss
-animals (35 Friesian carriers by GC-corrected depth plus junction reads, 98
-Celtic, one animal Pc/Pf in both), and a Nanopore trio's reads at the Friesian duplication.
+Two slides (`polled3b/`): the HF trio, and chip density against full
+sequence in 306 Swiss animals.
+
+- HF trio: sire HF964 (Pf/Pf), dam HF963 (p/p), calf HF962 (horned) on one
+  coverage axis; the sire's depth is 1.85× its flanks across the 80,128 bp
+  segment and an arc aggregates 19 split reads joining its end to its start;
+  dam (0.96) and calf (1.00) are flat. Extends Upadhyay 2025 Fig. 3d (sire's
+  split reads). The story: a homozygous-polled bull with over 13,000
+  registered offspring sired a horned calf
+- Chip vs WGS: the same rows at 53 BovineSNP50 markers and at 29,110 SNPs,
+  banded Pf / Pc / p. Medugorac 2012's common haplotype (AGACAAGGA over its
+  nine core markers, in all but one polled case and in horned sires) is
+  carried by 40/41 Pf, 141/152 Pc and 268/418 p haplotypes. That it equals
+  the bosTau9 reference haplotype is our finding, not the paper's
 
 Papers:
 
@@ -146,51 +171,36 @@ Papers:
   a 110 kb duplication in hornless Nellore (the "Guarani" allele)
 - [OMIA 000483-9913](https://omia.org/OMIA000483/9913/)
 
-From this review, the trio is the story and the spike frames it wrongly:
+What review settled:
 
-- Upadhyay 2025 is about horned calves born to a homozygous-polled parent.
-  HF964 (sire, Pf/Pf) × HF963 (dam, horned) gave HF962, a horned calf, by a
-  recombination in the sire that deleted one 80,128 bp copy (the paper reports
-  an "indication of" non-allelic recombination and cannot separate two
-  hypotheses); in the FV trio the dam (Pc/Pf) recombined allelically, about
-  14 kb before the duplication (Fig. 2, Table S3). The spike draws "a polled sire against a horned
-  calf", which a geneticist reads as a Mendelian error
-- Checked on ada's locus BAMs, MAPQ 20, 10 kb bins: HF964 sits at ~2.0× the
-  flanks across the duplication (32× against ~17×), HF962 is flat (~1.0×)
-- Reframe the demo as "a guaranteed-polled bull sired a horned calf": the HF
-  sire has over 13,000 registered offspring and this is the one examined calf
-  declared horned. Show the sire's depth step and split-read arc against the
-  calf's flat coverage. SNPs cannot show it: the sire is homozygous across the
-  locus and the two copies differ by one SNP and one small deletion, so the
-  calf's single copy matches the sire's sequence
-- A haplotype switch a room can see is the FV dam's crossover. It needs
-  FV2822's reads (and HF963's for phasing), which ada does not hold
-- The parents were one homozygous-polled and one horned, not polled ×
-  polled; expect the question, since the paper's title says "polled
-  parents"
-- Fig. 3d's legend shows the sire's split reads only; the coverage step is
-  the spike's addition, not the paper's panel
+- The HF event is an exact 80,128 bp deletion under the paper's H3 or H4;
+  "lost one copy" holds only under H4. HF963 is p/p by genotype; the paper
+  states no phenotype
+- The FV crossover the paper places at 2,694,883, inside the segment ~14 kb
+  before its distal end, rests on 1 read in 10 and was not validated by
+  sequencing the PCR product. Our trio reads cannot place it (the dam's
+  minor alleles cannot be assigned to her Pc copy rather than one Pf copy),
+  so no figure claims a position; the FV trio stays as a plain depth view
+  (dam 1.70× over the segment, ~1.5 expected for Pc/Pf)
+- Cut: a founder-haplotype painting (circular, and its shared core was the
+  reference haplotype) and the FV phased-trio figure
+- Pc and Pf split at sequence density mainly in the flanks; the core is
+  shared. Beagle ran without likelihoods or pedigree, and put the one Pc/Pf
+  animal's alleles on one haplotype
+- Friesian carriers 35 (7 Pf/Pf, 27 Pf/p, 1 Pc/Pf), Celtic 98; horn status
+  is by breed standard only
 
-Additions, ranked:
+Open: HF963's ENA run ends in a CRC error, so its reads are kept up to the
+error (`LONG_PARTIAL=1`; 9.4× flank depth against the paper's 9.68×);
+HF963's track cannot show band chips without an arc (`bandChipRows` in
+`plugins/alignments/src/LinearAlignmentsDisplay/bandChips.ts`).
 
-- Haplotypes around POLLED in the Swiss animals, rows clustered and coloured
-  by the spike's calls, drawn twice: thinned to BovineSNP50 positions (the
-  common haplotype, polled and horned animals alike, Medugorac 2012's chip
-  result) and at full WGS density (Celtic and Friesian split). Widen the window to about ±1 Mb, call with
-  `bcftools`, phase with Beagle; hours, ENA throttling the risk. Breed
-  frequencies fall out of the same rows
-- The Mongolian allele in yak as a local-ancestry painting: low priority, the
-  yak data was not reached
+### Rice grain width, GWAS to _GW5_/_GSE5_ (hands-on)
 
-Open: label the junction view's two regions and match its coverage axes; horn
-status is by breed only.
-
-### Rice grain width, GWAS to _GW5_/_qSW5_ (hands-on)
-
-Shows Zhao 2011's seed-width scan, the indica lead 656 bp before _GW5_/_GSE5_
-(LOC4338011, LOC_Os05g09520), the 44K panel by subpopulation sorted by seed width (within
-indica 34 of 35 wide carry G, 0 of 10 narrow), and the 3K slice by subgroup,
-lifted from IRGSP-1.0 to AGIS-1.0.
+Two pictures (`rice3b/`): the browser figure (indica seed-width scan and 44K
+rows at 420 kb; GW5/GSE5, the 3K rows coloured by promoter haplotype and an
+LD triangle at 22 kb) and a plain bar chart of haplotype shares per 3K
+subgroup beside Duan 2017's bars.
 
 Papers:
 
@@ -212,40 +222,47 @@ Papers:
   _qSW5_ among 55 domestication sweeps (π wild / π cultivated above 3)
 - [Wang et al. 2018, Nature 557:43](https://doi.org/10.1038/s41586-018-0063-9):
   the 3K genomes and their subgroups
+- [Yang et al. 2024, Rice 17:49](https://doi.org/10.1186/s12284-024-00728-6):
+  GW5 promoter haplotypes; its Fig. 5A lists three presence/absence
+  variants, none of them the 12 kb deletion below
 
-From this review: the 3K panel has no public grain phenotype (the sheet
-`3kRG_PhenotypeData_v20170411.xlsx` was checked), so the 3K rows cannot wait
-for one. They should carry the causal allele instead.
+What holds, by review:
 
-Additions, ranked:
+- Haplotypes called in 2,918 of 3,017 sliced accessions (7 BAMs unindexed):
+  1,463 GSE5, 867 DEL1+IN1, 411 DEL2, 73 DEL13k, 67 GSE5+IN1, 37 DEL1
+  without IN1, 37 mixed, 62 no call. An independent junction-read check
+  decides 2,687 deletion calls and 2,603 IN1 calls and disagrees with none
+- Indica matches Duan (51.5 / 43.2 / 0.6 % against 48.2 / 46.1 / 5.7 %; the
+  seven DEL2-in-indica calls are real by junction reads); temperate japonica
+  matches (80.3 % DEL2 against 81.3 %); the 3K japonica as a whole does not,
+  because tropical japonica is 57 % GSE5
+- The 44K lead SNP tags IN1 (r² 0.87) better than DEL1 (0.73)
+- GSE5+IN1 and DEL1 without IN1 are real pairings outside Duan's three
 
-- The three _GSE5_ promoter haplotypes (none, DEL1+IN1, DEL2) called in every
-  3K accession from range requests on `s3://3kricegenome/Nipponbare/<id>.realigned.bam`
-  (B001 resolves, 9.2 GB with index) and realignment to the three alleles from
-  the `pangenome_rice` assemblies; rows by the nine subgroups
-  (`Qmatrix-k9-3kRG.csv`), a per-subgroup frequency multi-wiggle, and an r²
-  triangle with the deletion as a variant beside the 44K lead SNP. Reproduces
-  Duan 2017 Fig. 6A-B (indica 48/46/6 %, japonica 11/8/81 %) at 13× its
-  scale, and shows the lead SNP tags the deletion. Nipponbare carries DEL2,
-  which only partly overlaps DEL1, so the other alleles read mostly as
-  insertions against the reference: junction reads and realignment, with
-  depth only for DEL1's own span
-- A domestication-sweep ratio track (π wild / π cultivated, a line at 3) with
-  π per subgroup and indica-japonica Fst, reproducing Huang 2012. The wild
-  genotypes need a hand download from OryzaGenome2.1 (403 to scripts);
-  without them this shrinks to indica-japonica differentiation, which is not
-  Huang's result
+New: DEL13k, a 12,166 bp deletion (IRGSP chr05:5,352,308-5,364,473) from
+7.8 kb before DEL1 to 298 bp before IN1, in 73 accessions (57 GJ-trp, 9
+GJ-sbtrp, 3 GJ-adm, 2 GJ-tmp, 2 indica), 72 of them with IN1. Breakpoints
+from 61 clipped reads and 386 bridging pairs; in none of the 47
+`pangenome_rice` assemblies; not in Duan 2017 or Yang 2024.
 
-Open: the one 44K SNP draws as a 16 kb band; the seed-width strip is too
-thin; at 16 kb zoom each Manhattan track shows a single dot, so open the hands-on
-at the peak's scale first.
+Open:
+
+- DEL13k is a claim no paper makes. Before a slide: a tropical japonica
+  long-read assembly that carries or lacks it, and whether RDP1 accessions
+  also in the 3K differ in seed width by it
+- A single SNP in column layout fills the view (`columnGeometry` in
+  `plugins/variants/src/LinearVariantDisplay/matrixLayoutViews.ts`); the
+  figure opens the 44K at the peak's scale instead
+- Row strips are fixed at 8 px (`ROW_SWATCH_WIDTH` in
+  `packages/tree-sidebar/src/sidebar/rowLabelsBoxWidth.ts`)
+- The domestication-sweep ratio (Huang 2012) needs wild genotypes from
+  OryzaGenome2.1 by hand; not built
 
 ### Tomato fw3.2
 
-Shows four M82 assemblies as lanes (MAS2.0 and SollycM82 collapsed to one
-copy, GCA_040143505.1 two on a sequence labelled chromosome 7, GCA_057925105.1
-three) over short-read depth from 66 accessions and four M82 seed sources, sorted by called copies per
-haplotype.
+Three pictures (`tomato3b/`): the M82 assembly lanes ("assembled copy i of
+n"), the slide figure (BIG/PIM π ratio over 67 depth rows grouped SP / SLC /
+SLL, each with an M9 column and its read counts), and an expression chart.
 
 Papers:
 
@@ -264,40 +281,34 @@ Papers:
 - [Benoit et al. 2025, Nature 640:135](https://doi.org/10.1038/s41586-025-08619-6):
   paralogues as contingencies in crop engineering across ~22 Solanum species;
   a second Lippman-lab locus could come from it (unchecked)
+- [Li et al. 2022, Front Plant Sci 13:879642](https://doi.org/10.3389/fpls.2022.879642):
+  LA1589's promoter sequence with M9 marked (Fig. 1C), which places M9 at
+  SL4.0ch03:59,220,242 (R2 counted from the 5′ end; Chakrabarti's third
+  repeat counted from the TSS)
 
-From this review:
+What holds, by review:
 
-- "Shi 2026" is no paper. GCA_057925105.1 is a GenBank assembly (Institute of
-  Advanced Agricultural Sciences, Weifang; BioProject PRJNA1201608 "The
-  pangenome empowers breeding stress resilient tomatoes"; released
-  2026-06-04). Name it by accession, and say a three-copy M82 rests on that
-  unpublished assembly plus the spike's depth (three M82 sources read 2.66 to
-  2.92, TS-228 3.58) against Alonge's two
-- Fig. 5C compares carriers with non-carriers, so "expression reproduces Fig.
-  5C from one copy to two" is the fair claim; no copy-number series exists to
-  reproduce
-- The spike's calls already hold a domestication result. Leaving out the M82
-  rows, the duplication is absent in all 8 SP and present in 5 of 21 SLC and
-  31 of 37 SLL (ada `~/work/pag-spikes/tomato/depth2/calls.tsv`). That
-  parallels Chakrabarti Fig. 3C's rise on the causal allele; the SLC rows'
-  origins are not recorded, so don't equate their 24 % with his ~30 %. It argues against the review's
-  "shrink the panel to ~15 rows", and against keeping tomato to one slide
+- The duplication by group, M82 aside: absent in all 8 SP, present in 5 of
+  21 SLC and 31 of 37 SLL. Every called carrier has derived M9; four
+  one-copy lines also have derived M9 (BGV008189; Heinz 1706, the reference;
+  EA00940; TR00019), and none has the duplication with ancestral M9
+- Lin's 360 in Lin's groups shows the same rise as Chakrabarti Fig. 3C
+  (derived M9: PIM 0.00-0.11, CER 0.10-0.45, BIG 0.79-0.97); not a redraw,
+  since the groups differ
+- SlKLUH sits in Lin's improvement sweep IS054 (Lin Table S8; SL2.40
+  ch03:58.82-59.07 Mb, πCER/πBIG 10.3)
+- Expression: carriers 475 cpm against non-carriers 284 (1.67×), control
+  0.75×; TR00019 and EA00940 (derived M9, one copy) sit with the
+  non-carriers
+- M82: one pooled row reads 2.90 copies per haplotype against Alonge's 2;
+  GCA_057925105.1 (unpublished, BioProject PRJNA1201608) assembles three
 
-Additions, ranked:
+What does not: Chakrabarti's chromosome-3 SLL/SP diversity (56.9 %) against
+Lin's data (14.0 %); his came from 10 accessions per group.
 
-- An M9 genotype column beside the duplication call on the same rows, grouped
-  SP / SLC / SLL: the classical SNP beside the modern structural allele, and
-  the accessions where the two disagree are the payoff. Call M9 from the
-  spike's own reads or take it from the Lin 2014 VCF; Alonge's 100
-  per-accession VCFs
-  (`solgenomics.net/ftp/genomes/tomato100/March_02_2020_sv_landscape/variants/`)
-  are Sniffles SV calls with no SNPs, good only to cross-check the duplication
-- An SLL/SP diversity-ratio bigWig over chromosome 3 from the Lin 2014 VCF
-  (`tomato_360/360_merged_2.50.vcf.gz`, 1.07 GB, SL2.50, no index), lifted to
-  SL4.0. Lin's sweep list was not checked for fw3.2, so don't claim it
-
-Open: pool M82 to one row (TS-228 alone reads 4); commit the expression chart
-script with a well-expressed control gene.
+Open: the panel cannot draw a gap between groups; per-row offsets in place
+of `index × rowHeight` (`wiggleComponentUtils.ts`, `SvgRowLabels.tsx`,
+`RowSeparatorLines.tsx`) would.
 
 ### Old cattle markers (pointer or short demo)
 
@@ -360,24 +371,22 @@ shows "No tracks active".
 ## Colin's calls
 
 - Module set and order (above)
-- Cuts:
-  - the 985-row POLLED figure in favour of the 306-row one (agree)
-  - the Celtic every-assembly loop and its lanes (agree)
-  - old markers as a live module (agree)
-  - the 3K rice rows: keep them if the _GSE5_ haplotype call (not yet built)
-    lands, since it gives them a genotype
-- The POLLED reframe around the horned calf of a Pf/Pf sire
-- `rowAttributesOf` (`plugins/marks/src/LinearMarkDisplay/markPlot.ts`) gives
-  `LinearMarkDisplay` one row strip, while the variant display already draws
-  several (POLLED's allele, breed and horns). Taking any sample-sheet column
-  would give soybean a copy-number strip beside the type strip. Recommended,
-  as convergence of the two displays
+- Cuts: the 985-row POLLED figure (306-row one kept), the Celtic
+  every-assembly loop, old markers as a live module, the founder painting
+  and FV crossover figure (done)
+- Whether the rice DEL13k goes on a slide, after the two checks above
+- The display fixes the figures want (all small, all visible on a
+  projector): a column-width cap for a lone variant, wider row strips, gaps
+  between row groups, a `rows.annotations` scale that can reuse a binned
+  color scale
 
 ## Next
 
-- After the calls: the ranked additions above, top first: rice _GSE5_
-  haplotypes across 3K (the surest), soybean chip panel (open: copy-number
-  labels), POLLED reframe plus chip-vs-WGS
-  haplotypes, soybean _Rhg4_, tomato M9 column
-- Then a figure-polish round per kept module from its open items, and the
-  session plan with fallback screenshots
+- The own-files close: a small bundle (GWAS table, VCF, samples table, GFF)
+  tried on JBrowse Web on a clean laptop over a slow link, ending at a share
+  link; JBrowse Desktop with local copies of every module as the wifi
+  fallback
+- Per kept module, a tutorial page; its data moves from
+  `demos/pag_spikes/` to a permanent path then
+- Optional: Holstein lethal haplotypes for the livestock half, reusing the
+  POLLED pipeline
