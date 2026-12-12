@@ -12,6 +12,7 @@ import {
   frameSpan,
   frameSpans,
   groupRunSpansOnRow,
+  groupsByLane,
   openedBp,
   openedX,
 } from './layoutMultiWay.ts'
@@ -356,12 +357,14 @@ export function buildLanes({
   labelOf = assemblyName => assemblyName,
 }: BuildLanesOpts): LaneStack {
   const reach = stackReach(width)
+  const byLane = groupsByLane(groups)
   return {
     glyphHeight,
     bandHeight,
     lanes: assemblyNames.map((assemblyName, row) => {
       const isAnchor = row === anchorRow
       const frame = isAnchor ? undefined : rowFrames.get(assemblyName)
+      const own = isAnchor ? groups : (byLane.get(assemblyName) ?? [])
       const alias = refNameAliasOf(assemblyName)
       const canonical = new Map<string, string>()
       const canon = (refName: string) => {
@@ -380,7 +383,7 @@ export function buildLanes({
           : contigOf(assemblyName, frameRefName)
 
       const placements = new Map<string, LaneGroup>()
-      for (const group of groups) {
+      for (const group of own) {
         const anchorSpan = anchorSpans.get(group.key)
         const runs = isAnchor
           ? anchorSpan && group.anchor
@@ -409,11 +412,11 @@ export function buildLanes({
 
       const sequence =
         frame && !isAnchor
-          ? sequenceExtent(contig, groups, assemblyName, frame.refName)
+          ? sequenceExtent(contig, own, assemblyName, frame.refName)
           : undefined
       const read =
         frame && !isAnchor
-          ? readStretches(groups, assemblyName, frame.refName)
+          ? readStretches(own, assemblyName, frame.refName)
           : undefined
       const spansOf = isAnchor
         ? (refName: string, start: number, end: number) =>

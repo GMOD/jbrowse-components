@@ -101,6 +101,14 @@ export function unelectedLanesOf(
   geneLabelPx: number,
 ): UnelectedLane[] {
   const anchor = lanes.find(lane => lane.isAnchor)
+  const byLane = new Map<string, Lane['placements']>()
+  for (const [key, placement] of anchor?.placements ?? []) {
+    for (const name of placement.group.mates.keys()) {
+      const own = byLane.get(name) ?? new Map()
+      own.set(key, placement)
+      byLane.set(name, own)
+    }
+  }
   return anchor
     ? lanes.flatMap(lane =>
         lane.isAnchor || isPieceLane(lane.assemblyName)
@@ -126,7 +134,11 @@ export function unelectedLanesOf(
                   ),
                 ),
                 anchorBpPerPx: anchor.bpPerPx,
-                matches: unelectedMatchesOf(anchor, lane, anchor.bpPerPx),
+                matches: unelectedMatchesOf(
+                  { placements: byLane.get(lane.assemblyName) ?? new Map() },
+                  lane,
+                  anchor.bpPerPx,
+                ),
               },
             ],
       )

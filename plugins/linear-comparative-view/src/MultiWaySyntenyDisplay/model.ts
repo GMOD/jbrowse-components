@@ -205,6 +205,7 @@ import { laneTrackIds } from './laneTrackPattern.ts'
 import {
   anchorlessGroupsOf,
   frameBpPerPx,
+  groupsByLane,
   laneFetchRegion,
   laneFetchRegionMaxBp,
   laneMatchedInterval,
@@ -1968,6 +1969,10 @@ export function stateModelFactory(
     }))
     .views(self => ({
       /** #getter */
+      get groupsOfLane() {
+        return groupsByLane(self.groups)
+      },
+      /** #getter */
       get laneHeaderRows() {
         const lanes = self.laneStack.lanes.map(lane => {
           return lane.frame?.morphFrom
@@ -2006,14 +2011,12 @@ export function stateModelFactory(
        */
       laneMatchedOf(lane: Lane) {
         const region = laneRegion(lane)
-        const aligned = self.groups.some(
-          group =>
-            group.mates.has(lane.assemblyName) && !isNamedRecord(group.feature),
-        )
+        const own = this.groupsOfLane.get(lane.assemblyName) ?? []
+        const aligned = own.some(group => !isNamedRecord(group.feature))
         return lane.frame && region
           ? aligned
             ? laneMatchedInterval(
-                self.groups,
+                own,
                 lane.assemblyName,
                 lane.frame.refName,
                 self.featureOps,
@@ -2427,11 +2430,31 @@ export function stateModelFactory(
       },
     }))
     .views(self => {
+      function labelReader(
+        text: (feature: Feature) => string | undefined,
+        fontFamily: string | undefined,
+      ) {
+        const labels = new Map<Feature, GeneLabel | null>()
+        return (feature: Feature) => {
+          let label = labels.get(feature)
+          if (label === undefined) {
+            const name = text(feature)
+            label = name
+              ? {
+                  name,
+                  width: measureText(name, GENE_LABEL_FONT_PX, fontFamily),
+                }
+              : null
+            labels.set(feature, label)
+          }
+          return label ?? undefined
+        }
+      }
       let memo = {
         text: getFeatureName,
         fontFamily: '' as string | undefined,
         genes: undefined as unknown,
-        labels: new Map<Feature, GeneLabel | null>(),
+        labelOf: labelReader(getFeatureName, ''),
       }
       let lastPlacement: {
         inputs: readonly unknown[]
@@ -2464,9 +2487,14 @@ export function stateModelFactory(
             memo.fontFamily !== fontFamily ||
             memo.genes !== genes
           ) {
-            memo = { text, fontFamily, genes, labels: new Map() }
+            memo = {
+              text,
+              fontFamily,
+              genes,
+              labelOf: labelReader(text, fontFamily),
+            }
           }
-          const { labels } = memo
+          const { labelOf } = memo
           const { stack, boxNames, geneGroups: groups, width } = figure
           const { lanes, glyphHeight } = stack
           const height = self.scrollContentHeight
@@ -2493,24 +2521,7 @@ export function stateModelFactory(
                 lanes,
                 genesOf: assemblyName => genes.get(assemblyName)?.genes ?? [],
                 boxesOf: assemblyName => boxNames.get(assemblyName) ?? [],
-                labelOf: feature => {
-                  let label = labels.get(feature)
-                  if (label === undefined) {
-                    const name = text(feature)
-                    label = name
-                      ? {
-                          name,
-                          width: measureText(
-                            name,
-                            GENE_LABEL_FONT_PX,
-                            fontFamily,
-                          ),
-                        }
-                      : null
-                    labels.set(feature, label)
-                  }
-                  return label ?? undefined
-                },
+                labelOf,
                 groupsOf: assemblyName => groups.get(assemblyName),
                 pinnedGroups,
                 glyphHeight,

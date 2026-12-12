@@ -16,6 +16,7 @@ import { flipPinOf, placePinOf } from './lanePins.ts'
 import {
   frameOpenings,
   groupRunsOnRow,
+  groupsByLane,
   laneIndelsOf,
   lanePointOfOpened,
   openedBp,
@@ -624,7 +625,7 @@ function sameDecision(a: LaneDecision, b: LaneDecision) {
  * identity.
  */
 export function decideLaneFrames({
-  groups,
+  groups: allGroups,
   assemblyNames,
   anchorX,
   anchorCoordOf,
@@ -646,7 +647,9 @@ export function decideLaneFrames({
     return out
   }
   let upperX = anchorX
+  const byLane = groupsByLane(allGroups)
   for (const [i, assemblyName] of assemblyNames.entries()) {
+    const groups = byLane.get(assemblyName) ?? []
     const kept = frozen?.get(assemblyName)
     const keptPx = kept && pxOfAnchor(kept.pivotAnchor)
     if (kept && keptPx !== undefined) {

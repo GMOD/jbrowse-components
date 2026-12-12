@@ -166,6 +166,40 @@ function slideToFreeSlots(
     .flatMap(([, taken]) => taken)
 }
 
+const drawnCache = new WeakMap<
+  LabelledLane,
+  { inputs: readonly unknown[]; names: DrawnName[] }
+>()
+
+// a lane object, its genes and the label reader unchanged keep its names,
+// so a hover that only pins another group re-slides without re-reading them
+function cachedDrawnNames(
+  lane: LabelledLane,
+  genes: readonly LaneGene[],
+  boxes: readonly NamedSpan[],
+  labelOf: (feature: Feature) => GeneLabel | undefined,
+  groups: ReadonlyMap<string, string> | undefined,
+  width: number,
+  fontFamily: string | undefined,
+) {
+  const inputs = [genes, boxes, labelOf, groups, width, fontFamily]
+  const held = drawnCache.get(lane)
+  if (held && held.inputs.every((input, i) => input === inputs[i])) {
+    return held.names
+  }
+  const names = drawnNames(
+    lane,
+    genes,
+    boxes,
+    labelOf,
+    groups,
+    width,
+    fontFamily,
+  )
+  drawnCache.set(lane, { inputs, names })
+  return names
+}
+
 export function placeLaneLabels({
   lanes,
   genesOf,
@@ -191,7 +225,7 @@ export function placeLaneLabels({
 }): PlacedLaneLabel[] {
   const candidates: Candidate[] = []
   for (const [row, lane] of lanes.entries()) {
-    const names = drawnNames(
+    const names = cachedDrawnNames(
       lane,
       genesOf(lane.assemblyName),
       boxesOf(lane.assemblyName),

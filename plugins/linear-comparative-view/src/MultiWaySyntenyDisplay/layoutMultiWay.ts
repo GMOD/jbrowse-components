@@ -793,6 +793,22 @@ function groupKeyOf(feature: Feature) {
   return syntenyId === undefined ? feature.id() : String(syntenyId)
 }
 
+/** each lane's groups, in `groups` order: the only ones that place it */
+export function groupsByLane<G extends PlacedGroup>(groups: readonly G[]) {
+  const out = new Map<string, G[]>()
+  for (const group of groups) {
+    for (const lane of group.mates.keys()) {
+      const list = out.get(lane)
+      if (list) {
+        list.push(group)
+      } else {
+        out.set(lane, [group])
+      }
+    }
+  }
+  return out
+}
+
 export function groupFeatures(features: readonly Feature[]) {
   const byKey = new Map<string, MultiWayGroup>()
   const seen = new Map<string, number[]>()

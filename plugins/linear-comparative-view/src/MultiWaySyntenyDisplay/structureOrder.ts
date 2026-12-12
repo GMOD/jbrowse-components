@@ -174,7 +174,14 @@ export function structureOrder(profiles: ReadonlyMap<string, Float64Array>) {
     return names
   }
   const anchor = new Float64Array(3 * BINS).fill(1, 0, BINS)
-  const d = vectors.map(a => vectors.map(b => distance(a, b)))
+  const d = vectors.map(() => new Float64Array(n))
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      const ij = distance(vectors[i]!, vectors[j]!)
+      d[i]![j] = ij
+      d[j]![i] = ij
+    }
+  }
   const toAnchor = vectors.map(v => distance(v, anchor))
   const left = new Set(names.keys())
   let at = [...left].reduce((best, i) =>
