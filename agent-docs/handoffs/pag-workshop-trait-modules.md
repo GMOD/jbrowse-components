@@ -1,6 +1,6 @@
 ---
 name: pag-workshop-trait-modules
-description: The yearly PAG JBrowse 2 workshop gets rebuilt around crop and livestock traits followed down to their structural alleles - tomato copy number (Lippman lab) first, then rice GWAS to qSW5, cattle POLLED, more copy-number loci and old-assembly markers. Waits on a data check per module (a public GWAS table and its reference, which assemblies carry which POLLED allele, expression per accession) before any page is written.
+description: The yearly PAG JBrowse 2 workshop gets rebuilt around crop and livestock traits followed down to their structural alleles - tomato copy number first, then rice GWAS to qSW5, cattle POLLED, more copy-number loci and old-assembly markers. Each module waits on a data check.
 ---
 
 # PAG workshop: trait modules for breeders and animal geneticists
@@ -11,7 +11,9 @@ it has shown a basic genome viewer. The aim is to reach
 biologists, plant breeders and animal geneticists through the tasks they do.
 He asked for modules orthogonal to the existing tutorials or extending them,
 liked the Lippman lab's tomato copy-number work as one example ("we can do
-multiple"), and asked for this handoff.
+multiple"), and asked for this handoff. Each module waits on a data check (a
+public GWAS table and its reference, which assemblies carry which POLLED
+allele, expression per accession) before any page is written.
 
 ## The spine every module follows
 
