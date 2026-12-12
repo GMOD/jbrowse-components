@@ -190,6 +190,8 @@ interface LaneRun {
   slipsPx: number[]
   // steps drawn with most ribbon pairs to the lane above crossing
   crossed: number
+  // per step, how far the lane's median shared group sits from its reference's
+  offsetsPx: number[]
 }
 
 // where a lane draws each group: its heaviest run, as the lane below aligns to
@@ -242,6 +244,30 @@ function crossingShare(upper: Map<string, number>, lane: Map<string, number>) {
   return pairs > 0 ? crossing / pairs : undefined
 }
 
+// The signed median px between where a lane draws each group it shares with
+// its reference and where the reference draws it: 0 for a lane just aligned.
+// Undefined below the three shared groups the reference needs.
+function medianOffset(
+  reference: Map<string, number>,
+  lane: Map<string, number>,
+) {
+  const offsets = [...lane]
+    .flatMap(([key, x]) => {
+      const ref = reference.get(key)
+      return ref === undefined ? [] : [x - ref]
+    })
+    .sort((a, b) => a - b)
+  return offsets.length >= 3
+    ? offsets[Math.floor(offsets.length / 2)]
+    : undefined
+}
+
+function quantile(sorted: number[], q: number) {
+  return sorted.length
+    ? sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))]!
+    : 0
+}
+
 // How many times a series leaves a value and comes back to it within `reach`
 // steps — the shape a near-tie makes, as against a lane that moves on and stays
 // moved. `reach` is in steps, so at STEP_BP it is a fraction of one window.
@@ -289,6 +315,7 @@ const runs = new Map<string, LaneRun>(
       rungs: [],
       slipsPx: [],
       crossed: 0,
+      offsetsPx: [],
     },
   ]),
 )
@@ -320,7 +347,8 @@ for (let start = 0; start + WINDOW_BP <= ANCHOR_BP; start += STEP_BP) {
     previous,
   })
   previous = drawn
-  let upperXs = anchorSeed(visible, start, WIDTH)
+  const anchorXs = anchorSeed(visible, start, WIDTH)
+  let upperXs = anchorXs
   for (const assemblyName of lanes) {
     const run = runs.get(assemblyName)!
     const decision = drawn.get(assemblyName)
@@ -355,6 +383,10 @@ for (let start = 0; start + WINDOW_BP <= ANCHOR_BP; start += STEP_BP) {
       if (share !== undefined && share > 0.5) {
         run.crossed++
       }
+      const offset = medianOffset(upperXs, xs) ?? medianOffset(anchorXs, xs)
+      if (offset !== undefined) {
+        run.offsetsPx.push(Math.abs(offset))
+      }
       upperXs = xs
       previousFrames.set(assemblyName, frame)
     } else {
@@ -371,10 +403,10 @@ console.log(
   `\n${steps} steps of ${STEP_BP / 1000}kb across a ${WINDOW_BP / 1e6}Mb window on ${ANCHOR_REF}\n`,
 )
 console.log(
-  '                 contig            drawn flip        fallback flip              rung           slip px',
+  '                 contig            drawn flip        fallback flip              rung           slip px          offset',
 )
 console.log(
-  'lane            n  chg  osc     chg  osc         chg  osc   empty crossed   chg  osc   steps median    max',
+  'lane            n  chg  osc     chg  osc         chg  osc   empty crossed   chg  osc   steps median    max  >64px  p90',
 )
 const rows: Record<string, string | number>[] = []
 for (const [assemblyName, run] of runs) {
@@ -384,6 +416,7 @@ for (const [assemblyName, run] of runs) {
     .map(Math.abs)
     .filter(px => px > 1)
     .sort((a, b) => a - b)
+  const offsets = run.offsetsPx.toSorted((a, b) => a - b)
   const values = {
     lane: assemblyName,
     contigs: seen.size,
@@ -400,6 +433,12 @@ for (const [assemblyName, run] of runs) {
     slipSteps: moving.length,
     medianSlipPx: Math.round(moving[Math.floor((moving.length - 1) / 2)] ?? 0),
     maxSlipPx: Math.round(moving.at(-1) ?? 0),
+    offBy64Share: offsets.length
+      ? Math.round(
+          (1000 * offsets.filter(px => px > 64).length) / offsets.length,
+        ) / 10
+      : 0,
+    p90OffsetPx: Math.round(quantile(offsets, 0.9)),
   }
   rows.push(values)
   console.log(
@@ -419,6 +458,8 @@ for (const [assemblyName, run] of runs) {
       String(values.slipSteps).padStart(8),
       String(values.medianSlipPx).padStart(7),
       String(values.maxSlipPx).padStart(7),
+      `${values.offBy64Share}%`.padStart(7),
+      String(values.p90OffsetPx).padStart(5),
     ].join(''),
   )
 }
@@ -446,6 +487,13 @@ const rungColumns = [
     align: 'right',
   },
   { key: 'maxSlipPx', label: 'max slip px', format: 'int', align: 'right' },
+  {
+    key: 'offBy64Share',
+    label: 'off > 64 px',
+    format: 'percent',
+    align: 'right',
+  },
+  { key: 'p90OffsetPx', label: 'p90 off px', format: 'int', align: 'right' },
 ]
 existing.columns = [
   ...existing.columns.filter(c => !rungColumns.some(r => r.key === c.key)),
@@ -461,5 +509,8 @@ console.log(
     'anchor-order vote, which only decides where the drawn one abstains. crossed\n' +
     'is steps drawn with most ribbon pairs to the lane above crossing. slip is\n' +
     "how far a lane's content moved on screen beyond the pan, on one contig,\n" +
-    'orientation and rung: a held lane slips 0, a re-alignment is one slip.',
+    'orientation and rung: a held lane slips 0, a re-alignment is one slip.\n' +
+    'offset is the median px between where a lane draws its shared groups and\n' +
+    'where its reference (the lane above, else the anchor) draws them, per step:\n' +
+    'the share of steps past 64 px and the 90th percentile.',
 )
