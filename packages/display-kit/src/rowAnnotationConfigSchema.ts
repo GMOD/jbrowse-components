@@ -80,7 +80,7 @@ export const rowAnnotationConfigSchema = ConfigurationSchema(
        * The color every row the scale leaves out takes; `''` for none. It
        * skips a row with no value of the field, which leaves a gap: a missing
        * value is what a mark scale's `scale.invalid` paints, a separate
-       * setting (ADR-238).
+       * setting.
        */
       unknown:
         'a color: every row the scale leaves out takes it. Unset: each value takes the next color of the column\'s palette; "" leaves the rows domain does not list without a color',

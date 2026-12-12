@@ -62,7 +62,7 @@ A setting written to it replaces it whole: a member left out returns to its defa
 <!-- prettier-ignore -->
 | Slot | Description |
 | --- | --- |
-| <span id="slot-scaleunknown">**scale.unknown**</span><br>[`maybeColor`](/docs/config_guides/slot_types#the-maybe-types) | The color every row the scale leaves out takes; `''` for none. It skips a row with no value of the field: a missing value is what a mark scale's `scale.invalid` paints, a separate setting (ADR-238). |
+| <span id="slot-scaleunknown">**scale.unknown**</span><br>[`maybeColor`](/docs/config_guides/slot_types#the-maybe-types) | The color every row the scale leaves out takes; `''` for none. It skips a row with no value of the field: a missing value is what a mark scale's `scale.invalid` paints, a separate setting. |
 | <span id="slot-field">**field**</span><br>[`string`](/docs/config_guides/slot_types#string) = <code>'name'</code> | The row attribute whose values take the colors, or `name`, each row its own value. Under `name` with no `scale.unknown`, stacked rows keep only a file's own colors and the colors `rows.colors` pins, since the palette colors rows only where they share one panel. |
 | <span id="slot-scale">**scale**</span><br>[RowColorScale sub-schema](#slot-scaleunknown) | Which color each value of the field takes. Under `name` it takes no `domain`: a row's own color is `rows.colors`. |
 | <span id="slot-scaledomain">**scale.domain**</span><br>[`stringArray`](/docs/config_guides/slot_types#stringarray) of strings or numbers = <code>[]</code> | The field's values that get a color, in order; none under `name`. |

@@ -37,7 +37,7 @@ export function rowColorScaleConfigSchema({
        * #slot scale.unknown
        * The color every row the scale leaves out takes; `''` for none. It
        * skips a row with no value of the field: a missing value is what a
-       * mark scale's `scale.invalid` paints, a separate setting (ADR-238).
+       * mark scale's `scale.invalid` paints, a separate setting.
        */
       unknown: {
         type: 'maybeColor',
