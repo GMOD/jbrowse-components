@@ -123,3 +123,35 @@ Each needs assemblies that resolve the tandem copies; none is checked:
 
 - Run the data checks above per module; drop a module whose data fails
 - Then draft the session plan: module order, timings, fallback screenshots
+
+## Spike state, 2026-12-12
+
+Colin's added principles: high-density many-sample figures; modern results
+beside classical ones; complex but tractable and interpretable (graph views of
+tandem arrays are hairballs, so the payoff is straight lanes, counts and
+sorted sample rows). He approved UMD3.1→ARS-UCD1.2 for old markers and a
+count that misses Hermisdorff's. Each branch below is rebased on main and
+unlanded; data is under `s3://jbrowse.org/demos/pag_spikes/<module>/` and
+ada `~/work/pag-spikes/<module>/`.
+
+- Rice, reviewed and fixed: `worktree-agent-a1bdf17ce9a5f38b0`. Zhao 2011
+  seed-width scan reproduces Supp. Fig. S21d; the indica lead sits 656 bp before
+  GW5 (LOC4338011); within indica 34/35 wide vs 0/10 narrow carry G. Open: the
+  3K rows don't visibly sort at 5,384,075; CloudFront needs an invalidation
+- Old markers, reviewed and fixed: `worktree-agent-adb97c6140eeb4e5c`. EVA plus
+  UMC remap, chain-split classes; chr6 zoom and moved-only chr1 view. Open: the
+  chr1 view's empty panels, 62,903 undrawn markers
+- Cattle POLLED Celtic, reviewed and fixed: `worktree-agent-ac2c02ca2994c8839`
+  (232-assembly panel in `test_data/graphgenomeview/pangenome_cattle.json`).
+  Simple allele, a table not a frisson figure. Round two (every allele: Friesian
+  from PRJEB98370 ONT streamed, short-read depth) on `worktree-agent-aca3c2934724dbb81`
+- Soybean Rhg1: round one `worktree-agent-ae38bc5dfe2fa9cd5` (Peking 3 copies
+  real; Jack collapsed). Round two `worktree-agent-a754c0a9770ed71a4`:
+  whole-genome depth vs Lee 2015, legible lanes; unfinished, not yet reviewed
+- Tomato fw3.2: round one `worktree-agent-acf7631fdee11fca2` judged unsound as
+  framed (M82 assemblies give 1/1/2/3 copies; tomato100 DUP genotypes are noise;
+  the lane band can't show doubling, and `laneLayers.ts` fixes its y-domain at a
+  pooled 99th percentile). Round two `worktree-agent-a71051f208fce99b4`: read depth
+  decides M82 and an accession panel beside expression; unfinished
+- Next: review the three round-two branches, one Fable cross-module review,
+  then module order and session plan
