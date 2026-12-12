@@ -14,7 +14,6 @@ import {
   KEY_SWATCH_PX,
 } from '../legend.ts'
 import { REPEAT_NOTICE_HELP } from '../repeatNotice.ts'
-import StackScroll from './StackScroll.tsx'
 
 import type { MultiWaySyntenyDisplayModel } from '../model.ts'
 
@@ -23,7 +22,7 @@ import type { MultiWaySyntenyDisplayModel } from '../model.ts'
  * in the band above the anchor lane; a label wider than a line wraps. It
  * scrolls away with the lanes
  */
-const KeyRowEntries = observer(function KeyRowEntries({
+const LaneKeyRow = observer(function LaneKeyRow({
   model,
 }: {
   model: MultiWaySyntenyDisplayModel
@@ -165,18 +164,6 @@ const KeyRowEntries = observer(function KeyRowEntries({
       </button>
     </div>
   ) : null
-})
-
-const LaneKeyRow = observer(function LaneKeyRow({
-  model,
-}: {
-  model: MultiWaySyntenyDisplayModel
-}) {
-  return (
-    <StackScroll model={model}>
-      <KeyRowEntries model={model} />
-    </StackScroll>
-  )
 })
 
 export default LaneKeyRow

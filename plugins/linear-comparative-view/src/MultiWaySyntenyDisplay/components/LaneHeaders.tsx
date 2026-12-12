@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { ContextMenu } from '@jbrowse/core/ui'
 import { usePalette } from '@jbrowse/core/ui/PaletteContext'
@@ -32,7 +32,7 @@ import {
 import { laneHeaderMenuItems } from '../menus.ts'
 import StackScroll from './StackScroll.tsx'
 
-import type { LaneHeaderRow as HeaderRow } from '../laneHeader.ts'
+import type { LaneHeaderRow } from '../laneHeader.ts'
 import type { MultiWaySyntenyDisplayModel } from '../model.ts'
 import type { ContextMenuAnchor } from '@jbrowse/core/ui'
 import type { CSSProperties, ReactNode } from 'react'
@@ -165,7 +165,7 @@ const HeaderChip = observer(function HeaderChip({
   leading,
 }: {
   testId: string
-  title: string
+  title?: string
   text: string
   leading: boolean
 }) {
@@ -190,10 +190,13 @@ const HeaderChip = observer(function HeaderChip({
   )
 })
 
-interface LaneHeaderRowProps extends Omit<HeaderRow, 'changes' | 'repeats'> {
+interface HeaderRowViewProps extends Omit<
+  LaneHeaderRow,
+  'changes' | 'repeats'
+> {
   model: MultiWaySyntenyDisplayModel
   changesText?: string
-  changesAnchor?: string
+  changesTitle?: string
   repeatsText?: string
   repeatsTitle?: string
   width: number
@@ -211,10 +214,10 @@ interface LaneHeaderRowProps extends Omit<HeaderRow, 'changes' | 'repeats'> {
   ) => void
 }
 
-const LaneHeaderRow = observer(function LaneHeaderRow({
+const HeaderRowView = observer(function HeaderRowView({
   model,
   changesText,
-  changesAnchor,
+  changesTitle,
   repeatsText,
   repeatsTitle,
   width,
@@ -227,7 +230,7 @@ const LaneHeaderRow = observer(function LaneHeaderRow({
   pointer,
   openMenu,
   ...row
-}: LaneHeaderRowProps) {
+}: HeaderRowViewProps) {
   const { classes } = useStyles()
   return (
     <div
@@ -367,22 +370,22 @@ const LaneHeaderRow = observer(function LaneHeaderRow({
           testId={`multiway-lane-failed-${row.assemblyName}`}
         />
       ) : null}
-      {changesText !== undefined && changesAnchor !== undefined ? (
+      {changesText === undefined ? null : (
         <HeaderChip
           testId={`multiway-lane-changes-${row.assemblyName}`}
-          title={changesTitle(changesAnchor)}
+          title={changesTitle}
           text={changesText}
           leading
         />
-      ) : null}
-      {repeatsText !== undefined && repeatsTitle !== undefined ? (
+      )}
+      {repeatsText === undefined ? null : (
         <HeaderChip
           testId={`multiway-lane-repeats-${row.assemblyName}`}
           title={repeatsTitle}
           text={repeatsText}
           leading={changesText === undefined}
         />
-      ) : null}
+      )}
       <span
         title={row.scale ? row.scaleTitle : undefined}
         style={{
@@ -506,15 +509,6 @@ const LaneHeaders = observer(function LaneHeaders({
       }
     },
   })
-  const onPointerDown = useEventCallback(drag.onPointerDown)
-  const onPointerMove = useEventCallback(drag.onPointerMove)
-  const onPointerUp = useEventCallback(drag.onPointerUp)
-  const onPointerCancel = useEventCallback(drag.onPointerCancel)
-  const pointer = useMemo(
-    () => ({ onPointerDown, onPointerMove, onPointerUp, onPointerCancel }),
-    [onPointerDown, onPointerMove, onPointerUp, onPointerCancel],
-  )
-
   return (
     <div
       data-lane-headers
@@ -591,12 +585,12 @@ const LaneHeaders = observer(function LaneHeaders({
           </GutterNote>
         ))}
         {rows.map(({ changes, repeats, ...row }) => (
-          <LaneHeaderRow
+          <HeaderRowView
             key={`header-${row.assemblyName}`}
             {...row}
             model={model}
             changesText={changes?.text}
-            changesAnchor={changes?.anchor}
+            changesTitle={changes && changesTitle(changes.anchor)}
             repeatsText={repeats?.text}
             repeatsTitle={repeats?.title}
             width={width}
@@ -606,7 +600,7 @@ const LaneHeaders = observer(function LaneHeaders({
             failed={fetchErrors.has(row.assemblyName)}
             error={fetchErrors.get(row.assemblyName)}
             menuLabel={model.laneLabel(row.assemblyName)}
-            pointer={pointer}
+            pointer={drag}
             openMenu={openMenu}
           />
         ))}

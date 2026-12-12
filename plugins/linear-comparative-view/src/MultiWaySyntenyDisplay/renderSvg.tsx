@@ -95,7 +95,7 @@ function MultiWaySvgBody({
               figure.labels.stack,
               model.geneLabelPx,
               canvasWidth,
-              { scale: 1, offset: dragOffsetPx },
+              model.viewMap,
             )
           : []
         ).map(({ assemblyName, top, d }) => (

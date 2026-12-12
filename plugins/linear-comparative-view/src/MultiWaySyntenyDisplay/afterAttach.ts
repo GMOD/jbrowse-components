@@ -70,11 +70,7 @@ function installViewStill(self: MultiWaySyntenyDisplayModel) {
   const still = observable.box(true)
   const setStill = action((flag: boolean) => {
     still.set(flag)
-    if (
-      flag &&
-      self.lgv.initialized &&
-      self.renderBpPerPx !== self.lgv.bpPerPx
-    ) {
+    if (flag && self.viewScale !== 1) {
       self.restampOrigin()
     }
   })

@@ -15,6 +15,7 @@ import LaneHeaders from './LaneHeaders.tsx'
 import LaneKeyRow from './LaneKeyRow.tsx'
 import LaneLayerTitles from './LaneLayerTitles.tsx'
 import LaneUnelectedMarks from './LaneUnelectedMarks.tsx'
+import StackScroll from './StackScroll.tsx'
 import { useLaneSlide } from './useLaneSlide.ts'
 
 import type { MultiWaySyntenyDisplayModel } from '../model.ts'
@@ -59,9 +60,13 @@ const MultiWayBody = observer(function MultiWayBody({
         />
         <LaneUnelectedMarks model={model} />
         <LaneGeneLabels model={model} />
-        <LaneLayerTitles model={model} />
+        <StackScroll model={model}>
+          <LaneLayerTitles model={model} />
+        </StackScroll>
         <LaneHeaders model={model} />
-        <LaneKeyRow model={model} />
+        <StackScroll model={model}>
+          <LaneKeyRow model={model} />
+        </StackScroll>
       </div>
       <VerticalScrollbar model={model} controlsId={canvasId} />
       <PointerLayer mouseTracker={mouseTracker}>

@@ -481,7 +481,7 @@ In a production build, the median zoom frame's main-thread script fell from 8.5
 to 2.7 ms with 15 lanes of Arabidopsis pangenes, from 17 to 4.1 ms with 26, and
 from 15 to 3.3 ms over nine lanes of hg38 liftOver with 920 genes. Pans were
 unchanged. Mid-gesture, arrowheads and label spacing stretch by up to the 1.25x
-bound.
+bound, and the anchor lane's span reads the stamped zoom until the view stops.
 [BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md)
 has how it was measured.
 
