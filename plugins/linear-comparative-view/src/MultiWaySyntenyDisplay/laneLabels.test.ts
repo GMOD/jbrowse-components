@@ -281,6 +281,45 @@ describe('placeLaneLabels', () => {
     ])
   })
 
+  it('reads no name again when only the pinned group changes', () => {
+    const genes = [gene('A', 100, 110), gene('B', 400, 500)]
+    const groups = new Map([
+      ['A', 'g1'],
+      ['B', 'g2'],
+    ])
+    const boxes: never[] = []
+    const lanes = [lane('a', 20)]
+    const read: string[] = []
+    const countedLabelOf = (feature: Feature) => {
+      read.push(feature.id())
+      return labelOf(feature)
+    }
+    const pinnedOn = (group: string) =>
+      placeLaneLabels({
+        lanes,
+        genesOf: () => genes,
+        boxesOf: () => boxes,
+        labelOf: countedLabelOf,
+        groupsOf: () => groups,
+        pinnedGroups: new Set([group]),
+        glyphHeight: 10,
+        width: 1000,
+        height: 200,
+        fontFamily: 'sans-serif',
+      }).map(l => [l.text, l.pinned])
+    expect(pinnedOn('g1')).toEqual([
+      ['A', true],
+      ['B', false],
+    ])
+    const readOnce = read.length
+    expect(readOnce).toBeGreaterThan(0)
+    expect(pinnedOn('g2')).toEqual([
+      ['A', false],
+      ['B', true],
+    ])
+    expect(read.length).toBe(readOnce)
+  })
+
   it('drops a blocked name once its gene has no free slot left', () => {
     expect(
       place({ a: [gene('OUTERGENE', 100, 200), gene('INNERGENE', 110, 175)] }),

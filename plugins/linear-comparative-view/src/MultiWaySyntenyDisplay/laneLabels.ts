@@ -171,8 +171,6 @@ const drawnCache = new WeakMap<
   { inputs: readonly unknown[]; names: DrawnName[] }
 >()
 
-// a lane object, its genes and the label reader unchanged keep its names,
-// so a hover that only pins another group re-slides without re-reading them
 function cachedDrawnNames(
   lane: LabelledLane,
   genes: readonly LaneGene[],
