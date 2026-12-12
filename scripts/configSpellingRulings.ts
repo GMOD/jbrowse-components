@@ -108,10 +108,10 @@ export const RULINGS: Record<string, Ruling> = {
       'show',
       'description name subfeatures',
       '',
-      'description name',
+      'carrierShare description name',
       'lanes name',
     ],
-    why: "each display names the label parts it draws: LD a variant name, features `description` and `subfeatures`, multi-way its `lanes` (ADR-238); the records band a record's name and description (recordsBandConfigSchema.ts); junctions its read counts, a text layer with `show` (ADR-240, junctionLabelsConfigSchema.ts). `rows.labels`, the row axis's name-to-text map, and `rows.axis.labels`, its draw toggle, are another thing sharing the word (ADR-257)",
+    why: "each display names the label parts it draws: LD a variant name, features `description` and `subfeatures`, multi-way its `lanes` (ADR-238); the records band a record's name, description and `carrierShare`, the share of rows carrying it, off for a track whose rows stand for groups (recordsBandConfigSchema.ts); junctions its read counts, a text layer with `show` (ADR-240, junctionLabelsConfigSchema.ts). `rows.labels`, the row axis's name-to-text map, and `rows.axis.labels`, its draw toggle, are another thing sharing the word (ADR-257)",
   },
   'labels.name': {
     shapes: ['show', 'field show'],
