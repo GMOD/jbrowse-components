@@ -340,9 +340,9 @@ row per strain, colored by that strain's allele:
 With a length after the path name, as in `-V K12:10000`, pggb runs
 [`vcfbub`](https://github.com/pangenome/vcfbub) and
 [`vcfwave`](https://github.com/vcflib/vcflib) over the VCF, giving
-`*.decomposed.vcf`: vcfbub drops every site with an allele over 10 kb, and
-vcfwave splits the rest into smaller variants. The dropped sites stay in the
-graph track below.
+`*.decomposed.vcf`: vcfbub replaces every site with an allele over 10 kb by the
+smaller sites nested inside it, and vcfwave splits the rest into smaller
+variants. The large sites stay in the graph track below.
 
 `pggb -M` wrote the multiple alignment as a MAF. Re-root every block on K12,
 rename the rows to `sample.chr`, and blank the padding smoothxg writes around
