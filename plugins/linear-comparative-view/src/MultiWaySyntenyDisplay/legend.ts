@@ -74,13 +74,14 @@ export function laneColorKey(
  */
 export function stackGeneKey(
   hitsByRow: readonly (readonly GlyphHit[])[],
+  anchorRow: number,
   keyOf: (hits: GlyphHit[]) => ColorScale[],
 ) {
   const every = keyOf(hitsByRow.flat())
   if (every.length > 0 && !every.some(isSummarized)) {
     return every
   }
-  const anchor = keyOf([...(hitsByRow[0] ?? [])])
+  const anchor = keyOf([...(hitsByRow[anchorRow] ?? [])])
   return anchor.length > 0 ? anchor : every
 }
 

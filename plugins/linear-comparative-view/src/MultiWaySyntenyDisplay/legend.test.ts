@@ -436,6 +436,7 @@ describe('the gene key over a stack', () => {
   test('lists a gene only a mate lane carries', () => {
     const key = stackGeneKey(
       [[named(0, 0, 'GSTT2'), named(0, 1, 'GSTT4')], [named(1, 2, 'GSTT1')]],
+      0,
       keyOf,
     )
     expect(labels(key).toSorted()).toEqual(['GSTT1', 'GSTT2', 'GSTT4'])
@@ -445,6 +446,21 @@ describe('the gene key over a stack', () => {
     const strains = Array.from({ length: 40 }, (_, i) => named(1, i, `g${i}`))
     const key = stackGeneKey(
       [[named(0, 0, 'atpA'), named(0, 1, 'atpB')], strains],
+      0,
+      keyOf,
+    )
+    expect(labels(key).toSorted()).toEqual(['atpA', 'atpB'])
+  })
+
+  test('falls back to the anchor lane below copy lanes stacked above it', () => {
+    const strains = Array.from({ length: 40 }, (_, i) => named(2, i, `g${i}`))
+    const key = stackGeneKey(
+      [
+        [named(0, 0, 'copyA')],
+        [named(1, 1, 'atpA'), named(1, 2, 'atpB')],
+        strains,
+      ],
+      1,
       keyOf,
     )
     expect(labels(key).toSorted()).toEqual(['atpA', 'atpB'])

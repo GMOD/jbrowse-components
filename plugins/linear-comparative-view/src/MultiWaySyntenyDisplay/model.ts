@@ -2586,7 +2586,7 @@ export function stateModelFactory(
               ]
             : []
         }
-        return stackGeneKey(hitsByRow, keyOf)
+        return stackGeneKey(hitsByRow, self.anchorRow, keyOf)
       },
     }))
     .actions(self => ({
