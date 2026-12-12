@@ -131,7 +131,7 @@ where it said so, rebased on main and left unlanded; data is under
 Scratch reports and screenshots were in the session scratchpad
 (`/tmp/claude-1001/s/741912785577/scratchpad/`), which a reboot clears.
 
-- Soybean Rhg1, the strongest: `worktree-agent-aa82018201e5e2ed0`. Lanes of
+- Soybean Rhg1, the strongest: tip `87678109a0`. Lanes of
   Jack ("3 of ~11 copies assembled"), Peking (3 copies, each with RAC, Bayless
   2019) and Wm82; 123-line read-depth heatmap sorted by copy number, typed by
   RAC reads plus alpha-SNAP alleles (26 Peking, 26 PI 88788, 5 unknown), GRIN
@@ -141,20 +141,20 @@ Scratch reports and screenshots were in the session scratchpad
   `plugins/marks/src/LinearMarkDisplay/markPlot.ts`), so no copy-number strip;
   the heatmap fills a third of the width; resistance needs Rhg4 too, so don't
   imply a dose-response
-- POLLED: round one (Celtic, 232 assemblies) `worktree-agent-ac2c02ca2994c8839`;
-  round two fixed `worktree-agent-ad30b93c520065918`. 985 Swiss animals
+- POLLED: round one (Celtic, 232 assemblies) tip `403edc5f18`;
+  round two fixed tip `1d3b25ee28`. 985 Swiss animals
   region-sliced from ENA BAMs: 34 Friesian carriers (GC-corrected depth plus
   junction reads), 98 Celtic. Nanopore trio (Upadhyay et al. 2025, PRJEB98370)
   reproduces their Fig. 3d. Open: the junction figure draws end-then-start
   without a label and its two coverage axes differ; re-read whether the parents
   were "polled × polled"; horn status is by breed only; Guarani and yak not
   reached (ENA throttled ada)
-- Rice: `worktree-agent-a1bdf17ce9a5f38b0`. Zhao 2011 scan reproduces Supp.
+- Rice: tip `2e226ff489`. Zhao 2011 scan reproduces Supp.
   Fig. S21d; indica lead 656 bp before GW5 (LOC4338011); within indica 34/35
   wide vs 0/10 narrow carry G. Open: the one 44K SNP draws as a 16 kb band; the
   seed-width strip is too thin; the causal deletions sit ~5 kb upstream of the
   tag SNP; a 3K grain phenotype may exist via SNP-Seek genebank data
-- Tomato fw3.2: round two `worktree-agent-a71051f208fce99b4`. Depth from four
+- Tomato fw3.2: round two tip `47d6d868ff`. Depth from four
   M82 seed sources sits ~3x the flanks across the whole 50.4 kb unit, matching
   Shi 2026's three copies; MAS2.0 and SollycM82 collapsed to one;
   GCA_040143505.1 numbers chromosomes by length (its Chr7 is ch03). Phrase it
@@ -164,7 +164,7 @@ Scratch reports and screenshots were in the session scratchpad
   group. Open: report M82 as one pooled row (TS-228 alone reads 4); panel counts
   are 30/33/6/1; shrink the panel to ~15 rows; commit the expression chart
   script with a well-expressed control gene
-- Old markers: `worktree-agent-adb97c6140eeb4e5c`. EVA plus UMC remap,
+- Old markers: tip `6c78761b50`. EVA plus UMC remap,
   chain-split classes; chr6 zoom. The classes describe one chain, not the
   assemblies; Hermisdorff is not reproduced. Open: grey ribbons bury the moved
   block, the panels differ in scale, `chr1b` shows "No tracks active"
