@@ -597,7 +597,7 @@ test("the no-lane line counts a track's own lanes, and speaks for the file only 
   )
 })
 
-test('Show every lane counts only the lanes an empty choice draws', () => {
+test('Show every lane counts the lanes an empty choice draws, an unasked lane among them', () => {
   const lane = (
     name: string,
     placed: boolean | undefined,
@@ -621,5 +621,5 @@ test('Show every lane counts only the lanes an empty choice draws', () => {
         lane('notAsked', undefined),
       ],
     }),
-  ).toBe('Show every lane (2)')
+  ).toBe('Show every lane (3)')
 })

@@ -47,7 +47,7 @@ function lanesAnEmptyChoiceDraws(
   )
   return universe.filter(
     lane =>
-      lane.placed === true &&
+      lane.placed !== false &&
       !lane.underFloor &&
       !filedAsCopies.has(keyOf(lane.name)),
   )
