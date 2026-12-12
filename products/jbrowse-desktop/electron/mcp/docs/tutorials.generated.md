@@ -651,7 +651,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_fly/
 
 ## Pangenome (HPRC) part 1: the graph's alleles and the haplotypes that have them
 
-Open HPRC release 2's pangenome graph from genomes.jbrowse.org as a track of the linear view, trace an allele to the assembly it came from, list every haplotype with it from the release's phased VCF, read the same alleles as aligned bases in the release's multiple alignment, and follow single haplotypes through the graph as colored threads
+Open HPRC release 2's pangenome graph from genomes.jbrowse.org as a track of the linear view, open an allele on a haplotype that carries it, list every haplotype with it from the release's phased VCF, read the same alleles as aligned bases in the release's multiple alignment, and follow single haplotypes through the graph as colored threads
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_hprc/
 
@@ -666,6 +666,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_hprc/
 - https://jbrowse.org/ucsc/hg38/hg38.gff.gz
 - https://jbrowse.org/ucsc/hg38/hg38.gff.gz.csi
 - https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.full.maf.gz
+- https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.gfa.gz
 - https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.pgbi.vcf.gz
 - https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.sv.gfa.gz
 
@@ -690,7 +691,6 @@ Count kringle copies in LPA and tell their two repeat types apart, draw TRGT's r
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_hprc_repeats/
 
 - https://jbrowse.org/code/jb2/main/test_data/amylase/config.json
-- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/hprc.json
 - https://jbrowse.org/demos/hprc/config.json
 - https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.kiv2.eight-haplotypes.gfa
 - https://jbrowse.org/demos/hprc/hprc_abca7_cnvtr.vcf.gz
