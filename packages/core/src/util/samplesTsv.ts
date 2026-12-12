@@ -21,7 +21,7 @@ export const samplesTsvAdapterConfigSchemaFields = {
   samplesTsvLocation: {
     type: 'maybeFileLocation',
     description:
-      "optional tab-separated table of per-sample metadata. It needs a header row, whose first cell is not read, and its first column is the sample name exactly as the adapter spells it: a VCF sample, a MultiWiggle subtrack's name, a bedGraph value column's header name, a MAF species id. Every other column (`population`, `tissue`, ...) becomes an attribute of that sample, which the variant and wiggle displays, and a mark display over a MultiWiggle, group, sort, color and tooltip rows by, and a blank cell is no value; `label` and `color` name and color the row. A VCF's table ignores a `sampleName`, `HP` or `sole` column, with a warning, since the variant display writes those fields on its haplotype rows. A MAF adapter reads only the `label`, `color` and `assemblyName` columns onto its species rows, over its `samples` entries. The table also narrows the adapter's samples to the ones it lists, with a warning naming the rest, and a table naming none of them is an error. An adapter that names no samples (a MAF track discovering its species from the file) takes the table's rows as its samples",
+      "optional tab-separated table of per-sample metadata. It needs a header row, whose first cell is not read, and its first column is the sample name exactly as the adapter spells it: a VCF sample, a MultiWiggle subtrack's name, a bedGraph value column's header name, a MAF species id, or a value of the field a mark display over a BED draws its rows on (`rows: 'sample'`). Every other column (`population`, `tissue`, ...) becomes an attribute of that sample, which the variant and wiggle displays, and a mark display over a MultiWiggle or a BED, group, sort, color and tooltip rows by and draw as `rows.annotations` columns, and a blank cell is no value; `label` and `color` name and color the row. A VCF's table ignores a `sampleName`, `HP` or `sole` column, with a warning, since the variant display writes those fields on its haplotype rows. A MAF adapter reads only the `label`, `color` and `assemblyName` columns onto its species rows, over its `samples` entries. The table also narrows the adapter's samples to the ones it lists, with a warning naming the rest, and a table naming none of them is an error. On a BED it narrows nothing and adds no row: the features name the rows, and a row the table leaves out has no attributes. An adapter that names no samples (a MAF track discovering its species from the file) takes the table's rows as its samples",
   },
 } as const
 
@@ -140,4 +140,35 @@ export async function getSamplesTsvSources({
     'uri' in location ? location.uri : getFileName(location),
     namesLabel,
   )
+}
+
+/**
+ * A samples table as a listing naming no field, so its rows give attributes
+ * to the rows a display draws and add none.
+ */
+export async function samplesTsvRowListing({
+  location,
+  pluginManager,
+  opts,
+}: {
+  location: FileLocation | undefined
+  pluginManager?: PluginManager
+  opts?: BaseOptions
+}) {
+  const { sources, warnings } = await getSamplesTsvSources({
+    location,
+    names: undefined,
+    namesLabel: '',
+    pluginManager,
+    opts,
+  })
+  return {
+    sources: sources.map(({ name, label, color, ...attributes }) => ({
+      name,
+      ...(label ? { label } : {}),
+      ...(color ? { color } : {}),
+      ...(Object.keys(attributes).length ? { attributes } : {}),
+    })),
+    ...(warnings.length ? { warnings } : {}),
+  }
 }

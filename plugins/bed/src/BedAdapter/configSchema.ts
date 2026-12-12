@@ -2,6 +2,7 @@ import {
   ConfigurationSchema,
   expandUriShorthand,
 } from '@jbrowse/core/configuration'
+import { samplesTsvAdapterConfigSchemaFields } from '@jbrowse/core/util/samplesTsv'
 
 import type { Instance } from '@jbrowse/mobx-state-tree'
 
@@ -106,6 +107,7 @@ const BedAdapter = ConfigurationSchema(
         'Disable the heuristic that auto-detects BED12 features as gene/transcript structures. Useful for files that have BED12-like structure but are not genes (e.g. tandem duplications)',
       defaultValue: false,
     },
+    ...samplesTsvAdapterConfigSchemaFields,
   },
   {
     explicitlyTyped: true,

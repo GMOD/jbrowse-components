@@ -330,13 +330,22 @@ export function stateModelFactory(
         sourceListing: undefined as
           | AdapterRead<RowSourceListing | null>
           | undefined,
+        /**
+         * #volatile
+         * Why the `sourceListing` read failed, beside it.
+         */
+        sourceListingError: undefined as string | undefined,
       }))
       .actions(self => ({
         /**
          * #action
          */
-        setSourceListing(read: AdapterRead<RowSourceListing | null>) {
+        setSourceListing(
+          read: AdapterRead<RowSourceListing | null>,
+          error?: string,
+        ) {
           self.sourceListing = read
+          self.sourceListingError = error
         },
       }))
       .views(self => ({
@@ -355,6 +364,16 @@ export function stateModelFactory(
          */
         get rowListingSettled(): boolean {
           return !self.drawsRows || isCurrentRead(self, self.sourceListing)
+        },
+        /**
+         * #getter
+         * Why the current adapter config's row listing failed, a samples
+         * table that would not load, so the rows carry no attributes.
+         */
+        get rowListingError(): string | undefined {
+          return self.drawsRows && isCurrentRead(self, self.sourceListing)
+            ? self.sourceListingError
+            : undefined
         },
       }))
       .views(self => ({
@@ -631,14 +650,15 @@ export function stateModelFactory(
         /**
          * #getter
          * The lines the corner chip and the settle report both list: the
-         * loaded data's notices, the samples table's warnings, the row
-         * notices and the colliding keys.
+         * loaded data's notices, the samples table's warnings or failure,
+         * the row notices and the colliding keys.
          */
         get sharedNotices(): string[] {
           return [
             ...this.dataNotices,
             ...this.displayNotices,
             ...(self.rowListing?.warnings ?? []),
+            ...(self.rowListingError ? [self.rowListingError] : []),
             ...self.rowNotices,
             ...this.rowColorNotices,
             ...this.sharedKeys.map(sharedKeyNotice),
@@ -1265,13 +1285,10 @@ export function stateModelFactory(
             },
             setError: error => {
               if (error !== undefined) {
-                console.warn(
-                  `Could not list the adapter's sources; rows come from the features alone: ${error}`,
+                self.setSourceListing(
+                  { adapterConfig: self.adapterConfig, value: null },
+                  `Could not list the adapter's rows, so they come from the features alone, without a samples table's attributes: ${error}`,
                 )
-                self.setSourceListing({
-                  adapterConfig: self.adapterConfig,
-                  value: null,
-                })
               }
             },
           })

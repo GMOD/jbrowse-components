@@ -3,6 +3,7 @@ import {
   expandTabixShorthand,
   tabixIndexSchema,
 } from '@jbrowse/core/configuration'
+import { samplesTsvAdapterConfigSchemaFields } from '@jbrowse/core/util/samplesTsv'
 
 import type { Instance } from '@jbrowse/mobx-state-tree'
 
@@ -23,6 +24,15 @@ export function normalizeSnapshot(snap: Record<string, unknown>) {
  * {
  *   type: 'BedTabixAdapter',
  *   uri: 'https://example.com/features.bed.gz',
+ * }
+ * ```
+ * A samples table gives the rows of a `rows: 'sample'` display the
+ * attributes in its columns, each one a `rows.annotations` column can draw:
+ * ```js
+ * {
+ *   type: 'BedTabixAdapter',
+ *   uri: 'https://example.com/depth.bed.gz',
+ *   samplesTsvLocation: { uri: 'https://example.com/samples.tsv' },
  * }
  * ```
  */
@@ -87,6 +97,7 @@ const BedTabixAdapter = ConfigurationSchema(
         'Disable the heuristic that auto-detects BED12 features as gene/transcript structures. Useful for files that have BED12-like structure but are not genes (e.g. tandem duplications)',
       defaultValue: false,
     },
+    ...samplesTsvAdapterConfigSchemaFields,
   },
   {
     explicitlyTyped: true,

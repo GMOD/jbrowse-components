@@ -21,8 +21,14 @@ export interface ListedRowSource {
  * color.
  */
 export interface RowSourceListing {
-  /** The feature field the listed names are values of: `source` on a multi-BigWig, `alignments` on a MAF, whose per-species record is keyed by them. */
-  field: string
+  /**
+   * The feature field the listed names are values of: `source` on a
+   * multi-BigWig, `alignments` on a MAF, whose per-species record is keyed by
+   * them. Unset, as on a BED's samples table, the names are values of
+   * whatever field the rows are on, and the listing adds no row of its own:
+   * it gives the rows the features name their label, color and attributes.
+   */
+  field?: string
   sources: ListedRowSource[]
   /** A guide tree over the names, as Newick, where the adapter ships one. */
   tree?: string

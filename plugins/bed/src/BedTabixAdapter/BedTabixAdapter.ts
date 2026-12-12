@@ -10,6 +10,7 @@ import { sharedBgzfWorkerPool } from '@jbrowse/core/util/bgzfWorkerPool'
 import { decompressedBytesBudget } from '@jbrowse/core/util/cacheBudgets'
 import { openLocation, openTabixIndexFilehandle } from '@jbrowse/core/util/io'
 import { ObservableCreate } from '@jbrowse/core/util/rxjs'
+import { samplesTsvRowListing } from '@jbrowse/core/util/samplesTsv'
 
 import { featureData, makeParser, parseNamesFromHeader } from '../util.ts'
 
@@ -63,6 +64,15 @@ export default class BedTabixAdapter extends BaseFeatureDataAdapter<BedTabixAdap
   // names out of.
   getNames = cachedSetup({ setup: opts => this.readNames(opts.signal) })
 
+  private samplesListing = cachedSetup({
+    setup: opts =>
+      samplesTsvRowListing({
+        location: this.getConf('samplesTsvLocation'),
+        pluginManager: this.pluginManager,
+        opts,
+      }),
+  })
+
   public constructor(
     config: BedTabixAdapterConfig,
     getSubAdapter?: getSubAdapterType,
@@ -89,6 +99,10 @@ export default class BedTabixAdapter extends BaseFeatureDataAdapter<BedTabixAdap
   /** Each column the parser reads, as its autoSql or the header declares it. */
   public async getAutoSqlFields() {
     return (await this.getParser()).autoSql.fields
+  }
+
+  async listRowSources(opts: BaseOptions = {}) {
+    return this.samplesListing(opts)
   }
 
   public async getRefNames(opts: BaseOptions = {}) {

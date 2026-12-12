@@ -4054,7 +4054,8 @@
       "names": [
         "getSamplesTsvSources",
         "parseSamplesTsv",
-        "samplesTsvAdapterConfigSchemaFields"
+        "samplesTsvAdapterConfigSchemaFields",
+        "samplesTsvRowListing"
       ],
       "worker": "real"
     },

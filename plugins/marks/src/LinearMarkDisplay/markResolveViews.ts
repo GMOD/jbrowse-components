@@ -125,14 +125,16 @@ export function markRowListingViews(self: MarkListingHost) {
      * #getter
      * The adapter's row listing where it names the rows drawn: its field
      * is `rows.field`, or the key a `flatten` in the shared steps wrote
-     * over its field. Undefined for an adapter that lists no rows, for one
-     * that lists another field, and until the listing for the current
-     * adapter config arrives.
+     * over its field; or it names no field, as a BED's samples table.
+     * Undefined for an adapter that lists no rows, for one that lists
+     * another field, and until the listing for the current adapter config
+     * arrives.
      */
     get rowListing(): RowSourceListing | undefined {
       const listing = self.adapterListing
       return listing &&
-        listingNamesRows(self.rowsField, listing.field, self.sharedSteps)
+        (listing.field === undefined ||
+          listingNamesRows(self.rowsField, listing.field, self.sharedSteps))
         ? listing
         : undefined
     },
@@ -147,9 +149,19 @@ export function markListedSourceViews(self: {
     /**
      * #getter
      * The sources the adapter lists whatever a region holds, a
-     * multi-BigWig's files or a MAF's species, in the adapter's order.
+     * multi-BigWig's files or a MAF's species, in the adapter's order; none
+     * from a listing naming no field, whose rows the features name.
      */
     get adapterSources(): ListedRowSource[] | undefined {
+      const listing = self.rowListing
+      return listing?.field === undefined ? undefined : listing.sources
+    },
+    /**
+     * #getter
+     * Every source the row listing names, whose label, color and
+     * attributes the row of its name takes.
+     */
+    get listedSources(): ListedRowSource[] | undefined {
       return self.rowListing?.sources
     },
     /**
@@ -171,6 +183,7 @@ export type MarkRegionsHost = MarkRowsHost & {
   host: MarkViewFrame
   featurePayloads: ReadonlyMap<number, MarkRegionData>
   adapterSources: ListedRowSource[] | undefined
+  listedSources: ListedRowSource[] | undefined
   trackVisibleRegions: readonly {
     displayedRegionIndex: number
     start: number
@@ -188,8 +201,9 @@ export function markDiscoveredRowViews(self: MarkRegionsHost) {
     }
     const field = categoricalField(self.rowsField)
     const listed = new Map(
-      self.adapterSources?.map(source => [source.name, source]),
+      self.listedSources?.map(source => [source.name, source]),
     )
+    const leading = new Set(self.adapterSources?.map(source => source.name))
     const found = new Set<string>()
     const shown = self.trackVisibleRegions
     for (const [index, region] of self.featurePayloads) {
@@ -199,23 +213,21 @@ export function markDiscoveredRowViews(self: MarkRegionsHost) {
           ? (sectionsOn(region, self.rowsField) ?? [])
           : sectionsInWindow(region, self.rowsField, spans)
       for (const { key } of sections) {
-        if (!listed.has(key)) {
+        if (!leading.has(key)) {
           found.add(key)
         }
       }
     }
-    return [...listed.keys(), ...[...found].sort(field.compare)].map(
-      (name): Row => {
-        const own = listed.get(name)
-        const label = own?.label ?? field.label(name)
-        return {
-          ...own?.attributes,
-          name,
-          ...(label === name ? {} : { label }),
-          ...(own?.color ? { color: own.color } : {}),
-        }
-      },
-    )
+    return [...leading, ...[...found].sort(field.compare)].map((name): Row => {
+      const own = listed.get(name)
+      const label = own?.label ?? field.label(name)
+      return {
+        ...own?.attributes,
+        name,
+        ...(label === name ? {} : { label }),
+        ...(own?.color ? { color: own.color } : {}),
+      }
+    })
   })
   return {
     /**
@@ -225,7 +237,8 @@ export function markDiscoveredRowViews(self: MarkRegionsHost) {
      * so a
      * source with nothing in the loaded regions keeps its row; then the
      * other values the worker split the loaded regions on that have an
-     * instance on screen, in the order the field's sections stack. The
+     * instance on screen, in the order the field's sections stack, each
+     * with what a listing naming no field gives its name. The
      * fetch reaches past the screen on each side, and a row it met only
      * there would stand empty.
      */

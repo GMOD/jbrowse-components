@@ -60,6 +60,7 @@
   "sideEffects": false,
   "devDependencies": {
     "@jbrowse/display-test-utils": "workspace:^",
+    "@jbrowse/plugin-bed": "workspace:^",
     "@jbrowse/plugin-linear-genome-view": "workspace:^",
     "@jbrowse/plugin-wiggle": "workspace:^"
   }

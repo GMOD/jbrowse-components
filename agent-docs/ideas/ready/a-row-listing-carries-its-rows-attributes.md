@@ -6,7 +6,9 @@ description: A mark display over a VCF sees none of its samples, and one over a 
 # A row listing carries its rows' attributes
 
 `ListedRowSource.attributes` (`BaseAdapter/rowSources.ts`) carries a row's
-fields; `MultiWiggleAdapter` fills it and the mark family reads it in
+fields; `MultiWiggleAdapter` fills it, as do the BED adapters from a
+`samplesTsvLocation` (a listing naming no field, which adds no row), and the
+mark family reads it in
 `rows.filter`, `rows.color` and `rows.annotations` (ADR-260). Left:
 
 - **The VCF adapters list no rows**, so a mark display over a VCF sees no samples.

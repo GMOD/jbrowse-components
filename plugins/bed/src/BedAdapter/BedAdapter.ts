@@ -10,6 +10,7 @@ import {
 } from '@jbrowse/core/util'
 import { openLocation } from '@jbrowse/core/util/io'
 import { groupLinesByRef } from '@jbrowse/core/util/parseLineByLine'
+import { samplesTsvRowListing } from '@jbrowse/core/util/samplesTsv'
 
 import {
   bedFeatureLocus,
@@ -26,6 +27,15 @@ import type { Feature, Region } from '@jbrowse/core/util'
 export default class BedAdapter extends BaseFeatureDataAdapter<BedAdapterConfig> {
   // No `label`: `fetchAndMaybeUnzip` narrates the download from inside.
   loadData = cachedSetup({ setup: opts => this.loadDataP(opts) })
+
+  private samplesListing = cachedSetup({
+    setup: opts =>
+      samplesTsvRowListing({
+        location: this.getConf('samplesTsvLocation'),
+        pluginManager: this.pluginManager,
+        opts,
+      }),
+  })
 
   // the parser needs the column names, which come from the header, so it can
   // only be built once the file is loaded
@@ -60,6 +70,10 @@ export default class BedAdapter extends BaseFeatureDataAdapter<BedAdapterConfig>
   /** Each column the parser reads, as its autoSql or the header declares it. */
   public async getAutoSqlFields() {
     return (await this.getParser()).autoSql.fields
+  }
+
+  async listRowSources(opts: BaseOptions = {}) {
+    return this.samplesListing(opts)
   }
 
   public async getRefNames(opts: BaseOptions = {}) {

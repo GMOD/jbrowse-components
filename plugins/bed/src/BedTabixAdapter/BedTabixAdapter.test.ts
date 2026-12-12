@@ -267,3 +267,28 @@ describe('an abandoned setup', () => {
     expect(reads.every(signal => signal?.aborted)).toBe(true)
   })
 })
+
+test('a samples table lists its rows under no field, each with its other columns', async () => {
+  const adapter = makeAdapter('./test_data/volvox.sort.with.header.bed.gz', {
+    samplesTsvLocation: {
+      localPath: require.resolve('./test_data/samples.tsv'),
+      locationType: 'LocalPathLocation',
+    },
+  })
+  expect(await adapter.listRowSources()).toEqual({
+    sources: [
+      { name: 'Peking', attributes: { type: 'Peking', copies: '3' } },
+      {
+        name: 'Jack',
+        label: 'Jack (10)',
+        attributes: { type: 'PI 88788', copies: '11' },
+      },
+      { name: 'Wm82', attributes: { type: 'single copy', copies: '1' } },
+    ],
+  })
+})
+
+test('no samples table lists no rows', async () => {
+  const adapter = makeAdapter('./test_data/volvox.sort.with.header.bed.gz')
+  expect(await adapter.listRowSources()).toEqual({ sources: [] })
+})

@@ -202,3 +202,24 @@ test('rows are grouped by the configured colRef', async () => {
     ['chr1', 500, 600],
   ])
 })
+
+test('a samples table gives each row it names its other columns', async () => {
+  const adapter = new BedAdapter(
+    MyConfigSchema.create({
+      bedLocation: {
+        localPath: require.resolve('./test_data/volvox.sort.with.header.bed'),
+        locationType: 'LocalPathLocation',
+      },
+      samplesTsvLocation: {
+        localPath: require.resolve('./test_data/samples.tsv'),
+        locationType: 'LocalPathLocation',
+      },
+    }),
+  )
+  expect(await adapter.listRowSources()).toEqual({
+    sources: [
+      { name: 'Peking', attributes: { type: 'Peking', copies: '3' } },
+      { name: 'Jack', attributes: { type: 'PI 88788', copies: '11' } },
+    ],
+  })
+})
