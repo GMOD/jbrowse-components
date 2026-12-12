@@ -144,7 +144,6 @@ describe('the lane-pair fetches of a track naming the view genome by an alias', 
       mateRecord('r2', 'volvox_ins', 'ctgC'),
     ])
     display.setLaneFrames(
-      0,
       new Map([
         ['volvox_random', decisionOn('ctgB', 200)],
         ['volvox_ins', decisionOn('ctgC', 1200)],

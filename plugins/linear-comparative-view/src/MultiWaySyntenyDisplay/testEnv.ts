@@ -429,7 +429,6 @@ export async function repeatNoticeDisplay() {
     ),
   )
   display.setLaneFrames(
-    0,
     new Map([
       ['volvox_random', laneOn('ctgB', 200)],
       ['volvox_ins', laneOn('ctgC', 1200)],

@@ -90,7 +90,7 @@ function redecide(
   const decisions = new Map(display.laneDecisions)
   const prior = decisions.get(C)!
   decisions.set(C, { ...prior, ...change(prior) })
-  display.setLaneFrames(display.renderOriginPx, decisions)
+  display.setLaneFrames(decisions)
 }
 
 interface Call {
@@ -212,8 +212,8 @@ describe.each([
     const landed = picture(display)
     // the settled frame with nothing moving is the same decision drawn fresh
     const decisions = new Map(display.laneDecisions)
-    display.setLaneFrames(display.renderOriginPx, new Map())
-    display.setLaneFrames(display.renderOriginPx, decisions)
+    display.setLaneFrames(new Map())
+    display.setLaneFrames(decisions)
     expect(display.animating).toBe(false)
     expectSamePicture(landed, picture(display))
   })
@@ -319,7 +319,7 @@ describe('nothing animates', () => {
       ...d,
       refName: 'ctgC',
     })
-    display.setLaneFrames(display.renderOriginPx, decisions)
+    display.setLaneFrames(decisions)
     expect(display.animating).toBe(false)
   })
 
@@ -360,8 +360,8 @@ test('split strands, a flip keeps its rows until halfway and turns them over the
   display.advanceAnimation(startMs + MORPH_DURATION_MS)
   const landed = picture(display)
   const decisions = new Map(display.laneDecisions)
-  display.setLaneFrames(display.renderOriginPx, new Map())
-  display.setLaneFrames(display.renderOriginPx, decisions)
+  display.setLaneFrames(new Map())
+  display.setLaneFrames(decisions)
   expectSamePicture(landed, picture(display))
 })
 

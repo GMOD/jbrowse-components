@@ -1714,6 +1714,18 @@ export function stateModelFactory(
         },
       }
     })
+    .actions(self => ({
+      /**
+       * #action
+       * lays the lanes out against where the view is now and at its zoom; a
+       * lane's drawn position does not depend on the stamp, only what the
+       * stack clips to and how far a gesture stretches it do
+       */
+      restampOrigin() {
+        self.renderOriginPx = self.lgv.offsetPx
+        self.renderBpPerPx = self.lgv.bpPerPx
+      },
+    }))
     .actions(self => {
       function setHalfway(next: ReadonlySet<string>) {
         const held = self.laneMotionHalfway
@@ -1727,48 +1739,33 @@ export function stateModelFactory(
       return {
         /**
          * #action
-         * `originPx` is the view offset the lanes are laid out against; the
-         * same origin and decisions write nothing
+         * stamps the view as it is now (`restampOrigin`); the same decisions
+         * at an unmoved view write nothing
          */
-        setLaneFrames(
-          originPx: number,
-          decisions: Map<string, LaneDecision | undefined>,
-        ) {
+        setLaneFrames(decisions: Map<string, LaneDecision | undefined>) {
           const previous = self.laneDecisions
-          const { bpPerPx } = self.lgv
+          const { offsetPx, bpPerPx } = self.lgv
           if (
-            originPx === self.renderOriginPx &&
-            bpPerPx === self.renderBpPerPx &&
-            sameDecisions(previous, decisions)
+            offsetPx !== self.renderOriginPx ||
+            bpPerPx !== self.renderBpPerPx ||
+            !sameDecisions(previous, decisions)
           ) {
-            return
+            self.restampOrigin()
+            self.laneDecisions = decisions
+            const nowMs = morphClockMs()
+            self.laneTransitions = laneTransitionsAfter({
+              previous,
+              next: decisions,
+              running: self.laneTransitions,
+              drawnAtMs: self.laneMotionClockMs,
+              nowMs,
+              allowed: animationAllowed(getSession(self).animationMode),
+              frameOf: (decision, assemblyName) =>
+                self.laneFrameOf(decision, assemblyName),
+              width: self.canvasWidthPx,
+            })
+            setHalfway(lanesPastHalfway(self.laneTransitions, nowMs))
           }
-          self.renderOriginPx = originPx
-          self.renderBpPerPx = bpPerPx
-          self.laneDecisions = decisions
-          const nowMs = morphClockMs()
-          self.laneTransitions = laneTransitionsAfter({
-            previous,
-            next: decisions,
-            running: self.laneTransitions,
-            drawnAtMs: self.laneMotionClockMs,
-            nowMs,
-            allowed: animationAllowed(getSession(self).animationMode),
-            frameOf: (decision, assemblyName) =>
-              self.laneFrameOf(decision, assemblyName),
-            width: self.canvasWidthPx,
-          })
-          setHalfway(lanesPastHalfway(self.laneTransitions, nowMs))
-        },
-        /**
-         * #action
-         * lays the lanes out against where the view is now and at its zoom; a
-         * lane's drawn position does not depend on the stamp, only what the
-         * stack clips to and how far a gesture stretches it do
-         */
-        restampOrigin() {
-          self.renderOriginPx = self.lgv.offsetPx
-          self.renderBpPerPx = self.lgv.bpPerPx
         },
         /** #action */
         advanceAnimation(nowMs: number) {

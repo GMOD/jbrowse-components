@@ -48,7 +48,7 @@ function bothStrandsDisplay(width: number) {
         }),
     ),
   )
-  display.setLaneFrames(0, new Map([['volvox_random', decision]]))
+  display.setLaneFrames(new Map([['volvox_random', decision]]))
   return display
 }
 

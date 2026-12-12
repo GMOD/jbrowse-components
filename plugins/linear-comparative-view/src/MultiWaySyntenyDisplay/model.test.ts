@@ -418,7 +418,6 @@ test('a re-anchor waits for its lane links again', () => {
       anchor,
     )
     display.setLaneFrames(
-      0,
       new Map(mates.map(mate => [mate, decisionOn('ctgB', 200)])),
     )
     expect(display.laneLinksFetchSpecs).toHaveLength(1)
@@ -485,7 +484,6 @@ test('lane links are asked for only between lanes the session holds', () => {
     orientationPinned: false,
   }
   display.setLaneFrames(
-    0,
     new Map([
       ['volvox_random', decision],
       ['sample#1#undeclared', decision],
@@ -508,7 +506,6 @@ test('lane links are asked for only between lanes the session holds', () => {
     nameless('f2', 'volvox_ins'),
   ])
   display.setLaneFrames(
-    0,
     new Map([
       ['volvox_random', decision],
       ['volvox_ins', decision],
@@ -884,10 +881,7 @@ function drawOneRibbon(
       },
     }),
   ])
-  display.setLaneFrames(
-    0,
-    new Map([['volvox_random', decisionOn('ctgB', 200)]]),
-  )
+  display.setLaneFrames(new Map([['volvox_random', decisionOn('ctgB', 200)]]))
 }
 
 test('the ribbon key lists only the orientations a ribbon draws, and nothing where none is drawn', () => {
@@ -961,10 +955,7 @@ test('genes and ribbons painted by one field in the same colors key once, under 
       },
     }),
   ])
-  display.setLaneFrames(
-    0,
-    new Map([['volvox_random', decisionOn('ctgB', 200)]]),
-  )
+  display.setLaneFrames(new Map([['volvox_random', decisionOn('ctgB', 200)]]))
   expect(display.ribbonGeometry.colors.size).toBeGreaterThan(0)
   expect(display.colorScales.map(s => s.id)).not.toContain('ribbons')
   const genes = display.colorScales.find(s => s.id === 'genes')
@@ -1386,7 +1377,7 @@ describe('the lane stack scrolls once lanes would crush', () => {
     for (const row of display.laneHeaderRows) {
       expect(labelBoxTop(row.y)).toBeGreaterThanOrEqual(keyBandPx)
     }
-    display.setLaneFrames(0, new Map([['mate0', decisionOn('ctgB', 200)]]))
+    display.setLaneFrames(new Map([['mate0', decisionOn('ctgB', 200)]]))
     expect(display.keyBandPx).toBe(keyBandPx)
     display.setShowLegend(false)
     expect(display.keyBandPx).toBe(0)
@@ -1396,7 +1387,6 @@ describe('the lane stack scrolls once lanes would crush', () => {
     const display = createDisplay()
     stageManyMates(display)
     display.setLaneFrames(
-      0,
       new Map([
         [
           'mate0',
@@ -1435,7 +1425,6 @@ describe('the lane stack scrolls once lanes would crush', () => {
     const display = createDisplay()
     stageManyMates(display)
     display.setLaneFrames(
-      0,
       new Map([
         [
           'mate0',
@@ -1816,7 +1805,6 @@ describe('the level-of-detail tier', () => {
       mateRecord('r2', 'volvox_ins'),
     ])
     display.setLaneFrames(
-      0,
       new Map([
         ['volvox_random', decisionOn('ctgB', 200)],
         ['volvox_ins', decisionOn('ctgB', 200)],
@@ -1884,10 +1872,7 @@ test('one lane’s window change refetches that lane alone', async () => {
 
   await when(() => display.anchorRecordsLoaded, { timeout: 5000 })
   display.setFeatures([mateRecord('f1', 'volvox_random', 'gene1')])
-  display.setLaneFrames(
-    0,
-    new Map([['volvox_random', decisionOn('ctgB', 200)]]),
-  )
+  display.setLaneFrames(new Map([['volvox_random', decisionOn('ctgB', 200)]]))
   expect(display.laneGenesFetchSpecs.map(s => s.lane)).toEqual([
     'volvox',
     'volvox_random',
@@ -1901,7 +1886,6 @@ test('one lane’s window change refetches that lane alone', async () => {
   const issued = geneCalls().length
 
   display.setLaneFrames(
-    0,
     new Map([['volvox_random', decisionOn('ctgB', 100200)]]),
   )
   expect(display.dataSuperseded).toBe(true)
@@ -1947,10 +1931,8 @@ test('a settle rebuilds the lane cells against the same fills', () => {
   const boxes = display.boxColors
   const cells = display.laneGlyphCells
 
-  display.setLaneFrames(
-    37,
-    new Map([['volvox_random', decisionOn('ctgB', 200)]]),
-  )
+  display.lgv.scrollTo(display.lgv.offsetPx + 37)
+  display.setLaneFrames(new Map([['volvox_random', decisionOn('ctgB', 200)]]))
   expect(display.laneGlyphCells).not.toBe(cells)
   expect(display.laneGeneColors.get('volvox')).toBe(genes)
   expect(display.boxColors).toBe(boxes)
@@ -2156,7 +2138,7 @@ describe('the gutter between two mate lanes', () => {
   test('draws nothing for a pair the source answers with no records', () => {
     const display = createDisplay()
     display.setFeatures(starRecords())
-    display.setLaneFrames(0, frames)
+    display.setLaneFrames(frames)
     expect(display.rowsVsAnchor).toBe(false)
     expect(display.laneLinksFetchSpecs.map(s => s.lane)).toEqual([pair])
     const [, upper, lower] = display.laneStack.lanes
@@ -2188,7 +2170,7 @@ describe('the gutter between two mate lanes', () => {
   test('reads the lower lane against the anchor once the header names one and no lane pairs', () => {
     const display = createDisplay()
     display.setFeatures(starRecords())
-    display.setLaneFrames(0, frames)
+    display.setLaneFrames(frames)
     display.setAdapterHeader({
       adapterConfig: display.adapterConfig,
       value: { anchorAssemblyName: 'volvox' },
@@ -2226,7 +2208,7 @@ describe('the gutter between two mate lanes', () => {
         rpc: () => new Promise(() => {}),
       })
       display.setFeatures(starRecords())
-      display.setLaneFrames(0, frames)
+      display.setLaneFrames(frames)
       display.setAdapterHeader({
         adapterConfig: display.adapterConfig,
         value: {
@@ -2251,7 +2233,7 @@ describe('the gutter between two mate lanes', () => {
   test('a pair the file answers keeps its own records', () => {
     const display = createDisplay()
     display.setFeatures(starRecords())
-    display.setLaneFrames(0, frames)
+    display.setLaneFrames(frames)
     const direct = new SimpleFeature({
       uniqueId: 'direct',
       refName: 'ctgB',
@@ -2298,7 +2280,7 @@ describe('the gutter between two mate lanes', () => {
       { timeout: 5000 },
     )
     display.setFeatures(starRecords())
-    display.setLaneFrames(0, frames)
+    display.setLaneFrames(frames)
     const pairCall = () =>
       calls.find(
         c =>
@@ -2409,7 +2391,6 @@ describe('lane pairs on a graph source', () => {
       ),
     )
     display.setLaneFrames(
-      0,
       new Map(lanes.map(lane => [lane, decisionOn('ctgB', 200)])),
     )
     return { display, calls }
@@ -2515,7 +2496,6 @@ describe('two lanes sharing an insertion the anchor lacks', () => {
       ]),
     )
     display.setLaneFrames(
-      0,
       new Map([
         ['volvox_random', decisionOn('ctgB', 700)],
         ['volvox_ins', decisionOn('ctgC', 700)],
@@ -3412,10 +3392,7 @@ test('a ribbonColorDomain moves the label table, and the key with it', () => {
   }
   display.setRibbonColorField('group')
   display.setFeatures([row('f1', 'B1'), row('f2', 'A1a'), row('f3', 'C1')])
-  display.setLaneFrames(
-    0,
-    new Map([['volvox_random', decisionOn('ctgB', 200)]]),
-  )
+  display.setLaneFrames(new Map([['volvox_random', decisionOn('ctgB', 200)]]))
   expect(labels()).toEqual(['B1', 'A1a', 'C1'])
 
   setConf(display, ['ribbons', 'encoding', 'color', 'scale', 'domain'], ['C1'])
@@ -3456,10 +3433,7 @@ test("the ribbon color's range paints the domain, and names and title name its k
   }
   display.configuration.ribbons.encoding.setSubschema('color', color)
   display.setFeatures([row('f1', 'B1'), row('f2', 'C1')])
-  display.setLaneFrames(
-    0,
-    new Map([['volvox_random', decisionOn('ctgB', 200)]]),
-  )
+  display.setLaneFrames(new Map([['volvox_random', decisionOn('ctgB', 200)]]))
   const mode = resolveCategoricalMode('group', display.ribbonAttributeRanges)!
   expect(categoricalColor(mode, 'C1')).toBe('#ff0000')
   const ribbons = display.colorScales.find(scale => scale.id === 'ribbons')
@@ -3714,7 +3688,6 @@ describe('a record crossing a displayed region’s end', () => {
         }),
       ])
       display.setLaneFrames(
-        0,
         new Map([['volvox_random', decisionOn('ctgB', 1200)]]),
       )
       const [anchor, lane] = display.laneStack.lanes
@@ -3770,7 +3743,6 @@ test("a gene-table row the anchor lacks is read on each lane's own window and jo
     mateRecord('r2', 'volvox_ins', 'g2'),
   ])
   display.setLaneFrames(
-    0,
     new Map([
       ['volvox_random', decisionOn('ctgB', 200)],
       ['volvox_ins', decisionOn('ctgB', 200)],

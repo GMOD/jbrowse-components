@@ -310,6 +310,21 @@ test('mid-gesture, a lane slid by some px draws that many px off its place', asy
   stop()
 })
 
+test('a decision taken mid-gesture stamps the live view, so the stack builds once', async () => {
+  const { display, view, stop } = await stampedDisplay()
+  zoomSteps(view, 0.98, 10)
+  expect(display.viewScale).toBeGreaterThan(1.2)
+  const before = builds().stacks
+  display.setLaneFrames(
+    new Map(
+      [...display.laneDecisions].map(([lane, d]) => [lane, d && { ...d }]),
+    ),
+  )
+  expect(display.viewMap).toEqual({ scale: 1, offset: 0 })
+  expect(builds().stacks).toBe(before + 1)
+  stop()
+})
+
 test('an export taken mid-gesture lays the stack out at the live zoom', async () => {
   const { display, view, stop } = await stampedDisplay()
   zoomSteps(view, 0.98, 10)

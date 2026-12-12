@@ -351,7 +351,6 @@ function installLaneFrameDecision(self: MultiWaySyntenyDisplayModel) {
         // eslint-disable-next-line no-restricted-syntax -- SELF-WRITE: setLaneFrames writes it, and it is the hysteresis's incumbent
         const previous = untracked(() => self.laneDecisions)
         self.setLaneFrames(
-          view.coarseOffsetPx,
           self.settledLaneDecisions({
             previous,
             frozen: self.frozenDecisions,

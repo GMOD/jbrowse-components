@@ -45,7 +45,7 @@ function twoLaneDisplay(lanes: [string, string]) {
         }),
     ),
   )
-  display.setLaneFrames(0, new Map(lanes.map(lane => [lane, decision])))
+  display.setLaneFrames(new Map(lanes.map(lane => [lane, decision])))
   return display
 }
 
@@ -224,7 +224,6 @@ test('a lane naming the other contigs holding the window splits into one lane pe
     }),
   ])
   display.setLaneFrames(
-    0,
     new Map([['volvox_random', { ...decision, alsoOn: ['ctgC'] }]]),
   )
   renderHeaders(display)
