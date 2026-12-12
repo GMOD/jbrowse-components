@@ -731,16 +731,6 @@
         }
       ],
       "description": "The Minigraph-Cactus graph itself, indexed by locus the same way the pggb segments track is: gfa-to-tabix walks the graph's P and W lines offline and writes the two tabix BEDs GfaTabixAdapter reads. It opens as a graph cut over whatever window is on screen, so the two builders' graphs can be compared over the same locus."
-    },
-    {
-      "type": "AlignmentsTrack",
-      "trackId": "ecoli_e146_ont",
-      "name": "E146 nanopore reads (vs K12)",
-      "assemblyNames": ["K12"],
-      "adapter": {
-        "type": "BamAdapter",
-        "uri": "ecoli_e146_ont.bam"
-      }
     }
   ],
   "plugins": [
