@@ -117,6 +117,31 @@ test('error phase overlays DisplayErrorBar while keeping the canvas mounted', as
   await findByText(/boom-error-bar/)
 })
 
+test('an error bar is not covered by the key, which returns with the data', async () => {
+  const model = TestChromeModel.props({ id: 'keyed', showLegend: true })
+    .views(() => ({
+      get legendSpec() {
+        return {
+          sections: [{ id: 'gt', items: [{ label: 'Homozygous reference' }] }],
+        }
+      },
+    }))
+    .actions(() => ({
+      setShowLegend() {},
+      dismissLegendSection() {},
+    }))
+    .create({})
+  model.setError(new Error('file cannot load here'))
+  const { findByText, queryByTestId, findByTestId } = renderChrome(model)
+
+  await findByText(/file cannot load here/)
+  expect(queryByTestId('floating-legend')).toBeNull()
+  act(() => {
+    model.setError(undefined)
+  })
+  await findByTestId('floating-legend')
+})
+
 test('a region-too-large error shows as a notice with no Retry', async () => {
   const model = TestChromeModel.create({})
   model.setError(

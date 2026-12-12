@@ -1,7 +1,11 @@
 import { BlobFile, LocalFile } from 'generic-filehandle2'
 
 import { isElectron, isNode } from '../environment.ts'
-import { fileForHandleLocation, fileHandleBlobId } from '../fileHandleFiles.ts'
+import {
+  fileForHandleLocation,
+  fileHandleBlobId,
+  unreadLocalFileMessage,
+} from '../fileHandleFiles.ts'
 import { getBlob } from '../tracks.ts'
 import {
   AuthNeededError,
@@ -86,9 +90,7 @@ export function openLocation(
     // special case where blob is not directly stored on the model, use a getter
     const blob = getBlob(location.blobId)
     if (!blob) {
-      throw new Error(
-        `file ("${location.name}") was opened locally from a previous session. To restore it, go to track settings and reopen the file`,
-      )
+      throw new Error(unreadLocalFileMessage(location.name))
     }
     // keyed on the blobId rather than anything derived from the Blob: two
     // handles for the same session-stored blob should share chunks, and two

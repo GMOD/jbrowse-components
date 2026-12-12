@@ -458,7 +458,9 @@ export function variantFetchViews(self: VariantFetchHost) {
 /** What {@link variantHeightViews} reads: the config and whether the VCF has rows. */
 export interface VariantHeightHost extends VariantRowConfigHost {
   hasSampleRows: boolean
+  adapterSamples: Source[] | undefined
   openingHeight?: number
+  error?: unknown
 }
 
 /**
@@ -479,14 +481,16 @@ export function variantHeightViews(self: VariantHeightHost) {
      * `height` as written. Unset, a VCF with genotype rows takes the
      * track its rows, chips and records band open at by default, in either
      * layout, rows hidden or in a ring included, so no toggle moves the
-     * slot; one without takes the height its records opened at, else the
-     * records' default. Overrides `TrackHeightMixin.configuredHeight`, so a
+     * slot; one without, or one that failed before its samples were
+     * listed, takes the height its records opened at, else the records'
+     * default. Overrides `TrackHeightMixin.configuredHeight`, so a
      * drag, `fit` and the grow-exit bake start from the height on screen.
      */
     get configuredHeight(): number {
       return (
         getConf(self, 'height') ??
-        (self.hasSampleRows
+        (self.hasSampleRows &&
+        (self.adapterSamples !== undefined || self.error === undefined)
           ? DEFAULT_ROWS_TRACK_HEIGHT
           : (self.openingHeight ?? DEFAULT_VARIANT_DISPLAY_HEIGHT))
       )

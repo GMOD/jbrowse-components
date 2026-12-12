@@ -78,12 +78,18 @@ export function fileHandleBlobId(handleId: string) {
     : `fh-blob-${handleId}`
 }
 
+/**
+ * Why a file opened from a local disk cannot be read: true for the one who
+ * opened it, after a reload, and for a collaborator their share link reached.
+ */
+export function unreadLocalFileMessage(name: string) {
+  return `file ("${name}") was opened from a local disk, in an earlier session or by whoever shared this one, so this page cannot read it. To load it from this computer, choose the file again from track settings`
+}
+
 export function fileForHandleLocation(location: FileHandleLocation) {
   const file = fileHandleCache.get(location.handleId)
   if (!file) {
-    throw new Error(
-      `file ("${location.name}") requires permission. Please reopen the file from track settings`,
-    )
+    throw new Error(unreadLocalFileMessage(location.name))
   }
   return file
 }

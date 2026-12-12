@@ -74,7 +74,7 @@ test.each([
   { text: 'HTTP 404 - missing', hint: undefined },
   { text: 'Failed to fetch', hint: undefined },
   {
-    text: 'file ("x.bam") was opened locally from a previous session. To restore it, go to track settings and reopen the file',
+    text: 'file ("x.bam") was opened from a local disk, in an earlier session or by whoever shared this one, so this page cannot read it. To load it from this computer, choose the file again from track settings',
     hint: undefined,
   },
   { text: 'something else went wrong', hint: undefined },

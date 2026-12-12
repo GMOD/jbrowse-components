@@ -316,7 +316,10 @@ const DisplayChromeBase = observer(function DisplayChromeBase<
           />
         </div>
       </TrackOverlayPortal>
-      {isLegendHost(model) ? <ChromeLegend model={model} /> : null}
+      {/* Not over an error bar, whose buttons sit in the key's corner */}
+      {isLegendHost(model) && phase !== 'error' ? (
+        <ChromeLegend model={model} />
+      ) : null}
     </div>
   )
 })

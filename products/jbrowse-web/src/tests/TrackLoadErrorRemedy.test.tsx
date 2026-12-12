@@ -136,7 +136,11 @@ test('a file opened locally in an earlier session offers Choose the file again, 
       ],
     }
     const { findAllByText, findByTestId } = await openTrack(local)
-    await findAllByText(/was opened locally from a previous session/, {}, delay)
+    await findAllByText(
+      /was opened from a local disk, in an earlier session or by whoever shared this one/,
+      {},
+      delay,
+    )
     const button = await findByTestId('file_fix_button', {}, delay)
     expect(button.textContent).toBe('Choose the file again...')
     fireEvent.click(button)

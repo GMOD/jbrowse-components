@@ -350,7 +350,7 @@ describe('convertFileHandleLocations', () => {
 
     expect(() => {
       convertFileHandleLocations(obj, blobMap)
-    }).toThrow('file ("missing.bam") requires permission')
+    }).toThrow('file ("missing.bam") was opened from a local disk')
   })
 
   test('handles circular references without infinite loop', () => {

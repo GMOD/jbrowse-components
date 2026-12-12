@@ -141,6 +141,17 @@ describe('an unset height', () => {
     expect(display.configuredHeight).toBe(DEFAULT_ROWS_TRACK_HEIGHT)
   })
 
+  // a VCF whose file cannot be read, as a shared session's local file: the
+  // error bar over a rows-sized grey block, with no row coming
+  test('is the records default when the display fails before the samples are listed', () => {
+    const { display } = createTestEnvironment().createDisplay()
+    display.setError(new Error('file ("a.vcf") cannot load here'))
+    expect(display.hasSampleRows).toBe(true)
+    expect(display.configuredHeight).toBe(200)
+    display.setError(undefined)
+    expect(display.configuredHeight).toBe(DEFAULT_ROWS_TRACK_HEIGHT)
+  })
+
   test('is the default track over rows, at genomic positions and in columns', () => {
     const genomic = recordsDisplayAt(FEW, 10).display
     expect(genomic.height).toBe(DEFAULT_ROWS_TRACK_HEIGHT)
