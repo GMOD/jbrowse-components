@@ -31,6 +31,18 @@ export function bandGroundColor() {
  */
 export const bandPalette = resolvePalette({ mode: 'light' })
 
+const BAND_INK_COLOR = getContrastText(BAND_GROUND_COLOR)
+
+const BAND_INK = Object.freeze({
+  text: alpha(BAND_INK_COLOR, 0.87),
+  sequence: alpha(BAND_INK_COLOR, 0.45),
+  // as far below `sequence` as the pileup's deletion box sits below its read
+  deletion: alpha(BAND_INK_COLOR, 0.73),
+  divider: alpha(BAND_INK_COLOR, 0.12),
+  gridline: alpha(BAND_INK_COLOR, 0.12),
+  stripe: alpha(BAND_INK_COLOR, 0.04),
+})
+
 /**
  * #api
  * The inks a band draws in, from the band's ground rather than the page theme, at
@@ -38,14 +50,5 @@ export const bandPalette = resolvePalette({ mode: 'light' })
  * vanish on the band.
  */
 export function bandInk() {
-  const ink = getContrastText(BAND_GROUND_COLOR)
-  return {
-    text: alpha(ink, 0.87),
-    sequence: alpha(ink, 0.45),
-    // as far below `sequence` as the pileup's deletion box sits below its read
-    deletion: alpha(ink, 0.73),
-    divider: alpha(ink, 0.12),
-    gridline: alpha(ink, 0.12),
-    stripe: alpha(ink, 0.04),
-  }
+  return BAND_INK
 }
