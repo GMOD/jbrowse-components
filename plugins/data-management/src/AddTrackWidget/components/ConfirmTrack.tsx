@@ -2,6 +2,7 @@ import { Suspense } from 'react'
 
 import {
   AssemblySelector,
+  FileSelector,
   LabeledCheckbox,
   PluggableComponent,
 } from '@jbrowse/core/ui'
@@ -11,6 +12,7 @@ import {
   getSession,
   isElectron,
   isSupportedIndexingAdapter,
+  isUriLocation,
 } from '@jbrowse/core/util'
 import { UNKNOWN } from '@jbrowse/core/util/tracks'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
@@ -82,6 +84,7 @@ const ConfirmTrack = observer(function ConfirmTrack({
   } else {
     const supportedForIndexing = isSupportedIndexingAdapter(trackAdapter.type)
     const { pluginManager } = getEnv(model)
+    const mainIsLocal = !!model.trackData && !isUriLocation(model.trackData)
     return (
       <div className={classes.fields}>
         {warningMessage ? (
@@ -124,6 +127,19 @@ const ConfirmTrack = observer(function ConfirmTrack({
           <Typography color="error" variant="body2">
             {model.mixinMissing}
           </Typography>
+        ) : null}
+        {model.takesSamplesTable ? (
+          <FileSelector
+            key={mainIsLocal ? 'local' : 'remote'}
+            name="Samples table (optional)"
+            description="Tab-separated, first column names each sample"
+            defaultSourceType={mainIsLocal ? 'file' : undefined}
+            location={model.samplesTsvLocation}
+            rootModel={pluginManager.rootModel}
+            setLocation={loc => {
+              model.setSamplesTsvLocation(loc)
+            }}
+          />
         ) : null}
 
         {isElectron && supportedForIndexing && (

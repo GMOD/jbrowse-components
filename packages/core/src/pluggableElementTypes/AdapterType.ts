@@ -1,4 +1,8 @@
-import { getConfigurationSchemaMetadata } from '../configuration/schemaRegistry.ts'
+import {
+  declaredMember,
+  getConfigurationSchemaDefinition,
+  getConfigurationSchemaMetadata,
+} from '../configuration/schemaRegistry.ts'
 import PluggableElementBase from './PluggableElementBase.ts'
 
 import type { AnyConfigurationSchemaType } from '../configuration/index.ts'
@@ -80,6 +84,12 @@ export default class AdapterType<
       getConfigurationSchemaMetadata(this.configSchema)?.options
         .preProcessSnapshot
     )
+  }
+
+  /** Whether the adapter's config schema declares the slot `key`. */
+  declaresSlot(key: string) {
+    const definition = getConfigurationSchemaDefinition(this.configSchema)
+    return !!definition && declaredMember(definition, key) !== undefined
   }
 
   /**

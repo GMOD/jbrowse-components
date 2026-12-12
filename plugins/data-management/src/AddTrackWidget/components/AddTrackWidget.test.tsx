@@ -465,3 +465,56 @@ test('the index picker opens on File when the main file is local, URL otherwise'
     expect(await indexToggle('url')).toHaveAttribute('aria-pressed', 'true')
   })
 })
+
+test('a VCF offers an optional samples table, which the adapter config carries', () => {
+  const { model } = getSession()
+  model.setTrackData({ uri: 'calls.vcf.gz', locationType: 'UriLocation' })
+  const { getByText, getByTestId } = render(<ConfirmTrack model={model} />)
+  expect(getByText('Samples table (optional)')).toBeTruthy()
+  expect(model.getTrackConfig(1)?.adapter).not.toHaveProperty(
+    'samplesTsvLocation',
+  )
+
+  fireEvent.change(getByTestId('urlInput'), {
+    target: { value: 'samples.tsv' },
+  })
+  expect(model.getTrackConfig(1)?.adapter).toMatchObject({
+    type: 'VcfTabixAdapter',
+    samplesTsvLocation: { uri: 'samples.tsv' },
+  })
+})
+
+test('a BAM, and a BED whose table keys on rows.field, offer no samples table', () => {
+  for (const uri of ['reads.bam', 'peaks.bed.gz']) {
+    const { model } = getSession()
+    model.setTrackData({ uri, locationType: 'UriLocation' })
+    model.setSamplesTsvLocation({
+      uri: 'samples.tsv',
+      locationType: 'UriLocation',
+    })
+    const { queryByText, unmount } = render(<ConfirmTrack model={model} />)
+    expect(queryByText('Samples table (optional)')).toBeNull()
+    expect(model.getTrackConfig(1)?.adapter).not.toHaveProperty(
+      'samplesTsvLocation',
+    )
+    unmount()
+  }
+})
+
+test('the samples table picker opens on File when the main file is local', async () => {
+  const { model } = getSession()
+  const { findByRole } = render(<AddTrackWidget model={model} />)
+  model.setTrackData(localFile('calls.vcf.gz'))
+  const group = await findByRole('group', { name: 'Samples table (optional)' })
+  expect(
+    within(group).getByRole('button', { name: 'local file' }),
+  ).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('a new main file drops the samples table chosen for the last one', () => {
+  const { model } = getSession()
+  model.setTrackData({ uri: 'a.vcf.gz', locationType: 'UriLocation' })
+  model.setSamplesTsvLocation({ uri: 'a.tsv', locationType: 'UriLocation' })
+  model.setTrackData({ uri: 'b.vcf.gz', locationType: 'UriLocation' })
+  expect(model.samplesTsvLocation).toBeUndefined()
+})

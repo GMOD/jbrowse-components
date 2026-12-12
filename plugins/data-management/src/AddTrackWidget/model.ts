@@ -5,6 +5,7 @@ import {
   isUriLocation,
   makeTrackId,
 } from '@jbrowse/core/util'
+import { isBlank } from '@jbrowse/core/util/assemblyConfigUtils'
 import { deepMerge } from '@jbrowse/core/util/deepMerge'
 import { detectIndexLocation } from '@jbrowse/core/util/indexCandidates'
 import { locationExists, resolveUriLocation } from '@jbrowse/core/util/io'
@@ -31,6 +32,8 @@ import type PluginManager from '@jbrowse/core/PluginManager'
 import type { TrackContainer } from '@jbrowse/core/util'
 import type { FileLocation } from '@jbrowse/core/util/types'
 import type { Instance } from '@jbrowse/mobx-state-tree'
+
+const TABLE_KEYED_ON_ROWS_FIELD = new Set(['BedAdapter', 'BedTabixAdapter'])
 
 function getUri(location: FileLocation | undefined) {
   return isUriLocation(location) ? location.uri : undefined
@@ -73,6 +76,7 @@ function createVolatileState() {
     altTrackName: undefined as string | undefined,
     altTrackType: '',
     adapterHint: undefined as string | undefined,
+    samplesTsvLocation: undefined as FileLocation | undefined,
     textIndexTrack: true,
     textIndexingConf: undefined as IndexingAttr | undefined,
     mixinData: {} as Record<string, unknown>,
@@ -172,6 +176,12 @@ export default function f(pluginManager: PluginManager) {
       /**
        * #action
        */
+      setSamplesTsvLocation(loc: FileLocation) {
+        self.samplesTsvLocation = loc
+      },
+      /**
+       * #action
+       */
       setTextIndexingConf(conf: IndexingAttr) {
         self.textIndexingConf = conf
       },
@@ -188,8 +198,10 @@ export default function f(pluginManager: PluginManager) {
         self.trackData = obj
         // Clear adapter hint when track data changes to force re-evaluation
         self.adapterHint = undefined
-        // a detection belongs to the file it was made against, so a new main
-        // file drops both the note and the index it filled in
+        // a samples table and a detected index belong to the file they were
+        // chosen for, so a new main file drops the table, the detection's note
+        // and the index it filled in
+        self.samplesTsvLocation = undefined
         if (self.detectedIndexName !== undefined) {
           self.detectedIndexName = undefined
           self.indexTrackData = undefined
@@ -451,6 +463,30 @@ export default function f(pluginManager: PluginManager) {
       },
       /**
        * #getter
+       * Whether the selected adapter reads a samples table, its
+       * `samplesTsvLocation` slot, which the form then offers. Not a BED's,
+       * keyed on the display's `rows.field`, which this form cannot set.
+       */
+      get takesSamplesTable() {
+        const type = this.trackAdapterType
+        return (
+          !!type &&
+          !TABLE_KEYED_ON_ROWS_FIELD.has(type) &&
+          pluginManager.hasAdapterType(type) &&
+          pluginManager.getAdapterType(type).declaresSlot('samplesTsvLocation')
+        )
+      },
+      /**
+       * #getter
+       * The samples table the track config carries: the one picked, while the
+       * adapter takes one.
+       */
+      get chosenSamplesTsvLocation() {
+        const loc = self.samplesTsvLocation
+        return loc && !isBlank(loc) && this.takesSamplesTable ? loc : undefined
+      },
+      /**
+       * #getter
        * What a file picked from this computer is missing: its index
        * (`required`, and the track cannot be added), or nothing, because it is
        * read whole (`wholeFile`), as a local `.fa.gz` is even given its `.fai`.
@@ -490,6 +526,7 @@ export default function f(pluginManager: PluginManager) {
         // taken on trust: an all-whitespace entry otherwise mints a track that
         // renders as a blank row in the selector, with a trackId to match
         const name = self.submittableTrackName
+        const samplesTsvLocation = self.chosenSamplesTsvLocation
         if (
           !name ||
           !assemblyInstance ||
@@ -506,7 +543,10 @@ export default function f(pluginManager: PluginManager) {
           type: self.trackType,
           name,
           assemblyNames: [self.assembly],
-          adapter: { ...self.trackAdapter },
+          adapter: {
+            ...self.trackAdapter,
+            ...(samplesTsvLocation ? { samplesTsvLocation } : {}),
+          },
         }
         // Synteny add-track components seed mixinData with the assemblies the
         // file covers — on the adapter, and on the track itself, since the
