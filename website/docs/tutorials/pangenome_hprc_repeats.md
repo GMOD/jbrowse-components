@@ -109,28 +109,21 @@ segments out alone, with a button back to the window.
 
 ## Follow each haplotype's route through KIV-2 {#one-haplotypes-copies}
 
-A **walk** is one haplotype's route through the graph, and the haplotypes track
-reads one per haplotype from tabix-indexed files. In the same window:
+A **walk** is one haplotype's route through the graph, and the graph track reads
+one per haplotype from the walk file. In the same window:
 
 - Type `chr6:160,616,002-160,646,753`, the array.
-- **Display types → Feature display** puts the rGFA graph track back to a row of
-  segments.
-- In the track selector, turn on **HPRC release 2 haplotypes, read from the
-  haplotype walk files**. **Display types → Graph** in its menu draws a
-  force-directed graph of the walks.
-- Check **Haplotypes → The track's 8 assemblies** <!-- menu-path-ok --> in the
-  same menu. Every haplotype's walks through the array have more nodes than a
-  force-directed drawing handles, so the menu entry keeps the eight HPRC
-  assemblies the hosted config loads.
+- Take **Haplotypes → Chosen in Graph settings...** in the graph track's menu
+  and choose `GRCh38`, `HG00097#1` and `HG00133#1`. Every haplotype's walks
+  through the array tangle in a force-directed drawing, so three walks keep each
+  haplotype's copies apart.
+- Press the button beside **Haplotypes** in the track's key and check all three,
+  then take **Track sizing → Fit whole loaded graph to track
+  height** <!-- menu-path-ok --> in the track menu.
 
-The track draws a node thicker the more walks pass through it, so the shared
-backbone is the thick line and copies on one haplotype are thin loops. Press the
-button beside **Haplotypes** in the track's key and check `GRCh38`, `HG00097`
-and `HG00133`, then take **Track sizing → Fit whole loaded graph to track
-height** <!-- menu-path-ok --> in the track menu. The track draws each checked
-walk as a thread in a separate color and fades the rest of the graph to grey.
-Threads side by side pass through the same copies, and a loop on one thread
-alone is copies that only that haplotype has here.
+The track draws each checked walk as a thread in a separate color. Threads side
+by side pass through the same copies, and a loop on one thread alone is copies
+that only that haplotype has here.
 
 <Figure caption="The KIV-2 cut with GRCh38, HG00097 and HG00133 highlighted from the boxed Haplotypes button. A loop in one color is copies on that haplotype's walk alone." src="/img/pangenome/graph_kiv2_walks.png" />
 

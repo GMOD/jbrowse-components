@@ -1,7 +1,8 @@
 import { displayPainted } from '@jbrowse/browser-test-utils'
 
 import { PARK_CURSOR, sessionSpec } from '../screenshot-spec-helpers.ts'
-import { GRAPH_DRAWN, graphTrack, local } from './graph-fixtures.ts'
+import { PORTAL_CONFIG } from './genomes_pangenome.ts'
+import { GRAPH_DRAWN, graphTrack } from './graph-fixtures.ts'
 import { pageTrack } from './pageTrack.ts'
 
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
@@ -158,6 +159,12 @@ const HPRC_C4_MARKED = 'chr6:32,005,691-32,011,057'
 const HPRC_MAF_TRACK = pageTrack(
   'tutorials/pangenome_hprc.md',
   'hprc_v2_1_mc_grch38',
+)
+
+// The page adds both to the HPRC page's graph launch
+const HPRC_PGBI_TRACK = pageTrack(
+  'tutorials/pangenome_hprc.md',
+  'hprc2_pgbi_grch38',
 )
 
 // The pgbi VCF holds one record per whole allele. The wave VCF draws this
@@ -445,8 +452,8 @@ export const mafSpecs: ScreenshotSpec[] = [
   {
     mode: 'url' as const,
     name: 'maf_hprc_pangenome',
-    url: sessionSpec(local('test_data/graphgenomeview/hprc.json'), {
-      sessionTracks: [HG38_NCBI_GENE_TRACK, HPRC_MAF_TRACK],
+    url: sessionSpec(PORTAL_CONFIG, {
+      sessionTracks: [HG38_NCBI_GENE_TRACK, HPRC_PGBI_TRACK, HPRC_MAF_TRACK],
       views: [
         {
           type: 'LinearGenomeView',

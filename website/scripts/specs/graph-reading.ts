@@ -1,20 +1,14 @@
 import { PARK_CURSOR, sessionSpec } from '../screenshot-spec-helpers.ts'
 import { PORTAL_CONFIG } from './genomes_pangenome.ts'
-import {
-  GRAPH_DRAWN,
-  graphTrack,
-  local,
-  referencePositionColor,
-} from './graph-fixtures.ts'
+import { GRAPH_DRAWN, graphTrack, local } from './graph-fixtures.ts'
 
 import type { Annotation, ScreenshotSpec } from '../screenshot-spec-types.ts'
 
 const MOUSE_CONFIG = local('test_data/graphgenomeview/pangenome_mouse.json')
 
-const LANES_TRACK = 'hprc_v2_1_walk_lanes'
 const WALK_READOUT = '[data-testid="graph-walk-readout"]'
 
-// The linear lane and the graph both ramp their color over this interval.
+// The graph ramps its color over this interval.
 const KIV2_BUBBLE_WINDOW = 'chr6:160,616,002-160,646,753'
 const KIV2_BUBBLE_REGION = {
   refName: 'chr6',
@@ -22,18 +16,6 @@ const KIV2_BUBBLE_REGION = {
   start: 160616002,
   end: 160646753,
 }
-// The haplotypes the HPRC page config's lanes track names.
-const KIV2_HAPLOTYPES = [
-  'HG00097.1',
-  'HG00099.1',
-  'HG00128.1',
-  'HG00133.1',
-  'HG01109.1',
-  'HG01123.1',
-  'HG01960.1',
-  'HG02055.1',
-]
-
 function hg38GeneLane(height: number) {
   return {
     trackId: 'hg38_ncbiRefSeq_ucsc',
@@ -51,21 +33,10 @@ function hprcBubblesLane(height: number) {
   }
 }
 
-function hprcSegmentsLane(domain: { start: number; end: number }) {
-  return {
-    trackId: 'hprc_minigraph_segments',
-    type: 'LinearBasicDisplay',
-    labels: { name: { show: false }, description: { show: false } },
-    height: 100,
-    encoding: { color: { value: referencePositionColor(domain) } },
-  }
-}
-
 function kiv2WalksGraphTrack(pane: Record<string, unknown> = {}) {
-  return graphTrack(LANES_TRACK, {
-    data: { haplotypes: KIV2_HAPLOTYPES },
-    // At proportional length the 11-105 kb private copies set the frame.
-    layout: { mode: 'force', spread: 'compress' },
+  return graphTrack('hprc_minigraph_segments', {
+    data: { haplotypes: ['GRCh38', 'HG00097#1', 'HG00133#1'] },
+    layout: { mode: 'force' },
     nodes: {
       encoding: {
         color: {
@@ -115,7 +86,6 @@ const kiv2WalksSpec: ScreenshotSpec = {
         tracks: [
           hg38GeneLane(40),
           hprcBubblesLane(50),
-          { ...hprcSegmentsLane(KIV2_BUBBLE_REGION), height: 70 },
           kiv2WalksGraphTrack({
             walks: threads(KIV2_THREADS),
             heightMode: 'fit',
@@ -131,14 +101,21 @@ const kiv2WalksSpec: ScreenshotSpec = {
   viewportWidth: 1400,
   viewportHeight: 1010,
   tooltip: 'hide',
-  actions: [{ type: 'waitForSelector', selector: WALK_READOUT }, PARK_CURSOR],
+  actions: [
+    { type: 'waitForSelector', selector: WALK_READOUT },
+    { type: 'waitForAppSettled', timeout: 180000 },
+    PARK_CURSOR,
+  ],
   annotations: HAPLOTYPE_BUTTON,
 }
 
 const C4_WINDOW = 'chr6:31,980,000-32,050,000'
-// GRCh38 and two of the lanes track's haplotypes. In the walk file both skip
+// GRCh38 and two of the graph's haplotypes. In the walk file both skip
 // chr6:32,017,404-32,023,863, the HERV-K in C4B, and HG00128 alone walks
 // 26.4 kb the other two do not, a third C4-CYP21-TNX module.
+// the haplotypes the step loads, out of the 464 the graph holds, so the force
+// layout draws their loops apart
+const C4_SAMPLES = ['GRCh38', 'HG00128#1', 'HG00133#1']
 const C4_THREADS = [
   'GRCh38#0#chr6',
   'HG00128#1#CM090080.1',
@@ -162,8 +139,9 @@ function c4ThreadsSpec(
           loc: C4_WINDOW,
           tracks: [
             hg38GeneLane(60),
-            graphTrack(LANES_TRACK, {
+            graphTrack('hprc_minigraph_segments', {
               layout: { mode: 'force' },
+              data: { haplotypes: C4_SAMPLES },
               walks: threads(C4_THREADS),
               ...pane,
             }),

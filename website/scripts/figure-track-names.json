@@ -20,10 +20,19 @@
     "hg38-ncbiRefSeqCurated": "NCBI RefSeq - RefSeq Curated",
     "pbmc5k_scatac_pseudobulk_hg38": "Single-cell ATAC pseudobulk by cell type (10x 5k PBMC, SnapATAC2)"
   },
+  "https://jbrowse.org/demos/arabidopsis_pangenes/config.json": {
+    "Col-0.6909_pangenes": "Col-0.6909 genes, by pan-gene class",
+    "pangenes_1001g": "Pan-genes, 1001G+ consensus annotation",
+    "pangenes_pav": "Pan-gene presence/absence on Col-0, one row per accession"
+  },
   "https://jbrowse.org/demos/arabidopsis_pangenome/config.json": {
     "arabidopsis_minigraph_paths": "1001G+ minigraph pangenome: each accession's allele at every bubble",
     "syri_regions_on_TAIR10": "SyRI regions on TAIR10, one row per accession",
     "TAIR10_genes": "TAIR10 genes (NCBI RefSeq)"
+  },
+  "https://jbrowse.org/demos/brassica_ack/config.json": {
+    "arabidopsis_brapa_ack": "Arabidopsis vs Brassica rapa gene pairs (MCScan), by ancestral block",
+    "GCF_000001735.4-ncbiRefSeq": "NCBI RefSeq - RefSeq All"
   },
   "https://jbrowse.org/demos/cancer_sv/config.json": {
     "COLO829_somatic_sv": "COLO829 somatic SVs (nanomonsv)",
@@ -109,9 +118,7 @@
     "hg38-ncbiRefSeq": "NCBI RefSeq - RefSeq All"
   },
   "https://jbrowse.org/demos/hprc/config.json": {
-    "hprc_abca7_trgt": "TRGT repeat genotypes at ABCA7, 94 HPRC samples",
-    "hprc_kiv2_copies_all": "LPA KIV-2 copies by unit, all HPRC haplotypes",
-    "hprc_v2_1_walk_lanes": "HPRC v2.1 haplotypes vs GRCh38, read from the walk files"
+    "hprc_kiv2_copies_all": "LPA KIV-2 copies by unit, all HPRC haplotypes"
   },
   "https://jbrowse.org/demos/hpylori/config.json": {
     "26695_vs_chc155.pif": "26695_vs_chc155.pif",
@@ -142,6 +149,7 @@
     "sorghum_genes": "sorghum genes"
   },
   "https://jbrowse.org/demos/orthofinder_wheat/config.json": {
+    "wheat_blocks": "Wheat collinear blocks (MCScanX)",
     "wheat_orthogroups": "Wheat orthogroups (OrthoFinder)"
   },
   "https://jbrowse.org/demos/primate_orthologs/config.json": {
@@ -159,6 +167,10 @@
     "na12878_read_marks": "NA12878 insert size (1000 Genomes, 30x)",
     "ncbi_refseq_hg38": "NCBI RefSeq genes"
   },
+  "https://jbrowse.org/demos/t2t_apes_cactus/config.json": {
+    "hg38-ncbiRefSeq": "NCBI RefSeq - RefSeq All",
+    "t2t_apes_cactus": "T2T apes (Cactus alignment)"
+  },
   "https://jbrowse.org/hubs/genark/GCF/003/254/395/GCF_003254395.2/config.json": {},
   "https://jbrowse.org/hubs/genark/GCF/040/938/575/GCF_040938575.1/config.json": {},
   "https://jbrowse.org/pangenome/hprc-grch38/config.json": {
@@ -167,7 +179,7 @@
     "hg38-HGSVC3-sv-insdel": "HGSVC3 SVs, 65 phased assemblies",
     "hprc_bubble_score": "HPRC release 2 graph: variability (segments per bubble)",
     "hprc_minigraph_bubbles": "HPRC release 2 bubbles",
-    "hprc_minigraph_segments": "HPRC v2.1 graph (rGFA segments)",
+    "hprc_minigraph_segments": "HPRC release 2 graph, read from the haplotype walk files",
     "hprc_v2_1_walk_lanes": "HPRC release 2 haplotypes, read from the haplotype walk files"
   },
   "https://jbrowse.org/ucsc/anoGam3/config.json": {},

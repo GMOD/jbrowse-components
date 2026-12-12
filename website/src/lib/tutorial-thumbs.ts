@@ -546,9 +546,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     xband: [0.05, 0.95],
   },
   pangenome_hprc: {
-    // The deletion band running down from the genes, through the rank-colored
-    // segments, into the 464-haplotype matrix, which is the question the page
-    // ends on. Not a force drawing, which the repeats card already is. Stops
+    // The deletion band running down from the graph into the phased VCF's
+    // records, which is the question the page ends on. Not a force drawing, which the repeats card already is. Stops
     // above the graph pane because the arrow and the callout into it are
     // hand-added paint.
     src: 'pangenome/hprc_graph_vs_callset.png',
@@ -557,13 +556,12 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
   },
   pangenome_hprc_repeats: {
     // The KIV-2 window force-directed with its bubbles haloed: the knot of
-    // loops and LPA's label, below the linear lanes. Under the kringle-copies
-    // callout and its arrow, and left of the key.
+    // loops and LPA's label, below the linear lanes and left of the key.
     src: 'pangenome/hprc_lpa_kiv2.png',
     caption:
       'The LPA KIV-2 repeat array on GRCh38, with UniProt kringle domains and the HPRC pangenome graph.',
-    band: [0.61, 0.83],
-    xband: [0.32, 0.75],
+    band: [0.53, 0.86],
+    xband: [0.12, 0.71],
     position: 'center',
   },
   pangenome_mouse: {

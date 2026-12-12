@@ -27,11 +27,12 @@ import type {
 const HPRC_CONFIG = local('test_data/graphgenomeview/hprc.json')
 const SEGMENTS_TRACK = 'hprc_minigraph_segments'
 
-// 1,780 bp of NA20809 hap 2, attached across the 12,021 bp of GRCh38 that is
-// HLA-DRB5. The position ramp paints it black, having no reference position.
-// `node scripts/probe-graph-nodes.ts pangenome/hprc_haplotype_launch` prints
-// the cut's ids.
-const HPRC_ALLELE = 's348700+'
+// The walk file's folded allele that replaces the 12,021 bp of GRCh38 that is
+// HLA-DRB5 with about 1.8 kb, which NA20809 hap 2 carries. The position ramp
+// paints it black, having no reference position. `node
+// scripts/probe-graph-nodes.ts pangenome/hprc_haplotype_launch` prints the
+// cut's ids.
+const HPRC_ALLELE = 'ins:163319511:1769:163324573+'
 // Stops an arrow short of the gene labels under the allele's node
 const ALLELE_LABELS = 36
 
@@ -57,6 +58,21 @@ const INV_LAUNCH = portalLaunchSession('flna', 'haplotypes')
 // shrinks every bubble; the force figures pass `data.limits.bp` a little over
 // their window.
 const C4_WINDOW = 'chr6:31,980,000-32,050,000'
+
+// HPRC's SV-resolution graph through its segment index, as the page's fence
+// adds it
+const SV_GFA_TRACK = {
+  type: 'GraphTrack',
+  trackId: 'hprc_sv_gfa',
+  name: 'HPRC release 2 sv.gfa, the SV-resolution graph',
+  assemblyNames: ['hg38'],
+  adapter: {
+    type: 'GfaTabixAdapter',
+    uri: 'https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.anchored',
+    format: 2,
+    assemblyNameToPanSN: { hg38: 'GRCh38' },
+  },
+}
 
 // Starts left of LPA (160,531,482): a window inside one gene draws its label
 // off the left edge.
@@ -189,6 +205,8 @@ function cytobandLane() {
 // NA20809 hap 2, HPRC_ALLELE's donor. The portal config aliases every
 // haplotype by PanSN, so the node menu offers `Open in NA20809.2`.
 const HAPLOTYPE = 'NA20809.2'
+// its entry in the allele's Open in submenu, which lists every carrier
+const HAPLOTYPE_ITEM = `${HAPLOTYPE} — CM094351.1:`
 // HPRC_ALLELE's own span on the haplotype
 const HAPLOTYPE_ALLELE_LOCUS = 'CM094351.1:32,495,297-32,497,076'
 const HAPLOTYPE_GENES_TRACK = 'NA20809.2_cat_genes'
@@ -360,7 +378,7 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'pangenome/hprc_graph_anatomy',
-    url: sessionSpec(HPRC_CONFIG, {
+    url: sessionSpec(PORTAL_CONFIG, {
       views: [
         {
           type: 'LinearGenomeView',
@@ -370,9 +388,9 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
             hg38GeneLane(70),
             graphTrack(SEGMENTS_TRACK, {
               layout: { mode: 'force' },
-              height: 440,
-              // at a fixed height the pane cuts off the 32.7 kb loop under C4B
-              heightMode: 'grow',
+              height: 560,
+              heightMode: 'fit',
+              frame: 'cut',
               nodes: { encoding: { color: { field: 'position' } } },
               data: { limits: { bp: cutNear(70_000) } },
               // a route chip sat over the C4A junction
@@ -385,44 +403,78 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     // No callout on the dashed link: the key names it.
     // Each leader meets its node near a right angle, so none reads as an edge.
     annotations: [
-      // s329770+ is the 20.6 kb reference node CYP21A2 sits on.
+      // the 21.7 kb reference node CYP21A2 and TNXB sit on
       {
         type: 'text',
         text: 'backbone',
         leader: true,
         fontSize: 20,
-        anchor: { graphNode: 's329770+' },
+        anchor: { graphNode: '163284855~163285921+' },
         dx: 60,
         dy: 90,
       },
-      // s348269+ is the 32.7 kb off-reference node under C4B. The other 32.7 kb
-      // one, s352179+, lies past the pane's left edge.
+      // a 32.7 kb C4-CYP21-TNX module off the reference beside C4B
       {
         type: 'text',
         text: 'allele',
         leader: true,
         fontSize: 20,
-        anchor: { graphNode: 's348269+' },
-        dx: 95,
-        dy: 40,
+        anchor: { graphNode: 'ins:163283873:32699:163284646+' },
+        dx: 110,
+        dy: 70,
       },
-      // s329768+ is the reference wall of the lens under C4B, where a 6.3 kb
-      // path and a short one part and rejoin.
+      // the 6.3 kb HERV-K in C4B, which the haplotypes that skip it make a
+      // bubble of
       {
         type: 'text',
         text: 'bubble',
         leader: true,
         fontSize: 20,
-        anchor: { graphNode: 's329768+' },
-        dx: 130,
-        dy: 0,
+        anchor: { graphNode: '163284570~163284645+' },
+        dx: -170,
+        dy: 70,
       },
     ],
     readySelector: GRAPH_DRAWN,
     readyTimeout: 120000,
     allowUnsettled: true,
     viewportWidth: 1000,
-    viewportHeight: 1000,
+    viewportHeight: 900,
+    tooltip: 'hide',
+  },
+  // The launch's graph, read from the base-level graph's walk file, over the
+  // SV-resolution sv.gfa HPRC also publishes, which the page adds as a track
+  {
+    mode: 'url',
+    name: 'pangenome/hprc_graph_sources',
+    url: sessionSpec(PORTAL_CONFIG, {
+      sessionTracks: [SV_GFA_TRACK],
+      views: [
+        {
+          type: 'LinearGenomeView',
+          assembly: 'hg38',
+          loc: C4_WINDOW,
+          tracks: [
+            hg38GeneLane(70),
+            graphTrack(SEGMENTS_TRACK, {
+              layout: { mode: 'force' },
+              height: 400,
+              bubbles: { show: false },
+            }),
+            graphTrack(SV_GFA_TRACK.trackId, {
+              layout: { mode: 'force' },
+              height: 400,
+              bubbles: { show: false },
+            }),
+          ],
+        },
+      ],
+    }),
+    readySelector: GRAPH_DRAWN,
+    readyTimeout: 180000,
+    allowUnsettled: true,
+    viewportWidth: 1000,
+    viewportHeight: 1100,
     tooltip: 'hide',
   },
   // No graph pane: nothing draws a node's orientation yet, so the force layout
@@ -485,7 +537,7 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'pangenome/hprc_lpa_kiv2',
-    url: sessionSpec(HPRC_CONFIG, {
+    url: sessionSpec(PORTAL_CONFIG, {
       sessionTracks: [HG38_UNIPROT_DOMAINS_TRACK],
       views: [
         {
@@ -522,18 +574,18 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     viewportHeight: 1170,
     tooltip: 'hide',
     annotations: [
-      // s343607+ is HG02391#2's 68 kb segment, the widest loop; the leader
-      // comes in level, under the array's chip.
+      // the walk file's widest folded loop, 110.9 kb; the leader comes in
+      // level, under the array's chip
       {
         type: 'text',
-        text: 'kringle copies on one haplotype, absent from GRCh38',
+        text: 'kringle copies absent from GRCh38',
         fontSize: 18,
         maxWidth: 340,
         leader: true,
-        anchor: { graphNode: 's343607+' },
+        anchor: { graphNode: 'ins:165804416:5545+' },
         textAlign: 'end',
         dx: -137,
-        dy: -6,
+        dy: 50,
       },
       // No pill: every spot beside the box covered another bubble's label.
       {
@@ -621,34 +673,19 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     readySelector: GRAPH_DRAWN,
     readyTimeout: 180000,
     viewportWidth: 1100,
-    viewportHeight: 1232,
+    viewportHeight: 930,
     tooltip: 'hide',
     stages: [
-      {
-        viewportHeight: 660,
-        actions: [
-          { type: 'delay', ms: 2000 },
-          { type: 'rightclick', anchor: { graphNode: HPRC_ALLELE } },
-          { type: 'waitForText', text: `Open in ${HAPLOTYPE}` },
-        ],
-        annotations: [
-          {
-            type: 'circle',
-            anchor: { graphNode: HPRC_ALLELE },
-            radius: 20,
-            strokeWidth: 3,
-          },
-          { type: 'box', anchor: { text: `Open in ${HAPLOTYPE}` } },
-        ],
-      },
       {
         url: MHC_FORCE_LAUNCH,
         viewportHeight: 930,
         actions: [
           { type: 'delay', ms: 2000 },
           { type: 'rightclick', anchor: { graphNode: HPRC_ALLELE } },
-          { type: 'waitForText', text: `Open in ${HAPLOTYPE}` },
-          { type: 'click', text: `Open in ${HAPLOTYPE}` },
+          { type: 'waitForText', text: 'Open in' },
+          { type: 'hover', text: 'Open in' },
+          { type: 'waitForText', text: HAPLOTYPE_ITEM },
+          { type: 'click', text: HAPLOTYPE_ITEM },
           {
             type: 'waitForSelector',
             selector: HAPLOTYPE_GENES_READY,
