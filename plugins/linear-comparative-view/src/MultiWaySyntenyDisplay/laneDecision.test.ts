@@ -780,8 +780,8 @@ describe('the placement', () => {
   const first = settle(collinear)
   const previous = new Map([['peach', first]])
 
-  test('holds while its frame still shows what it placed', () => {
-    for (const bp of [12, 125]) {
+  test('holds while its frame still shows what it placed, near the anchor', () => {
+    for (const bp of [12, 50]) {
       const held = settle(shifted(bp), previous)
       expect(held.pivotLaneBp).toBe(first.pivotLaneBp)
       expect(held.pivotAnchor).toEqual(first.pivotAnchor)
@@ -798,6 +798,42 @@ describe('the placement', () => {
       WIDTH,
     )
     expect(rowFrameX(frame, 500_000 + 530 + 700, WIDTH)).toBeCloseTo(px(530))
+  })
+
+  test('re-aligns once its median sits a sixteenth of the width from the anchor, all still on screen', () => {
+    const drifted = settle(shifted(125), previous)
+    expect(drifted.pivotLaneBp).not.toBe(first.pivotLaneBp)
+    expect(rowFrameX(frameOf(drifted), 500_000 + 530 + 125, WIDTH)).toBeCloseTo(
+      px(530),
+    )
+  })
+
+  describe('a held lane nudged off its alignment', () => {
+    const nudged = (dxPx: number) =>
+      nudgeDecision(first, dxPx, SPAN_BP / WIDTH, false)
+    const mateMids = [130, 330, 530, 730].map(start => 500_000 + start)
+
+    test('is kept as the same decision inside the bound', () => {
+      const near = nudged(-40)
+      expect(settle(collinear, new Map([['peach', near]]))).toBe(near)
+    })
+
+    test('re-aligns past the bound though everything it places is on screen', () => {
+      const far = nudged(-100)
+      const heldFrame = frameOf(far)
+      for (const bp of mateMids) {
+        const x = rowFrameX(heldFrame, bp, WIDTH)
+        expect(x).toBeGreaterThan(0)
+        expect(x).toBeLessThan(WIDTH)
+      }
+      const realigned = settle(collinear, new Map([['peach', far]]))
+      expect(realigned).not.toBe(far)
+      for (const bp of mateMids) {
+        expect(rowFrameX(frameOf(realigned), bp, WIDTH)).toBeCloseTo(
+          px(bp - 500_000),
+        )
+      }
+    })
   })
 
   test('a zoom that changes the rung keeps the pivot while the frame still shows the content', () => {

@@ -114,6 +114,8 @@ const ALSO_ON_SHARE = 0.2
 const ALSO_ON_MAX = 3
 // relative, since a lane aligned on its median can overhang its frame
 const HOLD_COVERAGE = 0.9
+// of the width, how far a held lane's median may sit from its reference's
+const HOLD_DRIFT = 1 / 16
 
 function mid(p: MultiWayPlacement) {
   return (p.start + p.end) / 2
@@ -495,21 +497,30 @@ function alignFrameTo(
   frame: RowFrame,
   width: number,
 ): RowFrame {
+  const shift =
+    ((frame.flipped ? 1 : -1) *
+      offsetFrom(upperX, lane, frame, width) *
+      (frame.max - frame.min)) /
+    width
+  return shift
+    ? { ...frame, min: frame.min + shift, max: frame.max + shift }
+    : frame
+}
+
+/** px the reference draws the lane's shared groups right of `frame`; 0 if none */
+function offsetFrom(
+  reference: Map<string, number>,
+  lane: LanePlacement[],
+  frame: RowFrame,
+  width: number,
+) {
   const samples = lane.flatMap(p => {
-    const x = upperX.get(p.group.key)
+    const x = reference.get(p.group.key)
     return x === undefined
       ? []
       : [{ value: x - rowFrameX(frame, p.center, width), weight: p.weight }]
   })
-  if (!samples.length) {
-    return frame
-  }
-  const shift =
-    ((frame.flipped ? 1 : -1) *
-      weightedMedian(samples) *
-      (frame.max - frame.min)) /
-    width
-  return { ...frame, min: frame.min + shift, max: frame.max + shift }
+  return samples.length ? weightedMedian(samples) : 0
 }
 
 function holdsFit(frame: RowFrame, rung: number) {
@@ -766,6 +777,8 @@ export function decideLaneFrames({
       if (
         weightInside(drawnPlacements, heldFrame) >=
           HOLD_COVERAGE * weightInside(drawnPlacements, aligned) &&
+        Math.abs(offsetFrom(reference, drawnPlacements, heldFrame, width)) <=
+          HOLD_DRIFT * width &&
         (!isPieceLane(assemblyName) || holdsFit(heldFrame, rung))
       ) {
         decision = sameDecision(held, carried) ? held : carried
