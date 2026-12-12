@@ -482,6 +482,8 @@ to 2.7 ms with 15 lanes of Arabidopsis pangenes, from 17 to 4.1 ms with 26, and
 from 15 to 3.3 ms over nine lanes of hg38 liftOver with 920 genes. Pans were
 unchanged. Mid-gesture, arrowheads and label spacing stretch by up to the 1.25x
 bound.
+[MULTIWAY_SYNTENY_DISPLAY.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/MULTIWAY_SYNTENY_DISPLAY.md)
+has the rule and the measurement.
 
 ### Hover picking in a synteny view
 
