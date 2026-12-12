@@ -470,6 +470,19 @@ hierarchy and pruning per keystroke, preserving node identity so memoized items
 bail out, and resolving each track's name and categories once instead of per
 keystroke.
 
+### A multi-way zoom draws a stamped layout
+
+The multi-way synteny track lays its lanes, gene glyphs, ribbons and gene labels
+out at one zoom and draws every frame of a zoom gesture through a per-lane scale
+and shift, laying out again only past 1.25x of that zoom or when the view stands
+still. The gene labels follow the same map through each lane row's CSS
+variables, so a zoom frame restyles one element per lane and renders no label.
+In a production build, the median zoom frame's main-thread script fell from 8.5
+to 2.7 ms with 15 lanes of Arabidopsis pangenes, from 17 to 4.1 ms with 26, and
+from 15 to 3.3 ms over nine lanes of hg38 liftOver with 920 genes. Pans were
+unchanged. Mid-gesture, arrowheads and label spacing stretch by up to the 1.25x
+bound.
+
 ### Hover picking in a synteny view
 
 A hover over a synteny view must find which alignment is under the pointer. It
