@@ -5,7 +5,6 @@ import { getFeatureName } from '@jbrowse/plugin-features'
 import { LaneGene } from './geneGlyph.ts'
 import { GENE_LABEL_FONT_PX, placeLaneLabels } from './laneLabels.ts'
 import { frameSpans } from './layoutMultiWay.ts'
-import { drawnLeftPx } from './multiwayRenderTypes.ts'
 
 import type { RowFrame } from './layoutMultiWay.ts'
 import type { Feature } from '@jbrowse/core/util'
@@ -325,10 +324,4 @@ describe('placeLaneLabels', () => {
       place({ a: [gene('OUTERGENE', 100, 200), gene('INNERGENE', 110, 175)] }),
     ).toEqual(['INNERGENE'])
   })
-})
-
-test('a label on a lane mid-flip starts at its box’s left end on screen', () => {
-  const mirror = { scale: -1, offset: 800 }
-  expect(drawnLeftPx(mirror, 100, 40)).toBe(660)
-  expect(drawnLeftPx({ scale: 1, offset: 0 }, 100, 40)).toBe(100)
 })

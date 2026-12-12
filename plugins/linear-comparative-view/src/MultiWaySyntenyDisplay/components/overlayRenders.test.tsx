@@ -12,8 +12,7 @@ import type * as LaneHeaderModule from '../laneHeader.ts'
 import type { MultiWaySyntenyDisplayModel } from '../model.ts'
 import type * as DisplayUi from '@jbrowse/display-ui'
 import type * as MobxReact from 'mobx-react'
-import type * as React from 'react'
-import type { ComponentProps } from 'react'
+import type { ComponentProps, createElement as CreateElement } from 'react'
 
 const mockRenders = { rows: 0, labels: 0 }
 
@@ -30,7 +29,9 @@ jest.mock('../laneHeader.ts', () => {
 
 jest.mock('@jbrowse/display-ui', () => {
   const actual = jest.requireActual<typeof DisplayUi>('@jbrowse/display-ui')
-  const { createElement } = jest.requireActual<typeof React>('react')
+  const { createElement } = jest.requireActual<{
+    createElement: typeof CreateElement
+  }>('react')
   const { observer } = jest.requireActual<typeof MobxReact>('mobx-react')
   return {
     ...actual,
@@ -145,8 +146,8 @@ test('a scroll renders no header row and no gene label, and moves their one cont
     'translateY(-40px)',
   )
   expect(
-    screen.getAllByTestId('multiway-gene-label')[0]!.parentElement!.style
-      .transform,
+    screen.getAllByTestId('multiway-gene-label')[0]!.parentElement!
+      .parentElement!.style.transform,
   ).toBe('translate(0px, -40px)')
 })
 
@@ -164,7 +165,15 @@ test("one lane's header change renders that row alone", async () => {
   expect(mockRenders.rows).toBe(1)
 })
 
-test("a lane's slide renders that lane's gene labels alone, a pinned one elsewhere included", async () => {
+function laneRows() {
+  return [
+    ...screen
+      .getByTestId('multiway-gene-labels')
+      .querySelectorAll<HTMLElement>('div'),
+  ].filter(e => e.style.getPropertyValue('--lane-scale'))
+}
+
+test("a lane's slide renders no gene label and moves that lane's row alone", async () => {
   const display = await stackWithGenes()
   const pinnable = display.ribbonGeometry.targets.find(
     target => target.groupKey !== undefined,
@@ -178,13 +187,36 @@ test("a lane's slide renders that lane's gene labels alone, a pinned one elsewhe
   expect(screen.getAllByText(pinned.text).some(e => e.style.fontWeight)).toBe(
     true,
   )
+  const rows = laneRows()
+  const offsets = () =>
+    rows.map(row => row.style.getPropertyValue('--lane-offset'))
+  const before = offsets()
 
   act(() => {
     display.setLaneDragPx(display.laneStack.lanes[slid]!.assemblyName, 12)
   })
-  const onSlidLane = placedLabels(display).filter(label => label.row === slid)
-  expect(onSlidLane.length).toBeGreaterThan(0)
-  expect(mockRenders.labels).toBe(onSlidLane.length)
+  expect(mockRenders.labels).toBe(0)
+  expect(offsets().filter((offset, i) => offset !== before[i])).toEqual([
+    '12px',
+  ])
+})
+
+test('a zoom step inside the stamp renders no gene label and rescales every row', async () => {
+  const display = await stackWithGenes()
+  renderOverlays(display)
+  const rows = laneRows()
+  expect(rows.length).toBeGreaterThan(1)
+
+  act(() => {
+    display.lgv.zoomTo(display.lgv.bpPerPx * 0.9)
+  })
+  expect(display.viewScale).toBeCloseTo(1 / 0.9)
+  expect(mockRenders.labels).toBe(0)
+  for (const row of rows) {
+    expect(Number(row.style.getPropertyValue('--lane-scale'))).toBeCloseTo(
+      1 / 0.9,
+    )
+  }
 })
 
 test('a lane dragged while the stack is scrolled drops on the lane under the pointer', async () => {
