@@ -201,7 +201,7 @@ test("a lane's slide renders no gene label and moves that lane's row alone", asy
   ])
 })
 
-test('a zoom step inside the stamp renders no gene label and rescales every row', async () => {
+test('a zoom step inside the stamp renders no header row and no gene label, and rescales every lane row', async () => {
   const display = await stackWithGenes()
   renderOverlays(display)
   const rows = laneRows()
@@ -211,7 +211,7 @@ test('a zoom step inside the stamp renders no gene label and rescales every row'
     display.lgv.zoomTo(display.lgv.bpPerPx * 0.9)
   })
   expect(display.viewScale).toBeCloseTo(1 / 0.9)
-  expect(mockRenders.labels).toBe(0)
+  expect(mockRenders).toEqual({ rows: 0, labels: 0 })
   for (const row of rows) {
     expect(Number(row.style.getPropertyValue('--lane-scale'))).toBeCloseTo(
       1 / 0.9,
