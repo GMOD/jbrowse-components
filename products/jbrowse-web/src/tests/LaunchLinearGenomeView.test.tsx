@@ -60,6 +60,27 @@ test('shows whole genome when no loc is specified', async () => {
   }, delay)
 }, 60000)
 
+test('a loc with no assembly opens the one assembly the config has', async () => {
+  const { findByText, findByPlaceholderText } = render(
+    <App search="?config=test_data/volvox/config_main_thread.json&loc=ctgA:6000-7000&tracks=volvox_bam_pileup" />,
+  )
+
+  const elt = await findByPlaceholderText('Search for location', {}, delay)
+  await waitFor(() => {
+    expect((elt as HTMLInputElement).value).toBe('ctgA:6,000..7,000')
+  }, delay)
+  await findByText('volvox-sorted.bam (contigA LinearPileupDisplay)')
+}, 60000)
+
+test('a loc with no assembly on a config with several says so', async () => {
+  jest.spyOn(console, 'error').mockImplementation()
+  const { findByText } = render(
+    <App search="?config=test_data/volvox/config.json&loc=ctgA:6000-7000" />,
+  )
+
+  await findByText(/this session has 10 \(volvox, volvox2, /, {}, delay)
+}, 60000)
+
 test('spec url with multiple tracks opens the view and shows every track', async () => {
   // mirrors the "Volvox (genes + multi-wiggle + BAM)" no-config sample link:
   // a spec session carrying a loc plus several tracks. guards the
