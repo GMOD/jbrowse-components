@@ -588,7 +588,7 @@ Open the bovine super-pangenome and its callset, and stack its assemblies as lan
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_cattle/
 
 - https://hgdownload.soe.ucsc.edu/goldenPath/bosTau9/bigZips/bosTau9.2bit
-- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_nonhuman.json
+- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_cattle.json
 - https://jbrowse.org/demos/bovine_lanes/ANG.chrom.sizes
 - https://jbrowse.org/demos/bovine_lanes/bovine_lanes.kit.paf
 - https://jbrowse.org/demos/bovine_lanes/genes/ANG.gff3.gz
@@ -606,7 +606,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_celegans/
 
 - https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.2bit
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/celegans_synteny_loci.json
-- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_nonhuman.json
+- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_celegans.json
 - https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.bubbles.bed.gz
 - https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.fold10000.graph.bed.gz
 - https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz
@@ -643,7 +643,7 @@ Load a Drosophila melanogaster pangenome graph and a callset with one row per as
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_fly/
 
 - https://hgdownload.soe.ucsc.edu/goldenPath/dm6/bigZips/dm6.2bit
-- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_nonhuman.json
+- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_fly.json
 - https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.bubbles.bed.gz
 - https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.fold10000.graph.bed.gz
 - https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.vcf.gz
@@ -712,7 +712,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_mouse/
 
 - https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.2bit
 - https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.fa.gz
-- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_nonhuman.json
+- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_mouse.json
 - https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.bubbles.bed.gz
 - https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.fold10000.graph.bed.gz
 - https://jbrowse.org/ucsc/mm39/config-staging.json
@@ -744,7 +744,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_rice/
 
 - https://hgdownload.soe.ucsc.edu/hubs/GCF/034/140/825/GCF_034140825.1/GCF_034140825.1.2bit
 - https://hgdownload.soe.ucsc.edu/hubs/GCF/034/140/825/GCF_034140825.1/bbi/GCF_034140825.1_ASM3414082v1.ncbiRefSeq.bb
-- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_nonhuman.json
+- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_rice.json
 - https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.bubbles.bed.gz
 - https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.fold10000.graph.bed.gz
 - https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.vcf.gz
