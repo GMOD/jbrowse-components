@@ -384,6 +384,7 @@ interface MultiWayVolatiles {
   clickedTarget: RibbonRef | undefined
   laneDecisions: Map<string, LaneDecision | undefined>
   renderOriginPx: number
+  renderBpPerPx: number
   laneTransitions: Map<string, LaneTransition>
   laneMotionClockMs: number
   laneMotionHalfway: ReadonlySet<string>
@@ -428,6 +429,9 @@ const SCALE_COLUMN_PX = Math.ceil(measureText('8.88Mbp', LABEL_FONT_SIZE)) + 4
 
 // one line of the key's row, and the close button at its end
 const KEY_CLOSE_PX = 16
+
+// how far a zoom stretches the stack before it is laid out again
+const ZOOM_RESTAMP_FACTOR = 1.25
 
 /**
  * #stateModel MultiWaySyntenyDisplay
@@ -508,6 +512,12 @@ export function stateModelFactory(
        * the view's `offsetPx` the stack was last laid out against
        */
       renderOriginPx: 0,
+      /**
+       * #volatile
+       * the view's `bpPerPx` the stack was last laid out at; 0 before the
+       * first layout
+       */
+      renderBpPerPx: 0,
       /** #volatile */
       laneTransitions: new Map(),
       /** #volatile */
@@ -1170,6 +1180,14 @@ export function stateModelFactory(
         const view = self.lgv
         return view.initialized ? self.canvasWidthPx * view.bpPerPx : 0
       },
+      /**
+       * #getter
+       * the zoom the stack is laid out at, which a gesture draws through
+       * `viewScale` until a restamp
+       */
+      get stackBpPerPx() {
+        return self.renderBpPerPx > 0 ? self.renderBpPerPx : self.lgv.bpPerPx
+      },
     }))
     .actions(laneOrderHoldActions)
     .actions(laneSelectionActions)
@@ -1273,8 +1291,12 @@ export function stateModelFactory(
         return self.windowGroups.fit
       },
       /** #getter */
+      get stackBpSpan() {
+        return self.lgv.initialized ? self.canvasWidthPx * self.stackBpPerPx : 0
+      },
+      /** #getter */
       get tickIntervalBp() {
-        return tickIntervalFor(self.visibleBpSpan)
+        return tickIntervalFor(this.stackBpSpan)
       },
       /**
        * #getter
@@ -1374,11 +1396,46 @@ export function stateModelFactory(
       },
       /**
        * #getter
-       * the px the view has scrolled since the stack was laid out
+       * how much the view has zoomed in since the stack was laid out
+       */
+      get viewScale() {
+        const view = self.lgv
+        return view.initialized ? self.stackBpPerPx / view.bpPerPx : 1
+      },
+      /**
+       * #getter
+       * where stack px 0 lands on screen, `viewScale` applied: the px the
+       * view has scrolled since the stack was laid out
        */
       get dragOffsetPx() {
         const view = self.lgv
-        return view.initialized ? self.renderOriginPx - view.offsetPx : 0
+        return view.initialized
+          ? this.viewScale * self.renderOriginPx - view.offsetPx
+          : 0
+      },
+      /**
+       * #getter
+       * stack px `x` lands on screen at `scale * x + offset`
+       */
+      get viewMap(): LaneMap {
+        return { scale: this.viewScale, offset: this.dragOffsetPx }
+      },
+      /**
+       * #getter
+       * whether the screen shows stack px the stack did not lay out
+       * (`stackReach`), or a zoom has stretched it past `ZOOM_RESTAMP_FACTOR`
+       */
+      get stackStale() {
+        const { scale, offset } = this.viewMap
+        const width = self.canvasWidthPx
+        const [lo, hi] = stackReach(width)
+        return (
+          self.lgv.initialized &&
+          (scale > ZOOM_RESTAMP_FACTOR ||
+            scale < 1 / ZOOM_RESTAMP_FACTOR ||
+            -offset / scale < lo ||
+            (width - offset) / scale > hi)
+        )
       },
       /** #getter */
       get anchorReversed() {
@@ -1406,17 +1463,11 @@ export function stateModelFactory(
       },
       /**
        * #getter
-       * the live view, laid out against `renderOriginPx`, as the lanes draw
-       * against it
+       * the view at `stackBpPerPx`, laid out against `renderOriginPx`, as the
+       * lanes draw against it
        */
       get anchorStage(): AnchorStage {
-        return {
-          layout: self.lgv,
-          originPx: self.renderOriginPx,
-          width: self.canvasWidthPx,
-          anchorReversed: self.anchorReversed,
-          canon: self.anchorCanon,
-        }
+        return this.anchorStageAt(self.renderOriginPx, self.stackBpPerPx)
       },
       /**
        * #method
@@ -1672,13 +1723,16 @@ export function stateModelFactory(
           decisions: Map<string, LaneDecision | undefined>,
         ) {
           const previous = self.laneDecisions
+          const { bpPerPx } = self.lgv
           if (
             originPx === self.renderOriginPx &&
+            bpPerPx === self.renderBpPerPx &&
             sameDecisions(previous, decisions)
           ) {
             return
           }
           self.renderOriginPx = originPx
+          self.renderBpPerPx = bpPerPx
           self.laneDecisions = decisions
           const nowMs = morphClockMs()
           self.laneTransitions = laneTransitionsAfter({
@@ -1696,11 +1750,13 @@ export function stateModelFactory(
         },
         /**
          * #action
-         * lays the lanes out against where the view is now; a lane's position
-         * does not depend on the origin, only what the stack clips to does
+         * lays the lanes out against where the view is now and at its zoom; a
+         * lane's drawn position does not depend on the stamp, only what the
+         * stack clips to and how far a gesture stretches it do
          */
         restampOrigin() {
           self.renderOriginPx = self.lgv.offsetPx
+          self.renderBpPerPx = self.lgv.bpPerPx
         },
         /** #action */
         advanceAnimation(nowMs: number) {
@@ -1922,7 +1978,12 @@ export function stateModelFactory(
       /** #getter */
       get laneMaps(): ReadonlyMap<number, LaneMap> {
         const out = new Map<number, LaneMap>()
-        if (self.laneTransitions.size > 0 || self.laneDragPx.size > 0) {
+        const zoom = self.viewScale
+        if (
+          zoom !== 1 ||
+          self.laneTransitions.size > 0 ||
+          self.laneDragPx.size > 0
+        ) {
           const nowMs = self.laneMotionClockMs
           self.laneStack.lanes.forEach(({ assemblyName, frame }, row) => {
             const motion = self.laneTransitions.get(assemblyName)
@@ -1936,10 +1997,10 @@ export function stateModelFactory(
                   )
                 : undefined
             const dx = self.laneDragPx.get(assemblyName) ?? 0
-            if (moving || dx !== 0) {
+            if (moving || dx !== 0 || zoom !== 1) {
               out.set(row, {
-                scale: moving?.scale ?? 1,
-                offset: (moving?.offset ?? 0) + dx,
+                scale: zoom * (moving?.scale ?? 1),
+                offset: zoom * ((moving?.offset ?? 0) + dx),
               })
             }
           })
@@ -1987,7 +2048,7 @@ export function stateModelFactory(
         })
         return laneHeaderRows(
           lanes,
-          { bp: self.visibleBpSpan, px: self.canvasWidthPx },
+          { bp: self.stackBpSpan, px: self.canvasWidthPx },
           self.anchorLocString,
           self.inlineLaneNames ? self.laneStack.glyphHeight : undefined,
           self.againstAnchor,
@@ -2264,7 +2325,12 @@ export function stateModelFactory(
       anchorTickXsAt(width: number): number[] {
         const step = self.tickIntervalBp
         return self.lgv.initialized && step > 0
-          ? axisTickXs(self.lgv, step, stackReach(width), self.renderOriginPx)
+          ? axisTickXs(
+              self.anchorStage.layout,
+              step,
+              stackReach(width),
+              self.renderOriginPx,
+            )
           : []
       },
       /** #getter */
@@ -2785,7 +2851,7 @@ export function stateModelFactory(
        * px; a payload whose lane or contig no longer draws is left out
        */
       laneLayerPlacementsAt(stack: LaneStack, width: number) {
-        const view = self.lgv
+        const view = self.anchorStage.layout
         return laneLayerPlacementsOf({
           lanes: stack.lanes,
           heights: self.laneLayerHeights,
@@ -3198,7 +3264,7 @@ export function stateModelFactory(
             ? undefined
             : unelectedMatchAt(
                 lane,
-                unelectedStrip(lane, self.canvasWidthPx, self.dragOffsetPx),
+                unelectedStrip(lane, self.canvasWidthPx, self.viewMap),
                 x,
                 oy - lane.top,
               )

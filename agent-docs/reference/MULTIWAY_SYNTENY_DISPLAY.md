@@ -47,8 +47,12 @@ alignment empties one lane.
   lanes off a graph stack by structure, and the order is held until a fetch
   leaves the window (`holdLaneOrder`). Profile a contig on the strand holding
   most of its bp; the drawn strand comes from a vote the order feeds.
-- Lanes decide at the settled view (`coarseBpPerPx`, `coarseOffsetPx`) and draw
-  at the live one. Reading the live zoom costs a whole decision per frame.
+- Lanes decide at the settled view (`coarseBpPerPx`, `coarseOffsetPx`), lay out
+  at a stamped zoom (`renderBpPerPx`) and draw at the live one through
+  `viewMap`. Reading the live zoom costs a whole decision per frame, and laying
+  out at it the whole stack, cells and labels: a 15-lane zoom frame cost 24 ms
+  against a pan's 7. A still view, a zoom past 1.25x of the stamp
+  (`ZOOM_RESTAMP_FACTOR`) or a screen past `stackReach` lays out again.
 - Weigh the alignment median as the contig vote does (`voteEvidence`). By bp,
   one long gene slid the HOX lanes off their cluster.
 - A nameless record's group key is its id, so a source must mint the same id on

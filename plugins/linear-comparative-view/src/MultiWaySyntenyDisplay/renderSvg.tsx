@@ -36,21 +36,27 @@ function MultiWaySvgBody({
 }: LgvSvgBodyProps<MultiWaySyntenyDisplayModel>) {
   const palette = usePalette()
   const fontFamily = opts?.fontFamily || undefined
-  // canvasWidth here too: the lane blocks span it
-  const state = {
-    ...model.renderState,
-    canvasWidth,
-    hoveredFeatureId: 0,
-    clickedFeatureId: 0,
-    laneMaps: new Map(),
-  }
-  const { dragOffsetPx } = state
+  const { viewMap } = model
   const ink = bandInk().text
   const halo = bandGroundColor()
   // laid out across the export's width, which is the view's rather than the
   // track's, with the bands on the export theme's page, which need not be the
   // session's
   const figure = model.figureAt(canvasWidth, palette.background.paper)
+  // canvasWidth here too: the lane blocks span it
+  const state = {
+    ...model.renderState,
+    canvasWidth,
+    hoveredFeatureId: 0,
+    clickedFeatureId: 0,
+    laneMaps: new Map(
+      viewMap.scale === 1
+        ? []
+        : figure.labels.stack.lanes.map(
+            (_lane, row) => [row, { scale: viewMap.scale, offset: 0 }] as const,
+          ),
+    ),
+  }
   // drawn as the screen lays it out, less the key row's band above
   return (
     <g transform={`translate(0 ${-model.svgControlsStrip.height})`}>
@@ -92,7 +98,7 @@ function MultiWaySvgBody({
               figure.labels.stack,
               model.geneLabelPx,
               canvasWidth,
-              dragOffsetPx,
+              viewMap,
             )
           : []
         ).map(({ assemblyName, top, d }) => (
@@ -114,7 +120,7 @@ function MultiWaySvgBody({
           .map(label => (
             <SvgHaloText
               key={label.key}
-              x={label.left + dragOffsetPx}
+              x={viewMap.scale * label.left + viewMap.offset}
               y={label.top + GENE_LABEL_FONT_PX * TEXT_BASELINE_RATIO}
               fontSize={GENE_LABEL_FONT_PX}
               fill={ink}

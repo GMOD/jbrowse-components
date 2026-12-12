@@ -18,7 +18,7 @@ const LaneUnelectedMarks = observer(function LaneUnelectedMarks({
   model: MultiWaySyntenyDisplayModel
 }) {
   const ref = useRef<HTMLCanvasElement>(null)
-  const { canvasWidthPx: width, height, scrollTop, dragOffsetPx } = model
+  const { canvasWidthPx: width, height, scrollTop, viewMap } = model
   const lanes = model.unelectedLanes
   useEffect(() => {
     const ctx = ref.current?.getContext('2d')
@@ -32,13 +32,13 @@ const LaneUnelectedMarks = observer(function LaneUnelectedMarks({
         ctx.translate(0, lane.top - scrollTop)
         fillOffscreenMateMarks(
           ctx,
-          offscreenMateMarks([unelectedStrip(lane, width, dragOffsetPx)]),
+          offscreenMateMarks([unelectedStrip(lane, width, viewMap)]),
           markColor,
         )
         ctx.restore()
       }
     }
-  }, [lanes, width, height, scrollTop, dragOffsetPx])
+  }, [lanes, width, height, scrollTop, viewMap])
   const dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1
   return (
     <canvas

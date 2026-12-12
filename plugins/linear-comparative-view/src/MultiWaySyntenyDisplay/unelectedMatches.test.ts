@@ -106,7 +106,7 @@ test('a lane with no frame yet marks nothing', () => {
 
 test('a mark names the locus its matches sit at, and pins the anchor group', () => {
   const [peach] = unelectedLanesOf(stackOf(features, peachFrame), 0)
-  const strip = unelectedStrip(peach!, WIDTH, 0)
+  const strip = unelectedStrip(peach!, WIDTH, { scale: 1, offset: 0 })
   expect(unelectedMatchAt(peach!, strip, 240, 1)).toEqual({
     refName: 'Pp7',
     start: 50_000,
@@ -153,7 +153,7 @@ test('of one gene matching twice on a contig, a mark names the match nearer the 
       ),
       0,
     )
-    const strip = unelectedStrip(peach!, WIDTH, 0)
+    const strip = unelectedStrip(peach!, WIDTH, { scale: 1, offset: 0 })
     expect(unelectedMatchAt(peach!, strip, 680, 1)).toMatchObject({
       start: 50_000,
       count: 2,

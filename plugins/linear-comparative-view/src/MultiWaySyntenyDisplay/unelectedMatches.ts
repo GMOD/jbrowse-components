@@ -11,6 +11,7 @@ import { isPieceLane } from './copyLane.ts'
 import type { OffscreenMateLane } from '../LinearSyntenyDisplay/drawOffscreenMates.ts'
 import type { OffscreenMateData } from '../LinearSyntenyRPC/collectOffscreenMates.ts'
 import type { Lane, LaneStack } from './laneStack.ts'
+import type { LaneMap } from './multiwayRenderTypes.ts'
 import type { Feature } from '@jbrowse/core/util'
 
 /** `keys` holds each entry's anchor group key */
@@ -151,17 +152,17 @@ export function unelectedLanesOf(
     : []
 }
 
-/** `dragOffsetPx` shifts the marks with a pan in flight */
+/** `view` carries the marks with a pan or zoom in flight */
 export function unelectedStrip(
   { matches, anchorBpPerPx, markPx }: UnelectedLane,
   width: number,
-  dragOffsetPx: number,
+  view: LaneMap,
 ): OffscreenMateLane {
   return {
     datasets: [matches],
     mateBand: { lo: 0, hi: 0 },
-    bpPerPx: anchorBpPerPx,
-    offsetPx: -dragOffsetPx,
+    bpPerPx: anchorBpPerPx / view.scale,
+    offsetPx: -view.offset,
     side: 'top',
     width,
     height: 3 * markPx,
@@ -235,10 +236,10 @@ export function unelectedMarkPaths(
   stack: LaneStack,
   geneLabelPx: number,
   width: number,
-  dragOffsetPx: number,
+  view: LaneMap,
 ) {
   return unelectedLanesOf(stack, geneLabelPx).flatMap(lane => {
-    const d = offscreenMateMarks([unelectedStrip(lane, width, dragOffsetPx)])
+    const d = offscreenMateMarks([unelectedStrip(lane, width, view)])
       .flatMap(({ count, xs, widths, strip }) =>
         Array.from(
           { length: count },

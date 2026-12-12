@@ -359,14 +359,19 @@ function installLaneFrameDecision(self: MultiWaySyntenyDisplayModel) {
 }
 
 // The stack clips to a screen either side of its origin (`stackReach`), so a
-// view more than a screen from it would draw blank.
-function installOriginRestamp(self: MultiWaySyntenyDisplayModel) {
+// view more than a screen from it would draw blank, and a gesture draws it
+// stretched through `viewScale`, so a still view lays it out at its own zoom.
+function installOriginRestamp(
+  self: MultiWaySyntenyDisplayModel,
+  viewStill: () => boolean,
+) {
   addDisposer(
     self,
     reaction(
       () =>
         self.lgv.initialized &&
-        Math.abs(self.dragOffsetPx) > self.canvasWidthPx,
+        (self.stackStale ||
+          (viewStill() && self.renderBpPerPx !== self.lgv.bpPerPx)),
       stale => {
         if (stale) {
           self.restampOrigin()
@@ -498,8 +503,9 @@ export function doAfterAttach(self: MultiWaySyntenyDisplayModel) {
     },
     name: 'MultiWayClearHoverOnLaneRelayout',
   })
+  const viewStill = installViewStill(self)
   installLaneFrameDecision(self)
-  installOriginRestamp(self)
+  installOriginRestamp(self, viewStill)
   installFreezeExpiry(self)
   installAnimationDeadline(
     self,
@@ -521,7 +527,6 @@ export function doAfterAttach(self: MultiWaySyntenyDisplayModel) {
     lanes: () => self.fetchLaneSelection,
     readsLanesAgainstAnchor: true,
   })
-  const viewStill = installViewStill(self)
   installGlobalFetchAutorun(self, {
     ...fetchPhases(self),
     delay: 1000,

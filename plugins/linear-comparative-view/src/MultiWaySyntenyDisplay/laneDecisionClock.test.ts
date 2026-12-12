@@ -56,7 +56,7 @@ test('a zoom animation decides nothing until the view settles, and draws at the 
   expect(decisions()).toBe(before)
   const decision = display.laneDecisions.get('volvox_random')!
   const frame = display.rowFrames.get('volvox_random')!
-  expect(frame.max - frame.min).toBeCloseTo(
+  expect((frame.max - frame.min) / display.viewScale).toBeCloseTo(
     decision.rung * display.visibleBpSpan,
   )
   view.settleCoarseBlocks()

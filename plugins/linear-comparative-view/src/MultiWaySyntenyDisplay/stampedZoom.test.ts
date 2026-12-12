@@ -1,0 +1,295 @@
+import { SimpleFeature } from '@jbrowse/core/util'
+import { autorun, when } from 'mobx'
+
+import { LaneGene } from './geneGlyph.ts'
+import { laneStackOn } from './laneStage.ts'
+import { buildLaneCells, buildRibbonGeometry } from './multiwayGeometry.ts'
+import { createDisplayWithSession, heldSpecs } from './testEnv.ts'
+
+import type { MultiWaySyntenyDisplayModel } from './model.ts'
+
+jest.mock('./laneStage.ts', () => {
+  const actual = jest.requireActual('./laneStage.ts')
+  return { ...actual, laneStackOn: jest.fn(actual.laneStackOn) }
+})
+jest.mock('./multiwayGeometry.ts', () => {
+  const actual = jest.requireActual('./multiwayGeometry.ts')
+  return {
+    ...actual,
+    buildLaneCells: jest.fn(actual.buildLaneCells),
+    buildRibbonGeometry: jest.fn(actual.buildRibbonGeometry),
+  }
+})
+
+const LANES = 6
+const GENES_PER_LANE = 24
+const laneNames = Array.from({ length: LANES }, (_, i) => `strain${i}`)
+
+function laneGenes(lane: string) {
+  return Array.from(
+    { length: GENES_PER_LANE },
+    (_, i) =>
+      new LaneGene(
+        new SimpleFeature({
+          uniqueId: `${lane}-g${i}`,
+          name: `sym${i}`,
+          refName: 'ctgB',
+          start: 20_000 + i * 40,
+          end: 20_000 + i * 40 + 24,
+          strand: 1,
+          type: 'gene',
+          subfeatures: [
+            {
+              uniqueId: `${lane}-g${i}-cds`,
+              refName: 'ctgB',
+              start: 20_000 + i * 40,
+              end: 20_000 + i * 40 + 24,
+              type: 'CDS',
+            },
+          ],
+        }),
+      ),
+  )
+}
+
+function anchorFeatures() {
+  return laneNames.flatMap((lane, li) =>
+    [100, 250, 400, 550, 700].map(
+      (s, gi) =>
+        new SimpleFeature({
+          uniqueId: `${lane}-${gi}`,
+          name: `sym${gi}`,
+          refName: 'ctgA',
+          start: s,
+          end: s + 60,
+          strand: 1,
+          mate: {
+            assemblyName: lane,
+            refName: 'ctgB',
+            start: 20_000 + s + li,
+            end: 20_060 + s + li,
+          },
+        }),
+    ),
+  )
+}
+
+const builds = () => ({
+  stacks: jest.mocked(laneStackOn).mock.calls.length,
+  cells: jest.mocked(buildLaneCells).mock.calls.length,
+  ribbons: jest.mocked(buildRibbonGeometry).mock.calls.length,
+})
+
+async function stampedDisplays(copies: number) {
+  const { displays } = createDisplayWithSession({
+    trackAssemblyNames: ['volvox', ...laneNames],
+    geneTracks: [],
+    rpc: () => new Promise(() => {}),
+    copies,
+  })
+  const held = new Map(
+    laneNames.map(lane => [lane, { key: 'k0', genes: laneGenes(lane) }]),
+  )
+  for (const display of displays) {
+    display.setFeatures(anchorFeatures())
+    await when(() => display.laneDecisions.size === LANES, { timeout: 5000 })
+  }
+  for (const display of displays) {
+    display.setLaneGenes(held, heldSpecs(held), display.anchorAssemblyName)
+  }
+  const drawn = displays.map(display =>
+    autorun(() => {
+      void display.renderState
+      void display.renderCells
+    }),
+  )
+  return {
+    displays,
+    stop: () => {
+      for (const dispose of drawn) {
+        dispose()
+      }
+    },
+  }
+}
+
+// one display drawing as a screen does, each layout it builds recorded
+async function stampedDisplay() {
+  const { displays, stop } = await stampedDisplays(1)
+  const display = displays[0]!
+  const seen: {
+    stack: unknown
+    cells: unknown
+    ribbons: unknown
+    renderCells: unknown
+  }[] = []
+  const record = autorun(() => {
+    seen.push({
+      stack: display.laneStack,
+      cells: display.laneCells.cells,
+      ribbons: display.ribbonGeometry,
+      renderCells: display.renderCells,
+    })
+  })
+  return {
+    display,
+    view: display.lgv,
+    seen,
+    stop: () => {
+      record()
+      stop()
+    },
+  }
+}
+
+// two displays on one view: the first draws through its stamp, the second is
+// laid out afresh at whatever zoom a test asks
+async function stampedPair() {
+  const { displays, stop } = await stampedDisplays(2)
+  const [display, fresh] = displays
+  return { display: display!, fresh: fresh!, view: display!.lgv, stop }
+}
+
+function zoomSteps(
+  view: MultiWaySyntenyDisplayModel['lgv'],
+  factor: number,
+  steps: number,
+) {
+  for (let i = 0; i < steps; i++) {
+    view.zoomTo(view.bpPerPx * factor, view.width * 0.3)
+  }
+}
+
+// screen points at the middle of each gene the fresh display draws
+function geneCentres(display: MultiWaySyntenyDisplayModel) {
+  return display.laneStack.lanes.flatMap((_lane, row) => {
+    const cell = display.laneGlyphCells.get(`glyphs:${row}`)
+    const map = display.laneMaps.get(row) ?? { scale: 1, offset: 0 }
+    return cell?.kind === 'glyphs'
+      ? cell.data.hits.map(hit => ({
+          id: hit.feature.id(),
+          x:
+            map.scale * ((hit.x1 + hit.x2) / 2) +
+            map.offset +
+            display.dragOffsetPx,
+          y: (hit.y1 + hit.y2) / 2 - display.scrollTop,
+        }))
+      : []
+  })
+}
+
+function onScreen(display: MultiWaySyntenyDisplayModel) {
+  return ({ x }: { x: number }) => x > 4 && x < display.canvasWidthPx - 4
+}
+
+test('zoom steps inside the bound redraw through the map and build nothing', async () => {
+  const { display, view, seen, stop } = await stampedDisplay()
+  const before = builds()
+  const settled = seen.at(-1)!
+  const frames = seen.length
+
+  zoomSteps(view, 0.98, 10)
+  expect(display.viewScale).toBeGreaterThan(1.2)
+  expect(display.viewScale).toBeLessThan(1.25)
+  expect(display.laneMaps.size).toBe(LANES + 1)
+  expect(builds()).toEqual(before)
+  expect(seen.length).toBe(frames)
+  expect(seen.at(-1)).toBe(settled)
+  stop()
+})
+
+test('crossing the bound lays the stack out once, at the live zoom', async () => {
+  const { display, view, seen, stop } = await stampedDisplay()
+  zoomSteps(view, 0.98, 10)
+  const before = builds()
+  const mid = seen.at(-1)!
+
+  zoomSteps(view, 0.98, 2)
+  expect(display.viewScale).toBe(1)
+  expect(display.renderBpPerPx).toBe(view.bpPerPx)
+  expect(builds()).toEqual({
+    stacks: before.stacks + 1,
+    cells: before.cells + LANES + 1,
+    ribbons: before.ribbons + 1,
+  })
+  expect(seen.at(-1)!.stack).not.toBe(mid.stack)
+  stop()
+})
+
+test('a 2x zoom out in 30 steps lays the stack out a handful of times', async () => {
+  const { view, stop } = await stampedDisplay()
+  const before = builds().stacks
+  zoomSteps(view, 2 ** (1 / 30), 30)
+  const restamps = builds().stacks - before
+  expect(restamps).toBeGreaterThan(0)
+  expect(restamps).toBeLessThanOrEqual(4)
+  stop()
+})
+
+test('a zoom and pan never show stack px past the reach the stack laid out', async () => {
+  const { display, view, stop } = await stampedDisplay()
+  view.setNewView(view.bpPerPx / 8, 2000)
+  for (const [anchorPx, panPx] of [
+    [0, 0.6],
+    [view.width / 2, -0.6],
+    [view.width, 0.3],
+  ] as const) {
+    for (let i = 0; i < 20; i++) {
+      view.zoomTo(view.bpPerPx * 1.05, anchorPx)
+      view.horizontalScroll(panPx * display.canvasWidthPx)
+      const { scale, offset } = display.viewMap
+      const width = display.canvasWidthPx
+      expect(-offset / scale).toBeGreaterThanOrEqual(-width)
+      expect((width - offset) / scale).toBeLessThanOrEqual(2 * width)
+    }
+  }
+  stop()
+})
+
+test('a view standing still draws a stack laid out at its own zoom', async () => {
+  const { display, fresh, view, stop } = await stampedPair()
+  zoomSteps(view, 0.98, 10)
+  expect(display.viewScale).not.toBe(1)
+
+  await when(() => display.viewScale === 1, { timeout: 2000 })
+  expect(view.coarseBpPerPx).not.toBe(view.bpPerPx)
+  expect(display.renderBpPerPx).toBe(view.bpPerPx)
+  expect(display.laneMaps.size).toBe(0)
+  fresh.restampOrigin()
+  expect(display.dragOffsetPx).toBe(fresh.dragOffsetPx)
+  const spans = (d: MultiWaySyntenyDisplayModel) =>
+    d.laneStack.lanes.map(lane => ({
+      frame: lane.frame && { min: lane.frame.min, max: lane.frame.max },
+      spans: [...lane.placements].map(([key, p]) => [key, p.spans]),
+    }))
+  expect(spans(display)).toEqual(spans(fresh))
+  expect(geneCentres(display)).toEqual(geneCentres(fresh))
+  stop()
+})
+
+test('mid-gesture, a hit test and the hover ink land where a fresh layout puts them', async () => {
+  const { display, fresh, view, stop } = await stampedPair()
+  zoomSteps(view, 1.02, 10)
+  expect(display.viewScale).toBeLessThan(0.85)
+  fresh.restampOrigin()
+  expect(fresh.viewScale).toBe(1)
+
+  const centres = geneCentres(fresh).filter(onScreen(display))
+  expect(centres.length).toBeGreaterThan(LANES * 10)
+  for (const { id, x, y } of centres) {
+    expect(display.hitTest(x, y)?.feature.id()).toBe(id)
+  }
+
+  const hit = display.hitTest(centres[0]!.x, centres[0]!.y)!
+  const groupKey = [...display.laneStack.lanes[0]!.placements.keys()][2]
+  display.setHoverTarget({ ...hit, groupKey })
+  fresh.setHoverTarget({ ...hit, groupKey })
+  const ink = display.hoverInk
+  expect(ink.length).toBeGreaterThan(1)
+  fresh.hoverInk.forEach((rect, i) => {
+    expect(Math.abs(ink[i]!.left - rect.left)).toBeLessThanOrEqual(1)
+    expect(Math.abs(ink[i]!.width - rect.width)).toBeLessThanOrEqual(1)
+    expect(ink[i]!.top).toBe(rect.top)
+  })
+  stop()
+})
