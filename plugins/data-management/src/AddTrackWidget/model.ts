@@ -72,7 +72,7 @@ function createVolatileState() {
     // resolved value is `trackName`.
     altTrackName: undefined as string | undefined,
     altTrackType: '',
-    adapterHint: '',
+    adapterHint: undefined as string | undefined,
     textIndexTrack: true,
     textIndexingConf: undefined as IndexingAttr | undefined,
     mixinData: {} as Record<string, unknown>,
@@ -187,7 +187,7 @@ export default function f(pluginManager: PluginManager) {
       setTrackData(obj: FileLocation) {
         self.trackData = obj
         // Clear adapter hint when track data changes to force re-evaluation
-        self.adapterHint = ''
+        self.adapterHint = undefined
         // a detection belongs to the file it was made against, so a new main
         // file drops both the note and the index it filled in
         if (self.detectedIndexName !== undefined) {

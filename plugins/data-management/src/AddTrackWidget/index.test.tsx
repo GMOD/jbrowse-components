@@ -1,6 +1,7 @@
 import Plugin from '@jbrowse/core/Plugin'
 import PluginManager from '@jbrowse/core/PluginManager'
 import ViewType from '@jbrowse/core/pluggableElementTypes/ViewType'
+import { addAdapterGuesser } from '@jbrowse/core/util'
 import { types } from '@jbrowse/mobx-state-tree'
 import Alignments from '@jbrowse/plugin-alignments'
 import Hic from '@jbrowse/plugin-hic'
@@ -8,12 +9,13 @@ import Variants from '@jbrowse/plugin-variants'
 
 import stateModelFactory from './model.ts'
 
-function standardInitializer() {
+function standardInitializer(extraPlugins: Plugin[] = []) {
   const pluginManager = new PluginManager([
     new FakeViewPlugin(),
     new Alignments(),
     new Variants(),
     new Hic(),
+    ...extraPlugins,
   ])
   pluginManager.createPluggableElements()
   pluginManager.configure()
@@ -225,7 +227,7 @@ test('clearData resets all volatile state', () => {
   expect(widget.altTrackName).toBeUndefined()
   expect(widget.altTrackType).toBe('')
   expect(widget.altAssemblyName).toBe('')
-  expect(widget.adapterHint).toBe('')
+  expect(widget.adapterHint).toBeUndefined()
   expect(widget.textIndexTrack).toBe(true)
   expect(widget.textIndexingConf).toBeUndefined()
   expect(widget.mixinData).toEqual({})
@@ -246,7 +248,22 @@ test('setTrackData clears adapterHint for re-evaluation', () => {
     uri: 'test.vcf.gz',
     locationType: 'UriLocation',
   })
-  expect(widget.adapterHint).toBe('')
+  expect(widget.adapterHint).toBeUndefined()
+})
+
+class HintClaimingPlugin extends Plugin {
+  name = 'HintClaimingPlugin'
+  install(pluginManager: PluginManager) {
+    addAdapterGuesser(pluginManager, (_file, _index, adapterHint) =>
+      adapterHint === undefined ? undefined : { type: 'HintClaimed' },
+    )
+  }
+}
+
+test('an untouched adapter selector passes plugin guessers no hint', () => {
+  const { widget } = standardInitializer([new HintClaimingPlugin()])
+  widget.setTrackData({ uri: 'test.vcf.gz', locationType: 'UriLocation' })
+  expect(widget.trackAdapter?.type).toBe('VcfTabixAdapter')
 })
 
 test('setIndexTrackData keeps adapterHint', () => {

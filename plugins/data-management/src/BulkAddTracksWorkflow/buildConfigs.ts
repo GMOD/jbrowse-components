@@ -77,7 +77,7 @@ export function buildTrackConfigs({
 }): TrackConfRow[] {
   const { pluginManager } = getEnv(model)
   return pairs.map(pair => {
-    const adapter = guessAdapter(pair.file, pair.index, '', model)
+    const adapter = guessAdapter(pair.file, pair.index, undefined, model)
     const adapterType = adapter.type
     const trackType = guessTrackType(adapterType, model, pair.file)
     const name = getFileName(pair.file)
