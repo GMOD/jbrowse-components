@@ -25,7 +25,6 @@ import { autorun, observable, runInAction, when } from 'mobx'
 
 import { KIND_BASE } from '../LinearSyntenyRPC/syntenyKinds.ts'
 import { NO_OPS } from './alignmentOps.ts'
-import { copyLaneName } from './copyLane.ts'
 import { featureWidgetOf } from './featureWidget.ts'
 import { LaneGene } from './geneGlyph.ts'
 import { decideLaneFrames, frameFromDecision } from './laneDecision.ts'
@@ -3320,18 +3319,6 @@ test("each lane's color is its rows.colors pin, else its source's, else none, th
   })
   display.setLaneColor('HG1#1', undefined)
   expect(colors()).toEqual(['gold', 'red', 'blue', 'purple'])
-})
-
-test("a copy lane colored by its genome's pin offers no Reset; the genome lane does", () => {
-  const { display, session } = createDisplayWithSession()
-  display.setLaneColor('volvox_random', 'red')
-  const copy = copyLaneName('volvox_random', 'ctgB')
-  expect(display.laneColor(copy)).toBe('red')
-  display.openLaneColorDialog(copy)
-  display.openLaneColorDialog('volvox_random')
-  const [copyDialog, genomeDialog] = session.queuedDialogs.map(([, p]) => p)
-  expect(copyDialog?.onReset).toBeUndefined()
-  expect(genomeDialog?.onReset).toBeDefined()
 })
 
 test('the ribbon label table accumulates across fetches and re-keys on a mode pick', () => {
