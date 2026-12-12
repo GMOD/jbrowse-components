@@ -91,7 +91,7 @@ const ribbonLayer: RibbonLayer = {
 const state: MultiWayRenderState = {
   canvasWidth: WIDTH,
   canvasHeight: HEIGHT,
-  dragOffsetPx: DRAG,
+  viewMap: { scale: 1, offset: DRAG },
   scrollTopPx: 0,
   hoveredFeatureId: 0,
   clickedFeatureId: 0,
@@ -99,7 +99,7 @@ const state: MultiWayRenderState = {
   groundColor: '#fff',
   layers: new Map<number, MultiWayLayer>([
     [RIBBON_KEY, ribbonLayer],
-    [GLYPH_KEY, { kind: 'glyphs', key: 'glyphs:1', scrolled: true, row: 1 }],
+    [GLYPH_KEY, { kind: 'glyphs', key: 'glyphs:1', row: 1 }],
   ]),
 }
 
@@ -296,7 +296,7 @@ describe('a ribbon with one end off the canvas', () => {
   // the top lane slid 500px left: its end at -400..-300, the bottom's at 300..400
   const offLeft: MultiWayRenderState = {
     ...state,
-    dragOffsetPx: 0,
+    viewMap: { scale: 1, offset: 0 },
     laneMaps: new Map([[0, { scale: 1, offset: -500 }]]),
   }
 

@@ -24,7 +24,7 @@ import {
   layerBandTops,
 } from './laneLayers.ts'
 import { rowFrameX } from './layoutMultiWay.ts'
-import { drawnPx } from './multiwayRenderTypes.ts'
+import { drawnPx, screenMapOf } from './multiwayRenderTypes.ts'
 import { createDisplay, createDisplayWithSession } from './testEnv.ts'
 
 import type { HeldLaneLayer, LaneLayerFetchSpec } from './laneLayers.ts'
@@ -67,8 +67,13 @@ describe('a lane layer block', () => {
         const drag = -310
         const block = laneLayerBlockSpan(
           [rowFrameX(frame, start, WIDTH), rowFrameX(frame, end, WIDTH)],
-          map,
-          drag,
+          screenMapOf(
+            {
+              laneMaps: new Map([[0, map]]),
+              viewMap: { scale: 1, offset: drag },
+            },
+            0,
+          ),
         )
         expect(block.screenStartPx).toBeLessThan(block.screenEndPx)
         for (const bp of [start, 69_000_000, 69_123_456, end]) {
@@ -85,8 +90,7 @@ describe('a lane layer block', () => {
     const frame = frameOf(false)
     const block = laneLayerBlockSpan(
       [rowFrameX(frame, start, WIDTH), rowFrameX(frame, end, WIDTH)],
-      { scale: 1, offset: 0 },
-      200,
+      { scale: 1, offset: 200 },
     )
     expect(block.screenStartPx).toBeLessThanOrEqual(0)
     expect(block.screenEndPx).toBeGreaterThanOrEqual(WIDTH)

@@ -10,7 +10,7 @@ import type { PlacedLaneLabel } from '../laneLabels.ts'
 import type { MultiWaySyntenyDisplayModel } from '../model.ts'
 import type { ReactNode } from 'react'
 
-// a zoom or a slide restyles the lane's row alone, so no label renders
+// a slide or a lane's motion restyles its row alone, so no label renders
 const LabelRow = observer(function LabelRow({
   model,
   row,
@@ -44,7 +44,7 @@ const LaneLabel = observer(function LaneLabel({
       fontSize={GENE_LABEL_FONT_PX}
       halo={bandGroundColor()}
       style={{
-        left: `calc(var(--lane-scale) * ${left}px + var(--lane-offset) + min(0px, var(--lane-scale) * ${width}px))`,
+        left: `calc(var(--view-scale) * (var(--lane-scale) * ${left}px + var(--lane-offset)) + min(0px, var(--view-scale) * var(--lane-scale) * ${width}px))`,
         fontWeight: pinned ? 'bold' : undefined,
       }}
     >
@@ -53,7 +53,7 @@ const LaneLabel = observer(function LaneLabel({
   )
 })
 
-// a pan, a scroll or a zoom moves the offsets alone, so placement stays out of their observers
+// a pan, a scroll or a zoom restyles the container alone, so placement stays out of their observers
 const PlacedLabels = observer(function PlacedLabels({
   model,
 }: {
@@ -93,6 +93,8 @@ const LaneGeneLabels = observer(function LaneGeneLabels({
 }: {
   model: MultiWaySyntenyDisplayModel
 }) {
+  const { scale, offset } = model.viewMap
+  const viewMap: Record<`--${string}`, string> = { '--view-scale': `${scale}` }
   return (
     <div
       data-testid="multiway-gene-labels"
@@ -108,9 +110,10 @@ const LaneGeneLabels = observer(function LaneGeneLabels({
     >
       <div
         style={{
+          ...viewMap,
           position: 'absolute',
           inset: 0,
-          transform: `translate(${model.dragOffsetPx}px, ${-model.scrollTop}px)`,
+          transform: `translate(${offset}px, ${-model.scrollTop}px)`,
         }}
       >
         <PlacedLabels model={model} />

@@ -71,7 +71,7 @@ test('a zoom far from the left edge keeps the stack laid out where the view is',
   view.zoomTo(view.bpPerPx / 2)
   expect(view.offsetPx - offsetPx).toBeGreaterThan(display.canvasWidthPx)
   expect(decisions()).toBe(before)
-  expect(Math.abs(display.dragOffsetPx)).toBeLessThanOrEqual(
+  expect(Math.abs(display.viewMap.offset)).toBeLessThanOrEqual(
     display.canvasWidthPx,
   )
 })
@@ -81,11 +81,11 @@ test('a pan of more than a screen lays the stack out again and decides nothing',
   const view = display.lgv
   const before = decisions()
   view.horizontalScroll(display.canvasWidthPx / 2)
-  expect(display.dragOffsetPx).toBe(-display.canvasWidthPx / 2)
+  expect(display.viewMap.offset).toBe(-display.canvasWidthPx / 2)
   expect(view.horizontalScroll(2 * display.canvasWidthPx)).toBe(
     2 * display.canvasWidthPx,
   )
-  expect(Math.abs(display.dragOffsetPx)).toBeLessThanOrEqual(
+  expect(Math.abs(display.viewMap.offset)).toBeLessThanOrEqual(
     display.canvasWidthPx,
   )
   expect(decisions()).toBe(before)

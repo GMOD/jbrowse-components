@@ -421,16 +421,15 @@ export function laneLayerCellsOf({
 }
 
 /**
- * Stack px through the lane's map and the drag, sorted since a mirrored lane
- * hands the ends crossed.
+ * Stack px through the lane's screen map, sorted since a mirrored lane hands
+ * the ends crossed.
  */
 export function laneLayerBlockSpan(
   px: readonly [number, number],
   map: { scale: number; offset: number },
-  dragOffsetPx: number,
 ) {
-  const a = map.scale * px[0] + map.offset + dragOffsetPx
-  const b = map.scale * px[1] + map.offset + dragOffsetPx
+  const a = map.scale * px[0] + map.offset
+  const b = map.scale * px[1] + map.offset
   return {
     screenStartPx: Math.min(a, b),
     screenEndPx: Math.max(a, b),

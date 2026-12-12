@@ -77,8 +77,7 @@ export interface RibbonLayer {
 export interface GlyphLayer {
   kind: 'glyphs'
   key: string
-  scrolled: boolean
-  /** undefined for the bands */
+  /** undefined for the bands, which stay put as the view moves */
   row?: number
 }
 
@@ -96,7 +95,7 @@ export interface OutlineLayer {
   ribbon: RibbonLayer
 }
 
-/** `px` holds the ends in stack px, before the lane's map and the drag */
+/** `px` holds the ends in stack px, before the lane's screen map */
 export interface BarLayer {
   kind: 'bars'
   key: string
@@ -115,12 +114,16 @@ export interface BarLayer {
 export type MultiWayLayer = RibbonLayer | GlyphLayer | OutlineLayer | BarLayer
 
 export interface MultiWayRenderState extends FrameDimensions {
-  dragOffsetPx: number
-  /** the vertical twin of `dragOffsetPx`; every layer subtracts it */
+  /** stack px to screen px: the zoom and pan since the stack was laid out */
+  viewMap: LaneMap
+  /** the vertical twin of `viewMap.offset`; every layer subtracts it */
   scrollTopPx: number
   hoveredFeatureId: number
   clickedFeatureId: number
-  /** by lane row; an absent row is settled */
+  /**
+   * by lane row, a lane's motion and slide in stack px, under `viewMap`; an
+   * absent row is settled
+   */
   laneMaps: ReadonlyMap<number, LaneMap>
   /** the band cells' `background.paper`, so a gutter matches the lane above */
   groundColor: string
@@ -135,12 +138,22 @@ export type MultiWayRenderingBackend = PerRegionRenderingBackend<
 
 export function laneMapOf(
   state: Pick<MultiWayRenderState, 'laneMaps'>,
-  row: number | undefined,
+  row: number,
 ) {
-  return (
-    (row === undefined ? undefined : state.laneMaps.get(row)) ??
-    IDENTITY_LANE_MAP
-  )
+  return state.laneMaps.get(row) ?? IDENTITY_LANE_MAP
+}
+
+/** where a lane row's packed px lands on screen: `viewMap` after the lane's map */
+export function screenMapOf(
+  state: Pick<MultiWayRenderState, 'laneMaps' | 'viewMap'>,
+  row: number,
+): LaneMap {
+  const lane = laneMapOf(state, row)
+  const view = state.viewMap
+  return {
+    scale: view.scale * lane.scale,
+    offset: view.scale * lane.offset + view.offset,
+  }
 }
 
 export function drawnPx(map: LaneMap, px: number) {
@@ -157,8 +170,8 @@ export function ribbonParams(
   layer: RibbonLayer,
   state: MultiWayRenderState,
 ): SyntenyTrackRenderParams {
-  const top = laneMapOf(state, layer.rows[0])
-  const bottom = laneMapOf(state, layer.rows[1])
+  const top = screenMapOf(state, layer.rows[0])
+  const bottom = screenMapOf(state, layer.rows[1])
   return {
     yTop: layer.yTop - state.scrollTopPx,
     height: layer.height,
@@ -166,8 +179,8 @@ export function ribbonParams(
     fadeThinAlignments: MULTIWAY_FADE_THIN,
     hoveredFeatureId: state.hoveredFeatureId,
     clickedFeatureId: state.clickedFeatureId,
-    offsetPx0: -(top.offset + state.dragOffsetPx),
-    offsetPx1: -(bottom.offset + state.dragOffsetPx),
+    offsetPx0: -top.offset,
+    offsetPx1: -bottom.offset,
     bpPerPx0: 1 / top.scale,
     bpPerPx1: 1 / bottom.scale,
     drawCurves: layer.curves,
@@ -198,12 +211,11 @@ export function ribbonPickState(
 
 /** packed px; a reversed block is a lane drawn mirrored */
 export function glyphBlockRange(layer: GlyphLayer, state: MultiWayRenderState) {
-  const map = laneMapOf(state, layer.row)
-  const shift = layer.scrolled ? state.dragOffsetPx : 0
+  const map =
+    layer.row === undefined ? IDENTITY_LANE_MAP : screenMapOf(state, layer.row)
   const reversed = map.scale < 0
   const start =
-    PX_ORIGIN +
-    ((reversed ? state.canvasWidth : 0) - map.offset - shift) / map.scale
+    PX_ORIGIN + ((reversed ? state.canvasWidth : 0) - map.offset) / map.scale
   return {
     start,
     end: start + state.canvasWidth / Math.abs(map.scale),

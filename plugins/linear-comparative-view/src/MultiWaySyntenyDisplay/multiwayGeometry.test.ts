@@ -1261,7 +1261,7 @@ describe('a source stating each lane against the anchor alone', () => {
   const state = {
     canvasWidth: WIDTH,
     canvasHeight: HEIGHT,
-    dragOffsetPx: 0,
+    viewMap: { scale: 1, offset: 0 },
     scrollTopPx: 0,
     hoveredFeatureId: 0,
     clickedFeatureId: 0,

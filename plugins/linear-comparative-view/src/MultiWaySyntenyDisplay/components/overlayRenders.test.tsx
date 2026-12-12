@@ -10,11 +10,12 @@ import LaneHeaders from './LaneHeaders.tsx'
 
 import type * as LaneHeaderModule from '../laneHeader.ts'
 import type { MultiWaySyntenyDisplayModel } from '../model.ts'
+import type * as RenderTypes from '../multiwayRenderTypes.ts'
 import type * as DisplayUi from '@jbrowse/display-ui'
 import type * as MobxReact from 'mobx-react'
 import type { ComponentProps, createElement as CreateElement } from 'react'
 
-const mockRenders = { rows: 0, labels: 0 }
+const mockRenders = { rows: 0, labels: 0, laneRows: 0 }
 
 jest.mock('../laneHeader.ts', () => {
   const actual = jest.requireActual<typeof LaneHeaderModule>('../laneHeader.ts')
@@ -23,6 +24,19 @@ jest.mock('../laneHeader.ts', () => {
     labelBoxTop: (y: number) => {
       mockRenders.rows++
       return actual.labelBoxTop(y)
+    },
+  }
+})
+
+jest.mock('../multiwayRenderTypes.ts', () => {
+  const actual = jest.requireActual<typeof RenderTypes>(
+    '../multiwayRenderTypes.ts',
+  )
+  return {
+    ...actual,
+    laneMapOf: (...args: Parameters<typeof actual.laneMapOf>) => {
+      mockRenders.laneRows++
+      return actual.laneMapOf(...args)
     },
   }
 })
@@ -119,6 +133,7 @@ function renderOverlays(display: MultiWaySyntenyDisplayModel) {
   )
   mockRenders.rows = 0
   mockRenders.labels = 0
+  mockRenders.laneRows = 0
 }
 
 function placedLabels(display: MultiWaySyntenyDisplayModel) {
@@ -140,7 +155,7 @@ test('a scroll renders no header row and no gene label, and moves their one cont
     display.setScrollTop(40)
   })
   expect(display.scrollTop).toBe(40)
-  expect(mockRenders).toEqual({ rows: 0, labels: 0 })
+  expect(mockRenders).toEqual({ rows: 0, labels: 0, laneRows: 0 })
   expect(label.parentElement!.style.top).toBe(rowTop)
   expect(label.parentElement!.parentElement!.style.transform).toBe(
     'translateY(-40px)',
@@ -201,7 +216,7 @@ test("a lane's slide renders no gene label and moves that lane's row alone", asy
   ])
 })
 
-test('a zoom step inside the stamp renders no header row and no gene label, and rescales every lane row', async () => {
+test('a zoom step inside the stamp renders no header row, gene label or lane row, and rescales their one container', async () => {
   const display = await stackWithGenes()
   renderOverlays(display)
   const rows = laneRows()
@@ -211,11 +226,12 @@ test('a zoom step inside the stamp renders no header row and no gene label, and 
     display.lgv.zoomTo(display.lgv.bpPerPx * 0.9)
   })
   expect(display.viewScale).toBeCloseTo(1 / 0.9)
-  expect(mockRenders).toEqual({ rows: 0, labels: 0 })
+  expect(mockRenders).toEqual({ rows: 0, labels: 0, laneRows: 0 })
+  expect(
+    Number(rows[0]!.parentElement!.style.getPropertyValue('--view-scale')),
+  ).toBeCloseTo(1 / 0.9)
   for (const row of rows) {
-    expect(Number(row.style.getPropertyValue('--lane-scale'))).toBeCloseTo(
-      1 / 0.9,
-    )
+    expect(row.style.getPropertyValue('--lane-scale')).toBe('1')
   }
 })
 
@@ -224,7 +240,7 @@ test("a gene label starts at its box's left end on screen, on a mirrored lane to
   renderOverlays(display)
   const { left, width } = placedLabels(display)[0]!
   expect(screen.getAllByTestId('multiway-gene-label')[0]!.style.left).toBe(
-    `calc(var(--lane-scale) * ${left}px + var(--lane-offset) + min(0px, var(--lane-scale) * ${width}px))`,
+    `calc(var(--view-scale) * (var(--lane-scale) * ${left}px + var(--lane-offset)) + min(0px, var(--view-scale) * var(--lane-scale) * ${width}px))`,
   )
 })
 

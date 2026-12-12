@@ -247,9 +247,9 @@ import {
 import { multiwayBlocks } from './multiwayMarks.ts'
 import {
   drawnPx,
-  laneMapOf,
   packedPx,
   ribbonPickState,
+  screenMapOf,
 } from './multiwayRenderTypes.ts'
 import { REPEAT_NOTICE, showsRepeatNotice } from './repeatNotice.ts'
 import { RIBBON_GREY } from './ribbonColorConfigSchema.ts'
@@ -406,14 +406,13 @@ interface LaneLabelFigure {
 function drawnRect(
   map: LaneMap,
   [x1, x2]: Span,
-  dragOffsetPx: number,
   top: number,
   height: number,
 ): HighlightRect {
   const a = drawnPx(map, x1)
   const b = drawnPx(map, x2)
   return {
-    left: Math.min(a, b) + dragOffsetPx,
+    left: Math.min(a, b),
     top,
     width: Math.abs(b - a),
     height,
@@ -2018,15 +2017,14 @@ export function stateModelFactory(
       },
     }))
     .views(self => ({
-      /** #getter */
+      /**
+       * #getter
+       * a lane's motion and slide, which `viewMap` then draws; a slide is in
+       * screen px, so it divides out the zoom the view map applies
+       */
       get laneMaps(): ReadonlyMap<number, LaneMap> {
         const out = new Map<number, LaneMap>()
-        const zoom = self.viewScale
-        if (
-          zoom !== 1 ||
-          self.laneTransitions.size > 0 ||
-          self.laneDragPx.size > 0
-        ) {
+        if (self.laneTransitions.size > 0 || self.laneDragPx.size > 0) {
           const nowMs = self.laneMotionClockMs
           self.laneStack.lanes.forEach(({ assemblyName, frame }, row) => {
             const motion = self.laneTransitions.get(assemblyName)
@@ -2040,10 +2038,10 @@ export function stateModelFactory(
                   )
                 : undefined
             const dx = self.laneDragPx.get(assemblyName) ?? 0
-            if (moving || dx !== 0 || zoom !== 1) {
+            if (moving || dx !== 0) {
               out.set(row, {
-                scale: zoom * (moving?.scale ?? 1),
-                offset: zoom * (moving?.offset ?? 0) + dx,
+                scale: moving?.scale ?? 1,
+                offset: (moving?.offset ?? 0) + dx / self.viewScale,
               })
             }
           })
@@ -3079,14 +3077,14 @@ export function stateModelFactory(
       get namedLayers(): MultiWayLayer[] {
         const { lanes } = self.laneStack
         return [
-          { kind: 'glyphs', key: BANDS_KEY, scrolled: false },
+          { kind: 'glyphs', key: BANDS_KEY },
           ...self.ribbonGeometry.layers,
           ...self.tickGeometry.layers,
           ...(self.anchorRule ? [self.anchorRule.layer] : []),
           ...this.laneLayerCells.layers,
           ...lanes.flatMap((_lane, row): MultiWayLayer[] => [
-            { kind: 'glyphs', key: glyphsKey(row), scrolled: true, row },
-            { kind: 'glyphs', key: boxesKey(row), scrolled: true, row },
+            { kind: 'glyphs', key: glyphsKey(row), row },
+            { kind: 'glyphs', key: boxesKey(row), row },
           ]),
         ]
       },
@@ -3107,9 +3105,8 @@ export function stateModelFactory(
           : lanes.flatMap((lane, row) =>
               (lane.placements.get(hoveredGroupKey)?.spans ?? []).map(span =>
                 drawnRect(
-                  laneMapOf(self, row),
+                  screenMapOf(self, row),
                   span,
-                  self.dragOffsetPx,
                   lane.glyphTop - self.scrollTop,
                   glyphHeight,
                 ),
@@ -3123,9 +3120,8 @@ export function stateModelFactory(
           ? selected.flatMap((hits, row) =>
               hits.map(hit =>
                 drawnRect(
-                  laneMapOf(self, row),
+                  screenMapOf(self, row),
                   [hit.x1, hit.x2],
-                  self.dragOffsetPx,
                   hit.y1 - self.scrollTop,
                   hit.y2 - hit.y1,
                 ),
@@ -3238,7 +3234,7 @@ export function stateModelFactory(
         return {
           canvasWidth: self.canvasWidthPx,
           canvasHeight: self.height,
-          dragOffsetPx: self.dragOffsetPx,
+          viewMap: self.viewMap,
           scrollTopPx: self.scrollTop,
           hoveredFeatureId: self.hoveredFeatureId,
           clickedFeatureId: self.clickedFeatureId,
@@ -3374,7 +3370,7 @@ export function stateModelFactory(
           lane => oy >= lane.glyphTop && oy <= lane.glyphTop + glyphHeight,
         )
         if (row >= 0) {
-          const px = packedPx(laneMapOf(self, row), x - self.dragOffsetPx)
+          const px = packedPx(screenMapOf(self, row), x)
           for (const key of [boxesKey(row), glyphsKey(row)]) {
             const cell = self.laneGlyphCells.get(key)
             const hit =

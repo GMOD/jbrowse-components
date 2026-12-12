@@ -135,7 +135,7 @@ function tickOf(display: MultiWaySyntenyDisplayModel, mateStart: number) {
   const { matches, anchorBpPerPx } = lane
   const i = Array.from(matches.mateStarts).indexOf(mateStart)
   expect(i).toBeGreaterThanOrEqual(0)
-  const px = (bp: number) => bp / anchorBpPerPx + display.dragOffsetPx
+  const px = (bp: number) => bp / anchorBpPerPx + display.viewMap.offset
   return {
     x1: px(matches.starts[i]!),
     x2: px(matches.ends[i]!),

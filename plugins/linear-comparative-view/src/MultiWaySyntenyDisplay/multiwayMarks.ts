@@ -8,8 +8,8 @@ import { laneLayerBlockSpan } from './laneLayers.ts'
 import {
   MULTIWAY_OVERDRAW_PX,
   glyphBlockRange,
-  laneMapOf,
   ribbonParams,
+  screenMapOf,
 } from './multiwayRenderTypes.ts'
 
 import type {
@@ -92,11 +92,7 @@ function multiwayBlock(
       displayedRegionIndex: key,
       start: layer.start,
       end: layer.end,
-      ...laneLayerBlockSpan(
-        layer.px,
-        laneMapOf(state, layer.row),
-        state.dragOffsetPx,
-      ),
+      ...laneLayerBlockSpan(layer.px, screenMapOf(state, layer.row)),
     }
   } else if (layer.kind === 'glyphs') {
     return {

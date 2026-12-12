@@ -6,7 +6,7 @@ import { buildLanes, laneGeometry } from './laneStack.ts'
 import { groupFeatures } from './layoutMultiWay.ts'
 import { buildRibbonGeometry, glyphsKey } from './multiwayGeometry.ts'
 import { MULTIWAY_MARKS } from './multiwayMarks.ts'
-import { drawnPx, laneMapOf } from './multiwayRenderTypes.ts'
+import { drawnPx, screenMapOf } from './multiwayRenderTypes.ts'
 import { createDisplayWithSession, heldSpecs } from './testEnv.ts'
 
 import type { LaneDecision } from './laneDecision.ts'
@@ -226,10 +226,10 @@ describe.each([
     }
     redecide(display, after)
     const cell = display.laneGlyphCells.get(glyphsKey(1))!
-    const map = laneMapOf(display, 1)
+    const map = screenMapOf(display, 1)
     const data = cell.kind === 'glyphs' ? cell.data : undefined
-    const [a, b] = [data!.linePositions[0]!, data!.linePositions[1]!].map(
-      p => drawnPx(map, p - (1 << 20)) + display.dragOffsetPx,
+    const [a, b] = [data!.linePositions[0]!, data!.linePositions[1]!].map(p =>
+      drawnPx(map, p - (1 << 20)),
     )
     expect(Math.min(a!, b!)).toBeLessThanOrEqual(0)
     expect(Math.max(a!, b!)).toBeGreaterThanOrEqual(display.canvasWidthPx)
@@ -257,17 +257,17 @@ test('mid-flight the hit test, the hover ink and the selection ink sit on the dr
   }))
   const { startMs } = display.laneTransitions.get(C)!
   display.advanceAnimation(startMs + MORPH_DURATION_MS / 3)
-  const map = laneMapOf(display, 1)
+  const map = screenMapOf(display, 1)
   expect(Math.abs(map.scale)).toBeLessThan(1)
 
   const drawn = picture(display).rects
   const cell = display.laneGlyphCells.get(glyphsKey(1))!
   const hits = cell.kind === 'glyphs' ? cell.data.hits : []
   const hit = hits.find(h => {
-    const x = drawnPx(map, (h.x1 + h.x2) / 2) + display.dragOffsetPx
+    const x = drawnPx(map, (h.x1 + h.x2) / 2)
     return x > 50 && x < display.canvasWidthPx - 50
   })!
-  const x = drawnPx(map, (hit.x1 + hit.x2) / 2) + display.dragOffsetPx
+  const x = drawnPx(map, (hit.x1 + hit.x2) / 2)
   const y = hit.y1 + 2 - display.scrollTop
   const rect = drawn
     .filter(
@@ -277,7 +277,8 @@ test('mid-flight the hit test, the hover ink and the selection ink sit on the dr
   expect(rect).toBeDefined()
   expect(display.hitTest(x, y)?.feature.id()).toBe(hit.feature.id())
   expect(
-    display.hitTest((hit.x1 + hit.x2) / 2 + display.dragOffsetPx, y)?.feature,
+    display.hitTest(drawnPx(display.viewMap, (hit.x1 + hit.x2) / 2), y)
+      ?.feature,
   ).not.toBe(hit.feature)
 
   const trackId = display.laneSelectionTrackId(C)
@@ -297,7 +298,7 @@ test('mid-flight the hit test, the hover ink and the selection ink sit on the dr
   const [ink] = display.hoverInk.filter(
     r => r.top === display.laneStack.lanes[1]!.glyphTop - display.scrollTop,
   )
-  const ends = box.map(p => drawnPx(map, p) + display.dragOffsetPx)
+  const ends = box.map(p => drawnPx(map, p))
   expect(ink!.left).toBeCloseTo(Math.min(...ends), 6)
   expect(ink!.width).toBeCloseTo(Math.abs(ends[1]! - ends[0]!), 6)
 })

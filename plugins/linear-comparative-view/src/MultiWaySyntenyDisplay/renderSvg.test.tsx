@@ -110,7 +110,7 @@ test('the export prints gene names where the panned glyphs are', async () => {
   const before = labelX(await exported())
 
   view.horizontalScroll(-30)
-  expect(display.dragOffsetPx).toBe(30)
+  expect(display.viewMap.offset).toBe(30)
   await when(() => display.svgReady, { timeout: 5000 })
   expect(labelX(await exported()) - before).toBe(30)
 })

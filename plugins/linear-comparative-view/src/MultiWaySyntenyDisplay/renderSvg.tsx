@@ -47,7 +47,7 @@ function MultiWaySvgBody({
     clickedFeatureId: 0,
     laneMaps: new Map(),
   }
-  const { dragOffsetPx } = state
+  const { viewMap } = state
   const ink = bandInk().text
   const halo = bandGroundColor()
   // laid out across the export's width, which is the view's rather than the
@@ -95,7 +95,7 @@ function MultiWaySvgBody({
               figure.labels.stack,
               model.geneLabelPx,
               canvasWidth,
-              model.viewMap,
+              viewMap,
             )
           : []
         ).map(({ assemblyName, top, d }) => (
@@ -117,7 +117,7 @@ function MultiWaySvgBody({
           .map(label => (
             <SvgHaloText
               key={label.key}
-              x={label.left + dragOffsetPx}
+              x={label.left + viewMap.offset}
               y={label.top + GENE_LABEL_FONT_PX * TEXT_BASELINE_RATIO}
               fontSize={GENE_LABEL_FONT_PX}
               fill={ink}

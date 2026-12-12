@@ -4,6 +4,7 @@ import { autorun, when } from 'mobx'
 import { LaneGene } from './geneGlyph.ts'
 import { laneStackOn } from './laneStage.ts'
 import { buildLaneCells, buildRibbonGeometry } from './multiwayGeometry.ts'
+import { drawnPx, screenMapOf } from './multiwayRenderTypes.ts'
 import { renderMultiWaySvg } from './renderSvg.tsx'
 import { createDisplayWithSession, heldSpecs } from './testEnv.ts'
 
@@ -165,14 +166,11 @@ function zoomSteps(
 function geneCentres(display: MultiWaySyntenyDisplayModel) {
   return display.laneStack.lanes.flatMap((_lane, row) => {
     const cell = display.laneGlyphCells.get(`glyphs:${row}`)
-    const map = display.laneMaps.get(row) ?? { scale: 1, offset: 0 }
+    const map = screenMapOf(display, row)
     return cell?.kind === 'glyphs'
       ? cell.data.hits.map(hit => ({
           id: hit.feature.id(),
-          x:
-            map.scale * ((hit.x1 + hit.x2) / 2) +
-            map.offset +
-            display.dragOffsetPx,
+          x: drawnPx(map, (hit.x1 + hit.x2) / 2),
           y: (hit.y1 + hit.y2) / 2 - display.scrollTop,
         }))
       : []
@@ -192,7 +190,10 @@ test('zoom steps inside the bound redraw through the map and build nothing', asy
   zoomSteps(view, 0.98, 10)
   expect(display.viewScale).toBeGreaterThan(1.2)
   expect(display.viewScale).toBeLessThan(1.25)
-  expect(display.laneMaps.size).toBe(LANES + 1)
+  expect(display.laneMaps.size).toBe(0)
+  display.laneStack.lanes.forEach((_lane, row) => {
+    expect(screenMapOf(display, row)).toEqual(display.viewMap)
+  })
   expect(builds()).toEqual(before)
   expect(seen.length).toBe(frames)
   expect(seen.at(-1)).toBe(settled)
@@ -257,7 +258,7 @@ test('a view standing still draws a stack laid out at its own zoom', async () =>
   expect(display.renderBpPerPx).toBe(view.bpPerPx)
   expect(display.laneMaps.size).toBe(0)
   fresh.restampOrigin()
-  expect(display.dragOffsetPx).toBe(fresh.dragOffsetPx)
+  expect(display.viewMap).toEqual(fresh.viewMap)
   const spans = (d: MultiWaySyntenyDisplayModel) =>
     d.laneStack.lanes.map(lane => ({
       frame: lane.frame && { min: lane.frame.min, max: lane.frame.max },
@@ -301,7 +302,11 @@ test('mid-gesture, a lane slid by some px draws that many px off its place', asy
   expect(display.viewScale).toBeGreaterThan(1.2)
   const row = 2
   display.setLaneDragPx(display.laneStack.lanes[row]!.assemblyName, 12)
-  expect(display.laneMaps.get(row)!.offset).toBe(12)
+  for (const px of [0, 300]) {
+    expect(
+      drawnPx(screenMapOf(display, row), px) - drawnPx(display.viewMap, px),
+    ).toBeCloseTo(12, 9)
+  }
   stop()
 })
 

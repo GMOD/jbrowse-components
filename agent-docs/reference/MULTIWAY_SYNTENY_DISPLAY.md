@@ -53,8 +53,10 @@ alignment empties one lane.
   out at it the whole stack, cells and labels: a 15-lane zoom frame cost 24 ms
   against a pan's 7 (`BENCHMARKING.md` has the after). A still view, a zoom
   past 1.25x of the stamp (`ZOOM_RESTAMP_FACTOR`) or a screen past `stackReach`
-  lays out again. A DOM overlay follows the map through its lane
-  row's CSS variables, as the gene labels do: a label that reads the map
+  lays out again. A lane draws through `viewMap` after its own map, which
+  holds only its motion and slide. A DOM overlay follows `viewMap` through
+  one container's transform and `--view-scale`, and a lane's map through its
+  row's CSS variables, as the gene labels do: a label that reads either map
   renders every frame.
 - Weigh the alignment median as the contig vote does (`voteEvidence`). By bp,
   one long gene slid the HOX lanes off their cluster.

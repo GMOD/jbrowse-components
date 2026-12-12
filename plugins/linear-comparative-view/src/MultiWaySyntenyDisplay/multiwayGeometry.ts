@@ -1356,7 +1356,6 @@ export function buildAnchorRule({
   const layer: GlyphLayer = {
     kind: 'glyphs',
     key: ANCHOR_RULE_KEY,
-    scrolled: true,
     row: anchorRow,
   }
   return { cells, layer }

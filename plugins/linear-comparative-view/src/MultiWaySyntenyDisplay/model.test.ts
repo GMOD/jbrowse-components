@@ -1539,7 +1539,7 @@ test('a selection lights the chrome and leaves the lane glyph cells alone', () =
   })
   expect(
     display.hitTest(
-      (box!.x1 + box!.x2) / 2 + display.dragOffsetPx,
+      (box!.x1 + box!.x2) / 2 + display.viewMap.offset,
       (box!.y1 + box!.y2) / 2 - display.scrollTop,
     )?.trackId,
   ).toBe(display.parentTrack.configuration.trackId)
@@ -1633,7 +1633,7 @@ test('two lanes whose gene tracks share an id select, ink and name their own gen
   const [hit] = cell?.kind === 'glyphs' ? cell.data.hits : []
   display.setHoverTarget(
     display.hitTest(
-      (hit!.x1 + hit!.x2) / 2 + display.dragOffsetPx,
+      (hit!.x1 + hit!.x2) / 2 + display.viewMap.offset,
       (hit!.y1 + hit!.y2) / 2 - display.scrollTop,
     ),
   )
