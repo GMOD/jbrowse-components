@@ -260,7 +260,7 @@ const GROUPS = [
 ]
 
 // The box the labels draw on screen, the x the y scale starts at and the
-// gutter the export parks the sidebar in are one width: 8 px wider per column,
+// gutter the export parks the sidebar in are one width: 12 px wider per column,
 // or as wide as the columns' labels where those reach further than the names.
 test.each([
   [['group']],
@@ -278,7 +278,7 @@ test.each([
     )!
     const left = display.valueScales[0]!.left!
     expect(left).toBeGreaterThanOrEqual(
-      plain.valueScales[0]!.left! + 8 * annotations.length,
+      plain.valueScales[0]!.left! + 12 * annotations.length,
     )
     expect(Number(box[1])).toBeCloseTo(left)
     const columnLabelEnds = [

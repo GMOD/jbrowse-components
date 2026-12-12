@@ -23,7 +23,11 @@ const ROW_LABEL_MAX_EMS = 10
 
 const ROW_LABEL_PAD = 10
 
-export const ROW_SWATCH_WIDTH = 8
+/**
+ * Width of a row color or `rows.annotations` column at any row height: the
+ * label font size, so a strip reads at the scale of the names beside it.
+ */
+export const ROW_SWATCH_WIDTH = SCREEN_LABEL_FONT_SIZE
 
 /** Width of the bar a row's color draws at its label's left. */
 export const ROW_COLOR_BAR_WIDTH = 4

@@ -109,11 +109,9 @@ describe('SvgRowLabels', () => {
     const rect = c.querySelector('rect')
     expect(rect?.getAttribute('fill')).toBe(dog)
     expect(rect?.dataset.testid).toBeUndefined()
-    // the whole run, narrow enough to be a stripe rather than the text box
-    expect(rect?.getAttribute('width')).toBe(
-      String(rowLabelsBoxWidth([{ name: 'a', rowColor: dog }], 0.32)),
-    )
-    expect(Number(rect?.getAttribute('width'))).toBeLessThan(10)
+    // the whole run, as wide as the label box, which is the stripe alone
+    expect(rect?.getAttribute('width')).toBe('12')
+    expect(rowLabelsBoxWidth([{ name: 'a', rowColor: dog }], 0.32)).toBe(12)
     // floored at a pixel so the mark survives; y stays exact
     expect(Number(rect?.getAttribute('height'))).toBe(1)
     expect(rect?.getAttribute('y')).toBe('0')
@@ -266,9 +264,9 @@ describe('annotation columns', () => {
       annotations: [population],
     })
     expect(barsOf(c)).toEqual([
-      { fill: eur, x: 0, y: 0, width: 8, height: 40 },
-      { fill: eur, x: 0, y: 60, width: 8, height: 20 },
-      { fill: afr, x: 0, y: 80, width: 8, height: 20 },
+      { fill: eur, x: 0, y: 0, width: 12, height: 40 },
+      { fill: eur, x: 0, y: 60, width: 12, height: 20 },
+      { fill: afr, x: 0, y: 80, width: 12, height: 20 },
     ])
   })
 
@@ -281,37 +279,39 @@ describe('annotation columns', () => {
       labelOffset: 0,
       annotations: [population],
     })
-    expect(new Set(textX(one))).toEqual(new Set(['12']))
+    expect(new Set(textX(one))).toEqual(new Set(['16']))
     const two = draw({
       rows: colored,
       rowHeight: 20,
       labelOffset: 0,
       annotations: [population, sex],
     })
-    expect(new Set(textX(two))).toEqual(new Set(['28']))
+    expect(new Set(textX(two))).toEqual(new Set(['40']))
     expect(
       new Set(
         [...two.querySelectorAll('[data-testid="row-color-bar"]')].map(bar =>
           bar.getAttribute('width'),
         ),
       ),
-    ).toEqual(new Set(['8']))
+    ).toEqual(new Set(['12']))
     expect(two.querySelectorAll('[data-testid="row-color-bar"]')).toHaveLength(
       5,
     )
     expect(barsOf(two).map(bar => [bar.fill, bar.x])).toEqual([
-      [eur, 8],
-      [eur, 8],
-      [afr, 8],
-      [female, 16],
+      [eur, 12],
+      [eur, 12],
+      [afr, 12],
+      [female, 24],
     ])
   })
 
-  it('widens the label box by 8px a column', () => {
+  it('widens the label box by 12px a column', () => {
     const bare = rowLabelsBoxWidth(plain, 20)
-    expect(rowLabelsBoxWidth(plain, 20, undefined, [population])).toBe(bare + 8)
+    expect(rowLabelsBoxWidth(plain, 20, undefined, [population])).toBe(
+      bare + 12,
+    )
     expect(rowLabelsBoxWidth(plain, 20, undefined, [population, sex])).toBe(
-      bare + 16,
+      bare + 24,
     )
   })
 
@@ -326,7 +326,7 @@ describe('annotation columns', () => {
     expect(barsOf(c).map(bar => bar.y)).toEqual([0])
   })
 
-  it('draws 8px columns after the 8px swatch below the text threshold', () => {
+  it('draws 12px columns after the 12px swatch below the text threshold', () => {
     const c = draw({
       rows: colored,
       rowHeight: 2,
@@ -341,13 +341,13 @@ describe('annotation columns', () => {
       height: Number(rect.getAttribute('height')),
     }))
     expect(rects).toEqual([
-      { fill: dog, x: 0, width: 8, height: 10 },
-      { fill: female, x: 16, width: 8, height: 6 },
-      { fill: eur, x: 8, width: 8, height: 4 },
-      { fill: eur, x: 8, width: 8, height: 2 },
-      { fill: afr, x: 8, width: 8, height: 2 },
+      { fill: dog, x: 0, width: 12, height: 10 },
+      { fill: female, x: 24, width: 12, height: 6 },
+      { fill: eur, x: 12, width: 12, height: 4 },
+      { fill: eur, x: 12, width: 12, height: 2 },
+      { fill: afr, x: 12, width: 12, height: 2 },
     ])
-    expect(rowLabelsBoxWidth(colored, 2, undefined, [population, sex])).toBe(24)
+    expect(rowLabelsBoxWidth(colored, 2, undefined, [population, sex])).toBe(36)
   })
 
   it('draws the columns alone below the text threshold where no row has a color', () => {
@@ -359,12 +359,12 @@ describe('annotation columns', () => {
     })
     const bars = barsOf(c)
     expect(bars).toHaveLength(c.querySelectorAll('rect').length)
-    expect(new Set(bars.map(bar => bar.x))).toEqual(new Set([0, 8, 16]))
+    expect(new Set(bars.map(bar => bar.x))).toEqual(new Set([0, 12, 24]))
     expect(Math.min(...bars.map(bar => bar.height))).toBe(1)
     expect(
       rowLabelsBoxWidth(plain, 0.32, undefined, [population, sex, population]),
-    ).toBe(24)
-    expect(rowLabelsBoxWidth(plain, 0.32, undefined, [population])).toBe(8)
+    ).toBe(36)
+    expect(rowLabelsBoxWidth(plain, 0.32, undefined, [population])).toBe(12)
   })
 
   it.each([20, 2])(
@@ -410,7 +410,7 @@ describe('annotation columns', () => {
     }
     expect(
       svgSidebarWidth({ ...sidebar, annotations: [population, sex] }),
-    ).toBe(svgSidebarWidth(sidebar) + 16)
+    ).toBe(svgSidebarWidth(sidebar) + 24)
   })
 })
 

@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "`rows.annotations` on `Rows` lists `RowAnnotation` entries, each an 8 px categorical color column beside the row labels keyed by `legend.title`; none on `name` or the `rows.color` field, and one decision over the rows drawn picks the columns, label lines and keys. Amends ADR-207"
+summary: "`rows.annotations` on `Rows` lists `RowAnnotation` entries, each a 12 px categorical color column beside the row labels keyed by `legend.title`; none on `name` or the `rows.color` field, and one decision over the rows drawn picks the columns, label lines and keys. Amends ADR-207"
 ---
 
 # ADR-260: Row annotations are color columns beside the row labels
@@ -12,6 +12,9 @@ Accepted (2026-11-09). Amends
 builds on
 [ADR-160](adr-160-a-rows-color-is-one-categorical-channel-on-the-row-axis.md) and
 [ADR-257](adr-257-the-row-axis-owns-its-settings.md).
+
+Amended (2026-12-12): a column is 12 px, not 8; 8 px did not read on a
+projector.
 
 ## Context
 
@@ -32,8 +35,10 @@ Each display also built its own sidebar props for the export.
   stops at an OKLCH lightness of 0.85.
 - **One decision says which columns draw** (`rowAnnotationColumns`), read by the
   columns, their label lines and their keys.
-- **A column is 8 px at every row height.** Labels cover the first region's data,
-  so every px of sidebar hides a px of plot.
+- **A column is 12 px at every row height**, the label font size. Labels cover
+  the first region's data, so every px of sidebar hides a px of plot: five
+  columns and a row color take 72 px against 48 at 8 px. That plot is the price
+  of a column a projector reads; at 8 px it did not.
 - **Two or more columns take a label line each above the first row.** It costs
   height, not width. A lone column's key titles it.
 - **Each has a key**, listing only drawn values, since its entries focus nothing.
