@@ -209,6 +209,7 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-lanelayersfetchspecs">**laneLayersFetchSpecs**</span><br><code>LaneLayerFetchSpec[]</code> |  |
 | <span id="getter-lanestack">**laneStack**</span><br><code>LaneStack</code> |  |
 | <span id="getter-lanemaps">**laneMaps**</span><br><code>ReadonlyMap&lt;number, LaneMap&gt;</code> |  |
+| <span id="getter-groupsoflane">**groupsOfLane**</span><br><code>Map&lt;string, MultiWayGroup[]&gt;</code> |  |
 | <span id="getter-laneheaderrows">**laneHeaderRows**</span><br><code>LaneHeaderRow[]</code> |  |
 | <span id="getter-pairlinks">**pairLinks**</span><br><code>ReadonlyMap&lt;string, LaneLinks&gt;</code> | the alignments the source answered for each adjacent mate-lane pair, keyed `upper\|lower`; a pair it has not answered draws nothing |
 | <span id="getter-repeatnotice">**repeatNotice**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>"Some repeated sequence here has no ribbon. A ribbon joins one…</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>"Some repeated sequence here has no ribbon. A ribbon joins one copy; to match copy to copy, align the haplotype sequences." &#124; undefined</code></pre></dialog></span> | the line beside the key, where one side of a shown lane pair has repeated sequence without a ribbon |
