@@ -1416,21 +1416,18 @@ export function stateModelFactory(
       },
       /**
        * #getter
-       * where stack px 0 lands on screen, `viewScale` applied: the px the
-       * view has scrolled since the stack was laid out
-       */
-      get dragOffsetPx() {
-        const view = self.lgv
-        return view.initialized
-          ? this.viewScale * self.renderOriginPx - view.offsetPx
-          : 0
-      },
-      /**
-       * #getter
-       * stack px `x` lands on screen at `scale * x + offset`
+       * stack px `x` lands on screen at `scale * x + offset`: the zoom and
+       * the scroll since the stack was laid out
        */
       get viewMap(): LaneMap {
-        return { scale: this.viewScale, offset: this.dragOffsetPx }
+        const view = self.lgv
+        const scale = this.viewScale
+        return {
+          scale,
+          offset: view.initialized
+            ? scale * self.renderOriginPx - view.offsetPx
+            : 0,
+        }
       },
       /**
        * #getter
