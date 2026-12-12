@@ -176,7 +176,7 @@ test('a settle repacks every lane and evaluates no color slot', async () => {
   evaluations.color = 0
   evaluations.utrColor = 0
   display.lgv.scrollTo(display.lgv.offsetPx + 10)
-  display.setLaneFrames(new Map(display.laneDecisions))
+  display.lgv.settleCoarseBlocks()
   expect(changedKeys(before, glyphCellsOf(cells())).length).toBe(before.size)
   expect(evaluations).toEqual({ color: 0, utrColor: 0 })
   stop()

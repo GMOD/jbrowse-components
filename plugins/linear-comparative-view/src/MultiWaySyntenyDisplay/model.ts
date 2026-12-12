@@ -1724,6 +1724,7 @@ export function stateModelFactory(
       },
     }))
     .actions(self => {
+      let stampedCoarse = { offsetPx: Number.NaN, bpPerPx: Number.NaN }
       function setHalfway(next: ReadonlySet<string>) {
         const held = self.laneMotionHalfway
         if (
@@ -1736,17 +1737,19 @@ export function stateModelFactory(
       return {
         /**
          * #action
-         * stamps the view as it is now (`restampOrigin`); the same decisions
-         * at an unmoved view write nothing
+         * stamps the view as it is now (`restampOrigin`) when the settled
+         * view moved or the decisions changed, so a fetch landing mid-pan
+         * builds no extra stack
          */
         setLaneFrames(decisions: Map<string, LaneDecision | undefined>) {
           const previous = self.laneDecisions
-          const { offsetPx, bpPerPx } = self.lgv
+          const { coarseOffsetPx, coarseBpPerPx } = self.lgv
           if (
-            offsetPx !== self.renderOriginPx ||
-            bpPerPx !== self.renderBpPerPx ||
+            coarseOffsetPx !== stampedCoarse.offsetPx ||
+            coarseBpPerPx !== stampedCoarse.bpPerPx ||
             !sameDecisions(previous, decisions)
           ) {
+            stampedCoarse = { offsetPx: coarseOffsetPx, bpPerPx: coarseBpPerPx }
             self.restampOrigin()
             self.laneDecisions = decisions
             const nowMs = morphClockMs()

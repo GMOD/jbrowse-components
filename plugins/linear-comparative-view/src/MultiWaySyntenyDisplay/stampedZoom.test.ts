@@ -353,3 +353,14 @@ test('zoom steps inside the bound hand every overlay the same empty answer', asy
   })
   stop()
 })
+
+test('the same decisions mid-pan, the settled view unmoved, restamp nothing and build nothing', async () => {
+  const { display, view, stop } = await stampedDisplay()
+  view.horizontalScroll(15)
+  const origin = display.renderOriginPx
+  const before = builds()
+  display.setLaneFrames(new Map(display.laneDecisions))
+  expect(display.renderOriginPx).toBe(origin)
+  expect(builds()).toEqual(before)
+  stop()
+})
