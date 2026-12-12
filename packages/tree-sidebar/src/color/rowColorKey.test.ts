@@ -128,13 +128,35 @@ describe('when the row color key shows', () => {
 })
 
 describe('the entries', () => {
-  it('list the values in the order dealt, a pair in its place', () => {
+  it('list the values scale.domain names in its order, then the rest sorted, each in the color dealt', () => {
     const display = makeDisplay({
       rows: {
         color: { field: 'group', scale: { domain: ['y'], range: ['#00f'] } },
       },
     })
-    expect(entriesOf(display).map(e => e.value)).toEqual(['x', 'y'])
+    expect(entriesOf(display)).toEqual([
+      { value: 'y', label: 'y', color: '#00f' },
+      { value: 'x', label: 'x', color: p(0) },
+    ])
+  })
+
+  it('list the values sorted, numbers by value, where scale.domain names none', () => {
+    const display = makeDisplay(
+      { rows: { color: 'age' } },
+      {
+        rows: ['10', '2', 'b', '1', 'a'].map((age, i) => ({
+          name: `r${i}`,
+          age,
+        })),
+      },
+    )
+    expect(entriesOf(display).map(e => e.value)).toEqual([
+      '1',
+      '2',
+      '10',
+      'a',
+      'b',
+    ])
   })
 
   it('list the values in the order of the bands while the rows band by the color field, each in the color dealt', () => {
@@ -169,7 +191,7 @@ describe('the entries', () => {
     ])
   })
 
-  it('keep the order dealt while the rows band by another field', () => {
+  it('list the values sorted, each in the color dealt, while the rows band by another field', () => {
     const rows: TestRow[] = [
       { name: 'a', group: 'y', sex: 'm' },
       { name: 'b', group: 'x', sex: 'f' },
@@ -180,8 +202,8 @@ describe('the entries', () => {
     )
     expect(display.rowBands.map(band => band.key)).toEqual(['f', 'm'])
     expect(entriesOf(display)).toEqual([
-      { value: 'y', label: 'y', color: p(0) },
       { value: 'x', label: 'x', color: p(1) },
+      { value: 'y', label: 'y', color: p(0) },
     ])
   })
 

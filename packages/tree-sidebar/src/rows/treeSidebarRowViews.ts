@@ -702,9 +702,11 @@ export function arrangedRowViews<S extends Row>(
      * `rows.colors` pins takes an entry by its label, or by name in a
      * shared panel. By name on stacked rows the labels are the key. While
      * the rows band by the field that colors them, the entries run in the
-     * order of the bands; the colors stay as dealt.
+     * order of the bands, else in the order `scale.domain` lists and then
+     * sorted (`groupKeyComparator`); the colors stay as dealt.
      */
     get rowColorKeyScales(): CategoricalScale[] {
+      const setting = self.rowColorSetting
       const field = self.rowColorField
       const banding = self.rowBanding
       const keyedLabels = () => {
@@ -715,9 +717,9 @@ export function arrangedRowViews<S extends Row>(
           self.rowColorDealRows,
           this.rowColorKeyInputs,
           name => labels.get(name) ?? name,
-          banding?.field === field
-            ? groupKeyComparator(banding.sort)
-            : undefined,
+          groupKeyComparator(
+            banding?.field === field ? banding.sort : setting.scale.domain,
+          ),
         )
       }
       const entries = field || self.sharesPanel ? keyedLabels() : []
