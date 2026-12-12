@@ -249,59 +249,65 @@ test("a strand arrow rides its gene's end through a rescale", async () => {
   expect(unmatched(old, moving)).toEqual([])
 })
 
-test('mid-flight the hit test, the hover ink and the selection ink sit on the drawn glyph', async () => {
-  const { display, session } = await settledDisplay()
-  redecide(display, d => ({
-    flipped: !d.flipped,
-    pivotLaneBp: d.pivotLaneBp + 200,
-  }))
-  const { startMs } = display.laneTransitions.get(C)!
-  display.advanceAnimation(startMs + MORPH_DURATION_MS / 3)
-  const map = screenMapOf(display, 1)
-  expect(Math.abs(map.scale)).toBeLessThan(1)
+test.each([1, 0.9])(
+  'mid-flight, zoomed by %s inside the stamp, the hit test, the hover ink and the selection ink sit on the drawn glyph',
+  async zoom => {
+    const { display, session } = await settledDisplay()
+    redecide(display, d => ({
+      flipped: !d.flipped,
+      pivotLaneBp: d.pivotLaneBp + 200,
+    }))
+    const { startMs } = display.laneTransitions.get(C)!
+    display.advanceAnimation(startMs + MORPH_DURATION_MS / 3)
+    display.lgv.zoomTo(display.lgv.bpPerPx * zoom)
+    expect(display.viewScale).toBeCloseTo(1 / zoom)
+    const map = screenMapOf(display, 1)
+    expect(Math.abs(map.scale)).toBeLessThan(1)
 
-  const drawn = picture(display).rects
-  const cell = display.laneGlyphCells.get(glyphsKey(1))!
-  const hits = cell.kind === 'glyphs' ? cell.data.hits : []
-  const hit = hits.find(h => {
-    const x = drawnPx(map, (h.x1 + h.x2) / 2)
-    return x > 50 && x < display.canvasWidthPx - 50
-  })!
-  const x = drawnPx(map, (hit.x1 + hit.x2) / 2)
-  const y = hit.y1 + 2 - display.scrollTop
-  const rect = drawn
-    .filter(
-      ([x1, x2, top, h]) => x >= x1! && x <= x2! && y >= top! && y <= top! + h!,
+    const drawn = picture(display).rects
+    const cell = display.laneGlyphCells.get(glyphsKey(1))!
+    const hits = cell.kind === 'glyphs' ? cell.data.hits : []
+    const hit = hits.find(h => {
+      const x = drawnPx(map, (h.x1 + h.x2) / 2)
+      return x > 50 && x < display.canvasWidthPx - 50
+    })!
+    const x = drawnPx(map, (hit.x1 + hit.x2) / 2)
+    const y = hit.y1 + 2 - display.scrollTop
+    const rect = drawn
+      .filter(
+        ([x1, x2, top, h]) =>
+          x >= x1! && x <= x2! && y >= top! && y <= top! + h!,
+      )
+      .sort((a, b) => a[1]! - a[0]! - (b[1]! - b[0]!))[0]!
+    expect(rect).toBeDefined()
+    expect(display.hitTest(x, y)?.feature.id()).toBe(hit.feature.id())
+    expect(
+      display.hitTest(drawnPx(display.viewMap, (hit.x1 + hit.x2) / 2), y)
+        ?.feature,
+    ).not.toBe(hit.feature)
+
+    const trackId = display.laneSelectionTrackId(C)
+    expect(display.hitTest(x, y)?.trackId).toBe(trackId)
+    session.setSelection(hit.feature, trackId)
+    const [selected] = display.selectionInk
+    expect(selected!.left).toBeCloseTo(rect[0]!, 0)
+    expect(selected!.left + selected!.width).toBeCloseTo(rect[1]!, 0)
+
+    display.setHoverTarget({
+      label: 'g4',
+      feature: hit.feature,
+      groupKey: 'g4',
+      trackId,
+    })
+    const box = display.laneStack.lanes[1]!.placements.get('g4')!.spans[0]!
+    const [ink] = display.hoverInk.filter(
+      r => r.top === display.laneStack.lanes[1]!.glyphTop - display.scrollTop,
     )
-    .sort((a, b) => a[1]! - a[0]! - (b[1]! - b[0]!))[0]!
-  expect(rect).toBeDefined()
-  expect(display.hitTest(x, y)?.feature.id()).toBe(hit.feature.id())
-  expect(
-    display.hitTest(drawnPx(display.viewMap, (hit.x1 + hit.x2) / 2), y)
-      ?.feature,
-  ).not.toBe(hit.feature)
-
-  const trackId = display.laneSelectionTrackId(C)
-  expect(display.hitTest(x, y)?.trackId).toBe(trackId)
-  session.setSelection(hit.feature, trackId)
-  const [selected] = display.selectionInk
-  expect(selected!.left).toBeCloseTo(rect[0]!, 0)
-  expect(selected!.left + selected!.width).toBeCloseTo(rect[1]!, 0)
-
-  display.setHoverTarget({
-    label: 'g4',
-    feature: hit.feature,
-    groupKey: 'g4',
-    trackId,
-  })
-  const box = display.laneStack.lanes[1]!.placements.get('g4')!.spans[0]!
-  const [ink] = display.hoverInk.filter(
-    r => r.top === display.laneStack.lanes[1]!.glyphTop - display.scrollTop,
-  )
-  const ends = box.map(p => drawnPx(map, p))
-  expect(ink!.left).toBeCloseTo(Math.min(...ends), 6)
-  expect(ink!.width).toBeCloseTo(Math.abs(ends[1]! - ends[0]!), 6)
-})
+    const ends = box.map(p => drawnPx(map, p))
+    expect(ink!.left).toBeCloseTo(Math.min(...ends), 6)
+    expect(ink!.width).toBeCloseTo(Math.abs(ends[1]! - ends[0]!), 6)
+  },
+)
 
 describe('nothing animates', () => {
   test("under animationMode 'disabled'", async () => {
