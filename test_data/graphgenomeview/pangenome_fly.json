@@ -1,0 +1,123 @@
+{
+  "plugins": [
+    {
+      "name": "GraphGenomeView",
+      "esmUrl": "https://jbrowse.org/plugins/jbrowse-plugin-graphgenomeviewer/latest/dist/jbrowse-plugin-graphgenomeviewer.esm.js"
+    }
+  ],
+  "assemblies": [
+    {
+      "name": "dm6",
+      "displayName": "D. melanogaster (dm6)",
+      "aliases": ["BDGP6"],
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "dm6-refseq",
+        "adapter": {
+          "type": "TwoBitAdapter",
+          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/dm6/bigZips/dm6.2bit",
+          "chromSizes": "https://jbrowse.org/ucsc/dm6/dm6.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "adapter": {
+          "type": "RefNameAliasAdapter",
+          "uri": "https://jbrowse.org/ucsc/dm6/dm6.chromAlias.txt"
+        }
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "type": "FeatureTrack",
+      "trackId": "dm6_ncbiRefSeq_ucsc",
+      "name": "NCBI RefSeq genes (dm6)",
+      "assemblyNames": ["dm6"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "https://jbrowse.org/ucsc/dm6/ncbiRefSeq.gff.gz",
+        "csi": true
+      }
+    },
+    {
+      "type": "GraphTrack",
+      "trackId": "fly_minigraph_walks",
+      "name": "Fly assemblies through the pangenome, read from the walk file",
+      "assemblyNames": ["dm6"],
+      "adapter": {
+        "type": "GfaTabixAdapter",
+        "walksUri": "https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.dm6",
+        "coarse": {
+          "uri": "https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.fold10000",
+          "format": 2,
+          "aboveBpPerPx": 1000
+        },
+        "assemblyNameToPanSN": {
+          "dm6": "dm6#1"
+        }
+      },
+      "displays": [
+        {
+          "type": "LinearGraphDisplay",
+          "displayId": "fly_minigraph_walks-LinearGraphDisplay"
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "fly_minigraph_bubbles",
+      "name": "Fly pangenome bubbles",
+      "assemblyNames": ["dm6"],
+      "adapter": {
+        "type": "MinigraphBubbleAdapter",
+        "uri": "https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.bubbles.bed.gz",
+        "csi": true,
+        "assemblyNameToPanSN": {
+          "dm6": "dm6"
+        }
+      },
+      "displayDefaults": {
+        "encoding": {
+          "color": {
+            "value": "rgb(130,130,130)"
+          }
+        }
+      }
+    },
+    {
+      "type": "VariantTrack",
+      "trackId": "fly_pangenome_vcf",
+      "name": "Fly pangenome callset",
+      "assemblyNames": ["dm6"],
+      "adapter": {
+        "type": "VcfTabixAdapter",
+        "uri": "https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.vcf.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearVariantDisplay",
+          "displayId": "fly_pangenome_vcf-LinearVariantDisplay",
+          "rows": {
+            "field": "haplotype"
+          },
+          "records": {
+            "labels": {
+              "name": {
+                "show": false
+              },
+              "description": "jexl:join(', ', feature.INFO.ALEN) + ' bp'"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "aggregateTextSearchAdapters": [
+    {
+      "type": "TrixTextSearchAdapter",
+      "textSearchAdapterId": "dm6-index",
+      "uri": "https://jbrowse.org/demos/fly_pangenome/trix/dm6.ix",
+      "assemblyNames": ["dm6"]
+    }
+  ]
+}

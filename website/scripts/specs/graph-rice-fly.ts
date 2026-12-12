@@ -12,12 +12,12 @@ import { pageTrack } from './pageTrack.ts'
 
 import type { Annotation, ScreenshotSpec } from '../screenshot-spec-types.ts'
 
-const CONFIG = local('test_data/graphgenomeview/pangenome_nonhuman.json')
 const SYNTENY_LOCI_CONFIG = local(
   'test_data/graphgenomeview/celegans_synteny_loci.json',
 )
 
 interface Species {
+  config: string
   assembly: string
   genes: string
   vcf: string
@@ -27,6 +27,7 @@ interface Species {
 }
 
 const rice: Species = {
+  config: local('test_data/graphgenomeview/pangenome_rice.json'),
   assembly: 'GCF_034140825.1',
   genes: 'GCF_034140825.1-ncbiRefSeq',
   vcf: 'rice_pangenome_vcf',
@@ -35,6 +36,7 @@ const rice: Species = {
 }
 
 const fly: Species = {
+  config: local('test_data/graphgenomeview/pangenome_fly.json'),
   assembly: 'dm6',
   genes: 'dm6_ncbiRefSeq_ucsc',
   vcf: 'fly_pangenome_vcf',
@@ -43,6 +45,7 @@ const fly: Species = {
 }
 
 const worm: Species = {
+  config: local('test_data/graphgenomeview/pangenome_celegans.json'),
   assembly: 'ce11',
   genes: 'ce11_ncbiRefSeq_ucsc',
   vcf: 'celegans_pangenome_vcf',
@@ -92,7 +95,7 @@ function locusSpec({
   return {
     mode: 'url',
     name,
-    url: sessionSpec(CONFIG, {
+    url: sessionSpec(species.config, {
       views: [
         {
           type: 'LinearGenomeView',
@@ -173,7 +176,7 @@ function threadsSpec({
   return {
     mode: 'url',
     name,
-    url: sessionSpec(CONFIG, {
+    url: sessionSpec(worm.config, {
       sessionTracks: [WALK_COPY_TRACK],
       views: [
         {
@@ -235,7 +238,7 @@ function riceLanesSpec({
   return {
     mode: 'url',
     name,
-    url: sessionSpec(CONFIG, {
+    url: sessionSpec(rice.config, {
       views: [
         {
           type: 'LinearGenomeView',
@@ -506,7 +509,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'pangenome/worm_plg1_reads',
-    url: sessionSpec(CONFIG, {
+    url: sessionSpec(worm.config, {
       views: [
         {
           type: 'LinearGenomeView',
@@ -715,7 +718,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'pangenome/worm_sup35_lanes',
-    url: sessionSpec(CONFIG, {
+    url: sessionSpec(worm.config, {
       views: [
         {
           type: 'LinearGenomeView',
@@ -839,7 +842,7 @@ function flyThreadsSpec({
   return {
     mode: 'url',
     name,
-    url: sessionSpec(CONFIG, {
+    url: sessionSpec(fly.config, {
       views: [
         {
           type: 'LinearGenomeView',

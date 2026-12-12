@@ -5,7 +5,7 @@ Backs the `pangenome/graph_rgfa` screenshot spec
 [jbrowse-plugin-graphgenomeviewer](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer)
 (view type `GraphGenomeView`) — not bundled in JBrowse Web.
 
-Five configs live here:
+These configs live here:
 
 - `config.json` — K12 only, the minimal graph fixture. It is also the start
   state of both E. coli paste tours (`pangenome/pggb_subgraph_launch` and
@@ -27,10 +27,14 @@ Five configs live here:
   (`scripts/build_celegans_n2_hairpin.sh`), and the Lee et al. DL238 and MY2693
   contigs at the chrII bubble where DL238 has ~83 kb MY2693 lacks
   (`scripts/build_celegans_chrII_bubble.sh`).
-- `pangenome_nonhuman.json` — mm39, bosTau9, rice AGIS-1.0, dm6 and ce11 with
-  the mouse, bovine, rice, fly and C. elegans minigraph graphs, their bubble
-  tiers, bubbles and alleles, and the rice, fly and C. elegans
-  `minigraph --call` callsets.
+- `pangenome_mouse.json`, `pangenome_cattle.json`, `pangenome_rice.json`,
+  `pangenome_fly.json`, `pangenome_celegans.json` — one per tutorial page: the
+  reference, its minigraph graph, bubbles and alleles, the callset where there
+  is one, and the page's lane assemblies with their genes. Each searches gene
+  names through trix indexes in a `trix/` folder beside its graph's data on
+  jbrowse.org, built by `jbrowse text-index` over the config's gene tracks.
+- `pangenome_nonhuman.json` — the five above in one config, kept only because
+  the deployed tutorials still link it; delete it once the site redeploys.
 
 Every `GfaTabixAdapter` track here lists `LinearGraphDisplay` first, so turning
 it on opens the graph, and `LinearBasicDisplay` second, the segments lane the

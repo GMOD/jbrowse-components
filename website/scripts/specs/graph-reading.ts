@@ -9,9 +9,7 @@ import {
 
 import type { Annotation, ScreenshotSpec } from '../screenshot-spec-types.ts'
 
-const NONHUMAN_CONFIG = local(
-  'test_data/graphgenomeview/pangenome_nonhuman.json',
-)
+const MOUSE_CONFIG = local('test_data/graphgenomeview/pangenome_mouse.json')
 
 const LANES_TRACK = 'hprc_v2_1_walk_lanes'
 const WALK_READOUT = '[data-testid="graph-walk-readout"]'
@@ -202,7 +200,7 @@ const NNT_WINDOW = 'chr13:119,440,000-119,600,000'
 const nntHalosSpec: ScreenshotSpec = {
   mode: 'url',
   name: 'pangenome/graph_mouse_nnt_halos',
-  url: sessionSpec(NONHUMAN_CONFIG, {
+  url: sessionSpec(MOUSE_CONFIG, {
     views: [
       {
         type: 'LinearGenomeView',

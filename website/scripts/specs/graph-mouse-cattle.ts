@@ -12,7 +12,7 @@ import type {
   SessionUrlSpec,
 } from '../screenshot-spec-types.ts'
 
-const CONFIG = local('test_data/graphgenomeview/pangenome_nonhuman.json')
+const CONFIG = local('test_data/graphgenomeview/pangenome_cattle.json')
 
 const bovineVariants = (height: number) => ({
   trackId: 'bovine_pangenome_vcf',

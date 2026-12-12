@@ -1,0 +1,134 @@
+{
+  "plugins": [
+    {
+      "name": "GraphGenomeView",
+      "esmUrl": "https://jbrowse.org/plugins/jbrowse-plugin-graphgenomeviewer/latest/dist/jbrowse-plugin-graphgenomeviewer.esm.js"
+    }
+  ],
+  "assemblies": [
+    {
+      "name": "mm39",
+      "displayName": "Mouse (GRCm39/mm39)",
+      "aliases": ["GRCm39"],
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "mm39-refseq",
+        "adapter": {
+          "type": "TwoBitAdapter",
+          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.2bit",
+          "chromSizes": "https://jbrowse.org/ucsc/mm39/mm39.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "adapter": {
+          "type": "RefNameAliasAdapter",
+          "uri": "https://jbrowse.org/ucsc/mm39/mm39.chromAlias.txt"
+        }
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "type": "FeatureTrack",
+      "trackId": "mm39_ncbiRefSeq_ucsc",
+      "name": "NCBI RefSeq genes (mm39)",
+      "assemblyNames": ["mm39"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "https://jbrowse.org/ucsc/mm39/ncbiRefSeq.gff.gz",
+        "csi": true
+      }
+    },
+    {
+      "type": "GraphTrack",
+      "trackId": "mouse_minigraph_walks",
+      "name": "Mouse strains through the pangenome, read from the walk file",
+      "assemblyNames": ["mm39"],
+      "adapter": {
+        "type": "GfaTabixAdapter",
+        "walksUri": "https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.mm39",
+        "coarse": {
+          "uri": "https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.fold10000",
+          "format": 2,
+          "aboveBpPerPx": 1000
+        },
+        "assemblyNameToPanSN": {
+          "mm39": "mm39#0"
+        }
+      },
+      "displays": [
+        {
+          "type": "LinearGraphDisplay",
+          "displayId": "mouse_minigraph_walks-LinearGraphDisplay"
+        }
+      ]
+    },
+    {
+      "type": "GraphTrack",
+      "trackId": "mouse_minigraph_tier",
+      "name": "Mouse strain pangenome: variants under 10 kb folded (coarse tier)",
+      "assemblyNames": ["mm39"],
+      "adapter": {
+        "type": "GfaTabixAdapter",
+        "uri": "https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.fold10000",
+        "format": 2,
+        "assemblyNameToPanSN": {
+          "mm39": "mm39"
+        }
+      },
+      "displays": [
+        {
+          "type": "LinearGraphDisplay",
+          "displayId": "mouse_minigraph_tier-LinearGraphDisplay"
+        },
+        {
+          "type": "LinearBasicDisplay",
+          "displayId": "mouse_minigraph_tier-LinearBasicDisplay"
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "mouse_minigraph_bubbles",
+      "name": "Mouse strain pangenome bubbles",
+      "assemblyNames": ["mm39"],
+      "adapter": {
+        "type": "MinigraphBubbleAdapter",
+        "uri": "https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.bubbles.bed.gz",
+        "csi": true,
+        "assemblyNameToPanSN": {
+          "mm39": "mm39"
+        }
+      },
+      "displayDefaults": {
+        "encoding": {
+          "color": {
+            "value": "rgb(130,130,130)"
+          }
+        }
+      }
+    },
+    {
+      "type": "QuantitativeTrack",
+      "trackId": "mouse_bubble_score",
+      "name": "Mouse strain pangenome: variability (segments per bubble)",
+      "assemblyNames": ["mm39"],
+      "adapter": {
+        "type": "MinigraphBubbleAdapter",
+        "uri": "https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.bubbles.bed.gz",
+        "csi": true,
+        "assemblyNameToPanSN": {
+          "mm39": "mm39"
+        }
+      }
+    }
+  ],
+  "aggregateTextSearchAdapters": [
+    {
+      "type": "TrixTextSearchAdapter",
+      "textSearchAdapterId": "mm39-index",
+      "uri": "https://jbrowse.org/demos/mouse_pangenome/trix/mm39.ix",
+      "assemblyNames": ["mm39"]
+    }
+  ]
+}

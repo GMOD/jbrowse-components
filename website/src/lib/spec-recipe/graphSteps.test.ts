@@ -118,7 +118,7 @@ test('the CLI tab names a styled track it cannot rebuild and drops the styled cl
 
 test('a track the graph form does not build goes in as pasted JSON', () => {
   const recipe = buildRecipe(
-    `https://jbrowse.org/code/jb2/main/?config=test_data/graphgenomeview/pangenome_nonhuman.json&session=spec-${encodeURIComponent(
+    `https://jbrowse.org/code/jb2/main/?config=test_data/graphgenomeview/pangenome_cattle.json&session=spec-${encodeURIComponent(
       JSON.stringify({
         sessionTracks: [
           {
