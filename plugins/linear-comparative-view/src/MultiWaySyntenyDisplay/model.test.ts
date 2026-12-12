@@ -3037,6 +3037,27 @@ describe('one lane per copy', () => {
     ])
   })
 
+  test('Show every lane counts the copy lanes the reset draws, not its genome or those under the floor', () => {
+    const { display } = createDisplayWithSession({
+      trackAssemblyNames: ['volvox', 'volvox_random'],
+      geneTracks: [],
+    })
+    display.setFeatures(
+      pairsOn(
+        [
+          ['volvox_random', 'ctgB', 20],
+          ['volvox_random', 'ctgC', 1],
+        ],
+        40,
+      ),
+    )
+    display.setLaneField('refName')
+    display.chooseLanes(['{volvox_random}ctgB'])
+    expect(laneResetLabel(display)).toBe('Show every lane (1)')
+    display.setSelectedLanes(undefined)
+    expect(display.rowAssemblies).toHaveLength(1)
+  })
+
   test('a copy whose pairs all sit past the viewport draws no lane', () => {
     const { display } = createDisplayWithSession({
       trackAssemblyNames: ['volvox', 'volvox_random'],

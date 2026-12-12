@@ -28,6 +28,7 @@ export interface LaneChoice {
 
 export interface LaneSelectionModel {
   laneUniverse: LaneChoice[]
+  laneKey: (name: string) => string
   /** `rows.kept` as a choice: empty while it names no lane */
   laneChoice: readonly string[]
   configuredLanes: readonly string[]
@@ -35,13 +36,33 @@ export interface LaneSelectionModel {
   setSelectedLanes: (names: readonly string[] | undefined) => void
 }
 
+function lanesAnEmptyChoiceDraws(
+  universe: readonly LaneChoice[],
+  keyOf: (name: string) => string,
+) {
+  const filedAsCopies = new Set(
+    universe
+      .filter(lane => isCopyLane(lane.name))
+      .map(lane => keyOf(laneGenome(lane.name))),
+  )
+  return universe.filter(
+    lane =>
+      lane.placed === true &&
+      !lane.underFloor &&
+      !filedAsCopies.has(keyOf(lane.name)),
+  )
+}
+
 export function laneResetLabel(
-  model: Pick<LaneSelectionModel, 'configuredLanes' | 'laneUniverse'>,
+  model: Pick<
+    LaneSelectionModel,
+    'configuredLanes' | 'laneUniverse' | 'laneKey'
+  >,
 ) {
   const configured = model.configuredLanes.length
   return configured
     ? `Show the track's lanes (${configured})`
-    : `Show every lane (${model.laneUniverse.length})`
+    : `Show every lane (${lanesAnEmptyChoiceDraws(model.laneUniverse, model.laneKey).length})`
 }
 
 export function noLanesPlacedText(declared: number, haplotypes: boolean) {

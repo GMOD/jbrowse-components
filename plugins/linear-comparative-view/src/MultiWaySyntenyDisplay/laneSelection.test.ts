@@ -7,6 +7,7 @@ import {
   laneColorOf,
   laneLabelOf,
   laneOrderOf,
+  laneResetLabel,
   laneRowsOf,
   laneUniverseOf,
   lanesInForce,
@@ -594,4 +595,31 @@ test("the no-lane line counts a track's own lanes, and speaks for the file only 
   expect(noLanesPlacedText(0, false)).toBe(
     'No genome has sequence placed in this window',
   )
+})
+
+test('Show every lane counts only the lanes an empty choice draws', () => {
+  const lane = (
+    name: string,
+    placed: boolean | undefined,
+    underFloor?: true,
+  ) => ({
+    name,
+    placed,
+    drawn: true,
+    ...(underFloor ? { underFloor } : {}),
+  })
+  expect(
+    laneResetLabel({
+      configuredLanes: [],
+      laneKey: name => name,
+      laneUniverse: [
+        lane('grape', true),
+        lane('{grape}chr9', true),
+        lane('{grape}chr11', true, true),
+        lane('peach', true),
+        lane('declaredButEmpty', false),
+        lane('notAsked', undefined),
+      ],
+    }),
+  ).toBe('Show every lane (2)')
 })
