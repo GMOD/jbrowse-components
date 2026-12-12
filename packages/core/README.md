@@ -3125,7 +3125,7 @@ color.
 import type { RowSourceListing } from '@jbrowse/core/data_adapters/BaseAdapter/rowSources'
 
 interface RowSourceListing {
-  field: string
+  field?: string
   sources: ListedRowSource[]
   tree?: string
   warnings?: string[]

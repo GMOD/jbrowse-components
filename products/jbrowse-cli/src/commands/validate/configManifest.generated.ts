@@ -211,6 +211,10 @@ export const configManifest: ConfigManifest = {
         {
           "name": "disableGeneHeuristic",
           "type": "boolean"
+        },
+        {
+          "name": "samplesTsvLocation",
+          "type": "((LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation) | undefined)"
         }
       ],
       "shorthandKeys": [
@@ -279,6 +283,10 @@ export const configManifest: ConfigManifest = {
         {
           "name": "disableGeneHeuristic",
           "type": "boolean"
+        },
+        {
+          "name": "samplesTsvLocation",
+          "type": "((LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation) | undefined)"
         }
       ],
       "shorthandKeys": [
@@ -1780,6 +1788,10 @@ export const configManifest: ConfigManifest = {
         {
           "name": "disableGeneHeuristic",
           "type": "boolean"
+        },
+        {
+          "name": "samplesTsvLocation",
+          "type": "((LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation) | undefined)"
         },
         {
           "name": "scoreTransform",
