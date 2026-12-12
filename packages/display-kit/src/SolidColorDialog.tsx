@@ -24,7 +24,7 @@ const SolidColorDialog = observer(function SolidColorDialog({
   color: string
   written: string | undefined
   onChange: (color: string) => void
-  onReset: () => void
+  onReset?: () => void
   handleClose: () => void
   children?: React.ReactNode
 }) {

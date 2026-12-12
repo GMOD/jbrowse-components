@@ -41,18 +41,22 @@ export function laneColorDialogActions(self: LaneColorDialogHost) {
   return {
     /** #action */
     openLaneColorDialog(assemblyName: string) {
+      const written = self.rowColors.get(self.laneKey(assemblyName))
       getSession(self).queueDialog(handleClose => [
         SolidColorDialog,
         {
           label: `${self.laneLabel(assemblyName)} lane color`,
           color: self.laneColor(assemblyName) ?? bandInk().text,
-          written: self.rowColors.get(self.laneKey(assemblyName)),
+          written,
           onChange: (color: string) => {
             self.setLaneColor(assemblyName, color)
           },
-          onReset: () => {
-            self.setLaneColor(assemblyName, undefined)
-          },
+          onReset:
+            written === undefined
+              ? undefined
+              : () => {
+                  self.setLaneColor(assemblyName, undefined)
+                },
           handleClose,
         },
       ])
