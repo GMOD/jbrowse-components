@@ -52,7 +52,9 @@ alignment empties one lane.
   `viewMap`. Reading the live zoom costs a whole decision per frame, and laying
   out at it the whole stack, cells and labels: a 15-lane zoom frame cost 24 ms
   against a pan's 7. A still view, a zoom past 1.25x of the stamp
-  (`ZOOM_RESTAMP_FACTOR`) or a screen past `stackReach` lays out again.
+  (`ZOOM_RESTAMP_FACTOR`) or a screen past `stackReach` lays out again. A DOM
+  overlay follows the map through its lane row's CSS variables, as the gene
+  labels do: a label that reads the map renders every frame.
 - Weigh the alignment median as the contig vote does (`voteEvidence`). By bp,
   one long gene slid the HOX lanes off their cluster.
 - A nameless record's group key is its id, so a source must mint the same id on
