@@ -430,6 +430,19 @@ const SCALE_COLUMN_PX = Math.ceil(measureText('8.88Mbp', LABEL_FONT_SIZE)) + 4
 // one line of the key's row, and the close button at its end
 const KEY_CLOSE_PX = 16
 
+const NO_INK: HighlightRect[] = []
+const NO_GUTTER_YS: number[] = []
+const NO_FAILED_GUTTERS: { y: number; error: unknown }[] = []
+const NO_FETCH_ERRORS: ReadonlyMap<string, unknown> = new Map()
+
+interface LaneLayerTitle {
+  key: string
+  text: string
+  top: number
+}
+
+const NO_TITLES: LaneLayerTitle[] = []
+
 // how far a zoom stretches the stack before it is laid out again
 const ZOOM_RESTAMP_FACTOR = 1.25
 
@@ -1862,10 +1875,44 @@ export function stateModelFactory(
       },
       /**
        * #getter
+       * the first lane whose gutter below is on screen or within a screen of
+       * it, so a scroll that brings no gutter near changes no fetch spec
+       */
+      get firstNearGutterRow() {
+        const { rows } = self.stackGeometry
+        const near = gutterNearViewport(
+          self.stackGeometry,
+          self.scrollTop,
+          self.height,
+        )
+        return rows.findIndex(
+          (_row, i) => i + 1 < rows.length && near(i, i + 1),
+        )
+      },
+      /**
+       * #getter
+       * the last lane whose gutter below is on screen or within a screen of
+       * it, which with `firstNearGutterRow` bounds a contiguous run
+       */
+      get lastNearGutterRow() {
+        const near = gutterNearViewport(
+          self.stackGeometry,
+          self.scrollTop,
+          self.height,
+        )
+        const { rows } = self.stackGeometry
+        return rows.findLastIndex(
+          (_row, i) => i + 1 < rows.length && near(i, i + 1),
+        )
+      },
+      /**
+       * #getter
        * one spec per adjacent mate-lane pair whose gutter is on screen or
        * within a screen of it
        */
       get laneLinksFetchSpecs(): LaneLinksFetchSpec[] {
+        const first = this.firstNearGutterRow
+        const last = this.lastNearGutterRow
         return self.laneFetchKinds.lanePairs
           ? laneLinksFetchSpecsOf({
               pairs: self.lanePairs,
@@ -1874,11 +1921,7 @@ export function stateModelFactory(
               anchor: self.anchorAssemblyName,
               onAnchor: self.adapterPairsOnAnchor,
               lodTier: self.lodTier,
-              nearViewport: gutterNearViewport(
-                self.stackGeometry,
-                self.scrollTop,
-                self.height,
-              ),
+              nearViewport: upper => upper >= first && upper <= last,
             })
           : []
       },
@@ -2179,10 +2222,11 @@ export function stateModelFactory(
             spec => spec.lane,
           ),
         )
-        return self.lanePairs.flatMap(({ key, row }) => {
+        const ys = self.lanePairs.flatMap(({ key, row }) => {
           const y = this.gutterY(row)
           return pending.has(key) && y !== undefined ? [y] : []
         })
+        return ys.length > 0 ? ys : NO_GUTTER_YS
       },
       /**
        * #method
@@ -2209,7 +2253,9 @@ export function stateModelFactory(
           self.laneLayerData,
           self.laneLayersFetchSpecs,
         ).map(([spec, { error }]) => [spec.assemblyName, error] as const)
-        return new Map([...failed, ...failedLayers])
+        return failed.length + failedLayers.length > 0
+          ? new Map([...failed, ...failedLayers])
+          : NO_FETCH_ERRORS
       },
       /**
        * #getter
@@ -2222,11 +2268,12 @@ export function stateModelFactory(
             ([spec, held]) => [spec.lane, held],
           ),
         )
-        return self.lanePairs.flatMap(({ key, row }) => {
+        const gutters = self.lanePairs.flatMap(({ key, row }) => {
           const error = failed.get(key)?.error
           const y = this.gutterY(row)
           return error !== undefined && y !== undefined ? [{ y, error }] : []
         })
+        return gutters.length > 0 ? gutters : NO_FAILED_GUTTERS
       },
       /**
        * #getter
@@ -2332,10 +2379,6 @@ export function stateModelFactory(
               self.renderOriginPx,
             )
           : []
-      },
-      /** #getter */
-      get anchorTickXs(): number[] {
-        return this.anchorTickXsAt(self.canvasWidthPx)
       },
       /** #method */
       anchorRuleAt(stack: LaneStack, width: number) {
@@ -2950,23 +2993,26 @@ export function stateModelFactory(
         )
       },
       /** #getter */
-      get laneLayerTitles() {
+      get laneLayerTitles(): LaneLayerTitle[] {
+        const { laneLayers } = self.configuration
         const anchor = self.laneStack.lanes.find(lane => lane.isAnchor)
         const heights = self.laneLayerHeights
         const tops = anchor ? layerBandTops(anchor.layerTop, heights) : []
         const domains = self.laneLayerDomains
         const { pastCap } = self.laneLayerReads
-        return self.configuration.laneLayers.map((layer, i) => {
-          const domain = domains[i]
-          const range = domain
-            ? ` ${Number(domain[0].toPrecision(3))}–${Number(domain[1].toPrecision(3))}`
-            : ''
-          return {
-            key: String(i),
-            text: `${layer.name}${range}${pastCap[i] ? ' · zoom in' : ''}`,
-            top: tops[i]!,
-          }
-        })
+        return laneLayers.length === 0
+          ? NO_TITLES
+          : laneLayers.map((layer, i) => {
+              const domain = domains[i]
+              const range = domain
+                ? ` ${Number(domain[0].toPrecision(3))}–${Number(domain[1].toPrecision(3))}`
+                : ''
+              return {
+                key: String(i),
+                text: `${layer.name}${range}${pastCap[i] ? ' · zoom in' : ''}`,
+                top: tops[i]!,
+              }
+            })
       },
       /** #method */
       laneLayerCellsOn(placements: LaneLayerPlacement[]) {
@@ -3054,39 +3100,38 @@ export function stateModelFactory(
       },
       /** #getter */
       get hoverInk(): HighlightRect[] {
-        const { hoveredGroupKey, dragOffsetPx, scrollTop } = self
+        const { hoveredGroupKey } = self
         const { lanes, glyphHeight } = self.laneStack
         return hoveredGroupKey === undefined
-          ? []
-          : lanes.flatMap((lane, row) => {
-              const map = laneMapOf(self, row)
-              return (lane.placements.get(hoveredGroupKey)?.spans ?? []).map(
-                span =>
-                  drawnRect(
-                    map,
-                    span,
-                    dragOffsetPx,
-                    lane.glyphTop - scrollTop,
-                    glyphHeight,
-                  ),
-              )
-            })
+          ? NO_INK
+          : lanes.flatMap((lane, row) =>
+              (lane.placements.get(hoveredGroupKey)?.spans ?? []).map(span =>
+                drawnRect(
+                  laneMapOf(self, row),
+                  span,
+                  self.dragOffsetPx,
+                  lane.glyphTop - self.scrollTop,
+                  glyphHeight,
+                ),
+              ),
+            )
       },
       /** #getter */
       get selectionInk(): HighlightRect[] {
-        const { dragOffsetPx, scrollTop } = self
-        return self.selectedGlyphHits.flatMap((hits, row) => {
-          const map = laneMapOf(self, row)
-          return hits.map(hit =>
-            drawnRect(
-              map,
-              [hit.x1, hit.x2],
-              dragOffsetPx,
-              hit.y1 - scrollTop,
-              hit.y2 - hit.y1,
-            ),
-          )
-        })
+        const selected = self.selectedGlyphHits
+        return selected.some(hits => hits.length > 0)
+          ? selected.flatMap((hits, row) =>
+              hits.map(hit =>
+                drawnRect(
+                  laneMapOf(self, row),
+                  [hit.x1, hit.x2],
+                  self.dragOffsetPx,
+                  hit.y1 - self.scrollTop,
+                  hit.y2 - hit.y1,
+                ),
+              ),
+            )
+          : NO_INK
       },
       /** #getter */
       get highlightStyle(): HighlightStyle {

@@ -12,14 +12,15 @@ import { unelectedStrip } from '../unelectedMatches.ts'
 
 import type { MultiWaySyntenyDisplayModel } from '../model.ts'
 
-const LaneUnelectedMarks = observer(function LaneUnelectedMarks({
+const UnelectedMarksCanvas = observer(function UnelectedMarksCanvas({
   model,
+  lanes,
 }: {
   model: MultiWaySyntenyDisplayModel
+  lanes: MultiWaySyntenyDisplayModel['unelectedLanes']
 }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const { canvasWidthPx: width, height, scrollTop, viewMap } = model
-  const lanes = model.unelectedLanes
   useEffect(() => {
     const ctx = ref.current?.getContext('2d')
     if (ctx) {
@@ -56,6 +57,17 @@ const LaneUnelectedMarks = observer(function LaneUnelectedMarks({
       }}
     />
   )
+})
+
+const LaneUnelectedMarks = observer(function LaneUnelectedMarks({
+  model,
+}: {
+  model: MultiWaySyntenyDisplayModel
+}) {
+  const lanes = model.unelectedLanes
+  return lanes.length > 0 ? (
+    <UnelectedMarksCanvas model={model} lanes={lanes} />
+  ) : null
 })
 
 export default LaneUnelectedMarks

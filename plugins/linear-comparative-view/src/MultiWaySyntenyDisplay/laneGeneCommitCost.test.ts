@@ -212,7 +212,9 @@ test("the anchor's rule ticks every interval across the displayed region", async
   const { display, stop } = await stackWithGenes({ star: true })
   expect(display.lgv.bpPerPx).toBe(1)
   expect(display.tickIntervalBp).toBe(200)
-  expect(display.anchorTickXs).toEqual([0, 200, 400, 600, 800])
+  expect(display.anchorTickXsAt(display.canvasWidthPx)).toEqual([
+    0, 200, 400, 600, 800,
+  ])
   stop()
 })
 

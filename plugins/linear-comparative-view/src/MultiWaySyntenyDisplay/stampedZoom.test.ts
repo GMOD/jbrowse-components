@@ -314,3 +314,22 @@ test('an export taken mid-gesture lays the stack out at the live zoom', async ()
   expect(display.renderBpPerPx).toBe(view.bpPerPx)
   stop()
 })
+
+test('zoom steps inside the bound hand every overlay the same empty answer', async () => {
+  const { display, view, stop } = await stampedDisplay()
+  const answers = () => [
+    display.hoverInk,
+    display.selectionInk,
+    display.laneFetchErrors,
+    display.loadingGutterYs,
+    display.failedGutters,
+    display.laneLayerTitles,
+  ]
+  const before = answers()
+  zoomSteps(view, 0.98, 10)
+  expect(display.viewScale).toBeGreaterThan(1.2)
+  answers().forEach((answer, i) => {
+    expect(answer).toBe(before[i])
+  })
+  stop()
+})
