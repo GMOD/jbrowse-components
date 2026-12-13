@@ -26,6 +26,7 @@ list for adding several tracks at once.
 <!-- prettier-ignore -->
 | Member | Description |
 | --- | --- |
+| <span id="volatile-samplestsvlocation">**samplesTsvLocation**</span><br><code>FileLocation &#124; undefined</code> | The samples table picked in the form; the track config carries it only while the adapter takes one (`chosenSamplesTsvLocation`). |
 | <span id="volatile-workflowname">**workflowName**</span><br><code>string</code> | The workflow on screen. Outside `createVolatileState`, so it outlives `clearData`: a user adding several MAF tracks keeps the MAF form. |
 | <span id="volatile-trackdata">**trackData**</span><br><code>FileLocation &#124; undefined</code> |  |
 | <span id="volatile-indextrackdata">**indexTrackData**</span><br><code>FileLocation &#124; undefined</code> |  |
@@ -33,7 +34,6 @@ list for adding several tracks at once.
 | <span id="volatile-alttrackname">**altTrackName**</span><br><code>string &#124; undefined</code> |  |
 | <span id="volatile-alttracktype">**altTrackType**</span><br><code>string</code> |  |
 | <span id="volatile-adapterhint">**adapterHint**</span><br><code>string &#124; undefined</code> |  |
-| <span id="volatile-samplestsvlocation">**samplesTsvLocation**</span><br><code>FileLocation &#124; undefined</code> |  |
 | <span id="volatile-textindextrack">**textIndexTrack**</span><br><code>boolean</code> |  |
 | <span id="volatile-textindexingconf">**textIndexingConf**</span><br><code>IndexingAttr &#124; undefined</code> |  |
 | <span id="volatile-mixindata">**mixinData**</span><br><code>Record&lt;string, unknown&gt;</code> |  |
@@ -79,7 +79,7 @@ list for adding several tracks at once.
 | <span id="action-setworkflowform">**setWorkflowForm**</span><br><code>(key: string, form: object) =&gt; void</code> | Store one workflow's form; `workflowForm` in core reads and patches it. |
 | <span id="action-setworkflowname">**setWorkflowName**</span><br><code>(name: string) =&gt; void</code> |  |
 | <span id="action-setadapterhint">**setAdapterHint**</span><br><code>(obj: string) =&gt; void</code> |  |
-| <span id="action-setsamplestsvlocation">**setSamplesTsvLocation**</span><br><code>(loc: FileLocation) =&gt; void</code> |  |
+| <span id="action-setsamplestsvlocation">**setSamplesTsvLocation**</span><br><code>(loc: FileLocation) =&gt; void</code> | Picks the samples table the form offers beside the main file. |
 | <span id="action-settextindexingconf">**setTextIndexingConf**</span><br><code>(conf: IndexingAttr) =&gt; void</code> |  |
 | <span id="action-settextindextrack">**setTextIndexTrack**</span><br><code>(flag: boolean) =&gt; void</code> |  |
 | <span id="action-settrackdata">**setTrackData**</span><br><code>(obj: FileLocation) =&gt; void</code> |  |

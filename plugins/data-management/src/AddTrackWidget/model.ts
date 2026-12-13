@@ -76,6 +76,11 @@ function createVolatileState() {
     altTrackName: undefined as string | undefined,
     altTrackType: '',
     adapterHint: undefined as string | undefined,
+    /**
+     * #volatile
+     * The samples table picked in the form; the track config carries it only
+     * while the adapter takes one (`chosenSamplesTsvLocation`).
+     */
     samplesTsvLocation: undefined as FileLocation | undefined,
     textIndexTrack: true,
     textIndexingConf: undefined as IndexingAttr | undefined,
@@ -175,6 +180,7 @@ export default function f(pluginManager: PluginManager) {
       },
       /**
        * #action
+       * Picks the samples table the form offers beside the main file.
        */
       setSamplesTsvLocation(loc: FileLocation) {
         self.samplesTsvLocation = loc

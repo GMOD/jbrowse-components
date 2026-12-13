@@ -65,10 +65,10 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 
 ```bash
 # Debian/Ubuntu
-sudo apt install tabix minimap2 samtools
+sudo apt install tabix minimap2 samtools bcftools
 # or conda, which has every tool above
 conda install -c bioconda -c conda-forge htslib vg vcfbub gfatools minimap2 \
-  samtools liftoff agc
+  samtools liftoff agc bcftools
 # any platform
 # gfa-to-tabix 5.3.0 or later
 cargo install gfa-to-tabix

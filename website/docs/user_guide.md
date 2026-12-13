@@ -134,6 +134,7 @@ How to drive JBrowse once it is running. New here? Start with the
 ### Structural variation
 
 - [](/docs/tutorials/population_cnv)
+- [](/docs/tutorials/soybean_rhg1)
 - [](/docs/tutorials/sv_multisamples)
 - [](/docs/tutorials/hic_structural_variants)
 - [](/docs/tutorials/mappability_qc)
