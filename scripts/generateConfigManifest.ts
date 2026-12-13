@@ -961,9 +961,9 @@ function collect(group, getType) {
         ? { shorthandKeys: shorthandKeysOf(entry) }
         : {}),
       // Old type names a DisplayType still answers to, from its
-      // retiredTypes. The track config loads one as its successor, with the
-      // settings that made the old display distinct, so a config using one is
-      // fully supported, not stale, and must not be flagged.
+      // retiredTypes, or an AdapterType, from its aliases. The config loads
+      // one as its successor, so a config using one is fully supported, not
+      // stale, and must not be flagged.
       ...(entry.aliases?.length ? { aliases: entry.aliases } : {}),
       // Which displays a track offers. The validator needs these to check the
       // keys inside a track's displayDefaults shorthand, which route to
