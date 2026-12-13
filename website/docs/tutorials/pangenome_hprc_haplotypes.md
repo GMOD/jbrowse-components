@@ -146,8 +146,8 @@ Rows like those are one of several cases where the lanes are easy to misread:
   haplotype; its sequence can run on past it.
 - **One lane covers many haplotypes.** The page groups haplotypes into
   structural forms by their changes of the size its map draws (50 bp or more in
-  a narrow window, larger in a wider one, as the map's first row states), so
-  two haplotypes in one form can still differ in everything smaller.
+  a narrow window, larger in a wider one, as the map's first row states), so two
+  haplotypes in one form can still differ in everything smaller.
 - **Near-identical gene copies share one path**, so where the graph merges the
   copies, as at SMN1 / SMN2, a lane cannot show how many copies a haplotype has.
 
