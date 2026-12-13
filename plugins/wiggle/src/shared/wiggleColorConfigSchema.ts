@@ -108,7 +108,8 @@ export const wiggleColorSchema = ConfigurationSchema(
     /**
      * #slot field
      * `score` for the plotted value, through `scale`; `source` for each
-     * subtrack's row color, which reads no `scale`. Unset, a color writing a
+     * subtrack's row color, which reads no `scale`, and which a heatmap fades
+     * from white at the `origin` by the score. Unset, a color writing a
      * `scale` maps `score`, and one writing nothing maps `source` on bars,
      * points and lines and `score` on a heatmap.
      */
@@ -117,7 +118,7 @@ export const wiggleColorSchema = ConfigurationSchema(
       model: types.enumeration('WiggleColorField', [...WIGGLE_COLOR_FIELDS]),
       defaultValue: '',
       description:
-        'score for the plotted value through scale, source for each subtrack in its row color; unset, a written scale maps score and an empty color source',
+        'score for the plotted value through scale, source for each subtrack in its row color, faded from white at the origin by the score on a heatmap; unset, a written scale maps score and an empty color source',
     },
     /**
      * #slot value
