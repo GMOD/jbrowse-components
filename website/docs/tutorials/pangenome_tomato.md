@@ -71,7 +71,7 @@ JBrowse 5 development build until JBrowse 5 ships. We welcome your
   the build script for the page's rows names the rest it needs, and the
   expression chart needs matplotlib
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,gfatools,htslib,gfa-to-tabix,minimap2,samtools,liftoff,datasets,bedGraphToBigWig -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,gfatools,htslib,gfa-to-tabix,minimap2,samtools,liftoff,datasets,bedGraphToBigWig,liftOver,sra-tools,vcftools,bedtools,hisat2 -->
 
 ```bash
 # Debian/Ubuntu
@@ -90,7 +90,7 @@ chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat ~/.local/bin/bedGraphToBi
 cargo install gfa-to-tabix
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL minigraph,gfatools,htslib,gfa-to-tabix,minimap2,samtools,liftoff,datasets,bedGraphToBigWig -->
+<!-- END GENERATED TUTORIAL_INSTALL minigraph,gfatools,htslib,gfa-to-tabix,minimap2,samtools,liftoff,datasets,bedGraphToBigWig,liftOver,sra-tools,vcftools,bedtools,hisat2 -->
 
 ## The data
 
