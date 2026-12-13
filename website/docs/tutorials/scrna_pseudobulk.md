@@ -492,21 +492,21 @@ https://jbrowse.org/code/jb2/main/test_data/config_demo.json, has it as
         "type": "BigWigAdapter",
         "name": "CD8 Naive",
         "group": "T cell",
-        "color": "#4363d8",
+        "color": "#d62728",
         "uri": "https://jbrowse.org/demos/scatac_pbmc5k/CD8_Naive.bw"
       },
       {
         "type": "BigWigAdapter",
         "name": "CD8 Memory",
         "group": "T cell",
-        "color": "#3cb44b",
+        "color": "#279e68",
         "uri": "https://jbrowse.org/demos/scatac_pbmc5k/CD8_Memory.bw"
       },
       {
         "type": "BigWigAdapter",
         "name": "Naive B",
         "group": "B cell",
-        "color": "#f58231",
+        "color": "#aec7e8",
         "uri": "https://jbrowse.org/demos/scatac_pbmc5k/Naive_B.bw"
       }
     ]
