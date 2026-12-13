@@ -88,6 +88,15 @@ test('junctions split by auto placement are named once, over the coverage', () =
   ])
 })
 
+test('junctions split across lanes are named once, over the coverage', () => {
+  expect(
+    chipsOf([{ hasJunctionsStripArcs: true }, { junctionsOverCoverage: true }]),
+  ).toEqual([
+    ['coverage', ['coverage', 'junctions']],
+    ['pileup', ['pileup']],
+  ])
+})
+
 test('no chip for arcs or junctions that draw nothing', () => {
   expect(
     chipsOf([{}], { drawnReadConnections: 'off', showJunctions: false }),

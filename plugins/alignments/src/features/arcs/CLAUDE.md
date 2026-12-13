@@ -24,8 +24,8 @@ arcs mark's name in the UI and "Aggregate arcs" the junctions band's.
 - Support counts fragments: a mate link repeating another's unclipped 5' ends is
   a copy. Split junctions never are. A supplementary with no primary in view
   draws no mate link.
-- "Concordant" is `isConcordantPairRead`; hidden equals grey. The cloud's
-  `isConcordantFRPair` differs on purpose.
+- "Concordant" is `isConcordantPairRead`; hidden is grey and proper-paired. The
+  cloud's `isConcordantFRPair` differs on purpose.
 - `arcPaintOrder` is an interest ranking: categorized over grey, thin over
   thick. Heaviest last, a 6-read split arc hid twenty long-insert pairs (HG008-T
   chr9:21.93-21.99 Mb).

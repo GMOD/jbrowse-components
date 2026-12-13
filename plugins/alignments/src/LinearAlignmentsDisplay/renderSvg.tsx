@@ -1,10 +1,14 @@
 /* eslint-disable react-refresh/only-export-components */
 import { SvgClipRect } from '@jbrowse/core/svg/SvgExport'
+import { useExportFontFamily } from '@jbrowse/core/svg/constants'
 import { svgNodeId } from '@jbrowse/core/svg/svgId'
 import { usePalette } from '@jbrowse/core/ui/PaletteContext'
 import { PaintLayer } from '@jbrowse/core/util/paintLayer'
 import { getFillProps } from '@jbrowse/core/util/svgColorProps'
-import { GroupLabelBoxes } from '@jbrowse/display-kit/GroupLabelBox'
+import {
+  GroupLabelBoxes,
+  groupLabelBoxExtents,
+} from '@jbrowse/display-kit/GroupLabelBox'
 import { renderDisplaySvg } from '@jbrowse/display-kit/renderDisplaySvg'
 
 import JunctionLabels from './components/JunctionLabels.tsx'
@@ -14,7 +18,6 @@ import { CUT_CAPTION_LINE_PX } from './exportPileupCut.ts'
 import { drawAlignmentsToCtx } from './renderers/Canvas2DAlignmentsRenderer.ts'
 import { junctionLabels } from './renderers/junctionMarks.ts'
 
-import type { Keepout } from '../features/junctions/labelLayout.ts'
 import type { ColorPalette } from '../shaders/colors.ts'
 import type { VisibleLabel } from './components/computeVisibleLabels.ts'
 import type { ScrollModel } from './components/sectionScreen.ts'
@@ -47,7 +50,6 @@ interface AlignmentsSvgModel extends LgvSvgExportable {
   renderState: DisplayRenderState
   visibleLabels: VisibleLabel[]
   showJunctionLabels: boolean
-  junctionCountKeepouts: readonly Keepout[]
   showsGroupLabels: boolean
   groupChipLabel: (label: string) => string
 }
@@ -78,6 +80,7 @@ function AlignmentsSvgBody({
   opts,
 }: LgvSvgBodyProps<AlignmentsSvgModel>) {
   const palette = usePalette()
+  const fontFamily = useExportFontFamily()
   const { renderSections } = model
   // anchors the left-edge scale bars / group labels to the content; non-zero
   // only when scrolled before the genome start
@@ -106,11 +109,25 @@ function AlignmentsSvgBody({
   const state = { ...model.renderState, canvasWidth, colors: themed.colors }
   const labels = model.visibleLabels
   const sections = themed.sourceSections
+  const groupLabelSections =
+    overlays && model.showsGroupLabels
+      ? screenSections.map(s => ({
+          key: s.groupKey,
+          label: model.groupChipLabel(s.label),
+          top: s.sectionTop,
+          height: s.height,
+        }))
+      : []
   const junctionCounts = model.showJunctionLabels
     ? junctionLabels(
         state,
         sections.map(sec => sec.junctionFeeds),
-        model.junctionCountKeepouts,
+        groupLabelBoxExtents(
+          groupLabelSections,
+          contentLeft,
+          scroll.canvasHeight,
+          fontFamily,
+        ),
       )
     : []
   const cut = model.svgPileupCut
@@ -146,14 +163,9 @@ function AlignmentsSvgBody({
         />
       ) : null}
       {overlays ? <JunctionLabels labels={junctionCounts} /> : null}
-      {overlays && model.showsGroupLabels ? (
+      {groupLabelSections.length > 0 ? (
         <GroupLabelBoxes
-          sections={screenSections.map(s => ({
-            key: s.groupKey,
-            label: model.groupChipLabel(s.label),
-            top: s.sectionTop,
-            height: s.height,
-          }))}
+          sections={groupLabelSections}
           left={contentLeft}
           width={canvasWidth}
           canvasHeight={scroll.canvasHeight}

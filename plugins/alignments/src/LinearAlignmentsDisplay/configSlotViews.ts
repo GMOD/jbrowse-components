@@ -742,9 +742,17 @@ export function configSlotActions(self: ConfigSlotSelf) {
 
     /**
      * #action
+     * A value matching the drawn mark's own default is left unwritten, so
+     * only a departure from it carries across a switch of mark.
      */
     setShowOrdinaryPairs(show?: boolean) {
-      setConf(self, ['readConnections', 'ordinaryPairs', 'show'], show)
+      const cloud =
+        getConf(self, ['readConnections', 'mark', 'type']) === 'rule'
+      setConf(
+        self,
+        ['readConnections', 'ordinaryPairs', 'show'],
+        show === ordinaryPairsShown(undefined, cloud) ? undefined : show,
+      )
     },
 
     /**

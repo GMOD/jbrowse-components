@@ -21,6 +21,47 @@ import type { GroupChipSection } from './GroupLabelChips.tsx'
 
 const MEDIUM_WEIGHT_WIDTH_FACTOR = 1.05
 
+function groupLabelBoxWidth(text: string, fontFamily: string | undefined) {
+  return (
+    measureText(text, GROUP_LABEL_FONT_SIZE, fontFamily) *
+      MEDIUM_WEIGHT_WIDTH_FACTOR +
+    GROUP_LABEL_PADDING_X * 2
+  )
+}
+
+type LabelledSection = Pick<
+  GroupChipSection,
+  'key' | 'label' | 'top' | 'height'
+>
+
+/**
+ * The box each section's name takes in the export, as `GroupLabelBoxes`
+ * draws it: its right edge from the canvas's left, and its top and bottom.
+ */
+export function groupLabelBoxExtents(
+  sections: readonly LabelledSection[],
+  left: number,
+  canvasHeight: number,
+  fontFamily: string | undefined,
+) {
+  const chipTops = groupChipTops(sections, canvasHeight)
+  return sections.flatMap((section, i) => {
+    const chipTop = chipTops[i]
+    return chipTop === undefined
+      ? []
+      : [
+          {
+            right:
+              left +
+              GROUP_LABEL_INSET_X +
+              groupLabelBoxWidth(groupSectionLabel(section.label), fontFamily),
+            top: chipTop + 1,
+            bottom: chipTop + 1 + GROUP_LABEL_HEIGHT,
+          },
+        ]
+  })
+}
+
 // The on-screen pill without its buttons, which are interactive-only.
 // eslint-disable-next-line no-restricted-syntax -- drawn inside a frozen SVG figure
 export default function GroupLabelBox({
@@ -37,9 +78,7 @@ export default function GroupLabelBox({
   const fontSize = GROUP_LABEL_FONT_SIZE
   const paddingX = GROUP_LABEL_PADDING_X
   const height = GROUP_LABEL_HEIGHT
-  const width =
-    measureText(text, fontSize, fontFamily) * MEDIUM_WEIGHT_WIDTH_FACTOR +
-    paddingX * 2
+  const width = groupLabelBoxWidth(text, fontFamily)
   return (
     <g>
       <rect
@@ -87,10 +126,7 @@ export function GroupLabelBoxes({
   width,
   canvasHeight,
 }: {
-  sections: readonly Pick<
-    GroupChipSection,
-    'key' | 'label' | 'top' | 'height'
-  >[]
+  sections: readonly LabelledSection[]
   left: number
   width: number
   canvasHeight: number

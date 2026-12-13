@@ -19,6 +19,7 @@ import {
   isUnplacedArcShape,
 } from '../../features/arcs/shapes.ts'
 import {
+  SPLICE_JUNCTION_NAME,
   breakendBase,
   junctionCountLabel,
   junctionName,
@@ -78,7 +79,7 @@ export interface ModificationTooltipPayload extends ModificationHitResult {
 
 export interface JunctionTooltipPayload {
   type: 'junctions'
-  // 'Intron/Skip', or the name of the junction's kind
+  // 'Splice junction', or the name of the junction's kind
   name: string
   start: number
   end: number
@@ -509,7 +510,7 @@ export function formatJunctionTooltip(
     !holdsBreakend(loaded, endRefName, end, feet[1])
   return {
     type: 'junctions',
-    name: kind === 'splice' ? 'Intron/Skip' : junctionName(kind),
+    name: kind === 'splice' ? SPLICE_JUNCTION_NAME : junctionName(kind),
     start: joinsReferences ? breakendBase(start, feet[0]) : start,
     end: joinsReferences ? breakendBase(end, feet[1]) : end,
     score: count,

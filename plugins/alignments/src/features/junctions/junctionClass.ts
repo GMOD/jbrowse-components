@@ -121,6 +121,8 @@ export const SPLIT_JUNCTION_NAMES: Record<JunctionSplitClass, string> = {
   splitInvRR: 'Split junction (inversion, RR-type)',
 }
 
+export const SPLICE_JUNCTION_NAME = 'Splice junction'
+
 export const GAP_DELETION_NAME = 'Deletion (gapped reads)'
 
 export const GAP_AND_SPLIT_DELETION_NAME = 'Deletion (gapped and split reads)'

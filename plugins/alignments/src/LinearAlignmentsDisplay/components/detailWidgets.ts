@@ -6,6 +6,7 @@ import {
 import { openFeatureWidget } from '@jbrowse/core/util'
 
 import {
+  SPLICE_JUNCTION_NAME,
   breakendBase,
   junctionClass,
   junctionCountLabel,
@@ -157,7 +158,7 @@ export function junctionWidgetFeature(
   return kind === 'splice'
     ? {
         ...scored,
-        name: 'Splice junction',
+        name: SPLICE_JUNCTION_NAME,
         type: 'skip',
         strand: junction.strand,
         ...(votes === undefined ? {} : { strand_votes: votes }),

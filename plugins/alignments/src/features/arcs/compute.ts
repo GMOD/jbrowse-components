@@ -451,8 +451,9 @@ function resolveArcs(
     const colorType = getArcColorType(arc)
     // The arcs' ordinary pair must be both proper by the
     // read filter's rule (`isConcordantPairRead`) and painting the baseline
-    // slot (`arcPaintRank`), so "hidden" and "grey" are one set and a proper
-    // pair painted short-insert stays. A split junction is never ordinary.
+    // slot (`arcPaintRank`), so every hidden pair is grey, a proper pair
+    // painted short-insert stays, and so does a grey pair lacking the flag. A
+    // split junction is never ordinary.
     if (
       !cloud &&
       !showOrdinaryPairs &&

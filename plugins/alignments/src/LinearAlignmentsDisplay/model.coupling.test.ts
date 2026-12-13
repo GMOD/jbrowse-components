@@ -229,6 +229,20 @@ describe('alignments display cross-feature coupling', () => {
     display.setDrawnReadConnections('rule')
     expect(display.showOrdinaryPairs).toBe(false)
   })
+
+  test('a toggle back to the default leaves each overlay its own default', () => {
+    const display = createDisplay()
+    display.setDrawnReadConnections('link')
+    display.setShowOrdinaryPairs(false)
+    display.setShowOrdinaryPairs(true)
+    display.setDrawnReadConnections('rule')
+    expect(display.showOrdinaryPairs).toBe(false)
+
+    display.setShowOrdinaryPairs(true)
+    display.setShowOrdinaryPairs(false)
+    display.setDrawnReadConnections('link')
+    expect(display.showOrdinaryPairs).toBe(true)
+  })
 })
 
 // Color by used to also manage a discovered-value map: clear it when
