@@ -304,6 +304,9 @@ export default [
     width: W,
     height: H,
     count: density.count,
+    // One sample lands at 2-4% mean error on the bins' edges; with the fade
+    // off every cell paints its full row color, near 40%.
+    budget: { meanErr: 0.08 },
     instances: {
       startEnd: density.startEnd,
       score: density.score,
