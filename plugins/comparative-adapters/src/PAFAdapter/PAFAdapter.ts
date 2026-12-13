@@ -5,7 +5,7 @@ import { doesIntersect2 } from '@jbrowse/core/util/range'
 import { ObservableCreate } from '@jbrowse/core/util/rxjs'
 
 import { PairwiseAdapterBase } from '../PairwiseAdapterBase.ts'
-import { genomeMode } from '../genomeMode.ts'
+import { genomeMode, readsByColumn } from '../genomeMode.ts'
 import {
   indexMultiGenomeRecords,
   multiGenomeFeatures,
@@ -81,11 +81,17 @@ export abstract class PafRecordsAdapter<
    */
   protected readonly identitySeparatesRecords: boolean = false
 
+  // A file read by column names no anchor, which the config alone decides, so
+  // a parent asking every child for its header downloads none of them.
   async getHeader(opts?: ComparativeOptions) {
-    const setup = await this.setup(opts)
-    return setup.multiGenome !== undefined
-      ? multiGenomeHeader(this.config, setup.records)
-      : null
+    if (readsByColumn(this.config)) {
+      return null
+    } else {
+      const setup = await this.setup(opts)
+      return setup.multiGenome !== undefined
+        ? multiGenomeHeader(this.config, setup.records)
+        : null
+    }
   }
 
   // A query naming no assembly, or one a file read by column does not list,
