@@ -1880,7 +1880,11 @@ export function stateModelFactory(
           row => row.bandEnd > self.scrollTop,
         )
       },
-      /** #getter */
+      /**
+       * #getter
+       * the last lane whose band is on screen, which bounds the stack px a
+       * frame draws
+       */
       get lastRowOnScreen() {
         return self.stackGeometry.rows.findLastIndex(
           row => row.bandStart < self.scrollTop + self.height,
