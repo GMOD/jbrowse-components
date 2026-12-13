@@ -18,5 +18,5 @@ could hold one call together, but:
 - history holds 20 steps, and the embedded products keep none;
 - the toast itself would come back as the agent's next `notifications`.
 
-**The call**: take it up only if users report an agent change they could not
-reverse.
+**Waiting on**: a user reporting an agent change they could not reverse; not
+before.

@@ -29,4 +29,4 @@ const jb = createAgentApi(viewState)
 - `pluginManager.setRootModel(stateTree)` in `createViewState.ts` already lets
   `sessionOf(pluginManager)` resolve, so the core needs no new plumbing.
 
-**The call**: build it when an embedder asks for agent access, not before.
+**Waiting on**: an embedder asking for agent access; build it then, not before.

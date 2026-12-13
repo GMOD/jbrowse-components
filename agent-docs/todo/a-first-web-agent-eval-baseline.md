@@ -16,7 +16,7 @@ has run only hand-picked rounds (`~/agent-evals/2026-10-21-web-chrome-*`,
 `2026-10-28-web-chrome-*`), all before `a4221ee23c` changed how a run starts
 and what it counts, so no dev-set Web number exists. Everything parked for Web
 is measured against nothing until one does: the embedded `jb`
-(`ideas/waiting-on-a-call/an-embedded-jb-is-a-subpath-opt-in.md`) and the `jb`
+(`ideas/waiting-on-someone-else/an-embedded-jb-is-a-subpath-opt-in.md`) and the `jb`
 surface A/Bs (`ideas/waiting-on-a-number/jb-surface-changes-awaiting-the-eval-matrix.md`).
 
 What a run is, from the driver's header and code:
