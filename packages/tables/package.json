@@ -59,7 +59,7 @@
     "@jbrowse/mobx-state-tree": "catalog:",
     "@jbrowse/plugin-linear-genome-view": "workspace:^",
     "@jbrowse/synteny-core": "workspace:^",
-    "acorn": "8.19.0",
+    "acorn": "8.19.2",
     "esbuild": "^0.28.2"
   },
   "peerDependencies": {
