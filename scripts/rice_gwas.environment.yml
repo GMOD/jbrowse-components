@@ -1,0 +1,25 @@
+# The tools scripts/build_rice_gwas.sh and scripts/build_rice_gse5_haplotypes.sh
+# run with, at the versions they were last run with:
+#
+#   micromamba create -y -f scripts/rice_gwas.environment.yml
+#   micromamba run -n rice-gwas bash scripts/build_rice_gwas.sh out
+#   JOBS=8 micromamba run -n rice-gwas bash scripts/build_rice_gse5_haplotypes.sh out
+name: rice-gwas
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12
+  - openpyxl=3.1.5
+  - matplotlib-base=3.10
+  - samtools=1.24
+  - htslib=1.24
+  - bcftools=1.25
+  - minimap2=2.31
+  - plink=1.90
+  - transanno=0.4.5
+  - crossmap=0.7.4
+  - ncbi-datasets-cli=18.40.0
+  - gawk
+  - curl
+  - unzip

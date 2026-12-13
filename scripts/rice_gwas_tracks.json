@@ -1,0 +1,189 @@
+[
+  {
+    "type": "GWASTrack",
+    "trackId": "rice_gwas_seedwidth",
+    "name": "Seed width scan, RDP1 44K (Zhao et al. 2011)",
+    "description": "Zhao et al. 2011, Supplementary Fig. S21d: the whole panel's EMMA scan, for the genome-wide view. Its lead, id5002751, sits 30 kb past GW5 and mostly tags temperate japonica",
+    "assemblyNames": ["GCF_034140825.1"],
+    "adapter": {
+      "type": "GWASAdapter",
+      "uri": "https://jbrowse.org/demos/pag_spikes/rice/rice_gwas.seedwidth.bed.gz",
+      "csi": true
+    }
+  },
+  {
+    "type": "GWASTrack",
+    "trackId": "rice_gwas_seedwidth_indica",
+    "name": "Seed width scan, indica only (Zhao et al. 2011)",
+    "description": "Zhao et al. 2011's indica-only EMMA scan, the track the qSW5 locus reads: its lead, id5002721, is 656 bp before GW5 (LOC4338011). SNPs not polymorphic in indica have NA p-values in the source and are skipped",
+    "assemblyNames": ["GCF_034140825.1"],
+    "adapter": {
+      "type": "GWASAdapter",
+      "uri": "https://jbrowse.org/demos/pag_spikes/rice/rice_gwas.seedwidth.bed.gz",
+      "csi": true,
+      "scoreColumn": "indica"
+    }
+  },
+  {
+    "type": "FeatureTrack",
+    "trackId": "rice_gwas_qtl",
+    "name": "Grain width QTL qGW-5 (Gramene AQGB025)",
+    "description": "The 4.8 Mb interval of Wan et al. 2005's CSSL mapping, for the genome-wide view; at qSW5 it covers the whole window",
+    "assemblyNames": ["GCF_034140825.1"],
+    "adapter": {
+      "type": "BedTabixAdapter",
+      "uri": "https://jbrowse.org/demos/pag_spikes/rice/rice_gwas.qtl.bed.gz",
+      "csi": true
+    }
+  },
+  {
+    "type": "VariantTrack",
+    "trackId": "rice_gwas_rdp1",
+    "name": "RDP1 44K genotypes at qSW5, by subpopulation and seed width",
+    "description": "413 accessions banded by subpopulation; within each band the rows run from the widest seed to the narrowest, the VCF's sample order",
+    "assemblyNames": ["GCF_034140825.1"],
+    "adapter": {
+      "type": "VcfTabixAdapter",
+      "uri": "https://jbrowse.org/demos/pag_spikes/rice/rice_gwas.rdp1.vcf.gz",
+      "csi": true,
+      "samplesTsvLocation": {
+        "uri": "https://jbrowse.org/demos/pag_spikes/rice/rice_gwas.rdp1_samples.tsv"
+      }
+    },
+    "displays": [
+      {
+        "type": "LinearVariantDisplay",
+        "height": 600,
+        "facet": {
+          "field": "subpopulation",
+          "sort": [
+            "indica",
+            "aus",
+            "tropical japonica",
+            "temperate japonica",
+            "aromatic",
+            "admixed"
+          ]
+        },
+        "rows": {
+          "color": {
+            "field": "seed_width",
+            "scale": {
+              "domain": [
+                "2.2-2.6 mm",
+                "2.6-3.0 mm",
+                "3.0-3.4 mm",
+                "3.4-4.0 mm"
+              ],
+              "range": ["#fed976", "#fd8d3c", "#e31a1c", "#800026"]
+            }
+          }
+        },
+        "variantLayout": "columns"
+      }
+    ]
+  },
+  {
+    "type": "VariantTrack",
+    "trackId": "rice_gwas_3k",
+    "name": "3K Rice Genomes at qSW5, by subpopulation and GW5/GSE5 haplotype",
+    "assemblyNames": ["GCF_034140825.1"],
+    "adapter": {
+      "type": "VcfTabixAdapter",
+      "uri": "https://jbrowse.org/demos/pag_spikes/rice/rice_gse5.3k.vcf.gz",
+      "csi": true,
+      "samplesTsvLocation": {
+        "uri": "https://jbrowse.org/demos/pag_spikes/rice/rice_gse5.3k_samples.tsv"
+      }
+    },
+    "displays": [
+      {
+        "type": "LinearVariantDisplay",
+        "height": 900,
+        "facet": {
+          "field": "subpopulation",
+          "sort": [
+            "XI-1A",
+            "XI-1B",
+            "XI-2",
+            "XI-3",
+            "XI-adm",
+            "cA (Aus)",
+            "cB (Bas)",
+            "GJ-trp",
+            "GJ-sbtrp",
+            "GJ-tmp",
+            "GJ-adm",
+            "admix"
+          ]
+        },
+        "rows": {
+          "color": {
+            "field": "GW5/GSE5 haplotype",
+            "scale": {
+              "domain": [
+                "GSE5",
+                "DEL1+IN1",
+                "DEL2",
+                "DEL13k",
+                "GSE5+IN1",
+                "DEL1 without IN1",
+                "DEL2+IN1",
+                "mixed",
+                "no call"
+              ],
+              "range": [
+                "#00b894",
+                "#f47230",
+                "#6a4ce2",
+                "#ee7fac",
+                "#9fe3d2",
+                "#f9b896",
+                "#b8abf1",
+                "#8c8c8c",
+                "#d4d4d4"
+              ]
+            }
+          }
+        },
+        "records": {
+          "labels": {
+            "name": {
+              "show": false
+            }
+          },
+          "height": 40
+        }
+      }
+    ],
+    "description": "All 3,024 accessions banded by Wang et al. 2018's K=9 subpopulations; within each band the rows run GSE5, DEL1+IN1, DEL2, DEL13k, then the pairings not among Duan et al. 2017's three (light shades), mixed and no call (the VCF's sample order). The strip beside each row is the accession's GW5/GSE5 haplotype, called from its reads by scripts/build_rice_gse5_haplotypes.sh; the cells are the 3K SNPs. rice_gse5.vcf.gz beside it holds the calls as variants against AGIS-1.0, and rice_gse5_shares.svg the shares per subpopulation"
+  },
+  {
+    "type": "LDTrack",
+    "trackId": "rice_gse5_ld",
+    "name": "LD at GW5/GSE5, 3K indica (r²), with the haplotype calls",
+    "description": "PLINK 1.9 r² over Wang et al.'s 1,174 indica accessions (XI-1A to XI-3), SNPs at 5 % minor-allele frequency or more, 20 kb around the deletions, one column per variant. Three are named: DEL1 (DEL1 against the other alleles), IN1, and 44K_lead_id5002721, the 3K SNP at the base of Zhao et al. 2011's indica lead, which tags IN1 (r² 0.87) better than DEL1 (r² 0.73)",
+    "assemblyNames": ["GCF_034140825.1"],
+    "adapter": {
+      "type": "PlinkLDTabixAdapter",
+      "uri": "https://jbrowse.org/demos/pag_spikes/rice/rice_gse5.ld.gz",
+      "csi": true
+    },
+    "displayDefaults": {
+      "variantLayout": "columns",
+      "height": 420,
+      "legend": {
+        "show": true
+      },
+      "labels": {
+        "name": {
+          "show": true
+        }
+      },
+      "connectors": {
+        "height": 90
+      },
+      "heightMode": "fit"
+    }
+  }
+]
