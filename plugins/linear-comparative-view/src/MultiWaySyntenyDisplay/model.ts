@@ -3524,6 +3524,15 @@ export function stateModelFactory(
           { state: self.laneLayerData, specs: self.laneLayersFetchSpecs },
         ]
       },
+      /**
+       * #getter
+       * every near-screen lane pair holds its ribbons, landed or failed
+       */
+      get laneLinksLanded() {
+        return (
+          staleLaneSpecs(self.laneLinksFetchSpecs, self.laneLinks).length === 0
+        )
+      },
       /** #getter */
       get awaitingDependentData(): boolean {
         const anchor = self.anchorAssemblyName

@@ -442,6 +442,58 @@ test('a re-anchor waits for its lane links again', () => {
   expect(display.awaitingDependentData).toBe(false)
 })
 
+function displayAwaitingOneLaneLink() {
+  const { display } = createDisplayWithSession({
+    trackAssemblyNames: ['volvox', 'volvox_random', 'volvox_ins'],
+    geneTracks: [],
+  })
+  display.lgv.setDisplayedRegions([
+    { refName: 'ctgA', start: 0, end: 1000, assemblyName: 'volvox' },
+  ])
+  const mates = ['volvox_random', 'volvox_ins']
+  display.setFeatures(
+    mates.map(
+      mate =>
+        new SimpleFeature({
+          uniqueId: mate,
+          refName: 'ctgA',
+          start: 100,
+          end: 300,
+          strand: 1,
+          mate: { assemblyName: mate, refName: 'ctgB', start: 100, end: 300 },
+        }),
+    ),
+    'volvox',
+  )
+  display.setLaneFrames(
+    new Map(mates.map(mate => [mate, decisionOn('ctgB', 200)])),
+  )
+  const [spec] = display.laneLinksFetchSpecs
+  const hold = (error?: Error) => {
+    display.setLaneLinks(
+      new Map([
+        [spec!.lane, { key: spec!.key, links: [], ops: NO_OPS, error }],
+      ]),
+      display.laneLinksFetchSpecs,
+      display.anchorAssemblyName,
+    )
+  }
+  return { display, hold }
+}
+
+test('lane genes wait until every near-screen lane pair holds its ribbons', () => {
+  const { display, hold } = displayAwaitingOneLaneLink()
+  expect(display.laneLinksLanded).toBe(false)
+  hold()
+  expect(display.laneLinksLanded).toBe(true)
+})
+
+test('a lane pair whose ribbons failed lets lane genes go ahead', () => {
+  const { display, hold } = displayAwaitingOneLaneLink()
+  hold(new Error('ribbons failed'))
+  expect(display.laneLinksLanded).toBe(true)
+})
+
 test('lane links are asked for only between lanes the session holds', () => {
   const display = createDisplay()
   const nameless = (id: string, mateAssembly: string) =>
