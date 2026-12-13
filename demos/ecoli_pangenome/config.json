@@ -233,17 +233,6 @@
       "assemblyNames": ["K12"]
     },
     {
-      "type": "VariantTrack",
-      "trackId": "ecoli_pggb_snarls",
-      "name": "pggb graph: raw snarl tree (nested, vs K12)",
-      "adapter": {
-        "type": "VcfTabixAdapter",
-        "uri": "ecoli_pggb_snarls.vcf.gz",
-        "csi": true
-      },
-      "assemblyNames": ["K12"]
-    },
-    {
       "type": "MafTrack",
       "trackId": "ecoli_pggb_maf",
       "name": "pggb graph: whole-genome alignment (MAF, vs K12)",
@@ -345,36 +334,6 @@
         {
           "type": "LinearBasicDisplay",
           "displayMode": "collapsed"
-        }
-      ]
-    },
-    {
-      "type": "GraphTrack",
-      "trackId": "ecoli_pggb_segments",
-      "name": "pggb graph segments (whole graph, by locus)",
-      "assemblyNames": ["K12"],
-      "adapter": {
-        "type": "GfaTabixAdapter",
-        "uri": "ecoli_pggb",
-        "format": 2,
-        "coarse": {
-          "uri": "ecoli_pggb.fold50",
-          "format": 2,
-          "aboveBpPerPx": 5
-        }
-      },
-      "displays": [
-        {
-          "type": "LinearGraphDisplay",
-          "displayId": "ecoli_pggb_segments-LinearGraphDisplay"
-        },
-        {
-          "type": "LinearBasicDisplay",
-          "displayId": "ecoli_pggb_segments-LinearBasicDisplay",
-          "labels": {
-            "name": { "show": false },
-            "description": { "show": false }
-          }
         }
       ]
     },

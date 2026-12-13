@@ -6,8 +6,7 @@
 #
 #   synteny        the wfmash PAF pggb aligned FROM, and `odgi untangle`, which
 #                  is the same picture read back OUT of the finished graph
-#   variants       `pggb -V REF:LEN`, both the decomposed tier and the raw
-#                  snarl tree the decomposition was popped from
+#   variants       `pggb -V REF:LEN`, the decomposed tier
 #   alignment      `pggb -M`, re-rooted on K12 as a MAF, its rows ordered by an
 #                  `odgi similarity` UPGMA tree
 #   depth          `odgi depth`, core vs accessory over K12 as a bigWig
@@ -330,17 +329,10 @@ tabix -f -C -p bed ecoli_pggb_untangle_rows.bed.gz
 # which happen not to contain the path name today and are not guaranteed not to.
 # bcftools ships in the pggb image (pggb itself calls it), so this adds no host
 # requirement.
-#
-# Both tiers land: ecoli_pggb.vcf.gz is the decomposed one and is what the
-# variant track loads, ecoli_pggb_snarls.vcf.gz is the raw snarl tree, since
-# LV/PS are what make a graph VCF different from an ordinary callset.
 printf '%s#1#chr\tchr\n' "$REF" > rename_chrs.tsv
-vcf_tier() {   # <output-basename> <pggb vcf>
-  in_pggb bash -c "bcftools annotate --rename-chrs /data/rename_chrs.tsv '/data/$2' \
-    | bcftools sort -T /data/tmp -Oz -o '/data/$1.vcf.gz' && tabix -f -C -p vcf '/data/$1.vcf.gz'"
-}
-vcf_tier ecoli_pggb "$(ls pggb/*.smooth.final."$REF".decomposed.vcf)"
-vcf_tier ecoli_pggb_snarls "$(ls pggb/*.smooth.final."$REF".vcf)"
+DECOMPOSED_VCF=$(ls pggb/*.smooth.final."$REF".decomposed.vcf)
+in_pggb bash -c "bcftools annotate --rename-chrs /data/rename_chrs.tsv '/data/$DECOMPOSED_VCF' \
+  | bcftools sort -T /data/tmp -Oz -o /data/ecoli_pggb.vcf.gz && tabix -f -C -p vcf /data/ecoli_pggb.vcf.gz"
 
 # ── Projection 3: whole-genome MAF, re-rooted on REF, as a tabixed BED ────────
 # pggb's -M MAF orders each block from its longest path, so row 0 is not a fixed
@@ -575,11 +567,9 @@ JSON
 jb add-track-json untangle_rows_track.json --update --out "$APP"
 
 # projection 2: pangenome variants, the decomposed tier (matrix display by
-# default), plus the raw snarl tree as a second track for the LV/PS discussion.
+# default).
 jb add-track ecoli_pggb.vcf.gz --trackId ecoli_pggb_variants \
   --name "pggb graph: pangenome variants (vs $REF)" -a "$REF" --indexFile ecoli_pggb.vcf.gz.csi --load copy --force --out "$APP"
-jb add-track ecoli_pggb_snarls.vcf.gz --trackId ecoli_pggb_snarls \
-  --name "pggb graph: raw snarl tree (nested, vs $REF)" -a "$REF" --indexFile ecoli_pggb_snarls.vcf.gz.csi --load copy --force --out "$APP"
 
 # projection 3: whole-genome MAF (MafTabixAdapter carries the sample list).
 # add-track-json takes a file/inline JSON (no --load copy), so drop the bed files
@@ -804,9 +794,9 @@ jb set-default-session --session session.json --out "$APP"
 
 echo
 echo "Built $APP/config.json with the assemblies, gene tracks, and the pggb-graph"
-echo "projections (synteny from the wfmash PAF and from odgi untangle, variants in"
-echo "both the decomposed and raw snarl tiers, MAF ordered by an odgi similarity"
-echo "tree, depth, per-strain presence). Serve it, e.g.:"
+echo "projections (synteny from the wfmash PAF and from odgi untangle, the"
+echo "decomposed variants, MAF ordered by an odgi similarity tree, depth,"
+echo "per-strain presence). Serve it, e.g.:"
 echo "  npx serve $(pwd)/$APP"
 echo "or open $(pwd)/$APP/config.json in JBrowse Desktop via File -> Session ->"
 echo "Open config.json or .jbrowse file... (the same session, no re-adding tracks)."
