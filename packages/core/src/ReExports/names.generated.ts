@@ -484,7 +484,7 @@ const names: Record<string, string[]> = {
   '@jbrowse/display-kit/GlobalFetchMixin': ['blockKeySignature', 'default'],
   '@jbrowse/display-kit/GroupByDialog': ['default'],
   '@jbrowse/display-kit/groupByMenu': ['colorsWithGrouping', 'groupByPlotOf', 'groupByRadioMenuItem', 'groupByRowAttributeMenuItems', 'hiddenGroupsItems', 'mergeDomain', 'moveSectionOnto', 'moveSectionTo', 'resetOrderItem', 'resetSectionOrderItems', 'sectionMenuItems', 'sectionRowMenuItems', 'showHiddenItems'],
-  '@jbrowse/display-kit/GroupLabelBox': ['GroupLabelBoxes', 'default'],
+  '@jbrowse/display-kit/GroupLabelBox': ['GroupLabelBoxes', 'default', 'groupLabelBoxExtents'],
   '@jbrowse/display-kit/GroupLabelChips': ['GroupLabelChips'],
   '@jbrowse/display-kit/groupLabelStyle': ['BAND_CHIP_GAP_PX', 'CHIPLESS_SECTION_GAP_PX', 'GROUP_LABEL_FONT_SIZE', 'GROUP_LABEL_FONT_WEIGHT', 'GROUP_LABEL_HEIGHT', 'GROUP_LABEL_ICON_SIZE', 'GROUP_LABEL_INSET_X', 'GROUP_LABEL_PADDING_X', 'GROUP_LABEL_RADIUS', 'GROUP_LABEL_TINT', 'bandChipRowWidth', 'groupChipTop', 'groupChipTops', 'groupSectionLabel', 'sectionKey'],
   '@jbrowse/display-kit/heightMode': ['GROW_MAX_HEIGHT', 'GROW_THE_TRACK_LABEL', 'HEIGHT_MODE_VALUES', 'getHeightModeOptions', 'heightModeLabel'],

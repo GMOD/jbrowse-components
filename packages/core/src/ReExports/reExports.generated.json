@@ -5132,7 +5132,8 @@
       "package": "@jbrowse/display-kit",
       "names": [
         "GroupLabelBoxes",
-        "default"
+        "default",
+        "groupLabelBoxExtents"
       ],
       "worker": "real"
     },

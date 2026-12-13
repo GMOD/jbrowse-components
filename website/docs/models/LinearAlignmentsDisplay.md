@@ -458,7 +458,7 @@ From [BaseDisplay](../basedisplay): <span id="method-renderingprops">[`rendering
 | <span id="action-setdrawnreadconnections">**setDrawnReadConnections**</span><br><code>(mode: ReadConnectionsMode) =&gt; void</code> | What the "Per-read arcs" and "Read cloud" checkboxes write: 'off' hides the band and keeps its mark for the way back. |
 | <span id="action-setreadconnectionsplacement">**setReadConnectionsPlacement**</span><br><code>(placement: "above" &#124; "below" &#124; "overlay") =&gt; void</code> |  |
 | <span id="action-setreadconnectionsstrokewidth">**setReadConnectionsStrokeWidth**</span><br><code>(width?: number) =&gt; void</code> | Stroke a one-read connection `width` px, keeping the written field, scale type and range ratio, or a constant width; undefined returns to the default 1 px. |
-| <span id="action-setshowordinarypairs">**setShowOrdinaryPairs**</span><br><code>(show?: boolean) =&gt; void</code> |  |
+| <span id="action-setshowordinarypairs">**setShowOrdinaryPairs**</span><br><code>(show?: boolean) =&gt; void</code> | A value matching the drawn mark's own default is left unwritten, so only a departure from it carries across a switch of mark. |
 | <span id="action-setconnectionfilter">**setConnectionFilter**</span><br><code>(patch: Partial&lt;ConnectionFilter&gt;) =&gt; void</code> |  |
 | <span id="action-applygroupby">**applyGroupBy**</span><br><code>(field: string &#124; undefined, colorByGroup: boolean) =&gt; void</code> | What the Group by dialog applies: `groupByPlot`, the draft its Edit plot button shows, as one write. |
 | <span id="action-openplotdialog">**openPlotDialog**</span><br><code>(seed?: Plot) =&gt; void</code> | "Edit plot...", seeded with a draft a dialog has not applied. |

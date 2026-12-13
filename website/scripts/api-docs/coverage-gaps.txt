@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1236)
+# model members with no description (1235)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -72,7 +72,6 @@ AddTrackModel.setTrackData
 AddTrackModel.setTrackName
 AddTrackModel.setTrackType
 AddTrackModel.setWorkflowName
-AddTrackModel.textIndexTrack
 AddTrackModel.textIndexingConf
 AddTrackModel.trackAdapter
 AddTrackModel.trackAdapterType
@@ -569,7 +568,6 @@ LinearAlignmentsDisplay.setShowCoverage
 LinearAlignmentsDisplay.setShowInterbase
 LinearAlignmentsDisplay.setShowJunctionLabels
 LinearAlignmentsDisplay.setShowMismatches
-LinearAlignmentsDisplay.setShowOrdinaryPairs
 LinearAlignmentsDisplay.setShowSoftClips
 LinearAlignmentsDisplay.showConnectors
 LinearAlignmentsDisplay.showCoverage
@@ -1174,6 +1172,7 @@ SnackbarModel.popSnackbarMessage
 SnackbarModel.pushSnackbarMessage
 SnackbarModel.removeSnackbarMessage
 SnackbarModel.setErrorDialog
+SnackbarModel.setSnackbarProgress
 SnackbarModel.snackbarMessageSet
 SnackbarModel.snackbarMessages
 SpreadsheetView.importWizard

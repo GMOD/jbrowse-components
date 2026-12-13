@@ -27,6 +27,7 @@ list for adding several tracks at once.
 | Member | Description |
 | --- | --- |
 | <span id="volatile-samplestsvlocation">**samplesTsvLocation**</span><br><code>FileLocation &#124; undefined</code> | The samples table picked in the form; the track config carries it only while the adapter takes one (`chosenSamplesTsvLocation`). |
+| <span id="volatile-textindexchoice">**textIndexChoice**</span><br><code>boolean &#124; undefined</code> | the form's answer to "Index track for text searching?"; undefined until the user ticks or clears it, when `textIndexTrack` answers by file type |
 | <span id="volatile-workflowname">**workflowName**</span><br><code>string</code> | The workflow on screen. Outside `createVolatileState`, so it outlives `clearData`: a user adding several MAF tracks keeps the MAF form. |
 | <span id="volatile-trackdata">**trackData**</span><br><code>FileLocation &#124; undefined</code> |  |
 | <span id="volatile-indextrackdata">**indexTrackData**</span><br><code>FileLocation &#124; undefined</code> |  |
@@ -34,7 +35,6 @@ list for adding several tracks at once.
 | <span id="volatile-alttrackname">**altTrackName**</span><br><code>string &#124; undefined</code> |  |
 | <span id="volatile-alttracktype">**altTrackType**</span><br><code>string</code> |  |
 | <span id="volatile-adapterhint">**adapterHint**</span><br><code>string &#124; undefined</code> |  |
-| <span id="volatile-textindextrack">**textIndexTrack**</span><br><code>boolean</code> |  |
 | <span id="volatile-textindexingconf">**textIndexingConf**</span><br><code>IndexingAttr &#124; undefined</code> |  |
 | <span id="volatile-mixindata">**mixinData**</span><br><code>Record&lt;string, unknown&gt;</code> |  |
 | <span id="volatile-mixinmissing">**mixinMissing**</span><br><code>string &#124; undefined</code> |  |
@@ -57,6 +57,7 @@ list for adding several tracks at once.
 | <span id="getter-adapterhintnotconfigurable">**adapterHintNotConfigurable**</span><br><code>boolean</code> | Returns true if the user selected an adapter from the dropdown but the extension point couldn't build a config for it |
 | <span id="getter-assembly">**assembly**</span><br><code>string &#124; undefined</code> |  |
 | <span id="getter-trackadaptertype">**trackAdapterType**</span><br><code>string &#124; undefined</code> |  |
+| <span id="getter-textindextrack">**textIndexTrack**</span><br><code>boolean</code> | Whether the track is indexed for text search when added: the user's choice, else on for an annotation file and off for a variant file |
 | <span id="getter-takessamplestable">**takesSamplesTable**</span><br><code>boolean</code> | Whether the selected adapter reads a samples table, its `samplesTsvLocation` slot, which the form then offers. Not a BED's, keyed on the display's `rows.field`, which this form cannot set. |
 | <span id="getter-chosensamplestsvlocation">**chosenSamplesTsvLocation**</span><br><code>FileLocation &#124; undefined</code> | The samples table the track config carries: the one picked, while the adapter takes one. |
 | <span id="getter-localindexneed">**localIndexNeed**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>{…} &#124; { kind: "required"; adapterType: string; … } &#124; undefined</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>{ kind: "wholeFile"; adapterType: string; suffix?: undefined; } &#124; { kind: "required"; adapterType: string; suffix: string; } &#124; undefined</code></pre></dialog></span> | What a file picked from this computer is missing: its index (`required`, and the track cannot be added), or nothing, because it is read whole (`wholeFile`), as a local `.fa.gz` is even given its `.fai`. Only when the format table's adapter is the one guessed, so a plugin's own guess is left be. |
