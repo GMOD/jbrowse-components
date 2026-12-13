@@ -640,7 +640,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_ecoli/
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/config.json
 - https://jbrowse.org/demos/ecoli_pangenome/K12.fa.gz
 - https://jbrowse.org/demos/ecoli_pangenome/K12.gff.gz
-- https://jbrowse.org/demos/ecoli_pangenome/K12.gff.gz.csi
 - https://jbrowse.org/demos/ecoli_pangenome/config.json
 - https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb.maf.bed.gz
 - https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb_depth.bw
@@ -737,7 +736,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_prepare_graph/
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/hprc.json
 - https://jbrowse.org/demos/arabidopsis_pangenome/config.json
 - https://jbrowse.org/demos/ecoli_pangenome/K12.gff.gz
-- https://jbrowse.org/demos/ecoli_pangenome/K12.gff.gz.csi
 - https://jbrowse.org/demos/hprc/config.json
 - https://jbrowse.org/demos/hprc_multiway/config.json
 - https://jbrowse.org/pangenome/hprc-grch38/HG00097.1.chrom.sizes
@@ -772,13 +770,18 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_rice/
 
 ## Pangenome (tomato)
 
-Open a tomato pangenome graph at a fruit weight deletion in CSR, a fruit weight duplication of SlKLUH and the copy number of the branching gene STM3, and stack the assemblies that carry them with each aligned to the next
+Open a tomato pangenome graph at a fruit weight deletion in CSR, a fruit weight duplication of SlKLUH and the copy number of the branching gene STM3, stack the assemblies that carry them with each aligned to the next, and call the SlKLUH copies of 67 accessions from short-read depth beside the M9 promoter SNP
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_tomato/
 
 - https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.2bit
 - https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/bbi/GCF_036512215.1_SLM_r2.1.ncbiRefSeq.bb
 - https://jbrowse.org/code/jb2/main/test_data/tomato_sv_loci/config.json
+- https://jbrowse.org/demos/tomato/config.json
+- https://jbrowse.org/demos/tomato/depth/BGV006454.bw
+- https://jbrowse.org/demos/tomato/lin360_sweeps.bed
+- https://jbrowse.org/demos/tomato/multiway/fw32_lanes.paf
+- https://jbrowse.org/demos/tomato/pi_ratio_10000.bw
 - https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.bubbles.bed.gz
 
 ## CNV across a population (1000 Genomes)
