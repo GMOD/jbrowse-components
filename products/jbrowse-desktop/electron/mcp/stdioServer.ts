@@ -218,8 +218,7 @@ function connectBridge(socketPaths: readonly string[]) {
     })
   }
 
-  // Which app the bridge is talking to: each connection is a new count, since
-  // a relaunched or updated app is only ever reached over a new one.
+  // a relaunched app is only reached over a new connection
   function connection() {
     return socket ? connections : undefined
   }

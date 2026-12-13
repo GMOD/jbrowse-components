@@ -6,6 +6,7 @@ import pkg from 'electron-updater'
 
 import { checkForUpdatesInBackground, setupAutoUpdater } from './autoUpdater.ts'
 import { createCloseGuard, subscribeQuitSignals } from './closeGuard.ts'
+import { createConnectAgentRequests } from './connectAgentRequests.ts'
 import { registerContextMenu } from './contextMenu.ts'
 import { registerDevToolsShortcuts } from './devToolsShortcuts.ts'
 import { registerDownloadHandler } from './downloads.ts'
@@ -41,7 +42,7 @@ import {
 
 import type { CloseGuard } from './closeGuard.ts'
 import type { ArgvTarget, LaunchTarget } from './launchTarget.ts'
-import type { BrowserWindow } from 'electron'
+import type { BrowserWindow, WebContents } from 'electron'
 
 const { autoUpdater } = pkg
 
@@ -395,27 +396,22 @@ function runApp() {
       registerDownloadHandler()
       // why this app serves no MCP bridge, when it does not
       let mcpNotServing: string | undefined
-      let connectAgentHeld = false
+      const connectAgentRequests = createConnectAgentRequests({
+        ensureWindow: () => wm.ensureWindow(),
+        push: (page: WebContents) => {
+          ipcSend(page, 'connectAgentSetup', connectAgentSetup(mcpNotServing))
+        },
+      })
       const connectAgent = () => {
-        const win = wm.current
-        if (win) {
-          ipcSend(
-            win.webContents,
-            'connectAgentSetup',
-            connectAgentSetup(mcpNotServing),
-          )
-        } else {
-          connectAgentHeld = true
-          wm.ensureWindow().catch(logError)
-        }
+        connectAgentRequests.request().catch(logError)
       }
       // macOS's native menu and the renderer's Help menus both land here
       ipcHandle('showConnectAgent', connectAgent)
-      ipcHandle('takeHeldConnectAgent', () => {
-        const held = connectAgentHeld
-        connectAgentHeld = false
-        return held ? connectAgentSetup(mcpNotServing) : undefined
-      })
+      ipcHandle('takeHeldConnectAgent', event =>
+        connectAgentRequests.take(event.sender)
+          ? connectAgentSetup(mcpNotServing)
+          : undefined,
+      )
       setupAutoUpdater({
         autoUpdater,
         logPath: paths.updateLogPath,

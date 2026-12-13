@@ -221,9 +221,7 @@ export interface IpcChannels extends ElectronMainChannels {
   // this install's execPath and app path, so it is not something a user could
   // assemble by hand or a doc page could state.
   showConnectAgent: { args: []; return: void }
-  // The Connect an AI agent request made while no window was open, taken once
-  // by the page that window loads: a push sent before the page subscribes is
-  // discarded.
+  // The dialog host is listening; answers with a request held until it was.
   takeHeldConnectAgent: { args: []; return: ConnectAgentSetup | undefined }
   // A FASTA with no .fai is read end to end, and a remote one is downloaded in
   // full first, so this is the one handler that can hold a dialog for minutes.

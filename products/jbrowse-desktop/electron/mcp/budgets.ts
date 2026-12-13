@@ -57,7 +57,9 @@ export const READY_WAIT_MS = 20_000
 // side of the bridge. `open` is the sum of its two phases; a screenshot is the
 // sum of its chain: the wait for a listening page, a settle, a selector's
 // measure, a paint and, for a full page, a second settle and paint at the grown
-// size. The others are one relay each.
+// size. The others are one relay each. Uncounted: a later relay's own wait for
+// a page that reloaded mid-chain, and a full-page shot queued behind another
+// client's.
 export const LONGEST_CALL_MS = Math.max(
   relayBudget(CODE_TIMEOUT_MAX_MS),
   OPEN_WAIT_MS + relayBudget(OPEN_SETTLE_MS),
