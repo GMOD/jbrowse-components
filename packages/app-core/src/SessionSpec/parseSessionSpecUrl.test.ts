@@ -205,19 +205,17 @@ describe('a track hub link', () => {
     ).toThrow(/no session in it/)
   })
 
-  // web ranks extendSession+shorthand above the hub branch, so a link carrying
-  // all three means the defaultSession one — which is the case this refuses.
-  // Taking the hub branch here would open something the link did not ask for.
-  test('extendSession outranks the hub, as it does in web', () => {
-    expect(() =>
+  test('a hub outranks extendSession, as it does in web', () => {
+    expect(
       parseSessionSpecUrl(
-        `${base}?hubURL=${encodeURIComponent(hub)}&assembly=hg38&extendSession=true`,
-      ),
-    ).toThrow(/extendSession/)
+        `${base}?hubURL=${encodeURIComponent(hub)}&assembly=hg38&loc=chr1:1-100&extendSession=true`,
+      ).spec,
+    ).toMatchObject({
+      sessionConnections: [{ type: 'UCSCTrackHubConnection' }],
+      views: [{ assembly: 'hg38', loc: 'chr1:1-100' }],
+    })
   })
 
-  // ...but with no shorthand to layer, web's extendSession branch never fires,
-  // so the hub is what the link means
   test('extendSession with nothing to layer leaves the hub alone', () => {
     expect(
       parseSessionSpecUrl(

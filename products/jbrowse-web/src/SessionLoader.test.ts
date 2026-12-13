@@ -556,17 +556,24 @@ describe('SessionLoader', () => {
       })
     })
 
-    // extendSession names the *config's* defaultSession as the thing to layer
-    // onto, which a hub session replaces outright
-    it('extendSession still wins over a hub', async () => {
+    // the address bar loses hubURL once the loader mounts, so a branch that
+    // skipped the hub would lose it for good
+    it('a hub beside extendSession connects, with the shorthand on it', async () => {
       const loader = SessionLoader.create({
         hubURL: ['https://example.com/hub.txt'],
         loc: 'chr1:1-1000',
+        assembly: 'hg38',
         extendSession: true,
         initialTimestamp: Date.now(),
       })
       await loader.loadSessionByType()
-      expect(loader.sessionSource).toEqual({ type: 'default' })
+      expect(loader.sessionSource).toMatchObject({
+        type: 'spec',
+        spec: {
+          sessionConnections: [hub],
+          views: [{ loc: 'chr1:1-1000', assembly: 'hg38' }],
+        },
+      })
     })
 
     // a returning user's own session outranks the hubURL still sitting in the

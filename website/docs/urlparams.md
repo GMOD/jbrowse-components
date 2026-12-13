@@ -257,10 +257,10 @@ decides what opens and the rest are layered onto it or dropped. Highest first:
 
 - **`&session=`**, in any form (`spec-`, `share-`, `encoded-`, `json-`,
   `local-`). A value matching none of those prefixes is an error.
+- **`&hubURL=`**. A link with both a hub and `&loc=` navigates inside the hub,
+  `&extendSession=true` or not.
 - **`&extendSession=true`** beside `&loc=`/`&assembly=`, which navigates the
-  config's `defaultSession`. It outranks a hub, which would otherwise replace
-  that session.
-- **`&hubURL=`**. A link with both a hub and `&loc=` navigates inside the hub.
+  config's `defaultSession`.
 - **`&loc=`/`&assembly=`** alone open a fresh single linear genome view.
 - A link with none of these opens the config's `defaultSession`.
 

@@ -87,11 +87,11 @@ function resolveConfig(params: URLSearchParams, url: URL) {
  * loadSessionByType), and have to be, because a link can carry several of these
  * at once and which one wins decides what the link means:
  *
- * 1. `&extendSession=true` alongside the shorthand, which outranks even a hub.
- * 2. `&hubURL=`, above the bare shorthand, because a hub is the only param that
+ * 1. `&hubURL=`, above the shorthand, because a hub is the only param that
  *    brings its own assemblies and tracks — a link carrying both is asking to
- *    navigate *inside* the hub. Ranking the shorthand first builds a bare LGV
- *    and drops the hub with no diagnostic.
+ *    navigate *inside* the hub, `&extendSession=true` or not. Ranking the
+ *    shorthand first builds a bare LGV and drops the hub with no diagnostic.
+ * 2. `&extendSession=true` alongside the shorthand.
  * 3. the shorthand on its own.
  */
 function shorthandSpec(
@@ -102,6 +102,11 @@ function shorthandSpec(
   // isJb1StyleSession. The rest of the shorthand only modifies a view; none of
   // it can conjure one.
   const isJb1Style = init.loc !== undefined || init.assembly !== undefined
+
+  const hubURL = readHubUrlParam(params.get('hubURL') ?? undefined)
+  if (hubURL.length) {
+    return hubLinkSpec(hubURL, init, readSessionTracks(params))
+  }
 
   // `&extendSession=true` means "apply this shorthand to the config's own
   // defaultSession", and there is no honest way to do that here: this builds a
@@ -118,11 +123,6 @@ function shorthandSpec(
     throw new Error(
       'That link uses "&extendSession=true", which layers its location onto a defaultSession that only the JBrowse Web instance it points at can supply. Remove that parameter to open just the view the link describes.',
     )
-  }
-
-  const hubURL = readHubUrlParam(params.get('hubURL') ?? undefined)
-  if (hubURL.length) {
-    return hubLinkSpec(hubURL, init, readSessionTracks(params))
   }
 
   if (!isJb1Style) {

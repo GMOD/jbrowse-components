@@ -811,23 +811,22 @@ const SessionLoader = types
           await self.decodeImportedSession()
         } else if (self.sessionQueryType === 'local') {
           await self.fetchLocalSession()
-        } else if (self.extendDefaultSession && self.isJb1StyleSession) {
-          // `&extendSession=true` names the *config's* defaultSession as the
-          // thing to layer onto, so the shorthand doesn't build a session of its
-          // own here — it is applied to the default one in initSession, via
-          // defaultSessionViewInit. Outranks the hub branch below, which would
-          // otherwise replace that defaultSession outright.
-          self.setSessionSource({ type: 'default' })
         } else if (self.isHubSession) {
           // lower priority than local session: hubURL is left in URL even
           // when a local session exists.
           //
           // Above the loc/assembly shorthand, though: a hub is the only param
           // that brings its own assemblies and tracks, so a link carrying both
-          // is asking to navigate *inside* the hub. Ranking the shorthand first
-          // built a bare LGV and dropped the hub with no diagnostic. The
-          // shorthand rides along on the hub session (see decodeHubSpec).
+          // is asking to navigate *inside* the hub. The shorthand rides along
+          // on the hub session (see decodeHubSpec), `&extendSession=true`
+          // included: the hub is the base it layers onto.
           self.decodeHubSpec()
+        } else if (self.extendDefaultSession && self.isJb1StyleSession) {
+          // `&extendSession=true` names the *config's* defaultSession as the
+          // thing to layer onto, so the shorthand doesn't build a session of its
+          // own here — it is applied to the default one in initSession, via
+          // defaultSessionViewInit.
+          self.setSessionSource({ type: 'default' })
         } else if (self.isJb1StyleSession) {
           // the loc/assembly/tracks shorthand ranks below every explicit
           // `session=` prefix: an explicit session always wins over a stray
