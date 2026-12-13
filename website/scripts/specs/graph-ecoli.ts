@@ -585,7 +585,7 @@ const regionLoc = ({
   end: number
 }) => `${refName}:${start + 1}-${end}`
 
-// The page's own fence, so the tour pastes the block the reader sees above it.
+// The page's own fence, so the tour adds the walk file the reader sees above it.
 export const PGGB_GRAPH_TRACK_JSON = pageFenceText(ECOLI_DOC, PGGB_GRAPH_TRACK)
 
 // Stays under maxFeatureScreenDensity with the drawer open: ~750 segments,

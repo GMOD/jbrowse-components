@@ -561,8 +561,8 @@ hosted copy.
 }
 ```
 
-**File → Open track... → Add pangenome graph track** adds the same track from an
-empty session:
+**File → Open track... → Add pangenome graph track** adds a track over the same
+walk file, without the coarse tier, from an empty session:
 
 <Video src="/media/pangenome/pggb_subgraph_launch.mp4" caption="Adding the graph track to a K12 session with File → Open track... → Add pangenome graph track." />
 
