@@ -329,7 +329,9 @@ opens empty and reports no error.
   "assemblyNames": ["HG008T_v3.2", "GRCh38_GIABv3"],
   "adapter": {
     "type": "PAFAdapter",
-    "uri": "HG008T_v3.2.paf"
+    "uri": "HG008T_v3.2.paf",
+    "queryAssembly": "HG008T_v3.2",
+    "targetAssembly": "GRCh38_GIABv3"
   }
 }
 ```

@@ -200,3 +200,29 @@ test("the brief leaves the goal to the reader and names the view's tracks", () =
   expect(brief).toContain('npx @jbrowse/cli validate')
   expect(JSON.parse(brief.slice(brief.indexOf('{')))).toEqual(spec)
 })
+
+test("a pairwise adapter names the track's query and target, which it reads off its own config", () => {
+  const [track] = configTracks({
+    base,
+    config: 'https://jbrowse.org/demos/hg002/config.json',
+    spec: {
+      views: [
+        {
+          type: 'LinearSyntenyView',
+          tracks: [['hg002v1.2_mat_vs_pat']],
+          views: ['chr8_MATERNAL', 'chr8_PATERNAL'].map(loc => ({
+            assembly: 'hg002v1.2',
+            loc,
+            tracks: [{ trackId: 'hg002v1.2_mat_vs_pat', height: 40 }],
+          })),
+        },
+      ],
+    },
+  })
+  expect(track?.adapter).toEqual({
+    type: 'ChainAdapter',
+    uri: OWN_FILE,
+    queryAssembly: 'hg002v1.2',
+    targetAssembly: 'hg002v1.2',
+  })
+})

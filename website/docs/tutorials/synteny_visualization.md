@@ -137,8 +137,10 @@ no alias table is needed:
 
 The alignment then goes on under the assembly names. `assemblyNames` runs
 `query,target`, the reverse of the minimap2 argument order:
-`minimap2 target.fa query.fa` becomes `["query", "target"]`. A PAF that is not
-indexed needs only its `uri`; swap in your own file.
+`minimap2 target.fa query.fa` becomes `["query", "target"]`. The adapter names
+the same pair as `queryAssembly` and `targetAssembly`, since it reads them off
+its own config. A PAF that is not indexed needs no index beside its `uri`; swap
+in your own file.
 
 ```json addtrack
 {
@@ -148,7 +150,9 @@ indexed needs only its `uri`; swap in your own file.
   "assemblyNames": ["GCF_000982695.1", "GCF_000307795.1"],
   "adapter": {
     "type": "PAFAdapter",
-    "uri": "26695_vs_j99.paf"
+    "uri": "26695_vs_j99.paf",
+    "queryAssembly": "GCF_000982695.1",
+    "targetAssembly": "GCF_000307795.1"
   }
 }
 ```

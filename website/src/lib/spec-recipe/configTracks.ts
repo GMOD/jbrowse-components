@@ -77,15 +77,39 @@ function withSettings(
 
 // The adapter a reader fills in with their own files: one `uri`, or a
 // BigWig per row of a multi-wiggle. A sequence track gets none, since its file
-// belongs to the assembly.
-function ownAdapter({ type, adapterType }: TrackInfo) {
+// belongs to the assembly. A pairwise adapter reads its query and target off
+// its own config, never the track's, so it carries the track's pair.
+function ownAdapter(
+  { type, adapterType }: TrackInfo,
+  assemblyNames: string[] | undefined,
+) {
   return type === 'ReferenceSequenceTrack'
     ? undefined
     : adapterType === 'MultiWiggleAdapter'
       ? { type: adapterType, bigWigs: [`${OWN_FILE}_1`, `${OWN_FILE}_2`] }
       : configManifest.adapters[adapterType]?.shorthandKeys?.includes('uri')
-        ? { type: adapterType, uri: OWN_FILE }
+        ? {
+            type: adapterType,
+            uri: OWN_FILE,
+            ...pairwiseAssemblies(adapterType, assemblyNames),
+          }
         : undefined
+}
+
+function pairwiseAssemblies(
+  adapterType: string,
+  assemblyNames: string[] | undefined,
+) {
+  const slots = new Set(
+    configManifest.adapters[adapterType]?.slots.map(slot => slot.name),
+  )
+  const [queryAssembly, targetAssembly] = assemblyNames ?? []
+  return slots.has('queryAssembly') &&
+    slots.has('targetAssembly') &&
+    queryAssembly &&
+    targetAssembly
+    ? { queryAssembly, targetAssembly }
+    : {}
 }
 
 function viewAssemblies(views: SpecView[] = []): string[] {
@@ -120,7 +144,7 @@ export function rebuildTracks({ config, spec }: DecodedSpec) {
     const own = raw ? ownDisplayConfig(raw, info, viewType) : {}
     const assemblyNames =
       info?.assemblyNames ?? (assemblies.length === 1 ? assemblies : undefined)
-    const adapter = info ? ownAdapter(info) : undefined
+    const adapter = info ? ownAdapter(info, assemblyNames) : undefined
     const base: RawTrack | undefined =
       tracks.get(trackId) ??
       (info && assemblyNames && adapter
