@@ -435,6 +435,32 @@ test("an unsafe candidate after the app's own reads as a launch hint", async () 
   planted.close()
 })
 
+test('the docs skew note rechecks once the shim reaches a relaunched app', async () => {
+  const appVersion = (version: string) => (request: { tool: string }) =>
+    request.tool === 'app_version'
+      ? { result: { version } }
+      : { error: 'no session open' }
+  const docs = (id: number) => ({
+    id,
+    method: 'tools/call',
+    params: { name: 'docs', arguments: { topic: 'live-model' } },
+  })
+  const older = await startFakeBridge(appVersion('1.1.0'))
+  const relaunched = await startFakeBridge(appVersion('1.2.3'))
+  cleanups.push(relaunched.close)
+  const server = startServer([older.socketPath, relaunched.socketPath])
+
+  server.send(docs(1))
+  expect((await server.next()).result?.content?.[0]?.text).toMatch(
+    /running JBrowse Desktop is 1\.1\.0/,
+  )
+
+  older.close()
+  await new Promise(resolve => setTimeout(resolve, 50))
+  server.send(docs(2))
+  expect((await server.next()).result?.content?.[0]?.text).toMatch(/^# /)
+})
+
 describe('versionSkewNote', () => {
   it('is silent when the app matches, or the bridge failed for another reason', () => {
     expect(

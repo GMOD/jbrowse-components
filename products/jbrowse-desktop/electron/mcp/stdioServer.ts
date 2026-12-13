@@ -132,6 +132,7 @@ async function reachApp(socketPaths: readonly string[]) {
 function connectBridge(socketPaths: readonly string[]) {
   let socket: net.Socket | undefined
   let connecting: Promise<net.Socket> | undefined
+  let connections = 0
   let nextId = 0
   const pending = new Map<
     number,
@@ -155,6 +156,7 @@ function connectBridge(socketPaths: readonly string[]) {
     }
     connecting = reachApp(socketPaths).then(s => {
       socket = s
+      connections += 1
       onJsonLines(s, line => {
         if (!('value' in line)) {
           return
@@ -189,7 +191,7 @@ function connectBridge(socketPaths: readonly string[]) {
 
   // `onSent` is handed the bridge's own id for this call, which is what a
   // cancel has to name: the JSON-RPC request id means nothing on the socket.
-  return async function call(
+  async function call(
     tool: string,
     args: Record<string, unknown>,
     onSent?: (bridgeId: number) => void,
@@ -215,6 +217,14 @@ function connectBridge(socketPaths: readonly string[]) {
       writeJsonLine(s, { id, tool, args })
     })
   }
+
+  // Which app the bridge is talking to: each connection is a new count, since
+  // a relaunched or updated app is only ever reached over a new one.
+  function connection() {
+    return socket ? connections : undefined
+  }
+
+  return { call, connection }
 }
 
 // The docs are bundled into this process at build time, so the packaged-app
@@ -279,7 +289,8 @@ export function runMcpStdioServer({
   output?: NodeJS.WritableStream
   now?: () => number
 }) {
-  const callBridge = connectBridge(socketPaths)
+  const { call: callBridge, connection: bridgeConnection } =
+    connectBridge(socketPaths)
   // A client that dies with calls in flight leaves stdout a broken pipe, and
   // the write that finds it emits 'error': unheard, that crashed the process,
   // with a main-process error dialog in the Electron --mcp entry. Nobody is
@@ -315,13 +326,17 @@ export function runMcpStdioServer({
     }
   }
 
-  // Checked once per observed answer, not per docs call: the app's version
-  // cannot change while it runs, and an unreachable app leaves the question
-  // open for the next call rather than caching "no skew".
-  let skewNote: string | undefined
-  let skewChecked = false
+  // Checked once per connection, not per docs call: an app's version cannot
+  // change while it runs, but Claude Desktop keeps one shim across app
+  // relaunches and updates, each reached over a new connection. An unreachable
+  // app leaves the question open for the next call rather than caching "no
+  // skew".
+  let skew:
+    | { connection: number | undefined; note: string | undefined }
+    | undefined
   async function docsSkewNote() {
-    if (!skewChecked) {
+    const live = bridgeConnection()
+    if (live === undefined || skew?.connection !== live) {
       try {
         const answer = await Promise.race([
           callBridge('app_version', {}),
@@ -331,13 +346,15 @@ export function runMcpStdioServer({
             }, 2000).unref()
           }),
         ])
-        skewNote = versionSkewNote(version, answer)
-        skewChecked = true
+        skew = {
+          connection: bridgeConnection(),
+          note: versionSkewNote(version, answer),
+        }
       } catch {
         // app closed or unreachable — the docs still answer, unannotated
       }
     }
-    return skewNote
+    return skew?.connection === bridgeConnection() ? skew?.note : undefined
   }
 
   // A call the client has stopped waiting for, and the bridge call carrying it.
