@@ -120,6 +120,12 @@
       },
       "displayDefaults": {
         "mark": "bar",
+        "encoding": {
+          "y": {
+            "scale": { "type": "log", "domainMin": 1 },
+            "axis": { "title": "CPM" }
+          }
+        },
         "height": 330
       }
     },

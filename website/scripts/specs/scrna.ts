@@ -68,12 +68,6 @@ export const scrnaSpecs: ScreenshotSpec[] = [
             oneTranscriptPerGene,
             {
               trackId: 'pbmc5k_scrna_pseudobulk_hg38',
-              encoding: {
-                y: {
-                  scale: { type: 'log', domainMin: 1 },
-                  axis: { title: 'CPM' },
-                },
-              },
               height: 405,
             },
           ],
@@ -100,7 +94,7 @@ export const scrnaSpecs: ScreenshotSpec[] = [
             genes,
             {
               trackId: 'pbmc5k_scrna_pseudobulk_hg38',
-              height: 150,
+              height: 330,
             },
             {
               trackId: 'pbmc5k_scrna_percell_hg38',
@@ -116,7 +110,7 @@ export const scrnaSpecs: ScreenshotSpec[] = [
     // label bars name the cell types.
     readyTimeout: 120000,
     // the monocyte block is the per-cell track's last; a shorter frame cuts it
-    viewportHeight: 1125,
+    viewportHeight: 1305,
   },
   // The examples site's page: the UMAP is the page's own canvas above the
   // embedded view, which publishes the app marker the capture waits on.
