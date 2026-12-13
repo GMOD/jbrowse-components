@@ -72,17 +72,6 @@ Files
   hprc-v2.1-mc-grch38.bubbles.bed.gz{,.tbi}  gfatools bubble output,
                                              129,611 bubbles
 
-  hprc-v2.1-mc-grch38.tier10000.{segs,links}.bed.gz{,.tbi}
-                                             the earlier tier, one node per
-                                             bubble whose content (reference
-                                             span or longest allele) is 10 kb
-                                             or more, backbone between:
-                                             3,442 bubbles, 6,858 links, the
-                                             whole-chromosome level of detail.
-                                             Still format 1: the
-                                             hprc_whole_chromosome figure
-                                             draws the fold10000 file instead.
-
   hprc-v2.1-mc-grch38.alleles.bed.gz{,.tbi}  one row per allele the graph
                                              holds, derived from segs+links:
                                              221,981 alleles (124,466
