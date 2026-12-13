@@ -1,13 +1,15 @@
 ---
 name: jb-surface-changes-awaiting-the-eval-matrix
-description: "Changes to what an agent types or is told through `jb`, each an A/B against the kept eval baseline: a shorter `jb.help`, a Web result envelope, `applyDisplaySettings({ type })` switching display, skipping the idle settle."
+description: "Changes to what an agent types or is told through `jb`, each an A/B against main on the agent evals: a shorter `jb.help`, a Web result envelope, `applyDisplaySettings({ type })` switching display, skipping the idle settle."
 ---
 
 # `jb` surface changes awaiting the eval matrix
 
-Each an A/B against the kept baseline
-(`scripts/agent-evals/CLAUDE.md`) once the variant-server matrix is
-rebuilt ([mcp-docs-site-pages-and-always-load](mcp-docs-site-pages-and-always-load.md)):
+Each an A/B, one sonnet run per arm on a build of each, as the 2026-12-09 cut
+comparison below ran; no rebuilt server matrix is needed for that. The Desktop
+arms compare against the 2026-12-09 main runs; the Web arms (`jb.help` through
+`pageBridge.ts`, the result envelope) wait on the first Web baseline
+([todo/a-first-web-agent-eval-baseline](../../todo/a-first-web-agent-eval-baseline.md)):
 
 - **`jb.help` shrunk to the contract**, the 1,000-character clip warning,
   the helper names and the topic list, which `jb.describeSlots` and

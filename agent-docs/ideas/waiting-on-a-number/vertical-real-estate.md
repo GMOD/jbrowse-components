@@ -39,8 +39,12 @@ lost by thinning them.
 ## Lever C: below `collapsed`
 
 A saturated feature track has nothing to degrade to, where an alignments track
-has coverage. A per-bin count strip off the same fetch would give the density
-gate somewhere to send a region instead of a force-load prompt. Publisher
+has coverage. A per-bin count strip would give the density gate somewhere to
+send a region instead of a force-load prompt, but
+[ADR-102](../../architecture-decision-records/adr-102-the-density-tier-swaps-on-the-gates-verdict.md)
+removed the sidecar route (a QuantitativeTrack over a `make-density` bigWig
+draws the same picture) and measured the index estimate too coarse, so only a
+strip off a fetch the gate admits is left. Publisher
 filters already reach this level through config: JASPAR's UCSC default takes
 9,899 matches over 2 kb at TP53 to 500, and the gate counts what the filter
 admits.
