@@ -464,7 +464,8 @@ writes every track on this page with your API key. It:
   line per gene, SNP and cell type
 - predicts scATAC around rs2836882 for both alleles in each cell type, every
   base change around it, and the input gradient of _ETS2_
-- predicts scATAC at six PBMC marker loci for
+- predicts scATAC at six PBMC marker loci from each RNA label's cells of a 10x
+  Multiome experiment, beside the same cells' measured ATAC, for
   [](/docs/tutorials/scrna_pseudobulk)
 - writes `config.json` over hg38 and the RefSeq genes, opening on _ETS2_
 

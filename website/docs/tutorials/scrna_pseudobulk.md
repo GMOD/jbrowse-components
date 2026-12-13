@@ -11,7 +11,8 @@ Reads pooled per single-cell cluster (pseudobulking) and placed on the genome
 show which cell types express a marker gene and where in the gene the reads
 fall. Single-cell ATAC fragments pooled the same way give one chromatin
 accessibility profile per cell type. With two separate 10x releases of
-peripheral blood cells (PBMC), one RNA and one ATAC, we:
+peripheral blood cells (PBMC), one RNA and one ATAC, and a third that read both
+from the same cells, we:
 
 - pool RNA reads or ATAC fragments into one coverage BigWig per cell type,
   outside JBrowse
@@ -19,8 +20,9 @@ peripheral blood cells (PBMC), one RNA and one ATAC, we:
   marker genes side by side
 - add one row per cell under the pooled RNA rows, from a Zarr store, and embed
   both tracks in a web page under the UMAP of the same cells
-- read the ATAC rows at a T-cell and a B-cell marker, then load AlphaGenome 2's
-  predicted ATAC for the same cell types under them
+- read the ATAC rows at a T-cell and a B-cell marker, then load one experiment's
+  measured ATAC per RNA label above AlphaGenome 2's ATAC predicted from each
+  label's own RNA
 - load a plain list of BigWigs as one track, without names, colors or groups
 
 ## Prerequisites
@@ -41,6 +43,8 @@ peripheral blood cells (PBMC), one RNA and one ATAC, we:
 - a JBrowse instance to load the finished BigWigs into (see the
   [web quickstart](/docs/quickstart_web) or the
   [desktop quickstart](/docs/quickstart_desktop))
+- for the predicted ATAC rows, Python 3.11 or later and an AlphaGenome API key
+  ([free for non-commercial use](https://www.alphagenomedocs.com/installation.html))
 - the zarr plugin, for
   [the Zarr store](#per-cell-coverage-rows-from-a-zarr-store). In your own
   JBrowse, load it by the URL that section gives
@@ -66,7 +70,9 @@ chmod +x ~/.local/bin/bedGraphToBigWig
 [5k PBMC v3](https://www.10xgenomics.com/datasets/5-k-peripheral-blood-mononuclear-cells-pbm-cs-from-a-healthy-donor-v-3-chemistry-3-1-standard-3-0-2)
 RNA experiment, which the RNA build script streams and pools by cell type
 without writing the BAM to disk, and SnapATAC2's annotated release of 10x's 5k
-PBMC scATAC experiment, already clustered and cell-type-labeled.
+PBMC scATAC experiment, already clustered and cell-type-labeled. The predicted
+ATAC step uses 10x's 3k PBMC Multiome experiment, RNA and ATAC from the same
+cells.
 
 You don't need these files to follow the page: every track reads a hosted copy
 of what the commands below write. The per-cell track's config points at the Zarr
@@ -76,11 +82,13 @@ one downloads the dataset through SnapATAC2 (about 800 MB, ten minutes). To
 generate per-cell-type BigWigs, supply your own barcoded BAM or fragments file
 and barcode table.
 
-| What it is                                                                                           | File                                                                                                                                              |
-| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The barcoded RNA alignments, streamed and never downloaded                                           | [5k_pbmc_v3_possorted_genome_bam.bam](https://cf.10xgenomics.com/samples/cell-exp/3.0.2/5k_pbmc_v3/5k_pbmc_v3_possorted_genome_bam.bam)           |
-| The filtered feature-barcode matrix the RNA clustering runs on                                       | [5k_pbmc_v3_filtered_feature_bc_matrix.h5](https://cf.10xgenomics.com/samples/cell-exp/3.0.2/5k_pbmc_v3/5k_pbmc_v3_filtered_feature_bc_matrix.h5) |
-| The annotated ATAC `AnnData` that `snap.datasets.pbmc5k(type="annotated_h5ad")` downloads and caches | [snapatac2.datasets.pbmc5k.html](https://scverse.org/SnapATAC2/api/_autosummary/snapatac2.datasets.pbmc5k.html)                                   |
+| What it is                                                                                           | File                                                                                                                                                                                              |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The barcoded RNA alignments, streamed and never downloaded                                           | [5k_pbmc_v3_possorted_genome_bam.bam](https://cf.10xgenomics.com/samples/cell-exp/3.0.2/5k_pbmc_v3/5k_pbmc_v3_possorted_genome_bam.bam)                                                           |
+| The filtered feature-barcode matrix the RNA clustering runs on                                       | [5k_pbmc_v3_filtered_feature_bc_matrix.h5](https://cf.10xgenomics.com/samples/cell-exp/3.0.2/5k_pbmc_v3/5k_pbmc_v3_filtered_feature_bc_matrix.h5)                                                 |
+| The annotated ATAC `AnnData` that `snap.datasets.pbmc5k(type="annotated_h5ad")` downloads and caches | [snapatac2.datasets.pbmc5k.html](https://scverse.org/SnapATAC2/api/_autosummary/snapatac2.datasets.pbmc5k.html)                                                                                   |
+| The Multiome RNA count matrix the predicted ATAC step clusters                                       | [pbmc_granulocyte_sorted_3k_filtered_feature_bc_matrix.h5](https://cf.10xgenomics.com/samples/cell-arc/1.0.0/pbmc_granulocyte_sorted_3k/pbmc_granulocyte_sorted_3k_filtered_feature_bc_matrix.h5) |
+| The Multiome ATAC fragments of the same cells, streamed and never downloaded                         | [pbmc_granulocyte_sorted_3k_atac_fragments.tsv.gz](https://cf.10xgenomics.com/samples/cell-arc/1.0.0/pbmc_granulocyte_sorted_3k/pbmc_granulocyte_sorted_3k_atac_fragments.tsv.gz)                 |
 
 <details>
 <summary>Read by URL (no download needed)</summary>
@@ -529,68 +537,112 @@ go into the `subadapters` list like the PBMC files. Percent-encode the `+` in a
 cell-type name (`T_lymphocyte_2_CD4%2B.bw`); left unencoded, the URL breaks and
 the row loads with no data.
 
-## Load predicted ATAC under the measured rows
+## Condition AlphaGenome 2 on each RNA label's own cells
 
-AlphaGenome 2 predicts scATAC from sequence for blood cell types that match each
-of the ATAC labels, so its predictions load as a second track with the same
-rows. The build script on [](/docs/tutorials/alphagenome2_singlecell) writes one
-BigWig per cell type over the PBMC marker loci, and maps each label to the blood
-condition of the same cell type that AlphaGenome 2 has measured scATAC for. The
-predicted track takes the measured track's names, colors and groups:
+A 10x Multiome experiment reads RNA and ATAC from the same cells, so its RNA
+labels name the ATAC rows directly. AlphaGenome 2 takes each label's own RNA
+counts as its condition, embeds those cells and imputes their scATAC from the
+embedding.
+
+The build script on [](/docs/tutorials/alphagenome2_singlecell) clusters the
+Multiome RNA, labels the clusters with the marker panels the RNA build script
+uses, and predicts each label's scATAC at the PBMC marker loci:
+
+<!-- from: scripts/build_alphagenome2_singlecell.sh -->
+
+```python
+import anndata as ad
+import pandas as pd
+from alphagenome.data import genome
+from alphagenome.models.v2 import dna_client, gene_counts_condition
+
+# rna: the labeled AnnData, raw counts in layers["counts"] and each cell's label
+# in obs["cell_type"]. AlphaGenome takes raw UMI counts with genes named by
+# unversioned Ensembl ID, which Cell Ranger keeps in var["gene_ids"]
+counts = ad.AnnData(
+    rna.layers["counts"],
+    obs=rna.obs[["cell_type"]],
+    var=pd.DataFrame(index=rna.var["gene_ids"]),
+)
+# at most 128 cells per label: a request takes up to 256, and the API
+# recommends at least 16. seed pins which cells are drawn
+cells = gene_counts_condition.subsample(
+    counts, n_cells=128, label_key="cell_type", seed=0
+)
+
+model = dna_client.create(API_KEY)
+interval = genome.Interval("chr2", 86_800_000, 86_800_001).resize(
+    dna_client.SEQUENCE_LENGTH_100KB
+)
+outputs = model.predict_intervals(
+    intervals=[interval] * len(cells),
+    requested_outputs=[dna_client.OutputType.SC_ATAC],
+    cell_conditionings=list(cells.values()),
+    cell_condition_names=list(cells),
+)
+```
+
+The script also reads the same barcodes' fragments by region from 10x's hosted
+fragments file and counts each label's Tn5 cuts, both ends of every fragment,
+per cell in 200 bp bins. The measured track,
+`Single-cell ATAC by RNA label, measured (10x PBMC Multiome 3k, marker loci)`,
+lists the same rows as the predicted one, each `uri` ending `.measured.bw`:
 
 ```json addtrack loc=chr2:86,780,000..86,820,000
 {
   "type": "MultiQuantitativeTrack",
-  "trackId": "ag2_pbmc_scatac_predicted",
-  "name": "AlphaGenome 2 predicted scATAC, PBMC cell types (marker loci)",
-  "category": ["Single cell", "Chromatin accessibility"],
+  "trackId": "pbmc_multiome_scatac_predicted",
+  "name": "AlphaGenome 2 scATAC imputed from each RNA label's cells (10x PBMC Multiome 3k, marker loci)",
+  "category": ["AlphaGenome 2"],
   "assemblyNames": ["hg38"],
   "adapter": {
     "type": "MultiWiggleAdapter",
     "subadapters": [
       {
         "type": "BigWigAdapter",
-        "name": "CD8 Naive",
-        "group": "T cell",
-        "color": "#d62728",
-        "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/pbmc/CD8_Naive.bw"
-      },
-      {
-        "type": "BigWigAdapter",
-        "name": "CD8 Memory",
+        "name": "CD8 T",
         "group": "T cell",
         "color": "#279e68",
-        "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/pbmc/CD8_Memory.bw"
+        "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/CD8_T.predicted.bw"
       },
       {
         "type": "BigWigAdapter",
-        "name": "Naive B",
+        "name": "NK",
+        "group": "NK",
+        "color": "#d62728",
+        "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/NK.predicted.bw"
+      },
+      {
+        "type": "BigWigAdapter",
+        "name": "B",
         "group": "B cell",
-        "color": "#aec7e8",
-        "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/pbmc/Naive_B.bw"
+        "color": "#ff7f0e",
+        "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/B.predicted.bw"
       }
     ]
   },
-  "displayDefaults": { "mark": "bar", "height": 300 }
+  "displayDefaults": {
+    "mark": "bar",
+    "height": 300,
+    "encoding": { "y": { "axis": { "title": "predicted scATAC" } } }
+  }
 }
 ```
 
 The hosted config,
-https://jbrowse.org/demos/alphagenome2_singlecell/config.json, has all the rows
-beside the measured track. The BigWigs cover only the marker loci, so the rows
-are empty elsewhere. Open _CD8A_ and _MS4A1_ again, under that config's NCBI
-RefSeq - RefSeq Curated genes:
+https://jbrowse.org/demos/alphagenome2_singlecell/config.json, has both tracks
+with every row. The BigWigs cover only the marker loci, so the rows are empty
+elsewhere. Open _CD8A_ and _MS4A1_ again, under that config's NCBI RefSeq -
+RefSeq Curated genes:
 
 ```text
 chr2:86,780,000-86,820,000 chr11:60,450,000-60,490,000
 ```
 
-<Figure caption="The measured ATAC rows above AlphaGenome 2's predicted rows for the same cell types, over CD8A and MS4A1 side by side. Both put the strongest MS4A1 peaks in the B rows and the CD8A peaks in the T and NK rows." src="/img/scatac/pbmc5k_predicted_vs_measured.png" />
+<Figure caption="Measured Multiome ATAC per RNA label above AlphaGenome 2's ATAC predicted from each label's cells, over CD8A and MS4A1 side by side. The CD8 T and NK rows of both tracks peak upstream of CD8A." src="/img/scatac/pbmc_multiome_predicted_vs_measured.png" />
 
-AlphaGenome 2 was trained on scATAC from these blood cell types. The two tracks
-still part in places: the predicted NK row peaks at _CD8A_ as strongly as the
-CD8 rows, and the predicted T-cell rows peak downstream of _MS4A1_, where the
-measured T-cell rows stay flat.
+At the _MS4A1_ promoter the predicted CD8 T and NK rows peak with the B row;
+among the measured rows, only B peaks there.
 
 ## Load a plain list of BigWigs as one track
 
@@ -680,6 +732,24 @@ npx --yes serve scatac_pseudobulk_build/jbrowse2
 Rows that stay open everywhere usually mean the normalization step was skipped,
 since an unnormalized group's height tracks its cell count.
 
+[`build_alphagenome2_singlecell.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_alphagenome2_singlecell.sh)
+starts from 10x's 3k PBMC Multiome count matrix and fragments file. Beside the
+tracks of [](/docs/tutorials/alphagenome2_singlecell), it:
+
+- clusters and labels the RNA cells with the same marker panels as the RNA
+  script
+- predicts each label's scATAC at six marker loci, conditioned on up to 128 of
+  its cells' RNA counts
+- counts each label's Tn5 cuts per cell over the same windows from the same
+  barcodes' fragments, read by region and never downloaded
+- writes both sets as tracks with the same rows, colors and groups
+
+```bash
+curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_alphagenome2_singlecell.sh
+# BASE=. writes track URIs relative to config.json, for a local copy
+ALPHAGENOME_API_KEY=your_key BASE=. bash build_alphagenome2_singlecell.sh
+```
+
 ## See also
 
 - [](/docs/tutorials/rnaseq)
@@ -697,6 +767,9 @@ since an unnormalized group's height tracks its cell count.
 - [SnapATAC2's 5k PBMC scATAC dataset](https://scverse.org/SnapATAC2/api/_autosummary/snapatac2.datasets.pbmc5k.html),
   the 10x Genomics ATAC experiment this page pseudobulks, in its clustered and
   cell-type-annotated form
+- [10x Genomics PBMC from a healthy donor, granulocytes removed through cell sorting (3k)](https://www.10xgenomics.com/datasets/pbmc-from-a-healthy-donor-granulocytes-removed-through-cell-sorting-3-k-1-standard-1-0-0),
+  the Multiome dataset whose RNA conditions the predicted ATAC rows, under CC BY
+  4.0
 - [scanpy's clustering tutorial](https://scanpy.readthedocs.io/en/stable/tutorials/basics/clustering.html),
   the pipeline the RNA build script follows
 - [SnapATAC2 `export_coverage`](https://scverse.org/SnapATAC2/version/dev/api/_autosummary/snapatac2.ex.export_coverage.html)
