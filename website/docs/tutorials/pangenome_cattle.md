@@ -100,10 +100,10 @@ the page. The build scripts start from them:
 | Each locus's assemblies, each aligned to the next                                            | [bovine_lanes.kit.paf](https://jbrowse.org/demos/bovine_lanes/bovine_lanes.kit.paf), and `hspa1a` and `tas2r46` beside it                       |
 | Each assembly's genes at the three loci, placed by Liftoff                                   | [ANG.gff3.gz](https://jbrowse.org/demos/bovine_lanes/genes/ANG.gff3.gz), and the other assemblies' beside it                                    |
 | OMIA's causal variants, with both POLLED alleles                                             | [omia-variants.gff3](https://jbrowse.org/pangenome/bovine-arsucd12/omia-variants.gff3)                                                          |
-| The POLLED panel's phased haplotypes at the chip's markers                                   | [bovine_polled_haplotypes.snp50.vcf.gz](https://jbrowse.org/demos/pag_spikes/cattle_polled2/bovine_polled_haplotypes.snp50.vcf.gz)              |
-| The same haplotypes at every SNP                                                             | [bovine_polled_haplotypes.wgs.vcf.gz](https://jbrowse.org/demos/pag_spikes/cattle_polled2/bovine_polled_haplotypes.wgs.vcf.gz)                  |
-| The haplotypes' samples table: allele, animal, breed and horns                               | [bovine_polled_haplotypes.samples.tsv](https://jbrowse.org/demos/pag_spikes/cattle_polled2/bovine_polled_haplotypes.samples.tsv)                |
-| The Holstein-Friesian trio's reads at POLLED                                                 | [HF964.bam](https://jbrowse.org/demos/pag_spikes/cattle_polled2/long/bam/HF964.bam), and `HF963.bam` and `HF962.bam` beside it                  |
+| The POLLED panel's phased haplotypes at the chip's markers                                   | [bovine_polled_haplotypes.snp50.vcf.gz](https://jbrowse.org/demos/cattle/bovine_polled_haplotypes.snp50.vcf.gz)                                 |
+| The same haplotypes at every SNP                                                             | [bovine_polled_haplotypes.wgs.vcf.gz](https://jbrowse.org/demos/cattle/bovine_polled_haplotypes.wgs.vcf.gz)                                     |
+| The haplotypes' samples table: allele, animal, breed and horns                               | [bovine_polled_haplotypes.samples.tsv](https://jbrowse.org/demos/cattle/bovine_polled_haplotypes.samples.tsv)                                   |
+| The Holstein-Friesian trio's reads at POLLED                                                 | [HF964.bam](https://jbrowse.org/demos/cattle/HF964.bam), and `HF963.bam` and `HF962.bam` beside it                                              |
 
 </details>
 
@@ -275,10 +275,10 @@ The track config:
   "assemblyNames": ["bosTau9"],
   "adapter": {
     "type": "VcfTabixAdapter",
-    "uri": "https://jbrowse.org/demos/pag_spikes/cattle_polled2/bovine_polled_haplotypes.snp50.vcf.gz",
+    "uri": "https://jbrowse.org/demos/cattle/bovine_polled_haplotypes.snp50.vcf.gz",
     "csi": true,
     "samplesTsvLocation": {
-      "uri": "https://jbrowse.org/demos/pag_spikes/cattle_polled2/bovine_polled_haplotypes.samples.tsv"
+      "uri": "https://jbrowse.org/demos/cattle/bovine_polled_haplotypes.samples.tsv"
     }
   },
   "displayDefaults": {
@@ -345,10 +345,10 @@ band hidden:
   "assemblyNames": ["bosTau9"],
   "adapter": {
     "type": "VcfTabixAdapter",
-    "uri": "https://jbrowse.org/demos/pag_spikes/cattle_polled2/bovine_polled_haplotypes.wgs.vcf.gz",
+    "uri": "https://jbrowse.org/demos/cattle/bovine_polled_haplotypes.wgs.vcf.gz",
     "csi": true,
     "samplesTsvLocation": {
-      "uri": "https://jbrowse.org/demos/pag_spikes/cattle_polled2/bovine_polled_haplotypes.samples.tsv"
+      "uri": "https://jbrowse.org/demos/cattle/bovine_polled_haplotypes.samples.tsv"
     }
   },
   "displayDefaults": {
@@ -429,7 +429,7 @@ animals compare. Split reads draw as arcs over the coverage, with their counts:
   "assemblyNames": ["bosTau9"],
   "adapter": {
     "type": "BamAdapter",
-    "uri": "https://jbrowse.org/demos/pag_spikes/cattle_polled2/long/bam/HF964.bam",
+    "uri": "https://jbrowse.org/demos/cattle/HF964.bam",
     "csi": true
   },
   "displayDefaults": {

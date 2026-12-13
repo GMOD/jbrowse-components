@@ -1037,4 +1037,4 @@ fi
 echo "Wrote $(pwd)"
 # the tracks' files only: not the haplotypes step's working VCFs or its 306
 # BAMs under wide/
-echo "to publish: aws s3 sync $(pwd) s3://jbrowse.org/demos/pag_spikes/cattle_polled2/ --exclude '*' --include 'bovine_polled_*' --include bosTau9.chrom.sizes --include 'short/*.tsv' --include short/window.fa --include 'short/bam/*' --include 'long/bam/*'"
+echo "to publish: aws s3 sync $(pwd) s3://jbrowse.org/demos/cattle/ --exclude '*' --include 'bovine_polled_*' --include bosTau9.chrom.sizes --include 'short/*.tsv' --include short/window.fa --include 'short/bam/*' --include 'long/bam/*'"

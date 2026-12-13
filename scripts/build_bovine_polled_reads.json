@@ -22,7 +22,7 @@
           "sample",
           "copyNumber"
         ],
-        "uri": "https://jbrowse.org/demos/pag_spikes/cattle_polled2/bovine_polled_reads.cn.bed.gz",
+        "uri": "https://jbrowse.org/demos/cattle/bovine_polled_reads.cn.bed.gz",
         "csi": true
       },
       "displays": [
@@ -1107,10 +1107,10 @@
       "assemblyNames": ["bosTau9"],
       "adapter": {
         "type": "VcfTabixAdapter",
-        "uri": "https://jbrowse.org/demos/pag_spikes/cattle_polled2/bovine_polled_reads.vcf.gz",
+        "uri": "https://jbrowse.org/demos/cattle/bovine_polled_reads.vcf.gz",
         "csi": true,
         "samplesTsvLocation": {
-          "uri": "https://jbrowse.org/demos/pag_spikes/cattle_polled2/bovine_polled_reads.samples.tsv"
+          "uri": "https://jbrowse.org/demos/cattle/bovine_polled_reads.samples.tsv"
         }
       },
       "displays": [
@@ -1193,7 +1193,7 @@
       "assemblyNames": ["bosTau9"],
       "adapter": {
         "type": "BamAdapter",
-        "uri": "https://jbrowse.org/demos/pag_spikes/cattle_polled2/long/bam/HF964.bam",
+        "uri": "https://jbrowse.org/demos/cattle/HF964.bam",
         "csi": true,
         "fetchSizeLimit": 30000000
       },
@@ -1207,7 +1207,7 @@
       "assemblyNames": ["bosTau9"],
       "adapter": {
         "type": "BamAdapter",
-        "uri": "https://jbrowse.org/demos/pag_spikes/cattle_polled2/long/bam/HF963.bam",
+        "uri": "https://jbrowse.org/demos/cattle/HF963.bam",
         "csi": true,
         "fetchSizeLimit": 30000000
       },
@@ -1221,7 +1221,7 @@
       "assemblyNames": ["bosTau9"],
       "adapter": {
         "type": "BamAdapter",
-        "uri": "https://jbrowse.org/demos/pag_spikes/cattle_polled2/long/bam/HF962.bam",
+        "uri": "https://jbrowse.org/demos/cattle/HF962.bam",
         "csi": true,
         "fetchSizeLimit": 30000000
       },
@@ -1235,7 +1235,7 @@
       "assemblyNames": ["bosTau9"],
       "adapter": {
         "type": "BamAdapter",
-        "uri": "https://jbrowse.org/demos/pag_spikes/cattle_polled2/long/bam/FV2831.bam",
+        "uri": "https://jbrowse.org/demos/cattle/FV2831.bam",
         "csi": true,
         "fetchSizeLimit": 30000000
       },
@@ -1249,7 +1249,7 @@
       "assemblyNames": ["bosTau9"],
       "adapter": {
         "type": "BamAdapter",
-        "uri": "https://jbrowse.org/demos/pag_spikes/cattle_polled2/long/bam/FV2822.bam",
+        "uri": "https://jbrowse.org/demos/cattle/FV2822.bam",
         "csi": true,
         "fetchSizeLimit": 30000000
       },
@@ -1263,7 +1263,7 @@
       "assemblyNames": ["bosTau9"],
       "adapter": {
         "type": "BamAdapter",
-        "uri": "https://jbrowse.org/demos/pag_spikes/cattle_polled2/long/bam/FV2823.bam",
+        "uri": "https://jbrowse.org/demos/cattle/FV2823.bam",
         "csi": true,
         "fetchSizeLimit": 30000000
       },
@@ -1277,10 +1277,10 @@
       "assemblyNames": ["bosTau9"],
       "adapter": {
         "type": "VcfTabixAdapter",
-        "uri": "https://jbrowse.org/demos/pag_spikes/cattle_polled2/bovine_polled_haplotypes.snp50.vcf.gz",
+        "uri": "https://jbrowse.org/demos/cattle/bovine_polled_haplotypes.snp50.vcf.gz",
         "csi": true,
         "samplesTsvLocation": {
-          "uri": "https://jbrowse.org/demos/pag_spikes/cattle_polled2/bovine_polled_haplotypes.samples.tsv"
+          "uri": "https://jbrowse.org/demos/cattle/bovine_polled_haplotypes.samples.tsv"
         }
       },
       "displays": [
@@ -1356,10 +1356,10 @@
       "assemblyNames": ["bosTau9"],
       "adapter": {
         "type": "VcfTabixAdapter",
-        "uri": "https://jbrowse.org/demos/pag_spikes/cattle_polled2/bovine_polled_haplotypes.wgs.vcf.gz",
+        "uri": "https://jbrowse.org/demos/cattle/bovine_polled_haplotypes.wgs.vcf.gz",
         "csi": true,
         "samplesTsvLocation": {
-          "uri": "https://jbrowse.org/demos/pag_spikes/cattle_polled2/bovine_polled_haplotypes.samples.tsv"
+          "uri": "https://jbrowse.org/demos/cattle/bovine_polled_haplotypes.samples.tsv"
         }
       },
       "displays": [
