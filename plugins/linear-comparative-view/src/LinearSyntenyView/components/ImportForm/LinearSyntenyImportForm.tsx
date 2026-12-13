@@ -145,13 +145,16 @@ const LinearSyntenyViewImportForm = observer(
           className={classes.browseInstead}
         >
           To browse one genome with its synteny to others, use a linear genome
-          view and add a synteny track from its track selector.{' '}
+          view with a synteny track.{' '}
           <Button
             size="small"
             onClick={() => {
               addOrReplaceView({
                 session,
                 typeName: 'LinearGenomeView',
+                initialState: quick.trackId
+                  ? { assembly: quick.rows[0], tracks: [quick.trackId] }
+                  : {},
                 replacing: model,
               })
             }}

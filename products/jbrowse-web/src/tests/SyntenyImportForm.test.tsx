@@ -9,6 +9,8 @@ import {
   volvoxConfigWithTracks,
 } from './util.tsx'
 
+import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
+
 setup()
 
 // The two PAFs `three level` launches by name, and only that test takes the
@@ -123,4 +125,25 @@ test('open local pif', async () => {
 
   fireEvent.click(await findByText('Launch'))
   expectCanvasMatch(await findDisplayPainted('synteny_canvas', delay))
+}, 40000)
+
+test('open linear genome view swaps in an LGV on the picked synteny track', async () => {
+  const { session, findByText } = await createView(config)
+
+  fireEvent.click(await findByText('Add'))
+  fireEvent.click(await findByText('Linear synteny view'))
+  fireEvent.click(await findByText('Open linear genome view'))
+
+  await waitFor(() => {
+    expect(session.views.map(v => v.type)).toEqual([
+      'LinearGenomeView',
+      'LinearGenomeView',
+    ])
+  }, delay)
+  const lgv = session.views[1] as LinearGenomeViewModel
+  await waitFor(() => {
+    expect(lgv.tracks.map(t => t.configuration.trackId)).toEqual([
+      'volvox_del.paf',
+    ])
+  }, delay)
 }, 40000)
