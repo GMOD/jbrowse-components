@@ -25,8 +25,8 @@ the callset as an insertion in the assemblies with it. We:
 
 - open AGIS-1.0, its RefSeq genes and the graph at _SD1_ from the rice graph
   page, add the callset as a track, and sort its rows by genotype at the
-  semi-dwarf deletion
-- tell three grain-width alleles apart by color in the callset at _qSW5_
+  semi-dwarf deletion, then tell three grain-width alleles apart by color at
+  _qSW5_
 - load a seed-width association scan as a Manhattan track, and a diversity
   panel's genotypes from a VCF with each accession's seed width from a samples
   table
