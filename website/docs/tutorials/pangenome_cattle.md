@@ -1,8 +1,9 @@
 ---
 title: Pangenome (cattle)
 description:
-  Open the bovine super-pangenome and its callset, and stack its assemblies as
-  lanes, each aligned to the next, at published breed and species variants
+  Open the bovine super-pangenome and its callset, stack its assemblies as lanes
+  at published breed and species variants, and follow the POLLED locus from chip
+  haplotypes to Nanopore reads
 guide_category: Tutorials
 tutorial_category: Pangenomes
 tutorial_subcategory: Other species
@@ -22,8 +23,11 @@ to each other there and stack them as lanes under the graph. We:
   the one above it
 - open a repeat upstream of _KIT_ and a deletion of _TAS2R46_ the same way, with
   the callset at _TAS2R46_
-- load the graph, the callset and the lanes in your own JBrowse
-- build them from the published graphs and assemblies
+- load a cattle panel's phased haplotypes at the POLLED locus as variant tracks
+  faceted by allele, then a Holstein-Friesian trio's Nanopore reads as coverage
+  over the Friesian duplication
+- load the graph, the callset and the lanes in your own JBrowse, and build them
+  from the published graphs and assemblies
 
 The first three start from the graph's page on
 [genomes.jbrowse.org](https://genomes.jbrowse.org/pangenomes/bovine), which
@@ -53,7 +57,7 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
   [align the assemblies as lanes](#align-the-assemblies-as-lanes), and
   [`agc`](https://github.com/refresh-bio/agc) to unpack the gaur assembly
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,vg,vcfbub,gfatools,gfa-to-tabix,minimap2,samtools,liftoff,agc -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,vg,vcfbub,gfatools,gfa-to-tabix,minimap2,samtools,liftoff,agc,bcftools -->
 
 ```bash
 # Debian/Ubuntu
@@ -66,18 +70,22 @@ conda install -c bioconda -c conda-forge htslib vg vcfbub gfatools minimap2 \
 cargo install gfa-to-tabix
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL htslib,vg,vcfbub,gfatools,gfa-to-tabix,minimap2,samtools,liftoff,agc -->
+<!-- END GENERATED TUTORIAL_INSTALL htslib,vg,vcfbub,gfatools,gfa-to-tabix,minimap2,samtools,liftoff,agc,bcftools -->
 
 ## The data
 
 The tracks read the hosted files by URL, so you don't need these files to follow
 the page. The build scripts start from them:
 
-| What it is                                                                          | File                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The published graphs the build starts from, 12 GB                                   | [Zenodo 7737904](https://doi.org/10.5281/zenodo.7737904)                                                                                                                                                                                                                                                                                                                                                                                              |
-| The gaur assembly the lanes align, among the archive's assemblies, 1.4 GB           | [Zenodo 5906579](https://doi.org/10.5281/zenodo.5906579)                                                                                                                                                                                                                                                                                                                                                                                              |
-| The Angus, Simmental, Highland, bison and yak assemblies the lanes align, from NCBI | [UOA_Angus_1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_003369685.2/), [ARS_Simm1.0](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_018282465.1/), [ARS_UNL_Btau-highland_paternal_1.0_alt](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_009493655.1/), [ARS-UCSC_bison1.0](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_018282365.1/), [ARS_UNL_BGru_maternal_1.0_p](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_009493645.1/) |
+| What it is                                                                                                                       | File                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The published graphs the build starts from, 12 GB                                                                                | [Zenodo 7737904](https://doi.org/10.5281/zenodo.7737904)                                                                                                                                                                                                                                                                                                                                                                                              |
+| The gaur assembly the lanes align, among the archive's assemblies, 1.4 GB                                                        | [Zenodo 5906579](https://doi.org/10.5281/zenodo.5906579)                                                                                                                                                                                                                                                                                                                                                                                              |
+| The Angus, Simmental, Highland, bison and yak assemblies the lanes align, from NCBI                                              | [UOA_Angus_1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_003369685.2/), [ARS_Simm1.0](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_018282465.1/), [ARS_UNL_Btau-highland_paternal_1.0_alt](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_009493655.1/), [ARS-UCSC_bison1.0](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_018282365.1/), [ARS_UNL_BGru_maternal_1.0_p](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_009493645.1/) |
+| The bosTau9 (ARS-UCD1.2) reference the POLLED reads are called against, 0.8 GB                                                   | [bosTau9.fa.gz](https://hgdownload.soe.ucsc.edu/goldenPath/bosTau9/bigZips/bosTau9.fa.gz)                                                                                                                                                                                                                                                                                                                                                             |
+| The Swiss Comparative Bovine Resequencing panels' short reads, one BAM per animal, of which only the POLLED window is range-read | [PRJEB18113](https://www.ebi.ac.uk/ena/browser/view/PRJEB18113), [PRJEB83441](https://www.ebi.ac.uk/ena/browser/view/PRJEB83441)                                                                                                                                                                                                                                                                                                                      |
+| The BovineSNP50 v3 manifest, which places the chip's markers by probe sequence                                                   | [bovinesnp50-v3-a2-manifest-file-csv.zip](https://support.illumina.com/content/dam/illumina-support/documents/downloads/productfiles/bovinesnp50/v3/bovinesnp50-v3-a2-manifest-file-csv.zip)                                                                                                                                                                                                                                                          |
+| Upadhyay et al.'s Nanopore reads of two trios, streamed and never downloaded                                                     | [PRJEB98370](https://www.ebi.ac.uk/ena/browser/view/PRJEB98370)                                                                                                                                                                                                                                                                                                                                                                                       |
 
 <details>
 <summary>Read by URL (no download needed)</summary>
@@ -91,6 +99,11 @@ the page. The build scripts start from them:
 | The callset's sample table, each assembly's breed and lineage                                | [bovine-arsucd12-minigraph.samples.tsv](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.samples.tsv)                       |
 | Each locus's assemblies, each aligned to the next                                            | [bovine_lanes.kit.paf](https://jbrowse.org/demos/bovine_lanes/bovine_lanes.kit.paf), and `hspa1a` and `tas2r46` beside it                       |
 | Each assembly's genes at the three loci, placed by Liftoff                                   | [ANG.gff3.gz](https://jbrowse.org/demos/bovine_lanes/genes/ANG.gff3.gz), and the other assemblies' beside it                                    |
+| OMIA's causal variants, with both POLLED alleles                                             | [omia-variants.gff3](https://jbrowse.org/pangenome/bovine-arsucd12/omia-variants.gff3)                                                          |
+| The POLLED panel's phased haplotypes at the chip's markers                                   | [bovine_polled_haplotypes.snp50.vcf.gz](https://jbrowse.org/demos/pag_spikes/cattle_polled2/bovine_polled_haplotypes.snp50.vcf.gz)              |
+| The same haplotypes at every SNP                                                             | [bovine_polled_haplotypes.wgs.vcf.gz](https://jbrowse.org/demos/pag_spikes/cattle_polled2/bovine_polled_haplotypes.wgs.vcf.gz)                  |
+| The haplotypes' samples table: allele, animal, breed and horns                               | [bovine_polled_haplotypes.samples.tsv](https://jbrowse.org/demos/pag_spikes/cattle_polled2/bovine_polled_haplotypes.samples.tsv)                |
+| The Holstein-Friesian trio's reads at POLLED                                                 | [HF964.bam](https://jbrowse.org/demos/pag_spikes/cattle_polled2/long/bam/HF964.bam), and `HF963.bam` and `HF962.bam` beside it                  |
 
 </details>
 
@@ -150,6 +163,319 @@ deletion in gaur that removes it. On the portal page, type
 which opens the callset under the graph. The lanes are Highland, Angus and gaur.
 
 <Figure caption="TAS2R46 with the graph track, the callset and the RefSeq genes over three assemblies as lanes, each aligned to the one above. Gaur's lane has a 17 kb deletion across TAS2R46 and LOC782957, and the callset gives gaur alone the deletion allele (red)." src="/img/pangenome/bovine_tas2r46.png" />
+
+## Follow POLLED from chip haplotypes to Nanopore reads
+
+Cattle without horns are called polled, and a dominant allele at the POLLED
+locus near the start of chromosome 1 makes them so. Two alleles account for
+nearly all polled European cattle: the Celtic allele (Pc), a 212 bp duplication
+over a 10 bp deletion, and the Friesian allele (Pf), an 80,128 bp tandem
+duplication. A collapsed assembly folds the duplication's two near-identical
+copies into one, so reads, not lanes, show it. Breeders see the locus through
+the BovineSNP50 genotyping chip, so we follow it from the chip's haplotype down
+to a trio's reads.
+
+The haplotype figures repeat
+[Medugorac et al. 2012](https://doi.org/10.1371/journal.pone.0039477)'s common
+haplotype (their Fig. 1b), found in nearly all polled animals and in horned
+sires as well, in 306 Swiss animals. The trio figures repeat the sire's split
+reads of [Upadhyay et al. 2025](https://doi.org/10.1186/s12711-025-01009-6)
+(their Fig. 3d), a homozygous-polled Holstein bull with a horned calf, and add
+the dam and the calf on the same axis. Where each falls short is said in its
+step.
+
+### Phase the panel's haplotypes around POLLED
+
+The panel is 306 animals from the Swiss Comparative Bovine Resequencing panels:
+every Pc or Pf carrier, and ten non-carriers per breed. Calling SNPs jointly
+over the 2 Mb around the locus gives one multi-sample VCF:
+
+<!-- from: scripts/build_bovine_polled_reads.sh -->
+
+```bash
+# bams.txt lists one BAM per animal; -q and -Q drop reads and bases under
+# mapping and base quality 20
+bcftools mpileup -Ou -f bosTau9.fa.gz -r chr1:1570001-3570000 -q 20 -Q 20 \
+  --ignore-RG -b bams.txt | bcftools call -m -v -Ob -o calls.bcf
+```
+
+Then keep biallelic SNPs of quality 30 or more, called in at least 80 % of
+animals:
+
+<!-- from: scripts/build_bovine_polled_reads.sh -->
+
+```bash
+bcftools view -m2 -M2 -v snps -i 'QUAL >= 30 && F_MISSING < 0.2' -Ov \
+  -o snps.vcf calls.bcf
+```
+
+Each animal's Pc and Pf genotype goes into the VCF as two more sites, so that
+every phased haplotype comes out carrying Pc, Pf or neither. The build script
+calls them from the short reads that cross each allele's junctions; genotypes
+from any other assay go in the same way. Beagle then phases the whole set:
+
+<!-- from: scripts/build_bovine_polled_reads.sh -->
+
+```bash
+# seed=1: Beagle samples at random, so runs differ unless the seed is pinned
+beagle gt=snps_with_alleles.vcf out=phased seed=1
+```
+
+The build script writes Beagle's output with one haploid column per haplotype,
+`<animal> a` and `<animal> b`, once at the chip's markers and once at every SNP,
+and a samples table naming the allele each haplotype carries:
+
+```text
+name	haplotype	animal_alleles	breed	breed_horns
+Holstein RM5804 b	Pf	Pf/p	Holstein	both
+```
+
+Neither panel records an animal's horns, so `breed_horns` is the breed's
+standard (polled, horned or both), not the animal's. Compress and index each
+VCF:
+
+```bash
+bgzip haplotypes.snp50.vcf
+tabix -C -p vcf haplotypes.snp50.vcf.gz
+```
+
+### Load the haplotypes at the chip's markers
+
+OMIA's causal-variant track marks where the two alleles sit on bosTau9. In the
+portal's session, or any with bosTau9, add OMIA's variants:
+
+```json addtrack loc=chr1:1,330,001-3,900,000
+{
+  "type": "FeatureTrack",
+  "trackId": "bovine-omia-variants",
+  "name": "OMIA causal variants",
+  "assemblyNames": ["bosTau9"],
+  "adapter": {
+    "type": "Gff3Adapter",
+    "uri": "https://jbrowse.org/pangenome/bovine-arsucd12/omia-variants.gff3"
+  }
+}
+```
+
+The haplotypes at the chip's 53 markers in the window load as a `VariantTrack`.
+The track config:
+
+- reads the samples table through `samplesTsvLocation`
+- facets the rows by `haplotype`, Pf first
+- colors each row's label bar by its haplotype, and adds a strip of the breed's
+  horn standard
+- lays the markers out as equal columns (`variantLayout: "columns"`), since they
+  sit tens of kilobases apart
+
+```json addtrack loc=chr1:1,330,001-3,900,000
+{
+  "type": "VariantTrack",
+  "trackId": "bovine_polled_haplotypes_snp50",
+  "name": "POLLED haplotypes at BovineSNP50 markers",
+  "assemblyNames": ["bosTau9"],
+  "adapter": {
+    "type": "VcfTabixAdapter",
+    "uri": "https://jbrowse.org/demos/pag_spikes/cattle_polled2/bovine_polled_haplotypes.snp50.vcf.gz",
+    "csi": true,
+    "samplesTsvLocation": {
+      "uri": "https://jbrowse.org/demos/pag_spikes/cattle_polled2/bovine_polled_haplotypes.samples.tsv"
+    }
+  },
+  "displayDefaults": {
+    "height": 640,
+    "variantLayout": "columns",
+    "facet": { "field": "haplotype", "sort": ["Pf", "Pc", "Pc+Pf", "p"] },
+    "rows": {
+      "color": {
+        "field": "haplotype",
+        "scale": {
+          "domain": ["Pf", "Pc", "Pc+Pf", "p"],
+          "range": ["#542788", "#b35806", "#1b7837", "#e0e0e0"]
+        }
+      },
+      "annotations": [
+        {
+          "field": "breed_horns",
+          "scale": {
+            "domain": ["polled", "both", "horned"],
+            "range": ["#4d4d4d", "#999999", "#e6e6e6"]
+          },
+          "legend": { "title": "Breed standard for horns" }
+        }
+      ]
+    }
+  }
+}
+```
+
+Open `chr1:1,330,001-3,900,000`. The highlight marks Medugorac et al.'s nine
+core markers, `chr1:2,482,685-2,703,664`: drag across that span in the ruler and
+pick **Highlight region**:
+
+<Figure caption="The chip's markers as columns, one row per haplotype, faceted Pf, Pc and p. Blue is the alternate allele, grey the reference; the highlight is the nine-marker core." src="/img/pangenome/bovine_polled_chip.png" />
+
+Over the core, nearly every Pf and Pc haplotype and most p haplotypes carry the
+same alleles, the reference's. Counted from the samples table and the VCF (the
+build script prints them):
+
+| Haplotypes | With Medugorac et al.'s AGACAAGGA over the core |
+| ---------- | ----------------------------------------------- |
+| Pf         | 40 of 41                                        |
+| Pc         | 141 of 152                                      |
+| p          | 268 of 418                                      |
+
+This is the paper's result: the common haplotype is in nearly all polled
+haplotypes and in horned ones too, so the chip cannot call the allele. Two
+things differ. Medugorac et al. compared 162 homozygous-polled animals with
+horned controls; this panel records no horns per animal, so the association
+itself is not repeated. And that the haplotype is bosTau9's reference alleles is
+read off this figure; the paper does not say it.
+
+### Load the same haplotypes at every SNP
+
+The same rows at every SNP show what the chip's spacing leaves out. The track is
+the chip track with `wgs` in place of `snp50`, genomic layout, and the records
+band hidden:
+
+```json addtrack loc=chr1:1,330,001-3,900,000
+{
+  "type": "VariantTrack",
+  "trackId": "bovine_polled_haplotypes_wgs",
+  "name": "POLLED haplotypes at every SNP",
+  "assemblyNames": ["bosTau9"],
+  "adapter": {
+    "type": "VcfTabixAdapter",
+    "uri": "https://jbrowse.org/demos/pag_spikes/cattle_polled2/bovine_polled_haplotypes.wgs.vcf.gz",
+    "csi": true,
+    "samplesTsvLocation": {
+      "uri": "https://jbrowse.org/demos/pag_spikes/cattle_polled2/bovine_polled_haplotypes.samples.tsv"
+    }
+  },
+  "displayDefaults": {
+    "height": 640,
+    "records": { "show": false },
+    "facet": { "field": "haplotype", "sort": ["Pf", "Pc", "Pc+Pf", "p"] },
+    "rows": {
+      "color": {
+        "field": "haplotype",
+        "scale": {
+          "domain": ["Pf", "Pc", "Pc+Pf", "p"],
+          "range": ["#542788", "#b35806", "#1b7837", "#e0e0e0"]
+        }
+      },
+      "annotations": [
+        {
+          "field": "breed_horns",
+          "scale": {
+            "domain": ["polled", "both", "horned"],
+            "range": ["#4d4d4d", "#999999", "#e6e6e6"]
+          },
+          "legend": { "title": "Breed standard for horns" }
+        }
+      ]
+    }
+  }
+}
+```
+
+Open the same window with the same highlight:
+
+<Figure caption="The same haplotypes at every SNP over the same window, faceted the same way, with the nine-marker core highlighted." src="/img/pangenome/bovine_polled_wgs.png" />
+
+At sequence density the Pc and Pf haplotypes part mainly in the flanks; over the
+core they stay close.[^beagle]
+
+### Align a trio's Nanopore reads to the locus
+
+The rest of the walk follows one Holstein-Friesian trio from Upadhyay et al.:
+the sire HF964, Pf/Pf by genotype, the dam HF963, p/p, and their horned calf
+HF962. A Pf/Pf animal has the 80,128 bp segment four times and its flanks twice,
+so its depth over the segment should be about twice its flanks'. Align each
+animal's reads to the whole genome, so that a read from elsewhere cannot pile
+onto the locus:
+
+<!-- from: scripts/build_bovine_polled_reads.sh -->
+
+```bash
+# -Y soft-clips a split read's supplementary parts, keeping its sequence;
+# --MD writes the tag the pileup reads mismatches from
+minimap2 -a -Y --MD -x map-ont bosTau9.fa.gz reads.fq.gz |
+  samtools sort -o reads.bam -
+```
+
+A BAM of one chromosome's start indexes either way; the hosted copies use a CSI
+index:
+
+<!-- from: scripts/build_bovine_polled_reads.sh -->
+
+```bash
+samtools index -c reads.bam
+```
+
+The build script first streams each run's FASTQ past the 700 kb around the locus
+and keeps only the reads that hit it, since ENA serves these runs as
+whole-genome FASTQ only.
+
+### Load the trio's reads as coverage over the duplication
+
+Each animal's reads load as an `AlignmentsTrack` with the pileup hidden, so the
+coverage band carries the depth, on a fixed 0 to 60 axis so that the three
+animals compare. Split reads draw as arcs over the coverage, with their counts:
+
+```json addtrack loc=chr1:2,590,001-2,750,000
+{
+  "type": "AlignmentsTrack",
+  "trackId": "bovine_polled_ont_HF964",
+  "name": "HF964 Nanopore reads (sire, Pf/Pf)",
+  "assemblyNames": ["bosTau9"],
+  "adapter": {
+    "type": "BamAdapter",
+    "uri": "https://jbrowse.org/demos/pag_spikes/cattle_polled2/long/bam/HF964.bam",
+    "csi": true
+  },
+  "displayDefaults": {
+    "height": 120,
+    "pileup": { "show": false },
+    "coverage": {
+      "height": 110,
+      "interbase": { "show": false },
+      "encoding": { "y": { "scale": { "domainMin": 0, "domainMax": 60 } } }
+    },
+    "junctions": { "placement": "overlay", "labels": { "show": true } }
+  }
+}
+```
+
+Add `bovine_polled_ont_HF963` (the dam, p/p) and `bovine_polled_ont_HF962` (the
+horned calf) the same way, with their IDs in place of `HF964` in the `trackId`,
+`name` and `uri`. Then open `chr1:2,590,001-2,750,000` with the OMIA track above
+them:
+
+<Figure caption="The sire, dam and calf on one depth axis across the Friesian duplication. The sire's coverage rises over the segment, with one arc spanning it; the dam's and calf's stay flat." src="/img/pangenome/bovine_polled_trio.png" />
+
+The sire's depth across the segment is 1.85 times its flanks' (the build
+script's trios step prints it), against the 2 a Pf/Pf animal predicts. The
+calf's is flat, with no arc: the chromosome its sire passed it lacks the
+duplication.[^hf963]
+
+### Open the duplication's two ends side by side
+
+The arc joins the segment's end back to its start, the junction a tandem
+duplication makes. Type both windows into the location box, end first, to put
+them side by side:
+
+```text
+chr1:2,707,501-2,710,500 chr1:2,627,801-2,630,800
+```
+
+<Figure caption="The segment's end, left, beside its start, right. The sire's arc joins the two, and his depth steps up inside the segment on both sides; the dam and calf have no step and no arc." src="/img/pangenome/bovine_polled_joins.png" />
+
+This is Upadhyay et al.'s Fig. 3d, the sire's reads split across the
+duplication's junction. Their account of how the calf's chromosome lost it
+weighs several hypotheses; the calf's reads show the result, a chromosome
+without the duplication, and cannot choose between their H3 and H4. Their second
+trio, a Fleckvieh dam carrying Pc and Pf whose horned calf carries neither, is
+left out: these reads cannot place the crossover the paper proposes.
 
 ## Load the graph in your own JBrowse {#load-the-graph}
 
@@ -542,6 +868,26 @@ curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/
 bash build_bovine_lanes.sh
 ```
 
+[`build_bovine_polled_reads.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_bovine_polled_reads.sh)
+builds the POLLED files. It:
+
+- range-reads each panel animal's POLLED window from ENA, so no whole BAM
+  downloads
+- calls Pc and Pf per animal from the reads crossing each allele's junctions,
+  and copy number from depth
+- phases the carriers and ten non-carriers per breed with Beagle, and writes the
+  haplotypes at the chip's markers and at every SNP
+- streams the two Nanopore trios past the locus, keeps the hits, realigns them
+  and prints each animal's depth over the segment
+
+The trio step streams whole Nanopore runs and takes hours; `STEPS` picks steps
+(`STEPS=long`) and `SAMPLES` animals (`SAMPLES="HF964 HF962"`).
+
+```bash
+curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_bovine_polled_reads.sh
+bash build_bovine_polled_reads.sh   # writes ./bovine_polled_reads
+```
+
 A [README.txt](https://jbrowse.org/demos/bovine_pangenome/README.txt) beside the
 hosted graph files lists the source and every modification.
 
@@ -561,7 +907,21 @@ hosted graph files lists the source and every modification.
 - Leonard et al. (2023).
   [Graph construction method impacts variation representation and analyses in a bovine super-pangenome](https://doi.org/10.1186/s13059-023-02969-y),
   with its graphs on [Zenodo](https://doi.org/10.5281/zenodo.7737904)
+- Medugorac et al. (2012).
+  [Bovine polledness, an autosomal dominant trait with allelic heterogeneity](https://doi.org/10.1371/journal.pone.0039477)
+- Upadhyay et al. (2025).
+  [Recombination events restored the functional horned haplotypes in the offspring of polled parents](https://doi.org/10.1186/s12711-025-01009-6)
 - Li et al. (2020).
   [The design and construction of reference pangenome graphs with minigraph](https://doi.org/10.1186/s13059-020-02168-z)
 - Milia et al. (2025).
   [Taurine pangenome uncovers a segmental duplication upstream of KIT associated with depigmentation in white-headed cattle](https://doi.org/10.1101/gr.279064.124)
+
+[^beagle]:
+    Beagle phased without genotype likelihoods or a pedigree. It put the one
+    Pc/Pf animal's two alleles on one haplotype, the `Pc+Pf` row.
+
+[^hf963]:
+    HF963's ENA run ends in a compression error, so its track holds the reads up
+    to the error: 9.4× over the flanks, against the 9.68× the paper reports
+    genome-wide. Upadhyay et al. give her genotype, p/p, and not her horn
+    status.

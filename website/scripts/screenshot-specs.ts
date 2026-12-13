@@ -62,6 +62,7 @@ import { organelleMapSpecs } from './specs/organelle_map.ts'
 import { pangenesSpecs } from './specs/pangenes.ts'
 import { pangenomeSpecs } from './specs/pangenome.ts'
 import { pangenomeCactusSpecs } from './specs/pangenome_cactus.ts'
+import { pangenomeCattlePolledSpecs } from './specs/pangenome_cattle_polled.ts'
 import { pangenomeTomatoSpecs } from './specs/pangenome_tomato.ts'
 import { paperCohortSpecs } from './specs/paper-cohort.ts'
 import { paperDrosophilaSpecs } from './specs/paper-drosophila.ts'
@@ -153,6 +154,7 @@ export const specs: ScreenshotSpec[] = [
   ...organelleMapSpecs,
   ...prokkaGenbankSpecs,
   ...hg002HaplotypeSpecs,
+  ...pangenomeCattlePolledSpecs,
   ...hicSpecs,
   ...qtlSpecs,
   ...trioSpecs,
