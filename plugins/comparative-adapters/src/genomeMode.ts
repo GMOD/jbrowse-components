@@ -1,8 +1,6 @@
-import { readConfObject } from '@jbrowse/core/configuration'
-import { isRecord } from '@jbrowse/core/util/fieldCensus'
-
 import { panSNPrefixes } from './pansn.ts'
 import {
+  assemblyNameToPanSN,
   getAssemblyNamesFromConf,
   noPanSNMatchError,
   panSNInventory,
@@ -12,10 +10,9 @@ import {
 import type { PairwiseAssemblyConfigModel } from './pairwiseAssemblyFields.ts'
 
 function configuredAssemblies(conf: PairwiseAssemblyConfigModel) {
-  const mapping: unknown = readConfObject(conf, 'assemblyNameToPanSN')
   return {
     assemblies: getAssemblyNamesFromConf(conf).filter(name => name !== ''),
-    mapped: isRecord(mapping) && Object.keys(mapping).length > 0,
+    mapped: Object.keys(assemblyNameToPanSN(conf)).length > 0,
   }
 }
 

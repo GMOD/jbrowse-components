@@ -30,12 +30,19 @@ export function getAssemblyNamesFromConf(conf: PairwiseAssemblyConfigModel) {
   })
 }
 
+// The config's JBrowse assembly name -> PanSN sample prefix table, empty when
+// it names none.
+export function assemblyNameToPanSN(conf: PairwiseAssemblyConfigModel) {
+  const map: unknown = readConfObject(conf, 'assemblyNameToPanSN')
+  return isRecord(map) ? map : {}
+}
+
 // JBrowse assembly name -> its PanSN sample prefix in the PAF (identity when
 // unmapped).
 function panSNPrefixOf(conf: PairwiseAssemblyConfigModel) {
-  const map: unknown = readConfObject(conf, 'assemblyNameToPanSN')
+  const map = assemblyNameToPanSN(conf)
   return (name: string) => {
-    const prefix = isRecord(map) ? map[name] : undefined
+    const prefix = map[name]
     return typeof prefix === 'string' ? prefix : name
   }
 }
