@@ -39,7 +39,7 @@ for this locus.
 
 - to make the tracks for your own variants, an
   [AlphaGenome API key](https://www.alphagenomedocs.com/installation.html) and
-  Python 3.10 or later with `pip install "alphagenome==2.0.*" pyBigWig pysam`
+  Python 3.11 or later with `pip install "alphagenome==2.0.*" pyBigWig pysam`
 
 ## Load the GRCh38 assembly
 
