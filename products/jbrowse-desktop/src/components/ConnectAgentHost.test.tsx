@@ -1,13 +1,14 @@
 import { act, fireEvent, render } from '@testing-library/react'
 
-import { onIpc } from '../ipc.ts'
+import { invokeIpc, onIpc } from '../ipc.ts'
 import ConnectAgentHost from './ConnectAgentHost.tsx'
 
 import type { ConnectAgentSetup } from '../../electron/ipc/channelTypes.ts'
 
-jest.mock('../ipc.ts', () => ({ onIpc: jest.fn() }))
+jest.mock('../ipc.ts', () => ({ invokeIpc: jest.fn(), onIpc: jest.fn() }))
 
 const mockOnIpc = jest.mocked(onIpc)
+const mockInvokeIpc = jest.mocked(invokeIpc)
 
 const setup: ConnectAgentSetup = {
   version: '5.0.0-test',
@@ -15,7 +16,11 @@ const setup: ConnectAgentSetup = {
   claudeCodeCommand: 'claude mcp add jbrowse -s user -- "/opt/jb2" "--mcp"',
 }
 
-function renderHost() {
+function renderHost(held?: ConnectAgentSetup) {
+  mockInvokeIpc.mockImplementation(async (...args) => {
+    expect(args).toEqual(['takeHeldConnectAgent'])
+    return held
+  })
   let push!: (s: ConnectAgentSetup) => void
   mockOnIpc.mockImplementation((channel, listener) => {
     expect(channel).toBe('connectAgentSetup')
@@ -63,4 +68,9 @@ test('a server that did not start leads with why, and a disabled one offers no c
   push({ ...setup, disabledBy: '1' })
   await findByText(/The MCP server is off/)
   expect(queryByDisplayValue(setup.clientConfigJson)).toBeNull()
+})
+
+test('a request held while no window was open opens the dialog once the page mounts', async () => {
+  const { findByText } = renderHost(setup)
+  await findByText('Connect an AI agent')
 })

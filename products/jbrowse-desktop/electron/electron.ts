@@ -395,6 +395,7 @@ function runApp() {
       registerDownloadHandler()
       // why this app serves no MCP bridge, when it does not
       let mcpNotServing: string | undefined
+      let connectAgentHeld = false
       const connectAgent = () => {
         const win = wm.current
         if (win) {
@@ -404,11 +405,17 @@ function runApp() {
             connectAgentSetup(mcpNotServing),
           )
         } else {
+          connectAgentHeld = true
           wm.ensureWindow().catch(logError)
         }
       }
       // macOS's native menu and the renderer's Help menus both land here
       ipcHandle('showConnectAgent', connectAgent)
+      ipcHandle('takeHeldConnectAgent', () => {
+        const held = connectAgentHeld
+        connectAgentHeld = false
+        return held ? connectAgentSetup(mcpNotServing) : undefined
+      })
       setupAutoUpdater({
         autoUpdater,
         logPath: paths.updateLogPath,
