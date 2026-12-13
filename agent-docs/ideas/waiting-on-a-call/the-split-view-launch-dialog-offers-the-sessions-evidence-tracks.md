@@ -14,7 +14,6 @@ inspector without `drilldownTracks`, a copy of its own view from a read
   originating callset first, remembered beside the window size. With a `view` it
   adds to the copy.
 - Every launch path passes its callset. `LaunchBreakendPanel.tsx` passes none.
-  Its missing `findJunctionsNear` is ruled separately:
-  [the-feature-details-split-view-link-offers-the-junction-chain](../ready/the-feature-details-split-view-link-offers-the-junction-chain.md).
+  It already passes `findJunctionsNear` (b426f50f9f).
 
 The call is the dialog growing a list.
