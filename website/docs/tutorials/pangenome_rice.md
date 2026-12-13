@@ -116,12 +116,12 @@ shape it reads, so you can open a scan or panel of your own.
 | The callset, each assembly's allele at every bubble                                           | [rice-agis1-minigraph.vcf.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.vcf.gz)                                       |
 | The lanes, each assembly aligned to the one above it                                          | [rice-agis1-minigraph.lanes.pif.gz](https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.lanes.pif.gz)                     |
 | Kasalath's genes, lifted from AGIS-1.0, and PSTOL1                                            | [rice-agis1-minigraph.Kasalath.genes.gff3.gz](https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.Kasalath.genes.gff3.gz) |
-| The seed-width scan of the 44K panel (Zhao et al. 2011), one line per SNP, lifted to AGIS-1.0 | [rice_gwas.seedwidth.bed.gz](https://jbrowse.org/demos/pag_spikes/rice/bundle/rice_gwas.seedwidth.bed.gz)                                 |
-| The 44K panel's genotypes at qSW5                                                             | [rice_gwas.rdp1.vcf.gz](https://jbrowse.org/demos/pag_spikes/rice/bundle/rice_gwas.rdp1.vcf.gz)                                           |
-| The 44K panel's samples table: subpopulation and seed width                                   | [rice_gwas.rdp1_samples.tsv](https://jbrowse.org/demos/pag_spikes/rice/bundle/rice_gwas.rdp1_samples.tsv)                                 |
-| The 3K Rice Genomes' SNPs at qSW5                                                             | [rice_gse5.3k.vcf.gz](https://jbrowse.org/demos/pag_spikes/rice/bundle/rice_gse5.3k.vcf.gz)                                               |
-| The 3K samples table: subpopulation and each accession's qSW5 allele                          | [rice_gse5.3k_samples.tsv](https://jbrowse.org/demos/pag_spikes/rice/bundle/rice_gse5.3k_samples.tsv)                                     |
-| LD (r²) between the 3K indica SNPs and alleles at qSW5                                        | [rice_gse5.ld.gz](https://jbrowse.org/demos/pag_spikes/rice/bundle/rice_gse5.ld.gz)                                                       |
+| The seed-width scan of the 44K panel (Zhao et al. 2011), one line per SNP, lifted to AGIS-1.0 | [rice_gwas.seedwidth.bed.gz](https://jbrowse.org/demos/rice/rice_gwas.seedwidth.bed.gz)                                                   |
+| The 44K panel's genotypes at qSW5                                                             | [rice_gwas.rdp1.vcf.gz](https://jbrowse.org/demos/rice/rice_gwas.rdp1.vcf.gz)                                                             |
+| The 44K panel's samples table: subpopulation and seed width                                   | [rice_gwas.rdp1_samples.tsv](https://jbrowse.org/demos/rice/rice_gwas.rdp1_samples.tsv)                                                   |
+| The 3K Rice Genomes' SNPs at qSW5                                                             | [rice_gse5.3k.vcf.gz](https://jbrowse.org/demos/rice/rice_gse5.3k.vcf.gz)                                                                 |
+| The 3K samples table: subpopulation and each accession's qSW5 allele                          | [rice_gse5.3k_samples.tsv](https://jbrowse.org/demos/rice/rice_gse5.3k_samples.tsv)                                                       |
+| LD (r²) between the 3K indica SNPs and alleles at qSW5                                        | [rice_gse5.ld.gz](https://jbrowse.org/demos/rice/rice_gse5.ld.gz)                                                                         |
 
 </details>
 
@@ -258,7 +258,7 @@ from the same file:
   "assemblyNames": ["GCF_034140825.1"],
   "adapter": {
     "type": "GWASAdapter",
-    "uri": "https://jbrowse.org/demos/pag_spikes/rice/bundle/rice_gwas.seedwidth.bed.gz",
+    "uri": "https://jbrowse.org/demos/rice/rice_gwas.seedwidth.bed.gz",
     "csi": true
   }
 }
@@ -272,7 +272,7 @@ from the same file:
   "assemblyNames": ["GCF_034140825.1"],
   "adapter": {
     "type": "GWASAdapter",
-    "uri": "https://jbrowse.org/demos/pag_spikes/rice/bundle/rice_gwas.seedwidth.bed.gz",
+    "uri": "https://jbrowse.org/demos/rice/rice_gwas.seedwidth.bed.gz",
     "csi": true,
     "scoreColumn": "indica"
   }
@@ -320,10 +320,10 @@ each row's label tint by its seed-width class:
   "assemblyNames": ["GCF_034140825.1"],
   "adapter": {
     "type": "VcfTabixAdapter",
-    "uri": "https://jbrowse.org/demos/pag_spikes/rice/bundle/rice_gwas.rdp1.vcf.gz",
+    "uri": "https://jbrowse.org/demos/rice/rice_gwas.rdp1.vcf.gz",
     "csi": true,
     "samplesTsvLocation": {
-      "uri": "https://jbrowse.org/demos/pag_spikes/rice/bundle/rice_gwas.rdp1_samples.tsv"
+      "uri": "https://jbrowse.org/demos/rice/rice_gwas.rdp1_samples.tsv"
     }
   },
   "displays": [
@@ -379,10 +379,10 @@ legend:
   "assemblyNames": ["GCF_034140825.1"],
   "adapter": {
     "type": "VcfTabixAdapter",
-    "uri": "https://jbrowse.org/demos/pag_spikes/rice/bundle/rice_gse5.3k.vcf.gz",
+    "uri": "https://jbrowse.org/demos/rice/rice_gse5.3k.vcf.gz",
     "csi": true,
     "samplesTsvLocation": {
-      "uri": "https://jbrowse.org/demos/pag_spikes/rice/bundle/rice_gse5.3k_samples.tsv"
+      "uri": "https://jbrowse.org/demos/rice/rice_gse5.3k_samples.tsv"
     }
   },
   "displays": [
@@ -434,7 +434,7 @@ indica scan's highest point (`44K_lead_id5002721`):
   "assemblyNames": ["GCF_034140825.1"],
   "adapter": {
     "type": "PlinkLDTabixAdapter",
-    "uri": "https://jbrowse.org/demos/pag_spikes/rice/bundle/rice_gse5.ld.gz",
+    "uri": "https://jbrowse.org/demos/rice/rice_gse5.ld.gz",
     "csi": true
   },
   "displayDefaults": {

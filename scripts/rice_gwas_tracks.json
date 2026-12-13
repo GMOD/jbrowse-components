@@ -7,7 +7,7 @@
     "assemblyNames": ["GCF_034140825.1"],
     "adapter": {
       "type": "GWASAdapter",
-      "uri": "https://jbrowse.org/demos/pag_spikes/rice/rice_gwas.seedwidth.bed.gz",
+      "uri": "https://jbrowse.org/demos/rice/rice_gwas.seedwidth.bed.gz",
       "csi": true
     }
   },
@@ -19,7 +19,7 @@
     "assemblyNames": ["GCF_034140825.1"],
     "adapter": {
       "type": "GWASAdapter",
-      "uri": "https://jbrowse.org/demos/pag_spikes/rice/rice_gwas.seedwidth.bed.gz",
+      "uri": "https://jbrowse.org/demos/rice/rice_gwas.seedwidth.bed.gz",
       "csi": true,
       "scoreColumn": "indica"
     }
@@ -32,7 +32,7 @@
     "assemblyNames": ["GCF_034140825.1"],
     "adapter": {
       "type": "BedTabixAdapter",
-      "uri": "https://jbrowse.org/demos/pag_spikes/rice/rice_gwas.qtl.bed.gz",
+      "uri": "https://jbrowse.org/demos/rice/rice_gwas.qtl.bed.gz",
       "csi": true
     }
   },
@@ -44,10 +44,10 @@
     "assemblyNames": ["GCF_034140825.1"],
     "adapter": {
       "type": "VcfTabixAdapter",
-      "uri": "https://jbrowse.org/demos/pag_spikes/rice/rice_gwas.rdp1.vcf.gz",
+      "uri": "https://jbrowse.org/demos/rice/rice_gwas.rdp1.vcf.gz",
       "csi": true,
       "samplesTsvLocation": {
-        "uri": "https://jbrowse.org/demos/pag_spikes/rice/rice_gwas.rdp1_samples.tsv"
+        "uri": "https://jbrowse.org/demos/rice/rice_gwas.rdp1_samples.tsv"
       }
     },
     "displays": [
@@ -90,10 +90,10 @@
     "assemblyNames": ["GCF_034140825.1"],
     "adapter": {
       "type": "VcfTabixAdapter",
-      "uri": "https://jbrowse.org/demos/pag_spikes/rice/rice_gse5.3k.vcf.gz",
+      "uri": "https://jbrowse.org/demos/rice/rice_gse5.3k.vcf.gz",
       "csi": true,
       "samplesTsvLocation": {
-        "uri": "https://jbrowse.org/demos/pag_spikes/rice/rice_gse5.3k_samples.tsv"
+        "uri": "https://jbrowse.org/demos/rice/rice_gse5.3k_samples.tsv"
       }
     },
     "displays": [
@@ -166,7 +166,7 @@
     "assemblyNames": ["GCF_034140825.1"],
     "adapter": {
       "type": "PlinkLDTabixAdapter",
-      "uri": "https://jbrowse.org/demos/pag_spikes/rice/rice_gse5.ld.gz",
+      "uri": "https://jbrowse.org/demos/rice/rice_gse5.ld.gz",
       "csi": true
     },
     "displayDefaults": {
