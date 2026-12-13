@@ -287,11 +287,11 @@ location box.
 
 ## Color the 44K panel's genotypes by seed width at qSW5
 
-The scan says where; the panel's genotypes show which accessions carry which
-allele there. The panel's SNPs at _qSW5_ are a VCF, and a samples table gives
-each accession's subpopulation and seed width, binned into four classes. Its
-first column, `name`, matches the VCF's sample IDs, and every other column
-becomes a row attribute:
+The panel's genotypes show which accessions carry which allele under the peak.
+The panel's SNPs at _qSW5_ are a VCF, and a samples table gives each accession's
+subpopulation and seed width, binned into four classes. Its first column,
+`name`, matches the VCF's sample IDs, and every other column becomes a row
+attribute:
 
 ```text
 name  label           country  subpopulation  seed_width_mm  seed_width
@@ -454,13 +454,13 @@ The shares of each allele among the accessions with a call, beside Duan et
 al.'s, come from `rice_gse5.freq.tsv`, which the build script writes. Other
 calls make up the rest of each row:
 
-| Group                       | Called | GSE5 | DEL1+IN1 | DEL2 |
-| --------------------------- | ------ | ---- | -------- | ---- |
-| 3K indica                   | 1,138  | 51.5 | 43.2     | 0.6  |
-| Duan et al. (2017) indica   | 141    | 48.2 | 46.1     | 5.7  |
-| 3K temperate japonica       | 279    | 12.5 | 1.1      | 80.3 |
-| 3K japonica, all            | 759    | 36.0 | 5.9      | 45.8 |
-| Duan et al. (2017) japonica | 91     | 11.0 | 7.7      | 81.3 |
+| Group                       | Called | GSE5 (%) | DEL1+IN1 (%) | DEL2 (%) |
+| --------------------------- | ------ | -------- | ------------ | -------- |
+| 3K indica                   | 1,138  | 51.5     | 43.2         | 0.6      |
+| Duan et al. (2017) indica   | 141    | 48.2     | 46.1         | 5.7      |
+| 3K temperate japonica       | 279    | 12.5     | 1.1          | 80.3     |
+| 3K japonica, all            | 759    | 36.0     | 5.9          | 45.8     |
+| Duan et al. (2017) japonica | 91     | 11.0     | 7.7          | 81.3     |
 
 The **Share** button in the header gives a link to the session. A track read
 from a file on your computer opens empty for whoever follows the link, so put
