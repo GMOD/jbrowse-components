@@ -103,22 +103,26 @@ export abstract class PafRecordsAdapter<
   }
 
   async getContigs(opts: ComparativeOptions = {}) {
-    const setup = await this.setup(opts)
-    return setup.multiGenome !== undefined
-      ? (await this.getRefNames(opts)).map(refName => ({ refName }))
-      : this.facingContigs(opts.assemblyName, async side => {
-          const { records, byRefName } = setup
-          return new Map(
-            [...byRefName[side]].map(([refName, rows]) => [
-              refName,
-              rows
-                .map(i => (side === 0 ? records[i]!.qlen : records[i]!.tlen))
-                .find(
-                  length => length !== undefined && Number.isFinite(length),
-                ),
-            ]),
-          )
-        })
+    if (this.facesNothing(opts.assemblyName)) {
+      return []
+    } else {
+      const setup = await this.setup(opts)
+      return setup.multiGenome !== undefined
+        ? (await this.getRefNames(opts)).map(refName => ({ refName }))
+        : this.facingContigs(opts.assemblyName, async side => {
+            const { records, byRefName } = setup
+            return new Map(
+              [...byRefName[side]].map(([refName, rows]) => [
+                refName,
+                rows
+                  .map(i => (side === 0 ? records[i]!.qlen : records[i]!.tlen))
+                  .find(
+                    length => length !== undefined && Number.isFinite(length),
+                  ),
+              ]),
+            )
+          })
+    }
   }
 
   // By name a side holds several genomes' contigs, so there are no per-side

@@ -290,6 +290,9 @@ test('an assembly this adapter has no side for is answered without reading the f
   await expect(adapter.getRefNames({ assemblyName: 'mouse' })).resolves.toEqual(
     [],
   )
+  await expect(adapter.getContigs({ assemblyName: 'mouse' })).resolves.toEqual(
+    [],
+  )
 })
 
 // The per-contig index a query walks must report exactly the contigs the query
