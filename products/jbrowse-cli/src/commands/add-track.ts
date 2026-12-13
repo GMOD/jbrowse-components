@@ -69,7 +69,7 @@ const options = {
     type: 'string',
     short: 'a',
     description:
-      'Assembly name or names for track as comma separated string. For pairwise synteny tracks the order is query,target (reverse of minimap2/nucmer argument order); for a PAF or PIF with PanSN-prefixed sequence names list every assembly the file covers, in any order',
+      'Assembly name or names for track as comma separated string. For pairwise synteny tracks the order is query,target (reverse of minimap2/nucmer argument order); for a PAF or PIF with PanSN-prefixed sequence names aligning three or more assemblies, list every one, in any order',
   },
   category: {
     type: 'string',
@@ -167,7 +167,8 @@ const notes =
   'For pairwise synteny files (PAF/PIF/Delta/Chain) --assemblyNames is ' +
   'query,target — the reverse of the minimap2/nucmer input order. For a ' +
   'PAF or PIF whose sequence names carry PanSN prefixes (sample#hap#contig) ' +
-  'it is instead every assembly the file covers, in any order.'
+  'and that aligns three or more assemblies, it is instead every assembly the ' +
+  'file covers, in any order.'
 
 const examples = [
   '# copy /path/to/my.bam and /path/to/my.bam.bai to current directory and adds track to config.json',

@@ -107,6 +107,14 @@ instead and the ordering can't be misread.
 
 :::caution Gotcha
 
+Two assemblies with no `assemblyNameToPanSN` read by column, even from PanSN
+names, as a two-genome pggb file needs. To read a two-genome PanSN file by name,
+set `assemblyNameToPanSN`, e.g. `{ grape: 'grape', peach: 'peach' }`.
+
+:::
+
+:::caution Gotcha
+
 A file read by name strips the PanSN prefix, so an assembly whose own refNames
 keep it (`HG002#1#chr1`) draws nothing. Give that assembly `refNameAliases`
 naming `chr1` as an alias of `HG002#1#chr1`.
@@ -121,14 +129,14 @@ Each adapter's config page lists its slots. Across all of them:
 
 - **`assemblyNames` on a pairwise adapter** is exactly `[query, target]`. Most
   also take `queryAssembly`/`targetAssembly`, which cannot be read in the wrong
-  order; the MCScan anchors adapters take only `assemblyNames`. On a
-  multi-genome adapter it is the full list of genomes in the file, in any order,
-  and on `MCScanBlocksAdapter` it is an optional narrowing of `blockAssemblies`
-  rather than an ordered pair
-- **Every adapter except the two indexed PAF adapters reads the whole file into
-  memory.** Convert a large alignment to PIF and use `PIFAdapter` or
-  `PIFAdapter`; `MultiPairwiseSyntenyAdapter` reads no file itself and inherits
-  whichever behaviour its children have
+  order; the MCScan anchors adapters take only `assemblyNames`. A PanSN-named
+  PAF or PIF listing three or more genomes, or setting `assemblyNameToPanSN`,
+  takes them in any order, and on `MCScanBlocksAdapter` it is an optional
+  narrowing of `blockAssemblies` rather than an ordered pair
+- **Every adapter except `PIFAdapter` reads the whole file into memory.**
+  Convert a large alignment to PIF and use `PIFAdapter`;
+  `MultiPairwiseSyntenyAdapter` reads no file itself and inherits whichever
+  behaviour its children have
 - **Whole-file adapters take gzip; indexed adapters need bgzip.** A whole-file
   adapter takes plain `gzip`, so `.paf.gz` works with no index. The two indexed
   adapters need bgzip plus a tabix index, as `jbrowse make-pif` writes; a plain

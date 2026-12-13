@@ -13,16 +13,23 @@ function contribute({ assemblyNames }: { assemblyNames: string[] }) {
   return { trackConfig: { assemblyNames, adapter: { assemblyNames } } }
 }
 
-// A two-genome file reads as [query, target]. A file whose sequence names
-// carry PanSN prefixes reads by name, so it may list more assemblies, in any
-// order; an assembly named other than its prefix is mapped with the
-// assemblyNameToPanSN slot in the config editor.
-const label = (idx: number) =>
-  idx === 0
-    ? 'Query assembly'
-    : idx === 1
-      ? 'Target assembly'
-      : `Assembly ${idx + 1}`
+// Two assemblies read as [query, target]. Three or more read a PanSN-named
+// file by each sample# prefix, in any order; an assembly named other than its
+// prefix is mapped with the assemblyNameToPanSN slot in the config editor,
+// which is also what reads a two-genome file by name.
+const label = (idx: number, count: number) =>
+  count > 2
+    ? `Assembly ${idx + 1}`
+    : idx === 0
+      ? 'Query assembly'
+      : 'Target assembly'
+
+const helperText = (idx: number, count: number) =>
+  idx > 0
+    ? ''
+    : count > 2
+      ? 'Matched to the file by sample# prefix, in any order'
+      : 'Add an assembly for a file aligning more genomes by sample# prefix'
 
 const ComparativeAddTrackComponent = observer(
   function ComparativeAddTrackComponent({
@@ -49,8 +56,8 @@ const ComparativeAddTrackComponent = observer(
           <div key={idx}>
             <AssemblySelector
               session={session}
-              label={label(idx)}
-              helperText=""
+              label={label(idx, assemblyNames.length)}
+              helperText={helperText(idx, assemblyNames.length)}
               selected={assemblyName}
               onChange={asm => {
                 update({

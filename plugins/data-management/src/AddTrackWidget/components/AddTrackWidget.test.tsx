@@ -230,7 +230,11 @@ test('synteny add-track component seeds query/target assemblies into the config'
 test('Add assembly lists a third assembly on the track and the adapter', async () => {
   const { model } = getSession()
   model.setTrackData({ uri: 'all_vs_all.paf', locationType: 'UriLocation' })
-  const { findByText } = render(<ConfirmTrack model={model} />)
+  const { findByText, findAllByText, queryAllByText } = render(
+    <ConfirmTrack model={model} />,
+  )
+  expect(await findAllByText('Query assembly')).not.toHaveLength(0)
+  expect(await findAllByText('Target assembly')).not.toHaveLength(0)
   fireEvent.click(await findByText('Add assembly'))
   await waitFor(() => {
     expect(model.getTrackConfig(Date.now())).toMatchObject({
@@ -238,6 +242,12 @@ test('Add assembly lists a third assembly on the track and the adapter', async (
       adapter: { assemblyNames: ['volMyt1', 'volMyt1', 'volMyt1'] },
     })
   })
+  // three or more read by PanSN prefix, so no position is the query
+  expect(await findAllByText('Assembly 3')).not.toHaveLength(0)
+  expect(queryAllByText('Query assembly')).toHaveLength(0)
+  expect(
+    await findByText('Matched to the file by sample# prefix, in any order'),
+  ).toBeTruthy()
 })
 
 // the drawer unmounts the widget whenever it shows another one; the remount

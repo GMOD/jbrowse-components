@@ -366,9 +366,11 @@ A plugin that retires a display registers the old name the same way, through
 A config saying `PairwiseIndexedPAFAdapter` still loads, as an alias that
 snapshots the new name, and [`jbrowse validate`](/docs/cli#jbrowse-validate)
 accepts it. `PIFAdapter` and `PAFAdapter` also read a file whose sequence names
-carry PanSN prefixes (`sample#haplotype#contig`), so one track aligns any number
-of genomes. A plugin that imports the adapter class or matches on the old name
-needs the new one.
+carry PanSN prefixes (`sample#haplotype#contig`) by name, so one track aligns
+any number of genomes, when the config lists three or more assemblies or sets
+`assemblyNameToPanSN`; two assemblies and no mapping read by column, as in v4. A
+plugin that imports the adapter class or matches on the old name needs the new
+one.
 
 ## The quantitative displays are one display
 

@@ -219,12 +219,16 @@ export async function run(args?: string[]) {
         )
       }
 
+      const pairwise =
+        'Next, add it as a synteny track (set -a to your query,target assembly names):\n' +
+        `  jbrowse add-track ${outputFile} -a query,target --load copy`
       const nextCommand =
-        samples.size > 0
+        samples.size > 2
           ? 'Next, add it as a multi-genome synteny track (PanSN names detected):\n' +
-            `  jbrowse add-track ${outputFile} --adapterType PIFAdapter -a ${[...samples].sort().join(',')} --load copy`
-          : 'Next, add it as a synteny track (set -a to your query,target assembly names):\n' +
-            `  jbrowse add-track ${outputFile} -a query,target --load copy`
+            `  jbrowse add-track ${outputFile} -a ${[...samples].sort().join(',')} --load copy`
+          : samples.size === 2
+            ? `${pairwise}\nTwo assemblies read by column; to read them by their PanSN prefixes, set the adapter's assemblyNameToPanSN.`
+            : pairwise
       console.log(`Created ${outputFile} and ${indexFile}\n\n${nextCommand}`)
     },
   })

@@ -811,6 +811,44 @@ test('warns when an all-vs-all PAF does not state every sample pair', async () =
   })
 })
 
+// .pif.gz guesses PIFAdapter, so the command names no adapter; two samples
+// read by column unless a mapping says otherwise, so they get the pair's form
+test('the next command for three PanSN samples lists them and names no adapter', async () => {
+  await runInTmpDir(async () => {
+    const { stdout } = await runCommand([
+      'make-pif',
+      avaFixture,
+      '--out',
+      'full.pif.gz',
+    ])
+    expect(stdout).toContain(
+      'jbrowse add-track full.pif.gz -a volvox,volvox_del,volvox_ins --load copy',
+    )
+    expect(stdout).not.toContain('--adapterType')
+  })
+})
+
+test('the next command for two PanSN samples is the pair, with the mapping that reads them by name', async () => {
+  await runInTmpDir(async () => {
+    fs.writeFileSync(
+      'pair.paf',
+      `${fs
+        .readFileSync(avaFixture, 'utf8')
+        .split('\n')
+        .filter(l => !l.includes('volvox_del'))
+        .join('\n')}\n`,
+    )
+    const { stdout } = await runCommand([
+      'make-pif',
+      'pair.paf',
+      '--out',
+      'pair.pif.gz',
+    ])
+    expect(stdout).toContain('-a query,target')
+    expect(stdout).toContain('assemblyNameToPanSN')
+  })
+})
+
 test('a complete all-vs-all draws no such warning', async () => {
   await runInTmpDir(async () => {
     const { warnings } = await runCommand([

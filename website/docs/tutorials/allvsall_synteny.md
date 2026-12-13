@@ -158,8 +158,8 @@ jbrowse make-pif all_vs_all.paf
 `make-pif` prints the `add-track` command for the samples it found:
 
 ```bash
-jbrowse add-track all_vs_all.pif.gz --adapterType PIFAdapter \
-  -a CFT073,IAI39,K12,NCTC86,Sakai --load copy
+jbrowse add-track all_vs_all.pif.gz -a CFT073,IAI39,K12,NCTC86,Sakai \
+  --load copy
 ```
 
 Only the `adapter` block differs from the un-indexed version:

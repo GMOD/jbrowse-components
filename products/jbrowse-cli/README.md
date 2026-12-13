@@ -285,8 +285,8 @@ Options:
                              string. For pairwise synteny tracks the order is
                              query,target (reverse of minimap2/nucmer argument
                              order); for a PAF or PIF with PanSN-prefixed
-                             sequence names list every assembly the file covers,
-                             in any order
+                             sequence names aligning three or more assemblies,
+                             list every one, in any order
 
       --category             Optional comma separated string of categories to
                              group tracks
@@ -366,8 +366,8 @@ any other track file.
 
 For pairwise synteny files (PAF/PIF/Delta/Chain) --assemblyNames is query,target
 — the reverse of the minimap2/nucmer input order. For a PAF or PIF whose
-sequence names carry PanSN prefixes (sample#hap#contig) it is instead every
-assembly the file covers, in any order.
+sequence names carry PanSN prefixes (sample#hap#contig) and that aligns three or
+more assemblies, it is instead every assembly the file covers, in any order.
 
 Examples:
 

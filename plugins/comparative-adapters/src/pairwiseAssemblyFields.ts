@@ -9,16 +9,16 @@ import type { ConfigModelForFields } from '@jbrowse/core/configuration'
  * the same three sentences. Nothing behaved differently; the config pages just
  * said it differently six times.
  *
- * A file whose sequence names carry an assembly's PanSN prefix reads by name,
- * so `assemblyNames` may then list any number of assemblies in any order;
- * otherwise it is the ordered [query, target] pair. See `genomeMode.ts`.
+ * Three or more assemblies, a PanSN mapping, or none listed read a file by
+ * PanSN name, where `assemblyNames` lists them in any order; otherwise it is the
+ * ordered [query, target] pair. See `genomeMode.ts`.
  */
 export const pairwiseAssemblyFields = {
   assemblyNames: {
     type: 'stringArray',
     defaultValue: [],
     description:
-      'Array of assembly names to use for this file. For a two-genome file the query assembly name is the first value in the array, target assembly name is the second; a file whose sequence names carry PanSN prefixes lists any number, in any order',
+      'Array of assembly names to use for this file. For a two-genome file the query assembly name is the first value in the array, target assembly name is the second; three or more, read by their PanSN prefixes, go in any order',
   },
   targetAssembly: {
     type: 'string',
