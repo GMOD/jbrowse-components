@@ -57,7 +57,7 @@ export const riceGrainWidthSpecs: ScreenshotSpec[] = [
     }),
     readySelector: displayPainted('mark-display'),
     readyTimeout: 120000,
-    viewportHeight: 560,
+    viewportHeight: 580,
   },
   {
     mode: 'url',
@@ -80,7 +80,7 @@ export const riceGrainWidthSpecs: ScreenshotSpec[] = [
     }),
     readySelector: displayPainted('variant-matrix-display'),
     readyTimeout: 120000,
-    viewportHeight: 860,
+    viewportHeight: 895,
   },
   {
     mode: 'url',
