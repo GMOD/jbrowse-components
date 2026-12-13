@@ -10,7 +10,13 @@ import type { PlacedLaneLabel } from '../laneLabels.ts'
 import type { MultiWaySyntenyDisplayModel } from '../model.ts'
 import type { ReactNode } from 'react'
 
-// a slide or a lane's motion restyles its row alone, so no label renders
+// the container is this many stack px wide at the view's scale, so a row's and
+// a label's px are their percent
+const UNIT_PX = 100
+
+// a slide or a lane's motion resizes its row alone and a zoom the container,
+// and the labels follow by percent: a CSS variable the labels read restyles
+// every one of them each frame
 const LabelRow = observer(function LabelRow({
   model,
   row,
@@ -21,11 +27,23 @@ const LabelRow = observer(function LabelRow({
   children: ReactNode
 }) {
   const { scale, offset } = laneMapOf(model, row)
-  const laneMap: Record<`--${string}`, string> = {
-    '--lane-scale': `${scale}`,
-    '--lane-offset': `${offset}px`,
+  const laneSign: Record<`--${string}`, string> = {
+    '--lane-sign': `${Math.sign(scale)}`,
   }
-  return <div style={laneMap}>{children}</div>
+  return (
+    <div
+      style={{
+        ...laneSign,
+        position: 'absolute',
+        top: 0,
+        height: 0,
+        left: `${offset}%`,
+        width: `${Math.abs(scale) * 100}%`,
+      }}
+    >
+      {children}
+    </div>
+  )
 })
 
 const LaneLabel = observer(function LaneLabel({
@@ -44,7 +62,7 @@ const LaneLabel = observer(function LaneLabel({
       fontSize={GENE_LABEL_FONT_PX}
       halo={bandGroundColor()}
       style={{
-        left: `calc(var(--view-scale) * (var(--lane-scale) * ${left}px + var(--lane-offset)) + min(0px, var(--view-scale) * var(--lane-scale) * ${width}px))`,
+        left: `calc(var(--lane-sign) * ${left}% + min(0%, var(--lane-sign) * ${width}%))`,
         fontWeight: pinned ? 'bold' : undefined,
       }}
     >
@@ -94,7 +112,6 @@ const LaneGeneLabels = observer(function LaneGeneLabels({
   model: MultiWaySyntenyDisplayModel
 }) {
   const { scale, offset } = model.viewMap
-  const viewMap: Record<`--${string}`, string> = { '--view-scale': `${scale}` }
   return (
     <div
       data-testid="multiway-gene-labels"
@@ -110,9 +127,11 @@ const LaneGeneLabels = observer(function LaneGeneLabels({
     >
       <div
         style={{
-          ...viewMap,
           position: 'absolute',
-          inset: 0,
+          left: 0,
+          top: 0,
+          width: scale * UNIT_PX,
+          height: 0,
           transform: `translate(${offset}px, ${-model.scrollTop}px)`,
         }}
       >

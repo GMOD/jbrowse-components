@@ -223,7 +223,7 @@ function laneRows() {
     ...screen
       .getByTestId('multiway-gene-labels')
       .querySelectorAll<HTMLElement>('div'),
-  ].filter(e => e.style.getPropertyValue('--lane-scale'))
+  ].filter(e => e.style.getPropertyValue('--lane-sign'))
 }
 
 test("a lane's slide renders no gene label and moves that lane's row alone", async () => {
@@ -241,17 +241,14 @@ test("a lane's slide renders no gene label and moves that lane's row alone", asy
     true,
   )
   const rows = laneRows()
-  const offsets = () =>
-    rows.map(row => row.style.getPropertyValue('--lane-offset'))
+  const offsets = () => rows.map(row => row.style.left)
   const before = offsets()
 
   act(() => {
     display.setLaneDragPx(display.laneStack.lanes[slid]!.assemblyName, 12)
   })
   expect(mockRenders.labels).toBe(0)
-  expect(offsets().filter((offset, i) => offset !== before[i])).toEqual([
-    '12px',
-  ])
+  expect(offsets().filter((offset, i) => offset !== before[i])).toEqual(['12%'])
 })
 
 test('a zoom step inside the stamp renders no header row, gene label or lane row, and rescales their one container', async () => {
@@ -265,11 +262,11 @@ test('a zoom step inside the stamp renders no header row, gene label or lane row
   })
   expect(display.viewScale).toBeCloseTo(1 / 0.9)
   expect(mockRenders).toEqual({ rows: 0, labels: 0, laneRows: 0 })
-  expect(
-    Number(rows[0]!.parentElement!.style.getPropertyValue('--view-scale')),
-  ).toBeCloseTo(1 / 0.9)
+  expect(Number.parseFloat(rows[0]!.parentElement!.style.width)).toBeCloseTo(
+    100 / 0.9,
+  )
   for (const row of rows) {
-    expect(row.style.getPropertyValue('--lane-scale')).toBe('1')
+    expect(row.style.width).toBe('100%')
   }
 })
 
@@ -278,7 +275,7 @@ test("a gene label starts at its box's left end on screen, on a mirrored lane to
   renderOverlays(display)
   const { left, width } = placedLabels(display)[0]!
   expect(screen.getAllByTestId('multiway-gene-label')[0]!.style.left).toBe(
-    `calc(var(--view-scale) * (var(--lane-scale) * ${left}px + var(--lane-offset)) + min(0px, var(--view-scale) * var(--lane-scale) * ${width}px))`,
+    `calc(var(--lane-sign) * ${left}% + min(0%, var(--lane-sign) * ${width}%))`,
   )
 })
 

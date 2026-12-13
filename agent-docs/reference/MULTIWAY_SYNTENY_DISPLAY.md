@@ -55,9 +55,11 @@ alignment empties one lane.
   past 1.25x of the stamp (`ZOOM_RESTAMP_FACTOR`) or a screen past `stackReach`
   lays out again. A lane draws through `viewMap` after its own map, which
   holds only its motion and slide. A DOM overlay follows `viewMap` through
-  one container's transform and `--view-scale`, and a lane's map through its
-  row's CSS variables, as the gene labels do: a label that reads either map
-  renders every frame.
+  one container's transform and width, and a lane's map through its row's
+  percent left and width, as the gene labels do: a label that reads either map
+  renders every frame, and one that reads a CSS variable is restyled every
+  frame (`BENCHMARKING.md`). A frame draws only the layers of the lanes on
+  screen (`renderLayers`).
 - Weigh the alignment median as the contig vote does (`voteEvidence`). By bp,
   one long gene slid the HOX lanes off their cluster.
 - A nameless record's group key is its id, so a source must mint the same id on
