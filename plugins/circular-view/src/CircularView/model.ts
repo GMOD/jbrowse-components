@@ -1323,6 +1323,8 @@ function stateModelFactory(pluginManager: PluginManager) {
             {},
             configuration,
           )
+        } else {
+          return undefined
         }
       },
 

@@ -994,9 +994,10 @@ function notifySettingsReport(
 }
 
 interface ShownTrack {
+  configuration: IStateTreeNode & { trackId: string }
   activeDisplay: {
     type: string
-    configuration: { displayId: string }
+    configuration: IStateTreeNode & { displayId: string }
   }
   displays: Record<string, unknown>[]
   compatibleDisplays: { type: string; displayId: string }[]
@@ -1041,12 +1042,23 @@ function displaySwitch(
 // A switch carries the settings in the new display's snapshot, as a first show
 // does, and hands off to the async launch while that display's state model is
 // still a dynamic import.
-function restyleShown<T extends ShownTrack>(
+function findShownTrack(self: GenericView, trackId: string) {
+  const found: unknown = self.tracks.find(
+    t => t.configuration.trackId === trackId,
+  )
+  return isShownTrack(found) ? found : undefined
+}
+
+function isShownTrack(track: unknown): track is ShownTrack {
+  return typeof track === 'object' && track !== null && 'activeDisplay' in track
+}
+
+function restyleShown(
   self: GenericView,
   trackId: string,
-  found: T,
+  found: ShownTrack,
   displayInitialSnapshot: DisplayInitialSnapshot,
-): T | undefined {
+) {
   const { pluginManager } = getEnv(self)
   const track: ShownTrack = found
   const { type, ...settings } = displayInitialSnapshot
@@ -1109,7 +1121,7 @@ interface GenericView {
     initialSnapshot?: object,
     displayInitialSnapshot?: DisplayInitialSnapshot,
     inlineConf?: Record<string, unknown>,
-  ) => unknown
+  ) => ShownTrack | undefined
 }
 
 /**
@@ -1556,7 +1568,7 @@ export function showTrackGeneric(
   const session = getSession(self)
   const trackId = inlineConf ? id : canonicalTrackId(session, id)
 
-  const found = self.tracks.find(t => t.configuration.trackId === trackId)
+  const found = findShownTrack(self, trackId)
   if (found) {
     return restyleShown(self, trackId, found, displayInitialSnapshot)
   }
@@ -1866,7 +1878,7 @@ async function launchTrackRecord(
 ) {
   const { pluginManager } = getEnv(self)
   const trackId = inlineConf ? id : canonicalTrackId(getSession(self), id)
-  const found = self.tracks.find(t => t.configuration.trackId === trackId)
+  const found = findShownTrack(self, trackId)
   if (found) {
     let target
     try {
