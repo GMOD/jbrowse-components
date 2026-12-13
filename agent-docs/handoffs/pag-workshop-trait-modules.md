@@ -1,6 +1,6 @@
 ---
 name: pag-workshop-trait-modules
-description: The PAG JBrowse 2 workshop rebuilt around trait loci; soybean Rhg1, cattle POLLED, rice GW5 and tomato fw3.2 spikes are reviewed, unlanded, with slide figures. Order kept, display fixes landed, the own-files close dry-run; waits on the rice 12 kb deletion checks, then a tutorial page per module.
+description: The PAG JBrowse 2 workshop rebuilt around trait loci; soybean Rhg1, cattle POLLED, rice GW5 and tomato fw3.2 spikes are reviewed, with slide figures. Order kept, display fixes landed, own-files close dry-run; next the rice 12 kb deletion checks and tutorial pages.
 ---
 
 # PAG workshop: trait modules for breeders and animal geneticists
