@@ -7,7 +7,7 @@ description: An end tick on a multi-way lane that stops partway, saying "graph s
 
 A lane that stops partway looks the same whether the graph lost the haplotype or
 its contig ended. Draw an end tick, "graph stops; N kb unaligned" or "contig
-ends". The walk files (format 7) carry a departure record per place a path leaves
+ends". The walk files (format 8) carry a departure record per place a path leaves
 the reference, and graph-walks' `WalkDeparture.missingBp` is its sequence the
 graph lacks; the graph plugin's `GfaWalksSyntenyAdapter` reads only departures
 spanning the window (`departureSpans` in `walkLanes.ts`). The adapter hands back
