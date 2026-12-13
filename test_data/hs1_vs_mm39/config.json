@@ -122,7 +122,7 @@
       "trackId": "hs1ToMm39.over.chain.pif",
       "name": "hs1ToMm39.over.chain.pif",
       "adapter": {
-        "type": "PairwiseIndexedPAFAdapter",
+        "type": "PIFAdapter",
         "uri": "https://s3.amazonaws.com/jbrowse.org/genomes/hs1_vs_mm39/hs1ToMm39.over.chain.pif.gz",
         "assemblyNames": ["mm39", "hs1"]
       },

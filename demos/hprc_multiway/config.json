@@ -253,7 +253,7 @@
         "HG00133.1"
       ],
       "adapter": {
-        "type": "MultiGenomeIndexedPAFAdapter",
+        "type": "PIFAdapter",
         "uri": "hprc_multiway_gfa.pif.gz",
         "csi": true,
         "assemblyNames": [

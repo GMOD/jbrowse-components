@@ -84,7 +84,7 @@
       "name": "hg38 vs T2T-CHM13 (UCSC liftOver)",
       "assemblyNames": ["hg38", "hs1"],
       "adapter": {
-        "type": "PairwiseIndexedPAFAdapter",
+        "type": "PIFAdapter",
         "uri": "https://jbrowse.org/ucsc/hg38/liftOver/hg38ToHs1.over.pif.gz",
         "csi": true,
         "assemblyNames": ["hs1", "hg38"]

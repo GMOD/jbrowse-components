@@ -109,7 +109,7 @@ the order of `assemblyNames` on the track:
   "name": "D. simulans vs D. mauritiana",
   "assemblyNames": ["GCF_016746395.2", "GCF_004382145.1"],
   "adapter": {
-    "type": "PairwiseIndexedPAFAdapter",
+    "type": "PIFAdapter",
     "uri": "sim_vs_mau.pif.gz",
     "assemblyNames": ["GCF_016746395.2", "GCF_004382145.1"]
   }

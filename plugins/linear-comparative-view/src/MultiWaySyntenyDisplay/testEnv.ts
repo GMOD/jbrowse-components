@@ -130,7 +130,7 @@ export function createDisplayWithSession({
         assemblyNames: { type: 'stringArray', defaultValue: [] },
       },
     },
-    PairwiseIndexedPAFAdapter: {
+    PIFAdapter: {
       slots: {
         coarseBpPerPxThreshold: { type: 'number', defaultValue: 10000 },
       },

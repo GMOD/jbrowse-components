@@ -239,10 +239,8 @@ Index the combined PAF so a range query fetches only the region in view:
 jbrowse make-pif ecoli_cactus_ava.paf --csi   # -> ecoli_cactus_ava.pif.gz (+ .csi)
 ```
 
-Load it with an
-[`MultiGenomeIndexedPAFAdapter`](/docs/config/multigenomeindexedpafadapter),
-which maps each record to its strain by the PanSN `sample#` prefix on the
-record:
+Load it with an [`PIFAdapter`](/docs/config/pifadapter), which maps each record
+to its strain by the PanSN `sample#` prefix on the record:
 
 ```json addtrack
 {
@@ -251,7 +249,7 @@ record:
   "name": "MC graph: all-vs-all synteny (halSynteny)",
   "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"],
   "adapter": {
-    "type": "MultiGenomeIndexedPAFAdapter",
+    "type": "PIFAdapter",
     "uri": "ecoli_cactus_ava.pif.gz",
     "csi": true,
     "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"]

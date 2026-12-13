@@ -557,7 +557,7 @@
         "Tnz-1"
       ],
       "adapter": {
-        "type": "MultiGenomePAFAdapter",
+        "type": "PAFAdapter",
         "uri": "syri_1001g.paf",
         "attributeColumns": ["syri", "color"]
       },

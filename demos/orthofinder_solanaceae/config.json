@@ -196,7 +196,7 @@
       "name": "Solanaceae collinear blocks (MCScanX)",
       "assemblyNames": ["tomato", "potato", "pepper", "tobacco", "coffee"],
       "adapter": {
-        "type": "MultiGenomePAFAdapter",
+        "type": "PAFAdapter",
         "uri": "solanaceae.blocks.paf.gz",
         "assemblyNames": ["tomato", "potato", "pepper", "tobacco", "coffee"]
       }

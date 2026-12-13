@@ -192,7 +192,7 @@ config = {
             'name': f'Chromosome {chrom}, ten cultivars vs {ref}',
             'assemblyNames': names,
             'adapter': {
-                'type': 'MultiGenomeIndexedPAFAdapter',
+                'type': 'PIFAdapter',
                 'uri': f'wheat_{chrom}.pif.gz',
                 'csi': True,
                 'assemblyNames': names,

@@ -2486,7 +2486,7 @@
       "name": "volvox all-vs-all (ins/volvox/del pangenome)",
       "assemblyNames": ["volvox_ins", "volvox", "volvox_del"],
       "adapter": {
-        "type": "MultiGenomePAFAdapter",
+        "type": "PAFAdapter",
         "assemblyNames": ["volvox_ins", "volvox", "volvox_del"],
         "pafLocation": {
           "uri": "volvox_all_vs_all.paf"
@@ -2500,7 +2500,7 @@
       "name": "volvox all-vs-all indexed (ins/volvox/del pangenome)",
       "assemblyNames": ["volvox_ins", "volvox", "volvox_del"],
       "adapter": {
-        "type": "MultiGenomeIndexedPAFAdapter",
+        "type": "PIFAdapter",
         "assemblyNames": ["volvox_ins", "volvox", "volvox_del"],
         "pifGzLocation": {
           "uri": "volvox_all_vs_all.pif.gz"
@@ -2781,7 +2781,7 @@
       "name": "volvox_del.pif",
       "category": ["Synteny"],
       "adapter": {
-        "type": "PairwiseIndexedPAFAdapter",
+        "type": "PIFAdapter",
         "pifGzLocation": {
           "uri": "volvox_del.pif.gz",
           "locationType": "UriLocation"
@@ -2803,7 +2803,7 @@
       "name": "volvox_ins.pif",
       "category": ["Synteny"],
       "adapter": {
-        "type": "PairwiseIndexedPAFAdapter",
+        "type": "PIFAdapter",
         "pifGzLocation": {
           "uri": "volvox_ins.pif.gz",
           "locationType": "UriLocation"

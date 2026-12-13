@@ -6,7 +6,7 @@ const menuLabels = (
 
 function tieredDisplay() {
   return createDisplayWithSession({
-    syntenyAdapter: { type: 'PairwiseIndexedPAFAdapter' },
+    syntenyAdapter: { type: 'PIFAdapter' },
   }).display
 }
 

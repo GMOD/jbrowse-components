@@ -49,7 +49,7 @@ const samples: Record<string, string[]> = {
   BedTabixAdapter: ['volvox.bed.gz', 'volvox.bed.bgz', 'volvox.bedmethyl.gz'],
   BedGraphTabixAdapter: ['volvox.bedGraph.gz', 'volvox.bg.gz', 'volvox.bg.bgz'],
   BedGraphAdapter: ['volvox.bedGraph', 'volvox.bg'],
-  PairwiseIndexedPAFAdapter: ['volvox.pif.gz', 'volvox.pif.bgz'],
+  PIFAdapter: ['volvox.pif.gz', 'volvox.pif.bgz'],
   BedAdapter: ['volvox.bed'],
   BigBedAdapter: ['volvox.bb', 'volvox.bigbed'],
   BigWigAdapter: ['volvox.bw', 'volvox.bigwig'],

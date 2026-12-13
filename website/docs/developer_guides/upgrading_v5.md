@@ -361,6 +361,15 @@ and otherwise stops applying with no error.
 A plugin that retires a display registers the old name the same way, through
 `retiredTypes`.
 
+## `PairwiseIndexedPAFAdapter` is `PIFAdapter`
+
+A config saying `PairwiseIndexedPAFAdapter` still loads, as an alias that
+snapshots the new name, and [`jbrowse validate`](/docs/cli#jbrowse-validate)
+accepts it. `PIFAdapter` and `PAFAdapter` also read a file whose sequence names
+carry PanSN prefixes (`sample#haplotype#contig`), so one track aligns any number
+of genomes. A plugin that imports the adapter class or matches on the old name
+needs the new one.
+
 ## The quantitative displays are one display
 
 `MultiLinearWiggleDisplay` is gone. `LinearWiggleDisplay` draws one source or

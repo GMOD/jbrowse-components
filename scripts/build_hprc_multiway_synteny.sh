@@ -283,7 +283,7 @@ config = {
         'name': f'HPRC haplotypes vs GRCh38 (hg38 + {len(names)} haplotypes, unpacked from the release 2 graph GFA)',
         'assemblyNames': ['hg38', *names],
         'adapter': {
-            'type': 'MultiGenomeIndexedPAFAdapter',
+            'type': 'PIFAdapter',
             'uri': pif,
             'csi': True,
             'assemblyNames': ['hg38', *names],

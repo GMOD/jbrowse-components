@@ -7,7 +7,7 @@
 # keeps only each chromosome renamed `chr`, PanSN-renames a concatenated copy
 # and self-aligns it with minimap2 into one all-vs-all PAF, downloads JBrowse,
 # and writes a config.json with the five assemblies, per-strain gene tracks, one
-# MultiGenomePAFAdapter synteny track, and a default session that stacks the five
+# PAFAdapter synteny track, and a default session that stacks the five
 # strains K12 - Sakai - CFT073 - NCTC86 - IAI39.
 #
 # The RefSeq accessions and the minimap2 preset are fixed; the minimap2 version
@@ -111,11 +111,9 @@ for strain in $STRAINS; do
 done
 
 # ── One all-vs-all synteny track backing every band of the stacked view ──────
-# --adapterType because a `.paf` extension alone is inferred as the PAIRWISE
-# PAFAdapter, which reads only the first two assembly names and drops every
-# other strain's blocks
+# PAFAdapter reads the PanSN names, so every strain's blocks find their genome
 CSV="$(echo $STRAINS | tr ' ' ,)"
-jb add-track all_vs_all.paf --adapterType MultiGenomePAFAdapter \
+jb add-track all_vs_all.paf \
   --trackId ecoli_ava --name "E. coli pangenome (all-vs-all PAF)" \
   -a "$CSV" --load copy --force --out "$APP"
 

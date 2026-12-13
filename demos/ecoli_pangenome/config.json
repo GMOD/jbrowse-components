@@ -160,7 +160,7 @@
       "name": "E. coli pangenome (all-vs-all PAF)",
       "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"],
       "adapter": {
-        "type": "MultiGenomePAFAdapter",
+        "type": "PAFAdapter",
         "pafLocation": {
           "uri": "all_vs_all.paf.gz",
           "locationType": "UriLocation"
@@ -174,7 +174,7 @@
       "name": "pggb graph: all-vs-all synteny (wfmash)",
       "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"],
       "adapter": {
-        "type": "MultiGenomeIndexedPAFAdapter",
+        "type": "PIFAdapter",
         "uri": "ecoli_pggb_ava.pif.gz",
         "csi": true,
         "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"]
@@ -186,7 +186,7 @@
       "name": "pggb graph: synteny from the graph (odgi untangle)",
       "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"],
       "adapter": {
-        "type": "MultiGenomeIndexedPAFAdapter",
+        "type": "PIFAdapter",
         "uri": "ecoli_pggb_untangle.pif.gz",
         "csi": true,
         "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"]
@@ -372,7 +372,7 @@
       "name": "MC graph: all-vs-all synteny (halSynteny)",
       "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"],
       "adapter": {
-        "type": "MultiGenomeIndexedPAFAdapter",
+        "type": "PIFAdapter",
         "uri": "ecoli_cactus_ava.pif.gz",
         "csi": true,
         "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"]

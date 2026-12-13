@@ -48,7 +48,7 @@
       "name": "bosTau9 to sheep (OAR_USU_Benz2616 2023) (GCF_016772045.2) liftOver",
       "assemblyNames": ["bosTau9", "GCF_016772045.2"],
       "adapter": {
-        "type": "PairwiseIndexedPAFAdapter",
+        "type": "PIFAdapter",
         "targetAssembly": "bosTau9",
         "queryAssembly": "GCF_016772045.2",
         "pifGzLocation": {

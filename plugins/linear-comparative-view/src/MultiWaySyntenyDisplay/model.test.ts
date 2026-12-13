@@ -1737,7 +1737,7 @@ async function until(condition: () => boolean) {
 describe('the level-of-detail tier', () => {
   test('rides the fetch key and offers its menu on a tiered adapter', () => {
     const { display } = createDisplayWithSession({
-      syntenyAdapter: { type: 'PairwiseIndexedPAFAdapter' },
+      syntenyAdapter: { type: 'PIFAdapter' },
     })
     expect(display.hasLodCapableAdapter).toBe(true)
     expect(display.lodTier).toBe('fine')
@@ -1753,7 +1753,7 @@ describe('the level-of-detail tier', () => {
 
   test('a file with no coarse tier resolves fine under a pinned coarse', () => {
     const { display } = createDisplayWithSession({
-      syntenyAdapter: { type: 'PairwiseIndexedPAFAdapter' },
+      syntenyAdapter: { type: 'PIFAdapter' },
     })
     display.setResolution('coarse')
     display.setAdapterHeader({
@@ -1776,7 +1776,7 @@ describe('the level-of-detail tier', () => {
   test('the ortholog fetch and the link fetch pass the tier, and the header is read once', async () => {
     const calls: { name: string; args: Record<string, unknown> }[] = []
     const { display } = createDisplayWithSession({
-      syntenyAdapter: { type: 'PairwiseIndexedPAFAdapter' },
+      syntenyAdapter: { type: 'PIFAdapter' },
       rpc: async (name, args) => {
         calls.push({ name, args })
         return name === 'CoreGetInfo'
@@ -1824,7 +1824,7 @@ describe('the level-of-detail tier', () => {
   test('the ortholog fetch asks for the merged blocks', async () => {
     const calls: { name: string; args: Record<string, unknown> }[] = []
     const { display } = createDisplayWithSession({
-      syntenyAdapter: { type: 'PairwiseIndexedPAFAdapter' },
+      syntenyAdapter: { type: 'PIFAdapter' },
       rpc: async (name, args) => {
         calls.push({ name, args })
         return name === 'CoreGetInfo' ? { hasCoarseTier: false } : []

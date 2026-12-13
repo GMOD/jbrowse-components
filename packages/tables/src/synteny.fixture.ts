@@ -54,7 +54,7 @@ export const CONTIG_SWAP: SyntenyTablesArgs = {
  */
 export const ALL_VS_ALL: MultiWayTablesArgs = {
   adapterConfig: {
-    type: 'MultiGenomePAFAdapter',
+    type: 'PAFAdapter',
     pafLocation: uri('volvox_all_vs_all.paf'),
   },
   anchor: { assemblyName: 'volvox', regions: [CTGA], width: 800 },
@@ -66,7 +66,7 @@ export const ALL_VS_ALL: MultiWayTablesArgs = {
  */
 export const SYRI: MultiWayTablesArgs = {
   adapterConfig: {
-    type: 'MultiGenomePAFAdapter',
+    type: 'PAFAdapter',
     pafLocation: uri('syri.paf', path.resolve('test_data/syri')),
     attributeColumns: ['syri', 'color'],
   },

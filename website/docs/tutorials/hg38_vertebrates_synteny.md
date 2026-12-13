@@ -125,7 +125,7 @@ tabix -l https://jbrowse.org/ucsc/hg38/liftOver/hg38ToPanTro6.over.pif.gz | grep
 ## Compose the chains into one track {#composing-the-chains-into-one-track}
 
 One `SyntenyTrack` names hg38 and every genome stacked under it. Its adapter, a
-`MultiPairwiseSyntenyAdapter`, holds one `PairwiseIndexedPAFAdapter` per chain:
+`MultiPairwiseSyntenyAdapter`, holds one `PIFAdapter` per chain:
 
 - Each child names its two assemblies as `query,target`, with the genome the
   chain lifts to first. The anchor is the one assembly every chain names.
@@ -157,19 +157,19 @@ A genome of your own loads from its FASTA instead:
     "type": "MultiPairwiseSyntenyAdapter",
     "adapters": [
       {
-        "type": "PairwiseIndexedPAFAdapter",
+        "type": "PIFAdapter",
         "uri": "https://jbrowse.org/ucsc/hg38/liftOver/hg38ToPanTro6.over.pif.gz",
         "csi": true,
         "assemblyNames": ["panTro6", "hg38"]
       },
       {
-        "type": "PairwiseIndexedPAFAdapter",
+        "type": "PIFAdapter",
         "uri": "https://jbrowse.org/ucsc/hg38/liftOver/hg38ToRheMac10.over.pif.gz",
         "csi": true,
         "assemblyNames": ["rheMac10", "hg38"]
       },
       {
-        "type": "PairwiseIndexedPAFAdapter",
+        "type": "PIFAdapter",
         "uri": "https://jbrowse.org/ucsc/hg38/liftOver/hg38ToMm39.over.pif.gz",
         "csi": true,
         "assemblyNames": ["mm39", "hg38"]

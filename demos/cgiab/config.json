@@ -127,7 +127,7 @@
       "name": "HG008T v3.2",
       "assemblyNames": ["HG008T_v3.2", "GRCh38_GIABv3"],
       "adapter": {
-        "type": "PairwiseIndexedPAFAdapter",
+        "type": "PIFAdapter",
         "assemblyNames": ["HG008T_v3.2", "GRCh38_GIABv3"],
         "pifGzLocation": {
           "uri": "HG008T_v3.2.pif.gz",

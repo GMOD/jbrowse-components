@@ -220,7 +220,7 @@
         "virilis"
       ],
       "adapter": {
-        "type": "MultiGenomePAFAdapter",
+        "type": "PAFAdapter",
         "uri": "drosophila.blocks.paf.gz",
         "assemblyNames": [
           "melanogaster",

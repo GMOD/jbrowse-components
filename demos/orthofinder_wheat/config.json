@@ -196,7 +196,7 @@
       "name": "Wheat collinear blocks (MCScanX)",
       "assemblyNames": ["tauschii", "wheat", "urartu", "durum", "emmer"],
       "adapter": {
-        "type": "MultiGenomePAFAdapter",
+        "type": "PAFAdapter",
         "uri": "wheat.blocks.paf.gz",
         "assemblyNames": ["tauschii", "wheat", "urartu", "durum", "emmer"]
       }

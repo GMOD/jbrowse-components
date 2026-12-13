@@ -3701,7 +3701,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "type": "object",
       "properties": {
         "assemblyNames": {
-          "description": "Array of assembly names to use for this file. The query assembly name is the first value in the array, target assembly name is the second.",
+          "description": "Array of assembly names to use for this file. For a two-genome file the query assembly name is the first value in the array, target assembly name is the second; a file whose sequence names carry PanSN prefixes lists any number, in any order.",
           "if": {
             "type": "null"
           },
@@ -3803,7 +3803,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "type": "object",
       "properties": {
         "assemblyNames": {
-          "description": "Array of assembly names to use for this file. The query assembly name is the first value in the array, target assembly name is the second.",
+          "description": "Array of assembly names to use for this file. For a two-genome file the query assembly name is the first value in the array, target assembly name is the second; a file whose sequence names carry PanSN prefixes lists any number, in any order.",
           "if": {
             "type": "null"
           },
@@ -3927,7 +3927,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "type": "object",
       "properties": {
         "assemblyNames": {
-          "description": "Array of assembly names to use for this file. The query assembly name is the first value in the array, target assembly name is the second.",
+          "description": "Array of assembly names to use for this file. For a two-genome file the query assembly name is the first value in the array, target assembly name is the second; a file whose sequence names carry PanSN prefixes lists any number, in any order.",
           "if": {
             "type": "null"
           },
@@ -4029,7 +4029,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "type": "object",
       "properties": {
         "assemblyNames": {
-          "description": "Array of assembly names to use for this file. The query assembly name is the first value in the array, target assembly name is the second.",
+          "description": "Array of assembly names to use for this file. For a two-genome file the query assembly name is the first value in the array, target assembly name is the second; a file whose sequence names carry PanSN prefixes lists any number, in any order.",
           "if": {
             "type": "null"
           },
@@ -4215,7 +4215,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "type": "object",
       "properties": {
         "assemblyNames": {
-          "description": "Array of assembly names to use for this file. The query assembly name is the first value in the array, target assembly name is the second.",
+          "description": "Array of assembly names to use for this file. For a two-genome file the query assembly name is the first value in the array, target assembly name is the second; a file whose sequence names carry PanSN prefixes lists any number, in any order.",
           "if": {
             "type": "null"
           },
@@ -4305,7 +4305,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "type": "object",
       "properties": {
         "assemblyNames": {
-          "description": "Array of assembly names to use for this file. The query assembly name is the first value in the array, target assembly name is the second.",
+          "description": "Array of assembly names to use for this file. For a two-genome file the query assembly name is the first value in the array, target assembly name is the second; a file whose sequence names carry PanSN prefixes lists any number, in any order.",
           "if": {
             "type": "null"
           },
@@ -4666,7 +4666,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "type": "object",
       "properties": {
         "assemblyNames": {
-          "description": "Array of assembly names to use for this file. The query assembly name is the first value in the array, target assembly name is the second.",
+          "description": "Array of assembly names to use for this file. For a two-genome file the query assembly name is the first value in the array, target assembly name is the second; a file whose sequence names carry PanSN prefixes lists any number, in any order.",
           "if": {
             "type": "null"
           },
@@ -4756,7 +4756,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "type": "object",
       "properties": {
         "assemblyNames": {
-          "description": "Array of assembly names to use for this file. The query assembly name is the first value in the array, target assembly name is the second.",
+          "description": "Array of assembly names to use for this file. For a two-genome file the query assembly name is the first value in the array, target assembly name is the second; a file whose sequence names carry PanSN prefixes lists any number, in any order.",
           "if": {
             "type": "null"
           },

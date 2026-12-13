@@ -285,11 +285,9 @@ const FILE_KINDS: Record<string, string> = {
   BigWigAdapter: 'a BigWig file (.bw)',
   BigBedAdapter: 'a BigBed file (.bb)',
   HicAdapter: 'a Hi-C file (.hic)',
-  PAFAdapter: 'a PAF file (.paf)',
-  PairwiseIndexedPAFAdapter: 'a bgzip-indexed PAF (.pif.gz + .tbi)',
-  MultiGenomePAFAdapter: 'one PAF of several genomes, PanSN-named (.paf)',
-  MultiGenomeIndexedPAFAdapter:
-    'one indexed PAF of several genomes, PanSN-named (.pif.gz + .tbi)',
+  PAFAdapter: 'a PAF file (.paf), of two genomes or several PanSN-named ones',
+  PIFAdapter:
+    'a bgzip-indexed PAF (.pif.gz + .tbi), of two genomes or several PanSN-named ones',
   MCScanBlocksAdapter: 'an MCScan .blocks file plus one BED per genome',
   MCScanAnchorsAdapter: 'an MCScan .anchors file plus one BED per genome',
   MCScanSimpleAnchorsAdapter:

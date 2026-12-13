@@ -202,7 +202,7 @@
       "name": "Grasses collinear blocks (MCScanX)",
       "assemblyNames": ["rice", "sorghum", "maize", "brachypodium", "setaria"],
       "adapter": {
-        "type": "MultiGenomePAFAdapter",
+        "type": "PAFAdapter",
         "uri": "grasses.blocks.paf.gz",
         "assemblyNames": ["rice", "sorghum", "maize", "brachypodium", "setaria"]
       }

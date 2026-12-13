@@ -748,7 +748,7 @@ The lanes draw each assembly's gene track, which they find by its assembly:
   "name": "Bovine assemblies at KIT, each aligned to the next (minimap2)",
   "assemblyNames": ["bosTau9", "SIM", "ANG"],
   "adapter": {
-    "type": "MultiGenomePAFAdapter",
+    "type": "PAFAdapter",
     "uri": "https://jbrowse.org/demos/bovine_lanes/bovine_lanes.kit.paf",
     "assemblyNames": ["bosTau9", "SIM", "ANG"]
   },

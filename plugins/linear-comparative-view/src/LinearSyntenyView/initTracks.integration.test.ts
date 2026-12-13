@@ -74,7 +74,7 @@ function setup() {
     name: 'vol all',
     assemblyNames: ['volvox', 'volvox2', 'volvox3'],
     adapter: {
-      type: 'MultiGenomePAFAdapter',
+      type: 'PAFAdapter',
       pafLocation: { uri: 'all.paf', locationType: 'UriLocation' },
       assemblyNames: ['volvox', 'volvox2', 'volvox3'],
     },

@@ -206,7 +206,7 @@
       "name": "D. simulans vs D. mauritiana (minimap2 asm20)",
       "assemblyNames": ["GCF_016746395.2", "GCF_004382145.1"],
       "adapter": {
-        "type": "PairwiseIndexedPAFAdapter",
+        "type": "PIFAdapter",
         "pifGzLocation": {
           "uri": "https://jbrowse.org/demos/fly_agent_synteny/sim_vs_mau.pif.gz"
         },

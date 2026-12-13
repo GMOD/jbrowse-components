@@ -418,7 +418,7 @@ const hub = {
       type: 'SyntenyTrack',
       trackId: 'hub_liftover',
       assemblyNames: ['volvox', 'otherGenome'],
-      adapter: { type: 'PairwiseIndexedPAFAdapter', uri: 'x.pif.gz' },
+      adapter: { type: 'PIFAdapter', uri: 'x.pif.gz' },
     },
   ],
   aggregateTextSearchAdapters: [

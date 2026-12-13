@@ -766,7 +766,7 @@ config = {
             'name': 'fw3.2 in Heinz 1706 and four M82 assemblies, each against the next (minimap2)',
             'assemblyNames': lanes,
             'adapter': {
-                'type': 'MultiGenomePAFAdapter',
+                'type': 'PAFAdapter',
                 'uri': 'lanes/fw32_m82.paf',
                 'assemblyNames': lanes,
                 'assemblyNameToPanSN': {n: f'{n}#1' for n in lanes},

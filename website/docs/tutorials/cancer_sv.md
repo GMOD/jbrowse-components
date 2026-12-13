@@ -237,7 +237,7 @@ empty and reports no error:
   "name": "der3 contig vs hg38",
   "assemblyNames": ["der3_RARB_BICC1_TRHDE", "hg38"],
   "adapter": {
-    "type": "PairwiseIndexedPAFAdapter",
+    "type": "PIFAdapter",
     "uri": "der3.vs_reference.pif.gz",
     "queryAssembly": "der3_RARB_BICC1_TRHDE",
     "targetAssembly": "hg38"

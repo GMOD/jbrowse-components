@@ -4,7 +4,7 @@ import type { BaseOptions } from '@jbrowse/core/data_adapters/BaseAdapter'
 export interface ComparativeOptions extends BaseOptions {
   // The assembly on the *other* side of a synteny band, set by the synteny
   // render RPC from the target view. Lets a multi-genome adapter (e.g.
-  // MultiGenomePAFAdapter) whose config lists all N assemblies isolate the exact
+  // PAFAdapter) whose config lists all N assemblies isolate the exact
   // pair a band draws — `assemblyName` alone can't, since one file backs every
   // pair. Pairwise adapters (which already know their pair) ignore it.
   targetAssemblyName?: string

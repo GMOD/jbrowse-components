@@ -195,7 +195,7 @@ config['tracks'] = [
         'name': 'fw3.2 in wild, cherry and cultivated tomato assemblies, each aligned to SL4.0 (minimap2)',
         'assemblyNames': names,
         'adapter': {
-            'type': 'MultiGenomePAFAdapter',
+            'type': 'PAFAdapter',
             'uri': 'multiway/fw32_lanes.paf',
             'assemblyNames': names,
             'assemblyNameToPanSN': {n: f'{n}#1' for n in names},

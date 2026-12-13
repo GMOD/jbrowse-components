@@ -33,7 +33,7 @@ const Synteny = observer(function Synteny() {
           name: 'Human vs mouse (UCSC liftOver)',
           assemblyNames: ['hg38', 'mm39'],
           adapter: {
-            type: 'PairwiseIndexedPAFAdapter',
+            type: 'PIFAdapter',
             uri: 'https://jbrowse.org/ucsc/hg38/liftOver/hg38ToMm39.over.pif.gz',
             csi: true,
             assemblyNames: ['mm39', 'hg38'],

@@ -163,7 +163,7 @@ export async function executeSyntenyFeaturesAndPositions({
     lodTier,
     statusCallback,
     // the assembly on the other side of this band; a multi-genome adapter
-    // (MultiGenomePAFAdapter) uses it to keep only this pair's records
+    // (PAFAdapter) uses it to keep only this pair's records
     targetAssemblyName: v2.displayedRegions[0]?.assemblyName,
   }
   const targetFetchOpts: ComparativeOptions = {

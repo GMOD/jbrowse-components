@@ -331,7 +331,7 @@ config = {
             'name': 'Tomato loci, each assembly against the next (minimap2)',
             'assemblyNames': names,
             'adapter': {
-                'type': 'MultiGenomePAFAdapter',
+                'type': 'PAFAdapter',
                 'uri': 'tomato_sv_loci.paf',
                 'assemblyNames': names,
                 'assemblyNameToPanSN': {

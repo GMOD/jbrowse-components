@@ -86,7 +86,7 @@ jq -n --slurpfile s <(curl -s $S) --slurpfile m <(curl -s $M) --arg pif "$PWD/si
       name: "D. simulans vs D. mauritiana (minimap2 asm20)",
       assemblyNames: ["GCF_016746395.2", "GCF_004382145.1"],
       adapter: {
-        type: "PairwiseIndexedPAFAdapter",
+        type: "PIFAdapter",
         pifGzLocation: { localPath: $pif },
         index: { location: { localPath: ($pif + ".tbi") } },
         assemblyNames: ["GCF_016746395.2", "GCF_004382145.1"]
@@ -96,13 +96,13 @@ jq -n --slurpfile s <(curl -s $S) --slurpfile m <(curl -s $M) --arg pif "$PWD/si
 ```
 
 `assemblyNames` on the adapter is query first, target second
-(`website/docs/config/PairwiseIndexedPAFAdapter.md`), and in the minimap2 line
-above the query is `sim.fa.gz`. Getting that backwards draws every ribbon to the
-wrong row, and it looks fine at whole-genome zoom. Then the MCP `open` tool on
-`config.json`, and a `LinearSyntenyView` spec with both assemblies and no `loc`
-for the whole-genome view. `jbrowse add-assembly` and `add-track` reach the same
-config; the merge is shorter and keeps the text index and aliases the hosted
-configs already resolved.
+(`website/docs/config/PIFAdapter.md`), and in the minimap2 line above the query
+is `sim.fa.gz`. Getting that backwards draws every ribbon to the wrong row, and
+it looks fine at whole-genome zoom. Then the MCP `open` tool on `config.json`,
+and a `LinearSyntenyView` spec with both assemblies and no `loc` for the
+whole-genome view. `jbrowse add-assembly` and `add-track` reach the same config;
+the merge is shorter and keeps the text index and aliases the hosted configs
+already resolved.
 
 **Turn two** is a `DotplotView` with the same two assemblies and the same track,
 `color: { field: 'strand' }` so reverse alignments have their own color, and

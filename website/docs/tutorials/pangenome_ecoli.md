@@ -203,7 +203,7 @@ jbrowse make-pif ecoli_pggb_ava.paf --csi
   "name": "pggb graph: all-vs-all synteny (wfmash)",
   "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"],
   "adapter": {
-    "type": "MultiGenomeIndexedPAFAdapter",
+    "type": "PIFAdapter",
     "uri": "ecoli_pggb_ava.pif.gz",
     "csi": true,
     "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"]
@@ -251,7 +251,7 @@ jbrowse make-pif ecoli_pggb_untangle.paf --csi
   "name": "pggb graph: synteny from the graph (odgi untangle)",
   "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"],
   "adapter": {
-    "type": "MultiGenomeIndexedPAFAdapter",
+    "type": "PIFAdapter",
     "uri": "ecoli_pggb_untangle.pif.gz",
     "csi": true,
     "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"]

@@ -471,7 +471,7 @@ test('a lane reading backwards against the anchor flips, its ribbons run straigh
   )
   const t = await engine.multiway({
     adapterConfig: {
-      type: 'MultiGenomePAFAdapter',
+      type: 'PAFAdapter',
       pafLocation: {
         uri: pathToFileURL(file).href,
         locationType: 'UriLocation',
@@ -520,7 +520,7 @@ test('a sub-pixel ribbon fades as the display fades it', async () => {
   writeFileSync(file, [row(0, 100), row(500_000, 100_000)].join('\n'))
   const t = await engine.multiway({
     adapterConfig: {
-      type: 'MultiGenomePAFAdapter',
+      type: 'PAFAdapter',
       pafLocation: {
         uri: pathToFileURL(file).href,
         locationType: 'UriLocation',

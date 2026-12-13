@@ -43,7 +43,7 @@ test('a ribbon track reads the coarse tier of an indexed pairwise file', async (
     type: 'SyntenyTrack',
     assemblyNames: ['volvox_ins', 'volvox'],
     adapter: {
-      type: 'PairwiseIndexedPAFAdapter',
+      type: 'PIFAdapter',
       pifGzLocation: { localPath: PIF, locationType: 'LocalPathLocation' },
       index: {
         location: {

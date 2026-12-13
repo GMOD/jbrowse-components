@@ -544,11 +544,10 @@ by Liftoff, and Kasalath's PSTOL1 protein placed by `miniprot`, as
 
 `minimap2` aligns each assembly to AGIS-1.0, which places its lane under the
 window, and to the assembly above it, so the ribbons between two lanes come from
-that pair's own alignment. The `MultiGenomeIndexedPAFAdapter` reads every pair
-from one indexed PAF, whose sequence names (`Kasalath#1#chr12`) name each
-assembly, and `assemblyNameToPanSN` maps AGIS-1.0 to its name there,
-`Nipponbare`. The first `displays` entry opens the track as lanes, in the order
-`rows.sort` gives:
+that pair's own alignment. The `PIFAdapter` reads every pair from one indexed
+PAF, whose sequence names (`Kasalath#1#chr12`) name each assembly, and
+`assemblyNameToPanSN` maps AGIS-1.0 to its name there, `Nipponbare`. The first
+`displays` entry opens the track as lanes, in the order `rows.sort` gives:
 
 ```json addtrack
 {
@@ -557,7 +556,7 @@ assembly, and `assemblyNameToPanSN` maps AGIS-1.0 to its name there,
   "name": "Rice assemblies as lanes, aligned to AGIS-1.0 and to the lane above",
   "assemblyNames": ["GCF_034140825.1", "IR64", "Kasalath", "PI653432"],
   "adapter": {
-    "type": "MultiGenomeIndexedPAFAdapter",
+    "type": "PIFAdapter",
     "uri": "https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.lanes.pif.gz",
     "csi": true,
     "assemblyNameToPanSN": { "GCF_034140825.1": "Nipponbare" }

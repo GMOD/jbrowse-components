@@ -118,7 +118,7 @@
         "HG00232.1"
       ],
       "adapter": {
-        "type": "MultiGenomePAFAdapter",
+        "type": "PAFAdapter",
         "uri": "amylase_adjacent.paf",
         "assemblyNames": [
           "HG01361.1",

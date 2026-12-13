@@ -320,7 +320,7 @@ export function getOrCreate<K, V>(map: Map<K, V>, key: K, make: () => V) {
  * the callers ask per region: a whole-genome dotplot fetches one region per
  * visible contig, so a scaffold-level assembly turned one query into hundreds
  * of full scans of the same array. Built once in `setup` — the same move
- * MultiGenomePAFAdapter's own index makes — a query walks one bucket.
+ * PAFAdapter's own index makes — a query walks one bucket.
  */
 export function indexRecordsByName<T>(
   records: T[],

@@ -17,8 +17,8 @@ plain PAF at whole-genome scale.
 jbrowse make-pif input.paf   # writes input.pif.gz and input.pif.gz.tbi
 ```
 
-`jbrowse add-track` picks [](/docs/config/pairwiseindexedpafadapter) from the
-`.pif.gz` extension. Use PIF over plain PAF at whole-genome scale.
+`jbrowse add-track` picks [](/docs/config/pifadapter) from the `.pif.gz`
+extension. Use PIF over plain PAF at whole-genome scale.
 
 ## Lines
 
@@ -201,7 +201,7 @@ jbrowse make-pif input.paf --out out.pif.gz
 jbrowse make-pif --format-version          # prints the format version, e.g. 2
 ```
 
-[`coarseBpPerPxThreshold`](/docs/config/pairwiseindexedpafadapter/#slot-coarsebpperpxthreshold)
+[`coarseBpPerPxThreshold`](/docs/config/pifadapter/#slot-coarsebpperpxthreshold)
 is the zoom at which `auto` switches, and the header's `coarse` field sets a
 floor: a value below the `--coarse` the file was built with is raised to it. A
 `--no-coarse` file serves the fine tier at every zoom whatever the setting says.
@@ -225,7 +225,7 @@ tpeach#1#G1	1000	300	400	+	grape#1#chr1	1000	100	200	90	100	60
 
 Column 1 is the prefix letter followed by the whole PanSN name. The mate in
 columns 6-9 is the PanSN name alone, with no letter. Load such a file with
-[](/docs/config/multigenomeindexedpafadapter).
+[](/docs/config/pifadapter).
 
 **The letter is a perspective, not an assembly.** In a pairwise file `q` is
 `assemblyNames[0]` and `t` is `assemblyNames[1]` in every row, so one query per
@@ -235,14 +235,14 @@ others. Above, `peach#1#G1` is the target, and wherever peach was the query its
 rows are filed under `qpeach#1#G1`. Both letters are read and unioned.
 
 **Assembly identity comes from the name.** Each entry in the adapter's
-[`assemblyNames`](/docs/config/multigenomeindexedpafadapter/#slot-assemblynames)
-must resolve to a PanSN prefix present in the file, either a sample (`grape`,
-covering all of its haplotypes) or one haplotype (`grape#1`) for a
-haplotype-resolved pangenome that loads each haplotype separately. Where the
-JBrowse assembly name and the PanSN prefix differ, map them with
-[`assemblyNameToPanSN`](/docs/config/multigenomeindexedpafadapter/#slot-assemblynametopansn).
-An assembly matching no prefix raises an error listing the prefixes the file
-does hold.
+[`assemblyNames`](/docs/config/pifadapter/#slot-assemblynames) must resolve to a
+PanSN prefix present in the file, either a sample (`grape`, covering all of its
+haplotypes) or one haplotype (`grape#1`) for a haplotype-resolved pangenome that
+loads each haplotype separately. Where the JBrowse assembly name and the PanSN
+prefix differ, map them with
+[`assemblyNameToPanSN`](/docs/config/pifadapter/#slot-assemblynametopansn). An
+assembly matching no prefix raises an error listing the prefixes the file does
+hold.
 
 Mates need not be listed. A plain linear genome view draws the track's assembly
 against every other sample in the file, labelling an unlisted mate by its PanSN
@@ -290,7 +290,7 @@ rationale for each step.
   "name": "My synteny",
   "assemblyNames": ["query", "reference"],
   "adapter": {
-    "type": "PairwiseIndexedPAFAdapter",
+    "type": "PIFAdapter",
     "assemblyNames": ["query", "reference"],
     "pifGzLocation": { "uri": "alignment.pif.gz" },
     "index": {
@@ -310,7 +310,7 @@ A multi-genome file, where `assemblyNames` are PanSN prefixes:
   "name": "All vs all",
   "assemblyNames": ["grape", "peach", "cacao"],
   "adapter": {
-    "type": "MultiGenomeIndexedPAFAdapter",
+    "type": "PIFAdapter",
     "assemblyNames": ["grape", "peach", "cacao"],
     "pifGzLocation": { "uri": "all_vs_all.pif.gz" },
     "index": {
@@ -325,13 +325,13 @@ Use `"indexType": "CSI"` for an index created with `--csi`.
 
 ## Comparison with PAFAdapter
 
-|                     | PAFAdapter          | PairwiseIndexedPAFAdapter |
-| ------------------- | ------------------- | ------------------------- |
-| Input file          | `.paf` (plain text) | `.pif.gz` (bgzipped)      |
-| Index required      | No                  | Yes (`.tbi` or `.csi`)    |
-| Data loading        | Entire file on open | Only visible region       |
-| Large genomes       | Slow / memory-heavy | Efficient                 |
-| Bidirectional query | No                  | Yes                       |
+|                     | PAFAdapter          | PIFAdapter             |
+| ------------------- | ------------------- | ---------------------- |
+| Input file          | `.paf` (plain text) | `.pif.gz` (bgzipped)   |
+| Index required      | No                  | Yes (`.tbi` or `.csi`) |
+| Data loading        | Entire file on open | Only visible region    |
+| Large genomes       | Slow / memory-heavy | Efficient              |
+| Bidirectional query | No                  | Yes                    |
 
 PAFAdapter is fine for small alignments. Use PIF for whole-genome comparisons.
 
@@ -351,8 +351,7 @@ and the coarse tier.
 
 ## See also
 
-- Adapter config: [](/docs/config/pairwiseindexedpafadapter),
-  [](/docs/config/multigenomeindexedpafadapter), [](/docs/config/pafadapter)
+- Adapter config: [](/docs/config/pifadapter), [](/docs/config/pafadapter)
 - [Config guide: synteny track](/docs/config_guides/synteny_track)
 
 Tutorials that build or load a PIF:

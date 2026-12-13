@@ -316,7 +316,7 @@ def main():
                 'trackId': 'syri_1001g',
                 'name': 'SyRI regions, 1001G+ accessions vs TAIR10',
                 'assemblyNames': ['TAIR10', *names],
-                'adapter': {'type': 'MultiGenomePAFAdapter', 'uri': 'syri_1001g.paf', 'attributeColumns': ['syri', 'color']},
+                'adapter': {'type': 'PAFAdapter', 'uri': 'syri_1001g.paf', 'attributeColumns': ['syri', 'color']},
                 'displays': [
                     {
                         'type': 'MultiWaySyntenyDisplay',

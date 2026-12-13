@@ -143,7 +143,7 @@ exports[`file types 14`] = `
     "locationType": "UriLocation",
     "uri": "test.pif.gz",
   },
-  "type": "PairwiseIndexedPAFAdapter",
+  "type": "PIFAdapter",
 }
 `;
 
@@ -160,7 +160,7 @@ exports[`file types 15`] = `
     "locationType": "UriLocation",
     "uri": "test.pif.gz",
   },
-  "type": "PairwiseIndexedPAFAdapter",
+  "type": "PIFAdapter",
 }
 `;
 

@@ -111,7 +111,7 @@
       "name": "Soybean assemblies at Rhg1, each aligned to the next (minimap2)",
       "assemblyNames": ["Jack", "Peking", "GCF_000004515.6"],
       "adapter": {
-        "type": "MultiGenomePAFAdapter",
+        "type": "PAFAdapter",
         "uri": "soybean_rhg1.paf",
         "assemblyNames": ["Jack", "Peking", "GCF_000004515.6"],
         "assemblyNameToPanSN": {
@@ -2655,7 +2655,7 @@
       "name": "Peking over Williams 82 at Rhg4 (minimap2)",
       "assemblyNames": ["Peking", "GCF_000004515.6"],
       "adapter": {
-        "type": "MultiGenomePAFAdapter",
+        "type": "PAFAdapter",
         "uri": "rhg4/soybean_rhg4.paf",
         "assemblyNames": ["Peking", "GCF_000004515.6"],
         "assemblyNameToPanSN": {

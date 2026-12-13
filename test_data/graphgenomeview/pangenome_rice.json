@@ -151,7 +151,7 @@
       "name": "Rice assemblies as lanes, aligned to AGIS-1.0 and to the lane above",
       "assemblyNames": ["GCF_034140825.1", "IR64", "Kasalath", "PI653432"],
       "adapter": {
-        "type": "MultiGenomeIndexedPAFAdapter",
+        "type": "PIFAdapter",
         "uri": "https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.lanes.pif.gz",
         "csi": true,
         "assemblyNameToPanSN": {

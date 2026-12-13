@@ -113,7 +113,7 @@ chain's query is the genome it lifts to, so for hg38ToMm39 that is mouse:
   "name": "hg38 to mm39 liftOver chain",
   "assemblyNames": ["mm39", "hg38"],
   "adapter": {
-    "type": "PairwiseIndexedPAFAdapter",
+    "type": "PIFAdapter",
     "uri": "https://jbrowse.org/ucsc/hg38/liftOver/hg38ToMm39.over.pif.gz",
     "csi": true,
     "assemblyNames": ["mm39", "hg38"]

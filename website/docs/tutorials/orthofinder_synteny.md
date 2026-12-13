@@ -321,7 +321,7 @@ every band of a stack:
   "name": "Wheat collinear blocks (MCScanX)",
   "assemblyNames": ["tauschii", "wheat", "urartu", "durum", "emmer"],
   "adapter": {
-    "type": "MultiGenomePAFAdapter",
+    "type": "PAFAdapter",
     "uri": "https://jbrowse.org/demos/orthofinder_wheat/wheat.blocks.paf.gz",
     "assemblyNames": ["tauschii", "wheat", "urartu", "durum", "emmer"]
   }

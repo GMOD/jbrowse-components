@@ -111,7 +111,7 @@
       "name": "hg38 to panTro6 liftOver chain",
       "assemblyNames": ["panTro6", "hg38"],
       "adapter": {
-        "type": "PairwiseIndexedPAFAdapter",
+        "type": "PIFAdapter",
         "uri": "https://jbrowse.org/ucsc/hg38/liftOver/hg38ToPanTro6.over.pif.gz",
         "csi": true,
         "queryAssembly": "panTro6",

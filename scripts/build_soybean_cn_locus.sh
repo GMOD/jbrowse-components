@@ -901,7 +901,7 @@ config = {
             'name': 'Soybean assemblies at Rhg1, each aligned to the next (minimap2)',
             'assemblyNames': names,
             'adapter': {
-                'type': 'MultiGenomePAFAdapter',
+                'type': 'PAFAdapter',
                 'uri': 'soybean_rhg1.paf',
                 'assemblyNames': names,
                 'assemblyNameToPanSN': {asm: f'{code}#1' for (code, *_), asm in zip(lanes, names)},

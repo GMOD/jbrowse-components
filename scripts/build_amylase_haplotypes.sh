@@ -234,7 +234,7 @@ config = {
             'name': 'Amylase locus, each haplotype against the next (minimap2)',
             'assemblyNames': names,
             'adapter': {
-                'type': 'MultiGenomePAFAdapter',
+                'type': 'PAFAdapter',
                 'uri': 'amylase_adjacent.paf',
                 'assemblyNames': names,
                 'assemblyNameToPanSN': pansn,

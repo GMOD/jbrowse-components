@@ -486,7 +486,7 @@ config = {
             'name': 'fw3.2 lanes, each against Micro-Tom and the lane above (minimap2)',
             'assemblyNames': names,
             'adapter': {
-                'type': 'MultiGenomePAFAdapter',
+                'type': 'PAFAdapter',
                 'uri': 'lanes/fw32_lanes.paf',
                 'assemblyNames': names,
                 'assemblyNameToPanSN': panSN,

@@ -14,7 +14,7 @@ so the strains can be stacked in any order from one file. With five _E. coli_
 strains, at Sakai's Shiga-toxin prophage and IAI39's inversions, we:
 
 - align the strains with `minimap2 -X` and load the all-vs-all PAF as a synteny
-  track with `MultiGenomePAFAdapter`
+  track with `PAFAdapter`
 - stack the assemblies as rows of a linear synteny view, from the import form or
   a session
 - add a gene track per strain to see what a gap in the ribbons holds
@@ -126,7 +126,7 @@ The `jbrowse add-assembly` step for one strain, as a config or in Desktop:
 An assembly whose refNames still have the PanSN prefix is drawn empty. The
 [assemblies configuration guide](/docs/config_guides/assemblies) has more.
 
-## Load the PAF with MultiGenomePAFAdapter
+## Load the PAF with PAFAdapter
 
 List every assembly the file covers in `assemblyNames`; the adapter reads the
 records whose PanSN prefixes match the two rows a band joins:
@@ -138,21 +138,17 @@ records whose PanSN prefixes match the two rows a band joins:
   "name": "E. coli pangenome (all-vs-all PAF)",
   "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"],
   "adapter": {
-    "type": "MultiGenomePAFAdapter",
+    "type": "PAFAdapter",
     "uri": "all_vs_all.paf",
     "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"]
   }
 }
 ```
 
-The config sets the adapter type to `MultiGenomePAFAdapter` because a `.paf`
-extension makes JBrowse guess the pairwise `PAFAdapter`, which reads two
-assembly names. An assembly name that differs from its PanSN sample prefix needs
-a map.[^pansn]
+An assembly name that differs from its PanSN sample prefix needs a map.[^pansn]
 
-`MultiGenomePAFAdapter` reads the whole PAF into memory. For many samples, index
-it with `jbrowse make-pif` and switch to `MultiGenomeIndexedPAFAdapter`,
-fetching only the region in view:
+`PAFAdapter` reads the whole PAF into memory. For many samples, index it with
+`jbrowse make-pif` and switch to `PIFAdapter`, fetching only the region in view:
 
 ```bash
 # produces all_vs_all.pif.gz and all_vs_all.pif.gz.tbi
@@ -162,7 +158,7 @@ jbrowse make-pif all_vs_all.paf
 `make-pif` prints the `add-track` command for the samples it found:
 
 ```bash
-jbrowse add-track all_vs_all.pif.gz --adapterType MultiGenomeIndexedPAFAdapter \
+jbrowse add-track all_vs_all.pif.gz --adapterType PIFAdapter \
   -a CFT073,IAI39,K12,NCTC86,Sakai --load copy
 ```
 
@@ -175,7 +171,7 @@ Only the `adapter` block differs from the un-indexed version:
   "name": "E. coli all-vs-all (indexed)",
   "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"],
   "adapter": {
-    "type": "MultiGenomeIndexedPAFAdapter",
+    "type": "PIFAdapter",
     "uri": "all_vs_all.pif.gz",
     "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"]
   }
@@ -320,7 +316,7 @@ applies edits live.
   "name": "K-12 against each strain, identity",
   "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"],
   "adapter": {
-    "type": "MultiGenomePAFAdapter",
+    "type": "PAFAdapter",
     "uri": "https://jbrowse.org/demos/ecoli_pangenome/all_vs_all.paf.gz",
     "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"]
   },
@@ -399,8 +395,8 @@ npx --yes serve ecoli_pangenome_build/jbrowse2 # then open the printed URL
 - [](/docs/tutorials/multiway_synteny_grape_peach_cacao)
 - [](/docs/user_guides/dotplot_view)
 - [](/docs/config_guides/synteny_track)
-- [](/docs/config/multigenomepafadapter)
-- [](/docs/config/multigenomeindexedpafadapter)
+- [](/docs/config/pafadapter)
+- [](/docs/config/pifadapter)
 - [](/docs/developer_guides/pif_format)
 - [](/docs/jbrowse_anywidget)
 - [](/docs/jbrowser)
@@ -419,5 +415,5 @@ npx --yes serve ecoli_pangenome_build/jbrowse2 # then open the printed URL
 [^coarse]:
     `--coarse` sets how many bp a coarse row may stray from the real alignment,
     and the file's header raises the adapter's
-    [`coarseBpPerPxThreshold`](/docs/config/multigenomeindexedpafadapter#slot-coarsebpperpxthreshold)
+    [`coarseBpPerPxThreshold`](/docs/config/pifadapter#slot-coarsebpperpxthreshold)
     to match. `--csi` swaps the TBI index for sequences over ~512 Mb.

@@ -40,7 +40,7 @@
         "note": "-P is required: without it minimap2 marks every off-diagonal hit secondary and drops it"
       },
       "adapter": {
-        "type": "PairwiseIndexedPAFAdapter",
+        "type": "PIFAdapter",
         "assemblyNames": ["T2T_chrY_self", "T2T_chrY"],
         "uri": "https://jbrowse.org/demos/scratch/hs1_chrY_self.pif.gz",
         "csi": true

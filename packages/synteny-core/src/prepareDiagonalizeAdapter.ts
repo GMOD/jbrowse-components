@@ -55,7 +55,7 @@ async function prepareDiagonalizeAdapter({
     }),
   ])
   // Which of its N-1 pairs a multi-genome adapter (MCScanBlocksAdapter,
-  // MultiGenomePAFAdapter) should return: the assembly being reordered, spelled
+  // PAFAdapter) should return: the assembly being reordered, spelled
   // as the adapter config spells it, since the worker compares config text.
   const [target] = regionsInAdapterNamespace(currentRegions.slice(0, 1), {
     adapterConfig,

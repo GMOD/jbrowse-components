@@ -66,7 +66,7 @@ const PAF = {
 }
 
 const PIF = {
-  type: 'PairwiseIndexedPAFAdapter',
+  type: 'PIFAdapter',
   pifGzLocation: { uri: 'volvox.pif.gz', locationType: 'UriLocation' },
   index: {
     location: { uri: 'volvox.pif.gz.tbi', locationType: 'UriLocation' },

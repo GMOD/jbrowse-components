@@ -15,7 +15,7 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
  *
  * The anchor is inferred as the one assembly every child names, so it is never
  * written twice. Each child is any pairwise synteny adapter config with its
- * `assemblyNames` (PairwiseIndexedPAFAdapter, PAFAdapter, ChainAdapter, ...).
+ * `assemblyNames` (PIFAdapter, PAFAdapter, ChainAdapter, ...).
  *
  * Every mate is a lane the multiway display's picker offers, and the display
  * reads only the children for the lanes it draws: the track's own
@@ -30,13 +30,13 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
  *   type: 'MultiPairwiseSyntenyAdapter',
  *   adapters: [
  *     {
- *       type: 'PairwiseIndexedPAFAdapter',
+ *       type: 'PIFAdapter',
  *       uri: 'https://jbrowse.org/ucsc/hg38/liftOver/hg38ToPanTro6.over.pif.gz',
  *       csi: true,
  *       assemblyNames: ['panTro6', 'hg38'],
  *     },
  *     {
- *       type: 'PairwiseIndexedPAFAdapter',
+ *       type: 'PIFAdapter',
  *       uri: 'https://jbrowse.org/ucsc/hg38/liftOver/hg38ToGorGor6.over.pif.gz',
  *       csi: true,
  *       assemblyNames: ['gorGor6', 'hg38'],

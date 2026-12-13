@@ -631,21 +631,18 @@ the guess. An in-tree adapter says so in its format-table entry, as `alsoReads`:
 
 ```typescript
 {
-  // a multi-genome PAF looks like any `.paf`; the assembly list and the PanSN
-  // mapping come from its add-track form
   spec: {
     kind: 'single',
-    adapterType: 'MultiGenomePAFAdapter',
-    locField: 'pafLocation',
+    adapterType: 'BlastTabularAdapter',
+    locField: 'blastTableLocation',
   },
-  // read as pairwise it attributes one genome's contigs to another rather
-  // than merely dropping them
-  alsoReads: /\.paf(\.b?gz)?$/i,
+  // blast -outfmt 6 has no settled extension, and `.out` is MashMap's
+  alsoReads: /\.(tsv|tab|blast|out)(\.gz)?$/i,
 },
 ```
 
 A plugin's adapter says the same in its registration, as
-`adapterMetadata: { alsoReads: /\.paf(\.b?gz)?$/i }`.
+`adapterMetadata: { alsoReads: /\.(tsv|tab|blast|out)(\.gz)?$/i }`.
 
 `alsoReads` is a form hint and the guesser chain ignores it, so a file still
 resolves to one adapter headlessly, from the CLI, and in every existing guesser.

@@ -10,7 +10,7 @@
 # - hg38 against each ape, which places each lane under the human window
 # - each ape against the next one down the tree, which draws the ribbons
 #
-# No pair file names one assembly in every row, so MultiGenomeIndexedPAFAdapter
+# No pair file names one assembly in every row, so PIFAdapter
 # declares no star anchor and the display asks the file for each adjacent lane
 # pair, drawing chimp against bonobo rather than each against hg38.
 #
@@ -148,7 +148,7 @@ config = {
         'name': 'T2T apes (Cactus alignment)',
         'assemblyNames': order,
         'adapter': {
-            'type': 'MultiGenomeIndexedPAFAdapter',
+            'type': 'PIFAdapter',
             'uri': 'apes.pif.gz',
             'assemblyNames': order,
         },

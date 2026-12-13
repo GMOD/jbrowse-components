@@ -143,7 +143,7 @@ palette button, and the `MultiWaySyntenyDisplay` entry sets up the
   "name": "SyRI regions",
   "assemblyNames": ["Col-0", "Ler", "Cvi", "Eri", "Kyo", "Sha"],
   "adapter": {
-    "type": "MultiGenomePAFAdapter",
+    "type": "PAFAdapter",
     "uri": "syri.paf",
     "attributeColumns": ["syri", "color"]
   },

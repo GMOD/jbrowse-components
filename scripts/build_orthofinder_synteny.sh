@@ -1057,7 +1057,7 @@ print(json.dumps({
     "name": f"{set_name.capitalize()} collinear blocks (MCScanX)",
     "assemblyNames": names,
     "adapter": {
-        "type": "MultiGenomePAFAdapter",
+        "type": "PAFAdapter",
         "uri": f"{set_name}.blocks.paf.gz",
         "assemblyNames": names,
     },

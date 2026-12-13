@@ -119,10 +119,10 @@ against the siamang; no two neighbouring lanes use them.
 
 ## Load the chains as one multi-way synteny track
 
-A `MultiGenomeIndexedPAFAdapter` reads the file and finds each genome by its
-PanSN prefix. `rows.sort` stacks the lanes in tree order, so each lane's
-neighbour above it is the genome its ribbons were aligned to. The assemblies and
-gene tracks come from each genome's hub unchanged, as in the hosted config.
+A `PIFAdapter` reads the file and finds each genome by its PanSN prefix.
+`rows.sort` stacks the lanes in tree order, so each lane's neighbour above it is
+the genome its ribbons were aligned to. The assemblies and gene tracks come from
+each genome's hub unchanged, as in the hosted config.
 
 ```json addtrack
 {
@@ -139,7 +139,7 @@ gene tracks come from each genome's hub unchanged, as in the hosted config.
     "GCF_028878055.3"
   ],
   "adapter": {
-    "type": "MultiGenomeIndexedPAFAdapter",
+    "type": "PIFAdapter",
     "uri": "https://jbrowse.org/demos/t2t_apes_cactus/apes.pif.gz",
     "assemblyNames": [
       "hg38",

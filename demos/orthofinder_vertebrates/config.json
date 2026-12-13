@@ -196,7 +196,7 @@
       "name": "Vertebrates collinear blocks (MCScanX)",
       "assemblyNames": ["human", "chicken", "frog", "gar", "zebrafish"],
       "adapter": {
-        "type": "MultiGenomePAFAdapter",
+        "type": "PAFAdapter",
         "uri": "vertebrates.blocks.paf.gz",
         "assemblyNames": ["human", "chicken", "frog", "gar", "zebrafish"]
       }

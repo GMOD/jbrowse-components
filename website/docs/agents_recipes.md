@@ -530,8 +530,8 @@ minimap2 -cx asm20 t1.fa q1.fa |
   unaligned; `asm20` gives 278.
 - Whole genomes take minutes, past a tool call's budget, so run the aligner in
   the background and poll it.
-- `jbrowse make-pif` indexes the PAF for a `PairwiseIndexedPAFAdapter`, and the
-  query is minimap2's second argument.
+- `jbrowse make-pif` indexes the PAF for a `PIFAdapter`, and the query is
+  minimap2's second argument.
 
 ## Two genomes and the alignment between them, in one spec
 
@@ -559,7 +559,7 @@ return jb.loadSessionSpec({
       name: 'D. simulans vs D. mauritiana',
       assemblyNames: [query, target],
       adapter: {
-        type: 'PairwiseIndexedPAFAdapter',
+        type: 'PIFAdapter',
         uri: '/data/sim_vs_mau.pif.gz',
         queryAssembly: query,
         targetAssembly: target,

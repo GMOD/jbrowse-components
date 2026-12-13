@@ -267,7 +267,7 @@ the hs1 assembly and the chain file, whose query is the genome it lifts to:
   "name": "hg38 to Human (hs1) liftOver",
   "assemblyNames": ["hs1", "hg38"],
   "adapter": {
-    "type": "PairwiseIndexedPAFAdapter",
+    "type": "PIFAdapter",
     "uri": "https://jbrowse.org/ucsc/hg38/liftOver/hg38ToHs1.over.pif.gz",
     "csi": true,
     "queryAssembly": "hs1",

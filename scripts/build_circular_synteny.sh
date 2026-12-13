@@ -168,7 +168,7 @@ synteny = {
     'name': f'{target} to {query} liftOver chain',
     'assemblyNames': [query, target],
     'adapter': {
-        'type': 'PairwiseIndexedPAFAdapter',
+        'type': 'PIFAdapter',
         'uri': pif,
         'csi': True,
         'queryAssembly': query,

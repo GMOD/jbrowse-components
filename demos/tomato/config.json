@@ -1392,7 +1392,7 @@
         "SollycM82"
       ],
       "adapter": {
-        "type": "MultiGenomePAFAdapter",
+        "type": "PAFAdapter",
         "uri": "multiway/fw32_lanes.paf",
         "assemblyNames": [
           "SL4.0",

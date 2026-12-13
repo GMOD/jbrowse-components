@@ -83,7 +83,7 @@ test('a MashMap file states both lengths on each row', async () => {
 test('an indexed PIF reads each contig’s length off its first row', async () => {
   const t = await engine.contigs({
     adapterConfig: {
-      type: 'PairwiseIndexedPAFAdapter',
+      type: 'PIFAdapter',
       pifGzLocation: uri('test_data/volvox/volvox_del.pif.gz'),
       index: { location: uri('test_data/volvox/volvox_del.pif.gz.tbi') },
       assemblyNames: ['volvox_del', 'volvox'],

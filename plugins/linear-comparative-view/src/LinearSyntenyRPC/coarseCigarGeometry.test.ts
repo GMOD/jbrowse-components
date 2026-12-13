@@ -63,7 +63,7 @@ async function run(features: Feature[], lodTier?: 'fine' | 'coarse') {
   const { value } = await executeSyntenyFeaturesAndPositions({
     pluginManager: {} as PluginManager,
     sessionId: 't1',
-    adapterConfig: { type: 'PairwiseIndexedPAFAdapter' },
+    adapterConfig: { type: 'PIFAdapter' },
     queryView,
     targetView,
     lodTier,

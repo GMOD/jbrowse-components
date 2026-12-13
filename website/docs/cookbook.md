@@ -499,8 +499,8 @@ linear synteny; if the track loads blank, flip the two.
 ### Large alignments {#synteny-large-alignments}
 
 Every synteny adapter reads the whole file into memory, except the indexed (PIF)
-ones. Index a big PAF once, then use the same track with
-`"type": "PairwiseIndexedPAFAdapter"` and the `.pif.gz` as its `uri`:
+ones. Index a big PAF once, then use the same track with `"type": "PIFAdapter"`
+and the `.pif.gz` as its `uri`:
 
 ```bash
 jbrowse make-pif alignments.paf   # -> alignments.pif.gz (+ .tbi)

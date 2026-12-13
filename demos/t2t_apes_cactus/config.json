@@ -642,7 +642,7 @@
         "GCF_028878055.3"
       ],
       "adapter": {
-        "type": "MultiGenomeIndexedPAFAdapter",
+        "type": "PIFAdapter",
         "uri": "apes.pif.gz",
         "assemblyNames": [
           "hg38",

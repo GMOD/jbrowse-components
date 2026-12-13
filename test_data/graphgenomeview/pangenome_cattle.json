@@ -329,7 +329,7 @@
       "name": "Bovine assemblies at HSPA1A, each aligned to the next (minimap2)",
       "assemblyNames": ["bosTau9", "ANG", "GAU", "BIS", "YAK"],
       "adapter": {
-        "type": "MultiGenomePAFAdapter",
+        "type": "PAFAdapter",
         "uri": "https://jbrowse.org/demos/bovine_lanes/bovine_lanes.hspa1a.paf",
         "assemblyNames": ["bosTau9", "ANG", "GAU", "BIS", "YAK"]
       },
@@ -349,7 +349,7 @@
       "name": "Bovine assemblies at KIT, each aligned to the next (minimap2)",
       "assemblyNames": ["bosTau9", "SIM", "ANG"],
       "adapter": {
-        "type": "MultiGenomePAFAdapter",
+        "type": "PAFAdapter",
         "uri": "https://jbrowse.org/demos/bovine_lanes/bovine_lanes.kit.paf",
         "assemblyNames": ["bosTau9", "SIM", "ANG"]
       },
@@ -369,7 +369,7 @@
       "name": "Bovine assemblies at TAS2R46, each aligned to the next (minimap2)",
       "assemblyNames": ["bosTau9", "HIG", "ANG", "GAU"],
       "adapter": {
-        "type": "MultiGenomePAFAdapter",
+        "type": "PAFAdapter",
         "uri": "https://jbrowse.org/demos/bovine_lanes/bovine_lanes.tas2r46.paf",
         "assemblyNames": ["bosTau9", "HIG", "ANG", "GAU"]
       },

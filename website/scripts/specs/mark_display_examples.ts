@@ -203,7 +203,7 @@ const TRACKS = {
     name: '26695 against J99, percent identity',
     assemblyNames: ['GCF_000982695.1', 'GCF_000307795.1'],
     adapter: {
-      type: 'PairwiseIndexedPAFAdapter',
+      type: 'PIFAdapter',
       uri: 'https://jbrowse.org/demos/hpylori/26695_vs_j99.pif.gz',
       csi: true,
       assemblyNames: ['GCF_000982695.1', 'GCF_000307795.1'],

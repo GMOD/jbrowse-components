@@ -23,7 +23,7 @@ function syntenyTrackConfigFactory() {
       },
     ],
     [
-      'PairwiseIndexedPAFAdapter',
+      'PIFAdapter',
       { coarseBpPerPxThreshold: { type: 'number', defaultValue: 0 } },
     ],
   ]
@@ -217,7 +217,7 @@ test("an adapter naming its assemblies sets the worker's namespace, not the trac
 
 test('the tier is the one auto picks at the zoom the panels open at', async () => {
   const adapter = {
-    type: 'PairwiseIndexedPAFAdapter',
+    type: 'PIFAdapter',
     coarseBpPerPxThreshold: 10_000,
   }
   const tierFor = async (end: number) => {

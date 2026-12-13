@@ -33,7 +33,7 @@
       "name": "KIM aligned to CO92",
       "assemblyNames": ["KIM", "CO92"],
       "adapter": {
-        "type": "PairwiseIndexedPAFAdapter",
+        "type": "PIFAdapter",
         "uri": "https://jbrowse.org/demos/circular_synteny_yersinia/KIM_to_CO92.pif.gz",
         "csi": true,
         "queryAssembly": "KIM",

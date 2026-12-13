@@ -140,7 +140,7 @@ config = {
             'name': 'Each haplotype against the next, read off the HPRC graph',
             'assemblyNames': names,
             'adapter': {
-                'type': 'MultiGenomePAFAdapter',
+                'type': 'PAFAdapter',
                 'uri': 'adjacent.paf',
                 'assemblyNames': names,
                 'assemblyNameToPanSN': {assembly[row]: row for row in rows},

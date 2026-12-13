@@ -313,19 +313,19 @@ the others. Three of the 39 strains:
     "type": "MultiPairwiseSyntenyAdapter",
     "adapters": [
       {
-        "type": "PairwiseIndexedPAFAdapter",
+        "type": "PIFAdapter",
         "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/CB4856_vs_ce11.pif.gz",
         "csi": true,
         "assemblyNames": ["CB4856", "ce11"]
       },
       {
-        "type": "PairwiseIndexedPAFAdapter",
+        "type": "PIFAdapter",
         "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/DL238_vs_ce11.pif.gz",
         "csi": true,
         "assemblyNames": ["DL238", "ce11"]
       },
       {
-        "type": "PairwiseIndexedPAFAdapter",
+        "type": "PIFAdapter",
         "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/QX1211_vs_ce11.pif.gz",
         "csi": true,
         "assemblyNames": ["QX1211", "ce11"]

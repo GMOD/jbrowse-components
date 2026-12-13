@@ -22,14 +22,14 @@ function engine(capabilities: string[]) {
   pluginManager.createPluggableElements()
   pluginManager.configure()
   pluginManager
-    .getAdapterType('MultiGenomePAFAdapter')
+    .getAdapterType('PAFAdapter')
     .adapterCapabilities.push(...capabilities)
   return pluginManager
 }
 
 const SYRI = {
   adapterConfig: {
-    type: 'MultiGenomePAFAdapter',
+    type: 'PAFAdapter',
     pafLocation: {
       uri: pathToFileURL(path.resolve('test_data/syri/syri.paf')).href,
       locationType: 'UriLocation',
@@ -181,7 +181,7 @@ test('a failed lane-pair fetch fails the export instead of reading as no alignme
 test('a header that reads lanes against the anchor only when asked exports each lane against the anchor, fetching no lane pairs', async () => {
   const pluginManager = engine(['lanePairsOnAnchor', 'headerLanes'])
   const Adapter = await pluginManager
-    .getAdapterType('MultiGenomePAFAdapter')
+    .getAdapterType('PAFAdapter')
     .getAdapterClass()
   const header = jest
     .spyOn(Adapter.prototype, 'getHeader')

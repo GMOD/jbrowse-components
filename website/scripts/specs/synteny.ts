@@ -414,7 +414,7 @@ const ECOLI_IDENTITY_TRACK = {
   name: 'K-12 against each strain, identity',
   assemblyNames: ECOLI_STRAINS,
   adapter: {
-    type: 'MultiGenomePAFAdapter',
+    type: 'PAFAdapter',
     uri: 'https://jbrowse.org/demos/ecoli_pangenome/all_vs_all.paf.gz',
     assemblyNames: ECOLI_STRAINS,
   },
@@ -2761,7 +2761,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
           name: '26695 vs CHC155 (assemblyNames reversed)',
           assemblyNames: ['GCF_000307795.1', 'GCF_025998455.1'],
           adapter: {
-            type: 'PairwiseIndexedPAFAdapter',
+            type: 'PIFAdapter',
             assemblyNames: ['GCF_000307795.1', 'GCF_025998455.1'],
             uri: 'https://jbrowse.org/demos/hpylori/26695_vs_chc155.pif.gz',
             csi: true,

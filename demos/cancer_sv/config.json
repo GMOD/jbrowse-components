@@ -121,7 +121,7 @@
       "assemblyNames": ["der3_RARB_BICC1_TRHDE", "hg38"],
       "category": ["COLO829 (melanoma, ONT R10)"],
       "adapter": {
-        "type": "PairwiseIndexedPAFAdapter",
+        "type": "PIFAdapter",
         "assemblyNames": ["der3_RARB_BICC1_TRHDE", "hg38"],
         "pifGzLocation": {
           "uri": "der3_RARB.vs_reference.pif.gz"

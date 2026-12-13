@@ -193,7 +193,7 @@
         "TS-60"
       ],
       "adapter": {
-        "type": "MultiGenomePAFAdapter",
+        "type": "PAFAdapter",
         "uri": "tomato_sv_loci.paf",
         "assemblyNames": [
           "GCF_036512215.1",

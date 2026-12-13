@@ -118,7 +118,7 @@
         "HG00146.1"
       ],
       "adapter": {
-        "type": "MultiGenomePAFAdapter",
+        "type": "PAFAdapter",
         "uri": "adjacent.paf",
         "assemblyNames": [
           "HG01978.2",

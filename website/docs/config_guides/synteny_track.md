@@ -128,9 +128,9 @@ Each adapter's config page lists its slots. Across all of them:
   and on `MCScanBlocksAdapter` it is an optional narrowing of `blockAssemblies`
   rather than an ordered pair
 - **Every adapter except the two indexed PAF adapters reads the whole file into
-  memory.** Convert a large alignment to PIF and use `PairwiseIndexedPAFAdapter`
-  or `MultiGenomeIndexedPAFAdapter`; `MultiPairwiseSyntenyAdapter` reads no file
-  itself and inherits whichever behaviour its children have
+  memory.** Convert a large alignment to PIF and use `PIFAdapter` or
+  `PIFAdapter`; `MultiPairwiseSyntenyAdapter` reads no file itself and inherits
+  whichever behaviour its children have
 - **Whole-file adapters take gzip; indexed adapters need bgzip.** A whole-file
   adapter takes plain `gzip`, so `.paf.gz` works with no index. The two indexed
   adapters need bgzip plus a tabix index, as `jbrowse make-pif` writes; a plain
@@ -210,11 +210,10 @@ these files and check the ids before loading anything.
 
 ### PanSN depth: sample or haplotype
 
-`MultiGenomePAFAdapter` and `MultiGenomeIndexedPAFAdapter` match a JBrowse
-assembly to PAF records by the PanSN prefix on each sequence name, assuming the
-assembly name is the sample name. Where the two differ, `assemblyNameToPanSN`
-maps one to the other, and the prefix may name a whole sample (`grape`) or a
-single haplotype (`grape#1`):
+`PAFAdapter` and `PIFAdapter` match a JBrowse assembly to PAF records by the
+PanSN prefix on each sequence name, assuming the assembly name is the sample
+name. Where the two differ, `assemblyNameToPanSN` maps one to the other, and the
+prefix may name a whole sample (`grape`) or a single haplotype (`grape#1`):
 
 ```json addtrack
 {
@@ -223,7 +222,7 @@ single haplotype (`grape#1`):
   "name": "Grape/peach haplotypes all-vs-all",
   "assemblyNames": ["grape_hap1", "grape_hap2", "peach_hap1", "peach_hap2"],
   "adapter": {
-    "type": "MultiGenomePAFAdapter",
+    "type": "PAFAdapter",
     "uri": "all_vs_all.paf",
     "assemblyNames": ["grape_hap1", "grape_hap2", "peach_hap1", "peach_hap2"],
     "assemblyNameToPanSN": {
@@ -333,8 +332,7 @@ reference:
   reads `["peach", "grape"]`
 - The reference is the one genome every child names. Open the view on it, and
   each lane draws against it
-- A large alignment goes in a `PairwiseIndexedPAFAdapter` child, built with
-  `jbrowse make-pif`;
+- A large alignment goes in a `PIFAdapter` child, built with `jbrowse make-pif`;
   [stacking UCSC liftOver chains](/docs/tutorials/hg38_vertebrates_synteny#composing-the-chains-into-one-track)
   composes one such track
 
@@ -351,7 +349,7 @@ sequence names PanSN-prefixed (`peach#1#chr1`), indexed with
   "name": "Grape, peach and cacao alignments",
   "assemblyNames": ["grape", "peach", "cacao"],
   "adapter": {
-    "type": "MultiGenomeIndexedPAFAdapter",
+    "type": "PIFAdapter",
     "uri": "all.pif.gz"
   },
   "displays": [{ "type": "MultiWaySyntenyDisplay" }]
@@ -362,10 +360,10 @@ sequence names PanSN-prefixed (`peach#1#chr1`), indexed with
   [PanSN depth](#pansn-depth-sample-or-haplotype) maps names that differ, and
   lists each haplotype where `grape#1` and `grape#2` should be separate lanes
 - A file aligning each genome to one reference needs the indexed form, which
-  reads the reference from the index. `MultiGenomePAFAdapter` reads it as
-  all-vs-all and draws only the gutters touching the reference
-- An unindexed all-vs-all file loads in `MultiGenomePAFAdapter` with `uri`
-  pointing at the `.paf`
+  reads the reference from the index. `PAFAdapter` reads it as all-vs-all and
+  draws only the gutters touching the reference
+- An unindexed all-vs-all file loads in `PAFAdapter` with `uri` pointing at the
+  `.paf`
 
 ## Building a table for MCScanBlocksAdapter
 

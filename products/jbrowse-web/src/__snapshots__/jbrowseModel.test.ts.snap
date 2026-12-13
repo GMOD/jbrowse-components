@@ -3179,7 +3179,7 @@ exports[`JBrowse model creates with non-empty snapshot 1`] = `
         "pafLocation": {
           "uri": "volvox_all_vs_all.paf",
         },
-        "type": "MultiGenomePAFAdapter",
+        "type": "PAFAdapter",
       },
       "assemblyNames": [
         "volvox_ins",
@@ -3209,7 +3209,7 @@ exports[`JBrowse model creates with non-empty snapshot 1`] = `
         "pifGzLocation": {
           "uri": "volvox_all_vs_all.pif.gz",
         },
-        "type": "MultiGenomeIndexedPAFAdapter",
+        "type": "PIFAdapter",
       },
       "assemblyNames": [
         "volvox_ins",
@@ -3576,7 +3576,7 @@ exports[`JBrowse model creates with non-empty snapshot 1`] = `
           "locationType": "UriLocation",
           "uri": "volvox_del.pif.gz",
         },
-        "type": "PairwiseIndexedPAFAdapter",
+        "type": "PIFAdapter",
       },
       "assemblyNames": [
         "volvox_del",
@@ -3606,7 +3606,7 @@ exports[`JBrowse model creates with non-empty snapshot 1`] = `
           "locationType": "UriLocation",
           "uri": "volvox_ins.pif.gz",
         },
-        "type": "PairwiseIndexedPAFAdapter",
+        "type": "PIFAdapter",
       },
       "assemblyNames": [
         "volvox_ins",

@@ -753,49 +753,49 @@
         "type": "MultiPairwiseSyntenyAdapter",
         "adapters": [
           {
-            "type": "PairwiseIndexedPAFAdapter",
+            "type": "PIFAdapter",
             "uri": "https://jbrowse.org/ucsc/hg38/liftOver/hg38ToPanTro6.over.pif.gz",
             "csi": true,
             "assemblyNames": ["panTro6", "hg38"]
           },
           {
-            "type": "PairwiseIndexedPAFAdapter",
+            "type": "PIFAdapter",
             "uri": "https://jbrowse.org/ucsc/hg38/liftOver/hg38ToGorGor6.over.pif.gz",
             "csi": true,
             "assemblyNames": ["gorGor6", "hg38"]
           },
           {
-            "type": "PairwiseIndexedPAFAdapter",
+            "type": "PIFAdapter",
             "uri": "https://jbrowse.org/ucsc/hg38/liftOver/hg38ToPonAbe3.over.pif.gz",
             "csi": true,
             "assemblyNames": ["ponAbe3", "hg38"]
           },
           {
-            "type": "PairwiseIndexedPAFAdapter",
+            "type": "PIFAdapter",
             "uri": "https://jbrowse.org/ucsc/hg38/liftOver/hg38ToRheMac10.over.pif.gz",
             "csi": true,
             "assemblyNames": ["rheMac10", "hg38"]
           },
           {
-            "type": "PairwiseIndexedPAFAdapter",
+            "type": "PIFAdapter",
             "uri": "https://jbrowse.org/ucsc/hg38/liftOver/hg38ToCalJac4.over.pif.gz",
             "csi": true,
             "assemblyNames": ["calJac4", "hg38"]
           },
           {
-            "type": "PairwiseIndexedPAFAdapter",
+            "type": "PIFAdapter",
             "uri": "https://jbrowse.org/ucsc/hg38/liftOver/hg38ToMm39.over.pif.gz",
             "csi": true,
             "assemblyNames": ["mm39", "hg38"]
           },
           {
-            "type": "PairwiseIndexedPAFAdapter",
+            "type": "PIFAdapter",
             "uri": "https://jbrowse.org/ucsc/hg38/liftOver/hg38ToCanFam6.over.pif.gz",
             "csi": true,
             "assemblyNames": ["canFam6", "hg38"]
           },
           {
-            "type": "PairwiseIndexedPAFAdapter",
+            "type": "PIFAdapter",
             "uri": "https://jbrowse.org/ucsc/hg38/liftOver/hg38ToBosTau9.over.pif.gz",
             "csi": true,
             "assemblyNames": ["bosTau9", "hg38"]

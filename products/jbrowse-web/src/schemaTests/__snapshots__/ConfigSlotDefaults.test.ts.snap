@@ -89,6 +89,7 @@ exports[`every registered schema slot default 1`] = `
     "source": "string = """,
   },
   "adapter: BlastTabularAdapter": {
+    "assemblyNameToPanSN": "frozen = {}",
     "assemblyNames": "stringArray = []",
     "blastTableLocation": "fileLocation = {"uri":"/path/to/blastTable.tsv","locationType":"UriLocation"}",
     "columns": "string = "qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore"",
@@ -96,6 +97,7 @@ exports[`every registered schema slot default 1`] = `
     "targetAssembly": "string = """,
   },
   "adapter: ChainAdapter": {
+    "assemblyNameToPanSN": "frozen = {}",
     "assemblyNames": "stringArray = []",
     "chainLocation": "fileLocation = {"uri":"/path/to/file.chain","locationType":"UriLocation"}",
     "queryAssembly": "string = """,
@@ -127,6 +129,7 @@ exports[`every registered schema slot default 1`] = `
     "cytobandLocation": "maybeFileLocation = undefined",
   },
   "adapter: DeltaAdapter": {
+    "assemblyNameToPanSN": "frozen = {}",
     "assemblyNames": "stringArray = []",
     "deltaLocation": "fileLocation = {"uri":"/path/to/file.delta","locationType":"UriLocation"}",
     "queryAssembly": "string = """,
@@ -232,6 +235,7 @@ exports[`every registered schema slot default 1`] = `
     "summaryAdapter": "maybeFrozen = undefined",
   },
   "adapter: MashMapAdapter": {
+    "assemblyNameToPanSN": "frozen = {}",
     "assemblyNames": "stringArray = []",
     "outLocation": "fileLocation = {"uri":"/path/to/mashmap.out","locationType":"UriLocation"}",
     "queryAssembly": "string = """,
@@ -251,12 +255,16 @@ exports[`every registered schema slot default 1`] = `
     "index.indexType": "stringEnum = "TBI" of ["TBI","CSI"]",
     "index.location": "fileLocation = {"uri":"/path/to/my.gz.tbi","locationType":"UriLocation"}",
     "pifGzLocation": "fileLocation = {"uri":"/path/to/all_vs_all.pif.gz","locationType":"UriLocation"}",
+    "queryAssembly": "string = """,
+    "targetAssembly": "string = """,
   },
   "adapter: MultiGenomePAFAdapter": {
     "assemblyNameToPanSN": "frozen = {}",
     "assemblyNames": "stringArray = []",
     "attributeColumns": "stringArray = []",
     "pafLocation": "fileLocation = {"uri":"/path/to/file.paf","locationType":"UriLocation"}",
+    "queryAssembly": "string = """,
+    "targetAssembly": "string = """,
   },
   "adapter: MultiPairwiseSyntenyAdapter": {
     "adapters": "frozen = []",
@@ -278,13 +286,15 @@ exports[`every registered schema slot default 1`] = `
     "useNameOverride": "boolean = true",
   },
   "adapter: PAFAdapter": {
+    "assemblyNameToPanSN": "frozen = {}",
     "assemblyNames": "stringArray = []",
     "attributeColumns": "stringArray = []",
     "pafLocation": "fileLocation = {"uri":"/path/to/file.paf","locationType":"UriLocation"}",
     "queryAssembly": "string = """,
     "targetAssembly": "string = """,
   },
-  "adapter: PairwiseIndexedPAFAdapter": {
+  "adapter: PIFAdapter": {
+    "assemblyNameToPanSN": "frozen = {}",
     "assemblyNames": "stringArray = []",
     "attributeColumns": "stringArray = []",
     "coarseBpPerPxThreshold": "number = 10000",

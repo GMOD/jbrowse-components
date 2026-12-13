@@ -95,7 +95,7 @@ jq -n \
       name: "D. simulans vs D. mauritiana (minimap2 asm20)",
       assemblyNames: [$sim, $mau],
       adapter: {
-        type: "PairwiseIndexedPAFAdapter",
+        type: "PIFAdapter",
         pifGzLocation: { localPath: $pif },
         index: { location: { localPath: ($pif + ".tbi") } },
         assemblyNames: [$sim, $mau]

@@ -143,7 +143,7 @@
       "name": "26695 vs J99",
       "assemblyNames": ["GCF_000982695.1", "GCF_000307795.1"],
       "adapter": {
-        "type": "PairwiseIndexedPAFAdapter",
+        "type": "PIFAdapter",
         "uri": "26695_vs_j99.pif.gz",
         "csi": true,
         "assemblyNames": ["GCF_000982695.1", "GCF_000307795.1"]
@@ -155,7 +155,7 @@
       "name": "26695 vs CHC155",
       "assemblyNames": ["GCF_025998455.1", "GCF_000307795.1"],
       "adapter": {
-        "type": "PairwiseIndexedPAFAdapter",
+        "type": "PIFAdapter",
         "uri": "26695_vs_chc155.pif.gz",
         "csi": true,
         "assemblyNames": ["GCF_025998455.1", "GCF_000307795.1"]
@@ -167,7 +167,7 @@
       "name": "CHC155 vs J99",
       "assemblyNames": ["GCF_000982695.1", "GCF_025998455.1"],
       "adapter": {
-        "type": "PairwiseIndexedPAFAdapter",
+        "type": "PIFAdapter",
         "uri": "chc155_vs_j99.pif.gz",
         "csi": true,
         "assemblyNames": ["GCF_000982695.1", "GCF_025998455.1"]

@@ -177,7 +177,7 @@ function makePifGzFormat(): SyntenyFileFormatOption {
         onAdapterChange({
           name: resolvedName(fl),
           adapter: {
-            type: 'PairwiseIndexedPAFAdapter',
+            type: 'PIFAdapter',
             pifGzLocation: fl,
             index: { location: idx },
             assemblyNames: [a1, a2],

@@ -115,7 +115,7 @@
       "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"],
       "category": ["Pangenome graph"],
       "adapter": {
-        "type": "MultiGenomeIndexedPAFAdapter",
+        "type": "PIFAdapter",
         "uri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb_ava.pif.gz",
         "csi": true,
         "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"]

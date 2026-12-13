@@ -105,7 +105,7 @@ export async function executeDotplotFeaturesAndPositions({
     lodTier,
     statusCallback,
     // The assembly on the vertical axis. A multi-genome adapter
-    // (MCScanBlocksAdapter, MultiGenomePAFAdapter) draws N-1 pairs from one
+    // (MCScanBlocksAdapter, PAFAdapter) draws N-1 pairs from one
     // track, so the fetch must name which pair this dotplot is — otherwise
     // the adapter defaults the mate to the first *other* assembly in
     // assemblyNames and returns another pair's alignments, whose refNames

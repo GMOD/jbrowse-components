@@ -28,7 +28,7 @@ function mockAdapter(features: SimpleFeature[]) {
 function run(args: { featureId: string; lodTier?: 'fine' | 'coarse' }) {
   return new GetFeatureDetails(new PluginManager()).invoke({
     sessionId: 'sess',
-    adapterConfig: { type: 'PairwiseIndexedPAFAdapter' },
+    adapterConfig: { type: 'PIFAdapter' },
     regions: [region],
     ...args,
   })

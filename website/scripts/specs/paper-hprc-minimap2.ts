@@ -33,7 +33,7 @@ const pifTrack = (trackId: string, name: string, uri: string) => ({
   name,
   assemblyNames: PIF_ASSEMBLIES,
   adapter: {
-    type: 'MultiGenomeIndexedPAFAdapter',
+    type: 'PIFAdapter',
     uri,
     csi: true,
     assemblyNames: PIF_ASSEMBLIES,

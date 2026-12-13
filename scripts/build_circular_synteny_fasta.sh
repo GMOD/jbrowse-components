@@ -177,7 +177,7 @@ config = {
         'name': f'{second} aligned to {first}',
         'assemblyNames': [second, first],
         'adapter': {
-            'type': 'PairwiseIndexedPAFAdapter',
+            'type': 'PIFAdapter',
             'uri': served(f'{pair}.pif.gz'),
             'csi': True,
             'queryAssembly': second,

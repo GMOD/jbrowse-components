@@ -154,7 +154,7 @@ test('a fetch landing after the selection changed holds the lanes it asked for',
   expect(display.rowAssemblies).toEqual(['l2', 'l4', 'l1', 'l3'])
 })
 
-test.each(['PairwiseIndexedPAFAdapter', 'MCScanBlocksAdapter'])(
+test.each(['PIFAdapter', 'MCScanBlocksAdapter'])(
   '%s keeps densest first',
   async type => {
     const display = await displayFor(type)

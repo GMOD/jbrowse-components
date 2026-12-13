@@ -63,7 +63,7 @@ export abstract class ComparativeAdapterBase<
 
   /**
    * Emission is in REGION order, not arrival order. The base class's `merge`
-   * emits in arrival order, and `MultiGenomeIndexedPAFAdapter` sorts its
+   * emits in arrival order, and `PIFAdapter` sorts its
    * concurrent reads to avoid it. The lane sort downstream
    * (`rowAssembliesOf`) weighs lanes with integers and tie-breaks on first
    * appearance in this list, and the weights tie exactly — at the HPRC CFH

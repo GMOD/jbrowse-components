@@ -514,7 +514,7 @@ new = [
         'name': 'Peking over Williams 82 at Rhg4 (minimap2)',
         'assemblyNames': ['Peking', asm],
         'adapter': {
-            'type': 'MultiGenomePAFAdapter',
+            'type': 'PAFAdapter',
             'uri': 'rhg4/soybean_rhg4.paf',
             'assemblyNames': ['Peking', asm],
             'assemblyNameToPanSN': {'Peking': 'Peking#1', asm: 'Wm82#1'},

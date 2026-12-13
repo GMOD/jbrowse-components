@@ -341,8 +341,8 @@ tabix -C -p bed depth.bed.gz
 ```
 
 For a stack of your own assemblies, align each one to the one below it. A
-`MultiGenomePAFAdapter` reads one PAF for the whole stack, so each sequence name
-carries its assembly first, as `Jack#1#chr18`:
+`PAFAdapter` reads one PAF for the whole stack, so each sequence name carries
+its assembly first, as `Jack#1#chr18`:
 
 <!-- from: scripts/build_soybean_cn_locus.sh -->
 

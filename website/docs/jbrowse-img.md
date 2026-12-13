@@ -1031,8 +1031,8 @@ jb2export --config jbrowse.json --spec spec.json --out synteny.svg
 Without a `--spec`, `synteny --config` stacks the config's assemblies in the
 order they are listed and places each SyntenyTrack by its `assemblyNames`: a
 pairwise track goes in the one gap between the two genomes it names, and a track
-listing three or more (a `MultiGenomePAFAdapter` or `MCScanBlocksAdapter` file
-covering N genomes, as built in the
+listing three or more (a `PAFAdapter` or `MCScanBlocksAdapter` file covering N
+genomes, as built in the
 [all-vs-all](https://jbrowse.org/jb2/docs/tutorials/allvsall_synteny/) and
 [multiway](https://jbrowse.org/jb2/docs/tutorials/multiway_synteny_grape_peach_cacao/)
 synteny tutorials) backs every band whose pair it covers. A track covering no
@@ -1123,13 +1123,9 @@ pair (every genome aligned against every other, from
 track that backs every band**: the tool reads the file once, and the adapter
 returns the alignments for each band's pair of assemblies.
 
-An all-vs-all PAF therefore needs `--config`. `--paf` builds a pairwise
-`PAFAdapter`, which reads the whole file as a single query-vs-target comparison,
-so repeating the same all-vs-all file across the gaps fails every band past the
-first with `AssemblyNotInAdapterError`, because that adapter ignores the PanSN
-prefixes that say which genome each record belongs to. `MultiGenomePAFAdapter`
-(or `MultiGenomeIndexedPAFAdapter` for a `make-pif` index) reads the prefixes,
-and a config names it:
+A config names that one track with every assembly the file covers. `PAFAdapter`
+(or `PIFAdapter` for a `make-pif` index) reads the PanSN prefixes that say which
+genome each record belongs to:
 
 ```json addtrack
 {
@@ -1138,7 +1134,7 @@ and a config names it:
   "name": "E. coli pangenome (all-vs-all PAF)",
   "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"],
   "adapter": {
-    "type": "MultiGenomePAFAdapter",
+    "type": "PAFAdapter",
     "uri": "all_vs_all.paf.gz",
     "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"]
   }

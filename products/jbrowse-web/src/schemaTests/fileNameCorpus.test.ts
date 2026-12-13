@@ -360,8 +360,8 @@ const predicates: Record<string, Predicate> = {
   },
   ...Object.fromEntries(
     Object.entries({
-      MultiGenomePAFAdapter: /\.paf(\.gz)?$/i,
-      MultiGenomeIndexedPAFAdapter: /\.pif\.gz$/i,
+      PAFAdapter: /\.paf(\.gz)?$/i,
+      PIFAdapter: /\.pif\.gz$/i,
       MCScanBlocksAdapter: /\.blocks$/i,
       BlastTabularAdapter: /\.(tsv|tab|blast|out)(\.gz)?$/i,
       GWASAdapter: /\.(bed|tsv)\.b?gz$/i,
@@ -371,7 +371,7 @@ const predicates: Record<string, Predicate> = {
         old: (name: string) => regex.test(fileNameOf(name)),
         now: (name: string) => tableAlsoReads(adapterType, fileNameOf(name)),
         intended:
-          adapterType === 'MultiGenomePAFAdapter'
+          adapterType === 'PAFAdapter'
             ? [
                 {
                   reason:

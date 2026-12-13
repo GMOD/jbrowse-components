@@ -127,7 +127,7 @@ describe('parseBed', () => {
   })
 })
 
-// The tier chooser for the all-vs-all indexed adapter (PairwiseIndexedPAFAdapter
+// The tier chooser for the all-vs-all indexed adapter (PIFAdapter
 // has its own twin, pickPifPrefix, tested alongside it). The adapter honors a
 // tier it is handed and nothing more — the zoom-based 'auto' decision lives in
 // resolveLodTier on the main thread, where it can reach the fetch cache key.
