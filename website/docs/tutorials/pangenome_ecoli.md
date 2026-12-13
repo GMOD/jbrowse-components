@@ -665,8 +665,8 @@ npx --yes serve ecoli_pangenome_graph_build/jbrowse2
 `CONTAINER=singularity` forces the container runtime. To add genomes, add rows
 to the strain table in the script. wfmash time grows with the square of the
 genome count, which `pggb -x auto` cuts by aligning a random subset of the
-mappings. For genomes of several chromosomes, split the input by chromosome
-with pggb's `partition-before-pggb` and build one graph per chromosome.
+mappings. For genomes of several chromosomes, split the input by chromosome with
+pggb's `partition-before-pggb` and build one graph per chromosome.
 
 ## See also
 

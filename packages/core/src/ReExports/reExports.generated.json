@@ -912,6 +912,7 @@
         "canonicalSpelling",
         "changesKeyedField",
         "configReferenceUrl",
+        "declaredMember",
         "declaredSnapshot",
         "evaluateForFeature",
         "evaluateJexl",

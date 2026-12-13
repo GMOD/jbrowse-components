@@ -32,7 +32,8 @@ list for adding several tracks at once.
 | <span id="volatile-altassemblyname">**altAssemblyName**</span><br><code>string</code> |  |
 | <span id="volatile-alttrackname">**altTrackName**</span><br><code>string &#124; undefined</code> |  |
 | <span id="volatile-alttracktype">**altTrackType**</span><br><code>string</code> |  |
-| <span id="volatile-adapterhint">**adapterHint**</span><br><code>string</code> |  |
+| <span id="volatile-adapterhint">**adapterHint**</span><br><code>string &#124; undefined</code> |  |
+| <span id="volatile-samplestsvlocation">**samplesTsvLocation**</span><br><code>FileLocation &#124; undefined</code> |  |
 | <span id="volatile-textindextrack">**textIndexTrack**</span><br><code>boolean</code> |  |
 | <span id="volatile-textindexingconf">**textIndexingConf**</span><br><code>IndexingAttr &#124; undefined</code> |  |
 | <span id="volatile-mixindata">**mixinData**</span><br><code>Record&lt;string, unknown&gt;</code> |  |
@@ -56,6 +57,8 @@ list for adding several tracks at once.
 | <span id="getter-adapterhintnotconfigurable">**adapterHintNotConfigurable**</span><br><code>boolean</code> | Returns true if the user selected an adapter from the dropdown but the extension point couldn't build a config for it |
 | <span id="getter-assembly">**assembly**</span><br><code>string &#124; undefined</code> |  |
 | <span id="getter-trackadaptertype">**trackAdapterType**</span><br><code>string &#124; undefined</code> |  |
+| <span id="getter-takessamplestable">**takesSamplesTable**</span><br><code>boolean</code> | Whether the selected adapter reads a samples table, its `samplesTsvLocation` slot, which the form then offers. Not a BED's, keyed on the display's `rows.field`, which this form cannot set. |
+| <span id="getter-chosensamplestsvlocation">**chosenSamplesTsvLocation**</span><br><code>FileLocation &#124; undefined</code> | The samples table the track config carries: the one picked, while the adapter takes one. |
 | <span id="getter-localindexneed">**localIndexNeed**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>{…} &#124; { kind: "required"; adapterType: string; … } &#124; undefined</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>{ kind: "wholeFile"; adapterType: string; suffix?: undefined; } &#124; { kind: "required"; adapterType: string; suffix: string; } &#124; undefined</code></pre></dialog></span> | What a file picked from this computer is missing: its index (`required`, and the track cannot be added), or nothing, because it is read whole (`wholeFile`), as a local `.fa.gz` is even given its `.fai`. Only when the format table's adapter is the one guessed, so a plugin's own guess is left be. |
 | <span id="getter-tracktype">**trackType**</span><br><code>string</code> |  |
 | <span id="getter-warningmessage">**warningMessage**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>"" &#124; …</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>"" &#124; "Warning: JBrowse cannot access files using the ftp protocol" &#124; "Warning: You entered a http:// resources but we cannot access HTTP\n resources from JBrowse when it is running on https. Please use an\n https URL for your track, or access the JBrowse app from the http\n protocol" &#124; "Warning: one or more of your files do not provide the protocol e.g.\n https://, please provide an absolute URL unless you are sure a\n relative URL is intended."</code></pre></dialog></span> |  |
@@ -76,6 +79,7 @@ list for adding several tracks at once.
 | <span id="action-setworkflowform">**setWorkflowForm**</span><br><code>(key: string, form: object) =&gt; void</code> | Store one workflow's form; `workflowForm` in core reads and patches it. |
 | <span id="action-setworkflowname">**setWorkflowName**</span><br><code>(name: string) =&gt; void</code> |  |
 | <span id="action-setadapterhint">**setAdapterHint**</span><br><code>(obj: string) =&gt; void</code> |  |
+| <span id="action-setsamplestsvlocation">**setSamplesTsvLocation**</span><br><code>(loc: FileLocation) =&gt; void</code> |  |
 | <span id="action-settextindexingconf">**setTextIndexingConf**</span><br><code>(conf: IndexingAttr) =&gt; void</code> |  |
 | <span id="action-settextindextrack">**setTextIndexTrack**</span><br><code>(flag: boolean) =&gt; void</code> |  |
 | <span id="action-settrackdata">**setTrackData**</span><br><code>(obj: FileLocation) =&gt; void</code> |  |

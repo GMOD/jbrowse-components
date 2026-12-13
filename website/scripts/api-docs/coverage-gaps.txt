@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1236)
+# model members with no description (1238)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -63,9 +63,11 @@ AddTrackModel.isFtp
 AddTrackModel.isRelativeUrl
 AddTrackModel.mixinData
 AddTrackModel.mixinMissing
+AddTrackModel.samplesTsvLocation
 AddTrackModel.setAdapterHint
 AddTrackModel.setAssembly
 AddTrackModel.setIndexTrackData
+AddTrackModel.setSamplesTsvLocation
 AddTrackModel.setTextIndexTrack
 AddTrackModel.setTextIndexingConf
 AddTrackModel.setTrackData
