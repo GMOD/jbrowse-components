@@ -97,6 +97,11 @@ python3 -c 'import matplotlib' 2>/dev/null || {
 
 SCRIPT=$(readlink -f "$0")
 HERE=$(dirname "$SCRIPT")
+HELPERS=(plot_rice_gse5_shares.py)
+for h in "${HELPERS[@]}"; do
+  [ -f "$HERE/$h" ] || { curl -fsSL -o "$HERE/$h.part" \
+    "https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/$h" && mv "$HERE/$h.part" "$HERE/$h"; }
+done
 OUT="${1:?usage: $0 <build_rice_gwas outdir>}"
 cd "$OUT"
 for f in ref/AGIS.fa irgsp_to_agis.chain rice_gwas.3k.vcf.gz rice_gwas.3k_samples.tsv rice_gwas.seedwidth.bed.gz; do
@@ -475,7 +480,7 @@ print("name\t" + "\t".join(cols))
 print("\t".join([name, f"{sum(depth) / len(depth):.2f}"] + [str(n[s]) for s in sigs] + [str(n["IN1"]), str(n["noIN1"])]))
 PY
 # the stretch only DEL1 removes, on IRGSP-1.0
-read -r off only_d1 _ _ in1_off _ big_off big_bp < <(tail -n +2 gse5/alleles/record.tsv)
+read -r off only_d1 _ < <(tail -n +2 gse5/alleles/record.tsv)
 c_start=$((WIN_START + off - SHIFT))
 export C_REGION="chr05:$c_start-$((c_start + only_d1 - 1))" BIG
 score_one() {

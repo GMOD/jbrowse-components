@@ -61,7 +61,7 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
   program, not on conda's default channels), to
   [phase the panel](#phase-the-panels-haplotypes-around-polled)
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,vg,vcfbub,gfatools,gfa-to-tabix,minimap2,samtools,liftoff,agc,bcftools -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,vg,vcfbub,gfatools,gfa-to-tabix,minimap2,samtools,liftoff,agc,bcftools,pigz -->
 
 ```bash
 # Debian/Ubuntu
@@ -74,7 +74,7 @@ conda install -c bioconda -c conda-forge htslib vg vcfbub gfatools minimap2 \
 cargo install gfa-to-tabix
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL htslib,vg,vcfbub,gfatools,gfa-to-tabix,minimap2,samtools,liftoff,agc,bcftools -->
+<!-- END GENERATED TUTORIAL_INSTALL htslib,vg,vcfbub,gfatools,gfa-to-tabix,minimap2,samtools,liftoff,agc,bcftools,pigz -->
 
 ## The data
 

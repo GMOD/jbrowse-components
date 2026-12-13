@@ -35,7 +35,7 @@ _Rhg1_ with the resistant _Rhg4_ allele of _GmSHMT08_. We:
   [align your own lines](#repeat-it-on-your-own-files)
 - `vcftools` and `plink`, for Fst and LD on your own VCF
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL minimap2,samtools,htslib,vcftools,plink -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL minimap2,samtools,htslib,vcftools,plink,bcftools,bedGraphToBigWig,datasets,sra-tools -->
 
 ```bash
 # Debian/Ubuntu
@@ -45,7 +45,7 @@ conda install -c bioconda -c conda-forge minimap2 samtools htslib vcftools \
   plink
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL minimap2,samtools,htslib,vcftools,plink -->
+<!-- END GENERATED TUTORIAL_INSTALL minimap2,samtools,htslib,vcftools,plink,bcftools,bedGraphToBigWig,datasets,sra-tools -->
 
 ## The data
 

@@ -79,12 +79,16 @@ SAMPLES="${SAMPLES:-}"
 LONG_FROM="${LONG_FROM:-ena}"
 LONG_PARTIAL="${LONG_PARTIAL:-}"
 
-for tool in curl python3 samtools bgzip tabix minimap2 pigz $([ "$LONG_FROM" = sra ] && echo fastq-dump); do
+for tool in curl python3 samtools bgzip tabix minimap2 pigz; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "error: '$tool' not found on PATH" >&2
     exit 1
   }
 done
+if [ "$LONG_FROM" = sra ] && ! command -v fastq-dump >/dev/null 2>&1; then
+  echo "error: LONG_FROM=sra needs 'fastq-dump' (sra-tools) on PATH" >&2
+  exit 1
+fi
 
 mkdir -p "$OUT"/{short/runs,short/bam,long/bam,long/tmp}
 cd "$OUT"
