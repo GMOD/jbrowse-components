@@ -126,8 +126,10 @@ async function buildAdapter(
   owner: Owner,
 ) {
   const dataAdapterType = pluginManager.getAdapterType(adapterType)
+  // a frozen slot's child reaches here raw, perhaps spelling an alias, which
+  // the schema's `type` literal refuses
   const adapterConfig = dataAdapterType.configSchema.create(
-    adapterConfigSnapshot,
+    { ...adapterConfigSnapshot, type: dataAdapterType.name },
     { pluginManager },
   )
   // a sub-adapter reads the reference its parent was built with
