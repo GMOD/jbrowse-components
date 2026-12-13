@@ -61,6 +61,7 @@ const DrawerControls = observer(function DrawerControls({
       )}
       <Tooltip title="Close drawer">
         <IconButton
+          data-testid="drawer-close"
           color="inherit"
           onClick={() => {
             if (visibleWidget) {

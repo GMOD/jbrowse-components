@@ -18,8 +18,9 @@ from the same cells, we:
   outside JBrowse
 - load each set as one multi-wiggle track with a row per cell type, and open RNA
   marker genes side by side
-- add one row per cell under the pooled RNA rows, from a Zarr store, and embed
-  both tracks in a web page under the UMAP of the same cells
+- add one row per cell under the pooled RNA rows, from a Zarr store, and open
+  the tracks under the UMAP of the same cells, in a web page and in a Jupyter
+  notebook
 - read the ATAC rows at a T-cell and a B-cell marker, then load one experiment's
   measured ATAC per RNA label above AlphaGenome 2's ATAC predicted from each
   label's own RNA
@@ -481,6 +482,65 @@ Clicking a gene in the view that `cells.json` lists, or choosing one in the
 page's select, colors the cells by its expression. The select also moves the
 view to the gene. The whole page is
 [one file](https://github.com/GMOD/jbrowse-components/blob/main/products/jbrowse-react-linear-genome-view/examples-site/src/examples/SingleCellUmap.tsx).
+
+## Color the UMAP by a clicked gene in a notebook
+
+A Jupyter notebook that already holds the labeled cells can draw their UMAP
+above a JBrowse view of the pooled rows, with [](/docs/jbrowse_anywidget). A
+click on a gene in the view reports its feature back to Python, which colors the
+UMAP by that gene's expression:
+
+```python
+import json
+import urllib.request
+
+import scanpy as sc
+from ipywidgets import Output, VBox
+from jbrowse_anywidget import LinearGenomeView
+
+# adata: the labeled AnnData, with a UMAP and each cell's label in
+# obs["cell_type"]; the build script below writes it as out/pbmc5k_scrna.h5ad.
+# The tracks and plugins come from the hosted demo config, and the UMAP takes
+# its colors from the pooled track's rows
+CONFIG = "https://jbrowse.org/code/jb2/main/test_data/scrna_pbmc5k/config.json"
+config = json.load(urllib.request.urlopen(CONFIG))
+tracks = {track["trackId"]: track for track in config["tracks"]}
+pooled = tracks["pbmc5k_scrna_pseudobulk_hg38"]
+palette = {row["name"]: row["color"] for row in pooled["adapter"]["subadapters"]}
+
+view = LinearGenomeView(
+    assembly="hg38",
+    location="MS4A1",
+    plugins=config["plugins"],
+    tracks=[tracks["ncbi_refseq_hg38"], pooled],
+)
+umap = Output()
+
+
+def color_umap(key):
+    umap.clear_output(wait=True)
+    with umap:
+        sc.pl.umap(adata, color=key, palette=palette)
+
+
+# a click on a transcript names it by accession, so the gene symbol is read
+# from gene_name first
+def on_click(change):
+    feature = change.new or {}
+    gene = feature.get("gene_name", feature.get("name"))
+    if gene in adata.var_names:
+        color_umap(gene)
+
+
+view.observe(on_click, names="selected_feature")
+color_umap("cell_type")
+VBox([umap, view])
+```
+
+Click _MS4A1_ in the gene track. The UMAP recolors by its expression, which
+lights up the B cluster, the cells whose pooled row carries the reads:
+
+<Figure caption="A scanpy UMAP colored by MS4A1 above the notebook's JBrowse view of the pooled RNA rows, after a click on the MS4A1 transcript." src="/img/scrna/umap_notebook.png" />
 
 ## Load the ATAC rows
 
