@@ -146,7 +146,7 @@ export const soybeanRhg1Specs: ScreenshotSpec[] = [
     }),
     readyTimeout: 300000,
     viewportWidth: 1280,
-    viewportHeight: 1100,
+    viewportHeight: 1180,
   },
 
   {
