@@ -161,19 +161,13 @@ test('the track resize divider is transparent at rest, visible on hover', async 
 // unreachable.
 test('double-clicking the divider asks the display to expand', async () => {
   const model = await setup()
-  const { container } = render(
+  const { findByTestId } = render(
     <ThemeProvider theme={createJBrowseTheme()}>
       <LinearGenomeView model={model} />
     </ThemeProvider>,
   )
 
-  const handle = await waitFor(() => {
-    const found = [...container.querySelectorAll('div')].find(
-      el => getComputedStyle(el).cursor === 'row-resize',
-    )
-    expect(found).toBeTruthy()
-    return found!
-  })
+  const handle = await findByTestId(`trackResizeHandle-${model.id}-genes`)
 
   const display = model.tracks[0]!.displays[0]!
   const calls: string[] = []
@@ -288,19 +282,13 @@ test('a display without the height mixin survives drag and double click', async 
     ],
     displays: [{ type: 'PreMixinDisplay', displayId: 'pre-mixin-display' }],
   })
-  const { container } = render(
+  const { findByTestId } = render(
     <ThemeProvider theme={createJBrowseTheme()}>
       <LinearGenomeView model={model} />
     </ThemeProvider>,
   )
 
-  const handle = await waitFor(() => {
-    const found = [...container.querySelectorAll('div')].find(
-      el => getComputedStyle(el).cursor === 'row-resize',
-    )
-    expect(found).toBeTruthy()
-    return found!
-  })
+  const handle = await findByTestId(`trackResizeHandle-${model.id}-genes`)
 
   const track = model.tracks[0]!
   const display = track.displays[0]!

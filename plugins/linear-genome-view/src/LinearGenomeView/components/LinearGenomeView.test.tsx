@@ -70,10 +70,11 @@ test('import form renders before the view width is measured', async () => {
   // reduces to "has a width been measured", but the form does not depend on
   // width; previously the whole form was gated on model.initialized and stayed
   // blank until the container measured a width
-  const { findByText } = render(<LGV model={model} />)
+  const { findByTestId, findByText } = render(<LGV model={model} />)
   expect(model.initialized).toBe(false)
 
   // the assembly selector and Open button render regardless
-  await findByText('Open', {}, { timeout: 10000 })
+  const open = await findByTestId('import-form-open', {}, { timeout: 10000 })
+  expect(open.textContent).toBe('Open')
   await findByText('Show whole genome')
 }, 15000)

@@ -191,6 +191,7 @@ const LinearGenomeViewImportForm = observer(
               )
             ) : null}
             <Button
+              data-testid="import-form-open"
               type="submit"
               disabled={!value}
               variant="contained"

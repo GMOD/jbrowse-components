@@ -222,6 +222,7 @@ const TrackContainer = observer(function TrackContainer({
           display chrome clear of it. */}
       <PaddingBlocks model={model} offset={outlineOffset} />
       <ResizeHandle
+        data-testid={`trackResizeHandle-${model.id}-${track.trackId}`}
         style={{ height: RESIZE_HANDLE_HEIGHT }}
         value={display.height}
         onChange={height => display.resizeHeight(height - display.height)}
