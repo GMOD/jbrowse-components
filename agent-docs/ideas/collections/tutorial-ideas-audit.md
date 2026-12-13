@@ -1,6 +1,6 @@
 ---
 name: tutorial-ideas-audit
-description: Unwritten tutorial ideas, many built on hosted tracks no page names yet, from sequence tools, GWAS fine-mapping and GenArk to somatic review and two missing build-your-own examples. The four priority tutorials have their own files in ready/.
+description: Unwritten tutorial ideas, many built on hosted tracks no page names yet, from GWAS fine-mapping and GenArk to somatic review and two missing build-your-own examples. The four priority tutorials have their own files in ready/.
 ---
 
 # Tutorial ideas
@@ -18,10 +18,6 @@ example). A `demos/<name>/config.json` is for a set the hub does not assemble.
 
 ## Pages with hosted data and no tutorial
 
-- **BLAT, in-silico PCR, sequence search, CRISPR guides.** GMOD/jbrowse-plugin-blat
-  and `plugins/sequence` (`CrisprGuideAdapter`, `SequenceSearchAdapter`); drive
-  the real UI. Say up front that the UCSC-backed tools are Desktop-first (CORS,
-  Turnstile) and that guides carry triage metrics, not an off-target score.
 - **GWAS to a fine-mapped locus**: `GWASTrack` with `PlinkLDAdapter`, r²
   coloring and re-anchoring. Distinct from `ld_human.md`.
 - **Long-read transcriptome**: the unused NA12878 direct-RNA BAM with a StringTie
