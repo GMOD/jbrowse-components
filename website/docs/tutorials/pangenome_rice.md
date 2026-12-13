@@ -27,9 +27,10 @@ the callset as an insertion in the assemblies with it. We:
   page, add the callset as a track, and sort its rows by genotype at the
   semi-dwarf deletion
 - tell three grain-width alleles apart by color in the callset at _qSW5_
-- load a seed-width association scan as a Manhattan track, a diversity panel's
-  genotypes from a VCF with each accession's seed width from a samples table,
-  and the 3K Rice Genomes colored by each accession's _qSW5_ allele, with an LD
+- load a seed-width association scan as a Manhattan track, and a diversity
+  panel's genotypes from a VCF with each accession's seed width from a samples
+  table
+- load the 3K Rice Genomes colored by each accession's _qSW5_ allele, with an LD
   triangle
 - open the _Pup1_ insertion as lanes, one per assembly, each with its own genes
 - load the same tracks in your own JBrowse, and build them from the NCBI
@@ -40,8 +41,8 @@ of [Zhao et al. (2011)](https://doi.org/10.1038/ncomms1467) falls on _qSW5_, and
 the allele shares
 [Duan et al. (2017)](https://doi.org/10.1016/j.molp.2017.03.009) found in indica
 and japonica rice hold in the 3K's indica and temperate japonica. They do not
-hold for the 3K's japonica as a whole, whose tropical japonica accessions mostly
-carry no deletion.
+hold for the 3K's japonica as a whole, whose tropical japonica accessions are 57
+% GSE5.
 
 The first four start from the rice graph page on
 [genomes.jbrowse.org](https://genomes.jbrowse.org/pangenomes/rice), which
@@ -309,8 +310,8 @@ tabix -C -p vcf panel.vcf.gz
 ```
 
 `samplesTsvLocation` reads the samples table beside the VCF. In the display,
-`facet` splits the rows into one band per subpopulation, and `rows.color` colors
-each row's label tint by its seed-width class:
+`facet` splits the rows into one band per subpopulation, and `rows.color` tints
+each row by its seed-width class:
 
 ```json addtrack loc=chr5:5,180,001-5,600,000
 {
@@ -351,7 +352,7 @@ each row's label tint by its seed-width class:
 `variantLayout: "columns"` gives each SNP an equal-width column, so the 44K's
 sparse SNPs fill the window. The track menu's **Color by** lists the samples
 table's columns under Samples, so **Color by → Subpopulation** tints the rows by
-another column.
+another column. <!-- menu-path-ok -->
 
 Open the indica scan over the panel at `chr5:5,180,001-5,600,000`:
 
@@ -461,10 +462,6 @@ calls make up the rest of each row:
 | 3K temperate japonica       | 279    | 12.5     | 1.1          | 80.3     |
 | 3K japonica, all            | 759    | 36.0     | 5.9          | 45.8     |
 | Duan et al. (2017) japonica | 91     | 11.0     | 7.7          | 81.3     |
-
-The **Share** button in the header gives a link to the session. A track read
-from a file on your computer opens empty for whoever follows the link, so put
-the files on a web server first to share them.
 
 ## Open the Pup1 insertion as lanes
 
