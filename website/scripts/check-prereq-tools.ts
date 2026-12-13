@@ -90,6 +90,22 @@ const PLUMBING = new Set([
 // reasons — that case is a fence to write.
 const ALLOWED = new Map([
   [
+    'pangenome_tomato.md#hisat2',
+    'build_tomato_fw32_expression.sh aligns the apex RNA-seq with it; the page runs that script',
+  ],
+  [
+    'pangenome_tomato.md#bedtools',
+    "build_tomato_fw32_expression.sh turns each run's alignments into coverage with it; the page runs that script",
+  ],
+  [
+    'pangenome_tomato.md#liftOver',
+    "build_tomato_fw32_depth.sh lifts Lin 2014's SL2.40 genotypes to SL4.0 with it; the page runs that script",
+  ],
+  [
+    'pangenome_tomato.md#vcftools',
+    "build_tomato_fw32_depth.sh computes Lin 2014's per-group diversity with it; the page runs that script",
+  ],
+  [
     'gene_density.md#bedGraphToBigWig',
     'jbrowse make-density runs it internally; the page shows the make-density invocation',
   ],
