@@ -1,6 +1,6 @@
 ---
 name: pag-workshop-trait-modules
-description: The PAG JBrowse 2 workshop rebuilt around trait loci; soybean Rhg1, cattle POLLED, rice GW5 and tomato fw3.2 spikes are reviewed, unlanded, with slide figures. Waits on Colin's calls (order, cuts, the rice 12 kb deletion), then the own-files close and display fixes.
+description: The PAG JBrowse 2 workshop rebuilt around trait loci; soybean Rhg1, cattle POLLED, rice GW5 and tomato fw3.2 spikes are reviewed, unlanded, with slide figures. Order kept, display fixes landed, the own-files close dry-run; waits on the rice 12 kb deletion checks, then a tutorial page per module.
 ---
 
 # PAG workshop: trait modules for breeders and animal geneticists
@@ -50,7 +50,7 @@ and reviews at `~/work/pag-spikes/round2-scratch/`.
 | --- | --- | --- | --- |
 | Soybean Rhg1/Rhg4 | `b907b7d708` | build_soybean_cn_locus.sh, build_soybean_rhg1_chip.sh, build_soybean_rhg4.sh | `demos/pag_spikes/cnloci/r3/config.json` |
 | POLLED | `4c36919e22` | build_bovine_polled_reads.sh, .json | `demos/pag_spikes/cattle_polled2/config.json` |
-| Rice grain width | `de6bf3ddca` | build_rice_gwas.sh, build_rice_gse5_haplotypes.sh, plot_rice_gse5_shares.py, rice_gwas.environment.yml | `demos/pag_spikes/rice/` |
+| Rice grain width | `79d6d85d7b` | build_rice_gwas.sh, build_rice_gse5_haplotypes.sh, plot_rice_gse5_shares.py, rice_gwas.environment.yml | `demos/pag_spikes/rice/` |
 | Tomato fw3.2 | `5b3e8ecb49` | build_tomato_fw32_depth.sh, build_tomato_fw32_expression.sh, tomato_fw32_expression_chart.py | `demos/pag_spikes/tomato/fw32_round3/config.json` |
 | Old cattle markers | `6c78761b50` | build_cattle_old_markers.sh | (round two) |
 
@@ -250,11 +250,6 @@ Open:
 - DEL13k is a claim no paper makes. Before a slide: a tropical japonica
   long-read assembly that carries or lacks it, and whether RDP1 accessions
   also in the 3K differ in seed width by it
-- A single SNP in column layout fills the view (`columnGeometry` in
-  `plugins/variants/src/LinearVariantDisplay/matrixLayoutViews.ts`); the
-  figure opens the 44K at the peak's scale instead
-- Row strips are fixed at 8 px (`ROW_SWATCH_WIDTH` in
-  `packages/tree-sidebar/src/sidebar/rowLabelsBoxWidth.ts`)
 - The domestication-sweep ratio (Huang 2012) needs wild genotypes from
   OryzaGenome2.1 by hand; not built
 
@@ -370,22 +365,43 @@ shows "No tracks active".
 
 ## Colin's calls
 
-- Module set and order (above)
+- Module set and order: kept as above (2026-12-12)
 - Cuts: the 985-row POLLED figure (306-row one kept), the Celtic
   every-assembly loop, old markers as a live module, the founder painting
   and FV crossover figure (done)
 - Whether the rice DEL13k goes on a slide, after the two checks above
-- The display fixes the figures want (all small, all visible on a
-  projector): a column-width cap for a lone variant, wider row strips, gaps
-  between row groups, a `rows.annotations` scale that can reuse a binned
-  color scale
+- Display fixes, landed: a matrix column no wider than one base at the
+  deepest zoom, centred right of the row labels; `rows.annotations` and row
+  color strips 12 px (ADR-260 amended)
+- Display fixes declined as overbuilding, each kept on a branch: gaps
+  between row groups (`worktree-agent-aee60776c0d66ab60`), a
+  `rows.annotations` scale reusing a binned color scale
+  (`worktree-agent-ad08fe7ac3de4bd53`), and a legend sorter for binned
+  labels (`legend-bins-dropped`). The 44K seed-width bins name both bounds
+  instead (`2.2-2.6 mm` to `3.4-4.0 mm`), so they sort in order with no
+  `scale.domain`
+
+## The own-files close, dry run
+
+Run on 2026-12-12 against `jb2/main`, from the GenArk rice page, over an
+emulated 1.5 Mbit/s link with 300 ms latency, with a bundle of a GWAS table
+(`.txt.gz` + `.tbi`), a VCF, a samples table and a GFF3.
+
+- Every step finishes in under 9 s after a 12 s app boot (868 KB)
+- Searching `GW5` finds nothing on the GenArk hub; `LOC4338011` does. The
+  slide gives a short link straight to GW5 instead of a search step
+- The add-track form needed four fixes, landed with the display fixes:
+  the GWAS fields showed nothing typed, a blank adapter hint let the graph
+  plugin claim every indexed file (plugin fix `a21d27f9` pushed), the form
+  had no samples-table field (it has one now for VCF, bedGraph, MultiWiggle
+  and MAF), and the local-file error now reads true for sharer and recipient
+- The share dialog names the local files a recipient will see empty; a
+  hosted bundle is the route to a link that carries data
 
 ## Next
 
-- The own-files close: a small bundle (GWAS table, VCF, samples table, GFF)
-  tried on JBrowse Web on a clean laptop over a slow link, ending at a share
-  link; JBrowse Desktop with local copies of every module as the wifi
-  fallback
+- Rerun the DEL13k checks
+- JBrowse Desktop with local copies of every module as the wifi fallback
 - Per kept module, a tutorial page; its data moves from
   `demos/pag_spikes/` to a permanent path then
 - Optional: Holstein lethal haplotypes for the livestock half, reusing the
