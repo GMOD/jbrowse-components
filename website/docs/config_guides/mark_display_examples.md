@@ -519,6 +519,7 @@ the axis already reads the color.
   "adapter": {
     "type": "PairwiseIndexedPAFAdapter",
     "uri": "https://jbrowse.org/demos/hpylori/26695_vs_j99.pif.gz",
+    "csi": true,
     "assemblyNames": ["GCF_000982695.1", "GCF_000307795.1"]
   },
   "displays": [

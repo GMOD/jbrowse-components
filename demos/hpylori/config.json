@@ -42,6 +42,7 @@
       "geneticCodes": {
         "NC_018939.1": 11
       },
+      "circularRefNames": ["NC_018939.1"],
       "aliases": ["hpylori_26695"]
     },
     {
@@ -86,6 +87,7 @@
       "geneticCodes": {
         "NZ_AP026446.1": 11
       },
+      "circularRefNames": ["NZ_AP026446.1"],
       "aliases": ["hpylori_chc155"]
     },
     {
@@ -130,86 +132,43 @@
       "geneticCodes": {
         "NZ_CP011330.1": 11
       },
+      "circularRefNames": ["NZ_CP011330.1"],
       "aliases": ["hpylori_j99"]
     }
   ],
-  "configuration": {},
-  "connections": [],
-  "defaultSession": {
-    "name": "H. pylori demo",
-    "views": [
-      {
-        "type": "LinearGenomeView",
-        "loc": "NC_018939.1:391,180..408,961",
-        "assembly": "GCF_000307795.1",
-        "tracklist": true,
-        "tracks": ["GCF_000307795.1-ncbiGff", "26695_vs_j99.pif"]
-      }
-    ]
-  },
   "tracks": [
     {
       "type": "SyntenyTrack",
-      "trackId": "26695_vs_j99.pif",
-      "name": "26695_vs_j99.pif",
+      "trackId": "26695_vs_j99",
+      "name": "26695 vs J99",
+      "assemblyNames": ["GCF_000982695.1", "GCF_000307795.1"],
       "adapter": {
         "type": "PairwiseIndexedPAFAdapter",
-        "pifGzLocation": {
-          "uri": "26695_vs_j99.pif.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "26695_vs_j99.pif.gz.csi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "CSI"
-        },
-        "assemblyNames": ["GCF_000982695.1", "GCF_000307795.1"]
-      },
-      "assemblyNames": ["GCF_000982695.1", "GCF_000307795.1"]
+        "uri": "26695_vs_j99.pif.gz",
+        "csi": true
+      }
     },
     {
       "type": "SyntenyTrack",
-      "trackId": "26695_vs_chc155.pif",
-      "name": "26695_vs_chc155.pif",
+      "trackId": "26695_vs_chc155",
+      "name": "26695 vs CHC155",
+      "assemblyNames": ["GCF_025998455.1", "GCF_000307795.1"],
       "adapter": {
         "type": "PairwiseIndexedPAFAdapter",
-        "pifGzLocation": {
-          "uri": "26695_vs_chc155.pif.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "26695_vs_chc155.pif.gz.csi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "CSI"
-        },
-        "assemblyNames": ["GCF_025998455.1", "GCF_000307795.1"]
-      },
-      "assemblyNames": ["GCF_025998455.1", "GCF_000307795.1"]
+        "uri": "26695_vs_chc155.pif.gz",
+        "csi": true
+      }
     },
     {
       "type": "SyntenyTrack",
-      "trackId": "chc155_vs_j99.pif",
-      "name": "chc155_vs_j99.pif",
+      "trackId": "chc155_vs_j99",
+      "name": "CHC155 vs J99",
+      "assemblyNames": ["GCF_000982695.1", "GCF_025998455.1"],
       "adapter": {
         "type": "PairwiseIndexedPAFAdapter",
-        "pifGzLocation": {
-          "uri": "chc155_vs_j99.pif.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "chc155_vs_j99.pif.gz.csi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "CSI"
-        },
-        "assemblyNames": ["GCF_000982695.1", "GCF_025998455.1"]
-      },
-      "assemblyNames": ["GCF_000982695.1", "GCF_025998455.1"]
+        "uri": "chc155_vs_j99.pif.gz",
+        "csi": true
+      }
     },
     {
       "type": "FeatureTrack",
@@ -231,6 +190,10 @@
       },
       "category": ["Genes and Gene Predictions"],
       "assemblyNames": ["GCF_000307795.1"],
+      "metadata": {
+        "annotationDate": "2026-01-11",
+        "annotationSource": "NCBI RefSeq GCF_000307795.1-RS_2026_01_11"
+      },
       "displays": [
         {
           "type": "LinearBasicDisplay",
@@ -242,7 +205,12 @@
         }
       ],
       "textSearching": {
-        "indexingAttributes": ["Name", "ID", "gene_synonym"],
+        "indexingAttributes": [
+          "Name",
+          "gene_synonym",
+          "locus_tag",
+          "old_locus_tag"
+        ],
         "indexingFeatureTypesToExclude": [
           "CDS",
           "exon",
@@ -257,6 +225,10 @@
           "transcriptional_cis_regulatory_region",
           "nucleotide_motif"
         ]
+      },
+      "formatDetails": {
+        "feature": "jexl:{dbxref:startsWith(''+feature.dbxref,'GeneID:')?replace(''+feature.dbxref,split(''+feature.dbxref,',')[0],'<a href=\"https://www.ncbi.nlm.nih.gov/gene/'+substring(split(''+feature.dbxref,',')[0],7)+'\">'+split(''+feature.dbxref,',')[0]+'</a>'):feature.dbxref}",
+        "subfeatures": "jexl:{transcript_id:feature.transcript_id?'<a href=\"https://www.ncbi.nlm.nih.gov/nuccore/'+feature.transcript_id+'\">'+feature.transcript_id+'</a>':undefined}"
       }
     },
     {
@@ -279,6 +251,10 @@
       },
       "category": ["Genes and Gene Predictions"],
       "assemblyNames": ["GCF_025998455.1"],
+      "metadata": {
+        "annotationDate": "2025-12-09",
+        "annotationSource": "NCBI RefSeq GCF_025998455.1-RS_2025_12_09"
+      },
       "displays": [
         {
           "type": "LinearBasicDisplay",
@@ -290,7 +266,12 @@
         }
       ],
       "textSearching": {
-        "indexingAttributes": ["Name", "ID", "gene_synonym"],
+        "indexingAttributes": [
+          "Name",
+          "gene_synonym",
+          "locus_tag",
+          "old_locus_tag"
+        ],
         "indexingFeatureTypesToExclude": [
           "CDS",
           "exon",
@@ -305,6 +286,10 @@
           "transcriptional_cis_regulatory_region",
           "nucleotide_motif"
         ]
+      },
+      "formatDetails": {
+        "feature": "jexl:{dbxref:startsWith(''+feature.dbxref,'GeneID:')?replace(''+feature.dbxref,split(''+feature.dbxref,',')[0],'<a href=\"https://www.ncbi.nlm.nih.gov/gene/'+substring(split(''+feature.dbxref,',')[0],7)+'\">'+split(''+feature.dbxref,',')[0]+'</a>'):feature.dbxref}",
+        "subfeatures": "jexl:{transcript_id:feature.transcript_id?'<a href=\"https://www.ncbi.nlm.nih.gov/nuccore/'+feature.transcript_id+'\">'+feature.transcript_id+'</a>':undefined}"
       }
     },
     {
@@ -327,6 +312,10 @@
       },
       "category": ["Genes and Gene Predictions"],
       "assemblyNames": ["GCF_000982695.1"],
+      "metadata": {
+        "annotationDate": "2026-04-18",
+        "annotationSource": "NCBI RefSeq GCF_000982695.1-RS_2026_04_18"
+      },
       "displays": [
         {
           "type": "LinearBasicDisplay",
@@ -338,7 +327,12 @@
         }
       ],
       "textSearching": {
-        "indexingAttributes": ["Name", "ID", "gene_synonym"],
+        "indexingAttributes": [
+          "Name",
+          "gene_synonym",
+          "locus_tag",
+          "old_locus_tag"
+        ],
         "indexingFeatureTypesToExclude": [
           "CDS",
           "exon",
@@ -353,6 +347,10 @@
           "transcriptional_cis_regulatory_region",
           "nucleotide_motif"
         ]
+      },
+      "formatDetails": {
+        "feature": "jexl:{dbxref:startsWith(''+feature.dbxref,'GeneID:')?replace(''+feature.dbxref,split(''+feature.dbxref,',')[0],'<a href=\"https://www.ncbi.nlm.nih.gov/gene/'+substring(split(''+feature.dbxref,',')[0],7)+'\">'+split(''+feature.dbxref,',')[0]+'</a>'):feature.dbxref}",
+        "subfeatures": "jexl:{transcript_id:feature.transcript_id?'<a href=\"https://www.ncbi.nlm.nih.gov/nuccore/'+feature.transcript_id+'\">'+feature.transcript_id+'</a>':undefined}"
       }
     }
   ],
@@ -393,5 +391,37 @@
       },
       "assemblyNames": ["GCF_000982695.1"]
     }
-  ]
+  ],
+  "defaultSession": {
+    "name": "H. pylori three-strain synteny",
+    "views": [
+      {
+        "type": "LinearSyntenyView",
+        "views": [
+          {
+            "assembly": "GCF_000307795.1",
+            "tracks": ["GCF_000307795.1-ncbiGff"]
+          },
+          {
+            "assembly": "GCF_025998455.1",
+            "tracks": ["GCF_025998455.1-ncbiGff"]
+          },
+          {
+            "assembly": "GCF_000982695.1",
+            "tracks": ["GCF_000982695.1-ncbiGff"]
+          }
+        ],
+        "tracks": [["26695_vs_chc155"], ["chc155_vs_j99"]],
+        "mark": {
+          "interpolate": "bump"
+        },
+        "filter": [
+          {
+            "field": "length",
+            "gte": 5000
+          }
+        ]
+      }
+    ]
+  }
 }

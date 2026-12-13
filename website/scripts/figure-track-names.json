@@ -122,9 +122,9 @@
     "hprc_kiv2_copies_all": "LPA KIV-2 copies by unit, all HPRC haplotypes"
   },
   "https://jbrowse.org/demos/hpylori/config.json": {
-    "26695_vs_chc155.pif": "26695_vs_chc155.pif",
-    "26695_vs_j99.pif": "26695_vs_j99.pif",
-    "chc155_vs_j99.pif": "chc155_vs_j99.pif",
+    "26695_vs_chc155": "26695 vs CHC155",
+    "26695_vs_j99": "26695 vs J99",
+    "chc155_vs_j99": "CHC155 vs J99",
     "GCF_000307795.1-ncbiGff": "NCBI RefSeq - RefSeq All (GFF)",
     "GCF_000982695.1-ncbiGff": "NCBI RefSeq - RefSeq All (GFF)",
     "GCF_025998455.1-ncbiGff": "NCBI RefSeq - RefSeq All (GFF)"

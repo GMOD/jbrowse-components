@@ -11,22 +11,26 @@
 # accession. The hub's FASTA is what minimap2 aligns, and the hub's config.json
 # supplies the assembly (2bit, chromAlias) and the NCBI RefSeq GFF3 gene track,
 # taken verbatim but for the label, with the old short name (hpylori_26695) as
-# an alias. The script aligns all three pairs (the two adjacent 26695 -> CHC155
-# -> J99 pairs plus 26695 -> J99), downloads JBrowse, and writes a config.json
-# with the three hub assemblies and gene tracks, the three pairwise synteny
-# tracks, and a default session that stacks the three strains in one linear
-# synteny view. The non-adjacent 26695-vs-J99 track is the one the tutorial's
-# dotplot opens.
+# an alias. The script aligns all three pairs (the two adjacent 26695 / CHC155
+# / J99 pairs plus 26695 / J99), indexes each PAF as PIF, downloads JBrowse, and
+# writes a config.json with the three hub assemblies and gene tracks, the three
+# pairwise synteny tracks, and a default session that stacks the three strains
+# in one linear synteny view. The non-adjacent 26695-vs-J99 track is the one the
+# tutorial's dotplot opens. It also writes 26695's FASTA and .fai, which the GC
+# content figure in the GC content track guide reads.
 #
-# Requires: minimap2, curl, python3, and node (JBrowse CLI, fetched via npx
-#           unless `jbrowse` is on PATH).
+# jbrowse.org/demos/hpylori is this script's jbrowse2/ output.
+#
+# Requires: minimap2, curl, python3, htslib (bgzip, tabix, which make-pif
+#           calls), and node (JBrowse CLI, fetched via npx unless `jbrowse` is
+#           on PATH).
 # Usage:    bash build_hpylori_synteny.sh [outdir]
 #
 set -euo pipefail
 
 OUTDIR="${1:-hpylori_synteny_build}"
 
-for tool in minimap2 curl python3 node; do
+for tool in minimap2 curl python3 bgzip tabix node; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "error: '$tool' not found on PATH" >&2
     exit 1
@@ -57,11 +61,12 @@ while read -r strain acc _; do
 done < strains.tsv
 
 # ── Pairwise whole-genome alignments: the two adjacent stacked pairs + 26695/J99 ─
-# minimap2 takes (target query); the synteny track is then loaded
-# -a query,target so the top row comes first (26695 above CHC155 above J99).
-minimap2 -c -x asm20 --eqx hpylori_chc155.fa.gz hpylori_26695.fa.gz > 26695_vs_chc155.paf
-minimap2 -c -x asm20 --eqx hpylori_j99.fa.gz    hpylori_chc155.fa.gz > chc155_vs_j99.paf
-minimap2 -c -x asm20 --eqx hpylori_j99.fa.gz    hpylori_26695.fa.gz  > 26695_vs_j99.paf
+# minimap2 takes (target query), and each file is named target_vs_query; the
+# synteny track's assemblyNames then run query,target. With J99 as the query
+# against 26695, the dotplot's Quick start puts 26695 on x and J99 on y.
+minimap2 -c -x asm20 --eqx hpylori_26695.fa.gz  hpylori_chc155.fa.gz > 26695_vs_chc155.paf
+minimap2 -c -x asm20 --eqx hpylori_chc155.fa.gz hpylori_j99.fa.gz    > chc155_vs_j99.paf
+minimap2 -c -x asm20 --eqx hpylori_26695.fa.gz  hpylori_j99.fa.gz    > 26695_vs_j99.paf
 
 # ── Set up JBrowse (uses an installed `jbrowse`, else the CLI via npx) ────────
 if [ -n "${JBROWSE_CLI:-}" ]; then
@@ -73,7 +78,35 @@ else
 fi
 [ -f "$APP/index.html" ] || jb create "$APP" --branch main
 
-# ── The hub assemblies and gene tracks, verbatim but for the label ───────────
+for pair in 26695_vs_chc155 chc155_vs_j99 26695_vs_j99; do
+  jb make-pif "$pair.paf" --csi --out "$pair.pif.gz"
+  cp "$pair.pif.gz" "$pair.pif.gz.csi" "$APP"/
+done
+
+# 26695's sequence as an indexed FASTA, for the GC content figure
+gzip -dc hpylori_26695.fa.gz > "$APP/hpylori_26695.fa"
+python3 - "$APP/hpylori_26695.fa" <<'PY'
+import sys
+
+fasta = sys.argv[1]
+rows, offset = [], 0
+with open(fasta, 'rb') as fh:
+    for line in fh:
+        bases = len(line.rstrip(b'\r\n'))
+        if line.startswith(b'>'):
+            rows.append([line[1:].split()[0].decode(), 0, offset + len(line), 0, 0])
+        elif bases:
+            row = rows[-1]
+            row[1] += bases
+            row[3] = row[3] or bases
+            row[4] = row[4] or len(line)
+        offset += len(line)
+with open(f'{fasta}.fai', 'w') as out:
+    out.writelines('\t'.join(map(str, row)) + '\n' for row in rows)
+PY
+
+# ── The hub assemblies and gene tracks, verbatim but for the label, and the ──
+# three pairwise synteny tracks, whose assemblyNames run query,target
 python3 - "$APP/config.json" <<'PY'
 import json, os, sys
 
@@ -93,10 +126,11 @@ def absolutize(node, base):
 
 
 config = json.load(open(out)) if os.path.exists(out) else {}
-assemblies, tracks, search = [], [], []
+assemblies, tracks, search, accessions = [], [], [], {}
 with open('strains.tsv') as fh:
     for line in fh:
         short, acc, label = line.rstrip('\n').split(None, 2)
+        accessions[short] = acc
         hub = json.load(open(f'hubs/{acc}.config.json'))
         base = open(f'hubs/{acc}.base').read().strip()
         assembly = next(a for a in hub['assemblies'] if a['name'] == acc)
@@ -110,6 +144,28 @@ with open('strains.tsv') as fh:
             for x in hub.get('aggregateTextSearchAdapters', [])
         ]
 
+# The first synteny track is the one the import forms' Quick start offers, and
+# the tutorial's dotplot and three-strain video start from 26695 vs J99
+synteny = [
+    {
+        'type': 'SyntenyTrack',
+        'trackId': f'{target}_vs_{query}',
+        'name': name,
+        'assemblyNames': [accessions[query], accessions[target]],
+        'adapter': {
+            'type': 'PairwiseIndexedPAFAdapter',
+            'uri': f'{target}_vs_{query}.pif.gz',
+            'csi': True,
+        },
+    }
+    for target, query, name in [
+        ('26695', 'j99', '26695 vs J99'),
+        ('26695', 'chc155', '26695 vs CHC155'),
+        ('chc155', 'j99', 'CHC155 vs J99'),
+    ]
+]
+tracks = synteny + tracks
+
 names = {a['name'] for a in assemblies}
 config['assemblies'] = assemblies + [a for a in config.get('assemblies', []) if a['name'] not in names]
 ids = {t['trackId'] for t in tracks}
@@ -117,17 +173,6 @@ config['tracks'] = tracks + [t for t in config.get('tracks', []) if t['trackId']
 config['aggregateTextSearchAdapters'] = search
 json.dump(config, open(out, 'w'), indent=2)
 PY
-
-# ── The three pairwise synteny tracks (each -a query,target = top,bottom) ─────
-jb add-track 26695_vs_chc155.paf --trackId hpylori_26695_vs_chc155 \
-  --name "26695 vs CHC155" -a GCF_000307795.1,GCF_025998455.1 \
-  --load copy --force --out "$APP"
-jb add-track chc155_vs_j99.paf --trackId hpylori_chc155_vs_j99 \
-  --name "CHC155 vs J99" -a GCF_025998455.1,GCF_000982695.1 \
-  --load copy --force --out "$APP"
-jb add-track 26695_vs_j99.paf --trackId hpylori_26695_vs_j99 \
-  --name "26695 vs J99" -a GCF_000307795.1,GCF_000982695.1 \
-  --load copy --force --out "$APP"
 
 # ── Default session: stack the three strains, genes lining up across them ─────
 # tracks[i] is the synteny shown between views[i] and views[i+1].
@@ -142,7 +187,7 @@ cat > session.json <<'JSON'
         { "assembly": "GCF_025998455.1", "tracks": ["GCF_025998455.1-ncbiGff"] },
         { "assembly": "GCF_000982695.1", "tracks": ["GCF_000982695.1-ncbiGff"] }
       ],
-      "tracks": [["hpylori_26695_vs_chc155"], ["hpylori_chc155_vs_j99"]],
+      "tracks": [["26695_vs_chc155"], ["chc155_vs_j99"]],
       "mark": { "interpolate": "bump" },
       "filter": [{ "field": "length", "gte": 5000 }]
     }

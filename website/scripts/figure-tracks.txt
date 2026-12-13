@@ -19,4 +19,4 @@ tutorials/pangenome_hprc.md 6
 tutorials/pangenome_mouse.md 1
 tutorials/pangenome_prepare_graph.md 4
 tutorials/sv_visualization_cgiab.md 4
-tutorials/synteny_visualization.md 8
+tutorials/synteny_visualization.md 1

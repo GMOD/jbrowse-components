@@ -91,7 +91,7 @@ export function hpyloriSyntenyWithGenes({
         type: 'LinearSyntenyView',
         mark: { interpolate: 'bump' },
         // a flat string[] puts every track on level 0 and leaves level 1 empty
-        tracks: [['26695_vs_chc155.pif'], ['chc155_vs_j99.pif']],
+        tracks: [['26695_vs_chc155'], ['chc155_vs_j99']],
         views: [
           {
             // 26695 runs opposite to the other strains here; [rev] straightens
@@ -2677,7 +2677,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
       views: [
         {
           type: 'DotplotView',
-          tracks: ['26695_vs_j99.pif'],
+          tracks: ['26695_vs_j99'],
           // the axis order Quick start produces, so the tutorial's clicks land
           // on this plot
           views: [
@@ -2763,17 +2763,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
           adapter: {
             type: 'PairwiseIndexedPAFAdapter',
             assemblyNames: ['GCF_000307795.1', 'GCF_025998455.1'],
-            pifGzLocation: {
-              uri: 'https://jbrowse.org/demos/hpylori/26695_vs_chc155.pif.gz',
-              locationType: 'UriLocation',
-            },
-            index: {
-              indexType: 'TBI',
-              location: {
-                uri: 'https://jbrowse.org/demos/hpylori/26695_vs_chc155.pif.gz.tbi',
-                locationType: 'UriLocation',
-              },
-            },
+            uri: 'https://jbrowse.org/demos/hpylori/26695_vs_chc155.pif.gz',
+            csi: true,
           },
         },
       ],

@@ -76,7 +76,7 @@ row per aligned block:
 # -x asm20: the assembly preset for strains this diverged
 # -c: emit the base-level CIGAR the linear synteny view draws from
 # --eqx: split CIGAR matches (=) from mismatches (X)
-minimap2 -c -x asm20 --eqx hpylori_j99.fa.gz hpylori_26695.fa.gz > 26695_vs_j99.paf
+minimap2 -c -x asm20 --eqx hpylori_26695.fa.gz hpylori_j99.fa.gz > 26695_vs_j99.paf
 ```
 
 [Color by value → Identity](/docs/user_guides/linear_synteny_view#coloring-the-ribbons)
@@ -145,7 +145,7 @@ indexed needs only its `uri`; swap in your own file.
   "type": "SyntenyTrack",
   "trackId": "26695_vs_j99",
   "name": "26695 vs J99",
-  "assemblyNames": ["GCF_000307795.1", "GCF_000982695.1"],
+  "assemblyNames": ["GCF_000982695.1", "GCF_000307795.1"],
   "adapter": {
     "type": "PAFAdapter",
     "uri": "26695_vs_j99.paf"
@@ -188,8 +188,8 @@ CHC155 / J99 stack needs the two adjacent alignments:
 <!-- from: scripts/build_hpylori_synteny.sh -->
 
 ```bash
-minimap2 -c -x asm20 --eqx hpylori_chc155.fa.gz hpylori_26695.fa.gz > 26695_vs_chc155.paf
-minimap2 -c -x asm20 --eqx hpylori_j99.fa.gz hpylori_chc155.fa.gz > chc155_vs_j99.paf
+minimap2 -c -x asm20 --eqx hpylori_26695.fa.gz hpylori_chc155.fa.gz > 26695_vs_chc155.paf
+minimap2 -c -x asm20 --eqx hpylori_chc155.fa.gz hpylori_j99.fa.gz > chc155_vs_j99.paf
 ```
 
 With one file per pair, the pairs you aligned fix the row order.
@@ -269,8 +269,8 @@ in three steps:
 
 - Download each strain's sequence and config from its genome hub, so the
   alignments and the assemblies come from the same files.
-- Align 26695 to CHC155, CHC155 to J99 and 26695 to J99 with
-  `minimap2 -x asm20 --eqx`.
+- Align CHC155 to 26695, J99 to CHC155 and J99 to 26695 with
+  `minimap2 -x asm20 --eqx`, and index each alignment as PIF.
 - Write the config with the hub assemblies and gene tracks, the pairwise synteny
   tracks, and a default session stacking all the strains.
 
