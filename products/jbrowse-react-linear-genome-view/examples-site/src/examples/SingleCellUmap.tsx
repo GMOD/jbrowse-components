@@ -243,7 +243,10 @@ function tracks(cells: Cells) {
       displayDefaults: {
         mark: 'rect',
         height: 420,
-        encoding: { y: { scale: { domainMin: 0, domainMax: 4 } } },
+        encoding: {
+          y: { scale: { domainMin: 0, domainMax: 4 } },
+          color: { field: 'source' },
+        },
       },
     },
   ]

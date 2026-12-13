@@ -406,7 +406,10 @@ points at a store with the same layout, built by the reproduce script below:
   },
   "displayDefaults": {
     "mark": "rect",
-    "encoding": { "y": { "scale": { "domainMin": 0, "domainMax": 2 } } },
+    "encoding": {
+      "y": { "scale": { "domainMin": 0, "domainMax": 2 } },
+      "color": { "field": "source" }
+    },
     "height": 420
   }
 }
@@ -424,7 +427,7 @@ where the 3' kit's reads land:
 
 <Figure caption="The pseudobulk rows at LYZ above the cells they sum, ordered by cell type and colored to match. The monocyte and cDC rows carry LYZ across the window; the other rows only at its 3' end." src="/img/scrna/percell_lyz.png" />
 
-Set two things for the per-cell rows:
+Set three things for the per-cell rows:
 
 - **Order the rows by cell type.** Thousands of rows in a few hundred pixels is
   under a pixel each, so a block is visible only if its cells are adjacent. The
@@ -433,6 +436,8 @@ Set two things for the per-cell rows:
 - **Pin the score axis.** A low `domainMax` puts one UMI a visible fraction up
   the color ramp, whereas autoscale takes its maximum from the tallest single
   cell in view
+- **Color by source.** Each row fades from white to its cell type's color as its
+  count rises, so a block reads in the hue of its pseudobulk row
 
 ## Show both tracks under the UMAP in a web page
 

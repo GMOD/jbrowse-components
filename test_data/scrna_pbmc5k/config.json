@@ -141,7 +141,10 @@
       },
       "displayDefaults": {
         "mark": "rect",
-        "encoding": { "y": { "scale": { "domainMin": 0, "domainMax": 2 } } },
+        "encoding": {
+          "y": { "scale": { "domainMin": 0, "domainMax": 2 } },
+          "color": { "field": "source" }
+        },
         "height": 420
       }
     },

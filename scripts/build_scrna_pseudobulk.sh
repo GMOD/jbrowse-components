@@ -293,8 +293,9 @@ LOCI = [
 ]
 
 # Row order, group and color, the same palette the UMAP and the pooled rows use.
-# In the density rendering a row's `color` is its own ramp, so giving each cell its
-# cell type's hue makes the blocks read in the colors of the pictures above it.
+# A heatmap coloring by source (`encoding.color: { field: 'source' }`) fades each
+# row from white to its `color`, so giving each cell its cell type's hue makes
+# the blocks read in the colors of the pictures above it.
 LINEAGE = [
     ("CD4 T", "T cell", "#1f77b4"),
     ("CD8 T", "T cell", "#279e68"),
