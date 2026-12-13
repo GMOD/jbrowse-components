@@ -246,48 +246,6 @@ function applyExtractedSettings(
 }
 
 /**
- * Widget types JBrowse no longer has, which a saved session may still hold
- * open in its drawer. They are dropped rather than held for a missing plugin
- * (`pruneUnbuildableNodes`), since no plugin brings them back: the Jobs list's
- * text-indexing progress is a toast now.
- */
-const retiredWidgetTypes = new Set(['JobsListWidget'])
-
-function isRetiredWidget(widget: unknown) {
-  return (
-    isRecord(widget) &&
-    typeof widget.type === 'string' &&
-    retiredWidgetTypes.has(widget.type)
-  )
-}
-
-function withoutRetiredWidgets(snapshot: Record<string, unknown>) {
-  const { widgets, activeWidgets } = snapshot
-  const retired = isRecord(widgets)
-    ? Object.keys(widgets).filter(id => isRetiredWidget(widgets[id]))
-    : []
-  return retired.length && isRecord(widgets)
-    ? {
-        ...snapshot,
-        widgets: Object.fromEntries(
-          Object.entries(widgets).filter(([id]) => !retired.includes(id)),
-        ),
-        ...(isRecord(activeWidgets)
-          ? {
-              activeWidgets: Object.fromEntries(
-                Object.entries(activeWidgets).filter(
-                  ([id, ref]) =>
-                    !retired.includes(id) &&
-                    !(typeof ref === 'string' && retired.includes(ref)),
-                ),
-              ),
-            }
-          : {}),
-      }
-    : snapshot
-}
-
-/**
  * Returns the snapshot by identity when nothing in it is retired, which is
  * every session this build wrote.
  *
@@ -295,13 +253,6 @@ function withoutRetiredWidgets(snapshot: Record<string, unknown>) {
  * one `view`, and a share link written by either reaches both.
  */
 export function migrateSessionSnapshot(
-  snapshot: Record<string, unknown>,
-  pluginManager: PluginManager,
-) {
-  return migrateViews(withoutRetiredWidgets(snapshot), pluginManager)
-}
-
-function migrateViews(
   snapshot: Record<string, unknown>,
   pluginManager: PluginManager,
 ): Record<string, unknown> {
