@@ -151,7 +151,7 @@ export const scrnaSpecs: ScreenshotSpec[] = [
       'scanpy==1.11.*',
       'jupyterlab==4.*',
       'ipywidgets==8.*',
-      'jbrowse-anywidget @ git+https://github.com/GMOD/jbrowse-anywidget@4d3a228b2c41f4aeed8333088ff9a7aa882d3d66',
+      'jbrowse-anywidget @ git+https://github.com/GMOD/jbrowse-anywidget@727e0084146050bdf64f417fc616926f1526aff8',
     ],
     // the transcript's first exon block in the gene track's top row
     click: { x: 450, y: 568 },
