@@ -3,7 +3,6 @@ import { useId } from 'react'
 import { ErrorBanner } from '@jbrowse/core/ui'
 import { getSession } from '@jbrowse/core/util'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
-import { addOrReplaceView } from '@jbrowse/core/util/types'
 import {
   ImportFormModes,
   ImportFormSyntenyTrackPanel,
@@ -15,7 +14,6 @@ import {
   useQuickStartState,
 } from '@jbrowse/synteny-core'
 import {
-  Alert,
   Button,
   Checkbox,
   Container,
@@ -32,10 +30,6 @@ import type { LinearSyntenyViewModel } from '../../model.ts'
 const useStyles = makeStyles()(theme => ({
   importFormContainer: {
     padding: theme.spacing(4),
-  },
-  browseInstead: {
-    marginBottom: theme.spacing(2),
-    alignItems: 'center',
   },
   // wraps rather than squeezing: a synteny view is often opened in a narrow
   // panel, and the right column holds a file uploader that has nowhere to go
@@ -141,31 +135,6 @@ const LinearSyntenyViewImportForm = observer(
         data-testid="import-form"
       >
         {model.error ? <ErrorBanner error={model.error} /> : null}
-        <Alert
-          severity="info"
-          className={classes.browseInstead}
-          action={
-            <Button
-              variant="contained"
-              size="small"
-              onClick={() => {
-                addOrReplaceView({
-                  session,
-                  typeName: 'LinearGenomeView',
-                  initialState: quick.trackId
-                    ? { assembly: quick.rows[0], tracks: [quick.trackId] }
-                    : {},
-                  replacing: model,
-                })
-              }}
-            >
-              Open linear genome view
-            </Button>
-          }
-        >
-          To browse one genome with its synteny to others, use a linear genome
-          view with a synteny track.
-        </Alert>
         <ImportFormModes
           model={model}
           quick={quick}
