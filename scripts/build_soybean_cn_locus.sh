@@ -403,8 +403,8 @@ with open('pairs.tsv', 'w') as fh:
     for up, low in zip(lanes, lanes[1:]):
         pairs = list(zip(flanks(up), flanks(low)))
         pairs += [(c, copies[low][min(i, len(copies[low]) - 1)]) for i, c in enumerate(copies[up])]
-        for (uc, us, ue), (lc, ls, le) in pairs:
-            fh.write(f'{up}\t{uc}:{us}-{ue}\t{low}\t{lc}:{ls}-{le}\n')
+        for (up_ref, up_start, up_end), (low_ref, low_start, low_end) in pairs:
+            fh.write(f'{up}\t{up_ref}:{up_start}-{up_end}\t{low}\t{low_ref}:{low_start}-{low_end}\n')
 PY
 : >adjacent.paf
 while IFS=$'\t' read -r up upper low lower; do
