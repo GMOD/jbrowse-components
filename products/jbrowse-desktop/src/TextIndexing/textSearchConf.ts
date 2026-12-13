@@ -25,14 +25,15 @@ export function createTextSearchConf(
   }
 }
 
-export function findTrackConfigsToIndex(tracks: Track[], trackIds: string[]) {
-  return trackIds
-    .map(trackId => {
-      const currentTrack = tracks.find(t => trackId === t.trackId)
-      if (!currentTrack) {
-        throw new Error(`Track not found in session for trackId ${trackId}`)
-      }
-      return currentTrack
-    })
-    .filter(track => isSupportedIndexingAdapter(track.adapter?.type))
+export function findTrackConfigToIndex(tracks: Track[], trackId: string) {
+  const track = tracks.find(t => trackId === t.trackId)
+  if (!track) {
+    throw new Error(`Track not found in session for trackId ${trackId}`)
+  }
+  if (!isSupportedIndexingAdapter(track.adapter?.type)) {
+    throw new Error(
+      `Track ${trackId} cannot be text-indexed: only GFF3, GTF, VCF and GenBank tracks can`,
+    )
+  }
+  return track
 }

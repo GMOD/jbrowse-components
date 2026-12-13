@@ -3,10 +3,19 @@ import { observable } from 'mobx'
 
 import type { NotificationLevel, SnackAction } from '../util/types/index.ts'
 
+export interface SnackbarProgress {
+  /** 0 to 1; absent while the work has no fraction to report */
+  fraction?: number
+  /** what the work is doing now, under the message */
+  detail?: string
+}
+
 export interface SnackbarMessage {
   message: string
   level?: NotificationLevel
   actions?: SnackAction[]
+  /** present on a toast that tracks running work, drawn as a progress bar */
+  progress?: SnackbarProgress
 }
 
 // an actionable toast (Undo) stacks, so each repeat keeps its own action; an
@@ -136,6 +145,31 @@ export default function SnackbarModel() {
             actions,
           })
           return self.snackbarMessages.at(-1)
+        },
+        /**
+         * #action
+         * A toast for work that runs for a while, which stays until
+         * `removeSnackbarEntry` takes it down and draws the progress that
+         * `setSnackbarProgress` reports. It goes under the toasts already
+         * showing, so a notice is never hidden behind it.
+         */
+        notifyProgress(message: string, actions?: SnackAction[]) {
+          self.snackbarMessages.unshift({
+            message,
+            level: 'info',
+            actions,
+            progress: {},
+          })
+          return self.snackbarMessages[0]!
+        },
+        /**
+         * #action
+         */
+        setSnackbarProgress(
+          entry: SnackbarMessage,
+          progress: SnackbarProgress,
+        ) {
+          entry.progress = progress
         },
         /**
          * #action

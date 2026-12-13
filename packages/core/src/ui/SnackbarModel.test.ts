@@ -94,3 +94,30 @@ test('a plain toast neither replaces nor dismisses a same-text Undo toast', () =
     jest.useRealTimers()
   }
 })
+
+test('a progress toast goes under the notices already showing and stays until removed', () => {
+  jest.useFakeTimers()
+  try {
+    const model = SnackbarModel().create()
+    model.notify('Track added', 'warning')
+    const entry = model.notifyProgress('Indexing genes')
+    expect(model.snackbarMessages.at(-1)!.message).toBe('Track added')
+
+    model.removeSnackbarMessage('Track added')
+    jest.advanceTimersByTime(60_000)
+    expect(model.snackbarMessages.map(m => m.message)).toEqual([
+      'Indexing genes',
+    ])
+
+    model.setSnackbarProgress(entry, { fraction: 0.5, detail: 'half way' })
+    expect(model.snackbarMessages[0]!.progress).toEqual({
+      fraction: 0.5,
+      detail: 'half way',
+    })
+
+    model.removeSnackbarEntry(entry)
+    expect(model.snackbarMessages).toHaveLength(0)
+  } finally {
+    jest.useRealTimers()
+  }
+})

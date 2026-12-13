@@ -41,5 +41,6 @@ export {
 export { indexGff3 } from './types/gff3Adapter.ts'
 export { indexGtf } from './types/gtfAdapter.ts'
 export { indexVcf } from './types/vcfAdapter.ts'
+export { indexingSource } from './indexFiles.ts'
 export type { TrackIndexProgress } from './indexFiles.ts'
 export { writeTrixIndex } from './writeTrixIndex.ts'

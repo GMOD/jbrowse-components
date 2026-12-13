@@ -948,9 +948,9 @@ async function main(): Promise<void> {
   await procedureFrame(driver, 'desktop-add-track-steps.png', 1)
   await clickAddTrackButton(driver) // shows track + closes widget
   await waitForAppReady(driver) // the GFF3 track fetches and paints
-  // Adding a GFF3 also kicks off name indexing, which opens the jobs list and
-  // raises a toast. The subject here is the track, and the drawer narrows the
-  // view besides, so both go before the frame is taken and the view is left to
+  // Adding a GFF3 also kicks off name indexing, which raises a progress toast.
+  // The subject here is the track, so the toast and any open drawer, which
+  // narrows the view, go before the frame is taken and the view is left to
   // settle at its full width.
   await hideAllWidgets(driver)
   await hideSnackbars(driver)

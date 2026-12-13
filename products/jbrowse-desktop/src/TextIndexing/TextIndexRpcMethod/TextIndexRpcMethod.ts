@@ -1,7 +1,7 @@
 import RpcMethodType from '@jbrowse/core/pluggableElementTypes/RpcMethodType'
-import { checkAbortSignal } from '@jbrowse/core/util/aborting'
+import { defaultIndexingPolicy } from '@jbrowse/text-indexing-core'
 
-import { indexTracks } from '../indexTracks.ts'
+import { indexTrack } from '../indexTrack.ts'
 
 import type { RpcExecuteArgs } from '@jbrowse/core/rpc/RpcRegistry'
 import type { IndexingPolicy, Track } from '@jbrowse/text-indexing-core'
@@ -12,16 +12,18 @@ import type { IndexingPolicy, Track } from '@jbrowse/text-indexing-core'
 // fraction, so the indexer could only ever say what it was doing and never how
 // far in it was, on the one operation in the app that runs for minutes.
 interface TextIndexRpcMethodArgs {
-  outLocation: string
+  /** the directory each track's index directory is made under */
+  indexRoot: string
   policy?: IndexingPolicy
-  tracks: Track[]
+  track: Track
 }
 
 declare module '@jbrowse/core/rpc/RpcRegistry' {
   interface RpcRegistry {
     TextIndexRpcMethod: {
       args: TextIndexRpcMethodArgs
-      return: void
+      /** the directory holding the track's `trix/` files */
+      return: string
     }
   }
 }
@@ -30,13 +32,11 @@ export class TextIndexRpcMethod extends RpcMethodType<'TextIndexRpcMethod'> {
   name = 'TextIndexRpcMethod' as const
 
   async execute(args: RpcExecuteArgs<'TextIndexRpcMethod'>) {
-    const { tracks, outLocation, policy, signal, statusCallback } = args
-
-    checkAbortSignal(signal)
-    await indexTracks({
-      outDir: outLocation,
-      tracks,
-      policy,
+    const { track, indexRoot, policy, signal, statusCallback } = args
+    return indexTrack({
+      track,
+      indexRoot,
+      policy: policy ?? defaultIndexingPolicy,
       statusCallback,
       signal,
     })

@@ -107,6 +107,33 @@ test('a session this build wrote comes back by identity', () => {
   expect(migrate(noViews)).toBe(noViews)
 })
 
+test('a Jobs list left open in the drawer is dropped, and the other widgets kept', () => {
+  const snap = {
+    name: 'desktop session',
+    widgets: {
+      JobsList: { id: 'JobsList', type: 'JobsListWidget' },
+      hierarchicalTrackSelector: {
+        id: 'hierarchicalTrackSelector',
+        type: 'HierarchicalTrackSelectorWidget',
+      },
+    },
+    activeWidgets: {
+      hierarchicalTrackSelector: 'hierarchicalTrackSelector',
+      JobsList: 'JobsList',
+    },
+  }
+  expect(migrate(snap)).toEqual({
+    name: 'desktop session',
+    widgets: {
+      hierarchicalTrackSelector: {
+        id: 'hierarchicalTrackSelector',
+        type: 'HierarchicalTrackSelectorWidget',
+      },
+    },
+    activeWidgets: { hierarchicalTrackSelector: 'hierarchicalTrackSelector' },
+  })
+})
+
 test('a retired instance loads as its successor, under the id the successor mints', () => {
   const result = migrate(
     lgv([

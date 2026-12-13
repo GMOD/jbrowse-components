@@ -1,0 +1,105 @@
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+
+import { indexTrack } from './indexTrack.ts'
+
+import type { Track } from '@jbrowse/text-indexing-core'
+
+const gff3 = (name: string) =>
+  `##gff-version 3\nctgA\tsrc\tgene\t100\t900\t.\t+\t.\tID=g1;Name=${name}\n`
+
+let dir: string
+let indexRoot: string
+let gffPath: string
+
+beforeEach(() => {
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jb-index-track-'))
+  indexRoot = path.join(dir, 'nameIndices')
+  gffPath = path.join(dir, 'genes.gff3')
+  fs.writeFileSync(gffPath, gff3('EDEN'))
+})
+
+afterEach(() => {
+  fs.rmSync(dir, { recursive: true, force: true })
+})
+
+function track(): Track {
+  return {
+    trackId: 'genes',
+    assemblyNames: ['volvox'],
+    adapter: {
+      type: 'Gff3Adapter',
+      gffLocation: { localPath: gffPath, locationType: 'LocalPathLocation' },
+    },
+  }
+}
+
+const policy = { attributes: ['Name', 'ID'] }
+
+function ixOf(outDir: string) {
+  return fs.readFileSync(path.join(outDir, 'trix', 'genes-index.ix'), 'utf8')
+}
+
+test('an index lands in a directory of its own under the root', async () => {
+  const outDir = await indexTrack({ track: track(), indexRoot, policy })
+
+  expect(path.dirname(outDir)).toBe(indexRoot)
+  expect(path.basename(outDir)).toMatch(/^trix-[0-9a-f]{16}$/)
+  expect(ixOf(outDir)).toContain('eden')
+  expect(fs.readdirSync(indexRoot)).toEqual([path.basename(outDir)])
+})
+
+test('indexing an unchanged file again finds the finished index without reading it', async () => {
+  const first = await indexTrack({ track: track(), indexRoot, policy })
+  const statusCallback = jest.fn()
+  const second = await indexTrack({
+    track: track(),
+    indexRoot,
+    policy,
+    statusCallback,
+  })
+
+  expect(second).toBe(first)
+  expect(statusCallback).not.toHaveBeenCalled()
+  expect(fs.readdirSync(indexRoot)).toHaveLength(1)
+})
+
+test('a changed file gets a new directory and leaves the old one for whoever points at it', async () => {
+  const first = await indexTrack({ track: track(), indexRoot, policy })
+  fs.writeFileSync(gffPath, gff3('ApoL1'))
+  fs.utimesSync(gffPath, new Date(), new Date(Date.now() + 10_000))
+  const second = await indexTrack({ track: track(), indexRoot, policy })
+
+  expect(second).not.toBe(first)
+  expect(ixOf(second)).toContain('apol1')
+  expect(ixOf(first)).toContain('eden')
+})
+
+test('a different policy gets a different directory', async () => {
+  const first = await indexTrack({ track: track(), indexRoot, policy })
+  const second = await indexTrack({
+    track: track(),
+    indexRoot,
+    policy: { attributes: ['ID'] },
+  })
+
+  expect(second).not.toBe(first)
+})
+
+test('a cancelled run leaves nothing a later run could take for an index', async () => {
+  const controller = new AbortController()
+  await expect(
+    indexTrack({
+      track: track(),
+      indexRoot,
+      policy,
+      signal: controller.signal,
+      statusCallback: () => {
+        controller.abort()
+      },
+    }),
+  ).rejects.toThrow()
+
+  expect(fs.readdirSync(indexRoot)).toEqual([])
+})

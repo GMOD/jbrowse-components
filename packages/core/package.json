@@ -336,7 +336,8 @@
     "./util/virtualRange": "./src/util/virtualRange.ts",
     "./util/wheelZoom": "./src/util/wheelZoom.ts",
     "./util/whenViewSettled": "./src/util/whenViewSettled.ts",
-    "./util/withLaunchInput": "./src/util/withLaunchInput.ts"
+    "./util/withLaunchInput": "./src/util/withLaunchInput.ts",
+    "./version": "./src/version.ts"
   },
   "files": [
     "esm"
@@ -702,7 +703,8 @@
       "./util/virtualRange": "./esm/util/virtualRange.js",
       "./util/wheelZoom": "./esm/util/wheelZoom.js",
       "./util/whenViewSettled": "./esm/util/whenViewSettled.js",
-      "./util/withLaunchInput": "./esm/util/withLaunchInput.js"
+      "./util/withLaunchInput": "./esm/util/withLaunchInput.js",
+      "./version": "./esm/version.js"
     }
   },
   "sideEffects": false

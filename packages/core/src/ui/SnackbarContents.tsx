@@ -8,10 +8,12 @@ import {
   Button,
   IconButton,
   Snackbar as MUISnackbar,
+  Typography,
 } from '@mui/material'
 import { observer } from 'mobx-react'
 
 import { makeStyles } from '../util/tss-react/index.ts'
+import StatusProgressBar from './StatusProgressBar.tsx'
 
 import type { SnackbarMessage } from './SnackbarModel.tsx'
 
@@ -25,6 +27,10 @@ const useStyles = makeStyles()({
     maxHeight: 200,
     overflowY: 'auto',
   },
+  progress: {
+    marginTop: 8,
+    minWidth: 240,
+  },
 })
 
 const SnackbarContents = observer(function SnackbarContents({
@@ -35,7 +41,7 @@ const SnackbarContents = observer(function SnackbarContents({
   contents: SnackbarMessage
 }) {
   const { classes } = useStyles()
-  const { actions } = contents
+  const { actions, progress } = contents
   const level = contents.level ?? 'warning'
   return (
     <MUISnackbar
@@ -78,6 +84,18 @@ const SnackbarContents = observer(function SnackbarContents({
         data-testid={`snackbar-${level}`}
       >
         <div className={classes.message}>{contents.message}</div>
+        {progress ? (
+          <>
+            <StatusProgressBar
+              className={classes.progress}
+              label={contents.message}
+              fraction={progress.fraction}
+            />
+            {progress.detail ? (
+              <Typography variant="body2">{progress.detail}</Typography>
+            ) : null}
+          </>
+        ) : null}
       </Alert>
     </MUISnackbar>
   )

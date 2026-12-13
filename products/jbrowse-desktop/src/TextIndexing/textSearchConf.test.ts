@@ -2,7 +2,7 @@ import path from 'node:path'
 
 import {
   createTextSearchConf,
-  findTrackConfigsToIndex,
+  findTrackConfigToIndex,
 } from './textSearchConf.ts'
 
 describe('createTextSearchConf', () => {
@@ -50,19 +50,13 @@ describe('createTextSearchConf', () => {
   })
 })
 
-describe('findTrackConfigsToIndex', () => {
+describe('findTrackConfigToIndex', () => {
   const tracks = [
     {
       trackId: 'gff-track',
       name: 'GFF Track',
       assemblyNames: ['hg19', 'hg38'],
       adapter: { type: 'Gff3Adapter' },
-    },
-    {
-      trackId: 'vcf-track',
-      name: 'VCF Track',
-      assemblyNames: ['hg38'],
-      adapter: { type: 'VcfTabixAdapter' },
     },
     {
       trackId: 'unsupported-track',
@@ -72,22 +66,21 @@ describe('findTrackConfigsToIndex', () => {
     },
   ]
 
-  it('throws when a requested trackId is not in the track list', () => {
-    expect(() => findTrackConfigsToIndex(tracks, ['nonexistent'])).toThrow(
+  it('throws when the trackId is not in the track list', () => {
+    expect(() => findTrackConfigToIndex(tracks, 'nonexistent')).toThrow(
       'Track not found in session for trackId nonexistent',
     )
   })
 
-  it('returns all matching supported tracks when no assembly filter given', () => {
-    const result = findTrackConfigsToIndex(tracks, ['gff-track', 'vcf-track'])
-    expect(result.map(t => t.trackId)).toEqual(['gff-track', 'vcf-track'])
+  it('returns a supported track', () => {
+    expect(findTrackConfigToIndex(tracks, 'gff-track').trackId).toBe(
+      'gff-track',
+    )
   })
 
-  it('excludes tracks with unsupported adapter types', () => {
-    const result = findTrackConfigsToIndex(tracks, [
-      'gff-track',
-      'unsupported-track',
-    ])
-    expect(result.map(t => t.trackId)).toEqual(['gff-track'])
+  it('throws for a track whose adapter cannot be indexed', () => {
+    expect(() => findTrackConfigToIndex(tracks, 'unsupported-track')).toThrow(
+      'cannot be text-indexed',
+    )
   })
 })

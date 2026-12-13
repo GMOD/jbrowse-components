@@ -1,3 +1,6 @@
+import path from 'node:path'
+
+import SnackbarModel from '@jbrowse/core/ui/SnackbarModel'
 import { checkAbortSignal } from '@jbrowse/core/util/aborting'
 import { destroy, types } from '@jbrowse/mobx-state-tree'
 import { when } from 'mobx'
@@ -5,12 +8,15 @@ import { when } from 'mobx'
 import jobsModelFactory from './indexJobsModel.ts'
 
 import type { TextJobsEntry } from './indexJobsModel.ts'
-import type { JobInput, JobState, JobsListModel } from '@jbrowse/app-core'
+import type { Instance } from '@jbrowse/mobx-state-tree'
 import type { Track } from '@jbrowse/text-indexing-core'
 
 interface RpcArgs {
   signal: AbortSignal
+  indexRoot: string
 }
+
+const OUT_DIR = '/userData/nameIndices/trix-0123456789abcdef'
 
 // invokeIpc reaches the main process for the userData directory; the RPC that
 // would write under it is stubbed too, so a run touches no disk.
@@ -20,48 +26,30 @@ jest.mock('./ipc.ts', () => ({
 
 const JobsManager = jobsModelFactory()
 
-// Every method of the widget this model drives. Naming them against the
-// published JobsListModel is what keeps the fake below honest: rename one,
-// drop one, or change what it takes, and this stops compiling rather than
-// passing against a fake that no longer resembles the widget. Only the returns
-// are loosened to void — the model discards all of them (the widget hands back
-// the Job it filed), so pinning them here would buy nothing and force the fake
-// to build MST nodes.
-type JobsListApi = {
-  [K in keyof Pick<JobsListModel, 'addJob' | 'updateJobStatus'>]: (
-    ...args: Parameters<JobsListModel[K]>
-  ) => void
+// the real snackbar, so the toasts a user would see are what these read
+function makeSession(tracks: Track[]) {
+  return types
+    .compose(SnackbarModel(), types.model({}))
+    .views(() => ({
+      get trackBasesById() {
+        return new Map(tracks.map(t => [t.trackId, t]))
+      },
+    }))
+    .create()
 }
 
-// Records the cards a user would see, keyed by name the way the real widget
-// files them, without pulling its MST model into a desktop unit test.
-function makeJobsListFake() {
-  const jobs: JobInput[] = []
-  const api: JobsListApi = {
-    addJob: ({ name, ...fields }) => {
-      const job = jobs.find(j => j.name === name)
-      if (job) {
-        Object.assign(job, fields)
-      } else {
-        jobs.push({ name, ...fields })
-      }
-    },
-    updateJobStatus: (name, statusMessage, progressPct) => {
-      const job = jobs.find(j => j.name === name)
-      if (job) {
-        Object.assign(job, { statusMessage, progressPct })
-      }
-    },
-  }
-  const inState = (state: JobState) => jobs.filter(j => j.state === state)
-  const card = (name: string) => jobs.find(j => j.name === name)!
-  return { ...api, jobs, inState, card }
-}
+type Session = Instance<ReturnType<typeof makeSession>>
+
+const sessions: Session[] = []
 
 // the error paths console.error on purpose; the spies that silence them are
-// per-test, so they must not leak into the tests that follow
+// per-test, so they must not leak into the tests that follow. Destroying the
+// session clears a success toast's dismiss timer.
 afterEach(() => {
   jest.restoreAllMocks()
+  for (const session of sessions.splice(0)) {
+    destroy(session)
+  }
 })
 
 function makeTrack(trackId: string, adapterType: string): Track {
@@ -85,26 +73,13 @@ function makeEntry(overrides: Partial<TextJobsEntry> = {}): TextJobsEntry {
 
 function setup({
   tracks = [makeTrack('t1', 'Gff3TabixAdapter')],
-  call = jest.fn().mockResolvedValue(undefined),
+  call = jest.fn().mockResolvedValue(OUT_DIR),
 }: {
   tracks?: Track[]
   call?: jest.Mock
 } = {}) {
-  // getOrCreateJobsListWidget finds this rather than calling addWidget, which
-  // is the seam the model reaches the widget through
-  const widget = makeJobsListFake()
-  const session = {
-    rpcManager: {},
-    configuration: {},
-    widgets: new Map([['JobsList', widget]]),
-    showWidget: jest.fn(),
-    addWidget: jest.fn(),
-    notify: jest.fn(),
-    notifyError: jest.fn(),
-    get trackBasesById() {
-      return new Map(tracks.map(t => [t.trackId, t]))
-    },
-  }
+  const session = makeSession(tracks)
+  sessions.push(session)
 
   // replace-by-index, not a mutation of the found entry, so this fake
   // exercises the identity change the hydration cache (ADR-031) needs to see
@@ -130,9 +105,10 @@ function setup({
   return {
     root,
     jobsManager,
-    widget,
     session,
     call,
+    progressToast: () => session.snackbarMessages.find(m => m.progress),
+    messages: () => session.snackbarMessages.map(m => m.message),
     drained: () => when(() => jobsManager.jobsQueue.length === 0),
   }
 }
@@ -147,8 +123,10 @@ function heldCall() {
   const finishers: (() => void)[] = []
   const call = jest.fn(
     () =>
-      new Promise<void>(resolve => {
-        finishers.push(resolve)
+      new Promise<string>(resolve => {
+        finishers.push(() => {
+          resolve(OUT_DIR)
+        })
       }),
   )
   return {
@@ -159,62 +137,72 @@ function heldCall() {
   }
 }
 
-test('reportStatus turns the worker’s byte counts into a human status', () => {
-  const { jobsManager, widget } = setup()
-  widget.addJob({ name: 't1', state: 'running' })
-  const card = widget.card('t1')
+test('the toast turns the worker’s byte counts into a human status', async () => {
+  const { call, finish } = heldCall()
+  const { jobsManager, progressToast, drained } = setup({ call })
+  jobsManager.queueJob(makeEntry())
+  await flush()
 
-  jobsManager.reportStatus('t1', {
+  jobsManager.reportStatus({
     message: 'Indexing files',
     current: 5000,
     total: 20000,
   })
-  expect(card.statusMessage).toBe('Indexing files: 5.0 kB / 20.0 kB')
-  expect(card.progressPct).toBe(25)
+  expect(progressToast()!.progress).toEqual({
+    fraction: 0.25,
+    detail: 'Indexing files: 5.0 kB / 20.0 kB',
+  })
 
   // no total yet: report what has been read rather than a bogus denominator,
   // and leave the bar indeterminate
-  jobsManager.reportStatus('t1', {
+  jobsManager.reportStatus({
     message: 'Indexing files',
     current: 5000,
     total: 0,
   })
-  expect(card.statusMessage).toBe('Indexing files: 5.0 kB')
-  expect(card.progressPct).toBeUndefined()
+  expect(progressToast()!.progress).toEqual({
+    fraction: undefined,
+    detail: 'Indexing files: 5.0 kB',
+  })
 
   // a plain string is already the message, and carries no fraction
-  jobsManager.reportStatus('t1', {
-    message: 'Indexing files',
-    current: 20000,
-    total: 20000,
+  jobsManager.reportStatus('Sorting and writing index')
+  expect(progressToast()!.progress).toEqual({
+    fraction: undefined,
+    detail: 'Sorting and writing index',
   })
-  expect(card.progressPct).toBe(100)
-  jobsManager.reportStatus('t1', 'Sorting and writing index')
-  expect(card.statusMessage).toBe('Sorting and writing index')
-  expect(card.progressPct).toBeUndefined()
+
+  finish()
+  await drained()
 })
 
-test('re-indexing keeps the track’s own indexing policy', async () => {
+test('the worker is given the index root and the track, and its directory lands on the conf', async () => {
   const track = {
     ...makeTrack('t1', 'Gff3TabixAdapter'),
     textSearching: { indexingFeatureTypesToInclude: ['gene', 'mRNA'] },
   }
   const tracks = [track]
-  const { jobsManager, drained } = setup({ tracks })
+  const { jobsManager, call, drained } = setup({ tracks })
   jobsManager.queueJob(makeEntry())
   await drained()
 
+  expect(call.mock.calls[0]![2]).toMatchObject({
+    indexRoot: path.join('/userData', 'nameIndices'),
+    track: { trackId: 't1' },
+    policy: { attributes: ['Name', 'ID'], exclude: ['CDS', 'exon'] },
+  })
+  // re-indexing keeps the track's own indexing policy
   expect(tracks[0]!.textSearching).toMatchObject({
     indexingFeatureTypesToInclude: ['gene', 'mRNA'],
     textSearchAdapter: {
-      ixFilePath: { localPath: expect.stringMatching(/t1-index\.ix$/) },
+      ixFilePath: { localPath: path.join(OUT_DIR, 'trix', 't1-index.ix') },
     },
   })
 })
 
-test('jobs run one at a time, in the order they were queued', async () => {
+test('jobs run one at a time, in order, and a finished one’s notice shows over the next one’s progress', async () => {
   const { call, finish } = heldCall()
-  const { jobsManager, widget, drained } = setup({
+  const { jobsManager, session, progressToast, messages, drained } = setup({
     tracks: [
       makeTrack('t1', 'Gff3TabixAdapter'),
       makeTrack('t2', 'Gff3TabixAdapter'),
@@ -224,45 +212,34 @@ test('jobs run one at a time, in the order they were queued', async () => {
   jobsManager.queueJob(makeEntry({ label: 'Volvox genes' }))
   jobsManager.queueJob(makeEntry({ trackId: 't2' }))
 
-  expect(widget.card('t1')).toMatchObject({
-    state: 'running',
-    label: 'Volvox genes',
+  expect(progressToast()).toMatchObject({
+    message: 'Indexing Volvox genes',
+    progress: { detail: '1 more queued' },
   })
-  expect(widget.card('t2').state).toBe('queued')
 
   await flush()
   finish()
   await flush()
-  expect(widget.card('t1').state).toBe('finished')
-  expect(widget.card('t2').state).toBe('running')
+  expect(progressToast()!.message).toBe('Indexing t2')
+  expect(session.snackbarMessages.at(-1)!.message).toBe(
+    'Indexed track Volvox genes',
+  )
 
   finish()
   await drained()
-  expect(widget.inState('finished').map(j => j.name)).toEqual(['t1', 't2'])
-})
-
-// the drawer is opened by the click that queued the job, and not again when it
-// starts or finishes: a queue of several tracks otherwise took the drawer back
-// from whatever the user had opened since, once per transition
-test('only queueing opens the Jobs list', async () => {
-  const { jobsManager, widget, session, drained } = setup()
-  jobsManager.queueJob(makeEntry())
-  await drained()
-
-  expect(session.showWidget).toHaveBeenCalledTimes(1)
-  expect(session.showWidget).toHaveBeenCalledWith(widget)
+  expect(call).toHaveBeenCalledTimes(2)
+  expect(progressToast()).toBeUndefined()
+  expect(messages()).toEqual(['Indexed track Volvox genes', 'Indexed track t2'])
 })
 
 test('queueing a track that is already running files it once and leaves it running', async () => {
   const { call, finish } = heldCall()
-  const { jobsManager, widget, drained } = setup({ call })
+  const { jobsManager, session, drained } = setup({ call })
   jobsManager.queueJob(makeEntry({ label: 'Volvox genes' }))
   jobsManager.queueJob(makeEntry({ label: 'Volvox genes' }))
 
   expect(jobsManager.jobsQueue).toHaveLength(1)
-  expect(widget.jobs).toEqual([
-    expect.objectContaining({ state: 'running', label: 'Volvox genes' }),
-  ])
+  expect(session.snackbarMessages).toHaveLength(1)
 
   await flush()
   finish()
@@ -273,68 +250,63 @@ test('queueing a track that is already running files it once and leaves it runni
 test('a successful run writes the index and says so', async () => {
   const tracks = [makeTrack('t1', 'Gff3TabixAdapter')]
   const originalT1 = tracks[0]
-  const { jobsManager, widget, session, drained } = setup({ tracks })
+  const { jobsManager, messages, drained } = setup({ tracks })
   jobsManager.queueJob(makeEntry({ label: 'Volvox genes' }))
   await drained()
 
-  // one card throughout: queued -> running -> finished, never two of them
-  expect(widget.jobs).toEqual([
-    expect.objectContaining({ state: 'finished', statusMessage: 'Done' }),
-  ])
-  expect(session.notify).toHaveBeenCalledWith(
-    'Indexed track Volvox genes',
-    'success',
-  )
+  expect(messages()).toEqual(['Indexed track Volvox genes'])
   expect(tracks[0]!.textSearching).toBeDefined()
   // replaced, not mutated (ADR-031's hydration cache keys on object identity)
   expect(tracks[0]).not.toBe(originalT1)
   expect(jobsManager.controller).toBeUndefined()
 })
 
-// an unsupported adapter is filtered out before the RPC, and must not get a
-// success notice or a textSearchAdapter pointing at an .ix that was never
-// written
-test('a track whose adapter cannot be indexed gets no index and no notice', async () => {
+test('a track whose adapter cannot be indexed gets no index and says why', async () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {})
   const tracks = [makeTrack('t1', 'BamAdapter')]
-  const { jobsManager, session, call, drained } = setup({ tracks })
+  const { jobsManager, session, call, messages, drained } = setup({ tracks })
   jobsManager.queueJob(makeEntry())
   await drained()
 
-  expect(call.mock.calls[0]![2].tracks).toEqual([])
-  expect(session.notify).not.toHaveBeenCalled()
+  expect(call).not.toHaveBeenCalled()
   expect(tracks[0]!.textSearching).toBeUndefined()
+  expect(messages()).toEqual([
+    expect.stringContaining('cannot be text-indexed'),
+  ])
+  expect(session.snackbarMessages[0]!.level).toBe('error')
 })
 
 // The run takes minutes, and the track it was indexing can be deleted inside
 // them: there is then nothing to write the textSearchAdapter onto, so saying it
 // was indexed named a track that is gone and an .ix nothing points at.
-test('a track deleted while the run was going gets no success notice', async () => {
+test('a track deleted while the run was going gets no notice', async () => {
   const tracks = [makeTrack('t1', 'Gff3TabixAdapter')]
   const { jobsManager, session, drained } = setup({
     tracks,
     call: jest.fn().mockImplementation(() => {
       tracks.length = 0
-      return Promise.resolve(undefined)
+      return Promise.resolve(OUT_DIR)
     }),
   })
   jobsManager.queueJob(makeEntry())
   await drained()
 
-  expect(session.notify).not.toHaveBeenCalled()
-  expect(session.notifyError).not.toHaveBeenCalled()
+  expect(session.snackbarMessages).toHaveLength(0)
 })
 
 test('a job naming a since-deleted track is dequeued, not left stuck', async () => {
   jest.spyOn(console, 'error').mockImplementation(() => {})
-  const { jobsManager, widget, session, call, drained } = setup({ tracks: [] })
+  const { jobsManager, session, call, progressToast, drained } = setup({
+    tracks: [],
+  })
   jobsManager.queueJob(makeEntry())
   await drained()
 
-  // findTrackConfigsToIndex throws before the RPC, inside the try, so the job
+  // findTrackConfigToIndex throws before the RPC, inside the try, so the job
   // is reported and dequeued rather than holding the head of the queue
   expect(call).not.toHaveBeenCalled()
-  expect(widget.inState('aborted').map(j => j.name)).toEqual(['t1'])
-  expect(session.notifyError).toHaveBeenCalled()
+  expect(progressToast()).toBeUndefined()
+  expect(session.snackbarMessages.map(m => m.level)).toEqual(['error'])
 })
 
 // "Return to start screen", a session swap and quitting all destroy the root a
@@ -345,13 +317,13 @@ test('a job naming a since-deleted track is dequeued, not left stuck', async () 
 test.each([
   [
     'resolves',
-    (resolve: () => void) => {
-      resolve()
+    (resolve: (dir: string) => void) => {
+      resolve(OUT_DIR)
     },
   ],
   [
     'rejects',
-    (_resolve: () => void, reject: (e: unknown) => void) => {
+    (_resolve: (dir: string) => void, reject: (e: unknown) => void) => {
       reject(new Error('worker terminated'))
     },
   ],
@@ -359,10 +331,10 @@ test.each([
   'a run whose tree is destroyed mid-RPC stops rather than throwing (%s)',
   async (_name, release) => {
     let settle: (() => void) | undefined
-    const { jobsManager, root, session } = setup({
+    const { jobsManager, root, messages } = setup({
       call: jest.fn().mockImplementation(
         () =>
-          new Promise<void>((resolve, reject) => {
+          new Promise<string>((resolve, reject) => {
             settle = () => {
               release(resolve, reject)
             }
@@ -377,84 +349,51 @@ test.each([
     settle!()
 
     await expect(running).resolves.toBeUndefined()
-    expect(session.notify).not.toHaveBeenCalled()
-    expect(session.notifyError).not.toHaveBeenCalled()
+    expect(messages()).toEqual(['Indexing t1'])
   },
 )
 
 test('the error notification offers a Retry that runs the job again', async () => {
   jest.spyOn(console, 'error').mockImplementation(() => {})
   const tracks: Track[] = []
-  const { jobsManager, widget, session, call, drained } = setup({ tracks })
+  const { jobsManager, session, call, messages, drained } = setup({ tracks })
   jobsManager.queueJob(makeEntry({ label: 'Volvox genes' }))
   await drained()
-  expect(widget.card('t1').state).toBe('aborted')
 
-  const action = session.notifyError.mock.calls[0]![3]
-  expect(action.name).toBe('Retry')
+  const retry = session.snackbarMessages[0]!.actions!.find(
+    a => a.name === 'Retry',
+  )!
+  session.removeSnackbarEntry(session.snackbarMessages[0])
 
   tracks.push(makeTrack('t1', 'Gff3TabixAdapter'))
-  action.onClick()
+  retry.onClick()
   await drained()
 
   expect(call).toHaveBeenCalledTimes(1)
-  expect(widget.card('t1')).toMatchObject({
-    state: 'finished',
-    label: 'Volvox genes',
-  })
+  expect(messages()).toEqual(['Indexed track Volvox genes'])
 })
 
-test('Cancel on a running job aborts its RPC and reports a cancellation', async () => {
+test('Cancel on the toast aborts the RPC and reports a cancellation', async () => {
   // the real RPC method checks the signal before it does anything, so the fake
   // has to as well or a cancel looks like a success here and nowhere else
-  let cancelCard = () => {}
+  let pressCancel = () => {}
   const call = jest.fn((_sessionId: string, _method: string, args: RpcArgs) => {
-    cancelCard()
+    pressCancel()
     checkAbortSignal(args.signal)
-    return Promise.resolve()
+    return Promise.resolve(OUT_DIR)
   })
-  const { jobsManager, widget, session, drained } = setup({ call })
-  cancelCard = () => {
-    widget.card('t1').cancelCallback!()
+  const { jobsManager, session, progressToast, drained } = setup({ call })
+  pressCancel = () => {
+    progressToast()!
+      .actions!.find(a => a.name === 'Cancel')!
+      .onClick()
   }
 
   jobsManager.queueJob(makeEntry())
   await drained()
 
-  expect(session.notify).toHaveBeenCalledWith('Cancelled indexing t1', 'info')
-  expect(session.notifyError).not.toHaveBeenCalled()
-  expect(widget.card('t1')).toMatchObject({
-    state: 'aborted',
-    statusMessage: 'Cancelled',
-  })
+  expect(session.snackbarMessages.map(m => [m.message, m.level])).toEqual([
+    ['Cancelled indexing t1', 'info'],
+  ])
   expect(jobsManager.controller).toBeUndefined()
-})
-
-test('Cancel on a queued job drops it and leaves the running one alone', async () => {
-  const { call, finish } = heldCall()
-  const { jobsManager, widget, drained } = setup({
-    tracks: [
-      makeTrack('t1', 'Gff3TabixAdapter'),
-      makeTrack('t2', 'Gff3TabixAdapter'),
-    ],
-    call,
-  })
-  jobsManager.queueJob(makeEntry())
-  jobsManager.queueJob(makeEntry({ trackId: 't2' }))
-  await flush()
-
-  widget.card('t2').cancelCallback!()
-
-  expect(jobsManager.jobsQueue.map(j => j.trackId)).toEqual(['t1'])
-  expect(widget.card('t2')).toMatchObject({
-    state: 'aborted',
-    statusMessage: 'Cancelled',
-  })
-  expect(widget.card('t1').state).toBe('running')
-  expect(jobsManager.controller?.signal.aborted).toBe(false)
-
-  finish()
-  await drained()
-  expect(call).toHaveBeenCalledTimes(1)
-  expect(widget.card('t1').state).toBe('finished')
 })

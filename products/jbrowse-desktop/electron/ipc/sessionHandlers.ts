@@ -381,11 +381,10 @@ export function registerSessionHandlers(
     // Every directory of app-generated files, each of them one nothing else ever
     // prunes. faiDir: indexFasta writes one .fai per FASTA opened, its name
     // carrying a timestamp, so re-opening the same file writes another.
-    // nameIndicesDir: every text-indexing run writes a whole trix-<timestamp>
-    // directory, re-indexing the same track included, and those run to hundreds
-    // of megabytes for a large GFF — the biggest thing a reset used to leave
-    // behind, and the one nothing in the app could remove. All of it is derived
-    // from the user's own files and rebuilt on demand.
+    // nameIndicesDir: each version of each indexed file gets its own
+    // trix-<hash> directory, kept while a session may point at it, and those
+    // run to hundreds of megabytes for a large GFF. All of it is derived from
+    // the user's own files and rebuilt on demand.
     const generatedDirs = [
       paths.autosaveDir,
       paths.thumbnailDir,

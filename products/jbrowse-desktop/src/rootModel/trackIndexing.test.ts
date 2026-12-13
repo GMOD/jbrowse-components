@@ -1,4 +1,3 @@
-import fs from 'node:fs'
 import path from 'node:path'
 
 import PluginManager from '@jbrowse/core/PluginManager'
@@ -102,7 +101,6 @@ beforeEach(() => {
   jest.useFakeTimers()
   mockInvokeIpc.mockReset()
   mockInvokeIpc.mockResolvedValue('/userData')
-  jest.spyOn(fs, 'mkdirSync').mockImplementation(() => undefined)
 })
 
 afterEach(() => {
@@ -113,7 +111,7 @@ afterEach(() => {
 function spyOnRpc(root: ReturnType<typeof createRoot>) {
   rpcCall = jest
     .spyOn(root.jbrowse.rpcManager, 'call')
-    .mockResolvedValue(undefined)
+    .mockResolvedValue('/userData/nameIndices/trix-0123456789abcdef')
 }
 
 test('indexing a session track writes the index into its session entry', async () => {

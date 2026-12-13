@@ -1,6 +1,5 @@
 import path from 'node:path'
 
-import { getOrCreateJobsListWidget } from '@jbrowse/app-core'
 import {
   formatBytes,
   statusFraction,
@@ -13,15 +12,16 @@ import { observable, toJS } from 'mobx'
 import { NAME_INDICES_DIR } from '../electron/ipc/channelTypes.ts'
 import {
   createTextSearchConf,
-  findTrackConfigsToIndex,
+  findTrackConfigToIndex,
 } from './TextIndexing/textSearchConf.ts'
 import { invokeIpc } from './ipc.ts'
 
 import type { DesktopRootModel } from './rootModel/rootModel.ts'
 import type { TrackConfigEntry } from '@jbrowse/core/configuration'
 import type RpcManager from '@jbrowse/core/rpc/RpcManager'
-import type { RpcStatus, SessionWithDrawerWidgets } from '@jbrowse/core/util'
-import type { AssertExtends } from '@jbrowse/product-core'
+import type { SnackbarMessage } from '@jbrowse/core/ui/SnackbarModel'
+import type { RpcStatus } from '@jbrowse/core/util'
+import type { AssertExtends, BaseSession } from '@jbrowse/product-core'
 import type { Track } from '@jbrowse/text-indexing-core'
 
 // the slice of the root model (this manager's MST parent) that it reaches for
@@ -29,7 +29,14 @@ export interface JobsManagerParent {
   jbrowse: {
     rpcManager: RpcManager
   }
-  session?: SessionWithDrawerWidgets & {
+  session?: Pick<
+    BaseSession,
+    | 'notify'
+    | 'notifyError'
+    | 'notifyProgress'
+    | 'setSnackbarProgress'
+    | 'removeSnackbarEntry'
+  > & {
     trackBasesById: Map<string, TrackConfigEntry>
   }
   updateTrackBase: (trackConf: {
@@ -45,7 +52,6 @@ export type _JobsManagerParentCheck = AssertExtends<
   JobsManagerParent
 >
 
-// one track per job, so the trackId doubles as the job's name on its card
 export interface TextJobsEntry {
   trackId: string
   label?: string
@@ -104,8 +110,8 @@ function statusText(status: RpcStatus) {
 /**
  * #stateModel JobsManager
  * #internal desktop text-indexing queue internals — kept out of the website docs
- * Desktop text-indexing job queue: indexes one track at a time and reports
- * each job's progress to the Jobs list widget.
+ * Desktop text-indexing job queue: indexes one track at a time and shows the
+ * running one's progress in a toast that can cancel it.
  */
 export default function jobsModelFactory() {
   return types
@@ -121,6 +127,17 @@ export default function jobsModelFactory() {
        * the head is the running job until it finishes
        */
       jobsQueue: observable.array<TextJobsEntry>([]),
+      /**
+       * #volatile
+       * the running job's progress toast
+       */
+      toast: undefined as SnackbarMessage | undefined,
+      /**
+       * #volatile
+       * the running job's latest status, kept to redraw the toast when the
+       * queue behind it changes
+       */
+      lastStatus: undefined as RpcStatus | undefined,
     }))
     .views(self => ({
       /**
@@ -155,17 +172,6 @@ export default function jobsModelFactory() {
     }))
     .actions(self => ({
       /**
-       * #method
-       * Unguarded: the desktop session always has widgets (asserted in
-       * sessionModel.ts), and isSessionModelWithWidgets answers true for a
-       * destroyed session anyway.
-       */
-      getJobStatusWidget() {
-        return getOrCreateJobsListWidget(self.session)
-      },
-    }))
-    .actions(self => ({
-      /**
        * #action
        */
       setController(controller?: AbortController) {
@@ -179,34 +185,44 @@ export default function jobsModelFactory() {
       },
       /**
        * #action
-       * Aborts the job if it is running, else takes it out of the queue.
+       * Redraws the running job's toast: the status's fraction and byte
+       * counts, and how many tracks wait behind it.
        */
-      cancelJob(trackId: string) {
-        if (self.jobsQueue[0]?.trackId === trackId && self.controller) {
-          self.controller.abort()
-        } else {
-          self.jobsQueue.replace(
-            self.jobsQueue.filter(j => j.trackId !== trackId),
-          )
-          self.getJobStatusWidget().addJob({
-            name: trackId,
-            state: 'aborted',
-            statusMessage: 'Cancelled',
+      reportStatus(status?: RpcStatus) {
+        self.lastStatus = status
+        if (self.toast) {
+          const waiting = self.jobsQueue.length - 1
+          self.session.setSnackbarProgress(self.toast, {
+            fraction: status === undefined ? undefined : statusFraction(status),
+            detail: [
+              status === undefined ? '' : statusText(status),
+              waiting > 0 ? `${waiting} more queued` : '',
+            ]
+              .filter(Boolean)
+              .join(' · '),
           })
         }
       },
       /**
        * #action
        */
-      reportStatus(trackId: string, status: RpcStatus) {
-        const fraction = statusFraction(status)
-        self
-          .getJobStatusWidget()
-          .updateJobStatus(
-            trackId,
-            statusText(status),
-            fraction === undefined ? undefined : fraction * 100,
-          )
+      showProgress(name: string, controller: AbortController) {
+        self.toast = self.session.notifyProgress(`Indexing ${name}`, [
+          {
+            name: 'Cancel',
+            onClick: () => {
+              controller.abort()
+            },
+          },
+        ])
+        self.lastStatus = undefined
+      },
+      /**
+       * #action
+       */
+      hideProgress() {
+        self.session.removeSnackbarEntry(self.toast)
+        self.toast = undefined
       },
     }))
     .actions(self => ({
@@ -216,68 +232,47 @@ export default function jobsModelFactory() {
        * torn down mid-run apart from an error.
        */
       async runIndexingJob(entry: TextJobsEntry) {
-        const { trackId, attributes, exclude, assemblies } = toJS(entry)
+        const { trackId, label, attributes, exclude, assemblies } = toJS(entry)
+        const name = label ?? trackId
         const controller = new AbortController()
         self.setController(controller)
         try {
-          self.getJobStatusWidget().addJob({ name: trackId, state: 'running' })
-          // inside the try: a since-deleted track makes findTrackConfigsToIndex
+          self.showProgress(name, controller)
+          self.reportStatus()
+          // inside the try: a since-deleted track makes findTrackConfigToIndex
           // throw, and the catch reports it
-          const trackConfigs = findTrackConfigsToIndex(self.tracks, [
-            trackId,
-          ]).map(c => toJS(c))
+          const track = toJS(findTrackConfigToIndex(self.tracks, trackId))
           const userData = await invokeIpc('userData')
-          // A fresh folder per run, and the previous one kept: a copied track
-          // or another saved session can still point at it, and nothing here
-          // knows which do. Reset is what reclaims them.
-          const outLocation = path.join(
-            userData,
-            NAME_INDICES_DIR,
-            `trix-${Date.now()}`,
-          )
-          await self.rpcManager.call(
+          const outLocation = await self.rpcManager.call(
             'indexTracksSessionId',
             'TextIndexRpcMethod',
             {
-              tracks: trackConfigs,
+              track,
               policy: { attributes, exclude },
-              outLocation,
+              indexRoot: path.join(userData, NAME_INDICES_DIR),
               signal: controller.signal,
               statusCallback: status => {
-                self.reportStatus(trackId, status)
+                self.reportStatus(status)
               },
             },
           )
-          // the configs that were actually indexed: a track filtered out for an
-          // unsupported adapter must not get a success notice and a
-          // textSearchAdapter pointing at an .ix that was never written
-          for (const config of trackConfigs) {
-            // re-found now, not the pre-RPC config: indexing ran for minutes,
-            // and writing that stale copy back would revert any edit made to
-            // the track meanwhile. A track deleted meanwhile gets neither the
-            // write nor the notice.
-            const current = self.session.trackBasesById.get(config.trackId)
-            if (current) {
-              self.root.updateTrackBase(
-                indexedTrackConf(current, {
-                  assemblies,
-                  attributes,
-                  exclude,
-                  outLocation,
-                }),
-              )
-              self.session.notify(
-                `Indexed track ${entry.label ?? config.trackId}`,
-                'success',
-              )
-            }
+          // re-found now, not the pre-RPC config: indexing ran for minutes, and
+          // writing that stale copy back would revert any edit made to the
+          // track meanwhile. A track deleted meanwhile gets neither the write
+          // nor the notice.
+          const current = self.session.trackBasesById.get(trackId)
+          self.hideProgress()
+          if (current) {
+            self.root.updateTrackBase(
+              indexedTrackConf(current, {
+                assemblies,
+                attributes,
+                exclude,
+                outLocation,
+              }),
+            )
+            self.session.notify(`Indexed track ${name}`, 'success')
           }
-          self.getJobStatusWidget().addJob({
-            name: trackId,
-            state: 'finished',
-            statusMessage: 'Done',
-            progressPct: undefined,
-          })
         } catch (e) {
           // The tree can go while the RPC runs — "Return to start screen", a
           // session swap, quitting — and everything here reaches for it
@@ -287,16 +282,13 @@ export default function jobsModelFactory() {
           // this catch, and one that had already resolved throws into it on
           // the first read the success branch makes.
           if (isAlive(self)) {
-            const cancelled = controller.signal.aborted
-            if (cancelled) {
-              self.session.notify(
-                `Cancelled indexing ${entry.label ?? trackId}`,
-                'info',
-              )
+            self.hideProgress()
+            if (controller.signal.aborted) {
+              self.session.notify(`Cancelled indexing ${name}`, 'info')
             } else {
               console.error(e)
               self.session.notifyError(
-                `An error occurred while indexing: ${e}`,
+                `An error occurred while indexing ${name}: ${e}`,
                 e,
                 undefined,
                 {
@@ -309,12 +301,6 @@ export default function jobsModelFactory() {
                 },
               )
             }
-            self.getJobStatusWidget().addJob({
-              name: trackId,
-              state: 'aborted',
-              statusMessage: cancelled ? 'Cancelled' : `${e}`,
-              progressPct: undefined,
-            })
           }
         }
         if (isAlive(self)) {
@@ -332,26 +318,16 @@ export default function jobsModelFactory() {
       },
       /**
        * #action
-       * Opens the Jobs list and files the track as queued, starting the queue
-       * if it was idle. A track already queued or running is filed once.
+       * Files the track for indexing, starting the queue if it was idle. A
+       * track already queued or running is filed once.
        */
       queueJob(entry: TextJobsEntry) {
-        const widget = self.getJobStatusWidget()
-        self.session.showWidget(widget)
         if (!self.jobsQueue.some(j => j.trackId === entry.trackId)) {
-          widget.addJob({
-            name: entry.trackId,
-            label: entry.label,
-            state: 'queued',
-            statusMessage: undefined,
-            progressPct: undefined,
-            cancelCallback: () => {
-              self.cancelJob(entry.trackId)
-            },
-          })
           self.jobsQueue.push(entry)
           if (self.jobsQueue.length === 1) {
             void this.runQueue()
+          } else {
+            self.reportStatus(self.lastStatus)
           }
         }
       },

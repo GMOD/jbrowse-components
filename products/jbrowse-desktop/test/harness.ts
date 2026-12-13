@@ -415,30 +415,25 @@ export async function waitForIndexingToFinish(
   console.warn(`    WARN: indexing still running after ${timeout}ms`)
 }
 
-// Records what the running job card actually draws while an index runs, so the
-// determinate branch of `JobCard` is observed rather than assumed. It had
-// been repaired three times without anyone rendering it — c45b43aa2d most
-// recently, where `indexJobsModel` was discarding the indexer's byte counts and
-// both ends of the fraction were dead code.
+// Records what the indexing toast actually draws while an index runs, so its
+// determinate bar is observed rather than assumed: the bar had been repaired
+// three times without anyone rendering it (c45b43aa2d most recently, where
+// `indexJobsModel` was discarding the indexer's byte counts).
 //
-// Two claims, recorded separately because only one of them is the card's fault:
-// whether the indexer ever reported a fraction (the model), and whether the card
-// ever drew one (the DOM). A recorder rather than a poll-and-assert because a
-// volvox index is short — `queueJob` opens the widget itself, so this is armed
-// before the click that queues the job and reads both ends every 50ms.
-//
-// `progressPct` is volatile on a Job, so the sample walks `jobs` rather than
-// reading a snapshot.
+// Two claims, recorded separately because only one of them is the toast's
+// fault: whether the indexer ever reported a fraction (the model), and whether
+// the toast ever drew one (the DOM). A recorder rather than a poll-and-assert
+// because a volvox index is short, so this is armed before the click that
+// queues the job and reads both ends every 50ms.
 export async function startJobBarRecorder(driver: WebDriver) {
   await driver.executeScript(`
     window.__jobBar = { model: [], dom: [] }
     window.__jobBarTimer = setInterval(() => {
-      const widget = window.JBrowseSession?.widgets?.get('JobsList')
-      const running = widget?.jobs?.find(j => j.state === 'running')
-      if (running) {
-        window.__jobBar.model.push(running.progressPct ?? null)
+      const toast = window.JBrowseRootModel?.jobsManager?.toast
+      if (toast) {
+        window.__jobBar.model.push(toast.progress?.fraction ?? null)
       }
-      const track = document.querySelector('[data-testid="job-progress"] [role="progressbar"]')
+      const track = document.querySelector('[data-testid="snackbar-info"] [role="progressbar"]')
       if (track) {
         window.__jobBar.dom.push(track.getAttribute('aria-valuenow'))
       }
@@ -446,7 +441,7 @@ export async function startJobBarRecorder(driver: WebDriver) {
   `)
 }
 
-// Throws only for the failure that is the card's: the indexer reported a
+// Throws only for the failure that is the toast's: the indexer reported a
 // fraction and nothing drew one. An index short enough that no determinate
 // reading lands at all is an indexer-timing fact rather than a bug here, so it
 // logs both sequences and passes — silently skipping would make this test look
@@ -466,12 +461,12 @@ export async function assertJobBarWentDeterminate(driver: WebDriver) {
   )
   if (modelFractions.length > 0 && domFractions.length === 0) {
     throw new Error(
-      `the indexer reported a fraction (${modelFractions.slice(0, 5).join(', ')}) and the card never drew one: every aria-valuenow was absent`,
+      `the indexer reported a fraction (${modelFractions.slice(0, 5).join(', ')}) and the toast never drew one: every aria-valuenow was absent`,
     )
   }
   if (modelFractions.length === 0) {
     console.log(
-      `    DEBUG: no determinate reading during this index (${seen.model.length} model samples), so the card had nothing to draw`,
+      `    DEBUG: no determinate reading during this index (${seen.model.length} model samples), so the toast had nothing to draw`,
     )
   }
 }
@@ -640,10 +635,9 @@ export async function waitForAppReady(
 }
 
 // Close whatever drawer widgets the previous step opened. A figure of "the
-// track is added" is a figure of the view, not of the jobs list that track
-// indexing opens beside it, and the drawer also narrows the view it sits next
-// to. Goes through the session rather than the drawer's close button because
-// the widget that has to go is not always the one on top.
+// track is added" is a figure of the view, and the drawer also narrows the
+// view it sits next to. Goes through the session rather than the drawer's close
+// button because the widget that has to go is not always the one on top.
 export async function hideAllWidgets(driver: WebDriver): Promise<void> {
   await driver.executeScript('window.JBrowseSession?.hideAllWidgets?.()')
 }

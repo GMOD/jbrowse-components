@@ -20,15 +20,20 @@ export interface TrackIndexProgress {
   onDone?: () => void
 }
 
-function getIndexingLocation(track: Track, locationKey: string) {
-  const { adapter } = track
+/**
+ * The file an indexable track is read from: a local path or a URL, as its
+ * adapter names it. Undefined for an adapter the indexer cannot read.
+ */
+export function indexingSource(track: Track) {
+  const indexable = indexableAdapters[track.adapter?.type ?? '']
   // adapter[locationKey] is the canonical location object, e.g. gffGzLocation;
   // fall back to the adapter itself to support the shorthand where a bare `uri`
   // sits directly on the adapter
-  const loc = (adapter?.[locationKey] ?? adapter) as
-    | UriLocation
-    | LocalPathLocation
-    | undefined
+  const loc = (
+    indexable
+      ? (track.adapter?.[indexable.locationKey] ?? track.adapter)
+      : undefined
+  ) as UriLocation | LocalPathLocation | undefined
   return loc?.locationType === 'LocalPathLocation' ? loc.localPath : loc?.uri
 }
 
@@ -52,9 +57,7 @@ export async function* indexFiles({
     checkAbort?.()
     const { adapter, trackId } = track
     const indexable = indexableAdapters[adapter?.type ?? '']
-    const inLocation = indexable
-      ? getIndexingLocation(track, indexable.locationKey)
-      : undefined
+    const inLocation = indexingSource(track)
     if (indexable && inLocation) {
       const progress = makeProgress?.(trackId)
       const { attributes, exclude, include } = trackIndexingPolicy(
