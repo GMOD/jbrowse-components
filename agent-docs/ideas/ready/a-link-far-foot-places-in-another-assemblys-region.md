@@ -8,8 +8,9 @@ description: "On a mark display over two assemblies, a link's far foot draws int
 `withMateRegions` (`plugins/marks/src/LinearMarkDisplay/linkOwners.ts`) resolves a
 far foot to the block's own region if it holds it, else any displayed region on
 any of the track's assemblies (`onRef.find(holds)`). A probe showed P
-`chr1:100`–`5000` drawn into Q's `1:4000-6000`. `x2CanonicalRefNames` likewise
-spells a far refName as `found[0]`.
+`chr1:100`–`5000` drawn into Q's `1:4000-6000`. `x2CanonicalRefNames` spells a
+far refName through the own assembly's displayed region, else `found[0]`,
+another assembly's, before the own assembly's aliases.
 
 Place through the block's own assembly first, and spell through its aliases
 (`canonical(ownAssembly, name)`) before `found[0]`; nothing on a record says it
