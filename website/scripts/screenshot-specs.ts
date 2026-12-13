@@ -98,6 +98,7 @@ import { soybeanRhg1Specs } from './specs/soybean_rhg1.ts'
 import { svSpecs } from './specs/sv.ts'
 import { syntenySpecs } from './specs/synteny.ts'
 import { tcgaSpecs } from './specs/tcga.ts'
+import { tomatoFw32Specs } from './specs/tomato_fw32.ts'
 import { trioSpecs } from './specs/trio.ts'
 import { uiSpecs } from './specs/ui.ts'
 import { userGuideSpecs } from './specs/user_guides.ts'
@@ -162,6 +163,7 @@ export const specs: ScreenshotSpec[] = [
   ...qtlSpecs,
   ...riceGrainWidthSpecs,
   ...trioSpecs,
+  ...tomatoFw32Specs,
   ...dog10kSpecs,
   ...mafSpecs,
   ...marksSpecs,
