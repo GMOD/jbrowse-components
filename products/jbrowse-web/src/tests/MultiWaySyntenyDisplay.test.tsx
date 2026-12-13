@@ -426,15 +426,15 @@ test('MultiWaySyntenyDisplay reorders a lane by dragging its label onto another'
   const peachLabel = await findByTestId('multiway-lane-label-peach')
   fireEvent.pointerDown(peachLabel, {
     button: 0,
-    pointerId: 2,
+    pointerId: 1,
     clientY: peach!.bandStart + 1,
   })
   fireEvent.pointerMove(peachLabel, {
-    pointerId: 2,
+    pointerId: 1,
     clientY: anchor!.bandStart + 1,
   })
   fireEvent.pointerUp(peachLabel, {
-    pointerId: 2,
+    pointerId: 1,
     clientY: anchor!.bandStart + 1,
   })
   expect(display.rowAssemblies).toEqual(['peach', 'cacao'])

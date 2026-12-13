@@ -748,7 +748,8 @@ describe('getDpr', () => {
   })
 
   test('reads the ratio where the environment has no matchMedia', () => {
-    expect(window.matchMedia).toBeUndefined()
+    const environmentMatchMedia = window.matchMedia
+    Reflect.deleteProperty(window, 'matchMedia')
     setDpr(1.5)
     const seen: number[] = []
     const dispose = autorun(() => {
@@ -756,6 +757,7 @@ describe('getDpr', () => {
     })
     expect(seen).toEqual([1.5])
     dispose()
+    window.matchMedia = environmentMatchMedia
   })
 })
 
@@ -764,6 +766,7 @@ describe('getDpr', () => {
 // render autorun.
 describe('getDpr inside a reaction', () => {
   const original = globalThis.devicePixelRatio
+  const environmentMatchMedia = window.matchMedia
 
   class FakeMediaQueryList extends EventTarget implements MediaQueryList {
     onchange = null
@@ -810,7 +813,7 @@ describe('getDpr inside a reaction', () => {
 
   afterEach(() => {
     lists.length = 0
-    Reflect.deleteProperty(window, 'matchMedia')
+    window.matchMedia = environmentMatchMedia
     moveToScreen(original)
   })
 

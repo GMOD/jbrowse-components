@@ -100,11 +100,13 @@ test('a held drag rotates the figure by the angle it travelled', () => {
   const before = view.offsetRadians
 
   fireEvent.pointerDown(svg, {
+    pointerId: 1,
     clientX: center.x + 50,
     clientY: center.y,
     buttons: 1,
   })
   fireEvent.pointerMove(svg, {
+    pointerId: 1,
     clientX: center.x,
     clientY: center.y + 50,
     buttons: 1,
