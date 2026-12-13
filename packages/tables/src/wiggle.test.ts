@@ -190,6 +190,73 @@ test('density fades each bin from white at the origin to the side it is on', asy
   expect(new Set(t.marks.color).size).toBeGreaterThan(20)
 })
 
+// A heatmap over source: a row with a color fades it from white at the
+// origin by the score's size, on both sides; a row with none fades to the
+// score's pair, the side's color.
+test('a heatmap over source fades each row from white to its own color, an uncolored one to the pair', async () => {
+  const OWN = '#2ca02c'
+  const PAIR = { pos: '#0068d1', neg: '#e01e26' }
+  const t = await engine.wiggle({
+    ...MULTI_BIGWIG,
+    display: {
+      mark: 'rect',
+      encoding: { color: { field: 'source' } },
+      rows: { field: 'source', colors: { posneg_rw2: OWN } },
+    },
+  })
+  const channels = (hex: string) =>
+    [1, 3, 5].map(k => Number.parseInt(hex.slice(k, k + 2), 16))
+  // How far from white toward `target` a color has come, and whether every
+  // channel sits on that one fade.
+  const fadeOf = (hex: string, target: string) => {
+    const got = channels(hex)
+    const to = channels(target)
+    const k = to.reduce(
+      (best, c, i) => (255 - c > 255 - to[best]! ? i : best),
+      0,
+    )
+    const amount = (255 - got[k]!) / (255 - to[k]!)
+    const onFade = got.every(
+      (c, i) => Math.abs(c - (255 + (to[i]! - 255) * amount)) <= 1.5,
+    )
+    return { amount, onFade }
+  }
+  const marksOf = (name: string) =>
+    t.marks.score
+      .map((score, i) => ({ score, color: t.marks.color[i]! }))
+      .filter((_, i) => t.marks.source[i] === name)
+
+  const check = (name: string, targetOf: (score: number) => string) => {
+    const marks = marksOf(name).filter(m => m.score !== 0)
+    expect(marks.length).toBeGreaterThan(10)
+    for (const side of [1, -1]) {
+      const fades = marks
+        .filter(m => Math.sign(m.score) === side)
+        .map(m => ({
+          size: Math.abs(m.score),
+          ...fadeOf(m.color, targetOf(m.score)),
+        }))
+        .sort((a, b) => a.size - b.size)
+      expect(fades.length).toBeGreaterThan(5)
+      for (const [i, fade] of fades.entries()) {
+        expect(fade.onFade).toBe(true)
+        expect(fade.amount).toBeGreaterThanOrEqual(-0.01)
+        expect(fade.amount).toBeLessThanOrEqual(1.01)
+        if (i > 0) {
+          expect(fade.amount).toBeGreaterThanOrEqual(
+            fades[i - 1]!.amount - 0.01,
+          )
+        }
+      }
+      expect(fades[0]!.amount).toBeLessThan(fades.at(-1)!.amount)
+    }
+  }
+  check('posneg_rw2', () => OWN)
+  for (const name of ['posneg_rw1', 'posneg_rw3']) {
+    check(name, score => (score > 0 ? PAIR.pos : PAIR.neg))
+  }
+})
+
 test('density keys its ramp as the display does, and a bar plot keys none', async () => {
   const t = await engine.wiggle({ ...SIGNED_BIGWIG, display: { mark: 'rect' } })
   expect(t.ramps).toHaveLength(1)
