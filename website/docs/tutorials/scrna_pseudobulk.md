@@ -590,9 +590,9 @@ outputs = model.predict_intervals(
 
 The script also reads the same barcodes' fragments by region from 10x's hosted
 fragments file and counts each label's Tn5 cuts, both ends of every fragment,
-per cell in 200 bp bins. The measured track,
-`Single-cell ATAC by RNA label, measured (10x PBMC Multiome 3k, marker loci)`,
-lists the same rows as the predicted one, each `uri` ending `.measured.bw`:
+per cell in 200 bp bins, and averages the predicted rows over the same bins. The
+measured track, `pbmc_multiome_scatac_measured`, lists the same rows as the
+predicted one, each `uri` ending `.measured.bw`:
 
 ```json addtrack loc=chr2:86,780,000..86,820,000
 {
@@ -647,8 +647,11 @@ chr2:86,780,000-86,820,000 chr11:60,450,000-60,490,000
 
 <Figure caption="Measured Multiome ATAC per RNA label above AlphaGenome 2's ATAC predicted from each label's cells, over CD8A and MS4A1 side by side. The CD8 T and NK rows of both tracks peak inside CD8A, toward its 3' end." src="/img/scatac/pbmc_multiome_predicted_vs_measured.png" />
 
-At the _MS4A1_ promoter the predicted CD8 T and NK rows peak with the B row;
-among the measured rows, only B peaks there.
+The measured NK peaks there are weak beside CD8 T, while the predicted NK row
+matches CD8 T. The predicted _CD8A_ promoter is open in every row, the myeloid
+rows included, where the measured myeloid rows are weaker. At the _MS4A1_
+promoter the predicted CD8 T and NK rows peak with the B row; among the measured
+rows, only B peaks there.
 
 ## Load a plain list of BigWigs as one track
 
