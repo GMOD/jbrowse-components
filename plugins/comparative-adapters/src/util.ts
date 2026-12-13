@@ -8,10 +8,8 @@ import { adapterAssemblyNames } from '@jbrowse/core/util/tracks'
 import SyntenyFeature from './SyntenyFeature/index.ts'
 import { panSNMatchesPrefix, panSNPrefixes } from './pansn.ts'
 
-import type MultiGenomePAFAdapterSchema from './MultiGenomePAFAdapter/configSchema.ts'
 import type { BareFeature } from './mcscanUtil.ts'
 import type { PairwiseAssemblyConfigModel } from './pairwiseAssemblyFields.ts'
-import type { ConfigModelForSlots } from '@jbrowse/core/configuration'
 import type {
   BaseOptions,
   LodTier,
@@ -32,17 +30,9 @@ export function getAssemblyNamesFromConf(conf: PairwiseAssemblyConfigModel) {
   })
 }
 
-// The two multi-genome PAF adapters (in-memory MultiGenomePAFAdapter and
-// tabix-indexed MultiGenomeIndexedPAFAdapter) share this assembly-name <-> PanSN
-// sample-prefix mapping; only the record fetch differs.
-export type MultiGenomeAssemblyConfigModel = ConfigModelForSlots<
-  typeof MultiGenomePAFAdapterSchema,
-  'assemblyNames' | 'assemblyNameToPanSN'
->
-
 // JBrowse assembly name -> its PanSN sample prefix in the PAF (identity when
 // unmapped).
-function panSNPrefixOf(conf: MultiGenomeAssemblyConfigModel) {
+function panSNPrefixOf(conf: PairwiseAssemblyConfigModel) {
   const map: unknown = readConfObject(conf, 'assemblyNameToPanSN')
   return (name: string) => {
     const prefix = isRecord(map) ? map[name] : undefined
@@ -55,15 +45,15 @@ function panSNPrefixOf(conf: MultiGenomeAssemblyConfigModel) {
 // with a definite name (the query's own assembly) gets a definite prefix back
 // and needn't re-narrow it.
 export function resolvePanSNPrefix(
-  conf: MultiGenomeAssemblyConfigModel,
+  conf: PairwiseAssemblyConfigModel,
   name: string,
 ): string
 export function resolvePanSNPrefix(
-  conf: MultiGenomeAssemblyConfigModel,
+  conf: PairwiseAssemblyConfigModel,
   name: string | undefined,
 ): string | undefined
 export function resolvePanSNPrefix(
-  conf: MultiGenomeAssemblyConfigModel,
+  conf: PairwiseAssemblyConfigModel,
   name: string | undefined,
 ) {
   return name === undefined ? undefined : panSNPrefixOf(conf)(name)
@@ -75,19 +65,19 @@ export function resolvePanSNPrefix(
 // getFeatures — per band, per region, per pan/zoom. Weak so the map dies with
 // the adapter.
 const asmByPrefixCache = new WeakMap<
-  MultiGenomeAssemblyConfigModel,
+  PairwiseAssemblyConfigModel,
   Record<string, string>
 >()
 
 // PanSN prefix (in the PAF) -> JBrowse assembly name, for the listed assemblies.
 // The prefix is whatever the config named, so this map can hold sample-level
 // (`grape`) and haplotype-level (`grape#1`) keys at once.
-export function assemblyByPanSNPrefix(conf: MultiGenomeAssemblyConfigModel) {
+export function assemblyByPanSNPrefix(conf: PairwiseAssemblyConfigModel) {
   let out = asmByPrefixCache.get(conf)
   if (out === undefined) {
     const prefixOf = panSNPrefixOf(conf)
     out = {}
-    for (const asm of readConfObject(conf, 'assemblyNames')) {
+    for (const asm of getAssemblyNamesFromConf(conf)) {
       out[prefixOf(asm)] = asm
     }
     asmByPrefixCache.set(conf, out)
@@ -244,7 +234,7 @@ export async function resolvePanSNQuery({
   has,
   inventory,
 }: {
-  conf: MultiGenomeAssemblyConfigModel
+  conf: PairwiseAssemblyConfigModel
   assemblyName: string | undefined
   targetAssemblyName: string | undefined
   has: (prefix: string) => boolean

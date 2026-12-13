@@ -1,21 +1,17 @@
 import type { ConfigModelForFields } from '@jbrowse/core/configuration'
 
 /**
- * How a pairwise comparative adapter names its two assemblies: the ordered pair,
- * plus the two single-string alternatives.
+ * How a comparative adapter reading PAF-shaped records names its assemblies:
+ * the ordered pair, the two single-string alternatives, and the PanSN prefix
+ * each assembly goes by in the file.
  *
- * Six adapters declared this trio and had drifted into four wordings of the same
- * three sentences — `assemblyNames` was described two ways, `targetAssembly`
- * and `queryAssembly` two more ("Alternative to assemblyNames array: the target
- * assembly" against "Alternative to assemblyNames: the target assembly name").
- * Nothing behaved differently; the config pages just said it differently six
- * times.
+ * Six adapters declared the first three and had drifted into four wordings of
+ * the same three sentences. Nothing behaved differently; the config pages just
+ * said it differently six times.
  *
- * **Only the pairwise adapters take this.** `MultiGenomePAFAdapter` and the MCScan
- * family also declare `assemblyNames`, and it does not mean an ordered
- * query/target pair there — all-vs-all names N assemblies and reads none of
- * them through this slot — so giving them the description would document a
- * meaning they do not have.
+ * A file whose sequence names carry an assembly's PanSN prefix reads by name,
+ * so `assemblyNames` may then list any number of assemblies in any order;
+ * otherwise it is the ordered [query, target] pair. See `genomeMode.ts`.
  */
 export const pairwiseAssemblyFields = {
   assemblyNames: {
@@ -33,6 +29,12 @@ export const pairwiseAssemblyFields = {
     type: 'string',
     defaultValue: '',
     description: 'Alternative to assemblyNames: the query assembly name',
+  },
+  assemblyNameToPanSN: {
+    type: 'frozen',
+    defaultValue: {},
+    description:
+      'Maps an assembly name to its PanSN prefix in the file, when they differ: assembly `grape` stored as `Vitis_vinifera#1#chr1` needs `{ grape: "Vitis_vinifera" }`. A prefix may name a sample or one haplotype (`{ grape_hap1: "grape#1" }`). Unmapped assemblies are their own prefix.',
   },
 } as const
 

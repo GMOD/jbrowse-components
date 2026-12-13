@@ -8,7 +8,7 @@ import {
 
 import type { Feature } from '@jbrowse/core/util'
 
-// The three slots getAssemblyNamesFromConf reads, and nothing else. Declared
+// The slots every pairwise config declares, and nothing else. Declared
 // here rather than borrowed from one of the four real adapters: what is under
 // test is the contract every pairwise config satisfies, so a schema change in
 // PAF or BLAST should not be able to fail this file, and a slot renamed out from
@@ -25,6 +25,10 @@ const TestConfigSchema = ConfigurationSchema('TestPairwiseAdapter', {
   targetAssembly: {
     type: 'string',
     defaultValue: '',
+  },
+  assemblyNameToPanSN: {
+    type: 'frozen',
+    defaultValue: {},
   },
 })
 

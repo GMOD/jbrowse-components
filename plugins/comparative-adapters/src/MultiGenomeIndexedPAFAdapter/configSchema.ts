@@ -5,6 +5,7 @@ import {
 } from '@jbrowse/core/configuration'
 
 import { pafAttributeColumns } from '../pafAttributeColumns.ts'
+import { pairwiseAssemblyFields } from '../pairwiseAssemblyFields.ts'
 
 import type { Instance } from '@jbrowse/mobx-state-tree'
 
@@ -42,20 +43,8 @@ export function normalizeSnapshot(snap: Record<string, unknown>) {
 const MultiGenomeIndexedPAFAdapter = ConfigurationSchema(
   'MultiGenomeIndexedPAFAdapter',
   {
+    ...pairwiseAssemblyFields,
     ...pafAttributeColumns,
-    /**
-     * #slot
-     * The assemblies this track appears on and can back synteny bands for — list
-     * the assemblies you load into JBrowse. Each entry must resolve to a PanSN
-     * sample (`grape`) or haplotype (`grape#1`) prefix present in the file. In a
-     * plain LGV the track still draws its assembly against every other sample in
-     * the file, so mates need not be listed here (the track labels unlisted mates
-     * by their PanSN prefix).
-     */
-    assemblyNames: {
-      type: 'stringArray',
-      defaultValue: [],
-    },
     /**
      * #slot
      */
@@ -66,20 +55,6 @@ const MultiGenomeIndexedPAFAdapter = ConfigurationSchema(
         uri: '/path/to/all_vs_all.pif.gz',
         locationType: 'UriLocation',
       },
-    },
-    /**
-     * #slot
-     * Maps a JBrowse assembly name to its PanSN prefix in the PAF, for when they
-     * differ (e.g. assembly `grape` stored as `Vitis_vinifera#1#chr1` would need
-     * `{ grape: 'Vitis_vinifera' }`). The prefix may name a sample (`grape`,
-     * matching all of its haplotypes) or one haplotype (`grape#1`), so a
-     * haplotype-resolved pangenome that loads each haplotype as a separate assembly
-     * maps `{ grape_hap1: 'grape#1', grape_hap2: 'grape#2' }`. Defaults to
-     * identity: the assembly name is assumed to be the PanSN sample name.
-     */
-    assemblyNameToPanSN: {
-      type: 'frozen',
-      defaultValue: {},
     },
     /**
      * #slot
