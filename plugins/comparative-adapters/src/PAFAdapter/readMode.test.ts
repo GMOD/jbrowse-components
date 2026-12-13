@@ -2,9 +2,12 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+import PluginManager from '@jbrowse/core/PluginManager'
 import { firstValueFrom } from 'rxjs'
 import { toArray } from 'rxjs/operators'
 
+import { registerComparativeAdapters } from '../registerComparativeAdapters.ts'
+import { contigTables } from '../tables.ts'
 import Adapter from './PAFAdapter.ts'
 import configSchema from './configSchema.ts'
 
@@ -86,4 +89,30 @@ test('a multi-genome file names its star anchor', async () => {
     ],
   )
   expect(await star.getHeader()).toEqual({ anchorAssemblyName: 'grape' })
+})
+
+// a side read by name holds several genomes, so it states no lengths, and an
+// axis takes the queried assembly's own contigs from getRefNames
+test('a multi-genome file lays an axis out of each assembly refNames', async () => {
+  const pluginManager = new PluginManager()
+  registerComparativeAdapters(pluginManager)
+  pluginManager.createPluggableElements()
+  pluginManager.configure()
+  const { query, target } = await contigTables(pluginManager, {
+    adapterConfig: {
+      type: 'PAFAdapter',
+      pafLocation: writePaf(allVsAll),
+      assemblyNames: ['grape', 'peach', 'cacao'],
+    },
+  })
+  expect(query).toEqual({
+    assemblyName: 'grape',
+    refName: ['chr1'],
+    length: [null],
+  })
+  expect(target).toEqual({
+    assemblyName: 'peach',
+    refName: ['G1'],
+    length: [null],
+  })
 })
