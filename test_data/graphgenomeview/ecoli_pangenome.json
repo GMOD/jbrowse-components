@@ -14,18 +14,7 @@
         "trackId": "K12-ref",
         "adapter": {
           "type": "BgzipFastaAdapter",
-          "fastaLocation": {
-            "uri": "https://jbrowse.org/demos/ecoli_pangenome/K12.fa.gz",
-            "locationType": "UriLocation"
-          },
-          "faiLocation": {
-            "uri": "https://jbrowse.org/demos/ecoli_pangenome/K12.fa.gz.fai",
-            "locationType": "UriLocation"
-          },
-          "gziLocation": {
-            "uri": "https://jbrowse.org/demos/ecoli_pangenome/K12.fa.gz.gzi",
-            "locationType": "UriLocation"
-          }
+          "uri": "https://jbrowse.org/demos/ecoli_pangenome/K12.fa.gz"
         }
       }
     },
@@ -37,18 +26,7 @@
         "trackId": "Sakai-ref",
         "adapter": {
           "type": "BgzipFastaAdapter",
-          "fastaLocation": {
-            "uri": "https://jbrowse.org/demos/ecoli_pangenome/Sakai.fa.gz",
-            "locationType": "UriLocation"
-          },
-          "faiLocation": {
-            "uri": "https://jbrowse.org/demos/ecoli_pangenome/Sakai.fa.gz.fai",
-            "locationType": "UriLocation"
-          },
-          "gziLocation": {
-            "uri": "https://jbrowse.org/demos/ecoli_pangenome/Sakai.fa.gz.gzi",
-            "locationType": "UriLocation"
-          }
+          "uri": "https://jbrowse.org/demos/ecoli_pangenome/Sakai.fa.gz"
         }
       }
     },
@@ -60,18 +38,7 @@
         "trackId": "CFT073-ref",
         "adapter": {
           "type": "BgzipFastaAdapter",
-          "fastaLocation": {
-            "uri": "https://jbrowse.org/demos/ecoli_pangenome/CFT073.fa.gz",
-            "locationType": "UriLocation"
-          },
-          "faiLocation": {
-            "uri": "https://jbrowse.org/demos/ecoli_pangenome/CFT073.fa.gz.fai",
-            "locationType": "UriLocation"
-          },
-          "gziLocation": {
-            "uri": "https://jbrowse.org/demos/ecoli_pangenome/CFT073.fa.gz.gzi",
-            "locationType": "UriLocation"
-          }
+          "uri": "https://jbrowse.org/demos/ecoli_pangenome/CFT073.fa.gz"
         }
       }
     },
@@ -83,18 +50,7 @@
         "trackId": "NCTC86-ref",
         "adapter": {
           "type": "BgzipFastaAdapter",
-          "fastaLocation": {
-            "uri": "https://jbrowse.org/demos/ecoli_pangenome/NCTC86.fa.gz",
-            "locationType": "UriLocation"
-          },
-          "faiLocation": {
-            "uri": "https://jbrowse.org/demos/ecoli_pangenome/NCTC86.fa.gz.fai",
-            "locationType": "UriLocation"
-          },
-          "gziLocation": {
-            "uri": "https://jbrowse.org/demos/ecoli_pangenome/NCTC86.fa.gz.gzi",
-            "locationType": "UriLocation"
-          }
+          "uri": "https://jbrowse.org/demos/ecoli_pangenome/NCTC86.fa.gz"
         }
       }
     },
@@ -106,18 +62,7 @@
         "trackId": "IAI39-ref",
         "adapter": {
           "type": "BgzipFastaAdapter",
-          "fastaLocation": {
-            "uri": "https://jbrowse.org/demos/ecoli_pangenome/IAI39.fa.gz",
-            "locationType": "UriLocation"
-          },
-          "faiLocation": {
-            "uri": "https://jbrowse.org/demos/ecoli_pangenome/IAI39.fa.gz.fai",
-            "locationType": "UriLocation"
-          },
-          "gziLocation": {
-            "uri": "https://jbrowse.org/demos/ecoli_pangenome/IAI39.fa.gz.gzi",
-            "locationType": "UriLocation"
-          }
+          "uri": "https://jbrowse.org/demos/ecoli_pangenome/IAI39.fa.gz"
         }
       }
     }
@@ -130,16 +75,7 @@
       "assemblyNames": ["K12"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "gffGzLocation": {
-          "uri": "https://jbrowse.org/demos/ecoli_pangenome/K12.gff.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "https://jbrowse.org/demos/ecoli_pangenome/K12.gff.gz.tbi",
-            "locationType": "UriLocation"
-          }
-        }
+        "uri": "https://jbrowse.org/demos/ecoli_pangenome/K12.gff.gz"
       }
     },
     {
@@ -149,16 +85,7 @@
       "assemblyNames": ["Sakai"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "gffGzLocation": {
-          "uri": "https://jbrowse.org/demos/ecoli_pangenome/Sakai.gff.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "https://jbrowse.org/demos/ecoli_pangenome/Sakai.gff.gz.tbi",
-            "locationType": "UriLocation"
-          }
-        }
+        "uri": "https://jbrowse.org/demos/ecoli_pangenome/Sakai.gff.gz"
       }
     },
     {
@@ -168,16 +95,7 @@
       "assemblyNames": ["CFT073"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "gffGzLocation": {
-          "uri": "https://jbrowse.org/demos/ecoli_pangenome/CFT073.gff.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "https://jbrowse.org/demos/ecoli_pangenome/CFT073.gff.gz.tbi",
-            "locationType": "UriLocation"
-          }
-        }
+        "uri": "https://jbrowse.org/demos/ecoli_pangenome/CFT073.gff.gz"
       }
     },
     {
@@ -187,16 +105,7 @@
       "assemblyNames": ["NCTC86"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "gffGzLocation": {
-          "uri": "https://jbrowse.org/demos/ecoli_pangenome/NCTC86.gff.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "https://jbrowse.org/demos/ecoli_pangenome/NCTC86.gff.gz.tbi",
-            "locationType": "UriLocation"
-          }
-        }
+        "uri": "https://jbrowse.org/demos/ecoli_pangenome/NCTC86.gff.gz"
       }
     },
     {
@@ -207,17 +116,8 @@
       "category": ["Pangenome graph"],
       "adapter": {
         "type": "MultiGenomeIndexedPAFAdapter",
-        "pifGzLocation": {
-          "uri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb_ava.pif.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb_ava.pif.gz.csi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "CSI"
-        },
+        "uri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb_ava.pif.gz",
+        "csi": true,
         "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"]
       }
     },
@@ -228,16 +128,7 @@
       "assemblyNames": ["IAI39"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "gffGzLocation": {
-          "uri": "https://jbrowse.org/demos/ecoli_pangenome/IAI39.gff.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "https://jbrowse.org/demos/ecoli_pangenome/IAI39.gff.gz.tbi",
-            "locationType": "UriLocation"
-          }
-        }
+        "uri": "https://jbrowse.org/demos/ecoli_pangenome/IAI39.gff.gz"
       }
     },
     {

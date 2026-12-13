@@ -7,18 +7,7 @@
         "trackId": "K12-ReferenceSequenceTrack",
         "adapter": {
           "type": "BgzipFastaAdapter",
-          "fastaLocation": {
-            "uri": "K12.fa.gz",
-            "locationType": "UriLocation"
-          },
-          "faiLocation": {
-            "uri": "K12.fa.gz.fai",
-            "locationType": "UriLocation"
-          },
-          "gziLocation": {
-            "uri": "K12.fa.gz.gzi",
-            "locationType": "UriLocation"
-          }
+          "uri": "K12.fa.gz"
         }
       }
     },
@@ -29,18 +18,7 @@
         "trackId": "Sakai-ReferenceSequenceTrack",
         "adapter": {
           "type": "BgzipFastaAdapter",
-          "fastaLocation": {
-            "uri": "Sakai.fa.gz",
-            "locationType": "UriLocation"
-          },
-          "faiLocation": {
-            "uri": "Sakai.fa.gz.fai",
-            "locationType": "UriLocation"
-          },
-          "gziLocation": {
-            "uri": "Sakai.fa.gz.gzi",
-            "locationType": "UriLocation"
-          }
+          "uri": "Sakai.fa.gz"
         }
       }
     },
@@ -51,18 +29,7 @@
         "trackId": "CFT073-ReferenceSequenceTrack",
         "adapter": {
           "type": "BgzipFastaAdapter",
-          "fastaLocation": {
-            "uri": "CFT073.fa.gz",
-            "locationType": "UriLocation"
-          },
-          "faiLocation": {
-            "uri": "CFT073.fa.gz.fai",
-            "locationType": "UriLocation"
-          },
-          "gziLocation": {
-            "uri": "CFT073.fa.gz.gzi",
-            "locationType": "UriLocation"
-          }
+          "uri": "CFT073.fa.gz"
         }
       }
     },
@@ -73,18 +40,7 @@
         "trackId": "NCTC86-ReferenceSequenceTrack",
         "adapter": {
           "type": "BgzipFastaAdapter",
-          "fastaLocation": {
-            "uri": "NCTC86.fa.gz",
-            "locationType": "UriLocation"
-          },
-          "faiLocation": {
-            "uri": "NCTC86.fa.gz.fai",
-            "locationType": "UriLocation"
-          },
-          "gziLocation": {
-            "uri": "NCTC86.fa.gz.gzi",
-            "locationType": "UriLocation"
-          }
+          "uri": "NCTC86.fa.gz"
         }
       }
     },
@@ -95,18 +51,7 @@
         "trackId": "IAI39-ReferenceSequenceTrack",
         "adapter": {
           "type": "BgzipFastaAdapter",
-          "fastaLocation": {
-            "uri": "IAI39.fa.gz",
-            "locationType": "UriLocation"
-          },
-          "faiLocation": {
-            "uri": "IAI39.fa.gz.fai",
-            "locationType": "UriLocation"
-          },
-          "gziLocation": {
-            "uri": "IAI39.fa.gz.gzi",
-            "locationType": "UriLocation"
-          }
+          "uri": "IAI39.fa.gz"
         }
       }
     }
@@ -160,17 +105,8 @@
       "name": "K12 genes",
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "gffGzLocation": {
-          "uri": "K12.gff.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "K12.gff.gz.csi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "CSI"
-        }
+        "uri": "K12.gff.gz",
+        "csi": true
       },
       "assemblyNames": ["K12"]
     },
@@ -180,17 +116,8 @@
       "name": "Sakai genes",
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "gffGzLocation": {
-          "uri": "Sakai.gff.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "Sakai.gff.gz.csi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "CSI"
-        }
+        "uri": "Sakai.gff.gz",
+        "csi": true
       },
       "assemblyNames": ["Sakai"]
     },
@@ -200,17 +127,8 @@
       "name": "CFT073 genes",
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "gffGzLocation": {
-          "uri": "CFT073.gff.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "CFT073.gff.gz.csi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "CSI"
-        }
+        "uri": "CFT073.gff.gz",
+        "csi": true
       },
       "assemblyNames": ["CFT073"]
     },
@@ -220,17 +138,8 @@
       "name": "NCTC86 genes",
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "gffGzLocation": {
-          "uri": "NCTC86.gff.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "NCTC86.gff.gz.csi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "CSI"
-        }
+        "uri": "NCTC86.gff.gz",
+        "csi": true
       },
       "assemblyNames": ["NCTC86"]
     },
@@ -240,17 +149,8 @@
       "name": "IAI39 genes",
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "gffGzLocation": {
-          "uri": "IAI39.gff.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "IAI39.gff.gz.csi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "CSI"
-        }
+        "uri": "IAI39.gff.gz",
+        "csi": true
       },
       "assemblyNames": ["IAI39"]
     },
@@ -275,15 +175,8 @@
       "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"],
       "adapter": {
         "type": "MultiGenomeIndexedPAFAdapter",
-        "pifGzLocation": {
-          "uri": "ecoli_pggb_ava.pif.gz"
-        },
-        "index": {
-          "location": {
-            "uri": "ecoli_pggb_ava.pif.gz.csi"
-          },
-          "indexType": "CSI"
-        },
+        "uri": "ecoli_pggb_ava.pif.gz",
+        "csi": true,
         "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"]
       }
     },
@@ -294,15 +187,8 @@
       "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"],
       "adapter": {
         "type": "MultiGenomeIndexedPAFAdapter",
-        "pifGzLocation": {
-          "uri": "ecoli_pggb_untangle.pif.gz"
-        },
-        "index": {
-          "location": {
-            "uri": "ecoli_pggb_untangle.pif.gz.csi"
-          },
-          "indexType": "CSI"
-        },
+        "uri": "ecoli_pggb_untangle.pif.gz",
+        "csi": true,
         "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"]
       }
     },
@@ -341,17 +227,8 @@
       "name": "pggb graph: pangenome variants (vs K12)",
       "adapter": {
         "type": "VcfTabixAdapter",
-        "vcfGzLocation": {
-          "uri": "ecoli_pggb.vcf.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "ecoli_pggb.vcf.gz.csi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "CSI"
-        }
+        "uri": "ecoli_pggb.vcf.gz",
+        "csi": true
       },
       "assemblyNames": ["K12"]
     },
@@ -361,17 +238,8 @@
       "name": "pggb graph: raw snarl tree (nested, vs K12)",
       "adapter": {
         "type": "VcfTabixAdapter",
-        "vcfGzLocation": {
-          "uri": "ecoli_pggb_snarls.vcf.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "ecoli_pggb_snarls.vcf.gz.csi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "CSI"
-        }
+        "uri": "ecoli_pggb_snarls.vcf.gz",
+        "csi": true
       },
       "assemblyNames": ["K12"]
     },
@@ -396,10 +264,7 @@
       "name": "pggb graph: pangenome depth (paths over K12)",
       "adapter": {
         "type": "BigWigAdapter",
-        "bigWigLocation": {
-          "uri": "ecoli_pggb_depth.bw",
-          "locationType": "UriLocation"
-        }
+        "uri": "ecoli_pggb_depth.bw"
       },
       "assemblyNames": ["K12"]
     },
@@ -414,30 +279,22 @@
           {
             "type": "BigWigAdapter",
             "name": "Sakai",
-            "bigWigLocation": {
-              "uri": "ecoli_pggb_pav_Sakai.bw"
-            }
+            "uri": "ecoli_pggb_pav_Sakai.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CFT073",
-            "bigWigLocation": {
-              "uri": "ecoli_pggb_pav_CFT073.bw"
-            }
+            "uri": "ecoli_pggb_pav_CFT073.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "NCTC86",
-            "bigWigLocation": {
-              "uri": "ecoli_pggb_pav_NCTC86.bw"
-            }
+            "uri": "ecoli_pggb_pav_NCTC86.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "IAI39",
-            "bigWigLocation": {
-              "uri": "ecoli_pggb_pav_IAI39.bw"
-            }
+            "uri": "ecoli_pggb_pav_IAI39.bw"
           }
         ]
       }
@@ -595,15 +452,8 @@
       "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"],
       "adapter": {
         "type": "MultiGenomeIndexedPAFAdapter",
-        "pifGzLocation": {
-          "uri": "ecoli_cactus_ava.pif.gz"
-        },
-        "index": {
-          "location": {
-            "uri": "ecoli_cactus_ava.pif.gz.csi"
-          },
-          "indexType": "CSI"
-        },
+        "uri": "ecoli_cactus_ava.pif.gz",
+        "csi": true,
         "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"]
       }
     },
@@ -614,15 +464,8 @@
       "assemblyNames": ["K12"],
       "adapter": {
         "type": "VcfTabixAdapter",
-        "vcfGzLocation": {
-          "uri": "ecoli_cactus.vcf.gz"
-        },
-        "index": {
-          "location": {
-            "uri": "ecoli_cactus.vcf.gz.csi"
-          },
-          "indexType": "CSI"
-        }
+        "uri": "ecoli_cactus.vcf.gz",
+        "csi": true
       },
       "displays": [
         {
@@ -652,9 +495,7 @@
       "assemblyNames": ["K12"],
       "adapter": {
         "type": "BigWigAdapter",
-        "bigWigLocation": {
-          "uri": "ecoli_cactus_depth.bw"
-        }
+        "uri": "ecoli_cactus_depth.bw"
       }
     },
     {
@@ -668,30 +509,22 @@
           {
             "type": "BigWigAdapter",
             "name": "Sakai",
-            "bigWigLocation": {
-              "uri": "ecoli_cactus_pav_Sakai.bw"
-            }
+            "uri": "ecoli_cactus_pav_Sakai.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CFT073",
-            "bigWigLocation": {
-              "uri": "ecoli_cactus_pav_CFT073.bw"
-            }
+            "uri": "ecoli_cactus_pav_CFT073.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "NCTC86",
-            "bigWigLocation": {
-              "uri": "ecoli_cactus_pav_NCTC86.bw"
-            }
+            "uri": "ecoli_cactus_pav_NCTC86.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "IAI39",
-            "bigWigLocation": {
-              "uri": "ecoli_cactus_pav_IAI39.bw"
-            }
+            "uri": "ecoli_cactus_pav_IAI39.bw"
           }
         ]
       }

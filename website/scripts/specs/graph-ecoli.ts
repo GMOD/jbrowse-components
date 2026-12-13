@@ -178,8 +178,8 @@ const K12_GENES_SESSION_TRACK = {
   assemblyNames: ['K12'],
   adapter: {
     type: 'Gff3TabixAdapter',
-    gffGzLocation: { uri: `${DATA}/K12.gff.gz` },
-    index: { location: { uri: `${DATA}/K12.gff.gz.csi` }, indexType: 'CSI' },
+    uri: `${DATA}/K12.gff.gz`,
+    csi: true,
   },
 }
 

@@ -14,18 +14,7 @@
         "trackId": "K12-ref",
         "adapter": {
           "type": "BgzipFastaAdapter",
-          "fastaLocation": {
-            "uri": "https://jbrowse.org/demos/ecoli_pangenome/K12.fa.gz",
-            "locationType": "UriLocation"
-          },
-          "faiLocation": {
-            "uri": "https://jbrowse.org/demos/ecoli_pangenome/K12.fa.gz.fai",
-            "locationType": "UriLocation"
-          },
-          "gziLocation": {
-            "uri": "https://jbrowse.org/demos/ecoli_pangenome/K12.fa.gz.gzi",
-            "locationType": "UriLocation"
-          }
+          "uri": "https://jbrowse.org/demos/ecoli_pangenome/K12.fa.gz"
         }
       }
     }
