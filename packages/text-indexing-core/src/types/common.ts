@@ -10,7 +10,7 @@ import { fileNameOf, isGzipName, matchFormat } from '@jbrowse/add-track-core'
 
 import { indexableAdapters } from '../util.ts'
 
-import type { LocalPathLocation, Track, UriLocation } from '../util.ts'
+import type { Fetcher, LocalPathLocation, Track, UriLocation } from '../util.ts'
 
 export function isURL(fileName: string) {
   try {
@@ -80,16 +80,18 @@ export async function getLocalOrRemoteStream({
   out,
   onStart,
   onUpdate,
+  fetcher = fetch,
 }: {
   file: string
   out: string
   onStart: (totalBytes: number) => void
   onUpdate: (receivedBytes: number) => void
+  fetcher?: Fetcher
 }): Promise<Readable> {
   let receivedBytes = 0
 
   if (isURL(file)) {
-    const res = await fetch(file)
+    const res = await fetcher(file)
     if (!res.ok) {
       throw new Error(
         `Failed to fetch ${file} status ${res.status} ${await res.text()}`,

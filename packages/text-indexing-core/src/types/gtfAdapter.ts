@@ -99,6 +99,7 @@ export async function* indexGtf({
   onStart,
   onUpdate,
   checkAbort,
+  fetcher,
 }: IndexerOptions) {
   const { trackId } = config
 
@@ -107,6 +108,7 @@ export async function* indexGtf({
     out: outDir,
     onStart,
     onUpdate,
+    fetcher,
   })
 
   const rl = createReadlineInterface(stream, inLocation)

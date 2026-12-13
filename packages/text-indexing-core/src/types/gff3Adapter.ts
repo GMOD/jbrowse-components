@@ -143,6 +143,7 @@ export async function* indexGff3({
   onStart,
   onUpdate,
   checkAbort,
+  fetcher,
 }: Gff3IndexerOptions) {
   const { trackId } = config
 
@@ -151,6 +152,7 @@ export async function* indexGff3({
     out: outDir,
     onStart,
     onUpdate,
+    fetcher,
   })
 
   const rl = createReadlineInterface(stream, inLocation)

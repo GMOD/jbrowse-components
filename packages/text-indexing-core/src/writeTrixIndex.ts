@@ -10,7 +10,7 @@ import { defaultFeatureTypesToExclude, trackIndexingPolicy } from './util.ts'
 import { withWordTails } from './wordTails.ts'
 
 import type { TrackIndexProgress } from './indexFiles.ts'
-import type { IndexingPolicy, Track } from './util.ts'
+import type { Fetcher, IndexingPolicy, Track } from './util.ts'
 
 /**
  * Index `tracks` into `<outDir>/trix/<name>.ix`, `.ixx` and `_meta.json`.
@@ -28,6 +28,7 @@ export async function writeTrixIndex({
   makeProgress,
   checkAbort,
   onSort,
+  fetcherFor,
 }: {
   tracks: Track[]
   outDir: string
@@ -38,11 +39,19 @@ export async function writeTrixIndex({
   makeProgress?: (trackId: string) => TrackIndexProgress
   checkAbort?: () => void
   onSort?: () => void
+  fetcherFor?: (track: Track) => Fetcher | undefined
 }) {
   fs.mkdirSync(path.join(outDir, TRIX_DIR), { recursive: true })
   const records = Readable.from(
     withWordTails(
-      indexFiles({ tracks, policy, outDir, makeProgress, checkAbort }),
+      indexFiles({
+        tracks,
+        policy,
+        outDir,
+        makeProgress,
+        checkAbort,
+        fetcherFor,
+      }),
     ),
   )
   if (onSort) {

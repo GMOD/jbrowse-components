@@ -8,6 +8,7 @@ export {
   trackIndexingPolicy,
 } from './util.ts'
 export type {
+  Fetcher,
   Gff3IndexerOptions,
   Gff3Adapter,
   Gff3TabixAdapter,
@@ -41,6 +42,6 @@ export {
 export { indexGff3 } from './types/gff3Adapter.ts'
 export { indexGtf } from './types/gtfAdapter.ts'
 export { indexVcf } from './types/vcfAdapter.ts'
-export { indexingSource } from './indexFiles.ts'
+export { indexingLocation, indexingSource } from './indexFiles.ts'
 export type { TrackIndexProgress } from './indexFiles.ts'
 export { writeTrixIndex } from './writeTrixIndex.ts'

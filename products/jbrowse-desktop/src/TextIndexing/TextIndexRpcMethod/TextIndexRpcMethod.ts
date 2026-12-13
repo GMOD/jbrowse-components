@@ -1,5 +1,10 @@
 import RpcMethodType from '@jbrowse/core/pluggableElementTypes/RpcMethodType'
-import { defaultIndexingPolicy } from '@jbrowse/text-indexing-core'
+import { isUriLocation } from '@jbrowse/core/util'
+import { getFetcher } from '@jbrowse/core/util/io'
+import {
+  defaultIndexingPolicy,
+  indexingLocation,
+} from '@jbrowse/text-indexing-core'
 
 import { indexTrack } from '../indexTrack.ts'
 
@@ -31,14 +36,21 @@ declare module '@jbrowse/core/rpc/RpcRegistry' {
 export class TextIndexRpcMethod extends RpcMethodType<'TextIndexRpcMethod'> {
   name = 'TextIndexRpcMethod' as const
 
+  // The track's UriLocation reaches the worker carrying the sign-in it
+  // needs, attached on the main thread as for any adapter's file, and
+  // getFetcher builds the signed fetch from it
   async execute(args: RpcExecuteArgs<'TextIndexRpcMethod'>) {
     const { track, indexRoot, policy, signal, statusCallback } = args
+    const location = indexingLocation(track)
     return indexTrack({
       track,
       indexRoot,
       policy: policy ?? defaultIndexingPolicy,
       statusCallback,
       signal,
+      fetcher: isUriLocation(location)
+        ? getFetcher(location, this.pluginManager)
+        : undefined,
     })
   }
 }

@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-import { indexTrack } from './indexTrack.ts'
+import { indexDirName, indexTrack } from './indexTrack.ts'
 
 import type { Track } from '@jbrowse/text-indexing-core'
 
@@ -102,4 +102,27 @@ test('a cancelled run leaves nothing a later run could take for an index', async
   ).rejects.toThrow()
 
   expect(fs.readdirSync(indexRoot)).toEqual([])
+})
+
+test('a renewed sign-in token finds the same index directory', async () => {
+  const remote = (token: string): Track => ({
+    trackId: 'genes',
+    adapter: {
+      type: 'Gff3Adapter',
+      gffLocation: {
+        locationType: 'UriLocation',
+        uri: 'https://data.example.com/genes.gff3',
+        internetAccountPreAuthorization: {
+          internetAccountType: 'HTTPBasicInternetAccount',
+          authInfo: { token, configuration: {} },
+        },
+      },
+    },
+  })
+  const fetcher = () =>
+    Promise.resolve(new Response(null, { headers: { etag: '"v1"' } }))
+
+  expect(await indexDirName(remote('old-token'), policy, fetcher)).toBe(
+    await indexDirName(remote('new-token'), policy, fetcher),
+  )
 })

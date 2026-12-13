@@ -17,6 +17,7 @@ export async function* indexVcf({
   onStart,
   onUpdate,
   checkAbort,
+  fetcher,
 }: IndexerOptions) {
   const { trackId } = config
   const stream = await getLocalOrRemoteStream({
@@ -24,6 +25,7 @@ export async function* indexVcf({
     out: outDir,
     onStart,
     onUpdate,
+    fetcher,
   })
 
   const rl = createReadlineInterface(stream, inLocation)

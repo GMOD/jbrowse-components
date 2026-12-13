@@ -15,14 +15,22 @@ import {
 import packageJSON from '../../package.json' with { type: 'json' }
 
 import type { StatusCallback } from '@jbrowse/core/util'
-import type { IndexingPolicy, Track } from '@jbrowse/text-indexing-core'
+import type {
+  Fetcher,
+  IndexingPolicy,
+  Track,
+} from '@jbrowse/text-indexing-core'
 
 // What says the file is the one indexed before: a local file's size and mtime,
 // a remote one's validators. A remote file without either gets the time, so
 // it is read afresh every run.
-async function sourceStamp(source: string, signal?: AbortSignal) {
+async function sourceStamp(
+  source: string,
+  fetcher: Fetcher,
+  signal?: AbortSignal,
+) {
   if (isURL(source)) {
-    const res = await fetch(source, { method: 'HEAD', signal }).catch(
+    const res = await fetcher(source, { method: 'HEAD', signal }).catch(
       () => undefined,
     )
     checkAbortSignal(signal)
@@ -68,19 +76,26 @@ async function renameWithRetry(from: string, to: string) {
 export async function indexDirName(
   track: Track,
   policy: IndexingPolicy,
+  fetcher: Fetcher,
   signal?: AbortSignal,
 ) {
   const source = indexingSource(track)
   if (source === undefined) {
     throw new Error(`Track ${track.trackId} has no file that can be indexed`)
   }
-  const key = JSON.stringify({
-    version: packageJSON.version,
-    trackId: track.trackId,
-    adapter: track.adapter,
-    policy: trackIndexingPolicy(track, policy),
-    stamp: await sourceStamp(source, signal),
-  })
+  // without the sign-in's token, which is how the file was read and not which
+  // file it was, and which a renewed token changes
+  const key = JSON.stringify(
+    {
+      version: packageJSON.version,
+      trackId: track.trackId,
+      adapter: track.adapter,
+      policy: trackIndexingPolicy(track, policy),
+      stamp: await sourceStamp(source, fetcher, signal),
+    },
+    (field, value: unknown) =>
+      field === 'internetAccountPreAuthorization' ? undefined : value,
+  )
   return `trix-${createHash('sha256').update(key).digest('hex').slice(0, 16)}`
 }
 
@@ -89,7 +104,8 @@ export async function indexDirName(
  * previous run finished for the same input, and returns its path. A run writes
  * into a scratch directory renamed into place only once complete, so a
  * cancelled or failed run leaves nothing a later one could mistake for an
- * index.
+ * index. A remote file is read with `fetcher`, which signs the request for a
+ * file behind a sign-in.
  */
 export async function indexTrack({
   track,
@@ -97,16 +113,21 @@ export async function indexTrack({
   policy,
   statusCallback,
   signal,
+  fetcher = fetch,
 }: {
   track: Track
   indexRoot: string
   policy: IndexingPolicy
   statusCallback?: StatusCallback
   signal?: AbortSignal
+  fetcher?: Fetcher
 }) {
   checkAbortSignal(signal)
   const name = `${track.trackId}-index`
-  const outDir = path.join(indexRoot, await indexDirName(track, policy, signal))
+  const outDir = path.join(
+    indexRoot,
+    await indexDirName(track, policy, fetcher, signal),
+  )
   if (!fs.existsSync(trixFilePaths(outDir, name).meta)) {
     const scratch = `${outDir}.partial-${Date.now()}`
     try {
@@ -124,6 +145,7 @@ export async function indexTrack({
         onSort: () => {
           statusCallback?.('Sorting and writing index')
         },
+        fetcherFor: () => fetcher,
         makeProgress: () => ({
           onStart: bytes => {
             total = bytes

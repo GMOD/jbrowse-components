@@ -104,6 +104,12 @@ export {
   isSupportedIndexingAdapter,
 } from '@jbrowse/add-track-core'
 
+/**
+ * How a remote file is fetched: plain `fetch` unless the caller has one that
+ * signs the request, as JBrowse Desktop does for a file behind a sign-in.
+ */
+export type Fetcher = (url: string, init?: RequestInit) => Promise<Response>
+
 export interface IndexerOptions {
   config: { trackId: string }
   attributesToIndex: string[]
@@ -113,6 +119,7 @@ export interface IndexerOptions {
   onUpdate: (progressBytes: number) => void
   // throttled cancellation check; throws to abort the index mid-stream
   checkAbort?: () => void
+  fetcher?: Fetcher
 }
 
 export interface Gff3IndexerOptions extends IndexerOptions {

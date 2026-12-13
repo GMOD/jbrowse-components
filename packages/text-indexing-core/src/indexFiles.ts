@@ -5,6 +5,7 @@ import { indexVcf } from './types/vcfAdapter.ts'
 import { indexableAdapters, trackIndexingPolicy } from './util.ts'
 
 import type {
+  Fetcher,
   IndexingPolicy,
   LocalPathLocation,
   Track,
@@ -21,19 +22,24 @@ export interface TrackIndexProgress {
 }
 
 /**
- * The file an indexable track is read from: a local path or a URL, as its
- * adapter names it. Undefined for an adapter the indexer cannot read.
+ * The location an indexable track is read from, as its adapter names it.
+ * Undefined for an adapter the indexer cannot read.
  */
-export function indexingSource(track: Track) {
+export function indexingLocation(track: Track) {
   const indexable = indexableAdapters[track.adapter?.type ?? '']
   // adapter[locationKey] is the canonical location object, e.g. gffGzLocation;
   // fall back to the adapter itself to support the shorthand where a bare `uri`
   // sits directly on the adapter
-  const loc = (
+  return (
     indexable
       ? (track.adapter?.[indexable.locationKey] ?? track.adapter)
       : undefined
   ) as UriLocation | LocalPathLocation | undefined
+}
+
+/** {@link indexingLocation} as the local path or URL the indexer opens */
+export function indexingSource(track: Track) {
+  const loc = indexingLocation(track)
   return loc?.locationType === 'LocalPathLocation' ? loc.localPath : loc?.uri
 }
 
@@ -46,12 +52,15 @@ export async function* indexFiles({
   outDir,
   makeProgress,
   checkAbort,
+  fetcherFor,
 }: {
   tracks: Track[]
   policy: IndexingPolicy
   outDir: string
   makeProgress?: (trackId: string) => TrackIndexProgress
   checkAbort?: () => void
+  /** the fetch a track's remote file is read with; plain `fetch` if absent */
+  fetcherFor?: (track: Track) => Fetcher | undefined
 }) {
   for (const track of tracks) {
     checkAbort?.()
@@ -72,6 +81,7 @@ export async function* indexFiles({
         onStart: progress?.onStart ?? noop,
         onUpdate: progress?.onUpdate ?? noop,
         checkAbort,
+        fetcher: fetcherFor?.(track),
       }
       if (indexable.format === 'gff3') {
         yield* indexGff3({

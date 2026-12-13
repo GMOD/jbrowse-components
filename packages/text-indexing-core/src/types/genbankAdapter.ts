@@ -40,6 +40,7 @@ export async function* indexGenbank({
   onStart,
   onUpdate,
   checkAbort,
+  fetcher,
 }: IndexerOptions) {
   const { trackId } = config
   const stream = await getLocalOrRemoteStream({
@@ -47,6 +48,7 @@ export async function* indexGenbank({
     out: outDir,
     onStart,
     onUpdate,
+    fetcher,
   })
   const lines: string[] = []
   for await (const line of createReadlineInterface(stream, inLocation)) {
