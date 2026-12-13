@@ -78,7 +78,7 @@ export const riceGrainWidthSpecs: ScreenshotSpec[] = [
         },
       ],
     }),
-    readySelector: displayPainted('variant-display'),
+    readySelector: displayPainted('variant-matrix-display'),
     readyTimeout: 120000,
     viewportHeight: 860,
   },
