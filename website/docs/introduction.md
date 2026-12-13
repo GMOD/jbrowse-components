@@ -82,11 +82,16 @@ Points of reference:
 - IGV and igv.js: much of the alignments track, particularly read pairing and
   modBAM color schemes, view as pairs, and link supplementary alignments
 - D-GENIES: for establishing a very high quality, easy to use dotplot viewer
-- GenomeSpy: for proving GPU powered and grammar of graphics techniques
+- GenomeSpy: for proving GPU powered rendering (and grammar-of-graphics
+  techniques)
+- gosling.js: for proving grammar-of-graphics techniques
+- NCBI genomes: for hosting fundamental datasets, and creating genome browsers
+  including comparative CGV
 - UCSC genome browser - For their genome browser and open data sharing, enabling
   genomes.jbrowse.org
 - PangyPlot, vgteam, pggb, Cactus, Bandage, and other tools for paving the way
   to graph genome viewing
+- cgview.js - for intuitive circular genome browsing
 
 [...and all the other awesome genome visualization developers](https://cmdcolin.github.io/awesome-genome-visualization/?latest=true).
 Thank you!
