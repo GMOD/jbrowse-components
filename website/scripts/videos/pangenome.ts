@@ -2,7 +2,7 @@
 // locus, opening an allele on its strain, and the HPRC callset clustering.
 import { menuCascade, sessionSpec } from '../screenshot-spec-helpers.ts'
 import {
-  PGGB_SEGMENTS_TRACK_JSON,
+  PGGB_GRAPH_TRACK_JSON,
   pggbVideoFixtures,
 } from '../specs/graph-ecoli.ts'
 import { GRAPH_DRAWN } from '../specs/graph-fixtures.ts'
@@ -53,6 +53,7 @@ const cactusTourStart = sessionSpec(cactusVideoFixtures.config, {
 })
 
 const GRAPH_WORKFLOW = 'Add pangenome graph track'
+const WALKS_FILE_TYPE = 'Haplotype walks without lanes (.walks.gz)'
 const URL_INPUT = '[data-testid="urlInput"]'
 const SAMPLE_INPUT = '[data-testid="graph-sample-input"]'
 const TRACK_NAME_INPUT = '[data-testid="graph-track-name-input"]'
@@ -66,9 +67,14 @@ function addGraphTrackSteps(json: string): VideoStep[] {
   const conf = JSON.parse(json) as {
     name: string
     assemblyNames: string[]
-    adapter: { uri: string; assemblyNameToPanSN?: Record<string, string> }
+    adapter: {
+      uri?: string
+      walksUri?: string
+      assemblyNameToPanSN?: Record<string, string>
+    }
   }
-  const sample = conf.adapter.assemblyNameToPanSN?.[conf.assemblyNames[0]!]
+  const { uri, walksUri, assemblyNameToPanSN } = conf.adapter
+  const sample = assemblyNameToPanSN?.[conf.assemblyNames[0]!]
   return [
     {
       type: 'click',
@@ -87,11 +93,14 @@ function addGraphTrackSteps(json: string): VideoStep[] {
     },
     { type: 'waitForText', text: GRAPH_WORKFLOW },
     { type: 'click', text: GRAPH_WORKFLOW },
+    ...(walksUri
+      ? [{ type: 'click', text: WALKS_FILE_TYPE } as VideoStep]
+      : []),
     { type: 'waitForSelector', selector: URL_INPUT },
     {
       type: 'type',
       selector: URL_INPUT,
-      value: `${conf.adapter.uri}.graph.bed.gz`,
+      value: walksUri ? `${walksUri}.walks.gz` : `${uri}.graph.bed.gz`,
     },
     ...(sample
       ? [{ type: 'type', selector: SAMPLE_INPUT, value: sample } as VideoStep]
@@ -122,7 +131,7 @@ export const pangenomeVideos: VideoSpec[] = [
     readySelector: K12_GENES_READY,
     readyTimeout: 120000,
     steps: [
-      ...addGraphTrackSteps(PGGB_SEGMENTS_TRACK_JSON),
+      ...addGraphTrackSteps(PGGB_GRAPH_TRACK_JSON),
       {
         type: 'waitForSelector',
         selector: GRAPH_DRAWN,

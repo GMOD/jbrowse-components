@@ -63,11 +63,8 @@ const ECOLI_SEGMENTS_SESSION_TRACK = {
   displayDefaults: RANK_COLOR_DEFAULTS,
 }
 
-const PGGB_SEGMENTS_TRACK = 'ecoli_pggb_segments'
-const PGGB_SEGMENTS_SESSION_TRACK = ecoliPageTrack(
-  ECOLI_DOC,
-  PGGB_SEGMENTS_TRACK,
-)
+const PGGB_GRAPH_TRACK = 'ecoli_pggb_walks'
+const PGGB_GRAPH_SESSION_TRACK = ecoliPageTrack(ECOLI_DOC, PGGB_GRAPH_TRACK)
 
 const PGGB_CARRIAGE_TRACK = 'ecoli_pggb_carriage'
 const PGGB_CARRIAGE_SESSION_TRACK = ecoliPageTrack(
@@ -99,7 +96,7 @@ const PGGB_TIER_REGION = {
   end: 1306500,
 }
 
-const pggbTierCut = graphTrack(PGGB_SEGMENTS_TRACK, {
+const pggbTierCut = graphTrack(PGGB_GRAPH_TRACK, {
   nodes: {
     encoding: {
       color: {
@@ -133,7 +130,7 @@ const PGGB_SAMPLE_ROWS_LOCUS = {
 }
 const PGGB_SAMPLE_ROWS_WINDOW = 'chr:1,004,651-1,004,740'
 
-const PGGB_STRAIN_GRAPH = graphTrack(PGGB_SEGMENTS_TRACK, {
+const PGGB_STRAIN_GRAPH = graphTrack(PGGB_GRAPH_TRACK, {
   layout: { mode: 'force' },
   nodes: { encoding: { color: { field: 'rank' } } },
   data: { limits: { bp: cutNear(PGGB_ROWS_LOCUS) } },
@@ -145,7 +142,7 @@ const PGGB_STRAIN_GRAPH = graphTrack(PGGB_SEGMENTS_TRACK, {
 // The five-assembly config: the node menu offers only assemblies the session
 // has.
 const PGGB_STRAIN_LAUNCH = sessionSpec(ECOLI_PANGENOME_CONFIG, {
-  sessionTracks: [PGGB_SEGMENTS_SESSION_TRACK],
+  sessionTracks: [PGGB_GRAPH_SESSION_TRACK],
   views: [
     // K12 across the span the CFT073 segment bypasses
     {
@@ -392,7 +389,7 @@ function pggbLocusSession(
   return sessionSpec(CONFIG, {
     sessionTracks: [
       K12_GENES_SESSION_TRACK,
-      PGGB_SEGMENTS_SESSION_TRACK,
+      PGGB_GRAPH_SESSION_TRACK,
       ...(mafLane ? [PGGB_MAF_SESSION_TRACK] : []),
       ...(variantLane ? [PGGB_VARIANTS_SESSION_TRACK] : []),
     ],
@@ -423,7 +420,7 @@ function pggbLocusSession(
             : []),
           // The cut stays near the window: at base level a wider one is a
           // braid.
-          graphTrack(PGGB_SEGMENTS_TRACK, {
+          graphTrack(PGGB_GRAPH_TRACK, {
             layout: { mode, ...(spread ? { spread } : {}) },
             height,
             nodes: {
@@ -568,10 +565,7 @@ const regionLoc = ({
 }) => `${refName}:${start + 1}-${end}`
 
 // The page's own fence, so the tour pastes the block the reader sees above it.
-export const PGGB_SEGMENTS_TRACK_JSON = pageFenceText(
-  ECOLI_DOC,
-  PGGB_SEGMENTS_TRACK,
-)
+export const PGGB_GRAPH_TRACK_JSON = pageFenceText(ECOLI_DOC, PGGB_GRAPH_TRACK)
 
 // Stays under maxFeatureScreenDensity with the drawer open: ~750 segments,
 // against a gate of one per pixel.
@@ -602,7 +596,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
         K12_GENES_SESSION_TRACK,
         K12_IS_SESSION_TRACK,
         PGGB_MAF_SESSION_TRACK,
-        PGGB_SEGMENTS_SESSION_TRACK,
+        PGGB_GRAPH_SESSION_TRACK,
       ],
       views: [
         {

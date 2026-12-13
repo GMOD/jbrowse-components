@@ -9,7 +9,7 @@ These configs live here:
 
 - `config.json` — K12 only, the minimal graph fixture. It is also the start
   state of both E. coli paste tours (`pangenome/pggb_subgraph_launch` and
-  `pangenome_cactus/subgraph_launch`), which add `ecoli_pggb_segments` and
+  `pangenome_cactus/subgraph_launch`), which add `ecoli_pggb_walks` and
   `ecoli_cactus_segments` from their own page's fence, so **give it no
   `tracks`**. A tour supplies the K12 gene lane as a session track instead.
 - `hprc.json` — hg38 plus the HPRC release 2 graph, bubble, allele and callset

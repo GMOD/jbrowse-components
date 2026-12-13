@@ -12,9 +12,10 @@
 #                  `odgi similarity` UPGMA tree
 #   depth          `odgi depth`, core vs accessory over K12 as a bigWig
 #   presence       `odgi pav`, one bigWig per strain as a MultiWiggle
-#   graph          `gfa-to-tabix build`, the whole graph as a track with
-#                  its coarse tier (variants under 50 bp folded), plus a lane
-#                  colored by carriage
+#   graph          `gfa-to-tabix --walks`, the whole graph as a track read
+#                  from the walk file, with `gfa-to-tabix build`'s coarse tier
+#                  (variants under 50 bp folded), plus a lane colored by
+#                  carriage
 #
 # It downloads the same five RefSeq E. coli chromosomes as the all-vs-all synteny
 # tutorial, PanSN-names a concatenated copy, runs pggb, converts each output to
@@ -429,12 +430,14 @@ python3 "$SCRIPT_DIR/gfa_nodes_to_bed.py" ecoli_pggb_subgraph.gfa "${REF}#1#chr"
   | sort -k1,1 -k2,2n | bgzip > ecoli_pggb_subgraph_nodes.bed.gz
 tabix -f -C -p bed ecoli_pggb_subgraph_nodes.bed.gz
 
-# The same walk over the WHOLE pggb graph, so it is browsable by locus: the
-# node and link index GfaTabixAdapter reads, with each segment's haplotypes
-# as SB:H: bits, and the coarse tier with variants under 50 bp folded into the
-# reference (ecoli_pggb.fold50). Runs on the host, no docker.
-gfa-to-tabix build "$GFA" -o ecoli_pggb --reference "$REF" \
-  --snarls ecoli_pggb_snarls.vcf.gz
+# The WHOLE pggb graph, browsable by locus. The walk file holds every strain's
+# route filed by its place on REF, which the graph track reads. `build` writes
+# what the walk file cannot give: the coarse tier with variants under 50 bp
+# folded into the reference (ecoli_pggb.fold50), and the segment index with each
+# segment's haplotypes as SB:H: bits, which the carriage lane colors by. Runs on
+# the host, no docker.
+gfa-to-tabix "$GFA" --walks --refs "$REF" -o ecoli_pggb
+gfa-to-tabix build "$GFA" -o ecoli_pggb --reference "$REF"
 
 # The rGFA counterpart. minigraph tags every segment with the stable sequence it
 # sits on, its offset there and its rank, so gfatools cuts a window by reference
@@ -685,57 +688,32 @@ cat > subgraph_nodes_track.json <<'JSON'
 JSON
 jb add-track-json subgraph_nodes_track.json --update --out "$APP"
 
-# The whole pggb graph as a track, drawing from the coarse tier past five bp per
-# pixel; the tier as a separate track; and the segments colored by how many
-# strains walk each one.
-# For a plain GFA, `build` above writes the fine index and the tier in the
+# The whole pggb graph as a track, read from the walk file and drawing from the
+# coarse tier past five bp per pixel; and the segments colored by how many
+# strains walk each one, from the segment index, since the walk file's
+# reference nodes carry no carriers.
+# For a plain GFA, `build` above writes the segment index and the tier in the
 # contig layout, with rows on each strain's own contig. The anchored layout
 # files a segment under every K12 position its branch spans: an anchored tier
 # cut 628 segments carrying 715 kb from a 15 kb window, and this one cuts 17.
+cp ecoli_pggb."$REF".walks.gz ecoli_pggb."$REF".walks.gz.idx "$APP/"
 cp ecoli_pggb.graph.bed.gz ecoli_pggb.graph.bed.gz.tbi "$APP/"
 cp ecoli_pggb.fold50.graph.bed.gz ecoli_pggb.fold50.graph.bed.gz.tbi "$APP/"
-# Open track reads the tier from this manifest beside ecoli_pggb.graph.bed.gz
-cp ecoli_pggb.graph.json "$APP/"
-cat > pggb_segments_track.json <<'JSON'
+cat > pggb_walks_track.json <<JSON
 {
   "type": "GraphTrack",
-  "trackId": "ecoli_pggb_segments",
-  "name": "pggb graph segments (whole graph, by locus)",
-  "assemblyNames": ["K12"],
+  "trackId": "ecoli_pggb_walks",
+  "name": "pggb graph (whole graph, by locus)",
+  "assemblyNames": ["$REF"],
   "adapter": {
     "type": "GfaTabixAdapter",
-    "uri": "ecoli_pggb",
-    "format": 2,
-    "coarse": { "uri": "ecoli_pggb.fold50", "format": 2, "aboveBpPerPx": 5 }
-  },
-  "displayDefaults": {
-    "labels": { "name": { "show": false }, "description": { "show": false } }
-  },
-  "displays": [
-    { "type": "LinearGraphDisplay" },
-    { "type": "LinearBasicDisplay" }
-  ]
+    "walksUri": "ecoli_pggb.$REF",
+    "coarse": { "uri": "ecoli_pggb.fold50", "format": 2, "aboveBpPerPx": 5 },
+    "assemblyNameToPanSN": { "$REF": "$REF#1" }
+  }
 }
 JSON
-jb add-track-json pggb_segments_track.json --update --out "$APP"
-cat > pggb_tier_track.json <<'JSON'
-{
-  "type": "GraphTrack",
-  "trackId": "ecoli_pggb_tier50",
-  "name": "pggb graph, variants under 50 bp folded (coarse tier)",
-  "assemblyNames": ["K12"],
-  "adapter": {
-    "type": "GfaTabixAdapter",
-    "uri": "ecoli_pggb.fold50",
-    "format": 2
-  },
-  "displays": [
-    { "type": "LinearGraphDisplay" },
-    { "type": "LinearBasicDisplay" }
-  ]
-}
-JSON
-jb add-track-json pggb_tier_track.json --update --out "$APP"
+jb add-track-json pggb_walks_track.json --update --out "$APP"
 cat > pggb_carriage_track.json <<'JSON'
 {
   "type": "FeatureTrack",

@@ -523,55 +523,41 @@ Open `chr:450,000-590,000` with the K12 genes on.
 ## Load the graph as a graph track {#opening-the-graph-in-the-graph-genome-view}
 
 The [graph genome view plugin](/docs/user_guides/graph_genome_view) draws the
-graph itself as a track of the linear view.
-[`gfa-to-tabix build`](/docs/tutorials/pangenome_prepare_graph) indexes it by
-following the K12 path, and takes the bubbles from pggb's undecomposed VCF
-(`*.smooth.final.K12.vcf`), which has a record per bubble at every level of
-nesting, each tagged with its level (`LV`); the command keeps the top level.
-Rename it like the decomposed one:
-
-```bash
-in_pggb bash -c "bcftools annotate --rename-chrs /data/rename_chrs.tsv \
-  /data/pggb/*.smooth.final.K12.vcf \
-  | bcftools sort -Oz -o /data/ecoli_pggb_snarls.vcf.gz && tabix -C -p vcf /data/ecoli_pggb_snarls.vcf.gz"
-```
+graph itself as a track of the linear view. It reads a
+[walk file](/docs/tutorials/pangenome_prepare_graph#haplotype-walks-tabix),
+which lists each strain's route through the graph filed by its place on K12, and
+for the zoomed-out view a coarse tier with variants under 50 bp folded into the
+reference:
 
 <!-- from: scripts/build_ecoli_pangenome_graph.sh -->
 
 ```bash
-gfa-to-tabix build pggb/*.smooth.final.gfa -o ecoli_pggb --reference K12 --snarls ecoli_pggb_snarls.vcf.gz
+# --walks --refs K12: write ecoli_pggb.K12.walks.gz and its .idx, in K12's coordinates
+gfa-to-tabix pggb/*.smooth.final.gfa --walks --refs K12 -o ecoli_pggb
+# the coarse tier, ecoli_pggb.fold50, and the segment index the last section reads
+gfa-to-tabix build pggb/*.smooth.final.gfa -o ecoli_pggb --reference K12
 ```
 
-The command writes the segments and links, the bubbles from the snarl VCF, a
-coarse tier with variants under 50 bp folded into the reference
-(`ecoli_pggb.fold50`), the manifest `ecoli_pggb.graph.json` and
-`ecoli_pggb.config.json`. For a GFA with paths, as pggb writes, the segment
-index and the tier are in the contig layout, each segment under its coordinate
-on the contig of a strain that has it. The `uri`s below are our hosted copy.
+`walksUri` is the walk file's prefix, and `assemblyNameToPanSN` maps the K12
+assembly to its PanSN prefix in the graph, `K12#1`. The `uri`s below are our
+hosted copy.
 
 ```json addtrack
 {
   "type": "GraphTrack",
-  "trackId": "ecoli_pggb_segments",
-  "name": "pggb graph segments (whole graph, by locus)",
+  "trackId": "ecoli_pggb_walks",
+  "name": "pggb graph (whole graph, by locus)",
   "assemblyNames": ["K12"],
   "adapter": {
     "type": "GfaTabixAdapter",
-    "uri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb",
-    "format": 2,
+    "walksUri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb.K12",
     "coarse": {
       "uri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb.fold50",
       "format": 2,
       "aboveBpPerPx": 5
-    }
-  },
-  "displayDefaults": {
-    "labels": { "name": { "show": false }, "description": { "show": false } }
-  },
-  "displays": [
-    { "type": "LinearGraphDisplay" },
-    { "type": "LinearBasicDisplay" }
-  ]
+    },
+    "assemblyNameToPanSN": { "K12": "K12#1" }
+  }
 }
 ```
 
@@ -603,8 +589,8 @@ CFT073**.
 
 ### Color each segment by its strain count {#strains-per-segment-as-a-track}
 
-The index lists the strains that pass through each segment, and a feature track
-over the same files colors each segment by their count:
+The segment index `build` wrote lists the strains that pass through each
+segment, and a feature track over it colors each segment by their count:
 
 ```json addtrack
 {

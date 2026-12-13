@@ -523,29 +523,19 @@
     },
     {
       "type": "GraphTrack",
-      "trackId": "ecoli_pggb_tier50",
-      "name": "pggb graph, variants under 50 bp folded (coarse tier)",
+      "trackId": "ecoli_pggb_walks",
+      "name": "pggb graph (whole graph, by locus)",
       "assemblyNames": ["K12"],
       "adapter": {
         "type": "GfaTabixAdapter",
-        "uri": "ecoli_pggb.fold50",
-        "format": 2
-      },
-      "displays": [
-        {
-          "type": "LinearGraphDisplay",
-          "displayId": "ecoli_pggb_tier50-LinearGraphDisplay"
+        "walksUri": "ecoli_pggb.K12",
+        "coarse": {
+          "uri": "ecoli_pggb.fold50",
+          "format": 2,
+          "aboveBpPerPx": 5
         },
-        {
-          "type": "LinearBasicDisplay",
-          "displayId": "ecoli_pggb_tier50-LinearBasicDisplay",
-          "labels": {
-            "name": { "show": false },
-            "description": { "show": false }
-          }
-        }
-      ],
-      "description": "The same graph as the segments track with every variant under 50 bp folded into the reference, so a window far too wide for the fine index is still drawable. Built by gfa-to-tabix fold, the same fold the graph track runs on what it draws, so the segments track hands over to this tier without the drawing changing."
+        "assemblyNameToPanSN": { "K12": "K12#1" }
+      }
     },
     {
       "type": "FeatureTrack",
