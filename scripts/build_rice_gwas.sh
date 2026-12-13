@@ -182,7 +182,7 @@ echo "== the 44K panel at qSW5, as a VCF on IRGSP-1.0, and its sample sheet"
 if [ ! -s src/rdp1.slice.vcf.gz ]; then
   rm -rf src/rdp1_plink
   unzip -o -q src/RiceDiversity.44K.MSU6.Genotypes_PLINK.zip -d src/rdp1_plink
-  ped=$(find src/rdp1_plink -name '*.ped' -not -path '*__MACOSX*' | head -1)
+  ped=$(find src/rdp1_plink -name '*.ped' -not -path '*__MACOSX*' | awk 'NR<=1')
   map=${ped%.ped}.map
   # the map's MSU6 positions replaced by MSU7's, so the slice is on IRGSP-1.0
   awk -F'\t' -v OFS='\t' 'NR == FNR { if (FNR > 1 && $6 != "NA") pos[$2] = $6; next }

@@ -99,7 +99,6 @@ export const soybeanRhg1Specs: ScreenshotSpec[] = [
     viewportWidth: 1280,
     viewportHeight: 1070,
     actions: openSortMenu,
-    closeMenusAfter: false,
     annotations: [{ type: 'box', anchor: { text: SORT_ITEM } }],
   },
 
