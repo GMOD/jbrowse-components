@@ -1,7 +1,9 @@
+import { rampFadeT } from '../../../packages/render-core/src/shaders/colorRampLut.js.generated.ts'
 import { extendToMinWidthPx } from '../../../packages/render-core/src/shaders/hpmath.js.generated.ts'
 import { crispSquareTopLeftPx } from '../../../packages/render-core/src/shaders/pointGlyph.js.generated.ts'
 import { valueToYPxUnclamped } from '../../../packages/render-core/src/shaders/valueScale.js.generated.ts'
 import {
+  RAMP_LUT_ROW_FADE,
   RENDERING_TYPE_DENSITY,
   RENDERING_TYPE_LINE,
   RENDERING_TYPE_SCATTER,
@@ -288,6 +290,44 @@ export default [
           right!,
           (r + 1) * rowHeight,
           rgba(color(i + r)),
+        )
+      }),
+    ),
+  }),
+  // A heatmap over source: each row's own color faded from white at the
+  // origin, the domain's low end, by its score.
+  defineFixture({
+    name: 'wiggle-density-row-fade',
+    slang: `${SLANG}/wiggleDensity.slang`,
+    about: `${DENSITY_ROWS} density rows, each fading its own color from white by score`,
+    mod: wiggleDensity,
+    width: W,
+    height: H,
+    count: density.count,
+    instances: {
+      startEnd: density.startEnd,
+      score: density.score,
+      color: density.rowIndex.map(r => abgr(color(r))),
+      rowIndex: density.rowIndex,
+    },
+    uniforms: (dpr: number) => ({
+      ...uniforms(RENDERING_TYPE_DENSITY, dpr, { numRows: DENSITY_ROWS }),
+      rampMidNorm: 0,
+      rampLut: RAMP_LUT_ROW_FADE,
+    }),
+    reference: paintOver(
+      density.rowIndex.map((r, i) => {
+        const [left, right] = binBox(density.startEnd, i)
+        const rowHeight = H / DENSITY_ROWS
+        const t = rampFadeT(density.score[i]! / DOMAIN[1], 0)
+        const fade = (c: number) => 255 + (c - 255) * t
+        const [red, green, blue] = color(r)
+        return boxShape(
+          left!,
+          r * rowHeight,
+          right!,
+          (r + 1) * rowHeight,
+          rgba([fade(red), fade(green), fade(blue)]),
         )
       }),
     ),

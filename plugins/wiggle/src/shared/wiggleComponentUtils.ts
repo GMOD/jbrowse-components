@@ -104,5 +104,6 @@ export function makeWiggleRenderState(
     ),
     rampLut: self.wiggleColor.rampLut,
     rampMid: self.wiggleColor.rampMid,
+    rowFade: self.wiggleColor.rowFade,
   }))
 }

@@ -44,6 +44,7 @@ const baseColor: ResolvedWiggleColor = {
   innerColors: [],
   rampLut: null,
   rampMid: undefined,
+  rowFade: false,
 }
 
 const baseGpuProps: WiggleGpuProps = {

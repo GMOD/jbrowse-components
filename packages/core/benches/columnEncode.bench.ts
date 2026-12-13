@@ -439,6 +439,7 @@ function runEncodeScenario(fixture: SourceColumns[]) {
       innerColors: [],
       rampLut: null,
       rampMid: undefined,
+      rowFade: false,
     },
     summaryField: 'score',
     effectiveExtent: 'none',

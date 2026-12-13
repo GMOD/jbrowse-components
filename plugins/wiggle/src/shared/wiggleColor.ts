@@ -62,6 +62,11 @@ export interface ResolvedWiggleColor {
   rampLut: Uint8Array | null
   /** The score at the ramp's middle stop; unset runs the ramp straight across the domain. */
   rampMid: number | undefined
+  /**
+   * A heatmap over `source` (`wiggleRowsFade`): each cell fades its row's
+   * color from white at `rampMid`, the `origin`, by its score.
+   */
+  rowFade: boolean
 }
 
 /** Whether color is spent on the score: a gradient, on every mark. */
@@ -95,6 +100,32 @@ export function wiggleColorsBySource(color: ColorSetting, rect: boolean) {
     color.field === 'source' ||
     (!color.field && !rect && !wiggleColorWritten(color))
   )
+}
+
+/**
+ * Whether a heatmap colors by `source`: each row fades from white at the
+ * `origin` to its own color across the score domain, on both sides of it, so
+ * lightness carries the score and hue the subtrack. A row with no color fades
+ * to the score's pair.
+ */
+export function wiggleRowsFade(color: ColorSetting, rect: boolean) {
+  return rect && color.field === 'source'
+}
+
+/**
+ * The color object as the encoder and both backends take it: `encoding`
+ * resolved about the `origin`, fading each row from white there where
+ * `wiggleRowsFade`.
+ */
+export function resolvedWiggleColorOf(
+  color: ColorSetting,
+  encoding: ReturnType<typeof wiggleColorEncoding>,
+  { rect, origin }: { rect: boolean; origin: number },
+): ResolvedWiggleColor {
+  const resolved = resolveWiggleColor(encoding, origin)
+  return wiggleRowsFade(color, rect)
+    ? { ...resolved, rowFade: true, rampMid: origin }
+    : resolved
 }
 
 /**
@@ -220,7 +251,8 @@ export function wigglePairOf({ value, scale }: ColorSetting) {
  * at the origin, a `linear` ramp with its middle stop there
  * (`scale.domainMid` moves it). A written `threshold` paints solid bands and
  * a written `linear` a ramp on every mark. Over `source` it is the pair a
- * subtrack with no row color paints, solid on every mark.
+ * subtrack with no row color paints, solid on bars, points and lines, and
+ * on a heatmap faded from white as the row colors are (`wiggleRowsFade`).
  */
 export function paintedWiggleColor<C extends ColorSetting>(
   color: C,
@@ -273,18 +305,11 @@ export function wiggleColorProblems(
   rendering: WiggleRendering,
 ) {
   if (color.field === 'source') {
-    return [
-      ...(wiggleColorWritten(color)
-        ? [
-            'encoding.color: a color over source paints each subtrack its row color, so its value and scale paint nothing; set the colors in rows.colors',
-          ]
-        : []),
-      ...(rendering === 'density'
-        ? [
-            'encoding.color.field: a heatmap over source paints each subtrack one flat color, leaving the score unencoded',
-          ]
-        : []),
-    ]
+    return wiggleColorWritten(color)
+      ? [
+          'encoding.color: a color over source paints each subtrack its row color, so its value and scale paint nothing; set the colors in rows.colors',
+        ]
+      : []
   }
   const encoding = wiggleColorEncoding(
     paintedWiggleColor(color, { rect: rendering === 'density', origin: 0 }),
@@ -327,6 +352,7 @@ function solid(color: string, cut: number): ResolvedWiggleColor {
     innerColors: [],
     rampLut: null,
     rampMid: undefined,
+    rowFade: false,
   }
 }
 
@@ -357,6 +383,7 @@ export function resolveWiggleColor(
           .map((_, i) => range[i + 1] ?? NO_CATEGORY_COLOR),
         rampLut: null,
         rampMid: undefined,
+        rowFade: false,
       }
     }
     case 'linear':
@@ -376,6 +403,7 @@ export function resolveWiggleColor(
         innerColors: [],
         rampLut,
         rampMid: domainMid,
+        rowFade: false,
       }
     }
   }

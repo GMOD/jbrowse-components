@@ -4,6 +4,7 @@ import { colorKeyTables } from '@jbrowse/core/ui/rampKey'
 import {
   abgrToHex,
   cssColorToHex,
+  normalizedRgbToABGR,
   normalizedRgbToHex,
 } from '@jbrowse/core/util/colorBits'
 import { touchesAny } from '@jbrowse/display-kit/keyWindows'
@@ -36,6 +37,7 @@ import { executeRenderMultiWiggleData } from './RenderMultiWiggleDataRPC/execute
 import { getScoreMatrix } from './WiggleRPC/getScoreMatrix.ts'
 import { matrixScale } from './WiggleRPC/matrixScale.ts'
 import { buildSourceRenderData } from './shared/buildSourceRenderData.ts'
+import { makeRowFadeFn } from './shared/getDensityColor.ts'
 import { scoreRampFill } from './shared/scoreRampScale.ts'
 import { WHISKER_BAND_OPACITY } from './shared/shaders/wiggleBand.consts.generated.ts'
 import { layerRampBands } from './shared/wiggleDrawFunctions.ts'
@@ -244,6 +246,15 @@ export async function wiggleTables(
   )
   const rampFill =
     scoreRamp && scoreRampFill(domain, scaleType, rawConstant, scoreRamp)
+  const rowFade = wiggleColor.rowFade
+    ? makeRowFadeFn(
+        domain[0],
+        domain[1],
+        scaleTypeCode(scaleType),
+        wiggleColor.rampMid,
+        resolveSymlogConstant(domain[0], domain[1], rawConstant),
+      )
+    : undefined
 
   const marks = {
     region: [] as number[],
@@ -287,11 +298,18 @@ export async function wiggleTables(
       const colorAt = (score: number, i: number) =>
         rampFill
           ? cssColorToHex(rampFill(score))
-          : layer.colorsAbgr
-            ? abgrToHex(layer.colorsAbgr[i]!)
-            : bandColors
-              ? bandColors[thresholdBandOf(score, cuts)]!
-              : own
+          : rowFade
+            ? abgrToHex(
+                rowFade(
+                  score,
+                  layer.colorsAbgr?.[i] ?? normalizedRgbToABGR(...layer.color),
+                ),
+              )
+            : layer.colorsAbgr
+              ? abgrToHex(layer.colorsAbgr[i]!)
+              : bandColors
+                ? bandColors[thresholdBandOf(score, cuts)]!
+                : own
       const bar = layer.renderingType === RENDERING_TYPE_XYPLOT && !layer.band
       const push = (i: number, low: number, score: number, color: string) => {
         marks.region.push(regionIndex)

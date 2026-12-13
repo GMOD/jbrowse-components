@@ -24,7 +24,7 @@
 // render-core. Generated into @jbrowse/wiggle-core (see consts-out) because
 // that is where `WiggleRenderingType` is declared, and the plugin reads them
 // back from there.
-//! export-consts: RENDERING_TYPE_XYPLOT, RENDERING_TYPE_DENSITY, RENDERING_TYPE_LINE, RENDERING_TYPE_SCATTER, RENDERING_TYPE_LINE_CENTER, NO_PREV_START, MIN_FILL_WIDTH_PX, MAX_WIGGLE_CUTS
+//! export-consts: RENDERING_TYPE_XYPLOT, RENDERING_TYPE_DENSITY, RENDERING_TYPE_LINE, RENDERING_TYPE_SCATTER, RENDERING_TYPE_LINE_CENTER, NO_PREV_START, MIN_FILL_WIDTH_PX, MAX_WIGGLE_CUTS, RAMP_LUT_ROW_FADE
 //! consts-out: packages/wiggle-core/src/wiggleRenderModes.generated.ts
 //! js-skip: rowYPxToNorm — a GPU line reads its gradient position back off a y; Canvas2D and the SVG export stroke a gradient line as threshold bands placed by score (rampAsBands), so nothing there maps a y back
 module wiggleCommon;
@@ -52,6 +52,11 @@ public static const uint NO_PREV_START = 0xffffffffu;
 // number the GPU does, and it spent a while as a literal here beside a comment
 // naming its TS twin — which is the arrangement adr-051 exists to retire.
 public static const float MIN_FILL_WIDTH_PX = 1.5;
+
+// The `rampLut` uniform's third value: no table, and a heatmap cell fades its
+// instance color from white at the middle stop (`rampFadeT`), so a row keeps
+// its own hue while lightness carries the score.
+public static const int RAMP_LUT_ROW_FADE = 2;
 
 // The most cuts a threshold color parts a plot at, markColor's: the plot finds
 // a band through its `colorCutYsPx`, and the uniform block holds this many.
@@ -110,6 +115,7 @@ public struct Uniforms {
   // 1 = a gradient: every rendering colors through the bound 256×1
   // colorRamp LUT texture, 0 = the instance color. The LUT cannot encode
   // multiwiggle's PER-ROW track colors, so a gradient paints them all.
+  // `RAMP_LUT_ROW_FADE` = a heatmap fading each instance color from white.
   public int    rampLut;
   // How many of `cuts` are in use, at least 1.
   public int    numCuts;

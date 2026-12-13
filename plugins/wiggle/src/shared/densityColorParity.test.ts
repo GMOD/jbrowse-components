@@ -2,9 +2,11 @@ import { rampLutOf } from '@jbrowse/core/util/colorRamp'
 import { COLOR_RAMP_LUT_ENTRIES } from '@jbrowse/render-core/colorRampLut'
 import { RAMP_LINE_BANDS, paintMarkBlocks } from '@jbrowse/render-core/marks'
 import { denormalizeScore, rampMidNorm } from '@jbrowse/render-core/scoreScale'
-import { rampMidT } from '@jbrowse/render-core/shaders/colorRampLut'
+import { rampFadeT, rampMidT } from '@jbrowse/render-core/shaders/colorRampLut'
 import { normalizeScore } from '@jbrowse/render-core/shaders/scoreScale'
 import {
+  RAMP_LUT_ROW_FADE,
+  RENDERING_TYPE_DENSITY,
   RENDERING_TYPE_LINE,
   RENDERING_TYPE_LINE_CENTER,
   RENDERING_TYPE_SCATTER,
@@ -20,7 +22,10 @@ import {
   GLSL_VERTEX as FILL_GLSL_VERTEX,
 } from './shaders/wiggle.glsl.generated.ts'
 import { WGSL_SOURCE as FILL_WGSL_SOURCE } from './shaders/wiggle.wgsl.generated.ts'
-import { GLSL_FRAGMENT } from './shaders/wiggleDensity.glsl.generated.ts'
+import {
+  GLSL_FRAGMENT,
+  GLSL_VERTEX,
+} from './shaders/wiggleDensity.glsl.generated.ts'
 import { WGSL_SOURCE } from './shaders/wiggleDensity.wgsl.generated.ts'
 import {
   GLSL_FRAGMENT as SCATTER_GLSL_FRAGMENT,
@@ -664,4 +669,183 @@ describe('lines under a gradient', () => {
       })
     })
   })
+})
+
+// A heatmap over `source` fades each row's own color from white at the
+// origin, the arithmetic the default fade once ran per instance, so
+// `retiredFade` is the oracle again: wiggleDensity.slang's vertex stage lerps
+// from white by colorRampLut.slang's `rampFadeT`, and Canvas2D, painted
+// through the mark list as the SVG export is, rounds the same lerp per channel.
+describe('a heatmap over source fades each row from white to its own color', () => {
+  const ROWS: [number, number, number][] = [
+    [214, 39, 40],
+    [44, 160, 44],
+  ]
+
+  function gpuFadeChannels(
+    own: [number, number, number],
+    score: number,
+    [min, max]: [number, number],
+    scaleType: ScaleTypeCode,
+    symlogConstant: number,
+    origin: number,
+  ) {
+    const t = rampFadeT(
+      normalizeScore(score, min, max, scaleType, symlogConstant),
+      rampMidNorm(min, max, scaleType, origin, symlogConstant),
+    )
+    return own.map(c => 255 + (c - 255) * t)
+  }
+
+  function paintedRowFills(
+    scores: number[],
+    domainY: [number, number],
+    scaleType: ScaleTypeCode,
+    symlogConstant: number,
+    origin: number,
+  ) {
+    const { ctx, fills } = recordingContext()
+    const positions = new Uint32Array(
+      scores.flatMap((_, i) => [i * 10, i * 10 + 10]),
+    )
+    paintMarkBlocks(
+      ctx,
+      WIGGLE_MARKS,
+      new Map([
+        [
+          0,
+          ROWS.map((own, rowIndex) => ({
+            featurePositions: positions,
+            featureScores: new Float32Array(scores),
+            numFeatures: scores.length,
+            color: own.map(c => c / 255) as [number, number, number],
+            rowIndex,
+            renderingType: RENDERING_TYPE_DENSITY,
+          })),
+        ],
+      ]),
+      [
+        {
+          displayedRegionIndex: 0,
+          start: 0,
+          end: scores.length * 10,
+          screenStartPx: 0,
+          screenEndPx: 800,
+          reversed: false,
+        },
+      ],
+      {
+        canvasWidth: 800,
+        canvasHeight: CANVAS_HEIGHT,
+        renderingType: RENDERING_TYPE_DENSITY,
+        scaleType,
+        symlogConstant,
+        domainY,
+        numRows: ROWS.length,
+        diameterPx: 4,
+        lineWidth: 1,
+        origin,
+        cuts: [origin],
+        innerColors: [],
+        rampLut: null,
+        rampMid: origin,
+        rowFade: true,
+      },
+    )
+    return fills.filter(fill => fill !== '')
+  }
+
+  describe.each(CASES.filter(c => c.domain[1] > c.domain[0]))(
+    '$name',
+    ({ domain, scaleType, symlogConstant, origin }) => {
+      const scores = samples(domain).map(s => Math.fround(s))
+      const fills = paintedRowFills(
+        scores,
+        domain,
+        scaleType,
+        symlogConstant,
+        origin,
+      )
+
+      test('Canvas2D paints one fill per cell', () => {
+        expect(fills).toHaveLength(ROWS.length * scores.length)
+      })
+
+      describe.each(ROWS.map((own, row) => ({ own, row })))(
+        'row $row',
+        ({ own, row }) => {
+          test.each(scores.map((score, i) => ({ score, i })))(
+            'score $score fades on both backends as the retired fade did',
+            ({ score, i }) => {
+              const fade = retiredFade(
+                score,
+                domain,
+                scaleType,
+                symlogConstant,
+                origin,
+                [own, own],
+              )
+              const gpu = gpuFadeChannels(
+                own,
+                score,
+                domain,
+                scaleType,
+                symlogConstant,
+                origin,
+              )
+              const canvas = parseRgba(fills[row * scores.length + i]!)
+              for (let c = 0; c < 3; c++) {
+                expect(Math.abs(gpu[c]! - fade[c]!)).toBeLessThan(1e-3)
+                expect(Math.abs(canvas[c]! - gpu[c]!)).toBeLessThanOrEqual(0.5)
+              }
+            },
+          )
+        },
+      )
+
+      test('the origin paints white and the farther end the row color', () => {
+        const [min, max] = domain
+        const mid = rampMidNorm(min, max, scaleType, origin, symlogConstant)
+        const far = 1 - mid >= mid ? max : min
+        for (const own of ROWS) {
+          expect(
+            gpuFadeChannels(
+              own,
+              far,
+              domain,
+              scaleType,
+              symlogConstant,
+              origin,
+            ),
+          ).toEqual(own)
+          if (origin > min && origin < max) {
+            expect(
+              gpuFadeChannels(
+                own,
+                origin,
+                domain,
+                scaleType,
+                symlogConstant,
+                origin,
+              ),
+            ).toEqual([255, 255, 255])
+          }
+        }
+      })
+    },
+  )
+
+  test.each([
+    ['WGSL', WGSL_SOURCE],
+    ['GLSL', GLSL_VERTEX],
+  ])(
+    '%s lerps the instance color from white by rampFadeT under the flag',
+    (_lang, src) => {
+      expect(src).toMatch(
+        new RegExp(
+          `rampLut_0\\) == (i32\\()?${RAMP_LUT_ROW_FADE}\\)?\\)[^}]*mix\\(vec3(<f32>)?\\(1\\.0f?\\), own_0, vec3(<f32>)?\\(rampFadeT_0\\(norm_0, u_0\\.rampMidNorm_0\\)\\)\\)`,
+        ),
+      )
+    },
+  )
 })

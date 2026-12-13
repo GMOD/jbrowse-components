@@ -2,6 +2,7 @@ import {
   MAX_WIGGLE_CUTS as GENERATED_MAX_WIGGLE_CUTS,
   MIN_FILL_WIDTH_PX as GENERATED_MIN_FILL_WIDTH_PX,
   NO_PREV_START as GENERATED_NO_PREV_START,
+  RAMP_LUT_ROW_FADE as GENERATED_RAMP_LUT_ROW_FADE,
   RENDERING_TYPE_DENSITY as GENERATED_RENDERING_TYPE_DENSITY,
   RENDERING_TYPE_LINE as GENERATED_RENDERING_TYPE_LINE,
   RENDERING_TYPE_LINE_CENTER as GENERATED_RENDERING_TYPE_LINE_CENTER,
@@ -53,6 +54,10 @@ export const MIN_FILL_WIDTH_PX = GENERATED_MIN_FILL_WIDTH_PX
 // block holds this many.
 export const MAX_WIGGLE_CUTS = GENERATED_MAX_WIGGLE_CUTS
 
+// The `rampLut` uniform's value under which a heatmap fades each instance
+// color from white: wiggleCommon.slang's, generated in.
+export const RAMP_LUT_ROW_FADE = GENERATED_RAMP_LUT_ROW_FADE
+
 export interface WiggleGPURenderState {
   domainY: [number, number]
   scaleType: ScaleTypeCode
@@ -88,6 +93,10 @@ export interface WiggleGPURenderState {
   // these bytes (the GPU as the pass's texture, Canvas2D/SVG as a fillStyle
   // LUT). The same cached array each read, so the GPU upload memo keys on it.
   rampLut: Uint8Array | null
+  // A heatmap over `source`: with no gradient, each cell fades its own color
+  // from white at `rampMid` by its score, so a row keeps its hue and
+  // lightness carries the score.
+  rowFade?: boolean
 }
 
 export interface SourceRenderData {

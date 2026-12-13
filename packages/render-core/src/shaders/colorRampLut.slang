@@ -21,7 +21,7 @@
 // contract, so a consumer picks the form that matches its blend declaration.
 //! texture-filter: colorRamp linear
 //! export-consts: RAMP_LUT_ENTRIES
-//! js-export: rampMidT
+//! js-export: rampMidT, rampFadeT
 module colorRampLut;
 
 // Where a normalized value `t` reads the ramp when its middle stop sits at
@@ -33,6 +33,15 @@ module colorRampLut;
 public float rampMidT(float t, float mid) {
   float far = max(mid, 1.0 - mid);
   return clamp((t + (far - mid)) / (2.0 * far), 0.0, 1.0);
+}
+
+// How far from white a fade out of the middle stop has come at `t`, 0 at
+// `mid` and 1 at the farther domain end, the same on both sides: the
+// distance `rampMidT` puts between `t` and the ramp's middle, doubled. A
+// color that fades from white by it reads its score as lightness while its
+// hue stays its own.
+public float rampFadeT(float t, float mid) {
+  return abs(rampMidT(t, mid) * 2.0 - 1.0);
 }
 
 // Entries in the ramp texture. Exported because `buildColorRampLut` sizes the

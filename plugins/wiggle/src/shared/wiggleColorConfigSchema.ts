@@ -59,6 +59,8 @@ export const WIGGLE_FIELD_PRESETS = {
  * `source` paints each subtrack its row color, its `rows.colors` entry, else the
  * file's `color`, else a palette color where several share one plot, on both
  * sides of the `origin`; a subtrack with none paints the score's pair. A
+ * heatmap fades each row from white at the `origin` to its color across the
+ * y domain, so lightness carries the score and hue the subtrack. A
  * color writing nothing does the same on bars, points and lines, so a lone
  * BigWig keeps its pair, and a heatmap ramps the score. A wiggle colors per
  * signal rather than per feature, so a `jexl:` callback over a feature has

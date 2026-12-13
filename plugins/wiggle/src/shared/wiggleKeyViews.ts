@@ -1,9 +1,10 @@
 import { keyNames } from '@jbrowse/core/util/categoricalField'
+import { rampLutOf } from '@jbrowse/core/util/colorRamp'
 import { isRampScale } from '@jbrowse/core/util/colorScale'
 import { thresholdLabels } from '@jbrowse/core/util/thresholdScale'
 
 import { scoreRampScale } from './scoreRampScale.ts'
-import { declaredCuts } from './wiggleColor.ts'
+import { WIGGLE_RECT_MIDDLE, declaredCuts } from './wiggleColor.ts'
 import { roleKeyScale } from './wiggleRowGroups.ts'
 
 import type { ResolvedWiggleColor, wiggleColorEncoding } from './wiggleColor.ts'
@@ -16,6 +17,13 @@ import type {
 import type { ColorSetting } from '@jbrowse/display-kit/colorConfigSchema'
 import type { LabelledRow } from '@jbrowse/tree-sidebar'
 import type { ScaleType } from '@jbrowse/wiggle-core'
+
+/**
+ * The ink a heatmap over `source` keys its score in: each row fades from
+ * white to its own hue, which the row key names, so the score key draws the
+ * lightness alone, in a neutral grey that is no row's color.
+ */
+const ROW_FADE_KEY_INK = '#666666'
 
 /** What {@link wiggleScoreKeyViews} reads: the score scale and its colors. */
 export interface WiggleScoreKeyHost {
@@ -44,17 +52,27 @@ export function wiggleScoreKeyViews(self: WiggleScoreKeyHost) {
      * it, so the on-screen key and the export draw one bar. The bar is drawn
      * from the resolved color — the same cached LUT bytes both renderers
      * color through — so a declared ramp's key is what the track paints.
-     * A declared ramp's ends take `scale.names`.
+     * A declared ramp's ends take `scale.names`. Where each row fades from
+     * white to its own color, the bar fades to a neutral grey: the rows'
+     * hues are the row key's, and this keeps the domain the heatmap has no
+     * axis for.
      */
     get scoreColorScale(): RampScale | undefined {
-      const { rampLut, rampMid } = self.wiggleColor
+      const { rampLut, rampMid, rowFade } = self.wiggleColor
       const encoding = self.colorEncoding
-      return self.domain && rampLut
+      const lut =
+        rampLut ??
+        (rowFade
+          ? rampLutOf({
+              range: [ROW_FADE_KEY_INK, WIGGLE_RECT_MIDDLE, ROW_FADE_KEY_INK],
+            })
+          : undefined)
+      return self.domain && lut
         ? scoreRampScale(
             self.domain,
             self.scaleType,
             self.symlogConstant,
-            { rampLut, rampMid },
+            { rampLut: lut, rampMid },
             self.colorKeyTitle,
             typeof encoding === 'object' && isRampScale(encoding.scale)
               ? self.colorSetting.scale.names
@@ -69,7 +87,7 @@ export function wiggleScoreKeyViews(self: WiggleScoreKeyHost) {
      * draws none, because the axis already shows where the origin is and a
      * `< 0` / `≥ 0` key on every bigWig adds nothing a reader asked
      * for. A heatmap has no axis, so its threshold keys the origin's cut
-     * too.
+     * too, unless its rows fade, which the score ramp keys.
      */
     get thresholdColorScale(): ColorScale | undefined {
       const encoding = self.colorEncoding
@@ -80,7 +98,7 @@ export function wiggleScoreKeyViews(self: WiggleScoreKeyHost) {
         declared.length > 0 || !self.isDensityMode || !threshold
           ? declared
           : self.wiggleColor.cuts
-      if (cuts.length === 0) {
+      if (cuts.length === 0 || self.wiggleColor.rowFade) {
         return undefined
       }
       const { posColor, negColor, innerColors } = self.wiggleColor

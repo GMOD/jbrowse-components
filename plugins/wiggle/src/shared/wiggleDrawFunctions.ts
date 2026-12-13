@@ -3,6 +3,7 @@ import {
   abgrGreen,
   abgrRed,
   abgrToCssRgba,
+  normalizedRgbToABGR,
   setAbgrFill,
 } from '@jbrowse/core/util/colorBits'
 import {
@@ -46,7 +47,7 @@ import {
 import { appendPointMarker, makeScoreNormalizer } from '@jbrowse/wiggle-core'
 
 import { WIGGLE_MIN_PX } from '../util.ts'
-import { makeDensityLutFillFn } from './getDensityColor.ts'
+import { makeDensityLutFillFn, makeRowFadeFn } from './getDensityColor.ts'
 import { WHISKER_BAND_OPACITY } from './shaders/wiggleBand.consts.generated.ts'
 
 import type {
@@ -88,6 +89,9 @@ export interface RowDraw {
   rampLut: Uint8Array | null
   // The score at the gradient's middle stop.
   rampMid: number | undefined
+  // With no gradient, a heatmap fades each cell's own color from white at
+  // `rampMid` by its score.
+  rowFade?: boolean
 }
 
 // `-1` can't collide with a u32 ABGR value.
@@ -125,6 +129,18 @@ function makeRampFill({
         rampMid,
         symlogConstant,
       )
+    : undefined
+}
+
+function makeRowFade({
+  domainY,
+  scaleType,
+  symlogConstant,
+  rampMid,
+  rowFade,
+}: RowDraw) {
+  return rowFade
+    ? makeRowFadeFn(domainY[0], domainY[1], scaleType, rampMid, symlogConstant)
     : undefined
 }
 
@@ -205,10 +221,12 @@ export function drawXYPlot(row: RowDraw & { rgb: string }) {
 export function drawDensity(row: RowDraw & { rgb: string }) {
   const { ctx, source, block, rowHeight, dpr, rgb } = row
   const rampFill = makeRampFill(row)
+  const rowFade = rampFill ? undefined : makeRowFade(row)
   const colorsAbgr = rampFill ? undefined : source.colorsAbgr
+  const ownAbgr = normalizedRgbToABGR(...source.color)
   const setAbgrFillOnChange = makeAbgrFill(ctx)
   let lastFill = ''
-  if (!colorsAbgr && !rampFill) {
+  if (!colorsAbgr && !rampFill && !rowFade) {
     ctx.fillStyle = rgb
   }
   const positions = source.featurePositions
@@ -236,6 +254,8 @@ export function drawDensity(row: RowDraw & { rgb: string }) {
         ctx.fillStyle = fill
         lastFill = fill
       }
+    } else if (rowFade) {
+      setAbgrFillOnChange(rowFade(scores[i]!, colorsAbgr?.[i] ?? ownAbgr))
     } else if (colorsAbgr) {
       setAbgrFillOnChange(colorsAbgr[i]!)
     }

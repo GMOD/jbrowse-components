@@ -5,7 +5,7 @@ import {
 
 import {
   paintedWiggleColor,
-  resolveWiggleColor,
+  resolvedWiggleColorOf,
   wiggleColorEncoding,
   wiggleMarkColoring,
   wiggleMarkSources,
@@ -86,10 +86,14 @@ export function wiggleResolveViews(self: WiggleResolveHost) {
 
     /**
      * #getter
-     * `colorEncoding` as the encoder and both backends take it.
+     * `colorEncoding` as the encoder and both backends take it, fading
+     * each row from white on a heatmap over `source`.
      */
     get wiggleColor(): ResolvedWiggleColor {
-      return resolveWiggleColor(this.colorEncoding, self.origin)
+      return resolvedWiggleColorOf(self.colorSetting, this.colorEncoding, {
+        rect: self.isDensityMode,
+        origin: self.origin,
+      })
     },
 
     /**

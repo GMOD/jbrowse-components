@@ -176,6 +176,7 @@ function props(renderingType: WiggleRendering, extent: Extent): WiggleGpuProps {
       innerColors: [],
       rampLut: null,
       rampMid: undefined,
+      rowFade: false,
     },
     summaryField: 'score',
     effectiveExtent: extent,

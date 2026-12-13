@@ -29,9 +29,11 @@
 // shared 256×1 LUT texture — the same colorRampLut module and binding slot HiC
 // and LD sample through — and that sample has to be the fragment's, because
 // the HALs bind textures with fragment-stage visibility only. Otherwise the
-// cell paints its instance color, a threshold band's or the constant. The
-// vertex stage carries both, and the fragment picks by the uniform; `t` is
-// per-instance flat, so the varying interpolates nothing.
+// cell paints its instance color, a threshold band's or the constant, or
+// under `RAMP_LUT_ROW_FADE` that color faded from white by the score's
+// distance from the middle stop, resolved per vertex as it is flat over the
+// cell. The vertex stage carries both, and the fragment picks by the
+// uniform; `t` is per-instance flat, so the varying interpolates nothing.
 //! targets: wgsl, glsl
 
 import hpmath;
@@ -77,7 +79,12 @@ DensityVsOut vs_main(WiggleFillInstance inst, uint vid : SV_VertexID) {
   DensityVsOut o;
   o.position = rowRectClipPos(
     inst.startEnd.x, inst.startEnd.y, inst.rowIndex, vid, r);
-  o.color = float4(unpackRGBA(inst.color).rgb, 1.0);
+  float3 own = unpackRGBA(inst.color).rgb;
+  o.color = float4(
+    u.rampLut == RAMP_LUT_ROW_FADE
+      ? lerp(float3(1.0), own, rampFadeT(norm, u.rampMidNorm))
+      : own,
+    1.0);
   o.rampT = rampMidT(norm, u.rampMidNorm);
   return o;
 }

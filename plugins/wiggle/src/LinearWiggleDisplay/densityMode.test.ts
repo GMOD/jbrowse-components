@@ -110,3 +110,20 @@ it("titles the density key with color's legend title over the axis title", () =>
   expect(display.scoreColorScale?.title).toBe('conservation')
   expect(display.colorScales[0]?.title).toBe('conservation')
 })
+
+it('keys a heatmap over source in a white-to-grey score bar beside its rows, with no sign key', () => {
+  const display = makeDisplay()
+  display.setMark('rect')
+  setConf(display, ['encoding', 'color', 'field'], 'source')
+  expect(display.wiggleColor.rowFade).toBe(true)
+  expect(display.thresholdColorScale).toBeUndefined()
+  const stops = display.scoreColorScale?.stops ?? []
+  expect(stops.length).toBeGreaterThan(1)
+  expect(new Set(stops.map(stop => stop.color)).size).toBeGreaterThan(1)
+  for (const { color } of stops) {
+    const [r, g, b] = color.match(/\d+/g)!.map(Number)
+    expect(r).toBe(g)
+    expect(g).toBe(b)
+  }
+  expect(display.configProblemsOf(display.configuration)).toEqual([])
+})

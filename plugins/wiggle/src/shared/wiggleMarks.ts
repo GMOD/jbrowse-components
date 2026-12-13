@@ -8,6 +8,7 @@ import { defineMark } from '@jbrowse/render-core/marks'
 import { rampMidNorm } from '@jbrowse/render-core/scoreScale'
 import { slangPass } from '@jbrowse/render-core/slangPass'
 import {
+  RAMP_LUT_ROW_FADE,
   RENDERING_TYPE_DENSITY,
   RENDERING_TYPE_LINE,
   RENDERING_TYPE_LINE_CENTER,
@@ -77,6 +78,9 @@ interface WiggleParams {
   // array. Never the instance buffer — the score→color mapping moving must not
   // re-upload a byte.
   rampLut: Uint8Array | null
+  // A heatmap over `source`: each cell's own color faded from white at
+  // `rampMid` by its score.
+  rowFade: boolean
 }
 
 const isLineFamily = (type: WiggleRenderingType) =>
@@ -100,6 +104,7 @@ function wiggleParams(
     innerColors: state.innerColors,
     rampMid: state.rampMid,
     rampLut: state.rampLut,
+    rowFade: state.rowFade ?? false,
   }
 }
 
@@ -145,7 +150,7 @@ function writeWiggleUniforms(
     // canvasHeight`: past the backing-store clamp the two differ, and the ramp
     // wants the density of the screen the mark is read on.
     devicePixelRatio: getDpr(),
-    rampLut: p.rampLut ? 1 : 0,
+    rampLut: p.rampLut ? 1 : p.rowFade ? RAMP_LUT_ROW_FADE : 0,
     numCuts: p.cuts.length,
     cuts: [cutQuad(p.cuts, 0), cutQuad(p.cuts, 4)],
     innerColor: [

@@ -5,6 +5,7 @@ import { WIGGLE_NEG_COLOR_DEFAULT, WIGGLE_POS_COLOR_DEFAULT } from '../util.ts'
 import {
   paintedWiggleColor,
   resolveWiggleColor,
+  resolvedWiggleColorOf,
   wiggleColorEncoding,
   wiggleColorProblems,
   wiggleColorWritten,
@@ -65,6 +66,8 @@ test('a bare value paints both sides', () => {
     cuts: [0],
     innerColors: [],
     rampLut: null,
+    rampMid: undefined,
+    rowFade: false,
   })
 })
 
@@ -75,6 +78,8 @@ test('an empty threshold domain cuts at the origin, in the wiggle defaults', () 
     cuts: [3],
     innerColors: [],
     rampLut: null,
+    rampMid: undefined,
+    rowFade: false,
   })
 })
 
@@ -254,9 +259,24 @@ test('a source color paints the pair where a row has no color, and says what it 
       'xyplot',
     ),
   ).toEqual([expect.stringContaining('set the colors in rows.colors')])
-  expect(wiggleColorProblems(color({ field: 'source' }), 'density')).toEqual([
-    expect.stringContaining('leaving the score unencoded'),
-  ])
+  expect(wiggleColorProblems(color({ field: 'source' }), 'density')).toEqual([])
+})
+
+test('a heatmap over source fades each row from white at the origin, and nothing else does', () => {
+  const of = (written: ColorSetting, rect: boolean) =>
+    resolvedWiggleColorOf(
+      written,
+      wiggleColorEncoding(paintedWiggleColor(written, { rect, origin: 3 })),
+      { rect, origin: 3 },
+    )
+  const fading = of(color({ field: 'source' }), true)
+  expect(fading).toMatchObject({ rowFade: true, rampMid: 3, rampLut: null })
+  expect(fading.posColor).toBe(WIGGLE_POS_COLOR_DEFAULT)
+  expect(fading.negColor).toBe(WIGGLE_NEG_COLOR_DEFAULT)
+  expect(of(color({ field: 'source' }), false).rowFade).toBe(false)
+  expect(of(color({}), true)).toMatchObject({ rowFade: false })
+  expect(of(color({}), true).rampLut).not.toBeNull()
+  expect(of(color({ field: 'score' }), true).rowFade).toBe(false)
 })
 
 test('a written value or painted scale member is written; key names alone are not', () => {
