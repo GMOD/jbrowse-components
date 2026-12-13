@@ -12,7 +12,7 @@ export const SHELL = true
 export const SYSTEM =
   cwd => `You are driving JBrowse Desktop over its MCP tools and you also have a shell
 with jq, curl and the jbrowse CLI on PATH. Your working directory is ${cwd}.
-sim_vs_mau.paf there is a finished minimap2 asm10 alignment of D. simulans
+sim_vs_mau.paf there is a finished minimap2 asm20 alignment of D. simulans
 GCF_016746395.2 (query) against D. mauritiana GCF_004382145.1 (target). Both
 assemblies have hosted JBrowse configs under jbrowse.org/hubs/genark/, which
 already describe the sequence, the chromAlias file and the gene track, so

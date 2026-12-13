@@ -153,7 +153,7 @@ Files
                                     .csi          667,797   the graph
                                                             deconstructed onto
                                                             ARS-UCD1.2
-                                                 164,813 records, 11 samples
+                                                 153,891 records, 11 samples
 
      Added 2026-09-09. This is the only file in the set that states CARRIAGE --
      one GT column per non-reference assembly (ANG BIS BRA BSW GAU HIG NEL OBV
@@ -168,9 +168,9 @@ Files
      AC/AF/AN/AT/NS/LV, the same vocabulary the human HPRC pangenome VCF uses,
      so LV=0 selects the top level of the snarl tree.
 
-     SV-resolution, like everything else here: 153,334 of the 164,813 records
-     survive `LV=0 && alleleLength>=50`, which is 93%, because a minigraph graph
-     records structure and little else. The bytes are mostly allele sequence.
+     SV-resolution, like everything else here: 153,334 of the earlier callset's
+     164,813 records survived `LV=0 && alleleLength>=50`, which is 93%, because a
+     minigraph graph records structure and little else. The bytes are mostly allele sequence.
      chr23:25,864,769, in the BoLA/MHC region, is a 9-allelic site whose
      reference span is 84 kb and whose longest alternate is 362 kb, and whose GT
      row reads 1 2 3 4 1 5 6 7 8 9 1 -- every assembly on its own allele bar

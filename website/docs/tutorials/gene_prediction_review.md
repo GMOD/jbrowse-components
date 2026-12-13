@@ -209,9 +209,9 @@ g13605.t1:donor-1048
 The label reads donor-1048: the donor is 1,048 bp from the nearest reference
 donor.
 
-The track reads `data/conflicts.bed`, plain BED6 that `bedtools` also reads. The
-file also lists junction edits in models filed as Agrees (a model sharing four
-of its five junctions, say), which get no card.
+The track reads `data/conflicts.bed.gz`, plain BED6 that `bedtools` also reads.
+The file also lists junction edits in models filed as Agrees (a model sharing
+four of its five junctions, say), which get no card.
 
 ```text
 chr22  21636314  21636431  g13605.t1:donor-1048     0  +

@@ -106,8 +106,7 @@ esac
 # edit to the table below takes effect on a machine that already ran this.
 # Keyed on the strain name it would not: the old zip wins, and the old
 # accession's directory survives under ncbi_dataset/data/ for the *.fna glob to
-# find. The hosted ecoli_cactus_ava.pif.gz carries the wrong (4,903,501 bp)
-# NCTC86 for exactly that reason and needs a rebuild.
+# find.
 while read -r strain acc; do
   zip="$strain.$acc.zip"
   [ -f "$zip" ] || datasets download genome accession "$acc" \

@@ -81,7 +81,7 @@ Files
                                              whole-chromosome level of detail.
                                              Still format 1: the
                                              hprc_whole_chromosome figure
-                                             draws it.
+                                             draws the fold10000 file instead.
 
   hprc-v2.1-mc-grch38.alleles.bed.gz{,.tbi}  one row per allele the graph
                                              holds, derived from segs+links:

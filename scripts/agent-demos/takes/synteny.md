@@ -49,7 +49,7 @@ curl -sL -o mau.fa.gz https://hgdownload.soe.ucsc.edu/hubs/GCF/004/382/145/GCF_0
 43 MB and 47 MB. The alignment itself is the long step:
 
 ```bash
-minimap2 -t 8 -cx asm20 --cs mau.fa.gz sim.fa.gz > sim_vs_mau.paf
+minimap2 -t 8 -cx asm20 --eqx mau.fa.gz sim.fa.gz > sim_vs_mau.paf
 ```
 
 Measured with 16 threads: 420 s wall, 1860 s CPU, 14 GB peak RSS, 6,663 PAF
