@@ -47,16 +47,3 @@ export async function exportViewSvg<V, O extends ViewExportSvgOptions>(
   }
   return html
 }
-
-let exportQueue: Promise<unknown> = Promise.resolve()
-
-/**
- * Runs `work` once every export queued before it has settled. An export that
- * lays the live view out for itself, at another width or in another font,
- * queues here, so the layout each one puts back is the screen's.
- */
-export function queueExport<T>(work: () => Promise<T>) {
-  const run = exportQueue.then(work)
-  exportQueue = run.catch(() => undefined)
-  return run
-}

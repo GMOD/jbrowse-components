@@ -1,12 +1,12 @@
 import { exportMargin } from '@jbrowse/core/svg/constants'
-import { queueExport } from '@jbrowse/core/svg/exportViewSvg'
+import { queueExport, untilAborted } from '@jbrowse/core/svg/exportQueue'
 import {
   DEFAULT_FIGURE_TEXT_PT,
   parsePhysicalWidth,
   resolveFigureSize,
 } from '@jbrowse/core/svg/figureSize'
 import { awaitSvgReady, awaitSvgRenders } from '@jbrowse/core/svg/svgReady'
-import { getSession, makeAbortError, max } from '@jbrowse/core/util'
+import { getSession, max } from '@jbrowse/core/util'
 import { leftAxisGutterWidth } from '@jbrowse/display-ui/axisPlacement'
 
 import { layoutSvgTracks } from './renderViewTracks.ts'
@@ -239,26 +239,6 @@ export function stackLayout(stack: ViewStack): ExportLayout {
   }
 }
 
-function untilAborted<T>(work: Promise<T>, signal: AbortSignal | undefined) {
-  return signal
-    ? new Promise<T>((resolve, reject) => {
-        const abort = () => {
-          reject(
-            signal.reason instanceof Error ? signal.reason : makeAbortError(),
-          )
-        }
-        if (signal.aborted) {
-          abort()
-        } else {
-          signal.addEventListener('abort', abort, { once: true })
-        }
-        work.then(resolve, reject).finally(() => {
-          signal.removeEventListener('abort', abort)
-        })
-      })
-    : work
-}
-
 async function renderLaidOut(
   subject: PageLayoutSubject,
   opts: ExportSvgOptions,
@@ -308,5 +288,8 @@ export function exportLaidOut(
   layout: ExportLayout,
   render: (opts: ExportSvgOptions) => Promise<string>,
 ) {
-  return queueExport(() => renderLaidOut(subject, opts, layout, render))
+  return queueExport(
+    () => renderLaidOut(subject, opts, layout, render),
+    opts.signal,
+  )
 }

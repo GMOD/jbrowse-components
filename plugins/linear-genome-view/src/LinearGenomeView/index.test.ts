@@ -49,7 +49,6 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
 type LGV = LinearGenomeViewModel
 
 jest.mock('@jbrowse/core/svg/exportViewSvg', () => ({
-  ...jest.requireActual('@jbrowse/core/svg/exportViewSvg'),
   exportViewSvg: jest.fn(),
 }))
 

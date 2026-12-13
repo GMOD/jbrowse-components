@@ -91,6 +91,7 @@
     "./svg/SvgExport": "./src/svg/SvgExport.tsx",
     "./svg/SvgThemeProviders": "./src/svg/SvgThemeProviders.tsx",
     "./svg/constants": "./src/svg/constants.ts",
+    "./svg/exportQueue": "./src/svg/exportQueue.ts",
     "./svg/exportViewSvg": "./src/svg/exportViewSvg.ts",
     "./svg/figureSize": "./src/svg/figureSize.ts",
     "./svg/saveSvgAsImage": "./src/svg/saveSvgAsImage.ts",
