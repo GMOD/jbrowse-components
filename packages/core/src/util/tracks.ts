@@ -993,7 +993,7 @@ function notifySettingsReport(
   }
 }
 
-interface ShownTrack {
+export interface ShownTrack {
   configuration: IStateTreeNode & { trackId: string }
   activeDisplay: {
     type: string
