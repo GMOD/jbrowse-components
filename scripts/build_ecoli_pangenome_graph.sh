@@ -26,7 +26,9 @@
 # five-strain legend.
 #
 # Everything is pinned (fixed RefSeq accessions, pinned pggb image + parameters),
-# so re-running reproduces the same graph and views.
+# so re-running gives the same alignments and the same graph up to smoothxg's
+# multithreaded POA: two runs differ in node IDs and in under 2% of variant
+# sites. Host every graph-derived file from one run.
 #
 # Requires: docker, apptainer or singularity (the pggb image, which also carries odgi for
 #           the depth projection, and the cactus image for minigraph/gfatools),
@@ -96,7 +98,7 @@ STRAINS="K12 Sakai CFT073 NCTC86 IAI39"
 REF=K12   # the strain the VCF and MAF are projected onto
 
 # Pin the pggb image by tag (pggb's dated build tag, not :latest) so re-running
-# reproduces the same graph. Bump this to a newer tag deliberately, not silently.
+# builds with the same tools. Bump this to a newer tag deliberately, not silently.
 # odgi ships inside this image, so the depth projection below reuses it.
 #
 # The image's build date is not its tools' date, and a newer image is not

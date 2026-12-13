@@ -213,9 +213,10 @@
         },
         "index": {
           "location": {
-            "uri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb_ava.pif.gz.tbi",
+            "uri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb_ava.pif.gz.csi",
             "locationType": "UriLocation"
-          }
+          },
+          "indexType": "CSI"
         },
         "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"]
       }
