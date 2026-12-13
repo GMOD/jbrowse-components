@@ -639,7 +639,7 @@ RefSeq Curated genes:
 chr2:86,780,000-86,820,000 chr11:60,450,000-60,490,000
 ```
 
-<Figure caption="Measured Multiome ATAC per RNA label above AlphaGenome 2's ATAC predicted from each label's cells, over CD8A and MS4A1 side by side. The CD8 T and NK rows of both tracks peak upstream of CD8A." src="/img/scatac/pbmc_multiome_predicted_vs_measured.png" />
+<Figure caption="Measured Multiome ATAC per RNA label above AlphaGenome 2's ATAC predicted from each label's cells, over CD8A and MS4A1 side by side. The CD8 T and NK rows of both tracks peak inside CD8A, toward its 3' end." src="/img/scatac/pbmc_multiome_predicted_vs_measured.png" />
 
 At the _MS4A1_ promoter the predicted CD8 T and NK rows peak with the B row;
 among the measured rows, only B peaks there.

@@ -38,7 +38,8 @@ export const scatacSpecs: ScreenshotSpec[] = [
   // The same two loci in one 10x Multiome experiment: the measured ATAC of each
   // RNA label above AlphaGenome 2's scATAC conditioned on that label's own RNA
   // counts, from scripts/build_alphagenome2_singlecell.sh. At CD8A the predicted
-  // CD8 T row has the upstream enhancer peaks the measured row has; at MS4A1
+  // CD8 T row has the intronic peaks toward CD8A's 3' end (it is minus-strand)
+  // that the measured row has; at MS4A1
   // the predicted CD8 T and NK rows open the promoter, which only the measured B
   // row does.
   {
