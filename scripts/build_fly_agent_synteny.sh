@@ -12,8 +12,8 @@
 # The script downloads both genomes, aligns simulans against mauritiana with
 # minimap2, indexes the PAF as PIF, and merges the two hosted configs into one
 # that carries both assemblies, their gene tracks and the new synteny track.
-# Everything is pinned (fixed accessions, fixed preset), so re-running
-# reproduces the same view.
+# The accessions and the minimap2 preset are fixed; the hub configs come live
+# from jbrowse.org and the JBrowse CLI is `@next`, so a rerun can differ.
 #
 # The alignment is the long step: about 7 minutes with THREADS=16, 14 GB peak RSS.
 #

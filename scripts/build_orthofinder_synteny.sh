@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 #
-# Reproducibly build the orthology-based synteny view shown in
+# Build the orthology-based synteny view shown in
 # website/docs/tutorials/orthofinder_synteny.md, then wire up a runnable
 # JBrowse.
+#
+# The genome accessions are fixed; OrthoFinder's version is not pinned, and 2.5
+# and 3.2 give different orthogroup counts.
 #
 # OrthoFinder groups genes by homology and knows nothing about position, so
 # unlike MCScan it needs no collinearity to work and no sequence alignment

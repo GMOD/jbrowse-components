@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 #
-# Reproducibly build the TCGA cohort copy-number demo shown in
+# Build the TCGA cohort copy-number demo shown in
 # website/docs/tutorials/tcga_cohort_cnv.md: every primary tumor in a TCGA
 # project as one row of a LinearMultiRowFeatureDisplay.
+#
+# The GDC API is queried live with no data release pinned, so a rerun can differ
+# when GDC updates its files.
 #
 # All input is GDC *open-access* "Masked Copy Number Segment" data (SNP 6.0
 # arrays, already harmonized to GRCh38), so no dbGaP token or controlled-access

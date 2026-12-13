@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Reproducibly build the five-strain E. coli all-vs-all synteny view shown in
+# Build the five-strain E. coli all-vs-all synteny view shown in
 # website/docs/tutorials/allvsall_synteny.md, then wire up a runnable JBrowse.
 #
 # It downloads five complete NCBI RefSeq E. coli assemblies (genome + GFF3),
@@ -10,8 +10,8 @@
 # MultiGenomePAFAdapter synteny track, and a default session that stacks the five
 # strains K12 - Sakai - CFT073 - NCTC86 - IAI39.
 #
-# Everything is pinned (fixed RefSeq accessions, fixed minimap2 preset), so
-# re-running reproduces the same view.
+# The RefSeq accessions and the minimap2 preset are fixed; the minimap2 version
+# and the JBrowse download (main branch) are not.
 #
 # Requires: the NCBI `datasets` CLI, minimap2, samtools, bgzip/tabix (htslib),
 #           unzip, awk, sort, and node (JBrowse CLI, fetched via npx unless

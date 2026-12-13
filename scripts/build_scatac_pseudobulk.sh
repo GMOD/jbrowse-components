@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# Reproducibly build the single-cell ATAC pseudobulk demo described in
-# website/docs/tutorials/scatac_pseudobulk.md: a 10x 5k-PBMC scATAC experiment
+# Build the single-cell ATAC pseudobulk demo described in
+# website/docs/tutorials/scrna_pseudobulk.md: a 10x 5k-PBMC scATAC experiment
 # pooled into one coverage BigWig per annotated cell type, loaded as a single
 # MultiQuantitativeTrack with one row per cell type.
 #
@@ -12,8 +12,8 @@
 # That h5ad carries the per-barcode fragments plus obs["cell_type"], which is
 # exactly the pair pseudobulking needs, so the pseudobulk itself is one call.
 #
-# Everything is pinned (a fixed released dataset, a fixed bin size and
-# normalization), so re-running reproduces the same BigWigs.
+# The dataset, bin size and normalization are fixed; `pip install snapatac2` is
+# not pinned, so a rerun can differ.
 #
 # Requires: python3 (>=3.10, for the snapatac2 wheel), and node (for the
 #           JBrowse CLI, fetched via npx unless `jbrowse` is on PATH).

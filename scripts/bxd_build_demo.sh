@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Reproducibly build the BXD systems-genetics demo from
+# Build the BXD systems-genetics demo from
 # website/docs/tutorials/bxd_qtl.md: the 198-strain chromosome painting plus the
 # GeneNetwork QTL scan for coat color, whose chr4 peak interval holds Tyrp1 and
 # chr9 peak Myo5a, with the painting's rows banded by each strain's coat color,
@@ -12,8 +12,9 @@
 # mm10 (from jbrowse.org), the Manhattan track, the painting, and a default
 # session on chr4.
 #
-# Everything is pinned (fixed source URLs, fixed trait ID 11280), so re-running
-# reproduces the same tracks.
+# The source URLs and trait ID 11280 are fixed, but the scan and strain scores
+# come from live GeneNetwork APIs, so the scan reflects GeneNetwork on the build
+# date.
 #
 # Requires: curl, jq (reshaping GeneNetwork's scan), python3 (the painting's
 #           run-length encoding), bgzip/tabix (htslib), sort, and node (JBrowse CLI,

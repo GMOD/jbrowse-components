@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Reproducibly build the KHV-trio hap-ibd inheritance-block track shown in
+# Build the KHV-trio hap-ibd inheritance-block track shown in
 # website/docs/tutorials/analyze_trio.md, then wire up a runnable JBrowse.
 #
 # It downloads the phased 1000 Genomes Kinh-Vietnamese trio (HG02024, chr1),
@@ -9,8 +9,8 @@
 # track, downloads JBrowse, and writes a config.json with the hg38 assembly plus
 # the annotated trio VCF and the hap-ibd tracks.
 #
-# Everything is pinned (fixed input URLs, fixed hap-ibd thresholds), so
-# re-running reproduces the same track.
+# The input URLs and hap-ibd thresholds are fixed; the hap-ibd jar URL is
+# unversioned, so a rerun uses whatever it serves.
 #
 # Requires: java (8+), python3, curl, unzip, sort, bgzip/tabix (htslib),
 #           bcftools (with its plugins, for +mendelian2), and

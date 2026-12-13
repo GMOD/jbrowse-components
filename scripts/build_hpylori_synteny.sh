@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 #
-# Reproducibly build the three-strain H. pylori synteny demo that
+# Build the three-strain H. pylori synteny demo that
 # website/docs/tutorials/synteny_visualization.md follows along in, then wire up
 # a runnable JBrowse.
+#
+# The strain accessions are fixed; the hub configs are fetched live and JBrowse
+# comes from its main branch, so a rerun can differ.
 #
 # Each strain is a GenArk genome hub on genomes.jbrowse.org under its RefSeq
 # accession. The hub's FASTA is what minimap2 aligns, and the hub's config.json

@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 #
-# Reproducibly rebuild the mouse strain pangenome demo hosted at
+# Rebuild the mouse strain pangenome demo hosted at
 # https://jbrowse.org/demos/mouse_pangenome/ — a minigraph graph BUILT HERE from
 # published assemblies, plus the tabix-indexed projections and the walk file
 # that let JBrowse query a locus without downloading the graph.
+#
+# The assemblies are fixed by UCSC name; minigraph's version is not pinned and it
+# runs multithreaded, so a rebuild can differ in every byte.
 #
 # Unlike the bovine set beside it, no pangenome graph was ever published for
 # these assemblies: Helmy et al. 2026 (Cell Genomics S2666-979X(25)00330-1),

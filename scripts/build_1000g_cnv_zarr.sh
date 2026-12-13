@@ -57,8 +57,8 @@ done
 # nothing, and leaving its values alone keeps its bin1000/bin10000 chunks
 # byte-identical to what is already published: a republish then only *adds* the
 # new summary arrays instead of overwriting position-named chunks in a bucket
-# with no versioning, and the command in the tutorial still reproduces the
-# bytes behind its figures.
+# with no versioning. The command in the tutorial aims at the same bytes, but
+# the converter's npm packages are installed unpinned, so it is not a promise.
 if [ "$WHOLE_GENOME" = 1 ]; then
   REGIONS=()
   LEVELS=10000,30000,100000,300000,1000000

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Reproducibly build the E. coli Minigraph-Cactus pangenome-graph demo shown in
+# Build the E. coli Minigraph-Cactus pangenome-graph demo shown in
 # website/docs/tutorials/pangenome_cactus.md: build a graph from five strains
 # with `cactus-pangenome` and load its linear projections into a runnable
 # JBrowse. The projections: all-vs-all synteny (halSynteny from the HAL),
@@ -15,8 +15,9 @@
 #
 # It downloads the same five RefSeq E. coli chromosomes as the pggb tutorial
 # (build_ecoli_pangenome_graph.sh), so the two demos are a direct pggb-vs-MC
-# comparison on identical input. Everything is pinned (fixed RefSeq accessions,
-# pinned cactus image + parameters), so re-running reproduces the same graph.
+# comparison on identical input. The inputs (fixed RefSeq accessions), the cactus
+# image and the parameters are pinned; Toil, vg and odgi run multithreaded, so a
+# rerun can renumber graph nodes.
 #
 # Unlike pggb (separate wfmash / seqwish / smoothxg / `-V` / `-M` steps),
 # `cactus-pangenome` emits the graph (GFA/odgi), the VCF, and a HAL in one run;

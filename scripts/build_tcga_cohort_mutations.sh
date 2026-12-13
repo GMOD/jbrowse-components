@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 #
-# Reproducibly build the TCGA cohort somatic-mutation demo shown in
+# Build the TCGA cohort somatic-mutation demo shown in
 # website/docs/tutorials/tcga_cohort_mutations.md: every primary tumor in a TCGA
 # project as one row of a multi-sample variant track, plus the samples TSV that
 # groups those rows by histology and receptor subtype.
+#
+# The GDC API is queried live with no data release pinned, so a rerun can differ
+# when GDC updates its files.
 #
 # All input is GDC *open-access* data, so no dbGaP token is involved:
 #   - "Masked Somatic Mutation" MAFs (WXS, GDC's aliquot-merged ensemble calls
