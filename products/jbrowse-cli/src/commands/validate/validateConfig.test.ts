@@ -728,6 +728,22 @@ describe('validateConfig', () => {
     expect(warning?.message).toContain('did you mean "Gff3TabixAdapter"')
   })
 
+  it('checks a v4 adapter type against the adapter that answers to it', () => {
+    const config = baseConfig()
+    config.tracks[0] = {
+      ...config.tracks[0]!,
+      type: 'SyntenyTrack',
+      assemblyNames: ['hg38', 'hg38'],
+      adapter: {
+        type: 'PairwiseIndexedPAFAdapter',
+        uri: 'self.pif.gz',
+        // @ts-expect-error a PIFAdapter slot
+        assemblyNames: ['hg38', 'hg38'],
+      },
+    }
+    expect(validateConfig(config).problems).toEqual([])
+  })
+
   // `renderer` is lifted into current slots by LinearBasicDisplay, and silently
   // dropped by LinearWiggleDisplay. Same key, different verdict — which is why
   // the manifest records it per type rather than globally.

@@ -1,10 +1,10 @@
 import { firstValueFrom } from 'rxjs'
 import { toArray } from 'rxjs/operators'
 
-import Adapter from './MultiGenomeIndexedPAFAdapter.ts'
+import Adapter from './PIFAdapter.ts'
 import configSchema from './configSchema.ts'
 
-// all_vs_all.pif.gz is `jbrowse make-pif` run on the MultiGenomePAFAdapter fixture
+// all_vs_all.pif.gz is `jbrowse make-pif` run on PAFAdapter's multi-genome fixture
 // (grape/peach/cacao all-vs-all), so the two adapters answer the same queries.
 const loc = (uri: string) => ({
   localPath: require.resolve(uri),

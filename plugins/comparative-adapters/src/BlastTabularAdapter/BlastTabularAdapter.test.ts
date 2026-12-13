@@ -269,6 +269,26 @@ test('a self-alignment keeps two hits over one geometry apart by identity', asyn
   ).toEqual(['499 0.8', '499 0.99', '99 0.8', '99 0.99'])
 })
 
+// Read by PanSN name, a hit and its mirror from the other genome are one
+// homology stated twice, and the reciprocal dedupe drops one of them; tblastx's
+// two frames are two hits, so identity keeps them apart there too
+test('a PanSN-named table keeps two frames over one geometry apart by identity', async () => {
+  const table =
+    'grape#1#chr1\tpeach#1#G1\t99.0\t100\t1\t0\t101\t200\t501\t600\t1e-50\t200\n' +
+    'peach#1#G1\tgrape#1#chr1\t80.0\t100\t1\t0\t501\t600\t101\t200\t1e-50\t200\n'
+  const features = await firstValueFrom(
+    makeTableAdapter(table, ['grape', 'peach'])
+      .getFeatures({
+        refName: 'chr1',
+        start: 0,
+        end: 1000,
+        assemblyName: 'grape',
+      })
+      .pipe(toArray()),
+  )
+  expect(features.map(f => f.get('identity')).sort()).toEqual([0.8, 0.99])
+})
+
 test('a hit carries its pair mean identity, weighted by alignment length', async () => {
   const features = await firstValueFrom(
     makeTableAdapter(hit('90.0', 100) + hit('50.0', 300, 301, 600), ['a', 'b'])

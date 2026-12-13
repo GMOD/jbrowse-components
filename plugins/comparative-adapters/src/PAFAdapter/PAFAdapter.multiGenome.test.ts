@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { firstValueFrom } from 'rxjs'
 import { toArray } from 'rxjs/operators'
 
-import Adapter from './MultiGenomePAFAdapter.ts'
+import Adapter from './PAFAdapter.ts'
 import configSchema from './configSchema.ts'
 
 // Write an inline PAF to a temp file and return a LocalPathLocation for it.
@@ -519,15 +519,15 @@ describe('an assembly the file has never heard of', () => {
     ).rejects.toThrow(/assembly "grapeJB" \(PanSN prefix "Vitis"\)/)
   })
 
-  // a different mistake with a different remedy — usually a pairwise PAF opened
-  // with an all-vs-all adapter — so listing its contigs as samples reads as
-  // nonsense
+  // a different mistake with a different remedy — usually a two-genome PAF
+  // configured with three assemblies — so listing its contigs as samples
+  // reads as nonsense
   test('a file with no PanSN prefix at all says so instead', async () => {
     const loc = writePaf([
       'chr1\t1000\t100\t200\t+\tchr2\t1000\t100\t200\t95\t100\t60',
     ])
     await expect(
-      feats(makeAdapter(['grape', 'peach'], {}, loc), {
+      feats(makeAdapter(['grape', 'peach', 'cacao'], {}, loc), {
         refName: 'chr1',
         start: 0,
         end: 2000,
