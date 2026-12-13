@@ -66,22 +66,6 @@ const ECOLI_SEGMENTS_SESSION_TRACK = {
 const PGGB_GRAPH_TRACK = 'ecoli_pggb_walks'
 const PGGB_GRAPH_SESSION_TRACK = ecoliPageTrack(ECOLI_DOC, PGGB_GRAPH_TRACK)
 
-// Sample rows reads the segment index until the graph plugin's
-// agent-docs/todo/walk-departure-in-sample-rows.md is fixed
-const PGGB_SEGMENTS_TRACK = 'ecoli_pggb_segments'
-const PGGB_SEGMENTS_SESSION_TRACK = {
-  type: 'GraphTrack',
-  trackId: PGGB_SEGMENTS_TRACK,
-  name: 'pggb graph segments (whole graph, by locus)',
-  assemblyNames: ['K12'],
-  adapter: {
-    type: 'GfaTabixAdapter',
-    uri: `${DATA}/ecoli_pggb`,
-    format: 2,
-    coarse: { uri: `${DATA}/ecoli_pggb.fold50`, format: 2, aboveBpPerPx: 5 },
-  },
-}
-
 const PGGB_CARRIAGE_TRACK = 'ecoli_pggb_carriage'
 const PGGB_CARRIAGE_SESSION_TRACK = ecoliPageTrack(
   ECOLI_DOC,
@@ -392,10 +376,6 @@ function pggbLocusSession(
     spread,
     showBubbles,
     height = 600,
-    graph = {
-      trackId: PGGB_GRAPH_TRACK,
-      sessionTrack: PGGB_GRAPH_SESSION_TRACK,
-    },
   }: {
     region: typeof PGGB_LOCUS
     height?: number
@@ -404,13 +384,12 @@ function pggbLocusSession(
     variantLane?: boolean
     showBubbles?: boolean
     spread?: 'auto' | 'open' | 'wide' | 'compress'
-    graph?: { trackId: string; sessionTrack: object }
   },
 ) {
   return sessionSpec(CONFIG, {
     sessionTracks: [
       K12_GENES_SESSION_TRACK,
-      graph.sessionTrack,
+      PGGB_GRAPH_SESSION_TRACK,
       ...(mafLane ? [PGGB_MAF_SESSION_TRACK] : []),
       ...(variantLane ? [PGGB_VARIANTS_SESSION_TRACK] : []),
     ],
@@ -441,7 +420,7 @@ function pggbLocusSession(
             : []),
           // The cut stays near the window: at base level a wider one is a
           // braid.
-          graphTrack(graph.trackId, {
+          graphTrack(PGGB_GRAPH_TRACK, {
             layout: { mode, ...(spread ? { spread } : {}) },
             height,
             nodes: {
@@ -800,18 +779,14 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
       // the halos stacked over the rows and a bubble label ran off the pane
       showBubbles: false,
       // five rows; at 600 they sat in the middle of a blank pane
-      height: 220,
-      graph: {
-        trackId: PGGB_SEGMENTS_TRACK,
-        sessionTrack: PGGB_SEGMENTS_SESSION_TRACK,
-      },
+      height: 260,
     }),
     // Row labels too: the layout runs after the graph loads, so the track holds
     // a cut before there is a row to label.
     readySelector: `body:has([data-testid="graph-row-label"]) ${GRAPH_DRAWN}`,
     readyTimeout: 120000,
     viewportWidth: 1000,
-    viewportHeight: 740,
+    viewportHeight: 780,
     tooltip: 'hide',
     // The bar's own anchor is its polyline midpoint, thousands of px off the
     // left edge, so the pointer goes in from the graph's second row label,
@@ -829,8 +804,8 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
           alignX: 'right',
           dx: 150,
         },
-        dx: 330,
-        dy: 45,
+        dx: 0,
+        dy: 75,
       },
     ],
   },
