@@ -29,3 +29,8 @@ it, look at these first, then `-u` the rest and delete this.**
   cividis's yellow end), `color by identity shows viridis ramp` (red-grey-blue
   now, and the name is stale), `can add Linear genome view from menu` (ADR-213
   hides a lone tab's strip).
+- webgpu, stale since the arc strip and band chips: `alignments-long-reads-sv-linked`,
+  `inversion-pbsim-linked` and `inversion-simple-bam-linked`, whose canvas2d
+  and webgl copies are current (`4791785c6c`, `7828e08a08`). webgpu goldens
+  shoot in a headed Firefox Nightly on the laptop's display, which needs
+  Colin's OK.
