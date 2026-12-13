@@ -1375,6 +1375,14 @@
       ],
       "worker": "real"
     },
+    "@jbrowse/core/svg/exportQueue": {
+      "package": "@jbrowse/core",
+      "names": [
+        "queueExport",
+        "untilAborted"
+      ],
+      "worker": "real"
+    },
     "@jbrowse/core/svg/exportViewSvg": {
       "package": "@jbrowse/core",
       "names": [

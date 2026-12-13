@@ -186,6 +186,7 @@ export default [
   '@jbrowse/core/rpc/RpcRegistry',
   '@jbrowse/core/rpc/WebWorkerRpcDriver',
   '@jbrowse/core/svg/constants',
+  '@jbrowse/core/svg/exportQueue',
   '@jbrowse/core/svg/exportViewSvg',
   '@jbrowse/core/svg/figureSize',
   '@jbrowse/core/svg/saveSvgAsImage',

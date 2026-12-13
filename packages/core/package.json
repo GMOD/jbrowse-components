@@ -458,6 +458,7 @@
       "./svg/SvgExport": "./esm/svg/SvgExport.js",
       "./svg/SvgThemeProviders": "./esm/svg/SvgThemeProviders.js",
       "./svg/constants": "./esm/svg/constants.js",
+      "./svg/exportQueue": "./esm/svg/exportQueue.js",
       "./svg/exportViewSvg": "./esm/svg/exportViewSvg.js",
       "./svg/figureSize": "./esm/svg/figureSize.js",
       "./svg/saveSvgAsImage": "./esm/svg/saveSvgAsImage.js",
