@@ -1,5 +1,5 @@
-// PanSN naming convention: `sample#haplotype#contig`. Shared by the all-vs-all
-// PAF adapters (in-memory and tabix-indexed), which anchor on the sample prefix
+// PanSN naming convention: `sample#haplotype#contig`. Shared by PAFAdapter and
+// PIFAdapter reading a file by name, which anchor on the sample prefix
 // and strip it to recover each assembly's own refName.
 const SEP = '#'
 

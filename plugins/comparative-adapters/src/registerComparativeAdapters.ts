@@ -5,8 +5,6 @@ import MCScanAnchorsAdapterF from './MCScanAnchorsAdapter/index.ts'
 import MCScanBlocksAdapterF from './MCScanBlocksAdapter/index.ts'
 import MCScanSimpleAnchorsAdapterF from './MCScanSimpleAnchorsAdapter/index.ts'
 import MashMapAdapterF from './MashMapAdapter/index.ts'
-import MultiGenomeIndexedPAFAdapterF from './MultiGenomeIndexedPAFAdapter/index.ts'
-import MultiGenomePAFAdapterF from './MultiGenomePAFAdapter/index.ts'
 import MultiPairwiseSyntenyAdapterF from './MultiPairwiseSyntenyAdapter/index.ts'
 import PAFAdapterF from './PAFAdapter/index.ts'
 import PIFAdapterF from './PIFAdapter/index.ts'
@@ -18,8 +16,6 @@ import type PluginManager from '@jbrowse/core/PluginManager'
  * that reads synteny tables through `@jbrowse/tables`.
  */
 export function registerComparativeAdapters(pluginManager: PluginManager) {
-  MultiGenomePAFAdapterF(pluginManager)
-  MultiGenomeIndexedPAFAdapterF(pluginManager)
   PAFAdapterF(pluginManager)
   PIFAdapterF(pluginManager)
   MultiPairwiseSyntenyAdapterF(pluginManager)

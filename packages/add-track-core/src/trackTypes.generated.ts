@@ -44,8 +44,6 @@ export const adapterTypesToTrackTypeMap: Record<string, string> = {
   MCScanAnchorsAdapter: 'SyntenyTrack',
   MCScanBlocksAdapter: 'SyntenyTrack',
   MCScanSimpleAnchorsAdapter: 'SyntenyTrack',
-  MultiGenomeIndexedPAFAdapter: 'SyntenyTrack',
-  MultiGenomePAFAdapter: 'SyntenyTrack',
   MultiPairwiseSyntenyAdapter: 'SyntenyTrack',
   MultiWiggleAdapter: 'MultiQuantitativeTrack',
   NCListAdapter: 'FeatureTrack',

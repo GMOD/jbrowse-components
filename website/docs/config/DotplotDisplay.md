@@ -51,8 +51,6 @@ Every DotplotDisplay has a unique `displayId`, a required top-level field that i
 - **Adapter:** [MCScanAnchorsAdapter](../mcscananchorsadapter)
 - **Adapter:** [MCScanBlocksAdapter](../mcscanblocksadapter)
 - **Adapter:** [MCScanSimpleAnchorsAdapter](../mcscansimpleanchorsadapter)
-- **Adapter:** [MultiGenomeIndexedPAFAdapter](../multigenomeindexedpafadapter)
-- **Adapter:** [MultiGenomePAFAdapter](../multigenomepafadapter)
 - **Adapter:** [MultiPairwiseSyntenyAdapter](../multipairwisesyntenyadapter)
 - **Adapter:** [PAFAdapter](../pafadapter)
 - **Adapter:** [PIFAdapter](../pifadapter)

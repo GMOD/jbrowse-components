@@ -47,8 +47,6 @@ A `SyntenyTrack` config to paste into `tracks`. The adapter needs the query
 - **Adapter:** [MCScanAnchorsAdapter](../mcscananchorsadapter)
 - **Adapter:** [MCScanBlocksAdapter](../mcscanblocksadapter)
 - **Adapter:** [MCScanSimpleAnchorsAdapter](../mcscansimpleanchorsadapter)
-- **Adapter:** [MultiGenomeIndexedPAFAdapter](../multigenomeindexedpafadapter)
-- **Adapter:** [MultiGenomePAFAdapter](../multigenomepafadapter)
 - **Adapter:** [MultiPairwiseSyntenyAdapter](../multipairwisesyntenyadapter)
 - **Adapter:** [PAFAdapter](../pafadapter)
 - **Adapter:** [PIFAdapter](../pifadapter)

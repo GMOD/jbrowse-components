@@ -18,17 +18,13 @@ import type { StatusCallback } from '@jbrowse/core/util'
 import type { LodTierInfo } from '@jbrowse/synteny-core'
 
 /**
- * The tabix-indexed PIF file behind the two indexed adapters, and everything
- * they both did to it: opening it against the `pifGzLocation` + `index` slots
- * they declare identically, reading its contig list once, deciding from that
- * list whether the file carries a coarse tier, and scanning a range.
+ * The tabix-indexed PIF file behind `PIFAdapter`: opening it against the
+ * `pifGzLocation` + `index` slots, reading its contig list once, deciding from
+ * that list whether the file carries a coarse tier, and scanning a range.
  *
- * A collaborator rather than a base class because the two adapters differ in
- * everything else — one is pairwise and one resolves PanSN samples. Both
- * adapters had this as four members and a constructor apiece, and the
- * constructors existed for nothing else.
+ * A collaborator rather than part of the adapter because both of its readings,
+ * by column and by PanSN name (`pifMultiGenome.ts`), take it.
  */
-// the two slots both indexed PIF adapters declare identically
 type PifConfigModel = ConfigModelForSlots<
   typeof PIFAdapterSchema,
   'pifGzLocation' | 'index'
@@ -55,7 +51,7 @@ export class PifFile {
   }
 
   /**
-   * What both adapters answer `CoreGetInfo` with: the header's facts plus
+   * What the adapter answers `CoreGetInfo` with: the header's facts plus
    * whether the coarse tier exists, in the shape the displays' `lodTier`
    * getters read (`LodTierInfo`), so the main thread resolves the tier the
    * adapter will actually serve.

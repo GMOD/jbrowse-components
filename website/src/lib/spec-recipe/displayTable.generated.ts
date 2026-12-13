@@ -211,8 +211,6 @@ export const displayTable: DisplayTable = {
     "BigMafAdapter": [],
     "MafTabixAdapter": [],
     "HicAdapter": [],
-    "MultiGenomePAFAdapter": [],
-    "MultiGenomeIndexedPAFAdapter": [],
     "PAFAdapter": [],
     "PIFAdapter": [],
     "MultiPairwiseSyntenyAdapter": [
