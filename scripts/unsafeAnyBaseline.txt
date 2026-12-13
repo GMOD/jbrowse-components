@@ -103,7 +103,6 @@
 3 no-unsafe-assignment packages/product-core/src/Session/Themes.ts
 1 no-unsafe-return packages/product-core/src/Session/Themes.ts
 1 no-unsafe-assignment packages/product-core/src/Session/Tracks.ts
-1 no-unsafe-return packages/product-core/src/Session/Tracks.ts
 2 no-unsafe-return packages/product-core/src/sessionMigrations/index.ts
 1 no-unsafe-argument packages/product-core/src/sessionUtils.ts
 2 no-unsafe-return packages/product-core/src/sessionUtils.ts
