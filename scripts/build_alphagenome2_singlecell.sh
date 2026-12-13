@@ -364,9 +364,10 @@ LOCI = {
 }
 # The API takes up to 256 cells per request and recommends at least 16
 MAX_CELLS, MIN_CELLS = 128, 16
-# Measured Tn5 cuts are summed in bins this wide; one cell has a few thousand
-# fragments genome-wide, so a cut per base is almost all zeros
-BIN = 50
+# Measured Tn5 cuts are summed in bins this wide, about a nucleosome-free
+# stretch; one cell has a few thousand fragments genome-wide, so a cut per
+# base is almost all zeros
+BIN = 200
 
 rna = cluster_and_label(sc.read_10x_h5('pbmc_multiome/matrix.h5'))
 labels = rna.obs['cell_type'].value_counts()
