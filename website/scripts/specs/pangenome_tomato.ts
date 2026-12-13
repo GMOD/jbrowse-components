@@ -27,7 +27,7 @@ interface Locus {
   graphLoc: string
   graphSpan: number
   graphHeight: number
-  rows: Row[]
+  rows?: Row[]
 }
 
 // Each stack's rows as scripts/build_tomato_sv_loci.sh cuts them, Micro-Tom
@@ -51,12 +51,6 @@ const LOCI: Locus[] = [
     graphLoc: 'chr3:61,640,001-61,680,000',
     graphSpan: 40000,
     graphHeight: 640,
-    rows: [
-      { assembly: MICROTOM, loc: 'chr3:61,600,001-61,720,000' },
-      { assembly: 'Heinz1706', loc: 'chr3:61,332,484-61,452,626' },
-      { assembly: 'VF36', loc: 'chr3:61,483,925-61,654,603' },
-      { assembly: 'M82', loc: 'chr3:61,640,029-61,866,240' },
-    ],
   },
   {
     id: 'sb1',
@@ -112,7 +106,7 @@ function graphSpec({
   }
 }
 
-function stackSpec({ id, rows }: Locus): ScreenshotSpec {
+function stackSpec(id: string, rows: Row[]): ScreenshotSpec {
   return {
     mode: 'url',
     name: `multiway_synteny/tomato_${id}_stack`,
@@ -163,5 +157,9 @@ export const pangenomeTomatoSpecs: ScreenshotSpec[] = [
       },
     ],
   },
-  ...LOCI.flatMap(locus => [graphSpec(locus), stackSpec(locus)]),
+  ...LOCI.flatMap(locus =>
+    locus.rows
+      ? [graphSpec(locus), stackSpec(locus.id, locus.rows)]
+      : [graphSpec(locus)],
+  ),
 ]

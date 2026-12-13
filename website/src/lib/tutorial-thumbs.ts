@@ -597,10 +597,10 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     position: 'center',
   },
   pangenome_tomato: {
-    // fw3.2's VF36 and M82 rows, where SlKLUH's unit repeats two and three
-    // times, and the wedges between them.
-    src: 'multiway_synteny/tomato_fw32_stack.png',
-    band: [0.55, 0.97],
+    // fw3.2's lanes, ribbons fanning from SL4.0's one copy to the cultivated
+    // lanes' two and three.
+    src: 'pangenome/tomato_fw32_lanes.png',
+    band: [0.35, 0.95],
     position: 'center',
   },
   pangenome_celegans: {

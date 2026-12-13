@@ -1,13 +1,11 @@
-import { displayPainted } from '@jbrowse/browser-test-utils'
+import { displayPainted, displaySettled } from '@jbrowse/browser-test-utils'
 
 import { lgvSession } from '../screenshot-spec-helpers.ts'
 
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
 
-// built by scripts/build_tomato_fw32_depth.sh; the depth rows of
-// website/docs/tutorials/pangenome_tomato.md
-const CONFIG =
-  'https://jbrowse.org/demos/pag_spikes/tomato/fw32_round3/config.json'
+// built by scripts/build_tomato_fw32_depth.sh and build_tomato_fw32_lanes.sh
+const CONFIG = 'https://jbrowse.org/demos/tomato/config.json'
 
 const DUPLICATION = {
   refName: 'SL4.0ch03',
@@ -17,6 +15,22 @@ const DUPLICATION = {
 }
 
 export const tomatoFw32Specs: ScreenshotSpec[] = [
+  {
+    mode: 'url',
+    name: 'pangenome/tomato_fw32_lanes',
+    url: lgvSession(CONFIG, {
+      assembly: 'SL4.0',
+      loc: 'SL4.0ch03:59,150,001-59,315,000',
+      tracks: [
+        { trackId: 'SL4.0-ITAG4.0', height: 130 },
+        { trackId: 'tomato_fw32_lanes', height: 760 },
+      ],
+    }),
+    readySelector: displaySettled('multiway-synteny-display'),
+    readyTimeout: 180000,
+    viewportWidth: 1400,
+    viewportHeight: 1150,
+  },
   {
     mode: 'url',
     name: 'pangenome/tomato_fw32_depth_rows',

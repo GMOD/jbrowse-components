@@ -39,13 +39,12 @@ how many copies each one holds. We:
 - open the tomato page on genomes.jbrowse.org at _CSR_ and draw its graph as a
   force-directed graph track under Micro-Tom's genes
 - stack four assemblies at _CSR_ in a synteny view, each aligned to the next,
-  with genes lifted onto every row, then count _SlKLUH_ copies at fw3.2 and
-  _STM3_ copies at sb1 the same way
+  with genes lifted onto every row, and count _STM3_ copies at sb1 the same way
+- count _SlKLUH_ copies at fw3.2 in ten assemblies as multi-way lanes
 - load 67 accessions' read depth at fw3.2 as one track, a row each, grouped
   wild, cherry and big-fruited with M9 as a column
 - open fw3.2's chromosome under Lin 2014's sweeps, and chart _SlKLUH_ expression
   in carriers and non-carriers
-- build the stacks and the depth rows
 
 :::caution Experimental
 
@@ -107,7 +106,8 @@ depth rows sit on Heinz 1706 (SL4.0), the reference Alonge et al. called
 against, and read the hosted results of
 [`build_tomato_fw32_depth.sh`](#reproduce-it-end-to-end), built from the SRA
 runs of their accessions; the steps below make the same files from your own
-reads.
+reads. The fw3.2 lanes read the hosted results of
+[`build_tomato_fw32_lanes.sh`](#reproduce-it-end-to-end).
 
 <details>
 <summary>Read by URL (no download needed)</summary>
@@ -118,9 +118,10 @@ reads.
 | The graph, as rGFA                                                      | [tomato-microtom-minigraph.rgfa.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.rgfa.gz)                     |
 | Each assembly's walk through the graph, filed by its place on Micro-Tom | [tomato-microtom-minigraph.MicroTom.walks.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.MicroTom.walks.gz) |
 | Bubbles, where the assemblies' paths split and rejoin                   | [tomato-microtom-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.bubbles.bed.gz)       |
-| One accession's depth at fw3.2 over its flanks, one file per row        | [BGV006454.bw](https://jbrowse.org/demos/pag_spikes/tomato/fw32_round3/depth/BGV006454.bw)                                            |
-| Lin 2014's diversity ratio, big-fruited over wild, on SL4.0             | [pi_ratio_10000.bw](https://jbrowse.org/demos/pag_spikes/tomato/fw32_round3/pi_ratio_10000.bw)                                        |
-| Lin 2014's domestication and improvement sweeps, on SL4.0               | [lin360_sweeps.bed](https://jbrowse.org/demos/pag_spikes/tomato/fw32_round3/lin360_sweeps.bed)                                        |
+| One accession's depth at fw3.2 over its flanks, one file per row        | [BGV006454.bw](https://jbrowse.org/demos/tomato/depth/BGV006454.bw)                                                                   |
+| Ten assemblies' stretch at fw3.2, each aligned to SL4.0's               | [fw32_lanes.paf](https://jbrowse.org/demos/tomato/multiway/fw32_lanes.paf)                                                            |
+| Lin 2014's diversity ratio, big-fruited over wild, on SL4.0             | [pi_ratio_10000.bw](https://jbrowse.org/demos/tomato/pi_ratio_10000.bw)                                                               |
+| Lin 2014's domestication and improvement sweeps, on SL4.0               | [lin360_sweeps.bed](https://jbrowse.org/demos/tomato/lin360_sweeps.bed)                                                               |
 
 </details>
 
@@ -320,52 +321,38 @@ be RefSeq's LOC101258933, which RefSeq describes as cytochrome P450 78A5-like
 
 <Figure caption="SlKLUH (LOC101258933) on Micro-Tom. Two thin walks leave Micro-Tom's path at the left of the window and run past the pane's lower edge: sequence a few assemblies have there and Micro-Tom lacks." src="/img/pangenome/tomato_fw32_graph.png" />
 
-In the stack, each copy is a gene model on its row:
+The copies read best as lanes under one genome. The track **fw3.2 in wild,
+cherry and cultivated tomato assemblies, each aligned to SL4.0 (minimap2)**
+aligns ten assemblies' stretch at fw3.2 to Heinz 1706 (SL4.0), the reference
+Alonge et al. called against, with each copy of the unit chained on its own, so
+a lane with two copies sends two ribbons to SL4.0's one. A box on each lane
+marks a copy of the unit. Open the track as multi-way lanes under SL4.0's genes:
 
-```json session config=test_data/tomato_sv_loci/config.json
+```json live config=https://jbrowse.org/demos/tomato/config.json
 {
-  "defaultSession": {
-    "name": "fw3.2, each assembly aligned to the next",
-    "views": [
-      {
-        "type": "LinearSyntenyView",
-        "views": [
-          {
-            "assembly": "GCF_036512215.1",
-            "loc": "chr3:61,600,001-61,720,000",
-            "tracks": ["tomato_genes_MicroTom"]
-          },
-          {
-            "assembly": "Heinz1706",
-            "loc": "chr3:61,332,484-61,452,626",
-            "tracks": ["tomato_liftoff_Heinz1706"]
-          },
-          {
-            "assembly": "VF36",
-            "loc": "chr3:61,483,925-61,654,603",
-            "tracks": ["tomato_liftoff_VF36"]
-          },
-          {
-            "assembly": "M82",
-            "loc": "chr3:61,640,029-61,866,240",
-            "tracks": ["tomato_liftoff_M82"]
-          }
-        ],
-        "tracks": ["tomato_sv_loci_adjacent"],
-        "encoding": { "color": "strand" },
-        "mark": { "interpolate": "bump" },
-        "levelHeights": [110, 110, 110]
-      }
-    ]
-  }
+  "views": [
+    {
+      "type": "LinearGenomeView",
+      "assembly": "SL4.0",
+      "loc": "SL4.0ch03:59,150,001-59,315,000",
+      "tracks": [
+        "SL4.0-ITAG4.0",
+        { "trackId": "tomato_fw32_lanes", "height": 760 }
+      ]
+    }
+  ]
 }
 ```
 
-<Figure caption="fw3.2 in Micro-Tom, Heinz1706, VF36 and M82, each aligned to the row below. Micro-Tom and Heinz1706 have one copy of the unit holding SlKLUH (LOC101258933), ABCB21 and LOC101258639, VF36 two and M82's assembly three; each white wedge is a copy the row above lacks." src="/img/multiway_synteny/tomato_fw32_stack.png" />
+The track's display sets `laneGeneTracks` to `["{assembly}-fw32_copies"]`, so
+each lane draws the copies found on its own assembly as its boxes.
 
-Alonge et al. (2020) report M82 with two copies of the unit; this M82 assembly
-has three, and three other M82 assemblies hold one, one and two. Short-read
-depth decides, [below](#turn-each-accessions-reads-into-a-depth-bigwig).
+<Figure caption="fw3.2 on Heinz 1706 (SL4.0) above ten tomato assemblies as multi-way lanes, wild S. pimpinellifolium first and the four M82 assemblies last. Each box is a copy of the unit holding SlKLUH; ribbons fan from SL4.0's one copy to a lane's two or three." src="/img/pangenome/tomato_fw32_lanes.png" />
+
+The wild and cherry lanes hold one copy, TS-60 and VF36 two. The four M82
+assemblies hold one, one, two and three, where Alonge et al. (2020) report two.
+Short-read depth decides,
+[below](#turn-each-accessions-reads-into-a-depth-bigwig).
 
 ## Count STM3 copies at sb1
 
@@ -545,7 +532,7 @@ row's depth ratio and its reads over M9 per allele as a subtitle (`64A` is 64
 reads of A). Open it on SL4.0 under ITAG4.0's genes and **Nucleotide diversity,
 big-fruited over S. pimpinellifolium (Lin 2014, log2, 10 kb windows)**:
 
-```json live config=https://jbrowse.org/demos/pag_spikes/tomato/fw32_round3/config.json
+```json live config=https://jbrowse.org/demos/tomato/config.json
 {
   "views": [
     {
@@ -575,7 +562,7 @@ sweeps, **Domestication and improvement sweeps (Lin 2014, Supplementary Tables 7
 and 8)**, and the diversity ratio in 100 kb windows, both lifted from SL2.40 to
 SL4.0. Open them over chromosome 3:
 
-```json live config=https://jbrowse.org/demos/pag_spikes/tomato/fw32_round3/config.json
+```json live config=https://jbrowse.org/demos/tomato/config.json
 {
   "views": [
     {
@@ -663,29 +650,6 @@ GB of RAM. `VC_MAX_GB` (56 by default) caps each one's virtual memory.
 bash build_tomato_pangenome.sh tomato_pangenome   # graph, bubbles and walk file
 ```
 
-`build_tomato_fw32_depth.sh` builds the depth rows on its own, on Linux:
-
-- streams the first 4 million read pairs of each accession's SRA run, keeps the
-  pairs that seed near fw3.2 and aligns them to all of SL4.0
-- writes each row's depth bigWig and its call, and counts its reads over M9
-- tallies M9 and diversity from Lin 2014's chromosome 3 genotypes, lifted to
-  SL4.0, and lifts his sweeps
-
-Given the output of `build_tomato_fw32_expression.sh`, which reads the first
-script's assemblies, it also counts the expression the chart reads.
-`M9_SPOTS=20000000`, which the hosted build set, scans each run's next 16
-million spots for reads over M9, about three hours more.
-
-```bash
-for f in build_tomato_fw32_depth.sh tomato_fw32_depth_samples.tsv \
-  tomato_lin360_groups.tsv tomato_lin360_ch03_sweeps.tsv \
-  build_tomato_fw32_expression.sh tomato_fw32_expression_chart.py; do
-  curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/$f
-done
-bash build_tomato_fw32_expression.sh tomato_pangenome tomato_fw32_expression
-M9_SPOTS=20000000 bash build_tomato_fw32_depth.sh tomato_fw32_depth tomato_fw32_expression
-```
-
 Its walk step, for one assembly:
 
 <!-- from: scripts/build_tomato_pangenome.sh -->
@@ -703,6 +667,34 @@ gfa-to-tabix walks.gfa.gz --walks --refs MicroTom -o tomato-microtom-minigraph
 
 For loci of your own, edit `LOCI` at the top of the second script: a locus id,
 Micro-Tom's window and the rows top to bottom, Micro-Tom first.
+
+`build_tomato_fw32_depth.sh` builds the depth rows, on Linux:
+
+- streams the first 4 million read pairs of each accession's SRA run, keeps the
+  pairs that seed near fw3.2 and aligns them to all of SL4.0
+- writes each row's depth bigWig and its call, and counts its reads over M9
+- tallies M9 and diversity from Lin 2014's chromosome 3 genotypes, lifted to
+  SL4.0, and lifts his sweeps
+
+Given the output of `build_tomato_fw32_expression.sh`, which reads
+`build_tomato_pangenome.sh`'s assemblies, it also counts the expression the
+chart reads. `M9_SPOTS=20000000`, which the hosted build set, scans each run's
+next 16 million spots for reads over M9, about three hours more. Then
+`build_tomato_fw32_lanes.sh` fetches each lane's chromosome 3, aligns its
+stretch at fw3.2 to SL4.0's, finds the copies and adds the lanes to the depth
+build's `config.json`.
+
+```bash
+for f in build_tomato_fw32_depth.sh tomato_fw32_depth_samples.tsv \
+  tomato_lin360_groups.tsv tomato_lin360_ch03_sweeps.tsv \
+  build_tomato_fw32_expression.sh tomato_fw32_expression_chart.py \
+  build_tomato_fw32_lanes.sh; do
+  curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/$f
+done
+bash build_tomato_fw32_expression.sh tomato_pangenome tomato_fw32_expression
+M9_SPOTS=20000000 bash build_tomato_fw32_depth.sh tomato_fw32_depth tomato_fw32_expression
+bash build_tomato_fw32_lanes.sh tomato_fw32_depth   # writes ./tomato_fw32_depth/
+```
 
 ## See also
 

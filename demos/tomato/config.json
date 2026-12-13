@@ -1,0 +1,1609 @@
+{
+  "assemblies": [
+    {
+      "name": "SL4.0",
+      "displayName": "Heinz 1706 (SL4.0)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "SL4.0-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "BgzipFastaAdapter",
+          "uri": "SL4.0.fa.gz"
+        }
+      }
+    },
+    {
+      "name": "pimpinellifolium_LA2093",
+      "displayName": "S. pimpinellifolium LA2093",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "pimpinellifolium_LA2093-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "multiway/pimpinellifolium_LA2093.chrom.sizes"
+        }
+      }
+    },
+    {
+      "name": "pimpinellifolium_LA1589",
+      "displayName": "S. pimpinellifolium LA1589",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "pimpinellifolium_LA1589-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "multiway/pimpinellifolium_LA1589.chrom.sizes"
+        }
+      }
+    },
+    {
+      "name": "cerasiforme_BGV006232",
+      "displayName": "S. l. cerasiforme BGV006232",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "cerasiforme_BGV006232-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "multiway/cerasiforme_BGV006232.chrom.sizes"
+        }
+      }
+    },
+    {
+      "name": "cerasiforme_BGV006768",
+      "displayName": "S. l. cerasiforme BGV006768",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "cerasiforme_BGV006768-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "multiway/cerasiforme_BGV006768.chrom.sizes"
+        }
+      }
+    },
+    {
+      "name": "TS-60",
+      "displayName": "TS-60",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "TS-60-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "multiway/TS-60.chrom.sizes"
+        }
+      }
+    },
+    {
+      "name": "VF36",
+      "displayName": "VF36",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "VF36-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "multiway/VF36.chrom.sizes"
+        }
+      }
+    },
+    {
+      "name": "M82_GCA_057925105",
+      "displayName": "M82 (GCA_057925105.1, Shi 2026)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "M82_GCA_057925105-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "multiway/M82_GCA_057925105.chrom.sizes"
+        }
+      }
+    },
+    {
+      "name": "M82_GCA_040143505",
+      "displayName": "M82 (GCA_040143505.1)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "M82_GCA_040143505-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "multiway/M82_GCA_040143505.chrom.sizes"
+        }
+      }
+    },
+    {
+      "name": "M82_MAS2.0",
+      "displayName": "M82 (MAS2.0, Alonge 2020)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "M82_MAS2.0-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "multiway/M82_MAS2.0.chrom.sizes"
+        }
+      }
+    },
+    {
+      "name": "SollycM82",
+      "displayName": "M82 (SollycM82 v1.0, Alonge 2022)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "SollycM82-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "multiway/SollycM82.chrom.sizes"
+        }
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "type": "FeatureTrack",
+      "trackId": "SL4.0-ITAG4.0",
+      "name": "ITAG4.0 genes",
+      "assemblyNames": ["SL4.0"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "ITAG4.0.gff3.gz",
+        "csi": true
+      }
+    },
+    {
+      "type": "MultiQuantitativeTrack",
+      "trackId": "SL4.0-fw32_depth",
+      "name": "Short-read depth at fw3.2 over each accession's flanks: copies per haplotype",
+      "description": "One row per accession, its reads per 1 kb bin over its own flanks, grouped S. pimpinellifolium (SP), S. l. cerasiforme (SLC) and S. l. lycopersicum (SLL), most copies first in each. The subtitle gives the depth ratio over the duplication and the reads over M9 per allele (A derived, G ancestral; 64A is 64 reads of A); the M9 column calls a row from two reads or more.",
+      "assemblyNames": ["SL4.0"],
+      "adapter": {
+        "type": "MultiWiggleAdapter",
+        "subadapters": [
+          {
+            "type": "BigWigAdapter",
+            "name": "BGV006454",
+            "color": "#84b9f3",
+            "copies": "1 copy (1.21)",
+            "reads": "1.21, M9 1G",
+            "species": "SP",
+            "M9": "no call",
+            "M9_derived_reads": "0",
+            "M9_ancestral_reads": "1",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Razifard 2020 (Varitome)",
+            "bigWigLocation": {
+              "uri": "depth/BGV006454.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "BGV006336",
+            "color": "#84b9f3",
+            "copies": "1 copy (1.10)",
+            "reads": "1.10, M9 none",
+            "species": "SP",
+            "M9": "no call",
+            "M9_derived_reads": "0",
+            "M9_ancestral_reads": "0",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Razifard 2020 (Varitome)",
+            "bigWigLocation": {
+              "uri": "depth/BGV006336.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "BGV006775",
+            "color": "#84b9f3",
+            "copies": "1 copy (1.05)",
+            "reads": "1.05, M9 10G",
+            "species": "SP",
+            "M9": "ancestral",
+            "M9_derived_reads": "0",
+            "M9_ancestral_reads": "10",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Alonge 2020",
+            "slkluh_apex_cpm": "442.2",
+            "bigWigLocation": {
+              "uri": "depth/BGV006775.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "BGV007152",
+            "color": "#84b9f3",
+            "copies": "1 copy (1.04)",
+            "reads": "1.04, M9 4G",
+            "species": "SP",
+            "M9": "ancestral",
+            "M9_derived_reads": "0",
+            "M9_ancestral_reads": "4",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Razifard 2020 (Varitome)",
+            "bigWigLocation": {
+              "uri": "depth/BGV007152.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "PAS014479",
+            "color": "#84b9f3",
+            "copies": "1 copy (1.02)",
+            "reads": "1.02, M9 3G",
+            "species": "SP",
+            "M9": "ancestral",
+            "M9_derived_reads": "0",
+            "M9_ancestral_reads": "3",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Alonge 2020",
+            "bigWigLocation": {
+              "uri": "depth/PAS014479.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "BGV006370",
+            "color": "#84b9f3",
+            "copies": "1 copy (0.96)",
+            "reads": "0.96, M9 none",
+            "species": "SP",
+            "M9": "no call",
+            "M9_derived_reads": "0",
+            "M9_ancestral_reads": "0",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Razifard 2020 (Varitome)",
+            "bigWigLocation": {
+              "uri": "depth/BGV006370.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "BGV007109",
+            "color": "#84b9f3",
+            "copies": "1 copy (0.96)",
+            "reads": "0.96, M9 5G",
+            "species": "SP",
+            "M9": "ancestral",
+            "M9_derived_reads": "0",
+            "M9_ancestral_reads": "5",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Razifard 2020 (Varitome)",
+            "bigWigLocation": {
+              "uri": "depth/BGV007109.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "BGV007198",
+            "color": "#84b9f3",
+            "copies": "1 copy (0.94)",
+            "reads": "0.94, M9 5G",
+            "species": "SP",
+            "M9": "ancestral",
+            "M9_derived_reads": "0",
+            "M9_ancestral_reads": "5",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Razifard 2020 (Varitome)",
+            "bigWigLocation": {
+              "uri": "depth/BGV007198.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "PI487625",
+            "color": "#2370cd",
+            "copies": "2 copies (2.13)",
+            "reads": "2.13, M9 6A",
+            "species": "SLC",
+            "M9": "derived",
+            "M9_derived_reads": "6",
+            "M9_ancestral_reads": "0",
+            "dup_sniffles_alonge2020": "yes",
+            "study": "Razifard 2020 (Varitome)",
+            "bigWigLocation": {
+              "uri": "depth/PI487625.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "BGV006767",
+            "color": "#2370cd",
+            "copies": "2 copies (2.07)",
+            "reads": "2.07, M9 6A",
+            "species": "SLC",
+            "M9": "derived",
+            "M9_derived_reads": "6",
+            "M9_ancestral_reads": "0",
+            "dup_sniffles_alonge2020": "yes",
+            "study": "Razifard 2020 (Varitome)",
+            "slkluh_apex_cpm": "595.6",
+            "bigWigLocation": {
+              "uri": "depth/BGV006767.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "PI129033",
+            "color": "#2370cd",
+            "copies": "2 copies (2.01)",
+            "reads": "2.01, M9 5A",
+            "species": "SLC",
+            "M9": "derived",
+            "M9_derived_reads": "5",
+            "M9_ancestral_reads": "0",
+            "dup_sniffles_alonge2020": "yes",
+            "study": "Razifard 2020 (Varitome)",
+            "slkluh_apex_cpm": "914.6",
+            "bigWigLocation": {
+              "uri": "depth/PI129033.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "BGV006175",
+            "color": "#2370cd",
+            "copies": "2 copies (1.94)",
+            "reads": "1.94, M9 5A",
+            "species": "SLC",
+            "M9": "derived",
+            "M9_derived_reads": "5",
+            "M9_ancestral_reads": "0",
+            "dup_sniffles_alonge2020": "yes",
+            "study": "Razifard 2020 (Varitome)",
+            "bigWigLocation": {
+              "uri": "depth/BGV006175.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "BGV008042",
+            "color": "#2370cd",
+            "copies": "2 copies (1.82)",
+            "reads": "1.82, M9 6A",
+            "species": "SLC",
+            "M9": "derived",
+            "M9_derived_reads": "6",
+            "M9_ancestral_reads": "0",
+            "dup_sniffles_alonge2020": "yes",
+            "study": "Razifard 2020 (Varitome)",
+            "slkluh_apex_cpm": "474.6",
+            "bigWigLocation": {
+              "uri": "depth/BGV008042.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "BGV007931",
+            "color": "#84b9f3",
+            "copies": "1 copy (1.19)",
+            "reads": "1.19, M9 2G",
+            "species": "SLC",
+            "M9": "ancestral",
+            "M9_derived_reads": "0",
+            "M9_ancestral_reads": "2",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Alonge 2020",
+            "bigWigLocation": {
+              "uri": "depth/BGV007931.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "BGV006852",
+            "color": "#84b9f3",
+            "copies": "1 copy (1.13)",
+            "reads": "1.13, M9 2G",
+            "species": "SLC",
+            "M9": "ancestral",
+            "M9_derived_reads": "0",
+            "M9_ancestral_reads": "2",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Razifard 2020 (Varitome)",
+            "bigWigLocation": {
+              "uri": "depth/BGV006852.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "BGV012615",
+            "color": "#84b9f3",
+            "copies": "1 copy (1.10)",
+            "reads": "1.10, M9 1G",
+            "species": "SLC",
+            "M9": "no call",
+            "M9_derived_reads": "0",
+            "M9_ancestral_reads": "1",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Razifard 2020 (Varitome)",
+            "slkluh_apex_cpm": "304.5",
+            "bigWigLocation": {
+              "uri": "depth/BGV012615.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "BGV006768",
+            "color": "#84b9f3",
+            "copies": "1 copy (1.09)",
+            "reads": "1.09, M9 5G",
+            "species": "SLC",
+            "M9": "ancestral",
+            "M9_derived_reads": "0",
+            "M9_ancestral_reads": "5",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Razifard 2020 (Varitome)",
+            "bigWigLocation": {
+              "uri": "depth/BGV006768.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "BGV012626",
+            "color": "#84b9f3",
+            "copies": "1 copy (1.08)",
+            "reads": "1.08, M9 3G",
+            "species": "SLC",
+            "M9": "ancestral",
+            "M9_derived_reads": "0",
+            "M9_ancestral_reads": "3",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Razifard 2020 (Varitome)",
+            "slkluh_apex_cpm": "262.6",
+            "bigWigLocation": {
+              "uri": "depth/BGV012626.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "PI406890",
+            "color": "#84b9f3",
+            "copies": "1 copy (1.08)",
+            "reads": "1.08, M9 3G",
+            "species": "SLC",
+            "M9": "ancestral",
+            "M9_derived_reads": "0",
+            "M9_ancestral_reads": "3",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Razifard 2020 (Varitome)",
+            "bigWigLocation": {
+              "uri": "depth/PI406890.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "BGV007992",
+            "color": "#84b9f3",
+            "copies": "1 copy (1.07)",
+            "reads": "1.07, M9 8G",
+            "species": "SLC",
+            "M9": "ancestral",
+            "M9_derived_reads": "0",
+            "M9_ancestral_reads": "8",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Razifard 2020 (Varitome)",
+            "slkluh_apex_cpm": "314.5",
+            "bigWigLocation": {
+              "uri": "depth/BGV007992.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "BGV013161",
+            "color": "#84b9f3",
+            "copies": "1 copy (1.07)",
+            "reads": "1.07, M9 3G",
+            "species": "SLC",
+            "M9": "ancestral",
+            "M9_derived_reads": "0",
+            "M9_ancestral_reads": "3",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Razifard 2020 (Varitome)",
+            "bigWigLocation": {
+              "uri": "depth/BGV013161.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "BGV006865",
+            "color": "#84b9f3",
+            "copies": "1 copy (1.05)",
+            "reads": "1.05, M9 5G",
+            "species": "SLC",
+            "M9": "ancestral",
+            "M9_derived_reads": "0",
+            "M9_ancestral_reads": "5",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Alonge 2020",
+            "slkluh_apex_cpm": "211.3",
+            "bigWigLocation": {
+              "uri": "depth/BGV006865.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "BGV006906",
+            "color": "#84b9f3",
+            "copies": "1 copy (1.03)",
+            "reads": "1.03, M9 4G",
+            "species": "SLC",
+            "M9": "ancestral",
+            "M9_derived_reads": "0",
+            "M9_ancestral_reads": "4",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Razifard 2020 (Varitome)",
+            "slkluh_apex_cpm": "259.7",
+            "bigWigLocation": {
+              "uri": "depth/BGV006906.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "BGV007981",
+            "color": "#84b9f3",
+            "copies": "1 copy (1.02)",
+            "reads": "1.02, M9 1G",
+            "species": "SLC",
+            "M9": "no call",
+            "M9_derived_reads": "0",
+            "M9_ancestral_reads": "1",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Razifard 2020 (Varitome)",
+            "bigWigLocation": {
+              "uri": "depth/BGV007981.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "BGV008189",
+            "color": "#84b9f3",
+            "copies": "1 copy (1.02)",
+            "reads": "1.02, M9 5A",
+            "species": "SLC",
+            "M9": "derived",
+            "M9_derived_reads": "5",
+            "M9_ancestral_reads": "0",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Razifard 2020 (Varitome)",
+            "bigWigLocation": {
+              "uri": "depth/BGV008189.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "BGV008225",
+            "color": "#84b9f3",
+            "copies": "1 copy (1.01)",
+            "reads": "1.01, M9 6G",
+            "species": "SLC",
+            "M9": "ancestral",
+            "M9_derived_reads": "0",
+            "M9_ancestral_reads": "6",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Razifard 2020 (Varitome)",
+            "bigWigLocation": {
+              "uri": "depth/BGV008225.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "BGV008108",
+            "color": "#84b9f3",
+            "copies": "1 copy (0.97)",
+            "reads": "0.97, M9 2G",
+            "species": "SLC",
+            "M9": "ancestral",
+            "M9_derived_reads": "0",
+            "M9_ancestral_reads": "2",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Razifard 2020 (Varitome)",
+            "slkluh_apex_cpm": "311.5",
+            "bigWigLocation": {
+              "uri": "depth/BGV008108.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "BGV006232",
+            "color": "#84b9f3",
+            "copies": "1 copy (0.89)",
+            "reads": "0.89, M9 5G",
+            "species": "SLC",
+            "M9": "ancestral",
+            "M9_derived_reads": "0",
+            "M9_ancestral_reads": "5",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Razifard 2020 (Varitome)",
+            "bigWigLocation": {
+              "uri": "depth/BGV006232.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "BGV007989",
+            "color": "#84b9f3",
+            "copies": "1 copy (0.88)",
+            "reads": "0.88, M9 4G",
+            "species": "SLC",
+            "M9": "ancestral",
+            "M9_derived_reads": "0",
+            "M9_ancestral_reads": "4",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Alonge 2020",
+            "bigWigLocation": {
+              "uri": "depth/BGV007989.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "AilsaCraig",
+            "color": "#0e3d7e",
+            "copies": "3 copies (3.27)",
+            "reads": "3.27, M9 6A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "6",
+            "M9_ancestral_reads": "0",
+            "M9_lin2014": "no call (TS-9)",
+            "study": "Lin 2014",
+            "bigWigLocation": {
+              "uri": "depth/AilsaCraig.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "EA01640",
+            "color": "#0e3d7e",
+            "copies": "3 copies (2.92)",
+            "reads": "2.92, M9 64A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "64",
+            "M9_ancestral_reads": "0",
+            "dup_sniffles_alonge2020": "yes",
+            "study": "Aflitos 2014 (150 Tomato Genomes)",
+            "slkluh_apex_cpm": "327.3",
+            "bigWigLocation": {
+              "uri": "depth/EA01640.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "EA02054",
+            "color": "#0e3d7e",
+            "copies": "3 copies (2.91)",
+            "reads": "2.91, M9 59A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "59",
+            "M9_ancestral_reads": "0",
+            "dup_sniffles_alonge2020": "yes",
+            "study": "Aflitos 2014 (150 Tomato Genomes)",
+            "slkluh_apex_cpm": "278.0",
+            "bigWigLocation": {
+              "uri": "depth/EA02054.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "M82",
+            "color": "#0e3d7e",
+            "copies": "3 copies (2.90)",
+            "reads": "2.90, M9 63A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "63",
+            "M9_ancestral_reads": "0",
+            "M9_lin2014": "no call (TS-3), derived (TS-228)",
+            "dup_sniffles_alonge2020": "yes",
+            "study": "Lin 2014, Rowland 2020, Alonge 2020",
+            "slkluh_apex_cpm": "545.0",
+            "bigWigLocation": {
+              "uri": "depth/M82.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "Micro-Tom",
+            "color": "#2370cd",
+            "copies": "2 copies (2.14)",
+            "reads": "2.14, M9 3A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "3",
+            "M9_ancestral_reads": "0",
+            "M9_lin2014": "derived (TS-7)",
+            "study": "Lin 2014",
+            "bigWigLocation": {
+              "uri": "depth/Micro-Tom.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "EA00990",
+            "color": "#2370cd",
+            "copies": "2 copies (2.09)",
+            "reads": "2.09, M9 7A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "7",
+            "M9_ancestral_reads": "0",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Alonge 2020",
+            "bigWigLocation": {
+              "uri": "depth/EA00990.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "LYC1410",
+            "color": "#2370cd",
+            "copies": "2 copies (2.08)",
+            "reads": "2.08, M9 7A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "7",
+            "M9_ancestral_reads": "0",
+            "dup_sniffles_alonge2020": "yes",
+            "study": "Alonge 2020",
+            "slkluh_apex_cpm": "499.7",
+            "bigWigLocation": {
+              "uri": "depth/LYC1410.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "VF36",
+            "color": "#2370cd",
+            "copies": "2 copies (2.07)",
+            "reads": "2.07, M9 none",
+            "species": "SLL",
+            "M9": "no call",
+            "M9_derived_reads": "0",
+            "M9_ancestral_reads": "0",
+            "M9_lin2014": "no call (TS-1)",
+            "study": "Lin 2014",
+            "bigWigLocation": {
+              "uri": "depth/VF36.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "EA01037",
+            "color": "#2370cd",
+            "copies": "2 copies (2.01)",
+            "reads": "2.01, M9 47A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "47",
+            "M9_ancestral_reads": "0",
+            "dup_sniffles_alonge2020": "yes",
+            "study": "Aflitos 2014 (150 Tomato Genomes)",
+            "bigWigLocation": {
+              "uri": "depth/EA01037.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "PI303721",
+            "color": "#2370cd",
+            "copies": "2 copies (2.01)",
+            "reads": "2.01, M9 5A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "5",
+            "M9_ancestral_reads": "0",
+            "dup_sniffles_alonge2020": "yes",
+            "study": "Alonge 2020",
+            "bigWigLocation": {
+              "uri": "depth/PI303721.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "LYC2910",
+            "color": "#2370cd",
+            "copies": "2 copies (2.00)",
+            "reads": "2.00, M9 50A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "50",
+            "M9_ancestral_reads": "0",
+            "dup_sniffles_alonge2020": "yes",
+            "study": "Aflitos 2014 (150 Tomato Genomes)",
+            "slkluh_apex_cpm": "185.4",
+            "bigWigLocation": {
+              "uri": "depth/LYC2910.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "TR00022",
+            "color": "#2370cd",
+            "copies": "2 copies (1.99)",
+            "reads": "1.99, M9 52A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "52",
+            "M9_ancestral_reads": "0",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Aflitos 2014 (150 Tomato Genomes)",
+            "bigWigLocation": {
+              "uri": "depth/TR00022.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "TS-623",
+            "color": "#2370cd",
+            "copies": "2 copies (1.99)",
+            "reads": "1.99, M9 2A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "2",
+            "M9_ancestral_reads": "0",
+            "study": "Tieman 2017",
+            "bigWigLocation": {
+              "uri": "depth/TS-623.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "EA00488",
+            "color": "#2370cd",
+            "copies": "2 copies (1.98)",
+            "reads": "1.98, M9 27A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "27",
+            "M9_ancestral_reads": "0",
+            "dup_sniffles_alonge2020": "yes",
+            "study": "Aflitos 2014 (150 Tomato Genomes)",
+            "bigWigLocation": {
+              "uri": "depth/EA00488.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "LA2706",
+            "color": "#2370cd",
+            "copies": "2 copies (1.98)",
+            "reads": "1.98, M9 45A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "45",
+            "M9_ancestral_reads": "0",
+            "M9_lin2014": "derived (TS-2)",
+            "dup_sniffles_alonge2020": "yes",
+            "study": "Aflitos 2014 (150 Tomato Genomes)",
+            "slkluh_apex_cpm": "576.5",
+            "bigWigLocation": {
+              "uri": "depth/LA2706.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "EA00371",
+            "color": "#2370cd",
+            "copies": "2 copies (1.97)",
+            "reads": "1.97, M9 6A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "6",
+            "M9_ancestral_reads": "0",
+            "dup_sniffles_alonge2020": "yes",
+            "study": "Alonge 2020",
+            "slkluh_apex_cpm": "650.4",
+            "bigWigLocation": {
+              "uri": "depth/EA00371.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "EA01049",
+            "color": "#2370cd",
+            "copies": "2 copies (1.97)",
+            "reads": "1.97, M9 53A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "53",
+            "M9_ancestral_reads": "0",
+            "M9_lin2014": "derived (TS-275)",
+            "dup_sniffles_alonge2020": "yes",
+            "study": "Aflitos 2014 (150 Tomato Genomes)",
+            "bigWigLocation": {
+              "uri": "depth/EA01049.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "LA2463",
+            "color": "#2370cd",
+            "copies": "2 copies (1.97)",
+            "reads": "1.97, M9 44A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "44",
+            "M9_ancestral_reads": "0",
+            "dup_sniffles_alonge2020": "yes",
+            "study": "Aflitos 2014 (150 Tomato Genomes)",
+            "slkluh_apex_cpm": "313.4",
+            "bigWigLocation": {
+              "uri": "depth/LA2463.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "Brandywine",
+            "color": "#2370cd",
+            "copies": "2 copies (1.96)",
+            "reads": "1.96, M9 7A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "7",
+            "M9_ancestral_reads": "0",
+            "dup_sniffles_alonge2020": "yes",
+            "study": "Alonge 2020",
+            "bigWigLocation": {
+              "uri": "depth/Brandywine.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "LA1090",
+            "color": "#2370cd",
+            "copies": "2 copies (1.96)",
+            "reads": "1.96, M9 44A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "44",
+            "M9_ancestral_reads": "0",
+            "M9_lin2014": "derived (TS-122)",
+            "dup_sniffles_alonge2020": "yes",
+            "study": "Aflitos 2014 (150 Tomato Genomes)",
+            "bigWigLocation": {
+              "uri": "depth/LA1090.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "LYC3153",
+            "color": "#2370cd",
+            "copies": "2 copies (1.96)",
+            "reads": "1.96, M9 45A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "45",
+            "M9_ancestral_reads": "0",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Aflitos 2014 (150 Tomato Genomes)",
+            "bigWigLocation": {
+              "uri": "depth/LYC3153.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "TR00020",
+            "color": "#2370cd",
+            "copies": "2 copies (1.96)",
+            "reads": "1.96, M9 57A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "57",
+            "M9_ancestral_reads": "0",
+            "dup_sniffles_alonge2020": "yes",
+            "study": "Aflitos 2014 (150 Tomato Genomes)",
+            "bigWigLocation": {
+              "uri": "depth/TR00020.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "TR00021",
+            "color": "#2370cd",
+            "copies": "2 copies (1.94)",
+            "reads": "1.94, M9 44A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "44",
+            "M9_ancestral_reads": "0",
+            "dup_sniffles_alonge2020": "yes",
+            "study": "Aflitos 2014 (150 Tomato Genomes)",
+            "bigWigLocation": {
+              "uri": "depth/TR00021.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "TR00003",
+            "color": "#2370cd",
+            "copies": "2 copies (1.92)",
+            "reads": "1.92, M9 48A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "48",
+            "M9_ancestral_reads": "0",
+            "dup_sniffles_alonge2020": "yes",
+            "study": "Aflitos 2014 (150 Tomato Genomes)",
+            "slkluh_apex_cpm": "400.8",
+            "bigWigLocation": {
+              "uri": "depth/TR00003.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "EA00157",
+            "color": "#2370cd",
+            "copies": "2 copies (1.91)",
+            "reads": "1.91, M9 48A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "48",
+            "M9_ancestral_reads": "0",
+            "dup_sniffles_alonge2020": "yes",
+            "study": "Aflitos 2014 (150 Tomato Genomes)",
+            "bigWigLocation": {
+              "uri": "depth/EA00157.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "EA01155",
+            "color": "#2370cd",
+            "copies": "2 copies (1.91)",
+            "reads": "1.91, M9 39A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "39",
+            "M9_ancestral_reads": "0",
+            "M9_lin2014": "derived (TS-177)",
+            "dup_sniffles_alonge2020": "yes",
+            "study": "Aflitos 2014 (150 Tomato Genomes)",
+            "bigWigLocation": {
+              "uri": "depth/EA01155.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "LYC1969",
+            "color": "#2370cd",
+            "copies": "2 copies (1.91)",
+            "reads": "1.91, M9 42A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "42",
+            "M9_ancestral_reads": "0",
+            "dup_sniffles_alonge2020": "yes",
+            "study": "Aflitos 2014 (150 Tomato Genomes)",
+            "slkluh_apex_cpm": "356.3",
+            "bigWigLocation": {
+              "uri": "depth/LYC1969.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "TR00023",
+            "color": "#2370cd",
+            "copies": "2 copies (1.89)",
+            "reads": "1.89, M9 46A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "46",
+            "M9_ancestral_reads": "0",
+            "dup_sniffles_alonge2020": "yes",
+            "study": "Aflitos 2014 (150 Tomato Genomes)",
+            "bigWigLocation": {
+              "uri": "depth/TR00023.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "Marglobe",
+            "color": "#2370cd",
+            "copies": "2 copies (1.89)",
+            "reads": "1.89, M9 2A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "2",
+            "M9_ancestral_reads": "0",
+            "M9_lin2014": "derived (TS-10)",
+            "dup_sniffles_alonge2020": "yes",
+            "study": "Lin 2014",
+            "bigWigLocation": {
+              "uri": "depth/Marglobe.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "Fla.7060",
+            "color": "#2370cd",
+            "copies": "2 copies (1.87)",
+            "reads": "1.87, M9 3A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "3",
+            "M9_ancestral_reads": "0",
+            "M9_lin2014": "derived (TS-204)",
+            "dup_sniffles_alonge2020": "yes",
+            "study": "Lin 2014",
+            "bigWigLocation": {
+              "uri": "depth/Fla.7060.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "Floradade",
+            "color": "#2370cd",
+            "copies": "2 copies (1.86)",
+            "reads": "1.86, M9 11A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "11",
+            "M9_ancestral_reads": "0",
+            "M9_lin2014": "derived (TS-212)",
+            "dup_sniffles_alonge2020": "yes",
+            "study": "Alonge 2020",
+            "bigWigLocation": {
+              "uri": "depth/Floradade.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "NewYorker",
+            "color": "#2370cd",
+            "copies": "2 copies (1.80)",
+            "reads": "1.80, M9 2A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "2",
+            "M9_ancestral_reads": "0",
+            "M9_lin2014": "derived (TS-60)",
+            "study": "Lin 2014",
+            "bigWigLocation": {
+              "uri": "depth/NewYorker.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "PI169588",
+            "color": "#84b9f3",
+            "copies": "1 copy (1.03)",
+            "reads": "1.03, M9 6G",
+            "species": "SLL",
+            "M9": "ancestral",
+            "M9_derived_reads": "0",
+            "M9_ancestral_reads": "6",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Alonge 2020",
+            "bigWigLocation": {
+              "uri": "depth/PI169588.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "PI311117",
+            "color": "#84b9f3",
+            "copies": "1 copy (0.99)",
+            "reads": "0.99, M9 19G",
+            "species": "SLL",
+            "M9": "ancestral",
+            "M9_derived_reads": "0",
+            "M9_ancestral_reads": "19",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Aflitos 2014 (150 Tomato Genomes)",
+            "slkluh_apex_cpm": "155.6",
+            "bigWigLocation": {
+              "uri": "depth/PI311117.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "EA00940",
+            "color": "#84b9f3",
+            "copies": "1 copy (0.98)",
+            "reads": "0.98, M9 29A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "29",
+            "M9_ancestral_reads": "0",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Aflitos 2014 (150 Tomato Genomes)",
+            "slkluh_apex_cpm": "218.1",
+            "bigWigLocation": {
+              "uri": "depth/EA00940.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "TR00018",
+            "color": "#84b9f3",
+            "copies": "1 copy (0.97)",
+            "reads": "0.97, M9 17G",
+            "species": "SLL",
+            "M9": "ancestral",
+            "M9_derived_reads": "0",
+            "M9_ancestral_reads": "17",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Aflitos 2014 (150 Tomato Genomes)",
+            "bigWigLocation": {
+              "uri": "depth/TR00018.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "TR00019",
+            "color": "#84b9f3",
+            "copies": "1 copy (0.97)",
+            "reads": "0.97, M9 38A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "38",
+            "M9_ancestral_reads": "0",
+            "dup_sniffles_alonge2020": "no",
+            "study": "Aflitos 2014 (150 Tomato Genomes)",
+            "slkluh_apex_cpm": "424.5",
+            "bigWigLocation": {
+              "uri": "depth/TR00019.bw"
+            }
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "Heinz1706",
+            "color": "#84b9f3",
+            "copies": "1 copy (0.90)",
+            "reads": "0.90, M9 6A",
+            "species": "SLL",
+            "M9": "derived",
+            "M9_derived_reads": "6",
+            "M9_ancestral_reads": "0",
+            "M9_lin2014": "derived (TS-253)",
+            "study": "Lin 2014",
+            "bigWigLocation": {
+              "uri": "depth/Heinz1706.bw"
+            }
+          }
+        ]
+      },
+      "displays": [
+        {
+          "type": "LinearWiggleDisplay",
+          "displayId": "SL4.0-fw32_depth-LinearWiggleDisplay",
+          "height": 1206,
+          "mark": "bar",
+          "encoding": {
+            "y": {
+              "scale": {
+                "domainMin": 0,
+                "domainMax": 4
+              },
+              "rules": [1, 2, 3]
+            }
+          },
+          "rows": {
+            "field": "source",
+            "subtitle": "reads",
+            "annotations": [
+              {
+                "field": "species",
+                "scale": {
+                  "domain": ["SP", "SLC", "SLL"],
+                  "range": ["#1b9e77", "#e6ab02", "#8c510a"]
+                },
+                "legend": {
+                  "title": "Group"
+                }
+              },
+              {
+                "field": "M9",
+                "scale": {
+                  "domain": ["ancestral", "derived", "both"],
+                  "range": ["#bdbdbd", "#d01c8b", "#f1b6da"],
+                  "unknown": ""
+                },
+                "legend": {
+                  "title": "M9 promoter SNP"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "QuantitativeTrack",
+      "trackId": "SL4.0-lin360_pi_ratio_100000",
+      "name": "Nucleotide diversity, big-fruited over S. pimpinellifolium (Lin 2014, log2, 100 kb windows)",
+      "description": "log2 of \u03c0 in Lin 2014's big-fruited S. lycopersicum (BIG, 168) over his S. pimpinellifolium (PIM, 53), from his SL2.40 chromosome 3 genotype matrix lifted to SL4.0. A window where PIM holds fewer than 10 variant sites is left blank; BIG takes a pseudocount of 1e-6, about 1/270 of its chromosome 3 mean, so a window with no BIG variant reads below the axis floor of -6.",
+      "assemblyNames": ["SL4.0"],
+      "adapter": {
+        "type": "BigWigAdapter",
+        "uri": "pi_ratio_100000.bw"
+      },
+      "displayDefaults": {
+        "mark": "bar",
+        "encoding": {
+          "color": {
+            "field": "score",
+            "scale": {
+              "type": "threshold",
+              "domain": [0],
+              "range": ["#542788", "#9e9e9e"],
+              "names": ["big-fruited lower", "big-fruited higher"]
+            },
+            "legend": {
+              "title": "\u03c0, BIG vs PIM"
+            }
+          },
+          "y": {
+            "scale": {
+              "domainMin": -6,
+              "domainMax": 2
+            },
+            "axis": {
+              "title": "log2 \u03c0 ratio"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "QuantitativeTrack",
+      "trackId": "SL4.0-lin360_pi_ratio_10000",
+      "name": "Nucleotide diversity, big-fruited over S. pimpinellifolium (Lin 2014, log2, 10 kb windows)",
+      "description": "log2 of \u03c0 in Lin 2014's big-fruited S. lycopersicum (BIG, 168) over his S. pimpinellifolium (PIM, 53), from his SL2.40 chromosome 3 genotype matrix lifted to SL4.0. A window where PIM holds fewer than 10 variant sites is left blank; BIG takes a pseudocount of 1e-6, about 1/270 of its chromosome 3 mean, so a window with no BIG variant reads below the axis floor of -6.",
+      "assemblyNames": ["SL4.0"],
+      "adapter": {
+        "type": "BigWigAdapter",
+        "uri": "pi_ratio_10000.bw"
+      },
+      "displayDefaults": {
+        "mark": "bar",
+        "encoding": {
+          "color": {
+            "field": "score",
+            "scale": {
+              "type": "threshold",
+              "domain": [0],
+              "range": ["#542788", "#9e9e9e"],
+              "names": ["big-fruited lower", "big-fruited higher"]
+            },
+            "legend": {
+              "title": "\u03c0, BIG vs PIM"
+            }
+          },
+          "y": {
+            "scale": {
+              "domainMin": -6,
+              "domainMax": 2
+            },
+            "axis": {
+              "title": "log2 \u03c0 ratio"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "SL4.0-lin360_sweeps",
+      "name": "Domestication and improvement sweeps (Lin 2014, Supplementary Tables 7 and 8)",
+      "assemblyNames": ["SL4.0"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "lin360_sweeps.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "SL4.0-fw32_copies",
+      "name": "fw3.2 duplication copies as assembled",
+      "description": "Each alignment of the SL4.0 duplication unit (90 % of it at 99 % identity) to this assembly.",
+      "assemblyNames": ["SL4.0"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "multiway/SL4.0.copies.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "pimpinellifolium_LA2093-fw32_copies",
+      "name": "fw3.2 duplication copies as assembled",
+      "description": "Each alignment of the SL4.0 duplication unit (90 % of it at 99 % identity) to this assembly.",
+      "assemblyNames": ["pimpinellifolium_LA2093"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "multiway/pimpinellifolium_LA2093.copies.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "pimpinellifolium_LA1589-fw32_copies",
+      "name": "fw3.2 duplication copies as assembled",
+      "description": "Each alignment of the SL4.0 duplication unit (90 % of it at 99 % identity) to this assembly.",
+      "assemblyNames": ["pimpinellifolium_LA1589"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "multiway/pimpinellifolium_LA1589.copies.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "cerasiforme_BGV006232-fw32_copies",
+      "name": "fw3.2 duplication copies as assembled",
+      "description": "Each alignment of the SL4.0 duplication unit (90 % of it at 99 % identity) to this assembly.",
+      "assemblyNames": ["cerasiforme_BGV006232"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "multiway/cerasiforme_BGV006232.copies.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "cerasiforme_BGV006768-fw32_copies",
+      "name": "fw3.2 duplication copies as assembled",
+      "description": "Each alignment of the SL4.0 duplication unit (90 % of it at 99 % identity) to this assembly.",
+      "assemblyNames": ["cerasiforme_BGV006768"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "multiway/cerasiforme_BGV006768.copies.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "TS-60-fw32_copies",
+      "name": "fw3.2 duplication copies as assembled",
+      "description": "Each alignment of the SL4.0 duplication unit (90 % of it at 99 % identity) to this assembly.",
+      "assemblyNames": ["TS-60"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "multiway/TS-60.copies.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "VF36-fw32_copies",
+      "name": "fw3.2 duplication copies as assembled",
+      "description": "Each alignment of the SL4.0 duplication unit (90 % of it at 99 % identity) to this assembly.",
+      "assemblyNames": ["VF36"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "multiway/VF36.copies.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "M82_GCA_057925105-fw32_copies",
+      "name": "fw3.2 duplication copies as assembled",
+      "description": "Each alignment of the SL4.0 duplication unit (90 % of it at 99 % identity) to this assembly.",
+      "assemblyNames": ["M82_GCA_057925105"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "multiway/M82_GCA_057925105.copies.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "M82_GCA_040143505-fw32_copies",
+      "name": "fw3.2 duplication copies as assembled",
+      "description": "Each alignment of the SL4.0 duplication unit (90 % of it at 99 % identity) to this assembly.",
+      "assemblyNames": ["M82_GCA_040143505"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "multiway/M82_GCA_040143505.copies.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "M82_MAS2.0-fw32_copies",
+      "name": "fw3.2 duplication copies as assembled",
+      "description": "Each alignment of the SL4.0 duplication unit (90 % of it at 99 % identity) to this assembly.",
+      "assemblyNames": ["M82_MAS2.0"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "multiway/M82_MAS2.0.copies.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "SollycM82-fw32_copies",
+      "name": "fw3.2 duplication copies as assembled",
+      "description": "Each alignment of the SL4.0 duplication unit (90 % of it at 99 % identity) to this assembly.",
+      "assemblyNames": ["SollycM82"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "multiway/SollycM82.copies.bed"
+      }
+    },
+    {
+      "type": "SyntenyTrack",
+      "trackId": "tomato_fw32_lanes",
+      "name": "fw3.2 in wild, cherry and cultivated tomato assemblies, each aligned to SL4.0 (minimap2)",
+      "assemblyNames": [
+        "SL4.0",
+        "pimpinellifolium_LA2093",
+        "pimpinellifolium_LA1589",
+        "cerasiforme_BGV006232",
+        "cerasiforme_BGV006768",
+        "TS-60",
+        "VF36",
+        "M82_GCA_057925105",
+        "M82_GCA_040143505",
+        "M82_MAS2.0",
+        "SollycM82"
+      ],
+      "adapter": {
+        "type": "MultiGenomePAFAdapter",
+        "uri": "multiway/fw32_lanes.paf",
+        "assemblyNames": [
+          "SL4.0",
+          "pimpinellifolium_LA2093",
+          "pimpinellifolium_LA1589",
+          "cerasiforme_BGV006232",
+          "cerasiforme_BGV006768",
+          "TS-60",
+          "VF36",
+          "M82_GCA_057925105",
+          "M82_GCA_040143505",
+          "M82_MAS2.0",
+          "SollycM82"
+        ],
+        "assemblyNameToPanSN": {
+          "SL4.0": "SL4.0#1",
+          "pimpinellifolium_LA2093": "pimpinellifolium_LA2093#1",
+          "pimpinellifolium_LA1589": "pimpinellifolium_LA1589#1",
+          "cerasiforme_BGV006232": "cerasiforme_BGV006232#1",
+          "cerasiforme_BGV006768": "cerasiforme_BGV006768#1",
+          "TS-60": "TS-60#1",
+          "VF36": "VF36#1",
+          "M82_GCA_057925105": "M82_GCA_057925105#1",
+          "M82_GCA_040143505": "M82_GCA_040143505#1",
+          "M82_MAS2.0": "M82_MAS2.0#1",
+          "SollycM82": "SollycM82#1"
+        }
+      },
+      "displays": [
+        {
+          "type": "MultiWaySyntenyDisplay",
+          "displayId": "tomato_fw32_lanes-MultiWaySyntenyDisplay",
+          "laneGeneTracks": ["{assembly}-fw32_copies"],
+          "rows": {
+            "sort": [
+              "pimpinellifolium_LA2093",
+              "pimpinellifolium_LA1589",
+              "cerasiforme_BGV006232",
+              "cerasiforme_BGV006768",
+              "TS-60",
+              "VF36",
+              "M82_GCA_057925105",
+              "M82_GCA_040143505",
+              "M82_MAS2.0",
+              "SollycM82"
+            ]
+          },
+          "height": 660
+        }
+      ]
+    }
+  ],
+  "defaultSession": {
+    "name": "fw3.2: assemblies disagree, reads decide",
+    "views": [
+      {
+        "type": "LinearGenomeView",
+        "assembly": "SL4.0",
+        "loc": "SL4.0ch03:59,150,001-59,315,000",
+        "tracks": ["SL4.0-ITAG4.0", "tomato_fw32_lanes"]
+      },
+      {
+        "type": "LinearGenomeView",
+        "assembly": "SL4.0",
+        "loc": "SL4.0ch03:59,150,001-59,315,000",
+        "tracks": [
+          "SL4.0-ITAG4.0",
+          "SL4.0-lin360_pi_ratio_10000",
+          "SL4.0-fw32_depth"
+        ]
+      },
+      {
+        "type": "LinearGenomeView",
+        "assembly": "SL4.0",
+        "loc": "SL4.0ch03",
+        "tracks": ["SL4.0-lin360_sweeps", "SL4.0-lin360_pi_ratio_100000"]
+      }
+    ]
+  }
+}
