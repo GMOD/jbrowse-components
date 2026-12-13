@@ -10,8 +10,10 @@ tutorial_category: Epigenomics & single cell
 An inflammatory bowel disease association on chromosome 21 fine-maps to a set of
 SNPs in a gene desert, 289 kb from the _ETS2_ promoter. AlphaGenome 2 predicts a
 variant's effect on expression and on chromatin accessibility separately for
-each cell type it was trained on. Drawn per cell type along the chromosome,
-those predictions show which SNP has an effect, on which gene, and in which cell
+each cell type it was trained on. For ileum immune cells it was trained on
+single-cell expression but on no single-cell accessibility, so its accessibility
+predictions there are imputed. Drawn per cell type along the chromosome, those
+predictions show which SNP has an effect, on which gene, and in which cell
 types, following DeepMind's own worked example. At _ETS2_ and the enhancer
 between _ETS2_ and _PSMG1_, we:
 
@@ -289,12 +291,10 @@ minus the reference. It calls `predict_variants` with `OutputType.SC_ATAC`, once
 per cell type, which returns the predicted scATAC for the reference and the
 alternate sequence, and keeps the 10x Cell Ranger track, as the notebook does.
 
-AlphaGenome 2 was trained on single-cell expression from these ileum cell types
-but on no scATAC from them. `supported_conditions()` lists the mode of each cell
-type's prediction for each output, and for ileum scATAC it is
-`imputed_supported`, which the track names spell out as "imputed: no ileum
-scATAC in training". The change track's axis is pinned symmetric, so zero sits
-mid-row. The fence lists three of its rows:
+`supported_conditions()` lists the mode of each cell type's prediction for each
+output, and for ileum scATAC it is `imputed_supported`, which the track names
+spell out as "imputed: no ileum scATAC in training". The change track's axis is
+pinned symmetric, so zero sits mid-row. The fence lists three of its rows:
 
 ```json addtrack loc=chr21:39,094,144..39,095,144
 {
