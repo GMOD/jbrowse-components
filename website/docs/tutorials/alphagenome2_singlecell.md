@@ -282,7 +282,7 @@ Open the three tracks over the span from _ETS2_ to _BRWD1_:
 chr21:38,700,000-39,330,000
 ```
 
-<Figure caption="Predicted expression effects from ETS2 to BRWD1: rs2836882 in each ileum cell type, each credible-set SNP in macrophages, and the input gradient of ETS2 in macrophages. rs2836882 lowers ETS2 in macrophages and monocytes only, and the gradient peaks on it." src="/img/alphagenome2/ets2_expression_effects.png" />
+<Figure caption="Predicted expression effects from ETS2 to BRWD1: rs2836882 in each ileum cell type, each credible-set SNP in macrophages, and the input gradient of ETS2 in macrophages. The protective allele of rs2836882 lowers ETS2 in macrophages and monocytes only, and the gradient peaks on it." src="/img/alphagenome2/ets2_expression_effects.png" />
 
 ## Compare enhancer accessibility across cell types
 
@@ -343,9 +343,10 @@ pinned symmetric, so zero sits mid-row. The fence lists three of its rows:
 
 `ag2_ets2_atac_reference` in the hosted config holds the risk allele's predicted
 scATAC the same way, from `atac_reference_<Cell_type>.bw`, with an axis from
-zero. Under both goes measured scATAC from blood: the monocyte rows of the 10x
-PBMC pseudobulk track. Its cells are unstimulated blood monocytes, so it tests
-whether monocytes open this enhancer and cannot check the ileum predictions:
+zero. Under both goes measured scATAC from blood: the CD14 and CD16 monocyte
+rows of the 10x PBMC pseudobulk. Its cells are unstimulated blood monocytes, so
+it tests whether monocytes open this enhancer and cannot check the ileum
+predictions:
 
 ```json addtrack
 {
@@ -382,7 +383,7 @@ Open the kilobase around rs2836882:
 chr21:39,094,144-39,095,144
 ```
 
-<Figure caption="Predicted scATAC around rs2836882 in each ileum cell type for the risk allele and for the protective allele minus the risk allele, over measured scATAC from blood CD14 and CD16 monocytes. The protective allele lowers it at rs2836882 in the myeloid rows only." src="/img/alphagenome2/ets2_enhancer_atac.png" />
+<Figure caption="Predicted scATAC around rs2836882 in each ileum cell type for the risk allele and for the protective allele minus the risk allele, over measured scATAC from blood CD14 and CD16 monocytes. The protective allele lowers predicted accessibility at rs2836882 in the myeloid rows only." src="/img/alphagenome2/ets2_enhancer_atac.png" />
 
 ## Score every base change at the enhancer
 
@@ -452,7 +453,7 @@ row stays empty, since changing a base to itself has no effect:
 The figure shows the forward strand of the Reference sequence track,
 `hg38-refseq`, above it.
 
-<Figure caption="The predicted effect on ETS2 expression in ileum macrophages of each base change in the 64 bases around rs2836882, one row per base mutated to, under the reference sequence. Most changes lower ETS2, most strongly across TGCGTCA at rs2836882." src="/img/alphagenome2/ets2_enhancer_ism.png" />
+<Figure caption="The predicted effect on ETS2 expression in ileum macrophages of each base change in the 64 bases around rs2836882, one row per base mutated to, under the reference sequence. Most changes lower ETS2, most consistently across TGCGTCA at rs2836882." src="/img/alphagenome2/ets2_enhancer_ism.png" />
 
 ## Reproduce it end to end
 

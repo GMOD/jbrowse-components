@@ -414,7 +414,7 @@ per chromosome.
 Type `chr12:69,353,000-69,354,500` into the location box, the 3' end of _LYZ_,
 where the 3' kit's reads land:
 
-<Figure caption="The pseudobulk rows at LYZ above the cells they sum, ordered by cell type and colored to match. The monocyte and cDC rows carry LYZ across the window; the lymphoid rows, faintly." src="/img/scrna/percell_lyz.png" />
+<Figure caption="The pseudobulk rows at LYZ above the cells they sum, ordered by cell type and colored to match. The monocyte and cDC rows carry LYZ across the window; the other rows only at its 3' end." src="/img/scrna/percell_lyz.png" />
 
 Set two things for the per-cell rows:
 
@@ -585,12 +585,12 @@ RefSeq - RefSeq Curated genes:
 chr2:86,780,000-86,820,000 chr11:60,450,000-60,490,000
 ```
 
-<Figure caption="The measured ATAC rows above AlphaGenome 2's predicted rows for the same cell types, over CD8A and MS4A1 side by side. Both put the MS4A1 peaks in the B rows and the CD8A peaks in the T and NK rows." src="/img/scatac/pbmc5k_predicted_vs_measured.png" />
+<Figure caption="The measured ATAC rows above AlphaGenome 2's predicted rows for the same cell types, over CD8A and MS4A1 side by side. Both put the strongest MS4A1 peaks in the B rows and the CD8A peaks in the T and NK rows." src="/img/scatac/pbmc5k_predicted_vs_measured.png" />
 
 AlphaGenome 2 was trained on scATAC from these blood cell types. The two tracks
-still part in places: the predicted NK and MAIT rows peak at _CD8A_ as strongly
-as the CD8 rows, and the predicted T-cell rows peak downstream of _MS4A1_, where
-the measured T-cell rows stay flat.
+still part in places: the predicted NK row peaks at _CD8A_ as strongly as the
+CD8 rows, and the predicted T-cell rows peak downstream of _MS4A1_, where the
+measured T-cell rows stay flat.
 
 ## Load a plain list of BigWigs as one track
 
