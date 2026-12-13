@@ -100,7 +100,7 @@ from alphagenome.models.v2 import dna_client, gene_counts_condition, variant_sco
 
 base, demo_config, script_dir, multiome = sys.argv[1:5]
 sys.path.insert(0, script_dir)
-from pbmc_marker_labels import cluster_and_label
+from pbmc_marker_labels import LINEAGE, cluster_and_label
 
 
 def wait_out_quota(method):
@@ -340,19 +340,6 @@ print(
 print(f'largest ETS2 input gradient at {gradient.interval.start + int(np.abs(per_base).argmax()) + 1:,} (1-based)')
 
 # ── PBMC ─────────────────────────────────────────────────────────────────────
-# Lineage order, group and color of each label pbmc_marker_labels.py can give,
-# shared by the measured and the predicted track
-PBMC = [
-    ('CD4 T', 'T cell', '#1f77b4'),
-    ('CD8 T', 'T cell', '#279e68'),
-    ('NK', 'NK', '#d62728'),
-    ('B', 'B cell', '#ff7f0e'),
-    ('CD14 Mono', 'Monocyte', '#8c564b'),
-    ('CD16 Mono', 'Monocyte', '#e377c2'),
-    ('cDC', 'Dendritic', '#9467bd'),
-    ('pDC', 'Dendritic', '#17becf'),
-    ('Platelet', 'Platelet', '#7f7f7f'),
-]
 # 131 kb around each marker the scRNA/scATAC page opens
 LOCI = {
     'CD8A': ('chr2', 86_800_000),
@@ -371,7 +358,7 @@ BIN = 200
 
 rna = cluster_and_label(sc.read_10x_h5('pbmc_multiome/matrix.h5'))
 labels = rna.obs['cell_type'].value_counts()
-rows = [(name, group, color) for name, group, color in PBMC if labels.get(name, 0) >= MIN_CELLS]
+rows = [(name, group, color) for name, group, color in LINEAGE if labels.get(name, 0) >= MIN_CELLS]
 print('rows:', [name for name, _, _ in rows])
 # AlphaGenome takes raw UMI counts, genes named by unversioned Ensembl ID
 counts = ad.AnnData(

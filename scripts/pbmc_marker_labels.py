@@ -21,6 +21,20 @@ PANELS = {
     "Platelet": ["PPBP", "PF4", "GP9", "TUBB1", "ITGA2B", "TREML1"],
 }
 
+# Lineage order, sidebar group and color of each label, for the tracks that
+# draw one row per label
+LINEAGE = [
+    ("CD4 T", "T cell", "#1f77b4"),
+    ("CD8 T", "T cell", "#279e68"),
+    ("NK", "NK", "#d62728"),
+    ("B", "B cell", "#ff7f0e"),
+    ("CD14 Mono", "Monocyte", "#8c564b"),
+    ("CD16 Mono", "Monocyte", "#e377c2"),
+    ("cDC", "Dendritic", "#9467bd"),
+    ("pDC", "Dendritic", "#17becf"),
+    ("Platelet", "Platelet", "#7f7f7f"),
+]
+
 # A cluster whose best panel score is below this has no lineage identity: the
 # low-count, high-MALAT1 cluster every PBMC run produces. Labeled rather than
 # folded into whichever panel happened to win.
