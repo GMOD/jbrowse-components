@@ -15,6 +15,7 @@ import {
   useQuickStartState,
 } from '@jbrowse/synteny-core'
 import {
+  Alert,
   Button,
   Checkbox,
   Container,
@@ -34,6 +35,7 @@ const useStyles = makeStyles()(theme => ({
   },
   browseInstead: {
     marginBottom: theme.spacing(2),
+    alignItems: 'center',
   },
   // wraps rather than squeezing: a synteny view is often opened in a narrow
   // panel, and the right column holds a file uploader that has nowhere to go
@@ -139,29 +141,31 @@ const LinearSyntenyViewImportForm = observer(
         data-testid="import-form"
       >
         {model.error ? <ErrorBanner error={model.error} /> : null}
-        <Typography
-          variant="body2"
-          color="text.secondary"
+        <Alert
+          severity="info"
           className={classes.browseInstead}
+          action={
+            <Button
+              variant="contained"
+              size="small"
+              onClick={() => {
+                addOrReplaceView({
+                  session,
+                  typeName: 'LinearGenomeView',
+                  initialState: quick.trackId
+                    ? { assembly: quick.rows[0], tracks: [quick.trackId] }
+                    : {},
+                  replacing: model,
+                })
+              }}
+            >
+              Open linear genome view
+            </Button>
+          }
         >
           To browse one genome with its synteny to others, use a linear genome
-          view with a synteny track.{' '}
-          <Button
-            size="small"
-            onClick={() => {
-              addOrReplaceView({
-                session,
-                typeName: 'LinearGenomeView',
-                initialState: quick.trackId
-                  ? { assembly: quick.rows[0], tracks: [quick.trackId] }
-                  : {},
-                replacing: model,
-              })
-            }}
-          >
-            Open linear genome view
-          </Button>
-        </Typography>
+          view with a synteny track.
+        </Alert>
         <ImportFormModes
           model={model}
           quick={quick}
