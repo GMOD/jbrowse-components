@@ -39,10 +39,16 @@ _Rhg1_ with the resistant _Rhg4_ allele of _GmSHMT08_. We:
 
 ```bash
 # Debian/Ubuntu
-sudo apt install minimap2 samtools tabix vcftools
+sudo apt install minimap2 samtools tabix vcftools bcftools sra-toolkit
 # or conda, which has every tool above
 conda install -c bioconda -c conda-forge minimap2 samtools htslib vcftools \
-  plink
+  plink bcftools ucsc-bedgraphtobigwig ncbi-datasets-cli sra-tools
+# or Linux x86_64 binaries for the tools apt lacks
+wget -P ~/.local/bin \
+  https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bedGraphToBigWig \
+  https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/datasets \
+  https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat
+chmod +x ~/.local/bin/bedGraphToBigWig ~/.local/bin/datasets ~/.local/bin/dataformat
 ```
 
 <!-- END GENERATED TUTORIAL_INSTALL minimap2,samtools,htslib,vcftools,plink,bcftools,bedGraphToBigWig,datasets,sra-tools -->
