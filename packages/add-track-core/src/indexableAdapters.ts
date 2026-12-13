@@ -20,3 +20,13 @@ export const indexableAdapters: Record<
 export function isSupportedIndexingAdapter(type = '') {
   return type in indexableAdapters
 }
+
+/**
+ * Whether adding a track of this type indexes it unless the form says
+ * otherwise. Annotation files are searched by gene name; a variant file's ids
+ * run to millions of rows, an index that is asked for rather than assumed.
+ */
+export function indexesOnAdd(type = '') {
+  const format = indexableAdapters[type]?.format
+  return format !== undefined && format !== 'vcf'
+}

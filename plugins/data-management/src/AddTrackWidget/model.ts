@@ -1,3 +1,4 @@
+import { indexesOnAdd } from '@jbrowse/add-track-core'
 import {
   getSession,
   isRootModelWithInternetAccounts,
@@ -82,7 +83,12 @@ function createVolatileState() {
      * while the adapter takes one (`chosenSamplesTsvLocation`).
      */
     samplesTsvLocation: undefined as FileLocation | undefined,
-    textIndexTrack: true,
+    /**
+     * #volatile
+     * the form's answer to "Index track for text searching?"; undefined until
+     * the user ticks or clears it, when `textIndexTrack` answers by file type
+     */
+    textIndexChoice: undefined as boolean | undefined,
     textIndexingConf: undefined as IndexingAttr | undefined,
     mixinData: {} as Record<string, unknown>,
     mixinMissing: undefined as string | undefined,
@@ -195,7 +201,7 @@ export default function f(pluginManager: PluginManager) {
        * #action
        */
       setTextIndexTrack(flag: boolean) {
-        self.textIndexTrack = flag
+        self.textIndexChoice = flag
       },
       /**
        * #action
@@ -466,6 +472,14 @@ export default function f(pluginManager: PluginManager) {
        */
       get trackAdapterType() {
         return this.trackAdapter?.type
+      },
+      /**
+       * #getter
+       * Whether the track is indexed for text search when added: the user's
+       * choice, else on for an annotation file and off for a variant file
+       */
+      get textIndexTrack() {
+        return self.textIndexChoice ?? indexesOnAdd(this.trackAdapterType)
       },
       /**
        * #getter

@@ -45,6 +45,7 @@ export { adapterTypesToTrackTypeMap } from './trackTypes.generated.ts'
 export {
   type IndexableFormat,
   indexableAdapters,
+  indexesOnAdd,
   isSupportedIndexingAdapter,
 } from './indexableAdapters.ts'
 export {

@@ -161,6 +161,17 @@ test('adds .gff3', () => {
   expect(widget.trackType).toBe('FeatureTrack')
 })
 
+test('a variant file is indexed on add only when ticked', () => {
+  const { widget } = standardInitializer()
+  widget.setTrackData({
+    uri: 'volvox-sorted.vcf.gz',
+    locationType: 'UriLocation',
+  })
+  expect(widget.textIndexTrack).toBe(false)
+  widget.setTextIndexTrack(true)
+  expect(widget.textIndexTrack).toBe(true)
+})
+
 test('adds .hic', () => {
   const { widget } = standardInitializer()
   widget.setTrackData({
@@ -228,7 +239,7 @@ test('clearData resets all volatile state', () => {
   expect(widget.altTrackType).toBe('')
   expect(widget.altAssemblyName).toBe('')
   expect(widget.adapterHint).toBeUndefined()
-  expect(widget.textIndexTrack).toBe(true)
+  expect(widget.textIndexChoice).toBeUndefined()
   expect(widget.textIndexingConf).toBeUndefined()
   expect(widget.mixinData).toEqual({})
 })
