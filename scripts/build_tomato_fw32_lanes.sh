@@ -143,15 +143,15 @@ with open('multiway/lanes.paf') as src, open('multiway/fw32_lanes.paf', 'w') as 
 # the unit's beginning, as a tandem copy's does
 runs = {n: [] for n in names}
 for line in open('multiway/copies.tsv'):
-    n, piece, s, e, us, ue, ulen = line.split()
+    n, piece, s, e, unit_start, unit_end, unit_len = line.split()
     seq, o = whole(piece)
     run = runs[n][-1] if runs[n] else None
-    if run is None or int(us) < run['ue'] - 1000:
-        run = {'ref': seq.split('#')[2], 's': int(s) + o, 'e': int(e) + o, 'ue': int(ue), 'covered': 0, 'ulen': int(ulen)}
+    if run is None or int(unit_start) < run['unit_end'] - 1000:
+        run = {'ref': seq.split('#')[2], 's': int(s) + o, 'e': int(e) + o, 'unit_end': int(unit_end), 'covered': 0, 'unit_len': int(unit_len)}
         runs[n].append(run)
-    run['e'], run['ue'] = int(e) + o, max(run['ue'], int(ue))
-    run['covered'] += int(ue) - int(us)
-copies = {n: [(r['ref'], r['s'], r['e']) for r in rs if r['covered'] >= 0.9 * r['ulen']] for n, rs in runs.items()}
+    run['e'], run['unit_end'] = int(e) + o, max(run['unit_end'], int(unit_end))
+    run['covered'] += int(unit_end) - int(unit_start)
+copies = {n: [(r['ref'], r['s'], r['e']) for r in rs if r['covered'] >= 0.9 * r['unit_len']] for n, rs in runs.items()}
 for n, cs in copies.items():
     print(n, len(cs), 'copies')
 for n, cs in copies.items():

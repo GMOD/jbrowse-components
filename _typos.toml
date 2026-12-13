@@ -52,6 +52,7 @@ MEK = "MEK"           # the MAP kinase kinase BRAF phosphorylates
 Ghandi = "Ghandi"     # Mahmoud Ghandi, first author of the 2019 CCLE paper
 lso = "lso"           # lsoB, the antitoxin gene in the Prokka GenBank fixtures
 MUC = "MUC"           # MUC1, the mucin gene whose VNTR the COLO829 ONT reads span
+Tru = "Tru"           # Illumina's TruSeq adapters
 arange = "arange"     # numpy.arange, in the build scripts' embedded Python
 # the misspelling IS the fixture: six files spell a key wrong on purpose to
 # assert the unknown-key warning names it, and withLaunchInput.test.ts writes
@@ -154,6 +155,8 @@ tring = "tring"
 
 [files]
 extend-exclude = [
+  # Lin 2014's accession table as published, place names and its own spellings
+  "scripts/tomato_lin360_groups.tsv",
   # generated: `pnpm gendocs` writes these from source
   "website/docs/models/",
   "website/docs/config/",
