@@ -58,12 +58,7 @@
       "assemblyNames": ["hg38"],
       "adapter": {
         "type": "CramAdapter",
-        "cramLocation": {
-          "uri": "https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3239334/NA12878.final.cram"
-        },
-        "craiLocation": {
-          "uri": "https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3239334/NA12878.final.cram.crai"
-        }
+        "uri": "https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3239334/NA12878.final.cram"
       },
       "displays": [
         {
@@ -93,12 +88,7 @@
       "assemblyNames": ["hg38"],
       "adapter": {
         "type": "CramAdapter",
-        "cramLocation": {
-          "uri": "https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3239334/NA12878.final.cram"
-        },
-        "craiLocation": {
-          "uri": "https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3239334/NA12878.final.cram.crai"
-        }
+        "uri": "https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3239334/NA12878.final.cram"
       },
       "displays": [
         {
@@ -139,14 +129,8 @@
       "assemblyNames": ["hg38"],
       "adapter": {
         "type": "BedTabixAdapter",
-        "bedGzLocation": {
-          "uri": "https://jbrowse.org/demos/read_marks/NA12878.chr20.discordant_pairs.bed.gz"
-        },
-        "index": {
-          "location": {
-            "uri": "https://jbrowse.org/demos/read_marks/NA12878.chr20.discordant_pairs.bed.gz.csi"
-          }
-        }
+        "uri": "https://jbrowse.org/demos/read_marks/NA12878.chr20.discordant_pairs.bed.gz",
+        "csi": true
       },
       "displays": [
         {
@@ -187,14 +171,8 @@
       "assemblyNames": ["hg38"],
       "adapter": {
         "type": "BedTabixAdapter",
-        "bedGzLocation": {
-          "uri": "https://jbrowse.org/demos/read_marks/NA12878.chr20.discordant_pairs.bed.gz"
-        },
-        "index": {
-          "location": {
-            "uri": "https://jbrowse.org/demos/read_marks/NA12878.chr20.discordant_pairs.bed.gz.csi"
-          }
-        }
+        "uri": "https://jbrowse.org/demos/read_marks/NA12878.chr20.discordant_pairs.bed.gz",
+        "csi": true
       },
       "displays": [
         {

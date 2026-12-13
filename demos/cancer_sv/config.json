@@ -89,12 +89,7 @@
       "category": ["COLO829 (melanoma, ONT R10)"],
       "adapter": {
         "type": "CramAdapter",
-        "cramLocation": {
-          "uri": "https://ont-open-data.s3.amazonaws.com/colo829_2024.03/wf_somatic_variation/sup/COLO829_tumor.ht.cram"
-        },
-        "craiLocation": {
-          "uri": "https://ont-open-data.s3.amazonaws.com/colo829_2024.03/wf_somatic_variation/sup/COLO829_tumor.ht.cram.crai"
-        }
+        "uri": "https://ont-open-data.s3.amazonaws.com/colo829_2024.03/wf_somatic_variation/sup/COLO829_tumor.ht.cram"
       }
     },
     {
@@ -158,14 +153,8 @@
       "category": ["COLO829 (melanoma, ONT R10)"],
       "adapter": {
         "type": "BedTabixAdapter",
-        "bedGzLocation": {
-          "uri": "der3_RARB.derivative_segments.bed.gz"
-        },
-        "index": {
-          "location": {
-            "uri": "der3_RARB.derivative_segments.bed.gz.csi"
-          }
-        }
+        "uri": "der3_RARB.derivative_segments.bed.gz",
+        "csi": true
       }
     },
     {

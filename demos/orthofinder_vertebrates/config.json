@@ -7,18 +7,7 @@
         "trackId": "human-ReferenceSequenceTrack",
         "adapter": {
           "type": "BgzipFastaAdapter",
-          "fastaLocation": {
-            "uri": "human.fa.gz",
-            "locationType": "UriLocation"
-          },
-          "faiLocation": {
-            "uri": "human.fa.gz.fai",
-            "locationType": "UriLocation"
-          },
-          "gziLocation": {
-            "uri": "human.fa.gz.gzi",
-            "locationType": "UriLocation"
-          }
+          "uri": "human.fa.gz"
         }
       }
     },
@@ -123,17 +112,8 @@
       "name": "human genes",
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "gffGzLocation": {
-          "uri": "human.sorted.gff3.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "human.sorted.gff3.gz.csi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "CSI"
-        }
+        "uri": "human.sorted.gff3.gz",
+        "csi": true
       },
       "assemblyNames": ["human"]
     },
@@ -143,17 +123,8 @@
       "name": "chicken genes",
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "gffGzLocation": {
-          "uri": "chicken.sorted.gff3.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "chicken.sorted.gff3.gz.csi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "CSI"
-        }
+        "uri": "chicken.sorted.gff3.gz",
+        "csi": true
       },
       "assemblyNames": ["chicken"]
     },
@@ -163,17 +134,8 @@
       "name": "frog genes",
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "gffGzLocation": {
-          "uri": "frog.sorted.gff3.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "frog.sorted.gff3.gz.csi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "CSI"
-        }
+        "uri": "frog.sorted.gff3.gz",
+        "csi": true
       },
       "assemblyNames": ["frog"]
     },
@@ -183,17 +145,8 @@
       "name": "gar genes",
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "gffGzLocation": {
-          "uri": "gar.sorted.gff3.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "gar.sorted.gff3.gz.csi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "CSI"
-        }
+        "uri": "gar.sorted.gff3.gz",
+        "csi": true
       },
       "assemblyNames": ["gar"]
     },
@@ -203,17 +156,8 @@
       "name": "zebrafish genes",
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "gffGzLocation": {
-          "uri": "zebrafish.sorted.gff3.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "zebrafish.sorted.gff3.gz.csi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "CSI"
-        }
+        "uri": "zebrafish.sorted.gff3.gz",
+        "csi": true
       },
       "assemblyNames": ["zebrafish"]
     },

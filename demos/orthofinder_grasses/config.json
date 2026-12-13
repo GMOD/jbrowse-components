@@ -7,18 +7,7 @@
         "trackId": "rice-ReferenceSequenceTrack",
         "adapter": {
           "type": "BgzipFastaAdapter",
-          "fastaLocation": {
-            "uri": "rice.fa.gz",
-            "locationType": "UriLocation"
-          },
-          "faiLocation": {
-            "uri": "rice.fa.gz.fai",
-            "locationType": "UriLocation"
-          },
-          "gziLocation": {
-            "uri": "rice.fa.gz.gzi",
-            "locationType": "UriLocation"
-          }
+          "uri": "rice.fa.gz"
         }
       }
     },
@@ -123,17 +112,8 @@
       "name": "rice genes",
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "gffGzLocation": {
-          "uri": "rice.sorted.gff3.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "rice.sorted.gff3.gz.csi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "CSI"
-        }
+        "uri": "rice.sorted.gff3.gz",
+        "csi": true
       },
       "assemblyNames": ["rice"]
     },
@@ -143,17 +123,8 @@
       "name": "sorghum genes",
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "gffGzLocation": {
-          "uri": "sorghum.sorted.gff3.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "sorghum.sorted.gff3.gz.csi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "CSI"
-        }
+        "uri": "sorghum.sorted.gff3.gz",
+        "csi": true
       },
       "assemblyNames": ["sorghum"]
     },
@@ -163,17 +134,8 @@
       "name": "maize genes",
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "gffGzLocation": {
-          "uri": "maize.sorted.gff3.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "maize.sorted.gff3.gz.csi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "CSI"
-        }
+        "uri": "maize.sorted.gff3.gz",
+        "csi": true
       },
       "assemblyNames": ["maize"]
     },
@@ -183,17 +145,8 @@
       "name": "brachypodium genes",
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "gffGzLocation": {
-          "uri": "brachypodium.sorted.gff3.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "brachypodium.sorted.gff3.gz.csi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "CSI"
-        }
+        "uri": "brachypodium.sorted.gff3.gz",
+        "csi": true
       },
       "assemblyNames": ["brachypodium"]
     },
@@ -203,17 +156,8 @@
       "name": "setaria genes",
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "gffGzLocation": {
-          "uri": "setaria.sorted.gff3.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "setaria.sorted.gff3.gz.csi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "CSI"
-        }
+        "uri": "setaria.sorted.gff3.gz",
+        "csi": true
       },
       "assemblyNames": ["setaria"]
     },

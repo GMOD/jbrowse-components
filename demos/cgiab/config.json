@@ -7,18 +7,7 @@
         "trackId": "GRCh38_GIABv3-ReferenceSequenceTrack",
         "adapter": {
           "type": "BgzipFastaAdapter",
-          "fastaLocation": {
-            "uri": "GRCh38_GIABv3.fa.gz",
-            "locationType": "UriLocation"
-          },
-          "faiLocation": {
-            "uri": "GRCh38_GIABv3.fa.gz.fai",
-            "locationType": "UriLocation"
-          },
-          "gziLocation": {
-            "uri": "GRCh38_GIABv3.fa.gz.gzi",
-            "locationType": "UriLocation"
-          }
+          "uri": "GRCh38_GIABv3.fa.gz"
         }
       },
       "cytobands": {
@@ -35,18 +24,7 @@
         "trackId": "HG008T_v3.2-ReferenceSequenceTrack",
         "adapter": {
           "type": "BgzipFastaAdapter",
-          "fastaLocation": {
-            "uri": "HG008T_v3.2.fasta.gz",
-            "locationType": "UriLocation"
-          },
-          "faiLocation": {
-            "uri": "HG008T_v3.2.fasta.gz.fai",
-            "locationType": "UriLocation"
-          },
-          "gziLocation": {
-            "uri": "HG008T_v3.2.fasta.gz.gzi",
-            "locationType": "UriLocation"
-          }
+          "uri": "HG008T_v3.2.fasta.gz"
         }
       }
     }
@@ -89,17 +67,7 @@
       "assemblyNames": ["GRCh38_GIABv3"],
       "adapter": {
         "type": "VcfTabixAdapter",
-        "vcfGzLocation": {
-          "uri": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/NIST_HG008-T_somatic-stvar-CNV_DraftBenchmark_V0.5-20260318/GRCh38_HG008-T-V0.5_somatic-stvar_PASS.draftbenchmark.vcf.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/NIST_HG008-T_somatic-stvar-CNV_DraftBenchmark_V0.5-20260318/GRCh38_HG008-T-V0.5_somatic-stvar_PASS.draftbenchmark.vcf.gz.tbi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "TBI"
-        }
+        "uri": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/NIST_HG008-T_somatic-stvar-CNV_DraftBenchmark_V0.5-20260318/GRCh38_HG008-T-V0.5_somatic-stvar_PASS.draftbenchmark.vcf.gz"
       }
     },
     {
@@ -148,10 +116,7 @@
       "name": "HG008-N matched normal coverage",
       "adapter": {
         "type": "BigWigAdapter",
-        "bigWigLocation": {
-          "uri": "HG008-N-P_PacBio-HiFi-Revio_20240125_35x_GRCh38-GIABv3.cram.all.bw",
-          "locationType": "UriLocation"
-        }
+        "uri": "HG008-N-P_PacBio-HiFi-Revio_20240125_35x_GRCh38-GIABv3.cram.all.bw"
       },
       "category": ["Coverage"],
       "assemblyNames": ["GRCh38_GIABv3"]
@@ -183,17 +148,7 @@
       "name": "HG008-N-P_PacBio-HiFi-Revio_20240125_35x_GRCh38-GIABv3",
       "adapter": {
         "type": "BamAdapter",
-        "bamLocation": {
-          "uri": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/PacBio_Revio_20240125/HG008-N-P_PacBio-HiFi-Revio_20240125_35x_GRCh38-GIABv3.bam",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/PacBio_Revio_20240125/HG008-N-P_PacBio-HiFi-Revio_20240125_35x_GRCh38-GIABv3.bam.bai",
-            "locationType": "UriLocation"
-          },
-          "indexType": "BAI"
-        }
+        "uri": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/PacBio_Revio_20240125/HG008-N-P_PacBio-HiFi-Revio_20240125_35x_GRCh38-GIABv3.bam"
       },
       "category": ["Reads"],
       "assemblyNames": ["GRCh38_GIABv3"]
@@ -204,17 +159,7 @@
       "name": "HG008-T_PacBio-HiFi-Revio_20240125_116x_GRCh38-GIABv3",
       "adapter": {
         "type": "BamAdapter",
-        "bamLocation": {
-          "uri": "https://jbrowse.org/demos/cgiab/HG008-T_PacBio-HiFi-Revio_116x.demo_slices.bam",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "https://jbrowse.org/demos/cgiab/HG008-T_PacBio-HiFi-Revio_116x.demo_slices.bam.bai",
-            "locationType": "UriLocation"
-          },
-          "indexType": "BAI"
-        }
+        "uri": "https://jbrowse.org/demos/cgiab/HG008-T_PacBio-HiFi-Revio_116x.demo_slices.bam"
       },
       "category": ["Reads"],
       "assemblyNames": ["GRCh38_GIABv3"],
@@ -226,17 +171,8 @@
       "name": "HG008-T PacBio HiFi reads on the HG008T v3.2 assembly",
       "adapter": {
         "type": "BamAdapter",
-        "bamLocation": {
-          "uri": "https://jbrowse.org/demos/cgiab/HG008-T_PacBio-HiFi-Revio_116x.HG008T_v3.2.demo_slices.bam",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "https://jbrowse.org/demos/cgiab/HG008-T_PacBio-HiFi-Revio_116x.HG008T_v3.2.demo_slices.bam.csi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "CSI"
-        }
+        "uri": "https://jbrowse.org/demos/cgiab/HG008-T_PacBio-HiFi-Revio_116x.HG008T_v3.2.demo_slices.bam",
+        "csi": true
       },
       "category": ["Reads"],
       "assemblyNames": ["HG008T_v3.2"],
@@ -250,10 +186,7 @@
       "assemblyNames": ["GRCh38_GIABv3"],
       "adapter": {
         "type": "BigWigAdapter",
-        "bigWigLocation": {
-          "uri": "HG008_log2ratio.bw",
-          "locationType": "UriLocation"
-        }
+        "uri": "HG008_log2ratio.bw"
       },
       "displays": [
         {
@@ -305,10 +238,7 @@
       "assemblyNames": ["GRCh38_GIABv3"],
       "adapter": {
         "type": "BigWigAdapter",
-        "bigWigLocation": {
-          "uri": "HG008-T_baf.bcftools.bw",
-          "locationType": "UriLocation"
-        },
+        "uri": "HG008-T_baf.bcftools.bw",
         "resolutionMultiplier": 0.001
       },
       "displays": [
@@ -332,10 +262,7 @@
       "assemblyNames": ["GRCh38_GIABv3"],
       "adapter": {
         "type": "BigWigAdapter",
-        "bigWigLocation": {
-          "uri": "HG008-T_coverage_perbase.bw",
-          "locationType": "UriLocation"
-        }
+        "uri": "HG008-T_coverage_perbase.bw"
       },
       "displays": [
         {
@@ -379,17 +306,8 @@
       "assemblyNames": ["GRCh38_GIABv3"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "gffGzLocation": {
-          "uri": "https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz.csi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "CSI"
-        }
+        "uri": "https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz",
+        "csi": true
       }
     },
     {

@@ -21,15 +21,8 @@
       "assemblyNames": ["GCF_000009045.1"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "gffGzLocation": {
-          "uri": "https://jbrowse.org/hubs/genark/GCF/000/009/045/GCF_000009045.1/GCF_000009045.1_ASM904v1_genomic.gff.gz"
-        },
-        "index": {
-          "location": {
-            "uri": "https://jbrowse.org/hubs/genark/GCF/000/009/045/GCF_000009045.1/GCF_000009045.1_ASM904v1_genomic.gff.gz.csi"
-          },
-          "indexType": "CSI"
-        }
+        "uri": "https://jbrowse.org/hubs/genark/GCF/000/009/045/GCF_000009045.1/GCF_000009045.1_ASM904v1_genomic.gff.gz",
+        "csi": true
       }
     }
   ]

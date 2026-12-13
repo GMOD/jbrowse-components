@@ -814,23 +814,17 @@
           {
             "type": "BigWigAdapter",
             "name": "CG",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/6909.CGmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/6909.CGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHG",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/6909.CHGmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/6909.CHGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHH",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/6909.CHHmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/6909.CHHmeth.bw"
           }
         ]
       }
@@ -846,37 +840,27 @@
           {
             "type": "BigWigAdapter",
             "name": "H3K4me3",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6909.rep1.H3K4me3.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6909.rep1.H3K4me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K36me3",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6909.rep1.H3K36me3.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6909.rep1.H3K36me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K27me3",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6909.rep1.H3K27me3.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6909.rep1.H3K27me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K9me2",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6909.rep1.H3K9me2.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6909.rep1.H3K9me2.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H1",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6909.rep1.H1.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6909.rep1.H1.log2.input_norm.bw"
           }
         ]
       }
@@ -912,37 +896,27 @@
           {
             "type": "BigWigAdapter",
             "name": "H3K4me3",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/1741.rep1.H3K4me3.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/1741.rep1.H3K4me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K36me3",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/1741.rep1.H3K36me3.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/1741.rep1.H3K36me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K27me3",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/1741.rep1.H3K27me3.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/1741.rep1.H3K27me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K9me2",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/1741.rep1.H3K9me2.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/1741.rep1.H3K9me2.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H1",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/1741.rep1.H1.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/1741.rep1.H1.log2.input_norm.bw"
           }
         ]
       }
@@ -978,23 +952,17 @@
           {
             "type": "BigWigAdapter",
             "name": "CG",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/6966.CGmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/6966.CGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHG",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/6966.CHGmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/6966.CHGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHH",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/6966.CHHmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/6966.CHHmeth.bw"
           }
         ]
       }
@@ -1010,37 +978,27 @@
           {
             "type": "BigWigAdapter",
             "name": "H3K4me3",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6966.rep1.H3K4me3.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6966.rep1.H3K4me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K36me3",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6966.rep1.H3K36me3.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6966.rep1.H3K36me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K27me3",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6966.rep1.H3K27me3.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6966.rep1.H3K27me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K9me2",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6966.rep1.H3K9me2.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6966.rep1.H3K9me2.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H1",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6966.rep1.H1.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6966.rep1.H1.log2.input_norm.bw"
           }
         ]
       }
@@ -1076,23 +1034,17 @@
           {
             "type": "BigWigAdapter",
             "name": "CG",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/10002.CGmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/10002.CGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHG",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/10002.CHGmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/10002.CHGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHH",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/10002.CHHmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/10002.CHHmeth.bw"
           }
         ]
       }
@@ -1128,23 +1080,17 @@
           {
             "type": "BigWigAdapter",
             "name": "CG",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/8236.CGmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/8236.CGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHG",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/8236.CHGmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/8236.CHGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHH",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/8236.CHHmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/8236.CHHmeth.bw"
           }
         ]
       }
@@ -1180,23 +1126,17 @@
           {
             "type": "BigWigAdapter",
             "name": "CG",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9728.CGmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9728.CGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHG",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9728.CHGmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9728.CHGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHH",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9728.CHHmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9728.CHHmeth.bw"
           }
         ]
       }
@@ -1232,23 +1172,17 @@
           {
             "type": "BigWigAdapter",
             "name": "CG",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/6024.CGmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/6024.CGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHG",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/6024.CHGmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/6024.CHGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHH",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/6024.CHHmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/6024.CHHmeth.bw"
           }
         ]
       }
@@ -1264,37 +1198,27 @@
           {
             "type": "BigWigAdapter",
             "name": "H3K4me3",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6024.rep1.H3K4me3.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6024.rep1.H3K4me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K36me3",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6024.rep1.H3K36me3.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6024.rep1.H3K36me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K27me3",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6024.rep1.H3K27me3.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6024.rep1.H3K27me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K9me2",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6024.rep1.H3K9me2.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6024.rep1.H3K9me2.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H1",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6024.rep1.H1.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6024.rep1.H1.log2.input_norm.bw"
           }
         ]
       }
@@ -1410,23 +1334,17 @@
           {
             "type": "BigWigAdapter",
             "name": "CG",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9075.CGmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9075.CGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHG",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9075.CHGmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9075.CHGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHH",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9075.CHHmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9075.CHHmeth.bw"
           }
         ]
       }
@@ -1462,23 +1380,17 @@
           {
             "type": "BigWigAdapter",
             "name": "CG",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9537.CGmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9537.CGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHG",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9537.CHGmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9537.CHGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHH",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9537.CHHmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9537.CHHmeth.bw"
           }
         ]
       }
@@ -1514,23 +1426,17 @@
           {
             "type": "BigWigAdapter",
             "name": "CG",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9888.CGmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9888.CGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHG",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9888.CHGmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9888.CHGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHH",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9888.CHHmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9888.CHHmeth.bw"
           }
         ]
       }
@@ -1546,37 +1452,27 @@
           {
             "type": "BigWigAdapter",
             "name": "H3K4me3",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9888.rep1.H3K4me3.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9888.rep1.H3K4me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K36me3",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9888.rep1.H3K36me3.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9888.rep1.H3K36me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K27me3",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9888.rep1.H3K27me3.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9888.rep1.H3K27me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K9me2",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9888.rep1.H3K9me2.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9888.rep1.H3K9me2.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H1",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9888.rep1.H1.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9888.rep1.H1.log2.input_norm.bw"
           }
         ]
       }
@@ -1612,23 +1508,17 @@
           {
             "type": "BigWigAdapter",
             "name": "CG",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9543.CGmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9543.CGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHG",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9543.CHGmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9543.CHGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHH",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9543.CHHmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9543.CHHmeth.bw"
           }
         ]
       }
@@ -1664,23 +1554,17 @@
           {
             "type": "BigWigAdapter",
             "name": "CG",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9905.CGmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9905.CGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHG",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9905.CHGmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9905.CHGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHH",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9905.CHHmeth.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9905.CHHmeth.bw"
           }
         ]
       }
@@ -1696,37 +1580,27 @@
           {
             "type": "BigWigAdapter",
             "name": "H3K4me3",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9905.rep1.H3K4me3.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9905.rep1.H3K4me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K36me3",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9905.rep1.H3K36me3.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9905.rep1.H3K36me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K27me3",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9905.rep1.H3K27me3.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9905.rep1.H3K27me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K9me2",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9905.rep1.H3K9me2.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9905.rep1.H3K9me2.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H1",
-            "bigWigLocation": {
-              "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9905.rep1.H1.log2.input_norm.bw"
-            }
+            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9905.rep1.H1.log2.input_norm.bw"
           }
         ]
       }

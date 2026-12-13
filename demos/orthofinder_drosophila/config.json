@@ -7,18 +7,7 @@
         "trackId": "melanogaster-ReferenceSequenceTrack",
         "adapter": {
           "type": "BgzipFastaAdapter",
-          "fastaLocation": {
-            "uri": "melanogaster.fa.gz",
-            "locationType": "UriLocation"
-          },
-          "faiLocation": {
-            "uri": "melanogaster.fa.gz.fai",
-            "locationType": "UriLocation"
-          },
-          "gziLocation": {
-            "uri": "melanogaster.fa.gz.gzi",
-            "locationType": "UriLocation"
-          }
+          "uri": "melanogaster.fa.gz"
         }
       }
     },
@@ -123,17 +112,8 @@
       "name": "melanogaster genes",
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "gffGzLocation": {
-          "uri": "melanogaster.sorted.gff3.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "melanogaster.sorted.gff3.gz.csi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "CSI"
-        }
+        "uri": "melanogaster.sorted.gff3.gz",
+        "csi": true
       },
       "assemblyNames": ["melanogaster"]
     },
@@ -143,17 +123,8 @@
       "name": "simulans genes",
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "gffGzLocation": {
-          "uri": "simulans.sorted.gff3.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "simulans.sorted.gff3.gz.csi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "CSI"
-        }
+        "uri": "simulans.sorted.gff3.gz",
+        "csi": true
       },
       "assemblyNames": ["simulans"]
     },
@@ -163,17 +134,8 @@
       "name": "yakuba genes",
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "gffGzLocation": {
-          "uri": "yakuba.sorted.gff3.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "yakuba.sorted.gff3.gz.csi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "CSI"
-        }
+        "uri": "yakuba.sorted.gff3.gz",
+        "csi": true
       },
       "assemblyNames": ["yakuba"]
     },
@@ -183,17 +145,8 @@
       "name": "pseudoobscura genes",
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "gffGzLocation": {
-          "uri": "pseudoobscura.sorted.gff3.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "pseudoobscura.sorted.gff3.gz.csi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "CSI"
-        }
+        "uri": "pseudoobscura.sorted.gff3.gz",
+        "csi": true
       },
       "assemblyNames": ["pseudoobscura"]
     },
@@ -203,17 +156,8 @@
       "name": "virilis genes",
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "gffGzLocation": {
-          "uri": "virilis.sorted.gff3.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "virilis.sorted.gff3.gz.csi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "CSI"
-        }
+        "uri": "virilis.sorted.gff3.gz",
+        "csi": true
       },
       "assemblyNames": ["virilis"]
     },

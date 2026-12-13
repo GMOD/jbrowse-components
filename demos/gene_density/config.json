@@ -23,14 +23,8 @@
       "assemblyNames": ["hg38"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "gffGzLocation": {
-          "uri": "https://jbrowse.org/demos/gene_density/genes.gff.gz"
-        },
-        "index": {
-          "location": {
-            "uri": "https://jbrowse.org/demos/gene_density/genes.gff.gz.csi"
-          }
-        }
+        "uri": "https://jbrowse.org/demos/gene_density/genes.gff.gz",
+        "csi": true
       }
     },
     {
@@ -40,9 +34,7 @@
       "assemblyNames": ["hg38"],
       "adapter": {
         "type": "BigWigAdapter",
-        "bigWigLocation": {
-          "uri": "https://jbrowse.org/demos/gene_density/genes.gff.density.bw"
-        }
+        "uri": "https://jbrowse.org/demos/gene_density/genes.gff.density.bw"
       },
       "displayDefaults": { "mark": { "extent": "none" } }
     },
@@ -53,14 +45,8 @@
       "assemblyNames": ["hg38"],
       "adapter": {
         "type": "BedTabixAdapter",
-        "bedGzLocation": {
-          "uri": "https://jbrowse.org/demos/gene_density/Alu.bed.gz"
-        },
-        "index": {
-          "location": {
-            "uri": "https://jbrowse.org/demos/gene_density/Alu.bed.gz.csi"
-          }
-        }
+        "uri": "https://jbrowse.org/demos/gene_density/Alu.bed.gz",
+        "csi": true
       }
     },
     {
@@ -70,9 +56,7 @@
       "assemblyNames": ["hg38"],
       "adapter": {
         "type": "BigWigAdapter",
-        "bigWigLocation": {
-          "uri": "https://jbrowse.org/demos/gene_density/Alu.bed.density.bw"
-        }
+        "uri": "https://jbrowse.org/demos/gene_density/Alu.bed.density.bw"
       },
       "displayDefaults": { "mark": { "extent": "none" } }
     },
@@ -83,14 +67,8 @@
       "assemblyNames": ["hg38"],
       "adapter": {
         "type": "BedTabixAdapter",
-        "bedGzLocation": {
-          "uri": "https://jbrowse.org/demos/gene_density/L1.bed.gz"
-        },
-        "index": {
-          "location": {
-            "uri": "https://jbrowse.org/demos/gene_density/L1.bed.gz.csi"
-          }
-        }
+        "uri": "https://jbrowse.org/demos/gene_density/L1.bed.gz",
+        "csi": true
       }
     },
     {
@@ -100,9 +78,7 @@
       "assemblyNames": ["hg38"],
       "adapter": {
         "type": "BigWigAdapter",
-        "bigWigLocation": {
-          "uri": "https://jbrowse.org/demos/gene_density/L1.bed.density.bw"
-        }
+        "uri": "https://jbrowse.org/demos/gene_density/L1.bed.density.bw"
       },
       "displayDefaults": { "mark": { "extent": "none" } }
     },
@@ -113,14 +89,8 @@
       "assemblyNames": ["hg38"],
       "adapter": {
         "type": "BedTabixAdapter",
-        "bedGzLocation": {
-          "uri": "https://jbrowse.org/demos/gene_density/Simple_repeat.bed.gz"
-        },
-        "index": {
-          "location": {
-            "uri": "https://jbrowse.org/demos/gene_density/Simple_repeat.bed.gz.csi"
-          }
-        }
+        "uri": "https://jbrowse.org/demos/gene_density/Simple_repeat.bed.gz",
+        "csi": true
       }
     },
     {
@@ -130,9 +100,7 @@
       "assemblyNames": ["hg38"],
       "adapter": {
         "type": "BigWigAdapter",
-        "bigWigLocation": {
-          "uri": "https://jbrowse.org/demos/gene_density/Simple_repeat.bed.density.bw"
-        }
+        "uri": "https://jbrowse.org/demos/gene_density/Simple_repeat.bed.density.bw"
       },
       "displayDefaults": { "mark": { "extent": "none" } }
     }

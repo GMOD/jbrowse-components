@@ -56,17 +56,8 @@
       "assemblyNames": ["hg38"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "gffGzLocation": {
-          "uri": "https://jbrowse.org/ucsc/hg38/gencode.v49.annotation.sorted.gff3.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "location": {
-            "uri": "https://jbrowse.org/ucsc/hg38/gencode.v49.annotation.sorted.gff3.gz.csi",
-            "locationType": "UriLocation"
-          },
-          "indexType": "CSI"
-        }
+        "uri": "https://jbrowse.org/ucsc/hg38/gencode.v49.annotation.sorted.gff3.gz",
+        "csi": true
       },
       "displays": [
         {
