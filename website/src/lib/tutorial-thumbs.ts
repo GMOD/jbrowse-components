@@ -596,6 +596,15 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     xband: [0.35, 0.75],
     position: 'center',
   },
+  soybean_rhg1: {
+    // Jack's, Peking's and Williams 82's Rhg1 copies joined by synteny
+    // ribbons, three copies over one, from Jack's lane down to Williams 82's
+    // genes.
+    src: 'soybean/rhg1_assemblies.png',
+    band: [0.2, 0.76],
+    xband: [0, 0.55],
+    position: 'center',
+  },
   pangenome_tomato: {
     // fw3.2's lanes, ribbons fanning from SL4.0's one copy to the cultivated
     // lanes' two and three.
