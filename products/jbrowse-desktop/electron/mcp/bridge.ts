@@ -9,6 +9,7 @@ import { readRecentSessions } from '../recentSessions.ts'
 import {
   OPEN_SETTLE_MS,
   OPEN_WAIT_MS,
+  READY_WAIT_MS,
   RENDERER_TIMEOUT_MS,
   codeTimeout,
   relayBudget,
@@ -24,11 +25,6 @@ import type { AppPaths } from '../paths.ts'
 import type { BridgeToolResult } from './stdioServer.ts'
 import type { MainToolName, RendererToolName } from './toolDefinitions.ts'
 import type { BrowserWindow } from 'electron'
-
-// How long a relay waits for the renderer to subscribe. Must stay well under
-// OPEN_WAIT_MS: openAndWait polls in a loop, and a single wait longer than its
-// deadline would let the loop exit having polled exactly once.
-const READY_WAIT_MS = 20_000
 
 const delay = (ms: number) =>
   new Promise<void>(resolve => {

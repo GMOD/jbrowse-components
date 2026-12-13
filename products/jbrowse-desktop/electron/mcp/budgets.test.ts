@@ -12,6 +12,9 @@ import {
   LONGEST_CALL_MS,
   OPEN_SETTLE_MS,
   OPEN_WAIT_MS,
+  MEASURE_WAIT_MS,
+  PAINT_WAIT_MS,
+  READY_WAIT_MS,
   RELAY_MARGIN_MS,
   RENDERER_TIMEOUT_MS,
   SCREENSHOT_WAIT_MAX_MS,
@@ -26,7 +29,13 @@ import {
 const CALLS = {
   run_javascript: relayBudget(CODE_TIMEOUT_MAX_MS),
   open: OPEN_WAIT_MS + relayBudget(OPEN_SETTLE_MS),
-  screenshot: relayBudget(SCREENSHOT_WAIT_MAX_MS),
+  'a full-page screenshot of a selector':
+    READY_WAIT_MS +
+    relayBudget(SCREENSHOT_WAIT_MAX_MS) +
+    MEASURE_WAIT_MS +
+    PAINT_WAIT_MS +
+    relayBudget(SCREENSHOT_WAIT_MS) +
+    PAINT_WAIT_MS,
   'an undeclared relay (measure, paint)': RENDERER_TIMEOUT_MS,
 }
 

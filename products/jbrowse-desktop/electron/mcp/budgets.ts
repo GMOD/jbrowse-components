@@ -44,14 +44,29 @@ export const OPEN_SETTLE_MS = 60_000
 // A screenshot waits for rendering to settle, then captures.
 export const SCREENSHOT_WAIT_MS = 30_000
 export const SCREENSHOT_WAIT_MAX_MS = 120_000
+export const PAINT_WAIT_MS = 10_000
+export const MEASURE_WAIT_MS = 30_000
+
+// How long a relay waits for the renderer to subscribe, before its own timer
+// starts. Must stay well under OPEN_WAIT_MS: openAndWait polls in a loop, and a
+// single wait longer than its deadline would let the loop exit having polled
+// exactly once.
+export const READY_WAIT_MS = 20_000
 
 // The longest any single socket call can legitimately take, from the client's
-// side of the bridge. `open` is the sum of its two phases; the others are one
-// relay each.
+// side of the bridge. `open` is the sum of its two phases; a screenshot is the
+// sum of its chain: the wait for a listening page, a settle, a selector's
+// measure, a paint and, for a full page, a second settle and paint at the grown
+// size. The others are one relay each.
 export const LONGEST_CALL_MS = Math.max(
   relayBudget(CODE_TIMEOUT_MAX_MS),
   OPEN_WAIT_MS + relayBudget(OPEN_SETTLE_MS),
-  relayBudget(SCREENSHOT_WAIT_MAX_MS),
+  READY_WAIT_MS +
+    relayBudget(SCREENSHOT_WAIT_MAX_MS) +
+    MEASURE_WAIT_MS +
+    PAINT_WAIT_MS +
+    relayBudget(SCREENSHOT_WAIT_MS) +
+    PAINT_WAIT_MS,
   RENDERER_TIMEOUT_MS,
 )
 

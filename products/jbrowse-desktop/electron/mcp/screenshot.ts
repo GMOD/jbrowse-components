@@ -2,6 +2,8 @@ import { nativeImage } from 'electron'
 
 import { createQueue } from '../util.ts'
 import {
+  MEASURE_WAIT_MS,
+  PAINT_WAIT_MS,
   SCREENSHOT_WAIT_MAX_MS,
   SCREENSHOT_WAIT_MS,
   relayBudget,
@@ -11,8 +13,6 @@ import { resultFields } from './stdioServer.ts'
 import type { BridgeToolResult } from './stdioServer.ts'
 import type { BrowserWindow, Rectangle } from 'electron'
 
-const PAINT_WAIT_MS = 10_000
-const MEASURE_WAIT_MS = 30_000
 const SCALE_MIN = 0.1
 const SCALE_MAX = 4
 
