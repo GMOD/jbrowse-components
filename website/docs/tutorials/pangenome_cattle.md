@@ -403,8 +403,7 @@ minimap2 -a -Y --MD -x map-ont bosTau9.fa.gz reads.fq.gz |
   samtools sort -o reads.bam -
 ```
 
-A BAM of one chromosome's start indexes either way; the hosted copies use a CSI
-index:
+Index it; the hosted copies, like the track below, use a CSI index:
 
 <!-- from: scripts/build_bovine_polled_reads.sh -->
 
