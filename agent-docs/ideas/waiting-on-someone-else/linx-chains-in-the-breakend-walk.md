@@ -1,6 +1,6 @@
 ---
 name: linx-chains-in-the-breakend-walk
-description: The GRIDSS/Esvee/LINX/PURPLE stack already records which breakends share a derivative chromosome, so the breakpoint split view's chain walk could take LINX's links.tsv as a chain and junction copy number as its tiebreak.
+description: The GRIDSS/Esvee/LINX/PURPLE stack records which breakends share a derivative chromosome, so the split view's chain walk could take LINX's links.tsv as a chain and junction copy number as its tiebreak. Waits on Hartwig's COLO829 outputs being public.
 ---
 
 # LINX chains in the breakend walk
@@ -8,10 +8,8 @@ description: The GRIDSS/Esvee/LINX/PURPLE stack already records which breakends 
 `walkBreakendChain` (`packages/sv-core`) refuses to choose between two junctions
 at one locus unless one shares an assembly id (`BEID`, `ASMID`) with the junction
 it arrived by. The Hartwig stack does choose. Parked until a real LINX or GRIDSS
-run is in hand
-([hartwig-colo829-outputs-feed-three-parked-items](hartwig-colo829-outputs-feed-three-parked-items.md));
-the `assemblyIds` test is synthetic, so run the first real VCF through it before
-a tutorial describes it.
+run is in hand; the `assemblyIds` test is synthetic, so run the first real VCF
+through it before a tutorial describes it.
 
 - **`*.linx.links.tsv` as a chain source.** `navToMultiLevelBreak` takes
   caller-supplied `stops`: group by `chainId`, order by `chainIndex`, resolve
@@ -26,3 +24,16 @@ a tutorial describes it.
 
 A LINX chain is also a
 [route](../ready/route-as-a-launch-input.md) (ADR-137).
+
+## The data it waits on
+
+Hartwig's GRIDSS, LINX and PURPLE outputs for COLO829 would feed the
+`BEID`/`ASMID` tiebreak, the chain source above with the LINX row of the route
+converters, and a copy-number lane under the der(3) figure. LINX agreeing with
+the reads-derived der(3) would be its first derivation from short reads.
+
+Hartwig sequenced COLO829T/BL three times each (GRCh37). The `gridss-purple-linx`
+smoke test expects local BAMs and fetches nothing; HMF's resources page has
+reference files only; the Valle-Inclán truth set (Zenodo 4716169) has no assembly
+ids or chains. **Waits on** confirmation the outputs download without an agreement;
+GRCh37 needs a liftover (`lift_bnd_vcf.py`).
