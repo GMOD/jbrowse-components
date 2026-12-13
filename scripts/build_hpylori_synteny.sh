@@ -156,6 +156,7 @@ synteny = [
             'type': 'PairwiseIndexedPAFAdapter',
             'uri': f'{target}_vs_{query}.pif.gz',
             'csi': True,
+            'assemblyNames': [accessions[query], accessions[target]],
         },
     }
     for target, query, name in [
