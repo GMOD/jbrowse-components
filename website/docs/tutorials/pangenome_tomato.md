@@ -68,8 +68,8 @@ JBrowse 5 development build until JBrowse 5 ships. We welcome your
   [`samtools`](https://www.htslib.org/),
   [Liftoff](https://github.com/agshumate/Liftoff) and NCBI's `datasets`
 - to turn reads into depth rows: `minimap2`, `samtools` and `bedGraphToBigWig`;
-  the build script for the page's rows names the rest it needs, and the
-  expression chart needs matplotlib
+  the build scripts for the page's rows also need `liftOver`, sra-tools,
+  `vcftools`, `bedtools` and `hisat2`, and the expression chart needs matplotlib
 
 <!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,gfatools,htslib,gfa-to-tabix,minimap2,samtools,liftoff,datasets,bedGraphToBigWig,liftOver,sra-tools,vcftools,bedtools,hisat2 -->
 
@@ -112,16 +112,16 @@ reads. The fw3.2 lanes read the hosted results of
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                                              | File                                                                                                                                  |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Micro-Tom, as 2bit                                                      | [GCF_036512215.1.2bit](https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.2bit)                     |
-| The graph, as rGFA                                                      | [tomato-microtom-minigraph.rgfa.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.rgfa.gz)                     |
-| Each assembly's walk through the graph, filed by its place on Micro-Tom | [tomato-microtom-minigraph.MicroTom.walks.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.MicroTom.walks.gz) |
-| Bubbles, where the assemblies' paths split and rejoin                   | [tomato-microtom-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.bubbles.bed.gz)       |
-| One accession's depth at fw3.2 over its flanks, one file per row        | [BGV006454.bw](https://jbrowse.org/demos/tomato/depth/BGV006454.bw)                                                                   |
-| Ten assemblies' stretch at fw3.2, each aligned to SL4.0's               | [fw32_lanes.paf](https://jbrowse.org/demos/tomato/multiway/fw32_lanes.paf)                                                            |
-| Lin 2014's diversity ratio, big-fruited over wild, on SL4.0             | [pi_ratio_10000.bw](https://jbrowse.org/demos/tomato/pi_ratio_10000.bw)                                                               |
-| Lin 2014's domestication and improvement sweeps, on SL4.0               | [lin360_sweeps.bed](https://jbrowse.org/demos/tomato/lin360_sweeps.bed)                                                               |
+| What it is                                                                 | File                                                                                                                                  |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Micro-Tom, as 2bit                                                         | [GCF_036512215.1.2bit](https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.2bit)                     |
+| The graph, as rGFA                                                         | [tomato-microtom-minigraph.rgfa.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.rgfa.gz)                     |
+| Each assembly's walk through the graph, filed by its place on Micro-Tom    | [tomato-microtom-minigraph.MicroTom.walks.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.MicroTom.walks.gz) |
+| Bubbles, where the assemblies' paths split and rejoin                      | [tomato-microtom-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.bubbles.bed.gz)       |
+| One accession's depth at fw3.2 over its flanks, one file per row           | [BGV006454.bw](https://jbrowse.org/demos/tomato/depth/BGV006454.bw)                                                                   |
+| Ten assemblies' stretch at fw3.2, each aligned to SL4.0's                  | [fw32_lanes.paf](https://jbrowse.org/demos/tomato/multiway/fw32_lanes.paf)                                                            |
+| Diversity ratio from Lin 2014's genotypes, big-fruited over wild, on SL4.0 | [pi_ratio_10000.bw](https://jbrowse.org/demos/tomato/pi_ratio_10000.bw)                                                               |
+| Lin 2014's domestication and improvement sweeps, on SL4.0                  | [lin360_sweeps.bed](https://jbrowse.org/demos/tomato/lin360_sweeps.bed)                                                               |
 
 </details>
 
@@ -323,10 +323,10 @@ be RefSeq's LOC101258933, which RefSeq describes as cytochrome P450 78A5-like
 
 The copies read best as lanes under one genome. The track **fw3.2 in wild,
 cherry and cultivated tomato assemblies, each aligned to SL4.0 (minimap2)**
-aligns ten assemblies' stretch at fw3.2 to Heinz 1706 (SL4.0), the reference
-Alonge et al. called against, with each copy of the unit chained on its own, so
-a lane with two copies sends two ribbons to SL4.0's one. A box on each lane
-marks a copy of the unit. Open the track as multi-way lanes under SL4.0's genes:
+aligns ten assemblies' stretch at fw3.2 to Heinz 1706 (SL4.0), with each copy of
+the unit chained on its own, so a lane with two copies sends two ribbons to
+SL4.0's one. A box on each lane marks a copy of the unit. Open the track as
+multi-way lanes under SL4.0's genes:
 
 ```json live config=https://jbrowse.org/demos/tomato/config.json
 {
@@ -350,9 +350,9 @@ each lane draws the copies found on its own assembly as its boxes.
 <Figure caption="fw3.2 on Heinz 1706 (SL4.0) above ten tomato assemblies as multi-way lanes, wild S. pimpinellifolium first and the four M82 assemblies last. Each box is a copy of the unit holding SlKLUH; ribbons fan from SL4.0's one copy to a lane's two or three." src="/img/pangenome/tomato_fw32_lanes.png" />
 
 The wild and cherry lanes hold one copy, TS-60 and VF36 two. The four M82
-assemblies hold one, one, two and three, where Alonge et al. (2020) report two.
-Short-read depth decides,
-[below](#turn-each-accessions-reads-into-a-depth-bigwig).
+assemblies hold three, two, one and one; the two one-copy lanes are Alonge et
+al.'s own assemblies, though their 2020 paper reports two copies. Short-read
+depth decides, [below](#turn-each-accessions-reads-into-a-depth-bigwig).
 
 ## Count STM3 copies at sb1
 
@@ -431,8 +431,8 @@ minimap2 -ax sr --secondary=no SL4.0.fa reads_1.fq.gz reads_2.fq.gz |
 samtools index sample.bam
 ```
 
-Count the reads starting in each 1 kb bin of the 1 Mb around fw3.2 and divide by
-the mean bin outside the duplication, so the row reads 1 along its flanks:
+Count the reads starting in each 1 kb bin of the 1.06 Mb around fw3.2 and divide
+by the mean bin outside the duplication, so the row reads 1 along its flanks:
 
 ```bash
 # s, the stretch's start; ds and de, the duplication's ends on SL4.0
@@ -446,7 +446,9 @@ samtools view sample.bam SL4.0ch03:58700001-59760000 |
 ```
 
 The build script also divides each bin by what it draws of one copy across the
-whole panel, which levels bins that repeats leave short. Then write the bigWig:
+whole panel, which levels bins that repeats leave short, and leaves out a bin
+too short to level, the blank columns in the figure below. Then write the
+bigWig:
 
 <!-- from: scripts/build_tomato_fw32_depth.sh -->
 
@@ -527,7 +529,7 @@ and draws the group and M9 as columns beside the labels:
 ```
 
 The hosted track, **Short-read depth at fw3.2 over each accession's flanks:
-copies per haplotype**, carries the same settings over 67 accessions, with each
+copies per haplotype**, carries the same display over 67 accessions, with each
 row's depth ratio and its reads over M9 per allele as a subtitle (`64A` is 64
 reads of A). Open it on SL4.0 under ITAG4.0's genes and **Nucleotide diversity,
 big-fruited over S. pimpinellifolium (Lin 2014, log2, 10 kb windows)**:
@@ -543,7 +545,8 @@ big-fruited over S. pimpinellifolium (Lin 2014, log2, 10 kb windows)**:
         "SL4.0-ITAG4.0",
         "SL4.0-lin360_pi_ratio_10000",
         "SL4.0-fw32_depth"
-      ]
+      ],
+      "highlight": ["SL4.0ch03:59,206,418-59,256,861"]
     }
   ]
 }
@@ -551,16 +554,20 @@ big-fruited over S. pimpinellifolium (Lin 2014, log2, 10 kb windows)**:
 
 <Figure caption="fw3.2 on Heinz 1706 in 67 accessions, one depth row each, grouped wild (SP), cherry (SLC) and big-fruited (SLL), the duplication shaded. Darker rows carry more copies; the magenta column marks the derived M9." src="/img/pangenome/tomato_fw32_depth_rows.png" />
 
-Every row carrying the duplication has the derived M9, and the wild rows carry
+Every carrier with an M9 call has the derived M9, and the wild rows carry
 neither. Four one-copy rows have the derived M9 too, Heinz 1706 among them.
+Micro-Tom's row reads Lin et al.'s accession TS-7, which holds two copies; the
+SLM_r2.1 assembly holds one.
 
 ## Open the chromosome under Lin 2014's sweeps
 
-[Lin et al. (2014)](https://doi.org/10.1038/ng.3117) found the regions where
-big-fruited tomatoes lost the diversity of wild ones in 360 accessions. Their
-sweeps, **Domestication and improvement sweeps (Lin 2014, Supplementary Tables 7
-and 8)**, and the diversity ratio in 100 kb windows, both lifted from SL2.40 to
-SL4.0. Open them over chromosome 3:
+In 360 accessions, [Lin et al. (2014)](https://doi.org/10.1038/ng.3117) found
+domestication sweeps, where cherry tomatoes lost the diversity of _S.
+pimpinellifolium_, and improvement sweeps, where big-fruited tomatoes lost that
+of cherry ones; **Domestication and improvement sweeps (Lin 2014, Supplementary
+Tables 7 and 8)** holds both, and the diversity ratio in 100 kb windows is
+computed from their genotypes, each lifted from SL2.40 to SL4.0. Open them over
+chromosome 3:
 
 ```json live config=https://jbrowse.org/demos/tomato/config.json
 {
@@ -569,7 +576,8 @@ SL4.0. Open them over chromosome 3:
       "type": "LinearGenomeView",
       "assembly": "SL4.0",
       "loc": "SL4.0ch03",
-      "tracks": ["SL4.0-lin360_sweeps", "SL4.0-lin360_pi_ratio_100000"]
+      "tracks": ["SL4.0-lin360_sweeps", "SL4.0-lin360_pi_ratio_100000"],
+      "highlight": ["SL4.0ch03:59,206,418-59,256,861"]
     }
   ]
 }
@@ -589,32 +597,22 @@ copies or more) against non-carriers:
 python3 tomato_fw32_expression_chart.py tomato_fw32_depth expression_chart.png
 ```
 
-<Figure caption="SlKLUH apex expression per accession, carriers of the duplication in blue and non-carriers in grey, beside the control gene Solyc03g114920. TR00019 and EA00940 have the derived M9 on one copy." src="/img/pangenome/tomato_fw32_expression.png" />
+<Figure caption="SlKLUH apex expression per accession, carriers of the duplication in blue and non-carriers in grey, beside the control gene Solyc03g114920. TR00019 and EA00940 are one-copy rows with the derived M9." src="/img/pangenome/tomato_fw32_expression.png" />
 
 ## Check the rows against the papers
 
-| Result                                                       | Paper                     | The rows                                                              |
-| ------------------------------------------------------------ | ------------------------- | --------------------------------------------------------------------- |
-| Duplication absent in wild, rising in cherry and big-fruited | Alonge 2020, Fig. 5       | absent in 8 of 8 SP, present in 5 of 21 SLC and 31 of 37 SLL          |
-| The duplication and M9 highly, not completely, associated    | Alonge 2020               | no carrier with the ancestral M9; four one-copy rows with the derived |
-| Derived M9 rises from wild to big-fruited                    | Chakrabarti 2013, Fig. 3C | PIM 0.00 to 0.11, CER 0.10 to 0.45, BIG 0.79 to 0.97 in Lin's 360     |
-| fw3.2 in an improvement sweep                                | Lin 2014, Table S8        | inside IS054                                                          |
-| Carriers express _SlKLUH_ about twice as high                | Alonge 2020, Fig. 5C      | 1.67 times, the control gene 0.75 times                               |
-| M82 carries two copies per haplotype                         | Alonge 2020               | 2.90 by depth                                                         |
-| Chromosome 3 diversity, big-fruited over wild                | Chakrabarti 2013: 56.9 %  | 14.0 % in Lin's 360                                                   |
+| Result                                                       | Paper                     | The rows                                                                                          |
+| ------------------------------------------------------------ | ------------------------- | ------------------------------------------------------------------------------------------------- |
+| Duplication absent in wild, rising in cherry and big-fruited | Alonge 2020, Fig. 5       | absent in 8 of 8 SP, present in 5 of 21 SLC and 32 of 38 SLL, six of those outside Alonge's panel |
+| Duplication called from each accession's nanopore reads      | Alonge 2020               | the same, but EA00990, TR00022 and LYC3153 read two copies where Sniffles called none             |
+| The duplication and M9 highly, not completely, associated    | Alonge 2020               | no carrier with the ancestral M9; four one-copy rows with the derived                             |
+| Derived M9 rises from wild to big-fruited                    | Chakrabarti 2013, Fig. 3C | across Lin's origin and category subgroups: PIM 0.00 to 0.11, CER 0.10 to 0.45, BIG 0.79 to 0.97  |
+| fw3.2 in an improvement sweep                                | Lin 2014, Table S8        | inside IS054                                                                                      |
+| Carriers express _SlKLUH_ about twice as high                | Alonge 2020, Fig. 5C      | median 1.67 times, the control gene's 0.75 times                                                  |
+| M82 carries two copies per haplotype                         | Alonge 2020               | 2.90 by depth; GCA_057925105.1 (Shi 2026) assembles three                                         |
+| Chromosome 3 diversity, big-fruited over wild                | Chakrabarti 2013: 56.9 %  | 14.0 % in Lin's 360                                                                               |
 
-The last three rows differ:
-
-- carriers express _SlKLUH_ 1.67 times non-carriers, short of twice
-- M82 reads near three copies; the one assembly holding three (GCA_057925105.1)
-  is unpublished
-- Chakrabarti's chromosome 3 diversity came from 10 accessions a side, so the
-  two numbers compare two samplings
-
-The M9 frequencies are Lin's 360 in Lin's groups, which differ from
-Chakrabarti's, so they show the same rise without redrawing his figure. M9 is a
-SNP, absent from Alonge et al.'s structural-variant calls: the column reads it
-from each row's own reads, and the frequencies from Lin's genotype matrix.
+Chakrabarti's chromosome 3 diversity came from 10 accessions a side.
 
 ## Reproduce it end to end
 
@@ -674,7 +672,7 @@ Micro-Tom's window and the rows top to bottom, Micro-Tom first.
   pairs that seed near fw3.2 and aligns them to all of SL4.0
 - writes each row's depth bigWig and its call, and counts its reads over M9
 - tallies M9 and diversity from Lin 2014's chromosome 3 genotypes, lifted to
-  SL4.0, and lifts his sweeps
+  SL4.0, and lifts their sweeps
 
 Given the output of `build_tomato_fw32_expression.sh`, which reads
 `build_tomato_pangenome.sh`'s assemblies, it also counts the expression the
@@ -682,7 +680,9 @@ chart reads. `M9_SPOTS=20000000`, which the hosted build set, scans each run's
 next 16 million spots for reads over M9, about three hours more. Then
 `build_tomato_fw32_lanes.sh` fetches each lane's chromosome 3, aligns its
 stretch at fw3.2 to SL4.0's, finds the copies and adds the lanes to the depth
-build's `config.json`.
+build's `config.json`. The two builds take hours: the depth build streams some
+70 SRA runs, and the expression build needs the 35 GB `FETCH_ONLY` download
+above and aligns the paper's apex RNA-seq genome-wide.
 
 ```bash
 for f in build_tomato_fw32_depth.sh tomato_fw32_depth_samples.tsv \

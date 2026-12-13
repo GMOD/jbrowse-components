@@ -52,8 +52,8 @@
 #
 # Above the rows, the M82 assemblies stand as lanes at fw3.2, each copy of
 # the duplication a box: MAS2.0 (Alonge 2020, nanopore), SollycM82 v1.0
-# (Alonge 2022, HiFi), GCA_040143505.1, and GCA_057925105.1, an unpublished
-# GenBank assembly (BioProject PRJNA1201608).
+# (Alonge 2022, HiFi), GCA_040143505.1, and GCA_057925105.1 (Shi 2026,
+# BioProject PRJNA1201608).
 #
 # Output: depth/<row>.bw (the ratio in 1 kb bins), calls.tsv, m9.tsv,
 # lanes/, lin360/ and config.json with SL4.0, ITAG4.0, one row per accession
@@ -706,7 +706,7 @@ lane_label = {
     'M82_MAS2.0': 'M82 MAS2.0 (Alonge 2020, nanopore; one copy assembled, Alonge reports two)',
     'SollycM82': 'M82 SollycM82 v1.0 (Alonge 2022, HiFi; one copy assembled)',
     'M82_GCA_040143505': 'M82 GCA_040143505.1 (fw3.2 on the sequence labelled chromosome 7)',
-    'M82_GCA_057925105': 'M82 GCA_057925105.1 (unpublished, BioProject PRJNA1201608)',
+    'M82_GCA_057925105': 'M82 GCA_057925105.1 (Shi 2026, BioProject PRJNA1201608)',
 }
 copies = {n: [l.split('\t') for l in open(f'lanes/{n}.copies.bed')] for n in lanes}
 # every lane spans the same bases, so a copy is as wide on each
