@@ -564,10 +564,16 @@ counts = ad.AnnData(
     obs=rna.obs[["cell_type"]],
     var=pd.DataFrame(index=rna.var["gene_ids"]),
 )
-# at most 128 cells per label: a request takes up to 256, and the API
-# recommends at least 16. seed pins which cells are drawn
+# at most 128 cells per label, since a request takes up to 256; label_values
+# leaves out labels under the 16 cells the API recommends. seed pins which
+# cells are drawn
+sizes = counts.obs["cell_type"].value_counts()
 cells = gene_counts_condition.subsample(
-    counts, n_cells=128, label_key="cell_type", seed=0
+    counts,
+    n_cells=128,
+    label_key="cell_type",
+    label_values=list(sizes[sizes >= 16].index),
+    seed=0,
 )
 
 model = dna_client.create(API_KEY)
