@@ -1,0 +1,361 @@
+individual	group	category	origin	name
+TS-14	PIM	Wild species	Ecuador	Chota to EI Angel
+TS-15	PIM	Wild species	Ecuador	
+TS-16	PIM	Wild species	Ecuador	
+TS-17	PIM	Wild species	Peru	Culebras
+TS-18	PIM	Wild species	Peru	
+TS-19	PIM	Wild species	Peru	
+TS-20	PIM	Wild species	Peru	Sechin
+TS-21	PIM	Wild species	Peru	
+TS-22	PIM	Wild species	Peru	Pisiquillo
+TS-23	PIM	Wild species	Peru	EI Pinon, Asia
+TS-24	PIM	Wild species		
+TS-50	PIM	Wild species	Ecuador	
+TS-77	PIM	Wild species	Ecuador	Atacames
+TS-79	PIM	Wild species	Peru	Piedras Gordas
+TS-92	PIM	Wild species	Peru	Punto Cuatro
+TS-123	PIM	Wild species	Peru	Trujillo
+TS-124	PIM	Wild species	Ecuador	Santa Rosa
+TS-144	PIM	Wild species	Ecuador	Pichilingue
+TS-145	PIM	Wild species	Peru	Tumbes south
+TS-156	PIM	Wild species	Peru	Balsa Huaico
+TS-164	PIM	Wild species	Peru	Jayanca to La Vina
+TS-182	PIM	Wild species	Peru	Corral Quemado
+TS-222	PIM	Wild species		Wva 700
+TS-244	PIM	Wild species	Peru	Santa Marta
+TS-265	PIM	Wild species	Peru	Hacienda Buenos Aires
+TS-266	PIM	Wild species	Peru	Santo Tome
+TS-267	PIM	Wild species	Bolivia	San Ignacia de Moxos
+TS-291	PIM	Wild species	Peru	Viru to Galumga
+TS-410	PIM	Wild species	Canada	
+TS-411	PIM	Wild species	Peru	
+TS-412	PIM	Wild species	Peru	
+TS-413	PIM	Wild species	Ecuador	
+TS-414	PIM	Wild species	Peru	
+TS-415	PIM	Wild species	Peru	
+TS-416	PIM	Wild species		
+TS-417	PIM	Wild species	Peru	
+TS-418	PIM	Wild species	Peru	
+TS-419	PIM	Wild species	Peru	
+TS-420	PIM	Wild species	Peru	
+TS-421	PIM	Wild species	Peru	
+TS-422	PIM	Wild species		
+TS-424	PIM	Wild species	Peru	
+TS-425	PIM	Wild species	Peru	
+TS-429	PIM	Wild species	Peru	
+TS-432	PIM	Wild species	Mexico	
+TS-433	PIM	Wild species	Canada	
+TS-434	PIM	Wild species	Peru	SAL1871
+TS-435	PIM	Wild species	Peru	SAL1875
+TS-437	PIM	Wild species	Peru	SAL1858
+TS-438	PIM	Wild species		CN7542
+TS-439	PIM	Wild species	Peru	
+TS-440	PIM	Wild species	Ecuador	
+TS-441	PIM	Wild species		
+TS-13	CER	Wild species		Pime-Bruce
+TS-25	CER	cultivar		Clémentine
+TS-26	CER	cultivar	Argentina	
+TS-27	CER	cultivar	Deutchland	N135 Green Gage
+TS-28	CER		Mexico	N 347 Yablochnyi
+TS-29	CER	cultivar	India	
+TS-30	CER	Wild species	Guatemala	
+TS-31	CER	Wild species	Honduras	
+TS-32	CER	Latin American cultivar	Bolivia	Santa Cruz
+TS-33	CER	Wild species	Ecuador	
+TS-34	CER	Wild species	Peru	
+TS-35	CER	uncertain		tomate Richters
+TS-36	CER	cultivar	Guatemala	
+TS-37	CER	Wild Species	Peru	L. pimpinellifolium atypique, site 10 (F300045)
+TS-38	CER	cultivar	Colombia	
+TS-39	CER	cultivar		Cerise Gold
+TS-40	CER	cultivar		Cerise VFNT
+TS-53	CER	Wild species	Ecuador	
+TS-54	CER	cultivar		cerise rose
+TS-56	CER	Wild species	Peru	
+TS-57	CER	Wild species	Peru	
+TS-61	CER	Wild species	Peru	Huayvaruni
+TS-62	CER		Argentina	
+TS-63	CER			
+TS-64	CER	Cocktail tomato	Russia	
+TS-65	CER	Wild species	Malaysia	
+TS-66	CER	Wild species	Peru	H707
+TS-67	CER	Cocktail tomato	EL SALVADOR	
+TS-70	CER	cultivar		Pyriforme
+TS-71	CER	cultivar		Ohmiya SunCerise
+TS-72	CER	Vintage cultivar	Italy	Principe Borghese
+TS-75	CER	cultivar		Poire jaune
+TS-83	CER	cultivar	ZAIRE	
+TS-84	CER			
+TS-87	CER	Latin American cultivar; Wild species	Peru	Trujillo
+TS-91	CER	cultivar	Argentina	N 2759 Enano
+TS-94	CER	cultivar	France	Farthest North
+TS-96	CER	Wild species	Mexico	
+TS-97	CER		France	Tiny tim
+TS-98	CER	cultivar	United States	Gold Nugget
+TS-99	CER			Celsior
+TS-105	CER	Wild species	Costa Rica	
+TS-106	CER	cultivar	Costa Rica	
+TS-107	CER	Wild species	Costa Rica	Turrialba
+TS-109	CER	Cocktail tomato		
+TS-116	CER	cultivar	Peru	N1565
+TS-118	CER	Latin American cultivar;Wild species	Ecuador	Santa Cruz, Galapagos
+TS-119	CER	Wild species	France	Wva 106
+TS-120	CER		unknown	
+TS-129	CER	Latin American cultivar; Wild species	Peru	Moyobamba
+TS-131	CER	cultivar	Cuba	Cuba Plum
+TS-134	CER	Wild species	Ecuador	La Estancilla
+TS-138	CER	cultivar	Italy	Malintka 101
+TS-148	CER	Wild species	Peru	Pfacchayoc
+TS-149	CER	Latin American cultivar	Colombia	Villa Hermosa
+TS-154	CER	Wild species	Mexico	Muna
+TS-158	CER	Wild species	Peru	PE-67
+TS-165	CER	Latin American cultivar	Mexico	Veracruz
+TS-181	CER	Wild species	Mexico	
+TS-187	CER	cultivar		Monplaisir
+TS-189	CER	cultivar	Philippines	Nagcarlang
+TS-202	CER	Latin American cultivar	Brazil	
+TS-205	CER	cultivar		8 bis
+TS-209	CER	landrace	Italy	Da serbo
+TS-213	CER		Italy	
+TS-216	CER	cultivar		Phyra
+TS-219	CER	landrace	Greece	Mobalcon
+TS-221	CER	Wild species	Mexico	Jalapa
+TS-223	CER	Wild species	Peru	
+TS-227	CER	cultivar		Atom
+TS-229	CER	Wild species	Brazil	
+TS-230	CER	cultivar		Cerise Ildi
+TS-231	CER	cultivar		L 285
+TS-233	CER	Latin American cultivar	Mexico	
+TS-238	CER	Wild species	Ecuador	Macas
+TS-240	CER	Wild species	Cuba	Arroyo Rico
+TS-243	CER		Mexico	
+TS-247	CER	cultivar	Peru	N 795 Pescio
+TS-248	CER			
+TS-250	CER		Russia	
+TS-252	CER	cocktail tomato	Italy	
+TS-254	CER			
+TS-257	CER	cultivar	France	Marpha N2
+TS-258	CER	cultivar		Minibel
+TS-260	CER	cultivar	France	Cerise Orange dUzès
+TS-262	CER	Wild species	Ecuador	
+TS-271	CER	landrace	Italy	Linosa
+TS-273	CER	Wild species	Peru	PE-63
+TS-280	CER	Wild species		Cerise du sud ouest N 2
+TS-281	CER	Wild species	Peru	San Martin de Pangoa
+TS-283	CER	cultivar		Cisterno
+TS-284	CER	landrace	Brasil	Cerazjnho
+TS-286	CER	landrace	Brasil	Allungato piccolo
+TS-287	CER	Cocktail tomato	Unknown	
+TS-289	CER	Latin American cultivar	Ecuador	
+TS-290	CER	cultivar	Peru	N 2257 Dikorastushii...
+TS-294	CER	cultivar	Uzbekistan	N 933
+TS-295	CER	Latin American cultivar; Wild species	Ecuador	Puna
+TS-298	CER	Wild species	Peru	San Francisco
+TS-299	CER	Wild species	Ecuador	Bomboiza
+TS-300	CER	Wild species	Ecuador	Tena
+TS-301	CER	Wild species	Peru	Santa Cruz near Shintuyo
+TS-302	CER	Wild species	Brazil	Upper Parana
+TS-303	CER	Wild species	Phillipines	Los Banos
+TS-304	CER	Latin American cultivar	Peru	Tarapoto
+TS-423	CER	Wild species	Peru	
+TS-426	CER	cultivar	Ecuador	SAL345
+TS-427	CER	cultivar	Peru	
+TS-428	CER	cultivar	Peru	
+TS-430	CER	cultivar	Peru	BL 587-S
+TS-431	CER	cultivar	Peru	BL 587
+TS-436	CER	cultivar		BL 359
+TS-1	BIG	Vintage Processing	United States	VF-36
+TS-2	BIG	Vintage Fresh Market	England	Moneymaker
+TS-3	BIG	Modern Processing	Israel	M-82
+TS-4	BIG	Inbreed line		Hawaii 7998
+TS-5	BIG	Vintage Fresh Market	Egypt	Edkawi
+TS-6	BIG	Vintage Processing	Italy	San Marzano
+TS-7	BIG	Modern Fresh Market	United States	Micro-Tom
+TS-8	BIG	Modern Processing	United States	E-6203
+TS-9	BIG	Vintage Fresh Market	England	Ailsa Craig
+TS-10	BIG	Vintage Fresh Market	United States	Marglobe
+TS-11	BIG	Modern Fresh Market		KR2
+TS-12	BIG	Modern Fresh Market		yoku improvement
+TS-41	BIG	Cocktail tomato	EL SALVADOR	
+TS-42	BIG	Processing tomato	Russia	
+TS-43	BIG	Fresh Market		Moneymaker
+TS-44	BIG	Landrace	Italy	A pera abruzzese
+TS-45	BIG	Processing tomato	United States	
+TS-46	BIG	Processing tomato	unknown	
+TS-47	BIG	Processing tomato	Russia	
+TS-48	BIG	Landrace/Latin American cultivar	Mexico	Mexico City
+TS-49	BIG	Vintage Processing	United States	Earliana
+TS-51	BIG			
+TS-52	BIG	cultivar	unknown	05-4126 (97-49-2)
+TS-55	BIG		Unknown	
+TS-58	BIG	Processing tomato	Russia	
+TS-59	BIG	Processing tomato	Bulgaria	
+TS-60	BIG	Vintage Fresh Market	United States	New Yorker
+TS-68	BIG	Latin American cultivar	Peru	Chiclayo
+TS-69	BIG	Latin American cultivar	Mexico	Huachinango
+TS-73	BIG		Italy	Quarantino
+TS-74	BIG	Fresh Market	Peru	N 739
+TS-76	BIG	Processing tomato	Unknown	
+TS-78	BIG	Processing tomato	Russia	
+TS-80	BIG	Processing tomato	unknown	
+TS-81	BIG	Processing tomato	Russia	
+TS-82	BIG	Processing tomato	Spain	
+TS-85	BIG			
+TS-86	BIG		Italy	
+TS-88	BIG	Cocktail tomato	Italy	
+TS-89	BIG	Processing tomato	Unknown	
+TS-90	BIG	Cocktail tomato	Russia	
+TS-93	BIG	Processing tomato	Unknown	
+TS-95	BIG	Fresh Market		Moneymaker
+TS-100	BIG	Processing	Italy	
+TS-101	BIG		Unknown	
+TS-102	BIG	Processing tomato	Russia	
+TS-103	BIG		Unknown	
+TS-104	BIG	Processing tomato	Italy	
+TS-108	BIG	Processing tomato	Peru	Puno I
+TS-110	BIG		CHINA	
+TS-111	BIG	Processing tomato	Unknown	
+TS-112	BIG	Processing tomato	Russia	
+TS-113	BIG	Processing tomato	Unknown	
+TS-114	BIG	Processing tomato	Russia	
+TS-115	BIG	Processing tomato	unknown	
+TS-117	BIG	Landrace	Italy	Scatolone di bolsena
+TS-121	BIG	Modern Fresh Market	United States	NC EBR-6
+TS-122	BIG	Vintage Fresh Market	United States	Rutgers
+TS-125	BIG	Processing tomato	Unknown	
+TS-126	BIG		United States	
+TS-127	BIG	Landrace/Latin American cultivar	Peru	Hacienda Calera
+TS-128	BIG	Vintage Processing	United States	Pearson
+TS-130	BIG	Modern Fresh Market	Russia	Severianin
+TS-132	BIG	Vintage Fresh Market	France	Primabel
+TS-133	BIG	Modern Processing	United States	Peto95-43
+TS-135	BIG	Landrace/Latin American cultivar	Chile	Hacienda Rosario
+TS-136	BIG		Italy	Vito
+TS-137	BIG	Landrace	Italy	Spagnoletta
+TS-139	BIG	Vintage cultivar	USA	Red Setter
+TS-140	BIG	cultivar	Italy	149-77
+TS-141	BIG	cultivar	Italy	Saladette
+TS-142	BIG	Vintage cultivar	Italy	Roma
+TS-143	BIG	Modern Fresh Market	United States	Florida 7547
+TS-147	BIG			
+TS-150	BIG	Landrace/Latin American cultivar	Peru	Tarapoto
+TS-151	BIG	Modern Fresh Market	United States	T-5
+TS-152	BIG	Landrace/Latin American cultivar	Brazil	Santa Cruz B
+TS-153	BIG	Landrace/Latin American cultivar	Mexico	Xol Languna
+TS-155	BIG	Vintage Fresh Market,Monogenic	Germany	Condine Red
+TS-157	BIG	Processing tomato	Russia	
+TS-159	BIG	Processing tomato	Russia	
+TS-160	BIG	Processing tomato	Russia	
+TS-161	BIG	Processing tomato	Russia	
+TS-162	BIG	Processing tomato	Azerbaijan	
+TS-163	BIG	Vintage Fresh Market	France	Marmande
+TS-166	BIG	Landrace/Latin American cultivar	Peru	Piura
+TS-167	BIG	Landrace/Latin American cultivar	Honduras	Tegucigalpa
+TS-168	BIG	Landrace	Italy	Da appendere
+TS-169	BIG	Landrace	Italy	Cuor di bue di Albenga
+TS-170	BIG	Landrace	Italy	Cuor di bue
+TS-171	BIG	Modern Processing	United States	UC-82
+TS-172	BIG	Processing tomato	Canada	
+TS-173	BIG		Russia	
+TS-174	BIG	Processing tomato	Unknown	
+TS-175	BIG	Processing tomato	Russia	
+TS-176	BIG	Processing tomato	Tunisia	
+TS-177	BIG	Processing tomato	Unknown	
+TS-178	BIG	Processing tomato	Spain	
+TS-179	BIG	Processing tomato	Unknown	
+TS-180	BIG	Processing tomato	Russia	
+TS-183	BIG	Processing tomato	Germany	
+TS-184	BIG		Peru	Tarapoto
+TS-185	BIG	Vintage Fresh Market	Spain	B-L-35
+TS-186	BIG	Modern Processing	United States	Rowpac
+TS-188	BIG	Vintage Fresh Market	United States	Stone
+TS-190	BIG	cultivar	Italy	Santa Chiara
+TS-191	BIG	Landrace	Italy	Francescano
+TS-192	BIG	Vintage cultivar	Russia	Severianin
+TS-193	BIG	Landrace	Italy	Pantano dArdea
+TS-194	BIG			
+TS-195	BIG	Vintage Fresh Market	United States	Ace
+TS-196	BIG	Processing tomato	unknown	N020212
+TS-197	BIG	Landrace	Libanon	Libanese
+TS-198	BIG			
+TS-200	BIG	cultivar	Italy	Hot set
+TS-201	BIG	Landrace/Latin American cultivar	El Salvador	San Salvador
+TS-203	BIG	Landrace	Italy	Bell pepper-like
+TS-204	BIG	Modern Fresh Market	United States	Florida 7060
+TS-206	BIG	Vintage Fresh Market	Italy	Prince Borghese
+TS-210	BIG	Modern Fresh Market	United States	NC 265-1 (93)-3-3
+TS-211	BIG	Modern Fresh Market	United States	NC 84173
+TS-212	BIG	Modern Fresh Market	United States	Flora-Dade
+TS-214	BIG	Landrace	Panama	Panama
+TS-215	BIG	cultivar	Bulgaria/Italy	Vrbikanske Nizke
+TS-218	BIG	cultivar	Brasil	Santa Clara 5800
+TS-220	BIG	cultivar	Russia	Barnaulski Konservnyi
+TS-224	BIG	Landrace/Latin American cultivar	Ecuador	Guayaquil
+TS-225	BIG	Processing tomato	Japan	
+TS-226	BIG	cultivar	France	Microtom
+TS-228	BIG	cultivar		M-82
+TS-232	BIG	Processing	unknown	
+TS-234	BIG	Processing tomato	Unknown	
+TS-235	BIG	Processing tomato	Guatemala	
+TS-236	BIG	Processing tomato	Russian federation	
+TS-237	BIG	Vintage Fresh Market	Argentina	Platense
+TS-239	BIG	Modern Fresh Market	United States	NC EBR-5
+TS-241	BIG	Latin American cultivar	Ecuador	Quito
+TS-242	BIG	Latin American cultivar	Peru	Ayacucho
+TS-245	BIG	Processing tomato	CZECH REPUBLIC	
+TS-246	BIG	Processing tomato	Unknown	
+TS-249	BIG	Landrace/Latin American cultivar	Mexico	Merida
+TS-251	BIG		Spain	
+TS-253	BIG	Modern Processing	United States	Heinz 1706-BG
+TS-255	BIG	Processing tomato	Russian federation	
+TS-256	BIG	Latin American cultivar	Peru	
+TS-259	BIG	Processing tomato	Italy	
+TS-261	BIG	Wild species	Brazil	
+TS-263	BIG	Processing tomato	United States	Rio Grande
+TS-264	BIG	Vintage Fresh Market	Italy	King Humbert #1
+TS-268	BIG	cultivar	Unknown	
+TS-269	BIG	Landrace	Italy	Canestrino
+TS-270	BIG		Bulgaria	
+TS-272	BIG	Processing tomato	unknown	
+TS-274	BIG	Cocktail/Processing tomato	Russian federation	
+TS-275	BIG	Processing tomato	unknown	
+TS-276	BIG	Cocktail/Processing tomato	Moldova	
+TS-277	BIG	Modern Processing	United States	Hunt100
+TS-278	BIG	Vintage Processing	United States	Early Santa Clara
+TS-282	BIG	Landrace	Ukraine	Ucra2
+TS-285	BIG	Processing tomato	United States	
+TS-288	BIG	Processing tomato	CHINA	
+TS-292	BIG	Processing tomato	unknown	
+TS-293	BIG	Cocktail/Processing tomato	unknown	
+TS-296	BIG			Droplet
+TS-297	BIG		China	
+TS-400	BIG	inbred line	China	
+TS-401	BIG	inbred line	China	
+TS-409	BIG	Landrace	Guatemala	
+TS-305	F1	Fresh Market		
+TS-306	F1	Fresh Market		
+TS-307	F1	Fresh Market		
+TS-308	F1	Fresh Market		
+TS-309	F1	Fresh Market		
+TS-310	F1	Fresh Market		
+TS-311	F1	Fresh Market		
+TS-312	F1	Fresh Market		
+TS-313	F1	Fresh Market		
+TS-314	F1	Fresh Market		
+TS-315	F1	Fresh Market		
+TS-316	F1	Fresh Market		
+TS-317	F1	Processing		
+TS-318	F1	Processing		
+TS-319	F1	Processing		
+TS-320	F1	Processing		
+TS-321	F1	Processing		
+TS-146	wild		Peru	
+TS-208	wild		Ecuador	Santa Cruz: Academy Bay
+TS-199	wild		Ecuador	
+TS-207	wild		Ecuador	
+TS-217	wild		Ecuador	
+TS-402	wild		Peru	
+TS-403	wild		Chile	
+TS-404	wild		Peru	
+TS-408	wild		Peru	
+TS-407	wild		Ecuador	
