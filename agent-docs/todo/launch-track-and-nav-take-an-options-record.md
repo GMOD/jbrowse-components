@@ -1,29 +1,30 @@
 ---
 name: launch-track-and-nav-take-an-options-record
-description: "launchTrack and navToLocString still take positional arguments, and the jb cut ruled them into options records. After 5.0.0 the reshape is a breaking change, so it lands before the release or waits for v6."
+description: "launchTrack is new in v5 and takes positional arguments whose second slot means a track snapshot on one view and a level on another; 5.0.0 freezes whatever shape it has, so it takes an options record before the release."
 metadata:
   area: agent-api
   category: ready
   order: 4
-  first_move: "Read `launchTrackGeneric` and every `navToLocString(` caller, including the three store plugins that pass the positional form"
+  first_move: "Read `launchTrackGeneric` and every `launchTrack` definition and caller (linear genome, synteny, synteny band, circular, dotplot views)"
 ---
 
-# launchTrack and navToLocString take an options record
+# launchTrack takes an options record
 
-The `jb` cut (7294feec7b) made `jb` handles on the MST tree, so agents call
-view actions directly, and two of them still take positional arguments
-(`plugins/linear-genome-view/src/LinearGenomeView/model.ts`, `launchTrack`).
-Ruled on 2026-12-05 (`~/agent-evals/briefs-2026-12-05/naming-rulings.md`):
+`launchTrack` is not in v4.3.0, so only v5 betas call it. Its second slot is a
+track snapshot on the linear genome view and a level on the synteny view, and
+the taught call pads it with `{}`: `launchTrack(id, {}, settings)`. In the
+agent eval transcripts three sessions put display settings in the second slot,
+where the linear genome view drops them silently.
 
 - `view.launchTrack(trackId, { settings, level, snapshot, inlineConf })` on
-  the linear genome view and the synteny view alike, refusing the old
-  positional form.
-- `view.navToLocString(input, { assemblyName, grow, showHitTrack })`, keeping
-  the positional form working, since three store plugins call it.
-- `view.getTrack(id)` on every view that holds tracks.
+  every view that has it, refusing the old positional form (a non-object
+  second argument, or any third argument) with an error naming the new one.
+- `showTrack` stays positional: it is v4 API that plugins and embedders call.
+- `navToLocString` stays as it is: v4 API, its fourth-slot options work, and a
+  record form can be added later without breaking anyone.
 
 ## Done when
 
-Both actions take the record on every view, the MCP texts, the jbrowse-mcp
-skill and the agent guides teach it, and the v5.0.0 changelog's agent section
-names it.
+`launchTrack` takes the record on every view, every in-repo caller passes it,
+the MCP texts, `jbDocs.ts`, the jbrowse-mcp skill, the agent guides and the
+eval task texts teach it, and the v5.0.0 changelog's agent section names it.
