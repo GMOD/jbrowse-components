@@ -22,7 +22,7 @@ const DEPTH_ID = DEPTH_TRACK.trackId
 // (chr18:1,630,829-1,662,049); the page names the same base.
 const SORT_COLUMN: ActionAnchor = {
   trackId: DEPTH_ID,
-  row: 'Peking (Cook 2014)',
+  row: 'PI 598124 (Valliyodan 2016)',
   loc: 'chr18:1,645,500',
 }
 
@@ -46,6 +46,8 @@ const depthSession = sessionSpec(CONFIG, {
 const DEPTH_READY = displayPainted('mark-display')
 
 const openSortMenu: ScreenshotAction[] = [
+  { type: 'hover', anchor: SORT_COLUMN },
+  { type: 'delay', ms: 800 },
   { type: 'rightclick', anchor: SORT_COLUMN },
   { type: 'waitForText', text: SORT_ITEM },
 ]
@@ -95,7 +97,7 @@ export const soybeanRhg1Specs: ScreenshotSpec[] = [
     readySelector: DEPTH_READY,
     readyTimeout: 300000,
     viewportWidth: 1280,
-    viewportHeight: 1000,
+    viewportHeight: 1070,
     actions: openSortMenu,
     closeMenusAfter: false,
     annotations: [{ type: 'box', anchor: { text: SORT_ITEM } }],
@@ -116,7 +118,10 @@ export const soybeanRhg1Specs: ScreenshotSpec[] = [
       trackMenuIcon(DEPTH_ID),
       { type: 'click', text: 'Edit colors/arrangement...' },
       { type: 'waitForText', text: 'Color by' },
-      { type: 'click', selector: '[aria-labelledby] [role="combobox"]' },
+      {
+        type: 'click',
+        selector: '.MuiSelect-select[role="combobox"][aria-labelledby]',
+      },
       { type: 'click', selector: 'li[data-value="type"]' },
       { type: 'waitForAppSettled' },
     ],
