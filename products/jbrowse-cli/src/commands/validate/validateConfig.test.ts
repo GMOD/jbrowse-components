@@ -56,6 +56,51 @@ describe('validateConfig', () => {
     expect(validateConfig(baseConfig()).problems).toEqual([])
   })
 
+  describe('a pairwise synteny adapter', () => {
+    const withSynteny = (adapter: Record<string, unknown>) => {
+      const base = baseConfig()
+      return {
+        ...base,
+        assemblies: [
+          ...base.assemblies,
+          { ...base.assemblies[0]!, name: 'mm39', aliases: [] },
+        ],
+        tracks: [
+          ...base.tracks,
+          {
+            type: 'SyntenyTrack',
+            trackId: 'hg38_vs_mm39',
+            name: 'hg38 vs mm39',
+            assemblyNames: ['mm39', 'hg38'],
+            adapter: {
+              type: 'PairwiseIndexedPAFAdapter',
+              uri: 'hg38_vs_mm39.pif.gz',
+              ...adapter,
+            },
+          },
+        ],
+      }
+    }
+    const pairErrors = (adapter: Record<string, unknown>) =>
+      errorsOf(withSynteny(adapter)).filter(p =>
+        p.message.includes('names no query and target assemblies'),
+      )
+
+    it('is an error when it names neither the pair nor query and target', () => {
+      expect(pairErrors({})).toHaveLength(1)
+    })
+
+    it('passes with assemblyNames', () => {
+      expect(pairErrors({ assemblyNames: ['mm39', 'hg38'] })).toEqual([])
+    })
+
+    it('passes with queryAssembly and targetAssembly', () => {
+      expect(
+        pairErrors({ queryAssembly: 'mm39', targetAssembly: 'hg38' }),
+      ).toEqual([])
+    })
+  })
+
   // A row per subadapter `group`, its haplotypes overlaid, as jb2hubs writes
   // the Fiber-seq Compendium.
   it('accepts a quantitative display with rows on a subtrack attribute', () => {
