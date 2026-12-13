@@ -3,6 +3,7 @@ import { useId } from 'react'
 import { ErrorBanner } from '@jbrowse/core/ui'
 import { getSession } from '@jbrowse/core/util'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
+import { addOrReplaceView } from '@jbrowse/core/util/types'
 import {
   ImportFormModes,
   ImportFormSyntenyTrackPanel,
@@ -30,6 +31,9 @@ import type { LinearSyntenyViewModel } from '../../model.ts'
 const useStyles = makeStyles()(theme => ({
   importFormContainer: {
     padding: theme.spacing(4),
+  },
+  browseInstead: {
+    marginBottom: theme.spacing(2),
   },
   // wraps rather than squeezing: a synteny view is often opened in a narrow
   // panel, and the right column holds a file uploader that has nowhere to go
@@ -135,6 +139,26 @@ const LinearSyntenyViewImportForm = observer(
         data-testid="import-form"
       >
         {model.error ? <ErrorBanner error={model.error} /> : null}
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          className={classes.browseInstead}
+        >
+          To browse one genome with its synteny to others, use a linear genome
+          view and add a synteny track from its track selector.{' '}
+          <Button
+            size="small"
+            onClick={() => {
+              addOrReplaceView({
+                session,
+                typeName: 'LinearGenomeView',
+                replacing: model,
+              })
+            }}
+          >
+            Open linear genome view
+          </Button>
+        </Typography>
         <ImportFormModes
           model={model}
           quick={quick}

@@ -63,13 +63,18 @@ export default class LinearGenomeViewPlugin extends Plugin {
 
   configure(pluginManager: PluginManager) {
     if (isAbstractMenuManager(pluginManager.rootModel)) {
-      pluginManager.rootModel.appendToMenu('Add', {
-        label: 'Linear genome view',
-        icon: LineStyleIcon,
-        onClick: (session: AbstractViewContainer) => {
-          session.addView('LinearGenomeView', {})
+      pluginManager.rootModel.insertInMenu(
+        'Add',
+        {
+          label: 'Linear genome view',
+          icon: LineStyleIcon,
+          onClick: (session: AbstractViewContainer) => {
+            session.addView('LinearGenomeView', {})
+          },
         },
-      })
+        0,
+      )
+      pluginManager.rootModel.insertInMenu('Add', { type: 'divider' }, 1)
     }
   }
 }
