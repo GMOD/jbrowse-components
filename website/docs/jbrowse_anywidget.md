@@ -94,6 +94,7 @@ Each opens in Colab and runs top-to-bottom.
 | [Compare genomes (synteny)](https://colab.research.google.com/github/GMOD/jbrowse-anywidget/blob/main/examples/11_synteny_ecoli.ipynb)                | Four _E. coli_ strains in a linear synteny view from one all-vs-all PAF                           |
 | [Large results](https://colab.research.google.com/github/GMOD/jbrowse-anywidget/blob/main/examples/12_large_data.ipynb)                               | When to write a file to disk instead of passing data to `features_track`                          |
 | [Large signal](https://colab.research.google.com/github/GMOD/jbrowse-anywidget/blob/main/examples/13_large_wiggle.ipynb)                              | Three routes for a quantitative track, the data type that gets big fastest                        |
+| [Lasso cells on a UMAP](https://colab.research.google.com/github/GMOD/jbrowse-anywidget/blob/main/examples/14_scatac_umap.ipynb)                      | Lassoed 5k PBMC scATAC cells pooled into one track at _MS4A1_, recomputed on every selection      |
 
 Notebooks 05–07 are the core loop: **run an analysis in Python, load the result
 onto the genome**, using the tools scientists already reach for (pysam,

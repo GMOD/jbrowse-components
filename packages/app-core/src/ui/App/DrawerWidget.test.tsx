@@ -54,3 +54,12 @@ test('the drawer header is tinted until the view its widget belongs to has focus
   expect(unfocused).toBeTruthy()
   expect(header?.className).not.toBe(unfocused)
 })
+
+test('the close button hides the widget the drawer shows', () => {
+  const { getByTestId, session } = setup()
+  expect(session.visibleWidget).toBeTruthy()
+
+  fireEvent.click(getByTestId('drawer-close'))
+
+  expect(session.visibleWidget).toBeUndefined()
+})
