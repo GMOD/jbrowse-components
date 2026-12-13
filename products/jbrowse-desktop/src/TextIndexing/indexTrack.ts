@@ -4,7 +4,6 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { checkAbortSignal } from '@jbrowse/core/util/aborting'
-import { version } from '@jbrowse/core/version'
 import {
   indexingSource,
   isURL,
@@ -13,15 +12,20 @@ import {
   writeTrixIndex,
 } from '@jbrowse/text-indexing-core'
 
+import packageJSON from '../../package.json' with { type: 'json' }
+
 import type { StatusCallback } from '@jbrowse/core/util'
 import type { IndexingPolicy, Track } from '@jbrowse/text-indexing-core'
 
 // What says the file is the one indexed before: a local file's size and mtime,
 // a remote one's validators. A remote file without either gets the time, so
 // it is read afresh every run.
-async function sourceStamp(source: string) {
+async function sourceStamp(source: string, signal?: AbortSignal) {
   if (isURL(source)) {
-    const res = await fetch(source, { method: 'HEAD' }).catch(() => undefined)
+    const res = await fetch(source, { method: 'HEAD', signal }).catch(
+      () => undefined,
+    )
+    checkAbortSignal(signal)
     const etag = res?.ok ? res.headers.get('etag') : null
     const modified = res?.ok ? res.headers.get('last-modified') : null
     return etag || modified ? [etag, modified] : [Date.now()]
@@ -37,6 +41,23 @@ async function sourceStamp(source: string) {
   }
 }
 
+// Windows refuses to rename a directory while a virus scanner or the search
+// indexer still holds a file just written into it, and lets go moments later
+async function renameWithRetry(from: string, to: string) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await fs.promises.rename(from, to)
+      return
+    } catch (e) {
+      const code = e instanceof Error && 'code' in e ? e.code : undefined
+      if (attempt >= 5 || (code !== 'EPERM' && code !== 'EBUSY')) {
+        throw e
+      }
+      await new Promise(resolve => setTimeout(resolve, 200 * attempt))
+    }
+  }
+}
+
 /**
  * The directory a track's index lives in, named for everything the index is
  * built from: the track, its adapter, the file's stamp, the policy and the
@@ -44,17 +65,21 @@ async function sourceStamp(source: string) {
  * same directory, and a changed one gets a new directory rather than
  * overwriting one an older session may still point at.
  */
-export async function indexDirName(track: Track, policy: IndexingPolicy) {
+export async function indexDirName(
+  track: Track,
+  policy: IndexingPolicy,
+  signal?: AbortSignal,
+) {
   const source = indexingSource(track)
   if (source === undefined) {
     throw new Error(`Track ${track.trackId} has no file that can be indexed`)
   }
   const key = JSON.stringify({
-    version,
+    version: packageJSON.version,
     trackId: track.trackId,
     adapter: track.adapter,
     policy: trackIndexingPolicy(track, policy),
-    stamp: await sourceStamp(source),
+    stamp: await sourceStamp(source, signal),
   })
   return `trix-${createHash('sha256').update(key).digest('hex').slice(0, 16)}`
 }
@@ -81,7 +106,7 @@ export async function indexTrack({
 }) {
   checkAbortSignal(signal)
   const name = `${track.trackId}-index`
-  const outDir = path.join(indexRoot, await indexDirName(track, policy))
+  const outDir = path.join(indexRoot, await indexDirName(track, policy, signal))
   if (!fs.existsSync(trixFilePaths(outDir, name).meta)) {
     const scratch = `${outDir}.partial-${Date.now()}`
     try {
@@ -113,7 +138,7 @@ export async function indexTrack({
         }),
       })
       fs.rmSync(outDir, { recursive: true, force: true })
-      fs.renameSync(scratch, outDir)
+      await renameWithRetry(scratch, outDir)
     } finally {
       fs.rmSync(scratch, { recursive: true, force: true })
     }

@@ -6,6 +6,7 @@ import {
   statusMessageText,
   statusReading,
 } from '@jbrowse/core/util'
+import { checkAbortSignal } from '@jbrowse/core/util/aborting'
 import { getParent, isAlive, types } from '@jbrowse/mobx-state-tree'
 import { observable, toJS } from 'mobx'
 
@@ -21,15 +22,12 @@ import type { TrackConfigEntry } from '@jbrowse/core/configuration'
 import type RpcManager from '@jbrowse/core/rpc/RpcManager'
 import type { SnackbarMessage } from '@jbrowse/core/ui/SnackbarModel'
 import type { RpcStatus } from '@jbrowse/core/util'
+import type { IAnyStateTreeNode } from '@jbrowse/mobx-state-tree'
 import type { AssertExtends, BaseSession } from '@jbrowse/product-core'
 import type { Track } from '@jbrowse/text-indexing-core'
 
-// the slice of the root model (this manager's MST parent) that it reaches for
-export interface JobsManagerParent {
-  jbrowse: {
-    rpcManager: RpcManager
-  }
-  session?: Pick<
+type JobsSession = IAnyStateTreeNode &
+  Pick<
     BaseSession,
     | 'notify'
     | 'notifyError'
@@ -39,6 +37,13 @@ export interface JobsManagerParent {
   > & {
     trackBasesById: Map<string, TrackConfigEntry>
   }
+
+// the slice of the root model (this manager's MST parent) that it reaches for
+export interface JobsManagerParent {
+  jbrowse: {
+    rpcManager: RpcManager
+  }
+  session?: JobsSession
   updateTrackBase: (trackConf: {
     trackId: string
     [key: string]: unknown
@@ -129,9 +134,17 @@ export default function jobsModelFactory() {
       jobsQueue: observable.array<TextJobsEntry>([]),
       /**
        * #volatile
-       * the running job's progress toast
+       * the running job's name, as its toast says it
        */
-      toast: undefined as SnackbarMessage | undefined,
+      runningName: '',
+      /**
+       * #volatile
+       * the running job's progress toast, and the session whose snackbar
+       * holds it: a session swapped mid-run leaves it in the old one
+       */
+      toast: undefined as
+        | { session: JobsSession; entry: SnackbarMessage }
+        | undefined,
       /**
        * #volatile
        * the running job's latest status, kept to redraw the toast when the
@@ -190,9 +203,14 @@ export default function jobsModelFactory() {
        */
       reportStatus(status?: RpcStatus) {
         self.lastStatus = status
+        const { session, toast, controller } = self
+        if (toast && controller && toast.session !== session) {
+          this.hideProgress()
+          this.showProgress(self.runningName, controller)
+        }
         if (self.toast) {
           const waiting = self.jobsQueue.length - 1
-          self.session.setSnackbarProgress(self.toast, {
+          session.setSnackbarProgress(self.toast.entry, {
             fraction: status === undefined ? undefined : statusFraction(status),
             detail: [
               status === undefined ? '' : statusText(status),
@@ -207,21 +225,28 @@ export default function jobsModelFactory() {
        * #action
        */
       showProgress(name: string, controller: AbortController) {
-        self.toast = self.session.notifyProgress(`Indexing ${name}`, [
-          {
-            name: 'Cancel',
-            onClick: () => {
-              controller.abort()
+        const { session } = self
+        self.runningName = name
+        self.toast = {
+          session,
+          entry: session.notifyProgress(`Indexing ${name}`, [
+            {
+              name: 'Cancel',
+              onClick: () => {
+                controller.abort()
+              },
             },
-          },
-        ])
-        self.lastStatus = undefined
+          ]),
+        }
       },
       /**
        * #action
        */
       hideProgress() {
-        self.session.removeSnackbarEntry(self.toast)
+        const { toast } = self
+        if (toast && isAlive(toast.session)) {
+          toast.session.removeSnackbarEntry(toast.entry)
+        }
         self.toast = undefined
       },
     }))
@@ -238,7 +263,7 @@ export default function jobsModelFactory() {
         self.setController(controller)
         try {
           self.showProgress(name, controller)
-          self.reportStatus()
+          self.reportStatus(undefined)
           // inside the try: a since-deleted track makes findTrackConfigToIndex
           // throw, and the catch reports it
           const track = toJS(findTrackConfigToIndex(self.tracks, trackId))
@@ -256,6 +281,8 @@ export default function jobsModelFactory() {
               },
             },
           )
+          // a Cancel the worker saw too late to stop it is still a Cancel
+          checkAbortSignal(controller.signal)
           // re-found now, not the pre-RPC config: indexing ran for minutes, and
           // writing that stale copy back would revert any edit made to the
           // track meanwhile. A track deleted meanwhile gets neither the write

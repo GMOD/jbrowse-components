@@ -99,6 +99,11 @@ function setup({
       session,
       updateTrackBase,
     }))
+    .actions(self => ({
+      setSession(next: Session) {
+        self.session = next
+      },
+    }))
 
   const root = Root.create({})
   const { jobsManager } = root
@@ -396,4 +401,54 @@ test('Cancel on the toast aborts the RPC and reports a cancellation', async () =
     ['Cancelled indexing t1', 'info'],
   ])
   expect(jobsManager.controller).toBeUndefined()
+})
+
+test('a session swapped in mid-run gets the progress toast, and the old one loses it', async () => {
+  const { call, finish } = heldCall()
+  const tracks = [makeTrack('t1', 'Gff3TabixAdapter')]
+  const { jobsManager, root, session, drained } = setup({ tracks, call })
+  jobsManager.queueJob(makeEntry())
+  await flush()
+
+  const next = makeSession(tracks)
+  sessions.push(next)
+  root.setSession(next)
+  jobsManager.reportStatus({ message: 'Indexing files', current: 1, total: 2 })
+
+  expect(session.snackbarMessages).toHaveLength(0)
+  expect(next.snackbarMessages[0]).toMatchObject({
+    message: 'Indexing t1',
+    progress: { fraction: 0.5 },
+  })
+
+  finish()
+  await drained()
+  expect(next.snackbarMessages.map(m => m.message)).toEqual([
+    'Indexed track t1',
+  ])
+})
+
+test('a Cancel the worker saw too late is still reported as a cancellation', async () => {
+  const tracks = [makeTrack('t1', 'Gff3TabixAdapter')]
+  let pressCancel = () => {}
+  const call = jest.fn(() => {
+    pressCancel()
+    return Promise.resolve(OUT_DIR)
+  })
+  const { jobsManager, session, progressToast, drained } = setup({
+    tracks,
+    call,
+  })
+  pressCancel = () => {
+    progressToast()!
+      .actions!.find(a => a.name === 'Cancel')!
+      .onClick()
+  }
+  jobsManager.queueJob(makeEntry())
+  await drained()
+
+  expect(session.snackbarMessages.map(m => m.message)).toEqual([
+    'Cancelled indexing t1',
+  ])
+  expect(tracks[0]!.textSearching).toBeUndefined()
 })
