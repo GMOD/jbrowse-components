@@ -2,7 +2,7 @@ import { lazy } from 'react'
 
 import { readConfObject } from '@jbrowse/core/configuration'
 import BaseViewModel from '@jbrowse/core/pluggableElementTypes/models/BaseViewModel'
-import { exportViewSvg } from '@jbrowse/core/svg/exportViewSvg'
+import { exportViewSvg, queueExport } from '@jbrowse/core/svg/exportViewSvg'
 import { highlightListMenuItems } from '@jbrowse/core/ui/menuItems'
 import {
   clamp,
@@ -1377,15 +1377,17 @@ export default function stateModelFactory(pm: PluginManager) {
         /**
          * #action
          * renders the view to SVG markup, which it returns; saves it through
-         * FileSaver unless `save: false`
+         * FileSaver unless `save: false`. One export runs at a time.
          */
         // Promise<string> is stated: renderToSvg is typed against this very
         // model, so an inferred return makes the type reference itself (TS2456)
         async exportSvg(opts: ExportSvgOptions = {}): Promise<string> {
-          return exportViewSvg(
-            self as DotplotViewModel,
-            opts,
-            () => import('./svgcomponents/SVGDotplotView.tsx'),
+          return queueExport(() =>
+            exportViewSvg(
+              self as DotplotViewModel,
+              opts,
+              () => import('./svgcomponents/SVGDotplotView.tsx'),
+            ),
           )
         },
         // if any of our assemblies are temporary assemblies. Both hooks, and

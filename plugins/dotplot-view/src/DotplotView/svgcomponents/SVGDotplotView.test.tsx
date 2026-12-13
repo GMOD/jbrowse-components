@@ -1,7 +1,7 @@
 import { exportMargin } from '@jbrowse/core/svg/constants'
 import { measureText } from '@jbrowse/core/util'
 import { createTestSession } from '@jbrowse/web/testUtils'
-import { when } from 'mobx'
+import { reaction, when } from 'mobx'
 
 import {
   fakeDotplotInstanceData,
@@ -435,3 +435,18 @@ test('a vertical refName label ends clear of the tick at its start', async () =>
     expect(Number(t.getAttribute('x'))).toBeLessThan(view.borderX - 6)
   }
 }, 20000)
+
+test('overlapping exports in different faces each hold their face until done', async () => {
+  const { view } = await setup()
+  const faces: (string | undefined)[] = []
+  const stop = reaction(
+    () => view.axisFontFamily,
+    face => faces.push(face),
+  )
+  await Promise.all([
+    view.exportSvg({ fontFamily: 'monospace', save: false }),
+    view.exportSvg({ fontFamily: 'serif', save: false }),
+  ])
+  stop()
+  expect(faces).toEqual(['monospace', undefined, 'serif', undefined])
+}, 30000)

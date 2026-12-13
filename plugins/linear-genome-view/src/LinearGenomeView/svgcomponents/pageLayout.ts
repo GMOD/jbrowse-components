@@ -1,4 +1,5 @@
 import { exportMargin } from '@jbrowse/core/svg/constants'
+import { queueExport } from '@jbrowse/core/svg/exportViewSvg'
 import {
   DEFAULT_FIGURE_TEXT_PT,
   parsePhysicalWidth,
@@ -238,8 +239,6 @@ export function stackLayout(stack: ViewStack): ExportLayout {
   }
 }
 
-let exportQueue: Promise<unknown> = Promise.resolve()
-
 function untilAborted<T>(work: Promise<T>, signal: AbortSignal | undefined) {
   return signal
     ? new Promise<T>((resolve, reject) => {
@@ -299,9 +298,9 @@ async function renderLaidOut(
 /**
  * Renders `subject` laid out for the export, at its page's plot width or at
  * `viewWidth` when either is given, and puts the screen width back after.
- * Exports run one at a time, so the width each one restores is the screen's.
- * An aborted export rejects at once and frees the queue, leaving any render
- * it started to finish detached, unsaved.
+ * Exports run one at a time, the dotplot's included, so the width each one
+ * restores is the screen's. An aborted export rejects at once and frees the
+ * queue, leaving any render it started to finish detached, unsaved.
  */
 export function exportLaidOut(
   subject: PageLayoutSubject,
@@ -309,9 +308,5 @@ export function exportLaidOut(
   layout: ExportLayout,
   render: (opts: ExportSvgOptions) => Promise<string>,
 ) {
-  const run = exportQueue.then(() =>
-    renderLaidOut(subject, opts, layout, render),
-  )
-  exportQueue = run.catch(() => undefined)
-  return run
+  return queueExport(() => renderLaidOut(subject, opts, layout, render))
 }
