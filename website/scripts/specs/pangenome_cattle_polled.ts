@@ -109,7 +109,7 @@ function trioFigure(name: string, loc: string) {
           loc,
           tracks: [
             { trackId: OMIA.trackId, height: 64 },
-            ...trioTracks.map(t => ({ trackId: t.trackId })),
+            ...trioTracks.map(t => ({ trackId: t.trackId, forceLoad: true })),
           ],
         },
       ],

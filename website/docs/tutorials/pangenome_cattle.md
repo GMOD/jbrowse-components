@@ -56,6 +56,10 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
   [`liftoff`](https://github.com/agshumate/Liftoff), to
   [align the assemblies as lanes](#align-the-assemblies-as-lanes), and
   [`agc`](https://github.com/refresh-bio/agc) to unpack the gaur assembly
+- [`bcftools`](https://samtools.github.io/bcftools/) and
+  [Beagle](https://faculty.washington.edu/browning/beagle/beagle.html) (a Java
+  program, not on conda's default channels), to
+  [phase the panel](#phase-the-panels-haplotypes-around-polled)
 
 <!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,vg,vcfbub,gfatools,gfa-to-tabix,minimap2,samtools,liftoff,agc,bcftools -->
 
@@ -178,11 +182,11 @@ to a trio's reads.
 The haplotype figures repeat
 [Medugorac et al. 2012](https://doi.org/10.1371/journal.pone.0039477)'s common
 haplotype (their Fig. 1b), found in nearly all polled animals and in horned
-sires as well, in 306 Swiss animals. The trio figures repeat the sire's split
-reads of [Upadhyay et al. 2025](https://doi.org/10.1186/s12711-025-01009-6)
-(their Fig. 3d), a homozygous-polled Holstein bull with a horned calf, and add
-the dam and the calf on the same axis. Where each falls short is said in its
-step.
+sires; we repeat it in 306 Swiss animals. The trio figures repeat the sire's
+split reads of
+[Upadhyay et al. 2025](https://doi.org/10.1186/s12711-025-01009-6) (their Fig.
+3d), a homozygous-polled Holstein bull with a horned calf, and add the dam and
+the calf on the same axis. Where each falls short is said in its step.
 
 ### Phase the panel's haplotypes around POLLED
 
@@ -194,8 +198,11 @@ over the 2 Mb around the locus gives one multi-sample VCF:
 
 ```bash
 # bams.txt lists one BAM per animal; -q and -Q drop reads and bases under
-# mapping and base quality 20
-bcftools mpileup -Ou -f bosTau9.fa.gz -r chr1:1570001-3570000 -q 20 -Q 20 \
+# mapping and base quality 20; UCSC's FASTA is plain gzip, so recompress it
+# with bgzip for samtools to index
+gzip -dc bosTau9.fa.gz | bgzip >bosTau9.bgz.fa.gz
+samtools faidx bosTau9.bgz.fa.gz
+bcftools mpileup -Ou -f bosTau9.bgz.fa.gz -r chr1:1570001-3570000 -q 20 -Q 20 \
   --ignore-RG -b bams.txt | bcftools call -m -v -Ob -o calls.bcf
 ```
 
@@ -229,6 +236,8 @@ and a samples table naming the allele each haplotype carries:
 name	haplotype	animal_alleles	breed	breed_horns
 Holstein RM5804 b	Pf	Pf/p	Holstein	both
 ```
+
+The haplotype and `breed_horns` columns are what the figures facet on.
 
 Neither panel records an animal's horns, so `breed_horns` is the breed's
 standard (polled, horned or both), not the animal's. Compress and index each
@@ -326,10 +335,10 @@ build script prints them):
 
 This is the paper's result: the common haplotype is in nearly all polled
 haplotypes and in horned ones too, so the chip cannot call the allele. Two
-things differ. Medugorac et al. compared 162 homozygous-polled animals with
-horned controls; this panel records no horns per animal, so the association
-itself is not repeated. And that the haplotype is bosTau9's reference alleles is
-read off this figure; the paper does not say it.
+things differ. Medugorac et al. compared polled animals with horned controls;
+this panel records no horns per animal, so the association itself is not
+repeated. And that the haplotype is bosTau9's reference alleles is read off this
+figure; the paper does not say it.
 
 ### Load the same haplotypes at every SNP
 
@@ -392,7 +401,9 @@ the sire HF964, Pf/Pf by genotype, the dam HF963, p/p, and their horned calf
 HF962. A Pf/Pf animal has the 80,128 bp segment four times and its flanks twice,
 so its depth over the segment should be about twice its flanks'. Align each
 animal's reads to the whole genome, so that a read from elsewhere cannot pile
-onto the locus:
+onto the locus. The build script streams each run's FASTQ and keeps reads that
+hit the 700 kb around the locus, since ENA serves these runs as whole-genome
+FASTQ only:
 
 <!-- from: scripts/build_bovine_polled_reads.sh -->
 
@@ -410,10 +421,6 @@ Index it; the hosted copies, like the track below, use a CSI index:
 ```bash
 samtools index -c reads.bam
 ```
-
-The build script first streams each run's FASTQ past the 700 kb around the locus
-and keeps only the reads that hit it, since ENA serves these runs as
-whole-genome FASTQ only.
 
 ### Load the trio's reads as coverage over the duplication
 
@@ -447,8 +454,9 @@ animals compare. Split reads draw as arcs over the coverage, with their counts:
 
 Add `bovine_polled_ont_HF963` (the dam, p/p) and `bovine_polled_ont_HF962` (the
 horned calf) the same way, with their IDs in place of `HF964` in the `trackId`,
-`name` and `uri`. Then open `chr1:2,590,001-2,750,000` with the OMIA track above
-them:
+`name` and `uri`, and `(dam, p/p)` or `(horned calf, p/p)` in place of
+`(sire, Pf/Pf)` in the `name`. Then open `chr1:2,590,001-2,750,000` with the
+OMIA track above them:
 
 <Figure caption="The sire, dam and calf on one depth axis across the Friesian duplication. The sire's coverage rises over the segment, with one arc spanning it; the dam's and calf's stay flat." src="/img/pangenome/bovine_polled_trio.png" />
 
@@ -470,11 +478,11 @@ chr1:2,707,501-2,710,500 chr1:2,627,801-2,630,800
 <Figure caption="The segment's end, left, beside its start, right. The sire's arc joins the two, and his depth steps up inside the segment on both sides; the dam and calf have no step and no arc." src="/img/pangenome/bovine_polled_joins.png" />
 
 This is Upadhyay et al.'s Fig. 3d, the sire's reads split across the
-duplication's junction. Their account of how the calf's chromosome lost it
-weighs several hypotheses; the calf's reads show the result, a chromosome
-without the duplication, and cannot choose between their H3 and H4. Their second
-trio, a Fleckvieh dam carrying Pc and Pf whose horned calf carries neither, is
-left out: these reads cannot place the crossover the paper proposes.
+duplication's junction. The calf's reads show a chromosome without the
+duplication. They cannot choose between the paper's H3 and H4 for how it was
+lost. Their second trio, a Fleckvieh dam carrying Pc and Pf whose horned calf
+carries neither, is left out: these reads cannot place the crossover the paper
+proposes.
 
 ## Load the graph in your own JBrowse {#load-the-graph}
 
