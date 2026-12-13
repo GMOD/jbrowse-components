@@ -24,6 +24,7 @@ test('a row per source defaults to the pos/neg pair about the origin', () => {
     cuts: [0],
     innerColors: [],
     rampLut: null,
+    rowFade: false,
   })
 })
 

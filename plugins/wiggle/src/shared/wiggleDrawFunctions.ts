@@ -132,16 +132,35 @@ function makeRampFill({
     : undefined
 }
 
+// A cell's faded color by its index: its own band color, else the row's.
 function makeRowFade({
   domainY,
   scaleType,
   symlogConstant,
   rampMid,
   rowFade,
+  source,
 }: RowDraw) {
   return rowFade
-    ? makeRowFadeFn(domainY[0], domainY[1], scaleType, rampMid, symlogConstant)
+    ? rowFadeAt(
+        makeRowFadeFn(
+          domainY[0],
+          domainY[1],
+          scaleType,
+          rampMid,
+          symlogConstant,
+        ),
+        source,
+      )
     : undefined
+}
+
+function rowFadeAt(
+  fade: (score: number, abgr: number) => number,
+  { colorsAbgr, color, featureScores }: SourceRenderData,
+) {
+  const own = normalizedRgbToABGR(...color)
+  return (i: number) => fade(featureScores[i]!, colorsAbgr?.[i] ?? own)
 }
 
 export function drawXYPlot(row: RowDraw & { rgb: string }) {
@@ -223,7 +242,6 @@ export function drawDensity(row: RowDraw & { rgb: string }) {
   const rampFill = makeRampFill(row)
   const rowFade = rampFill ? undefined : makeRowFade(row)
   const colorsAbgr = rampFill ? undefined : source.colorsAbgr
-  const ownAbgr = normalizedRgbToABGR(...source.color)
   const setAbgrFillOnChange = makeAbgrFill(ctx)
   let lastFill = ''
   if (!colorsAbgr && !rampFill && !rowFade) {
@@ -255,7 +273,7 @@ export function drawDensity(row: RowDraw & { rgb: string }) {
         lastFill = fill
       }
     } else if (rowFade) {
-      setAbgrFillOnChange(rowFade(scores[i]!, colorsAbgr?.[i] ?? ownAbgr))
+      setAbgrFillOnChange(rowFade(i))
     } else if (colorsAbgr) {
       setAbgrFillOnChange(colorsAbgr[i]!)
     }
