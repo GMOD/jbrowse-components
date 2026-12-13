@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { reportProblems } from './check-utils.ts'
+import { notebookRunKey, readNotebookRunKeys } from './notebook-figure-keys.ts'
 import { localConfigPath, specFileOwners } from './screenshot-impact.ts'
 import {
   LONG_DELAY_MS,
@@ -44,8 +45,22 @@ const unlisted = [...(await specFileOwners())]
       `${name} (${file}) is not in screenshot-specs.ts's \`specs\`, so nothing renders it`,
   )
 
+// A notebook figure is what the page's fence drew when it was last shot; a
+// fence edited since leaves a figure of code the page no longer shows.
+const runKeys = readNotebookRunKeys()
+const staleNotebooks = specs.flatMap(spec =>
+  spec.mode !== 'notebook'
+    ? []
+    : runKeys[spec.name] === notebookRunKey(spec)
+      ? []
+      : [
+          `${spec.name}: the fence under "## ${spec.heading}" in ${spec.doc} (or the spec's setup, requirements or click) changed since the figure was shot; reshoot it with --filter ${spec.name}`,
+        ],
+)
+
 const problems = [
   ...unlisted,
+  ...staleNotebooks,
   ...validateSpecs(specs),
   ...shadowedSessionTracks(specs, configTrackIds),
   ...sessionSchemaProblems(specs),

@@ -266,6 +266,29 @@ export interface EmbeddedSpec extends CommonSpecFields {
   readyTimeout?: number // ms override for the ready wait (default 30000)
 }
 
+// Run a doc page's python fence in a Jupyter kernel under JupyterLab and
+// screenshot the fence cell's output. The fence is read from the page at capture
+// time, so the figure is what the page's code draws; `setup` runs in a cell
+// above it, standing in for what the reader already holds (their AnnData).
+// check-specs fails when the fence, setup, requirements or click no longer
+// match the run that drew the committed figure (notebook-figures.json).
+//
+// NOTE: like `embedded`, this mode does not run the url mode's `shoot`, so
+// annotations, crop, hideSelectors, tooltip and stages are ignored here.
+export interface NotebookSpec extends CommonSpecFields {
+  mode: 'notebook'
+  // the page under website/docs, and the `## ` heading its fence sits under
+  doc: string
+  heading: string
+  setup: string
+  // pip requirements for the kernel's venv, pinned, JupyterLab included
+  requirements: string[]
+  // a click on the output, in CSS px from its top left; the capture fails
+  // unless the output's images change in answer
+  click?: { x: number; y: number }
+  readyTimeout?: number
+}
+
 // Arrange already-rendered PNGs into one figure. Each `parts` entry is another
 // spec's name; the generator reads its committed static/img/<name>.png after
 // the browser and CLI specs have rendered. A before/after built from two
@@ -288,5 +311,5 @@ export interface ComposeSpec extends BaseSpecFields, FrameLayout {
   annotations?: Annotation[]
 }
 
-export type BrowserScreenshotSpec = SessionUrlSpec | EmbeddedSpec
+export type BrowserScreenshotSpec = SessionUrlSpec | EmbeddedSpec | NotebookSpec
 export type ScreenshotSpec = BrowserScreenshotSpec | CliSpec | ComposeSpec

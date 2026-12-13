@@ -148,6 +148,19 @@ stale local build and reports what it cannot rebuild. What it does not catch:
   holds `GraphGenomeView` (`liveLinks.generated.ts`) intersected with
   `figures.lock`.
 
+## Notebook figures
+
+- **A `mode: 'notebook'` figure runs the page's own python fence** under
+  JupyterLab, so edit the fence on the page, never a copy in the spec. After an
+  edit check-specs fails until the figure is reshot: `notebook-figures.json`
+  holds the run key of the fence each figure drew, and `jb-shoot --publish`
+  brings it back with `figures.lock`.
+- The first shoot on a machine builds the spec's venv under
+  `~/.cache/jbrowse-notebook-figures/`, minutes of pip; later ones reuse it.
+- `click` is CSS px from the output's top left. A click the output does not
+  answer (its images unchanged) fails the capture rather than shooting the
+  frame before it.
+
 ## Protein figures
 
 Heroes are TP53 Y220C and HBB E6V. Machine-local builders are in

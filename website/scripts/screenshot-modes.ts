@@ -6,9 +6,11 @@ import path from 'node:path'
 import { promisify } from 'node:util'
 
 import { commitScreenshot, optimizePng } from './image-pipeline.ts'
+import { recordNotebookRunKey } from './notebook-figure-keys.ts'
 import { arrangeFrames } from './screenshot-arrange.ts'
 import { withFreshPage } from './screenshot-browser.ts'
 import { captureEmbeddedToTemp } from './screenshot-embedded.ts'
+import { captureNotebookToTemp, notebookVenv } from './screenshot-notebook.ts'
 import {
   diffThreshold,
   forceCommit,
@@ -26,6 +28,7 @@ import type {
   BrowserScreenshotSpec,
   CliSpec,
   ComposeSpec,
+  NotebookSpec,
   ScreenshotSpec,
 } from './screenshot-specs.ts'
 import type { Page } from 'puppeteer'
@@ -133,11 +136,29 @@ const compose: Renderer<ComposeSpec> = {
   commit: commitToOutDir,
 }
 
+// The run key goes into notebook-figures.json with the figure, so check-specs
+// can tell when the page's fence moved past it.
+const notebook: Renderer<NotebookSpec> = {
+  // the venv first: minutes of pip with a page open read as a dead page
+  async render(spec, suffix) {
+    await notebookVenv(spec.requirements)
+    return withFreshPage(spec, page =>
+      captureNotebookToTemp(page, spec, suffix),
+    )
+  },
+  commit(spec, renderPath) {
+    const result = commitToOutDir(spec, renderPath)
+    recordNotebookRunKey(spec)
+    return result
+  },
+}
+
 const renderers: { [M in Mode]: Renderer<SpecOf<M>> } = {
   url: inBrowser((page, spec, suffix) =>
     renderUrlSpecToTemp(page, spec, servePort, suffix),
   ),
   embedded: inBrowser(captureEmbeddedToTemp),
+  notebook,
   cli,
   compose,
 }

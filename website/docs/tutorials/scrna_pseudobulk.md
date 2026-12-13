@@ -499,7 +499,8 @@ from ipywidgets import Output, VBox
 from jbrowse_anywidget import LinearGenomeView
 
 # adata: the labeled AnnData, with a UMAP and each cell's label in
-# obs["cell_type"]; the build script below writes it as out/pbmc5k_scrna.h5ad.
+# obs["cell_type"]; the build script below writes it as out/pbmc5k_scrna.h5ad,
+# and https://jbrowse.org/demos/scrna_pbmc5k/pbmc5k_scrna.h5ad is a copy.
 # The tracks and plugins come from the hosted demo config, and the UMAP takes
 # its colors from the pooled track's rows
 CONFIG = "https://jbrowse.org/code/jb2/main/test_data/scrna_pbmc5k/config.json"

@@ -8,6 +8,7 @@ export type {
   CommonSpecFields,
   ComposeSpec,
   EmbeddedSpec,
+  NotebookSpec,
   ScreenshotAction,
   ScreenshotSpec,
   ScreenshotStage,

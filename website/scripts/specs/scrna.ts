@@ -127,4 +127,36 @@ export const scrnaSpecs: ScreenshotSpec[] = [
     liveLabel: 'Open the example',
     diffThreshold: 0.02,
   },
+  // The page's notebook fence, run under JupyterLab on the build's AnnData,
+  // then a click on the MS4A1 transcript, which recolors the UMAP by it.
+  {
+    mode: 'notebook',
+    name: 'scrna/umap_notebook',
+    doc: 'tutorials/scrna_pseudobulk.md',
+    heading: 'Color the UMAP by a clicked gene in a notebook',
+    setup: [
+      'import urllib.request',
+      '',
+      'import scanpy as sc',
+      '',
+      'urllib.request.urlretrieve(',
+      '    "https://jbrowse.org/demos/scrna_pbmc5k/pbmc5k_scrna.h5ad",',
+      '    "pbmc5k_scrna.h5ad",',
+      ')',
+      'adata = sc.read_h5ad("pbmc5k_scrna.h5ad")',
+    ].join('\n'),
+    requirements: [
+      'numpy==2.2.*',
+      'numba==0.61.*',
+      'scanpy==1.11.*',
+      'jupyterlab==4.*',
+      'ipywidgets==8.*',
+      'jbrowse-anywidget @ git+https://github.com/GMOD/jbrowse-anywidget@4d3a228b2c41f4aeed8333088ff9a7aa882d3d66',
+    ],
+    // the transcript's first exon block in the gene track's top row
+    click: { x: 450, y: 568 },
+    viewportWidth: 1400,
+    viewportHeight: 2000,
+    readyTimeout: 300000,
+  },
 ]
