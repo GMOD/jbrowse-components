@@ -1,6 +1,6 @@
 ---
 name: view-owned-synthetic-assemblies
-description: A comparative view's synthetic assembly lives in `session.temporaryAssemblies`, a list that outlives its owner. Three ways of moving it onto the owner each broke something. Parked 2026-11-09 with no open bug; the untried fourth keeps the list and derives only the removal.
+description: A comparative view's synthetic assembly lives in `session.temporaryAssemblies`, a list that outlives its owner. Three ways of moving it onto the owner each broke something. Parked 2026-11-09 with no open bug, though one was fixed in the release path since; the untried fourth keeps the list and derives only the removal.
 ---
 
 # View-owned synthetic assemblies
@@ -9,8 +9,11 @@ A read-vs-ref launch and a multi-way lane synthesize an assembly into
 `session.temporaryAssemblies`, which outlives its owner; hence
 `releaseTemporaryAssemblies` from both `beforeDetach` and `beforeDestroy`, the
 lane refcount in `laneHolders.ts`, `installLaneAssemblies` and
-`namesTemporaryAssembly`'s guards. Parked by Colin 2026-11-09: a cleanup with no
-user-visible bug. Put a design before an adversarial reviewer first.
+`namesTemporaryAssembly`'s guards. Parked by Colin 2026-11-09 as a cleanup with
+no user-visible bug; since then `881edadc54` fixed one in `laneHolders.ts`, where
+hiding a multi-way track after a re-anchor onto a described lane released the
+assembly the new view stood on. Put a design before an adversarial reviewer
+first.
 
 A replacement keeps all four of these:
 
