@@ -14944,7 +14944,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "x-closed": true,
           "properties": {
             "field": {
-              "description": "score for the plotted value through scale, source for each subtrack in its row color; unset, a written scale maps score and an empty color source.",
+              "description": "score for the plotted value through scale, source for each subtrack in its row color, faded from white at the origin by the score on a heatmap; unset, a written scale maps score and an empty color source.",
               "default": "",
               "if": {
                 "type": "null"

@@ -26,6 +26,8 @@ names, or `source`, the subtrack.
 `source` paints each subtrack its row color, its `rows.colors` entry, else the
 file's `color`, else a palette color where several share one plot, on both
 sides of the `origin`; a subtrack with none paints the score's pair. A
+heatmap fades each row from white at the `origin` to its color across the
+y domain, so lightness carries the score and hue the subtrack. A
 color writing nothing does the same on bars, points and lines, so a lone
 BigWig keeps its pair, and a heatmap ramps the score. A wiggle colors per
 signal rather than per feature, so a `jexl:` callback over a feature has
@@ -90,7 +92,7 @@ A setting written to it replaces it whole: a member left out returns to its defa
 <!-- prettier-ignore -->
 | Slot | Description |
 | --- | --- |
-| <span id="slot-field">**field**</span><br>[`stringEnum`](/docs/config_guides/slot_types#stringenum) ('', 'score', 'source') = <code>''</code> | `score` for the plotted value, through `scale`; `source` for each subtrack's row color, which reads no `scale`. Unset, a color writing a `scale` maps `score`, and one writing nothing maps `source` on bars, points and lines and `score` on a heatmap. |
+| <span id="slot-field">**field**</span><br>[`stringEnum`](/docs/config_guides/slot_types#stringenum) ('', 'score', 'source') = <code>''</code> | `score` for the plotted value, through `scale`; `source` for each subtrack's row color, which reads no `scale`, and which a heatmap fades from white at the `origin` by the score. Unset, a color writing a `scale` maps `score`, and one writing nothing maps `source` on bars, points and lines and `score` on a heatmap. |
 | <span id="slot-value">**value**</span><br>[`maybeColor`](/docs/config_guides/slot_types#the-maybe-types) | One CSS color for every mark, a density cell included, so a heatmap under one is a flat strip. Unset, the display paints the pair about the `origin`, and several sources sharing one plot box each paint their row color. |
 | <span id="slot-scale">**scale**</span><br>[WiggleColorScale sub-schema](#slot-scaletype) | The scale from the score to a color. `threshold` paints each band between two of its cuts, solid, on every mark; `linear` runs `range`, else `scheme`, else viridis across the y domain through `encoding.y.scale.type`, with `domainMid` at the middle stop, coloring each bar, point and density cell by its score; a one-color `range` paints flat, so one color is `value`. With `type` unset, `range` is the pair about the `origin`: a threshold on bars, points and lines, and on a heatmap a ramp through white at the origin. |
 | <span id="slot-legend">**legend**</span><br>[WiggleColorLegend sub-schema](#slot-legendtitle) | The key this channel draws. No `descending`: wiggle builds its own threshold key around its cuts. |

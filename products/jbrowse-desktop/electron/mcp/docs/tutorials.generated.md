@@ -950,13 +950,14 @@ Aggregate single-cell RNA and ATAC into per-cell-type coverage BigWigs, with a r
 
 Page: https://jbrowse.org/jb2/docs/tutorials/scrna_pseudobulk/
 
+- https://cf.10xgenomics.com/samples/cell-arc/1.0.0/pbmc_granulocyte_sorted_3k/pbmc_granulocyte_sorted_3k_atac_fragments.tsv.gz
 - https://cf.10xgenomics.com/samples/cell-exp/3.0.2/5k_pbmc_v3/5k_pbmc_v3_possorted_genome_bam.bam
 - https://jbrowse.org/code/jb2/main/test_data/config_demo.json
 - https://jbrowse.org/code/jb2/main/test_data/scrna_pbmc5k/config.json
 - https://jbrowse.org/demos/alphagenome2_singlecell/config.json
-- https://jbrowse.org/demos/alphagenome2_singlecell/pbmc/CD8_Memory.bw
-- https://jbrowse.org/demos/alphagenome2_singlecell/pbmc/CD8_Naive.bw
-- https://jbrowse.org/demos/alphagenome2_singlecell/pbmc/Naive_B.bw
+- https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/B.predicted.bw
+- https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/CD8_T.predicted.bw
+- https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/NK.predicted.bw
 - https://jbrowse.org/demos/scatac_pbmc5k/CD8_Memory.bw
 - https://jbrowse.org/demos/scatac_pbmc5k/CD8_Naive.bw
 - https://jbrowse.org/demos/scatac_pbmc5k/Naive_B.bw
@@ -1050,7 +1051,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/synteny_visualization/
 - https://hgdownload.soe.ucsc.edu/hubs/GCF/000/982/695/GCF_000982695.1/GCF_000982695.1.fa.gz
 - https://hgdownload.soe.ucsc.edu/hubs/GCF/025/998/455/GCF_025998455.1/GCF_025998455.1.fa.gz
 - https://jbrowse.org/demos/hpylori/26695_vs_chc155.pif.gz
-- https://jbrowse.org/demos/hpylori/26695_vs_chc155.pif.gz.tbi
 - https://jbrowse.org/demos/hpylori/config.json
 - https://jbrowse.org/hubs/genark/GCF/000/307/795/GCF_000307795.1/GCF_000307795.1_ASM30779v1_genomic.gff.gz
 - https://jbrowse.org/hubs/genark/GCF/000/307/795/GCF_000307795.1/GCF_000307795.1_ASM30779v1_genomic.gff.gz.csi
