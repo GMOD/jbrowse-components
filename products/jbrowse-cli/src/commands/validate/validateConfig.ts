@@ -351,7 +351,6 @@ function checkTrack(
       report,
       manifest,
     )
-    checkPairwiseAssemblies(track.adapter, manifest, `${where}.adapter`, report)
   }
   const textSearching = track.textSearching
   if (isRecord(textSearching)) {
@@ -381,33 +380,6 @@ function checkTrack(
     }
   }
   warnDisplayDefaults(track, manifest, where, report, ctx)
-}
-
-// A pairwise synteny adapter reads its query and target off its own config,
-// never the track's, so one that names neither fails every request with
-// AssemblyNotInAdapterError while the schema accepts it.
-function checkPairwiseAssemblies(
-  adapter: unknown,
-  manifest: ConfigManifest,
-  where: string,
-  report: Report,
-) {
-  if (isRecord(adapter) && typeof adapter.type === 'string') {
-    const slots = typeEntry(manifest.adapters, adapter.type)?.[1].slots ?? []
-    const takesPair =
-      slots.some(s => s.name === 'queryAssembly') &&
-      slots.some(s => s.name === 'targetAssembly')
-    const namesPair =
-      (Array.isArray(adapter.assemblyNames) &&
-        adapter.assemblyNames.length >= 2) ||
-      (!!adapter.queryAssembly && !!adapter.targetAssembly)
-    if (takesPair && !namesPair) {
-      report.error(
-        where,
-        `${adapter.type} names no query and target assemblies, so every request fails with "is not one this adapter aligns": give the adapter "assemblyNames" [query, target], or "queryAssembly" and "targetAssembly"`,
-      )
-    }
-  }
 }
 
 // Warns on a display entry whose type its track removes on load, and says
