@@ -34,9 +34,6 @@ _Rhg1_ with the resistant _Rhg4_ allele of _GmSHMT08_. We:
 - `minimap2`, `samtools` and `htslib` (`bgzip`, `tabix`), to
   [align your own lines](#repeat-it-on-your-own-files)
 - `vcftools` and `plink`, for Fst and LD on your own VCF
-- to [reproduce the hosted files](#reproduce-it-end-to-end) also NCBI
-  `datasets`, `fastq-dump` (sra-tools), `bcftools`, `bedGraphToBigWig` and
-  Python with `msprime`
 
 <!-- BEGIN GENERATED TUTORIAL_INSTALL minimap2,samtools,htslib,vcftools,plink -->
 
@@ -369,7 +366,8 @@ plink --vcf region.vcf.gz --allow-extra-chr --double-id --r2 --ld-window 99999 -
 
 ## Reproduce it end to end
 
-The three scripts build the hosted files:
+The three scripts build the hosted files; each checks for the tools it needs and
+names any that is missing:
 
 - `build_soybean_cn_locus.sh` fetches the Jack, Peking and Williams 82
   assemblies, aligns them over _Rhg1_, streams each line's reads from the SRA
