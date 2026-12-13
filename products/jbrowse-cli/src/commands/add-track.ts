@@ -69,7 +69,7 @@ const options = {
     type: 'string',
     short: 'a',
     description:
-      'Assembly name or names for track as comma separated string. For pairwise synteny tracks the order is query,target (reverse of minimap2/nucmer argument order); for the multi-genome PAF adapters (MultiGenomePAFAdapter/MultiGenomeIndexedPAFAdapter) list every assembly the file covers, in any order',
+      'Assembly name or names for track as comma separated string. For pairwise synteny tracks the order is query,target (reverse of minimap2/nucmer argument order); for a PAF or PIF with PanSN-prefixed sequence names list every assembly the file covers, in any order',
   },
   category: {
     type: 'string',
@@ -164,10 +164,10 @@ const notes =
   'BigWig files/URLs, or a .json file with an array of BigWig locations or ' +
   'subadapter objects (each with its own name/color/group). With --load, ' +
   'local list entries are copied like any other track file.\n\n' +
-  'For pairwise synteny adapters (PAF/Delta/Chain) --assemblyNames is ' +
-  'query,target — the reverse of the minimap2/nucmer input order. For the ' +
-  'multi-genome PAF adapters (MultiGenomePAFAdapter, MultiGenomeIndexedPAFAdapter) it is ' +
-  'instead the full list of assemblies the file covers, in any order.'
+  'For pairwise synteny files (PAF/PIF/Delta/Chain) --assemblyNames is ' +
+  'query,target — the reverse of the minimap2/nucmer input order. For a ' +
+  'PAF or PIF whose sequence names carry PanSN prefixes (sample#hap#contig) ' +
+  'it is instead every assembly the file covers, in any order.'
 
 const examples = [
   '# copy /path/to/my.bam and /path/to/my.bam.bai to current directory and adds track to config.json',

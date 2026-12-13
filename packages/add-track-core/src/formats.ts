@@ -287,7 +287,7 @@ export const formats: FormatEntry[] = [
     regex: /\.pif\.b?gz$/i,
     spec: {
       kind: 'indexed',
-      adapterType: 'PairwiseIndexedPAFAdapter',
+      adapterType: 'PIFAdapter',
       locField: 'pifGzLocation',
       suffix: '.tbi',
       indexType: 'TBI',
@@ -455,31 +455,6 @@ export const formats: FormatEntry[] = [
       locField: 'mcscanAnchorsLocation',
     },
   },
-  // #region alsoReads
-  {
-    // a multi-genome PAF looks like any `.paf`; the assembly list and the PanSN
-    // mapping come from its add-track form
-    spec: {
-      kind: 'single',
-      adapterType: 'MultiGenomePAFAdapter',
-      locField: 'pafLocation',
-    },
-    // read as pairwise it attributes one genome's contigs to another rather
-    // than merely dropping them
-    alsoReads: /\.paf(\.b?gz)?$/i,
-  },
-  // #endregion
-  {
-    // likewise a multi-genome PIF against a pairwise one
-    spec: {
-      kind: 'indexed',
-      adapterType: 'MultiGenomeIndexedPAFAdapter',
-      locField: 'pifGzLocation',
-      suffix: '.tbi',
-      indexType: 'TBI',
-    },
-    alsoReads: /\.pif\.gz$/i,
-  },
   {
     spec: {
       kind: 'single',
@@ -488,6 +463,7 @@ export const formats: FormatEntry[] = [
     },
     alsoReads: /\.blocks$/i,
   },
+  // #region alsoReads
   {
     spec: {
       kind: 'single',
@@ -497,6 +473,7 @@ export const formats: FormatEntry[] = [
     // blast -outfmt 6 has no settled extension, and `.out` is MashMap's
     alsoReads: /\.(tsv|tab|blast|out)(\.gz)?$/i,
   },
+  // #endregion
 ]
 
 /**

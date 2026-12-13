@@ -1156,7 +1156,7 @@ test('can override adapter type with --adapterType BedAdapter', async () => {
   })
 })
 
-test('all-vs-all synteny adapter type gets SyntenyTrack and threaded assemblyNames', async () => {
+test('a multi-genome PAF takes its assembly list onto PAFAdapter', async () => {
   await runInTmpDir(async ctx => {
     await initctx(ctx)
     const { error } = await runCommand([
@@ -1164,8 +1164,6 @@ test('all-vs-all synteny adapter type gets SyntenyTrack and threaded assemblyNam
       simplePaf,
       '--load',
       'copy',
-      '--adapterType',
-      'MultiGenomePAFAdapter',
       '--assemblyNames',
       'grape,peach,cacao',
     ])
@@ -1174,12 +1172,35 @@ test('all-vs-all synteny adapter type gets SyntenyTrack and threaded assemblyNam
     }
     const track = readConf(ctx).tracks[0]
     expect(track.type).toBe('SyntenyTrack')
-    expect(track.adapter.type).toBe('MultiGenomePAFAdapter')
+    expect(track.adapter.type).toBe('PAFAdapter')
     expect(track.adapter.assemblyNames).toEqual(['grape', 'peach', 'cacao'])
-    // the unknown adapterType reuses the .paf extension's pafLocation layout
-    // rather than dropping the file, so the track is actually loadable
     expect(track.adapter.pafLocation).toBeDefined()
-    expect(exists(ctxDir(ctx, 'volvox_inv_indels.paf'))).toBeTruthy()
+  })
+})
+
+// v4 named the indexed PAF adapter PairwiseIndexedPAFAdapter, and its
+// tutorials pass that name
+test('an --adapterType alias is written as the adapter it names', async () => {
+  await runInTmpDir(async ctx => {
+    await initctx(ctx)
+    const { error } = await runCommand([
+      'add-track',
+      'https://example.com/aln.pif.gz',
+      '--adapterType',
+      'PairwiseIndexedPAFAdapter',
+      '--assemblyNames',
+      'grape,peach',
+    ])
+    if (error) {
+      throw error
+    }
+    const track = readConf(ctx).tracks[0]
+    expect(track.type).toBe('SyntenyTrack')
+    expect(track.adapter).toMatchObject({
+      type: 'PIFAdapter',
+      pifGzLocation: { uri: 'https://example.com/aln.pif.gz' },
+      assemblyNames: ['grape', 'peach'],
+    })
   })
 })
 

@@ -1,26 +1,28 @@
 import { AssemblySelector } from '@jbrowse/core/ui'
 import { getSession, useAddTrackFields } from '@jbrowse/core/util'
+import { Button } from '@mui/material'
 import { observer } from 'mobx-react'
 
 import type { AddTrackComponentModel } from '@jbrowse/core/util'
 
-interface PairForm {
-  queryAssembly: string
-  targetAssembly: string
+// The list goes on the track as well as the adapter: a synteny view only
+// offers tracks that cover every assembly it displays (filterTracks), so a
+// track left listing just the assembly the widget was opened on never appears
+// in the view it was made for.
+function contribute({ assemblyNames }: { assemblyNames: string[] }) {
+  return { trackConfig: { assemblyNames, adapter: { assemblyNames } } }
 }
 
-// The pair goes on the track as well as the adapter: a synteny view only offers
-// tracks that cover every assembly it displays (filterTracks), so a track left
-// listing just the assembly the widget was opened on never appears in the view
-// it was made for.
-function contribute({ queryAssembly, targetAssembly }: PairForm) {
-  return {
-    trackConfig: {
-      assemblyNames: [queryAssembly, targetAssembly],
-      adapter: { queryAssembly, targetAssembly },
-    },
-  }
-}
+// A two-genome file reads as [query, target]. A file whose sequence names
+// carry PanSN prefixes reads by name, so it may list more assemblies, in any
+// order; an assembly named other than its prefix is mapped with the
+// assemblyNameToPanSN slot in the config editor.
+const label = (idx: number) =>
+  idx === 0
+    ? 'Query assembly'
+    : idx === 1
+      ? 'Target assembly'
+      : `Assembly ${idx + 1}`
 
 const ComparativeAddTrackComponent = observer(
   function ComparativeAddTrackComponent({
@@ -34,34 +36,54 @@ const ComparativeAddTrackComponent = observer(
       model,
       'ComparativeAddTrackComponent',
       {
-        queryAssembly: defaultAsm,
-        targetAssembly: session.assemblies[1]?.name ?? defaultAsm,
+        assemblyNames: [defaultAsm, session.assemblies[1]?.name ?? defaultAsm],
       },
       contribute,
     )
+    const { assemblyNames } = form
 
     return (
       <>
-        <AssemblySelector
-          session={session}
-          label="Query assembly"
-          helperText=""
-          selected={form.queryAssembly}
-          onChange={asm => {
-            update({ queryAssembly: asm })
+        {assemblyNames.map((assemblyName, idx) => (
+          // eslint-disable-next-line @eslint-react/no-array-index-key -- list position is the identity; assemblies can repeat while the user edits
+          <div key={idx}>
+            <AssemblySelector
+              session={session}
+              label={label(idx)}
+              helperText=""
+              selected={assemblyName}
+              onChange={asm => {
+                update({
+                  assemblyNames: assemblyNames.map((a, i) =>
+                    i === idx ? asm : a,
+                  ),
+                })
+              }}
+              fullWidth
+            />
+            {idx >= 2 ? (
+              <Button
+                size="small"
+                onClick={() => {
+                  update({
+                    assemblyNames: assemblyNames.filter((_, i) => i !== idx),
+                  })
+                }}
+              >
+                Remove
+              </Button>
+            ) : null}
+          </div>
+        ))}
+        <Button
+          variant="outlined"
+          style={{ marginTop: 10 }}
+          onClick={() => {
+            update({ assemblyNames: [...assemblyNames, defaultAsm] })
           }}
-          fullWidth
-        />
-        <AssemblySelector
-          session={session}
-          label="Target assembly"
-          helperText=""
-          selected={form.targetAssembly}
-          onChange={asm => {
-            update({ targetAssembly: asm })
-          }}
-          fullWidth
-        />
+        >
+          Add assembly
+        </Button>
       </>
     )
   },

@@ -38,10 +38,14 @@ test('a relative summary-statistics URL with a token opens as GWASAdapter', () =
   ).toMatchObject({ adapterType: 'GWASAdapter' })
 })
 
-test.each(['aln.paf', 'aln.paf.gz', 'aln.paf.bgz'])(
-  '%s is offered as a multi-genome PAF beside the pairwise PAFAdapter',
-  name => {
-    expect(matchFormat(name)?.spec).toMatchObject({ adapterType: 'PAFAdapter' })
-    expect(tableAlsoReads('MultiGenomePAFAdapter', name)).toBe(true)
+test.each([
+  ['aln.paf', 'PAFAdapter'],
+  ['aln.paf.gz', 'PAFAdapter'],
+  ['aln.pif.gz', 'PIFAdapter'],
+])(
+  '%s guesses %s, which reads a multi-genome file too',
+  (name, adapterType) => {
+    expect(matchFormat(name)?.spec).toMatchObject({ adapterType })
+    expect(tableAlsoReads('PAFAdapter', name)).toBe(false)
   },
 )

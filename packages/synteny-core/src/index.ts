@@ -13,7 +13,6 @@ export type {
   RegionIndexEntry,
 } from './bpRegionIndex.ts'
 export {
-  multiGenomePAFTypes,
   mcscanBlocksTypes,
   mcscanTypes,
   pairwiseTypes,

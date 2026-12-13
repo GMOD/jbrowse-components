@@ -7,9 +7,7 @@ export const syntenyTypes = [
   'MCScanAnchorsAdapter',
   'MCScanSimpleAnchorsAdapter',
   'MCScanBlocksAdapter',
-  'PairwiseIndexedPAFAdapter',
-  'MultiGenomePAFAdapter',
-  'MultiGenomeIndexedPAFAdapter',
+  'PIFAdapter',
   'MultiPairwiseSyntenyAdapter',
 ]
 
@@ -19,7 +17,7 @@ export const pairwiseTypes = [
   'DeltaAdapter',
   'MashMapAdapter',
   'BlastTabularAdapter',
-  'PairwiseIndexedPAFAdapter',
+  'PIFAdapter',
 ]
 
 export const mcscanTypes = [
@@ -31,8 +29,3 @@ export const mcscanTypes = [
 // view, so their add-track forms collect an assembly list rather than a single
 // query/target pair
 export const mcscanBlocksTypes = ['MCScanBlocksAdapter']
-
-export const multiGenomePAFTypes = [
-  'MultiGenomePAFAdapter',
-  'MultiGenomeIndexedPAFAdapter',
-]

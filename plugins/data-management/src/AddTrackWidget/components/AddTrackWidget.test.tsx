@@ -222,8 +222,21 @@ test('synteny add-track component seeds query/target assemblies into the config'
     expect(model.mixinData.adapter).toBeDefined()
   })
   expect(model.getTrackConfig(Date.now())?.adapter).toMatchObject({
-    queryAssembly: 'volMyt1',
-    targetAssembly: 'volMyt1',
+    assemblyNames: ['volMyt1', 'volMyt1'],
+  })
+})
+
+// a PanSN-named PAF aligns any number of genomes, so the pair grows a list
+test('Add assembly lists a third assembly on the track and the adapter', async () => {
+  const { model } = getSession()
+  model.setTrackData({ uri: 'all_vs_all.paf', locationType: 'UriLocation' })
+  const { findByText } = render(<ConfirmTrack model={model} />)
+  fireEvent.click(await findByText('Add assembly'))
+  await waitFor(() => {
+    expect(model.getTrackConfig(Date.now())).toMatchObject({
+      assemblyNames: ['volMyt1', 'volMyt1', 'volMyt1'],
+      adapter: { assemblyNames: ['volMyt1', 'volMyt1', 'volMyt1'] },
+    })
   })
 })
 
@@ -237,16 +250,14 @@ test('a chosen synteny pair survives the picker unmounting', async () => {
     expect(model.mixinData.adapter).toBeDefined()
   })
   model.setWorkflowForm('ComparativeAddTrackComponent', {
-    queryAssembly: 'volMyt1',
-    targetAssembly: 'other',
+    assemblyNames: ['volMyt1', 'other'],
   })
   first.unmount()
 
   render(<ConfirmTrack model={model} />)
   await waitFor(() => {
     expect(model.getTrackConfig(Date.now())?.adapter).toMatchObject({
-      queryAssembly: 'volMyt1',
-      targetAssembly: 'other',
+      assemblyNames: ['volMyt1', 'other'],
     })
   })
 })
@@ -316,31 +327,31 @@ test('TextIndexingConfig adds a trimmed value on Enter and de-duplicates', () =>
 
 // The extension guess is first-match-wins, so where two adapters read one
 // extension the loser is reachable only by knowing its name in a dropdown of
-// every adapter JBrowse has. A `.paf` resolves to the pairwise PAFAdapter, and
-// an all-vs-all file read that way attributes one genome's contigs to another,
-// so the form has to say the other reading exists — on the field, since nobody
-// opens a dropdown they have no reason to think holds a better answer.
+// every adapter JBrowse has. A `.out` resolves to MashMap, and BLAST writes
+// the same extension, so the form has to say the other reading exists — on the
+// field, since nobody opens a dropdown they have no reason to think holds a
+// better answer.
 test('a file two adapters can read says so on the adapter field', () => {
   const { model } = getSession()
-  model.setTrackData({ uri: 'all_vs_all.paf', locationType: 'UriLocation' })
+  model.setTrackData({ uri: 'hits.out', locationType: 'UriLocation' })
   const { getByText } = render(<ConfirmTrack model={model} />)
 
   expect(
-    getByText(/This file can also be read as.*Multi-genome PAF adapter/),
+    getByText(/This file can also be read as.*Tabular BLAST output adapter/),
   ).toBeTruthy()
 })
 
 test('the alternative is also pulled to the top of the dropdown', async () => {
   const { model } = getSession()
-  model.setTrackData({ uri: 'all_vs_all.paf', locationType: 'UriLocation' })
+  model.setTrackData({ uri: 'hits.out', locationType: 'UriLocation' })
   const { getByRole, findByRole } = render(<ConfirmTrack model={model} />)
 
   fireEvent.mouseDown(getByRole('combobox', { name: 'Adapter type' }))
   const listbox = within(await findByRole('listbox'))
   expect(listbox.getByText('Also reads this file')).toBeTruthy()
   // picking it re-guesses through the existing adapterHint path
-  fireEvent.click(listbox.getAllByText('Multi-genome PAF adapter')[0]!)
-  expect(model.trackAdapter?.type).toBe('MultiGenomePAFAdapter')
+  fireEvent.click(listbox.getAllByText('Tabular BLAST output adapter')[0]!)
+  expect(model.trackAdapter?.type).toBe('BlastTabularAdapter')
 })
 
 // the ordinary case, which is nearly every file: only a handful of adapters
@@ -356,8 +367,8 @@ test('an unambiguous file says nothing extra', () => {
 // the adapter that IS the alternative must not offer itself
 test('the chosen adapter is not listed as an alternative to itself', () => {
   const { model } = getSession()
-  model.setTrackData({ uri: 'all_vs_all.paf', locationType: 'UriLocation' })
-  model.setAdapterHint('MultiGenomePAFAdapter')
+  model.setTrackData({ uri: 'hits.out', locationType: 'UriLocation' })
+  model.setAdapterHint('BlastTabularAdapter')
   const { queryByText } = render(<ConfirmTrack model={model} />)
 
   expect(queryByText(/can also be read as/)).toBeNull()
@@ -376,15 +387,13 @@ test('an unclaimed extension still names the adapter that reads it', () => {
   ).toBeTruthy()
 })
 
-test('a multi-genome PIF is offered alongside the pairwise guess', () => {
+test('a PIF guesses the one adapter that reads it either way', () => {
   const { model } = getSession()
   model.setTrackData({ uri: 'ava.pif.gz', locationType: 'UriLocation' })
-  const { getByText } = render(<ConfirmTrack model={model} />)
+  const { queryByText } = render(<ConfirmTrack model={model} />)
 
-  expect(model.trackAdapter?.type).toBe('PairwiseIndexedPAFAdapter')
-  expect(
-    getByText(/can also be read as.*Multi-genome indexed PAF adapter/),
-  ).toBeTruthy()
+  expect(model.trackAdapter?.type).toBe('PIFAdapter')
+  expect(queryByText(/can also be read as/)).toBeNull()
 })
 
 const localFile = (name: string) => ({
