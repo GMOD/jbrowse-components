@@ -15,11 +15,11 @@
     "ag2_ets2_gradient": "Input gradient of ETS2 expression in ileum macrophage",
     "ag2_ets2_ism": "rs2836882 ISM, ETS2 expression in ileum macrophage, by base mutated to",
     "ag2_ets2_macrophage_by_snp": "Macrophage predicted expression effect per gene, by credible-set SNP",
-    "ag2_pbmc_scatac_predicted": "AlphaGenome 2 predicted scATAC, PBMC cell types (marker loci)",
     "ets2_ibd_credible_set": "IBD credible set at chr21q22",
     "hg38-ncbiRefSeqCurated": "NCBI RefSeq - RefSeq Curated",
-    "pbmc5k_scatac_monocytes_hg38": "Single-cell ATAC pseudobulk, blood monocytes (10x 5k PBMC, SnapATAC2)",
-    "pbmc5k_scatac_pseudobulk_hg38": "Single-cell ATAC pseudobulk by cell type (10x 5k PBMC, SnapATAC2)"
+    "pbmc_multiome_scatac_measured": "Single-cell ATAC by RNA label, measured (10x PBMC Multiome 3k, marker loci)",
+    "pbmc_multiome_scatac_predicted": "AlphaGenome 2 scATAC imputed from each RNA label's cells (10x PBMC Multiome 3k, marker loci)",
+    "pbmc5k_scatac_monocytes_hg38": "Single-cell ATAC pseudobulk, blood monocytes (10x 5k PBMC, SnapATAC2)"
   },
   "https://jbrowse.org/demos/arabidopsis_pangenes/config.json": {
     "Col-0.6909_pangenes": "Col-0.6909 genes, by pan-gene class",
