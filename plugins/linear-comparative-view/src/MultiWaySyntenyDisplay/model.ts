@@ -247,6 +247,7 @@ import {
 import { multiwayBlocks } from './multiwayMarks.ts'
 import {
   drawnPx,
+  layerYSpan,
   packedPx,
   ribbonPickState,
   screenMapOf,
@@ -1871,6 +1872,22 @@ export function stateModelFactory(
       },
       /**
        * #getter
+       * the first lane whose band is on screen, so a scroll inside one band
+       * changes no layer
+       */
+      get firstRowOnScreen() {
+        return self.stackGeometry.rows.findIndex(
+          row => row.bandEnd > self.scrollTop,
+        )
+      },
+      /** #getter */
+      get lastRowOnScreen() {
+        return self.stackGeometry.rows.findLastIndex(
+          row => row.bandStart < self.scrollTop + self.height,
+        )
+      },
+      /**
+       * #getter
        * the first lane whose gutter below is on screen or within a screen of
        * it, so a scroll that brings no gutter near changes no fetch spec
        */
@@ -3079,10 +3096,13 @@ export function stateModelFactory(
           ...self.tickGeometry.layers,
           ...(self.anchorRule ? [self.anchorRule.layer] : []),
           ...this.laneLayerCells.layers,
-          ...lanes.flatMap((_lane, row): MultiWayLayer[] => [
-            { kind: 'glyphs', key: glyphsKey(row), row },
-            { kind: 'glyphs', key: boxesKey(row), row },
-          ]),
+          ...lanes.flatMap(({ bandStart, bandEnd }, row): MultiWayLayer[] => {
+            const ySpan = [bandStart, bandEnd] as const
+            return [
+              { kind: 'glyphs', key: glyphsKey(row), row, ySpan },
+              { kind: 'glyphs', key: boxesKey(row), row, ySpan },
+            ]
+          }),
         ]
       },
       /** #getter */
@@ -3171,19 +3191,26 @@ export function stateModelFactory(
       },
       /**
        * #getter
-       * back to front, each outline immediately over the gutter it traces
+       * the layers of the lanes on screen, back to front, each outline
+       * immediately over the gutter it traces
        */
       get renderLayers(): ReadonlyMap<number, MultiWayLayer> {
+        const { rows } = self.stackGeometry
+        const top = rows[self.firstRowOnScreen]?.bandStart ?? -Infinity
+        const bottom = rows[self.lastRowOnScreen]?.bandEnd ?? Infinity
         const out = new Map<number, MultiWayLayer>()
         for (const layer of self.namedLayers) {
-          out.set(sharedBackendKey(layer.key), layer)
-          const key = outlineKey(layer.key)
-          if (layer.kind === 'ribbons' && self.outlineCells.has(key)) {
-            out.set(sharedBackendKey(key), {
-              kind: 'outline',
-              key,
-              ribbon: layer,
-            })
+          const ySpan = layerYSpan(layer)
+          if (!ySpan || (ySpan[0] < bottom && ySpan[1] > top)) {
+            out.set(sharedBackendKey(layer.key), layer)
+            const key = outlineKey(layer.key)
+            if (layer.kind === 'ribbons' && self.outlineCells.has(key)) {
+              out.set(sharedBackendKey(key), {
+                kind: 'outline',
+                key,
+                ribbon: layer,
+              })
+            }
           }
         }
         return out

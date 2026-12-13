@@ -2,6 +2,7 @@ import { createJBrowseTheme } from '@jbrowse/core/ui'
 import { SimpleFeature } from '@jbrowse/core/util'
 import { ThemeProvider } from '@mui/material'
 import { act, fireEvent, render, screen } from '@testing-library/react'
+import { autorun } from 'mobx'
 
 import { LaneGene } from '../geneGlyph.ts'
 import { createDisplayWithSession, heldSpecs } from '../testEnv.ts'
@@ -178,6 +179,43 @@ test("one lane's header change renders that row alone", async () => {
       .backgroundColor,
   ).toBe('rgb(255, 0, 0)')
   expect(mockRenders.rows).toBe(1)
+})
+
+test('a scrolled stack draws the layers of the lanes on screen, and a scroll inside one band keeps them', async () => {
+  const display = await stackWithGenes()
+  const { rows } = display.stackGeometry
+  const drawnRows = () =>
+    [...display.renderLayers.values()].flatMap(layer =>
+      layer.kind === 'glyphs' && layer.ySpan && layer.row !== undefined
+        ? [layer.row]
+        : [],
+    )
+  let builds = 0
+  const stop = autorun(() => {
+    void display.renderLayers
+    builds++
+  })
+  expect(display.scrollContentHeight).toBeGreaterThan(display.height)
+  expect(display.renderLayers.size).toBeLessThan(display.namedLayers.length)
+  expect(Math.min(...drawnRows())).toBe(0)
+  expect(rows[Math.max(...drawnRows())]!.bandStart).toBeLessThan(display.height)
+  expect(rows[Math.max(...drawnRows()) + 1]!.bandStart).toBeGreaterThanOrEqual(
+    display.height,
+  )
+
+  display.setScrollTop(1)
+  expect(builds).toBe(1)
+
+  display.setScrollTop(display.scrollContentHeight - display.height)
+  expect(builds).toBe(2)
+  expect(Math.max(...drawnRows())).toBe(LANES)
+  expect(rows[Math.min(...drawnRows())]!.bandEnd).toBeGreaterThan(
+    display.scrollTop,
+  )
+  expect([...display.renderLayers.values()].map(layer => layer.kind)).toEqual(
+    expect.arrayContaining(['glyphs', 'ribbons']),
+  )
+  stop()
 })
 
 function laneRows() {

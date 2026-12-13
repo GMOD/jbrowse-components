@@ -79,6 +79,8 @@ export interface GlyphLayer {
   key: string
   /** undefined for the bands, which stay put as the view moves */
   row?: number
+  /** the stack px the layer draws between; undefined draws down the whole stack */
+  ySpan?: readonly [number, number]
 }
 
 /** packed px `x` lands at `scale * x + offset`; a mirror is a negative scale */
@@ -135,6 +137,16 @@ export type MultiWayRenderingBackend = PerRegionRenderingBackend<
   MultiWayCell,
   MultiWayRenderState
 >
+
+/** the stack px a layer draws between; undefined draws down the whole stack */
+export function layerYSpan(layer: MultiWayLayer) {
+  const ribbon = layer.kind === 'outline' ? layer.ribbon : layer
+  return ribbon.kind === 'ribbons'
+    ? ([ribbon.yTop, ribbon.yTop + ribbon.height] as const)
+    : ribbon.kind === 'bars'
+      ? ([ribbon.top, ribbon.top + ribbon.height] as const)
+      : ribbon.ySpan
+}
 
 export function laneMapOf(
   state: Pick<MultiWayRenderState, 'laneMaps'>,
