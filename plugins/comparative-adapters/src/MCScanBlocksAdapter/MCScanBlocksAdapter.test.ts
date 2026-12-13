@@ -795,6 +795,25 @@ describe('mateShape: grouped', () => {
     return { pairwise, grouped, pairwiseLinks, groupedLinks }
   }
 
+  test('a grouped fetch joins the rows its region meets, and no whole pair', async () => {
+    const adapter = makeAdapter(['grape', 'peach', 'cacao'])
+    const grouped = await firstValueFrom(
+      adapter
+        .getFeatures(
+          {
+            refName: 'chr1',
+            start: 0,
+            end: 1000,
+            assemblyName: 'grape',
+          },
+          { mateShape: 'grouped' },
+        )
+        .pipe(toArray()),
+    )
+    expect(grouped.length).toBeGreaterThan(0)
+    expect((await adapter.setup({})).pairRows.size).toBe(0)
+  })
+
   function expectEquivalent({
     pairwise,
     grouped,

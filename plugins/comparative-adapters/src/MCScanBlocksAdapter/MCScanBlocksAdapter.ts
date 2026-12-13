@@ -1,5 +1,5 @@
 import { cachedSetup } from '@jbrowse/core/data_adapters/BaseAdapter'
-import { isFileLocation } from '@jbrowse/core/util'
+import { doesIntersect2, isFileLocation } from '@jbrowse/core/util'
 import { openLocation } from '@jbrowse/core/util/io'
 import { ObservableCreate } from '@jbrowse/core/util/rxjs'
 import { parseAttributeValue } from '@jbrowse/synteny-core'
@@ -15,7 +15,7 @@ import {
   partnerCounts,
   syntenicDepthOf,
 } from '../mcscanUtil.ts'
-import { parseBed, readFiles } from '../util.ts'
+import { getOrCreate, parseBed, readFiles } from '../util.ts'
 
 import type {
   BareFeature,
@@ -183,6 +183,11 @@ function columnsFor(blockAssemblies: string[], assembly: string) {
   return out
 }
 
+interface ColumnRow {
+  rowNum: number
+  gene: BareFeature
+}
+
 // The (query column, mate column) joins a pair draws, one per copy column on
 // either side. A self-comparison takes each unordered pair once: both ends of
 // its join are in the same genome and `makeBlockFeatures` already emits every
@@ -267,6 +272,7 @@ export default class MCScanBlocksAdapter extends ComparativeAdapterBase<MCScanBl
         )
       : undefined
     const partnerCounts = new Map<string, Map<string, number>>()
+    const columnRows = new Map<number, Map<string, ColumnRow[]>>()
     return {
       blockAssemblies,
       bedMaps,
@@ -274,7 +280,66 @@ export default class MCScanBlocksAdapter extends ComparativeAdapterBase<MCScanBl
       rowAttrs,
       pairRows,
       partnerCounts,
+      columnRows,
     }
+  }
+
+  // Each refName's rows in `col` with the gene the BED places there, built
+  // once per column.
+  private columnRows(
+    col: number,
+    setup: Awaited<ReturnType<typeof this.setupPre>>,
+  ) {
+    const { bedMaps, blockLines, columnRows } = setup
+    let byRefName = columnRows.get(col)
+    if (!byRefName) {
+      byRefName = new Map<string, ColumnRow[]>()
+      const bed = bedMaps[col]!
+      for (let rowNum = 0; rowNum < blockLines.length; rowNum++) {
+        const name = blockLines[rowNum]![col]
+        const gene = name === undefined ? undefined : bed.get(name)
+        if (gene) {
+          getOrCreate(byRefName, gene.refName, () => []).push({ rowNum, gene })
+        }
+      }
+      columnRows.set(col, byRefName)
+    }
+    return byRefName
+  }
+
+  // `pairRows` for `rows`, the rows of `colA` that meet a fetch's region,
+  // joined per fetch and held nowhere. A grouped fetch asks one genome against
+  // every other, so through `pairRows` a 26-genome table joined its 32,636
+  // rows 650 times before the first answer: 45 s of an Arabidopsis pangene
+  // stack's load. The rows carry no `syntenicDepth`, which a grouped feature
+  // does not state.
+  private regionPairRows(
+    rows: ColumnRow[],
+    colA: number,
+    colB: number,
+    setup: Awaited<ReturnType<typeof this.setupPre>>,
+  ) {
+    const { bedMaps, blockLines, rowAttrs } = setup
+    const bedB = bedMaps[colB]!
+    const seen = new Set<string>()
+    const joined: BlockRow[] = []
+    for (const { rowNum, gene } of rows) {
+      const cols = blockLines[rowNum]!
+      const nameB = cols[colB]
+      const mate = nameB === undefined ? undefined : bedB.get(nameB)
+      const link = `${cols[colA]}\t${nameB}`
+      if (mate && !seen.has(link)) {
+        seen.add(link)
+        joined.push({
+          a: gene,
+          b: mate,
+          rowNum,
+          strand: gene.strand * mate.strand,
+          attrs: rowAttrs?.[rowNum],
+        })
+      }
+    }
+    return indexBlockRows(joined)
   }
 
   // `partnerCounts` across every column pair of two genomes, built once per
@@ -473,6 +538,7 @@ export default class MCScanBlocksAdapter extends ComparativeAdapterBase<MCScanBl
         opts.mateShape === 'grouped' && opts.targetAssemblyName === undefined
           ? new Map<string, GroupedRow>()
           : undefined
+      const regionRows = new Map<number, ColumnRow[]>()
       for (const mateAssembly of mateAssemblies) {
         const pairs = columnPairs(blockAssemblies, queryAssembly, mateAssembly)
         if (!pairs.length) {
@@ -481,16 +547,36 @@ export default class MCScanBlocksAdapter extends ComparativeAdapterBase<MCScanBl
           )
         }
         for (const [qcol, mcol] of pairs) {
-          const rows = this.pairRows(qcol, mcol, setup)
           if (grouped) {
+            // a self-comparison reads both sides of its pair, so it keeps the
+            // whole join
             collectGroupedRows(
               [queryAssembly, mateAssembly],
               [qcol, mcol],
-              rows,
+              queryAssembly === mateAssembly
+                ? this.pairRows(qcol, mcol, setup)
+                : this.regionPairRows(
+                    getOrCreate(regionRows, qcol, () =>
+                      (
+                        this.columnRows(qcol, setup).get(region.refName) ?? []
+                      ).filter(({ gene }) =>
+                        doesIntersect2(
+                          region.start,
+                          region.end,
+                          gene.start,
+                          gene.end,
+                        ),
+                      ),
+                    ),
+                    qcol,
+                    mcol,
+                    setup,
+                  ),
               region,
               grouped,
             )
           } else {
+            const rows = this.pairRows(qcol, mcol, setup)
             // the columns key the ids apart, so the same source row joined to
             // two different genomes — or to two copy columns of one genome —
             // stays two features
