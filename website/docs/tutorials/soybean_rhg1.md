@@ -1,0 +1,411 @@
+---
+title: Copy number at a resistance locus (soybean Rhg1)
+sidebar_label: Copy number (soybean Rhg1)
+description:
+  Stack three soybean assemblies over the Rhg1 repeat, sort 123 resequenced
+  lines by their read-depth copy number, and set chip genotypes and Rhg4 beside
+  them
+guide_category: Tutorials
+tutorial_category: Structural variation
+---
+
+Most soybean varieties resistant to soybean cyst nematode carry _Rhg1_, a 31 kb
+segment repeated in tandem on chromosome 18. Susceptible lines have one copy;
+resistant lines have several, and how many sets the resistance. We count the
+copies in about 115 resequenced lines from read depth and reproduce
+[Cook et al. 2014](https://doi.org/10.1104/pp.114.235952)'s two resistant
+classes: PI 88788-type lines with 7 to 10 copies and Peking-type lines with 3.
+The same rows then show [Patil et al. 2019](https://doi.org/10.1111/pbi.13086)'s
+pairing of Peking-type _Rhg1_ with the resistant _Rhg4_ allele of _GmSHMT08_.
+We:
+
+- open three assemblies over _Rhg1_ as a synteny view, each copy of the repeat a
+  box
+- load read-depth copy number as one row per line, sort the rows by copy number,
+  and color them by resistance type
+- load the SoySNP50K chip genotypes of 1,500 accessions with Fst and LD around
+  the repeat
+- set the same rows' _Rhg4_ copy number and allele under Peking's two _Rhg4_
+  copies
+
+## Prerequisites
+
+- a JBrowse instance, or [JBrowse Web](https://jbrowse.org/code/jb2/main/), to
+  open the session links in
+- `minimap2`, `samtools` and `htslib` (`bgzip`, `tabix`), to
+  [align your own lines](#repeat-it-on-your-own-files)
+- `vcftools` and `plink`, for Fst and LD on your own VCF
+
+<!-- BEGIN GENERATED TUTORIAL_INSTALL minimap2,samtools,htslib,vcftools,plink -->
+
+```bash
+# Debian/Ubuntu
+sudo apt install minimap2 samtools tabix vcftools
+# or conda, which has every tool above
+conda install -c bioconda -c conda-forge minimap2 samtools htslib vcftools \
+  plink
+```
+
+<!-- END GENERATED TUTORIAL_INSTALL minimap2,samtools,htslib,vcftools,plink -->
+
+## The data
+
+Every track reads a hosted result. You don't need these files to follow the
+page; [Repeat it on your own files](#repeat-it-on-your-own-files) gives the
+commands for your own lines, and the [build script](#reproduce-it-end-to-end)
+rebuilds the hosted files.
+
+<details>
+<summary>Read by URL (no download needed)</summary>
+
+| What it is                                                                                             | File                                                                                                        |
+| ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| Copy number from read depth in 1 kb bins over the repeat, one line per row (columns `sample` and `cn`) | [soybean_rhg1_depth.bed.gz](https://jbrowse.org/demos/pag_spikes/cnloci/r3/v5/soybean_rhg1_depth.bed.gz)    |
+| One row per line: its copy type and its GRIN race 3 rating                                             | [soybean_rhg1_rows.tsv](https://jbrowse.org/demos/pag_spikes/cnloci/r3/v5/soybean_rhg1_rows.tsv)            |
+| SoySNP50K genotypes within 1 Mb of the repeat, 1,500 of the USDA collection's accessions               | [soybean_rhg1_chip.vcf.gz](https://jbrowse.org/demos/pag_spikes/cnloci/r3/v5/chip/soybean_rhg1_chip.vcf.gz) |
+| One row per accession: species, Lee et al. 2015 haplotype, GRIN race 3 rating, the RAC SNP             | [chip_samples.tsv](https://jbrowse.org/demos/pag_spikes/cnloci/r3/v5/chip/chip_samples.tsv)                 |
+
+</details>
+
+## Open three assemblies over the repeat
+
+The shared session stacks Jack (a PI 88788-type cultivar), Peking and Williams
+82 (the reference, one copy) at _Rhg1_, each aligned to the one below it with
+minimap2. Jack's assembly holds 3 of its roughly 11 copies. Each copy is a box
+on its assembly's **Rhg1 repeat copies and their genes** track, with _GmAAT_,
+_GmSNAP18_ (alpha-SNAP), _PLAC8_ and _WI12_ placed on it, and the **KASP markers
+for Rhg1 and Rhg4** track places
+[Shi et al. 2015](https://doi.org/10.1186/s12864-015-1531-3)'s marker assays by
+their primers:
+
+```json session config=https://jbrowse.org/demos/pag_spikes/cnloci/r3/config.5.json
+{
+  "defaultSession": {
+    "name": "Soybean Rhg1",
+    "views": [
+      {
+        "type": "LinearSyntenyView",
+        "tracks": ["soybean_rhg1_lanes"],
+        "levelHeights": [35, 35],
+        "views": [
+          {
+            "assembly": "Jack",
+            "loc": "CM066140.1:1,629,547-1,757,532",
+            "tracks": [{ "trackId": "soybean_rhg1_copies_Jack", "height": 66 }]
+          },
+          {
+            "assembly": "Peking",
+            "loc": "CM101198.1:1,709,059-1,837,044",
+            "tracks": [
+              { "trackId": "soybean_rhg1_copies_Peking", "height": 82 }
+            ]
+          },
+          {
+            "assembly": "GCF_000004515.6",
+            "loc": "chr18:1,628,829-1,664,049",
+            "tracks": [
+              { "trackId": "soybean_rhg1_copies_Wm82", "height": 50 },
+              { "trackId": "soybean_scn_kasp", "height": 30 }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+The top two rows show 128 kb and Williams 82's row 35 kb, so a copy is the same
+width in all three.
+
+<Figure src="/img/soybean/rhg1_assemblies.png" caption="Jack, Peking and Williams 82 at Rhg1, each copy of the repeat a box with its four genes, and the 4.8 kb insertion in GmSNAP18 on each of Peking's copies." />
+
+## Load read depth as one row per line
+
+Every line's reads are aligned to Williams 82, which holds one copy, so a line
+with ten copies piles ten times the flanks' depth onto the repeat. The track
+reads one BED record per line per kilobase, with the ratio in a `cn` column, and
+a samples table naming each line's type (Peking or PI 88788, from the reads at
+alpha-SNAP's codons and the RAC insertion) and its race 3 rating from GRIN.
+`rows` gives each `sample` a row, `encoding.color` bins `cn` into copy classes,
+and `rows.annotations` draws the rating as a strip beside the labels:
+
+```json addtrack config=https://jbrowse.org/demos/pag_spikes/cnloci/r3/config.5.json loc=chr18:1,628,000-1,665,000
+{
+  "type": "FeatureTrack",
+  "trackId": "rhg1_read_depth",
+  "name": "Rhg1 copy number from read depth, one row per line",
+  "assemblyNames": ["GCF_000004515.6"],
+  "adapter": {
+    "type": "BedTabixAdapter",
+    "uri": "https://jbrowse.org/demos/pag_spikes/cnloci/r3/v5/soybean_rhg1_depth.bed.gz",
+    "csi": true,
+    "samplesTsvLocation": {
+      "uri": "https://jbrowse.org/demos/pag_spikes/cnloci/r3/v5/soybean_rhg1_rows.tsv"
+    }
+  },
+  "displays": [
+    {
+      "type": "LinearMultiRowFeatureDisplay",
+      "rows": {
+        "field": "sample",
+        "annotations": [
+          {
+            "field": "grin_scn_race3",
+            "scale": {
+              "domain": [
+                "Resistant",
+                "Moderately Resistant",
+                "Moderately Susceptible",
+                "Susceptible"
+              ],
+              "range": ["#1a9850", "#a6d96a", "#fdae61", "#d73027"]
+            },
+            "legend": { "title": "GRIN SCN race 3" }
+          }
+        ]
+      },
+      "encoding": {
+        "color": {
+          "field": "cn",
+          "scale": {
+            "type": "threshold",
+            "domain": [1.5, 2.5, 3.5, 5.5, 7.5, 9.5],
+            "range": [
+              "#f0f0f0",
+              "#fee391",
+              "#fec44f",
+              "#fe9929",
+              "#ec7014",
+              "#cc4c02",
+              "#662506"
+            ],
+            "names": ["1", "2", "3", "4 to 5", "6 to 7", "8 to 9", "10 or more"]
+          },
+          "legend": { "title": "Copies (read depth)" }
+        }
+      }
+    }
+  ]
+}
+```
+
+The rows open in name order. Right-click any row inside the repeat, over
+_GmSNAP18_ at `chr18:1,645,500`, and the menu offers a sort on the value at that
+base:
+
+<Figure src="/img/soybean/rhg1_depth_menu.png" caption="Rhg1 read depth, one row per line in name order, with the right-click menu open over GmSNAP18." />
+
+## Sort the rows by copy number and color them by type
+
+Click **Sort rows by cn here**, which orders the rows by the copy number each
+line has at that base, highest first. Then open **Edit colors/arrangement...**
+from the track menu, a drawer whose **Color by** colors the rows by a column of
+the samples table, and pick **Type**:
+
+<Figure src="/img/soybean/rhg1_depth_sorted.png" caption="The same rows sorted by copy number at GmSNAP18 and colored by type, the drawer open beside them." />
+
+The PI 88788-type rows lead, then the Peking-type rows at three copies, then the
+single-copy lines. Each row is one line's estimate, so a run of a line sequenced
+twice reads as two rows.
+
+## Read the chip panel around the repeat
+
+The SoySNP50K chip genotyped the USDA soybean collection
+([Song et al. 2015](https://doi.org/10.1534/g3.115.019000)). The **SoySNP50K
+within 1 Mb of Rhg1** track holds 1,500 of its accessions, ordered by a tree
+over their genotypes in the block
+[Lee et al. 2015](https://doi.org/10.1111/mec.13138) found around the repeat,
+with strips for species, Lee's haplotype, race 3 rating and Bayless et al.
+2019's RAC SNP. Under it, **Fst per SNP, single- vs multi-copy** compares the
+lines typed by read depth above, and **r2 between SoySNP50K SNPs** draws LD:
+
+```json session config=https://jbrowse.org/demos/pag_spikes/cnloci/r3/config.5.json
+{
+  "defaultSession": {
+    "name": "Soybean Rhg1 chip panel",
+    "views": [
+      {
+        "type": "LinearGenomeView",
+        "assembly": "GCF_000004515.6",
+        "loc": "chr18:630,829-2,662,049",
+        "tracks": [
+          { "trackId": "soybean_rhg1_chip", "height": 480 },
+          { "trackId": "soybean_rhg1_chip_fst_typed", "height": 100 },
+          { "trackId": "soybean_rhg1_chip_ld", "height": 300 }
+        ]
+      }
+    ]
+  }
+}
+```
+
+<Figure src="/img/soybean/rhg1_chip.png" caption="SoySNP50K genotypes over 2 Mb around Rhg1 with strips for species, haplotype, race 3 rating and the RAC SNP, then Fst between single- and multi-copy lines and r² between SNPs." />
+
+## Set Rhg4 beside the same rows
+
+_Rhg4_, on chromosome 8, is _GmSHMT08_
+([Liu et al. 2012](https://doi.org/10.1038/nature11651)). Peking's assembly
+holds two copies of a 35.7 kb unit where Williams 82 holds one. The **Rhg4 copy
+number from read depth** track keeps the _Rhg1_ rows' order and labels each row
+with its _Rhg1_ copies, and its strips add each line's _GmSHMT08_ allele, called
+from reads at the two codons Liu et al. name:
+
+```json session config=https://jbrowse.org/demos/pag_spikes/cnloci/r3/config.5.json
+{
+  "defaultSession": {
+    "name": "Soybean Rhg4",
+    "views": [
+      {
+        "type": "LinearSyntenyView",
+        "tracks": ["soybean_rhg4_lanes"],
+        "levelHeights": [45],
+        "views": [
+          {
+            "assembly": "Peking",
+            "loc": "CM101188.1:8,462,408-8,554,246",
+            "tracks": [
+              { "trackId": "soybean_rhg4_copies_Peking", "height": 40 }
+            ]
+          },
+          {
+            "assembly": "GCF_000004515.6",
+            "loc": "chr8:8,345,470-8,385,174",
+            "tracks": [
+              { "trackId": "soybean_rhg4_copies_Wm82", "height": 30 },
+              { "trackId": "soybean_rhg4_genes", "height": 60 },
+              { "trackId": "soybean_scn_kasp", "height": 30 },
+              { "trackId": "soybean_rhg4_depth", "height": 740 }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+<Figure src="/img/soybean/rhg4.png" caption="Peking's two Rhg4 copies over Williams 82's one, the RefSeq genes with SHMT, and Rhg4 read depth in the Rhg1 rows' order with strips for type, GmSHMT08 allele and race 3 rating." />
+
+The Peking-type rows carry the resistant allele, Rhg4-a, and the PI 88788-type
+rows carry Rhg4-b.
+
+## What does not reproduce
+
+- Lee et al. 2015's Fig. 4a (Tajima's D and π around _Rhg1_) does not: the
+  repeat's best window ranks far down the chromosome even with Lee's 10-SNP
+  windows. The hosted config keeps the scan as the **Tajima's D, SoySNP50K**
+  track, named for that result
+- PI 597387 reads single copy where its chip haplotype and Patil et al. call it
+  PI 88788-type
+- _Rhg4_ copy number reads low for the multi-copy lines, Peking included,
+  because reads map short over part of the unit
+- Patil et al.'s threshold of 5.6 PI 88788-type copies is their hypothesis; the
+  rows show which lines carry which alleles in a panel chosen for nematode work,
+  not a dose response
+
+## Repeat it on your own files
+
+You need, on the same reference:
+
+- reads for each line, or a BAM per line
+- a samples table, a TSV whose first column names each row and whose other
+  columns become strips and **Color by** choices
+- a VCF of your panel for the chip steps
+
+Align each line to the reference. `-Y` soft-clips supplementary alignments, so a
+read crossing into an insertion keeps its bases:
+
+<!-- from: scripts/build_soybean_cn_locus.sh omits: -T -->
+
+```bash
+minimap2 -Y -ax sr reference.fa line_1.fq.gz line_2.fq.gz | samtools sort -m 1G -o line.bam -
+samtools index -c line.bam
+```
+
+A line's copy number in a bin is its reads there over its reads in unit-sized
+windows beside the repeat. Write one BED line per bin per line, with the columns
+`chrom start end name sample cn`, then sort, compress and index it:
+
+<!-- from: scripts/build_soybean_cn_locus.sh -->
+
+```bash
+sort -k1,1 -k2,2n depth.bed | bgzip >depth.bed.gz
+tabix -C -p bed depth.bed.gz
+```
+
+For a stack of your own assemblies, align each one to the one below it. A
+`MultiGenomePAFAdapter` reads one PAF for the whole stack, so each sequence name
+carries its assembly first, as `Jack#1#chr18`:
+
+<!-- from: scripts/build_soybean_cn_locus.sh -->
+
+```bash
+# -c writes the CIGAR the view draws indels from; --eqx splits matches from
+# mismatches
+minimap2 -c --eqx -x asm20 --secondary=no lower.fa upper.fa >adjacent.paf
+```
+
+Fst between two groups of samples, one name per line in each file:
+
+<!-- from: scripts/build_soybean_rhg1_chip.sh -->
+
+```bash
+vcftools --gzvcf panel.vcf.gz --weir-fst-pop single_copy.txt --weir-fst-pop multi_copy.txt --out rhg1
+```
+
+r² between every pair of SNPs in a region, which an `LDTrack` reads as a
+`PlinkLDAdapter`:
+
+<!-- from: scripts/build_soybean_rhg1_chip.sh -->
+
+```bash
+# --ld-window-r2 0 keeps every pair, so weak LD draws too
+plink --vcf region.vcf.gz --allow-extra-chr --double-id --r2 --ld-window 99999 --ld-window-kb 3000 --ld-window-r2 0 --out rhg1_ld
+```
+
+## Reproduce it end to end
+
+The three scripts build the hosted files:
+
+- `build_soybean_cn_locus.sh` fetches the Jack, Peking and Williams 82
+  assemblies, aligns them over _Rhg1_, streams each line's reads from the SRA
+  and keeps those near the repeat, and writes the depth rows and types
+- `build_soybean_rhg1_chip.sh` takes the SoySNP50K VCF from SoyBase and writes
+  the chip rows, Fst and LD
+- `build_soybean_rhg4.sh` reuses the first script's reference and reads to draw
+  _Rhg4_ and call each line's _GmSHMT08_ allele
+
+```bash
+curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_soybean_cn_locus.sh
+curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_soybean_rhg1_chip.sh
+curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_soybean_rhg4.sh
+bash build_soybean_cn_locus.sh soybean_cn_locus
+bash build_soybean_rhg1_chip.sh
+bash build_soybean_rhg4.sh
+```
+
+## See also
+
+- [](/docs/user_guides/multirow_feature_track)
+- [](/docs/tutorials/population_cnv)
+- [](/docs/tutorials/ld_human)
+
+## Citations
+
+- Cook et al. (2012).
+  [Copy number variation of multiple genes at Rhg1 mediates nematode resistance in soybean](https://doi.org/10.1126/science.1228746)
+- Cook et al. (2014).
+  [Distinct copy number, coding sequence, and locus methylation patterns underlie Rhg1-mediated soybean resistance to soybean cyst nematode](https://doi.org/10.1104/pp.114.235952)
+- Lee et al. (2015).
+  [Evolution and selection of Rhg1, a copy-number variant nematode-resistance locus](https://doi.org/10.1111/mec.13138)
+- Bayless et al. (2019).
+  [An atypical N-ethylmaleimide sensitive factor enables the viability of nematode-resistant Rhg1 soybeans](https://doi.org/10.1002/pld3.164)
+- Patil et al. (2019).
+  [Whole-genome re-sequencing reveals the impact of the interaction of copy number variants of the rhg1 and Rhg4 genes on broad-based resistance to soybean cyst nematode](https://doi.org/10.1111/pbi.13086)
+- Liu et al. (2012).
+  [A soybean cyst nematode resistance gene points to a new mechanism of plant resistance to pathogens](https://doi.org/10.1038/nature11651)
+- Song et al. (2015).
+  [Fingerprinting soybean germplasm and its utility in genomic research](https://doi.org/10.1534/g3.115.019000)
+- Shi et al. (2015).
+  [SNP identification and marker assay development for high-throughput selection of soybean cyst nematode resistance](https://doi.org/10.1186/s12864-015-1531-3)

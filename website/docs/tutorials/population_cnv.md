@@ -451,6 +451,7 @@ bash build_1000g_cnv_zarr.sh --whole-genome # every main contig, 10kb base and f
 - [](/docs/tutorials/sv_multisamples)
 - [](/docs/tutorials/dog10k_svs)
 - [](/docs/user_guides/clustering)
+- [](/docs/tutorials/soybean_rhg1)
 
 ## External links
 

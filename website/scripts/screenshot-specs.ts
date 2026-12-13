@@ -94,6 +94,7 @@ import { readMarksSpecs } from './specs/read_marks.ts'
 import { riceGrainWidthSpecs } from './specs/rice_grain_width.ts'
 import { scatacSpecs } from './specs/scatac.ts'
 import { scrnaSpecs } from './specs/scrna.ts'
+import { soybeanRhg1Specs } from './specs/soybean_rhg1.ts'
 import { svSpecs } from './specs/sv.ts'
 import { syntenySpecs } from './specs/synteny.ts'
 import { tcgaSpecs } from './specs/tcga.ts'
@@ -148,6 +149,7 @@ export const specs: ScreenshotSpec[] = [
   ...brassicaAckSpecs,
   ...tcgaSpecs,
   ...cnv1000gSpecs,
+  ...soybeanRhg1Specs,
   ...gwasSpecs,
   ...grantCalloutSizeSpecs,
   ...geneDensitySpecs,

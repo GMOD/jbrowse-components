@@ -139,6 +139,7 @@ export const TUTORIAL_ORDER = [
   'pangenome_ecoli',
   'pangenome_cactus',
   'population_cnv',
+  'soybean_rhg1',
   'sv_multisamples',
   'hic_structural_variants',
   'mappability_qc',
