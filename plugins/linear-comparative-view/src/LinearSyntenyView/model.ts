@@ -16,7 +16,7 @@ import {
   scaleBandHeights,
 } from '@jbrowse/core/util/bandHeight'
 import {
-  launchTrackFormError,
+  assertLaunchTrackForm,
   launchTrackOptionKeys,
 } from '@jbrowse/core/util/tracks'
 import { ElementId } from '@jbrowse/core/util/types/mst'
@@ -1005,25 +1005,22 @@ export default function stateModelFactory(pluginManager: PluginManager) {
       /**
        * #action
        * showTrack for a track whose display state model may be lazily
-       * loaded: loads it, then shows, on band `level`. A level the stack does
-       * not have, or the positional form, is refused with an error
-       * notification.
+       * loaded: loads it, then shows, on band `level`. Throws on the
+       * positional form; a level the stack does not have is refused with an
+       * error notification.
        */
       async launchTrack(
         trackId: string,
         options: LaunchTrackOptions & { level?: number } = {},
         ...extra: never[]
       ) {
-        const formError = launchTrackFormError(options, extra, [
+        assertLaunchTrackForm(options, extra, [
           'level',
           ...launchTrackOptionKeys,
         ])
-        const { level = 0, ...bandOptions } = formError ? {} : options
+        const { level = 0, ...bandOptions } = options
         const band = Number.isInteger(level) ? self.levels[level] : undefined
-        if (formError) {
-          getSession(self).notifyError(formError)
-          return undefined
-        } else if (band) {
+        if (band) {
           return band.launchTrack(trackId, bandOptions)
         } else {
           getSession(self).notifyError(

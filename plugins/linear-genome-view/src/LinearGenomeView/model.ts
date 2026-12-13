@@ -1781,7 +1781,7 @@ export function stateModelFactory(pluginManager: PluginManager) {
         options: LaunchTrackOptions = {},
         ...extra: never[]
       ) {
-        return launchTrackGeneric(self, trackId, options, extra)
+        return launchTrackGeneric(self, trackId, options, ...extra)
       },
       /**
        * #action

@@ -893,7 +893,7 @@ describe('addTrack in a browser', () => {
       // @ts-expect-error the showing keys being refused
       jb.addTrack({ trackId: 'volvox_alignments', settings: { height: 9 } }),
     ).rejects.toThrow(
-      "jb.addTrack adds a file to the session's tracks and shows nothing, so it does not take trackId, settings: show it, or any catalog track, with await view.launchTrack(trackId, { settings }) on a linear view, or view.trackContainers[i].launchTrack(trackId, { settings }) on a synteny band",
+      "jb.addTrack adds a file to the session's tracks and shows nothing, so it does not take trackId, settings: show it, or any catalog track, with await view.launchTrack(trackId, { settings }), or view.launchTrack(trackId, { level: i, settings }) for band i of a synteny view",
     )
     await expect(
       // @ts-expect-error the showing keys being refused

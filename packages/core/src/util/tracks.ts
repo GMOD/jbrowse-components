@@ -1821,39 +1821,38 @@ export interface LaunchTrackOptions {
 export const launchTrackOptionKeys = ['settings', 'snapshot', 'inlineConf']
 
 /**
- * Why a `launchTrack` call is not the options-record form, or undefined when
- * it is. The positional form it replaced put a track snapshot second and
- * display settings third, so settings written second were dropped silently.
+ * Throws unless a `launchTrack` call is the options-record form. The positional
+ * form it replaced put a track snapshot second and display settings third, so
+ * settings written second were dropped silently.
  */
-export function launchTrackFormError(
+export function assertLaunchTrackForm(
   options: unknown,
   extra: readonly unknown[],
   keys: readonly string[] = launchTrackOptionKeys,
 ) {
-  const form = `launchTrack(trackId, { ${keys.join(', ')} }), display settings under settings: launchTrack(trackId, { settings: { height: 200 } })`
+  const form = `launchTrack takes (trackId, { ${keys.join(', ')} }); display settings go under settings.`
   const isRecord =
     typeof options === 'object' && options !== null && !Array.isArray(options)
   const strayKeys = isRecord
     ? Object.keys(options).filter(key => !keys.includes(key))
     : []
-  return extra.length > 0 || (!isRecord && options !== undefined)
-    ? `launchTrack takes ${form}. It was called with the positional arguments of an earlier v5 beta`
-    : strayKeys.length > 0
-      ? `launchTrack takes ${form}. ${strayKeys.join(', ')} is not one of its options`
-      : undefined
+  if (extra.length > 0 || (!isRecord && options !== undefined)) {
+    throw new Error(form)
+  } else if (strayKeys.length > 0) {
+    throw new Error(
+      `${form} ${strayKeys.join(', ')} ${strayKeys.length === 1 ? 'is not an option' : 'are not options'}`,
+    )
+  }
 }
 
 export async function launchTrackGeneric(
   self: GenericView,
   id: string,
   options: LaunchTrackOptions = {},
-  extra: readonly unknown[] = [],
+  ...extra: never[]
 ) {
-  const formError = launchTrackFormError(options, extra)
-  if (formError) {
-    getNotificationSink(self).notifyError(formError)
-  }
-  return formError ? undefined : launchTrackRecord(self, id, options)
+  assertLaunchTrackForm(options, extra)
+  return launchTrackRecord(self, id, options)
 }
 
 async function launchTrackRecord(

@@ -1,6 +1,9 @@
 import { readConfObject } from '@jbrowse/core/configuration'
 import { getEnv } from '@jbrowse/core/util'
-import { takeLaunchSettingsReport } from '@jbrowse/core/util/tracks'
+import {
+  launchTrackGeneric,
+  takeLaunchSettingsReport,
+} from '@jbrowse/core/util/tracks'
 import { createTestSessionAsync } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
 
@@ -261,21 +264,31 @@ describe('the tree routes the agent docs name', () => {
     })
   })
 
-  it('refuses the positional form with an error notification naming the options record', async () => {
-    const { view, shown, errors } = await overTwoAssemblies()
-    // @ts-expect-error the positional form an earlier beta took
-    expect(await view.launchTrack('here', {}, { height: 333 })).toBeUndefined()
-    // @ts-expect-error the positional form an earlier beta took
-    expect(await view.launchTrack('here', 'settings')).toBeUndefined()
-    // @ts-expect-error the positional form an earlier beta took
-    expect(await view.launchTrack('here', { height: 333 })).toBeUndefined()
+  it('rejects the positional form and a key outside the options record', async () => {
+    const { view, shown } = await overTwoAssemblies()
+    const form =
+      'launchTrack takes (trackId, { settings, snapshot, inlineConf }); display settings go under settings.'
+    await expect(
+      // @ts-expect-error the positional form an earlier beta took
+      view.launchTrack('here', {}, { height: 333 }),
+    ).rejects.toThrow(form)
+    await expect(
+      // @ts-expect-error the positional form an earlier beta took
+      view.launchTrack('here', 'settings'),
+    ).rejects.toThrow(form)
+    await expect(
+      // @ts-expect-error the positional form an earlier beta took
+      launchTrackGeneric(view, 'here', {}, { height: 333 }),
+    ).rejects.toThrow(form)
+    await expect(
+      // @ts-expect-error settings written outside settings
+      view.launchTrack('here', { height: 333 }),
+    ).rejects.toThrow(`${form} height is not an option`)
+    await expect(
+      // @ts-expect-error settings written outside settings
+      view.launchTrack('here', { height: 333, color: 'red' }),
+    ).rejects.toThrow(`${form} height, color are not options`)
     expect(shown()).toEqual([])
-    expect(errors()).toEqual([
-      expect.stringMatching(
-        /launchTrack takes launchTrack\(trackId, \{ settings, snapshot, inlineConf \}\).*positional arguments/,
-      ),
-      expect.stringMatching(/height is not one of its options/),
-    ])
   })
 
   it('refuses with an error notification a track on none of the assemblies the view shows', async () => {
@@ -488,15 +501,17 @@ describe('a real synteny view', () => {
     )
   })
 
-  it('refuses a launchTrack level that is not a band, and the positional form, with an error notification', async () => {
+  it('refuses a launchTrack level that is not a band with an error notification, and rejects the positional form', async () => {
     const { session, view } = await jbOverStack()
+    const form =
+      'launchTrack takes (trackId, { level, settings, snapshot, inlineConf }); display settings go under settings.'
     expect(await view.launchTrack('two_three', { level: 2 })).toBeUndefined()
     // @ts-expect-error the positional form an earlier beta took
-    expect(await view.launchTrack('two_three', 1)).toBeUndefined()
-    expect(
+    await expect(view.launchTrack('two_three', 1)).rejects.toThrow(form)
+    await expect(
       // @ts-expect-error the positional form an earlier beta took
-      await view.launchTrack('two_three', { level: 1 }, {}),
-    ).toBeUndefined()
+      view.launchTrack('two_three', { level: 1 }, {}),
+    ).rejects.toThrow(form)
     expect(
       view.levels.map(l => l.tracks.map(t => t.configuration.trackId)),
     ).toEqual([[], []])
@@ -506,9 +521,6 @@ describe('a real synteny view', () => {
         .map(m => m.message),
     ).toEqual([
       expect.stringMatching(/level the index of one of its 2 bands, not 2/),
-      expect.stringMatching(
-        /launchTrack\(trackId, \{ level, settings, snapshot, inlineConf \}\).*positional arguments/,
-      ),
     ])
   })
 })

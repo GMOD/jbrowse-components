@@ -149,7 +149,7 @@ export function linearSyntenyViewHelperModelFactory(
         options: LaunchTrackOptions = {},
         ...extra: never[]
       ) {
-        return launchTrackGeneric(self, trackId, options, extra)
+        return launchTrackGeneric(self, trackId, options, ...extra)
       },
       /**
        * #action
