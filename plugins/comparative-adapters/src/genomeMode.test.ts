@@ -17,10 +17,25 @@ test('a file holding one configured prefix of several reads by name, leaving the
   ).toBe('name')
 })
 
-test('queryAssembly and targetAssembly name the prefixes too', () => {
+test('two assemblies with no mapping read by column, PanSN names or not', () => {
+  expect(genomeMode(conf({ assemblyNames: ['grape', 'peach'] }), panSN)).toBe(
+    'column',
+  )
   expect(
     genomeMode(
       conf({ queryAssembly: 'peach', targetAssembly: 'grape' }),
+      panSN,
+    ),
+  ).toBe('column')
+})
+
+test('a mapping reads two assemblies by name', () => {
+  expect(
+    genomeMode(
+      conf({
+        assemblyNames: ['grape', 'peach'],
+        assemblyNameToPanSN: { grape: 'grape' },
+      }),
       panSN,
     ),
   ).toBe('name')

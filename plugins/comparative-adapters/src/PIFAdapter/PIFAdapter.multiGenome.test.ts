@@ -11,9 +11,14 @@ const loc = (uri: string) => ({
   locationType: 'LocalPathLocation' as const,
 })
 
+// Two assemblies read by PanSN name only under a mapping, so every config here
+// states one, naming each assembly as its own prefix where nothing else does
+const byName = (assemblyNames: string[]) =>
+  Object.fromEntries(assemblyNames.map(name => [name, name]))
+
 function makeAdapter(
   assemblyNames: string[],
-  assemblyNameToPanSN: Record<string, string> = {},
+  assemblyNameToPanSN: Record<string, string> = byName(assemblyNames),
 ) {
   return new Adapter(
     configSchema.create({
@@ -34,6 +39,7 @@ function makeVolvoxAdapter(assemblyNames: string[]) {
       pifGzLocation: loc(base),
       index: { location: loc(`${base}.tbi`) },
       assemblyNames,
+      assemblyNameToPanSN: byName(assemblyNames),
     }),
   )
 }
@@ -42,7 +48,7 @@ function makeVolvoxAdapter(assemblyNames: string[]) {
 // self-diagonal, and one cross-sample block, all anchored on grape chr1
 function makeDiploidAdapter(
   assemblyNames = ['grape', 'peach'],
-  assemblyNameToPanSN: Record<string, string> = {},
+  assemblyNameToPanSN: Record<string, string> = byName(assemblyNames),
 ) {
   return new Adapter(
     configSchema.create({

@@ -61,6 +61,54 @@ test('a self-alignment by column keeps its diagonal', async () => {
   ])
 })
 
+// a pggb pair names one side by PanSN and the reference bare; read by name,
+// the reference side matched no prefix and its mates took the contig as their
+// assembly
+test('a two-genome file with one PanSN side reads by column on both sides', async () => {
+  const adapter = makeAdapter(
+    ['HG002', 'hg38'],
+    [row('HG002#1#chr1', 100, 'chr1', 300)],
+  )
+  expect(await adapter.getRefNames({ assemblyName: 'hg38' })).toEqual(['chr1'])
+  const [feature] = await feats(adapter, 'HG002', 'HG002#1#chr1')
+  expect(feature?.get('mate')).toMatchObject({
+    refName: 'chr1',
+    assemblyName: 'hg38',
+  })
+})
+
+// read by name, the two haplotypes merged under `chr1`, which no refNameAliases
+// can split again
+test('a two-genome file keeps each haplotype its own refName', async () => {
+  const adapter = makeAdapter(
+    ['HG002', 'CHM13'],
+    [
+      row('HG002#1#chr1', 100, 'chr1', 300),
+      row('HG002#2#chr1', 100, 'chr1', 500),
+    ],
+  )
+  expect(await adapter.getRefNames({ assemblyName: 'HG002' })).toEqual([
+    'HG002#1#chr1',
+    'HG002#2#chr1',
+  ])
+  expect(await feats(adapter, 'HG002', 'HG002#1#chr1')).toHaveLength(1)
+})
+
+test('a PanSN-named self-alignment keeps its diagonal', async () => {
+  const adapter = makeAdapter(
+    ['grape', 'grape'],
+    [
+      row('grape#1#chr1', 100, 'grape#1#chr1', 100),
+      row('grape#1#chr1', 500, 'grape#1#chr1', 100),
+    ],
+  )
+  const features = await feats(adapter, 'grape', 'grape#1#chr1')
+  expect(features.map(f => [f.get('start'), f.get('mate')])).toContainEqual([
+    100,
+    expect.objectContaining({ start: 100 }),
+  ])
+})
+
 test('a PanSN file with one stale assembly name reads by name, and only the stale one throws', async () => {
   const adapter = makeAdapter(['grape', 'peach', 'mistyped'], allVsAll)
   const [feature] = await feats(adapter, 'grape', 'chr1')

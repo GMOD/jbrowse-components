@@ -88,10 +88,11 @@ export abstract class PafRecordsAdapter<
       : null
   }
 
-  // A query naming no assembly has no side whichever way the file reads, so
-  // it is answered without downloading it.
+  // A query naming no assembly, or one a file read by column does not list,
+  // has no side however the file is written, so it is answered without
+  // downloading it.
   async getRefNames(opts: ComparativeOptions = {}) {
-    if (opts.assemblyName === undefined) {
+    if (this.facesNothing(opts.assemblyName)) {
       return []
     } else {
       const setup = await this.setup(opts)

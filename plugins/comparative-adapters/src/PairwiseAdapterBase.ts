@@ -1,4 +1,5 @@
 import { ComparativeAdapterBase } from './ComparativeAdapterBase.ts'
+import { readsByColumn } from './genomeMode.ts'
 import { getAssemblyNamesFromConf } from './util.ts'
 
 import type { PairwiseAssemblyConfigModel } from './pairwiseAssemblyFields.ts'
@@ -83,6 +84,19 @@ export abstract class PairwiseAdapterBase<
       }
     }
     return sides
+  }
+
+  /**
+   * Whether no part of a file can face `assemblyName`: none named, or a file
+   * the config says reads by column naming it on neither side. Known from the
+   * config alone, so a caller answers it without opening the file.
+   */
+  protected facesNothing(assemblyName: string | undefined) {
+    return (
+      assemblyName === undefined ||
+      (readsByColumn(this.config) &&
+        this.facingSides(assemblyName).length === 0)
+    )
   }
 
   /**

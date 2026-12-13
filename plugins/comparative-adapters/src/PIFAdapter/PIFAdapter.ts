@@ -74,7 +74,7 @@ export default class PIFAdapter extends PairwiseAdapterBase<PIFAdapterConfig> {
 
   async getRefNames(opts: ComparativeOptions = {}) {
     const { assemblyName } = opts
-    if (assemblyName === undefined) {
+    if (assemblyName === undefined || this.facesNothing(assemblyName)) {
       return []
     } else {
       const seqIndex = await this.nameIndex(opts)

@@ -20,9 +20,14 @@ const paf = () => ({
   locationType: 'LocalPathLocation' as const,
 })
 
+// Two assemblies read by PanSN name only under a mapping, so every config here
+// states one, naming each assembly as its own prefix where nothing else does
+const byName = (assemblyNames: string[]) =>
+  Object.fromEntries(assemblyNames.map(name => [name, name]))
+
 function makeAdapter(
   assemblyNames: string[],
-  assemblyNameToPanSN: Record<string, string> = {},
+  assemblyNameToPanSN: Record<string, string> = byName(assemblyNames),
   pafLocation = paf(),
 ) {
   return new Adapter(
@@ -86,6 +91,7 @@ test('declared attribute tags reach the feature', async () => {
     configSchema.create({
       pafLocation: loc,
       assemblyNames: ['Col-0', 'Ler'],
+      assemblyNameToPanSN: byName(['Col-0', 'Ler']),
       attributeColumns: ['syri', 'color'],
     }),
   )
@@ -109,7 +115,7 @@ test('cross-sample block sharing a contig name + coords is not dropped as a self
     // grape vs ITSELF, same contig + identical coords: a true self-diagonal, dropped
     'grape#1#chr1\t1000\t300\t400\t+\tgrape#1#chr1\t1000\t300\t400\t100\t100\t60',
   ])
-  const fa = await feats(makeAdapter(['grape', 'peach'], {}, loc), {
+  const fa = await feats(makeAdapter(['grape', 'peach'], undefined, loc), {
     refName: 'chr1',
     start: 0,
     end: 2000,
@@ -132,7 +138,7 @@ test('hap1 vs hap2 of one sample at identical coords is not dropped as a self-di
     // the true self-diagonal: one sequence against ITSELF, still dropped
     'grape#1#chr1\t1000\t400\t500\t+\tgrape#1#chr1\t1000\t400\t500\t100\t100\t60',
   ])
-  const fa = await feats(makeAdapter(['grape'], {}, loc), {
+  const fa = await feats(makeAdapter(['grape'], undefined, loc), {
     refName: 'chr1',
     start: 0,
     end: 2000,
@@ -194,7 +200,11 @@ const starPaf = () =>
 
 test('a file whose every row targets one assembly names it as the star anchor', async () => {
   expect(
-    await makeAdapter(['grape', 'peach', 'cacao'], {}, starPaf()).getHeader(),
+    await makeAdapter(
+      ['grape', 'peach', 'cacao'],
+      undefined,
+      starPaf(),
+    ).getHeader(),
   ).toEqual({ anchorAssemblyName: 'grape' })
 })
 
@@ -221,7 +231,7 @@ test('an all-vs-all file, or a star with one spoke, names no anchor', async () =
     'peach#1#G2\t1000\t100\t200\t+\tgrape#1#chr1\t1000\t300\t400\t80\t100\t60',
   ])
   expect(
-    await makeAdapter(['grape', 'peach'], {}, oneSpoke).getHeader(),
+    await makeAdapter(['grape', 'peach'], undefined, oneSpoke).getHeader(),
   ).toBeNull()
 })
 
@@ -247,12 +257,15 @@ const reciprocalPaf = () =>
   ])
 
 test('a reciprocal pair draws once', async () => {
-  const fa = await feats(makeAdapter(['K12', 'CFT073'], {}, reciprocalPaf()), {
-    refName: 'chr',
-    start: 4_000_000,
-    end: 4_600_000,
-    assemblyName: 'K12',
-  })
+  const fa = await feats(
+    makeAdapter(['K12', 'CFT073'], undefined, reciprocalPaf()),
+    {
+      refName: 'chr',
+      start: 4_000_000,
+      end: 4_600_000,
+      assemblyName: 'K12',
+    },
+  )
   expect(fa.length).toBe(1)
   // and the survivor is chosen by coordinate, not by which row the file listed
   // first — the two all-vs-all adapters read the same file in different orders
@@ -266,7 +279,7 @@ test('a reciprocal pair draws once', async () => {
 // the whole file at setup makes the answer independent of how the view is cut
 // into blocks.
 test('a reciprocal pair stays deduped across block boundaries', async () => {
-  const adapter = makeAdapter(['K12', 'CFT073'], {}, reciprocalPaf())
+  const adapter = makeAdapter(['K12', 'CFT073'], undefined, reciprocalPaf())
   const blocks = [
     [4_000_000, 4_362_434],
     [4_362_434, 4_600_000],
@@ -292,7 +305,7 @@ test('a sample prefix does not match a longer sample name', async () => {
   const loc = writePaf([
     'grape#1#chr1\t1000\t100\t200\t+\tgrapefruit#1#chr1\t1000\t100\t200\t95\t100\t60',
   ])
-  const fa = await feats(makeAdapter(['grape', 'grapefruit'], {}, loc), {
+  const fa = await feats(makeAdapter(['grape', 'grapefruit'], undefined, loc), {
     refName: 'chr1',
     start: 0,
     end: 2000,
@@ -427,7 +440,7 @@ test('getRefNames drops a contig whose only alignment is a self-diagonal', async
     'grape#1#chr1\t1000\t100\t200\t+\tpeach#1#G1\t1000\t300\t400\t90\t100\t60',
     'grape#1#chrSelf\t1000\t0\t500\t+\tgrape#1#chrSelf\t1000\t0\t500\t500\t500\t60',
   ])
-  const adapter = makeAdapter(['grape', 'peach'], {}, pafLocation)
+  const adapter = makeAdapter(['grape', 'peach'], undefined, pafLocation)
   const names = await adapter.getRefNames({ assemblyName: 'grape' })
   expect([...names].sort()).toEqual(['chr1'])
   expect(
@@ -461,7 +474,7 @@ test('every contig getRefNames reports yields at least one feature', async () =>
 // plain LGV (no targetAssemblyName) on volvox is exactly the one-vs-all case.
 test('real all-vs-all fixture: volvox LGV draws against both other samples', async () => {
   const fa = await feats(
-    makeAdapter(['volvox_ins', 'volvox', 'volvox_del'], {}, volvoxPaf()),
+    makeAdapter(['volvox_ins', 'volvox', 'volvox_del'], undefined, volvoxPaf()),
     { refName: 'ctgA', start: 0, end: 60000, assemblyName: 'volvox' },
   )
   expect(fa.length).toBe(2)
@@ -478,7 +491,7 @@ test('real all-vs-all fixture: volvox LGV draws against both other samples', asy
 // PanSN prefix), so you need only load the assembly you're viewing
 test('real all-vs-all fixture: draws against an assembly missing from assemblyNames', async () => {
   const fa = await feats(
-    makeAdapter(['volvox', 'volvox_ins'], {}, volvoxPaf()),
+    makeAdapter(['volvox', 'volvox_ins'], undefined, volvoxPaf()),
     { refName: 'ctgA', start: 0, end: 60000, assemblyName: 'volvox' },
   )
   expect(fa.length).toBe(2)
@@ -527,7 +540,7 @@ describe('an assembly the file has never heard of', () => {
       'chr1\t1000\t100\t200\t+\tchr2\t1000\t100\t200\t95\t100\t60',
     ])
     await expect(
-      feats(makeAdapter(['grape', 'peach', 'cacao'], {}, loc), {
+      feats(makeAdapter(['grape', 'peach', 'cacao'], undefined, loc), {
         refName: 'chr1',
         start: 0,
         end: 2000,
@@ -563,7 +576,7 @@ describe('an assembly the file has never heard of', () => {
     test('a band between two unaligned assemblies says so, and how to fix it', async () => {
       await expect(
         feats(
-          makeAdapter(['A', 'B', 'R'], {}, starPaf()),
+          makeAdapter(['A', 'B', 'R'], undefined, starPaf()),
           { refName: 'chr1', start: 0, end: 2000, assemblyName: 'A' },
           { targetAssemblyName: 'B' },
         ),
@@ -575,7 +588,7 @@ describe('an assembly the file has never heard of', () => {
     // the pairs the file DOES state keep working
     test('a band the file does state still draws', async () => {
       const fa = await feats(
-        makeAdapter(['A', 'B', 'R'], {}, starPaf()),
+        makeAdapter(['A', 'B', 'R'], undefined, starPaf()),
         { refName: 'chr1', start: 0, end: 2000, assemblyName: 'A' },
         { targetAssemblyName: 'R' },
       )
@@ -584,12 +597,15 @@ describe('an assembly the file has never heard of', () => {
 
     // and a plain LGV, which asks for no particular pair, is unaffected
     test('one-vs-all on the same file is not an error', async () => {
-      const fa = await feats(makeAdapter(['A', 'B', 'R'], {}, starPaf()), {
-        refName: 'chr1',
-        start: 0,
-        end: 2000,
-        assemblyName: 'A',
-      })
+      const fa = await feats(
+        makeAdapter(['A', 'B', 'R'], undefined, starPaf()),
+        {
+          refName: 'chr1',
+          start: 0,
+          end: 2000,
+          assemblyName: 'A',
+        },
+      )
       expect(fa.length).toBe(1)
     })
 
@@ -598,7 +614,7 @@ describe('an assembly the file has never heard of', () => {
     test('a window with no alignments is still empty, not an error', async () => {
       expect(
         await feats(
-          makeAdapter(['A', 'B', 'R'], {}, starPaf()),
+          makeAdapter(['A', 'B', 'R'], undefined, starPaf()),
           { refName: 'chr1', start: 900, end: 1000, assemblyName: 'A' },
           { targetAssemblyName: 'R' },
         ),

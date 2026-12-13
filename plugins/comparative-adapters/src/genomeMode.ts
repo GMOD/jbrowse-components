@@ -11,49 +11,57 @@ import {
 
 import type { PairwiseAssemblyConfigModel } from './pairwiseAssemblyFields.ts'
 
+function configuredAssemblies(conf: PairwiseAssemblyConfigModel) {
+  const mapping: unknown = readConfObject(conf, 'assemblyNameToPanSN')
+  return {
+    assemblies: getAssemblyNamesFromConf(conf).filter(name => name !== ''),
+    mapped: isRecord(mapping) && Object.keys(mapping).length > 0,
+  }
+}
+
 /**
- * How a PAF-shaped file says which assembly each side of a row belongs to,
- * decided once per file from its sequence names.
+ * Whether the config alone says the file reads by column: one or two
+ * assemblies and no PanSN mapping, as v4's PAFAdapter read every file. The
+ * file need not be opened to know it.
+ */
+export function readsByColumn(conf: PairwiseAssemblyConfigModel) {
+  const { assemblies, mapped } = configuredAssemblies(conf)
+  return assemblies.length > 0 && assemblies.length < 3 && !mapped
+}
+
+/**
+ * How a PAF-shaped file says which assembly each side of a row belongs to.
  *
- * - `name`: some configured assembly's PanSN prefix P is held, meaning a
- *   sequence name starts with `P#`. Each side then belongs to the assembly its
- *   prefix names, so the file may align any number of genomes in any order.
- * - `column`: no prefix is held, so the file is a two-genome alignment read as
- *   `[query, target]`.
- *
- * A bare `#`-less name never holds a prefix: `panSNPrefixes` files such a name
- * as its own prefix, and a pairwise file whose contig is named like an
- * assembly would otherwise read by name. A config naming no assembly reads by
- * name, since column mode has no side to face.
- *
- * A file holding none of three or more assemblies, or none of a config that
- * maps assemblies to PanSN prefixes, was meant to read by name, so it throws
- * rather than silently reading columns. A file holding some but not all reads
- * by name, and each query naming a missing assembly throws on its own, so one
- * stale entry breaks only its own bands.
+ * - `column`: one or two assemblies and no `assemblyNameToPanSN`, read as
+ *   `[query, target]` whatever the sequence names say.
+ * - `name`: three or more assemblies, a mapping, or none listed. Each side
+ *   belongs to the assembly its PanSN prefix names, and the file must hold
+ *   some configured prefix P (a name starting `P#`), or it throws rather than
+ *   draw nothing. A stale entry beside held ones throws only on its own query.
  */
 export function genomeMode(
   conf: PairwiseAssemblyConfigModel,
   seqNames: Iterable<string>,
 ) {
-  const names = [...seqNames]
-  const held = new Set(
-    names.filter(name => name.includes('#')).flatMap(panSNPrefixes),
-  )
-  const assemblies = getAssemblyNamesFromConf(conf).filter(name => name !== '')
-  const prefixOf = (name: string) => resolvePanSNPrefix(conf, name)
-  const anyHeld = assemblies.some(name => held.has(prefixOf(name)))
-  const mapping: unknown = readConfObject(conf, 'assemblyNameToPanSN')
-  const mapped = isRecord(mapping) && Object.keys(mapping).length > 0
+  const { assemblies } = configuredAssemblies(conf)
   const [first] = assemblies
-  if (first !== undefined && !anyHeld && (assemblies.length >= 3 || mapped)) {
-    throw noPanSNMatchError({
-      assemblyName: first,
-      prefix: prefixOf(first),
-      inventory: panSNInventory(names),
-    })
+  if (first === undefined || readsByColumn(conf)) {
+    return first === undefined ? 'name' : 'column'
+  } else {
+    const names = [...seqNames]
+    const held = new Set(
+      names.filter(name => name.includes('#')).flatMap(panSNPrefixes),
+    )
+    const prefixOf = (name: string) => resolvePanSNPrefix(conf, name)
+    if (!assemblies.some(name => held.has(prefixOf(name)))) {
+      throw noPanSNMatchError({
+        assemblyName: first,
+        prefix: prefixOf(first),
+        inventory: panSNInventory(names),
+      })
+    }
+    return 'name'
   }
-  return first === undefined || anyHeld ? 'name' : 'column'
 }
 
 export type GenomeMode = ReturnType<typeof genomeMode>
