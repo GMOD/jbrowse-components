@@ -57,7 +57,14 @@ counted in two facet lanes is recorded under Consequences.
   `junctions` table has one row for it. Which lane gets a read follows the
   strand of its piece on the lesser refName, so a join read from both ends of
   its molecule splits between the forward and reverse lanes by read, as reads
-  do.
+  do. The per-read arcs file a split junction in the lane the band does
+  (`collectPendingArcsByLane`): within one reference its earlier piece's, or
+  its later piece's where no lane holds the earlier; between references its
+  lesser-refName piece's. They differ in two cases: where different regions
+  fetched a within-reference junction's pieces, the band counts it in both
+  lanes (Consequences); and where that lane is hidden, the band draws
+  nothing and the arc moves to the other piece's lane, since the arcs collect
+  the visible lanes only.
 - **Each foot runs over the arm its piece keeps**: back over the earlier piece
   from its read-trailing edge, on over the later piece from its read-leading
   edge (`crossJoin`). The four strand pairs give the four foot pairs. No class

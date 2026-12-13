@@ -460,6 +460,11 @@ for what each pattern means.
   coverage**, on the histogram
   ([`readConnections.placement`](/docs/config/readconnections/#slot-placement):
   `below`, `above`, `overlay`). The read cloud follows the same setting.
+- **Ordinary pairs:** **Read connections → Ordinary pairs**, offered while the
+  arcs or the read cloud draw, shows or hides the pairs in normal orientation at
+  a normal insert size. The arcs draw them in grey unless the row is turned off,
+  and the read cloud leaves them out unless the row is turned on
+  ([`readConnections.ordinaryPairs.show`](/docs/config/readconnectionsordinarypairs/#slot-show)).
 - **Hover:** the location, the distance between the ends, the supporting read
   count and the color bucket; in read-cloud mode also the insert size. An
   insertion split arc leaves out the distance, since its ends mark where the
@@ -477,6 +482,15 @@ Two grey lines across the cloud mark the normal insert range, so a bar above the
 upper line is a long pair and one below the lower line a short pair.
 
 <Figure caption="Read cloud on a synthetic SV dataset, reads stratified by log distance between mates." src="/img/alignments/read_cloud.png" />
+
+### Pileup connectors
+
+**Read connections → Pileup connectors** draws a line over the pileup rows from
+each read to its mate or split segment, in the colors the arcs use: straight for
+a normal pair or split within one displayed region, curved otherwise
+([`pileup.connectors.show`](/docs/config/pileupconnectors/#slot-show)). With
+**View as pairs/link supplementary alignments** on, the connectors always draw
+and the row is hidden.
 
 ## Going to a read's mate
 

@@ -434,7 +434,7 @@ export function computeSplitJunctions({
   for (let i = 0; i < features.length; i++) {
     const sa = suppAlignments[i]
     const f = features[i]!
-    if (sa && !(f.flags & SAM_FLAG_SECONDARY)) {
+    if (sa && !(f.flags & SAM_FLAG_SECONDARY) && readNameAt(readNames, i)) {
       record = i
       mate = mateOf(f.flags)
       forEachSplitJunction(

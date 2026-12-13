@@ -63,6 +63,8 @@ export interface SegAln {
   onScreen: boolean
   // above MAPQ 0, as ADR-229 counts a piece placed
   placed: boolean
+  // the lane a fetched segment draws in
+  groupKey?: string
 }
 
 export interface ArcEndpoint {

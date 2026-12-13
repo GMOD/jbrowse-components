@@ -118,6 +118,7 @@ function entrySeg(entry: ReadEntry): SegAln {
     alignedBases: alignedBasesAt(entry),
     onScreen: true,
     placed: isPlacedRead(entry),
+    groupKey: entry.groupKey,
   }
 }
 
@@ -224,12 +225,9 @@ function splitJunctionArc(
 // segments always draws; one touching an off-screen segment is emitted on
 // `emitsOffScreenPartner`, which also suppresses a direct join across a hidden
 // segment. An interchromosomal junction needs both pieces placed (ADR-229).
-function unpairedChainArcs(
-  entries: ReadEntry[],
-  ctx: ArcChainContext,
-): PendingArc[] {
+function unpairedChainArcs(entries: ReadEntry[], ctx: ArcChainContext) {
   const chain = unpairedReadChain(entries, ctx.canonicalRefName)
-  const arcs: PendingArc[] = []
+  const arcs: { arc: PendingArc; groupKey?: string }[] = []
   for (let j = 0; j < chain.length - 1; j++) {
     const a1 = chain[j]!
     const a2 = chain[j + 1]!
@@ -239,7 +237,12 @@ function unpairedChainArcs(
       (!interchromosomal || (a1.placed && a2.placed)) &&
       (!offScreen || emitsOffScreenPartner(ctx, interchromosomal))
     ) {
-      arcs.push(splitJunctionArc(a1, a2, offScreen))
+      const [lead, other] =
+        interchromosomal && a2.refName < a1.refName ? [a2, a1] : [a1, a2]
+      arcs.push({
+        arc: splitJunctionArc(a1, a2, offScreen),
+        groupKey: lead.groupKey ?? other.groupKey,
+      })
     }
   }
   return arcs
@@ -394,13 +397,15 @@ export function collectPendingArcsByLane(
   const byLane = new Map<string, LaneArcs>()
   for (const [name, entries] of readsByName) {
     const laned = resolveReadGroup<ReadEntry, LanePendingArc>(entries, {
-      // The fragment's primary's lane, not the segment's: an inverted
-      // supplementary lands in a different lane from its primary.
-      chainMate: segs => {
-        const arcs = unpairedChainArcs(segs, ctx)
-        const groupKey = arcs.length > 0 ? primaryOf(segs).groupKey : ''
-        return arcs.map(arc => ({ groupKey, arc }))
-      },
+      // The lane the junctions band files the junction in (ADR-297): its
+      // earlier piece's in read order, or between references its
+      // lesser-refName piece's; the other piece's where no region fetched
+      // that one, and the primary's where none fetched either.
+      chainMate: segs =>
+        unpairedChainArcs(segs, ctx).map(({ arc, groupKey }) => ({
+          groupKey: groupKey ?? primaryOf(segs).groupKey,
+          arc,
+        })),
       // The lane of the entry the orientation and TLEN come from.
       mateLink: (e1, e2) => {
         const arc = mateLinkArc(e1, e2)

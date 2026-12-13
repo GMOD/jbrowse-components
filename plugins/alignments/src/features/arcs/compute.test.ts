@@ -2732,11 +2732,12 @@ describe('computeArcsByGroup', () => {
   // lane holds one segment as an entry and the rest through that segment's SA
   // tag, so lane-by-lane chaining drew the junction once per lane at a fraction
   // of the support each time. The junction belongs to the FRAGMENT, so it draws
-  // once, in the lane of the primary its pair fields already come off.
+  // once, in the lane of its earlier piece in read order, where the junctions
+  // band files it (ADR-297).
   //
   // Two reads over the identical junction, so the surviving arc has to report
   // both — a fix that merely dropped the duplicate lane would leave support 1.
-  const splitLanes = () =>
+  const splitLanes = (earlierFlag = 0, laterFlag = SAM_FLAG_SUPPLEMENTARY) =>
     new Map([
       [
         'primaries',
@@ -2745,7 +2746,7 @@ describe('computeArcsByGroup', () => {
             0,
             makePileupData({
               readPositions: new Uint32Array([1000, 1500, 1000, 1500]),
-              readFlags: new Uint16Array([0, 0]),
+              readFlags: new Uint16Array([earlierFlag, earlierFlag]),
               readStrands: new Int8Array([1, 1]),
               readClipAtStart: new Uint32Array([0, 0]),
               ...namesToBlock(['readA', 'readB']),
@@ -2765,10 +2766,7 @@ describe('computeArcsByGroup', () => {
             0,
             makePileupData({
               readPositions: new Uint32Array([3000, 3200, 3000, 3200]),
-              readFlags: new Uint16Array([
-                SAM_FLAG_SUPPLEMENTARY,
-                SAM_FLAG_SUPPLEMENTARY,
-              ]),
+              readFlags: new Uint16Array([laterFlag, laterFlag]),
               readStrands: new Int8Array([1, 1]),
               readClipAtStart: new Uint32Array([500, 500]),
               ...namesToBlock(['readA', 'readB']),
@@ -2783,7 +2781,7 @@ describe('computeArcsByGroup', () => {
       ],
     ])
 
-  test('a split read reaching two lanes draws one arc, in its primary’s lane', () => {
+  test('a split read reaching two lanes draws one arc, in its earlier piece’s lane', () => {
     const { byGroup, inkGroupKeys } = computeArcsByGroup(
       splitLanes(),
       { loaded: regions, displayed: regions },
@@ -2796,6 +2794,116 @@ describe('computeArcsByGroup', () => {
     expect(primaries.arcSupport[0]).toBe(2)
     expect(byGroup.get('supplementaries')!.get(0)!.numArcs).toBe(0)
     expect([...inkGroupKeys]).toEqual(['primaries'])
+  })
+
+  test('the arc stays in its earlier piece’s lane when that piece is the supplementary', () => {
+    const { byGroup, inkGroupKeys } = computeArcsByGroup(
+      splitLanes(SAM_FLAG_SUPPLEMENTARY, 0),
+      { loaded: regions, displayed: regions },
+      settings,
+    )
+    expect(byGroup.get('primaries')!.get(0)!.arcSupport[0]).toBe(2)
+    expect(byGroup.get('supplementaries')!.get(0)!.numArcs).toBe(0)
+    expect([...inkGroupKeys]).toEqual(['primaries'])
+  })
+
+  const piece = (
+    start: number,
+    end: number,
+    flags: number,
+    clip: number,
+    sa: string,
+    strand = 1,
+  ) =>
+    makePileupData({
+      readPositions: new Uint32Array([start, end]),
+      readFlags: new Uint16Array([flags]),
+      readStrands: new Int8Array([strand]),
+      readClipAtStart: new Uint32Array([clip]),
+      ...namesToBlock(['readA']),
+      readKeys: [`a-${start}`],
+      readSuppAlignments: [sa],
+    })
+
+  test('a junction whose earlier piece no region fetched draws in its later piece’s lane', () => {
+    const first = 'chr1,1001,+,500M400S,60,0;'
+    const afterFirst = [
+      { refName: 'chr1', start: 2500, end: 10_000, displayedRegionIndex: 0 },
+    ]
+    const { byGroup } = computeArcsByGroup(
+      new Map([
+        [
+          'middle',
+          new Map([
+            [
+              0,
+              piece(
+                3000,
+                3200,
+                SAM_FLAG_SUPPLEMENTARY,
+                500,
+                `${first}chr1,5001,+,700S200M,60,0;`,
+              ),
+            ],
+          ]),
+        ],
+        [
+          'last',
+          new Map([
+            [
+              0,
+              piece(
+                5000,
+                5200,
+                0,
+                700,
+                `${first}chr1,3001,+,500S200M200S,60,0;`,
+              ),
+            ],
+          ]),
+        ],
+      ]),
+      { loaded: afterFirst, displayed: afterFirst },
+      {},
+    )
+    expect(byGroup.get('middle')!.get(0)!.numArcs).toBe(2)
+    expect(byGroup.get('last')!.get(0)!.numArcs).toBe(0)
+  })
+
+  test('a join between references draws in the lane of its piece on the lesser refName', () => {
+    const twoRefs = [
+      { refName: 'chr3', start: 0, end: 10_000, displayedRegionIndex: 0 },
+      { refName: 'chr10', start: 0, end: 10_000, displayedRegionIndex: 1 },
+    ]
+    const { inkGroupKeys } = computeArcsByGroup(
+      new Map([
+        [
+          'forward',
+          new Map([
+            [0, piece(1000, 1500, 0, 0, 'chr10,2001,-,200M500S,60,0;')],
+          ]),
+        ],
+        [
+          'reverse',
+          new Map([
+            [
+              1,
+              piece(
+                2000,
+                2200,
+                SAM_FLAG_SUPPLEMENTARY,
+                500,
+                'chr3,1001,+,500M200S,60,0;',
+                -1,
+              ),
+            ],
+          ]),
+        ],
+      ]),
+      { loaded: twoRefs, displayed: twoRefs },
+      {},
+    )
+    expect([...inkGroupKeys]).toEqual(['reverse'])
   })
 
   // A mate link is the FRAGMENT's, so a lane holding one segment of it must not

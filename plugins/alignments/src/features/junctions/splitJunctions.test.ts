@@ -371,6 +371,15 @@ test('two reads over one joint count two', () => {
   ).toEqual([junction(33286412, 33287511, 'splitBack', 2)])
 })
 
+test('a nameless read counts nothing, as it draws no read arc', () => {
+  expect(
+    count('chr11', [
+      { ...HIPK3_PRIMARY, name: '' },
+      { ...HIPK3_SUPPLEMENTARY, name: '' },
+    ]),
+  ).toEqual([])
+})
+
 test('a secondary alignment counts nothing', () => {
   expect(count('chr11', [{ ...HIPK3_PRIMARY, flags: 0x100 }])).toEqual([])
 })
