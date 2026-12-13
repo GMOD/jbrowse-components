@@ -186,6 +186,55 @@ test('haplotype-level: targetAssemblyName isolates the hap1-vs-hap2 band', async
   expect(fa[0]!.get('start')).toBe(100)
 })
 
+const starPaf = () =>
+  writePaf([
+    'peach#1#G1\t1000\t100\t200\t+\tgrape#1#chr1\t1000\t100\t200\t90\t100\t60',
+    'cacao#1#I\t1000\t100\t200\t+\tgrape#1#chr1\t1000\t300\t400\t80\t100\t60',
+  ])
+
+test('a file whose every row targets one assembly names it as the star anchor', async () => {
+  expect(
+    await makeAdapter(['grape', 'peach', 'cacao'], {}, starPaf()).getHeader(),
+  ).toEqual({ anchorAssemblyName: 'grape' })
+})
+
+// minimap2 without -X writes each spoke's sequences against themselves too
+test('a star keeps its anchor beside a spoke aligned to itself', async () => {
+  const withSelfRows = writePaf([
+    'peach#1#G1\t1000\t100\t200\t+\tgrape#1#chr1\t1000\t100\t200\t90\t100\t60',
+    'cacao#1#I\t1000\t100\t200\t+\tgrape#1#chr1\t1000\t300\t400\t80\t100\t60',
+    'peach#1#G1\t1000\t100\t200\t+\tpeach#1#G2\t1000\t500\t600\t90\t100\t60',
+  ])
+  expect(
+    await makeAdapter(
+      ['grape', 'peach', 'cacao'],
+      {},
+      withSelfRows,
+    ).getHeader(),
+  ).toEqual({ anchorAssemblyName: 'grape' })
+})
+
+test('an all-vs-all file, or a star with one spoke, names no anchor', async () => {
+  expect(await makeAdapter(['grape', 'peach', 'cacao']).getHeader()).toBeNull()
+  const oneSpoke = writePaf([
+    'peach#1#G1\t1000\t100\t200\t+\tgrape#1#chr1\t1000\t100\t200\t90\t100\t60',
+    'peach#1#G2\t1000\t100\t200\t+\tgrape#1#chr1\t1000\t300\t400\t80\t100\t60',
+  ])
+  expect(
+    await makeAdapter(['grape', 'peach'], {}, oneSpoke).getHeader(),
+  ).toBeNull()
+})
+
+test('haplotype assemblies name the one haplotype every row queries', async () => {
+  expect(
+    await makeAdapter(
+      ['grapeHap1', 'grapeHap2', 'peach'],
+      HAP_TO_PANSN,
+      diploidPaf(),
+    ).getHeader(),
+  ).toEqual({ anchorAssemblyName: 'grapeHap1' })
+})
+
 // The reciprocal pair the dedupe exists for: one homology aligned from either
 // end, so the file holds it twice and a band would paint the ribbon twice.
 // Written with the LATER-starting member first, which is the order that used to

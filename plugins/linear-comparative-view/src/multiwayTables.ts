@@ -768,7 +768,6 @@ export async function multiwayTables(
     typeof type === 'string'
       ? pluginManager.getAdapterType(type).adapterCapabilities
       : []
-  const declaresLanes = capabilities.includes('headerLanes')
   const pairsOnAnchor = capabilities.includes('lanePairsOnAnchor')
   const { dataAdapter } = await getAdapter(
     pluginManager,
@@ -777,7 +776,7 @@ export async function multiwayTables(
   )
   const headerOpts: ComparativeOptions = { readsLanesAgainstAnchor: true }
   const header: unknown =
-    declaresLanes && dataAdapter instanceof BaseFeatureDataAdapter
+    dataAdapter instanceof BaseFeatureDataAdapter
       ? await dataAdapter.getHeader(headerOpts)
       : undefined
   host.setFrame({

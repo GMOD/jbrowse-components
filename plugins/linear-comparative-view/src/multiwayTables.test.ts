@@ -1,9 +1,10 @@
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import Plugin from '@jbrowse/core/Plugin'
 import PluginManager from '@jbrowse/core/PluginManager'
-import { BaseFeatureDataAdapter } from '@jbrowse/core/data_adapters/BaseAdapter'
 import { SimpleFeature } from '@jbrowse/core/util'
 import { registerComparativeAdapters } from '@jbrowse/plugin-comparative-adapters/tables'
 
@@ -101,6 +102,39 @@ test('a reference-anchored file not declaring lane pairs on the anchor fails the
   )
 })
 
+test('a star file, every genome aligned to the anchor alone, exports each lane against the anchor, fetching no lane pairs', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'star-paf-'))
+  const starPaf = path.join(dir, 'star.paf')
+  writeFileSync(
+    starPaf,
+    readFileSync(path.resolve('test_data/syri/syri.paf'), 'utf8')
+      .split('\n')
+      .filter(line => line.split('\t')[5]?.startsWith('Col-0#'))
+      .join('\n'),
+  )
+  const fetches = jest.spyOn(getFeatures, 'executeMultiWayFeatures')
+  try {
+    const tables = await multiwayTables(engine([]), {
+      ...SYRI,
+      adapterConfig: {
+        ...SYRI.adapterConfig,
+        pafLocation: {
+          uri: pathToFileURL(starPaf).href,
+          locationType: 'UriLocation',
+        },
+      },
+    })
+    expect(new Set(tables.lanes.assembly)).toEqual(
+      new Set(['Col-0', 'Cvi', 'Eri', 'Kyo', 'Ler', 'Sha']),
+    )
+    expect(
+      fetches.mock.calls.map(([args]) => args.opts?.targetAssemblyName),
+    ).toEqual(fetches.mock.calls.map(() => undefined))
+  } finally {
+    fetches.mockRestore()
+  }
+})
+
 test('the exported ribbon key names the repeat color only for a track holding an array record', async () => {
   const keyOf = async (array: boolean) => {
     const real = getFeatures.executeMultiWayFeatures
@@ -145,11 +179,17 @@ test('a failed lane-pair fetch fails the export instead of reading as no alignme
 })
 
 test('a header that reads lanes against the anchor only when asked exports each lane against the anchor, fetching no lane pairs', async () => {
+  const pluginManager = engine(['lanePairsOnAnchor', 'headerLanes'])
+  const Adapter = await pluginManager
+    .getAdapterType('MultiGenomePAFAdapter')
+    .getAdapterClass()
   const header = jest
-    .spyOn(BaseFeatureDataAdapter.prototype, 'getHeader')
+    .spyOn(Adapter.prototype, 'getHeader')
     .mockImplementation(async opts => ({
       anchorAssemblyName: 'Col-0',
-      ...(opts !== undefined && 'readsLanesAgainstAnchor' in opts
+      ...(typeof opts === 'object' &&
+      opts !== null &&
+      'readsLanesAgainstAnchor' in opts
         ? { lanesReadAgainstAnchor: opts.readsLanesAgainstAnchor }
         : {}),
     }))
@@ -158,10 +198,7 @@ test('a header that reads lanes against the anchor only when asked exports each 
     .spyOn(getFeatures, 'executeMultiWayFeatures')
     .mockImplementation(args => real(args))
   try {
-    const tables = await multiwayTables(
-      engine(['lanePairsOnAnchor', 'headerLanes']),
-      SYRI,
-    )
+    const tables = await multiwayTables(pluginManager, SYRI)
     expect(tables.lanes.assembly[0]).toBe('Col-0')
     expect(tables.lanes.assembly.length).toBeGreaterThan(1)
     expect(

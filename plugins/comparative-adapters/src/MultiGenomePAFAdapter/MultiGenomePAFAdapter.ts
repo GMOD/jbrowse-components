@@ -20,6 +20,7 @@ import {
   markReciprocalDuplicates,
   noSuchPairError,
   panSNInventory,
+  panSNStarAnchor,
   resolvePanSNQuery,
   resolvePanSNPrefix,
   sideDraws,
@@ -134,6 +135,22 @@ export default class MultiGenomePAFAdapter extends ComparativeAdapterBase<MultiG
         panSN: panSNInventory(seqNames),
       }
     })
+  }
+
+  async getHeader(opts?: ComparativeOptions) {
+    const { records } = await this.setup(opts)
+    const asmByPrefix = assemblyByPanSNPrefix(this.config)
+    const between = records.filter(
+      r =>
+        assemblyForPanSNName(asmByPrefix, r.qname) !==
+        assemblyForPanSNName(asmByPrefix, r.tname),
+    )
+    const anchorAssemblyName = panSNStarAnchor(
+      asmByPrefix,
+      between.map(r => r.tname),
+      between.map(r => r.qname),
+    )
+    return anchorAssemblyName === undefined ? null : { anchorAssemblyName }
   }
 
   // Exactly the contigs `getFeatures` can emit for: the same `sideDraws` gate

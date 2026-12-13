@@ -520,7 +520,7 @@ export function doAfterAttach(self: MultiWaySyntenyDisplayModel) {
   installLaneDescriptions(self)
   installLaneAssemblies(self)
   installLodTierInfoFetch(self, {
-    alsoWhen: () => self.adapterDeclaresLanes,
+    alsoWhen: () => true,
     lanes: () => self.fetchLaneSelection,
     readsLanesAgainstAnchor: true,
   })

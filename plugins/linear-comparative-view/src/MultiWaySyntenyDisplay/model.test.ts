@@ -2599,16 +2599,11 @@ test('an adapter declaring its lanes has its header read once, and the universe 
   expect(display.rowAssemblies).toEqual(['HG1#2', 'sample#1#undeclared'])
 })
 
-test('an adapter that neither tiers nor declares lanes is never asked for a header, and offers the genomes its track names', async () => {
-  const calls: string[] = []
+test('an adapter that neither tiers nor declares lanes offers the genomes its track names', async () => {
   const { display } = createDisplayWithSession({
-    rpc: async name => {
-      calls.push(name)
-      return []
-    },
+    rpc: async () => [],
   })
   await when(() => display.anchorRecordsLoaded, { timeout: 5000 })
-  expect(calls).not.toContain('CoreGetInfo')
   expect(display.declaredLanes).toEqual([])
   expect(display.laneUniverse).toEqual([
     { name: 'volvox_random', placed: false, drawn: true },
@@ -3720,8 +3715,11 @@ test("a gene-table row the anchor lacks is read on each lane's own window and jo
   const { display } = createDisplayWithSession({
     trackAssemblyNames: ['volvox', 'volvox_random', 'volvox_ins'],
     rpc: async (name, args) => {
+      if (name !== 'MultiWayGetFeatures') {
+        return []
+      }
       const [region] = args.regions as { assemblyName: string }[]
-      if (name !== 'MultiWayGetFeatures' || region?.assemblyName === 'volvox') {
+      if (region?.assemblyName === 'volvox') {
         return []
       }
       laneCalls.push(region!.assemblyName)
