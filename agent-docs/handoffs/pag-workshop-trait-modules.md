@@ -373,11 +373,11 @@ shows "No tracks active".
 - Display fixes, landed: a matrix column no wider than one base at the
   deepest zoom, centred right of the row labels; `rows.annotations` and row
   color strips 12 px (ADR-260 amended)
-- Display fixes declined as overbuilding, each kept on a branch: gaps
-  between row groups (`worktree-agent-aee60776c0d66ab60`), a
+- Display fixes declined as overbuilding, each kept as an unlanded commit: gaps
+  between row groups (`e949ad3b5f`), a
   `rows.annotations` scale reusing a binned color scale
-  (`worktree-agent-ad08fe7ac3de4bd53`), and a legend sorter for binned
-  labels (`legend-bins-dropped`). The 44K seed-width bins name both bounds
+  (`c44d05cec9`), and a legend sorter for binned
+  labels (`952bf2cde7`). The 44K seed-width bins name both bounds
   instead (`2.2-2.6 mm` to `3.4-4.0 mm`), so they sort in order with no
   `scale.domain`
 
