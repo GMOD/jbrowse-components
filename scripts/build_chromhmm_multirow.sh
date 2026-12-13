@@ -7,20 +7,22 @@
 # one per cell type), concatenates them into a single BED9 + `cellType` column,
 # bgzips/tabixes it, downloads JBrowse, and writes a config.json with the hg19
 # assembly and one FeatureTrack whose LinearMultiRowFeatureDisplay partitions on
-# `cellType`, so the one file draws as nine color-coded rows.
+# `cellType`, so the one file draws as nine color-coded rows. It also converts
+# the merged BED to wgEncodeBroadHmm.multirow.bb, the bigBed published at
+# jbrowse.org/demos/chromhmm that the hosted demo config reads.
 #
 # Everything is pinned (fixed UCSC download dir, fixed cell-type order), so
 # re-running reproduces the same track.
 #
-# Requires: wget, awk, gzip, bgzip/tabix (htslib), and node (JBrowse CLI, fetched via
-#           npx unless `jbrowse` is on PATH).
+# Requires: wget, awk, gzip, bgzip/tabix (htslib), bedToBigBed (UCSC), and node
+#           (JBrowse CLI, fetched via npx unless `jbrowse` is on PATH).
 # Usage:    bash scripts/build_chromhmm_multirow.sh [outdir]
 #
 set -euo pipefail
 
 OUTDIR="${1:-chromhmm_build}"
 
-for tool in wget awk gzip bgzip tabix node; do
+for tool in wget awk gzip bgzip tabix bedToBigBed node; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "error: '$tool' not found on PATH" >&2
     exit 1
@@ -82,8 +84,35 @@ fi
       | awk -v c="${entry##*:}" 'BEGIN{OFS="\t"} {print $0, c}'
   done
 } > wgEncodeBroadHmm.multirow.bed
-jb sort-bed wgEncodeBroadHmm.multirow.bed | bgzip > wgEncodeBroadHmm.multirow.bed.gz
+jb sort-bed wgEncodeBroadHmm.multirow.bed > wgEncodeBroadHmm.multirow.sorted.bed
+bgzip < wgEncodeBroadHmm.multirow.sorted.bed > wgEncodeBroadHmm.multirow.bed.gz
 tabix -f -C -p bed wgEncodeBroadHmm.multirow.bed.gz
+
+# ── The same records as a bigBed, the published copy ─────────────────────────
+# bed8+2: the first eight columns are BED's own; itemRgb and cellType are extra
+# strings, which the autoSql names. -tab because a row label may hold a space.
+cat > chromHmmMulti.as <<'AS'
+table chromHmmMulti
+"Broad ChromHMM 15-state segmentation across 9 ENCODE cell types (multi-row demo)"
+(
+string  chrom;       "Reference chromosome or scaffold"
+uint    chromStart;  "Start position in chromosome"
+uint    chromEnd;    "End position in chromosome"
+string  name;        "Chromatin state mnemonic"
+uint    score;       "Score from 0-1000"
+char[1] strand;      "+ or - or . for unknown"
+uint    thickStart;  "Start of thick region"
+uint    thickEnd;    "End of thick region"
+string  itemRgb;     "RGB color triple r,g,b (string, for jexl rgb() coloring)"
+string  cellType;    "ENCODE cell type — the multi-row partition / row"
+)
+AS
+[ -f hg19.chrom.sizes ] || {
+  wget -q -O hg19.chrom.sizes.part "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/bigZips/hg19.chrom.sizes" &&
+    mv hg19.chrom.sizes.part hg19.chrom.sizes
+}
+bedToBigBed -type=bed8+2 -as=chromHmmMulti.as -tab \
+  wgEncodeBroadHmm.multirow.sorted.bed hg19.chrom.sizes wgEncodeBroadHmm.multirow.bb
 
 [ -f "$APP/index.html" ] || jb create "$APP" --branch main
 cp wgEncodeBroadHmm.multirow.bed.gz wgEncodeBroadHmm.multirow.bed.gz.csi "$APP"/
@@ -196,6 +225,8 @@ echo "Built $APP/config.json with the hg19 assembly and the multi-row ChromHMM"
 echo "track (nine cell types, one color-coded row each). It opens on the HOXA"
 echo "cluster (chr7:27,050,000-27,300,000), where each cell type opens the part"
 echo "of the cluster its own lineage uses and leaves the rest repressed."
+echo "The same records are in $(pwd)/wgEncodeBroadHmm.multirow.bb, the bigBed"
+echo "jbrowse.org/demos/chromhmm publishes."
 echo "Serve it and open in a browser, e.g.:"
 echo "  npx --yes serve $(pwd)/$APP"
 echo "or open $(pwd)/$APP/config.json in JBrowse Desktop via File -> Session ->"

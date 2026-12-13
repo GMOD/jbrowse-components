@@ -184,6 +184,12 @@
   "regtools": {
     "conda": "regtools"
   },
+  "bedToBigBed": {
+    "conda": "ucsc-bedtobigbed",
+    "download": [
+      "https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bedToBigBed"
+    ]
+  },
   "bigBedToBed": {
     "conda": "ucsc-bigbedtobed",
     "download": [

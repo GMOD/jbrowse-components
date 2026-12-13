@@ -22,19 +22,26 @@ enhancer, heterochromatin and so on, once per cell type. We:
 - `node`, for the [JBrowse CLI](/docs/cli)
 - `python3`, for the [Roadmap build](#reproduce-it-end-to-end) only
 - `jq`, for the Roadmap tissue groups only
+- `bedToBigBed` from the
+  [UCSC utilities](https://hgdownload.soe.ucsc.edu/admin/exe/), for the bigBed
+  copies only
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,node,jbrowse-cli -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,node,jbrowse-cli,bedToBigBed -->
 
 ```bash
 # Debian/Ubuntu
 sudo apt install tabix nodejs
 # or conda, which has every tool above
-conda install -c bioconda -c conda-forge htslib nodejs
+conda install -c bioconda -c conda-forge htslib nodejs ucsc-bedtobigbed
+# or Linux x86_64 binaries for the tools apt lacks
+wget -P ~/.local/bin \
+  https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bedToBigBed
+chmod +x ~/.local/bin/bedToBigBed
 # any platform
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL htslib,node,jbrowse-cli -->
+<!-- END GENERATED TUTORIAL_INSTALL htslib,node,jbrowse-cli,bedToBigBed -->
 
 ## The data
 
@@ -491,12 +498,22 @@ does the whole path. The script:
 
 - Downloads the segmentation BEDs.
 - Merges them, then bgzips and indexes the result.
+- Converts the sorted merge to the bigBed the hosted track reads.
 - Downloads JBrowse and writes the `config.json` above, opening on HOXA.
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_chromhmm_multirow.sh
 bash build_chromhmm_multirow.sh         # builds ./chromhmm_build/jbrowse2
 npx --yes serve chromhmm_build/jbrowse2 # then open the printed URL
+```
+
+The bigBed needs an autoSql file naming the two columns past BED8, `itemRgb` and
+`cellType`, which the script writes as `chromHmmMulti.as`:
+
+<!-- from: scripts/build_chromhmm_multirow.sh -->
+
+```bash
+bedToBigBed -type=bed8+2 -as=chromHmmMulti.as -tab multirow.sorted.bed hg19.chrom.sizes multirow.bb
 ```
 
 [`build_chromhmm_roadmap.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_chromhmm_roadmap.sh)

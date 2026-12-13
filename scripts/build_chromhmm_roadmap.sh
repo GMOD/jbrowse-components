@@ -27,8 +27,9 @@
 # scale this track is actually read at, while bgzip is smaller on disk, ~8x
 # faster to build, and needs no second binary, no chrom.sizes and no autoSql.
 # For a track a reader builds once and browses, the second column wins. The
-# published copy at jbrowse.org/demos/chromhmm is a bigBed holding the same
-# records, and BigBedAdapter reads it with nothing else in the track changing.
+# published copy at jbrowse.org/demos/chromhmm is the bigBed this script also
+# writes from the same records, roadmap_15state_127epigenomes.bb, and
+# BigBedAdapter reads it with nothing else in the track changing.
 # (Bytes were counted through @gmod/tabix and @gmod/bbi, the libraries the two
 # adapters use, so they are the range requests a remote track really issues.)
 #
@@ -52,13 +53,16 @@
 #     itemRgb column that paints the track does not exist until this script
 #     adds it.
 #
-# Requires: curl, tar, awk, gzip, sort, python3, htslib (bgzip, tabix), and node
-#           (JBrowse CLI, fetched via npx unless `jbrowse` is on PATH).
+# Requires: curl, tar, awk, gzip, sort, python3, htslib (bgzip, tabix),
+#           bedToBigBed (UCSC), and node (JBrowse CLI, fetched via npx unless
+#           `jbrowse` is on PATH).
 # Output:   roadmap.multirow.bed.gz plus its .csi
+#           roadmap_15state_<N>epigenomes.bb, the same records as a bigBed
 #           jbrowse2/config.json, hg19 plus that track
-# Runtime:  ~20 min for all 127, most of it the download and the sort
-# Disk:     ~12GB peak (300MB tarball, 3GB of segmentations, 5.3GB merged BED
-#           before compression, sort tmp)
+# Runtime:  ~25 min for all 127, most of it the download, the sort and the
+#           bigBed
+# Disk:     ~17GB peak (300MB tarball, 3GB of segmentations, 5.3GB merged BED
+#           and 5.3GB sorted, sort tmp)
 #
 # Usage: bash scripts/build_chromhmm_roadmap.sh [outdir]
 #        EIDS=E001,E038,E039 bash scripts/build_chromhmm_roadmap.sh   # a subset
@@ -78,7 +82,7 @@ ROADMAP=https://egg2.wustl.edu/roadmap/data/byFileType
 FINAL=$ROADMAP/chromhmmSegmentations/ChmmModels/coreMarks/jointModel/final
 EIDS="${EIDS:-}"
 
-for tool in curl tar awk gzip sort python3 bgzip tabix node; do
+for tool in curl tar awk gzip sort python3 bgzip tabix bedToBigBed node; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "error: '$tool' not found on PATH" >&2
     exit 1
@@ -229,8 +233,36 @@ else
   jb() { npx -y @jbrowse/cli@next "$@"; }
 fi
 
-jb sort-bed roadmap.multirow.bed | bgzip -@ 4 > roadmap.multirow.bed.gz
+jb sort-bed roadmap.multirow.bed > roadmap.multirow.sorted.bed
+bgzip -@ 4 < roadmap.multirow.sorted.bed > roadmap.multirow.bed.gz
 tabix -f -C -p bed roadmap.multirow.bed.gz
+
+# ── The same records as a bigBed, the published copy ─────────────────────────
+# bed8+2: the first eight columns are BED's own; itemRgb and cellType are extra
+# strings, which the autoSql names. -tab because the row labels hold spaces.
+EPIGENOMES=$(wc -l < labels.tsv | tr -d ' ')
+sed "s/@EPIGENOMES@/$EPIGENOMES/" > roadmap.as <<'AS'
+table chromHmmMulti
+"Roadmap Epigenomics 15-state coreMarks ChromHMM across @EPIGENOMES@ epigenomes (multi-row)"
+(
+string  chrom;       "Reference chromosome or scaffold"
+uint    chromStart;  "Start position in chromosome"
+uint    chromEnd;    "End position in chromosome"
+string  name;        "Chromatin state mnemonic"
+uint    score;       "Score from 0-1000"
+char[1] strand;      "+ or - or . for unknown"
+uint    thickStart;  "Start of thick region"
+uint    thickEnd;    "End of thick region"
+string  itemRgb;     "RGB color triple r,g,b (string, for jexl rgb() coloring)"
+string  cellType;    "Epigenome name — the multi-row partition / row"
+)
+AS
+[ -f hg19.chrom.sizes ] || {
+  curl -sfL -o hg19.chrom.sizes.part "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/bigZips/hg19.chrom.sizes" &&
+    mv hg19.chrom.sizes.part hg19.chrom.sizes
+}
+bedToBigBed -type=bed8+2 -as=roadmap.as -tab \
+  roadmap.multirow.sorted.bed hg19.chrom.sizes "roadmap_15state_${EPIGENOMES}epigenomes.bb"
 [ -f "$APP/index.html" ] || jb create "$APP" --branch main
 cp roadmap.multirow.bed.gz roadmap.multirow.bed.gz.csi "$APP"/
 
@@ -353,5 +385,7 @@ echo "Built $APP/config.json with the hg19 assembly and the multi-row Roadmap"
 echo "ChromHMM track, one color-coded row per epigenome. It opens on the HOXA"
 echo "cluster with flank; use Clustering -> Cluster rows by similarity to let"
 echo "related tissues group themselves at whatever locus is in view."
+echo "The same records are in $(pwd)/roadmap_15state_${EPIGENOMES}epigenomes.bb,"
+echo "the bigBed jbrowse.org/demos/chromhmm publishes for all 127."
 echo "Serve it and open in a browser, e.g.:"
 echo "  npx --yes serve $(pwd)/$APP"
