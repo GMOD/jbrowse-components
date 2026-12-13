@@ -11,8 +11,10 @@ form shows the same ideogram as a picker. The picker alone was the first version
 but the data on it (GWAS, CNV, density across chromosomes) is the reason.
 
 - Rows are `assembly.wholeGenomeRegions` where sequence roles name molecules, so
-  a 3,000-scaffold assembly keeps today's form. Bands are `assembly.cytobands`,
-  already loaded; the painter moves out of `Cytobands.tsx`.
+  a 3,000-scaffold assembly keeps today's form. Bands are the assembly's
+  cytobands, already loaded; they also open as a feature track colored by
+  `gieStain` (`cytobandTrack.ts`), so a row's bands can be that track rather
+  than a painter lifted out of `Cytobands.tsx`.
 - Tracks: a `RegionHost` with a block per chromosome, as the circular view's strip
   (ADR-119), each stretch translated to its row; pointer maps as `ringHit` does.
 
