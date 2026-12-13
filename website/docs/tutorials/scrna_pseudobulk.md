@@ -587,6 +587,11 @@ chr2:86,780,000-86,820,000 chr11:60,450,000-60,490,000
 
 <Figure caption="The measured ATAC rows above AlphaGenome 2's predicted rows for the same cell types, over CD8A and MS4A1 side by side." src="/img/scatac/pbmc5k_predicted_vs_measured.png" />
 
+AlphaGenome 2 was trained on scATAC from these blood cell types. The two tracks
+still part in places: the predicted NK and MAIT rows peak at _CD8A_ as strongly
+as the CD8 rows, and the predicted T-cell rows peak downstream of _MS4A1_, where
+the measured T-cell rows stay flat.
+
 ## Load a plain list of BigWigs as one track
 
 Without per-row names, colors or groups, the `bigWigs` shorthand takes a plain
