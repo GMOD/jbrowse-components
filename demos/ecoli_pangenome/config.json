@@ -451,6 +451,12 @@
       }
     },
     {
+      "trackId": "ecoli_cactus_reads",
+      "name": "KTa004 reads mapped through the graph (vs K12)",
+      "uri": "ecoli_cactus_reads.bam",
+      "assemblyNames": ["K12"]
+    },
+    {
       "type": "GraphTrack",
       "trackId": "ecoli_cactus_segments",
       "name": "MC graph: segments (whole graph, by locus)",

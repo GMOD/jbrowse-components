@@ -108,12 +108,6 @@ Files
                                             read both as a feature track and as
                                             the segments-per-bubble curve
 
-  mouse-mm39-minigraph.alleles.bed.gz       allele inventory (+ .tbi): one row
-                                            per allele the graph holds, stated
-                                            against the reference span it
-                                            replaces, carrying a CIGAR so an
-                                            insertion draws at its real size
-
   mouse-mm39-minigraph.mm39.walks.gz        each strain's path through the
     (+ .idx)                                graph, from one more mapping of each
                                             chromosome onto its chromosome's

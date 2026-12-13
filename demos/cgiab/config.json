@@ -203,35 +203,6 @@
     },
     {
       "type": "QuantitativeTrack",
-      "trackId": "HG008-T_bicseq2",
-      "name": "HG008-T copy ratio, segmented (NYGC BIC-seq2, log2 T/N)",
-      "category": ["CNV"],
-      "assemblyNames": ["GRCh38_GIABv3"],
-      "adapter": {
-        "type": "BedGraphAdapter",
-        "bedGraphLocation": {
-          "uri": "HG008-T_bicseq2_log2ratio.bedgraph",
-          "locationType": "UriLocation"
-        }
-      },
-      "displays": [
-        {
-          "type": "LinearWiggleDisplay",
-          "displayId": "HG008-T_bicseq2-LinearWiggleDisplay",
-          "mark": "line",
-          "encoding": {
-            "y": {
-              "scale": { "domainMin": -2, "domainMax": 1.5 },
-              "axis": { "grid": true }
-            },
-            "color": { "value": "#0068d1" }
-          },
-          "height": 90
-        }
-      ]
-    },
-    {
-      "type": "QuantitativeTrack",
       "trackId": "HG008-T_baf",
       "name": "HG008-T B-allele frequency (BAF)",
       "category": ["CNV"],
@@ -277,29 +248,6 @@
     },
     {
       "type": "FeatureTrack",
-      "trackId": "HG008-T_wakhan_cnv",
-      "name": "HG008-T Wakhan haplotype-specific CNV segments",
-      "category": ["Variant calls"],
-      "assemblyNames": ["GRCh38_GIABv3"],
-      "adapter": {
-        "type": "BedAdapter",
-        "bedLocation": {
-          "uri": "HG008-T_wakhan_cnv.bed",
-          "locationType": "UriLocation"
-        }
-      },
-      "displays": [
-        {
-          "type": "LinearBasicDisplay",
-          "displayId": "HG008-T_wakhan_cnv-LinearBasicDisplay",
-          "labels": {
-            "name": "jexl:'CN '+get(feature,'total_copy_number')+' ('+get(feature,'hap1_copy_number')+'|'+get(feature,'hap2_copy_number')+')'"
-          }
-        }
-      ]
-    },
-    {
-      "type": "FeatureTrack",
       "trackId": "hg38_ncbiRefSeq_ucsc",
       "name": "NCBI RefSeq genes (hg38)",
       "category": ["Genes"],
@@ -309,59 +257,6 @@
         "uri": "https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz",
         "csi": true
       }
-    },
-    {
-      "type": "FeatureTrack",
-      "trackId": "hg008_subclonal_cnv",
-      "name": "HG008-T subclonal CNV (per-clone CNVkit)",
-      "category": ["CNV"],
-      "assemblyNames": ["GRCh38_GIABv3"],
-      "adapter": {
-        "type": "BedTabixAdapter",
-        "bedGzLocation": {
-          "uri": "HG008T-clones.cnv.multirow.bed.gz",
-          "locationType": "UriLocation"
-        },
-        "index": {
-          "indexType": "CSI",
-          "location": {
-            "uri": "HG008T-clones.cnv.multirow.bed.gz.csi",
-            "locationType": "UriLocation"
-          }
-        }
-      },
-      "displays": [
-        {
-          "type": "LinearMultiRowFeatureDisplay",
-          "displayId": "hg008_subclonal_cnv-LinearMultiRowFeatureDisplay",
-          "rows": "clone",
-          "encoding": {
-            "color": {
-              "field": "cn",
-              "scale": {
-                "type": "threshold",
-                "domain": ["1", "2", "3", "4"],
-                "range": [
-                  "#2166ac",
-                  "#92c5de",
-                  "#e0e0e0",
-                  "#f4a582",
-                  "#b2182b"
-                ],
-                "names": [
-                  "CNVkit CN 0",
-                  "CNVkit CN 1",
-                  "CNVkit CN 2",
-                  "CNVkit CN 3",
-                  "CNVkit CN 4+"
-                ]
-              },
-              "legend": { "title": "Copy number" }
-            }
-          }
-        }
-      ],
-      "description": "Per-clone CNVkit integer copy number for eight HG008-T single-cell-derived clonal lines. CNVkit centers log2 on each sample's own median, so these integers are relative to the clone's modal state, not absolute: HG008-T is hypodiploid, so its balanced regions land on CN 3 here rather than CN 2. Read them against the benchmark CNV track, whose total_copy_number is absolute."
     },
     {
       "type": "FeatureTrack",

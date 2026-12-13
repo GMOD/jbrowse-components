@@ -33,7 +33,6 @@ EXPECTED=(
   COLO829.somatic-sv.vcf.gz
   COLO829.somatic-sv.vcf.gz.tbi
   COLO829_tumor.coverage.bw
-  COLO829_normal.coverage.bw
   der3_RARB.derivative.fa.gz
   der3_RARB.derivative.fa.gz.fai
   der3_RARB.derivative.fa.gz.gzi

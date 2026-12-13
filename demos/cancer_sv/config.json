@@ -115,17 +115,6 @@
       }
     },
     {
-      "type": "QuantitativeTrack",
-      "trackId": "COLO829_normal_coverage",
-      "name": "COLO829BL normal coverage (50 kb bins)",
-      "assemblyNames": ["hg38"],
-      "category": ["COLO829 (melanoma, ONT R10)"],
-      "adapter": {
-        "type": "BigWigAdapter",
-        "uri": "COLO829_normal.coverage.bw"
-      }
-    },
-    {
       "type": "SyntenyTrack",
       "trackId": "der3_vs_hg38",
       "name": "Derivative allele vs hg38",

@@ -72,12 +72,6 @@ Files
   hprc-v2.1-mc-grch38.bubbles.bed.gz{,.tbi}  gfatools bubble output,
                                              129,611 bubbles
 
-  hprc-v2.1-mc-grch38.alleles.bed.gz{,.tbi}  one row per allele the graph
-                                             holds, derived from segs+links:
-                                             221,981 alleles (124,466
-                                             insertions, 92,845 deletions,
-                                             4,670 same-length substitutions)
-
   hprc-v2.1-mc-grch38.haplotype-index.f3.db
                                              the companion gbz-base index
                                              (5.09 GB, format 3) that names
@@ -172,8 +166,6 @@ Using them
     https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38
   MinigraphBubbleAdapter takes the bubbles file directly:
     https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.bubbles.bed.gz
-  The alleles file is a plain BedTabixAdapter uri, on an AlignmentsTrack:
-    https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.alleles.bed.gz
 
 One gotcha worth recording: gfatools counts paths through a bubble
 combinatorially and clamps the count at 2147483647 rather than overflowing. 414
@@ -351,47 +343,6 @@ Retired files
                                              config read
   hprc-v2.1-mc-grch38-f5.{GRCh38,CHM13}.walks.bed.gz{,.tbi}
                                              the walk set -f5s replaced
-
-repeat_density/ - per-class RepeatMasker density
-------------------------------------------------
-
-  repeat_density/{hg38,hs1}_repeat_density_{LINE,SINE,LTR,DNA,Satellite,Simple_repeat}.bw
-
-  Twelve bigWigs: fraction of each 5 kb bin covered by one RepeatMasker class,
-  genome-wide (chr1-22,X,Y), for GRCh38 and T2T-CHM13v2.0. Values are 0-1, so a
-  MultiQuantitativeTrack over them should pin scales.y to a 0-1 domain - the
-  point of the track is comparing rows and assemblies, which autoscale destroys.
-
-  Sources, both UCSC:
-    hg38  goldenPath/hg38/database/rmsk.txt.gz        (class in column 12)
-    hs1   gbdb/hs1/t2tRepeatMasker/chm13v2.0_rmsk.bb  (repName#Class/Family)
-
-  Built by scripts/build_repeat_density.sh in GMOD/jbrowse-components, which
-  also prints the summary table below. Annotations of one class overlap (a
-  fragmented L1 is several records), so each class is merged before coverage -
-  unmerged would double-count shared bp and report over 100%.
-
-  What it is for: over the last 650 kb of chr17 in each assembly - the
-  subtelomere GRCh38 ends short of - the total holds still while the classes
-  underneath it move in opposite directions, which a single density track
-  cannot show.
-
-    class          GRCh38    CHM13
-    LINE           13.71%    16.51%     goes up
-    SINE           13.58%     9.00%     goes down
-    LTR             6.10%     5.83%
-    DNA             2.29%     3.01%
-    all (merged)   37.22%    36.48%     flat
-
-  An earlier version of this table read LINE 70.05% and all 76.37%, and those
-  numbers were an artifact: hs1's rmsk bigBed is a bigRmskBed, whose outer span
-  is a whole fragmented element joined back together, so taking it counts bases
-  belonging to whichever younger element interrupted the older one. The script
-  expands the aligned blocks instead. Anything quoting the old table is quoting
-  the bug.
-
-  Each assembly is measured over its OWN last 650 kb, not a lifted-over
-  interval: there is no lift-over for sequence one of them does not have.
 
 Curated VNTRs
 -------------

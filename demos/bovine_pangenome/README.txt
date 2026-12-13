@@ -135,16 +135,6 @@ Files
      takes the prefix bovine-arsucd12-minigraph.bosTau9 as walksUri, with
      assemblyNameToPanSN { "bosTau9": "bosTau9#0" }.
 
-  bovine-arsucd12-minigraph.alleles.bed.gz         4,397,871   one row per
-                                    .tbi             723,819   allele the graph
-                                                               holds, derived
-                                                               from segs+links
-                                                 173,449 alleles
-                                                 (96,619 insertions,
-                                                  76,479 deletions,
-                                                  351 same-length
-                                                  substitutions; 6,336 nested)
-
   bovine-arsucd12-minigraph.bubbles.bed.gz        50,466,192   gfatools bubble
                                     .csi             687,513   output
                                                  153,719 bubbles
@@ -252,8 +242,6 @@ Using them
     https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.fold10000
   MinigraphBubbleAdapter takes the bubbles file directly:
     https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.bubbles.bed.gz
-  The alleles file is a plain BedTabixAdapter uri, on an AlignmentsTrack:
-    https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.alleles.bed.gz
 
   A gene track for the same assembly is already hosted at
     https://jbrowse.org/ucsc/bosTau9/ncbiRefSeq.gff.gz   (csi: true)

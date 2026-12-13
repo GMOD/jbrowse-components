@@ -58,9 +58,6 @@ GROUP_COLUMN=${3:-subtype}
 OUT=$(echo "$PROJECT" | tr '[:upper:]-' '[:lower:]_')_mutations
 CLINICAL=$(echo "$PROJECT" | tr '[:upper:]-' '[:lower:]_')_clinical.tsv
 RECURRENCE=$(echo "$PROJECT" | tr '[:upper:]-' '[:lower:]_')_mutation_recurrence_by_${GROUP_COLUMN}.bedGraph
-# The same tally pooled over the whole cohort, which is what says which genes
-# the project mutates at all before any group is asked about.
-RECURRENCE_ALL=$(echo "$PROJECT" | tr '[:upper:]-' '[:lower:]_')_mutation_recurrence.bedGraph
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 
@@ -137,14 +134,9 @@ python3 "$SCRIPT_DIR/mutation_recurrence.py" "$OUT.vcf.gz" "$RECURRENCE" \
 bgzip -f "$RECURRENCE"
 tabix -f -C -p bed "$RECURRENCE.gz"
 
-python3 "$SCRIPT_DIR/mutation_recurrence.py" "$OUT.vcf.gz" "$RECURRENCE_ALL"
-bgzip -f "$RECURRENCE_ALL"
-tabix -f -C -p bed "$RECURRENCE_ALL.gz"
-
 echo "== done: $OUT.vcf.gz ($(du -h "$OUT.vcf.gz" | cut -f1))"
 echo "         $CLINICAL ($(du -h "$CLINICAL" | cut -f1))"
 echo "         $RECURRENCE.gz ($(du -h "$RECURRENCE.gz" | cut -f1))"
-echo "         $RECURRENCE_ALL.gz ($(du -h "$RECURRENCE_ALL.gz" | cut -f1))"
 
 # ── JBrowse app ──────────────────────────────────────────────────────────────
 # The files above are the cohort; this is what opens them, so "reproduce it end
@@ -256,6 +248,4 @@ recoverable. deploy-demo.sh also invalidates each CloudFront path.
   scripts/deploy-demo.sh $(pwd)/$CLINICAL tcga/$CLINICAL
   scripts/deploy-demo.sh $(pwd)/$RECURRENCE.gz tcga/$RECURRENCE.gz
   scripts/deploy-demo.sh $(pwd)/$RECURRENCE.gz.csi tcga/$RECURRENCE.gz.csi
-  scripts/deploy-demo.sh $(pwd)/$RECURRENCE_ALL.gz tcga/$RECURRENCE_ALL.gz
-  scripts/deploy-demo.sh $(pwd)/$RECURRENCE_ALL.gz.csi tcga/$RECURRENCE_ALL.gz.csi
 EOF
