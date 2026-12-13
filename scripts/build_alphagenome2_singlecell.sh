@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 #
 # Build the AlphaGenome 2 tracks described in
-# website/docs/tutorials/alphagenome2_singlecell.md, and the predicted scATAC
-# rows that website/docs/tutorials/scrna_pseudobulk.md lays beside its measured
-# PBMC rows. Every value is a model prediction; JBrowse only draws them.
+# website/docs/tutorials/alphagenome2_singlecell.md, and the PBMC Multiome
+# scATAC rows, measured and predicted, that
+# website/docs/tutorials/scrna_pseudobulk.md lays one above the other. Every
+# AlphaGenome value is a model prediction; JBrowse only draws them.
 #
 # ETS2 follows DeepMind's fine-mapping notebook
 # (colabs/v2/finemapping_ets2.ipynb in google-deepmind/alphagenome): the seven
@@ -15,23 +16,24 @@
 # mutagenesis, ISM) and scored on ETS2 in macrophages, and the input gradient
 # of macrophage ETS2 expression is taken over the 1 Mb around its TSS.
 #
-# PBMC predicts scATAC at six marker loci for the twelve cell types of the
-# hosted 10x 5k PBMC scATAC track (build_scatac_pseudobulk.sh). Each label maps
-# to the blood condition of the same cell type, chosen among those whose scATAC
-# the model was trained on (`observed` in supported_conditions()). The rows
-# reuse the measured track's names, colors and groups, read from the hosted
-# demo config. The script prints how well each prediction matches each measured
-# row, so a later model release can be compared on the same data.
+# PBMC takes one 10x Multiome experiment, RNA and ATAC read from the same
+# cells. The RNA clusters are labeled with the marker panels of
+# build_scrna_pseudobulk.sh (pbmc_marker_labels.py), and each label's own RNA
+# counts condition AlphaGenome 2's scATAC prediction at six marker loci. The
+# same barcodes' ATAC fragments, read by region over HTTPS, give the measured
+# rows over the same windows. The script prints how well each predicted row
+# matches its measured row, so a later model release can be compared on the
+# same data.
 #
-# Requires: python3 (>=3.10), curl, and an AlphaGenome API key in
+# Requires: python3 (>=3.11), curl, and an AlphaGenome API key in
 #           ALPHAGENOME_API_KEY (free for non-commercial use,
 #           https://www.alphagenomedocs.com/installation.html)
 # Output:   ets2/expression_effects.bed.gz(.tbi), ets2/credible_set.vcf.gz(.tbi),
-#           ets2/*.bw, pbmc/<Cell_Type>.bw, pbmc/sources.json (the subadapter
-#           list for the measured track's config), config.json wiring them
-#           over hg38 with RefSeq genes and opening on ETS2
-# Runtime:  a few minutes: 128 requests, 192 ISM variants and a gradient,
-#           then the BigWig writing
+#           ets2/*.bw, pbmc_multiome/<Cell_Type>.measured.bw and
+#           .predicted.bw, config.json wiring them over hg38 with RefSeq genes
+#           and opening on ETS2
+# Runtime:  a few minutes: about 130 requests, 192 ISM variants and a
+#           gradient, a 42 MB count matrix, then the BigWig writing
 #
 # Usage: ALPHAGENOME_API_KEY=... bash scripts/build_alphagenome2_singlecell.sh [outdir]
 #
@@ -45,7 +47,7 @@ for tool in python3 curl; do
 done
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-HELPERS=(hosted_assembly.py)
+HELPERS=(hosted_assembly.py pbmc_marker_labels.py)
 for h in "${HELPERS[@]}"; do
   [ -f "$SCRIPT_DIR/$h" ] || { curl -fsSL -o "$SCRIPT_DIR/$h.part" \
     "https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/$h" && mv "$SCRIPT_DIR/$h.part" "$SCRIPT_DIR/$h"; }
@@ -59,22 +61,26 @@ DEMO_CONFIG="${DEMO_CONFIG:-https://jbrowse.org/code/jb2/main/test_data/config_d
 
 : "${ALPHAGENOME_API_KEY:?set ALPHAGENOME_API_KEY to an AlphaGenome API key}"
 
-# pyBigWig reads the measured PBMC BigWigs over HTTPS with its own libcurl,
+# htslib inside pysam reads the ATAC fragments over HTTPS with its own libcurl,
 # which on many Linux distributions cannot find the system CA bundle alone.
 if [ -z "${CURL_CA_BUNDLE:-}" ] && [ -f /etc/ssl/certs/ca-certificates.crt ]; then
   export CURL_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
 fi
 
-mkdir -p "$OUTDIR/ets2" "$OUTDIR/pbmc"
+mkdir -p "$OUTDIR/ets2" "$OUTDIR/pbmc_multiome"
 cd "$OUTDIR"
 
 [ -d venv ] || python3 -m venv venv
 ./venv/bin/pip install --quiet --upgrade pip
-./venv/bin/pip install --quiet "alphagenome==2.0.*" pyBigWig pysam
+./venv/bin/pip install --quiet "alphagenome==2.0.*" pyBigWig pysam scanpy leidenalg
+
+MULTIOME=https://cf.10xgenomics.com/samples/cell-arc/1.0.0/pbmc_granulocyte_sorted_3k/pbmc_granulocyte_sorted_3k
+[ -f pbmc_multiome/matrix.h5 ] || { curl -fsSL -o pbmc_multiome/matrix.h5.part \
+  "${MULTIOME}_filtered_feature_bc_matrix.h5" && mv pbmc_multiome/matrix.h5.part pbmc_multiome/matrix.h5; }
 
 python3 "$SCRIPT_DIR/hosted_assembly.py" config.json hg38 hg38-ncbiRefSeqCurated
 
-./venv/bin/python - "$BASE" "$DEMO_CONFIG" <<'PY'
+./venv/bin/python - "$BASE" "$DEMO_CONFIG" "$SCRIPT_DIR" "$MULTIOME" <<'PY'
 import json
 import os
 import sys
@@ -82,15 +88,19 @@ import time
 import urllib.request
 from pathlib import Path
 
+import anndata as ad
 import grpc
 import numpy as np
 import pandas as pd
 import pyBigWig
 import pysam
+import scanpy as sc
 from alphagenome.data import genome
-from alphagenome.models.v2 import dna_client, variant_scorers
+from alphagenome.models.v2 import dna_client, gene_counts_condition, variant_scorers
 
-base, demo_config = sys.argv[1:3]
+base, demo_config, script_dir, multiome = sys.argv[1:5]
+sys.path.insert(0, script_dir)
+from pbmc_marker_labels import cluster_and_label
 
 
 def wait_out_quota(method):
@@ -330,22 +340,19 @@ print(
 print(f'largest ETS2 input gradient at {gradient.interval.start + int(np.abs(per_base).argmax()) + 1:,} (1-based)')
 
 # ── PBMC ─────────────────────────────────────────────────────────────────────
-# Each SnapATAC2 label and the blood condition of the same cell type
-PBMC = {
-    'CD4 Naive': 'UBERON:0000178_CL:0000895',
-    'CD4 Memory': 'UBERON:0000178_CL:0000904',
-    'CD8 Naive': 'UBERON:0000178_CL:0000900',
-    'CD8 Memory': 'UBERON:0000178_CL:0000907',
-    'MAIT': 'UBERON:0000178_CL:0000940',
-    'NK': 'UBERON:0000178_CL:0000623',
-    'Naive B': 'UBERON:0000178_CL:0000788',
-    'Memory B': 'UBERON:0000178_CL:0000787',
-    'CD14 Mono': 'UBERON:0000178_CL:0001054',
-    'CD16 Mono': 'UBERON:0000178_CL:0002396',
-    'cDC': 'UBERON:0000178_CL:0002399',
-    'pDC': 'UBERON:0000178_CL:0000784',
-}
-assert all(by_curie.at[c, 'sc_atac'] == 'observed' for c in PBMC.values())
+# Lineage order, group and color of each label pbmc_marker_labels.py can give,
+# shared by the measured and the predicted track
+PBMC = [
+    ('CD4 T', 'T cell', '#1f77b4'),
+    ('CD8 T', 'T cell', '#279e68'),
+    ('NK', 'NK', '#d62728'),
+    ('B', 'B cell', '#ff7f0e'),
+    ('CD14 Mono', 'Monocyte', '#8c564b'),
+    ('CD16 Mono', 'Monocyte', '#e377c2'),
+    ('cDC', 'Dendritic', '#9467bd'),
+    ('pDC', 'Dendritic', '#17becf'),
+    ('Platelet', 'Platelet', '#7f7f7f'),
+]
 # 131 kb around each marker the scRNA/scATAC page opens
 LOCI = {
     'CD8A': ('chr2', 86_800_000),
@@ -355,72 +362,103 @@ LOCI = {
     'CCR7': ('chr17', 40_560_000),
     'CD14': ('chr5', 140_632_000),
 }
-BIN = 200
+# The API takes up to 256 cells per request and recommends at least 16
+MAX_CELLS, MIN_CELLS = 128, 16
+# Measured Tn5 cuts are summed in bins this wide; one cell has a few thousand
+# fragments genome-wide, so a cut per base is almost all zeros
+BIN = 50
 
-with urllib.request.urlopen(demo_config) as res:
-    measured_track = next(
-        t for t in json.load(res)['tracks'] if t['trackId'] == 'pbmc5k_scatac_pseudobulk_hg38'
-    )
-measured = measured_track['adapter']['subadapters']
-assert [s['name'] for s in measured] == list(PBMC)
+rna = cluster_and_label(sc.read_10x_h5('pbmc_multiome/matrix.h5'))
+labels = rna.obs['cell_type'].value_counts()
+rows = [(name, group, color) for name, group, color in PBMC if labels.get(name, 0) >= MIN_CELLS]
+print('rows:', [name for name, _, _ in rows])
+# AlphaGenome takes raw UMI counts, genes named by unversioned Ensembl ID
+counts = ad.AnnData(
+    rna.layers['counts'],
+    obs=rna.obs[['cell_type']],
+    var=pd.DataFrame(index=rna.var['gene_ids'].astype(str).to_numpy()),
+)
+cells = gene_counts_condition.subsample(
+    counts, n_cells=MAX_CELLS, label_key='cell_type', label_values=[name for name, _, _ in rows], seed=0
+)
+label_of_barcode = dict(zip(rna.obs_names, rna.obs['cell_type']))
+fragments = pysam.TabixFile(f'{multiome}_atac_fragments.tsv.gz', index=f'{multiome}_atac_fragments.tsv.gz.tbi')
 
-rows = {name: [] for name in PBMC}
+predicted = {name: [] for name, _, _ in rows}
+measured = {name: [] for name, _, _ in rows}
 pred_bins, obs_bins = [], []
 for chrom, center in LOCI.values():
     interval = genome.Interval(chrom, center, center + 1).resize(dna_client.SEQUENCE_LENGTH_100KB)
     outputs = model.predict_intervals(
-        intervals=[interval] * len(PBMC),
-        conditions=list(PBMC.values()),
+        intervals=[interval] * len(rows),
         requested_outputs=[dna_client.OutputType.SC_ATAC],
+        cell_conditionings=[cells[name] for name, _, _ in rows],
+        cell_condition_names=[slug(name) for name, _, _ in rows],
     )
+    cuts = {name: np.zeros(interval.width) for name, _, _ in rows}
+    for line in fragments.fetch(chrom, interval.start, interval.end):
+        _, start, end, barcode, _ = line.split('\t')
+        name = label_of_barcode.get(barcode)
+        if name in cuts:
+            # Each fragment end is one Tn5 insertion
+            for cut in (int(start), int(end) - 1):
+                if interval.start <= cut < interval.end:
+                    cuts[name][cut - interval.start] += 1
     n_bins = interval.width // BIN
-    pred = np.zeros((len(PBMC), n_bins))
-    obs = np.zeros((len(PBMC), n_bins))
-    for i, (sub, output) in enumerate(zip(measured, outputs)):
+    for (name, _, _), output in zip(rows, outputs):
         td = output.sc_atac
         assert td.resolution == 1
         tenx = (
             (td.metadata['Assay title'] == 'scATAC-seq 10X')
-            & (td.metadata['data_pipeline'] == 'cellranger')
+            & (td.metadata['data_source'] == 'cellranger')
         ).to_numpy()
         values = td.values[:, tenx].mean(axis=1)
-        rows[sub['name']].append((chrom, interval.start, values))
-        pred[i] = values[: n_bins * BIN].reshape(n_bins, BIN).mean(axis=1)
-        url = sub.get('uri') or sub['bigWigLocation']['uri']
-        bw = pyBigWig.open(url)
-        obs[i] = np.nan_to_num(np.array(bw.stats(chrom, interval.start, interval.start + n_bins * BIN, type='mean', nBins=n_bins), dtype=float))
-        bw.close()
-    pred_bins.append(np.log1p(pred))
-    obs_bins.append(np.log1p(obs))
+        # Per cell, so a label of 30 cells compares with one of 1,000
+        binned = cuts[name][: n_bins * BIN].reshape(n_bins, BIN).sum(axis=1) / labels[name]
+        predicted[name].append((chrom, interval.start, values))
+        measured[name].append((chrom, interval.start, np.repeat(binned, BIN)))
+        pred_bins.append(np.log1p(values[: n_bins * BIN].reshape(n_bins, BIN).mean(axis=1)))
+        obs_bins.append(np.log1p(binned))
 
-sources = []
-for sub in measured:
-    write_bigwig(f'pbmc/{slug(sub["name"])}.bw', rows[sub['name']], 2)
-    sources.append(
-        {
-            'type': 'BigWigAdapter',
-            'name': sub['name'],
-            'group': sub['group'],
-            'color': sub['color'],
-            'uri': f'{base}/pbmc/{slug(sub["name"])}.bw',
-        }
-    )
-Path('pbmc/sources.json').write_text(json.dumps(sources, indent=2) + '\n')
+for name, _, _ in rows:
+    write_bigwig(f'pbmc_multiome/{slug(name)}.predicted.bw', predicted[name], 2)
+    write_bigwig(f'pbmc_multiome/{slug(name)}.measured.bw', measured[name], 3)
 
 # Promoters open in every cell type dominate a raw correlation, so each row is
 # compared after subtracting the mean over cell types: what is left is the
 # part of the signal that tells one cell type from another
-P = np.concatenate(pred_bins, axis=1)
-O = np.concatenate(obs_bins, axis=1)
+n = len(rows)
+P = np.stack([np.concatenate(pred_bins[i::n]) for i in range(n)])
+O = np.stack([np.concatenate(obs_bins[i::n]) for i in range(n)])
 P, O = P - P.mean(axis=0), O - O.mean(axis=0)
-z = lambda m: (m - m.mean(axis=1, keepdims=True)) / m.std(axis=1, keepdims=True)
-r = z(P) @ z(O).T / P.shape[1]
-names = list(PBMC)
-print('\nPBMC scATAC, predicted (rows) against measured (columns), cell-type-specific r:')
-print(pd.DataFrame(r, index=names, columns=names).round(2).to_string())
-# Only the diagonal is a measure: the centring makes every bin sum to zero over
-# the measured rows, which holds the off-diagonal mean near -diagonal/11
-print(f'mean r, matching cell type {np.diag(r).mean():.2f}')
+r = [np.corrcoef(p, o)[0, 1] for p, o in zip(P, O)]
+print('\nPBMC Multiome scATAC, predicted against measured, cell-type-specific r per label:')
+print(pd.Series(r, index=[name for name, _, _ in rows]).round(2).to_string())
+
+
+def pbmc_track(track_id, name, category, kind, title):
+    return {
+        'type': 'MultiQuantitativeTrack',
+        'trackId': track_id,
+        'name': name,
+        'category': category,
+        'assemblyNames': ['hg38'],
+        'adapter': {
+            'type': 'MultiWiggleAdapter',
+            'subadapters': [
+                {
+                    'type': 'BigWigAdapter',
+                    'name': label,
+                    'group': group,
+                    'color': color,
+                    'uri': f'{base}/pbmc_multiome/{slug(label)}.{kind}.bw',
+                }
+                for label, group, color in rows
+            ],
+        },
+        'displayDefaults': {'mark': 'bar', 'height': 300, 'encoding': {'y': {'axis': {'title': title}}}},
+    }
+
 
 # ── config ───────────────────────────────────────────────────────────────────
 def multi(track_id, name, prefix, rows, display):
@@ -487,9 +525,14 @@ def effects_track(track_id, name, keep, facet, sort):
 
 
 cell_rows = [(label, group, color) for _, label, group, color in ILEUM]
+# The ETS2 enhancer view lays the measured blood monocyte rows of the hosted
+# 10x 5k PBMC scATAC track (build_scatac_pseudobulk.sh) under its prediction
+with urllib.request.urlopen(demo_config) as res:
+    pbmc5k = next(
+        t for t in json.load(res)['tracks'] if t['trackId'] == 'pbmc5k_scatac_pseudobulk_hg38'
+    )['adapter']['subadapters']
 config = json.load(open('config.json'))
 config['tracks'] += [
-    {**measured_track, 'category': ['Single cell']},
     {
         'type': 'MultiQuantitativeTrack',
         'trackId': 'pbmc5k_scatac_monocytes_hg38',
@@ -498,7 +541,7 @@ config['tracks'] += [
         'assemblyNames': ['hg38'],
         'adapter': {
             'type': 'MultiWiggleAdapter',
-            'subadapters': [s for s in measured if s['name'] in ('CD14 Mono', 'CD16 Mono')],
+            'subadapters': [s for s in pbmc5k if s['name'] in ('CD14 Mono', 'CD16 Mono')],
         },
         'displayDefaults': {'mark': 'bar', 'height': 100},
     },
@@ -571,15 +614,20 @@ config['tracks'] += [
         cell_rows,
         signed(atac_limit, 'scATAC change'),
     ),
-    {
-        'type': 'MultiQuantitativeTrack',
-        'trackId': 'ag2_pbmc_scatac_predicted',
-        'name': 'AlphaGenome 2 predicted scATAC, PBMC cell types (marker loci)',
-        'category': ['AlphaGenome 2'],
-        'assemblyNames': ['hg38'],
-        'adapter': {'type': 'MultiWiggleAdapter', 'subadapters': sources},
-        'displayDefaults': {'mark': 'bar', 'height': 300},
-    },
+    pbmc_track(
+        'pbmc_multiome_scatac_measured',
+        'Single-cell ATAC by RNA label, measured (10x PBMC Multiome 3k, marker loci)',
+        ['Single cell'],
+        'measured',
+        'Tn5 cuts per cell',
+    ),
+    pbmc_track(
+        'pbmc_multiome_scatac_predicted',
+        "AlphaGenome 2 scATAC imputed from each RNA label's cells (10x PBMC Multiome 3k, marker loci)",
+        ['AlphaGenome 2'],
+        'predicted',
+        'predicted scATAC',
+    ),
 ]
 # ETS2 to the GET1-SH3BGR readthrough, then the enhancer with the measured
 # blood monocyte rows of the PBMC track under the predicted change

@@ -691,6 +691,164 @@
         "mark": "bar",
         "height": 300
       }
+    },
+    {
+      "type": "MultiQuantitativeTrack",
+      "trackId": "pbmc_multiome_scatac_measured",
+      "name": "Single-cell ATAC by RNA label, measured (10x PBMC Multiome 3k, marker loci)",
+      "category": ["Single cell"],
+      "assemblyNames": ["hg38"],
+      "adapter": {
+        "type": "MultiWiggleAdapter",
+        "subadapters": [
+          {
+            "type": "BigWigAdapter",
+            "name": "CD4 T",
+            "group": "T cell",
+            "color": "#1f77b4",
+            "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/CD4_T.measured.bw"
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "CD8 T",
+            "group": "T cell",
+            "color": "#279e68",
+            "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/CD8_T.measured.bw"
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "NK",
+            "group": "NK",
+            "color": "#d62728",
+            "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/NK.measured.bw"
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "B",
+            "group": "B cell",
+            "color": "#ff7f0e",
+            "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/B.measured.bw"
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "CD14 Mono",
+            "group": "Monocyte",
+            "color": "#8c564b",
+            "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/CD14_Mono.measured.bw"
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "CD16 Mono",
+            "group": "Monocyte",
+            "color": "#e377c2",
+            "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/CD16_Mono.measured.bw"
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "cDC",
+            "group": "Dendritic",
+            "color": "#9467bd",
+            "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/cDC.measured.bw"
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "pDC",
+            "group": "Dendritic",
+            "color": "#17becf",
+            "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/pDC.measured.bw"
+          }
+        ]
+      },
+      "displayDefaults": {
+        "mark": "bar",
+        "height": 300,
+        "encoding": {
+          "y": {
+            "axis": {
+              "title": "Tn5 cuts per cell"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "MultiQuantitativeTrack",
+      "trackId": "pbmc_multiome_scatac_predicted",
+      "name": "AlphaGenome 2 scATAC imputed from each RNA label's cells (10x PBMC Multiome 3k, marker loci)",
+      "category": ["AlphaGenome 2"],
+      "assemblyNames": ["hg38"],
+      "adapter": {
+        "type": "MultiWiggleAdapter",
+        "subadapters": [
+          {
+            "type": "BigWigAdapter",
+            "name": "CD4 T",
+            "group": "T cell",
+            "color": "#1f77b4",
+            "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/CD4_T.predicted.bw"
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "CD8 T",
+            "group": "T cell",
+            "color": "#279e68",
+            "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/CD8_T.predicted.bw"
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "NK",
+            "group": "NK",
+            "color": "#d62728",
+            "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/NK.predicted.bw"
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "B",
+            "group": "B cell",
+            "color": "#ff7f0e",
+            "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/B.predicted.bw"
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "CD14 Mono",
+            "group": "Monocyte",
+            "color": "#8c564b",
+            "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/CD14_Mono.predicted.bw"
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "CD16 Mono",
+            "group": "Monocyte",
+            "color": "#e377c2",
+            "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/CD16_Mono.predicted.bw"
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "cDC",
+            "group": "Dendritic",
+            "color": "#9467bd",
+            "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/cDC.predicted.bw"
+          },
+          {
+            "type": "BigWigAdapter",
+            "name": "pDC",
+            "group": "Dendritic",
+            "color": "#17becf",
+            "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/pDC.predicted.bw"
+          }
+        ]
+      },
+      "displayDefaults": {
+        "mark": "bar",
+        "height": 300,
+        "encoding": {
+          "y": {
+            "axis": {
+              "title": "predicted scATAC"
+            }
+          }
+        }
+      }
     }
   ],
   "defaultSession": {

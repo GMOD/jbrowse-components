@@ -27,6 +27,13 @@
 #
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+HELPERS=(pbmc_marker_labels.py)
+for h in "${HELPERS[@]}"; do
+  [ -f "$SCRIPT_DIR/$h" ] || { curl -fsSL -o "$SCRIPT_DIR/$h.part" \
+    "https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/$h" && mv "$SCRIPT_DIR/$h.part" "$SCRIPT_DIR/$h"; }
+done
+
 OUTDIR="${1:-scrna_pseudobulk_build}"
 mkdir -p "$OUTDIR"
 cd "$OUTDIR"
@@ -60,32 +67,20 @@ done
 [ -f matrix.h5 ] || curl -sfL -o matrix.h5 "$TENX/5k_pbmc_v3_filtered_feature_bc_matrix.h5"
 
 # ── Cluster, label, embed ────────────────────────────────────────────────────
-./venv/bin/python - <<'PY'
+./venv/bin/python - "$SCRIPT_DIR" <<'PY'
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
 import scanpy as sc
 
+sys.path.insert(0, sys.argv[1])
+from pbmc_marker_labels import PANELS, cluster_and_label
+
 SEED = 0
-LEIDEN_RESOLUTION = 1.0
 
-# Canonical PBMC marker panels. A cluster takes the label of its highest-scoring
-# panel, and the whole score matrix is printed, so the assignment can be checked
-# rather than taken on trust.
-PANELS = {
-    "CD4 T": ["IL7R", "CD3D", "CD3E", "CD4", "LTB", "TCF7", "CCR7", "MAL"],
-    "CD8 T": ["CD8A", "CD8B", "CD3D", "CD3E", "GZMK", "CCL5", "KLRG1"],
-    "NK": ["GNLY", "NKG7", "KLRD1", "KLRF1", "NCAM1", "TYROBP", "PRF1"],
-    "B": ["MS4A1", "CD79A", "CD79B", "TCL1A", "BANK1", "IGHM", "CD19"],
-    "CD14 Mono": ["LYZ", "CD14", "S100A8", "S100A9", "VCAN", "FCN1", "MNDA"],
-    "CD16 Mono": ["FCGR3A", "MS4A7", "CDKN1C", "LST1", "AIF1", "CSF1R", "C1QA"],
-    "cDC": ["FCER1A", "CLEC10A", "CD1C", "CST3", "HLA-DQA1"],
-    "pDC": ["LILRA4", "IL3RA", "CLEC4C", "SERPINF1", "ITM2C"],
-    "Platelet": ["PPBP", "PF4", "GP9", "TUBB1", "ITGA2B", "TREML1"],
-}
-
-# Genes the UMAP can be recolored by: the panels above plus immune genes a
+# Genes the UMAP can be recolored by: the marker panels plus immune genes a
 # visitor is likely to click in the gene track.
 EXTRA_GENES = [
     "CD3G", "CD2", "CD27", "CD28", "FOXP3", "IL2RA", "CTLA4", "PDCD1",
@@ -98,80 +93,15 @@ EXTRA_GENES = [
     "CDKN1A", "JUN", "FOS", "NFKBIA", "DUSP1", "KLF2", "ZEB2",
 ]
 
-# A cluster whose best panel score is below this has no lineage identity: the
-# low-count, high-MALAT1 cluster every PBMC run produces. Labeled rather than
-# folded into whichever panel happened to win.
-MIN_PANEL_SCORE = 0.25
-
 out = Path("out")
 out.mkdir(exist_ok=True)
 sc.settings.verbosity = 1
 
-adata = sc.read_10x_h5("matrix.h5")
-adata.var_names_make_unique()
-
-adata.var["mt"] = adata.var_names.str.startswith("MT-")
-sc.pp.calculate_qc_metrics(adata, qc_vars=["mt"], inplace=True, log1p=False)
-keep = (
-    (adata.obs["n_genes_by_counts"] >= 200)
-    & (adata.obs["n_genes_by_counts"] <= 5000)
-    & (adata.obs["pct_counts_mt"] < 15)
-)
-print(f"QC keeps {int(keep.sum())}/{adata.n_obs} cells")
-adata = adata[keep].copy()
-sc.pp.filter_genes(adata, min_cells=3)
-
-adata.layers["counts"] = adata.X.copy()
-sc.pp.normalize_total(adata, target_sum=1e4)
-sc.pp.log1p(adata)
-sc.pp.highly_variable_genes(adata, n_top_genes=2000)
-sc.pp.pca(adata, n_comps=50, mask_var="highly_variable", random_state=SEED)
-sc.pp.neighbors(adata, n_neighbors=15, n_pcs=30, random_state=SEED)
+adata = cluster_and_label(sc.read_10x_h5("matrix.h5"), seed=SEED)
 sc.tl.umap(adata, min_dist=0.3, random_state=SEED)
-sc.tl.leiden(
-    adata,
-    resolution=LEIDEN_RESOLUTION,
-    key_added="leiden",
-    flavor="igraph",
-    n_iterations=2,
-    directed=False,
-    random_state=SEED,
-)
-clusters = list(adata.obs["leiden"].cat.categories)
-print(f"{len(clusters)} leiden clusters at resolution {LEIDEN_RESOLUTION}")
-
-panel_genes = sorted({g for p in PANELS.values() for g in p})
-present = [g for g in panel_genes if g in adata.var_names]
-sub = adata[:, present].X
-dense = np.asarray(sub.todense() if hasattr(sub, "todense") else sub, dtype=np.float32)
-z = (dense - dense.mean(0)) / np.maximum(dense.std(0), 1e-6)
-col = {g: i for i, g in enumerate(present)}
-
-labels_order = list(PANELS)
-leiden = adata.obs["leiden"].to_numpy()
-scores = np.zeros((len(clusters), len(labels_order)), dtype=np.float32)
-for ci, cluster in enumerate(clusters):
-    mask = leiden == cluster
-    for li, label in enumerate(labels_order):
-        idx = [col[g] for g in PANELS[label] if g in col]
-        scores[ci, li] = z[mask][:, idx].mean()
-
-assigned = {}
-for ci, cluster in enumerate(clusters):
-    best = int(scores[ci].argmax())
-    assigned[cluster] = (
-        labels_order[best] if scores[ci, best] >= MIN_PANEL_SCORE else "Unassigned"
-    )
-
-print(f'{"leiden":>6} {"n":>5} ' + " ".join(f"{l:>11}" for l in labels_order) + "    label")
-for ci, cluster in enumerate(clusters):
-    n = int((leiden == cluster).sum())
-    row = " ".join(f"{v:11.2f}" for v in scores[ci])
-    print(f"{cluster:>6} {n:>5} {row}    {assigned[cluster]}")
-
-adata.obs["cell_type"] = [assigned[c] for c in leiden]
 adata.write_h5ad(out / "pbmc5k_scrna.h5ad")
 
+panel_genes = sorted({g for p in PANELS.values() for g in p})
 wanted = [g for g in dict.fromkeys(panel_genes + EXTRA_GENES) if g in adata.var_names]
 ex = adata[:, wanted].X
 expr = np.asarray(ex.todense() if hasattr(ex, "todense") else ex, dtype=np.float32)
@@ -188,7 +118,6 @@ json.dump(
 with open(out / "barcode_celltype.tsv", "w") as fh:
     for bc, ct in zip(adata.obs_names, adata.obs["cell_type"]):
         fh.write(f"{bc}\t{ct}\n")
-print(adata.obs["cell_type"].value_counts())
 PY
 
 # ── Pseudobulk: one coverage BigWig per cell type, straight off the remote BAM ─
