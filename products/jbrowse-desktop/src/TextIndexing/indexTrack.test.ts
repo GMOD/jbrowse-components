@@ -126,3 +126,23 @@ test('a renewed sign-in token finds the same index directory', async () => {
     await indexDirName(remote('new-token'), policy, fetcher),
   )
 })
+
+test('a HEAD that a fetcher answers with a body has that body cancelled', async () => {
+  const cancel = jest.fn()
+  const body = new ReadableStream({ cancel })
+  const fetcher = () =>
+    Promise.resolve(new Response(body, { headers: { etag: '"v1"' } }))
+  const track: Track = {
+    trackId: 'genes',
+    adapter: {
+      type: 'Gff3Adapter',
+      gffLocation: {
+        locationType: 'UriLocation',
+        uri: 'https://www.googleapis.com/drive/v3/files/abc',
+      },
+    },
+  }
+  await indexDirName(track, policy, fetcher)
+
+  expect(cancel).toHaveBeenCalled()
+})
