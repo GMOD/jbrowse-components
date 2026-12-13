@@ -14,7 +14,7 @@ export interface JobFields {
 
 /**
  * #stateModel
- * #internal deprecated, kept for the plugins that drive it — no page of its own
+ * #internal a widget for plugins' jobs, documented by its source rather than a page
  * #category widget
  *
  * Created standalone by `JobsListModel` and held in its volatile list rather

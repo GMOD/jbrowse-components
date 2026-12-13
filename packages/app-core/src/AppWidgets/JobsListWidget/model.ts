@@ -14,7 +14,7 @@ export interface JobInput extends Partial<JobFields> {
 
 /**
  * #stateModel JobsListModel
- * #internal deprecated, kept for the plugins that drive it — no page of its own
+ * #internal a widget for plugins' jobs, documented by its source rather than a page
  * #category widget
  * A drawer list of a plugin's long-running jobs, filed by state. Nothing in
  * JBrowse itself files jobs here: its own long work reports through
