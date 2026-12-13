@@ -55,7 +55,7 @@ Every DotplotDisplay has a unique `displayId`, a required top-level field that i
 - **Adapter:** [MultiGenomePAFAdapter](../multigenomepafadapter)
 - **Adapter:** [MultiPairwiseSyntenyAdapter](../multipairwisesyntenyadapter)
 - **Adapter:** [PAFAdapter](../pafadapter)
-- **Adapter:** [PairwiseIndexedPAFAdapter](../pairwiseindexedpafadapter)
+- **Adapter:** [PIFAdapter](../pifadapter)
 - **State model:** [runtime API](../../models/dotplotdisplay)
 
 ## Retired keys

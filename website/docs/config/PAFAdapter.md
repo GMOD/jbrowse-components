@@ -10,6 +10,18 @@ Auto-generated from the config schema in the source. See the [config guide](/doc
 Reads PAF pairwise alignment files, as written by minimap2 or wfmash, into
 memory.
 
+A file whose sequence names carry an assembly's PanSN prefix
+(`sample#haplotype#contig`) is read by name: it may align any number of
+genomes, a complete all-vs-all (`minimap2 all.fa all.fa`, or the PGGB
+mapping step) or a star of many haplotypes against one reference, and one
+track then backs every synteny band of a multi-way view. The view tells the
+adapter which pair a band draws, and the adapter strips the PanSN prefix to
+recover each assembly's own refName. In a plain LGV the track draws its
+assembly against every other sample in the file, so `assemblyNames` need
+only list the assemblies you load. `assemblyNameToPanSN` maps an assembly
+whose name differs from its prefix. Otherwise the file is a two-genome
+alignment read as `[query, target]`.
+
 ## Example usage
 
 A PAF has no index, but it needs the query and target assembly names (query
@@ -30,9 +42,31 @@ first):
 }
 ```
 
+A PanSN-named file aligning several genomes:
+
+```js
+{
+  type: 'SyntenyTrack',
+  trackId: 'my_track',
+  name: 'My track',
+  assemblyNames: ['grape', 'peach', 'cacao'],
+  adapter: {
+    type: 'PAFAdapter',
+    uri: 'all_vs_all.paf.gz',
+    assemblyNames: ['grape', 'peach', 'cacao'],
+  },
+}
+```
+
 :::caution Gotcha
 
 `assemblyNames` is `[query, target]`, which is the **reverse** of the order minimap2 and nucmer take their inputs (`minimap2 target.fa query.fa`). Getting it backwards draws every alignment against the wrong assembly, and the adapter raises no error. Set the named `queryAssembly` and `targetAssembly` fields instead and the ordering can't be misread.
+
+:::
+
+:::caution Gotcha
+
+A file read by name strips the PanSN prefix, so an assembly whose own refNames keep it (`HG002#1#chr1`) draws nothing. Give that assembly `refNameAliases` naming `chr1` as an alias of `HG002#1#chr1`.
 
 :::
 
@@ -53,8 +87,9 @@ Adapter slots go inside the track's `adapter`: `"adapter": { "type": "PAFAdapter
 <!-- prettier-ignore -->
 | Slot | Description |
 | --- | --- |
-| <span id="slot-paflocation">**pafLocation**</span><br>[`fileLocation`](/docs/config_guides/slot_types#filelocation) = <code>{ uri: '/path/to/file.paf', locationType: 'UriLocation' }</code> | location of the PAF file (minimap2, wfmash, and similar). May be gzipped. There is no index, so the whole alignment is read into memory — convert anything large with `jbrowse make-pif` and use the `PairwiseIndexedPAFAdapter` instead. |
+| <span id="slot-paflocation">**pafLocation**</span><br>[`fileLocation`](/docs/config_guides/slot_types#filelocation) = <code>{ uri: '/path/to/file.paf', locationType: 'UriLocation' }</code> | location of the PAF file (minimap2, wfmash, and similar). May be gzipped. There is no index, so the whole alignment is read into memory — convert anything large with `jbrowse make-pif` and use the `PIFAdapter` instead. |
 | <span id="slot-assemblynames">**assemblyNames**</span><br>[`stringArray`](/docs/config_guides/slot_types#stringarray) = <code>[]</code> | Array of assembly names to use for this file. The query assembly name is the first value in the array, target assembly name is the second |
 | <span id="slot-targetassembly">**targetAssembly**</span><br>[`string`](/docs/config_guides/slot_types#string) = <code>''</code> | Alternative to assemblyNames: the target assembly name |
 | <span id="slot-queryassembly">**queryAssembly**</span><br>[`string`](/docs/config_guides/slot_types#string) = <code>''</code> | Alternative to assemblyNames: the query assembly name |
+| <span id="slot-assemblynametopansn">**assemblyNameToPanSN**</span><br>[`frozen`](/docs/config_guides/slot_types#frozen) = <code>{}</code> | Maps an assembly name to its PanSN prefix in the file, when they differ: assembly `grape` stored as `Vitis_vinifera#1#chr1` needs `{ grape: "Vitis_vinifera" }`. A prefix may name a sample or one haplotype (`{ grape_hap1: "grape#1" }`). Unmapped assemblies are their own prefix. |
 | <span id="slot-attributecolumns">**attributeColumns**</span><br>[`stringArray`](/docs/config_guides/slot_types#stringarray) = <code>[]</code> | PAF tags to offer as color-by fields, by name: ["syri", "color"] offers `syri:Z:INV` as a field whose labels paint in the `color:Z:` beside them |

@@ -50,7 +50,7 @@ export const adapterTypesToTrackTypeMap: Record<string, string> = {
   MultiWiggleAdapter: 'MultiQuantitativeTrack',
   NCListAdapter: 'FeatureTrack',
   PAFAdapter: 'SyntenyTrack',
-  PairwiseIndexedPAFAdapter: 'SyntenyTrack',
+  PIFAdapter: 'SyntenyTrack',
   PlinkLDAdapter: 'LDTrack',
   PlinkLDTabixAdapter: 'LDTrack',
   SamAdapter: 'AlignmentsTrack',

@@ -271,11 +271,13 @@ test('getRefNames returns empty when no regions provided', async () => {
   expect(refNames).toEqual([])
 })
 
-// An assembly this adapter doesn't carry has the same answer whatever the file
-// says, so it must not be read: this used to download and parse a whole PAF —
-// gigabytes, for an in-memory adapter — to return []. A location that cannot be
-// opened is how the test sees that no read happened.
-test('an assembly this adapter has no side for is answered without reading the file', async () => {
+// A query naming no assembly has the same answer whatever the file says, so it
+// must not be read: this used to download and parse a whole PAF — gigabytes,
+// for an in-memory adapter — to return []. A location that cannot be opened is
+// how the test sees that no read happened. A named assembly the config does not
+// list is read for, since only the file says whether it reads by PanSN name,
+// where the list need not be complete.
+test('a query naming no assembly is answered without reading the file', async () => {
   const adapter = new Adapter(
     MyConfigSchema.create({
       pafLocation: {
@@ -286,9 +288,12 @@ test('an assembly this adapter has no side for is answered without reading the f
     }),
   )
   await expect(adapter.getRefNames({})).resolves.toEqual([])
-  await expect(adapter.getRefNames({ assemblyName: 'mouse' })).resolves.toEqual(
-    [],
-  )
+})
+
+test('a two-genome file answers no refNames for an assembly it does not list', async () => {
+  await expect(
+    makeAdapter().getRefNames({ assemblyName: 'mouse' }),
+  ).resolves.toEqual([])
 })
 
 // The per-contig index a query walks must report exactly the contigs the query

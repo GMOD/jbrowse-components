@@ -214,7 +214,7 @@ export const displayTable: DisplayTable = {
     "MultiGenomePAFAdapter": [],
     "MultiGenomeIndexedPAFAdapter": [],
     "PAFAdapter": [],
-    "PairwiseIndexedPAFAdapter": [],
+    "PIFAdapter": [],
     "MultiPairwiseSyntenyAdapter": [
       "headerLanes"
     ],

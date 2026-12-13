@@ -32,6 +32,8 @@ import {
   warnUnknownAssemblyNames,
 } from './add-track-utils/validators.ts'
 import { upsertConfigEntry } from './shared/config-operations.ts'
+import { configManifest } from './validate/configManifest.generated.ts'
+import { typeEntry } from './validate/displayDefaultKeys.ts'
 
 import type { Config } from '../base.ts'
 import type { Adapter, Location } from '@jbrowse/launch-args'
@@ -380,7 +382,11 @@ function buildFileTrack({
     index,
     bed1,
     bed2,
-    adapterType,
+    // an old name an adapter still answers to is written as its current one
+    adapterType:
+      adapterType === undefined
+        ? undefined
+        : (typeEntry(configManifest.adapters, adapterType)?.[0] ?? adapterType),
     mapLocation,
   })
   const adapter = addSyntenyAssemblyNames(guessedAdapter, assemblyNames)

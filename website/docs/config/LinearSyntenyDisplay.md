@@ -45,7 +45,7 @@ A `SyntenyTrack` config to paste into `tracks`. The adapter needs the query
 - **Adapter:** [MultiGenomePAFAdapter](../multigenomepafadapter)
 - **Adapter:** [MultiPairwiseSyntenyAdapter](../multipairwisesyntenyadapter)
 - **Adapter:** [PAFAdapter](../pafadapter)
-- **Adapter:** [PairwiseIndexedPAFAdapter](../pairwiseindexedpafadapter)
+- **Adapter:** [PIFAdapter](../pifadapter)
 - **State model:** [runtime API](../../models/linearsyntenydisplay)
 
 ## Retired keys

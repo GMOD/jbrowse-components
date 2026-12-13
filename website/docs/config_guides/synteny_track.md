@@ -19,7 +19,7 @@ minimap2 takes its inputs.
 | BLAST tabular | [](/docs/config/blasttabularadapter) | [](/docs/config/syntenytrack) |  |
 | Chain (UCSC liftOver / lastz) | [](/docs/config/chainadapter) | [](/docs/config/syntenytrack) |  |
 | Delta (MUMmer / nucmer) | [](/docs/config/deltaadapter) | [](/docs/config/syntenytrack) |  |
-| Indexed PAF (PIF) | [](/docs/config/pairwiseindexedpafadapter) | [](/docs/config/syntenytrack) | Built by `jbrowse make-pif`; fetches only the visible region |
+| Indexed PAF (PIF) | [](/docs/config/pifadapter) | [](/docs/config/syntenytrack) | Built by `jbrowse make-pif`; fetches only the visible region |
 | MashMap | [](/docs/config/mashmapadapter) | [](/docs/config/syntenytrack) |  |
 | MCScan anchors | [](/docs/config/mcscananchorsadapter) | [](/docs/config/syntenytrack) | Gene-level synteny; also needs one BED per assembly |
 | MCScan blocks | [](/docs/config/mcscanblocksadapter) | [](/docs/config/syntenytrack) | Multi-genome, reference-anchored; also needs one BED per assembly |
@@ -104,6 +104,14 @@ minimap2 and nucmer take their inputs (`minimap2 target.fa query.fa`). Getting
 it backwards draws every alignment against the wrong assembly, and the adapter
 raises no error. Set the named `queryAssembly` and `targetAssembly` fields
 instead and the ordering can't be misread.
+
+:::
+
+:::caution Gotcha
+
+A file read by name strips the PanSN prefix, so an assembly whose own refNames
+keep it (`HG002#1#chr1`) draws nothing. Give that assembly `refNameAliases`
+naming `chr1` as an alias of `HG002#1#chr1`.
 
 :::
 

@@ -19,11 +19,27 @@ export function normalizeSnapshot(snap: Record<string, unknown>) {
  * Reads PAF pairwise alignment files, as written by minimap2 or wfmash, into
  * memory.
  *
+ * A file whose sequence names carry an assembly's PanSN prefix
+ * (`sample#haplotype#contig`) is read by name: it may align any number of
+ * genomes, a complete all-vs-all (`minimap2 all.fa all.fa`, or the PGGB
+ * mapping step) or a star of many haplotypes against one reference, and one
+ * track then backs every synteny band of a multi-way view. The view tells the
+ * adapter which pair a band draws, and the adapter strips the PanSN prefix to
+ * recover each assembly's own refName. In a plain LGV the track draws its
+ * assembly against every other sample in the file, so `assemblyNames` need
+ * only list the assemblies you load. `assemblyNameToPanSN` maps an assembly
+ * whose name differs from its prefix. Otherwise the file is a two-genome
+ * alignment read as `[query, target]`.
+ *
  * #gotcha `assemblyNames` is `[query, target]`, which is the **reverse** of
  * the order minimap2 and nucmer take their inputs (`minimap2 target.fa
  * query.fa`). Getting it backwards draws every alignment against the wrong
  * assembly, and the adapter raises no error. Set the named `queryAssembly` and
  * `targetAssembly` fields instead and the ordering can't be misread.
+ *
+ * #gotcha A file read by name strips the PanSN prefix, so an assembly whose
+ * own refNames keep it (`HG002#1#chr1`) draws nothing. Give that assembly
+ * `refNameAliases` naming `chr1` as an alias of `HG002#1#chr1`.
  *
  * #example
  * A PAF has no index, but it needs the query and target assembly names (query
@@ -36,6 +52,16 @@ export function normalizeSnapshot(snap: Record<string, unknown>) {
  *   targetAssembly: 'hg38',
  * }
  * ```
+ *
+ * #example
+ * A PanSN-named file aligning several genomes:
+ * ```js
+ * {
+ *   type: 'PAFAdapter',
+ *   uri: 'all_vs_all.paf.gz',
+ *   assemblyNames: ['grape', 'peach', 'cacao'],
+ * }
+ * ```
  */
 const PAFAdapter = ConfigurationSchema(
   'PAFAdapter',
@@ -46,8 +72,8 @@ const PAFAdapter = ConfigurationSchema(
      * #slot
      * location of the PAF file (minimap2, wfmash, and similar). May be gzipped.
      * There is no index, so the whole alignment is read into memory — convert
-     * anything large with `jbrowse make-pif` and use the
-     * `PairwiseIndexedPAFAdapter` instead.
+     * anything large with `jbrowse make-pif` and use the `PIFAdapter`
+     * instead.
      */
     pafLocation: {
       type: 'fileLocation',

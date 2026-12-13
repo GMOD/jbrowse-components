@@ -9,8 +9,8 @@ import { clearCache } from '@jbrowse/core/util/io/RemoteFileWithRangeCache'
 import { firstValueFrom } from 'rxjs'
 import { toArray } from 'rxjs/operators'
 
-import Adapter from './PairwiseIndexedPAFAdapter/PairwiseIndexedPAFAdapter.ts'
-import MyConfigSchema from './PairwiseIndexedPAFAdapter/configSchema.ts'
+import Adapter from './PIFAdapter/PIFAdapter.ts'
+import MyConfigSchema from './PIFAdapter/configSchema.ts'
 
 import type { AddressInfo } from 'node:net'
 

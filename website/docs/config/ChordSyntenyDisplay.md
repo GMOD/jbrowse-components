@@ -52,7 +52,7 @@ display's own slot is the ribbons' curve, `mark`:
 - **Adapter:** [MultiGenomePAFAdapter](../multigenomepafadapter)
 - **Adapter:** [MultiPairwiseSyntenyAdapter](../multipairwisesyntenyadapter)
 - **Adapter:** [PAFAdapter](../pafadapter)
-- **Adapter:** [PairwiseIndexedPAFAdapter](../pairwiseindexedpafadapter)
+- **Adapter:** [PIFAdapter](../pifadapter)
 - **State model:** [runtime API](../../models/chordsyntenydisplay)
 
 ## Config slots

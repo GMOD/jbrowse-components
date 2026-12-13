@@ -53,7 +53,7 @@ display type:
 - **Adapter:** [MultiGenomePAFAdapter](../multigenomepafadapter)
 - **Adapter:** [MultiPairwiseSyntenyAdapter](../multipairwisesyntenyadapter)
 - **Adapter:** [PAFAdapter](../pafadapter)
-- **Adapter:** [PairwiseIndexedPAFAdapter](../pairwiseindexedpafadapter)
+- **Adapter:** [PIFAdapter](../pifadapter)
 - **State model:** [runtime API](../../models/lgvsyntenydisplay)
 - **Base config:** [BaseLinearAlignmentsDisplay](../baselinearalignmentsdisplay)
 

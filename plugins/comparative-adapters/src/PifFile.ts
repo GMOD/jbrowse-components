@@ -9,7 +9,7 @@ import { openLocation, openTabixIndexFilehandle } from '@jbrowse/core/util/io'
 
 import { parsePifHeader, parsePifLine } from './util.ts'
 
-import type PairwiseIndexedPAFAdapterSchema from './PairwiseIndexedPAFAdapter/configSchema.ts'
+import type PIFAdapterSchema from './PIFAdapter/configSchema.ts'
 import type { PifLine, PifMeta } from './util.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { ConfigModelForSlots } from '@jbrowse/core/configuration'
@@ -30,7 +30,7 @@ import type { LodTierInfo } from '@jbrowse/synteny-core'
  */
 // the two slots both indexed PIF adapters declare identically
 type PifConfigModel = ConfigModelForSlots<
-  typeof PairwiseIndexedPAFAdapterSchema,
+  typeof PIFAdapterSchema,
   'pifGzLocation' | 'index'
 >
 

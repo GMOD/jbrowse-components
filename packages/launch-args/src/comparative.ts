@@ -40,7 +40,7 @@ export const syntenyFlags = Object.keys(syntenyFlagAdapters) as SyntenyFlag[]
  */
 const upperIsQuery: Record<string, boolean> = {
   PAFAdapter: true,
-  PairwiseIndexedPAFAdapter: true,
+  PIFAdapter: true,
   MashMapAdapter: true,
   BlastTabularAdapter: true,
   ChainAdapter: false,

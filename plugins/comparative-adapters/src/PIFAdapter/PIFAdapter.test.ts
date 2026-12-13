@@ -2,7 +2,7 @@ import { readConfObject } from '@jbrowse/core/configuration'
 import { firstValueFrom } from 'rxjs'
 import { toArray } from 'rxjs/operators'
 
-import Adapter, { pickPifPrefix } from './PairwiseIndexedPAFAdapter.ts'
+import Adapter, { pickPifPrefix } from './PIFAdapter.ts'
 import MyConfigSchema from './configSchema.ts'
 
 interface Mate {
@@ -45,7 +45,7 @@ const pifDelPath =
 // CIGAR (the default 10kb gap would have folded it).
 const pifInsCoarsePath =
   require.resolve('../../../../test_data/volvox/volvox_ins_coarse.pif.gz')
-describe('PairwiseIndexedPAFAdapter', () => {
+describe('PIFAdapter', () => {
   describe('coordinate extraction from PIF format', () => {
     it('fetches features from query assembly perspective (q-lines)', async () => {
       const adapter = makeAdapter(pifInsPath, ['volvox_ins', 'volvox'])

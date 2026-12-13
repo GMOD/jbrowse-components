@@ -193,14 +193,15 @@ export function noPanSNMatchError({
   const rest = samples.length - shown.length
   const list = `${shown.join(', ')}${rest > 0 ? `, and ${rest} more` : ''}`
   // A file with no separator anywhere is a different mistake with a different
-  // remedy — usually a pairwise PAF opened with a multi-genome adapter — and
-  // listing its contigs as if they were samples reads as nonsense.
+  // remedy — usually a two-genome PAF configured with more than two
+  // assemblies — and listing its contigs as if they were samples reads as
+  // nonsense.
   return new Error(
     anyPanSN
       ? `No sequences in this file belong to assembly "${assemblyName}"${
           prefix === assemblyName ? '' : ` (PanSN prefix "${prefix}")`
         }. Its samples are: ${list}. If this assembly is one of them under another name, map it with the adapter's assemblyNameToPanSN slot, e.g. {"${assemblyName}": "${example}"}.`
-      : `This file's sequence names carry no PanSN sample prefix ("${example}" rather than "${assemblyName}#1#${example}"), so a multi-genome adapter cannot tell which assembly each side of an alignment belongs to. Use a pairwise adapter for a two-genome PAF, or rewrite the names as sample#haplotype#contig.`,
+      : `This file's sequence names carry no PanSN sample prefix ("${example}" rather than "${assemblyName}#1#${example}"), so it cannot be read by assembly name. List a two-genome file's assemblies as [query, target] in assemblyNames, or rewrite the names as sample#haplotype#contig.`,
   )
 }
 
@@ -775,6 +776,12 @@ export interface AlignedSide {
    * that differ here; a side without it pairs with any side.
    */
   anchorIsQuery?: boolean
+  /**
+   * Set where two different alignments can share one drawn geometry, as
+   * tblastx's two frames of one region do, so {@link markReciprocalDuplicates}
+   * pairs only sides of one identity.
+   */
+  identity?: number
 }
 
 /**
@@ -1082,59 +1089,67 @@ function cmpSide(a: AlignedSide, b: AlignedSide) {
  */
 export function markReciprocalDuplicates(sides: AlignedSide[]) {
   const duplicate = new Array<boolean>(sides.length).fill(false)
-  // A restatement necessarily shares both contig names, so only sides of the
-  // same pair are candidates for each other. Nested maps rather than a joined
-  // string key: a contig name can contain any of the characters one would
-  // reach for as a separator.
-  const byPair = new Map<string, Map<string, number[]>>()
+  // A restatement necessarily shares both contig names, and an identity where
+  // a side states one, so only sides of the same pair are candidates for each
+  // other. Nested maps rather than a joined string key: a contig name can
+  // contain any of the characters one would reach for as a separator.
+  const byPair = new Map<
+    string,
+    Map<string, Map<number | undefined, number[]>>
+  >()
   for (const [i, side] of sides.entries()) {
     const byMate = getOrCreate(
       byPair,
       side.refName,
-      () => new Map<string, number[]>(),
+      () => new Map<string, Map<number | undefined, number[]>>(),
     )
-    getOrCreate(byMate, side.mateRefName, () => []).push(i)
+    const byIdentity = getOrCreate(
+      byMate,
+      side.mateRefName,
+      () => new Map<number | undefined, number[]>(),
+    )
+    getOrCreate(byIdentity, side.identity, () => []).push(i)
   }
 
-  for (const byMate of byPair.values()) {
-    for (const group of byMate.values()) {
-      group.sort((a, b) => cmpSide(sides[a]!, sides[b]!))
-      const nested = nestedCopies(sides, group)
-      // Kept sides that still reach the sweep position. Sides arrive in
-      // ascending start, so one whose end has been passed can never overlap
-      // again.
-      const active: number[] = []
-      for (const i of group) {
-        const side = sides[i]!
-        let write = 0
-        for (const kept of active) {
-          if (sides[kept]!.end > side.start) {
-            active[write++] = kept
-          }
+  for (const group of [...byPair.values()].flatMap(byMate =>
+    [...byMate.values()].flatMap(byIdentity => [...byIdentity.values()]),
+  )) {
+    group.sort((a, b) => cmpSide(sides[a]!, sides[b]!))
+    const nested = nestedCopies(sides, group)
+    // Kept sides that still reach the sweep position. Sides arrive in
+    // ascending start, so one whose end has been passed can never overlap
+    // again.
+    const active: number[] = []
+    for (const i of group) {
+      const side = sides[i]!
+      let write = 0
+      for (const kept of active) {
+        if (sides[kept]!.end > side.start) {
+          active[write++] = kept
         }
-        active.length = write
-        const slot = active.findIndex(
-          kept =>
-            nested.has(kept) === nested.has(i) &&
-            isRestatement(sides[kept]!, side),
-        )
-        if (slot === -1) {
-          active.push(i)
-          continue
-        }
-        // The LONGER chaining wins, not the earlier one. A fragment sorts ahead
-        // of its parent whenever it starts a few bases sooner, so keeping the
-        // one already in hand would throw away the aligner's own chaining and
-        // leave the parent's span drawn as pieces with a hole where the two
-        // fragments meet. Length is a property of the alignment, so which member
-        // survives still does not depend on arrival order.
-        const kept = active[slot]!
-        if (refSpan(side) > refSpan(sides[kept]!)) {
-          duplicate[kept] = true
-          active[slot] = i
-        } else {
-          duplicate[i] = true
-        }
+      }
+      active.length = write
+      const slot = active.findIndex(
+        kept =>
+          nested.has(kept) === nested.has(i) &&
+          isRestatement(sides[kept]!, side),
+      )
+      if (slot === -1) {
+        active.push(i)
+        continue
+      }
+      // The LONGER chaining wins, not the earlier one. A fragment sorts ahead
+      // of its parent whenever it starts a few bases sooner, so keeping the
+      // one already in hand would throw away the aligner's own chaining and
+      // leave the parent's span drawn as pieces with a hole where the two
+      // fragments meet. Length is a property of the alignment, so which member
+      // survives still does not depend on arrival order.
+      const kept = active[slot]!
+      if (refSpan(side) > refSpan(sides[kept]!)) {
+        duplicate[kept] = true
+        active[slot] = i
+      } else {
+        duplicate[i] = true
       }
     }
   }

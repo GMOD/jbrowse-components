@@ -89,7 +89,7 @@ cluster, and ribbons colored by percent identity:
 - **Adapter:** [MultiGenomePAFAdapter](../multigenomepafadapter)
 - **Adapter:** [MultiPairwiseSyntenyAdapter](../multipairwisesyntenyadapter)
 - **Adapter:** [PAFAdapter](../pafadapter)
-- **Adapter:** [PairwiseIndexedPAFAdapter](../pairwiseindexedpafadapter)
+- **Adapter:** [PIFAdapter](../pifadapter)
 - **State model:** [runtime API](../../models/multiwaysyntenydisplay)
 - **Base config:** [BaseLinearDisplay](../baselineardisplay)
 

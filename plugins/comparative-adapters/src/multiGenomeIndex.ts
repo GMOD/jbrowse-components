@@ -1,6 +1,10 @@
 import { doesIntersect2 } from '@jbrowse/core/util/range'
 
-import { makeSyntenyFeature, orientPafRecord } from './PAFAdapter/util.ts'
+import {
+  makeSyntenyFeature,
+  orientPafRecord,
+  recordIdentity,
+} from './PAFAdapter/util.ts'
 import { panSNContig, panSNPrefixes } from './pansn.ts'
 import {
   assemblyByPanSNPrefix,
@@ -51,8 +55,14 @@ interface IndexedSide extends AlignedSide {
  * and threw 99% of it away in `sideDraws`; and the dedupe re-derived — per
  * region, per band, per pan/zoom — an answer that is a property of the file.
  * What is left at query time is a bounded walk of one bucket.
+ *
+ * `identitySeparatesRecords` keeps identity in the dedupe's grouping, for a
+ * format whose two different alignments can share one geometry (tblastx).
  */
-export function indexMultiGenomeRecords(records: PAFRecord[]) {
+export function indexMultiGenomeRecords(
+  records: PAFRecord[],
+  identitySeparatesRecords = false,
+) {
   // Both sides of every record, oriented. Self-diagonals (minimap2 without
   // `-X` emits one per sequence) drop out here rather than at read time: the
   // test is on coordinates alone, so no query can change the answer.
@@ -68,6 +78,9 @@ export function indexMultiGenomeRecords(records: PAFRecord[]) {
         sides.push({
           ...side,
           anchorIsQuery: flip,
+          identity: identitySeparatesRecords
+            ? recordIdentity(r.extra)
+            : undefined,
           record,
           flip,
           syntenyId: sideSyntenyId(record, flip),

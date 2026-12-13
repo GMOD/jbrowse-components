@@ -9,7 +9,7 @@ import MultiGenomeIndexedPAFAdapterF from './MultiGenomeIndexedPAFAdapter/index.
 import MultiGenomePAFAdapterF from './MultiGenomePAFAdapter/index.ts'
 import MultiPairwiseSyntenyAdapterF from './MultiPairwiseSyntenyAdapter/index.ts'
 import PAFAdapterF from './PAFAdapter/index.ts'
-import PairwiseIndexedPAFAdapterF from './PairwiseIndexedPAFAdapter/index.ts'
+import PIFAdapterF from './PIFAdapter/index.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
 
@@ -21,7 +21,7 @@ export function registerComparativeAdapters(pluginManager: PluginManager) {
   MultiGenomePAFAdapterF(pluginManager)
   MultiGenomeIndexedPAFAdapterF(pluginManager)
   PAFAdapterF(pluginManager)
-  PairwiseIndexedPAFAdapterF(pluginManager)
+  PIFAdapterF(pluginManager)
   MultiPairwiseSyntenyAdapterF(pluginManager)
   DeltaAdapterF(pluginManager)
   ChainAdapterF(pluginManager)

@@ -25,7 +25,7 @@ import SimpleFeature from '@jbrowse/core/util/simpleFeature'
 import { firstValueFrom, toArray } from 'rxjs'
 
 import MultiPairwiseSyntenyAdapterF from '../../comparative-adapters/src/MultiPairwiseSyntenyAdapter/index.ts'
-import PairwiseIndexedPAFAdapterF from '../../comparative-adapters/src/PairwiseIndexedPAFAdapter/index.ts'
+import PIFAdapterF from '../../comparative-adapters/src/PIFAdapter/index.ts'
 import {
   computeRowFrame,
   decideLaneFrames,
@@ -48,7 +48,7 @@ class PifOnly extends Plugin {
   name = 'PifOnly'
   install(pluginManager: PluginManager) {
     MultiPairwiseSyntenyAdapterF(pluginManager)
-    PairwiseIndexedPAFAdapterF(pluginManager)
+    PIFAdapterF(pluginManager)
   }
 }
 
@@ -70,7 +70,7 @@ const MATES = [
 const adapterConfig = {
   type: 'MultiPairwiseSyntenyAdapter',
   adapters: MATES.map(mate => ({
-    type: 'PairwiseIndexedPAFAdapter',
+    type: 'PIFAdapter',
     uri: `https://jbrowse.org/ucsc/hg38/liftOver/hg38To${mate[0]!.toUpperCase()}${mate.slice(1)}.over.pif.gz`,
     csi: true,
     assemblyNames: [mate, 'hg38'],

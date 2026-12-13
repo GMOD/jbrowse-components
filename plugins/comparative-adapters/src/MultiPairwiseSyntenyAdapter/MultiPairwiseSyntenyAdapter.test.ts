@@ -5,8 +5,8 @@ import MCScanAnchorsAdapter from '../MCScanAnchorsAdapter/MCScanAnchorsAdapter.t
 import MCScanConfigSchema from '../MCScanAnchorsAdapter/configSchema.ts'
 import PAFAdapter from '../PAFAdapter/PAFAdapter.ts'
 import PAFConfigSchema from '../PAFAdapter/configSchema.ts'
-import PairwiseIndexedPAFAdapter from '../PairwiseIndexedPAFAdapter/PairwiseIndexedPAFAdapter.ts'
-import PairwiseIndexedConfigSchema from '../PairwiseIndexedPAFAdapter/configSchema.ts'
+import PIFAdapter from '../PIFAdapter/PIFAdapter.ts'
+import PIFConfigSchema from '../PIFAdapter/configSchema.ts'
 import Adapter, {
   childrenFor,
   commonAssembly,
@@ -34,7 +34,7 @@ const loc = (uri: string) => ({
 
 function pif(stem: string, assemblyNames: string[]) {
   return {
-    type: 'PairwiseIndexedPAFAdapter',
+    type: 'PIFAdapter',
     pifGzLocation: loc(`./test_data/${stem}.pif.gz`),
     index: { location: loc(`./test_data/${stem}.pif.gz.tbi`) },
     assemblyNames,
@@ -54,8 +54,8 @@ function makeAdapter(adapters: Record<string, unknown>[]) {
     Promise.resolve({
       dataAdapter: (conf?.type === 'PAFAdapter'
         ? new PAFAdapter(PAFConfigSchema.create(conf))
-        : new PairwiseIndexedPAFAdapter(
-            PairwiseIndexedConfigSchema.create(conf),
+        : new PIFAdapter(
+            PIFConfigSchema.create(conf),
           )) as BaseFeatureDataAdapter,
       sessionIds: new Set<string>(),
     }),
@@ -181,9 +181,7 @@ describe('MultiPairwiseSyntenyAdapter', () => {
     const firstChildLast = new Adapter(
       configSchema.create({ adapters: STAR }),
       conf => {
-        const child = new PairwiseIndexedPAFAdapter(
-          PairwiseIndexedConfigSchema.create(conf),
-        )
+        const child = new PIFAdapter(PIFConfigSchema.create(conf))
         const getFeatures = child.getFeatures.bind(child)
         const wait = JSON.stringify(conf).includes('b_vs_anchor') ? 50 : 0
         child.getFeatures = (region, opts) =>
@@ -238,9 +236,7 @@ describe('MultiPairwiseSyntenyAdapter', () => {
     const adapter = new Adapter(
       configSchema.create({ adapters: STAR }),
       conf => {
-        const child = new PairwiseIndexedPAFAdapter(
-          PairwiseIndexedConfigSchema.create(conf),
-        )
+        const child = new PIFAdapter(PIFConfigSchema.create(conf))
         const getFeatures = child.getFeatures.bind(child)
         child.getFeatures = (region, opts) => {
           opened.push(JSON.stringify(conf?.assemblyNames))

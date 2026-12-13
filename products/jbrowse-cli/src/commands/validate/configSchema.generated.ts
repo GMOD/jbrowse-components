@@ -3700,8 +3700,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "MultiGenomePAFAdapterSlots": {
       "type": "object",
       "properties": {
-        "attributeColumns": {
-          "description": "PAF tags to offer as color-by fields, by name: [\\"syri\\", \\"color\\"] offers \`syri:Z:INV\` as a field whose labels paint in the \`color:Z:\` beside them.",
+        "assemblyNames": {
+          "description": "Array of assembly names to use for this file. The query assembly name is the first value in the array, target assembly name is the second.",
           "if": {
             "type": "null"
           },
@@ -3712,7 +3712,39 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             }
           }
         },
-        "assemblyNames": {
+        "targetAssembly": {
+          "description": "Alternative to assemblyNames: the target assembly name.",
+          "default": "",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/PlainString"
+          }
+        },
+        "queryAssembly": {
+          "description": "Alternative to assemblyNames: the query assembly name.",
+          "default": "",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/PlainString"
+          }
+        },
+        "assemblyNameToPanSN": {
+          "description": "Maps an assembly name to its PanSN prefix in the file, when they differ: assembly \`grape\` stored as \`Vitis_vinifera#1#chr1\` needs \`{ grape: \\"Vitis_vinifera\\" }\`. A prefix may name a sample or one haplotype (\`{ grape_hap1: \\"grape#1\\" }\`). Unmapped assemblies are their own prefix. Any JSON value: the slot is \`frozen\`, so its shape is not checked here.",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "not": {
+              "$ref": "#/$defs/JexlString"
+            }
+          }
+        },
+        "attributeColumns": {
+          "description": "PAF tags to offer as color-by fields, by name: [\\"syri\\", \\"color\\"] offers \`syri:Z:INV\` as a field whose labels paint in the \`color:Z:\` beside them.",
           "if": {
             "type": "null"
           },
@@ -3733,17 +3765,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           },
           "else": {
             "$ref": "#/$defs/FileLocation"
-          }
-        },
-        "assemblyNameToPanSN": {
-          "description": "Any JSON value: the slot is \`frozen\`, so its shape is not checked here.",
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "not": {
-              "$ref": "#/$defs/JexlString"
-            }
           }
         },
         "uri": {
@@ -3781,8 +3802,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "MultiGenomeIndexedPAFAdapterSlots": {
       "type": "object",
       "properties": {
-        "attributeColumns": {
-          "description": "PAF tags to offer as color-by fields, by name: [\\"syri\\", \\"color\\"] offers \`syri:Z:INV\` as a field whose labels paint in the \`color:Z:\` beside them.",
+        "assemblyNames": {
+          "description": "Array of assembly names to use for this file. The query assembly name is the first value in the array, target assembly name is the second.",
           "if": {
             "type": "null"
           },
@@ -3793,7 +3814,39 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             }
           }
         },
-        "assemblyNames": {
+        "targetAssembly": {
+          "description": "Alternative to assemblyNames: the target assembly name.",
+          "default": "",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/PlainString"
+          }
+        },
+        "queryAssembly": {
+          "description": "Alternative to assemblyNames: the query assembly name.",
+          "default": "",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/PlainString"
+          }
+        },
+        "assemblyNameToPanSN": {
+          "description": "Maps an assembly name to its PanSN prefix in the file, when they differ: assembly \`grape\` stored as \`Vitis_vinifera#1#chr1\` needs \`{ grape: \\"Vitis_vinifera\\" }\`. A prefix may name a sample or one haplotype (\`{ grape_hap1: \\"grape#1\\" }\`). Unmapped assemblies are their own prefix. Any JSON value: the slot is \`frozen\`, so its shape is not checked here.",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "not": {
+              "$ref": "#/$defs/JexlString"
+            }
+          }
+        },
+        "attributeColumns": {
+          "description": "PAF tags to offer as color-by fields, by name: [\\"syri\\", \\"color\\"] offers \`syri:Z:INV\` as a field whose labels paint in the \`color:Z:\` beside them.",
           "if": {
             "type": "null"
           },
@@ -3815,17 +3868,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           },
           "else": {
             "$ref": "#/$defs/FileLocation"
-          }
-        },
-        "assemblyNameToPanSN": {
-          "description": "Any JSON value: the slot is \`frozen\`, so its shape is not checked here.",
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "not": {
-              "$ref": "#/$defs/JexlString"
-            }
           }
         },
         "coarseBpPerPxThreshold": {
@@ -3916,6 +3958,17 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/PlainString"
           }
         },
+        "assemblyNameToPanSN": {
+          "description": "Maps an assembly name to its PanSN prefix in the file, when they differ: assembly \`grape\` stored as \`Vitis_vinifera#1#chr1\` needs \`{ grape: \\"Vitis_vinifera\\" }\`. A prefix may name a sample or one haplotype (\`{ grape_hap1: \\"grape#1\\" }\`). Unmapped assemblies are their own prefix. Any JSON value: the slot is \`frozen\`, so its shape is not checked here.",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "not": {
+              "$ref": "#/$defs/JexlString"
+            }
+          }
+        },
         "attributeColumns": {
           "description": "PAF tags to offer as color-by fields, by name: [\\"syri\\", \\"color\\"] offers \`syri:Z:INV\` as a field whose labels paint in the \`color:Z:\` beside them.",
           "if": {
@@ -3972,7 +4025,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       },
       "unevaluatedProperties": false
     },
-    "PairwiseIndexedPAFAdapterSlots": {
+    "PIFAdapterSlots": {
       "type": "object",
       "properties": {
         "assemblyNames": {
@@ -4007,6 +4060,17 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/PlainString"
           }
         },
+        "assemblyNameToPanSN": {
+          "description": "Maps an assembly name to its PanSN prefix in the file, when they differ: assembly \`grape\` stored as \`Vitis_vinifera#1#chr1\` needs \`{ grape: \\"Vitis_vinifera\\" }\`. A prefix may name a sample or one haplotype (\`{ grape_hap1: \\"grape#1\\" }\`). Unmapped assemblies are their own prefix. Any JSON value: the slot is \`frozen\`, so its shape is not checked here.",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "not": {
+              "$ref": "#/$defs/JexlString"
+            }
+          }
+        },
         "attributeColumns": {
           "description": "PAF tags to offer as color-by fields, by name: [\\"syri\\", \\"color\\"] offers \`syri:Z:INV\` as a field whose labels paint in the \`color:Z:\` beside them.",
           "if": {
@@ -4020,7 +4084,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "pifGzLocation": {
-          "description": "location of pairwise tabix indexed PAF (pif).",
+          "description": "location of the tabix indexed PAF (pif).",
           "default": {
             "uri": "/path/to/data/file.pif.gz",
             "locationType": "UriLocation"
@@ -4063,18 +4127,21 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         }
       }
     },
-    "PairwiseIndexedPAFAdapter": {
-      "title": "PairwiseIndexedPAFAdapter",
+    "PIFAdapter": {
+      "title": "PIFAdapter",
       "type": "object",
       "x-closed": true,
       "allOf": [
         {
-          "$ref": "#/$defs/PairwiseIndexedPAFAdapterSlots"
+          "$ref": "#/$defs/PIFAdapterSlots"
         }
       ],
       "properties": {
         "type": {
-          "const": "PairwiseIndexedPAFAdapter"
+          "enum": [
+            "PIFAdapter",
+            "PairwiseIndexedPAFAdapter"
+          ]
         }
       },
       "required": [
@@ -4179,6 +4246,17 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/PlainString"
           }
         },
+        "assemblyNameToPanSN": {
+          "description": "Maps an assembly name to its PanSN prefix in the file, when they differ: assembly \`grape\` stored as \`Vitis_vinifera#1#chr1\` needs \`{ grape: \\"Vitis_vinifera\\" }\`. A prefix may name a sample or one haplotype (\`{ grape_hap1: \\"grape#1\\" }\`). Unmapped assemblies are their own prefix. Any JSON value: the slot is \`frozen\`, so its shape is not checked here.",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "not": {
+              "$ref": "#/$defs/JexlString"
+            }
+          }
+        },
         "deltaLocation": {
           "default": {
             "uri": "/path/to/file.delta",
@@ -4256,6 +4334,17 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           },
           "else": {
             "$ref": "#/$defs/PlainString"
+          }
+        },
+        "assemblyNameToPanSN": {
+          "description": "Maps an assembly name to its PanSN prefix in the file, when they differ: assembly \`grape\` stored as \`Vitis_vinifera#1#chr1\` needs \`{ grape: \\"Vitis_vinifera\\" }\`. A prefix may name a sample or one haplotype (\`{ grape_hap1: \\"grape#1\\" }\`). Unmapped assemblies are their own prefix. Any JSON value: the slot is \`frozen\`, so its shape is not checked here.",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "not": {
+              "$ref": "#/$defs/JexlString"
+            }
           }
         },
         "chainLocation": {
@@ -4608,6 +4697,17 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/PlainString"
           }
         },
+        "assemblyNameToPanSN": {
+          "description": "Maps an assembly name to its PanSN prefix in the file, when they differ: assembly \`grape\` stored as \`Vitis_vinifera#1#chr1\` needs \`{ grape: \\"Vitis_vinifera\\" }\`. A prefix may name a sample or one haplotype (\`{ grape_hap1: \\"grape#1\\" }\`). Unmapped assemblies are their own prefix. Any JSON value: the slot is \`frozen\`, so its shape is not checked here.",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "not": {
+              "$ref": "#/$defs/JexlString"
+            }
+          }
+        },
         "outLocation": {
           "default": {
             "uri": "/path/to/mashmap.out",
@@ -4685,6 +4785,17 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           },
           "else": {
             "$ref": "#/$defs/PlainString"
+          }
+        },
+        "assemblyNameToPanSN": {
+          "description": "Maps an assembly name to its PanSN prefix in the file, when they differ: assembly \`grape\` stored as \`Vitis_vinifera#1#chr1\` needs \`{ grape: \\"Vitis_vinifera\\" }\`. A prefix may name a sample or one haplotype (\`{ grape_hap1: \\"grape#1\\" }\`). Unmapped assemblies are their own prefix. Any JSON value: the slot is \`frozen\`, so its shape is not checked here.",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "not": {
+              "$ref": "#/$defs/JexlString"
+            }
           }
         },
         "blastTableLocation": {
@@ -23649,7 +23760,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                 "MultiGenomePAFAdapter",
                 "MultiGenomeIndexedPAFAdapter",
                 "PAFAdapter",
-                "PairwiseIndexedPAFAdapter",
+                "PIFAdapter",
                 "MultiPairwiseSyntenyAdapter",
                 "DeltaAdapter",
                 "ChainAdapter",
@@ -24458,7 +24569,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "type": "object",
             "properties": {
               "type": {
-                "const": "PairwiseIndexedPAFAdapter"
+                "enum": [
+                  "PIFAdapter",
+                  "PairwiseIndexedPAFAdapter"
+                ]
               }
             },
             "required": [
@@ -24466,7 +24580,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             ]
           },
           "then": {
-            "$ref": "#/$defs/PairwiseIndexedPAFAdapter"
+            "$ref": "#/$defs/PIFAdapter"
           }
         },
         {
