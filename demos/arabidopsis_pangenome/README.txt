@@ -7,10 +7,14 @@ release: SyRI's classification of every accession against TAIR10 (syntenic,
 inverted, translocated, duplicated regions), loaded as multi-genome lanes, and
 a minigraph pangenome of the 27 with the tabix projections JBrowse queries a
 locus from. The accessions' own gene, transposon, methylation and histone
-tracks are not rehosted: config.json points at the 1001 Genomes data centre,
-which serves them with CORS and Range support. Its <id>.{CG,CHG,CHH}meth.bw
-files store each cytosine as a zero-length record, so their zoom levels hold no
-sums and the methylation tracks read zero from 80 bp/px; zoomed in they draw.
+files are copies of the 1001 Genomes data centre's, under 1001genomes/ with
+the portal's paths, e.g. 1001genomes/annotations/genes_v05_6909.gff.gz from
+
+    https://1001genomes.org/data/1001Gp/27genomes/releases/current/
+
+The <id>.{CG,CHG,CHH}meth.bw files store each cytosine as a zero-length
+record, so their zoom levels hold no sums and the methylation tracks read zero
+from 80 bp/px; zoomed in they draw.
 
 Assemblies
 ----------

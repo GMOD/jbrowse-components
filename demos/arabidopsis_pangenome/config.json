@@ -762,7 +762,7 @@
       "assemblyNames": ["Col-0.6909"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_6909.gff.gz"
+        "uri": "1001genomes/annotations/genes_v05_6909.gff.gz"
       }
     },
     {
@@ -772,7 +772,7 @@
       "assemblyNames": ["Col-0.6909"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/TEs/6909.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
+        "uri": "1001genomes/TEs/6909.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
       }
     },
     {
@@ -786,17 +786,17 @@
           {
             "type": "BigWigAdapter",
             "name": "CG",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/6909.CGmeth.bw"
+            "uri": "1001genomes/methylation/6909.CGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHG",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/6909.CHGmeth.bw"
+            "uri": "1001genomes/methylation/6909.CHGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHH",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/6909.CHHmeth.bw"
+            "uri": "1001genomes/methylation/6909.CHHmeth.bw"
           }
         ]
       }
@@ -812,27 +812,27 @@
           {
             "type": "BigWigAdapter",
             "name": "H3K4me3",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6909.rep1.H3K4me3.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/6909.rep1.H3K4me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K36me3",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6909.rep1.H3K36me3.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/6909.rep1.H3K36me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K27me3",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6909.rep1.H3K27me3.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/6909.rep1.H3K27me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K9me2",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6909.rep1.H3K9me2.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/6909.rep1.H3K9me2.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H1",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6909.rep1.H1.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/6909.rep1.H1.log2.input_norm.bw"
           }
         ]
       }
@@ -844,7 +844,7 @@
       "assemblyNames": ["KBS-Mac-74"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_1741.gff.gz"
+        "uri": "1001genomes/annotations/genes_v05_1741.gff.gz"
       }
     },
     {
@@ -854,7 +854,7 @@
       "assemblyNames": ["KBS-Mac-74"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/TEs/1741.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
+        "uri": "1001genomes/TEs/1741.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
       }
     },
     {
@@ -868,27 +868,27 @@
           {
             "type": "BigWigAdapter",
             "name": "H3K4me3",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/1741.rep1.H3K4me3.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/1741.rep1.H3K4me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K36me3",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/1741.rep1.H3K36me3.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/1741.rep1.H3K36me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K27me3",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/1741.rep1.H3K27me3.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/1741.rep1.H3K27me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K9me2",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/1741.rep1.H3K9me2.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/1741.rep1.H3K9me2.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H1",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/1741.rep1.H1.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/1741.rep1.H1.log2.input_norm.bw"
           }
         ]
       }
@@ -900,7 +900,7 @@
       "assemblyNames": ["Sq-1"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_6966.gff.gz"
+        "uri": "1001genomes/annotations/genes_v05_6966.gff.gz"
       }
     },
     {
@@ -910,7 +910,7 @@
       "assemblyNames": ["Sq-1"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/TEs/6966.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
+        "uri": "1001genomes/TEs/6966.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
       }
     },
     {
@@ -924,17 +924,17 @@
           {
             "type": "BigWigAdapter",
             "name": "CG",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/6966.CGmeth.bw"
+            "uri": "1001genomes/methylation/6966.CGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHG",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/6966.CHGmeth.bw"
+            "uri": "1001genomes/methylation/6966.CHGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHH",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/6966.CHHmeth.bw"
+            "uri": "1001genomes/methylation/6966.CHHmeth.bw"
           }
         ]
       }
@@ -950,27 +950,27 @@
           {
             "type": "BigWigAdapter",
             "name": "H3K4me3",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6966.rep1.H3K4me3.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/6966.rep1.H3K4me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K36me3",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6966.rep1.H3K36me3.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/6966.rep1.H3K36me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K27me3",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6966.rep1.H3K27me3.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/6966.rep1.H3K27me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K9me2",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6966.rep1.H3K9me2.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/6966.rep1.H3K9me2.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H1",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6966.rep1.H1.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/6966.rep1.H1.log2.input_norm.bw"
           }
         ]
       }
@@ -982,7 +982,7 @@
       "assemblyNames": ["TueWa1-2"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_10002.gff.gz"
+        "uri": "1001genomes/annotations/genes_v05_10002.gff.gz"
       }
     },
     {
@@ -992,7 +992,7 @@
       "assemblyNames": ["TueWa1-2"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/TEs/10002.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
+        "uri": "1001genomes/TEs/10002.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
       }
     },
     {
@@ -1006,17 +1006,17 @@
           {
             "type": "BigWigAdapter",
             "name": "CG",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/10002.CGmeth.bw"
+            "uri": "1001genomes/methylation/10002.CGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHG",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/10002.CHGmeth.bw"
+            "uri": "1001genomes/methylation/10002.CHGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHH",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/10002.CHHmeth.bw"
+            "uri": "1001genomes/methylation/10002.CHHmeth.bw"
           }
         ]
       }
@@ -1028,7 +1028,7 @@
       "assemblyNames": ["HSm"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_8236.gff.gz"
+        "uri": "1001genomes/annotations/genes_v05_8236.gff.gz"
       }
     },
     {
@@ -1038,7 +1038,7 @@
       "assemblyNames": ["HSm"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/TEs/8236.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
+        "uri": "1001genomes/TEs/8236.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
       }
     },
     {
@@ -1052,17 +1052,17 @@
           {
             "type": "BigWigAdapter",
             "name": "CG",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/8236.CGmeth.bw"
+            "uri": "1001genomes/methylation/8236.CGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHG",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/8236.CHGmeth.bw"
+            "uri": "1001genomes/methylation/8236.CHGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHH",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/8236.CHHmeth.bw"
+            "uri": "1001genomes/methylation/8236.CHHmeth.bw"
           }
         ]
       }
@@ -1074,7 +1074,7 @@
       "assemblyNames": ["Stiav-1"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_9728.gff.gz"
+        "uri": "1001genomes/annotations/genes_v05_9728.gff.gz"
       }
     },
     {
@@ -1084,7 +1084,7 @@
       "assemblyNames": ["Stiav-1"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/TEs/9728.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
+        "uri": "1001genomes/TEs/9728.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
       }
     },
     {
@@ -1098,17 +1098,17 @@
           {
             "type": "BigWigAdapter",
             "name": "CG",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9728.CGmeth.bw"
+            "uri": "1001genomes/methylation/9728.CGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHG",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9728.CHGmeth.bw"
+            "uri": "1001genomes/methylation/9728.CHGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHH",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9728.CHHmeth.bw"
+            "uri": "1001genomes/methylation/9728.CHHmeth.bw"
           }
         ]
       }
@@ -1120,7 +1120,7 @@
       "assemblyNames": ["Fly2-2"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_6024.gff.gz"
+        "uri": "1001genomes/annotations/genes_v05_6024.gff.gz"
       }
     },
     {
@@ -1130,7 +1130,7 @@
       "assemblyNames": ["Fly2-2"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/TEs/6024.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
+        "uri": "1001genomes/TEs/6024.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
       }
     },
     {
@@ -1144,17 +1144,17 @@
           {
             "type": "BigWigAdapter",
             "name": "CG",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/6024.CGmeth.bw"
+            "uri": "1001genomes/methylation/6024.CGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHG",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/6024.CHGmeth.bw"
+            "uri": "1001genomes/methylation/6024.CHGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHH",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/6024.CHHmeth.bw"
+            "uri": "1001genomes/methylation/6024.CHHmeth.bw"
           }
         ]
       }
@@ -1170,27 +1170,27 @@
           {
             "type": "BigWigAdapter",
             "name": "H3K4me3",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6024.rep1.H3K4me3.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/6024.rep1.H3K4me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K36me3",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6024.rep1.H3K36me3.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/6024.rep1.H3K36me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K27me3",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6024.rep1.H3K27me3.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/6024.rep1.H3K27me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K9me2",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6024.rep1.H3K9me2.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/6024.rep1.H3K9me2.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H1",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/6024.rep1.H1.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/6024.rep1.H1.log2.input_norm.bw"
           }
         ]
       }
@@ -1202,7 +1202,7 @@
       "assemblyNames": ["T690"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_6124.gff.gz"
+        "uri": "1001genomes/annotations/genes_v05_6124.gff.gz"
       }
     },
     {
@@ -1212,7 +1212,7 @@
       "assemblyNames": ["T690"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/TEs/6124.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
+        "uri": "1001genomes/TEs/6124.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
       }
     },
     {
@@ -1222,7 +1222,7 @@
       "assemblyNames": ["Nyl-7"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_6069.gff.gz"
+        "uri": "1001genomes/annotations/genes_v05_6069.gff.gz"
       }
     },
     {
@@ -1232,7 +1232,7 @@
       "assemblyNames": ["Nyl-7"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/TEs/6069.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
+        "uri": "1001genomes/TEs/6069.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
       }
     },
     {
@@ -1242,7 +1242,7 @@
       "assemblyNames": ["TRA-01"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_6244.gff.gz"
+        "uri": "1001genomes/annotations/genes_v05_6244.gff.gz"
       }
     },
     {
@@ -1252,7 +1252,7 @@
       "assemblyNames": ["TRA-01"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/TEs/6244.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
+        "uri": "1001genomes/TEs/6244.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
       }
     },
     {
@@ -1262,7 +1262,7 @@
       "assemblyNames": ["Angit-1"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_9981.gff.gz"
+        "uri": "1001genomes/annotations/genes_v05_9981.gff.gz"
       }
     },
     {
@@ -1272,7 +1272,7 @@
       "assemblyNames": ["Angit-1"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/TEs/9981.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
+        "uri": "1001genomes/TEs/9981.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
       }
     },
     {
@@ -1282,7 +1282,7 @@
       "assemblyNames": ["Lerik1-4"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_9075.gff.gz"
+        "uri": "1001genomes/annotations/genes_v05_9075.gff.gz"
       }
     },
     {
@@ -1292,7 +1292,7 @@
       "assemblyNames": ["Lerik1-4"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/TEs/9075.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
+        "uri": "1001genomes/TEs/9075.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
       }
     },
     {
@@ -1306,17 +1306,17 @@
           {
             "type": "BigWigAdapter",
             "name": "CG",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9075.CGmeth.bw"
+            "uri": "1001genomes/methylation/9075.CGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHG",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9075.CHGmeth.bw"
+            "uri": "1001genomes/methylation/9075.CHGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHH",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9075.CHHmeth.bw"
+            "uri": "1001genomes/methylation/9075.CHHmeth.bw"
           }
         ]
       }
@@ -1328,7 +1328,7 @@
       "assemblyNames": ["IP-Cum-1"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_9537.gff.gz"
+        "uri": "1001genomes/annotations/genes_v05_9537.gff.gz"
       }
     },
     {
@@ -1338,7 +1338,7 @@
       "assemblyNames": ["IP-Cum-1"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/TEs/9537.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
+        "uri": "1001genomes/TEs/9537.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
       }
     },
     {
@@ -1352,17 +1352,17 @@
           {
             "type": "BigWigAdapter",
             "name": "CG",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9537.CGmeth.bw"
+            "uri": "1001genomes/methylation/9537.CGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHG",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9537.CHGmeth.bw"
+            "uri": "1001genomes/methylation/9537.CHGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHH",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9537.CHHmeth.bw"
+            "uri": "1001genomes/methylation/9537.CHHmeth.bw"
           }
         ]
       }
@@ -1374,7 +1374,7 @@
       "assemblyNames": ["IP-Pva-1"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_9888.gff.gz"
+        "uri": "1001genomes/annotations/genes_v05_9888.gff.gz"
       }
     },
     {
@@ -1384,7 +1384,7 @@
       "assemblyNames": ["IP-Pva-1"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/TEs/9888.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
+        "uri": "1001genomes/TEs/9888.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
       }
     },
     {
@@ -1398,17 +1398,17 @@
           {
             "type": "BigWigAdapter",
             "name": "CG",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9888.CGmeth.bw"
+            "uri": "1001genomes/methylation/9888.CGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHG",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9888.CHGmeth.bw"
+            "uri": "1001genomes/methylation/9888.CHGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHH",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9888.CHHmeth.bw"
+            "uri": "1001genomes/methylation/9888.CHHmeth.bw"
           }
         ]
       }
@@ -1424,27 +1424,27 @@
           {
             "type": "BigWigAdapter",
             "name": "H3K4me3",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9888.rep1.H3K4me3.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/9888.rep1.H3K4me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K36me3",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9888.rep1.H3K36me3.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/9888.rep1.H3K36me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K27me3",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9888.rep1.H3K27me3.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/9888.rep1.H3K27me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K9me2",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9888.rep1.H3K9me2.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/9888.rep1.H3K9me2.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H1",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9888.rep1.H1.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/9888.rep1.H1.log2.input_norm.bw"
           }
         ]
       }
@@ -1456,7 +1456,7 @@
       "assemblyNames": ["IP-Gra-0"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_9543.gff.gz"
+        "uri": "1001genomes/annotations/genes_v05_9543.gff.gz"
       }
     },
     {
@@ -1466,7 +1466,7 @@
       "assemblyNames": ["IP-Gra-0"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/TEs/9543.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
+        "uri": "1001genomes/TEs/9543.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
       }
     },
     {
@@ -1480,17 +1480,17 @@
           {
             "type": "BigWigAdapter",
             "name": "CG",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9543.CGmeth.bw"
+            "uri": "1001genomes/methylation/9543.CGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHG",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9543.CHGmeth.bw"
+            "uri": "1001genomes/methylation/9543.CHGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHH",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9543.CHHmeth.bw"
+            "uri": "1001genomes/methylation/9543.CHHmeth.bw"
           }
         ]
       }
@@ -1502,7 +1502,7 @@
       "assemblyNames": ["IP-Ven-0"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_9905.gff.gz"
+        "uri": "1001genomes/annotations/genes_v05_9905.gff.gz"
       }
     },
     {
@@ -1512,7 +1512,7 @@
       "assemblyNames": ["IP-Ven-0"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/TEs/9905.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
+        "uri": "1001genomes/TEs/9905.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
       }
     },
     {
@@ -1526,17 +1526,17 @@
           {
             "type": "BigWigAdapter",
             "name": "CG",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9905.CGmeth.bw"
+            "uri": "1001genomes/methylation/9905.CGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHG",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9905.CHGmeth.bw"
+            "uri": "1001genomes/methylation/9905.CHGmeth.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "CHH",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/methylation/9905.CHHmeth.bw"
+            "uri": "1001genomes/methylation/9905.CHHmeth.bw"
           }
         ]
       }
@@ -1552,27 +1552,27 @@
           {
             "type": "BigWigAdapter",
             "name": "H3K4me3",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9905.rep1.H3K4me3.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/9905.rep1.H3K4me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K36me3",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9905.rep1.H3K36me3.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/9905.rep1.H3K36me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K27me3",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9905.rep1.H3K27me3.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/9905.rep1.H3K27me3.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H3K9me2",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9905.rep1.H3K9me2.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/9905.rep1.H3K9me2.log2.input_norm.bw"
           },
           {
             "type": "BigWigAdapter",
             "name": "H1",
-            "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/chip-seq/9905.rep1.H1.log2.input_norm.bw"
+            "uri": "1001genomes/chip-seq/9905.rep1.H1.log2.input_norm.bw"
           }
         ]
       }
@@ -1584,7 +1584,7 @@
       "assemblyNames": ["Qar-8a"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_9764.gff.gz"
+        "uri": "1001genomes/annotations/genes_v05_9764.gff.gz"
       }
     },
     {
@@ -1594,7 +1594,7 @@
       "assemblyNames": ["Qar-8a"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/TEs/9764.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
+        "uri": "1001genomes/TEs/9764.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
       }
     },
     {
@@ -1604,7 +1604,7 @@
       "assemblyNames": ["Noveg-3"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_9638.gff.gz"
+        "uri": "1001genomes/annotations/genes_v05_9638.gff.gz"
       }
     },
     {
@@ -1614,7 +1614,7 @@
       "assemblyNames": ["Noveg-3"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/TEs/9638.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
+        "uri": "1001genomes/TEs/9638.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
       }
     },
     {
@@ -1624,7 +1624,7 @@
       "assemblyNames": ["35-1"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_22002.gff.gz"
+        "uri": "1001genomes/annotations/genes_v05_22002.gff.gz"
       }
     },
     {
@@ -1634,7 +1634,7 @@
       "assemblyNames": ["35-1"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/TEs/22002.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
+        "uri": "1001genomes/TEs/22002.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
       }
     },
     {
@@ -1644,7 +1644,7 @@
       "assemblyNames": ["85-3"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_22001f.gff.gz"
+        "uri": "1001genomes/annotations/genes_v05_22001f.gff.gz"
       }
     },
     {
@@ -1654,7 +1654,7 @@
       "assemblyNames": ["Areeiro-1"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_22006.gff.gz"
+        "uri": "1001genomes/annotations/genes_v05_22006.gff.gz"
       }
     },
     {
@@ -1664,7 +1664,7 @@
       "assemblyNames": ["Areeiro-1"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/TEs/22006.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
+        "uri": "1001genomes/TEs/22006.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
       }
     },
     {
@@ -1674,7 +1674,7 @@
       "assemblyNames": ["ET-86.4"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_22007.gff.gz"
+        "uri": "1001genomes/annotations/genes_v05_22007.gff.gz"
       }
     },
     {
@@ -1684,7 +1684,7 @@
       "assemblyNames": ["ET-86.4"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/TEs/22007.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
+        "uri": "1001genomes/TEs/22007.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
       }
     },
     {
@@ -1694,7 +1694,7 @@
       "assemblyNames": ["Elh-2"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_22004.gff.gz"
+        "uri": "1001genomes/annotations/genes_v05_22004.gff.gz"
       }
     },
     {
@@ -1704,7 +1704,7 @@
       "assemblyNames": ["Elh-2"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/TEs/22004.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
+        "uri": "1001genomes/TEs/22004.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
       }
     },
     {
@@ -1714,7 +1714,7 @@
       "assemblyNames": ["Rabacal-1"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_22005.gff.gz"
+        "uri": "1001genomes/annotations/genes_v05_22005.gff.gz"
       }
     },
     {
@@ -1724,7 +1724,7 @@
       "assemblyNames": ["Rabacal-1"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/TEs/22005.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
+        "uri": "1001genomes/TEs/22005.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
       }
     },
     {
@@ -1734,7 +1734,7 @@
       "assemblyNames": ["Taz-0"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_22003.gff.gz"
+        "uri": "1001genomes/annotations/genes_v05_22003.gff.gz"
       }
     },
     {
@@ -1744,7 +1744,7 @@
       "assemblyNames": ["Taz-0"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/TEs/22003.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
+        "uri": "1001genomes/TEs/22003.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
       }
     },
     {
@@ -1754,7 +1754,7 @@
       "assemblyNames": ["Tnz-1"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_10024.gff.gz"
+        "uri": "1001genomes/annotations/genes_v05_10024.gff.gz"
       }
     },
     {
@@ -1764,7 +1764,7 @@
       "assemblyNames": ["Tnz-1"],
       "adapter": {
         "type": "Gff3TabixAdapter",
-        "uri": "https://1001genomes.org/data/1001Gp/27genomes/releases/current/TEs/10024.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
+        "uri": "1001genomes/TEs/10024.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz"
       }
     }
   ],

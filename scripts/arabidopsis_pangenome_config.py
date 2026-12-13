@@ -4,8 +4,12 @@
 Run in the directory build_arabidopsis_pangenome.sh writes: reads
 accessions.tsv (id, name, country, admixture group), takes the accessions whose
 SyRI pair exists, and points every per-accession annotation and epigenome
-track at the 1001 Genomes data centre itself. The graph tracks appear once the
+track at the copy of the 1001 Genomes portal's file under 1001genomes/, adding
+a track only when its files are there. The graph tracks appear once the
 minigraph projections are beside the config.
+
+--portal-files prints those files' portal subpaths, one per line, indexes
+included, for the build script to mirror before the config is written.
 
 The files it wrote are named relative to the config. --base-url <prefix>
 writes them as absolute URLs instead, for a config hosted somewhere else, such
@@ -15,12 +19,13 @@ as GMOD/jb2hubs' pangenome page.
 import json
 import os
 import sys
-import urllib.request
 
 
 BASE = sys.argv[sys.argv.index('--base-url') + 1].rstrip('/') + '/' if '--base-url' in sys.argv else ''
 
-PORTAL = 'https://1001genomes.org/data/1001Gp/27genomes/releases/current'
+MIRROR = '1001genomes'
+METHYLATION_CONTEXTS = ('CG', 'CHG', 'CHH')
+HISTONE_MARKS = ('H3K4me3', 'H3K36me3', 'H3K27me3', 'H3K9me2', 'H1')
 GENARK = 'https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/bbi/GCF_000001735.4_TAIR10.1'
 GRAPH = 'arabidopsis-tair10-minigraph'
 PANSN = {'assemblyNameToPanSN': {'TAIR10': 'TAIR10'}}
@@ -36,12 +41,15 @@ def syri_regions_color():
     return regions['displays'][0]['encoding']['color']
 
 
-def exists(url):
-    try:
-        with urllib.request.urlopen(urllib.request.Request(url, method='HEAD'), timeout=20) as r:
-            return r.status == 200
-    except Exception:
-        return False
+def portal_files(acc_id):
+    genes = f'annotations/genes_v05_{GENE_FILE_ID.get(acc_id, acc_id)}.gff.gz'
+    te = f'TEs/{acc_id}.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz'
+    return {
+        'genes': [genes, f'{genes}.tbi'],
+        'TEs': [te, f'{te}.tbi'],
+        'methylation': [f'methylation/{acc_id}.{ctx}meth.bw' for ctx in METHYLATION_CONTEXTS],
+        'chipseq': [f'chip-seq/{acc_id}.rep1.{mark}.log2.input_norm.bw' for mark in HISTONE_MARKS],
+    }
 
 
 def accessions():
@@ -86,50 +94,47 @@ def multi_wiggle(track_id, name, assembly_name, parts):
 def per_accession_tracks(row):
     name, acc_id = row['name'], row['id']
     label = f'{name} ({acc_id})'
+    files = portal_files(acc_id)
+    mirrored = {kind: all(os.path.exists(f'{MIRROR}/{p}') for p in paths) for kind, paths in files.items()}
     tracks = []
-    genes = f'{PORTAL}/annotations/genes_v05_{GENE_FILE_ID.get(acc_id, acc_id)}.gff.gz'
-    if exists(genes + '.tbi'):
+    if mirrored['genes']:
         tracks.append(
             {
                 'type': 'FeatureTrack',
                 'trackId': f'{name}_genes',
                 'name': f'{label} genes',
                 'assemblyNames': [name],
-                'adapter': {'type': 'Gff3TabixAdapter', 'uri': genes},
+                'adapter': {'type': 'Gff3TabixAdapter', 'uri': f"{MIRROR}/{files['genes'][0]}"},
             }
         )
     else:
-        print(f'no gene annotation for {name}: {genes}')
-    te = f'{PORTAL}/TEs/{acc_id}.scaffolds_corrected.with_unplaced.v2.1.fasta.mod.EDTA.TEanno.gff3.gz'
-    if exists(te + '.tbi'):
+        print(f"no gene annotation for {name}: {MIRROR}/{files['genes'][0]}")
+    if mirrored['TEs']:
         tracks.append(
             {
                 'type': 'FeatureTrack',
                 'trackId': f'{name}_TEs',
                 'name': f'{label} transposable elements (EDTA)',
                 'assemblyNames': [name],
-                'adapter': {'type': 'Gff3TabixAdapter', 'uri': te},
+                'adapter': {'type': 'Gff3TabixAdapter', 'uri': f"{MIRROR}/{files['TEs'][0]}"},
             }
         )
-    if exists(f'{PORTAL}/methylation/{acc_id}.CGmeth.bw'):
+    if mirrored['methylation']:
         tracks.append(
             multi_wiggle(
                 f'{name}_methylation',
                 f'{label} methylation (CG, CHG, CHH)',
                 name,
-                [(ctx, f'{PORTAL}/methylation/{acc_id}.{ctx}meth.bw') for ctx in ('CG', 'CHG', 'CHH')],
+                [(ctx, f'{MIRROR}/{p}') for ctx, p in zip(METHYLATION_CONTEXTS, files['methylation'])],
             )
         )
-    if exists(f'{PORTAL}/chip-seq/{acc_id}.rep1.H3K27me3.log2.input_norm.bw'):
+    if mirrored['chipseq']:
         tracks.append(
             multi_wiggle(
                 f'{name}_chipseq',
                 f'{label} histone ChIP-seq, log2 over input (rep1)',
                 name,
-                [
-                    (mark, f'{PORTAL}/chip-seq/{acc_id}.rep1.{mark}.log2.input_norm.bw')
-                    for mark in ('H3K4me3', 'H3K36me3', 'H3K27me3', 'H3K9me2', 'H1')
-                ],
+                [(mark, f'{MIRROR}/{p}') for mark, p in zip(HISTONE_MARKS, files['chipseq'])],
             )
         )
     return tracks
@@ -226,6 +231,11 @@ def absolutize(node):
 
 def main():
     rows = accessions()
+    if '--portal-files' in sys.argv:
+        for r in rows:
+            for paths in portal_files(r['id']).values():
+                print(*paths, sep='\n')
+        return
     syri_color = syri_regions_color()
     names = [r['name'] for r in rows]
     config = {

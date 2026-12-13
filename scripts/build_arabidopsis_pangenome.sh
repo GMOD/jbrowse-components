@@ -6,7 +6,8 @@
 # minigraph pangenome of the same 27 genomes with the tabix projections JBrowse
 # queries a locus from. The 1135-accession Fst and OmegaPlus scans come along as
 # bigWigs on TAIR10, and every accession's gene, transposon, methylation and
-# histone tracks load straight from the 1001 Genomes data centre.
+# histone files are copied from the 1001 Genomes data centre into 1001genomes/,
+# under the portal's own paths, so the config reads them beside itself.
 #
 # Requires: curl, unzip, awk (gawk), sort, gzip, python3, samtools, minimap2, minigraph,
 #           gfatools, bgzip and tabix, bedGraphToBigWig, the NCBI `datasets`
@@ -218,6 +219,26 @@ done
 [ -s "$GRAPH.paths.bed.gz" ] || gfa-to-tabix paths -o "$GRAPH.paths" "${CALLS[@]}"
 cd ..
 for f in graph/"$GRAPH".*.bed.gz graph/"$GRAPH".*.tbi graph/"$GRAPH".*.csi graph/"$GRAPH".rgfa.gz; do cp "$f" .; done
+
+echo "== each accession's portal annotation, methylation and ChIP-seq files, into 1001genomes/"
+python3 "$SCRIPT_DIR/arabidopsis_pangenome_config.py" --portal-files | while read -r sub; do
+  f="1001genomes/$sub"
+  if [ ! -s "$f" ]; then
+    mkdir -p "$(dirname "$f")"
+    code=$(curl -sSL -w '%{http_code}' -o "$f.part" "$PORTAL/$sub")
+    case "$code" in
+      200) mv "$f.part" "$f" ;;
+      404)
+        rm -f "$f.part"
+        echo "not on the portal: $sub"
+        ;;
+      *)
+        echo "error: $PORTAL/$sub answered $code" >&2
+        exit 1
+        ;;
+    esac
+  fi
+done
 
 echo "== config.json"
 python3 "$SCRIPT_DIR/arabidopsis_pangenome_config.py"
