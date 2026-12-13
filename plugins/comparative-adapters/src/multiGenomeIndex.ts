@@ -33,7 +33,7 @@ import type { ComparativeOptions } from '@jbrowse/synteny-core'
  * way. A region query reads these fields directly rather than re-running
  * {@link orientPafRecord} on every candidate it walks.
  */
-interface IndexedSide extends AlignedSide {
+export interface IndexedSide extends AlignedSide {
   // position of the record in the parsed array, for the tags/strand the feature
   // carries — the bulk of a record (its CIGAR) is not copied in here
   record: number
