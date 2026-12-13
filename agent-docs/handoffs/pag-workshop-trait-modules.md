@@ -284,7 +284,7 @@ Papers:
 What holds, by review:
 
 - The duplication by group, M82 aside: absent in all 8 SP, present in 5 of
-  21 SLC and 31 of 37 SLL. Every called carrier has derived M9; four
+  21 SLC and 32 of 38 SLL (six of those outside Alonge's panel). Every called carrier has derived M9; four
   one-copy lines also have derived M9 (BGV008189; Heinz 1706, the reference;
   EA00940; TR00019), and none has the duplication with ancestral M9
 - Lin's 360 in Lin's groups shows the same rise as Chakrabarti Fig. 3C
@@ -296,7 +296,7 @@ What holds, by review:
   0.75×; TR00019 and EA00940 (derived M9, one copy) sit with the
   non-carriers
 - M82: one pooled row reads 2.90 copies per haplotype against Alonge's 2;
-  GCA_057925105.1 (unpublished, BioProject PRJNA1201608) assembles three
+  GCA_057925105.1 (Shi 2026, BioProject PRJNA1201608) assembles three
 
 What does not: Chakrabarti's chromosome-3 SLL/SP diversity (56.9 %) against
 Lin's data (14.0 %); his came from 10 accessions per group.
