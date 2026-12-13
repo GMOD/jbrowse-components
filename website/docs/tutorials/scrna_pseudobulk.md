@@ -359,7 +359,7 @@ polyadenylation site. Type each gene's 3' end into the location box:
 chrX:136,658,390-136,662,390 chr12:10,556,794-10,560,794 chr4:1,164,931-1,168,931 chr19:35,345,361-35,349,361 chr1:153,371,710-153,375,710 chr1:996,963-1,000,963 chr9:34,519,042-34,523,042 chr9:137,166,757-137,170,757 chr7:93,926,610-93,930,610
 ```
 
-<Figure caption="The per-cell-type BigWigs as one MultiQuantitativeTrack over the nine marker loci, in the order of the rows they mark." src="/img/scrna/marker_panel.png" />
+<Figure caption="The per-cell-type BigWigs as one MultiQuantitativeTrack over the nine marker loci, in the order of the rows they mark. Each marker peaks highest in its own row." src="/img/scrna/marker_panel.png" />
 
 ## Add one row per cell from a Zarr store {#per-cell-coverage-rows-from-a-zarr-store}
 
@@ -414,7 +414,7 @@ per chromosome.
 Type `chr12:69,353,000-69,354,500` into the location box, the 3' end of _LYZ_,
 where the 3' kit's reads land:
 
-<Figure caption="The pseudobulk rows at LYZ above the cells they sum, ordered by cell type and colored to match." src="/img/scrna/percell_lyz.png" />
+<Figure caption="The pseudobulk rows at LYZ above the cells they sum, ordered by cell type and colored to match. The monocyte and cDC rows carry LYZ across the window; the lymphoid rows, faintly." src="/img/scrna/percell_lyz.png" />
 
 Set two things for the per-cell rows:
 
@@ -434,7 +434,7 @@ the
 which mounts `@jbrowse/react-linear-genome-view2` at _MS4A1_ with the pooled and
 per-cell RNA tracks open:
 
-<Figure caption="The page's UMAP above the embedded view at MS4A1, whose pooled and per-cell rows carry each cell type's UMAP color." src="/img/scrna/umap_embed.png" />
+<Figure caption="The page's UMAP above the embedded view at MS4A1, whose pooled and per-cell rows carry each cell type's UMAP color. Only the B rows carry MS4A1, pooled and per cell alike." src="/img/scrna/umap_embed.png" />
 
 The page draws the UMAP itself, on a canvas, from two files hosted beside the
 BigWigs:
@@ -520,7 +520,7 @@ Type both into the location box to open _CD8A_ and _MS4A1_ side by side:
 chr2:86,780,000-86,820,000 chr11:60,450,000-60,490,000
 ```
 
-<Figure caption="The per-cell-type ATAC BigWigs as one MultiQuantitativeTrack over CD8A and MS4A1 side by side." src="/img/scatac/pbmc5k_marker_swap.png" />
+<Figure caption="The per-cell-type ATAC BigWigs as one MultiQuantitativeTrack over CD8A and MS4A1 side by side. CD8A opens in the CD8, MAIT and NK rows; MS4A1 in the B rows." src="/img/scatac/pbmc5k_marker_swap.png" />
 
 [CATlas](https://www.catlas.org/) serves hg38 per-cell-type accessibility, one
 file per cell type, from
@@ -585,7 +585,7 @@ RefSeq - RefSeq Curated genes:
 chr2:86,780,000-86,820,000 chr11:60,450,000-60,490,000
 ```
 
-<Figure caption="The measured ATAC rows above AlphaGenome 2's predicted rows for the same cell types, over CD8A and MS4A1 side by side." src="/img/scatac/pbmc5k_predicted_vs_measured.png" />
+<Figure caption="The measured ATAC rows above AlphaGenome 2's predicted rows for the same cell types, over CD8A and MS4A1 side by side. Both put the MS4A1 peaks in the B rows and the CD8A peaks in the T and NK rows." src="/img/scatac/pbmc5k_predicted_vs_measured.png" />
 
 AlphaGenome 2 was trained on scATAC from these blood cell types. The two tracks
 still part in places: the predicted NK and MAIT rows peak at _CD8A_ as strongly
