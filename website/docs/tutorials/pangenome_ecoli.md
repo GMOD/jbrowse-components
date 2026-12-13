@@ -534,7 +534,7 @@ reference:
 ```bash
 # --walks --refs K12: write ecoli_pggb.K12.walks.gz and its .idx, in K12's coordinates
 gfa-to-tabix pggb/*.smooth.final.gfa --walks --refs K12 -o ecoli_pggb
-# the coarse tier, ecoli_pggb.fold50, and the segment index the last section reads
+# the coarse tier, ecoli_pggb.fold50, and the segment index the strain-count track below reads
 gfa-to-tabix build pggb/*.smooth.final.gfa -o ecoli_pggb --reference K12
 ```
 
@@ -589,8 +589,9 @@ CFT073**.
 
 ### Color each segment by its strain count {#strains-per-segment-as-a-track}
 
-The segment index `build` wrote lists the strains that pass through each
-segment, and a feature track over it colors each segment by their count:
+The walk file lists no strains on K12's own segments, but the segment index
+`build` wrote does, and a feature track over it colors each segment by their
+count:
 
 ```json addtrack
 {

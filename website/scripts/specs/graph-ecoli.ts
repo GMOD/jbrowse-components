@@ -66,8 +66,8 @@ const ECOLI_SEGMENTS_SESSION_TRACK = {
 const PGGB_GRAPH_TRACK = 'ecoli_pggb_walks'
 const PGGB_GRAPH_SESSION_TRACK = ecoliPageTrack(ECOLI_DOC, PGGB_GRAPH_TRACK)
 
-// Over PGGB_SAMPLE_ROWS_WINDOW the walk-file track leaves CFT073's row empty,
-// where the segment index draws its skip.
+// Sample rows reads the segment index until the graph plugin's
+// todo/walk-departure-in-sample-rows.md is fixed
 const PGGB_SEGMENTS_TRACK = 'ecoli_pggb_segments'
 const PGGB_SEGMENTS_SESSION_TRACK = {
   type: 'GraphTrack',
